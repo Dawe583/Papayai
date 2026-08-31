@@ -296,6 +296,164 @@
     stroke-linejoin: round;
   }
 
+  /* ============================================================
+     ROZCESTNÍK, VLNA 11
+
+     David 30. srpna: "aplikaci musi byt plne interaktivni, plna animaci
+     a efektu" a k rozcestníku výslovně, že ho chce překopat. Audit
+     k tomu naměřil tři konkrétní věci: osmnáct naprosto stejných řádků
+     bez hierarchie, ťuknutí bez jakékoli stavové vrstvy (jen pokles
+     krytí o pětinu a posun o bod) a podržení bez průběhu, ačkoli
+     medailon průběh má.
+
+     Rozvržení se nemění ani o bod. Mřížka drží dvě dráhy po 177,
+     mezeru 16 a řádek 48, protože na těch číslech stojí měření
+     v komentářích výš (brána shody žádá shodnou buňku na 402 i na
+     1440, brána mezer měří tuhle obrazovku proti snímku). Mění se, co
+     je v buňce vidět a co se v ní stane pod prstem.
+     ============================================================ */
+
+  /* DLAŽDICE POD ZNAČKOU. Osmnáct holých linek vedle sebe splývá
+     v šum: v mřížce dvakrát devět není podle čeho zrakem skákat.
+     Dlaždice dá každé značce vlastní tvar a je to totéž, čím Apple na
+     domovské obrazovce odděluje appky od sebe.
+
+     DLAŽDICE MĚŘÍ 32 BODŮ, NE 36, A JE TO POČÍTANÉ. Řádek .q-polozka
+     má svislou výplň 8 na každou stranu, takže 32 plus 16 dává přesně
+     48, tedy tu výšku řádku, na které stojí celé měření mřížky
+     v komentáři u .mods výš. Se šestatřiceti měřil řádek 52, mřížka
+     628 místo 592 a spodní okraj plochy končil na 796 bodech, tedy
+     12 bodů POD hranou lišty na 784; poslední řádek se schoval za ni.
+     Naměřeno na sestavené appce, 402 na 874. Značka uvnitř zůstává na
+     20 bodech, takže kolem ní zbývá 6 na každou stranu.
+
+     PLOCHA JE PRŮSVIT, NE BARVA. Řádek leží na skleněné desce, a
+     barevná dlaždice by z něj udělala druhou vrstvu se svým vlastním
+     tónem. Bílá s nízkým krytím naopak nechá projít, co je pod deskou,
+     a chová se jako vybroušené místo ve skle. */
+  /* PŘÍMÝ POTOMEK, NE JAKÝKOLIV .znak. Odznak s počtem čekajících věcí
+     nese v knihovně TUTÉŽ třídu (<i class="znak akcent">), takže by
+     obecný selektor udělal dlaždici i z něj: naměřeno 36 na 36 bodů
+     s rádiusem 10 tam, kde má být kolečko o dvanácti. */
+  .s-nabidka .mod .q-polozka > .znak {
+    width: 32px;
+    height: 32px;
+    /* Výplň i model boxu se říkají výslovně. Značka v knihovně nese
+       vlastní odsazení, takže dlaždice měřila 36 na 32 místo 32 na 32,
+       tedy obdélník tam, kde má být čtverec. Naměřeno na sestavené
+       appce, 402 na 874. */
+    padding: 0;
+    box-sizing: border-box;
+    /* Knihovna dává značce položky min-width 36, což je šířka, jakou má
+       mít značka na řádku BEZ dlaždice. Dlaždice je čtverec, takže se
+       ta dolní mez musí uvolnit, jinak z ní je 36 na 32. */
+    min-width: 0;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--vrstva-plna);
+    border: 1px solid var(--vrstva-obrys);
+    transition:
+      transform var(--t-pruzina-karta, 0.27s) var(--pruzina-karta, var(--ease)),
+      background-color var(--t-stav, 0.15s) var(--ease);
+  }
+  /* Značka se v dlaždici zmenší z 24 na 20, aby kolem ní zbylo osm
+     bodů vzduchu na každou stranu. Menší kresba na dlaždici čte líp
+     než větší bez ní: hranici nese dlaždice, ne tloušťka tahu. */
+  .s-nabidka .mod .q-polozka > .znak svg { width: 20px; height: 20px; }
+  /* Dlaždice se pod prstem zmáčkne. Řádek jako celek zůstává v klidu:
+     kdyby se hýbal celý, mřížka by se pod prstem vlnila. */
+  .s-nabidka .mod:is(.stisk, :active) .q-polozka > .znak { transform: scale(0.92); }
+
+  /* ZÁŘ POD PRSTEM. Prvek vkládá 50-system.js i statický opis; recept
+     je v etalon.css. Řádek ji musí ořezat vlastním rádiusem, jinak by
+     se rozlila přes hranu dlaždice mřížky. */
+  .s-nabidka .mod .q-polozka {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  /* PRŮBĚH PODRŽENÍ. Podržení řádku (420 ms, 50-system.js, DRZENI)
+     přepne rozcestník do úpravy a do vlny 11 to gesto na displeji
+     nemělo do poslední chvíle žádný následek: buď se nestalo nic, nebo
+     se najednou přepnula celá obrazovka. Medailon přitom průběh drží
+     od začátku (pohyb.css, .medallion.drzi::before), takže appka měla
+     dvě různá podržení, jedno se zpětnou vazbou a jedno bez ní.
+
+     Kreslí se to naplněním řádku zleva doprava, ne mezikružím: řádek
+     je vodorovný, takže se v něm plní vodorovná dráha. Doba je táž
+     proměnná jako práh v modulu, aby dojezd dosedl přesně s ním.
+
+     Prvek je táž .zar, jen s druhou třídou: dvě vrstvy na jeden řádek
+     by byly dvě značky navíc krát osmnáct řádků. */
+  .s-nabidka .mod .zar {
+    background: radial-gradient(var(--dotek-zar) circle at var(--dotek-x, 50%) var(--dotek-y, 50%),
+        rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 72%);
+  }
+  .s-nabidka .mod.drzi .q-polozka::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    transform-origin: left center;
+    background: var(--akcent);
+    animation: nabidkaDrzeni var(--t-drzeni, 0.42s) linear forwards;
+  }
+  @keyframes nabidkaDrzeni {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .s-nabidka .mod.drzi .q-polozka::after { animation: none; transform: scaleX(1); }
+  }
+
+  /* PŘÍCHOD MŘÍŽKY. Rozcestník se otevírá zpod medailonu, tedy zdola,
+     a osmnáct řádků, které se objeví naráz, na to nenavazuje. Řádky
+     proto dosedají po sobě od levého horního rohu, s krokem 18 ms,
+     takže celá mřížka je hotová za 324 ms; to je pod dobou, po kterou
+     se člověk stihne rozhlédnout, a zároveň dost na to, aby bylo
+     poznat, že to přijelo, a ne že to tam bylo.
+
+     ZPOŽDĚNÍ SE POČÍTÁ ZE SOUROZENECKÉHO POŘADÍ, ne z proměnné, kterou
+     by musel psát skript: mřížka se překresluje z dat (50-system.js)
+     a psát na osmnáct prvků styl při každém překreslení by bylo osmnáct
+     zápisů navíc pokaždé, kdy se v nabídce něco změní. nth-child to
+     zvládne sám a stojí to jedno pravidlo.
+
+     Animuje se jen krytí a posun, tedy to, co jede na kompozitoru. */
+  .view.on .s-nabidka .mods .mod {
+    animation: nabidkaPrijel var(--t-lamela, 0.28s) var(--ease) backwards;
+  }
+  @keyframes nabidkaPrijel {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .s-nabidka .mods .mod:nth-child(1) { animation-delay: 0ms; }
+  .s-nabidka .mods .mod:nth-child(2) { animation-delay: 18ms; }
+  .s-nabidka .mods .mod:nth-child(3) { animation-delay: 36ms; }
+  .s-nabidka .mods .mod:nth-child(4) { animation-delay: 54ms; }
+  .s-nabidka .mods .mod:nth-child(5) { animation-delay: 72ms; }
+  .s-nabidka .mods .mod:nth-child(6) { animation-delay: 90ms; }
+  .s-nabidka .mods .mod:nth-child(7) { animation-delay: 108ms; }
+  .s-nabidka .mods .mod:nth-child(8) { animation-delay: 126ms; }
+  .s-nabidka .mods .mod:nth-child(9) { animation-delay: 144ms; }
+  .s-nabidka .mods .mod:nth-child(10) { animation-delay: 162ms; }
+  .s-nabidka .mods .mod:nth-child(11) { animation-delay: 180ms; }
+  .s-nabidka .mods .mod:nth-child(12) { animation-delay: 198ms; }
+  .s-nabidka .mods .mod:nth-child(13) { animation-delay: 216ms; }
+  .s-nabidka .mods .mod:nth-child(14) { animation-delay: 234ms; }
+  .s-nabidka .mods .mod:nth-child(15) { animation-delay: 252ms; }
+  .s-nabidka .mods .mod:nth-child(16) { animation-delay: 270ms; }
+  .s-nabidka .mods .mod:nth-child(17) { animation-delay: 288ms; }
+  .s-nabidka .mods .mod:nth-child(n+18) { animation-delay: 306ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .view.on .s-nabidka .mods .mod { animation: none; }
+  }
+
   /* Vypnutý modul. Ztiší se nejvýš na tón potlačeného textu, níž by
      neprošel kontrastem. Stav proto nese v úpravě i štítek vedle jména,
      ne jen tón. */
@@ -422,16 +580,27 @@
 
      Maska se musí vypnout obě, s předponou i bez ní: kdyby zůstala,
      vykousne z barevného obrázku svůj tvar a z papáje zbude silueta. */
-  .s-nabidka .dock .medallion .logo {
-    background: var(--logo-svg) center / contain no-repeat;
-    -webkit-mask: none;
-    mask: none;
-  }
+  /* Pravidlo pro .logo uvnitř medailonu tu stálo do 30. srpna a byl to
+     mrtvý selektor: značku lišty kreslí app.js a maska .logo z ní
+     zmizela už 29. srpna. Od vlny 11 je značkou tři pecky, tedy prvky
+     s vlastním pravidlem v etalon.css, a tenhle fragment do nich
+     nemluví vůbec.
 
-  /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
-  .s-nabidka .medallion {
-    transform: translateX(-50%) translateY(2px);
-  }
+     ZAMÁČKNUTÍ MEDAILONU DO LŮŽKA TAKY SKONČILO, A JE TO OPRAVA VADY,
+     ne úklid. Pravidlo znělo transform: translateX(-50%) translateY(2px)
+     a bylo napsané pro dvoupatrovou lištu, ve které medailon visel nad
+     vlasovou čárou a středil se jen vodorovně. Od 29. srpna je lišta
+     jedna řádka a medailon se v ní středí i svisle
+     (etalon.css: top: 50%, transform: translate(-50%, -50%)), takže
+     tenhle zápis svislé vystředění PŘEBIL a kotouč spadl o třicet
+     bodů. Naměřeno na sestavené appce, 402 na 874: na všech
+     obrazovkách stál medailon 792 az 852, na Menu 824 az 884, tedy
+     deset bodů pod spodní hranou displeje. Byla to přesně ta papája
+     zpod lišty, kterou David hlásil.
+
+     Stav "nabídka je otevřená" se dnes kreslí značkou, ne polohou:
+     pecky se překlopí do křížku (etalon.css, oddíl TŘI PECKY), a je to
+     stav, který je vidět, i když se lišta nehne o bod. */
 </style>
 
 <div class="phone">
@@ -507,7 +676,7 @@
       <div class="mods material q-seznam mt2" data-p="mods">
 
         <button class="mod" data-go="prehled">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v11h13v-11"/><path d="M9.5 20.5v-6h5v6"/></svg>
             </span></span>
@@ -516,7 +685,7 @@
         </button>
 
         <button class="mod" data-go="kasa">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
               <i class="znak akcent prijel">3</i>
@@ -526,7 +695,7 @@
         </button>
 
         <button class="mod" data-go="vyhled">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
               <i class="znak akcent prijel">1</i>
@@ -536,7 +705,7 @@
         </button>
 
         <button class="mod" data-go="zakazky">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
               <i class="znak akcent prijel">3</i>
@@ -546,7 +715,7 @@
         </button>
 
         <button class="mod" data-go="hromadka">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/></svg>
               <i class="znak akcent prijel">3</i>
@@ -556,7 +725,7 @@
         </button>
 
         <button class="mod" data-go="hledani">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
             </span></span>
@@ -565,7 +734,7 @@
         </button>
 
         <button class="mod" data-go="klienti">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
             </span></span>
@@ -574,7 +743,7 @@
         </button>
 
         <button class="mod" data-go="sliby">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
               <i class="znak akcent prijel">3</i>
@@ -584,7 +753,7 @@
         </button>
 
         <button class="mod" data-go="radar">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
               <i class="znak akcent prijel">2</i>
@@ -594,7 +763,7 @@
         </button>
 
         <button class="mod" data-go="kalendar">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.1"/><circle cx="13" cy="14" r="1.1"/></svg>
             </span></span>
@@ -603,7 +772,7 @@
         </button>
 
         <button class="mod" data-go="github">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/></svg>
             </span></span>
@@ -612,7 +781,7 @@
         </button>
 
         <button class="mod" data-go="report">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
             </span></span>
@@ -623,7 +792,7 @@
         <!-- LAutomation, docs/27-vlna8.md, oddíl 5. Opis značek z MODULY
              v data.js; pořadí hlídá build.py. -->
         <button class="mod" data-go="automation-leads">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/></svg>
             </span></span>
@@ -632,7 +801,7 @@
         </button>
 
         <button class="mod" data-go="automation-sends">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/></svg>
             </span></span>
@@ -643,7 +812,7 @@
         <!-- Tři značky vlny dodělání mainu, docs/28-main-dodelani.md.
              Opis z MODULY v data.js, pořadí hlídá build.py. -->
         <button class="mod" data-go="automation-accounts">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/></svg>
             </span></span>
@@ -652,7 +821,7 @@
         </button>
 
         <button class="mod" data-go="automation-replies">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/></svg>
             </span></span>
@@ -661,7 +830,7 @@
         </button>
 
         <button class="mod" data-go="automation">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/></svg>
             </span></span>
@@ -670,7 +839,7 @@
         </button>
 
         <button class="mod" data-go="nastaveni">
-          <span class="q-polozka klik">
+          <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
             </span></span>

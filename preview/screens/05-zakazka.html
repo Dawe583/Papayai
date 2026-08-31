@@ -122,9 +122,54 @@
   .s-zakazka .fazovka > .q-chip { flex: none; }
 
   /* Řádek v boku. Popisek vlevo, hodnota vpravo, dlouhé jméno se zalomí
-     uvnitř svého sloupce a hodnota si drží svůj. */
+     uvnitř svého sloupce a hodnota si drží svůj.
+
+     HODNOTA SE NESMRŠŤOVALA A DLOUHÝ E-MAIL TÍM ROZHODIL CELOU DESKU.
+     flex: none je flex: 0 0 auto, tedy sloupec, který se nezúží ani
+     o bod, a k tomu min-width: auto, což je u nezalomitelného řetězce
+     jeho plná šířka. Kontakt v boku Klient je jediná hodnota, která
+     může být dlouhá a nemá v sobě mezeru.
+     Změřeno v galerii, řádek Contact v boku bokKdo, adresa
+     jan.novak.velmi.dlouhy.email@stavebniny-morava.cz (49 znaků):
+     .v narostlo z 38,2 na 279,2 bodu v řádku širokém 185,6, tedy
+     přečuhovalo 106,1 bodu vpravo, řádek sám měl vodorovný přesah
+     136 bodů a plocha .stage se dala odrolovat o 120 bodů do strany,
+     přestože se vodorovně rolovat nemá.
+
+     Oprava je smrštitelnost plus zlom uvnitř slova: flex-shrink 1
+     a min-width 0 dovolí sloupci ustoupit, overflow-wrap: anywhere
+     řekne, kde se má adresa zlomit. Krátké hodnoty se tím nemění, na ně
+     v řádku místo je: číslo ani datum se nezalomí, protože se vejdou.
+     Po zásahu v galerii: .v měří 150,1 bodu, láme se na dva řádky,
+     přesah řádku i plochy .stage je 0.
+     Totéž v sestavené appce na 402 bodech se zkušebními daty: řádek
+     je široký 338 bodů, .v šlo z 358,0 na 279,1, přečuhování z 36,0
+     na 0,0 a vodorovný přesah .stage z 20 na 0. */
   .s-zakazka .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
-  .s-zakazka .deska-bok .list .v { flex: none; text-align: right; }
+  .s-zakazka .deska-bok .list .v {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  /* HODNOTA S POLEM SE SMRŠŤOVAT NESMÍ, JINAK POLE VLEZE NA POPISEK.
+     Smrštitelnost výš platí pro text, a text se zalomí. Pole se
+     nezalomí: <input> si drží svou šířku bez ohledu na to, jak úzký je
+     jeho rodič, takže když se .v zúží, pole z něj vyleze. Ven jde
+     doleva, protože .v má text-align: right, tedy přesně na popisek
+     vedle, a pole má vlastní podklad (--pole-podklad), takže ho
+     nepřekryje průhledně, ale zamaluje.
+     Změřeno v galerii na 402 se třemi poli boku (cena, termín, odhad)
+     a popiskem "Paid 1,234,567 of 9,876,543 total", tedy tvarem, jaký
+     data-p zaplacenoLbl doopravdy sází: se samotnou opravou výš mělo
+     .v 42,6 bodu proti poli 65,5 (u data 48,3 proti 78,0) a pole
+     přelezlo pravý konec popisku o 10,5 bodu u obou číselných řádků
+     a o 17,3 bodu u data. Předtím se místo toho zúžil popisek a mezi
+     ním a polem zbývalo 12,5 bodu.
+     S vrácenou nesmrštitelností je odstup zpátky na 12,5 bodu na všech
+     třech řádcích a dlouhý e-mail v boku Klient, kvůli kterému oprava
+     výš vznikla, se pořád láme: pole tam žádné není. */
+  .s-zakazka .deska-bok .list .v:has(input) { flex: none; }
 
   /* Dvojice popisků nad polem. */
   /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána

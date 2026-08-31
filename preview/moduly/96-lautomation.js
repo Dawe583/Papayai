@@ -65,20 +65,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var O = window.Etalon.obrazovky;
 
   // ============================================================
-  // VESTAVĚNÉ PŘIPOJENÍ
+  // PŘIPOJENÍ JE VÝHRADNĚ Z NASTAVENÍ
   //
-  // Do 27. srpna se URL a klíč vyplňovaly v Settings z ruky a modul
-  // bez nich kreslil Nepřipojeno. Byl to zbytečný krok: projekt je
-  // jeden, patří témuž člověku jako appka a nikdy se nemění. Teď je
-  // vestavěný a Settings zůstává jen jako přepis, kdyby se někdy
-  // ukazovalo jinam.
+  // 27. srpna se sem vestavěla adresa cizího projektu a jeho publishable
+  // klíč, aby se nemuselo nic vyplňovat. 30. srpna to jde ven a připojení
+  // se vrací tam, kam patří, tedy do Settings (nastaveni.lautomation,
+  // obsluha v moduly/50-system.js). Výchozí stav je PRÁZDNO, a prázdno
+  // znamená Nepřipojeno.
   //
-  // PROČ TU KLÍČ SMÍ STÁT. Je to klíč publishable, tedy klíč URČENÝ
-  // do prohlížeče, a je to táž věc, jakou v repozitáři drží
-  // preview/ucet.js:78 pro vlastní projekt appky. Co s ním jde udělat,
-  // rozhoduje RLS na straně databáze, ne to, jestli ho někdo zná;
-  // schovat ho ve veřejné appce stejně nejde, sestavený index.html
-  // si přečte kdokoli.
+  // PROČ. Nešlo o bezpečnost klíče, publishable klíč do prohlížeče
+  // patří a RLS na straně databáze platí dál. Šlo o to, co appka dělá
+  // sama od sebe: čtyři obrazovky se od té chvíle ptaly cizího projektu
+  // při KAŽDÉM překreslení, i u člověka, který o LAutomation nikdy
+  // neslyšel. Změřeno na prázdném nastavení, čtyři obrazovky krát deset
+  // překreslení: před opravou 9 dotazů ven (víc jich nebylo jen proto,
+  // že je zdržela minutová paměť odpovědí), po opravě 0. Co to udělá
+  // s branou, spočítal preview/sit.js: 340 otevření stránky za běh krát
+  // až pět dotazů je až 1700 dotazů na cizí projekt, plus 50 hlášek
+  // "net::ERR_CONNECTION_RESET" v konzoli tam, kde síť není. Ten soubor
+  // zůstává, protože brána má měřit rozvržení a ne cizí data, ale
+  // odchytávat teď nemá co: bez vyplněného Settings se modul nezeptá.
+  //
+  // Vestavěná adresa navíc říkala každému, kdo si otevře sestavený
+  // index.html, kde leží cizí pipeline. Adresa v nastavení je Davidova
+  // věc, adresa ve zdroji je věc kohokoli.
   //
   // CO SEM NEPATŘÍ A NIKDY NEPŘIBUDE. Service role klíč obchází RLS
   // úplně a s ním by kdokoli s tímhle souborem měl cizí databázi
@@ -86,8 +96,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // s heslem k Postgresu. Ani jedno appka nepotřebuje: čte se
   // výhradně RESTem přes PostgREST a výhradně GETem, viz dotaz() níž.
   // ============================================================
-  var URL_VESTAVENA = 'https://vlwfmlrpsdpzkkuqxtex.supabase.co';
-  var KLIC_VESTAVENY = 'sb_publishable_kt0fepcbYdO2VYK5YAgNaQ_vXnIVDhP';
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
@@ -153,23 +161,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // SPOJENÍ A DOTAZY
   // ============================================================
 
-  /** Připojení. Tři stavy, ne dva, a ten prostřední je tu schválně:
+  /** Připojení. Dva stavy, a oba se poznají z jednoho místa:
 
-        v Settings nic          vestavěné, appka čte hned po instalaci
-        v Settings celý přepis  přepis, ukazuje se, kam člověk chtěl
-        v Settings PŮLKA        NIC, tedy stav Nepřipojeno
+        v Settings obojí   připojeno, čte se odtamtud
+        cokoli jiného      null, tedy stav Nepřipojeno
 
-      Půlka připojení se nedoplňuje z vestavěného. Tichý pád zpátky by
-      z ní udělal past: člověk přepíše URL na jiný projekt, klíč nechá
-      nevyplněný a appka by mu bez hlesnutí četla z projektu, o kterém
-      si myslí, že ho opustil. Nepřipojeno je poctivější a je to jediná
-      cesta, jak se do toho stavu dostat, protože prázdné Settings ho
-      nevyrábí. */
+      Prázdno i půlka připojení znamenají totéž a je to schválně: půlka
+      se nemá odkud doplnit a doplňovat ji z vestavěného by byla past,
+      člověk přepíše URL na jiný projekt, klíč nechá nevyplněný a appka
+      by mu bez hlesnutí četla z projektu, o kterém si myslí, že ho
+      opustil.
+
+      null tady je závora na síť, ne jen jiný obrázek: každá ze čtyř
+      kresli funkcí se ptá nejdřív spojeni() a při null nakreslí prázdný
+      stav a VRÁTÍ SE, tedy neodešle ani jeden dotaz. Výchozí instalace
+      je proto po síti úplně tichá. */
   function spojeni() {
     var l = D.db.nastaveni.lautomation;
     var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
     var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';
-    if (!url && !key) return { url: URL_VESTAVENA, key: KLIC_VESTAVENY };
     if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
     return { url: url, key: key };
   }
@@ -211,14 +221,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Paměť pro odpovědi. Klíčem je adresa projektu, protože dva lidé
-      můžou mít v jednom přístroji za sebou různá připojení a nesmějí
-      si číst jedno druhá. */
+  /** Paměť pro odpovědi. Klíč nese adresu projektu I anon klíč, protože
+      dva lidé můžou mít v jednom přístroji za sebou různá připojení a
+      nesmějí si číst jedno druhá; a protože opravený klíč nad touž
+      adresou musí paměť minout, viz odstavec o nezdarech níž.
+
+      NEZDAR SE PAMATUJE STEJNĚ DLOUHO JAKO ODPOVĚĎ, a je to oprava
+      z 30. srpna. Do té chvíle se při chybě záznam mazal, takže se
+      každé překreslení obrazovky ptalo znovu. Překreslení přitom
+      spouští JAKÝKOLIV zápis do dat kdekoli v appce (D.pri v app.js),
+      takže odpojený projekt nebo špatný klíč znamenal jeden dotaz ven
+      za každé ťuknutí. Změřeno na Leads nad projektem, který odpovídá
+      401: deset překreslení znamenalo 10 dotazů a 10 hlášek v konzoli,
+      po opravě 1 dotaz, tedy tolik, kolik dovolí CTENI_STOJI.
+
+      Zkusit to znovu dřív jde dvěma cestami a obě jsou rozhodnutí
+      člověka, ne vedlejší účinek kreslení: opravit připojení v Settings
+      (jiný klíč paměti, a při vyprázdnění navíc zapomen() dole) nebo
+      počkat minutu. */
   var CTENI_STOJI = 60000;
   var cteno = {};
 
   function cti(zdroj, klic, nacitej) {
-    var plnyKlic = zdroj.url + '|' + klic;
+    var plnyKlic = zdroj.url + '|' + zdroj.key + '|' + klic;
     var c = cteno[plnyKlic];
     var ted = Date.now();
     if (c && ted - c.kdy < CTENI_STOJI) return c.slib;
@@ -227,9 +252,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       c.kdy = Date.now();
       return v;
     }, function (e) {
-      // Neúspěšné čtení se nepamatuje: příště se to zkusí znovu,
-      // třeba už jen proto, že člověk mezitím opravil klíč.
-      delete cteno[plnyKlic];
+      c.kdy = Date.now();
       throw e;
     });
     return c.slib;
@@ -364,7 +387,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var bezFirmy = '/rest/v1/leads?select=' + vyber +
       '&order=id.desc&limit=50';
     return dotaz(s, sFirmou).then(function (res) {
-      if (res.status === 400) return pole(dotaz(s, bezFirmy));
+      // pole() bere ODPOVĚĎ, ne slib. Do 30. srpna tu stálo
+      // pole(dotaz(s, bezFirmy)), tedy pole() dostalo Promise: status
+      // na něm je undefined, takže neprošel ani prahem 400, a
+      // Array.isArray(slib.json) je nepravda, takže se vrátilo prázdné
+      // pole. Náhradní dotaz se tím pádem opravdu odeslal, jen se jeho
+      // odpověď zahodila a obrazovka nakreslila "No leads yet".
+      // Změřeno proti falešnému projektu, kde vazba leads na companies
+      // není vidět (400 na dotaz s firmou, dva řádky na dotaz bez ní):
+      // oba dotazy odešly před opravou i po ní, řádků se ale vykreslilo
+      // 0 před a 2 po a prázdný stav "No leads yet" před opravou svítil,
+      // po opravě ne. Číslo 50 tu chvíli stálo jako "po opravě 50 řádků";
+      // to je limit dotazu, ne naměřený počet, a v komentáři nemá co
+      // dělat.
+      if (res.status === 400) return dotaz(s, bezFirmy).then(pole);
       return pole(res);
     });
   }
@@ -613,7 +649,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="jmeno">' + esc(druh) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
       '</span>' +
-      '<span class="akce"><span class="q-chip mala">' + esc(D.datumKratce(a.day)) + '</span></span>' +
+      // Den se ořezává na prvních deset znaků stejně jako u created_at
+      // o pár řádků výš. Sloupec actions.day je v jejich schématu date,
+      // jenže PostgREST ho podle nastavení projektu vrací i jako celé
+      // razítko ("2026-08-30T09:12:03.114Z") a D.datumKratce() z něj
+      // před 30. srpnem skládala doslova "undefined NaN". Závoru proti
+      // tomu má od téhož dne i data.js (denNeboNic), tady se posílá
+      // rovnou to, co funkce čeká: samotný den.
+      '<span class="akce"><span class="q-chip mala">' +
+      esc(a.day ? D.datumKratce(String(a.day).slice(0, 10)) : '') + '</span></span>' +
       '</div>';
   }
 

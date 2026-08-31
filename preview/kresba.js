@@ -579,7 +579,16 @@ window.Etalon = window.Etalon || {};
     kdeBylCil = null;
     schovej();
   }
-  window.addEventListener('scroll', naRolovani, true);
+  /* Pasivně. naRolovani() jenom měří rámeček a případně schová bublinu,
+     preventDefault v něm není a být nemá, takže nemá smysl, aby na něj
+     prohlížeč čekal, než rolování pustí. Bez passive musí Chromium
+     u každé události rolování počkat, jestli se ji obsluha nerozhodne
+     zrušit, a je to na dotykovém displeji rovnou vidět: první tah po
+     grafu se rozjede až po doběhnutí obsluhy. Zachytávání zůstává,
+     plocha obrazovky roluje uvnitř, ne oknem.
+     Pozn.: druhý posluchač na téhle dvojici je blur, ne scroll; ten
+     passive nezná a nepotřebuje. */
+  window.addEventListener('scroll', naRolovani, { capture: true, passive: true });
   window.addEventListener('blur', schovej);
 
   // ============================================================
@@ -616,11 +625,36 @@ window.Etalon = window.Etalon || {};
     if (ramOsazeni) return;
     // Až za snímek: osad() se volá dřív, než modul rozdá sloupcům třídy,
     // takže by se prázdno četlo z minulého překreslení.
+    //
+    // DÁVKA JE ROZDĚLENÁ NA ZÁPIS, ČTENÍ A ZÁPIS, a to je celá oprava
+    // z 30. srpna. Do té doby dělal dopln() u každého pásu obojí naráz:
+    // přepsal třídy a text cifry a hned na to si vyžádal její rámeček.
+    // Prohlížeč musí před každým takovým čtením dopočítat rozvržení,
+    // takže osm pásů v jedné dávce stálo osm přepočtů místo jednoho.
+    // Změřeno na sestavené appce v Chromiu přes Performance.LayoutCount,
+    // osm pásů po dvanácti sloupcích v jedné dávce: 10 přepočtů před,
+    // 3 po. Počet měření (getBoundingClientRect) se nezměnil, je jich
+    // pořád 16; změnilo se, kolik práce každé z nich vyvolá.
     ramOsazeni = requestAnimationFrame(function () {
       ramOsazeni = 0;
       var vse = fronta.slice();
       fronta.length = 0;
-      vse.forEach(dopln);
+      // 1. ZÁPIS. Třídy, uzly a texty všech pásů naráz.
+      var kUsazeni = [];
+      vse.forEach(function (pas) {
+        var span = dopln(pas);
+        if (span) kUsazeni.push({ pas: pas, span: span });
+      });
+      // 2. ČTENÍ. Teprve teď se měří, tedy jednou pro celou dávku.
+      for (var i = 0; i < kUsazeni.length; i++) {
+        kUsazeni[i].posun = zmerCifru(kUsazeni[i].pas, kUsazeni[i].span);
+      }
+      // 3. ZÁPIS. Posun nebo odchod cifry, která se nevejde. Cifra leží
+      // mimo tok (grafy.css), takže tenhle zápis rozvržení sousedních
+      // pásů nehne a nemá co znovu zašpinit.
+      for (var j = 0; j < kUsazeni.length; j++) {
+        posunCifru(kUsazeni[j].span, kUsazeni[j].posun);
+      }
     });
   }
 
@@ -672,7 +706,7 @@ window.Etalon = window.Etalon || {};
    *    grafy.css přičte k vlastnímu vystředění.
    */
   function konCifra(pas, bezDat) {
-    if (!pas.classList.contains('bars')) return;
+    if (!pas.classList.contains('bars')) return null;
 
     var vitez = null, nejVyska = 0;
     if (!bezDat) {
@@ -712,7 +746,7 @@ window.Etalon = window.Etalon || {};
         stara[s].parentNode.removeChild(stara[s]);
       }
     }
-    if (!vitez) return;
+    if (!vitez) return null;
 
     var span = vitez.querySelector('.kon-cifra');
     if (!span) {
@@ -723,13 +757,21 @@ window.Etalon = window.Etalon || {};
       vitez.appendChild(span);
     }
     if (span.textContent !== hodnota) span.textContent = hodnota;
-    // Když se cifra nemá kam vejít, mlčí se: dvě čísla přes sebe jsou
-    // horší než jedno číslo míň.
-    if (!dorazCifru(pas, span)) span.parentNode.removeChild(span);
+    // Starý posun musí pryč, jinak by se za chvíli měřila cifra už
+    // jednou doražená a posuny by se sčítaly, dokud by cifra neodešla
+    // z opačné strany. Patří k zápisu, tedy sem, ne k měření: mezi
+    // vynulováním a měřením smí projít zápis jiného pásu, mezi měřením
+    // a zápisem už ne.
+    span.style.removeProperty('--posun');
+    // Změří a usadí se až v dávce v osaz(), viz hlavička tam. Vrací se
+    // proto uzel, ne hotový výsledek.
+    return span;
   }
 
   /**
-   * Vodorovné usazení cifry v pásu. Vrací, jestli se povedlo.
+   * Vodorovné usazení cifry v pásu, ČTECÍ půlka. Vrací posun v bodech,
+   * nebo null, když se cifra nemá kam vejít. Nezapisuje ani jednou:
+   * zápis dělá posunCifru() níž, až se změří celá dávka pásů.
    *
    * Tři kroky a všechny tři vzešly z měření na plachtě Year and
    * forecast (pás 234 bodů, pozice 14, cifra "1,250,000 Kč" 74,89):
@@ -750,16 +792,13 @@ window.Etalon = window.Etalon || {};
    * desetina zaokrouhlená dovnitř nechala cifru viset 0,05 bodu za
    * hranou pásu, a to je pořád přetečení, jen malé.
    */
-  function dorazCifru(pas, span) {
+  function zmerCifru(pas, span) {
     // Vzduch mezi dvěma čísly, aby se četla jako dvě.
     var MEZERA = 6;
-    // Starý posun musí pryč dřív, než se měří: jinak by se měřila cifra
-    // už jednou doražená a posuny by se sčítaly, dokud by cifra
-    // neodešla z opačné strany.
-    span.style.removeProperty('--posun');
+    if (!span.isConnected) return null;
     var rp = pas.getBoundingClientRect();
     var rs = span.getBoundingClientRect();
-    if (!rp.width || !rs.width) return true;
+    if (!rp.width || !rs.width) return 0;
 
     var levy = rs.left, pravy = rs.right, posun = 0;
     function uhni(o) { posun += o; levy += o; pravy += o; }
@@ -787,26 +826,45 @@ window.Etalon = window.Etalon || {};
     if (levy < rp.left) uhni(Math.ceil((rp.left - levy) * 10) / 10);
     else if (pravy > rp.right) uhni(Math.floor((rp.right - pravy) * 10) / 10);
 
-    for (var i = 0; i < cizi.length; i++) if (sedi(cizi[i])) return false;
+    for (var i = 0; i < cizi.length; i++) if (sedi(cizi[i])) return null;
+    return posun;
+  }
+
+  /** ZÁPISOVÁ půlka usazení cifry nad sloupcem. Bere, co změřilo
+      zmerCifru(), a nic nečte.
+
+      Jméno je posunCifru, ne usadCifru, a je to schválně: usadCifru()
+      níž v tomhle souboru už existuje a usazuje koncový popisek kresby
+      podle getBBox(). Obě funkce jsou v jedné uzávěře, takže by druhá
+      deklarace tu první tiše přebila. Stálo to jedno kolo měření: cifra
+      se změřila správně (posun -30,9 bodu), zápis odešel do popisku
+      kresby, ten spadl na getBBox() do vlastního try a cifra zůstala
+      přetečená o 30,84 bodu přes hranu pásu. */
+  function posunCifru(span, posun) {
+    // Když se cifra nemá kam vejít, mlčí se: dvě čísla přes sebe jsou
+    // horší než jedno číslo míň.
+    if (posun === null) {
+      if (span.parentNode) span.parentNode.removeChild(span);
+      return;
+    }
     if (posun) span.style.setProperty('--posun', posun + 'px');
-    return true;
   }
 
   function dopln(pas) {
-    if (!pas || !pas.isConnected) return;
+    if (!pas || !pas.isConnected) return null;
     var deti = [].slice.call(pas.children);
     var bezDat = deti.length > 0 && deti.every(function (d) {
       return d.classList && d.classList.contains('pusto');
     });
     pas.classList.toggle('bez-dat', bezDat);
-    konCifra(pas, bezDat);
+    var span = konCifra(pas, bezDat);
     var rodic = pas.parentElement;
-    if (!rodic) return;
+    if (!rodic) return span;
     var veta = null;
     for (var i = 0; i < rodic.children.length; i++) {
       if (rodic.children[i].classList.contains('graf-prazdno')) { veta = rodic.children[i]; break; }
     }
-    if (!bezDat) { if (veta) veta.parentNode.removeChild(veta); return; }
+    if (!bezDat) { if (veta) veta.parentNode.removeChild(veta); return span; }
     var text = pas.getAttribute('data-prazdno') || 'Nothing to show yet';
     if (!veta) {
       veta = document.createElement('p');
@@ -816,6 +874,7 @@ window.Etalon = window.Etalon || {};
       rodic.appendChild(veta);
     }
     if (veta.textContent !== text) veta.textContent = text;
+    return span;
   }
 
   // ============================================================

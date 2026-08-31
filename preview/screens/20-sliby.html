@@ -185,7 +185,17 @@
   .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
   .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
+  /* Řádek komu. Zlomí se stejně jako věta slibu nad ním, a je to
+     samostatné pravidlo, ne přilepení k .co: .co je věta s mezerami,
+     kdežto komu je jméno, tedy jediný řetězec, který mezeru mít nemusí.
+     Změřeno v galerii, jméno Branzly-Leadora/Autoservis_Topinka_a_synove
+     (43 znaků bez mezery): řádek narostl z 64,7 na 175,5 bodu, přečuhoval
+     64,0 bodu přes tělo položky a 2,3 bodu přes položku samotnou, plocha
+     .stage měla vodorovný přesah 3 body. Po zásahu se jméno láme na dva
+     řádky, přesah přes tělo i přes položku je 0,0 a .stage má nulu. */
   .s-sliby .q-polozka .komu {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--t6);
     line-height: var(--t6-lh);
     font-style: normal;
@@ -270,7 +280,15 @@
      hodnota měření, jen se měří slovem. Dlouhý důvod se ořízne, aby
      nepřetekl ze svého sloupce ven. */
   .s-sliby .stats .stat .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .s-sliby .stats .stat .lbl { white-space: nowrap; }
+  /* Popisek dostal ořez o den později než číslo nad ním. Nowrap bez
+     trojtečky jen přeteče, a protože statistiky stojí vedle sebe
+     s mezerou 12,5 bodu a bez plochy mezi sebou, přeteče do sousedního
+     sloupce. Změřeno v galerii s popiskem Longest label here:
+     statistika je široká 53,6 bodu, rámeček popisku 34,8 a popisek sám
+     143, tedy 108,2 bodu textu se malovalo ven z rámečku a přes mezeru
+     rovnou do sousední statistiky. Po zásahu je computed overflow
+     hidden místo visible a popisek končí trojtečkou. */
+  .s-sliby .stats .stat .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Součet nad deset milionů. Zmenší se počítadlo, ne panel, a krok dolů
      je celý stupeň stupnice, T1 na T1s, ne číslo vybrané okem. */

@@ -606,6 +606,33 @@ i.klesa {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
 }
+/* PROČ PRVNÍ NÁBĚH JEDE NA MĚŘÍTKU A ZMĚNA HODNOTY POŘÁD NA VÝŠCE.
+   Prověřeno 30. srpna při úklidu výkonu, se závěrem NECHAT TAK.
+
+   Náběh (vyrust níž) měřítko má a stojí kompozitor. Přechod mezi dvěma
+   hodnotami ho mít nemůže: výšku sloupce píšou obrazovky a moduly jako
+   inline style="height:N%" (klidová kresba screens/14-kasa-rok.html:91
+   až 100, živý zápis moduly/72-github.js:711, 712 a 764,
+   moduly/20-penize.js:941, moduly/75-report.js:596 a 613),
+   tedy odjinud než odsud, a scaleY by muselo znát podíl
+   staré a nové výšky. Ten zná jedině ten, kdo hodnotu zapisuje. Přepsat
+   se to dá, ale ne v tomhle souboru: chtělo by to, aby moduly místo
+   výšky psaly vlastní proměnnou, a moduly nejsou moje. Navíc na inline
+   výšce stojí brána, preview/projdi.js:812 se ptá
+   parseInt(i.style.height, 10) > 0, takže by se s ní musela přepsat i ta.
+
+   CO TO STOJÍ, aby se vědělo, o čem se rozhoduje. Změřeno na sestavené
+   appce v Chromiu přes Performance.LayoutCount, jeden pás o dvanácti
+   sloupcích, jedna změna hodnot: 28 přepočtů rozvržení na 0,3 s
+   přechodu, tedy jeden na snímek. Pro srovnání týž pás v klidu 0.
+   Zkoušel jsem pás zavřít do contain: layout, aby se přepočet aspoň
+   nešířil ven; nepomohlo to měřitelně (LayoutDuration 6,1 až 7,5 ms bez
+   něj proti 6,6 až 7,0 ms s ním, tři kola po čtyřech pásech), tak tam
+   není: pravidlo, které nic nezměří, je jen další řádek k údržbě.
+
+   Není to smyčka. Přechod se pustí, když se změní hodnota na pásu, který
+   už je na obrazovce, tedy po zápisu dat, ne čtyřicetkrát za vteřinu
+   jako průběh zvuku. Proto to snese výšku a proto to tady zůstává. */
 .bars .bar i {
   transform-origin: bottom center;
   transition: height var(--t-hodnota) var(--ease);
@@ -618,6 +645,16 @@ i.klesa {
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 
+/* Hladina je na tom stejně jako sloupec a ze stejného důvodu: výšku jí
+   píše obrazovka inline (screens/09-kasa.html:678 a 679, druhá hladina
+   navíc s bottom:30%, tedy usazená na té první). scaleY by tu dvojici
+   rozjelo, protože měřítko druhé hladiny nemá s jejím odsazením nic
+   společného.
+   Přechod na šířce je v pravidle taky, ale dneska ho nikdo nespouští:
+   šířku .gauge .hladina nepíše inline ani jedna obrazovka a ani jeden
+   modul (prověřeno 30. srpna grepem přes screens/ a moduly/; hladina
+   v 20-penize.js:468 je .q-pruh > .dil z knihovny, jiná součástka).
+   Nechává se, protože nestojí nic a nádrž na šířku je stejná nádrž. */
 .gauge .hladina { transition: height var(--t-hodnota) var(--ease), width var(--t-hodnota) var(--ease); }
 /* Rys na stupnici, tedy značka mezní hodnoty. Dojede jako ručička, tedy
    pružinou: rys neukazuje průběžnou hodnotu, ukazuje mez, a ta se
@@ -689,11 +726,23 @@ i.klesa {
   pointer-events: none;
 }
 
-/* Doraz. Když gesto narazí na konec seznamu modulů, medailon cukne. */
+/* Doraz. Když gesto narazí na konec seznamu modulů, medailon cukne.
+
+   KLÍČOVÉ SNÍMKY NESMÍ PSÁT CELÝ TRANSFORM, A JE TO OPRAVA VADY.
+   Do 30. srpna tu stálo transform: translateX(-50%), tedy zápis
+   z doby, kdy se medailon středil jen vodorovně. Od 29. srpna se na
+   telefonu středí i svisle (etalon.css: top 50%, translate(-50%,-50%)),
+   takže animace to svislé vystředění na dobu svého běhu přebila a
+   kotouč místo cuknutí o tři body nahoru spadl o třicet bodů dolů
+   a zase nahoru. Naměřeno na sestavené appce v 402 na 874.
+
+   Cukne se proto v samostatné vlastnosti translate, kterou prohlížeč
+   skládá S transformem, ne místo něj. Kotouč tím drží své vystředění
+   na obou zařízeních a doraz je na obou stejné tři body. */
 @keyframes cuknuti {
-  0%, 100% { transform: translateX(-50%); }
-  30% { transform: translateX(-50%) translateY(-3px); }
-  65% { transform: translateX(-50%) translateY(1px); }
+  0%, 100% { translate: 0 0; }
+  30% { translate: 0 -3px; }
+  65% { translate: 0 1px; }
 }
 .medallion.cuk { animation: cuknuti 0.28s var(--snap); }
 
@@ -1129,7 +1178,25 @@ i.klesa {
    z dokumentu. Přírůstek naopak končí přesně tam, kde řádek normálně
    stojí, takže výplň dopředu nepotřebuje a bez ní jde nový řádek
    zmáčknout hned, ne až po dojezdu.
-   ============================================================ */
+
+   PROČ SE MÍSTO NEDÁ UDĚLAT MĚŘÍTKEM. Prověřeno 30. srpna při úklidu
+   výkonu, se závěrem NECHAT TAK, a jsou pro to dva důvody.
+   1. scaleY(0) na řádku zmáčkne i to, co je uvnitř, tedy text, značku
+      a odznak. Řádek by nepřijel, roztáhl by se z placky, a to je jiný
+      pohyb, ne levnější tentýž.
+   2. Měřítko místo NEUVOLNÍ. Zmenšený řádek zabírá dál celou svou
+      výšku, takže by řádky pod ním stály a na konci úbytku by cukly
+      o celou výšku naráz. Udělat místo znamená změnit rozvržení; to
+      kompozitor neumí a umět nemá.
+
+   CO TO STOJÍ. Změřeno na sestavené appce v Chromiu přes
+   Performance.LayoutCount, jeden řádek přidaný do seznamu o šesti
+   řádcích: 10 přepočtů rozvržení celkem. Týž řádek jen s posunem
+   a krytím, tedy bez poloviny prirustek-misto: 2. Osm přepočtů je cena
+   za místo a platí se jednou za přidaný řádek, ne ve smyčce. Rozdělení
+   na dvě animace, které tenhle oddíl popisuje výš, je právě proto, že
+   se ta cena platí jen 0,12 s z 0,375 s, a to je nejmíň, co jde
+   zaplatit, dokud se dělá místo. */
 @keyframes prirustek {
   from { opacity: 0; transform: translate3d(0, -12px, 0); }
   to { opacity: 1; transform: none; }

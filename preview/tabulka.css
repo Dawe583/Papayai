@@ -289,12 +289,47 @@
 /* ============================================================
    SKLO ÚROVNĚ 1 NA PŘILEPENÉ HLAVIČCE
 
+   SKLO PATŘÍ NA CHROME, NE DO ČTECÍ PLOCHY, A JE TO PRAVIDLO, NE
+   VKUS. Apple to v HIG (Materials) říká doslova: "Don't use Liquid
+   Glass in the content layer." Přilepená hlavička je navigační chrome,
+   protože stojí nad obsahem a nese ovládání řazení, a sklo na ní
+   odděluje. Tělo tabulky, tedy tbody, řádky, buňky a položky seznamu,
+   je čtecí plocha a sklo tam NEPATŘÍ: rozostřený podklad pod textem
+   je druhá kresba pod tuší a kontrastní brána (preview/check.js) ho
+   měří jako pozadí, které se pod každým řádkem liší.
+
+   KDO SEM PŘIJDE PO NÁS A BUDE CHTÍT "DODĚLAT SKLO I NA ŘÁDKY":
+   není to nedodělek, je to rozhodnutí. Řádek dostává podklad jen jako
+   stav (najetí --dotek, stisk --vybrano, prosvětlení --akcent-tich),
+   tedy plnou barvu bez filtru, a tak to má zůstat.
+
    Rám se skládá ručně místo z jediného receptu etalonu, protože
    hlavička není plavoucí deska, ale lišta s dělící linkou: spodek
    nese --rule-d jako doposud, tedy INFORMACI, kde končí řádky,
    ne ozdobu. Speculární linka proto přibyla jen nahoře a po stranách.
    Vše za @supports, aby prohlížeč bez rozostření dostal týž fallback
    jako doposud: neprůhlednou plochu a samotnou linku.
+
+   ODCHYLKA OD ETALONU JE JEDNA A TADY JE VYPSANÁ. Etalon (oddíl
+   MATERIÁL, blok za @supports) má šest vrstev:
+
+     0 0 0 1px var(--material-obrys)       vnější obrys
+     var(--material-stin)                  měkký stín
+     inset 0 1px 0 var(--material-hrana-hore)
+     inset 1px 0 0 var(--material-hrana-bok)
+     inset -1px 0 0 var(--material-hrana-bok)
+     inset 0 -1px 0 var(--material-hrana-tma)
+
+   Hlavička bere čtyři z nich beze změny a mění DVĚ, obě proto, že je
+   to pás, ne deska: vnější obrys odpadá, protože obrys kolem pásu
+   přes celou šířku okna je rám kolem tabulky a doktrína ho ruší
+   (docs/20-upgrade.md, rozhodnutí 3), a spodní hrana je --rule-d
+   místo --material-hrana-tma, protože ta linka nese informaci o konci
+   řádků. Nic dalšího se tu neliší a lišit nemá; kdo bude sahat na
+   sklo, ať sáhne do etalon.css a sem to přepíše, ne naopak.
+   Vlna 11 tímhle výčtem zavírá nález "tři různé recepty téhož skla":
+   paleta (preview/povel.css) se srovnala na etalon doslova, hlavička
+   drží tuhle jedinou popsanou odchylku.
 
    Buňky mřížky (thead th) dostanou JEN horní hranu. Po stranách by si
    každou buňku ohradila sama a mezi sloupci by vznikly svislé čáry,
@@ -342,6 +377,50 @@ body.plochy .tb.je-prilepena .tb-okno > .tb-hlavicka {
   backdrop-filter: none;
 }
 body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
+
+/* KDO PRŮHLEDNOST NECHCE A KDO MÁ VYNUCENÉ BARVY. Etalon.css má na
+   tohle dvojici dotazů u svých nosníků skla (oddíl KDYŽ ČLOVĚK
+   PRŮHLEDNOST NECHCE), jenže vyjmenovává selektory a hlavička tabulky
+   v tom výčtu nikdy nestála: v obou režimech jí tedy sklo zůstávalo
+   i tomu, kdo si ho výslovně vypnul. Fallback je týž jako u plochého
+   režimu, tedy plná barva a holá linka.
+
+   VE VYNUCENÝCH BARVÁCH MUSÍ BÝT TA LINKA RÁM, NE STÍN, a je to nález
+   při kontrole tohohle bloku. Dělící linka hlavičky je od začátku
+   vnitřní stín (box-shadow: inset 0 -1px 0 var(--rule-d) v pravidle
+   výš), jenže forced-colors sráží box-shadow vždycky na none: změřeno
+   v Chromiu s vynucenými barvami, prvek s inset stínem hlásí
+   getComputedStyle box-shadow "none". Hlavička by tím pádem v tom
+   režimu neměla od řádků pod sebou ŽÁDNÉ oddělení, jen Canvas na
+   Canvasu. Nahrazuje ho proto border-bottom, který vynucené barvy
+   nechají stát a jenom mu podstrčí CanvasText; etalon.css to u svých
+   nosníků skla řeší toutéž náhradou, jen rámem ze čtyř stran, protože
+   deska rám kolem dokola má a pás ho mít nesmí. */
+@media (prefers-reduced-transparency: reduce) {
+  .tb.je-prilepena .tb-mrizka thead th,
+  .tb.je-prilepena .tb-okno > .tb-hlavicka {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tb .tb-okno > .tb-hlavicka::after { display: none; }
+}
+@media (forced-colors: active) {
+  .tb.je-prilepena .tb-mrizka thead th,
+  .tb.je-prilepena .tb-okno > .tb-hlavicka {
+    background: Canvas;
+    color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Rám BEZ OHLEDU NA PŘILEPENÍ, na rozdíl od pravidla nad ním. Sklo
+     má hlavička jen přilepená, ale dělící linku nese jako inset stín
+     pořád (pravidla výš), takže ji vynucené barvy smažou i v klidu. */
+  .tb .tb-mrizka thead th,
+  .tb .tb-okno > .tb-hlavicka { border-bottom: 1px solid CanvasText; }
+  .tb .tb-okno > .tb-hlavicka::after { display: none; }
+}
+
 .tb .tb-radice { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 
 /* Tlačítko řazení v liště. Kresba je štítek, ne tlačítko: v liště jich

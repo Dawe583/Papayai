@@ -1287,6 +1287,24 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 /* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
    karty: druhý řádek je druhý řádek, ne pokračování prvního. */
 .q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+/* JMÉNO V POLOŽCE SE ZLOMÍ I UPROSTŘED SLOVA. Telo výš má min-width: 0,
+   takže sloupec ustoupit umí, jenže jméno uvnitř něj je jeden řetězec
+   bez mezery (název firmy se lomítkem a podtržítky, adresa, handle)
+   a prohlížeč nemá kde zlomit, takže z položky vyleze ven.
+   Patří to sem, ne do obrazovek: značku .jmeno v .q-polozka kreslí
+   čtyři obrazovky (Proposals, Automation, Sends, Replies) a pátá,
+   Promises, sdílí týž modul; opsat jedno pravidlo pětkrát znamená pět
+   míst, kde se rozejde.
+   Změřeno v galerii, jméno Branzly-Leadora/Autoservis_Topinka_a_synove
+   (43 znaků bez mezery): Automation přečuhovala 36,7 bodu přes položku
+   a položka měla vodorovný přesah 47 bodů, Sends a Replies 11,7 bodu
+   přesahu a 15 bodů na položce. Po zásahu se jméno láme uvnitř svého
+   sloupce, nepřečuhuje ani na jedné z těch tří obrazovek (konec jména
+   je 12,5, 65,5 a 58,5 bodu PŘED pravou hranou položky) a vodorovný
+   přesah položky je všude 0.
+   Proposals a Promises to nemění: obě si dávají white-space: nowrap
+   s trojtečkou, a při nowrap nemá overflow-wrap co dělat. */
+.q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
 /* Řádkování 1,45, ne var(--t6-lh) (1,33): druhý řádek položky se
    zalomí sám na dva, když nese delší popis ("looks like 001 Client A,
    2 h ago"), a těsný proklad ho slepí, stejně jako u .pod

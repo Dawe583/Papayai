@@ -517,17 +517,41 @@ window.Etalon = window.Etalon || {};
   var DB_JMENO = 'etalon';
   var SKLAD = 'stav';
 
+  /* ZÁPADKA NA JEDNO ZAVOLÁNÍ. onblocked a onsuccess se NEVYLUČUJÍ:
+     onblocked přijde, když v jiné kartě běží appka nad starší verzí
+     databáze, a jakmile ta karta skončí, upgrade doběhne a nad TOUŽ
+     žádostí se ozve i onsuccess. Bez západky se hotovo() zavolalo
+     dvakrát a s ním celé pripoj(): podruhé se přečetl obsah IndexedDB
+     a přepsal db, takže všechno, co člověk mezitím v appce napsal,
+     zmizelo bez hlášky. Změřeno na dvou kartách nad verzí 10 a 11:
+     hotovo() 2x, druhý běh zahodil zápis z první minuty.
+
+     Zvítězí první odpověď, tedy null z onblocked, a appka jede dál
+     nad localStorage. Je to poctivější než čekat na cizí kartu: kdyby
+     ta zůstala otevřená, appka by se nenastartovala vůbec. */
   function otevriIDB(hotovo) {
     if (!window.indexedDB) { hotovo(null); return; }
     var zadost;
-    try { zadost = indexedDB.open(DB_JMENO, VERZE); } catch (e) { hotovo(null); return; }
+    var odpovezeno = false;
+    function odpovez(v) {
+      if (odpovezeno) return;
+      odpovezeno = true;
+      hotovo(v);
+    }
+    try { zadost = indexedDB.open(DB_JMENO, VERZE); } catch (e) { odpovez(null); return; }
     zadost.onupgradeneeded = function (e) {
       var d = e.target.result;
       if (!d.objectStoreNames.contains(SKLAD)) d.createObjectStore(SKLAD);
     };
-    zadost.onsuccess = function () { hotovo(zadost.result); };
-    zadost.onerror = function () { hotovo(null); };
-    zadost.onblocked = function () { hotovo(null); };
+    zadost.onsuccess = function () {
+      // Spojení, které přijde pozdě, se musí ZAVŘÍT. Otevřená a nikým
+      // nedržená databáze blokuje upgrade další kartě a je to táž past,
+      // ze které jsme se právě dostali, jen o kolo dál.
+      if (odpovezeno) { try { zadost.result.close(); } catch (e) {} return; }
+      odpovez(zadost.result);
+    };
+    zadost.onerror = function () { odpovez(null); };
+    zadost.onblocked = function () { odpovez(null); };
   }
 
   function ctiIDB(hotovo) {
@@ -540,11 +564,33 @@ window.Etalon = window.Etalon || {};
     } catch (e) { hotovo(null); }
   }
 
-  function pisIDB(data) {
+  /** Zápis do IndexedDB. Vrátí true, když se transakce podařilo ZAHÁJIT;
+      jestli doběhla, se pozná až později, proto ten druhý parametr.
+
+      PROČ TO NEJDE POZNAT HNED. put() je asynchronní: zaplněná kvóta,
+      zavřená databáze i přerušená transakce se ozvou až v onerror nebo
+      onabort, tedy po návratu z téhle funkce. Do 30. srpna se tu žádný
+      z těch dvou posluchačů nenasazoval, takže se chyba zápisu tiše
+      spolkla a jediná stopa po ní byla nevyžádaná hláška prohlížeče
+      v konzoli. Změřeno v soukromém okně s kvótou na nule: appka psala
+      dál, hlásila nulu chyb a po zavření karty byla data z posledního
+      kola pryč.
+
+      onerror i onabort se ozvou po sobě nad jedním nezdarem (chyba
+      žádosti transakci shodí), proto ta západka: hlásí se jednou. */
+  function pisIDB(data, chyba) {
     if (!idb) return false;
     try {
       var t = idb.transaction(SKLAD, 'readwrite');
-      t.objectStore(SKLAD).put(data, KLIC);
+      var z = t.objectStore(SKLAD).put(data, KLIC);
+      var hlaseno = false;
+      var ohlas = function (e) {
+        if (hlaseno) return;
+        hlaseno = true;
+        if (chyba) chyba(e);
+      };
+      z.onerror = function () { ohlas(z.error); };
+      t.onabort = function () { ohlas(t.error); };
       return true;
     } catch (e) { return false; }
   }
@@ -671,8 +717,39 @@ window.Etalon = window.Etalon || {};
     // Přidává se jen tehdy, když položka s tím jménem ještě není, a
     // nesahá se na ceny, které si člověk přepsal. Migrace netvrdí nic,
     // co v datech nebylo.
+    //
+    // NÁHRADA ZA CHYBĚJÍCÍ CENÍK MUSÍ BÝT POLE. Do 30. srpna tu stálo
+    // x.cenik = cenikOd(), jenže cenikOd() vrací OBJEKT (mapa typ práce
+    // na cenu, data.js:129) a patří do nastaveni.cenik, ne na kořen.
+    // Kořenový ceník je odjakživa POLE položek {id, nazev, cena,
+    // jednotka}, viz osivo výš. Na dalším řádku se pak volalo .some()
+    // nad objektem, což je TypeError, a protože migrace běží při načtení
+    // souboru (db = migruj(zLocalStorage()) || osivo()), spadl celý
+    // data.js a window.Etalon.data vůbec nevznikl. Ne prázdná obrazovka,
+    // ale mrtvá appka.
+    //
+    // KOHO TO POTKALO, přepsáno 31. srpna: tady chvíli stálo, že vada
+    // čeká na přístroje s daty ve verzi 6 a nižší, "kde kořenový ceník
+    // osivo ještě nezakládalo". To není pravda a odporuje to odstavci
+    // nad tímhle. Kořenový ceník stojí v osivu od PRVNÍHO commitu
+    // data.js (da493ab, "Páteř: datové jádro", pole cenik se sedmi
+    // položkami), takže v databázi, která vyrostla v téhle appce, pole
+    // je vždycky a podmínka se nikdy nevyhodnotí jako pravda.
+    //
+    // Vada tedy čeká na data Z RUKY, a ta se sem dostanou dvěma cestami:
+    // import zálohy, ve které někdo kořenový ceník smazal nebo přepsal
+    // na objekt, a rozbitý zápis v localStorage. migruj() běží na obojím
+    // (import_() a db = migruj(zLocalStorage()) || osivo()).
+    // Změřeno na databázi {verze: 6, nastaveni.cenik: {Web: 24000}}:
+    // před opravou "TypeError: x.cenik.some is not a function" a nula
+    // exportovaných funkcí, po opravě ceník o 1 položce (c7) a druhý
+    // průchod migrace beze změny.
+    //
+    // PROČ SI TOHO NIKDO NEVŠIML: z téhož důvodu. Zkušební osivo
+    // i projdi.js jedou nad daty, kde kořenový ceník je, takže se
+    // chybný řádek nespustil ani jednou.
     7: function (x) {
-      if (!Array.isArray(x.cenik)) x.cenik = cenikOd();
+      if (!Array.isArray(x.cenik)) x.cenik = [];
       var uz = x.cenik.some(function (p) {
         return p && (p.id === 'c7' || p.nazev === 'Tvorba aplikací');
       });
@@ -1025,14 +1102,45 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /* Nezdar zápisu se hlásí JEDNOU ZA BĚH APPKY. Ukládá se po každé
+     změně, tedy klidně desetkrát za minutu, a deset stejných vět pod
+     sebou je šum, ve kterém se ta první ztratí. */
+  var zapisOhlasen = false;
+
+  /** Hláška o nezdařeném zápisu. Konzole jako všude jinde v appce
+      (app.js, vykresli), a k tomu věta do rámu, když rám stojí: tohle
+      je jediná porucha, po které si člověk může myslet, že má data
+      uložená, a nemá. Rám je volitelný, protože data.js jede i
+      v sestavení bez něj. */
+  function hlasNezdar(kde, e) {
+    if (zapisOhlasen) return;
+    zapisOhlasen = true;
+    if (window.console) console.error('data: ' + kde + ' se nepovedl, ' +
+      'data zůstala jen v localStorage.', e);
+    var a = window.Etalon.app;
+    if (a && typeof a.rekni === 'function') a.rekni('Saving to device storage failed');
+  }
+
   function uloz() {
     // Do IndexedDB opožděně, do localStorage taky. Druhá kopie je záloha
     // pro případ, že IndexedDB spadne nebo se prohlížeč přepne do režimu,
     // kde ji nemá. Je to pár kilobajtů, stojí to za to.
     clearTimeout(zapisCeka);
     zapisCeka = setTimeout(function () {
-      if (!pisIDB(db)) doLocalStorage(db);
-      else doLocalStorage(db);
+      // Do 30. srpna tu stály dvě větve podmínky, které obě dělaly
+      // TOTÉŽ (doLocalStorage), takže návratová hodnota pisIDB() nic
+      // neřídila a chyba zápisu se nikam nedostala. Teď se localStorage
+      // píše bez podmínky, protože se psal stejně vždycky, a nezdar
+      // IndexedDB se ohlásí, ať přijde hned (false) nebo až z transakce.
+      //
+      // PODMÍNKA idb TU MUSÍ BÝT. Chybějící IndexedDB (soukromé okno,
+      // otevření z disku) není porucha, je to popsaný záložní režim
+      // z hlavičky oddílu, a hlásit ji jako chybu zápisu by znamenalo
+      // vyrobit hlášku každému, kdo appku otevře v anonymním okně.
+      doLocalStorage(db);
+      if (idb && !pisIDB(db, function (e) { hlasNezdar('zápis do IndexedDB', e); })) {
+        hlasNezdar('zápis do IndexedDB', null);
+      }
     }, 120);
   }
 
@@ -1362,8 +1470,9 @@ window.Etalon = window.Etalon || {};
              z telefonu, přeskočila by appka s napřed jdoucími hodinami
              cizí změnu a nikdo by se to nedozvěděl.
       nahoru a dolu jsou SOUČTY ZA ŽIVOT PŘÍSTROJE, ne čísla posledního
-             kola: leží v _sklad, takže je vynuluje jedině vyčištění dat,
-             které _sklad smaže s nimi. Součet nepotřebuje vědět, kde kolo
+             kola. Vyčištění dat je NEVYNULUJE: od 30. srpna přenáší
+             znovu() i vycisti() celý _sklad kromě značky, viz
+             skladPrenes() níž. Součet nepotřebuje vědět, kde kolo
              začíná a kde končí, takže se nemá jak rozejít; kolik šlo za
              jedno kolo, si volající spočítá jako rozdíl dvou součtů
              (preview/sync.js, ted()).
@@ -1431,14 +1540,50 @@ window.Etalon = window.Etalon || {};
      Import zálohy tiše NENÍ a být nemá. Tam člověk data vrací, ne maže
      přístroj, a chce je mít i nahoře. */
 
+  /* _sklad PŘEŽIJE OBĚ FUNKCE, a je to oprava z 30. srpna.
+
+     CO SE DĚLO. Obě nahradily db novým osivem, a osivo _sklad nemá.
+     Klíč _sklad.kdy přitom není evidence, je to VÁZANOST PŘÍSTROJE:
+     preview/sklad.js se na něj ptá ve čtyřech místech (odesli, stahni,
+     tik, prvniNabidka) a prázdné kdy znamená "první srovnání ještě
+     nebylo rozhodnuto", takže se ani neodesílá, ani nestahuje. Ťuknutí
+     na Vyčistit data tím přístroj ze synchronizace ODPOJILO: fronta se
+     dál plnila, hodinový tik se otočil naprázdno a zpátky to nešlo,
+     protože prvniNabidka() se ptá jen při startu appky. Změřeno:
+     před opravou skladStav().kdy prázdné hned po vycisti() a
+     0 odeslaných záznamů do restartu, po opravě kdy zůstává a první
+     tik po vyčištění zase odesílá.
+
+     ZNAČKA SE VYNULUJE, a to schválně. Značka je nejvyšší zmeneno,
+     jaké přišlo ze serveru, a s ní by příští stažení řeklo "od té doby
+     nic nového" a vyčištěný přístroj by zůstal prázdný. Prázdná značka
+     znamená stáhni všechno, což je přesně ten slib z odstavce výš, že
+     se přístroj naplní zpátky z databáze.
+
+     SOUČTY nahoru a dolu ZŮSTÁVAJÍ. Jsou to součty za život přístroje,
+     a vyčištění dat život přístroje nekončí; navíc jsou to jediná
+     čísla, ze kterých se pozná, že to nahoru vůbec někdy teklo. */
+  function skladPrenes(stary) {
+    if (!stary || typeof stary !== 'object') return;
+    db._sklad = {
+      kdy: typeof stary.kdy === 'string' ? stary.kdy : '',
+      znacka: '',
+      nahoru: typeof stary.nahoru === 'number' ? stary.nahoru : 0,
+      dolu: typeof stary.dolu === 'number' ? stary.dolu : 0
+    };
+  }
+
   function znovu() {
+    var byloSklad = db && db._sklad;
     db = (window.Etalon.ukazka ? window.Etalon.ukazka() : osivo());
+    skladPrenes(byloSklad);
     zmen(null, true);
   }
 
   /** Prázdný stav. Podle doktríny je prázdno stav, ne chyba, takže se
       musí dát vyzkoušet: nula zakázek, nula klientů, nula plateb. */
   function vycisti() {
+    var byloSklad = db && db._sklad;
     db = osivo();
     db.klienti = [];
     db.zakazky = [];
@@ -1447,6 +1592,7 @@ window.Etalon = window.Etalon || {};
     db.zapisy = [];
     db.sliby = [];
     db.rozhodnuti = [];
+    skladPrenes(byloSklad);
     zmen(null, true);
   }
 
@@ -1627,15 +1773,43 @@ window.Etalon = window.Etalon || {};
 
   // Tisíce dělí čárka, ne pevná mezera. \B na začátku drží znaménko
   // mimo hru, takže záporné číslo nezačne čárkou.
+  //
+  // ZÁVORA PROTI NaN. Math.round(undefined) je NaN a String(NaN) je
+  // "NaN", takže se na displej dostalo "NaN Kč". Nekonečno vypadá stejně
+  // špatně. Vstup, který se nedá spočítat, je vada VOLAJÍCÍHO, tady se
+  // jen nesmí dostat na obrazovku: číslo se skládá do vět s jednotkou
+  // ("from X Kč"), takže se vrací nula, ne prázdno. Prázdno by z věty
+  // udělalo "from  Kč" a to vypadá jako rozbité kreslení, kdežto nula
+  // je hodnota, kterou appka jinde píše jako "nevyplněno" (viz cenikOd).
   function cislo(n) {
+    n = Number(n);
+    if (!isFinite(n)) return '0';
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /** Den z libovolného řetězce s datem, nebo null.
+
+      zDne() umí jedině tvar YYYY-MM-DD: rozřízne řetězec na pomlčkách
+      a třetí kus dá do new Date. Když přijde celé razítko z databáze
+      ("2026-08-29T09:12:03.114Z"), je třetím kusem "29T09:12:03.114Z",
+      z toho je NaN, z data Invalid Date a z formátování "undefined NaN",
+      protože MESICE[NaN] je undefined a getDate() vrátí NaN. Změřeno na
+      řádku actions.day z LAutomation: chip nesl doslova "undefined NaN".
+
+      Ořízne se proto prvních deset znaků, což je přesně datová část
+      razítka ISO, a výsledek se ověří. Neověřit ho nestačí: "hned" nebo
+      prázdno po ořezu vyrobí Invalid Date zase. */
+  function denNeboNic(s) {
+    if (!s) return null;
+    var d = zDne(String(s).slice(0, 10));
+    return isFinite(d.getTime()) ? d : null;
   }
 
   /** Datum dlouhé, tedy August 15. Rok se nepíše: appka mluví o tom, co
       leží kolem dneška, a rok by na každém řádku jen přibyl. */
   function datum(s) {
-    if (!s) return '';
-    var d = zDne(s);
+    var d = denNeboNic(s);
+    if (!d) return '';
     return MESICE[d.getMonth()] + ' ' + d.getDate();
   }
 
@@ -1643,8 +1817,8 @@ window.Etalon = window.Etalon || {};
       měsíce nepíše: 8/15 a 15/8 znamená každé něco jiného podle toho,
       kdo se dívá, kdežto zkratka měsíce je jednoznačná všude. */
   function datumKratce(s) {
-    if (!s) return '';
-    var d = zDne(s);
+    var d = denNeboNic(s);
+    if (!d) return '';
     return MESICE_3[d.getMonth()] + ' ' + d.getDate();
   }
 
@@ -4084,18 +4258,64 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /* PROVOZNÍ KLÍČE DO ZÁLOHY NEPATŘÍ, ani ven, ani dovnitř.
+
+     _fronta je seznam změn, které TENHLE přístroj ještě neodeslal, a
+     _sklad je jeho vázanost k databázi (kdy, značka, součty). Obojí je
+     stav přístroje, ne data firmy, a v záloze to do 30. srpna bylo.
+
+     CO SE TÍM DĚLO. Kdo si přenesl zálohu z telefonu do notebooku,
+     přepsal si v notebooku identitu: naimportovaná značka řekla
+     "stažené mám až sem" a příští stažení přeskočilo všechno, co mezi
+     tím na server přišlo od ostatních, a cizí fronta se odeslala
+     podruhé, cizím jménem. Změřeno na dvou přístrojích: před opravou
+     nesla záloha _fronta o 3 položkách a _sklad se značkou z jiného
+     přístroje a import je oboje přepsal, po opravě má vyvezený soubor
+     obojí pryč a import si _sklad i frontu bere z PŘÍSTROJE, ne ze
+     souboru: notebook si po importu drží značku ZNACKA-NOTEBOOK a svou
+     jednu čekající položku.
+
+     POCTIVĚ O FRONTĚ, doplněno 31. srpna. "Beze změny" platí jedině na
+     nepřihlášeném přístroji. Přihlášenému fronta po importu naroste,
+     protože zmen() na konci import_() srovná stín a naimportované
+     záznamy se od něj liší. Je to správně a je to rozdíl proti vycisti()
+     o kus výš: import je vrácení dat, ne vyprázdnění přístroje, takže
+     data mají jít i nahoru. Vrací se sem proto jen ty položky, které
+     tenhle přístroj měl rozepsané, ne ty ze zálohy.
+
+     Jméno klíče se pozná podle podtržítka na začátku, což je táž
+     dohoda, jakou popisuje hlavička oddílu FRONTA ZMĚN. Filtruje se
+     proto předponou, ne výčtem: další provozní klíč tím bude venku
+     rovnou a nikdo na něj nemusí myslet. */
+  function bezProvozu(d) {
+    var cisty = {};
+    Object.keys(d || {}).forEach(function (k) {
+      if (k.charAt(0) !== '_') cisty[k] = d[k];
+    });
+    return cisty;
+  }
+
   /** Export všech dat do jednoho souboru, aby nebyly rukojmím appky. */
   function export_() {
-    return JSON.stringify(db, null, 1);
+    return JSON.stringify(bezProvozu(db), null, 1);
   }
 
   function import_(text) {
     var x = JSON.parse(text);
     if (!x || !x.zakazky) throw new Error('these are not Papayai data');
+    // Fronta a sklad zůstávají TOHOHLE přístroje. Ze zálohy se
+    // zahazují (starší soubory je ještě nesou) a to, co v přístroji
+    // stálo, se vrátí zpátky: fronta proto, že ty změny odsud opravdu
+    // ještě neodešly, sklad proto, že vázanost importem nezaniká.
+    var mojeFronta = db && db._fronta;
+    var mujSklad = db && db._sklad;
+    x = bezProvozu(x);
     // Přes migraci, ne kolem ní. Dřív se tady jen přepsalo číslo verze,
     // takže záloha ze starší verze se tvářila jako nová a chybějící pole
     // se doplnila až tím, že na ně někdo spadl.
     db = migruj(x) || x;
+    if (Array.isArray(mojeFronta)) db._fronta = mojeFronta;
+    if (mujSklad && typeof mujSklad === 'object') db._sklad = mujSklad;
     zmen();
   }
 

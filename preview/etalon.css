@@ -651,6 +651,20 @@
    nestojí na žádné hraně, která by pod ní projela. Kontrastní brány
    (check.js na galerii, projdi.js naplocho) měří vykreslené pixely;
    když by některá spadla, tahle dvě čísla jsou první, kde se to dotáhne. */
+/* PROHLÍŽEČ MUSÍ VĚDĚT, JAKÝ JE TO REŽIM. Do vlny 11 to appka neřekla
+   nikde, takže prohlížeč kreslil svoje vlastní věci vždycky v denní
+   podobě: rolovací lišty, zaostřovací prstence, vestavěné výběrové
+   nabídky, textový kurzor i nativní vzhled polí zůstaly v Noci světlé
+   na černé desce. Skin appky je vlastní třída (skin-den, skin-noc), a
+   ta prohlížeči nic neříká; color-scheme ano.
+
+   Vazba je na TŘÍDU, ne na @media prefers-color-scheme, protože skin
+   se dá v appce přepnout ručně proti systému (Nastavení, vypínač Den
+   a Noc). Kdo si v systému nastaví tmu a v appce Den, dostane denní
+   rolovací lištu, ne tmavou. */
+:root, .skin-den { color-scheme: light; }
+.skin-noc { color-scheme: dark; }
+
 :root, .skin-den {
   --material-plna: #ffffff;                      /* plocha 1 Dne */
   /* VLNA 7: OPRAVDIVÁ PRŮHLEDNOST. Do teď tint 0.68 nad téměř bílým
@@ -694,6 +708,20 @@
   --aurora-a: rgba(96, 165, 250, 0.10);   /* modrá 400 */
   --aurora-b: rgba(45, 212, 191, 0.08);   /* tealová 400 */
   --aurora-c: rgba(167, 139, 250, 0.07);  /* fialová 400 */
+
+  /* ZNAČKOVÁ BARVA, vlna 11. Akcent appky je modrý (MUI primary,
+     --akcent výš), tohle je barva PLODU, tedy toho, čemu se appka
+     jmenuje. Do vlny 11 nežila nikde v tokenech: seděla natvrdo v SVG
+     papáji v build.py a v app.js. Značka medailonu (tři pecky) ji
+     potřebuje jako proměnnou, protože se mění mezi skiny.
+
+     VE DNI TMAVŠÍ ODSTÍN, NEŽ MÁ PLOD. #FF9F1C z papáji má proti bílé
+     kontrast 2,0:1 a laťka pro netextový prvek rozhraní je 3:1
+     (WCAG 1.4.11). #E36414 dává 3,7:1, takže pecky na světlém skle
+     drží i pro toho, kdo je na hraně rozlišení. V Noci je to obráceně:
+     na skoro černé desce potřebuje značka jas, a #FFB703 tam dává
+     10,4:1. */
+  --znacka: #e36414;
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
@@ -732,6 +760,8 @@
   --aurora-a: rgba(59, 130, 246, 0.11);   /* modrá 500 */
   --aurora-b: rgba(139, 92, 246, 0.10);   /* fialová 500 */
   --aurora-c: rgba(14, 165, 233, 0.08);   /* sky 500 */
+
+  --znacka: #ffb703;
 }
 :root {
   /* Rozostření a sytost. Výzkum (lucky.graphics, dpawlikowski/liquid-glass)
@@ -997,6 +1027,294 @@ body.plochy .sheet.on::after,
 body.plochy :is(.q-karta, .deska-bok, .stats .stat)::after { display: none; }
 
 /* ============================================================
+   SKLO, DRUHÁ ÚROVEŇ. Odlesk, hrana s tloušťkou, světlo pod prstem
+   a spojitý roh. Vlna 11, 30. srpna.
+
+   ODKUD SE TO BERE. Do vlny 10 nesla appka první úroveň skla podle
+   webtricks.dev: tint, rozostření, čtyři vnitřní vrstvy rámu a
+   diagonální lesk. Apple na WWDC 2025 popisuje materiál třemi věcmi,
+   z nichž appka měla jednu. Doslova z WWDC 219: "Whereas previous
+   materials scattered light, this new set of materials dynamically
+   bends, shapes, and concentrates light in real time." Rozptyl umí
+   rozostření, ohyb neumí, a odlesk, který obíhá siluetu, appka
+   neměla vůbec.
+
+   PRAVÁ REFRAKCE SE SEM NEDÁ DÁT, A JE TO MĚŘENÍ, NE LENOST. Jediná
+   cesta k lomu v prohlížeči je feDisplacementMap nasazený jako
+   backdrop-filter: url(#filtr). Tu kombinaci umí jedině Chromium;
+   WebKit ji vede jako chybu 245510 se stavem NEW (PR WebKit#68614
+   z července 2026 zatím nezmergovaný) a Firefox nemá nic. Safari
+   deklaraci přijme a SVG část tiše zahodí. Cílové zařízení téhle
+   appky je iPhone, tedy WebKit, takže by celá vrstva na cílovém
+   zařízení nekreslila nic a jen by zdražila stavbu. Obchvat, který
+   používají Aave i Outpace Studios, tedy filtrovat KOPII pozadí
+   místo pozadí samého, znamená druhé vykreslení celého stromu pod
+   každou deskou; při jednatřiceti lištách a čtyřiceti třech
+   obrazovkách v jednom dokumentu to nepřipadá v úvahu.
+
+   CO SE MÍSTO TOHO DĚLÁ. Tři vrstvy, které Apple jmenuje, a všechny
+   z nich Safari umí:
+
+   1. ODLESK PO HRANĚ (specular). Kuželový přechod přes celý rám,
+      z něhož dvě masky vyříznou střed, takže zbude jen pás hrany.
+      Úhel je registrovaná vlastnost, jinak by se v klíčových snímcích
+      neinterpoloval. Apple: "the highlight travels around the material
+      and defines its silhouette".
+   2. HRANA S TLOUŠŤKOU. Druhá skleněná vrstva pod hlavní, o šest bodů
+      posunutá dolů a maskou zúžená na pás, s vlastním rozostřením a
+      zesvětlením. Trik je od Joshe Comeaua a Artura Biena a dělá
+      z ploché desky hmotu, která má bok.
+   3. SVĚTLO POD PRSTEM. Apple: "the material illuminates from within,
+      the glow starts directly beneath the finger". Souřadnice dotyku
+      zapisuje app.js do --dotek-x a --dotek-y, kreslí to radiální
+      přechod a po puštění zhasne.
+
+   SPOJITÝ ROH (squircle) je čtvrtá věc a je zadarmo: corner-shape se
+   zapíná jen tam, kde ho prohlížeč zná, a kde ne, zbude dnešní
+   border-radius. Žádná záloha se pro něj psát nemusí.
+
+   ELEVACI TO NEHNE. Odlesk, hrana i světlo jsou pozadí pseudoprvků,
+   ne stíny, takže bráně kázně elevace (preview/elevace.js, STROP_MIMO)
+   nepřibývá ani jeden nový recept stínu.
+   ============================================================ */
+
+/* Úhel odlesku. Bez registrace ho prohlížeč bere jako neznámý řetězec
+   a v klíčových snímcích ho neinterpoluje, takže by světlo neobíhalo,
+   ale skákalo mezi dvěma polohami. */
+@property --lesk-uhel {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  /* Odlesk je bílý pruh, který obíhá hranu. Dvě maxima na protilehlých
+     koncích, protože tak se chová světlo na skutečném tvaru: jedno je
+     zdroj, druhé odraz. Ve Dni slabší, tam nese hranu i tmavý obrys. */
+  --lesk-obeh: conic-gradient(from var(--lesk-uhel),
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.72) 22deg,
+      rgba(255, 255, 255, 0.10) 62deg,
+      rgba(255, 255, 255, 0) 128deg,
+      rgba(255, 255, 255, 0) 196deg,
+      rgba(255, 255, 255, 0.38) 232deg,
+      rgba(255, 255, 255, 0) 300deg);
+  /* Doba oběhu. Osmnáct vteřin je dost pomalu na to, aby to nebyla
+     ozdoba, která tahá oči, a dost rychle, aby si toho člověk při
+     zastavení nad obrazovkou všiml. */
+  --t-lesk-obeh: 18s;
+  /* Světlo pod prstem. Poloměr je zhruba půlka dotykového cíle, takže
+     záře drží pod prstem a nezalije celou desku. */
+  --dotek-zar: 56px;
+  /* ČOČKA MEDAILONU. Výplň je silnější než u desky pod ním, protože
+     medailon leží NA skle a druhé rozostření mít nesmí (viz .medallion
+     níž): co deska dostane od filtru, musí si čočka vzít výplní.
+     Obrys je táž rodina jako --material-obrys, jen o stupeň silnější,
+     aby byl kotouč na desce poznat i tam, kde jsou obě světlé. */
+  --medailon-plna: rgba(255, 255, 255, 0.58);
+  --medailon-obrys: rgba(15, 23, 42, 0.14);
+  /* VRSTVA NA SKLE. Podložený tvar, který leží NA skleněné desce a sám
+     sklem být nesmí: pilulka pod dosednutým slotem lišty, dlaždice pod
+     značkou modulu v rozcestníku, a co takového ještě přibude. Apple
+     na to má v HIG jmenovitě pravidlo: co se pokládá na sklo, se řeší
+     výplní, průsvitem a živostí, ne dalším sklem.
+
+     VE DNI TMAVÁ VÝPLŇ, V NOCI SVĚTLÁ, A JE TO OPRAVA MĚŘENÍM. První
+     zápis měl obě bílé, tedy bílou 0.34 na skoro bílé desce Dne, a na
+     displeji z toho nebylo vidět nic: dlaždice v Noci držely tvar,
+     ve Dni zmizely úplně. Je to týž jev, který výzkum popisuje u skla
+     samotného (Apple Regular material se nad světlým podkladem sytí
+     tmavou, nad tmavým světlou); vrstva nad sklem se chová stejně,
+     jen o stupeň slaběji, protože sklo pod ní už jednu hranici má. */
+  --vrstva-plna: rgba(15, 23, 42, 0.05);
+  --vrstva-obrys: rgba(15, 23, 42, 0.09);
+  /* Pilulka pod dosednutým slotem je o stupeň silnější než dlaždice:
+     je jich na displeji nejvýš jedna a musí být poznat z metru. */
+  --slot-plna: rgba(15, 23, 42, 0.08);
+  --slot-obrys: rgba(15, 23, 42, 0.12);
+}
+.skin-noc {
+  --medailon-plna: rgba(255, 255, 255, 0.14);
+  --medailon-obrys: rgba(255, 255, 255, 0.20);
+  --vrstva-plna: rgba(255, 255, 255, 0.07);
+  --vrstva-obrys: rgba(255, 255, 255, 0.13);
+  --slot-plna: rgba(255, 255, 255, 0.11);
+  --slot-obrys: rgba(255, 255, 255, 0.18);
+}
+.skin-noc {
+  --lesk-obeh: conic-gradient(from var(--lesk-uhel),
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.55) 22deg,
+      rgba(255, 255, 255, 0.08) 62deg,
+      rgba(255, 255, 255, 0) 128deg,
+      rgba(255, 255, 255, 0) 196deg,
+      rgba(255, 255, 255, 0.28) 232deg,
+      rgba(255, 255, 255, 0) 300deg);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  /* ODLESK NESE ::before, LESK ::after. Diagonální lesk z vlny 4 leží
+     pod obsahem (z-index -1), odlesk leží NAD ním, protože hrana je
+     nejsvětlejší věc na desce a schovaná pod textem by nebyla vidět.
+     Dotek jím projít nesmí, jinak by pás hrany polykal ťuknutí do
+     krajních slotů lišty.
+
+     PÁS HRANY DĚLAJÍ DVĚ MASKY, ne rámeček. Přechod se namaluje přes
+     celou desku a maska nechá jen rozdíl mezi obrysem a vnitřkem,
+     tedy pruh široký přesně tolik, kolik má výplň. Rámeček by tutéž
+     věc udělat nemohl: border-image kuželový přechod nebere a
+     background-clip: border-area zná dnes jen Chrome 150 a Safari
+     18.2, tedy míň zařízení než maska (Safari 15.4).
+
+     PROČ TO NEBĚŽÍ VŠUDE. Kuželový přechod s proměnným úhlem
+     překresluje pseudoprvek každý snímek. Na kartách, kterých je na
+     obrazovce klidně deset, by to byla nejdražší věc v appce; nese ho
+     proto jenom trvalý rám, tedy lišta, deska dialogu, plachta a
+     paleta, a medailon, který si to bere sám ve svém oddílu níž. */
+  .app .dock::before,
+  body .q-dialog::before,
+  .sheet.on::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--lesk-obeh);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    animation: leskObeh var(--t-lesk-obeh) linear infinite;
+  }
+
+  /* SVĚTLO POD PRSTEM. Souřadnice zapisuje pohyb.js do --dotek-x a
+     --dotek-y při stisku a s nimi nasazuje na nosníka třídu .sviti.
+     Bez souřadnic se přechod nakreslí doprostřed, takže klávesnice
+     i čtečka dostanou tentýž stav, jen bez místa dotyku.
+
+     PROČ SKUTEČNÝ PRVEK A NE PSEUDOPRVEK. Oba pseudoprvky jsou na
+     nosnících skla zabrané: ::before nese odlesk po hraně a ::after
+     diagonální lesk, a na součástkách drží ::before stavovou vrstvu
+     (03-design.md, Stavy) a ::after třeba kolík slotu v liště.
+     Třetí vrstva by je přebila, takže si ji appka vkládá jako <i>.
+     Značka je prázdná a bez dotyku, čtečka o ní neví. */
+  /* Nosník záře se nepozná podle třídy, ale podle toho, že má záři
+     jako přímé dítě (pohyb.js, nosnikZare): lišta i medailon nesou
+     každý svou a medailon leží v liště, takže by společná třída na
+     obou znamenala, že stisk medailonu rozsvítí i desku pod ním.
+     Třída .zari tu zůstává jen kvůli poloze, na kterou se záře váže. */
+  .zari { position: relative; }
+  .zar {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(var(--dotek-zar) circle at var(--dotek-x, 50%) var(--dotek-y, 50%),
+        rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+    opacity: 0;
+    transition: opacity var(--t-navrat, 0.25s) var(--ease);
+  }
+  .sviti > .zar,
+  .sviti .zar {
+    opacity: 1;
+    transition-duration: var(--t-stisk, 0.08s);
+  }
+  .skin-noc .zar {
+    background: radial-gradient(var(--dotek-zar) circle at var(--dotek-x, 50%) var(--dotek-y, 50%),
+        rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 70%);
+  }
+
+  /* SPOJITÝ ROH. Apple kreslí rohy superelipsou, ne čtvrtkružnicí,
+     a corner-shape: squircle je přesně superellipse(2). Zná ho dnes
+     Chrome a Edge od 139, Safari ani Firefox ne, takže je to čistě
+     přidaná hodnota tam, kde se dá dostat: kdo ji nezná, deklaraci
+     zahodí a zbude mu dnešní border-radius, tedy nic se nerozbije. */
+  @supports (corner-shape: squircle) {
+    .material,
+    .app .dock,
+    body .q-dialog,
+    .sheet.on,
+    body .q-karta,
+    body .deska-bok,
+    body .stats .stat { corner-shape: squircle; }
+  }
+}
+
+@keyframes leskObeh { to { --lesk-uhel: 360deg; } }
+
+/* ============================================================
+   KDYŽ ČLOVĚK PRŮHLEDNOST NECHCE
+
+   Nastavení Reduce Transparency (iOS: Settings, Accessibility,
+   Display and Text Size) je přesně to, co u materiálu na téhle úrovni
+   musí mít odpověď. Apple ho na systémových součástkách řeší sám:
+   sklo zmrzne do matnější podoby a podklad zakryje víc.
+
+   V SAFARI SE TO NEDÁ PŘEČÍST. prefers-reduced-transparency zná dnes
+   Chrome od 118, Firefox jen za přepínačem a WebKit vůbec
+   (webkit.org/b/175497). Právě na iPhonu, kde ta volba nejvíc chybí,
+   ji tedy CSS nevidí. Dotaz tu proto stojí kvůli stolu a Androidu a
+   ruční přepínač Flat mode (body.plochy) zůstává jedinou cestou na
+   iPhonu, dokud WebKit vlastnost nepřidá.
+
+   PLNÝ KONTRAST A VYNUCENÉ BARVY jdou zvlášť. forced-colors umí
+   všechny prohlížeče včetně Safari 16, a v tom režimu zmizí každý
+   stín i průhlednost; vlasová hranice desky proto není ozdoba, ale
+   jediné, co ji ve vynucených barvách ještě kreslí. */
+@media (prefers-reduced-transparency: reduce) {
+  .material,
+  .app .dock,
+  body .q-dialog,
+  .sheet.on,
+  body .q-karta,
+  body .deska-bok,
+  body .stats .stat {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
+  .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after,
+  body :is(.q-karta, .deska-bok, .stats .stat)::after { display: none; }
+}
+@media (forced-colors: active) {
+  .material,
+  .app .dock,
+  body .q-dialog,
+  .sheet.on,
+  body .q-karta,
+  body .deska-bok,
+  body .stats .stat {
+    background: Canvas;
+    color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+  }
+  .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
+  .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after,
+  body :is(.q-karta, .deska-bok, .stats .stat)::after { display: none; }
+}
+/* Pohyb se dá vypnout a odlesk je pohyb. Zůstane stát v poloze, kde
+   ho zastihne, tedy sklo má hranu dál, jen se po ní nic neveze.
+
+   AURORA TU MUSÍ BÝT TAKY, A JE TO NÁPRAVA. Do vlny 11 zastavoval
+   tenhle dotaz jenom to, co zrovna přibylo, kdežto dvě nekonečné
+   animace aurory (aurora-rotace 52 s a aurora-plavani 44 s, oddíl
+   AURORA níž) běžely dál i tomu, kdo si pohyb v systému vypnul. Byly
+   to zároveň jediné dvě animace v appce, které neskončí nikdy, tedy
+   přesně ten druh pohybu, kvůli kterému se to nastavení zapíná.
+   Barevný dech pod sklem tím nezaniká, jen zůstane stát: paprsky se
+   nakreslí tam, kde je snímek zastihne, a sklo má pořád co lámat. */
+@media (prefers-reduced-motion: reduce) {
+  .app .dock::before,
+  body .q-dialog::before,
+  .sheet.on::before,
+  body.app .screen::before,
+  body.app .screen::after { animation: none; }
+}
+
+/* ============================================================
    AURORA. Pohyblivý mesh gradient pod celou appkou, vlna 6, zesílená
    ve vlně 7: sklo s nízkým tintem potřebuje, co lámat, jinak je
    průhledné jen na papíře. Tři radiální paprsky (tokeny --aurora-a/b/c
@@ -1215,19 +1533,39 @@ body.plochy .screen::after { display: none; }
    nastavene a udelane, aby aplikaci nebyla jen uplne staticka."
 
    Prakticky to znamená tři věci:
-   1. Žádný @media (prefers-reduced-motion) v celém repozitáři. Doba
-      animace se nikde nesráží na nulu.
-   2. Žádný @media (prefers-reduced-transparency). Průhlednost tu po
-      zploštění stejně nekreslí materiál, jen stavové vrstvy, a ty jsou
-      nositelem informace.
+   1. Doba animace se nikde nesráží na nulu. Přechod, který něco říká,
+      běží na všech zařízeních bez výjimky.
+   2. Průhlednost tu po zploštění nekreslí ozdobu, jen stavové vrstvy,
+      a ty jsou nositelem informace.
    3. Plochý režim (body.plochy) přestal být vypínačem vzhledu. Zůstává
       jedině jako zkušební přepínač pro brány, aby se dal změřit kontrast
       bez stínů; pohyb v něm běží dál v plné době.
 
-   PŘIZNANÝ DŮSLEDEK. Uživatel, který si v systému vypne pohyb, ho tady
-   dostane stejně. Je to vědomá odchylka od WCAG 2.3.3, kterou si zadal
-   majitel appky pro appku, kterou používají dva lidé. Kdyby ji měl
-   používat někdo další, tohle je první pravidlo k přehodnocení.
+   VLNA 11 TU ZÚŽILA BODY 1 A 2, tak ať to tenhle odstavec říká, ne aby
+   doktrína tvrdila o repozitáři něco, co v něm neplatí. Do 30. srpna tu
+   stálo doslova "Žádný @media (prefers-reduced-motion) v celém
+   repozitáři" a "Žádný @media (prefers-reduced-transparency)". Vlna 11
+   přidala oba dotazy, ale jen na to, co vzniklo v ní, a jen na OZDOBU:
+
+     prefers-reduced-motion  zastaví odlesk, který obíhá po hraně skla,
+                             a dvě nekonečné animace aurory, tedy tři
+                             smyčky, které nikdy neskončí a nic neříkají.
+                             Žádný přechod stavu se tím nezkracuje.
+     prefers-reduced-transparency  vymění průsvit skla za plnou barvu.
+                             V Safari se ta volba přečíst nedá vůbec
+                             (webkit.org/b/175497), takže na iPhonu to
+                             stejně nic nezmění; stojí to tam kvůli stolu.
+
+   Davidova věta mířila na animace a efekty, tedy na to, aby appka
+   nebyla statická. Tři nekonečné smyčky, které se točí za sklem, do ní
+   nespadají: kdo si v systému vypne pohyb, nechce, aby se mu pod
+   prstem pořád něco vezlo, a stavy appky dostane pořád všechny.
+
+   PŘIZNANÝ DŮSLEDEK ZŮSTÁVÁ. Kdo si vypne pohyb, dostane všechny
+   PŘECHODY appky v plné době, tedy vědomou odchylku od WCAG 2.3.3,
+   kterou si zadal majitel appky pro appku, kterou používají dva lidé.
+   Kdyby ji měl používat někdo další, tohle je první pravidlo
+   k přehodnocení.
    ============================================================ */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -3668,26 +4006,28 @@ body.plochy .skupina { background: var(--panel-a); }
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  /* KRUHOVÉ TLAČÍTKO NA ELEVACI 4, přesně jak to předepisuje doktrína
-     v hlavičce (řádek o vroubkování). Do 20. srpna to byl broušený kov:
-     vlákno z --brush v ::before a druhá vrstva téhož na ciferníku, tedy
-     jediný kus materiálu, který zploštění přeskočilo. Bylo to vidět na
-     každé obrazovce, protože medailon stojí v liště pořád, a v Noci
-     z něj vlákno udělalo skoro bílý kotouč na černé desce.
+  /* SKLENĚNÁ ČOČKA, VLNA 11. Do 30. srpna to byl neprůhledný tušový
+     kotouč a byla to jediná věc v celé liště, která sklem nebyla:
+     černý flek uprostřed skleněné desky. Doba, kdy to bylo správně,
+     měla důvod, který dnes neplatí. Kotouč nesl celou barevnou papáju,
+     a ta na světlé desce ve Dni mizela, dokud pod ní nebyl tmavý
+     podklad; David to tehdy řekl rovnou ("logo je uplně na sračku").
+     Značka je od téhle vlny tři pecky v barvě akcentu (viz .pecka
+     níž), a oranžová drží na světlém i na tmavém, takže kotouč pod ní
+     nemusí být tuš a smí být sklo.
 
-     TUŠOVÝ KOTOUČ SE SVĚTLOU ZNAČKOU, tedy obráceně než deska. Bílý
-     kotouč s tmavou značkou tu stál první půlhodinu po zploštění a byla
-     to vada: značka na něm zmizela v desce, protože bílý kotouč na bílé
-     desce drží jenom stínem a značka v něm je pak jediná tmavá věc
-     v ničem. David to řekl rovnou ("logo je uplně na sračku").
+     BEZ VLASTNÍHO ROZOSTŘENÍ, A JE TO PRAVIDLO, NE ÚSPORA. Apple na
+     WWDC 2025 (323) říká doslova "glass can not sample other glass",
+     v HIG "avoid overcrowding or layering Liquid Glass elements on
+     top of each other". Medailon leží NA skleněné liště, takže druhý
+     backdrop-filter by z něj udělal mléčnou hroudu. Co se má na sklo
+     položit, řeší Apple výplní, průsvitem a živostí, ne dalším sklem,
+     a přesně to je tenhle recept: silnější výplň než deska pod ním,
+     vlastní rám a odlesk, žádný filtr.
 
-     Obrácení má tu vlastnost, že se o skiny nemusí starat: --ink je ve
-     Dni skoro černá a v Noci skoro bílá, --plocha-1 přesně naopak.
-     Kotouč je proto ve Dni černý s bílou značkou a v Noci světlý
-     s tmavou, tedy v obou skinech nejsilnější kontrast, jaký paleta
-     nabízí, a v obou stejná věc. Je to zároveň tatáž dvojice, jakou
-     nese ikona appky na ploše telefonu: tmavá dlaždice, světlý list. */
-  background: var(--ink);
+     ELEVACE ZŮSTÁVÁ 4. Recept stínu se nemění ani o znak, takže bráně
+     kázně elevace (preview/elevace.js) nepřibývá nový. */
+  background: var(--medailon-plna);
   box-shadow: var(--e-4);
   display: grid;
   place-items: center;
@@ -3695,6 +4035,47 @@ body.plochy .skupina { background: var(--panel-a); }
   transition:
     box-shadow var(--t-navrat, 0.25s) var(--ease),
     transform var(--t-navrat, 0.25s) var(--ease);
+}
+/* Rám čočky. Vlasová hranice je BORDER, ne stín, a je to počítané:
+   brána kázně elevace (preview/elevace.js) počítá recepty stínů a drží
+   rohatku, na které je dnes osm receptů mimo žebřík proti stropu sedm.
+   Čočka hranici potřebuje, ale nemá důvod si ji brát z rozpočtu, který
+   je určený na hloubku; border ho nestojí nic a ve vynucených barvách
+   (forced-colors) navíc přežije, kdežto stín ne.
+
+   Lesk čočky nese samostatný prvek. Přechod shora je světlo na
+   vypouklém skle a stín zespodu jeho tloušťka, tedy táž dvojice, jakou
+   deskám dělají vnitřní vrstvy rámu, jen kreslená barvou.
+
+   PROČ SKUTEČNÝ PRVEK A NE ::before. Oba pseudoprvky medailonu jsou
+   zabrané a je to tak správně: ::before nese mezikruží průběhu držení
+   (pohyb.css) a ::after kroužek nahrávání. Pohyb se navíc sestavuje
+   za etalonem, takže by ho pravidlo odsud stejně neporazilo. */
+.medallion { border: 1px solid var(--medailon-obrys); }
+.medallion .lem {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--material-hrana-hore), rgba(255, 255, 255, 0) 46%),
+    radial-gradient(130% 92% at 50% 122%, var(--material-hrana-tma), rgba(0, 0, 0, 0) 62%);
+}
+/* Odlesk po obvodu. Týž mechanismus jako u desek (oddíl SKLO, DRUHÁ
+   ÚROVEŇ), ale úhel se neveze časem: sází ho app.js podle toho, jak
+   je kotouč otočený (usadPrstenec), takže otáčení medailonem konečně
+   něco kreslí. Do vlny 11 z toho gesta zbýval jediný bod na obvodu
+   o krytí 0.45 a nebylo poznat, že se s kotoučem hnulo. */
+.medallion .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  padding: 1.5px;
+  background: var(--lesk-obeh);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
 }
 /* V Noci tu stávalo pravidlo s vlasovým obrysem, protože zinc 900 na
    černé desce drží jenom stínem. Obrácením kotouče do tuše zaniklo:
@@ -3719,43 +4100,89 @@ body.plochy .skupina { background: var(--panel-a); }
   display: grid;
   place-items: center;
 }
-/* BAREVNÁ ZNAČKA, vlna 7. Papaja jako SVG přímo ve tváři, dvacet osm
-   bodů v kotouči o šedesáti, tedy 47 % průměru toho, co dlaždice ikony
-   appky dává listu. Do 29. srpna kreslila lišta v app.js místo tohohle
-   SVG plochou jednobarevnou masku (.logo, --logo výš v souboru), jiná
-   značka, než jakou appka ukazuje na zámku a při startu. Ta maska tu
-   proto zmizela úplně a app.js dostal vlastní kopii SVG (ZNACKA_SVG),
-   protože sem se ze sestavení nešabloní nic, viz jeho hlavičku. */
+/* Značka ze zavaděče a ze zámku je pořád SVG a pořád se sází sem, jen
+   už ne v liště: tam ji od vlny 11 nahradily pecky o kus níž. */
 .medallion .face > svg {
   width: 28px;
   height: 28px;
   display: block;
 }
 
-/* PRSTENEC JE RYSKA KOTOUČE. Otáčení medailonem přeskakuje o modul dál
-   (app.js, otocPrstenec) a do 20. srpna to gesto nemělo na displeji
-   jediný následek: prstenec býval vroubkovaná objímka, zploštění ji
-   zrušilo a app.js dál otáčel prvkem, který nic nekreslí. Ryska je
-   nejmenší možná náprava, jeden bod na obvodu, po kterém je poznat,
-   že se kotouč pootočil. */
-.medallion .ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
+/* ============================================================
+   TŘI PECKY, ZNAČKA MEDAILONU V LIŠTĚ, VLNA 11
+
+   Zadání drží komentář u PECKY v preview/app.js. Tady je geometrie.
+
+   TŘI PRVKY, NE OBRÁZEK, protože se v nabídce PŘESTAVUJÍ do křížku.
+   Prolnutí dvou obrázků by bylo levnější, ale Apple na Liquid Glass
+   výslovně říká, že se sklo mezi stavy morfuje, ne prolíná (WWDC 2025,
+   219: "glass dynamically morphs between the controls of each
+   context"), a tři pecky jsou nejmenší tvar, který takový přechod
+   unese: krajní dvě se protáhnou v příčky a zkříží, prostřední zmizí.
+
+   ROZTEČ 8 BODŮ vychází z plodu: v celé papáji (preview/logo.svg) leží
+   pecky na 46, 57 a 68 v soustavě 96 bodů, tedy po jedenácti z
+   devadesáti šesti. Tvář má 44 bodů, jedenáct z devadesáti šesti je
+   z ní 5,04, jenže pecka sama má 5 bodů, takže by se okraje dotýkaly.
+   Osmička je nejbližší krok, který drží mezeru rovnou průměru, a je
+   to zároveň hustotní hodnota systému.
+
+   BARVA JE AKCENT, NE TUŠ. Tuš by ve Dni na světlém skle zmizela a
+   v Noci by z pecek zbyly tři díry; oranžová drží na obojím a je to
+   táž barva, jakou má plod na zavaděči, takže značka nemění rodinu,
+   jen podrobnost. */
+.medallion .face {
+  --pecka-r: 2.5px;
 }
-.medallion .ring::before {
-  content: "";
+.pecka {
   position: absolute;
   left: 50%;
-  top: 5px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: var(--plocha-1);
-  opacity: 0.45;
+  top: 50%;
+  width: calc(var(--pecka-r) * 2);
+  height: calc(var(--pecka-r) * 2);
+  margin: calc(var(--pecka-r) * -1) 0 0 calc(var(--pecka-r) * -1);
+  border-radius: var(--pecka-r);
+  background: var(--znacka);
+  /* Doba i křivka jsou ze soustavy: přestavba tvaru je stav ovládače,
+     tedy --t-ovladac, a dosedá pružinou jako všechno, co zapadá. */
+  transition:
+    transform var(--t-pruzina-prepinac, 0.26s) var(--pruzina-prepinac, var(--ease)),
+    width var(--t-pruzina-prepinac, 0.26s) var(--pruzina-prepinac, var(--ease)),
+    height var(--t-pruzina-prepinac, 0.26s) var(--pruzina-prepinac, var(--ease)),
+    border-radius var(--t-ovladac, 0.25s) var(--ease),
+    opacity var(--t-stav, 0.15s) var(--ease);
 }
+.pecka:nth-child(1) { transform: translateY(-8px); }
+.pecka:nth-child(2) { transform: translateY(0); }
+.pecka:nth-child(3) { transform: translateY(8px); }
+
+/* KŘÍŽEK V NABÍDCE. Stav se nebere ze značky lišty, ale z pohledu,
+   ve kterém ta lišta stojí: nabídka je vlastní obrazovka, takže
+   selektor stačí a značka lišty zůstává na všech obrazovkách táž.
+   Kdyby to bylo ve značce, překreslilo by se všech jednatřicet lišt
+   při každém vstupu do nabídky a zase ven (viz app.js, slotyKresli). */
+.view[data-view="nabidka"] .medallion .pecka:nth-child(1),
+.medallion.otevreno .pecka:nth-child(1) {
+  width: 19px;
+  height: 2.5px;
+  border-radius: 2px;
+  margin: -1.25px 0 0 -9.5px;
+  transform: rotate(45deg);
+}
+.view[data-view="nabidka"] .medallion .pecka:nth-child(3),
+.medallion.otevreno .pecka:nth-child(3) {
+  width: 19px;
+  height: 2.5px;
+  border-radius: 2px;
+  margin: -1.25px 0 0 -9.5px;
+  transform: rotate(-45deg);
+}
+.view[data-view="nabidka"] .medallion .pecka:nth-child(2),
+.medallion.otevreno .pecka:nth-child(2) {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
 /* Varianta mimo lištu */
 .medallion.static { position: relative; left: auto; top: auto; transform: none; }
 .medallion.static:is(.stisk, :active) { transform: translateY(2px) scale(0.97); }
@@ -3807,6 +4234,70 @@ body.plochy .skupina { background: var(--panel-a); }
     align-items: center;
     padding-top: 0;
   }
+
+  /* CÍL DOTYKU 48 BODŮ, NE 38. Slot měl pod prstem 48 na šířku a 38 na
+     výšku, tedy o šest bodů míň, než je nejmenší cíl podle doktríny
+     (44). Vycházelo to z obsahu: dvacet bodů značka, šest mezera,
+     dvanáct popisek. Vzduch se proto říká přímo, čtyřmi body nahoře
+     i dole, a je to hustotní hodnota systému. Lišta z toho neroste ani
+     o bod: má min-height 76 a sloty se v ní středí, takže je pořád
+     osmadvacet bodů volných. */
+  .dock .slot {
+    padding: 5px 0;
+    min-height: 48px;
+    align-content: center;
+  }
+
+  /* DOSEDNUTÝ SLOT NESE PILULKU, NE JEN JINÝ TÓN POPISKU. Do vlny 11
+     se aktivní slot lišil od neaktivního dvěma věcmi: popisek měl plnou
+     tuš místo --ink-3 a pod ním svítil kolík 3 na 3 body. Značka
+     zůstávala úplně stejná, takže na malém displeji a v pohybu nebylo
+     poznat, kde člověk je; Apple to na tab baru řeší podloženým tvarem,
+     který se mezi položkami PŘESOUVÁ, ne dvěma odstíny šedi.
+
+     TVAR SE VYNOŘÍ, NEPŘEJEDE. Přejezd mezi sloty by potřeboval jeden
+     společný prvek v liště a znalost polohy dosednutého slotu v bodech,
+     tedy měření rozvržení při každém přepnutí obrazovky, a to je přesně
+     ta práce, které se appka jinde vyhýbá (viz nálezy o vynuceném
+     rozvržení). Pilulka proto stojí v každém slotu a jen se v tom
+     dosednutém vynoří pružinou. Na oko je to tentýž pohyb, ve výkonu
+     to je jedna změna krytí a měřítka.
+
+     KOLÍK POD SLOTEM V TOM SAMÉM STAVU ZHASNE. Dvě znamení pro jeden
+     stav jsou o jedno víc, a kolík byl to slabší z nich. Na stole
+     zůstává, tam pilulka není: sloty tam stojí ve sloupci a mají
+     vlastní stav najetí z app.css. */
+  .dock .slot::before {
+    content: "";
+    position: absolute;
+    inset: 1px -7px;
+    border-radius: var(--r-plny);
+    /* Hranice pilulky je vlasová linka nakreslená barvou, ne stín, ze
+       stejného důvodu jako u čočky medailonu o kus výš: rohatka kázně
+       elevace má na recepty mimo žebřík strop, a podložený tvar
+       v liště na něj nemá sahat. */
+    background: var(--slot-plna);
+    border: 1px solid var(--slot-obrys);
+    opacity: 0;
+    transform: scale(0.86);
+    pointer-events: none;
+    z-index: -1;
+    transition:
+      opacity var(--t-stav, 0.15s) var(--ease),
+      transform var(--t-pruzina-prepinac, 0.26s) var(--pruzina-prepinac, var(--ease));
+  }
+  .dock .slot.on::before { opacity: 1; transform: scale(1); }
+  .dock .slot::after { display: none; }
+  /* Značka dosednutého slotu ztloustne o dvě desetiny bodu a popisek
+     zesílí. Je to totéž, co dělá iOS s vyplněnou variantou symbolu,
+     jen bez druhé kresby: appka má značky jako jednu linku a druhá
+     sada by znamenala osmnáct nových kreseb. */
+  .dock .slot svg {
+    transition: stroke-width var(--t-ovladac, 0.25s) var(--ease),
+                transform var(--t-ovladac, 0.25s) var(--ease);
+  }
+  .dock .slot.on svg { stroke-width: 1.9; }
+  .dock .slot.on .nm { font-weight: 500; }
 
   /* Medailon středěný na výšku pásu, ne trčící nad ní jako do
      29. srpna. Velikost se nemění, jen poloha: top a transform byly

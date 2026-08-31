@@ -5,6 +5,47 @@
    místo falešného stavového řádku bezpečné zóny iOS.
    ============================================================ */
 
+/* ============================================================
+   ZAMČENÁ DESKA. Prstem se nesmí hnout appka, jen obsah v ní.
+
+   DAVIDOVO ZADÁNÍ Z 30. SRPNA, doslova: "na mobilu aby nebylo mozne
+   pohybovat prstem obrazovku". Do té chvíle to držel jediný předpis,
+   overscroll-behavior: none, a ten na iPhonu nestačí. MDN browser
+   compat data u Safari i Safari iOS uvádějí version_added 16
+   s partial_implementation a poznámkou doslova: "The property has no
+   effect on scroll containers that have no scrollable overflow"
+   (webkit.org/b/243452). Dokument v téhle appce nemá co rolovat, takže
+   na něm ta vlastnost neudělá nic a odraz celé stránky za koncem gesta
+   zůstal.
+
+   Zámek proto stojí na třech vrstvách, každá jinou cestou:
+
+   1. html se nedá rolovat vůbec (overflow: hidden) a nedá se na něm
+      přiblížit (touch-action níž).
+   2. body je připíchnuté na displej (position: fixed, inset: 0), takže
+      i kdyby dotyk propadl na tělo stránky, nemá se co posunout. V PWA
+      spuštěné z plochy nejsou dynamické lišty prohlížeče, takže
+      připíchnutí na inset: 0 nepřinese známý problém "obal má velikost
+      malého viewportu", který lidé hlásí z tabu Safari.
+   3. Poslední pojistku drží app.js (touchmove s passive: false a
+      gesturestart), protože Safari umí tažení chytit i tak.
+
+   TOUCH-ACTION: PAN-X PAN-Y NA html VYPÍNÁ PŘIBLÍŽENÍ, NE ROLOVÁNÍ.
+   Podle Pointer Events se povolené chování počítá jako průnik hodnot od
+   zasaženého prvku k dokumentu, ale jen u přiblížení; u posunu řetěz
+   končí u nejbližší rolovací schránky. Vnitřní plocha (.stage) proto
+   roluje dál, kdežto štípnutí prsty a dvojité ťuknutí zaniknou.
+   Nahrazuje to user-scalable=no z hlavičky, který Safari v tabu
+   ignoruje a jinde blokuje i přiblížení, které nikdo nespustil gestem.
+   ============================================================ */
+html {
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+}
+body.app {
+  position: fixed;
+  inset: 0;
+}
 html, body {
   height: 100%;
   overscroll-behavior: none;
@@ -116,7 +157,30 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
    jediné, co brání useknutí, viz nález o dynamickém typu v docs/03-design.md. */
 .app .stage {
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  /* VODOROVNĚ SE NEROLUJE, A MUSÍ TO TU STÁT NAPSANÉ. Samotné
+     overflow-y: auto nestačí: podle specifikace se u dvojice, kde je
+     jedna osa visible a druhá ne, ta visible přepočítá na auto, takže
+     plocha měla vodorovnou rolovací schránku, o kterou nikdo nežádal.
+     Naměřeno na sestavené appce: getComputedStyle(.stage).overflowX
+     vracel "auto" na všech obrazovkách a plochou šlo na telefonu
+     táhnout do stran.
+
+     PÍŠE SE CLIP, POUŽIJE SE HIDDEN, A JE TO ZMĚŘENÉ. Clip je lepší
+     v tom, že vůbec nedělá rolovací schránku, kdežto hidden ji udělá
+     a jen jí vezme ovládání. Jenže specifikace (CSS Overflow 3) říká,
+     že když je jedna osa clip a druhá není clip ani visible, použije
+     se místo clip hidden; tady je druhá osa auto, takže se to stane.
+     Naměřeno na sestavené appce: getComputedStyle(.stage).overflowX
+     vrací "hidden" a scrollLeft se pořád dá nastavit ze skriptu (na
+     Nastavení odjede o 16 bodů).
+
+     PRO PRST TO STAČÍ, a o ten tady jde. Hidden schránku neroluje ani
+     dotek, ani kolečko, ani klávesnice; posunout se dá jedině zápisem
+     do scrollLeft, tedy něčím, co v appce nikdo nedělá. Zbylých 16
+     bodů přesahu je vada rozvržení, ne gesta, a patří obrazovce, na
+     které vzniká. Clip se tu píše proto, aby se to samo opravilo, až
+     druhá osa auto mít nebude. */
+  overflow-x: clip;
   scrollbar-width: none;
   /* Seznam si nechává setrvačnost i odraz na konci, ale nepředává ho
      dál na dokument. Bez toho se na iPhonu za koncem seznamu odtáhne
@@ -132,9 +196,44 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
    dosedl na poslední řádek. */
 .app .stage::after { content: ""; display: block; flex: none; height: 24px; }
 
-/* Příchod obrazovky. Klíčové snímky jsou v pohyb.css. */
-.view.on > .screen { animation: prichod var(--t-prichod, 0.225s) var(--ease); }
-.view.on.zpet > .screen { animation: prichod-zpet var(--t-prichod, 0.225s) var(--ease); }
+/* ===== PŘECHOD JEDE POD LIŠTOU, NE S NÍ =====
+   Klíčové snímky jsou v pohyb.css, tady je jen to, na čem sedí.
+
+   DO VLNY 11 TO PLATILO JEN NA STOLE. Pohyb držel na telefonu celé
+   čelo, tedy i lištu, takže se při každém přepnutí obrazovky lišta
+   odsunula o osmnáct bodů dolů, zhasla a zase přijela. Na stole se
+   totéž pravidlo obcházelo vlastním blokem v @media (min-width: 900px)
+   s odůvodněním, že tam je seznam modulů trvalá věc; na telefonu je
+   ale lišta trvalá úplně stejně a na iOS je to výslovné pravidlo:
+   tab bar mezi obrazovkami nikam neodchází, pod ním se mění obsah.
+   Blok tedy odešel z mediálního dotazu a platí na obou zařízeních.
+
+   Odcházející obrazovka leží nahoře (z-index 5 v pohyb.css) a její
+   čelo je neprůhledné, takže by nová obrazovka byla po celou dobu
+   přechodu schovaná pod ním. Odcházejícímu čelu se proto bere podklad
+   a jeho lišta se schová: pod ní stojí lišta nové obrazovky přesně na
+   témž místě a se stejným obsahem, takže není co poznat. Doba a křivky
+   se nemění, mění se prvek, na kterém sedí. */
+.view.on > .screen { animation: none; }
+.view.on > .screen > .stage {
+  animation: prichod var(--t-prichod, 0.225s) var(--ease);
+}
+.view.on.zpet > .screen > .stage {
+  animation: prichod-zpet var(--t-prichod, 0.225s) var(--ease);
+}
+.view.odchazi > .screen,
+.view.odchazi-zpet > .screen {
+  animation: none;
+  background: none;
+}
+.view.odchazi > .screen > .stage {
+  animation: odchod var(--t-prichod) var(--ease) both;
+}
+.view.odchazi-zpet > .screen > .stage {
+  animation: odchod-zpet var(--t-prichod) var(--ease) both;
+}
+.view.odchazi > .screen > .dock,
+.view.odchazi-zpet > .screen > .dock { visibility: hidden; }
 
 /* Všechno, co někam vede, reaguje na dotek stejně. */
 [data-go], [data-back], [data-akce] { cursor: pointer; }
@@ -180,7 +279,12 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
    deska s větou než bílá stránka. */
 .view.rozbite .stage > *:not(.lbl) { opacity: 0.25; }
 .view.rozbite .stage::before {
-  content: "Tohle se nepovedlo vykreslit. Zkus jinou obrazovku.";
+  /* ANGLICKY, JAKO CELÁ APPKA. Věta tu stála česky od chvíle, kdy
+     vznikla, a byla to jediná věta v rozhraní, kterou by uživatel
+     appky nepřečetl: appka je anglicky od vlny 0,5, komentáře česky.
+     Vidí ji jen ten, komu spadne modul, tedy nikdo často, a přesně
+     proto si toho nikdo nevšiml. */
+  content: "This screen failed to draw. Try another one.";
   display: block;
   margin-top: var(--s3);
   font-size: var(--t5);
@@ -531,40 +635,6 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .app .view.on,
   .app .view.odchazi,
   .app .view.odchazi-zpet { display: block; }
-
-  /* ===== PŘECHOD JEDE POD SEZNAMEM, NE S NÍM =====
-     Příchod a odchod obrazovky drží celé čelo (app.css a pohyb.css),
-     protože na telefonu je lišta součástí karty a jede s ní. Tady je
-     seznam modulů trvalá věc: kdyby při každém přepnutí odjel a přijel,
-     nebyl by trvalý, jen by se pokaždé vykreslil znovu. Pohyb proto
-     dostane jen plocha a seznam zůstane stát.
-
-     Odcházející obrazovka leží nahoře (z-index 5 v pohyb.css) a její
-     čelo je neprůhledné, takže by nová obrazovka byla po celou dobu
-     přechodu schovaná pod ním. Odcházejícímu čelu se proto bere podklad
-     a jeho seznam se schová: pod ním stojí seznam nové obrazovky
-     přesně na témž místě a se stejným obsahem, takže není co poznat.
-     Doba a křivky se nemění, mění se prvek, na kterém sedí. */
-  .app .view.on > .screen { animation: none; }
-  .app .view.on > .screen > .stage {
-    animation: prichod var(--t-prichod, 0.225s) var(--ease);
-  }
-  .app .view.on.zpet > .screen > .stage {
-    animation: prichod-zpet var(--t-prichod, 0.225s) var(--ease);
-  }
-  .app .view.odchazi > .screen,
-  .app .view.odchazi-zpet > .screen {
-    animation: none;
-    background: none;
-  }
-  .app .view.odchazi > .screen > .stage {
-    animation: odchod var(--t-prichod) var(--ease) both;
-  }
-  .app .view.odchazi-zpet > .screen > .stage {
-    animation: odchod-zpet var(--t-prichod) var(--ease) both;
-  }
-  .app .view.odchazi > .screen > .dock,
-  .app .view.odchazi-zpet > .screen > .dock { visibility: hidden; }
 
   /* Věty o medailonu na stole neplatí, tak se prohodí za ty stolní.
      Vkládá je stulTexty() v app.js, viz komentář u ní. */

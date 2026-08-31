@@ -5,10 +5,19 @@
    Doby a křivky se sem neopisují, berou se z tokenů: --t-stav, --t-pole,
    --t-prichod, --t-navrat, --t-plocha-out, --ease, --ease-out, --spring.
    Kdo je bude ladit, ať je ladí v pohyb.css a v etalon.css, ne tady.
-   Nic v téhle vrstvě netrvá přes 0.34 s, tedy pod stropem doktríny.
+   Žádný PŘECHOD v téhle vrstvě netrvá přes 0.34 s, tedy pod stropem
+   doktríny. Smyčky, které nikdy neskončí, jsou tu dvě: odlesk po hraně
+   desky (--t-lesk-obeh, 18 s) a prstenec čekající hlášky (spin, 0.9 s).
 
-   ŽÁDNÝ prefers-reduced-motion. Animace běží na sto procentech zařízení
-   bez výjimky, viz docs/20-upgrade.md, rozhodnutí 4. */
+   DOBY SE NIKDE NESRÁŽEJÍ NA NULU, viz docs/20-upgrade.md, rozhodnutí 4:
+   příchod, odchod i stoh hlášek běží v plné době na všech zařízeních.
+   OD VLNY 11 MÁ TENHLE SOUBOR JEDNU ODPOVĚĎ na prefers-reduced-motion
+   a je dole u desky: zastaví se ten odlesk, tedy táž výjimka, jakou si
+   ve vlně 11 vzal etalon.css u lišty, dialogu, plachty a aurory.
+   Prstenec čekání se nezastavuje schválně, a je to ten samý důvod, jaký
+   stojí u něj níž: točí se, protože čekání je děj, tedy nese informaci,
+   kdežto odlesk je ozdoba. Zastavený prstenec by tvrdil, že se čeká
+   nadarmo. */
 
 /* ============================================================
    POVELOVÁ PALETA
@@ -19,9 +28,35 @@
    ubral místo na nálezy.
 
    Sedí u horní třetiny, ne uprostřed: seznam pod polem roste dolů a
-   vystředěná paleta by se při psaní hýbala. Zatemnění je MUI Backdrop,
-   tedy čistá černá s krytím 0.5, stejná v obou skinech; deska je
-   materiál, tedy průsvit s rozostřením (etalon.css, oddíl MATERIÁL).
+   vystředěná paleta by se při psaní hýbala. Zatemnění je tmavá vrstva
+   pod sklem podle Apple HIG (Materials, "consider adding a dark dimming
+   layer of 35% opacity"), stejná v obou skinech; deska je materiál,
+   tedy průsvit s rozostřením (etalon.css, oddíl MATERIÁL).
+
+   MÍRY JSOU V svh, NE VE vh, A JE TO OPRAVA PRO SAFARI. vh je v CSS
+   definované jako VELKÝ výřez, tedy výška okna se zasunutými lištami
+   prohlížeče; paleta ale leží v tom výřezu, který zrovna je, a na
+   iPhonu jsou lišty vysunuté pokaždé, když se paleta otevírá z klidu.
+
+   Že se to nevejde, je aritmetika, ne dojem. Paleta si nárokuje horní
+   odsazení 12 procent a desku nejvýš 62 procent, dohromady 74 procent
+   výšky, a k tomu dolní odsazení 16 bodů; malý výřez je velký výřez
+   zmenšený o lišty. Paleta se tedy vejde jen tehdy, když lišty berou
+   míň než 26 procent výšky okna. Kdykoliv berou víc, končí spodní
+   hrana desky pod hranou obrazovky, a to tiše: paleta má overflow
+   hidden a seznam se sám neposune. Se svh je jmenovatel MALÝ výřez,
+   tedy ten, ve kterém se paleta kreslí, a nikdy neslíbí víc místa,
+   než kolik ho je. Na stole a v Chromiu je svh totéž co vh, takže
+   se tam kresba nehne o bod (změřeno na sestavené appce, 390 na 844:
+   odsazení 101,28 bodu před i po, strop desky 480 bodů před i po).
+
+   BEZPEČNÁ ZÓNA BYLA JEN PO STRANÁCH. Nahoře a dole nebyla žádná,
+   takže na telefonu s výřezem sahalo horní odsazení pod čelist a
+   spodní pod domovskou čárku. Odsazení se proto s vložkou SČÍTÁ, ne
+   aby se s ní přebíjelo maximem: nahoře i dole je vložka rezerva
+   NAVÍC k odstupu od hrany. Po stranách maximum zůstává, protože tam
+   je vložka jenom u telefonu otočeného na šířku a sčítání by paletu
+   zúžilo o dvojnásobek té vložky na obou hranách naráz.
    ============================================================ */
 .povel {
   position: fixed;
@@ -30,7 +65,8 @@
   display: grid;
   align-items: start;
   justify-items: center;
-  padding: 12vh var(--pad-x) var(--pad-x);
+  padding: calc(12svh + var(--sa-t, 0px)) var(--pad-x)
+           calc(var(--pad-x) + var(--sa-b, 0px));
   padding-left: max(var(--pad-x), var(--sa-l, 0px));
   padding-right: max(var(--pad-x), var(--sa-r, 0px));
   opacity: 0;
@@ -42,10 +78,52 @@
    Doba musí sedět s konstantou ODCHOD v povel.js. */
 .povel.pryc { transition-duration: var(--t-plocha-out, 0.195s); }
 
+/* ZÁVĚS JE 35 PROCENT S ROZOSTŘENÍM, NE 50 PROCENT NAPLNO.
+   Do vlny 11 to byl MUI Backdrop, tedy čistá černá 0.5 bez filtru:
+   obsah pod paletou nezmizel do pozadí, ale ZČERNAL, a sklo desky
+   nad ním pak nemělo co lámat. Apple na to má v HIG (Materials)
+   jedinou větu a jedno číslo: pod sklo, které se samo nepřizpůsobuje
+   podkladu, patří "a dark dimming layer of 35% opacity".
+
+   Rozostření 3 body je druhá polovina toho zápisu. Zatemnění samo
+   obsah jen ztlumí, kresbu pod ním nechá ostrou, takže se pod deskou
+   dál dají číst řádky seznamu a tahají oči od nálezů. Tři body jsou
+   pětina rozostření materiálu (--material-rozostreni, 14 bodů):
+   dost na to, aby se text pod závěsem rozpustil na plochu, málo na
+   to, aby se z pozadí stalo mléko a paleta plavala v prázdnu.
+
+   ZMĚŘENO NA VYKRESLENÝCH PIXELECH, appka na 390 na 844, Den,
+   obrazovka Zakázky, proužek 330 na 60 bodů u spodní hrany, tedy pod
+   deskou palety. Kontrast uvnitř proužku (2. a 98. percentil jasu)
+   a průměrný jas:
+
+     bez závěsu             2,19:1   jas 0,9616
+     černá 0.5 bez filtru   1,80:1   jas 0,2049   (21 % původního)
+     černá 0.35 s blur 3    1,29:1   jas 0,3646   (38 % původního)
+
+   Nový závěs je tedy SVĚTLEJŠÍ (38 místo 21 procent jasu) a přitom
+   obsah pod ním ROZPOUŠTÍ víc: kresba v proužku klesla z 1,80 na
+   1,29:1, tedy skoro na jednolitou plochu. Přesně o to jde. Černá 0.5
+   dělala opak, obsah ztmavila a nechala ho ostrý, což je nejhorší
+   z obou světů: tmavý obraz, ve kterém se pořád dá číst.
+
+   Filtr stojí PŘED tintem, tedy závěs rozostří obsah a deska nad ním
+   rozostří už rozostřený závěs; deska je v DOM za závěsem a nese
+   position relative, takže do jejího podkladu závěs padne celý. */
 .povel-kryt {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+/* V plochém režimu zbude závěsu jen krytí. Bez tohohle pravidla by
+   v něm zůstalo rozostření, které tam nikdo neobjednal: .plochy *
+   v pohyb.css maže stíny, ne filtry. Vynucené barvy si závěs bere
+   zvlášť dole, protože ony ho samy neodrozostří. */
+body.plochy .povel-kryt {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Šířka je ČELO, tedy 564 bodů, což je hlavní čtecí míra celé appky
@@ -55,7 +133,7 @@
   position: relative;
   width: 100%;
   max-width: var(--celo, 564px);
-  max-height: min(62vh, 480px);
+  max-height: min(62svh, 480px);
   display: flex;
   flex-direction: column;
   border-radius: var(--r-l);
@@ -91,15 +169,50 @@
    a odděluje ho měkký stín z etalonu (03-design.md, Elevace: sklo
    nahrazuje stín tam, kde plave). Bez podpory backdrop-filter zůstává
    fallback beze změny: neprůhledná deska s elevací 24.
+
+   RECEPT JE DOSLOVA TENTÝŽ ŘETĚZEC JAKO V ETALONU, A JE TO OPRAVA
+   VLNY 11. Do téhle chvíle si ho paleta skládala po svém a lišila se
+   od etalonu (oddíl MATERIÁL, blok za @supports) ve dvou vrstvách:
+
+     vnější obrys    etalon má 0 0 0 1px var(--material-obrys),
+                     paleta ho neměla vůbec, takže deska nad světlým
+                     podkladem neměla nakreslenou hranici
+     spodní hrana    etalon má var(--material-hrana-tma), paleta měla
+                     var(--material-hrana-dole), tedy bílou 0.18 místo
+                     tmavé 0.10 ve Dni: spodek desky svítil místo aby
+                     měl bok
+
+   Existovaly tím TŘI recepty téhož skla, ne jeden. Cena té opravy je
+   ZÁPORNÁ a je změřená: paleta stála na vlastním receptu mimo žebřík,
+   po srovnání spadne do téhož řetězce, jaký nese lišta, dialog,
+   plachta i karta. NAMĚŘENO funkcí ZMER_ELEVACE z preview/elevace.js
+   nad sestavenou appkou (390 na 844, kořen body, paleta OTEVŘENÁ,
+   tedy stav, ve kterém se paletin recept vůbec počítá):
+
+     před srovnáním   17 receptů, z toho 13 mimo žebřík
+     po srovnání      16 receptů, z toho 12 mimo žebřík
+
+   Brána preview/projdi.js hlásí přes celou appku 7 receptů mimo
+   žebřík při stropu 7 a to číslo se nehne, protože průchod paletu
+   neotevírá; sedmička je tedy pořád sedmička a jeden recept navíc by
+   ji shodil. Právě proto se tady žádný nový nezakládá.
+
+   RÁDIUS TAKY: --r-sklo (24), ne --r-l (16). Deska palety je táž
+   plovoucí plocha jako deska dialogu a ta má 24 (etalon.css, oddíl
+   MATERIÁL, "David: všechny boxy zaoblené úplně"). Stojí to uvnitř
+   @supports, takže fallback bez skla si nechá dnešních 16, přesně jako
+   to dělá etalon.
    ============================================================ */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .povel-deska {
+    border-radius: var(--r-sklo);
     box-shadow:
+      0 0 0 1px var(--material-obrys),
       var(--material-stin),
       inset 0 1px 0 var(--material-hrana-hore),
       inset 1px 0 0 var(--material-hrana-bok),
       inset -1px 0 0 var(--material-hrana-bok),
-      inset 0 -1px 0 var(--material-hrana-dole);
+      inset 0 -1px 0 var(--material-hrana-tma);
   }
   /* Lesk pod obsahem palety, ne nad ním: pixelová kontrastní brána
      (preview/check.js) tak pořád měří tuš proti tintu, ne tuš přes
@@ -115,6 +228,45 @@
     background-image: var(--material-lesk);
     mix-blend-mode: screen;
   }
+
+  /* ODLESK PO HRANĚ, druhá úroveň skla. Etalon ho ve svém oddílu
+     SKLO, DRUHÁ ÚROVEŇ jmenuje pro "trvalý rám, tedy lišta, deska
+     dialogu, plachta a paleta", ale ve výčtu selektorů paletu neměl:
+     .app .dock::before, body .q-dialog::before a .sheet.on::before ano,
+     .povel-deska::before ne. Paleta je přitom táž trvalá plovoucí
+     deska jako dialog a je jich na obrazovce nejvýš JEDNA, takže
+     důvod, proč odlesk neběží na kartách (kuželový přechod s proměnným
+     úhlem překresluje pseudoprvek každý snímek a karet je na obrazovce
+     klidně deset), se na paletu nevztahuje.
+
+     Recept je opsaný z etalonu do posledního znaku včetně šířky pásu
+     1,5 bodu a doby oběhu --t-lesk-obeh; kdo ho bude ladit, ať ho ladí
+     v etalonu a sem to přepíše, ne naopak. Bráně kázně elevace to
+     nepřidá nic: je to pozadí pseudoprvku, ne stín.
+
+     ::before je na desce volné. Stavovou vrstvu (03-design.md, Stavy)
+     nese v paletě položka, ne deska, a můstek přes mezeru v ::before
+     patří hlášce ve stohu, což je jiný prvek. */
+  .povel-deska::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--lesk-obeh);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    animation: leskObeh var(--t-lesk-obeh) linear infinite;
+  }
+
+  /* Spojitý roh. Zná ho dnes jen Chrome a Edge od 139; kdo ho nezná,
+     deklaraci zahodí a zbude mu --r-sklo výš. Táž úvaha i tentýž zápis
+     jako v etalon.css. */
+  @supports (corner-shape: squircle) {
+    .povel-deska { corner-shape: squircle; }
+  }
 }
 
 /* PLOCHÝ REŽIM. Plná barva místo průsvitu, žádný filtr, žádný lesk,
@@ -125,7 +277,55 @@ body.plochy .povel-deska {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.plochy .povel-deska::after { display: none; }
+body.plochy .povel-deska::after,
+body.plochy .povel-deska::before { display: none; }
+
+/* KDO PRŮHLEDNOST NECHCE A KDO MÁ VYNUCENÉ BARVY. Týž pár dotazů,
+   jaký má etalon.css u svých nosníků skla; paleta v jeho výčtech
+   nestála, takže jí sklo v obou režimech zůstávalo. V plném kontrastu
+   je vlasová hranice desky jediné, co ji ještě kreslí, proto rám. */
+@media (prefers-reduced-transparency: reduce) {
+  .povel-deska {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .povel-deska::before,
+  .povel-deska::after { display: none; }
+  .povel-kryt {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .povel-deska {
+    background: Canvas;
+    color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+  }
+  .povel-deska::before,
+  .povel-deska::after { display: none; }
+  /* ZÁVĚS TU MUSÍ BÝT TAKY, A NENÍ TO OPIS PRAVIDLA VÝŠ. Vynucené
+     barvy přebijí barvu, ne krytí: změřeno v Chromiu s vynucenými
+     barvami nad sestavenou appkou, rgba(0, 0, 0, 0.35) se přepíše na
+     rgba(255, 255, 255, 0.35), tedy alfa zůstane a pod závěsem je
+     obsah dál vidět. Rozostření 3 body by tím pádem ve vynucených
+     barvách běželo dál, ačkoliv sklo má v tomhle režimu zmizet.
+     (Stín se ruší sám: box-shadow je ve vynucených barvách vždycky
+     none, na to pravidlo netřeba.) */
+  .povel-kryt {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Pohyb se dá vypnout a odlesk je pohyb. Zůstane stát v poloze, kde ho
+   dotaz zastihne, tedy hrana desky nezmizí, jen se po ní nic neveze.
+   Táž úvaha jako v etalon.css u lišty, dialogu a plachty. */
+@media (prefers-reduced-motion: reduce) {
+  .povel-deska::before { animation: none; }
+}
 
 .povel-hlava {
   display: flex;
@@ -166,7 +366,6 @@ body.plochy .povel-deska::after { display: none; }
 .povel-seznam {
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   padding: var(--u, 8px);
 }
 

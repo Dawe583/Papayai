@@ -118,8 +118,24 @@
   /* Čísla vedle sebe v šířce karty. Byla tři, po škrtu hodin jsou dvě.
      Popisek se do svého sloupce vejde jen na jeden řádek, tak je krátký
      a nezalamuje se. */
-  .s-klient .stats .stat .n { font-size: var(--t3); white-space: nowrap; }
-  .s-klient .stats .stat .lbl { white-space: nowrap; }
+  /* OŘEZ K NOWRAP, VLNA 11. Popisek se nezalamuje, protože dvě čísla
+     vedle sebe drží řadu jen tehdy, když je popisek jednořádkový. Ořez
+     k tomu ale chyběl, takže se text, který se do sloupce nevešel,
+     maloval ven z rámečku a přes sousední statistiku. Naměřeno
+     v galerii s popiskem "Longest label here": rámeček 34,8 bodu,
+     text 143, tedy 108,2 bodu inkoustu mimo svůj sloupec. Trojtečka
+     je horší než celé slovo, ale lepší než slovo přes sousedovo číslo. */
+  .s-klient .stats .stat .n {
+    font-size: var(--t3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-klient .stats .stat .lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
      je to jediné, co je drží v řadě. */
   .s-klient .stats .stat .n.uzke { font-size: var(--t4); }

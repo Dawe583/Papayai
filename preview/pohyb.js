@@ -42,7 +42,8 @@
       prepni(graf, smer, prestav)  přepnutí polohy grafu
       spocti(el)               hlavní číslo, spočte se před očima
       vlna(el)                 průběh zvuku, vrací start a stop
-     svetlo(zapnout)          odlesk podle náklonu
+     svetlo()                 prázdné dveře, odlesk podle náklonu zrušila
+                              doktrína 20. srpna, viz oddíl SVĚTLO níž
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
    Dvě věci se nevolají, ty se nasadí samy na dokument a chytají
@@ -772,11 +773,48 @@ window.Etalon = window.Etalon || {};
       else carky[i].style.height = vyska + 'px';
     }
 
+    /* SNÍMEK SE PLÁNUJE AŽ NA CHVÍLI, KDY SE MÁ KRESLIT.
+       Do 30. srpna tu stálo requestAnimationFrame(krok) hned za závorou
+       bezi a hned pod ním podmínka, která ten právě naplánovaný snímek
+       zahodila. Průběh se překresluje po 40 ms, ale prohlížeč obsluhu
+       budil každý snímek, tedy 60krát za vteřinu na stole a 120krát na
+       telefonu se 120Hz displejem; dvě třetiny probuzení jen přečetly
+       čas a vrátily se.
+
+       Teď se po každé kresbě usne setTimeoutem na celý rozestup a snímek
+       se vyžádá teprve na jeho konci. Kreslí se pořád v snímku, tedy
+       synchronně s obrazovkou, a skutečná perioda se nemění: i dřív se
+       kreslilo na prvním snímku po 40 ms, tedy po 48 ms na 60Hz.
+       Změřeno na sestavené appce v Chromiu, dvě vteřiny průběhu bez
+       mikrofonu, čtyřiadvacet čárek: 121 zpětných volání před, 81 po
+       (41 snímků a 40 timeoutů). Počet skutečných kreseb je v obou
+       případech 33, počítáno MutationObserverem přes zápisy do stylu
+       čárek, takže se nezměnilo nic než počet marných probuzení.
+
+       Čeká se setTimeoutem, ne dalším snímkem, schválně: na skryté kartě
+       prohlížeč snímky nedává vůbec, kdežto timeout doběhne, vyžádá
+       snímek a ten přijde, až bude na co kreslit. Zbývající čas se
+       přesto pořád počítá (zbyva níž), protože timeout smí doběhnout
+       dřív a snímek smí přijít později; závora tak drží rozestup i tehdy,
+       když se na čas nedá spolehnout. */
+    var cekani = 0;
+
+    function planuj(za) {
+      cekani = setTimeout(function () {
+        cekani = 0;
+        if (bezi) requestAnimationFrame(krok);
+      }, za);
+    }
+
     function krok(t) {
       if (!bezi) return;
-      requestAnimationFrame(krok);
+      // bezPohybu() vrací dneska vždycky false, takže rozestup je 40 ms.
+      // Větev na 125 ms tu zůstává, aby se nemuselo hledat druhé místo,
+      // kdyby se ztišení pohybu někdy vrátilo.
       var rozestup = bezPohybu() ? 125 : 40;
-      if (t - posledni < rozestup) return;
+      var zbyva = rozestup - (t - posledni);
+      if (zbyva > 0) { planuj(zbyva); return; }
+      planuj(rozestup);
       posledni = t;
       faze += 0.35;
 
@@ -827,6 +865,10 @@ window.Etalon = window.Etalon || {};
       },
       stop: function () {
         bezi = false;
+        // Čekání na další kresbu musí pryč hned. Závora bezi ho sice
+        // zastaví, ale timeout by do té doby držel obsluhu naživu
+        // a při rozestupu 125 ms je to čtvrt vteřiny po konci nahrávání.
+        if (cekani) { clearTimeout(cekani); cekani = 0; }
         analyzer = null;
         data = null;
         if (proud) { zavri(proud); proud = null; }
@@ -842,144 +884,58 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // SVĚTLO, KTERÉ SE HÝBE
+  // SVĚTLO, KTERÉ SE HÝBE, TADY UŽ NENÍ
   //
-  // Podpisová vlastnost z docs/03-design.md. Na telefonu to táhne
-  // gyroskop, na stole myš. Výsledek jde do jediné proměnné --tilt,
-  // kterou etalon.css používá na odlesk oceli. Vlastní překryv se
-  // nikam nekreslí: materiál si odlesk vede sám.
+  // Do 30. srpna tu stála celá obsluha náklonu: posluchač
+  // deviceorientation, posluchač pointermove, tlumený dojezd
+  // v requestAnimationFrame a dotaz na povolení čidla na iOS. Všechno
+  // to počítalo jedno číslo a to číslo zapisovalo do --tilt na
+  // document.body, snímek co snímek.
   //
-  // Rozsah je zhruba -1 až 1 a je malý schválně. Plus minus dvanáct
-  // stupňů náklonu je posun odlesku o pár bodů, tedy na hranici
-  // vnímatelnosti. Kdyby to bylo víc, je to atrakce.
+  // PROČ TO ŠLO PRYČ. Doktrína ten odlesk zrušila 20. srpna
+  // (docs/03-design.md, řádek "Odlesk podle náklonu telefonu":
+  // "Zrušeno. Gyroskop se nečte, --tilt se nikam nekreslí."). Ověřeno
+  // grepem přes celý repozitář: --tilt je ve stylech třikrát a ani
+  // jednou jako čtení. etalon.css:116 ho registruje @property,
+  // etalon.css:130 mu dává nulu v :root a etalon.css:2822 je komentář.
+  // Žádné pravidlo nemá var(--tilt), takže ten zápis nepřekresloval nic.
+  // (Ten komentář v etalon.css o odlesku pořád píše, jako by --tilt
+  // pozadí posouvalo. Neposouvá, pravidlo pod ním ho nemá; opravit ho
+  // patří tomu, kdo drží etalon.css, ne sem.)
   //
-  // PROČ SE NA IPHONU NEHÝBALO SVĚTLO. iOS se od verze 13 na čidlo
-  // náklonu ptá a odpoví jen na dotaz vyvolaný doteknutím. Posluchač
-  // šlo nasadit kdykoliv, ale bez povolení se neozval ani jednou.
-  // O povolení se přitom žádalo na dvou místech, obě mimo běžnou cestu:
-  // při odemčení zámku a při přehození páčky Pohyblivé světlo. Kdo
-  // appku odemčenou nezamyká a do Nastavení nejde, neviděl podpisový
-  // efekt celé appky nikdy. Změřeno na sestavené appce s podstrčeným
-  // iOS rozhraním: po svetlo(true) a doteku bylo requestPermission
-  // zavoláno nula krát.
+  // CO TO STÁLO. Jeden pohyb ukazovátkem rozjel dojezd, který drží
+  // requestAnimationFrame, dokud se ted nedotáhne na cil (krok 0.12,
+  // práh 0.002). Změřeno na sestavené appce v Chromiu, čtyřicet událostí
+  // pointermove po pětadvaceti milivteřinách, tedy asi vteřina tažení:
+  // 97 snímků a 97 zápisů do stylu document.body, které nikdo nečetl.
+  // Po odstranění 0 a 0.
   //
-  // Nově se svetlo(true) o povolení přihlásí samo, u prvního doteku
-  // kdekoliv v appce. Dotek je podmínka iOS, ne naše: proto se čeká na
-  // gesto, a ne aby se přišlo o odpověď dotazem z nesprávné chvíle.
+  // Registraci @property a nulu v :root nechávám být, ty nejsou moje
+  // a nestojí nic: token, který se nečte, se nepřekresluje.
+  //
+  // DVEŘE ZŮSTÁVAJÍ PRÁZDNÉ, NE ZAVŘENÉ. Volá se to ze tří míst:
+  // app.js:1937 (P.svetlo(true) při nasazení nastavení), app.js:2679
+  // (P.povolNaklon() po odemčení zámku) a moduly/50-system.js:747
+  // (páčka Moving light v Nastavení, P.svetlo(false) nebo
+  // P.povolNaklon()). Páčku samotnou drží data.js jako klíč svetlo
+  // a obrazovka screens/13-nastaveni.html:549. Kdyby jména zmizela,
+  // spadla by appka na TypeError dřív, než vykreslí první obrazovku.
+  // Nedělají nic a nemají co dělat: až doktrína odlesk zase povolí,
+  // vrátí se sem výpočet, ne rozhraní.
+  //
+  // PÁČKA MOVING LIGHT TÍM ZŮSTÁVÁ BEZ ÚČINKU, a byla bez účinku už
+  // před tímhle úklidem: přehození sice zapisovalo --tilt na body,
+  // ale žádné pravidlo tu proměnnou nečetlo, takže se od 20. srpna
+  // na obrazovce nezměnilo nic. Odstranit páčku sem nepatří, je to
+  // obrazovka a modul, tedy cizí soubory a cizí rozhodnutí; zapsáno
+  // sem proto, aby se to našlo z místa, kde ta funkce nic nedělá.
   // ============================================================
 
-  var svetloBezi = false;
-  var cil = 0, ted = 0, snimekBezi = false;
-  // Přišel aspoň jeden skutečný údaj z čidla. Do té doby vede odlesk
-  // ukazovátko, aby se na telefonu bez povolení hýbalo aspoň něco.
-  var naklonDosel = false;
-  var cekaNaGesto = false;
-
-  function posun() {
-    // Dojezd, ne skok. Bez tlumení by odlesk kmital s chvěním ruky.
-    ted += (cil - ted) * 0.12;
-    if (Math.abs(cil - ted) < 0.002) ted = cil;
-    document.body.style.setProperty('--tilt', ted.toFixed(3));
-    // Když telefon leží, nemá co počítat.
-    if (svetloBezi && ted !== cil) requestAnimationFrame(posun);
-    else snimekBezi = false;
-  }
-
-  function probud() {
-    if (snimekBezi || !svetloBezi) return;
-    snimekBezi = true;
-    requestAnimationFrame(posun);
-  }
-
-  function omez(v) { return v < -1 ? -1 : (v > 1 ? 1 : v); }
-
-  function novyCil(v) {
-    if (Math.abs(v - cil) < 0.004) return;
-    cil = v;
-    probud();
-  }
-
-  /* Kov je broušený vodorovně, takže odlesk je vodorovný pruh, který
-     se posouvá nahoru a dolů. Nejvíc s ním proto pohne předozadní
-     náklon. Boční náklon jím sveze podél vlákna, kde je odlesk stejně
-     rozmazaný, a proto váží míň. Klid je telefon v ruce, tedy asi
-     pětačtyřicet stupňů. */
-  function zNaklonu(e) {
-    if (e.beta === null || e.beta === undefined) return;
-    naklonDosel = true;
-    var pred = (e.beta - 45) / 14;
-    var bok = (e.gamma || 0) / 14;
-    novyCil(omez(pred * 0.7 + bok * 0.3));
-  }
-
-  /* Ukazovátko je náhrada za čidlo, ne druhé čidlo. Na stole je to
-     jediný zdroj náklonu, na telefonu záloha do chvíle, než se ozve
-     gyroskop. Jakmile se ozve, prst odlesk netahá: světlo patří
-     poloze přístroje, ne tomu, kudy zrovna jede palec po seznamu. */
-  function zMysi(e) {
-    if (naklonDosel && e.pointerType === 'touch') return;
-    var svisle = (e.clientY / window.innerHeight - 0.5) * 2;
-    var vodorovne = (e.clientX / window.innerWidth - 0.5) * 2;
-    novyCil(omez(svisle * 0.7 + vodorovne * 0.3));
-  }
-
-  function ptaSeIOS() {
-    var D = window.DeviceOrientationEvent;
-    return !!(D && typeof D.requestPermission === 'function');
-  }
-
-  /** Dotaz na čidlo. Musí padnout uvnitř obsluhy doteku, jinak ho iOS
-      zamítne bez ptaní člověka. */
-  function zeptejSeNaCidlo() {
-    if (!ptaSeIOS()) return;
-    window.DeviceOrientationEvent.requestPermission().then(function (odpoved) {
-      if (odpoved !== 'granted') return;
-      // Posluchač už visí z svetlo(), tohle je jen jistota pro případ,
-      // že by ho mezitím vypnutí sundalo.
-      window.addEventListener('deviceorientation', zNaklonu, { passive: true });
-    }).catch(function () {});
-  }
-
-  /** Počká na první dotek kdekoliv v appce a teprve v něm se zeptá.
-      Jeden pokus za zapnutí: kdo povolení odmítne, nemá být zase
-      u dalšího ťuknutí dotazován. */
-  function pockejNaGesto() {
-    if (cekaNaGesto || naklonDosel || !ptaSeIOS()) return;
-    cekaNaGesto = true;
-    document.addEventListener('pointerup', function () {
-      cekaNaGesto = false;
-      if (svetloBezi) zeptejSeNaCidlo();
-    }, { once: true, capture: true, passive: true });
-  }
-
-  function svetlo(zapnout) {
-    if (!zapnout || bezPohybu()) {
-      svetloBezi = false;
-      window.removeEventListener('deviceorientation', zNaklonu);
-      window.removeEventListener('pointermove', zMysi);
-      cil = 0;
-      ted = 0;
-      // Proměnná se nevynuluje, ale vrátí stylu, který ji drží na nule.
-      document.body.style.removeProperty('--tilt');
-      return;
-    }
-    if (svetloBezi) return;
-    svetloBezi = true;
-    window.addEventListener('deviceorientation', zNaklonu, { passive: true });
-    window.addEventListener('pointermove', zMysi, { passive: true });
-    pockejNaGesto();
-  }
-
-  /** Totéž vyvolané rukou, tedy páčkou v Nastavení nebo odemčením.
-      Tam dotek právě proběhl, takže se ptá rovnou a nečeká na další. */
-  function povolNaklon() {
-    svetlo(true);
-    zeptejSeNaCidlo();
-  }
+  function svetlo() {}
+  function povolNaklon() {}
 
   // Posluchač na přepnutí systémového snížení pohybu tady býval a už
-  // není: appka na to nastavení vědomě nereaguje. Světlo vypíná jen
-  // páčka Pohyblivé světlo v Nastavení, to je volba člověka v appce.
+  // není: appka na to nastavení vědomě nereaguje.
 
   // ============================================================
   // ODEZVA NA DOTEK
@@ -1061,7 +1017,61 @@ window.Etalon = window.Etalon || {};
       sobě, zruší druhým stiskem úklid toho prvního a první prvek
       zůstane rozsvícený napořád. Stalo se to na uchopu šuplíku
       v Nastavení, kde ťuknutí a hned tah jdou po sobě do 90 ms. */
+  // ============================================================
+  // SVĚTLO POD PRSTEM
+  //
+  // Apple popisuje dotek na Liquid Glass takhle (WWDC 2025, 219):
+  // "the material illuminates from within, the glow starts directly
+  // beneath the finger". Nese to prázdná značka <i class="zar">, kterou
+  // si nosník vkládá do sebe (etalon.css, oddíl SKLO, DRUHÁ ÚROVEŇ),
+  // a tenhle kód jí říká, kde prst je.
+  //
+  // NOSNÍK NENÍ VŽDY MAČKANÝ PRVEK. Lišta je jeden nosník a mačkají se
+  // v ní sloty, takže se záře hledá od mačkaného prvku nahoru. Kdo
+  // svítící vrstvu nemá, nedostane nic a stojí ho to jedno hledání
+  // v předcích, které stejně proběhlo kvůli MACKATELNE.
+  //
+  // SOUŘADNICE JSOU V PROCENTECH, ne v bodech: nosník mění šířku mezi
+  // telefonem a stolem a procenta přežijí i překreslení lišty, které
+  // by body posunulo mimo.
+  var sviticiEl = null;
+
+  function zhasni() {
+    if (!sviticiEl) return;
+    sviticiEl.classList.remove('sviti');
+    sviticiEl = null;
+  }
+
+  /** Nosník záře je nejbližší předek (nebo prvek sám), který má záři
+      jako vlastní přímé dítě. Hledá se takhle, ne přes třídu: lišta
+      i medailon nesou svou vlastní záři a medailon leží v liště, takže
+      by třída na obou znamenala, že stisk medailonu rozsvítí i desku
+      pod ním. První nález odspodu je vždycky ten správný. */
+  function nosnikZare(el) {
+    for (var u = el; u && u.nodeType === 1; u = u.parentElement) {
+      var d = u.firstElementChild;
+      for (; d; d = d.nextElementSibling) {
+        if (d.classList && d.classList.contains('zar')) return u;
+      }
+    }
+    return null;
+  }
+
+  function nasvit(el, x, y) {
+    zhasni();
+    if (!el) return;
+    var nosnik = nosnikZare(el);
+    if (!nosnik) return;
+    var r = nosnik.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    nosnik.style.setProperty('--dotek-x', ((x - r.left) / r.width * 100).toFixed(1) + '%');
+    nosnik.style.setProperty('--dotek-y', ((y - r.top) / r.height * 100).toFixed(1) + '%');
+    nosnik.classList.add('sviti');
+    sviticiEl = nosnik;
+  }
+
   function pustStisk(hned) {
+    zhasni();
     var el = stisknuty;
     if (!el) return;
     stisknuty = null;
@@ -1087,6 +1097,7 @@ window.Etalon = window.Etalon || {};
     clearTimeout(el.__pustit);   // jen svůj vlastní úklid, cizí ne
     dosedni(el);
     el.classList.add('stisk');
+    nasvit(el, e.clientX, e.clientY);
   }
 
   function hlidejStisk(e) {

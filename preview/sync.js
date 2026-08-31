@@ -234,14 +234,23 @@ window.Etalon = window.Etalon || {};
   // v modulech: najdi uvnitř bloku a napiš text.
   // ============================================================
 
+  /* ZAPISUJE SE JEN TO, CO SE ZMĚNILO, a je to kvůli tiku níž.
+     Překreslení běží každých pět vteřin, ale čísla se mezi dvěma tiky
+     skoro nikdy nezmění: samočinné kolo skladu jede po minutách a mezi
+     ním se nehne ani jedna ze šesti hodnot. Do 30. srpna se přesto
+     přepsalo všech devět značek při každém tiku, a každý takový zápis
+     zašpiní rozvržení, takže si ho prohlížeč musel před dalším čtením
+     dopočítat. Změřeno na sestavené appce v Chromiu, sto překreslení
+     bloku beze změny dat, počítáno MutationObserverem: 900 zápisů do
+     DOM před, 0 po. Se změněnou hodnotou se zapíše přesně ta jedna. */
   function pis(el, jm, text) {
     var x = el.querySelector('[data-p="' + jm + '"]');
-    if (x) x.textContent = text;
+    if (x && x.textContent !== text) x.textContent = text;
   }
 
   function ukaz(el, jm, ano) {
     var x = el.querySelector('[data-p="' + jm + '"]');
-    if (x) x.hidden = !ano;
+    if (x && x.hidden !== !ano) x.hidden = !ano;
   }
 
   /** Čas posledního kola. Den, ne vteřina: vteřina se na řádku nedá
@@ -261,7 +270,7 @@ window.Etalon = window.Etalon || {};
     // který nemá kdo naplnit, je horší než žádný. Nepřihlášený přístroj
     // ho naopak VIDÍ, a to schválně: je to jediné místo, kde se dozví,
     // proč se jeho data nikam nehýbou.
-    el.hidden = !x.sklad;
+    if (el.hidden !== !x.sklad) el.hidden = !x.sklad;
     if (!x.sklad) return;
 
     pis(el, 'syncPopis', 'Sync, ' + popis());
@@ -284,8 +293,9 @@ window.Etalon = window.Etalon || {};
 
     var tl = el.querySelector('[data-akce="syncTed"]');
     if (tl) {
-      tl.disabled = !!x.bezi;
-      tl.textContent = x.bezi ? 'Syncing...' : 'Sync now';
+      var popisek = x.bezi ? 'Syncing...' : 'Sync now';
+      if (tl.disabled !== !!x.bezi) tl.disabled = !!x.bezi;
+      if (tl.textContent !== popisek) tl.textContent = popisek;
     }
 
     var veta = x.veta || x.potiz || '';
@@ -327,6 +337,49 @@ window.Etalon = window.Etalon || {};
     return false;
   }
 
+  /* PĚTIVTEŘINOVÝ TIK, DVĚ OPRAVY Z 30. SRPNA.
+     Do té doby běžel interval pořád a při každém probuzení sáhl přes
+     vidno() na offsetParent každé značky syncBlok, což je v sestavené
+     appce jedna. offsetParent je čtení rozvržení, takže
+     prohlížeč musel dopočítat všechno, co od minulého snímku někdo
+     zapsal; a protože kresli() zapisovalo devět značek při každém tiku
+     bez ohledu na to, jestli se něco změnilo, mělo to co dopočítávat
+     pokaždé. Dvojice zápis, čtení, zápis, čtení dokola.
+
+     1. ZÁPIS JEN PŘI ZMĚNĚ. Drží pis() a ukaz() výš. Když se čísla
+        nehnula, tik do DOM nezapíše nic, rozvržení zůstane čisté
+        a offsetParent se vrátí z uložené hodnoty. Změřeno: 900 zápisů
+        na sto tiků před, 0 po.
+     2. NA SKRYTÉ KARTĚ SE NETIKÁ. Interval se při visibilitychange
+        zastaví a při návratu se pustí znovu, a to hned s jedním
+        překreslením, ne až za pět vteřin. Bez toho by se člověk vrátil
+        do appky na starý stav a čekal na něj do dalšího tiku. Změřeno
+        na sestavené appce v Chromiu, počítáno přes dotazy na
+        offsetParent, jedenáct vteřin na skryté kartě: 2 tiky před,
+        0 po. Hned po odkrytí 0 překreslení před, 1 po. Po odkrytí běží
+        tik dál jako dřív, 2 za jedenáct vteřin.
+
+     Zastavuje se, a ne jen přeskakuje: prohlížeč sice intervaly na
+     skryté kartě zpomalí na jeden za vteřinu, ale nezastaví je, a stav()
+     sahá do skladu a do dat, což není nic, co má běžet na pozadí. */
+  var kolo = 0;
+
+  function tik() {
+    if (document.hidden) return;
+    if (vidno()) kresliVse();
+  }
+
+  function rozjed() {
+    if (kolo) return;
+    kolo = setInterval(tik, TIK);
+  }
+
+  function zastav() {
+    if (!kolo) return;
+    clearInterval(kolo);
+    kolo = 0;
+  }
+
   function spust() {
     document.addEventListener('click', klik);
     // Změna dat překreslí frontu, protože každý zápis do ní může přidat.
@@ -335,7 +388,12 @@ window.Etalon = window.Etalon || {};
     window.addEventListener('hashchange', kresliVse);
     // Samočinné kolo skladu se neohlásí, tak se na ně kouká. Když blok
     // není vidět, neudělá se nic, tedy ani jeden dotaz do DOM navíc.
-    setInterval(function () { if (vidno()) kresliVse(); }, TIK);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { zastav(); return; }
+      rozjed();
+      tik();
+    });
+    if (!document.hidden) rozjed();
     kresliVse();
   }
 

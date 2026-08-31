@@ -151,6 +151,21 @@
     background-color: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
+    /* PŘEDPONA TU MUSÍ BÝT, JINAK SKLO PŘEŽIJE DO TISKU. Appka nasazuje
+       rozostření vždycky dvakrát, -webkit-backdrop-filter i bez předpony
+       (etalon.css, oddíl MATERIÁL, a stejně tak povel.css a tabulka.css),
+       protože Safari umělo dlouho jedině předponu. Tenhle blok ho ale do
+       vlny 11 rušil jenom bez předpony, takže Safari deklaraci s předponou
+       nechalo stát a na papír šel rozostřený podklad pod přilepenou
+       hlavičkou tabulky lidí. Ruší se to, co se nasazuje, tedy obojí.
+
+       CO SEM NEDOSÁHNE, ať to nikdo nehledá: selektor je .s-report .telo,
+       tedy tělo Reportu. Deska povelové palety visí na <body> (povel.js,
+       document.body.appendChild), takže do těla nespadá a tisk ji neřeší
+       ani takhle, ani nijak jinak. Nevadí to: tisk spouští tlačítko
+       Export v Reportu, takže je paleta v tu chvíli zavřená a zavřená
+       nese hidden. */
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     filter: none !important;
   }
@@ -173,6 +188,8 @@
     background-image: none !important;
     box-shadow: none !important;
     text-shadow: none !important;
+    /* Předpona ze stejného důvodu jako o pár řádků výš: Safari čte tuhle. */
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 

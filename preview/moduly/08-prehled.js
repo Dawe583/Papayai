@@ -138,6 +138,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!h.length) return;
     pis(el, 'horiTitulek', D.kusy(h.length, 'urgent thing'));
     pis(el, 'horiText', h[0].text);
+
+    // NA VÝSTRAHU SE DÁ ŤUKNOUT, VLNA 11. Každý důvod, který D.hori()
+    // vrací, s sebou nese cíl cesty (kam: 'kasa' u faktury po
+    // splatnosti, kam: 'zakazky' u slibu do 24 hodin), a do téhle vlny
+    // ho nikdo nepoužil: deska napsala větu "Invoice 007 past due" a
+    // jediná cesta k té faktuře vedla přes lištu a dva další kroky.
+    // Byla to jediná věc na Home, která mluvila o něčem naléhavém a
+    // nikam nevedla, kdežto tři čísla nad ní vedou všechna.
+    //
+    // Klíč data-go čte obsluha rámu (app.js), takže se tím nezavádí
+    // nová cesta, jen se dopisuje ta, kterou má zbytek obrazovky.
+    // Když cíl chybí, atribut se sundá a deska zůstane jen zprávou;
+    // tlačítko, které nikam nevede, je horší než věta.
+    var v = el.querySelector('[data-p="hori"]');
+    if (!v) return;
+    if (h[0].kam) {
+      v.setAttribute('data-go', h[0].kam);
+      v.setAttribute('role', 'button');
+      v.setAttribute('tabindex', '0');
+    } else {
+      v.removeAttribute('data-go');
+      v.setAttribute('role', 'status');
+      v.removeAttribute('tabindex');
+    }
   }
 
   /** Tři čísla ze tří modulů. Měsíc se anglicky píše velkým písmenem
@@ -375,6 +399,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         P.lamely(el.querySelector('.q-seznam'));
         P.prijel(el);
       });
+    },
+
+    /** Vteřinový tik rámu. Home ho do vlny 11 neměla, a byla to jediná
+        obrazovka s datem, které se nikdy nepřepsalo: kdo nechal appku
+        otevřenou přes půlnoc, viděl ráno včerejšek, a stejně tak
+        zamrzly relativní časy ve výstraze ("due in 3 hours") i počty
+        čekajících věcí, když je mezitím přepsala synchronizace z jiného
+        přístroje.
+
+        Přepisují se JEN texty, které na čase stojí, ne celá deska.
+        Překreslit všechno každou vteřinu by znamenalo přepočítat
+        peníze, runway, rok i čtyři boky, tedy nejdražší výpočet
+        v appce šedesátkrát za minutu. Datum a výstraha jsou dva zápisy
+        do textu a nestojí nic. */
+    tik: function (el) {
+      if (!el) return;
+      pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
+      kresliHori(el);
     }
 
   };

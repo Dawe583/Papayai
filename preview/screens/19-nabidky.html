@@ -107,7 +107,18 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .s-nabidky .stats .stat .lbl { white-space: nowrap; }
+  /* OŘEZ K NOWRAP, VLNA 11. Popisek se nezalamuje, protože dvě čísla
+     vedle sebe drží řadu jen tehdy, když je popisek jednořádkový. Ořez
+     k tomu ale chyběl, takže se text, který se do sloupce nevešel,
+     maloval ven z rámečku a přes sousední statistiku. Naměřeno
+     v galerii s popiskem "Longest label here": rámeček 34,8 bodu,
+     text 143, tedy 108,2 bodu inkoustu mimo svůj sloupec. Trojtečka
+     je horší než celé slovo, ale lepší než slovo přes sousedovo číslo. */
+  .s-nabidky .stats .stat .lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
      potřebuje, než přestane být cizím odhadem. Popisek vlevo a počet

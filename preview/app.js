@@ -27,54 +27,39 @@ window.Etalon = window.Etalon || {};
 
   var D = window.Etalon.data;
 
-  // Barevná značka medailonu. Kopie preview/logo.svg, protože tenhle
-  // soubor je čisté JS bez šablonování z build.py (to umí vložit SVG
-  // jen do statického HTML, viz preview/build.py logo()). Stejná
-  // kopie stejného SVG platí i pro preview/dev.js, viz jeho hlavičku.
-  // Medailon v liště kreslil do 29. srpna plochou jednobarevnou masku
-  // (.logo, --logo v etalon.css), jiná značka než ta, kterou appka
-  // ukazuje na zámku a při startu, takže na dotek nenavazovala na nic,
-  // co bylo vidět jinde. Teď nese v liště i po odemčení tutéž papaju.
+  // ============================================================
+  // ZNAČKA MEDAILONU: TŘI PECKY
   //
-  // ID PŘECHODŮ SI KAŽDÁ KOPIE MUSÍ VYRÁBĚT VLASTNÍ. Lišta se kreslí
-  // znovu pro každou obrazovku (slotyKresli), takže appka drží desítky
-  // schránek s touhle značkou naráz, většina ve skrytých obrazovkách.
-  // Se stejným id="papaya-flesh" všude si url(#papaya-flesh) vezme
-  // první shodu v dokumentu, a když ta první leží ve schránce s
-  // display:none, Chromium jí neumí spočítat ohraničující box a
-  // přechod prohlásí za neplatný PRO VŠECHNY, kdo na to id odkazují,
-  // i pro medailon, který zrovna vidět je. Papaja pak zůstala černá
-  // schránka bez barvy. build.py totéž řeší v logo(): každá kopie
-  // dostane vlastní číslo. Tady číslo dostává DOCK, ne volání: lišta
-  // se překresluje často (každá změna dat prochází slotyKresli) a
-  // dock.dataset.hotovo přeskakuje překreslení, když se řetězec nezměnil
-  // (viz níž), a kdyby značka nesla nové číslo při každém volání, ten
-  // řetězec by se lišil pokaždé a přeskakování by nikdy nenastalo.
-  var znacekPoradi = 0;
-  function znackaSvg(p) {
-    return (
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">' +
-      '<defs>' +
-      '<linearGradient id="papaya-flesh-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#FFC15E"/><stop offset="0.55" stop-color="#FF9F1C"/>' +
-      '<stop offset="1" stop-color="#F77F00"/></linearGradient>' +
-      '<linearGradient id="papaya-leaf-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#74C69D"/><stop offset="1" stop-color="#2D6A4F"/></linearGradient>' +
-      '<radialGradient id="papaya-glow-' + p + '" cx="0.38" cy="0.30" r="0.75">' +
-      '<stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>' +
-      '<stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/></radialGradient>' +
-      '</defs>' +
-      '<path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-' + p + ')"/>' +
-      '<path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-' + p + ')"/>' +
-      '<rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>' +
-      '<path d="M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z" fill="url(#papaya-flesh-' + p + ')"/>' +
-      '<path d="M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z" fill="url(#papaya-glow-' + p + ')"/>' +
-      '<circle cx="48" cy="46" r="2.6" fill="#5D4037"/>' +
-      '<circle cx="48" cy="57" r="2.6" fill="#5D4037"/>' +
-      '<circle cx="48" cy="68" r="2.6" fill="#5D4037"/>' +
-      '</svg>'
-    );
-  }
+  // DAVIDOVO ZADÁNÍ Z 30. SRPNA, doslova: "v tom menu na mobilu
+  // potrebuju jak je to logo uprostred necim nahradit jinym co do
+  // tohoto designu bude sedet co nejvice". Do téhle vlny nesl medailon
+  // celou papáju ze zavaděče na tušovém kotouči, tedy obrázek na
+  // tlačítku, a bylo to jediné místo v liště, kde nebylo sklo:
+  // neprůhledný černý kotouč uprostřed skleněné desky.
+  //
+  // CO JE MÍSTO NÍ. Tři pecky z papáji, tedy ta část značky, která je
+  // v ní jediná geometrická, srovnané do svislice jako v plodu. Jsou
+  // to tři prvky, ne jeden obrázek, protože se v nabídce PŘEKLÁPĚJÍ:
+  // krajní dvě se protáhnou do dvou příček a zkříží, prostřední
+  // zmizí, takže je z pecek křížek, tedy "zavři". Apple to na Liquid
+  // Glass popisuje jako morphing: "glass dynamically morphs between
+  // the controls of each context" (WWDC 2025, 219), tedy ne prolnutí
+  // dvou obrázků, ale jeden tvar, který se přestaví.
+  //
+  // ZNAČKA APPKY TÍM NEMIZÍ. Celá barevná papája zůstává tam, kde je
+  // appka představuje: na zavaděči, na zámku a jako ikona na ploše
+  // telefonu (build.py, logo() a START). V liště, kde stojí pořád a
+  // je 28 bodů velká, nese příslušnost stejná barva, ne obkreslený
+  // plod, který se v téhle velikosti stejně slil do oranžové skvrny.
+  //
+  // ŽÁDNÁ SVG ID, ŽÁDNÁ KOLIZE. Předchozí kopie značky nesla tři
+  // přechody s pevnými id a appka drží jednatřicet lišt naráz, takže
+  // se url(#papaya-flesh) v celém dokumentu odkazovalo na první kopii;
+  // když ta ležela ve schránce s display:none, Chromium jí neuměl
+  // spočítat ohraničující box a přechod prohlásil za neplatný pro
+  // všechny. Řešilo se to číslováním kopií. Pecky žádné id nemají:
+  // barvu jim dává CSS z tokenů, takže ta celá třída chyb zaniká.
+  var PECKY = '<i class="pecka"></i><i class="pecka"></i><i class="pecka"></i>';
 
   // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
   // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
@@ -387,10 +372,6 @@ window.Etalon = window.Etalon || {};
 
     document.querySelectorAll('.dock').forEach(function (dock) {
       var pohled = dock.closest ? dock.closest('.view') : null;
-      if (!dock.dataset.znackaId) {
-        znacekPoradi += 1;
-        dock.dataset.znackaId = String(znacekPoradi);
-      }
       var aktivniSlot = dock.dataset.slot ||
         (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
       var novy;
@@ -405,7 +386,7 @@ window.Etalon = window.Etalon || {};
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
           '<span class="bok-znak lbl">' + (window.Etalon.jmeno || 'Etalon') + '</span>' +
-          '<nav class="slots" aria-label="Moduly">' +
+          '<nav class="slots" aria-label="Modules">' +
           zapnute.map(function (m, i) {
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
@@ -415,8 +396,14 @@ window.Etalon = window.Etalon || {};
           '</div>';
       } else {
         novy =
+          '<i class="zar"></i>' +
           '<i class="dock-rule"></i>' +
-          '<div class="slots">' +
+          // NAV, NE DIV. Na stole byly sloty v <nav aria-label="Modules">
+          // odjakživa, na telefonu v holém <div>, takže odečítač na
+          // telefonu o hlavní navigaci appky nevěděl a nešlo na ni
+          // skočit orientační zkratkou. Táž značka je i ve statické
+          // liště v build.py, dock().
+          '<nav class="slots" aria-label="Modules">' +
           sloty.slice(0, 2).map(function (kam) {
             return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
           }).join('') +
@@ -424,13 +411,22 @@ window.Etalon = window.Etalon || {};
           sloty.slice(2, 4).map(function (kam) {
             return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
           }).join('') +
-          '</div>' +
+          '</nav>' +
           '<i class="well-round"></i>' +
           // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
           // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
-          '<button class="medallion" data-medailon' +
+          // OTEVŘENÝ STAV SI BERE STYL, NE TENHLE ŘETĚZEC. Medailon se
+          // v nabídce překlápí z pecek do křížku, a kdyby to bylo ve
+          // značce, lišila by se značka lišty podle toho, kde appka
+          // zrovna stojí, takže by se všech jednatřicet lišt
+          // překreslilo při každém vstupu do nabídky a zase ven.
+          // Nabídka je vlastní pohled, takže na to stačí selektor
+          // .view[data-view="nabidka"] v etalon.css a značka zůstává
+          // pro všechny obrazovky táž.
+          '<button class="medallion zari" data-medailon' +
           ' aria-label="Main menu, arrow up for actions">' +
-          '<i class="ring"></i><i class="face">' + znackaSvg(dock.dataset.znackaId) + '</i></button>';
+          '<i class="zar"></i><i class="lem"></i><i class="ring"></i>' +
+          '<i class="face">' + PECKY + '</i></button>';
       }
 
       if (dock.dataset.hotovo !== novy) {
@@ -710,7 +706,12 @@ window.Etalon = window.Etalon || {};
   }
 
   function otocPrstenec(smer) {
-    var prstence = document.querySelectorAll('.medallion .ring');
+    // STATICKÝ MEDAILON SE NETOČÍ. Obrazovka Capture nese tentýž
+    // kotouč mimo lištu (.medallion.static) a otáčení je gesto lišty,
+    // tedy skok o modul dál; kotouč, který na žádný modul neukazuje,
+    // se točit nemá. Do vlny 11 se točil s ostatními, protože se
+    // prstence hledaly přes celý dokument bez rozlišení.
+    var prstence = document.querySelectorAll('.medallion:not(.static) .ring');
     if (!prstence.length) return;
     prstence.forEach(function (r) { usadPrstenec(r); });
     void prstence[0].offsetWidth;   // kotouč teď opravdu stojí, kde stál
@@ -790,7 +791,13 @@ window.Etalon = window.Etalon || {};
     if (cekaHrana) return;
     cekaHrana = true;
     requestAnimationFrame(function () { cekaHrana = false; hrany(el); });
-  }, true);
+    // PASSIVE, NE HOLÉ TRUE. Registrace holým true říká jen "chytej při
+    // sestupu"; prohlížeč pak u každé události rolování musí počkat,
+    // jestli ji obsluha nezruší preventDefaultem, a teprve potom
+    // pokračovat. Tahle obsluha preventDefault nemá a mít nemůže
+    // (rolování se nesmí zastavit), takže je to čekání za nic, a je to
+    // na dokumentu, tedy nad každým rolováním v appce.
+  }, { capture: true, passive: true });
 
   // Otočení telefonu a vyjetá klávesnice mění výšku plochy, tedy i to,
   // kolik obsahu pod hranou zůstalo.
@@ -1705,34 +1712,122 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // GESTA
   // Tažení od horní hrany otevře hledání, tažení dolů zavře plochu.
+  //
+  // OBĚ GESTA SE DO 30. SRPNA CHYTALA I TAM, KDE NEMĚLA, a byla to
+  // vada, ne přísnost. Hledání startovalo na každý dotek v horních
+  // devadesáti bodech, tedy i uprostřed odrolovaného seznamu: prst,
+  // který chtěl seznam vrátit nahoru, místo toho otevřel Search.
+  // Vysouvací plocha byla horší: dokud byla otevřená, brala si KAŽDÝ
+  // dotek jako tažení desky dolů, takže se v ní nedal odrolovat obsah
+  // ani o bod. Obojí má dnes stejnou podmínku: gesto rámu se chytá
+  // jedině tehdy, když rolovací schránka pod prstem stojí na začátku
+  // (scrollTop 0). Kdo roluje, roluje; kdo je na kraji, táhne.
+  //
+  // TOUCHCANCEL CHYBĚL ÚPLNĚ. Když gesto přerušil příchozí hovor nebo
+  // systémové gesto iOS, touchend nepřišel a deska plachty zůstala
+  // natrvalo posunutá o poslední naměřený rozdíl. Konec gesta je proto
+  // jedna funkce a visí na obou událostech.
+  //
+  // KRESLÍ SE VE SNÍMKU, NE V UDÁLOSTI. touchmove chodí na iPhonu
+  // hustěji než snímky, takže se transform přepisoval několikrát mezi
+  // dvěma vykresleními a všechny zápisy kromě posledního byly práce
+  // pro nic. Poloha se ukládá a zapisuje ji jeden requestAnimationFrame.
   // ============================================================
 
   var tah = null;
+  var tahSnimek = 0;
+
+  /** Rolovací schránka pod prstem, nebo nic. Bere se skutečné spočtené
+      chování, ne seznam tříd: schránek je v appce víc druhů (plocha
+      obrazovky, tělo plachty, katalog, paleta) a seznam by za nimi
+      zaostával. Hledá se jen do rámu obrazovky, dál nemá smysl jít. */
+  function schrankaPod(el) {
+    for (var u = el; u && u !== document.body; u = u.parentElement) {
+      if (u.nodeType !== 1) continue;
+      var pretok = getComputedStyle(u).overflowY;
+      if (pretok === 'auto' || pretok === 'scroll') return u;
+    }
+    return null;
+  }
+
+  /** Stojí schránka pod prstem na horním kraji? Bez schránky ano,
+      protože pak není co rolovat a gesto rámu nikomu nic nebere. */
+  function naKraji(el) {
+    var s = schrankaPod(el);
+    return !s || s.scrollTop <= 0;
+  }
 
   document.addEventListener('touchstart', function (e) {
     var y = e.touches[0].clientY;
-    if (plocha && plocha.classList.contains('on')) tah = { y0: y, druh: 'plocha' };
-    else if (y < 90 && aktualni !== 'hledani') tah = { y0: y, druh: 'hledani' };
-    else tah = null;
+    var cil = e.target;
+    tah = null;
+    if (plocha && plocha.classList.contains('on')) {
+      if (naKraji(cil)) tah = { y0: y, druh: 'plocha', dy: 0 };
+    } else if (y < 90 && aktualni !== 'hledani' && naKraji(cil)) {
+      tah = { y0: y, druh: 'hledani', dy: 0 };
+    }
   }, { passive: true });
 
   document.addEventListener('touchmove', function (e) {
     if (!tah || tah.druh !== 'plocha') return;
-    var dy = e.touches[0].clientY - tah.y0;
-    if (dy > 0) plocha.style.transform = 'translate3d(0,' + dy + 'px,0)';
+    tah.dy = e.touches[0].clientY - tah.y0;
+    if (tahSnimek) return;
+    tahSnimek = requestAnimationFrame(function () {
+      tahSnimek = 0;
+      if (!tah || tah.druh !== 'plocha') return;
+      plocha.style.transform = tah.dy > 0 ? 'translate3d(0,' + tah.dy + 'px,0)' : '';
+    });
   }, { passive: true });
 
-  document.addEventListener('touchend', function (e) {
+  function tahKonec(e) {
     if (!tah) return;
-    var dy = e.changedTouches[0].clientY - tah.y0;
+    var dy = e.changedTouches && e.changedTouches[0]
+      ? e.changedTouches[0].clientY - tah.y0
+      : tah.dy;
     var druh = tah.druh;
     tah = null;
+    if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
     if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
     if (druh === 'plocha') {
       plocha.style.transform = '';
       if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
     }
-  }, { passive: true });
+  }
+
+  document.addEventListener('touchend', tahKonec, { passive: true });
+  document.addEventListener('touchcancel', tahKonec, { passive: true });
+
+  // ============================================================
+  // ZÁMEK DESKY. Poslední vrstva pod tím, co drží app.css.
+  //
+  // David 30. srpna: "na mobilu aby nebylo mozne pohybovat prstem
+  // obrazovku". Styl už appku připíchl na displej (app.css, oddíl
+  // ZAMČENÁ DESKA), tohle je pojistka pro případy, kdy Safari tažení
+  // chytí i tak, a jediná cesta, jak vypnout štípnutí prsty.
+  //
+  // PASSIVE: FALSE JE TU PODMÍNKA, NE VOLBA. Safari od iOS 11.3
+  // registruje touchstart a touchmove na dokumentu jako pasivní, a
+  // v pasivním posluchači preventDefault nedělá nic; prohlížeč na to
+  // v konzoli i upozorní. Proto se to říká výslovně.
+  //
+  // ROLOVÁNÍ SE NESMÍ ZABÍT. Zahazuje se jedině tažení, které nezačalo
+  // v žádné rolovací schránce, tedy tažení samotné desky. Uvnitř
+  // seznamu, plachty nebo katalogu se dotek nechává být.
+  //
+  // GESTURESTART JE JEDINÁ CESTA KE ŠTÍPNUTÍ. preventDefault na
+  // touchmove přiblížení dvěma prsty nezastaví, protože Safari ho řeší
+  // vlastní řadou událostí mimo dotykový model. Ty tři události nejsou
+  // ve standardu a jinde než ve WebKitu nevzniknou, takže je tenhle
+  // blok jinde bez následku.
+  // ============================================================
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1) { e.preventDefault(); return; }
+    if (!schrankaPod(e.target)) e.preventDefault();
+  }, { passive: false });
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (jm) {
+    document.addEventListener(jm, function (e) { e.preventDefault(); }, { passive: false });
+  });
 
   // Klávesnice. Na telefonu se neuplatní, na stole se jí chodí všude.
   document.addEventListener('keydown', function (e) {

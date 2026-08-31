@@ -138,7 +138,38 @@
      dvě mezery po osmi bodech. Jedno číslo na dvou místech se dřív nebo
      později rozejde; tady se rozešlo o dva kroky stupnice. */
   .s-github .deska-bok .stats { flex-direction: column; gap: var(--s3); }
-  .s-github .deska-bok .stats.divided .stat + .stat { border-left: 0; box-shadow: none; padding-left: 0; }
+  /* ÚKLID PO SVISLÉM DĚLÍTKU ODCHÁZÍ CELÝ. Když se dvojice postavily pod
+     sebe, odešlo s vodorovným řazením i dělítko mezi nimi, a tenhle řádek
+     ho uklízel třemi deklaracemi: border-left, box-shadow a padding-left.
+     Dělítko ale mezitím zmizelo z etalonu celé (etalon.css, oddíl
+     STATISTIKY: "DĚLÍ VZDUCH, NE ČÁRA"), takže .stats.divided .stat +
+     .stat tam dneska sází jediné padding-left: 12px, a to je táž
+     dvanáctka, jakou má každá statistika ze základu (body .stats .stat,
+     padding 14px 12px, vlna 7). Všechny tři deklarace tím přestaly
+     uklízet dělítko a začaly mazat něco jiného:
+
+     box-shadow: none sundal slehnutým statistikám v boku vlasový
+     prstenec z etalonu (inset 0 0 0 var(--w-s) var(--rule-d)), o který
+     se opírá druhá polovina pravidla proximity, tedy nakreslená hranice
+     místo poloviny vzduchu. Změřeno v galerii: ze sedmi statistik v boku
+     měly prstenec dvě, tedy první v každé skupině, a pět zbylých mělo
+     box-shadow: none. Po zásahu má prstenec všech sedm, tedy tři vrstvy
+     stínu na každé.
+
+     padding-left: 0 nebral dělítku jeho odsazení, bral statistice
+     ZÁKLADNÍ vnitřní odsazení. Změřeno v galerii na sestaveném zdroji:
+     ve skupině tří i ve skupině čtyř měla první statistika
+     padding-left 12px a všechny další 0px, tedy dvě sady čísel pod
+     sebou, které nezačínají na stejné svislici, a k tomu vpravo pořád
+     12. S vráceným prstencem je to horší než nesrovnaný sloupec: text
+     druhé a další statistiky by seděl rovnou na nakreslené hranici.
+     Po zásahu má všech sedm statistik 12px vlevo i vpravo, tedy jednu
+     svislici a symetrickou výplň uvnitř prstence.
+
+     border-left: 0 odchází jako pravidlo, které od zrušení dělítka
+     nemělo co rušit: naměřený border-left-width je 0px i bez něj.
+
+     Celé pravidlo tím zůstává prázdné, takže odchází taky. */
 
   /* Hlavní graf. Sloupce jsou komponenta .bars z etalon.css, materiály
      z 23-vyhled.html. VÝŠKU PÁSU DRŽÍ JEDINĚ TAHLE DEKLARACE přes --pas

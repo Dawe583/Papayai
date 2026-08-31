@@ -338,20 +338,39 @@ def slot(kam, jmeno, ikona, aktivni, prochozi):
 
 
 def dock(aktivni: str, prochozi: bool) -> str:
+    """Statická lišta pro galerii a pro první vykreslení appky.
+
+    MUSÍ SE ZNAK PO ZNAKU SHODOVAT S TÍM, CO KRESLÍ app.js
+    (slotyKresli), a je to brána, ne úhlednost. Galerie data.js nepouští,
+    takže co se tady složí, to se v ní i vyfotí, a brány kontrastu
+    a kompozice měří právě galerii. Když se ty dvě lišty rozejdou, měří
+    brána jinou lištu, než jaká se odesílá do telefonu, a nález i jeho
+    nepřítomnost přestanou o appce cokoli tvrdit.
+
+    VLNA 11 TU SROVNALA TŘI ROZDÍLY. Statická lišta nesla celou barevnou
+    papáju ze zavaděče (logo()), kdežto appka od 30. srpna kreslí tři
+    pecky; neměla vrstvu záře pod prstem ani lem čočky; a sloty stály
+    v <div>, ne v <nav>, takže odečítač na telefonu o hlavní navigaci
+    appky nevěděl, ačkoli na stole ji jako navigaci hlásila.
+    """
     kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
     # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
     # Musí být stejný jako ten, který si lišta překresluje v app.js.
     medailon = (
-        '<button%s class="medallion" '
+        '<button%s class="medallion zari" '
         'aria-label="Main menu, arrow up for actions">'
-        '<i class="ring"></i><i class="face">%s</i>'
-        "</button>" % (" data-medailon" if prochozi else "", logo())
+        '<i class="zar"></i><i class="lem"></i><i class="ring"></i>'
+        '<i class="face"><i class="pecka"></i><i class="pecka"></i>'
+        '<i class="pecka"></i></i>'
+        "</button>" % (" data-medailon" if prochozi else "")
     )
     return (
         '<div class="dock"%s>\n'
+        '      <i class="zar"></i>\n'
         '      <i class="dock-rule"></i>\n'
-        '      <div class="slots">\n        %s\n        <span class="hole"></span>\n'
-        "        %s\n      </div>\n"
+        '      <nav class="slots" aria-label="Modules">\n        %s\n'
+        '        <span class="hole"></span>\n'
+        "        %s\n      </nav>\n"
         '      <i class="well-round"></i>\n      %s\n    </div>'
         % (
             ' data-slot="%s"' % aktivni if aktivni else "",
@@ -810,6 +829,198 @@ def vyrez_plochu(frag: str) -> str:
     return frag[rozsah[0] : rozsah[1]].strip() if rozsah else ""
 
 
+# ============================================================
+# ÚKLID KOMENTÁŘŮ ZE SESTAVENÍ
+#
+# PROČ TO VZNIKLO. Sestavení mělo 30. srpna 3 055 277 znaků a měření
+# ukázalo, že 41 az 49 procent z toho jsou komentáře. Není to plýtvání
+# ve zdrojích: komentáře v tomhle repozitáři nesou naměřená čísla a
+# důvody rozhodnutí a bez nich by se práce nedala převzít. Je to
+# plýtvání v SESTAVENÍ, tedy v souboru, který se posílá do telefonu a
+# který prohlížeč musí celý stáhnout, uložit do keše obsluhy a při
+# každém startu rozparsovat. Do telefonu nepatří ani jeden z nich.
+#
+# ZDROJE SE TÍM NEMĚNÍ. Škrtá se až při skládání, takže preview/*
+# zůstává, jak je, a kdo čte kód, čte ho i s důvody.
+#
+# PROČ VLASTNÍ ČTEČKA A NE REGULÁRNÍ VÝRAZ. Regulární výraz na /* */
+# vyžere i to, co stojí uvnitř řetězce nebo uvnitř regulárního výrazu
+# v JavaScriptu, a rozbije appku tiše. Čtečka proto jede znak po znaku
+# a ví, jestli je zrovna v řetězci, v šablonovém řetězci nebo
+# v regulárním výrazu.
+#
+# POJISTKA JE NAVÍC ZVENKU. Po škrtu se celý JavaScript pošle do
+# node --check (viz sestav_appku). Když čtečka udělá chybu, sestavení
+# skončí kódem 1 a nic se nezapíše; mlčky vadné sestavení z tohohle
+# vzniknout nemůže.
+#
+# CO SE NECHÁVÁ. Komentáře s licencí (@license, @preserve, SPDX nebo
+# Copyright) zůstávají celé: cizí kód se vozí i s podmínkami, za
+# kterých se vozit smí.
+# ============================================================
+
+LICENCNI = ("@license", "@preserve", "SPDX-License-Identifier", "Copyright", "(c) 20")
+
+
+class SyntaxeSpadla(Exception):
+    """Škrtání komentářů rozbilo skript. Sestavení se nesmí zapsat."""
+
+
+def zkontroluj_syntaxi(skript: str) -> None:
+    """Pošle složený skript do node --check. Když node na stroji není,
+    kontrola se přeskočí: brána, která zastaví práci kvůli chybějícímu
+    nástroji, je horší než žádná. Když node je a nesouhlasí, sestavení
+    končí, protože vadný skript by se v prohlížeči projevil mlčky."""
+    try:
+        hotovo = subprocess.run(
+            ["node", "--check", "-"],
+            input=skript,
+            capture_output=True,
+            text=True,
+        )
+    except (FileNotFoundError, OSError):
+        print("syntaxe sestavení: node nenalezen, kontrola přeskočena")
+        return
+    if hotovo.returncode != 0:
+        raise SyntaxeSpadla(
+            "škrtání komentářů rozbilo skript, node --check hlásí:\n"
+            + (hotovo.stderr or hotovo.stdout or "").strip()
+        )
+    print("syntaxe sestavení: node --check prošel")
+
+
+def _licencni(telo: str) -> bool:
+    return any(z in telo for z in LICENCNI)
+
+
+def bez_komentaru_css(zdroj: str) -> str:
+    """Vyhodí /* */ z CSS. Řetězce a url() zůstávají nedotčené."""
+    ven = []
+    i, n = 0, len(zdroj)
+    while i < n:
+        z = zdroj[i]
+        if z in ('"', "'"):
+            konec = i + 1
+            while konec < n:
+                if zdroj[konec] == "\\":
+                    konec += 2
+                    continue
+                if zdroj[konec] == z:
+                    konec += 1
+                    break
+                konec += 1
+            ven.append(zdroj[i:konec])
+            i = konec
+            continue
+        if z == "/" and i + 1 < n and zdroj[i + 1] == "*":
+            konec = zdroj.find("*/", i + 2)
+            konec = n if konec < 0 else konec + 2
+            telo = zdroj[i:konec]
+            if _licencni(telo):
+                ven.append(telo)
+            elif ven and ven[-1] and not ven[-1][-1].isspace():
+                # Komentář uprostřed hodnoty odděluje dva kusy zápisu,
+                # takže po sobě musí nechat aspoň mezeru.
+                ven.append(" ")
+            i = konec
+            continue
+        ven.append(z)
+        i += 1
+    hotovo = "".join(ven)
+    # Prázdné řádky po vyškrtnutých komentářích. Necháme jeden zlom, ne
+    # deset: sestavení se nemá číst, ale nemá být ani jedna řádka.
+    return re.sub(r"\n[ \t]*(?:\n[ \t]*)+", "\n", hotovo)
+
+
+# Znaky, po kterých lomítko NEMŮŽE začínat regulární výraz, protože
+# před ním stojí hodnota a lomítko je tedy dělení.
+_PO_HODNOTE = set(")]}") | set("_$")
+
+
+def bez_komentaru_js(zdroj: str) -> str:
+    """Vyhodí // a /* */ z JavaScriptu. Řetězce, šablony a regulární
+    výrazy zůstávají nedotčené."""
+    ven = []
+    i, n = 0, len(zdroj)
+    posledni = ""   # poslední významný znak, kvůli rozlišení dělení a regulárního výrazu
+
+    def zapis(kus: str):
+        ven.append(kus)
+
+    while i < n:
+        z = zdroj[i]
+
+        if z in ('"', "'", "`"):
+            konec = i + 1
+            while konec < n:
+                if zdroj[konec] == "\\":
+                    konec += 2
+                    continue
+                if zdroj[konec] == z:
+                    konec += 1
+                    break
+                konec += 1
+            zapis(zdroj[i:konec])
+            posledni = z
+            i = konec
+            continue
+
+        if z == "/" and i + 1 < n and zdroj[i + 1] == "/":
+            konec = zdroj.find("\n", i)
+            i = n if konec < 0 else konec
+            continue
+
+        if z == "/" and i + 1 < n and zdroj[i + 1] == "*":
+            konec = zdroj.find("*/", i + 2)
+            konec = n if konec < 0 else konec + 2
+            telo = zdroj[i:konec]
+            if _licencni(telo):
+                zapis(telo)
+            else:
+                zapis(" ")
+            i = konec
+            continue
+
+        if z == "/":
+            # Regulární výraz, nebo dělení? Rozhoduje poslední významný
+            # znak: po hodnotě je to dělení, po operátoru nebo po
+            # otevřené závorce je to regulární výraz.
+            je_regulak = not (posledni.isalnum() or posledni in _PO_HODNOTE
+                              or posledni in ('"', "'", "`"))
+            if je_regulak:
+                konec = i + 1
+                v_hranatych = False
+                while konec < n:
+                    zz = zdroj[konec]
+                    if zz == "\\":
+                        konec += 2
+                        continue
+                    if zz == "[":
+                        v_hranatych = True
+                    elif zz == "]":
+                        v_hranatych = False
+                    elif zz == "/" and not v_hranatych:
+                        konec += 1
+                        break
+                    elif zz == "\n":
+                        break
+                    konec += 1
+                while konec < n and zdroj[konec].isalpha():
+                    konec += 1
+                zapis(zdroj[i:konec])
+                posledni = "/"
+                i = konec
+                continue
+
+        zapis(z)
+        if not z.isspace():
+            posledni = z
+        i += 1
+
+    hotovo = "".join(ven)
+    return re.sub(r"\n[ \t]*(?:\n[ \t]*)+", "\n", hotovo)
+
+
 def sestav_appku(css: str) -> str:
     styly, pohledy, sablony = [], [], []
     psane = psane_sloty()
@@ -918,15 +1129,34 @@ def sestav_appku(css: str) -> str:
         + [cti("app.js")]
     )
 
+    # ÚKLID KOMENTÁŘŮ. Viz oddíl nad bez_komentaru_css. Skript se
+    # zkontroluje node --check, protože chyba čtečky by se jinak
+    # projevila až v prohlížeči a mlčky.
+    # Skin je hotová značka i se <script>, ne holý skript, takže se do
+    # kontroly neposílá a komentáře v něm žádné nejsou.
+    skripty = bez_komentaru_js(skripty)
+    skin = skript_skinu()
+    zkontroluj_syntaxi(skripty)
+    css = bez_komentaru_css(css)
+    pohyb_css = bez_komentaru_css(cti("pohyb.css"))
+    app_css = bez_komentaru_css(cti("app.css"))
+    styly_css = bez_komentaru_css("\n".join(styly))
+    print_css = bez_komentaru_css(cti("print.css"))
+
     return """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
-<meta name="theme-color" content="#ececec">
+<!-- POŘADÍ ROZHODUJE. Prohlížeč bere PRVNÍ theme-color, jehož media
+     sedí, takže zápis bez media musel stát až za tím tmavým: dokud
+     stál první, byl tmavý nedosažitelný a lišta prohlížeče zůstala
+     v Noci světlá. Nejdřív se tedy ptáme na tmu a obecná hodnota je
+     záloha pro všechny ostatní. -->
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0b">
+<meta name="theme-color" content="#ececec">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -981,11 +1211,11 @@ window.Etalon.tymOsivo = %s;
         JMENO,
         JMENO,
         css,
-        cti("pohyb.css"),
-        cti("app.css"),
-        "\n".join(styly),
-        cti("print.css"),
-        skript_skinu(),
+        pohyb_css,
+        app_css,
+        styly_css,
+        print_css,
+        skin,
         DEFS,
         "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony),
         PLOCHA,

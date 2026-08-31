@@ -149,8 +149,66 @@
      linka, teprve pak plocha, a uvnitř jedné karty jsou dvě plochy
      o jednu víc, než kolik je skupin obsahu. */
   .s-klienti .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
-  .s-klienti .q-karta-telo .stats .stat .n { white-space: nowrap; }
-  .s-klienti .q-karta-telo .stats .stat .lbl { white-space: nowrap; }
+
+  /* SKLO VE SKLE SE SLEHÁVÁ, JINAK SE ROZOSTŘENÍ VRŠÍ. Etalon na to
+     pravidlo má (body .deska-bok .q-karta, body .deska-bok .stats .stat
+     v etalon.css), ale sáhne jen na to, co stojí v BOKU. Kartotéka boky
+     nemá: statistiky tu leží v těle karty, tedy v .q-karta, a ta v žádné
+     .deska-bok není, takže na ně selektor etalonu nedosáhne a obojí,
+     karta i statistika, si vezme plné sklo.
+     Změřeno v galerii: karta backdrop-filter blur(14px) saturate(2)
+     brightness(1.02), rádius 24, sedm vrstev stínu, a statistika uvnitř
+     ní přesně totéž, tedy rozostření nakreslené dvakrát přes sebe.
+     Apple HIG to zakazují jednou větou ("glass sits on a single plane")
+     a etalon je cituje na svém místě.
+     Slehnutí je opsané z etalonu deklaraci po deklaraci, včetně řetězce
+     stínu: je to týž recept jako u .obj a .well, takže bráně
+     preview/elevace.js nepřibývá ani jeden nový (změřeno, počet receptů
+     mimo žebřík se nezměnil). Po zásahu: filtr none, rádius 16, pozadí
+     rgba(255, 255, 255, 0.02), tři vrstvy stínu, tedy tentýž povrch,
+     jaký má slehnutá statistika v boku na GitHubu.
+     Musí to být v @supports jako v etalonu: bez podpory backdrop-filter
+     se sklo vůbec nenasazuje a prstenec by pak přibyl tam, kde předtím
+     žádný stín nebyl. */
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    body .s-klienti .q-karta .stats .stat {
+      background: rgba(255, 255, 255, 0.02);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-radius: calc(var(--r-sklo) - 8px);
+      box-shadow:
+        inset 0 0 0 var(--w-s) var(--rule-d),
+        inset 0 1px 0 var(--material-hrana-bok),
+        inset 0 -1px 0 var(--material-hrana-dole);
+    }
+  }
+
+  /* Číslo ani popisek statistiky se nezalomí, tak si musí umět useknout.
+     Nowrap tu byl od začátku a je správně: statistiky stojí vedle sebe
+     ve dvou sloupcích po 92,8 bodu a zalomený popisek by dvojici číslo
+     plus popisek roztrhl na tři řádky. Bez ořezu ale nowrap jen přeteče,
+     a protože sousední sloupec žádnou plochu nemá, přeteče rovnou do
+     něj.
+     Změřeno v galerii s nejdelším obsahem, jaký sem může přijít
+     (číslo 1,234,567,890 a popisek Longest label here): statistika je
+     široká 92,8 bodu, rámeček čísla i popisku 74,1, ale číslo měří
+     137 bodů a popisek 143. Bez ořezu se tedy 62,9 bodu čísla a 68,9
+     bodu popisku malovalo VEN z rámečku, přes mezeru 12,5 bodu a dál
+     do druhé statistiky. Po zásahu je computed overflow hidden místo
+     visible, text končí trojtečkou a za rámeček nevyleze ani bod.
+     Sloupec se zúžit umí, min-width statistiky je 0 (naměřeno), takže
+     se sem žádné další nepíše: pravidlo, které nic nedělá, je horší než
+     žádné. */
+  .s-klienti .q-karta-telo .stats .stat .n {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-klienti .q-karta-telo .stats .stat .lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
      je to jediné, co je drží v řadě. Krok dolů je celý stupeň stupnice,
      T3 na T4, ne libovolné číslo. */

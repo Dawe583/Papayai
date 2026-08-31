@@ -336,8 +336,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // v úpravě štítek vedle jména. Do 20. srpna to byla dvě malá čísla
     // u pravého horního rohu značky, tedy vlastní kresba tam, kde
     // knihovna součástku má.
+    // ZÁŘ POD PRSTEM, vlna 11. Prázdná značka, kterou rozsvěcí pohyb.js
+    // (nasvit) v místě dotyku; recept drží etalon.css, oddíl SKLO,
+    // DRUHÁ ÚROVEŇ. Apple to na Liquid Glass popisuje doslova: "the
+    // material illuminates from within, the glow starts directly
+    // beneath the finger" (WWDC 2025, 219). Do vlny 11 nemělo ťuknutí
+    // do řádku nabídky jiný následek než pokles krytí o pětinu.
+    // Statický opis pro galerii ji nese taky, viz 02-nabidka.html.
     return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
-      '<span class="q-polozka klik">' +
+      '<span class="q-polozka klik zari"><i class="zar"></i>' +
       '<span class="znak"><span class="q-odznak">' +
       '<svg width="24" height="24" viewBox="0 0 24 24">' + m.ico + '</svg>' +
       (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
@@ -445,7 +452,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var klavesa = false;
       var x0 = 0, y0 = 0;
 
-      function pust() { clearTimeout(casovac); }
+      // PRŮBĚH PODRŽENÍ, vlna 11. Do téhle vlny se na řádku nedělo po
+      // celých 420 ms nic a pak se najednou přepnula celá obrazovka,
+      // ačkoli medailon průběh držení kreslí od začátku
+      // (pohyb.css, .medallion.drzi::before). Byla to jediná dvě
+      // podržení v appce a každé se chovalo jinak. Třída .drzi na řádku
+      // pouští naplnění dráhy zleva doprava; kresbu drží styl
+      // rozcestníku (02-nabidka.html, oddíl PRŮBĚH PODRŽENÍ).
+      //
+      // DRŽÍ SE JEN JEDEN ŘÁDEK. Odkaz se pamatuje, aby se třída sundala
+      // z toho, na kterém opravdu je: hledání přes celý dokument by po
+      // překreslení mřížky sáhlo do prázdna a naplněná dráha by na
+      // starém řádku zůstala viset.
+      var drzenyRadek = null;
+
+      function pust() {
+        clearTimeout(casovac);
+        if (drzenyRadek) { drzenyRadek.classList.remove('drzi'); drzenyRadek = null; }
+      }
 
       function zacniUpravy(kam) {
         upravy = true;
@@ -470,7 +494,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // první opravdové ťuknutí.
           drzeno = false;
           pust();
-          if (!e.target.closest('.mod') || upravy) return;
+          var radek = e.target.closest('.mod');
+          if (!radek || upravy) return;
+          drzenyRadek = radek;
+          radek.classList.add('drzi');
           x0 = e.clientX;
           y0 = e.clientY;
           // Podržení končí puštěním a to přijde ještě jako kliknutí,

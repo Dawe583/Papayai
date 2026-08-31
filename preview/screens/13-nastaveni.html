@@ -111,12 +111,37 @@
      účaří. Výška řádku je 44 bodů, tedy přesně cíl dotyku z Přístupnosti
      (bod 9 v 03-design.md a totéž číslo v Apple HIG). Dolní mez drží
      min-height a odsazení je 8, takže řádek, jehož obsah se zalomí, roste
-     dál, a řádek s jedním polem sedne přesně na cíl. */
+     dál, a řádek s jedním polem sedne přesně na cíl.
+
+     ODSAZENÍ SE PÍŠE JEN NA SVISLOU OSU, JINAK ŘÁDEK UKROJÍ TEXT.
+     Do dneška tu stálo padding: 8px 0, tedy zkratka přes obě osy.
+     Řádek, který někam vede, si bere v app.css (oddíl Stavy, selektor
+     .list > .row[data-go], .list > .row[data-akce]) margin 0 -10px
+     a padding-left i padding-right 10: pilulka najetí přeteče o deset
+     bodů na obě strany a text zůstane stát tam, kde stojí zbytek desky.
+     Obě pravidla mají stejnou váhu (0,3,0) a tenhle fragment stojí
+     v sestavené appce až za app.css, takže zkratka vyhrála a smazala
+     vodorovnou půlku dvojice: záporný okraj řádku zůstal, dorovnávací
+     odsazení zmizelo.
+
+     Na desce to byl posun, v ZÁSUVCE to byl ořez. Tělo harmoniky má
+     overflow: hidden (knihovna.css, .q-harmonika-telo), takže deset bodů
+     vlevo i vpravo spadlo za hranu. Změřeno v sestavené appce na 402
+     bodech, všechny bloky otevřené: řádek zásuvky stál na x=6 a byl
+     390 bodů široký proti vnitřku zásuvky x=16 a 370 bodů, tedy popisek
+     .k začínal 10,0 bodu PŘED ořezem a hodnota .v končila 10,0 bodu ZA
+     ním. Týkalo se to všech pěti tukacích řádků obrazovky, tedy čtyř
+     slotů Lišty a řádku Připojení; zbylých 36 řádků na obrazovce data-go
+     nemá a ty stály správně už předtím.
+     Po zápisu na padding-block je ořez vlevo i vpravo 0,0 a řádek měří
+     390 bodů s obsahem od 16 do 386, tedy zarovnaný se zbytkem desky.
+     Odsazení tukacího řádku je po zásahu 8px 10px proti okraji 0 -10px,
+     klidný řádek zůstává na 8px 0px bez okraje. */
   .s-nastaveni .list > .row {
     align-items: center;
     box-sizing: border-box;
     min-height: 44px;
-    padding: 8px 0;
+    padding-block: 8px;
   }
 
   /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH jdou

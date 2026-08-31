@@ -5,12 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knihovna součástek Papayai</title>
 
-<!-- Tři vrstvy stylu appky v tom pořadí, ve kterém je skládá
+<!-- VŠECH PĚT vrstev stylu appky v tom pořadí, ve kterém je skládá
      preview/build.py (konstanta VRSTVY). Odkazuje se na ně přes <link>,
      ne přes vložený <style>, aby pult ukazoval přesně ty soubory, které
-     jsou na disku, a ne jejich kopii z doby, kdy se stránka psala. -->
+     jsou na disku, a ne jejich kopii z doby, kdy se stránka psala.
+
+     DO VLNY 11 TU BYLY TŘI Z PĚTI a stálo to jeden nález auditu skla.
+     VRSTVY je pětice (etalon, knihovna, tabulka, povel, grafy), pult
+     linkoval etalon, knihovnu a grafy, tedy tabulku a paletu ne.
+     Následek nebyl kosmetický: pult ukazoval jako "příkazovou plochu"
+     jenom recept .q-prikaz z knihovny, tedy neprůhledný papír na
+     elevaci 8, ačkoliv appka otevírá .povel-deska ze zdejší
+     preview/povel.css, tedy sklo. Vzorník tím o skle lhal a nedalo se
+     to spravit značkou, protože soubor, který sklo kreslí, na stránce
+     vůbec nebyl. Kdo přidá šestou vrstvu do VRSTVY, přidá sem šestý
+     link, jinak pult zase začne ukazovat něco jiného než appka. -->
 <link rel="stylesheet" href="etalon.css">
 <link rel="stylesheet" href="knihovna.css">
+<link rel="stylesheet" href="tabulka.css">
+<link rel="stylesheet" href="povel.css">
 <link rel="stylesheet" href="grafy.css">
 
 <style>
@@ -159,6 +172,27 @@
   overflow: hidden;
 }
 .scena.nizka { height: 120px; }
+.scena.vysoka { height: 260px; }
+
+/* POVELOVÁ PALETA VE SCÉNĚ. Appka ji staví přes celý displej
+   (position: fixed a odsazení 12svh, preview/povel.css), a to se do
+   panelu 370 bodů širokého posadit nedá: fixed by scénu opustil a
+   12 procent výšky okna by paletu vystrčilo pod spodní hranu.
+
+   MĚNÍ SE JEN POLOHA, NIC Z POVRCHU. Tint, rozostření, speculární rám,
+   odlesk po hraně, lesk i zatemnění pod deskou kreslí preview/povel.css
+   a pult do nich nesahá ani jednou deklarací; kdyby sahal, byl by to
+   přesně ten opis, kterému se vyhýbá hlavička stránky. Proto se tu
+   přepisuje position a padding a nic víc.
+
+   Šířku deska nedostane z --celo. Ta míra (564 bodů) je u ní max-width,
+   tedy strop, a scéna je užší, takže rozhoduje width: 100 procent
+   a deska vyjde na šířku scény bez odsazení. Je to táž věc, jakou dělá
+   appka na telefonu 402 bodů širokém, kde se do --celo taky nevejde. */
+.scena > .povel {
+  position: absolute;
+  padding: var(--s2);
+}
 
 /* Přehled elevace. Čtverce vedle sebe, aby šel žebřík přečíst jako
    žebřík. Rozměr je pevný v bodech, takže se na obou šířkách shoduje. */
@@ -1230,7 +1264,11 @@
     <span class="lbl">Plachta ze čtyř hran</span>
     <div class="pod">shadcn Sheet nad Radix Dialogem 1.1.23. Proti holému výsuvu má stavbu:
       hlavu s titulkem a zavřením, tělo, které se roluje, a patu. Příchod 225 ms, odchod 195,
-      tedy MUI enteringScreen a leavingScreen.</div>
+      tedy MUI enteringScreen a leavingScreen. POVRCH JE PAPÍR NA ELEVACI 8, ne sklo,
+      a v appce to tak není: plovoucí plachta tam nese .sheet.on, tedy jeden z nosníků
+      skla z etalon.css. Rozdíl drží .q-plachta v preview/knihovna.css, kde stojí
+      background: var(--plocha-1) a box-shadow: var(--e-8) v pozdější vrstvě než
+      recept etalonu; srovnat se to musí tam, ne značkou tady.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
@@ -1257,7 +1295,10 @@
     <span class="lbl">Zásuvka zdola s rukojetí</span>
     <div class="pod">shadcn Drawer nad vaul 1.1.2. Rukojeť 36 na 4 je jediná zpráva o tom,
       že se plocha dá stáhnout prstem. Zmenšení pozadí, které vaul dělá, se nepřebírá:
-      pozadí je tady displej telefonu a pod ním není rám, který by se ukázal.</div>
+      pozadí je tady displej telefonu a pod ním není rám, který by se ukázal.
+      Povrch je papír na elevaci 8 a platí o něm totéž co o plachtě o skupinu výš:
+      appka plovoucí plochy kreslí ze skla a .q-zasuvka v preview/knihovna.css
+      zůstala na plocha-1 s elevací 8.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
@@ -1282,7 +1323,11 @@
     <span class="lbl">Příkazová plocha, hledání a prázdný stav</span>
     <div class="pod">shadcn Command nad cmdk 1.1.1. Řádka hledání, skupiny s popiskem,
       zkratka vpravo a prázdný stav, který není nula. Živou paletu appky staví
-      preview/povel.js, tohle je recept, tedy tvar.</div>
+      preview/povel.js, tohle je recept, tedy tvar. POVRCH SE LIŠÍ A JE TO ZÁMĚR:
+      recept je papír na elevaci 8, protože stojí v obsahu (kombo o dvě skupiny
+      níž ho nese v poli), kdežto paleta appky plave nad obrazovkou a je ze skla.
+      Sklo stojí hned v následující skupině, aby se ten rozdíl dal přečíst
+      jedno pod druhým.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
@@ -1311,6 +1356,51 @@
               </div>
               <div class="q-prikaz-seznam">
                 <div class="q-prikaz-prazdno">Nic takového tu není.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= POVELOVÁ PALETA APPKY ================= -->
+  <section class="sada">
+    <span class="lbl">Povelová paleta appky, tedy sklo</span>
+    <div class="pod">Tohle je to, co appka doopravdy otevře na &#8984;K: deska
+      z preview/povel.css nad zatemněním, ne recept .q-prikaz o kus výš. Rozdíl
+      není v tvaru, ale v povrchu, a proto tady ta ukázka stojí. Recept knihovny je
+      neprůhledný papír na elevaci 8; deska appky je materiál, tedy průsvit s
+      rozostřením 14 bodů, speculárním rámem ze čtyř vnitřních vrstev, odleskem,
+      který obíhá hranu za 18 vteřin, diagonálním leskem pod obsahem a měkkým
+      stínem místo elevace. Pod ní leží tmavá vrstva s krytím 35 procent
+      a rozostřením 3 body (Apple HIG, Materials), takže se obsah pod paletou
+      rozpustí místo aby zčernal. Značky i role jsou opsané z preview/povel.js,
+      až na dvě věci, které se v katalogu zopakovat nedají. Pole tu nemá
+      role combobox s aria-controls a aria-activedescendant a položky nemají
+      id: panel Noc je klon panelu Den a zrcadlení dole přejmenovává jenom
+      id a for, ne odkazy v ariích, takže by klon ukazoval na seznam
+      sousedního panelu. A závěs nemá data-povel-zavri, protože tady není
+      co zavírat. Z kresby pult nemění nic než polohu, aby se paleta vešla
+      do scény.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena vysoka">
+          <div class="povel on">
+            <div class="povel-kryt"></div>
+            <div class="povel-deska" role="dialog" aria-modal="true" aria-label="Command">
+              <div class="povel-hlava">
+                <svg class="povel-lupa" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
+                <input class="povel-vstup" type="text" value="po" aria-label="Command" tabindex="-1">
+              </div>
+              <div class="povel-seznam" role="listbox" aria-label="Results">
+                <div class="povel-skupina" role="group" aria-label="Skupina">
+                  <div class="povel-nadpis" aria-hidden="true">Skupina</div>
+                  <div class="povel-polozka" role="option" aria-selected="false"><span class="povel-nazev">Položka jedna</span><span class="povel-pod">Modul</span></div>
+                  <div class="povel-polozka" role="option" aria-selected="true"><span class="povel-nazev">Položka dvě</span><span class="povel-pod">Modul</span></div>
+                  <div class="povel-polozka" role="option" aria-selected="false"><span class="povel-nazev">Položka tři</span></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1652,7 +1742,9 @@
       i ťuknutí vedle a zaostření se vrací na spoušť; past na zaostření nemá,
       jen tenhle lehký návrat. Role dialog je z balíčku, aria-modal ne,
       protože obsah za panelem nezastíní. Příchod 225 ms enteringScreen,
-      odchod 195 leavingScreen.</div>
+      odchod 195 leavingScreen. Povrch je papír na elevaci 8, tedy táž otevřená
+      položka jako u plachty a zásuvky: panel na kotvě plave nad obsahem a plovoucí
+      plochy jsou v appce ze skla. Sází ho .q-popover v preview/knihovna.css.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>

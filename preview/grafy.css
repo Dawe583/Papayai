@@ -206,7 +206,6 @@
   /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
      tah na obrazovku a mřížka by se rolovala jednou ze dvou. */
   overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 :is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
@@ -779,7 +778,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .kresba-roluje::-webkit-scrollbar { display: none; }
@@ -870,8 +868,11 @@
    stojí nad základnou stupnice stejně jako .cif u pozice, na které se
    stojí.
 
-   --posun je vodorovné doražení do pásu a píše ho kresba.js (funkce
-   dorazCifru) v bodech. Vystředění na pozici je správně jen dotud,
+   --posun je vodorovné doražení do pásu a píše ho kresba.js v bodech.
+   Od 30. srpna to dělají dvě funkce místo jedné: zmerCifru() jenom
+   měří a vrací posun, posunCifru() ho teprve zapíše. Rozdělily se kvůli
+   dávce v osaz(), aby se všechny pásy nejdřív zapsaly, pak změřily a až
+   nakonec posunuly. Vystředění na pozici je správně jen dotud,
    dokud se cifra na pozici vejde: "1,250,000 Kč" má 74,89 bodu proti
    čtrnácti, které má pozice na plachtě Year and forecast, takže
    u druhé pozice zleva přetekla přes hranu plochy o 10,45 bodu
