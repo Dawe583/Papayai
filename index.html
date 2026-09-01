@@ -1966,7 +1966,9 @@ font-size: var(--t3);
 .deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
 body.plochy {
   --sk-zem: #e4e7ec;
-  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%);
+--sk-zem-lesk:
+    radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%),
+    radial-gradient(120% 90% at 88% 112%, rgba(17, 24, 39, 0.05) 0%, rgba(17, 24, 39, 0) 58%);
   --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
@@ -2038,7 +2040,9 @@ body.plochy {
 body.plochy.skin-noc,
 body.plochy .skin-noc {
   --sk-zem: #15171b;
-  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%);
+--sk-zem-lesk:
+    radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%),
+    radial-gradient(120% 90% at 88% 112%, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0) 58%);
   --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
   --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
@@ -2212,6 +2216,8 @@ body.plochy .q-seznam:empty {
   box-shadow: none !important;
 }
 body.plochy .list > .row,
+body.plochy .list > .item,
+body.plochy .q-seznam > .item,
 body.plochy .q-polozka,
 body.plochy .q-harmonika-hlava,
 body.plochy .q-harmonika-telo > .vnitrek {
@@ -2243,6 +2249,7 @@ body.plochy .lbl,
 body.plochy .slot .nm,
 body.plochy .list .k,
 body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
+body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-3: 0 3px 3px -2px rgba(0,0,0,0.2), 0 3px 4px 0 rgba(0,0,0,0.14), 0 1px 8px 0 rgba(0,0,0,0.12);
@@ -5658,6 +5665,7 @@ body.plochy::after { display: none; }
 .q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
 .q-harmonika[open] .q-harmonika-hlava .sipka,
 .q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+.q-harmonika-hlava { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
 .q-krok.hotovo .q-krok-znak,
 .q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--snap) both; }
@@ -5715,7 +5723,6 @@ transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
-.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta), scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
 .q-karta:not(.zvedaci) { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni), transform var(--t-pruzina-karta) var(--pruzina-karta); }
 @media (hover: hover) and (pointer: fine) {
@@ -16845,7 +16852,7 @@ window.Etalon.jmeno = "Papayai";
 // má přednost, když je dosažitelný; tenhle snímek zachrání Radar offline
 // a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
 // se týž kontrolou stáří třiceti dní jako živý soubor.
-window.Etalon.zvenkuOsivo = {"verze":2,"vzniklo":"2026-08-23","nalezy":[{"id":"a2fcd5af8ab17a222b8d23f7cdd3b8fc","nadpis":"Webhosting, správa a rozvoj webů Akademie věd ČR","veta":"Komplexní provoz, SLA podpora a rozvoj webových stránek, portálů a aplikací Akademie věd: webhosting, správa databází, programování, grafika a školení editorů. Otevřená výzva, malý rozsah.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477","linkedin":null,"telefon":null}},{"id":"2bdba1fe7a59836d0ab44de6f2ae229a","nadpis":"FullStack developer pro portálová řešení (akviziční procesy)","veta":"Dynamický nákupní systém hledá fullstack vývojáře na portálová řešení se zaměřením na akviziční procesy: řízení, koordinace a vývoj dle výzvy. Ideální pro dlouhodobou smlouvu.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378","linkedin":null,"telefon":null}},{"id":"e93941469a8be7f972f794b6f6532548","nadpis":"Analýza webu a návrh prezentace fondů EU, fáze I","veta":"Webová analytika, UX výzkum, wireframy, uživatelské testování a grafické návrhy pro novou prezentaci fondů EU. Vlastní programování bude samostatná navazující zakázka, tedy druhá příležitost pro stejného dodavatele.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514","linkedin":null,"telefon":null}},{"id":"18476a9c6ee7b6eca2a7f8ea0ea60b68","nadpis":"Redesign webových stránek psp.cz, druhé kolo","veta":"Grafický redesign webu Poslanecké sněmovny: modernizace designu a navigace, sjednocení vizuální identity, kompatibilita s novými prohlížeči. Velký, viditelný projekt s jasným zadáním.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321","linkedin":null,"telefon":null}},{"id":"81cd7e3d6aa09894a7a7b3840a4e4077","nadpis":"Vývoj webového konfigurátoru animačních loutek","veta":"Výzkum a vývoj: webový konfigurátor (front-end), serverová část (back-end), parametrizace konstrukčních prvků a testování prototypů s uživateli. Kombinace kreativy a techniky.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377","linkedin":null,"telefon":null}},{"id":"3c81c95355694b67998745da197c7769","nadpis":"Rozšíření služeb webových formulářů a technická podpora","veta":"Provoz a rozvoj služby webových formulářů včetně technické podpory. Otevřená výzva se smlouvou na míru, hodí se pro stabilní měsíční příjem.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877","linkedin":null,"telefon":null}},{"id":"118126bbac827ad874eadd58ec584b26","nadpis":"Programátorská podpora provozu České digitální knihovny 2026","veta":"Programátorské práce na webovém klientovi Krameria, AI proxy, serveru citací, mapových funkcích a IIIF gateway pro Moravskou zemskou knihovnu. Zdrojové kódy pod svobodnou licencí.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869","linkedin":null,"telefon":null}},{"id":"b3cc80fb37fd59eeedd85eb6bc1aa2b4","nadpis":"Vývojář e-commerce monolitu, asi rok, Praha","veta":"Správa, údržba a systematické vylepšování rozsáhlého e-commerce monolitu: hloubka v kódu, databázové pozadí, hledání a odstraňování bottlenecků. Přímý kontakt přes LinkedIn zprávy, řeší se i finanční podmínky.","castka":null,"zdroj":"LinkedIn, SiVe","url":"https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH","do":null,"navrhy":{"formular":"https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH","linkedin":null,"telefon":null}},{"id":"5d250f79420ce9e6689f8ec5ad6322dd","nadpis":"Full-stack vývojář na částečný úvazek, MVP startupu","veta":"Pravá ruka hlavního programátora u projektu těsně před MVP. Django, Vue.js, Tailwind, Docker, GitLab CI/CD. Částečný úvazek, hodí se vedle vlastních zakázek.","castka":null,"zdroj":"LinkedIn, SiVe","url":"https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST","do":null,"navrhy":{"formular":"https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST","linkedin":null,"telefon":null}},{"id":"bc4a500cfc641d39b883a2e4e7dff007","nadpis":"Data Engineer, 100% remote, 140 000 až 160 000 Kč měsíčně","veta":"E-commerce, Apache Spark, Databricks, angličtina. Dlouhodobý projekt 12 měsíců a víc, plně na dálku.","castka":150000,"zdroj":"Titans","url":"https://join.titans.eu/cs","do":null,"navrhy":{"formular":"https://join.titans.eu/cs","linkedin":null,"telefon":null}},{"id":"bc4a500cfc641d39b883a2e4e7dff007","nadpis":"Test Automation Engineer Java, 120 000 až 140 000 Kč měsíčně","veta":"Bankovnictví, Java EE, Spring Boot, 80 procent remote z Prahy, projekt na 12 měsíců a víc.","castka":130000,"zdroj":"Titans","url":"https://join.titans.eu/cs","do":null,"navrhy":{"formular":"https://join.titans.eu/cs","linkedin":null,"telefon":null}}]};
+window.Etalon.zvenkuOsivo = {"verze":2,"vzniklo":"2026-09-01","nalezy":[{"id":"0a64672a1b244e08827350f744529c1e","nadpis":"Služby v oblasti výpočetní techniky","veta":"Zadavatel PAMÁTNÍK TEREZÍN. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":150000,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e","do":null},{"id":"2bbfa4536a7244f3adbbb23281847b76","nadpis":"Dodávka specializovaných služeb, rozšíření elektronického","veta":"Zadavatel Národní muzeum. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":643750,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/2bbfa4536a7244f3adbbb23281847b76","do":null}]};
 // SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4). Táž cesta
 // jako u nálezů o řádek výš. Čte ho app.js (tymNacti) a živý /tym.json
 // má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
@@ -21678,7 +21685,7 @@ rozjezd(korenec, '.bars');
     rozjezd(korenec, '.phases');
 spoctiHlavni(korenec);
   }
-var ODCHOD = 340;   
+var ODCHOD = 225;   
 function prechod(stary, novy, zpet) {
     if (stary && stary !== novy) {
       clearTimeout(stary.__odchod);

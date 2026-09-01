@@ -660,7 +660,16 @@ window.Etalon = window.Etalon || {};
   // znovu a animace se restartuje nebo utne.
   // ============================================================
 
-  var ODCHOD = 340;   // musí sedět na --t-prichod v pohyb.css
+  // BÝVALO 340, ZE DNE PŘED 21. SRPNEM. --t-prichod v pohyb.css tehdy
+  // neslo 340 ms (dobu pružiny plachty); od 21. srpna nese 225 ms
+  // (MUI enteringScreen, docs/03-design.md řádek 680) a --t-prichod
+  // řídí i .view.odchazi > .screen (pohyb.css, "animation: odchod
+  // var(--t-prichod)..."). Konstanta se při té změně nepřepsala, takže
+  // časovač čekal o 115 ms déle, než animace doopravdy běžela: odjíždějící
+  // pohled dojel a stál neviditelný (opacity 0, pointer-events none) ještě
+  // 115 ms navíc, než ho tenhle časovač smazal z kresby. Neviditelně, ale
+  // zbytečně, a komentář tvrdil hodnotu, kterou soubor už dávno nenesl.
+  var ODCHOD = 225;   // musí sedět na --t-prichod v pohyb.css
 
   function prechod(stary, novy, zpet) {
     if (stary && stary !== novy) {

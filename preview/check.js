@@ -654,6 +654,25 @@ const PODKLADY = [
   ['.medallion', 'medailon']
 ];
 
+/* DVA VZHLEDY, ČTYŘI TŘÍDY BODY.CLASSNAME. Do dneška se tenhle soubor
+   ptal jen na Den a Noc (document.body.className = 'skin-den' nebo
+   'skin-noc'), tedy jen na sklo: druhý vzhled (body.plochy, viz
+   etalon.css, DRUHÝ VZHLED: BÍLÝ 3D SKEUOMORFISMUS) se tu nikdy
+   nezapnul, ani jednou, na žádném z obou pixelových měření níž.
+   Token --ink-3 na skeuomorfním --sk-zem tak nikdy neprošel bránou,
+   která ho jediná umí ověřit na vykreslených pixelech, ne na tokenu
+   (a token by tu navíc lhal dvakrát: --panel-a v tomhle vzhledu je
+   plochá barva, ale vykresluje se přes ni gradient --sk-plocha, přesně
+   ta past, kterou popisuje 03-design.md, oddíl Druhé měření).
+
+   Proto obě pixelová měření (SBER_TEXTU níž a SBER_RADKU) teď jedou ve
+   čtyřech třídách, ne ve dvou: ke Dni a Noci přibývá "skin-den plochy"
+   a "skin-noc plochy". Token-based souhrn kousek níž (proměnná
+   kontrast) se NEROZŠIŘUJE ze stejného důvodu, pro který vznikl tenhle
+   komentář: čte tokeny, ne pixely, takže by na druhém vzhledu jenom
+   lhal. */
+const VZHLEDY = ['skin-den', 'skin-noc', 'skin-den plochy', 'skin-noc plochy'];
+
 /* Sběr políček textu do 24 bodů, který na panelu neleží. Vrací je
    v souřadnicích stránky, aby se daly vyfotit.
 
@@ -788,6 +807,18 @@ const SBER_TEXTU = (podklady) => {
         const w = Math.min(q.right, clip.r) - x;
         const h = Math.min(q.bottom, clip.b) - y;
         if (w < 2 || h < 2) return;
+        /* ŘÁDEK USEKNUTÝ ROLUJÍCÍM RODIČEM SKORO CELÝ SE NEMĚŘÍ.
+           Zbyde z něj jen vršek stoupavých tahů (A, R, l) a antialiasing
+           té slupky dá pixel, který není ani tuš, ani podklad, takže
+           nejsvětlejší bod v ní lže ve prospěch nálezu. Najito druhým
+           vzhledem (viz VZHLEDY výš), který sem poprvé pustil pixelový
+           kontrast: papír Reportu, Noc, poslední viditelná řádka vysoká
+           2,34 bodu z celého řádku 20 (T5), tedy 11,7 procenta, dala
+           4,4993:1, zatímco touž řádku beze změny tuše ve skle (podklad
+           skoro černý, slupka nevynikne) dává 14,35:1. Práh 60 procent
+           nechá projít každý řádek, který čtenář fakticky čte, a vyřadí
+           jen slupku před ním, kterou příští krok rolování odkryje celou. */
+        if (h < (q.bottom - q.top) * 0.6) return;
         vzato = true;
         out.push({
           obrazovka: cap ? cap.textContent.trim() : '?',
@@ -1304,7 +1335,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      ve stejném poměru jako v appce. Co galerie neukáže, je obsah, který
      do fragmentu nikdo nenapsal, viz hlavičku souboru. */
   const textNaPodkladu = [];
-  for (const skin of ['skin-den', 'skin-noc']) {
+  for (const skin of VZHLEDY) {
     await p.evaluate(s => {
       document.body.className = s;
       document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
@@ -1388,7 +1419,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      obsahem. Nula znamená, že zvýraznění pod písmeno nesahá. */
   const radkoveStavy = [['klid', false], ['vybráno', true]];
   const naRadku = {};
-  for (const skin of ['skin-den', 'skin-noc']) {
+  for (const skin of VZHLEDY) {
     for (const [jmenoStavu, zvyraznit] of radkoveStavy) {
       await p.evaluate(([s, zv]) => {
         document.body.className = s;
@@ -1508,11 +1539,21 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const kontrastPotizi = propadlo.length + chybi.length + radkovePropadlo.length +
     vyjimkyBezNalezu.length + (radkove.length ? 0 : 1);
 
-  /* MAČKÁNÍ TEXTU. Měří se jednou, v Dni: sazba se mezi skiny neliší,
-     jen barva (materiál mění barvu, ne geometrii, viz hlavičku). */
-  await p.evaluate(() => { document.body.className = 'skin-den'; });
-  await p.waitForTimeout(300);
-  const mackaniVse = await p.evaluate(SBER_MACKANI);
+  /* MAČKÁNÍ TEXTU. Den proti Noci se neměří dvakrát: sazba se mezi nimi
+     neliší, jen barva (materiál mění barvu, ne geometrii, viz hlavičku).
+     Sklo proti druhému vzhledu (body.plochy) ale změřit musí, protože
+     tam geometrie stejná NENÍ: etalon.css, oddíl PLOCHA SKUPINY A
+     ODSAZENÍ, dává řádku seznamu ve druhém vzhledu navíc 12 bodů
+     vodorovné výplně z obou stran (DVANÁCT, NE ŠESTNÁCT), a užší řádek
+     může zalomit text, který se v tenčím skle vešel na jeden řádek. */
+  let mackaniVse = [];
+  for (const trida of ['skin-den', 'skin-den plochy']) {
+    await p.evaluate(t => { document.body.className = t; }, trida);
+    await p.waitForTimeout(300);
+    const dilci = await p.evaluate(SBER_MACKANI);
+    dilci.forEach(m => { m.vzhled = trida; });
+    mackaniVse.push(...dilci);
+  }
   const klicMackani = m => m.obrazovka + '|' + m.znacka;
   const mackani = mackaniVse.filter(m => !VYJIMKY_MACKANI[klicMackani(m)]);
   const mackaniVyjimky = mackaniVse.filter(m => VYJIMKY_MACKANI[klicMackani(m)]);
@@ -1523,7 +1564,8 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   if (mackani.length) {
     mackani.slice(0, 8).forEach(m => console.log(
       '  ' + (m.druh === 'radek' ? 'řádek ' + m.pomer.toFixed(2) : 'ořez ' + m.o + ' bodů').padEnd(14) +
-      m.obrazovka.padEnd(21) + ' ' + m.znacka.padEnd(16) + ' ' + JSON.stringify(m.text)));
+      m.obrazovka.padEnd(21) + ' ' + m.znacka.padEnd(16) + ' ' + JSON.stringify(m.text) +
+      (m.vzhled === 'skin-den plochy' ? '  [plochy]' : '')));
     if (mackani.length > 8) console.log('  a ' + (mackani.length - 8) + ' dalších');
   } else {
     console.log('  nic, žádný řádek pod 1,35 a nic oříznutého');

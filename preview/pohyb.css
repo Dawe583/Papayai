@@ -1586,6 +1586,19 @@ body.plochy::after { display: none; }
 .q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
 .q-harmonika[open] .q-harmonika-hlava .sipka,
 .q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+/* HLAVA SAMA BYLA BEZ PŘECHODU, JEN SE ŠIPKOU. knihovna.css dává
+   .q-harmonika-hlava jen barvu najetí (.je-najeti), žádnou vlastní
+   transition; jediná doba, kterou hlava kdy měla, ležela v
+   screens/35-knihovna.html, scoped pod .s-knihovna, a platila jen PRO
+   TRVÁNÍ :active (transition-duration bez transition-property se počítá
+   proti výchozí "all", takže to fungovalo, ale jen při stisku). V klidu
+   tak getComputedStyle hlásil transitionDuration 0s, což je přesně to,
+   co brána D1 v projdi.js měří (docs/20-upgrade.md), a přesně to, co by
+   nahlásila jako nález, kdyby se ta brána rozšířila přes .vzorek, jak se
+   stalo 1. září. Řádek tu dává hlavě TÝŽ přechod jako záložce o kus výš,
+   protože dělá totéž, tedy rozsvícení podkladu: --t-stav (150 ms,
+   shortest z MUI), stav se nedojíždí, jen se rozsvítí. */
+.q-harmonika-hlava { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 
 /* ===== Schody a osa =====
    Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
@@ -1714,7 +1727,16 @@ body.plochy::after { display: none; }
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
-.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* .q-utrzek .kopie TADY BÝVALO A NEMÍŘILO NA NIC. Skutečné tlačítko
+   kopírování v knihovna.css i v HTML nese jedinou třídu .q-utrzek-kopie
+   (pomlčka, ne mezera), takže selektor s potomkem ".kopie" uvnitř
+   ".q-utrzek" neseděl na žádný prvek v appce ani v katalogu; opsáno
+   patrně od dřívějšího jména, které se přejmenovalo jinde a tady ne.
+   Přechod tlačítka dnes drží knihovna.css samo (.q-utrzek-kopie,
+   transition: background var(--t-stav) var(--ease-out), s komentářem
+   citujícím právě tuhle bránu D1) a screens/35-knihovna.html k tomu
+   dává stisk navíc (scoped pod .s-knihovna). Mrtvé pravidlo, které nic
+   nekreslí, se tu nenechává, viz stejné rozhodnutí u --t-vysun výš. */
 
 /* ===== Karta, která se dá zvednout =====
    Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card

@@ -5480,7 +5480,21 @@ body.plochy .start.probouzeni::after { display: none; }
    zdroje světla udělal dva. */
 body.plochy {
   --sk-zem: #e4e7ec;
-  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%);
+  /* DRUHÁ VRSTVA, PROTISVĚTLO. Do 1. září nesl --sk-zem-lesk jen odlesk
+     vlevo nahoře a zem byla od okraje k okraji stejně světlá, tedy
+     plochá barva s jedním leskem, ne materiál s hloubkou (úkol D2,
+     docs/37-vlna14.md cituje Apple HIG, Materials: "a material is
+     a visual effect that creates a sense of depth, layering, and
+     hierarchy"). Přibývá měkký spád do stínu v PROTĚJŠÍM rohu, tedy
+     tam, kam by světlo shora vlevo nedosáhlo, a je to tatáž barva
+     stínu, jakou nesou recepty --sk-1 až --sk-4 (#111827), ne nová
+     barva. Krytí 0.05 je zvolené změřeno, ne odhadem: potlačená tuš
+     --ink-3 (0.66 černé) drží na ploché zemi 6,67:1, na nejtmavším
+     místě tohohle spádu 6,36:1 (node, WCAG vzorec check.js), tedy pod
+     laťkou 4.5:1 pořád s rezervou 1,86, ne na hraně jako u --sk-hrana. */
+  --sk-zem-lesk:
+    radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%),
+    radial-gradient(120% 90% at 88% 112%, rgba(17, 24, 39, 0.05) 0%, rgba(17, 24, 39, 0) 58%);
   --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
@@ -5684,7 +5698,15 @@ body.plochy {
 body.plochy.skin-noc,
 body.plochy .skin-noc {
   --sk-zem: #15171b;
-  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%);
+  /* Týž spád do stínu v protějším rohu jako ve Dni výš, tedy táž
+     motivace (D2), jen na grafitu. Přidaná čerň jen ZVYŠUJE kontrast
+     bílé tuše (od 7,04:1 na ploché zemi k 7,17:1 na nejtmavším místě
+     spádu, node, WCAG vzorec check.js), takže tady není co hlídat proti
+     laťce; krytí 0.20 je vyšší než ve Dni schválně, protože na tmavém
+     povrchu je stejný spád vidět míň a musí se to dohnat sytostí. */
+  --sk-zem-lesk:
+    radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%),
+    radial-gradient(120% 90% at 88% 112%, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0) 58%);
   --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
   --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
@@ -6020,8 +6042,23 @@ body.plochy .q-seznam:empty {
    na ŘÁDEK, ne na skupinu, protože vlasová linka mezi řádky má vést
    přes celou šířku plochy: kdyby odsazení neslo skupina, linka by
    začínala dvanáct bodů od hrany a byla by to čára, která nikam
-   nedosáhne. */
+   nedosáhne.
+
+   .item SEM CHYBĚLO A BYLA TO MEZERA V MĚŘENÍ, NE VE VÝČTU KOMPONENT.
+   preview/check.js od téhle vlny umí druhý vzhled zapnout i pro
+   pixelový kontrast (dřív běžel jen ve skle), a hned napoprvé našel
+   span.jmeno na první položce Accounts na 3,24:1 v obou stavech, tedy
+   pod laťkou 4,5:1. Příčina není v tuši: --ink-2 na --sk-plocha měří
+   běžně 6,8 až 8,3:1. Bez padding-left tady text položky začínal přesně
+   na hraně plochy se zaoblením --r-l (16 bodů) a bílým zkosením --sk-1
+   navrchu, takže se první písmeno četlo proti oblouku a jeho lesku, ne
+   proti klidné ploše za ním. .row dostalo dvanáct bodů už 20. srpna,
+   .item ne, ačkoliv sedí ve stejné roli (přímé dítě .list nebo
+   .q-seznam) a stejnou vadu by mělo na každé obrazovce, kde se používá
+   (Radar, Zakázky, Accounts, GitHub a další, viz STARÉ RODINY výš). */
 body.plochy .list > .row,
+body.plochy .list > .item,
+body.plochy .q-seznam > .item,
 body.plochy .q-polozka,
 body.plochy .q-harmonika-hlava,
 body.plochy .q-harmonika-telo > .vnitrek {
@@ -6078,6 +6115,25 @@ body.plochy .lbl,
 body.plochy .slot .nm,
 body.plochy .list .k,
 body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
+
+/* ===== MAČKÁNÍ, KTERÉ ZPŮSOBILO ODSAZENÍ VÝŠ =====
+
+   preview/screens/13-nastaveni.html sází .zdroj na var(--t6-lh), tedy
+   na poměr 1,333 (16 lomeno 12), a to je pod laťkou mačkání 1,35 z
+   preview/check.js (docs/20-upgrade.md, D1 Brány) u každého .zdroj,
+   který se zalomí na dva řádky. Ve skle to nevadilo, protože "follows
+   the system" se v jednom řádku vejde; oddíl PLOCHA SKUPINY A ODSAZENÍ
+   výš ale dává řádku seznamu ve druhém vzhledu dvanáct bodů výplně
+   navíc z obou stran (DVANÁCT, NE ŠESTNÁCT), a o těch čtyřiadvacet bodů
+   užší řádek už "follows the system" nevejde na jeden řádek. Nalezeno
+   1. září bránou mačkání v check.js: poměr 1,33 na dvou řádcích.
+
+   Oprava jde sem, ne do 13-nastaveni.html: příčina je odsazení, které
+   přidává tenhle soubor, tak tu se to i vrací. Hodnota 1.45 je stejná,
+   jakou si .lbl vzalo místo var(--t6-lh) o kus výš v etalon.css, ze
+   stejného důvodu a se stejným výsledkem: jednořádkový popisek vyroste
+   o 1,44 bodu, ale stejně na telefonu i na stole. */
+body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
 
 
 /* ===== vrstva knihovna.css ===== */
@@ -13470,6 +13526,19 @@ body.plochy::after { display: none; }
 .q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
 .q-harmonika[open] .q-harmonika-hlava .sipka,
 .q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+/* HLAVA SAMA BYLA BEZ PŘECHODU, JEN SE ŠIPKOU. knihovna.css dává
+   .q-harmonika-hlava jen barvu najetí (.je-najeti), žádnou vlastní
+   transition; jediná doba, kterou hlava kdy měla, ležela v
+   screens/35-knihovna.html, scoped pod .s-knihovna, a platila jen PRO
+   TRVÁNÍ :active (transition-duration bez transition-property se počítá
+   proti výchozí "all", takže to fungovalo, ale jen při stisku). V klidu
+   tak getComputedStyle hlásil transitionDuration 0s, což je přesně to,
+   co brána D1 v projdi.js měří (docs/20-upgrade.md), a přesně to, co by
+   nahlásila jako nález, kdyby se ta brána rozšířila přes .vzorek, jak se
+   stalo 1. září. Řádek tu dává hlavě TÝŽ přechod jako záložce o kus výš,
+   protože dělá totéž, tedy rozsvícení podkladu: --t-stav (150 ms,
+   shortest z MUI), stav se nedojíždí, jen se rozsvítí. */
+.q-harmonika-hlava { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 
 /* ===== Schody a osa =====
    Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
@@ -13598,7 +13667,16 @@ body.plochy::after { display: none; }
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
-.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* .q-utrzek .kopie TADY BÝVALO A NEMÍŘILO NA NIC. Skutečné tlačítko
+   kopírování v knihovna.css i v HTML nese jedinou třídu .q-utrzek-kopie
+   (pomlčka, ne mezera), takže selektor s potomkem ".kopie" uvnitř
+   ".q-utrzek" neseděl na žádný prvek v appce ani v katalogu; opsáno
+   patrně od dřívějšího jména, které se přejmenovalo jinde a tady ne.
+   Přechod tlačítka dnes drží knihovna.css samo (.q-utrzek-kopie,
+   transition: background var(--t-stav) var(--ease-out), s komentářem
+   citujícím právě tuhle bránu D1) a screens/35-knihovna.html k tomu
+   dává stisk navíc (scoped pod .s-knihovna). Mrtvé pravidlo, které nic
+   nekreslí, se tu nenechává, viz stejné rozhodnutí u --t-vysun výš. */
 
 /* ===== Karta, která se dá zvednout =====
    Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card
