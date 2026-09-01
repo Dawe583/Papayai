@@ -2077,6 +2077,160 @@ body.plochy::after { display: none; }
 .presouva { will-change: transform; }
 
 /* ============================================================
+   POHYB DRUHÉHO VZHLEDU. body.plochy
+
+   Kůže plochy (etalon.css, oddíl DRUHÝ VZHLED) je lisovaný plast se
+   žebříkem stínů --sk-1 az --sk-4, --sk-v a --sk-s. Pohyb v ní má
+   tři zdroje, všechny přenesené ručně, žádná knihovna se nestahuje
+   (vkus.md, oddíl 7): pružinový příchod a řazené zpoždění z Motion
+   (rovnice a body výš v oddílu PRUŽINY), zvednutí karty o dva body
+   a o stupeň žebříku z Kokonut UI (card hover, vkus.md H1) a měkký
+   svit akcentu při zaměření a aktivním stavu z bklit.com.
+
+   CO SE TU SMÍ PŘECHÁZET. Jen transform, opacity a background-color,
+   a stín jedině vrstvou s krytím (P1). Stíny kůže stojí v knihovna.css
+   a etalon.css s !important (kvůli ".plochy * { box-shadow: none
+   !important }" výš) a odsud se nepřepisují: kde má stisk nebo najetí
+   změnit stín, je to návrh u vlastníka toho souboru a tady je jen
+   pohyb. Najetí jen pod (hover: hover) a (pointer: fine), na dotyku
+   by zůstalo viset.
+
+   ŽÁDNÁ NOVÁ KŘIVKA. vkus.md P5 dovoluje --sk-pruzina
+   cubic-bezier(0.34, 1.3, 0.64, 1) pro přepínač a zvednutí karty,
+   kdyby čtyři křivky z doktríny nestačily. Nestačí, ale tenhle soubor
+   už má od 21. srpna to, co by ta křivka jen napodobovala: pružiny
+   --pruzina-prepinac (260 ms, překmit 4,5 %) a --pruzina-karta
+   (270 ms, překmit 4,5 %), obě s fyzikou Motion a se zálohou
+   cubic-bezier pro prohlížeče bez linear(). Pátý token by byl druhé
+   jméno pro tutéž dráhu a doktrína by ho vedla jako novou dobu.
+   ============================================================ */
+
+/* ----- Příchod na pružině a v řadě (Motion) -----
+   Ve skle přijíždí lamela za --t-lamela, tedy 280 ms na --ease, a řada
+   po 32 ms. Na plastu je každý kus předmět s hmotou, tak dosedá
+   pružinou karty: 270 ms s překmitem 4,5 %, na devíti bodech dráhy
+   je to 0,4 bodu přejezdu, tedy dosednutí, ne poskočení. Řada zůstává
+   32 ms (P5: 30 az 40 ms) a strop drží pohyb.js na čtyřech krocích,
+   takže sled je 4 x 32 + 270 = 398 ms, pod stropem 420 a o 10 ms
+   kratší než ve skle (408). Rytá linka (.rule) jede dál rydlem na
+   --ease: čára, která se ryje, nemá co přejíždět. Hláška, karta a
+   papír s třídou .prijel dosedají touž pružinou: 225 ms --ease-out
+   ve skle, 270 ms pružina na plastu, sled 4 x 32 + 270 = 398 ms proti
+   353. Odchod (.odchazi) zůstává 195 ms, tedy pořád kratší než
+   příchod (P4). */
+body.plochy .najezd > *:not(.mods, .q-alert, .q-toast, .prazdno, .rule),
+body.plochy .najezd .mods > *,
+body.plochy .lamely > *:not(.rule),
+body.plochy .q-karta.prijel,
+body.plochy .q-papir.prijel,
+body.plochy .q-alert:not(.odchazi) {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
+
+/* ----- Stisk tlačítek kůže: .stisk vedle :active, návrat pružinou -----
+   knihovna.css:3339 dává plnému tlačítku, klávese a plováku přechod
+   transform i box-shadow za --t-stisk oběma směry a stisk věší na
+   :active a .je-stisk; tiché tlačítko (.q-btn.tichy) přechod transform
+   nemá vůbec, ačkoliv stisk knihovna.css:3347 posouvá i jemu.
+   Naměřeno na sestavené appce, kůže plochy, obrazovka knihovna:
+   .q-btn.tichy transition-property "background-color, box-shadow,
+   border-color, color" (bez transform), a po přidání živé třídy
+   .stisk z pohyb.js transform none u všech čtyř rodin, tedy stisk
+   z prstu nedostal nic, jen stisk z myši (:active).
+
+   Tady je táž mechanika jako u klávesy ve skle: dolů za --t-stisk
+   na --press, zpátky pružinou karty (270 ms), takže návrat je delší
+   než stisk (P4). Stín se nepřechází (P1): --sk-2 na --sk-s se
+   přepne skokem v témže snímku, kdy začne posun, a je to o 80 ms
+   kratší blend, než jaký dnes dělá knihovna přímo na box-shadow;
+   vrstva s krytím pro ten přechod je návrh u vlastníka knihovna.css,
+   stejně jako lesk najetí (--sk-ovladac-najeti) na :hover. */
+body.plochy .q-btn.plny,
+body.plochy .q-btn.tichy,
+body.plochy .q-fab,
+body.plochy .q-klavesa {
+  transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              color var(--t-ovladac, 0.25s) var(--ease-inout),
+              border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+/* Karta a hláška s úkonem jdou pod prstem o bod dolů (pravidla výš
+   v oddílech Karta a Hláška); tady jen pojistka, aby najetí na stole
+   nepřebilo stisk: hover má váhu 0,5,0 a stisk 0,3,0, proto :not(.stisk)
+   u najetí, ale :active z myši bez .stisk by karta zvedla. pohyb.js
+   nasazuje .stisk na pointerdown pro každé ukazovátko, takže :active
+   bez .stisk nastane jen bez skriptu; i tak sedne. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:active,
+  body.plochy .q-alert:is([data-go], [data-akce], button):hover:active {
+    transform: translateY(1px);
+    transition-duration: var(--t-stisk, 0.08s);
+    transition-timing-function: var(--press);
+  }
+}
+
+/* ----- Aktivní položka boku: tichý tón a svit akcentu (bklit) -----
+   Na stole je lišta svislý seznam (app.css, .dock .bok-p) a dosednutý
+   řádek se do 1. září lišil jen plnou tuší popisku a kolíkem 3 body
+   vlevo: naměřeno na sestavené appce, 1440 bodů, kůže plochy,
+   .bok-p.on background-color transparent, box-shadow none. Ve skle to
+   stačí, rytina se nemá čím podložit; na plastu je řádek předmět
+   a předmět, na který se ukazuje, má mít tón (Kokonut UI, řádek
+   seznamu při najetí: tichá výplň, nic víc) a svit akcentu (bklit,
+   měkký prstenec kolem aktivního prvku, ne obrys).
+
+   Tón je background-color, tedy vlastnost z povolené čtveřice, a jde
+   za --t-stav jako najetí z app.css. Svit je vrstva ::before s krytím,
+   ne stín na řádku: stín se nepřechází (P1), krytí ano. Pseudoprvek
+   ::before je na stole volný (pilulku v něm kreslí etalon.css jen pod
+   900 body, kolík je ::after) a stín na něm smí stát jedině
+   s !important, protože ".plochy *::before" výš ho jinak smaže; je to
+   táž váha, jakou nesou všechny stíny kůže. Prstenec je 1 bod akcentu
+   na 35 % a 10 bodů rozptylu na 18 %: na bílém plastu je to vidět
+   jako svit, ne jako rámeček; v Noci akcent #90caf9 na grafitu svítí
+   sám, tak jsou čísla stejná. Řádek Record (.drzi) a Skin si nechávají
+   svá pravidla z app.css; tohle sahá jen na .on. */
+body.plochy .dock .bok-p {
+  transition: opacity var(--t-navrat, 0.25s) var(--ease),
+              transform var(--t-navrat, 0.25s) var(--ease),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+/* Stisk řádku píše etalon.css:3148 (.slot:is(.stisk, :active), dolů
+   za --t-stisk) s váhou 0,2,0; zkratka transition výš má 0,3,0 a bez
+   téhle řádky by mu dobu stisku přepsala zpět na 250 ms. Naměřeno
+   před opravou: .bok-p.stisk po 200 ms transform translateY(0,975 px),
+   tedy pořád v cestě; s ní je dole za 80 ms a zpátky za 250 (P4). */
+body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+body.plochy .dock .bok-p.on {
+  background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
+}
+body.plochy .dock .bok-p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+body.plochy .dock .bok-p.on::before,
+body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  /* Najetí na nedosednutý řádek: tón z app.css (--dotek) zůstává,
+     tady se jen srovnává doba na --t-stav, protože stav se rozsvítí,
+     nedojíždí, a 250 ms z etalonu bylo na tón řádku dlouho. */
+  body.plochy .dock .bok-p:hover:not(.on) { background-color: var(--dotek); }
+}
+
+/* ============================================================
    NEJDELŠÍ PŘECHOD V APPCE
 
    Strop je 420 ms a měří se na jednom přechodu, ne na celém sledu.

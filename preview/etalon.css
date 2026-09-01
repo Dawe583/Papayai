@@ -1144,13 +1144,30 @@ body .stats .stat {
    Lišta se ptá přes .dock bez .app: třída .app stojí na body samotném,
    takže selektor body.plochy .app .dock by se nikdy nesestavil
    (potomek .app pod body neexistuje); změřeno v prohlížeči, kde první
-   zápis nechal naplocho průsvit i filtr. */
+   zápis nechal naplocho průsvit i filtr.
+
+   1. ZÁŘÍ: BARVA, NE ZKRATKA, A BOK SE STATISTIKOU VEN. Do 1. září tu
+   stálo "background: var(--material-plna)" a ve výčtu byly i .deska-bok
+   a .stats .stat. Zkratka background maže i background-image, a protože
+   :is(...) bere váhu nejtěžšího argumentu (.stats .stat, 0,2,0), vážil
+   celek 0,3,1 a přebíjel "body.plochy .q-karta { background-image:
+   var(--sk-plocha) }" z knihovna.css (0,2,1). Naměřeno getComputedStyle
+   na sestavené appce, 402 i 1440: .q-karta backgroundImage=none,
+   backgroundColor #ffffff ve Dni a rgb(24,24,27) v Noci, což je proti
+   noční zemi #15171b 1,013:1, tedy karta v Noci opticky neexistovala.
+   Bok a statistika dostávaly touž bílou desku bez stínu a bez vlasové
+   linky, ačkoliv oddíl BOK PLOCHU NEDOSTANE níž a app.css říkají opak:
+   na Cash 402 stály dvě bílé desky na sobě s mezerou 0 (bokNaklady dole
+   1110,4 = bokCesty nahoře 1110,4). Teď se sází jen background-color,
+   takže přechod materiálu z knihovna.css projde, a bok se statistikou
+   jdou z výčtu ven (výplň jim vypíná app.css, oddíl Surface). Sklo se
+   nehnulo: mimo body.plochy tahle pravidla neplatí. */
 body.plochy .material,
 body.plochy .dock,
 body.plochy .q-dialog,
 body.plochy .sheet.on,
-body.plochy :is(.q-karta, .deska-bok, .stats .stat) {
-  background: var(--material-plna);
+body.plochy .q-karta {
+  background-color: var(--material-plna);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -5440,6 +5457,49 @@ body.plochy .start.probouzeni::after { display: none; }
    (preview/build.py, pořadí css, pohyb_css, app_css, styly_css).
    Výplně, přechody a obrysy !important nepotřebují, ty v pohyb.css
    !important nemají a stačí na ně váha.
+
+   1. ZÁŘÍ 2026, VLNA 14: MATERIÁL PODKLADU, DESKA CHROMU A OPRAVY
+   ČITELNOSTI. Co se změnilo a proč, s čísly (postup měření: Playwright
+   na sestaveném index.html, 402 na 874 a 1440 na 900, vzorec WCAG
+   z check.js, tuš složená nad vykresleným bodem, ne nad tokenem):
+
+     ZEM DOSTALA ZRNO A STUDIOVÉ SVĚTLO. Do 1. září byla zem plochá
+     barva se dvěma radiálními přechody: střední rozdíl jasu sousedních
+     bodů 0,00077 (402) a 0,00006 (1440), tedy pod prahem osmibitové
+     kvantizace, povrch nebyl vidět. Teď nese feTurbulence dlaždici 180
+     bodů s krytím 0,04 (strop z pravidla S5 vkusu, taste-skill 6.E),
+     jeden užší kužel klíčového světla a hlubší spád 0,085 v protějším
+     rohu. Textura 0,0066 (Den) a 0,00054 (Noc), --ink-3 na nejtmavším
+     bodě Dne 6,22:1 (bylo 6,43), na nejsvětlejším bodě Noci 6,12:1
+     (bylo 6,49), obojí nad laťkou 4,5:1 s rezervou přes 1,6. Karta si
+     ve Dni polepšila přes hranu z 1,302 na 1,364. Tokeny níž
+     (--sk-zrno, --sk-zem-lesk).
+
+     TŘI MRTVÉ SELEKTORY LIŠTY OPRAVENY. "body.plochy .app .dock" nikdy
+     nic nevybral (.app sedí na body), takže lišta a bok na stole měly
+     naměřeno backgroundImage=none, boxShadow=none v obou kůžích. Teď
+     berou desku --sk-plat a vrh --sk-3 (oddíl PLOVOUCÍ CHROME).
+
+     KARTA V NOCI BYLA NEVIDITELNÁ (1,013:1 proti zemi), protože řádek
+     1148 tohohle souboru sázel zkratkou background váhu 0,3,1 a mazal
+     přechod z knihovna.css. Opraveno tam (background-color) a tady
+     (oddíl KARTA níž).
+
+     VSTUPY SJEDNOCENY NA VRYP, ZAMĚŘENÍ NA AKCENTOVÝ SVIT (bklit),
+     LINKA NA RÝHU, LEPIVÝ NADPIS BEZ VLASTNÍHO KUŽELE (skok 1,084:1
+     na x=20 pryč). Každé pravidlo má důvod u sebe.
+
+     ČITELNOST. Číslice budoucího kroku průvodce a popisek plovoucího
+     tlačítka byly bílé na bílém ovladači (1,03:1 a 1,04:1), rytina
+     popisků odporovala doktríně (docs/03-design.md: "Text nemá stín"),
+     části karty seděly na hraně s rádiusem 24 (odsazení 0). Opravy
+     stojí v oddílu ČITELNOST A KOMPOZICE SOUČÁSTEK na konci bloku
+     a pravidla pro jednotlivé obrazovky za ním, scoped přes třídu
+     obrazovky.
+
+     ŽEBŘÍK SE NEHNUL: šest receptů (--sk-1 až --sk-4, --sk-v, --sk-s)
+     pod stropem sedmi a brána hlásí "mimo žebřík: 0, strop 2" před
+     i po, v obou kůžích.
    ============================================================ */
 
 /* ===== TOKENY BÍLÉHO MATERIÁLU =====
@@ -5470,22 +5530,117 @@ body.plochy .start.probouzeni::after { display: none; }
    zdroje světla udělal dva. */
 body.plochy {
   --sk-zem: #e4e7ec;
-  /* DRUHÁ VRSTVA, PROTISVĚTLO. Do 1. září nesl --sk-zem-lesk jen odlesk
-     vlevo nahoře a zem byla od okraje k okraji stejně světlá, tedy
-     plochá barva s jedním leskem, ne materiál s hloubkou (úkol D2,
-     docs/37-vlna14.md cituje Apple HIG, Materials: "a material is
-     a visual effect that creates a sense of depth, layering, and
-     hierarchy"). Přibývá měkký spád do stínu v PROTĚJŠÍM rohu, tedy
-     tam, kam by světlo shora vlevo nedosáhlo, a je to tatáž barva
-     stínu, jakou nesou recepty --sk-1 až --sk-4 (#111827), ne nová
-     barva. Krytí 0.05 je zvolené změřeno, ne odhadem: potlačená tuš
-     --ink-3 (0.66 černé) drží na ploché zemi 6,67:1, na nejtmavším
-     místě tohohle spádu 6,36:1 (node, WCAG vzorec check.js), tedy pod
-     laťkou 4.5:1 pořád s rezervou 1,86, ne na hraně jako u --sk-hrana. */
+
+  /* ZRNO. SVG feTurbulence jako data: URI, dlaždice 180 na 180 bodů.
+
+     PROČ ZRNO A NE PŘECHOD NAVÍC. Zem do 1. září byla dva radiální
+     přechody na ploché barvě a nic víc, takže na 1440 bodech nemá oko
+     na čem poznat, že je to povrch: naměřený střední rozdíl jasu
+     sousedních bodů v klidné záplatě 180 na 180 byl 0,00006, tedy pod
+     prahem osmibitové kvantizace. Se zrnem je to 0,0066, tedy stokrát
+     víc, a přesto tiše: největší jednotlivá odchylka je 0,0385 jasu.
+
+     KRYTÍ 0,04 JE STROP, NE ODHAD. Přebráno z pravidla S5 vkusu
+     (taste-skill 6.E, ECC): textura jen na pevné vrstvě, krytí do 0,04.
+     Změřeno, co to stojí na kontrastu: potlačená tuš --ink-3 klesla na
+     nejtmavším bodě zemi z 6,43:1 na 6,22:1, tedy o 0,21, a laťka 4,5:1
+     zůstává vzdálená 1,72. Krytí 0,055 dávalo 6,19:1 a na snímku už
+     bylo zrno slyšet jako šum kompresního artefaktu, tak se nebere.
+
+     DLAŽDICE 180, NE 200. Dvě stě je hodnota bez důvodu; 180 je
+     rozestup s3 (24) krát 7,5 a hlavně se na 402 bodech vejde 2,23krát,
+     takže se švy nesejdou s okrajem displeje. stitchTiles drží
+     navazování, feFuncA type discrete na 1 srovná průhlednost šumu,
+     aby krytí drželo rect a ne turbulence.
+
+     VRSTVA JE PEVNÁ. Sází se na .screen, a ta neroluje (roluje .stage,
+     preview/app.css, overflow-y: auto), takže zrno nikdy nejede pod
+     obsahem. Žádný filter: blur, žádné background-attachment: fixed.
+     Zdroj: vkus S5 (zrno jen na pevné vrstvě, krytí do 0,04). */
+  --sk-zrno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='z' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23z)' opacity='0.04'/%3E%3C/svg%3E");
+
+  /* ZEM: STUDIOVÉ SVĚTLO. Jeden kužel, jeden spád, jedno zrno.
+
+     Do 1. září nesl --sk-zem-lesk kužel 126% 82% at 16% -8% a spád do
+     protějšího rohu s krytím 0,05 (úkol D2, docs/37-vlna14.md cituje
+     Apple HIG, Materials: "a material is a visual effect that creates
+     a sense of depth, layering, and hierarchy"). Barva stínu zůstává
+     táž, jakou nesou recepty --sk-1 až --sk-4 (#111827), ne nová.
+
+     JEDEN ZDROJ SVĚTLA, NE DVA. Zkoušelo se přidat protisvětlo z pravé
+     strany, jak to dělá studiový portrét; doktrína (docs/03-design.md,
+     oddíl Světlo) má světlo vlevo nahoře a jinde ne, a vkus S3 to
+     opakuje. Protisvětlo tedy padlo a zbyl užší, delší kužel
+     (112% 74% at 10% -14%), tedy klíčové světlo posunuté dál za roh,
+     takže spád po ploše je delší a plocha má na čem ukázat hloubku.
+
+     SPÁD 0,085 MÍSTO 0,05 A JE TO KVŮLI KARTĚ, NE KVŮLI ZEMI. Bílá
+     karta na zemi s krytím 0,05 měřila přes hranu 1,302:1 (příčný řez
+     levou svislicí, výplň proti nejtmavšímu bodu vrhu u hrany, 402
+     i 1440). S hlubším spádem je to 1,364:1, tedy o 4,8 procenta lepší,
+     protože vrh má do čeho padnout. Výš než 0,085 se nešlo: --ink-3 na
+     nejtmavším bodě zemi je při 0,085 se zrnem 6,22:1 a při 0,12 už
+     5,84:1, tedy rezerva se krátí rychleji, než roste hrana.
+
+     POŘADÍ VRSTEV. Zrno je NAHOŘE, tedy nad oběma přechody, protože
+     zrno je povrch materiálu a světlo dopadá na povrch, ne pod něj.
+     Kdyby bylo dole, kužel by ho v levém horním rohu přesvítil:
+     změřeno, nejsvětlejší bod bez zrna nahoře 244,246,249, se zrnem
+     nahoře 243,245,248, tedy zrno drží i ve světle. */
   --sk-zem-lesk:
-    radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%),
-    radial-gradient(120% 90% at 88% 112%, rgba(17, 24, 39, 0.05) 0%, rgba(17, 24, 39, 0) 58%);
+    var(--sk-zrno),
+    radial-gradient(112% 74% at 10% -14%, #fdfefe 0%, rgba(250, 252, 254, 0.55) 26%, rgba(245, 247, 250, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.085) 0%, rgba(17, 24, 39, 0.03) 44%, rgba(17, 24, 39, 0) 72%);
   --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
+
+  /* DESKA PEVNÉHO CHROMU. Lišta, bok na stole, materiál, plachta.
+
+     PROČ NE --sk-plocha. Deska HOSTÍ předměty (medailon, řádky boku,
+     karty), takže musí ležet o stupeň níž než ony, jinak je na sobě
+     dvakrát týž materiál a hierarchie zmizí (Apple HIG, Materials,
+     citované v hlavičce oddílu: hloubka je hierarchie). Naměřeno:
+     lišta měla do 1. září výplň #ffffff (--material-plna), tedy PŘESNĚ
+     tutéž barvu jako karta, která na ní stojí, poměr jasů 1,00:1.
+
+     ČÍSLA. Deska jde od #fbfcfe k #e9ecf2, karta od #ffffff k #eff1f5.
+     Dole je mezi nimi 1,05:1 a nahoře 1,03:1, tedy málo; hierarchii
+     proto nenese výplň, ale vrh: deska bere --sk-3 (plovoucí chrome),
+     karta --sk-1 (klidná plocha). Výplň jen odstraní zádrhel, že bílá
+     na bílé nemá kam vystoupit. Proti zemi má deska dole 1,05:1 a
+     nahoře 1,28:1, tedy vystupuje směrem ke světlu, ne od něj.
+
+     TUŠ NA DESCE SE NEHÝBE: --ink-3 na #e9ecf2 měří 6,79:1 a --ink-2
+     7,88:1, tedy nad 6,67 a 7,71 na ploché zemi. Přechod pod 145
+     stupni je týž jako u --sk-plocha, tedy světlo pořád vlevo nahoře. */
+  --sk-plat: linear-gradient(145deg, #fbfcfe 0%, #f3f5f9 54%, #e9ecf2 100%);
+
+  /* SVIT ZAMĚŘENÍ. Přeneseno z bklit: měkký akcentový svit místo
+     tvrdého obrysu.
+
+     DO 1. ZÁŘÍ ČERNÝ OBRYS: :focus-visible bral outline 2px var(--ink),
+     naměřeno getComputedStyle na tlačítku Cash, rgba(0,0,0,0.87) solid
+     2px, tedy 13,45:1 proti zemi. Kontrastně v pořádku, významově ne:
+     černá je barva sazby, ne barva stavu, takže zaostření vypadalo
+     jako obtah, ne jako pozornost.
+
+     ČÍSLA SVITU. Krytí 0,25 akcentu #1565c0 dá nad zemí #e4e7ec pruh
+     s poměrem 1,40:1 proti zemi a nad spodkem karty 1,42:1, tedy
+     zřetelný, ale ne křiklavý; ostrá linka obrysu je plný akcent, tedy
+     4,64:1 proti zemi, 4,86:1 proti desce a 5,08:1 proti spodku karty,
+     všude nad laťkou netextového kontrastu 3:1 (vkus T5, WCAG 1.4.11).
+     Zdroj: bklit (měkký akcentový svit u zaměření), vkus T5. */
+  --sk-svit: rgba(21, 101, 192, 0.25);
+
+  /* VYFRÉZOVANÁ RÝHA. Dvě barvy pro dělicí linku .rule.
+
+     Linka byla jeden bod --rule-d, tedy nakreslená čára. Ve vylisovaném
+     materiálu je dělítko RÝHA, tedy tmavá stěna a pod ní osvětlená
+     hrana. Kreslí se bez jediného stínu (oddíl HLAVIČKA OBRAZOVKY níž),
+     takže rozpočet receptů se nehne. 0,14 místo 0,12: rýha má stěnu,
+     ne šeď, a o dvě setiny výš je to poznat, aniž by linka začala
+     dělit obsah natvrdo. */
+  --sk-ryha-tmava: rgba(17, 24, 39, 0.14);
+  --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
   --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);

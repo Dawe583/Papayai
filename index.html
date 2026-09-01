@@ -286,8 +286,8 @@ body.plochy .material,
 body.plochy .dock,
 body.plochy .q-dialog,
 body.plochy .sheet.on,
-body.plochy :is(.q-karta, .deska-bok, .stats .stat) {
-  background: var(--material-plna);
+body.plochy .q-karta {
+  background-color: var(--material-plna);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -1966,10 +1966,16 @@ font-size: var(--t3);
 .deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
 body.plochy {
   --sk-zem: #e4e7ec;
+--sk-zrno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='z' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23z)' opacity='0.04'/%3E%3C/svg%3E");
 --sk-zem-lesk:
-    radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%),
-    radial-gradient(120% 90% at 88% 112%, rgba(17, 24, 39, 0.05) 0%, rgba(17, 24, 39, 0) 58%);
+    var(--sk-zrno),
+    radial-gradient(112% 74% at 10% -14%, #fdfefe 0%, rgba(250, 252, 254, 0.55) 26%, rgba(245, 247, 250, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.085) 0%, rgba(17, 24, 39, 0.03) 44%, rgba(17, 24, 39, 0) 72%);
   --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
+--sk-plat: linear-gradient(145deg, #fbfcfe 0%, #f3f5f9 54%, #e9ecf2 100%);
+--sk-svit: rgba(21, 101, 192, 0.25);
+--sk-ryha-tmava: rgba(17, 24, 39, 0.14);
+  --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
   --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);
@@ -5824,6 +5830,62 @@ animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 .presouva { will-change: transform; }
+body.plochy .najezd > *:not(.mods, .q-alert, .q-toast, .prazdno, .rule),
+body.plochy .najezd .mods > *,
+body.plochy .lamely > *:not(.rule),
+body.plochy .q-karta.prijel,
+body.plochy .q-papir.prijel,
+body.plochy .q-alert:not(.odchazi) {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
+body.plochy .q-btn.plny,
+body.plochy .q-btn.tichy,
+body.plochy .q-fab,
+body.plochy .q-klavesa {
+  transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              color var(--t-ovladac, 0.25s) var(--ease-inout),
+              border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:active,
+  body.plochy .q-alert:is([data-go], [data-akce], button):hover:active {
+    transform: translateY(1px);
+    transition-duration: var(--t-stisk, 0.08s);
+    transition-timing-function: var(--press);
+  }
+}
+body.plochy .dock .bok-p {
+  transition: opacity var(--t-navrat, 0.25s) var(--ease),
+              transform var(--t-navrat, 0.25s) var(--ease),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+body.plochy .dock .bok-p.on {
+  background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
+}
+body.plochy .dock .bok-p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+body.plochy .dock .bok-p.on::before,
+body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+body.plochy .dock .bok-p:hover:not(.on) { background-color: var(--dotek); }
+}
 
 
 html {
