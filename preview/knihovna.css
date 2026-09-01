@@ -3249,3 +3249,254 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
     color: var(--ink-2);
   }
 }
+
+/* ============================================================
+   SKEUOMORFNÍ REŽIM, RODINY SOUČÁSTEK. body.plochy
+
+   Tokeny, žebřík elevace, podklad a plovoucí chrome drží
+   preview/etalon.css, oddíl DRUHÝ VZHLED. Tady stojí jenom to, co je
+   rodina z knihovny, ať se dá materiál číst na jednom místě
+   a součástka na druhém.
+
+   PRAVIDLO ROZDĚLENÍ, JEDNA VĚTA: co v ose z LEŽÍ NAD podkladem, nese
+   stupeň 1 az 4; co je do podkladu ZAPUŠTĚNÉ, nese vryp; co je zrovna
+   pod prstem, nese stisk. Součástka, která není ani jedno (text,
+   linka, ikona), nenese nic, protože stín kolem něčeho plochého je
+   ozdoba a ta v žebříku místo nemá.
+
+   VŠECHNY STÍNY MAJÍ !important, a je to donucení, ne nedbalost:
+   preview/pohyb.css maže pod .plochy všechny box-shadow s !important
+   a ten soubor se v téhle vlně needituje. Zdůvodnění a naměřená váha
+   selektorů jsou v etalon.css, oddíl DRUHÝ VZHLED.
+   ============================================================ */
+
+/* ===== STUPEŇ 1: KLIDNÉ PLOCHY =====
+   Karta, papír, štítek, hlášení, avatar, harmonika. Leží na zemi
+   a nesou obsah; hlouběji jít nemají kam a výš by je vytáhlo nad
+   ovládací prvky, které na nich stojí. */
+/* Harmonika, skupina položek a seznam v tomhle výčtu SCHVÁLNĚ NEJSOU.
+   Nemají vodorovné vnitřní odsazení, takže by jim text dosedl na hranu
+   plochy; kreslí se proto pseudoprvkem přetékajícím o dvanáct bodů ven,
+   viz etalon.css, oddíl PLOCHA, KTERÁ VYTÉKÁ Z OBSAHOVÉ ŠÍŘKY. */
+body.plochy .q-karta,
+body.plochy .q-papir,
+body.plochy .q-vizitka,
+body.plochy .q-alert,
+body.plochy .q-chip,
+body.plochy .q-avatar,
+body.plochy .q-utrzek {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* Barevný štítek a barevné hlášení si výplň nechávají a berou si jen
+   lesk. Kdyby dostaly bílý materiál, zmizel by z nich stav, a stav je
+   to jediné, proč jsou barevné. */
+body.plochy :is(.q-chip, .q-alert):is(.akcent, .uspech, .varovani, .pozor) {
+  background-image: var(--sk-lesk);
+}
+body.plochy :is(.q-chip, .q-alert).obrys {
+  background-image: none;
+  box-shadow: none !important;
+}
+/* Papír má v knihovně deset stupňů (hl0 az hl24) a ty ukazují ŘADU MUI,
+   ne stavební materiál (viz komentář u --e-1 v etalonu). Ve skeuomorfním
+   režimu se mapují na čtyři stupně žebříku, aby vzorník ukázal řadu,
+   která v tomhle materiálu doopravdy existuje, a ne deset odstínů
+   jednoho stínu. */
+body.plochy .q-papir.hl0 { box-shadow: none !important; }
+body.plochy .q-papir.hl6,
+body.plochy .q-papir.hl8,
+body.plochy .q-papir.hl12 { box-shadow: var(--sk-3) !important; }
+body.plochy .q-papir.hl16,
+body.plochy .q-papir.hl24 { box-shadow: var(--sk-4) !important; }
+/* Kostra je zástupný obdélník za obsah, který se teprve načítá. Plocha
+   ji nese, ne hloubka: zástupný obdélník s vlastním stínem by tvrdil,
+   že tam něco je. */
+body.plochy .q-kostra { box-shadow: none !important; }
+
+/* ===== STUPEŇ 2: OVLÁDACÍ PRVKY V KLIDU =====
+
+   TLAČÍTKO JE JÁDRO CELÉHO REŽIMU. Tři vrstvy ven (kontakt, tělo,
+   vrh), tři dovnitř (bílé zkosení nahoře, zastínění dole, vlasová
+   linka po obvodu). Přechod pod 145 stupni dělá z obdélníku vypouklý
+   kus: světlo vlevo nahoře, tma vpravo dole.
+
+   STISK JE POSUN O BOD A OBRÁCENÍ SVĚTLA. Ne pohasnutí a ne zmenšení:
+   plastové tlačítko se pod prstem zamáčkne, tedy zkosení se převrátí
+   dovnitř a předmět sedne. Bod je nejmenší posun, který je vidět
+   a nerozhodí řádek; dva už by pod tlačítkem nechaly díru. */
+body.plochy .q-btn.plny,
+body.plochy .q-btn.tichy,
+body.plochy .q-fab,
+body.plochy .q-klavesa,
+body.plochy .q-krok-znak,
+body.plochy .q-jezdec-hlava,
+body.plochy .q-tabs-ukazatel,
+body.plochy .q-vypinac::before {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-btn.plny,
+body.plochy .q-klavesa,
+body.plochy .q-fab {
+  transition: background-color var(--t-ovladac) var(--ease-inout),
+              box-shadow var(--t-stisk, 0.08s) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--ease-inout),
+              color var(--t-ovladac) var(--ease-inout);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(:active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+  transform: translateY(1px);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa).je-najeti {
+  background-image: var(--sk-ovladac-najeti);
+}
+/* Barevné plné tlačítko si nechává svou barvu a bere si lesk: bílý
+   pruh shora, stín zdola. Je to táž dvojice jako u bílého materiálu,
+   jen kreslená přes barvu, takže se nemusí sázet druhá sada výplní pro
+   každý stav. Tuš na barvě se nemění, tedy ani měřený kontrast. */
+body.plochy .q-btn.plny:is(.akcent, .uspech, .varovani, .pozor),
+body.plochy .q-fab:is(.akcent, .uspech, .varovani, .pozor) {
+  background-image: var(--sk-lesk-barva);
+}
+/* ODZNAK LESK NEDOSTANE, a je to změřené. Značka je vysoká 20 bodů
+   a sazba v ní stojí 4 body od horní hrany, tedy uvnitř bodového pásma
+   lesku (viz --sk-lesk-barva v etalonu): bílá tuš na akcentu v ní
+   spadla ze 4,60:1 na 3,16:1. Hloubku jí nese stupeň 1, tedy stín
+   a zkosení po obvodu, a to se sazby netýká. */
+body.plochy .q-odznak > .znak {
+  background-image: none;
+  box-shadow: var(--sk-1) !important;
+}
+/* Obrysové, holé a tlumené tlačítko hloubku nemají a mít nemají: jsou
+   to textové akce, tedy odkaz s cílem dotyku, ne předmět. Doktrína to
+   říká u MUI variant text a outlined stejně. */
+body.plochy :is(.q-btn.obrys, .q-btn.holy, .q-btn.tlumeny, .q-btn.duch) {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .q-btn.obrys,
+body.plochy .q-btn.duch { border-color: var(--sk-hrana); }
+/* Skupina tlačítek: sousedé sdílejí hranu, takže mezi nimi nesmí stát
+   dva vrhy proti sobě. Vnitřní hrany nese vlasová linka skupiny. */
+body.plochy .q-skupina > .q-btn.plny + .q-btn.plny {
+  box-shadow: var(--sk-2), inset 1px 0 0 rgba(17, 24, 39, 0.14) !important;
+}
+
+/* ===== VRYP: PLOCHY ZAPUŠTĚNÉ DO MATERIÁLU =====
+
+   Pole, drážka voliče, dráha přepínače, dráha jezdce, dráha pruhu,
+   výřez kódu. Všechny mají jedno společné: obsah v nich LEŽÍ, nestojí
+   na nich. Světlo se proto obrací, stín jde dovnitř shora a ven zdola
+   jediným bodem, což je hrana, přes kterou by prst přejel.
+
+   POLE MÁ VRYP MÍSTO RÁMU, ale rám mu zůstává. Vstupní pole má
+   v knihovně border 1 bod a při zaostření 2 body akcentu; kdyby vryp
+   rám nahradil, ztratilo by pole stav zaostření, a to je informace,
+   ne ozdoba. Vryp leží pod rámem a mění se s ním jenom hloubka. */
+body.plochy .q-pole-vstup,
+body.plochy .q-vyber-vstup,
+body.plochy .q-kombo-vstup,
+body.plochy .q-tabs,
+body.plochy .q-segmenty,
+body.plochy .q-vypinac,
+body.plochy .q-jezdec-draha,
+body.plochy .q-pruh,
+body.plochy .q-kod {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+/* Zaškrtávátko a rádio jsou vryp taky, ale MĚLKÝ. Hluboký vryp se
+   v kruhu o dvaceti bodech sejde sám se sebou: horní třetina kruhu
+   klesla s plnou výplní na jas 0,74, tedy prázdné políčko vypadalo
+   zaškrtnuté. S mělkou výplní zůstává na 0,93 a recept stínu se
+   nemění, takže bráně nepřibývá další. */
+body.plochy .q-zatrzitko,
+body.plochy .q-radio {
+  background-image: var(--sk-vryp-mala);
+  box-shadow: var(--sk-v) !important;
+}
+/* Zapnutý přepínač, zaškrtnuté políčko a naplněný díl pruhu jsou
+   barva, ne materiál: barva JE ta zpráva. Berou si tedy lesk přes
+   barvu, tak jako plné tlačítko o oddíl výš. */
+body.plochy .q-vypinac[aria-checked="true"],
+body.plochy .q-zatrzitko[aria-checked="true"],
+body.plochy .q-zatrzitko[aria-checked="mixed"] {
+  background-color: var(--akcent);
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .q-pruh > .dil,
+body.plochy .q-jezdec-dil { background-image: var(--sk-lesk-barva); }
+/* Kód a útržek jsou text v důlku, takže rytina popisku by je rozmazala.
+   Vypíná se jmenovitě, protože jinak by ji zdědily po .lbl v etalonu. */
+body.plochy .q-kod,
+body.plochy .q-utrzek { text-shadow: none !important; }
+
+/* ===== STUPEŇ 3: PLOVOUCÍ CHROME =====
+   Nabídka, vyskočení, našeptávač, bublina, oznámení, výsuv, bočnice.
+   Leží NAD obrazovkou a musí to být poznat i na bílém: proto tři
+   vrstvy vrhu se záporným rozsahem, tedy stín, který se od prvku
+   odlepí a rozředí. */
+body.plochy .q-nabidka,
+body.plochy .q-vyskok,
+body.plochy .q-naseptavac .nalezy,
+body.plochy .q-kombo-plocha,
+body.plochy .q-bublina,
+body.plochy .q-toast,
+body.plochy .q-vysuv,
+body.plochy .q-bocnice,
+body.plochy .q-zasuvka {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-3) !important;
+}
+/* Oznámení má obrácený povrch (tuš ve Dni), takže bílý materiál by
+   z něj sebral to, čím se odlišuje od karty. Zůstává mu výplň a bere
+   si lesk přes barvu jako každý barevný předmět v tomhle režimu. */
+body.plochy .q-toast {
+  background-color: var(--ink);
+  background-image: var(--sk-lesk-barva);
+}
+
+/* ===== STUPEŇ 4: DIALOG A PLACHTA =====
+   Nejvyšší patro. Pod nimi leží stínítko přes celou obrazovku, takže
+   si vrh můžou dovolit nejdelší; dialog sám sedí v etalonu, protože
+   je zároveň plovoucím sklem. */
+body.plochy .q-plachta {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-4) !important;
+}
+
+/* ===== CO HLOUBKU NEDOSTANE, A PROČ =====
+
+   Položka seznamu, záložka, segment, řádek tabulky, krok osy, den
+   kalendáře, hvězda, drobky, odkaz. Všechno to leží NA ploše, která
+   hloubku už má, a druhá hloubka o bod výš by z jednoho lisovaného
+   kusu udělala dva slepené. Je to táž úvaha, kterou etalon vede
+   u řádku ve skupině.
+
+   Vypisuje se to jmenovitě a s !important, protože některé z nich
+   nesou stín z knihovny (jezdec záložek, segmenty) a bez tohohle
+   výčtu by jim zůstal recept ze skla, tedy sedmý recept navíc v bráně
+   kázně elevace. */
+body.plochy .q-polozka,
+body.plochy .q-tab,
+body.plochy .q-segment,
+body.plochy .q-den,
+body.plochy .q-hvezda,
+body.plochy .q-odkaz,
+body.plochy .q-drobky,
+body.plochy .q-delitko,
+body.plochy .q-osa-bod,
+body.plochy .q-jezdec-ryska,
+body.plochy .q-tabulka th,
+body.plochy .q-tabulka td { box-shadow: none !important; }
+/* Vybraný den kalendáře a vybraný segment jsou předmět, ne řádek:
+   je to jediná věc na obrazovce, na kterou se zrovna ukazuje. */
+body.plochy .q-den.dnes,
+body.plochy .q-den[aria-selected="true"],
+body.plochy .q-segment[aria-pressed="true"] {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}

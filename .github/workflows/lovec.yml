@@ -6,12 +6,13 @@
 # stránky, které psal někdo cizí, a kdyby měl zároveň token se zápisem do
 # repozitáře, stačilo by do popisu zakázky napsat pokyn. Proto se práce dělí:
 #
-#   volba  vybere poskytovatele  jen se podívá, jestli klíč je   bez práv
-#   sber   čte Hlídač státu      token k Hlídači                 bez zápisu
-#   posud  mluví s modelem       klíč k modelu                   bez zápisu
-#   brief  mluví s modelem       klíč k modelu a k hledání       bez zápisu
-#   pisar  mluví s modelem       klíč k modelu                   bez zápisu
-#   zapis  ověří a commitne      bez jediného klíče              právo zápisu
+#   volba      zjistí, co je po ruce      jen se podívá, jestli klíč je  bez práv
+#   sber       čte Hlídač státu           token k Hlídači                bez zápisu
+#   posud      mluví s modelem            klíč k modelu                  bez zápisu
+#   brief      mluví s modelem            klíč k modelu a k hledání      bez zápisu
+#   pisar      mluví s modelem            klíč k modelu                  bez zápisu
+#   bezmodelu  poskládá návrh aritmetikou bez jediného klíče             bez zápisu
+#   zapis      ověří a commitne           bez jediného klíče             právo zápisu
 #
 # Mezi pracemi se předává jen soubor přes artefakt. Do poslední práce se
 # nedostane ani surový text z webu, jen návrh, který musí projít schématem.
@@ -22,13 +23,39 @@
 # na svém stroji a stahuje si jen artefakt s návrhem, takže surová data
 # z Hlídače, ve kterých jsou i kontaktní osoby zakázek, u sebe vůbec nemá.
 # Kdyby psal texty ve stejné práci jako posudek, ležely by mu vedle.
+#
+# ============================================================
+# DVĚ VĚTVE, ZMĚNA Z 31. 8. 2026
+#
+# Do téhle změny stál celý běh na klíči k modelu: práce volba skončila
+# kódem 1, když nebylo nastavené ani OPENROUTER_API_KEY, ani
+# ANTHROPIC_API_KEY, a všech pět dalších prací se přeskočilo. Změřeno přes
+# GitHub API 31. 8. 2026: posledních 27 běhů skončilo stavem failure,
+# všechny na téhle jedné práci, poslední 21:27:20 UTC. Nálezy v appce
+# proto zůstaly z 23. 8., tedy osm dní staré.
+#
+# Sběr ale model nepotřebuje. Zdroje jsou veřejné a čtou se HTTP dotazem;
+# model přichází ke slovu až u posudku, briefingu a psaní. Bez klíče se
+# tedy nemá zahodit celý běh, má se zahodit ta jeho část, na kterou klíč
+# je. Od téhle změny běh chodí dvěma větvemi:
+#
+#   klíč JE      volba, sber, posud, brief, pisar, zapis   (jako dosud)
+#   klíč NENÍ    volba, sber, bezmodelu, zapis             (nálezy bez posudku)
+#
+# Obě větve končí u téhož zámku, tedy u overit.js v práci zapis. Bezmodelová
+# větev nesmí být volnější, jen kratší.
+# ============================================================
 
 name: Lovec
 
 on:
-  # Týdně, ne denně. Skutečné problémy firem nevznikají přes noc a denní
-  # kadence vyrobí stejné nálezy dokola za šestkrát vyšší cenu.
-  # Pondělí 4:17 UTC, tedy 6:17 našeho letního času.
+  # Cron je každé čtyři hodiny v sedmé minutě, tedy šestkrát denně. Návrh
+  # v docs/09-agent.md počítal s týdenní kadencí a psal to i sem, jenže
+  # výraz níž říká něco jiného a platí výraz, ne komentář. Nechává se, jak
+  # je: čerstvost souboru je to jediné, na čem Radaru záleží (appka ukazuje
+  # stáří nálezů a nad stropem je označí za staré), a bezmodelová větev
+  # nestojí nic. Kdo by chtěl zpátky týdenní kadenci, mění řádek pod tímhle
+  # odstavcem, ne odstavec.
   schedule:
     - cron: '7 */4 * * *'
   workflow_dispatch:
@@ -42,15 +69,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # První práce v běhu, a je schválně první. Bez klíče k modelu je celý
-  # Lovec k ničemu a nemá cenu kvůli tomu stahovat čtvrt gigabajtu registru
-  # ekonomických subjektů. Tahle práce trvá vteřiny a když klíč nikde není,
-  # skončí celý běh hned a s hláškou, ne za dvacet minut pádem uprostřed.
+  # První práce v běhu, a je schválně první. Zjišťuje jedinou věc: kterou
+  # z těch dvou větví se dneska pojede. Trvá vteřiny a nikdy nekončí chybou,
+  # protože chybějící klíč není porucha běhu, je to jeho režim.
   #
   # Obě tajemství jsou nepovinná a stačí jedno. Když je nastavené
   # OPENROUTER_API_KEY, jede se přes OpenRouter, protože o to David stál:
   # nechce platit Anthropicu za tokeny. Když je jen ANTHROPIC_API_KEY, jede
-  # se jako dosud.
+  # se jako dosud. Když není ani jedno, poskytovatel je zadny a jede se
+  # bezmodelová větev.
   #
   # Proč vlastní práce a ne podmínka u ostatních: tajemství se v GitHub
   # Actions nedají číst v podmínce "if" u práce ani u kroku, jsou vidět jen
@@ -66,6 +93,7 @@ jobs:
       contents: read
     outputs:
       poskytovatel: ${{ steps.vyber.outputs.poskytovatel }}
+      modely: ${{ steps.mapa.outputs.modely }}
     steps:
       - name: Vyber poskytovatele podle klíče, který je po ruce
         id: vyber
@@ -84,8 +112,12 @@ jobs:
             echo 'poskytovatel=anthropic' >> "$GITHUB_OUTPUT"
             echo 'Lovec jede přes Anthropic, tajemství ANTHROPIC_API_KEY je nastavené.'
           else
-            echo '::error title=Lovec nemá klíč k modelu::Nastav v repozitáři jedno ze dvou tajemství, OPENROUTER_API_KEY, nebo ANTHROPIC_API_KEY. Settings, Secrets and variables, Actions. Když jsou nastavená obě, použije se OpenRouter. Podrobnosti jsou v docs/13-prime-agent.md.'
-            exit 1
+            echo 'poskytovatel=zadny' >> "$GITHUB_OUTPUT"
+            # Varování, ne chyba. Běh pokračuje sběrem a bezmodelovou větví,
+            # takže nálezy v appce budou čerstvé, jen bez posudku a bez
+            # návrhů oslovení. Kdyby se tady skončilo kódem 1, jako se to
+            # dělo do 31. 8. 2026, zůstane appka na starých nálezech.
+            echo '::warning title=Lovec jede bez modelu::Není nastavené ani OPENROUTER_API_KEY, ani ANTHROPIC_API_KEY. Sběr a zápis proběhnou, nálezy budou čerstvé, ale bez posudku, briefingu a návrhů oslovení. Zapíná se v Settings, Secrets and variables, Actions. Návod je v docs/09-agent.md, oddíl Co musí David nastavit rukama.'
           fi
 
       # Druhá půlka té samé otázky. Klíč sám nestačí: Lovec si říká o modely
@@ -95,24 +127,42 @@ jobs:
       # registru ekonomických subjektů. Kontrola nesahá na síť ani na klíč,
       # jen porovná PRIME_MODEL_MAPA s tím, o co si moduly Lovce říkají.
       - uses: actions/checkout@v4
+        if: steps.vyber.outputs.poskytovatel != 'zadny'
         with:
           persist-credentials: false
 
       - uses: actions/setup-node@v4
+        if: steps.vyber.outputs.poskytovatel != 'zadny'
         with:
           node-version: '22'
 
+      # Neúspěch téhle kontroly UŽ NESHAZUJE BĚH, jen ho převede na
+      # bezmodelovou větev. Špatná mapa modelů je pořád chyba nastavení
+      # a je vidět jako varování, ale je to chyba té modelové poloviny:
+      # sběru ani zápisu do ní nic není a shodit je s sebou by znamenalo
+      # totéž, co dělal chybějící klíč do 31. 8. 2026.
       - name: Umí se jména modelů přeložit zvolenému poskytovateli
+        id: mapa
+        if: steps.vyber.outputs.poskytovatel != 'zadny'
         env:
           PRIME_PROVIDER: ${{ steps.vyber.outputs.poskytovatel }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
-        run: node lovec/mapa.js
+        run: |
+          if node lovec/mapa.js; then
+            echo 'modely=ano' >> "$GITHUB_OUTPUT"
+          else
+            echo 'modely=ne' >> "$GITHUB_OUTPUT"
+            echo '::warning title=Lovec neumí přeložit jména modelů::Klíč k modelu je nastavený, ale proměnná repozitáře PRIME_MODEL_MAPA nepřekládá jména, o která si Lovec říká. Běh pokračuje bez modelu, nálezy budou čerstvé, ale bez posudku. Doslovnou hodnotu k vložení má docs/09-agent.md, oddíl Co musí David nastavit rukama.'
+          fi
 
   sber:
     name: Sběr ze čtyř otevřených zdrojů
-    # Sběr sám o sobě klíč k modelu nepotřebuje, ale bez něj by nikdo
-    # nezpracoval, co nasbírá. Čekat pár vteřin na volbu je levnější než
-    # stáhnout stovky mebibajtů pro běh, který stejně skončí.
+    # Sběr běží VŽDYCKY, i bez klíče k modelu. Do 31. 8. 2026 tu stálo, že
+    # bez klíče nemá cenu stahovat čtvrt gigabajtu registru ekonomických
+    # subjektů, protože nikdo nezpracuje, co se nasbírá. To přestalo platit
+    # ve chvíli, kdy zpracovat sběr umí i bezmodelová větev. Vazba na volbu
+    # zůstává jen kvůli pořadí: ať je v logu nahoře vidět, kterou větví se
+    # jede, dřív než se něco stáhne.
     needs: volba
     runs-on: ubuntu-latest
     # Zdroje jsou čtyři a jeden z nich je CSV registru ekonomických subjektů,
@@ -143,6 +193,20 @@ jobs:
           restore-keys: |
             lovec-zdroje-
 
+      # Druhé tajemství, na které Lovec stojí, a je jiné než klíč k modelu:
+      # bez HLIDAče nejsou zakázky vůbec, takže tady se opravdu nemá co
+      # sbírat a běh nemá jak pokračovat. Hláška je tu proto, aby se ten
+      # rozdíl poznal z anotace, ne až z výpisu uvnitř skriptu.
+      - name: Je po ruce token k Hlídači státu
+        env:
+          HLIDAC_TOKEN: ${{ secrets.HLIDAC_TOKEN }}
+        run: |
+          if [ -z "${HLIDAC_TOKEN}" ]; then
+            echo '::error title=Lovec nemá token k Hlídači státu::Nastav tajemství HLIDAC_TOKEN v Settings, Secrets and variables, Actions. Bez něj nejsou zakázky a běh nemá co sbírat. Token je zdarma, viz docs/09-agent.md, oddíl Co musí David nastavit rukama.'
+            exit 1
+          fi
+          echo 'Token k Hlídači státu je nastavený.'
+
       - name: Přečti veřejné zakázky
         env:
           HLIDAC_TOKEN: ${{ secrets.HLIDAC_TOKEN }}
@@ -157,11 +221,23 @@ jobs:
           # tam neleží dlouho.
           retention-days: 3
 
+  # ============================================================
+  # MODELOVÁ VĚTEV. Tři práce, všechny podmíněné tím, že je klíč po ruce
+  # A že se jména modelů dají přeložit. Když jedna z těch dvou podmínek
+  # neplatí, přeskočí se všechny tři a místo nich jede bezmodelu níž.
+  # ============================================================
+
   posud:
     name: Posudek modelem
     needs: [volba, sber]
+    if: needs.volba.outputs.poskytovatel != 'zadny' && needs.volba.outputs.modely == 'ano'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Třicet minut, ne dvacet. Od 31. 8. 2026 umí mozek.js opakovat dotaz
+    # odmítnutý kvůli limitu (HTTP 429) a čeká u toho 20 sekund místo pěti,
+    # nejvýš dvakrát navíc. U bezplatné hladiny OpenRouteru je 429 běžný
+    # stav, ne výjimka, takže se ta čekání sčítají: nejhorší případ je asi
+    # 40 sekund navíc na jeden dotaz.
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -306,8 +382,14 @@ jobs:
   pisar:
     name: Návrhy oslovení
     needs: [volba, posud, brief]
+    # Spadlý briefing nesmí zastavit psaní. Brief je vylepšení textů, ne
+    # podmínka: pisar.js si ho stahuje krokem s continue-on-error a bez něj
+    # píše dál. Do 31. 8. 2026 to platilo jen pro chybějící soubor, ne pro
+    # spadlou práci, takže selhání briefingu přeskočilo pisaře a s ním
+    # i zápis, a běh skončil bez jediného nálezu, i když posudek byl hotový.
+    if: always() && needs.posud.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -377,9 +459,53 @@ jobs:
           path: lovec/data/osloveni.json
           retention-days: 7
 
+  # ============================================================
+  # BEZMODELOVÁ VĚTEV. Jedna práce místo tří, žádný klíč, žádná síť
+  # kromě checkoutu. Poskládá návrh z toho, co propustila aritmetika
+  # v posud.js, tedy CPV 72, cena 25 000 až 2 000 000 a nepropadlá lhůta.
+  # Nálezy odsud nemají posudek, briefing ani návrhy oslovení a věta
+  # u každého z nich to říká nahlas.
+  # ============================================================
+  bezmodelu:
+    name: Návrh bez modelu
+    needs: [volba, sber]
+    if: always() && needs.sber.result == 'success' && (needs.volba.outputs.poskytovatel == 'zadny' || needs.volba.outputs.modely != 'ano')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Bez jediného klíče a bez práva zápisu. Tahle práce nemluví s ničím
+    # venku, jen počítá nad souborem z artefaktu.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lovec-surove
+          path: lovec/data
+
+      - name: Poskládej návrh aritmetikou
+        run: node lovec/bezmodelu.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lovec-bezmodelu
+          path: lovec/data/navrh.json
+          retention-days: 7
+
   zapis:
     name: Ověření a zápis
-    needs: pisar
+    # Obě větve končí tady. Podmínka je schválně "aspoň jedna dopadla",
+    # ne "obě": jedna z těch dvou prací se v každém běhu přeskočí, a bez
+    # always() by přeskočená práce v needs přeskočila i zápis.
+    needs: [pisar, bezmodelu]
+    if: always() && (needs.pisar.result == 'success' || needs.bezmodelu.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Jediná práce s právem zápisu. Nemá HLIDAC_TOKEN ani klíč k modelu
@@ -393,20 +519,51 @@ jobs:
         with:
           node-version: '22'
 
+      # Dvě stažení, z nichž právě jedno uspěje. Které, to říká větev výš,
+      # a zjišťovat to znovu podmínkou by znamenalo mít tu podmínku
+      # v souboru dvakrát.
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: lovec-osloveni
           path: lovec/data
 
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lovec-bezmodelu
+          path: lovec/data
+
+      # Modelová větev má přednost, když jsou náhodou oba soubory po ruce:
+      # nález s posudkem a s návrhy oslovení je vždycky lepší než nález
+      # bez nich. Když není ani jeden, končí se chybou: sem se běh dostane
+      # jen tehdy, když jedna z větví dopadla, takže chybějící soubor
+      # znamená rozbitý artefakt, ne prázdný týden.
+      - name: Který soubor se zapíše
+        id: soubor
+        run: |
+          set -euo pipefail
+          if [ -f lovec/data/osloveni.json ]; then
+            echo 'cesta=lovec/data/osloveni.json' >> "$GITHUB_OUTPUT"
+            echo 'Zapisuje se návrh z modelové větve, tedy i s návrhy oslovení.'
+          elif [ -f lovec/data/navrh.json ]; then
+            echo 'cesta=lovec/data/navrh.json' >> "$GITHUB_OUTPUT"
+            echo '::warning title=Lovec zapisuje nálezy bez posudku::Zapisuje se návrh z bezmodelové větve. Nálezy jsou čerstvé, ale nikdo je neposoudil a nemají návrhy oslovení. Zapíná se tajemstvím OPENROUTER_API_KEY, viz docs/09-agent.md.'
+          else
+            echo '::error title=Lovec nemá co zapsat::Ani jedna z větví nedodala soubor s návrhem. Podívej se do artefaktů běhu.'
+            exit 1
+          fi
+
       # Ověření je samostatný krok, i když si ho zapis.js dělá znovu.
       # Když spadne tenhle, je z běhu hned vidět, že vinu nese návrh,
       # a ne zápis. Cesta se předává schválně: výchozí je navrh.json,
-      # tedy soubor bez návrhů oslovení, a ten se sem už nedostane.
+      # tedy soubor bez návrhů oslovení, a ten se sem dostane jen
+      # bezmodelovou větví.
       - name: Ověřit návrh proti schématu
-        run: node lovec/overit.js lovec/data/osloveni.json
+        run: node lovec/overit.js ${{ steps.soubor.outputs.cesta }}
 
       - name: Zapsat nalezy.json
-        run: node lovec/zapis.js lovec/data/osloveni.json
+        run: node lovec/zapis.js ${{ steps.soubor.outputs.cesta }}
 
       - name: Commitnout, když se něco změnilo
         run: |

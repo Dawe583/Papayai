@@ -1077,3 +1077,42 @@
    kreslí text s třídou kon-cifra; bylo to tedy zbytečné pravidlo, které
    příštího čtenáře pošle špatným směrem, přesně ten druh mrtvého zápisu,
    který popisuje docs/28-main-dodelani.md v oddílu 3.3. Odešlo celé. */
+
+/* ============================================================
+   SKEUOMORFNÍ REŽIM, KRESBA DAT. body.plochy
+
+   Tokeny a žebřík drží preview/etalon.css (oddíl DRUHÝ VZHLED).
+
+   PRAVIDLO PRO GRAF JE PŘÍSNĚJŠÍ NEŽ PRO ZBYTEK APPKY: kresba dat
+   hloubku NEDOSTÁVÁ. Sloupec se stínem je sloupec, jehož výška se dá
+   přečíst dvakrát, jednou z kresby a jednou ze stínu, a druhé čtení
+   lže o pár bodů. Doktrína to má u grafů napsané jinými slovy (kresba
+   je plná tuš), tady se jen dodržuje i v materiálu, který hloubku
+   nabízí všude jinde.
+
+   Hloubku proto berou jenom dvě věci kolem grafu: PLOCHA, na které
+   graf leží, a BUBLINA, která nad ním plave. Obojí je nádoba, ne data.
+   ============================================================ */
+
+/* Bublina nad datovým bodem je plovoucí chrome, tedy stupeň 3. Ve skle
+   nese --e-8, tedy recept MUI Menu a Popover; ve skeuomorfním režimu
+   týž stupeň žebříku, jen z jiného materiálu. Bez tohohle řádku by jí
+   pohyb.css stín sebral a bublina by na kresbě ležela bez hrany. */
+body.plochy .graf .bublina {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-3) !important;
+}
+
+/* Sloupce, čáry, dílky a jejich základna zůstávají plochou tuší.
+   Vypisuje se to jmenovitě, ne mlčením: bez tohohle výčtu by se sloupce
+   svezly s obecným pravidlem pro předměty a graf by dostal hloubku,
+   kterou tenhle oddíl zakazuje. */
+body.plochy .graf .bars i,
+body.plochy .graf .bars .bar,
+body.plochy .graf .bars::after,
+body.plochy .graf .spark,
+body.plochy .graf .kresba {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}

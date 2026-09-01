@@ -562,8 +562,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'prihStavServeru', false);
       ukaz(el, 'prvniSrovnani', false);
       pis(el, 'prihStav', 'Unavailable');
-      pis(el, 'prihVeta', 'This build of the app cannot sign in. ' +
-        'Data stays in the device and everything else works.');
+      // OD VLNY 13 UŽ NENÍ PRAVDA ANI JEDNA PŮLKA TÉ VĚTY. Data v
+      // přístroji nezůstávají (uloz() v data.js zapisuje jen vzhled
+      // a příznak úvodu) a bez přihlášení není ani databáze, takže žijí
+      // jen v paměti okna a se zavřením karty jsou pryč. Sestavení bez
+      // vrstvy databáze je vývojářský stav, ne provozní, a věta to má
+      // říct rovnou.
+      pis(el, 'prihVeta', 'This build of the app has no database layer. ' +
+        'Nothing you type here is kept once the tab closes.');
       hlas(el, 'prihChyba', '');
       return;
     }
@@ -624,8 +630,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nabidni.obnova = true;
       kresliPomoc(el);
     } else if (u.duvod() === 'vyprsela') {
+      // Táž oprava jako o kus výš: v přístroji nezůstalo nic, protože
+      // od vlny 13 v něm data nejsou. Co drží dál, je databáze.
       pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
-        'Sign in again, the data in the device stayed.');
+        'Sign in again, the data in the database stayed.');
     } else {
       pis(el, 'prihVeta', 'Sign in with an e-mail or a nickname.');
     }

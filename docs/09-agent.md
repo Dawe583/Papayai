@@ -144,6 +144,102 @@ užití.
 
 # Agent A, Lovec
 
+## Co musí David nastavit rukama
+
+Tenhle oddíl je jediné místo v repozitáři, kde se dá Lovec zapnout. Nic
+z toho nejde udělat kódem: tajemství nastavuje majitel repozitáře a klíč do
+repozitáře nepatří. **Do dokumentace patří jméno tajemství, nikdy jeho
+hodnota.**
+
+**Stav k 31. 8. 2026, změřeno přes GitHub API.** Posledních 27 běhů Lovce
+skončilo stavem `failure`, poslední 21:27:20 UTC. Všechny na téže práci,
+"Který poskytovatel modelu", která končila za dvě vteřiny, protože
+v repozitáři není nastavené ani `OPENROUTER_API_KEY`, ani
+`ANTHROPIC_API_KEY`. Nálezy v appce proto zůstaly z 23. 8.
+
+Od téhle změny **chybějící klíč běh neshodí**: sběr a zápis proběhnou
+i bez modelu a nálezy do appky dojdou čerstvé, jen bez posudku, briefingu
+a návrhů oslovení (`lovec/bezmodelu.js`). Zapnout model je pořád lepší,
+protože bez něj se nálezy netřídí, a "dodávka serverového hardwaru" tak
+propluje až na obrazovku.
+
+Kde se to nastavuje: **Settings, Secrets and variables, Actions.** Tajemství
+jsou na kartě *Secrets*, proměnné na kartě *Variables*. Jsou to dvě různé
+karty a plete se to.
+
+### Tajemství
+
+| Jméno | Karta | Povinné | Co zapne |
+| --- | --- | --- | --- |
+| `HLIDAC_TOKEN` | Secrets | **ano** | Zakázky. Bez něj běh nemá co sbírat a práce sběr skončí chybou s hláškou. Token je zdarma na hlidacstatu.cz. |
+| `OPENROUTER_API_KEY` | Secrets | ne | Posudek, briefing a návrhy oslovení přes OpenRouter. Když je nastavené, má přednost před Anthropicem. |
+| `ANTHROPIC_API_KEY` | Secrets | ne | Totéž přes Anthropic. Stačí jedno z těch dvou. |
+| `SERPER_API_KEY` | Secrets | ne | Dohledání veřejných faktů v briefingu a hledání na soukromých portálech. Bez něj se obojí přeskočí a nic nespadne. |
+
+### Proměnná PRIME_MODEL_MAPA, dvě cesty
+
+Klíč sám nestačí. Lovec si říká o modely jmény z ceníku Anthropicu
+(`claude-haiku-4-5-20251001` na třídění, `claude-opus-5` na posudek,
+briefing a psaní) a OpenRouteru se ta jména musí přeložit. Překlad drží
+proměnná `PRIME_MODEL_MAPA` na kartě *Variables*. Zkontrolovat se dá
+kdykoli a bez sítě: `node lovec/mapa.js`.
+
+**Cesta první, placená.** Potřebuje kredit na účtu OpenRouteru. Do
+`PRIME_MODEL_MAPA` patří doslova tohle:
+
+```
+claude-haiku-4-5-20251001=anthropic/claude-haiku-4.5,claude-opus-5=anthropic/claude-opus-5
+```
+
+Ověřeno 31. 8. 2026: `node lovec/mapa.js` s touhle hodnotou vypíše
+"Překlad jmen modelů je v pořádku" a obě jména na OpenRouteru existují.
+
+**Cesta druhá, bezplatná.** Bez kreditu na placené modely nedosáhneš:
+klíč sice platí (`GET /api/v1/key` vrátil 200), ale má `is_free_tier:
+true` a nulový kredit, takže by běh spadl na chybě poskytovatele, i kdyby
+se jména přeložila. Modelů zdarma je na OpenRouteru 21. Z otestovaných
+tří vyšel nejlíp `minimax/minimax-m3:free`: vrátil čistý JSON, kontext
+1 048 576. `nvidia/nemotron-3-super-120b-a12b:free` odpověděl taky, ale
+do obsahu si pustil vlastní úvahu, takže se z něj strojově čtený JSON
+tahá hůř. `google/gemma-4-31b-it:free` odmítl s HTTP 429.
+
+Do `PRIME_MODEL_MAPA` pak patří doslova tohle:
+
+```
+claude-haiku-4-5-20251001=minimax/minimax-m3:free,claude-opus-5=minimax/minimax-m3:free
+```
+
+a do `PRIME_MODEL` na téže kartě doslova tohle:
+
+```
+minimax/minimax-m3:free
+```
+
+**Poctivé varování k bezplatné cestě, ne poznámka pod čarou.** Modely
+zdarma mají strop dotazů na minutu i na den a Lovec jich v jednom běhu
+dělá desítky: posudek jede po dávkách po dvaceti zakázkách a k tomu
+přidává briefing a psaní jeden dotaz na nález. **Odmítnutí HTTP 429 je
+u nich běžný stav, ne výjimka.** `lovec/mozek.js` na ně od 31. 8. 2026
+čeká 20 sekund a zkusí to nejvýš pětkrát, což pokryje minutové okno;
+denní strop nepokryje nic a běh pak skončí bez posudku. Bezmodelová
+větev to zachytí a nálezy stejně zapíše. Druhá věc: posudek od modelu
+zdarma bude horší než od Opuse, a posudek je přesně to, co má držet práh
+"deset nálezů týdně je selhání".
+
+**Ani jedno není potřeba k tomu, aby Radar žil.** Bez klíče jde běh
+druhou větví (`volba`, `sber`, `bezmodelu`, `zapis`) a nálezy jsou
+čerstvé, jen nesetříděné. Věta u každého takového nálezu to říká rovnou.
+
+### Jak se pozná, že to zabralo
+
+1. V Actions doběhne běh Lovec zeleně a v jeho grafu je vidět práce
+   `Posudek modelem` místo `Návrh bez modelu`.
+2. V repozitáři přibude commit "Lovec: nálezy z ...", který mění
+   `nalezy.json`.
+3. Na Radaru zmizí věta o stáří a nálezy nemají štítek *stale*.
+
+---
+
 ## Kde běží a proč tam
 
 **GitHub Actions se `schedule`, ne Vercel Cron.** Vercel Hobby má strop
@@ -202,6 +298,29 @@ Tok je **jednosměrný dovnitř**. Z appky neodejde ani bajt, takže zásada
 3. **Nález nikdy nezvoní.** Notifikace jsou tři a nález mezi ně nepatří.
    Když soubor není nebo je appka offline, obrazovka se chová, jako by nálezy
    nebyly.
+
+### Stáří souboru, změna z 31. 8. 2026
+
+Appka měla na stáří jednu mez, třicet dní, a starší soubor mlčky
+zahodila. Prázdný Radar pak tvrdil "nic se neblíží" i tehdy, když se
+venku měsíc neběželo, a to jsou dva úplně jiné stavy. Meze jsou nově dvě,
+obě v `preview/app.js`:
+
+| Stáří | Co appka udělá |
+| --- | --- |
+| do 30 dní (`ZVENKU_STARI`) | kreslí nálezy jako dosud |
+| 30 až 90 dní | kreslí je dál, nad seznamem hlásí, kdy Lovec naposledy běžel, a každá karta nese štítek *stale* |
+| nad 90 dní (`ZVENKU_ARCHIV`) | nálezy nekreslí, ale **datum souboru drží** a obrazovka řekne, jak je starý |
+
+Třicítka se schválně nezvedla. Lovec běží každé čtyři hodiny, tedy
+šestkrát denně, takže třicet dní je asi sto osmdesát vynechaných běhů za
+sebou a to je pořád správná hranice důvěry. Zvednout ji by jen posunulo
+okamžik, kdy obrazovka začne lhát. Změnilo se chování, ne číslo.
+
+Prázdný Radar navíc říká, KTERÝ ze čtyř důvodů to je (Lovec neběžel,
+telefon je offline, soubor je za archivem, Lovec doběhl a nic nenašel),
+a když je co dělat, i co s tím. Kreslí to `vetaPrazdna()`
+v `preview/moduly/90-radar.js`.
 
 ## Bezpečnost, ta nejvážnější věc
 

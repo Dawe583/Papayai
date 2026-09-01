@@ -980,6 +980,67 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radek('Monthly', '<span class="tab">' + cislo(mesicne) + '</span>');
   }
 
+  /** Komu se má volat kvůli penězům.
+
+      PROČ TO STOJÍ V KARTOTÉCE A NE V CASH. Cash zná jedno číslo, tedy
+      kolik je po lhůtě celkem (D.penize().poSplatnosti), a to je pravda
+      o účtu. Vymáhá se ale u lidí, ne u čísla, a jméno k té částce se do
+      dneška dalo zjistit jedině tak, že se otevřela karta klienta po
+      kartě a v každé se přečetl řádek Of that overdue. U pěti karet je
+      to pět otevření kvůli jednomu telefonátu.
+
+      CO JE PO LHŮTĚ. Faktura vystavená, nezaplacená a se splatností před
+      dneškem. Je to táž podmínka, jakou počítá D.penize(), a součtový
+      řádek si odtamtud to číslo rovnou bere, aby v appce zůstala jediná
+      definice zpoždění: kdyby se sem opsala, rozejde se s Cash v den,
+      kdy někdo jednu ze dvou opraví.
+
+      ŘADÍ SE PODLE DNÍ, NE PODLE ČÁSTKY. Nejstarší dluh je ten, který se
+      nejhůř vymáhá, a to je informace, kterou částka nenese: deset tisíc
+      po týdnu je jiná práce než deset tisíc po půl roce.
+
+      ŘÁDEK VEDE NA KARTU KLIENTA, tedy tam, kde je e-mail a historie.
+      Bez toho by to byl seznam ke koukání, ne k práci. */
+  function bokPoLhute() {
+    var komu = {};
+    D.db.zakazky.forEach(function (z) { komu[z.id] = z.klient || ''; });
+
+    var dluhy = {};
+    D.db.platby.forEach(function (x) {
+      if (!x || x.zaplaceno || !x.vystaveno || !x.splatnost) return;
+      var opozdeni = Math.round((D.dnes() - D.zDne(x.splatnost)) / D.DEN);
+      if (opozdeni <= 0) return;
+      var id = komu[x.zakazka] || '';
+      if (!dluhy[id]) dluhy[id] = { id: id, castka: 0, dnu: 0 };
+      dluhy[id].castka += x.castka || 0;
+      if (opozdeni > dluhy[id].dnu) dluhy[id].dnu = opozdeni;
+    });
+
+    var seznam = Object.keys(dluhy).map(function (id) { return dluhy[id]; })
+      .sort(function (a, b) { return b.dnu - a.dnu; });
+    if (!seznam.length) return radek('<span class="muted">Nobody is late</span>', '');
+
+    var kod = seznam.slice(0, BOK_STROP).map(function (x) {
+      // Faktura po smazané kartě klienta zůstává v datech s prázdným
+      // klientem (viz provedSmazani výš). Beze jména by to byl řádek,
+      // který nikam nevede, tak se pojmenuje tím, co o něm platí.
+      var k = x.id ? D.klient(x.id) : null;
+      var jmeno = k ? kratce(k.jmeno) : 'No client';
+      return radek(esc(jmeno + ', ' + D.dnu(x.dnu)),
+        '<span class="tab">' + cislo(x.castka) + '</span>',
+        k ? ' data-go="klient" data-id="' + esc(k.id) + '"' : '');
+    }).join('');
+
+    // Součet je z Cash, ne odsud, viz hlavička. Když se jména nevešla
+    // všechna, řekne to popisek: jinak by součet vypadal jako chyba
+    // sčítání tří řádků nad ním.
+    var celkem = D.penize().poSplatnosti;
+    var popis = seznam.length > BOK_STROP
+      ? 'Overdue total, ' + D.kusy(seznam.length, 'client')
+      : 'Overdue total';
+    return kod + radek(esc(popis), '<span class="tab">' + cislo(celkem) + '</span>');
+  }
+
   /** Kolik znaků jména se vejde do hodnoty vpravo. Delší se ustřihne
       výpustkou, stejně jako nadpis nálezu v boku Radaru: zalomený řádek
       by z hodnoty udělal druhý sloupec. */
@@ -1066,6 +1127,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'A card appears with the first job. You can add one here too.',
         'klienti', ASCII_SCHODY));
 
+      slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
       slozeni(p(el, 'clPece'), bokPece());
@@ -1618,14 +1680,74 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (v.stav === 'odmítnutá') { zeptejSeNaDuvod(id); return; }
         posunNabidku(id, v.stav);
         Z.cvak(v.stav === 'přijatá' ? 'cedule' : 'kov');
-        rekni(v.stav === 'přijatá' ? 'Accepted, ' + kc(n.cena) : 'Clock starts today');
+        // Po přijetí se rovnou říká, kudy z ní vede práce. Plocha na to
+        // hned nevyskočí: člověk zapisuje odpověď klienta, ne zakládá
+        // zakázku, a druhá plocha za první je přepadení. Věta v hlášce
+        // stačí, protože ťuknutí na tentýž řádek je o vteřinu dál.
+        rekni(v.stav === 'přijatá'
+          ? 'Accepted, ' + kc(n.cena) + '. Tap it again to start the job.'
+          : 'Clock starts today');
       });
       return;
     }
 
-    rekni(n.stav === 'přijatá'
-      ? 'Accepted, ' + kc(n.cena)
-      : 'Rejected' + (n.duvod ? ', ' + n.duvod : ', no reason'));
+    if (n.stav === 'přijatá') { tukniNaPrijatou(n); return; }
+    rekni('Rejected' + (n.duvod ? ', ' + n.duvod : ', no reason'));
+  }
+
+  // ============================================================
+  // Z PŘIJATÉ NABÍDKY SE DĚLÁ ZAKÁZKA
+  //
+  // Přijatá nabídka byla do dneška slepá ulička: ťuknutí na ni řeklo
+  // "Accepted, 48 000 Kč" a nic víc, protože uzavřený stav se nemá kam
+  // posunout. Práce z ní přitom vzniká pokaždé, a vznikala rukou: Jobs,
+  // New job, vypsat jméno klienta, vypsat cenu z nabídky. Dva údaje,
+  // které appka zná, se opisovaly z jedné obrazovky na druhou, a cena
+  // je zrovna to, co se opsat splete.
+  //
+  // FORMULÁŘ, NE ZALOŽENÍ. Vyplní se klient a cena a otevře se Nová
+  // zakázka. Zbytek ví jen člověk: co se vlastně dodává, do kdy a jaký
+  // druh práce to je. Nabídka nese cenu, ne zadání.
+  //
+  // PTÁ SE, NEDĚLÁ TO SAMO. Ťuknutí na přijatou nabídku dělalo do
+  // dneška jedinou věc, tedy hlášku, a kdyby místo ní rovnou skočilo
+  // na formulář, byl by z neškodného ťuknutí přesun na jinou obrazovku.
+  // Vysunutá plocha s dvěma volbami je táž součástka, kterou se v tomhle
+  // modulu ptá i mazání karty.
+  //
+  // CIZÍ MODUL SE VOLÁ PŘES JEDINÉ VEŘEJNÉ JMÉNO. Formulář patří
+  // 10-cas.js a smlouva je window.Etalon.formular.novaZakazka, viz
+  // hlavička u ní. Když by tam ta funkce nebyla (soubor se nenačetl),
+  // řekne se to a nic se nestane: tichý neúspěch vypadá jako rozbité
+  // tlačítko.
+  // ============================================================
+
+  function zakazkaZNabidky(n) {
+    var f = window.Etalon.formular;
+    var jmeno = D.jmenoKlienta(n.klient);
+    if (!f || !f.novaZakazka) { rekni('Add it from Jobs, New job'); return; }
+    f.novaZakazka({
+      popis: 'the proposal for ' + jmeno,
+      klient: jmeno,
+      cena: n.cena || 0,
+      // Nabídku posílal někdo konkrétní a tu práci obvykle dělá on;
+      // undefined by na formuláři znamenalo nevybráno, ne Anyone.
+      kdo: n.kdo === undefined ? null : n.kdo
+    });
+    Z.cvak('kov');
+  }
+
+  function tukniNaPrijatou(n) {
+    var a = A();
+    if (!a) return;
+    var jmeno = D.jmenoKlienta(n.klient) || 'proposal';
+    a.vyber('Accepted, ' + esc(kc(n.cena)), [
+      { nadpis: 'Start the job',
+        pod: esc('for ' + jmeno + ', price filled in'), zaloz: true },
+      { nadpis: 'Just looking', pod: 'nothing happens', zaloz: false }
+    ], function (v) {
+      if (v.zaloz) zakazkaZNabidky(n);
+    });
   }
 
   /** Jeden důvod odmítnutí. Po dvaceti nabídkách je to to nejcennější

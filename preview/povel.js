@@ -175,6 +175,34 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var KLIC_CETNOST = 'etalon-povel';
+
+  /* NA DISK JDE OTISK KLÍČE, NE KLÍČ. Nalezeno měřením ve vlně 14:
+     povel u zakázky se jmenuje 'zakazka:' + id a u klienta
+     'klient:' + id, takže v localStorage trvale leželo IDENTIFIKÁTOR
+     skutečného záznamu. A protože novaId() skládá id z
+     Date.now().toString(36), nesl s sebou i čas, kdy ta zakázka
+     vznikla. Doslovný výpis po třech ťuknutích:
+
+       etalon-povel  {"zakazka:zmthv4pe4826":1}
+
+     Obsah to není, ale slib vlny 13 zní "nic z dat se neukládá na
+     přístroj" a datum založení zakázky je údaj o datech. Obrazovka
+     Privacy navíc ten klíč popisuje jako "how often each command is
+     used", což platí o hodnotě, ne o klíči.
+
+     Otisk je prostý součet přes znaky (varianta djb2), ne kryptografie:
+     nemá tajit, má zrušit čitelnost a možnost přiřadit řádek k záznamu.
+     Řazení palety na tom nic neztratí, protože se porovnávají čísla,
+     ne jména. Kolize dvou povelů na týž otisk by znamenala, že se dva
+     řádky palety řadí společně; při délce klíče kolem dvaceti znaků
+     a řádově stovkách povelů je to zanedbatelné vedle toho, co se tím
+     přestalo ukládat. */
+  function otiskKlice(klic) {
+    var h = 5381;
+    for (var i = 0; i < klic.length; i++) h = ((h * 33) ^ klic.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
   var cetnost = (function () {
     try {
       var s = localStorage.getItem(KLIC_CETNOST);
@@ -183,9 +211,16 @@ window.Etalon = window.Etalon || {};
     } catch (e) { return {}; }
   })();
 
+  /** Kolikrát se povel použil. Čte se přes otisk, aby se čtení a zápis
+      nemohly rozejít na tvaru klíče. */
+  function kolikrat(klic) {
+    return klic ? (cetnost[otiskKlice(klic)] || 0) : 0;
+  }
+
   function zapisCetnost(klic) {
     if (!klic) return;
-    cetnost[klic] = (cetnost[klic] || 0) + 1;
+    var o = otiskKlice(klic);
+    cetnost[o] = (cetnost[o] || 0) + 1;
     try { localStorage.setItem(KLIC_CETNOST, JSON.stringify(cetnost)); } catch (e) {}
   }
 
@@ -358,12 +393,163 @@ window.Etalon = window.Etalon || {};
     return out;
   }
 
+  // ============================================================
+  // SKUPINA DO, TEDY POVELY, KTERÉ NĚCO UDĚLAJÍ
+  //
+  // Do téhle chvíle uměla paleta jedinou věc: přenést se jinam. To je
+  // hodně na appku o osmnácti modulech, ale je to pořád jen rejstřík,
+  // a věci, které se dělají KAŽDÝ DEN, se pak stejně doťukávaly prstem
+  // přes dvě obrazovky: otevřít Jobs, najít zakázku, otevřít ji,
+  // zmáčknout Invoice.
+  //
+  // Skupina Do proto nese slovesa. Čtyři jsou stálé (založit zakázku,
+  // kartu, nabídku, slib), zbytek vyrábějí data: fakturovat se nabízí
+  // u zakázky, ze které JE co fakturovat, posunout fáze u té, která má
+  // kam, odškrtnout u slibu, který ještě visí. Povel, který by neudělal
+  // nic, se v seznamu neobjeví.
+  //
+  // CO SE DO SKUPINY NEDOSTALO A PROČ. Nic nevratného. Smazat zakázku
+  // ani kartu klienta paleta neumí a umět nemá: obojí se v appce ptá
+  // dialogem nebo vysunutou plochou (10-cas.js, 40-obchod.js), a povel,
+  // který se potvrzuje Enterem v seznamu, kde se o řádek výš zrovna
+  // něco vybíralo, je jediný způsob, jak o data přijít omylem. Posun
+  // fáze a odškrtnutí slibu se do skupiny dostaly právě proto, že se
+  // obojí dá týmž povelem vrátit.
+  //
+  // POSUN FÁZE KONČÍ U PŘEDÁNÍ. Dál rozhodují peníze, ne klávesnice:
+  // do fáze paid se zakázka dostane vystavením a zaplacením faktury
+  // (D.fakturuj a Cash), takže by povel Move to paid tvrdil, že přišly
+  // peníze, které nepřišly.
+  // ============================================================
+
+  /** Otevřít obrazovku a zmáčknout na ní tlačítko. Týž postup, jakým
+      spouští úkony zdrojUkonu() výš: povel nezná vnitřek cizího modulu,
+      jen ťukne na to, na co by ťukl prst. Skočí se vždycky, i když už
+      na obrazovce stojíme: obsluhu tlačítka nasazuje rám při prvním
+      vstupu, takže na nikdy nenavštívené obrazovce by ťuk spadl do
+      prázdna. */
+  function jdiATukni(kam, selektor) {
+    jdi(kam);
+    var v = document.querySelector('.view[data-view="' + kam + '"]');
+    var b = v ? v.querySelector(selektor) : null;
+    if (b) b.click();
+  }
+
+  /** Založit něco. Čtyři stálé povely, u kterých se nic nepočítá.
+      Nová zakázka jde přes vlastní obrazovku, zbylé tři přes tlačítko
+      na té své, protože se zakládají vysunutou plochou nebo dialogem
+      a ten patří modulu, ne paletě. */
+  function zdrojZakladani() {
+    return [
+      { klic: 'do:nova-zakazka', skupina: 'Do', nazev: 'New job',
+        pod: 'blank form', alias: ['create', 'add', 'zakazka'],
+        spust: function () { jdi('nova'); } },
+      { klic: 'do:novy-klient', skupina: 'Do', nazev: 'New client',
+        pod: 'card in the book', alias: ['create', 'add', 'klient'],
+        spust: function () { jdiATukni('klienti', '[data-akce="novy"]'); } },
+      { klic: 'do:nova-nabidka', skupina: 'Do', nazev: 'Log a proposal',
+        pod: 'what went out and for how much', alias: ['create', 'nabidka', 'offer'],
+        spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
+      { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
+        pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
+        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }
+    ];
+  }
+
+  /** Vystavit fakturu. Jen u zakázek, ze kterých JE co vystavit, tedy
+      tam, kde D.kFakturaci() vrací víc než nulu; ta funkce už v sobě
+      má i fázovou bránu (dřív než po předání se nefakturuje) a odečet
+      toho, co je vystavené. Kolik to je, stojí v podřádku: bez částky
+      by se povely od sebe lišily jen číslem zakázky. */
+  function zdrojFakturaci() {
+    var d = D();
+    if (!d || !d.db || !d.db.zakazky) return [];
+    var out = [];
+    d.db.zakazky.forEach(function (z) {
+      var zbyva = d.kFakturaci(z);
+      if (zbyva <= 0) return;
+      var klient = d.jmenoKlienta(z.klient);
+      out.push({
+        klic: 'do:faktura:' + z.id,
+        skupina: 'Do',
+        nazev: 'Invoice ' + z.cislo + ' ' + klient,
+        pod: d.cislo(zbyva) + ' Kč to bill',
+        alias: [z.nazev, 'bill', 'faktura', klient],
+        spust: function () { jdi('faktura', z.id); }
+      });
+    });
+    return out;
+  }
+
+  /** Posunout zakázku o fázi dál. Končí u předání, viz hlavička oddílu.
+      Hláška říká, co se stalo, protože se to stalo mimo obrazovku, na
+      kterou se člověk dívá. */
+  function zdrojPosunuFaze() {
+    var d = D();
+    if (!d || !d.db || !d.db.zakazky) return [];
+    var strop = d.FAZE.indexOf('handover');
+    var out = [];
+    d.db.zakazky.forEach(function (z) {
+      if (z.faze >= strop) return;
+      var dalsi = d.FAZE[z.faze + 1];
+      var klient = d.jmenoKlienta(z.klient);
+      out.push({
+        klic: 'do:faze:' + z.id,
+        skupina: 'Do',
+        nazev: 'Move ' + z.cislo + ' to ' + dalsi,
+        pod: klient + ', now ' + d.FAZE[z.faze],
+        alias: [z.nazev, 'phase', 'next', klient],
+        spust: function () {
+          var nova = d.posunFazi(z.id, 1);
+          var a = A();
+          if (!a) return;
+          a.prekresli();
+          a.rekni(nova ? 'Job ' + z.cislo + ' moved to ' + nova
+                       : 'Job ' + z.cislo + ' did not move');
+        }
+      });
+    });
+    return out;
+  }
+
+  /** Odškrtnout slib. Jen ty nesplněné: povel Done na hotové věci by
+      ji odškrtnutou vrátil zpátky, a to je úklid, ne denní práce.
+      Vracet se dá pořád na Pending, kde je zaškrtávátko u každého. */
+  function zdrojSplneni() {
+    var d = D();
+    if (!d || !d.db || !d.db.sliby) return [];
+    var out = [];
+    d.db.sliby.forEach(function (s) {
+      if (!s || s.splneno) return;
+      var komu = s.komu ? d.jmenoKlienta(s.komu) : '';
+      out.push({
+        klic: 'do:slib:' + s.id,
+        skupina: 'Do',
+        nazev: 'Done: ' + s.text,
+        pod: (komu ? komu + ', ' : '') + (s.termin ? d.zbyva(s.termin) : 'no date'),
+        alias: ['promise', 'tick', 'slib', komu],
+        spust: function () {
+          d.splnSlib(s.id);
+          var a = A();
+          if (!a) return;
+          a.prekresli();
+          a.rekni('Promise ticked off');
+        }
+      });
+    });
+    return out;
+  }
+
   pridejZdroj(zdrojModulu);
   pridejZdroj(zdrojObrazovek);
   pridejZdroj(zdrojPlachet);
   pridejZdroj(zdrojZakazek);
   pridejZdroj(zdrojKlientu);
   pridejZdroj(zdrojUkonu);
+  pridejZdroj(zdrojZakladani);
+  pridejZdroj(zdrojFakturaci);
+  pridejZdroj(zdrojPosunuFaze);
+  pridejZdroj(zdrojSplneni);
 
   function sberPolozek() {
     var out = [];
@@ -399,8 +585,8 @@ window.Etalon = window.Etalon || {};
   function nejcastejsi(vse) {
     return vse.map(function (p, i) { return { p: p, i: i }; })
       .sort(function (a, b) {
-        var ca = cetnost[a.p.klic] || 0;
-        var cb = cetnost[b.p.klic] || 0;
+        var ca = kolikrat(a.p.klic);
+        var cb = kolikrat(b.p.klic);
         if (ca !== cb) return cb - ca;
         return a.i - b.i;
       })
@@ -426,8 +612,8 @@ window.Etalon = window.Etalon || {};
       });
       nalezy.sort(function (a, b) {
         if (b.skore !== a.skore) return b.skore - a.skore;
-        var ca = cetnost[a.polozka.klic] || 0;
-        var cb = cetnost[b.polozka.klic] || 0;
+        var ca = kolikrat(a.polozka.klic);
+        var cb = kolikrat(b.polozka.klic);
         if (ca !== cb) return cb - ca;
         return a.poradi - b.poradi;
       });

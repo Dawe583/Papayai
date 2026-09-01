@@ -2037,8 +2037,12 @@ window.Etalon = window.Etalon || {};
   //   1. Nesmí to zdržet vykreslení. Sahá se pro to až na volnoběhu po
   //      startu a nikdo na to nečeká. Appka je použitelná dávno předtím,
   //      než se soubor ozve, a když se neozve vůbec, nepozná se to.
-  //   2. Když soubor není, je prošlý nebo je telefon offline, chová se
-  //      appka, jako by nálezy nebyly. Žádná hláška: prázdno je stav.
+  //   2. Když soubor není nebo je telefon offline, chová se appka, jako
+  //      by nálezy nebyly. Žádná hláška: prázdno je stav. Prošlý soubor
+  //      je od 31. 8. 2026 něco jiného: jeho nálezy se pořád kreslí
+  //      a jen se u nich řekne, že jsou staré, protože tichý prázdný
+  //      Radar tvrdil "nic se neblíží" i tehdy, když se venku měsíc
+  //      neběželo. Viz ZVENKU_STARI a ZVENKU_ARCHIV níž.
   //   3. Nikdy z toho není notifikace. Zazvonit smí appka ze tří důvodů
   //      (hori() v data.js) a nález mezi ně nepatří. Dozvím se ho tím,
   //      že obrazovku otevřu.
@@ -2059,10 +2063,34 @@ window.Etalon = window.Etalon || {};
   // se jich ukáže, rozhoduje appka, ne soubor: pokažený běh venku by
   // jinak zaplavil displej a člověk by přestal koukat úplně.
   var ZVENKU_STROP = 5;
-  // Lovec běží týdně. Měsíc starý soubor není zásoba nálezů, je to
-  // důkaz, že se venku něco zaseklo, a tvrdit, že ty nálezy pořád platí,
-  // by byla lež o cizích penězích.
+  // STÁŘÍ SOUBORU, DVĚ MEZE MÍSTO JEDNÉ (změna z 31. 8. 2026).
+  //
+  // Do téhle změny tu byla jedna mez, třicet dní, a starší soubor se
+  // mlčky zahodil: zvenkuZpracuj vrátila prázdno a obrazovka pak tvrdila
+  // "nic se neblíží". Je to lež o dvou různých stavech naráz. Prázdný
+  // radar znamená "Lovec běžel a nic nenašel", kdežto tady platilo
+  // "Lovec neběžel a nálezy z minula jsem zahodila".
+  //
+  // Změřeno 31. 8. 2026: nalezy.json má vzniklo 2026-08-23, tedy 8 dní,
+  // a posledních 27 běhů Lovce skončilo stavem failure (poslední
+  // 21:27:20 UTC), protože v repozitáři není nastavený klíč k modelu.
+  // Soubor by proto 22. 9. 2026 přelezl třicet dní a Radar by ztichl,
+  // aniž by se venku cokoli změnilo. Datum běhu appka přitom zná.
+  //
+  // Proto se strop NEZVEDÁ, mění se chování. Třicet dní zůstává hranicí
+  // důvěry: Lovec běží podle .github/workflows/lovec.yml každé čtyři
+  // hodiny, tedy šestkrát denně, takže čerstvý soubor je nejvýš pár
+  // hodin starý a třicet dní znamená asi sto osmdesát vynechaných běhů
+  // za sebou. Nad ní se nálezy pořád kreslí, jen se u nich řekne, že
+  // jsou staré, a řekne se i kdy Lovec běžel naposledy.
   var ZVENKU_STARI = 30;
+  // Druhá mez, za kterou se nálezy nekreslí vůbec. Devadesát dní je
+  // čtvrt roku, tedy asi pět set čtyřicet vynechaných běhů; zakázka bez
+  // uvedené lhůty, a jen ta se sem může dostat (nález s propadlou lhůtou
+  // vypadne níž), je po čtvrt roce zavřená prakticky jistě. DATUM
+  // SOUBORU SE DRŽÍ I PAK, aby obrazovka mohla říct, co se stalo, místo
+  // aby předstírala, že žádný soubor nikdy nebyl.
+  var ZVENKU_ARCHIV = 90;
   var ZVENKU_CEKANI = 6000;   // ms, pak se to vzdá, protože nikdo nečeká
   var ZVENKU_TEXT = 220;      // znaků, nález je věta, ne článek
   var ZVENKU_BAJTU = 262144;
@@ -2070,6 +2098,13 @@ window.Etalon = window.Etalon || {};
   var zvenku = [];
   var zvenkuKdy = '';
   var zvenkuBezi = false;
+  /* Živý soubor už dorazil a dal se přečíst. Drží se to zvlášť od
+     zvenku.length, protože od 31. 8. 2026 je prázdný živý soubor
+     platná odpověď ("Lovec doběhl a nic nenašel"), ne "nic nedorazilo".
+     Bez téhle vlajky by druhé volání zvenkuNacti, které přijde po
+     návratu sítě, vzalo znovu osivo ze sestavení a přepsalo tou
+     prázdnou pravdou staré nálezy ze snímku. */
+  var zvenkuZivy = false;
 
   /** Text z cizího souboru. Ostrouhá se na délku věty a vypadnou z něj
       znaky, kterými by šlo otevřít značku nebo vyskočit z atributu.
@@ -2096,16 +2131,35 @@ window.Etalon = window.Etalon || {};
     return (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) ? x : '';
   }
 
+  /** Přečte soubor zvenku. Vrací DVOJICI, ne jen seznam: datum souboru
+      patří k nálezům a musí se měnit spolu s nimi. Když se vracel jen
+      seznam, držel se den vzniku ve vlastní proměnné a mohl se rozejít
+      s tím, co je na displeji, tedy datum z nového souboru nad nálezy
+      ze starého.
+
+      Prázdné vzniklo znamená "soubor nedorazil nebo se nedá přečíst"
+      a volající podle toho pozná, že nemá čím přepsat, co už má.
+      Prázdné nalezy při vyplněném vzniklo znamená "soubor dorazil a nic
+      v něm není", a to je úplně jiný stav. */
   function zvenkuZpracuj(d) {
-    if (!d || typeof d !== 'object') return [];
+    var prazdno = { vzniklo: '', nalezy: [] };
+    if (!d || typeof d !== 'object') return prazdno;
     // Dvojka přidala k nálezům návrhy oslovení, pole, která tahle čtečka
     // zatím nekreslí, takže se čte stejně jako jednička. Neznámá vyšší
     // verze znamená jiný tvar. Hádat ho je horší než mlčet.
-    if (Number(d.verze || 1) > 2) return [];
+    if (Number(d.verze || 1) > 2) return prazdno;
 
     var vzniklo = zvenkuDen(d.vzniklo);
     var dnesek = D.den(D.dnes());
-    if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -ZVENKU_STARI))) return [];
+    if (!vzniklo) return prazdno;
+
+    // Nad archivem se vrací datum bez nálezů. Obrazovka pak řekne, jak
+    // starý ten soubor je, místo aby tvrdila, že se nic neblíží. Do
+    // téhle změny se tady vracelo prázdno už po třiceti dnech a s ním
+    // se ztratilo i datum, tedy jediné, čím se ten stav dal vysvětlit.
+    if (vzniklo < D.den(D.posun(D.dnes(), -ZVENKU_ARCHIV))) {
+      return { vzniklo: vzniklo, nalezy: [] };
+    }
 
     var seznam = Array.isArray(d.nalezy) ? d.nalezy : [];
     var videne = {};
@@ -2137,25 +2191,28 @@ window.Etalon = window.Etalon || {};
         do: platiDo
       });
     }
-    zvenkuKdy = ven.length ? vzniklo : '';
-    return ven;
+    return { vzniklo: vzniklo, nalezy: ven };
   }
 
   function zvenkuNacti() {
     // Jednou za spuštění stačí. Venku se soubor mění jednou týdně, takže
     // opakovat to při každém návratu sítě by byl provoz pro nic.
-    if (zvenkuBezi || zvenku.length || !window.fetch) return;
+    if (zvenkuBezi || zvenkuZivy || zvenku.length || !window.fetch) return;
 
     // OSIVO Z SESTAVENÍ. Z disku (file://) se nechodi na síť a na HTTP
     // může být soubor právě nedosažitelný; build.py vkládá snímek
     // nalezy.json přímo do sestavení (window.Etalon.zvenkuOsivo), takže
     // nálezy vidí i offline. Živý soubor má stále přednost: osivo se
-    // použije jen tehdy, když fetch nepřijde nebo nic nevrátí, a táž
-    // kontrola stáří třiceti dní platí i na něj (zvenkuZpracuj výš).
+    // použije jen tehdy, když fetch nepřijde nebo se nedá přečíst,
+    // a tytéž dvě meze stáří platí i na něj (zvenkuZpracuj výš).
     if (!window.Etalon.zvenkuOsivo) return;
     var osivo = zvenkuZpracuj(window.Etalon.zvenkuOsivo);
-    if (osivo.length) {
-      zvenku = osivo;
+    // Datum se bere i tehdy, když ze snímku nevypadl jediný nález.
+    // Obrazovka z něj napíše, kdy Lovec naposledy běžel, a to je právě
+    // v prázdnu ta nejužitečnější věta na displeji.
+    if (osivo.vzniklo) {
+      zvenku = osivo.nalezy;
+      zvenkuKdy = osivo.vzniklo;
       prekresli();
     }
 
@@ -2190,12 +2247,19 @@ window.Etalon = window.Etalon || {};
         return r.json();
       })
       .then(function (d) {
-        var novy = d ? zvenkuZpracuj(d) : [];
-        // Prázdná odpověď neznamená "žádné nálezy", ale "soubor právě
-        // není"; tohle je jediné místo, kde osivo ze sestavení zachrání
-        // displej. Když živý soubor něco přinese, přepíše osivo.
-        if (!novy.length && !zvenku.length) return;
-        if (novy.length) zvenku = novy;
+        var novy = zvenkuZpracuj(d);
+        // Prázdné vzniklo znamená "soubor právě není nebo se nedá
+        // přečíst", ne "žádné nálezy"; tohle je jediné místo, kde osivo
+        // ze sestavení zachrání displej.
+        if (!novy.vzniklo) return;
+        zvenkuZivy = true;
+        // Živý soubor vyhrává celý, i když v něm nálezy nejsou. Do
+        // 31. 8. 2026 se prázdný živý soubor zahodil a na displeji
+        // zůstaly nálezy z osiva pod datem z osiva, což vypadalo stejně.
+        // Jenže "Lovec doběhl a nic nenašel" je pravda, kterou má
+        // obrazovka říct, a starý snímek by ji přebil.
+        zvenku = novy.nalezy;
+        zvenkuKdy = novy.vzniklo;
         // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
         // jinam, žádná hláška, žádná notifikace. Když se zrovna koukám
         // někam jinam, nestane se nic a nálezy počkají.
@@ -2649,8 +2713,16 @@ window.Etalon = window.Etalon || {};
     // stihlo načíst: prázdno je stav, ne chyba.
     nalezy: function () { return zvenku.slice(); },
     // Den, kdy soubor venku vznikl, nebo prázdno. Aby šlo napsat, jak
-    // je to staré, protože nález bez data je jen dojem.
+    // je to staré, protože nález bez data je jen dojem. Datum se drží
+    // i tehdy, když z toho souboru nevypadl ani jeden nález: prázdný
+    // Radar se bez něj nedá vysvětlit.
     kdy: function () { return zvenkuKdy; },
+    // Meze stáří, aby si je obrazovka nemusela opsat a nemohla se
+    // s touhle čtečkou rozejít. strop je hranice důvěry (nad ní se
+    // nálezy pořád kreslí, jen se u nich řekne, že jsou staré),
+    // archiv je hranice, za kterou se nekreslí vůbec. Obojí zdůvodněné
+    // číslem u ZVENKU_STARI výš.
+    meze: function () { return { strop: ZVENKU_STARI, archiv: ZVENKU_ARCHIV }; },
     // Činnost z GitHubu. Vždycky objekt se všemi klíči, klidně prázdný,
     // takže Board ani Report nemusí řešit, jestli soubor je: bez něj se
     // ta část obrazovky prostě nekreslí. Kdy je den, kdy soubor venku

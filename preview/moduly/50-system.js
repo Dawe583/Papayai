@@ -660,13 +660,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
-    // Liquid glass (vlna 6, docs/26-vlna6.md, G1): poloha přepínače
-    // znamená SKLO a výchozí je zapnuto. V datech se pořád ukládá klíč
-    // plochy ve starém smyslu (true = sklo vypnuté), protože třída
-    // body.plochy je hák bran projdi.js a přejmenovat se nedá; obrácení
-    // směru tedy dělá jedině tahle řádka. Staré instalace s plochým
-    // režimem zapnutým (plochy: true) tak zůstanou naplocho i po
-    // aktualizaci, což je přesně to, co si vybraly.
+    // POVRCH, tedy volba mezi dvěma vzhledy: zapnuto je Liquid Glass,
+    // vypnuto bílý 3D skeuomorfismus. V datech se pořád ukládá klíč
+    // plochy ve starém smyslu (true = sklo vypnuté), protože na třídu
+    // body.plochy se jmenovitě vážou brány projdi.js, kompozice.js a
+    // stul.js a přejmenovat se nedá; obrácení směru tedy dělá jedině
+    // tahle řádka. Staré instalace s plochým režimem zapnutým
+    // (plochy: true) tak dostanou skeuomorfismus, tedy druhý vzhled
+    // místo prvního, což je přesně ta poloha, kterou si vybraly.
     if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
   }
@@ -754,9 +755,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // byl je poloha přepínače, tedy stav SKLA; do dat se ukládá
       // TAŽ poloha, protože klíč plochy nese obrácený význam
       // (true = sklo vypnuté), viz stavPacky. Přehození se musí
-      // projevit hned: sklo a auroru čte třída na body.
+      // projevit hned: oba vzhledy čte třída na body.
       D.nastav('plochy', byl);
       if (a) a.nastavRezimy();
+      // Přepnutí vzhledu se musí říct nahlas. Skeuomorfismus je celý
+      // druhý materiál a ne vypnuté sklo, takže věta "Liquid glass
+      // off" by o půlce rozsahu mlčela; hláska proto jmenuje vzhled,
+      // který je od téhle chvíle nasazený.
+      rekni(byl ? 'Skeuomorphic surface' : 'Liquid glass surface');
     } else {
       D.nastav(klic, !byl);
       if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
@@ -1373,6 +1379,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
+    // Přepínač povrchu má dvě polohy a obě jsou hotový vzhled, ne
+    // zapnutá a vypnutá ozdoba. Poloha sama to neunese: kolébka umí
+    // říct jen ano a ne, kdežto tady je otázka KTERÝ ZE DVOU. Popisek
+    // proto jmenuje ten, který je zrovna nasazený, stejnou cestou jako
+    // popisek skinu o dva řádky výš.
+    pis(el, 'povrchPopis', stavPacky('plochy') ? 'liquid glass' : 'skeuomorphic');
     kresliLidi(el);
 
     // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,
@@ -1956,7 +1968,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? 'This tab holds a copy from ' +
         (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'earlier') +
         ', until you close it. Only a file keeps it.'
-      : 'Only a file you save holds a copy.');
+      // Trvalou kopii drží databáze, ne soubor. Věta do vlny 14 říkala
+      // "Only a file you save holds a copy", což od vlny 13 lže opačným
+      // směrem než ta, kterou vlna 13 opravovala: strašila kopií, která
+      // neexistuje, místo aby slibovala kopii, která není.
+      : 'The database holds your work. A file is the copy you can take away.');
   }
 
   // ============================================================

@@ -1728,6 +1728,83 @@ async function main() {
     process.env.PRIME_MODEL_MAPA === puvodniProstredi.PRIME_MODEL_MAPA);
 
   // ============================================================
+  // 9b. Běh bez modelu.
+  //
+  // Druhá větev z .github/workflows/lovec.yml: když v repozitáři není
+  // klíč k modelu, sběr a zápis proběhnou stejně a nálezy se poskládají
+  // aritmetikou. Zkouší se tady na tomtéž vzorku, ze kterého jede
+  // zbytek souboru, protože bezmodelová větev nesmí být volnější než
+  // ta modelová, jen kratší.
+  // ============================================================
+  console.log('\nBěh bez modelu');
+
+  const bezmodelu = require('./bezmodelu');
+  const bm = bezmodelu.navrhBezModelu(surova, dnes);
+
+  overit('z vzorku vypadl aspoň jeden nález', bm.navrh.nalezy.length > 0,
+    bm.navrh.nalezy.length + ' nálezů z ' + bm.kandidatu + ' kandidátů');
+
+  // Nejdůležitější zkouška celé větve. Bez modelu se texty skládají
+  // kódem, takže se nedá spolehnout na to, že si model dá pozor: zámek
+  // je jediná záruka a musí platit na to, co větev doopravdy vyrobí.
+  overit('návrh bez modelu projde ověřovačem', over(bm.navrh).length === 0,
+    over(bm.navrh).slice(0, 3).join('; '));
+
+  overit('nález bez modelu nemá návrhy oslovení',
+    bm.navrh.nalezy.every((n) => n.navrhy === undefined));
+
+  overit('věta přiznává, že posudek neproběhl',
+    bm.navrh.nalezy.every((n) => n.veta.indexOf(bezmodelu.BEZ_POSUDKU) >= 0),
+    bm.navrh.nalezy[0] && bm.navrh.nalezy[0].veta);
+
+  overit('odkaz vede na Hlídače, ne kamkoli řekla data',
+    bm.navrh.nalezy.every((n) => n.url.indexOf('https://www.hlidacstatu.cz/') === 0));
+
+  overit('nikdy víc nálezů, než unese obrazovka',
+    bm.navrh.nalezy.length <= bezmodelu.NEJVIC_NALEZU);
+
+  // Nadpis se skládá z cizího názvu zakázky, tedy z textu, který psal
+  // někdo jiný. Dlouhý název se musí useknout, ne propustit: schéma má
+  // strop 60 znaků a zámek by jinak zahodil celý běh.
+  overit('dlouhý název se ořízne na hranici slova',
+    bezmodelu.nadpisZ('Zajištění provozu, správy a rozvoje webových prezentací a portálových řešení pro rok 2027').length <= 60 &&
+    bezmodelu.nadpisZ('Zajištění provozu, správy a rozvoje webových prezentací a portálových řešení pro rok 2027').slice(-1) !== ' ',
+    bezmodelu.nadpisZ('Zajištění provozu, správy a rozvoje webových prezentací a portálových řešení pro rok 2027'));
+
+  // Jeden vadný záznam nesmí položit celý běh. Do 31. 8. 2026 byla
+  // jediná cesta k zápisu přes model, takže tuhle situaci nikdo nemusel
+  // řešit; bezmodelová větev bere data, jak přišla, a musí umět vybrat.
+  const sTitulem = { zaznamy: (surova.zaznamy || []).concat([{
+    Id: 'z-nasucho-titul',
+    NazevZakazky: 'Web pro obecní úřad',
+    Zadavatel: { Jmeno: 'Ing. Petr Zkouška' },
+    OdhadovanaHodnotaBezDPH: 120000,
+    DatumUverejneni: den(dnes),
+  }]) };
+  const sTitulemVysledek = bezmodelu.navrhBezModelu(sTitulem, dnes);
+  overit('nález se jménem člověka se zahodí a běh jde dál',
+    sTitulemVysledek.navrh.nalezy.every((n) => n.id !== 'z-nasucho-titul') &&
+    sTitulemVysledek.zahozeno.some((z) => z.indexOf('z-nasucho-titul') === 0),
+    sTitulemVysledek.zahozeno.join('; '));
+
+  // Prázdný sběr je legitimní výsledek a nesmí skončit výjimkou. Co se
+  // s prázdným návrhem stane dál, hlídá zapis.js o kus výš.
+  overit('prázdný sběr dá prázdný návrh, ne pád',
+    bezmodelu.navrhBezModelu({ zaznamy: [] }, dnes).navrh.nalezy.length === 0);
+
+  // Limit dotazů. U placeného klíče je 429 výjimka, u modelů zdarma na
+  // OpenRouteru běžný stav, takže se na něj čeká dýl a víckrát.
+  overit('mozek pozná odmítnutí kvůli limitu',
+    mozekModul.LIMIT_DOTAZU.test('HTTP 429 Too Many Requests') &&
+    mozekModul.LIMIT_DOTAZU.test('rate limit exceeded') &&
+    !mozekModul.LIMIT_DOTAZU.test('prime-agent skončil kódem 2'));
+
+  overit('u limitu se čeká dýl a víckrát než u obyčejné chyby',
+    mozekModul.POKUSY_LIMIT > mozekModul.POKUSY &&
+    mozekModul.PRODLEVA_LIMIT_MS > mozekModul.PRODLEVA_MS,
+    mozekModul.POKUSY_LIMIT + ' pokusů po ' + mozekModul.PRODLEVA_LIMIT_MS + ' ms');
+
+  // ============================================================
   // 10. Zásada zadavatele platí i na kód a na vzorky.
   // ============================================================
   console.log('\nPsaní');

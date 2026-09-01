@@ -236,16 +236,48 @@ níž.
 
 ### Jak je workflow poskládané
 
-`.github/workflows/lovec.yml` má šest prací a pořadí není náhoda:
+`.github/workflows/lovec.yml` má sedm prací a pořadí není náhoda:
 
 | Práce | Co dělá | Proč je zvlášť |
 | --- | --- | --- |
-| `volba` | vybere poskytovatele modelu a ověří překlad jmen | trvá vteřiny a bez klíče nebo bez mapy zastaví běh dřív, než se stáhne půl gigabajtu |
+| `volba` | zjistí, kterou větví se pojede | trvá vteřiny a v logu je hned nahoře vidět, jestli je klíč k modelu po ruce |
 | `sber` | přečte čtyři zdroje | jako jediná drží `HLIDAC_TOKEN` a surová data |
 | `posud` | protřídí a posoudí | má klíč k modelu, ale nemá zapnuté nástroje |
 | `brief` | dohledá veřejná fakta | **jediná** práce s nástroji, a proto bez surových dat |
 | `pisar` | napíše návrhy oslovení | čte návrh, ne surová data |
+| `bezmodelu` | poskládá návrh aritmetikou | běží místo těch tří výš, když klíč k modelu není |
 | `zapis` | zapíše `nalezy.json` | jediná se zápisem do repozitáře, a nevidí nic cizího |
+
+**Dvě větve, změna z 31. 8. 2026.** Do téhle změny `volba` skončila
+kódem 1, když v repozitáři nebylo ani `OPENROUTER_API_KEY`, ani
+`ANTHROPIC_API_KEY`, a všech pět dalších prací se přeskočilo. Změřeno
+přes GitHub API 31. 8. 2026: posledních 27 běhů skončilo stavem
+`failure`, všechny na téhle jedné práci, a `nalezy.json` se za tu dobu
+nezměnil ani jednou.
+
+Sběr ale model nepotřebuje. Od téhle změny běh chodí takhle:
+
+```
+klíč JE      volba, sber, posud, brief, pisar, zapis
+klíč NENÍ    volba, sber, bezmodelu, zapis
+```
+
+Rozhoduje o tom dvojice výstupů práce `volba`: `poskytovatel`
+(`openrouter`, `anthropic`, nebo `zadny`) a `modely` (`ano`, nebo `ne`
+podle `lovec/mapa.js`). Špatná `PRIME_MODEL_MAPA` proto taky neshodí
+celý běh, jen ho převede na bezmodelovou větev a napíše varování.
+
+Obě větve končí u téhož zámku, tedy u `overit.js` v práci `zapis`.
+Bezmodelová větev **není volnější, jen kratší**: id, částku, odkaz
+i lhůtu bere ze zdroje stejně jako `posud.js`, a každý nález navíc
+prožene ověřovačem samostatně, aby jediný vadný záznam nezahodil celý
+sběr. Co se tím ztrácí, je posudek, briefing a návrhy oslovení, a věta
+u každého takového nálezu to říká rovnou.
+
+`pisar` má nově `if: always() && needs.posud.result == 'success'`.
+Briefing je vylepšení textů, ne podmínka, jenže spadlá **práce** brief
+přeskakovala pisaře a s ním i zápis, takže běh skončil bez jediného
+nálezu, i když posudek byl hotový.
 
 Prime Agenta si instaluje každá ze tří prací s modelem sama, z připnuté
 verze s ověřeným otiskem. Paměť zdrojů drží `actions/cache` v `sber`,

@@ -60,9 +60,9 @@
     "semantic_hash": "1102be520ebf5171c18298767ee67246"
   },
   "lovec/mozek.js": {
-    "mtime": 1787760344.0292823,
-    "seen": 1787760480.3587794,
-    "ast_hash": "adca1fddf8a3d797e158f463012b9d1a",
+    "mtime": 1788217339.4449077,
+    "seen": 1788217409.7442162,
+    "ast_hash": "18249319eebc649bb7b63b118a0ce302",
     "semantic_hash": ""
   },
   "lovec/nasucho.js": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "preview/data.js": {
-    "mtime": 1788195188.772346,
-    "seen": 1788201056.5009928,
-    "ast_hash": "3747920166c92f4f2af708a29945357d",
+    "mtime": 1788217451.6655948,
+    "seen": 1788217521.2493343,
+    "ast_hash": "8b94e9fa549350dbb50d04118973913c",
     "semantic_hash": ""
   },
   "preview/dev.js": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "preview/sklad.js": {
-    "mtime": 1788195188.7731469,
-    "seen": 1788201056.502505,
-    "ast_hash": "e1f1d1b7c3f214cc6e98fbfe6946d37e",
+    "mtime": 1788217494.6072688,
+    "seen": 1788217521.2513592,
+    "ast_hash": "add92546d6a28ebdb19dbcafae4d4229",
     "semantic_hash": ""
   },
   "preview/stul.js": {
@@ -1317,6 +1317,12 @@
     "mtime": 1788215629.703882,
     "seen": 1788215730.9425738,
     "ast_hash": "b7dd40fb4161d7f7ac63617895f93df1",
+    "semantic_hash": ""
+  },
+  "lovec/bezmodelu.js": {
+    "mtime": 1788217478.8290281,
+    "seen": 1788217521.2478216,
+    "ast_hash": "aeb7a7c6e4d500034882485cd45add12",
     "semantic_hash": ""
   }
 }

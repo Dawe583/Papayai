@@ -634,6 +634,260 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     A().zpet();
   }
 
+  // ============================================================
+  // OPAKOVANÁ ZAKÁZKA
+  //
+  // Druhá zakázka pro téhož klienta je skoro vždycky ta první znovu:
+  // týž člověk, týž druh práce, podobná cena. Do dneška se to celé
+  // opisovalo rukou z jedné obrazovky na druhou, tedy čtyři pole a dva
+  // voliče, a nejdražší chyba z toho opisování je překlep v ceně.
+  //
+  // CO SE PŘENÁŠÍ A CO NE. Přenáší se klient, název, druh práce, cena,
+  // odhad a přiřazený člověk, tedy všechno, co je o TÉ PRÁCI.
+  // Nepřenáší se termín. Je to jediné pole, které mluví o kalendáři,
+  // ne o práci, a opsané datum by bylo buď dávno za námi, nebo by
+  // rovnou vyrobilo zpožděnou zakázku. Datum se doplňuje vědomě, proto
+  // se pole nechává prázdné a řekne se to nahlas v hlášce na formuláři.
+  //
+  // NIC SE NEZAKLÁDÁ NA POZADÍ. Ťuk otevře formulář předvyplněný, ne
+  // hotovou zakázku: kdo si to rozmyslí, odejde zpátky a v datech po
+  // něm nic nezůstane. Zakládá pořád jenom tlačítko Create.
+  // ============================================================
+
+  /* Zakázka, ze které se opisuje. Modulová proměnná vedle novaKdo a
+     novyTyp a ze stejného důvodu: je to stav jednoho přechodu mezi
+     dvěma obrazovkami, ne vlastnost zakázky. Spotřebuje se jednou,
+     v kresli() Nové zakázky, aby další příchod na formulář začínal
+     načisto. */
+  var predloha = null;
+
+  /* Odkud se opsalo, dokud je na formuláři co číst, tedy třeba
+     "job 007" nebo "the proposal for Klient B". Drží hlášku nad
+     formulářem; predloha sama se spotřebuje hned při rozbalení, tahle
+     proměnná musí přežít až do založení. Uklízí se sama, viz
+     nasadPredlohu(). */
+  var predlohaZ = null;
+
+  /** Co se ze zakázky opisuje. Jedno místo pro obě cesty k opakování,
+      tedy pro tlačítko na detailu i pro povel v paletě: dvě kopie
+      téhož výčtu polí by se rozešly při prvním přidaném poli. */
+  function predlohaZe(z) {
+    return {
+      popis: 'job ' + z.cislo,
+      klient: D.jmenoKlienta(z.klient),
+      nazev: z.nazev,
+      typ: z.typ || '',
+      cena: z.cena || 0,
+      odhad: z.odhad || 0,
+      // undefined a prázdný řetězec se u kdo liší, viz novaKdo níž:
+      // prázdno je platná volba (Anyone), null znamená nevybráno.
+      kdo: (z.kdo === undefined || z.kdo === null) ? null : z.kdo
+    };
+  }
+
+  function opakujZakazku() {
+    var z = zakazkaVDetailu();
+    if (!z) return;
+    predloha = predlohaZe(z);
+    Z.cvak('kov');
+    A().jdi('nova');
+  }
+
+  /** Předvyplněný formulář pro cizí moduly.
+
+      PROČ TO STOJÍ ZA VEŘEJNÉ JMÉNO. Zakázka nevzniká jen ze zakázky.
+      Vzniká hlavně z přijaté nabídky, a ta bydlí v jiném souboru
+      (40-obchod.js). Bez tohohle vstupu by si obchod musel sáhnout na
+      predlohu uvnitř tohohle modulu, nebo by si musel založit vlastní
+      cestu na formulář, a byly by dvě.
+
+      SMLOUVA JE ÚZKÁ SCHVÁLNĚ. Bere se šest polí a nic víc; termín se
+      nepřenáší nikdy a odkud kdo pole vzal, není věc tohohle souboru.
+      popis je jediné, co se od volajícího chce navíc: jde do hlášky nad
+      formulářem a odpovídá na otázku, odkud se ty hodnoty vzaly, tedy
+      "job 007" nebo "the proposal for Klient B".
+
+      NIC SE NEZAKLÁDÁ. Otevře se formulář, zakládá pořád jenom Create,
+      takže volající nemůže cizím voláním vyrobit zakázku. */
+  window.Etalon.formular = window.Etalon.formular || {};
+  window.Etalon.formular.novaZakazka = function (pole) {
+    if (!pole) return;
+    predloha = {
+      popis: String(pole.popis || 'somewhere else'),
+      klient: String(pole.klient || ''),
+      nazev: String(pole.nazev || ''),
+      typ: String(pole.typ || ''),
+      cena: pole.cena || 0,
+      odhad: pole.odhad || 0,
+      kdo: (pole.kdo === undefined || pole.kdo === null) ? null : pole.kdo
+    };
+    var a = A();
+    if (a) a.jdi('nova');
+  };
+
+  // ============================================================
+  // TEMPO, TEDY KDY TO DOOPRAVDY SKONČÍ
+  //
+  // Termín na zakázce je slib. Tohle je odhad z toho, jak dlouho trvaly
+  // minulé zakázky, tedy druhé číslo k témuž datu, a jediné, které
+  // appka umí spočítat sama.
+  //
+  // JAK SE POČÍTÁ. Pro každou fázi se z historie všech zakázek vezme
+  // medián doby pobytu a sečtou se mediány fází, které téhle zakázce
+  // ještě zbývají do předání. Od mediánu té fáze, ve které zakázka leží
+  // teď, se odečte, kolik v ní už proležela: kdo je v build osmnáctý
+  // den a medián je dvacet, má před sebou dva dny, ne dvacet.
+  //
+  // TŘI VĚCI, KTERÉ SE DĚLAJÍ SCHVÁLNĚ TAKHLE:
+  //
+  //   1. MEDIÁN, NE PRŮMĚR. Jedna zakázka, která ležela v nabídce půl
+  //      roku, posune průměr o měsíc a odhad začne lhát u všech
+  //      ostatních. Medián ji pustí k slovu jako jeden hlas z mnoha.
+  //   2. JEN UKONČENÉ POBYTY. Fáze, ve které zakázka leží teď, pořád
+  //      roste, takže by každý den zdražovala vlastní odhad. Bere se
+  //      proto jen pobyt, který má zapsaný konec, tedy takový, po
+  //      kterém v historii následuje další záznam. Je to táž zásada,
+  //      jakou používá R7 v preview/data.js.
+  //   3. JEN POSLEDNÍ ROK. Pobyt starší než 365 dní se zahazuje, znovu
+  //      stejně jako v R7: appka má popsat, jak se pracuje dneska, ne
+  //      jak se pracovalo předloni.
+  //
+  // KDYŽ NENÍ Z ČEHO POČÍTAT, ODHAD SE NEVYROBÍ. Práh je pět ukončených
+  // pobytů dohromady, tedy tentýž vzorek, jakým si data.js pouští
+  // vlastní váhy fází (konverze(), "so far N of 5") a pravidlo R7.
+  // Pod prahem se místo čísla napíše, kolik pobytů ještě chybí; číslo
+  // ze dvou zakázek by vypadalo stejně sebejistě jako číslo ze sta
+  // a to je horší než prázdno.
+  // ============================================================
+
+  // Kolik ukončených pobytů musí být v datech, než se odhad vysloví.
+  var TEMPO_VZOREK = 5;
+
+  // Jak staré pobyty se ještě počítají. Rok, stejně jako R7.
+  var TEMPO_STARI = 365;
+
+  /** Medián. Vlastní, protože data.js svůj nevystavuje ven. */
+  function median(pole) {
+    if (!pole.length) return 0;
+    var s = pole.slice().sort(function (a, b) { return a - b; });
+    // Proměnná se nejmenuje p schválně: p() je v tomhle souboru hledač
+    // slotů a stín nad ním je past pro toho, kdo sem přijde opravovat.
+    var stred = Math.floor(s.length / 2);
+    return s.length % 2 ? s[stred] : Math.round((s[stred - 1] + s[stred]) / 2);
+  }
+
+  /** Ukončené pobyty ve fázích, přes všechny zakázky.
+      Vrací pole polí: na indexu fáze leží délky pobytů ve dnech. */
+  function pobytyVeFazich() {
+    var out = [];
+    D.FAZE.forEach(function () { out.push([]); });
+    D.db.zakazky.forEach(function (z) {
+      var h = (z.historie || []).slice().sort(function (a, b) {
+        return D.zDne(a.kdy) - D.zDne(b.kdy);
+      });
+      for (var i = 0; i < h.length - 1; i++) {
+        var konec = D.zDne(h[i + 1].kdy);
+        if (Math.round((D.dnes() - konec) / D.DEN) > TEMPO_STARI) continue;
+        var dnu = Math.round((konec - D.zDne(h[i].kdy)) / D.DEN);
+        if (dnu < 0 || !out[h[i].faze]) continue;
+        out[h[i].faze].push(dnu);
+      }
+    });
+    return out;
+  }
+
+  /** Odhad, kdy zakázka dojde k předání.
+
+      Vrací null tam, kde odhad nedává smysl: u předané a doplacené
+      práce (ta už dorazila) a u zakázky bez historie. Jinak vrací
+      { dnu, kdy, vzorek, hrube }, kde hrube říká, že se aspoň jedna
+      zbývající fáze musela nahradit celkovým mediánem, protože pro ni
+      samotnou žádný pobyt zapsaný není. */
+  function tempoZakazky(z) {
+    // Předání je cíl, tak se za ním nepočítá. Po něm už zakázka nečeká
+    // na práci, ale na peníze, a to je jiný modul (Cash).
+    var cil = D.FAZE.indexOf('handover');
+    if (!z || z.faze >= cil) return null;
+
+    var pobyty = pobytyVeFazich();
+    var vsechny = [];
+    pobyty.forEach(function (jedna) { vsechny = vsechny.concat(jedna); });
+    if (vsechny.length < TEMPO_VZOREK) {
+      return { chybi: TEMPO_VZOREK - vsechny.length, vzorek: vsechny.length };
+    }
+    var celkovy = median(vsechny);
+
+    // Kolik dní zakázka leží ve své současné fázi. Poslední záznam
+    // historie je vstup do ní, takže se počítá od něj; bez historie se
+    // bere nula, což odhad jen prodlouží, tedy chybuje na tu bezpečnou
+    // stranu.
+    var h = (z.historie || []).slice().sort(function (a, b) {
+      return D.zDne(a.kdy) - D.zDne(b.kdy);
+    });
+    var vstup = h.length ? h[h.length - 1].kdy : null;
+    var uz = vstup
+      ? Math.max(0, Math.round((D.dnes() - D.zDne(vstup)) / D.DEN))
+      : 0;
+
+    var dnu = 0;
+    var hrube = false;
+    for (var f = z.faze; f < cil; f++) {
+      var m = pobyty[f].length ? median(pobyty[f]) : celkovy;
+      if (!pobyty[f].length) hrube = true;
+      dnu += (f === z.faze) ? Math.max(0, m - uz) : m;
+    }
+    return {
+      dnu: dnu,
+      kdy: D.den(D.posun(D.dnes(), dnu)),
+      vzorek: vsechny.length,
+      hrube: hrube
+    };
+  }
+
+  /** Tempo jako tři řádky boku. Odpovídá na tři otázky v tomhle pořadí:
+      kolik práce ještě zbývá, kdy to podle historie dopadne a jestli se
+      to vejde do slíbeného termínu. Poslední řádek je jediný důvod, proč
+      první dva stojí za kreslení. */
+  function bokTempa(z) {
+    var t = tempoZakazky(z);
+    if (!t) {
+      // Za předáním se odhad nekreslí, protože už není co odhadovat.
+      // Místo čísla se řekne, kde zakázka doopravdy je: dál čeká na
+      // peníze (Cash), ne na práci.
+      return radek('Typically left',
+        hodnota('nothing, it is ' + D.FAZE[z.faze], false));
+    }
+    if (t.chybi !== undefined) {
+      // Prázdno je stav. Říká se i to, čím se zaplní: každá posunutá
+      // fáze je jeden pobyt navíc, takže je vidět, jak daleko to je.
+      return radek('Typically left', hodnota('no history yet', false)) +
+        radek('Sample', hodnota(t.vzorek + ' of ' + TEMPO_VZOREK + ' phase stays', false));
+    }
+
+    // Nula dní není chyba výpočtu, je to nález: zakázka leží ve své
+    // fázi déle, než v ní minulé zakázky ležely, takže podle historie
+    // měla být hotová. Číslo 0 by se ale četlo jako "nic nezbývá", tedy
+    // jako hotovo, proto se v tom jednom případě píše slovem.
+    var kod = radek('Typically left', hodnota(t.dnu === 0
+        ? 'any day now'
+        : D.dnu(t.dnu) + (t.hrube ? ', rough' : ''), true)) +
+      radek('Lands about', hodnota(D.datumKratce(t.kdy), true));
+
+    if (!z.termin) {
+      return kod + radek('Against deadline', hodnota('no deadline set', false));
+    }
+    // Rozdíl proti slíbenému termínu. Kladné číslo znamená zpoždění,
+    // a to je jediné místo tohohle boku, kde se sahá po barvě: pozdě
+    // je stav, ne údaj.
+    var skluz = Math.round((D.zDne(t.kdy) - D.zDne(z.termin)) / D.DEN);
+    if (skluz > 0) {
+      return kod + radek('Against deadline',
+        '<span class="q-chip mala pozor">' + esc(D.dnu(skluz) + ' late') + '</span>');
+    }
+    return kod + radek('Against deadline',
+      hodnota(skluz === 0 ? 'right on it' : D.dnu(-skluz) + ' spare', true));
+  }
+
   /** Jak dlouho zakázka ležela ve které fázi. Je to táž historie, kterou
       ukazuje plachta pásku, jen zkrácená na poslední tři kroky: v boku
       je to kontext, v plachtě celý log. */
@@ -725,6 +979,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var akce = b.dataset.akce;
         if (akce === 'faze') plochaFazi();
         if (akce === 'checklist') plochaSeznamu();
+        // Opakovaná zakázka. Otevře předvyplněný formulář, nezakládá nic,
+        // viz oddíl OPAKOVANÁ ZAKÁZKA výš.
+        if (akce === 'opakuj') { opakujZakazku(); return; }
         // Podklad k faktuře pro tuhle zakázku. Obrazovka faktura si ho
         // složí sama z toho, co na zakázce je, tedy z ceny, záloh a už
         // vystavených faktur. Hodiny do toho nevstupují.
@@ -785,6 +1042,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       vloz(el, 'krok', z.dalsiKrok || '');
 
+      slozeni(p(el, 'jbTempo'), bokTempa(z));
       slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
       kresliKdo(el, z);
@@ -934,6 +1192,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+    // Hláška o předloze odchází s poli, ke kterým patřila. Uklidila by
+    // se sama při příštím kreslení (nasadPredlohu pozná prázdný
+    // formulář), ale to je až po odchodu na založenou zakázku, takže by
+    // jeden snímek visela nad prázdnem.
+    predlohaZ = null;
+    var hlaskaPredlohy = p(el, 'predloha');
+    if (hlaskaPredlohy) hlaskaPredlohy.hidden = true;
     // Volič se vrací na výchozí spolu s poli. Vyprázdněný formulář, ve
     // kterém by zůstal svítit Oliver z minulé zakázky, je past: příště
     // by se přiřadilo cizímu člověku bez toho, že by na to někdo sáhl.
@@ -984,6 +1249,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return radek('Live jobs', hodnota(String(zive.length), true)) +
       radek('Agreed', hodnota(cislo(soucet), true)) +
       radek('Next deadline', hodnota(termin ? D.zbyva(termin.termin) : 'none', false));
+  }
+
+  /** Rozbalení předlohy do formuláře a hláška nad ním.
+
+      Hláška se neuklízí posluchačem, uklízí se stavem: patří k
+      vyplněnému formuláři, takže jakmile jsou klient i název prázdné,
+      není co hlásit. Prázdný formulář totiž není opis ničeho, ať se na
+      něj přišlo odkudkoli, a tahle jedna podmínka nahradí posluchače na
+      všech cestách, kterými se sem dá vejít (tlačítko New job, řádek
+      katalogu, paleta povelů, adresa v odkazu). */
+  function nasadPredlohu(el) {
+    if (predloha) {
+      var pr = predloha;
+      predloha = null;
+      predlohaZ = pr.popis;
+      vloz(el, 'klient', pr.klient);
+      vloz(el, 'nazev', pr.nazev);
+      vloz(el, 'cena', pr.cena ? cislo(pr.cena) : '');
+      vloz(el, 'odhad', pr.odhad ? String(pr.odhad) : '');
+      // Termín se schválně nepřenáší, viz oddíl OPAKOVANÁ ZAKÁZKA.
+      // Vypisuje se prázdno, ne že se pole vynechá: po minulém
+      // rozdělaném formuláři by v něm zůstalo cizí datum.
+      vloz(el, 'termin', '');
+      // Typ se předává týmž kanálem jako z katalogu na Jobs, tedy přes
+      // novyTyp, aby ho spotřeboval jediný řádek v kresli() a nevznikly
+      // dvě cesty k témuž voliči.
+      if (pr.typ) novyTyp = pr.typ;
+      novaKdo = pr.kdo;
+    }
+
+    var klient = el.querySelector('[data-pole="klient"]');
+    var nazev = el.querySelector('[data-pole="nazev"]');
+    if (predlohaZ &&
+        !(klient && klient.value.trim()) &&
+        !(nazev && nazev.value.trim())) {
+      predlohaZ = null;
+    }
+    var host = p(el, 'predloha');
+    if (host) host.hidden = !predlohaZ;
+    if (predlohaZ) pis(el, 'predlohaZdroj', predlohaZ);
   }
 
   O.nova = {
@@ -1042,6 +1347,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      // Předloha se rozbaluje jako první, tedy dřív než hintKlienta:
+      // nápověda pod polem klienta má odpovídat tomu, co v poli po
+      // rozbalení opravdu stojí, ne tomu, co v něm bylo předtím.
+      nasadPredlohu(el);
       hintKlienta(el);
       // Popisek typu se skládá z klíče, ne z toho, co ve značkách zbylo
       // po galerii: v appce se pole vyprazdňují a bez tohohle by na
@@ -1061,4 +1370,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'nzPonk'), bokPonku());
     }
   };
+
+  // ============================================================
+  // OPAKOVÁNÍ Z PALETY POVELŮ
+  //
+  // Tlačítko Repeat je na detailu zakázky, tedy dvě ťuknutí od ponku.
+  // Opakovaná práce se ale zadává v tom stavu, kdy člověk ví, co chce,
+  // a hledá jen tu minulou zakázku, takže patří i pod Cmd K.
+  //
+  // ZDROJ SI PŘIDÁVÁ TENHLE MODUL, NE PALETA. Předloha je stav tohohle
+  // souboru (viz oddíl OPAKOVANÁ ZAKÁZKA) a paleta se stojí PŘED moduly
+  // v sestavení, takže by o ní nemohla vědět, aniž by si sáhla dovnitř.
+  // Přesně na tenhle případ má povel.js rozhraní pridejZdroj
+  // (preview/povel.js, oddíl ZDROJE).
+  //
+  // NABÍZÍ SE JEN TO, Z ČEHO SE DÁ OPSAT. Zakázka bez klienta (zbyla po
+  // smazané kartě) by vyrobila formulář s prázdným povinným polem,
+  // a povel, po kterém se stejně musí doplňovat to hlavní, není zkratka.
+  // ============================================================
+
+  if (window.Etalon.povel && window.Etalon.povel.pridejZdroj) {
+    window.Etalon.povel.pridejZdroj(function () {
+      if (!D || !D.db || !D.db.zakazky) return [];
+      var out = [];
+      D.db.zakazky.forEach(function (z) {
+        var jmeno = z.klient ? D.jmenoKlienta(z.klient) : '';
+        if (!jmeno) return;
+        out.push({
+          klic: 'do:opakuj:' + z.id,
+          skupina: 'Do',
+          nazev: 'Repeat ' + z.cislo + ' ' + jmeno,
+          pod: z.nazev + (z.cena ? ', ' + cislo(z.cena) : ''),
+          alias: [z.nazev, 'copy', 'again', jmeno],
+          spust: function () {
+            predloha = predlohaZe(z);
+            A().jdi('nova');
+          }
+        });
+      });
+      return out;
+    });
+  }
 })();

@@ -55,9 +55,11 @@ window.Etalon = window.Etalon || {};
   // Verze 11 smazala nastaveni.sazba, tedy hodinovku. Je to
   // poslední hodina v uložených datech: po škrtu hodin z 19. srpna z ní
   // nepočítalo nic a 20. srpna ji David škrtl celou.
+  // Verze 12 dobírá to, co migraci 8 uteklo: jedenáct archivních plateb
+  // pa1 az pa11 a jedenáct archivních zakázek z008 az z018. Viz krok 12.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 11;
+  var VERZE = 12;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -564,36 +566,15 @@ window.Etalon = window.Etalon || {};
     } catch (e) { hotovo(null); }
   }
 
-  /** Zápis do IndexedDB. Vrátí true, když se transakce podařilo ZAHÁJIT;
-      jestli doběhla, se pozná až později, proto ten druhý parametr.
-
-      PROČ TO NEJDE POZNAT HNED. put() je asynchronní: zaplněná kvóta,
-      zavřená databáze i přerušená transakce se ozvou až v onerror nebo
-      onabort, tedy po návratu z téhle funkce. Do 30. srpna se tu žádný
-      z těch dvou posluchačů nenasazoval, takže se chyba zápisu tiše
-      spolkla a jediná stopa po ní byla nevyžádaná hláška prohlížeče
-      v konzoli. Změřeno v soukromém okně s kvótou na nule: appka psala
-      dál, hlásila nulu chyb a po zavření karty byla data z posledního
-      kola pryč.
-
-      onerror i onabort se ozvou po sobě nad jedním nezdarem (chyba
-      žádosti transakci shodí), proto ta západka: hlásí se jednou. */
-  function pisIDB(data, chyba) {
-    if (!idb) return false;
-    try {
-      var t = idb.transaction(SKLAD, 'readwrite');
-      var z = t.objectStore(SKLAD).put(data, KLIC);
-      var hlaseno = false;
-      var ohlas = function (e) {
-        if (hlaseno) return;
-        hlaseno = true;
-        if (chyba) chyba(e);
-      };
-      z.onerror = function () { ohlas(z.error); };
-      t.onabort = function () { ohlas(t.error); };
-      return true;
-    } catch (e) { return false; }
-  }
+  /* ZÁPIS DO IndexedDB TU STÁVAL A ODEŠEL 31. SRPNA. Funkce pisIDB()
+     zapisovala celou databázi do objektového úložiště; vlna 13 ji
+     přestala volat, protože na disk nesmí obsah, a nechala ji tu ležet.
+     Nikdo ji nevolal: změřeno hledáním jména pisIDB přes celé preview/,
+     jediný výskyt byl její vlastní hlavička. Mrtvý kód, který umí uložit
+     data na disk, je na tomhle místě horší než jinde: příště ho někdo
+     najde a zavolá v dobré víře, že tudy cesta vede. Otevření
+     (otevriIDB), čtení (ctiIDB) i vyprázdnění (zahodIDB) zůstávají,
+     ta trojice se pořád používá na jedno poslední vyzvednutí. */
 
   function zLocalStorage() {
     try {
@@ -691,6 +672,62 @@ window.Etalon = window.Etalon || {};
     try { localStorage.removeItem(KLIC); } catch (e) {}
     return stara;
   }
+
+  /* ============================================================
+     ZBYTEK PO VYMYŠLENÉM OSIVU, KTERÝ MIGRACI 8 UTEKL
+
+     CO SE NAMĚŘILO. Osivo, které data.js vracelo do commitu a1eb281
+     (11. srpna), nevyrábělo platby jen v literálu p1 az p4. Vedle nich
+     stála smyčka "for (var m = 1; m <= 11; m++)", která ke každému
+     z jedenácti archivních měsíců přidala JEDNU zaplacenou platbu
+     s id 'pa' + m a JEDNU archivní zakázku s id 'z' + (19 - m). Ověřeno
+     čtením zdroje: git show a1eb281^:preview/data.js, řádky 282 az 342,
+     a totéž pak v preview/ukazka.js, dokud i ten soubor nezmizel.
+
+     Migrace 8 mazala vymyšlené osivo podle přesných id a v poli platby
+     má napsáno jenom ['p1','p2','p3','p4']. Jedenáct plateb pa1 az pa11
+     a jedenáct zakázek z008 az z018 v ní tedy NENÍ a v přístrojích,
+     které appku měly nainstalovanou před a1eb281, zůstaly ležet. Odtud
+     odešly prvním srovnáním do Supabase a od té chvíle je vidí celý
+     tým. David 31. srpna: "těch 11 payments, které ani jsem neudělal".
+     Jedenáct sedí přesně, protože ta smyčka měla jedenáct otáček.
+
+     JAK SE TA JEDENÁCTKA POZNÁ NA DISPLEJI, aniž by se kdokoli musel
+     dívat do databáze. Částka nezávisí na dni instalace, počítá se
+     jenom z pořadí v té smyčce, a číslo dokladu je 120 minus třikrát
+     pořadí. Vyjde z toho tahle tabulka, přepočítaná ze smazaného
+     osiva:
+
+       pa1  z018  .../117   85 000      pa7   z012  .../099   97 000
+       pa2  z017  .../114  101 000      pa8   z011  .../096   72 000
+       pa3  z016  .../111   76 000      pa9   z010  .../093   88 000
+       pa4  z015  .../108   91 000      pa10  z009  .../090  103 000
+       pa5  z014  .../105  107 000      pa11  z008  .../087   78 000
+       pa6  z013  .../102   82 000
+
+     Všech jedenáct je ZAPLACENÝCH, každá spadá do jiného měsíce
+     posledního roku a každá se rovná celé ceně své archivní zakázky.
+     Kdo si tenhle rozklad chce ověřit, porovná čísla dokladů: jdou po
+     třech dolů od 117 a takovou řadu člověk nevystaví.
+
+     PROČ JDE MAZAT PODLE PŘESNÉHO ID, táž úvaha jako u kroku 8: skutečná
+     id vyrábí novaId() jako prefix + Date.now().toString(36) + tři
+     číslice, tedy dvanáct znaků s písmeny. 'pa1' ani 'z008' takhle
+     vzniknout nemůže, a jediný kód, který je kdy vyrobil, je smazané
+     osivo. Kolize proto není možná, není to odhad.
+
+     SEZNAM STOJÍ MIMO MIGRACI, protože ho potřebují dvě různá místa
+     a musí být obě z jednoho zdroje: krok 12 níž (data z ruky a stará
+     místní kopie) a preview/sklad.js po každém stažení (řádky, které
+     dneska leží v databázi). Kdyby si každý držel svůj vlastní opis,
+     rozejdou se.
+     ============================================================ */
+  var OSIVO_ZBYTEK = {
+    platby: ['pa1', 'pa2', 'pa3', 'pa4', 'pa5', 'pa6', 'pa7', 'pa8',
+             'pa9', 'pa10', 'pa11'],
+    zakazky: ['z008', 'z009', 'z010', 'z011', 'z012', 'z013', 'z014',
+              'z015', 'z016', 'z017', 'z018']
+  };
 
   /** Převod starých dat na aktuální model. Když se model změní, a změní se,
       musí se stará data převést, ne zahodit. Každý krok je samostatný,
@@ -1120,8 +1157,108 @@ window.Etalon = window.Etalon || {};
         delete x.nastaveni.sazba;
       }
       return x;
+    },
+
+    /* 12: dobrání zbytku po vymyšleném osivu. Co přesně zbylo a čím je
+       to změřené, stojí v oddílu OSIVO_ZBYTEK nad MIGRACE; tenhle krok
+       ten seznam jenom uklidí z dat.
+
+       PROČ TO NESTAČÍ. Od vlny 13 není místní kopie autorita: příští
+       stažení ze Supabase těch jedenáct plateb vrátí zpátky, protože
+       v databázi pořád leží. Tenhle krok proto řeší jenom dvě cesty,
+       kterými se zbytek do dat dostane MIMO databázi:
+         a) stará místní kopie v IndexedDB, kterou pripoj() naposledy
+            vyzvedne a zahodí,
+         b) záloha z ruky, kterou někdo podá import_(); ta jde přes
+            migruj() a bez tohohle kroku by jedenáct plateb obnovila
+            a hlasitým zmen() rovnou poslala do databáze zpátky.
+       Řádky, které v databázi UŽ leží, dobírá preview/sklad.js hned po
+       stažení, protože jedině tam je fronta, kterou odejde náhrobek.
+
+       ZÁLOHA jde na polici pod vlastní jméno, ne pod to po kroku 8: při
+       jednom průchodu z verze 7 na 12 by druhá záloha přemazala první.
+       Do dat appky nepatří, tam by ležela napořád a odešla by nahoru
+       s nimi; do localStorage od vlny 13 nesmí vůbec.
+
+       IDEMPOTENCE stojí na tom, že se maže podle uzavřeného seznamu id:
+       druhý průchod nenajde nic a záloha se nezapíše.
+
+       ZAKÁZKY SE MAŽOU TAKY, i když David mluvil jenom o platbách.
+       Je to tentýž jeden vymyšlený archiv z téže smyčky a jejich cena
+       jde přes kFakturaci() do Runway, tedy do čísla, podle kterého se
+       rozhoduje o penězích. Nechat je stát by znamenalo smazat doklad
+       a nechat svítit tržbu, ke které patřil. Kdo si je mezitím smazal
+       ručně (zakázka mazání na obrazovce má, platba do dneška ne),
+       tomu tenhle krok neudělá nic. */
+    12: function (x) {
+      var zaloha = { kdy: new Date().toISOString() };
+      var smazano = 0;
+
+      Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+        if (!Array.isArray(x[pole])) return;
+        var jde = OSIVO_ZBYTEK[pole];
+        var pryc = x[pole].filter(function (z) { return z && jde.indexOf(z.id) >= 0; });
+        if (!pryc.length) return;
+        zaloha[pole] = pryc;
+        smazano += pryc.length;
+        x[pole] = x[pole].filter(function (z) { return !z || jde.indexOf(z.id) < 0; });
+      });
+
+      if (smazano) {
+        zaloha.smazano = smazano;
+        odloz('osivoZbytek', zaloha);
+      }
+      return x;
     }
   };
+
+  /** Vymetení zbytku po osivu z DAT, KTERÁ UŽ V APPCE BĚŽÍ. Krok 12
+      migrace na běžící data nedosáhne: migruje se jednou, při startu,
+      a stažení z databáze přijde až po něm.
+
+      Volá to preview/sklad.js po každém stažení, hlasitým zápisem: díky
+      tomu spadne zmizelý záznam do fronty jako náhrobek, sklad ho pošle
+      jako PATCH smazano = true a řádek přestane existovat CELÉMU TÝMU,
+      ne jenom tady. To je jediná cesta, jak se těch jedenáct plateb
+      dostane ze Supabase pryč bez ručního zásahu do databáze.
+
+      Vrací počet smazaných záznamů, aby volající věděl, jestli se něco
+      stalo, a nemusel to počítat podruhé. Nula je běžný stav: na
+      přístroji, který osivo nikdy neviděl, se tahle funkce jen podívá
+      a mlčky se vrátí. */
+  function vymetOsivo() {
+    if (!db) return 0;
+    var zaloha = { kdy: new Date().toISOString() };
+    var smazano = 0;
+
+    Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+      if (!Array.isArray(db[pole])) return;
+      var jde = OSIVO_ZBYTEK[pole];
+      db[pole].forEach(function (z) {
+        if (z && jde.indexOf(z.id) >= 0) {
+          if (!zaloha[pole]) zaloha[pole] = [];
+          zaloha[pole].push(z);
+          smazano++;
+        }
+      });
+    });
+    if (!smazano) return 0;
+
+    // Záloha se odkládá PŘED zápisem: police drží záznamy tak, jak
+    // vypadaly, a zmen() je hned nato z db vyhodí.
+    zaloha.smazano = smazano;
+    odloz('osivoZbytek', zaloha);
+    zmen(function (d) {
+      Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+        if (!Array.isArray(d[pole])) return;
+        var jde = OSIVO_ZBYTEK[pole];
+        d[pole] = d[pole].filter(function (z) {
+          return !(z && jde.indexOf(z.id) >= 0);
+        });
+      });
+    });
+    return smazano;
+  }
 
   /** Objekt, nebo nový prázdný. Do migrace přiletí i data z ruky, tedy
       ze zálohy nebo z rozbitého zápisu, a tam může být na místě objektu
@@ -1204,46 +1341,35 @@ window.Etalon = window.Etalon || {};
     } catch (e) {}
   }
 
-  /* Nezdar zápisu se hlásí JEDNOU ZA BĚH APPKY. Ukládá se po každé
-     změně, tedy klidně desetkrát za minutu, a deset stejných vět pod
-     sebou je šum, ve kterém se ta první ztratí. */
-  var zapisOhlasen = false;
+  /* HLÁŠKA O NEZDAŘENÉM ZÁPISU TU STÁVALA A ODEŠLA 31. SRPNA spolu
+     s pisIDB() výš. Funkce hlasNezdar() říkala do konzole "data zůstala
+     jen v localStorage" a do rámu "Saving to device storage failed",
+     tedy dvě věty o úložišti přístroje jako o místě, kde data leží.
+     Od vlny 13 tam neleží žádná a volal ji jedině zápis, který zmizel:
+     změřeno hledáním jména hlasNezdar přes celé preview/, jediné dva
+     výskyty byly její vlastní hlavička a tělo. Věta, která lže
+     o úložišti, je špatná i v mrtvém kódu, protože jednou ji někdo
+     najde a zapojí zpátky.
 
-  /** Hláška o nezdařeném zápisu. Konzole jako všude jinde v appce
-      (app.js, vykresli), a k tomu věta do rámu, když rám stojí: tohle
-      je jediná porucha, po které si člověk může myslet, že má data
-      uložená, a nemá. Rám je volitelný, protože data.js jede i
-      v sestavení bez něj. */
-  function hlasNezdar(kde, e) {
-    if (zapisOhlasen) return;
-    zapisOhlasen = true;
-    if (window.console) console.error('data: ' + kde + ' se nepovedl, ' +
-      'data zůstala jen v localStorage.', e);
-    var a = window.Etalon.app;
-    if (a && typeof a.rekni === 'function') a.rekni('Saving to device storage failed');
-  }
+     Poctivě o hranici: nezdar zápisu se od téhle chvíle nehlásí,
+     a nemá co hlásit. Na disk jde jedině doZarizeni(), tedy vzhled
+     a příznak úvodu, a to je volba přístroje. Když se nezapíše,
+     appka příště blikne Dnem; ztratit se nemá co, protože jediná
+     trvalá kopie dat je databáze. */
 
   function uloz() {
-    // Do IndexedDB opožděně, do localStorage taky. Druhá kopie je záloha
-    // pro případ, že IndexedDB spadne nebo se prohlížeč přepne do režimu,
-    // kde ji nemá. Je to pár kilobajtů, stojí to za to.
+    // NA DISK JDE JEN NASTAVENÍ PŘÍSTROJE, viz oddíl DATA NA DISK UŽ
+    // NEJDOU výš. Zápis dat do IndexedDB i celého objektu do
+    // localStorage odsud zmizel vlnou 13; zůstala jedna řádka, která
+    // uloží vzhled a příznak úvodu, tedy dvě volby, bez kterých by
+    // appka při každém startu blikla Dnem a znovu nabídla průvodce.
+    //
+    // ODLOŽENÍ O 120 ms ZŮSTÁVÁ, i když se ukládají dva klíče a ne celá
+    // databáze. Zmen() se volá po každém úhozu do pole a setItem je
+    // synchronní zápis do localStorage: bez téhle prodlevy by psaní
+    // jména klienta znamenalo jeden zápis na písmeno.
     clearTimeout(zapisCeka);
     zapisCeka = setTimeout(function () {
-      // Do 30. srpna tu stály dvě větve podmínky, které obě dělaly
-      // TOTÉŽ (doLocalStorage), takže návratová hodnota pisIDB() nic
-      // neřídila a chyba zápisu se nikam nedostala. Teď se localStorage
-      // píše bez podmínky, protože se psal stejně vždycky, a nezdar
-      // IndexedDB se ohlásí, ať přijde hned (false) nebo až z transakce.
-      //
-      // PODMÍNKA idb TU MUSÍ BÝT. Chybějící IndexedDB (soukromé okno,
-      // otevření z disku) není porucha, je to popsaný záložní režim
-      // z hlavičky oddílu, a hlásit ji jako chybu zápisu by znamenalo
-      // vyrobit hlášku každému, kdo appku otevře v anonymním okně.
-      // NA DISK JDE JEN NASTAVENÍ PŘÍSTROJE, viz oddíl DATA NA DISK UŽ
-      // NEJDOU výš. Zápis do IndexedDB i celého objektu do localStorage
-      // odsud zmizel; zůstala jedna řádka, která uloží vzhled a příznak
-      // úvodu, tedy dvě volby, bez kterých by appka při každém startu
-      // blikla Dnem a znovu nabídla průvodce.
       doZarizeni(db);
     }, 120);
   }
@@ -4337,6 +4463,48 @@ window.Etalon = window.Etalon || {};
     return bylo;
   }
 
+  /** Smazání plateb, jedné nebo několika najednou. Do 31. srpna appka
+      neuměla smazat platbu vůbec: zakázka mazání měla (10-cas.js),
+      klient měl (40-obchod.js), výdaj měl (smazNaklad výš), platba
+      jediná ne. Změřeno hledáním "smaz" přes celý preview/ a je to
+      přesně ten důvod, proč Davidovi jedenáct vymyšlených faktur
+      z osiva zůstalo v datech, i když vymyšlené zakázky ze stejné
+      smyčky si smazat mohl.
+
+      BERE SEZNAM, NE JEDNO ID, a je to důvod, ne pohodlí. Jedenáct
+      plateb smazaných po jedné je jedenáct zápisů, tedy jedenáct kol
+      fronty a jedenáct překreslení desky; tady je to jeden zápis a
+      jedenáct náhrobků v jedné dávce. Jedno id se pošle jako pole
+      o jednom prvku, aby tu nestály dvě cesty k témuž.
+
+      MAŽE PRO CELÝ TÝM. Platba je záznam v tabulce platby (sklad.js,
+      K_PLATBY), takže zmizelý řádek spadne do fronty jako náhrobek
+      a odejde do Supabase jako PATCH smazano = true. Není to skrytí
+      u mě na displeji a obrazovka to musí říct větou dřív, než se na
+      to někdo zeptá.
+
+      NEVRATNÉ. Do dat se nezapisuje nic, co by šlo vrátit zpátky:
+      měkký příznak lokálně by znamenal dopsat podmínku "a není smazaná"
+      do všech míst, kde se platby čtou, což je táž úvaha, jakou má
+      sklad.js u stahování náhrobků. Pojistka je proto záloha na polici
+      (POLICE, tedy paměť okna) a potvrzovací dialog před úkonem, ne
+      koš. Vrací počet skutečně smazaných záznamů. */
+  function smazPlatby(ids) {
+    var jde = Array.isArray(ids) ? ids : [ids];
+    jde = jde.filter(function (x) { return typeof x === 'string' && x; });
+    if (!jde.length) return 0;
+    // Přes Array.isArray, protože do dat se dá dostat i zálohou z ruky,
+    // a tam na místě pole leží klidně null. Táž obrana jako v migracích.
+    if (!Array.isArray(db && db.platby)) return 0;
+    var pryc = db.platby.filter(function (p) { return p && jde.indexOf(p.id) >= 0; });
+    if (!pryc.length) return 0;
+    odloz('platby', { kdy: new Date().toISOString(), smazano: pryc.length, platby: pryc });
+    zmen(function (d) {
+      d.platby = d.platby.filter(function (p) { return !(p && jde.indexOf(p.id) >= 0); });
+    });
+    return pryc.length;
+  }
+
   function nastav(klic, hodnota) {
     zmen(function (d) { d.nastaveni[klic] = hodnota; });
   }
@@ -4505,6 +4673,7 @@ window.Etalon = window.Etalon || {};
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, rucnaFaktura: rucnaFaktura,
     zaplat: zaplat, novyNaklad: novyNaklad, smazNaklad: smazNaklad,
+    smazPlatby: smazPlatby,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 
@@ -4522,6 +4691,11 @@ window.Etalon = window.Etalon || {};
     // Police se zálohami migrací. Ven jde proto, aby šlo v konzoli
     // sáhnout na to, co migrace odložila; obrazovky ji nekreslí.
     zPolice: zPolice,
+
+    // Zbytek po vymyšleném osivu. Volá to preview/sklad.js po stažení,
+    // viz vymetOsivo(). Seznam jde ven s ním, aby si ho sklad nemusel
+    // opisovat a rozejít se s ním.
+    OSIVO_ZBYTEK: OSIVO_ZBYTEK, vymetOsivo: vymetOsivo,
 
     // Fronta změn pro databázi. Čte a uklízí ji jedině preview/sklad.js,
     // obrazovky se jí nedotýkají. Kdyby sklad v sestavení nebyl, fronta

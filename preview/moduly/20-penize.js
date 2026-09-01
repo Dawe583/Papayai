@@ -375,6 +375,197 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // VŠECHNY FAKTURY A HROMADNÉ MAZÁNÍ
+  //
+  // PROČ TENHLE BOK VZNIKL. David 31. srpna: "dej pryč z aplikace těch
+  // 11 payments, které ani jsem neudělal". Appka do té chvíle neuměla
+  // smazat platbu vůbec, ani po jedné: zakázka mazání měla (10-cas.js),
+  // klient měla (40-obchod.js), výdaj měl (smazVydaj o pár set řádků
+  // výš), platba jediná ne. Změřeno hledáním "smaz" přes celé preview/.
+  //
+  // A NEBYLO JICH ANI VIDĚT. Bok Last payments ukazuje pět zaplacených,
+  // bok Coming due dates pět vystavených a nezaplacených, Podklad jednu
+  // po zakázce. Jedenáct řádků, ze kterých část nemá zakázku ani datum
+  // zaplacení, se v žádném z nich celé neukáže. Seznam je proto ÚPLNÝ
+  // a nezkracuje se: kdo hledá záznam, který v datech být nemá, ho musí
+  // najít, a strop s tlačítkem "ukázat zbytek" by schoval právě to, kvůli
+  // čemu se sem chodí. Cena je délka desky na přístroji s mnoha
+  // fakturami; deska roluje, tak je to zaplacené.
+  //
+  // VÝBĚR DRŽÍ MODUL, NE DATA. Je to pohled, ne obsah: po zavření appky
+  // se zaškrtnutí zapomene a do databáze nikdy neodejde. Táž věta jako
+  // u přepínače období výš a u filtru osob v Jobs.
+  // ============================================================
+
+  var vybraneP = {};
+
+  function seznamVybranych() {
+    return Object.keys(vybraneP).filter(function (id) { return vybraneP[id]; });
+  }
+
+  /** Datum, podle kterého se faktura řadí a které se u ní píše. Bere se
+      to, co na záznamu doopravdy je: rozepsaná faktura vystavení nemá
+      a bez téhle záchrany by spadla na konec seznamu s prázdným datem,
+      tedy přesně ta, kterou člověk hledá nejčastěji. */
+  function denPlatby(p) {
+    return p.vystaveno || p.zaplaceno || p.splatnost || '';
+  }
+
+  /** Jméno u faktury. Zakázková čte klienta ze zakázky, ruční ho nese
+      na sobě, a faktura po smazané zakázce nemá ani jedno: takový řádek
+      je zbytek a nesmí se tvářit jako pojmenovaný. */
+  function jmenoUPlatby(p) {
+    var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+    if (z) return D.jmenoKlienta(z.klient) || z.nazev || '';
+    return D.jmenoKlienta(p.klient) || '';
+  }
+
+  /** Stav faktury jedním slovem. Tři stavy, ne dva: rozepsaná (bez
+      vystavení) není totéž co vystavená a nezaplacená, a právě podle
+      toho se pozná řádek, který nikdo nevystavil. */
+  function stavPlatby(p) {
+    if (p.zaplaceno) return 'paid';
+    if (!p.vystaveno) return 'draft';
+    return 'unpaid';
+  }
+
+  function kresliVsePlatby(el) {
+    var host = q(el, 'vsePlatby');
+    if (!host) return;
+    // Přes filtr na objekt, ne slice(): záloha z ruky umí mít na místě
+    // záznamu null a řadicí funkce si na něm sáhne na vlastnost, tedy
+    // TypeError a nevykreslená deska. Ostatní boky nad platbami null
+    // nepotkají, protože z nich čtou až za podmínkou; tady se řadí.
+    var vse = D.db.platby.filter(function (p) {
+      return p && typeof p === 'object' && p.id;
+    }).sort(function (a, b) {
+      var da = denPlatby(a);
+      var db_ = denPlatby(b);
+      // Uložený den je ISO, takže řetězcové porovnání je chronologické.
+      if (da !== db_) return da < db_ ? 1 : -1;
+      return String(b.cislo || '') < String(a.cislo || '') ? -1 : 1;
+    });
+
+    // Zaškrtnutí záznamu, který mezitím zmizel (smazal ho kolega, přišlo
+    // to stažením), se zahazuje. Bez tohohle by v seznamu vybraných
+    // ležela mrtvá id a počet nad tlačítkem by lhal.
+    var zije = {};
+    vse.forEach(function (p) { zije[p.id] = true; });
+    Object.keys(vybraneP).forEach(function (id) {
+      if (!zije[id]) delete vybraneP[id];
+    });
+
+    ukaz(el, 'bokVsePlatby', vse.length > 0);
+    if (!vse.length) { host.dataset.slozeno = ''; return; }
+    pisTise(el, 'vsePlatbyPocet', String(vse.length));
+
+    sloz(host, vse.map(function (p) {
+      var jmeno = jmenoUPlatby(p);
+      var nazev = p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number';
+      var den = denPlatby(p);
+      var pod = [stavPlatby(p), den ? D.datumKratce(den) : '', jmeno]
+        .filter(function (x) { return x; }).join(' \u00b7 ');
+      return '<div class="row vyber">' +
+        '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
+        (vybraneP[p.id] ? 'true' : 'false') + '" aria-label="Select ' + esc(nazev) +
+        '" data-akce="vyberPlatbu" data-id="' + esc(p.id) + '"><i class="znak"></i></button>' +
+        '<span class="k">' + esc(nazev) +
+        '<span class="muted"> \u00b7 ' + esc(pod) + '</span></span>' +
+        '<span class="v tab">' + D.cislo(p.castka) + '</span></div>';
+    }).join(''));
+
+    var vybrano = seznamVybranych().length;
+    var vsechny = vybrano === vse.length;
+    var prepnout = q(el, 'vybratVse');
+    if (prepnout) prepnout.textContent = vsechny ? 'Clear selection' : 'Select all';
+    var smazat = ukaz(el, 'smazVybrane', vybrano > 0);
+    if (smazat && vybrano > 0) {
+      smazat.textContent = 'Delete ' + D.kusy(vybrano, 'invoice');
+    }
+  }
+
+  /** Zaškrtnutí jednoho řádku. Překresluje se celá obrazovka, protože
+      s výběrem se mění i tlačítko pod seznamem; překreslit jen řádek by
+      znamenalo dvě cesty k témuž stavu. */
+  function prepniVyberPlatby(id) {
+    if (!id) return;
+    if (vybraneP[id]) delete vybraneP[id];
+    else vybraneP[id] = true;
+    Z.cvak('kov');
+    var a = A();
+    if (a) a.prekresli();
+  }
+
+  /** Všechno, nebo nic. Jedno tlačítko se dvěma popisky, ne dvě: nad
+      seznamem, kde je zaškrtnuté všechno, je "Select all" ovladač bez
+      účinku a "Clear selection" je přesně to, co člověk chce dál. */
+  function vybratVsePlatby() {
+    // Týž filtr jako v kresli: počítat se musí nad týmž seznamem, jaký
+    // je na displeji, jinak by se "vybráno všechno" a "vidím všechno"
+    // rozešlo o záznam, který se nekreslí.
+    var vse = D.db.platby.filter(function (p) {
+      return p && typeof p === 'object' && p.id;
+    });
+    var vsechny = seznamVybranych().length === vse.length && vse.length > 0;
+    vybraneP = {};
+    if (!vsechny) vse.forEach(function (p) { if (p && p.id) vybraneP[p.id] = true; });
+    Z.cvak('kov');
+    var a = A();
+    if (a) a.prekresli();
+  }
+
+  /** Potvrzení hromadného smazání. Nevratný úkon, proto dialog, táž
+      kázeň jako u výdaje a u zakázky.
+
+      VĚTA O TÝMU TU MUSÍ STÁT. Platba je řádek v tabulce platby, takže
+      smazání odejde do databáze jako náhrobek a faktura zmizí každému,
+      kdo je přihlášený k témuž projektu. Kdyby dialog mlčel, četl by se
+      úkon jako skrytí u sebe na displeji a někdo by jím smazal kolegovi
+      doklad v domnění, že si uklízí svoji obrazovku.
+
+      SOUČET STOJÍ V DIALOGU SCHVÁLNĚ. Jedenáct řádků se nepřečte, ale
+      "43,000 Kč" se pozná na první pohled, a je to poslední místo, kde
+      se dá poznat, že je vybraná faktura, která tam neměla být. */
+  function zeptejSeSmazaniPlateb() {
+    var a = A();
+    if (!a) return;
+    var jde = seznamVybranych();
+    if (!jde.length) return;
+    var vybrane = D.db.platby.filter(function (p) { return p && jde.indexOf(p.id) >= 0; });
+    if (!vybrane.length) return;
+    var soucet = vybrane.reduce(function (n, p) { return n + (Number(p.castka) || 0); }, 0);
+    var vypis = vybrane.slice().sort(function (x, y) {
+      return denPlatby(x) < denPlatby(y) ? 1 : -1;
+    }).map(function (p) {
+      return '<div class="row"><span class="k">' +
+        esc(p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number') +
+        '</span><span class="v tab">' + D.cislo(p.castka) + '</span></div>';
+    }).join('');
+
+    var telo = a.plachta('Delete ' + D.kusy(vybrane.length, 'invoice') + '?',
+      '<div class="list tight mt3">' + vypis + '</div>' +
+      '<div class="txt mt3">' + kc(soucet) + ' in total.</div>' +
+      '<div class="pod mt2">This deletes the invoices in the database, so ' +
+        'they disappear for the whole team, not just on this device. ' +
+        'Deleting cannot be undone.</div>' +
+      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-potvrzeni');
+    telo.querySelector('[data-smaz]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      var kolik = D.smazPlatby(jde);
+      vybraneP = {};
+      if (kolik) rekni(D.kusy(kolik, 'invoice') + ' deleted for the whole team');
+    });
+    telo.querySelector('[data-zpet]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+  }
+
+  // ============================================================
   // KASA, MĚSÍC
   //
   // Hlavní číslo je na klapkovém počítadle. Cash je pokladna a pokladna
@@ -774,6 +965,13 @@ window.Etalon = window.Etalon || {};
         if (akce === 'novafaktura') otevriNovouFakturu(b);
         if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
         if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id);
+        // Výběr faktur a hromadné smazání, 31. srpna. Navazuje se sem
+        // ze stejného důvodu jako všechno ostatní: seznam se skládá
+        // řetězcem při každém překreslení a posluchač na zaškrtávátku
+        // by s ním zmizel.
+        if (akce === 'vyberPlatbu') prepniVyberPlatby(b.dataset.id);
+        if (akce === 'vybratVse') vybratVsePlatby();
+        if (akce === 'smazVybrane') zeptejSeSmazaniPlateb();
       });
     },
 
@@ -835,6 +1033,9 @@ window.Etalon = window.Etalon || {};
       kresliKfakturaciRozpad(el);
       kresliPosledniPlatby(el);
       kresliLhuty(el);
+      // Úplný seznam faktur až za výtahy nahoře: ty odpovídají na "jak
+      // na tom jsem", tenhle bok na "co v datech doopravdy leží".
+      kresliVsePlatby(el);
       // Řada dvanácti měsíců zůstává i nad prázdnou appkou: dvanáct stop
       // říká, že se měří rok a je zatím prázdný, kdežto schovaná řada by
       // tvrdila, že se rok neměří vůbec.

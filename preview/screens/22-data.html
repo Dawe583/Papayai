@@ -293,13 +293,10 @@
            sloupec na Search (12-hledani.html), takže se dvě obrazovky
            neptají na jednu věc dvěma jmény.
 
-           V APPCE TO JEŠTĚ POŘÁD SVÍTÍ ŠPATNĚ a odsud se to spravit
-           nedá: celý vnitřek téhle značky přepisuje zbytekDb()
-           v 50-system.js (řádek 1683) a ten popisek nese s sebou.
-           Tady je návrhová pravda, tedy tvar a slovo, jak mají znít;
-           modul patří v téhle vlně jinému agentovi a je to nahlášené
-           v závěrečné zprávě. Až se řádek v modulu opraví, obojí sedne
-           a tenhle odstavec může odejít. -->
+           UŽ TO SEDÍ, OVĚŘENO 31. srpna: zbytekDb() v 50-system.js
+           (řádek 1699) píše "In the data" taky, takže galerie a appka
+           mluví stejně. Odstavec zůstává jako záznam, proč se to slovo
+           vyměnilo, ne jako nedodělek. -->
       <div class="deska-bok mt4" data-p="zbytekDb">
       <span class="lbl">In the data</span>
       <div class="list tight mt1">
@@ -366,6 +363,20 @@
         <button class="q-btn obrys" data-akce="ukazka" hidden>Bring back sample data</button>
         <button class="q-btn obrys pozor" data-akce="vycisti">Erase everything</button>
       </div>
+
+      <!-- ROZCESTNÍK MÍSTO DRUHÉHO TLAČÍTKA, 31. srpna. David si řekl,
+           ať z appky zmizí jedenáct plateb, které nezadal, a jediné, co
+           tahle obrazovka do té chvíle uměla, bylo smazat úplně všechno.
+           Jednotlivé faktury se teď vybírají a mažou na Cash, v boku All
+           invoices (09-kasa.html). Je to VĚTA, ne tlačítko, a schválně:
+           mazat obsah se má tam, kde je ten obsah vidět, a druhé
+           ovládání téhož úkonu na druhé obrazovce je jen druhé místo,
+           kde se dá seknout. Kdo sem přijde uklidit, ať ví, kam jít,
+           místo aby sáhl po nevratném tlačítku vedle. Text je statický,
+           takže na kresliData v 50-system.js nesahá. -->
+      <div class="pod mt2">To remove single invoices instead of everything,
+        pick them in All invoices on Cash. That deletes them in the
+        database for the whole team too.</div>
 
       </div>
 

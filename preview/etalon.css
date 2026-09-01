@@ -5382,3 +5382,689 @@ body.plochy .start.probouzeni::after { display: none; }
    dohromady); tohle to srovná na jedno číslo. */
 .deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
 
+
+/* ============================================================
+   DRUHÝ VZHLED: BÍLÝ 3D SKEUOMORFISMUS. body.plochy
+
+   DAVIDOVO ZADÁNÍ, DOSLOVA: "chtel by jsem mit v aplikaci prepinas na
+   Liquid Glass coz uz tam je a druhy mod by byl co nejvíce 3d
+   skeumorphism Delany do bile barvy a to nech jako jedno tlačítko na
+   přepínání mezi Liquid Glass a skeumorphism."
+
+   CO SE MĚNÍ. Třída body.plochy do 31. srpna znamenala "sklo pryč",
+   tedy plochou podobu bez stínů a přechodů. Od téhle vlny je to
+   PLNOHODNOTNÝ DRUHÝ VZHLED: bílý lisovaný materiál s vnějšími stíny,
+   vnitřním zkosením a fyzickou hloubkou pod prstem.
+
+   JMÉNO TŘÍDY ZŮSTÁVÁ, MĚNÍ SE VÝZNAM. Na body.plochy se jmenovitě
+   vážou preview/projdi.js, preview/kompozice.js a preview/stul.js
+   a klíč nastaveni.plochy nese obrácený význam (true znamená sklo
+   vypnuté). Přejmenovat třídu ani klíč by znamenalo přepsat tři brány
+   a migraci dat kvůli kosmetice. Přepsal se tedy obsah, ne jméno.
+
+   ODKUD JSOU RECEPTY. Nic z toho není opsané doslova, všechno je
+   přepočítané na tokeny appky, ale vzory jmenuju, ať se dá dohledat,
+   proč zrovna tahle čísla:
+
+     superdesign.dev/styles/skeuomorphism   čtyřvrstvý zásobník stínu
+       (kontaktní a rozptýlený stín ven, zkosení a zastínění dovnitř)
+       a přechod osvětlený shora. Odtud je stavba receptů níž.
+     blog.openreplay.com, Implementing Neumorphic Shadows   dvojice
+       protilehlých stínů, jeden světlý a jeden tmavý. Odtud je
+       myšlenka, že hloubku nese DVOJICE, ne jeden stín.
+     geeksforgeeks.org, How to create Skeuomorphic Buttons   vnitřní
+       stín jako jediný nositel zamáčknutí.
+     Apple HIG, oddíl Materials a WWDC 2025 (219, Meet Liquid Glass)
+       "a material is a visual effect that creates a sense of depth,
+       layering, and hierarchy". Odtud je pravidlo, že hloubka je
+       HIERARCHIE, ne ozdoba, tedy že žebřík má stupně a každý stupeň
+       má svou roli. Sklo tuhle větu už poslouchá, skeuomorfismus ji
+       poslouchá taky, jen jiným materiálem.
+
+   CO SE VĚDOMĚ NEPŘEBRALO. Neumorfismus, tedy měkké nadouvání
+   z jednobarevného podkladu (šedá na šedé). Měřená vada: uiverse.io
+   a designstudiouiux.com se shodují, že neumorfismus padá na WCAG,
+   protože hranice prvku nese jen rozdíl dvou stínů. Tady je hranice
+   vedená VLASOVOU LINKOU uvnitř receptu (vrstva inset 0 0 0 1px), tak
+   ji nese kresba a ne osvětlení, a kontrast drží i tehdy, když je
+   světlo měkké.
+
+   PROČ VŠECHNY STÍNY NESOU !important. Soubor preview/pohyb.css nese
+   od 14. srpna pravidlo ".plochy *, .plochy *::before, .plochy *::after
+   { box-shadow: none !important; text-shadow: none !important; }".
+   Ten soubor se v této vlně needituje (pracují na něm jiní), a
+   deklarace s !important porazí jakoukoliv bez něj bez ohledu na
+   pořadí a váhu. Jediná cesta je tedy vlastní !important s vyšší
+   vahou: ".plochy *" má váhu 0,1,0 a "body.plochy .neco" 0,2,1, takže
+   vyhraje i odsud, ačkoliv etalon.css leží ve skladbě PŘED pohyb.css
+   (preview/build.py, pořadí css, pohyb_css, app_css, styly_css).
+   Výplně, přechody a obrysy !important nepotřebují, ty v pohyb.css
+   !important nemají a stačí na ně váha.
+   ============================================================ */
+
+/* ===== TOKENY BÍLÉHO MATERIÁLU =====
+
+   PODKLAD NENÍ BÍLÝ, PLOCHY ANO. Kdyby byl podklad bílý jako karta,
+   nebylo by co vystupovat: měkký stín na bílé proti bílé dá naměřených
+   1,02:1 a předmět zmizí. Podklad je proto #e4e7ec a plocha #ffffff.
+   Poměr jasů mezi nimi je 1,20:1, což samo o sobě nestačí na hranici
+   (laťka 3:1), a právě proto hranici nese vlasová linka uvnitř receptu,
+   ne rozdíl podkladu a plochy.
+
+   ŠEDÁ JE STUDENÁ, NE NEUTRÁLNÍ. Tokeny appky jsou od zploštění
+   R = G = B (etalon.css, oddíl Barva). Tady se vědomě jde o dva body
+   do modra (#e4e7ec má B o 8 vyšší než R), protože bílý lisovaný plast
+   odráží oblohu a čistě neutrální šedá vedle bílé vypadá jako špína.
+   Je to jediné místo v appce s nenulovou sytostí povrchu.
+
+   CO SE Z BAREV ROZHRANÍ PŘESTO MĚNÍ A PROČ. Dvě věci, obě kvůli
+   kontrastu proti podkladu, který už není bílý: akcent jde o stupeň
+   tmavěji a potlačená tuš o šest setin krytí výš. Obě čísla stojí
+   s měřením u svých tokenů níž. Plná tuš, stavové barvy (úspěch,
+   varování, pozor) a krytí stavů se nemění ani o setinu, takže všechna
+   měření, která nad nimi stojí, platí dál.
+
+   PŘECHODY JDOU POD 145 STUPNI, tedy shodně se zbytkem etalonu (světlo
+   vlevo nahoře, docs/03-design.md, oddíl Světlo). Vodorovný posun
+   stínů je pořád nula jako u MUI, protože posunutý stín by z jednoho
+   zdroje světla udělal dva. */
+body.plochy {
+  --sk-zem: #e4e7ec;
+  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%);
+  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
+  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);
+  /* Mělký vryp pro drobné kruhy (zaškrtávátko, rádio). Hluboký vryp
+     v kruhu o dvaceti bodech ztmavne tak, že prázdné políčko vypadá
+     zaškrtnuté: naměřeno na 20 bodech, horní třetina kruhu klesla
+     s --sk-vryp-plocha na jas 0,74, kdežto tady zůstává na 0,93. Mělčí
+     výplň, týž recept stínu. */
+  --sk-vryp-mala: linear-gradient(180deg, #f0f2f6 0%, #ffffff 100%);
+  --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 54%);
+  /* LESK PŘES BARVU SE MĚŘÍ V BODECH, NE V PROCENTECH, A JE TO
+     KONTRASTNÍ ROZHODNUTÍ. Procentní lesk (0.30 bílé nahoře, do nuly
+     v 48 procentech výšky) sahal na tlačítku vysokém 44 bodů až na
+     horní řádek sazby a rozsvítil pod ním akcent: naměřeno na
+     vykreslených pixelech, bílá tuš na plném tlačítku spadla ze 4,60:1
+     na 3,84:1, tedy pod laťku 4,5:1, a to na dvanácti obrazovkách
+     naráz. V bodech lesk skončí 14 bodů od horní hrany, tedy dřív, než
+     začne sazba (řádek 14bodového písma začíná na tlačítku 12 bodů od
+     hrany), a naměřená hodnota je zpátky nad laťkou.
+
+     Druhá vrstva je zastínění u DOLNÍ hrany, taky v bodech. Dvanáct
+     bodů zdola je tloušťka materiálu; kdyby to byla procenta, mělo by
+     malé tlačítko tmavé celé dolní půlky. */
+  --sk-lesk-barva:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0px, rgba(255, 255, 255, 0.06) 9px, rgba(255, 255, 255, 0) 14px),
+    linear-gradient(0deg, rgba(17, 24, 39, 0.16) 0px, rgba(17, 24, 39, 0) 12px);
+  /* HRANA OVLADAČE. Šestnáct procent černé sem napsala první podoba
+     režimu podle toho, jak vypadá; brána projdi.js na tom 1. září
+     naměřila šest ovladačů pod laťkou netextového kontrastu 3:1.
+     Je to přesně ta vada, kvůli které neumorfismus padá na
+     přístupnosti: mezi dvěma bílými plochami nese hranici jen rozdíl
+     měkkých stínů a ten zmizí.
+
+     Změřeno postupem brány (pás tří bodů od hrany dovnitř proti klidné
+     ploše vedle, nejlepší ze čtyř hran), 402 bodů, skin Den:
+
+       alfa      medailon  volič  přístroj  jezdec  drážka data
+       0,16          1,73   2,80      1,52    1,72         2,95
+       0,34          3,67   3,94      2,30    2,60         4,20
+       0,42          5,03   4,65      2,82    3,13         4,99
+       0,50          6,73   5,48      3,49    3,84         5,88
+
+     Rozhoduje nejtěsnější sloupec, tedy přístroj Radaru: pod 0,50 se
+     pod laťku vejde. Bere se 0,50. */
+  --sk-hrana: rgba(17, 24, 39, 0.5);
+  --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* PŘEPSANÉ TOKENY APPKY. Mění se povrch, ne role. Každý token si
+     nechává svůj význam ze žebříku ploch (plocha 1 nejvýš, 4 nejníž),
+     jen dostane hodnotu z bílého materiálu. Tuš, akcent, stavové barvy
+     a krytí stavů se nemění ani o setinu, takže všechna měření
+     kontrastu textu, která nad tokeny stojí, platí dál. */
+  --page: #e4e7ec;
+  --panel-a: #ffffff;
+  --panel-b: #f2f4f8;
+  --plocha-1: #ffffff;
+  --plocha-2: #eef0f4;
+  --plocha-3: #e7eaf0;
+  --plocha-4: #dce0e7;
+  --surf-a: #f7f8fb;
+  --surf-b: #eceff4;
+  --well-a: #e9ecf1;
+  --well-b: #f4f6f9;
+  --rule-d: rgba(17, 24, 39, 0.12);
+  --material: #ffffff;
+  --obsah-plna: transparent;
+
+  /* AKCENT JDE O STUPEŇ TMAVŠÍ A JE TO MĚŘENÍ, NE VKUS. Blue 700
+     (#1976d2) drží proti ČISTĚ BÍLÉ přesně 4,60:1, tedy deset setin
+     nad laťkou 4,5:1. V tomhle režimu ale žádná plocha čistě bílá
+     není: lisovaný materiál má přechod a končí na #eff1f5, zem je
+     #e4e7ec. Spočteno přes všechny tři podklady:
+
+       #1976d2   bílá 4,60   plocha dole 4,07   zem 3,71
+       #1565c0   bílá 5,75   plocha dole 5,08   zem 4,64
+
+     Blue 800 tedy drží nad laťkou na všech třech, blue 700 na dvou ze
+     tří ne. Není to nová barva: #1565c0 už v tokenech stojí jako
+     --akcent-tmava (najetí na hlavní tlačítko) a jako --akcent-tich-tuz.
+     Naměřeno na vykreslených pixelech, obchůzka po 35 obrazovkách:
+     s blue 700 propadlo v tomhle režimu 25 políček textu, se blue 800
+     ani jedno.
+
+     Bílá tuš na plném tlačítku si tím polepší z 4,60:1 na 5,75:1,
+     takže krok pomáhá oběma směry. --akcent-tuz zůstává bílá.
+
+     V NOCI SE NEMĚNÍ NIC: tam je akcent blue 200 (#90caf9) a na
+     grafitové ploše #2a2d33 měří 7,84:1, tedy s rezervou. */
+  --akcent: #1565c0;
+  --akcent-tmava: #0d47a1;
+
+  /* POTLAČENÁ TUŠ O ŠEST SETIN VÝŠ, ZE STEJNÉHO DŮVODU. Krytí 0.6
+     bylo počítané proti bílé (5,74:1); proti zemi #e4e7ec dává 5,37:1
+     a v místech, kde potlačený popisek leží nad kresbou (měsíce nad
+     mřížkou příspěvků na Home), spadlo měření na 4,32:1. S krytím 0.66
+     je to 6,67:1 proti zemi a 7,26:1 proti bílé, tedy zpátky nad
+     laťkou i tam. Hierarchie tím netrpí: proti plné tuši (0.87) je to
+     pořád zřetelně slabší. */
+  --ink-3: rgba(0, 0, 0, 0.66);
+  --ink-3-surf: rgba(0, 0, 0, 0.66);
+}
+
+/* ===== ŽEBŘÍK ELEVACE SKEUOMORFNÍHO REŽIMU. Šest receptů.
+
+   JEDINÁ KOPIE HODNOT JE TADY A V preview/elevace.js (konstanta
+   ELEVACE_SKEU). Brána kázně elevace porovnává SPOČTENÝ box-shadow
+   proti normalizovanému žebříku, takže se recept musí shodovat do
+   posledního znaku; proto tu stojí doslovné rgba a ne var(). Kdo tady
+   změní číslo a nezmění ho v elevace.js, spadne na bráně, a je to tak
+   zamýšlené.
+
+   PROČ ŠEST A NE PĚT JAKO U SKLA. Sklo má pět stupňů MUI (0, 1, 4, 8,
+   24), protože v plochém rozhraní nese hloubku jenom vzdálenost od
+   podkladu. Skeuomorfní materiál má navíc dva stavy, které se
+   vzdáleností popsat nedají a bez kterých materiál není materiál:
+
+     vryp    plocha ZAPUŠTĚNÁ do materiálu (pole, drážka, dráha
+             přepínače). Je to zrcadlo elevace, ne její stupeň:
+             stínuje se dovnitř a světlo je dole, ne nahoře.
+     stisk   prvek zamáčknutý pod prstem. Kdyby stisk jen ubral stupeň
+             elevace, tlačítko by se vzdálilo od oka, ne zamáčklo, a to
+             je jiná zpráva.
+
+   Zbylé čtyři stupně jsou tytéž role jako u skla, jen jiným materiálem:
+     1  klidná plocha, tedy karta, skupina, štítek, seznam
+     2  ovládací prvek v klidu, tedy tlačítko, jezdec, knoflík, medailon
+     3  plovoucí chrome, tedy lišta, nabídka, bublina, oznámení
+     4  dialog a plachta
+
+   STAVBA KAŽDÉHO RECEPTU JE STEJNÁ A MÁ ČTYŘI ÚKOLY:
+     kontaktní stín   krátký, ostrý, těsně pod prvkem. Říká, že se
+                      prvek podkladu DOTÝKÁ.
+     rozptýlený stín  dlouhý, měkký, se záporným rozsahem. Říká, jak
+                      vysoko prvek je.
+     zkosení nahoře   inset bílá o výšce 1 bod. Hrana natočená ke
+                      světlu, tedy jediná vrstva, která z prvku dělá
+                      vylisovaný kus a ne nalepený obdélník.
+     vlasová linka    inset 0 0 0 1px. Hranice prvku. Není to ozdoba,
+                      je to nositel netextového kontrastu: bez ní by
+                      bílá plocha na bílém podkladu měřila 1,02:1.
+
+   ČERNÁ STÍNU JE #111827 (slate 900), ne čistá černá. Čistá černá pod
+   bílým plastem vypadá jako díra; modrošedá je stín skutečného světla
+   na studeně bílém povrchu. Je to táž úvaha jako u podkladu výš.
+
+   V NOCI SE ŽEBŘÍK NEMĚNÍ, mění se materiál pod ním. Recepty nesou
+   bílé zkosení i černý stín naráz, takže na tmavém plastu nese tvar
+   zkosení a na světlém stín. Druhá sada receptů by znamenala dvanáct
+   receptů místo šesti a brána počítá recepty, ne skiny. ===== */
+body.plochy {
+  --sk-1:
+    0 1px 2px rgba(17, 24, 39, 0.10),
+    0 4px 8px -2px rgba(17, 24, 39, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.05),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.07);
+  --sk-2:
+    0 1px 1px rgba(17, 24, 39, 0.14),
+    0 3px 5px -1px rgba(17, 24, 39, 0.12),
+    0 9px 16px -8px rgba(17, 24, 39, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 3px -1px rgba(17, 24, 39, 0.10),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+  --sk-3:
+    0 2px 4px rgba(17, 24, 39, 0.10),
+    0 8px 16px -4px rgba(17, 24, 39, 0.14),
+    0 22px 34px -14px rgba(17, 24, 39, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.06),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+  --sk-4:
+    0 4px 8px rgba(17, 24, 39, 0.12),
+    0 18px 30px -8px rgba(17, 24, 39, 0.18),
+    0 44px 60px -28px rgba(17, 24, 39, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.08),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+  --sk-v:
+    inset 0 2px 4px rgba(17, 24, 39, 0.16),
+    inset 0 1px 1px rgba(17, 24, 39, 0.12),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+  --sk-s:
+    inset 0 2px 5px rgba(17, 24, 39, 0.24),
+    inset 0 1px 2px rgba(17, 24, 39, 0.18),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.14);
+}
+
+/* ===== NOC. Týž žebřík, jiný plast.
+
+   Bílý materiál v Noci nejde: tuš je v Noci #ffffff a bílý text na
+   bílé ploše je 1:1. Skeuomorfní režim proto v Noci lisuje TENTÝŽ tvar
+   z grafitu. Světlo zůstává vlevo nahoře, zkosení zůstává bílé (na
+   grafitu je to hrana natočená ke světlu, přesně jako na bílé), stín
+   zůstává černý; co se mění, jsou jen výplně.
+
+   Změřeno na tokenech: tuš #ffffff na ploše #2a2d33 dává 12,6:1, tedy
+   nad laťkou 4,5:1 s velkou rezervou, a potlačená tuš rgba(255,255,255,
+   0.7) na téže ploše 8,0:1. ===== */
+body.plochy.skin-noc,
+body.plochy .skin-noc {
+  --sk-zem: #15171b;
+  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%);
+  --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
+  --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #16181c 0%, #23262b 100%);
+  --sk-vryp-mala: linear-gradient(180deg, #1c1f24 0%, #2a2e34 100%);
+  --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
+  --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
+  /* V NOCI NESE HRANU SVĚTLO, NE STÍN. Černá na grafitu nemá čím
+     kontrastovat: brána naměřila na voliči 2,39:1 a na přístroji
+     Radaru 2,51:1 proti laťce 3:1. Změřeno týmž postupem jako ve Dni,
+     402 bodů, skin Noc:
+
+       hrana                    volič  přístroj  jezdec  drážka data
+       rgba(0,0,0,0.6)           2,39      2,51    3,16        10,90
+       rgba(255,255,255,0.30)    5,00     14,30   18,12        11,98
+       rgba(255,255,255,0.45)    6,21     14,68   18,12        11,98
+
+     Bere se 0,45. S 0,30 zůstal volič na kartě slibů na 2,94:1, tedy
+     o šest setin pod laťkou: sonda výš měřila volič na jiné obrazovce
+     a tenhle stojí na světlejší kartě, takže má menší rozdíl. 0,45 ho
+     zvedlo nad laťku a zbytek režimu tím jen dostal zřetelnější lem. */
+  --sk-hrana: rgba(255, 255, 255, 0.45);
+  --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
+
+  --page: #15171b;
+  --panel-a: #2a2d33;
+  --panel-b: #212429;
+  --plocha-1: #2a2d33;
+  --plocha-2: #22252a;
+  --plocha-3: #1b1e22;
+  --plocha-4: #383d45;
+  --surf-a: #2e3238;
+  --surf-b: #24272d;
+  --well-a: #17191d;
+  --well-b: #21242a;
+  --rule-d: rgba(255, 255, 255, 0.14);
+  --material: #2a2d33;
+
+  /* TUŠ A AKCENT SE V NOCI VRACEJÍ K NOČNÍM HODNOTÁM. Blok pro Den výš
+     sráží --ink-3 na 0.66 ČERNÉ a akcent na blue 800, protože tam se
+     píše na bílý plast. Na grafitu je obojí katastrofa a je to změřené:
+     bez tohohle bloku propadlo v noční podobě druhého vzhledu 372
+     políček textu z 816, protože potlačený popisek byl černý na
+     grafitu (1,02:1). S nočními hodnotami propadá tolik co ve skle.
+
+     Krytí 0.60 místo nočních 0.55: podklad je tu grafit #2a2d33, ne
+     čerň, takže bílá s krytím 0.55 na něm dává 5,28:1 a s 0.60 dává
+     6,00:1. Je to tentýž krok o šest setin jako ve Dni a ze stejného
+     důvodu, jen opačným směrem. */
+  --ink-3: rgba(255, 255, 255, 0.6);
+  --ink-3-surf: rgba(255, 255, 255, 0.6);
+  --akcent: #90caf9;
+  --akcent-tmava: #bbdefb;
+}
+
+/* ===== PODKLAD A PLOCHA OBRAZOVKY =====
+
+   Obrazovka je zem, ze které předměty vystupují, takže nesmí být
+   plocha 1. V pohyb.css jí plochý režim sázel var(--panel-a), tedy
+   bílou, a bílá karta na bílé obrazovce nemá kam vystoupit: naměřený
+   poměr jasů 1,00:1. Tady dostane zem a přes ni měkký odlesk zdroje
+   světla vlevo nahoře, tedy touž geometrii, jakou má 145 stupňů
+   u přechodů. */
+body.plochy { background: var(--sk-zem); }
+body.plochy .screen {
+  background-color: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+}
+
+/* OBRYS PLOCHÉHO REŽIMU SE ZMĚKČUJE, NEMAŽE. Pravidlo v pohyb.css dává
+   osmnácti součástkám "outline: 1px solid var(--ink-3)", tedy šedesát
+   procent černé, protože po zahození stínů jim nic jiného hranici
+   nedělalo. Skeuomorfní režim hranici nese vlasovou linkou uvnitř
+   receptu, takže by tvrdý obrys byl DRUHÁ hranice o bod vedle a bílý
+   plast by vypadal jako obtažený fixem. Barva jde proto na --sk-hrana,
+   tedy 16 procent v Dni a 60 procent černé v Noci; geometrie
+   (outline-offset -1px) zůstává, takže se nehnul ani bod rozvržení
+   a prstenec zaostření, který si outline bere taky, si ho přebarví
+   sám svým pravidlem. */
+body.plochy .obj,
+body.plochy .pill,
+body.plochy .medallion,
+body.plochy .instrument,
+body.plochy .knob,
+body.plochy .well,
+body.plochy .groove,
+body.plochy .lever,
+body.plochy .lever.skinPrepinac .kotouc,
+body.plochy .lever.skinPrepinac .mesic,
+body.plochy .volic,
+body.plochy .volic .jezdec,
+body.plochy .datum,
+body.plochy .s-report .papir,
+body.plochy .s-kasa .gauge.sklo,
+body.plochy .chk .box,
+body.plochy .screen .drawer .rukojet,
+body.plochy .dock .well-round { outline-color: var(--sk-hrana); }
+body.plochy .lever::after { outline-color: var(--sk-hrana); }
+
+/* ===== PLOVOUCÍ CHROME: LIŠTA, MATERIÁL, DIALOG, PLACHTA =====
+
+   Sklo tyhle čtyři nosníky rozostřuje pozadím (backdrop-filter).
+   Skeuomorfní plast není průhledný, takže se rozostření vypíná: je to
+   nejdražší vlastnost v appce (etalon.css, oddíl DVĚ VRSTVY SKLA,
+   naměřeno 5 nosníků s rozostřením na Cash před vlnou 12, 1 po ní)
+   a filtr, přes který stejně nic neprosvítá, je zaplacený výkon za nic. */
+body.plochy .material,
+body.plochy .app .dock,
+body.plochy .q-dialog,
+body.plochy .sheet.on {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.plochy .app .dock { box-shadow: var(--sk-3) !important; }
+/* Dialog a plachta jsou nejvyšší patro, tedy stupeň 4; materiál taky,
+   protože je to plovoucí deska přes celou šířku obsahu. Dialog v tomhle
+   výčtu do 1. září chyběl a byla to díra, ne rozhodnutí: obchůzka po 35
+   pohledech ho našla s box-shadow: none, tedy jako jedinou plovoucí
+   plochu bez vrhu, ačkoliv výplň materiálu už měl. */
+body.plochy .material,
+body.plochy .q-dialog,
+body.plochy .sheet.on { box-shadow: var(--sk-4) !important; }
+/* Lesk desky. Vrstva navíc nad výplní, ne místo ní: přechod v ::after
+   nepočítá bránu elevace (není to stín) a kreslí to, co u skutečného
+   lisovaného plastu dělá zaoblená horní hrana. */
+body.plochy .app .dock::after,
+body.plochy .material::after,
+body.plochy .q-dialog::after,
+body.plochy .sheet.on::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--sk-lesk);
+  border: 0;
+  box-shadow: none;
+}
+
+/* ===== MEDAILON. Jediný trvale vystupující předmět v appce =====
+
+   Ve skle je to čočka, tedy sklo na skle bez vlastního rozostření.
+   Ve skeuomorfismu je to VYLISOVANÉ TLAČÍTKO v kruhovém lůžku, tedy
+   přesně ta věc, kvůli které skeuomorfismus vznikl. Lůžko (.well-round)
+   dostane vryp, medailon stupeň 2 a stisk stupeň stisk; to je jediné
+   místo v appce, kde je vidět celý žebřík naráz.
+
+   Rám medailonu je BORDER, ne stín (viz komentář u .medallion výš,
+   kvůli rozpočtu receptů), a ve skeuomorfismu se jen přebarví na
+   hranu materiálu. */
+body.plochy .dock .well-round {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .medallion {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  border-color: var(--sk-hrana);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .medallion:is(.stisk, :active) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+/* VROUBKOVANÝ LEM MÍSTO ČÁRKOVANÉHO PRSTENCE.
+
+   pohyb.css nahrazuje vroubkování medailonu čárkovaným kroužkem
+   (.plochy .medallion .ring) a má pro to napsaný důvod: "vroubkování je
+   taky přechod. Zbude z něj čárkovaný prstenec, tedy to, jak se
+   vroubkování kreslí ve výkresu." To platilo, dokud plochý režim
+   znamenal "přechody pryč".
+
+   Ve druhém vzhledu přechody jsou, takže se vroubkování kreslí doopravdy
+   a čárkovaný kroužek je jen matoucí: čárkovaná kružnice v téhle appce
+   znamená zaostření (etalon.css, prstenec zaostření), takže medailon
+   v liště vypadal jako trvale zaostřený. Naměřeno na snímku lišty na
+   402 bodech ve skinu Den.
+
+   Kreslí se opakovaným kuželovým přechodem, tedy tím, co vroubkovaný
+   kovový lem doopravdy je: střídání osvětlené a stinné plošky. Maska je
+   v procentech, ne v bodech, protože týž medailon stojí v liště na
+   60 bodech a na zavaděči na 104. Otáčení při nahrávání zůstává na
+   svém pravidle v pohyb.css a na vroubkování vypadá správněji než na
+   čárkách. */
+body.plochy .medallion .ring {
+  inset: 3px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg,
+      rgba(17, 24, 39, 0.20) 0deg 1.6deg,
+      rgba(255, 255, 255, 0.92) 1.6deg 3.2deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 78%, #000 81%);
+  mask: radial-gradient(circle, transparent 0 78%, #000 81%);
+}
+/* Lem čočky je ve skle přechod bílé shora a tmavý oblouk zdola. Na
+   plastu je to totéž, jen slabší: kulatá hrana odráží míň než sklo. */
+body.plochy .medallion .lem {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 44%),
+    radial-gradient(130% 92% at 50% 122%, rgba(17, 24, 39, 0.16), rgba(17, 24, 39, 0) 60%);
+}
+
+/* ===== STARÉ RODINY, KTERÉ NA OBRAZOVKÁCH JEŠTĚ STOJÍ =====
+
+   Sčítáno grepem přes preview/screens a preview/moduly: .pill 5 užití,
+   .volic 5, .medallion 1, .instrument 1, .datum 1, .chk 1, .drawer 10,
+   .rukojet 2, .list 126, .item 27, .stat 76. Rodiny s nulou (.obj,
+   .knob, .well, .groove, .lever) se tu vědomě NEuvádějí: pravidlo pro
+   součástku, která v appce nestojí, je mrtvý selektor a ten z brány
+   dělá ticho místo pádu (viz komentář v preview/elevace.js o jménech,
+   která knihovna nikdy nenesla). Až se vrátí, dostanou svůj recept. */
+body.plochy .pill {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .pill:active { box-shadow: var(--sk-s) !important; }
+body.plochy .pill.solid {
+  background-color: var(--ink);
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .pill.ghost {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .instrument {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .volic,
+body.plochy .datum {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .volic .jezdec {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .chk .box {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+/* Úchop zásuvky si kreslí obrazovky samy a jejich <style> stojí ve
+   skladbě AŽ ZA tímhle souborem, takže selektor potřebuje čtyři třídy
+   na váhu, ne na obrazovku. Táž úvaha jako v pohyb.css o dva výčty výš. */
+body.plochy .screen .drawer .rukojet {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+
+/* ===== SKUPINA JE NADPIS, NE PLOCHA =====
+
+   .skupina je LEPIVÝ NADPIS SEKCE (position: sticky; top: 0), ne
+   podklad pod řádky. Ve skle mu plochý režim sázel --panel-a, tedy
+   bílou, aby pod ním při rolování nic neprosvítalo. V tomhle režimu je
+   --panel-a bílá plocha materiálu, takže by nadpis byl bílý pruh nad
+   šedou zemí. Bere proto zem: je to táž barva, jaká pod ním leží,
+   takže nadpis při rolování zakryje, co má, a nikde se neukáže jako
+   předmět. */
+body.plochy .skupina {
+  background: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+}
+
+/* ===== PLOCHA SKUPINY A ODSAZENÍ, KTERÉ SE S NÍ VRACÍ =====
+
+   PROČ SKUPINA V TOMHLE REŽIMU PLOCHU MÁ. Vlna 12 vzala řádku seznamu
+   vodorovné odsazení a je to napsané u .q-polozka v knihovna.css
+   doslova: "od rozdělení vrstev hranici nikdo nekreslí a z odsazení
+   zbyla druhá svislice". Ta věta má podmínku, ne závěr: odsazení
+   odešlo PROTOŽE hranice nikdo nekreslí. Ve skeuomorfním režimu ji
+   kreslí lisovaná plocha, takže se odsazení vrací, a vrací se z téhož
+   důvodu, z jakého odešlo.
+
+   DVANÁCT, NE ŠESTNÁCT. Naměřeno na 402 na 874: obsahová šířka plochy
+   je 370 bodů (16 az 386). Šestnáct do stran by z ní ubralo 32 a řádek
+   Settings s dlouhým popiskem a číslem vpravo by se lámal; dvanáct
+   ubere 24 a je to zároveň hustotní hodnota systému (4, 6, 12), kdežto
+   deset ani čtrnáct nejsou.
+
+   PROČ SE PLOCHA NEKRESLÍ VEN Z RÁMEČKU. Zkoušelo se to a nefunguje
+   to: .stage je svislý rolovací kontejner (etalon.css výš, app.css,
+   .plocha .stage), takže cokoliv nakresleného za jeho rámečkem se
+   ořízne na jeho výplňovém rámečku a NAVÍC to přidá vodorovné
+   přetečení. Změřeno pseudoprvkem s inset 0 -12px: vidět nebylo nic
+   a scrollWidth minus clientWidth vyskočil na Home z 0 na 12 bodů.
+   Plocha proto sedí přesně na rámečku skupiny a dovnitř se odsazuje
+   obsah.
+
+   PLOCHA V PLOŠE SE RUŠÍ. Seznam uvnitř karty nebo boku je jedna
+   skupina, ne dvě: dva lisované kusy na sobě dělají dvojitou hranu
+   a druhý stín pod prvním. Ruší se vnitřní, ne vnější, protože vnější
+   drží celou sekci. */
+body.plochy .q-seznam,
+body.plochy .list,
+body.plochy .q-harmonika,
+body.plochy .mods {
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* BOK PLOCHU NEDOSTANE, ačkoliv ve výčtu skla stojí. Je to DRÁHA
+   DESKY, tedy sloupec rozvržení, ne skupina obsahu: na stole v něm
+   stojí karty vedle sebe a na telefonu pod sebou. Zkoušelo se mu
+   plochu dát a byla z toho plocha v ploše: na Cash má bok uvnitř kartu
+   s rozpadem plateb, takže se kreslily dva lisované kusy na sobě
+   a mezi nimi dvojitá hrana. Plochu dostávají jeho děti, tedy karta,
+   seznam a harmonika, a ty ji mají od vlastních pravidel. */
+body.plochy :is(.q-karta, .q-seznam, .list, .q-harmonika, .mods) :is(.q-seznam, .list, .q-harmonika, .mods) {
+  background-image: none;
+  box-shadow: none !important;
+}
+/* Prázdná skupina plochu nekreslí: obdélník kolem ničeho tvrdí, že se
+   něco nenačetlo, a prázdný stav si svou větu nese sám. */
+body.plochy .list:empty,
+body.plochy .q-seznam:empty {
+  background-image: none;
+  box-shadow: none !important;
+}
+/* Odsazení od hranice, viz odstavec DVANÁCT, NE ŠESTNÁCT výš. Sází se
+   na ŘÁDEK, ne na skupinu, protože vlasová linka mezi řádky má vést
+   přes celou šířku plochy: kdyby odsazení neslo skupina, linka by
+   začínala dvanáct bodů od hrany a byla by to čára, která nikam
+   nedosáhne. */
+body.plochy .list > .row,
+body.plochy .q-polozka,
+body.plochy .q-harmonika-hlava,
+body.plochy .q-harmonika-telo > .vnitrek {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+/* Řádek uvnitř plochy si druhou plochu nebere: dvě plochy na sobě jsou
+   dva materiály a lisovaný kus je jeden. */
+body.plochy .list .row,
+body.plochy .list .item { box-shadow: none !important; }
+
+/* ===== DLAŽDICE ROZCESTNÍKU NA HOME =====
+
+   .hp-cesta si kreslí obrazovka sama (screens/36-prehled.html) a je to
+   tlačítko, tedy stupeň 2. Je to jediná vlastní kresba obrazovky,
+   kterou tenhle režim jmenuje: ostatní fragmenty čtou tokeny (--vrstva-plna,
+   --vrstva-obrys, --plocha-1), a ty už materiál mají. Sčítáno grepem přes
+   preview/screens: tokenů povrchu se v nich čte pět, vlastní výplň
+   s hloubkou má jediná tahle dlaždice. */
+body.plochy .hp-cesta {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-ovladac);
+  border-color: var(--sk-hrana);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .hp-cesta:active {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+/* Tokeny vrstvy, které fragmenty čtou. Ve skle je vrstva průsvitná
+   šmouha na skle; na plastu je to světlejší plast s vlastní hranou. */
+body.plochy {
+  --vrstva-plna: rgba(255, 255, 255, 0.55);
+  --vrstva-obrys: rgba(17, 24, 39, 0.12);
+}
+body.plochy.skin-noc,
+body.plochy .skin-noc {
+  --vrstva-plna: rgba(255, 255, 255, 0.06);
+  --vrstva-obrys: rgba(255, 255, 255, 0.12);
+}
+
+/* ===== RYTINA V POPISKU =====
+
+   pohyb.css maže i text-shadow, a to je u lisovaného plastu ztráta:
+   drobný ryt bílou o bod dolů je to, čím se popisek zapouští do
+   materiálu, a je to nejlevnější kus skeuomorfismu vůbec. Bere ho
+   JENOM drobný neaktivní text (štítek, popisek slotu, klíč řádku),
+   ne souvislá sazba: ryt pod větou v šestnácti bodech rozmazává tvar
+   písmene a v Noci se z něj stává obtah.
+
+   V Noci je ryt tmavý, ne bílý. Světlo je pořád vlevo nahoře, jen na
+   grafitu se zapuštěný text kreslí stínem dolů a ne světlem. */
+body.plochy .lbl,
+body.plochy .slot .nm,
+body.plochy .list .k,
+body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }

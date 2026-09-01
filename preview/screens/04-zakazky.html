@@ -482,11 +482,17 @@
                   aria-pressed="false">Everyone</button>
         </div>
 
-        <!-- Jediná cesta k nové zakázce. Tlačítko z knihovny drží 44 bodů
-             z min-height, tedy spodní mez cíle dotyku z doktríny
-             (03-design.md, Přístupnost bod 9), a měří je na každé šířce.
-             Akcent je tu jednou na celou obrazovku: je to jediná věc,
-             kterou se z ponku dá založit práce. -->
+        <!-- Jediná cesta k nové zakázce Z PONKU, a jediná, která otevře
+             formulář prázdný. Předvyplněný ho otevírají tři cesty jinde
+             (Repeat na detailu zakázky, povel Repeat v paletě a Start
+             the job na přijaté nabídce), ale žádná z nich nevede odsud
+             a žádná zakázku nezakládá: zakládá pořád jen Create na tom
+             formuláři.
+             Tlačítko z knihovny drží 44 bodů z min-height, tedy spodní
+             mez cíle dotyku z doktríny (03-design.md, Přístupnost bod 9),
+             a měří je na každé šířce. Akcent je tu jednou na celou
+             obrazovku: je to jediná věc, kterou se z ponku dá založit
+             práce. -->
         <div class="center mt3">
           <button class="q-btn plny akcent" type="button" data-go="nova">New job</button>
         </div>

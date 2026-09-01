@@ -701,10 +701,22 @@ async function githubNadDaty(b, chyby, ukony) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const p = await okno(b, chyby);
 
+  /* ZKOUŠKA SMÍ MÍSTO HOLÉHO false VRÁTIT DŮVOD. Řetězec, který začíná
+     vykřičníkem, je pád i s vysvětlením; cokoli jiného je průchod
+     a vypíše se za šipku jako dosud.
+
+     Přibylo to ve vlně 14 a stálo to hodinu. Zkouška mřížky příspěvků
+     má sedmnáct kroků a každý z nich vracel jen false, takže hlášení
+     znělo "SELHALO mřížka příspěvků kreslí rok po dnech" a nic víc.
+     Který ze sedmnácti to byl, se pak hledá dosazováním. Brána, která
+     ví, co je špatně, a neřekne to, platí za svoje mlčení cizím časem. */
   async function zkusTym(popis, fn) {
     try {
       const r = await p.evaluate(fn);
-      ukony.push((r === false ? 'SELHALO ' : 'ok      ') + popis + (r && r !== true ? ' -> ' + r : ''));
+      const duvod = typeof r === 'string' && r.charAt(0) === '!';
+      const spadlo = r === false || duvod;
+      const text = duvod ? r.slice(1).trim() : (r && r !== true ? r : '');
+      ukony.push((spadlo ? 'SELHALO ' : 'ok      ') + popis + (text ? ' -> ' + text : ''));
     } catch (e) {
       ukony.push('SELHALO ' + popis + ' -> ' + e.message);
     }
@@ -819,39 +831,39 @@ async function githubNadDaty(b, chyby, ukony) {
     await zkusTym('mřížka příspěvků kreslí rok po dnech a pět stupňů sytosti', () => {
       const el = document.querySelector('.view[data-view="github"]');
       const q = k => el.querySelector('[data-p="' + k + '"]');
-      if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return false;
+      if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return '!Můj rok je schovaný nebo svítí výzva k připojení';
 
       const s = window.Etalon.data.db.github;
       // Hero je součet z pole pocty, ne uložené číslo: kdyby se ta dvě
       // čísla rozešla, obrazovka by lhala o vlastní práci.
       const soucet = s.pocty.reduce((a, b) => a + b, 0);
-      if (q('rokCelkem').dataset.odo !== String(soucet)) return false;
+      if (q('rokCelkem').dataset.odo !== String(soucet)) return '!hero má ' + q('rokCelkem').dataset.odo + ', součet pole je ' + soucet;
       // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return false;
+      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
 
       const svg = q('mrizka').querySelector('svg.mrizka');
-      if (!svg) return false;
+      if (!svg) return '!mřížka nemá svg';
       // Jedna buňka na každý den okna, ani o jednu víc: den navíc by
       // posunul celý rastr a mřížka by ukazovala jiné dny než data.
       const bunky = svg.querySelectorAll('rect');
-      if (bunky.length !== s.pocty.length) return false;
+      if (bunky.length !== s.pocty.length) return '!buněk ' + bunky.length + ', dnů v poli ' + s.pocty.length;
       // Nula je vlastní stupeň, ne nejsvětlejší z ostatních.
       const nula = [...bunky].filter(r => r.classList.contains('u0')).length;
       const prazdnych = s.pocty.filter(n => n === 0).length;
-      if (nula !== prazdnych) return false;
+      if (nula !== prazdnych) return '!buněk u0 ' + nula + ', nul v poli ' + prazdnych;
       // Nejsilnější den má plnou tuš, jinak by stupnice nic neměřila.
-      if (![...bunky].some(r => r.classList.contains('u4'))) return false;
+      if (![...bunky].some(r => r.classList.contains('u4'))) return '!žádná buňka nemá plnou tuš u4';
       // Popisky měsíců se nesmí vysypat za pravý okraj mřížky.
       const sirka = svg.viewBox.baseVal.width;
       const ven = [...svg.querySelectorAll('text')]
         .filter(t => t.getBBox().x + t.getBBox().width > sirka + 0.5);
-      if (ven.length) return false;
+      if (ven.length) return '!za pravý okraj mřížky (' + sirka + ') leze ' + ven.length + ' popisků: ' + ven.map(t => t.textContent + ' do ' + Math.round(t.getBBox().x + t.getBBox().width)).join(', ');
 
       // Odvozená čísla se počítají z pole, ne z dat.
       let nej = 0, ted = 0;
       s.pocty.forEach(n => { if (n > 0) { ted++; if (ted > nej) nej = ted; } else ted = 0; });
-      if (q('rokSerie').textContent !== String(nej)) return false;
-      if (q('rokDnu').textContent !== String(s.pocty.filter(n => n > 0).length)) return false;
+      if (q('rokSerie').textContent !== String(nej)) return '!série je ' + q('rokSerie').textContent + ', spočteno ' + nej;
+      if (q('rokDnu').textContent !== String(s.pocty.filter(n => n > 0).length)) return '!dnů je ' + q('rokDnu').textContent + ', spočteno ' + s.pocty.filter(n => n > 0).length;
 
       // Tři významy nuly platí i v Mém roce. CO TU STÁLO DO 21. SRPNA:
       // "62 commitů, 3 100 řádků přidáno, 940 ubráno" na řádek. Zbylo
@@ -1833,6 +1845,12 @@ async function prazdnaAppka(b) {
                 ', ' + Math.round(r.width) + ' na ' + Math.round(r.height),
           stin: s.boxShadow,
           prechod: stinovani.length ? stinovani.join(', ') : 'none',
+          // Kreslí si prvek TVRDOU hranici sám? Obrys, rámeček nebo
+          // vnitřní vrstva stínu. Od vlny 14 je to smlouva druhého
+          // vzhledu, viz zkoušku níž.
+          hranice: (parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none') ||
+            (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none') ||
+            s.boxShadow.indexOf('inset') >= 0,
           kontrast: null
         };
         out.push(nalez);
@@ -1963,7 +1981,7 @@ async function prazdnaAppka(b) {
     };
   };
 
-  await zkusObchuzkou('plochý režim zahodí přechody, stíny i zrno a nechá netextový kontrast', async () => {
+  await zkusObchuzkou('druhý vzhled kreslí tvrdou hranici, drží netextový kontrast a nemá zrno', async () => {
     const potize = [];
     const videno = {};
     let nejhorsi = 99, kusu = 0, merenych = 0, zrno = null;
@@ -2009,8 +2027,27 @@ async function prazdnaAppka(b) {
             kusu++;
             videno[n.jmeno] = (videno[n.jmeno] || 0) + 1;
             const kde = jaky.slice(5) + ' ' + o.pohled + ' ' + n.jmeno;
-            if (n.stin !== 'none') potize.push(kde + ' má pořád stín');
-            if (n.prechod !== 'none') potize.push(kde + ' má pořád přechod ' + n.prechod.slice(0, 40));
+            // SMLOUVA DRUHÉHO VZHLEDU SE VE VLNĚ 14 OBRÁTILA. Do té doby
+            // znamenala třída plochy "sklo pryč" a zkouška tvrdila, že
+            // po ní nesmí zbýt stín ani přechod. Od vlny 14 je to bílý
+            // 3D skeuomorfismus a stín s přechodem jsou právě to, čím
+            // hloubku dělá; zkoušet jejich nepřítomnost by znamenalo
+            // zakázat režim, který se tu staví.
+            //
+            // Co se zkouší místo toho, je důvod, proč neumorfismus padá
+            // na přístupnosti: hranici prvku nese ROZDÍL DVOU MĚKKÝCH
+            // STÍNŮ, a ten mezi dvěma bílými plochami zmizí. Každý
+            // ovladač proto musí kreslit tvrdou hranici sám, tedy
+            // obrysem, rámečkem, nebo vnitřní vrstvou stínu. Měkký stín
+            // smí hloubku dodávat, ne ji nést.
+            //
+            // Netextový kontrast na pixelech zůstává beze změny a je
+            // dál ta hlavní laťka: říká, jestli je hranice VIDĚT, ne
+            // jestli je napsaná. Naměřený nález z 1. září: medailon
+            // v liště měl 2,10:1, protože bílý kotouč ležel v bílé
+            // liště na šestnácti procentech černé. Opraveno v
+            // etalon.css na 0,40 a 3,60:1.
+            if (!n.hranice) potize.push(kde + ' nemá tvrdou hranici, nese ji jen měkký stín');
             // Kontrast má jen to, co bylo na snímku celé a nezakryté.
             if (n.kontrast === null) return;
             merenych++;

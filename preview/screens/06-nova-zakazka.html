@@ -265,6 +265,43 @@
 
       <div class="rule bleed mt3"></div>
 
+      <!-- OPSÁNO ODJINUD. Formulář se dá otevřít předvyplněný ze tří
+           míst: tlačítkem Repeat na detailu zakázky (05-zakazka.html),
+           povelem Repeat v paletě (Cmd K) a volbou Start the job na
+           přijaté nabídce (19-nabidky.html). Ve všech třech případech
+           pak nevypadá jako nový: v polích stojí jméno klienta a cena,
+           u opakované zakázky i název. Bez téhle věty by to vypadalo
+           jako rozdělaná práce někoho jiného, a hlavně by nebylo vidět
+           to jediné, co se schválně NEPŘENESLO, tedy termín.
+
+           ODKUD SE OPSALO, ŘÍKÁ TITULEK. Slot predlohaZdroj nese celý
+           kus věty, tedy "job 007" nebo "the proposal for Klient B",
+           protože zdrojů je víc a "Copied from job" by u nabídky lhalo.
+           Píše ho modul, který předlohu poslal, viz smlouvu
+           window.Etalon.formular.novaZakazka v moduly/10-cas.js.
+
+           HLÁŠKA, NE POLE. Je to stav formuláře, ne jeho hodnota, takže
+           to je .q-alert z knihovny na elevaci 0 (MUI Alert.js:196),
+           v tiché podobě bez barvy: opsaný formulář není chyba ani
+           varování, je to informace. Zavírací tlačítko nemá schválně.
+           Hláška odejde sama v okamžiku, kdy odejde důvod, tedy jakmile
+           jsou klient i název prázdné (nasadPredlohu v moduly/10-cas.js);
+           tlačítko, kterým se dá zavřít pravdivé sdělení, jen přidává
+           cíl dotyku navíc.
+
+           Zakryté, dokud to modul neodkryje, takže se v galerii ani
+           v appce neukazuje nad prázdným formulářem. -->
+      <div class="mt3" data-p="predloha" hidden>
+        <div class="q-alert" role="status">
+          <span class="znak" aria-hidden="true">i</span>
+          <span class="telo">
+            <span class="q-alert-titulek">Copied from <span data-p="predlohaZdroj">job 007</span></span>
+            No deadline came over, everything else did. Change what
+            differs before you create it.
+          </span>
+        </div>
+      </div>
+
       <div class="hstack between mt3">
         <div class="pair">
           <div class="q-pole plove">

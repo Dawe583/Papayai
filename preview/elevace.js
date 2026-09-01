@@ -61,8 +61,17 @@
    PROČ SAMOSTATNÝ SOUBOR. Tentýž důvod jako u vyvysene.js: brány jsou
    spustitelné skripty, které si na konci samy otevřou prohlížeč, takže
    si nemůžou brát konstanty jedna od druhé; require by ten druhý
-   skript rozjel. Tenhle soubor proto nic nedělá a jen vrací hodnoty
-   a čisté funkce.
+   skript rozjel. Při require z jiné brány tenhle soubor proto nic
+   nedělá a jen vrací hodnoty a čisté funkce.
+
+   OD VLNY SE DRUHÝM VZHLEDEM UMÍ SOUBOR I SÁM MĚŘIT, tedy "node
+   preview/elevace.js" projde appku a spočítá recepty. Neruší to
+   odstavec výš: měření je za "require.main === module", takže se při
+   require nespustí ani prohlížeč, ani nic jiného. Důvod, proč vzniklo,
+   je v konstantě ELEVACE_SKEU níž: appka má od téhle vlny DVA vzhledy
+   a jediná brána, která recepty počítala (preview/projdi.js), obchází
+   appku ve skle. Skeuomorfní vzhled by tak neměřil nikdo a rohatka by
+   držela jen půlku appky.
 
    FUNKCE V TOMHLE SOUBORU BĚŽÍ V PROHLÍŽEČI, ne v Node. Playwright je
    posílá do stránky jako zdroj, takže si nesmí sáhnout na nic mimo
@@ -81,13 +90,75 @@
    Proč zrovna těchhle pět: Paper má výchozí 1, AppBar dědí 4, Menu
    a Popover 8, Dialog 24, a nula je podklad a Alert. Vynechané úrovně
    a důvod jsou v docs/03-design.md, oddíl Elevace. */
-const ELEVACE = {
+const ELEVACE_SKLO = {
   0: 'none',
   1: '0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)',
   4: '0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12)',
   8: '0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12)',
   24: '0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12)'
 };
+
+/* ŽEBŘÍK ELEVACE DRUHÉHO VZHLEDU. Šest stupňů a k tomu jedna
+   sousedská varianta, tedy sedm zápisů. Platí jen pod body.plochy.
+
+   PROČ VŮBEC DRUHÝ ŽEBŘÍK. David si vyžádal druhý vzhled, doslova:
+   "druhy mod by byl co nejvíce 3d skeumorphism Delany do bile barvy".
+   Skeuomorfismus stojí a padá na stínech, takže do pěti stupňů MUI se
+   nevejde, a přesto se počítat musí: bez vlastního žebříku by se všech
+   sedm zápisů hlásilo jako recepty MIMO žebřík a rohatka STROP_MIMO
+   (7 pro sklo) by spadla hned na prvním běhu. Brána, která spadne
+   pokaždé, se přestane pouštět, a to je horší než žádná brána.
+
+   ŽEBŘÍKY JSOU DVA, MĚŘENÍ TAKY DVĚ. Sklo si nechává svých pět stupňů
+   a svůj strop, skeuomorfismus má šest stupňů a vlastní strop
+   (STROP_MIMO_SKEU níž). Sloučený ELEVACE pod nimi existuje jenom
+   proto, aby brány, které měří JEDEN vzhled a neví o druhém
+   (preview/projdi.js, preview/check.js, preview/dev.js,
+   preview/kompozice.js), nemusely měnit ani řádek: recept, který na
+   měřeném vzhledu nemůže nastat, jim v žebříku nepřekáží.
+
+   ODKUD JE ŠEST. Čtyři stupně jsou tytéž role jako u skla (1 klidná
+   plocha, 2 ovládací prvek, 3 plovoucí chrome, 4 dialog), páté a šesté
+   jsou dva stavy, které se vzdáleností od podkladu popsat nedají:
+     skv  VRYP, tedy plocha zapuštěná do materiálu (pole, drážka, dráha
+          přepínače). Stínuje se dovnitř a světlo je dole; je to zrcadlo
+          elevace, ne její stupeň.
+     sks  STISK, tedy prvek zamáčknutý pod prstem. Kdyby stisk jen ubral
+          stupeň elevace, tlačítko by se vzdálilo od oka místo aby se
+          zamáčklo, a to je jiná zpráva.
+
+   JEDINÁ DRUHÁ KOPIE HODNOT JE V preview/etalon.css, oddíl DRUHÝ
+   VZHLED, tokeny --sk-1, --sk-2, --sk-3, --sk-4, --sk-v a --sk-s. Kdo změní číslo tam a ne tady,
+   spadne na bráně, a je to tak zamýšlené: dva zápisy jednoho receptu
+   se jinak rozejdou a nikdo si toho nevšimne.
+
+   ZÁPIS JE TAK, JAK SE PÍŠE CSS (délky, pak barva), ne tak, jak ho
+   vrací prohlížeč (barva první, všechny čtyři délky doplněné). Je to
+   schválně: takhle se dá řádek porovnat s tokenem v etalonu znak po
+   znaku. Do tvaru prohlížeče to převede ZMER_ELEVACE na zkušebním
+   prvku, tak jako u skla.
+
+   SEDMÝ ZÁPIS NEMÁ VLASTNÍ TOKEN, protože to není stupeň: skládá se
+   v knihovna.css z var(--sk-2) a jedné vrstvy navíc, viz komentář
+   u něj. */
+const ELEVACE_SKEU = {
+  sk1: '0 1px 2px rgba(17,24,39,0.10),0 4px 8px -2px rgba(17,24,39,0.08),inset 0 1px 0 rgba(255,255,255,0.9),inset 0 -1px 0 rgba(17,24,39,0.05),inset 0 0 0 1px rgba(17,24,39,0.07)',
+  sk2: '0 1px 1px rgba(17,24,39,0.14),0 3px 5px -1px rgba(17,24,39,0.12),0 9px 16px -8px rgba(17,24,39,0.16),inset 0 1px 0 rgba(255,255,255,1),inset 0 -2px 3px -1px rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.10)',
+  sk3: '0 2px 4px rgba(17,24,39,0.10),0 8px 16px -4px rgba(17,24,39,0.14),0 22px 34px -14px rgba(17,24,39,0.18),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,24,39,0.06),inset 0 0 0 1px rgba(17,24,39,0.08)',
+  sk4: '0 4px 8px rgba(17,24,39,0.12),0 18px 30px -8px rgba(17,24,39,0.18),0 44px 60px -28px rgba(17,24,39,0.26),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,24,39,0.08),inset 0 0 0 1px rgba(17,24,39,0.10)',
+  skv: 'inset 0 2px 4px rgba(17,24,39,0.16),inset 0 1px 1px rgba(17,24,39,0.12),inset 0 0 0 1px rgba(17,24,39,0.12),0 1px 0 rgba(255,255,255,0.95)',
+  sks: 'inset 0 2px 5px rgba(17,24,39,0.24),inset 0 1px 2px rgba(17,24,39,0.18),inset 0 0 0 1px rgba(17,24,39,0.14)',
+  /* Vnitřní hrana mezi dvěma plnými tlačítky ve skupině. Není to sedmý
+     stupeň, je to stupeň 2 plus jedna vrstva navíc: sousedé sdílejí
+     hranu a dva vrhy proti sobě by mezi nimi udělaly tmavý pruh.
+     V knihovně to stálo stejně už u skla (--e-1 plus inset). */
+  sk2sked: '0 1px 1px rgba(17,24,39,0.14),0 3px 5px -1px rgba(17,24,39,0.12),0 9px 16px -8px rgba(17,24,39,0.16),inset 0 1px 0 rgba(255,255,255,1),inset 0 -2px 3px -1px rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.10),inset 1px 0 0 rgba(17,24,39,0.14)'
+};
+
+/* Sloučený žebřík pro brány, které měří jeden vzhled. Viz odstavec
+   ŽEBŘÍKY JSOU DVA výš. Klíče se nepřekrývají (sklo má číselné,
+   skeuomorfismus textové), takže se nic nepřepíše. */
+const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU);
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK. Rohatka, ne cíl. Cíl je nula.
 
@@ -134,6 +205,61 @@ const ELEVACE = {
    co naměřil, aby se nedaly vrátit, a ať opraví i tenhle odstavec. */
 const STROP_MIMO = 7;
 
+/* STROP RECEPTŮ MIMO ŽEBŘÍK PRO DRUHÝ VZHLED (body.plochy).
+
+   VLASTNÍ ČÍSLO, NE SDÍLENÉ, protože se měří jiný materiál. Sklo má
+   pět stupňů MUI, skeuomorfismus sedm zápisů vlastních, a recepty mimo
+   žebřík jsou v obou vzhledech jiné kusy na jiných místech. Jedno
+   číslo pro obojí by znamenalo, že úklid v jednom vzhledu povolí
+   nepořádek ve druhém.
+
+   NAMĚŘENO PŘI ZAVEDENÍ VZHLEDU, "node preview/elevace.js" nad
+   vlastním sestavením, 402 na 874, 35 pohledů, oba skiny:
+
+     skeuomorfismus, Den   0 receptů mimo žebřík
+     skeuomorfismus, Noc   0 receptů mimo žebřík
+
+   NULA NENÍ ŠTĚSTÍ, JE TO STAVBA. Všechny stíny druhého vzhledu se
+   sázejí tokeny --sk-1 az --sk-s z preview/etalon.css a ty jsou
+   doslovnou kopií ELEVACE_SKEU výš. Recept mimo žebřík tam vznikne
+   jedině tak, že někdo napíše box-shadow rovnou v bodech, a přesně to
+   má tahle brána chytit.
+
+   STROP JE DVA, TEDY O DVĚ NAD NAMĚŘENOU NULOU. Rezerva je táž jako
+   u skla a ze stejného důvodu: na obrazovkách pracuje víc lidí naráz
+   a strop nastavený přesně na naměřenou hodnotu spadne každému, kdo
+   zrovna něco překresluje. Číslo smí klesat, ne růst. */
+const STROP_MIMO_SKEU = 2;
+
+/* STROP PRO SKLO V TÉHLE BRÁNĚ. JINÉ ČÍSLO NEŽ STROP_MIMO, A JE TO
+   ROZDÍL ROZSAHU, NE SHOVÍVAVOST.
+
+   STROP_MIMO výš je rohatka preview/projdi.js a měří JEHO obchůzku:
+   jeden skin a jeho vlastní seznam pohledů. Tahle brána obchází 35
+   pohledů ve dvou skinech, tedy víc obrazovek a víc stavů, a najde
+   proto víc receptů. Naměřeno nad sestavením BEZ druhého vzhledu, aby
+   bylo jisté, že to není jeho dluh:
+
+     sklo, Den   13 receptů mimo žebřík
+     sklo, Noc    9 receptů mimo žebřík
+
+   Táž čísla vyšla nad sestavením S druhým vzhledem, do posledního
+   receptu shodně: skeuomorfní vrstva leží celá pod body.plochy, takže
+   do skla nepřidává nic.
+
+   PROČ SE TEDY STROP_MIMO NEZVEDÁ. Protože by to zvedlo laťku i tam,
+   kde platí, tedy v projdi.js, a rohatka se zvedat nesmí. Dvě čísla
+   pro dva rozsahy jsou poctivější než jedno číslo, které platí jen na
+   půlku. Vlastníkem rohatky pro sklo zůstává preview/projdi.js; tenhle
+   strop hlídá jenom to, aby nad celou appkou v obou skinech nepřibyl
+   další recept.
+
+   Co těch třináct je: vlasové obrysy kreslené stínem (rám materiálu,
+   obrys segmentu, hranice pole) a stín skleněné desky. Odejdou tím, že
+   se přepíšou na outline nebo na plochu, ne tím, že se zamlčí; je to
+   táž práce, kterou popisuje STROP_MIMO výš. */
+const STROP_MIMO_SKLO_APPKA = 15;
+
 /** Recepty stínu. BĚŽÍ V PROHLÍŽEČI.
 
     Vrací pole, jeden záznam na každý kořen, který selektor najde:
@@ -163,8 +289,18 @@ const ZMER_ELEVACE = (vstup) => {
   document.body.appendChild(zkusebni);
   const zebrik = {};
   Object.keys(vstup.zebrik).forEach(uroven => {
-    zkusebni.style.boxShadow = '';
-    zkusebni.style.boxShadow = vstup.zebrik[uroven];
+    zkusebni.style.removeProperty('box-shadow');
+    /* !important NA ZKUŠEBNÍM PRVKU, a je to nutnost, ne opatrnost.
+       Prvek visí v document.body, takže na něj platí pravidla stránky,
+       a preview/pohyb.css nese ".plochy * { box-shadow: none
+       !important }". Ve druhém vzhledu (body.plochy) tedy obyčejný
+       vložený styl prohrál a VŠECHNY stupně žebříku se znormalizovaly
+       na "none": brána pak hlásila každý skeuomorfní recept jako recept
+       mimo žebřík. Změřeno: pět receptů mimo z pěti použitých, tedy sto
+       procent falešných nálezů. Vložená deklarace s !important přebije
+       i autorskou s !important, a měření žebříku se tím přestane ptát
+       stránky, jak má vypadat žebřík. */
+    zkusebni.style.setProperty('box-shadow', vstup.zebrik[uroven], 'important');
     zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
   });
   zkusebni.remove();
@@ -404,6 +540,122 @@ function porovnejPovrch(telefon, stul) {
 }
 
 module.exports = {
-  ELEVACE, STROP_MIMO, ZMER_ELEVACE,
+  ELEVACE, ELEVACE_SKLO, ELEVACE_SKEU,
+  STROP_MIMO, STROP_MIMO_SKEU, STROP_MIMO_SKLO_APPKA, ZMER_ELEVACE,
   POVRCH, KOMPONENTY, KOMPONENTY_POVINNE, ZMER_POVRCH, porovnejPovrch
 };
+
+/* ============================================================
+   BRÁNA. Spustí se jenom přímo, tedy "node preview/elevace.js".
+
+   PROČ TU JE. Recepty stínu počítala do téhle vlny jedině
+   preview/projdi.js a ta obchází appku VE SKLE (jediné místo, kde si
+   nasazuje .plochy, je úkon plochého režimu, a ten měří kontrast, ne
+   recepty). Od chvíle, kdy má appka dva vzhledy, by tedy druhý vzhled
+   neměřil nikdo a rohatka by držela půlku appky.
+
+   MĚŘÍ SE OBA VZHLEDY ZVLÁŠŤ a každý proti svému stropu, protože
+   materiály jsou dva a recepty mimo žebřík v jednom nemají co dělat
+   v rozpočtu druhého. Sečíst je do jednoho čísla by znamenalo, že se
+   úklid v jednom vzhledu dá utratit ve druhém.
+
+   POČÍTAJÍ SE RŮZNÉ RECEPTY, NE KUSY, a přes celou appku, ne po
+   obrazovkách. Kus je výskyt, recept je rozhodnutí; tentýž recept
+   stojí na dvaceti obrazovkách a dvacetkrát ohlásit jedno rozhodnutí
+   by jenom zašumělo výpis. Táž definice jako v preview/projdi.js.
+
+   SEZNAM POHLEDŮ SE ČTE Z APPKY, ne z konstanty v tomhle souboru.
+   Kopie seznamu obrazovek je přesně ta vada, kterou v srpnu opravovalo
+   sjednocení seznamů do jednoho souboru: appka nese pohledy jako
+   [data-view] a brána se jich zeptá.
+
+   BEZ ZKUŠEBNÍCH DAT. Recept stínu je vlastnost stylu, ne obsahu:
+   prázdný seznam nese tytéž třídy jako plný a stín z nich čte
+   getComputedStyle stejně. Data by přinesla jen delší běh a závislost
+   na preview/projdi.js, kterou tenhle soubor mít nesmí (viz PROČ
+   SAMOSTATNÝ SOUBOR v hlavičce).
+   ============================================================ */
+async function brana() {
+  const path = require('path');
+  const { chromium } = require(process.env.PLAYWRIGHT_PATH ||
+    '/opt/node22/lib/node_modules/playwright');
+  const { bezSite } = require('./sit');
+
+  const koren = process.env.PAPAYAI_OUT
+    ? path.resolve(process.env.PAPAYAI_OUT)
+    : path.resolve(__dirname, '..');
+  const adresa = 'file://' + path.join(koren, 'index.html');
+
+  /* Dva vzhledy krát dva skiny. Skin se měří taky, protože recept se
+     v Noci může lišit (karta si ve skle bere obrys místo stínu) a
+     recept, který nastane jen v jednom skinu, je pořád recept. */
+  const REZIMY = [
+    { jmeno: 'sklo', trida: 'app skin-den', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
+    { jmeno: 'sklo, Noc', trida: 'app skin-noc', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
+    { jmeno: 'skeuomorfismus', trida: 'app skin-den plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU },
+    { jmeno: 'skeuomorfismus, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU }
+  ];
+
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 1 });
+  await bezSite(p);
+  const chyby = [];
+  p.on('pageerror', e => chyby.push(e.message));
+  await p.goto(adresa);
+  await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 20000 });
+  await p.waitForTimeout(500);
+  /* Zámek a uvítání přes obrazovku by zakryly všechno pod sebou a
+     brána by měřila dva prvky místo appky. */
+  await p.evaluate(() => {
+    window.Etalon.data.nastav('uvidel', true);
+    const z = document.getElementById('zamek');
+    if (z) z.classList.remove('on');
+  });
+  const pohledy = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-view]')].map(x => x.dataset.view));
+
+  const vysledky = [];
+  for (const rezim of REZIMY) {
+    const mimo = new Set();
+    for (const v of pohledy) {
+      await p.evaluate(x => { document.body.className = x; }, rezim.trida);
+      await p.evaluate(x => window.Etalon.app.jdi(x, null), v).catch(() => {});
+      await p.waitForTimeout(90);
+      const e = (await p.evaluate(ZMER_ELEVACE,
+        { koren: '.view.on .screen', zebrik: rezim.zebrik }))[0];
+      if (!e) continue;
+      (e.seznamMimo || []).forEach(x => mimo.add(x));
+    }
+    vysledky.push({ rezim, mimo: [...mimo] });
+  }
+  await b.close();
+
+  let spatne = 0;
+  console.log('žebřík elevace, recepty stínu přes celou appku, 402 na 874');
+  console.log('pohledů: ' + pohledy.length + '\n');
+  vysledky.forEach(r => {
+    const pres = r.mimo.length > r.rezim.strop;
+    if (pres) spatne++;
+    console.log(r.rezim.jmeno.padEnd(22) + '  mimo žebřík: ' +
+      String(r.mimo.length).padStart(2) + '   strop ' + r.rezim.strop +
+      (pres ? '   <<< PŘES STROP' : ''));
+    r.mimo.slice(0, 6).forEach(x => console.log('    ' + x.slice(0, 110)));
+  });
+  console.log('\nStrop je rohatka, ne laťka: cíl je nula a číslo smí jenom klesat.');
+  console.log('Kdo část povrchu překreslí, ať sníží STROP_MIMO_SKLO_APPKA nebo');
+  console.log('STROP_MIMO_SKEU na to, co naměřil, aby se recepty nedaly vrátit.');
+  console.log('Rohatku skla nad obchůzkou preview/projdi.js drží STROP_MIMO, to je');
+  console.log('jiný rozsah a jiné číslo; viz komentář u STROP_MIMO_SKLO_APPKA.');
+  if (chyby.length) {
+    console.log('\nchyby ve stránce: ' + chyby.slice(0, 3).join(' | '));
+    spatne++;
+  }
+  return spatne ? 1 : 0;
+}
+
+if (require.main === module) {
+  brana().then(k => process.exit(k)).catch(e => {
+    console.error(e && e.stack ? e.stack : e);
+    process.exit(1);
+  });
+}

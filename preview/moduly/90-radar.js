@@ -430,6 +430,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nezná, by bylo horší než říct, že se Lovec neozval.
   // ============================================================
 
+  /** Meze stáří souboru. Bere se z app.js, ne z vlastní konstanty:
+      rozhoduje o nich čtečka v app.js (ZVENKU_STARI a ZVENKU_ARCHIV)
+      a dvě různá čísla by znamenala, že obrazovka označí za starý něco
+      jiného, než co čtečka pouští dovnitř. Náhrada je tu proto, že na
+      obrazovkách zkoušených nasucho app.js vůbec být nemusí. */
+  function meze() {
+    var z = window.Etalon && window.Etalon.zvenku;
+    if (!z || typeof z.meze !== 'function') return { strop: 30, archiv: 90 };
+    try {
+      var m = z.meze() || {};
+      return { strop: m.strop || 30, archiv: m.archiv || 90 };
+    } catch (e) { return { strop: 30, archiv: 90 }; }
+  }
+
+  /** Je soubor za hranicí důvěry. Nálezy se pořád kreslí, jen se u nich
+      řekne, že jsou staré: tiché zahození bylo horší, protože obrazovka
+      pak tvrdila "nic se neblíží" i tehdy, když se venku měsíc neběželo
+      (viz ZVENKU_STARI v preview/app.js, změřeno 31. 8. 2026). */
+  function stary(s) {
+    return !!s.kdy && s.stariDnu !== null && s.stariDnu > meze().strop;
+  }
+
+  /** Za archivem se nálezy nekreslí vůbec, ale datum souboru appka pořád
+      zná, takže se prázdno dá vysvětlit místo předstírání. */
+  function zaArchivem(s) {
+    return !!s.kdy && s.stariDnu !== null && s.stariDnu > meze().archiv;
+  }
+
+  /** Řádek pod přístrojem. ZŮSTÁVÁ KRÁTKÝ, a je to měřená podmínka, ne
+      úspornost: leží v .dial-wrap, který má flex: none, takže delší věta
+      roztáhne celý sloupec a vytlačí hlavní číslo z obrazovky. Změřeno
+      na 402 bodech, věta o stáří připsaná sem přetekla o 153 bodů.
+      Stáří proto říká hlášení nad seznamem (vetaStari níž). */
   function vetaBehu(s) {
     if (hleda(s)) return 'Looking outside.';
     if (s.kdy) {
@@ -438,6 +471,68 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (navigator.onLine === false) return 'No signal, nothing gets in.';
     return 'Hunter has not run yet.';
+  }
+
+  /** Hlášení nad seznamem, když je soubor za stropem důvěry. Říká dvě
+      věci, obě podložené: kdy Lovec naposledy doběhl a co z toho plyne
+      pro nálezy pod ním. Prázdný řetězec znamená, že se hlášení nekreslí. */
+  function vetaStari(s) {
+    if (!stary(s)) return '';
+    return 'Hunter has not run since ' + D.datum(s.kdy) + ', ' +
+      D.dnu(Math.max(0, s.stariDnu || 0)) + ' ago. These may be closed by now.';
+  }
+
+  /* ------------------------------------------------------------
+     PROČ JE RADAR PRÁZDNÝ. Čtyři různé důvody, které do 31. 8. 2026
+     vypadaly na displeji úplně stejně, tedy jako "nic se neblíží":
+
+       1. Lovec nikdy neběžel, nebo se soubor nedá stáhnout.
+       2. Telefon je offline, takže se pro soubor nedá jít.
+       3. Soubor je starší než archiv, tedy nálezy z něj už nemůžou
+          platit, ale den jeho vzniku appka zná.
+       4. Lovec doběhl a nic nenašel. Jediný z těch čtyř, u kterého je
+          "nic se neblíží" pravda.
+
+     Prázdno je pořád stav, ne chyba, a nic z toho nezvoní. Ale mlčet
+     o tom, že se venku měsíc nic nestalo, znamená lhát o tom, že venku
+     nic není.
+     ------------------------------------------------------------ */
+
+  /** Nadpis prázdna. "Nothing on the horizon" smí stát jen tam, kde je
+      to pravda, tedy u důvodu 4. Ve zbylých třech appka neví, co je
+      venku, a tvrdit prázdno by bylo tvrzení o cizím trhu postavené na
+      tom, že se venku něco pokazilo. */
+  function nadpisPrazdna(s) {
+    if (!s.kdy) return navigator.onLine === false ? 'No signal' : 'Hunter has not run';
+    // Archiv je podmnožina stáří, takže stačí jedna větev: nad stropem
+    // je radar zastaralý, ať se nálezy ještě kreslí, nebo už ne.
+    if (stary(s)) return 'Radar is out of date';
+    return 'Nothing on the horizon';
+  }
+
+  /** Věta pod nadpisem, tedy který ze čtyř důvodů to je. */
+  function vetaPrazdna(s) {
+    if (navigator.onLine === false && !s.kdy) return 'Offline, so nothing can get in. Findings come from outside.';
+    if (!s.kdy) return 'Hunter has not delivered a file yet. It runs in GitHub Actions and writes nalezy.json.';
+    if (zaArchivem(s)) {
+      return 'The last file is from ' + D.datum(s.kdy) + ', ' +
+        D.dnu(Math.max(0, s.stariDnu || 0)) +
+        ' old. Too old to still be open, so nothing is drawn.';
+    }
+    if (stary(s)) {
+      return 'Hunter last ran ' + D.datum(s.kdy) + ' and found nothing since.';
+    }
+    return 'Hunter ran ' + D.datum(s.kdy) + ' and found nothing worth a reply.';
+  }
+
+  /** Co s tím může David udělat. Píše se jen tehdy, když je co dělat:
+      u čerstvého prázdna je správná odpověď počkat, a řádek s návodem
+      by z běžného týdne udělal poruchu. */
+  function vetaCoSTim(s) {
+    if (!s.kdy || stary(s)) {
+      return 'Set OPENROUTER_API_KEY and HLIDAC_TOKEN in the repository secrets, then check the Lovec run in GitHub Actions.';
+    }
+    return '';
   }
 
   // ============================================================
@@ -497,7 +592,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       Částka stojí v tabulkové sazbě (.tab), aby se číslice srovnaly
       do sloupce, a klik na kartu vede do plachty detailu jako dřív. */
-  function radekNalezu(n) {
+  function radekNalezu(n, jeStary) {
     // Lhůta stojí ve větě první, zdroj druhý. Věta drží jednu řádku a
     // ořezává se zprava, takže vzadu smí být jen to, co se nejmíň
     // postrádá, a to je jméno zdroje: kvůli lhůtě se na radar chodí.
@@ -518,6 +613,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nic neudělal, žádný stav sledování nemá a prázdný štítek by byl
       // plocha bez významu.
       (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>' : '') +
+      // Štítek stáří patří ke KAŽDÉ kartě, ne jen na řádek pod přístroj.
+      // Nález se odsud stěhuje do Clients a do slibů (prijmiNalez v
+      // data.js), takže rozhodnutí padne u karty a varování musí být
+      // vidět tam, kde se rozhoduje. Přijatý nález ho už nepotřebuje:
+      // rozhodnutí je hotové a dva štítky vedle sebe se perou o řádek.
+      (jeStary && !n.prijato ? '<span class="q-chip mala varovani"><i class="tecka"></i>stale</span>' : '') +
       '</span></div>' +
       '<div class="radek2"><span class="sub">' + esc(pod) + '</span>' +
       kodHvezd(n) + '</div>' +
@@ -828,6 +929,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ukaz(el, 'nalezy', false);
         ukaz(el, 'prazdno', false);
         ukaz(el, 'schovane', false);
+        // Hlášení o stáří patří k nálezům, ne k povinnostem, a musí se
+        // schovat i ono: bok nálezů mizí pravidlem na obsah (.nalezy-bok
+        // bez jediného neschovaného dítěte), takže by jedno viditelné
+        // hlášení nechalo v Termínech stát celou prázdnou dráhu.
+        ukaz(el, 'stare', false);
         // Počet nálezů je čtení k ciferníku, ne k termínovníku. V poloze
         // Termíny by "žádný nález" nad seznamem povinností tvrdil něco
         // o něčem jiném, tak se popisek smaže celý.
@@ -872,16 +978,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
       }
 
+      // Hlášení o stáří. Kreslí se jen tehdy, když je co hlásit, tedy
+      // nad stropem důvěry a jen k nálezům, které jsou vidět: u prázdné
+      // obrazovky by mluvilo o nálezech, které nikde nejsou, a to říká
+      // prázdný stav níž svojí vlastní větou.
+      var textStari = nalezene.length ? vetaStari(s) : '';
+      ukaz(el, 'stare', !!textStari);
+      if (textStari) pis(el, 'stareText', textStari);
+
       ukaz(el, 'prazdno', nalezene.length === 0);
+      // Prázdno mluví. Do 31. 8. 2026 tu stála jedna nehybná věta
+      // ("Hunter reads public tenders weekly"), takže obrazovka vypadala
+      // stejně, ať Lovec doběhl a nic nenašel, nebo neběžel dvacet sedm
+      // pokusů po sobě. Věta se skládá až tady, protože jediná pravda,
+      // kterou o tom appka má, je datum souboru a jeho stáří.
+      if (nalezene.length === 0) {
+        pis(el, 'prazdnoNadpis', nadpisPrazdna(s));
+        pis(el, 'prazdnoProc', vetaPrazdna(s));
+        var coSTim = vetaCoSTim(s);
+        pis(el, 'prazdnoCoSTim', coSTim);
+        ukaz(el, 'prazdnoCoSTim', !!coSTim);
+      }
       // Legenda vysvětluje tečky. Bez teček není co vysvětlovat a byl
       // by to jen text na prázdné desce.
       ukaz(el, 'legenda', nalezene.length > 0);
 
       // Klíč je id nálezu, ne pořadí. Nález z jednoho zdroje se posune
       // dolů, jakmile přibude něco s bližší lhůtou, a zasunout se má
-      // jen ten nový, ne celý přeskládaný seznam.
+      // jen ten nový, ne celý přeskládaný seznam. Štítek stáří na tom
+      // nic nemění: seznam() porovnává celý složený kód a překresluje
+      // podle něj, klíč slouží jen zasunutí.
+      var jeStary = stary(s);
       seznam(q(el, 'nalezy'), nalezene.map(function (n) {
-        return { klic: n.id, kod: radekNalezu(n) };
+        return { klic: n.id, kod: radekNalezu(n, jeStary) };
       }));
 
       // Nálezy dosednou po sobě, ale jen při vstupu na obrazovku. Při

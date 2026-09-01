@@ -44,9 +44,20 @@
      bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
      údaje udělala chybějící nález.
 
-     Prázdno je stav. Když Lovec ještě neběžel nebo je telefon offline,
-     zůstane přístroj prázdný a řádek pod ním řekne, co se ví. Žádná
-     chybová hláška, nic neblokuje vykreslení.
+     Prázdno je stav, ale MLUVÍCÍ stav (změna z 31. 8. 2026). Když Lovec
+     ještě neběžel nebo je telefon offline, zůstane přístroj prázdný
+     a řádek pod ním řekne, co se ví. Žádná chybová hláška, nic
+     neblokuje vykreslení. Prázdný text v desce ale říká, KTERÝ ze
+     čtyř možných důvodů to je, a když je co dělat, i co s tím: do
+     téhle změny vypadal běh, který nikdy neproběhl, stejně jako běh,
+     který nic nenašel. Změřeno 31. 8. 2026: posledních 27 běhů Lovce
+     skončilo stavem failure a obrazovka o tom neřekla ani slovo.
+
+     Stejným směrem jde i STÁŘÍ. Soubor za stropem stáří (30 dní,
+     ZVENKU_STARI v preview/app.js) se už nezahazuje mlčky: nálezy se
+     kreslí dál a nesou štítek stale, protože zahodit je znamenalo
+     tvrdit, že venku nic není. Teprve za archivem (90 dní) se nálezy
+     nekreslí a zůstane jen datum a věta, proč.
 
      Dva nálezy ve fragmentu jsou ty dva, co skutečně leží v nalezy.json,
      a je to zároveň realistický týden: podle 09-agent.md je deset nálezů
@@ -465,6 +476,14 @@
      víc, pravidlo platí dál a nikdo ho nemusí přepisovat. */
   .s-radar .nalezy-bok:not(:has(> :not([hidden]))) { display: none; }
 
+  /* Hlášení o stáří stojí nad seznamem nálezů a potřebuje pod sebou
+     mezeru, jinak se první karta lepí na jeho rám. Systém má odsazení
+     shora (.mt2), ne zdola, a psát ho na kartu nejde: karty kreslí
+     modul do slotu a mezeru by pak měly i tehdy, když žádné hlášení
+     není. Jedno pravidlo v obrazovce je levnější než utility třída
+     navíc v etalonu. */
+  .s-radar .nalezy-bok > .q-alert { margin-bottom: var(--s2); }
+
   /* ===== DÍRA POD HRDINOU: SEZNAM SI BERE DVĚ ŘADY =====
      Nejhorší číslo celé appky, naměřené branou preview/kompozice.js,
      pravidlo 10: na 1440 zbývalo pod hrdinou 371,5 bodu prázdna proti
@@ -616,6 +635,25 @@
            do ní patří taky, jsou to stavy téhož seznamu. -->
       <div class="deska-bok nalezy-bok">
 
+        <!-- HLÁŠENÍ O STÁŘÍ. Stojí nad seznamem, ne v řádku pod
+             přístrojem, a je to měřená volba, ne vkus: řádek pod
+             přístrojem leží v .dial-wrap, který má flex: none, takže
+             delší věta v něm roztáhne celý sloupec a vytlačí hlavní
+             číslo z obrazovky. Změřeno na 402 bodech: věta o stáří
+             připsaná k řádku běhu přetekla o 153 bodů a hlavní číslo
+             zmizelo. Tady je hlášení v desce, která se láme.
+
+             Píše ho kresli() v moduly/90-radar.js a ukazuje jen tehdy,
+             když je soubor starší než strop důvěry (30 dní,
+             ZVENKU_STARI v preview/app.js). Do 31. 8. 2026 se takový
+             soubor mlčky zahodil a obrazovka pak tvrdila, že venku nic
+             není. Varování, ne pozor: nálezy pořád můžou platit, jen za
+             ně nikdo neručí. -->
+        <div class="q-alert varovani" data-p="stare" hidden>
+          <span class="znak">!</span>
+          <span class="telo" data-p="stareText">Hunter has not run since August 23. These findings may be closed.</span>
+        </div>
+
         <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
              co přístroj vedle něj, tedy od středu ven. -->
         <div data-p="nalezy">
@@ -677,8 +715,26 @@
    __/
   |
 __|</pre>
-          <b>Nothing on the horizon</b>
-          Hunter reads public tenders weekly. One good lead a month is the target.
+          <b data-p="prazdnoNadpis">Nothing on the horizon</b>
+          <!-- PRÁZDNO MLUVÍ (změna z 31. 8. 2026). Tady stála jedna
+               nehybná věta o tom, že Lovec čte zakázky týdně, takže
+               obrazovka vypadala úplně stejně ve čtyřech různých
+               situacích: Lovec doběhl a nic nenašel, Lovec vůbec
+               neběžel, telefon je offline, a soubor je tak starý, že
+               se z něj nálezy už nekreslí. Změřeno 31. 8. 2026:
+               posledních 27 běhů Lovce skončilo stavem failure a
+               obrazovka o tom neřekla ani slovo.
+
+               Text sem píše vetaPrazdna() v moduly/90-radar.js, protože
+               jediná pravda, kterou o tom appka má, je den vzniku
+               souboru a jeho stáří. Věta ve fragmentu je návrhová
+               pravda, tedy jak to vypadá v tom nejběžnějším případě. -->
+          <div data-p="prazdnoProc">Hunter ran August 23 and found nothing worth a reply.</div>
+          <!-- Co s tím. Píše se jen tehdy, když je co dělat, tedy když
+               Lovec neběžel nebo je soubor za stropem stáří; u čerstvého
+               prázdna je správná odpověď počkat a návod by z běžného
+               týdne udělal poruchu. -->
+          <div class="mt2" data-p="prazdnoCoSTim" hidden>Set OPENROUTER_API_KEY and HLIDAC_TOKEN in the repository secrets, then check the Lovec run in GitHub Actions.</div>
         </div>
 
         <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je

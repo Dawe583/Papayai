@@ -301,6 +301,85 @@
   .s-kasa [data-akce="zaplatit"] { min-height: 44px; }
   .s-kasa [data-akce="smazVydaj"] { min-height: 44px; min-width: 44px; }
 
+  /* ===== VÝBĚR FAKTUR A HROMADNÉ MAZÁNÍ, 31. srpna =====
+     Zaškrtávátko si cíl dotyku 44 bodů dokresluje samo pseudoprvkem
+     (.q-zatrzitko::after v knihovna.css), takže se mu tady nic
+     nepřidává; přidat by znamenalo dva cíle přes sebe. Obě tlačítka pod
+     seznamem se ťukají, takže nesou 44 bodů z doktríny: třída mala by
+     je nechala těsně pod.
+
+     ŘÁDEK MÁ ODSAZENÍ ZLEVA 16 A JE TO MĚŘENÍ, NE VKUS. Deska (.stage)
+     je rolovací a roluje se svisle, takže má overflow hidden auto
+     a ořezává vodorovně na svém padding boxu. Změřeno v Chromiu na
+     390 bodech: .stage má levou hranu na 16, řádek seznamu taky na 16,
+     takže zaškrtávátko sedělo na samé hraně ořezu a z jeho cíle 44 bodů
+     zbylo vlevo jen deset. Brána projdi.js to hlásí jako "kasa
+     zaškrtávátko box 20x20, prstem jen 32 na 44 bodů". Odsazením 16
+     stojí kresba na 32, cíl sahá od 20 do 64 a celý se vejde. Je to
+     táž oprava, jakou má knihovna u položky seznamu
+     (.q-polozka:has(> .q-zatrzitko) { padding-left: 16px }), jen na
+     řádku .row, který .q-polozka není.
+
+     Řádek výběru je trojice zaškrtávátko, jméno, částka. Jméno ustupuje,
+     částka se nezalamuje nikdy, protože rozbité "1,23 4" není částka.
+     Mezera mezi zaškrtávátkem a jménem je ze žebříku (--s2, tedy 16),
+     ne z oka. */
+  .s-kasa [data-akce="vybratVse"],
+  .s-kasa [data-akce="smazVybrane"] { min-height: 44px; }
+  .s-kasa .vyber-akce { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-kasa .row.vyber {
+    align-items: center; gap: var(--s2); padding-left: var(--s2);
+  }
+  .s-kasa .row.vyber .k { min-width: 0; overflow: hidden; }
+  .s-kasa .row.vyber .v { flex: none; white-space: nowrap; }
+
+  /* ZAŠKRTÁVÁTKO U FAKTURY JE KRABICE 44 BODŮ S KRESBOU 20 UVNITŘ.
+
+     Knihovna kreslí .q-zatrzitko jako čtverec 20 na 20 a cíl dotyku si
+     dokresluje pseudoprvkem ::after. Brána projdi.js to uzná, protože
+     měří, kam se dá trefit prstem; brána kompozice.js ne, protože měří
+     KRABICI prvku proti pravidlu 6, a to zná jen jednu výjimku z laťky
+     44, totiž 24 na 24 s odstupem 24 (WCAG 2.2 AA, 2.5.8). Dvacet do
+     ní nespadne. Naměřeno na Cash po přidání seznamu faktur: sedm cílů
+     pod laťkou na všech třech šířkách, button.q-zatrzitko 20x20.
+
+     Řeší se to tak, jak to má vypadat v celé knihovně, jen zatím na
+     jednom seznamu: prvek JE cíl, tedy 44 na 44, a kresba v něm sedí
+     jako pseudoprvek. Vlna 13 tohle zapsala jako dluh (knihovna.css,
+     oddíl o odsazení řádku s ovladačem) s tím, že celoknihovní zásah
+     sahá na prstenec zaostření, vypnutý stav i fajfku. Tady se ta
+     cena neplatí, protože jde o jeden seznam a jeden stav.
+
+     Rozvržení se tím nehne: řádek je vysoký 44 bodů i tak. */
+  .s-kasa .row.vyber .q-zatrzitko {
+    position: relative;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+  .s-kasa .row.vyber .q-zatrzitko::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    border: var(--w-m) solid var(--ink-3);
+    border-radius: var(--r-s);
+    transition: background-color var(--t-stav) var(--ease-out),
+                border-color var(--t-stav) var(--ease-out);
+  }
+  .s-kasa .row.vyber .q-zatrzitko[aria-checked="true"]::before {
+    background: var(--akcent);
+    border-color: var(--akcent);
+  }
+  .s-kasa .row.vyber .q-zatrzitko > .znak { position: relative; }
+
   /* Řádky výdajů a lhůt nesou vpravo kromě čísla i tlačítko, tak se
       zarovnávají na střed a číslo s tlačítkem drží pohromadě. Číslo se
       nezalamuje nikdy: rozbité "1,23 4" není částka. Ustoupí jméno,
@@ -931,6 +1010,55 @@
           <div class="row"><span class="k">Invoice 003<span class="muted"> · Sep 2</span></span><span class="v muted">in 14 days</span></div>
         </div>
         <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
+      </div>
+
+      <!-- BOK, sedmý díl: VŠECHNY FAKTURY A HROMADNÉ MAZÁNÍ, 31. srpna.
+           David si řekl, ať z appky zmizí jedenáct plateb, které nezadal.
+           Do téhle chvíle nešla platba smazat vůbec, ani po jedné, a
+           nešlo je ani všechny najít: bok Last payments ukazuje pět
+           zaplacených, bok Coming due dates pět vystavených, Podklad
+           jednu po zakázce. Tenhle bok proto vypisuje seznam ÚPLNÝ
+           a nezkrácený, protože kdo hledá záznam, který v datech být
+           nemá, ho musí najít; strop s tlačítkem "ukázat zbytek" by
+           schoval přesně to, kvůli čemu se sem chodí.
+
+           Řádek nese zaškrtávátko, jméno se stavem a datem a částku.
+           Vybrané se mažou jedním úkonem přes dialog, protože jedenáct
+           potvrzení po sobě nikdo nečte a nevratný úkon se nesmí dělat
+           bez otázky.
+
+           VĚTA POD SEZNAMEM JE POVINNÁ. Platba je řádek v databázi,
+           takže smazání zmizí celému týmu, ne jen tady. Kdyby to
+           obrazovka neřekla, četl by se úkon jako úklid vlastního
+           displeje. Řádky i popisky tlačítek dopisuje modul; bez jediné
+           faktury bok zmizí celý. -->
+      <div class="deska-bok mt3" data-p="bokVsePlatby">
+        <div class="head-line zkrat">
+          <span class="lbl">All &middot; invoices</span>
+          <span class="lbl cislo" data-p="vsePlatbyPocet">2</span>
+        </div>
+        <div class="list tight mt2" data-p="vsePlatby">
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 002" data-akce="vyberPlatbu" data-id="p1"><i class="znak"></i></button>
+            <span class="k">Invoice 002<span class="muted"> &middot; paid &middot; Jul 28</span></span>
+            <span class="v tab">15,000</span>
+          </div>
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 003" data-akce="vyberPlatbu" data-id="p2"><i class="znak"></i></button>
+            <span class="k">Invoice 003<span class="muted"> &middot; unpaid &middot; Sep 2</span></span>
+            <span class="v tab">30,000</span>
+          </div>
+        </div>
+        <div class="vyber-akce mt2">
+          <button class="q-btn tichy mala" type="button" data-akce="vybratVse"
+                  data-p="vybratVse">Select all</button>
+          <button class="q-btn obrys pozor mala" type="button" data-akce="smazVybrane"
+                  data-p="smazVybrane" hidden>Delete 1 invoice</button>
+        </div>
+        <div class="pod mt2">Deleting an invoice removes it from the database, so it
+          disappears for the whole team, not just on this device.</div>
       </div>
 
     </div>

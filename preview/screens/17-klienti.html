@@ -46,14 +46,15 @@
      táž deska, na které stojí tabulka Rozdělovníku, takže se tím
      nezavádí žádné nové číslo.
 
-      ČTYŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
+      PĚT BOKŮ POD KRABICÍ. Krabice s kartami bere celou desku, takže
       vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
       (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na otázky, na které
-      se v mřížce karet nedá koukat naráz: u koho ticho stojí nejvíc,
-      kdo mi vydělal, kde leží jistý měsíční příjem, a kolik karet knihovna
-      celkem vede. Nic se v nich nepočítá podruhé, jsou to tytéž funkce,
-      ze kterých se skládá pořadí karet nad nimi, jen přečtené z druhé
-      strany.
+      se v mřížce karet nedá koukat naráz: kdo je po lhůtě a jak dlouho,
+      u koho ticho stojí nejvíc, kdo mi vydělal, kde leží jistý měsíční
+      příjem, a kolik karet knihovna celkem vede. Nic se v nich nepočítá
+      podruhé, jsou to tytéž funkce, ze kterých se skládá pořadí karet
+      nad nimi, jen přečtené z druhé strany; celková částka po lhůtě je
+      dokonce doslova ta z Cash (D.penize().poSplatnosti).
 
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
 
@@ -519,7 +520,37 @@
         <button class="q-btn plny akcent" data-akce="novy">New client</button>
       </div>
 
-      <!-- BOK 1: u koho ticho stojí nejvíc. Táž stupnice jako štítek na
+      <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
+           a se splatností před dneškem, sečtená po lidech a seřazená
+           podle toho, jak dlouho leží.
+
+           STOJÍ PRVNÍ, PŘED CHLADNUTÍM. Boky odpovídají na otázky
+           v pořadí naléhavosti a nezaplacená faktura je jediná z nich,
+           u které se každým dnem zhoršuje vymahatelnost. Ticho u klienta
+           je příležitost, dluh je pohledávka.
+
+           TOHLE ČÍSLO JE V APPCE JEDNOU. Celkovou částku bere modul
+           z D.penize().poSplatnosti, tedy z téže funkce, ze které ji
+           kreslí Cash; tady se k ní jen dopisují jména, protože vymáhat
+           se dá u člověka, ne u součtu. Do dneška se ke jménu chodilo
+           přes kartu klienta po jedné (řádek Of that overdue na
+           18-klient.html), tedy tolikrát, kolik je karet.
+
+           ŘÁDEK VEDE NA KARTU. data-go obsluhuje rám appky, ne tenhle
+           modul, takže se ťuknutím dojde tam, kde je e-mail.
+
+           Statický výpis je jen ukázka, v appce ho kreslí modul. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Overdue</span>
+        <div class="list tight" data-p="clPoLhute">
+          <div class="row" data-go="klient" data-id="k2">
+            <span class="k">Client B, 24 days</span><span class="v tab">40,000</span>
+          </div>
+          <div class="row"><span class="k">Overdue total</span><span class="v tab">40,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: u koho ticho stojí nejvíc. Táž stupnice jako štítek na
            kartě, jen zkrácená na tři jména: lhůta chladnutí se u klienta
            s obratem počítá kratší než u poptávky. -->
       <div class="deska-bok mt3">
@@ -529,7 +560,7 @@
         </div>
       </div>
 
-      <!-- BOK 2: kdo vydělal. Ze zaplacených faktur, ne z cen zakázek:
+      <!-- BOK 3: kdo vydělal. Ze zaplacených faktur, ne z cen zakázek:
            cena je dohoda, zaplaceno je fakt. -->
       <div class="deska-bok mt3">
         <span class="lbl">Revenue</span>
@@ -539,7 +570,7 @@
         </div>
       </div>
 
-      <!-- BOK 3: péče a paušály. Poslední řádek je ta příležitost, kvůli
+      <!-- BOK 4: péče a paušály. Poslední řádek je ta příležitost, kvůli
            které řádek péče na kartě vůbec je. -->
       <div class="deska-bok mt3">
         <span class="lbl">Care</span>
@@ -550,7 +581,7 @@
         </div>
       </div>
 
-      <!-- BOK 4: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
+      <!-- BOK 5: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
            Krabice nad tím odpovídá na otázku, u koho ticho stojí nejvíc;
            tady stojí základní čísla, na která se v mřížce karet koukat
            nedá: kolik karet vede, kolik za celou dobu zaplatil a kdo přišel

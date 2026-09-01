@@ -1449,3 +1449,71 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     .app .dock .bok-p:hover svg { stroke: var(--ink); }
   }
 }
+
+/* ============================================================
+   SKEUOMORFNÍ REŽIM, ROZVRŽENÍ DESKY. body.plochy
+
+   Tokeny a žebřík drží preview/etalon.css (oddíl DRUHÝ VZHLED),
+   rodiny součástek preview/knihovna.css. Tady stojí to, co je
+   rozvržení appky, tedy deska, dráhy, mřížka rozcestníku a dvě
+   celoobrazovkové vrstvy (hláska a zámek).
+
+   PROČ AŽ TADY A NE V ETALONU. Tenhle soubor se ve skladbě sází ZA
+   preview/pohyb.css (build.py, pořadí css, pohyb_css, app_css,
+   styly_css), takže je to jediné místo, kde stačí shodná váha
+   a nemusí se přidávat další. Stíny !important mají pořád, ten je
+   kvůli ".plochy * { box-shadow: none !important }" nutný odkudkoliv.
+   ============================================================ */
+
+/* STATISTIKA PLOCHU NEDOSTÁVÁ, ačkoliv ve výčtu skla stojí vedle karty
+   a boku. Je to trojice čísel dělená vzduchem (etalon.css, oddíl
+   STATISTIKY, "bez krabiček, dělené vzduchem") a obdélník kolem
+   každého z nich by z té trojice udělal tři krabičky. Doktrína vzduchu
+   platí v obou materiálech stejně.
+
+   Plochu skupin a mřížky rozcestníku sází etalon.css, oddíl PLOCHA
+   SKUPINY; bok ji nedostává vůbec, důvod je tamtéž. */
+body.plochy .stats .stat {
+  background-image: none;
+  box-shadow: none !important;
+}
+/* Tlačítko modulu je průhledný obal se semantikou (screens/02-nabidka.html),
+   kresbu nese .q-polozka uvnitř. Kdyby si obal vzal materiál, ležely by
+   na sobě dvě plochy a mřížka by měla dvojitou hranu. */
+body.plochy .mod {
+  background-image: none;
+  box-shadow: none !important;
+}
+
+/* HLÁSKA A ZÁMEK JSOU NAD VŠÍM, tedy stupeň 3 a 4. Hláska je pilulka
+   v barvě tuše, takže si jako každý barevný předmět v tomhle režimu
+   bere lesk přes barvu a ne bílý materiál; kdyby zbělela, splynula by
+   s deskou pod sebou. Zámek je celoobrazovková vrstva, takže vrh
+   nepotřebuje vůbec: nemá nad čím ležet. */
+body.plochy .hlaska {
+  background-image: var(--sk-lesk-barva);
+  box-shadow: var(--sk-3) !important;
+}
+body.plochy .zamek {
+  background-color: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+  box-shadow: none !important;
+}
+
+/* KLAPKA POČÍTADLA SI ČERNOU KARTU NECHÁVÁ, DOSTANE JEN HLOUBKU.
+
+   Je to jediná součástka, která do appky přišla rovnou jako
+   napodobenina mechaniky (překlápěcí ceduli s pantem v polovině
+   číslice), takže tenhle režim na ní nemá co vylepšovat. Zkoušelo se
+   jí dát bílý materiál jako ostatním ovládacím prvkům a byla to vada,
+   ne vkus: klapka nese tisk barvou --page (09-kasa.html), tedy v tomhle
+   režimu #e4e7ec, a na bílé kartě z toho byl světle šedý tisk na bílé,
+   změřeno 1,09:1 proti laťce 4,5:1. Černá karta drží tisk na 15:1
+   a metaforu taky.
+
+   Hloubku dostane, tu ve skle neměla (box-shadow: none v etalonu):
+   stupeň 2 na černé kartě znamená bílé zkosení u horní hrany, tedy
+   přesně tu odlesklou hranu, jakou má skutečná plastová klapka.
+   Mezera mezi klapkami (.flap.gap) nic nekreslí, tak nic nedostane. */
+body.plochy .flap { box-shadow: var(--sk-2) !important; }
+body.plochy .flap.gap { box-shadow: none !important; }

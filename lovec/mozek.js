@@ -57,6 +57,23 @@ const VYCHOZI_BINARKA = 'prime-agent';
 const POKUSY = 3;
 const PRODLEVA_MS = 5000;
 
+/* Odmítnutí kvůli limitu dotazů, tedy HTTP 429. U placeného klíče je to
+   výjimka, u modelů zdarma na OpenRouteru je to běžný provozní stav a bez
+   vlastní obsluhy by shodilo celý běh.
+
+   Proč jiná čísla než POKUSY a PRODLEVA_MS: běžné opakování čeká 5 a 10
+   sekund, celkem 15, a to je pod nejkratším oknem, ve kterém se limit
+   uvolňuje. Bezplatná hladina OpenRouteru má strop na minutu (dnes 20
+   dotazů za minutu) a druhý na den. Minutový se otevře do 60 sekund, denní
+   se do konce běhu neotevře vůbec. Tahle dvě čísla proto pokrývají přesně
+   to první: dva pokusy navíc po 20 sekundách přidají k základním 15 dalších
+   40, tedy 55 sekund čekání, což minutové okno přeleze. Delší čekání by jen
+   platilo časem za limit, který se stejně neuvolní, a strop práce v Actions
+   je 30 minut. */
+const LIMIT_DOTAZU = /\b429\b|rate[ _-]?limit|too many requests|quota exceeded/i;
+const POKUSY_LIMIT = 5;
+const PRODLEVA_LIMIT_MS = 20000;
+
 /* Kolikrát se smí dotaz zopakovat s opravnou zprávou. Tři tvarové pokusy
    celkem: první dotaz a dvě opravy. */
 const OPRAVY = 2;
@@ -622,8 +639,29 @@ async function zeptejSe(p, zprava) {
   }
 
   let posledni = null;
-  for (let pokus = 1; pokus <= POKUSY; pokus++) {
-    if (pokus > 1) await spi(pokus * PRODLEVA_MS);
+
+  /* Strop pokusů se zvedá až tehdy, když se ukáže, že jde o limit dotazů.
+     Kdyby byl POKUSY_LIMIT výchozí, platil by každý spadlý dotaz čekáním,
+     které nemá čím pomoci: spadlý proces ani chybný tvar odpovědi se
+     minutovým odstupem nespraví. */
+  let strop = POKUSY;
+  let bylLimit = false;
+
+  /** Jedno místo, kde se z hlášky pozná limit dotazů. Volá se na stderr
+      i na chybu z události, protože Prime Agent hlásí 429 jednou tak
+      a podruhé onak podle toho, jestli poskytovatel odmítl spojení, nebo
+      odpověděl chybovým tělem. */
+  function poznamejLimit(text) {
+    bylLimit = LIMIT_DOTAZU.test(String(text || ''));
+    if (!bylLimit) return;
+    if (strop < POKUSY_LIMIT) strop = POKUSY_LIMIT;
+    console.warn('mozek: poskytovatel odmítl dotaz kvůli limitu (429), ' +
+      'čekám ' + Math.round(PRODLEVA_LIMIT_MS / 1000) + ' s a zkusím to znovu. ' +
+      'U modelů zdarma je to běžné, viz docs/09-agent.md.');
+  }
+
+  for (let pokus = 1; pokus <= strop; pokus++) {
+    if (pokus > 1) await spi(bylLimit ? PRODLEVA_LIMIT_MS : pokus * PRODLEVA_MS);
 
     let vysledek;
     try {
@@ -631,6 +669,7 @@ async function zeptejSe(p, zprava) {
         Array.isArray(p.nastroje) && p.nastroje.length > 0);
     } catch (e) {
       if (e.trvala) throw e;
+      poznamejLimit(e.message);
       posledni = e;
       continue;
     }
@@ -652,6 +691,7 @@ async function zeptejSe(p, zprava) {
     }
 
     if (kod !== 0) {
+      poznamejLimit(stderr);
       posledni = new Error('mozek: prime-agent skončil kódem ' + kod +
         (stderr.trim() ? ': ' + stderr.trim().slice(0, 300) : ''));
       continue;
@@ -667,11 +707,13 @@ async function zeptejSe(p, zprava) {
       if (jeNeznamyModel(chyba)) {
         throw new Error(radaKNeznamemuModelu(odeslanyModel));
       }
+      poznamejLimit(chyba);
       posledni = new Error('mozek: model odpověděl chybou: ' + chyba.slice(0, 300));
       continue;
     }
 
     if (!text.trim()) {
+      bylLimit = false;
       posledni = new Error('mozek: prime-agent nevrátil žádný text');
       continue;
     }
@@ -904,4 +946,5 @@ module.exports = {
   volej, vyjmiJson, precti, sestavArgumenty,
   poskytovatel, maKlic, radaKeKlici, prelozModel, mapaModelu,
   rezim, otisk, cekaSe, jeCekani, REZIM_SOUBOR,
+  LIMIT_DOTAZU, POKUSY, POKUSY_LIMIT, PRODLEVA_MS, PRODLEVA_LIMIT_MS,
 };

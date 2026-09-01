@@ -333,6 +333,22 @@
                akce na obrazovce je obrysová; barvu pozoru nese jen tam,
                kde patří. -->
           <button class="q-btn obrys pozor" type="button" data-akce="smaz">Delete</button>
+          <!-- OPAKOVANÁ ZAKÁZKA. Druhá zakázka pro téhož klienta je skoro
+               vždycky ta první znovu, a do dneška se celá opisovala rukou
+               na Novou zakázku: čtyři pole a dva voliče. Ťuk otevře
+               formulář předvyplněný z téhle zakázky, nezakládá nic;
+               zakládá pořád jenom Create. Termín se nepřenáší schválně,
+               důvod stojí u opakujZakazku() v moduly/10-cas.js.
+
+               TICHÉ TLAČÍTKO, tedy .q-btn.tichy z knihovny. Je to třetí
+               akce v řádce a nesmí soupeřit ani s Invoice (akcent, hlavní
+               akce obrazovky), ani s Delete (pozor, nevratná akce).
+               Knihovna má pro přesně tenhle případ variantu s plochou
+               bez barvy (preview/knihovna.css, .q-btn.tichy podle MUI
+               Button color=inherit), takže se nic nekreslí znovu.
+               Výška 44 bodů drží min-height jako u obou sousedů, takže
+               všechna tři tlačítka stojí na téže hraně. -->
+          <button class="q-btn tichy" type="button" data-akce="opakuj">Repeat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Výšku 44 bodů má obě tlačítka z min-height knihovny,
                takže v řádce stojí na téže hraně; čtyřiačtyřicet je
@@ -342,11 +358,37 @@
 
       </div>
 
-      <!-- BOK 2: jak dlouho zakázka ležela ve které fázi. Je to táž
-           historie, kterou nese plachta pásku, jen zkrácená na poslední
-           tři kroky: v boku je to kontext, v plachtě celý log. -->
+      <!-- BOK 2: kdy to doopravdy skončí, a jak dlouho zakázka ležela ve
+           které fázi. Dvě čtení téže historie: nahoře, co z ní plyne
+           dopředu, dole, co v ní stojí zpátky.
+
+           TEMPO JE ODHAD Z MINULOSTI, NE DRUHÝ TERMÍN. Termín v kartě
+           nad tímhle bokem je slib, tohle je medián doby, kterou minulé
+           zakázky strávily ve zbývajících fázích. Celý výpočet i to,
+           proč je z mediánu a jen z ukončených pobytů za poslední rok,
+           stojí u tempoZakazky() v moduly/10-cas.js.
+
+           TŘETÍ ŘÁDEK JE JEDINÝ DŮVOD, PROČ TU PRVNÍ DVA STOJÍ. Sám
+           o sobě je počet dní údaj; teprve rozdíl proti slíbenému
+           termínu je věc, se kterou se dá něco udělat, tedy buď ubrat
+           práci, nebo termín přesunout, dokud to jde říct dopředu.
+           Barvu proto nese jedině zpoždění, a nese ji štítkem se slovem,
+           ne podbarvením (03-design.md, Přístupnost bod 2).
+
+           BEZ HISTORIE SE MLČÍ. Pod pěti ukončenými pobyty se místo
+           čísla vypíše, kolik pobytů ještě chybí. Odhad ze dvou zakázek
+           vypadá stejně sebejistě jako odhad ze sta, a to je horší než
+           prázdno (03-design.md, Stavba obrazovky: prázdno je stav).
+
+           Statický výpis je jen ukázka, v appce ho kreslí modul. -->
       <div class="deska-bok mt3" data-p="bokFaze">
-        <span class="lbl">Phase log</span>
+        <span class="lbl">Pace</span>
+        <div class="list tight" data-p="jbTempo">
+          <div class="row"><span class="k">Typically left</span><span class="v tab">18 days</span></div>
+          <div class="row"><span class="k">Lands about</span><span class="v tab">Sep 21</span></div>
+          <div class="row"><span class="k">Against deadline</span><span class="v"><span class="q-chip mala pozor">7 days late</span></span></div>
+        </div>
+        <span class="lbl mt3">Phase log</span>
         <div class="list tight" data-p="jbHistorie">
           <div class="row"><span class="k">Build</span><span class="v muted">6 days</span></div>
           <div class="row"><span class="k">Deposit</span><span class="v muted">4 days</span></div>

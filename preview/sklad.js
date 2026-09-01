@@ -1061,6 +1061,49 @@ window.Etalon = window.Etalon || {};
     return pocet;
   }
 
+  /* ============================================================
+     ZBYTEK PO VYMYŠLENÉM OSIVU SE DOBÍRÁ PO STAŽENÍ
+
+     CO SE NAMĚŘILO. Osivo, které data.js vracelo do commitu a1eb281,
+     vyrábělo smyčkou o jedenácti otáčkách jedenáct archivních plateb
+     pa1 az pa11 a jedenáct archivních zakázek z008 az z018. Migrace 8
+     v data.js mazala vymyšlené osivo podle přesných id a v poli platby
+     má napsáno jenom p1 az p4, takže těch jedenáct plateb v ní chybí.
+     Kdo appku instaloval dřív, měl je v přístroji a prvním srovnáním je
+     poslal do Supabase. David 31. srpna: jedenáct plateb, které nikdy
+     nezadal. Celý rozklad drží data.js, oddíl OSIVO_ZBYTEK.
+
+     PROČ TO NEJDE UDĚLAT MIGRACÍ V data.js. Migrace běží při startu nad
+     tím, co leží v přístroji, a od vlny 13 tam neleží nic: data přijdou
+     až tímhle stažením, tedy PO migraci. Krok 12 proto dobírá jen data
+     z ruky a starou místní kopii; řádky, které leží v databázi, umí
+     dobrat jedině tohle místo.
+
+     PROČ TO MUSÍ BÝT AŽ ZA zapisStazene(). Ten zapisuje TIŠE, tedy tak,
+     aby se stažené nevrátilo zpátky nahoru, a rovnou si srovná stín.
+     Vymazání hned za ním je proti tomu srovnanému stínu rozdíl, spadne
+     do fronty jako náhrobek a odejde jako PATCH smazano = true. Řádek
+     tedy zmizí CELÉMU TÝMU, ne jen tady. Kdyby se mazalo dřív nebo
+     tiše, zmizel by jen z displeje a příští stažení by ho vrátilo.
+
+     PROČ SE TO SMÍ UDĚLAT BEZ PTANÍ. Maže se podle uzavřeného seznamu
+     dvaadvaceti id, ne podle obsahu. Skutečná id vyrábí novaId() jako
+     prefix + Date.now().toString(36) + tři číslice, tedy dvanáct znaků
+     s písmeny; 'pa1' ani 'z008' tak vzniknout nemůže a jediný kód, který
+     je kdy vyrobil, je smazané osivo. Přístroj, který osivo nikdy
+     neviděl, tady nemá co smazat a funkce se mlčky vrátí. Záloha se
+     přesto odkládá na polici v paměti okna, viz vymetOsivo().
+     ============================================================ */
+  function uklidOsivo(d) {
+    if (!d || typeof d.vymetOsivo !== 'function') return 0;
+    var kolik = d.vymetOsivo();
+    if (kolik && window.console) {
+      console.info('sklad: zbytek vymyšleného osiva, ' + kolik +
+        ' záznamů označeno ke smazání pro celý tým (data.js, OSIVO_ZBYTEK).');
+    }
+    return kolik;
+  }
+
   /** Nejvyšší zmeneno ze všeho, co přišlo. Značka pro příští stažení se
       bere ZE SERVERU, ne z hodin v telefonu: kdyby se brala odsud,
       přeskočila by appka s napřed jdoucími hodinami cizí změnu. */
@@ -1099,6 +1142,7 @@ window.Etalon = window.Etalon || {};
       });
     }).then(function () {
       var pocet = zapisStazene(sklizen);
+      uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, znacka));
       posledniStazeni = Date.now();
       return { stazeno: pocet, veta: '' };
@@ -1321,6 +1365,11 @@ window.Etalon = window.Etalon || {};
       // právě přestala existovat.
       d.frontaUber(d.fronta().slice());
       d.stinZnovu();
+      // Až ZA stinZnovu(), ne před ním: teprve proti srovnanému stínu je
+      // vymazání rozdíl, který spadne do fronty jako náhrobek. Před ním
+      // by se smazalo jen na displeji, viz oddíl ZBYTEK PO VYMYŠLENÉM
+      // OSIVU výš.
+      uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, ''));
       posledniStazeni = Date.now();
       return { stazeno: pocet, veta: '' };

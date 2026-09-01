@@ -1964,6 +1964,285 @@ font-size: var(--t3);
   overflow-wrap: anywhere;
 }
 .deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
+body.plochy {
+  --sk-zem: #e4e7ec;
+  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #f5f7fa 0%, rgba(245, 247, 250, 0) 62%);
+  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
+  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);
+--sk-vryp-mala: linear-gradient(180deg, #f0f2f6 0%, #ffffff 100%);
+  --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 54%);
+--sk-lesk-barva:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0px, rgba(255, 255, 255, 0.06) 9px, rgba(255, 255, 255, 0) 14px),
+    linear-gradient(0deg, rgba(17, 24, 39, 0.16) 0px, rgba(17, 24, 39, 0) 12px);
+--sk-hrana: rgba(17, 24, 39, 0.5);
+  --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
+--page: #e4e7ec;
+  --panel-a: #ffffff;
+  --panel-b: #f2f4f8;
+  --plocha-1: #ffffff;
+  --plocha-2: #eef0f4;
+  --plocha-3: #e7eaf0;
+  --plocha-4: #dce0e7;
+  --surf-a: #f7f8fb;
+  --surf-b: #eceff4;
+  --well-a: #e9ecf1;
+  --well-b: #f4f6f9;
+  --rule-d: rgba(17, 24, 39, 0.12);
+  --material: #ffffff;
+  --obsah-plna: transparent;
+--akcent: #1565c0;
+  --akcent-tmava: #0d47a1;
+--ink-3: rgba(0, 0, 0, 0.66);
+  --ink-3-surf: rgba(0, 0, 0, 0.66);
+}
+body.plochy {
+  --sk-1:
+    0 1px 2px rgba(17, 24, 39, 0.10),
+    0 4px 8px -2px rgba(17, 24, 39, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.05),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.07);
+  --sk-2:
+    0 1px 1px rgba(17, 24, 39, 0.14),
+    0 3px 5px -1px rgba(17, 24, 39, 0.12),
+    0 9px 16px -8px rgba(17, 24, 39, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 3px -1px rgba(17, 24, 39, 0.10),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+  --sk-3:
+    0 2px 4px rgba(17, 24, 39, 0.10),
+    0 8px 16px -4px rgba(17, 24, 39, 0.14),
+    0 22px 34px -14px rgba(17, 24, 39, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.06),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+  --sk-4:
+    0 4px 8px rgba(17, 24, 39, 0.12),
+    0 18px 30px -8px rgba(17, 24, 39, 0.18),
+    0 44px 60px -28px rgba(17, 24, 39, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.08),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+  --sk-v:
+    inset 0 2px 4px rgba(17, 24, 39, 0.16),
+    inset 0 1px 1px rgba(17, 24, 39, 0.12),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+  --sk-s:
+    inset 0 2px 5px rgba(17, 24, 39, 0.24),
+    inset 0 1px 2px rgba(17, 24, 39, 0.18),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.14);
+}
+body.plochy.skin-noc,
+body.plochy .skin-noc {
+  --sk-zem: #15171b;
+  --sk-zem-lesk: radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%);
+  --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
+  --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #16181c 0%, #23262b 100%);
+  --sk-vryp-mala: linear-gradient(180deg, #1c1f24 0%, #2a2e34 100%);
+  --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
+  --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
+--sk-hrana: rgba(255, 255, 255, 0.45);
+  --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
+--page: #15171b;
+  --panel-a: #2a2d33;
+  --panel-b: #212429;
+  --plocha-1: #2a2d33;
+  --plocha-2: #22252a;
+  --plocha-3: #1b1e22;
+  --plocha-4: #383d45;
+  --surf-a: #2e3238;
+  --surf-b: #24272d;
+  --well-a: #17191d;
+  --well-b: #21242a;
+  --rule-d: rgba(255, 255, 255, 0.14);
+  --material: #2a2d33;
+--ink-3: rgba(255, 255, 255, 0.6);
+  --ink-3-surf: rgba(255, 255, 255, 0.6);
+  --akcent: #90caf9;
+  --akcent-tmava: #bbdefb;
+}
+body.plochy { background: var(--sk-zem); }
+body.plochy .screen {
+  background-color: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+}
+body.plochy .obj,
+body.plochy .pill,
+body.plochy .medallion,
+body.plochy .instrument,
+body.plochy .knob,
+body.plochy .well,
+body.plochy .groove,
+body.plochy .lever,
+body.plochy .lever.skinPrepinac .kotouc,
+body.plochy .lever.skinPrepinac .mesic,
+body.plochy .volic,
+body.plochy .volic .jezdec,
+body.plochy .datum,
+body.plochy .s-report .papir,
+body.plochy .s-kasa .gauge.sklo,
+body.plochy .chk .box,
+body.plochy .screen .drawer .rukojet,
+body.plochy .dock .well-round { outline-color: var(--sk-hrana); }
+body.plochy .lever::after { outline-color: var(--sk-hrana); }
+body.plochy .material,
+body.plochy .app .dock,
+body.plochy .q-dialog,
+body.plochy .sheet.on {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.plochy .app .dock { box-shadow: var(--sk-3) !important; }
+body.plochy .material,
+body.plochy .q-dialog,
+body.plochy .sheet.on { box-shadow: var(--sk-4) !important; }
+body.plochy .app .dock::after,
+body.plochy .material::after,
+body.plochy .q-dialog::after,
+body.plochy .sheet.on::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--sk-lesk);
+  border: 0;
+  box-shadow: none;
+}
+body.plochy .dock .well-round {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .medallion {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  border-color: var(--sk-hrana);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .medallion:is(.stisk, :active) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+body.plochy .medallion .ring {
+  inset: 3px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg,
+      rgba(17, 24, 39, 0.20) 0deg 1.6deg,
+      rgba(255, 255, 255, 0.92) 1.6deg 3.2deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 78%, #000 81%);
+  mask: radial-gradient(circle, transparent 0 78%, #000 81%);
+}
+body.plochy .medallion .lem {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 44%),
+    radial-gradient(130% 92% at 50% 122%, rgba(17, 24, 39, 0.16), rgba(17, 24, 39, 0) 60%);
+}
+body.plochy .pill {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .pill:active { box-shadow: var(--sk-s) !important; }
+body.plochy .pill.solid {
+  background-color: var(--ink);
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .pill.ghost {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .instrument {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .volic,
+body.plochy .datum {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .volic .jezdec {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .chk .box {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .screen .drawer .rukojet {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .skupina {
+  background: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+}
+body.plochy .q-seznam,
+body.plochy .list,
+body.plochy .q-harmonika,
+body.plochy .mods {
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.q-karta, .q-seznam, .list, .q-harmonika, .mods) :is(.q-seznam, .list, .q-harmonika, .mods) {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .list:empty,
+body.plochy .q-seznam:empty {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .list > .row,
+body.plochy .q-polozka,
+body.plochy .q-harmonika-hlava,
+body.plochy .q-harmonika-telo > .vnitrek {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.plochy .list .row,
+body.plochy .list .item { box-shadow: none !important; }
+body.plochy .hp-cesta {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-ovladac);
+  border-color: var(--sk-hrana);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .hp-cesta:active {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+body.plochy {
+  --vrstva-plna: rgba(255, 255, 255, 0.55);
+  --vrstva-obrys: rgba(17, 24, 39, 0.12);
+}
+body.plochy.skin-noc,
+body.plochy .skin-noc {
+  --vrstva-plna: rgba(255, 255, 255, 0.06);
+  --vrstva-obrys: rgba(255, 255, 255, 0.12);
+}
+body.plochy .lbl,
+body.plochy .slot .nm,
+body.plochy .list .k,
+body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-3: 0 3px 3px -2px rgba(0,0,0,0.2), 0 3px 4px 0 rgba(0,0,0,0.14), 0 1px 8px 0 rgba(0,0,0,0.12);
@@ -3617,6 +3896,140 @@ transition: background var(--t-stav) var(--ease-out);
     color: var(--ink-2);
   }
 }
+body.plochy .q-karta,
+body.plochy .q-papir,
+body.plochy .q-vizitka,
+body.plochy .q-alert,
+body.plochy .q-chip,
+body.plochy .q-avatar,
+body.plochy .q-utrzek {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.q-chip, .q-alert):is(.akcent, .uspech, .varovani, .pozor) {
+  background-image: var(--sk-lesk);
+}
+body.plochy :is(.q-chip, .q-alert).obrys {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .q-papir.hl0 { box-shadow: none !important; }
+body.plochy .q-papir.hl6,
+body.plochy .q-papir.hl8,
+body.plochy .q-papir.hl12 { box-shadow: var(--sk-3) !important; }
+body.plochy .q-papir.hl16,
+body.plochy .q-papir.hl24 { box-shadow: var(--sk-4) !important; }
+body.plochy .q-kostra { box-shadow: none !important; }
+body.plochy .q-btn.plny,
+body.plochy .q-btn.tichy,
+body.plochy .q-fab,
+body.plochy .q-klavesa,
+body.plochy .q-krok-znak,
+body.plochy .q-jezdec-hlava,
+body.plochy .q-tabs-ukazatel,
+body.plochy .q-vypinac::before {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-btn.plny,
+body.plochy .q-klavesa,
+body.plochy .q-fab {
+  transition: background-color var(--t-ovladac) var(--ease-inout),
+              box-shadow var(--t-stisk, 0.08s) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--ease-inout),
+              color var(--t-ovladac) var(--ease-inout);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(:active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+  transform: translateY(1px);
+}
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa).je-najeti {
+  background-image: var(--sk-ovladac-najeti);
+}
+body.plochy .q-btn.plny:is(.akcent, .uspech, .varovani, .pozor),
+body.plochy .q-fab:is(.akcent, .uspech, .varovani, .pozor) {
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .q-odznak > .znak {
+  background-image: none;
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.q-btn.obrys, .q-btn.holy, .q-btn.tlumeny, .q-btn.duch) {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .q-btn.obrys,
+body.plochy .q-btn.duch { border-color: var(--sk-hrana); }
+body.plochy .q-skupina > .q-btn.plny + .q-btn.plny {
+  box-shadow: var(--sk-2), inset 1px 0 0 rgba(17, 24, 39, 0.14) !important;
+}
+body.plochy .q-pole-vstup,
+body.plochy .q-vyber-vstup,
+body.plochy .q-kombo-vstup,
+body.plochy .q-tabs,
+body.plochy .q-segmenty,
+body.plochy .q-vypinac,
+body.plochy .q-jezdec-draha,
+body.plochy .q-pruh,
+body.plochy .q-kod {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-zatrzitko,
+body.plochy .q-radio {
+  background-image: var(--sk-vryp-mala);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-vypinac[aria-checked="true"],
+body.plochy .q-zatrzitko[aria-checked="true"],
+body.plochy .q-zatrzitko[aria-checked="mixed"] {
+  background-color: var(--akcent);
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .q-pruh > .dil,
+body.plochy .q-jezdec-dil { background-image: var(--sk-lesk-barva); }
+body.plochy .q-kod,
+body.plochy .q-utrzek { text-shadow: none !important; }
+body.plochy .q-nabidka,
+body.plochy .q-vyskok,
+body.plochy .q-naseptavac .nalezy,
+body.plochy .q-kombo-plocha,
+body.plochy .q-bublina,
+body.plochy .q-toast,
+body.plochy .q-vysuv,
+body.plochy .q-bocnice,
+body.plochy .q-zasuvka {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-3) !important;
+}
+body.plochy .q-toast {
+  background-color: var(--ink);
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy .q-plachta {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-4) !important;
+}
+body.plochy .q-polozka,
+body.plochy .q-tab,
+body.plochy .q-segment,
+body.plochy .q-den,
+body.plochy .q-hvezda,
+body.plochy .q-odkaz,
+body.plochy .q-drobky,
+body.plochy .q-delitko,
+body.plochy .q-osa-bod,
+body.plochy .q-jezdec-ryska,
+body.plochy .q-tabulka th,
+body.plochy .q-tabulka td { box-shadow: none !important; }
+body.plochy .q-den.dnes,
+body.plochy .q-den[aria-selected="true"],
+body.plochy .q-segment[aria-pressed="true"] {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
 .tb { display: block; }
 .tb-nastroje {
   display: flex;
@@ -4645,6 +5058,19 @@ transition: opacity 0.12s var(--ease-out), transform 0.16s var(--ease-out);
 .kresba .kon-cifra, .bars .bar .kon-cifra,
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
+}
+body.plochy .graf .bublina {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-3) !important;
+}
+body.plochy .graf .bars i,
+body.plochy .graf .bars .bar,
+body.plochy .graf .bars::after,
+body.plochy .graf .spark,
+body.plochy .graf .kresba {
+  box-shadow: none !important;
+  text-shadow: none !important;
 }
 
 
@@ -5795,6 +6221,25 @@ body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
     .app .dock .bok-p:hover svg { stroke: var(--ink); }
   }
 }
+body.plochy .stats .stat {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .mod {
+  background-image: none;
+  box-shadow: none !important;
+}
+body.plochy .hlaska {
+  background-image: var(--sk-lesk-barva);
+  box-shadow: var(--sk-3) !important;
+}
+body.plochy .zamek {
+  background-color: var(--sk-zem);
+  background-image: var(--sk-zem-lesk);
+  box-shadow: none !important;
+}
+body.plochy .flap { box-shadow: var(--sk-2) !important; }
+body.plochy .flap.gap { box-shadow: none !important; }
 
 
   .s-uvod [hidden] { display: none !important; }
@@ -6201,6 +6646,42 @@ min-height: 44px;
   .s-kasa [data-akce="novafaktura"],
   .s-kasa [data-akce="zaplatit"] { min-height: 44px; }
   .s-kasa [data-akce="smazVydaj"] { min-height: 44px; min-width: 44px; }
+.s-kasa [data-akce="vybratVse"],
+  .s-kasa [data-akce="smazVybrane"] { min-height: 44px; }
+  .s-kasa .vyber-akce { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-kasa .row.vyber {
+    align-items: center; gap: var(--s2); padding-left: var(--s2);
+  }
+  .s-kasa .row.vyber .k { min-width: 0; overflow: hidden; }
+  .s-kasa .row.vyber .v { flex: none; white-space: nowrap; }
+.s-kasa .row.vyber .q-zatrzitko {
+    position: relative;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+  .s-kasa .row.vyber .q-zatrzitko::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    border: var(--w-m) solid var(--ink-3);
+    border-radius: var(--r-s);
+    transition: background-color var(--t-stav) var(--ease-out),
+                border-color var(--t-stav) var(--ease-out);
+  }
+  .s-kasa .row.vyber .q-zatrzitko[aria-checked="true"]::before {
+    background: var(--akcent);
+    border-color: var(--akcent);
+  }
+  .s-kasa .row.vyber .q-zatrzitko > .znak { position: relative; }
 .s-kasa [data-p="naklady"] .row,
   .s-kasa [data-p="lhuty"] .row { align-items: center; }
   .s-kasa [data-p="naklady"] .row .k,
@@ -6973,6 +7454,7 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     }
   }
 .s-radar .nalezy-bok:not(:has(> :not([hidden]))) { display: none; }
+.s-radar .nalezy-bok > .q-alert { margin-bottom: var(--s2); }
 @container deska (min-width: 858px) {
     body.app .view > .screen.s-radar > .stage > .deska-bok.nalezy-bok,
     body.app .view > .screen.s-radar > .stage > .deska-bok[data-p="seznam"] {
@@ -8693,11 +9175,17 @@ font-size: 8pt;
 
         <div class="volic" data-p="filtr" style="--segu:2;--seg:0"></div>
 
-        <!-- Jediná cesta k nové zakázce. Tlačítko z knihovny drží 44 bodů
-             z min-height, tedy spodní mez cíle dotyku z doktríny
-             (03-design.md, Přístupnost bod 9), a měří je na každé šířce.
-             Akcent je tu jednou na celou obrazovku: je to jediná věc,
-             kterou se z ponku dá založit práce. -->
+        <!-- Jediná cesta k nové zakázce Z PONKU, a jediná, která otevře
+             formulář prázdný. Předvyplněný ho otevírají tři cesty jinde
+             (Repeat na detailu zakázky, povel Repeat v paletě a Start
+             the job na přijaté nabídce), ale žádná z nich nevede odsud
+             a žádná zakázku nezakládá: zakládá pořád jen Create na tom
+             formuláři.
+             Tlačítko z knihovny drží 44 bodů z min-height, tedy spodní
+             mez cíle dotyku z doktríny (03-design.md, Přístupnost bod 9),
+             a měří je na každé šířce. Akcent je tu jednou na celou
+             obrazovku: je to jediná věc, kterou se z ponku dá založit
+             práce. -->
         <div class="center mt3">
           <button class="q-btn plny akcent" type="button" data-go="nova">New job</button>
         </div>
@@ -8829,6 +9317,22 @@ font-size: 8pt;
                akce na obrazovce je obrysová; barvu pozoru nese jen tam,
                kde patří. -->
           <button class="q-btn obrys pozor" type="button" data-akce="smaz">Delete</button>
+          <!-- OPAKOVANÁ ZAKÁZKA. Druhá zakázka pro téhož klienta je skoro
+               vždycky ta první znovu, a do dneška se celá opisovala rukou
+               na Novou zakázku: čtyři pole a dva voliče. Ťuk otevře
+               formulář předvyplněný z téhle zakázky, nezakládá nic;
+               zakládá pořád jenom Create. Termín se nepřenáší schválně,
+               důvod stojí u opakujZakazku() v moduly/10-cas.js.
+
+               TICHÉ TLAČÍTKO, tedy .q-btn.tichy z knihovny. Je to třetí
+               akce v řádce a nesmí soupeřit ani s Invoice (akcent, hlavní
+               akce obrazovky), ani s Delete (pozor, nevratná akce).
+               Knihovna má pro přesně tenhle případ variantu s plochou
+               bez barvy (preview/knihovna.css, .q-btn.tichy podle MUI
+               Button color=inherit), takže se nic nekreslí znovu.
+               Výška 44 bodů drží min-height jako u obou sousedů, takže
+               všechna tři tlačítka stojí na téže hraně. -->
+          <button class="q-btn tichy" type="button" data-akce="opakuj">Repeat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Výšku 44 bodů má obě tlačítka z min-height knihovny,
                takže v řádce stojí na téže hraně; čtyřiačtyřicet je
@@ -8838,11 +9342,33 @@ font-size: 8pt;
 
       </div>
 
-      <!-- BOK 2: jak dlouho zakázka ležela ve které fázi. Je to táž
-           historie, kterou nese plachta pásku, jen zkrácená na poslední
-           tři kroky: v boku je to kontext, v plachtě celý log. -->
+      <!-- BOK 2: kdy to doopravdy skončí, a jak dlouho zakázka ležela ve
+           které fázi. Dvě čtení téže historie: nahoře, co z ní plyne
+           dopředu, dole, co v ní stojí zpátky.
+
+           TEMPO JE ODHAD Z MINULOSTI, NE DRUHÝ TERMÍN. Termín v kartě
+           nad tímhle bokem je slib, tohle je medián doby, kterou minulé
+           zakázky strávily ve zbývajících fázích. Celý výpočet i to,
+           proč je z mediánu a jen z ukončených pobytů za poslední rok,
+           stojí u tempoZakazky() v moduly/10-cas.js.
+
+           TŘETÍ ŘÁDEK JE JEDINÝ DŮVOD, PROČ TU PRVNÍ DVA STOJÍ. Sám
+           o sobě je počet dní údaj; teprve rozdíl proti slíbenému
+           termínu je věc, se kterou se dá něco udělat, tedy buď ubrat
+           práci, nebo termín přesunout, dokud to jde říct dopředu.
+           Barvu proto nese jedině zpoždění, a nese ji štítkem se slovem,
+           ne podbarvením (03-design.md, Přístupnost bod 2).
+
+           BEZ HISTORIE SE MLČÍ. Pod pěti ukončenými pobyty se místo
+           čísla vypíše, kolik pobytů ještě chybí. Odhad ze dvou zakázek
+           vypadá stejně sebejistě jako odhad ze sta, a to je horší než
+           prázdno (03-design.md, Stavba obrazovky: prázdno je stav).
+
+           Statický výpis je jen ukázka, v appce ho kreslí modul. -->
       <div class="deska-bok mt3" data-p="bokFaze">
-        <span class="lbl">Phase log</span>
+        <span class="lbl">Pace</span>
+        <div class="list tight" data-p="jbTempo"></div>
+        <span class="lbl mt3">Phase log</span>
         <div class="list tight" data-p="jbHistorie"></div>
       </div>
 
@@ -8921,6 +9447,43 @@ font-size: 8pt;
       </div>
 
       <div class="rule bleed mt3"></div>
+
+      <!-- OPSÁNO ODJINUD. Formulář se dá otevřít předvyplněný ze tří
+           míst: tlačítkem Repeat na detailu zakázky (05-zakazka.html),
+           povelem Repeat v paletě (Cmd K) a volbou Start the job na
+           přijaté nabídce (19-nabidky.html). Ve všech třech případech
+           pak nevypadá jako nový: v polích stojí jméno klienta a cena,
+           u opakované zakázky i název. Bez téhle věty by to vypadalo
+           jako rozdělaná práce někoho jiného, a hlavně by nebylo vidět
+           to jediné, co se schválně NEPŘENESLO, tedy termín.
+
+           ODKUD SE OPSALO, ŘÍKÁ TITULEK. Slot predlohaZdroj nese celý
+           kus věty, tedy "job 007" nebo "the proposal for Klient B",
+           protože zdrojů je víc a "Copied from job" by u nabídky lhalo.
+           Píše ho modul, který předlohu poslal, viz smlouvu
+           window.Etalon.formular.novaZakazka v moduly/10-cas.js.
+
+           HLÁŠKA, NE POLE. Je to stav formuláře, ne jeho hodnota, takže
+           to je .q-alert z knihovny na elevaci 0 (MUI Alert.js:196),
+           v tiché podobě bez barvy: opsaný formulář není chyba ani
+           varování, je to informace. Zavírací tlačítko nemá schválně.
+           Hláška odejde sama v okamžiku, kdy odejde důvod, tedy jakmile
+           jsou klient i název prázdné (nasadPredlohu v moduly/10-cas.js);
+           tlačítko, kterým se dá zavřít pravdivé sdělení, jen přidává
+           cíl dotyku navíc.
+
+           Zakryté, dokud to modul neodkryje, takže se v galerii ani
+           v appce neukazuje nad prázdným formulářem. -->
+      <div class="mt3" data-p="predloha" hidden>
+        <div class="q-alert" role="status">
+          <span class="znak" aria-hidden="true">i</span>
+          <span class="telo">
+            <span class="q-alert-titulek">Copied from <span data-p="predlohaZdroj"></span></span>
+            No deadline came over, everything else did. Change what
+            differs before you create it.
+          </span>
+        </div>
+      </div>
 
       <div class="hstack between mt3">
         <div class="pair">
@@ -9748,6 +10311,55 @@ font-size: 8pt;
         <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
       </div>
 
+      <!-- BOK, sedmý díl: VŠECHNY FAKTURY A HROMADNÉ MAZÁNÍ, 31. srpna.
+           David si řekl, ať z appky zmizí jedenáct plateb, které nezadal.
+           Do téhle chvíle nešla platba smazat vůbec, ani po jedné, a
+           nešlo je ani všechny najít: bok Last payments ukazuje pět
+           zaplacených, bok Coming due dates pět vystavených, Podklad
+           jednu po zakázce. Tenhle bok proto vypisuje seznam ÚPLNÝ
+           a nezkrácený, protože kdo hledá záznam, který v datech být
+           nemá, ho musí najít; strop s tlačítkem "ukázat zbytek" by
+           schoval přesně to, kvůli čemu se sem chodí.
+
+           Řádek nese zaškrtávátko, jméno se stavem a datem a částku.
+           Vybrané se mažou jedním úkonem přes dialog, protože jedenáct
+           potvrzení po sobě nikdo nečte a nevratný úkon se nesmí dělat
+           bez otázky.
+
+           VĚTA POD SEZNAMEM JE POVINNÁ. Platba je řádek v databázi,
+           takže smazání zmizí celému týmu, ne jen tady. Kdyby to
+           obrazovka neřekla, četl by se úkon jako úklid vlastního
+           displeje. Řádky i popisky tlačítek dopisuje modul; bez jediné
+           faktury bok zmizí celý. -->
+      <div class="deska-bok mt3" data-p="bokVsePlatby">
+        <div class="head-line zkrat">
+          <span class="lbl">All &middot; invoices</span>
+          <span class="lbl cislo" data-p="vsePlatbyPocet"></span>
+        </div>
+        <div class="list tight mt2" data-p="vsePlatby">
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 002" data-akce="vyberPlatbu" data-id="p1"><i class="znak"></i></button>
+            <span class="k">Invoice 002<span class="muted"> &middot; paid &middot; Jul 28</span></span>
+            <span class="v tab">15,000</span>
+          </div>
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 003" data-akce="vyberPlatbu" data-id="p2"><i class="znak"></i></button>
+            <span class="k">Invoice 003<span class="muted"> &middot; unpaid &middot; Sep 2</span></span>
+            <span class="v tab">30,000</span>
+          </div>
+        </div>
+        <div class="vyber-akce mt2">
+          <button class="q-btn tichy mala" type="button" data-akce="vybratVse"
+                  data-p="vybratVse"></button>
+          <button class="q-btn obrys pozor mala" type="button" data-akce="smazVybrane"
+                  data-p="smazVybrane" hidden>Delete 1 invoice</button>
+        </div>
+        <div class="pod mt2">Deleting an invoice removes it from the database, so it
+          disappears for the whole team, not just on this device.</div>
+      </div>
+
     </div>
 
     <div class="dock" data-slot="kasa">
@@ -10057,7 +10669,32 @@ font-size: 8pt;
         <button class="q-btn plny akcent" data-akce="novy">New client</button>
       </div>
 
-      <!-- BOK 1: u koho ticho stojí nejvíc. Táž stupnice jako štítek na
+      <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
+           a se splatností před dneškem, sečtená po lidech a seřazená
+           podle toho, jak dlouho leží.
+
+           STOJÍ PRVNÍ, PŘED CHLADNUTÍM. Boky odpovídají na otázky
+           v pořadí naléhavosti a nezaplacená faktura je jediná z nich,
+           u které se každým dnem zhoršuje vymahatelnost. Ticho u klienta
+           je příležitost, dluh je pohledávka.
+
+           TOHLE ČÍSLO JE V APPCE JEDNOU. Celkovou částku bere modul
+           z D.penize().poSplatnosti, tedy z téže funkce, ze které ji
+           kreslí Cash; tady se k ní jen dopisují jména, protože vymáhat
+           se dá u člověka, ne u součtu. Do dneška se ke jménu chodilo
+           přes kartu klienta po jedné (řádek Of that overdue na
+           18-klient.html), tedy tolikrát, kolik je karet.
+
+           ŘÁDEK VEDE NA KARTU. data-go obsluhuje rám appky, ne tenhle
+           modul, takže se ťuknutím dojde tam, kde je e-mail.
+
+           Statický výpis je jen ukázka, v appce ho kreslí modul. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Overdue</span>
+        <div class="list tight" data-p="clPoLhute"></div>
+      </div>
+
+      <!-- BOK 2: u koho ticho stojí nejvíc. Táž stupnice jako štítek na
            kartě, jen zkrácená na tři jména: lhůta chladnutí se u klienta
            s obratem počítá kratší než u poptávky. -->
       <div class="deska-bok mt3">
@@ -10065,21 +10702,21 @@ font-size: 8pt;
         <div class="list tight" data-p="clPozor"></div>
       </div>
 
-      <!-- BOK 2: kdo vydělal. Ze zaplacených faktur, ne z cen zakázek:
+      <!-- BOK 3: kdo vydělal. Ze zaplacených faktur, ne z cen zakázek:
            cena je dohoda, zaplaceno je fakt. -->
       <div class="deska-bok mt3">
         <span class="lbl">Revenue</span>
         <div class="list tight" data-p="clObrat"></div>
       </div>
 
-      <!-- BOK 3: péče a paušály. Poslední řádek je ta příležitost, kvůli
+      <!-- BOK 4: péče a paušály. Poslední řádek je ta příležitost, kvůli
            které řádek péče na kartě vůbec je. -->
       <div class="deska-bok mt3">
         <span class="lbl">Care</span>
         <div class="list tight" data-p="clPece"></div>
       </div>
 
-      <!-- BOK 4: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
+      <!-- BOK 5: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
            Krabice nad tím odpovídá na otázku, u koho ticho stojí nejvíc;
            tady stojí základní čísla, na která se v mřížce karet koukat
            nedá: kolik karet vede, kolik za celou dobu zaplatil a kdo přišel
@@ -10723,6 +11360,25 @@ font-size: 8pt;
            do ní patří taky, jsou to stavy téhož seznamu. -->
       <div class="deska-bok nalezy-bok">
 
+        <!-- HLÁŠENÍ O STÁŘÍ. Stojí nad seznamem, ne v řádku pod
+             přístrojem, a je to měřená volba, ne vkus: řádek pod
+             přístrojem leží v .dial-wrap, který má flex: none, takže
+             delší věta v něm roztáhne celý sloupec a vytlačí hlavní
+             číslo z obrazovky. Změřeno na 402 bodech: věta o stáří
+             připsaná k řádku běhu přetekla o 153 bodů a hlavní číslo
+             zmizelo. Tady je hlášení v desce, která se láme.
+
+             Píše ho kresli() v moduly/90-radar.js a ukazuje jen tehdy,
+             když je soubor starší než strop důvěry (30 dní,
+             ZVENKU_STARI v preview/app.js). Do 31. 8. 2026 se takový
+             soubor mlčky zahodil a obrazovka pak tvrdila, že venku nic
+             není. Varování, ne pozor: nálezy pořád můžou platit, jen za
+             ně nikdo neručí. -->
+        <div class="q-alert varovani" data-p="stare" hidden>
+          <span class="znak">!</span>
+          <span class="telo" data-p="stareText"></span>
+        </div>
+
         <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
              co přístroj vedle něj, tedy od středu ven. -->
         <div data-p="nalezy"></div>
@@ -10739,8 +11395,26 @@ font-size: 8pt;
    __/
   |
 __|</pre>
-          <b>Nothing on the horizon</b>
-          Hunter reads public tenders weekly. One good lead a month is the target.
+          <b data-p="prazdnoNadpis"></b>
+          <!-- PRÁZDNO MLUVÍ (změna z 31. 8. 2026). Tady stála jedna
+               nehybná věta o tom, že Lovec čte zakázky týdně, takže
+               obrazovka vypadala úplně stejně ve čtyřech různých
+               situacích: Lovec doběhl a nic nenašel, Lovec vůbec
+               neběžel, telefon je offline, a soubor je tak starý, že
+               se z něj nálezy už nekreslí. Změřeno 31. 8. 2026:
+               posledních 27 běhů Lovce skončilo stavem failure a
+               obrazovka o tom neřekla ani slovo.
+
+               Text sem píše vetaPrazdna() v moduly/90-radar.js, protože
+               jediná pravda, kterou o tom appka má, je den vzniku
+               souboru a jeho stáří. Věta ve fragmentu je návrhová
+               pravda, tedy jak to vypadá v tom nejběžnějším případě. -->
+          <div data-p="prazdnoProc"></div>
+          <!-- Co s tím. Píše se jen tehdy, když je co dělat, tedy když
+               Lovec neběžel nebo je soubor za stropem stáří; u čerstvého
+               prázdna je správná odpověď počkat a návod by z běžného
+               týdne udělal poruchu. -->
+          <div class="mt2" data-p="prazdnoCoSTim" hidden></div>
         </div>
 
         <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
@@ -13260,7 +13934,12 @@ __|</pre>
               <span class="v tab" data-p="srovNahore"></span>
             </div>
             <div class="row">
-              <span class="k">In the device</span>
+              <!-- OD VLNY 13 SE POČÍTÁ, CO JE V APPCE, NE V PŘÍSTROJI.
+                   Přístroj nedrží nic; tohle číslo říká, kolik záznamů
+                   má appka právě teď v paměti okna proti tomu, co leží
+                   v databázi. Táž oprava, jakou kvůli vlně 13 dostala
+                   obrazovka Data (22-data.html). -->
+              <span class="k">In the app</span>
               <span class="v tab" data-p="srovDoma"></span>
             </div>
             <div class="row">
@@ -13421,13 +14100,10 @@ __|</pre>
            sloupec na Search (12-hledani.html), takže se dvě obrazovky
            neptají na jednu věc dvěma jmény.
 
-           V APPCE TO JEŠTĚ POŘÁD SVÍTÍ ŠPATNĚ a odsud se to spravit
-           nedá: celý vnitřek téhle značky přepisuje zbytekDb()
-           v 50-system.js (řádek 1683) a ten popisek nese s sebou.
-           Tady je návrhová pravda, tedy tvar a slovo, jak mají znít;
-           modul patří v téhle vlně jinému agentovi a je to nahlášené
-           v závěrečné zprávě. Až se řádek v modulu opraví, obojí sedne
-           a tenhle odstavec může odejít. -->
+           UŽ TO SEDÍ, OVĚŘENO 31. srpna: zbytekDb() v 50-system.js
+           (řádek 1699) píše "In the data" taky, takže galerie a appka
+           mluví stejně. Odstavec zůstává jako záznam, proč se to slovo
+           vyměnilo, ne jako nedodělek. -->
       <div class="deska-bok mt4" data-p="zbytekDb"></div>
 
       <div class="deska-bok mt4">
@@ -13487,6 +14163,20 @@ __|</pre>
         <button class="q-btn obrys" data-akce="ukazka" hidden>Bring back sample data</button>
         <button class="q-btn obrys pozor" data-akce="vycisti">Erase everything</button>
       </div>
+
+      <!-- ROZCESTNÍK MÍSTO DRUHÉHO TLAČÍTKA, 31. srpna. David si řekl,
+           ať z appky zmizí jedenáct plateb, které nezadal, a jediné, co
+           tahle obrazovka do té chvíle uměla, bylo smazat úplně všechno.
+           Jednotlivé faktury se teď vybírají a mažou na Cash, v boku All
+           invoices (09-kasa.html). Je to VĚTA, ne tlačítko, a schválně:
+           mazat obsah se má tam, kde je ten obsah vidět, a druhé
+           ovládání téhož úkonu na druhé obrazovce je jen druhé místo,
+           kde se dá seknout. Kdo sem přijde uklidit, ať ví, kam jít,
+           místo aby sáhl po nevratném tlačítku vedle. Text je statický,
+           takže na kresliData v 50-system.js nesahá. -->
+      <div class="pod mt2">To remove single invoices instead of everything,
+        pick them in All invoices on Cash. That deletes them in the
+        database for the whole team too.</div>
 
       </div>
 
@@ -13750,17 +14440,25 @@ __|</pre>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" aria-label="Interface sounds"></button>
             </div>
-            <!-- LIQUID GLASS místo Flat mode (vlna 6, docs/26-vlna6.md,
-                 G1). Poloha přepínače znamená SKLO: výchozí je zapnuto.
+            <!-- POVRCH, tedy volba mezi DVĚMA VZHLEDY (Davidovo zadání:
+                 "jedno tlačítko na přepínání mezi Liquid Glass a
+                 skeumorphism"). Poloha zapnuto znamená sklo, vypnuto
+                 bílý skeuomorfismus; není to zapnutá a vypnutá ozdoba,
+                 obě polohy jsou hotový vzhled, a proto popisek říká
+                 POVRCH a pod ním stojí jméno toho, co je zrovna
+                 nasazené. Předtím tu stálo "Liquid glass" a vypnutá
+                 poloha neměla jméno vůbec, takže přepínač lhal o půlce
+                 svého rozsahu.
                  Klíč v datech se jmenuje pořád plochy a zůstává tím, co
-                 bylo: true = sklo vypnuté, tedy plochý režim. Obrácení
-                 směru dělá stavPacky() v 50-system.js; brány projdi.js
-                 třídou body.plochy měří naplocho, takže jméno třídy i
-                 klíče nesmí změnit. -->
+                 bylo: true = sklo vypnuté. Obrácení směru dělá
+                 stavPacky() v 50-system.js; na třídu body.plochy se
+                 jmenovitě vážou brány projdi.js, kompozice.js a
+                 stul.js, takže jméno třídy ani klíče měnit nejde. -->
             <div class="row packa">
-              <span class="k">Liquid glass</span>
+              <span class="k">Surface</span>
+              <span class="zdroj" data-p="povrchPopis"></span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="plochy" aria-label="Liquid glass"></button>
+                      data-akce="packa" data-klic="plochy" aria-label="Surface, liquid glass or skeuomorphic"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>
@@ -16158,7 +16856,7 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 var KLIC = 'etalon-data';
-var VERZE = 11;
+var VERZE = 12;
 var DEN = 86400000;
 function dnes() {
     var d = new Date();
@@ -16404,22 +17102,6 @@ function ctiIDB(hotovo) {
       z.onerror = function () { hotovo(null); };
     } catch (e) { hotovo(null); }
   }
-function pisIDB(data, chyba) {
-    if (!idb) return false;
-    try {
-      var t = idb.transaction(SKLAD, 'readwrite');
-      var z = t.objectStore(SKLAD).put(data, KLIC);
-      var hlaseno = false;
-      var ohlas = function (e) {
-        if (hlaseno) return;
-        hlaseno = true;
-        if (chyba) chyba(e);
-      };
-      z.onerror = function () { ohlas(z.error); };
-      t.onabort = function () { ohlas(t.error); };
-      return true;
-    } catch (e) { return false; }
-  }
 function zLocalStorage() {
     try {
       var syrove = localStorage.getItem(KLIC);
@@ -16450,6 +17132,12 @@ function vyzvedniAZahod() {
     try { localStorage.removeItem(KLIC); } catch (e) {}
     return stara;
   }
+var OSIVO_ZBYTEK = {
+    platby: ['pa1', 'pa2', 'pa3', 'pa4', 'pa5', 'pa6', 'pa7', 'pa8',
+             'pa9', 'pa10', 'pa11'],
+    zakazky: ['z008', 'z009', 'z010', 'z011', 'z012', 'z013', 'z014',
+              'z015', 'z016', 'z017', 'z018']
+  };
 var MIGRACE = {
 2: function (x) {
       x.odlozeneNalezy = x.odlozeneNalezy || {};
@@ -16599,8 +17287,55 @@ if (zaloha.zakazky.length) {
         delete x.nastaveni.sazba;
       }
       return x;
+    },
+12: function (x) {
+      var zaloha = { kdy: new Date().toISOString() };
+      var smazano = 0;
+Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+        if (!Array.isArray(x[pole])) return;
+        var jde = OSIVO_ZBYTEK[pole];
+        var pryc = x[pole].filter(function (z) { return z && jde.indexOf(z.id) >= 0; });
+        if (!pryc.length) return;
+        zaloha[pole] = pryc;
+        smazano += pryc.length;
+        x[pole] = x[pole].filter(function (z) { return !z || jde.indexOf(z.id) < 0; });
+      });
+if (smazano) {
+        zaloha.smazano = smazano;
+        odloz('osivoZbytek', zaloha);
+      }
+      return x;
     }
   };
+function vymetOsivo() {
+    if (!db) return 0;
+    var zaloha = { kdy: new Date().toISOString() };
+    var smazano = 0;
+Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+      if (!Array.isArray(db[pole])) return;
+      var jde = OSIVO_ZBYTEK[pole];
+      db[pole].forEach(function (z) {
+        if (z && jde.indexOf(z.id) >= 0) {
+          if (!zaloha[pole]) zaloha[pole] = [];
+          zaloha[pole].push(z);
+          smazano++;
+        }
+      });
+    });
+    if (!smazano) return 0;
+zaloha.smazano = smazano;
+    odloz('osivoZbytek', zaloha);
+    zmen(function (d) {
+      Object.keys(OSIVO_ZBYTEK).forEach(function (pole) {
+        if (!Array.isArray(d[pole])) return;
+        var jde = OSIVO_ZBYTEK[pole];
+        d[pole] = d[pole].filter(function (z) {
+          return !(z && jde.indexOf(z.id) >= 0);
+        });
+      });
+    });
+    return smazano;
+  }
 function objekt(x) {
     return (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
   }
@@ -16648,19 +17383,10 @@ function zahodIDB() {
       t.objectStore(SKLAD).clear();
     } catch (e) {}
   }
-var zapisOhlasen = false;
-function hlasNezdar(kde, e) {
-    if (zapisOhlasen) return;
-    zapisOhlasen = true;
-    if (window.console) console.error('data: ' + kde + ' se nepovedl, ' +
-      'data zůstala jen v localStorage.', e);
-    var a = window.Etalon.app;
-    if (a && typeof a.rekni === 'function') a.rekni('Saving to device storage failed');
-  }
 function uloz() {
 clearTimeout(zapisCeka);
     zapisCeka = setTimeout(function () {
-doZarizeni(db);
+      doZarizeni(db);
     }, 120);
   }
 function zmen(fn, tise) {
@@ -18448,6 +19174,19 @@ function smazNaklad(id) {
     });
     return bylo;
   }
+function smazPlatby(ids) {
+    var jde = Array.isArray(ids) ? ids : [ids];
+    jde = jde.filter(function (x) { return typeof x === 'string' && x; });
+    if (!jde.length) return 0;
+if (!Array.isArray(db && db.platby)) return 0;
+    var pryc = db.platby.filter(function (p) { return p && jde.indexOf(p.id) >= 0; });
+    if (!pryc.length) return 0;
+    odloz('platby', { kdy: new Date().toISOString(), smazano: pryc.length, platby: pryc });
+    zmen(function (d) {
+      d.platby = d.platby.filter(function (p) { return !(p && jde.indexOf(p.id) >= 0); });
+    });
+    return pryc.length;
+  }
 function nastav(klic, hodnota) {
     zmen(function (d) { d.nastaveni[klic] = hodnota; });
   }
@@ -18530,6 +19269,7 @@ novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, rucnaFaktura: rucnaFaktura,
     zaplat: zaplat, novyNaklad: novyNaklad, smazNaklad: smazNaklad,
+    smazPlatby: smazPlatby,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
@@ -18537,6 +19277,7 @@ zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
 usazeno: function () { return pripojeno; },
     export: export_, import: import_,
 zPolice: zPolice,
+OSIVO_ZBYTEK: OSIVO_ZBYTEK, vymetOsivo: vymetOsivo,
 KOLEKCE_NAHORU: KOLEKCE_NAHORU, FIREMNI: FIREMNI,
     prihlasen: prihlasen, fronta: fronta, frontaUber: frontaUber,
     stinZnovu: stinZnovu, skladStav: skladStav, skladZapis: skladZapis
@@ -20009,6 +20750,15 @@ if (kde[r.id] !== undefined) mazat[r.id] = true;
     }, true);
     return pocet;
   }
+function uklidOsivo(d) {
+    if (!d || typeof d.vymetOsivo !== 'function') return 0;
+    var kolik = d.vymetOsivo();
+    if (kolik && window.console) {
+      console.info('sklad: zbytek vymyšleného osiva, ' + kolik +
+        ' záznamů označeno ke smazání pro celý tým (data.js, OSIVO_ZBYTEK).');
+    }
+    return kolik;
+  }
 function nejvyssi(sklizen, dosud) {
     var nej = dosud || '';
     Object.keys(sklizen).forEach(function (k) {
@@ -20037,6 +20787,7 @@ return poRade(tabulky, function (t) {
       });
     }).then(function () {
       var pocet = zapisStazene(sklizen);
+      uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, znacka));
       posledniStazeni = Date.now();
       return { stazeno: pocet, veta: '' };
@@ -20189,6 +20940,7 @@ return poRade(tabulky, function (t) {
       }, true);
 d.frontaUber(d.fronta().slice());
       d.stinZnovu();
+uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, ''));
       posledniStazeni = Date.now();
       return { stazeno: pocet, veta: '' };
@@ -24452,16 +25204,25 @@ function skore(text, dotaz, alias) {
     return skoreUvnitr(cely, dotaz, narovnej(cely), narovnej(dotaz), 0, 0, {});
   }
 var KLIC_CETNOST = 'etalon-povel';
-  var cetnost = (function () {
+function otiskKlice(klic) {
+    var h = 5381;
+    for (var i = 0; i < klic.length; i++) h = ((h * 33) ^ klic.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+var cetnost = (function () {
     try {
       var s = localStorage.getItem(KLIC_CETNOST);
       var x = s ? JSON.parse(s) : null;
       return (x && typeof x === 'object') ? x : {};
     } catch (e) { return {}; }
   })();
+function kolikrat(klic) {
+    return klic ? (cetnost[otiskKlice(klic)] || 0) : 0;
+  }
 function zapisCetnost(klic) {
     if (!klic) return;
-    cetnost[klic] = (cetnost[klic] || 0) + 1;
+    var o = otiskKlice(klic);
+    cetnost[o] = (cetnost[o] || 0) + 1;
     try { localStorage.setItem(KLIC_CETNOST, JSON.stringify(cetnost)); } catch (e) {}
   }
 var zdroje = [];
@@ -24574,12 +25335,108 @@ function zdrojUkonu() {
     });
     return out;
   }
+function jdiATukni(kam, selektor) {
+    jdi(kam);
+    var v = document.querySelector('.view[data-view="' + kam + '"]');
+    var b = v ? v.querySelector(selektor) : null;
+    if (b) b.click();
+  }
+function zdrojZakladani() {
+    return [
+      { klic: 'do:nova-zakazka', skupina: 'Do', nazev: 'New job',
+        pod: 'blank form', alias: ['create', 'add', 'zakazka'],
+        spust: function () { jdi('nova'); } },
+      { klic: 'do:novy-klient', skupina: 'Do', nazev: 'New client',
+        pod: 'card in the book', alias: ['create', 'add', 'klient'],
+        spust: function () { jdiATukni('klienti', '[data-akce="novy"]'); } },
+      { klic: 'do:nova-nabidka', skupina: 'Do', nazev: 'Log a proposal',
+        pod: 'what went out and for how much', alias: ['create', 'nabidka', 'offer'],
+        spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
+      { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
+        pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
+        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }
+    ];
+  }
+function zdrojFakturaci() {
+    var d = D();
+    if (!d || !d.db || !d.db.zakazky) return [];
+    var out = [];
+    d.db.zakazky.forEach(function (z) {
+      var zbyva = d.kFakturaci(z);
+      if (zbyva <= 0) return;
+      var klient = d.jmenoKlienta(z.klient);
+      out.push({
+        klic: 'do:faktura:' + z.id,
+        skupina: 'Do',
+        nazev: 'Invoice ' + z.cislo + ' ' + klient,
+        pod: d.cislo(zbyva) + ' Kč to bill',
+        alias: [z.nazev, 'bill', 'faktura', klient],
+        spust: function () { jdi('faktura', z.id); }
+      });
+    });
+    return out;
+  }
+function zdrojPosunuFaze() {
+    var d = D();
+    if (!d || !d.db || !d.db.zakazky) return [];
+    var strop = d.FAZE.indexOf('handover');
+    var out = [];
+    d.db.zakazky.forEach(function (z) {
+      if (z.faze >= strop) return;
+      var dalsi = d.FAZE[z.faze + 1];
+      var klient = d.jmenoKlienta(z.klient);
+      out.push({
+        klic: 'do:faze:' + z.id,
+        skupina: 'Do',
+        nazev: 'Move ' + z.cislo + ' to ' + dalsi,
+        pod: klient + ', now ' + d.FAZE[z.faze],
+        alias: [z.nazev, 'phase', 'next', klient],
+        spust: function () {
+          var nova = d.posunFazi(z.id, 1);
+          var a = A();
+          if (!a) return;
+          a.prekresli();
+          a.rekni(nova ? 'Job ' + z.cislo + ' moved to ' + nova
+                       : 'Job ' + z.cislo + ' did not move');
+        }
+      });
+    });
+    return out;
+  }
+function zdrojSplneni() {
+    var d = D();
+    if (!d || !d.db || !d.db.sliby) return [];
+    var out = [];
+    d.db.sliby.forEach(function (s) {
+      if (!s || s.splneno) return;
+      var komu = s.komu ? d.jmenoKlienta(s.komu) : '';
+      out.push({
+        klic: 'do:slib:' + s.id,
+        skupina: 'Do',
+        nazev: 'Done: ' + s.text,
+        pod: (komu ? komu + ', ' : '') + (s.termin ? d.zbyva(s.termin) : 'no date'),
+        alias: ['promise', 'tick', 'slib', komu],
+        spust: function () {
+          d.splnSlib(s.id);
+          var a = A();
+          if (!a) return;
+          a.prekresli();
+          a.rekni('Promise ticked off');
+        }
+      });
+    });
+    return out;
+  }
 pridejZdroj(zdrojModulu);
   pridejZdroj(zdrojObrazovek);
   pridejZdroj(zdrojPlachet);
   pridejZdroj(zdrojZakazek);
   pridejZdroj(zdrojKlientu);
   pridejZdroj(zdrojUkonu);
+  pridejZdroj(zdrojZakladani);
+  pridejZdroj(zdrojFakturaci);
+  pridejZdroj(zdrojPosunuFaze);
+  pridejZdroj(zdrojSplneni);
 function sberPolozek() {
     var out = [];
     zdroje.forEach(function (fn) {
@@ -24595,8 +25452,8 @@ var STROP_NALEZU = 60;
 function nejcastejsi(vse) {
     return vse.map(function (p, i) { return { p: p, i: i }; })
       .sort(function (a, b) {
-        var ca = cetnost[a.p.klic] || 0;
-        var cb = cetnost[b.p.klic] || 0;
+        var ca = kolikrat(a.p.klic);
+        var cb = kolikrat(b.p.klic);
         if (ca !== cb) return cb - ca;
         return a.i - b.i;
       })
@@ -24617,8 +25474,8 @@ if (!q) {
       });
       nalezy.sort(function (a, b) {
         if (b.skore !== a.skore) return b.skore - a.skore;
-        var ca = cetnost[a.polozka.klic] || 0;
-        var cb = cetnost[b.polozka.klic] || 0;
+        var ca = kolikrat(a.polozka.klic);
+        var cb = kolikrat(b.polozka.klic);
         if (ca !== cb) return cb - ca;
         return a.poradi - b.poradi;
       });
@@ -25831,6 +26688,122 @@ var veta = 'Job ' + popis + ' deleted';
     A().rekni(veta);
     A().zpet();
   }
+var predloha = null;
+var predlohaZ = null;
+function predlohaZe(z) {
+    return {
+      popis: 'job ' + z.cislo,
+      klient: D.jmenoKlienta(z.klient),
+      nazev: z.nazev,
+      typ: z.typ || '',
+      cena: z.cena || 0,
+      odhad: z.odhad || 0,
+kdo: (z.kdo === undefined || z.kdo === null) ? null : z.kdo
+    };
+  }
+function opakujZakazku() {
+    var z = zakazkaVDetailu();
+    if (!z) return;
+    predloha = predlohaZe(z);
+    Z.cvak('kov');
+    A().jdi('nova');
+  }
+window.Etalon.formular = window.Etalon.formular || {};
+  window.Etalon.formular.novaZakazka = function (pole) {
+    if (!pole) return;
+    predloha = {
+      popis: String(pole.popis || 'somewhere else'),
+      klient: String(pole.klient || ''),
+      nazev: String(pole.nazev || ''),
+      typ: String(pole.typ || ''),
+      cena: pole.cena || 0,
+      odhad: pole.odhad || 0,
+      kdo: (pole.kdo === undefined || pole.kdo === null) ? null : pole.kdo
+    };
+    var a = A();
+    if (a) a.jdi('nova');
+  };
+var TEMPO_VZOREK = 5;
+var TEMPO_STARI = 365;
+function median(pole) {
+    if (!pole.length) return 0;
+    var s = pole.slice().sort(function (a, b) { return a - b; });
+var stred = Math.floor(s.length / 2);
+    return s.length % 2 ? s[stred] : Math.round((s[stred - 1] + s[stred]) / 2);
+  }
+function pobytyVeFazich() {
+    var out = [];
+    D.FAZE.forEach(function () { out.push([]); });
+    D.db.zakazky.forEach(function (z) {
+      var h = (z.historie || []).slice().sort(function (a, b) {
+        return D.zDne(a.kdy) - D.zDne(b.kdy);
+      });
+      for (var i = 0; i < h.length - 1; i++) {
+        var konec = D.zDne(h[i + 1].kdy);
+        if (Math.round((D.dnes() - konec) / D.DEN) > TEMPO_STARI) continue;
+        var dnu = Math.round((konec - D.zDne(h[i].kdy)) / D.DEN);
+        if (dnu < 0 || !out[h[i].faze]) continue;
+        out[h[i].faze].push(dnu);
+      }
+    });
+    return out;
+  }
+function tempoZakazky(z) {
+var cil = D.FAZE.indexOf('handover');
+    if (!z || z.faze >= cil) return null;
+var pobyty = pobytyVeFazich();
+    var vsechny = [];
+    pobyty.forEach(function (jedna) { vsechny = vsechny.concat(jedna); });
+    if (vsechny.length < TEMPO_VZOREK) {
+      return { chybi: TEMPO_VZOREK - vsechny.length, vzorek: vsechny.length };
+    }
+    var celkovy = median(vsechny);
+var h = (z.historie || []).slice().sort(function (a, b) {
+      return D.zDne(a.kdy) - D.zDne(b.kdy);
+    });
+    var vstup = h.length ? h[h.length - 1].kdy : null;
+    var uz = vstup
+      ? Math.max(0, Math.round((D.dnes() - D.zDne(vstup)) / D.DEN))
+      : 0;
+var dnu = 0;
+    var hrube = false;
+    for (var f = z.faze; f < cil; f++) {
+      var m = pobyty[f].length ? median(pobyty[f]) : celkovy;
+      if (!pobyty[f].length) hrube = true;
+      dnu += (f === z.faze) ? Math.max(0, m - uz) : m;
+    }
+    return {
+      dnu: dnu,
+      kdy: D.den(D.posun(D.dnes(), dnu)),
+      vzorek: vsechny.length,
+      hrube: hrube
+    };
+  }
+function bokTempa(z) {
+    var t = tempoZakazky(z);
+    if (!t) {
+return radek('Typically left',
+        hodnota('nothing, it is ' + D.FAZE[z.faze], false));
+    }
+    if (t.chybi !== undefined) {
+return radek('Typically left', hodnota('no history yet', false)) +
+        radek('Sample', hodnota(t.vzorek + ' of ' + TEMPO_VZOREK + ' phase stays', false));
+    }
+var kod = radek('Typically left', hodnota(t.dnu === 0
+        ? 'any day now'
+        : D.dnu(t.dnu) + (t.hrube ? ', rough' : ''), true)) +
+      radek('Lands about', hodnota(D.datumKratce(t.kdy), true));
+if (!z.termin) {
+      return kod + radek('Against deadline', hodnota('no deadline set', false));
+    }
+var skluz = Math.round((D.zDne(t.kdy) - D.zDne(z.termin)) / D.DEN);
+    if (skluz > 0) {
+      return kod + radek('Against deadline',
+        '<span class="q-chip mala pozor">' + esc(D.dnu(skluz) + ' late') + '</span>');
+    }
+    return kod + radek('Against deadline',
+      hodnota(skluz === 0 ? 'right on it' : D.dnu(-skluz) + ' spare', true));
+  }
 function bokHistorie(z) {
     var h = D.historieFazi(z);
     if (!h.length) return radek(hodnota('Nothing yet', false), '');
@@ -25895,6 +26868,7 @@ var kdo = e.target.closest('[data-kdo]');
         var akce = b.dataset.akce;
         if (akce === 'faze') plochaFazi();
         if (akce === 'checklist') plochaSeznamu();
+if (akce === 'opakuj') { opakujZakazku(); return; }
 if (akce === 'fakturovat') {
           var zf = zakazkaVDetailu();
           if (zf) A().jdi('faktura', zf.id);
@@ -25934,7 +26908,8 @@ var c = seznamZakazky(z);
           ' of ' + c.polozky.length
         : 'No checklist');
 vloz(el, 'krok', z.dalsiKrok || '');
-slozeni(p(el, 'jbHistorie'), bokHistorie(z));
+slozeni(p(el, 'jbTempo'), bokTempa(z));
+      slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
       kresliKdo(el, z);
 var potvrzeni = el.querySelector('[data-p="potvrzeni"]');
@@ -26019,6 +26994,9 @@ if (novaKdo !== null && novaKdo !== D.ja()) {
       });
     }
 el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+predlohaZ = null;
+    var hlaskaPredlohy = p(el, 'predloha');
+    if (hlaskaPredlohy) hlaskaPredlohy.hidden = true;
 novaKdo = null;
     oznacKdo(p(el, 'nzKdo'), D.ja());
     Z.cvak('cedule');
@@ -26050,6 +27028,30 @@ function bokPonku() {
     return radek('Live jobs', hodnota(String(zive.length), true)) +
       radek('Agreed', hodnota(cislo(soucet), true)) +
       radek('Next deadline', hodnota(termin ? D.zbyva(termin.termin) : 'none', false));
+  }
+function nasadPredlohu(el) {
+    if (predloha) {
+      var pr = predloha;
+      predloha = null;
+      predlohaZ = pr.popis;
+      vloz(el, 'klient', pr.klient);
+      vloz(el, 'nazev', pr.nazev);
+      vloz(el, 'cena', pr.cena ? cislo(pr.cena) : '');
+      vloz(el, 'odhad', pr.odhad ? String(pr.odhad) : '');
+vloz(el, 'termin', '');
+if (pr.typ) novyTyp = pr.typ;
+      novaKdo = pr.kdo;
+    }
+var klient = el.querySelector('[data-pole="klient"]');
+    var nazev = el.querySelector('[data-pole="nazev"]');
+    if (predlohaZ &&
+        !(klient && klient.value.trim()) &&
+        !(nazev && nazev.value.trim())) {
+      predlohaZ = null;
+    }
+    var host = p(el, 'predloha');
+    if (host) host.hidden = !predlohaZ;
+    if (predlohaZ) pis(el, 'predlohaZdroj', predlohaZ);
   }
 O.nova = {
     sestav: function (el) {
@@ -26088,6 +27090,7 @@ A().vyber('Kind of work', TYPY.map(function (t) {
       });
     },
 kresli: function (el) {
+nasadPredlohu(el);
       hintKlienta(el);
 nastavTyp(el, novyTyp || typZPole(el));
       novyTyp = null;
@@ -26097,6 +27100,28 @@ oznacKdo(p(el, 'nzKdo'), novaKdo === null ? D.ja() : novaKdo);
       slozeni(p(el, 'nzPonk'), bokPonku());
     }
   };
+if (window.Etalon.povel && window.Etalon.povel.pridejZdroj) {
+    window.Etalon.povel.pridejZdroj(function () {
+      if (!D || !D.db || !D.db.zakazky) return [];
+      var out = [];
+      D.db.zakazky.forEach(function (z) {
+        var jmeno = z.klient ? D.jmenoKlienta(z.klient) : '';
+        if (!jmeno) return;
+        out.push({
+          klic: 'do:opakuj:' + z.id,
+          skupina: 'Do',
+          nazev: 'Repeat ' + z.cislo + ' ' + jmeno,
+          pod: z.nazev + (z.cena ? ', ' + cislo(z.cena) : ''),
+          alias: [z.nazev, 'copy', 'again', jmeno],
+          spust: function () {
+            predloha = predlohaZe(z);
+            A().jdi('nova');
+          }
+        });
+      });
+      return out;
+    });
+  }
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -26308,6 +27333,121 @@ var cekajici = D.db.platby.filter(function (p) {
         esc(p.id) + '">Paid</button></span></div>';
     }).join(''));
   }
+var vybraneP = {};
+function seznamVybranych() {
+    return Object.keys(vybraneP).filter(function (id) { return vybraneP[id]; });
+  }
+function denPlatby(p) {
+    return p.vystaveno || p.zaplaceno || p.splatnost || '';
+  }
+function jmenoUPlatby(p) {
+    var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+    if (z) return D.jmenoKlienta(z.klient) || z.nazev || '';
+    return D.jmenoKlienta(p.klient) || '';
+  }
+function stavPlatby(p) {
+    if (p.zaplaceno) return 'paid';
+    if (!p.vystaveno) return 'draft';
+    return 'unpaid';
+  }
+function kresliVsePlatby(el) {
+    var host = q(el, 'vsePlatby');
+    if (!host) return;
+var vse = D.db.platby.filter(function (p) {
+      return p && typeof p === 'object' && p.id;
+    }).sort(function (a, b) {
+      var da = denPlatby(a);
+      var db_ = denPlatby(b);
+if (da !== db_) return da < db_ ? 1 : -1;
+      return String(b.cislo || '') < String(a.cislo || '') ? -1 : 1;
+    });
+var zije = {};
+    vse.forEach(function (p) { zije[p.id] = true; });
+    Object.keys(vybraneP).forEach(function (id) {
+      if (!zije[id]) delete vybraneP[id];
+    });
+ukaz(el, 'bokVsePlatby', vse.length > 0);
+    if (!vse.length) { host.dataset.slozeno = ''; return; }
+    pisTise(el, 'vsePlatbyPocet', String(vse.length));
+sloz(host, vse.map(function (p) {
+      var jmeno = jmenoUPlatby(p);
+      var nazev = p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number';
+      var den = denPlatby(p);
+      var pod = [stavPlatby(p), den ? D.datumKratce(den) : '', jmeno]
+        .filter(function (x) { return x; }).join(' \u00b7 ');
+      return '<div class="row vyber">' +
+        '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
+        (vybraneP[p.id] ? 'true' : 'false') + '" aria-label="Select ' + esc(nazev) +
+        '" data-akce="vyberPlatbu" data-id="' + esc(p.id) + '"><i class="znak"></i></button>' +
+        '<span class="k">' + esc(nazev) +
+        '<span class="muted"> \u00b7 ' + esc(pod) + '</span></span>' +
+        '<span class="v tab">' + D.cislo(p.castka) + '</span></div>';
+    }).join(''));
+var vybrano = seznamVybranych().length;
+    var vsechny = vybrano === vse.length;
+    var prepnout = q(el, 'vybratVse');
+    if (prepnout) prepnout.textContent = vsechny ? 'Clear selection' : 'Select all';
+    var smazat = ukaz(el, 'smazVybrane', vybrano > 0);
+    if (smazat && vybrano > 0) {
+      smazat.textContent = 'Delete ' + D.kusy(vybrano, 'invoice');
+    }
+  }
+function prepniVyberPlatby(id) {
+    if (!id) return;
+    if (vybraneP[id]) delete vybraneP[id];
+    else vybraneP[id] = true;
+    Z.cvak('kov');
+    var a = A();
+    if (a) a.prekresli();
+  }
+function vybratVsePlatby() {
+var vse = D.db.platby.filter(function (p) {
+      return p && typeof p === 'object' && p.id;
+    });
+    var vsechny = seznamVybranych().length === vse.length && vse.length > 0;
+    vybraneP = {};
+    if (!vsechny) vse.forEach(function (p) { if (p && p.id) vybraneP[p.id] = true; });
+    Z.cvak('kov');
+    var a = A();
+    if (a) a.prekresli();
+  }
+function zeptejSeSmazaniPlateb() {
+    var a = A();
+    if (!a) return;
+    var jde = seznamVybranych();
+    if (!jde.length) return;
+    var vybrane = D.db.platby.filter(function (p) { return p && jde.indexOf(p.id) >= 0; });
+    if (!vybrane.length) return;
+    var soucet = vybrane.reduce(function (n, p) { return n + (Number(p.castka) || 0); }, 0);
+    var vypis = vybrane.slice().sort(function (x, y) {
+      return denPlatby(x) < denPlatby(y) ? 1 : -1;
+    }).map(function (p) {
+      return '<div class="row"><span class="k">' +
+        esc(p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number') +
+        '</span><span class="v tab">' + D.cislo(p.castka) + '</span></div>';
+    }).join('');
+var telo = a.plachta('Delete ' + D.kusy(vybrane.length, 'invoice') + '?',
+      '<div class="list tight mt3">' + vypis + '</div>' +
+      '<div class="txt mt3">' + kc(soucet) + ' in total.</div>' +
+      '<div class="pod mt2">This deletes the invoices in the database, so ' +
+        'they disappear for the whole team, not just on this device. ' +
+        'Deleting cannot be undone.</div>' +
+      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-potvrzeni');
+    telo.querySelector('[data-smaz]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      var kolik = D.smazPlatby(jde);
+      vybraneP = {};
+      if (kolik) rekni(D.kusy(kolik, 'invoice') + ' deleted for the whole team');
+    });
+    telo.querySelector('[data-zpet]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+  }
 function stupenKlapek(text) {
     var cifer = text.replace(/[^0-9]/g, '').length;
     if (cifer <= 6) return 'flaps';
@@ -26497,6 +27637,9 @@ if (akce === 'vydaj') otevriVydaj();
         if (akce === 'novafaktura') otevriNovouFakturu(b);
         if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
         if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id);
+if (akce === 'vyberPlatbu') prepniVyberPlatby(b.dataset.id);
+        if (akce === 'vybratVse') vybratVsePlatby();
+        if (akce === 'smazVybrane') zeptejSeSmazaniPlateb();
       });
     },
 kresli: function (el) {
@@ -26529,6 +27672,7 @@ kresliKlientiRozpad(el, m);
       kresliKfakturaciRozpad(el);
       kresliPosledniPlatby(el);
       kresliLhuty(el);
+kresliVsePlatby(el);
 }
   };
 function prumernaZakazka() {
@@ -28788,6 +29932,35 @@ function bokPece() {
       radek('No retainer', '<span class="tab">' + bez + '</span>') +
       radek('Monthly', '<span class="tab">' + cislo(mesicne) + '</span>');
   }
+function bokPoLhute() {
+    var komu = {};
+    D.db.zakazky.forEach(function (z) { komu[z.id] = z.klient || ''; });
+var dluhy = {};
+    D.db.platby.forEach(function (x) {
+      if (!x || x.zaplaceno || !x.vystaveno || !x.splatnost) return;
+      var opozdeni = Math.round((D.dnes() - D.zDne(x.splatnost)) / D.DEN);
+      if (opozdeni <= 0) return;
+      var id = komu[x.zakazka] || '';
+      if (!dluhy[id]) dluhy[id] = { id: id, castka: 0, dnu: 0 };
+      dluhy[id].castka += x.castka || 0;
+      if (opozdeni > dluhy[id].dnu) dluhy[id].dnu = opozdeni;
+    });
+var seznam = Object.keys(dluhy).map(function (id) { return dluhy[id]; })
+      .sort(function (a, b) { return b.dnu - a.dnu; });
+    if (!seznam.length) return radek('<span class="muted">Nobody is late</span>', '');
+var kod = seznam.slice(0, BOK_STROP).map(function (x) {
+var k = x.id ? D.klient(x.id) : null;
+      var jmeno = k ? kratce(k.jmeno) : 'No client';
+      return radek(esc(jmeno + ', ' + D.dnu(x.dnu)),
+        '<span class="tab">' + cislo(x.castka) + '</span>',
+        k ? ' data-go="klient" data-id="' + esc(k.id) + '"' : '');
+    }).join('');
+var celkem = D.penize().poSplatnosti;
+    var popis = seznam.length > BOK_STROP
+      ? 'Overdue total, ' + D.kusy(seznam.length, 'client')
+      : 'Overdue total';
+    return kod + radek(esc(popis), '<span class="tab">' + cislo(celkem) + '</span>');
+  }
 var JMENO_STROP = 16;
 function kratce(text) {
     var t = String(text || '');
@@ -28844,7 +30017,8 @@ seznam(p(el, 'seznam'), karty.map(function (x) {
         'No clients yet',
         'A card appears with the first job. You can add one here too.',
         'klienti', ASCII_SCHODY));
-slozeni(p(el, 'clPozor'), bokPozor(karty));
+slozeni(p(el, 'clPoLhute'), bokPoLhute());
+      slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
       slozeni(p(el, 'clPece'), bokPece());
       slozeni(p(el, 'clSoucty'), bokSoucty(karty));
@@ -29192,13 +30366,38 @@ if (n.stav === 'odeslaná') {
         if (v.stav === 'odmítnutá') { zeptejSeNaDuvod(id); return; }
         posunNabidku(id, v.stav);
         Z.cvak(v.stav === 'přijatá' ? 'cedule' : 'kov');
-        rekni(v.stav === 'přijatá' ? 'Accepted, ' + kc(n.cena) : 'Clock starts today');
+rekni(v.stav === 'přijatá'
+          ? 'Accepted, ' + kc(n.cena) + '. Tap it again to start the job.'
+          : 'Clock starts today');
       });
       return;
     }
-rekni(n.stav === 'přijatá'
-      ? 'Accepted, ' + kc(n.cena)
-      : 'Rejected' + (n.duvod ? ', ' + n.duvod : ', no reason'));
+if (n.stav === 'přijatá') { tukniNaPrijatou(n); return; }
+    rekni('Rejected' + (n.duvod ? ', ' + n.duvod : ', no reason'));
+  }
+function zakazkaZNabidky(n) {
+    var f = window.Etalon.formular;
+    var jmeno = D.jmenoKlienta(n.klient);
+    if (!f || !f.novaZakazka) { rekni('Add it from Jobs, New job'); return; }
+    f.novaZakazka({
+      popis: 'the proposal for ' + jmeno,
+      klient: jmeno,
+      cena: n.cena || 0,
+kdo: n.kdo === undefined ? null : n.kdo
+    });
+    Z.cvak('kov');
+  }
+function tukniNaPrijatou(n) {
+    var a = A();
+    if (!a) return;
+    var jmeno = D.jmenoKlienta(n.klient) || 'proposal';
+    a.vyber('Accepted, ' + esc(kc(n.cena)), [
+      { nadpis: 'Start the job',
+        pod: esc('for ' + jmeno + ', price filled in'), zaloz: true },
+      { nadpis: 'Just looking', pod: 'nothing happens', zaloz: false }
+    ], function (v) {
+      if (v.zaloz) zakazkaZNabidky(n);
+    });
   }
 function zeptejSeNaDuvod(id) {
     var a = A();
@@ -30039,6 +31238,7 @@ Z.nastavZvuk(!byl);
     } else if (klic === 'plochy') {
 D.nastav('plochy', byl);
       if (a) a.nastavRezimy();
+rekni(byl ? 'Skeuomorphic surface' : 'Liquid glass surface');
     } else {
       D.nastav(klic, !byl);
       if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
@@ -30359,6 +31559,7 @@ kresliPenize(el, n);
     kresliCenik(el, n);
 pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
+pis(el, 'povrchPopis', stavPacky('plochy') ? 'liquid glass' : 'skeuomorphic');
     kresliLidi(el);
 var prvni = modulPodle(slotyPole()[0]);
     pis(el, 'listaPopis', 'Dock, ' + (prvni ? prvni.jm + ' first' : 'empty'));
@@ -30704,7 +31905,7 @@ pis(el, 'zalohaVeta', mam
       ? 'This tab holds a copy from ' +
         (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'earlier') +
         ', until you close it. Only a file keeps it.'
-      : 'Only a file you save holds a copy.');
+: 'The database holds your work. A file is the copy you can take away.');
   }
 function zavriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
@@ -31943,7 +33144,7 @@ var MR = (window.Etalon.graf && window.Etalon.graf.MRIZKA) || {};
   var MRIZKA_RADIUS = MR.radius || 2;    
   var MRIZKA_VLEVO = MR.vlevo || 26;     
   var MRIZKA_NAHORE = MR.nahore || 20;   
-var MRIZKA_ZNAK = 5.6;
+var MRIZKA_ZNAK = 6;
 var MRIZKA_MAX = 53;
 var MRIZKA_DOST = 20;
 var MRIZKA_PEVNE = [1, 2, 4, 8];
@@ -32049,7 +33250,9 @@ var d = new Date(zacatek.getTime() + i * 86400000);
 var sirkaZnacky = MRIZKA_ZNAK * znacka.length;
         var xz = Math.min(x, sirka - sirkaZnacky);
         if (xz >= x - MRIZKA_ROZTEC / 2) {
-          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
+var naKonec = xz < x;
+          kod += '<text x="' + (naKonec ? sirka : (Math.round(xz * 10) / 10)) + '"' +
+            (naKonec ? ' text-anchor="end"' : '') + ' y="' +
             (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
           poslednyPopisek = sloupec;
         }
@@ -33037,8 +34240,8 @@ if (!u) {
       ukaz(el, 'prihStavServeru', false);
       ukaz(el, 'prvniSrovnani', false);
       pis(el, 'prihStav', 'Unavailable');
-      pis(el, 'prihVeta', 'This build of the app cannot sign in. ' +
-        'Data stays in the device and everything else works.');
+pis(el, 'prihVeta', 'This build of the app has no database layer. ' +
+        'Nothing you type here is kept once the tab closes.');
       hlas(el, 'prihChyba', '');
       return;
     }
@@ -33079,8 +34282,8 @@ if (odkaz.veta) {
       nabidni.obnova = true;
       kresliPomoc(el);
     } else if (u.duvod() === 'vyprsela') {
-      pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
-        'Sign in again, the data in the device stayed.');
+pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
+        'Sign in again, the data in the database stayed.');
     } else {
       pis(el, 'prihVeta', 'Sign in with an e-mail or a nickname.');
     }
@@ -35430,6 +36633,20 @@ function kresliHlavniCislo(el, pocet) {
     if (typeof P.odometr === 'function' && !P.bezPohybu()) P.odometr(pole, text);
     else if (pole.textContent !== text) pole.textContent = text;
   }
+function meze() {
+    var z = window.Etalon && window.Etalon.zvenku;
+    if (!z || typeof z.meze !== 'function') return { strop: 30, archiv: 90 };
+    try {
+      var m = z.meze() || {};
+      return { strop: m.strop || 30, archiv: m.archiv || 90 };
+    } catch (e) { return { strop: 30, archiv: 90 }; }
+  }
+function stary(s) {
+    return !!s.kdy && s.stariDnu !== null && s.stariDnu > meze().strop;
+  }
+function zaArchivem(s) {
+    return !!s.kdy && s.stariDnu !== null && s.stariDnu > meze().archiv;
+  }
 function vetaBehu(s) {
     if (hleda(s)) return 'Looking outside.';
     if (s.kdy) {
@@ -35438,6 +36655,35 @@ function vetaBehu(s) {
     }
     if (navigator.onLine === false) return 'No signal, nothing gets in.';
     return 'Hunter has not run yet.';
+  }
+function vetaStari(s) {
+    if (!stary(s)) return '';
+    return 'Hunter has not run since ' + D.datum(s.kdy) + ', ' +
+      D.dnu(Math.max(0, s.stariDnu || 0)) + ' ago. These may be closed by now.';
+  }
+function nadpisPrazdna(s) {
+    if (!s.kdy) return navigator.onLine === false ? 'No signal' : 'Hunter has not run';
+if (stary(s)) return 'Radar is out of date';
+    return 'Nothing on the horizon';
+  }
+function vetaPrazdna(s) {
+    if (navigator.onLine === false && !s.kdy) return 'Offline, so nothing can get in. Findings come from outside.';
+    if (!s.kdy) return 'Hunter has not delivered a file yet. It runs in GitHub Actions and writes nalezy.json.';
+    if (zaArchivem(s)) {
+      return 'The last file is from ' + D.datum(s.kdy) + ', ' +
+        D.dnu(Math.max(0, s.stariDnu || 0)) +
+        ' old. Too old to still be open, so nothing is drawn.';
+    }
+    if (stary(s)) {
+      return 'Hunter last ran ' + D.datum(s.kdy) + ' and found nothing since.';
+    }
+    return 'Hunter ran ' + D.datum(s.kdy) + ' and found nothing worth a reply.';
+  }
+function vetaCoSTim(s) {
+    if (!s.kdy || stary(s)) {
+      return 'Set OPENROUTER_API_KEY and HLIDAC_TOKEN in the repository secrets, then check the Lovec run in GitHub Actions.';
+    }
+    return '';
   }
 var HVEZD = 5;
 function hvezdy(n) {
@@ -35456,7 +36702,7 @@ function kodHvezd(n) {
     return '<span class="q-hvezdy mala cteni" role="img" aria-label="Urgency ' +
       kolik + ' of ' + HVEZD + '">' + kod + '</span>';
   }
-function radekNalezu(n) {
+function radekNalezu(n, jeStary) {
 var pod = [n['do'] ? 'Due ' + D.datum(n['do']) : 'No deadline', n.zdroj]
       .filter(function (s) { return !!s; }).join(', ');
 var hlavni = n.castka ? cislo(n.castka) : 'no price';
@@ -35469,6 +36715,7 @@ var hlavni = n.castka ? cislo(n.castka) : 'no price';
       '<span class="side">' +
       '<span class="' + trida + '">' + hlavni + '</span>' +
 (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>' : '') +
+(jeStary && !n.prijato ? '<span class="q-chip mala varovani"><i class="tecka"></i>stale</span>' : '') +
       '</span></div>' +
       '<div class="radek2"><span class="sub">' + esc(pod) + '</span>' +
       kodHvezd(n) + '</div>' +
@@ -35659,6 +36906,7 @@ if (!zvenku) {
         ukaz(el, 'nalezy', false);
         ukaz(el, 'prazdno', false);
         ukaz(el, 'schovane', false);
+ukaz(el, 'stare', false);
 pis(el, 'pocetNalezu', '');
 var sv = stav();
         pis(el, 'rdVenku', D.kusy((sv.nalezy || []).length, 'finding') + ', ' +
@@ -35690,10 +36938,21 @@ var pristroj = q(el, 'pristroj');
           pristroj.setAttribute('aria-label', popis);
         }
       }
+var textStari = nalezene.length ? vetaStari(s) : '';
+      ukaz(el, 'stare', !!textStari);
+      if (textStari) pis(el, 'stareText', textStari);
 ukaz(el, 'prazdno', nalezene.length === 0);
+if (nalezene.length === 0) {
+        pis(el, 'prazdnoNadpis', nadpisPrazdna(s));
+        pis(el, 'prazdnoProc', vetaPrazdna(s));
+        var coSTim = vetaCoSTim(s);
+        pis(el, 'prazdnoCoSTim', coSTim);
+        ukaz(el, 'prazdnoCoSTim', !!coSTim);
+      }
 ukaz(el, 'legenda', nalezene.length > 0);
-seznam(q(el, 'nalezy'), nalezene.map(function (n) {
-        return { klic: n.id, kod: radekNalezu(n) };
+var jeStary = stary(s);
+      seznam(q(el, 'nalezy'), nalezene.map(function (n) {
+        return { klic: n.id, kod: radekNalezu(n, jeStary) };
       }));
 priPrichodu(el, function () { P.lamely(q(el, 'nalezy')); });
 var schovanych = nalezene.length === 0 && s.schovanych > 0;
@@ -38214,12 +39473,14 @@ function sitStav() {
 var ZVENKU_KDE = '/nalezy.json';
 var ZVENKU_STROP = 5;
 var ZVENKU_STARI = 30;
+var ZVENKU_ARCHIV = 90;
   var ZVENKU_CEKANI = 6000;   
   var ZVENKU_TEXT = 220;      
   var ZVENKU_BAJTU = 262144;
 var zvenku = [];
   var zvenkuKdy = '';
   var zvenkuBezi = false;
+var zvenkuZivy = false;
 function zvenkuText(x) {
     if (typeof x !== 'string') return '';
     return x.replace(/[\u0000-\u001f\u007f<>"]/g, ' ')
@@ -38233,11 +39494,15 @@ function zvenkuDen(x) {
     return (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) ? x : '';
   }
 function zvenkuZpracuj(d) {
-    if (!d || typeof d !== 'object') return [];
-if (Number(d.verze || 1) > 2) return [];
+    var prazdno = { vzniklo: '', nalezy: [] };
+    if (!d || typeof d !== 'object') return prazdno;
+if (Number(d.verze || 1) > 2) return prazdno;
 var vzniklo = zvenkuDen(d.vzniklo);
     var dnesek = D.den(D.dnes());
-    if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -ZVENKU_STARI))) return [];
+    if (!vzniklo) return prazdno;
+if (vzniklo < D.den(D.posun(D.dnes(), -ZVENKU_ARCHIV))) {
+      return { vzniklo: vzniklo, nalezy: [] };
+    }
 var seznam = Array.isArray(d.nalezy) ? d.nalezy : [];
     var videne = {};
     var ven = [];
@@ -38261,15 +39526,15 @@ castka: (isFinite(castka) && castka > 0 && castka < 1e9) ? castka : 0,
         do: platiDo
       });
     }
-    zvenkuKdy = ven.length ? vzniklo : '';
-    return ven;
+    return { vzniklo: vzniklo, nalezy: ven };
   }
 function zvenkuNacti() {
-if (zvenkuBezi || zvenku.length || !window.fetch) return;
+if (zvenkuBezi || zvenkuZivy || zvenku.length || !window.fetch) return;
 if (!window.Etalon.zvenkuOsivo) return;
     var osivo = zvenkuZpracuj(window.Etalon.zvenkuOsivo);
-    if (osivo.length) {
-      zvenku = osivo;
+if (osivo.vzniklo) {
+      zvenku = osivo.nalezy;
+      zvenkuKdy = osivo.vzniklo;
       prekresli();
     }
 if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
@@ -38295,9 +39560,11 @@ if (Number(r.headers.get('content-length') || 0) > ZVENKU_BAJTU) return null;
         return r.json();
       })
       .then(function (d) {
-        var novy = d ? zvenkuZpracuj(d) : [];
-if (!novy.length && !zvenku.length) return;
-        if (novy.length) zvenku = novy;
+        var novy = zvenkuZpracuj(d);
+if (!novy.vzniklo) return;
+        zvenkuZivy = true;
+zvenku = novy.nalezy;
+        zvenkuKdy = novy.vzniklo;
 prekresli();
       })
       .catch(function () {})      
@@ -38553,6 +39820,7 @@ if (document.readyState === 'complete') zvenkuNaplanuj();
 window.Etalon.zvenku = {
 nalezy: function () { return zvenku.slice(); },
 kdy: function () { return zvenkuKdy; },
+meze: function () { return { strop: ZVENKU_STARI, archiv: ZVENKU_ARCHIV }; },
 tym: function () {
       if (!tym) {
         return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],

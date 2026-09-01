@@ -553,17 +553,25 @@
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" aria-label="Interface sounds"></button>
             </div>
-            <!-- LIQUID GLASS místo Flat mode (vlna 6, docs/26-vlna6.md,
-                 G1). Poloha přepínače znamená SKLO: výchozí je zapnuto.
+            <!-- POVRCH, tedy volba mezi DVĚMA VZHLEDY (Davidovo zadání:
+                 "jedno tlačítko na přepínání mezi Liquid Glass a
+                 skeumorphism"). Poloha zapnuto znamená sklo, vypnuto
+                 bílý skeuomorfismus; není to zapnutá a vypnutá ozdoba,
+                 obě polohy jsou hotový vzhled, a proto popisek říká
+                 POVRCH a pod ním stojí jméno toho, co je zrovna
+                 nasazené. Předtím tu stálo "Liquid glass" a vypnutá
+                 poloha neměla jméno vůbec, takže přepínač lhal o půlce
+                 svého rozsahu.
                  Klíč v datech se jmenuje pořád plochy a zůstává tím, co
-                 bylo: true = sklo vypnuté, tedy plochý režim. Obrácení
-                 směru dělá stavPacky() v 50-system.js; brány projdi.js
-                 třídou body.plochy měří naplocho, takže jméno třídy i
-                 klíče nesmí změnit. -->
+                 bylo: true = sklo vypnuté. Obrácení směru dělá
+                 stavPacky() v 50-system.js; na třídu body.plochy se
+                 jmenovitě vážou brány projdi.js, kompozice.js a
+                 stul.js, takže jméno třídy ani klíče měnit nejde. -->
             <div class="row packa">
-              <span class="k">Liquid glass</span>
+              <span class="k">Surface</span>
+              <span class="zdroj" data-p="povrchPopis">liquid glass</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="plochy" aria-label="Liquid glass"></button>
+                      data-akce="packa" data-klic="plochy" aria-label="Surface, liquid glass or skeuomorphic"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

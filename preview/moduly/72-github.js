@@ -218,7 +218,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // (devět bodů). Odhad ze sazby, ne z měření jednotlivého znaku:
   // popisek se podle něj jen posouvá doleva, aby nevypadl za pravý
   // okraj. Zkratka měsíce má tři písmena, tedy kolem sedmnácti bodů.
-  var MRIZKA_ZNAK = 5.6;
+  /* Odhad šířky jednoho znaku zkratky měsíce při devítibodovém písmu.
+     Naměřeno 1. září 2026 na sestavené appce: zkratka Sep měří 17,8
+     bodu, tedy 5,93 na znak, ne 5,6. Rozhoduje se podle něj JEN to,
+     jestli se popisek na kraji vejde; kam se nakreslí, řeší kotvení
+     na konec (viz mrizkaSvg), takže na přesnosti tohohle čísla už
+     nevisí přetečení. */
+  var MRIZKA_ZNAK = 6;
   // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
   // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
   // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
@@ -425,7 +431,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var sirkaZnacky = MRIZKA_ZNAK * znacka.length;
         var xz = Math.min(x, sirka - sirkaZnacky);
         if (xz >= x - MRIZKA_ROZTEC / 2) {
-          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
+          /* POSUNUTÝ POPISEK SE KOTVÍ NA KONEC, NE NA ODHAD ŠÍŘKY.
+
+             Do vlny 14 se i posunutý popisek kreslil zleva na dopočtené
+             xz, tedy na místo spočtené z MRIZKA_ZNAK. Ten odhad je
+             odhad: 1. září 2026 spadla brána projdi.js na tom, že
+             popisek Sep začal na 748,2 a skončil na 766,0, zatímco
+             mřížka měří 765. Skutečná šířka tří znaků je 17,8 bodu,
+             odhad říkal 16,8, a o ten jeden bod to přeteklo.
+
+             Zvednout odhad by vadu odsunulo k prvnímu širšímu písmu.
+             Kotvení na konec ji ruší: text-anchor end postaví PRAVOU
+             hranu textu přesně na sirka, ať jsou glyfy jakkoli široké,
+             takže přetéct nemůže z definice. Odhad zůstává jen tam,
+             kde na jeho přesnosti nezáleží, tedy v rozhodnutí, jestli
+             se popisek vejde vůbec. */
+          var naKonec = xz < x;
+          kod += '<text x="' + (naKonec ? sirka : (Math.round(xz * 10) / 10)) + '"' +
+            (naKonec ? ' text-anchor="end"' : '') + ' y="' +
             (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
           poslednyPopisek = sloupec;
         }
