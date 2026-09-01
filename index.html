@@ -5638,6 +5638,18 @@ body.plochy::after { display: none; }
   animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
+.q-alert:is([data-go], [data-akce], button) {
+  transition: transform var(--t-pruzina-karta) var(--pruzina-karta),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.q-alert:is([data-go], [data-akce], button):is(.stisk, :active) {
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+@media (hover: hover) and (pointer: fine) {
+  .q-alert:is([data-go], [data-akce], button):hover:not(.stisk) { transform: translate3d(0, -1px, 0); }
+}
 .q-toast { animation: q-prijel-zdola var(--t-pruzina-plachta) var(--pruzina-plachta) backwards; }
 .q-alert.odchazi,
 .q-toast.odchazi {
@@ -5691,7 +5703,6 @@ body.plochy::after { display: none; }
 .q-kroky.svisle .q-krok-spojka.hotovo::after { transform: scaleY(1); }
 .q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-pruzina-dialog) var(--pruzina-dialog) both; }
 .q-tabs-ukazatel { transition: left var(--t-ovladac, 0.25s) var(--ease-out, ease), width var(--t-ovladac, 0.25s) var(--ease-out, ease); }
-.q-tab { transition: color var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-jezdec-hlava { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), box-shadow var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-jezdec:hover .q-jezdec-hlava,
 .q-jezdec-hlava:focus-visible { box-shadow: 0 0 0 8px color-mix(in srgb, var(--akcent) 16%, transparent); }
@@ -5699,12 +5710,26 @@ body.plochy::after { display: none; }
 .q-jezdec-dil { transition: width var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-pruh > .dil { transition: width 0.3s var(--ease-out, ease); }
 .q-kruh .postup { transition: stroke-dashoffset 0.3s var(--ease-out, ease); }
-.q-vypinac .knoflik { transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
-.q-vypinac .draha { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-vypinac { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-pruzina-prepinac) var(--pruzina-prepinac); }
+.q-vypinac::before { transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-zatrzitko .znak { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--t-ovladac, 0.25s) var(--ease-out, ease); }
 .q-zatrzitko input:checked ~ .znak,
 .q-zatrzitko.zatrzeno .znak { stroke-dashoffset: 0; }
-.q-radio .terc { transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac); }
+.q-radio > .znak { transform: scale(0); transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac); }
+.q-radio[aria-checked="true"] > .znak { transform: scale(1); }
+.q-zatrzitko,
+.q-radio {
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
+              border-color var(--t-stav, 0.15s) var(--ease-out, ease),
+              transform var(--t-pruzina-prepinac) var(--pruzina-prepinac);
+}
+.q-zatrzitko:is(.stisk, :active),
+.q-radio:is(.stisk, :active),
+.q-vypinac:is(.stisk, :active) {
+  transform: scale(0.96);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
 .q-polozka,
 .q-nabidka-polozka,
 .q-tabulka tbody tr,
@@ -5713,24 +5738,46 @@ transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
               scale var(--t-pruzina-drzeni) var(--pruzina-drzeni);
 }
 .q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta); }
-.q-chip.klik:active { transform: scale(0.96); }
+.q-chip.klik:is(.stisk, :active) { transform: scale(0.96); }
+.q-segment,
+.q-tab,
+.q-btn.tlumeny {
+  transition: color var(--t-stav, 0.15s) var(--ease-out, ease),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease),
+              transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+.q-segment:is(.stisk, :active),
+.q-tab:is(.stisk, :active),
+.q-btn.tlumeny:is(.stisk, :active) {
+  transform: scale(0.97);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
 .q-chip .smaz { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
 .q-chip .smaz:hover { transform: rotate(90deg); }
 .q-odkaz { transition: color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-klavesa { transition: transform var(--t-pruzina-karta) var(--pruzina-karta), box-shadow var(--t-pruzina-karta) var(--pruzina-karta); }
-.q-klavesa:active {
+.q-klavesa:is(.stisk, :active) {
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
-.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta), scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
-.q-karta:not(.zvedaci) { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni), transform var(--t-pruzina-karta) var(--pruzina-karta); }
+.q-karta { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni), transform var(--t-pruzina-karta) var(--pruzina-karta); }
+.q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
+  transform: translateY(1px);
+  transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+              transform var(--t-stisk, 0.08s) var(--press);
+}
 @media (hover: hover) and (pointer: fine) {
-  .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
-.q-karta:not(.zvedaci):is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
+.q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -1px, 0);
     transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
                 transform var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
+    transform: translate3d(0, -2px, 0);
+    transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+                transform var(--t-pruzina-karta) var(--pruzina-karta);
   }
 }
 .q-kostra { transition: opacity var(--t-plocha-out, 0.195s) var(--ease-out, ease); }
