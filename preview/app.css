@@ -1517,3 +1517,147 @@ body.plochy .zamek {
    Mezera mezi klapkami (.flap.gap) nic nekreslí, tak nic nedostane. */
 body.plochy .flap { box-shadow: var(--sk-2) !important; }
 body.plochy .flap.gap { box-shadow: none !important; }
+
+/* ============================================================
+   VZDUCH KOLEM PLOCHY NA TELEFONU. body.plochy, do 899,98 px
+
+   Ve skle nemá seznam ani bok vrh, takže nevadilo, že okraj displeje
+   drží .screen (výplň 16) a .stage s overflow-x: clip začíná přesně
+   na hraně obsahu: naměřeno na 402, .stage x 16..386 a každá plocha
+   x 16..386, tedy 0 bodů místa po stranách. V tomhle režimu má plocha
+   vrh --sk-1 (dohoz 6 na každou stranu) nebo --sk-2 (dohoz 8) a
+   rolovací schránka ho na obou bocích usekla: 82 dvojic prvek a ořez
+   na 34 obrazovkách, na Cash 14 z 30 ploch, na Zakázkách 7 z 8
+   (nález 3 kompozice).
+
+   Okraj se přenáší ze .screen na .stage. Ořez rolovací schránky běží
+   po hraně výplňového rámečku, ne obsahu (CSS Overflow 3), takže 16
+   bodů výplně je 16 bodů místa pro stín, a obsah stojí na týchž
+   souřadnicích jako dřív: změřeno po opravě, plochy x 16..386, .stage
+   x 0..402, ořezaných dvojic 0. Lišta má vlastní absolutní left
+   a right od výplňového rámečku .screen a ten se výplní nemění
+   (16..386 před i po); rytá čára .rule.bleed jde záporným okrajem
+   do výplně .stage a dál končí na hraně displeje (0..402).
+
+   Overflow: visible na .stage se nezkoušelo: plocha by přestala
+   rolovat a rolování je jediné, co brání useknutí obsahu.
+
+   VÁHA. .app .view .screen.s-zapis > .stage (screens/10-zapis.html)
+   sází padding-left z var(--stul-l), který pod 900 px neexistuje,
+   takže by se na Zápisu odsazení propadlo na nulu; body.app.plochy
+   s pěti třídami (0,5,1) tuhle čtyřtřídovou sestavu (0,4,0) přebíjí.
+
+   Zdroj: taste-skill S1 (stín patří ke tvaru, ne k jeho ořezu)
+   a doktrína vzduchu s2 = 16 od hrany displeje (docs/03-design.md).
+   ============================================================ */
+@media (max-width: 899.98px) {
+  body.app.plochy .view > .screen {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.app.plochy .view > .screen > .stage {
+    padding-left: calc(var(--pad-x) + var(--sa-l));
+    padding-right: calc(var(--pad-x) + var(--sa-r));
+  }
+}
+
+/* BOK JE SLOUPEC, NE KARTA. body.plochy
+
+   etalon.css u řádku 1148 (pozůstatek plochého režimu z vlny 12) dává
+   v tomhle režimu :is(.q-karta, .deska-bok, .stats .stat) plnou bílou
+   výplň --material-plna, kdežto oddíl DRUHÝ VZHLED tamtéž říká "BOK
+   PLOCHU NEDOSTANE" a tenhle soubor to výš u statistiky opakuje. Na
+   displeji z toho byl bílý obdélník r 24 bez vrhu a bez vlasové
+   hrany, uvnitř kterého leží druhá bílá plocha seznamu (plocha
+   v ploše), a sousední boky srůstaly: Cash na 402 bokNaklady
+   b 1110,4 = bokCesty y 1110,4, mezera 0; Nastavení na 1440 div.stat
+   225,8 x 73,4 bílý (nález 2 kompozice). Statistika je trojice čísel
+   dělená vzduchem, bok je dráha, a dráha se nekreslí: plochu nesou
+   až seznamy a karty v ní. Karta, která je zároveň bokem
+   (.q-karta.deska-bok, Flat tax na Cash), kartou zůstává.
+
+   Váha 0,5,1 a 0,3,1 přebíjí 0,3,1 z etalonu (tenhle soubor se sází
+   za ním). Až etalon řádek 1148 opraví, tohle nic nepřebíjí a jen
+   drží průhlednost, aby se výplň nevrátila pod jiným jménem.
+   Zdroj: taste-skill V3 (žádná karta v kartě, sloupec není karta). */
+body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
+body.app.plochy .stats .stat { background-color: transparent; }
+
+@media (min-width: 900px) {
+  /* KARTA V ROLI BOKU MĚŘÍ TOLIK, KOLIK MÁ OBSAHU. body.plochy, stůl
+
+     Mřížka roztahuje položky na výšku řady (align-self: normal se
+     u mřížky chová jako stretch) a nad 858 bodech výřezu to u čtyř
+     a víc boků stojí i výslovně, kvůli společné spodní hraně
+     (oddíl u @container deska 858 až 1151). Ve skle je bok průhledný,
+     tak roztažení nikdo nevidí. Tady je karta bílá plocha s vrhem,
+     a roztažená karta je prázdná bílá deska: Cash na 1440
+     .q-karta.mt3.deska-bok h 308,2 s obsahem asi 95 bodů, tedy asi
+     213 bodů prázdné bílé (nález 8 kompozice). Po opravě h 99,1;
+     pod kartou zůstává zem, a zem prázdná být smí.
+
+     A OPAČNÁ VADA TÉŽE ŘADY: karta má overflow: hidden (kvůli rohům
+     a lesku), takže její samočinná nejmenší výška je nula a řada, ve
+     které stojí, ji nemusí vůbec vzít v úvahu: karta DPH na Cash 1440
+     stála v řadě s kontrolkou slibu (44) a měřila 36 bodů, ukazatel
+     i text pod ním byly uříznuté (ve skle je to tak dodnes, tady se
+     sklo nehýbe). Se start by karta přetekla přes bok pod sebou
+     (změřeno: karta b 508,8, bok y 449,4), proto k tomu výška
+     z obsahu (height: max-content; min-height: max-content řadu
+     nezvedne, změřeno): řada se zvedne na 95,4 a bok pod ní sjede
+     z 449,4 na 532,8.
+
+     Totéž pro plochy ČELA. Seznam, karta, harmonika i mřížka modulů
+     jsou v tomhle režimu bílé plochy s vrhem, a roztažená plocha
+     vedle vyššího boku je táž prázdná bílá deska: bez tohoto by po
+     zvednutí řady kontrolka slibu (.list, 44) měřila 103,4. Ve skle
+     zůstává roztažení, jak bylo.
+
+     Váha: druhý selektor opakuje :has(...) ze společné spodní hrany,
+     protože ta váží 0,10,1 a prostý (0,6,1) by ji nepřebil. */
+  body.app.plochy .view > .screen > .stage > .q-karta.deska-bok,
+  body.app.plochy .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok {
+    align-self: start;
+    height: max-content;
+  }
+  body.app.plochy .view > .screen > .stage > :is(.list, .q-seznam, .q-karta, .q-harmonika, .mods) {
+    align-self: start;
+  }
+
+  /* ZPĚT JE HLAVA PŘES CELOU DESKU, NE PRVNÍ ŘÁDEK ČELA. body.plochy, stůl
+
+     Řádek mřížky sdílí ČELO a BOK, takže tlačítko Zpět o 44 bodech
+     dostalo řadu vysokou jako první bok: Zakázka na 1440 back b 92,
+     tělo y 394, tedy díra 302 bodů v ČELE (317 na 1920); Nová zakázka
+     back v řadě 89,7 a kroky v řadě 162,3, díry 45,7 a 138,3
+     (nález 10 kompozice). Klient to řeší sám (screens/18-klient.html,
+     .back přes všechny dráhy se start), tady se totéž rozšiřuje na
+     každou obrazovku, kde je Zpět první dítě plochy: Zpět stojí sám
+     v první řadě, boky začínají až pod ním vedle těla. Po opravě
+     Zakázka back b 92, rule y 116, tělo y 140; Nová zakázka největší
+     díra 103 (pole formuláře 59 vedle boku 162,3).
+
+     Šířka: justify-self: start srovná krabici s textem (79,7 místo
+     733,3), aby zastínění při najetí nebylo pruh přes celou desku;
+     výška 44 zůstává, tedy cíl dotyku i tvar součástky beze změny.
+     Zdroj: taste-skill H3 (rozměry nesmí skákat) a H2 (cíl 44). */
+  body.app.plochy .view > .screen > .stage > .back:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* DNO DESKY MÁ TOLIK VZDUCHU JAKO STRANY. body.plochy, stůl
+
+     Po odrolování na konec zbývalo pod posledním blokem 24 bodů
+     (rozpěrka ::after 24, nebo padding-bottom s3 na plochách s bokem),
+     kdežto nahoře je 24 a vlevo 48, vpravo 40 (nález 14 kompozice).
+     Plocha s vrhem, která končí 24 bodů před dnem, vypadá useknutá.
+     Rozpěrka se schová a dno drží výplň s5 = 48, stejně jako
+     --stul-l. Váha 0,5,1 stojí za :has(> .deska-bok) (0,5,1) v tomtéž
+     souboru, takže vyhrává pořadím.
+     Zdroj: doktrína s5 = 48 (docs/03-design.md), Kokonut UI (stejný
+     vzduch na všech stranách rámu). */
+  body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
+  body.app.plochy .view > .screen > .stage::after { display: none; }
+}

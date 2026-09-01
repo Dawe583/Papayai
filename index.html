@@ -6247,6 +6247,35 @@ body.plochy .zamek {
 }
 body.plochy .flap { box-shadow: var(--sk-2) !important; }
 body.plochy .flap.gap { box-shadow: none !important; }
+@media (max-width: 899.98px) {
+  body.app.plochy .view > .screen {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.app.plochy .view > .screen > .stage {
+    padding-left: calc(var(--pad-x) + var(--sa-l));
+    padding-right: calc(var(--pad-x) + var(--sa-r));
+  }
+}
+body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
+body.app.plochy .stats .stat { background-color: transparent; }
+@media (min-width: 900px) {
+body.app.plochy .view > .screen > .stage > .q-karta.deska-bok,
+  body.app.plochy .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok {
+    align-self: start;
+    height: max-content;
+  }
+  body.app.plochy .view > .screen > .stage > :is(.list, .q-seznam, .q-karta, .q-harmonika, .mods) {
+    align-self: start;
+  }
+body.app.plochy .view > .screen > .stage > .back:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
+  body.app.plochy .view > .screen > .stage::after { display: none; }
+}
 
 
   .s-uvod [hidden] { display: none !important; }
