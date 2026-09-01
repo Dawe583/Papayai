@@ -1899,8 +1899,15 @@ body.plochy::after { display: none; }
      co k přechodu na --sk-3 sedí, jeden by pod delším vrhem vypadal,
      že se karta nezvedla, jen se pod ní setmělo. Stín sám tu nejde
      napsat (!important v knihovna.css) a nesmí se přecházet přímo
-     (P1); jde vrstvou ::after s krytím, návrh u vlastníka
-     knihovna.css. Přechod přes --pruzina-karta a ne --t-stav: dva body
+     (P2); a vrstva ::after s krytím, kterou první běh 1. září navrhoval
+     vlastníkovi knihovna.css, NEJDE TAKY: karta má overflow: hidden
+     (knihovna.css:877, kvůli hlavě a patě), takže vnější stín
+     pseudoprvku uvnitř karty ořízne její vlastní hrana a z vrstvy by
+     zbyla jen vlasová linka. Stupeň navíc proto kreslí filter, druhá
+     ze tří vlastností, které P2 dovoluje přecházet (transform,
+     opacity, filter): drop-shadow se sčítá se --sk-1 na kartě
+     a dohromady dají dosah --sk-3, viz oddíl POHYB DRUHÉHO VZHLEDU
+     níž. Přechod přes --pruzina-karta a ne --t-stav: dva body
      s pružinou jsou pohyb předmětu, bod za 150 ms bylo jen mrknutí. */
   .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -1px, 0);
@@ -1909,8 +1916,10 @@ body.plochy::after { display: none; }
   }
   body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -2px, 0);
+    filter: var(--sk-zvednuti);
     transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
-                transform var(--t-pruzina-karta) var(--pruzina-karta);
+                transform var(--t-pruzina-karta) var(--pruzina-karta),
+                filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
   }
 }
 
@@ -2173,6 +2182,103 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
     transition-duration: var(--t-stisk, 0.08s);
     transition-timing-function: var(--press);
   }
+}
+
+/* ----- Zvednutí karty o stupeň žebříku: stín filtrem (Kokonut UI) -----
+   Kokonut UI card hover: karta jde o dva body nahoru a stín o stupeň
+   výš, nic jiného (vkus.md H1). Dva body jsou v oddílu Karta výš;
+   tady je ten stupeň. Přímý přechod box-shadow zakazuje P2 a vrstva
+   ::after uvnitř karty nejde kvůli overflow: hidden (knihovna.css:877,
+   ořízla by ji hrana karty), takže zbývá filter, třetí z vlastností,
+   které P2 dovoluje. drop-shadow nezná roztažení (spread), tak se
+   přepočítává: box-shadow s rozostřením B kreslí totéž co drop-shadow
+   s poloměrem B/2, a záporné roztažení se nahrazuje nižším krytím.
+   Ze --sk-3 proti --sk-1 přebývají dvě vnější vrstvy, 0 8px 16px -4px
+   na 0,14 a 0 22px 34px -14px na 0,18; po přepočtu 0 8px 8px na 0,12
+   a 0 18px 14px na 0,12. Zbytek, tedy zkosení a vlasová linka, zůstává
+   na kartě ve --sk-1 s !important a filter se s ním jen sčítá. Barva je
+   táž tuš 17, 24, 39 jako v žebříku (vkus.md S1, stín nese tón, ne
+   černou) a v Noci se nemění, protože žebřík ji taky nemění
+   (etalon.css, oddíl NOC: "stín zůstává černý"). Doba --t-ovladac
+   na --ease-out, ne pružina: stín nemá hmotu, jen se rozsvítí, a 250 ms
+   je pod zdvihem karty (270), takže stín dosedne dřív než karta.
+   Token stojí tady a ne v etalon.css, protože ho čte jediné pravidlo
+   a je to recept pohybu, ne materiálu; elevace.js počítá box-shadow,
+   filter do rohatky receptů nevstupuje (ověřeno: brána čte
+   getComputedStyle(el).boxShadow, elevace.js:327). */
+body.plochy {
+  --sk-zvednuti: drop-shadow(0 8px 8px rgba(17, 24, 39, 0.12))
+                 drop-shadow(0 18px 14px rgba(17, 24, 39, 0.12));
+}
+/* Klidový seznam karty v kůži nese i filter, jinak by po odjetí
+   ukazovátka stín zmizel skokem (přechod se bere z cílového stavu).
+   Váha 0,2,1 leží pod stiskem (0,3,0 v oddílu Karta výš), který si
+   tak svou dobu --t-stisk nechává; stisk v kůži k tomu dostává
+   i filter za --t-stisk, aby stín z najetí odešel s kartou dolů
+   v témže snímku a ne za 250 ms po ní. */
+body.plochy .q-karta {
+  transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+              transform var(--t-pruzina-karta) var(--pruzina-karta),
+              filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
+}
+body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
+  transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+              transform var(--t-stisk, 0.08s) var(--press),
+              filter var(--t-stisk, 0.08s) var(--press);
+}
+
+/* ----- Medailon v kůži: stín za --t-stisk, zvednutí a světlo (bklit) -----
+   Hlavička souboru říká, že stisk medailonu bydlí v etalon.css, a to
+   platí dál: stisk (translateY(1px) scale(0.96), --sk-s) je tam. Tady
+   je jen doba a najetí, obojí naměřené 1. září na sestavené appce,
+   kůže plochy, 1440 bodů: najetí 10 měření beze změny (etalon.css:3110
+   dává :hover stín --e-8, ale kůže drží --sk-2 s !important, takže
+   pravidlo nic nekreslí), a přechod box-shadow 250 ms na --ease
+   (etalon.css:4216), kdežto stisk trvá 80; stín se tak přeléval
+   170 ms po tom, co kotouč dosedl. Stín se v kůži přecházet nemá (P2),
+   ale v etalonu stojí s !important a vrstvou se tu vzít nedá: ::before
+   nese držení (oddíl DRŽENÍ výš) a ::after nahrávání. Tak aspoň doba:
+   box-shadow za --t-stisk oběma směry, což je pod prahem jednoho
+   dojmu (80 ms, tj. pět snímků), a transform zpátky pružinou karty
+   místo --t-navrat, aby kotouč dosedal jako ostatní předměty kůže.
+   Stisk si dobu píše sám (etalon.css:4266, váha 0,2,0) a zdejší
+   klidový zápis (0,2,1) by ji přebil, proto se tu opakuje ve váze
+   0,3,1, doslova stejný.
+
+   Najetí: o bod nahoru (medailon je jediný vystupující předmět a bod
+   je jeho dvojnásobek proti klávese v poměru k výšce, 60 proti 30) a
+   světlo do něj. Světlo je vrstva .zar z etalon.css:1358, tedy táž,
+   kterou stisk rozsvítí naplno (.sviti); při najetí jde na polovinu,
+   aby stisk měl kam přidat (bklit.com: měkký svit u zaměření
+   a aktivního stavu jako vrstva s krytím, ne stín).
+
+   Zdvih jde přes samostatnou vlastnost translate, NE přes transform.
+   Kotouč v liště visí na transformu, a ten není jeden: etalon.css:4182
+   dává translateX(-50%), etalon.css:4488 v pásu lišty
+   translate(-50%, -50%) a .static (etalon.css:4367) nic. První zápis
+   1. září přepisoval transform na translateX(-50%) translateY(-1px)
+   a naměřil na 402 bodech při najetí ty = -1 místo -31: kotouč skočil
+   o 29 bodů dolů. translate se s transformem skládá (translate, pak
+   rotate, scale, transform), takže bod nahoru platí ve všech třech
+   případech a nic se nepřepisuje; totéž dělá držení se scale
+   (oddíl DRŽENÍ výš). Naměřeno po opravě: klid ty = -30, najetí
+   ty = -31, stisk ty = -29. Na stole (1440) kotouč v liště není
+   vykreslený (0 boxů na .medallion), takže najetí platí jen tam, kde
+   je lišta pás a ukazovátko jemné, tedy telefon s myší a úzké okno. */
+body.plochy .medallion {
+  transition-property: box-shadow, transform, translate, scale, background-color;
+  transition-duration:
+    var(--t-stisk, 0.08s), var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+  transition-timing-function:
+    var(--press), var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+}
+body.plochy .medallion:is(.stisk, :active) {
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .medallion:hover:not(.stisk) { translate: 0 -1px; }
+  body.plochy .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
 }
 
 /* ----- Aktivní položka boku: tichý tón a svit akcentu (bklit) -----

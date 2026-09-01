@@ -5510,6 +5510,32 @@ body.plochy .start.probouzeni::after { display: none; }
      ŽEBŘÍK SE NEHNUL: šest receptů (--sk-1 až --sk-4, --sk-v, --sk-s)
      pod stropem sedmi a brána hlásí "mimo žebřík: 0, strop 2" před
      i po, v obou kůžích.
+
+   1. ZÁŘÍ 2026, DRUHÝ BĚH (první přerušil limit účtu). Sonda
+   preview/_zem.js nad sestaveným index.html ověřila, že všechno výš
+   drží (lišta --sk-plat a --sk-3, karta --sk-plocha v obou kůžích,
+   vstupy vryp, rýha, popisky bez rytiny, krok průvodce --ink-2), a
+   našla, co první běh rozbil nebo nedodělal:
+
+     HVĚZDY HODNOCENÍ BYLY ČERNÉ. Pravidlo z prvního běhu četlo tokeny
+     --ink-4 a --varovani-tuz; první v appce neexistuje (barva propadla
+     na zděděnou tuš 0,87) a druhý je v knihovna.css #000000 (tuš na
+     žluté ploše), takže na Radaru stálo pět stejných černých hvězd,
+     v Noci plná hvězda 1,46:1 proti kartě. Teď --sk-hrana a
+     --varovani-tich-tuz, čísla u pravidla.
+
+     HLAVA A PATA KARTY měly na Hledání vodorovné odsazení 0 (sonda:
+     padding 12px 0px a 8px 0px), první běh srovnal jen tělo.
+
+     ZÁSAHOVÉ PLOCHY (vkus H2): zaškrtávátko a rádio 20 na 20, křížek
+     štítku 24 na 24, pramen skinu na Settings 39 bodů; roztaženo
+     pseudoprvkem, čísla u pravidel. Zámek rádiusů (vkus V1, V2) je
+     sepsaný u oddílu DRUHÝ BĚH níž a ukazatel záložek s položkou
+     příkazu jdou na --r-s. Najetí na pilulku a dlaždici rozcestníku
+     dostalo lesk (vkus H1), stisk karty vryp --sk-s (návrh z
+     pohyb.css). Sazba: text-wrap na titulcích a popiscích (vkus T2);
+     tabular-nums nepřibývá, sonda našla bez něj dva uzly a oba jsou
+     věty. Žebřík pořád šest receptů, brána 0 v obou kůžích.
    ============================================================ */
 
 /* ===== TOKENY BÍLÉHO MATERIÁLU =====
@@ -6025,6 +6051,13 @@ body.plochy .q-dialog {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* Recept --sk-3 nese, co vkus M2 žádá od pevné lišty i bez
+   rozostření: horní lesk inset 0 1px 0 bílé (M2 chce 0,48, tady je
+   1,0, protože plast odráží víc než sklo a 0,48 na #fbfcfe měřilo
+   rozdíl 1,01:1, tedy nic), vnitřní vlasovou linku inset 0 0 0 1px
+   a zastínění u spodní hrany inset 0 -1px 0. Druhá vrstva lesku
+   (::after, --sk-lesk) je táž, jakou má karta Kokonut UI, jen na
+   desce, ne na kartě. */
 body.plochy .dock { box-shadow: var(--sk-3) !important; }
 /* AKTIVNÍ POLOŽKA LIŠTY (vkus H6) SE TU NEPÍŠE. Návrh z 1. září ji
    chtěl jako vryp --sk-v; pohyb.css (oddíl Aktivní položka boku) jí
@@ -6469,12 +6502,29 @@ body.plochy.plochy .q-fab:is(:active, .je-stisk, .je-najeti) { background-image:
 
 /* HVĚZDY HODNOCENÍ (nález 7, nízký). Prázdná hvězda je v knihovně
    --plocha-4 (ve Dni #e0e3e8, na bílém plastu 1,2:1, tedy skoro
-   neviditelná), plná --varovani. Prázdná bere --ink-4 (3,1:1 na
-   --sk-plocha, laťka netextové grafiky 3:1), plná tmavší tón
-   --varovani-tuz, protože žlutá #f5a524 na bílé má 1,9:1 a hvězda
-   o 18 bodech je grafika, ne velký text. */
-body.plochy .q-hvezda { color: var(--ink-4); }
-body.plochy .q-hvezda.plna { color: var(--varovani-tuz); }
+   neviditelná), plná --varovani, tedy žlutá #f5a524, která na bílé
+   měří 2,04:1 a na spodku karty #eff1f5 1,80:1; hvězda o 18 bodech je
+   grafika, ne velký text, laťka je 3:1 (WCAG 1.4.11).
+
+   1. ZÁŘÍ, DRUHÝ BĚH: PRVNÍ ZÁPIS BYL ROZBITÝ. Četl --ink-4, který
+   v tokenech není (tuš má stupně --ink, --ink-2, --ink-3, --ink-vyp),
+   takže barva propadla na zděděnou tuš 0,87, a --varovani-tuz, což je
+   v knihovna.css #000000 (tuš NA žluté ploše, ne žlutá tuš). Sonda
+   Radar 402: prázdná rgba(0,0,0,0.87) 14,9:1, plná rgb(0,0,0) 19,4:1
+   ve Dni, tedy pět stejných černých hvězd; v Noci plná rgb(0,0,0)
+   proti kartě rgb(39,42,48) 1,46:1, tedy neviditelná.
+
+   PRÁZDNÁ BERE HRANU MATERIÁLU (--sk-hrana), protože prázdná hvězda
+   je obrys předmětu, ne text, a --sk-hrana je přesně ta barva, která
+   je v téhle kůži změřená na laťku netextového kontrastu: rgba(17,24,
+   39,0.5) na bílé 3,38:1, na spodku karty 3,28:1, na zemi 3,20:1;
+   v Noci bílá 0,45 na kartě 3,79:1 nahoře a 4,32:1 dole. Plná bere
+   --varovani-tich-tuz (#936316, jantar 800 pro tuš na tlumeném
+   podkladu): na bílé 5,20:1, na spodku karty 4,60:1, na zemi 4,20:1;
+   v Noci #fbdba7 na kartě 8,99:1. Obojí jsou existující tokeny, žádná
+   nová barva (vkus S3, jeden akcent a stavy jen stavy). */
+body.plochy .q-hvezda { color: var(--sk-hrana); }
+body.plochy .q-hvezda.plna { color: var(--varovani-tich-tuz); }
 
 /* POPISEK PLOVOUCÍHO POLE V NOCI (nález 9, nízký). Zvednutý popisek
    maskuje rám pole podkladem --pole-podklad, tedy --panel-a nebo
@@ -6498,8 +6548,16 @@ body.plochy .skin-noc .q-pole .q-pole-popisek { background: #2f333a; }
    plastu). Dvanáct je totéž číslo, jaké mají hlava a pata karty
    (knihovna 12px) i řádek seznamu v téhle kůži (oddíl PLOCHA SKUPINY
    výš), takže karta má jednu vnitřní svislici, ne dvě. Váha 0,3,1
-   nad 0,1,0 knihovny. */
-body.plochy .q-karta > .q-karta-telo {
+   nad 0,1,0 knihovny.
+
+   1. ZÁŘÍ, DRUHÝ BĚH: I HLAVA A PATA. Knihovna jim dvanáct dává, ale
+   obrazovky to ruší (12-hledani.html hlava i pata na 0, 09-kasa.html
+   pata na 0): sonda Hledání 402 .q-karta-hlava padding 12px 0px,
+   .q-karta-pata 8px 0px, tedy nadpis "Recent jobs" a vlajka v patě na
+   hraně plastu se zaoblením 16 až 24. Váha 0,3,1 přebíjí 0,2,0
+   obrazovky bez ohledu na pořadí ve skladbě. Sází se jen levá a pravá
+   strana, svislá odsazení zůstávají obrazovce. */
+body.plochy .q-karta > :is(.q-karta-hlava, .q-karta-telo, .q-karta-pata) {
   padding-left: 12px;
   padding-right: 12px;
 }
@@ -6525,6 +6583,121 @@ body.plochy .stage > .hint {
   padding-left: 12px;
   padding-right: 12px;
 }
+
+/* ===== DRUHÝ BĚH 1. ZÁŘÍ: TVAR, HMAT A SAZBA SOUČÁSTEK =====
+
+   Sonda preview/_zem.js (po doměření smazána) prošla 35 pohledů na
+   402 bodech ve Dni: ovladače se zásahovou plochou pod 40 bodů, texty
+   s číslicemi bez tabular-nums, zaoblení vnořených ploch a stavy
+   najetí u rodin, které kreslí tenhle soubor. Co sonda nenašla, tu
+   pravidlo nemá: číslic s oddělovačem bez tabular-nums bylo v celé
+   appce dva uzly (span.stav "35 screens" na Settings a popisek Zpět
+   "Job 001, Klient A"), oba jsou věta, ne sloupec, takže vkus T3 už
+   platí z etalonu (.list .v, .stats .stat .n, .num, .tab, .tabulka
+   .bunka nesou tabular-nums od dřív) a druhé pravidlo by bylo mrtvé.
+   Obrázky v appce nejsou (grep "<img" přes preview/screens a
+   knihovna.html: nula), takže obrys náhledů (vkus S6) nemá na čem
+   stát a nepíše se. */
+
+/* ZÁMEK RÁDIUSŮ KŮŽE (vkus V1 a V2, taste-skill 4.4 SHAPE CONSISTENCY
+   LOCK). Jedna škála po druzích prvků, všechno z tokenů --r-*, sonda
+   sepsala po obrazovkách nejvýš čtyři hodnoty mimo pilulky a kruhy:
+
+     9999 (--r-plny)  ovladač, štítek, volič, medailon, lišta modulů
+     24               samostatná karta na desce, kde ji tak sází
+                      obrazovka (sonda: 8 karet 24, 12 karet 16)
+     16 (--r-l)       seznam, harmonika, mřížka modulů, karta v boku
+     12 (--r-m)       vstup, papír, záložky, příkaz, dialog
+      8 (--r-s)       plocha vnořená do 12 s odsazením 4: ukazatel
+                      záložek, položka příkazu, seznam v harmonice
+     20 na 20 zaškrtávátko a rádio: výjimka o významu, důvod je
+                      u .q-zatrzitko v knihovna.css
+
+   SOUSTŘEDNOST (V2): vnější rádius = vnitřní rádius + odsazení.
+   Záložky mají zaoblení 12 a výplň 4 (knihovna.css .q-tabs), takže
+   ukazatel uvnitř má mít 8; nesl 12 (sonda knihovna 402: .q-tabs 12,
+   .q-tabs-ukazatel 12), tedy roh ukazatele vyčníval z rohu rámu.
+   Totéž příkaz: rám 12, položka o 4 body užší (330 v 338) se
+   zaoblením 12. Obojí jde na --r-s. Karta v boku a seznam
+   v harmonice mají svůj stupeň o kus výš (nález kompozice 11). */
+body.plochy .q-tabs-ukazatel,
+body.plochy .q-prikaz-polozka { border-radius: var(--r-s); }
+
+/* ZÁSAHOVÉ PLOCHY ASPOŇ 40 NA 40 (vkus H2, ECC make-interfaces-feel-
+   better; doktrína docs/03-design.md, přístupnost bod 9: cíl dotyku
+   44). Sonda 35 pohledů na 402 ve Dni, rámeček prvku nebo jeho
+   ::before, cokoliv pod 40:
+
+     button.q-zatrzitko  20 x 20   (Settings, knihovna; 6 výskytů)
+     button.q-chip .smaz 24 x 24   (křížek štítku; 3 výskyty)
+     span.zdroj.tuk     109 x 39   (pramen skinu na Settings)
+     button.q-vypinac    40 x 24   (::before i ::after už kreslí knoflík
+                                   a dráhu, roztáhnout nejde, viz níž)
+     input.psaci        104 x 26   (vpisovaná hodnota; input pseudoprvek
+                                   nemá, řádek kolem ní měří 44)
+     div.row[data-go]   390 x 36   (řádky rejstříku na sobě, roztažení
+                                   by se překrývalo, H2 to zakazuje)
+
+   Záložky (.q-tab 36 vysoké) a kopie útržku (32 na 32) už mají ::after
+   s var(--dotyk), ty sonda hlásila jen proto, že čte ::before.
+   Roztahuje se ::before, protože ::after u zaškrtávátka a rádia kreslí
+   fajfku a tečku (knihovna.css 1676) a křížek štítku pseudoprvek nemá
+   žádný. Dvanáct bodů kolem 20 dá 44, deset kolem 24 dá 44, tedy
+   přesně cíl doktríny; sousední zaškrtávátka stojí v řádcích po 44
+   a víc, takže se plochy nepřekrývají. Zaškrtávátko i rádio už jsou
+   position: relative (knihovna.css 1648), křížek ne. */
+body.plochy :is(.q-zatrzitko, .q-radio)::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  box-shadow: none;
+}
+body.plochy .q-chip .smaz { position: relative; }
+body.plochy .q-chip .smaz::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  box-shadow: none;
+}
+
+/* NAJETÍ JE LESK, STISK JE VRYP (vkus H1, jen pod hover: hover, aby
+   na dotyku nezůstal viset). Knihovní tlačítka to mají (knihovna.css,
+   .je-najeti na --sk-ovladac-najeti), rodiny z tohohle souboru ne:
+   sonda Home 402, .hp-cesta při najetí background-image --sk-ovladac,
+   tedy totéž co v klidu, a .pill jen tón 0,08 z ::before (etalon výš).
+   Lesk najetí je o stupeň tmavší spodek přechodu (#e9ecf2 místo
+   #f1f3f7, tedy 1,04:1 rozdíl), což na bílém plastu čte jako světlo,
+   které se posunulo, ne jako nová barva. Rozměr se nemění (H3).
+   Zvednutí karty o dva body s vrhem drží pohyb.css (--sk-zvednuti),
+   tady se nic nepřidává, aby se stín nekreslil dvakrát.
+
+   STISK KARTY: pohyb.css dává interaktivní kartě posun o bod dolů
+   a píše, že vryp --sk-s musí stát s !important tam, kde stojí
+   recept karty; recept karty stojí tady (oddíl KARTA JE PLAST výš),
+   tak sem patří i stisk. Je to recept ze žebříku, brána se nehne. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .pill:not(.solid):not(.ghost):hover,
+  body.plochy .hp-cesta:hover { background-image: var(--sk-ovladac-najeti); }
+}
+body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
+  box-shadow: var(--sk-s) !important;
+}
+
+/* LÁMÁNÍ TITULKŮ A POPISKŮ (vkus T2, taste-skill 4.5). app.css už dává
+   .title, .head-line .lbl a h1 až h3 na desce text-wrap: pretty
+   s vlastním důvodem (dráha 299 bodů láme nadpis skoro vždy), to se
+   nepřepisuje. Tady zbývají titulky součástek, které app.css nejmenuje
+   (sonda Hledání 402: .q-karta-hlava .nadpis text-wrap wrap), a
+   drobné popisky mimo hlavičku (.lbl na Cash 402 wrap). Krátký titulek
+   dostává balance (dva řádky stejně dlouhé, ne dlouhý a slovo),
+   popisek a klíč řádku pretty (žádné osamělé slovo na konci). Na
+   souvislý text (.txt) se nesahá, T2 to vylučuje. Prohlížeč bez
+   text-wrap láme jako dřív a rozvržení se nemění: počet řádků je
+   u obou hodnot stejný, mění se jen dělení slov mezi řádky. */
+body.plochy :is(.q-karta-hlava .nadpis, .q-alert-titulek, .q-dialog-titulek,
+  .q-plachta-hlava .nadpis, .q-nabidka-nadpis, .q-zasuvka-hlava) { text-wrap: balance; }
+body.plochy :is(.lbl, .hint, .sub, .list .k, .q-karta-hlava .podnadpis,
+  .stats .stat .lbl) { text-wrap: pretty; }
 
 /* ----- Pravidla vázaná na obrazovku ----- */
 
@@ -6591,6 +6764,12 @@ body.plochy .s-nastaveni .drawer.q-harmonika + .drawer.q-harmonika { margin-top:
    stejného důvodu a se stejným výsledkem: jednořádkový popisek vyroste
    o 1,44 bodu, ale stejně na telefonu i na stole. */
 body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
+/* Settings, pramen skinu (vkus H2). 13-nastaveni.html dává .tuk výplň
+   11 a záporný okraj 11, takže ťuknutelný pramen "follows the system"
+   měří 109 na 39 (sonda 402), o bod pod laťkou 40. Dvanáct místo
+   jedenácti dá 41 a záporný okraj drží řádek na stejné výšce, takže
+   se rozvržení nehne ani o bod (naměřeno: řádek 44 před i po). */
+body.plochy .s-nastaveni .tuk { padding: 12px 0; margin: -12px 0; }
 
 
 /* ===== vrstva knihovna.css ===== */
@@ -14296,8 +14475,15 @@ body.plochy::after { display: none; }
      co k přechodu na --sk-3 sedí, jeden by pod delším vrhem vypadal,
      že se karta nezvedla, jen se pod ní setmělo. Stín sám tu nejde
      napsat (!important v knihovna.css) a nesmí se přecházet přímo
-     (P1); jde vrstvou ::after s krytím, návrh u vlastníka
-     knihovna.css. Přechod přes --pruzina-karta a ne --t-stav: dva body
+     (P2); a vrstva ::after s krytím, kterou první běh 1. září navrhoval
+     vlastníkovi knihovna.css, NEJDE TAKY: karta má overflow: hidden
+     (knihovna.css:877, kvůli hlavě a patě), takže vnější stín
+     pseudoprvku uvnitř karty ořízne její vlastní hrana a z vrstvy by
+     zbyla jen vlasová linka. Stupeň navíc proto kreslí filter, druhá
+     ze tří vlastností, které P2 dovoluje přecházet (transform,
+     opacity, filter): drop-shadow se sčítá se --sk-1 na kartě
+     a dohromady dají dosah --sk-3, viz oddíl POHYB DRUHÉHO VZHLEDU
+     níž. Přechod přes --pruzina-karta a ne --t-stav: dva body
      s pružinou jsou pohyb předmětu, bod za 150 ms bylo jen mrknutí. */
   .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -1px, 0);
@@ -14306,8 +14492,10 @@ body.plochy::after { display: none; }
   }
   body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -2px, 0);
+    filter: var(--sk-zvednuti);
     transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
-                transform var(--t-pruzina-karta) var(--pruzina-karta);
+                transform var(--t-pruzina-karta) var(--pruzina-karta),
+                filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
   }
 }
 
@@ -14570,6 +14758,103 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
     transition-duration: var(--t-stisk, 0.08s);
     transition-timing-function: var(--press);
   }
+}
+
+/* ----- Zvednutí karty o stupeň žebříku: stín filtrem (Kokonut UI) -----
+   Kokonut UI card hover: karta jde o dva body nahoru a stín o stupeň
+   výš, nic jiného (vkus.md H1). Dva body jsou v oddílu Karta výš;
+   tady je ten stupeň. Přímý přechod box-shadow zakazuje P2 a vrstva
+   ::after uvnitř karty nejde kvůli overflow: hidden (knihovna.css:877,
+   ořízla by ji hrana karty), takže zbývá filter, třetí z vlastností,
+   které P2 dovoluje. drop-shadow nezná roztažení (spread), tak se
+   přepočítává: box-shadow s rozostřením B kreslí totéž co drop-shadow
+   s poloměrem B/2, a záporné roztažení se nahrazuje nižším krytím.
+   Ze --sk-3 proti --sk-1 přebývají dvě vnější vrstvy, 0 8px 16px -4px
+   na 0,14 a 0 22px 34px -14px na 0,18; po přepočtu 0 8px 8px na 0,12
+   a 0 18px 14px na 0,12. Zbytek, tedy zkosení a vlasová linka, zůstává
+   na kartě ve --sk-1 s !important a filter se s ním jen sčítá. Barva je
+   táž tuš 17, 24, 39 jako v žebříku (vkus.md S1, stín nese tón, ne
+   černou) a v Noci se nemění, protože žebřík ji taky nemění
+   (etalon.css, oddíl NOC: "stín zůstává černý"). Doba --t-ovladac
+   na --ease-out, ne pružina: stín nemá hmotu, jen se rozsvítí, a 250 ms
+   je pod zdvihem karty (270), takže stín dosedne dřív než karta.
+   Token stojí tady a ne v etalon.css, protože ho čte jediné pravidlo
+   a je to recept pohybu, ne materiálu; elevace.js počítá box-shadow,
+   filter do rohatky receptů nevstupuje (ověřeno: brána čte
+   getComputedStyle(el).boxShadow, elevace.js:327). */
+body.plochy {
+  --sk-zvednuti: drop-shadow(0 8px 8px rgba(17, 24, 39, 0.12))
+                 drop-shadow(0 18px 14px rgba(17, 24, 39, 0.12));
+}
+/* Klidový seznam karty v kůži nese i filter, jinak by po odjetí
+   ukazovátka stín zmizel skokem (přechod se bere z cílového stavu).
+   Váha 0,2,1 leží pod stiskem (0,3,0 v oddílu Karta výš), který si
+   tak svou dobu --t-stisk nechává; stisk v kůži k tomu dostává
+   i filter za --t-stisk, aby stín z najetí odešel s kartou dolů
+   v témže snímku a ne za 250 ms po ní. */
+body.plochy .q-karta {
+  transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+              transform var(--t-pruzina-karta) var(--pruzina-karta),
+              filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
+}
+body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
+  transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+              transform var(--t-stisk, 0.08s) var(--press),
+              filter var(--t-stisk, 0.08s) var(--press);
+}
+
+/* ----- Medailon v kůži: stín za --t-stisk, zvednutí a světlo (bklit) -----
+   Hlavička souboru říká, že stisk medailonu bydlí v etalon.css, a to
+   platí dál: stisk (translateY(1px) scale(0.96), --sk-s) je tam. Tady
+   je jen doba a najetí, obojí naměřené 1. září na sestavené appce,
+   kůže plochy, 1440 bodů: najetí 10 měření beze změny (etalon.css:3110
+   dává :hover stín --e-8, ale kůže drží --sk-2 s !important, takže
+   pravidlo nic nekreslí), a přechod box-shadow 250 ms na --ease
+   (etalon.css:4216), kdežto stisk trvá 80; stín se tak přeléval
+   170 ms po tom, co kotouč dosedl. Stín se v kůži přecházet nemá (P2),
+   ale v etalonu stojí s !important a vrstvou se tu vzít nedá: ::before
+   nese držení (oddíl DRŽENÍ výš) a ::after nahrávání. Tak aspoň doba:
+   box-shadow za --t-stisk oběma směry, což je pod prahem jednoho
+   dojmu (80 ms, tj. pět snímků), a transform zpátky pružinou karty
+   místo --t-navrat, aby kotouč dosedal jako ostatní předměty kůže.
+   Stisk si dobu píše sám (etalon.css:4266, váha 0,2,0) a zdejší
+   klidový zápis (0,2,1) by ji přebil, proto se tu opakuje ve váze
+   0,3,1, doslova stejný.
+
+   Najetí: o bod nahoru (medailon je jediný vystupující předmět a bod
+   je jeho dvojnásobek proti klávese v poměru k výšce, 60 proti 30) a
+   světlo do něj. Světlo je vrstva .zar z etalon.css:1358, tedy táž,
+   kterou stisk rozsvítí naplno (.sviti); při najetí jde na polovinu,
+   aby stisk měl kam přidat (bklit.com: měkký svit u zaměření
+   a aktivního stavu jako vrstva s krytím, ne stín).
+
+   Zdvih jde přes samostatnou vlastnost translate, NE přes transform.
+   Kotouč v liště visí na transformu, a ten není jeden: etalon.css:4182
+   dává translateX(-50%), etalon.css:4488 v pásu lišty
+   translate(-50%, -50%) a .static (etalon.css:4367) nic. První zápis
+   1. září přepisoval transform na translateX(-50%) translateY(-1px)
+   a naměřil na 402 bodech při najetí ty = -1 místo -31: kotouč skočil
+   o 29 bodů dolů. translate se s transformem skládá (translate, pak
+   rotate, scale, transform), takže bod nahoru platí ve všech třech
+   případech a nic se nepřepisuje; totéž dělá držení se scale
+   (oddíl DRŽENÍ výš). Naměřeno po opravě: klid ty = -30, najetí
+   ty = -31, stisk ty = -29. Na stole (1440) kotouč v liště není
+   vykreslený (0 boxů na .medallion), takže najetí platí jen tam, kde
+   je lišta pás a ukazovátko jemné, tedy telefon s myší a úzké okno. */
+body.plochy .medallion {
+  transition-property: box-shadow, transform, translate, scale, background-color;
+  transition-duration:
+    var(--t-stisk, 0.08s), var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+  transition-timing-function:
+    var(--press), var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+}
+body.plochy .medallion:is(.stisk, :active) {
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .medallion:hover:not(.stisk) { translate: 0 -1px; }
+  body.plochy .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
 }
 
 /* ----- Aktivní položka boku: tichý tón a svit akcentu (bklit) -----
