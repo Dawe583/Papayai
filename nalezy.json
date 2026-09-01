@@ -1,160 +1,24 @@
 {
   "verze": 2,
-  "vzniklo": "2026-08-23",
+  "vzniklo": "2026-09-01",
   "nalezy": [
     {
-      "id": "a2fcd5af8ab17a222b8d23f7cdd3b8fc",
-      "nadpis": "Webhosting, správa a rozvoj webů Akademie věd ČR",
-      "veta": "Komplexní provoz, SLA podpora a rozvoj webových stránek, portálů a aplikací Akademie věd: webhosting, správa databází, programování, grafika a školení editorů. Otevřená výzva, malý rozsah.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "2bdba1fe7a59836d0ab44de6f2ae229a",
-      "nadpis": "FullStack developer pro portálová řešení (akviziční procesy)",
-      "veta": "Dynamický nákupní systém hledá fullstack vývojáře na portálová řešení se zaměřením na akviziční procesy: řízení, koordinace a vývoj dle výzvy. Ideální pro dlouhodobou smlouvu.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "e93941469a8be7f972f794b6f6532548",
-      "nadpis": "Analýza webu a návrh prezentace fondů EU, fáze I",
-      "veta": "Webová analytika, UX výzkum, wireframy, uživatelské testování a grafické návrhy pro novou prezentaci fondů EU. Vlastní programování bude samostatná navazující zakázka, tedy druhá příležitost pro stejného dodavatele.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "18476a9c6ee7b6eca2a7f8ea0ea60b68",
-      "nadpis": "Redesign webových stránek psp.cz, druhé kolo",
-      "veta": "Grafický redesign webu Poslanecké sněmovny: modernizace designu a navigace, sjednocení vizuální identity, kompatibilita s novými prohlížeči. Velký, viditelný projekt s jasným zadáním.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "81cd7e3d6aa09894a7a7b3840a4e4077",
-      "nadpis": "Vývoj webového konfigurátoru animačních loutek",
-      "veta": "Výzkum a vývoj: webový konfigurátor (front-end), serverová část (back-end), parametrizace konstrukčních prvků a testování prototypů s uživateli. Kombinace kreativy a techniky.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "3c81c95355694b67998745da197c7769",
-      "nadpis": "Rozšíření služeb webových formulářů a technická podpora",
-      "veta": "Provoz a rozvoj služby webových formulářů včetně technické podpory. Otevřená výzva se smlouvou na míru, hodí se pro stabilní měsíční příjem.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "118126bbac827ad874eadd58ec584b26",
-      "nadpis": "Programátorská podpora provozu České digitální knihovny 2026",
-      "veta": "Programátorské práce na webovém klientovi Krameria, AI proxy, serveru citací, mapových funkcích a IIIF gateway pro Moravskou zemskou knihovnu. Zdrojové kódy pod svobodnou licencí.",
-      "castka": null,
-      "zdroj": "NEN Nipez",
-      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869",
-      "do": null,
-      "navrhy": {
-        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "b3cc80fb37fd59eeedd85eb6bc1aa2b4",
-      "nadpis": "Vývojář e-commerce monolitu, asi rok, Praha",
-      "veta": "Správa, údržba a systematické vylepšování rozsáhlého e-commerce monolitu: hloubka v kódu, databázové pozadí, hledání a odstraňování bottlenecků. Přímý kontakt přes LinkedIn zprávy, řeší se i finanční podmínky.",
-      "castka": null,
-      "zdroj": "LinkedIn, SiVe",
-      "url": "https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH",
-      "do": null,
-      "navrhy": {
-        "formular": "https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "5d250f79420ce9e6689f8ec5ad6322dd",
-      "nadpis": "Full-stack vývojář na částečný úvazek, MVP startupu",
-      "veta": "Pravá ruka hlavního programátora u projektu těsně před MVP. Django, Vue.js, Tailwind, Docker, GitLab CI/CD. Částečný úvazek, hodí se vedle vlastních zakázek.",
-      "castka": null,
-      "zdroj": "LinkedIn, SiVe",
-      "url": "https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST",
-      "do": null,
-      "navrhy": {
-        "formular": "https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST",
-        "linkedin": null,
-        "telefon": null
-      }
-    },
-    {
-      "id": "bc4a500cfc641d39b883a2e4e7dff007",
-      "nadpis": "Data Engineer, 100% remote, 140 000 až 160 000 Kč měsíčně",
-      "veta": "E-commerce, Apache Spark, Databricks, angličtina. Dlouhodobý projekt 12 měsíců a víc, plně na dálku.",
+      "id": "0a64672a1b244e08827350f744529c1e",
+      "nadpis": "Služby v oblasti výpočetní techniky",
+      "veta": "Zadavatel PAMÁTNÍK TEREZÍN. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
       "castka": 150000,
-      "zdroj": "Titans",
-      "url": "https://join.titans.eu/cs",
-      "do": null,
-      "navrhy": {
-        "formular": "https://join.titans.eu/cs",
-        "linkedin": null,
-        "telefon": null
-      }
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e",
+      "do": null
     },
     {
-      "id": "bc4a500cfc641d39b883a2e4e7dff007",
-      "nadpis": "Test Automation Engineer Java, 120 000 až 140 000 Kč měsíčně",
-      "veta": "Bankovnictví, Java EE, Spring Boot, 80 procent remote z Prahy, projekt na 12 měsíců a víc.",
-      "castka": 130000,
-      "zdroj": "Titans",
-      "url": "https://join.titans.eu/cs",
-      "do": null,
-      "navrhy": {
-        "formular": "https://join.titans.eu/cs",
-        "linkedin": null,
-        "telefon": null
-      }
+      "id": "2bbfa4536a7244f3adbbb23281847b76",
+      "nadpis": "Dodávka specializovaných služeb, rozšíření elektronického",
+      "veta": "Zadavatel Národní muzeum. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 643750,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/2bbfa4536a7244f3adbbb23281847b76",
+      "do": null
     }
   ]
 }
