@@ -2047,9 +2047,14 @@ body.plochy.skin-noc,
 body.plochy .skin-noc {
   --sk-zem: #15171b;
 --sk-zem-lesk:
-    radial-gradient(126% 82% at 16% -8%, #23262c 0%, rgba(35, 38, 44, 0) 62%),
-    radial-gradient(120% 90% at 88% 112%, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0) 58%);
+    var(--sk-zrno),
+    radial-gradient(112% 74% at 10% -14%, #262a31 0%, rgba(35, 39, 46, 0.55) 26%, rgba(33, 36, 42, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.10) 44%, rgba(0, 0, 0, 0) 72%);
   --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
+--sk-plat: linear-gradient(145deg, #2f333a 0%, #272b31 54%, #1f2227 100%);
+--sk-svit: rgba(144, 202, 249, 0.25);
+--sk-ryha-tmava: rgba(0, 0, 0, 0.5);
+  --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
   --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
   --sk-vryp-plocha: linear-gradient(180deg, #16181c 0%, #23262b 100%);
@@ -2101,19 +2106,24 @@ body.plochy .screen .drawer .rukojet,
 body.plochy .dock .well-round { outline-color: var(--sk-hrana); }
 body.plochy .lever::after { outline-color: var(--sk-hrana); }
 body.plochy .material,
-body.plochy .app .dock,
-body.plochy .q-dialog,
+body.plochy .dock,
 body.plochy .sheet.on {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plat);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.plochy .q-dialog {
   background-color: var(--panel-a);
   background-image: var(--sk-plocha);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.plochy .app .dock { box-shadow: var(--sk-3) !important; }
+body.plochy .dock { box-shadow: var(--sk-3) !important; }
 body.plochy .material,
 body.plochy .q-dialog,
 body.plochy .sheet.on { box-shadow: var(--sk-4) !important; }
-body.plochy .app .dock::after,
+body.plochy .dock::after,
 body.plochy .material::after,
 body.plochy .q-dialog::after,
 body.plochy .sheet.on::after {
@@ -2201,7 +2211,7 @@ body.plochy .screen .drawer .rukojet {
 }
 body.plochy .skupina {
   background: var(--sk-zem);
-  background-image: var(--sk-zem-lesk);
+  background-image: none;
 }
 body.plochy .q-seznam,
 body.plochy .list,
@@ -2254,7 +2264,74 @@ body.plochy .skin-noc {
 body.plochy .lbl,
 body.plochy .slot .nm,
 body.plochy .list .k,
-body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
+body.plochy .stats .stat .lbl { text-shadow: none !important; }
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+}
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci) {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+  border-radius: 12px;
+}
+body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back]):not(.q-pole-vstup):focus-visible {
+  outline: 1px solid var(--akcent) !important;
+  outline-offset: 2px !important;
+}
+body.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
+}
+body.plochy :is(input, textarea, select):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy .rule:not(.svisla) {
+  background: var(--sk-ryha-tmava);
+  position: relative;
+}
+body.plochy .rule:not(.svisla)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1px;
+  height: 1px;
+  background: var(--sk-ryha-svetla);
+  pointer-events: none;
+  box-shadow: none;
+}
+body.plochy .q-krok:not(.ted):not(.hotovo) .q-krok-znak { color: var(--ink-2); }
+body.plochy.plochy .q-fab,
+body.plochy.plochy .q-fab:is(:active, .je-stisk, .je-najeti) { background-image: var(--sk-lesk-barva); }
+body.plochy .q-hvezda { color: var(--ink-4); }
+body.plochy .q-hvezda.plna { color: var(--varovani-tuz); }
+body.plochy.skin-noc .q-pole .q-pole-popisek,
+body.plochy .skin-noc .q-pole .q-pole-popisek { background: #2f333a; }
+body.plochy .q-karta > .q-karta-telo {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.plochy .deska-bok .stat,
+body.plochy .deska-bok .q-karta { border-radius: var(--r-l); }
+body.plochy .q-harmonika .list { border-radius: var(--r-s); }
+body.plochy .stage > .lbl,
+body.plochy .stage > .hint {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.plochy .s-radar .nalezy-bok { padding: var(--s2); }
+body.plochy .s-radar .nalezy-bok .q-karta.nalez { border-radius: var(--r-l); }
+body.plochy .s-report .papir {
+  border-radius: var(--r-m);
+  box-shadow: var(--sk-1) !important;
+  outline: 0;
+}
+body.plochy .s-sliby .volic.karty {
+  background-image: none;
+  background-color: transparent;
+  box-shadow: none !important;
+}
+body.plochy .s-nastaveni .drawer.q-harmonika + .drawer.q-harmonika { margin-top: var(--s1); }
 body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
