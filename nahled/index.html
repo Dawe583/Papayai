@@ -5666,6 +5666,14 @@ body.plochy {
      všude nad laťkou netextového kontrastu 3:1 (vkus T5, WCAG 1.4.11).
      Zdroj: bklit (měkký akcentový svit u zaměření), vkus T5. */
   --sk-svit: rgba(21, 101, 192, 0.25);
+  /* PRSTENEC KNIHOVNY SE PŘEPOČÍTÁVÁ TADY. knihovna.css dává
+     --prstenec: var(--akcent) v :root, a vlastní vlastnost se
+     dosazuje tam, kde je zapsaná, ne tam, kde se čte: prstenec tedy
+     zůstal blue 700 i po přepsání akcentu níž (sonda Hledání 402,
+     zaostřené pole: outline rgb(25,118,210), tedy #1976d2, 3,71:1
+     proti zemi, kdežto akcent kůže #1565c0 drží 4,64:1). Zápis na
+     body.plochy ho dosadí znovu, už z blue 800. Totéž v Noci níž. */
+  --prstenec: var(--akcent);
 
   /* VYFRÉZOVANÁ RÝHA. Dvě barvy pro dělicí linku .rule.
 
@@ -5910,6 +5918,7 @@ body.plochy .skin-noc {
      krytí 0,25 na desce dává 1,78:1 proti kartě; sám by neprošel, ale
      nese ho ještě obrys 1px plný akcent (viz Den výš, bklit). */
   --sk-svit: rgba(144, 202, 249, 0.25);
+  --prstenec: var(--akcent);
   /* Rýha linky .rule: stín 0,5 černé a pod ním odlesk 0,12 bílé.
      Na kartě #2a2d33 dává stín rgb(21,22,25) 1,80:1 a odlesk
      rgb(56,59,64) 1,33:1; linka je tak vidět z obou stran, přesně jako
@@ -6449,6 +6458,20 @@ body.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-a
 }
 body.plochy :is(input, textarea, select):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+/* 1. ZÁŘÍ, DRUHÝ BĚH: KNIHOVNÍ POLE MĚLO TŘI PRSTENCE. Výřez Hledání
+   402 ve 4x zvětšení: rám pole 2 body akcentu (knihovna.css,
+   .q-pole-vstup:focus), přes něj svit 3 body a ještě obrys 2 body
+   --prstenec s odsazením 2 z knihovna.css (výčet rodin na řádku 305,
+   !important, váha 0,3,1), tedy terč. vkus T5 chce dva kanály, ostrou
+   linku a svit; ostrá linka je tu rám pole sám (#1565c0 na vrypu
+   #e5e8ee 4,68:1, v Noci #90caf9 na #16181c 10,16:1, laťka 3:1), takže obrys navíc jde pryč. Zdvojená
+   třída dá váhu 0,4,1 nad 0,3,1 knihovny; sklo se nemění. Výběr
+   (.q-vyber-vstup) má při zaostření rám akcentu taky (knihovna 1931),
+   bere totéž. Tlačítka a zaškrtávátka obrys 1 bod nechávají: rám
+   akcentu nemají. */
+body.plochy.plochy :is(.q-pole-vstup, .q-vyber-vstup):is(:focus-visible, .je-zaostreno) {
+  outline: 0 !important;
 }
 
 /* DĚLICÍ LINKA JE RÝHA. Jeden bod --rule-d byl nakreslená čára; v
@@ -14688,6 +14711,19 @@ body.plochy::after { display: none; }
    (270 ms, překmit 4,5 %), obě s fyzikou Motion a se zálohou
    cubic-bezier pro prohlížeče bez linear(). Pátý token by byl druhé
    jméno pro tutéž dráhu a doktrína by ho vedla jako novou dobu.
+
+   CO SE Z VKUSU NEPŘEBÍRÁ, A PROČ. P6 (prefers-reduced-motion: jen
+   krytí do 0,2 s) a P8 (slabý stroj, navigator.hardwareConcurrency
+   do 4, vynechá volitelné animace) se tu záměrně nezavádějí: David
+   14. srpna rozhodl "animace a efekty všude, na PC i na mobilu, bez
+   omezení a výjimek" a tím vědomě zrušil vypínání pohybu přes snížení
+   pohybu v systému (docs/16-backlog.md, zadání ze 14. srpna, a hlavička
+   tohohle souboru). Stav 1. září: jediný blok reduced-motion v kůži
+   zastavuje 5 dekorativních smyček (etalon.css:1443), hardwareConcurrency
+   se v pohyb.js nečte (0 výskytů), a tak to má zůstat, dokud se to
+   rozhodnutí neobrátí. Kdyby se obrátilo, levné místo je hlavička
+   pohyb.js: podle matchMedia('(prefers-reduced-motion: reduce)')
+   nastavit --t-lamela na 0,15 s a přeskočit najezd().
    ============================================================ */
 
 /* ----- Příchod na pružině a v řadě (Motion) -----

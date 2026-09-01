@@ -1974,6 +1974,7 @@ body.plochy {
   --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
 --sk-plat: linear-gradient(145deg, #fbfcfe 0%, #f3f5f9 54%, #e9ecf2 100%);
 --sk-svit: rgba(21, 101, 192, 0.25);
+--prstenec: var(--akcent);
 --sk-ryha-tmava: rgba(17, 24, 39, 0.14);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
@@ -2053,6 +2054,7 @@ body.plochy .skin-noc {
   --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
 --sk-plat: linear-gradient(145deg, #2f333a 0%, #272b31 54%, #1f2227 100%);
 --sk-svit: rgba(144, 202, 249, 0.25);
+  --prstenec: var(--akcent);
 --sk-ryha-tmava: rgba(0, 0, 0, 0.5);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
   --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
@@ -2284,6 +2286,9 @@ body.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-a
 }
 body.plochy :is(input, textarea, select):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy.plochy :is(.q-pole-vstup, .q-vyber-vstup):is(:focus-visible, .je-zaostreno) {
+  outline: 0 !important;
 }
 body.plochy .rule:not(.svisla) {
   background: var(--sk-ryha-tmava);

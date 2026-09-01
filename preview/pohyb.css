@@ -2112,6 +2112,19 @@ body.plochy::after { display: none; }
    (270 ms, překmit 4,5 %), obě s fyzikou Motion a se zálohou
    cubic-bezier pro prohlížeče bez linear(). Pátý token by byl druhé
    jméno pro tutéž dráhu a doktrína by ho vedla jako novou dobu.
+
+   CO SE Z VKUSU NEPŘEBÍRÁ, A PROČ. P6 (prefers-reduced-motion: jen
+   krytí do 0,2 s) a P8 (slabý stroj, navigator.hardwareConcurrency
+   do 4, vynechá volitelné animace) se tu záměrně nezavádějí: David
+   14. srpna rozhodl "animace a efekty všude, na PC i na mobilu, bez
+   omezení a výjimek" a tím vědomě zrušil vypínání pohybu přes snížení
+   pohybu v systému (docs/16-backlog.md, zadání ze 14. srpna, a hlavička
+   tohohle souboru). Stav 1. září: jediný blok reduced-motion v kůži
+   zastavuje 5 dekorativních smyček (etalon.css:1443), hardwareConcurrency
+   se v pohyb.js nečte (0 výskytů), a tak to má zůstat, dokud se to
+   rozhodnutí neobrátí. Kdyby se obrátilo, levné místo je hlavička
+   pohyb.js: podle matchMedia('(prefers-reduced-motion: reduce)')
+   nastavit --t-lamela na 0,15 s a přeskočit najezd().
    ============================================================ */
 
 /* ----- Příchod na pružině a v řadě (Motion) -----
