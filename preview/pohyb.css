@@ -409,48 +409,57 @@
    ČEKÁNÍ JE STYL, NE PAUZNUTÁ ANIMACE. Inventura chtěla
    animation-play-state: paused; brána preview/projdi.js (řádek 2153)
    ale čeká na finished každé konečné animace a pauznutá nedoběhne
-   nikdy, takže by visela. Čekající prvek proto nese jen první snímek
-   dojezdu ve stylu (9 bodů dolů) a žádnou animaci; animation: none
-   přebíjí sled lamel z pravidla .najezd > * výš (táž váha 0,2,0,
-   pozdější vyhrává). Krytí zůstává 1: shoda.js a stul.js prvek s
-   opacity 0 vyřadí z počtu a na telefonu by pod ohybem chyběly
-   součástky, které na stole stojí. Dojezd je proto jen transform,
-   táž zásada jako u .prazdno (kontrast se měří na pixelech).
+   nikdy, takže by visela. Čekající blok proto nese animation: none
+   (přebíjí sled lamel z pravidla .najezd > * výš, táž váha 0,2,0,
+   pozdější vyhrává) a jeho DĚTI drží první snímek dojezdu ve stylu,
+   9 bodů dolů přes samostatnou vlastnost translate, která se
+   s transformem dětí (stisk řádku, najetí karty) skládá a nepřepisuje
+   ho. Krytí zůstává 1: shoda.js a stul.js prvek s opacity 0 vyřadí
+   z počtu a na telefonu by pod ohybem chyběly součástky, které na
+   stole stojí. Dojezd je proto jen posun, táž zásada jako u .prazdno
+   (kontrast se měří na pixelech).
+
+   DĚTI, NE BLOK, A JE TO KVŮLI MĚŘENÍ. První zápis posouval celý blok
+   a brána mezery.js, která měří díry mezi bloky plochy z rámečků a
+   klid pozná po čtyřech snímcích beze změny zaokrouhlených rámečků,
+   prohlásila klid uprostřed dojezdu: naměřeno proti snímku díra 33
+   místo 24 (First run 1440 a 1920, celý posun 9), 28,2 (Cash 402)
+   a 32,1 (Automation 402), a s křivkou easeOut pořád 28,2 na Cash,
+   protože konec dojezdu jde pod půl bodu na snímek. Posun dětí
+   rámeček bloku nehne ani o bod, takže brána měří díry v klidu a
+   dojezd vidí jen oko. Karta s overflow hidden tím při čekání skryje
+   spodních 9 bodů posledního řádku; je pod ohybem, není to vidět.
 
    Probuzení sundá .ceka a nasadí .dojizdi s --i 0: blok pod ohybem je
    jedna událost, bez sledu. Dojezd 280 ms --ease-out ve skle (MUI
    easeOut: věc přijíždí na plochu), na plastu pružina karty 270 ms
-   (překmit 4,5 % na 9 bodech je 0,4 bodu). EASE-OUT, NE --ease JAKO
-   LAMELY, A JE TO KVŮLI MĚŘENÍ: brána mezery.js hlásí klid po čtyřech
-   snímcích beze změny zaokrouhlených rámečků a --ease se první čtyři
-   snímky (64 ms z 280) hne o 0,7 bodu dohromady, takže brána prohlásila
-   klid uprostřed rozjezdu a změřila díru 33 místo 24 (First run 1440
-   a 1920), 28,2 (Cash 402) a 32,1 (Automation 402). easeOut ujede
-   v prvním snímku 1,4 bodu a v posledních čtyřech zbývá pod 0,5 bodu,
-   takže klid padne až na dojezdu; tolerance brány jsou 3 body. Třídu
-   .dojizdi sundá uklidPo() po 520 ms; do té doby platí jak v .najezd,
-   tak po jeho sundání, jinak by blok probuzený po 520 ms naskočil bez
-   pohybu. Naměřeno na 402 x 874: Home čeká 2 ze 7 dětí, Kasa 3 z 8,
-   na 1440 x 900 Home 0. */
+   (překmit 4,5 % na 9 bodech je 0,4 bodu). Třídu .dojizdi sundá
+   uklidPo() po 520 ms; do té doby platí jak v .najezd, tak po jeho
+   sundání, jinak by blok probuzený po 520 ms naskočil bez pohybu.
+   Čeká jen blok, který se dá dorolováním probudit (pohyb.js). Naměřeno
+   na 402 x 874: Home čeká 4 ze 6 dětí, Kasa 5 ze 14, Report 1 ze 7;
+   na 1440 x 900 Home 0, Zakázky 1, First run 2. */
 @keyframes dojezd {
-  from { transform: translate3d(0, 9px, 0); }
-  to { transform: none; }
+  from { translate: 0 9px; }
+  to { translate: 0 0; }
 }
 .ceka,
 .najezd > .ceka,
-.lamely > .ceka {
-  animation: none;
-  transform: translate3d(0, 9px, 0);
-}
+.lamely > .ceka,
 .dojizdi,
 .najezd > .dojizdi,
 .lamely > .dojizdi {
-  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
-  animation-delay: 0s;
+  animation: none;
 }
-body.plochy .dojizdi,
-body.plochy .najezd > .dojizdi,
-body.plochy .lamely > .dojizdi {
+.ceka > * { translate: 0 9px; }
+/* Obal holého textu, který pohyb.js vkládá do odstavce bez dětí, aby
+   měl dojezd co posunout; blokový, aby zalomení zůstalo jako u odstavce
+   (řádkový prvek by posun zahodil). */
+.q-ohyb { display: block; }
+.dojizdi > * {
+  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
+}
+body.plochy .dojizdi > * {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }

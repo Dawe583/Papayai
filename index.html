@@ -5443,24 +5443,23 @@ body.plochy .graf .kresba {
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 @keyframes dojezd {
-  from { transform: translate3d(0, 9px, 0); }
-  to { transform: none; }
+  from { translate: 0 9px; }
+  to { translate: 0 0; }
 }
 .ceka,
 .najezd > .ceka,
-.lamely > .ceka {
-  animation: none;
-  transform: translate3d(0, 9px, 0);
-}
+.lamely > .ceka,
 .dojizdi,
 .najezd > .dojizdi,
 .lamely > .dojizdi {
-  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
-  animation-delay: 0s;
+  animation: none;
 }
-body.plochy .dojizdi,
-body.plochy .najezd > .dojizdi,
-body.plochy .lamely > .dojizdi {
+.ceka > * { translate: 0 9px; }
+.q-ohyb { display: block; }
+.dojizdi > * {
+  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
+}
+body.plochy .dojizdi > * {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
@@ -22577,7 +22576,7 @@ var vrsek = stage.getBoundingClientRect().top;
         probud(z.target);
         io.unobserve(z.target);
       });
-    }, { root: stage, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    }, { root: stage, threshold: 0.2, rootMargin: '4000px 0px -8% 0px' });
 var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
     var kolik = 0;
     deti.forEach(function (d, i) {
@@ -22585,6 +22584,12 @@ var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop)
       var h = d.getBoundingClientRect().height;
       var videt = vyska * 0.92 - (mereni[i] - dno);
       if (!(h > 0) || videt < h * 0.2) return;
+if (!d.children.length && (d.textContent || '').trim()) {
+        var obal = document.createElement('span');
+        obal.className = 'q-ohyb';
+        while (d.firstChild) obal.appendChild(d.firstChild);
+        d.appendChild(obal);
+      }
       d.classList.add('ceka');
       io.observe(d);
       kolik += 1;

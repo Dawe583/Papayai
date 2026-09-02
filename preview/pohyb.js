@@ -640,9 +640,12 @@ window.Etalon = window.Etalon || {};
   // branám: preview/projdi.js (DOTYKOVE_MERENI, řádek 2153) čeká přes
   // Promise.allSettled na finished KAŽDÉ konečné animace v dokumentu,
   // a pauznutá animace nedoběhne nikdy, takže by brána visela. Proto
-  // .ceka nese jen transform prvního snímku (9 bodů dolů, krytí 1)
-  // a žádnou animaci; probuzení sundá .ceka, nasadí .dojizdi a teprve
-  // ta animaci pustí (dojezd v pohyb.css, jen transform). Krytí se
+  // .ceka nese jen první snímek dojezdu ve stylu (děti bloku 9 bodů
+  // dolů přes translate, krytí 1) a žádnou animaci; probuzení sundá
+  // .ceka, nasadí .dojizdi a teprve ta animaci pustí (dojezd
+  // v pohyb.css, jen posun, a na dětech bloku, ne na bloku: brána
+  // mezery.js měří díry z rámečků bloků a posunutý blok jí hnul dírou
+  // o 4 až 9 bodů, viz komentář u .ceka v pohyb.css). Krytí se
   // nedrží na nule schválně: preview/shoda.js (videt, řádek 392) a
   // preview/stul.js prvek s opacity 0 z počtu vyřadí a na telefonu by
   // pod ohybem chyběly součástky, které na stole stojí. Dojezd jen na
@@ -696,7 +699,14 @@ window.Etalon = window.Etalon || {};
         probud(z.target);
         io.unobserve(z.target);
       });
-    }, { root: stage, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    }, { root: stage, threshold: 0.2, rootMargin: '4000px 0px -8% 0px' });
+    // OKRAJ NAHOŘE 4000 BODŮ, a je to kvůli skoku. Pozorovatel počítá
+    // průnik po snímcích, takže blok, přes který plocha přeskočila
+    // jedním zápisem scrollTop (odkaz na kotvu, brána, která roluje na
+    // dno), se nikdy neprotnul a čekal by nad výřezem napořád: naměřeno
+    // na Kase 402 po skoku na dno 1663 bodů 3 z 5 bloků s dětmi o 9 bodů
+    // níž. S okrajem nahoře se za protnutý počítá i blok nad výřezem,
+    // takže se probudí, jakmile ho plocha mine, kterýmkoli směrem.
     // Čeká jen prvek, který se dorolováním DÁ probudit: po dojetí na
     // dno plochy musí být vidět aspoň pětina jeho výšky nad okrajem
     // -8 %, jinak pozorovatel nevystřelí nikdy a prvek by stál o 9 bodů
@@ -711,6 +721,16 @@ window.Etalon = window.Etalon || {};
       var h = d.getBoundingClientRect().height;
       var videt = vyska * 0.92 - (mereni[i] - dno);
       if (!(h > 0) || videt < h * 0.2) return;
+      // Dojezd jede na dětech bloku (viz pohyb.css, .ceka > *). Blok
+      // bez dětí, tedy odstavec holého textu (Soukromí), by neměl co
+      // posunout, tak dostane jednou obal <span class="q-ohyb"> přes
+      // celý obsah; display: block v pohyb.css nechá sazbu, jak byla.
+      if (!d.children.length && (d.textContent || '').trim()) {
+        var obal = document.createElement('span');
+        obal.className = 'q-ohyb';
+        while (d.firstChild) obal.appendChild(d.firstChild);
+        d.appendChild(obal);
+      }
       d.classList.add('ceka');
       io.observe(d);
       kolik += 1;
