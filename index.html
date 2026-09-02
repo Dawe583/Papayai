@@ -2440,7 +2440,7 @@ body.plochy .s-report .papir {
   max-height: none;
   overflow-y: visible;
 }
-body.plochy .mods .q-polozka .znak { border-radius: var(--r-s); }
+body.plochy .mods .q-polozka .znak { border-radius: var(--r-m); }
 body.plochy .list.tight > .row[data-go] { min-height: 40px; }
 body.plochy .plocha textarea.psaci {
   border: 0;
@@ -2469,6 +2469,31 @@ body.plochy .s-data .q-tabulka {
 body.plochy .s-data .q-tabulka :is(th, td) {
   padding-left: 12px;
   padding-right: 12px;
+}
+body.plochy :is(.s-github, .s-prehled) .mrizka.pevna text {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+body.plochy .plocha .pill:is(.solid, .ghost) {
+  min-width: 64px;
+  padding: 6px 16px;
+  border-radius: var(--r-m);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body.plochy .plocha .pill.ghost { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .plocha .pill.ghost:not(:disabled):hover { background-color: var(--dotek); }
+}
+body.plochy .s-sliby .pas .row {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
+  box-shadow: var(--sk-s) !important;
 }
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
@@ -6113,6 +6138,11 @@ body.plochy .dock .bok-p {
               background-color var(--t-stav, 0.15s) var(--ease-out, ease);
 }
 body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+body.plochy .volic .seg {
+  transition-property: box-shadow, filter;
+  transition-duration: 50ms, 50ms;
+  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease);
+}
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
 }
@@ -6659,6 +6689,14 @@ body.plochy .sheet.plocha {
     padding: var(--s3) var(--s3) var(--s3);
   }
   body.plochy .sheet.plocha .uchyt { display: none; }
+}
+@media (min-width: 900px) {
+body.app.plochy .screen > .dock {
+    margin: 12px 0 12px 12px;
+    width: calc(var(--bok-sirka) - 12px);
+    padding-top: calc(var(--pad-t) - 12px);
+    border-radius: 20px;
+  }
 }
 
 
@@ -39367,7 +39405,9 @@ setTimeout(function () {
       dosah(plocha);
 var prvni = plocha.querySelector(OSTRE);
       if (!prvni) { plocha.setAttribute('tabindex', '-1'); prvni = plocha; }
-      try { prvni.focus(); } catch (e) {}
+try { prvni.focus({ preventScroll: true }); } catch (e) { try { prvni.focus(); } catch (e2) {} }
+      var deska = plocha.querySelector('.stage');
+      if (deska) deska.scrollTop = 0;
     }, 0);
     return telo;
   }

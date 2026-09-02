@@ -7086,8 +7086,15 @@ body.plochy .s-report .papir {
 /* ZNAČKA MODULU V ZÁMKU RÁDIUSŮ (nález 3, nízký; vkus V1, V2).
    Čtverec značky 32 x 32 měl zaoblení 9, hodnotu mimo žebřík kůže
    (24, 16, 12, 8, pilulka), uvnitř položky 16 s odsazením 12; --r-s 8
-   je stupeň pod 12 a Nabídka tak nese čtyři rádiusy místo pěti. */
-body.plochy .mods .q-polozka .znak { border-radius: var(--r-s); }
+   je stupeň pod 12 a Nabídka tak nese čtyři rádiusy místo pěti.
+   KOLO 2: čtyři jsou pořád o jeden víc, než vkus V1 dovoluje (nejvýš
+   tři mimo pilulky a kruhy). Sonda Nabídka 1440: 24 (lišta) 4 kusy,
+   16 (mřížka modulů) 4, 12 (tlačítko) 38, 8 (značka) 45. Značka bere
+   12 jako tlačítko: je to týž stupeň ovladače uvnitř dlaždice 16
+   s odsazením 12, tedy soustředně 16 = 12 + odsazení 4 nejblíž (V2),
+   a lišta jde zároveň na 20 (app.css, LIŠTA MÁ VZDUCH OD HRANY), takže
+   Nabídka nese 20, 16 a 12, tedy tři. */
+body.plochy .mods .q-polozka .znak { border-radius: var(--r-m); }
 
 /* TĚSNÝ ŘÁDEK BOKU NA 40 BODŮ (nález 5, nízký; vkus H2). Řádky
    .list.tight s úkonem měřily 36,3 (Zakázky 2, Zakázka 1); vyrostou
@@ -7142,6 +7149,79 @@ body.plochy .s-data .q-tabulka {
 body.plochy .s-data .q-tabulka :is(th, td) {
   padding-left: 12px;
   padding-right: 12px;
+}
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body.plochy
+   ============================================================ */
+
+/* POPISKY MŘÍŽKY PŘÍSPĚVKŮ NA 12 BODECH (nález 3, vysoký; doktrína
+   T6 = 12, nic pod 12 px). grafy.css sází --mrizka-popisek 9px a je to
+   jediný text v kůži pod laťkou: sonda Přehled 1440, 16 textů po 9px
+   (Mon, Wed, Fri a třináct zkratek měsíců). Pruh na popisky dnů má
+   26 bodů (05-graf.js, MRIZKA.vlevo) a Wed měří na 12 bodech
+   s prostrkáním 0,02em 26,7, tedy by o 0,7 bodu přesáhl do první
+   buňky; s prostrkáním minus 0,02em měří 25,3 a před buňkou zbývá
+   0,7 bodu. Zkratky měsíců stojí tři sloupce od sebe (42 bodů) a
+   nejširší May měří 23,5, poslední je kotvená na konec, takže se
+   nic nepřekrývá. Čistší je rozšířit pruh na 32 v 05-graf.js, ten
+   ale do výčtu kůže nepatří; tady se mění jen sazba. Váha 0,3,1
+   nad 0,2,1 z grafy.css (:is(.s-github, .s-prehled) .mrizka.pevna
+   text). Sklo se nehne. */
+body.plochy :is(.s-github, .s-prehled) .mrizka.pevna text {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+/* TLAČÍTKA DIALOGU JSOU TÁŽ RODINA JAKO NEW JOB (nález 6, střední;
+   vkus T7 věty ve větné podobě, V1 zámek rádiusů). app.js dialog()
+   sází <button class="pill solid"> Save a <button class="pill ghost">
+   Back, tedy starou rodinu pilulek: sonda 402 i 1440, Save 64 x 44,
+   12px, uppercase, r 9999; Back 67 x 44 totéž. Všude jinde v kůži
+   stojí .q-btn 14px ve větné podobě s r 12 (New job, Add expense).
+   Značku drží app.js a ten je společný oběma kůžím, tak se tady
+   pilulce v dialogu dává podoba .q-btn: T5 14 bodů, bez verzálek,
+   bez prostrkání, rádius --r-m 12, odsazení 6 a 16 jako
+   knihovna.css .q-btn. Save zůstává akcent s leskem přes barvu
+   (viz PSACÍ POLE DIALOGU výš), Back je holé tlačítko na desce
+   s tuší --ink (0,87) místo --ink-2, aby držel 4,5:1 i na vrypu.
+   Po opravě Save 14px, none, 12px; Back totéž. Váha 0,3,1 nad 0,2,0
+   .pill.solid z etalonu výš. */
+body.plochy .plocha .pill:is(.solid, .ghost) {
+  min-width: 64px;
+  padding: 6px 16px;
+  border-radius: var(--r-m);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body.plochy .plocha .pill.ghost { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .plocha .pill.ghost:not(:disabled):hover { background-color: var(--dotek); }
+}
+
+/* PÁS DNEŠKA NA SLIBECH MÁ MATERIÁL (nález 1, nízký). Řádky pásu
+   (.s-sliby .pas .row) jsou ve skle pilulky s vlasovým obrysem
+   inset 0 0 0 1px --rule-d; škrt ".plochy * { box-shadow: none }"
+   v pohyb.css jim obrys vzal a v kůži z nich zbyl holý text s tečkou
+   mezi kartami a seznamem: sonda 402, pás y 419, výška 96, pozadí
+   průhledné, stín none; na 1440 y 333,6, výška 40. Je to jediná
+   skupina řádků na obrazovce bez plochy. Řádek pásu je štítek na
+   zemi, ne řádek seznamu, tak bere plochu ovladače --sk-ovladac
+   a stupeň --sk-1 jako štítek (.q-chip mimo seznam); pilulkový tvar
+   z fragmentu zůstává (Kokonut UI: karta s vnitřním horním leskem,
+   jeden stín ze žebříku). Řádek s cílem (data-go In Inbox) drží
+   stisk z pohyb.css (posun 1 bod), stín při stisku klesá na --sk-s.
+   Váha 0,4,1 nad 0,3,0 fragmentu, jehož <style> je ve skladbě
+   později. */
+body.plochy .s-sliby .pas .row {
+  background-color: var(--panel-a);
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
+  box-shadow: var(--sk-s) !important;
 }
 
 
@@ -15304,6 +15384,23 @@ body.plochy .dock .bok-p {
    před opravou: .bok-p.stisk po 200 ms transform translateY(0,975 px),
    tedy pořád v cestě; s ní je dole za 80 ms a zpátky za 250 (P4). */
 body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+
+/* SEGMENT VOLIČE NEPŘECHÁZÍ BARVU (nález 8, střední; vkus P1: pohyb,
+   který nic nesděluje, se škrtá). etalon.css .volic .seg nese
+   transition color 0,25 s, box-shadow 50 ms, filter 50 ms. Barva
+   segmentu se mění jen při přepnutí (0,7 na 0,87 tuše) a při přepnutí
+   kůže, a právě to druhé chytala brána check.js: pod zátěží (souběh
+   dvou sond) vyfotila segment Everyone a Deadlines uprostřed přechodu
+   na 4,02:1 proti 12 px laťce 4,5:1; samostatný běh téže brány dal
+   5,59:1 v klidu. Přechod barvy jde pryč: jezdec drážky nese dojezd
+   (transform 0,25 s --snap), popisek jen přepne tuš. Stín a filtr
+   stisku zůstávají na 50 ms. Po opravě transition-property
+   box-shadow, filter; 0,05 s, 0,05 s. Váha 0,3,1 nad 0,2,0. */
+body.plochy .volic .seg {
+  transition-property: box-shadow, filter;
+  transition-duration: 50ms, 50ms;
+  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease);
+}
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
 }

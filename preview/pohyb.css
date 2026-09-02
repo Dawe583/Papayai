@@ -2355,6 +2355,23 @@ body.plochy .dock .bok-p {
    před opravou: .bok-p.stisk po 200 ms transform translateY(0,975 px),
    tedy pořád v cestě; s ní je dole za 80 ms a zpátky za 250 (P4). */
 body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+
+/* SEGMENT VOLIČE NEPŘECHÁZÍ BARVU (nález 8, střední; vkus P1: pohyb,
+   který nic nesděluje, se škrtá). etalon.css .volic .seg nese
+   transition color 0,25 s, box-shadow 50 ms, filter 50 ms. Barva
+   segmentu se mění jen při přepnutí (0,7 na 0,87 tuše) a při přepnutí
+   kůže, a právě to druhé chytala brána check.js: pod zátěží (souběh
+   dvou sond) vyfotila segment Everyone a Deadlines uprostřed přechodu
+   na 4,02:1 proti 12 px laťce 4,5:1; samostatný běh téže brány dal
+   5,59:1 v klidu. Přechod barvy jde pryč: jezdec drážky nese dojezd
+   (transform 0,25 s --snap), popisek jen přepne tuš. Stín a filtr
+   stisku zůstávají na 50 ms. Po opravě transition-property
+   box-shadow, filter; 0,05 s, 0,05 s. Váha 0,3,1 nad 0,2,0. */
+body.plochy .volic .seg {
+  transition-property: box-shadow, filter;
+  transition-duration: 50ms, 50ms;
+  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease);
+}
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
 }

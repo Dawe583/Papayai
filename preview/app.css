@@ -1736,3 +1736,28 @@ body.app.plochy .stats .stat { background-color: transparent; }
   }
   body.plochy .sheet.plocha .uchyt { display: none; }
 }
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+   ============================================================ */
+@media (min-width: 900px) {
+  /* LIŠTA MÁ VZDUCH OD HRANY (nález 5, střední). Deska lišty nese
+     rádius 24 a vrh --sk-3 a ležela natěsno na levé, horní i spodní
+     hraně okna: sonda 1440 i 1920, left 0, top 0, výška 900 z 900,
+     šířka 240; rohy se na hraně usekly a vrh neměl kam padnout,
+     zatímco ČELO má 48 bodů od hrany. Lišta dostává 12 bodů vzduchu
+     shora, zleva i zdola (krok s1 = 8 nestačí na dohoz vrhu --sk-3,
+     s2 = 16 by ukrojil z 240 bodů seznamu víc, než unese popisek
+     Automation; 12 je polovina s3) a o těch 12 se zužuje, takže její
+     pravá hrana zůstává na 240 a ČELO na 288 se nehne. Rádius klesá
+     z 24 na 20: vnější rádius = vnitřní (řádek 8) + odsazení (12)
+     nejblíž na žebříku (vkus V2). Výplň nahoře se o 12 snižuje, aby
+     hlava seznamu (jméno přístroje) stála na téže výšce jako první
+     popisek ČELA. Váha 0,4,1 nad 0,3,1 .app .screen > .dock. */
+  body.app.plochy .screen > .dock {
+    margin: 12px 0 12px 12px;
+    width: calc(var(--bok-sirka) - 12px);
+    padding-top: calc(var(--pad-t) - 12px);
+    border-radius: 20px;
+  }
+}

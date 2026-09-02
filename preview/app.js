@@ -1095,7 +1095,16 @@ window.Etalon = window.Etalon || {};
       // začít. Bez toho zůstane zaostření na těle dokumentu.
       var prvni = plocha.querySelector(OSTRE);
       if (!prvni) { plocha.setAttribute('tabindex', '-1'); prvni = plocha; }
-      try { prvni.focus(); } catch (e) {}
+      // ZAOSTŘENÍ NESMÍ DESKU ODROLOVAT. Na Runwayi (kasa-rok) je první
+      // zaostřitelný prvek poslední řádek desky a focus() ho přivezl do
+      // výřezu: deska se otevřela s scrollTop 729 z 1579 na 402 (výřez
+      // 850) a 883 z 1603 na 1440 (výřez 720), tedy s hlavou a grafem
+      // mimo obraz. preventScroll nechá výřez, kde je, a scrollTop 0
+      // dorovná i to, co by prohlížeč bez podpory volby posunul sám.
+      // Po opravě scrollTop 0 na 402, 1440 i 1920 (opravář, kolo 2).
+      try { prvni.focus({ preventScroll: true }); } catch (e) { try { prvni.focus(); } catch (e2) {} }
+      var deska = plocha.querySelector('.stage');
+      if (deska) deska.scrollTop = 0;
     }, 0);
     return telo;
   }
