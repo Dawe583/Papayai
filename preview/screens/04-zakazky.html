@@ -235,6 +235,16 @@
      rytá věta boku: je to týž druh textu, souvislá věta k přečtení.
      Nová hodnota prokladu na obrazovku nepřibývá, 1,45 tady už je. */
   .s-zakazky [data-p="katalog"] .sub { line-height: 1.45; }
+
+  /* HLAVA PŘES CELOU DESKU (opravář, kolo 2; nález 12 kritiků). Dvojice
+     popisek a číslo stála v první řadě mřížky vedle prvního boku
+     a řadu měřil bok: sonda 1440 díra 97 bodů mezi hlavou a seznamem,
+     1920 111. Hlava je "kde jsem" pro obě dráhy (táž úvaha jako
+     .lbl:first-child v app.css), tak bere obě a boky začínají až
+     vedle seznamu. Práh 858 je práh drah desky. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">

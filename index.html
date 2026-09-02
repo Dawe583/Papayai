@@ -6397,7 +6397,8 @@ body.app {
   .app .view.odchazi-zpet { display: block; }
 .app .jen-stul { display: block; }
   .app .jen-telefon { display: none; }
-.app .s-nabidka .stage > .mods {
+.app .s-nabidka .stage > .mods,
+  .app .s-nabidka .stage > .celo-tok > .mods {
     flex: none;
     align-content: start;
     margin-bottom: 0;
@@ -6668,7 +6669,8 @@ body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) {
     padding-left: 0;
     padding-right: 0;
   }
-body.app.plochy .s-nabidka .stage > .mods {
+body.app.plochy .s-nabidka .stage > .mods,
+  body.app.plochy .s-nabidka .stage > .celo-tok > .mods {
     grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
     width: 100%;
   }
@@ -6695,8 +6697,8 @@ body.app.plochy .screen > .dock {
     margin: 12px 0 12px 12px;
     width: calc(var(--bok-sirka) - 12px);
     padding-top: calc(var(--pad-t) - 12px);
-    border-radius: 20px;
   }
+body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
 }
 
 
@@ -6724,6 +6726,10 @@ body.app.plochy .screen > .dock {
 .s-prehled .cisla .stat { padding-left: 0; padding-right: 0; }
   @media (min-width: 900px) {
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
+  }
+.s-prehled .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-prehled > .stage > .celo-tok { grid-row: span 4; }
   }
 .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
 .hp-cesta {
@@ -6766,7 +6772,11 @@ display: flex;
   }
 .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
 .s-nabidka [hidden] { display: none !important; }
-.s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
+.s-nabidka .stage > .celo-tok > div:has(> [data-p="uprava"][hidden]) { display: none; }
+.s-nabidka .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-nabidka > .stage > .celo-tok { grid-row: span 3; }
+  }
 .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .nabHlava { display: none; }
 .s-nabidka .nabRada .q-btn.holy { margin-inline-start: calc(var(--s1) * -1); }
 .s-nabidka .mods {
@@ -6937,6 +6947,9 @@ padding: var(--s2) 0;
   .s-zakazky .drawer.ven .obsah { max-height: 640px; }
 .s-zakazky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-zakazky [data-p="katalog"] .sub { line-height: 1.45; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
+  }
 .s-zakazka .list .v { display: flex; justify-content: flex-end; }
 .s-zakazka .q-btn:hover { border-radius: var(--r-m); }
   .s-zakazka .q-chip:hover { border-radius: var(--r-plny); }
@@ -7355,6 +7368,9 @@ min-height: 44px;
 .s-klienti .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-klienti .deska-bok .list .v { flex: none; text-align: right; }
 .s-klienti .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-klienti > .stage > .head-line:first-child { grid-column: 1 / -1; }
+  }
 .s-klient [hidden] { display: none !important; }
 .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
 @media (min-width: 900px) {
@@ -8525,6 +8541,10 @@ padding: 8px 2px;
 .s-soukromi .odstavec { line-height: 24px; }
 .s-soukromi .back { padding: 14px 0; margin: -14px 0; }
 .s-soukromi .deska-bok { grid-row: span 4; }
+.s-soukromi .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-soukromi > .stage > .celo-tok { grid-row: span 4; }
+  }
 .s-knihovna .vzornik {
     flex: 1;
     min-height: 0;
@@ -9066,6 +9086,8 @@ font-size: 8pt;
            Prázdné a skryté i ve statickém opisu, a je to podmínka, ne
            úklid: cokoli by tu stálo, projde do sestavené appky a bude
            tam ležet jako poplach, který se nikdy nestal. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="q-alert varovani mt2" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
@@ -9207,6 +9229,7 @@ font-size: 8pt;
         </button>
 
       </div>
+      </div>
 
       <!-- ============================================================
            TŘI BOKY, JEDEN NA KAŽDÉ ČÍSLO V ČELE
@@ -9311,6 +9334,8 @@ font-size: 8pt;
            představovat: přišel zpod medailonu a jeho obsah je jeho popisek.
            Nadpis NABÍDKA nad seznamem plným jmen říkal totéž dvakrát.
            V úpravě už hlavička smysl má, nese jméno stavu a cestu z něj. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="hstack between mt3" data-p="hlavicka" hidden>
         <span class="lbl" data-p="rezim">Editing the menu</span>
         <button class="lbl tuk" data-akce="hotovo">Done</button>
@@ -9404,6 +9429,7 @@ font-size: 8pt;
            na celé obrazovce, ne na jednom tlačítku. -->
       <div class="nabRada">
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
+      </div>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
@@ -15294,6 +15320,8 @@ __|</pre>
       <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
            a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne
            cíle: tak to má 22-data.html i 33-pripojeni.html. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="head-line mt3">
         <button class="back" data-back>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -15314,6 +15342,7 @@ __|</pre>
         app draws them, it does not keep them. This page says what leaves the
         device, what stays behind, how long it is kept and how to have it
         deleted.</div>
+      </div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane

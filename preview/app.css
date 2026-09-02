@@ -687,7 +687,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      vystředěných v tisíci bodech visí ve vzduchu bez opory. Osmnáct jich
      bývalo do sloučení obrazovek na jedenáct rodin, viz docs/16-backlog.md,
      položka 12. */
-  .app .s-nabidka .stage > .mods {
+  .app .s-nabidka .stage > .mods,
+  .app .s-nabidka .stage > .celo-tok > .mods {
     flex: none;
     align-content: start;
     margin-bottom: 0;
@@ -1701,7 +1702,8 @@ body.app.plochy .stats .stat { background-color: transparent; }
      jsou plné. Sloupce se dopočítají ze šířky: čtyři na 733 (1440),
      tři na 622 (1920). Dlaždice zůstává 177 nejméně, tedy nezmenšená
      součástka (doktrína: na stole víc sloupců, ne větší kusy). */
-  body.app.plochy .s-nabidka .stage > .mods {
+  body.app.plochy .s-nabidka .stage > .mods,
+  body.app.plochy .s-nabidka .stage > .celo-tok > .mods {
     grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
     width: 100%;
   }
@@ -1749,15 +1751,30 @@ body.app.plochy .stats .stat { background-color: transparent; }
      shora, zleva i zdola (krok s1 = 8 nestačí na dohoz vrhu --sk-3,
      s2 = 16 by ukrojil z 240 bodů seznamu víc, než unese popisek
      Automation; 12 je polovina s3) a o těch 12 se zužuje, takže její
-     pravá hrana zůstává na 240 a ČELO na 288 se nehne. Rádius klesá
-     z 24 na 20: vnější rádius = vnitřní (řádek 8) + odsazení (12)
-     nejblíž na žebříku (vkus V2). Výplň nahoře se o 12 snižuje, aby
-     hlava seznamu (jméno přístroje) stála na téže výšce jako první
-     popisek ČELA. Váha 0,4,1 nad 0,3,1 .app .screen > .dock. */
+     pravá hrana zůstává na 240 a ČELO na 288 se nehne. Rádius 24
+     zůstává: je to stupeň desky (dialog, karta v roli boku) a řádek
+     seznamu uvnitř má 12 při výplni lišty 24 (vkus V2, 12 + 24 = 36
+     nad žebříkem, tak platí bližší stupeň desky). Výplň nahoře se o 12
+     snižuje, aby hlava seznamu (jméno přístroje) stála na téže výšce
+     jako první popisek ČELA (sonda po opravě: hlava y 24, první popisek
+     ČELA y 48, tedy shodně s rozdílem výplně jako před opravou).
+     Po opravě left 12, top 12, výška 876, šířka 228 na 1440 i 1920.
+     Váha 0,4,1 nad 0,3,1 .app .screen > .dock. */
   body.app.plochy .screen > .dock {
     margin: 12px 0 12px 12px;
     width: calc(var(--bok-sirka) - 12px);
     padding-top: calc(var(--pad-t) - 12px);
-    border-radius: 20px;
   }
+
+  /* ŘÁDEK LIŠTY V ZÁMKU RÁDIUSŮ (nález 2, nízký; vkus V1). Nabídka
+     nesla čtyři rádiusy mimo pilulky a kruhy: lišta 24, mřížka modulů
+     16, tlačítko 12, značka modulu a řádek lišty 8 (sonda 1440: 24 x 4,
+     16 x 4, 12 x 38, 8 x 45). Značka jde na 12 (etalon.css, ZNAČKA
+     MODULU) a řádek lišty taky: je to ovladač jako tlačítko a tón
+     dosednutí i najetí je vidět jen na něm, takže Nabídka nese 24, 16
+     a 12, tedy tři. Zásah 40 bodů (vkus H2) řádek nedostává, viz
+     neopraveno v hlášení: 24 řádků po 40 je 960 a s hlavou a patou
+     1110 proti 840 bodům obsahu lišty na 900, pata Record, Skin, Menu
+     by sjela pod okno; 30 bodů drží laťku WCAG 2.5.8 (24). */
+  body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
 }

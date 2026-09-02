@@ -119,6 +119,21 @@
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
   }
 
+  /* ČELO JE JEDEN KUS (opravář, kolo 2; nález 12 kritiků). Poplach,
+     trojice čísel, cesty, mřížka roku a seznam Waiting byly samostatné
+     řady mřížky a každou z nich natáhl bok vedle ní: sonda 1440, díry
+     157 (poplach a trojice), 124 (cesty a rok), 125 (popisek a seznam);
+     1920 157 a 51. Obal přes čtyři řady (čtyři boky) drží ČELO
+     souvislé a boky se skládají do vlastní dráhy vedle něj. Trojice
+     čísel tím stojí v ČELE (733 na 1440, 622 na 1920), ne přes celou
+     desku; pravidlo .cisla výš zůstává pro obrazovku bez obalu
+     a v sestavě už nic nevybírá. Datum nad obalem zůstává první
+     popisek přes celou desku (app.css, .lbl:first-child). */
+  .s-prehled .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-prehled > .stage > .celo-tok { grid-row: span 4; }
+  }
+
   /* RYCHLÉ CESTY. Čtyři dlaždice v jedné řádce, na úzkém dvakrát
      dvě. Dlaždice je sklo jako karta (třída .material nese recept
      v etalonu), výška 64 bodů dává ikoně i popisku vzduch a drží
@@ -321,6 +336,8 @@
            Prázdné a skryté i ve statickém opisu, a je to podmínka, ne
            úklid: cokoli by tu stálo, projde do sestavené appky a bude
            tam ležet jako poplach, který se nikdy nestal. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="q-alert varovani mt2" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
@@ -461,6 +478,7 @@
           <span class="akce"><span class="pocet" data-p="github">0</span></span>
         </button>
 
+      </div>
       </div>
 
       <!-- ============================================================

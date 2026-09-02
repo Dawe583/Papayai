@@ -351,6 +351,16 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klienti .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* HLAVIČKA PŘES CELOU DESKU (opravář, kolo 2; nález 12 kritiků).
+     Řádek Clients stál v první řadě mřížky a vedle něj dosedl první
+     bok, takže řadu měřil bok: sonda 1440 díra 94 bodů mezi hlavičkou
+     a kartotékou, 1920 166. Hlavička bere obě dráhy jako popisek
+     "kde jsem" (app.css, .lbl:first-child) a boky začínají pod
+     krabicí, kam podle komentáře výš patří. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-klienti > .stage > .head-line:first-child { grid-column: 1 / -1; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-klienti">

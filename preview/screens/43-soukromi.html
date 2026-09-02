@@ -112,6 +112,18 @@
      mrtvá, tam plocha mřížka není. */
   .s-soukromi .deska-bok { grid-row: span 4; }
 
+  /* ČELO NAD ODDÍLY JE JEDEN KUS (opravář, kolo 2; nález 12 kritiků).
+     Hlavička, nadpis, datum a úvod byly čtyři řady mřížky a první
+     z nich měřila tolik, co bok In short vedle ní: sonda 1440 i 1920,
+     mezi hlavičkou (Privacy) a nadpisem 229 bodů prázdna. Obal je jeden
+     kus přes čtyři řady, tedy přes tolik, kolik jich bere bok, a oddíly
+     pod ním se skládají dál po řadách jako dřív. Na telefonu je obal
+     svislý flex, aby propustil protažení (viz 12-hledani.html). */
+  .s-soukromi .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-soukromi > .stage > .celo-tok { grid-row: span 4; }
+  }
+
   /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
      nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
      sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
@@ -130,6 +142,8 @@
       <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
            a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne
            cíle: tak to má 22-data.html i 33-pripojeni.html. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="head-line mt3">
         <button class="back" data-back>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -150,6 +164,7 @@
         app draws them, it does not keep them. This page says what leaves the
         device, what stays behind, how long it is kept and how to have it
         deleted.</div>
+      </div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane

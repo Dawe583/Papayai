@@ -91,7 +91,19 @@
      (build.py, psane_sloty) a druhý klíč na obal se sem vymyslet nedá.
      Prohlížeč bez :has() blok neschová a zůstane mu dnešních 32, tedy
      táž obrazovka jako dosud, ne rozbitá. */
-  .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
+  .s-nabidka .stage > .celo-tok > div:has(> [data-p="uprava"][hidden]) { display: none; }
+
+  /* ČELO JE JEDEN KUS (opravář, kolo 2; nález 12 kritiků). Hlava,
+     řádek vzhledu, řádek úpravy a mřížka modulů byly čtyři řady
+     mřížky desky a tři boky vedle nich každou natáhly: sonda 1440,
+     díry 191, 211 a 209, mřížka modulů začínala až na y 746,5;
+     1920 díra 205. Obal přes tři řady (tři boky) skládá ČELO
+     souvisle. Pravidla na .stage > .mods (app.css, u horní hrany
+     a přes celé ČELO) nesou i tvar .celo-tok > .mods. */
+  .s-nabidka .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-nabidka > .stage > .celo-tok { grid-row: span 3; }
+  }
 
   /* HLAVA SKUPINY MODULY. Rozcestník má od 28. srpna čtyři skupiny
      (Moduly, In the dock, Waiting, Keys) a do té doby nesly popisek jen
@@ -623,6 +635,8 @@
            představovat: přišel zpod medailonu a jeho obsah je jeho popisek.
            Nadpis NABÍDKA nad seznamem plným jmen říkal totéž dvakrát.
            V úpravě už hlavička smysl má, nese jméno stavu a cestu z něj. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="hstack between mt3" data-p="hlavicka" hidden>
         <span class="lbl" data-p="rezim">Editing the menu</span>
         <button class="lbl tuk" data-akce="hotovo">Done</button>
@@ -890,6 +904,7 @@
            na celé obrazovce, ne na jednom tlačítku. -->
       <div class="nabRada">
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
+      </div>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
