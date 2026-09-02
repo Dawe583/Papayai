@@ -2815,6 +2815,62 @@ async function prazdnaAppka(b) {
       Object.keys(KNIHOVNA_VYJIMKY).length + ' vyňato s důvodem, všechny zkoušené mají přechod';
   });
 
+  /* NOVÉ RODINY DRUHÉ VLNY POD PRSTEM.
+
+     Zkouška o kus výš se ptá skupin vzorníku a bere z každé PRVNÍ
+     stisknutelný prvek, takže se u složené rodiny trefí do dítěte
+     (u sdílení do hlavního tlačítka, u voliče týmu do minus) a kořen
+     rodiny nikdy nezměří. Tahle zkouška jde po jménech ze zadání
+     druhé vlny a měří přesně ty prvky, které prst mačká.
+
+     MĚŘÍ SE scale A translate, NE JEN transform. Stisk se u těchhle
+     rodin píše do samostatných vlastností, protože tři z nich mají
+     transform obsazený vlastním pohybem (kus sdílení translateX -8,
+     dlaždice reflektoru náklon matrix3d, karta stohu složení stohu)
+     a zápis do transform by jim ho přepsal. Kdo by stisk vrátil do
+     transform, tuhle zkoušku tím neshodí, a proto se čte i on.
+
+     NAMĚŘENO PŘED OPRAVOU: z pětadvaceti nových rodin mělo pod prstem
+     odpověď sedm, v kůži Surface jen čtyři. Po opravě (pohyb.css,
+     oddíl STISK NOVÝCH RODIN DRUHÉ VLNY) odpovídá čtyřiadvacet. */
+  await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
+  await p.waitForTimeout(320);
+  await zkus('nové rodiny mají v obou kůžích nenulový přechod při stisku', () => {
+    const RODINY = [
+      ['q-preklop', '.q-preklop'],
+      ['q-stoh', '.q-stoh'],
+      ['q-sdileni', '.q-sdileni-hlavni'],
+      ['q-nastroje', '.q-nastroje-kus'],
+      ['q-tym-volic', '.q-tym-volic [data-krok]'],
+      ['q-ucet', '.q-ucet-spoust']
+    ];
+    const potize = [];
+    let merenych = 0;
+    ['sklo', 'plochy'].forEach(povrch => {
+      document.body.classList.toggle('plochy', povrch === 'plochy');
+      RODINY.forEach(([jmeno, sel]) => {
+        const el = document.querySelector('.s-knihovna ' + sel);
+        if (!el) { potize.push(povrch + ' ' + jmeno + ' ve vzorníku není'); return; }
+        const s = getComputedStyle(el);
+        const vlastnosti = s.transitionProperty.split(',').map(x => x.trim());
+        const doby = s.transitionDuration.split(',').map(x => parseFloat(x));
+        // Doba se páruje s vlastností po indexu; hledá se nenulová doba
+        // u té vlastnosti, do které se stisk doopravdy píše.
+        const nese = ['scale', 'translate', 'transform', 'all'];
+        const ma = vlastnosti.some((v, i) => nese.indexOf(v) >= 0 && doby[i % doby.length] > 0);
+        if (!ma) {
+          potize.push(povrch + ' ' + jmeno + ' (' + s.transitionProperty + ', ' +
+            s.transitionDuration + ')');
+        }
+        merenych++;
+      });
+    });
+    document.body.classList.remove('plochy');
+    if (potize.length) throw new Error(potize.length + ' rodin bez přechodu stisku: ' +
+      potize.join('; '));
+    return merenych + ' měření (6 rodin krát 2 kůže), všechny mají nenulový přechod';
+  });
+
   await p.evaluate(() => {
     document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

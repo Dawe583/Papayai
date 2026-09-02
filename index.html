@@ -5058,7 +5058,7 @@ body.plochy .q-naseptavac-pata {
 --graf-r: 2px;
 --mrizka-bunka: 11px;
   --mrizka-mezera: 3px;
-  --mrizka-popisek: 9px;
+--mrizka-popisek: 12px;
 }
 :root, .skin-den {
   --mrizka-0: var(--plocha-3);  
@@ -5330,7 +5330,7 @@ transition: opacity 0.12s var(--ease-out), transform 0.16s var(--ease-out);
   position: absolute;
   left: 0;
   bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  font-size: 9px;
+  font-size: var(--t6);
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -5377,7 +5377,7 @@ transition: opacity 0.12s var(--ease-out), transform 0.16s var(--ease-out);
 .kresba .dilek {
   fill: var(--ink-3);
   font-family: inherit;
-  font-size: 9px;
+  font-size: var(--t6);
   letter-spacing: 0.1em;
 }
 .kresba .popisek {
@@ -5420,7 +5420,7 @@ transition: opacity 0.12s var(--ease-out), transform 0.16s var(--ease-out);
 .kresba .stred-cifra {
   fill: var(--ink);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--t4);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -5684,13 +5684,13 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
 .kresba.trychtyr .hodnota {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: var(--t6);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .kresba.trychtyr .procento {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 .kresba.trychtyr .segment {
@@ -5983,7 +5983,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba .pasmo.srafy { fill: url(#kresba-srafy); opacity: 1; }
 .kresba .pasmo-hrana { stroke: var(--ink); opacity: 0.35; stroke-dasharray: 4 4; }
 .kresba .pasmo-svorka { fill: var(--ink); opacity: 0.5; }
-.kresba .pasmo-popisek { fill: var(--akcent); font-size: 9px; font-weight: 500; }
+.kresba .pasmo-popisek { fill: var(--akcent); font-size: var(--t6); font-weight: 500; }
 .kresba .srafa { stroke: var(--ink); opacity: 0.17; stroke-width: 1.5; }
 .kresba .rastr { opacity: 0.5; }
 .kresba .rastr-tecka { fill: var(--ink); opacity: 0.12; }
@@ -5997,7 +5997,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba .vyber-linka { stroke: var(--graf-vyber-linka); stroke-dasharray: 3 3; }
 .kresba .osa-y {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 .kresba .popisek, .graf .bars .bar span.pop {
@@ -6224,16 +6224,16 @@ body.plochy .kresba text { text-shadow: none !important; }
   position: absolute;
   right: -4px;
   top: -4px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
+min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--ink);
   color: var(--plocha-1);
-  font-size: 11px;
+  font-size: var(--t6);
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
@@ -6270,7 +6270,7 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.hustota .oddelovac { stroke: var(--rule-d); stroke-width: 1; }
 .kresba.hustota .ctvrtleti-popisek {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 .kresba.bez-prichodu .cara,
@@ -6705,8 +6705,9 @@ body.plochy .q-stoh-obraz {
 .q-kolotoc-hlava {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--s2);
 }
+.q-kolotoc-hlava .q-kolotoc-sipka:last-child { margin-right: 6px; }
 .q-kolotoc-hlava h3 {
   margin: 0;
   flex: 1;
@@ -7090,6 +7091,7 @@ body.plochy .q-ucet-nabidka {
 }
 .q-sdileni-kus {
   position: relative;
+flex: 0 0 40px;
   width: 40px;
   height: 40px;
   display: grid;
@@ -7255,6 +7257,21 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   color: var(--ink-3);
 }
 .q-tym-volic .q-btn[disabled] { opacity: 0.38; }
+.q-tym-volic [data-krok] {
+  position: relative;
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+.q-tym-volic [data-krok]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
 body.plochy .q-tym-volic-pocet {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;

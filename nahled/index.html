@@ -12452,8 +12452,34 @@ body.plochy .q-naseptavac-pata {
      potřebuje čísla, ne tokeny. Kdo mění jedno, ať mění obojí. */
   --mrizka-bunka: 11px;
   --mrizka-mezera: 3px;
-  --mrizka-popisek: 9px;
+  /* 2. září, opravář: 12, ne 9. Doktrína drží T6 na 12 bodech a nic
+     pod tím (docs/03-design.md). Devítka byla jediný text appky pod
+     laťkou a v kůži Surface ji už jedno kolo zvedlo na 12
+     (etalon.css, oddíl OPRAVÁŘ KOLO 2), takže tytéž popisky měřily
+     ve skle 9 a naplocho 12: o velikosti písma rozhodoval materiál,
+     což vkus V a doktrína zakazují (kůže mění barvu, ne sazbu).
+     Naměřeno na Přehledu 1440: 16 textů, Mon, Wed, Fri a třináct
+     zkratek měsíců. Pruh na popisky dnů má 26 bodů (05-graf.js,
+     MRIZKA.vlevo) a nejširší Wed měří na 12 bodech s prostrkáním
+     minus 0,02em 25,3 bodu, tedy se do pruhu vejde s rezervou
+     0,7 bodu; proto k velikosti patří i to prostrkání. */
+  --mrizka-popisek: 12px;
 }
+
+/* ============================================================
+   SAZBA UVNITŘ KRESEB, 2. ZÁŘÍ, OPRAVÁŘ
+
+   Doktrína drží stupnici 60/48/24/20/16/14/12 a nic pod 12 body
+   (docs/03-design.md). Kresby ji do dneška nedržely: naměřeno
+   computed font-size nad sestavenou appkou na 402, trychtýř
+   procenta 9 bodů (10 výskytů) a hodnoty 11 (10 výskytů), svislá
+   osa 9 (9 výskytů), popisek pásma 9, dílek stupnice 9, střed
+   prstence 17, popisek mřížky 9 ve skle. Deset z těch stupňů na
+   stupnici vůbec neleží a na telefonu je to prach, ne popisek.
+   Všechny jdou na --t6 (12) a střed prstence na --t4 (16), tedy
+   na nejbližší stupeň stupnice; kde se 12 bodů nevejde, se popisek
+   podle plánu VYNECHÁ a hodnotu nese bublina, nezmenšuje se.
+   ============================================================ */
 
 /* ============================================================
    STUPNICE SYTOSTI MŘÍŽKY
@@ -13087,7 +13113,7 @@ body.plochy .q-naseptavac-pata {
   position: absolute;
   left: 0;
   bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  font-size: 9px;
+  font-size: var(--t6);
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -13189,7 +13215,7 @@ body.plochy .q-naseptavac-pata {
 .kresba .dilek {
   fill: var(--ink-3);
   font-family: inherit;
-  font-size: 9px;
+  font-size: var(--t6);
   letter-spacing: 0.1em;
 }
 .kresba .popisek {
@@ -13266,7 +13292,7 @@ body.plochy .q-naseptavac-pata {
 .kresba .stred-cifra {
   fill: var(--ink);
   font-family: inherit;
-  font-size: 17px;
+  font-size: var(--t4);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -13771,13 +13797,13 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
 .kresba.trychtyr .hodnota {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: var(--t6);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .kresba.trychtyr .procento {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 /* Příchod jede na VNITŘNÍ skupině; posun drží vnější (kresby.js,
@@ -14171,7 +14197,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba .pasmo.srafy { fill: url(#kresba-srafy); opacity: 1; }
 .kresba .pasmo-hrana { stroke: var(--ink); opacity: 0.35; stroke-dasharray: 4 4; }
 .kresba .pasmo-svorka { fill: var(--ink); opacity: 0.5; }
-.kresba .pasmo-popisek { fill: var(--akcent); font-size: 9px; font-weight: 500; }
+.kresba .pasmo-popisek { fill: var(--akcent); font-size: var(--t6); font-weight: 500; }
 .kresba .srafa { stroke: var(--ink); opacity: 0.17; stroke-width: 1.5; }
 .kresba .rastr { opacity: 0.5; }
 .kresba .rastr-tecka { fill: var(--ink); opacity: 0.12; }
@@ -14194,7 +14220,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    nad sebou zarovnají na cifru. */
 .kresba .osa-y {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 /* Blednutí popisků kolem pilulky (bklit x-axis.tsx tickerHalfWidth
@@ -14525,16 +14551,21 @@ body.plochy .kresba text { text-shadow: none !important; }
   position: absolute;
   right: -4px;
   top: -4px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
+  /* 18 na 18, ne 16: text odznaku jde z 11 na --t6 (12), tedy na
+     nejnižší stupeň stupnice doktríny, a dvanáctibodová číslice
+     potřebuje řádkový box aspoň 15 bodů. Rádius se drží na polovině
+     výšky, aby odznak zůstal kruh (zámek rádiusů vkus V1 kruh
+     nepočítá). */
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--ink);
   color: var(--plocha-1);
-  font-size: 11px;
+  font-size: var(--t6);
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
@@ -14585,7 +14616,7 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.hustota .oddelovac { stroke: var(--rule-d); stroke-width: 1; }
 .kresba.hustota .ctvrtleti-popisek {
   fill: var(--ink-3);
-  font-size: 9px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 
@@ -15267,11 +15298,23 @@ body.plochy .q-stoh-obraz {
    (změřeno na 402 na 874, vzornik scrollWidth 464 v clientWidth 338).
    Se stropem min(496, 100 %) je přetečení 0 a pás dál roluje. */
 .q-kolotoc { display: block; min-width: 0; max-width: 100%; }
+/* MEZERA s2, NE s1, A ŠEST BODŮ ZA POSLEDNÍ ŠIPKOU.
+
+   2. září, opravář, nález stavitele obrazovek zakázek. Šipka se kreslí
+   28 bodů (s obrysem 32) a cíl dotyku jí dělá ::after o 44 bodech.
+   Při mezeře --s1 (8) jsou středy dvou sousedních šipek jen 40 bodů
+   od sebe, takže pravý cíl ukousne osm bodů z levého; vkus H2 žádá
+   cíle bez překryvu. S mezerou --s2 (16) jsou středy 48 bodů od sebe
+   a cíle se nedotknou. Poslední šipce navíc ořezával overflow-x
+   plochy pravých šest bodů cíle, proto margin-right 6. Brána
+   preview/projdi.js to měřila jako "klienti tlačítko knihovny box
+   32x44, prstem jen 40 na 44 bodů" a "38 na 44". */
 .q-kolotoc-hlava {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--s2);
 }
+.q-kolotoc-hlava .q-kolotoc-sipka:last-child { margin-right: 6px; }
 .q-kolotoc-hlava h3 {
   margin: 0;
   flex: 1;
@@ -15747,6 +15790,11 @@ body.plochy .q-ucet-nabidka {
 }
 .q-sdileni-kus {
   position: relative;
+  /* flex-shrink 0 je povinné, ne kosmetika: zavřená řada má šířku
+     nula (viz oddíl ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU) a pružné dítě
+     by se v ní smrsklo. Naměřeno bez téhle deklarace: kus 18 na 40
+     místo 40 na 40, tedy i cíl dotyku o 22 bodů užší. */
+  flex: 0 0 40px;
   width: 40px;
   height: 40px;
   display: grid;
@@ -15965,6 +16013,33 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   color: var(--ink-3);
 }
 .q-tym-volic .q-btn[disabled] { opacity: 0.38; }
+/* MINUS A PLUS JSOU 36 BODŮ, NE 64.
+
+   2. září, opravář, nález stavitele obrazovek zakázek. Tlačítka nesou
+   v plánu i v katalogu třídy q-btn obrys ikona, jenže na .q-btn.ikona
+   není v knihovna.css ani v kokonut.css jediné pravidlo, takže si
+   tlačítko nechalo min-width 64 z .q-btn a kreslilo se 64 na 44 místo
+   plánovaných 36 s cílem 44. Naměřeno na Rozdělovníku i v katalogu,
+   402 i 1440, obě kůže: 64 na 44.
+
+   Cíl dotyku drží ::after, ne rozměr: mezera --s2 (16) mezi tlačítkem
+   a číslem širokým 40 dá středy 36 + 16 + 40 od sebe, takže se dva
+   cíle po 44 nepřekryjí (vkus H2). */
+.q-tym-volic [data-krok] {
+  position: relative;
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+.q-tym-volic [data-krok]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
 body.plochy .q-tym-volic-pocet {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;

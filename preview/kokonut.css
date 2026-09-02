@@ -667,11 +667,23 @@ body.plochy .q-stoh-obraz {
    (změřeno na 402 na 874, vzornik scrollWidth 464 v clientWidth 338).
    Se stropem min(496, 100 %) je přetečení 0 a pás dál roluje. */
 .q-kolotoc { display: block; min-width: 0; max-width: 100%; }
+/* MEZERA s2, NE s1, A ŠEST BODŮ ZA POSLEDNÍ ŠIPKOU.
+
+   2. září, opravář, nález stavitele obrazovek zakázek. Šipka se kreslí
+   28 bodů (s obrysem 32) a cíl dotyku jí dělá ::after o 44 bodech.
+   Při mezeře --s1 (8) jsou středy dvou sousedních šipek jen 40 bodů
+   od sebe, takže pravý cíl ukousne osm bodů z levého; vkus H2 žádá
+   cíle bez překryvu. S mezerou --s2 (16) jsou středy 48 bodů od sebe
+   a cíle se nedotknou. Poslední šipce navíc ořezával overflow-x
+   plochy pravých šest bodů cíle, proto margin-right 6. Brána
+   preview/projdi.js to měřila jako "klienti tlačítko knihovny box
+   32x44, prstem jen 40 na 44 bodů" a "38 na 44". */
 .q-kolotoc-hlava {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--s2);
 }
+.q-kolotoc-hlava .q-kolotoc-sipka:last-child { margin-right: 6px; }
 .q-kolotoc-hlava h3 {
   margin: 0;
   flex: 1;
@@ -1147,6 +1159,11 @@ body.plochy .q-ucet-nabidka {
 }
 .q-sdileni-kus {
   position: relative;
+  /* flex-shrink 0 je povinné, ne kosmetika: zavřená řada má šířku
+     nula (viz oddíl ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU) a pružné dítě
+     by se v ní smrsklo. Naměřeno bez téhle deklarace: kus 18 na 40
+     místo 40 na 40, tedy i cíl dotyku o 22 bodů užší. */
+  flex: 0 0 40px;
   width: 40px;
   height: 40px;
   display: grid;
@@ -1365,6 +1382,33 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   color: var(--ink-3);
 }
 .q-tym-volic .q-btn[disabled] { opacity: 0.38; }
+/* MINUS A PLUS JSOU 36 BODŮ, NE 64.
+
+   2. září, opravář, nález stavitele obrazovek zakázek. Tlačítka nesou
+   v plánu i v katalogu třídy q-btn obrys ikona, jenže na .q-btn.ikona
+   není v knihovna.css ani v kokonut.css jediné pravidlo, takže si
+   tlačítko nechalo min-width 64 z .q-btn a kreslilo se 64 na 44 místo
+   plánovaných 36 s cílem 44. Naměřeno na Rozdělovníku i v katalogu,
+   402 i 1440, obě kůže: 64 na 44.
+
+   Cíl dotyku drží ::after, ne rozměr: mezera --s2 (16) mezi tlačítkem
+   a číslem širokým 40 dá středy 36 + 16 + 40 od sebe, takže se dva
+   cíle po 44 nepřekryjí (vkus H2). */
+.q-tym-volic [data-krok] {
+  position: relative;
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+.q-tym-volic [data-krok]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
 body.plochy .q-tym-volic-pocet {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
