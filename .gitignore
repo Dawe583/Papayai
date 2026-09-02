@@ -48,3 +48,4 @@ DerivedData/
 # spoléhat DAJÍ, jsou pojmenované bez podtržítka a v repozitáři JSOU
 # (check.js, projdi.js, stul.js, shoda.js).
 preview/_*.js
+preview/_*.html
