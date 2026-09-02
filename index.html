@@ -30080,7 +30080,8 @@ vstup.addEventListener('input', function () { srovnej(); stav(); });
     });
 var volic = el.querySelector('.q-psaci-pole-volic');
     if (volic) {
-      var cil = document.querySelector(volic.getAttribute('data-otevre') || '');
+var sel = volic.getAttribute('data-otevre');
+      var cil = sel ? document.querySelector(sel) : null;
       if (cil) {
         cil.addEventListener('click', function (e) {
           var polozka = e.target.closest ? e.target.closest('[data-kdo]') : null;

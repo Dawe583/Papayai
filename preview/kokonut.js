@@ -147,7 +147,13 @@
        přes data-otevre; tady se jen zapíše, kdo byl vybrán. */
     var volic = el.querySelector('.q-psaci-pole-volic');
     if (volic) {
-      var cil = document.querySelector(volic.getAttribute('data-otevre') || '');
+      /* STRÁŽ PRÁZDNÉHO SELEKTORU. Prázdný řetězec není platný selektor:
+         document.querySelector('') hodí SyntaxError, obal té rodiny ho
+         spolkne i se zbytkem navěšování, takže volič bez data-otevre
+         (knihovna.html, ukázka bez nabídky) tiše rozbil celé psací pole
+         pod sebou. Naměřeno: 1 výskyt, po opravě 0. */
+      var sel = volic.getAttribute('data-otevre');
+      var cil = sel ? document.querySelector(sel) : null;
       if (cil) {
         cil.addEventListener('click', function (e) {
           var polozka = e.target.closest ? e.target.closest('[data-kdo]') : null;
