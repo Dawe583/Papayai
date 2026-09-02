@@ -143,6 +143,37 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   padding-right: calc(var(--pad-x) + var(--sa-r));
 }
 
+/* ============================================================
+   PAPRSKY POD ZEMÍ KŮŽE SKLA. canvas.q-zem-paprsky (vlna 15)
+
+   Zdroj: Kokonut UI beams-background.tsx, verze 1.0.0 (pruhy světla
+   za sklem, canvas s rozostřením; vrstva backdrop-blur 50 se
+   nepřebírá, vkus S5 a M1: rozostření jen na pevných lištách, sklo
+   lišty a palety má nad paprsky co lámat). Plátno sází build.py jako
+   první dítě .screen (paprsky()), kreslí ho preview/kokonut.js.
+
+   Leží POD obsahem, ne nad ním: .screen má isolation: isolate
+   (etalon.css, body.app .screen), takže z-index -1 tu znamená nad
+   výplní obrazovky a pod každým dítětem v toku, tedy pod .stage
+   i lištou. Bez skriptu je plátno hidden a display none, aby brány
+   kompozice a mezer (které canvas počítají mezi kresby) měřily
+   dnešní čísla; v kůži Surface je zhasnuté vždy: zem tam nese jeden
+   kužel světla a zrno (etalon.css --sk-zem-lesk) a dvanáct pohyblivých
+   pruhů by z jednoho světla udělalo dvanáct. Krytí drží data-kryti
+   (0,10 všude, 0,14 na Přihlášení), měřeno v kokonut.js proti
+   nejtmavšímu bodu, viz build.py paprsky().
+   ============================================================ */
+.app .q-zem-paprsky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.app .q-zem-paprsky[hidden],
+body.plochy .q-zem-paprsky { display: none; }
+
 /* Rytá čára vedená přes celou desku končí u hrany displeje, ne u okraje
    obsahu. Když okraj o bezpečnou zónu naroste, musí o tutéž zónu
    narůst i záporný okraj čáry, jinak by čára v krajině skončila
@@ -395,6 +426,38 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   z-index: 45;
   padding-bottom: calc(24px + var(--sa-b));
 }
+
+/* ============================================================
+   ZÁVĚS PLACHTY. #zaves (build.py ZAVES, app.js plachta a zavriPlochu)
+
+   Vrstva pod deskou plachty (z-index 44 pod 45), přes celou obrazovku,
+   bez doteku (pointer-events none: tažení dolů a Escape zavírají
+   plachtu dál, klepnutí vedle ní nic). Ve skle zůstává průhledná:
+   snímky kontrastu obrazovek pod plachtou se měří v dnešních číslech
+   a sklo své ztlumení řeší rozostřením desky. V kůži Surface (nález 9
+   kritiků, stůl 1440: plachta 640 x 370 ležela přes ČELO i boky bez
+   ztlumení) je to břidlice #111827 s krytím 0,24 ve Dni (nad zemí
+   #e4e7ec dává rgb(177,181,189); potlačená tuš --ink-3 0,66 na ní
+   měří 5,25:1, tedy text pod závěsem zůstává nad laťkou 4,5:1)
+   a čerň 0,40 v Noci (rgb(13,14,16), --ink-3 bílá 0,6 na ní 7,26:1).
+   Příchod 225 ms s plachtou, odchod 150 ms jen krytím (vkus P4:
+   odchod kratší, jen opacity; motion.dev AnimatePresence exit).
+   ============================================================ */
+.zaves {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(17, 24, 39, 0.24);
+  transition: opacity 0.15s var(--ease-out, ease);
+}
+body.plochy .zaves.on {
+  opacity: 1;
+  transition-duration: var(--t-prichod, 0.225s);
+}
+body.plochy.skin-noc .zaves,
+body.plochy .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
 .plocha .stage {
   display: flex;
   flex-direction: column;
@@ -816,6 +879,132 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     align-items: stretch;
     gap: 2px;
   }
+
+  /* ===== PATA BOKU: ŘÁDEK COMMAND A ŘÁDEK ÚČTU (vlna 15) =====
+     Oba kreslí app.js (radekPovelu, radekUctu). Jsou to ovladače, ne
+     položky seznamu, tak mají 44 bodů (vkus H2: zásah 40 az 44), kdežto
+     řádky modulů 30 s roztečí 32 (jejich zásah zůstává nálezem 7 první
+     vlny, viz hlášení). Odsazení zleva 24 a mezera 14 jsou tytéž jako
+     u řádku modulu, aby značka stála na jedné svislici (x 24 na 1440).
+
+     Command: Kokonut UI command-button.tsx 1.0.0 (ikona, text, zkratka
+     jako klávesa vpravo). Obrys --rule-d z knihovna.css .q-btn.obrys
+     zůstává, popisek je T6 jako u řádků modulů, klávesa q-klavesa
+     (knihovna.css) s margin-left auto. Lesk při najetí sází knihovna
+     jen ve skle a jen pod hover: hover; tady se nic nehýbe.
+
+     Účet: Kokonut UI profile-dropdown.tsx (jméno, e-mail, podobizna
+     v prstenci, čárka). Spoušť je q-karta na jeden stupeň (--e-1 ve
+     skle z knihovna.css), výplň řádku 6 a 10, aby 44 bodů drželo
+     podobiznu 32 s prstencem 2 body (outline, ne stín: elevace.js
+     počítá recepty, vkus S3 jeden akcent). Nabídka se otevírá NAHORU
+     (bottom 100 %), protože řádek stojí na dně boku a lišta je
+     rolovací schránka (overflow-y auto), takže cokoli pod hranou by
+     se uřízlo; šířka řádku 180 (228 lišty bez výplně 24 a 24) drží
+     nejmenší šířku nabídky 180 z knihovna.css. Písmo, ořez a
+     text-wrap podle vkusu T2, T8: jméno i adresa v jedné řádce
+     s trojtečkou, nikdy zalomené. ===== */
+  .app .dock .bok-povel {
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 10px 0 23px;
+    margin-top: 2px;
+    text-align: left;
+  }
+  .app .dock .bok-povel > svg {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .app .dock .bok-povel .nm {
+    min-width: 0;
+    font-size: var(--t6);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .dock .bok-povel .q-klavesa {
+    margin-left: auto;
+    padding: 1px 6px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    white-space: nowrap;
+  }
+  .app .dock .q-ucet {
+    position: relative;
+    margin-top: 2px;
+  }
+  .app .dock .q-ucet-spoust.q-karta {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px 6px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--r-m);
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .app .dock .q-ucet-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+  .app .dock .q-ucet-text b,
+  .app .dock .q-ucet-mail {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+  .app .dock .q-ucet-podobizna {
+    width: 32px;
+    height: 32px;
+    font-size: var(--t6);
+    outline: 2px solid var(--akcent);
+    outline-offset: 1px;
+  }
+  .app .dock .q-ucet-carka {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transform-origin: center;
+    transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), stroke var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  .app .dock .q-ucet-spoust[aria-expanded="true"] .q-ucet-carka {
+    stroke: var(--akcent);
+    transform: scale(1.1);
+  }
+  .app .dock .q-ucet-nabidka {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + var(--s1));
+    z-index: 6;
+    min-width: 0;
+    transform-origin: bottom center;
+  }
+  .app .dock .q-ucet-nabidka .q-nabidka-polozka { min-height: 40px; }
+  .app .dock .q-ucet-odhlasit { color: var(--pozor-tich-tuz); }
   /* Řádek Record se drží, ne mačká, takže pod prstem zůstává zamáčknutý
      tak dlouho, jak dlouho se drží. Je to totéž znamení, jaké mělo
      podržení medailonu, jen na rytině: hloub a o odstín světlejší. */
@@ -1777,4 +1966,73 @@ body.app.plochy .stats .stat { background-color: transparent; }
      1110 proti 840 bodům obsahu lišty na 900, pata Record, Skin, Menu
      by sjela pod okno; 30 bodů drží laťku WCAG 2.5.8 (24). */
   body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
+}
+
+/* ============================================================
+   VLNA 15 (2. ZÁŘÍ 2026): RÁM POD NOVÉ RODINY, OBĚ KŮŽE
+   ============================================================ */
+
+/* HLAVNÍ ČÍSLO SE SVINUJE Z LEVÉHO HORNÍHO ROHU. Při rolování seznamu
+   ho pohyb.css zmenší na 0,8 (scale z --svin, které píše app.js
+   rolovani(): min(1, scrollTop / 80); motion.dev scroll, Motion 12.23).
+   Měřítko ze středu by číslo posunulo o 10 procent šířky doprava
+   a nahoru, tedy pryč od svislice ČELA; z levého horního rohu zůstává
+   hrana textu na místě (x 288 na 1440 před i po). */
+.app .hero { transform-origin: left top; }
+
+/* PÁS KOLOTOČE MÁ VZDUCH NA VRH KARET. q-kolotoc-pas (Kokonut UI
+   carousel-cards.tsx 1.0.0, rodina q-kolotoc v kokonut.css). Pás je
+   rolovací schránka a ta řeže po hraně výplňového rámečku (CSS
+   Overflow 3), přesně jako .stage v oddílu VZDUCH KOLEM PLOCHY: kus
+   240 bodů s vrhem --sk-1 (dohoz 6) nebo --e-1 by měl stín useknutý
+   na obou bocích i dole. 16 bodů výplně je 16 bodů místa pro stín;
+   záporný okraj do stran vrací hranu prvního kusu na svislici sloupce
+   (mezery.js měří tuš od hrany dráhy), nahoru a dolů zůstává, protože
+   tam nic nesousedí a s2 = 16 je krok stupnice. scroll-padding drží
+   snap na téže hraně. */
+.app .q-kolotoc-pas {
+  padding: 16px;
+  margin-inline: -16px;
+  scroll-padding-inline: 16px;
+}
+
+/* ŘÁDKY PATY BOKU V KŮŽI SURFACE. body.plochy, stůl od 900 px.
+   Oba řádky jsou ovladače, tedy stupeň 2 žebříku (--sk-2, plast
+   ovladače --sk-ovladac) s vlasovou linkou uvnitř receptu, s !important
+   kvůli ".plochy * { box-shadow: none !important }" v pohyb.css, váha
+   0,4,1 nad 0,3,1 knihovna.css (.q-btn.obrys tam stín nemá schválně,
+   je to textová akce; tady je to řádek lišty s klávesou, tedy předmět
+   jako Command Button z Kokonut UI). Najetí jen pod hover: hover:
+   lesk --sk-ovladac-najeti a zdvih o bod (pohyb.css, ovladače), stisk
+   vryp --sk-s a bod dolů jako u každého tlačítka kůže. Obrys knihovny
+   (--sk-hrana) jde pryč, hranu nese linka receptu. Nabídka účtu je
+   plovoucí chrome, tedy --sk-3 na --sk-plat jako lišta. */
+@media (min-width: 900px) {
+  body.plochy .dock .bok-povel,
+  body.plochy .dock .q-ucet-spoust.q-karta {
+    border-color: transparent;
+    background-color: var(--panel-a);
+    background-image: var(--sk-ovladac);
+    box-shadow: var(--sk-2) !important;
+    transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
+                box-shadow var(--t-stisk, 0.08s) var(--ease-inout, ease),
+                background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  body.plochy .dock .bok-povel:is(.stisk, :active),
+  body.plochy .dock .q-ucet-spoust:is(.stisk, :active) {
+    background-image: var(--sk-ovladac-najeti);
+    box-shadow: var(--sk-s) !important;
+    transform: translateY(1px);
+  }
+  body.plochy .dock .q-ucet-nabidka {
+    background-color: var(--panel-a);
+    background-image: var(--sk-plat);
+    box-shadow: var(--sk-3) !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body.plochy .dock .bok-povel:hover,
+    body.plochy .dock .q-ucet-spoust:hover {
+      background-image: var(--sk-ovladac-najeti);
+    }
+  }
 }

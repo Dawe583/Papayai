@@ -3925,6 +3925,46 @@ body.plochy .skupina { background: var(--panel-a); }
     width 0.07s var(--ease),
     height 0.14s var(--ease) 0.07s;
 }
+/* HÁČEK JAKO KRESLENÁ CESTA (vlna 15). Zdroj: motion.dev/docs/svg,
+   pathLength="1" (Motion 12.23): cesta s jednotkovou délkou má vždy
+   dasharray 1 a dashoffset 1 az 0, takže se kreslí bez měření
+   getTotalLength a bez --delka. Značku sází obrazovka do políčka:
+   <svg class="hacek" viewBox="0 0 12 12" aria-hidden="true">
+   <path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg>; políčko
+   má 15 bodů, viewBox 12 se roztáhne přes celé. Tah 1,7 v barvě
+   --page je týž jako u dvou ramen ::after výš (stejná tloušťka,
+   stejná tuš, změřeno: obojí kreslí háček 9 x 6 bodů). Odškrtnutí
+   dokreslí cestu za 0,2 s na --snap (západka bez doznění), odškrtnutí
+   zpět ji stáhne za 0,1 s (odchod kratší, vkus P4). Rohový háček
+   z ::after ZŮSTÁVÁ jako záloha pro políčko, ve kterém svg není
+   (fragmenty ho sázejí po obrazovkách, obr-zakazky a obr-system);
+   kde svg je, ::after se schová, aby se nekreslily dva háčky přes
+   sebe. Kreslení řídí i pohyb.css (oddíl háčku), tady je značka
+   a klidový stav, aby políčko fungovalo i bez něj. Třída done je
+   dnešní stav odškrtnutí (.chk.done), on je jméno z plánu vlny 15;
+   drží se obě. */
+.chk .box .hacek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--page);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.chk .box .hacek path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.1s var(--ease);
+}
+.chk:is(.done, .on) .box .hacek path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.2s var(--snap, var(--ease));
+}
+.chk .box:has(.hacek)::after { display: none; }
 .chk.done span { color: var(--ink-3); }
 /* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
    Platí i pro odškrtnutý: razítko jde taky zatlačit. */
@@ -5759,6 +5799,29 @@ body.plochy {
   --sk-hrana: rgba(17, 24, 39, 0.5);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
 
+  /* DRÁHA KRESBY DAT V PLASTU (vlna 15, bklit gauge-chart.tsx a
+     progress-ring, @bklitui/ui 0.0.0; kresby.js K2.budik a K2.prstence
+     přes token --graf-draha, grafy.css body.plochy --graf-draha:
+     var(--sk-plocha-tmava)). Zoubky budíku a dráha prstence, které
+     ještě nejsou vyplněné, leží na kartě --sk-plocha (#ffffff az
+     #eff1f5); potřebují být o stupeň tmavší než karta, ale světlejší
+     než tuš, tedy vryp bez stínu. Změřeno (WCAG, vzorec check.js):
+
+       #dfe3e9 proti #ffffff       1,29:1    proti #eff1f5   1,14:1
+       #dfe3e9 proti zemi #e4e7ec  1,04:1
+       akcent #1565c0 (aktivní zoubek) proti #dfe3e9   4,46:1
+
+     HRANICI 3:1 (WCAG 1.4.11 pro ovládací prvky a stavové kresby)
+     výplň sama nést nemůže a nemá: token o 3:1 proti kartě by byl
+     #a0a7b3, tedy tmavší než potlačená tuš, a prázdný zoubek by
+     vypadal jako plný. Hranici nese vlasová linka --sk-hrana
+     (0,5 břidlice) kreslená NA dráze: nad #dfe3e9 dává rgb(120,126,136),
+     tedy 4,11:1 proti bílému vršku karty, 3,63:1 proti jejímu spodku
+     #eff1f5 a 3,19:1 proti dráze samé, všechno nad 3:1. Linka --rule-d
+     (0,12) na téže dráze měří jen 1,63:1 a 1,45:1, takže pro zoubky
+     nestačí; kresby.js má u budíku brát --sk-hrana, viz hlášení. */
+  --sk-plocha-tmava: #dfe3e9;
+
   /* PŘEPSANÉ TOKENY APPKY. Mění se povrch, ne role. Každý token si
      nechává svůj význam ze žebříku ploch (plocha 1 nejvýš, 4 nejníž),
      jen dostane hodnotu z bílého materiálu. Tuš, akcent, stavové barvy
@@ -5974,6 +6037,15 @@ body.plochy .skin-noc {
      zvedlo nad laťku a zbytek režimu tím jen dostal zřetelnější lem. */
   --sk-hrana: rgba(255, 255, 255, 0.45);
   --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
+
+  /* Dráha kresby v Noci: o stupeň TMAVŠÍ než grafitová karta, protože
+     v Noci je vryp tmavý (světlo je dole). #1a1d22 proti vršku karty
+     #33373e 1,41:1, proti spodku #212429 1,09:1, proti zemi #15171b
+     1,06:1; aktivní zoubek akcent #90caf9 proti dráze 9,66:1. Linka
+     --sk-hrana (bílá 0,45) na dráze dává rgb(129,131,134): 3,13:1
+     proti vršku karty, 4,08:1 proti spodku, 4,43:1 proti dráze, tedy
+     tatáž rezerva nad 3:1 jako ve Dni. */
+  --sk-plocha-tmava: #1a1d22;
 
   --page: #15171b;
   --panel-a: #2a2d33;
@@ -7022,6 +7094,40 @@ body.plochy a.q-odkaz:not(.tichy) {
      jediný ovladač v kůži, o kterém myš nic neřekne. Tichý tón
      --dotek je táž vrstva, jakou má řádek seznamu. */
   body.plochy .q-btn.holy:not(:disabled):hover { background-color: var(--dotek); }
+}
+
+/* HLAVNÍ AKCENTOVÉ TLAČÍTKO JAKO TŘI VRSTVY (vlna 15). Zdroj: Kokonut
+   UI gradient-button.tsx 1.0.0, osm vrstev (rám z přechodu, bílá pod
+   ním, tři přechodové výplně, vnitřní svit inset 0 0 10px, text
+   s přechodem, vrstva najetí) sražených na tři, protože doktrína má
+   jeden akcent (vkus S3) a brána elevace počítá recepty:
+
+     1. rám 1 bod: vlasová linka inset 0 0 0 1px receptu --sk-2
+        (knihovna.css, body.plochy .q-btn.plny), žádná nová vrstva;
+     2. výplň: akcent #1565c0 s leskem přes barvu --sk-lesk-barva
+        (bílý pruh 14 bodů shora, zastínění 12 bodů zdola, obojí
+        v bodech, viz token);
+     3. svit: inset 0 0 10px --akcent-tmava (#0d47a1) na 0,2, ale jako
+        radial-gradient v background-image, NE box-shadow. Sedmý
+        recept v kůži by brána elevace.js napočítala jako recept mimo
+        žebřík (Surface strop 2 při dnešní nule) a svit jako výplň
+        kreslí totéž: okraj tlačítka do 10 bodů zhoustne k tmavšímu
+        akcentu.
+
+   Kontrast: tuš je plná bílá bez přechodu v textu (přechod by
+   check.js měřil na nejtmavším bodě); nad akcentem 5,75:1, nad
+   svitem u hrany rgb(19,95,186) 6,23:1, tedy svit kontrast jen
+   zvedá. V Noci je akcent #90caf9, tuš černá 0,87 a svit z #bbdefb,
+   týž tvar. Najetí zůstává filtrem jasu 1,06 (blok výš). Váha 0,4,1
+   nad 0,3,1 knihovny (body.plochy .q-btn.plny:is(.akcent, ...)),
+   proto se lesk přes barvu opakuje v téže deklaraci: background-image
+   je jedna vlastnost a přebíjí se celá. */
+body.plochy .q-btn.plny.akcent {
+  background-image:
+    var(--sk-lesk-barva),
+    radial-gradient(farthest-side at 50% 50%,
+      color-mix(in srgb, var(--akcent-tmava) 0%, transparent) 62%,
+      color-mix(in srgb, var(--akcent-tmava) 20%, transparent) 100%);
 }
 
 /* VYPNUTÝ PŘEPÍNAČ MÁ HRANICI (nález 16, střední; WCAG 1.4.11, laťka
@@ -13428,6 +13534,55 @@ body.plochy .graf .kresba {
 }
 
 /* ============================================================
+   PŘÍCHOD POD OHYBEM (motion.dev/docs/inview, Motion 12.23)
+   Dítě plochy, které při vstupu leží pod 90 % výšky .stage, dostane od
+   najezd() a lamely() v pohyb.js třídu .ceka a přijede, až na ně člověk
+   doroluje (IntersectionObserver, práh 0,2, okraj -8 % zdola). Do
+   2. září odjelo svou lamelu naslepo v prvních 408 ms a při dorolování
+   už stálo; teď je rolování Reportu řada malých příchodů.
+
+   ČEKÁNÍ JE STYL, NE PAUZNUTÁ ANIMACE. Inventura chtěla
+   animation-play-state: paused; brána preview/projdi.js (řádek 2153)
+   ale čeká na finished každé konečné animace a pauznutá nedoběhne
+   nikdy, takže by visela. Čekající prvek proto nese jen první snímek
+   dojezdu ve stylu (9 bodů dolů) a žádnou animaci; animation: none
+   přebíjí sled lamel z pravidla .najezd > * výš (táž váha 0,2,0,
+   pozdější vyhrává). Krytí zůstává 1: shoda.js a stul.js prvek s
+   opacity 0 vyřadí z počtu a na telefonu by pod ohybem chyběly
+   součástky, které na stole stojí. Dojezd je proto jen transform,
+   táž zásada jako u .prazdno (kontrast se měří na pixelech).
+
+   Probuzení sundá .ceka a nasadí .dojizdi s --i 0: blok pod ohybem je
+   jedna událost, bez sledu. Dojezd 280 ms --ease ve skle, na plastu
+   pružina karty 270 ms (překmit 4,5 % na 9 bodech je 0,4 bodu). Třídu
+   .dojizdi sundá uklidPo() po 520 ms; do té doby platí jak v .najezd,
+   tak po jeho sundání, jinak by blok probuzený po 520 ms naskočil bez
+   pohybu. Naměřeno na 402 x 874: Home čeká 2 ze 7 dětí, Kasa 3 z 8,
+   na 1440 x 900 Home 0. */
+@keyframes dojezd {
+  from { transform: translate3d(0, 9px, 0); }
+  to { transform: none; }
+}
+.ceka,
+.najezd > .ceka,
+.lamely > .ceka {
+  animation: none;
+  transform: translate3d(0, 9px, 0);
+}
+.dojizdi,
+.najezd > .dojizdi,
+.lamely > .dojizdi {
+  animation: dojezd var(--t-lamela) var(--ease) backwards;
+  animation-delay: 0s;
+}
+body.plochy .dojizdi,
+body.plochy .najezd > .dojizdi,
+body.plochy .lamely > .dojizdi {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
+
+/* ============================================================
    ODOMETR
    Hlavní číslo se protočí po číslicích, zprava doleva, jako počítadlo
    na hřídeli: nejnižší řád táhne ten vyšší, takže se rozjede první.
@@ -13902,6 +14057,79 @@ i.klesa {
   background-color: var(--rule-d);
   opacity: 1;
   transition-duration: var(--t-stisk);
+}
+
+/* NAJETÍ NA VŠEM KLIKATELNÉM, od 2. září (motion.dev/docs/hover, Motion
+   12.23: hover() filtruje najetí emulované z dotyku, tady totéž dělá
+   media dotaz, tak se přenáší CSS, ne JS). Řádek, karta, hláška,
+   medailon a bok najetí měly; trojice čísel na Home (.stats .stat),
+   segmenty filtru slibů (.filtr .kdo), segmenty voliče (.volic .seg)
+   a segmenty Kasy (.q-segment, Month a Year) na ukazovátko neodpověděly.
+   Naměřeno 2. září na sestavené appce, 1440 bodů: .stat hover transform
+   none, transition-property "background-color"; .volic .seg
+   transition-property "color, box-shadow, filter". Teď bod nahoru za
+   --t-stav (150 ms) a zpět pružinou karty (270 ms) z klidového
+   pravidla, tedy návrat pomalejší než nájezd (vkus P4).
+
+   VÝČTY SE OPISUJÍ CELÉ, NE PŘIDÁVAJÍ. .volic .seg nese v etalon.css
+   (řádek 3735) color, box-shadow a filter; zkratka transition tady je
+   táž váha (0,2,0) a stojí ve skladbě později, takže by holé
+   "transition: transform" ty tři vzalo. Proto výčet doslova plus
+   transform. .stats .stat má v etalonu jen barvu (36-prehled.html:172
+   dává background-color 150 ms dlaždicím .hp-cesta, ne statistice).
+   .q-segment má vlastní přechod včetně transform v oddílu Řádek,
+   položka a štítek pod prstem níž, tady dostává jen najetí.
+   Vybraný stav (.on, aria-pressed) najetí nedostane: co je zvolené,
+   se nezvedá. */
+.stats .stat,
+.filtr .kdo {
+  transition: transform var(--t-pruzina-karta) var(--pruzina-karta),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.volic .seg {
+  transition: color var(--t-navrat, 0.25s) var(--ease),
+              box-shadow 50ms ease-out,
+              filter 50ms ease-out,
+              transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.stats .stat, .filtr .kdo, .volic .seg, .q-segment):hover:not(.on, .stisk, :active, [aria-pressed="true"]) {
+    transform: translate3d(0, -1px, 0);
+    transition-duration: var(--t-stav, 0.15s);
+    transition-timing-function: var(--ease-out, ease);
+  }
+}
+/* Svit akcentu jen na trojici čísel (bklit.com: měkký svit u zaměření
+   a aktivního stavu jako vrstva s krytím, ne stín na prvku): tři čísla
+   jsou cíl, ne cedule, segmenty ho nedostanou. Kreslí se na ::before,
+   NE na ::after, jak chtěl plán: ::after statistiky je ve skle lesk
+   nosníku (etalon.css, "body .stats .stat", DVĚ VRSTVY SKLA) a v kůži
+   plochy ho etalon.css:1178 schovává; ::before je na obou kůžích
+   volný (grep etalon.css a app.css, 0 výskytů). Prstenec 1 bod akcentu
+   na 35 % a 10 bodů rozptylu na 18 %, tytéž hodnoty jako u aktivního
+   řádku boku níž. V kůži plochy musí stín stát s !important
+   (".plochy *::before { box-shadow: none !important }" níž), pod
+   selektorem body.plochy (váha 0,3,1 proti 0,1,0). Recept není na
+   žebříku, ale elevace.js čte box-shadow prvků, ne pseudoprvků
+   (elevace.js:327), stejně jako u .bok-p::before. */
+.stats .stat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent);
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+body.plochy .stats .stat::before {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
+}
+.stats .stat:focus-visible::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .stats .stat:hover::before { opacity: 1; }
 }
 
 /* Zamáčknutí naslepo, tedy bez prstu. Když appka potvrzuje řádek sama,
@@ -15396,10 +15624,13 @@ body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stis
    (transform 0,25 s --snap), popisek jen přepne tuš. Stín a filtr
    stisku zůstávají na 50 ms. Po opravě transition-property
    box-shadow, filter; 0,05 s, 0,05 s. Váha 0,3,1 nad 0,2,0. */
+/* Transform ve výčtu od 2. září: najetí segmentu (oddíl NAJETÍ NA VŠEM
+   KLIKATELNÉM výš) jde o bod nahoru a zpět pružinou karty i v kůži;
+   barva dál mimo výčet, důvod výš platí. */
 body.plochy .volic .seg {
-  transition-property: box-shadow, filter;
-  transition-duration: 50ms, 50ms;
-  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease);
+  transition-property: box-shadow, filter, transform;
+  transition-duration: 50ms, 50ms, var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease), var(--pruzina-karta);
 }
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);

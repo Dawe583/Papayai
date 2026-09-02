@@ -320,7 +320,94 @@ window.Etalon = window.Etalon || {};
         '</g>' }
   ];
 
-  function bokPata(aktivni) {
+  // ============================================================
+  // ŘÁDEK COMMAND A ŘÁDEK ÚČTU V PATĚ BOKU (vlna 15, 2. září)
+  //
+  // Command: do 2. září dosazoval povel.js do paty holý řádek
+  // .slot.bok-p s lupou (nasadSpoust) a přeskočil ho, jakmile v liště
+  // stálo cokoli s data-povel. Rám ho teď kreslí sám jako q-btn.obrys.povel
+  // s klávesou q-klavesa Ctrl K vpravo (Kokonut UI command-button.tsx
+  // 1.0.0: tlačítko s ikonou, textem a zkratkou; lesk při najetí kreslí
+  // knihovna.css jen ve skle a jen pod hover: hover). povel.js svou
+  // spoušť díky data-povel nepřidá, klik obsluhuje dál on. Řádek stojí
+  // před Skinem jako dřív: je to cesta, ne přepínač. Výška 44 (vkus H2)
+  // proti 30 u řádků modulů, viz app.css, oddíl PATA BOKU.
+  //
+  // Účet: řádek q-ucet pod řádkem Day, system (Kokonut UI
+  // profile-dropdown.tsx: jméno, e-mail, podobizna, ohnutá čárka a
+  // nabídka). Jméno je ten, kdo je u přístroje (D.ja), e-mail z relace
+  // (Etalon.ucet.kdo, nikdy token), podobizna iniciála bez sítě.
+  // Nabídku otevírá soucastky.js (data-otevre a data-vrstva="nabidka",
+  // navěšeno MutationObserverem, takže i po každém překreslení lišty);
+  // id nabídky nese jméno pohledu, protože lišt je v appce 31 a
+  // data-otevre="#id" hledá v celém dokumentu. Sign out je jen text
+  // s --pozor (doktrína: závažnost slovem, ne barvou plochy) a obsluhuje
+  // ho rám (odhlasZBoku), protože 74-ucet.js poslouchá jen svou
+  // obrazovku. Bez relace nese řádek Not signed in a místo Sign out
+  // vede Sign in na Přihlášení.
+  // ============================================================
+
+  var KLAVESA_POVELU =
+    '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
+
+  function radekPovelu() {
+    return '<button type="button" class="q-btn obrys povel bok-povel" data-povel' +
+      ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
+      '<span class="nm">Command</span>' +
+      '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+  }
+
+  function radekUctu(pohled) {
+    var u = window.Etalon.ucet;
+    var mam = !!(u && u.mam && u.mam());
+    var kdo = (mam && u.kdo) ? u.kdo() : {};
+    var jmeno = (D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    if (!jmeno) jmeno = 'Me';
+    var mail = mam ? (kdo.mail || 'account without an address') : 'Not signed in';
+    var id = 'ucet-nabidka-' + (pohled || 'x');
+    // Text v atributu i v obsahu prochází escapem: jméno i adresa jsou
+    // data člověka, ne značka.
+    function esc(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    }
+    var inicialy = esc(jmeno.trim().charAt(0).toUpperCase() || 'M');
+    return '<div class="q-ucet bok-ucet">' +
+      '<button type="button" class="q-ucet-spoust q-karta" data-otevre="#' + id + '"' +
+      ' aria-haspopup="menu" aria-expanded="false" aria-label="Account, ' + esc(jmeno) + ', ' + esc(mail) + '">' +
+      '<span class="q-ucet-text"><b>' + esc(jmeno) + '</b>' +
+      '<span class="q-ucet-mail">' + esc(mail) + '</span></span>' +
+      '<span class="q-avatar q-ucet-podobizna" aria-hidden="true">' + inicialy + '</span>' +
+      '<svg class="q-ucet-carka" width="12" height="24" viewBox="0 0 12 24" aria-hidden="true">' +
+      '<path d="M2 4C6 8 6 16 2 20"/></svg></button>' +
+      '<div id="' + id + '" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" role="menu" hidden>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</a>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</a>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</a>' +
+      '<hr class="q-delitko">' +
+      (mam
+        ? '<button type="button" class="q-nabidka-polozka q-ucet-odhlasit" role="menuitem" data-akce="odhlas">Sign out</button>'
+        : '<a class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</a>') +
+      '</div></div>';
+  }
+
+  /** Odhlášení z nabídky účtu v boku. 74-ucet.js poslouchá data-akce
+      jen na své obrazovce, lišta je mimo ni; cesta je táž: relace pryč,
+      hláška, překreslení a s bránou zpět na Přihlášení (poOdhlaseni). */
+  var odhlasujiZBoku = false;
+  function odhlasZBoku() {
+    var u = window.Etalon.ucet;
+    if (odhlasujiZBoku || !u || !u.mam || !u.mam()) return;
+    odhlasujiZBoku = true;
+    Z.cvak('mechanika');
+    Promise.resolve(u.odhlas()).then(function () {
+      odhlasujiZBoku = false;
+      rekni('Signed out, the sign in is deleted');
+      window.Etalon.app.poOdhlaseni();
+    }, function () { odhlasujiZBoku = false; });
+  }
+
+  function bokPata(aktivni, pohled) {
     return PATA.map(function (p) {
       // Řádek Skin nese v popisku stav: co je nasazené a kdo o tom
       // rozhodl. Popisek se kreslí z týchž dvou pravd jako páčka
@@ -340,7 +427,9 @@ window.Etalon = window.Etalon || {};
           ', hold to put it back on the system">' +
           '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
           '<span class="nm">' + (noc ? 'Night' : 'Day') +
-          ', ' + (auto ? 'system' : 'manual') + '</span></button>';
+          ', ' + (auto ? 'system' : 'manual') + '</span></button>' +
+          // Řádek účtu hned pod Day, system (vlna 15).
+          radekUctu(pohled);
       }
       var on = !!p.kam && p.kam === aktivni;
       var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
@@ -351,7 +440,9 @@ window.Etalon = window.Etalon || {};
         (on ? ' aria-current="page"' : '') +
         ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
         '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-        '<span class="nm">' + p.jm + '</span></button>';
+        '<span class="nm">' + p.jm + '</span></button>' +
+        // Command za Record a před Skin: cesta k cestám (vlna 15).
+        (p.kam === null && !p.skin ? radekPovelu() : '');
     }).join('');
   }
 
@@ -392,7 +483,7 @@ window.Etalon = window.Etalon || {};
           }).join('') +
           '</nav>' +
           '<i class="rule bok-rule"></i>' +
-          '<div class="bok-pata">' + bokPata(aktivniSlot) + '</div>' +
+          '<div class="bok-pata">' + bokPata(aktivniSlot, pohled ? pohled.dataset.view : '') + '</div>' +
           '</div>';
       } else {
         novy =
@@ -785,12 +876,32 @@ window.Etalon = window.Etalon || {};
   // seznamu, nepřepisoval masku vícekrát, než se stihne vykreslit.
   var cekaHrana = false;
 
+  // POLOHA ROLOVÁNÍ JAKO VLASTNOST (vlna 15, motion.dev scroll, Motion
+  // 12.23; záloha pro prohlížeče bez animation-timeline: scroll(), které
+  // pohyb.css používá, kde umí). Dvě čísla, žádná doba, takže se strop
+  // 0,45 s netýká: --svin na .stage je min(1, scrollTop / 80), tedy
+  // hlavní číslo .hero se při rolování seznamu svine na 0,8 (pohyb.css
+  // .stage .hero scale(calc(1 - 0.2 * var(--svin)))), --cteni na .papir
+  // Reportu je podíl přečteného 0 až 1 pro linku .q-prubeh-cteni.
+  // Zapisuje se ve snímku spolu s hranami, ne v události.
+  function rolovani(el) {
+    if (el.classList.contains('stage')) {
+      hrany(el);
+      el.style.setProperty('--svin', Math.min(1, el.scrollTop / 80).toFixed(3));
+    }
+    if (el.classList.contains('papir')) {
+      var max = el.scrollHeight - el.clientHeight;
+      el.style.setProperty('--cteni', (max > 0 ? Math.min(1, el.scrollTop / max) : 0).toFixed(3));
+    }
+  }
+
   document.addEventListener('scroll', function (e) {
     var el = e.target;
-    if (!el || !el.classList || !el.classList.contains('stage')) return;
+    if (!el || !el.classList) return;
+    if (!el.classList.contains('stage') && !el.classList.contains('papir')) return;
     if (cekaHrana) return;
     cekaHrana = true;
-    requestAnimationFrame(function () { cekaHrana = false; hrany(el); });
+    requestAnimationFrame(function () { cekaHrana = false; rolovani(el); });
     // PASSIVE, NE HOLÉ TRUE. Registrace holým true říká jen "chytej při
     // sestupu"; prohlížeč pak u každé události rolování musí počkat,
     // jestli ji obsluha nezruší preventDefaultem, a teprve potom
@@ -906,6 +1017,9 @@ window.Etalon = window.Etalon || {};
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
     // ní: kdyby zmizel dřív, neměl by odchod co animovat.
     P.prechod(stary, cil, dozadu);
+    // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
+    // místo titulku detailu (motion.dev layoutId, Motion 12.23).
+    stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
     // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
@@ -923,6 +1037,34 @@ window.Etalon = window.Etalon || {};
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
     document.title = (window.Etalon.jmeno || 'Papayai') + ', ' + (cil.dataset.nazev || jmeno);
+  }
+
+  /** Sdílený prvek mezi obrazovkami (vlna 15, motion.dev layoutId,
+      Motion 12.23; P.stehuj v pohyb.js, oddíl SDÍLENÝ PRVEK).
+
+      Dopředu: řádek, do kterého se ťuklo (P.posledniStisk), má název .k
+      nebo hlavu karty .q-karta-hlava, a ta přejede na titulek cílové
+      obrazovky (.title nebo h1). Zpátky: titulek detailu se vrací do
+      řádku, ze kterého se odešlo, podle téhož klíče, jakým se usazuje
+      zaostření (usadZaostreni: data-go pohledu a data-id argumentu).
+      Všechno za stráží: bez P.stehuj nebo bez dvojice prvků se nic
+      neděje a přechod obrazovky jede jako dřív. */
+  function stehujTitulek(stary, cil, dozadu, zPohledu, zArg) {
+    if (typeof P.stehuj !== 'function' || !stary || !cil || stary === cil) return;
+    var zdroj = null, kam = null;
+    try {
+      if (!dozadu) {
+        var stisk = (typeof P.posledniStisk === 'function') ? P.posledniStisk() : null;
+        if (!stisk || !stisk.querySelector || !stary.contains(stisk)) return;
+        zdroj = stisk.matches('.k, .q-karta-hlava') ? stisk : stisk.querySelector('.k, .q-karta-hlava');
+        kam = cil.querySelector('.stage .title, .stage h1');
+      } else if (zPohledu && zArg) {
+        zdroj = stary.querySelector('.stage .title, .stage h1');
+        var radek = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
+        kam = radek ? (radek.matches('.k, .q-karta-hlava') ? radek : radek.querySelector('.k, .q-karta-hlava')) : null;
+      }
+    } catch (e) { zdroj = null; }
+    if (zdroj && kam && zdroj !== kam) P.stehuj(zdroj, kam);
   }
 
   /** Vykreslení jedné obrazovky. Chyba v modulu nesmí položit celou appku,
@@ -945,12 +1087,29 @@ window.Etalon = window.Etalon || {};
       // přeskočil, viz oddíl Dosah klávesnice.
       dosah(el);
       stulTexty(el, jmeno);
+      navesRodiny(el);
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
       rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
+  }
+
+  /** Rodiny součástek, které se navěšují samy (vlna 15). Obrazovka sází
+      jen značky a data atributy; chování jim dá kokonut.js
+      (Etalon.kokonut.navesit, 22 rodin z Kokonut UI), kresby.js
+      (Etalon.kresby.navesit, deklarativní kresby bklit přes data-kresba)
+      a pohyb.js (P.hlidejSmycky: smyčky čekání mimo obraz stojí). Každé
+      volání za stráží: ty soubory staví jiné kolo a rám musí jet
+      i s prázdnými. Volá se po každém vykresli(), protože modul právě
+      přepsal obsah a nové značky chování nemají. */
+  function navesRodiny(el) {
+    var K1 = window.Etalon.kokonut;
+    var K2 = window.Etalon.kresby;
+    if (K1 && typeof K1.navesit === 'function') K1.navesit(el);
+    if (K2 && typeof K2.navesit === 'function') K2.navesit(el);
+    if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(el);
   }
 
   function zpet() {
@@ -968,6 +1127,9 @@ window.Etalon = window.Etalon || {};
     if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
       vstupDorovnano = true;
       P.najezd(pohled);
+      // Nájezd právě nasadil .ceka pod ohyb; smyčky pod ním mají stát,
+      // dokud se k nim nedoroluje (motion.dev inView, Motion 12.23).
+      if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(pohled);
     }
     // Obsahu přibylo nebo ubylo, takže se změnilo i to, kolik ho zůstalo
     // pod hranou.
@@ -1023,6 +1185,9 @@ window.Etalon = window.Etalon || {};
 
   var plocha = document.getElementById('plocha');
   if (plocha && 'inert' in HTMLElement.prototype) plocha.inert = true;
+  // Závěs pod plachtou (build.py ZAVES, app.css ZÁVĚS PLACHTY). Jde
+  // s třídou on plachty: nahoru hned, dolů za 150 ms jen krytím.
+  var zaves = document.getElementById('zaves');
 
   // Odkud se plocha vysunula. Zaostření se tam po zavření vrátí, jinak
   // by spadlo na tělo dokumentu a tabulátor by začínal znovu od kraje
@@ -1044,6 +1209,7 @@ window.Etalon = window.Etalon || {};
   function zavriPlochu() {
     if (!plocha || !plocha.classList.contains('on')) return;
     plocha.classList.remove('on');
+    if (zaves) zaves.classList.remove('on');
     Plynule.vypniDesku();
     // Zatažená deska zajede pod spodní hranu přístroje, ale obsah si
     // nechá, protože se nikdy nemaže, jen přepisuje. Tabulátor by se
@@ -1073,6 +1239,7 @@ window.Etalon = window.Etalon || {};
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.classList.add('on');
+    if (zaves) zaves.classList.add('on');
     Z.cvak('mechanika');
     // Deska vyjíždí zespodu (pohyb.css) a obsah na ní dosedá po lamelách,
     // jako když se na vytahovaný tácek sesypou papíry. Jeden kus se po
@@ -1109,6 +1276,30 @@ window.Etalon = window.Etalon || {};
     return telo;
   }
 
+  /** Zavření dialogu odchodem, ne střihem (vlna 15, motion.dev
+      AnimatePresence exit, Motion 12.23; P.odejdi v pohyb.js). Deska se
+      za 195 ms zmenší na 0,96 a zhasne (vkus P4: odchod kratší než
+      příchod 340 ms pružiny plachty), závěs zhasne za 150 ms sám
+      (app.css). Až pak se sundá on, ale bez přechodu: zajíždění desky
+      (pohyb.css .sheet, 195 ms translate) by jinak běželo znovu na
+      desce, která už zmizela, a odejdi ji po dojezdu nechává hidden
+      s výplní forwards, takže se obojí vrací, aby další plachta měla
+      z čeho vyjet. Bez P.odejdi se zavírá jako dřív. */
+  function zavriDialog() {
+    if (!plocha || !plocha.classList.contains('on')) return;
+    if (typeof P.odejdi !== 'function' || !plocha.animate) { zavriPlochu(); return; }
+    if (zaves) zaves.classList.remove('on');
+    Promise.resolve(P.odejdi(plocha, { kam: 'scale(0.96)', doba: 195 })).then(function () {
+      plocha.style.transition = 'none';
+      zavriPlochu();
+      plocha.hidden = false;
+      plocha.style.opacity = '';
+      plocha.style.transform = '';
+      void plocha.offsetWidth;
+      plocha.style.transition = '';
+    }, zavriPlochu);
+  }
+
   /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
   function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
@@ -1120,12 +1311,12 @@ window.Etalon = window.Etalon || {};
     setTimeout(function () { pole.focus(); }, 280);
     telo.querySelector('[data-ok]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriPlochu();
+      zavriDialog();
       hotovo(pole.value.trim());
     });
     telo.querySelector('[data-zrus]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriPlochu();
+      zavriDialog();
     });
   }
 
@@ -1711,6 +1902,11 @@ window.Etalon = window.Etalon || {};
       return;
     }
 
+    // Sign out v nabídce účtu v boku (radekUctu). Obrazovky si své
+    // data-akce obsluhují samy, lišta patří rámu.
+    var od = e.target.closest('.dock .q-ucet [data-akce="odhlas"]');
+    if (od) { e.preventDefault(); odhlasZBoku(); return; }
+
     var g = e.target.closest('[data-go]');
     if (!g) return;
     e.preventDefault();
@@ -1779,7 +1975,15 @@ window.Etalon = window.Etalon || {};
 
   document.addEventListener('touchmove', function (e) {
     if (!tah || tah.druh !== 'plocha') return;
-    tah.dy = e.touches[0].clientY - tah.y0;
+    var dy = e.touches[0].clientY - tah.y0;
+    // Rychlost prstu v bodech za ms z posledních dvou událostí; kladná
+    // dolů. Bere ji dojezd pružinou po puštění (dojedPlochu).
+    if (tah.t) {
+      var dt = e.timeStamp - tah.t;
+      if (dt > 0) tah.v = (dy - tah.dy) / dt;
+    }
+    tah.t = e.timeStamp;
+    tah.dy = dy;
     if (tahSnimek) return;
     tahSnimek = requestAnimationFrame(function () {
       tahSnimek = 0;
@@ -1794,13 +1998,63 @@ window.Etalon = window.Etalon || {};
       ? e.changedTouches[0].clientY - tah.y0
       : tah.dy;
     var druh = tah.druh;
+    var rychlost = tah.v || 0;
     tah = null;
     if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
     if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
-    if (druh === 'plocha') {
+    if (druh === 'plocha') dojedPlochu(dy, rychlost, dy > 90 || (rychlost > 0.6 && dy > 24));
+  }
+
+  /** Doba, za kterou pružina f dosedne: první čas, od kterého už zůstává
+      do 0,004 od cíle (krok 10 ms), strop 420 ms podle doktríny. */
+  function dobaPruziny(f) {
+    var t = 420;
+    while (t > 120 && Math.abs(1 - f(t - 10)) < 0.004) t -= 10;
+    return t;
+  }
+
+  /** Puštěná plachta dojede pružinou z rychlosti prstu (vlna 15,
+      motion.dev spring s velocity, Motion 12.23; P.pruzina(k, c, m, v0)
+      a P.telo(f, ms) v pohyb.js, oddíl PRUŽINY). Tuhost 490 a tlumení 36
+      je pružina plachty z pohyb.css (--pruzina-plachta, 340 ms, překmit
+      1,2 %), jen s počáteční rychlostí: rychle puštěná deska pokračuje
+      ve své rychlosti a dosedne dřív, líně puštěná dojede jako dnes.
+      v0 je podíl zbývající dráhy za ms, kladný k cíli. Zavírá se nad
+      90 body dráhy nebo švihem nad 0,6 bodu za ms po aspoň 24 bodech
+      (kratší dráha je klepnutí, ne tah). Cvaknutí až po dojezdu
+      (a.finished), ne při puštění: zvuk patří dosednutí. Bez P.pruzina
+      se zavírá střihem jako dřív. */
+  function dojedPlochu(dy, v, zavrit) {
+    var umi = typeof P.pruzina === 'function' && typeof P.telo === 'function' && !!plocha.animate;
+    var cil = zavrit ? plocha.offsetHeight : 0;
+    var draha = Math.abs(cil - dy);
+    if (!umi || dy <= 0 || draha < 2) {
       plocha.style.transform = '';
-      if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
+      if (zavrit) { Z.cvak('guma'); zavriPlochu(); }
+      return;
     }
+    var v0 = (zavrit ? v : -v) / draha;
+    var f = P.pruzina(490, 36, 1, v0);
+    var ms = dobaPruziny(f);
+    plocha.style.transform = '';
+    var a = plocha.animate(
+      [{ transform: 'translate3d(0,' + dy.toFixed(1) + 'px,0)' },
+       { transform: 'translate3d(0,' + cil + 'px,0)' }],
+      { duration: ms, easing: P.telo(f, ms), fill: 'forwards' });
+    a.finished.then(function () {
+      if (zavrit) {
+        // Deska už je dole; on se sundá bez přechodu, aby zajíždění
+        // z pohyb.css nejelo podruhé z místa, kde deska stojí.
+        plocha.style.transition = 'none';
+        zavriPlochu();
+        Z.cvak('guma');
+        a.cancel();
+        void plocha.offsetWidth;
+        plocha.style.transition = '';
+      } else {
+        a.cancel();
+      }
+    }, function () { plocha.style.transform = ''; });
   }
 
   document.addEventListener('touchend', tahKonec, { passive: true });
@@ -3019,6 +3273,13 @@ window.Etalon = window.Etalon || {};
     // nemá kam vést a 74-ucet.js ji podle tohohle skryje. Je to čtení,
     // ne další rozhodnutí: hodnota je pořád tatáž jedna proměnná výš.
     brana: function () { return BRANA; },
+    // Pro brány a snímkovače (vlna 15): dojede každý rozjetý příchod
+    // a pustí všechno, co čeká pod ohybem (.ceka), aby check.js
+    // a projdi.js neměřily kontrast 0 na prvcích, které ještě nepřijely.
+    // Bez P.dojedVse (starší pohyb.js) se nic neděje.
+    dojedVse: function () {
+      if (typeof P.dojedVse === 'function') P.dojedVse();
+    },
     get arg() { return arg; },
     get aktualni() { return aktualni; },
     pocetObrazovek: function () { return Object.keys(pohledy).length; }

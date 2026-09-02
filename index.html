@@ -1229,6 +1229,28 @@ background:;
     width 0.07s var(--ease),
     height 0.14s var(--ease) 0.07s;
 }
+.chk .box .hacek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--page);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.chk .box .hacek path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.1s var(--ease);
+}
+.chk:is(.done, .on) .box .hacek path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.2s var(--snap, var(--ease));
+}
+.chk .box:has(.hacek)::after { display: none; }
 .chk.done span { color: var(--ink-3); }
 .chk:is(.stisk, :active) .box { box-shadow: none; }
 .flaps { display: flex; gap: 3px; align-items: flex-end; }
@@ -1987,6 +2009,7 @@ body.plochy {
     linear-gradient(0deg, rgba(17, 24, 39, 0.16) 0px, rgba(17, 24, 39, 0) 12px);
 --sk-hrana: rgba(17, 24, 39, 0.5);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
+--sk-plocha-tmava: #dfe3e9;
 --page: #e4e7ec;
   --panel-a: #ffffff;
   --panel-b: #f2f4f8;
@@ -2065,6 +2088,7 @@ body.plochy .skin-noc {
   --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
 --sk-hrana: rgba(255, 255, 255, 0.45);
   --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
+--sk-plocha-tmava: #1a1d22;
 --page: #15171b;
   --panel-a: #2a2d33;
   --panel-b: #212429;
@@ -2421,6 +2445,13 @@ body.plochy a.q-odkaz:not(.tichy) {
   }
   body.plochy .q-btn.plny:not(:disabled):hover { filter: brightness(1.06); }
 body.plochy .q-btn.holy:not(:disabled):hover { background-color: var(--dotek); }
+}
+body.plochy .q-btn.plny.akcent {
+  background-image:
+    var(--sk-lesk-barva),
+    radial-gradient(farthest-side at 50% 50%,
+      color-mix(in srgb, var(--akcent-tmava) 0%, transparent) 62%,
+      color-mix(in srgb, var(--akcent-tmava) 20%, transparent) 100%);
 }
 body.plochy .q-vypinac:not([aria-checked="true"]) {
   box-shadow: var(--sk-v), inset 0 0 0 1px var(--sk-hrana) !important;
@@ -5411,6 +5442,28 @@ body.plochy .graf .kresba {
   animation: rytina var(--t-lamela) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
+@keyframes dojezd {
+  from { transform: translate3d(0, 9px, 0); }
+  to { transform: none; }
+}
+.ceka,
+.najezd > .ceka,
+.lamely > .ceka {
+  animation: none;
+  transform: translate3d(0, 9px, 0);
+}
+.dojizdi,
+.najezd > .dojizdi,
+.lamely > .dojizdi {
+  animation: dojezd var(--t-lamela) var(--ease) backwards;
+  animation-delay: 0s;
+}
+body.plochy .dojizdi,
+body.plochy .najezd > .dojizdi,
+body.plochy .lamely > .dojizdi {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
 .odo {
   display: inline-flex;
   align-items: baseline;
@@ -5613,6 +5666,43 @@ transition: transform var(--t-pruzina-karta) var(--pruzina-karta);
   background-color: var(--rule-d);
   opacity: 1;
   transition-duration: var(--t-stisk);
+}
+.stats .stat,
+.filtr .kdo {
+  transition: transform var(--t-pruzina-karta) var(--pruzina-karta),
+              background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.volic .seg {
+  transition: color var(--t-navrat, 0.25s) var(--ease),
+              box-shadow 50ms ease-out,
+              filter 50ms ease-out,
+              transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.stats .stat, .filtr .kdo, .volic .seg, .q-segment):hover:not(.on, .stisk, :active, [aria-pressed="true"]) {
+    transform: translate3d(0, -1px, 0);
+    transition-duration: var(--t-stav, 0.15s);
+    transition-timing-function: var(--ease-out, ease);
+  }
+}
+.stats .stat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent);
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+body.plochy .stats .stat::before {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
+              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
+}
+.stats .stat:focus-visible::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .stats .stat:hover::before { opacity: 1; }
 }
 @keyframes zamacknuti {
   0% { background-color: transparent; }
@@ -6139,9 +6229,9 @@ body.plochy .dock .bok-p {
 }
 body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
 body.plochy .volic .seg {
-  transition-property: box-shadow, filter;
-  transition-duration: 50ms, 50ms;
-  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease);
+  transition-property: box-shadow, filter, transform;
+  transition-duration: 50ms, 50ms, var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease), var(--pruzina-karta);
 }
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
@@ -6209,6 +6299,16 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   padding-left: calc(var(--pad-x) + var(--sa-l));
   padding-right: calc(var(--pad-x) + var(--sa-r));
 }
+.app .q-zem-paprsky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.app .q-zem-paprsky[hidden],
+body.plochy .q-zem-paprsky { display: none; }
 .app .rule.bleed,
 .app .dock .dock-rule {
   margin-left: calc((var(--pad-x) + var(--sa-l)) * -1);
@@ -6328,6 +6428,21 @@ font-size: var(--t6);
   z-index: 45;
   padding-bottom: calc(24px + var(--sa-b));
 }
+.zaves {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(17, 24, 39, 0.24);
+  transition: opacity 0.15s var(--ease-out, ease);
+}
+body.plochy .zaves.on {
+  opacity: 1;
+  transition-duration: var(--t-prichod, 0.225s);
+}
+body.plochy.skin-noc .zaves,
+body.plochy .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
 .plocha .stage {
   display: flex;
   flex-direction: column;
@@ -6476,6 +6591,107 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     align-items: stretch;
     gap: 2px;
   }
+.app .dock .bok-povel {
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 10px 0 23px;
+    margin-top: 2px;
+    text-align: left;
+  }
+  .app .dock .bok-povel > svg {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .app .dock .bok-povel .nm {
+    min-width: 0;
+    font-size: var(--t6);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .dock .bok-povel .q-klavesa {
+    margin-left: auto;
+    padding: 1px 6px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    white-space: nowrap;
+  }
+  .app .dock .q-ucet {
+    position: relative;
+    margin-top: 2px;
+  }
+  .app .dock .q-ucet-spoust.q-karta {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px 6px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--r-m);
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .app .dock .q-ucet-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+  .app .dock .q-ucet-text b,
+  .app .dock .q-ucet-mail {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+  .app .dock .q-ucet-podobizna {
+    width: 32px;
+    height: 32px;
+    font-size: var(--t6);
+    outline: 2px solid var(--akcent);
+    outline-offset: 1px;
+  }
+  .app .dock .q-ucet-carka {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transform-origin: center;
+    transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), stroke var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  .app .dock .q-ucet-spoust[aria-expanded="true"] .q-ucet-carka {
+    stroke: var(--akcent);
+    transform: scale(1.1);
+  }
+  .app .dock .q-ucet-nabidka {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + var(--s1));
+    z-index: 6;
+    min-width: 0;
+    transform-origin: bottom center;
+  }
+  .app .dock .q-ucet-nabidka .q-nabidka-polozka { min-height: 40px; }
+  .app .dock .q-ucet-odhlasit { color: var(--pozor-tich-tuz); }
 .app .dock .bok-p.drzi {
     opacity: 0.78;
     transform: translateY(1px);
@@ -6699,6 +6915,41 @@ body.app.plochy .screen > .dock {
     padding-top: calc(var(--pad-t) - 12px);
   }
 body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
+}
+.app .hero { transform-origin: left top; }
+.app .q-kolotoc-pas {
+  padding: 16px;
+  margin-inline: -16px;
+  scroll-padding-inline: 16px;
+}
+@media (min-width: 900px) {
+  body.plochy .dock .bok-povel,
+  body.plochy .dock .q-ucet-spoust.q-karta {
+    border-color: transparent;
+    background-color: var(--panel-a);
+    background-image: var(--sk-ovladac);
+    box-shadow: var(--sk-2) !important;
+    transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
+                box-shadow var(--t-stisk, 0.08s) var(--ease-inout, ease),
+                background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  body.plochy .dock .bok-povel:is(.stisk, :active),
+  body.plochy .dock .q-ucet-spoust:is(.stisk, :active) {
+    background-image: var(--sk-ovladac-najeti);
+    box-shadow: var(--sk-s) !important;
+    transform: translateY(1px);
+  }
+  body.plochy .dock .q-ucet-nabidka {
+    background-color: var(--panel-a);
+    background-image: var(--sk-plat);
+    box-shadow: var(--sk-3) !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body.plochy .dock .bok-povel:hover,
+    body.plochy .dock .q-ucet-spoust:hover {
+      background-image: var(--sk-ovladac-najeti);
+    }
+  }
 }
 
 
@@ -22075,9 +22326,10 @@ var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     el.__pocetRam = requestAnimationFrame(snimek);
     return true;
   }
+var HLAVNI_CISLA = '.hero, .stats .n, .q-karta .cislo';
 function spoctiHlavni(korenec) {
     if (!korenec || !korenec.querySelectorAll) return;
-    [].forEach.call(korenec.querySelectorAll('.hero'), spocti);
+    [].forEach.call(korenec.querySelectorAll(HLAVNI_CISLA), spocti);
   }
 var KLAPKA_CAS = 160;
   var KLAPKA_KROK = 46;
@@ -22161,6 +22413,62 @@ function lamely(plocha, odkud) {
     stagger(plocha.children, odkud);
     plocha.classList.add('lamely');
     uklidPo(plocha, 'lamely');
+    cekaniPodOhybem(plocha);
+  }
+var OHYB_PODIL = 0.9;     
+  var NECEKA = '.mods, .rule, .q-alert, .q-toast, .prazdno, .q-prubeh-cteni';
+function zrusCekani(plocha) {
+    if (!plocha) return;
+    if (plocha.__io) { plocha.__io.disconnect(); plocha.__io = null; }
+    [].forEach.call(plocha.querySelectorAll('.ceka'), function (d) { d.classList.remove('ceka'); });
+  }
+function probud(d) {
+    if (!d.classList.contains('ceka')) return;
+    d.style.setProperty('--i', 0);
+    d.classList.remove('ceka');
+    d.classList.add('dojizdi');
+    uklidPo(d, 'dojizdi');
+  }
+function cekaniPodOhybem(plocha) {
+    zrusCekani(plocha);
+    if (!window.IntersectionObserver) return;
+    var stage = plocha.closest('.stage') || plocha;
+    var vyska = stage.clientHeight;
+    if (!(vyska > 0)) return;
+    var deti = [].filter.call(plocha.children, function (d) {
+      return !d.matches(NECEKA) && !d.hidden;
+    });
+    var vrsek = stage.getBoundingClientRect().top - stage.scrollTop;
+    var mereni = deti.map(function (d) { return d.getBoundingClientRect().top - vrsek; });
+    var io = new IntersectionObserver(function (zaznamy) {
+      zaznamy.forEach(function (z) {
+        if (!z.isIntersecting) return;
+        probud(z.target);
+        io.unobserve(z.target);
+      });
+    }, { root: stage, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    var kolik = 0;
+    deti.forEach(function (d, i) {
+      if (mereni[i] <= vyska * OHYB_PODIL) return;
+      d.classList.add('ceka');
+      io.observe(d);
+      kolik += 1;
+    });
+    if (!kolik) { io.disconnect(); return; }
+    plocha.__io = io;
+  }
+function dojedVse() {
+    [].forEach.call(document.querySelectorAll('.ceka'), function (d) {
+      d.classList.remove('ceka');
+    });
+    [].forEach.call(document.querySelectorAll('.stage'), function (s) { zrusCekani(s); });
+    if (typeof document.getAnimations !== 'function') return;
+    document.getAnimations().forEach(function (a) {
+      try {
+        if (a.effect && a.effect.getTiming().iterations === Infinity) return;
+        a.finish();
+      } catch (e) {}
+    });
   }
 var PRICHOZI = '.q-chip, .q-odznak, .q-avatar, .q-hvezda, .q-karta,'
     + ' .q-papir, .q-alert, .q-polozka, .q-nabidka-polozka,'
@@ -22196,6 +22504,9 @@ var znacky = d.children;
     });
     plocha.classList.add('najezd');
     uklidPo(plocha, 'najezd');
+    cekaniPodOhybem(plocha);
+    hlidejSmycky(korenec);
+jednotkoveCesty(document.querySelectorAll('.dock .slot svg path'));
 rozjezd(korenec, '.bars');
     rozjezd(korenec, '.phases');
 spoctiHlavni(korenec);
@@ -22206,6 +22517,7 @@ function prechod(stary, novy, zpet) {
       clearTimeout(stary.__odchod);
 stary.classList.remove('on', 'zpet');
       stary.classList.remove('odchazi', 'odchazi-zpet');
+[].forEach.call(stary.querySelectorAll('.stage'), zrusCekani);
       if (!bezPohybu()) {
         void stary.offsetWidth;
         stary.classList.add(zpet ? 'odchazi-zpet' : 'odchazi');
@@ -22377,15 +22689,36 @@ function nasvit(el, x, y) {
     nosnik.classList.add('sviti');
     sviticiEl = nosnik;
   }
-function pustStisk(hned) {
+var posledniStisknuty = null;
+function posledniStisk() {
+    if (posledniStisknuty && !posledniStisknuty.isConnected) posledniStisknuty = null;
+    return posledniStisknuty;
+  }
+function ohlasStisk(el, uspech) {
+    if (!el || typeof CustomEvent !== 'function') return;
+    try {
+      el.dispatchEvent(new CustomEvent('stisk-hotov', { bubbles: true, detail: { uspech: !!uspech } }));
+    } catch (e) {}
+  }
+function pustStisk(hned, uspech) {
     zhasni();
     var el = stisknuty;
     if (!el) return;
     stisknuty = null;
     clearTimeout(el.__pustit);
+    ohlasStisk(el, uspech);
     var zbyva = hned ? 0 : MIN_STISK - (Date.now() - stiskOd);
     if (zbyva <= 0) { el.classList.remove('stisk'); return; }
     el.__pustit = setTimeout(function () { el.classList.remove('stisk'); }, zbyva);
+  }
+function stiskUspel(e) {
+    if (!stisknuty || !e) return false;
+    if (e.target && stisknuty.contains(e.target)) {
+      var pod = null;
+      try { pod = document.elementFromPoint(e.clientX, e.clientY); } catch (er) {}
+      return !pod || stisknuty.contains(pod);
+    }
+    return false;
   }
 function chytStisk(e) {
     pustStisk(true);
@@ -22396,6 +22729,7 @@ if (kam.closest('input, textarea, select')) return;
     var el = kam.closest(MACKATELNE);
     if (!el) return;
     stisknuty = el;
+    posledniStisknuty = el;
     stiskOd = Date.now();
     stiskX = e.clientX;
     stiskY = e.clientY;
@@ -22404,8 +22738,29 @@ if (kam.closest('input, textarea, select')) return;
     el.classList.add('stisk');
     nasvit(el, e.clientX, e.clientY);
   }
+function chytKlavesu(e) {
+    if (e.repeat) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var a = document.activeElement;
+    if (!a || !a.closest || a.closest('input, textarea, select, [contenteditable]')) return;
+    var el = a.closest(MACKATELNE);
+    if (!el) return;
+    pustStisk(true);
+    stisknuty = el;
+    posledniStisknuty = el;
+    stiskOd = Date.now();
+    stiskX = -1e6;   
+    stiskY = -1e6;
+    dosedni(el);
+    el.classList.add('stisk');
+  }
+function pustKlavesu(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (stiskX !== -1e6) return;   
+    pustStisk(false, true);
+  }
 function hlidejStisk(e) {
-    if (!stisknuty) return;
+    if (!stisknuty || stiskX === -1e6) return;
     if (Math.abs(e.clientX - stiskX) > PRAH_ROLOVANI ||
         Math.abs(e.clientY - stiskY) > PRAH_ROLOVANI) pustStisk(true);
   }
@@ -22413,10 +22768,17 @@ function nasadOdezvu() {
     var chytat = { passive: true, capture: true };
     document.addEventListener('pointerdown', chytStisk, chytat);
     document.addEventListener('pointermove', hlidejStisk, chytat);
-    document.addEventListener('pointerup', function () { pustStisk(false); }, chytat);
+    document.addEventListener('pointerup', function (e) {
+var uspech = stiskUspel(e);
+      var cil = uspech && stisknuty && stisknuty.closest ? stisknuty.closest('.q-btn.jiskry') : null;
+      pustStisk(false, uspech);
+      if (cil) jiskry(cil);
+    }, chytat);
     ['pointercancel', 'contextmenu'].forEach(function (jmeno) {
       document.addEventListener(jmeno, function () { pustStisk(true); }, chytat);
     });
+    document.addEventListener('keydown', chytKlavesu, chytat);
+    document.addEventListener('keyup', pustKlavesu, chytat);
 document.addEventListener('scroll', function () { pustStisk(true); }, chytat);
 window.addEventListener('blur', function () { pustStisk(true); });
   }
@@ -22554,14 +22916,20 @@ function zdroj(odkud, kolik) {
     if (odkud === 'stred') return (kolik - 1) / 2;
     return 0;
   }
-function stagger(prvky, odkud, strop) {
+function stagger(prvky, odkud, strop, krivka, start) {
     if (!prvky) return 0;
 var pole = prvky.nodeType === 1 ? [prvky] : [].slice.call(prvky);
     var od = zdroj(odkud, pole.length);
     var mez = strop > 0 ? strop : NAJEZD_STROP;
+    var f = krivka === 'easeOut' ? function (p) { return 1 - (1 - p) * (1 - p); }
+      : (typeof krivka === 'function' ? krivka : null);
+    var nejdal = Math.min(Math.max(pole.length - 1, 1), mez);
+    var posun = start > 0 ? start : 0;
     var nej = 0;
     pole.forEach(function (el, i) {
-      var krok = Math.min(Math.round(Math.abs(od - i)), mez);
+      var d = Math.min(Math.abs(od - i), mez);
+      var krok = f ? Math.round(f(Math.min(1, d / nejdal)) * nejdal * 100) / 100 : Math.round(d);
+      krok += posun;
       el.style.setProperty('--i', krok);
       if (krok > nej) nej = krok;
     });
@@ -22577,19 +22945,20 @@ function zmer(prvky) {
       return { el: el, r: el.getBoundingClientRect() };
     });
   }
-function rozdil(a, b) {
+function rozdil(a, b, volby) {
     if (!a || !b || !a.width || !a.height || !b.width || !b.height) return null;
     var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
     var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
     var sx = a.width / b.width;
     var sy = a.height / b.height;
+if (volby && volby.jenPoloha) { sx = 1; sy = 1; }
     if (Math.abs(dx) < PRESUN_MEZ && Math.abs(dy) < PRESUN_MEZ &&
         Math.abs(sx - 1) < PRESUN_MERITKO && Math.abs(sy - 1) < PRESUN_MERITKO) return null;
     return 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0)' +
            ' scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
   }
-function prehraj(el, odkud, kam, doba, krivka) {
-    var t = rozdil(odkud, kam);
+function prehraj(el, odkud, kam, doba, krivka, volby) {
+    var t = rozdil(odkud, kam, volby);
     if (!t || !umiPrehrat(el)) return;
     function jed(k) {
       return el.animate(
@@ -22615,30 +22984,47 @@ function zTokenu(jmeno, zalohaDoba, zalohaKrivka) {
   }
 function presun(el, prestav, rodina) {
     if (!el || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+var volby = (rodina && typeof rodina === 'object') ? rodina : { rodina: rodina };
     var odkud = el.getBoundingClientRect();
     prestav();
-    var p = zTokenu(rodina || 'plachta', 340, 'ease-out');
-    prehraj(el, odkud, el.getBoundingClientRect(), p.doba, p.krivka);
+    var p = zTokenu(volby.rodina || 'plachta', 340, 'ease-out');
+    prehraj(el, odkud, el.getBoundingClientRect(), p.doba, p.krivka, volby);
   }
 function klicPrvku(el) {
     var d = el.dataset || {};
     return d.id || d.go || d.klic || d.i || null;
   }
+function rodice(rodic) {
+    if (!rodic) return [];
+    if (rodic.nodeType === 1) return [rodic];
+    return [].filter.call(rodic, function (r) { return r && r.nodeType === 1; });
+  }
+function jeVynechany(el, vynech) {
+    if (!vynech) return false;
+    if (vynech.nodeType === 1) return el === vynech;
+    return [].indexOf.call(vynech, el) >= 0;
+  }
 function prerovnej(rodic, prestav, volby) {
-    if (!rodic || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+    var hosty = rodice(rodic);
+    if (!hosty.length || typeof prestav !== 'function') { if (prestav) prestav(); return; }
     volby = volby || {};
     var pred = {};
-    [].forEach.call(rodic.children, function (el) {
-      var k = klicPrvku(el);
-      if (k !== null) pred[k] = el.getBoundingClientRect();
+    hosty.forEach(function (h) {
+      [].forEach.call(h.children, function (el) {
+        if (jeVynechany(el, volby.vynech)) return;
+        var k = klicPrvku(el);
+        if (k !== null) pred[k] = el.getBoundingClientRect();
+      });
     });
 prestav();
 var p = zTokenu(volby.rodina || 'plachta', 340, 'ease-out');
-var po = zmer(rodic.children);
+var po = [];
+    hosty.forEach(function (h) { po = po.concat(zmer(h.children)); });
     var novy = [];
     po.forEach(function (z) {
+      if (jeVynechany(z.el, volby.vynech)) return;
       var k = klicPrvku(z.el);
-      if (k !== null && pred[k]) prehraj(z.el, pred[k], z.r, p.doba, p.krivka);
+      if (k !== null && pred[k]) prehraj(z.el, pred[k], z.r, p.doba, p.krivka, volby);
       else novy.push(z.el);
     });
 if (novy.length) {
@@ -22664,7 +23050,7 @@ function prepni(plocha, smer, prestav) {
   }
 var DORAZ_TAH = 26;      
   var DORAZ_KLID = 500;    
-  var NETAHAT = '.sheet,.medallion,.lever,.knob,.volic,.uchop,[data-paka]';
+var NETAHAT = '.sheet,.medallion,.lever,.knob,.volic,.uchop,[data-paka],.prejizdi,.tazeny,.prejezdovy';
 var deskaOd = null;
   var deskaJe = null;
 function deska(el) {
@@ -22725,6 +23111,410 @@ function nasadDoraz() {
     document.addEventListener('pointerdown', dorazDolu, chytat);
     document.addEventListener('pointermove', dorazTah, chytat);
   }
+var SLED_STROP = 420;
+function sled(kroky, volby) {
+    volby = volby || {};
+    if (!kroky || !kroky.length) return Promise.resolve();
+    var strop = volby.strop > 0 ? Math.min(volby.strop, SLED_STROP) : SLED_STROP;
+    var zaklad = zTokenu('karta', 270, 'ease-out');
+    var startMinuleho = 0, konecMinuleho = 0, anim = [];
+    kroky.forEach(function (k) {
+      var el = k[0], snimky = k[1], o = k[2] || {};
+      if (!el || !snimky) return;
+      var at = o.at, start;
+      if (typeof at === 'number') start = at;
+      else if (at === '<') start = startMinuleho;
+      else if (typeof at === 'string' && at.charAt(0) === '<') start = startMinuleho + Number(at.slice(1));
+      else if (typeof at === 'string' && (at.charAt(0) === '+' || at.charAt(0) === '-')) start = konecMinuleho + Number(at);
+      else start = konecMinuleho;
+      if (!isFinite(start) || start < 0) start = Math.max(0, konecMinuleho);
+      var doba = o.doba > 0 ? o.doba : 225;
+      var krivka = o.krivka || volby.krivka || zaklad.krivka;
+      if (start + doba > strop) start = Math.max(0, strop - doba);
+      if (umiPrehrat(el)) {
+        var a = null;
+        var volbyAnim = { duration: doba, delay: start, easing: krivka, fill: o.fill || 'none' };
+        try { a = el.animate(snimky, volbyAnim); }
+        catch (e) {
+          volbyAnim.easing = 'ease-out';
+          try { a = el.animate(snimky, volbyAnim); } catch (e2) { a = null; }
+        }
+        if (a) anim.push(a);
+      }
+      startMinuleho = start;
+      konecMinuleho = start + doba;
+    });
+    if (!anim.length) return Promise.resolve();
+    return Promise.all(anim.map(function (a) {
+      return a.finished.catch(function () {});
+    })).then(function () {});
+  }
+var PRUZINA_CACHE = {};
+  var PRUZINA_STROP = 420;
+function telo(f, ms, krok) {
+    krok = krok || 10;
+    var n = Math.max(Math.round(ms / krok), 2);
+    var v = [];
+    for (var i = 0; i < n; i++) {
+      v.push(i === n - 1 ? 1 : Math.round(f(i / (n - 1) * ms) * 10000) / 10000);
+    }
+    return 'linear(' + v.join(', ') + ')';
+  }
+function pruzinaTvar(k, c, m, v0) {
+    var z = c / (2 * Math.sqrt(k * m));
+    var w0 = Math.sqrt(k / m) / 1000;
+    if (z < 1) {
+      var w = w0 * Math.sqrt(1 - z * z);
+      var A = (z * w0 - v0) / w;
+      return function (t) { return 1 - Math.exp(-z * w0 * t) * (Math.cos(w * t) + A * Math.sin(w * t)); };
+    }
+    if (z === 1) {
+      return function (t) { return 1 - Math.exp(-w0 * t) * (1 + (w0 - v0) * t); };
+    }
+    var wd = w0 * Math.sqrt(z * z - 1);
+    return function (t) {
+      var u = Math.min(wd * t, 300);
+      return 1 - Math.exp(-z * w0 * t) * ((z * w0 - v0) * Math.sinh(u) + wd * Math.cosh(u)) / wd;
+    };
+  }
+function pruzina(k, c, m, v0) {
+    if (k && typeof k === 'object') {
+      var o = k;
+      var vd = o.visualDuration > 0 ? o.visualDuration : 0.3;
+      var root = (2 * Math.PI) / (vd * 1.2);
+      k = root * root;
+      c = 2 * Math.min(1, Math.max(0.05, 1 - (o.bounce || 0))) * Math.sqrt(k);
+      m = 1;
+      v0 = o.v0 || o.velocity || 0;
+    }
+    k = k > 0 ? k : 730; c = c > 0 ? c : 38; m = m > 0 ? m : 1;
+    v0 = Math.round((isFinite(v0) ? v0 : 0) * 10) / 10;
+    var klic = k.toFixed(2) + '/' + c.toFixed(2) + '/' + m + '/' + v0;
+    if (PRUZINA_CACHE[klic]) return PRUZINA_CACHE[klic];
+    var f = pruzinaTvar(k, c, m, v0);
+    var doba = 80;
+    for (var t = PRUZINA_STROP; t >= 10; t -= 10) {
+      if (Math.abs(1 - f(t)) >= 0.004) { doba = Math.min(PRUZINA_STROP, t + 10); break; }
+    }
+    doba = Math.max(80, doba);
+    f.doba = doba;
+    f.krivka = telo(f, doba);
+    PRUZINA_CACHE[klic] = f;
+    return f;
+  }
+function odejdi(el, volby) {
+    volby = volby || {};
+    if (!el) return Promise.resolve();
+    function pryc() {
+      if (volby.smaz) { if (el.parentNode) el.parentNode.removeChild(el); }
+      else el.hidden = true;
+    }
+    if (!umiPrehrat(el) || bezPohybu()) { pryc(); return Promise.resolve(); }
+    var a;
+    try {
+      a = el.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: volby.kam || 'translate3d(0, -8px, 0)' }],
+        { duration: volby.doba > 0 ? volby.doba : 150, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+      );
+    } catch (e) { pryc(); return Promise.resolve(); }
+    return a.finished.catch(function () {}).then(function () {
+      pryc();
+      try { a.cancel(); } catch (e) {}
+    });
+  }
+function stehuj(zdroj, cil) {
+    if (!zdroj || !cil || !umiPrehrat(zdroj) || !volitelny()) return null;
+    var r1 = zdroj.getBoundingClientRect();
+    var r2 = cil.getBoundingClientRect();
+    if (!r1.width || !r1.height || !r2.width || !r2.height) return null;
+    var duch = zdroj.cloneNode(true);
+    var st = getComputedStyle(zdroj);
+    duch.className = 'q-stehovani';
+    duch.removeAttribute('id');
+    duch.setAttribute('aria-hidden', 'true');
+    duch.style.cssText = 'position:fixed;left:' + r1.left.toFixed(1) + 'px;top:' + r1.top.toFixed(1) +
+      'px;width:' + r1.width.toFixed(1) + 'px;height:' + r1.height.toFixed(1) +
+      'px;margin:0;padding:0;pointer-events:none;z-index:40;transform-origin:left top;font:' + st.font +
+      ';letter-spacing:' + st.letterSpacing + ';color:' + st.color + ';white-space:nowrap;overflow:hidden';
+    document.body.appendChild(duch);
+    cil.classList.add('stehuje-se');
+    var p = zTokenu('plachta', 340, 'ease-out');
+    var kam = 'translate(' + (r2.left - r1.left).toFixed(1) + 'px,' + (r2.top - r1.top).toFixed(1) + 'px)' +
+      ' scale(' + (r2.width / r1.width).toFixed(3) + ',' + (r2.height / r1.height).toFixed(3) + ')';
+    var a;
+    function jed(k) {
+      return duch.animate([{ transform: 'none' }, { transform: kam }], { duration: p.doba, easing: k, fill: 'forwards' });
+    }
+    try { a = jed(p.krivka); }
+    catch (e) { try { a = jed('ease-out'); } catch (e2) { a = null; } }
+    function uklid() {
+      if (duch.parentNode) duch.parentNode.removeChild(duch);
+      cil.classList.remove('stehuje-se');
+    }
+    if (!a) { uklid(); return null; }
+    a.onfinish = a.oncancel = uklid;
+setTimeout(function () { if (duch.parentNode) uklid(); }, p.doba + 100);
+    return a;
+  }
+function slova(el) {
+    if (!el || !el.textContent) return false;
+    var text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!text || el.dataset.slova === text) return false;
+    var r = el.getBoundingClientRect();
+    var radek = parseFloat(getComputedStyle(el).lineHeight);
+    if (r.height > 0 && radek > 0 && r.height > radek * 1.4) return false;
+    el.dataset.slova = text;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split(' ').forEach(function (kus, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span');
+      s.className = 'q-slovo';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = kus;
+      el.appendChild(s);
+    });
+    stagger(el.querySelectorAll('.q-slovo'), 0);
+    el.classList.remove('q-slova');
+    void el.offsetWidth;
+    el.classList.add('q-slova');
+    uklidPo(el, 'q-slova');
+    return true;
+  }
+var PREJEZD_PRAH = 64;
+  var PREJEZD_MEZ = 96;
+  var PREJEZD_ELAST = 0.3;
+function prejezd(seznam, akce) {
+    if (!seznam || !akce) return function () {};
+    var el = null, x0 = 0, y0 = 0, smer = 0, x = 0, t0 = 0, xMin = 0, tMin = 0;
+    seznam.classList.add('prejezdovy');
+function dolu(e) {
+      if (e.button > 0 || !e.isPrimary) return;
+      var r = e.target && e.target.closest ? e.target.closest('.row[data-id], .q-polozka[data-id]') : null;
+      if (!r || !seznam.contains(r)) return;
+      el = r; x0 = e.clientX; y0 = e.clientY; smer = 0; x = 0;
+      t0 = e.timeStamp; xMin = e.clientX; tMin = e.timeStamp;
+    }
+function tah(e) {
+      if (!el) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!smer) {
+        if (Math.abs(dx) < PRAH_ROLOVANI && Math.abs(dy) < PRAH_ROLOVANI) return;
+        if (Math.abs(dy) >= Math.abs(dx)) { el = null; return; }   
+        var strana = dx > 0 ? 'prava' : 'leva';
+        if (typeof akce[strana] !== 'function') { el = null; return; }
+        smer = 1;
+        try { el.setPointerCapture(e.pointerId); } catch (ch) {}
+        el.classList.add('prejizdi');
+        pustStisk(true);
+      }
+if (e.timeStamp - tMin > 80) { xMin = e.clientX; tMin = e.timeStamp; }
+      x = Math.abs(dx) <= PREJEZD_MEZ ? dx : Math.sign(dx) * (PREJEZD_MEZ + (Math.abs(dx) - PREJEZD_MEZ) * PREJEZD_ELAST);
+      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      el.style.setProperty('--prejezd', Math.min(1, Math.abs(x) / PREJEZD_PRAH).toFixed(2));
+      el.dataset.strana = x > 0 ? 'prava' : 'leva';
+    }
+function pust(e, zrusit) {
+      if (!el) return;
+      var r = el;
+      el = null;
+      if (!smer) return;
+      var strana = r.dataset.strana;
+      var vx = (e && e.clientX !== undefined) ? (e.clientX - xMin) / Math.max(1, e.timeStamp - tMin) : 0;
+      if (!zrusit && Math.abs(x) >= PREJEZD_PRAH && typeof akce[strana] === 'function') {
+        var ven = null;
+        if (umiPrehrat(r)) {
+          try {
+            ven = r.animate(
+              [{ transform: 'translate3d(' + x + 'px,0,0)', opacity: 1 },
+               { transform: 'translate3d(' + (Math.sign(x) * 100) + '%,0,0)', opacity: 0 }],
+              { duration: 195, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+          } catch (ch) { ven = null; }
+        }
+        var hotovo = function () {
+          r.style.transform = '';
+          r.style.removeProperty('--prejezd');
+          var Z = window.Etalon.zvuk;
+          if (Z && typeof Z.cvak === 'function') Z.cvak();
+          akce[strana](r.dataset.id, r);
+setTimeout(function () {
+            if (!r.isConnected || r.classList.contains('ubytek')) return;
+            if (ven) { try { ven.cancel(); } catch (ch) {} }
+            r.classList.remove('prejizdi');
+            delete r.dataset.strana;
+          }, 320);
+        };
+        if (ven) ven.finished.catch(function () {}).then(hotovo); else hotovo();
+        return;
+      }
+var p = zTokenu('karta', 270, 'ease-out');
+      var v0 = -vx * Math.sign(x) / Math.max(1, Math.abs(x));
+      var f = pruzina(730, 38, 1, v0);
+      r.style.transform = '';
+      r.style.removeProperty('--prejezd');
+      r.classList.remove('prejizdi');
+      delete r.dataset.strana;
+      if (!umiPrehrat(r) || !x) return;
+      var snimky = [{ transform: 'translate3d(' + x + 'px,0,0)' }, { transform: 'none' }];
+      try { r.animate(snimky, { duration: f.doba, easing: f.krivka, fill: 'none' }); }
+      catch (ch) { try { r.animate(snimky, { duration: p.doba, easing: p.krivka, fill: 'none' }); } catch (ch2) {} }
+    }
+function nahoru(e) { pust(e, false); }
+    function zrus(e) { pust(e, true); }
+    var pasivni = { passive: true };
+    seznam.addEventListener('pointerdown', dolu, pasivni);
+    seznam.addEventListener('pointermove', tah, pasivni);
+    seznam.addEventListener('pointerup', nahoru, pasivni);
+    seznam.addEventListener('pointercancel', zrus, pasivni);
+    return function () {
+      pust(null, true);
+      seznam.classList.remove('prejezdovy');
+      seznam.removeEventListener('pointerdown', dolu);
+      seznam.removeEventListener('pointermove', tah);
+      seznam.removeEventListener('pointerup', nahoru);
+      seznam.removeEventListener('pointercancel', zrus);
+    };
+  }
+var TAH_OKRAJ = 40;
+  var TAH_KROK = 6;
+function tahni(el, hosty, volby) {
+    volby = volby || {};
+    if (!el) return;
+    var sloupce = rodice(hosty);
+    var stage = el.closest('.stage');
+    var x0 = 0, y0 = 0, dx = 0, dy = 0, posledni = 0, cil = null, index = -1;
+    var ram = 0, rolovat = 0, prvni = true, ukoncen = false;
+    el.classList.add('tazeny');
+function roluj() {
+      ram = 0;
+      if (!stage || !rolovat || ukoncen) return;
+      stage.scrollTop += rolovat * TAH_KROK;
+      ram = requestAnimationFrame(roluj);
+    }
+function kam(e) {
+      if (!stage) return;
+      var r = stage.getBoundingClientRect();
+      if (e.clientY < r.top + TAH_OKRAJ) rolovat = -1;
+      else if (e.clientY > r.bottom - TAH_OKRAJ) rolovat = 1;
+      else rolovat = 0;
+      if (rolovat && !ram) ram = requestAnimationFrame(roluj);
+    }
+function move(e) {
+      if (ukoncen) return;
+      if (prvni) {
+prvni = false; x0 = e.clientX; y0 = e.clientY;
+      }
+      dx = e.clientX - x0; dy = e.clientY - y0;
+      el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.02)';
+      kam(e);
+      if (e.timeStamp - posledni < 80) return;
+      posledni = e.timeStamp;
+      el.style.visibility = 'hidden';
+      var pod = null;
+      try { pod = document.elementFromPoint(e.clientX, e.clientY); } catch (ch) {}
+      el.style.visibility = '';
+      var sloupec = pod && pod.closest ? pod.closest('[data-sloupec]') : null;
+      if (!sloupec || sloupce.indexOf(sloupec) < 0) return;
+      var sousede = [].filter.call(sloupec.children, function (c) { return c !== el; });
+      var i = -1;
+      for (var j = 0; j < sousede.length; j++) {
+        var q = sousede[j].getBoundingClientRect();
+        if (e.clientY < q.top + q.height / 2) { i = j; break; }
+      }
+      if (sloupec === cil && i === index) return;
+      cil = sloupec; index = i;
+      var odkud = el.getBoundingClientRect();
+      prerovnej(sloupce, function () {
+        if (i < 0) sloupec.appendChild(el);
+        else sloupec.insertBefore(el, sousede[i]);
+      }, { rodina: 'plachta', vynech: el, jenPoloha: true });
+      var nova = el.getBoundingClientRect();
+      x0 += nova.left - odkud.left;
+      y0 += nova.top - odkud.top;
+    }
+function konec() {
+      if (ukoncen) return;
+      ukoncen = true;
+      rolovat = 0;
+      if (ram) { cancelAnimationFrame(ram); ram = 0; }
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', konec);
+      document.removeEventListener('pointercancel', konec);
+      el.removeEventListener('touchmove', brzdi);
+      el.classList.remove('tazeny');
+      el.style.transform = '';
+      if (umiPrehrat(el) && (dx || dy)) {
+        var p = zTokenu('karta', 270, 'ease-out');
+        var snimky = [{ transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.02)' }, { transform: 'none' }];
+        try { el.animate(snimky, { duration: p.doba, easing: p.krivka, fill: 'none' }); }
+        catch (ch) { try { el.animate(snimky, { duration: p.doba, easing: 'ease-out', fill: 'none' }); } catch (ch2) {} }
+      }
+      if (typeof volby.hotovo === 'function') {
+        var kamSloupec = cil ? cil.dataset.sloupec : (el.parentElement && el.parentElement.dataset ? el.parentElement.dataset.sloupec : null);
+        var kde = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : -1;
+        volby.hotovo(kamSloupec || null, cil ? kde : -1, el);
+      }
+    }
+function brzdi(e) { if (e.cancelable) e.preventDefault(); }
+    el.addEventListener('touchmove', brzdi, { passive: false });
+    document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerup', konec);
+    document.addEventListener('pointercancel', konec);
+    return konec;
+  }
+var SMYCKY = '.lamp:not(.off), .q-pruh.neurcity, .q-kruh.neurcity';
+  var smycky = window.IntersectionObserver ? new IntersectionObserver(function (zaznamy) {
+    zaznamy.forEach(function (z) { z.target.classList.toggle('stoji', !z.isIntersecting); });
+  }, { threshold: 0 }) : null;
+function hlidejSmycky(korenec) {
+    if (!smycky || !korenec || !korenec.querySelectorAll) return;
+    [].forEach.call(korenec.querySelectorAll(SMYCKY), function (el) { smycky.observe(el); });
+  }
+var JISKRY_UHLY = [15, 75, 135, 195, 255, 315];
+function jiskry(el) {
+    if (!el || !umiPrehrat(el) || !volitelny()) return;
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    JISKRY_UHLY.forEach(function (uhel) {
+      var t = document.createElement('i');
+      t.className = 'q-jiskra';
+      t.setAttribute('aria-hidden', 'true');
+      t.style.left = cx.toFixed(1) + 'px';
+      t.style.top = cy.toFixed(1) + 'px';
+      document.body.appendChild(t);
+      var a = uhel * Math.PI / 180;
+      var kam = 'translate(' + (Math.cos(a) * 16).toFixed(1) + 'px,' + (Math.sin(a) * 16).toFixed(1) + 'px)';
+      var b;
+      try {
+        b = t.animate(
+          [{ transform: 'scale(0.4)', opacity: 1 }, { transform: kam + ' scale(1)', opacity: 0 }],
+          { duration: 375, easing: 'cubic-bezier(0.0, 0, 0.2, 1)', fill: 'forwards' });
+      } catch (e) { t.remove(); return; }
+      b.onfinish = b.oncancel = function () { if (t.parentNode) t.parentNode.removeChild(t); };
+    });
+  }
+function najeti(el, start) {
+    if (!el || typeof start !== 'function') return function () {};
+    function vstup(e) {
+      if (e.pointerType === 'touch') return;
+      var konec = start(el, e);
+      function odjezd() {
+        el.removeEventListener('pointerleave', odjezd);
+        if (typeof konec === 'function') konec(el);
+      }
+      el.addEventListener('pointerleave', odjezd);
+    }
+    el.addEventListener('pointerenter', vstup);
+    return function () { el.removeEventListener('pointerenter', vstup); };
+  }
+function jednotkoveCesty(cesty) {
+    if (!cesty) return;
+    [].forEach.call(cesty, function (c) {
+      if (!c.hasAttribute('pathLength')) c.setAttribute('pathLength', '1');
+    });
+  }
+function volitelny() { return true; }
 nasadOdezvu();
   nasadDoraz();
 window.Etalon.pohyb = {
@@ -22756,7 +23546,22 @@ window.Etalon.pohyb = {
     prerovnej: prerovnej,
     prepni: prepni,
     spocti: spocti,
-    bezPohybu: bezPohybu
+    bezPohybu: bezPohybu,
+sled: sled,
+    pruzina: pruzina,
+    telo: telo,
+    dojedVse: dojedVse,
+    najeti: najeti,
+    odejdi: odejdi,
+    stehuj: stehuj,
+    posledniStisk: posledniStisk,
+    slova: slova,
+    prejezd: prejezd,
+    tahni: tahni,
+    hlidejSmycky: hlidejSmycky,
+    jiskry: jiskry,
+    jednotkoveCesty: jednotkoveCesty,
+    volitelny: volitelny
   };
 })();
 window.Etalon = window.Etalon || {};
@@ -39049,7 +39854,58 @@ var PATA = [
         '<path d="M5.2 18.8l1.6-1.6"/><path d="M17.2 6.8l1.6-1.6"/>' +
         '</g>' }
   ];
-function bokPata(aktivni) {
+var KLAVESA_POVELU =
+    '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
+function radekPovelu() {
+    return '<button type="button" class="q-btn obrys povel bok-povel" data-povel' +
+      ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
+      '<span class="nm">Command</span>' +
+      '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+  }
+function radekUctu(pohled) {
+    var u = window.Etalon.ucet;
+    var mam = !!(u && u.mam && u.mam());
+    var kdo = (mam && u.kdo) ? u.kdo() : {};
+    var jmeno = (D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    if (!jmeno) jmeno = 'Me';
+    var mail = mam ? (kdo.mail || 'account without an address') : 'Not signed in';
+    var id = 'ucet-nabidka-' + (pohled || 'x');
+function esc(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    }
+    var inicialy = esc(jmeno.trim().charAt(0).toUpperCase() || 'M');
+    return '<div class="q-ucet bok-ucet">' +
+      '<button type="button" class="q-ucet-spoust q-karta" data-otevre="#' + id + '"' +
+      ' aria-haspopup="menu" aria-expanded="false" aria-label="Account, ' + esc(jmeno) + ', ' + esc(mail) + '">' +
+      '<span class="q-ucet-text"><b>' + esc(jmeno) + '</b>' +
+      '<span class="q-ucet-mail">' + esc(mail) + '</span></span>' +
+      '<span class="q-avatar q-ucet-podobizna" aria-hidden="true">' + inicialy + '</span>' +
+      '<svg class="q-ucet-carka" width="12" height="24" viewBox="0 0 12 24" aria-hidden="true">' +
+      '<path d="M2 4C6 8 6 16 2 20"/></svg></button>' +
+      '<div id="' + id + '" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" role="menu" hidden>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</a>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</a>' +
+      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</a>' +
+      '<hr class="q-delitko">' +
+      (mam
+        ? '<button type="button" class="q-nabidka-polozka q-ucet-odhlasit" role="menuitem" data-akce="odhlas">Sign out</button>'
+        : '<a class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</a>') +
+      '</div></div>';
+  }
+var odhlasujiZBoku = false;
+  function odhlasZBoku() {
+    var u = window.Etalon.ucet;
+    if (odhlasujiZBoku || !u || !u.mam || !u.mam()) return;
+    odhlasujiZBoku = true;
+    Z.cvak('mechanika');
+    Promise.resolve(u.odhlas()).then(function () {
+      odhlasujiZBoku = false;
+      rekni('Signed out, the sign in is deleted');
+      window.Etalon.app.poOdhlaseni();
+    }, function () { odhlasujiZBoku = false; });
+  }
+function bokPata(aktivni, pohled) {
     return PATA.map(function (p) {
 if (p.skin) {
         var noc = document.body.classList.contains('skin-noc');
@@ -39060,7 +39916,8 @@ if (p.skin) {
           ', hold to put it back on the system">' +
           '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
           '<span class="nm">' + (noc ? 'Night' : 'Day') +
-          ', ' + (auto ? 'system' : 'manual') + '</span></button>';
+          ', ' + (auto ? 'system' : 'manual') + '</span></button>' +
+radekUctu(pohled);
       }
       var on = !!p.kam && p.kam === aktivni;
       var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
@@ -39071,7 +39928,8 @@ if (p.skin) {
         (on ? ' aria-current="page"' : '') +
         ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
         '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-        '<span class="nm">' + p.jm + '</span></button>';
+        '<span class="nm">' + p.jm + '</span></button>' +
+(p.kam === null && !p.skin ? radekPovelu() : '');
     }).join('');
   }
 function slotyKresli() {
@@ -39104,7 +39962,7 @@ var maDosed = jeVSeznamu(aktivniSlot);
           }).join('') +
           '</nav>' +
           '<i class="rule bok-rule"></i>' +
-          '<div class="bok-pata">' + bokPata(aktivniSlot) + '</div>' +
+          '<div class="bok-pata">' + bokPata(aktivniSlot, pohled ? pohled.dataset.view : '') + '</div>' +
           '</div>';
       } else {
         novy =
@@ -39302,12 +40160,23 @@ function hranyPohledu(pohled) {
     if (pohled) pohled.querySelectorAll('.stage').forEach(hrany);
   }
 var cekaHrana = false;
+function rolovani(el) {
+    if (el.classList.contains('stage')) {
+      hrany(el);
+      el.style.setProperty('--svin', Math.min(1, el.scrollTop / 80).toFixed(3));
+    }
+    if (el.classList.contains('papir')) {
+      var max = el.scrollHeight - el.clientHeight;
+      el.style.setProperty('--cteni', (max > 0 ? Math.min(1, el.scrollTop / max) : 0).toFixed(3));
+    }
+  }
 document.addEventListener('scroll', function (e) {
     var el = e.target;
-    if (!el || !el.classList || !el.classList.contains('stage')) return;
+    if (!el || !el.classList) return;
+    if (!el.classList.contains('stage') && !el.classList.contains('papir')) return;
     if (cekaHrana) return;
     cekaHrana = true;
-    requestAnimationFrame(function () { cekaHrana = false; hrany(el); });
+    requestAnimationFrame(function () { cekaHrana = false; rolovani(el); });
 }, { capture: true, passive: true });
 window.addEventListener('resize', function () {
     if (aktualni) hranyPohledu(pohledy[aktualni]);
@@ -39360,6 +40229,7 @@ vstupKdy = Date.now();
     vykresli(jmeno);
     slotyKresli();
 P.prechod(stary, cil, dozadu);
+stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
 Plynule.zapni(cil);
@@ -39367,6 +40237,23 @@ if (klavesnice && zBoku >= 0) zaostriBok(zBoku);
     else if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
     document.title = (window.Etalon.jmeno || 'Papayai') + ', ' + (cil.dataset.nazev || jmeno);
+  }
+function stehujTitulek(stary, cil, dozadu, zPohledu, zArg) {
+    if (typeof P.stehuj !== 'function' || !stary || !cil || stary === cil) return;
+    var zdroj = null, kam = null;
+    try {
+      if (!dozadu) {
+        var stisk = (typeof P.posledniStisk === 'function') ? P.posledniStisk() : null;
+        if (!stisk || !stisk.querySelector || !stary.contains(stisk)) return;
+        zdroj = stisk.matches('.k, .q-karta-hlava') ? stisk : stisk.querySelector('.k, .q-karta-hlava');
+        kam = cil.querySelector('.stage .title, .stage h1');
+      } else if (zPohledu && zArg) {
+        zdroj = stary.querySelector('.stage .title, .stage h1');
+        var radek = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
+        kam = radek ? (radek.matches('.k, .q-karta-hlava') ? radek : radek.querySelector('.k, .q-karta-hlava')) : null;
+      }
+    } catch (e) { zdroj = null; }
+    if (zdroj && kam && zdroj !== kam) P.stehuj(zdroj, kam);
   }
 function vykresli(jmeno) {
     var el = pohledy[jmeno];
@@ -39379,12 +40266,20 @@ if (!o) { dosah(el); stulTexty(el, jmeno); return; }
       if (o.tik) o.tik(el);
 dosah(el);
       stulTexty(el, jmeno);
+      navesRodiny(el);
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
       rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
+  }
+function navesRodiny(el) {
+    var K1 = window.Etalon.kokonut;
+    var K2 = window.Etalon.kresby;
+    if (K1 && typeof K1.navesit === 'function') K1.navesit(el);
+    if (K2 && typeof K2.navesit === 'function') K2.navesit(el);
+    if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(el);
   }
 function zpet() {
     var kam = historie.pop();
@@ -39399,6 +40294,7 @@ function prekresli() {
     if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
       vstupDorovnano = true;
       P.najezd(pohled);
+if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(pohled);
     }
 hranyPohledu(pohled);
   }
@@ -39429,6 +40325,7 @@ var venku = hlaska.classList.contains('on');
   }
 var plocha = document.getElementById('plocha');
   if (plocha && 'inert' in HTMLElement.prototype) plocha.inert = true;
+var zaves = document.getElementById('zaves');
 var plochaOdkud = null;
 function mimoDosah(vypnuto) {
     if (!('inert' in HTMLElement.prototype)) return;
@@ -39437,6 +40334,7 @@ function mimoDosah(vypnuto) {
 function zavriPlochu() {
     if (!plocha || !plocha.classList.contains('on')) return;
     plocha.classList.remove('on');
+    if (zaves) zaves.classList.remove('on');
     Plynule.vypniDesku();
 if ('inert' in HTMLElement.prototype) plocha.inert = true;
     mimoDosah(false);
@@ -39458,6 +40356,7 @@ Plynule.vypniDesku();
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.classList.add('on');
+    if (zaves) zaves.classList.add('on');
     Z.cvak('mechanika');
 var telo = plocha.querySelector('.telo');
     if (telo.children.length > 1) P.lamely(telo);
@@ -39475,6 +40374,20 @@ try { prvni.focus({ preventScroll: true }); } catch (e) { try { prvni.focus(); }
     }, 0);
     return telo;
   }
+function zavriDialog() {
+    if (!plocha || !plocha.classList.contains('on')) return;
+    if (typeof P.odejdi !== 'function' || !plocha.animate) { zavriPlochu(); return; }
+    if (zaves) zaves.classList.remove('on');
+    Promise.resolve(P.odejdi(plocha, { kam: 'scale(0.96)', doba: 195 })).then(function () {
+      plocha.style.transition = 'none';
+      zavriPlochu();
+      plocha.hidden = false;
+      plocha.style.opacity = '';
+      plocha.style.transform = '';
+      void plocha.offsetWidth;
+      plocha.style.transition = '';
+    }, zavriPlochu);
+  }
 function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
       '<textarea class="psaci" rows="3" placeholder="' + vyzva + '"></textarea>' +
@@ -39485,12 +40398,12 @@ function dialog(nadpis, vyzva, hotovo) {
     setTimeout(function () { pole.focus(); }, 280);
     telo.querySelector('[data-ok]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriPlochu();
+      zavriDialog();
       hotovo(pole.value.trim());
     });
     telo.querySelector('[data-zrus]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriPlochu();
+      zavriDialog();
     });
   }
 function vyber(nadpis, polozky, hotovo) {
@@ -39818,6 +40731,8 @@ if (zasuvka.classList.contains('ven')) P.lamely(zasuvka.querySelector('.obsah'))
       Z.cvak('mechanika');
       return;
     }
+var od = e.target.closest('.dock .q-ucet [data-akce="odhlas"]');
+    if (od) { e.preventDefault(); odhlasZBoku(); return; }
 var g = e.target.closest('[data-go]');
     if (!g) return;
     e.preventDefault();
@@ -39850,7 +40765,13 @@ document.addEventListener('touchstart', function (e) {
   }, { passive: true });
 document.addEventListener('touchmove', function (e) {
     if (!tah || tah.druh !== 'plocha') return;
-    tah.dy = e.touches[0].clientY - tah.y0;
+    var dy = e.touches[0].clientY - tah.y0;
+if (tah.t) {
+      var dt = e.timeStamp - tah.t;
+      if (dt > 0) tah.v = (dy - tah.dy) / dt;
+    }
+    tah.t = e.timeStamp;
+    tah.dy = dy;
     if (tahSnimek) return;
     tahSnimek = requestAnimationFrame(function () {
       tahSnimek = 0;
@@ -39864,13 +40785,46 @@ function tahKonec(e) {
       ? e.changedTouches[0].clientY - tah.y0
       : tah.dy;
     var druh = tah.druh;
+    var rychlost = tah.v || 0;
     tah = null;
     if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
     if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
-    if (druh === 'plocha') {
+    if (druh === 'plocha') dojedPlochu(dy, rychlost, dy > 90 || (rychlost > 0.6 && dy > 24));
+  }
+function dobaPruziny(f) {
+    var t = 420;
+    while (t > 120 && Math.abs(1 - f(t - 10)) < 0.004) t -= 10;
+    return t;
+  }
+function dojedPlochu(dy, v, zavrit) {
+    var umi = typeof P.pruzina === 'function' && typeof P.telo === 'function' && !!plocha.animate;
+    var cil = zavrit ? plocha.offsetHeight : 0;
+    var draha = Math.abs(cil - dy);
+    if (!umi || dy <= 0 || draha < 2) {
       plocha.style.transform = '';
-      if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
+      if (zavrit) { Z.cvak('guma'); zavriPlochu(); }
+      return;
     }
+    var v0 = (zavrit ? v : -v) / draha;
+    var f = P.pruzina(490, 36, 1, v0);
+    var ms = dobaPruziny(f);
+    plocha.style.transform = '';
+    var a = plocha.animate(
+      [{ transform: 'translate3d(0,' + dy.toFixed(1) + 'px,0)' },
+       { transform: 'translate3d(0,' + cil + 'px,0)' }],
+      { duration: ms, easing: P.telo(f, ms), fill: 'forwards' });
+    a.finished.then(function () {
+      if (zavrit) {
+plocha.style.transition = 'none';
+        zavriPlochu();
+        Z.cvak('guma');
+        a.cancel();
+        void plocha.offsetWidth;
+        plocha.style.transition = '';
+      } else {
+        a.cancel();
+      }
+    }, function () { plocha.style.transform = ''; });
   }
 document.addEventListener('touchend', tahKonec, { passive: true });
   document.addEventListener('touchcancel', tahKonec, { passive: true });
@@ -40486,6 +41440,9 @@ poPrihlaseni: function () {
       if (BRANA) jdi('prihlaseni');
     },
 brana: function () { return BRANA; },
+dojedVse: function () {
+      if (typeof P.dojedVse === 'function') P.dojedVse();
+    },
     get arg() { return arg; },
     get aktualni() { return aktualni; },
     pocetObrazovek: function () { return Object.keys(pohledy).length; }

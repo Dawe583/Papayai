@@ -3915,6 +3915,46 @@ body.plochy .skupina { background: var(--panel-a); }
     width 0.07s var(--ease),
     height 0.14s var(--ease) 0.07s;
 }
+/* HÁČEK JAKO KRESLENÁ CESTA (vlna 15). Zdroj: motion.dev/docs/svg,
+   pathLength="1" (Motion 12.23): cesta s jednotkovou délkou má vždy
+   dasharray 1 a dashoffset 1 az 0, takže se kreslí bez měření
+   getTotalLength a bez --delka. Značku sází obrazovka do políčka:
+   <svg class="hacek" viewBox="0 0 12 12" aria-hidden="true">
+   <path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg>; políčko
+   má 15 bodů, viewBox 12 se roztáhne přes celé. Tah 1,7 v barvě
+   --page je týž jako u dvou ramen ::after výš (stejná tloušťka,
+   stejná tuš, změřeno: obojí kreslí háček 9 x 6 bodů). Odškrtnutí
+   dokreslí cestu za 0,2 s na --snap (západka bez doznění), odškrtnutí
+   zpět ji stáhne za 0,1 s (odchod kratší, vkus P4). Rohový háček
+   z ::after ZŮSTÁVÁ jako záloha pro políčko, ve kterém svg není
+   (fragmenty ho sázejí po obrazovkách, obr-zakazky a obr-system);
+   kde svg je, ::after se schová, aby se nekreslily dva háčky přes
+   sebe. Kreslení řídí i pohyb.css (oddíl háčku), tady je značka
+   a klidový stav, aby políčko fungovalo i bez něj. Třída done je
+   dnešní stav odškrtnutí (.chk.done), on je jméno z plánu vlny 15;
+   drží se obě. */
+.chk .box .hacek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--page);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.chk .box .hacek path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.1s var(--ease);
+}
+.chk:is(.done, .on) .box .hacek path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.2s var(--snap, var(--ease));
+}
+.chk .box:has(.hacek)::after { display: none; }
 .chk.done span { color: var(--ink-3); }
 /* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
    Platí i pro odškrtnutý: razítko jde taky zatlačit. */
@@ -5749,6 +5789,29 @@ body.plochy {
   --sk-hrana: rgba(17, 24, 39, 0.5);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
 
+  /* DRÁHA KRESBY DAT V PLASTU (vlna 15, bklit gauge-chart.tsx a
+     progress-ring, @bklitui/ui 0.0.0; kresby.js K2.budik a K2.prstence
+     přes token --graf-draha, grafy.css body.plochy --graf-draha:
+     var(--sk-plocha-tmava)). Zoubky budíku a dráha prstence, které
+     ještě nejsou vyplněné, leží na kartě --sk-plocha (#ffffff az
+     #eff1f5); potřebují být o stupeň tmavší než karta, ale světlejší
+     než tuš, tedy vryp bez stínu. Změřeno (WCAG, vzorec check.js):
+
+       #dfe3e9 proti #ffffff       1,29:1    proti #eff1f5   1,14:1
+       #dfe3e9 proti zemi #e4e7ec  1,04:1
+       akcent #1565c0 (aktivní zoubek) proti #dfe3e9   4,46:1
+
+     HRANICI 3:1 (WCAG 1.4.11 pro ovládací prvky a stavové kresby)
+     výplň sama nést nemůže a nemá: token o 3:1 proti kartě by byl
+     #a0a7b3, tedy tmavší než potlačená tuš, a prázdný zoubek by
+     vypadal jako plný. Hranici nese vlasová linka --sk-hrana
+     (0,5 břidlice) kreslená NA dráze: nad #dfe3e9 dává rgb(120,126,136),
+     tedy 4,11:1 proti bílému vršku karty, 3,63:1 proti jejímu spodku
+     #eff1f5 a 3,19:1 proti dráze samé, všechno nad 3:1. Linka --rule-d
+     (0,12) na téže dráze měří jen 1,63:1 a 1,45:1, takže pro zoubky
+     nestačí; kresby.js má u budíku brát --sk-hrana, viz hlášení. */
+  --sk-plocha-tmava: #dfe3e9;
+
   /* PŘEPSANÉ TOKENY APPKY. Mění se povrch, ne role. Každý token si
      nechává svůj význam ze žebříku ploch (plocha 1 nejvýš, 4 nejníž),
      jen dostane hodnotu z bílého materiálu. Tuš, akcent, stavové barvy
@@ -5964,6 +6027,15 @@ body.plochy .skin-noc {
      zvedlo nad laťku a zbytek režimu tím jen dostal zřetelnější lem. */
   --sk-hrana: rgba(255, 255, 255, 0.45);
   --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
+
+  /* Dráha kresby v Noci: o stupeň TMAVŠÍ než grafitová karta, protože
+     v Noci je vryp tmavý (světlo je dole). #1a1d22 proti vršku karty
+     #33373e 1,41:1, proti spodku #212429 1,09:1, proti zemi #15171b
+     1,06:1; aktivní zoubek akcent #90caf9 proti dráze 9,66:1. Linka
+     --sk-hrana (bílá 0,45) na dráze dává rgb(129,131,134): 3,13:1
+     proti vršku karty, 4,08:1 proti spodku, 4,43:1 proti dráze, tedy
+     tatáž rezerva nad 3:1 jako ve Dni. */
+  --sk-plocha-tmava: #1a1d22;
 
   --page: #15171b;
   --panel-a: #2a2d33;
@@ -7012,6 +7084,40 @@ body.plochy a.q-odkaz:not(.tichy) {
      jediný ovladač v kůži, o kterém myš nic neřekne. Tichý tón
      --dotek je táž vrstva, jakou má řádek seznamu. */
   body.plochy .q-btn.holy:not(:disabled):hover { background-color: var(--dotek); }
+}
+
+/* HLAVNÍ AKCENTOVÉ TLAČÍTKO JAKO TŘI VRSTVY (vlna 15). Zdroj: Kokonut
+   UI gradient-button.tsx 1.0.0, osm vrstev (rám z přechodu, bílá pod
+   ním, tři přechodové výplně, vnitřní svit inset 0 0 10px, text
+   s přechodem, vrstva najetí) sražených na tři, protože doktrína má
+   jeden akcent (vkus S3) a brána elevace počítá recepty:
+
+     1. rám 1 bod: vlasová linka inset 0 0 0 1px receptu --sk-2
+        (knihovna.css, body.plochy .q-btn.plny), žádná nová vrstva;
+     2. výplň: akcent #1565c0 s leskem přes barvu --sk-lesk-barva
+        (bílý pruh 14 bodů shora, zastínění 12 bodů zdola, obojí
+        v bodech, viz token);
+     3. svit: inset 0 0 10px --akcent-tmava (#0d47a1) na 0,2, ale jako
+        radial-gradient v background-image, NE box-shadow. Sedmý
+        recept v kůži by brána elevace.js napočítala jako recept mimo
+        žebřík (Surface strop 2 při dnešní nule) a svit jako výplň
+        kreslí totéž: okraj tlačítka do 10 bodů zhoustne k tmavšímu
+        akcentu.
+
+   Kontrast: tuš je plná bílá bez přechodu v textu (přechod by
+   check.js měřil na nejtmavším bodě); nad akcentem 5,75:1, nad
+   svitem u hrany rgb(19,95,186) 6,23:1, tedy svit kontrast jen
+   zvedá. V Noci je akcent #90caf9, tuš černá 0,87 a svit z #bbdefb,
+   týž tvar. Najetí zůstává filtrem jasu 1,06 (blok výš). Váha 0,4,1
+   nad 0,3,1 knihovny (body.plochy .q-btn.plny:is(.akcent, ...)),
+   proto se lesk přes barvu opakuje v téže deklaraci: background-image
+   je jedna vlastnost a přebíjí se celá. */
+body.plochy .q-btn.plny.akcent {
+  background-image:
+    var(--sk-lesk-barva),
+    radial-gradient(farthest-side at 50% 50%,
+      color-mix(in srgb, var(--akcent-tmava) 0%, transparent) 62%,
+      color-mix(in srgb, var(--akcent-tmava) 20%, transparent) 100%);
 }
 
 /* VYPNUTÝ PŘEPÍNAČ MÁ HRANICI (nález 16, střední; WCAG 1.4.11, laťka
