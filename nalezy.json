@@ -1,6 +1,6 @@
 {
   "verze": 2,
-  "vzniklo": "2026-09-01",
+  "vzniklo": "2026-09-02",
   "nalezy": [
     {
       "id": "0a64672a1b244e08827350f744529c1e",
@@ -9,6 +9,15 @@
       "castka": 150000,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e",
+      "do": null
+    },
+    {
+      "id": "195ccae886554bd48a9a2255860a25f2",
+      "nadpis": "Poskytování služeb technické podpory, hostingu a rozvoje",
+      "veta": "Zadavatel Památník národního písemnictví. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 370704,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/195ccae886554bd48a9a2255860a25f2",
       "do": null
     },
     {
