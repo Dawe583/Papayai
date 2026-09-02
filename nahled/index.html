@@ -15532,15 +15532,48 @@ body.plochy .graf-host > .kresba.pavucina .uroven {
    světelný spád a barvu si nechají svou. Jediný akcent zůstává
    jediným akcentem (doktrína, Barva).
 
+   Hodnoty spádu drží grafy.css u zarážek .sk-spad-a az .sk-spad-c
+   níž a u ::after HTML dílu; obojí je týž profil a je u něj
+   spočítaný rozdíl mezi vrškem a patou. */
+/* HTML SLOUPEC (Cash, Runway, Report, GitHub) dostane tělo VRSTVOU
+   ::after, ne přepsanou výplní. Přepsat background-image by smazalo
+   šrafu váženého dílu (23-vyhled.html:199) a čárkovanou šrafu
+   ubraného na GitHubu, a to jsou nositelé významu bez barvy, tedy
+   přesně to, co doktrína u jediného akcentu žádá.
+
+   ČTYŘI DRUHY DÍLŮ JSOU Z TĚLA VYNECHÁNY, a každý má svůj důvod:
+     .chybi   chybějící díl je čárkovaný obrys bez výplně
+              (23-vyhled.html:207); spád uvnitř by ho zaplnil
+              a chybějící měsíc by vypadal jako změřený
+     .git     commity cizích lidí jsou obrys, uvnitř kterého je
+              vlastní podíl plnou tuší (30-report.html:232); wash
+              přes obrys by ten podíl přestal ohraničovat
+     .vazene  vážená pipeline je šrafa, ne plocha
+     .ub      ubráno na GitHubu je šrafa, ne plocha
+   Zbytek, tedy plný díl s tuší, tělo dostane.
+
    Hodnoty: bílá 0,30 nahoře, nula v 52 procentech výšky, břidlice
-   0,16 dole. Na sloupci vysokém 74 bodů to dělá světlý pruh 38
-   bodů a tmavý lem 3 body; při nižších hodnotách (0,18 a 0,08)
-   nebyl spád na 402 bodech vidět vůbec (zkoušeno na Cash). */
-body.plochy .graf .bars.plochy i {
+   0,16 dole, tedy týž profil, jaký nese --sk-plocha na plátu (bílá
+   nahoře, spád do 145 stupňů, tmavší spodek), jen zmenšený na výšku
+   dílu. Spočítáno na složené barvě: nad tuší --ink-2 (0,7 černé
+   na dně studny #e0e4ec, tedy rgb(67, 68, 71)) zvedne bílá 0,30
+   vršek na rgb(124, 124, 126) a břidlice 0,16 srazí patu na
+   rgb(59, 61, 66), tedy rozdíl mezi vrškem a patou dílu 2,607:1.
+   Silnější spád nebyl zkoušen, protože už tenhle je na hraně, kde
+   by světlý vršek začal vypadat jako druhý díl. */
+body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub) {
+  position: relative;
+}
+body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background-image: linear-gradient(180deg,
     rgba(255, 255, 255, 0.30) 0%,
     rgba(255, 255, 255, 0) 52%,
     rgba(17, 24, 39, 0.16) 100%);
+  pointer-events: none;
 }
 /* Vnitřní tělo kresby v SVG. Twin tvar s bezbarvým spádem, který
    sází kresba.js a kresby.js (funkce spadTela) do každého trychtýře,
@@ -15555,6 +15588,15 @@ body.plochy .kresba .sk-telo { display: inline; pointer-events: none; }
    a stupně se z ní přestaly dát přečíst). Při 0,45 zůstane objem
    a stupně jsou pořád vidět. Data nad hmotou, jak zadání žádá. */
 body.plochy .kresba.trychtyr .sk-telo { opacity: 0.45; }
+/* ZTLUMENÍ PŘI NAJETÍ SE TĚLA TÝKÁ TAKY. U trychtýře a rozptylu to
+   vyjde samo, protože tělo leží uvnitř téže skupiny (.segment,
+   .cil.bod) a ztlumení sedí na ní. Sloupec složené kresby je ale
+   holý sourozenec (.sloupec, kresby.js) a tělo by při ztlumení
+   ostatních zůstalo v plné síle, takže by ztlumený sloupec svítil
+   víc než ten, na kterém se stojí. Tlumí se proto všechna těla
+   naráz: sloupec pod prstem tím přijde o spád a zůstane plnou tuší,
+   což je zvýraznění samo o sobě. */
+body.plochy .kresba.slozena.mirim-nekdo .sk-telo { opacity: 0.3; }
 /* Svit pod čárou. Není to vržený stín (ten by čáře přidal druhou,
    silnější osu a hodnota by se dala číst dvakrát), je to táž cesta
    posunutá o 1,5 bodu dolů, tenčí a skoro průhledná: čára tím sedí
@@ -16854,7 +16896,7 @@ body.plochy .q-prevod-blok {
 body.plochy .q-prevod-blok + .q-prevod-blok { border-top-color: var(--sk-ryha-tmava, var(--rule-d)); }
 /* Jádro převodu je KLÁVESA, ne plát: je to knoflík uprostřed
    prstence, tedy nejvyšší patro, a --sk-klavesa mu dá ostrý horní
-   lesk 0,85 na první bod, který --sk-ovladac (plochý přechad 145
+   lesk 0,85 na první bod, který --sk-ovladac (plochý přechod 145
    stupňů) neměl. */
 body.plochy .q-prevod-jadro {
   background-color: var(--sk-klavesa-barva);

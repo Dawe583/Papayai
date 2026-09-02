@@ -1115,7 +1115,7 @@ body.plochy .q-prevod-blok {
 body.plochy .q-prevod-blok + .q-prevod-blok { border-top-color: var(--sk-ryha-tmava, var(--rule-d)); }
 /* Jádro převodu je KLÁVESA, ne plát: je to knoflík uprostřed
    prstence, tedy nejvyšší patro, a --sk-klavesa mu dá ostrý horní
-   lesk 0,85 na první bod, který --sk-ovladac (plochý přechad 145
+   lesk 0,85 na první bod, který --sk-ovladac (plochý přechod 145
    stupňů) neměl. */
 body.plochy .q-prevod-jadro {
   background-color: var(--sk-klavesa-barva);

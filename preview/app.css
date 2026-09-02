@@ -1694,6 +1694,60 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
    styly_css), takže je to jediné místo, kde stačí shodná váha
    a nemusí se přidávat další. Stíny !important mají pořád, ten je
    kvůli ".plochy * { box-shadow: none !important }" nutný odkudkoliv.
+
+   ÚROVEŇ KAŽDÉ NÁDOBY ROZVRŽENÍ, A PROČ PRÁVĚ TA
+
+   Smlouva materiálu má pět úrovní (ZEM, PLÁT, LIST, STUDNA, KLÁVESA)
+   a každá věc na obrazovce patří právě do jedné. Nádoby rozvržení sem
+   patří taky, jenže většina z nich do úrovně ZEM, tedy nekreslí nic,
+   a to se nedá poznat z kódu: prázdné pravidlo se nepíše. Tabulka je
+   proto zápis rozhodnutí, ne popis kódu. Naměřeno getComputedStyle na
+   sestavené appce, Den, kůže plochy, 402 na 874 a 1440 na 900, všech
+   35 pohledů z DOM (sonda mimo repozitář, obdoba preview/_desky.js):
+
+     nádoba          úroveň  naměřená výplň a vrh              kdo sází
+     .screen         ZEM     rgb(216,220,229) + zrno, bez vrhu etalon.css
+     .stage          ZEM     rgba(0,0,0,0), bez vrhu           nikdo
+     .celo-tok       ZEM     rgba(0,0,0,0), bez vrhu           nikdo
+     .deska-bok      ZEM     rgba(0,0,0,0), bez vrhu           tenhle
+     .q-karta        PLÁT    rgb(252,253,255) + --sk-1         knihovna
+      .deska-bok
+     .stats          PLÁT    rgb(252,253,255) + --sk-1         etalon
+     .stats .stat    ZEM     rgba(0,0,0,0), bez vrhu           tenhle
+     .dock (lišta)   CHROM   --sk-plat + --sk-3, r 24          etalon
+     .sheet.on       CHROM   --sk-plat + --sk-4                etalon
+     .zaves          vrstva  břidlice 0,24 Den, čerň 0,40 Noc  tenhle
+     .q-zem-paprsky  zhasnuto display: none                    tenhle
+
+   PROČ JSOU DRÁHY ZEM A NE PLÁT. .celo-tok a .deska-bok jsou dráhy
+   modulárního sloupce, tedy krabice, které nesou polohu a nic víc.
+   Kdyby dostaly plochu, ležel by v nich seznam nebo karta, které
+   plochu už mají, a vznikla by karta v kartě (vkus V3, smlouva 3.3).
+   Naměřeno na 35 pohledech krát dvě šířky, sonda hledala v každé dráze
+   background-color, background-image i box-shadow: natřených drah je
+   18 a všech 18 je .drawer.q-harmonika, tedy harmonika, která plátem
+   být má. Ani jedna .deska-bok a ani jedna .celo-tok natřená není,
+   a uvnitř drah stojí plát (.list, .q-seznam, .q-karta nebo .drawer),
+   takže by druhá plocha byla pokaždé plocha na ploše.
+   Výjimka .q-karta.deska-bok (Flat tax na Cash) kartou zůstává: je to
+   karta, která si vzala roli dráhy, ne dráha s plochou.
+
+   PROČ JE .stage ZEM. Je to rolovací schránka přes celou plochu okna
+   (stůl 1200 na 900 na 1440). Plát té velikosti by zakryl zem i s
+   kuželem světla a zrnem, tedy jediné, co v téhle kůži drží hloubku
+   pod obsahem, a všechny desky by ležely na ploše se stejným jasem
+   (naměřeno: plát 1,25 az 1,59 proti zemi, plát proti plátu 1,00).
+
+   PROČ SE PAPRSKY V TÉHLE KŮŽI NEKRESLÍ VŮBEC. Plátno q-zem-paprsky
+   vkládá build.py do každé obrazovky jako první dítě .screen. Naměřeno
+   na 35 pohledech krát dvě šířky krát Den a Noc, celkem 140 měření:
+   svítících pláten 0, getComputedStyle display "none" a
+   getBoundingClientRect 0 na 0 bodů, tedy v kůži Surface
+   nekreslí ani bod a kontrast desek ani textu snížit nemůže. Drží to
+   pravidlo "body.plochy .q-zem-paprsky { display: none }" v oddílu
+   PAPRSKY POD ZEMÍ výš; důvod je tam popsaný (zem tu má jeden kužel
+   světla, dvanáct pohyblivých pruhů by z jednoho světla udělalo
+   dvanáct).
    ============================================================ */
 
 /* STATISTIKA PLOCHU NEDOSTÁVÁ, ačkoliv ve výčtu skla stojí vedle karty
@@ -1725,6 +1779,34 @@ body.plochy .hlaska {
   background-image: var(--sk-lesk-barva);
   box-shadow: var(--sk-3) !important;
 }
+
+/* HLÁŠKA MUSÍ BÝT NAD PLACHTOU A NAD ZÁVĚSEM. body.plochy
+
+   Věta výš říká "nad vším", jenže rejstřík vrstev v tomhle souboru ji
+   drží na 40, a to je POD závěsem (44) i pod vysouvací plochou (45).
+   Ve skle to nevadí: závěs je tam trvale průhledný (opacity 0, oddíl
+   ZÁVĚS PLACHTY) a plachta je průsvitná. V kůži Surface je závěs
+   břidlice s krytím 0,24 ve Dni a plachta neprůhledná deska, takže se
+   z hlášky stane buď ztlumená, nebo úplně schovaná zpráva.
+
+   NAMĚŘENO na vykreslených bodech (Playwright plus PIL, Den, kůže
+   plochy, otevřená plocha, pilulka 77 na 40 bodů, tedy 3 080 bodů2),
+   poměr tuše proti výplni pilulky:
+     stůl 1440   bez závěsu 10,96:1   se závěsem 6,91:1
+     telefon 402 bez závěsu 12,11:1   se závěsem 1,01:1
+   Na telefonu je plachta přes celý displej, takže pilulka zmizela
+   celá: naměřený bod uvnitř ní je 214,218,227, tedy podklad plachty,
+   ne hláška. Zpráva "Saved" se v tu chvíli neukáže vůbec.
+
+   Stupeň 46 je nad plachtou (45) a pod zámkem (60): zámek zamyká celou
+   appku a přes něj nesmí ani hláška. Je to totéž pořadí, jaké má
+   sonner (toast nad dialogem) i MUI Snackbar. Změřeno po opravě:
+   telefon 12,11:1 a stůl 10,96:1 i s otevřenou plochou.
+
+   SKLO SE NEHNE ANI O BOD: pravidlo nese body.plochy, mimo něj zůstává
+   40. Že stejné pořadí potřebuje i sklo, stojí v hlášení jako nález
+   pro dráhu, která sklo vlastní; tady se sklo měnit nesmí. */
+body.plochy .hlaska { z-index: 46; }
 body.plochy .zamek {
   background-color: var(--sk-zem);
   background-image: var(--sk-zem-lesk);
@@ -2055,8 +2137,15 @@ body.app.plochy .stats .stat { background-color: transparent; }
     background-color: var(--panel-a);
     background-image: var(--sk-ovladac);
     box-shadow: var(--sk-2) !important;
+    /* BOX-SHADOW SE NEPŘECHÁZÍ (vkus P2 a P3, smlouva materiálu, oddíl 3
+       bod 5). Do téhle chvíle stál ve výčtu i on, a byl to jediný takový
+       zápis v souboru (naměřeno grepem: 1 výskyt před, 0 po). Recepty
+       žebříku mají pět až šest vrstev, takže přechod stínu nutí
+       prohlížeč každý snímek přepočítat pět rozostření pod prvkem;
+       transform a barva jedou na složené vrstvě. Stín se proto při
+       stisku přepne skokem: stisk trvá 80 ms a vryp --sk-s je o dva
+       stupně jinde, takže skok není vidět, kdežto zadrhnutý stín ano. */
     transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
-                box-shadow var(--t-stisk, 0.08s) var(--ease-inout, ease),
                 background-color var(--t-stav, 0.15s) var(--ease-out, ease);
   }
   body.plochy .dock .bok-povel:is(.stisk, :active),
