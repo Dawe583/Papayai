@@ -1116,11 +1116,23 @@ body.plochy .q-ucet-nabidka {
    v toku, aby řada nezměnila šířku, jen zprůhlední. */
 .q-sdileni-hlavni { transition: opacity var(--t-stav, 0.2s) var(--ease-out); }
 .q-sdileni[aria-expanded="true"] .q-sdileni-hlavni { opacity: 0; pointer-events: none; }
+/* ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU, NE JEN CLIP.
+
+   2. září, opravář. Clip prvek ořízne, ale rozvržení mu nechá: řada
+   absolutně umístěná n krát 40 bodů široká se počítá do scrollWidth
+   i zavřená, a přesně tak ji našla brána preview/stul.js na Reportu
+   (řada 1332 az 1492 při obsahové hraně 1440, tedy 52 bodů ven, na
+   všech pěti stolních šířkách v obou skinech, zavřená). Šířku proto
+   drží --sirka z kokonut.js a zavřená řada má width 0; overflow:
+   hidden nechá kusy uvnitř, takže do scrollWidth nepřidají nic.
+   Skok šířky se nepřechází (vkus P2 zakazuje animovat width) a
+   nemusí: odkrytí bylo skokem clipu už dřív a pohyb nesou ikony. */
 .q-sdileni-rada {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
+  width: 0;
   height: 40px;
   border-radius: var(--r-m);
   overflow: hidden;
@@ -1129,6 +1141,7 @@ body.plochy .q-ucet-nabidka {
   background: var(--ink);
 }
 .q-sdileni[aria-expanded="true"] .q-sdileni-rada {
+  width: var(--sirka, 160px);
   clip-path: inset(0 0 0 0);
   pointer-events: auto;
 }
@@ -1175,6 +1188,30 @@ body.plochy .q-sdileni-rada {
 }
 body.plochy .q-sdileni-kus { color: var(--ink); }
 body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-tmava, var(--rule-d)); }
+/* ŘADA, KTERÁ BY VYTEKLA Z DESKY, SE ODKRÝVÁ DOLEVA.
+
+   2. září, opravář, nález brány preview/stul.js. Sdílení na Reportu
+   stojí v hlavě obrazovky u pravé hrany desky, takže se řada
+   odkrývala za obraz: naměřeno na 1440 v kůži Surface, .q-sdileni-rada
+   od x 1332 do 1492 při obsahové hraně plochy na 1440, tedy 52 bodů
+   ven; dva kusy ze čtyř celé mimo a .stage je ořízla. Brána to hlásila
+   jako VODOROVNÉ PŘETEČENÍ na všech pěti stolních šířkách (1024, 1194,
+   1280, 1440, 1920) v obou skinech, tedy deset měření z deseti, a
+   laťka přetečení je nula.
+
+   Třídu vlevo sází kokonut.js podle skutečně naměřeného místa, ne
+   podle obrazovky: řada se ukotví k pravé hraně spouštěče a clip jede
+   z druhé strany, ikony přijíždějí zrcadlově z translateX +8 bodů.
+   Po zásahu měří řada na 1440 od x 1240 do 1400, tedy 40 bodů před
+   hranou. */
+.q-sdileni.vlevo .q-sdileni-rada {
+  left: auto;
+  right: 0;
+  clip-path: inset(0 0 0 100%);
+}
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-rada { clip-path: inset(0 0 0 0); }
+.q-sdileni.vlevo .q-sdileni-kus { transform: translateX(8px); }
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-kus { transform: none; }
 
 
 /* ============================================================

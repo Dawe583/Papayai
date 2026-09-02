@@ -682,6 +682,25 @@ const VZHLEDY = ['skin-den', 'skin-noc', 'skin-den plochy', 'skin-noc plochy'];
    z Range přes obsah prvku, u polí řádek vystředěný v jejich výplni,
    a ještě se ořízne tím, co prvek ořezává: text na papíru reportu se
    roluje a jeho box pokračuje daleko pod hranu papíru. */
+/* Dojezd příchodu před každým pixelovým měřením.
+
+   P.najezd nasazuje dětem pod ohybem třídu .ceka (krytí drží, posun
+   9 bodů, pohyb.css) a IntersectionObserver je pouští. V appce by se
+   bez dojezdu měřil posunutý stav; v galerii se dnes neměří nic
+   jiného, protože pohyb.js do nahled/index.html nejde: naměřeno
+   0 výskytů dojedVse a 0 prvků se třídou ceka v sestavené galerii
+   (13 zásahů grepu na "ceka" jsou q-denik-cekani a .cekam, tedy jiná
+   jména). Volání je proto dnes prázdné a stojí tu jako stráž: až
+   galerie pohyb dostane, měření se nemusí hledat znovu. Za dvojí
+   stráží, aby chybějící vrstva bránu neshodila. */
+async function dojedPrichody(p) {
+  await p.evaluate(() => {
+    const E = window.Etalon || {};
+    if (E.app && E.app.dojedVse) { E.app.dojedVse(); return; }
+    if (E.pohyb && E.pohyb.dojedVse) E.pohyb.dojedVse();
+  });
+}
+
 const SBER_TEXTU = (podklady) => {
   const orezano = el => {
     const r = el.getBoundingClientRect();
@@ -1341,6 +1360,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
     }, skin);
     await p.waitForTimeout(350);
+    await dojedPrichody(p);
     const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
     // Barvu písma i rytinu je nutné sebrat naráz: rytina je text-shadow
     // a kreslila by se dál i pod průhledným písmem.
@@ -1429,6 +1449,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           .forEach(r => r.classList.toggle('vybrano', zv));
       }, [skin, zvyraznit]);
       await p.waitForTimeout(350);
+      await dojedPrichody(p);
       const radky = await p.evaluate(SBER_RADKU);
       const skryv = await p.addStyleTag({ content:
         '[data-mereno], [data-mereno]::placeholder {' +

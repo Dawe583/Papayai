@@ -15716,11 +15716,23 @@ body.plochy .q-ucet-nabidka {
    v toku, aby řada nezměnila šířku, jen zprůhlední. */
 .q-sdileni-hlavni { transition: opacity var(--t-stav, 0.2s) var(--ease-out); }
 .q-sdileni[aria-expanded="true"] .q-sdileni-hlavni { opacity: 0; pointer-events: none; }
+/* ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU, NE JEN CLIP.
+
+   2. září, opravář. Clip prvek ořízne, ale rozvržení mu nechá: řada
+   absolutně umístěná n krát 40 bodů široká se počítá do scrollWidth
+   i zavřená, a přesně tak ji našla brána preview/stul.js na Reportu
+   (řada 1332 az 1492 při obsahové hraně 1440, tedy 52 bodů ven, na
+   všech pěti stolních šířkách v obou skinech, zavřená). Šířku proto
+   drží --sirka z kokonut.js a zavřená řada má width 0; overflow:
+   hidden nechá kusy uvnitř, takže do scrollWidth nepřidají nic.
+   Skok šířky se nepřechází (vkus P2 zakazuje animovat width) a
+   nemusí: odkrytí bylo skokem clipu už dřív a pohyb nesou ikony. */
 .q-sdileni-rada {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
+  width: 0;
   height: 40px;
   border-radius: var(--r-m);
   overflow: hidden;
@@ -15729,6 +15741,7 @@ body.plochy .q-ucet-nabidka {
   background: var(--ink);
 }
 .q-sdileni[aria-expanded="true"] .q-sdileni-rada {
+  width: var(--sirka, 160px);
   clip-path: inset(0 0 0 0);
   pointer-events: auto;
 }
@@ -15775,6 +15788,30 @@ body.plochy .q-sdileni-rada {
 }
 body.plochy .q-sdileni-kus { color: var(--ink); }
 body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-tmava, var(--rule-d)); }
+/* ŘADA, KTERÁ BY VYTEKLA Z DESKY, SE ODKRÝVÁ DOLEVA.
+
+   2. září, opravář, nález brány preview/stul.js. Sdílení na Reportu
+   stojí v hlavě obrazovky u pravé hrany desky, takže se řada
+   odkrývala za obraz: naměřeno na 1440 v kůži Surface, .q-sdileni-rada
+   od x 1332 do 1492 při obsahové hraně plochy na 1440, tedy 52 bodů
+   ven; dva kusy ze čtyř celé mimo a .stage je ořízla. Brána to hlásila
+   jako VODOROVNÉ PŘETEČENÍ na všech pěti stolních šířkách (1024, 1194,
+   1280, 1440, 1920) v obou skinech, tedy deset měření z deseti, a
+   laťka přetečení je nula.
+
+   Třídu vlevo sází kokonut.js podle skutečně naměřeného místa, ne
+   podle obrazovky: řada se ukotví k pravé hraně spouštěče a clip jede
+   z druhé strany, ikony přijíždějí zrcadlově z translateX +8 bodů.
+   Po zásahu měří řada na 1440 od x 1240 do 1400, tedy 40 bodů před
+   hranou. */
+.q-sdileni.vlevo .q-sdileni-rada {
+  left: auto;
+  right: 0;
+  clip-path: inset(0 0 0 100%);
+}
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-rada { clip-path: inset(0 0 0 0); }
+.q-sdileni.vlevo .q-sdileni-kus { transform: translateX(8px); }
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-kus { transform: none; }
 
 
 /* ============================================================
@@ -18196,6 +18233,89 @@ body.plochy::after { display: none; }
 .q-radio:is(.stisk, :active),
 .q-vypinac:is(.stisk, :active) {
   transform: scale(0.96);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+
+/* ===== STISK NOVÝCH RODIN DRUHÉ VLNY (Kokonut UI) =====
+   2. září, opravář. Osmnáct z pětadvaceti nových rodin nemělo pod
+   prstem žádnou odpověď: naměřeno sondou nad sestavenou appkou,
+   obrazovka Component library, obě kůže, přidáním třídy .stisk
+   a odečtem transform, scale, translate, opacity, background-color
+   a filter. Odezvu mělo jen sedm: q-btn.plny, q-fab, q-klavesa,
+   q-tab, q-segment, q-zatrzitko a q-psaci-pole-odeslat, a z nich
+   tři jen naplocho. V kůži Surface je to horší než ve skle, protože
+   ".plochy * { box-shadow: none !important }" (řádek 1418) bere
+   sklu i tu odpověď, kterou nese zapuštění stínem.
+
+   PÍŠE SE DO scale A translate, NE DO transform. Tři z těch rodin
+   si transform už drží na něco jiného: q-sdileni-kus na skrytou
+   polohu translateX(-8px), q-reflektor-dlazdice na náklon matrix3d
+   z --mx a --my a q-stoh-karta na složení stohu. Zápis do transform
+   by jim to pod rukama přepsal (naměřeno: kus sdílení má v klidu
+   matrix(1, 0, 0, 1, -8, 0)). Samostatné vlastnosti scale a translate
+   se s transformem SKLÁDAJÍ, takže náklon i posun zůstanou a stisk
+   se na ně jen připočte.
+
+   DVĚ SKUPINY, DVĚ ŘEČI. Předmět s plochou (karta, dlaždice, plocha
+   na puštění souboru) jde o bod DOLŮ, tak jak v téhle kůži sedá karta
+   a tlačítko (oddíl Karta výš a řádek 2637). Ovladač bez plochy
+   (pilulka, ikona v liště, šipka) se o čtyři setiny ZMENŠÍ, tak jak
+   se mačká štítek, segment a přepínač o kus výš (vkus.md H1 dovoluje
+   obojí, doktrína drží scale(0.96) a translateY(1px) jako jediné dvě
+   podoby stisku). Doba --t-stisk 80 ms na --press, návrat pružinou
+   karty, tedy tytéž tokeny, na kterých stojí stisk zbytku appky.
+
+   Platí v OBOU kůžích: ve skle měly tytéž rodiny při stisku taky nulu
+   (naměřeno tamtéž), jen se to hůř vidí, protože sklo má aspoň stín. */
+/* transform ZŮSTÁVÁ VE VÝČTU, i když se do něj stisk nepíše. Tři z těch
+   rodin na něm mají vlastní pohyb: kus sdílení přijíždí z translateX
+   -8 bodů, dlaždice reflektoru se naklání matrix3d z --mx a --my
+   a karta stohu se z něj skládá. Kdyby se transform z výčtu vypustil,
+   přestal by se přecházet a ikony sdílení by naskočily v jednom
+   snímku. */
+.q-preklop,
+.q-stoh,
+.q-ucet-spoust,
+.q-nahrani-plocha,
+.q-reflektor-dlazdice,
+.q-kolotoc-kus,
+.q-podobizna-volba-nahled {
+  transition-property: translate, scale, transform, opacity, background-color;
+  transition-duration: var(--t-pruzina-karta), var(--t-pruzina-karta),
+                       var(--t-ovladac, 0.25s), var(--t-stav, 0.15s), var(--t-stav, 0.15s);
+  transition-timing-function: var(--pruzina-karta), var(--pruzina-karta),
+                              var(--ease-out, ease), var(--ease-out, ease), var(--ease-out, ease);
+}
+.q-btn.obrys,
+.q-btn.skin,
+.q-psaci-pole-pilulka,
+.q-psaci-pole-volic,
+.q-nastroje-kus,
+.q-nastroje-prepinac,
+.q-sdileni-hlavni,
+.q-sdileni-kus,
+.q-kolotoc-sipka,
+.q-tym-volic [data-krok],
+button.q-den {
+  transition-property: scale, transform, opacity, background-color, color, border-color;
+  transition-duration: var(--t-pruzina-karta), var(--t-ovladac, 0.25s), var(--t-stav, 0.15s),
+                       var(--t-ovladac, 0.25s), var(--t-stav, 0.15s), var(--t-ovladac, 0.25s);
+  transition-timing-function: var(--pruzina-karta), var(--ease-out, ease), var(--ease-out, ease),
+                              var(--ease-inout), var(--ease-out, ease), var(--ease-inout);
+}
+:is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+    .q-reflektor-dlazdice, .q-kolotoc-kus,
+    .q-podobizna-volba-nahled):is(.stisk, :active) {
+  translate: 0 1px;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+:is(.q-btn.obrys, .q-btn.skin, .q-psaci-pole-pilulka, .q-psaci-pole-volic,
+    .q-nastroje-kus, .q-nastroje-prepinac, .q-sdileni-hlavni, .q-sdileni-kus,
+    .q-kolotoc-sipka, .q-tym-volic [data-krok],
+    button.q-den):is(.stisk, :active) {
+  scale: 0.96;
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }

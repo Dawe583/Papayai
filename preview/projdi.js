@@ -1482,6 +1482,17 @@ async function prazdnaAppka(b) {
     for (const v of pohledy) {
       await p.evaluate(x => window.Etalon.app.jdi(x), v);
       await p.waitForTimeout(320);
+      // Příchod pod ohybem dojet, ne se ho dohadovat. P.najezd nasazuje
+      // třídu .ceka dětem pod 90 procenty výšky plochy a drží je na
+      // krytí 0 a o 9 bodů níž, dokud je IntersectionObserver nepustí.
+      // Na telefonu 402 tak po příchodu čeká 5 bloků na Home, 3 na
+      // Zakázkách, 3 na Slibech, 1 na Reportu a 1 na Zápisu; měřily by
+      // se na krytí 0, tedy jako kontrast 1,00:1 a jako cíl dotyku
+      // posunutý o 9 bodů. dojedVse() je smaže za 3 ms a nechá nula
+      // běžících konečných animací, takže se měří klidový stav, ne
+      // fáze příjezdu. (Nález stavitele pohybu, druhá vlna, kolo 1.)
+      await p.evaluate(() => window.Etalon.app.dojedVse());
+      await p.waitForTimeout(60);
       const zasuvek = await p.evaluate(() => {
         const d = [...document.querySelectorAll('.view.on .drawer:not(.ven) > .uchop')];
         d.forEach(u => u.click());
@@ -2151,7 +2162,18 @@ async function prazdnaAppka(b) {
     // rozhodovat o měření. Nekonečné ambientní smyčky (paprsek, aurora,
     // pulz) se nečekají, ty nikdy nedojedou.
     const bezici = document.getAnimations().filter(a => {
-      try { return a.effect.getTiming().iterations !== Infinity; }
+      try {
+        if (a.effect.getTiming().iterations === Infinity) return false;
+        // Animace na rolovací ose (linka průběhu čtení .q-prubeh-cteni,
+        // animation-timeline: scroll(nearest)) nemá konec: playState
+        // zůstane running a Animation.finished se nesplní nikdy, takže
+        // se brána na tomhle Promise zasekne. Naměřeno na Reportu:
+        // bez téhle podmínky 30 minut bez jediné řádky, s ní 4 az 5
+        // minut a 39 úkonů. Prvek se tím z měření neztrácí, jen se na
+        // něj nečeká.
+        if (a.timeline && a.timeline !== document.timeline) return false;
+        return true;
+      }
       catch (e) { return false; }
     });
     await Promise.allSettled(bezici.map(a => a.finished));
@@ -2222,14 +2244,23 @@ async function prazdnaAppka(b) {
     document.body.classList.add('plochy');
     const el = document.createElement('i');
     el.className = 'lamp';
+    // Kontrolka se sází DO OBRAZU, ne na konec stránky. P.hlidejSmycky
+    // nasazuje smyčkám mimo obraz třídu .stoji (animation-play-state:
+    // paused, pohyb.css 2386), takže kontrolka pověšená pod ohyb by se
+    // dala změřit jen zastavená. Doba a jméno se tím dnes nemění, ale
+    // playState ano, a ten se tu měří o řádek níž: bez dorolování by
+    // brána hlásila nález, který v klidu neexistuje.
+    el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:-1';
     document.body.appendChild(el);
     const s = getComputedStyle(el);
     const jmeno = s.animationName;
     const doba = parseFloat(s.animationDuration);
+    const bezi = s.animationPlayState;
     el.remove();
     document.body.classList.remove('plochy');
     if (window.Etalon.pohyb.bezPohybu() !== false) return false;
-    return jmeno === 'pulse' && doba > 1 ? jmeno + ' ' + doba + 's' : false;
+    return jmeno === 'pulse' && doba > 1 && bezi === 'running'
+      ? jmeno + ' ' + doba + 's, ' + bezi : false;
   });
 
   // Tři zkoušky na Runway jako obrazovku, ne jako výpočet. Číslo bez
@@ -2667,7 +2698,7 @@ async function prazdnaAppka(b) {
      VÝJIMKY JSOU TEĎ VYPSANÉ, NE TICHÉ. Rodina bez jediného
      stisknutelného prvku se do 1. září jen přeskočila (return bez
      zápisu), takže brána mlčela o tom, kolik rodin vůbec vynechává
-     a proč. Sedmnáct rodin ve vzorníku je čistě popisných, nebo ukazuje
+     a proč. Dvacet devět rodin ve vzorníku je čistě popisných, nebo ukazuje
      jen TVAR, ne CHOVÁNÍ (viz hlavička 35-knihovna.html, "VZORNÍK
      UKAZUJE TVAR, LAVICE UKAZUJE CHOVÁNÍ"): jsou vypsané
      v KNIHOVNA_VYJIMKY s důvodem, po vzoru VYJIMKY o kus níž u brány
@@ -2723,7 +2754,26 @@ async function prazdnaAppka(b) {
       'Skeleton': 'kostra načítání, ne ovladač',
       'Drawer from the bottom': 'zapuštěná ukázka zásuvky, položka uvnitř nenese úkon',
       'Timeline': 'záznam událostí, ne ovladač',
-      'Ascii · the empty states of the app': 'kresba prázdného stavu, ne ovladač'
+      'Ascii · the empty states of the app': 'kresba prázdného stavu, ne ovladač',
+      // Dvanáct rodin druhé vlny (Kokonut UI a bklit). Vzorník vyrostl
+      // ze 48 na 84 skupin, z toho 12 nových nic nemačká: jsou to buď
+      // texty se stavem, kresby dat, nebo podklad. Kdyby se do téhle
+      // tabulky nezapsaly, brána by hlásila 12 nálezů na klidném DOM.
+      'Waiting log': 'deník kroků čekání, ne ovladač',
+      'Thinking text': 'věta stavu, nic se nemačká',
+      'Shimmer label': 'popisek čekání nad kostrou, ne ovladač',
+      'Word switcher': 'text po příchodu, nic se nemačká',
+      'Typewriter': 'přepis přijíždí po znacích, ne ovladač',
+      'Transfer state': 'stav úkonu, prstenec do fajfky, bez tlačítka',
+      'Dot field': 'pole teček pod obsahem, ne ovladač',
+      'Empty state paths': 'kresba prázdného stavu jako Ascii',
+      'Beams ground': 'podklad kůže skla, ne ovladač',
+      // Tři skupiny kreseb bklit: data s bublinou, ne ovladače. Střed
+      // slunce je tlačítko návratu, ale skupina se hodnotí podle tvaru,
+      // stejně jako Table nebo Linear progress o kus výš.
+      'Charts: funnel, gauge, radar': 'kresby dat s bublinou, ne ovladače',
+      'Charts: rings, sunburst, sankey': 'kresby dat s bublinou, ne ovladače (střed slunce je tlačítko návratu, skupina se hodnotí podle tvaru)',
+      'Charts: scatter, squares, composed': 'kresby dat s bublinou, ne ovladače'
     };
     const KLIK = 'button, [role="button"], a[href], [data-akce], [data-go]';
     const PSANI = 'input, textarea, select';

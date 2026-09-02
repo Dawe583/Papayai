@@ -586,6 +586,29 @@ body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k
    dráhy víc a zlom nastane jen u opravdu dlouhého jména. */
 body.app .view > .screen > .stage .list > .row .k { overflow-wrap: anywhere; }
 
+/* HODNOTA SE NELÁME UPROSTŘED ČÍSLA.
+
+   2. září, opravář, nález kritika stolu. Pravidlo výš míří na .k i na
+   .v jedním výčtem, jenže .k nese jméno repozitáře (jeden token bez
+   místa na zlom) a .v nese částku, a ta místo na zlom má: čárka mezi
+   tisíci. Anywhere ho využije a spočítá minimální šířku prvku z jedné
+   číslice, takže se dráha sesype na ni. Naměřeno na Cash na 1920 v
+   kůži Surface, bok All invoices: 9 hodnot z 9 zlomených, "5,000" na
+   dvě řádky v krabici 25 bodů široké a 41 vysoké, "5,000×" dokonce na
+   tři řádky. Přečíst se nedá ani jedna.
+
+   NORMAL, NE nowrap. Nowrap by hodnotu z dráhy vystrčil ven a brána
+   přetečení preview/stul.js by ji chytila; normal jen vrátí zlom na
+   místa, kde v textu opravdu jsou (mezera), takže číslo drží pohromadě
+   a dráha se roztáhne na jeho šířku, jak se dráha chovat má. Klíč .k
+   si anywhere ponechá, ten ho potřebuje. */
+body.app .view > .screen > .stage > .deska-bok .v,
+body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] .v,
+body.app .view > .screen > .stage > [data-p="otevreny"] .v {
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 3. LÁMANÝ NADPIS. text-wrap: pretty nemění počet řádek, jen nedovolí,
    aby na poslední z nich zůstalo jedno slovo. V dráze o 299 bodech se
    nadpis láme skoro vždycky, takže osamělé slovo pod nadpisem je tam

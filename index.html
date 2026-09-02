@@ -7075,6 +7075,7 @@ body.plochy .q-ucet-nabidka {
   top: 0;
   left: 0;
   display: flex;
+  width: 0;
   height: 40px;
   border-radius: var(--r-m);
   overflow: hidden;
@@ -7083,6 +7084,7 @@ body.plochy .q-ucet-nabidka {
   background: var(--ink);
 }
 .q-sdileni[aria-expanded="true"] .q-sdileni-rada {
+  width: var(--sirka, 160px);
   clip-path: inset(0 0 0 0);
   pointer-events: auto;
 }
@@ -7124,6 +7126,14 @@ body.plochy .q-sdileni-rada {
 }
 body.plochy .q-sdileni-kus { color: var(--ink); }
 body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-tmava, var(--rule-d)); }
+.q-sdileni.vlevo .q-sdileni-rada {
+  left: auto;
+  right: 0;
+  clip-path: inset(0 0 0 100%);
+}
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-rada { clip-path: inset(0 0 0 0); }
+.q-sdileni.vlevo .q-sdileni-kus { transform: translateX(8px); }
+.q-sdileni.vlevo[aria-expanded="true"] .q-sdileni-kus { transform: none; }
 .q-nastroje {
   display: inline-flex;
   align-items: center;
@@ -8207,6 +8217,51 @@ body.plochy::after { display: none; }
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
+.q-preklop,
+.q-stoh,
+.q-ucet-spoust,
+.q-nahrani-plocha,
+.q-reflektor-dlazdice,
+.q-kolotoc-kus,
+.q-podobizna-volba-nahled {
+  transition-property: translate, scale, transform, opacity, background-color;
+  transition-duration: var(--t-pruzina-karta), var(--t-pruzina-karta),
+                       var(--t-ovladac, 0.25s), var(--t-stav, 0.15s), var(--t-stav, 0.15s);
+  transition-timing-function: var(--pruzina-karta), var(--pruzina-karta),
+                              var(--ease-out, ease), var(--ease-out, ease), var(--ease-out, ease);
+}
+.q-btn.obrys,
+.q-btn.skin,
+.q-psaci-pole-pilulka,
+.q-psaci-pole-volic,
+.q-nastroje-kus,
+.q-nastroje-prepinac,
+.q-sdileni-hlavni,
+.q-sdileni-kus,
+.q-kolotoc-sipka,
+.q-tym-volic [data-krok],
+button.q-den {
+  transition-property: scale, transform, opacity, background-color, color, border-color;
+  transition-duration: var(--t-pruzina-karta), var(--t-ovladac, 0.25s), var(--t-stav, 0.15s),
+                       var(--t-ovladac, 0.25s), var(--t-stav, 0.15s), var(--t-ovladac, 0.25s);
+  transition-timing-function: var(--pruzina-karta), var(--ease-out, ease), var(--ease-out, ease),
+                              var(--ease-inout), var(--ease-out, ease), var(--ease-inout);
+}
+:is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+    .q-reflektor-dlazdice, .q-kolotoc-kus,
+    .q-podobizna-volba-nahled):is(.stisk, :active) {
+  translate: 0 1px;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
+:is(.q-btn.obrys, .q-btn.skin, .q-psaci-pole-pilulka, .q-psaci-pole-volic,
+    .q-nastroje-kus, .q-nastroje-prepinac, .q-sdileni-hlavni, .q-sdileni-kus,
+    .q-kolotoc-sipka, .q-tym-volic [data-krok],
+    button.q-den):is(.stisk, :active) {
+  scale: 0.96;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
 .q-polozka,
 .q-nabidka-polozka,
 .q-tabulka tbody tr,
@@ -8761,6 +8816,12 @@ body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k
   overflow-wrap: anywhere;
 }
 body.app .view > .screen > .stage .list > .row .k { overflow-wrap: anywhere; }
+body.app .view > .screen > .stage > .deska-bok .v,
+body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] .v,
+body.app .view > .screen > .stage > [data-p="otevreny"] .v {
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
 body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   text-wrap: pretty;
 }
@@ -29909,8 +29970,21 @@ function sdileni(el) {
     var kusy = [].slice.call(el.querySelectorAll('.q-sdileni-kus'));
     kusy.forEach(function (k, i) { k.style.setProperty('--i', String(i)); });
 var rada = el.querySelector('.q-sdileni-rada');
-    if (rada) rada.style.width = (kusy.length * 40) + 'px';
-function otevri(zap) { el.setAttribute('aria-expanded', zap ? 'true' : 'false'); }
+    if (rada) rada.style.setProperty('--sirka', (kusy.length * 40) + 'px');
+function srovnejStranu() {
+      if (!rada) return;
+      var schranka = el.closest('.stage') || el.closest('.plocha, .sheet') ||
+        document.documentElement;
+      var rs = schranka.getBoundingClientRect();
+      var prava = rs.left + (schranka.clientWidth || rs.width);
+      var re = el.getBoundingClientRect();
+      var sirka = kusy.length * 40;
+el.classList.toggle('vlevo', re.left + sirka > prava - 8);
+    }
+function otevri(zap) {
+      if (zap) srovnejStranu();
+      el.setAttribute('aria-expanded', zap ? 'true' : 'false');
+    }
 var hlavni = el.querySelector('.q-sdileni-hlavni');
     if (maUkazatel()) {
       el.addEventListener('mouseenter', function () { otevri(true); });
@@ -30583,9 +30657,8 @@ function odznac() {
       var h = mirim.host;
       if (h) {
         h.classList.remove('mirim-nekdo');
-h.className = String(h.className.baseVal !== undefined ? h.className.baseVal : h.className)
-          .replace(/\s*stupen-\d/g, '');
-        if (h.classList) h.classList.remove('mirim-nekdo');
+for (var st = 0; st <= 4; st++) h.classList.remove('stupen-' + st);
+        h.classList.remove('mirim-nekdo');
         vratPopisky(h);
         odznacLegendu(h);
         if (typeof h.__odznac === 'function') { try { h.__odznac(mirim.cil); } catch (e) {   } }
@@ -49507,6 +49580,8 @@ if (!cil) {
       return;
     }
     if (jmeno === aktualni && id === arg) return;
+var Kb = window.Etalon.kresba;
+    if (Kb && Kb.schovej) { try { Kb.schovej(); } catch (e) {   } }
 var zPohledu = aktualni;
     var zArg = arg;
 var zaostreny = document.activeElement;

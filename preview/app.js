@@ -987,6 +987,13 @@ window.Etalon = window.Etalon || {};
       return;
     }
     if (jmeno === aktualni && id === arg) return;
+    // Bublina grafu leží ve vrstvě v body, ne v obrazovce, takže ji
+    // přepnutí pohledu samo neschová: viselo na ní číslo z kresby,
+    // která už na displeji není. Naměřeno sondou nad Kasou: po stisku
+    // do dílu prstence a jdi('zakazky') měla vrstva pořád třídu
+    // "graf-bublina je". Za stráží, kresba.js je nepovinná vrstva.
+    var Kb = window.Etalon.kresba;
+    if (Kb && Kb.schovej) { try { Kb.schovej(); } catch (e) { /* kresba bez bubliny */ } }
     // Odkud se odchází. Potřebuje to zaostření: při návratu se má
     // posadit na řádek, kterým se odsud odešlo, ne na začátek plochy.
     var zPohledu = aktualni;

@@ -589,10 +589,38 @@
     var kusy = [].slice.call(el.querySelectorAll('.q-sdileni-kus'));
     kusy.forEach(function (k, i) { k.style.setProperty('--i', String(i)); });
     // Řada má pevnou šířku n krát 40: šířka se nepřechází (vkus P2).
+    // Píše se do --sirka, ne do style.width: zavřená řada musí mít
+    // šířku nula, aby se nepočítala do scrollWidth desky (viz oddíl
+    // ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU v kokonut.css), a inline width by
+    // to pravidlo přebil.
     var rada = el.querySelector('.q-sdileni-rada');
-    if (rada) rada.style.width = (kusy.length * 40) + 'px';
+    if (rada) rada.style.setProperty('--sirka', (kusy.length * 40) + 'px');
 
-    function otevri(zap) { el.setAttribute('aria-expanded', zap ? 'true' : 'false'); }
+    /* Strana odkrytí se MĚŘÍ, ne hádá. Řada je široká n krát 40 a leží
+       absolutně od levé hrany spouštěče; na Reportu spouštěč stojí
+       u pravé hrany desky, takže řada tekla 52 bodů za obsahovou hranu
+       plochy (naměřeno na 1440, řada 1332 az 1492 při hraně 1440) a
+       brána preview/stul.js to hlásila jako přetečení na všech pěti
+       stolních šířkách v obou skinech. Měří se proti nejbližší
+       ořezávající schránce (.stage má overflow-x: hidden), a když se
+       řada doprava nevejde, odkryje se doleva. */
+    function srovnejStranu() {
+      if (!rada) return;
+      var schranka = el.closest('.stage') || el.closest('.plocha, .sheet') ||
+        document.documentElement;
+      var rs = schranka.getBoundingClientRect();
+      var prava = rs.left + (schranka.clientWidth || rs.width);
+      var re = el.getBoundingClientRect();
+      var sirka = kusy.length * 40;
+      // Vejde se doprava od levé hrany spouštěče? Osm bodů rezervy je
+      // odsazení plochy, aby řada nesedla přesně na hranu.
+      el.classList.toggle('vlevo', re.left + sirka > prava - 8);
+    }
+
+    function otevri(zap) {
+      if (zap) srovnejStranu();
+      el.setAttribute('aria-expanded', zap ? 'true' : 'false');
+    }
 
     var hlavni = el.querySelector('.q-sdileni-hlavni');
     if (maUkazatel()) {

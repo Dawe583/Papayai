@@ -623,9 +623,17 @@ window.Etalon = window.Etalon || {};
         h.classList.remove('mirim-nekdo');
         // Stupeň, který zvýraznila legenda, a strana bubliny odcházejí
         // s cílem; hostitel se nesmí vracet do stavu, který nikdo nezrušil.
-        h.className = String(h.className.baseVal !== undefined ? h.className.baseVal : h.className)
-          .replace(/\s*stupen-\d/g, '');
-        if (h.classList) h.classList.remove('mirim-nekdo');
+        //
+        // 2. září, opravář: přes classList, ne přes className. Hostitel
+        // kresby je od druhé vlny často <svg> (na Kase 2 z 16), a tam je
+        // className typu SVGAnimatedString, tedy jen ke čtení: zápis
+        // v nestriktním souboru TIŠE propadne. Naměřeno sondou nad
+        // sestavenou appkou: svg s class "kresba stupen-2" má po zápisu
+        // className = "kresba" pořád "kresba stupen-2", tedy stupeň
+        // z legendy na svg hostiteli nikdo nesmazal a zůstával na něm
+        // i po odjetí prstu. classList na SVG funguje v obou směrech.
+        for (var st = 0; st <= 4; st++) h.classList.remove('stupen-' + st);
+        h.classList.remove('mirim-nekdo');
         vratPopisky(h);
         odznacLegendu(h);
         if (typeof h.__odznac === 'function') { try { h.__odznac(mirim.cil); } catch (e) { /* kresba bez háčku */ } }
