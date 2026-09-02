@@ -636,9 +636,27 @@ window.Etalon = window.Etalon || {};
       h += '<tr class="tb-prazdno"><td colspan="' + ovl.sloupce.length + '">' +
         esc(prazdnaVeta(ovl, m)) + '</td></tr>';
     }
+    h += teloTabulky(ovl, m, zmeny);
+    return h + '</tbody></table>';
+  }
+
+  /* Řádky tabulky bez hlavičky a bez obalu. Vydělené z kresliTabulku
+     kvůli řazení: při změně aria-sort se přepisuje JEN tělo, aby uzel
+     tbody zůstal na místě a P.prerovnej (pohyb.js) měl z čeho počítat
+     rozdíl poloh. Kdyby se překreslila celá tabulka, byl by tbody nový
+     uzel, staré obdélníky by neměly komu patřit a řádky by na nové
+     místo skočily.
+
+     KAŽDÝ ŘÁDEK NESE data-id. Je to klíč, podle kterého P.prerovnej
+     páruje řádek před přerovnáním s týmž řádkem po něm (klicPrvku
+     v pohyb.js čte data-id, data-go, data-klic, data-i); do vlny 15
+     nesl řádek jen data-radek, které klicPrvku nezná, takže by se
+     spárovalo nula řádků a všechny by přijely jako nové. */
+  function teloTabulky(ovl, m, zmeny) {
+    var h = '';
     m.videt.forEach(function (r, i) {
       var k = klicRadku(ovl, r, i);
-      h += '<tr class="tb-radek" data-radek="' + esc(k) + '">';
+      h += '<tr class="tb-radek" data-radek="' + esc(k) + '" data-id="' + esc(k) + '">';
       ovl.sloupce.forEach(function (sl) {
         var obsah = bunka(sl, hodnota(sl, r), r);
         if (sl.vSeznamu === 'hlavni') obsah = cil(ovl, r, obsah);
@@ -646,7 +664,7 @@ window.Etalon = window.Etalon || {};
       });
       h += '</tr>';
     });
-    return h + '</tbody></table>';
+    return h;
   }
 
   function kresliSeznam(ovl, m, zmeny) {
@@ -1010,6 +1028,40 @@ window.Etalon = window.Etalon || {};
     // Řazení mění pořadí celého seznamu, takže se stojí zase na
     // začátku. Přepis table_autoResetPageIndex.
     ovl.strana = 0;
+
+    /* PŘERONÁNÍ MÍSTO PŘEKRESLENÍ (motion.dev, Motion 12.23: layout
+       animace přes FLIP). Do vlny 15 se po klepnutí na hlavičku
+       tabulka překreslila naráz a řádky se objevily v novém pořadí
+       bez pohybu, tedy nebylo poznat, jestli se přeuspořádaly, nebo
+       vyměnily. P.prerovnej změří polohy před, nechá přepsat tělo
+       a rozdíl dohraje transformem; jenPoloha znamená, že se nemění
+       rozměr řádku, jen jeho místo, tedy stačí translate.
+
+       Za stráží: pohyb.js staví jiné kolo a bez něj se prostě
+       překreslí jako dřív. Světlá cesta jede jen v režimu tabulka
+       a jen když tbody na obrazovce doopravdy stojí; v režimu seznam
+       a při prvním kreslení se jde původní cestou. */
+    var P = window.Etalon && window.Etalon.pohyb;
+    var tb = ovl.okno && ovl.okno.querySelector ? ovl.okno.querySelector('tbody') : null;
+    if (tb && ovl.rezim === 'tabulka' && P && typeof P.prerovnej === 'function') {
+      P.prerovnej(tb, function () {
+        var m = model(ovl);
+        var zm = zmeny(ovl, m.videt);
+        tb.innerHTML = teloTabulky(ovl, m, zm);
+        // Hlavička nese aria-sort, tedy stav řazení pro odečítač;
+        // překreslí se zvlášť, protože leží mimo tbody.
+        var thead = ovl.okno.querySelector('thead tr');
+        if (thead) {
+          var hh = '';
+          ovl.sloupce.forEach(function (sl) { hh += hlavaTh(ovl, sl); });
+          thead.innerHTML = hh;
+        }
+        ovl.paticka.innerHTML = kresliPaticku(ovl, m);
+        ovl.paticka.hidden = !ovl.paticka.innerHTML;
+        uklidProsvit(ovl);
+      }, { jenPoloha: true });
+      return;
+    }
     kresli(ovl);
   }
 

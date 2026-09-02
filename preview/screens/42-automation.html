@@ -108,6 +108,21 @@
      v celých bodech a číslo si výšku dopočítává z písma. */
   .s-auto .q-kostra.rada { height: 71px; }
 
+  /* Nálezy pravidel stojí v BOKU, který má dráhu 270 bodů; rodina
+     q-reflektor sází auto-fit s minimem 150, takže by se na stole do
+     boku vešly dvě dlaždice vedle sebe a nadpis by se zalomil (naměřeno
+     na 1440: dráha boku 270 minus 2 krát 16 odsazení dá 238, dvě
+     dlaždice po 111 bodech, popisek "a handed over job with a price and
+     no invoice" na 111 bodech zabere pět řádků místo dvou). Jeden
+     sloupec drží tvar shodný s telefonem (doktrína: telefon a stůl mají
+     týž povrch, jen rozvržení se smí přeskládat).
+     Mezera mezi dlaždicemi je --u 8, ne --s2 16: je to seznam nálezů
+     v boku, ne rozcestí přes celou desku. */
+  .s-auto .q-reflektor.svisle {
+    grid-template-columns: 1fr;
+    gap: var(--u);
+  }
+
   /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE.
 
      app.css to už jednou říká a má na to naměřený důvod: pravidlo
@@ -190,6 +205,19 @@
             <span class="lbl">To review</span>
           </div>
         </div>
+
+        <!-- TŘI PRSTENCE (bklit packages/ui/src/charts/radial-chart.tsx,
+             @bklitui/ui 0.0.0, motion 12.27; kreslí K2.prstence
+             z preview/kresby.js, 96 na 96 bodů, tah 8, mezera 4).
+             Čtyři čísla nad tím jsou čtyři absolutní hodnoty a žádná
+             z nich neřekne, jestli je den u konce: 12 odeslaných je
+             hodně proti stropu 15 a málo proti stropu 300. Prstenec
+             kreslí právě ten poměr, tedy dnešek proti stropu, frontu
+             proti nejdelší dnešní frontě a schránky proti počtu schránek.
+             Střed nese součet. Rozměr je z tokenů, ne z obalu (shoda.js
+             měří na bod). Kreslí ho skript téhle obrazovky za stráží;
+             bez kresby zůstane host prázdný a čísla nad ním platí dál. -->
+        <div class="mt2 center" data-p="autPrstence"></div>
       </div>
 
       <!-- Věta o dnešku. Je to odpověď na jedinou otázku, kvůli které
@@ -199,7 +227,12 @@
       <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
            neurčitý tvar, procenta by lhala přesněji než prázdno. -->
       <div data-p="autNacti" hidden>
-        <div class="q-kostra rada mt2"></div>
+        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
+             text-shimmer.tsx 1.0.0). Čtyři čísla se počítají čtyřmi
+             dotazy na cizí projekt; kostra drží jejich místo, trpyt
+             říká, na co se čeká. -->
+        <b class="q-trpyt mt2">Counting the queue</b>
+        <div class="q-kostra rada mt1"></div>
         <div class="q-kostra rada mt2"></div>
       </div>
 
@@ -265,18 +298,29 @@
            udělat. -->
       <div class="deska-bok mt3">
         <span class="lbl">Rules</span>
-        <div class="q-seznam mt1" data-p="autPravidla">
-          <div class="q-polozka">
-            <span class="telo">
-              <span class="jmeno">Ready to invoice</span>
-              <span class="druhy">a handed over job with a price and no invoice</span>
-            </span>
+        <!-- NÁLEZY JAKO q-reflektor (Kokonut UI card-spotlight, rodina
+             z preview/kokonut.css) s data-naklon="0". Nález pravidla je
+             dlaždice s cílem, ne řádek výčtu: každý vede jinam a ťuká se
+             na něj. Svit akcentu v rohu a linka zdola říkají, který je
+             pod prstem, a sourozenci klesnou na 0,7 (ne 0,5: --ink-3
+             krát 0,5 dá 3,1:1 a spadl by kontrast, vkus S3 a T4).
+
+             NÁKLON JE NULA. Čtyři stupně jsou pro rozcestí, kde jde
+             o volbu; tady jde o zanedbání a naklánět seznam nesplněných
+             věcí by z upozornění dělalo hračku (vkus P1: pohyb bez
+             sdělení se škrtá). Táž volba jako na Úkonech.
+             Řádky sem píše skript obrazovky níž. -->
+        <div class="q-reflektor svisle mt1" data-reflektor data-naklon="0"
+             data-p="autPravidla">
+          <div class="q-reflektor-dlazdice">
+            <h3>Ready to invoice</h3>
+            <p>a handed over job with a price and no invoice</p>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
           </div>
-          <div class="q-polozka">
-            <span class="telo">
-              <span class="jmeno">Silent proposal</span>
-              <span class="druhy">no answer for more than seven days</span>
-            </span>
+          <div class="q-reflektor-dlazdice">
+            <h3>Silent proposal</h3>
+            <p>no answer for more than seven days</p>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
           </div>
         </div>
       </div>
@@ -529,39 +573,92 @@
           return Array.isArray(v) ? v : null;
         }
 
+        /* Nález jako DLAŽDICE q-reflektor (Kokonut UI card-spotlight),
+           ne řádek seznamu. Řádek nese jméno a podřádku; dlaždice nese
+           navíc to, co u nálezu nejvíc chybělo, tedy že se na něj ťuká
+           a že jich je několik vedle sebe se stejnou váhou. Dlaždice
+           s cílem je <a>, bez cíle <div>: tlačítko, které nikam nevede,
+           je slib, který se nedodrží. Linka zdola je součást rodiny
+           (scaleX z levého okraje, 300 ms), svit v rohu kreslí CSS. */
         function radekNalezu(x) {
           if (!x || typeof x !== 'object') {
-            return '<div class="q-polozka"><span class="telo">' +
-              '<span class="jmeno">' + esc(x) + '</span></span></div>';
+            return '<div class="q-reflektor-dlazdice"><h3>' + esc(x) + '</h3>' +
+              '<i class="q-reflektor-linka" aria-hidden="true"></i></div>';
           }
-          var jmeno = x.jm || x.jmeno || x.nazev || x.titulek || x.id || 'Rule';
+          // NADPIS PATŘÍ NA PRVNÍ MÍSTO. Modul 97-pravidla.js vydává
+          // nález ve tvaru slozNalez() z data.js, tedy s poli nadpis
+          // a veta; výčet tady začínal u jm a končil u id, takže se
+          // na dlaždici psal syrový klíč. Naměřeno na sestavené appce,
+          // zkušební data, skin Den: dva nálezy s nadpisy "Silent
+          // proposal" a "Backup is old" se kreslily jako "TICHO-n1"
+          // a "ZALOHA". Ostatní jména zůstávají jako záloha pro cizí
+          // tvar nálezu; id je až poslední, protože klíč není nadpis.
+          var jmeno = x.nadpis || x.jm || x.jmeno || x.nazev || x.titulek || x.id || 'Rule';
           var veta = x.veta || x.popis || x.text || x.druhy || '';
           var kam = String(x.kam || x.go || x.pohled || '');
           var jde = /^[a-z][a-z-]*$/.test(kam) &&
             !!document.querySelector('.view[data-view="' + kam + '"]');
-          var telo = '<span class="telo">' +
-            '<span class="jmeno">' + esc(jmeno) + '</span>' +
-            (veta ? '<span class="druhy">' + esc(veta) + '</span>' : '') +
-            '</span>';
+          var telo = '<h3>' + esc(jmeno) + '</h3>' +
+            (veta ? '<p>' + esc(veta) + '</p>' : '') +
+            '<i class="q-reflektor-linka" aria-hidden="true"></i>';
           if (jde) {
-            return '<button class="q-polozka klik" type="button" data-go="' +
-              esc(kam) + '">' + telo + '</button>';
+            return '<a class="q-reflektor-dlazdice" href="#" data-go="' +
+              esc(kam) + '">' + telo + '</a>';
           }
-          return '<div class="q-polozka">' + telo + '</div>';
+          return '<div class="q-reflektor-dlazdice">' + telo + '</div>';
         }
 
         function kresliPravidla(el) {
+          var host = q(el, 'autPravidla');
           var n = nalezy();
           if (n === null) {
             // Modul pravidel ještě není. Nula by lhala, že je uklizeno,
             // tak se místo čísla řekne, jak to je.
-            slozeni(q(el, 'autPravidla'),
+            slozeni(host,
               '<div class="pod">Rules are not loaded, so nothing is being watched.</div>');
             return;
           }
-          slozeni(q(el, 'autPravidla'), n.length
+          slozeni(host, n.length
             ? n.map(radekNalezu).join('')
             : '<div class="pod">Nothing to flag. Everything the rules watch is in order.</div>');
+          // Náklon a svit si rodina navěsí sama; app.js volá navesit()
+          // po každém vykresli(pohled), ale slozeni() mění obsah i mimo
+          // ten okamžik, takže se to za stráží zavolá i tady. Bez
+          // kokonut.js zůstanou dlaždice jako tichý seznam a nic nespadne.
+          var KO = window.Etalon.kokonut;
+          if (KO && KO.navesit && host) KO.navesit(host);
+        }
+
+        /* PRSTENCE POMĚRŮ (bklit radial-chart.tsx, @bklitui/ui 0.0.0).
+           Čtyři čísla nad tím jsou absolutní hodnoty a poměr z nich
+           přečíst nejde. Prstence kreslí právě poměry, každý proti svému
+           stropu: dnešek proti stropu dne (odhad ze součtu fronty a
+           dneška, když strop neznáme), fronta proti sobě samé jako
+           největší dnešní číslo a schránky proti počtu schránek.
+           Střed nese součet, který drží K2.prstence sám.
+
+           MAX SE NEHÁDÁ. Když strop není odkud vzít (přehled čte jen
+           počty, ne settings), použije se největší z těch tří čísel:
+           poměr je pak "proti nejvíc zatížené věci dne", a to je pravda,
+           kterou obrazovka umí. Vymýšlet strop by byla druhá pravda
+           vedle Sends, kde strop opravdu stojí v datech. */
+        function kresliPrstence(el, p) {
+          var host = q(el, 'autPrstence');
+          if (!host) return;
+          var K2 = window.Etalon.kresby;
+          if (!K2 || !K2.prstence) { host.textContent = ''; return; }
+          var max = Math.max(1, p.fronta, p.dnes, p.schranky, p.kOku);
+          var sig = [p.fronta, p.dnes, p.schranky, p.kOku].join(',');
+          if (host.dataset.sig === sig) return;
+          host.dataset.sig = sig;
+          K2.prstence(host, {
+            rady: [
+              { jmeno: 'Sent today', hodnota: p.dnes, max: max },
+              { jmeno: 'In queue', hodnota: p.fronta, max: max },
+              { jmeno: 'To review', hodnota: p.kOku, max: max }
+            ],
+            popis: 'Today, the queue and what waits for an eye, against the busiest of them'
+          });
         }
 
         /* ---------- VĚTA O DNEŠKU ----------
@@ -586,6 +683,7 @@
           pis(el, 'autVeta', vetaDneska(p));
           ukaz(el, 'autCisla', true);
           ukaz(el, 'autVeta', true);
+          kresliPrstence(el, p);
         }
 
         function chip(el, pripojeno) {

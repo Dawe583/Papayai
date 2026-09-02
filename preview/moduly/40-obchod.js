@@ -88,6 +88,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el;
   }
 
+  /* KRESBA Z bklit ZA STRÁŽÍ (preview/kresby.js, Etalon.kresby = K2).
+     Tři věci naráz:
+     1. K2 staví jiné kolo, takže bez něj musí obrazovka vzniknout
+        a brány projít; v hostiteli pak zůstane obsah z fragmentu.
+     2. Hostitel dostane po nakreslení data-kresba-hotovo. K2 nasazuje
+        v pripravHosta() atribut data-kresba a app.js volá K2.navesit(el)
+        AŽ ZA kresli(), takže by navěšení našlo živý hostitel bez
+        příznaku, nenašlo v něm data-data a překreslilo ho na prázdno.
+     3. Otisk dat brání překreslení naslepo: kresli() běží při každé
+        změně dat a nová kresba by pokaždé přehrála příchod znovu. */
+  function kresba(host, jmeno, data, volby) {
+    var K2 = window.Etalon.kresby;
+    if (!host) return false;
+    if (!K2 || typeof K2[jmeno] !== 'function') return false;
+    var otisk = jmeno + '|' + JSON.stringify(data);
+    if (host.dataset.otisk === otisk) return true;
+    host.dataset.otisk = otisk;
+    K2[jmeno](host, data, volby || {});
+    host.setAttribute('data-kresba-hotovo', '1');
+    return true;
+  }
+
   /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
       která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
       nebo klesá. Číslo, které zůstalo, se nehne. */
@@ -1071,6 +1093,87 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ], 'No cards yet');
   }
 
+  /** Karta klienta v péči do kolotoče (Kokonut UI carousel-cards.tsx
+      1.0.0). Kus má pevných 240 bodů z kokonut.css, takže se sem píše
+      jen obsah: jméno, kolik zakázek se hlídá a co z toho měsíčně
+      chodí. Karta vede na kartu klienta přes data-go, tedy obsluhou
+      rámu, ne odsud. */
+  function kusPece(k, r) {
+    var pausal = r.pausal
+      ? '<span class="tab">' + cislo(r.pausal) + '</span>'
+      : '<span class="muted">no retainer</span>';
+    return '<div class="q-kolotoc-kus">' +
+      '<div class="q-karta" data-go="klient" data-id="' + esc(k.id) + '">' +
+      '<div class="q-karta-hlava"><span class="q-osoba">' +
+      '<span class="q-avatar mala">' + esc(iniciala(k.jmeno)) + '</span>' +
+      '<span class="telo"><span class="jmeno">' + esc(kratce(k.jmeno)) + '</span>' +
+      '<span class="popis">' + D.kusy(r.pocet, 'job') + ' in care</span>' +
+      '</span></span></div>' +
+      '<div class="q-karta-telo"><div class="list tight">' +
+      radek('Monthly', pausal) +
+      (r.bez ? radek('No retainer', '<span class="tab">' + r.bez + '</span>') : '') +
+      '</div></div></div></div>';
+  }
+
+  /** Pás kolotoče péče. Bok se schová celý, když v péči nikdo není:
+      prázdný pás se dvěma šipkami je ovladač bez obsahu (vkus H4,
+      prázdno je stav, ne prázdná součástka). */
+  function kolotocPece(el) {
+    var mapa = pecePodleKlienta();
+    var ids = Object.keys(mapa);
+    var blok = p(el, 'clPeceBlok');
+    if (blok) blok.hidden = !ids.length;
+    if (!ids.length) return;
+    var kod = ids.map(function (id) {
+      var k = D.klient(id);
+      return k ? kusPece(k, mapa[id]) : '';
+    }).join('');
+    slozeni(p(el, 'clPece'), kod);
+  }
+
+  /** Rozptyl kartotéky (bklit scatter-chart.tsx, @bklitui/ui 0.0.0).
+      Osa x je stáří vztahu ve dnech od prvního setkání, osa y peníze,
+      které klient opravdu zaplatil, poloměr roste s počtem zakázek
+      (3 az 8 bodů, aby prst měl na co mířit) a barvu nese teplota
+      vztahu, tedy táž stupnice jako štítek na kartě.
+
+      Klient bez data prvního setkání se nekreslí: bod bez osy x by
+      musel stát v nule, tedy tvrdit, že vztah začal dnes. */
+  function bodyKartoteky(karty) {
+    return karty.map(function (x) {
+      var dnu = x.k.prvni ? Math.max(0, dnuOd(x.k.prvni)) : -1;
+      if (dnu < 0) return null;
+      var kolik = zakazkyKlienta(x.k.id).length;
+      return {
+        x: dnu,
+        y: x.obrat,
+        r: Math.max(3, Math.min(8, 3 + kolik)),
+        id: x.k.id,
+        stav: x.t.teplo <= 0 ? 'pozor' : (x.t.teplo < 0.5 ? 'varovani' : ''),
+        nadpis: kratce(x.k.jmeno)
+      };
+    }).filter(function (b) { return !!b; });
+  }
+
+  function rozptylSouctu(el, karty) {
+    var host = p(el, 'clSoucty');
+    if (!host) return;
+    var body = bodyKartoteky(karty);
+    if (body.length >= 2 && kresba(host, 'rozptyl', { body: body }, {
+      osaX: 'Days since the first job', jmenoX: 'Days', jmenoY: 'Paid'
+    })) return;
+    // Záloha: jeden bod není mrak a bez kresby je to seznam. Příznaky
+    // po kresbě se musí smazat, jinak by navěšení příště sáhlo do
+    // prázdna a hostitel by zůstal bílý.
+    host.removeAttribute('data-kresba');
+    host.removeAttribute('data-kresba-hotovo');
+    delete host.dataset.otisk;
+    delete host.dataset.slozeno;
+    host.classList.remove('graf-host');
+    host.className = 'list tight';
+    slozeni(host, bokSoucty(karty));
+  }
+
   O.klienti = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1130,8 +1233,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
-      slozeni(p(el, 'clPece'), bokPece());
-      slozeni(p(el, 'clSoucty'), bokSoucty(karty));
+      kolotocPece(el);
+      rozptylSouctu(el, karty);
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
@@ -1349,6 +1452,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '<span class="muted">not set</span>');
   }
 
+  /* SMAZÁNÍ KARTY SE DRŽÍ (Kokonut UI hold-button.tsx 1.0.0;
+     P.drzeni v pohyb.js). Navěšuje se jednou při sestavení, protože
+     tlačítko v boku se nepřepisuje, jen schovává. Vrací true, když se
+     držení opravdu navěsilo: podle toho se pozná, jestli má kliknutí
+     propadnout, nebo je to jediná cesta. */
+  var drzeniZive = false;
+
+  function nasadDrzeniKarty(el) {
+    var b = el.querySelector('.q-btn.drzeni[data-akce="smazKlienta"]');
+    if (!b || typeof P.drzeni !== 'function') return false;
+    var prah = parseInt(b.getAttribute('data-drzeni'), 10) || 420;
+    P.drzeni(b, prah, function () { smazKlienta(); });
+    return true;
+  }
+
+  /** Pavučina profilu (bklit radar-chart.tsx, @bklitui/ui 0.0.0;
+      K2.pavucina). Pět čísel počítá D.profilKlienta v data.js, tedy
+      jediné místo, kde je napsané, co znamená "silný klient". Tady se
+      jenom předají.
+
+      Bez kresby nebo bez profilu se hostitel schová, ne vyplní nulami:
+      pětiúhelník scvrknutý do bodu vypadá jako měření, které vyšlo na
+      nulu, a to je něco jiného než "nezměřeno". */
+  function pavucinaProfilu(el, k) {
+    var host = p(el, 'clProfil');
+    if (!host) return;
+    var pr = D.profilKlienta ? D.profilKlienta(k.id) : null;
+    var ok = pr && kresba(host, 'pavucina', {
+      osy: pr.osy,
+      rady: [{ jmeno: 'This client', hodnoty: pr.hodnoty }]
+    }, {
+      // Šířka 240 místo výchozích 120: popisky os stojí 10 bodů ZA
+      // vnějším obvodem a kotví se doleva nebo doprava, takže při 120
+      // bodech vyjelo WARMTH i ON TIME mimo viewBox a svg je uřízlo
+      // (naměřeno na 1440, Den: WARMTH začínalo 14 bodů před levou
+      // hranou kresby). Při 240 na 120 vychází poloměr 38 a nejdelší
+      // popisek končí 30 bodů uvnitř. Výška zůstává 120, takže se
+      // pětiúhelník nedeformuje; číslo je stejné na telefonu i na
+      // stole, protože jde z volby, ne z obalu.
+      sirka: 240, vyska: 120, legenda: false
+    });
+    host.hidden = !ok;
+  }
+
   O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1360,8 +1507,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           var k = klientVDetailu();
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
         }
-        if (b.dataset.akce === 'smazKlienta') smazKlienta();
+        // Tlačítko s držením si úkon spouští samo přes P.drzeni po
+        // 420 ms (nasadDrzeniKarty). Kliknutí, které po puštění prstu
+        // přijde tak jako tak, tady musí propadnout, jinak by se karta
+        // smazala i po pouhém ťuknutí, tedy přesně po tom gestu, které
+        // mělo držení nahradit. Bez pohyb.js se drzeni nenaváže a
+        // klikací cesta zůstává jediná, tedy dnešní chování.
+        if (b.dataset.akce === 'smazKlienta') {
+          if (b.classList.contains('drzeni') && drzeniZive) return;
+          smazKlienta();
+        }
       });
+      drzeniZive = nasadDrzeniKarty(el);
     },
 
     kresli: function (el) {
@@ -1382,7 +1539,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var jakPlati = plati(k.id);
       var utraceno = utratil(k.id);
 
+      /* NADPIS PO SLOVECH (motion.dev/docs/split-text, Motion 12.23;
+         P.slova v pohyb.js). Jméno klienta je nadpis obrazovky a je
+         to jediný text detailu, který má vlastní pohyb; řádky ani
+         částky se po slovech nepíšou. P.slova sama pozná, že se text
+         nezměnil (data-slova), takže se smí volat při každém kresli(),
+         a víceřádkové jméno přeskočí, aby nezměnila zalomení. */
       pis(el, 'jmeno', k.jmeno);
+      if (typeof P.slova === 'function') P.slova(p(el, 'jmeno'));
       pis(el, 'znak', iniciala(k.jmeno));
       pis(el, 'odkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
         (k.mesto ? ', ' + k.mesto : ''));
@@ -1398,11 +1562,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Pruh tepla je stálý prvek, ne přepisovaná značka, takže díl
       // dojede plynule; přechod na šířce drží .q-pruh > .dil v pohyb.css.
+      /* TEPLOMĚR JE BUDÍK SE ZOUBKY (bklit gauge.tsx, @bklitui/ui
+         0.0.0; K2.budik, tvar linearni). Dvacet čtyři zoubků na 240
+         bodech dává 10 bodů na zoubek, tedy kresbu 8 a mezeru 2;
+         při 72 zoubcích by kresba měla 2,7 bodu a dva sousední by
+         se slily. Hodnota je táž teplota, kterou dřív nesl pruh,
+         jen se čte po dílcích místo po délce.
+         Bez kresby zůstane v hostiteli pruh z fragmentu a nastaví se
+         mu --hodnota, tedy dnešní chování na bod. */
       var teplomer = p(el, 'teplomer');
       if (teplomer) {
-        teplomer.setAttribute('aria-label', popisTepla(t));
-        var dil = teplomer.querySelector('.dil');
-        if (dil) dil.style.setProperty('--hodnota', (t.teplo * 100).toFixed(1) + '%');
+        var hodnota = Math.round(t.teplo * 100);
+        var hotovo = kresba(teplomer, 'budik', {
+          hodnota: hodnota, tvar: 'linearni', zoubky: 24,
+          stred: { popisek: popisTepla(t), cislo: hodnota + '%' }
+        }, {});
+        if (!hotovo) {
+          teplomer.setAttribute('aria-label', popisTepla(t));
+          var dil = teplomer.querySelector('.dil');
+          if (dil) dil.style.setProperty('--hodnota', (t.teplo * 100).toFixed(1) + '%');
+        }
       }
 
       // Štítek posledního kontaktu nese tutéž barvu jako v kartotéce,
@@ -1431,7 +1610,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
-      slozeni(p(el, 'clProfil'), profilKlienta(k));
+      pavucinaProfilu(el, k);
+      slozeni(p(el, 'clNote'), profilKlienta(k));
       kresliKontakt(el, k);
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
@@ -1813,12 +1993,122 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     host.dataset.slozeno = kod;
   }
 
+  /* ZMĚNA STAVU PŘEROVNÁ SEZNAM (motion.dev/docs/react-layout-
+     animations, Motion 12.23; P.prerovnej v pohyb.js).
+
+     Pořadí nabídek se řídí tichem, takže odpovězená nabídka spadne
+     ze druhého řádku na poslední a do 2. září se to dělo skokem:
+     modul překreslil seznam a řádek se objevil jinde. Řádky, které
+     zůstaly, teď na nová místa dojedou; jen ten, který opravdu
+     přibyl, přijede. Měří se seznam i bok se stavy naráz, protože
+     táž změna hne oběma.
+
+     Volba jenPoloha: řádky mají na obou šířkách touž výšku, takže se
+     přehrává jen posun. Za stráží: bez pohyb.js se překreslí. */
+  function prerovnejNabidky(el, id) {
+    var hosty = [p(el, 'seznam'), p(el, 'ppStavy')].filter(function (x) { return !!x; });
+    if (!hosty.length || typeof P.prerovnej !== 'function') { tukniNaNabidku(id); return; }
+    P.prerovnej(hosty, function () { tukniNaNabidku(id); },
+      { rodina: 'plachta', jenPoloha: true });
+  }
+
+  /* STOH POSLEDNÍCH NABÍDEK (Kokonut UI card-stack.tsx 1.1.0,
+     rodina q-stoh v kokonut.css; rozklad obsluhuje kokonut.js).
+
+     Kreslí se nejvýš čtyři karty a v tomtéž pořadí, v jakém stojí
+     seznam pod ním, tedy nejdřív to, co mlčí nejdéle: dvě různá
+     pořadí nad jedním seznamem by z toho udělala dva seznamy.
+
+     Karty se přepisují jen při změně obsahu (dataset.slozeno). Přepis
+     naslepo by shodil rozložený stoh zpátky do složeného, protože
+     kokonut.js drží polohu na kartách ve stylu --kx, --ky a --kr,
+     a ty by s novými uzly zmizely. Rozložení se přesto po přepisu
+     musí položit znovu, proto se čte aria-expanded a poloha se
+     dopočítá tady: kokonut.js svoje poloz() ven nevystrkuje. */
+  var STOH_STROP = 4;
+
+  function kartaStohu(x, i) {
+    var n = x.n;
+    var st = stitekNabidky(x);
+    return '<div class="q-stoh-karta" data-index="' + i + '"' +
+      ' data-id="' + esc(n.id) + '">' +
+      '<dl class="q-stoh-udaje">' +
+      // Stav se bere ze slovníku, ne ze štítku: štítek u mlčící
+      // nabídky nese celou větu "Silent 25 days" a v dvojici
+      // State a Silent by ji zopakoval dvakrát (naměřeno na 402:
+      // State "Silent 25 days", Silent "25 days").
+      '<dt>State</dt><dd>' + esc(velke(slovem(STAV_EN, n.stav))) + '</dd>' +
+      '<dt>Silent</dt><dd>' + esc(n.stav === 'odeslaná' ? D.dnu(x.ticho) : 'closed') + '</dd>' +
+      '</dl>' +
+      '<b class="q-stoh-titulek">' + cislo(n.cena) + '</b>' +
+      '<span class="q-stoh-pod">' + esc(D.jmenoKlienta(n.klient) || 'No client') + '</span>' +
+      '</div>';
+  }
+
+  function kresliStoh(el, poradi) {
+    var host = p(el, 'nbStoh');
+    if (!host) return;
+    var ctyri = poradi.slice(0, STOH_STROP);
+    // Pod dvěma nabídkami není co stohovat: jedna karta na stohu je
+    // karta a rozkládat se nemá čeho.
+    host.hidden = ctyri.length < 2;
+    if (host.hidden) return;
+    var kod = ctyri.map(kartaStohu).join('');
+    if (host.dataset.slozeno === kod) return;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    polozStoh(host);
+  }
+
+  /** Poloha karet po přepisu. Čísla jsou z kokonut.js (složeno
+      x = i krát 10 minus (n minus 1) krát 5, y = i krát 2, otočení
+      i krát 1,5 stupně), aby se stoh po překreslení nakreslil tak,
+      jak ho rodina kreslí sama. Rozložený stav si po přepisu položí
+      kokonut.js při dalším ťuknutí; do té chvíle se stoh vrací do
+      složeného, protože obsah se změnil a rozklad patřil starému. */
+  function polozStoh(host) {
+    var karty = [].slice.call(host.querySelectorAll('.q-stoh-karta'));
+    var n = karty.length;
+    host.setAttribute('aria-expanded', 'false');
+    karty.forEach(function (k, i) {
+      k.style.setProperty('--kx', (i * 10 - (n - 1) * 5) + 'px');
+      k.style.setProperty('--ky', (i * 2) + 'px');
+      k.style.setProperty('--kr', (i * 1.5) + 'deg');
+      k.style.setProperty('--i', String(i));
+      k.style.zIndex = String(n - i);
+    });
+    // Výška obalu podle karty, jinak by po přepisu zůstala ležet ta
+    // z minulého obsahu: karty jsou absolutní, takže obal sám nic
+    // nezměří. Navrch jde přesně vějíř, tedy 2 body na kartu (poslední
+    // sedí o (n minus 1) krát 2 níž), a 2 body na stín.
+    // Naměřeno na 402: karta 128 bodů, obal držel 210 z rodiny, tedy
+    // 82 bodů díry pod stohem. S paušálními 12 body navrch vyrostla
+    // díra Proposals ze 40 na 48 bodů (brána mezery.js, snímek proti
+    // stavu), s vějířem na míru je to 128 + 4 + 2 = 134.
+    if (karty[0]) {
+      host.style.minHeight = (karty[0].offsetHeight + (n - 1) * 2 + 2) + 'px';
+    }
+  }
+
   O.nabidky = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        // Karta rozloženého stohu otevře tutéž nabídku jako řádek
+        // v seznamu. Na složeném stohu se neděje nic: první ťuknutí
+        // patří rozkladu, který si obsluhuje kokonut.js, a otevřít
+        // nabídku ze štosu, ve kterém je vidět jen vrchní karta, by
+        // znamenalo otevírat naslepo.
+        var karta = e.target.closest('.q-stoh-karta[data-id]');
+        if (karta) {
+          var stoh = karta.closest('.q-stoh');
+          if (stoh && stoh.getAttribute('aria-expanded') === 'true') {
+            tukniNaNabidku(karta.dataset.id);
+          }
+          return;
+        }
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'posun') tukniNaNabidku(b.dataset.id);
+        if (b.dataset.akce === 'posun') prerovnejNabidky(el, b.dataset.id);
         if (b.dataset.akce === 'nova') zapisNabidku(b);
       });
     },
@@ -1866,9 +2156,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'Log what you sent, watch how long it lies.',
         'nabidky', ASCII_OBALK));
 
+      kresliStoh(el, poradi);
+
       var u = uspesnost();
       var duvod = nejcastejsiDuvod();
+      /* ÚSPĚŠNOST SE SPOČÍTÁ PŘED OČIMA (motion.dev/docs/animate,
+         Motion 12.23; P.spocti v pohyb.js): od třetiny hodnoty na
+         celou za 300 ms. Je to jediné číslo obrazovky, které je
+         podíl, tedy hodnota, u které se vyplatí vidět, kde skončila;
+         částky v seznamu se počítat nesmějí, ty jedou odometrem.
+         P.spocti si sama pohlídá, že se nespustí dvakrát do 1 200 ms
+         a že je číslo vidět. */
       pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'none');
+      if (typeof P.spocti === 'function' && u.rozhodnuto) {
+        priPrichodu(el, function () { P.spocti(p(el, 'uspesnost')); });
+      }
       pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'none');
       kresliVzorek(el);
       kresliStavy(el, poradi);
@@ -1955,8 +2257,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : (komu ? esc(komu) : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
+    // data-popis-prava je nápis vrstvy pod řádkem při přejezdu prstem
+    // (P.prejezd v pohyb.js, motion.dev/docs/react-drag). Splněný slib
+    // se přejezdem vrací mezi otevřené, takže se nápis mění: gesto je
+    // přepínač, ne úkon, přesně jako ťuknutí do krabičky.
     return '<div class="q-polozka klik slib' + (s.splneno ? ' hotovo' : '') +
-      '" data-akce="splnit" data-id="' + esc(s.id) + '">' +
+      '" data-akce="splnit" data-id="' + esc(s.id) + '"' +
+      ' data-popis-prava="' + (s.splneno ? 'Undo' : 'Done') + '">' +
       '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
       (s.splneno ? 'true' : 'false') + '" aria-label="Done"' +
       ' data-akce="splnit" data-id="' + esc(s.id) + '"><i class="znak"></i></button>' +
@@ -2274,6 +2581,115 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /* ODŠKRTNUTÍ JAKO JEDEN DĚJ (motion.dev/docs/animate, oddíl
+     Timeline sequences, Motion 12.23; P.sled v pohyb.js).
+
+     Do 2. září se odškrtnutí rozpadlo na tři nezávislé věci: krabička
+     přebarvila, seznam se překreslil a řádek se objevil o kus níž mezi
+     splněnými. Sled to sváže: razítko na krabičce (scale 1,26 za
+     280 ms), zamáčknutí řádku at '<', tedy současně, a odjezd o 64
+     bodů at '+40'. Součet 280 + 40 + 100 = 420 ms, tedy přesně na
+     stropu; P.sled si zpoždění sám ořeže, kdyby se doby změnily.
+
+     ODJEZD JEN TEHDY, KDYŽ ŘÁDEK OPRAVDU ODEJDE. Filtr Mine a
+     Everyone zůstává, takže odškrtnutý slib obvykle jen spadne mezi
+     splněné pod seznamem a je pořád vidět; odjet o 64 bodů a vrátit
+     se by byl pohyb, který nic nesděluje (vkus P1). Odjezd se proto
+     hraje jen při vracení mezi otevřené, kdy řádek z místa opravdu
+     zmizí.
+
+     Data se mění AŽ po prvních dvou krocích: D.splnSlib() překreslí
+     obrazovku a starý řádek zmizí z dokumentu, takže by animace na
+     něm doběhla do prázdna. */
+  function splnZeSeznamu(b) {
+    if (!b) return;
+    // Odškrtnutí se dá vzít zpátky, proto je to přepínač a ne úkon.
+    // Splněný slib je doklad, ne smazaný řádek. Stav se čte ze
+    // zaškrtávátka uvnitř řádku, protože closest může vrátit obojí:
+    // ťuknutí do krabičky vrátí tlačítko, ťuknutí do věty řádek.
+    var radek = b.closest('.q-polozka') || b;
+    var krabicka = radek.querySelector('.q-zatrzitko');
+    var splneno = !!krabicka && krabicka.getAttribute('aria-checked') === 'true';
+    var id = b.dataset.id;
+
+    function zapis() {
+      D.splnSlib(id);
+      Z.cvak(splneno ? 'guma' : 'kov');
+      rekni(splneno ? 'Back to pending' : 'Done');
+    }
+
+    if (typeof P.sled !== 'function' || P.bezPohybu()) { zapis(); return; }
+    var kroky = [];
+    if (krabicka) {
+      kroky.push([krabicka,
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.26)', offset: 0.45 },
+         { transform: 'scale(1)' }],
+        { doba: 280 }]);
+    }
+    kroky.push([radek,
+      [{ transform: 'scale(1)' }, { transform: 'scale(0.97)', offset: 0.5 },
+       { transform: 'scale(1)' }],
+      { at: '<', doba: 280 }]);
+    if (splneno) {
+      kroky.push([radek,
+        [{ transform: 'none', opacity: 1 },
+         { transform: 'translate3d(0,64px,0)', opacity: 0 }],
+        { at: '+40', doba: 100 }]);
+    }
+    P.sled(kroky).then(zapis);
+  }
+
+  /* FILTR PŘEROVNÁ, NEPŘEPÍŠE (motion.dev/docs/react-layout-animations,
+     Motion 12.23; P.prerovnej). Přepnutí Mine a Everyone mění délku
+     seznamu i čísla v boku; řádek, který zůstal, dojede na nové místo
+     a jen ten, který přibyl, přijede. Měří se seznam i oba boky naráz,
+     protože táž změna hne všemi třemi. */
+  function prerovnejSliby(el) {
+    var hosty = [p(el, 'seznam'), p(el, 'kontext'), p(el, 'kontext2')]
+      .filter(function (x) { return !!x; });
+    if (!hosty.length || typeof P.prerovnej !== 'function') { projev(); return; }
+    P.prerovnej(hosty, projev, { rodina: 'plachta', jenPoloha: true });
+  }
+
+  /** Prstenec splněných z daných v hlavě (K.prstenec, kresba.js).
+      Jeden akcent: splněné jsou akcent, otevřené dráha. Střed nese
+      poměr slovem, protože prstenec sám poměr neřekne přesně.
+
+      Klíč proti překreslení naprázdno: dojezd prstence trvá 0,4 s
+      a kresli() běží při každé změně dat, takže by se oblouk točil
+      pořád dokola. Táž věta jako u prstence na Cash. */
+  function kresliPrstenecSlibu(el, vsechny, ukaz) {
+    var host = p(el, 'hlavaPrstenec');
+    var K = window.Etalon.kresba;
+    if (!host) return;
+    if (!ukaz || !K || !K.prstenec) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    var hotovo = vsechny.filter(function (s) { return s.splneno; }).length;
+    var otevreno = vsechny.length - hotovo;
+    if (!vsechny.length) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    var klic = hotovo + '/' + vsechny.length;
+    if (host.dataset.prstenec === klic) return;
+    host.dataset.prstenec = klic;
+    K.prstenec(host, {
+      sirka: 96, vyska: 96,
+      dily: [
+        // Barvu dílu nese pole tuz, ne trida: kresba.js skládá třídu
+        // jako "dil cil " plus d.tuz a bez něj dosadí d0 az d3 ze
+        // žebříku tuše (kresba.js:2544). Naměřeno na 402 před opravou:
+        // splněná třetina byla #23262b (--ink), tedy k nerozeznání od
+        // otevřených dvou třetin; po opravě #1565c0 s kontrastem
+        // 5,08:1 proti --sk-zem.
+        { jmeno: 'Done', hodnota: hotovo, tuz: 'akcent', trida: 'akcent' },
+        { jmeno: 'Open', hodnota: otevreno, tuz: 'd2', trida: 'd2' }
+      ].filter(function (d) { return d.hodnota > 0; }),
+      stred: klic,
+      stredPopis: 'kept',
+      legenda: false,
+      linecap: 'round',
+      popis: 'Promises kept, ' + hotovo + ' of ' + vsechny.length,
+      prazdno: 'Nothing promised yet'
+    });
+  }
+
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -2301,21 +2717,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'kdo') {
           D.nastavFiltr('sliby', b.dataset.kdo);
           Z.cvak('kov');
-          projev();
+          prerovnejSliby(el);
           return;
         }
         if (akce !== 'splnit') return;
-        // Odškrtnutí se dá vzít zpátky, proto je to přepínač a ne úkon.
-        // Splněný slib je doklad, ne smazaný řádek. Stav se čte ze
-        // zaškrtávátka uvnitř řádku, protože closest může vrátit obojí:
-        // ťuknutí do krabičky vrátí tlačítko, ťuknutí do věty řádek.
-        var radek = b.closest('.q-polozka') || b;
-        var krabicka = radek.querySelector('.q-zatrzitko');
-        var splneno = !!krabicka && krabicka.getAttribute('aria-checked') === 'true';
-        D.splnSlib(b.dataset.id);
-        Z.cvak(splneno ? 'guma' : 'kov');
-        rekni(splneno ? 'Back to pending' : 'Done');
+        splnZeSeznamu(b);
       });
+
+      /* PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion
+         12.23; P.prejezd v pohyb.js). Doprava odškrtne, tedy táž
+         věc jako ťuknutí do krabičky, jen bez míření na 24 bodů.
+         Doleva se nedělá nic: slib se nemaže, mazání slibu v appce
+         není a zavádět ho gestem, které se dá udělat omylem, by bylo
+         to nejhorší místo, kde začít.
+         Vrstva pod řádkem nese nápis z data-popis-prava (Done nebo
+         Undo, viz polozkaSlibu). Práh 64 bodů, mez 96, elasticita
+         0,3; svislý tah roluje, protože P.prejezd zamyká směr po
+         10 bodech. Navěšuje se jednou při sestavení: P.prejezd sedí
+         na SEZNAMU a deleguje na řádky, takže překreslení seznamu
+         mu nevadí. */
+      var seznamHost = p(el, 'seznam');
+      if (seznamHost && typeof P.prejezd === 'function') {
+        P.prejezd(seznamHost, {
+          prava: function (id, radek) {
+            var b = radek.querySelector('[data-akce="splnit"]') || radek;
+            splnZeSeznamu(b);
+          }
+        });
+      }
     },
 
     kresli: function (el) {
@@ -2353,6 +2782,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Filtr Já a Všichni je otázka o slibech, ne o nabídkách: nabídku
         // nikdo nikomu nepřiřazuje. V téhle poloze proto mizí docela.
         kresliFiltr(el, 'sliby', false);
+        kresliPrstenecSlibu(el, [], false);
         slozeni(kontext, kontextNabidek());
         slozeni(kontext2, kontextVzorku());
 
@@ -2396,6 +2826,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           : (hori ? hori + ' due within a day' : 'nothing urgent'));
 
         kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
+        kresliPrstenecSlibu(el, vsechny, true);
         slozeni(kontext, kontextLhut(vidim));
         slozeni(kontext2, kontextHotovych(vsechny));
         slozeni(p(el, 'seznam'), seznamSlibu(vidim));

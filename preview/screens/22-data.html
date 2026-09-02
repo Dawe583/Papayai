@@ -276,6 +276,51 @@
         <div class="center mt3">
           <button class="q-btn plny akcent" data-akce="export">Save backup</button>
         </div>
+
+        <!-- NAČTENÍ ZÁLOHY PŘETAŽENÍM, druhá vlna (Kokonut UI
+             file-upload.tsx 1.0.0, přeneseno do kokonut.css a kokonut.js
+             jako q-nahrani).
+
+             Uložit zálohu bylo do téhle vlny na desce vidět, načíst ji
+             ne: cesta zpátky vedla přes bok Load a řádek tabulky, který
+             otevře skrytý input, tedy dvě obrazovkové úrovně od
+             tlačítka, se kterým tvoří dvojici. Plocha je tady rovnou
+             pod ním a bere soubor i přetažením, což je na stole
+             přirozenější gesto než dialog na soubor.
+
+             Postup se počítá ze SKUTEČNĚ přečtených bajtů (FileReader
+             onprogress), ne po pěti procentech jako v předloze, a chyba
+             se hlásí slovem s předponou Error:, ne jen barvou (vkus T5).
+             Strop 5 MB je týž, jakým se poměřuje velikost zálohy v pruhu
+             výš, takže obrazovka nemluví o dvou různých mezích.
+
+             ŘÁDEK V BOKU LOAD ZŮSTÁVÁ. Není to druhá pravda, je to druhá
+             cesta k téže: kdo přetahovat nechce nebo nemůže (čtečka,
+             klávesnice), ťukne do řádku a otevře se výběr souboru.
+             Obojí končí v nactiZalohu() v 50-system.js. -->
+        <div class="q-nahrani mt3" data-nahrani data-typy=".json" data-max="5242880"
+             role="region" aria-label="Restore from backup">
+          <div class="q-nahrani-ram">
+            <div class="q-nahrani-plocha" data-stav="klid">
+              <svg class="q-nahrani-ilustrace" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M32 56V40h14l5 6h17v10z"/></svg>
+              <h3>Drop a backup file here</h3>
+              <p class="q-nahrani-pod">JSON up to 5 MB</p>
+              <button class="q-btn plny mala" type="button">Choose file</button>
+              <!-- POLE JE hidden, NE class="sr-only". Třída sr-only
+                   v repozitáři neexistuje (grep v etalon.css,
+                   knihovna.css a kokonut.css nenajde ani jedno
+                   pravidlo), takže se pole vykreslilo jako systémové
+                   "Choose File / No file chosen" přes celou šířku
+                   plochy pod tlačítkem Choose file; vidět je to na
+                   snímku data-tel-den ze scratchpadu, kde ten ovladač
+                   stojí uvnitř rámu nahrání. Na hidden se programové
+                   vstup.click()
+                   z kokonut.js vztahuje stejně. -->
+              <input type="file" accept="application/json,.json" aria-label="Backup file to restore" hidden>
+            </div>
+          </div>
+          <p class="q-nahrani-chyba" role="alert" hidden></p>
+        </div>
       </div>
 
       <i class="vzduch"></i>
@@ -416,7 +461,21 @@
         </div>
         <div class="q-dialog-pata">
           <button class="q-btn holy" data-akce="zrus">Back</button>
-          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Erase</button>
+          <!-- DRŽENÍ MÍSTO ŤUKNUTÍ, druhá vlna (Kokonut UI
+               hold-button, přeneseno do knihovna.css jako q-btn.drzeni;
+               západku drží P.drzeni v pohyb.js). Zaškrtnutí je souhlas
+               s tím, co se stane, držení je ruka na tom, že se to stane
+               teď: ťuknutí vedle zaškrtnutého políčka smaže databázi
+               celého týmu, a to je jediný úkon v appce, po kterém
+               nezůstane nic. Práh je 1200 ms, ne 420 jako u medailonu:
+               tři vteřiny by nikdo nevydržel, půl vteřiny se dá udělat
+               omylem palcem při rolování. Plnění je vrstva pod nápisem
+               (transform scaleX, tedy ne šířka, vkus P2) a kdo pustí
+               dřív, vidí, že nespustil nic.
+               Bez pohyb.js se držení nenavěsí a tlačítko zůstává
+               obyčejné: 50-system.js si to hlídá příznakem, viz
+               O.data.sestav. -->
+          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>

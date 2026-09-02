@@ -166,6 +166,37 @@
      s prokládáním T6 by z "2,100 added" udělaly nápis na plechu.
      Velikost nese dál .lbl ze stupnice. */
   .s-report .souhrn-cisla .lbl { text-transform: none; letter-spacing: 0; }
+  .s-report .souhrn-cisla .stats { display: flex; }
+
+  /* Směrový příchod dokumentu po přepnutí období nebo člověka. Táž
+     doba, křivka i posun jako u panelu záložek v knihovna.css (Kokonut
+     UI smooth-tab.tsx 1.0.0): 24 bodů, 375 ms, --ease-out, bez
+     rozostření (velká plocha, vkus S5). Třídu nasazuje 75-report.js
+     v prepni(); backwards drží první snímek, dokud animace nezačne. */
+  .s-report .telo.prijel-zprava { animation: q-panel-zprava 0.375s var(--ease-out) backwards; }
+  .s-report .telo.prijel-zleva { animation: q-panel-zleva 0.375s var(--ease-out) backwards; }
+
+  /* PŘEKLÁPĚCÍ SUMMARY. Karta je tlačítko přes celou dráhu ČELA, ne
+     dlaždice: vejdou se do ní tytéž dvě řady po dvou číslech, jaké tam
+     stály předtím, takže se výška oddílu nezměnila (naměřeno na 402:
+     souhrn 118 bodů před i po). Tlačítko se zbavuje výchozího vzhledu
+     prohlížeče a bere zarovnání dokumentu, jinak by čísla stála na
+     střed a řádek Lines by se lámal.
+     Bez druhé strany (jeden účet v souboru) je karta disabled: kurzor
+     zůstane šipkou a otočka se nespustí, protože rub by byl týž údaj. */
+  .s-report .souhrn-preklop {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+  .s-report .souhrn-preklop[disabled] { cursor: default; }
+  .s-report .souhrn-preklop .q-preklop-predek,
+  .s-report .souhrn-preklop .q-preklop-zadek { align-items: stretch; }
 
   /* Tabulka po lidech. Sloupec se jménem si bere, co zbude, čísla mají
      tabulkové číslice z komponenty. Zalomit se smí jen jméno: číslo
@@ -320,6 +351,36 @@
     box-shadow: inset 0 0 0 1px var(--rule-d);
   }
   .s-report .papir::-webkit-scrollbar { display: none; }
+
+  /* LINKA PRŮBĚHU ČTENÍ JEDE NA --cteni, NE NA scroll(), A JE TO
+     OPRAVA ZASEKNUTÉ BRÁNY, ne vkus.
+
+     pohyb.css dává .q-prubeh-cteni pod @supports (animation-timeline:
+     scroll()) animaci q-cteni vázanou na ScrollTimeline. Taková animace
+     nemá konec: její playState zůstane "running" navždy a slib
+     Animation.finished se nesplní nikdy. Brána preview/projdi.js přitom
+     v DOTYKOVE_MERENI čeká na Promise.allSettled(...finished) u všech
+     animací, které nemají iterations Infinity, a scroll timeline mezi
+     ně patří (iterations je 1).
+
+     Naměřeno na sestavené appce: bez tohoto pravidla projdi.js nad
+     Reportem uvázla a za 30 minut nevydala ani řádku; s HEAD verzí
+     téhož fragmentu doběhla za necelých 5 minut (27 obrazovek, 39
+     úkonů). Playwrightem doloženo na 402: document.getAnimations()
+     vrátil na Reportu jednu nedokončenou animaci, "running | q-cteni |
+     q-prubeh-cteni | tl=ScrollTimeline", na ostatních obrazovkách nula.
+
+     Linka tím nic neztrácí: app.js píše při rolování --cteni (0 az 1
+     z scrollTop / (scrollHeight - clientHeight)) přímo na .papir a
+     pravidlo v pohyb.css z něj dělá scaleX. Rozdíl je jen v tom, že
+     hodnotu počítá posluchač místo prohlížeče.
+
+     Správné místo opravy je pohyb.css (animation-iteration-count:
+     infinite na scroll timeline, nebo výjimka v projdi.js), oba soubory
+     ale patří jiným stavitelům; návrh je v závěrečné zprávě. */
+  @supports (animation-timeline: scroll()) {
+    .s-report .papir > .q-prubeh-cteni { animation: none; }
+  }
   /* Samotný tisk. Odřádkování se musí zachovat, jinak se ze souhrnu stane
      jeden odstavec. T5 s tabulkovými číslicemi a řádkem 20 bodů, po
      kterém jedou i linky papíru, takže rolují spolu s textem. */
@@ -393,6 +454,31 @@
        a tělo se nad prázdným obdobím schovává: s ním by zmizelo
        i roztažení hlavičky a BOK by dosedl vedle data. */
     body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
+
+    /* DÍRA V ČELE POD HLAVIČKOU, JEN V KŮŽI SURFACE (zbytek první vlny,
+       nález 5). Rytá čára .rule.bleed pod hlavičkou je ve skle vlastní
+       řádek mřížky, kdežto v Surface se linka nekreslí vůbec (deska má
+       místo ní rýhu materiálu) a čára je display: none. Nezabere tedy
+       řádek, první BOK se posune o řádek nahoru a ČELO, které má řady
+       zapsané natvrdo (3 az 5), zůstane stát na svém.
+
+       Naměřeno Playwrightem na sestavené appce, 1440 na 900, oba skiny:
+         sklo     řady 68, 8, 164, 186, 426; tělo i první BOK začínají
+                  oba na y 116, díra 0
+         Surface  řady 68, 164, 186, 129, 280; první BOK na y 108, tělo
+                  až na y 280, tedy 188 bodů holé desky pod hlavičkou,
+                  která končí na y 92
+       Na 1920 totéž o 210 bodů.
+
+       Řady se proto v Surface posunou o jednu výš: tělo i prázdno
+       začínají druhou řadou a mají o jednu víc, takže do mřížky sedí
+       stejně jako ve skle. Boky se rozmisťují samy a dosednou vedle
+       nich, pořadí ani počet se nemění (shoda.js počítá viditelné
+       součástky, ne řádky). */
+    body.plochy .view > .screen.s-report > .stage > [data-p="telo"],
+    body.plochy .view > .screen.s-report > .stage > [data-p="prazdno"] {
+      grid-row: 2 / span 4;
+    }
   }
 </style>
 <div class="phone">
@@ -414,20 +500,40 @@
       <div class="head-line mt3">
         <span class="lbl">Report</span>
         <span class="lbl" data-p="nazev">Last week</span>
+        <!-- ŘADA SDÍLENÍ místo rozbalovací nabídky (Kokonut UI
+             share-button, rodina q-sdileni z preview/kokonut.css).
+
+             PROČ. Export měl čtyři položky ve vrstvě, která se musela
+             otevřít, přečíst a zavřít: tři úkony na jeden výstup, a to
+             u tlačítka, které se mačká na konci každé porady. Řada je
+             plochá: hlavní tlačítko odkryje čtyři ikony vedle sebe
+             skokem clip (šířka se neanimuje, vkus P2) a ikony přijedou
+             po 32 ms. Na stole stačí najetí, na dotyku ťuknutí; obojí
+             drží kokonut.js, tady jsou jen značky.
+
+             ČTYŘI VÝSTUPY ZŮSTÁVAJÍ TÍTÍŽ a i data-akce jsou tatáž,
+             takže 75-report.js nemusel na exporty sáhnout. Popisky nese
+             aria-label, protože ikona bez slova není cíl (vkus H5);
+             řada má pevnou šířku 4 krát 40, aby se sousedi nehýbali
+             (vkus H3). -->
         <span class="export">
-          <button class="q-btn obrys mala" type="button"
-                  aria-label="Export the report" data-otevre="#report-export">Export</button>
-          <div class="q-nabidka" id="report-export" hidden data-vrstva="nabidka"
-               data-putovni="svisle" data-psani data-putovni-prvek=".q-nabidka-polozka">
-            <div class="q-nabidka-nadpis">Export</div>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-zavre data-akce="exportPdf">PDF</button>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-zavre data-akce="exportMd">Markdown</button>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-zavre data-akce="exportJson">JSON</button>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-zavre data-akce="exportCsv">CSV</button>
+          <div class="q-sdileni" data-sdileni aria-expanded="false">
+            <button class="q-sdileni-hlavni q-btn obrys mala" type="button"
+                    aria-label="Export the report">Export</button>
+            <div class="q-sdileni-rada" data-putovni="vodorovne">
+              <button class="q-sdileni-kus" type="button" data-akce="exportPdf" aria-label="PDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>
+              </button>
+              <button class="q-sdileni-kus" type="button" data-akce="exportMd" aria-label="Markdown">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18v10H3zM6 15V9l3 3 3-3v6M17 9v6M15 13l2 2 2-2"/></svg>
+              </button>
+              <button class="q-sdileni-kus" type="button" data-akce="exportJson" aria-label="JSON">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4H7a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2"/></svg>
+              </button>
+              <button class="q-sdileni-kus" type="button" data-akce="exportCsv" aria-label="CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v14H4zM4 10h16M4 15h16M9 5v14M15 5v14"/></svg>
+              </button>
+            </div>
           </div>
         </span>
       </div>
@@ -468,16 +574,45 @@
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
         <section class="dok-oddil mt3" data-p="git">
           <h2 class="dok-titulek">Summary</h2>
-          <div class="souhrn-cisla mt1" data-p="souhrn">
-            <div class="stats">
-              <div class="stat"><span class="n">27</span><span class="lbl">Commits</span></div>
-              <div class="stat"><span class="n">2</span><span class="lbl">Merged PRs</span></div>
-            </div>
-            <div class="stats mt2">
-              <div class="stat"><span class="n">+1,200 / -340</span><span class="lbl">Lines</span></div>
-              <div class="stat"><span class="n">15</span><span class="lbl">Active days</span></div>
-            </div>
-          </div>
+          <!-- SUMMARY JAKO PŘEKLÁPĚCÍ KARTA (Kokonut UI card-flip.tsx
+               1.0.0, rodina q-preklop z preview/kokonut.css).
+
+               PROČ. Vpředu jsou čtyři součty za celý tým, a to je
+               odpověď na otázku "co se udělalo". Druhá otázka, kterou
+               nad reportem každý položí hned potom, zní "kdo z toho
+               kolik", a odpověď na ni ležela až o dva oddíly níž
+               v tabulce People, tedy 380 bodů pod hranou na 402.
+               Rubem karty jsou tytéž součty rozdělené po lidech, takže
+               obojí stojí na jednom místě a nic se neopakuje: rub není
+               druhá tabulka, jsou to tři řádky.
+
+               ŤUKNUTÍM, NE NAJETÍM: dotyk najetí nemá. Otočka je 375 ms
+               rotateY, perspective 2000 drží CSS rodiny, řádky rubu
+               přijíždějí po 32 ms. Obě strany jsou JEDNA karta, ne
+               karta v kartě (vkus V3). Vpředu i vzadu píše obsah
+               75-report.js; když se rub nemá čím naplnit (jeden člověk
+               v přístroji), karta se nepřeklápí a chová se jako blok
+               čísel, viz kresliPreklop() tamtéž. -->
+          <button class="q-preklop souhrn-preklop mt1" type="button"
+                  aria-pressed="false" data-preklop data-p="souhrnKarta">
+            <span class="q-preklop-telo">
+              <span class="q-preklop-predek souhrn-cisla" data-p="souhrn">
+                <span class="stats">
+                  <span class="stat"><span class="n">27</span><span class="lbl">Commits</span></span>
+                  <span class="stat"><span class="n">2</span><span class="lbl">Merged PRs</span></span>
+                </span>
+                <span class="stats mt2">
+                  <span class="stat"><span class="n">+1,200 / -340</span><span class="lbl">Lines</span></span>
+                  <span class="stat"><span class="n">15</span><span class="lbl">Active days</span></span>
+                </span>
+              </span>
+              <span class="q-preklop-zadek" data-p="souhrnZadek">
+                <span class="q-preklop-radek"><span>David</span><span>18</span></span>
+                <span class="q-preklop-radek"><span>Max</span><span>9</span></span>
+                <span class="q-preklop-pata"><span class="q-stoh-pod">Commits by person</span></span>
+              </span>
+            </span>
+          </button>
           <div class="mt2" data-p="souhrnGraf" hidden>
             <span class="lbl" data-p="souhrnGrafLbl">Commits by week of the GitHub window</span>
             <div class="dok-spark mt1" data-p="souhrnJiskra"></div>
@@ -631,10 +766,26 @@
         <section class="dok-oddil sekce-kopie mt3">
           <div class="kopie-hlava">
             <h2 class="dok-titulek">Copy text</h2>
-            <button class="q-btn plny akcent" type="button" data-akce="kopiruj">Copy</button>
+            <!-- Jiskry na Copy (motion.dev/docs/animate, šest teček
+                 akcentu z pevných úhlů, 375 ms; obsluhuje je pohyb.js
+                 delegací na .q-btn.jiskry, třída je jen značka).
+                 Schránka je neviditelná a bez odpovědi na místě doteku
+                 by ruka nevěděla, jestli se něco stalo; oznámení pod
+                 tlačítkem přijde až za okamžik, jiskra je hned. -->
+            <button class="q-btn plny akcent jiskry" type="button" data-akce="kopiruj">Copy</button>
           </div>
 
           <div class="papir mt1" data-lenis-prevent>
+            <!-- PRŮBĚH ČTENÍ (motion.dev/docs/scroll, Motion 12.23:
+                 hodnota vázaná na polohu rolování, ne na čas). Papír je
+                 jediné místo obrazovky, které roluje samo v sobě, a
+                 jeho posuvník je schovaný (scrollbar-width: none výš),
+                 takže z něj nejde poznat, kolik textu ještě zbývá.
+                 Linka 2 body akcentu je sticky u horní hrany a roste
+                 scaleX z 0 na 1; kde prohlížeč umí animation-timeline:
+                 scroll(), jede bez skriptu, jinde ji dopočítá app.js do
+                 --cteni. Jen transform (vkus P2). -->
+            <i class="q-prubeh-cteni" aria-hidden="true"></i>
             <div class="text" data-p="text">Report, last week
 Aug 3 to 9, 2026, everyone
 
@@ -703,10 +854,25 @@ INVOICES ISSUED
              z klávesnice zrovna z té záložky, kterou právě někdo zmáčkl.
              Čísla v calc jsou odsazení pásu 4 a mezera 8 (--u) z
              preview/knihovna.css, dosazuje je 75-report.js. -->
-        <div class="q-tabs" data-rada="obdobi" role="tablist"
-             aria-label="Report period">
-          <i class="q-tabs-ukazatel" aria-hidden="true"
-             style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px"></i>
+        <!-- POČÁTEČNÍ POLOHA JEZDCE PATŘÍ PÁSU, NE JEZDCI. Do 2. září
+             stály --tab-w a --tab-x ve style atributu samotného <i>,
+             a vlastní deklarace na prvku přebije tutéž vlastnost
+             zděděnou z rodiče: 75-report.js sice počítal polohu
+             a zapisoval ji na pás, jenže se k jezdci nedostala.
+             U prvního pásu to nebylo vidět, protože zapsaná hodnota
+             (4px) náhodou seděla s vybranou první záložkou; u druhého
+             pásu jezdec trvale stál pod Everyone, i když svítilo Me.
+             Naměřeno na 402 Playwrightem nad sestavenou appkou: jezdec
+             levý okraj 189, vybraná záložka levý okraj 4, tedy o 185
+             bodů vedle, v obou skinech i v obou kůžích. Po přesunu na
+             pás oba sedí na bod.
+             data-jezdec navíc posouvá jezdec FLIPem přes P.presun
+             (soucastky.js, Kokonut UI smooth-tab.tsx 1.0.0), takže se
+             mění transform, ne left a width (vkus P2). -->
+        <div class="q-tabs" data-jezdec data-rada="obdobi" role="tablist"
+             aria-label="Report period"
+             style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px">
+          <i class="q-tabs-ukazatel" aria-hidden="true"></i>
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="tyden"
                   aria-selected="true">Week</button>
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="mesic"
@@ -722,10 +888,10 @@ INVOICES ISSUED
              Šestnáctka nestačí (1,23), 24 dá 1,85. Jsou to dvě různé
              otázky, období a kdo, takže větší odstup je i významově
              správně: uvnitř pásu je 8, mezi pásy 24. -->
-        <div class="q-tabs mt3" data-rada="kdo" role="tablist"
-             aria-label="Whose work">
-          <i class="q-tabs-ukazatel" aria-hidden="true"
-             style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)"></i>
+        <div class="q-tabs mt3" data-jezdec data-rada="kdo" role="tablist"
+             aria-label="Whose work"
+             style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)">
+          <i class="q-tabs-ukazatel" aria-hidden="true"></i>
           <button class="q-tab" type="button" role="tab" data-akce="kdo" data-id="ja"
                   aria-selected="false">Me</button>
           <button class="q-tab" type="button" role="tab" data-akce="kdo" data-id="vsichni"

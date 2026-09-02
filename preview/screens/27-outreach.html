@@ -170,12 +170,53 @@
      hlavička fragmentu. Lišta prohlížeče je pryč, protože do panelu
      nepatří, a že text pokračuje, se pozná useknutým řádkem u spodní
      linky. */
-  .s-outreach .navrh {
+  /* PÁS UŽ NEROLUJE, ROLUJE POLE V NĚM. Do 2. září měl .navrh
+     max-height 340 a overflow-y auto, protože uvnitř byl odstavec.
+     S psacím polem to byla vada: pata s tlačítkem Copy leží uvnitř
+     .navrh a při textu delším než 340 bodů se odrolovala pod hranu,
+     takže jediná akce obrazovky nebyla vidět (naměřeno na 402, návrh
+     Specific: pole 340, pata na y 402, viditelná hrana pásu na y 340,
+     tedy 62 bodů pod ní). Strop se přestěhoval na textareu, která
+     roluje sama, a pata stojí pod ním vždycky. */
+  .s-outreach .navrh { overflow: visible; }
+
+  /* NÁVRH JE OD 2. ZÁŘÍ PSACÍ POLE, ne odstavec ke čtení (Kokonut UI
+     ai-input / composer, rodina q-psaci-pole z preview/kokonut.css).
+
+     PROČ. Hlavička modulu 95-outreach.js má v bodě 2 napsáno, že text
+     se dá opravit, než se odešle, a že do schránky jde přesně to, co je
+     na displeji. Do dneška se opravit nedal: byl to <div> a jediné, co
+     s ním šlo dělat, bylo vybrat ho prstem. Šablona přitom hádá, co
+     firma potřebuje, a hádá to z veřejného inzerátu, takže první věc,
+     kterou s návrhem člověk chce udělat, je přepsat jednu větu.
+
+     ROZMĚRY V BODECH, ne v pružnosti. Rodina roste sama mezi data-min
+     a data-max (kokonut.js psaciPole, scrollHeight); 180 je pět řádků
+     T5 s prokladem 1,55, tedy tolik, aby bylo vidět oslovení i první
+     odstavec, 340 je táž mez, jakou tu do dneška držel .navrh, takže se
+     výška panelu nezměnila ani o bod (naměřeno na 402: strop 340).
+
+     Textarea dědí písmo návrhu, ne systémové: bez toho by prohlížeč
+     nasadil vlastní rodinu a proklad a řádky by se posunuly proti
+     tomu, co jde do schránky. */
+  .s-outreach .navrh .q-psaci-pole-vstup {
+    font-size: var(--t5);
+    line-height: 1.55;
+    font-family: inherit;
+    min-height: 180px;
     max-height: 340px;
-    overflow-y: auto;
-    scrollbar-width: none;
+    overflow-wrap: anywhere;
   }
-  .s-outreach .navrh::-webkit-scrollbar { display: none; }
+
+  /* Náhled zprávy, jak ji uvidí protějšek (Kokonut UI message-card,
+     rodina q-zprava). Návrh nad ním je pracovní plocha; tohle je
+     kontrola, jestli to venku vypadá jako od člověka. Jedna vrstva
+     karty, žádná karta v kartě (vkus V3). */
+  .s-outreach .q-zprava .q-zprava-telo p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .s-outreach [data-p="nahledBlok"] .lbl { display: block; }
 
   /* Předmět. Popisek nad textem, ne pole, a odděluje ho vlasová linka,
      protože do zprávy nepatří. */
@@ -360,7 +401,15 @@
         <div class="navrh mt2" data-p="navrh" data-lenis-prevent>
           <div class="predmet" data-akce="predmet" data-p="predmet"
                title="Tap to copy the subject">Subject: Automatizace procesů</div>
-          <div class="telo" data-p="text">Dobrý den,
+          <!-- Psací pole místo odstavce, viz pravidlo v <style> výš.
+               Sponka (příloha) tu není: appka nic neodesílá, takže by
+               přiložený soubor neměl kam jít. Tlačítko v patě je Copy,
+               ne Send, a je to jediná akce obrazovky (95-outreach.js,
+               bod 2: ven z appky nevede žádná cesta). Jiskry na něm
+               obsluhuje pohyb.js delegací na .q-btn.jiskry. -->
+          <div class="q-psaci-pole" data-psaci-pole data-min="180" data-max="340">
+            <textarea class="q-psaci-pole-vstup" data-p="text"
+                      aria-label="The draft, edit it before you copy it">Dobrý den,
 
 jsem David Sak, vývojář na volné noze z Plzně.
 Moje práce: automatizace procesů.
@@ -379,15 +428,34 @@ Jak to dělám:
 Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.
 
 David Sak
-dsak.tech</div>
+dsak.tech</textarea>
+            <div class="q-psaci-pole-pata">
+              <button class="q-psaci-pole-odeslat q-btn plny akcent mala jiskry"
+                      type="button" data-akce="kopiruj">Copy</button>
+            </div>
+          </div>
         </div>
 
+        <!-- NÁHLED, JAK TO UVIDÍ PROTĚJŠEK (Kokonut UI message-card,
+             rodina q-zprava). Nad ním je pracovní plocha, kde se text
+             přepisuje; tady je kontrola, jestli venku vypadá jako od
+             člověka a ne jako z automatu. Jméno, handle, text a čas
+             jsou přesně ta čtyři pole, která protějšek na LinkedInu
+             opravdu vidí, takže náhled neslibuje nic navíc.
+             Kreslí ho 95-outreach.js z téhož textu, který jde do
+             schránky; dvě různá znění jednoho návrhu na jedné obrazovce
+             by byla vada. -->
+        <div class="mt3" data-p="nahledBlok" hidden>
+          <span class="lbl">How they will see it</span>
+          <div class="mt1" data-p="nahled"></div>
+        </div>
+
+        <!-- Tlačítko Copy se 2. září přestěhovalo do paty psacího pole,
+             tedy k textu, který kopíruje. Zbylo tu jen oznámení: leží
+             NAD spodní skupinou, ne v ní, aby při každém zkopírování
+             nevysunulo obsah o 48 bodů níž. -->
         <div class="konec">
           <div class="q-toast" data-p="toast" role="status">Copied. You send it.</div>
-          <div class="rule bleed"></div>
-          <div class="center mt2">
-            <button class="q-btn plny akcent" data-akce="kopiruj">Copy</button>
-          </div>
         </div>
 
       </div>

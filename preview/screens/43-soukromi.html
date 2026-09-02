@@ -129,6 +129,22 @@
      sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
 </style>
 
+<style>
+  /* Linka průběhu čtení na stole. Bere DVĚ dráhy, tedy tolik, kolik
+     bere ČELO, ne celou desku.
+
+     Naměřeno bránou preview/mezery.js na 1920: s grid-column: 1 / -1
+     spadlo využití desky z 99,0 na 58,4 procenta. Mřížka plochy je
+     repeat(auto-fit, minmax(270, 1fr)) a auto-fit sbalí dráhu, do které
+     nic nespadne (app.css, oddíl MODULÁRNÍ SLOUPEC); prvek přes 1 / -1
+     ale spadne do VŠECH, takže se na 1920 přestalo sbalovat pět drah
+     a obsah zůstal ve třech z nich, kdežto dvě prázdné držely místo.
+     Se span 2 stojí linka přesně nad ČELEM, dráhy se sbalují jako dřív
+     a využití je zpátky na 99. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-soukromi > .stage > .q-prubeh-cteni { grid-column: 1 / span 2; }
+  }
+</style>
 <div class="phone">
   <div class="screen s-soukromi">
     <i class="notch"></i>
@@ -138,6 +154,30 @@
     </div>
 
     <div class="stage">
+
+      <!-- PRŮBĚH ČTENÍ, druhá vlna (motion.dev/docs/scroll, Motion
+           12.23: scroll() jako ScrollTimeline, tady rovnou v CSS přes
+           animation-timeline: scroll(nearest); recept drží pohyb.css,
+           oddíl POLOHA MÍSTO ČASU). Soukromí je nejdelší text v appce:
+           naměřeno na 402 na 874 nad sestavenou appkou, plocha měří
+           3 680 bodů proti 836 viditelným, tedy čtyři a půl displeje
+           (na 1440 na 900 je to 3 096 proti 900),
+           a do téhle vlny nebylo z ničeho poznat, kde v tom textu
+           člověk je. Linka 2 body akcentu (v Surface 4 body ve studni)
+           sedí u horní hrany plochy a roste zleva doprava.
+
+           Je to poloha, ne animace s dobou, takže se strop 0,45 s
+           netýká (pohyb.css tamtéž). Kde prohlížeč animation-timeline
+           neumí, drží se scaleX(var(--cteni, 0)), tedy nula, a linka
+           prostě není vidět; posluchač rolování v app.js píše --cteni
+           jen na .papir a papír tahle obrazovka nemá.
+
+           NA STOLE JE TO VLASTNÍ ŘADA MŘÍŽKY. Plocha se s bokem mění
+           v mřížku (app.css, .stage:has(> .deska-bok)) a sticky prvek
+           v ní zůstává v toku, tak dostane celou šířku; stojí to dva
+           body výšky desky a nic jiného, protože column-gap mřížky se
+           řad netýká. -->
+      <i class="q-prubeh-cteni" aria-hidden="true"></i>
 
       <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
            a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne

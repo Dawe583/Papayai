@@ -3500,3 +3500,228 @@ body.plochy .q-segment[aria-pressed="true"] {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
+
+/* ============================================================
+   POVÝŠENÍ VLNY 15. Modifikátory stávajících rodin z Kokonut UI.
+
+   PRAVIDLO: žádné nové jméno rodiny. Kokonut má na těchhle jedenáct
+   míst vlastní součástku, appka na nich už jednu má, a tak se přenáší
+   jen to, co ta appkovská nemá: druhý nápis, jezdec, prstenec navíc,
+   plnění držení. Kdo by z toho udělal novou třídu, měl by dvě
+   součástky na jeden úkon a vzorník by o tom mlčel.
+
+   ZDROJE. scratchpad/knihovny/kokonutui/components/kokonutui/, verze
+   z hlavičky souboru. Balíček v repozitáři není (docs/20-upgrade.md,
+   oddíl 2).
+   ============================================================ */
+
+/* ----- Tlačítko povelu. Kokonut command-button.tsx 1.0.0 -----
+
+   Původ má sweep lesku indigo/10 přes celou plochu za 500 ms při
+   najetí. Tady je 375 ms (strop doktríny na jeden krok), barva je
+   akcent 0,10 a jede JEN ve skle a JEN pod hover:hover: v kůži Surface
+   by druhý lesk vedle --sk-lesk-barva byl druhý zdroj světla, tam se
+   místo něj rozsvítí --sk-ovladac-najeti a tlačítko se zvedne o bod.
+
+   Selektor je .q-btn.povel, tedy DVĚ třídy. Kořen povelové palety je
+   .povel (preview/povel.css) a bez zúžení na :not(.q-btn) by tlačítku
+   dal position: fixed a inset: 0; to zúžení je v povel.css a stojí
+   u něj tenhle důvod. */
+.q-btn.povel { position: relative; overflow: hidden; }
+.q-btn.povel .q-klavesa { margin-left: var(--u); }
+.q-btn.povel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+              transparent 0%,
+              color-mix(in srgb, var(--akcent) 10%, transparent) 50%,
+              transparent 100%);
+  transform: translateX(-100%);
+}
+@media (hover: hover) {
+  .q-btn.povel:hover::before,
+  .q-btn.povel.je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
+}
+@keyframes q-povel-lesk { to { transform: translateX(100%); } }
+body.plochy .q-btn.povel::before { display: none; }
+@media (hover: hover) {
+  body.plochy .q-btn.povel:hover,
+  body.plochy .q-btn.povel.je-najeti {
+    background-image: var(--sk-ovladac-najeti);
+    transform: translateY(-1px);
+  }
+}
+
+/* ----- Posuvný nápis. Kokonut slide-text-button.tsx 1.0.0 -----
+
+   OBA NÁPISY STOJÍ V DOM a slot má šířku podle DELŠÍHO z nich (vkus
+   H3: šířka se nepřechází a tlačítko se při najetí nesmí roztáhnout).
+   Přejezd 250 ms (--t-ovladac) a jen pod hover:hover: na dotyku najetí
+   není, takže tam stojí první nápis a druhý se nikdy neukáže. */
+.q-btn.posuv { overflow: hidden; }
+.q-btn-posuv {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  text-align: center;
+}
+/* Oba nápisy v jedné buňce mřížky: buňka je široká jako delší z nich
+   a druhý se nepodílí na výšce, protože se posouvá o celou výšku. */
+.q-btn-posuv > span {
+  grid-area: 1 / 1;
+  transition: transform var(--t-ovladac) var(--ease),
+              opacity var(--t-ovladac) var(--ease);
+}
+.q-btn-posuv > span:last-child { transform: translateY(100%); opacity: 0; }
+@media (hover: hover) {
+  .q-btn.posuv:hover .q-btn-posuv > span:first-child,
+  .q-btn.posuv.je-najeti .q-btn-posuv > span:first-child { transform: translateY(-100%); opacity: 0; }
+  .q-btn.posuv:hover .q-btn-posuv > span:last-child,
+  .q-btn.posuv.je-najeti .q-btn-posuv > span:last-child { transform: none; opacity: 1; }
+  body.plochy .q-btn.posuv:hover,
+  body.plochy .q-btn.posuv.je-najeti { background-image: var(--sk-ovladac-najeti); transform: translateY(-1px); }
+}
+
+/* ----- Jezdec segmentů a záložek. Kokonut morphic-navbar 1.0.0,
+   smooth-tab 1.0.0 -----
+
+   Do vlny 15 měly segmenty vybraný stav jen krytím (--vybrano) a mezi
+   dvěma segmenty nebyl žádný pohyb. Jezdec je jeden obdélník, který se
+   přesouvá FLIPem (soucastky.js volá P.presun za stráží), takže se
+   nepřechází ani šířka, ani poloha, ale transform.
+
+   Ukazatel záložek už appka měla (.q-tabs-ukazatel), tady se k němu
+   přidává jen sourozenec pro segmenty a společné pravidlo pro Surface. */
+.q-segmenty[data-jezdec] { position: relative; }
+.q-segmenty-jezdec {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: var(--seg-x, 0px);
+  width: var(--seg-w, 0px);
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  pointer-events: none;
+}
+.q-segmenty[data-jezdec] .q-segment { position: relative; z-index: 1; background: none; }
+.q-segmenty[data-jezdec] .q-segment[aria-pressed="true"] { background: none; color: var(--ink); }
+body.plochy .q-segmenty-jezdec {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+
+/* Směrový příchod panelu záložek. Panel přijíždí ze strany, ze které
+   přišla vybraná záložka: doprava když se šlo doprava. Posun 24 bodů
+   (vkus P4: 8 az 16 pro drobné prvky, 24 pro celý panel), rozostření
+   se nepoužívá vůbec, protože panel je velká plocha a blur na velké
+   ploše je S5. */
+.q-tabs-panel.prijel-zprava { animation: q-panel-zprava 0.375s var(--ease-out) backwards; }
+.q-tabs-panel.prijel-zleva { animation: q-panel-zleva 0.375s var(--ease-out) backwards; }
+@keyframes q-panel-zprava { from { opacity: 0; transform: translateX(24px); } }
+@keyframes q-panel-zleva { from { opacity: 0; transform: translateX(-24px); } }
+
+/* ----- Točítko se čtyřmi prstenci. Kokonut loader.tsx 1.0.0 -----
+
+   Původ má čtyři conic prstence s maskou a smyčkami 3 / 2,5 / 4 / 3,5 s,
+   každý v jiné barvě. Barva je jedna (akcent) a rozliší je krytí: čtyři
+   barvy na 24 bodech splynou v duhovou šmouhu a doktrína má jeden
+   akcent. Rozměr 24, ne 32: točítko stojí v řádku vedle textu T5.
+
+   Původní dvouobloukové točítko zůstává jako výchozí; čtyři prstence
+   jsou modifikátor .prstence, aby se stávající místa nezměnila pod
+   rukama. */
+.q-tocitko.prstence {
+  width: 24px;
+  height: 24px;
+  border: 0;
+}
+.q-tocitko.prstence::after { display: none; }
+.q-tocitko.prstence i {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-plny);
+  background: conic-gradient(transparent 0deg, var(--akcent) 300deg);
+  -webkit-mask: radial-gradient(circle, transparent calc(50% - 2px), #000 calc(50% - 2px));
+  mask: radial-gradient(circle, transparent calc(50% - 2px), #000 calc(50% - 2px));
+  animation: q-otoc 3s linear infinite;
+}
+.q-tocitko.prstence i:nth-child(2) { inset: 3px; opacity: 0.75; animation-duration: 2.5s; animation-direction: reverse; }
+.q-tocitko.prstence i:nth-child(3) { inset: 6px; opacity: 0.5; animation-duration: 4s; }
+.q-tocitko.prstence i:nth-child(4) { inset: 9px; opacity: 0.3; animation-duration: 3.5s; animation-direction: reverse; }
+
+/* Neurčité kolečko s titulkem. 48 bodů, titulek T4 pod ním, bez
+   dýchání textu (P1: text čekání se nenadechuje, od toho je q-trpyt). */
+.q-kruh.neurcity.velky { width: 48px; height: 48px; }
+.q-kruh-titulek {
+  display: block;
+  margin-top: var(--s1);
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
+  color: var(--ink-2);
+}
+
+/* ----- Tlačítko na držení. Kokonut hold-button.tsx 1.0.0 -----
+
+   Plnění je ::before se scaleX 0 na 1 za dobu z data-drzeni, lineárně
+   (ruka drží rovnoměrně, tak nesmí zrychlovat). Barva je --pozor s
+   krytím 0,3 POD obsahem, ne nad ním: text musí zůstat čitelný celou
+   dobu držení.
+
+   Doba přesahuje strop 0,45 s vědomě: neurčuje ji animace, ale ruka
+   (viz pohyb.css, oddíl DLOUHÝ STISK). Erase na obrazovce Data má
+   1200 ms, protože maže všechno. */
+.q-btn.drzeni { position: relative; overflow: hidden; }
+.q-btn.drzeni > * { position: relative; z-index: 1; }
+/* PLNĚNÍ JE TUŠ, NE DRUHÁ BARVA POZORU. Návrh vlny počítal s --pozor
+   0,3, jenže tlačítko na držení je q-btn.plny.pozor, tedy plocha už
+   JE --pozor, a růžová na růžové nebyla vidět vůbec: na snímku pultu
+   se plnění v půlce neprojevilo ani o jeden stupeň jasu. Tuš s krytím
+   0,24 ztmaví plochu ve Dni a prosvětlí ji v Noci (--ink se se skinem
+   obrací), takže se pruh čte v obou. Bílý nápis nad ním neztrácí:
+   #f31260 s tuší 0,24 je tmavší, tedy poměr k bílé roste. */
+.q-btn-drzeni-plneni {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.q-btn.drzeni.drzi .q-btn-drzeni-plneni {
+  animation: q-drzeni-plni var(--t-drzeni, 420ms) linear forwards;
+}
+@keyframes q-drzeni-plni { to { transform: scaleX(1); } }
+
+/* ----- Pramen skinu. Kokonut switch-button.tsx 1.0.0 -----
+
+   Tlačítko Light / Dark se sluncem: ikona se otočí o 180 stupňů za
+   375 ms, popisek se vymění prolnutím (posuv nápisu výš). Otočka jede
+   jen pod hover:hover; drop-shadow ikony z předlohy se nepřebírá,
+   barevný stín doktrína zakazuje.
+
+   Výška 44 bodů, ne 39: je to hlavní přepínač obrazovky Nastavení
+   a prst na něj musí trefit (03-design.md, Přístupnost bod 9). */
+.q-btn.skin { min-height: var(--dotyk); }
+.q-btn.skin .slunce {
+  transition: transform 0.375s var(--ease);
+}
+@media (hover: hover) {
+  .q-btn.skin:hover .slunce,
+  .q-btn.skin.je-najeti .slunce { transform: rotate(180deg); }
+}
+.q-btn.skin[data-skin="noc"] .slunce { transform: rotate(180deg); }
+
+/* ----- Lamely těla plachty. Kokonut smooth-drawer.tsx 1.0.0 -----
+
+   Řádky těla přijíždějí po 32 ms, strop 4 kroky (4 krát 32 plus 280
+   dá 408 ms, tedy pod stropem sledu 0,45 s). rotateX z předlohy se
+   VYNECHÁVÁ: na třech bodech výšky řádku není otočka kolem vodorovné
+   osy vidět, jen rozmaže text; doloženo snímkem v scratchpad/wf2/
+   katalog-povyseni. Pohyb dělá P.lamely z pohyb.js, tady je jen
+   značka pro něj. */
+.q-plachta-telo.lamely > *,
+.q-zasuvka-telo.lamely > * { will-change: transform, opacity; }

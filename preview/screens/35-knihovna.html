@@ -263,9 +263,9 @@
     <div class="stage">
 
       <div class="title mt3">Components</div>
-      <div class="txt dim mt1">Sampler of 35 families. Shapes from MUI, HeroUI, Radix and
-        shadcn/ui, colors from the tokens; ascii and liquid glass came in with
-        wave 4A.</div>
+      <div class="txt dim mt1">Sampler of 76 groups. Shapes from MUI, HeroUI, Radix,
+        shadcn/ui and Kokonut UI, colors from the tokens; ascii and liquid glass came
+        in with wave 4A, the Kokonut families with wave 15.</div>
 
       <div class="rule bleed mt2"></div>
 
@@ -1165,6 +1165,369 @@ __|</pre>
             <div class="txt dim">The area scrolls and its edges fade under a mask, not under a painted gradient. A mask does not need to know the color underneath, so it holds in both skins. The text goes on so there is something to scroll, and it ends here.</div>
           </div>
           <div class="pod">The spacer above the area is .q-mezera, a component that draws nothing.</div>
+        </div>
+
+
+        <div class="skupina">
+          <span class="lbl">Button: command, slide, hold, theme</span>
+          <div class="vzorek">
+            <button class="q-btn obrys povel" data-akce="povel">Command <kbd class="q-klavesa">Ctrl K</kbd></button>
+            <button class="q-btn plny akcent posuv"><span class="q-btn-posuv"><span>Connect</span><span aria-hidden="true">Opens Connection</span></span></button>
+          </div>
+          <div class="vzorek">
+            <button class="q-btn plny pozor drzeni" data-drzeni="420"><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to delete</span><span>Release</span></span></button>
+            <button class="q-btn obrys skin" data-akce="skin" data-skin="den"><svg class="slunce" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span class="q-btn-posuv"><span>Light</span><span>Dark</span></span></button>
+          </div>
+          <div class="pod">Both labels of a sliding button stand in the markup, in a slot as wide as the longer one.
+            The hold fill is a bar under the text, so the text stays readable the whole time.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Segments and tabs with a slider</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-segmenty" data-putovni="vodorovne" data-prepinac="jeden" data-jezdec>
+              <i class="q-segmenty-jezdec" aria-hidden="true"></i>
+              <button class="q-segment" aria-pressed="true">Option A</button>
+              <button class="q-segment" aria-pressed="false">Option B</button>
+              <button class="q-segment" aria-pressed="false">Option C</button>
+            </div>
+          </div>
+          <div class="pod">The slider moves by a FLIP, so neither width nor left is animated, only a transform.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Spinner with four rings</span>
+          <div class="vzorek">
+            <span class="q-tocitko prstence" role="progressbar" aria-label="Working"><i></i><i></i><i></i><i></i></span>
+            <span class="q-kruh neurcity velky" role="progressbar" aria-label="Working"></span>
+            <button class="q-btn holy mala">Cancel</button>
+          </div>
+          <div class="pod">Four rings of one accent, told apart by opacity: four colors on 24 points blur into one smear.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Composer field</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-psaci-pole" data-psaci-pole data-min="52" data-max="200">
+              <textarea class="q-psaci-pole-vstup" placeholder="Say what happened"></textarea>
+              <div class="q-psaci-pole-pata">
+                <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span><input type="file" hidden></label>
+                <button class="q-psaci-pole-pilulka" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
+                <button class="q-psaci-pole-odeslat q-btn plny akcent mala" disabled>Send</button>
+              </div>
+            </div>
+          </div>
+          <div class="pod">The box grows with the text between 52 and 200 points. Enter sends, Shift and Enter make a line.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Waiting log</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-denik-cekani" data-denik-cekani aria-live="polite">
+              <div class="q-denik-cekani-hlava">
+                <span class="q-kruh neurcity q-denik-cekani-kolo" role="progressbar" aria-label="Working"></span>
+                <span class="q-denik-cekani-stav">Status</span>
+              </div>
+              <div class="q-denik-cekani-okno">
+                <ol class="q-denik-cekani-radky">
+                  <li><span class="cislo">1</span><span class="text">Option A</span></li>
+                  <li><span class="cislo">2</span><span class="text">Option B</span></li>
+                  <li><span class="cislo">3</span><span class="text">Option C</span></li>
+                  <li><span class="cislo">4</span><span class="text">Option D</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div class="pod">Three lines show, the fourth fades under the curtain. Nothing here is a control.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Thinking text</span>
+          <div class="vzorek"><span class="q-mysli">Transcribing</span></div>
+          <div class="pod">One recipe, gradient ink to ink 3 and back. The lightest point stays at ink 3.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Shimmer label</span>
+          <div class="vzorek pod-sebou">
+            <b class="q-trpyt">Loading</b>
+            <span class="q-kostra radek"></span>
+          </div>
+          <div class="pod">It stands next to a skeleton and leaves with it.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Word switcher</span>
+          <div class="vzorek">
+            <span class="q-stridac" data-stridac='["Option A","Option B","Option C","Label"]' data-interval="900">
+              <i class="q-stridac-tecka" aria-hidden="true"></i>
+              <span class="q-stridac-okno"><span class="q-stridac-slovo">Option A</span></span>
+            </span>
+          </div>
+          <div class="pod">It runs through the words once and stops on the last one. The window is as wide as the longest word.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Typewriter</span>
+          <div class="vzorek"><div class="q-psaci-stroj"><span class="q-psaci-stroj-text">A note that just came in</span><i class="q-psaci-stroj-kurzor" aria-hidden="true"></i></div></div>
+          <div class="pod">50 ms a character. The cursor is two points of accent and blinks only while it writes.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Flip card</span>
+          <div class="vzorek pod-sebou">
+            <button class="q-preklop" aria-pressed="false" data-preklop>
+              <span class="q-preklop-telo">
+                <span class="q-preklop-predek"><span class="q-preklop-titulek">Label</span><span class="q-preklop-cislo">12 300</span><span class="q-stoh-pod">Tap to turn</span></span>
+                <span class="q-preklop-zadek">
+                  <span class="q-preklop-radek"><span>Option A</span><span>4 100</span></span>
+                  <span class="q-preklop-radek"><span>Option B</span><span>3 200</span></span>
+                  <span class="q-preklop-pata"><span class="q-stoh-pod">Status</span></span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <div class="pod">It turns on a tap, not on hover: touch has no hover.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Card stack</span>
+          <div class="vzorek pod-sebou">
+            <button class="q-stoh" aria-expanded="false" data-stoh>
+              <div class="q-stoh-karta" data-index="0"><dl class="q-stoh-udaje"><dt>Label</dt><dd>A</dd><dt>Status</dt><dd>Open</dd></dl><b class="q-stoh-titulek">12 300</b><span class="q-stoh-pod">Option A</span></div>
+              <div class="q-stoh-karta" data-index="1"><dl class="q-stoh-udaje"><dt>Label</dt><dd>B</dd><dt>Status</dt><dd>Open</dd></dl><b class="q-stoh-titulek">8 400</b><span class="q-stoh-pod">Option B</span></div>
+              <div class="q-stoh-karta" data-index="2"><dl class="q-stoh-udaje"><dt>Label</dt><dd>C</dd><dt>Status</dt><dd>Open</dd></dl><b class="q-stoh-titulek">5 000</b><span class="q-stoh-pod">Option C</span></div>
+              <div class="q-stoh-karta" data-index="3"><dl class="q-stoh-udaje"><dt>Label</dt><dd>D</dd><dt>Status</dt><dd>Open</dd></dl><b class="q-stoh-titulek">3 200</b><span class="q-stoh-pod">Option D</span></div>
+            </button>
+          </div>
+          <div class="pod">Four cards on both devices. Only the layout changes: down the screen on the phone, sideways on the desk.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Carousel</span>
+          <div class="vzorek pod-sebou">
+            <section class="q-kolotoc" data-kolotoc data-putovni="vodorovne" data-putovni-prvek=".q-kolotoc-kus">
+              <header class="q-kolotoc-hlava">
+                <h3>Label</h3>
+                <button class="q-btn obrys ikona q-kolotoc-sipka" data-smer="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <button class="q-btn obrys ikona q-kolotoc-sipka" data-smer="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></button>
+              </header>
+              <div class="q-kolotoc-pas">
+                <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option A</b><div class="pod">Status</div></div></div></div>
+                <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option B</b><div class="pod">Status</div></div></div></div>
+                <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option C</b><div class="pod">Status</div></div></div></div>
+              </div>
+            </section>
+          </div>
+          <div class="pod">The piece is 240 points wide on both devices; the strip scrolls and snaps.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Transfer state</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-prevod" data-prevod data-stav="bezi">
+              <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i><div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div></div>
+              <h3 class="q-prevod-titulek">Sending</h3>
+              <span class="q-prevod-id">0000</span>
+              <div class="q-prevod-bloky">
+                <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kc</i><b class="castka">12 300</b><span class="ucet">Option A</span></div>
+                <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kc</i><b class="castka">12 300</b><span class="ucet">Option B</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pod">A state of one job: the ring turns while it runs, the check draws when it is done.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">File drop</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-nahrani" data-nahrani data-typy=".json" data-max="5242880" role="region" aria-label="Restore">
+              <div class="q-nahrani-ram">
+                <div class="q-nahrani-plocha" data-stav="klid">
+                  <svg class="q-nahrani-ilustrace" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M32 56V40h14l5 6h17v10z"/></svg>
+                  <h3>Drop a JSON backup here</h3>
+                  <p class="q-nahrani-pod">JSON up to 5 MB</p>
+                  <button class="q-btn plny mala">Choose file</button>
+                  <input type="file" hidden>
+                </div>
+              </div>
+              <p class="q-nahrani-chyba" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="pod">Four states: idle, dragging, reading, error. The error is a word with the prefix Error, not a color.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Avatar picker</span>
+          <div class="vzorek pod-sebou">
+            <form class="q-podobizna-volba" data-podobizna-volba data-podobizna="A">
+              <div class="q-podobizna-volba-jeviste"><span class="q-avatar velka" data-podobizna="A">A</span></div>
+              <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
+                <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="A">A</button>
+                <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="B">B</button>
+                <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="C">C</button>
+                <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="D">D</button>
+              </div>
+              <label class="q-pole"><input class="q-pole-vstup" maxlength="20" name="jmeno" placeholder="Name"><span class="q-podobizna-volba-pocet">0/20</span></label>
+              <button class="q-btn plny akcent">Start</button>
+            </form>
+          </div>
+          <div class="pod">The stage is 96 points, not 160: the side column of the desk is 270 wide.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Account menu</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-ucet">
+              <button class="q-ucet-spoust" aria-haspopup="menu" aria-expanded="false">
+                <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">label@example.com</span></span>
+                <span class="q-avatar q-ucet-podobizna">L</span>
+              </button>
+            </div>
+          </div>
+          <div class="pod">The ring around the avatar is an outline, not a shadow: the elevation gate counts shadow recipes.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Share row</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-sdileni" data-sdileni aria-expanded="false">
+              <button class="q-sdileni-hlavni q-btn obrys">Share</button>
+              <div class="q-sdileni-rada">
+                <button class="q-sdileni-kus" data-akce="kopiruj" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+                <button class="q-sdileni-kus" data-akce="pdf" aria-label="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+                <button class="q-sdileni-kus" data-akce="tisk" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+                <button class="q-sdileni-kus" data-akce="mail" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="pod">The row has a fixed width and opens by a clip, because width does not transition.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Toolbar</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-nastroje" role="toolbar" data-nastroje data-putovni="vodorovne">
+              <button class="q-nastroje-kus" aria-pressed="true" data-nastroj="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span class="q-nastroje-popisek">Option A</span></button>
+              <button class="q-nastroje-kus" aria-pressed="false" data-nastroj="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span class="q-nastroje-popisek">Option B</span></button>
+              <button class="q-nastroje-prepinac" aria-pressed="false" data-nastroj="zamek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span>Off</span><span>On</span></button>
+            </div>
+          </div>
+          <div class="pod">The label of the chosen tool always stands in the markup, in a slot of fixed width.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Team picker</span>
+          <div class="vzorek pod-sebou">
+            <fieldset class="q-tym-volic" data-tym-volic data-lide='["Ann","Bob","Cid"]' data-min="1" data-pocet="2">
+              <legend class="q-tym-volic-popisek">Who</legend>
+              <div class="q-avatary q-tym-volic-rada"></div>
+              <div class="q-tym-volic-ovladani">
+                <button type="button" class="q-btn obrys ikona" data-krok="-1" aria-label="Fewer">-</button>
+                <output class="q-tym-volic-pocet" aria-live="polite">2</output>
+                <span class="q-tym-volic-jednotka">people</span>
+                <button type="button" class="q-btn obrys ikona" data-krok="1" aria-label="More">+</button>
+              </div>
+            </fieldset>
+          </div>
+          <div class="pod">The drawing of the buttons is 36 points, the touch target is 44.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Message card</span>
+          <div class="vzorek pod-sebou">
+            <article class="q-zprava q-karta"><div class="q-karta-telo">
+              <header class="q-zprava-hlava"><span class="q-avatar">L</span><b class="q-zprava-jmeno">Label</b><span class="q-zprava-handle">@label</span><button class="q-btn holy ikona q-zprava-otevrit" data-akce="otevri" aria-label="Open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button></header>
+              <div class="q-zprava-telo"><p>A sentence that says what happened.</p></div>
+              <time class="q-zprava-cas">00:00</time>
+              <footer class="q-zprava-odpoved"><span class="q-avatar">M</span><div><b>Option A</b><p>A short answer.</p></div></footer>
+            </div></article>
+          </div>
+          <div class="pod">One card, not a card inside a card: the reply is only an indent under a hairline.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Spotlight tiles</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-reflektor" data-reflektor data-naklon="4">
+              <a class="q-reflektor-dlazdice" href="#"><span class="q-reflektor-odznak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></span><h3>Option A</h3><p>Status</p><i class="q-reflektor-linka" aria-hidden="true"></i></a>
+              <a class="q-reflektor-dlazdice" href="#"><span class="q-reflektor-odznak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></span><h3>Option B</h3><p>Status</p><i class="q-reflektor-linka" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="pod">The tilt is four degrees and only with a mouse. The other tiles dim to 0.7, not 0.5.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Dot field</span>
+          <div class="vzorek pod-sebou">
+            <div class="scena" style="isolation:isolate" data-tecky-vynech=".q-karta">
+              <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
+              <div class="q-karta" style="position:relative;margin:16px;max-width:180px"><div class="q-karta-telo">Label</div></div>
+            </div>
+          </div>
+          <div class="pod">The density under the content is zero, so the darkest pixel behind the text does not move.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Empty state paths</span>
+          <div class="vzorek pod-sebou">
+            <div class="prazdno">
+              <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>
+              <b>Nothing here yet</b>
+            </div>
+          </div>
+          <div class="pod">Twelve paths in one tone, drawn in points. It stands next to the Ascii drawings above.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Beams ground</span>
+          <div class="vzorek pod-sebou">
+            <div class="scena nizka" style="isolation:isolate">
+              <canvas class="q-zem-paprsky" data-zem-paprsky data-kryti="0.10" aria-hidden="true"></canvas>
+              <div style="position:relative;padding:16px"><b>Label</b><div class="pod">Status</div></div>
+            </div>
+          </div>
+          <div class="pod">Glass only. Surface has one source of light, so the canvas hides there.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Voice bars</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-hlas nahrava" data-hlas data-p="vlna"><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i></div>
+            <output class="q-hlas-cas">00:00</output>
+            <p class="q-hlas-veta">Listening</p>
+            <button class="q-btn kruh plny akcent" aria-label="Record"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></button>
+          </div>
+          <div class="pod">48 bars from one drawn set of values, so the phone and the desk show the same shape.
+            The medallion under them is the control of the family, so this group needs no exception in the gate.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Charts: funnel, gauge, radar</span>
+          <div class="vzorek pod-sebou">
+            <div data-p="knFunnel" data-kresba="trychtyr" data-data='{"faze":[{"jmeno":"Option A","hodnota":100},{"jmeno":"Option B","hodnota":62},{"jmeno":"Option C","hodnota":28}]}'></div>
+            <div data-p="knGauge" data-kresba="budik" data-data='{"hodnota":62,"tvar":"oblouk","zoubky":40,"stred":{"cislo":"62","popisek":"Status"}}'></div>
+            <div data-p="knRadar" data-kresba="pavucina" data-data='{"osy":["A","B","C","D","E"],"rady":[{"jmeno":"Label","hodnoty":[70,45,80,30,60]}]}'></div>
+          </div>
+          <div class="pod">Placeholder numbers, no names. The drawings come from kresby.js and stay empty until it is there.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Charts: rings, sunburst, sankey</span>
+          <div class="vzorek pod-sebou">
+            <div data-p="knRings" data-kresba="prstence" data-data='{"rady":[{"jmeno":"A","hodnota":62,"max":100},{"jmeno":"B","hodnota":38,"max":100}],"stred":"100"}'></div>
+            <div data-p="knSun" data-kresba="slunce" data-data='{"strom":{"name":"Label","children":[{"name":"A","value":60},{"name":"B","value":40}]}}'></div>
+            <div data-p="knSankey" data-kresba="tok" data-data='{"uzly":[{"id":"a","jmeno":"A","sloupec":0},{"id":"b","jmeno":"B","sloupec":1}],"stuhy":[{"od":"a","kam":"b","hodnota":60}]}'></div>
+          </div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Charts: scatter, squares, composed</span>
+          <div class="vzorek pod-sebou">
+            <div data-p="knScatter" data-kresba="rozptyl" data-data='{"body":[{"x":10,"y":40,"r":5,"id":"a"},{"x":30,"y":70,"r":7,"id":"b"}],"osaX":"A","osaY":"B"}'></div>
+            <div data-p="knSquares" data-kresba="kostky" data-data='{"tydny":[{"od":"1","hodnota":4},{"od":"2","hodnota":9},{"od":"3","hodnota":2}],"strop":12}'></div>
+            <div data-p="knComposed" data-kresba="slozena" data-data='{"mesice":[{"jmeno":"A","prijem":60,"prumer":48,"odtok":20},{"jmeno":"B","prijem":40,"prumer":50,"odtok":24}]}'></div>
+          </div>
         </div>
 
       </div>

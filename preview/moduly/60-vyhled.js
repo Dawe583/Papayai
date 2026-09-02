@@ -322,9 +322,19 @@ window.Etalon = window.Etalon || {};
     var zustatek = (D.db.nastaveni && D.db.nastaveni.zustatek) || 0;
     var jiste = [], vazene = [], popisky = [];
     var bj = zustatek, bv = zustatek;
+    // PŘEDPOVĚĎ SMÍ POD NULU, VLNA 15 (bklit profit-loss-line.tsx,
+    // @bklitui/ui 0.0.0, volba rady[].bilance v kresba.js).
+    //
+    // Do téhle vlny se obě bilance u nuly USEKÁVALY (if (bj < 0) bj = 0),
+    // protože kresba zápornou základnu neuměla. Byla to lež v tom
+    // jediném místě, kvůli kterému se na Runway chodí: měsíc, ve kterém
+    // dojdou peníze, se kreslil jako rovná čára na nule, takže se z grafu
+    // nedalo přečíst, jestli chybí deset tisíc, nebo dvě stě. Od vlny 15
+    // se počítá dál do minusu a záporné úseky kreslí kresba čárkovaně
+    // v --pozor.
     v.mesice.forEach(function (m) {
-      bj += m.jiste - odtok; if (bj < 0) bj = 0;
-      bv += m.vazene - odtok; if (bv < 0) bv = 0;
+      bj += m.jiste - odtok;
+      bv += m.vazene - odtok;
       jiste.push(Math.round(bj));
       vazene.push(Math.round(bv));
       popisky.push(D.MESICE_3[m.mesic.getMonth()]);
@@ -334,30 +344,132 @@ window.Etalon = window.Etalon || {};
     // plochou nulu u nuly, což není graf, to je zástupka. Kresba má na to
     // prázdný stav a ten se sem hodí víc (prazdno() z 05-graf.js bral
     // nulu jako číslo, takže by sám nerozeznal prázdno).
-    var neco = jiste.some(function (x) { return x > 0; }) ||
-               vazene.some(function (x) { return x > 0; });
+    var neco = jiste.some(function (x) { return x !== 0; }) ||
+               vazene.some(function (x) { return x !== 0; });
     if (!neco) {
       K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
       return;
     }
+
+    // ZNAČKY UDÁLOSTÍ NA OSE (bklit event-markers.tsx). Do vlny 15
+    // říkal graf jen tvar bilance a mlčel o tom, PROČ se v tom kterém
+    // měsíci ohnula. Termíny slibů a splatnosti vystavených faktur jsou
+    // právě ty důvody, tak visí na měsíci, ke kterému patří.
+    var znacky = [];
+    (D.db.sliby || []).forEach(function (sl) {
+      if (!sl || !sl.termin || sl.splneno) return;
+      var i = indexMesice(v.mesice, D.zDne(sl.termin));
+      if (i < 0) return;
+      znacky.push({ index: i, ikona: 'P', nadpis: 'Promise',
+        popis: sl.text || '', kam: 'sliby' });
+    });
+    (D.db.platby || []).forEach(function (pl) {
+      if (!pl || !pl.vystaveno || pl.zaplaceno || !pl.splatnost) return;
+      var i = indexMesice(v.mesice, D.zDne(pl.splatnost));
+      if (i < 0) return;
+      znacky.push({ index: i, ikona: 'F',
+        nadpis: 'Invoice ' + (pl.cislo || ''),
+        popis: 'due ' + D.datumKratce(pl.splatnost), kam: 'kasa' });
+    });
 
     // Šířka se MĚŘÍ z hostitele, ne se natahuje procenty: kresba si ji
     // vezme v bodech v okamžiku kreslení (rozmer čte --graf-sirka s
     // defaultem 240, což je míra malého grafu, ne předpovědi přes celou
     // desku). Pás 200 bodů, aby dvanáct měsíců mělo kde dýchat.
     K.cara(host, {
-      sirka: Math.max(320, Math.round(host.clientWidth || 960)),
+      // ŠÍŘKA MÍNUS OKRAJ OSY. Svislá osa si bere 28 bodů a kresba.js
+      // je PŘIČÍTÁ k šířce (sirkaCela = okrajY + sirka), ne odečítá,
+      // takže kresba na 402 vycházela 398 bodů do dráhy široké 370
+      // a čára s popiskem minus 271 808 Kč utíkala za pravou hranu
+      // (snímek vyhled-tel402-den). Odečtení okraje ji vrací na 370.
+      sirka: Math.max(292, Math.round(host.clientWidth || 960) - 28),
       pas: 200,
+      // STROP SE POSÍLÁ RUČNĚ, A JE TO OBCHÁZENÍ ZMĚŘENÉ VADY V OSE.
+      //
+      // stupnice() bere strop z 95. percentilu hodnot: když je celá
+      // bilance pod nulou, vyjde percentil nula, hezky(0) vrátí nulu
+      // a stupnice() spadne na náhradní strop 1. Dno se přitom počítá
+      // z nejhlubší záporné hodnoty, tedy třeba minus 30 000, a osa()
+      // pak dělí krokem strop/4 = 0,25 a jede od
+      // ceil(-30000 / 0,25) = -120 000 po 4, tedy 120 005 dílků a
+      // 120 005 uzlů v svg. Strop se proto bere jako větší z nejvyšší
+      // kladné hodnoty a hloubky dna, tedy vždycky číslo téhož řádu
+      // jako dno, a osa má nejvýš čtyřicet dílků. Patří to do
+      // preview/kresba.js (stupnice má strop dorovnat sama, když je
+      // dno hlubší); žádost je ve zprávě.
+      strop: stropBilance(jiste.concat(vazene), odtok),
       rady: [
-        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true },
-        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true }
+        // JISTÁ ŘADA: plocha, bilance pod nulu a dutý prstenec na
+        // posledním bodě (bklit line-series-terminal-marker.tsx), tedy
+        // značka "odsud dál se neměřilo".
+        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true,
+          bilance: true, konec: true },
+        // VÁŽENÁ ŘADA JE ODHAD, NE MĚŘENÍ, tak nese ŠRAFY místo přechodu
+        // (bklit PatternArea): materiál to říká dřív, než se přečte
+        // legenda. Čárkování zůstává, obojí mluví o téže nejistotě.
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true,
+          bilance: true, vzor: 'srafy' }
       ],
       popisky: popisky,
+      // SVISLÁ OSA V KORUNÁCH (bklit y-axis.tsx). Bez ní se z grafu
+      // četl jen tvar: dvě čáry bez jediného čísla vedle sebe. Osa jde
+      // 28 bodů DOVNITŘ šířky, takže se kresba nezvětší a shoda.js měří
+      // stejnou šířku na 402 i na 1440.
+      osaY: true,
+      // PÁS ODTOKU (bklit reference-area.tsx): od nuly po měsíční odtok
+      // je pásmo, ve kterém peníze na měsíc nestačí. Šrafy, svorky
+      // a popisek uvnitř.
+      pasma: [{ od: 0, do: odtok, vzor: 'srafy', svorky: true,
+        popisek: 'Burn ' + kc(odtok) + ' a month' }],
+      // VYBLEDNUTÍ KRAJŮ (bklit fade-edges): čára končí u okraje kresby
+      // a bez masky vypadalo useknutí jako hodnota.
+      maska: true,
+      znacky: znacky,
       format: function (x) { return kc(x); },
       popis: 'Twelve months ahead, balance forecast, burn ' + kc(odtok) + ' a month' +
         (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn'),
       prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
     });
+    // Zámek proti deklarativnímu překreslení z K2.navesit: hostitel
+    // dostane data-kresba a app.js hned za kreslením navěšuje všechny
+    // [data-kresba] bez data-kresba-hotovo. Bez zámku by se předpověď
+    // překreslila z prázdna.
+    host.setAttribute('data-kresba-hotovo', '1');
+  }
+
+  /** Strop stupnice pro řadu, která smí pod nulu. Viz komentář
+      u volání K.cara: bez něj spadne strop na 1 a osa nakreslí sto
+      tisíc dílků. Vrací číslo téhož řádu jako nejhlubší dno. */
+  function stropBilance(hodnoty, mez) {
+    var max = 0, min = 0;
+    hodnoty.forEach(function (x) {
+      if (!isFinite(x)) return;
+      if (x > max) max = x;
+      if (x < min) min = x;
+    });
+    var hrubo = Math.max(max, Math.abs(min), mez || 0, 1);
+    // Číslo se zaokrouhlí NA HEZKÝ KROK toutéž funkcí, jakou stupnici
+    // dělá zbytek appky (05-graf.js stupnice), jinak by osa dělila
+    // hrubým číslem: naměřeno na 402 se stropem 271 808 Kč popsala osa
+    // dílky 67 952, 135 904 a 203 856, tedy "68k, 136k, 204k", což jsou
+    // čísla, která na stupnici nikdo nehledá. Po zaokrouhlení na
+    // 300 000 jsou dílky 75k, 150k a 225k.
+    var g = window.Etalon.graf;
+    if (g && typeof g.stupnice === 'function') {
+      var st = g.stupnice([hrubo]);
+      if (st && st.strop > 0) return st.strop;
+    }
+    return hrubo;
+  }
+
+  /** Do kterého měsíce předpovědi datum spadne. Vrací index, nebo -1,
+      když je datum mimo obzor simulace. */
+  function indexMesice(mesice, den) {
+    if (!den) return -1;
+    for (var i = 0; i < mesice.length; i++) {
+      if (D.stejnyMesic(mesice[i].mesic, den)) return i;
+    }
+    return -1;
   }
 
   // ============================================================
@@ -455,10 +567,76 @@ window.Etalon = window.Etalon || {};
       '<span class="akce">' + cislo(soucet) + '</span></div>';
   }
 
+  /* TRYCHTÝŘ FÁZÍ, vlna 15 (bklit packages/ui/src/charts/funnel-chart.tsx,
+     @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT; K2.trychtyr).
+
+     PROČ. Seznam pod grafem vypisuje osm položek a devátý řádek říká
+     "zbytek roku". Z osmi řádků se nedá přečíst, kde pipeline VÁZNE,
+     a přitom je to jediná otázka, na kterou pipeline odpovídá: kolik
+     peněz stojí ve fázi, ze které jich projde deset procent, a kolik
+     už je jistých.
+
+     ČTYŘI FÁZE PODLE VAHY, ne podle jména zakázky: váhy 0,10, 0,25,
+     0,40 a 1,00 jsou VAHY_VYCHOZI z data.js a rozdělují pipeline na
+     poptávku, hovor, nabídku a jisté peníze. Hodnota je HRUBÁ částka
+     ve fázi, ne vážená: trychtýř má ukázat, kolik tam leží, a váhu
+     nese popisek procentem. Vážená čísla stojí v seznamu pod ním.
+
+     Trychtýř kreslí jen to, co v pipeline opravdu je: fáze bez koruny
+     se vynechá, aby nula nekreslila nulový segment. */
+  var TRYCHTYR_FAZE = [
+    { vaha: 0.10, jmeno: 'Inquiry' },
+    { vaha: 0.25, jmeno: 'Call' },
+    { vaha: 0.40, jmeno: 'Proposal' },
+    { vaha: 1.00, jmeno: 'Committed' }
+  ];
+
+  function kresliTrychtyr(el, v) {
+    var host = q(el, 'faze');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!K2 || !K2.trychtyr) return;
+    var soucty = TRYCHTYR_FAZE.map(function (f) {
+      return { jmeno: f.jmeno, vaha: f.vaha, hodnota: 0, kusu: 0 };
+    });
+    v.pipeline.forEach(function (x) {
+      var vaha = (typeof x.vaha === 'number') ? x.vaha : 1;
+      // Nejbližší tarif váhy. Vlastní váha nabídky (konverze() ji měří
+      // z odpovězených nabídek) se od 0,40 liší, takže se hledá
+      // nejbližší fáze, ne shoda na desetinu.
+      var nej = 0, rozdil = 9;
+      soucty.forEach(function (f, i) {
+        var r = Math.abs(f.vaha - vaha);
+        if (r < rozdil) { rozdil = r; nej = i; }
+      });
+      soucty[nej].hodnota += x.castka || 0;
+      soucty[nej].kusu++;
+    });
+    var faze = soucty.filter(function (f) { return f.hodnota > 0; }).map(function (f) {
+      return {
+        jmeno: f.jmeno,
+        hodnota: f.hodnota,
+        popis: Math.round(f.vaha * 100) + ' % weight, ' + D.kusy(f.kusu, 'item')
+      };
+    });
+    var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|');
+    if (host.dataset.trychtyr === klic) return;
+    host.dataset.trychtyr = klic;
+    if (!faze.length) { host.textContent = ''; return; }
+    K2.trychtyr(host, { faze: faze }, {
+      sirka: 240, vyska: 96,
+      format: function (x) { return kc(x); },
+      popis: 'Pipeline by phase weight, raw amounts',
+      prazdno: 'Nothing in the pipeline yet'
+    });
+    host.setAttribute('data-kresba-hotovo', '1');
+  }
+
   function kresliPipeline(el, v) {
     var polozky = v.pipeline;
     pis(el, 'pocet', D.kusy(polozky.length, 'item'));
     ukaz(el, 'prazdno', polozky.length === 0);
+    kresliTrychtyr(el, v);
 
     // Klíč je druh a id, ne pořadí. Podle něj se pozná, co v seznamu
     // opravdu přibylo: zaplacená faktura zmizí a položky se posunou, ale

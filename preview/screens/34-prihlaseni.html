@@ -180,6 +180,14 @@
   }
 </style>
 
+<style>
+  /* Hostitel pole teček. Tečky jsou position: absolute, inset 0, takže
+     blok musí být jejich hostitelem a mít vlastní vrstvení; obsah nad
+     nimi. Vlastní kresbu blok nedostává, je to pořád jen obal větví
+     obrazovky. */
+  .s-prihlaseni .tecky-host { position: relative; isolation: isolate; }
+  .s-prihlaseni .tecky-host > :not(.q-tecky) { position: relative; z-index: 1; }
+</style>
 <div class="phone">
   <div class="screen s-prihlaseni">
     <i class="notch"></i>
@@ -209,9 +217,37 @@
            Hlavní stav obrazovky, ne chyba. Nic červeného, žádný
            vykřičník. Červený je až odmítnutý pokus.
            ============================================================ -->
-      <div data-p="prihNikdo">
+      <!-- POLE TEČEK ZA KARTOU SIGN IN, druhá vlna (Kokonut UI
+           mouse-effect-card.tsx, přeneseno do kokonut.css a kokonut.js
+           jako q-tecky). Přihlášení je nejprázdnější obrazovka appky:
+           brána check.js na ní měří plochu 0 bodů přes rámeček galerie
+           a 24 bodů vzduchu nad lištou, tedy jediná obrazovka appky,
+           která se nemusí rolovat vůbec. Tečky ji nezaplňují obsahem, dávají
+           jí hloubku; hustota je NULOVÁ pod nadpisem, větou, poli,
+           tlačítkem a hlášeními (data-tecky-vynech), protože check.js
+           hledá nejtmavší bod pod textem a tečka pod písmenem by ho
+           posunula. Odtlačování jede jen pod hover:hover a pointer:fine,
+           na dotyku by se zaseklo na posledním doteku.
+           V Surface jsou tečky dvojice rýh (--sk-ryha-tmava nad
+           --sk-ryha-svetla) s krytím 0,25, tedy ryté zrno, ne inkoust. -->
+      <div data-p="prihNikdo" class="tecky-host"
+           data-tecky-vynech=".title, .txt, .q-pole, .q-btn, .q-seznam, .q-alert, .list, .lbl, .prubeh">
+        <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
 
-        <div class="title mt2">Sign in</div>
+        <!-- STŘÍDAČ SLOV, druhá vlna (Kokonut UI dynamic-text.tsx 1.0.0,
+             přeneseno do kokonut.css a kokonut.js jako q-stridac).
+             Táž věta jako na Úvodu, a je to schválně: obě obrazovky
+             odpovídají na tutéž otázku, tedy proč se sem vůbec
+             přihlašovat. Slova projedou jednou a zastaví na Papayai
+             (P1: smyčka bez sdělení se nezavádí), 900 ms na slovo.
+             Okno má pevnou šířku podle nejdelšího slova, aby nadpisem
+             nehýbalo (vkus H3). -->
+        <div class="title mt2">
+          <span class="q-stridac" data-stridac='["invoices","keeps promises","counts runway","Papayai"]' data-interval="900">
+            <i class="q-stridac-tecka" aria-hidden="true"></i>
+            <span class="q-stridac-okno"><span class="q-stridac-slovo">Papayai</span></span>
+          </span>
+        </div>
         <div class="txt dim mt2" data-p="prihVeta">Sign in with an e-mail or a nickname.</div>
 
         <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
@@ -245,7 +281,13 @@
         </div>
 
         <div class="prubeh mt2" data-p="prihPrubeh" hidden>
-          <div class="q-tocitko" aria-hidden="true"></div>
+          <!-- ČTYŘI PRSTENCE, druhá vlna (Kokonut UI loader.tsx 1.0.0,
+               knihovna.css q-tocitko.prstence). Dvouobloukové točítko
+               zůstává výchozí všude jinde; hlavní čekání téhle
+               obrazovky, tedy dotaz na server po ťuknutí na Sign in,
+               dostane bohatší tvar. Barva je jedna (akcent), prstence
+               rozliší krytí a smyčky 3 / 2,5 / 4 / 3,5 s. -->
+          <span class="q-tocitko prstence" role="progressbar" aria-label="Checking with the server"><i></i><i></i><i></i><i></i></span>
           <span class="txt dim">Checking with the server</span>
         </div>
 
@@ -471,16 +513,38 @@
 
         </div>
 
-        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
-             desce jeden (03-design.md) a je jím Přihlásit, tedy věc,
-             kvůli které se sem chodí. -->
-        <div class="q-seznam mt4">
-          <button class="q-polozka klik" type="button" data-akce="odhlas">
-            <span class="telo">
-              <span>Sign out and delete the sign in</span>
-              <span class="druhy">irreversible</span>
+        <!-- ÚČET MÍSTO ŘÁDKU, druhá vlna (Kokonut UI
+             user-account-menu.tsx, přeneseno do kokonut.css a kokonut.js
+             jako q-ucet; nabídku otevírá soucastky.js přes data-otevre).
+
+             Odhlášení bylo do téhle vlny řádek seznamu s dvouřádkovým
+             popiskem a stálo o samotě pod čtyřmi bloky textu. Účet je
+             táž věc lépe položená: spoušť nese jméno, adresu
+             a podobiznu, tedy odpověď na otázku "kdo je přihlášený", a
+             teprve v nabídce pod ní stojí cesty (Profile, People, Sync)
+             a odhlášení jako poslední položka za dělítkem. Vystouplý
+             předmět na desce tím nepřibývá: spoušť je karta, ne
+             tlačítko.
+
+             Prstenec kolem podobizny je outline 2 body, ne stín:
+             elevace.js počítá recepty stínů a v Surface je strop 2.
+             Jméno a adresu píše 74-ucet.js. -->
+        <div class="q-ucet mt4">
+          <button class="q-ucet-spoust" type="button" data-otevre="#prih-ucet-nabidka"
+                  aria-haspopup="menu" aria-expanded="false">
+            <span class="q-ucet-text">
+              <b data-p="prihUcetJmeno">David</b>
+              <span class="q-ucet-mail" data-p="prihUcetMail">jmeno@example.com</span>
             </span>
+            <span class="q-avatar q-ucet-podobizna" data-p="prihUcetIni" aria-hidden="true">D</span>
           </button>
+          <div id="prih-ucet-nabidka" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" hidden>
+            <button class="q-nabidka-polozka" type="button" data-go="nastaveni">Profile</button>
+            <button class="q-nabidka-polozka" type="button" data-go="nastaveni">People</button>
+            <button class="q-nabidka-polozka" type="button" data-go="nastaveni">Sync</button>
+            <hr class="q-delitko">
+            <button class="q-nabidka-polozka q-ucet-odhlasit" type="button" data-akce="odhlas">Sign out and delete the sign in</button>
+          </div>
         </div>
         <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací

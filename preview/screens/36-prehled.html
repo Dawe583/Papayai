@@ -134,65 +134,63 @@
     body.app .view > .screen.s-prehled > .stage > .celo-tok { grid-row: span 4; }
   }
 
-  /* RYCHLÉ CESTY. Čtyři dlaždice v jedné řádce, na úzkém dvakrát
-     dvě. Dlaždice je sklo jako karta (třída .material nese recept
-     v etalonu), výška 64 bodů dává ikoně i popisku vzduch a drží
-     cíl dotyku 44 s rezervou. Ikona 22, popisek T6 verzálkami:
-     strojácká řeč ovládání, ne obsahu. */
-  /* MEZERA MEZI DLAŽDICEMI BYLA --u, TEDY 8. Brána preview/kompozice.js
-     na ní naměřila nejhorší proximitu celé appky: mezera 8,0 proti
-     vnitřnímu odsazení 17,0 u dvojice button.hp-cesta a button.hp-cesta,
-     tedy poměr 0,5 proti laťce 1,0 pravidla 1 na 402. Těch 17 bodů není
-     padding, ten je 8: dlaždice má min-height 64 a obsah kolem 30, takže
-     svislé vystředění nechá nad ikonou 17 bodů vzduchu, a to je odsazení
-     k inkoustu, které pravidlo měří (zadání, oddíl 7.1).
-     Šestnáctka nestačí, 16 ku 17 je 0,94; --s3 dá 24 ku 17, tedy 1,41.
-     Cena je šířka dlaždice na 402: ze 4 krát 86,5 na 4 krát 74,5 bodu,
-     tedy pořád nad 44 z pravidla 6, a popisek stojí na dvou řádcích
-     tak jako tak (pravidlo o dvou řádkách je o pár řádků níž). */
-  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
-  /* DLAŽDICE NENÍ SKLO, JE TO OVLADAČ. Do vlny 12 nesla třídu .material,
-     tedy plný recept plovoucího skla i se stínem a lesk. Sklo ale patří
-     na to, co nad obsahem plave (Apple HIG: "Don't use Liquid Glass in
-     the content layer"), a čtyři dlaždice uprostřed desky jsou obsah.
-     Naměřeno na 402: čtyřikrát vyplněný obdélník rgba(255,255,255,0.16)
-     se stínem, tedy druhá nejnápadnější věc na obrazovce hned po
-     trojici čísel.
+  /* CO TU STÁLO DO DRUHÉ VLNY. Dlaždice byla ovladač 64 bodů vysoký
+     s ikonou 22 a verzálkovým popiskem T6 na dvě řádky, mezera --s3
+     kvůli proximitě (brána kompozice měřila 8,0 proti odsazení 17,0,
+     tedy poměr 0,5 proti laťce 1,0, po opravě 24 ku 17, tedy 1,41).
+     Mezera 24 zůstává, zbytek nahradila rodina q-reflektor níž. */
+  /* REFLEKTOROVÉ DLAŽDICE, druhá vlna (Kokonut UI spotlight-cards.tsx
+     2.0.0, přeneseno do preview/kokonut.css). Čtyři cesty byly do téhle
+     vlny ovladač s výplní --vrstva-plna a jedním verzálkovým slovem:
+     ikona 22, popisek T6 na dvě řádky, min-height 64. Rodina q-reflektor
+     jim dává odznak 40, nadpis T5, větu T6 a linku zdola, tedy tolik
+     obsahu, kolik se do 74,5 bodu šířky na 402 nevejde. Proto se mřížka
+     na telefonu láme na DVA sloupce a na stole zůstávají čtyři.
+     Naměřeno nad sestavenou appkou ve všech čtyřech vzhledech: dlaždice
+     173 na 143 bodů na 402, 167 na 143 na 390, 165 na 143 na 1440
+     a 138 na 143 na 1920, odznak všude 40 na 40 a vodorovné přetečení
+     plochy nula. Výška je na telefonu i na stole na bod stejná, mění se
+     jen počet sloupců, tedy doktrína drží: na stole je VÍC SLOUPCŮ,
+     ne větší součástky.
 
-     Zbývá tentýž recept, jakým se v liště kreslí dosednutý slot: slabá
-     výplň, která se přizpůsobí skinu, a vlasová hranice. Tlačítko tím
-     zůstane poznat jako tlačítko a pozadí appky jde skrz. */
+     Náklon do 4 stupňů, svit akcentu v rohu a ztlumení sourozenců na
+     0,7 kreslí kokonut.css; tady zůstává jen mřížka a to, co si rodina
+     nenese, tedy nadpis a věta v span (h3 a p uvnitř button jsou
+     neplatné značky, a button tady být musí, protože cestu obsluhuje
+     rám přes data-go a klávesnicový stisk potřebuje zaostřitelný
+     prvek). */
+  /* VŠECHNY ČTYŘI DLAŽDICE STEJNĚ VYSOKÉ. Na telefonu stojí ve dvou
+     řadách a řada se sama srovná podle svého nejdelšího textu: brána
+     preview/shoda.js naměřila na 402 dlaždice 1 a 2 na 142,8 bodu
+     (věta "The list and what is on the bench" se láme na dvě řádky)
+     a dlaždice 3 a 4 na 125,4 (věta se vejde na jednu), kdežto na 1440
+     stojí všechny čtyři v jedné řadě a měří 142,8. Byl to rozdíl tvaru
+     mezi zařízeními, tedy přesně to, co doktrína zakazuje: povrch má
+     být týž, lišit se smí jen rozvržení. grid-auto-rows: 1fr srovná
+     obě řady na tu vyšší, takže dlaždice měří 142,8 na obou zařízeních
+     a cena je 17,4 bodu výšky desky na telefonu. */
+  .hp-cesty { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: var(--s3); margin-top: var(--s3); }
+  @container deska (min-width: 858px) {
+    .hp-cesty { grid-template-columns: repeat(4, 1fr); }
+  }
+  /* Dlaždice je button, tedy se mu sundává, co si prohlížeč přidává
+     sám; zbytek kresby (plocha, stín, rádius, náklon) nese rodina. */
   .hp-cesta {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: var(--s1); min-height: 64px; padding: var(--u);
-    background: var(--vrstva-plna);
-    border: 1px solid var(--vrstva-obrys);
-    border-radius: var(--r-m); cursor: pointer;
-    font: inherit; color: var(--ink-2);
-    transition: background-color var(--t-stav, 0.15s) var(--ease);
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    align-items: flex-start;
   }
-  /* DVĚ ŘÁDKY POPISKU I NA DLAŽDICI, ze stejného důvodu jako u trojice
-     čísel o kus níž, a tady to bylo vidět na první pohled: "New invoice"
-     se na 402 zlomí na dvě řádky, zbylé tři popisky mají jednu, a protože
-     dlaždice středí obsah svisle, vytlačí druhá řádka ikonu New invoice
-     nahoru. Naměřeno na 402 před opravou: ikony stály na 611, 630, 631
-     a 632 bodech, tedy čtyři dlaždice v jedné řadě a ani jedna ikona na
-     téže lince. Řada ikon je přitom to první, co se na rozcestníku čte.
-
-     Místo na dvě řádky se drží pořád, ať je v něm jedna, nebo dvě.
-     Řádkování 1,45 je totéž, jaké má .lbl v knihovně na témž písmu,
-     takže na obrazovce nepřibude další hodnota prokladu; pravidlo 5
-     brány kompozice zůstává na šesti. */
-  .hp-cesta span {
-    font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase;
-    line-height: 1.45;
-    min-height: calc(2 * 1.45em);
-    text-align: center;
+  /* Nadpis a věta místo h3 a p rodiny. Hodnoty jsou opsané z
+     .q-reflektor-dlazdice h3 a p v kokonut.css, aby se dvě podoby téže
+     dlaždice nemohly rozejít. */
+  .hp-cesta .nadpis {
+    font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500;
+    text-wrap: balance;
   }
-  .hp-cesta:hover { color: var(--ink); }
-  @media (max-width: 374px) {
-    .hp-cesty { grid-template-columns: repeat(2, 1fr); }
-  }
+  .hp-cesta .pod { color: var(--ink-3); text-wrap: pretty; }
 
   /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
 
@@ -360,7 +358,24 @@
            s rytou čárou nad ní dělal 32. -->
       <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
-          <span class="n" data-p="penize">0</span>
+          <!-- MĚNA JE VLASTNÍ SPAN, DRUHÁ VLNA. Do téhle vlny psal modul
+               do .n celý řetězec "12 300 Kč" jako jeden textový uzel
+               a P.spocti (pohyb.js, HLAVNI_CISLA = ".hero, .stats .n,
+               .q-karta .cislo") ho odmítl: ciselneListy bere jen list
+               bez dětí a mřížka POCET_ZAPIS na něm žádá jen znaménko,
+               číslice a tisícové oddělovače, takže Paid jako jediné
+               z trojice nepočítalo. Naměřeno nad sestavenou appkou:
+               P.spocti na .n vracelo false, po rozdělení true a číslo
+               projelo z 5 316 na 12 300.
+
+               KLÍČ data-p ZŮSTÁVÁ NA .n, ne na číslicích. Brána
+               preview/projdi.js (úkon "Home opisuje čísla od
+               vlastníků") čte textContent slotu penize a porovnává ho
+               s D.cislo(zaplaceno) plus "Kč"; s klíčem na číslicích
+               samotných tam měna chybí a brána spadne. Se dvěma
+               sourozenci uvnitř slotu sedí obojí: textContent nese
+               "12 300 Kč" a ciselneListy najde jediný číselný list. -->
+          <span class="n" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
           <span class="lbl" data-p="penizeJm">Paid this month</span>
         </button>
         <button class="stat" type="button" data-go="vyhled">
@@ -392,22 +407,30 @@
            invoice (20-penize.js); vlastní dialog tady by znamenal druhé
            místo, kde se faktura zakládá. Dlaždice jsou button data-go,
            tedy cestu obsluhuje rám sám, stejně jako rozcestník. -->
-      <div class="hp-cesty" data-p="hpCesty">
-        <button class="hp-cesta" type="button" data-go="zakazky">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
-          <span>Jobs</span>
+      <div class="hp-cesty q-reflektor" data-p="hpCesty" data-reflektor data-naklon="4">
+        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="zakazky">
+          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
+          <span class="nadpis">Jobs</span>
+          <span class="pod">The list and what is on the bench</span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
-        <button class="hp-cesta" type="button" data-go="kasa">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
-          <span>New invoice</span>
+        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="kasa">
+          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
+          <span class="nadpis">New invoice</span>
+          <span class="pod">Cash, ready to invoice</span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
-        <button class="hp-cesta" type="button" data-go="radar">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-          <span>Radar</span>
+        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="radar">
+          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg></span>
+          <span class="nadpis">Radar</span>
+          <span class="pod">Findings and deadlines</span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
-        <button class="hp-cesta" type="button" data-go="zapis">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          <span>Capture</span>
+        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="zapis">
+          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          <span class="nadpis">Capture</span>
+          <span class="pod">Say it, it lands in Inbox</span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -444,6 +467,19 @@
            něco leží a čeká. Řádek, na kterém nic nevisí, zůstává stát
            ztlumený, aby se rozcestník mezi dvěma otevřeními nepřeskládal. -->
       <span class="lbl mt3">Waiting</span>
+      <!-- NIC NEVISÍ, DRUHÁ VLNA (Kokonut UI background-paths.tsx 1.0.0,
+           přeneseno do kokonut.js jako .q-prazdno-kresba). Čtyři řádky
+           rozcestníku zůstávají stát i na nulách, aby se seznam mezi
+           dvěma otevřeními nepřeskládal; nad nimi ale do téhle vlny nic
+           neříkalo, že je to úklid a ne nenačtená data. Kresba je
+           dvanáct sinusových cest v jednom tónu, kreslí se v bodech
+           (240 na 96) a je statická: smyčka bez sdělení se nezavádí
+           (vkus P1). Odkrývá ji 08-prehled.js, když jsou všechny čtyři
+           počty nula. -->
+      <div class="prazdno mt1" data-p="nicNevisi" hidden>
+        <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>
+        <b>Nothing is waiting</b>
+      </div>
       <div class="q-seznam mt1" data-p="seznam">
 
         <button class="q-polozka klik" type="button" data-go="hromadka">

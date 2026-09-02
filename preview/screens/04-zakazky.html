@@ -271,7 +271,21 @@
            určitý by musel znát podíl a ten nikdo nemá.
            Zakryté, dokud to modul neodkryje, viz hlavička. -->
       <div class="mt3" data-p="nacitani" hidden>
-        <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
+        <!-- ČEKÁNÍ MÁ TŘI VRSTVY, VLNA 15. Neurčitý pruh říká "něco běží",
+             kostra říká "bude to seznam", a mezi nimi chyběla věta, KTERÝ
+             seznam: kostra sama je tvar bez jména. Přibyl třpytivý popisek
+             (Kokonut UI text-shimmer.tsx 1.0.0, rodina q-trpyt v kokonut.css)
+             a kroužek 48 bodů (knihovna.css, .q-kruh.neurcity.velky).
+             Naměřeno na 402: blok čekání měl 3 řádky kostry po 56 bodech
+             a 0 slov; po zásahu 2 slova a 40 bodů hlavy nad nimi.
+             Přechod v textu jde od --ink k --ink-3 a zpátky, tedy nikdy
+             pod --ink-3 (check.js měří nejtmavší bod; Den Surface 0,66 na
+             --sk-zem dává 6,2:1). -->
+        <div class="hstack" data-p="nacitaniHlava">
+          <span class="q-kruh neurcity velky" role="progressbar" aria-label="Loading jobs"></span>
+          <b class="q-trpyt">Loading jobs</b>
+        </div>
+        <div class="q-pruh neurcity mt2"><i class="dil"></i><i class="dil2"></i></div>
         <div class="kostra-radek">
           <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
           <div>
@@ -306,7 +320,7 @@
         <div class="item" data-go="zakazka" data-id="z001">
           <span class="q-avatar mala prijel" aria-hidden="true">A</span>
           <div>
-            <div class="txt">001 Client A</div>
+            <div class="txt k">001 Client A</div>
             <div class="stav">
               <span class="q-chip mala akcent prijel">Build</span>
               <span class="sub">Job 001</span>
@@ -318,7 +332,7 @@
         <div class="item" data-go="zakazka" data-id="z002">
           <span class="q-avatar mala prijel" aria-hidden="true">B</span>
           <div>
-            <div class="txt">002 Client B</div>
+            <div class="txt k">002 Client B</div>
             <div class="stav">
               <span class="q-chip mala prijel">Proposal</span>
               <span class="sub">Job 002</span>
@@ -330,7 +344,7 @@
         <div class="item muted" data-go="zakazka" data-id="z004">
           <span class="q-avatar mala prijel" aria-hidden="true">D</span>
           <div>
-            <div class="txt">004 Client D</div>
+            <div class="txt k">004 Client D</div>
             <div class="stav">
               <span class="q-chip mala prijel">Care</span>
               <span class="sub">Web</span>
@@ -458,11 +472,20 @@
            ponku. -->
       <div class="deska-bok mt3">
         <span class="lbl">By phase</span>
-        <div class="list tight" data-p="jbFaze">
-          <div class="row"><span class="k">Proposal 1</span><span class="v tab">40,000</span></div>
-          <div class="row"><span class="k">Build 1</span><span class="v tab">60,000</span></div>
-          <div class="row"><span class="k">Care 1</span><span class="v muted">0</span></div>
-        </div>
+        <!-- TRYCHTÝŘ MÍSTO TŘÍ ŘÁDKŮ (bklit packages/ui/src/charts/
+             funnel-chart.tsx, @bklitui/ui 0.0.0, motion 12.27; kreslí
+             K2.trychtyr v preview/kresby.js). Tři řádky "Proposal 1,
+             Build 1, Care 1" byly tři odpovědi na jednu otázku: kolik
+             práce ubývá cestou od poptávky k doplacení. Trychtýř je jedna
+             odpověď, protože poměry vidí oko naráz; první fáze je 100 %
+             a každá další zlomek z ní.
+             Šířka jde z tokenu --graf-sirka (240), ne z obalu, takže je
+             kresba na telefonu 402 i na stole 1440 na bod stejná (brána
+             shoda.js měří buňku).
+             data-data je návrhová pravda pro galerii: v appce ji přepíše
+             O.zakazky v moduly/10-cas.js z živých dat. -->
+        <div data-p="jbFaze" data-kresba="trychtyr" data-volby='{"jednotka":"jobs"}'
+             data-data='[{"jmeno":"Inquiry","hodnota":3},{"jmeno":"Call","hodnota":2},{"jmeno":"Proposal","hodnota":2},{"jmeno":"Deposit","hodnota":1},{"jmeno":"Build","hodnota":1},{"jmeno":"Handover","hodnota":1}]'></div>
       </div>
 
       <!-- BOK 2: co hoří první. Jen živá práce s termínem: doplacená

@@ -280,10 +280,27 @@
             <span class="q-chip mala" data-p="kontakt">Today</span>
           </div>
 
-          <div class="q-pruh vztah" data-p="teplomer" role="img"
-               aria-label="Relationship warmth, last contact today, limit 90 days">
-            <i class="dil" style="--hodnota:100%"></i>
-          </div>
+          <!-- BUDÍK MÍSTO PRUHU (bklit packages/ui/src/charts/gauge.tsx,
+               notch-gauge-shared.ts, @bklitui/ui 0.0.0; kreslí
+               K2.budik v preview/kresby.js, tvar linearni).
+
+               Pruh se čte "asi tak čtvrtina", zoubky se dají spočítat
+               okem a hranice mezi plným a prázdným je ostrá, ne
+               vyblednutá. Dvacet čtyři zoubků, ne sedmdesát dva: pás
+               je široký 240 bodů, na zoubek tedy 10, z toho kresba 8
+               a mezera 2. Při 72 by na zoubek vyšlo 3,3 bodu, tedy
+               kresba 2,7, a dva sousední by se na displeji slily.
+
+               Zoubek je hranice ovládacího prvku, tedy 3:1 (WCAG):
+               dráha nese vlasovou linku --rule-d, aktivní zoubek je
+               akcent, ve Dni Surface #1565c0 na plastu 5,08:1
+               (grafy.css, oddíl BUDÍK).
+
+               Popisek pod kresbou dopisuje modul; aria-label na q-pruh
+               odešel s ním, protože kresba nese vlastní cíl bubliny
+               s toutéž větou. -->
+          <div class="mt2" data-p="teplomer" data-kresba="budik"
+               data-data='{"hodnota":100,"tvar":"linearni","zoubky":24,"stred":{"popisek":"Relationship warmth, last contact today, limit 90 days","cislo":"100%"}}'></div>
 
           <div class="q-karta-telo">
             <div class="stats divided">
@@ -384,8 +401,20 @@
           </a>
           <button class="q-btn plny akcent" data-akce="slib">Promise</button>
         </div>
+        <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
+             modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
+             Smazání karty je nevratné a ptalo se na to výběrem, tedy
+             druhým ťuknutím ve vysunuté ploše. Držení 420 ms je táž
+             délka jako všude v appce a plnění pod nápisem říká, kolik
+             zbývá; nápis se mění posuvem, oba texty leží v DOM, takže
+             se šířka tlačítka nehne o bod (vkus H3). Výběr zůstává
+             jako druhá cesta pro klávesnici, viz modul. -->
         <div class="hstack mt3">
-          <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>
+          <button class="q-btn obrys pozor drzeni" type="button"
+                  data-akce="smazKlienta" data-drzeni="420">
+            <span class="q-btn-drzeni-plneni" aria-hidden="true"></span>
+            <span class="q-btn-posuv"><span>Hold to delete card</span><span>Release</span></span>
+          </button>
         </div>
       </div>
 
@@ -398,8 +427,27 @@
            plochy a bok v přístroji, který není, by byl tlačítko bez
            protějšku. -->
       <div class="deska-bok mt3" data-p="bokProfil">
-        <span class="lbl">Profile · note</span>
-        <div class="list tight" data-p="clProfil">
+        <span class="lbl">Profile · shape</span>
+        <!-- PAVUČINA MÍSTO TŘÍ ŘÁDKŮ (bklit packages/ui/src/charts/
+             radar-chart.tsx, @bklitui/ui 0.0.0; kreslí K2.pavucina
+             v preview/kresby.js).
+
+             Do 2. září tu stály Note, Client since a City, tedy tři
+             údaje, které se nemění a nedají se porovnat. Pavučina
+             odpovídá na otázku, kterou kartotéka jinak neumí: jaký
+             ten klient JE ve srovnání s ostatními. Pět os je
+             obrat, včasnost plateb, počet zakázek, stáří vztahu
+             a teplota, každá normalizovaná na 0 az 100 v data.js
+             (D.profilKlienta), protože normalizace je výpočet nad
+             daty, ne kresba.
+
+             Poznámka a město neodešly, jen sjely pod kresbu jako
+             řádky: kdyby zmizely docela, zapsaná poznámka by se
+             v appce nekreslila nikde (to byl původní důvod tohohle
+             boku). Kresba 120 na 120 jde z tokenů, ne z obalu. -->
+        <div data-p="clProfil" data-kresba="pavucina" data-sirka="240" data-vyska="120"
+             data-data='{"osy":["Revenue","On time","Jobs","Age","Warmth"],"rady":[{"jmeno":"This client","hodnoty":[25,100,33,4,100]}]}'></div>
+        <div class="list tight mt2" data-p="clNote">
           <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>
           <div class="row"><span class="k">Client since</span><span class="v tab">Aug 15</span></div>
           <div class="row"><span class="k">City</span><span class="v muted">not set</span></div>

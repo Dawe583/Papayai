@@ -700,6 +700,25 @@
   will-change: transform;
 }
 .kresba-kriz.je { opacity: 1; }
+/* VYBLEDNUTÍ KŘÍŽE NAHOŘE A DOLE (bklit indicator-fade.ts,
+   fadeLength 10 %). Kříž je stopa pod prstem, ne rám kresby: ostrý
+   konec na horní a dolní hraně čte oko jako další linku stupnice.
+   Deset procent výšky na každé straně z něj udělá stopu, která
+   začíná a končí v datech. Maska se píše dvakrát, protože Safari do
+   17.4 zná jen předponovanou podobu. */
+.kresba-kriz {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+}
+/* Prstencová tečka na řadě (bklit dotVariant ring, dotStrokeWidth
+   1,5): plná tečka zakryje čáru, kterou má ukázat. Vnitřek je barva
+   plochy, takže tečka na čáře drží hranu i tam, kde pod ní leží
+   plocha pod čárou. */
+.kresba .cil.mirim .tecka {
+  fill: var(--plocha-1);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
 /* Dotočení dílu. Doba drží strop 420 ms z pohyb.css: do 22. srpna tu
    stálo 0.62 s a audit NEJDELŠÍ PŘECHOD v pohyb.css tuhle položku
    vyčítal tomu, kdo soubor vlastní. Zpoždění sledu dílů si píše
@@ -1027,9 +1046,18 @@
    docs/23-vlna4-promakanost.md, rozhodnutí 4, pravidlo 1.
    ============================================================ */
 @keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
+/* VLNA 15: dráha je JEDNOTKOVÁ (pathLength="1" na cestě, kresba.js
+   a kresby.js ji sázejí ke každé cestě), ne změřená. Do 2. září tu
+   stálo var(--delka), tedy proměnná, kterou musel prohlížeč spočítat
+   přes getTotalLength nad připojenou cestou: tři synchronní měření na
+   obrazovku (Forecast 2 cesty, Report 1) a CSS, které o té proměnné
+   muselo vědět. Jednotkový pathLength dělá z každé cesty tutéž
+   rovnici, dráha 1 a posun 1 na 0, takže se kreslí bez měření; touž
+   cestou jde háček .chk a ikona lišty (pohyb.css, oddíl pathLength).
+   Motion 12.23 to má stejně (pathLength 0 az 1 bez měření). */
 .kresba .cara {
-  stroke-dasharray: var(--delka, none);
-  stroke-dashoffset: var(--delka, 0);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
   animation: graf-cara-kresli 0.42s var(--ease-out) forwards;
 }
 /* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
@@ -1116,3 +1144,1139 @@ body.plochy .graf .kresba {
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+/* ============================================================
+   KRESBY Z BKLIT. Vlna 15, 2. září.
+
+   Zdroj: bklit (ui.bklit.com, monorepo bklit, balíček packages/ui
+   @bklitui/ui 0.0.0, Visx 4.0.1, d3-shape, d3-sankey, motion 12.27,
+   MIT), stažený do scratchpadu. Do repozitáře z něj nejde ani řádek:
+   přebírá se anatomie a čísla, kreslí preview/kresby.js (Etalon.kresby)
+   a preview/kresba.js (Etalon.kresba). U každého pravidla stojí soubor,
+   ze kterého recept je.
+
+   PROČ SLOVNÍK TOKENŮ. bklit čte všechno z --chart-* (foreground,
+   grid, crosshair, indicator, scale-01 az 05, border, legend). Appka
+   měla d0 az d3, --mrizka-1 az 4 a --graf-vodic, tedy tři různé
+   soustavy jmen pro jednu věc. Jedenáct nových kreseb by z toho
+   udělalo jedenáct. Tokeny níž jsou ten slovník: kresba si řekne
+   o --graf-rada-2 a nezajímá ji, jestli je Den, Noc, sklo nebo plast.
+
+   JEDEN AKCENT. Pět barevných řad (--chart-1 az 5) se nepřebírá
+   (docs/03-design.md, Barva): řady se liší tuší, čárkováním a jménem
+   v legendě, akcent nese jen ta vybraná. --uspech a --pozor stojí jen
+   tam, kde tentýž stav nese chip (Paid, Overdue, záporná bilance).
+   ============================================================ */
+:root {
+  /* Řady. Čtyři tuše a akcent, nic barevného navíc. Změřeno proti
+     --sk-zem #e4e7ec (Den Surface): --ink 0,87 dá 12,6:1, --ink-2 0,7
+     dá 7,7:1, --ink-3 0,6 dá 5,4:1. --graf-rada-4 je výplň pod čárou
+     a plocha dílu, ne text, proto smí být světlá. */
+  --graf-rada-1: var(--ink);
+  --graf-rada-2: var(--ink-2);
+  --graf-rada-3: var(--ink-3);
+  --graf-rada-4: var(--plocha-3);
+  --graf-rada-akcent: var(--akcent);
+
+  /* Stupně hustoty. Táž pětice, jakou už nese mřížka příspěvků; nová
+     jména proto, že po ní sahá i kalendář (q-den) a kostičky
+     (kresby.js), a "mrizka" by v kalendáři lhalo o tom, odkud to je. */
+  --graf-stupen-0: var(--mrizka-0);
+  --graf-stupen-1: var(--mrizka-1);
+  --graf-stupen-2: var(--mrizka-2);
+  --graf-stupen-3: var(--mrizka-3);
+  --graf-stupen-4: var(--mrizka-4);
+
+  /* Dráha, tedy prázdné místo ve stupnici: dráha prstence, zoubky
+     budíku, mřížka pavučiny, drážka nad sloupcem z kostiček
+     (bklit --border). Ve skle je to plocha, v Surface vryp. */
+  --graf-draha: var(--plocha-3);
+
+  /* Kříž pod prstem a stoupající ukazatel nad sloupcem
+     (bklit --chart-crosshair, --chart-indicator-color). */
+  --graf-kriz: var(--ink-3);
+  --graf-ukazatel: var(--ink);
+
+  /* Výběr úseku tažením (bklit segment.tsx). Podklad je tak tichý,
+     aby se pod ním data četla, linka tak silná, aby se kraj úseku
+     poznal: 0,06 a 0,25 tuše, jak je má bklit. */
+  --graf-vyber-podklad: rgba(17, 17, 17, 0.06);
+  --graf-vyber-linka: rgba(17, 17, 17, 0.25);
+}
+/* TÝŽ SLOVNÍK ZNOVU PRO NOC, a není to omyl ani kopie navíc.
+   Vlastnost, jejíž hodnota je var(--neco), se dosadí na tom prvku,
+   kde je NAPSANÁ, ne na tom, kde se čte. Tokeny výš stojí na :root,
+   tedy na html, a skin je třída na body: --graf-rada-1: var(--ink)
+   by se proto v celé appce dosadilo dennÍ tuší a v Noci by kresba
+   zůstala černá na černé. ZMĚŘENO na vzorníku 2. září: sloupce
+   složené kresby, haló trychtýře a body rozptylu byly v Noci černé
+   (kontrast 1,04:1 proti desce) místo bílých. Zápis na .skin-noc
+   dosadí tytéž vzorce znovu, tentokrát noční tuší. */
+.skin-noc {
+  --graf-rada-1: var(--ink);
+  --graf-rada-2: var(--ink-2);
+  --graf-rada-3: var(--ink-3);
+  --graf-rada-4: var(--plocha-3);
+  --graf-rada-akcent: var(--akcent);
+  --graf-stupen-0: var(--mrizka-0);
+  --graf-stupen-1: var(--mrizka-1);
+  --graf-stupen-2: var(--mrizka-2);
+  --graf-stupen-3: var(--mrizka-3);
+  --graf-stupen-4: var(--mrizka-4);
+  --graf-draha: var(--plocha-3);
+  --graf-kriz: var(--ink-3);
+  --graf-ukazatel: var(--ink);
+  --graf-vyber-podklad: rgba(255, 255, 255, 0.06);
+  --graf-vyber-linka: rgba(255, 255, 255, 0.25);
+}
+/* Totéž pro Den výslovně: pult vzorníku (knihovna.html) přepíná skin
+   třídou na body a bez tohohle zápisu by se po přepnutí z Noci do Dne
+   držela noční tuš, protože :root o skinu neví. */
+.skin-den {
+  --graf-rada-1: var(--ink);
+  --graf-rada-2: var(--ink-2);
+  --graf-rada-3: var(--ink-3);
+  --graf-rada-4: var(--plocha-3);
+  --graf-rada-akcent: var(--akcent);
+  --graf-stupen-0: var(--mrizka-0);
+  --graf-stupen-1: var(--mrizka-1);
+  --graf-stupen-2: var(--mrizka-2);
+  --graf-stupen-3: var(--mrizka-3);
+  --graf-stupen-4: var(--mrizka-4);
+  --graf-draha: var(--plocha-3);
+  --graf-kriz: var(--ink-3);
+  --graf-ukazatel: var(--ink);
+}
+
+/* SKEUOMORFNÍ REŽIM, TOKENY. Vodicí linka 0,07 tuše na plastu
+   #eff1f5 měří 1,154:1, tedy o něco míň než na papíru; 0,09 dá
+   1,204:1 a to je práh, na kterém je linka ještě vidět a ještě
+   neřeže data. Dráha je vryp, tedy tmavší plast --sk-plocha-tmava
+   (#dfe3e9 ve Dni, 1,14:1 proti #eff1f5: hranici nese vlasová linka
+   receptu --sk-v, ne barva sama). */
+body.plochy {
+  --graf-vodic: rgba(17, 17, 17, 0.09);
+  --graf-draha: var(--sk-plocha-tmava);
+}
+body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
+
+/* ============================================================
+   TŘI PRUŽINY KRESBY
+   bklit chart-config-context.tsx (springs), motion 12.27
+
+   Proč tady a ne v pohyb.css: pohyb.css drží pružiny APPKY (plachta,
+   dialog, držení, přepínač, karta, ručička) a graf je jediný, kdo
+   tyhle tři používá. Zapisují se touž cestou, tedy vzorkovanou
+   pružinou do linear() se zálohou v cubic-bezier; skript, který body
+   vyrábí, stojí v pohyb.css (oddíl PRUŽINY) a jsou to tytéž rovnice
+   z Motion 13.1.1, funkce spring().
+
+     dil        vysunutí dílu prstence a zvětšení polygonu pavučiny
+                bklit 400/25 dá dobu 460 ms, tedy přes strop 0,45 s
+                doktríny; ztuženo na 500/30, doba 310 ms, překmit
+                klesl z 8,1 na 5,8 procenta (týž charakter, kratší)
+     ukazatel   stoupající linka nad sloupcem, bklit 300/30, 390 ms
+     pilulka    válec dne a měsíce pod osou, bklit 400/35, 260 ms
+   ============================================================ */
+:root {
+  --pruzina-dil: cubic-bezier(0.24, 1.3, 0.4, 1);
+  --pruzina-ukazatel: cubic-bezier(0.26, 1.02, 0.42, 1);
+  --pruzina-pilulka: cubic-bezier(0.28, 1, 0.44, 1);
+  --t-pruzina-dil: 310ms;
+  --t-pruzina-ukazatel: 390ms;
+  --t-pruzina-pilulka: 260ms;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --pruzina-dil: linear(0, 0.024, 0.0863, 0.1737, 0.2755, 0.3834, 0.4906, 0.5926, 0.686, 0.7688, 0.8402, 0.8998, 0.9481, 0.9859, 1.0143, 1.0344, 1.0477, 1.0552, 1.0581, 1.0577, 1.0547, 1.05, 1.0443, 1.0381, 1.0318, 1.0257, 1.0201, 1.015, 1.0106, 1.0069, 1);
+    --pruzina-ukazatel: linear(0, 0.0143, 0.0515, 0.1046, 0.1679, 0.237, 0.3085, 0.3798, 0.449, 0.5148, 0.5764, 0.6331, 0.6848, 0.7313, 0.7727, 0.8094, 0.8415, 0.8694, 0.8934, 0.914, 0.9315, 0.9461, 0.9584, 0.9685, 0.9768, 0.9836, 0.989, 0.9932, 0.9965, 0.9991, 1.001, 1.0023, 1.0033, 1.0039, 1.0042, 1.0043, 1.0043, 1.0042, 1);
+    --pruzina-pilulka: linear(0, 0.0192, 0.0679, 0.1355, 0.2137, 0.2964, 0.3793, 0.4594, 0.5345, 0.6036, 0.6659, 0.7213, 0.7698, 0.8119, 0.8479, 0.8784, 0.904, 0.9253, 0.9427, 0.957, 0.9684, 0.9775, 0.9846, 0.9901, 0.9943, 1);
+  }
+}
+
+/* ============================================================
+   NAJETÍ ZVÝRAZNÍ, OSTATNÍ ZTLUMÍ
+   bklit series-hover-dim.tsx, pie-slice.tsx, heatmap-cells.tsx
+
+   Jedna třída na hostiteli (mirim-nekdo, sází kresba.js), zbytek
+   udělá CSS. Ztlumení je krytí, vysunutí transform, nic jiného se
+   nehýbe (vkus P2: animují se jen transform, opacity a filter).
+
+   TŘI HODNOTY, NE JEDNA. Sloupec a buňka jdou na 0,3 (bklit
+   fadedOpacity), díl prstence a řada na 0,4: díl je tlustý oblouk
+   a na 0,3 splyne s dráhou, kdežto sloupec stojí proti prázdnu.
+   ============================================================ */
+.kresba.mirim-nekdo .sloupec:not(.mirim),
+.kresba.mirim-nekdo .kostka:not(.mirim),
+.kresba.mirim-nekdo .segment:not(.mirim),
+.bars.mirim-nekdo .bar:not(.mirim) i {
+  opacity: 0.3;
+}
+.kresba.mirim-nekdo .dil:not(.mirim),
+.kresba.mirim-nekdo .oblouk:not(.mirim),
+.kresba.mirim-nekdo .polygon:not(.mirim),
+.kresba.mirim-nekdo .uzel:not(.mirim),
+.kresba.mirim-nekdo .cil.bod:not(.mirim) {
+  opacity: 0.4;
+}
+/* Stuha je nejtišší vrstva kresby (krytí 0,5) a ztlumená musí zmizet,
+   ne zešednout: 0,1 z 0,5 je 0,05 tuše, tedy 1,05:1, což se čte jako
+   prázdno, a přesně o to jde (bklit sankey-link.tsx). */
+.kresba.mirim-nekdo .stuha:not(.mirim) { opacity: 0.1; }
+.kresba .sloupec, .kresba .kostka, .kresba .segment, .kresba .dil,
+.kresba .oblouk, .kresba .polygon, .kresba .uzel, .kresba .stuha,
+.kresba .cil.bod {
+  transition-property: opacity, transform;
+  transition-duration: 0.15s;
+  transition-timing-function: var(--ease);
+}
+/* Vysunutí dílu o 10 bodů uvnitř okraje 12: vnější rozměr kresby
+   zůstává (shoda.js měří kresbu na bod), díl se jen posune do okraje,
+   který kresby.js a kresba.js nechávají prázdný. */
+.kresba .dil.mirim, .kresba .oblouk.mirim {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: scale(1.06);
+  transition-duration: var(--t-pruzina-dil);
+  transition-timing-function: var(--pruzina-dil);
+}
+.kresba .polygon.mirim {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: scale(1.05);
+  transition-duration: var(--t-pruzina-dil);
+  transition-timing-function: var(--pruzina-dil);
+}
+.kresba .cil.bod.mirim { transform-box: view-box; transform-origin: 50% 50%; }
+.kresba .cil.bod.mirim .jadro { r: 7; }
+
+/* SOUHRA S LEGENDOU oběma směry (bklit chart-legend-hover.tsx).
+   Kus, na kterém stojí prst, zůstává plný, ostatní klesnou na 0,4;
+   0,5 by z --ink-3 udělalo 3,1:1, tedy pod prahem běžného textu. */
+.graf-legenda.nekdo .kus:not(.je) { opacity: 0.4; }
+.graf-legenda .kus {
+  transition-property: opacity;
+  transition-duration: 0.15s;
+  transition-timing-function: var(--ease);
+}
+
+/* ============================================================
+   SLOUPCE: ZTLUMENÍ SOUSEDŮ A STOUPAJÍCÍ UKAZATEL
+   bklit bar.tsx, series-bar.tsx, docs utility/custom-indicator.mdx
+
+   Ukazatel je VRSTVA ::before, ne uzel: shoda.js počítá .bars > *
+   a každý přidaný uzel by jí byl sloupec grafu navíc.
+   ============================================================ */
+.graf .bars .bar { position: relative; }
+.graf .bars .bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--graf-ukazatel);
+  opacity: 0;
+  transform: translateY(0);
+  transition-property: opacity, transform;
+  transition-duration: 0.15s, var(--t-pruzina-ukazatel);
+  transition-timing-function: var(--ease), var(--pruzina-ukazatel);
+  pointer-events: none;
+}
+/* Ukazatel stoupá na hlavu sloupce. Výšku sloupce drží --v (05-graf.js
+   osad zapisuje procenta), takže se posun počítá z ní a ne z pixelů:
+   pás je vysoký 74 bodů na telefonu i na stole. */
+.graf .bars .bar.mirim::before {
+  opacity: 1;
+  transform: translateY(calc(-1 * var(--v, 0%) * 0.01 * (var(--graf-pas) - var(--graf-zaklad))));
+}
+/* Stoh dvou řad (Runway: jisté a vážené) dostane mezi díly dva body,
+   aby se hranice poznala i tam, kde mají obě řady tutéž tuš
+   (bklit stackGap 2). */
+.graf .bars .bar .duo i + i { margin-top: 2px; }
+/* Kulatá hlava jako volba, ne default: --graf-r 2 body drží doktrína
+   (docs/03-design.md, Graf a mřížka), .kulate je pro pásy, kde sloupec
+   nese jednu hodnotu a ne stoh (bklit radius round). */
+.graf .bars.kulate i { border-radius: calc(var(--graf-krok, 20px) / 2); }
+
+/* ============================================================
+   KOSTIČKY (kresby.js kostky)
+   bklit bar-squares.tsx, bar-squares-layout.ts
+
+   Buňka 11 bodů, mezera 3, rádius 2: tytéž tři hodnoty, jaké má
+   mřížka příspěvků (05-graf.js MRIZKA), a je to celý smysl kresby,
+   protože stoh kostiček stojí vedle mřížky roku a má být vidět, že
+   mluví o téže buňce.
+   ============================================================ */
+.kresba.kostky .kostka { fill: var(--graf-stupen-2); }
+.kresba.kostky .kostka.u0 { fill: var(--graf-stupen-0); }
+.kresba.kostky .kostka.u1 { fill: var(--graf-stupen-1); }
+.kresba.kostky .kostka.u2 { fill: var(--graf-stupen-2); }
+.kresba.kostky .kostka.u3 { fill: var(--graf-stupen-3); }
+.kresba.kostky .kostka.u4 { fill: var(--graf-stupen-4); }
+/* Vlasový obrys má i plná kostka: bez něj splyne nejsvětlejší stupeň
+   s dráhou (táž věta stojí u buňky mřížky výš). */
+.kresba.kostky .kostka { stroke: var(--rule-d); stroke-width: 0.5; }
+.kresba.kostky .drazka { fill: var(--graf-draha); opacity: 0.4; }
+.kresba.kostky .kostka {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: graf-bunka-nabeh 0.18s var(--ease-out) both;
+}
+
+/* ============================================================
+   SLOŽENÁ (kresby.js slozena)
+   bklit composed-chart.tsx, series-bar.tsx
+   ============================================================ */
+.kresba.slozena .sloupec { fill: var(--graf-rada-1); }
+.kresba.slozena .vypln.odtok { fill: var(--graf-rada-1); opacity: 0.06; }
+.kresba.slozena .cara.prumer { stroke: var(--graf-rada-3); stroke-width: 1.5; fill: none; }
+.kresba.slozena .sloupec {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: graf-sloupec-roste 0.18s var(--ease-out) both;
+}
+@keyframes graf-sloupec-roste {
+  from { opacity: 0; transform: scaleY(0.05); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+/* ============================================================
+   TRYCHTÝŘ (kresby.js trychtyr)
+   bklit funnel-chart.tsx (hSegmentPath, FunnelRing)
+
+   Tři haló vrstvy s krytím 0,18 / 0,5 / 0,83 dají dohromady 0,16
+   tuše na bílé, tedy 1,3:1: je to TVAR, ne text. Číslo a procento
+   proto stojí mimo haló plnou tuší (--ink na papíru 15,9:1).
+   ============================================================ */
+.kresba.trychtyr .halo { fill: var(--graf-rada-1); }
+.kresba.trychtyr .h0 { opacity: 0.18; }
+.kresba.trychtyr .h1 { opacity: 0.5; }
+.kresba.trychtyr .h2 { opacity: 0.83; }
+.kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
+.kresba.trychtyr .hodnota {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kresba.trychtyr .procento {
+  fill: var(--ink-3);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+/* Příchod jede na VNITŘNÍ skupině; posun drží vnější (kresby.js,
+   trychtyr). Transform-box fill-box na skupině neplatí ve všech
+   prohlížečích, proto se počátek zapisuje v jednotkách viewBoxu
+   nulou zleva, což je u segmentu jeho levá hrana. */
+.kresba.trychtyr .segment {
+  transform-origin: 0 50%;
+  animation: graf-segment-prijel var(--t-pruzina-karta) var(--pruzina-karta) both;
+}
+@keyframes graf-segment-prijel {
+  from { opacity: 0; transform: scaleX(0.02); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+/* ============================================================
+   BUDÍK (kresby.js budik)
+   bklit gauge.tsx, notch-gauge-shared.ts
+
+   ZOUBEK JE HRANICE OVLÁDACÍHO PRVKU, tedy 3:1 (WCAG). Dráha sama
+   (--graf-draha, ve Dni zinc 200) na to na bílé nedosáhne, proto
+   nese vlasovou linku --rule-d; aktivní zoubek je akcent, který ve
+   Dni Surface (#1565c0) měří proti plastu #eff1f5 5,08:1.
+   ============================================================ */
+.kresba.budik .drazka { fill: var(--graf-draha); stroke: var(--rule-d); stroke-width: 0.5; }
+.kresba.budik .zoubek { fill: var(--graf-draha); stroke: var(--rule-d); stroke-width: 0.5; }
+.kresba.budik .zoubek.je { fill: var(--graf-rada-akcent); stroke: none; }
+.kresba.budik .zoubek {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: graf-zoubek-nabeh 0.18s var(--ease-out) both;
+}
+@keyframes graf-zoubek-nabeh {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.kresba.budik .stred-cifra {
+  fill: var(--ink);
+  font-size: var(--t4);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kresba.budik .stred-popis { fill: var(--ink-3); font-size: 12px; }
+
+/* ============================================================
+   SLUNCE (kresby.js slunce)
+   bklit sunburst-chart.tsx, sunburst-labels.tsx, sunburst-breadcrumb
+
+   Úrovně se liší KRYTÍM, ne barvou (jeden akcent): kořen plnou tuší,
+   druhá úroveň 0,7, třetí 0,5, přesně jak to má bklit step-down.
+   ============================================================ */
+.q-slunce-jeviste { position: relative; display: inline-block; }
+.kresba.slunce .dil { fill: var(--graf-rada-1); }
+.kresba.slunce .dil.u1 { opacity: 1; }
+.kresba.slunce .dil.u2 { opacity: 0.7; }
+.kresba.slunce .dil.u3 { opacity: 0.5; }
+.kresba.slunce .dil[data-vrtat] { cursor: pointer; }
+.kresba.slunce .dil.mirim { fill: var(--graf-rada-akcent); }
+/* Popisek s obrysem barvy plochy (paint-order stroke): bez něj by
+   dvanáctibodový text na tmavém dílu zmizel a na světlém splynul. */
+/* Popisek je TUŠ SE SVĚTELNÝM LEMEM, ne bílý text s tmavým obrysem:
+   dvanáctibodové písmo s dvouapůlbodovým tmavým obrysem se na 120
+   bodech slévá do skvrny (změřeno na vzorníku 2. září). Lem je barva
+   plochy, takže text drží kontrast na dílu i nad mezerou mezi díly. */
+.kresba.slunce .popisek-dilu {
+  fill: var(--ink);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--plocha-1);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.kresba.slunce .dil {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: graf-dil-prijel var(--t-pruzina-karta) var(--pruzina-karta) both;
+}
+@keyframes graf-dil-prijel {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* Odchod při zavrtání: dovnitř a pryč, 195 ms (odchod je kratší než
+   příchod, doktrína). Nový kruh přijede vlastním příchodem výš. */
+.kresba.slunce.odchazi {
+  transform-origin: 50% 50%;
+  animation: graf-slunce-odchazi 0.195s var(--ease) forwards;
+}
+@keyframes graf-slunce-odchazi {
+  to { opacity: 0; transform: scale(0.8); }
+}
+.q-slunce-stred {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition-property: transform, opacity, background-color;
+  transition-duration: var(--t-navrat, 0.25s);
+  transition-timing-function: var(--ease);
+}
+.q-slunce-stred:disabled { cursor: default; }
+.q-slunce-stred b { font-size: var(--t5); font-weight: 500; font-variant-numeric: tabular-nums; }
+.q-slunce-stred span { font-size: 12px; color: var(--ink-3); }
+.q-slunce-stred:not(:disabled):active { transform: translate(-50%, -50%) scale(0.96); }
+.q-slunce-drobecky { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--s1); }
+.q-slunce-drobecky[hidden] { display: none; }
+
+/* ============================================================
+   PAVUČINA (kresby.js pavucina)
+   bklit radar-chart.tsx, radar-grid.tsx, radar-area.tsx
+
+   Popisky přesahují 120bodovou kresbu nejvýš o 6,5 bodu (viz výpočet
+   v hlavičce kresby.js, pavucina): overflow visible je nechá dojet,
+   šířka svg v atributu zůstává 120 a shoda.js měří ji, ne přesah.
+   ============================================================ */
+.kresba.pavucina { overflow: visible; }
+.kresba.pavucina .uroven { fill: none; stroke: var(--rule-d); stroke-width: 1; opacity: 0.6; }
+.kresba.pavucina .osa { stroke: var(--rule-d); stroke-width: 1; }
+.kresba.pavucina .popisek { fill: var(--ink-3); font-size: 12px; }
+.kresba.pavucina .polygon { fill: var(--graf-rada-1); fill-opacity: 0.2; stroke: var(--graf-rada-1); stroke-width: 1.5; }
+.kresba.pavucina .polygon.r1 { fill: var(--graf-rada-akcent); fill-opacity: 0.15; stroke: var(--graf-rada-akcent); }
+.kresba.pavucina .polygon.mirim { fill-opacity: 0.35; }
+.kresba.pavucina .bod { fill: var(--graf-rada-1); }
+.kresba.pavucina .bod.r1 { fill: var(--graf-rada-akcent); }
+.kresba.pavucina .cil-pole { fill: transparent; }
+.kresba.pavucina .uroven {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: graf-dil-prijel 0.3s var(--ease-out) both;
+}
+.kresba.pavucina .polygon {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: graf-dil-prijel var(--t-pruzina-karta) var(--pruzina-karta) both;
+}
+
+/* ============================================================
+   PRSTENCE (kresby.js prstence)
+   bklit ring.tsx, ring-center.tsx
+
+   Konce oblouků kulaté (stroke-linecap round, bklit cornerRadius):
+   ostrý konec na osmibodovém tahu vypadá jako uříznutá data.
+   ============================================================ */
+.kresba.prstence .drazka { fill: none; stroke: var(--graf-draha); }
+.kresba.prstence .oblouk {
+  fill: none;
+  stroke: var(--graf-rada-1);
+  stroke-linecap: round;
+  transition-property: stroke-dasharray, opacity, transform;
+  transition-duration: 0.36s, 0.15s, var(--t-pruzina-dil);
+  transition-timing-function: var(--ease), var(--ease), var(--pruzina-dil);
+}
+.kresba.prstence .oblouk.r1 { stroke: var(--graf-rada-2); }
+.kresba.prstence .oblouk.r2 { stroke: var(--graf-rada-3); }
+.kresba.prstence .oblouk.r3 { stroke: var(--graf-rada-4); }
+.kresba.prstence .oblouk.akcent { stroke: var(--graf-rada-akcent); }
+.kresba.prstence .stred-cifra {
+  fill: var(--ink);
+  font-size: var(--t5);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kresba.prstence .stred-popis { fill: var(--ink-3); font-size: 12px; }
+
+/* ============================================================
+   TOK (kresby.js tok)
+   bklit sankey-chart.tsx, sankey-node.tsx, sankey-link.tsx
+
+   Stuha je přechod z tuše zdroje do tuše cíle, ne z barvy do barvy:
+   pět barev bklitu se nepřebírá (jeden akcent). Krytí 0,5 na papíru
+   dá 0,44 tuše, tedy 3,7:1, což je vrstva pod uzly a nad ničím.
+   ============================================================ */
+.kresba.tok .stuha { fill: none; opacity: 0.5; }
+/* Vlastní jména zarážek, ne sdílená zac a kon: ta nesou stop-opacity
+   0,10 a 0 pro plochu pod čárou (výš v tomhle souboru) a stuha by
+   dojela do průhledna. */
+.kresba.tok .stuha-zac { stop-color: var(--graf-rada-1); stop-opacity: 1; }
+.kresba.tok .stuha-kon { stop-color: var(--graf-rada-3); stop-opacity: 1; }
+.kresba.tok .uzel { fill: var(--graf-rada-1); }
+.kresba.tok .uzel.uspech { fill: var(--uspech); }
+.kresba.tok .uzel.pozor { fill: var(--pozor); }
+.kresba.tok .stuha.mirim { opacity: 0.75; }
+.kresba.tok .uzel {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: graf-sloupec-roste 0.2s var(--ease-out) both;
+}
+.kresba.tok .stuha {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: graf-stuha-doroste 0.3s var(--ease-out) both;
+}
+@keyframes graf-stuha-doroste { to { stroke-dashoffset: 0; } }
+/* Popisky uzlů leží MIMO svg: do 240 bodů se tři sloupce jmen
+   nevejdou (bklit je kreslí do svg širokého 720) a v pásu by je
+   shoda.js počítala jako sloupce grafu. */
+.q-tok-popisky {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s1);
+  margin-top: 6px;
+}
+.q-tok-sloupec { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.q-tok-sloupec:nth-child(2) { align-items: center; text-align: center; }
+.q-tok-sloupec:last-child { align-items: flex-end; text-align: right; }
+.q-tok-popisek {
+  font-size: 12px;
+  color: var(--ink-3);
+  text-wrap: pretty;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 76px;
+}
+
+/* ============================================================
+   ROZPTYL (kresby.js rozptyl)
+   bklit scatter.tsx, series-point-marker.tsx
+   ============================================================ */
+.kresba.rozptyl .jadro { fill: var(--graf-rada-1); }
+.kresba.rozptyl .obal { stroke: var(--graf-rada-1); stroke-width: 2; opacity: 0.5; }
+.kresba.rozptyl .cil.prijato .jadro { fill: var(--graf-rada-akcent); }
+.kresba.rozptyl .cil.prijato .obal { stroke: var(--graf-rada-akcent); }
+.kresba.rozptyl .cil.schovano { opacity: 0.3; }
+.kresba.rozptyl .cil[data-id] { cursor: pointer; }
+.kresba.rozptyl .cil {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: graf-bod-prijel var(--t-pruzina-karta) var(--pruzina-karta) both;
+}
+@keyframes graf-bod-prijel {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+.graf-osa-popis {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+/* ============================================================
+   OKNO, tedy kartáč pod kresbou (kresby.js okno)
+   bklit chart-brush.tsx, chart-brush-handle.tsx
+
+   Pruh je 40 bodů, úchyt 4 na 24; zásahová plocha 44 na 44 mu dělá
+   ::before (vkus H2), aby se dva úchyty vedle sebe nepřekrývaly.
+   ============================================================ */
+.q-okno { display: block; margin-top: var(--s1); }
+.q-okno-pruh {
+  position: relative;
+  height: 40px;
+  border-radius: var(--r-s);
+  background: var(--plocha-2);
+  overflow: hidden;
+}
+.q-okno-jiskra { position: absolute; inset: 0; opacity: 0.15; pointer-events: none; }
+.q-okno-vyber {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-s);
+  background: var(--graf-vyber-podklad);
+  outline: 1px solid var(--graf-vyber-linka);
+  outline-offset: -1px;
+  transition-property: left, width;
+  transition-duration: var(--t-navrat, 0.25s);
+  transition-timing-function: var(--ease);
+}
+.q-okno-uchyt {
+  position: absolute;
+  top: 8px;
+  width: 4px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--graf-ukazatel);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.q-okno-uchyt[data-kraj="od"] { left: -2px; }
+.q-okno-uchyt[data-kraj="do"] { right: -2px; }
+.q-okno-uchyt::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+/* ============================================================
+   KOSTRA GRAFU (kresby.js kostraGrafu, hotovo)
+   bklit line-loading-pulse.tsx, loading-sweep.tsx,
+   chart-loading-label.tsx
+
+   SMYČKA JE VÝJIMKA A JE VYPSANÁ. Strop 0,45 s doktríny platí na
+   PŘECHOD STAVU, ne na neurčitý průběh: pulz 2,2 s říká "pracuji",
+   stejně jako q-pruh.neurcity, který v appce běží od vlny 3. Mimo
+   obraz stojí, třídu stoji na ni sází P.hlidejSmycky (pohyb.js).
+   ============================================================ */
+.q-kostra.graf { display: block; position: relative; }
+.kresba.kostra .kostra-cara {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kresba.kostra .kostra-pulz {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  opacity: 0.68;
+  stroke-linecap: round;
+  stroke-dasharray: 0.18 0.82;
+  stroke-dashoffset: 1;
+  animation: graf-kostra-pulz 2.2s var(--ease) infinite;
+}
+@keyframes graf-kostra-pulz {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  12% { opacity: 0.68; }
+  88% { opacity: 0.68; }
+  100% { stroke-dashoffset: -0.18; opacity: 0; }
+}
+.kresba.kostra .kostra-sloupec {
+  fill: var(--ink);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: graf-kostra-dychne 2.2s var(--ease) infinite;
+}
+@keyframes graf-kostra-dychne {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.45; }
+}
+.q-kostra.graf.stoji .kresba.kostra * { animation-play-state: paused; }
+.q-kostra-popisek {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+/* Přechod na hotovo: popisek klesne 30 bodů, rozmaže se a zmizí za
+   0,45 s (bklit chart-loading-label.tsx). Rozostření 4 body je
+   jediné v celé rodině a jde jen na popisek, tedy na malý prvek;
+   velká plocha se nerozostřuje (vkus S5). */
+.q-kostra.graf.hotovo .kresba.kostra {
+  animation: graf-kostra-odchod 0.45s var(--ease) forwards;
+}
+@keyframes graf-kostra-odchod { to { opacity: 0; } }
+.q-kostra.graf.hotovo .q-kostra-popisek {
+  animation: graf-popisek-odchod 0.45s var(--ease) forwards;
+}
+@keyframes graf-popisek-odchod {
+  to { opacity: 0; transform: translateY(30px); filter: blur(4px); }
+}
+
+/* ============================================================
+   PÁSMO, RASTR, ZVÝRAZNĚNÁ ŘADA, ZÁPORNÝ ÚSEK, SVISLÁ OSA
+   bklit reference-area.tsx, background.tsx, grid.tsx,
+   profit-loss-line.tsx, y-axis.tsx
+
+   ZÁPORNÝ ÚSEK JE --pozor A JE TO VÝJIMKA. Doktrína zakazuje
+   závažnost barvou, ale --pozor už v appce nese Overdue a Delete
+   a záporná bilance je tentýž stav (peníze chybí). Aby se poznal
+   i bez barvy (Noc, Surface, tisk), nese navíc čárkování 4 3.
+   ============================================================ */
+.kresba .zaporny { stroke: var(--pozor); stroke-dasharray: 4 3; }
+.kresba .nula { stroke: var(--ink); opacity: 0.35; stroke-width: 1; }
+.kresba .zvyraz { stroke: var(--ink); opacity: 0.35; stroke-width: 1; }
+.kresba .pasmo { fill: var(--ink); opacity: 0.06; }
+.kresba .pasmo.srafy { fill: url(#kresba-srafy); opacity: 1; }
+.kresba .pasmo-hrana { stroke: var(--ink); opacity: 0.35; stroke-dasharray: 4 4; }
+.kresba .pasmo-svorka { fill: var(--ink); opacity: 0.5; }
+.kresba .pasmo-popisek { fill: var(--akcent); font-size: 9px; font-weight: 500; }
+.kresba .srafa { stroke: var(--ink); opacity: 0.17; stroke-width: 1.5; }
+.kresba .rastr { opacity: 0.5; }
+.kresba .rastr-tecka { fill: var(--ink); opacity: 0.12; }
+.kresba .rastr-srafa { stroke: var(--ink); opacity: 0.08; stroke-width: 1; }
+.kresba .projekce { stroke: var(--graf-rada-3); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+.kresba .projekce.vazena { stroke-dasharray: 1 4; }
+.kresba .obzor { fill: var(--graf-rada-3); }
+.kresba .predani { fill: none; stroke: var(--graf-rada-1); stroke-width: 1.5; }
+.kresba .konec-rady { fill: none; stroke: var(--graf-rada-1); stroke-width: 1.5; }
+.kresba .vyber-podklad { fill: var(--graf-vyber-podklad); }
+.kresba .vyber-linka { stroke: var(--graf-vyber-linka); stroke-dasharray: 3 3; }
+
+/* SVISLÁ OSA má devět bodů a je to TÁŽ VÝJIMKA jako u mřížky
+   příspěvků výš (doktrína nemá nic pod 12). Důvod je týž: popisek
+   osy není text, je to dílek stupnice, a stupnice s dvanáctibodovými
+   čísly by v kresbě vysoké 74 bodů unesla dva dílky místo pěti.
+   ZMĚŘENO: --ink-3 (0,6 černé) na --sk-zem #e4e7ec dá 5,37:1, na
+   plastu #eff1f5 5,53:1, v Noci Surface na #15171b 7,04:1, tedy
+   nad 4,5:1 i pro běžný text. Písmo je tabulkové, takže se čísla
+   nad sebou zarovnají na cifru. */
+.kresba .osa-y {
+  fill: var(--ink-3);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+/* Blednutí popisků kolem pilulky (bklit x-axis.tsx tickerHalfWidth
+   50, fadeBuffer 20): krytí píše kresba.js do stylu, přechod je tady,
+   aby se popisek nevypnul skokem. */
+.kresba .popisek, .graf .bars .bar span.pop {
+  transition-property: opacity;
+  transition-duration: 0.4s;
+  transition-timing-function: var(--ease);
+}
+
+/* ============================================================
+   BUBLINA: ŘÁDKY S TEČKOU A PILULKA DATA
+   bklit tooltip-content.tsx, tooltip-dot.tsx, date-ticker.tsx
+
+   Tečka 10 bodů v barvě řady před popiskem a hodnota tabulkově
+   vpravo: tři řádky pod sebou se jinak čtou jako tři věty, ne jako
+   tři měření téhož dne.
+   ============================================================ */
+.graf-bublina .hodnoty span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.graf-bublina .hodnoty span > em {
+  font-style: normal;
+  color: var(--ink-3);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.graf-bublina .hodnoty span > b {
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.graf-bublina .hodnoty .tecka {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--graf-rada-1);
+  align-self: center;
+}
+.graf-bublina .hodnoty .tecka.r1 { background: var(--graf-rada-2); }
+.graf-bublina .hodnoty .tecka.r2 { background: var(--graf-rada-3); }
+.graf-bublina .hodnoty .tecka.r3 { background: var(--graf-rada-4); }
+.graf-bublina .hodnoty .tecka.akcent { background: var(--graf-rada-akcent); }
+.graf-bublina .znacky { display: block; margin-top: 6px; }
+.graf-bublina .znacky[hidden] { display: none; }
+.graf-bublina .znacky b { display: block; font-size: 12px; font-weight: 500; }
+.graf-bublina .znacky span { display: block; font-size: 12px; color: var(--ink-3); }
+/* Překlopení u kraje (bklit tooltip-box.tsx: scale 0,85 na 1 s posunem
+   20 bodů, pružina 300/25). Bez animace vypadá skok o šířku bubliny
+   jako porucha; 250 ms je nejbližší doba z MUI (standard). */
+.graf-bublina.preklopena {
+  animation: graf-bublina-preklop 0.25s var(--pruzina-karta);
+}
+@keyframes graf-bublina-preklop {
+  from { transform: translate(var(--bx, 0), var(--by, 0)) scale(0.85); opacity: 0.6; }
+  to { transform: translate(var(--bx, 0), var(--by, 0)) scale(1); opacity: 1; }
+}
+
+/* PILULKA DATA pod osou. Leží v body jako kříž, ne v pásu: shoda.js
+   počítá .bars > *. Válec je overflow hidden 22 bodů, nový kus
+   přijíždí zdola a starý odjíždí nahoru (bklit date-ticker.tsx). */
+.graf-pilulka {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 0.16s;
+  transition-timing-function: var(--ease);
+}
+.graf-pilulka.je { opacity: 1; }
+.graf-pilulka .valec {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  line-height: 16px;
+}
+.graf-pilulka .valec i {
+  display: block;
+  height: 16px;
+  font-style: normal;
+}
+
+/* ============================================================
+   LEGENDA: SVISLÝ TVAR, PRUHY A PROCENTA
+   bklit legend.tsx, legend-progress.tsx, docs utility/legend.mdx
+
+   Pruh se hýbe transformem, ne šířkou (vkus P2 a P3: animují se jen
+   transform a opacity, žádné transition: all). bklit má transition
+   all 500 ms na width, což je obojí porušené najednou.
+   ============================================================ */
+.graf-legenda[data-tvar="svisle"] {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.graf-legenda[data-tvar="svisle"] .kus {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+}
+.graf-legenda .kus .procento {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.graf-legenda .kus .pruh {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--graf-draha);
+  overflow: hidden;
+}
+.graf-legenda .kus .pruh > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--graf-rada-1);
+  transform-origin: left center;
+  transform: scaleX(var(--podil, 0));
+  transition-property: transform;
+  transition-duration: 0.375s;
+  transition-timing-function: var(--ease);
+}
+.graf-legenda .kus.r1 .pruh > i, .graf-legenda .r1.vzorek { background: var(--graf-rada-2); }
+.graf-legenda .kus.r2 .pruh > i, .graf-legenda .r2.vzorek { background: var(--graf-rada-3); }
+.graf-legenda .kus.r3 .pruh > i, .graf-legenda .r3.vzorek { background: var(--graf-rada-4); }
+.graf-legenda .r0.vzorek { background: var(--graf-rada-1); }
+/* Vzorek dílu je kolečko, vzorek řady proužek: legenda má vypadat
+   jako to, co popisuje (bklit legend-marker.tsx variant dot a line). */
+.graf-legenda[data-tvar="svisle"] .vzorek { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ============================================================
+   HUSTOTA V KALENDÁŘI (q-den)
+   bklit heatmap-cells.tsx, heatmap-colors.ts, getHeatmapContributionLevel
+
+   Sytost nese POČET událostí, tečky jejich DRUH: dvě různé věci na
+   téže buňce, proto se obojí nechává. Na stupni 3 a 4 se číslo dne
+   přepíná na --plocha-1, protože --ink na --graf-stupen-3 (#12a150)
+   měří 5,60:1, ale --plocha-1 (bílá) na témž zeleném poli jen 3,37:1;
+   na stupni 4 (#095028) je to obráceně 1,66:1 proti 9,59:1. Rozhoduje
+   tedy stupeň, ne jedno pravidlo pro obojí: stupeň 3 zůstává na tuši
+   a stupeň 4 přechází na bílou.
+   ============================================================ */
+.q-den.hustota-1 { background-color: var(--graf-stupen-1); }
+.q-den.hustota-2 { background-color: var(--graf-stupen-2); }
+.q-den.hustota-3 { background-color: var(--graf-stupen-3); }
+.q-den.hustota-4 { background-color: var(--graf-stupen-4); }
+/* Text na sytém poli se PŘEKLÁPÍ na barvu plochy, a jen na tom stupni,
+   kde to měření chce. Stupnice je v Noci obrácená, takže se obrací
+   i pravidlo. ZMĚŘENO (WCAG, text proti výplni buňky):
+
+     Den   stupeň 1 #a2e9c1 tuš 14,0:1   stupeň 2 #45d483 tuš 9,31:1
+           stupeň 3 #12a150 tuš 5,60:1   stupeň 4 #095028 tuš 1,66:1
+                                         a bílá 9,59:1, tedy překlopit
+     Noc   stupeň 1 #095028 bílá 9,59:1  stupeň 2 #12a150 bílá 3,37:1
+           stupeň 3 #45d483 bílá 1,91:1  stupeň 4 #a2e9c1 bílá 1,24:1
+                                         u 2, 3 a 4 překlopit na tmavou
+
+   --plocha-1 je v obou skinech ta barva, která proti sytému konci
+   stupnice stojí: ve Dni bílá, v Noci téměř černá. */
+.q-den.hustota-4, .q-den.hustota-4 .kal-cislo { color: var(--plocha-1); }
+.q-den.hustota-4 .kal-tecka { background: var(--plocha-1); }
+.skin-noc .q-den.hustota-2, .skin-noc .q-den.hustota-2 .kal-cislo,
+.skin-noc .q-den.hustota-3, .skin-noc .q-den.hustota-3 .kal-cislo,
+.skin-noc .q-den.hustota-4, .skin-noc .q-den.hustota-4 .kal-cislo {
+  color: var(--plocha-1);
+}
+.skin-noc .q-den.hustota-2 .kal-tecka,
+.skin-noc .q-den.hustota-3 .kal-tecka,
+.skin-noc .q-den.hustota-4 .kal-tecka { background: var(--plocha-1); }
+/* Ztlumení ostatních dnů při najetí: 0,45, ne 0,3. ZMĚŘENO na plastu
+   #eff1f5: při krytí 0,3 klesne rozdíl mezi stupněm 1 a 4 z 6,83:1 na
+   1,58:1, tedy mřížka se změní v šedý závoj; při 0,45 zůstává 2,06:1
+   a stupně se od sebe pořád poznají. */
+.kal-dny.mirim-nekdo .q-den:not(.mirim) {
+  opacity: 0.45;
+  transition-property: opacity;
+  transition-duration: 0.22s;
+  transition-timing-function: var(--ease);
+}
+
+/* ============================================================
+   SKEUOMORFNÍ REŽIM, NOVÉ KRESBY. body.plochy
+
+   Pravidlo z oddílu výš platí beze změny: KRESBA DAT HLOUBKU
+   NEDOSTÁVÁ. Sloupec, kostička, díl, oblouk, stuha a bod jsou plochá
+   tuš. Hloubku berou jenom nádoby a dráhy, tedy to, do čeho jsou data
+   uložena, ne data sama.
+
+   Kvůli pravidlu ".plochy * { box-shadow: none !important }" v pohyb
+   .css (řádek 1267) musí každý stín v Surface stát s !important na
+   selektoru body.plochy (váha 0,2,1 proti 0,1,0). Recept se bere
+   z žebříku --sk-*, nikdy jako literál rgba: preview/elevace.js
+   počítá recepty a Surface má strop 2 při dnešní nule.
+   ============================================================ */
+body.plochy .kresba .sloupec,
+body.plochy .kresba .kostka,
+body.plochy .kresba .segment,
+body.plochy .kresba .halo,
+body.plochy .kresba .dil,
+body.plochy .kresba .oblouk,
+body.plochy .kresba .polygon,
+body.plochy .kresba .uzel,
+body.plochy .kresba .stuha,
+body.plochy .kresba .jadro,
+body.plochy .kresba .obal,
+body.plochy .kresba .zoubek {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* DRÁHY JSOU VRYPY. Drážka nad sloupcem z kostiček, dráha prstence
+   a pruh legendy jsou prohlubně v desce, ne barevné plochy: token
+   --graf-draha se v Surface přepisuje na --sk-plocha-tmava (výš
+   v tomhle souboru) a hranu jim dá vlasová linka receptu --sk-v.
+   SVG stín neumí jako box-shadow, proto ho nesou jen ty dráhy, které
+   jsou HTML: pruh legendy a pruh okna. */
+body.plochy .graf-legenda .kus .pruh,
+body.plochy .q-okno-pruh {
+  background-color: var(--sk-plocha-tmava);
+  box-shadow: var(--sk-v) !important;
+}
+/* Kostra grafu a plocha, na které kresba leží, jsou nádoby: dostanou
+   první stupeň žebříku i s vlasovou linkou, kterou recept nese. */
+body.plochy .q-kostra.graf {
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  border-radius: var(--r-m);
+  box-shadow: var(--sk-1) !important;
+}
+/* Střed slunce je OVLADAČ, ne kresba: plast --sk-2, při stisku
+   zamáčknutý --sk-s, přesně jako tlačítko v liště. */
+body.plochy .q-slunce-stred:not(:disabled) {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
+/* Úchyt okna je taky ovladač. Čtyři body na dvacet čtyři nesou stín
+   žebříku, ne obrys: obrys by na čtyřech bodech byl celý prvek. */
+body.plochy .q-okno-uchyt {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
+/* Pilulka data je štítek nad kresbou: v Surface první stupeň, aby
+   se od desky oddělila hranou a ne jen barvou. */
+body.plochy .graf-pilulka { box-shadow: var(--sk-1) !important; }
+/* Kresba dat v Surface nikdy nemá vrženou tuš pod písmem: dvě čtení
+   téhož čísla, jedno z písma a jedno ze stínu, a to druhé lže. */
+body.plochy .kresba text { text-shadow: none !important; }
+
+/* ============================================================
+   ZNAČKY UDÁLOSTÍ NA OSE
+   bklit markers/chart-markers.tsx, marker-group.tsx
+
+   HTML vrstva nad svg, ne uzly v něm: kroužek měří 28 bodů a
+   dotykový cíl musí být 44 (vkus H2), což se v svg nedělá; a rozměr
+   kresby se tím nemění, což hlídá shoda.js.
+   ============================================================ */
+.graf-host { position: relative; }
+.graf-host .znacky {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+}
+.graf-host .znacka {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule-d);
+  border-radius: 50%;
+  background: var(--plocha-1);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--e-1);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: graf-znacka-prijela var(--t-pruzina-karta) var(--pruzina-karta) both;
+  transition-property: transform, box-shadow;
+  transition-duration: var(--t-navrat, 0.25s);
+  transition-timing-function: var(--ease);
+}
+@keyframes graf-znacka-prijela {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* Zásahová plocha 44 na 44 z kroužku 28: osm bodů na každou stranu
+   (vkus H2). Značky téhož dne se slévají do shluku, takže se dvě
+   plochy nepřekryjí. */
+.graf-host .znacka::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.graf-host .znacka:active { transform: scale(0.96); }
+.graf-host .znacka-odznak {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.graf-host .znacka-ikona { font-style: normal; }
+.graf-host .znacka-linka {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  border-left: 1px dashed var(--ink-3);
+  opacity: 0.5;
+}
+body.plochy .graf-host .znacka { box-shadow: var(--sk-2) !important; }
+body.plochy .graf-host .znacka:active { box-shadow: var(--sk-s) !important; }
+
+/* ============================================================
+   HUSTOTA: ZTLUMENÍ, ČTVRTLETÍ, VÍKEND
+   bklit heatmap-cells.tsx, heatmap-separator.tsx
+   ============================================================ */
+.kresba.hustota.mirim-nekdo rect:not(.mirim),
+.mrizka.pevna.mirim-nekdo rect:not(.mirim) {
+  opacity: 0.3;
+  transition-property: opacity;
+  transition-duration: 0.22s;
+  transition-timing-function: var(--ease);
+}
+/* V Surface se ztlumení sráží na 0,45. ZMĚŘENO na plastu #eff1f5:
+   při 0,3 klesne rozdíl mezi stupněm 1 a 4 z 6,83:1 na 1,58:1, tedy
+   mřížka se změní v šedý závoj a nedá se z ní nic přečíst; při 0,45
+   zbývá 2,06:1 a stupně se od sebe pořád poznají. */
+body.plochy .kresba.hustota.mirim-nekdo rect:not(.mirim),
+body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
+/* Souhra s legendou: najetí na vzorek stupně ztlumí buňky ostatních
+   stupňů (kresba.js sází stupen-N na hostitele). */
+.kresba.hustota.stupen-0 rect:not(.u0),
+.kresba.hustota.stupen-1 rect:not(.u1),
+.kresba.hustota.stupen-2 rect:not(.u2),
+.kresba.hustota.stupen-3 rect:not(.u3),
+.kresba.hustota.stupen-4 rect:not(.u4),
+.mrizka.pevna.stupen-0 rect:not(.u0),
+.mrizka.pevna.stupen-1 rect:not(.u1),
+.mrizka.pevna.stupen-2 rect:not(.u2),
+.mrizka.pevna.stupen-3 rect:not(.u3),
+.mrizka.pevna.stupen-4 rect:not(.u4) { opacity: 0.3; }
+/* Víkend tlumeně (bklit buildHeatmapRowOpacity 0,35): dva řádky ze
+   sedmi jinak dělají v poli 371 dnů pravidelný pruh, který se čte
+   jako data, i když je to jen kalendář. */
+.kresba.hustota rect.vikend { opacity: 0.35; }
+.kresba.hustota .oddelovac { stroke: var(--rule-d); stroke-width: 1; }
+.kresba.hustota .ctvrtleti-popisek {
+  fill: var(--ink-3);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kresba, která se PŘETVÁŘÍ (tween), nesmí zároveň jet příchodem:
+   dvě animace na téže cestě se perou o stroke-dashoffset a čára
+   probliká. Třídu sází a snímá kresba.js (tweenCest). */
+.kresba.bez-prichodu .cara,
+.kresba.bez-prichodu .vypln { animation: none; }
+.kresba .osa-y.prava { text-anchor: end; }

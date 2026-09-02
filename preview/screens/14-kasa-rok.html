@@ -122,63 +122,69 @@
         <div class="hero sm"><span data-p="soucet">1,200,000</span><span class="unit">Kč</span></div>
       </div>
 
-      <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
-           hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy měsíc,
-           ve kterém nebylo nic. Obojí je stav, ne chyba, a proto stojí
-           i v návrhové pravdě.
+      <!-- TADY STÁL POPIS DVANÁCTI RUČNÍCH SLOUPCŮ A ODEŠEL S NIMI,
+           vlna 15. Byl to výčet toho, jak se kreslí .bar, .duo a .kc,
+           kde se usekává hlava a jak se počítá mezera nad grafem
+           (mt4 místo mt3, protože si cifra nejvyššího sloupce věsila
+           hodnotu 36 bodů NAD vlastní plochu a snědla mezeru pod
+           hlavním číslem).
 
-           Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
-           viz hlavičku fragmentu. -->
-      <!-- MEZERA NAD GRAFEM JE mt4 (40), NE mt3 (24), A JE TO NÁHRADA,
-           ne přidání vzduchu. Přestavba hlavního čísla o kus výš zkrátila
-           blok .pair o 16 bodů: v .hstack byla pod inkoustem odometru
-           mrtvá výška, kterou tam dělalo svislé středění malé jednotky
-           u velkého čísla. Naměřeno v Chromiu nad sestavenou appkou na
-           402, skin Den, spodek bloku .pair 202,8 -> 186,8, kdežto
-           spodek inkoustu odometru stojí v obou případech na 186,8.
+           Obojí zmizelo i s příčinou: kresba už nekreslí cifru nad pás,
+           hodnoty nese svislá osa v korunách uvnitř šířky (o.osaY),
+           takže se nad graf nic nevěší a mezera je zase obyčejný krok
+           stupnice. Useknutá hlava zanikla taky: stupnice jde po
+           95. percentil a přetečený měsíc nese kresba sama.
 
-           Od inkoustu hlavního čísla k hornímu okraji pásu grafu tedy
-           bylo 40 bodů a je jich 40 dál, jen se skládají jinak:
-           dřív 24 okraje plus 16 mrtvé výšky, teď 40 okraje a nic.
-           Čtyřicítka je zároveň to, co pod hlavní číslo předepisuje
-           anatomie obrazovky (docs/03-design.md: "hlavní číslo nebo
-           název / s4 (40) / obsah ... graf"), takže se z náhody stalo
-           pravidlo. S mt3 by pás vyjel na 210,8 a cifra nejvyššího
-           měsíce (.kon-cifra) by hlavnímu číslu vlezla do inkoustu
-           o 12 bodů.
+           Co zůstává, je pravidlo, kvůli kterému to celé vzniklo:
+           rozměr kresby jde z bodů (data-sirka, data-vyska), nikdy ze
+           šířky obalu. -->
 
-           CO TÍM SPRAVENÉ NENÍ. Kresba si věší hodnotu nejvyššího
-           sloupce nad pás (.kon-cifra v grafy.css, bottom = základna
-           plus sto procent pásu), tedy VEN ze své schránky a nahoru:
-           .graf měří 226,8 az 300,8 a cifra se kreslí na 190,8 az
-           206,8, tedy 36 bodů nad vlastní plochou. Snědí tím mezeru pod
-           hlavním číslem a zbývají 4,0 body světlé výšky, navíc přes
-           sebe vodorovně (odometr 16 az 209, cifra 157,8 az 215).
-           Nejvyšší sloupec je vždycky na sto procentech stupnice, takže
-           to není náhoda dat. Opravit se to dá jedině tím, že si pás
-           tu řádku nahoře vyhradí, a to je pravidlo v preview/grafy.css,
-           tedy cizí soubor; žádost je v hlášení agenta. Mezera odsud se
-           tím obejít nedá: další krok stupnice nad 40 je 48 a 56 na ní
-           není. -->
-      <div class="graf plochy mt4" data-p="graf" style="--graf-poctu: 12">
-        <div class="bars plochy" data-p="sloupce" role="img"
-             aria-label="Twelve months back, income in full ink, the dashed line is the monthly average">
-          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i></span><span class="pop">Oct</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i></span><span class="pop">Jan</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i></span><span class="pop">Apr</span><span class="cif"></span></div>
-          <div class="bar pusto"><span class="duo"><i class="kc"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i></span><span class="pop">Jul</span><span class="cif"></span></div>
-          <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i></span><span class="pop"></span></div>
+      <!-- VOLBA POHLEDU NA ROK, vlna 15 (Kokonut UI morphic-navbar.tsx
+           1.0.0, jezdec; bklit composed-chart.tsx a profit-loss-line.tsx,
+           @bklitui/ui 0.0.0).
+
+           Rok se dá číst dvěma způsoby a do vlny 15 uměla plocha jen
+           jeden: dvanáct sloupců příjmu. Income zůstává, jen se z něj
+           stala SLOŽENÁ kresba (sloupce příjmu, čára klouzavého průměru
+           a plocha odtoku v jedné soustavě), Balance je kumulativní
+           bilance, tedy příjem minus odtok sečtený od ledna, a ta smí
+           pod nulu.
+
+           Segmenty nesou jezdec, tedy jednu vrstvu pod tlačítky, která
+           se přesouvá FLIPem přes P.presun. -->
+      <div class="mt3">
+        <div class="q-segmenty" role="group" data-jezdec data-p="rokVolba"
+             aria-label="What the year chart shows">
+          <button class="q-segment" type="button" data-akce="rokPohled" data-pohled="prijem" aria-pressed="true">Income</button>
+          <button class="q-segment" type="button" data-akce="rokPohled" data-pohled="bilance" aria-pressed="false">Balance</button>
         </div>
-        <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
-        <span class="strop" data-p="strop">100,000</span>
-        <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Average</b></i>
+      </div>
+
+      <!-- ROČNÍ KRESBA, vlna 15. Hostitel je prázdný a kreslí do něj
+           modul: K2.slozena v pohledu Income, K.cara s bilancí
+           v pohledu Balance.
+
+           CO SE TÍM ZTRATILO A KDE TO JE MÍSTO TOHO. Dvanáct .bar se
+           span.duo, ryska průměru a strop stupnice odsud odešly celé.
+           Průměr kreslí složená kresba jako ČÁRU klouzavého průměru
+           přes tři měsíce, tedy hodnotu na měsíc místo jedné vodorovné
+           rysky; stupnici drží vodicí linky na dílcích osy, ze kterých
+           se dá odečíst hodnota (bklit grid.tsx rowTickValues), ne jen
+           jedno číslo nad nejvyšším sloupcem. V pohledu Balance k tomu
+           přibude svislá osa v korunách (o.osaY), protože bilance jde
+           pod nulu a bez čísel u dílků se nedá poznat, o kolik.
+
+           ROZMĚR JDE Z data-sirka A data-vyska, ne ze šířky obalu:
+           shoda.js měří sloupec grafu na CELÝ BOD mezi 402 a 1440
+           a roztažený graf na stole byla Davidova původní stížnost. -->
+      <div class="graf mt3" data-p="graf">
+        <div data-p="sloupce" data-sirka="330" data-vyska="140"></div>
+        <!-- KARTÁČ TÝDNŮ, vlna 15 (bklit chart-brush.tsx). Dvanáct
+             měsíců se na 402 vejde celých, ale s projekcí a značkami je
+             v kresbě hustěji, než se dá prstem trefit; okno vybere úsek
+             a hlavní kresba se překreslí tweenem 375 ms na týž rozměr.
+             Úchyty jsou 4 na 24 bodů s dotykem 44 (kokonut a grafy.css). -->
+        <div class="mt2" data-p="oknoRoku"></div>
       </div>
 
       <div class="stats mt2" data-p="staty">
@@ -233,7 +239,24 @@
             <span class="lbl cislo" data-p="predpovedSoucet">Committed 100,000 Kč</span>
           </div>
 
-          <div class="list tight predpoved mt1" data-p="predpoved">
+          <!-- PŘEDPOVĚĎ JAKO ČÁRA S DVĚMA PROJEKCEMI, vlna 15 (bklit
+               projection-line.tsx a line-series-terminal-marker.tsx,
+               @bklitui/ui 0.0.0).
+
+               PROČ NAD SEZNAMEM. Šest řádků "August 30 000 + 10 000"
+               říká šest čísel a nic o tvaru: z nich se nedá poznat, že
+               jistý příjem klesá a vážený ho jen zdánlivě dorovnává.
+               Čára to řekne sklonem. Jistá řada je plná, vážená nese
+               šrafy, protože je to odhad; obě mají dutý prstenec na
+               posledním skutečném měsíci a za ním čárkované pokračování
+               sklonem posledních tří (6 4 u jisté, 1 4 u vážené), tedy
+               "odsud dál se neměřilo".
+
+               Řádky pod ní zůstávají: čára je tvar, seznam jsou čísla,
+               a fakturuje se podle čísel. -->
+          <div class="mt2" data-p="predpovedGraf" data-sirka="210" data-vyska="110"></div>
+
+          <div class="list tight predpoved mt2" data-p="predpoved">
             <div class="row">
               <span class="k">August</span>
               <span class="v">30,000<i class="vaz">+ 10,000 weighted</i></span>
@@ -299,6 +322,27 @@
            nejlepší a nejhorší měsíc je ten, kvůli kterému se ptám "co se
            tehdy stalo", a to chci přečíst slovy, ne výškou sloupce.
            Nad prázdným rokem bok schová modul celý. -->
+      <!-- KAM PENÍZE ŠLY, vlna 15 (bklit
+           packages/ui/src/charts/sankey-chart.tsx, @bklitui/ui 0.0.0,
+           d3-sankey, MIT; K2.tok).
+
+           PROČ. Rok umí říct, KOLIK přišlo (odometr), a od téhle vlny
+           i JAK to bylo rozložené v čase (graf). Neuměl ale říct, ODKUD
+           to teklo a v jakém stavu to skončilo, a přitom je to jediná
+           otázka, na kterou se z ročního součtu nedá odpovědět vůbec:
+           milion od jednoho klienta a milion od pěti je jiný rok.
+
+           TŘI SLOUPCE: klient, zakázka, stav (Paid, To invoice,
+           Overdue). Nejvýš čtyři uzly na sloupec, zbytek se slévá do
+           Others, jinak by se stuhy pod dvanácti body neodlišily.
+           240 na 160 bodů z data-sirka, tedy stejně na obou zařízeních;
+           popisky leží v HTML vrstvě ZA svg, protože shoda.js počítá
+           uzly v pásu grafu. -->
+      <div class="deska-bok mt3" data-p="bokTok">
+        <span class="lbl">Where · the money went</span>
+        <div class="center mt2" data-p="tok" data-sirka="240" data-vyska="160"></div>
+      </div>
+
       <div class="deska-bok mt3" data-p="bokExtemy">
         <span class="lbl">Best · worst</span>
         <div class="list tight mt2" data-p="extemy">

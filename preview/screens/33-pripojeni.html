@@ -151,9 +151,13 @@
     letter-spacing: 0.04em;
   }
 
-  /* Průběh importu. Neurčitý pruh a pod ním věta o tom, co se zrovna
-     děje; pruh říká, že se pracuje, věta na čem. */
-  .s-pripojeni .prubeh { min-height: 20px; }
+  /* Průběh. Od druhé vlny dva různé stavy čekání, viz značky níž:
+     u Connect točítko se čtyřmi prstenci a věta vedle něj (jeden dotaz,
+     zlomek vteřiny), u Import data deník kroků a kostra sloupců
+     (desítky dotazů, vteřiny). Blok drží 20 bodů, aby se deska při
+     odkrytí neposunula o celou výšku obsahu. */
+  .s-pripojeni .prubeh { min-height: 20px; display: flex; align-items: center; gap: var(--s2); }
+  .s-pripojeni .prubeh[data-p="prubeh"] { display: block; }
 
   /* Řádek člověka. Kdo je já, má tečku před jménem, stejnou známkou
      jako aktivní slot v liště. */
@@ -237,6 +241,23 @@
             <button class="q-btn plny akcent" type="button" data-akce="pripoj">Connect</button>
           </div>
 
+          <!-- ČEKÁNÍ NA GITHUB, druhá vlna (Kokonut UI loader.tsx 1.0.0,
+               přeneseno do knihovna.css jako q-tocitko.prstence). Ověření
+               tokenu je jediný dotaz a trvá zlomek vteřiny az vteřiny,
+               takže deník kroků by měl jeden řádek a kostra by kreslila
+               tvar něčeho, co se nekreslí. Čtyři prstence 24 bodů se
+               smyčkami 3 / 2,5 / 4 / 3,5 s jsou na tuhle chvíli přesně
+               to: čekání bez tvrzení o postupu. Barva je jedna (akcent),
+               prstence rozliší krytí; čtyři barvy z předlohy by na
+               24 bodech splynuly v duhovou šmouhu.
+               Do téhle vlny se při ověřování neměnilo nic než věta
+               v hlášení nahoře, tedy nad krokovníkem a polem, ne
+               u tlačítka, na které se ťuklo. -->
+          <div class="prubeh mt2" data-p="prihPrubeh" hidden>
+            <span class="q-tocitko prstence" role="progressbar" aria-label="Checking the token"><i></i><i></i><i></i><i></i></span>
+            <span class="txt dim">Checking the token with GitHub</span>
+          </div>
+
           <!-- Nepovedený pokus. Prázdné hlášení nemá zabírat řádek, tak je
                skryté i ve statickém opisu: 73-pripojeni.js hidden stejně
                přehazuje podle toho, jestli je co říct. -->
@@ -299,9 +320,41 @@
           <!-- Průběh importu. Neurčitý pruh říká, že se pracuje, věta pod
                ním na čem: import má nestejně dlouhé kroky a procento by
                lhalo přesněji než věta. -->
+          <!-- PRŮBĚH IMPORTU, druhá vlna. Dvě rodiny místo neurčitého
+               pruhu a jedné věty:
+
+               DENÍK ČEKÁNÍ (Kokonut UI ai-loading.tsx 1.0.0, přeneseno
+               do kokonut.css a kokonut.js jako q-denik-cekani). Import
+               je desítky dotazů na cizí server a trvá vteřiny; jedna
+               přepisovaná věta říkala jen to, co se děje TEĎ, takže se
+               z ní nedalo poznat, jestli se postoupilo, nebo se to
+               zaseklo na téže věci. Deník nechává kroky stát pod sebou
+               a okno ukazuje tři poslední; od čtvrtého se sloupec
+               posune o 28 bodů transformem, ne scrollTopem (ten se
+               nepřechází a smooth má vlastní dobu, kterou doktrína
+               nekontroluje). Věty píše 73-pripojeni.js z gh.js, tedy
+               tytéž, jaké stály v jednom řádku dřív.
+
+               KOSTRA GRAFU (bklit, kresby.js kostraGrafu; třpyt drží
+               grafy.css). Sloupce týdnů, které se za chvíli vykreslí,
+               stojí na svém místě už během čekání: je to tvar toho, co
+               přijde, ne obecné kolečko (vkus H4, kostra místo kolečka).
+               Pulz 2,2 s je smyčka čekání a stojí mimo obraz, o to se
+               stará P.hlidejSmycky.
+
+               Neurčitý pruh odešel: dva ukazatele čekání nad sebou
+               říkají jednu věc dvakrát. -->
           <div class="prubeh mt2" data-p="prubeh" hidden>
-            <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
-            <div class="pod mt1 center" data-p="prubehText">Taking the contribution grid</div>
+            <div class="q-denik-cekani" data-p="denik" data-denik-cekani aria-live="polite">
+              <div class="q-denik-cekani-hlava">
+                <span class="q-kruh neurcity q-denik-cekani-kolo" role="progressbar" aria-label="Importing"></span>
+                <span class="q-denik-cekani-stav" data-p="prubehText">Taking the contribution grid</span>
+              </div>
+              <div class="q-denik-cekani-okno">
+                <ol class="q-denik-cekani-radky"></ol>
+              </div>
+            </div>
+            <div class="q-kostra graf mt2" data-kostra-graf="sloupce" aria-hidden="true"></div>
           </div>
 
           <div class="q-alert pozor mt2" data-p="chyba2Box" hidden>

@@ -56,6 +56,16 @@
   /* Kostra načítání drží výšku řádků seznamu. */
   .s-replies .q-kostra.radek { height: 44px; margin-bottom: 4px; }
 
+  /* SEZNAM ODPOVĚDÍ NENÍ .q-seznam, A JE TO PRAVIDLO, NE VKUS.
+     .q-seznam je nádoba se svým povrchem a rýhami mezi řádky; karta
+     q-zprava má povrch vlastní, takže by uvnitř vznikla karta v kartě
+     (vkus V3, ECC frontend-design-direction). Obal je proto holý
+     sloupec s mezerou --s1 8 bodů, tedy tolik, aby se karty četly jako
+     jedna řada a ne jako čtyři samostatné bloky.
+     Prázdná věta ("Nothing waits for an eye") uvnitř dostane odsazení
+     sama od sebe přes .pod, tak tu nic dalšího není. */
+  .s-replies .zpravy { display: flex; flex-direction: column; gap: var(--s1); }
+
   /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
      "Opener drafts" se v T6 s verzálkami a prostrkáním nevejde do
      dráhy kachle na telefonu a vejde na stole. Naměřeno v Chromiu nad
@@ -161,7 +171,11 @@
       <!-- Načítání: kostra místo řádků. -->
       <div data-p="nacti" hidden>
         <div class="mt3"></div>
-        <div class="q-kostra radek"></div>
+        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
+             text-shimmer.tsx 1.0.0). Kostra říká kde, trpyt proč:
+             odpovědi se čtou ze dvou kol dotazů na cizí projekt. -->
+        <b class="q-trpyt">Loading replies</b>
+        <div class="q-kostra radek mt1"></div>
         <div class="q-kostra radek"></div>
         <div class="q-kostra radek"></div>
       </div>
@@ -175,12 +189,20 @@
       <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
            tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
       <div class="prazdno" data-p="prazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true"> _____
+        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |
 |_____|
    ||
    ||</pre>
+        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
+             sinusových cest). Zásuvka mluví o NEPŘIPOJENO; když spojení
+             stojí a nikdo nečeká na oko, zásuvka lže. Přepíná je
+             96-lautomation.js, vždy jen jedna (vkus H4). -->
+        <span data-p="prazdnoKresba" hidden>
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
+        </span>
         <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
         <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
         <div class="center mt3">
@@ -189,24 +211,46 @@
         </div>
       </div>
 
-      <!-- Odpovědi, které čekají na oko. Štítek vpravo nese stav
-           openeru, protože to je jediná věc, která se s odpovědí dá
-           udělat, a dělá se v jejich appce. -->
-      <div class="q-seznam mt2" data-p="repSeznam">
-        <div class="q-polozka">
-          <span class="telo">
-            <span class="jmeno">Company A</span>
-            <span class="druhy">asked about capacity</span>
-          </span>
-          <span class="akce"><span class="q-chip mala">Draft</span></span>
-        </div>
-        <div class="q-polozka">
-          <span class="telo">
-            <span class="jmeno">Company B</span>
-            <span class="druhy">replied to message 2</span>
-          </span>
-          <span class="akce"><span class="q-chip mala">Approved</span></span>
-        </div>
+      <!-- Odpovědi, které čekají na oko, jako q-zprava (Kokonut UI
+           message-card, rodina z preview/kokonut.css). Řádek seznamu
+           uměl jméno a jednu podřádku; odpověď má ale čtyři věci a
+           každá jinou váhu: KDO (jméno a handle), CO (jeho řádek), KDY
+           (den) a CO S TÍM (stav openeru pod rýhou, tedy naše strana
+           rozhovoru). V řádku by se to sesypalo do jedné čárkované věty
+           a nešlo by rozeznat jeho text od našeho stavu.
+
+           JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): odpověď
+           dole není druhá karta, je to odsazení pod vlasovou rýhou.
+           Otevřít je 32 bodů s dotykem 44 přes ::after (vkus H2).
+           Text z cizí databáze jde vždy přes esc(), nikdy jako HTML
+           (96-lautomation.js, radekOdpovedi). -->
+      <div class="zpravy mt2" data-p="repSeznam">
+        <article class="q-zprava q-karta"><div class="q-karta-telo">
+          <header class="q-zprava-hlava">
+            <span class="q-avatar">C</span>
+            <b class="q-zprava-jmeno">Company A</b>
+            <span class="q-zprava-handle">@company-a</span>
+          </header>
+          <div class="q-zprava-telo"><p>Asked about capacity.</p></div>
+          <time class="q-zprava-cas">Aug 25</time>
+          <footer class="q-zprava-odpoved">
+            <span class="q-avatar">M</span>
+            <div><b>Our opener</b><p>Draft, waiting for approval.</p></div>
+          </footer>
+        </div></article>
+        <article class="q-zprava q-karta"><div class="q-karta-telo">
+          <header class="q-zprava-hlava">
+            <span class="q-avatar">C</span>
+            <b class="q-zprava-jmeno">Company B</b>
+            <span class="q-zprava-handle">@company-b</span>
+          </header>
+          <div class="q-zprava-telo"><p>Replied to message 2.</p></div>
+          <time class="q-zprava-cas">Aug 24</time>
+          <footer class="q-zprava-odpoved">
+            <span class="q-avatar">M</span>
+            <div><b>Our opener</b><p>Approved, waiting to go out.</p></div>
+          </footer>
+        </div></article>
       </div>
 
       <!-- BOK 1: rozpad sloupce opener_status. Pevné pořadí jejich

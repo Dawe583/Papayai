@@ -1,0 +1,1671 @@
+/* ============================================================
+   KOKONUT UI. Šestá a poslední vrstva stylu, hned za grafy.css.
+
+   PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL KNIHOVNY. preview/knihovna.css
+   je slovník MUI 9.3.1 a HeroUI 2.4.26, tedy dvou balíčků, které staví
+   PŘÍSTROJ: tlačítko, pole, tabulka, dialog. Kokonut UI
+   (kokonut-labs/kokonutui, MIT, motion 12.23.25, Tailwind 4.3) staví
+   něco jiného: složené kusy obrazovky, které mají vlastní stav a vlastní
+   pohyb (psací pole s patou a pilulkou, deník čekání, stoh karet,
+   kolotoč, převod peněz). Jsou to dvě různé odpovědnosti a dva různé
+   důvody, proč se soubor mění: knihovna se hne, když se hne MUI nebo
+   HeroUI, tenhle soubor, když se hne Kokonut. Kdyby to byl jeden soubor,
+   měl by 4 600 řádků a každá změna v jednom balíčku by se musela číst
+   přes druhý.
+
+   ŠESTÁ VRSTVA ZNAMENÁ ŠESTÝ LINK. preview/build.py má VRSTVY jako
+   šestici (etalon, knihovna, tabulka, povel, grafy, kokonut) a
+   preview/knihovna.html linkuje tutéž šestici. Kdo přidá sedmou, přidá
+   ji na obou místech, jinak pult zase začne ukazovat něco jiného než
+   appka (poučení z vlny 11, viz hlavička knihovna.html).
+
+   POŘADÍ JE ZÁMĚRNÉ: kokonut.css je POSLEDNÍ, protože jeho rodiny
+   stojí NA součástkách z knihovny (q-btn, q-karta, q-avatar, q-nabidka,
+   q-chip) a smí je doladit, ne přepsat. Kde stačí součástka z knihovny,
+   tenhle soubor druhou nevyrábí: tlačítko Odeslat v psacím poli je
+   q-btn.plny.akcent.mala se dvěma deklaracemi navíc, ne nová třída.
+
+   ODKUD JSOU ČÍSLA. Z rozbaleného balíčku na disku, ne z paměti:
+     scratchpad/knihovny/kokonutui/components/kokonutui/<jmeno>.tsx
+     scratchpad/knihovny/kokonutui/content/docs/<skupina>/<jmeno>.mdx
+   U každé rodiny stojí soubor a verze z hlavičky. Ani jeden soubor
+   knihovny není v repozitáři (docs/20-upgrade.md, oddíl 2: pocit se
+   přenáší ručně, balíček se neinstaluje).
+
+   CO SE Z KOKONUTU VĚDOMĚ NEPŘEBÍRÁ. Deset kusů a u každého důvod:
+     * attract-button (magnet). Tlačítko utíká kurzoru. Na dotyku
+       kurzor není, takže polovina zařízení tu součástku nemá, a úkon,
+       který před prstem uhýbá, je proti přístupnosti (dotyk 44).
+     * bento-grid. Rozvržení, ne součástka; appka má mřížku modulů
+       a boky (app.css), dvě soustavy rozvržení vedle sebe by se hádaly.
+     * flow-field (proud částic). Pozadí s tisíci částicemi na rAF;
+       riziko 1 (výkon) už nese q-zem-paprsky s 12 pruhy, druhé takové
+       pozadí by strop 8 ms na snímek přetrhlo.
+     * glitch-text (závada). Trhaný text s barevným posunem: doktrína
+       má jeden akcent a text se nesmí stát nečitelným ani na snímek.
+     * matrix-text (matice). Písmena se přesypávají do slova; příchod
+       dat už dělá q-psaci-stroj a odometr, dva různé jazyky pro totéž.
+     * scroll-text (svitek). Text vázaný na scroll-timeline přes celou
+       stránku; appka má rolující .stage uvnitř pohledu, ne stránku.
+     * shape-hero. Hero přes celou výšku displeje s tvary; appka má
+       hero jako řádek s číslem (.hero), ne obrazovku.
+     * sliced-text (řez). Text rozříznutý na dvě poloviny s posunem:
+       nečitelný pod 24 body, a appka pod 24 body sází skoro všechno.
+     * swoosh (svist). Dekorativní křivka za nadpisem; M4 (materiál
+       vidět, barva ne) a jeden akcent.
+     * v0-button. Tlačítko s logem cizí služby.
+
+   ELEVACE. Ve skle jen var(--e-1), var(--e-4), var(--e-8) nebo žádný
+   stín, v kůži Surface výhradně var(--sk-1..4), var(--sk-v), var(--sk-s)
+   s !important na selektoru body.plochy (váha 0,2,1 proti pravidlu
+   ".plochy * { box-shadow: none !important }" v pohyb.css:1421, váha
+   0,1,0). Ani jeden literál rgba v box-shadow: preview/elevace.js
+   počítá RŮZNÉ recepty jako rohatku a literál by přidal recept.
+   Prstenec akcentu, hranice a svit se proto kreslí outline, border nebo
+   background-image, nikdy stínem.
+
+   RÁDIUSY. Zámek V1 z pravidel vkusu: karta a rám 16 (--r-l), vstup
+   a ovladač 12 (--r-m), kruh --r-plny. Čtvrtá hodnota se nezavádí;
+   kde Kokonut kreslí rounded-2xl (16) nebo rounded-xl (12), sedí to,
+   kde kreslí rounded-lg (8), bere se 12.
+
+   TOKENY POHYBU MAJÍ ZÁLOŽNÍ HODNOTU, A NENÍ TO OPATRNOST. Doby
+   a křivky pohybu (--t-prichod, --t-navrat, --t-radek, --t-hodnota,
+   --t-stisk, --press, --pruzina-*) bydlí v preview/pohyb.css, a ten
+   NENÍ mezi vrstvami, které linkuje pult preview/knihovna.html (appka
+   ho vkládá zvlášť, build.py:1281). Bez zálohy je var() na pultu
+   neplatná hodnota a CELÁ deklarace se zahodí: naměřeno na fajfce
+   převodu, kde animationName vyšel "none" a fajfka se nenakreslila
+   vůbec. Se zálohou vyjde 0,4 s. Etalon.css drží --ease, --ease-out,
+   --t-stav, --t-pole, --t-ovladac, --t-plocha-in a --t-plocha-out, ty
+   zálohu nepotřebují.
+
+   POHYB. Jen transform a opacity (vkus P2), doby z tokenů pohyb.css
+   a strop 0,45 s na sled. Každý přechod má vypsané vlastnosti
+   (transition-property se nikdy nenechává na "all": jinak se přechodem
+   chytí i box-shadow a barva, které se přecházet nemají).
+   ============================================================ */
+
+
+/* ============================================================
+   PSACÍ POLE. .q-psaci-pole, varianta .s-volicem
+
+   Kokonut UI ai-input-search.tsx 1.0.0 a ai-prompt.tsx 1.0.0.
+
+   Původ kreslí obal s ringem 1 bod black/10, uvnitř textarea na
+   black/5 bez rámu a patu 48 bodů se sponkou, pilulkou režimu
+   a tlačítkem Odeslat. Appka to skládá z vlastních dílů: textarea je
+   pole (vryp v Surface, --plocha-2 ve skle), pata je plat, pilulka je
+   ovladač. Dvojité black/5 na black/5 z ai-prompt je karta v kartě jen
+   barvou (vkus V3), takže obal tady žádný podklad nemá.
+
+   VÝŠKA SE POČÍTÁ V JS (scrollHeight, min 52, max 200 z data atributů),
+   tady stojí jen meze, aby pole nepřeskočilo při prvním vykreslení. */
+.q-psaci-pole {
+  display: block;
+  border-radius: var(--r-l);
+}
+.q-psaci-pole-vstup {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  max-height: 200px;
+  padding: 12px 16px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m) var(--r-m) 0 0;
+  background: var(--plocha-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: 1.4;
+  resize: none;
+  overflow-y: auto;
+  transition: border-color var(--t-pole, 0.2s) var(--ease-out),
+              outline-color var(--t-pole, 0.2s) var(--ease-out);
+}
+.q-psaci-pole-vstup::placeholder { color: var(--ink-3); }
+.q-psaci-pole-vstup:focus-visible,
+.q-psaci-pole-vstup.je-zaostreno {
+  outline: var(--w-m) solid var(--akcent);
+  outline-offset: -2px;
+}
+/* Pata. Slepená s polem skokem rádiusu, ne přechodem (border-radius
+   není v povolené čtveřici transform, opacity, color, filter). */
+.q-psaci-pole-pata {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 48px;
+  padding: var(--u);
+  border: var(--w-s) solid var(--rule-d);
+  border-top: 0;
+  border-radius: 0 0 var(--r-m) var(--r-m);
+  background: var(--plocha-3);
+}
+.q-psaci-pole-sponka,
+.q-psaci-pole-pilulka,
+.q-psaci-pole-volic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-plny);
+  background: var(--plocha-1);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-out),
+              color var(--t-ovladac) var(--ease-out),
+              transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-psaci-pole-sponka { padding: 0 10px; }
+/* Cíl dotyku. Kresba pilulky má 32 bodů z ai-input-search.tsx (h-8),
+   prst dostane svých 44 pseudoprvkem přes hranu paty. */
+.q-psaci-pole-sponka::after,
+.q-psaci-pole-pilulka::after,
+.q-psaci-pole-volic::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+.q-psaci-pole-pilulka[aria-pressed="true"] {
+  border-color: var(--akcent);
+  background: color-mix(in srgb, var(--akcent) 15%, transparent);
+  color: var(--akcent);
+}
+.q-psaci-pole-sponka.je-najeti,
+.q-psaci-pole-pilulka.je-najeti,
+.q-psaci-pole-volic.je-najeti { background: var(--dotek); }
+.q-psaci-pole-sponka.je-stisk,
+.q-psaci-pole-pilulka.je-stisk,
+.q-psaci-pole-volic.je-stisk { transform: scale(0.96); }
+.q-psaci-pole-odeslat { margin-left: auto; }
+/* Popisek pilulky. Ve slotu pevné šířky, ne width 0 na auto
+   (šířka se nepřechází, vkus P2 a H3: sousedé by poskakovali). */
+.q-psaci-pole-pilulka .popisek { display: inline-block; }
+.q-psaci-pole .ikona {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+/* Varianta s voličem. Volič je spoušť q-nabidka (soucastky.js
+   data-vrstva=nabidka), oddělovač je vlasová linka 16 bodů vysoká. */
+.q-psaci-pole.s-volicem .q-psaci-pole-oddel {
+  width: var(--w-s);
+  height: 16px;
+  background: var(--rule-d);
+}
+
+body.plochy .q-psaci-pole-vstup {
+  border-color: transparent;
+  background-image: var(--sk-vryp-plocha);
+  border-radius: var(--r-m) var(--r-m) 0 0;
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-psaci-pole-pata {
+  border-color: transparent;
+  background-image: var(--sk-plat, none);
+  background-color: var(--surf-a, transparent);
+  box-shadow: none !important;
+}
+body.plochy .q-psaci-pole-sponka,
+body.plochy .q-psaci-pole-pilulka,
+body.plochy .q-psaci-pole-volic {
+  border-color: transparent;
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-psaci-pole-pilulka[aria-pressed="true"] {
+  background-image: var(--sk-lesk-barva), none;
+  background-color: color-mix(in srgb, var(--akcent) 15%, transparent);
+}
+body.plochy .q-psaci-pole-sponka.je-stisk,
+body.plochy .q-psaci-pole-pilulka.je-stisk,
+body.plochy .q-psaci-pole-volic.je-stisk { box-shadow: var(--sk-s) !important; }
+body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
+  background: var(--sk-ryha-tmava, var(--rule-d));
+  box-shadow: none !important;
+}
+
+
+/* ============================================================
+   DENÍK ČEKÁNÍ. .q-denik-cekani
+
+   Kokonut UI ai-loading.tsx 1.0.0.
+
+   Původ kreslí kolečko ze šesti kružnic v šesti duhových barvách
+   a pod ním okno 84 bodů vysoké, ve kterém rolují řádky po 28 bodech
+   se scrollTop a scroll-behavior smooth. Tady se šest barev sráží na
+   jednu (jeden akcent) a rolování dělá transform translateY vnitřního
+   dílu, ne scrollTop: scrollTop se nepřechází a smooth chování má
+   v prohlížeči vlastní dobu, kterou doktrína nekontroluje.
+
+   84 = tři řádky po 28. Čtvrtý je vidět zpola pod záclonou a to je
+   celé sdělení: běží to dál. */
+.q-denik-cekani { display: block; }
+.q-denik-cekani-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+/* Kolečko deníku je q-kruh.neurcity zmenšený na 24 bodů, a s ním se
+   musí zmenšit i díra v masce. Maska q-kruh je pevná (transparent do
+   14 bodů, knihovna.css), takže na kruhu o poloměru 12 bodů zabrala
+   celý kotouč a kolečko zmizelo úplně: naměřeno 0 viditelných pixelů
+   na snímku pultu. Tady je díra počítaná z poloměru, tedy tah 3 body
+   při jakémkoli rozměru. */
+.q-denik-cekani-kolo {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  -webkit-mask: radial-gradient(circle, transparent calc(50% - 3px), #000 calc(50% - 3px));
+  mask: radial-gradient(circle, transparent calc(50% - 3px), #000 calc(50% - 3px));
+}
+.q-denik-cekani-stav {
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  color: var(--ink-2);
+}
+.q-denik-cekani-okno {
+  position: relative;
+  height: 84px;
+  margin-top: var(--s1);
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+  overflow: hidden;
+}
+.q-denik-cekani-radky {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(calc(var(--denik-y, 0) * -28px));
+  transition: transform var(--t-plocha-in) var(--ease-out);
+}
+.q-denik-cekani-radky li {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 28px;
+  padding: 0 var(--s1);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.q-denik-cekani-radky li .cislo {
+  width: 24px;
+  flex: none;
+  text-align: right;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+/* Záclona. Spodní třetina okna se ztrácí do podkladu, aby bylo vidět,
+   že seznam pokračuje. Kreslí ji přechod z barvy podkladu okna, ne
+   z bílé: v Noci by bílá založila druhý zdroj světla. */
+.q-denik-cekani-okno::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+              color-mix(in srgb, var(--plocha-2) 90%, transparent) 0%,
+              color-mix(in srgb, var(--plocha-2) 40%, transparent) 34%,
+              transparent 66%,
+              var(--plocha-2) 100%);
+}
+body.plochy .q-denik-cekani-okno {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-denik-cekani-okno::after {
+  background: linear-gradient(to bottom,
+              color-mix(in srgb, var(--well-b, var(--plocha-2)) 80%, transparent) 0%,
+              transparent 55%,
+              color-mix(in srgb, var(--well-b, var(--plocha-2)) 70%, transparent) 100%);
+  box-shadow: none !important;
+}
+
+
+/* ============================================================
+   MYSLÍCÍ TEXT. .q-mysli     TŘPYT. .q-trpyt
+
+   Kokonut UI ai-text-loading.tsx 1.0.0 a shimmer-text.tsx 1.0.0.
+
+   Jedno pravidlo pro obě rodiny, protože je to tentýž recept: přechod
+   --ink na --ink-3 na --ink, background-size 200 procent a posun
+   pozadí ve smyčce 2,5 s. Liší se velikostí (myšlenka je věta T2 24
+   bodů, třpyt je popisek T5 16 bodů nad kostrou) a tím, že myšlenka
+   navíc střídá věty (kokonut.js).
+
+   KONTRAST. Nejsvětlejší bod přechodu je --ink-3, tedy krytí 0,60 ve
+   Dni; na zemi Surface (--sk-zem) drží 6,2:1, tedy nad 4,5:1 pro běžný
+   text i nad 3:1 pro velký. Pod --ink-3 se přechod nesmí dostat: proto
+   je střed přechodu --ink-3 a ne světlejší hodnota. */
+.q-mysli,
+.q-trpyt {
+  display: inline-block;
+  background-image: linear-gradient(100deg, var(--ink) 0%, var(--ink-3) 50%, var(--ink) 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: q-trpyt-posun 2.5s linear infinite;
+}
+.q-mysli {
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  letter-spacing: var(--t2-ls);
+  font-weight: 500;
+}
+.q-trpyt {
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-weight: 500;
+}
+@keyframes q-trpyt-posun {
+  from { background-position: 200% center; }
+  to { background-position: -200% center; }
+}
+/* Příchod věty. Kokonut má 300 ms tam i zpět, doktrína chce příchod
+   pomalejší než odchod, tedy 225 a 195, a posun 20 na 12 bodů. */
+.q-mysli.prichazi { animation: q-trpyt-posun 2.5s linear infinite, q-mysli-in var(--t-prichod, 0.225s) var(--ease-out) backwards; }
+.q-mysli.odchazi { animation: q-mysli-out 0.195s var(--ease) forwards; }
+@keyframes q-mysli-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes q-mysli-out { to { opacity: 0; transform: translateY(-12px); } }
+
+
+/* ============================================================
+   STŘÍDAČ SLOV. .q-stridac
+
+   Kokonut UI dynamic-text.tsx 1.0.0.
+
+   Původ střídá slova po 300 ms ve smyčce donekonečna; T4 se za 0,3 s
+   nepřečte, tak je tady 900 ms a jede JEDNOU po příchodu obrazovky
+   (P1: smyčka bez sdělení se nezavádí). Okno má pevnou šířku v bodech
+   podle nejdelšího slova (změří kokonut.js), aby se nadpis kolem něj
+   nehýbal (vkus H3). */
+.q-stridac {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s1);
+  vertical-align: baseline;
+}
+.q-stridac-tecka {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--r-plny);
+  background: var(--akcent);
+  align-self: center;
+}
+.q-stridac-okno {
+  position: relative;
+  display: inline-block;
+  width: var(--stridac-w, auto);
+  height: 1.3em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.q-stridac-slovo {
+  display: block;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.q-stridac-slovo.prichazi { animation: q-stridac-in var(--t-prichod, 0.225s) var(--ease-out) backwards; }
+.q-stridac-slovo.odchazi { animation: q-stridac-out 0.195s var(--ease) forwards; }
+@keyframes q-stridac-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes q-stridac-out { to { opacity: 0; transform: translateY(-16px); } }
+
+
+/* ============================================================
+   PSACÍ STROJ. .q-psaci-stroj
+
+   Kokonut UI type-writer.tsx 1.0.0.
+
+   Původ píše sekvenci vět ve smyčce a zase je maže. Tady se píše
+   SKUTEČNÝ přepis, který přišel z modulu, takže mazání a smyčka jsou
+   pryč a zůstává jen 50 ms na znak s rozptylem 0,4. Je to příjezd dat,
+   ne animace, proto smí trvat déle než 0,45 s: slovo o osmi znacích
+   dojede za 400 ms, věta se skládá ze slov.
+
+   Písmo se nemění (T4, Space Grotesk), Kokonut má mono. Kurzor jsou
+   2 body akcentu a bliká jen dokud se píše. */
+.q-psaci-stroj {
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
+  color: var(--ink);
+}
+.q-psaci-stroj-kurzor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--akcent);
+  animation: q-kurzor 1s steps(1, end) infinite;
+}
+.q-psaci-stroj:not(.pise) .q-psaci-stroj-kurzor { display: none; }
+@keyframes q-kurzor { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+
+
+/* ============================================================
+   PŘEKLOP. .q-preklop
+
+   Kokonut UI card-flip.tsx 1.0.0.
+
+   Původ otáčí kartu při najetí za 500 ms cubic-bezier(0.77, 0, 0.175, 1).
+   Na dotyku najetí není, takže se tady otáčí ŤUKNUTÍM (aria-pressed)
+   a doba je 375 ms, tedy strop doktríny pro jeden krok. Řádky zadní
+   strany přijíždějí po 32 ms (Kokonut má 50 + 150, což by s otočkou
+   dalo 650 ms, tedy nad stropem sledu 0,45 s).
+
+   Prstýnky s box-shadow 50 bodů a keyframes scale na zadní straně jsou
+   pryč: stín se nepřechází (vkus P2) a barevný stín doktrína zakazuje. */
+.q-preklop {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 2000px;
+  transition: transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-preklop.je-stisk { transform: scale(0.96); }
+.q-preklop-telo {
+  position: relative;
+  display: block;
+  min-height: 168px;
+  transform-style: preserve-3d;
+  transition: transform 0.375s var(--ease);
+}
+.q-preklop[aria-pressed="true"] .q-preklop-telo { transform: rotateY(180deg); }
+.q-preklop-predek,
+.q-preklop-zadek {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  box-sizing: border-box;
+  padding: var(--s2);
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.q-preklop-predek { position: relative; }
+.q-preklop-zadek { transform: rotateY(180deg); }
+.q-preklop-titulek {
+  font-size: var(--t3);
+  line-height: var(--t3-lh);
+  font-weight: 500;
+}
+.q-preklop-cislo {
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  font-variant-numeric: tabular-nums;
+}
+.q-preklop-radek {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  color: var(--ink-2);
+}
+/* Řádky zadní strany přijíždějí až po otočce. --i sází kokonut.js. */
+.q-preklop[aria-pressed="true"] .q-preklop-radek {
+  animation: q-preklop-radek var(--t-plocha-in) var(--ease-out) backwards;
+  animation-delay: calc(0.15s + var(--i, 0) * var(--t-radek, 32ms));
+}
+@keyframes q-preklop-radek { from { opacity: 0; transform: translateX(-10px); } }
+.q-preklop-pata {
+  margin-top: auto;
+  padding-top: var(--s1);
+  border-top: var(--w-s) solid var(--rule-d);
+}
+body.plochy .q-preklop-predek,
+body.plochy .q-preklop-zadek {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .q-preklop.je-stisk .q-preklop-predek,
+body.plochy .q-preklop.je-stisk .q-preklop-zadek { box-shadow: var(--sk-s) !important; }
+body.plochy .q-preklop-pata {
+  border-top-color: var(--sk-ryha-tmava, var(--rule-d));
+  box-shadow: none !important;
+}
+
+
+/* ============================================================
+   STOH KARET. .q-stoh
+
+   Kokonut UI card-stack.tsx 1.1.0.
+
+   Původ má kartu 320 bodů širokou a vějíř po 80 bodech, tedy 4 karty
+   zaberou 560; do BOKU 270 se to nevejde ani zdaleka a na telefon 402
+   taky ne. Karta je proto 240 bodů (táž míra jako kus kolotoče
+   a --graf-sirka) a rozvržení se smí přeskládat: pod 480 body plochy
+   svisle s překryvem 40, jinak do stran s překryvem 180.
+
+   POČET KARET SE NEMĚNÍ (4 v obou), mění se jen rozvržení: brána
+   preview/shoda.js počítá viditelné karty a čtyři na telefonu proti
+   dvěma na stole by byl nález.
+
+   backdrop-blur-xl saturate 150 je pryč (S5: rozostření jen na pevných
+   lištách), pružina 220/28 se nahrazuje --pruzina-plachta (týž tvar). */
+.q-stoh {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 210px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* Přechod na stohu, ne jen na kartách: brána Knihovny součástek
+     (preview/projdi.js) hledá u každé rodiny OVLADAČ s nenulovým
+     přechodem a ovladač stohu je tenhle button. Bez něj hlásila brána
+     "Card stack (prechod 0)" ve všech čtyřech vzhledech. */
+  transition: transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-stoh.je-stisk { transform: scale(0.96); }
+.q-stoh-karta {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 240px;
+  box-sizing: border-box;
+  margin-left: -120px;
+  padding: var(--s2);
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  transform: translate(var(--kx, 0px), var(--ky, 0px)) rotate(var(--kr, 0deg));
+  transition: transform var(--t-navrat, 0.25s) var(--pruzina-plachta, var(--ease-out));
+  transition-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+.q-stoh-udaje {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--u);
+  margin: 0 0 var(--s1);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+}
+.q-stoh-udaje dt { color: var(--ink-3); }
+.q-stoh-udaje dd { margin: 0; font-variant-numeric: tabular-nums; }
+.q-stoh-titulek {
+  display: block;
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  letter-spacing: var(--t2-ls);
+  font-variant-numeric: tabular-nums;
+}
+.q-stoh-pod {
+  display: block;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-stoh-obraz {
+  height: 44px;
+  margin-top: var(--s1);
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+}
+body.plochy .q-stoh-karta {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* Vrchní karta je zvednutá o stupeň: je to předmět, který jde uchopit. */
+body.plochy .q-stoh-karta[data-index="0"] { box-shadow: var(--sk-2) !important; }
+body.plochy .q-stoh-obraz {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+
+
+/* ============================================================
+   KOLOTOČ. .q-kolotoc
+
+   Kokonut UI carousel-cards.tsx 1.0.0.
+
+   Kus má 240 bodů na OBOU zařízeních (doktrína: buňka se nepřepočítává
+   z obalu). Pás má pevnou viditelnou šířku 2 krát 240 plus mezera,
+   takže na stole neukáže víc kusů než na telefonu (brána shody počítá
+   viditelné); zbytek roluje se snapem.
+
+   PÁS MÁ ODSAZENÍ 16 A ZÁPORNÝ OKRAJ. Rolovací schránka ořezává po
+   hraně výplně, takže bez odsazení by si pás ukousl stín karty
+   (app.css, oddíl VZDUCH KOLEM PLOCHY). */
+/* min-width 0 a strop 100 procent: bez nich si pás vzal svou největší
+   šířku (2 krát 240 plus mezera, tedy 496) jako max-content a protáhl
+   celou sekci na 464 bodů, takže vzorník Knihovny přetekl o 126 bodů
+   (změřeno na 402 na 874, vzornik scrollWidth 464 v clientWidth 338).
+   Se stropem min(496, 100 %) je přetečení 0 a pás dál roluje. */
+.q-kolotoc { display: block; min-width: 0; max-width: 100%; }
+.q-kolotoc-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.q-kolotoc-hlava h3 {
+  margin: 0;
+  flex: 1;
+  font-size: var(--t3);
+  line-height: var(--t3-lh);
+  font-weight: 500;
+}
+.q-kolotoc-sipka {
+  position: relative;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--r-plny);
+}
+.q-kolotoc-sipka::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+.q-kolotoc-pas {
+  display: flex;
+  gap: var(--s2);
+  max-width: min(calc(240px * 2 + var(--s2)), 100%);
+  margin: var(--s1) -16px 0;
+  padding: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.q-kolotoc-pas::-webkit-scrollbar { display: none; }
+.q-kolotoc-kus {
+  width: 240px;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+
+/* ============================================================
+   PŘEVOD. .q-prevod
+
+   Kokonut UI currency-transfer.tsx 1.0.0.
+
+   Původ má smaragdový svit blur 32 kolem kruhu, prstenec otáčející se
+   3 s a fajfku kreslenou pathLength s pružinou 1,5 s. Tady je blur
+   nahrazený radiálním přechodem (S5: rozostření jen na lištách), doby
+   500/600/1500 jsou 225/195/375 a 0,4 s a smaragdová je --uspech, tedy
+   stav, ne akcent.
+
+   BLOKY JSOU STUDNY, NE KARTY (vkus V3: vnořená plocha smí být vstup
+   nebo řádek). Slepené jsou skokem rádiusu, ne přechodem gapu. */
+.q-prevod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  text-align: center;
+}
+.q-prevod-kruh {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-plny);
+  background: radial-gradient(circle at 50% 50%,
+              color-mix(in srgb, var(--uspech) 10%, transparent) 0%,
+              transparent 70%);
+}
+.q-prevod-prstenec {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-plny);
+  border: var(--w-m) solid var(--rule-d);
+  border-top-color: var(--akcent);
+  animation: q-prevod-otoc 3s linear infinite;
+}
+.q-prevod[data-stav="hotovo"] .q-prevod-prstenec {
+  animation: none;
+  border-color: var(--uspech);
+}
+@keyframes q-prevod-otoc { to { transform: rotate(360deg); } }
+.q-prevod-jadro {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-plny);
+  background: var(--plocha-1);
+}
+.q-prevod-fajfka { width: 24px; height: 24px; }
+.q-prevod-fajfka path {
+  fill: none;
+  stroke: var(--uspech);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.q-prevod[data-stav="hotovo"] .q-prevod-fajfka path {
+  animation: q-prevod-kresli var(--t-hodnota, 0.4s) var(--ease-out) forwards;
+}
+@keyframes q-prevod-kresli { to { stroke-dashoffset: 0; } }
+.q-prevod-titulek {
+  margin: 0;
+  font-size: var(--t3);
+  line-height: var(--t3-lh);
+  font-weight: 500;
+}
+.q-prevod-id {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.q-prevod-bloky {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: var(--s1);
+}
+.q-prevod-blok {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 10px var(--s2);
+  border-radius: 0;
+  background: var(--plocha-2);
+  text-align: left;
+}
+.q-prevod-blok:first-child { border-radius: var(--r-m) var(--r-m) 0 0; }
+.q-prevod-blok:last-child { border-radius: 0 0 var(--r-m) var(--r-m); }
+.q-prevod-blok + .q-prevod-blok { border-top: var(--w-s) solid var(--rule-d); }
+.q-prevod-blok .smer {
+  width: 44px;
+  flex: none;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-prevod-znak {
+  flex: none;
+  min-width: 28px;
+  text-align: center;
+}
+.q-prevod-blok .castka {
+  flex: 1;
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
+  font-variant-numeric: tabular-nums;
+}
+.q-prevod-blok .ucet {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-prevod-kurz {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+body.plochy .q-prevod-blok {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-prevod-blok + .q-prevod-blok { border-top-color: var(--sk-ryha-tmava, var(--rule-d)); }
+body.plochy .q-prevod-jadro {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+
+
+/* ============================================================
+   NAHRÁNÍ SOUBORU. .q-nahrani
+
+   Kokonut UI file-upload.tsx 1.0.0.
+
+   Původ simuluje postup po 5 procentech; tady je skutečný FileReader
+   a postup podle přečtených bajtů. Duhový prstenec je jeden akcent na
+   dráze --ink-3 (S3), otáčení kruhu v klidu zůstává (říká "čekám na
+   soubor"), nadouvání složky je pryč (P1).
+
+   Chyba se hlásí SLOVEM s předponou Error:, ne jen červenou barvou.
+
+   RÁDIUSY: rám 16, studna uvnitř 12 (vkus V2: vnější = vnitřní plus
+   odsazení 4). */
+.q-nahrani { display: block; }
+.q-nahrani-ram {
+  padding: 4px;
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+}
+.q-nahrani-plocha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s3) var(--s2);
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+  text-align: center;
+  transition: background-color var(--t-stav, 0.2s) var(--ease-out);
+}
+.q-nahrani-plocha[data-stav="tazeni"] {
+  background: color-mix(in srgb, var(--akcent) 10%, var(--plocha-2));
+}
+.q-nahrani-plocha[data-stav="chyba"] { outline: var(--w-m) solid var(--pozor); outline-offset: -2px; }
+.q-nahrani-ilustrace,
+.q-nahrani-prstenec { width: 64px; height: 64px; }
+.q-nahrani-ilustrace circle {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transform-origin: 50% 50%;
+  animation: q-prevod-otoc 12s linear infinite;
+}
+.q-nahrani-ilustrace path { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.q-nahrani-prstenec circle { fill: none; stroke-width: 4; }
+.q-nahrani-prstenec .draha { stroke: var(--rule-d); }
+.q-nahrani-prstenec .postup {
+  stroke: var(--akcent);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--postup, 0));
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset var(--t-hodnota, 0.4s) var(--ease-out);
+}
+.q-nahrani h3 {
+  margin: 0;
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
+  font-weight: 500;
+  text-wrap: balance;
+}
+.q-nahrani-pod {
+  margin: 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-nahrani-chyba {
+  margin: var(--s1) 0 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--pozor);
+}
+body.plochy .q-nahrani-ram {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .q-nahrani-plocha {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+
+
+/* ============================================================
+   VOLBA PODOBIZNY. .q-podobizna-volba
+
+   Kokonut UI avatar-picker.tsx 2.0.0.
+
+   Jeviště má 96 bodů, ne 160: v BOKU stolu je dráha 270 bodů široká
+   a 160 by na ni sedlo jen s okraji 55, takže by pod ním nezbylo místo
+   na řadu čtyř náhledů. 96 nechá na řadu 4 krát 56 plus 3 krát 12.
+
+   PRSTENEC JE OUTLINE, NE BOX-SHADOW: brána kázně elevace počítá
+   recepty stínu a animovaný barevný stín z předlohy by přidal recept,
+   který na žebříku není. Čtyři barvy prstence se srážejí na jeden
+   akcent (S3). Stisk 0,94 na 0,96 (vkus H1). */
+.q-podobizna-volba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+}
+.q-podobizna-volba-jeviste {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-plny);
+  background: var(--plocha-2);
+  outline: var(--w-m) solid var(--akcent);
+  outline-offset: 2px;
+}
+.q-podobizna-volba-jeviste .q-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: var(--t2);
+}
+.q-podobizna-volba-rada {
+  display: flex;
+  gap: 12px;
+}
+.q-podobizna-volba-nahled {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t3);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--t-ovladac) var(--ease-out),
+              transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-podobizna-volba-nahled[aria-pressed="true"] {
+  opacity: 1;
+  outline: var(--w-m) solid var(--akcent);
+  outline-offset: 2px;
+}
+.q-podobizna-volba-nahled.je-stisk { transform: scale(0.96); }
+.q-podobizna-volba-pocet {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+body.plochy .q-podobizna-volba-jeviste {
+  background-image: var(--sk-vryp-mala);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-podobizna-volba-nahled {
+  border-color: transparent;
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-podobizna-volba-nahled[aria-pressed="true"] { box-shadow: var(--sk-s) !important; }
+
+
+/* ============================================================
+   ÚČET. .q-ucet
+
+   Kokonut UI profile-dropdown.tsx (bez čísla verze v hlavičce).
+
+   Prstenec podobizny je jeden akcent 2 body přes outline (předloha má
+   přechod purple pink orange), štítky jsou q-chip.mala neutrální,
+   Odhlásit nese --pozor jen textem a obrysem. Nabídka je q-nabidka ze
+   soucastky.js, tedy chování má už appka; tady je jen povrch
+   a příchod pružinou --pruzina-dialog.
+
+   gap 64 z předlohy je pryč (vkus H3: šířka podle obsahu). */
+.q-ucet { position: relative; }
+.q-ucet-spoust {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--u) 12px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-out),
+              transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-ucet-spoust.je-najeti { background: var(--dotek); }
+.q-ucet-spoust.je-stisk { transform: scale(0.96); }
+.q-ucet-text { flex: 1; min-width: 0; }
+.q-ucet-text b {
+  display: block;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-weight: 500;
+}
+.q-ucet-mail {
+  display: block;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-ucet-podobizna {
+  flex: none;
+  outline: var(--w-m) solid var(--akcent);
+  outline-offset: 2px;
+}
+.q-ucet-nabidka { min-width: 216px; }
+.q-ucet-nabidka.je-otevreno { animation: q-ucet-in var(--t-prichod, 0.225s) var(--pruzina-dialog, var(--ease-out)) backwards; }
+@keyframes q-ucet-in { from { opacity: 0; transform: translateY(-8px); } }
+.q-ucet-odhlasit {
+  color: var(--pozor);
+  border: var(--w-s) solid currentColor;
+  border-radius: var(--r-m);
+}
+body.plochy .q-ucet-spoust {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .q-ucet-spoust.je-stisk { box-shadow: var(--sk-s) !important; }
+body.plochy .q-ucet-podobizna {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-ucet-nabidka {
+  background-image: var(--sk-plat, none);
+  box-shadow: var(--sk-3) !important;
+}
+
+
+/* ============================================================
+   ŘADA SDÍLENÍ. .q-sdileni
+
+   Kokonut UI social-button.tsx 1.0.0.
+
+   Původ odkrývá řadu změnou width 0 na auto; šířka se nepřechází
+   (vkus P2), takže řada má pevnou šířku n krát 40 a odkrývá se clipem
+   skokem, zatímco ikony přijíždějí translateX -8 a opacity po 32 ms.
+   Na dotyku se rozkládá ŤUKNUTÍM (aria-expanded), najetím jen pod
+   hover:hover.
+
+   Černý podklad řady z předlohy zůstává jen ve skle jako --ink (je to
+   ovladač, ne plocha); v kůži Surface by černá řada byla jediný černý
+   předmět celé kůže, tak je z ní skupina ovladačů se společnou hranou
+   a tuší --ink. */
+.q-sdileni { position: relative; display: inline-flex; }
+/* Hlavní tlačítko se při rozložení ztratí (předloha má opacity 1 na 0
+   za 200 ms). Bez toho prosvítalo slovo Share zpod ikon: naměřeno na
+   snímku pultu, kde se nápis kryl s první a druhou ikonou. Zůstává
+   v toku, aby řada nezměnila šířku, jen zprůhlední. */
+.q-sdileni-hlavni { transition: opacity var(--t-stav, 0.2s) var(--ease-out); }
+.q-sdileni[aria-expanded="true"] .q-sdileni-hlavni { opacity: 0; pointer-events: none; }
+.q-sdileni-rada {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 40px;
+  border-radius: var(--r-m);
+  overflow: hidden;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  background: var(--ink);
+}
+.q-sdileni[aria-expanded="true"] .q-sdileni-rada {
+  clip-path: inset(0 0 0 0);
+  pointer-events: auto;
+}
+.q-sdileni-kus {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--panel-a);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity var(--t-ovladac) var(--ease-out),
+              transform var(--t-ovladac) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+/* Společná hrana sousedních ikon. Kreslí se z --panel-a s krytím 15
+   procent, ne bílou z předlohy: řada má podklad --ink, tedy v Noci
+   bílý, a bílá linka by na ní zmizela. --panel-a se se skinem obrací
+   spolu s --ink, takže linka drží v obou. */
+.q-sdileni-kus + .q-sdileni-kus {
+  border-left: var(--w-s) solid color-mix(in srgb, var(--panel-a) 15%, transparent);
+}
+.q-sdileni[aria-expanded="true"] .q-sdileni-kus { opacity: 1; transform: none; }
+.q-sdileni-kus svg { width: 18px; height: 18px; }
+/* Cíl dotyku 44 na kresbě 40. */
+.q-sdileni-kus::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+body.plochy .q-sdileni-rada {
+  background-image: var(--sk-ovladac);
+  background-color: transparent;
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-sdileni-kus { color: var(--ink); }
+body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-tmava, var(--rule-d)); }
+
+
+/* ============================================================
+   LIŠTA NÁSTROJŮ. .q-nastroje
+
+   Kokonut UI toolbar.tsx 1.0.0.
+
+   Původ přechází padding a width popisku; ani jedno se nepřechází
+   (vkus P2, H3). Popisek vybraného kusu je proto vždycky v DOM ve slotu
+   pevné šířky a sousedé se posouvají FLIPem (P.presun za stráží).
+   Bublina Clicked se nekreslí: appka na to má q-toast a dvě hlášky pro
+   jeden úkon jsou zdvojení. */
+.q-nastroje {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--u);
+  padding: 4px;
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+}
+.q-nastroje-kus,
+.q-nastroje-prepinac {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-out),
+              color var(--t-ovladac) var(--ease-out),
+              transform var(--t-stisk, 0.08s) var(--press, var(--ease));
+}
+.q-nastroje-kus::after,
+.q-nastroje-prepinac::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+.q-nastroje-kus svg,
+.q-nastroje-prepinac svg { width: 16px; height: 16px; flex: none; }
+/* Tuš na akcentu je --akcent-tuz, ne bílá. V Noci je akcent #90caf9
+   (blue 200) a bílý text by na něm měl 1,54:1; --akcent-tuz drží
+   v obou skinech přes 4,5:1, protože se se skinem obrací (etalon.css,
+   tytéž dvojice používá .q-btn.plny.akcent v knihovna.css:436). */
+.q-nastroje-kus[aria-pressed="true"] {
+  background: var(--akcent);
+  color: var(--akcent-tuz);
+}
+.q-nastroje-kus.je-najeti { background: var(--dotek); }
+.q-nastroje-kus.je-stisk,
+.q-nastroje-prepinac.je-stisk { transform: scale(0.96); }
+.q-nastroje-popisek { display: inline-block; }
+.q-nastroje-prepinac {
+  border: var(--w-s) solid var(--rule-d);
+  background: var(--plocha-1);
+  color: var(--ink-2);
+}
+.q-nastroje-prepinac[aria-pressed="true"] { background: var(--akcent); color: var(--akcent-tuz); border-color: transparent; }
+/* Off a On stojí oba v DOM ve slotu pevné šířky; ukazuje se ten,
+   který platí, druhý má krytí 0 a místo si drží. */
+.q-nastroje-prepinac > span { display: inline-block; }
+.q-nastroje-prepinac > span:last-child { display: none; }
+.q-nastroje-prepinac[aria-pressed="true"] > span:nth-last-child(2) { display: none; }
+.q-nastroje-prepinac[aria-pressed="true"] > span:last-child { display: inline-block; }
+body.plochy .q-nastroje {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-nastroje-kus { box-shadow: none !important; }
+body.plochy .q-nastroje-kus[aria-pressed="true"] {
+  background-image: var(--sk-lesk-barva), none;
+  background-color: var(--akcent);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-nastroje-prepinac {
+  border-color: transparent;
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
+  background-image: var(--sk-lesk-barva), none;
+  background-color: var(--akcent);
+  box-shadow: var(--sk-s) !important;
+}
+
+
+/* ============================================================
+   VOLIČ TÝMU. .q-tym-volic
+
+   Kokonut UI team-selector.tsx 3.0.0.
+
+   Podobizny se překrývají o 12 bodů a mají rámeček 2 body v barvě
+   podkladu; zIndex jde zprava, takže vyšší podobizna vrhá stín na
+   nižší. DiceBear se nevolá (síť), iniciály kreslí q-avatar.
+
+   Tlačítka mají 36 bodů kresby a 44 dotyku (::after). Číslo je
+   tabular-nums a mění se přes P.zmena za stráží, na dorazu třas
+   P.zamitni. */
+.q-tym-volic {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.q-tym-volic-popisek {
+  padding: 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.q-tym-volic-rada { display: flex; margin-top: var(--s1); }
+.q-tym-volic-rada .q-avatar {
+  border: 2px solid var(--panel-a);
+  transition: opacity var(--t-ovladac) var(--ease-out),
+              transform var(--t-navrat, 0.25s) var(--pruzina-prepinac, var(--ease-out));
+}
+.q-tym-volic-rada .q-avatar + .q-avatar { margin-left: -12px; }
+.q-tym-volic-rada .q-avatar.prichazi { animation: q-tym-in var(--t-navrat, 0.25s) var(--pruzina-prepinac, var(--ease-out)) backwards; }
+@keyframes q-tym-in { from { opacity: 0; transform: scale(0.85); } }
+.q-tym-volic-ovladani {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.q-tym-volic-pocet {
+  min-width: 40px;
+  text-align: center;
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--r-m);
+}
+.q-tym-volic-jednotka {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-tym-volic .q-btn[disabled] { opacity: 0.38; }
+body.plochy .q-tym-volic-pocet {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+  padding: 0 var(--u);
+}
+body.plochy .q-tym-volic-rada .q-avatar {
+  border-color: var(--sk-zem, var(--panel-a));
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+
+
+/* ============================================================
+   ZPRÁVA. .q-zprava
+
+   Kokonut UI tweet-card.tsx 1.0.0.
+
+   Předloha má dvě vrstvy skla nad sebou, tedy kartu v kartě (vkus V3):
+   vnější je q-karta, vnitřní je jenom odsazení bez vlastní plochy.
+   backdrop-blur je pryč (S5, M1: rozostření jen na lištách a plovoucích
+   prvcích), min-width 400 taky (dráha BOKU má 270 a 400 by ji přetekl
+   o 130 bodů): šířka je dráha.
+
+   Ověřovací modrá fajfka je ikona v barvě textu (závažnost se nekreslí
+   barvou samotnou). */
+.q-zprava { display: block; }
+.q-zprava-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.q-zprava-jmeno { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+.q-zprava-handle {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-zprava-otevrit {
+  position: relative;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.q-zprava-otevrit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+.q-zprava-telo { margin-top: var(--s1); }
+.q-zprava-telo p {
+  margin: 0;
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
+  text-wrap: pretty;
+}
+.q-zprava-cas {
+  display: block;
+  margin-top: var(--s1);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.q-zprava-odpoved {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  margin-top: var(--s2);
+  padding-top: var(--s2);
+  border-top: var(--w-s) solid var(--rule-d);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+}
+.q-zprava-odpoved p { margin: 0; color: var(--ink-2); }
+body.plochy .q-zprava-odpoved {
+  border-top-color: var(--sk-ryha-tmava, var(--rule-d));
+  box-shadow: none !important;
+}
+
+
+/* ============================================================
+   REFLEKTOROVÉ DLAŽDICE. .q-reflektor
+
+   Kokonut UI spotlight-cards.tsx 2.0.0.
+
+   Náklon je 9 stupňů v předloze a 4 tady, a jen pod hover:hover
+   a pointer:fine: na dotyku ukazatel není a náklon by se zasekl na
+   posledním doteku. Sourozenci se ztlumí na 0,7, ne na 0,5: --ink-3
+   krát 0,5 padá na 3,1:1, s 0,7 drží 4,6:1 (riziko 2 v plánu).
+
+   Šest barev předlohy se sráží na jeden akcent, lesk 700 ms na 375,
+   linka zdola je scaleX origin left, ne přechod šířky (vkus P2). */
+.q-reflektor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s2);
+}
+.q-reflektor-dlazdice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--u);
+  padding: var(--s2);
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transform: perspective(900px)
+             rotateX(var(--naklon-x, 0deg))
+             rotateY(var(--naklon-y, 0deg));
+  transition: opacity var(--t-ovladac) var(--ease-out),
+              transform var(--t-navrat, 0.25s) var(--ease-out);
+}
+/* Svit v rohu. bklit: měkký akcentový svit u zaměření (packages/ui/src,
+   llms.txt), tady jako vrstva s opacity, ne barevný stín. */
+.q-reflektor-dlazdice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 20% 20%,
+              color-mix(in srgb, var(--akcent) 10%, transparent) 0%,
+              transparent 65%);
+  opacity: 0;
+  transition: opacity var(--t-ovladac) var(--ease-out);
+}
+.q-reflektor-dlazdice.je-najeti::before { opacity: 1; }
+.q-reflektor.mirim .q-reflektor-dlazdice { opacity: 0.7; }
+.q-reflektor.mirim .q-reflektor-dlazdice.je-najeti { opacity: 1; }
+.q-reflektor-odznak {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--akcent) 10%, transparent);
+  color: var(--akcent);
+  outline: var(--w-s) solid color-mix(in srgb, var(--akcent) 30%, transparent);
+}
+.q-reflektor-odznak svg { width: 20px; height: 20px; }
+.q-reflektor-dlazdice h3 {
+  margin: 0;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-weight: 500;
+}
+.q-reflektor-dlazdice p {
+  margin: 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.q-reflektor-linka {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--akcent), transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease-out);
+}
+.q-reflektor-dlazdice.je-najeti .q-reflektor-linka { transform: scaleX(1); }
+/* Náklon jen tam, kde je skutečný ukazatel. */
+@media not all and (hover: hover) {
+  .q-reflektor-dlazdice { transform: none; }
+}
+body.plochy .q-reflektor-dlazdice {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .q-reflektor-odznak {
+  background-image: var(--sk-ovladac);
+  background-color: transparent;
+  outline: 0;
+  box-shadow: var(--sk-2) !important;
+}
+
+
+/* ============================================================
+   POLE TEČEK. .q-tecky
+
+   Kokonut UI mouse-effect-card.tsx (bez čísla verze).
+
+   Dýchání teček je pryč (P1: smyčka bez sdělení). Odtlačování jede jen
+   pod hover:hover a pointer:fine plus šipkami z klávesnice. Rozmazané
+   podložky pod textem jsou pryč (S5) a nahrazuje je NULOVÁ HUSTOTA POD
+   OBSAHEM: kokonut.js negeneruje tečku tam, kde leží prvek z
+   data-tecky-vynech. Je to kvůli bráně: preview/check.js hledá
+   nejtmavší PIXEL pod textem a tečka pod písmenem by ho posunula. */
+.q-tecky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.q-tecky i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--r-plny);
+  background: var(--ink);
+  opacity: var(--o, 0.3);
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: transform var(--t-navrat, 0.25s) var(--ease-out);
+}
+body.plochy .q-tecky i {
+  width: 2px;
+  height: 2px;
+  background: var(--sk-ryha-tmava, var(--ink));
+  border-bottom: 1px solid var(--sk-ryha-svetla, transparent);
+  opacity: 0.25;
+  box-shadow: none !important;
+}
+
+
+/* ============================================================
+   KRESBA PRÁZDNÉHO STAVU. .q-prazdno-kresba
+
+   Kokonut UI background-paths.tsx 1.0.0.
+
+   Předloha kreslí 37 čar ve třech skupinách s fialovo růžovým
+   přechodem přes celou obrazovku. Tady je jedna skupina o 12 čarách
+   v jednom tónu (--ink 0,08) a SVG má šířku v bodech (240 na 96), ne
+   100 procent: kresba se nepočítá z šířky obalu (brána shody měří
+   buňku na bod).
+
+   Houpání ve smyčce 8 s je pryč: prázdno je stav, ne čekání. Zůstává
+   jen příchod za 375 ms. */
+.q-prazdno-kresba {
+  display: block;
+  margin: 0 auto var(--s1);
+  animation: q-prazdno-in 0.375s var(--ease-out) backwards;
+}
+.q-prazdno-kresba path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.08;
+  stroke-linecap: round;
+}
+@keyframes q-prazdno-in { from { opacity: 0; } }
+body.plochy .q-prazdno-kresba path { stroke: var(--sk-hrana); stroke-opacity: 0.1; }
+
+
+/* ============================================================
+   ZEM S PAPRSKY. .q-zem-paprsky
+
+   Kokonut UI beams-background.tsx 1.0.0.
+
+   JEN KŮŽE SKLA. V kůži Surface je jeden zdroj světla (--sk-zem-lesk,
+   etalon.css JEDEN ZDROJ SVĚTLA, NE DVA) a dvanáct pohyblivých pruhů
+   pod 35 stupni by z jednoho světla udělalo dvanáct, proto se plátno
+   naplocho schová (display: none), ne jen zprůhlední: schovaný canvas
+   nekreslí a rAF stojí.
+
+   Předloha má 30 pruhů, blur 15 na canvasu A druhou vrstvu s
+   backdrop-filter blur 50. Druhá vrstva je pryč (M1: rozostření jen na
+   pevných lištách) a pruhů je 12 (riziko 1: strop 8 ms na snímek).
+
+   KRYTÍ STROP 0,10. check.js měří text proti nejtmavšímu bodu podkladu
+   a --ink-3 drží při 0,10 5,3:1; při 0,28 z předlohy by spadlo pod
+   4,5:1. Přihlášení má nad zemí jen jednu kartu, tam smí 0,14. */
+.q-zem-paprsky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: blur(15px);
+}
+body.plochy .q-zem-paprsky { display: none !important; }
+
+
+/* ============================================================
+   HLAS. .q-hlas
+
+   Kokonut UI ai-voice.tsx 1.0.0, rozšíření .wave a .medallion.nahrava.
+
+   48 sloupků se scaleY z origin bottom a PŘEDLOSOVANOU sadou 48 hodnot:
+   náhoda za běhu by dala na telefonu jiný tvar než na stole a brána
+   shody měří tvar na bod. Fázový posun i krát 50 ms, klid krytí 0,10,
+   nahrávání 0,50. */
+.q-hlas {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+}
+.q-hlas-sloupek {
+  width: 2px;
+  height: 100%;
+  border-radius: var(--r-plny);
+  background: var(--ink);
+  opacity: 0.1;
+  transform: scaleY(var(--v, 0.1));
+  transform-origin: bottom center;
+  transition: transform var(--t-ovladac) var(--ease-out),
+              opacity var(--t-ovladac) var(--ease-out);
+}
+.q-hlas.nahrava .q-hlas-sloupek {
+  opacity: 0.5;
+  animation: q-hlas-puls 1.2s var(--ease-inout, ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes q-hlas-puls { to { transform: scaleY(1); } }
+.q-hlas-cas {
+  display: block;
+  margin-top: var(--s1);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-variant-numeric: tabular-nums;
+}
+.q-hlas-veta {
+  margin: 0;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+body.plochy .q-hlas {
+  padding: 0 var(--u);
+  border-radius: var(--r-m);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }

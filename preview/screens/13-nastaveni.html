@@ -184,6 +184,19 @@
   /* Údaj, na který se ťuká. Cíl pro palec je přes celou výšku řádku,
      ale do rozvržení se nepočítá, jinak by řádek narostl. */
   .s-nastaveni .tuk { padding: 11px 0; margin: -11px 0; cursor: pointer; }
+  /* Jméno člověka je od druhé vlny tlačítko (otevírá plachtu s volbou
+     podobizny a jménem, viz radkyLidi v 50-system.js), takže se mu
+     sundává, co si prohlížeč k tlačítku přidá sám. Sazba zůstává
+     sazbou řádku, tedy T5 v plné tuši: kdyby jméno vypadalo jako
+     tlačítko, byly by v jednom řádku tři předměty místo jednoho
+     a dvou ovladačů. */
+  .s-nastaveni .row .jmeno {
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
 
   /* Co přepínač zrovna znamená. Drobný údaj vedle něj, ne druhý přepínač:
      odkud se bere skin. Menší písmo proto, že se s popiskem a ovladačem
@@ -534,12 +547,72 @@
         </button>
         <div class="obsah q-harmonika-telo" id="nast-pristroj-obsah" role="region" aria-labelledby="nast-pristroj-nm">
           <div class="vnitrek">
-          <div class="list tight">
+
+          <!-- ÚČET, druhá vlna (Kokonut UI user-account-menu.tsx,
+               přeneseno do kokonut.css a kokonut.js jako q-ucet;
+               nabídku otevírá soucastky.js přes data-otevre).
+
+               Kdo sedí u přístroje a pod kterým účtem se píše do
+               databáze, se do téhle vlny dalo z Nastavení přečíst jedině
+               tak, že se otevřela harmonika People (rádio se třemi
+               jmény) a k tomu obrazovka Sign in (adresa účtu). Dvě místa
+               pro jednu otázku. Účet je odpověď na první pohled a cesty
+               k oběma místům má v nabídce pod sebou.
+
+               Prstenec kolem podobizny je outline 2 body, ne stín:
+               elevace.js počítá recepty stínů a Surface má strop 2.
+               Jméno, adresu a iniciálu píše 50-system.js.
+
+               TŘÍDA q-karta SE NA SPOUŠŤ NEDÁVÁ, ačkoli ji plán zmiňuje:
+               .q-karta je v knihovna.css svislý sloupec (hlava, tělo,
+               pata) a se spouští, která je vodorovný řádek text plus
+               podobizna, se pohádaly. Naměřeno na 402: jméno a adresa
+               stály nad podobiznou na střed, karta 370 na 108 bodů
+               místo 370 na 60. Plochu, stín a rádius si spoušť nese
+               sama (kokonut.css, .q-ucet-spoust: --plocha-1, --e-1,
+               --r-l a v Surface --sk-1), takže se druhou třídou nic
+               nezískalo. -->
+          <div class="q-ucet">
+            <button class="q-ucet-spoust" type="button" data-otevre="#nast-ucet-nabidka"
+                    aria-haspopup="menu" aria-expanded="false">
+              <span class="q-ucet-text">
+                <b data-p="ucetJmeno">David</b>
+                <span class="q-ucet-mail" data-p="ucetMail">not signed in</span>
+              </span>
+              <span class="q-avatar q-ucet-podobizna" data-p="ucetIni" aria-hidden="true">D</span>
+            </button>
+            <div id="nast-ucet-nabidka" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" hidden>
+              <button class="q-nabidka-polozka" type="button" data-akce="otevriLidi">People</button>
+              <button class="q-nabidka-polozka" type="button" data-go="prihlaseni">Profile</button>
+              <button class="q-nabidka-polozka" type="button" data-akce="otevriSync">Sync</button>
+              <hr class="q-delitko">
+              <button class="q-nabidka-polozka q-ucet-odhlasit" type="button" data-go="prihlaseni">Sign out</button>
+            </div>
+          </div>
+
+          <div class="list tight mt2">
             <!-- Šest přepínačů, tedy MUI Switch. Stav a zápis drží jediná
                  cesta v 50-system.js, podržení skinu vrací pod systém. -->
+            <!-- PRAMEN SKINU JE TLAČÍTKO, druhá vlna (Kokonut UI
+                 switch-button.tsx 1.0.0, přeneseno do knihovna.css jako
+                 q-btn.skin). Do téhle vlny to byl rytý popisek s třídou
+                 .tuk, tedy text, na který se dá ťuknout a nikde to
+                 nestojí: cíl pod prstem měřil 16 bodů výšky proti laťce
+                 44 (03-design.md, Přístupnost bod 9). Tlačítko drží 44,
+                 nese slunce, které se při najetí otočí o 180 stupňů za
+                 375 ms (jen pod hover:hover), a popisek se vyměňuje
+                 prolnutím ve slotu pevné šířky, takže se řádek při
+                 změně stavu nehne (vkus H3).
+                 Úkon zůstává týž: vrátit skin pod systém (data-akce
+                 auto v 50-system.js). Vedle něj stojí přepínač Den
+                 a Noc, tedy volba ruční; dvě různé věci, dva ovladače. -->
             <div class="row packa">
               <span class="k">Night skin</span>
-              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
+              <button class="q-btn obrys skin mala" type="button" data-akce="auto"
+                      data-skin="den" aria-label="Where the skin comes from">
+                <svg class="slunce" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+                <span class="q-btn-posuv"><span data-p="skinPopis">follows the system</span><span aria-hidden="true">Back to the system</span></span>
+              </button>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
             </div>
@@ -958,7 +1031,16 @@
         </div>
         <div class="q-dialog-pata">
           <button class="q-btn holy" data-akce="zrus">Back</button>
-          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Erase</button>
+          <!-- DRŽENÍ MÍSTO ŤUKNUTÍ, druhá vlna (Kokonut UI hold-button,
+               knihovna.css q-btn.drzeni, západka P.drzeni v pohyb.js).
+               Táž značka jako v dialogu na obrazovce Data, protože
+               obojí obsluhuje týž kód (O.data.sestav, který si Settings
+               volá na sebe); kdyby se ty dvě značky rozešly, byl by
+               jeden úkon dvakrát jinak. Práh 1200 ms je zdůvodněný
+               u dvojčete v 22-data.html: maže se databáze celého týmu.
+               Zaškrtnutí zůstává souhlasem, držení je ruka na tom,
+               že se to stane teď. -->
+          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>

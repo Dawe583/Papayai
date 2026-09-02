@@ -1648,7 +1648,7 @@ window.Etalon = window.Etalon || {};
       var krok = f ? Math.round(f(Math.min(1, d / nejdal)) * nejdal * 100) / 100 : Math.round(d);
       // Start ukrajuje z rozsahu, ne přidává k němu: strop je na celém
       // sledu (4 kroky a dojezd, 408 ms), takže se poslední kroky
-      // slepí, ne že by pátý přesáhl 420. Naměřeno v _pohyb2.js: šest
+      // slepí, ne že by pátý přesáhl 420. Naměřeno Playwrightem: šest
       // prvků, easeOut, start 1 dávalo 1, 2,75, 4, 4,75, 5, 5, tedy
       // 5 x 32 + 280 = 440 ms; po opravě 1, 2,75, 4, 4, 4, 4.
       krok = Math.min(krok + posun, mez);
@@ -1684,6 +1684,23 @@ window.Etalon = window.Etalon || {};
   //    nekonečna, tak se takový prvek přeskočí a jen se přestaví.
   // 3. Prvek, který se nehnul. Rozdíl pod půl bodu je pod rozlišením
   //    obrazovky a přehrát ho znamená zaplatit snímek za nic.
+  //
+  // KDO TO VOLÁ, stojí v hlavičce souboru: k 1. září nula volání
+  // v modulech i v app.js (grep, 0 nálezů na P.prerovnej, P.presun
+  // a P.prepni; čtyři nálezy na "prepni(" jsou vlastní funkce
+  // 72-github.js, 75-report.js, povel.js a soucastky.js), od vlny 15
+  // pět volajících. Kvůli nim přibyly TŘI VOLBY (třetí údaj presun()
+  // a volby prerovnej()):
+  //   jenPoloha  sx = sy = 1, tedy layout="position" z Motionu: řádek
+  //              s textem se posune, neškáluje. Deformace písma při
+  //              scale je vidět i na 4 % a řazení tabulky mění výšku
+  //              řádku vždycky.
+  //   rodina     jméno pružiny z pohyb.css (plachta, karta, dialog).
+  //   vynech     prvek nebo seznam prvků, které se neměří ani
+  //              nepřehrávají: tažená karta drží prst, ne animace
+  //              (P.tahni níž ji posílá sem).
+  // Rodičem smí být pole nebo NodeList (LayoutGroup): čelo a bok na
+  // stole se měří naráz, jedním měřením místo dvou.
   // ============================================================
 
   var PRESUN_MEZ = 0.5;      // bodů, pod tím se nic nepřehrává
@@ -2144,13 +2161,13 @@ window.Etalon = window.Etalon || {};
     // rychlost v jednotkách za s), tedy na 0,0001 podílu za ms: prst
     // 2 px/ms nad 200 body zbývající dráhy je 0,01/ms, a při
     // zaokrouhlení na desetinu podílu za ms (první zápis) by každá
-    // rychlost prstu spadla na nulu; naměřeno v _pohyb2.js: v0 0,02
+    // rychlost prstu spadla na nulu; naměřeno Playwrightem: v0 0,02
     // dalo touž dráhu jako klid, překmit 1,2 % v obou. Po opravě
     // 3,0 % proti 1,2 %.
     v0 = Math.round((isFinite(v0) ? v0 : 0) * 10000) / 10000;
     // Strop rychlosti 0,03 podílu za ms (30 jednotek za s). Rychlé
     // švihnutí nad krátkou zbývající dráhou dává v0 přes 0,3 a pružina
-    // karty by přejela osminásobek dráhy (naměřeno v _pohyb2.js, tah
+    // karty by přejela osminásobek dráhy (naměřeno Playwrightem, tah
     // 30 bodů z umělých událostí: linear() začínal 0, -8,34). Na 0,03
     // je překmit karty 10 % dráhy, tedy 3 body na třiceti: setrvačnost
     // je vidět, řádek neuletí.
@@ -2337,6 +2354,15 @@ window.Etalon = window.Etalon || {};
   var PREJEZD_PRAH = 64;
   var PREJEZD_MEZ = 96;
   var PREJEZD_ELAST = 0.3;
+  // Řádek se v appce jmenuje trojmo, a všechny tři jsou peer v etalonu
+  // (etalon.css:2447 ".row, .item" a rodina .q-polozka). Plán mluvil
+  // o ".row[data-id]", jenže naměřeno 2. září na sestavené appce:
+  // seznam zakázek sází 10-cas.js:247 ".item[data-id]" (8 řádků na
+  // Zakázkách 402), Inbox 30-zapis.js:693 ".q-polozka[data-id]",
+  // a ".row[data-id]" nemá dneska ani jedna obrazovka (0 výskytů na
+  // Slibech, Zápisu, Termínech, Zakázkách a Klientech). Se selektorem
+  // jen na .row by se přejezd nechytil nikde. Výčet nese všechny tři.
+  var PREJEZD_RADEK = '.row[data-id], .item[data-id], .q-polozka[data-id]';
 
   function prejezd(seznam, akce) {
     if (!seznam || !akce) return function () {};
@@ -2345,7 +2371,7 @@ window.Etalon = window.Etalon || {};
 
     function dolu(e) {
       if (e.button > 0 || !e.isPrimary) return;
-      var r = e.target && e.target.closest ? e.target.closest('.row[data-id], .q-polozka[data-id]') : null;
+      var r = e.target && e.target.closest ? e.target.closest(PREJEZD_RADEK) : null;
       if (!r || !seznam.contains(r)) return;
       el = r; x0 = e.clientX; y0 = e.clientY; smer = 0; x = 0;
       t0 = e.timeStamp; xMin = e.clientX; tMin = e.timeStamp;

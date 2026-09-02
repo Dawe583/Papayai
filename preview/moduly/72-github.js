@@ -489,6 +489,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="v muted">' + D.kusy(j.repu, 'repo') + '</span></div>';
   }
 
+  /** Prstenec jazyků s legendou (kresba.js K.prstenec, legenda ve
+      svislém tvaru s procenty; recept legendy z bklit packages/ui/src
+      /charts/legend.tsx, @bklitui/ui 0.0.0).
+
+      PROČ. Seznam pod tím říká, kolik repozitářů který jazyk má, ale ne
+      jak velký kus roku to je: pět jazyků po jednom repu a jeden jazyk
+      s pěti se v seznamu čtou stejně dlouho, protože je to pětkrát
+      jeden řádek. Prstenec kreslí poměr a legenda k němu nese procenta,
+      ne počty, takže se se seznamem nehádá o tutéž větu. Souhra jde
+      oběma směry (kresba.js: najetí na díl zvýrazní kus legendy a
+      naopak).
+
+      U JEDINÉHO JAZYKA SE NEKRESLÍ: plný kruh je sto procent a to už
+      stojí v jediné řádce seznamu. */
+  function kresliJazyky(el, jazyky) {
+    var host = q(el, 'rokJazykyPrstenec');
+    if (!host) return;
+    var K = window.Etalon.kresba;
+    if (!K || !K.prstenec || !jazyky || jazyky.length < 2) {
+      host.textContent = '';
+      delete host.dataset.sig;
+      return;
+    }
+    var sig = jazyky.map(function (j) { return j.jm + ':' + j.repu; }).join('|');
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    var celkem = jazyky.reduce(function (a, j) { return a + (j.repu || 0); }, 0);
+    K.prstenec(host, {
+      dily: jazyky.map(function (j) { return { jmeno: j.jm, hodnota: j.repu || 0 }; }),
+      stred: String(jazyky.length),
+      stredPopis: 'languages',
+      jednotka: 'repos',
+      legenda: true,
+      tvarLegendy: 'svisle',
+      procenta: true,
+      popis: 'Share of repositories by language, ' + celkem + ' in total'
+    });
+  }
+
   /** Řádek repozitáře v Mém roce: jméno vlevo, JEDNO číslo vpravo.
 
       CO TU STÁLO DO 21. SRPNA: "62 commitů, 3 100 řádků přidáno, 940
@@ -558,6 +597,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var jazyky = Array.isArray(s.jazyky) ? s.jazyky : [];
     ukaz(el, 'rokJazykyBlok', jazyky.length > 0);
     if (jazyky.length) seznam(q(el, 'rokJazyky'), jazyky.map(radekJazyka).join(''));
+    kresliJazyky(el, jazyky);
 
     var repa = Array.isArray(s.repa) ? s.repa : [];
     ukaz(el, 'rokRepaBlok', repa.length > 0);
@@ -885,6 +925,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'vetaPocita', 'Lines for ' + vycetKratce(pocita) +
         ' are still being counted.');
     }
+    kresliPocitaKostru(el, maPocita);
+  }
+
+  /** Kostra pásu sloupců, dokud GitHub počítá řádky (kresby.js
+      kostraGrafu, tvar sloupce, dvanáct sloupců s pulzem 2,2 s).
+
+      PROČ. Věta pod grafem říkala slovem, že řádky ještě nejsou, ale na
+      místě, kde se ta čísla kreslí, nestálo nic: sloupce byly nulové,
+      tedy k nerozeznání od poctivé nuly. Nula je stav, ne výsledek
+      (pravidlo 2 z hlavičky souboru), a kostra je přesně ten tvar,
+      který stav neurčité doby umí ukázat. Smyčka je povolená jen
+      u čekání a P.hlidejSmycky ji zastaví mimo obraz.
+
+      HOSTITEL SE VYPRÁZDNÍ, JAKMILE ČÍSLA PŘIJDOU: kostra, která
+      zůstane pod hotovým grafem, tvrdí, že se pořád čeká. */
+  function kresliPocitaKostru(el, zapnout) {
+    var host = q(el, 'pocitaKostra');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!zapnout || !K2 || !K2.kostraGrafu) {
+      if (host.dataset.stoji) {
+        host.textContent = '';
+        host.className = 'mt2';
+        host.removeAttribute('data-kostra-graf');
+        delete host.dataset.stoji;
+      }
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    if (host.dataset.stoji) return;
+    host.dataset.stoji = '1';
+    K2.kostraGrafu(host, { tvar: 'sloupce', popisek: false });
+    var P2 = window.Etalon.pohyb;
+    if (P2 && P2.hlidejSmycky) P2.hlidejSmycky(host);
   }
 
   // ============================================================
@@ -971,6 +1046,48 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     [].forEach.call(pruhy, function (pruh) {
       var c = t.lide[Number(pruh.dataset.pruh)];
       if (c) kresliSpark(pruh, c.tydny, rezim, s.strop, pocita.length > 0);
+    });
+
+    kresliPrstenceLidi(el, t);
+  }
+
+  /** Prstence po lidech nad maticí (bklit radial-chart.tsx,
+      @bklitui/ui 0.0.0; K2.prstence z preview/kresby.js).
+
+      PROČ VEDLE MATICE, KTERÁ TAM UŽ JE. Matice odpovídá na otázku KDY:
+      každý řádek je pět nízkých sloupků po týdnech a z něj se pozná,
+      kdo kdy pracoval. Otázku KDO Z TOHO KOLIK se z ní čte špatně,
+      protože se poměr musí sečíst očima přes všechny týdny; prstenec
+      ji kreslí přímo, každý člověk proti nejvyššímu součtu, střed nese
+      součet za tým.
+
+      JEN NAD DVĚMA A VÍC LIDMI. U jednoho účtu je prstenec plný kruh
+      bez informace a stejné číslo stojí o řádek níž. Nejvýš čtyři drží
+      sama kresba (pátý by měl poloměr pod 16 bodů), zbytek slévá do
+      Others. Podpis dat brání překreslení při každém zápisu do appky:
+      bez něj by příchod naskočil znovu na stojícím obrazu. */
+  function kresliPrstenceLidi(el, t) {
+    var host = q(el, 'lidePrstence');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    var lide = (t && Array.isArray(t.lide)) ? t.lide : [];
+    if (!K2 || !K2.prstence || lide.length < 2) {
+      host.textContent = '';
+      delete host.dataset.sig;
+      return;
+    }
+    var nej = lide.reduce(function (a, c) { return Math.max(a, c.commitu || 0); }, 0);
+    if (!nej) { host.textContent = ''; delete host.dataset.sig; return; }
+    var sig = lide.map(function (c) { return c.gh + ':' + (c.commitu || 0); }).join('|');
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    K2.prstence(host, {
+      rady: lide.slice().sort(function (a, b) {
+        return (b.commitu || 0) - (a.commitu || 0);
+      }).map(function (c) {
+        return { jmeno: jmeno(c.gh), hodnota: c.commitu || 0, max: nej };
+      }),
+      popis: 'Commits by person over the file window, against the busiest one'
     });
   }
 

@@ -1205,10 +1205,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     P.lamely(pas);
   }
 
+  /** Kam se v pásu záložek šlo. Vrací 1 doprava, -1 doleva a 0, když
+      se pořadí nedá zjistit; podle toho přijede nový dokument z té
+      strany, ze které přišla vybraná záložka. */
+  function smerZalozky(el, rada, id) {
+    var host = el.querySelector('[data-rada="' + rada + '"]');
+    if (!host) return 0;
+    var vse = [].slice.call(host.querySelectorAll('[data-akce="' + rada + '"]'));
+    var stary = -1, novy = -1;
+    vse.forEach(function (x, i) {
+      if (x.dataset.id === el.dataset[rada]) stary = i;
+      if (x.dataset.id === id) novy = i;
+    });
+    if (stary < 0 || novy < 0 || stary === novy) return 0;
+    return novy > stary ? 1 : -1;
+  }
+
   function prepni(el, rada, id) {
     // Co se nemění, se nehýbe. Druhé ťuknutí do zapnutého segmentu
     // nesmí přehodit list ani cvaknout: nic se nestalo.
     if (!id || el.dataset[rada] === id) return;
+
+    var smer = smerZalozky(el, rada, id);
     el.dataset[rada] = id;
 
     var pas = el.querySelector('.papir');
@@ -1222,6 +1240,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (a) a.prekresli();
     prehodList(pas, q(el, 'text'), predtim);
+
+    /* SMĚROVÝ PŘÍCHOD DOKUMENTU (Kokonut UI smooth-tab.tsx 1.0.0,
+       vzhled a doby stejné jako u panelu záložek v knihovna.css:
+       translateX 24 bodů, 375 ms, --ease-out).
+
+       PROČ. Pásy Week / Month / From invoice a Me / Everyone přepínají
+       CELÝ dokument v ČELE, ale ten se do dneška jen přepsal na místě
+       a jediné, co se hnulo, byl papír s textem (P.lamely uvnitř
+       prehodList). Z obrazovky tedy nešlo poznat, jestli se přepnulo
+       období, nebo se jen přepočítala čísla. Panel přijíždějící ze
+       strany, ze které přišla záložka, tu souvislost drží: šlo se
+       doprava, přijede zprava.
+
+       ODCHOD SE NEKRESLÍ. Doktrína chce příchod pomalejší než odchod
+       a mode wait (odejdi, pak přijeď) by na dvou krocích stál 195 plus
+       375, tedy 570 ms, a celou tu dobu by v ČELE nestálo nic. Dokument
+       je celá obrazovka, ne dlaždice; půl vteřiny prázdné desky je horší
+       než tvrdý střih. Přijíždí se proto rovnou, jen z té správné strany.
+       Jen transform a opacity (vkus P2), třídu uklidí animationend. */
+    var telo = q(el, 'telo');
+    if (smer && telo && P.volitelny && P.volitelny()) {
+      telo.classList.remove('prijel-zprava', 'prijel-zleva');
+      void telo.offsetWidth;
+      telo.classList.add(smer > 0 ? 'prijel-zprava' : 'prijel-zleva');
+    }
   }
 
   // ============================================================
@@ -1235,8 +1278,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Jedna statistika souhrnu: číslo a název pod ním, komponenta .stats
       z etalonu jako všude jinde na desce. */
   function htmlStat(hodnota, lbl) {
-    return '<div class="stat"><span class="n">' + esc(hodnota) + '</span>' +
-      '<span class="lbl">' + esc(lbl) + '</span></div>';
+    // SPANY, NE DIVY. Souhrn od 2. září bydlí uvnitř <button> překlápěcí
+    // karty (q-preklop) a obsahový model tlačítka je řádkový obsah:
+    // <div> uvnitř tlačítka prohlížeč z tlačítka vytrhne a čísla by
+    // spadla pod něj. Vzhled se nemění, .stat a .stats jsou v etalonu
+    // flex a nezáleží jim na jménu značky.
+    return '<span class="stat"><span class="n">' + esc(hodnota) + '</span>' +
+      '<span class="lbl">' + esc(lbl) + '</span></span>';
   }
 
   /** Summary. Čtyři hlavní čísla ve dvou řadách po dvou: commity
@@ -1248,14 +1296,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var radky = s.radkySePocitaji
       ? 'Counting'
       : '+' + D.cislo(s.pridano) + ' / -' + D.cislo(s.ubrano);
-    return '<div class="stats">' +
+    return '<span class="stats">' +
         htmlStat(D.cislo(s.commitu), 'Commits') +
         htmlStat(D.cislo(s.prSloucenych), 'Merged PRs') +
-      '</div>' +
-      '<div class="stats mt2">' +
+      '</span>' +
+      '<span class="stats mt2">' +
         htmlStat(radky, 'Lines') +
         htmlStat(D.cislo(s.dnuPrace), 'Active days') +
-      '</div>';
+      '</span>';
+  }
+
+  /** Rub překlápěcí karty Summary: tytéž commity rozdělené po lidech
+      (Kokonut UI card-flip.tsx 1.0.0).
+
+      PROČ TŘI ŘÁDKY A NE VŠICHNI. Rub je odpověď, ne druhá tabulka;
+      tabulka People o dva oddíly níž nese všechny. Tři největší a pod
+      nimi zbytek jedním řádkem je tvar, který appka používá i jinde
+      (prstenec slévá pátý díl do Others). Čísla jsou z dvojice(), tedy
+      z téhož zdroje jako tabulka i text na papíru.
+
+      KARTA SE NEPŘEKLÁPÍ, KDYŽ NENÍ CO UKÁZAT. U jednoho účtu je rub
+      týž údaj jako líc a otočka by slibovala druhou stranu, která
+      žádnou není: tlačítko pak dostane disabled a chová se jako blok
+      čísel. */
+  function kresliPreklop(el, dv) {
+    var karta = q(el, 'souhrnKarta');
+    var zadek = q(el, 'souhrnZadek');
+    if (!karta || !zadek) return;
+
+    var lze = dv.length > 1;
+    if (karta.disabled !== !lze) karta.disabled = !lze;
+    if (!lze) {
+      // Zpátky na líc, aby karta nezůstala otočená z minulého období.
+      karta.setAttribute('aria-pressed', 'false');
+      slozeni(zadek, '');
+      return;
+    }
+
+    var poradi = dv.slice().sort(function (a, b) {
+      return (b.commitu || 0) - (a.commitu || 0);
+    });
+    var vidi = poradi.slice(0, 3);
+    var zbytek = poradi.slice(3).reduce(function (a, x) { return a + (x.commitu || 0); }, 0);
+    var kod = vidi.map(function (x) {
+      return '<span class="q-preklop-radek"><span>' + esc(x.jm) + '</span>' +
+        '<span>' + D.cislo(x.commitu || 0) + '</span></span>';
+    }).join('');
+    if (zbytek) {
+      kod += '<span class="q-preklop-radek"><span>Others</span>' +
+        '<span>' + D.cislo(zbytek) + '</span></span>';
+    }
+    kod += '<span class="q-preklop-pata"><span class="q-stoh-pod">' +
+      'Commits by person, GitHub window</span></span>';
+    slozeni(zadek, kod);
   }
 
   /** Seznam sloučených PR. Řádek nese totéž co řádka textu: den,
@@ -1368,7 +1461,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stred: D.cislo(celkem),
       stredPopis: 'commits',
       jednotka: 'commits',
-      legenda: false,
+      // LEGENDA SVISLE S PRUHY A PROCENTY (bklit packages/ui/src/charts
+      // /legend.tsx, @bklitui/ui 0.0.0; kreslí K.legenda z kresba.js).
+      //
+      // Do 2. září tu legenda nebyla vůbec, s odůvodněním, že jména
+      // nesou řádky tabulky hned vedle. To platilo na stole, kde
+      // tabulka a prstenec stojí vedle sebe; na telefonu ale .lide-rada
+      // zalomí a prstenec spadne POD tabulku, takže mezi dílem a jménem
+      // je 180 bodů a nedá se říct, který díl je čí (naměřeno na 402:
+      // tabulka 2 řádky výška 96, prstenec začíná na y 112 pod ní).
+      // Legenda je pod prstencem, ne vedle: dráha ČELA na telefonu měří
+      // 370 a svislý tvar se do zbylých 96 bodů vedle kresby nevejde.
+      // Souhra jde oběma směry (kresba.js: najetí na díl zvýrazní kus
+      // legendy a naopak), takže dvojité pojmenování šum nedělá,
+      // ukazuje na sebe.
+      legenda: true,
+      tvarLegendy: 'svisle',
+      pruhy: true,
+      procenta: true,
       popis: 'Share of commits by person over the file window'
     });
   }
@@ -1490,7 +1600,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // malým písmem. Táž věta jde do zápatí tisku, aby papír nestaral.
       var generovano = 'Generated ' + denRok(d.vygenerovano);
       pis(el, 'dokZnacka', 'Report \u00b7 ' + d.obdobi.nazev);
-      pis(el, 'dokObdobi', rozsahDnu(r.od, r.do));
+      // NADPIS OBDOBÍ PO SLOVECH (motion.dev/docs/stagger, Motion 12.23:
+      // řazený příchod prvků; P.slova rozdělí titulek na .q-slovo
+      // a pustí je po 32 ms, nejvýš čtyři, tedy 4 krát 32 + 225 = 353 ms
+      // pod stropem 420). Je to jediný velký nadpis dokumentu a přijíždí
+      // jen tehdy, když se text opravdu změnil, tedy po přepnutí období;
+      // při každém překreslení by to byl pohyb bez sdělení (vkus P1).
+      var obdobiText = rozsahDnu(r.od, r.do);
+      var obdobiEl = q(el, 'dokObdobi');
+      var obdobiJine = obdobiEl && obdobiEl.textContent !== obdobiText;
+      pis(el, 'dokObdobi', obdobiText);
+      if (obdobiJine && P.slova) P.slova(obdobiEl);
       pis(el, 'dokKdo', velkePismeno(d.kdo));
       pis(el, 'dokGenerovano', generovano);
       pis(el, 'tiskPata', generovano);
@@ -1518,6 +1638,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // jakou mluví hlavní číslo Commits.
       ukaz(el, 'git', dv.length > 0);
       slozeni(q(el, 'souhrn'), htmlSouhrn(d));
+      kresliPreklop(el, dv);
       kresliJiskru(el, t, kdoId);
 
       // Sloučené PR. Hotová práce první, proto oddíl stojí hned za lidmi

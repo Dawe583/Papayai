@@ -275,6 +275,14 @@
 
   /* Řada teček pod číslem. Maximálně tři tvary a vedle nich číslo
      počtu, když je událostí víc než třetina. */
+  /* Lišta pohledů stojí pod hlavičkou přes celou šířku ČELA a její
+     kusy se o ni dělí rovným dílem: tři pohledy jsou rovnocenné volby,
+     ne jedna hlavní a dvě vedlejší. Na 402 vychází na kus 118 bodů,
+     tedy ikona 20, mezera 6 a popisek do 60 bodů, což je i nejdelší
+     z těch tří slov (Month 45). */
+  .s-kalendar .kal-nastroje { width: 100%; }
+  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; }
+
   .s-kalendar .kal-tecky {
     display: inline-flex;
     align-items: center;
@@ -295,6 +303,36 @@
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
+  /* VZORKY LEGENDY MAJÍ TÝŽ TVAR JAKO ZNAMÉNKA V MŘÍŽCE (K.legenda
+     z preview/kresba.js kreslí obecný vzorek 12 na 3 body, tedy
+     proužek pro čáru grafu). Kalendář nerozlišuje druhy barvou, ale
+     TVAREM: kolečko, kroužek, čtvereček a kosočtverec (viz .kal-tecka
+     výš), takže by proužek legendy popisoval čtyřikrát totéž. Pravidlo
+     jen přepíše rozměr a tvar vzorku, sazbu a souhru legendy nechává
+     na kresbě.
+
+     Pátý vzorek je sytost buňky, tedy 11 bodů čtverce v barvě stupně 3,
+     na stejné míře jako buňka mřížky příspěvků (--graf-stupen-3, na něm
+     tuš 5,60:1, grafy.css oddíl HUSTOTA V KALENDÁŘI). */
+  .s-kalendar .graf-legenda .vzorek {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-2);
+  }
+  .s-kalendar .graf-legenda .vzorek.kal-faktura {
+    background: none;
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+  }
+  .s-kalendar .graf-legenda .vzorek.kal-slib { border-radius: 1px; }
+  .s-kalendar .graf-legenda .vzorek.kal-nalez { border-radius: 1px; transform: rotate(45deg); }
+  .s-kalendar .graf-legenda .vzorek.kal-hustota {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--graf-stupen-3, var(--ink-2));
+  }
+
   .s-kalendar .kal-kolik {
     font-size: 10px;
     line-height: 1;
@@ -377,6 +415,42 @@
           </button>
         </div>
 
+        <!-- LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina
+             q-nastroje v preview/kokonut.css).
+
+             Tři pohledy na tentýž měsíc, ne tři obrazovky: Month je
+             mřížka šesti týdnů, Week jen ten týden, ve kterém stojí
+             vybraný den (nebo dnešek), List je celý měsíc po řádcích
+             bez mřížky. Kalendář na telefonu 402 měl do 2. září mřížku
+             vysokou 264 bodů a pod ní seznam dne; kdo hledal jeden
+             konkrétní termín, rolovat musel tak jako tak, protože
+             mřížka sama termíny nejmenuje. List je odpověď na tuhle
+             otázku a Week na tu druhou, tedy "co mě čeká teď".
+
+             POPISEK VYBRANÉHO KUSU STOJÍ VŽDYCKY V DOM (rodina ho drží
+             ve slotu pevné šířky), takže se sousedé při přepnutí
+             neposunou o bod (vkus H3); FLIP jezdce obsluhuje kokonut.js
+             přes P.presun za stráží.
+
+             Přepínač zámku se sem nedává: kalendář nic nezamyká
+             a vypínač bez následku je ozdoba (vkus P1). -->
+        <div class="q-nastroje kal-nastroje mt2" role="toolbar"
+             aria-label="Calendar view" data-p="kalPohledy"
+             data-nastroje data-putovni="vodorovne">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="mesic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg>
+            <span class="q-nastroje-popisek">Month</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="tyden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="9" width="17" height="6" rx="2"/><path d="M9 9v6M15 9v6"/></svg>
+            <span class="q-nastroje-popisek">Week</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="seznam">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span class="q-nastroje-popisek">List</span>
+          </button>
+        </div>
+
         <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
              níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
              července v první řadě; appka ji přepíše z dat. -->
@@ -428,6 +502,15 @@
             <span class="q-den mimo"><span class="kal-cislo">5</span></span>
             <span class="q-den mimo"><span class="kal-cislo">6</span></span>
           </div>
+        </div>
+
+        <!-- SEZNAM CELÉHO MĚSÍCE, tedy pohled List. Stojí ve značkách
+             pod mřížkou a je zakrytý, dokud lišta nepřepne: je to táž
+             data jako v mřížce, jen po řádcích. Kreslí O.kalendar
+             v moduly/65-kalendar.js. -->
+        <div class="mt3" data-p="kalSeznamBlok" hidden>
+          <span class="lbl">Month · Events</span>
+          <div class="q-seznam mt1" data-p="kalSeznam"></div>
         </div>
 
         <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:

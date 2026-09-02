@@ -669,10 +669,26 @@ window.Etalon = window.Etalon || {};
       '<svg class="povel-lupa" viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
       'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
       '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>' +
+      /* VÝMĚNA IKONY HLEDAT ZA ODESLAT (Kokonut UI action-search-bar.tsx
+         1.0.0). Předloha vyměňuje ikonu popLayoutem za 200 ms, jakmile
+         je v poli co odeslat. Tady stojí obě ikony v DOM nad sebou
+         a mění se jim krytí a měřítko, protože výměna uzlu by při
+         každém znaku smazala a znovu vyrobila prvek, který drží
+         zaostření vedle sebe. */
+      '<svg class="povel-sipka" viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
       '<input class="povel-vstup" type="text" role="combobox" aria-expanded="true" ' +
       'aria-controls="povel-seznam" aria-autocomplete="list" aria-label="Command" ' +
       'placeholder="Search or jump to" autocomplete="off" autocapitalize="off" ' +
       'autocorrect="off" spellcheck="false" enterkeyhint="go">' +
+      /* ZKRATKA VPRAVO JAKO q-klavesa. Kokonut action-search-bar má pod
+         polem patu s nápovědou kláves; v paletě se pata NEKRESLÍ (viz
+         hlavička souboru: paleta je jednoúčelová plocha a druhý řádek
+         textu pod polem nikdo nečte), zůstává z ní jediný údaj, který
+         se hodí i tady: čím se zavírá. Nápověda kláves patří na
+         obrazovku Hledání (12-hledani) do q-naseptavac. */
+      '<kbd class="q-klavesa povel-esc" aria-hidden="true">Esc</kbd>' +
       '</div>' +
       '<div class="povel-seznam" id="povel-seznam" role="listbox" aria-label="Results"></div>' +
       '</div>';
@@ -680,7 +696,14 @@ window.Etalon = window.Etalon || {};
     vstup = paleta.querySelector('.povel-vstup');
     seznam = paleta.querySelector('.povel-seznam');
 
-    vstup.addEventListener('input', function () { vybrany = 0; kresli(); });
+    vstup.addEventListener('input', function () {
+      vybrany = 0;
+      // Třída na hlavě, ne na poli: ikony jsou sourozenci pole, ne
+      // jeho děti, a sourozenecký selektor by četl jen dopředu.
+      var hlava = paleta.querySelector('.povel-hlava');
+      if (hlava) hlava.classList.toggle('ma-text', !!vstup.value.trim());
+      kresli();
+    });
     vstup.addEventListener('keydown', klavesa);
 
     // Ťuknutí vedle desky zavírá. Kryt je vlastní prvek a ne pravidlo na
@@ -708,7 +731,12 @@ window.Etalon = window.Etalon || {};
   function kodPolozky(n, i) {
     var p = n.polozka;
     return '<div class="povel-polozka" role="option" id="povel-p' + i + '"' +
-      ' aria-selected="' + (i === vybrany ? 'true' : 'false') + '" data-i="' + i + '">' +
+      ' aria-selected="' + (i === vybrany ? 'true' : 'false') + '" data-i="' + i + '"' +
+      /* Lamely výsledků po 32 ms (--t-radek). Strop jsou čtyři kroky,
+         tedy 4 krát 32 plus 225 = 353 ms; pátý a další nález přijede
+         s posledním zpožděním, jinak by dvacet nálezů dalo 865 ms,
+         tedy dvojnásobek stropu sledu 0,45 s. */
+      ' style="--i:' + Math.min(i, 4) + '">' +
       '<span class="povel-nazev">' + esc(p.nazev) + '</span>' +
       (p.pod ? '<span class="povel-pod">' + esc(p.pod) + '</span>' : '') +
       '</div>';

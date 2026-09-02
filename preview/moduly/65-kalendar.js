@@ -108,6 +108,21 @@ function posunMesic(kolik) {
 }
 
 // ============================================================
+// POHLED: MĚSÍC, TÝDEN, SEZNAM
+//
+// Tři pohledy na tatáž data, ne tři obrazovky. Poloha je stav modulu,
+// ne dat: je to poloha ruky nad kalendářem, ne vlastnost měsíce,
+// a po zavření appky se má kalendář otevřít v měsíci.
+//
+// Lištu obsluhuje kokonut.js (rodina q-nastroje, Kokonut UI
+// toolbar.tsx 1.0.0) a vystřeluje událost q-nastroj; modul ji
+// poslouchá a překresluje. Nic si nekreslí sám: přepnutí kusu,
+// aria-pressed i FLIP sousedů patří rodině.
+// ============================================================
+
+var pohled = 'mesic';
+
+// ============================================================
 // MŘÍŽKA
 // ============================================================
 
@@ -143,13 +158,23 @@ function mrizka(udalosti) {
   }
   hlavicka += '</div>';
 
-  var zacatek = D.pondeli(mesic);
+  // POHLED TÝDEN KRESLÍ TÝŽ TVAR, JEN KRATŠÍ. Začátek se posune na
+  // pondělí týdne, ve kterém stojí vybraný den (nebo dnešek), a kreslí
+  // se sedm polí místo dvaačtyřiceti. Hlavička dnů, buňka i tečky
+  // zůstávají na bod stejné, takže se povrch součástky nemění, jen se
+  // jí ubere řad (03-design.md: telefon a stůl mají shodný povrch,
+  // a totéž platí pro dva pohledy na jednu mřížku).
   var dnesek = D.den(D.dnes());
+  var zacatek = D.pondeli(pohled === 'tyden' ? D.zDne(vybranyDen || dnesek) : mesic);
+  var poli = (pohled === 'tyden') ? 7 : 42;
   var kod = '';
-  for (var j = 0; j < 42; j++) {
+  for (var j = 0; j < poli; j++) {
     var d = D.posun(zacatek, j);
     var s = D.den(d);
-    if (d.getMonth() !== mesic.getMonth()) {
+    // V pohledu Týden se den sousedního měsíce kreslí jako plný den:
+    // týden přes přelom měsíce má sedm dnů, ne tři a čtyři tlumené,
+    // a jeho události patří k témuž týdnu.
+    if (d.getMonth() !== mesic.getMonth() && pohled !== 'tyden') {
       // Den sousedního měsíce: vidět, ale tlumený a bez akce, protože
       // jeho události patří jinému listu, který si člověk otočí.
       kod += '<span class="q-den mimo"><span class="kal-cislo">' +
@@ -157,8 +182,28 @@ function mrizka(udalosti) {
       continue;
     }
     var u = podle[s] || [];
+    /* HUSTOTA JAKO SYTOST BUŇKY (bklit heatmap-cells.tsx,
+       heatmap-colors.ts, @bklitui/ui 0.0.0; stupeň počítá
+       G.stupenHustoty v moduly/05-graf.js, barvy drží grafy.css).
+
+       Do 2. září nesl den JEN tečky druhů, tedy nejvýš tři, a čtvrtou
+       událost hlásilo číslo vedle nich. Z mřížky proto nešlo přečíst,
+       kde se v měsíci práce hromadí: den se třemi a den s deseti
+       událostmi vypadaly skoro stejně. Sytost nese POČET, tečky dál
+       DRUH; jsou to dvě různé věci na téže buňce, tak zůstávají obě.
+
+       Prahy jsou pevné (HUSTOTA_PEVNE v 05-graf.js), ne z dat: v měsíci
+       s jedinou událostí by dopočítané prahy udělaly z jedničky
+       nejsytější stupeň, tedy z klidného měsíce zelenou stěnu.
+
+       Za stráží: bez 05-graf.js zůstane buňka bez třídy, tedy dnešní
+       podoba. */
+    var G = window.Etalon.graf;
+    var stupen = (G && G.stupenHustoty) ? G.stupenHustoty(u.length) : 0;
     kod += '<button type="button" class="q-den kal-den' +
+      (stupen ? ' hustota-' + stupen : '') +
       (s === dnesek ? ' dnes' : '') + '" data-den="' + s + '"' +
+      ' data-sloupec="' + s + '"' +
       (s === vybranyDen ? ' aria-selected="true"' : '') + '>' +
       '<span class="kal-cislo">' + d.getDate() + '</span>' +
       (u.length ? tecky(u) : '') +
@@ -264,6 +309,61 @@ function legenda() {
   }).join('');
 }
 
+/* LEGENDA PĚTI VZORKŮ (bklit legend.tsx, legend-context.tsx,
+   @bklitui/ui 0.0.0; K.legenda v preview/kresba.js, tvar svisle).
+
+   Do 2. září to byly čtyři řádky "tečka, jméno druhu, věta". Chyběl
+   pátý vzorek, a byl to ten nejdůležitější: sytost buňky, kterou od
+   téhle vlny nese hustota. Legenda kresby ho umí ukázat jako vzorek
+   se stupněm (data-stupen), tedy tímtéž kusem barvy, jaký leží
+   v mřížce; věta o významu jde do hodnoty vedle jména.
+
+   Tvar svisle, ne vodorovně: v dráze BOKU o 270 bodech by se pět jmen
+   s větami vedle sebe zalomilo do šesti řádků a přestalo být řadou.
+
+   Bez kresba.js zůstanou čtyři řádky, tedy dnešní podoba. */
+function legendaKresbou(host) {
+  var K = window.Etalon.kresba;
+  if (!host) return;
+  if (!K || !K.legenda) { slozeni(host, legenda()); return; }
+  if (host.dataset.legenda === '5') return;
+  host.dataset.legenda = '5';
+  delete host.dataset.slozeno;
+  host.textContent = '';
+  var kusy = PORADI.map(function (k, i) {
+    return { jmeno: DRUH[k], hodnota: VYZNAM[k], trida: 'kal-' + k, index: i };
+  });
+  // Pátý vzorek je sytost buňky, ne druh: stupeň 3 je ten, na kterém
+  // se hustota ve mřížce pozná nejdřív (grafy.css, oddíl HUSTOTA
+  // V KALENDÁŘI: stupeň 3 #12a150 proti tuši 5,60:1).
+  kusy.push({ jmeno: 'Busy day', hodnota: 'three or more events',
+    trida: 'kal-hustota', stupen: 3, index: 4 });
+  host.appendChild(K.legenda(kusy, { tvar: 'svisle' }));
+}
+
+/** Celý měsíc po řádcích, tedy pohled List. Události jdou v pořadí
+    dne a uvnitř dne v pořadí, v jakém je vrací D.udalosti(); datum
+    stojí jako předěl, protože jinak by se seznam nedal číst bez
+    mřížky nad ním. Prázdný měsíc řekne větu, ne prázdný rám. */
+function seznamMesice(u) {
+  if (!u.length) {
+    return '<div class="prazdno"><b>Nothing this month</b>' +
+      'Deadlines, invoices and promises show up here as they are made.</div>';
+  }
+  var kod = '';
+  var posledni = '';
+  u.slice().sort(function (a, b) {
+    return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+  }).forEach(function (x) {
+    if (x.den !== posledni) {
+      posledni = x.den;
+      kod += '<div class="skupina">' + esc(D.datumKratce(x.den)) + '</div>';
+    }
+    kod += radekDne(x);
+  });
+  return kod;
+}
+
 // ============================================================
 // EXPORT .ICS
 // ============================================================
@@ -347,6 +447,52 @@ function stahniIcs() {
 O.kalendar = {
 
   sestav: function (el) {
+    /* LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina q-nastroje
+       v preview/kokonut.css). Modul jen poslouchá; přepnutí kusu,
+       aria-pressed i FLIP sousedů obsluhuje kokonut.js. Posluchač sedí
+       na obrazovce, ne na liště: událost bublá a obrazovka se skládá
+       jednou, kdežto lištu by bylo nutné hledat při každém sestavení. */
+    el.addEventListener('q-nastroj', function (e) {
+      var jm = e.detail && e.detail.nastroj;
+      if (!jm || jm === pohled) return;
+      pohled = jm;
+      Z.cvak('tik');
+      O.kalendar.kresli(el);
+    });
+
+    /* ZTLUMENÍ OSTATNÍCH DNŮ PŘI NAJETÍ (bklit heatmap-cells.tsx,
+       @bklitui/ui 0.0.0, souhra mirim; CSS .kal-dny.mirim-nekdo
+       v grafy.css s krytím 0,45). Jen s myší: na dotyku prst na buňce
+       leží a ztlumit pod ním zbytek mřížky by znamenalo zhasnout obraz
+       při každém ťuknutí. Číslo 0,45 je z grafy.css naměřené: při 0,3
+       klesne rozdíl stupňů 1 a 4 ze 6,83:1 na 1,58:1, při 0,45 zůstává
+       2,06:1, tedy stupně se od sebe pořád poznají. */
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      el.addEventListener('pointerover', function (e) {
+        if (e.pointerType === 'touch') return;
+        var mrez = el.querySelector('.kal-dny');
+        if (!mrez) return;
+        var den = e.target.closest ? e.target.closest('.q-den') : null;
+        [].forEach.call(mrez.querySelectorAll('.mirim'), function (x) {
+          x.classList.remove('mirim');
+        });
+        if (den && mrez.contains(den)) {
+          den.classList.add('mirim');
+          mrez.classList.add('mirim-nekdo');
+        } else {
+          mrez.classList.remove('mirim-nekdo');
+        }
+      });
+      el.addEventListener('pointerleave', function () {
+        var mrez = el.querySelector('.kal-dny');
+        if (!mrez) return;
+        mrez.classList.remove('mirim-nekdo');
+        [].forEach.call(mrez.querySelectorAll('.mirim'), function (x) {
+          x.classList.remove('mirim');
+        });
+      });
+    }
+
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-akce]');
       if (b) {
@@ -397,13 +543,28 @@ O.kalendar = {
     // MŘÍŽKA VŽDY, i nad prázdným měsícem (vlna 8): kalendář bez čísel
     // dnů není kalendář, je to obrázek. Prázdno řekne věta POD mřížkou,
     // kde dřív stála ASCII náhrada.
-    slozeni(p(el, 'mrizka'), mrizka(u));
+    // Tři pohledy, jedna data. Mřížka a seznam měsíce se přepínají
+    // atributem hidden, ne přepsáním značek: přepnutí zpátky by jinak
+    // pokaždé znovu přehrálo příchod dvaačtyřiceti buněk.
+    var jeSeznam = pohled === 'seznam';
+    var mrizkaHost = p(el, 'mrizka');
+    if (mrizkaHost) mrizkaHost.hidden = jeSeznam;
+    var seznamBlok = p(el, 'kalSeznamBlok');
+    if (seznamBlok) seznamBlok.hidden = !jeSeznam;
+    // Den pod mřížkou patří mřížce: v pohledu List je celý měsíc
+    // vypsaný po řádcích a jeden vybraný den pod ním by byl týž
+    // seznam podruhé.
+    var denBlok = p(el, 'denSeznam');
+    if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = jeSeznam;
+
+    if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
+    else slozeni(mrizkaHost, mrizka(u));
 
     kresliDen(el, u);
 
     slozeni(p(el, 'kalPripravy'), bokPripravy());
     slozeni(p(el, 'kalTyden'), bokTydne());
-    slozeni(p(el, 'kalLegenda'), legenda());
+    legendaKresbou(p(el, 'kalLegenda'));
   }
 };
 

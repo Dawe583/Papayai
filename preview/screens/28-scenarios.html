@@ -260,6 +260,20 @@
      desky (změřeno na 402 na 874, 64 procent). Automatické okraje si
      berou jen volné místo, takže to stojí nula bodů. */
   .s-scenarios [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
+
+  /* ===== BUDÍK A LEGENDA PRUHŮ, VLNA 15 =====
+     Budík má pevných 120 na 96 bodů, protože rozměr kresby jde z bodů,
+     ne ze šířky obalu (shoda.js měří kresbu na celý bod mezi 402
+     a 1440). V dráze široké 370 na telefonu a 564 na stole by proto
+     stál u levého kraje a vypadal jako useknutý; středění je
+     rozvržení, ne povrch, takže se smí lišit dráhou, ne zařízením. */
+  .s-scenarios [data-p="miraBudik"] { display: flex; justify-content: center; }
+
+  /* Legenda dvou pruhů drží plnou šířku dráhy: je to náhrada za dva
+     ukazatele, které ji taky držely, ne kresba s vlastním rozměrem.
+     Procenta a data stojí vpravo v jednom sloupci, aby se rozdíl délek
+     četl po svislici (vkus T3, tabular-nums nese grafy.css). */
+  .s-scenarios .pruhy .graf-legenda { width: 100%; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ===== BOKY =====
@@ -317,6 +331,27 @@
           </div>
         </div>
 
+        <!-- OBLOUKOVÝ BUDÍK, vlna 15 (bklit
+             packages/ui/src/charts/notch-gauge-shared.ts, @bklitui/ui
+             0.0.0, Visx 4.0.1, motion 12.27, MIT; K2.budik tvar oblouk,
+             40 zoubků).
+
+             PROČ. Měřidlo nad ním nese tři čísla (před, rozdíl, po) a ani
+             jedno z nich neřekne, KDE na dvanáctiměsíčním obzoru ta
+             runway leží: 42 týdnů se čte jako velké číslo, dokud se
+             nevzpomene, že rok je 52. Budík má obzor natvrdo v kresbě,
+             takže se poloha přečte bez počítání, a střed nese týž počet
+             týdnů. Odometr ve středu není a nemá být: P.odometr staví
+             válce číslic z HTML spanů a uvnitř svg by se nevykreslily
+             (kresby.js to má napsané u budíku); protáčení má smysl tam,
+             kde číslo běží, a runway se mění o jednotky týdnů.
+
+             40 zoubků na 270 stupních dělí rok po 1,3 týdne, což je
+             jemnější, než simulace umí (runway počítá po týdnech), takže
+             se z kresby nedá vyčíst víc, než v datech je. Rozměr 120 na
+             96 bodů z data-sirka, tedy stejně na 402 i na 1440. -->
+        <div class="center mt2" data-p="miraBudik" data-sirka="120" data-vyska="96"></div>
+
         <!-- Za obzorem. Dvanáct měsíců je všechno, co simulace vidí,
              takže rozdíl v týdnech tam přestává být údaj. Na místě
              hlavního čísla pak stojí slovo, ne vymyšlená cifra, a to,
@@ -331,29 +366,40 @@
         <!-- Dva pruhy proti témuž obzoru, tedy dvanácti měsícům simulace.
              Rozdíl délek JE hlavní číslo nakreslené. Datum stojí v hlavičce
              pruhu, ne pod číslem v měřidle: patří k té délce, ne k cifře. -->
+        <!-- DVA PRUHY JAKO LEGENDA S PRUHY, vlna 15 (bklit
+             packages/ui/src/charts/legend-progress.tsx a legend.tsx,
+             @bklitui/ui 0.0.0).
+
+             PROČ. Byly to dva samostatné ukazatele, každý s vlastní
+             hlavičkou a vlastním aria-label, tedy čtyři bloky pro dvě
+             čísla téže veličiny. Legenda je jedna součástka o dvou
+             kusech: jméno, datum, procento obzoru a pruh pod tím.
+             Svislý tvar drží kusy pod sebou, takže se procenta srovnají
+             do sloupce a rozdíl délek se čte na jeden pohled.
+
+             PRUH SE HÝBE TRANSFORMEM, ne šířkou: legenda píše podíl do
+             --podil a grafy.css z něj dělá scaleX (vkus P2, P3).
+             Datum zůstává v kusu jako hodnota, tedy tam, kam patří,
+             u té délky, ne pod cifrou v měřidle.
+
+             Kusy dopisuje modul; ve značkách zůstává prázdný hostitel,
+             aby galerie nekreslila dvě návrhové pravdy vedle sebe. -->
         <div class="pruhy mt2" data-p="pruhy">
-          <div class="q-pruh-hlava">
-            <span>Before the scenario</span>
-            <span class="hodnota" data-p="predKdy">until Dec 20</span>
-          </div>
-          <div class="q-pruh pred" role="img" data-p="pruhPred"
-               aria-label="Runway before the scenario, share of twelve months">
-            <i class="dil" style="--hodnota: 37%"></i>
-          </div>
-          <div class="q-pruh-hlava">
-            <span>After the scenario</span>
-            <span class="hodnota" data-p="poKdy">until May 30</span>
-          </div>
-          <div class="q-pruh" role="img" data-p="pruhPo"
-               aria-label="Runway after the scenario, share of twelve months">
-            <i class="dil" style="--hodnota: 81%"></i>
-          </div>
+          <div data-p="pruhyLegenda"></div>
+          <span class="lbl" data-p="predKdy" hidden>until Dec 20</span>
+          <span class="lbl" data-p="poKdy" hidden>until May 30</span>
         </div>
 
         <!-- Dopad v korunách. Štítek, ne věta v odstavci: je to údaj,
              a barva na něm znamená znaménko, nic jiného. -->
         <div class="dopad mt2" data-p="dopad">
-          <span class="q-chip uspech prijel" data-p="dopadStitek">Plus 300,000 Kč within a year</span>
+          <!-- ČÍSLO DOPADU MÁ VLASTNÍ SLOT, vlna 15. P.spocti() (pohyb.js,
+               motion.dev/docs/animate, Motion 12.23) spočte hodnotu před
+               očima jedině tehdy, když je v prvku PRÁVĚ JEDEN číselný
+               list; v jedné slepené větě "Plus 300,000 Kč within a year"
+               žádný takový není a číslo se přepisovalo střihem. Tři
+               sloty z toho dělají jeden list a věta zůstává tatáž. -->
+          <span class="q-chip uspech prijel" data-p="dopadStitek"><span data-p="dopadPred">Plus </span><span class="cislo" data-p="dopadCislo">300,000</span><span data-p="dopadPo"> Kč within a year</span></span>
         </div>
 
         <div class="pod mt2" data-p="reci">

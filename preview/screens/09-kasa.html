@@ -163,6 +163,102 @@
   .s-kasa-rok .q-karta,
   .s-faktura .q-karta,
   .s-faktura .q-toast { flex: none; }
+  /* Táž věta pro rodiny z vlny 15, které kartu nahradily nebo doplnily.
+     Překlop daně je od téhle vlny na místě karty daně, stoh faktur a
+     převod platby leží v boku vedle seznamů; všechny mají overflow
+     hidden nebo pevnou výšku, takže by je svislý flex .stage na
+     telefonu srazil na nulu úplně stejně jako kartu (změřeno u karty
+     limitu DPH: 0 bodů na 402 proti 74 na stole). */
+  .s-kasa .q-preklop,
+  .s-kasa .q-stoh,
+  .s-kasa .q-prevod,
+  .s-kasa-rok .q-preklop,
+  .s-scenarios .q-preklop { flex: none; }
+
+  /* ===== ČELO JAKO JEDEN KUS, vlna 15 =====
+     Změřená vada z přeměření kůže Surface (nález 1, vysoká): bloky ČELA
+     byly na stole samostatné řady mřížky a výšku řady určuje vyšší bok
+     vedle ní, takže mezi počítadlem a řádkem slibu zůstávala díra 194
+     bodů na 1440 i na 1920, ve Dni i v Noci (snímek kasa-stul-den:
+     počítadlo končí y 214, řádek slibu začíná y 405). Obal z nich dělá
+     jeden kus, takže se ta díra nemá kde otevřít UVNITŘ ČELA. Je to týž
+     zásah, jaký už mají Nabídka, Zápis, Hledání a Data.
+
+     DÍRU TO NEODSTRANILO, JEN POSUNULO, a je to změřené: brána mezer
+     hlásí na Cash 189,6 bodu na 1440 i na 1920 proti 194 před zásahem.
+     Zbytek už neleží mezi počítadlem a řádkem slibu (ty jsou od téhle
+     vlny v jednom bloku), ale mezi ČELEM a první řadou boků: výšku té
+     řady určuje bok s prstencem rozpadu vedle ní, který měří přes
+     380 bodů. Zbývá tedy vada mřížky v app.css, ne ve značkách téhle
+     obrazovky, a hlášení agenta ji nese dál.
+
+     ROZPĚTÍ ŘAD SE NEPÍŠE, A JE TO ZMĚŘENÉ. Ostatní obrazovky s obalem
+     mu dávají grid-row: span 3 (Nabídka, Zápis, Hledání, Data), jenže
+     ty mají boky nejvýš čtyři. Cash jich má deset a bok si v app.css
+     bere grid-row: span 99, tedy celou desku, takže každé rozpětí
+     napsané ČELU mu volné dráhy vedle bere:
+
+       span 10   všech deset boků spadlo do jediného sloupce 3,
+                 prostřední dráha od x 668 do 1020 zůstala prázdná
+                 na celou výšku desky
+       span 3    boky se rozložily do tří drah, ale mezi ČELEM
+                 (konec y 280) a první řadou boků v drahách 1 a 2
+                 (začátek y 840) zůstalo 560 bodů prázdna, tedy
+                 skoro třikrát víc než díra, kvůli které se to dělá
+       bez rozpětí   ČELO je jeden kus o vlastní výšce, boky se
+                 skládají hustým tokem přesně jako před zásahem
+                 a díra uvnitř ČELA (194 bodů mezi počítadlem
+                 a řádkem slibu) je pryč
+
+     Obal je proto jen svislý flex bez zásahu do mřížky. Na telefonu je
+     to blok bez vlastního tvaru a nemění se nic. */
+  .s-kasa .celo-tok { display: flex; flex-direction: column; }
+
+  /* Kresby z vlny 15 mají pevnou šířku v bodech (budík 240, prstenec 96,
+     slunce 120), protože je shoda.js měří na bod mezi 402 a 1440.
+     V dráze, která je širší (346 na telefonu, 299 v boku stolu), by
+     stály u levého kraje a vypadaly by jako useknuté; středění je
+     rozvržení, ne povrch, takže se smí lišit dráhou, ne zařízením. */
+  .s-kasa .q-budik-host,
+  .s-kasa [data-p="rozpadPrstenec"],
+  .s-kasa [data-p="klientiSlunce"] {
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* ===== PLOCHA ODTOKU VE SLOŽENÉ KRESBĚ, MÍSTNÍ PŘEBITÍ =====
+     Změřená vada v cizím souboru, obcházená tady, dokud ji nespraví
+     jeho stavitel. grafy.css dává ploše odtoku krytí 0,06
+     (.kresba.slozena .vypln.odtok), jenže o pár set řádek výš má
+     .kresba .vypln animaci graf-plocha-vystoupa s fill mode both,
+     která končí na opacity: 1. Animace přebíjí obyčejnou deklaraci
+     krytí (CSS Animations, kaskáda), takže plocha odtoku dojede na
+     plnou tuš: naměřeno na snímku kasa-rok-tel402-den, odtok 46 984 Kč
+     proti stropu 50 000 vyplnil 94 procent kresby PLNOU ČERNOU a
+     sloupce příjmu v ní zmizely.
+
+     Přebití je nejmenší možné: animace se na TÉHLE jedné třídě vypne
+     a krytí se napíše znovu. Plocha tím nemá příchod, což je správně
+     i tak: je to podklad, ne řada k odečítání (týž důvod, proč ji
+     kresba kreslí pod vším ostatním).
+
+     PATŘÍ TO DO preview/grafy.css, ne sem: buď animace s
+     to { opacity: 0.06 } pro tuhle plochu, nebo krytí přes
+     fill-opacity, které animace nesahá. Žádost je ve zprávě. */
+  .s-kasa-rok .kresba.slozena .vypln.odtok { animation: none; opacity: 0.06; }
+
+  /* Sklenice daně je od vlny 15 uvnitř tlačítka překlopu, tedy span,
+     ne div: bez display: block by z ní inline prvek udělal řádek
+     o výšce písma a 46 bodů výšky by se zahodilo. */
+  .s-kasa .q-preklop .gauge.sklo { display: block; }
+  /* Číslo na líci překlopu drží řez displeje jako každá jiná částka na
+     desce; kokonut.css mu dává jen velikost a váhu. */
+  .s-kasa .q-preklop-cislo {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Hodnoty na rubu stojí ve sloupci vpravo, takže se čtou pod sebou
+     jako v seznamu; tabular-nums je drží na svislici (vkus T3). */
+  .s-kasa .q-preklop-radek .tab { font-variant-numeric: tabular-nums; }
 
   /* Karta, která je zároveň bokem, se na stole vysouvala ze své dráhy
      na obě strany o 16 bodů. Cash tu dvojici značek nese dvakrát, na
@@ -634,6 +730,13 @@
       <!-- Stavový mikropopisek stojí NAD oběma drahami, protože odpovídá
            na otázku "kdy jsem" a ta platí pro obě naráz. Vybírá ho to, že
            za ním teprve přijde hlava s hlavním číslem (app.css). -->
+      <!-- ČELO JAKO JEDEN KUS. Bloky ČELA (datum, volič období s New
+           invoice, počítadlo a řádek slibu) byly na stole samostatné
+           řady mřížky vedle deseti boků a mezi nimi zůstávala díra
+           194 bodů; naměřená čísla stojí u pravidla .celo-tok ve stylu
+           výš. Rozpad plateb zůstává BOKEM vedle počítadla, protože
+           app.css má bok jako JEDEN sloupec. -->
+      <div class="celo-tok">
       <span class="lbl mt3" data-p="datum">Monday, August 4</span>
 
       <!-- PŘEPÍNAČ OBDOBÍ. Hlavní číslo Cash byla vždycky jedna hodnota za
@@ -661,7 +764,17 @@
            kterými k penězům chodí. -->
       <div class="mt2">
         <div class="hstack">
-          <div class="q-segmenty" role="group" aria-label="Period of the main number">
+          <!-- JEZDEC POD SEGMENTY, vlna 15 (Kokonut UI morphic-navbar.tsx
+               1.0.0 a smooth-tab.tsx 1.0.0). Do téhle vlny nesl vybraný
+               segment jen krytí --vybrano a mezi Month a Year se nehýbalo
+               nic: přepnutí období bylo změna dvou atributů bez jediného
+               bodu pohybu. Jezdec je jedna vrstva pod tlačítky, přesouvá
+               se FLIPem přes P.presun (soucastky.js jezdec()), tedy jen
+               transformem, ne left ani width (vkus P2, P3). Bez pohyb.js
+               poloha skočí a skupina jede dál. -->
+          <div class="q-segmenty" role="group" data-jezdec
+               aria-label="Period of the main number">
+            <i class="q-segmenty-jezdec" aria-hidden="true"></i>
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
           </div>
@@ -683,6 +796,43 @@
           <span class="lbl">Kč</span>
         </div>
       </div>
+
+      <!-- TADY STÁVALA RYTÁ ČÁRA PŘES OBĚ DRÁHY a odešla 20. srpna.
+           Dělila počítadlo s rozpadem od zbytku desky, jenže rozpad má od
+           téhle chvíle vlastní kartu a hranici kreslí ta. Doktrína dělí
+           v pořadí mezera, linka, plocha (docs/03-design.md, Dělicí
+           linky), tedy jedním prostředkem, ne třemi naráz.
+
+           Je to zároveň polovina těch 89 bodů, o které se deska musela
+           zkrátit, aby se spodní ryté cesty vešly na telefon nad ohyb;
+           druhou polovinou je hlava karty rozpadu, viz komentář výš. -->
+
+      <!-- Kontrolka z Panelu. Drží jednu věc, tu nejstarší, a když nehoří
+           nic, zhasne a řádek to napíše. Prázdná kontrolka je stav, ne
+           chyba: znamená uklizeno.
+
+           Je to řádek seznamu, ne dvojice ve vodorovném stohu, a je to
+           oprava změřené vady: na Panelu to byl .hstack o výšce 20 bodů,
+           přitom se do něj ťukalo a vedl na obrazovku toho, co hoří.
+           Jednoúrovňový řádek má 44 bodů, tedy přesně minimální cíl
+           dotyku z doktríny, a s ním i vrstvu stavu pod textem. -->
+      <div class="list horici mt2">
+        <div class="row" data-p="horiRadek">
+          <span class="k">
+            <i class="lamp" data-p="lampa"></i>
+            <span data-p="hori">Invoice 002 overdue</span>
+          </span>
+        </div>
+      </div>
+      </div>
+      <!-- Konec ČELA. Rozpad plateb stojí ve značkách AŽ ZA řádkem
+           slibu, ne před ním: řádek slibu je poslední kus ČELA a musí
+           ležet uvnitř .celo-tok, jinak by na stole založil vlastní
+           řadu mřížky a díra, kvůli které obal vznikl, by se vrátila
+           o kus níž. Na telefonu tím rozpad klesl o jednu 44bodovou
+           řádku pod počítadlo; na stole se nezměnilo nic, protože
+           tam ho mřížka staví do dráhy BOKU vedle počítadla bez ohledu
+           na pořadí ve značkách. -->
 
       <!-- BOK, první díl. Stojí ve značkách hned za hlavou schválně,
            i když doktrína chce pořadí hlava, ČELO, BOK: v tomhle kusu
@@ -714,7 +864,28 @@
              stav, ale fáze. Slovo zůstává, takže se to čte i bez barev. -->
         <div class="q-karta mt3">
           <div class="q-karta-telo">
-            <div class="list tight rozpad" data-p="rozpad">
+            <!-- PRSTENEC NAD ROZPADEM, vlna 15 (bklit
+                 packages/ui/src/charts/donut-chart.tsx a
+                 pie-active-shape.tsx, @bklitui/ui 0.0.0; K.prstenec
+                 povýšený o vysunutí dílu a střed, kresba.js).
+
+                 PROČ. Čtyři řádky říkají čtyři čísla, ale ne poměr mezi
+                 nimi, a přitom otázka "kolik z toho už mám na účtě"
+                 je poměr, ne částka. Změřeno na návrhových datech:
+                 20 000 zaplaceno proti 30 000 k faktuře a 10 000 po
+                 splatnosti se ze čtyř řádků čte jako tři podobná čísla,
+                 z prstence jako 33 procent proti 50 a 17.
+
+                 Prstenec je 96 na 96 bodů na obou zařízeních (K.prstenec
+                 čte data-sirka, ne šířku obalu), takže bok BOKU o 270
+                 bodech se nezvětší a shoda.js měří stejnou kresbu na
+                 telefonu i na stole. Střed nese součet; při najetí na
+                 díl se díl vysune o 10 bodů uvnitř okraje 12, ostatní
+                 ztlumí na 0,4 a střed přepíše hodnotu najetého dílu.
+                 Řádky pod ním zůstávají: jsou to čísla, ne legenda,
+                 a bez nich by se z prstence nedala přečíst ani koruna. -->
+            <div class="center" data-p="rozpadPrstenec" data-sirka="96" data-vyska="96"></div>
+            <div class="list tight rozpad mt2" data-p="rozpad">
               <div class="row">
                 <span class="k"><span class="q-chip mala uspech">Paid</span></span>
                 <span class="v" data-p="zaplaceno">20,000</span>
@@ -761,34 +932,6 @@
         </div>
       </div>
 
-      <!-- TADY STÁVALA RYTÁ ČÁRA PŘES OBĚ DRÁHY a odešla 20. srpna.
-           Dělila počítadlo s rozpadem od zbytku desky, jenže rozpad má od
-           téhle chvíle vlastní kartu a hranici kreslí ta. Doktrína dělí
-           v pořadí mezera, linka, plocha (docs/03-design.md, Dělicí
-           linky), tedy jedním prostředkem, ne třemi naráz.
-
-           Je to zároveň polovina těch 89 bodů, o které se deska musela
-           zkrátit, aby se spodní ryté cesty vešly na telefon nad ohyb;
-           druhou polovinou je hlava karty rozpadu, viz komentář výš. -->
-
-      <!-- Kontrolka z Panelu. Drží jednu věc, tu nejstarší, a když nehoří
-           nic, zhasne a řádek to napíše. Prázdná kontrolka je stav, ne
-           chyba: znamená uklizeno.
-
-           Je to řádek seznamu, ne dvojice ve vodorovném stohu, a je to
-           oprava změřené vady: na Panelu to byl .hstack o výšce 20 bodů,
-           přitom se do něj ťukalo a vedl na obrazovku toho, co hoří.
-           Jednoúrovňový řádek má 44 bodů, tedy přesně minimální cíl
-           dotyku z doktríny, a s ním i vrstvu stavu pod textem. -->
-      <div class="list horici mt2">
-        <div class="row" data-p="horiRadek">
-          <span class="k">
-            <i class="lamp" data-p="lampa"></i>
-            <span data-p="hori">Invoice 002 overdue</span>
-          </span>
-        </div>
-      </div>
-
       <!-- LIMIT DPH JE POMĚR, TAK HO KRESLÍ PRUHOVÝ UKAZATEL.
            .q-pruh je MUI LinearProgress z knihovny, čtyři body výšky.
            Hodnota v hlavičce ukazatele není obrat, ale KOLIK ZBÝVÁ:
@@ -819,11 +962,34 @@
             <span>VAT, this year</span>
             <span class="hodnota" data-p="dphZbyva">1,500,000 Kč left</span>
           </div>
-          <div class="q-pruh" data-p="dphPasek" role="progressbar"
+          <!-- LIMIT DPH JAKO ZOUBKOVÝ BUDÍK, vlna 15
+               (bklit packages/ui/src/charts/notch-gauge-shared.ts,
+               @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT;
+               K2.budik tvar linearni, 72 zoubků).
+
+               PROČ ZOUBKY MÍSTO SOUVISLÉ HLADINY. Souvislý pruh o čtyřech
+               bodech výšky umí říct jen "asi čtvrtina": změřeno na 402,
+               dráha měří 370 bodů a jeden bod je 0,27 procenta limitu,
+               tedy 5 405 Kč, které oko nepřečte. Sedmdesát dva zoubků dělí
+               týž dva miliony po 27 778 Kč a dají se spočítat očima jako
+               dílky na stupnici. Výška roste ze 4 na 24 bodů, tedy o 20;
+               karta tím na 402 povyroste ze 132 na 152 bodů, což je pod
+               krokem s3 a deska se o ohyb nezlomí (měřeno níž ve zprávě).
+
+               HOSTITEL NESE ROLI, NE SVG. K2.budik kreslí svg s role="img";
+               poměr k limitu je průběh, takže roli progressbar a trojici
+               hodnot drží obal, který zůstává v DOM i po překreslení
+               kresby. Uvnitř leží dnešní .q-pruh jako ZÁLOHA: bez
+               kresby.js (jiný soubor, jiné kolo) se nakreslí a modul do
+               něj píše jako dosud. -->
+          <div class="q-budik-host" data-p="dphPasek" role="progressbar"
+               data-sirka="240" data-vyska="24"
                aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
                aria-valuetext="500,000 of 2,000,000 Kč, 25 percent of the threshold"
                aria-label="Turnover against the VAT registration threshold">
-            <i class="dil" data-p="dphHladina" style="--hodnota: 25.00%"></i>
+            <div class="q-pruh" data-p="dphZaloha">
+              <i class="dil" data-p="dphHladina" style="--hodnota: 25.00%"></i>
+            </div>
           </div>
           <div class="pod mt1" data-p="dphCislo">500,000 of 2,000,000 Kč, 25 percent of the threshold.</div>
 
@@ -856,21 +1022,64 @@
            takovou součástku nemají. Pruh by z dvojice udělal jedno číslo.
            Táž značka .deska-bok jako u karty limitu: na dráhu ČELA už se
            nevejde, když má deska na 1920 pět drah a každá má mít obsah. -->
-      <div class="q-karta mt3 deska-bok">
-        <div class="q-karta-telo">
-          <div class="hstack">
-            <div class="gauge sklo" data-p="danSklo" role="img"
-                 aria-label="The share of monthly income that does not stay: tax in full ink, operating cost hatched">
-              <i class="hladina" data-p="danHladina" style="height:30%"></i>
-              <i class="hladina provoz" data-p="danProvoz" style="height:23%;bottom:30%"></i>
-            </div>
-            <div class="grow">
-              <span class="lbl" data-p="danNazev">Flat tax</span>
-              <div class="txt tab" data-p="dan">9,984 Kč</div>
-              <div class="pod" data-p="danRezim">Fixed amount, operating cost 7,000 Kč</div>
-            </div>
-          </div>
-        </div>
+      <!-- KARTA DANĚ SE PŘEKLÁPÍ, vlna 15 (Kokonut UI card-flip.tsx 1.0.0).
+
+           PROČ. Karta nesla čtyři údaje na jedné straně: sklenici, jméno
+           režimu, částku a větu "Fixed amount, operating cost 7,000 Kč",
+           ve které stály slepené dva různé údaje. Změřeno na 402 v dráze
+           BOKU 270: věta se lámala do dvou řádek po 12 bodech a karta
+           měřila 99,1 bodu. Překlop nechá vpředu jediné číslo, kvůli
+           kterému se na kartu člověk dívá (9 984 Kč), a rozpis dá na
+           rub: pevná částka, provozní náklad, sazba, tedy tři řádky
+           s vlastním sloupcem hodnot místo jedné slepené věty.
+
+           OTÁČÍ SE ŤUKNUTÍM, NE NAJETÍM: na telefonu najetí není a půl
+           appky by rub nikdy nevidělo. Rotace 375 ms --ease, perspective
+           2000 drží kokonut.css; řádky rubu přijíždějí po 32 ms
+           (--i sází kokonut.js).
+
+           BEZ .q-karta NAVÍC. Obě strany překlopu už kartou jsou
+           (kokonut.css .q-preklop-predek a -zadek nesou --sk-1 s vlasovou
+           linkou), takže obal .q-karta by byl karta v kartě, což vkus
+           zakazuje (V3). Zbývá holá dráha .deska-bok. -->
+      <div class="mt3 deska-bok">
+        <button class="q-preklop" type="button" aria-pressed="false" data-preklop
+                aria-label="Tax and operating cost, tap to turn the card">
+          <span class="q-preklop-telo">
+            <span class="q-preklop-predek">
+              <span class="hstack">
+                <span class="gauge sklo" data-p="danSklo" aria-hidden="true">
+                  <i class="hladina" data-p="danHladina" style="height:30%"></i>
+                  <i class="hladina provoz" data-p="danProvoz" style="height:23%;bottom:30%"></i>
+                </span>
+                <span class="grow">
+                  <span class="lbl" data-p="danNazev">Flat tax</span>
+                  <span class="q-preklop-cislo tab" data-p="dan">9,984 Kč</span>
+                  <span class="q-stoh-pod">Tap to turn</span>
+                </span>
+              </span>
+            </span>
+            <span class="q-preklop-zadek">
+              <span class="q-preklop-titulek" data-p="danNazevRub">Flat tax</span>
+              <span class="q-preklop-radek"><span>Amount</span><span class="tab" data-p="danRubCastka">9,984 Kč</span></span>
+              <span class="q-preklop-radek"><span>Operating cost</span><span class="tab" data-p="danRubProvoz">7,000 Kč</span></span>
+              <span class="q-preklop-radek"><span>Mode</span><span data-p="danRubRezim">Fixed amount</span></span>
+              <!-- PATA RUBU JE KRÁTKÁ VĚTA, NE ROZPIS, a je to změřená
+                   oprava. Do prvního běhu tu stálo "Fixed amount,
+                   operating cost 7,000 Kč", tedy táž slepená věta, jakou
+                   nesla stará karta; v dráze BOKU se zalomila do dvou
+                   řádek a brána check.js ji nahlásila jako mačkání
+                   textu: řádek 1,33 násobku písma proti laťce 1,35
+                   (span.q-stoh-pod, ve skle i naplocho, T6 12 bodů
+                   s prokladem 16). Obě čísla z ní stojí o řádek výš ve
+                   vlastním sloupci, takže věta nic nenesla; zbývá po ní
+                   to jediné, co v řádcích není, totiž že obojí z měsíce
+                   ODEJDE. Krátká věta se na 270 bodech vejde na jednu
+                   řádku a proklad se pak neměří. -->
+              <span class="q-preklop-pata"><span class="q-stoh-pod">Both leave this month</span></span>
+            </span>
+          </span>
+        </button>
       </div>
 
       <!-- BOK, TŘETÍ DÍL: provozní náklady. Přibyl 21. srpna a je to
@@ -963,6 +1172,21 @@
            zmizí celý, protože prázdná skupina je výplň, ne údaj. -->
       <div class="deska-bok mt3" data-p="bokKlienti">
         <span class="lbl">Paid · by client</span>
+        <!-- SLUNCE NAD ŘÁDKY, vlna 15 (bklit
+             packages/ui/src/charts/sunburst-chart.tsx, @bklitui/ui 0.0.0,
+             d3-shape, MIT; K2.slunce).
+
+             PROČ DVĚ ÚROVNĚ. Řádky pod sluncem sdružují platby po
+             KLIENTOVI, protože dvě zakázky jednoho klienta jsou jeden
+             zdroj peněz. Tím se ale ztratí, která zakázka to byla, a to
+             je přesně otázka, která přijde druhá. Slunce nese obojí:
+             vnitřní prstenec klienty, vnější zakázky, a ťuknutím se
+             vrtá dovnitř (0,375 s --ease), střed je tlačítko návratu.
+
+             120 na 120 bodů z data-sirka, tedy stejně na 402 i na 1440.
+             Popisek se kreslí jen na dílech širších než 24 bodů, takže
+             se jména nepřekrývají; celý rozpis stojí v řádcích pod ním. -->
+        <div class="center mt2" data-p="klientiSlunce" data-sirka="120" data-vyska="120"></div>
         <div class="list tight mt2" data-p="klientiRozpad">
           <div class="row"><span class="k">Client A</span><span class="v tab">20,000</span></div>
           <div class="row"><span class="k">Client C</span><span class="v tab">10,000</span></div>
@@ -993,6 +1217,31 @@
            vpravo, stejně jako ve všech řádcích appky. -->
       <div class="deska-bok mt3" data-p="bokPosledni">
         <span class="lbl">Last · payments</span>
+        <!-- PŘEVOD PO ZAÚČTOVÁNÍ, vlna 15 (Kokonut UI
+             currency-transfer.tsx 1.0.0).
+
+             PROČ. Odškrtnutí Paid v boku lhůt měnilo tři čísla na desce
+             naráz (klapky, rozpad, poslední platby) a nikde neřeklo, co
+             se právě stalo: peníze ze zakázky dorazily na účet. Převod
+             to ukáže jako úkon se dvěma bloky, From zakázka a částka, To
+             účet a číslo faktury, a prstencem, který se po zaúčtování
+             otočí do fajfky (pathLength 0,4 s). Bloky jsou studny
+             (--sk-v), ne karty, takže v boku nevzniká karta v kartě (V3).
+
+             V klidu je schovaný. Kreslí ho modul po D.zaplat a sám ho po
+             čtyřech vteřinách sundá, stejně jako oznámení na Podkladu. -->
+        <div class="q-prevod mt2" data-p="platbaPrevod" data-prevod data-stav="bezi" hidden>
+          <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+            <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+          </div>
+          <h3 class="q-prevod-titulek">Posting the payment</h3>
+          <span class="q-prevod-id"></span>
+          <div class="q-prevod-bloky">
+            <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+            <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+          </div>
+          <span class="q-prevod-kurz" data-p="platbaPrevodPod">The money is on the account now.</span>
+        </div>
         <div class="list tight mt2" data-p="posledniPlatby">
           <div class="row"><span class="k">Invoice 002<span class="muted"> · Jul 28</span></span><span class="v tab">15,000</span></div>
           <div class="row"><span class="k">Invoice 001<span class="muted"> · Jun 30</span></span><span class="v tab">20,000</span></div>
@@ -1037,6 +1286,23 @@
           <span class="lbl">All &middot; invoices</span>
           <span class="lbl cislo" data-p="vsePlatbyPocet">2</span>
         </div>
+        <!-- STOH POSLEDNÍCH ČTYŘ FAKTUR, vlna 15 (Kokonut UI
+             card-stack.tsx 1.1.0).
+
+             PROČ NAD SEZNAMEM. Bok vypisuje VŠECHNY faktury a je
+             nezkrácený schválně (viz komentář výš), takže na návrhových
+             datech měří na 402 přes 300 bodů a první čtyři řádky, tedy
+             ty, kvůli kterým se sem obvykle chodí, se v něm ztratí.
+             Stoh je vytáhne dopředu: složený zabere výšku jedné karty
+             (změřeno 96 bodů plus 12 na přesah), ťuknutím se rozloží.
+
+             ROZLOŽENÍ SE PŘESKLÁDÁ, POČET NE. Na ploše pod 480 body
+             svisle s překryvem 40, nad ní do stran (karta 240, překryv
+             180). Karet jsou čtyři v obou případech, takže shoda.js
+             napočítá na telefonu i na stole totéž; mění se rozvržení,
+             ne tvar ani počet. Řádky dopisuje modul. -->
+        <button class="q-stoh mt2" type="button" aria-expanded="false" data-stoh
+                data-p="vsePlatbyStoh" hidden aria-label="Last four invoices, tap to spread"></button>
         <div class="list tight mt2" data-p="vsePlatby">
           <div class="row vyber">
             <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"

@@ -111,7 +111,16 @@
            neurčitý tvar, procenta by lhala přesněji než prázdno. -->
       <div data-p="nacti" hidden>
         <div class="mt2"></div>
-        <div class="q-kostra radek"></div>
+        <!-- Popisek čekání nad kostrou (Kokonut UI text-shimmer.tsx 1.0.0,
+             rodina q-trpyt z preview/kokonut.css). Kostra sama říká, KDE
+             obsah bude, ale ne PROČ tam ještě není; nad frontou padesáti
+             firem se čeká na cizí projekt přes REST a to je jediná věc,
+             která tu chvíli trvá. Přechod v textu jde --ink na --ink-3
+             a zpět, tedy nikdy pod --ink-3 (check.js měří nejtmavší bod,
+             ve Dni Surface 6,2:1 na --sk-zem). Trpyt stojí jen vedle
+             kostry a odchází s ní: modul schová celý obal data-p=nacti. -->
+        <b class="q-trpyt">Loading leads</b>
+        <div class="q-kostra radek mt1"></div>
         <div class="q-kostra radek"></div>
         <div class="q-kostra radek"></div>
       </div>
@@ -130,12 +139,25 @@
         <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
              Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
              a mezera, žádná tuš navíc (etalon.css, .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true"> _____
+        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |
 |_____|
    ||
    ||</pre>
+        <!-- DVĚ KRESBY, DVA RŮZNÉ PRÁZDNÉ STAVY, VŽDY JEN JEDNA VIDĚT.
+             Zásuvka nahoře mluví o NEPŘIPOJENO; jakmile spojení stojí
+             a fronta je prostě prázdná, zásuvka lže. Druhá kresba je
+             q-prazdno-kresba (Kokonut UI, dvanáct sinusových cest,
+             preview/kokonut.js prazdnoKresba), tichá čára v --ink 0,08,
+             která neříká nic než "tady nic není". Přepíná je
+             96-lautomation.js podle spojeni(); dvě kresby naráz by byly
+             dva výklady jednoho stavu (vkus H4). Šířka 240 bodů je
+             v atributu, ne z obalu: shoda.js měří na bod. -->
+        <span data-p="prazdnoKresba" hidden>
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
+        </span>
         <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
         <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
         <div class="center mt3">

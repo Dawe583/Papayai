@@ -355,7 +355,22 @@
               Without a balance it is a chart, not an answer.
             </div>
             <div class="mt3">
-              <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
+              <!-- POSUVNÝ NÁPIS, vlna 15 (Kokonut UI slide-text-button.tsx
+                   1.0.0). Tlačítko odchází z Runwaye na Nastavení a do
+                   téhle vlny to na něm napsané nebylo: člověk ťukl na
+                   "Add account balance" a ocitl se na cizí obrazovce.
+                   Druhý nápis stojí v DOM od začátku a slot má šířku
+                   podle DELŠÍHO z obou ("Opens Settings" 106 bodů proti
+                   "Add account balance" 143), takže se tlačítko při
+                   najetí nezmění o bod (vkus H3). Přejezd 250 ms --ease
+                   jen pod hover:hover; na dotyku se nic nemění a nápis
+                   zůstává ten první. -->
+              <button class="q-btn plny akcent posuv" type="button" data-go="nastaveni">
+                <span class="q-btn-posuv">
+                  <span>Add account balance</span>
+                  <span aria-hidden="true">Opens Settings</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -420,6 +435,18 @@
           <span class="lbl">What is coming</span>
           <span class="lbl" data-p="pocet">9 items</span>
         </div>
+
+        <!-- TRYCHTÝŘ FÁZÍ NAD SEZNAMEM, vlna 15 (bklit funnel-chart.tsx,
+             @bklitui/ui 0.0.0). Seznam vypisuje osm položek a devátý
+             řádek shrne zbytek roku; z osmi řádků se nedá přečíst, kde
+             pipeline vázne. Trychtýř to řekne tvarem: čtyři fáze podle
+             váhy (10, 25, 40 a 100 procent z VAHY_VYCHOZI v data.js),
+             hrubá částka v každé, procento u jména.
+
+             240 na 96 bodů z data-sirka, tedy stejně na telefonu i na
+             stole. Vážená čísla zůstávají v seznamu pod ním: trychtýř
+             je tvar, seznam jsou hodnoty. -->
+        <div class="center mt2" data-p="faze" data-sirka="240" data-vyska="96"></div>
 
         <div class="q-seznam" data-p="pipeline">
           <button class="q-polozka klik" data-go="zakazka" data-id="z001">

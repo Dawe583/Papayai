@@ -89,12 +89,31 @@
           <div class="q-kostra text vlna" style="width: 30%"></div>
         </div>
         <div class="q-kostra text vlna mt2" style="width: 60%"></div>
+
         <div class="rule bleed mt3"></div>
         <div class="q-kostra obdelnik vlna mt3" style="width: 100%; height: 88px"></div>
         <div class="center mt3">
           <div class="q-kostra obdelnik vlna" style="width: 110px; height: 110px"></div>
         </div>
       </div>
+
+      <!-- MYSLÍCÍ TEXT VEDLE KOSTRY, vlna 15 (Kokonut UI
+           ai-text-loading.tsx 1.0.0).
+
+           PROČ VEDLE, A NE UVNITŘ. Blok kostry je pro odečítač celý
+           schovaný (aria-hidden), protože kostra je kresba bez obsahu;
+           věta o čekání by v něm oněměla. Stojí proto vedle něj a nese
+           aria-live, takže ji odečítač přečte, jakmile se ukáže.
+
+           Kostra drží TVAR toho, co přijde, ale mlčí o tom, PROČ se
+           čeká, a čeká se tu na databázi, ne na prohlížeč: mezi ťuknutím
+           na Issue a hotovou fakturou leží jediné skutečné čekání na síť
+           v celém modulu. Věty se střídají po 1,5 s. Tuš nejde pod
+           --ink-3 (Den Surface 0,66, tedy 6,2:1 na --sk-zem), protože
+           přechod v textu měří check.js proti nejtmavšímu bodu. -->
+      <span class="q-mysli mt3" data-p="cekamMysli" hidden aria-live="polite"
+            data-mysli='["Composing the invoice","Asking the database for a number","Almost there"]'
+            data-interval="1500">Composing the invoice</span>
 
       <div data-p="telo">
 
@@ -114,6 +133,44 @@
         <div class="hstack mt2">
           <span class="q-chip mala" data-p="stav" hidden>Waiting</span>
           <span class="lbl" data-p="pod">Job 001, handover</span>
+        </div>
+
+        <!-- LIŠTA NÁSTROJŮ, vlna 15 (Kokonut UI toolbar.tsx 1.0.0).
+
+             PROČ. Podklad se nejčastěji nekopíruje ani netiskne z appky,
+             ale ven: do mailu, do PDF, na papír. Do téhle vlny na to
+             plocha neměla jediný ovladač a jediné tlačítko na ní bylo
+             Issue, tedy nevratný úkon. Lišta dá třem vývozům jedno
+             místo nahoře, kde se čtou hned za jménem klienta.
+
+             ČTVRTÝ KUS JE PŘEPÍNAČ, NE ÚKON. Lock zamyká podklad proti
+             vystavení: dokud je On, tlačítko Issue úkon odmítne. Je to
+             pojistka proti ťuknutí do jediného nevratného tlačítka na
+             ploše, ne ozdoba, a proto má dva nápisy v DOM (Off a On),
+             takže se šířka lišty při přepnutí nezmění (vkus H3).
+
+             Vybraný kus nese popisek vždycky, ostatní jen ikonu; sousedé
+             se posouvají FLIPem přes P.presun. Na telefonu je popisek
+             jen u vybraného, cíl dotyku 44 bodů drží kokonut.css. -->
+        <div class="q-nastroje mt2" role="toolbar" data-nastroje data-putovni="vodorovne"
+             data-p="nastroje" aria-label="Invoice draft tools">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="kopiruj">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg>
+            <span class="q-nastroje-popisek">Copy</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+            <span class="q-nastroje-popisek">PDF</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="tisk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 9V4h10v5"/><path d="M5 9h14v7H5z"/><path d="M7 16h10v4H7z"/></svg>
+            <span class="q-nastroje-popisek">Print</span>
+          </button>
+          <button class="q-nastroje-prepinac" type="button" aria-pressed="false" data-nastroj="zamek"
+                  aria-label="Lock the draft against issuing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+            <span>Off</span><span>On</span>
+          </button>
         </div>
 
         <div class="rule bleed mt3"></div>
@@ -149,7 +206,23 @@
             <div class="qr" data-p="qr" role="img" aria-label="QR payment"></div>
             <span class="lbl center mt1" data-p="splatnost">Due August 19, in 14 days</span>
           </div>
+          <!-- ŘADA SDÍLENÍ V PATĚ, vlna 15 (Kokonut UI social-button.tsx
+               1.0.0). QR kód nad ní je to, co se posílá klientovi, takže
+               patří k němu, ne do lišty nahoře: lišta vyváží PODKLAD
+               (kopie, PDF, tisk), řada sdílí PLATBU. Složená zabere
+               šířku jednoho tlačítka Share; rozložená n krát 40 bodů,
+               tedy 120 pro tři kusy, a odkrývá se clipem skokem, ne
+               přechodem šířky (vkus P2). S myší najetím, prstem
+               ťuknutím. -->
           <div class="q-karta-pata vpravo">
+            <div class="q-sdileni" data-sdileni data-p="sdileni" aria-expanded="false">
+              <button class="q-sdileni-hlavni q-btn obrys" type="button">Share</button>
+              <div class="q-sdileni-rada">
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejKopii" aria-label="Copy the payment details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejPdf" aria-label="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejMail" aria-label="Send by e-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></button>
+              </div>
+            </div>
             <button class="q-btn tichy" type="button" data-akce="nova">New invoice</button>
             <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
           </div>
@@ -232,6 +305,33 @@
            by potvrzení nedoručilo. Odchod je rychlejší než příchod,
            protože přečtené oznámení nemá co dojíždět (pohyb.css, oddíl
            Pohyb součástek knihovny). -->
+      <!-- PŘEVOD PO VYSTAVENÍ, vlna 15 (Kokonut UI currency-transfer.tsx
+           1.0.0).
+
+           PROČ PŘED OZNÁMENÍM. Vystavení faktury je jediný nevratný úkon
+           na téhle ploše a do vlny 15 ho potvrzoval jeden řádek textu,
+           který se za čtyři vteřiny sundal. Převod ukáže, CO se pohnulo:
+           From zakázka a částka, To klient a číslo dokladu (2026/089),
+           prstenec se po dopsání do databáze otočí do fajfky. Teprve za
+           ním přijde oznámení, tedy věta se součtem; obojí naráz by
+           potvrzovalo dvakrát, tak se toast pouští až po dojezdu
+           prstence (375 ms otočka plus 400 ms fajfka).
+
+           Bloky jsou studny (--sk-v), ne karty, takže ani na ploše
+           nevzniká karta v kartě (vkus V3). -->
+      <div class="q-prevod mt3" data-p="prevod" data-prevod data-stav="bezi" hidden>
+        <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+          <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+        </div>
+        <h3 class="q-prevod-titulek">Issuing the invoice</h3>
+        <span class="q-prevod-id"></span>
+        <div class="q-prevod-bloky">
+          <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+          <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+        </div>
+        <span class="q-prevod-kurz" data-p="prevodPod">Due in 14 days.</span>
+      </div>
+
       <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
       <div class="prazdno" data-p="prazdno" hidden>

@@ -87,7 +87,20 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+    /* Pole teček leží pod uvítáním, tedy si uvítání musí být hostitelem
+       (q-tecky je position: absolute, inset 0) a mít vlastní vrstvení,
+       aby tečky nešly nad obsah. Značka, nadpis a věta stojí nad nimi. */
+    position: relative;
+    isolation: isolate;
   }
+  .s-uvod .uvitani > :not(.q-tecky) { position: relative; z-index: 1; }
+  /* Slovo ve střídači se sází doleva, ne na střed. Okno má pevnou šířku
+     nejdelšího slova (naměřeno 188 bodů pro "keeps promises" v T2), a se
+     zděděným text-align: center z uvítání stálo krátké "Papayai"
+     uprostřed toho okna, tedy o polovinu rozdílu obou šířek dál od své
+     tečky; s left je od ní 8 bodů, tedy krok s1. Cena je prázdno vpravo za krátkým slovem,
+     které se ale nikam neposune, a o to při pevné šířce jde (vkus H3). */
+  .s-uvod .uvitani .q-stridac-slovo { text-align: left; }
   .s-uvod .uvitani .title { margin-bottom: 0; }
   .s-uvod .uvitani .txt { max-width: 30ch; }
 
@@ -113,9 +126,37 @@
 
     <div class="stage">
 
-      <div class="uvitani mt4">
+      <!-- UVÍTÁNÍ, druhá vlna. Dvě rodiny z Kokonut UI:
+
+           POLE TEČEK (.q-tecky, mouse-effect-card.tsx) leží pod
+           uvítáním jako podklad. Hustota je NULOVÁ pod značkou, nadpisem
+           a větou (data-tecky-vynech), protože preview/check.js hledá
+           nejtmavší bod pod textem a tečka pod písmenem by ho posunula;
+           odtlačování jede jen pod hover:hover a pointer:fine, na dotyku
+           by se zaseklo na posledním doteku. Krok 16 bodů, tečka 2 body,
+           krytí 0,3 az 0,5 ve skle a 0,25 v Surface (kokonut.css).
+
+           STŘÍDAČ SLOV (.q-stridac, dynamic-text.tsx 1.0.0) v nadpisu.
+           První obrazovka má říct, co přístroj dělá, a do téhle vlny to
+           říkala jedna věta pod jménem. Slova projedou JEDNOU a zastaví
+           na Papayai (P1: smyčka bez sdělení se nezavádí), 900 ms na
+           slovo, tedy 3,6 s na celou řadu; je to příchod obsahu, ne
+           animace se stropem. Okno má pevnou šířku podle nejdelšího
+           slova, aby nadpisem nehýbalo (vkus H3). Naměřeno na 402 nad
+           sestavenou appkou: okno 188 bodů (nejdelší je "keeps
+           promises" v T2, tedy 24 bodech), s tečkou 8 a mezerou 8
+           celkem 204, tedy do ČELA 370 se vejde s rezervou 166.
+           Statický opis nese poslední slovo, tedy to, na kterém se
+           zastaví: galerie ukazuje klidový stav. -->
+      <div class="uvitani mt4" data-tecky-vynech=".znak, .title, .txt">
+        <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
         <i class="znak"></i>
-        <div class="title mt3">Papayai</div>
+        <div class="title mt3">
+          <span class="q-stridac" data-stridac='["invoices","keeps promises","counts runway","Papayai"]' data-interval="900">
+            <i class="q-stridac-tecka" aria-hidden="true"></i>
+            <span class="q-stridac-okno"><span class="q-stridac-slovo">Papayai</span></span>
+          </span>
+        </div>
         <div class="txt dim mt2">Jobs, money and runway for the whole team, in one shared place.</div>
       </div>
 
@@ -214,12 +255,56 @@
            je duchové tlačítko vedle plného, protože Spustit přístroj
            zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
            odsud, kdo ho nemá, dočte se aspoň proč. -->
+      <!-- KDO JSI, druhá vlna (Kokonut UI avatar-picker.tsx 2.0.0,
+           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba).
+
+           Do téhle vlny se první spuštění na člověka neptalo vůbec:
+           u přístroje seděl David, protože tak to stálo ve výchozích
+           datech, a kdo to chtěl srovnat, musel do Nastavení, otevřít
+           harmoniku People a přepnout rádio. Přitom je to druhá otázka
+           průvodce hned po číslech.
+
+           Tři náhledy, ne čtyři: tým má tři lidi (data.js,
+           vychoziLide). Jeviště je 96 bodů, ne 160 z předlohy, protože
+           na stole leží obrazovka v ČELE vedle boků a 160 by z dráhy
+           270 udělalo skoro polovinu (plán vlny, oddíl API). Prstenec
+           vybraného náhledu je outline 2 body, ne stín: elevace.js
+           počítá recepty stínů a nový by v Surface spadl přes strop.
+
+           Jméno do 20 znaků s počítadlem: delší se do řádku boku
+           nevejde a v seznamu lidí by přeteklo. Volbu i jméno zapisuje
+           50-system.js na událost q-podobizna, tedy až při odeslání,
+           ne při každém ťuknutí; formulář odesílá tlačítko Start the
+           device o kus níž, takže na desce nepřibývá druhý předmět
+           (03-design.md: vystouplý předmět smí být na desce jeden). -->
+      <span class="lbl mt3">Who are you</span>
+      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="D">
+        <div class="q-podobizna-volba-jeviste">
+          <span class="q-avatar velka" data-podobizna="D">D</span>
+        </div>
+        <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
+          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="M" aria-label="Max">M</button>
+          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="D" aria-label="David">D</button>
+          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="O" aria-label="Oliver">O</button>
+        </div>
+        <label class="q-pole">
+          <input class="q-pole-vstup" maxlength="20" name="jmeno" value="David" aria-label="Your name">
+          <span class="q-podobizna-volba-pocet">0/20</span>
+        </label>
+      </form>
+
       <span class="lbl mt3">Where the work is kept</span>
       <div class="txt dim mt1">In the team's database, and everyone on the
         team sees it. Nothing stays on this device, so sign in first.</div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="zacni">Start the device</button>
+        <!-- POSUVNÝ NÁPIS, druhá vlna (Kokonut UI slide-text-button,
+             přeneseno do knihovna.css jako q-btn.posuv). Oba nápisy
+             stojí v DOM a slot má šířku podle delšího, takže se při
+             najetí nehne rozvržení (vkus H3); přejezd 250 ms jen pod
+             hover:hover, na dotyku se nic nemění. Druhý nápis říká,
+             co se stane: účet se nezakládá, přístroj se spustí hned. -->
+        <button class="q-btn plny akcent posuv" type="submit" form="uvod-kdo" data-akce="zacni"><span class="q-btn-posuv"><span>Start the device</span><span aria-hidden="true">No account, right away</span></span></button>
         <button class="q-btn holy" type="button" data-go="prihlaseni">Sign in</button>
       </div>
 

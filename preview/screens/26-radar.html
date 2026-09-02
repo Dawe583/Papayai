@@ -589,6 +589,15 @@
 
           <!-- Popisek k přístroji: kdy naposledy Lovec běžel. Stáří souboru
                sem patří, ne do ciferníku. -->
+          <!-- LOVEC PRÁVĚ BĚŽÍ: popisek q-trpyt místo věty o stáří
+               (Kokonut UI text-shimmer.tsx 1.0.0). Paprsek na ciferníku
+               se v té chvíli otáčí, ale otáčí se tiše a z obrazovky
+               nejde přečíst PROČ; trpyt to řekne slovem a odejde
+               s paprskem. Přechod v textu jde --ink na --ink-3 a zpět,
+               tedy nikdy pod --ink-3 (check.js měří nejtmavší bod).
+               Přepíná je 90-radar.js podle hleda(), takže obojí naráz
+               nikdy nestojí. -->
+          <b class="q-trpyt center mt1" data-p="behTrpyt" hidden>Hunter running</b>
           <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
         </div>
 
@@ -602,6 +611,29 @@
                   <span class="lbl">findings<br>out there</span>
                 </div>
               </div>
+              <!-- CO LOVEC PRÁVĚ DĚLÁ (Kokonut UI text-rotate / thinking
+                   text, rodina q-mysli z preview/kokonut.css). Věty se
+                   střídají po 1,5 s, příchod 225 ms zdola 12 bodů,
+                   odchod 195 nahoru; tuš jde --ink na --ink-3 a zpět,
+                   nikdy pod --ink-3.
+
+                   NENÍ TO PŘEDSTÍRÁNÍ POKROKU. Lovec běží venku
+                   v Actions a appka o jeho krocích nic neví, takže se
+                   nepíše "hotovo 3 ze 4", ale tři věty o tom, co ta
+                   práce obnáší; je to popis, ne měřidlo. Kreslí se JEN
+                   tehdy, když se venku doopravdy sahá pro soubor
+                   (90-radar.js hleda()), jinak by to byla atrakce
+                   (hlavička souboru, bod 3). -->
+              <!-- ZNAČKA data-mysli TU SCHVÁLNĚ NENÍ. kokonut.js si rodinu
+                   navěsí podle ní sám a mysli() se rozjede hned, i na
+                   schovaném prvku: byl by to nekonečný časovač, který
+                   každých 1,5 s přepíše text, i když Lovec neběží.
+                   Doktrína dovoluje smyčku jen u čekání a jen dokud se
+                   čeká, a brána preview/projdi.js čeká na klidný DOM,
+                   takže by se na Radaru nedočkala. Značku i chování
+                   nasazuje a zase sundává 90-radar.js v kresliBezi(). -->
+              <span class="q-mysli mt1" data-p="zvenkuMysli" hidden
+                    data-vety='["Reading listings","Comparing to the price list","Composing findings"]'></span>
             </div>
 
             <!-- Hlavní číslo polohy Termíny: počet povinností, které už
@@ -715,6 +747,15 @@
    __/
   |
 __|</pre>
+          <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI,
+               dvanáct sinusových cest v --ink 0,08, preview/kokonut.js).
+               Paprsek z písma nad ní mluví o SMĚRU čtení, tedy že se
+               dívám k obzoru; tahle mluví o TICHU. Stojí pod ním, ne
+               místo něj: kresba z písma je značka radaru a odchází jen
+               s obrazovkou. Šířka 240 bodů v atributu, ne z obalu
+               (shoda.js měří na bod). -->
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
           <b data-p="prazdnoNadpis">Nothing on the horizon</b>
           <!-- PRÁZDNO MLUVÍ (změna z 31. 8. 2026). Tady stála jedna
                nehybná věta o tom, že Lovec čte zakázky týdně, takže
@@ -787,6 +828,34 @@ __|</pre>
              větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
              (20-sliby.html:420). -->
         <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
+      </div>
+
+      <!-- BOK: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
+           packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
+           motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
+           240 na 96 bodů).
+
+           PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
+           mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
+           tečky částka, a je stavěný na to, aby se z něj poznalo, co
+           se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
+           tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
+           rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
+           takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
+
+           OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
+           lhůty se nekreslí, protože by musel dostat vymyšlené místo),
+           y je částka; poloměr bodu drží velikost() z 90-radar.js,
+           tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
+           neodporovaly. Přijaté nálezy nesou --akcent, schované se
+           nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
+
+           BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
+           i s odsazením 2 krát 16 (naměřeno 238 volných). -->
+      <div class="deska-bok mt2" data-p="bokRozptyl" hidden>
+        <span class="lbl">Findings by value and deadline</span>
+        <div class="mt1" data-p="rdRozptyl"></div>
+        <div class="pod mt1">Days to the deadline across, money up.</div>
       </div>
 
       <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž

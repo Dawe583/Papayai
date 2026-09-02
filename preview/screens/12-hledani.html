@@ -181,6 +181,20 @@
      z .q-seznam, proto je psané na obě třídy. */
   .s-hledani [data-p="rozcestnik"]:empty { display: none; }
 </style>
+<style>
+  /* Dvě ikony v jedné buňce, viz komentář u značky. Mřížka místo
+     absolutní polohy: buňka si drží 20 bodů z .q-pole.s-ikonou, takže
+     se pole ani o bod neposune (vkus H3, rozměry se při stavu nemění).
+     Animuje se krytí a měřítko, nic jiného (vkus P2). */
+  .s-hledani .q-pole .ikona.dvojice { display: grid; }
+  .s-hledani .ikona.dvojice > svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  }
+  .s-hledani .ikona.dvojice > .sipka { opacity: 0; transform: scale(0.8); }
+  .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .lupa { opacity: 0; transform: scale(0.8); }
+  .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .sipka { opacity: 1; transform: none; color: var(--akcent); }
+</style>
 <div class="phone">
   <div class="screen s-hledani">
     <i class="notch"></i>
@@ -195,12 +209,36 @@
            souvislý sloupec čtení; naměřené díry, které tím na stole
            mizí, stojí u pravidla .celo-tok ve stylu výš. -->
       <div class="celo-tok">
+        <!-- POVELOVÁ PALETA JE DRUHÁ CESTA A MUSÍ BÝT VIDĚT, druhá
+             vlna (Kokonut UI command-button, přeneseno do knihovna.css
+             jako q-btn.povel). Hledání a paleta se ptají na jinou věc:
+             hledání hledá v datech, paleta spouští úkony a vede na
+             obrazovky. Zkratka Ctrl K byla do téhle vlny napsaná jedině
+             v liště na stole, tedy na telefonu nikde. Lesk přejede
+             tlačítko za 375 ms jen pod hover:hover a jen ve skle;
+             v Surface se tlačítko posune o bod a ztmavne (knihovna.css,
+             oddíl POVELOVÁ PALETA). -->
+        <div class="center mt3">
+          <button class="q-btn obrys povel" type="button" data-povel="">Open palette <kbd class="q-klavesa">Ctrl K</kbd></button>
+        </div>
+
         <div class="q-naseptavac mt3">
+          <!-- VÝMĚNA IKONY, druhá vlna (Kokonut UI action-search-bar.tsx
+               1.0.0). Lupa se s prvním znakem vymění za šipku odeslání:
+               obě ikony leží v JEDNÉ buňce mřížky nad sebou a mění se
+               jen krytí a měřítko za 200 ms, uzel se nevyměňuje. Kdyby
+               se vyměňoval, prohlížeč by při každém znaku smazal prvek
+               vedle pole, které drží kurzor, a odečítač by to hlásil
+               jako změnu obsahu. Třídu ma-text přehazuje 30-zapis.js
+               při psaní. -->
           <div class="q-pole s-ikonou">
-            <i class="ikona">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <i class="ikona dvojice">
+              <svg class="lupa" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <circle cx="11" cy="11" r="6"/>
                 <path d="M15.5 15.5L20 20"/>
+              </svg>
+              <svg class="sipka" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>
               </svg>
             </i>
             <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
@@ -211,6 +249,20 @@
           <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
                Actions, i s tím, jak vypadá ztlumený úkon. -->
           <div class="nalezy" data-p="prikazy" hidden></div>
+
+          <!-- PATA S KLÁVESAMI, druhá vlna (Kokonut UI
+               action-search-bar.tsx 1.0.0; povrch drží povel.css, oddíl
+               PATA S NÁPOVĚDOU KLÁVES, a čeká na tuhle značku od chvíle,
+               kdy vznikl). V paletě se nekreslí schválně, tam by ubrala
+               seznamu 32 bodů; tady je pole jedno z mnoha prvků desky
+               a nápověda říká, že se po nálezech chodí šipkami a že
+               Enter otevře. Tři klávesy, ne výčet: víc než tři si nikdo
+               nezapamatuje a čtvrtá by řádek na 402 zlomila. -->
+          <div class="q-naseptavac-pata" aria-hidden="true">
+            <kbd class="q-klavesa">&uarr;</kbd><kbd class="q-klavesa">&darr;</kbd><span>to move</span>
+            <kbd class="q-klavesa">Enter</kbd><span>to open</span>
+            <kbd class="q-klavesa">Esc</kbd><span>to close</span>
+          </div>
         </div>
 
         <div data-p="nalezy">

@@ -406,15 +406,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (dil) dil.style.setProperty('--hodnota', Math.round(p * 100) + '%');
   }
 
-  function kresliPruhy(el, v) {
-    naPruh(q(el, 'pruhPred'), podil(v.pred.tydnu));
-    naPruh(q(el, 'pruhPo'), podil(v.po.tydnu));
+  /** Dva pruhy jako LEGENDA S PRUHY, vlna 15 (bklit legend-progress.tsx
+      a legend.tsx, @bklitui/ui 0.0.0). Do téhle vlny to byly dva
+      samostatné ukazatele se čtyřmi bloky značek pro dvě čísla téže
+      veličiny; legenda je jedna součástka o dvou kusech a procenta
+      obzoru v ní stojí pod sebou, takže se rozdíl přečte bez počítání.
 
+      Kreslí se JEN při změně čísel: kresli() běží při každém pohybu
+      páky a nová legenda by pokaždé zahodila dojezd pruhu. */
+  function kresliPruhy(el, v) {
+    var host = q(el, 'pruhyLegenda');
     function kolik(r) { return r.tydnu === null ? 'over a year' : tydnu(r.tydnu); }
-    var pr = q(el, 'pruhPred');
-    if (pr) pr.setAttribute('aria-label', 'Runway before the scenario, ' + kolik(v.pred));
-    var po = q(el, 'pruhPo');
-    if (po) po.setAttribute('aria-label', 'Runway after the scenario, ' + kolik(v.po));
+    function kdy(r) { return r.datum ? 'until ' + D.datumKratce(D.den(r.datum)) : ''; }
+
+    var K = window.Etalon.kresba;
+    if (host && K && typeof K.legenda === 'function') {
+      var klic = kolik(v.pred) + '|' + kolik(v.po) + '|' + kdy(v.pred) + '|' + kdy(v.po);
+      if (host.dataset.legenda !== klic) {
+        host.dataset.legenda = klic;
+        host.textContent = '';
+        host.appendChild(K.legenda([
+          { jmeno: 'Before', hodnota: kdy(v.pred) || kolik(v.pred),
+            podil: podil(v.pred.tydnu), trida: 'pred', index: 0 },
+          { jmeno: 'After', hodnota: kdy(v.po) || kolik(v.po),
+            podil: podil(v.po.tydnu), index: 1 }
+        ], { tvar: 'svisle', pruhy: true, procenta: true }));
+        host.setAttribute('role', 'img');
+        host.setAttribute('aria-label',
+          'Runway before the scenario ' + kolik(v.pred) +
+          ', after the scenario ' + kolik(v.po) + ', out of twelve months');
+      }
+    } else {
+      // Záloha bez kresba.js: dvojice pruhů ze značek. V appce se sem
+      // nikdy nedojde, protože kresba.js se skládá před moduly; je to
+      // pojistka pro sestavení bez grafů.
+      naPruh(q(el, 'pruhPred'), podil(v.pred.tydnu));
+      naPruh(q(el, 'pruhPo'), podil(v.po.tydnu));
+    }
 
     // Dopad v korunách jako štítek. Barva znamená znaménko, nic jiného:
     // úspěch, když peníze do roka přitečou, pozor, když odtečou.
@@ -426,10 +454,64 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kladny = v.dopadKc > 0;
       chip.classList.toggle('uspech', kladny);
       chip.classList.toggle('pozor', !kladny);
-      var text = (kladny ? 'Plus ' : 'Minus ') + D.cislo(Math.abs(v.dopadKc)) +
-        ' Kč within a year';
-      if (chip.textContent !== text) chip.textContent = text;
+      // Tři sloty místo jedné věty: P.spocti() spočte číslo před očima
+      // jen tehdy, když je v prvku právě jeden číselný list.
+      var cislo = q(el, 'dopadCislo');
+      if (cislo) {
+        pis(el, 'dopadPred', kladny ? 'Plus ' : 'Minus ');
+        pis(el, 'dopadPo', ' Kč within a year');
+        var text = D.cislo(Math.abs(v.dopadKc));
+        if (cislo.textContent !== text) {
+          cislo.textContent = text;
+          // Count-up jen po PUŠTĚNÍ páky, ne pod prstem: pod prstem se
+          // číslo mění každých pár bodů tahu a počítadlo by se pořád
+          // rozjíždělo od třetiny. P.spocti má vlastní západku 1200 ms,
+          // tady se navíc čeká na klid ruky (KLID 340 ms).
+          if (typeof P.spocti === 'function' &&
+              Date.now() - (el.__tazeno || 0) > KLID) {
+            P.spocti(chip);
+          }
+        }
+      } else {
+        var cely = (kladny ? 'Plus ' : 'Minus ') + D.cislo(Math.abs(v.dopadKc)) +
+          ' Kč within a year';
+        if (chip.textContent !== cely) chip.textContent = cely;
+      }
     }
+  }
+
+  /** Obloukový budík runwaye proti obzoru, vlna 15 (bklit
+      notch-gauge-shared.ts, K2.budik tvar oblouk, 40 zoubků).
+
+      Měřidlo nad ním nese tři čísla a ani jedno neřekne, KDE na
+      dvanáctiměsíčním obzoru runway leží. Budík obzor nese v kresbě:
+      plný oblouk je rok, takže se poloha přečte bez počítání. Kreslí
+      runway PO scénáři, protože to je ta, kterou páka mění; hodnota
+      před ní stojí číslem v měřidle vlevo. */
+  function kresliBudik(el, v) {
+    var host = q(el, 'miraBudik');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!K2 || !K2.budik) return;
+    var t = v.po.tydnu;
+    var procent = podil(t) * 100;
+    var klic = String(t) + '/' + Math.round(procent);
+    if (host.dataset.budik === klic) return;
+    host.dataset.budik = klic;
+    K2.budik(host, {
+      hodnota: procent,
+      tvar: 'oblouk',
+      zoubky: 40,
+      stred: { cislo: t === null ? '52+' : String(t), popisek: t === 1 ? 'week' : 'weeks' }
+    }, {
+      sirka: 120, vyska: 96,
+      popis: 'Runway after the scenario, ' +
+        (t === null ? 'over a year' : tydnu(t)) + ' out of twelve months'
+    });
+    // Zámek proti deklarativnímu překreslení z K2.navesit (app.js volá
+    // navesit po každém vykreslení a hostitel má data-kresba, ale žádná
+    // data-data; bez zámku by se budík překreslil na nulu).
+    host.setAttribute('data-kresba-hotovo', '1');
   }
 
   // ============================================================
@@ -592,10 +674,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nastav(el, vede, zPolohy(p, x, volby(p)));
     }
 
+    // RYCHLOST PRSTU, vlna 15 (motion.dev/docs/spring, Motion 12.23;
+    // P.pruzina v pohyb.js). Měří se posledních pár set milisekund
+    // tahu, ne celý tah: pružina má dojet podle toho, jak rychle ruka
+    // JELA, když pustila, ne jak rychle jela na začátku.
+    var poslX = 0, poslCas = 0, rychlost = 0;
+
     pult.addEventListener('pointerdown', function (e) {
       var radek = e.target.closest('[data-paka]');
       if (!radek || radek.classList.contains('mrtva')) return;
       vede = radek;
+      poslX = e.clientX; poslCas = Date.now(); rychlost = 0;
+      // Značka pro count-up dopadu: pod prstem se počítadlo nerozjíždí,
+      // číslo se jen tiše přebírá (viz kresliPruhy).
+      el.__tazeno = Date.now();
       radek.classList.add('tahne');
       // Páka pod prstem je zároveň ta, na kterou míří šipky. Bez tohohle
       // by se muselo napřed tabovat na to, na co už člověk sáhl.
@@ -604,12 +696,63 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       tahni(e);
     });
 
-    pult.addEventListener('pointermove', tahni);
+    pult.addEventListener('pointermove', function (e) {
+      if (vede) {
+        var ted = Date.now();
+        var dt = ted - poslCas;
+        // Bodů na milisekundu, tedy táž jednotka, jakou čeká P.pruzina
+        // (v0). Strop 0,03 drží překmit pod 13,3 procenta, viz hlavičku
+        // pohyb.js; rychlejší švih by hlavici vystřelil za dráhu.
+        if (dt > 8) {
+          rychlost = mez((e.clientX - poslX) / dt, -0.03, 0.03);
+          poslX = e.clientX; poslCas = ted;
+        }
+        el.__tazeno = ted;
+      }
+      tahni(e);
+    });
+
+    /** Puštěná páka DOJEDE, nesekne. Do vlny 15 se s .tahne vracel
+        přechod z knihovny (--t-navrat, tedy tween), takže hlavice
+        dosedla na nejbližší krok stupnice rovnoměrně, ať se pustila
+        v klidu, nebo v půli švihu. Pružina z motion.dev
+        (motion.dev/docs/spring, Motion 12.23) tenhle rozdíl zachová:
+        P.pruzina(730, 38, 1, v0) vrátí křivku linear(), do které se
+        rychlost prstu propíše překmitem.
+
+        Za stráží: bez pohyb.js se prostě vrátí přechod z knihovny
+        a páka dosedne jako do vlny 15. */
+    function dojed(radek) {
+      if (!radek) return;
+      if (typeof P.pruzina !== 'function' || P.bezPohybu()) return;
+      var k;
+      try { k = P.pruzina(730, 38, 1, rychlost); } catch (chyba) { return; }
+      if (!k || !k.krivka) return;
+      var hlava = radek.querySelector('.q-jezdec-hlava');
+      var dil = radek.querySelector('.q-jezdec-dil');
+      [hlava, dil].forEach(function (x) {
+        if (!x) return;
+        x.style.transitionTimingFunction = k.krivka;
+        x.style.transitionDuration = k.doba + 'ms';
+      });
+      // Po dojezdu se hodnoty sundají, jinak by pružina zůstala na
+      // prvku i pro přechody, které s tahem nemají co dělat.
+      window.setTimeout(function () {
+        [hlava, dil].forEach(function (x) {
+          if (!x) return;
+          x.style.removeProperty('transition-timing-function');
+          x.style.removeProperty('transition-duration');
+        });
+      }, k.doba + 60);
+    }
 
     function pust() {
       if (!vede) return;
+      var radek = vede;
       vede.classList.remove('tahne');
       vede = null;
+      dojed(radek);
+      rychlost = 0;
     }
     pult.addEventListener('pointerup', pust);
     pult.addEventListener('pointercancel', pust);
@@ -777,6 +920,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!maZustatek) return;
 
     kresliMiru(el, v);
+    kresliBudik(el, v);
     kresliPruhy(el, v);
     kresliReci(el, v, zm.length > 0);
     ukaz(el, 'cesta', s.zakazka > 0);

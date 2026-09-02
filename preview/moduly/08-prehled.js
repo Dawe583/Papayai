@@ -38,7 +38,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // je legitimní a náhrady končí ve stejném stavu, jen okamžitě.
   var P = window.Etalon.pohyb || {
     lamely: function () {},
-    prijel: function () {}
+    prijel: function () {},
+    stagger: function () {},
+    slova: function () {}
   };
 
   /** Mřížka příspěvků. Bydlí v 72-github.js a moduly se skládají
@@ -116,6 +118,42 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { n: D.cislo(t), jm: (t === 1 ? 'week' : 'weeks') + ' of runway' };
   }
 
+  /** Částka do hlavního čísla, rozdělená na číslice a měnu.
+
+      DVA SOUROZENCI, NE JEDEN TEXTOVÝ UZEL. P.spocti (pohyb.js) počítá
+      hlavní čísla (.hero, .stats .n, .q-karta .cislo) jedině tehdy,
+      když pod nimi leží PRÁVĚ JEDEN číselný list bez dětí; "12 300 Kč"
+      jím není a Paid jako jediné z trojice nepočítalo. S číslicemi
+      a měnou vedle sebe najde ciselneListy jediný číselný list
+      a naměřeno nad sestavenou appkou: P.spocti vrátí true a číslo
+      projede z 5 316 na 12 300 za 300 ms.
+
+      STRUKTURA SE STAVÍ TADY, ne jen ve značce. build.py vyprazdňuje
+      sloty, do kterých modul píše (psane_sloty), takže se ve
+      vysestavené appce z <span data-p="penize"> stane prázdný obal
+      a spany z fragmentu jsou pryč; kdyby se čekalo na ně, měl by
+      člověk na Home číslo bez měny. Slot i s měnou přitom musí zůstat
+      slotem: brána projdi.js (úkon "Home opisuje čísla od vlastníků")
+      čte jeho textContent a porovnává ho s D.cislo(zaplaceno) plus
+      "Kč". */
+  function pisCastku(el, klic, hodnota) {
+    var slot = q(el, klic);
+    if (!slot) return;
+    var cifry = slot.querySelector('.cifry');
+    if (!cifry) {
+      slot.textContent = '';
+      cifry = document.createElement('span');
+      cifry.className = 'cifry';
+      var mena = document.createElement('span');
+      mena.className = 'mena';
+      mena.textContent = ' Kč';
+      slot.appendChild(cifry);
+      slot.appendChild(mena);
+    }
+    var castka = D.cislo(hodnota);
+    if (cifry.textContent !== castka) cifry.textContent = castka;
+  }
+
   /** Částka do tichého čísla. Měna zůstává Kč, anglicky je tvar čísla,
       ne peníze samotné (docs/21-slovnik.md, oddíl Formáty). */
   function kc(n) { return D.cislo(n) + ' Kč'; }
@@ -169,7 +207,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       (docs/21-slovnik.md, oddíl Formáty). */
   function kresliCisla(el) {
     var p = D.penize();
-    pis(el, 'penize', kc(p.zaplaceno));
+    // Číslice a měna jsou dva sourozenci uvnitř slotu penize, ne jeden
+    // textový uzel: P.spocti hledá číselný LIST bez dětí a "12 300 Kč"
+    // jím není, kdežto "12 300" ano. Slot i s měnou zůstává tam, kde
+    // byl, protože ho čte brána projdi.js; důvod s čísly u značky
+    // v 36-prehled.html. Bez těch sourozenců (starý fragment, cizí
+    // sestavení) se píše celý řetězec jako dřív.
+    pisCastku(el, 'penize', p.zaplaceno);
     pis(el, 'penizeJm', 'Paid, ' + D.MESICE_1[D.dnes().getMonth()]);
 
     var r = runway(D.vyhled());
@@ -208,7 +252,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Rozcestník na to, co visí. */
   function kresliSeznam(el) {
+    var celkem = 0;
     pocet(el, 'inbox', D.nezarazene().length);
+    celkem += D.nezarazene().length;
 
     // Pending drží dvě věci naráz, protože je drží i obrazovka Pending:
     // nesplněné sliby a nabídky, na které klient neodpověděl. Nabídka
@@ -219,12 +265,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return n.stav !== 'přijatá' && n.stav !== 'odmítnutá';
     }).length;
     pocet(el, 'sliby', sliby + nabidky);
+    celkem += sliby + nabidky;
 
     // Radar: nálezy, o kterých se ještě nerozhodlo. Přijaté už rozhodnutí
     // mají a schované se nepočítají vůbec, ty už někdo odmítl.
     var r = { pocet: 0, prijatych: 0 };
     try { r = D.radarStav() || r; } catch (e) {}
-    pocet(el, 'radar', Math.max(0, (r.pocet || 0) - (r.prijatych || 0)));
+    var nalezu = Math.max(0, (r.pocet || 0) - (r.prijatych || 0));
+    pocet(el, 'radar', nalezu);
+    celkem += nalezu;
 
     // GitHub: otevřené pull requesty z týmového souboru. Není to celá
     // činnost týmu, je to ta její část, která na někoho čeká, a přesně
@@ -232,6 +281,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var t = tym();
     var pr = (t.pr || []).length;
     pocet(el, 'github', pr);
+    celkem += pr;
+    // Kresba prázdného stavu nad čtyřmi nulami. Řádky zůstávají stát
+    // (viz komentář u pocet()), kresba jen říká, že je to úklid a ne
+    // nenačtená data. Kreslí ji kokonut.js po navesit() z app.js.
+    ukaz(el, 'nicNevisi', celkem === 0);
     // Věta se řídí počtem, ne jen tím, jestli soubor je. Množné číslo
     // nad nulou ("Pull requests waiting for review" u nuly) tvrdí opak
     // toho, co říká číslo vedle něj.
@@ -371,7 +425,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
-      pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
+      var datum = pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
+      // Datum po slovech (motion.dev/docs/stagger, Motion 12.23).
+      // P.slova si drží dataset.slova s posledním textem, takže při
+      // vteřinovém tiku nedělá nic; přepíše se jedině po půlnoci nebo
+      // po vstupu na obrazovku. Nejvýš čtyři slova krát 32 ms plus
+      // 225 = 353 ms, pod stropem 420. Delší než řádka a půl se
+      // přeskočí, o to se stará sama.
+      if (datum) P.slova(datum);
       kresliHori(el);
       kresliCisla(el);
       kresliRok(el);
@@ -395,7 +456,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // své plochy, a přesně na to lamely jsou. Hlášení o tom, co
         // hoří, je naopak q-alert, tedy součástka, a to si vezme
         // příchod nad celou deskou.
-        P.lamely(el.querySelector('.cisla'));
+        // TROJICE ČÍSEL PŘIJÍŽDÍ OD STŘEDU, druhá vlna
+        // (motion.dev/docs/stagger, Motion 12.23: stagger(krok, {from:
+        // "center", startDelay, ease})). Do téhle vlny to byly lamely
+        // zleva doprava, tedy 0, 1, 2, a Runway uprostřed přijel jako
+        // druhý; od středu je pořadí 1, 0, 1, takže první dosedne to
+        // číslo, kvůli kterému se sem ráno kouká. easeOut nechá řadu
+        // začít hustě: 0 a 1 místo 0 a 1 při dvou krocích je totéž,
+        // rozdíl je vidět od tří kroků výš, a je tu kvůli jednotnosti
+        // se zbytkem druhé vlny.
+        //
+        // START 1, KDYŽ HOŘÍ. Nad trojicí stojí výstražná deska
+        // (q-alert.varovani) a ta si bere příchod jako součástka; bez
+        // posunu by čísla přijela zároveň s ní a poplach by se ztratil
+        // v pohybu pod sebou. Jeden krok je 32 ms (--t-radek), tedy
+        // celkem 1 + 1 = 2 kroky, 64 ms, hluboko pod stropem 420.
+        var cisla = el.querySelector('.cisla');
+        if (cisla) {
+          var hori = el.querySelector('[data-p="hori"]');
+          P.lamely(cisla, 'stred');
+          P.stagger(cisla.children, 'stred', 0, 'easeOut',
+                    (hori && !hori.hidden) ? 1 : 0);
+        }
         P.lamely(el.querySelector('.q-seznam'));
         P.prijel(el);
       });

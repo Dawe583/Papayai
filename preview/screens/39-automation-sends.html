@@ -139,10 +139,27 @@
         </div>
       </div>
 
+      <!-- BUDÍK DNEŠKA (bklit packages/ui/src/charts/gauge-chart.tsx,
+           @bklitui/ui 0.0.0, motion 12.27; kreslí K2.budik z preview/
+           kresby.js, tvar linearni 240 na 24 bodů). Tři čísla nad ním
+           říkají KOLIK, ale ne JAK BLÍZKO ke stropu je den; osmička ze
+           45 a osmička z 10 se v číslech neliší ani o bod. Zoubky jsou
+           kvantovaný pruh: 72 zoubků, aktivní --akcent, dráha
+           --graf-draha s vlasovou linkou --rule-d (3:1 hranice ovládacího
+           tvaru, vkus T4). Šířka jde z tokenu --graf-sirka, ne z obalu.
+           Popisek pod ním nese frontu, protože čeká ve frontě je druhá
+           polovina téže věty. Bez kresby zůstane host prázdný. -->
+      <div class="mt2" data-p="sendBudik"></div>
+      <div class="pod mt1" data-p="sendBudikPod" hidden></div>
+
       <!-- Načítání: kostra místo řádků. -->
       <div data-p="nacti" hidden>
         <div class="mt3"></div>
-        <div class="q-kostra radek"></div>
+        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
+             text-shimmer.tsx 1.0.0). Kostra říká kde, trpyt proč: čte se
+             cizí projekt přes REST a to je jediné, co tu chvíli trvá. -->
+        <b class="q-trpyt">Loading today</b>
+        <div class="q-kostra radek mt1"></div>
         <div class="q-kostra radek"></div>
         <div class="q-kostra radek"></div>
       </div>
@@ -156,12 +173,21 @@
       <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
           tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
       <div class="prazdno" data-p="prazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true"> _____
+        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |
 |_____|
    ||
    ||</pre>
+        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
+             sinusových cest, preview/kokonut.js). Zásuvka mluví
+             o NEPŘIPOJENO; jakmile spojení stojí a dnes prostě nic
+             neodešlo, zásuvka lže. Přepíná je 96-lautomation.js podle
+             spojeni(), vždy jen jedna (vkus H4). -->
+        <span data-p="prazdnoKresba" hidden>
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
+        </span>
         <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
         <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
         <div class="center mt3">

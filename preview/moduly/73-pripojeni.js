@@ -95,6 +95,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     bezi = true;
     chyba(el, 'chyba', '');
+    // Točítko se čtyřmi prstenci vedle tlačítka, na které se ťuklo.
+    // Věta v hlášení nahoře zůstává, ale ta leží 300 bodů odsud.
+    ukaz(el, 'prihPrubeh', true);
     pis(el, 'stav', 'Checking the token with GitHub');
     // Čekání není ani úspěch, ani poplach, tak hlášení barvu stavu
     // odloží a vrátí se k výchozí, tedy akcentní ploše.
@@ -123,12 +126,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (obal) obal.classList.remove('plove');
       }
       bezi = false;
+      ukaz(el, 'prihPrubeh', false);
       rekni('Connected as ' + kdo.gh);
       kresli(el);
       // Import se nespouští sám. Je to desítky dotazů na cizí server
       // a člověk má vědět, že si o ně řekl.
     }).catch(function (e) {
       bezi = false;
+      ukaz(el, 'prihPrubeh', false);
       chyba(el, 'chyba', (e && e.message) || 'The connection failed.');
       kresli(el);
     });
@@ -148,12 +153,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     bezi = true;
     chyba(el, 'chyba2', '');
     ukaz(el, 'prubeh', true);
-    pis(el, 'prubehText', 'Asking who the token belongs to');
     Z.cvak();
 
+    /* DENÍK KROKŮ IMPORTU, druhá vlna (Kokonut UI ai-loading.tsx 1.0.0,
+       Etalon.kokonut.denik). Kroky nezná značka, zná je gh.js, takže se
+       deník zakládá PRÁZDNÝ a řádky mu dopisuje zpětné volání importu.
+       Interval je jedna hodina, tedy prakticky nikdy: vlastní časovač
+       deníku by tlačil vymyšlené kroky proti skutečným.
+
+       Bez kokonut.js se deník nezaloží a věta se píše rovnou do
+       .q-denik-cekani-stav, tedy tam, kde stála i dřív; obrazovka tím
+       nepřestane fungovat, jen se kroky nehromadí. */
+    var K = window.Etalon.kokonut;
+    var denik = null;
+    var host = p(el, 'denik');
+    if (host && K && typeof K.denik === 'function') {
+      try { denik = K.denik(host, ['Asking who the token belongs to'], { interval: 3600000 }); }
+      catch (ch) { denik = null; }
+    }
+    if (!denik) pis(el, 'prubehText', 'Asking who the token belongs to');
+
     g.importuj(tok, function (veta) {
-      pis(el, 'prubehText', veta);
+      if (denik) denik.dalsi(veta);
+      else pis(el, 'prubehText', veta);
     }).then(function (snimek) {
+      if (denik) denik.hotovo();
       D.githubUloz(snimek);
       bezi = false;
       ukaz(el, 'prubeh', false);
@@ -163,6 +187,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresli(el);
     }).catch(function (e) {
       bezi = false;
+      if (denik) denik.zrus();
       ukaz(el, 'prubeh', false);
       chyba(el, 'chyba2', (e && e.message) || 'The import failed.');
       kresli(el);

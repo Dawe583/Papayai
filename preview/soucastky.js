@@ -398,6 +398,23 @@ window.Etalon = window.Etalon || {};
       doStohu(zaznam);
       if (zaznam.spoust) zaznam.spoust.setAttribute('aria-expanded', 'true');
       if (volby.past !== false) pustPast = past(el, { vratitNa: zaznam.spoust || undefined });
+      /* LAMELY TĚLA (Kokonut UI smooth-drawer.tsx 1.0.0). Řádky těla
+         plachty, zásuvky a dialogu přijíždějí po 32 ms; strop jsou
+         čtyři kroky, tedy 4 krát 32 plus 280 ms lamely = 408 ms, pod
+         stropem sledu 0,45 s (P.stagger si strop hlídá sám).
+
+         rotateX z předlohy se VYNECHÁVÁ: řádek těla má tři body na
+         výšku pružné části a otočka kolem vodorovné osy z něj udělá
+         jen rozmazaný proužek; doloženo snímkem v scratchpad/wf2/
+         katalog-povyseni.
+
+         Za stráží: pohyb.js staví jiné kolo a bez něj se plocha prostě
+         otevře bez lamel, jako do vlny 15. */
+      var Pp = window.Etalon && window.Etalon.pohyb;
+      if (Pp && typeof Pp.lamely === 'function') {
+        var telo = el.querySelector('.q-plachta-telo, .q-zasuvka-telo, .q-dialog-telo');
+        if (telo && telo.children.length) Pp.lamely(telo, 0);
+      }
       if (typeof volby.priOtevreni === 'function') volby.priOtevreni(el);
     }
 
@@ -1051,6 +1068,99 @@ window.Etalon = window.Etalon || {};
     return true;
   }
 
+
+  /* ============================================================
+     JEZDEC SEGMENTŮ A ZÁLOŽEK. Kokonut UI morphic-navbar.tsx 1.0.0
+     a smooth-tab.tsx 1.0.0, nad Radix ToggleGroup 1.1.19.
+
+     CO PŘIBYLO. Do vlny 15 měly segmenty vybraný stav jen krytím
+     (--vybrano) a mezi dvěma segmenty se nic nehýbalo; záložky měly
+     ukazatel, ale přecházel left a width, tedy dvě vlastnosti mimo
+     povolenou čtveřici (vkus P2, doktrína: jen transform a opacity).
+
+     Jezdec se proto přesouvá FLIPem: poloha se přepíše skokem
+     a P.presun (pohyb.js) rozdíl dohraje transformem. Když pohyb.js
+     není (staví ho jiné kolo), poloha se prostě přepíše a jezdec
+     skočí; skupina tím nepřestane fungovat.
+
+     PUTOVNÍ TABINDEX SI SKUPINA UŽ NESE SAMA (data-putovni výš), tady
+     se jen po výběru přesune jezdec. */
+  function jezdec(skupina) {
+    var pruh = skupina.querySelector('.q-segmenty-jezdec') || skupina.querySelector('.q-tabs-ukazatel');
+    if (!pruh) return;
+    var segmenty = skupina.classList.contains('q-tabs');
+    var xJmeno = segmenty ? '--tab-x' : '--seg-x';
+    var wJmeno = segmenty ? '--tab-w' : '--seg-w';
+
+    function polohu() {
+      var cil = null;
+      var vse = prvkySkupiny(skupina, true);
+      for (var i = 0; i < vse.length; i++) { if (jeVybrany(vse[i])) { cil = vse[i]; break; } }
+      if (!cil) cil = vse[0];
+      if (!cil) return;
+      var r = cil.getBoundingClientRect();
+      var o = skupina.getBoundingClientRect();
+      if (!r.width) return;
+      pruh.style.setProperty(xJmeno, Math.round(r.left - o.left) + 'px');
+      pruh.style.setProperty(wJmeno, Math.round(r.width) + 'px');
+    }
+
+    function posun() {
+      var P = window.Etalon && window.Etalon.pohyb;
+      if (P && typeof P.presun === 'function') P.presun(pruh, polohu, { rodina: 'prepinac' });
+      else polohu();
+    }
+
+    skupina.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      // Až po přepnutí stavu: prepinac() sedí na téže skupině a běží
+      // v témže kole událostí, takže se čte poloha AŽ po něm.
+      window.setTimeout(posun, 0);
+    });
+    skupina.addEventListener('keyup', function () { window.setTimeout(posun, 0); });
+    // První poloha se čte, až má skupina rozměr: navěšuje se dřív, než
+    // je obrazovka .view.on, a v display: none je obdélník nulový.
+    if (window.requestAnimationFrame) window.requestAnimationFrame(polohu);
+    else polohu();
+    window.addEventListener('resize', polohu);
+  }
+
+  /* ============================================================
+     SMĚROVÝ PŘÍCHOD PANELU ZÁLOŽEK. Kokonut UI smooth-tab.tsx 1.0.0.
+
+     Panel přijíždí ze strany, ze které přišla vybraná záložka: šlo se
+     doprava, přijede zprava. Odchod jde přes P.odejdi (mode wait, tedy
+     starý nejdřív odejde a teprve pak přijede nový), 195 ms odchod
+     a 375 příchod, dohromady 570 ms na dva kroky za sebou; strop 0,45 s
+     platí na JEDEN sled, ne na dva navazující stavy (doktrína, Doby).
+
+     Panely se hledají podle aria-controls záložky. */
+  function panely(skupina) {
+    var posledni = -1;
+    function ukaz() {
+      var vse = prvkySkupiny(skupina, true);
+      var index = -1;
+      for (var i = 0; i < vse.length; i++) if (jeVybrany(vse[i])) { index = i; break; }
+      if (index < 0) return;
+      var smer = posledni < 0 ? 0 : (index > posledni ? 1 : -1);
+      posledni = index;
+      vse.forEach(function (z, i) {
+        var id = z.getAttribute('aria-controls');
+        var panel = id ? document.getElementById(id) : null;
+        if (!panel) return;
+        if (i !== index) { panel.hidden = true; return; }
+        panel.hidden = false;
+        panel.classList.remove('prijel-zprava', 'prijel-zleva');
+        if (!smer) return;
+        void panel.offsetWidth;
+        panel.classList.add(smer > 0 ? 'prijel-zprava' : 'prijel-zleva');
+      });
+    }
+    skupina.addEventListener('click', function () { window.setTimeout(ukaz, 0); });
+    skupina.addEventListener('keyup', function () { window.setTimeout(ukaz, 0); });
+    ukaz();
+  }
+
   function navesitPrvek(el) {
     if (el.hasAttribute('data-vrstva') && jednou(el, 'vrstva')) {
       var druh = el.getAttribute('data-vrstva');
@@ -1107,6 +1217,8 @@ window.Etalon = window.Etalon || {};
         })) prepinac(el, 'jeden');
       }
     }
+    if (el.hasAttribute('data-jezdec') && jednou(el, 'jezdec')) jezdec(el);
+    if (el.hasAttribute('data-panel') && jednou(el, 'panel')) panely(el);
     if (el.hasAttribute('data-psani') && jednou(el, 'psani')) psani(el);
     if (el.hasAttribute('data-napoveda') && jednou(el, 'napoveda')) napoveda(el);
     if (el.hasAttribute('data-sbaleni') && jednou(el, 'sbaleni')) sbaleni(el);
@@ -1118,7 +1230,7 @@ window.Etalon = window.Etalon || {};
 
   var ZNACKY = '[data-vrstva], [data-otevre], [data-putovni], [data-psani], ' +
     '[data-napoveda], [data-sbaleni], [data-klopka], [data-prepinac], ' +
-    '[data-karta], [data-kalendar]';
+    '[data-karta], [data-kalendar], [data-jezdec], [data-panel]';
 
   function navesit(koren) {
     koren = koren || document;
@@ -1155,6 +1267,8 @@ window.Etalon = window.Etalon || {};
     prepinac: prepinac,
     vizitka: vizitka,
     kalendar: kalendar,
+    jezdec: jezdec,
+    panely: panely,
     navesit: navesit,
     zaostritelne: zaostritelne,
     dalsiShoda: dalsiShoda,

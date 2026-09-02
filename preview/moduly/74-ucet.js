@@ -545,8 +545,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /* TEČKY SE MUSÍ ZMĚŘIT ZNOVU. kokonut.js kreslí pole teček
+     (.q-tecky) z rozměru hostitele a navěšuje se v okamžiku, kdy je
+     obrazovka ještě .view bez .on, tedy display: none; v ní vrací
+     getBoundingClientRect nulu a kresli() se vrátí bez jediné tečky.
+     Naměřeno na 402 nad sestavenou appkou: 0 teček na Přihlášení,
+     kdežto na Úvodu jich týž kód udělal 148, protože ta obrazovka
+     zrovna viditelná byla. Rodina si o druhé měření sama neřekne
+     (nemá pokus v rAF jako střídač), tak se příznak k1tecky sundá
+     a navěšení se pustí znovu. Podruhé se to neopakuje, protože pak
+     už nějaké tečky jsou. Oprava patří do kokonut.js, viz závěrečná
+     zpráva. */
+  function dorovnejTecky(el) {
+    var pole = el.querySelector('.q-tecky');
+    var K = window.Etalon.kokonut;
+    if (!pole || pole.children.length) return;
+    if (!K || typeof K.navesit !== 'function') return;
+    delete pole.dataset.k1tecky;
+    K.navesit(pole);
+  }
+
   function kresli(el) {
     var u = U();
+    dorovnejTecky(el);
 
     // Sestavení bez ucet.js. Obrazovka to řekne větou a pole nenabízí:
     // vyplněný formulář, který nemá kam odejít, je horší než jeho
@@ -609,6 +630,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'prihKdo', k.mail || 'account without an address');
       var den = denSlovy(k.kdy);
       pis(el, 'prihOd', den ? 'Signed in ' + den + '.' : 'Signed in.');
+      // ÚČET MÍSTO ŘÁDKU ODHLÁŠENÍ, druhá vlna (Kokonut UI
+      // user-account-menu.tsx, q-ucet). Spoušť nese jméno člověka
+      // u přístroje a adresu účtu, tedy dvě různé věci: jméno je z dat
+      // (D.jmenoCloveka), adresa od Supabase. Iniciála je pro oči,
+      // odečítač ji přeskočí, jméno stojí vedle ní celé.
+      var jmeno = D.jmenoCloveka(D.ja()) || 'Signed in';
+      pis(el, 'prihUcetJmeno', jmeno);
+      pis(el, 'prihUcetMail', k.mail || 'account without an address');
+      pis(el, 'prihUcetIni', jmeno.charAt(0).toUpperCase());
       kresliSrovnani(el);
       hlas(el, 'prihChyba', '');
       return;
