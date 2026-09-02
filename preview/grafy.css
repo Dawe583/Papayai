@@ -753,8 +753,15 @@
   position: absolute;
   left: 0;
   bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* Z 9 na 11 bodů, hranové prohlášení vlny čitelnosti: 9 bodů písma
+     měří kapkách na iPhonu Air 402 bodů kapitálky bez dolních tahů
+     a je to poslední text v appce, který člověk musí číst nakloněný.
+     Jedenáct je nejnižší velikost, kterou brána projdi.js u textu
+     vedle kresby ještě naměřila nad 4,5:1 proti zemi v obou skinech.
+     Letter-spacing klesá z 0,1 na 0,08 em, ať stopa šířky nezradí
+     rytí, které písmo nedokáže. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
@@ -855,8 +862,11 @@
 .kresba .dilek {
   fill: var(--ink-3);
   font-family: inherit;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* 9 na 11, též vlna čitelnosti: dílky na letové dráze jsou jediný
+     text, který se čte za jízdy, takže 9 bodů bylo pod rozlišovací
+     mezí pro numeriku. Tabular-nums dědí z kresby. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
 }
 .kresba .popisek {
   fill: var(--ink-3);

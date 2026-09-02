@@ -65,6 +65,7 @@ def logo() -> str:
     poradi = _LOGO_KUSU[0]
     return _LOGO_JMENA.sub(lambda m: "papaya-%s-%d" % (m.group(1), poradi), LOGO_SVG)
 
+
 # Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
 # jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
 # v galerii jsou, protože referenční list se na prázdných obrazovkách
@@ -954,7 +955,7 @@ def bez_komentaru_js(zdroj: str) -> str:
     výrazy zůstávají nedotčené."""
     ven = []
     i, n = 0, len(zdroj)
-    posledni = ""   # poslední významný znak, kvůli rozlišení dělení a regulárního výrazu
+    posledni = ""  # poslední významný znak, kvůli rozlišení dělení a regulárního výrazu
 
     def zapis(kus: str):
         ven.append(kus)
@@ -997,8 +998,11 @@ def bez_komentaru_js(zdroj: str) -> str:
             # Regulární výraz, nebo dělení? Rozhoduje poslední významný
             # znak: po hodnotě je to dělení, po operátoru nebo po
             # otevřené závorce je to regulární výraz.
-            je_regulak = not (posledni.isalnum() or posledni in _PO_HODNOTE
-                              or posledni in ('"', "'", "`"))
+            je_regulak = not (
+                posledni.isalnum()
+                or posledni in _PO_HODNOTE
+                or posledni in ('"', "'", "`")
+            )
             if je_regulak:
                 konec = i + 1
                 v_hranatych = False
@@ -1077,10 +1081,11 @@ def sestav_appku(css: str) -> str:
         c = PREVIEW / jmeno
         return c.read_text(encoding="utf-8") if c.exists() else ""
 
-    # Pořadí je závazné: knihovna Lenis jde přede vším, aby window.Lenis
-    # existoval, než ho app.js zapne. Pak data jako smlouva, pohyb a zvuk
-    # jako nářadí, moduly kreslí obrazovky a app.js je rám, který to spustí.
-    # Vymyšlená data tu nejsou žádná a nikdy být nesmí, viz UKAZKOVE dole.
+    # Pořadí je závazné: knihovny Lenis a Motion jdou přede vším, aby
+    # window.Lenis i window.Motion existovaly, než je kdo zapne. Pak data
+    # jako smlouva, pohyb a zvuk jako nářadí, moduly kreslí obrazovky
+    # a app.js je rám, který to spustí. Vymyšlená data tu nejsou žádná
+    # a nikdy být nesmí, viz UKAZKOVE dole.
     #
     # Lenis je přibalený v preview/lenis/ (viz tamní README.md), žádné CDN:
     # appka je offline a pro kód nesmí na síť. Odkaz na mapu se odřízne,
@@ -1090,9 +1095,21 @@ def sestav_appku(css: str) -> str:
         for r in cti("lenis/lenis.min.js").splitlines()
         if not r.startswith("//# sourceMappingURL")
     )
+    # Motion (motion.dev) je přibalený stejně jako Lenis v preview/motion/
+    # (viz tamní README.md). Jde hned za Lenis, aby window.Motion existoval,
+    # než se po něm sáhne integrační vrstva motion.js níže: ta bez něho
+    # vrací hotovo:false a appka běží dál, takže prázdný soubor je jako
+    # u Lenis dovolený stav a sestavení projde. Odkaz na mapu se odřezává
+    # ze stejného důvodu: mapa v sestavení není a devtools by ji marně
+    # hledaly.
+    motion = "\n".join(
+        r
+        for r in cti("motion/motion.min.js").splitlines()
+        if not r.startswith("//# sourceMappingURL")
+    )
     moduly, _ = moduly_soubory()
     skripty = "\n".join(
-        [lenis]
+        [lenis, motion]
         +
         # ucet.js je nářadí vedle gh.js: síť a trezor, žádná kresba.
         # Musí stát před moduly, protože 74-ucet.js se na window.Etalon.ucet
@@ -1129,6 +1146,15 @@ def sestav_appku(css: str) -> str:
                 "sync.js",
                 "zvuk.js",
                 "pohyb.js",
+                # motion.js je nářadí vedle pohyb.js: překládá značky
+                # data-motion v fragmentech na animace přibalené knihovny
+                # a samo se nesvěří ničemu, co by nešlo bez něj. Stojí
+                # za pohyb.js, protože je jiné vrstvy a nesahá mu do
+                # řádky, a před moduly, protože značky čekají v jejich
+                # obrazovkách. Prázdný soubor je dovolený stav jako
+                # všude tady: Etalon.motion pak vznikne bez knihovny
+                # (hotovo:false) a appka běží dál.
+                "motion.js",
                 "qr.js",
                 "sablony.js",
                 "soucastky.js",
@@ -1707,7 +1733,9 @@ def main() -> int:
     if kopie:
         print(
             "moduly vynechané jako kopie: %s"
-            % ", ".join("%s (%d znaků)" % (p.name, len(p.read_text("utf-8"))) for p in kopie)
+            % ", ".join(
+                "%s (%d znaků)" % (p.name, len(p.read_text("utf-8"))) for p in kopie
+            )
         )
 
     rozpor, zaostava = zkontroluj_nabidku()

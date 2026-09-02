@@ -238,6 +238,30 @@
        strop na šířce prohrál. Na width ten selektor nesahá. */
     width: fit-content;
   }
+  /* NA MOBILU MŘÍŽKA PŘES CELOU DESKU. Dvě dráhy po 177 s mezerou 16
+      dávají 370 bodů a s okraji 16 na obou stranách přesně 402: na 402
+      (iPhone Air) dosedala mřížka na hranu displeje na bod a na každém
+      užším telefonu přetékala, protože width: fit-content určuje šířku
+      z obsahu a obsah dráhy s horní mezí 177 drží vždycky 370: na 390
+      to je 370 bodů do 358 dostupných, tedy 12 přes pravou hranu, na
+      320 o 82. Minmax dolní mez nula na tom nic nezmění, dokud šířku
+      stanovuje obsah.
+
+      Telefon proto bere dráhy 1fr a mřížka celou šířku desky: buňky
+      se smrsknou s ní (390: 171, 402: 177 beze změny) a vodorovné
+      přetečení je nula na všech šířkách. Nad 900 body zůstává strop
+      177 s fit-content, protože tam je deska 733 bodů široká a volno
+      napravo od mřížky je změřená volba (viz komentář výš).
+
+      Buňka 171 na 390 proti 177 na 402 je ROZVRŽENÍ, ne povrch: dráha
+      se smrskává s deskou. Doktrína rozdíl v rozvržení dovoluje
+      (03-design.md, Rozvržení se lišit smí). */
+  @media (max-width: 899.98px) {
+    .s-nabidka .mods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+  }
   /* Cíl pod prstem roste ze 44 na 48. Laťka dotyku je 44 (03-design.md,
      Přístupnost bod 9) a tohle je jediná obrazovka, kde se na značky
      míří palcem naslepo cestou odjinud, takže si čtyři body navíc

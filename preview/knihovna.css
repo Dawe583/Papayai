@@ -529,7 +529,7 @@
    nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
    písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
    respektuje. */
-.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-m); }
+.q-btn.mala { padding: 4px 12px; font-size: 13px; line-height: var(--t5-lh); border-radius: var(--r-m); }
 .q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
 
@@ -2117,6 +2117,17 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+/* NA MOBILU ZÁVĚS SVOU VÝPLNÍ SÁZÍ 16, NE 32. Stolní okraj 32 drží
+   dialog od rohu okna, ať má stín kam padat; na telefonu roh není
+   (dialog leží na celé obrazovce pod prstem) a 32 na obou stranách
+   ubírají ze 402 bodů displeje 64, tedy šestinu šířky sazby. Šestnáct
+   je --u, krok rasteru, a závětří stínu --sk-4 je taky: rozptýlená
+   vrstva receptu je 44 bodů, tedy i s půlpatem stínem nedosáhne
+   za okraj. Naměřeno: dialog 444 stropu + 32 padding = 508, na 402
+   se škrtalo ze samotného listu; s 16 má list 370 a vejde se celý. */
+@media (max-width: 899.98px) {
+  .q-dialog-zaves { padding: 16px; }
+}
 /* Šířka. MUI Dialog.js:154 dává paperWidthSm strop 444 bodů a okraj 32
    (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
    odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
@@ -2466,8 +2477,8 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
 .skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
-.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
-.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: min(100%, 300px); transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: min(100%, 300px); transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
 .q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Otevřeno se sází na ZÁVĚS, ne na plachtu: vrstvu obsluhuje
@@ -3499,4 +3510,95 @@ body.plochy .q-den[aria-selected="true"],
 body.plochy .q-segment[aria-pressed="true"] {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
+}
+
+/* ============================================================
+   DOKONČENÍ SKEUOMORFNÍCH KOMPONENT, VLNA PROSTORU
+
+   CO TADY CHYBÍ, KDYŽ SE KOMPONENTY DOSUD HODNOTILY SAMY O SOBĚ.
+   Rodiny výš (tlačítka, vrypy, plovoucí chrome, dialog) mají režim
+   dotažený po vzoru etalonu: čtyři stíny, lesk, stisk. Zbývají
+   tři věci, které se dají udělat jedině tady, protože je nese
+   vztah MEZI součástkami, ne tvar jedné z nich:
+
+     1. karta, která na stole pod kurzorem o stupeň vyvstane,
+     2. jezdec, který jede po pružině, ne po lineární rampě,
+     3. štítek, který leží V materiálu, ne NA něm.
+
+   DOKTRÍNA TO NEDOVOLUJE NA MOBILU a proto je všechno pod dotazem
+   (hover: hover) and (pointer: fine): dotyk nemá najetí a emulované
+   mu na iOS nejsou. Předmět, který se zvedá bez kurzoru, by se
+   zvedal náhodně při průjezdu prstu.
+
+   STROPEM JE STUPEŇ 2, NE 3. Elevace o stupeň je poselství "tohle
+   si vezmu", dva stupně by byly "tohle letí", a letí v tomhle
+   jazyce jen plovoucí chrome (nabídka, bublina, oznámení), který
+   má svůj recept výš. Karta tedy nikdy nepřesáhne var(--sk-2).
+
+   PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
+   odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
+   a vrátit se: to je chování kovové součástky s setrvačností,
+   ne softwarové lineární interpolace. MUI používá stejný tvar pro
+   Handle ( emphasized easing) a tady se překládá do materiálu,
+   který má pružinu fyzicky. Bez (prefers-reduced-motion:
+   no-preference) se transition nezaplátuje: s ubohým pohybem jede
+   jezdec skokem, což je poctivější než pomalé táhnutí, které
+   působí jako porucha.
+
+   VŠECHNY NOVÉ STÍNY NESOU !important, protože je pořád nutné
+   přebít ".plochy *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
+   ============================================================ */
+
+/* KARTA NA STOLE POD KURZOREM VYVSTANE O STUPEŇ. Jen předměty
+   prvního patra (karta, papír, vizitka): vyšší patra (alert,
+   vystouplá plocha) mají svůj vztah k obsahu a neměla by se
+   změnit poloha ničeho, co čtenář právě drží očima. Transition
+   na box-shadow je pod --t-ovladac (0,25 s), tedy rychlost, kterou
+   už zná tlačítko; delší by kartu nechalo viset ve vzduchu. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy :is(.q-karta, .q-papir):not(.hl0) {
+    transition: box-shadow var(--t-ovladac) var(--ease-inout);
+  }
+  body.plochy :is(.q-karta, .q-papir):not(.hl0):is(:hover, .je-najeti) {
+    box-shadow: var(--sk-2) !important;
+  }
+}
+
+/* JEZDEC A HLAVA PŘEPÍNAČE JEZDÍ PO PRUŽINĚ. Přeloženo do jazyka
+   materiálu: kovová hlava na dráze z lisovaného plastu nemá
+   lineární motor, má tření a setrvačnost. Přesah (1,56) je jeden
+   a tatáž hodnota jako u MUI emphasized, tedy přesah, který je
+   vidět, ale nepřebije přesnost součástky. Platí jen s plným
+   pohybem; bez něj jede skokem na cíl, viz hlavička oddílu. */
+@media (prefers-reduced-motion: no-preference) {
+  body.plochy .q-jezdec-hlava,
+  body.plochy .q-vypinac::before {
+    transition:
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
+  }
+}
+
+/* ŠTÍTEK LEŽÍ V MATERIÁLU, NE NA NĚM. Chip je údaj k přečtení
+   a karty jsou předměty k dotyku, takže štítek, který by vyčníval,
+   by kradl dotyk, který patří kartě. Stojí proto v mělkém vrypu:
+   výplň --sk-vryp-mala (měřeno u zaškrtávacího políčka, aby
+   prázdný vryp nepůsobil zaplněný), stín --sk-v, tedy jediný
+   recept, který vrstva vrypů zná. Štítky barevné (akcent, pozor,
+   úspěch, varovanie) si barvu ponechávají: barva JE ta zpráva
+   a vryp by ji vypláchl; mění se jen neutrální .q-chip bez
+   stavové třídy. */
+body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
+  background-image: var(--sk-vryp-mala);
+  box-shadow: var(--sk-v) !important;
+}
+
+/* SEGMENT POD KURZOREM PŘEDSTÍRÁ, ŽE UŽ JE ZVOLIL. Najetí na
+   segment bez volby ho nezvedne (segmenty leží v drážce
+   q-segmenty), jen zjasní výplň, ať prst vidí, kde by skončil.
+   Odpovídá stisku segmentu voliče v etalonu, jen o stupeň tišeji. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-segment:not([aria-pressed="true"]):is(:hover, .je-najeti) {
+    background-image: var(--sk-ovladac-najeti);
+  }
 }

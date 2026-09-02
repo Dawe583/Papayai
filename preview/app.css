@@ -1451,6 +1451,28 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 }
 
 /* ============================================================
+   STROP PRÓZY NA MOBILU, 600 až 899 bodů. Stůl má --mera-text 444
+   od 900 výš (blok výš), telefon pod 600 ji drží tělem, protože
+   deska je sama užší než míra (na 390 měří obsah 358). Mezi tím,
+   na iPadu na výšku (768, 810) a telefonu v krajině (844), deska
+   roste s oknem a věta taky: na 844 měří obsahová šířka 812 bodů
+   a táž próza, která má na stole strop 444, tam bez něj běží přes
+   700 bodů, tedy přes 90 znaků na řádku, dvakrát tolik, než kolik
+   čitelnost unese. Strop je 444, tedy MUI Container maxWidth xs,
+   a selektor je tentýž výčet nositelů prózy jako na stole: .txt,
+   .pod, .prazdno, .sub, .napoveda, s důvody u původního pravidla
+   v bloku na stole výš. Pod 600 se nic nemění, tam míru drží deska
+   sama.
+   ============================================================ */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  body.app .view > .screen > .stage .txt,
+  body.app .view > .screen > .stage .pod,
+  body.app .view > .screen > .stage .prazdno,
+  body.app .view > .screen > .stage .sub,
+  body.app .view > .screen > .stage .napoveda { max-width: 444px; }
+}
+
+/* ============================================================
    SKEUOMORFNÍ REŽIM, ROZVRŽENÍ DESKY. body.plochy
 
    Tokeny a žebřík drží preview/etalon.css (oddíl DRUHÝ VZHLED),

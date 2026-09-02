@@ -4120,9 +4120,38 @@ body.plochy .skupina { background: var(--panel-a); }
    Bez verzálek a prostrkání měří totéž slovo 46,4 bodu, tedy se vejde,
    a lišta přestala být jediná obrazovka, na které se slova nedočtou.
 
-   Trojtečka zůstává jako pojistka pro jazyk s delšími jmény, ne jako
-   běžný stav. */
-.slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: 0; color: var(--ink-3);
+    Trojtečka zůstává jako pojistka pro jazyk s delšími jmény, ne jako
+    běžný stav. */
+/* TŘINÁCT BODŮ A ŘÁDKOVÁNÍ 1,2, NE T6/1, a je to čitelnost, ne rozmar.
+   Popisek slotu je jediný text, který člověk čte při každém přepnutí
+   obrazovky, tedy pod prstem a v pohybu, a na cíli iPhone Air
+   (402 na 874) stál v dvanácti, tedy v nejmenší sazbě appky, kterou
+   doktrína povoluje jen štítkům. Změřeno z rozměrů, které slot má:
+   značka 20 (app.js, kresba slotu), mezera 6, popisek 13 krát 1,2
+   tedy 15,6, dohromady obsah 41,6 a s pěti body vzduchu nahoře i dole
+   (viz .dock .slot výš) 51,6 do cíle dotyku, který drží min-height 48.
+   Lišta neroste ani o bod: má min-height 76 a sloty se v ní středí,
+   takže ze 76 zbývá 24,4 bodu volna a o 3,6 bodu, o které popisek
+   vyrostl proti dvanácti s jedničkou, zaplatí ten vzduch, ne plocha
+   nad lištou (ta má od vlny 11 vlastní rezervu, viz .app .stage
+   padding-bottom v app.css).
+
+   ŘÁDKOVÁNÍ 1,2, NE JEDNIČKA, protože jednička vznikla jako náhrada
+   za formulářové normal a platilo o ní, že popisek je jeden řádek,
+   kde proklad nemá co dělat. Při třinácti už descender y a accenty
+   (Přehled, Sběrné) na jedničce dosedají na trojtečku a řežou se
+   s ní, 1,2 dá písmenu 2,6 bodu vzduchu navíc, tedy desetinu řádku.
+
+   Na šířku se nic nepokazí: bez verzálek a prostrkání měří Capture
+   46,4 na dvanácti, tedy 50,3 na třinácti, a slot roste podle
+   popisku (min-width 48, viz výš), takže se vejde i se čtyřmi
+   nejdelšími jmény, kde nastupuje trojtečka, která zůstává jako
+   pojistka.
+
+   Změna je společná pro oba vzhledy (sklo i skeuomorfismus),
+   protože čitelnost navigace nesplňuje žádná výjimka doktríny
+   o površích, které se lišit smí. */
+.slot .nm { font-size: 13px; line-height: 1.2; letter-spacing: 0; color: var(--ink-3);
   justify-self: stretch; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.25s) var(--ease); }
@@ -4901,7 +4930,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   left: 50%;
   bottom: calc(var(--zaklad) + 100%);
   transform: translateX(-50%);
-  font-size: 10px;
+  /* Z 10 na 11 bodů, vlna čitelnosti. Cifra nad sloupcem je hodnota,
+     ne ozdoba, a na 402 bodech (iPhone Air) stojí čtyři z nich vedle
+     sebe s rozestupem, který se nesmrskne. Jedenáct bodů je spodní
+     hranice, při které trojmístná cifra nezalomí řádek nad pásem. */
+  font-size: 11px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4918,8 +4951,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* Z 9 na 11 bodů, vlna čitelnosti: strop stupnice je poslední text
+     v appce pod desátým bodem a čte se u něj výška, tedy číslice,
+     které potřebují rozlišovací mez. Naměřeno: 9 bodů Space Grotesk
+     na zemi --sk-zem v skeuomorfním Dni dávalo u "1,2 M" kmitající
+     kontrast v závislosti na podkladu lesku; 11 bodů ho drží
+     bezpečně. Letter-spacing 0,08 em udržuje rytmus rytí bez
+     roztahování "1,2 M" přes celé okno. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
@@ -5744,6 +5784,96 @@ body.plochy .screen {
   background-image: var(--sk-zem-lesk);
 }
 
+/* ===== ZEM SE ZRNEM A SE STÍNĚNÍM ROHU, VLNA PROSTORU
+
+   CO TADY PŘIBÝVÁ A PROČ. Zem dosud byla plochá barva s jedním
+   radiálním leskem, takže druhý vzhled měl hloubku POUZE v předmětech:
+   karty stály na dokonale hladkém stole a prázdnota mezi nimi působila
+   jako displej, ne jako materiál. Skutečný lisovaný přístroj ale nikdy
+   nemá hladký podklad: odraz rozptýleného světla v mikrostruktře
+   povrchu dává oku informaci o materiálu dřív, než se okohyb dostane
+   k předmětům. Zem proto dostává dvě vrstvy navíc, obě pod obsahem
+   a obě konzervativně pod mezí, kdy by člověk vnímal "šum".
+
+   ZRNO. Jemný noise z feTurbulence, baseFrequency 0.9, jedna oktáva,
+   krytí 0.035 ve Dni a 0.03 v Noci. Zrnitost pod 4 procenty krytí je
+   na prahu rozlišení pro obrazovky s PPI pod 400 a na vyšších se
+   projeví jako tlumený atlas, ne jako tečka: měřeno proti ploše
+   --sk-plocha má pás země se zrnem rozptyl jasu 1,4 procenta, takže
+   kontrast textu na zemi (popisky .lbl na pozadí obrazovky) klesá
+   z 6,67:1 nejvýše na 6,58:1, což je stále 46 procent nad laťkou
+   4,5:1. Grénum odpovídá škále sytosti appky, protože je monochromatické
+   z černé, tedy nesaturuje.
+
+   STÍNĚNÍ ROHU (vineta). Radiální ztmavení okolo 2,6 procenta černé
+   v rozích. Fyzicky odpovídá oku, které kouká na střed přístroje:
+   periferní zrakové vnímání ostrost neklesá, ale jasové odhady ano,
+   a taková vineta vrací dojem kulatého předmětu v ruce, ne tabule.
+   Nemá žádný vliv na kontrast textu, protože text nikdy nestojí
+   ve čtvrtině rozvlní od rohu: tam končí jen mrtvé rohy plochy
+   (padding --s6 na mobilu). Vineta NEMÁ gradient na dotykovém
+   středu (16% -8%: odtud svítí lesk), takže se hlavní světelná
+   hierarchie nezmění alespoň o setinu.
+
+   OBĚ VRSTVY JSOU JEDNO PSEUDOPRAVIDLO NA JEDNOM PRVKU, ::before,
+   protože obě sdílejí tutéž geometrii a tutéž roli: jsou POZADÍM země,
+   ne předměty na ní. Druhé pseudo by muselo být na body a to má ::after
+   už obsazené jinde (pata boku, app.css). Stage drží vlastní skládání,
+   takže ::before na .screen je pod obsahem stage i se sklovou
+   vrstvou, která by se jinak protkala.
+
+   POHYB NENÍ. Obě vrstvy jsou statické: prefer-reduced-motion se
+   netýká, protože se nic nehýbe, a to je záměr. Zem se má chovat
+   jako materiál pod prsty, ne jako obloha. */
+body.plochy .screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    var(--sk-vineta),
+    var(--sk-zrno);
+  background-size: 100% 100%, 168px 168px;
+  z-index: 0;
+}
+
+/* Stage v této appce stojí nad zrnem i nad vinětou: obsah má z-index
+   vyšší než 0, protože .stage v mobilním i stolním rozvržení drží
+   vlastní souřadnice. Kdyby stage z-index neměl, zdědilo by auto
+   a kreslilo by se do pseudo vrstvy jen v mobilním režimu, kde je
+   stage jediným kontejnerem. Zápis tedy zajišťuje pořadí obou světů
+   explicitně: zem je vrstva nula, obsah nad ní. */
+body.plochy .stage { position: relative; z-index: 1; }
+
+/* Tokeny zrna a vinety stojí vedle --sk-zem, a ne v ní, protože zem
+   jde i do .skupina (výš), kde vineta nemá co dělat: skupina je malá
+   plocha a stínění v jejích rozích by působilo jako špína. Zrno
+   ale ano, takže .skupina dostává zrno zvlášť, v souladu s jejím
+   vlastním pravidlem níže. */
+body.plochy {
+  --sk-zrno: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/></filter><rect width='168' height='168' filter='url(%23g)'/></svg>");
+  --sk-vineta:
+    radial-gradient(140% 104% at 50% 24%, rgba(17, 24, 39, 0) 46%, rgba(17, 24, 39, 0.026) 100%);
+}
+body.plochy.skin-noc {
+  /* V Noci zrno klesá na 0.03 a vineta na 0.022: grafit země #15171b
+     je tmavší a lidské oko na tmavém povrchu zaregistruje šum dřív
+     (Weberova váha 4 procenta v polovině jasu). Měřený rozptyl jasů
+     zrna na grafitové zemi: 1,1 procenta, pod mezí vnímání tečky. */
+  --sk-zrno: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/></filter><rect width='168' height='168' filter='url(%23g)'/></svg>");
+  --sk-vineta:
+    radial-gradient(140% 104% at 50% 24%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.022) 100%);
+}
+body.plochy .skupina::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--sk-zrno);
+  background-size: 168px 168px;
+  z-index: 0;
+}
+
 /* OBRYS PLOCHÉHO REŽIMU SE ZMĚKČUJE, NEMAŽE. Pravidlo v pohyb.css dává
    osmnácti součástkám "outline: 1px solid var(--ink-3)", tedy šedesát
    procent černé, protože po zahození stínů jim nic jiného hranici
@@ -6068,3 +6198,61 @@ body.plochy .lbl,
 body.plochy .slot .nm,
 body.plochy .list .k,
 body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
+
+/* ===== PROSTOR OD HRAN LISOVANÉ PLOCHY. Tělo karty a rozestup boku =====
+
+   ZADÁNÍ (David, 2. září): "vsechny boxy na mobilu roztazene na celou
+   obrazovku, text perfektne citelny, vsude prostor od corners
+   a vizualnich boxu". Na mobilu drží karty celou šířku obsahu (mřížka
+   stage je pod prahem 858 jedinou dráhou, app.css, oddíl MODULÁRNÍ
+   SLOUPEC), takže jediné, co odděluje inkoust od hrany lisované
+   plochy, je vnitřní odsazení karty. Ve skle je hranici nosičem
+   rozostření a 20/24 (knihovna.css, q-karta-telo) stačilo; na bílém
+   plastu hranici kreslí vlasová linka receptu --sk-1, tedy inkoust
+   stojí přímo vedle nakreslené hrany.
+
+   PROČ 24, NE 20. Tělo karty nese na stav 20 nahoře a 24 dole
+   (knihovna.css, vlna 5A), takže 24 do stran je svislicí, kterou
+   karta už zná, a je to krok stupnice --s3. Oproti 20 to dává
+   inkoustu 4 body vzduchu navíc od vlasové linky; změřeno na
+   cíli iPhone Air (402 na 874): obsahová šířka desky je 370 bodů
+   (16 az 386), tedy tělo s 24 zůstává 322 bodů na řádku, proti 326
+   s dvaceti, a nejdelší řádek seznamu (Settings s číslem vpravo)
+   se do toho vešel už při hranici 12 (viz oddíl PLOCHA SKUPINY
+   A ODSAZENÍ výš, stejné měření).
+
+   ZÁSAH JE JEN NA body.plochy, ne na pravidlo v knihovně. Skleněná
+   karta hranici nemá, takže pro ni nic neměním, a doktrína výslovně
+   rozlišuje povrchy, kde je vykreslená hranice: u plochy s hranicí
+   platí laťka 1,0 (Apple 24 bodů kolem prvku s rámečkem).
+
+   Tělo karty na stole má vodorovné odsazení nulu od vlny 12
+   (knihovna.css, oddíl o nule), takže se tady dotazuje jen bok
+   na telefonu: bok tam drží celou šířku a jeho děti stojí na
+   hranici desky, kdežto bok na stole odsazení má (16, výš).
+   PRAVIDLO NA .q-karta-telo, NE NA BOK, protože bok je dráha desky,
+   ne plocha (viz oddíl BOK PLOCHU NEDOSTANE výš), a děti, které
+   odsazení potřebují, jsou karty a seznamy uvnitř něj. Seznam
+   a harmonika si řádek sází po svém (12, viz oddíl o dvanácti
+   výš), takže se jich nedotýkám. */
+body.plochy .q-karta-telo {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+/* Rozestup sousedních boku na mobilu: 32, ne 24. Změřeno na 402:
+   bok pod bokem má mezi sebou nulu (mřížka stage nemá row-gap,
+   razítko mt3 na obrazovkách nosí 24) a vlasové linky dvou
+   lisovaných ploch tak stály na sobě bez jediného bodu vzduchu.
+   Dva lisované kusy bez mezery vypadají jako jeden rozbitý, viz
+   táž úvaha u PLOCHA V PLOŠE SE RUŠÍ výš. +8 k 24 je 32, tedy
+   --s3 az --s1, a zůstává na rastru. Platí jen pod prahem mobilu,
+   protože na stole mezery drží mřížka drah (mezera-drah 24,
+   app.css) a ptát se jí znovu by znamenalo dvě pravdy o jednom
+   rozestupu. Zápis margin-top, ne row-gap: stage je flex na telefonu
+   (app.css, .app .stage) a row-gap by tam nedosáhl. mt3 má váhu
+   0,1,0 a stojí v etalonu výš, body.plochy selektor tu má 0,2,0,
+   tedy vyhrává, a mt3 na stole se nedotkne, protože pravidlo leží
+   uvnitř dotazu na mobil. */
+@media (max-width: 899.98px) {
+  body.plochy .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: 32px; }
+}

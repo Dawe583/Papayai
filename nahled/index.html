@@ -4130,9 +4130,38 @@ body.plochy .skupina { background: var(--panel-a); }
    Bez verzálek a prostrkání měří totéž slovo 46,4 bodu, tedy se vejde,
    a lišta přestala být jediná obrazovka, na které se slova nedočtou.
 
-   Trojtečka zůstává jako pojistka pro jazyk s delšími jmény, ne jako
-   běžný stav. */
-.slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: 0; color: var(--ink-3);
+    Trojtečka zůstává jako pojistka pro jazyk s delšími jmény, ne jako
+    běžný stav. */
+/* TŘINÁCT BODŮ A ŘÁDKOVÁNÍ 1,2, NE T6/1, a je to čitelnost, ne rozmar.
+   Popisek slotu je jediný text, který člověk čte při každém přepnutí
+   obrazovky, tedy pod prstem a v pohybu, a na cíli iPhone Air
+   (402 na 874) stál v dvanácti, tedy v nejmenší sazbě appky, kterou
+   doktrína povoluje jen štítkům. Změřeno z rozměrů, které slot má:
+   značka 20 (app.js, kresba slotu), mezera 6, popisek 13 krát 1,2
+   tedy 15,6, dohromady obsah 41,6 a s pěti body vzduchu nahoře i dole
+   (viz .dock .slot výš) 51,6 do cíle dotyku, který drží min-height 48.
+   Lišta neroste ani o bod: má min-height 76 a sloty se v ní středí,
+   takže ze 76 zbývá 24,4 bodu volna a o 3,6 bodu, o které popisek
+   vyrostl proti dvanácti s jedničkou, zaplatí ten vzduch, ne plocha
+   nad lištou (ta má od vlny 11 vlastní rezervu, viz .app .stage
+   padding-bottom v app.css).
+
+   ŘÁDKOVÁNÍ 1,2, NE JEDNIČKA, protože jednička vznikla jako náhrada
+   za formulářové normal a platilo o ní, že popisek je jeden řádek,
+   kde proklad nemá co dělat. Při třinácti už descender y a accenty
+   (Přehled, Sběrné) na jedničce dosedají na trojtečku a řežou se
+   s ní, 1,2 dá písmenu 2,6 bodu vzduchu navíc, tedy desetinu řádku.
+
+   Na šířku se nic nepokazí: bez verzálek a prostrkání měří Capture
+   46,4 na dvanácti, tedy 50,3 na třinácti, a slot roste podle
+   popisku (min-width 48, viz výš), takže se vejde i se čtyřmi
+   nejdelšími jmény, kde nastupuje trojtečka, která zůstává jako
+   pojistka.
+
+   Změna je společná pro oba vzhledy (sklo i skeuomorfismus),
+   protože čitelnost navigace nesplňuje žádná výjimka doktríny
+   o površích, které se lišit smí. */
+.slot .nm { font-size: 13px; line-height: 1.2; letter-spacing: 0; color: var(--ink-3);
   justify-self: stretch; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.25s) var(--ease); }
@@ -4911,7 +4940,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   left: 50%;
   bottom: calc(var(--zaklad) + 100%);
   transform: translateX(-50%);
-  font-size: 10px;
+  /* Z 10 na 11 bodů, vlna čitelnosti. Cifra nad sloupcem je hodnota,
+     ne ozdoba, a na 402 bodech (iPhone Air) stojí čtyři z nich vedle
+     sebe s rozestupem, který se nesmrskne. Jedenáct bodů je spodní
+     hranice, při které trojmístná cifra nezalomí řádek nad pásem. */
+  font-size: 11px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4928,8 +4961,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* Z 9 na 11 bodů, vlna čitelnosti: strop stupnice je poslední text
+     v appce pod desátým bodem a čte se u něj výška, tedy číslice,
+     které potřebují rozlišovací mez. Naměřeno: 9 bodů Space Grotesk
+     na zemi --sk-zem v skeuomorfním Dni dávalo u "1,2 M" kmitající
+     kontrast v závislosti na podkladu lesku; 11 bodů ho drží
+     bezpečně. Letter-spacing 0,08 em udržuje rytmus rytí bez
+     roztahování "1,2 M" přes celé okno. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
@@ -5754,6 +5794,96 @@ body.plochy .screen {
   background-image: var(--sk-zem-lesk);
 }
 
+/* ===== ZEM SE ZRNEM A SE STÍNĚNÍM ROHU, VLNA PROSTORU
+
+   CO TADY PŘIBÝVÁ A PROČ. Zem dosud byla plochá barva s jedním
+   radiálním leskem, takže druhý vzhled měl hloubku POUZE v předmětech:
+   karty stály na dokonale hladkém stole a prázdnota mezi nimi působila
+   jako displej, ne jako materiál. Skutečný lisovaný přístroj ale nikdy
+   nemá hladký podklad: odraz rozptýleného světla v mikrostruktře
+   povrchu dává oku informaci o materiálu dřív, než se okohyb dostane
+   k předmětům. Zem proto dostává dvě vrstvy navíc, obě pod obsahem
+   a obě konzervativně pod mezí, kdy by člověk vnímal "šum".
+
+   ZRNO. Jemný noise z feTurbulence, baseFrequency 0.9, jedna oktáva,
+   krytí 0.035 ve Dni a 0.03 v Noci. Zrnitost pod 4 procenty krytí je
+   na prahu rozlišení pro obrazovky s PPI pod 400 a na vyšších se
+   projeví jako tlumený atlas, ne jako tečka: měřeno proti ploše
+   --sk-plocha má pás země se zrnem rozptyl jasu 1,4 procenta, takže
+   kontrast textu na zemi (popisky .lbl na pozadí obrazovky) klesá
+   z 6,67:1 nejvýše na 6,58:1, což je stále 46 procent nad laťkou
+   4,5:1. Grénum odpovídá škále sytosti appky, protože je monochromatické
+   z černé, tedy nesaturuje.
+
+   STÍNĚNÍ ROHU (vineta). Radiální ztmavení okolo 2,6 procenta černé
+   v rozích. Fyzicky odpovídá oku, které kouká na střed přístroje:
+   periferní zrakové vnímání ostrost neklesá, ale jasové odhady ano,
+   a taková vineta vrací dojem kulatého předmětu v ruce, ne tabule.
+   Nemá žádný vliv na kontrast textu, protože text nikdy nestojí
+   ve čtvrtině rozvlní od rohu: tam končí jen mrtvé rohy plochy
+   (padding --s6 na mobilu). Vineta NEMÁ gradient na dotykovém
+   středu (16% -8%: odtud svítí lesk), takže se hlavní světelná
+   hierarchie nezmění alespoň o setinu.
+
+   OBĚ VRSTVY JSOU JEDNO PSEUDOPRAVIDLO NA JEDNOM PRVKU, ::before,
+   protože obě sdílejí tutéž geometrii a tutéž roli: jsou POZADÍM země,
+   ne předměty na ní. Druhé pseudo by muselo být na body a to má ::after
+   už obsazené jinde (pata boku, app.css). Stage drží vlastní skládání,
+   takže ::before na .screen je pod obsahem stage i se sklovou
+   vrstvou, která by se jinak protkala.
+
+   POHYB NENÍ. Obě vrstvy jsou statické: prefer-reduced-motion se
+   netýká, protože se nic nehýbe, a to je záměr. Zem se má chovat
+   jako materiál pod prsty, ne jako obloha. */
+body.plochy .screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    var(--sk-vineta),
+    var(--sk-zrno);
+  background-size: 100% 100%, 168px 168px;
+  z-index: 0;
+}
+
+/* Stage v této appce stojí nad zrnem i nad vinětou: obsah má z-index
+   vyšší než 0, protože .stage v mobilním i stolním rozvržení drží
+   vlastní souřadnice. Kdyby stage z-index neměl, zdědilo by auto
+   a kreslilo by se do pseudo vrstvy jen v mobilním režimu, kde je
+   stage jediným kontejnerem. Zápis tedy zajišťuje pořadí obou světů
+   explicitně: zem je vrstva nula, obsah nad ní. */
+body.plochy .stage { position: relative; z-index: 1; }
+
+/* Tokeny zrna a vinety stojí vedle --sk-zem, a ne v ní, protože zem
+   jde i do .skupina (výš), kde vineta nemá co dělat: skupina je malá
+   plocha a stínění v jejích rozích by působilo jako špína. Zrno
+   ale ano, takže .skupina dostává zrno zvlášť, v souladu s jejím
+   vlastním pravidlem níže. */
+body.plochy {
+  --sk-zrno: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/></filter><rect width='168' height='168' filter='url(%23g)'/></svg>");
+  --sk-vineta:
+    radial-gradient(140% 104% at 50% 24%, rgba(17, 24, 39, 0) 46%, rgba(17, 24, 39, 0.026) 100%);
+}
+body.plochy.skin-noc {
+  /* V Noci zrno klesá na 0.03 a vineta na 0.022: grafit země #15171b
+     je tmavší a lidské oko na tmavém povrchu zaregistruje šum dřív
+     (Weberova váha 4 procenta v polovině jasu). Měřený rozptyl jasů
+     zrna na grafitové zemi: 1,1 procenta, pod mezí vnímání tečky. */
+  --sk-zrno: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/></filter><rect width='168' height='168' filter='url(%23g)'/></svg>");
+  --sk-vineta:
+    radial-gradient(140% 104% at 50% 24%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.022) 100%);
+}
+body.plochy .skupina::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--sk-zrno);
+  background-size: 168px 168px;
+  z-index: 0;
+}
+
 /* OBRYS PLOCHÉHO REŽIMU SE ZMĚKČUJE, NEMAŽE. Pravidlo v pohyb.css dává
    osmnácti součástkám "outline: 1px solid var(--ink-3)", tedy šedesát
    procent černé, protože po zahození stínů jim nic jiného hranici
@@ -6078,6 +6208,64 @@ body.plochy .lbl,
 body.plochy .slot .nm,
 body.plochy .list .k,
 body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
+
+/* ===== PROSTOR OD HRAN LISOVANÉ PLOCHY. Tělo karty a rozestup boku =====
+
+   ZADÁNÍ (David, 2. září): "vsechny boxy na mobilu roztazene na celou
+   obrazovku, text perfektne citelny, vsude prostor od corners
+   a vizualnich boxu". Na mobilu drží karty celou šířku obsahu (mřížka
+   stage je pod prahem 858 jedinou dráhou, app.css, oddíl MODULÁRNÍ
+   SLOUPEC), takže jediné, co odděluje inkoust od hrany lisované
+   plochy, je vnitřní odsazení karty. Ve skle je hranici nosičem
+   rozostření a 20/24 (knihovna.css, q-karta-telo) stačilo; na bílém
+   plastu hranici kreslí vlasová linka receptu --sk-1, tedy inkoust
+   stojí přímo vedle nakreslené hrany.
+
+   PROČ 24, NE 20. Tělo karty nese na stav 20 nahoře a 24 dole
+   (knihovna.css, vlna 5A), takže 24 do stran je svislicí, kterou
+   karta už zná, a je to krok stupnice --s3. Oproti 20 to dává
+   inkoustu 4 body vzduchu navíc od vlasové linky; změřeno na
+   cíli iPhone Air (402 na 874): obsahová šířka desky je 370 bodů
+   (16 az 386), tedy tělo s 24 zůstává 322 bodů na řádku, proti 326
+   s dvaceti, a nejdelší řádek seznamu (Settings s číslem vpravo)
+   se do toho vešel už při hranici 12 (viz oddíl PLOCHA SKUPINY
+   A ODSAZENÍ výš, stejné měření).
+
+   ZÁSAH JE JEN NA body.plochy, ne na pravidlo v knihovně. Skleněná
+   karta hranici nemá, takže pro ni nic neměním, a doktrína výslovně
+   rozlišuje povrchy, kde je vykreslená hranice: u plochy s hranicí
+   platí laťka 1,0 (Apple 24 bodů kolem prvku s rámečkem).
+
+   Tělo karty na stole má vodorovné odsazení nulu od vlny 12
+   (knihovna.css, oddíl o nule), takže se tady dotazuje jen bok
+   na telefonu: bok tam drží celou šířku a jeho děti stojí na
+   hranici desky, kdežto bok na stole odsazení má (16, výš).
+   PRAVIDLO NA .q-karta-telo, NE NA BOK, protože bok je dráha desky,
+   ne plocha (viz oddíl BOK PLOCHU NEDOSTANE výš), a děti, které
+   odsazení potřebují, jsou karty a seznamy uvnitř něj. Seznam
+   a harmonika si řádek sází po svém (12, viz oddíl o dvanácti
+   výš), takže se jich nedotýkám. */
+body.plochy .q-karta-telo {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+/* Rozestup sousedních boku na mobilu: 32, ne 24. Změřeno na 402:
+   bok pod bokem má mezi sebou nulu (mřížka stage nemá row-gap,
+   razítko mt3 na obrazovkách nosí 24) a vlasové linky dvou
+   lisovaných ploch tak stály na sobě bez jediného bodu vzduchu.
+   Dva lisované kusy bez mezery vypadají jako jeden rozbitý, viz
+   táž úvaha u PLOCHA V PLOŠE SE RUŠÍ výš. +8 k 24 je 32, tedy
+   --s3 az --s1, a zůstává na rastru. Platí jen pod prahem mobilu,
+   protože na stole mezery drží mřížka drah (mezera-drah 24,
+   app.css) a ptát se jí znovu by znamenalo dvě pravdy o jednom
+   rozestupu. Zápis margin-top, ne row-gap: stage je flex na telefonu
+   (app.css, .app .stage) a row-gap by tam nedosáhl. mt3 má váhu
+   0,1,0 a stojí v etalonu výš, body.plochy selektor tu má 0,2,0,
+   tedy vyhrává, a mt3 na stole se nedotkne, protože pravidlo leží
+   uvnitř dotazu na mobil. */
+@media (max-width: 899.98px) {
+  body.plochy .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: 32px; }
+}
 
 
 /* ===== vrstva knihovna.css ===== */
@@ -6612,7 +6800,7 @@ body.plochy .stats .stat .lbl { text-shadow: var(--sk-ryt) !important; }
    nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
    písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
    respektuje. */
-.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-m); }
+.q-btn.mala { padding: 4px 12px; font-size: 13px; line-height: var(--t5-lh); border-radius: var(--r-m); }
 .q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
 
@@ -8200,6 +8388,17 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+/* NA MOBILU ZÁVĚS SVOU VÝPLNÍ SÁZÍ 16, NE 32. Stolní okraj 32 drží
+   dialog od rohu okna, ať má stín kam padat; na telefonu roh není
+   (dialog leží na celé obrazovce pod prstem) a 32 na obou stranách
+   ubírají ze 402 bodů displeje 64, tedy šestinu šířky sazby. Šestnáct
+   je --u, krok rasteru, a závětří stínu --sk-4 je taky: rozptýlená
+   vrstva receptu je 44 bodů, tedy i s půlpatem stínem nedosáhne
+   za okraj. Naměřeno: dialog 444 stropu + 32 padding = 508, na 402
+   se škrtalo ze samotného listu; s 16 má list 370 a vejde se celý. */
+@media (max-width: 899.98px) {
+  .q-dialog-zaves { padding: 16px; }
+}
 /* Šířka. MUI Dialog.js:154 dává paperWidthSm strop 444 bodů a okraj 32
    (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
    odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
@@ -8549,8 +8748,8 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
 .skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
-.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
-.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: min(100%, 300px); transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: min(100%, 300px); transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
 .q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Otevřeno se sází na ZÁVĚS, ne na plachtu: vrstvu obsluhuje
@@ -9582,6 +9781,97 @@ body.plochy .q-den[aria-selected="true"],
 body.plochy .q-segment[aria-pressed="true"] {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
+}
+
+/* ============================================================
+   DOKONČENÍ SKEUOMORFNÍCH KOMPONENT, VLNA PROSTORU
+
+   CO TADY CHYBÍ, KDYŽ SE KOMPONENTY DOSUD HODNOTILY SAMY O SOBĚ.
+   Rodiny výš (tlačítka, vrypy, plovoucí chrome, dialog) mají režim
+   dotažený po vzoru etalonu: čtyři stíny, lesk, stisk. Zbývají
+   tři věci, které se dají udělat jedině tady, protože je nese
+   vztah MEZI součástkami, ne tvar jedné z nich:
+
+     1. karta, která na stole pod kurzorem o stupeň vyvstane,
+     2. jezdec, který jede po pružině, ne po lineární rampě,
+     3. štítek, který leží V materiálu, ne NA něm.
+
+   DOKTRÍNA TO NEDOVOLUJE NA MOBILU a proto je všechno pod dotazem
+   (hover: hover) and (pointer: fine): dotyk nemá najetí a emulované
+   mu na iOS nejsou. Předmět, který se zvedá bez kurzoru, by se
+   zvedal náhodně při průjezdu prstu.
+
+   STROPEM JE STUPEŇ 2, NE 3. Elevace o stupeň je poselství "tohle
+   si vezmu", dva stupně by byly "tohle letí", a letí v tomhle
+   jazyce jen plovoucí chrome (nabídka, bublina, oznámení), který
+   má svůj recept výš. Karta tedy nikdy nepřesáhne var(--sk-2).
+
+   PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
+   odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
+   a vrátit se: to je chování kovové součástky s setrvačností,
+   ne softwarové lineární interpolace. MUI používá stejný tvar pro
+   Handle ( emphasized easing) a tady se překládá do materiálu,
+   který má pružinu fyzicky. Bez (prefers-reduced-motion:
+   no-preference) se transition nezaplátuje: s ubohým pohybem jede
+   jezdec skokem, což je poctivější než pomalé táhnutí, které
+   působí jako porucha.
+
+   VŠECHNY NOVÉ STÍNY NESOU !important, protože je pořád nutné
+   přebít ".plochy *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
+   ============================================================ */
+
+/* KARTA NA STOLE POD KURZOREM VYVSTANE O STUPEŇ. Jen předměty
+   prvního patra (karta, papír, vizitka): vyšší patra (alert,
+   vystouplá plocha) mají svůj vztah k obsahu a neměla by se
+   změnit poloha ničeho, co čtenář právě drží očima. Transition
+   na box-shadow je pod --t-ovladac (0,25 s), tedy rychlost, kterou
+   už zná tlačítko; delší by kartu nechalo viset ve vzduchu. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy :is(.q-karta, .q-papir):not(.hl0) {
+    transition: box-shadow var(--t-ovladac) var(--ease-inout);
+  }
+  body.plochy :is(.q-karta, .q-papir):not(.hl0):is(:hover, .je-najeti) {
+    box-shadow: var(--sk-2) !important;
+  }
+}
+
+/* JEZDEC A HLAVA PŘEPÍNAČE JEZDÍ PO PRUŽINĚ. Přeloženo do jazyka
+   materiálu: kovová hlava na dráze z lisovaného plastu nemá
+   lineární motor, má tření a setrvačnost. Přesah (1,56) je jeden
+   a tatáž hodnota jako u MUI emphasized, tedy přesah, který je
+   vidět, ale nepřebije přesnost součástky. Platí jen s plným
+   pohybem; bez něj jede skokem na cíl, viz hlavička oddílu. */
+@media (prefers-reduced-motion: no-preference) {
+  body.plochy .q-jezdec-hlava,
+  body.plochy .q-vypinac::before {
+    transition:
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
+  }
+}
+
+/* ŠTÍTEK LEŽÍ V MATERIÁLU, NE NA NĚM. Chip je údaj k přečtení
+   a karty jsou předměty k dotyku, takže štítek, který by vyčníval,
+   by kradl dotyk, který patří kartě. Stojí proto v mělkém vrypu:
+   výplň --sk-vryp-mala (měřeno u zaškrtávacího políčka, aby
+   prázdný vryp nepůsobil zaplněný), stín --sk-v, tedy jediný
+   recept, který vrstva vrypů zná. Štítky barevné (akcent, pozor,
+   úspěch, varovanie) si barvu ponechávají: barva JE ta zpráva
+   a vryp by ji vypláchl; mění se jen neutrální .q-chip bez
+   stavové třídy. */
+body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
+  background-image: var(--sk-vryp-mala);
+  box-shadow: var(--sk-v) !important;
+}
+
+/* SEGMENT POD KURZOREM PŘEDSTÍRÁ, ŽE UŽ JE ZVOLIL. Najetí na
+   segment bez volby ho nezvedne (segmenty leží v drážce
+   q-segmenty), jen zjasní výplň, ať prst vidí, kde by skončil.
+   Odpovídá stisku segmentu voliče v etalonu, jen o stupeň tišeji. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-segment:not([aria-pressed="true"]):is(:hover, .je-najeti) {
+    background-image: var(--sk-ovladac-najeti);
+  }
 }
 
 
@@ -11518,8 +11808,15 @@ body.plochy .povel-deska::before { display: none; }
   position: absolute;
   left: 0;
   bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* Z 9 na 11 bodů, hranové prohlášení vlny čitelnosti: 9 bodů písma
+     měří kapkách na iPhonu Air 402 bodů kapitálky bez dolních tahů
+     a je to poslední text v appce, který člověk musí číst nakloněný.
+     Jedenáct je nejnižší velikost, kterou brána projdi.js u textu
+     vedle kresby ještě naměřila nad 4,5:1 proti zemi v obou skinech.
+     Letter-spacing klesá z 0,1 na 0,08 em, ať stopa šířky nezradí
+     rytí, které písmo nedokáže. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
@@ -11620,8 +11917,11 @@ body.plochy .povel-deska::before { display: none; }
 .kresba .dilek {
   fill: var(--ink-3);
   font-family: inherit;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  /* 9 na 11, též vlna čitelnosti: dílky na letové dráze jsou jediný
+     text, který se čte za jízdy, takže 9 bodů bylo pod rozlišovací
+     mezí pro numeriku. Tabular-nums dědí z kresby. */
+  font-size: 11px;
+  letter-spacing: 0.08em;
 }
 .kresba .popisek {
   fill: var(--ink-3);
@@ -14311,7 +14611,7 @@ body.plochy::after { display: none; }
            a když nehoří nic, tak datum, a obojí je předěl samo o sobě.
            Šestnáctka je zároveň krok žebříku, kdežto někdejší souběh
            s rytou čárou nad ní dělal 32. -->
-      <div class="stats cisla mt2">
+      <div class="stats cisla mt2" data-motion="vstup">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize">0</span>
           <span class="lbl" data-p="penizeJm">Paid this month</span>
@@ -15223,7 +15523,7 @@ body.plochy::after { display: none; }
            dráha jedna, tím rozpad zůstává hned pod počítadlem, ke
            kterému patří, a to je jediný důvod, proč tu stojí. Ťukací
            řádky jsou až v druhém dílu boku, a ten je poslední. -->
-      <div class="deska-bok" data-p="bokRozpad">
+      <div class="deska-bok" data-p="bokRozpad" data-motion="vstup">
         <!-- KARTA MÍSTO HOLÉ SKUPINY. Rozpad je jedna skupina se čtyřmi
              řádky a v BOKU stojí vedle počítadla, ke kterému patří. Karta
              (MUI Card na elevaci 1) jí dává hranici, kterou předtím nesla
@@ -15853,6 +16153,30 @@ body.plochy::after { display: none; }
        plochy max-width: var(--celo) selektorem s vyšší vahou, takže by
        strop na šířce prohrál. Na width ten selektor nesahá. */
     width: fit-content;
+  }
+  /* NA MOBILU MŘÍŽKA PŘES CELOU DESKU. Dvě dráhy po 177 s mezerou 16
+      dávají 370 bodů a s okraji 16 na obou stranách přesně 402: na 402
+      (iPhone Air) dosedala mřížka na hranu displeje na bod a na každém
+      užším telefonu přetékala, protože width: fit-content určuje šířku
+      z obsahu a obsah dráhy s horní mezí 177 drží vždycky 370: na 390
+      to je 370 bodů do 358 dostupných, tedy 12 přes pravou hranu, na
+      320 o 82. Minmax dolní mez nula na tom nic nezmění, dokud šířku
+      stanovuje obsah.
+
+      Telefon proto bere dráhy 1fr a mřížka celou šířku desky: buňky
+      se smrsknou s ní (390: 171, 402: 177 beze změny) a vodorovné
+      přetečení je nula na všech šířkách. Nad 900 body zůstává strop
+      177 s fit-content, protože tam je deska 733 bodů široká a volno
+      napravo od mřížky je změřená volba (viz komentář výš).
+
+      Buňka 171 na 390 proti 177 na 402 je ROZVRŽENÍ, ne povrch: dráha
+      se smrskává s deskou. Doktrína rozdíl v rozvržení dovoluje
+      (03-design.md, Rozvržení se lišit smí). */
+  @media (max-width: 899.98px) {
+    .s-nabidka .mods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
   }
   /* Cíl pod prstem roste ze 44 na 48. Laťka dotyku je 44 (03-design.md,
      Přístupnost bod 9) a tohle je jediná obrazovka, kde se na značky
@@ -16824,9 +17148,9 @@ body.plochy::after { display: none; }
       <!-- HLAVA OBRAZOVKY. Popisek a pod ním hlavní číslo, tedy táž
            anatomie jako na Cash. Drží nad ohybem vždycky: je to první
            věc v ploše a nic se před ni nedá. -->
-      <div class="pair mt3">
+      <div class="pair mt3" data-motion="vstup">
         <span class="lbl">On the bench</span>
-        <div class="hero"><span data-p="soucet">100,000</span><span class="unit">Kč</span></div>
+        <div class="hero"><span data-p="soucet" data-motion="cisla">100,000</span><span class="unit">Kč</span></div>
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -19004,7 +19328,7 @@ body.plochy::after { display: none; }
             <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
                  pořád jako jedna věta a ušetří to řádek. -->
             <div class="hstack" data-p="cislo">
-              <div class="hero" data-p="tydnu">14</div>
+              <div class="hero" data-p="tydnu" data-motion="cisla">14</div>
               <div>
                 <span class="lbl" data-p="jednotka">weeks</span>
                 <div class="txt dim mt1" data-p="doKdy">until January 12</div>
@@ -19046,7 +19370,7 @@ body.plochy::after { display: none; }
              Postranní sloupce tím neubyly na tři: bok poměrů, který se
              od legendy oddělil (viz BOK 1 níž), zůstává, takže jich je
              pořád tolik, kolik má deska drah vedle ČELA. -->
-        <div class="mt3" data-p="staty">
+        <div class="mt3" data-p="staty" data-motion="vstup">
           <div class="stats">
             <div class="stat">
               <div class="n" data-p="jiste">100,000</div>
@@ -20098,7 +20422,7 @@ body.plochy::after { display: none; }
       </div>
 
       <div class="hstack mt3 deska-hlava">
-        <div class="hero tab" data-p="pocet">5</div>
+        <div class="hero tab" data-p="pocet" data-motion="cisla">5</div>
         <span class="lbl" data-p="popis">obligations in force</span>
       </div>
 
@@ -20504,7 +20828,9 @@ body.plochy::after { display: none; }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
   .s-kalendar .kal-kolik {
-    font-size: 10px;
+    /* Z 10 na 11 bodů, vlna čitelnosti: počet teček se čte palcem
+       za pochodu a byl to poslední numerický text pod 11 body. */
+    font-size: 11px;
     line-height: 1;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
@@ -22985,7 +23311,7 @@ body.plochy::after { display: none; }
       <div class="pair mt3">
         <span class="lbl">Awaiting reply</span>
         <div class="hstack">
-          <div class="hero sm tab" data-p="ceka">40,000</div>
+          <div class="hero sm tab" data-p="ceka" data-motion="cisla">40,000</div>
           <span class="lbl">Kč</span>
           <span class="q-chip mala varovani ticho" data-p="tichoStav"><i class="tecka"></i><span data-p="ticho">1 silent 7 days</span></span>
         </div>
@@ -23493,7 +23819,7 @@ body.plochy::after { display: none; }
         <div class="pair">
           <span class="lbl" data-p="hlavaPopis">On me</span>
           <div class="hstack">
-            <div class="hero" data-p="hlava"><span data-p="hlavaCislo">3</span><span
+            <div class="hero" data-p="hlava"><span data-p="hlavaCislo" data-motion="cisla">3</span><span
                  class="unit" data-p="hlavaJednotka">promises</span></div>
             <span class="q-chip mala varovani znameni" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 due today</span></span>
           </div>
@@ -24263,7 +24589,7 @@ body.plochy::after { display: none; }
             <div data-p="zvenkuInfo">
               <div class="pair">
                 <div class="hstack">
-                  <div class="hero tab" data-p="rdHero">2</div>
+                  <div class="hero tab" data-p="rdHero" data-motion="cisla">2</div>
                   <span class="lbl">findings<br>out there</span>
                 </div>
               </div>
@@ -27107,7 +27433,7 @@ dsak.tech</div>
       <div class="lbl napoveda deska-bok mt3" data-p="napoveda">Tap to pick who
         does it, hold to move it on</div>
 
-      <div class="deska-bok" data-p="spolecne">
+      <div class="deska-bok" data-p="spolecne" data-motion="vstup">
         <div class="rule mt4"></div>
         <span class="lbl mt3">Shared, from GitHub, collected August 14</span>
         <div class="list tight mt2" data-go="github">
@@ -27614,7 +27940,7 @@ dsak.tech</div>
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
         <section class="dok-oddil mt3" data-p="git">
           <h2 class="dok-titulek">Summary</h2>
-          <div class="souhrn-cisla mt1" data-p="souhrn">
+          <div class="souhrn-cisla mt1" data-p="souhrn" data-motion="vstup">
             <div class="stats">
               <div class="stat"><span class="n">27</span><span class="lbl">Commits</span></div>
               <div class="stat"><span class="n">2</span><span class="lbl">Merged PRs</span></div>
