@@ -15117,22 +15117,44 @@ body.plochy .q-alert:not(.odchazi) {
    kratší blend, než jaký dnes dělá knihovna přímo na box-shadow;
    vrstva s krytím pro ten přechod je návrh u vlastníka knihovna.css,
    stejně jako lesk najetí (--sk-ovladac-najeti) na :hover. */
-body.plochy .q-btn.plny,
-body.plochy .q-btn.tichy,
-body.plochy .q-fab,
-body.plochy .q-klavesa {
+body.plochy.plochy .q-btn.plny,
+body.plochy.plochy .q-btn.tichy,
+body.plochy.plochy .q-fab,
+body.plochy.plochy .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
-              color var(--t-ovladac, 0.25s) var(--ease-inout),
+              color var(--t-stav, 0.15s) var(--ease-out, ease),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
               filter var(--t-stav, 0.15s) var(--ease-out, ease),
               transform var(--t-pruzina-karta) var(--pruzina-karta);
 }
-/* 2. září, opravář: filter ve výčtu kvůli najetí na barevné plné
-   tlačítko (etalon.css, oddíl OPRAVÁŘ: brightness 1,06 pod hover:
-   hover). Bez něj by světlo naskočilo skokem; --t-stav 150 ms je doba
-   stavu, který se rozsvítí, ne dojíždí (týž důvod jako u tónu řádku
-   boku níž). Naměřeno před: hover .q-btn.plny.akcent beze změny,
-   filter none; po: brightness(1.06) za 150 ms. */
+/* 2. září, opravář, tři věci na tomhle zápisu:
+
+   VÁHA 0,3,1 (zdvojená třída). knihovna.css:3340 sází témuž plnému
+   tlačítku, klávese a plováku vlastní výčet (background-color,
+   box-shadow 0,08 s, transform 0,08 s, color 0,25 s) s vahou 0,2,1 a
+   stojí ve skladbě později, takže tenhle zápis s toutéž vahou pro ně
+   nikdy neplatil a platil jen tichému tlačítku: naměřeno na sestavené
+   appce, .q-klavesa transition-property "background-color, box-shadow,
+   transform, color". Se zdvojenou třídou platí tenhle výčet, tedy
+   pružinový návrat a žádný přechod stínu (P2), jak stojí v komentáři
+   výš; stisk (0,4,1 níž) si dobu --t-stisk nechává.
+
+   FILTER ve výčtu kvůli najetí na barevné plné tlačítko (etalon.css,
+   oddíl OPRAVÁŘ: brightness 1,06 pod hover: hover). Bez něj by světlo
+   naskočilo skokem; --t-stav 150 ms je doba stavu, který se rozsvítí,
+   ne dojíždí. Naměřeno před: hover .q-btn.plny.akcent filter none;
+   po: brightness(1.06).
+
+   COLOR ZA --t-stav (150 ms), NE --t-ovladac (250 ms). Tuš nápisu je
+   stav, ne dráha, a 250 ms na ní dělalo dvě věci: při přepnutí kůže
+   se nápis kláves dobarvoval čtvrt vteřiny po výplni, a brána
+   preview/check.js, která text před focením řádku schová a fotí 200 ms
+   poté, zastihla na klávesách Úvodu (kbd.q-klavesa A, M, /, šipky)
+   ještě pětinu tuše: naměřeno 4,07 až 4,28:1 v klidu proti 8,06:1
+   ve zvýrazněném stavu, jen v kůži plochy, kde tenhle přechod platí
+   (ve skle klávesa barvu nepřechází, řádek 1837). Se 150 ms je nápis
+   celý schovaný dřív, než brána fotí, a nápis se dobarví spolu se
+   stavem, ne po něm. */
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);

@@ -6055,12 +6055,12 @@ body.plochy .q-alert:not(.odchazi) {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
-body.plochy .q-btn.plny,
-body.plochy .q-btn.tichy,
-body.plochy .q-fab,
-body.plochy .q-klavesa {
+body.plochy.plochy .q-btn.plny,
+body.plochy.plochy .q-btn.tichy,
+body.plochy.plochy .q-fab,
+body.plochy.plochy .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
-              color var(--t-ovladac, 0.25s) var(--ease-inout),
+              color var(--t-stav, 0.15s) var(--ease-out, ease),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
               filter var(--t-stav, 0.15s) var(--ease-out, ease),
               transform var(--t-pruzina-karta) var(--pruzina-karta);
