@@ -6817,8 +6817,17 @@ body.plochy .s-radar .nalezy-bok .q-karta.nalez { border-radius: var(--r-l); }
 body.plochy .s-report .papir {
   border-radius: var(--r-m);
   box-shadow: var(--sk-1) !important;
-  outline: 0;
 }
+/* 2. ZÁŘÍ, OPRAVÁŘ: OBRYS ZŮSTÁVÁ. Do 2. září tu stálo outline: 0
+   a papír přesto procházel bránou projdi.js (hranice na pixelech,
+   laťka 3:1) jen proto, že jeho spodní hrana usekávala řádek textu
+   a tmavá písmena v pásu tří bodů u hrany dělala kontrast za něj.
+   Jakmile papír vyrostl na obsah (oddíl OPRAVÁŘ níž), změřil na
+   všech čtyřech hranách 1,47:1: bílý list --sk-1 s linkou 0,12 na
+   zemi #e4e7ec hranici nenese. Papír je ve výčtu OBRYS PLOCHÉHO
+   REŽIMU, takže bez škrtu dostane touž linku --sk-hrana (0,5, na
+   zemi 3,2:1) jako drážka data a volič, tedy hranici kresbou, ne
+   osvětlením (hlavička DRUHÝ VZHLED, odstavec o neumorfismu). */
 
 /* Sliby (nález 10, nízký). Volič karet na Slibech stojí na kartě
    a bere vryp --sk-v s pilulkovým zaoblením (STARÉ RODINY výš, .volic):
