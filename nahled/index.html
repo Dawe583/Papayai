@@ -18958,9 +18958,48 @@ button.q-den {
 .q-strana {
   /* scale je v seznamu kvůli držení, viz oddíl DRŽENÍ: položku
      rozdělovníku s majitelem se dá podržet (70-board.js:413) a po
-     puštění se má vrátit pružinou držení, ne pružinou karty. */
-  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
-              scale var(--t-pruzina-drzeni) var(--pruzina-drzeni);
+     puštění se má vrátit pružinou držení, ne pružinou karty.
+
+     translate přibylo 2. září, aby měl stisk níž kam dosednout
+     a odkud se vrátit: bez něj by řádek skočil o bod dolů a zpátky
+     v nule snímků. Zkratka transition se rozepsala na tři longhandy,
+     protože stisk mění dobu JEN u translate a shorthand
+     transition-duration by ji vnutil i barvě a měřítku; držení
+     rozdělovníku by se pak vracelo za 80 ms místo 230 (naměřeno
+     v etalonu: --t-pruzina-drzeni 230 ms). Pořadí vlastností se
+     v obou pravidlech opisuje doslova, jinak by se doby přiřadily
+     jiné vlastnosti. */
+  transition-property: background-color, scale, translate;
+  transition-duration: var(--t-stav, 0.15s), var(--t-pruzina-drzeni), var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-out, ease), var(--pruzina-drzeni), var(--pruzina-karta);
+}
+/* STISK KLIKATELNÉHO ŘÁDKU KNIHOVNY, 2. září, opravář.
+   Naměřeno na sestavené appce, obrazovka Component library, telefon
+   402 x 874, obě kůže: po přidání živé třídy .stisk z pohyb.js měly
+   .q-polozka.klik, .q-nabidka-polozka a .q-strana transform none,
+   scale none, translate none, opacity 1, beze změny pozadí i filtru,
+   a to 420 ms po nasazení. Je to nejčastěji mačkaná rodina druhé vlny
+   (jen Termíny jí mají sedm kusů na jedné obrazovce), takže prst
+   nedostal odpověď zrovna tam, kde ji čeká nejvíc.
+
+   O BOD DOLŮ, STEJNĚ JAKO .row A .item. Řádek není předmět, nemá co
+   zapadnout, zamáčkne se do desky (oddíl ODEZVA NA DOTEK výš).
+   Zmenšení sem nepatří: sazba v řádku je dlouhá a scale(0.96) by jí
+   pod prstem hnul s délkou.
+
+   translate, NE transform: .q-polozka drží transform pro přejezd
+   prstem (pohyb.js, prejezd() sází el.style.transform), a kdyby si
+   ho vzal stisk, přejezd by o bod poskočil. Samostatné vlastnosti
+   se skládají, takže translate a transform se nehádají.
+
+   Ztmavnutí se nepřipisuje: .q-polozka nemá vrstvu ::before jako
+   .row, kreslí stav rovnou do pozadí (knihovna.css:1336), a psát
+   barvu stisku odsud by rozdvojilo jednu pravdu do dvou souborů.
+   Návrh na ztmavnutí je pro vlastníka knihovna.css v závěrečné zprávě. */
+:is(.q-polozka.klik, .q-nabidka-polozka, .q-strana):is(.stisk, :active) {
+  translate: 0 1px;
+  transition-duration: var(--t-stav, 0.15s), var(--t-pruzina-drzeni), var(--t-stisk, 0.08s);
+  transition-timing-function: var(--ease-out, ease), var(--pruzina-drzeni), var(--press);
 }
 /* Štítek se pod prstem zmáčkne a po zvednutí se vymrští: táž pružina
    jako řádek, protože je to táž guma. */
@@ -19012,6 +19051,79 @@ button.q-den {
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
+
+/* ===== STISK TLAČÍTEK VE SKLE, 2. září, opravář =====
+   Kůže plochy dostala stisk čtyř tlačítkových rodin 2. září
+   (oddíl "Stisk tlačítek kůže" dole, translateY 1 bod); ve SKLE,
+   tedy ve výchozí kůži bez .plochy, zůstala nula. Naměřeno na
+   sestavené appce, obrazovka Component library, telefon 402 x 874,
+   po nasazení živé třídy .stisk z pohyb.js a odečtu 420 ms poté:
+     .q-btn.plny            transform none, scale none, translate none
+     .q-btn.tichy           totéž
+     .q-fab                 totéž
+     .q-psaci-pole-odeslat  totéž
+   Ve stejném odečtu měla táž čtveřice v kůži plochy translateY(1px),
+   tedy chyběl jen sklu.
+
+   PROČ TO NEZACHRÁNÍ :active. knihovna.css:435 dává plnému tlačítku
+   vrstvu stavu na ::before (opacity 0,16) a věší ji na :active
+   a .je-stisk. .je-stisk je pozice pro katalog (nasazuje ji jen
+   soucastky.js, 0 výskytů v appce) a :active na dotykovém displeji
+   Chromium nasadí až po prahu a někdy vůbec, což je celý důvod, proč
+   pohyb.js .stisk vůbec zavedl (oddíl ODEZVA NA DOTEK výš). Prst
+   tedy dostal odpověď jen náhodou; myš vždycky. Tady se .stisk
+   dopisuje jako rovnocenná značka, ne místo :active.
+
+   JEDNO PRAVIDLO, NE ČTYŘI VÝJIMKY. Váha body:not(.plochy)
+   :is(.q-btn.plny, ...):is(.stisk, :active) je 0,4,1, tedy nad
+   knihovna.css (0,3,1) i nad ".plochy * { box-shadow: none
+   !important }" (řádek 1418), který stejně míří na stín a ne na
+   pohyb; a body:not(.plochy) zaručuje, že se to nesečte s bodem
+   dolů, který táž čtveřice dostává v kůži plochy (jinak by šla
+   o dva body).
+
+   translate, NE transform: plovák (.q-fab) se v katalogu i v appce
+   posouvá transformem z vlastního rozvržení a psací pole si
+   transform bere na výsuv nabídky. Samostatná vlastnost se
+   s transformem skládá.
+
+   VÝČET SE OPISUJE CELÝ. Naměřené transition-property těch rodin ve
+   skle je "background-color, box-shadow, border-color, color"
+   (0,25 s, cubic-bezier(0.4, 0, 0.2, 1)) a u plováku samotné
+   "box-shadow"; kdyby tu stálo holé "transition: translate", ty
+   čtyři by se ztratily. Plovák výčtem získá tři přechody navíc
+   (barva výplně, hrany a tuše za --t-ovladac), což je totéž, co má
+   plné tlačítko vedle něj, ne nová doba.
+
+   STÍN SE NEPŘECHÁZÍ ODSUD (vkus P1 a P2): box-shadow zůstává na
+   hodnotách a dobách z knihovna.css, tenhle zápis mu jen nechává
+   místo ve výčtu. */
+body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-psaci-pole-odeslat) {
+  transition-property: background-color, box-shadow, border-color, color, translate;
+  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
+                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
+                       var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
+                              var(--ease-inout), var(--pruzina-karta);
+}
+body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
+    .q-psaci-pole-odeslat):is(.stisk, :active) {
+  translate: 0 1px;
+  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
+                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
+                       var(--t-stisk, 0.08s);
+  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
+                              var(--ease-inout), var(--press);
+}
+/* Vrstva stavu plného tlačítka (knihovna.css:435, MUI state layer)
+   se rozsvítí i pod prstem, ne jen pod myší a ne jen v katalogu.
+   Hodnota 0,16 je tady OPSANÁ z knihovna.css a je to vědomý dluh:
+   správně by ten selektor měl mít .stisk rovnou u sebe, návrh pro
+   vlastníka knihovna.css je v závěrečné zprávě. Do té doby je lepší
+   jedna opsaná setina než tlačítko, které pod prstem jen sedne
+   o bod a nezmění tón. Platí v obou kůžích, protože i knihovna.css
+   ten stav kreslí nepředponovaně. */
+.q-btn.plny.stisk::before { opacity: 0.16; }
 /* .q-utrzek .kopie TADY BÝVALO A NEMÍŘILO NA NIC. Skutečné tlačítko
    kopírování v knihovna.css i v HTML nese jedinou třídu .q-utrzek-kopie
    (pomlčka, ne mezera), takže selektor s potomkem ".kopie" uvnitř

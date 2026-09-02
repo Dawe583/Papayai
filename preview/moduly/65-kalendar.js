@@ -7,7 +7,11 @@
 //
 // Mřížka měsíce, seznam dne pod mřížkou, export .ics přes Blob
 // (táž cesta jako záloha v 50-system.js) a tři boky na desce.
-// Žádná nová perzistence: co tu leží, je pohled, ne záznam.
+// Žádná nová perzistence: co tu leží, je pohled, ne záznam. Jediný
+// zápis, který odsud vede, vznikl 2. září s tažením: nesplněný slib se
+// přetáhne z řádku dne na jinou buňku mřížky a přepíše se mu pole
+// termin (oddíl PŘESUN SLIBU TAŽENÍM). Je to změna existujícího
+// záznamu jedinou povolenou cestou, tedy D.zmen, ne nová hromada dat.
 // ============================================================
 (function () {
 'use strict';
@@ -216,15 +220,142 @@ function mrizka(udalosti) {
 // DEN POD MŘÍŽKOU
 // ============================================================
 
+/** Nesplněný slib. Jen u něj je den vlastnost záznamu, kterou smí
+    přepsat ruka; termín zakázky, splatnost faktury i lhůta nálezu jsou
+    počítané odjinud a tažením by se nezměnily, jen zalhaly. */
+function tazitelnySlib(u) {
+  if (u.druh !== 'slib' || !D.db || !D.db.sliby) return false;
+  var s = D.db.sliby.filter(function (x) { return x.id === u.id; })[0];
+  return !!(s && !s.splneno && s.termin);
+}
+
 function radekDne(u) {
   var pod = DRUH[u.druh] || u.druh;
   if (u.pod) pod += ' \u00b7 ' + u.pod;
+  /* ÚCHOP TAHU NESE ŘÁDEK SLIBU, ne každá událost (viz oddíl PŘESUN
+     SLIBU TAŽENÍM níž). touch-action stojí ve stylu prvku, ne v CSS
+     obrazovky: 37-kalendar.html patří jiné dráze a prohlížeč čte
+     touch-action při ZAČÁTKU dotyku, takže dopsat ho až za běhu
+     (v zacniTahSlibu) je pozdě a první tah po dotyku by se propadl
+     do rolování plochy. */
+  var tah = tazitelnySlib(u)
+    ? ' data-tahat="' + esc(u.den) + '" style="touch-action:none"' : '';
   return '<button type="button" class="q-polozka klik" data-go="' +
-    esc(u.kam) + '" data-id="' + esc(u.id) + '">' +
+    esc(u.kam) + '" data-id="' + esc(u.id) + '"' + tah + '>' +
     '<span class="telo">' +
     '<span class="nazev">' + esc(u.nadpis) + '</span>' +
     '<span class="druhy">' + esc(pod) + '</span>' +
     '</span></button>';
+}
+
+// ============================================================
+// PŘESUN SLIBU TAŽENÍM (motion.dev/docs/react-reorder, Motion 12.23:
+// Reorder.Group s dragControls jako úchopem; P.tahni v pohyb.js)
+//
+// Buňky mřížky nesly data-sloupec od druhé vlny, ale nikdo je nečetl:
+// P.tahni měla v celém repozitáři jediného volajícího (rozdělovník,
+// moduly/70-board.js), takže značka slibovala gesto, které neexistuje.
+// Buď měla odejít, nebo ožít. Ožila u toho jediného druhu události,
+// u kterého má den vlastníka: u nesplněného slibu.
+//
+// PROČ ZROVNA TADY. Slib se dneska přesouvá jedinou cestou, a to tak,
+// že se založí znovu s jinou lhůtou (moduly/40-obchod.js, novySlib);
+// v kalendáři, kde je vidět, který den je plný a který prázdný, je
+// přetažení o den vedle kratší cesta k témuž zápisu. Nic nového se
+// neukládá, mění se pole termin existujícího záznamu, a jde to jedinou
+// povolenou cestou, tedy D.zmen (data.js). Hlavička souboru tím
+// zůstává v platnosti: kalendář dál nezakládá vlastní perzistenci.
+//
+// DRŽENÍ 420 ms A ZRUŠENÍ PO 10 BODECH, tedy stejné prahy jako na
+// rozdělovníku: ťuknutí musí dál otevírat slib a rolování prstem přes
+// seznam nesmí tah spustit. Kliknutí za držením se polyká v zachytávací
+// fázi, jinak by se za přesunem hned otevřela obrazovka Promises.
+//
+// PO ZÁPISU SE ZAHAZUJÍ OTISKY OBOU HOSTITELŮ. slozeni() píše jen
+// tehdy, když se kód liší od data-slozeno, a tažení řádek fyzicky
+// přendá do buňky mřížky, aniž by se kód změnil. Bez zahození otisku
+// by kalendář po překreslení nechal řádek viset v buňce dne.
+// ============================================================
+
+var DRZENI = 420;
+var POSUN_ZRUSI = 10;
+
+function zacniTahSlibu(el, radek) {
+  if (typeof P.tahni !== 'function') return;
+  var dny = [].slice.call(el.querySelectorAll('.kal-dny [data-sloupec]'));
+  if (!dny.length) return;
+  var puvodni = radek.dataset.tahat || '';
+  var id = radek.dataset.id;
+  P.tahni(radek, dny, {
+    hotovo: function (den) {
+      if (!den || den === puvodni || !id) return;
+      if (radek.parentNode) radek.parentNode.removeChild(radek);
+      var mrizkaHost = p(el, 'mrizka');
+      if (mrizkaHost) delete mrizkaHost.dataset.slozeno;
+      var denHost = p(el, 'denSeznam');
+      if (denHost) delete denHost.dataset.slozeno;
+      D.zmen(function (d) {
+        d.sliby.forEach(function (s) { if (s.id === id) s.termin = den; });
+      });
+      Z.cvak('kov');
+      rekni('Promise moved to ' + D.datumKratce(den));
+    }
+  });
+}
+
+function navazTahSlibu(el) {
+  if (typeof P.tahni !== 'function') return;
+  var casovac = null;
+  var drzeny = null;
+  var drzeno = false;
+  var x0 = 0;
+  var y0 = 0;
+
+  function pust() {
+    clearTimeout(casovac);
+    if (drzeny) drzeny.classList.remove('drzi');
+    drzeny = null;
+  }
+
+  el.addEventListener('pointerdown', function (e) {
+    drzeno = false;
+    pust();
+    if (e.button > 0) return;
+    var r = e.target.closest ? e.target.closest('[data-tahat]') : null;
+    if (!r) return;
+    drzeny = r;
+    x0 = e.clientX;
+    y0 = e.clientY;
+    r.style.setProperty('--t-drzeni', DRZENI + 'ms');
+    r.classList.add('drzi');
+    casovac = setTimeout(function () {
+      var cil = drzeny;
+      drzeno = true;
+      pust();
+      if (cil) zacniTahSlibu(el, cil);
+    }, DRZENI);
+  });
+
+  el.addEventListener('pointermove', function (e) {
+    if (!drzeny) return;
+    if (Math.abs(e.clientX - x0) > POSUN_ZRUSI ||
+        Math.abs(e.clientY - y0) > POSUN_ZRUSI) pust();
+  }, { passive: true });
+
+  el.addEventListener('pointerup', function () { pust(); });
+  el.addEventListener('pointercancel', function () { pust(); });
+
+  el.addEventListener('click', function (e) {
+    if (!drzeno) return;
+    drzeno = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
+  el.addEventListener('contextmenu', function (e) {
+    if (e.target.closest && e.target.closest('[data-tahat]')) e.preventDefault();
+  });
 }
 
 function kresliDen(el, udalostiMesice) {
@@ -492,6 +623,13 @@ O.kalendar = {
         });
       });
     }
+
+    // Tah slibu se věší na obrazovku, ne na seznam dne: seznam se při
+    // každém překreslení skládá znovu (slozeni přepisuje innerHTML)
+    // a posluchač na něm by odešel s ním. Kliknutí za držením polyká
+    // navazTahSlibu v zachytávací fázi, takže doběhne dřív než posluchač
+    // ťuknutí níž i než obsluha data-go v rámu.
+    navazTahSlibu(el);
 
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-akce]');

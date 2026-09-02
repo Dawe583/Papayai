@@ -754,6 +754,19 @@ window.Etalon = window.Etalon || {};
     document.getAnimations().forEach(function (a) {
       try {
         if (a.effect && a.effect.getTiming().iterations === Infinity) return;
+        // ANIMACE NA ROLOVACÍ OSE SE NEDOJÍŽDÍ. Linka průběhu čtení
+        // (.q-prubeh-cteni, animation-timeline: scroll(nearest)) nemá
+        // čas, má polohu: dojet ji znamená přepsat naměřenou polohu
+        // papíru jedničkou. Naměřeno 2. září na sestavené appce,
+        // Chromium 141, obrazovka Soukromí odrolovaná do půlky:
+        // před dojedVse scaleX 0,500, po dojedVse scaleX 1,000, tedy
+        // linka přes celou desku u papíru přečteného z poloviny.
+        // Report tuhle past obchází místním "animation: none"
+        // (screens/30-report.html:382) a od téhle stráže ho může
+        // pustit; Soukromí ji nemělo. Táž stráž stojí v projdi.js
+        // (řádek 2182), tam kvůli tomu, že Animation.finished se
+        // na ScrollTimeline nesplní nikdy.
+        if (a.timeline && a.timeline !== document.timeline) return;
         a.finish();
       } catch (e) {}
     });

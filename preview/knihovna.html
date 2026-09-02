@@ -461,6 +461,12 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-karta">
+          <!-- Obrázková hlava .q-karta-obraz (poměr 16 na 9, podklad
+               --plocha-3, knihovna.css:978). Obrazovkový vzorník ji
+               kreslí od druhé vlny, pult ji neměl: grep vracel 1 proti
+               0. Bez ní pult neukazoval, jak se ořez karty (overflow
+               hidden) chová k plné šířce dítěte. -->
+          <div class="q-karta-obraz"></div>
           <div class="q-karta-hlava">
             <span class="q-avatar mala">IJ</span>
             <span class="telo"><span class="nadpis">Nadpis karty</span><span class="podnadpis">Podnadpis</span></span>
@@ -1952,11 +1958,29 @@
           <div class="q-psaci-pole s-volicem" data-psaci-pole data-min="52" data-max="200" style="width:100%">
             <textarea class="q-psaci-pole-vstup" placeholder="Note for the team"></textarea>
             <div class="q-psaci-pole-pata">
-              <button class="q-psaci-pole-volic"><span class="jmeno">Max</span></button>
+              <!-- VOLIČ MUSÍ MÍT data-otevre, jinak pult hlásí chybu.
+                   kokonut.js:150 čte selektor bez stráže (document
+                   .querySelector(volic.getAttribute('data-otevre') ||
+                   '')) a prázdný selektor Chromium odmítne výjimkou:
+                   naměřeno na pultu 2 chyby v konzoli (jedna za panel
+                   Dne, jedna za klon Noci) a s nimi propadlo celé
+                   navěšení téhle rodiny, protože obal v kokonut.js
+                   :1228 výjimku spolkne a zbytek psaciPole už neběží.
+                   Obrazovky appky nabídku vždycky mají (11-hromadka
+                   .html:328, 06-nova-zakazka.html:402), takže vada se
+                   ukázala jenom tady. Nabídka je proto skutečná, ne
+                   prázdná: pult má ukazovat celou rodinu. -->
+              <button class="q-psaci-pole-volic" type="button" data-otevre="#pult-kdo"
+                      aria-haspopup="menu"><span class="jmeno">Max</span></button>
               <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
               <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span><input type="file" hidden></label>
               <button class="q-psaci-pole-odeslat q-btn plny akcent mala" disabled>Send</button>
             </div>
+          </div>
+          <div class="q-nabidka" id="pult-kdo" data-vrstva="nabidka" hidden>
+            <button class="q-nabidka-polozka" type="button" data-kdo="Max">Max</button>
+            <button class="q-nabidka-polozka" type="button" data-kdo="David">David</button>
+            <button class="q-nabidka-polozka" type="button" data-kdo="Nobody">Nobody</button>
           </div>
         </div>
       </div>
@@ -2366,6 +2390,106 @@
     </div>
   </section>
 
+  <!-- ================= MEZERNÍK A STÍNOVANÁ PLOCHA =================
+       Obě rodiny stály jen ve vzorníku obrazovky (35-knihovna.html,
+       skupina "Link, spacer, shaded area") a na pultu chyběly: grep na
+       q-mezera a q-stinovana vracel v preview/knihovna.html nulu proti
+       dvěma a jednomu výskytu v obrazovce. Pult má ukazovat KAŽDOU
+       rodinu z knihovna.css v obou skinech vedle sebe, a maska
+       stínované plochy je přesně ten recept, u kterého se druhý skin
+       ověřuje: maska nezná barvu podkladu, takže musí v Noci vypadat
+       stejně jako ve Dni, a to jde ověřit jen tady. -->
+  <section class="sada">
+    <span class="lbl">Mezerník a stínovaná plocha (HeroUI Spacer, ScrollShadow)</span>
+    <div class="pod">Mezerník nekreslí nic, jenom drží výšku ze stupnice s1 az s4. Stínovaná
+      plocha maskuje horní a dolní hranu (scroll-shadow.js:236 az :239), ne přechodem přes
+      obsah: maska nemusí znát barvu pod sebou, proto drží v obou skinech beze změny.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <a href="#" class="q-odkaz">Odkaz</a>
+          <a href="#" class="q-odkaz tichy">Tichý odkaz</a>
+        </div>
+        <i class="q-mezera x2"></i>
+        <div class="q-stinovana" style="max-height: 88px; --stin-vel: 20px">
+          <div class="txt dim">Plocha roluje a její hrany mizí pod maskou, ne pod namalovaným
+            přechodem. Text pokračuje, aby bylo čím rolovat, a tady končí. Nad plochou stojí
+            mezerník x2, tedy 16 bodů, a je to jediná součástka knihovny, která nekreslí nic.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KRESBY Z BKLIT =================
+       Devět kreseb z preview/kresby.js (bklit, ui.bklit.com, balíček
+       packages/ui @bklitui/ui 0.0.0, Visx 4.0.1, d3-shape, d3-sankey,
+       MIT; neinstaluje se, viz docs/20-upgrade.md rozhodnutí 2).
+       Obrazovkový vzorník je má od druhé vlny ve třech skupinách
+       (Charts: funnel, gauge, radar / rings, sunburst, sankey /
+       scatter, squares, composed), pult je neměl ani jednu: grep na
+       data-kresba vracel v preview/knihovna.html 0 proti 9 výskytům
+       v preview/screens/35-knihovna.html.
+
+       PROČ SEM PATŘÍ. Kresba je součástka jako každá jiná a její tuš,
+       mřížka a popisky se v Noci berou z jiných tokenů; pult je jediné
+       místo, kde se Den a Noc dají porovnat vedle sebe. Čísla jsou
+       ZÁSTUPNÁ a shodná s obrazovkovým vzorníkem, aby se obě ukázky
+       daly porovnat na bod.
+
+       KRESLÍ JE SKRIPT, ne značka: <div data-kresba> je jen adresa
+       a tvar staví K2.navesit() dole pod stránkou. Když skript neběží,
+       zůstane prázdný obal a pult se nerozbije, stejně jako u rodin
+       Kokonutu. -->
+  <section class="sada">
+    <span class="lbl">Kresby bklit: trychtýř, budík, pavučina</span>
+    <div class="pod">Zástupná čísla, žádná jména. Kresby staví preview/kresby.js přes
+      data-kresba a data-data; bez skriptu zůstane obal prázdný.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="trychtyr" data-data='{"faze":[{"jmeno":"Option A","hodnota":100},{"jmeno":"Option B","hodnota":62},{"jmeno":"Option C","hodnota":28}]}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="budik" data-data='{"hodnota":62,"tvar":"oblouk","zoubky":40,"stred":{"cislo":"62","popisek":"Status"}}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="pavucina" data-data='{"osy":["A","B","C","D","E"],"rady":[{"jmeno":"Label","hodnoty":[70,45,80,30,60]}]}'></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kresby bklit: prstence, slunce, tok</span>
+    <div class="pod">Střed slunce je tlačítko návratu o patro výš, ostatní cíle nesou jen
+      bublinu. Bublinu, kříž i pilulku obsluhuje preview/kresba.js, ne tyhle kresby.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="prstence" data-data='{"rady":[{"jmeno":"A","hodnota":62,"max":100},{"jmeno":"B","hodnota":38,"max":100}],"stred":"100"}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="slunce" data-data='{"strom":{"name":"Label","children":[{"name":"A","value":60},{"name":"B","value":40}]}}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="tok" data-data='{"uzly":[{"id":"a","jmeno":"A","sloupec":0},{"id":"b","jmeno":"B","sloupec":1}],"stuhy":[{"od":"a","kam":"b","hodnota":60}]}'></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kresby bklit: rozptyl, kostky, složená</span>
+    <div class="pod">Rozměr si kresba bere z tokenů (--graf-sirka 240, --graf-pas 74), nikdy
+      z šířky obalu: panel pultu má 370 bodů na telefonu i na stole, takže tu kresba stojí
+      přesně tak široká jako v appce.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="rozptyl" data-data='{"body":[{"x":10,"y":40,"r":5,"id":"a"},{"x":30,"y":70,"r":7,"id":"b"}],"osaX":"A","osaY":"B"}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="kostky" data-data='{"tydny":[{"od":"1","hodnota":4},{"od":"2","hodnota":9},{"od":"3","hodnota":2}],"strop":12}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="slozena" data-data='{"mesice":[{"jmeno":"A","prijem":60,"prumer":48,"odtok":20},{"jmeno":"B","prijem":40,"prumer":50,"odtok":24}]}'></div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <!-- Chování součástek. Pult ho dřív nenačítal a ukazoval jen tvar; od
@@ -2400,6 +2524,17 @@
     noc.querySelectorAll('[id]').forEach(function (p) { p.id = p.id + '-noc'; });
     noc.querySelectorAll('[for]').forEach(function (p) {
       p.setAttribute('for', p.getAttribute('for') + '-noc');
+    });
+    /* SPOUŠŤ MUSÍ MÍŘIT NA SVOU VRSTVU, ne na cizí panel. data-otevre
+       nese selektor s identifikátorem a ten se o řádek výš klonu
+       přejmenoval, takže bez tohohle přepisu ukazovala spoušť v Noci
+       na vrstvu ve Dni: tlačítko Export v panelu Noci otevíralo
+       popover #pop-zivy v panelu Dne (v době zápisu jediný takový
+       případ na pultu, plus nový volič lidí #pult-kdo). Přepisuje se
+       jen selektor tvaru #id, protože jiný než ten pult nepoužívá
+       a slepý přepis by rozbil selektor podle třídy. */
+    noc.querySelectorAll('[data-otevre^="#"]').forEach(function (p) {
+      p.setAttribute('data-otevre', p.getAttribute('data-otevre') + '-noc');
     });
     obal.appendChild(noc);
   });
@@ -2511,6 +2646,36 @@
      zase jen holou značku. Kokonut.js si navěšení pustí sám po načtení
      dokumentu (v appce to dělá app.js po každém vykresli). -->
 <script src="kokonut.js"></script>
+
+<!-- KNIHY KRESEB. kresba.js drží stav (bublina, kříž, pilulka, prázdný
+     stav) a kresby.js devatenáct tvarů z bklit; skládá je build.py
+     v tomhle pořadí, protože druhý si od prvního bere bublinu i kříž.
+     Pult je do třetí vlny nelinkoval, a proto v něm nemohla stát ani
+     jedna kresba: skupiny Kresby bklit výš by zůstaly prázdné.
+     Navěšení se pouští ručně, ne posluchačem: kresby.js žádný nemá
+     (v appce ho volá app.js po každém vykresli), a musí se pustit AŽ
+     PO zrcadlení panelů, jinak by klon Noci vznikl z už nakresleného
+     originálu i s jeho příznakem data-kresba-hotovo a v Noci by
+     nezůstalo nic. Za stráží: když se soubor nenačte, pult zchudne
+     o kresby, ale nespadne.
+
+     TŘETÍ SOUBOR JE moduly/05-graf.js, a není to nadbytek: měřítko,
+     mřížku a prahy hustoty drží on (window.Etalon.graf) a kresby.js si
+     ho bere přes G(). Naměřeno na pultu bez něj: ze 18 hostitelů se
+     nakreslilo 14 a čtyři zůstaly prázdné (kostky a slozena ve Dni
+     i v Noci), protože obě začínají podmínkou "if (!g ...) prazdno".
+     Ostatních sedm tvarů si vystačí bez měřítka, proto vada nebyla
+     vidět na první pohled. Je to čisté nářadí v IIFE bez posluchačů,
+     takže na pultu jen doplní Etalon.graf a nic nespustí. -->
+<script src="moduly/05-graf.js"></script>
+<script src="kresba.js"></script>
+<script src="kresby.js"></script>
+<script>
+(function kresli() {
+  var K2 = window.Etalon && window.Etalon.kresby;
+  if (K2 && K2.navesit) K2.navesit(document);
+})();
+</script>
 
 </body>
 </html>

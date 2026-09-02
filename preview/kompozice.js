@@ -526,6 +526,20 @@ const ZMER = async (vstup) => {
          vracel jeden běh ze čtyř osy 18 a téměř-osy 6 místo 17 a 5,
          a hustotu 21,6 místo 21,0. */
       if (a.playState !== 'running' && a.playState !== 'pending') return false;
+      /* Animace na ROLOVACÍ OSE se taky vyjímá, a to je oprava, ne
+         ozdoba. Linka průběhu čtení (.q-prubeh-cteni, pohyb.css:2610,
+         animation-timeline: scroll(nearest)) není animace s dobou, je
+         to poloha papíru: playState zůstane 'running', dokud plocha
+         roluje, a nedoběhne nikdy. Naměřeno na sestavené appce na 402
+         na 874: Soukromí má 4 animace, z toho 1 na rolovací ose
+         a v running, takže beziciAnimace() tam vracela 1 pořád
+         dokola a klid() spálila celý strop 240 snímků (zhruba 4 s)
+         na každém kroku měření, aby stejně změřila stav "v pohybu".
+         Report a Knihovna mají takových animací 0. Poznávací znamení
+         je vlastní časová osa: a.timeline !== document.timeline,
+         stejná podmínka jako v preview/projdi.js u DOTYKOVE_MERENI,
+         kde tatáž linka bránu zasekávala na 30 minut. */
+      if (a.timeline && a.timeline !== document.timeline) return false;
       const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
       return !(t && t.iterations === Infinity);
     }).length;
@@ -861,6 +875,14 @@ const ZMER = async (vstup) => {
       const el = kresby[i];
       const z = zaznamy.get(el);
       if (!z || !z.viden) continue;
+      /* Zem se nepočítá ani do inkoustu, nejen do hustoty (zem() výš).
+         Plátno paprsků je přes celou obrazovku, takže by inkL a inkR
+         přiskřípla na okraje plochy a vzduch od kraje by vyšel 0 na
+         každé obrazovce, ať na ní obsah stojí kdekoli. Dnes je plátno
+         hidden (na sestavené appce 38 pláten, viditelné jedno, a to je
+         ukázka ve vzorníku Knihovny, která přímým dítětem .screen
+         není), takže je to stráž pro den, kdy je kokonut.js rozsvítí. */
+      if (zem(el)) continue;
       const c = orezDeti.get(el.parentElement) || zaklad;
       const q = prunik(zRectu(el.getBoundingClientRect()), c);
       if (!zivy(q)) continue;

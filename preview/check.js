@@ -1588,8 +1588,45 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
         ' text-shadow: none !important; caret-color: transparent !important; }' });
       await p.waitForTimeout(200);
       for (const r of radky) {
-        const snimek = await p.screenshot({ fullPage: true,
-          clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: Math.max(1, r.h) } });
+        /* ŘÁDEK SE PŘIVEZE DO OKNA A FOTÍ SE BEZ fullPage, a je to
+           čistě rychlost, ne jiná kresba. fullPage nutí Chromium
+           rastrovat celou galerii (13 650 bodů výšky na 1240 široké
+           stránce, změřeno na sestavené galerii) znovu pro KAŽDÝ
+           snímek řádku; okenní klip rastruje jen okno.
+
+           NAMĚŘENO na téhle galerii, dvacet řádků rozprostřených po
+           celé stránce a vybraných tímtéž selektorem jako o kus výš:
+           fullPage klip 694 ms na snímek, okenní klip včetně rolování
+           177 ms na snímek, tedy 3,9 krát rychleji, a snímky jsou
+           BAJTOVĚ SHODNÉ, 20 z 20 (druhý pokus na šesti jiných řádcích
+           762 proti 279 ms, 6 ze 6 shodných). Selektor najde v galerii
+           346 řádků a fotí se v osmi průchodech (čtyři vzhledy krát
+           klid a vybráno), takže ušetřených 517 ms na snímku je to,
+           co dělá z běhu brány dvanáct minut (tolik změřil stavitel
+           katalogu na ELAPSED procesu) místo zhruba pěti.
+
+           Roluje se JEN OKNO. Vnitřní rolování zůstává na nule, kam ho
+           postavil zápis o kus výš, takže obdélníky sebrané ve
+           stránkových souřadnicích platí dál a odečítá se od nich jen
+           skutečná poloha okna, přečtená zpátky z prohlížeče (scrollTo
+           umí skončit jinde, než se řeklo, u konce stránky vždycky).
+           Řádek vyšší než okno by se do okenního klipu nevešel, tak
+           pro něj zůstává stará cesta; v dnešní galerii takový není
+           (nejvyšší řádek 76 bodů proti oknu 1000 bodů). */
+        const vys = Math.max(1, r.h);
+        const okno = (p.viewportSize() || { height: 1000 }).height;
+        let snimek;
+        if (vys <= okno) {
+          const posun = await p.evaluate(y => {
+            window.scrollTo(0, y);
+            return window.scrollY;
+          }, Math.max(0, r.y - 200));
+          snimek = await p.screenshot({
+            clip: { x: r.x, y: r.y - posun, width: Math.max(1, r.w), height: vys } });
+        } else {
+          snimek = await p.screenshot({ fullPage: true,
+            clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: vys } });
+        }
         const d = dekodujPng(snimek);
         // Snímek je při deviceScaleFactor 2 dvakrát větší než obdélník
         // v bodech. Poměr se počítá z obrázku, ne z konstanty: kdo změní

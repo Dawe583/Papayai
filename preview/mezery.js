@@ -469,6 +469,20 @@ const ZMER = async (vstup) => {
   });
   const zivy = q => (q.r - q.l) > 0.5 && (q.b - q.t) > 0.5;
 
+  /* ZEM NENÍ KRESBA, JE TO PODLAHA (tentýž zápis jako preview
+     /kompozice.js, funkce zem). canvas.q-zem-paprsky (vlna 15, Kokonut
+     UI beams-background.tsx 1.0.0) sází build.py jako první dítě
+     .screen, na z-index -1 pod vším a přes celou obrazovku. Smyčka
+     kreseb níž z něj počítá levý a pravý kraj inkoustu, takže by plátno
+     1440 na 900 samo přiskříplo inkL a inkR na okraje plochy a vzduch
+     od kraje by vyšel 0 na každé obrazovce, ať na ní obsah stojí
+     kdekoli. Dnes je plátno hidden (změřeno na sestavené appce: 38
+     pláten, viditelné jedno, a to je ukázka ve vzorníku Knihovny, která
+     přímým dítětem .screen není), takže je to stráž pro den, kdy je
+     kokonut.js rozsvítí. */
+  const zem = el => el.classList.contains('q-zem-paprsky') &&
+    !!el.parentElement && el.parentElement.classList.contains('screen');
+
   /* Bloky hlavní dráhy jsou přímé děti plochy. Když je vidět jediná,
      sestoupí se o patro níž: obal, který drží všechno, není blok
      a mezera uvnitř něj by se propásla. Nejvýš tři patra, aby se
@@ -561,6 +575,7 @@ const ZMER = async (vstup) => {
     stage.querySelectorAll('img, svg, canvas, video, input, textarea, select')
       .forEach(el => {
         if (!videt(el)) return;
+        if (zem(el)) return;
         const q = orezni(el.getBoundingClientRect(), orezRetez(el, false));
         if (!zivy(q)) return;
         inkL = Math.min(inkL, q.l + dx);
