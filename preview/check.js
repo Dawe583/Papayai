@@ -1664,6 +1664,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   await p.evaluate(() => {
     document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
     document.querySelectorAll('.vybrano').forEach(n => n.classList.remove('vybrano'));
+    /* Okno zpátky na nulu. Smyčka řádků výš oknem roluje (fotí se
+       okenní klip, ne fullPage), a nula je stav, ve kterém se galerie
+       otevírá: co přijde po téhle funkci, nemá měřit odrolovanou
+       stránku jen proto, že se před ní fotilo. */
+    window.scrollTo(0, 0);
   });
 
   const radkove = Object.values(naRadku).filter(t => t.klid != null && t['vybráno'] != null);
