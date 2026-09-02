@@ -4338,9 +4338,10 @@ body.plochy .q-segment[aria-pressed="true"] {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-.q-btn.povel { position: relative; overflow: hidden; }
+.q-btn.povel, .q-btn[data-povel] { position: relative; overflow: hidden; }
 .q-btn.povel .q-klavesa { margin-left: var(--u); }
-.q-btn.povel::before {
+.q-btn.povel::before,
+.q-btn[data-povel]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -4353,10 +4354,13 @@ body.plochy .q-segment[aria-pressed="true"] {
 }
 @media (hover: hover) {
   .q-btn.povel:hover::before,
-  .q-btn.povel.je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
+  .q-btn.povel.je-najeti::before,
+  .q-btn[data-povel]:hover::before,
+  .q-btn[data-povel].je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
 }
 @keyframes q-povel-lesk { to { transform: translateX(100%); } }
-body.plochy .q-btn.povel::before { display: none; }
+body.plochy .q-btn.povel::before,
+body.plochy .q-btn[data-povel]::before { display: none; }
 @media (hover: hover) {
   body.plochy .q-btn.povel:hover,
   body.plochy .q-btn.povel.je-najeti {
@@ -5059,7 +5063,9 @@ overflow-wrap: anywhere;
 .q-naseptavac-pata {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s1);
+  row-gap: 4px;
   padding: 6px var(--s2);
   border-top: var(--w-s) solid var(--rule-d);
   font-size: var(--t6);
@@ -5067,6 +5073,7 @@ overflow-wrap: anywhere;
   color: var(--ink-3);
 }
 .q-naseptavac-pata .q-klavesa { flex: none; }
+.q-naseptavac-pata > span { flex: none; white-space: nowrap; }
 body.plochy .q-naseptavac-pata {
   border-top-color: var(--sk-ryha-tmava, var(--rule-d));
   box-shadow: none !important;
@@ -9818,6 +9825,7 @@ min-height: 44px;
   .s-kasa [data-p="klientiSlunce"] {
     display: flex; flex-direction: column; align-items: center;
   }
+.s-kasa [data-p="dphPasek"] > svg { max-width: 100%; }
 .s-kasa-rok .kresba.slozena .vypln.odtok { animation: none; opacity: 0.06; }
 .s-kasa .q-preklop .gauge.sklo { display: block; }
 .s-kasa .q-preklop-cislo {
@@ -20697,6 +20705,20 @@ __|</pre>
                 <button class="q-nabidka-polozka"><span><mark>It</mark>em one</span></button>
                 <button class="q-nabidka-polozka"><span><mark>It</mark>em two</span></button>
                 <button class="q-nabidka-polozka"><span><mark>It</mark>em three</span></button>
+              </div>
+              <!-- PATA S KLÁVESAMI (Kokonut UI action-search-bar.tsx 1.0.0).
+                   Povrch drží povel.css, oddíl PATA S NÁPOVĚDOU KLÁVES, a od
+                   svého vzniku neměl na čem stát: grep našel značku jen na
+                   obrazovce 12-hledani, ve vzorníku nulakrát, takže katalog
+                   ukazoval našeptávač bez paty, kterou appka kreslí. Dvě
+                   dvojice, ne tři jako na Hledání: vnitřek pruhu měří ve
+                   vzorníku 206 bodů, dvě dvojice se do něj složí na dva
+                   řádky (44 bodů výšky) a třetí (Esc to close) přidá
+                   81 bodů šířky a třetí řádek, tedy 51. Vzorník ukazuje
+                   tvar rodiny, ne celý výčet kláves. -->
+              <div class="q-naseptavac-pata" aria-hidden="true">
+                <kbd class="q-klavesa">&uarr;</kbd><kbd class="q-klavesa">&darr;</kbd><span>to move</span>
+                <kbd class="q-klavesa">Enter</kbd><span>to open</span>
               </div>
             </div>
             <div class="q-pole stitky">
@@ -36817,6 +36839,7 @@ var klic = dily.map(function (d) { return d.jmeno + d.hodnota; }).join('|');
     if (!dily.length) { host.textContent = ''; return; }
     k.prstenec(host, {
       sirka: 96, vyska: 96,
+velikost: 96,
       dily: dily,
 tvarLegendy: 'svisle', pruhy: true, procenta: true,
       stred: D.cislo(soucet),
@@ -37121,7 +37144,8 @@ var hladina = q(el, 'dphHladina');
     }
 var host = q(el, 'dphPasek');
     var k2 = K2();
-var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0);
+var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0) +
+      '/' + (host ? Math.round(host.clientWidth) : 0);
     if (host && k2 && k2.budik && host.dataset.budik !== klicBudiku) {
       host.dataset.budik = klicBudiku;
       k2.budik(host, {
@@ -42807,7 +42831,8 @@ var nej = 0, rozdil = 9;
         popis: Math.round(f.vaha * 100) + ' % weight, ' + D.kusy(f.kusu, 'item')
       };
     });
-    var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|');
+var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|') +
+      '|' + Math.round(host.clientWidth);
     if (host.dataset.trychtyr === klic) return;
     host.dataset.trychtyr = klic;
     if (!faze.length) { host.textContent = ''; return; }

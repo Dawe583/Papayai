@@ -892,6 +892,20 @@
                 <button class="q-nabidka-polozka"><span><mark>It</mark>em two</span></button>
                 <button class="q-nabidka-polozka"><span><mark>It</mark>em three</span></button>
               </div>
+              <!-- PATA S KLÁVESAMI (Kokonut UI action-search-bar.tsx 1.0.0).
+                   Povrch drží povel.css, oddíl PATA S NÁPOVĚDOU KLÁVES, a od
+                   svého vzniku neměl na čem stát: grep našel značku jen na
+                   obrazovce 12-hledani, ve vzorníku nulakrát, takže katalog
+                   ukazoval našeptávač bez paty, kterou appka kreslí. Dvě
+                   dvojice, ne tři jako na Hledání: vnitřek pruhu měří ve
+                   vzorníku 206 bodů, dvě dvojice se do něj složí na dva
+                   řádky (44 bodů výšky) a třetí (Esc to close) přidá
+                   81 bodů šířky a třetí řádek, tedy 51. Vzorník ukazuje
+                   tvar rodiny, ne celý výčet kláves. -->
+              <div class="q-naseptavac-pata" aria-hidden="true">
+                <kbd class="q-klavesa">&uarr;</kbd><kbd class="q-klavesa">&darr;</kbd><span>to move</span>
+                <kbd class="q-klavesa">Enter</kbd><span>to open</span>
+              </div>
             </div>
             <div class="q-pole stitky">
               <div class="obal">

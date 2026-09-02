@@ -225,6 +225,24 @@
     display: flex; flex-direction: column; align-items: center;
   }
 
+  /* POJISTKA PROTI KRESBĚ ŠIRŠÍ NEŽ JEJÍ DRÁHA, 2. září, opravář dráhy
+     obchod.
+
+     Budík limitu DPH je od vlny 15 roztažitelný: kresby.js mu dává
+     šířku dráhy, když je větší než 240. Appka ale kresby při změně
+     okna nepřekresluje (preview/app.js má na resize jen hrany
+     pohledu), takže po přechodu z 1440 na 1920 zůstalo v hostiteli
+     svg nakreslené na 323 bodů v dráze široké 267. Naměřeno branou
+     mezer na sestavené appce: karta DPH přetékala o 12 bodů na 1920
+     a preview/mezery.js hlásila "Cash 1920 div.q-karta o 12 b" proti
+     nule ve snímku. S max-width se stará kresba srazí na dráhu
+     (viewBox ji dopočítá, poměr stran drží preserveAspectRatio),
+     takže z přetečení je nejhůř o 4 body nižší budík na tu jednu
+     chvíli, než se překreslí. Trvalé řešení je překreslení
+     roztažitelných kreseb při změně dráhy a patří do preview/kresby.js;
+     hlášení agenta ho nese dál. */
+  .s-kasa [data-p="dphPasek"] > svg { max-width: 100%; }
+
   /* ===== PLOCHA ODTOKU VE SLOŽENÉ KRESBĚ, MÍSTNÍ PŘEBITÍ =====
      Změřená vada v cizím souboru, obcházená tady, dokud ji nespraví
      jeho stavitel. grafy.css dává ploše odtoku krytí 0,06

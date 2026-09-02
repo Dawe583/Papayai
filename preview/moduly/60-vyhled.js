@@ -641,7 +641,18 @@ window.Etalon = window.Etalon || {};
         popis: Math.round(f.vaha * 100) + ' % weight, ' + D.kusy(f.kusu, 'item')
       };
     });
-    var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|');
+    /* V KLÍČI JE I ŠÍŘKA DRÁHY, 2. září, opravář dráhy obchod.
+       Trychtýř je roztažitelná kresba (kresby.js, rozmer s volbou
+       roztazitelna, základ 240): v dráze 370 na telefonu nakreslí
+       svg široké 370, v dráze 733,3 na stole 733. Klíč nesl jenom
+       jména a částky fází, takže po změně šířky okna zůstalo svg
+       nakreslené na staré dráze; táž vada, jakou brána mezer změřila
+       u budíku DPH na Kase (svg 370 v kartě 322,7 na 1440, karta
+       přetékala o 7 bodů). Se šířkou v klíči se trychtýř po změně
+       dráhy překreslí a jinak se nepřekresluje: dojezd 12 pásů
+       zůstává stejně vzácný jako dřív. */
+    var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|') +
+      '|' + Math.round(host.clientWidth);
     if (host.dataset.trychtyr === klic) return;
     host.dataset.trychtyr = klic;
     if (!faze.length) { host.textContent = ''; return; }

@@ -684,13 +684,30 @@ body.plochy .povel-deska::before { display: none; }
    nálezech chodí šipkami. Selektor je scoped na .q-naseptavac, aby se
    pata neobjevila u palety ani u jiných polí.
 
-   Značku sází obrazovka 12-hledani (vlastní ji jiný stavitel), tady
-   je jen povrch; do té doby pravidlo nic nekreslí, protože nemá na
-   čem stát. */
+   Značku sází obrazovka 12-hledani (vlastní ji jiný stavitel) a od
+   2. září i oba vzorníky (knihovna.html, screens/35-knihovna.html).
+
+   ŘÁDEK SE LÁME MEZI DVOJICEMI, NE UVNITŘ SLOV. Do 2. září byl pruh
+   nezalomitelný (display flex bez wrap) a popisky měly výchozí
+   flex-shrink 1, takže se v úzkém rámečku galerie SMRSKLY a slovo se
+   zlomilo doprostřed: preview/check.js hlásil na Hledání šest nálezů
+   mačkání s poměrem 1,33 proti laťce 1,35, tedy "to move", "to open"
+   i "to close" na dvou řádcích ve Dni i naplocho; pruh měl v rámečku
+   211 bodů šířky a 35 výšky. Popisek teď nese white-space nowrap
+   a flex none, pruh flex-wrap wrap s row-gap 4: zlom padne mezi
+   dvojice, ne mezi písmena. Po opravě je každý popisek na jednom
+   řádku (pruh v rámečku 51 bodů vysoký, o 16 víc, protože se láme
+   poctivě) a mačkání je nula. V appce se pruh nelámal ani předtím
+   a nelámá se ani teď: 370 na 37 bodů na 402, 358 na 37 na 390
+   a 733 na 37 na 1440, ve skle i naplocho. Řádkování 1,33 se nezvedá,
+   protože --t6-lh je token doktríny (12 na 16) a brána chytá jen text
+   na dvou a víc řádcích. */
 .q-naseptavac-pata {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s1);
+  row-gap: 4px;
   padding: 6px var(--s2);
   border-top: var(--w-s) solid var(--rule-d);
   font-size: var(--t6);
@@ -698,6 +715,7 @@ body.plochy .povel-deska::before { display: none; }
   color: var(--ink-3);
 }
 .q-naseptavac-pata .q-klavesa { flex: none; }
+.q-naseptavac-pata > span { flex: none; white-space: nowrap; }
 body.plochy .q-naseptavac-pata {
   border-top-color: var(--sk-ryha-tmava, var(--rule-d));
   box-shadow: none !important;

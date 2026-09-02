@@ -745,6 +745,18 @@
                 <button class="q-nabidka-polozka je-najeti"><span><mark>Po</mark>ložka dvě</span></button>
                 <button class="q-nabidka-polozka" aria-selected="true"><span><mark>Po</mark>ložka tři</span></button>
               </div>
+              <!-- PATA S KLÁVESAMI (Kokonut UI action-search-bar.tsx 1.0.0).
+                   Povrch drží povel.css, oddíl PATA S NÁPOVĚDOU KLÁVES;
+                   značka byla do 2. září jen na obrazovce 12-hledani, ve
+                   vzorníku nulakrát, takže katalog ukazoval našeptávač bez
+                   paty. Dvě dvojice kláves, ne tři: vnitřek pruhu měří ve
+                   vzorníku 206 bodů, dvě dvojice zaberou dva řádky (44
+                   bodů) a třetí dvojice (Esc) přidá 81 bodů šířky a řádek
+                   třetí, tedy 51. -->
+              <div class="q-naseptavac-pata" aria-hidden="true">
+                <kbd class="q-klavesa">&uarr;</kbd><kbd class="q-klavesa">&darr;</kbd><span>pohyb</span>
+                <kbd class="q-klavesa">Enter</kbd><span>otevřít</span>
+              </div>
             </div>
           </div>
           <div><span class="stav">pole se štítky</span>

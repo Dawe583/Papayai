@@ -3526,10 +3526,28 @@ body.plochy .q-segment[aria-pressed="true"] {
    Selektor je .q-btn.povel, tedy DVĚ třídy. Kořen povelové palety je
    .povel (preview/povel.css) a bez zúžení na :not(.q-btn) by tlačítku
    dal position: fixed a inset: 0; to zúžení je v povel.css a stojí
-   u něj tenhle důvod. */
-.q-btn.povel { position: relative; overflow: hidden; }
+   u něj tenhle důvod.
+
+   DRUHÝ ZÁVĚS: .q-btn[data-povel], tedy řádek Command v patě boku.
+   Rám ho kreslí jako <button class="q-btn obrys bok-povel" data-povel>
+   (app.js, radekPovelu) a app.css u něj píše "lesk ve skle z
+   knihovna.css", jenže třídu povel nenese: sonda 2. září naměřila na
+   1440 ve skle u .dock .bok-povel content ::before none, position
+   static a overflow visible, tedy sweep se v appce nekreslil vůbec.
+   Po přidání závěsu má týž řádek ::before s přechodem a position
+   relative, rozměr zůstává 192 na 40 ve skle a 180 na 40 naplocho.
+   Třídu povel tomu řádku dát nejde (viz odstavec výš), proto atribut.
+   Odsazení klávesy se přidává jen vzorníkové variantě: v liště ji
+   app.css tlačí doprava přes margin-left auto (0,4,0 proti 0,3,0).
+
+   V kůži Surface se druhý závěs bere jen na zhasnutí ::before; najetí
+   a stisk řádku v liště drží app.css (--sk-ovladac-najeti bez zdvihu),
+   protože lišta je jeho soubor a dva zdroje zdvihu na jednom prvku
+   jsou dva pohyby (vkus H3: rozměry se při najetí nemění). */
+.q-btn.povel, .q-btn[data-povel] { position: relative; overflow: hidden; }
 .q-btn.povel .q-klavesa { margin-left: var(--u); }
-.q-btn.povel::before {
+.q-btn.povel::before,
+.q-btn[data-povel]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -3542,10 +3560,13 @@ body.plochy .q-segment[aria-pressed="true"] {
 }
 @media (hover: hover) {
   .q-btn.povel:hover::before,
-  .q-btn.povel.je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
+  .q-btn.povel.je-najeti::before,
+  .q-btn[data-povel]:hover::before,
+  .q-btn[data-povel].je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
 }
 @keyframes q-povel-lesk { to { transform: translateX(100%); } }
-body.plochy .q-btn.povel::before { display: none; }
+body.plochy .q-btn.povel::before,
+body.plochy .q-btn[data-povel]::before { display: none; }
 @media (hover: hover) {
   body.plochy .q-btn.povel:hover,
   body.plochy .q-btn.povel.je-najeti {

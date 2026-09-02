@@ -325,6 +325,24 @@ window.Etalon = window.Etalon || {};
     if (!dily.length) { host.textContent = ''; return; }
     k.prstenec(host, {
       sirka: 96, vyska: 96,
+      /* PRŮMĚR 96 NAPEVNO, 2. září, opravář dráhy obchod.
+
+         kresba.js bere prstenci průměr z dráhy se stropem
+         --kolac-max 168, takže tenhle prstenec vyrostl z 96 na 168
+         (dráha boku 346 na 402, 330,7 na 1440, 275,2 na 1920, všude
+         nad stropem). Bok rozpadu je ale PRVNÍ blok bokové dráhy
+         a jeho výška určuje výšku první řady desky, tedy i díru pod
+         ČELEM: naměřeno branou mezer na sestavené appce, bok 484,2
+         bodu a díra na Cash 260,4 na 1440 i na 1920 proti 193,6 ve
+         snímku, tedy zhoršení o 66,8 bodu. Se 72 body zpátky měří
+         bok 412,2 a díra 188,4, tedy o 5,2 pod snímkem.
+
+         Prázdno v dráze, kvůli kterému prstenec rostl, tady mezitím
+         zaplnila legenda pod ním (svislá, se jmény, částkami,
+         procenty a pruhy): kresba už v dráze nestojí sama. Průměr se
+         proto píše volbou velikost, ne tokenem, aby platil na obou
+         zařízeních stejně a shoda.js měřila tutéž kresbu. */
+      velikost: 96,
       dily: dily,
       // LEGENDA SVISLE, S PRUHY A PROCENTY (bklit legend.tsx,
       // legend-progress.tsx). Vodorovná řada čtyř jmen se v dráze BOKU
@@ -856,11 +874,26 @@ window.Etalon = window.Etalon || {};
     // ve středu nese ZBYTEK, ne obrat, stejně jako hlavička nad kresbou.
     var host = q(el, 'dphPasek');
     var k2 = K2();
-    // Klíč proti překreslení naprázdno: kresli() běží při každé změně
-    // dat a nová kresba by pokaždé znovu rozjela kaskádu 72 zoubků
-    // (420 ms). Překresluje se jedině tehdy, když se změnilo procento
-    // nebo zbytek, tedy to, co je na kresbě vidět.
-    var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0);
+    /* Klíč proti překreslení naprázdno: kresli() běží při každé změně
+       dat a nová kresba by pokaždé znovu rozjela kaskádu 72 zoubků
+       (420 ms). Překresluje se jedině tehdy, když se změnilo procento
+       nebo zbytek, tedy to, co je na kresbě vidět.
+
+       V KLÍČI JE I ŠÍŘKA DRÁHY, 2. září, opravář dráhy obchod.
+       Budík je od vlny 15 roztažitelný: kresby.js (rozmer, volba
+       roztazitelna) mu dává šířku dráhy, když je větší než 240.
+       Klíč ji ale nenesl, takže po zvětšení okna zůstalo v hostiteli
+       svg nakreslené na předchozí šířce. Naměřeno branou mezer na
+       sestavené appce: svg width 370 (dráha telefonu 402) leželo
+       v kartě široké 322,7 na 1440 a 243 na 1920, takže karta
+       přetékala o 7 bodů na 1440 a o 36 na 1920 a preview/mezery.js
+       hlásila "Cash 1440 div.q-karta o 7 b" proti nule ve snímku.
+       Se šířkou v klíči se budík na změnu dráhy překreslí: přetečení
+       0 na 1440 i na 1920. Zoubky se překreslí jen při změně šířky,
+       ne při každém běhu kresli(), takže kaskáda 420 ms zůstává
+       stejně vzácná jako dřív. */
+    var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0) +
+      '/' + (host ? Math.round(host.clientWidth) : 0);
     if (host && k2 && k2.budik && host.dataset.budik !== klicBudiku) {
       host.dataset.budik = klicBudiku;
       k2.budik(host, {
