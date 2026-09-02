@@ -296,6 +296,22 @@
      4,5:1 a to měří preview/check.js. */
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
 
+  /* MŘÍŽKA PŘÍSPĚVKŮ DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): blok [data-p="rok"] 370 na 198 bodů měl
+     pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000, tedy celý
+     rok příspěvků ležel holý na zemi. Smlouva materiálu to jmenuje
+     přímo: "Grafy, které nemají obal .graf (mřížka příspěvků na Home,
+     kolotoč), potřebují nejdřív plát, jinak nemají do čeho být
+     zapuštěné." Plát je krok jedna, studnu pod kresbu sází dráha grafů.
+
+     Odsazení 12 bodů: text i mřížka začínaly na hraně bloku (změřeno
+     vlevo 0 bodů), a oblouk --r-l 16 z .sk-plat by roh popisku uřízl.
+     Táž dávka, jakou si v Surface vzala statistika (etalon.css, oddíl
+     STATISTIKA DOSTÁVÁ PLÁT). Za body.plochy, takže sklo se nehne. */
+  body.plochy .s-prehled .sk-plat { padding: 12px; }
+
 </style>
 <div class="phone">
   <div class="screen s-prehled">
@@ -441,7 +457,7 @@
 
            Celý blok je schovaný, dokud snímek není. Prázdná mřížka by
            tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
-      <div data-p="rok" hidden>
+      <div class="sk-plat" data-p="rok" hidden>
         <div class="hstack mt3 between">
           <span class="lbl">Contributions this year</span>
           <span class="lbl cislo" data-p="rokCelkem">0</span>

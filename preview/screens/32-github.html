@@ -425,6 +425,20 @@
   @container deska (min-width: 858px) {
     body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
   }
+
+  /* MŮJ ROK DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
+     stín none, žádný natřený potomek, tedy hero i celá mřížka roku
+     ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
+     přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
+     do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
+
+     Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
+     (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
+     dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+  body.plochy .s-github .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -460,7 +474,7 @@
            obrazovka otevírá. Hero týmu níž se proto zmenší na .hero.sm,
            jakmile je tenhle blok vidět.
            ============================================================ -->
-      <div class="mt3" data-p="mujRok" hidden>
+      <div class="mt3 sk-plat" data-p="mujRok" hidden>
 
         <div class="hstack">
           <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
@@ -771,7 +785,7 @@
              počty. Souhra jde oběma směry (najetí na díl zvýrazní kus
              legendy a naopak). U jediného jazyka je to plný kruh bez
              informace a nekreslí se vůbec. -->
-        <div class="mt2" data-p="rokJazykyPrstenec"></div>
+        <div class="mt2 sk-plat" data-p="rokJazykyPrstenec"></div>
         <div class="list tight mt1" data-p="rokJazyky"></div>
       </div>
 

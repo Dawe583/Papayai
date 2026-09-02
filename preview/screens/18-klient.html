@@ -258,6 +258,23 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): pavučina v boku Profile, shape (370 na 120 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-klient .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -478,7 +495,7 @@
              řádky: kdyby zmizely docela, zapsaná poznámka by se
              v appce nekreslila nikde (to byl původní důvod tohohle
              boku). Kresba 120 na 120 jde z tokenů, ne z obalu. -->
-        <div data-p="clProfil" data-kresba="pavucina" data-sirka="240" data-vyska="120"
+        <div class="sk-plat" data-p="clProfil" data-kresba="pavucina" data-sirka="240" data-vyska="120"
              data-data='{"osy":["Revenue","On time","Jobs","Age","Warmth"],"rady":[{"jmeno":"This client","hodnoty":[25,100,33,4,100]}]}'></div>
         <div class="list tight mt2" data-p="clNote">
           <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>

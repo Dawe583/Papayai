@@ -1049,17 +1049,26 @@
       <!-- Dvě ryté značky vedle sebe. Pod popiskem stojí to, co o cíli
            platí teď: jestli je přístroj přihlášený a kolik má appka
            obrazovek. Údaje píše 50-system.js do týchž data-p jako dřív. -->
+      <!-- KLÁVESA V KŮŽI SURFACE. NAMĚŘENO sondou drahy obrazovky
+           (402 na 874, body.plochy skin-den): obě značky měly pozadí
+           rgba(0, 0, 0, 0) a stín none, tedy dvě dlaždice bez hmoty na
+           zemi; celý blok .cesty 370 na 120 bodů měl poměr hrany 1,000.
+           Dlaždice je podle smlouvy materiálu KLÁVESA (--sk-klavesa
+           + --sk-2, ve stisku --sk-s), ne plát: je to cíl doteku, ne
+           deska s obsahem. Odsazení si značka nese sama (8 na 2 body
+           ve stylu výš), takže tu žádné nové pravidlo není. Sklo se
+           nehne, .sk-klavesa platí jen pod body.plochy. -->
       <div class="cesty deska-bok">
         <!-- Přihlášení k databázi. Je to jediné místo, po kterém z appky
              odejdou ven data, kdežto GitHub jen čte, takže tady zůstává
              cestou ven a Připojení sjelo do bloku. Stav píše 50-system.js
              z trezoru v ucet.js. -->
-        <button class="cesta" data-go="prihlaseni">
+        <button class="cesta sk-klavesa" data-go="prihlaseni">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
           <span class="lbl">Sign in</span>
           <span class="stav" data-p="ucetPod">not signed in</span>
         </button>
-        <button class="cesta" data-go="rejstrik">
+        <button class="cesta sk-klavesa" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
           <span class="lbl">Index</span>
           <span class="stav" data-p="rejstrikPod">22 screens</span>

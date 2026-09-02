@@ -180,6 +180,20 @@
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-accounts .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -260,7 +274,7 @@
            hledá cizí schránky, tedy cizí projekt, a musí vědět, kde se
            ta dvě políčka berou. Odkaz vede na jejich README, ne do
            jejich appky: bez spojení by odkaz do /app vedl nikam. -->
-      <div class="prazdno" data-p="accPrazdno" hidden>
+      <div class="prazdno sk-plat" data-p="accPrazdno" hidden>
         <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
              Znaky jen _ | o a mezera, žádná tuš navíc (etalon.css,
              .ascii). -->

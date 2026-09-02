@@ -240,6 +240,43 @@ window.Etalon = window.Etalon || {};
   var poradi = 0;
   function noveId(predpona) { poradi++; return 'graf-' + predpona + '-' + poradi; }
 
+  /**
+   * SVĚTELNÝ SPÁD PRO TĚLO TVARU. Vlna HLOUBKA, 2. září.
+   *
+   * Vrací id svislého přechodu (bílá shora, nula uprostřed, břidlice
+   * dole), kterým se překreslí TÝŽ tvar, jaký nesou data. Barvu drží
+   * CSS přes stop-color (grafy.css, HMOTA DAT), takže se v Noci nemíchá
+   * ručně a v Liquid Glass se twin tvar vůbec nekreslí.
+   *
+   * PROČ TWIN TVAR A NE FILTR. drop-shadow ani box-shadow tady být
+   * nesmí: sloupec se stínem má výšku čitelnou dvakrát a druhé čtení
+   * lže o pár bodů (viz hlavička SKEUOMORFNÍ REŽIM v grafy.css).
+   * Spád kreslený DOVNITŘ tvaru nemění ani jeden bod jeho hranice,
+   * takže hmota přibude a čitelnost dat zůstane.
+   *
+   * PŘECHOD JE BEZBARVÝ. Sloupec akcentu, tuše i stavu dostane týž
+   * spád a barvu si nechá svou: jediný akcent zůstává jediný
+   * (docs/03-design.md, Barva).
+   */
+  function spadTela(svg) {
+    if (!svg) return null;
+    if (svg.__spadId) return svg.__spadId;
+    var defs = svg.querySelector('defs');
+    if (!defs) { defs = tvor('defs'); svg.insertBefore(defs, svg.firstChild); }
+    var id = noveId('spad');
+    var lg = tvor('linearGradient');
+    atr(lg, { id: id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    [['sk-spad-a', '0%'], ['sk-spad-b', '52%'], ['sk-spad-c', '100%']]
+      .forEach(function (z) {
+        var stop = tvor('stop', z[0]);
+        atr(stop, { offset: z[1] });
+        lg.appendChild(stop);
+      });
+    defs.appendChild(lg);
+    svg.__spadId = id;
+    return id;
+  }
+
   /** Rozměr kresby v bodech. Bere se z tokenů, ne z plochy: tohle je to
       místo, kde se rozhoduje, jestli bude graf na stole stejný jako na
       telefonu. Viz hlavička, bod 1. */
@@ -2209,6 +2246,41 @@ window.Etalon = window.Etalon || {};
     // Krok 20 bodů se NEMĚNÍ a kresba roluje (grafy.css .kresba-roluje);
     // zmenšit krok by dalo dvě různě široké kresby téže appky.
     var obzor = (o.projekce && o.projekce.obzor > 0) ? Math.round(o.projekce.obzor) : 0;
+
+    /* KRESBA SE VEJDE DO VNITŘKU HOSTITELE, vlna HLOUBKA, 2. září,
+       opravář dráhy kresby.
+
+       V kůži Surface je hostitel grafu PLÁT s odsazením 12 bodů na
+       každou stranu (grafy.css, GRAF JE ZAPUŠTĚNÉ OKNO V PLÁTU)
+       a kresba je studna vyříznutá dovnitř. Volající si ale šířku
+       měří sám a měří ji přes host.clientWidth, který odsazení POČÍTÁ
+       DOVNITŘ (60-vyhled.js:401), nebo ji posílá napevno v bodech
+       (20-penize.js:1453 sirka 330). NAMĚŘENO po zapuštění: Výhled
+       na 402 dal kresbu 370 bodů širokou do dráhy, jejíž vnitřek má
+       346, tedy čára přetekla 24 bodů přes zapuštěné okno a 12 bodů
+       i přes vnější hranu plátu.
+
+       ODEČÍTÁ SE ODSAZENÍ, NE SRÁŽÍ NA VNITŘEK. Je to rozdíl, na
+       kterém záleží: srážení na vnitřek by v Liquid Glass zasáhlo
+       taky, protože Kasa posílá 330 plus 28 na osu, tedy 358 do
+       dráhy široké 346, a už dnes tam kresba schválně roluje.
+       Odečtení odsazení je proti tomu prokazatelně nulová operace
+       všude, kde odsazení není: ve skle je paddingLeft i
+       paddingRight nula a šířka se nezmění ani o bod, což je
+       podmínka téhle vlny.
+
+       Platí i pro projekci: obzor rozšiřuje kresbu o obzor krát krok
+       a krok se počítá ze sirka, takže se sráží obojí naráz
+       (naměřeno na Kase: 28 plus 210 plus 3 krát 42 = 364 bodů
+       ve skle, po odečtení 24 v Surface 28 plus 186 plus 3 krát
+       37,2 = 325,6 do vnitřku 346). */
+    var odsazeni = 0;
+    try {
+      var stH = getComputedStyle(host);
+      odsazeni = (parseFloat(stH.paddingLeft) || 0) + (parseFloat(stH.paddingRight) || 0);
+    } catch (chyba) { odsazeni = 0; }
+    if (odsazeni > 0) r.sirka = Math.max(160, r.sirka - odsazeni);
+
     var krokX = (pocet > 1) ? r.sirka / (pocet - 1) : r.sirka;
     var sirkaCela = okrajY + r.sirka + obzor * krokX;
 
@@ -2381,8 +2453,20 @@ window.Etalon = window.Etalon || {};
           dataG.appendChild(c);
         });
       } else {
+        var dCary = cestaCary(body, hladko);
+        /* SVIT POD ČÁROU, vlna HLOUBKA. Táž cesta o 1,5 bodu níž,
+           tence a skoro průhledně (grafy.css, .sk-svit): na dně
+           studny tím čára SEDÍ, místo aby nad ním visela. Není to
+           vržený stín: stín by čáře přidal druhou, silnější osu
+           a hodnota by se dala číst dvakrát, což je přesně to, co
+           tenhle soubor u kresby dat zakazuje. Kreslí se před
+           čarou, tedy pod ni, a mimo kůži Surface se neukáže
+           (display: none), aby se sklo nezměnilo ani o bod. */
+        var sv = tvor('path', 'sk-svit');
+        atr(sv, { d: dCary });
+        dataG.appendChild(sv);
         var c2 = tvor('path', trida + ' cara' + (rada.carkovana ? ' carkovana' : ''));
-        atr(c2, { d: cestaCary(body, hladko) });
+        atr(c2, { d: dCary });
         dataG.appendChild(c2);
       }
       // KONCOVÝ PRSTENEC (bklit line-series-terminal-marker.tsx): dutý
@@ -2795,6 +2879,18 @@ window.Etalon = window.Etalon || {};
     // podíl, čte ho od dvanácti hodin.
     var kolo = tvor('g', 'kolo');
     atr(kolo, { transform: 'rotate(-90 ' + stred + ' ' + stred + ')' });
+
+    /* DRÁŽKA POD DÍLY, vlna HLOUBKA. Prstenec do téhle chvíle neměl
+       tloušťku: díly ležely na prázdnu a tam, kde data nedosáhla
+       (jeden díl na 40 procent), zbyla díra bez dna. Celý kruh
+       v barvě dráhy (--graf-draha, ve Dni #bfc6d2, proti dnu studny
+       1,35:1) z toho dělá žlábek, ve kterém data leží. Kreslí se
+       jako první, tedy pod díly, a je to nádoba, ne data, takže
+       hloubku brát smí (viz grafy.css, SKEUOMORFNÍ REŽIM). */
+    var drazka = tvor('circle', 'drazka');
+    atr(drazka, { cx: stred, cy: stred, r: des(polomer), 'stroke-width': tah });
+    kolo.appendChild(drazka);
+
     kusy.forEach(function (k, i) {
       var d = dily[k.i];
       var c = tvor('circle', 'dil cil' + (d.tuz ? ' ' + d.tuz : ' d' + (i % 4)));
@@ -2827,7 +2923,21 @@ window.Etalon = window.Etalon || {};
         c.setAttribute('stroke-dasharray', des(k.delka) + ' ' + des(obvod));
       });
     });
+    /* TĚLO PRSTENCE: týž kruh potažený světelným spádem, tedy bílá
+       shora a břidlice zdola přes celou tloušťku tahu. Prstenec tím
+       přestane být čárkou po kružnici a začne být obroučkou. Hranice
+       tvaru se nemění ani o bod, mění se jen jeho vnitřek. */
     s.appendChild(kolo);
+    /* Tělo stojí MIMO skupinu kolo, a je to podmínka, ne úklid:
+       kolo je otočené o rotate(-90), takže svislý přechod by se
+       v něm otočil na vodorovný a světlo by dopadalo zleva místo
+       shora. Doktrína drží světlo vlevo NAHOŘE. */
+    var telo = tvor('circle', 'sk-telo');
+    atr(telo, {
+      cx: stred, cy: stred, r: des(polomer),
+      'stroke-width': tah, fill: 'none', stroke: 'url(#' + spadTela(s) + ')'
+    });
+    s.appendChild(telo);
 
     var cifra = null;
     if (o.stred !== false) {
@@ -3120,6 +3230,11 @@ window.Etalon = window.Etalon || {};
     // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
     // uprostřed a tentýž problém s dírou.
     usadPopisStredu: usadPopisStredu,
+    /* Světelný spád těla se vystavuje pro kresby.js ze stejného důvodu
+       jako pásma níž: druhá kopie téhož přechodu by se s touhle
+       rozešla hned, jak by jedna dostala zarážku navíc, a stop-color
+       obou kopií čte jeden a týž blok CSS. */
+    spadTela: spadTela,
     /* PÁSMA SE VYSTAVUJÍ PRO kresby.js, 2. září, opravář dráhy kresby
        (návrh O14 od stavitele obr-penize). Roční Income kreslí
        K2.slozena a ta pásmo neuměla, takže limit DPH 2 000 000

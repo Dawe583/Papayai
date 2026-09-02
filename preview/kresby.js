@@ -134,6 +134,16 @@
   var poradi = 0;
   function noveId(predpona) { poradi++; return 'kresby-' + predpona + '-' + poradi; }
 
+  /** Světelný spád těla tvaru. Vede přes kresba.js ze stejného důvodu
+      jako prázdný stav a pásma: jeden přechod, jedno místo, jeden blok
+      stop-color v grafy.css. Bez kresba.js (pult vzorníku ho nelinkuje)
+      vrací null a twin tvar se pak nekreslí; hranice dat se tím nezmění
+      ani o bod, protože tělo je jenom vnitřek. */
+  function spadTela(svg) {
+    var k = K();
+    return (k && k.spadTela) ? k.spadTela(svg) : null;
+  }
+
   /**
    * Rozměr v BODECH, nikdy z šířky obalu.
    *
@@ -549,6 +559,23 @@
       // bklit dává 0,4 krát 1200 / n, tedy 40 ms; strop 0,45 s to sráží.
       b.style.animationDelay = kaskada(i, 28, 308) + 'ms';
       sloupce.appendChild(b);
+      /* TĚLO SLOUPCE, vlna HLOUBKA. Týž obdélník o týchž čtyřech
+         souřadnicích potažený světelným spádem: sloupec dostane
+         zaoblený vršek nasvícený shora a tmavší patu, tedy hmotu,
+         a přitom se nehne ani jeden bod jeho hranice. Kdyby se
+         hmota dělala stínem, dala by se výška sloupce přečíst
+         dvakrát a druhé čtení by lhalo (viz hlavička SKEUOMORFNÍ
+         REŽIM v grafy.css); spád uvnitř tvaru druhé čtení nedělá. */
+      var idSpadS = spadTela(s);
+      if (idSpadS) {
+        var teloS = tvor('rect', 'sk-telo');
+        atr(teloS, {
+          x: des(i * krok + (krok - sirkaSloupce) / 2), y: des(yv),
+          width: des(sirkaSloupce), height: des(Math.max(0, vyskaDat - yv)),
+          rx: 2, fill: 'url(#' + idSpadS + ')'
+        });
+        sloupce.appendChild(teloS);
+      }
     });
     s.appendChild(sloupce);
 
@@ -675,6 +702,29 @@
             ' C' + des(segW - cx) + ' ' + des(my + h1) + ' ' + des(cx) + ' ' + des(my + h0) + ' 0 ' + des(my + h0) + ' Z'
         });
         seg.appendChild(p);
+      }
+
+      /* TĚLO SEGMENTU, vlna HLOUBKA. Trychtýř byl do téhle chvíle tři
+         průhledné haló nad sebou, tedy plochá skvrna: na dně studny
+         se z ní ztratil i ten stupňovaný okraj. Twin tvar vnějšího
+         haló se světelným spádem (bílá shora, břidlice zdola) mu dá
+         objem, aniž by se pohnul jediný bod jeho hranice, takže
+         z trychtýře jde pořád číst týž podíl. Spád je bezbarvý, takže
+         najetý segment si nechá akcent. */
+      var idSpad = spadTela(s);
+      if (idSpad) {
+        var h0 = pomery[i] * r.vyska * 0.44;
+        var h1kon = kon * r.vyska * 0.44;
+        var cxT = 0.55 * segW;
+        var telo = tvor('path', 'sk-telo');
+        atr(telo, {
+          d: 'M0 ' + des(my - h0) +
+            ' C' + des(cxT) + ' ' + des(my - h0) + ' ' + des(segW - cxT) + ' ' + des(my - h1kon) + ' ' + des(segW) + ' ' + des(my - h1kon) +
+            ' L' + des(segW) + ' ' + des(my + h1kon) +
+            ' C' + des(segW - cxT) + ' ' + des(my + h1kon) + ' ' + des(cxT) + ' ' + des(my + h0) + ' 0 ' + des(my + h0) + ' Z',
+          fill: 'url(#' + idSpad + ')'
+        });
+        seg.appendChild(telo);
       }
 
       // Číslo nad segmentem a procento pod ním, obojí plnou tuší mimo
@@ -1569,6 +1619,17 @@
       cil.appendChild(pole);
       cil.appendChild(prstenec);
       cil.appendChild(jadro);
+      /* TĚLO BODU, vlna HLOUBKA. Týž kruh o týchž souřadnicích
+         a témž poloměru, jen potažený světelným spádem: z placky
+         se stane kulička. Poloměr se NEZVĚTŠUJE, protože poloměr
+         bodu nese hodnotu (b.r, tedy velikost klienta) a větší
+         kulička by o té hodnotě lhala. */
+      var idSpadB = spadTela(s);
+      if (idSpadB) {
+        var teloB = tvor('circle', 'sk-telo');
+        atr(teloB, { cx: des(x), cy: des(y), r: des(polomer), fill: 'url(#' + idSpadB + ')' });
+        cil.appendChild(teloB);
+      }
       atr(cil, {
         'data-cx': des(x), 'data-cy': des(y), 'data-index': i,
         'data-bublina': (b.nadpis || '') + '\n' +

@@ -832,11 +832,40 @@
    nich by pod větou zbyl vzduch. Věta stojí ZA pásem, ne v něm.
    ============================================================ */
 .bars.bez-dat .bar { opacity: 0.5; }
+/* PRÁZDNÝ STAV DRŽÍ VÝŠKU PÁSU, vlna HLOUBKA, 2. září.
+
+   Věta "Nothing to show yet" má na 402 bodech v dráze 346 jeden
+   řádek, ale delší věta z volajícího (Runway posílá "Add income to
+   see the forecast") se na telefonu láme na dva a na stole 733
+   zůstává na jednom. Bez pevné výšky se tím obrazovka mezi
+   telefonem a stolem rozejde o výšku řádku a shoda.js to hlásí
+   jako rozdíl v místě, kde žádná data nejsou. Pás je jediná výška,
+   kterou graf slibuje i s daty, tak ať ji drží i bez nich:
+   --graf-pas je 74 bodů (Cash, Runway), 48 (GitHub, Home) a 24
+   (Report), a dědí se z obalu, takže věta je vždycky vysoká přesně
+   jako kresba, kterou nahrazuje.
+
+   Věta stojí ve svislém středu, ne nahoře: prázdné okno s textem
+   přilepeným ke stropu vypadá jako useknutá kresba. */
 .graf-prazdno {
   margin: var(--s1) 0 0;
   font-size: var(--t6);
   line-height: 1.45;
   color: var(--ink-3);
+}
+/* Výška se drží JEN V KŮŽI SURFACE, a je to přiznané omezení, ne
+   nedodělek: tahle vlna má zakázáno hnout se sklem byť o bod
+   (smlouva dráhy MATERIÁL, oddíl 3) a min-height by ve skle posunula
+   všechno pod grafem o 74 minus 17 bodů. Ve skle ta vada zůstává
+   a je v hlášení vlny i s číslem. */
+body.plochy .graf-prazdno {
+  min-height: var(--graf-pas, 74px);
+  display: flex;
+  align-items: center;
+  /* Zalomení na hezčí místo (vkus T2): věta prázdného stavu je
+     krátký popisek, ne próza. Taky jen v Surface, ze stejného
+     důvodu jako výška výš. */
+  text-wrap: pretty;
 }
 
 /* ============================================================
@@ -2376,6 +2405,248 @@ body.plochy .kresba.prstence .drazka {
    5,43:1, tedy nad 3:1, které kresba stavu potřebuje. */
 .q-budik-host.pozor .kresba.budik .zoubek.je,
 .pozor > .kresba.budik .zoubek.je { fill: var(--pozor); }
+
+/* ============================================================
+   GRAF JE ZAPUŠTĚNÉ OKNO V PLÁTU. Vlna HLOUBKA, 2. září,
+   opravář dráhy kresby. Smlouva dráhy MATERIÁL, oddíl 4.
+
+   NAMĚŘENO PŘED: sonda přes osm obrazovek krát telefon 402 a stůl
+   1440 krát Den a Noc našla 17 kreseb svg.kresba s poměrem hrany
+   1,000 az 1,013 (cara na Výhledu, trychtýř na Zakázkách
+   a Výhledu, rozptyl na Klientech, prstenec na Kase). Pozadí
+   rgba(0, 0, 0, 0), stín none: graf ležel přímo na zemi a rám,
+   ve kterém stojí, oko nenašlo vůbec. Přesně na to si stěžoval
+   David slovy "část těch boxů není vizuálně viditelná".
+
+   DVA KROKY, NE JEDEN. Studna na zemi nefunguje: vršek studny má
+   jas 0,656 a zem #d8dce5 má 0,714, tedy 1,08:1, což je zase nic.
+   Nejdřív musí být z čeho okno vyřezat.
+
+     1. HOSTITEL KRESBY (.graf-host, sází ho kresba.js i kresby.js
+        na každý graf) je PLÁT s odsazením 12 bodů.
+        Změřeno: plát #fcfdff proti zemi #d8dce5 dává 1,350:1,
+        vršek #ffffff proti zemi 1,374:1; v Noci #353a42 proti
+        #0f1114 1,653:1.
+     2. SAMA KRESBA (svg.kresba) je STUDNA vyříznutá do toho plátu.
+        Změřeno: vršek studny #cfd4de proti vršku plátu #ffffff
+        1,487:1, dno #e0e4ec proti spodku plátu #f7f9fc 1,208:1;
+        v Noci vršek #191d23 proti #3a3f48 1,599:1. Hrana okna je
+        tedy nejsilnější nahoře, kde na ni dopadá světlo zleva
+        shora, jak doktrína žádá.
+
+   PROČ 12 BODŮ ODSAZENÍ A RÁDIUS --r-m. Bez odsazení by studna
+   ležela na hraně plátu a měřila by se proti zemi, ne proti plátu,
+   tedy zpátky na 1,08:1. Vnitřní rádius --r-m (12) proti vnějšímu
+   --r-l (16) drží soustředný vzorec vkusu V2 (16 mínus 12 se
+   zaokrouhlí dolů na 12, HeroUI nemá stupeň mezi).
+
+   PLÁT SE RUŠÍ UVNITŘ PLÁTU (vkus V3, karta v kartě). Prstenec na
+   Kase a budík sedí v .q-karta, tedy v desce, která plát už je;
+   druhý lisovaný kus na prvním je nález. Výčet je týž jako
+   u statistiky v etalon.css a ze stejného důvodu; .deska-bok
+   ve výčtu schválně NENÍ, je to dráha rozvržení bez vlastní plochy
+   (trychtýř na Zakázkách a rozptyl na Klientech v ní stojí jako
+   první deska, ne jako druhá).
+
+   ODSAZENÍ SE PROMÍTNE DO ŠÍŘKY KRESBY, a je to správně:
+   kresby.js, sirkaDrahy() čte clientWidth a odečítá si odsazení
+   hostitele sám, takže kresba se o 24 bodů zúží a nepřeteče přes
+   okraj okna. Na Výhledu 402 jde čára ze 370 na 346, na stole
+   ze 733 na 709; krok mezi sloupci se tím nemění, protože ho drží
+   --graf-krok v bodech.
+
+   CO SE NEZAPOUŠTÍ. Budík si drážku kreslí sám (.kresba.budik
+   .drazka) a druhá studna kolem první je dvě okna v sobě; jiskra
+   měří 40 bodů na výšku a rám by ji přerostl; hustota a mřížka
+   roku rolují vodorovně a odsazení na rolující nádobě se v
+   prohlížeči chová jinak zleva a zprava; kostra je stav načítání
+   a plát už má vlastní (.q-kostra.graf výš).
+   ============================================================ */
+body.plochy .graf-host:not(.kresba-roluje) {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+  padding: 12px;
+}
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+  .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
+  .q-dialog, .sheet, .material, .hp-cesta, .q-kolotoc) .graf-host {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+  padding: 0;
+}
+/* Studna. Selektor je těžší než škrt box-shadow o pár řádků výš
+   (body.plochy .graf .kresba, váha 0,3,1), proto tam kresba dál
+   stojí ve výčtu a nemusí se přepisovat. */
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  border-radius: var(--r-m);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
+  box-shadow: var(--sk-v) !important;
+}
+/* KRUHOVÁ KRESBA POTŘEBUJE VZDUCH V OKNĚ. Prstenec, prstence, slunce
+   a pavučina mají rozměr z tokenu, ne z dráhy, takže se svg lepí na
+   kresbu na bod přesně: studna kolem nich pak měří přesně 96 na 96
+   a obroučka se dotýká jejích rohů, což vypadá jako placka nalepená
+   na destičku, ne jako kruh položený do misky. Deset bodů odsazení
+   je pustí od hrany okna; box-sizing content-box je podmínka, ne
+   ozdoba, protože ve výchozím border-box by odsazení kresbu zmenšilo
+   z 96 na 76 bodů a shoda.js měří velikost kresby na bod.
+   Naměřeno na Kase 402: svg jde z 96 na 116 bodů, kresba uvnitř
+   zůstává 96. */
+body.plochy .graf-host > svg.kresba:is(.prstenec, .prstence, .slunce, .pavucina) {
+  box-sizing: content-box;
+  padding: 10px;
+}
+
+/* Vrstva značek událostí je absolutní vůči hostiteli, tedy vůči
+   jeho VNITŘNÍ hraně, ne vůči kresbě. Bez tohohle posunu by kroužek
+   události stál o 12 bodů vlevo od bodu, ke kterému patří. */
+body.plochy .graf-host:not(.kresba-roluje) > .znacky {
+  left: 12px;
+  right: 12px;
+  top: 12px;
+}
+
+/* ===== BARVY UVNITŘ STUDNY =====
+
+   Všechno, co je uvnitř okna, se od téhle chvíle čte proti DNU
+   STUDNY (#e0e4ec, jas 0,774), ne proti staré zemi ani proti bílé
+   kartě. Tři tokeny se proto přepočítaly.
+
+   1. DRÁHA (--graf-draha), tedy prázdné místo ve stupnici: dráha
+      prstence, zoubky budíku, drážka nad sloupcem z kostiček.
+      Dosavadní --sk-plocha-tmava #dfe3e9 měří na dně studny 1,01:1,
+      tedy prázdný zoubek by v okně zmizel úplně. Nová hodnota
+      Den #bfc6d2 dává proti dnu 1,348:1 a proti vršku #cfd4de
+      1,156:1, akcent #0d47a1 na ní 5,02:1.
+      Noc #3a3f48 proti dnu #262b32 1,346:1, proti vršku #191d23
+      1,599:1, akcent #90caf9 na ní 6,05:1. V Noci je dráha
+      SVĚTLEJŠÍ než studna, ve Dni tmavší: v Noci je světlo dole
+      a tmavší dráha by na dně zmizela stejně jako ve Dni světlejší.
+      Vlasovou linku zoubku dál nese --sk-hrana (blok výš).
+
+   2. OSA A ZÁKLADNA (.zaklad, .osa, .uroven, .oddelovac). Nesou
+      --rule-d, tedy 0,12 břidlice, a to je na dně studny 1,27:1,
+      pod laťkou 3:1, kterou WCAG 1.4.11 chce po netextové kresbě.
+      Jdou proto na --sk-hrana (0,5 břidlice): nad dnem studny
+      3,20:1. Je to čára osy, ne rytmus stupnice, takže smí být
+      vidět.
+
+   3. VODICÍ LINKY (--graf-vodic) zůstávají rytmem, ne kresbou.
+      Spočítáno na složené barvě: 0,09 tuše nad dnem studny
+      #e0e4ec dává 1,201:1 a nad vrškem #cfd4de 1,196:1, tedy
+      slabší, než měla linka na plastu (1,204:1 u tokenu výš).
+      Jde proto ve Dni na 0,11, což dá 1,253:1 na dně a 1,246:1
+      na vršku, tedy táž viditelnost jako předtím na kartě a pořád
+      pod prahem, kde by linka začala řezat data. Noc se NEMĚNÍ:
+      bílá 0,10 nad dnem #262b32 měří 1,369:1, tedy víc než dost,
+      a zesilovat by znamenalo udělat ze stupnice závoj.
+
+   POPISKY. Všechny texty uvnitř kresby už na T6 (12 bodů) jsou
+   (.dilek, .popisek, .kon-cifra, .stred-popis, popisek hustoty
+   i slunce), takže tenhle blok jim nesahá na velikost. Barva
+   --ink-3 je ve Dni Surface 0,66 černé, tedy na dně studny
+   6,588:1, nad laťkou 4,5:1. V Noci nese osa --sk-hrana, což je
+   bílá 0,45: na dně studny #262b32 dává 4,133:1. */
+body.plochy {
+  --graf-draha: #bfc6d2;
+  --graf-vodic: rgba(17, 17, 17, 0.11);
+}
+body.plochy.skin-noc { --graf-draha: #3a3f48; }
+body.plochy .graf-host > .kresba .zaklad,
+body.plochy .graf-host > .kresba .osa,
+body.plochy .graf-host > .kresba .oddelovac,
+body.plochy .graf-host > .kresba.pavucina .uroven {
+  stroke: var(--sk-hrana);
+}
+
+/* ===== HMOTA DAT: TĚLO, NE STÍN =====
+
+   Pravidlo z hlavičky oddílu platí dál a nezměkčuje se: KRESBA DAT
+   NEDOSTÁVÁ VRŽENÝ STÍN. Sloupec se stínem má výšku čitelnou
+   dvakrát a to druhé čtení lže o pár bodů.
+
+   Tělo je něco jiného než stín. Spád uvnitř tvaru a tmavší spodní
+   hrana KRESLENÁ DOVNITŘ nemění ani jeden bod hranice tvaru, takže
+   se z grafu pořád čte jedno číslo. Je to týž rozdíl jako mezi
+   lisovaným plastem a plastem s nalepeným stínem, a je to ta část
+   zadání, která říká "daleko více 3D, ale hmotou".
+
+   SPÁD JE BEZBARVÝ (bílá shora, břidlice zdola), ne obarvený:
+   sloupec akcentu, sloupec tuše i sloupec stavu dostanou týž
+   světelný spád a barvu si nechají svou. Jediný akcent zůstává
+   jediným akcentem (doktrína, Barva).
+
+   Hodnoty: bílá 0,30 nahoře, nula v 52 procentech výšky, břidlice
+   0,16 dole. Na sloupci vysokém 74 bodů to dělá světlý pruh 38
+   bodů a tmavý lem 3 body; při nižších hodnotách (0,18 a 0,08)
+   nebyl spád na 402 bodech vidět vůbec (zkoušeno na Cash). */
+body.plochy .graf .bars.plochy i {
+  background-image: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(17, 24, 39, 0.16) 100%);
+}
+/* Vnitřní tělo kresby v SVG. Twin tvar s bezbarvým spádem, který
+   sází kresba.js a kresby.js (funkce spadTela) do každého trychtýře,
+   prstence a bodu rozptylu. Mimo kůži Surface se nekreslí vůbec:
+   sklo se nesmí změnit ani o bod. */
+.kresba .sk-telo { display: none; }
+body.plochy .kresba .sk-telo { display: inline; pointer-events: none; }
+/* TRYCHTÝŘ SI BERE JEN NECELOU POLOVINU SPÁDU. Trychtýř je složený
+   ze tří haló s krytím 0,18, 0,3 a 0,58, tedy z velmi světlé tuše;
+   plný spád přes ně položený je přebil (snímek zakazky-stul-den:
+   z trojice odstupňovaných obrysů se stala jedna kovová trubka
+   a stupně se z ní přestaly dát přečíst). Při 0,45 zůstane objem
+   a stupně jsou pořád vidět. Data nad hmotou, jak zadání žádá. */
+body.plochy .kresba.trychtyr .sk-telo { opacity: 0.45; }
+/* Svit pod čárou. Není to vržený stín (ten by čáře přidal druhou,
+   silnější osu a hodnota by se dala číst dvakrát), je to táž cesta
+   posunutá o 1,5 bodu dolů, tenčí a skoro průhledná: čára tím sedí
+   NA dně studny místo aby se nad ním vznášela. Měřeno na Výhledu
+   402: svit má krytí 0,16, tedy proti dnu #e0e4ec 1,05:1, což je
+   pod prahem, na kterém by se dal splést s daty. */
+.kresba .sk-svit { display: none; }
+body.plochy .kresba .sk-svit {
+  display: inline;
+  fill: none;
+  stroke: var(--sk-hrana);
+  stroke-opacity: 0.16;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transform: translateY(1.5px);
+}
+/* Zarážky spádu. Bílá shora, nula v 52 procentech, břidlice dole:
+   týž profil, jaký nese --sk-plocha na plátu, jen zmenšený na výšku
+   tvaru. V Noci je bílá slabší a tmavá silnější, protože na grafitu
+   je zkosení hrana natočená ke světlu a stín je to, co dělá tvar
+   (týž důvod, jaký má žebřík --sk-* v etalon.css). */
+.kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
+.kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
+.kresba .sk-spad-c { stop-color: #111827; stop-opacity: 0.18; }
+.skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
+.skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
+
+/* Prstenec dostane skutečnou tloušťku: pod díly leží drážka celého
+   kruhu (kreslí ji kresba.js), takže se prázdný podíl čte jako
+   prázdné místo v žlábku a ne jako díra v datech. Nad díly leží
+   tělo, tedy spád shora dolů přes celý kruh.
+
+   VE SKLE JE DRÁŽKA SKRYTÁ. Ne proto, že by tam nedávala smysl, ale
+   proto, že tahle vlna má měnit jenom kůži Surface a sklo se nesmí
+   změnit ani o bod. Odkrýt ji ve skle je samostatné rozhodnutí pro
+   samostatnou vlnu. */
+.kresba.prstenec .drazka { display: none; }
+body.plochy .kresba.prstenec .drazka {
+  display: inline;
+  fill: none;
+  stroke: var(--graf-draha);
+}
 
 /* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE

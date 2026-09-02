@@ -194,6 +194,25 @@
   .s-hledani .ikona.dvojice > .sipka { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .lupa { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .sipka { opacity: 1; transform: none; color: var(--akcent); }
+
+  /* VĚTA V BOKU DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok Where it looks měřil 370 na 79 bodů
+     s pozadím rgba(0, 0, 0, 0), stínem none a bez jediného natřeného
+     potomka, tedy poměr hrany 1,000. Sousední bok In the data přitom
+     plochu má, protože si ji nese seznam sám. Dva boky vedle sebe,
+     jeden na desce a druhý propadlý do země, čtou jako chyba.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK. Bok je dráha rozvržení bez vlastní
+     plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA: "plochu nesou až
+     seznamy a karty v ní"), popisek oddílu zůstává nad deskou na zemi
+     jako u ostatních boků.
+
+     Odsazení 12 bodů: text .pod začínal na hraně (změřeno vlevo 0
+     i vpravo 0) a oblouk --r-l 16 by první řádek uřízl. Táž dávka jako
+     u statistiky v etalonu. Za body.plochy, sklo se nehne. */
+  body.plochy .s-hledani .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -352,7 +371,7 @@
 
       <div class="deska-bok mt3">
         <span class="lbl">Where it looks</span>
-        <div class="pod mt1">Jobs, clients, notes, decisions and proposals.</div>
+        <div class="pod mt1 sk-plat">Jobs, clients, notes, decisions and proposals.</div>
       </div>
 
     </div>

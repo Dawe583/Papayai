@@ -13784,11 +13784,40 @@ body.plochy .q-naseptavac-pata {
    nich by pod větou zbyl vzduch. Věta stojí ZA pásem, ne v něm.
    ============================================================ */
 .bars.bez-dat .bar { opacity: 0.5; }
+/* PRÁZDNÝ STAV DRŽÍ VÝŠKU PÁSU, vlna HLOUBKA, 2. září.
+
+   Věta "Nothing to show yet" má na 402 bodech v dráze 346 jeden
+   řádek, ale delší věta z volajícího (Runway posílá "Add income to
+   see the forecast") se na telefonu láme na dva a na stole 733
+   zůstává na jednom. Bez pevné výšky se tím obrazovka mezi
+   telefonem a stolem rozejde o výšku řádku a shoda.js to hlásí
+   jako rozdíl v místě, kde žádná data nejsou. Pás je jediná výška,
+   kterou graf slibuje i s daty, tak ať ji drží i bez nich:
+   --graf-pas je 74 bodů (Cash, Runway), 48 (GitHub, Home) a 24
+   (Report), a dědí se z obalu, takže věta je vždycky vysoká přesně
+   jako kresba, kterou nahrazuje.
+
+   Věta stojí ve svislém středu, ne nahoře: prázdné okno s textem
+   přilepeným ke stropu vypadá jako useknutá kresba. */
 .graf-prazdno {
   margin: var(--s1) 0 0;
   font-size: var(--t6);
   line-height: 1.45;
   color: var(--ink-3);
+}
+/* Výška se drží JEN V KŮŽI SURFACE, a je to přiznané omezení, ne
+   nedodělek: tahle vlna má zakázáno hnout se sklem byť o bod
+   (smlouva dráhy MATERIÁL, oddíl 3) a min-height by ve skle posunula
+   všechno pod grafem o 74 minus 17 bodů. Ve skle ta vada zůstává
+   a je v hlášení vlny i s číslem. */
+body.plochy .graf-prazdno {
+  min-height: var(--graf-pas, 74px);
+  display: flex;
+  align-items: center;
+  /* Zalomení na hezčí místo (vkus T2): věta prázdného stavu je
+     krátký popisek, ne próza. Taky jen v Surface, ze stejného
+     důvodu jako výška výš. */
+  text-wrap: pretty;
 }
 
 /* ============================================================
@@ -15330,6 +15359,248 @@ body.plochy .kresba.prstence .drazka {
 .pozor > .kresba.budik .zoubek.je { fill: var(--pozor); }
 
 /* ============================================================
+   GRAF JE ZAPUŠTĚNÉ OKNO V PLÁTU. Vlna HLOUBKA, 2. září,
+   opravář dráhy kresby. Smlouva dráhy MATERIÁL, oddíl 4.
+
+   NAMĚŘENO PŘED: sonda přes osm obrazovek krát telefon 402 a stůl
+   1440 krát Den a Noc našla 17 kreseb svg.kresba s poměrem hrany
+   1,000 az 1,013 (cara na Výhledu, trychtýř na Zakázkách
+   a Výhledu, rozptyl na Klientech, prstenec na Kase). Pozadí
+   rgba(0, 0, 0, 0), stín none: graf ležel přímo na zemi a rám,
+   ve kterém stojí, oko nenašlo vůbec. Přesně na to si stěžoval
+   David slovy "část těch boxů není vizuálně viditelná".
+
+   DVA KROKY, NE JEDEN. Studna na zemi nefunguje: vršek studny má
+   jas 0,656 a zem #d8dce5 má 0,714, tedy 1,08:1, což je zase nic.
+   Nejdřív musí být z čeho okno vyřezat.
+
+     1. HOSTITEL KRESBY (.graf-host, sází ho kresba.js i kresby.js
+        na každý graf) je PLÁT s odsazením 12 bodů.
+        Změřeno: plát #fcfdff proti zemi #d8dce5 dává 1,350:1,
+        vršek #ffffff proti zemi 1,374:1; v Noci #353a42 proti
+        #0f1114 1,653:1.
+     2. SAMA KRESBA (svg.kresba) je STUDNA vyříznutá do toho plátu.
+        Změřeno: vršek studny #cfd4de proti vršku plátu #ffffff
+        1,487:1, dno #e0e4ec proti spodku plátu #f7f9fc 1,208:1;
+        v Noci vršek #191d23 proti #3a3f48 1,599:1. Hrana okna je
+        tedy nejsilnější nahoře, kde na ni dopadá světlo zleva
+        shora, jak doktrína žádá.
+
+   PROČ 12 BODŮ ODSAZENÍ A RÁDIUS --r-m. Bez odsazení by studna
+   ležela na hraně plátu a měřila by se proti zemi, ne proti plátu,
+   tedy zpátky na 1,08:1. Vnitřní rádius --r-m (12) proti vnějšímu
+   --r-l (16) drží soustředný vzorec vkusu V2 (16 mínus 12 se
+   zaokrouhlí dolů na 12, HeroUI nemá stupeň mezi).
+
+   PLÁT SE RUŠÍ UVNITŘ PLÁTU (vkus V3, karta v kartě). Prstenec na
+   Kase a budík sedí v .q-karta, tedy v desce, která plát už je;
+   druhý lisovaný kus na prvním je nález. Výčet je týž jako
+   u statistiky v etalon.css a ze stejného důvodu; .deska-bok
+   ve výčtu schválně NENÍ, je to dráha rozvržení bez vlastní plochy
+   (trychtýř na Zakázkách a rozptyl na Klientech v ní stojí jako
+   první deska, ne jako druhá).
+
+   ODSAZENÍ SE PROMÍTNE DO ŠÍŘKY KRESBY, a je to správně:
+   kresby.js, sirkaDrahy() čte clientWidth a odečítá si odsazení
+   hostitele sám, takže kresba se o 24 bodů zúží a nepřeteče přes
+   okraj okna. Na Výhledu 402 jde čára ze 370 na 346, na stole
+   ze 733 na 709; krok mezi sloupci se tím nemění, protože ho drží
+   --graf-krok v bodech.
+
+   CO SE NEZAPOUŠTÍ. Budík si drážku kreslí sám (.kresba.budik
+   .drazka) a druhá studna kolem první je dvě okna v sobě; jiskra
+   měří 40 bodů na výšku a rám by ji přerostl; hustota a mřížka
+   roku rolují vodorovně a odsazení na rolující nádobě se v
+   prohlížeči chová jinak zleva a zprava; kostra je stav načítání
+   a plát už má vlastní (.q-kostra.graf výš).
+   ============================================================ */
+body.plochy .graf-host:not(.kresba-roluje) {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+  padding: 12px;
+}
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+  .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
+  .q-dialog, .sheet, .material, .hp-cesta, .q-kolotoc) .graf-host {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+  padding: 0;
+}
+/* Studna. Selektor je těžší než škrt box-shadow o pár řádků výš
+   (body.plochy .graf .kresba, váha 0,3,1), proto tam kresba dál
+   stojí ve výčtu a nemusí se přepisovat. */
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  border-radius: var(--r-m);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
+  box-shadow: var(--sk-v) !important;
+}
+/* KRUHOVÁ KRESBA POTŘEBUJE VZDUCH V OKNĚ. Prstenec, prstence, slunce
+   a pavučina mají rozměr z tokenu, ne z dráhy, takže se svg lepí na
+   kresbu na bod přesně: studna kolem nich pak měří přesně 96 na 96
+   a obroučka se dotýká jejích rohů, což vypadá jako placka nalepená
+   na destičku, ne jako kruh položený do misky. Deset bodů odsazení
+   je pustí od hrany okna; box-sizing content-box je podmínka, ne
+   ozdoba, protože ve výchozím border-box by odsazení kresbu zmenšilo
+   z 96 na 76 bodů a shoda.js měří velikost kresby na bod.
+   Naměřeno na Kase 402: svg jde z 96 na 116 bodů, kresba uvnitř
+   zůstává 96. */
+body.plochy .graf-host > svg.kresba:is(.prstenec, .prstence, .slunce, .pavucina) {
+  box-sizing: content-box;
+  padding: 10px;
+}
+
+/* Vrstva značek událostí je absolutní vůči hostiteli, tedy vůči
+   jeho VNITŘNÍ hraně, ne vůči kresbě. Bez tohohle posunu by kroužek
+   události stál o 12 bodů vlevo od bodu, ke kterému patří. */
+body.plochy .graf-host:not(.kresba-roluje) > .znacky {
+  left: 12px;
+  right: 12px;
+  top: 12px;
+}
+
+/* ===== BARVY UVNITŘ STUDNY =====
+
+   Všechno, co je uvnitř okna, se od téhle chvíle čte proti DNU
+   STUDNY (#e0e4ec, jas 0,774), ne proti staré zemi ani proti bílé
+   kartě. Tři tokeny se proto přepočítaly.
+
+   1. DRÁHA (--graf-draha), tedy prázdné místo ve stupnici: dráha
+      prstence, zoubky budíku, drážka nad sloupcem z kostiček.
+      Dosavadní --sk-plocha-tmava #dfe3e9 měří na dně studny 1,01:1,
+      tedy prázdný zoubek by v okně zmizel úplně. Nová hodnota
+      Den #bfc6d2 dává proti dnu 1,348:1 a proti vršku #cfd4de
+      1,156:1, akcent #0d47a1 na ní 5,02:1.
+      Noc #3a3f48 proti dnu #262b32 1,346:1, proti vršku #191d23
+      1,599:1, akcent #90caf9 na ní 6,05:1. V Noci je dráha
+      SVĚTLEJŠÍ než studna, ve Dni tmavší: v Noci je světlo dole
+      a tmavší dráha by na dně zmizela stejně jako ve Dni světlejší.
+      Vlasovou linku zoubku dál nese --sk-hrana (blok výš).
+
+   2. OSA A ZÁKLADNA (.zaklad, .osa, .uroven, .oddelovac). Nesou
+      --rule-d, tedy 0,12 břidlice, a to je na dně studny 1,27:1,
+      pod laťkou 3:1, kterou WCAG 1.4.11 chce po netextové kresbě.
+      Jdou proto na --sk-hrana (0,5 břidlice): nad dnem studny
+      3,20:1. Je to čára osy, ne rytmus stupnice, takže smí být
+      vidět.
+
+   3. VODICÍ LINKY (--graf-vodic) zůstávají rytmem, ne kresbou.
+      Spočítáno na složené barvě: 0,09 tuše nad dnem studny
+      #e0e4ec dává 1,201:1 a nad vrškem #cfd4de 1,196:1, tedy
+      slabší, než měla linka na plastu (1,204:1 u tokenu výš).
+      Jde proto ve Dni na 0,11, což dá 1,253:1 na dně a 1,246:1
+      na vršku, tedy táž viditelnost jako předtím na kartě a pořád
+      pod prahem, kde by linka začala řezat data. Noc se NEMĚNÍ:
+      bílá 0,10 nad dnem #262b32 měří 1,369:1, tedy víc než dost,
+      a zesilovat by znamenalo udělat ze stupnice závoj.
+
+   POPISKY. Všechny texty uvnitř kresby už na T6 (12 bodů) jsou
+   (.dilek, .popisek, .kon-cifra, .stred-popis, popisek hustoty
+   i slunce), takže tenhle blok jim nesahá na velikost. Barva
+   --ink-3 je ve Dni Surface 0,66 černé, tedy na dně studny
+   6,588:1, nad laťkou 4,5:1. V Noci nese osa --sk-hrana, což je
+   bílá 0,45: na dně studny #262b32 dává 4,133:1. */
+body.plochy {
+  --graf-draha: #bfc6d2;
+  --graf-vodic: rgba(17, 17, 17, 0.11);
+}
+body.plochy.skin-noc { --graf-draha: #3a3f48; }
+body.plochy .graf-host > .kresba .zaklad,
+body.plochy .graf-host > .kresba .osa,
+body.plochy .graf-host > .kresba .oddelovac,
+body.plochy .graf-host > .kresba.pavucina .uroven {
+  stroke: var(--sk-hrana);
+}
+
+/* ===== HMOTA DAT: TĚLO, NE STÍN =====
+
+   Pravidlo z hlavičky oddílu platí dál a nezměkčuje se: KRESBA DAT
+   NEDOSTÁVÁ VRŽENÝ STÍN. Sloupec se stínem má výšku čitelnou
+   dvakrát a to druhé čtení lže o pár bodů.
+
+   Tělo je něco jiného než stín. Spád uvnitř tvaru a tmavší spodní
+   hrana KRESLENÁ DOVNITŘ nemění ani jeden bod hranice tvaru, takže
+   se z grafu pořád čte jedno číslo. Je to týž rozdíl jako mezi
+   lisovaným plastem a plastem s nalepeným stínem, a je to ta část
+   zadání, která říká "daleko více 3D, ale hmotou".
+
+   SPÁD JE BEZBARVÝ (bílá shora, břidlice zdola), ne obarvený:
+   sloupec akcentu, sloupec tuše i sloupec stavu dostanou týž
+   světelný spád a barvu si nechají svou. Jediný akcent zůstává
+   jediným akcentem (doktrína, Barva).
+
+   Hodnoty: bílá 0,30 nahoře, nula v 52 procentech výšky, břidlice
+   0,16 dole. Na sloupci vysokém 74 bodů to dělá světlý pruh 38
+   bodů a tmavý lem 3 body; při nižších hodnotách (0,18 a 0,08)
+   nebyl spád na 402 bodech vidět vůbec (zkoušeno na Cash). */
+body.plochy .graf .bars.plochy i {
+  background-image: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(17, 24, 39, 0.16) 100%);
+}
+/* Vnitřní tělo kresby v SVG. Twin tvar s bezbarvým spádem, který
+   sází kresba.js a kresby.js (funkce spadTela) do každého trychtýře,
+   prstence a bodu rozptylu. Mimo kůži Surface se nekreslí vůbec:
+   sklo se nesmí změnit ani o bod. */
+.kresba .sk-telo { display: none; }
+body.plochy .kresba .sk-telo { display: inline; pointer-events: none; }
+/* TRYCHTÝŘ SI BERE JEN NECELOU POLOVINU SPÁDU. Trychtýř je složený
+   ze tří haló s krytím 0,18, 0,3 a 0,58, tedy z velmi světlé tuše;
+   plný spád přes ně položený je přebil (snímek zakazky-stul-den:
+   z trojice odstupňovaných obrysů se stala jedna kovová trubka
+   a stupně se z ní přestaly dát přečíst). Při 0,45 zůstane objem
+   a stupně jsou pořád vidět. Data nad hmotou, jak zadání žádá. */
+body.plochy .kresba.trychtyr .sk-telo { opacity: 0.45; }
+/* Svit pod čárou. Není to vržený stín (ten by čáře přidal druhou,
+   silnější osu a hodnota by se dala číst dvakrát), je to táž cesta
+   posunutá o 1,5 bodu dolů, tenčí a skoro průhledná: čára tím sedí
+   NA dně studny místo aby se nad ním vznášela. Měřeno na Výhledu
+   402: svit má krytí 0,16, tedy proti dnu #e0e4ec 1,05:1, což je
+   pod prahem, na kterém by se dal splést s daty. */
+.kresba .sk-svit { display: none; }
+body.plochy .kresba .sk-svit {
+  display: inline;
+  fill: none;
+  stroke: var(--sk-hrana);
+  stroke-opacity: 0.16;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transform: translateY(1.5px);
+}
+/* Zarážky spádu. Bílá shora, nula v 52 procentech, břidlice dole:
+   týž profil, jaký nese --sk-plocha na plátu, jen zmenšený na výšku
+   tvaru. V Noci je bílá slabší a tmavá silnější, protože na grafitu
+   je zkosení hrana natočená ke světlu a stín je to, co dělá tvar
+   (týž důvod, jaký má žebřík --sk-* v etalon.css). */
+.kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
+.kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
+.kresba .sk-spad-c { stop-color: #111827; stop-opacity: 0.18; }
+.skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
+.skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
+
+/* Prstenec dostane skutečnou tloušťku: pod díly leží drážka celého
+   kruhu (kreslí ji kresba.js), takže se prázdný podíl čte jako
+   prázdné místo v žlábku a ne jako díra v datech. Nad díly leží
+   tělo, tedy spád shora dolů přes celý kruh.
+
+   VE SKLE JE DRÁŽKA SKRYTÁ. Ne proto, že by tam nedávala smysl, ale
+   proto, že tahle vlna má měnit jenom kůži Surface a sklo se nesmí
+   změnit ani o bod. Odkrýt ji ve skle je samostatné rozhodnutí pro
+   samostatnou vlnu. */
+.kresba.prstenec .drazka { display: none; }
+body.plochy .kresba.prstenec .drazka {
+  display: inline;
+  fill: none;
+  stroke: var(--graf-draha);
+}
+
+/* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE
    bklit markers/chart-markers.tsx, marker-group.tsx
 
@@ -15523,6 +15794,33 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
        vidět, barva ne) a jeden akcent.
      * v0-button. Tlačítko s logem cizí služby.
 
+   PĚT ÚROVNÍ POVRCHU (smlouva dráhy MATERIÁL, etalon.css oddíl RODINA
+   POVRCHŮ). V kůži Surface patří KAŽDÁ rodina tohohle souboru právě do
+   jedné úrovně a bere její dvojici tokenů, ne vlastní míchanici:
+
+     PLÁT     --sk-plocha + --sk-1. Nesoucí deska, do které se ostatní
+              úrovně vyřezávají: q-psaci-pole, q-kolotoc, q-stoh-karta,
+              q-preklop-predek, q-nahrani-ram, q-ucet-spoust.q-karta.
+     LIST     --sk-list, BEZ STÍNU. Lehká plocha NA plátu: karta v kuse
+              kolotoče. Druhý plát v plátu je zakázaný (vkus V3).
+     STUDNA   --sk-studna + --sk-v. Zapuštěné okno: q-psaci-pole-vstup,
+              q-denik-cekani-okno, q-prevod-blok, q-nahrani-plocha,
+              q-nastroje (dráha lišty), q-tym-volic-pocet, q-stoh-obraz,
+              q-hlas, q-podobizna-volba-jeviste.
+     KLÁVESA  --sk-klavesa + --sk-2, ve stisku --sk-s. Nejvýš, tedy vše,
+              co jde zmáčknout: pilulka a sponka psacího pole, náhled
+              podobizny, přepínač lišty, jádro převodu, řada sdílení,
+              odznak reflektoru, podobizna účtu, dlaždice reflektoru.
+
+   PROČ SE TO PŘEPISOVALO. Do 2. září si rodiny sázely --sk-vryp-plocha
+   a --sk-ovladac, tedy tokeny z první vlny, které nemají úroveň a jsou
+   o stupeň světlejší než dnešní studna a klávesa. Sonda naměřila na
+   52 deskách šesti obrazovek medián poměru hrany 1,036 ve Dni a 1,013
+   v Noci: pole na psaní 1,004, hlas 1,028 a 1,000, počet týmu 1,001,
+   plocha nahrání 1,036, kolotoč 1,000. Vryp #dfe3eb az #eff2f7 je totiž
+   světlejší než plát, na kterém leží, kdežto studna #cfd4de az #e0e4ec
+   je tmavší, a teprve tím vznikne okno místo šmouhy.
+
    ELEVACE. Ve skle jen var(--e-1), var(--e-4), var(--e-8) nebo žádný
    stín, v kůži Surface výhradně var(--sk-1..4), var(--sk-v), var(--sk-s)
    s !important na selektoru body.plochy (váha 0,2,1 proti pravidlu
@@ -15706,23 +16004,54 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
   background: var(--rule-d);
 }
 
+/* PSACÍ POLE JE V KŮŽI SURFACE JEDEN KUS HMOTY: PLÁT, DO KTERÉHO JE
+   VYŘÍZNUTÁ STUDNA, A NA NĚM STOJÍ KLÁVESY.
+
+   Ve skle obal podklad nemá schválně (viz odstavec o dvojitém black/5
+   výš, vkus V3): dvě průsvitné vrstvy na sobě jsou karta v kartě jen
+   barvou. V kůži Surface je to obráceně: bez plátu neměla studna do
+   čeho být zapuštěná, takže pole měřilo poměr hrany 1,004 ve Dni
+   a 1,010 v Noci (sonda, Zápis a Nová zakázka, telefon 402 i stůl
+   1440), tedy hranu oko nenašlo. Plát pod tím dá studně proti čemu
+   stát: dno #e0e4ec proti plátu #fcfdff je 1,27:1, vršek #cfd4de
+   1,49:1 (čísla z etalon.css, oddíl STUDNA).
+
+   ODSAZENÍ 4 BODY je zároveň vzorec soustředných rádiusů (vkus V2):
+   vnější rádius --r-l (16) mínus odsazení 4 je právě --r-m (12), tedy
+   rádius, který studna i pata už mají. Šířka se nemění o bod, pole má
+   box-sizing: border-box (etalon.css:1722).
+
+   Pole na těchhle dvou obrazovkách nestojí uvnitř karty (ověřeno
+   v 10-zapis.html a 06-nova-zakazka.html: mezi .stage a polem není
+   .q-karta ani .papir), takže plát je první deska, ne druhá. */
+body.plochy .q-psaci-pole {
+  padding: 4px;
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
 body.plochy .q-psaci-pole-vstup {
   border-color: transparent;
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   border-radius: var(--r-m) var(--r-m) 0 0;
   box-shadow: var(--sk-v) !important;
 }
+/* Pata je spodní část TÉHOŽ plátu, ne druhá deska: vlastní výplň by
+   z ní udělala vrstvu navíc a klávesy by stály na dvou materiálech.
+   Předěl mezi studnou a patou nese světlá hrana ze spodku --sk-v. */
 body.plochy .q-psaci-pole-pata {
   border-color: transparent;
-  background-image: var(--sk-plat, none);
-  background-color: var(--surf-a, transparent);
+  background-image: none;
+  background-color: transparent;
   box-shadow: none !important;
 }
 body.plochy .q-psaci-pole-sponka,
 body.plochy .q-psaci-pole-pilulka,
 body.plochy .q-psaci-pole-volic {
   border-color: transparent;
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-psaci-pole-pilulka[aria-pressed="true"] {
@@ -15737,13 +16066,16 @@ body.plochy .q-psaci-pole-volic.je-stisk { box-shadow: var(--sk-s) !important; }
    tam zatím nic není. Recept --sk-v je ze žebříku (hlavička souboru,
    oddíl ELEVACE) a nese vlasovou linku, !important je proti pravidlu
    ".plochy * { box-shadow: none !important }" v pohyb.css:1421.
-   Tuš --ink-3 proti NEJHORŠÍMU bodu vrypu: ve Dni rgba(0,0,0,0.66)
-   na #f0f2f6 (tmavší konec přechodu) 7,0:1, v Noci
-   rgba(255,255,255,0.6) na #2a2e34 (světlejší konec) 5,9:1; laťka pro
-   sazbu 12 bodů je 4,5:1. */
+   Od 2. září je to STUDNA ze žebříku úrovní, ne vryp --sk-vryp-mala:
+   vryp je světlejší než plát pod ním (#f0f2f6 az #ffffff), takže
+   vypnuté tlačítko na plátu paty splývalo. Tuš --ink-3 proti
+   NEJHORŠÍMU, tedy nejtmavšímu bodu studny: ve Dni rgba(0,0,0,0.66)
+   na #cfd4de 4,9:1, v Noci rgba(255,255,255,0.6) na #262b32
+   (nejsvětlejší konec, tam je tuš nejhůř) 6,4:1; laťka pro sazbu
+   12 bodů je 4,5:1, tedy obojí projde. */
 body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
-  background-image: var(--sk-vryp-mala);
-  background-color: transparent;
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   color: var(--ink-3);
   box-shadow: var(--sk-v) !important;
 }
@@ -15766,10 +16098,20 @@ body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
   .q-psaci-pole-sponka:hover,
   .q-psaci-pole-volic:hover,
   .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover { background-color: var(--dotek); }
+  /* ODEZVA BARVOU I OBRYSEM, NE JEN VÝPLNÍ (ui-design ze seznamu
+     awesome skills, pravidlo D5 dodatku: "Add hover color and outline
+     interactions"). Samotný posun spodku přechodu z #f1f3f7 na #e9ecf2
+     je rozdíl jasu 1,04:1, tedy sotva postřehnutelný; obrys
+     --sk-hrana (rgba(17,24,39,0.5) ve Dni) drží proti klávese 3,2:1,
+     tedy nad laťkou 3:1 pro hranici ovládacího prvku (WCAG 1.4.11).
+     Obrys, ne stín: obrys nezabírá místo v rozvržení, takže se sousedé
+     nepřeskládají (vkus H3), a nepřidá recept mimo žebřík. */
   body.plochy .q-psaci-pole-sponka:hover,
   body.plochy .q-psaci-pole-volic:hover,
   body.plochy .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover {
     background-image: var(--sk-ovladac-najeti);
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
   }
 }
 body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
@@ -15865,15 +16207,24 @@ body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
               transparent 66%,
               var(--plocha-2) 100%);
 }
+/* Okno deníku je STUDNA: řádky do něj padají, jako by běžely pod
+   sklem. Vryp první vlny (--sk-vryp-plocha) byl o stupeň světlejší
+   než plát a okno na kartě nebylo vidět. */
 body.plochy .q-denik-cekani-okno {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
+/* Záclona se míchá z BARVY STUDNY, ne z --well-b: okno je od 2. září
+   studna (#d8dce5 ve Dni, #1f242a v Noci) a záclona z vrypu #eff2f7
+   by na ní byla světlý pruh, tedy druhý zdroj světla přes zapuštěné
+   okno. Nahoře 80 procent, dole 70: dno studny je světlejší, tak
+   tam smí být záclona slabší. */
 body.plochy .q-denik-cekani-okno::after {
   background: linear-gradient(to bottom,
-              color-mix(in srgb, var(--well-b, var(--plocha-2)) 80%, transparent) 0%,
+              color-mix(in srgb, var(--sk-studna-barva, var(--plocha-2)) 80%, transparent) 0%,
               transparent 55%,
-              color-mix(in srgb, var(--well-b, var(--plocha-2)) 70%, transparent) 100%);
+              color-mix(in srgb, var(--sk-studna-barva, var(--plocha-2)) 70%, transparent) 100%);
   box-shadow: none !important;
 }
 
@@ -16205,8 +16556,11 @@ body.plochy .q-stoh-karta {
 }
 /* Vrchní karta je zvednutá o stupeň: je to předmět, který jde uchopit. */
 body.plochy .q-stoh-karta[data-index="0"] { box-shadow: var(--sk-2) !important; }
+/* Náhledový pruh na kartě stohu je STUDNA vyříznutá do plátu karty:
+   je to místo po obrázku, ne další deska. */
 body.plochy .q-stoh-obraz {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
 
@@ -16286,6 +16640,84 @@ body.plochy .q-stoh-obraz {
   width: 240px;
   flex: none;
   scroll-snap-align: start;
+}
+
+/* KOLOTOČ JE V KŮŽI SURFACE PLÁT, TEDY NÁDOBA KARET, A KARTY V NĚM
+   JSOU LISTY.
+
+   NAMĚŘENÁ VADA. Sonda (preview/_desky.js plus scratchpad/desky/mer.py)
+   našla na Klientech, stůl 1440, poměr hrany 1,000 ve Dni i v Noci na
+   ploše 355 na 262 body: pozadí rgba(0, 0, 0, 0), stín none, tedy
+   hlavička se šipkami i pás karet ležely holé na zemi a hranu nádoby
+   oko nenašlo vůbec. Byla to jedna z 34 nulových desek celé kůže.
+
+   PROČ PLÁT A NE STUDNA. Kolotoč nese vlastní obsah se svou hranicí,
+   tedy skupina (etalon.css, RODINA POVRCHŮ, řádek PLÁT), a studna se
+   navíc na zemi nekreslí: vršek studny má jas 0,656 a zem 0,714, takže
+   studna na zemi drží 1,08:1, tedy zase nic. Bok .deska-bok, ve kterém
+   kolotoč na Klientech stojí, je dráha rozvržení bez vlastní plochy,
+   takže tenhle plát je první deska, ne druhá (vkus V3).
+
+   A PROTO KARTY UVNITŘ MUSÍ SPADNOUT NA LIST. .q-karta v kuse má
+   v kůži svůj vlastní plát; plát v plátu je karta v kartě, přesně to,
+   co vkus V3 (ECC frontend-design-direction) zakazuje. List má touž
+   výplň bez stínu, zvednutý o jeden bod světla nahoře a jeden bod
+   stínu dole, tedy 1,02 az 1,08:1 proti plátu: vidět, ale ne druhá
+   deska. Rádius listu je --r-m (12), ne --r-l (16): vnější 16 mínus
+   odsazení 12 se podle vzorce soustředných rádiusů (vkus V2)
+   zaokrouhlí na 12, a vnořená plocha nikdy nemá rádius rodiče.
+
+   PÁS ZTRÁCÍ ZÁPORNÝ OKRAJ. Ve skle má pás margin 0 -16px a padding
+   16px, aby si rolovací schránka neukousla stín karty (app.css, VZDUCH
+   KOLEM PLOCHY). V kůži stín karty není (list ho nemá) a odsazení
+   dvanáct bodů dává plát sám, takže by záporný okraj vytáhl pás
+   o čtyři body ven z desky. Nuluje se vodorovně i svisle; svislou
+   mezeru od hlavičky drží dál margin-top --s1 z rodiny. */
+body.plochy .q-kolotoc {
+  padding: 12px;
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .q-kolotoc-pas {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+}
+/* A K TOMU VLASOVÝ PRSTENEC. List v etalonu nese jen SPODNÍ proužek
+   rgba(17,24,39,0.07), a to je správně pro řádek v seznamu: horní
+   a boční hranu mu dělají sousedé. Karta kolotoče žádné sousedy nemá,
+   stojí na plátu sama a je to CÍL (data-go otevře klienta), takže bez
+   prstence měřila horní a levou hranou 1,001 ve Dni i v Noci (sonda,
+   Klienti, stůl 1440); vidět byla jen dole.
+
+   Prstenec je --sk-ryha-tmava, tedy táž ryha, jakou tenhle soubor
+   používá na dělicí linky, ne nová barva: rgba(17,24,39,0.14) na
+   plátu #fcfdff dá bod #dbdee5 a poměr 1,35:1, v Noci rgba(0,0,0,0.5)
+   na #353a42 dá #1a1d21 a 1,45:1, obojí nad cílem 1,25 (dodatek D1
+   a D2: hrana má být sotva vidět, ale vidět být musí). Obrys, ne stín:
+   stín by z listu udělal druhou kartu (vkus V3) a přidal recept mimo
+   žebřík. outline-offset -1 drží linku uvnitř, takže nezabere ani bod
+   rozvržení. */
+body.plochy .q-kolotoc-kus > .q-karta {
+  border-radius: var(--r-m);
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
+  outline-offset: -1px;
+  box-shadow: none !important;
+}
+/* List pod prstem dostane TICHÝ TÓN VÝPLNĚ, ne stín (vkus H1: karta se
+   zvedá, řádek se tónuje). Kdyby list při najetí dostal stín, stala by
+   se z něj na okamžik karta v kartě, tedy přesně to, kvůli čemu ho
+   tenhle oddíl z karty na list sráží. Obrys k tónu je D5. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-kolotoc-kus > .q-karta:hover {
+    background-image: var(--sk-ovladac-najeti);
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
+  }
 }
 
 
@@ -16415,12 +16847,18 @@ body.plochy .q-stoh-obraz {
   color: var(--ink-3);
 }
 body.plochy .q-prevod-blok {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
 body.plochy .q-prevod-blok + .q-prevod-blok { border-top-color: var(--sk-ryha-tmava, var(--rule-d)); }
+/* Jádro převodu je KLÁVESA, ne plát: je to knoflík uprostřed
+   prstence, tedy nejvyšší patro, a --sk-klavesa mu dá ostrý horní
+   lesk 0,85 na první bod, který --sk-ovladac (plochý přechad 145
+   stupňů) neměl. */
 body.plochy .q-prevod-jadro {
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
 
@@ -16507,8 +16945,16 @@ body.plochy .q-nahrani-ram {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
+/* Plocha na upuštění souboru je STUDNA v rámu: díra, do které se
+   soubor pouští. Vryp první vlny (#dfe3eb az #eff2f7 ve Dni,
+   #111419 az #1e2228 v Noci) měřil proti rámu 1,036 ve Dni a 1,016
+   v Noci (sonda, Data, telefon i stůl); v Noci byl navíc TMAVŠÍ než
+   zem #0f1114, takže rám vypadal jako díra do ničeho. Studna je
+   v Noci #191d23 az #262b32, tedy světlejší než zem, a proti rámu
+   #353a42 drží 1,35 az 1,60:1 (etalon.css, oddíl STUDNA). */
 body.plochy .q-nahrani-plocha {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
 
@@ -16579,16 +17025,35 @@ body.plochy .q-nahrani-plocha {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
+/* Jeviště je STUDNA: kulaté okno, ve kterém podobizna sedí, ne
+   podložka pod ní. Náhledy jsou KLÁVESY: dají se zmáčknout. */
 body.plochy .q-podobizna-volba-jeviste {
-  background-image: var(--sk-vryp-mala);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
 body.plochy .q-podobizna-volba-nahled {
   border-color: transparent;
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
-body.plochy .q-podobizna-volba-nahled[aria-pressed="true"] { box-shadow: var(--sk-s) !important; }
+/* Vybraný náhled ZŮSTÁVÁ zamáčknutý (--sk-s), stisk prstem propadne
+   stejně: vybrané tlačítko a mačkané tlačítko jsou tentýž tvar hmoty,
+   liší se prstencem akcentu (outline výš), ne hloubkou. */
+body.plochy .q-podobizna-volba-nahled[aria-pressed="true"],
+body.plochy .q-podobizna-volba-nahled.je-stisk,
+body.plochy .q-podobizna-volba-nahled:active {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-podobizna-volba-nahled:not([aria-pressed="true"]):hover {
+    background-image: var(--sk-ovladac-najeti);
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
+  }
+}
 
 
 /* ============================================================
@@ -16654,13 +17119,47 @@ body.plochy .q-podobizna-volba-nahled[aria-pressed="true"] { box-shadow: var(--s
   border: var(--w-s) solid currentColor;
   border-radius: var(--r-m);
 }
-body.plochy .q-ucet-spoust {
+/* SPOUŠŤ ÚČTU JE KLÁVESA, DOKUD NENÍ DESKOU DOKU.
+
+   NAMĚŘENÁ VADA. V Nastavení stojí spoušť uvnitř harmoniky, a ta má
+   v kůži svůj plát; spoušť si brala tentýž --sk-plocha, takže poměr
+   hrany vyšel přesně 1,000 ve Dni i v Noci na telefonu 402 i na stole
+   1440 (sonda, čtyři měření ze čtyř). Byl to plát v plátu, tedy karta
+   v kartě (vkus V3): dvě desky ze stejného materiálu v jedné rovině.
+
+   Spoušť je tlačítko, tedy KLÁVESA: --sk-klavesa je proti plátu
+   1,13:1 spodkem #eef1f6 a hranici navíc nese kontaktní vrh z --sk-2
+   (0 1px 1px plus 0 9px 16px -8px), který plát --sk-1 nemá.
+
+   VÝJIMKA .q-karta. Tatáž spoušť s třídou q-karta stojí v doku, tedy
+   na desce chromu --sk-plat, a tam je to nesoucí deska, ne klávesa na
+   desce: měří 1,310 ve Dni a 1,725 v Noci (deset obrazovek ze deseti)
+   a to se nesahá. Odtud :not(.q-karta). */
+body.plochy .q-ucet-spoust.q-karta {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
-body.plochy .q-ucet-spoust.je-stisk { box-shadow: var(--sk-s) !important; }
+body.plochy .q-ucet-spoust:not(.q-karta) {
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
+  box-shadow: var(--sk-2) !important;
+}
+/* Stisk je propadnutí DO desky pod klávesou, ne oddálení od oka:
+   vyměňuje se recept, ne stupeň (etalon.css, komentář u --sk-s). */
+body.plochy .q-ucet-spoust.je-stisk,
+body.plochy .q-ucet-spoust:active {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-ucet-spoust:hover {
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
+  }
+}
 body.plochy .q-ucet-podobizna {
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-ucet-nabidka {
@@ -16762,8 +17261,8 @@ body.plochy .q-ucet-nabidka {
   transform: translateY(-50%);
 }
 body.plochy .q-sdileni-rada {
-  background-image: var(--sk-ovladac);
-  background-color: transparent;
+  background-image: var(--sk-klavesa);
+  background-color: var(--sk-klavesa-barva);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-sdileni-kus { color: var(--ink); }
@@ -16869,8 +17368,12 @@ body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-t
 .q-nastroje-prepinac > span:last-child { display: none; }
 .q-nastroje-prepinac[aria-pressed="true"] > span:nth-last-child(2) { display: none; }
 .q-nastroje-prepinac[aria-pressed="true"] > span:last-child { display: inline-block; }
+/* Lišta nástrojů je DRÁHA, tedy studna, a kusy v ní jsou klávesy.
+   Je to týž tvar jako u přepínače dvou poloh (etalon.css:7533): co je
+   zapuštěné, je podklad, co vystupuje, je ovladač. */
 body.plochy .q-nastroje {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
 }
 body.plochy .q-nastroje-kus { box-shadow: none !important; }
@@ -16881,13 +17384,34 @@ body.plochy .q-nastroje-kus[aria-pressed="true"] {
 }
 body.plochy .q-nastroje-prepinac {
   border-color: transparent;
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   background-image: var(--sk-lesk-barva), none;
   background-color: var(--akcent);
   box-shadow: var(--sk-s) !important;
+}
+/* Stisk je propadnutí DO dráhy lišty, ne zmenšení: transform scale
+   0,96 z rodiny zůstává a přidává se výměna receptu --sk-2 za --sk-s.
+   Kus lišty stín nemá (leží v dráze), takže se mu propadá jen výplň:
+   spodek přechodu z #f1f3f7 na #e9ecf2. */
+body.plochy .q-nastroje-prepinac.je-stisk,
+body.plochy .q-nastroje-prepinac:active {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+body.plochy .q-nastroje-kus.je-stisk,
+body.plochy .q-nastroje-kus:not([aria-pressed="true"]):active {
+  background-image: var(--sk-ovladac-najeti);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-nastroje-kus:not([aria-pressed="true"]):hover,
+  body.plochy .q-nastroje-prepinac:not([aria-pressed="true"]):hover {
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
+  }
 }
 
 
@@ -16984,14 +17508,49 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   height: var(--dotyk);
   transform: translate(-50%, -50%);
 }
+/* ŘÁDEK OVLÁDÁNÍ JE PLÁT, TEDY PANELÍK, DO KTERÉHO JE POČET ZAPUŠTĚNÝ.
+
+   Počet je displej, ne klávesa, takže patří do studny; jenže studna se
+   na zemi nekreslí (etalon.css, oddíl STUDNA: vršek studny 0,656 proti
+   zemi 0,714 je 1,08:1) a řádek na Rozdělovníku stojí v .head-line,
+   tedy přímo na zemi, bez karty nad sebou. Sonda proto naměřila 1,001
+   ve Dni a 1,007 az 1,019 v Noci, telefon 402 i stůl 1440. Plát pod
+   celým řádkem dá studně do čeho být zapuštěná a zároveň dvěma
+   tlačítkům na čem stát: je to malý přístroj, dvě klávesy a okénko.
+
+   ODSAZENÍ 6 NA 8. Osm do stran je krok stupnice (--u); šest svisle je
+   nejmenší odsazení, při kterém se cíl dotyku 44 bodů vejde do desky
+   celý (tlačítko má kresbu 36, cíl 44, tedy přesahuje o 4 nahoru
+   i dolů). Řádek povyroste o 12 bodů na obou zařízeních stejně, takže
+   se telefon a stůl nerozejdou. padding-left 4, kterým řádek dosud
+   posouval cíl dotyku z hrany plochy, plát nahradí a proto padá. */
+body.plochy .q-tym-volic-ovladani {
+  /* Deska je široká podle obsahu, ne podle dráhy: řádek je flex, tedy
+     blok, a na celou šířku desky by z panelíku o třech ovladačích
+     udělal prázdný pruh (naměřeno na 402: deska 370 bodů, obsah
+     36 + 16 + 40 + 16 + 36 + popisek, tedy přes 180 bodů prázdna
+     vpravo). Obsah má pevné šířky, takže fit-content vyjde na telefonu
+     i na stole stejně a brána shody měří tutéž buňku. */
+  width: fit-content;
+  padding: 6px var(--u);
+  padding-left: var(--u);
+  border-radius: var(--r-m);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
 body.plochy .q-tym-volic-pocet {
-  background-image: var(--sk-vryp-plocha);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
   padding: 0 var(--u);
 }
+/* Podobizna je medailon, tedy KLÁVESA: v překryté řadě ji od sousedky
+   odděluje vlastní tělo, ne jen rámeček v barvě podkladu. */
 body.plochy .q-tym-volic-rada .q-avatar {
   border-color: var(--sk-zem, var(--panel-a));
-  background-image: var(--sk-ovladac);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
   box-shadow: var(--sk-2) !important;
 }
 
@@ -17176,12 +17735,33 @@ body.plochy .q-zprava-odpoved {
   .q-reflektor-dlazdice { transform: none; }
 }
 body.plochy .q-reflektor-dlazdice {
+  background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
+/* ZVEDNUTÍ O JEDEN STUPEŇ ŽEBŘÍKU PŘI NAJETÍ (vkus H1, převzato
+   z Kokonut UI: karta se při najetí zvedne a stín jde o stupeň výš).
+   --sk-1 na --sk-2, tedy z kontaktního 0 1px 2px na 0 1px 1px plus
+   rozptýlený 0 9px 16px -8px; zvednutí o 2 body nese náklon rodiny,
+   ne druhý transform. Stín se NEPŘECHÁZÍ (vkus P2), mění se skokem,
+   stejně jako u klávesy v etalon.css. K tomu obrys (D5), protože samo
+   zvednutí je na bílém plastu tichá změna.
+
+   Dlaždice, kterou si obrazovka překreslila na řádek seznamu (Úkony,
+   Nabídka: body.plochy .s-ukony ... { box-shadow: none !important }),
+   tohle nedostane, protože její pravidlo má vyšší váhu a stojí až
+   za tímhle souborem v sestaveném dokumentu. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-reflektor-dlazdice:hover {
+    box-shadow: var(--sk-2) !important;
+    outline: var(--w-s) solid var(--sk-hrana);
+    outline-offset: -1px;
+  }
+}
+body.plochy .q-reflektor-dlazdice:active { box-shadow: var(--sk-s) !important; }
 body.plochy .q-reflektor-odznak {
-  background-image: var(--sk-ovladac);
-  background-color: transparent;
+  background-image: var(--sk-klavesa);
+  background-color: var(--sk-klavesa-barva);
   outline: 0;
   box-shadow: var(--sk-2) !important;
 }
@@ -17328,12 +17908,60 @@ body.plochy .q-zem-paprsky { display: none !important; }
   line-height: var(--t6-lh);
   color: var(--ink-3);
 }
+/* Pás sloupků je STUDNA: zvuk se do desky ryje, nestojí na ní.
+   Naměřeno s vrypem první vlny 1,028 ve Dni a 1,000 v Noci (Zápis,
+   telefon i stůl), tedy v Noci nebyl vidět vůbec. */
+/* PÁS SLOUPKŮ JE STUDNA VYŘÍZNUTÁ DO VLASTNÍHO PLÁTU.
+
+   STUDNA SE NA ZEMI NEKRESLÍ (etalon.css, oddíl STUDNA): vršek studny
+   má jas 0,656 a zem 0,714, tedy 1,08:1, a přesně to sonda naměřila,
+   dokud pás ležel na zemi holý: 1,028 ve Dni a 1,000 v Noci (Zápis,
+   telefon 402 i stůl 1440). Pás na Zápisu žádnou kartu nad sebou nemá
+   (ověřeno v 10-zapis.html: mezi .stage a pásem není .q-karta ani
+   .papir), takže si plát musí přinést sám.
+
+   DVĚ VRSTVY V JEDNOM PRVKU. Tělo pásu je PLÁT (--sk-plocha, --sk-1)
+   a okno se do něj vyřízne pseudoprvkem ::before (--sk-studna,
+   --sk-v). Jsou to dvě úrovně materiálu, ne dva stíny navíc: oba
+   recepty stojí na žebříku a oba mají !important na selektoru
+   body.plochy (váha 0,2,1) proti pravidlu ".plochy * { box-shadow:
+   none !important }" v pohyb.css:1421.
+
+   VÝŠKA SE NEMĚNÍ O BOD. Pás má height 44 a box-sizing: border-box
+   (etalon.css:1722), takže odsazení 6 na 8 ubere sloupkům výšku
+   (44 na 32), ne desce; sousedé se nepřeskládají.
+
+   RÁDIUSY jsou soustředné (vkus V2): vnější --r-m (12) mínus svislé
+   odsazení 6 dá 6, což se zaokrouhlí na --r-s (8) jen o dva body výš,
+   a nikdy ne na rádius rodiče.
+
+   SLOUPKY MUSÍ ZŮSTAT NAD OKNEM. ::before je absolutně umístěný, tedy
+   se kreslí ve vrstvě umístěných potomků; sloupky mají transform
+   (scaleY), takže se kreslí v téže vrstvě, ale POZDĚJI v pořadí
+   stromu, tedy nad ním. Kdyby transform ztratily, propadly by se pod
+   okno; proto z nich nesmí zmizet. */
 body.plochy .q-hlas {
-  padding: 0 var(--u);
+  position: relative;
+  padding: 6px var(--u);
   border-radius: var(--r-m);
-  background-image: var(--sk-vryp-plocha);
-  box-shadow: var(--sk-v) !important;
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
 }
+body.plochy .q-hlas::before {
+  content: "";
+  position: absolute;
+  inset: 6px var(--u);
+  border-radius: var(--r-s);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
+  box-shadow: var(--sk-v) !important;
+  pointer-events: none;
+}
+/* Sloupek na dně studny, ne na plátu: --sk-hrana (0,5 břidlice ve
+   Dni) na dně #e0e4ec drží 3,20:1, tedy nad laťkou 3:1 pro netextovou
+   kresbu (WCAG 1.4.11); na plátu #fcfdff by měl 4,0:1 a byl by
+   zbytečně tvrdý. */
 body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
 
 /* ============================================================
@@ -18753,6 +19381,44 @@ body.plochy .stats .stat::before {
    ============================================================ */
 body.plochy::after { display: none; }
 
+/* TOHLE PRAVIDLO ZŮSTÁVÁ TAK ŠIROKÉ, JAK JE, A JE TO ROZHODNUTÍ
+   Z MĚŘENÍ, NE SETRVAČNOST (vlna HLOUBKA, dráha pohybu).
+
+   Otázka zněla: kůže Surface má nově pět úrovní povrchu (zem, plát,
+   list, studna, klávesa), každou s vlastním receptem stínu. Nemá se
+   tedy hvězdička zúžit, aby si úrovně kreslily stín samy a bez
+   !important?
+
+   NAMĚŘENO 2. září na zdrojích: pod selektorem obsahujícím "plochy"
+   stojí 132 deklarací box-shadow s !important, rozdělených takto:
+     44 etalon.css      38 kokonut.css     18 knihovna.css
+     13 grafy.css        9 app.css          7 pohyb.css
+      1 povel.css        1 screens/31-ukony.html
+      1 screens/02-nabidka.html
+   Všech 132 nese !important PRÁVĚ KVŮLI téhle hvězdičce a všech 132 by
+   se muselo přepsat naráz, v devíti souborech, které vlastní devět
+   různých drah. To není zúžení, to je přestavba.
+
+   Zúžit ji na "co není body.plochy" taky nejde: skoro celá appka je
+   psaná bez předpony (.q-karta, .row, .well) a stíny skla jsou napsané
+   právě tam. Kdyby hvězdička přestala platit na nepředponovaná
+   pravidla, rozsvítily by se v kůži Surface VŠECHNY stíny skla, tedy
+   --e-1 az --e-24 na kartách, papírech, tlačítkách a lištách, a to pod
+   stíny žebříku, které tam už jsou. Sonda přes celou appku (402 na 874,
+   34 pohledů) našla v kůži Surface 148 druhů prvků, které mají v
+   transition-property box-shadow a nějaký stín doopravdy kreslí; každý
+   z nich je jeden takový kandidát na dvojitý stín.
+
+   Zůstává tedy hvězdička a s ní smlouva: každý box-shadow v kůži
+   Surface stojí s !important pod selektorem, který začíná body.plochy
+   (docs, material.md, oddíl 3, bod 2). Platí i pro ::before a ::after,
+   proto jsou v selektoru všechny tři.
+
+   CO Z TOHO PLYNE PRO POHYB. Stín se v téhle kůži nedá plynule
+   přecházet, ani kdyby se chtělo: cílový i výchozí stav jsou obě
+   deklarace s !important a mezi nimi prohlížeč interpoluje, ale vkus
+   P2 to zakazuje. Hloubka se proto dělá posunem a krytím vrstvy, viz
+   oddíl PROPADNUTÍ KLÁVESY DO PLÁTU níž. */
 .plochy *,
 .plochy *::before,
 .plochy *::after {
@@ -20181,7 +20847,19 @@ body.plochy.plochy .q-klavesa {
               color var(--t-stav, 0.15s) var(--ease-out, ease),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
               filter var(--t-stav, 0.15s) var(--ease-out, ease),
-              transform var(--t-pruzina-karta) var(--pruzina-karta);
+              transform var(--t-pruzina-karta) var(--pruzina-karta),
+              /* TRANSLATE PŘIBYLO 2. ZÁŘÍ (vlna HLOUBKA) kvůli zvednutí
+                 klávesy při najetí níž. Nejde přes transform schválně:
+                 transform na týchž prvcích drží stisk (translateY(1px))
+                 a u plováku i posazení v rohu, a jeden zápis by druhý
+                 přepsal. Vlastnost translate se s transformem SKLÁDÁ
+                 (pořadí translate, rotate, scale, transform), tak to
+                 řeší i medailon v oddílu níž a držení se scale.
+                 Zvednutí je stav, který se rozsvítí, tak jede za
+                 --t-stav 150 ms; návrat po odjetí ukazovátka vede
+                 pružina karty 270 ms, tedy pomaleji než nájezd
+                 (vkus P4). Doba se přepisuje v pravidle :hover. */
+              translate var(--t-pruzina-karta) var(--pruzina-karta);
 }
 /* 2. září, opravář, tři věci na tomhle zápisu:
 
@@ -20215,6 +20893,113 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
+}
+
+/* ----- PROPADNUTÍ KLÁVESY DO PLÁTU (vlna HLOUBKA, 2. září) -----
+
+   NÁLEZ. Kůže Surface má pět úrovní povrchu (zem, plát, list, studna,
+   klávesa; docs, material.md, oddíl 1) a klávesa má v klidu --sk-2
+   a ve stisku --sk-s, tedy o úroveň níž. Jenže to přepnutí bylo
+   napsané jen na :active a .je-stisk (knihovna.css:3347), a to je
+   myš a galerie. Prst dostane od delegace v pohyb.js třídu .stisk,
+   a ta ve výčtu nebyla.
+
+   NAMĚŘENO PŘED OPRAVOU sondou v Playwrightu, sestavená appka,
+   file://index.html, 402 na 874, body.plochy skin-den, třída .stisk
+   nasazená skutečnou událostí pointerdown a odečtená po 420 ms:
+     obrazovka Nastavení, .q-btn.plny
+       klid  transform none,                stín rgba(17,24,39,0.14) 0 1px 1px ... (--sk-2)
+       stisk transform matrix(1,0,0,1,0,1), stín TÝŽ --sk-2
+     obrazovka Kasa, .q-btn.tichy  totéž, stín --sk-2 v obou stavech
+     obrazovka Kasa, .q-segment    stisk scale 0,97, stín --sk-2 v obou stavech
+   Pro srovnání medailon, který přepnutí úrovně měl už dřív
+   (etalon.css): stisk rgba(17,24,39,0.24) 0 2px 5px inset, tedy --sk-s.
+   Tlačítko se tedy pod prstem jen posunulo o bod dolů a zůstalo
+   vystouplé, což je přesně to, co skeuomorfismus dělat nemá: klávesa
+   se má zabořit.
+
+   ČÍM SE TO OPRAVUJE. Posunem a přepnutím úrovně, NE animací stínu.
+   Stín se v téhle kůži nepřechází (vkus P2, material.md 3.5) a
+   z výčtu přechodů výš je box-shadow schválně pryč, takže se úroveň
+   vymění SKOKEM v témže snímku, kdy vyjede posun. Recept je --sk-s ze
+   žebříku, žádný nový: brána preview/elevace.js má strop 2 recepty
+   mimo žebřík a stojí na 1, tenhle zápis do toho čísla nevstupuje.
+   Podle smlouvy stojí s !important a pod selektorem, který začíná
+   body.plochy (material.md 3.2), protože jinak by ho smazala
+   hvězdička v oddílu PLOCHÝ REŽIM výš.
+
+   PROČ TO NENÍ VRSTVA S KRYTÍM. Zvednutí karty se o vrstvu opírá
+   (--sk-zvednuti níž) a mělo by to jít i tady, jenže ne na těchhle
+   čtyřech rodinách: .q-btn.plny má ::before obsazený stavovou vrstvou
+   krytí (knihovna.css:423), .q-btn.kruh a .q-fab mají ::after
+   (knihovna.css:549), a plné tlačítko má overflow hidden, takže by mu
+   vrstva ležela pod hranou. Krytí vrstvy nese v téhle rodině stavovou
+   tmu (0,16 při stisku, MUI activatedOpacity) a hloubku nese posun
+   a úroveň. Vrstva s krytím je v tomhle souboru u karty a u svitu
+   akcentu, kde je pseudoprvek volný.
+
+   POSUN ZŮSTÁVÁ JEDEN BOD, a je to měřené rozhodnutí, ne opatrnost.
+   Recept --sk-s je JEN vnitřní (tři vrstvy inset, žádný vrh), takže
+   ve chvíli stisku zmizí celý vnější vrh --sk-2, tedy 0 9px 16px -8px
+   a dvě vrstvy nad ním. Předmět tím opticky sedne o víc, než o kolik
+   se doopravdy hnul; dva body posunu by k tomu nechaly pod tlačítkem
+   díru, jak píše knihovna.css u vlastního zápisu stisku. Doba je
+   --t-stisk 80 ms na --press, návrat pružina karty 270 ms z pravidla
+   výš, tedy návrat pomalejší než stisk (vkus P4) a obojí hluboko pod
+   stropem 0,45 s.
+
+   .je-stisk je ve výčtu taky: je to táž věc naslepo, kterou nasazuje
+   galerie a knihovna, a bez ní by se ve vzorníku klávesa chovala
+   jinak než v appce. Hodnoty jsou doslova tytéž jako
+   v knihovna.css:3347, takže se nic nového nezavádí, jen se to samé
+   dostane i na třídu, kterou nasazuje prst. */
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+
+/* ZVEDNUTÍ OVLADAČE PŘI NAJETÍ (Kokonut UI, card hover: prvek jde
+   nahoru a stín o stupeň výš; vkus H1). Ovladač se zvedne o jeden
+   bod, ne o dva jako karta: karta je 100 az 200 bodů vysoká deska,
+   klávesa má 44 bodů (--dotyk) a dva body by na ní byly čtyři a půl
+   procenta výšky, tedy poskočení. Stín se nepřidává (P2 a smlouva
+   materiálu), zvedá se jen předmět; vrh --sk-2 pod ním zůstává, takže
+   mezera mezi klávesou a plátem povyroste sama.
+
+   BRÁNA (hover: hover) and (pointer: fine) je povinná: na dotykovém
+   displeji prohlížeč :hover po zvednutí prstu drží a klávesa by
+   zůstala viset nadzvednutá napořád (měří to zkouška "po ťuknutí
+   nezůstává přilepené zvýraznění" v preview/projdi.js).
+
+   :not(.stisk, :active) je totéž, co u řádku výš: kdyby prst
+   a ukazovátko ležely na téže klávese, tahalo by najetí proti ruce.
+   Vypnuté tlačítko se nezvedá, na nefunkční věc se neukazuje. */
+@media (hover: hover) and (pointer: fine) {
+  /* VÝČET SE OPISUJE CELÝ, NEPŘEPISUJE SE JEN DOBA. Holé
+     "transition-duration: 0.15s" by srazilo na 150 ms i barvu, tuš,
+     rám a filtr z klidového pravidla výš, protože jedna hodnota platí
+     pro celý seznam. Je to tentýž důvod, jaký má oddíl NAJETÍ NA VŠEM
+     KLIKATELNÉM výš u .volic .seg, jen obráceně: tam se opisoval výčet
+     vlastností, tady výčet dob. Mění se jediná položka, translate
+     ze 270 na 150 ms.
+
+     .q-klavesa VE VÝČTU NENÍ, ačkoliv ve stisku výš je. Je to <kbd>,
+     tedy nápověda "zmáčkni A", ne ovladač: naměřeno sondou na
+     sestavené appce, obrazovky Nastavení a Kasa, kůže plochy,
+     402 na 874, delegace v pohyb.js jí třídu .stisk nenasadila ani
+     jednou (.q-klavesa .stisk nasazen: false, .q-btn.plny true).
+     Na věc, která se nedá zmáčknout, se neukazuje (vkus H1). Ve
+     stisku zůstává kvůli vzorníku, kde ji galerie mačká naslepo
+     třídou .je-stisk, a kvůli shodě s knihovna.css:3347. */
+  body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"]) {
+    translate: 0 -1px;
+    transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
+                color var(--t-stav, 0.15s) var(--ease-out, ease),
+                border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+                filter var(--t-stav, 0.15s) var(--ease-out, ease),
+                transform var(--t-pruzina-karta) var(--pruzina-karta),
+                translate var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
 }
 /* Karta a hláška s úkonem jdou pod prstem o bod dolů (pravidla výš
    v oddílech Karta a Hláška); tady jen pojistka, aby najetí na stole
@@ -20312,12 +21097,28 @@ body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active)
    ty = -31, stisk ty = -29. Na stole (1440) kotouč v liště není
    vykreslený (0 boxů na .medallion), takže najetí platí jen tam, kde
    je lišta pás a ukazovátko jemné, tedy telefon s myší a úzké okno. */
+/* BOX-SHADOW ODEŠEL Z VÝČTU 2. ZÁŘÍ (vlna HLOUBKA). Odstavec výš to
+   sám přiznával jako kompromis ("Tak aspoň doba"), jenže smlouva
+   materiálu je od téhle vlny tvrdá: v kůži Surface se stín nepřechází
+   vůbec (material.md, oddíl 3, bod 5; vkus P2). Naměřeno před opravou
+   na sestavené appce, 402 na 874, kůže plochy, obrazovka Nastavení:
+   .medallion transition-property "box-shadow, transform, translate,
+   scale, background-color", tedy 80 ms přelévání stínu ze --sk-2 na
+   --sk-s. Po opravě se úroveň přepne skokem v témže snímku, kdy začne
+   posun, tedy přesně to, co dělá skutečná klávesa: zaboří se naráz.
+   Zbytek výčtu se nemění, jen se o položku zkrátil.
+
+   PROČ SE MEDAILONU NEDÁ MÍSTO TOHO PODLOŽIT VRSTVA. ::before nese
+   prstenec držení (oddíl DRŽENÍ výš) a ::after prstenec nahrávání,
+   oba obsazené; kotouč navíc nemá overflow, takže by vrstva ležela
+   přes kresbu ciferníku. Skokový přepis je tady lepší než třetí
+   pseudoprvek, který by nebylo kam dát. */
 body.plochy .medallion {
-  transition-property: box-shadow, transform, translate, scale, background-color;
+  transition-property: transform, translate, scale, background-color;
   transition-duration:
-    var(--t-stisk, 0.08s), var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+    var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
   transition-timing-function:
-    var(--press), var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+    var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
 }
 body.plochy .medallion:is(.stisk, :active) {
   transition-duration: var(--t-stisk, 0.08s);
@@ -20326,6 +21127,75 @@ body.plochy .medallion:is(.stisk, :active) {
 @media (hover: hover) and (pointer: fine) {
   body.plochy .medallion:hover:not(.stisk) { translate: 0 -1px; }
   body.plochy .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
+}
+
+/* ----- SETRVAČNOST LISTU NA PLÁTU (vlna HLOUBKA, 2. září) -----
+
+   LIST je v téhle kůži lehká plocha LEŽÍCÍ na plátu (material.md,
+   oddíl 1: řádek, položka, buňka, bez vlastního stínu). Ležící věc se
+   při rozjezdu opozdí. Vlek počítá pohyb.js z rychlosti rolování
+   a zapisuje ho do --sk-vlek na plochu; tady se jen roznáší na řádky
+   a srovnává pružinou karty (270 ms, překmit 4,5 %), tedy touž, kterou
+   dosedá karta a řádek po zvednutí prstu. Nová doba ani nová křivka
+   nevzniká.
+
+   TŘÍDA .vlecen JE PODMÍNKA, NE OZDOBA. Bez ní by translate leželo na
+   řádcích i v klidu, a translate s jakoukoli hodnotou (i "0 0px")
+   zakládá pro potomky obsahovací blok; bublina grafu a nabídka
+   s position: fixed uvnitř řádku by se od něj odpíchly špatně. Třídu
+   nasazuje a po 320 ms sundává pohyb.js, brány si ji ruší přes
+   dojedVse().
+
+   :not(.ceka) je nutné: řádek čekající pod ohybem stojí o 9 bodů níž
+   právě přes translate (oddíl DĚTI U BLOKU PLOCHY výš, váha 0,2,0)
+   a tenhle zápis má 0,4,0, takže by mu čekání zrušil a řádek by
+   naskočil na místo bez příchodu.
+
+   POUZE V KŮŽI SURFACE. Sklo nemá plát ani list, má jednu skleněnou
+   desku, a vlek by na ní neměl co po čem klouzat; navíc se sklo v téhle
+   vlně nesmí změnit ani o bod. */
+body.plochy .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) {
+  translate: 0 var(--sk-vlek, 0px);
+  transition: translate var(--t-pruzina-karta) var(--pruzina-karta);
+}
+
+/* ----- ÚKLID PO SOBĚ: BOX-SHADOW VEN Z PŘECHODŮ, KTERÉ PÍŠE TENHLE
+   SOUBOR, A TO JEN V KŮŽI SURFACE (vlna HLOUBKA, 2. září) -----
+
+   Čtyři zápisy výš v souboru vedou box-shadow v přechodu a platí v OBOU
+   kůžích: .knob (spolu s medailonem, oddíl PRUŽINY), .groove
+   (--t-pole 200 ms), .chk .box (200 ms, --snap) a .q-jezdec-hlava
+   (--t-stav 150 ms). Ve skle mají všechny čtyři důvod: prohloubení
+   drážky při zaostření, rámeček zaškrtnutí, prstenec kolem hlavy
+   jezdce z MUI Slideru. V kůži Surface ho nemají ani jeden, a je to
+   měřitelné: cílové stavy (.groove:focus-within inset 0 0 0 1px
+   --ink-2, .psaci:focus 0 1px 0 --ink, .q-jezdec:hover .q-jezdec-hlava
+   0 0 0 8px akcent) jsou psané BEZ !important, takže je v téhle kůži
+   smaže hvězdička z oddílu PLOCHÝ REŽIM výš dřív, než se stihnou
+   přelít. Přechod tam tedy jede naprázdno a jediné, co dělá, je, že
+   drží box-shadow ve výčtu, který smlouva materiálu zakazuje
+   (material.md 3.5, vkus P2).
+
+   ZÚŽENÍ JE NA body.plochy, ABY SE SKLA NEDOTKLO ANI O BOD. Váha je
+   0,2,0 az 0,3,0 s prvkem navíc proti původním 0,1,0 az 0,2,0 a
+   pravidlo stojí v souboru později, takže vyhraje obojím. Sklo si
+   svoje čtyři výčty nechává doslova, jak byly.
+
+   .psaci ve výčtu není: nese border-color a box-shadow a v kůži
+   Surface se pole kreslí studnou (--sk-v s !important), takže by šlo
+   o totéž. Zůstává, protože border-color v tom výčtu doopravdy pracuje
+   a rozepisovat kvůli jedné mrtvé položce celý zápis by přidalo
+   pravidlo, které nic nezmění na obraze. Kdo pole v Surface překreslí,
+   ať si ho vezme s sebou. */
+body.plochy .knob {
+  transition-property: transform, scale;
+  transition-duration: var(--t-navrat, 0.24s), var(--t-pruzina-drzeni);
+  transition-timing-function: var(--ease), var(--pruzina-drzeni);
+}
+body.plochy .groove { transition-property: none; }
+body.plochy .chk .box { transition: background 0.2s var(--snap); }
+body.plochy .q-jezdec-hlava {
+  transition: transform var(--t-stav, 0.15s) var(--ease-out, ease);
 }
 
 /* ----- Aktivní položka boku: tichý tón a svit akcentu (bklit) -----
@@ -20375,10 +21245,17 @@ body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stis
 /* Transform ve výčtu od 2. září: najetí segmentu (oddíl NAJETÍ NA VŠEM
    KLIKATELNÉM výš) jde o bod nahoru a zpět pružinou karty i v kůži;
    barva dál mimo výčet, důvod výš platí. */
+/* Box-shadow z výčtu odešel 2. září ze stejného důvodu jako
+   u medailonu výš: v kůži Surface se stín nepřechází (vkus P2,
+   material.md 3.5). Bylo to 50 ms, tedy tři snímky, a segment stín
+   v téhle kůži stejně mění jen skokem: jezdec drážky nese --sk-2
+   s !important a drážka --sk-v s !important, mezi dvěma !important
+   se nic nepřelévá tak, aby to k něčemu bylo. Filtr a posun zůstávají
+   beze změny, doby taky. */
 body.plochy .volic .seg {
-  transition-property: box-shadow, filter, transform;
-  transition-duration: 50ms, 50ms, var(--t-pruzina-karta);
-  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease), var(--pruzina-karta);
+  transition-property: filter, transform;
+  transition-duration: 50ms, var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-out, ease), var(--pruzina-karta);
 }
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
@@ -20906,6 +21783,22 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      4,5:1 a to měří preview/check.js. */
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
 
+  /* MŘÍŽKA PŘÍSPĚVKŮ DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): blok [data-p="rok"] 370 na 198 bodů měl
+     pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000, tedy celý
+     rok příspěvků ležel holý na zemi. Smlouva materiálu to jmenuje
+     přímo: "Grafy, které nemají obal .graf (mřížka příspěvků na Home,
+     kolotoč), potřebují nejdřív plát, jinak nemají do čeho být
+     zapuštěné." Plát je krok jedna, studnu pod kresbu sází dráha grafů.
+
+     Odsazení 12 bodů: text i mřížka začínaly na hraně bloku (změřeno
+     vlevo 0 bodů), a oblouk --r-l 16 z .sk-plat by roh popisku uřízl.
+     Táž dávka, jakou si v Surface vzala statistika (etalon.css, oddíl
+     STATISTIKA DOSTÁVÁ PLÁT). Za body.plochy, takže sklo se nehne. */
+  body.plochy .s-prehled .sk-plat { padding: 12px; }
+
 </style>
 <div class="phone">
   <div class="screen s-prehled">
@@ -21051,7 +21944,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
            Celý blok je schovaný, dokud snímek není. Prázdná mřížka by
            tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
-      <div data-p="rok" hidden>
+      <div class="sk-plat" data-p="rok" hidden>
         <div class="hstack mt3 between">
           <span class="lbl">Contributions this year</span>
           <span class="lbl cislo" data-p="rokCelkem">0</span>
@@ -23877,6 +24770,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): trychtýř fází v boku By phase (370 na 168 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-zakazky .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -24116,7 +25026,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              shoda.js měří buňku).
              data-data je návrhová pravda pro galerii: v appce ji přepíše
              O.zakazky v moduly/10-cas.js z živých dat. -->
-        <div data-p="jbFaze" data-kresba="trychtyr" data-volby='{"jednotka":"jobs"}'
+        <div class="sk-plat" data-p="jbFaze" data-kresba="trychtyr" data-volby='{"jednotka":"jobs"}'
              data-data='[{"jmeno":"Inquiry","hodnota":3},{"jmeno":"Call","hodnota":2},{"jmeno":"Proposal","hodnota":2},{"jmeno":"Deposit","hodnota":1},{"jmeno":"Build","hodnota":1},{"jmeno":"Handover","hodnota":1}]'></div>
       </div>
 
@@ -26300,6 +27210,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     stroke: var(--ink-3); stroke-width: 1.5; fill: none;
     stroke-linecap: round; stroke-linejoin: round;
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): prstenec fází pod grafem v ČELE (370 na 128 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-vyhled .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-vyhled" data-slot="vyhled">
@@ -26438,7 +27365,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              240 na 96 bodů z data-sirka, tedy stejně na telefonu i na
              stole. Vážená čísla zůstávají v seznamu pod ním: trychtýř
              je tvar, seznam jsou hodnoty. -->
-        <div class="center mt2" data-p="faze" data-sirka="240" data-vyska="96"></div>
+        <div class="center mt2 sk-plat" data-p="faze" data-sirka="240" data-vyska="96"></div>
 
         <div class="q-seznam" data-p="pipeline">
           <button class="q-polozka klik" data-go="zakazka" data-id="z001">
@@ -29279,6 +30206,25 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-hledani .ikona.dvojice > .sipka { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .lupa { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .sipka { opacity: 1; transform: none; color: var(--akcent); }
+
+  /* VĚTA V BOKU DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok Where it looks měřil 370 na 79 bodů
+     s pozadím rgba(0, 0, 0, 0), stínem none a bez jediného natřeného
+     potomka, tedy poměr hrany 1,000. Sousední bok In the data přitom
+     plochu má, protože si ji nese seznam sám. Dva boky vedle sebe,
+     jeden na desce a druhý propadlý do země, čtou jako chyba.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK. Bok je dráha rozvržení bez vlastní
+     plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA: "plochu nesou až
+     seznamy a karty v ní"), popisek oddílu zůstává nad deskou na zemi
+     jako u ostatních boků.
+
+     Odsazení 12 bodů: text .pod začínal na hraně (změřeno vlevo 0
+     i vpravo 0) a oblouk --r-l 16 by první řádek uřízl. Táž dávka jako
+     u statistiky v etalonu. Za body.plochy, sklo se nehne. */
+  body.plochy .s-hledani .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -29437,7 +30383,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
       <div class="deska-bok mt3">
         <span class="lbl">Where it looks</span>
-        <div class="pod mt1">Jobs, clients, notes, decisions and proposals.</div>
+        <div class="pod mt1 sk-plat">Jobs, clients, notes, decisions and proposals.</div>
       </div>
 
     </div>
@@ -29872,6 +30818,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     text-transform: uppercase;
     color: var(--ink-3);
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): rozptyl v boku Totals, book (370 na 118 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-klienti .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -30180,7 +31143,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              kresba na telefonu i na stole na bod stejná. Popisky
              svislé osy mají 9 bodů; je to táž výjimka jako u mřížky
              příspěvků a stojí i s naměřeným kontrastem v grafy.css. -->
-        <div data-p="clSoucty" data-kresba="rozptyl"
+        <div class="sk-plat" data-p="clSoucty" data-kresba="rozptyl"
              data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid"}'
              data-data='[{"x":210,"y":120000,"r":6,"id":"k4","nadpis":"Client D"},{"x":92,"y":30000,"r":5,"id":"k1","nadpis":"Client A"},{"x":14,"y":0,"r":4,"id":"k5","nadpis":"Client E"}]'></div>
       </div>
@@ -30466,6 +31429,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): pavučina v boku Profile, shape (370 na 120 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-klient .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -30686,7 +31666,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              řádky: kdyby zmizely docela, zapsaná poznámka by se
              v appce nekreslila nikde (to byl původní důvod tohohle
              boku). Kresba 120 na 120 jde z tokenů, ne z obalu. -->
-        <div data-p="clProfil" data-kresba="pavucina" data-sirka="240" data-vyska="120"
+        <div class="sk-plat" data-p="clProfil" data-kresba="pavucina" data-sirka="240" data-vyska="120"
              data-data='{"osy":["Revenue","On time","Jobs","Age","Warmth"],"rady":[{"jmeno":"This client","hodnoty":[25,100,33,4,100]}]}'></div>
         <div class="list tight mt2" data-p="clNote">
           <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>
@@ -33359,6 +34339,20 @@ dsak.tech</textarea>
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-auto .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -33445,7 +34439,7 @@ dsak.tech</textarea>
 
       <!-- Bez spojení. Táž kresba zásuvky jako u Leads a Sends, protože
            je to týž stav a dvě kresby pro jednu věc by lhaly. -->
-      <div class="prazdno" data-p="autPrazdno" hidden>
+      <div class="prazdno sk-plat" data-p="autPrazdno" hidden>
         <pre class="ascii mt2" aria-hidden="true"> _____
 |     |
 | o o |
@@ -34088,6 +35082,20 @@ dsak.tech</textarea>
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-leads .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -34133,7 +35141,7 @@ dsak.tech</textarea>
       <!-- Bez spojení. Kresba zásuvky a věta, která říká, kam jít;
           tlačítko vede do Settings a modul ho schová ve stavu, kdy už
           je připojeno a fronta je prostě prázdná. -->
-      <div class="prazdno" data-p="prazdno">
+      <div class="prazdno sk-plat" data-p="prazdno">
         <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
              Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
              a mezera, žádná tuš navíc (etalon.css, .ascii). -->
@@ -34337,6 +35345,20 @@ dsak.tech</textarea>
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-sends .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -34405,7 +35427,7 @@ dsak.tech</textarea>
 
       <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
           tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
-      <div class="prazdno" data-p="prazdno" hidden>
+      <div class="prazdno sk-plat" data-p="prazdno" hidden>
         <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |
@@ -34684,6 +35706,20 @@ dsak.tech</textarea>
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-accounts .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -34764,7 +35800,7 @@ dsak.tech</textarea>
            hledá cizí schránky, tedy cizí projekt, a musí vědět, kde se
            ta dvě políčka berou. Odkaz vede na jejich README, ne do
            jejich appky: bez spojení by odkaz do /app vedl nikam. -->
-      <div class="prazdno" data-p="accPrazdno" hidden>
+      <div class="prazdno sk-plat" data-p="accPrazdno" hidden>
         <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
              Znaky jen _ | o a mezera, žádná tuš navíc (etalon.css,
              .ascii). -->
@@ -35054,6 +36090,20 @@ dsak.tech</textarea>
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-replies .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -35109,7 +36159,7 @@ dsak.tech</textarea>
 
       <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
            tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
-      <div class="prazdno" data-p="prazdno" hidden>
+      <div class="prazdno sk-plat" data-p="prazdno" hidden>
         <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |
@@ -35463,6 +36513,15 @@ dsak.tech</textarea>
     padding: 0;
     border: 0;
   }
+
+  /* PLÁT FRAGMENTU POTŘEBUJE ODSAZENÍ. Prázdný stav boku Shared, from
+     GitHub dostává v kůži Surface .sk-plat (viz 70-board.js, funkce
+     spolecne). Text v něm začínal na hraně (změřeno na 402: vlevo 0
+     a vpravo 0 bodů proti rámečku boku), takže by ho oblouk --r-l 16
+     v prvním řádku uřízl. Dvanáct bodů je táž dávka, jakou si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
+     Za body.plochy, tedy ve skle se nezmění nic. */
+  body.plochy .s-board .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-board">
@@ -37404,6 +38463,20 @@ INVOICES ISSUED
   @container deska (min-width: 858px) {
     body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
   }
+
+  /* MŮJ ROK DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
+     stín none, žádný natřený potomek, tedy hero i celá mřížka roku
+     ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
+     přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
+     do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
+
+     Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
+     (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
+     dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+  body.plochy .s-github .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -37439,7 +38512,7 @@ INVOICES ISSUED
            obrazovka otevírá. Hero týmu níž se proto zmenší na .hero.sm,
            jakmile je tenhle blok vidět.
            ============================================================ -->
-      <div class="mt3" data-p="mujRok" hidden>
+      <div class="mt3 sk-plat" data-p="mujRok" hidden>
 
         <div class="hstack">
           <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
@@ -37750,7 +38823,7 @@ INVOICES ISSUED
              počty. Souhra jde oběma směry (najetí na díl zvýrazní kus
              legendy a naopak). U jediného jazyka je to plný kruh bez
              informace a nekreslí se vůbec. -->
-        <div class="mt2" data-p="rokJazykyPrstenec"></div>
+        <div class="mt2 sk-plat" data-p="rokJazykyPrstenec"></div>
         <div class="list tight mt1" data-p="rokJazyky"></div>
       </div>
 
@@ -38087,6 +39160,22 @@ INVOICES ISSUED
     border-radius: 50%;
     background: var(--ink);
   }
+
+  /* VĚTA V BOKU DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok What leaves the device 370 na 114
+     bodů, pozadí rgba(0, 0, 0, 0), stín none, žádný natřený potomek,
+     poměr hrany 1,000. Bok Where the numbers land hned pod ním plochu
+     má, protože v něm stojí seznam. Slib o tom, co odchází z přístroje,
+     nemá být ten jediný text na obrazovce bez desky pod sebou.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK: bok je dráha rozvržení bez vlastní
+     plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA), popisek zůstává
+     nad deskou. Odsazení 12 bodů, text začínal na hraně (změřeno
+     vlevo 0 i vpravo 0), oblouk --r-l 16 by ho uřízl. Za body.plochy,
+     sklo se nehne. */
+  body.plochy .s-pripojeni .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -38345,7 +39434,7 @@ INVOICES ISSUED
            přitom pořád: import se pouští znovu a znovu. -->
       <div class="deska-bok mt4">
         <span class="lbl">What leaves the device</span>
-        <div class="pod mt1">The year grid of your contributions, the
+        <div class="pod mt1 sk-plat">The year grid of your contributions, the
           repositories and your commits. Not commit contents, not diffs,
           not issue texts, not anyone else's personal data.</div>
       </div>
@@ -39486,6 +40575,20 @@ INVOICES ISSUED
      s roztažením 200 bodů v téže barvě a .screen si ho ořízne svým
      overflow: hidden. */
   .s-data .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
+
+  /* VĚTA POD NEVRATNÝM TLAČÍTKEM DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok Irreversible 370 na 174 bodů, pozadí
+     rgba(0, 0, 0, 0), stín none, poměr hrany 1,000. Věta říká, kam jít
+     místo nevratného tlačítka vedle, tedy je to ta důležitější polovina
+     bloku, a byla to jediná část obrazovky bez desky pod sebou.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK ANI TLAČÍTKO: bok je dráha rozvržení bez
+     vlastní plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA) a tlačítko
+     s obrysem je ovladač, ne deska. Odsazení 12 bodů, text začínal na
+     hraně (změřeno vlevo 0 i vpravo 0). Za body.plochy, sklo se nehne. */
+  body.plochy .s-data .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -39712,7 +40815,7 @@ INVOICES ISSUED
            kde se dá seknout. Kdo sem přijde uklidit, ať ví, kam jít,
            místo aby sáhl po nevratném tlačítku vedle. Text je statický,
            takže na kresliData v 50-system.js nesahá. -->
-      <div class="pod mt2">To remove single invoices instead of everything,
+      <div class="pod mt2 sk-plat">To remove single invoices instead of everything,
         pick them in All invoices on Cash. That deletes them in the
         database for the whole team too.</div>
 
@@ -40843,17 +41946,26 @@ INVOICES ISSUED
       <!-- Dvě ryté značky vedle sebe. Pod popiskem stojí to, co o cíli
            platí teď: jestli je přístroj přihlášený a kolik má appka
            obrazovek. Údaje píše 50-system.js do týchž data-p jako dřív. -->
+      <!-- KLÁVESA V KŮŽI SURFACE. NAMĚŘENO sondou drahy obrazovky
+           (402 na 874, body.plochy skin-den): obě značky měly pozadí
+           rgba(0, 0, 0, 0) a stín none, tedy dvě dlaždice bez hmoty na
+           zemi; celý blok .cesty 370 na 120 bodů měl poměr hrany 1,000.
+           Dlaždice je podle smlouvy materiálu KLÁVESA (--sk-klavesa
+           + --sk-2, ve stisku --sk-s), ne plát: je to cíl doteku, ne
+           deska s obsahem. Odsazení si značka nese sama (8 na 2 body
+           ve stylu výš), takže tu žádné nové pravidlo není. Sklo se
+           nehne, .sk-klavesa platí jen pod body.plochy. -->
       <div class="cesty deska-bok">
         <!-- Přihlášení k databázi. Je to jediné místo, po kterém z appky
              odejdou ven data, kdežto GitHub jen čte, takže tady zůstává
              cestou ven a Připojení sjelo do bloku. Stav píše 50-system.js
              z trezoru v ucet.js. -->
-        <button class="cesta" data-go="prihlaseni">
+        <button class="cesta sk-klavesa" data-go="prihlaseni">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
           <span class="lbl">Sign in</span>
           <span class="stav" data-p="ucetPod">not signed in</span>
         </button>
-        <button class="cesta" data-go="rejstrik">
+        <button class="cesta sk-klavesa" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
           <span class="lbl">Index</span>
           <span class="stav" data-p="rejstrikPod">22 screens</span>
@@ -41044,6 +42156,30 @@ INVOICES ISSUED
   /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
      nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
      sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
+
+  /* ODDÍL SOUKROMÍ JE V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     šest oddílů .mt4 leží holých na zemi, pozadí rgba(0, 0, 0, 0),
+     stín none, poměr hrany 1,000, dohromady 2 790 bodů výšky souvislé
+     prózy. Je to nejdelší text v appce a v Surface z něj byla jediná
+     šedá plocha bez hranice, kdežto bok In short vedle něj plochu má
+     (seznam si ji nese sám). To je přesně vada, kterou popsal David:
+     "část těch boxů není vizuálně viditelná".
+
+     Odsazení tady, a ne v etalonu, protože .sk-plat je holá pomocná
+     třída bez výplně (etalon.css, oddíl RODINA POVRCHŮ: rádius,
+     barva, obrázek, stín, nic víc). Text oddílu začíná na hraně
+     (změřeno: vlevo 0 a vpravo 0 bodů proti rámečku oddílu), takže by
+     ho oblouk --r-l 16 v prvním a posledním řádku uřízl; se dvanácti
+     body stojí uvnitř. Dvanáct, ne šestnáct: tutéž dávku si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT),
+     a čím širší okraj, tím užší sloupec textu na 402 (šířka oddílu je
+     370, dvakrát 12 z toho ubere 24 bodů, dvakrát 16 už 32).
+
+     Sklo se nehýbe: pravidlo stojí za body.plochy, takže .sk-plat
+     v Liquid Glass nemá ani výplň, ani odsazení. */
+  body.plochy .s-soukromi .sk-plat { padding: 12px; }
 </style>
 
 <style>
@@ -41149,7 +42285,11 @@ INVOICES ISSUED
       <!-- ============================================================
            CO ODCHÁZÍ VEN
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What leaves this device</span>
         <div class="txt odstavec mt2">Only after you sign in, and only to
           Supabase. Signing in takes an e-mail address (or a nickname) and
@@ -41183,7 +42323,11 @@ INVOICES ISSUED
            věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
            kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What stays on this device</span>
         <div class="txt odstavec mt2">No client, no job, no note and no
           amount. The records are not copied to the disk of this device at
@@ -41208,7 +42352,11 @@ INVOICES ISSUED
       <!-- ============================================================
            KAM APPKA VŮBEC MŮŽE SÁHNOUT
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">The three servers this app can reach</span>
         <div class="txt odstavec mt2">Supabase holds the account and the
           team's records. It is the only place the app writes to, and it
@@ -41232,7 +42380,11 @@ INVOICES ISSUED
       <!-- ============================================================
            MIKROFON
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">Microphone and dictation</span>
         <div class="txt odstavec mt2">Holding the medallion records a note.
           The microphone is used for two things while you hold it: the level
@@ -41249,7 +42401,11 @@ INVOICES ISSUED
       <!-- ============================================================
            JAK DLOUHO
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How long it is kept</span>
         <div class="txt odstavec mt2">The session lasts until you sign out
           or until the server refuses it. The short-lived half of it is
@@ -41268,7 +42424,11 @@ INVOICES ISSUED
       <!-- ============================================================
            SMAZÁNÍ
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How to have it deleted</span>
         <div class="txt odstavec mt2">Write to david@dsak.tech from the
           address the account uses and ask for it. Deleted are the account

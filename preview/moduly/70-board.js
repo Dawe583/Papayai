@@ -327,9 +327,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      ukazuje i tady: sloupec zůstává, nese jen větu místo řádků. */
   function spolecne() {
     var t = tymZvenku();
+    // Prázdný stav dostává v kůži Surface PLÁT (.sk-plat, jen pod
+    // body.plochy). NAMĚŘENO sondou drahy obrazovky (402 na 874
+    // i 1440 na 900, Den i Noc): bok [data-p="spolecne"] měl v tomhle
+    // stavu 370 na 136 bodů, pozadí rgba(0, 0, 0, 0), stín none a poměr
+    // hrany 1,000, kdežto tentýž bok s daty plochu má, protože v něm
+    // stojí .list. Prázdno se tím propadalo do země přesně tam, kde
+    // plné rozvržení desku ukazuje (vkus H4: prázdný stav vypadá jako
+    // součást rozvržení). Odsazení drží .s-board ve značkách obrazovky.
     if (!t) return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub</span>' +
-      '<p class="pod mt1">Not collected by the app. The workflow ' +
+      '<p class="pod mt1 sk-plat">Not collected by the app. The workflow ' +
       'that builds it runs outside the app.</p>';
     var radky = t.lide.map(function (c) {
       var clo = D.clovekPodleGh(c.gh);

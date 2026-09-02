@@ -193,6 +193,20 @@
      s roztažením 200 bodů v téže barvě a .screen si ho ořízne svým
      overflow: hidden. */
   .s-data .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
+
+  /* VĚTA POD NEVRATNÝM TLAČÍTKEM DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok Irreversible 370 na 174 bodů, pozadí
+     rgba(0, 0, 0, 0), stín none, poměr hrany 1,000. Věta říká, kam jít
+     místo nevratného tlačítka vedle, tedy je to ta důležitější polovina
+     bloku, a byla to jediná část obrazovky bez desky pod sebou.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK ANI TLAČÍTKO: bok je dráha rozvržení bez
+     vlastní plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA) a tlačítko
+     s obrysem je ovladač, ne deska. Odsazení 12 bodů, text začínal na
+     hraně (změřeno vlevo 0 i vpravo 0). Za body.plochy, sklo se nehne. */
+  body.plochy .s-data .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -419,7 +433,7 @@
            kde se dá seknout. Kdo sem přijde uklidit, ať ví, kam jít,
            místo aby sáhl po nevratném tlačítku vedle. Text je statický,
            takže na kresliData v 50-system.js nesahá. -->
-      <div class="pod mt2">To remove single invoices instead of everything,
+      <div class="pod mt2 sk-plat">To remove single invoices instead of everything,
         pick them in All invoices on Cash. That deletes them in the
         database for the whole team too.</div>
 

@@ -245,6 +245,23 @@
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): trychtýř fází v boku By phase (370 na 168 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-zakazky .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -484,7 +501,7 @@
              shoda.js měří buňku).
              data-data je návrhová pravda pro galerii: v appce ji přepíše
              O.zakazky v moduly/10-cas.js z živých dat. -->
-        <div data-p="jbFaze" data-kresba="trychtyr" data-volby='{"jednotka":"jobs"}'
+        <div class="sk-plat" data-p="jbFaze" data-kresba="trychtyr" data-volby='{"jednotka":"jobs"}'
              data-data='[{"jmeno":"Inquiry","hodnota":3},{"jmeno":"Call","hodnota":2},{"jmeno":"Proposal","hodnota":2},{"jmeno":"Deposit","hodnota":1},{"jmeno":"Build","hodnota":1},{"jmeno":"Handover","hodnota":1}]'></div>
       </div>
 

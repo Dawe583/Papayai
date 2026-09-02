@@ -133,6 +133,20 @@
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-replies .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -188,7 +202,7 @@
 
       <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
            tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
-      <div class="prazdno" data-p="prazdno" hidden>
+      <div class="prazdno sk-plat" data-p="prazdno" hidden>
         <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
 |     |
 | o o |

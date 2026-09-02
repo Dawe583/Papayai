@@ -169,6 +169,22 @@
     border-radius: 50%;
     background: var(--ink);
   }
+
+  /* VĚTA V BOKU DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): bok What leaves the device 370 na 114
+     bodů, pozadí rgba(0, 0, 0, 0), stín none, žádný natřený potomek,
+     poměr hrany 1,000. Bok Where the numbers land hned pod ním plochu
+     má, protože v něm stojí seznam. Slib o tom, co odchází z přístroje,
+     nemá být ten jediný text na obrazovce bez desky pod sebou.
+
+     PLÁT DOSTÁVÁ VĚTA, NE BOK: bok je dráha rozvržení bez vlastní
+     plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA), popisek zůstává
+     nad deskou. Odsazení 12 bodů, text začínal na hraně (změřeno
+     vlevo 0 i vpravo 0), oblouk --r-l 16 by ho uřízl. Za body.plochy,
+     sklo se nehne. */
+  body.plochy .s-pripojeni .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -427,7 +443,7 @@
            přitom pořád: import se pouští znovu a znovu. -->
       <div class="deska-bok mt4">
         <span class="lbl">What leaves the device</span>
-        <div class="pod mt1">The year grid of your contributions, the
+        <div class="pod mt1 sk-plat">The year grid of your contributions, the
           repositories and your commits. Not commit contents, not diffs,
           not issue texts, not anyone else's personal data.</div>
       </div>

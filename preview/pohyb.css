@@ -1415,6 +1415,44 @@ body.plochy .stats .stat::before {
    ============================================================ */
 body.plochy::after { display: none; }
 
+/* TOHLE PRAVIDLO ZŮSTÁVÁ TAK ŠIROKÉ, JAK JE, A JE TO ROZHODNUTÍ
+   Z MĚŘENÍ, NE SETRVAČNOST (vlna HLOUBKA, dráha pohybu).
+
+   Otázka zněla: kůže Surface má nově pět úrovní povrchu (zem, plát,
+   list, studna, klávesa), každou s vlastním receptem stínu. Nemá se
+   tedy hvězdička zúžit, aby si úrovně kreslily stín samy a bez
+   !important?
+
+   NAMĚŘENO 2. září na zdrojích: pod selektorem obsahujícím "plochy"
+   stojí 132 deklarací box-shadow s !important, rozdělených takto:
+     44 etalon.css      38 kokonut.css     18 knihovna.css
+     13 grafy.css        9 app.css          7 pohyb.css
+      1 povel.css        1 screens/31-ukony.html
+      1 screens/02-nabidka.html
+   Všech 132 nese !important PRÁVĚ KVŮLI téhle hvězdičce a všech 132 by
+   se muselo přepsat naráz, v devíti souborech, které vlastní devět
+   různých drah. To není zúžení, to je přestavba.
+
+   Zúžit ji na "co není body.plochy" taky nejde: skoro celá appka je
+   psaná bez předpony (.q-karta, .row, .well) a stíny skla jsou napsané
+   právě tam. Kdyby hvězdička přestala platit na nepředponovaná
+   pravidla, rozsvítily by se v kůži Surface VŠECHNY stíny skla, tedy
+   --e-1 az --e-24 na kartách, papírech, tlačítkách a lištách, a to pod
+   stíny žebříku, které tam už jsou. Sonda přes celou appku (402 na 874,
+   34 pohledů) našla v kůži Surface 148 druhů prvků, které mají v
+   transition-property box-shadow a nějaký stín doopravdy kreslí; každý
+   z nich je jeden takový kandidát na dvojitý stín.
+
+   Zůstává tedy hvězdička a s ní smlouva: každý box-shadow v kůži
+   Surface stojí s !important pod selektorem, který začíná body.plochy
+   (docs, material.md, oddíl 3, bod 2). Platí i pro ::before a ::after,
+   proto jsou v selektoru všechny tři.
+
+   CO Z TOHO PLYNE PRO POHYB. Stín se v téhle kůži nedá plynule
+   přecházet, ani kdyby se chtělo: cílový i výchozí stav jsou obě
+   deklarace s !important a mezi nimi prohlížeč interpoluje, ale vkus
+   P2 to zakazuje. Hloubka se proto dělá posunem a krytím vrstvy, viz
+   oddíl PROPADNUTÍ KLÁVESY DO PLÁTU níž. */
 .plochy *,
 .plochy *::before,
 .plochy *::after {
@@ -2843,7 +2881,19 @@ body.plochy.plochy .q-klavesa {
               color var(--t-stav, 0.15s) var(--ease-out, ease),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
               filter var(--t-stav, 0.15s) var(--ease-out, ease),
-              transform var(--t-pruzina-karta) var(--pruzina-karta);
+              transform var(--t-pruzina-karta) var(--pruzina-karta),
+              /* TRANSLATE PŘIBYLO 2. ZÁŘÍ (vlna HLOUBKA) kvůli zvednutí
+                 klávesy při najetí níž. Nejde přes transform schválně:
+                 transform na týchž prvcích drží stisk (translateY(1px))
+                 a u plováku i posazení v rohu, a jeden zápis by druhý
+                 přepsal. Vlastnost translate se s transformem SKLÁDÁ
+                 (pořadí translate, rotate, scale, transform), tak to
+                 řeší i medailon v oddílu níž a držení se scale.
+                 Zvednutí je stav, který se rozsvítí, tak jede za
+                 --t-stav 150 ms; návrat po odjetí ukazovátka vede
+                 pružina karty 270 ms, tedy pomaleji než nájezd
+                 (vkus P4). Doba se přepisuje v pravidle :hover. */
+              translate var(--t-pruzina-karta) var(--pruzina-karta);
 }
 /* 2. září, opravář, tři věci na tomhle zápisu:
 
@@ -2877,6 +2927,113 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
+}
+
+/* ----- PROPADNUTÍ KLÁVESY DO PLÁTU (vlna HLOUBKA, 2. září) -----
+
+   NÁLEZ. Kůže Surface má pět úrovní povrchu (zem, plát, list, studna,
+   klávesa; docs, material.md, oddíl 1) a klávesa má v klidu --sk-2
+   a ve stisku --sk-s, tedy o úroveň níž. Jenže to přepnutí bylo
+   napsané jen na :active a .je-stisk (knihovna.css:3347), a to je
+   myš a galerie. Prst dostane od delegace v pohyb.js třídu .stisk,
+   a ta ve výčtu nebyla.
+
+   NAMĚŘENO PŘED OPRAVOU sondou v Playwrightu, sestavená appka,
+   file://index.html, 402 na 874, body.plochy skin-den, třída .stisk
+   nasazená skutečnou událostí pointerdown a odečtená po 420 ms:
+     obrazovka Nastavení, .q-btn.plny
+       klid  transform none,                stín rgba(17,24,39,0.14) 0 1px 1px ... (--sk-2)
+       stisk transform matrix(1,0,0,1,0,1), stín TÝŽ --sk-2
+     obrazovka Kasa, .q-btn.tichy  totéž, stín --sk-2 v obou stavech
+     obrazovka Kasa, .q-segment    stisk scale 0,97, stín --sk-2 v obou stavech
+   Pro srovnání medailon, který přepnutí úrovně měl už dřív
+   (etalon.css): stisk rgba(17,24,39,0.24) 0 2px 5px inset, tedy --sk-s.
+   Tlačítko se tedy pod prstem jen posunulo o bod dolů a zůstalo
+   vystouplé, což je přesně to, co skeuomorfismus dělat nemá: klávesa
+   se má zabořit.
+
+   ČÍM SE TO OPRAVUJE. Posunem a přepnutím úrovně, NE animací stínu.
+   Stín se v téhle kůži nepřechází (vkus P2, material.md 3.5) a
+   z výčtu přechodů výš je box-shadow schválně pryč, takže se úroveň
+   vymění SKOKEM v témže snímku, kdy vyjede posun. Recept je --sk-s ze
+   žebříku, žádný nový: brána preview/elevace.js má strop 2 recepty
+   mimo žebřík a stojí na 1, tenhle zápis do toho čísla nevstupuje.
+   Podle smlouvy stojí s !important a pod selektorem, který začíná
+   body.plochy (material.md 3.2), protože jinak by ho smazala
+   hvězdička v oddílu PLOCHÝ REŽIM výš.
+
+   PROČ TO NENÍ VRSTVA S KRYTÍM. Zvednutí karty se o vrstvu opírá
+   (--sk-zvednuti níž) a mělo by to jít i tady, jenže ne na těchhle
+   čtyřech rodinách: .q-btn.plny má ::before obsazený stavovou vrstvou
+   krytí (knihovna.css:423), .q-btn.kruh a .q-fab mají ::after
+   (knihovna.css:549), a plné tlačítko má overflow hidden, takže by mu
+   vrstva ležela pod hranou. Krytí vrstvy nese v téhle rodině stavovou
+   tmu (0,16 při stisku, MUI activatedOpacity) a hloubku nese posun
+   a úroveň. Vrstva s krytím je v tomhle souboru u karty a u svitu
+   akcentu, kde je pseudoprvek volný.
+
+   POSUN ZŮSTÁVÁ JEDEN BOD, a je to měřené rozhodnutí, ne opatrnost.
+   Recept --sk-s je JEN vnitřní (tři vrstvy inset, žádný vrh), takže
+   ve chvíli stisku zmizí celý vnější vrh --sk-2, tedy 0 9px 16px -8px
+   a dvě vrstvy nad ním. Předmět tím opticky sedne o víc, než o kolik
+   se doopravdy hnul; dva body posunu by k tomu nechaly pod tlačítkem
+   díru, jak píše knihovna.css u vlastního zápisu stisku. Doba je
+   --t-stisk 80 ms na --press, návrat pružina karty 270 ms z pravidla
+   výš, tedy návrat pomalejší než stisk (vkus P4) a obojí hluboko pod
+   stropem 0,45 s.
+
+   .je-stisk je ve výčtu taky: je to táž věc naslepo, kterou nasazuje
+   galerie a knihovna, a bez ní by se ve vzorníku klávesa chovala
+   jinak než v appce. Hodnoty jsou doslova tytéž jako
+   v knihovna.css:3347, takže se nic nového nezavádí, jen se to samé
+   dostane i na třídu, kterou nasazuje prst. */
+body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+
+/* ZVEDNUTÍ OVLADAČE PŘI NAJETÍ (Kokonut UI, card hover: prvek jde
+   nahoru a stín o stupeň výš; vkus H1). Ovladač se zvedne o jeden
+   bod, ne o dva jako karta: karta je 100 az 200 bodů vysoká deska,
+   klávesa má 44 bodů (--dotyk) a dva body by na ní byly čtyři a půl
+   procenta výšky, tedy poskočení. Stín se nepřidává (P2 a smlouva
+   materiálu), zvedá se jen předmět; vrh --sk-2 pod ním zůstává, takže
+   mezera mezi klávesou a plátem povyroste sama.
+
+   BRÁNA (hover: hover) and (pointer: fine) je povinná: na dotykovém
+   displeji prohlížeč :hover po zvednutí prstu drží a klávesa by
+   zůstala viset nadzvednutá napořád (měří to zkouška "po ťuknutí
+   nezůstává přilepené zvýraznění" v preview/projdi.js).
+
+   :not(.stisk, :active) je totéž, co u řádku výš: kdyby prst
+   a ukazovátko ležely na téže klávese, tahalo by najetí proti ruce.
+   Vypnuté tlačítko se nezvedá, na nefunkční věc se neukazuje. */
+@media (hover: hover) and (pointer: fine) {
+  /* VÝČET SE OPISUJE CELÝ, NEPŘEPISUJE SE JEN DOBA. Holé
+     "transition-duration: 0.15s" by srazilo na 150 ms i barvu, tuš,
+     rám a filtr z klidového pravidla výš, protože jedna hodnota platí
+     pro celý seznam. Je to tentýž důvod, jaký má oddíl NAJETÍ NA VŠEM
+     KLIKATELNÉM výš u .volic .seg, jen obráceně: tam se opisoval výčet
+     vlastností, tady výčet dob. Mění se jediná položka, translate
+     ze 270 na 150 ms.
+
+     .q-klavesa VE VÝČTU NENÍ, ačkoliv ve stisku výš je. Je to <kbd>,
+     tedy nápověda "zmáčkni A", ne ovladač: naměřeno sondou na
+     sestavené appce, obrazovky Nastavení a Kasa, kůže plochy,
+     402 na 874, delegace v pohyb.js jí třídu .stisk nenasadila ani
+     jednou (.q-klavesa .stisk nasazen: false, .q-btn.plny true).
+     Na věc, která se nedá zmáčknout, se neukazuje (vkus H1). Ve
+     stisku zůstává kvůli vzorníku, kde ji galerie mačká naslepo
+     třídou .je-stisk, a kvůli shodě s knihovna.css:3347. */
+  body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"]) {
+    translate: 0 -1px;
+    transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
+                color var(--t-stav, 0.15s) var(--ease-out, ease),
+                border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+                filter var(--t-stav, 0.15s) var(--ease-out, ease),
+                transform var(--t-pruzina-karta) var(--pruzina-karta),
+                translate var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
 }
 /* Karta a hláška s úkonem jdou pod prstem o bod dolů (pravidla výš
    v oddílech Karta a Hláška); tady jen pojistka, aby najetí na stole
@@ -2974,12 +3131,28 @@ body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active)
    ty = -31, stisk ty = -29. Na stole (1440) kotouč v liště není
    vykreslený (0 boxů na .medallion), takže najetí platí jen tam, kde
    je lišta pás a ukazovátko jemné, tedy telefon s myší a úzké okno. */
+/* BOX-SHADOW ODEŠEL Z VÝČTU 2. ZÁŘÍ (vlna HLOUBKA). Odstavec výš to
+   sám přiznával jako kompromis ("Tak aspoň doba"), jenže smlouva
+   materiálu je od téhle vlny tvrdá: v kůži Surface se stín nepřechází
+   vůbec (material.md, oddíl 3, bod 5; vkus P2). Naměřeno před opravou
+   na sestavené appce, 402 na 874, kůže plochy, obrazovka Nastavení:
+   .medallion transition-property "box-shadow, transform, translate,
+   scale, background-color", tedy 80 ms přelévání stínu ze --sk-2 na
+   --sk-s. Po opravě se úroveň přepne skokem v témže snímku, kdy začne
+   posun, tedy přesně to, co dělá skutečná klávesa: zaboří se naráz.
+   Zbytek výčtu se nemění, jen se o položku zkrátil.
+
+   PROČ SE MEDAILONU NEDÁ MÍSTO TOHO PODLOŽIT VRSTVA. ::before nese
+   prstenec držení (oddíl DRŽENÍ výš) a ::after prstenec nahrávání,
+   oba obsazené; kotouč navíc nemá overflow, takže by vrstva ležela
+   přes kresbu ciferníku. Skokový přepis je tady lepší než třetí
+   pseudoprvek, který by nebylo kam dát. */
 body.plochy .medallion {
-  transition-property: box-shadow, transform, translate, scale, background-color;
+  transition-property: transform, translate, scale, background-color;
   transition-duration:
-    var(--t-stisk, 0.08s), var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+    var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
   transition-timing-function:
-    var(--press), var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+    var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
 }
 body.plochy .medallion:is(.stisk, :active) {
   transition-duration: var(--t-stisk, 0.08s);
@@ -2988,6 +3161,75 @@ body.plochy .medallion:is(.stisk, :active) {
 @media (hover: hover) and (pointer: fine) {
   body.plochy .medallion:hover:not(.stisk) { translate: 0 -1px; }
   body.plochy .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
+}
+
+/* ----- SETRVAČNOST LISTU NA PLÁTU (vlna HLOUBKA, 2. září) -----
+
+   LIST je v téhle kůži lehká plocha LEŽÍCÍ na plátu (material.md,
+   oddíl 1: řádek, položka, buňka, bez vlastního stínu). Ležící věc se
+   při rozjezdu opozdí. Vlek počítá pohyb.js z rychlosti rolování
+   a zapisuje ho do --sk-vlek na plochu; tady se jen roznáší na řádky
+   a srovnává pružinou karty (270 ms, překmit 4,5 %), tedy touž, kterou
+   dosedá karta a řádek po zvednutí prstu. Nová doba ani nová křivka
+   nevzniká.
+
+   TŘÍDA .vlecen JE PODMÍNKA, NE OZDOBA. Bez ní by translate leželo na
+   řádcích i v klidu, a translate s jakoukoli hodnotou (i "0 0px")
+   zakládá pro potomky obsahovací blok; bublina grafu a nabídka
+   s position: fixed uvnitř řádku by se od něj odpíchly špatně. Třídu
+   nasazuje a po 320 ms sundává pohyb.js, brány si ji ruší přes
+   dojedVse().
+
+   :not(.ceka) je nutné: řádek čekající pod ohybem stojí o 9 bodů níž
+   právě přes translate (oddíl DĚTI U BLOKU PLOCHY výš, váha 0,2,0)
+   a tenhle zápis má 0,4,0, takže by mu čekání zrušil a řádek by
+   naskočil na místo bez příchodu.
+
+   POUZE V KŮŽI SURFACE. Sklo nemá plát ani list, má jednu skleněnou
+   desku, a vlek by na ní neměl co po čem klouzat; navíc se sklo v téhle
+   vlně nesmí změnit ani o bod. */
+body.plochy .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) {
+  translate: 0 var(--sk-vlek, 0px);
+  transition: translate var(--t-pruzina-karta) var(--pruzina-karta);
+}
+
+/* ----- ÚKLID PO SOBĚ: BOX-SHADOW VEN Z PŘECHODŮ, KTERÉ PÍŠE TENHLE
+   SOUBOR, A TO JEN V KŮŽI SURFACE (vlna HLOUBKA, 2. září) -----
+
+   Čtyři zápisy výš v souboru vedou box-shadow v přechodu a platí v OBOU
+   kůžích: .knob (spolu s medailonem, oddíl PRUŽINY), .groove
+   (--t-pole 200 ms), .chk .box (200 ms, --snap) a .q-jezdec-hlava
+   (--t-stav 150 ms). Ve skle mají všechny čtyři důvod: prohloubení
+   drážky při zaostření, rámeček zaškrtnutí, prstenec kolem hlavy
+   jezdce z MUI Slideru. V kůži Surface ho nemají ani jeden, a je to
+   měřitelné: cílové stavy (.groove:focus-within inset 0 0 0 1px
+   --ink-2, .psaci:focus 0 1px 0 --ink, .q-jezdec:hover .q-jezdec-hlava
+   0 0 0 8px akcent) jsou psané BEZ !important, takže je v téhle kůži
+   smaže hvězdička z oddílu PLOCHÝ REŽIM výš dřív, než se stihnou
+   přelít. Přechod tam tedy jede naprázdno a jediné, co dělá, je, že
+   drží box-shadow ve výčtu, který smlouva materiálu zakazuje
+   (material.md 3.5, vkus P2).
+
+   ZÚŽENÍ JE NA body.plochy, ABY SE SKLA NEDOTKLO ANI O BOD. Váha je
+   0,2,0 az 0,3,0 s prvkem navíc proti původním 0,1,0 az 0,2,0 a
+   pravidlo stojí v souboru později, takže vyhraje obojím. Sklo si
+   svoje čtyři výčty nechává doslova, jak byly.
+
+   .psaci ve výčtu není: nese border-color a box-shadow a v kůži
+   Surface se pole kreslí studnou (--sk-v s !important), takže by šlo
+   o totéž. Zůstává, protože border-color v tom výčtu doopravdy pracuje
+   a rozepisovat kvůli jedné mrtvé položce celý zápis by přidalo
+   pravidlo, které nic nezmění na obraze. Kdo pole v Surface překreslí,
+   ať si ho vezme s sebou. */
+body.plochy .knob {
+  transition-property: transform, scale;
+  transition-duration: var(--t-navrat, 0.24s), var(--t-pruzina-drzeni);
+  transition-timing-function: var(--ease), var(--pruzina-drzeni);
+}
+body.plochy .groove { transition-property: none; }
+body.plochy .chk .box { transition: background 0.2s var(--snap); }
+body.plochy .q-jezdec-hlava {
+  transition: transform var(--t-stav, 0.15s) var(--ease-out, ease);
 }
 
 /* ----- Aktivní položka boku: tichý tón a svit akcentu (bklit) -----
@@ -3037,10 +3279,17 @@ body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stis
 /* Transform ve výčtu od 2. září: najetí segmentu (oddíl NAJETÍ NA VŠEM
    KLIKATELNÉM výš) jde o bod nahoru a zpět pružinou karty i v kůži;
    barva dál mimo výčet, důvod výš platí. */
+/* Box-shadow z výčtu odešel 2. září ze stejného důvodu jako
+   u medailonu výš: v kůži Surface se stín nepřechází (vkus P2,
+   material.md 3.5). Bylo to 50 ms, tedy tři snímky, a segment stín
+   v téhle kůži stejně mění jen skokem: jezdec drážky nese --sk-2
+   s !important a drážka --sk-v s !important, mezi dvěma !important
+   se nic nepřelévá tak, aby to k něčemu bylo. Filtr a posun zůstávají
+   beze změny, doby taky. */
 body.plochy .volic .seg {
-  transition-property: box-shadow, filter, transform;
-  transition-duration: 50ms, 50ms, var(--t-pruzina-karta);
-  transition-timing-function: var(--ease-out, ease), var(--ease-out, ease), var(--pruzina-karta);
+  transition-property: filter, transform;
+  transition-duration: 50ms, var(--t-pruzina-karta);
+  transition-timing-function: var(--ease-out, ease), var(--pruzina-karta);
 }
 body.plochy .dock .bok-p.on {
   background-color: color-mix(in srgb, var(--akcent) 10%, transparent);

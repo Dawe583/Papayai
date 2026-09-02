@@ -401,6 +401,23 @@
     text-transform: uppercase;
     color: var(--ink-3);
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): rozptyl v boku Totals, book (370 na 118 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
+  body.plochy .s-klienti .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -709,7 +726,7 @@
              kresba na telefonu i na stole na bod stejná. Popisky
              svislé osy mají 9 bodů; je to táž výjimka jako u mřížky
              příspěvků a stojí i s naměřeným kontrastem v grafy.css. -->
-        <div data-p="clSoucty" data-kresba="rozptyl"
+        <div class="sk-plat" data-p="clSoucty" data-kresba="rozptyl"
              data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid"}'
              data-data='[{"x":210,"y":120000,"r":6,"id":"k4","nadpis":"Client D"},{"x":92,"y":30000,"r":5,"id":"k1","nadpis":"Client A"},{"x":14,"y":0,"r":4,"id":"k5","nadpis":"Client E"}]'></div>
       </div>

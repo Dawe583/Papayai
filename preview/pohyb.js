@@ -750,6 +750,12 @@ window.Etalon = window.Etalon || {};
       d.classList.remove('ceka');
     });
     [].forEach.call(document.querySelectorAll('.stage'), function (s) { zrusCekani(s); });
+    // Setrvačnost listu (oddíl SETRVAČNOST LISTU NA PLÁTU níž) se ruší
+    // hned, bez pružiny: brána fotí klidový stav a vlek je z definice
+    // stav za jízdy. Bez tohohle řádku by check.js a projdi.js mohly
+    // zastihnout řádky o dva body níž, kdyby fotily do 140 ms po
+    // odrolování, a hlásily by rozdíl proti stolu, který tam není.
+    [].forEach.call(document.querySelectorAll('.vlecen'), function (s) { vlekZrus(s); });
     if (typeof document.getAnimations !== 'function') return;
     document.getAnimations().forEach(function (a) {
       try {
@@ -2022,6 +2028,96 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // SETRVAČNOST LISTU NA PLÁTU. Jen kůže Surface (body.plochy).
+  //
+  // Kůže má pět úrovní povrchu a LIST je lehká plocha ležící na PLÁTU
+  // (docs, material.md, oddíl 1): řádek, položka, buňka. Ležící, tedy
+  // ne přilepená. Když se plátem hne, list se rozjede o zlomek vteřiny
+  // později a dosedne zpátky, jakmile se plát zastaví. To je celý ten
+  // efekt: dva body, ne parallax.
+  //
+  // PROČ TO NENÍ PARALLAX A PROČ TO NEBĚŽÍ POŘÁD. Vlek se zapisuje jen
+  // po dobu, kdy plocha doopravdy roluje, a 140 ms po posledním
+  // rolování se srovná na nulu; třída .vlecen pak ze stage padá docela,
+  // takže v klidu na řádcích NENÍ ani vlastnost translate. To není
+  // kosmetika: nenulové translate zakládá pro potomky obsahovací blok
+  // a bublina grafu s position: fixed uvnitř karty by se od něj
+  // odpíchla špatně. V klidu tedy appka vypadá přesně jako předtím
+  // a brány měří totéž co dřív.
+  //
+  // NEJVÝŠ DVA BODY. Doktrína měří stín a posun na body a jeden bod je
+  // nejmenší, co je vidět; tři už na řádku vysokém 44 az 56 bodů
+  // vypadají, jako by se obsah odlepil. Dva body jsou při rychlosti
+  // rolování 10 bodů na událost a víc; pomalejší rolování dostane
+  // úměrně méně, takže se list při opatrném posunu nehne vůbec.
+  //
+  // DOBA. Vlek sám se nasazuje bez čekání (list se rozjíždí s prstem)
+  // a srovnává se pružinou karty, tedy 270 ms s překmitem 4,5 procenta,
+  // touž, kterou dosedá karta a řádek po zvednutí prstu. Nic nového:
+  // strop 0,45 s ani sedm dob MUI se nerozšiřuje.
+  // ============================================================
+
+  var VLEK_BOD = 2;        // nejvýš dva body vleku
+  var VLEK_RYCHLOST = 10;  // bodů rolování na událost pro plný vlek
+  var VLEK_KLID = 140;     // ms bez rolování, po kterých se list srovná
+  var VLEK_DOJEZD = 320;   // pružina karty 270 ms plus rezerva
+
+  /** Srovná list zpátky na plát. Nula se zapíše dřív, než třída padne:
+      kdyby padla hned, translate by zmizelo skokem a list by cuknul. */
+  function vlekSrovnej(pl) {
+    if (!pl) return;
+    pl.style.setProperty('--sk-vlek', '0px');
+    clearTimeout(pl.__vlekDo);
+    pl.__vlekDo = setTimeout(function () {
+      pl.classList.remove('vlecen');
+      pl.style.removeProperty('--sk-vlek');
+    }, VLEK_DOJEZD);
+  }
+
+  /** Okamžitý úklid pro brány a pro přepnutí obrazovky: bez čekání
+      a bez pružiny, protože měřit se má klidový stav. */
+  function vlekZrus(pl) {
+    if (!pl) return;
+    clearTimeout(pl.__vlekDo);
+    clearTimeout(pl.__vlekStop);
+    pl.classList.remove('vlecen');
+    pl.style.removeProperty('--sk-vlek');
+  }
+
+  function vlekZRolovani(e) {
+    var pl = e.target;
+    if (!pl || pl.nodeType !== 1 || !pl.classList) return;
+    // Ve skle se nedělá nic a nesahá se na styl: sklo nemá plát ani
+    // list a rolování je v appce nejčastější událost vůbec. Uklidí se
+    // jedině plocha, na které vlek doopravdy visí, tedy po přepnutí
+    // kůže za jízdy.
+    if (!document.body.classList.contains('plochy')) {
+      if (pl.classList.contains('vlecen')) vlekZrus(pl);
+      return;
+    }
+    if (!pl.classList.contains('stage')) return;
+    var y = pl.scrollTop;
+    var d = y - (pl.__vlekY == null ? y : pl.__vlekY);
+    pl.__vlekY = y;
+    if (!d) return;
+    // Rolování dolů posouvá obsah nahoru, takže list, který se opozdil,
+    // stojí NÍŽ, než kde by měl být: znaménko je proto stejné jako
+    // znaménko posunu plochy.
+    var v = Math.min(VLEK_BOD, Math.abs(d) / VLEK_RYCHLOST * VLEK_BOD);
+    pl.classList.add('vlecen');
+    clearTimeout(pl.__vlekDo);
+    pl.style.setProperty('--sk-vlek', (d > 0 ? v : -v).toFixed(2) + 'px');
+    clearTimeout(pl.__vlekStop);
+    pl.__vlekStop = setTimeout(function () { vlekSrovnej(pl); }, VLEK_KLID);
+  }
+
+  function nasadVlek() {
+    // Rolování nebublá, ale zachytit se dá: capture doručí událost
+    // i z vnitřní plochy, stejně jako to dělá zrušení stisku výš.
+    document.addEventListener('scroll', vlekZRolovani, { passive: true, capture: true });
+  }
+
+  // ============================================================
   // SEKVENCE ÚKONU (motion.dev/docs/animate, oddíl Timeline sequences,
   // Motion 12.23: kroky s "at" jako absolutní čas, "+0.5", "-0.2" od
   // konce předchozího kroku, "<" od začátku předchozího, "<0.1")
@@ -2737,6 +2833,9 @@ window.Etalon = window.Etalon || {};
   // jinak by první ťuknutí do appky nemělo pod prstem nic.
   nasadOdezvu();
   nasadDoraz();
+  // Setrvačnost listu je na témže místě a ze stejného důvodu: kdyby se
+  // vázala az na první obrazovku, první odrolování by se neopozdilo.
+  nasadVlek();
 
   window.Etalon.pohyb = {
     odometr: odometr,

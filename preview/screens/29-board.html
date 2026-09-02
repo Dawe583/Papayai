@@ -221,6 +221,15 @@
     padding: 0;
     border: 0;
   }
+
+  /* PLÁT FRAGMENTU POTŘEBUJE ODSAZENÍ. Prázdný stav boku Shared, from
+     GitHub dostává v kůži Surface .sk-plat (viz 70-board.js, funkce
+     spolecne). Text v něm začínal na hraně (změřeno na 402: vlevo 0
+     a vpravo 0 bodů proti rámečku boku), takže by ho oblouk --r-l 16
+     v prvním řádku uřízl. Dvanáct bodů je táž dávka, jakou si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
+     Za body.plochy, tedy ve skle se nezmění nic. */
+  body.plochy .s-board .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-board">

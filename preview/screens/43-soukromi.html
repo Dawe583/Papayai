@@ -127,6 +127,30 @@
   /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
      nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
      sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
+
+  /* ODDÍL SOUKROMÍ JE V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     šest oddílů .mt4 leží holých na zemi, pozadí rgba(0, 0, 0, 0),
+     stín none, poměr hrany 1,000, dohromady 2 790 bodů výšky souvislé
+     prózy. Je to nejdelší text v appce a v Surface z něj byla jediná
+     šedá plocha bez hranice, kdežto bok In short vedle něj plochu má
+     (seznam si ji nese sám). To je přesně vada, kterou popsal David:
+     "část těch boxů není vizuálně viditelná".
+
+     Odsazení tady, a ne v etalonu, protože .sk-plat je holá pomocná
+     třída bez výplně (etalon.css, oddíl RODINA POVRCHŮ: rádius,
+     barva, obrázek, stín, nic víc). Text oddílu začíná na hraně
+     (změřeno: vlevo 0 a vpravo 0 bodů proti rámečku oddílu), takže by
+     ho oblouk --r-l 16 v prvním a posledním řádku uřízl; se dvanácti
+     body stojí uvnitř. Dvanáct, ne šestnáct: tutéž dávku si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT),
+     a čím širší okraj, tím užší sloupec textu na 402 (šířka oddílu je
+     370, dvakrát 12 z toho ubere 24 bodů, dvakrát 16 už 32).
+
+     Sklo se nehýbe: pravidlo stojí za body.plochy, takže .sk-plat
+     v Liquid Glass nemá ani výplň, ani odsazení. */
+  body.plochy .s-soukromi .sk-plat { padding: 12px; }
 </style>
 
 <style>
@@ -232,7 +256,11 @@
       <!-- ============================================================
            CO ODCHÁZÍ VEN
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What leaves this device</span>
         <div class="txt odstavec mt2">Only after you sign in, and only to
           Supabase. Signing in takes an e-mail address (or a nickname) and
@@ -266,7 +294,11 @@
            věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
            kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What stays on this device</span>
         <div class="txt odstavec mt2">No client, no job, no note and no
           amount. The records are not copied to the disk of this device at
@@ -291,7 +323,11 @@
       <!-- ============================================================
            KAM APPKA VŮBEC MŮŽE SÁHNOUT
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">The three servers this app can reach</span>
         <div class="txt odstavec mt2">Supabase holds the account and the
           team's records. It is the only place the app writes to, and it
@@ -315,7 +351,11 @@
       <!-- ============================================================
            MIKROFON
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">Microphone and dictation</span>
         <div class="txt odstavec mt2">Holding the medallion records a note.
           The microphone is used for two things while you hold it: the level
@@ -332,7 +372,11 @@
       <!-- ============================================================
            JAK DLOUHO
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How long it is kept</span>
         <div class="txt odstavec mt2">The session lasts until you sign out
           or until the server refuses it. The short-lived half of it is
@@ -351,7 +395,11 @@
       <!-- ============================================================
            SMAZÁNÍ
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How to have it deleted</span>
         <div class="txt odstavec mt2">Write to david@dsak.tech from the
           address the account uses and ask for it. Deleted are the account
