@@ -1362,11 +1362,23 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
 .q-tym-volic-rada .q-avatar + .q-avatar { margin-left: -12px; }
 .q-tym-volic-rada .q-avatar.prichazi { animation: q-tym-in var(--t-navrat, 0.25s) var(--pruzina-prepinac, var(--ease-out)) backwards; }
 @keyframes q-tym-in { from { opacity: 0; transform: scale(0.85); } }
+/* ČTYŘI BODY ODSAZENÍ ZLEVA, ABY SE CÍL DOTYKU VEŠEL.
+
+   2. září, opravář. Tlačítko minus je 36 bodů široké a jeho cíl 44
+   kreslí ::after, který přesahuje čtyři body na každou stranu.
+   Na Rozdělovníku stojí řada u samé levé hrany desky: naměřeno na
+   390 ve skle, tlačítko 16 az 52, cíl 12 az 56, plocha .stage od 16
+   s overflow-x: hidden, takže se levé čtyři body cíle oříznou a brána
+   preview/projdi.js hlásila "board tlačítko knihovny box 36x44,
+   prstem jen 40 na 44 bodů". Čtyři body odsazení posunou tlačítko na
+   20 az 56 a cíl na 16 az 60, tedy celý dovnitř desky. Číslo je
+   o čtyři body dál od tlačítka, což mezeru --s2 nezmenší. */
 .q-tym-volic-ovladani {
   display: flex;
   align-items: center;
   gap: var(--s2);
   margin-top: var(--s2);
+  padding-left: 4px;
 }
 .q-tym-volic-pocet {
   min-width: 40px;

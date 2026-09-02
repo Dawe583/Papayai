@@ -2011,6 +2011,50 @@ button.q-den {
   transition-timing-function: var(--press);
 }
 
+/* ===== ZVEDNUTÍ NOVÝCH RODIN PŘI NAJETÍ (Kokonut UI card hover) =====
+   2. září, opravář. Kokonut UI zvedá kartu při najetí o dva body
+   a stín o stupeň výš, nic jiného (vkus.md H1). Osm nových rodin na
+   to nemělo v repozitáři jediné pravidlo: ověřeno grepem, v celém
+   preview/kokonut.css jsou čtyři výskyty slova hover a všechny čtyři
+   jsou v komentáři nebo v @media not all (hover: hover), tedy nula
+   skutečných pravidel najetí.
+
+   NEMĚŘITELNÉ V BRÁNÁCH, A JE TO ZAPSANÉ. Playwright pouští Chromium
+   s blink-settings primaryHoverType=2 a primaryPointerType=4, tedy
+   hover: none a pointer: coarse, takže @media (hover: hover) and
+   (pointer: fine) v bráně nikdy neplatí a odezvu najetí žádná brána
+   změřit nedokáže. Ověřeno staticky (pravidlo v souboru je a sestavení
+   ho projde), ne snímkem.
+
+   translate, NE transform: tři z těch rodin mají transform obsazený
+   (viz oddíl stisku výš). Stín o stupeň výš nese v Surface filtr
+   --sk-zvednuti, protože přímý přechod box-shadow zakazuje P2
+   a v téhle kůži by ho stejně umlčelo ".plochy * { box-shadow: none
+   !important }". Ve skle se zvedá jen prvek; sklo si stín drží samo.
+
+   ZVEDNUTÍ USTUPUJE STISKU: :not(.stisk, :active) je tam proto, aby
+   prst, který na prvku leží, dostal sednutí o bod dolů, a ne zdvih. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+      .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
+    translate: 0 -2px;
+  }
+  body.plochy :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+      .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
+    filter: var(--sk-zvednuti);
+  }
+  /* Ovladač se nezvedá, jen ztiší výplň: je to text s cílem dotyku,
+     ne předmět (týž důvod jako u stisku, kde se zmenšuje místo sedání). */
+  :is(.q-nastroje-kus, .q-tab):not(.on, [aria-pressed="true"]):hover:not(.stisk, :active) {
+    background-color: var(--plocha-2);
+  }
+  /* Plocha na puštění souboru dá při najetí hranu v akcentu: je to
+     cíl přetažení a musí být poznat, kam se soubor pustí. Outline,
+     ne box-shadow (pravidlo API druhé vlny: prstenec se kreslí
+     outline nebo border). */
+  .q-nahrani-plocha:hover { outline: var(--w-s) solid var(--akcent); outline-offset: -1px; }
+}
+
 /* ===== Řádek, položka a štítek pod prstem =====
    Odezva je vrstva krytí, ne jiná barva. Doba je MUI shortest, tedy
    nejkratší z pěti, protože stav se nedojíždí, ten se rozsvítí. */

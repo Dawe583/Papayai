@@ -239,7 +239,16 @@
 
            Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
            návrhová pravda pro galerii. -->
-      <button class="q-stoh mt3" type="button" data-stoh data-p="nbStoh"
+      <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
+
+           2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
+           v téhle vlně a s ním třída mt3 (24 bodů). Plocha je mřížka
+           s vlastní roztečí 24, takže se obojí sčítalo: naměřeno na
+           402, díra mezi .pair a .q-stoh 48 bodů proti 40 v uloženém
+           snímku, a na 1920 sloupec 165,4 proti 148,2. Bez mt3 zbude
+           roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
+           1920 klesne sloupec o těch 24 pod uložené číslo. -->
+      <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
               aria-expanded="false" aria-label="Latest proposals, tap to fan out">
         <div class="q-stoh-karta" data-index="0" data-id="n1">
           <dl class="q-stoh-udaje">

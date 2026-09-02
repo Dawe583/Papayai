@@ -7242,6 +7242,7 @@ body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
   align-items: center;
   gap: var(--s2);
   margin-top: var(--s2);
+  padding-left: 4px;
 }
 .q-tym-volic-pocet {
   min-width: 40px;
@@ -8278,6 +8279,20 @@ button.q-den {
   scale: 0.96;
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+      .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
+    translate: 0 -2px;
+  }
+  body.plochy :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+      .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
+    filter: var(--sk-zvednuti);
+  }
+:is(.q-nastroje-kus, .q-tab):not(.on, [aria-pressed="true"]):hover:not(.stisk, :active) {
+    background-color: var(--plocha-2);
+  }
+.q-nahrani-plocha:hover { outline: var(--w-s) solid var(--akcent); outline-offset: -1px; }
 }
 .q-polozka,
 .q-nabidka-polozka,
@@ -14852,7 +14867,16 @@ font-size: 8pt;
 
            Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
            návrhová pravda pro galerii. -->
-      <button class="q-stoh mt3" type="button" data-stoh data-p="nbStoh"
+      <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
+
+           2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
+           v téhle vlně a s ním třída mt3 (24 bodů). Plocha je mřížka
+           s vlastní roztečí 24, takže se obojí sčítalo: naměřeno na
+           402, díra mezi .pair a .q-stoh 48 bodů proti 40 v uloženém
+           snímku, a na 1920 sloupec 165,4 proti 148,2. Bez mt3 zbude
+           roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
+           1920 klesne sloupec o těch 24 pod uložené číslo. -->
+      <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
               aria-expanded="false" aria-label="Latest proposals, tap to fan out"></button>
 
       <div class="q-seznam roste2" data-p="seznam"></div>
