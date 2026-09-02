@@ -5525,7 +5525,18 @@ body.plochy .start.probouzeni::after { display: none; }
      dostalo lesk (vkus H1), stisk karty vryp --sk-s (návrh z
      pohyb.css). Sazba: text-wrap na titulcích a popiscích (vkus T2);
      tabular-nums nepřibývá, sonda našla bez něj dva uzly a oba jsou
-     věty. Žebřík pořád šest receptů, brána 0 v obou kůžích.
+     věty.
+
+     SVIT ZAMĚŘENÍ SE NIKDY NEVYKRESLIL. Sonda klávesou Tab: pole i
+     tlačítko měly po zaostření jen klidový recept, protože zápis svitu
+     vážil 0,3,1 a prohrával s vrypem vstupu (0,7,2) i s tlačítkem
+     knihovny (0,3,1, později ve skladbě). Váha srovnána, a pod svitem
+     stojí klidový recept toho kterého předmětu: řádek a položka svit
+     sám, zaškrtávátko svit nad vrypem. Knihovní pole mělo tři prstence
+     (rám 2 body, svit, obrys --prstenec 2 body), obrys jde pryč;
+     --prstenec se přepočítává na akcent kůže (blue 800, 4,64:1 proti
+     zemi místo 3,71:1). Žebřík pořád šest receptů, brána 0 v obou
+     kůžích.
    ============================================================ */
 
 /* ===== TOKENY BÍLÉHO MATERIÁLU =====
@@ -6443,10 +6454,37 @@ body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], 
   outline: 1px solid var(--akcent) !important;
   outline-offset: 2px !important;
 }
-body.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
+/* 1. ZÁŘÍ, DRUHÝ BĚH: SVIT SE NIKDY NEVYKRESLIL, VÁHA. Sonda klávesou
+   Tab na sestavené appce: zaostřené pole i tlačítko měly box-shadow
+   jen klidový recept, svit nikde. Recept vstupu výš (VSTUP JE VRYP)
+   má šest :not() a váží 0,7,2, tlačítko v knihovna.css (body.plochy
+   .q-btn.plny, 0,3,1) stojí ve skladbě později než tenhle soubor, a
+   oba nesou !important; první zápis svitu vážil 0,3,1, tedy prohrál
+   v obou případech. Zdvojená třída dá tlačítku 0,4,1 a týž řetěz :not()
+   jako u vrypu dá vstupu 0,8,2. Stisk (knihovna, :is(:active,
+   .je-stisk), 0,4,1, později) zaostření přebíjí, a to je správně:
+   pod prstem má být vryp, ne svit. */
+body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body.plochy :is(input, textarea, select):focus-visible {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+/* POD SVITEM STOJÍ KLIDOVÝ RECEPT TOHO KTERÉHO PŘEDMĚTU, NE TLAČÍTKA.
+   Sonda Tab přes Hledání a Cash po opravě váhy: řádek seznamu
+   (div.row[data-go]), položka lišty (.slot) a zaškrtávátko dostaly
+   pod svit --sk-2, tedy vrh ovladače; řádek v klidu vrh nemá (oddíl
+   PLOCHA SKUPINY, "plocha v ploše se ruší") a zaškrtávátko je vryp
+   (knihovna.css, --sk-v). Zaostřený řádek s vrhem by vystoupil ze
+   seznamu jako druhý lisovaný kus. Řádky, položky a segmenty berou
+   svit sám, zaškrtávátko, rádio a vypínač svit nad vrypem. Váhy: řádky
+   0,5,1 (nejtěžší argument .list .row), vryp 0,4,1 a stojí za
+   tlačítkovým zápisem téže váhy, takže vyhrává pořadím. */
+body.plochy.plochy :is(.list .row, .list .item, .q-seznam .item, .q-polozka, .slot, .bok-p,
+  .q-nabidka-polozka, .q-prikaz-polozka, .q-bocnice-polozka, .q-tab, .q-segment, .q-harmonika-hlava):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
+}
+body.plochy.plochy :is(.q-zatrzitko, .q-radio, .q-vypinac):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
 }
 /* 1. ZÁŘÍ, DRUHÝ BĚH: KNIHOVNÍ POLE MĚLO TŘI PRSTENCE. Výřez Hledání

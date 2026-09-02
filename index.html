@@ -2281,10 +2281,17 @@ body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], 
   outline: 1px solid var(--akcent) !important;
   outline-offset: 2px !important;
 }
-body.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
+body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body.plochy :is(input, textarea, select):focus-visible {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy.plochy :is(.list .row, .list .item, .q-seznam .item, .q-polozka, .slot, .bok-p,
+  .q-nabidka-polozka, .q-prikaz-polozka, .q-bocnice-polozka, .q-tab, .q-segment, .q-harmonika-hlava):focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
+}
+body.plochy.plochy :is(.q-zatrzitko, .q-radio, .q-vypinac):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
 }
 body.plochy.plochy :is(.q-pole-vstup, .q-vyber-vstup):is(:focus-visible, .je-zaostreno) {
