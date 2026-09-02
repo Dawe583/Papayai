@@ -715,6 +715,8 @@ window.Etalon = window.Etalon || {};
     // 402 24 na 32,1, všechno bloky u dna plochy, která roluje o pár
     // bodů nebo vůbec. Po téhle podmínce zpět na 24.
     var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
+    // Blok plochy posouvá děti, položka seznamu z lamely() sebe (pohyb.css).
+    var naDeti = plocha.matches('.stage, .celo-tok');
     var kolik = 0;
     deti.forEach(function (d, i) {
       if (mereni[i] <= vyska * OHYB_PODIL) return;
@@ -725,7 +727,7 @@ window.Etalon = window.Etalon || {};
       // bez dětí, tedy odstavec holého textu (Soukromí), by neměl co
       // posunout, tak dostane jednou obal <span class="q-ohyb"> přes
       // celý obsah; display: block v pohyb.css nechá sazbu, jak byla.
-      if (!d.children.length && (d.textContent || '').trim()) {
+      if (naDeti && !d.children.length && (d.textContent || '').trim()) {
         var obal = document.createElement('span');
         obal.className = 'q-ohyb';
         while (d.firstChild) obal.appendChild(d.firstChild);

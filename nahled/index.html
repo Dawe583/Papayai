@@ -13586,15 +13586,27 @@ body.plochy .graf .kresba {
 .lamely > .dojizdi {
   animation: none;
 }
-.ceka > * { translate: 0 9px; }
+/* DĚTI U BLOKU PLOCHY, SÁM U POLOŽKY SEZNAMU. Blok plochy (.stage a tok
+   čela .celo-tok) posouvá své děti, protože jeho rámeček měří mezery.js
+   a kompozice.js; položka seznamu, kterou čeká lamely() (q-polozka
+   v q-seznam na Deadlines, řádek přestavěného seznamu), se posouvá
+   sama: položky leží těsně za sebou a posunuté děti jedné by lezly
+   do té další. Naměřeno branou projdi.js (cíle dotyku 44 bodů):
+   q-polozka na Deadlines box 358 x 46, prstem 45 x 37, protože obsah
+   předchozí položky zakryl 9 bodů její hlavy; rámeček položky brány
+   mezer neměří, tak smí jet celá. */
+:is(.stage, .celo-tok) > .ceka > * { translate: 0 9px; }
+.ceka:not(:is(.stage, .celo-tok) > *) { translate: 0 9px; }
 /* Obal holého textu, který pohyb.js vkládá do odstavce bez dětí, aby
    měl dojezd co posunout; blokový, aby zalomení zůstalo jako u odstavce
    (řádkový prvek by posun zahodil). */
 .q-ohyb { display: block; }
-.dojizdi > * {
+:is(.stage, .celo-tok) > .dojizdi > *,
+.dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
 }
-body.plochy .dojizdi > * {
+body.plochy :is(.stage, .celo-tok) > .dojizdi > *,
+body.plochy .dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }

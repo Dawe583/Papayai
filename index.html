@@ -5454,12 +5454,15 @@ body.plochy .graf .kresba {
 .lamely > .dojizdi {
   animation: none;
 }
-.ceka > * { translate: 0 9px; }
+:is(.stage, .celo-tok) > .ceka > * { translate: 0 9px; }
+.ceka:not(:is(.stage, .celo-tok) > *) { translate: 0 9px; }
 .q-ohyb { display: block; }
-.dojizdi > * {
+:is(.stage, .celo-tok) > .dojizdi > *,
+.dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
 }
-body.plochy .dojizdi > * {
+body.plochy :is(.stage, .celo-tok) > .dojizdi > *,
+body.plochy .dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
@@ -22578,13 +22581,14 @@ var vrsek = stage.getBoundingClientRect().top;
       });
     }, { root: stage, threshold: 0.2, rootMargin: '4000px 0px -8% 0px' });
 var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
+var naDeti = plocha.matches('.stage, .celo-tok');
     var kolik = 0;
     deti.forEach(function (d, i) {
       if (mereni[i] <= vyska * OHYB_PODIL) return;
       var h = d.getBoundingClientRect().height;
       var videt = vyska * 0.92 - (mereni[i] - dno);
       if (!(h > 0) || videt < h * 0.2) return;
-if (!d.children.length && (d.textContent || '').trim()) {
+if (naDeti && !d.children.length && (d.textContent || '').trim()) {
         var obal = document.createElement('span');
         obal.className = 'q-ohyb';
         while (d.firstChild) obal.appendChild(d.firstChild);
