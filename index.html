@@ -2316,6 +2316,7 @@ body.plochy .sk-plat {
   background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
+padding: 12px;
 }
 body.plochy .sk-list {
   border-radius: var(--r-s);
@@ -9651,6 +9652,7 @@ body.plochy .flap.gap { box-shadow: none !important; }
   body.app.plochy .view > .screen > .stage {
     padding-left: calc(var(--pad-x) + var(--sa-l));
     padding-right: calc(var(--pad-x) + var(--sa-r));
+scroll-padding-bottom: calc(76px + var(--s3) + var(--sa-b));
   }
 }
 body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
@@ -9816,7 +9818,6 @@ display: flex;
     color: var(--ink-2);
   }
 .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
-body.plochy .s-prehled .sk-plat { padding: 12px; }
 .s-nabidka [hidden] { display: none !important; }
 .s-nabidka .stage > .celo-tok > div:has(> [data-p="uprava"][hidden]) { display: none; }
 .s-nabidka .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -10010,7 +10011,6 @@ padding: var(--s2) 0;
 @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
-body.plochy .s-zakazky .sk-plat { padding: 12px; }
 .s-zakazka .list .v { display: flex; justify-content: flex-end; }
 .s-zakazka .q-btn:hover { border-radius: var(--r-m); }
   .s-zakazka .q-chip:hover { border-radius: var(--r-plny); }
@@ -10140,7 +10140,6 @@ min-height: 44px;
     stroke: var(--ink-3); stroke-width: 1.5; fill: none;
     stroke-linecap: round; stroke-linejoin: round;
   }
-body.plochy .s-vyhled .sk-plat { padding: 12px; }
 .s-kasa [hidden], .s-kasa-rok [hidden], .s-faktura [hidden] { display: none !important; }
 .s-kasa .flap { min-width: 26px; padding: 5px 4px 6px; font-size: 26px; }
   .s-kasa .flap.gap { min-width: 8px; }
@@ -10395,7 +10394,6 @@ body.plochy .s-vyhled .sk-plat { padding: 12px; }
   .s-hledani .ikona.dvojice > .sipka { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .lupa { opacity: 0; transform: scale(0.8); }
   .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .sipka { opacity: 1; transform: none; color: var(--akcent); }
-body.plochy .s-hledani .sk-plat { padding: 12px; }
 .s-klienti .karta { cursor: pointer; }
 .s-klienti .karta + .karta { margin-top: var(--s3); }
 .s-klienti .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
@@ -10485,7 +10483,6 @@ body.plochy .s-hledani .sk-plat { padding: 12px; }
     text-transform: uppercase;
     color: var(--ink-3);
   }
-body.plochy .s-klienti .sk-plat { padding: 12px; }
 .s-klient [hidden] { display: none !important; }
 .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
 @media (min-width: 900px) {
@@ -10546,7 +10543,6 @@ body.plochy .s-klienti .sk-plat { padding: 12px; }
 .s-klient [data-p="chybi"] > .prazdno { margin-top: auto; margin-bottom: auto; }
 .s-klient .deska-bok .list .v { flex: none; text-align: right; }
 .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
-body.plochy .s-klient .sk-plat { padding: 12px; }
 .s-nabidky .ticho { flex: none; margin-left: auto; min-width: 0; }
 .s-nabidky .q-polozka .jmeno {
     max-width: 100%;
@@ -11336,7 +11332,6 @@ flex: 0 1 auto;
     padding: 0;
     border: 0;
   }
-body.plochy .s-board .sk-plat { padding: 12px; }
 .s-report [hidden] { display: none !important; }
 .s-report .stage { overflow-x: clip; }
 .s-report .telo { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -11623,7 +11618,6 @@ Zároveň si poznámka bere jen svou výšku. app.css natahuje boky na
 @container deska (min-width: 858px) {
     body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
   }
-body.plochy .s-github .sk-plat { padding: 12px; }
 .s-pripojeni [hidden] { display: none !important; }
 .s-pripojeni .back { font-family: inherit; }
 .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
@@ -11656,7 +11650,6 @@ body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
     border-radius: 50%;
     background: var(--ink);
   }
-body.plochy .s-pripojeni .sk-plat { padding: 12px; }
 .s-prihlaseni [hidden] { display: none !important; }
 .s-prihlaseni .back { font-family: inherit; }
 .s-prihlaseni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
@@ -11711,7 +11704,6 @@ body.plochy .s-pripojeni .sk-plat { padding: 12px; }
 body.app .view > .screen.s-data > .stage > .celo-tok { grid-row: span 3; }
   }
 .s-data .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
-body.plochy .s-data .sk-plat { padding: 12px; }
 .s-nastaveni [hidden] { display: none !important; }
 .s-nastaveni .list > .row {
     align-items: center;
@@ -11792,7 +11784,6 @@ padding: 8px 2px;
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-soukromi > .stage > .celo-tok { grid-row: span 4; }
   }
-body.plochy .s-soukromi .sk-plat { padding: 12px; }
 @container deska (min-width: 858px) {
     body.app .view > .screen.s-soukromi > .stage > .q-prubeh-cteni { grid-column: 1 / span 2; }
   }

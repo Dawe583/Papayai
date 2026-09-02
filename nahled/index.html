@@ -6862,6 +6862,15 @@ body.plochy .sk-plat {
   background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
+  /* Plát je deska S OBSAHEM, ne jen obdélník, takže odsazení patří sem.
+     Bez něj text i kresba začínají na hraně (změřeno na 402 na osmi
+     obrazovkách: vlevo 0 a vpravo 0 bodů) a oblouk --r-l 16 by první
+     i poslední řádek uřízl. 12 bodů je táž dávka, jakou si bere
+     statistika o kus výš. Dřív si tenhle řádek opisovalo dvanáct
+     fragmentů; kdo potřebuje jinou dávku, přepíše si ji u sebe, jako
+     to dělá pět obrazovek LAutomation s var(--s2), kde u hrany stojí
+     ovladač. */
+  padding: 12px;
 }
 /* List nemá zaoblení ze žebříku napevno: sedí uvnitř plátu, takže mu
    rádius dává vzorec soustředných rádiusů (vkus V2, vnější mínus
@@ -21839,7 +21848,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      vlevo 0 bodů), a oblouk --r-l 16 z .sk-plat by roh popisku uřízl.
      Táž dávka, jakou si v Surface vzala statistika (etalon.css, oddíl
      STATISTIKA DOSTÁVÁ PLÁT). Za body.plochy, takže sklo se nehne. */
-  body.plochy .s-prehled .sk-plat { padding: 12px; }
 
 </style>
 <div class="phone">
@@ -24828,7 +24836,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
      svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
      nezmenší. Za body.plochy, sklo se nehne. */
-  body.plochy .s-zakazky .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -27268,7 +27275,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
      svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
      nezmenší. Za body.plochy, sklo se nehne. */
-  body.plochy .s-vyhled .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-vyhled" data-slot="vyhled">
@@ -30266,7 +30272,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      Odsazení 12 bodů: text .pod začínal na hraně (změřeno vlevo 0
      i vpravo 0) a oblouk --r-l 16 by první řádek uřízl. Táž dávka jako
      u statistiky v etalonu. Za body.plochy, sklo se nehne. */
-  body.plochy .s-hledani .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -30876,7 +30881,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
      svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
      nezmenší. Za body.plochy, sklo se nehne. */
-  body.plochy .s-klienti .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -31487,7 +31491,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
      svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
      nezmenší. Za body.plochy, sklo se nehne. */
-  body.plochy .s-klient .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -36563,7 +36566,6 @@ dsak.tech</textarea>
      v prvním řádku uřízl. Dvanáct bodů je táž dávka, jakou si v Surface
      vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
      Za body.plochy, tedy ve skle se nezmění nic. */
-  body.plochy .s-board .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-board">
@@ -38518,7 +38520,6 @@ INVOICES ISSUED
      Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
      (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
      dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
-  body.plochy .s-github .sk-plat { padding: 12px; }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -39217,7 +39218,6 @@ INVOICES ISSUED
      nad deskou. Odsazení 12 bodů, text začínal na hraně (změřeno
      vlevo 0 i vpravo 0), oblouk --r-l 16 by ho uřízl. Za body.plochy,
      sklo se nehne. */
-  body.plochy .s-pripojeni .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -40630,7 +40630,6 @@ INVOICES ISSUED
      vlastní plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA) a tlačítko
      s obrysem je ovladač, ne deska. Odsazení 12 bodů, text začínal na
      hraně (změřeno vlevo 0 i vpravo 0). Za body.plochy, sklo se nehne. */
-  body.plochy .s-data .sk-plat { padding: 12px; }
 </style>
 
 <div class="phone">
@@ -42221,7 +42220,6 @@ INVOICES ISSUED
 
      Sklo se nehýbe: pravidlo stojí za body.plochy, takže .sk-plat
      v Liquid Glass nemá ani výplň, ani odsazení. */
-  body.plochy .s-soukromi .sk-plat { padding: 12px; }
 </style>
 
 <style>

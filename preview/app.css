@@ -1871,6 +1871,42 @@ body.plochy .flap.gap { box-shadow: none !important; }
   body.app.plochy .view > .screen > .stage {
     padding-left: calc(var(--pad-x) + var(--sa-l));
     padding-right: calc(var(--pad-x) + var(--sa-r));
+    /* ZAOSTŘENÝ PRVEK NESMÍ SKONČIT POD LIŠTOU. body.plochy, telefon
+
+       Lišta je na telefonu plovoucí deska (position: absolute,
+       z-index 3, 370 na 76 bodů na 16,784 při okně 402 na 874)
+       a v téhle kůži je NEPRŮHLEDNÁ: výplň --sk-plat, naměřeno
+       rgb(217,221,230). Ve skle je průsvitná, takže se přes ni
+       aspoň něco prokreslí; tady je pod ní tma.
+
+       Výplň zdola už tu je (padding-bottom 76 + 24 + zóna, oddíl
+       LIŠTA v toku výš), jenže ta drží jen konec obsahu. Doskrolování
+       na zaostřený prvek se řídí ROLOVACÍ VÝPLNÍ, ne obsahovou: podle
+       CSS Scroll Snap 1 zmenšuje scroll-padding "optimální oblast
+       pohledu", a bez ní prohlížeč zarovná spodek prvku na spodek
+       rolovací schránky, tedy 76 bodů pod horní hranu lišty.
+
+       NAMĚŘENO na sestavené appce (Playwright, 402 na 874, Den, kůže
+       plochy, všech 35 pohledů z DOM): postupně se zaostřil každý
+       zaostřitelný prvek mimo lištu a změřilo se, kolik bodů z něj
+       leží v obdélníku lišty. Před opravou 55 prvků pod lištou,
+       nejhorší Zakázky div.item 76 bodů z 79, tedy celý zaostřený
+       řádek neviditelný; Termíny button.q-polozka 68, Kalendář 56.
+       Po opravě 0 prvků a nejmenší vzduch nad lištou 24 bodů (s3).
+
+       Číslo je totéž jako obsahová výplň, tedy 76 (lišta) + 24 (s3,
+       vzduch nad ní) + bezpečná zóna. Píše se znovu a ne přes
+       proměnnou proto, že obsahová výplň se sází o 400 řádků výš
+       v jiném mediálním dotazu a bez lišty; kdyby se sdílely, vypnutí
+       jedné by tiše vyplo druhou.
+
+       SKLO SE NEHNE ANI O BOD: pravidlo nese body.app.plochy. Že
+       stejnou rolovací výplň potřebuje i sklo, stojí v hlášení jako
+       nález pro dráhu, která sklo vlastní.
+       Zdroj: vkus H2 (zásah a zaměření musí být vidět) a WCAG 2.4.11
+       Focus Not Obscured, kde zaostřený prvek nesmí být zakrytý
+       plovoucím obsahem autora. */
+    scroll-padding-bottom: calc(76px + var(--s3) + var(--sa-b));
   }
 }
 
