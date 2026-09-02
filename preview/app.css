@@ -1661,3 +1661,78 @@ body.app.plochy .stats .stat { background-color: transparent; }
   body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
   body.app.plochy .view > .screen > .stage::after { display: none; }
 }
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 1 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+
+   Nálezy kritiků nad rozvržením desky v kůži plochy, každý před
+   opravou přeměřený (Playwright, 1440 na 900 a 1920 na 900). Sklo se
+   nehne: každý selektor nese body.plochy. Váhy: body.app.plochy
+   .view > .screen > .stage > X je 0,5,1 a stojí za oddílem výš
+   v tomtéž souboru, takže vyhrává pořadím tam, kde je váha stejná.
+   ============================================================ */
+@media (min-width: 900px) {
+  /* RYTÁ ČÁRA NAD PLOCHOU JE NA STOLE VZDUCH (nález 11, vysoký). .rule.bleed
+     ve skle dělila dvě průhledné dráhy; v kůži sedí bílá plocha
+     seznamu přímo na ní: sonda Zakázky 1440, rule y 271, seznam top
+     270,6, mezera minus 0,4 bodu; Nastavení rule 444 a harmonika 444.
+     Horní lesk plochy splýval s čárou. Plochy se oddělují samy vrhem,
+     tak čára jde pryč a to, co po ní následuje, dostává 24 bodů (s3)
+     vzduchu. Na telefonu čára zůstává: tam dělí hlavu od těla přes
+     celý displej a plocha pod ní má vzduch z .mt3. */
+  body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
+  body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+
+  /* OBSAH BOKU STOJÍ NA HRANĚ SLOUPCE (nález 18, střední). Bloky ČELA
+     měly tři levé hrany: plochy ČELA na 288, obsah dráhy .deska-bok
+     (výplň 16 z etalon.css u řádku 1008) na 304 a seznam Úkonů na 272
+     (ten řeší etalon.css, oddíl OPRAVÁŘ). Ve skle byla dráha
+     neviditelná; v kůži jsou to tři zuby na jedné svislici: Cash 1440
+     hrany 288 (6 bloků), 304 (2), 683 (5). Dráha bez výplně, karta
+     v roli boku si výplň nechává (je to karta). */
+  body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* MŘÍŽKA MODULŮ PŘES CELÉ ČELO (nález 21, střední). Plocha modulů
+     měla dva sloupce po 177 (etalon.css, .mods), tedy 370 z 733 bodů
+     ČELA, a vpravo od ní zůstávalo 363 bodů země, zatímco boky vedle
+     jsou plné. Sloupce se dopočítají ze šířky: čtyři na 733 (1440),
+     tři na 622 (1920). Dlaždice zůstává 177 nejméně, tedy nezmenšená
+     součástka (doktrína: na stole víc sloupců, ne větší kusy). */
+  body.app.plochy .s-nabidka .stage > .mods {
+    grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
+    width: 100%;
+  }
+
+  /* VYSOUVACÍ PLOCHA JE NA STOLE DIALOG UPROSTŘED (nález 17, vysoký).
+     .plocha je fixed s inset 0, takže dialog Poznámka byl bílá deska
+     1440 na 900 s rádiusem 24 a vrhem --sk-4, které rohy ani vrh
+     nikdo nevidí, obsah 564 bodů nahoře a 700 bodů prázdna pod ním,
+     s úchytem telefonu navrchu. Střed bez transformu: inset 0
+     a margin auto s pevnou šířkou a výškou z obsahu, protože
+     transform nese příjezd (pohyb.css, .sheet translate3d 100 %
+     na none) a druhý transform by ho přepsal. Zavřená plocha čeká
+     100 vh pod oknem místo 100 % vlastní výšky, jinak by vystředěná
+     deska v zavřeném stavu koukala zespodu do okna. Šířka 640 je
+     ČELO na 1440 (564) plus dvě výplně 24 a 28; na užším okně 90 vw.
+     Úchyt se schová: na stole se plocha netahá prstem. */
+  body.plochy .sheet.plocha {
+    inset: 0;
+    margin: auto;
+    width: min(640px, 90vw);
+    height: fit-content;
+    max-height: 80vh;
+    padding-bottom: 0;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  body.plochy .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
+  body.plochy .sheet.plocha .stage {
+    height: auto;
+    max-height: 80vh;
+    padding: var(--s3) var(--s3) var(--s3);
+  }
+  body.plochy .sheet.plocha .uchyt { display: none; }
+}

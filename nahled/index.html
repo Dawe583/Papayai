@@ -6436,8 +6436,19 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
    elevace nic nepřibývá. Vyloučeno: zaškrtávátka, rádia a jezdce
    (vlastní kresba), tlačítka typu button a submit (165 výskytů
    type="button" v preview/screens, jsou to ovladače, ne vstupy)
-   a .psaci (řádek psací plochy, kreslí ji obrazovka). Váha 0,4,2. */
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci) {
+   a .psaci (řádek psací plochy, kreslí ji obrazovka). Váha 0,4,2.
+
+   2. ZÁŘÍ, OPRAVÁŘ: POLE UVNITŘ .datum VRYP NEBERE (nález 2, vysoký).
+   Datové pole As of na Settings je obal .datum (pilulka s vrypem,
+   STARÉ RODINY níž) a v něm input.rucne a input.kalendar; tohle
+   pravidlo dávalo vryp se zaoblením 12 i oběma vnořeným polím, takže
+   na sobě ležely tři vrypy, a .rucne je o 18 bodů vyšší než obal
+   (44 proti 26, záporný okraj 9), takže nad pilulkou vyčníval druhý
+   tmavý obdélník: sonda 402, .datum 140 x 26 top 118,4 r 9999,
+   .rucne 96 x 44 top 109,4 r 12, obojí --sk-v. Vryp nese jen obal,
+   pole uvnitř zůstávají průhledná (background: none z etalonu výš)
+   a svit zaměření bere obal přes :focus-within (níž, OPRAVÁŘ). */
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
@@ -6459,8 +6470,16 @@ body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio
 
    Knihovní pole .q-pole-vstup obrys nebere: má vlastní stav zaostření
    (border 2 body akcentu, knihovna.css) a třetí kroužek by z něj
-   udělal terč. Svit bere. */
-body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back]):not(.q-pole-vstup):focus-visible {
+   udělal terč. Svit bere.
+
+   2. ZÁŘÍ, OPRAVÁŘ: I ŘÁDEK VÝBĚRU (nález 6, střední, a nález 7
+   nízký). Řádek plachty výběru (Etalon.app.vyber) nese data-i a
+   role="button", ne data-go, takže výčet minul a vyhrál základní
+   obtah 2 body --ink s !important: sonda plachta 402, outline
+   rgba(0,0,0,0.87) solid 2px přes celou šířku 370 bodů, roh 0, svit
+   3 body pod ním nebyl znát. Dva výběrové znaky do výčtu a obtah je
+   1 bod akcentu jako všude (vkus T5: ostrá linka plus svit). */
+body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):focus-visible {
   outline: 1px solid var(--akcent) !important;
   outline-offset: 2px !important;
 }
@@ -6477,7 +6496,7 @@ body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], 
 body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):focus-visible {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
 }
 /* POD SVITEM STOJÍ KLIDOVÝ RECEPT TOHO KTERÉHO PŘEDMĚTU, NE TLAČÍTKA.
@@ -6831,6 +6850,252 @@ body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
    jedenácti dá 41 a záporný okraj drží řádek na stejné výšce, takže
    se rozvržení nehne ani o bod (naměřeno: řádek 44 před i po). */
 body.plochy .s-nastaveni .tuk { padding: 12px 0; margin: -12px 0; }
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 1 (2. ZÁŘÍ 2026). body.plochy
+
+   Nálezy kritiků nad sestaveným index.html, každý před opravou
+   přeměřený sondou (Playwright, 402 na 874 a 1440 na 900, kůže
+   plochy ve Dni i v Noci). Pravidla stojí tady, na konci souboru,
+   protože každé z nich přebíjí zápis o kus výš nebo v knihovna.css
+   a v pořadí souboru se tím nic nerozhoduje: rozhoduje váha
+   a !important u stínů (viz hlavičku DRUHÝ VZHLED). Nic z toho
+   neplatí ve skle: každý selektor začíná body.plochy.
+   ============================================================ */
+
+/* SLIBY: DVĚ KARTY, NE JEZDEC (nález 1, vysoký). Obal .volic.karty
+   dostává z pohyb.css obrys 1 bod (výčet OBRYS PLOCHÉHO REŽIMU) a
+   oddíl Sliby výš mu vzal jen výplň a stín, obrys zůstal: sonda 402,
+   outline rgba(17,24,39,0.5) 1px na rámečku 370 x 154,8 se zaoblením
+   9999, jezdec 0 x 0 (display none), a uvnitř dvě karty 370 x 69,4,
+   každá pilulka s vrypovým přechodem. Na snímku zlomená oválná
+   závorka přes celou šířku. Obrys jde pryč a karta bere materiál
+   karty: --sk-plocha, --sk-1 a --r-l 16 (zámek rádiusů, karta v ploše
+   nebo na desce 16 až 24, ne pilulka 69 bodů vysoká). Aktivní karta
+   je vryp --sk-v: přepínač dvou poloh, zamáčknutá je ta, která platí
+   (geeksforgeeks, vnitřní stín jako jediný nositel zamáčknutí).
+   Rámeček karty v glass kresbě je průhledný border 1 bod s
+   background-clip: padding-box; tady se výplň táhne až po border-box,
+   aby mezi vrhem a výplní nezůstal bod země. Geometrie se nehne
+   (border zůstává, padding 14 x 16 zůstává). Váha 0,3,1 nad 0,2,1
+   obrazovky. Recepty --sk-1 a --sk-v jsou ze žebříku, brána elevace
+   se nehne. */
+body.plochy .s-sliby .volic.karty { outline: 0; }
+body.plochy .s-sliby .karta {
+  border-radius: var(--r-l);
+  background-clip: border-box;
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-sliby .karta.on {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+
+/* DATUM: SVIT ZAMĚŘENÍ NA OBALU (nález 2, dokončení). Pole uvnitř
+   .datum už vryp ani svit neberou (VSTUP JE VRYP výš), takže by
+   zaostřený As of neměl žádné zaměření; obal ho bere přes
+   :focus-within, tedy stejný svit nad vrypem jako každý vstup. */
+body.plochy .datum:focus-within {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+
+/* ÚKONY: SEZNAM S 16 BODY VZDUCHU JAKO KAŽDÁ PLOCHA (nález 5, střední;
+   rozvržení 14 a 18). 31-ukony.html táhne .q-seznam záporným okrajem
+   16 od hrany k hraně (ve skle nemá plochu, tam to nevadí); v kůži je
+   to bílá plocha r 16 s vrhem --sk-1, které rolovací schránka usekla
+   rohy i vrh: sonda 402, rámeček x 0 až 402 proti 16 až 386 u všech
+   ostatních ploch; na 1440 levá hrana 272 proti 288. Okraj jde na
+   nulu a položka bere 12 bodů jako řádek každé plochy (DVANÁCT, NE
+   ŠESTNÁCT). Váha 0,3,1 nad 0,2,0 obrazovky. */
+body.plochy .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
+body.plochy .s-ukony .q-polozka { padding-left: 12px; padding-right: 12px; }
+
+/* ŘÁDEK NEPŘESAHUJE PLOCHU SEZNAMU (nález 10, vysoký). app.css dává
+   řádku s úkonem margin 0 -10px a padding 10 (ve skle, kde seznam
+   hranici nekreslí, tím tón najetí sahá až za text); v kůži má .list
+   bílou plochu s vrhem a řádky z ní trčely o 10 bodů na obě strany
+   i s oddělovačem: sonda Zakázky 1440, karta x 288 až 1021, řádky 278
+   až 1031, oddělovač 753 bodů v ploše 733. Okraj jde na nulu; 12 bodů
+   výplně z PLOCHA SKUPINY zůstává a ořez se nepoužívá, protože
+   overflow: clip by usekl i svit zaměření řádku (3 body ven). Váha
+   0,3,1 nad 0,2,1 app.css. */
+body.plochy .list > .row:is([data-go], [data-akce]),
+body.plochy .list > .item:is([data-go], [data-akce]),
+body.plochy .q-seznam > .item:is([data-go], [data-akce]) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* POPISEK PLOVOUCÍHO POLE SEDÍ UVNITŘ VRYPU (nález 4, střední). Pole
+   v kůži je vryp bez rámu (knihovna.css, oddíl kůže), ale popisek se
+   dál zvedal na hranu, kde ve skle přerušoval rám, a maskoval ji
+   --pole-podklad: na poli položeném přímo na zemi je to bílý obdélník
+   rgb(255,255,255) na #e4e7ec, 1,20:1, kolem každého slova (Nová
+   zakázka 6 popisků, Sign in 2, Úvod 2, GitHub 1). Rám tu není, tak
+   není co maskovat: popisek jde dovnitř vrypu jako u výplňové varianty
+   (translate(0, -9px) scale(0.75), knihovna .q-pole.vypln) a text pole
+   se posune pod něj. Výška pole se nemění: 16,5 + 16,5 bylo 33 výplně
+   svisle, 26 + 7 je 33; zaostřené pole má rám 2 body a výplň 15,5 + 13,
+   tady 25 + 6 při rámu 2. Noční maska #2f333a z pravidla POPISEK
+   V NOCI výš tím ztrácí smysl a přebíjí se touž vahou plus třídou.
+   Kontrast popisku na vrchu vrypu #e5e8ee: --ink-3 4,7:1, akcent
+   #1565c0 4,68:1; v Noci na #16181c bílá 0,55 5,6:1, #90caf9 10,2:1.
+   Zdroj: vkus T5 (popisek nad textem, ne zástupný text) a MUI
+   FilledInput, ze kterého je i výplňová varianta knihovny. */
+body.plochy.plochy .q-pole .q-pole-vstup {
+  padding-top: 26px;
+  padding-bottom: 7px;
+}
+body.plochy.plochy .q-pole .q-pole-vstup:focus {
+  padding-top: 25px;
+  padding-bottom: 6px;
+}
+body.plochy.plochy .q-pole .q-pole-vstup:not(:placeholder-shown) ~ .q-pole-popisek,
+body.plochy.plochy .q-pole.plove .q-pole-popisek,
+body.plochy.plochy .q-pole:focus-within .q-pole-popisek,
+body.plochy.plochy .q-pole.je-zaostreno .q-pole-popisek {
+  transform: translate(0, -9px) scale(0.75);
+  background: none;
+}
+
+/* ODKAZ NA ZEMI (nález 8, střední). a.q-odkaz nese --akcent, tedy
+   #1565c0, a zem není plochá: nese spád a zrno, takže uprostřed
+   obrazovky, kde odkaz Where to find both stojí, je nejtmavší bod pod
+   textem rgb(221,224,229) a poměr 4,34:1, laťka 4,5:1 (14 bodů, 400).
+   Tmavý akcent kůže (#0d47a1, blue 900) měří 7,6:1 a v Noci je totéž
+   jméno #bbdefb, 13:1 na zemi #15171b. Podtržení nese odkaz i bez
+   barvy (vkus T5, WCAG 1.4.1: barva není jediný nositel). */
+body.plochy a.q-odkaz:not(.tichy) {
+  color: var(--akcent-tmava);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* NAJETÍ NA TLAČÍTKA KNIHOVNY (nález 15, střední; vkus H1, jen pod
+   hover: hover a pointer: fine). knihovna.css dává lesk najetí
+   (--sk-ovladac-najeti) jen třídě .je-najeti, kterou nasazuje skript
+   po pointerenter, a ten na tlačítkách z obrazovek neběží: sonda 1440,
+   .q-btn.plny.akcent New job před i po najetí rgb(21,101,192), stín
+   --sk-2, transform none; .q-btn.tichy Add expense totéž; .seg bez
+   změny. Bílé ovladače berou lesk (spodek přechodu #e9ecf2 místo
+   #f1f3f7, 1,04:1, světlo se posunulo); barevné plné tlačítko si
+   barvu nechává a světlo bere filtrem jasu 1,06 (Kokonut UI: lesk
+   při najetí, žádná nová barva; vkus H3: rozměr se nemění). filter
+   je jedna ze tří vlastností, které vkus P2 dovoluje přecházet, a
+   pohyb.css ho má ve výčtu transition-property u téhle rodiny. Váha
+   0,4,1 nad 0,3,1 knihovny. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy :is(.q-btn.tichy, .q-segment, .volic .seg):not(:disabled):not(.on):hover {
+    background-image: var(--sk-ovladac-najeti);
+  }
+  body.plochy .q-btn.plny:not(:disabled):hover { filter: brightness(1.06); }
+  /* Textové tlačítko na zemi (nález 11, nízký): .q-btn.holy Today,
+     Download .ics, Edit the menu má transparent a žádné najetí, tedy
+     jediný ovladač v kůži, o kterém myš nic neřekne. Tichý tón
+     --dotek je táž vrstva, jakou má řádek seznamu. */
+  body.plochy .q-btn.holy:not(:disabled):hover { background-color: var(--dotek); }
+}
+
+/* VYPNUTÝ PŘEPÍNAČ MÁ HRANICI (nález 16, střední; WCAG 1.4.11, laťka
+   3:1 pro hranici ovladače). Ve Dni je dráha vryp #e5e8ee až #f3f5f9
+   na zemi #e4e7ec, 1,01 až 1,14:1, a vlasová linka receptu --sk-v
+   (0,12) dává 1,19:1: bílá skvrna vedle popisku follows the system.
+   Dráha bere tmavší spád a k vrypu přibývá linka --sk-hrana (0,5),
+   která na zemi měří 3,2:1 (táž barva, jakou nese prázdná hvězda,
+   viz HVĚZDY výš). Je to sedmý recept skeuomorfního žebříku, tedy
+   jeden recept mimo něj proti stropu 2 v elevace.js; zapnutý stav
+   je barva a hranici má sám. V Noci je dráha #16181c na zemi
+   #15171b, hranici tam dělá bílá linka 0,45 stejně. */
+body.plochy .q-vypinac:not([aria-checked="true"]) {
+  box-shadow: var(--sk-v), inset 0 0 0 1px var(--sk-hrana) !important;
+}
+body.plochy:not(.skin-noc) .q-vypinac:not([aria-checked="true"]) {
+  background-image: linear-gradient(180deg, #d3d7de 0%, #e0e3e9 100%);
+}
+
+/* ŠTÍTEK V PLOŠE BEZ VLASTNÍHO VRHU (nález 4, nízký; vkus V3, doktrína
+   hloubka je hierarchie). .q-chip nese --sk-1 s vnějším vrhem a stojí
+   uvnitř seznamu nebo karty, která má týž --sk-1: sonda 402, chip
+   60 x 24 s 0 1px 2px a 0 4px 8px -2px uvnitř plochy s týmž stínem,
+   na Slibech 6 štítků. Stín jde pryč a hranu nese obrys --sk-hrana
+   dovnitř rámečku (žádný nový recept stínu, obrys brána elevace
+   nepočítá). Barevné varianty nesou lesk přes barvu a hranici má
+   barva sama, těch se to netýká. */
+body.plochy :is(.list, .q-seznam, .q-karta) .q-chip:not(.akcent, .uspech, .varovani, .pozor, .obrys) {
+  box-shadow: none !important;
+  outline: 1px solid var(--sk-hrana);
+  outline-offset: -1px;
+}
+
+/* KLÍČ ŘÁDKU SE NELÁME UVNITŘ SLOVA (nález 19, střední). Hodnota
+   s výpustkou si vezme, kolik chce, a klíč s overflow-wrap: anywhere
+   dostane zbytek: sonda Klient 1920, PROFILE · NOTE, .k 19 bodů
+   široký na dva řádky (No / te), .v 208 z 267. Klíč dostává nejmenší
+   šířku šesti znaků a hodnota se smí zkrátit (má výpustku). */
+body.plochy .list .row > .k { min-width: 6ch; }
+body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; }
+
+/* PAPÍR REPORTU PŘIZNÁVÁ ROLOVÁNÍ (nález 20 střední a 2 nízký).
+   Papír je vnořená rolovací schránka a poslední viditelný řádek
+   byl useknutý uprostřed písmen (sonda 402: clientHeight 184,
+   scrollHeight 224; 1440: 184 proti 204), což čte jako chyba sazby.
+   Na telefonu se řádek nechá dojet do průhledna maskou přes
+   posledních 24 bodů (jeden řádek a kus), takže je vidět, že text
+   pokračuje; na stole je pod papírem 400 bodů volné desky, tam
+   papír vyroste na obsah. */
+body.plochy .s-report .papir {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+@media (min-width: 900px) {
+  body.plochy .s-report .papir {
+    flex: none;
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ZNAČKA MODULU V ZÁMKU RÁDIUSŮ (nález 3, nízký; vkus V1, V2).
+   Čtverec značky 32 x 32 měl zaoblení 9, hodnotu mimo žebřík kůže
+   (24, 16, 12, 8, pilulka), uvnitř položky 16 s odsazením 12; --r-s 8
+   je stupeň pod 12 a Nabídka tak nese čtyři rádiusy místo pěti. */
+body.plochy .mods .q-polozka .znak { border-radius: var(--r-s); }
+
+/* TĚSNÝ ŘÁDEK BOKU NA 40 BODŮ (nález 5, nízký; vkus H2). Řádky
+   .list.tight s úkonem měřily 36,3 (Zakázky 2, Zakázka 1); vyrostou
+   o 3,7 bodu, nepřekrývají se a cíl prstu je 40. */
+body.plochy .list.tight > .row[data-go] { min-height: 40px; }
+
+/* PSACÍ POLE DIALOGU JE VRYP (nález 7 střední a 17 vysoký). textarea
+   .psaci v plachtě (Etalon.app.dialog) byla jediný vstup v kůži bez
+   materiálu: sonda plachta 402, border-radius 0, box-shadow none,
+   rám 1 bod #1565c0 na bílé desce, výška 84; pole Hledání vedle toho
+   r 12 a --sk-v. Vryp má výjimku :not(.psaci) ve VSTUP JE VRYP, protože
+   řádkové .psaci (vpisovaná hodnota v řádku Nastavení) je řádek, ne
+   pole; víceřádkové textarea.psaci je pole. Tlačítko Save v plachtě
+   je stará rodina .pill.solid, tedy černá pilulka: bere akcent a lesk
+   přes barvu jako hlavní tlačítko knihovny, aby Save čtl jako táž
+   hlavní akce jako New job (vkus S3: jeden akcent). Tvar a nápis
+   pilulky drží app.js, na ten se odsud nesahá. */
+body.plochy .plocha textarea.psaci {
+  border: 0;
+  border-radius: var(--r-m);
+  padding: 12px 16px;
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .plocha textarea.psaci:focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy .plocha .pill.solid {
+  background-color: var(--akcent);
+  color: var(--akcent-tuz);
+}
 
 
 /* ===== vrstva knihovna.css ===== */
@@ -14812,8 +15077,15 @@ body.plochy .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
               color var(--t-ovladac, 0.25s) var(--ease-inout),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              filter var(--t-stav, 0.15s) var(--ease-out, ease),
               transform var(--t-pruzina-karta) var(--pruzina-karta);
 }
+/* 2. září, opravář: filter ve výčtu kvůli najetí na barevné plné
+   tlačítko (etalon.css, oddíl OPRAVÁŘ: brightness 1,06 pod hover:
+   hover). Bez něj by světlo naskočilo skokem; --t-stav 150 ms je doba
+   stavu, který se rozsvítí, ne dojíždí (týž důvod jako u tónu řádku
+   boku níž). Naměřeno před: hover .q-btn.plny.akcent beze změny,
+   filter none; po: brightness(1.06) za 150 ms. */
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
@@ -21627,9 +21899,18 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
      Rám buňky se ruší, jinak by kreslily obě značky naráz. */
   .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
+  /* 2. září, opravář: linka --ink-3, ne --ink-2. Prstenec dneška a
+     obrys tečky faktury níž nesly 0,7 tuše a byly to dva vlastní
+     recepty stínu (vnější a vnitřní 0,7), zatímco jezdec voliče a vaz
+     výhledu nesou touž vlasovou linku v 0,6 (--ink-3): projdi.js
+     v Noci počítal 8 různých receptů mimo žebřík proti stropu 7 a
+     ten osmý (rám nabídky v Noci) leží v knihovna.css. Sloučením na
+     --ink-3 odchází z appky dva recepty (Den 7 na 5, Noc 8 na 6).
+     Kontrast linky: 0,6 černé na bílé 4,0:1, v Noci 0,55 bílé na
+     #2a2d33 6,7:1, laťka 3:1 (WCAG 1.4.11) drží. */
   .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-2);
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
   }
   /* Vybraný den je plné kolečko v akcentu, tedy táž velikost a týž tvar
      jako dnešek, jen vyplněný: dvě různé značky pro dva různé stavy na
@@ -21695,7 +21976,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   }
   .s-kalendar .kal-tecka.t-faktura {
     background: none;
-    box-shadow: inset 0 0 0 1px var(--ink-2);
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
@@ -24433,7 +24714,11 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     line-height: 1.45;
     color: var(--ink-3);
   }
-  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-2); }
+  /* 2. září, opravář: --ink-3 místo --ink-2, aby aktivní karta nesla
+     týž recept vlasové linky jako jezdec voliče (0 0 0 1px --ink-3) a
+     projdi.js nepočítal 0,7 jako vlastní recept; důvod a čísla
+     u téže změny v 37-kalendar.html. */
+  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-3); }
   .s-sliby .karta.on .k-jmeno { color: var(--ink); }
 
   /* ===== PÁS DNESKU =====

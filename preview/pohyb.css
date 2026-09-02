@@ -2175,8 +2175,15 @@ body.plochy .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
               color var(--t-ovladac, 0.25s) var(--ease-inout),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              filter var(--t-stav, 0.15s) var(--ease-out, ease),
               transform var(--t-pruzina-karta) var(--pruzina-karta);
 }
+/* 2. září, opravář: filter ve výčtu kvůli najetí na barevné plné
+   tlačítko (etalon.css, oddíl OPRAVÁŘ: brightness 1,06 pod hover:
+   hover). Bez něj by světlo naskočilo skokem; --t-stav 150 ms je doba
+   stavu, který se rozsvítí, ne dojíždí (týž důvod jako u tónu řádku
+   boku níž). Naměřeno před: hover .q-btn.plny.akcent beze změny,
+   filter none; po: brightness(1.06) za 150 ms. */
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);

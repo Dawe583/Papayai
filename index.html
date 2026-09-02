@@ -2271,20 +2271,20 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
   background-color: var(--panel-a);
   background-image: var(--sk-plocha);
 }
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci) {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
   border-radius: 12px;
 }
-body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back]):not(.q-pole-vstup):focus-visible {
+body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):focus-visible {
   outline: 1px solid var(--akcent) !important;
   outline-offset: 2px !important;
 }
 body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):focus-visible {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
 }
 body.plochy.plochy :is(.list .row, .list .item, .q-seznam .item, .q-polozka, .slot, .bok-p,
@@ -2372,6 +2372,99 @@ body.plochy .s-sliby .volic.karty {
 body.plochy .s-nastaveni .drawer.q-harmonika + .drawer.q-harmonika { margin-top: var(--s1); }
 body.plochy .s-nastaveni .zdroj { line-height: 1.45; }
 body.plochy .s-nastaveni .tuk { padding: 12px 0; margin: -12px 0; }
+body.plochy .s-sliby .volic.karty { outline: 0; }
+body.plochy .s-sliby .karta {
+  border-radius: var(--r-l);
+  background-clip: border-box;
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-sliby .karta.on {
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .datum:focus-within {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
+body.plochy .s-ukony .q-polozka { padding-left: 12px; padding-right: 12px; }
+body.plochy .list > .row:is([data-go], [data-akce]),
+body.plochy .list > .item:is([data-go], [data-akce]),
+body.plochy .q-seznam > .item:is([data-go], [data-akce]) {
+  margin-left: 0;
+  margin-right: 0;
+}
+body.plochy.plochy .q-pole .q-pole-vstup {
+  padding-top: 26px;
+  padding-bottom: 7px;
+}
+body.plochy.plochy .q-pole .q-pole-vstup:focus {
+  padding-top: 25px;
+  padding-bottom: 6px;
+}
+body.plochy.plochy .q-pole .q-pole-vstup:not(:placeholder-shown) ~ .q-pole-popisek,
+body.plochy.plochy .q-pole.plove .q-pole-popisek,
+body.plochy.plochy .q-pole:focus-within .q-pole-popisek,
+body.plochy.plochy .q-pole.je-zaostreno .q-pole-popisek {
+  transform: translate(0, -9px) scale(0.75);
+  background: none;
+}
+body.plochy a.q-odkaz:not(.tichy) {
+  color: var(--akcent-tmava);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy :is(.q-btn.tichy, .q-segment, .volic .seg):not(:disabled):not(.on):hover {
+    background-image: var(--sk-ovladac-najeti);
+  }
+  body.plochy .q-btn.plny:not(:disabled):hover { filter: brightness(1.06); }
+body.plochy .q-btn.holy:not(:disabled):hover { background-color: var(--dotek); }
+}
+body.plochy .q-vypinac:not([aria-checked="true"]) {
+  box-shadow: var(--sk-v), inset 0 0 0 1px var(--sk-hrana) !important;
+}
+body.plochy:not(.skin-noc) .q-vypinac:not([aria-checked="true"]) {
+  background-image: linear-gradient(180deg, #d3d7de 0%, #e0e3e9 100%);
+}
+body.plochy :is(.list, .q-seznam, .q-karta) .q-chip:not(.akcent, .uspech, .varovani, .pozor, .obrys) {
+  box-shadow: none !important;
+  outline: 1px solid var(--sk-hrana);
+  outline-offset: -1px;
+}
+body.plochy .list .row > .k { min-width: 6ch; }
+body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; }
+body.plochy .s-report .papir {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+@media (min-width: 900px) {
+  body.plochy .s-report .papir {
+    flex: none;
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+body.plochy .mods .q-polozka .znak { border-radius: var(--r-s); }
+body.plochy .list.tight > .row[data-go] { min-height: 40px; }
+body.plochy .plocha textarea.psaci {
+  border: 0;
+  border-radius: var(--r-m);
+  padding: 12px 16px;
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .plocha textarea.psaci:focus-visible {
+  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+}
+body.plochy .plocha .pill.solid {
+  background-color: var(--akcent);
+  color: var(--akcent-tuz);
+}
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-3: 0 3px 3px -2px rgba(0,0,0,0.2), 0 3px 4px 0 rgba(0,0,0,0.14), 0 1px 8px 0 rgba(0,0,0,0.12);
@@ -5964,6 +6057,7 @@ body.plochy .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
               color var(--t-ovladac, 0.25s) var(--ease-inout),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
+              filter var(--t-stav, 0.15s) var(--ease-out, ease),
               transform var(--t-pruzina-karta) var(--pruzina-karta);
 }
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
@@ -6531,6 +6625,35 @@ body.app.plochy .view > .screen > .stage > .back:first-child {
   }
 body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
   body.app.plochy .view > .screen > .stage::after { display: none; }
+}
+@media (min-width: 900px) {
+body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
+  body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+body.app.plochy .s-nabidka .stage > .mods {
+    grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
+    width: 100%;
+  }
+body.plochy .sheet.plocha {
+    inset: 0;
+    margin: auto;
+    width: min(640px, 90vw);
+    height: fit-content;
+    max-height: 80vh;
+    padding-bottom: 0;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  body.plochy .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
+  body.plochy .sheet.plocha .stage {
+    height: auto;
+    max-height: 80vh;
+    padding: var(--s3) var(--s3) var(--s3);
+  }
+  body.plochy .sheet.plocha .uchyt { display: none; }
 }
 
 
@@ -7327,7 +7450,7 @@ gap: var(--s1);
     line-height: 1.45;
     color: var(--ink-3);
   }
-  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-2); }
+.s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-3); }
   .s-sliby .karta.on .k-jmeno { color: var(--ink); }
 .s-sliby .pas { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .s-sliby .pas .row {
@@ -7540,9 +7663,9 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     min-height: 52px;
   }
 .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
-  .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
+.s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-2);
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
   }
 .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
   .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
@@ -7582,7 +7705,7 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
   }
   .s-kalendar .kal-tecka.t-faktura {
     background: none;
-    box-shadow: inset 0 0 0 1px var(--ink-2);
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }

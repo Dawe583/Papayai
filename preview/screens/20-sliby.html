@@ -136,7 +136,11 @@
     line-height: 1.45;
     color: var(--ink-3);
   }
-  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-2); }
+  /* 2. září, opravář: --ink-3 místo --ink-2, aby aktivní karta nesla
+     týž recept vlasové linky jako jezdec voliče (0 0 0 1px --ink-3) a
+     projdi.js nepočítal 0,7 jako vlastní recept; důvod a čísla
+     u téže změny v 37-kalendar.html. */
+  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-3); }
   .s-sliby .karta.on .k-jmeno { color: var(--ink); }
 
   /* ===== PÁS DNESKU =====
