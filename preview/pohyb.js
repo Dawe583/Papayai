@@ -684,7 +684,11 @@ window.Etalon = window.Etalon || {};
     var deti = [].filter.call(plocha.children, function (d) {
       return !d.matches(NECEKA) && !d.hidden;
     });
-    var vrsek = stage.getBoundingClientRect().top - stage.scrollTop;
+    // Měří se proti VIDITELNÉMU vršku plochy, ne proti začátku obsahu:
+    // lamely() volají moduly i na seznam, který se přestavěl, když už
+    // je plocha dorolovaná, a pod ohybem je to, co je pod dolní hranou
+    // výřezu teď, ne co je hluboko v obsahu.
+    var vrsek = stage.getBoundingClientRect().top;
     var mereni = deti.map(function (d) { return d.getBoundingClientRect().top - vrsek; });
     var io = new IntersectionObserver(function (zaznamy) {
       zaznamy.forEach(function (z) {
@@ -693,9 +697,20 @@ window.Etalon = window.Etalon || {};
         io.unobserve(z.target);
       });
     }, { root: stage, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    // Čeká jen prvek, který se dorolováním DÁ probudit: po dojetí na
+    // dno plochy musí být vidět aspoň pětina jeho výšky nad okrajem
+    // -8 %, jinak pozorovatel nevystřelí nikdy a prvek by stál o 9 bodů
+    // níž napořád. Naměřeno branou mezery.js proti snímku: First run
+    // na 1440 a 1920 díra 24 na 33 bodů, Cash 402 24 na 28,2, Automation
+    // 402 24 na 32,1, všechno bloky u dna plochy, která roluje o pár
+    // bodů nebo vůbec. Po téhle podmínce zpět na 24.
+    var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
     var kolik = 0;
     deti.forEach(function (d, i) {
       if (mereni[i] <= vyska * OHYB_PODIL) return;
+      var h = d.getBoundingClientRect().height;
+      var videt = vyska * 0.92 - (mereni[i] - dno);
+      if (!(h > 0) || videt < h * 0.2) return;
       d.classList.add('ceka');
       io.observe(d);
       kolik += 1;

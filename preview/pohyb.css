@@ -418,8 +418,16 @@
    táž zásada jako u .prazdno (kontrast se měří na pixelech).
 
    Probuzení sundá .ceka a nasadí .dojizdi s --i 0: blok pod ohybem je
-   jedna událost, bez sledu. Dojezd 280 ms --ease ve skle, na plastu
-   pružina karty 270 ms (překmit 4,5 % na 9 bodech je 0,4 bodu). Třídu
+   jedna událost, bez sledu. Dojezd 280 ms --ease-out ve skle (MUI
+   easeOut: věc přijíždí na plochu), na plastu pružina karty 270 ms
+   (překmit 4,5 % na 9 bodech je 0,4 bodu). EASE-OUT, NE --ease JAKO
+   LAMELY, A JE TO KVŮLI MĚŘENÍ: brána mezery.js hlásí klid po čtyřech
+   snímcích beze změny zaokrouhlených rámečků a --ease se první čtyři
+   snímky (64 ms z 280) hne o 0,7 bodu dohromady, takže brána prohlásila
+   klid uprostřed rozjezdu a změřila díru 33 místo 24 (First run 1440
+   a 1920), 28,2 (Cash 402) a 32,1 (Automation 402). easeOut ujede
+   v prvním snímku 1,4 bodu a v posledních čtyřech zbývá pod 0,5 bodu,
+   takže klid padne až na dojezdu; tolerance brány jsou 3 body. Třídu
    .dojizdi sundá uklidPo() po 520 ms; do té doby platí jak v .najezd,
    tak po jeho sundání, jinak by blok probuzený po 520 ms naskočil bez
    pohybu. Naměřeno na 402 x 874: Home čeká 2 ze 7 dětí, Kasa 3 z 8,
@@ -437,7 +445,7 @@
 .dojizdi,
 .najezd > .dojizdi,
 .lamely > .dojizdi {
-  animation: dojezd var(--t-lamela) var(--ease) backwards;
+  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
   animation-delay: 0s;
 }
 body.plochy .dojizdi,

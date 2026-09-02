@@ -5455,7 +5455,7 @@ body.plochy .graf .kresba {
 .dojizdi,
 .najezd > .dojizdi,
 .lamely > .dojizdi {
-  animation: dojezd var(--t-lamela) var(--ease) backwards;
+  animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
   animation-delay: 0s;
 }
 body.plochy .dojizdi,
@@ -22569,7 +22569,7 @@ function cekaniPodOhybem(plocha) {
     var deti = [].filter.call(plocha.children, function (d) {
       return !d.matches(NECEKA) && !d.hidden;
     });
-    var vrsek = stage.getBoundingClientRect().top - stage.scrollTop;
+var vrsek = stage.getBoundingClientRect().top;
     var mereni = deti.map(function (d) { return d.getBoundingClientRect().top - vrsek; });
     var io = new IntersectionObserver(function (zaznamy) {
       zaznamy.forEach(function (z) {
@@ -22578,9 +22578,13 @@ function cekaniPodOhybem(plocha) {
         io.unobserve(z.target);
       });
     }, { root: stage, threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
     var kolik = 0;
     deti.forEach(function (d, i) {
       if (mereni[i] <= vyska * OHYB_PODIL) return;
+      var h = d.getBoundingClientRect().height;
+      var videt = vyska * 0.92 - (mereni[i] - dno);
+      if (!(h > 0) || videt < h * 0.2) return;
       d.classList.add('ceka');
       io.observe(d);
       kolik += 1;
