@@ -1528,6 +1528,100 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /* KROKOVNÍK NOVÉ ZAKÁZKY SE POSOUVÁ SÁM, 2. září, opravář dráhy
+     obchod (motion.dev/docs/animate, oddíl Timeline sequences,
+     Motion 12.23; P.sled v pohyb.js, rodina .q-kroky z knihovna.css).
+
+     PROČ. Krokovník .q-kroky na 06-nova-zakazka.html byla STATICKÁ mapa
+     formuláře: tři kroky, první měl třídu ted a O.nova do něj nikdy
+     nesahala. Změřeno grepem přes celý modul před zásahem: 0 zápisů do
+     .q-krok a 0 do .q-krok-spojka, takže ukazatel stál na kroku 1 i ve
+     chvíli, kdy byl formulář vyplněný celý a zbývalo jen ťuknout na
+     Create. Po zásahu se krok počítá z polí a mění se s každým znakem.
+
+     KDE JE HRANICE. Krok 1 je "co to je": dokud chybí klient nebo název,
+     není o čem mluvit. Krok 2 je "za kolik": cena je jediné pole, které
+     rozhoduje o penězích, odhad a termín jsou volitelné. Krok 3 je
+     "založit", tedy stav, ve kterém tlačítko opravdu něco udělá. Je to
+     táž trojice, kterou fragment popisuje slovy, jen dopočítaná.
+
+     ČAS. Znak dokončeného kroku doskočí 280 ms, spojka se dokreslí
+     zároveň (at '<') scaleX z 0 na 1 od levého konce a nový krok přijede
+     100 ms před koncem doskoku (at '-100'), tedy 280 + 125 = 405 ms,
+     pod stropem 0,45 s z doktríny. Animuje se jen transform a opacity
+     (vkus P2). Zpátky se nic nepřehrává: smazané pole je oprava, ne
+     postup, a razítko na opravě by ji oslavovalo (týž důvod jako
+     u sledFaze výš).
+
+     Za stráží: bez P.sled nebo pod prefers-reduced-motion se třídy jen
+     přehodí, tedy beze změny významu. */
+  var KROK_DOSKOK = 280;
+
+  function krokFormulare(el) {
+    function hodnota(jmeno) {
+      var pole = el.querySelector('[data-pole="' + jmeno + '"]');
+      return pole ? String(pole.value || '').trim() : '';
+    }
+    if (!hodnota('klient') || !hodnota('nazev')) return 1;
+    if (!hodnota('cena')) return 2;
+    return 3;
+  }
+
+  function sledKroku(host, odkud, kam) {
+    if (typeof P.sled !== 'function' || P.bezPohybu()) return;
+    var kroky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok');
+    });
+    var spojky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok-spojka');
+    });
+    var hotovy = kroky[odkud - 1];
+    var novy = kroky[kam - 1];
+    var spojka = spojky[odkud - 1];
+    var osa = [];
+    if (hotovy && hotovy.querySelector('.q-krok-znak')) {
+      osa.push([hotovy.querySelector('.q-krok-znak'),
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.45 },
+         { transform: 'scale(1)' }],
+        { doba: KROK_DOSKOK }]);
+    }
+    if (spojka) {
+      osa.push([spojka,
+        [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+        { at: '<', doba: 250 }]);
+    }
+    if (novy) {
+      osa.push([novy,
+        [{ opacity: 0.35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { at: '-100', doba: 225 }]);
+    }
+    if (osa.length) P.sled(osa);
+  }
+
+  var novaKrok = 0;
+
+  function kresliKroky(el) {
+    var host = p(el, 'nzKroky');
+    if (!host) return;
+    var kam = krokFormulare(el);
+    var kroky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok');
+    });
+    if (!kroky.length) return;
+    kroky.forEach(function (k, i) {
+      k.classList.toggle('hotovo', (i + 1) < kam);
+      k.classList.toggle('ted', (i + 1) === kam);
+    });
+    var odkud = novaKrok;
+    novaKrok = kam;
+    // Spojka se kreslí od levého konce, protože postup jde zleva doprava;
+    // bez transform-origin by rostla ze středu a vypadalo by to jako
+    // rozevření, ne jako cesta.
+    var spojky = host.querySelectorAll('.q-krok-spojka');
+    for (var i = 0; i < spojky.length; i++) spojky[i].style.transformOrigin = 'left center';
+    if (odkud && kam > odkud) sledKroku(host, odkud, kam);
+  }
+
   O.nova = {
     sestav: function (el) {
       // Vyplněný formulář ve fragmentu je návrhová pravda pro galerii.
@@ -1539,9 +1633,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a ten musí po sestavení stát na výchozí hodnotě.
       novaKdo = null;
 
+      // Krok formuláře se přepočítá na KAŽDÝ znak, ne jen na poli klienta:
+      // hranice mezi kroky leží na klientovi, názvu a ceně, tedy na třech
+      // polích. Přepočet je tři čtení hodnoty a tři přepnutí třídy, takže
+      // se vejde do psaní bez odkladu.
       el.addEventListener('input', function (e) {
         if (e.target.closest('[data-pole="klient"]')) hintKlienta(el);
+        if (e.target.closest('[data-pole]')) kresliKroky(el);
       });
+      // Prázdný formulář stojí na kroku jedna a nemá co přehrávat, takže
+      // se počitadlo vynuluje: první sled patří prvnímu opravdovému
+      // postupu, ne příchodu na obrazovku.
+      novaKrok = 0;
 
       el.addEventListener('click', function (e) {
         // WHO. Týž ťuk jako na Detailu zakázky, jen bez zápisu: tam se
@@ -1586,6 +1689,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           }), function (v) {
             el.querySelector('[data-pole="klient"]').value = v.jmeno;
             hintKlienta(el);
+            // Volič píše do pole programově, a to událost input nevystřelí,
+            // takže by krokovník po výběru klienta ze seznamu zůstal stát.
+            kresliKroky(el);
           });
         }
       });
@@ -1610,6 +1716,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // (data.js, "Zakázku vede ten, kdo ji zakládá"). Výchozí hodnota
       // obou voličů je tím táž, jak žádá docs/28-main-dodelani.md, 3.2.
       kresliVolicKdo(el, novaKdo === null ? D.ja() : novaKdo);
+      kresliKroky(el);
       slozeni(p(el, 'nzCenik'), bokCeniku());
       slozeni(p(el, 'nzPosledni'), bokPoslednich());
       slozeni(p(el, 'nzPonk'), bokPonku());

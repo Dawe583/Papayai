@@ -1089,6 +1089,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }),
       popis: 'Commits by person over the file window, against the busiest one'
     });
+    // PRSTENCE SE PŘEKRESLOVALY DO PRÁZDNA a tohle je ta oprava.
+    // kresby.js si v pripravHosta() píše na hostitele data-kresba=
+    // "prstence" a jeho navesit() pak každý takový prvek BEZ značky
+    // hotovo překreslí z prázdných dat. Naměřeno Playwrightem na 402
+    // se zkušebním tym.json (tři účty, 57, 41 a 7 commitů): první
+    // volání vykreslilo svg.kresba.prstence 168 na 168, druhé volání
+    // z navesit() s rady = null nechalo v hostiteli
+    // <p class="graf-prazdno">Nothing to show yet</p>, takže na
+    // obrazovce nestál ani jeden prstenec. Se značkou tam stojí tři.
+    // Kořenová oprava (tutéž značku psát rovnou v pripravHosta) patří
+    // do preview/kresby.js a je v závěrečné zprávě.
+    host.setAttribute('data-kresba-hotovo', '1');
   }
 
   // ============================================================

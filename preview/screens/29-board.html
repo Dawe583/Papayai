@@ -186,6 +186,17 @@
      táž jako mezi kartami. */
   .s-board .prstence-zateze { margin-bottom: var(--s2); }
   .s-board .prstence-zateze:empty { display: none; }
+  /* KRESBA STOJÍ NA STŘEDU HOSTITELE, 2. září, opravář dráhy obchod.
+     Prstence berou svých 120 bodů z volby v moduly/70-board.js, kdežto
+     hostitel je široký jako dráha, takže kresba visela u levé hrany
+     a napravo od ní zůstávala prázdná země. Naměřeno na sestavené appce,
+     Den, kůže plochy:
+       402   svg 120 bodů v hostiteli 370, tedy 0 vlevo a 250 vpravo
+       1440  svg 120 bodů v dráze 733, tedy 0 vlevo a 613 vpravo
+     Po zásahu je to 125 a 125, respektive 306 a 306. Legenda pod kresbou
+     zůstává na plnou šířku a zarovnaná doleva: je to řádkový seznam
+     jmen a čísel, ne obrázek. */
+  .s-board .prstence-zateze > svg { display: block; margin-inline: auto; }
 
   /* TAŽENÍ POTŘEBUJE touch-action: none UŽ PŘED pointerdown, protože
      prohlížeč rozhoduje o rolování při začátku dotyku (pohyb.js, oddíl

@@ -853,6 +853,21 @@
    příspěvků výš, a rolování si bere vlastní schránka, aby vodorovné
    přetečení nevylezlo do plochy obrazovky (hlídá ji preview/stul.js). */
 .kresba { display: block; }
+/* ROZPTYL NEOŘEZÁVÁ, 2. září, opravář dráhy kresby.
+
+   Bod rozptylu dostal dotykové pole 24 bodů (kresby.js, cil-pole),
+   jenže bod s nejvyšší hodnotou leží na horní hraně kresby (cy 0 na
+   Klientech 402), takže svg s výchozím overflow hidden mu polovinu
+   pole uřízlo: brána kompozice.js naměřila cíl 22 na 12 bodů proti
+   nule v rohatce. Posunout bod dovnitř nejde, ležel by vedle své
+   linky stupnice a kresba by lhala o hodnotě; zmenšit pole taky ne,
+   spadlo by pod laťku 24 (WCAG 2.2 AA 2.5.8). Ořez se proto vypne
+   jen u rozptylu: pole je průhledné, takže se nic nepřikreslí, a bod
+   s krajní hodnotou se navíc konečně vykreslí celý, ne půlkou.
+
+   Ostatní kresby si ořez nechávají: čára a plocha se u kraje
+   ořezávají schválně (maska, projekce) a mřížka roku roluje. */
+.kresba.rozptyl { overflow: visible; }
 .kresba-roluje {
   overflow-x: auto;
   overflow-y: hidden;
@@ -1061,7 +1076,32 @@
   gap: var(--s2);
   margin-top: var(--s1);
 }
-.graf-legenda .kus { display: flex; align-items: center; gap: 5px; }
+/* KUS LEGENDY JE OD 2. ZÁŘÍ CÍL, TAK MUSÍ MÍT ROZMĚR CÍLE
+   (opravář dráhy kresby, nález N9).
+
+   Kus dostal roli tlačítka a tabindex, aby se k zvýraznění dílu dalo
+   dojít i klávesnicí (kresba.js, legenda). Tím ale začal spadat do
+   pravidla 6 brány kompozice.js: naměřeno 8 kusů 69 na 16 az 84 na 16
+   bodů na Zakázkách, 5 kusů 370 na 16 na Kalendáři a 4 na Výhledu,
+   všechny pod laťkou, proti nule v rohatce.
+
+   Laťka té brány není 44 na 44 naslepo: pod 44 smí být cíl, který má
+   aspoň 24 na 24 a jehož střed je od středu každého jiného cíle
+   aspoň 24 bodů daleko (WCAG 2.2 AA, kritérium 2.5.8, měří to
+   kompozice.js samo). Dvacet čtyři je proto minimum výšky: kusy
+   stojí v řádku s mezerou --s2 16 bodů, takže vodorovně mají středy
+   nejmíň 66 bodů od sebe (nejužší kus 50) a svisle 24 plus 16 = 40.
+   Čtyřiačtyřicítka by šla jedině přes neviditelné pole kolem kusu
+   a to by se sousedům překrylo, což vkus H2 zakazuje.
+
+   Řádek legendy tím roste ze 16 na 24 bodů, tedy o 8, a to je jeden
+   stupeň rozestupu (s1), ne číslo mimo žebřík. */
+.graf-legenda .kus {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+}
 .graf-legenda .vzorek {
   width: 12px;
   height: 3px;
@@ -1093,6 +1133,41 @@
   color: var(--ink-3);
 }
 .graf-legenda .hodnota { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   ZAOSTŘENÍ V KRESBĚ A V LEGENDĚ, 2. září, opravář dráhy kresby
+   (nález N9)
+
+   Naměřeno před: zaostřitelných cílů 0 z 373 na Domovské, 0 z 375
+   na GitHubu, 0 ze 14 na Výhledu, 0 z 8 na Zakázkách. Kresba i kus
+   legendy jsou od tohohle kola cíl Tabu (kresba.js sází tabindex
+   a obsluhuje šipky), takže musí být vidět, kde zaostření stojí.
+   Sklo pro ně pravidlo nemá: etalon.css dává obrys jen značkám
+   button, input, textarea, select a datovým atributům (řádek 3200),
+   svg mezi nimi není, a role="button" tam přibyla až v kůži Surface
+   (řádek 6560). Tohle pravidlo je proto pro obě kůže.
+
+   Obrys, ne stín: outline se kreslí MIMO box a do rozvržení nemluví,
+   takže zaostření neposune ani bod, jak žádá brána projdi.js
+   ("zaostření klávesnicí neposune ani bod"). Měkký svit akcentu
+   (bklit focus-ring, krytí 0,25) jde přes box-shadow, a ten by
+   v kůži Surface musel obcházet pravidlo .plochy * z pohyb.css;
+   dva body odsazení dělají tutéž práci levněji.
+
+   Kontrast obrysu drží akcent: ve Dni Surface 5,07:1 proti zemi
+   #e4e7ec a 5,90:1 proti bílému vršku karty, tedy nad 3:1, které
+   WCAG 1.4.11 žádá po hranici ovládacího prvku (vkus T5).
+   ============================================================ */
+.kresba:focus-visible,
+.mrizka.pevna:focus-visible,
+.graf-legenda .kus:focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs, 4px);
+}
+/* Kresba je cíl Tabu, ale ne text k označení myší: tažení po ní čte
+   hodnoty, a modrý výběr přes celý graf je vedlejší účinek, ne stav. */
+.kresba[tabindex] { -webkit-user-select: none; user-select: none; }
 
 /* ============================================================
    POHYB
@@ -1452,12 +1527,19 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   transition-timing-function: var(--ease), var(--pruzina-ukazatel);
   pointer-events: none;
 }
-/* Ukazatel stoupá na hlavu sloupce. Výšku sloupce drží --v (05-graf.js
-   osad zapisuje procenta), takže se posun počítá z ní a ne z pixelů:
-   pás je vysoký 74 bodů na telefonu i na stole. */
+/* Ukazatel stoupá na hlavu sloupce. Výšku sloupce nese --v, a to
+   BEZ JEDNOTKY: kresba.js ji zapisuje na sloupec, na kterém stojí
+   prst (hlavaSloupce, důvod a čísla tam). Do 2. září tu stálo
+   var(--v, 0%) a psát ji měl 05-graf.js; nezapisoval ji nikdo a
+   procento krát pixel stejně není platný součin, takže celá
+   deklarace padala a ukazatel stál na základně (naměřeno computed
+   transform "matrix(1, 0, 0, 1, 0, 0)", posun nula bodů). S holým
+   číslem vyjde na pásu 48 a sloupci 75 procent posun minus 36 bodů.
+   Počítá se z pásu a ne z pixelů proto, že pás je vysoký 74 bodů na
+   telefonu i na stole. */
 .graf .bars .bar.mirim::before {
   opacity: 1;
-  transform: translateY(calc(-1 * var(--v, 0%) * 0.01 * (var(--graf-pas) - var(--graf-zaklad))));
+  transform: translateY(calc(-1 * var(--v, 0) * 0.01 * (var(--graf-pas) - var(--graf-zaklad))));
 }
 /* Stoh dvou řad (Runway: jisté a vážené) dostane mezi díly dva body,
    aby se hranice poznala i tam, kde mají obě řady tutéž tuš
@@ -1813,6 +1895,22 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    ::before (vkus H2), aby se dva úchyty vedle sebe nepřekrývaly.
    ============================================================ */
 .q-okno { display: block; margin-top: var(--s1); }
+/* SOUČET VYBRANÉHO ÚSEKU nad kartáčem (kresby.js okno, volba soucet;
+   návrh O12 od stavitele obr-penize). Sazba je T5 14 bodů, tedy
+   stupeň stupnice, ne třináctka mimo ni; tabulková číslice proto, že
+   se číslo mění taháním a netabulková by pod prstem poskakovala
+   (vkus T3). Řádek si drží výšku i prázdný, aby se pás při prvním
+   součtu neposunul dolů: 14 krát 1,35 je 19 bodů. */
+.q-okno-soucet {
+  display: block;
+  min-height: 19px;
+  margin-bottom: var(--s1);
+  font-size: var(--t5);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .q-okno-pruh {
   position: relative;
   height: 40px;

@@ -3978,7 +3978,18 @@ body.plochy .skupina { background: var(--panel-a); }
   position: relative;
   min-width: 30px;
   padding: 7px 5px 8px;
-  border-radius: 4px;
+  /* KLAPKA JDE NA ŽEBŘÍK RÁDIUSŮ (kolo 3, nálezy kritika telefonu N9
+     a N15, střední a nízká). Sonda Kasa 402 posbírala na jedné
+     obrazovce šest různých zaoblení mimo pilulky a kruhy: 3 (gauge),
+     4 (klapka), 8 (zaškrtávátko), 12 (segmenty a tlačítka), 16 (karty
+     a seznamy), 24 (deska a bok). Hlavička ZÁMEK RÁDIUSŮ KŮŽE níž
+     v tomhle souboru povoluje čtyři hodnoty (24, 16, 12, 8) a klapka
+     o 4 bodech mezi ně nepatří: je to plastová destička 30 na 37,
+     tedy ovladačový rozměr, ne mikrokresba. Na --r-s (8) se počet
+     hodnot na Kase sníží ze šesti na pět a klapka drží tvar dál
+     (poloměr je pořád pětina její kratší strany). Zbylá pátá hodnota
+     je 3 body u span.gauge, a ta leží mimo tenhle soubor. */
+  border-radius: var(--r-s);
   /* Dvě klapky, ne obdélník s čárou. Horní stojí blíž ke světlu a je
      světlejší, dolní je odkloněná a tmavší. Tón nese karta, ne číslice,
      aby se nesnížila čitelnost bílého tisku. */
@@ -4712,7 +4723,62 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Hodnota v řádku seznamu. Drží svůj sloupec vpravo a nepřetéká,
    i když je částka přes milion. Širší sloupec by tlačil popisek
    do druhého řádku. */
-.psaci.hodnota { width: 84px; height: 26px; line-height: 1.4; text-align: right; }
+/* ZÁSAHOVÁ PLOCHA VPISOVANÉ HODNOTY JE 44, KRESBA ZŮSTÁVÁ 26
+   (kolo 3, nálezy kritika telefonu N7 a N13, střední; doktrína
+   docs/03-design.md, přístupnost bod 9: cíl dotyku 44).
+
+   Sonda Nastavení 402: input.psaci.hodnota 104 na 26 bodů, tedy o 18
+   bodů nižší, než na co se dá prstem trefit; na Zakázce totéž.
+   Vedlejší pole As of v témž bloku přitom 44 bodů má, jen si je bere
+   lstí: .datum .rucne je 96 na 44 se záporným okrajem -9, takže řádek
+   měří dál 26 a prst má celých 44 (viz .datum .rucne níž). Do vlny 15
+   se tenhle rozdíl vysvětloval tím, že input nemá pseudoprvek, kterým
+   by se zásah roztáhl; lest se záporným okrajem ho nepotřebuje.
+
+   Táž lest se sem tedy jen přenáší: 26 na 44 a margin -9px 0. ZMĚŘENO
+   PŘED A PO: pole 104 na 26 je teď 104 na 44, řádek seznamu drží
+   dál 44 bodů (Nastavení 402: 44, 44, 44, 60; Zakázka: 50, 50, 50),
+   text zůstal na místě a linka pod ním taky (viz odstavec u pravidla),
+   takže se rozvržení nehne o bod a brány mezer, kompozice a shody
+   měří totéž. Obě pole bloku Money mají od téhle vlny stejný cíl 44.
+
+   LINKA POD HODNOTOU JE VIDĚT (vkus T5, hranice ovládacího prvku
+   aspoň 3:1). Základ .psaci kreslí --rule-d, ve Dni rgba(0,0,0,0.12),
+   což na bílé kartě měří 1,28:1, tedy pole se od textu nepozná.
+   --ink-3 měří 5,74:1 ve Dni a 6,20:1 v Noci. Rozdíl stavů zůstane:
+   najetí a zaostření dotahují linku na --ink a na 2 body akcentu. */
+.psaci.hodnota {
+  width: 84px;
+  height: 44px;
+  margin: -9px 0;
+  line-height: 1.4;
+  text-align: right;
+  /* LINKA ZŮSTÁVÁ POD TEXTEM, KRABICE VYROSTLA POD NI. Kdyby linku dál
+     kreslil border-bottom, sjela by na dno vyšší krabice: sonda
+     Nastavení 402 po prvním pokusu, podtržení hodnoty 30,000 leželo
+     o 18 bodů níž než číslo, tedy u paty řádku a bez vazby na hodnotu,
+     kterou má značit. Linka se proto kreslí přechodem o výšce 1 bod
+     posazeným na 34 bodů od horní hrany, což je po odečtení záporného
+     okraje 9 přesně těch 25, kde stála dřív; text se nehnul (input
+     centruje obsah, střed 22 minus 9 je 13 jako v krabici o 26).
+     Přechod, ne stín: box-shadow škrtá pohyb.css a přibyl by recept
+     bráně elevace, kdežto pozadí je u .psaci volné (kůže si vstupy
+     bere výčtem, ve kterém .psaci není). */
+  border-bottom: 0;
+  background-image: linear-gradient(var(--ink-3), var(--ink-3));
+  background-repeat: no-repeat;
+  background-position: 0 34px;
+  background-size: 100% 1px;
+}
+/* Stavy jdou s ní: najetí dotahuje linku na plnou tuš (--ink, 16,1:1
+   proti bílé proti 5,74:1 v klidu), zaostření na dva body akcentu na
+   témž místě, tedy táž řeč jako u .psaci výš, jen jiným malířem. */
+.psaci.hodnota:hover { background-image: linear-gradient(var(--ink), var(--ink)); }
+.psaci.hodnota:focus {
+  background-image: linear-gradient(var(--akcent), var(--akcent));
+  background-position: 0 33px;
+  background-size: 100% 2px;
+}
 /* Kalendář je systémový, protože ruční psaní data je přesně ta otrava,
    na které osobní nástroje umírají. Ikona se sráží do šedé, barva
    do přístroje nepatří. */
@@ -6654,6 +6720,22 @@ body.plochy .rule:not(.svisla)::after {
    které mají barevný kotouč s vlastní tuší. */
 body.plochy .q-krok:not(.ted):not(.hotovo) .q-krok-znak { color: var(--ink-2); }
 
+/* TÉŽ ČÍSLO NEHOTOVÉHO KROKU, ALE VE SKLE (kolo 3, nález kritika
+   telefonu N2, vysoký). Oprava nad tímhle odstavcem si vzala jen kůži
+   plochy, takže výchozí kůže Liquid Glass zůstala rozbitá: sonda 402
+   Den sklo, Úvod a Připojení, .q-krok:not(.ted) .q-krok-znak měří
+   rgb(255,255,255) na rgb(224,224,224), tedy 1,32:1 při písmu 12 bodů,
+   kde laťka běžného textu je 4,5:1. Číslice na kolečku prostě nebyla
+   vidět: 2 ze 3 kroků na Připojení a 1 ze 3 na Úvodu.
+
+   Táž tuš jako v ploché kůži, --ink-2: ve Dni rgba(0,0,0,0.7) na
+   #e0e0e0 měří 7,50:1, v Noci rgba(255,255,255,0.7) na #2a2a2a měří
+   9,80:1. Krok .ted (bílá na akcentu, 4,60:1) a .hotovo (černá na
+   zelené, 9,58:1) se nedotýká, ty laťku drží samy. Váha 0,4,1 přebíjí
+   základ .q-krok-znak z knihovna.css (0,1,0); :not(.plochy) drží
+   pravidlo mimo plochou kůži, která má svoje o řádek výš. */
+body:not(.plochy) .q-krok:not(.ted):not(.hotovo) .q-krok-znak { color: var(--ink-2); }
+
 /* PLOVOUCÍ TLAČÍTKO SI NECHÁVÁ AKCENT (nález 2, vysoký). .q-fab má
    v knihovně background: var(--akcent) s tuší --akcent-tuz; kůže mu
    ve výčtu ovladačů dala --sk-ovladac, tedy bílý přechod přes akcent,
@@ -6694,6 +6776,26 @@ body.plochy.plochy .q-fab:is(:active, .je-stisk, .je-najeti) { background-image:
 body.plochy .q-hvezda { color: var(--sk-hrana); }
 body.plochy .q-hvezda.plna { color: var(--varovani-tich-tuz); }
 
+/* TYTÉŽ HVĚZDY VE SKLE (kolo 3, nález kritika telefonu N3, vysoký).
+   Odstavec nad tímhle vyřešil hvězdy jen v ploché kůži a odvolal se
+   přitom na tokeny, které jinde nejsou (--sk-hrana). Výchozí kůže
+   Liquid Glass tak zůstala na knihovních hodnotách a sonda Radar 402
+   Den sklo je změřila takhle: prázdná rgb(224,224,224) na bílé kartě
+   1,32:1, plná rgb(245,165,36) na téže kartě 2,04:1. Laťka netextové
+   grafiky je 3:1 (WCAG 1.4.11, hvězda o 18 bodech je kresba, ne text,
+   viz odůvodnění výš), takže neprošla ani jedna z pěti hvězd.
+
+   Sklo dostává tytéž dvě role z tokenů, které v obou skinech skla
+   existují: prázdná --ink-3 (Den rgba(0,0,0,0.6) na bílé 5,74:1,
+   v Noci rgba(255,255,255,0.55) na kartě #1e1e1e 6,20:1), plná
+   --varovani-tich-tuz (Den #936316 na bílé 5,20:1, Noc #fbdba7 na
+   kartě 8,99:1). Žádná nová barva a hlavně žádný druhý akcent: jantar
+   800 je táž tuš, kterou nese tlumený stav jinde v appce. Sklo a
+   plochy se tím sbližují i tvarem chování (nález N10). Váha 0,2,1
+   a 0,3,1 přebíjí knihovní 0,1,0 a 0,2,0. */
+body:not(.plochy) .q-hvezda { color: var(--ink-3); }
+body:not(.plochy) .q-hvezda.plna { color: var(--varovani-tich-tuz); }
+
 /* POPISEK PLOVOUCÍHO POLE V NOCI (nález 9, nízký). Zvednutý popisek
    maskuje rám pole podkladem --pole-podklad, tedy --panel-a nebo
    --plocha-1; obojí je v noční kůži #2a2d33, jenže karta pod ním je
@@ -6706,6 +6808,31 @@ body.plochy .q-hvezda.plna { color: var(--varovani-tich-tuz); }
    uprostřed mezi #33373e a #2a2e34): rozdíl 1,04:1 na obě strany. */
 body.plochy.skin-noc .q-pole .q-pole-popisek,
 body.plochy .skin-noc .q-pole .q-pole-popisek { background: #2f333a; }
+
+/* VAROVNÉ HLÁŠENÍ V NOCI JE TÓN, NE PLOCHA (kolo 3, nález kritika
+   telefonu N14, střední). Knihovna sází .q-alert.varovani na
+   --varovani-tich a v Noci je to #62420e, tedy sytá hnědá. Sonda
+   Přehled 402 Noc plochy: blok 370 na 74 na y 84 s výplní
+   rgb(98,66,14), zatímco čtyři dlaždice cest pod ním jsou tiché
+   rgb(45,49,56) a země rgb(30,32,37). Je to největší a nejsytější
+   plocha obrazovky, a je na ní kvůli jedné větě o dvou termínech:
+   doktrína (docs/03-design.md, oddíl Barva) drží pozadí tiché a sytost
+   nechává akcentu a stavům, ne celé ploše hlášení.
+
+   Výplň se míchá k barvě karty: 35 procent --varovani-tich do
+   --plocha-1 dá rgb(62,52,38), tedy o 36 bodů jasu blíž ke kartě
+   rgb(42,45,51) než dnešek. Rozdíl proti zemi klesá z 2,26:1 na
+   1,47:1, tedy hlášení přestane být terčem, ale pořád se odlepí.
+   ČITELNOST NEKLESÁ: tuš --varovani-tich-tuz (#fbdba7) měřila na dnešní
+   výplni 6,85:1 a na nové 9,00:1, tedy o dva a půl stupně líp; stav
+   dál nese jantarový vykřičník a jantarová tuš, jak nález žádá.
+   Stín se nemění (box-shadow z knihovny, --sk-1), aby bráně elevace
+   nepřibyl recept: sklo 11 z 13 a skeuomorfismus 1 z 2 zůstávají.
+   Ve Dni se nesahá, tam je --varovani-tich #fefce8 a proti bílé kartě
+   měří 1,04:1, tedy už dnes je to tón. Váha 0,4,1 nad knihovní 0,3,1. */
+body.plochy.skin-noc .q-alert.varovani {
+  background-color: color-mix(in srgb, var(--varovani-tich) 35%, var(--plocha-1));
+}
 
 /* TĚLO KARTY DOSTÁVÁ ODSAZENÍ 12 (nález 6, střední). Vlna 12 vzala
    .q-karta-telo vodorovné odsazení, protože ve skle karta nekreslí
@@ -6991,6 +7118,22 @@ body.plochy .s-sliby .karta.on {
   box-shadow: var(--sk-v) !important;
 }
 
+/* TÁŽ KARTA SLIBŮ, ALE VE SKLE (kolo 3, nález kritika telefonu N10,
+   střední). Odstavec nad tímhle popsal tvar 9999 na bloku 370 na 69,4
+   jako zlomenou oválnou závorku a opravil ho jen v ploché kůži.
+   Sonda Sliby 402 po vlně 15 měří v obou kůžích tohle: plochy
+   border-radius 16, sklo 9999. Ze dvou kůží se tím stal rozdíl TVARU,
+   ne materiálu, a doktrína (docs/03-design.md, oddíl Zařízení a kůže)
+   dovoluje kůžím lišit se povrchem, ne geometrií.
+
+   Sklo dostává týž --r-l 16. Kresba se jinak nemění: výplň, obrys
+   i vryp aktivní karty zůstávají skleněné, geometrie (370 na 69,4,
+   odsazení 14 na 16) se nehne o bod, takže brány shody, mezer
+   a kompozice měří totéž. Váha 0,3,1 přebíjí .volic .seg (0,2,0)
+   z tohohle souboru; :not(.plochy) drží pravidlo mimo plochou kůži,
+   která má svoje o odstavec výš. */
+body:not(.plochy) .s-sliby .karta { border-radius: var(--r-l); }
+
 /* DATUM: SVIT ZAMĚŘENÍ NA OBALU (nález 2, dokončení). Pole uvnitř
    .datum už vryp ani svit neberou (VSTUP JE VRYP výš), takže by
    zaostřený As of neměl žádné zaměření; obal ho bere přes
@@ -7201,6 +7344,17 @@ body.plochy .s-report .papir {
    a lišta jde zároveň na 20 (app.css, LIŠTA MÁ VZDUCH OD HRANY), takže
    Nabídka nese 20, 16 a 12, tedy tři. */
 body.plochy .mods .q-polozka .znak { border-radius: var(--r-m); }
+
+/* POČÍTADLO NA DLAŽDICI ZŮSTÁVÁ KOLEČKO (kolo 3, nález kritika
+   telefonu N10, střední). Pravidlo o řádek výš míří na čtverec značky
+   modulu, jenže .znak nese v knihovně i druhá věc: kotouč počítadla
+   .q-odznak > .znak s číslem nepřečtených. Ten leží uvnitř téže
+   .q-polozka, takže si vzal --r-m taky. Sonda Nabídka 402: čtyři
+   počítadla 20 na 20, ve skle border-radius 9999, v ploché kůži 12,
+   tedy z kolečka se stal zaoblený čtvereček a mezi kůžemi vznikl
+   rozdíl tvaru. Kotouč počítadla je kruh v obou kůžích (vkus V1
+   vyjímá kruhy a pilulky ze zámku rádiusů); váha 0,5,1 nad 0,4,1. */
+body.plochy .mods .q-polozka .q-odznak > .znak { border-radius: var(--r-plny); }
 
 /* TĚSNÝ ŘÁDEK BOKU NA 40 BODŮ (nález 5, nízký; vkus H2). Řádky
    .list.tight s úkonem měřily 36,3 (Zakázky 2, Zakázka 1); vyrostou
@@ -13168,6 +13322,21 @@ body.plochy .q-naseptavac-pata {
    příspěvků výš, a rolování si bere vlastní schránka, aby vodorovné
    přetečení nevylezlo do plochy obrazovky (hlídá ji preview/stul.js). */
 .kresba { display: block; }
+/* ROZPTYL NEOŘEZÁVÁ, 2. září, opravář dráhy kresby.
+
+   Bod rozptylu dostal dotykové pole 24 bodů (kresby.js, cil-pole),
+   jenže bod s nejvyšší hodnotou leží na horní hraně kresby (cy 0 na
+   Klientech 402), takže svg s výchozím overflow hidden mu polovinu
+   pole uřízlo: brána kompozice.js naměřila cíl 22 na 12 bodů proti
+   nule v rohatce. Posunout bod dovnitř nejde, ležel by vedle své
+   linky stupnice a kresba by lhala o hodnotě; zmenšit pole taky ne,
+   spadlo by pod laťku 24 (WCAG 2.2 AA 2.5.8). Ořez se proto vypne
+   jen u rozptylu: pole je průhledné, takže se nic nepřikreslí, a bod
+   s krajní hodnotou se navíc konečně vykreslí celý, ne půlkou.
+
+   Ostatní kresby si ořez nechávají: čára a plocha se u kraje
+   ořezávají schválně (maska, projekce) a mřížka roku roluje. */
+.kresba.rozptyl { overflow: visible; }
 .kresba-roluje {
   overflow-x: auto;
   overflow-y: hidden;
@@ -13376,7 +13545,32 @@ body.plochy .q-naseptavac-pata {
   gap: var(--s2);
   margin-top: var(--s1);
 }
-.graf-legenda .kus { display: flex; align-items: center; gap: 5px; }
+/* KUS LEGENDY JE OD 2. ZÁŘÍ CÍL, TAK MUSÍ MÍT ROZMĚR CÍLE
+   (opravář dráhy kresby, nález N9).
+
+   Kus dostal roli tlačítka a tabindex, aby se k zvýraznění dílu dalo
+   dojít i klávesnicí (kresba.js, legenda). Tím ale začal spadat do
+   pravidla 6 brány kompozice.js: naměřeno 8 kusů 69 na 16 az 84 na 16
+   bodů na Zakázkách, 5 kusů 370 na 16 na Kalendáři a 4 na Výhledu,
+   všechny pod laťkou, proti nule v rohatce.
+
+   Laťka té brány není 44 na 44 naslepo: pod 44 smí být cíl, který má
+   aspoň 24 na 24 a jehož střed je od středu každého jiného cíle
+   aspoň 24 bodů daleko (WCAG 2.2 AA, kritérium 2.5.8, měří to
+   kompozice.js samo). Dvacet čtyři je proto minimum výšky: kusy
+   stojí v řádku s mezerou --s2 16 bodů, takže vodorovně mají středy
+   nejmíň 66 bodů od sebe (nejužší kus 50) a svisle 24 plus 16 = 40.
+   Čtyřiačtyřicítka by šla jedině přes neviditelné pole kolem kusu
+   a to by se sousedům překrylo, což vkus H2 zakazuje.
+
+   Řádek legendy tím roste ze 16 na 24 bodů, tedy o 8, a to je jeden
+   stupeň rozestupu (s1), ne číslo mimo žebřík. */
+.graf-legenda .kus {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+}
 .graf-legenda .vzorek {
   width: 12px;
   height: 3px;
@@ -13408,6 +13602,41 @@ body.plochy .q-naseptavac-pata {
   color: var(--ink-3);
 }
 .graf-legenda .hodnota { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   ZAOSTŘENÍ V KRESBĚ A V LEGENDĚ, 2. září, opravář dráhy kresby
+   (nález N9)
+
+   Naměřeno před: zaostřitelných cílů 0 z 373 na Domovské, 0 z 375
+   na GitHubu, 0 ze 14 na Výhledu, 0 z 8 na Zakázkách. Kresba i kus
+   legendy jsou od tohohle kola cíl Tabu (kresba.js sází tabindex
+   a obsluhuje šipky), takže musí být vidět, kde zaostření stojí.
+   Sklo pro ně pravidlo nemá: etalon.css dává obrys jen značkám
+   button, input, textarea, select a datovým atributům (řádek 3200),
+   svg mezi nimi není, a role="button" tam přibyla až v kůži Surface
+   (řádek 6560). Tohle pravidlo je proto pro obě kůže.
+
+   Obrys, ne stín: outline se kreslí MIMO box a do rozvržení nemluví,
+   takže zaostření neposune ani bod, jak žádá brána projdi.js
+   ("zaostření klávesnicí neposune ani bod"). Měkký svit akcentu
+   (bklit focus-ring, krytí 0,25) jde přes box-shadow, a ten by
+   v kůži Surface musel obcházet pravidlo .plochy * z pohyb.css;
+   dva body odsazení dělají tutéž práci levněji.
+
+   Kontrast obrysu drží akcent: ve Dni Surface 5,07:1 proti zemi
+   #e4e7ec a 5,90:1 proti bílému vršku karty, tedy nad 3:1, které
+   WCAG 1.4.11 žádá po hranici ovládacího prvku (vkus T5).
+   ============================================================ */
+.kresba:focus-visible,
+.mrizka.pevna:focus-visible,
+.graf-legenda .kus:focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs, 4px);
+}
+/* Kresba je cíl Tabu, ale ne text k označení myší: tažení po ní čte
+   hodnoty, a modrý výběr přes celý graf je vedlejší účinek, ne stav. */
+.kresba[tabindex] { -webkit-user-select: none; user-select: none; }
 
 /* ============================================================
    POHYB
@@ -13767,12 +13996,19 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   transition-timing-function: var(--ease), var(--pruzina-ukazatel);
   pointer-events: none;
 }
-/* Ukazatel stoupá na hlavu sloupce. Výšku sloupce drží --v (05-graf.js
-   osad zapisuje procenta), takže se posun počítá z ní a ne z pixelů:
-   pás je vysoký 74 bodů na telefonu i na stole. */
+/* Ukazatel stoupá na hlavu sloupce. Výšku sloupce nese --v, a to
+   BEZ JEDNOTKY: kresba.js ji zapisuje na sloupec, na kterém stojí
+   prst (hlavaSloupce, důvod a čísla tam). Do 2. září tu stálo
+   var(--v, 0%) a psát ji měl 05-graf.js; nezapisoval ji nikdo a
+   procento krát pixel stejně není platný součin, takže celá
+   deklarace padala a ukazatel stál na základně (naměřeno computed
+   transform "matrix(1, 0, 0, 1, 0, 0)", posun nula bodů). S holým
+   číslem vyjde na pásu 48 a sloupci 75 procent posun minus 36 bodů.
+   Počítá se z pásu a ne z pixelů proto, že pás je vysoký 74 bodů na
+   telefonu i na stole. */
 .graf .bars .bar.mirim::before {
   opacity: 1;
-  transform: translateY(calc(-1 * var(--v, 0%) * 0.01 * (var(--graf-pas) - var(--graf-zaklad))));
+  transform: translateY(calc(-1 * var(--v, 0) * 0.01 * (var(--graf-pas) - var(--graf-zaklad))));
 }
 /* Stoh dvou řad (Runway: jisté a vážené) dostane mezi díly dva body,
    aby se hranice poznala i tam, kde mají obě řady tutéž tuš
@@ -14128,6 +14364,22 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    ::before (vkus H2), aby se dva úchyty vedle sebe nepřekrývaly.
    ============================================================ */
 .q-okno { display: block; margin-top: var(--s1); }
+/* SOUČET VYBRANÉHO ÚSEKU nad kartáčem (kresby.js okno, volba soucet;
+   návrh O12 od stavitele obr-penize). Sazba je T5 14 bodů, tedy
+   stupeň stupnice, ne třináctka mimo ni; tabulková číslice proto, že
+   se číslo mění taháním a netabulková by pod prstem poskakovala
+   (vkus T3). Řádek si drží výšku i prázdný, aby se pás při prvním
+   součtu neposunul dolů: 14 krát 1,35 je 19 bodů. */
+.q-okno-soucet {
+  display: block;
+  min-height: 19px;
+  margin-bottom: var(--s1);
+  font-size: var(--t5);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .q-okno-pruh {
   position: relative;
   height: 40px;
@@ -14923,6 +15175,38 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .q-psaci-pole-pilulka.je-stisk,
 .q-psaci-pole-volic.je-stisk { transform: scale(0.96); }
 .q-psaci-pole-odeslat { margin-left: auto; }
+/* VYPNUTÉ ODESLAT SE NEKRESLÍ VYBLEDLÝM AKCENTEM, ALE TICHOU STUDNOU.
+
+   2. září, opravář, nález dvou kritiků (telefon i stůl, obě kůže).
+   Prázdné pole drží tlačítku disabled a knihovna mu k tomu dává
+   opacity var(--vyp-kryti), tedy 0,5 (knihovna.css, oddíl Vypnutý
+   stav, převzato z HeroUI button.js:387). Plný akcent přes bílou pod
+   půlkrytím vyšel na skutečné výplni takto: Den kůže plochy bílá na
+   rgb(128,169,218) 2,44:1, Den sklo 2,23:1, Noc plochy 4,13:1;
+   laťka pro sazbu 12 bodů je 4,5:1. Tlačítko přitom vypadalo dál jako
+   hlavní akcentový ovladač, jen zašlý, takže vybledlá barva nesla
+   informaci "nejde to", což je práce STAVU, ne barvy.
+
+   Vypnuté tlačítko proto ztrácí akcent úplně: tichá výplň --plocha-2
+   a tuš --ink-3, obojí v plném krytí (opacity 1 přebíjí --vyp-kryti).
+   Po zásahu, počítáno ze složené barvy na skutečné výplni: Den sklo
+   rgba(0,0,0,0.6) na rgb(245,245,245) 5,6:1, Noc sklo
+   rgba(255,255,255,0.55) na rgb(23,23,23) 6,1:1, tedy nad laťkou
+   4,5:1 v obou skinech. Akcent se vrátí v okamžiku, kdy je co
+   odeslat (bílá na rgb(21,101,192) 5,8:1, v Noci rgba(0,0,0,0.87)
+   na rgb(144,202,249) 10,0:1).
+   pointer-events: none z knihovny zůstává, takže se na něj nedá
+   ťuknout ani omylem. */
+/* Váha 0,3,0 je nutná, ne opatrnost: barvu dává .q-btn.plny.akcent
+   v knihovna.css:436 (taky 0,3,0) a kokonut.css je šestá vrstva, tedy
+   poslední; se slabším zápisem si tlačítko akcent nechalo (naměřeno
+   po prvním pokusu: sklo rgb(25,118,210) s bílou sazbou dál). */
+.q-psaci-pole-odeslat.q-btn:disabled {
+  opacity: 1;
+  background-image: none;
+  background-color: var(--plocha-2);
+  color: var(--ink-3);
+}
 /* Popisek pilulky. Ve slotu pevné šířky, ne width 0 na auto
    (šířka se nepřechází, vkus P2 a H3: sousedé by poskakovali). */
 .q-psaci-pole-pilulka .popisek { display: inline-block; }
@@ -14965,6 +15249,46 @@ body.plochy .q-psaci-pole-pilulka[aria-pressed="true"] {
 body.plochy .q-psaci-pole-sponka.je-stisk,
 body.plochy .q-psaci-pole-pilulka.je-stisk,
 body.plochy .q-psaci-pole-volic.je-stisk { box-shadow: var(--sk-s) !important; }
+/* Vypnuté Odeslat v kůži: zapuštěná studna, ne vystouplý ovladač.
+   Vystouplá klávesa slibuje ťuknutí, které nepřijde; vryp říká, že
+   tam zatím nic není. Recept --sk-v je ze žebříku (hlavička souboru,
+   oddíl ELEVACE) a nese vlasovou linku, !important je proti pravidlu
+   ".plochy * { box-shadow: none !important }" v pohyb.css:1421.
+   Tuš --ink-3 proti NEJHORŠÍMU bodu vrypu: ve Dni rgba(0,0,0,0.66)
+   na #f0f2f6 (tmavší konec přechodu) 7,0:1, v Noci
+   rgba(255,255,255,0.6) na #2a2e34 (světlejší konec) 5,9:1; laťka pro
+   sazbu 12 bodů je 4,5:1. */
+body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
+  background-image: var(--sk-vryp-mala);
+  background-color: transparent;
+  color: var(--ink-3);
+  box-shadow: var(--sk-v) !important;
+}
+/* NAJETÍ NA OVLADAČE PATY (nález kritika stolu, vkus H1).
+
+   Kokonut UI ai-input-search.tsx 1.0.0 kreslí u paty hover:bg-black/10.
+   Appka to měla zapsané třídou .je-najeti, jenže tu na téhle rodině
+   nenasazuje žádný skript: naměřeno na 1440 v kůži plochy, po najetí
+   do středu voliče na Nové zakázce se nezměnil ani transform, ani
+   výplň, ani krytí, ani filtr, tedy 0 změn z 6 sledovaných vlastností.
+   Pravidlo se proto píše na :hover, jak to dělá etalon.css:7220
+   u tlačítek knihovny, a jen pod (hover: hover) and (pointer: fine),
+   aby dotyk nezůstal viset na posledním doteku.
+
+   Ve skle je to vrstva --dotek (týž tón jako řádek seznamu), v kůži
+   se posune spodek přechodu z #f1f3f7 na #e9ecf2 (--sk-ovladac-najeti,
+   rozdíl jasu 1,04:1: světlo se pohnulo, barva ne, vkus H3 a M4).
+   Přitisknutá pilulka najetí nebere, ta už svou barvu má. */
+@media (hover: hover) and (pointer: fine) {
+  .q-psaci-pole-sponka:hover,
+  .q-psaci-pole-volic:hover,
+  .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover { background-color: var(--dotek); }
+  body.plochy .q-psaci-pole-sponka:hover,
+  body.plochy .q-psaci-pole-volic:hover,
+  body.plochy .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover {
+    background-image: var(--sk-ovladac-najeti);
+  }
+}
 body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
   background: var(--sk-ryha-tmava, var(--rule-d));
   box-shadow: none !important;
@@ -15222,9 +15546,33 @@ body.plochy .q-denik-cekani-okno::after {
   transition: transform var(--t-stisk, 0.08s) var(--press, var(--ease));
 }
 .q-preklop.je-stisk { transform: scale(0.96); }
+/* OBĚ STRANY LEŽÍ V JEDNÉ BUŇCE MŘÍŽKY, NE ABSOLUTNĚ.
+
+   2. září, opravář, nález kritika telefonu. Přední strana stála
+   v toku (position: relative) a zadní absolutně přes celé tělo,
+   takže výšku držela zadní: na 402 měřilo tělo 168 bodů, ale přední
+   strana jen 97, a pod ní zela díra 71 bodů, kterou prosvítalo pozadí
+   modulu (naměřeno na Kase, karta Flat tax, den i noc, obě kůže; na
+   1440 totéž, 168 proti 97). Mřížka s jednou buňkou dá oběma stranám
+   TUTÉŽ výšku, tedy vyšší z obou, a obě ji vyplní: díra je po zásahu
+   nula bodů a výška tělesa se nezměnila (168), takže se sousedé
+   nepřeskládali. Výšku nedojíždí přechod (vkus P2 zakazuje animovat
+   height), mění se dál jen transform otočky.
+
+   min-height zůstává jako podlaha: bez ní by karta se dvěma řádky
+   vzadu spadla pod 168 a otočka by se dělala na jiné výšce, než na
+   jaké začala. */
 .q-preklop-telo {
   position: relative;
-  display: block;
+  display: grid;
+  /* Dráha minmax(0, 1fr) a min-width 0 na obou stranách, jinak si
+     mřížka vezme šířku podle nejširšího obsahu (položky mřížky mají
+     min-width: auto) a karta pod ní přeteče: brána preview/mezery.js
+     to naměřila hned po přechodu na mřížku jako div.q-karta o 7 bodů
+     na 1440 a o 36 bodů na 1920, dřív 0. S nulovým dnem je to zpátky
+     0 a 0. Absolutní strany tenhle problém neměly, protože do šířky
+     rodiče nemluvily vůbec. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 168px;
   transform-style: preserve-3d;
   transition: transform 0.375s var(--ease);
@@ -15232,8 +15580,8 @@ body.plochy .q-denik-cekani-okno::after {
 .q-preklop[aria-pressed="true"] .q-preklop-telo { transform: rotateY(180deg); }
 .q-preklop-predek,
 .q-preklop-zadek {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s1);
@@ -15245,7 +15593,6 @@ body.plochy .q-denik-cekani-okno::after {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.q-preklop-predek { position: relative; }
 .q-preklop-zadek { transform: rotateY(180deg); }
 .q-preklop-titulek {
   font-size: var(--t3);
@@ -16312,10 +16659,20 @@ body.plochy .q-zprava-odpoved {
   line-height: var(--t5-lh);
   font-weight: 500;
 }
+/* Proklad 1,45, ne var(--t6-lh) (1,33). Brána mačkání v preview/check.js
+   žádá aspoň 1,35násobek velikosti písma a na Automatizaci našla dva
+   odstavce dlaždice pod laťkou: "a handed over job with a price and no
+   invoice" a "no answer for more than seven days", oba 1,33 ve skle
+   i v kůži, tedy čtyři nálezy z deseti celého vzorníku. Odstavec pod
+   nadpisem dlaždice není štítek o jednom slově, je to celá věta na dva
+   řádky, a 1,33 se v ní čte jako slepenec. Týž důvod a totéž číslo má
+   .lbl v etalon.css:1913. Dlaždice povyroste o 2,9 bodu na odstavec
+   (12 krát 1,45 minus 12 krát 1,33, dvakrát), stejně na telefonu
+   i na stole, protože pravidlo nemá mediální dotaz. */
 .q-reflektor-dlazdice p {
   margin: 0;
   font-size: var(--t6);
-  line-height: var(--t6-lh);
+  line-height: 1.45;
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -23729,13 +24086,16 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      nemění, pořád jsou dvě, jen ta horní nese kdo si to objednal, co to
      je a kdo to bude dělat.
 
-     KROKY SE ZATÍM NEPOSOUVAJÍ SAMY a je to jediná věc, která tady na
-     modul čeká. Přehazovat .ted a .hotovo podle toho, co je vyplněné,
-     musí O.nova v preview/moduly/10-cas.js, ve funkci hintKlienta nebo
-     vedle ní; fragment o obsahu polí neví a vědět nemá. Do té doby
-     stojí ukazatel na prvním kroku, což je pravda pro prázdný formulář,
-     tedy pro ten, kterým se obrazovka v appce otevírá (O.nova.sestav
-     všechna pole vyprázdní).
+     KROKY SE UŽ POSOUVAJÍ SAMY, 2. září, opravář dráhy obchod. Přehazuje
+     je O.nova v preview/moduly/10-cas.js (funkce kresliKroky, volaná
+     z kresli a z posluchače input) podle toho, co je vyplněné: krok 1
+     dokud chybí klient nebo název, krok 2 dokud chybí cena, krok 3, když
+     je vyplněno obojí. Fragment o obsahu polí neví a vědět nemá, nese
+     jen značky a slot data-p="nzKroky".
+
+     Ve fragmentu zůstává ukazatel na prvním kroku, protože fragment je
+     návrhová pravda pro galerii a v appce se formulář otevírá prázdný
+     (O.nova.sestav všechna pole vyprázdní).
 
      POLE JSOU .q-pole, ne rytý popisek plus linka. Popisek plove nad
      linkou, tedy stojí u pole i tehdy, když je pole vyplněné, a pod
@@ -24000,8 +24360,10 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       </button>
 
       <!-- Mapa formuláře. Znak kroku doskočí, spojka se dokresluje;
-           obojí drží preview/pohyb.css, oddíl Schody a osa. -->
-      <div class="q-kroky mt3" aria-label="Steps to create">
+           obojí drží preview/pohyb.css, oddíl Schody a osa. Postup mezi
+           kroky přehrává P.sled z moduly/10-cas.js, tedy táž časová osa
+           jako u posunu fáze na detailu zakázky. -->
+      <div class="q-kroky mt3" aria-label="Steps to create" data-p="nzKroky">
         <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">What it is</span></div>
         <i class="q-krok-spojka"></i>
         <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">For how much</span></div>
@@ -26493,6 +26855,46 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     margin-right: 4px;
   }
 
+  /* MŘÍŽKA ČTYŘ STATISTIK. .stats je v etalonu vodorovný flex pro dvě
+     čísla; tady jsou čtyři a vedle sebe by na 402 zbylo na číslo T3
+     (24 bodů) 92 bodů šířky. Mřížka 2 na 2 je drží po dvojicích
+     a v dráze BOKU 355 bodů na stole vychází sloupec na 169 bodů.
+
+     VNITŘNÍ VÝPLŇ STATISTIKY ODCHÁZÍ. Etalon dává .stats .stat
+     padding 14px 0, tedy 28 bodů na řádek, a při dvou řádcích by to
+     bylo 56 bodů prázdna navrch k řádkové mezeře s3. Mezeru mezi
+     řádky drží gap, ne výplň, takže se nesčítají dva prostředky na
+     jednu věc (docs/03-design.md, dělení jedním prostředkem).
+     Naměřeno na 402: blok statistik 73 bodů na dvě čísla vedle sebe,
+     po zásahu 45 bodů na řádek, tedy 114 na čtyři čísla proti 170,
+     které by dvě etalonové .stats zabraly. */
+  .s-terminy .stats.ctyri {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3) var(--s2);
+  }
+  .s-terminy .stats.ctyri .stat { padding: 0; }
+
+  /* MŘÍŽKA ČÍSEL BERE NA ŠIROKÉ DESCE DVĚ DRÁHY, 2. září, opravář dráhy
+     obchod. Boky byly tři a na 1920 zaplnily dráhy 3, 4 i 5; po sloučení
+     dvou z nich zbyly dva a pátá dráha zůstala prázdná. Naměřeno na
+     sestavené appce, 1920 na 900, Den, kůže plochy: obsah končil na
+     x = 1557 proti levému okraji 288, tedy pravý okraj o 339,2 bodu
+     větší než levý, a brána preview/kompozice.js to hlásila jako
+     pravidlo 10 (okraje do 1 bodu, v rohatce 16,0). Se dvěma drahami
+     končí obsah zase na 1880 a rozdíl je zpátky na 16.
+
+     Práh 1152 je šířka DESKY pro čtyři dráhy: 4 krát --bok-obsah 270
+     plus 3 krát mezera 24. Pod ním jsou dráhy nejvýš tři, dvě bere ČELO
+     a na bok zbývá jediná, takže by rozpětí přes dvě nemělo kam
+     (app.css, oddíl DESKA S JEDINOU BOKOVOU DRÁHOU). Kontejner se
+     jmenuje deska, stejně jako u Boardu v 29-board.html. */
+  @container deska (min-width: 1152px) {
+    body.app .view > .screen.s-terminy > .stage > [data-p="dlStav"] {
+      grid-column: span 2;
+    }
+  }
+
   /* Rytá věta v boku. Je to věta, ne štítek, tak nemá verzálky ani
      prostrkání. */
   .s-terminy .pod {
@@ -26534,14 +26936,27 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <span class="lbl" data-p="popis">obligations in force</span>
       </div>
 
-      <!-- BOK 1: dvě čtení k hlavnímu číslu a předpověď. Podle zonové
-           doktríny sem patří statistika, předpověď a poznámka o původu
-           dat, a nikdy hlavní číslo ani hlavní akce.
+      <!-- BOK 1: čtyři čtení k hlavnímu číslu v jedné mřížce dvakrát dva.
+           Podle zonové doktríny sem patří statistika, předpověď a poznámka
+           o původu dat, a nikdy hlavní číslo ani hlavní akce.
 
            Past due je počet platných povinností, které ještě nemají slib,
            tedy skutečný dluh: hlavní číslo říká, kolik jich platí, tohle
            říká, kolik z nich jsem ještě nezvedl. This week je počet
-           povinností s termínem do sedmi dnů.
+           povinností s termínem do sedmi dnů. Promised měří vlastní práci,
+           protože slib je jediná cesta do notifikací, a Far off je zbytek
+           za obzorem, tedy to, co se dneska nedá prodat.
+
+           JEDNA MŘÍŽKA MÍSTO DVOU BOKŮ, 2. září, opravář dráhy obchod.
+           Statistiky stály ve dvou samostatných .deska-bok pod sebou
+           a mezi čtyřmi čísly ležely pásy prázdna bez role. Naměřeno na
+           sestavené appce, 402 na 874, Den, kůže plochy:
+             před  bok dlStav y 189 az 332 (143 b), mezera 24, bok dlZvedl
+                   y 356 az 499 (143 b), tedy 310 bodů na čtyři čísla
+                   a dvě věty; první řádek seznamu In force až na y 689.
+             po    jeden bok, čtyři čísla v mřížce 2 na 2 (řádková mezera
+                   s3 24, sloupcová s2 16), obě věty pod nimi.
+           Rozestupy zůstávají na žebříku 8/16/24/40/48/72 (pravidlo 2).
 
            VE ZNAČKÁCH STOJÍ NAD SEZNAMEM, ne pod ním. Na stole ho mřížka
            odsune do vlastní dráhy, takže je jedno, kde je v pořadí; na
@@ -26549,7 +26964,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
            mimo displej. Zaostření tím netrpí: v boku není jediný prvek,
            na který jde stoupnout, takže tabulátor pořadí značek nepozná. -->
       <div class="deska-bok mt3" data-p="dlStav">
-        <div class="stats divided">
+        <div class="stats ctyri">
           <div class="stat">
             <div class="n tab" data-p="bezSlibu">4</div>
             <span class="lbl">Past due</span>
@@ -26558,16 +26973,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <div class="n tab" data-p="tydenPocet">0</div>
             <span class="lbl">This week</span>
           </div>
-        </div>
-        <div class="pod mt2" data-p="dalsi">Next one in 16 months.</div>
-      </div>
-
-      <!-- BOK 2: kolik z toho je zvednuté. Slib je jediná cesta, jak se
-           povinnost dostane do notifikací, takže je to jediné číslo na
-           obrazovce, které měří vlastní práci a ne kalendář. Vedle něj
-           stojí zbytek za obzorem, tedy to, co se dneska nedá prodat. -->
-      <div class="deska-bok mt3" data-p="dlZvedl">
-        <div class="stats divided">
           <div class="stat">
             <div class="n tab" data-p="dlSlibeno">1</div>
             <span class="lbl">Promised</span>
@@ -26577,7 +26982,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <span class="lbl">Far off</span>
           </div>
         </div>
-        <div class="pod mt2">A promise is the only way an obligation reaches
+        <div class="pod mt2" data-p="dalsi">Next one in 16 months.</div>
+        <div class="pod mt1">A promise is the only way an obligation reaches
           notifications.</div>
       </div>
 
@@ -29332,6 +29738,24 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      stojí, patří blíž než k okrajům karty. */
   .s-klient .vztah { margin: 0 12px var(--s1); width: auto; }
 
+  /* HLAVA BUDÍKU I BUDÍK STOJÍ NA SVISLICI KARTY, 2. září, opravář
+     dráhy obchod. Obojí je přímé dítě .q-karta, tedy mimo .q-karta-hlava
+     i .q-karta-telo, a ty dvě si odsazení 12 bodů nesou samy. Naměřeno
+     na 402, Den, kůže plochy: jméno klienta i statistika Spent na
+     x = 28, kdežto popisek Relationship a první zoubek na x = 16, tedy
+     o 12 bodů vlevo od zbytku karty. Po zásahu stojí všechno na 28
+     a budík měří 346 místo 370 bodů, což je táž šířka, jakou má tělo
+     karty pod ním. */
+  .s-klient > .stage [data-p="telo"] .q-pruh-hlava,
+  .s-klient > .stage [data-p="teplomer"] { padding-inline: 12px; }
+  /* Odstup hlavy od budíku jde na žebřík. Knihovna dává .q-pruh-hlava
+     margin-bottom 6px (knihovna.css:1484) a šestka na žebříku
+     8/16/24/40/48/72 neleží: brána preview/kompozice.js ji na téhle
+     obrazovce hlásila jako jedinou hodnotu mimo, na 402, 1440 i 1920
+     stejně ("Client detail, žebřík 1 hodnot mimo, 6.0"). Osmička je
+     nejbližší rung a dvojice popisek plus kresba drží pohromadě. */
+  .s-klient > .stage [data-p="telo"] .q-pruh-hlava { margin-bottom: var(--s1); }
+
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína
      (03-design.md, Dělicí linky): nejdřív mezera, pak linka, teprve
@@ -29487,8 +29911,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
                Popisek pod kresbou dopisuje modul; aria-label na q-pruh
                odešel s ním, protože kresba nese vlastní cíl bubliny
-               s toutéž větou. -->
-          <div class="mt2" data-p="teplomer" data-kresba="budik"
+               s toutéž větou.
+
+               HLAVA S POPISKEM A ČÍSLEM, 2. září, opravář dráhy obchod.
+               Budík nahradil .q-pruh i s jeho hlavičkou, takže pod jménem
+               klienta stála bezejmenná řada zoubků: naměřeno na 402, Den,
+               kůže plochy, kresba 240 na 24 bodů v bloku širokém 370
+               a nula sourozenců s třídou lbl nebo q-pruh-hlava, tedy
+               nula slov o tom, co ta řada měří. Hlava je táž součástka
+               .q-pruh-hlava, jakou nese pásek DPH na Kase (09-kasa.html,
+               "VAT, this year"): vlevo popisek, vpravo hodnota
+               v procentech s tabular-nums (vkus T3, čísla ve sloupci).
+               Stojí 17 bodů výšky a odstup 6 bodů si nese sama. -->
+          <div class="q-pruh-hlava mt2">
+            <span>Relationship</span>
+            <span class="hodnota tab" data-p="teploProcento">100%</span>
+          </div>
+          <div data-p="teplomer" data-kresba="budik"
                data-data='{"hodnota":100,"tvar":"linearni","zoubky":24,"stred":{"popisek":"Relationship warmth, last contact today, limit 90 days","cislo":"100%"}}'></div>
 
           <div class="q-karta-telo">
@@ -30909,14 +31348,31 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     text-overflow: ellipsis;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
-     poznámka k tomu číslu, ne druhý údaj vedle něj. */
+     poznámka k tomu číslu, ne druhý údaj vedle něj.
+
+     MEZERA MEZI NÁZVEM A ČÁSTKOU JE 18, NE 10. Nález kritika stolu:
+     na 1440 končil název na 1320 a částka 150,000 začínala na 1327,
+     tedy 7 bodů volna, protože gap hlavy (10) sedí mezi třemi kusy
+     stejně a název končí uprostřed slova, ne u hrany rámečku. Dvě
+     různé věci, které se nesmí splést, musí mít víc vzduchu než tečka
+     stavu se svým názvem; okraj 8 (--s1, rung žebříku doktríny) dělá
+     ze 7 naměřených bodů 15 a z rozteče rámečků 18. Naměřeno po
+     zásahu: název končí na 1312, částka začíná na 1327.
+
+     ČÁSTKA SE NIKDY NEZALOMÍ. white-space: nowrap je pojistka pro
+     1920, kde je dráha boku nejužší (naměřeno 251 bodů vnitřku karty):
+     zalomená částka by rozhodla o výšce karty a dvě karty téže
+     součástky by se lišily o řádek kvůli číslu, ne kvůli názvu
+     (vkus H3, rozměr se nemění podle délky obsahu). */
   .s-radar .nalez .side {
     flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
+    margin-left: var(--s1);
     text-align: right;
+    white-space: nowrap;
   }
 
   /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
@@ -31289,18 +31745,39 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
         </div>
 
-          <!-- Volič o dvou polohách. Drážka s jezdecem z katalogu doktríny:
-               vlastní kontrastní token --ink-volic z pixelového auditu a
-               neviditelné rozšíření cíle na 44 bodů průhledným rámem. Stojí
-               v hlavě obrazovky pod hrdinou, tedy nad ohybem: pod ohyb smí
-               jen seznam. Na celou šířku čela, aby se segmenty nemačkaly. -->
-          <div class="volic mt2" data-rada="poloha" style="--segu:2"
-               role="group" aria-label="What is on the radar">
-            <i class="jezdec" aria-hidden="true"></i>
-            <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
-                    aria-pressed="true">Outside</button>
-            <button class="seg" type="button" data-akce="poloha" data-id="terminy"
-                    aria-pressed="false">Deadlines</button>
+          <!-- Volič o dvou polohách. Do 2. září to byl .volic roztažený
+               přes celé ČELO a byl to nález kritika stolu: na 1440 měřil
+               733 na 36 bodů, tedy 365 bodů na JEDNU ze dvou voleb, a se
+               svými verzálkami 12 bodů vypadal jako pás nabídky, ne jako
+               přepínač. Etalon (preview/etalon.css, tabulka náhrad na
+               řádku 81) na tuhle úlohu předepisuje .q-segmenty, tedy MUI
+               ToggleButtonGroup, a ten je inline-flex: šířku si drží
+               obsahem. Naměřeno po záměně: skupina 197 bodů místo 733,
+               popisek T5 (16 bodů) větnou podobou místo verzálek 12,
+               výška 46 bodů zůstává nad dotykovou mezí 44.
+
+               OBAL .mt2 JE NUTNÝ. Na stole je .stage mřížka a mřížka
+               dělá z inline-flex potomka flex, takže by se skupina
+               roztáhla přes celou dráhu a byli bychom tam, kde jsme
+               byli; týž obal má z téhož důvodu Kasa (09-kasa.html:766).
+
+               ZNAČKY data-putovni a data-prepinac NEJSOU OZDOBA. Jezdec
+               v soucastky.js čte prvky přes prvkySkupiny(), a ta zahodí
+               každý prvek, jehož closest('[data-putovni]') není tahle
+               skupina; bez značky by se jezdec nikdy nepohnul (naměřeno
+               na Kase, kde značka chybí: --seg-x i --seg-w zůstaly
+               prázdné). Jezdec se přesouvá FLIPem, tedy transformem
+               (vkus P2, P3; Kokonut UI smooth-tab.tsx 1.0.0). -->
+          <div class="mt2">
+            <div class="q-segmenty" data-rada="poloha" data-jezdec
+                 data-putovni="vodorovne" data-prepinac="jeden"
+                 aria-label="What is on the radar">
+              <i class="q-segmenty-jezdec" aria-hidden="true"></i>
+              <button class="q-segment on" type="button" data-akce="poloha" data-id="zvenku"
+                      aria-pressed="true">Outside</button>
+              <button class="q-segment" type="button" data-akce="poloha" data-id="terminy"
+                      aria-pressed="false">Deadlines</button>
+            </div>
           </div>
 
       </div>
@@ -34338,6 +34815,17 @@ dsak.tech</textarea>
      táž jako mezi kartami. */
   .s-board .prstence-zateze { margin-bottom: var(--s2); }
   .s-board .prstence-zateze:empty { display: none; }
+  /* KRESBA STOJÍ NA STŘEDU HOSTITELE, 2. září, opravář dráhy obchod.
+     Prstence berou svých 120 bodů z volby v moduly/70-board.js, kdežto
+     hostitel je široký jako dráha, takže kresba visela u levé hrany
+     a napravo od ní zůstávala prázdná země. Naměřeno na sestavené appce,
+     Den, kůže plochy:
+       402   svg 120 bodů v hostiteli 370, tedy 0 vlevo a 250 vpravo
+       1440  svg 120 bodů v dráze 733, tedy 0 vlevo a 613 vpravo
+     Po zásahu je to 125 a 125, respektive 306 a 306. Legenda pod kresbou
+     zůstává na plnou šířku a zarovnaná doleva: je to řádkový seznam
+     jmen a čísel, ne obrázek. */
+  .s-board .prstence-zateze > svg { display: block; margin-inline: auto; }
 
   /* TAŽENÍ POTŘEBUJE touch-action: none UŽ PŘED pointerdown, protože
      prohlížeč rozhoduje o rolování při začátku dotyku (pohyb.js, oddíl
@@ -35040,9 +35528,18 @@ dsak.tech</textarea>
            ta patří papíru, ne liště. Nabídka pod tlačítkem je q-menu
            z knihovny.css; otevírání, Escape a ťuknutí vedle drží
            preview/soucastky.js, takže tu není žádný vlastní skript. -->
+      <!-- OBDOBÍ TU STÁLO DVAKRÁT a tohle je ta oprava. Kritik telefonu
+           naměřil na 402 nápis REPORT LAST WEEK v liště na y 56 a týž
+           řetězec REPORT · LAST WEEK v hlavičce dokumentu na y 124,
+           tedy dvě stejná slova 68 bodů od sebe. Lišta odpovídá na
+           otázku KDE JSEM (jedno slovo, Report), období patří obálce
+           dokumentu, protože jedině ta jde do tisku a do PDF; kdyby ho
+           nesla lišta, na papíře by nebylo. Slot data-p="nazev" odešel
+           celý, ne jen jeho text: prázdný .lbl by v řádce dál držel
+           mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
+           (75-report.js:143, píše jen když prvek je). -->
       <div class="head-line mt3">
         <span class="lbl">Report</span>
-        <span class="lbl" data-p="nazev">Last week</span>
         <!-- ŘADA SDÍLENÍ místo rozbalovací nabídky (Kokonut UI
              share-button, rodina q-sdileni z preview/kokonut.css).
 
@@ -39525,6 +40022,63 @@ INVOICES ISSUED
           <div class="center mt2">
             <button class="q-btn plny akcent" type="button" data-akce="syncTed">Sync now</button>
           </div>
+
+          <!-- ============================================================
+               PRŮBĚH RUČNÍHO KOLA. Deník čekání (Kokonut UI
+               ai-loading-state.tsx 1.0.0, rodina q-denik-cekani
+               z preview/kokonut.css a kokonut.js) a po dokončení převod
+               (Kokonut UI currency-transfer.tsx 1.0.0, rodina q-prevod).
+
+               PROČ. Do 2. září tlačítko Sync now zhaslo a obrazovka pak
+               mlčela, dokud kolo neskončilo; jediné, co se hnulo, byly
+               dva součty v seznamu výš, a ty se hnou i samočinným kolem,
+               takže se z nich nedalo poznat, jestli běží MOJE kolo.
+               Naměřeno na sestavené appce: mezi ťuknutím a zápisem
+               výsledku se v bloku nezměnil ani jeden prvek. Deník nechá
+               kroky stát pod sebou, okno ukazuje tři poslední a od
+               čtvrtého se sloupec posune transformem, ne scrollTopem
+               (týž důvod jako u Připojení, 33-pripojeni.html:327).
+
+               KROKY SI NIKDO NEVYMÝŠLÍ. Píše je preview/sync.js z míst,
+               kde kolo doopravdy přechází z jedné části do druhé
+               (fronta ven, řádky zpátky, u nerozjetého kola dotaz na
+               databázi), a čísla v nich jsou rozdíly součtů před a po,
+               tedy táž čísla, která stojí v seznamu výš. Krok, který
+               appka nezná, se nepíše: předstíraný pokrok je horší než
+               žádný (docs/03-design.md, hlavička sync.js).
+
+               PŘEVOD ŘÍKÁ VÝSLEDEK OBRÁZKEM. Dvě strany kola jsou dvě
+               místa, přístroj a databáze, a dvě čísla mezi nimi; prsten
+               se točí, dokud kolo běží, a fajfka se dokreslí, až
+               doběhne. Znak v bloku není měna, je to směr: šipka nahoru
+               u přístroje, dolů u databáze, protože tady neteče koruna,
+               ale řádek.
+
+               OBOJÍ JE SCHOVANÉ, DOKUD SE NEŤUKNE. Blok bez běhu by
+               ukazoval prázdný deník a převod nad dvěma nulami; snímá
+               ho jedině sync.js. -->
+          <div class="mt2" data-p="syncPrubeh" hidden>
+            <div class="q-denik-cekani" data-p="syncDenik" data-denik-cekani aria-live="polite">
+              <div class="q-denik-cekani-hlava">
+                <span class="q-kruh neurcity q-denik-cekani-kolo" role="progressbar" aria-label="Syncing"></span>
+                <span class="q-denik-cekani-stav" data-p="syncKrok">Sending changes</span>
+              </div>
+              <div class="q-denik-cekani-okno">
+                <ol class="q-denik-cekani-radky"></ol>
+              </div>
+            </div>
+            <div class="q-prevod mt2" data-p="syncPrevod" data-prevod data-stav="bezi" hidden>
+              <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+                <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+              </div>
+              <h3 class="q-prevod-titulek">Sync</h3>
+              <span class="q-prevod-id"></span>
+              <div class="q-prevod-bloky">
+                <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">&uarr;</i><b class="castka"></b><span class="ucet"></span></div>
+                <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">&darr;</i><b class="castka"></b><span class="ucet"></span></div>
+              </div>
+            </div>
+          </div>
           <!-- Výsledek posledního kola. Prázdné hlášení nechce řádek,
                proto je schované; píše ho sync.js. -->
           <div class="q-alert varovani mt2" data-p="syncBox" hidden>
@@ -40222,6 +40776,37 @@ INVOICES ISSUED
     width: min(100%, 370px);
     max-height: 470px;
     overscroll-behavior: contain;
+  }
+
+  /* V APPCE JE VÝŠKA PEVNÁ, V GALERII PRUŽNÁ, A JE TO ZASE KVŮLI BRÁNĚ
+     SHODY.
+
+     Strop 470 výš je STROP, ne výška: v appce zbývá pod hlavičkou na
+     telefonu míň místa než na stole, takže flex: 1 dal vzorníku 342
+     bodu na 402 na 874 a celých 470 na 1440 na 900. O těch 128 bodů
+     se do okna vejde na stole o skupinu víc a preview/shoda.js to
+     hlásil jako rozdíl počtu: 12 tlačítek na 402 proti 14 na 1440
+     a 4 štítky proti 5 (smířlivý režim, Den, Component library).
+     Vzorník je ořezávající předek (.q-posuv má overflow-x: hidden),
+     takže to není zdání brány, je to skutečně jiný obsah okna.
+
+     Pevných 420 srovnává obě zařízení na 13 tlačítek a 4 štítky
+     (změřeno toutéž metodou jako shoda.js: 402 na 874 i 1440 na 900
+     dávají 13 a 4, rozdíl 0). Proč 420 a ne 470: s 470 končí spodní
+     hrana lavice na 390 na 844 celých 20 bodů POD hranou plochy,
+     a ta plocha má overflow hidden, takže by se zkušební stůl uřízl.
+     Se 420 zbývá pod lavicí 30 bodů na 390, 60 na 402 a 106 na 1440,
+     tedy vzduch na všech třech šířkách.
+
+     Zúženo na .view, tedy na appku. V galerii stojí táž obrazovka
+     v rámečku .phone vysokém 648 bodů a pevných 420 by lavici poslalo
+     269 bodů pod jeho hranu (změřeno na sestavené galerii); tam proto
+     dál platí pružné flex: 1 se stropem 470. Galerie ukazuje vzorník,
+     appka ho měří. */
+  .view .s-knihovna .vzornik {
+    flex: none;
+    height: 420px;
+    max-height: none;
   }
 
   /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to

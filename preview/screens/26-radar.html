@@ -266,14 +266,31 @@
     text-overflow: ellipsis;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
-     poznámka k tomu číslu, ne druhý údaj vedle něj. */
+     poznámka k tomu číslu, ne druhý údaj vedle něj.
+
+     MEZERA MEZI NÁZVEM A ČÁSTKOU JE 18, NE 10. Nález kritika stolu:
+     na 1440 končil název na 1320 a částka 150,000 začínala na 1327,
+     tedy 7 bodů volna, protože gap hlavy (10) sedí mezi třemi kusy
+     stejně a název končí uprostřed slova, ne u hrany rámečku. Dvě
+     různé věci, které se nesmí splést, musí mít víc vzduchu než tečka
+     stavu se svým názvem; okraj 8 (--s1, rung žebříku doktríny) dělá
+     ze 7 naměřených bodů 15 a z rozteče rámečků 18. Naměřeno po
+     zásahu: název končí na 1312, částka začíná na 1327.
+
+     ČÁSTKA SE NIKDY NEZALOMÍ. white-space: nowrap je pojistka pro
+     1920, kde je dráha boku nejužší (naměřeno 251 bodů vnitřku karty):
+     zalomená částka by rozhodla o výšce karty a dvě karty téže
+     součástky by se lišily o řádek kvůli číslu, ne kvůli názvu
+     (vkus H3, rozměr se nemění podle délky obsahu). */
   .s-radar .nalez .side {
     flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
+    margin-left: var(--s1);
     text-align: right;
+    white-space: nowrap;
   }
 
   /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
@@ -646,18 +663,39 @@
 
         </div>
 
-          <!-- Volič o dvou polohách. Drážka s jezdecem z katalogu doktríny:
-               vlastní kontrastní token --ink-volic z pixelového auditu a
-               neviditelné rozšíření cíle na 44 bodů průhledným rámem. Stojí
-               v hlavě obrazovky pod hrdinou, tedy nad ohybem: pod ohyb smí
-               jen seznam. Na celou šířku čela, aby se segmenty nemačkaly. -->
-          <div class="volic mt2" data-rada="poloha" style="--segu:2"
-               role="group" aria-label="What is on the radar">
-            <i class="jezdec" aria-hidden="true"></i>
-            <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
-                    aria-pressed="true">Outside</button>
-            <button class="seg" type="button" data-akce="poloha" data-id="terminy"
-                    aria-pressed="false">Deadlines</button>
+          <!-- Volič o dvou polohách. Do 2. září to byl .volic roztažený
+               přes celé ČELO a byl to nález kritika stolu: na 1440 měřil
+               733 na 36 bodů, tedy 365 bodů na JEDNU ze dvou voleb, a se
+               svými verzálkami 12 bodů vypadal jako pás nabídky, ne jako
+               přepínač. Etalon (preview/etalon.css, tabulka náhrad na
+               řádku 81) na tuhle úlohu předepisuje .q-segmenty, tedy MUI
+               ToggleButtonGroup, a ten je inline-flex: šířku si drží
+               obsahem. Naměřeno po záměně: skupina 197 bodů místo 733,
+               popisek T5 (16 bodů) větnou podobou místo verzálek 12,
+               výška 46 bodů zůstává nad dotykovou mezí 44.
+
+               OBAL .mt2 JE NUTNÝ. Na stole je .stage mřížka a mřížka
+               dělá z inline-flex potomka flex, takže by se skupina
+               roztáhla přes celou dráhu a byli bychom tam, kde jsme
+               byli; týž obal má z téhož důvodu Kasa (09-kasa.html:766).
+
+               ZNAČKY data-putovni a data-prepinac NEJSOU OZDOBA. Jezdec
+               v soucastky.js čte prvky přes prvkySkupiny(), a ta zahodí
+               každý prvek, jehož closest('[data-putovni]') není tahle
+               skupina; bez značky by se jezdec nikdy nepohnul (naměřeno
+               na Kase, kde značka chybí: --seg-x i --seg-w zůstaly
+               prázdné). Jezdec se přesouvá FLIPem, tedy transformem
+               (vkus P2, P3; Kokonut UI smooth-tab.tsx 1.0.0). -->
+          <div class="mt2">
+            <div class="q-segmenty" data-rada="poloha" data-jezdec
+                 data-putovni="vodorovne" data-prepinac="jeden"
+                 aria-label="What is on the radar">
+              <i class="q-segmenty-jezdec" aria-hidden="true"></i>
+              <button class="q-segment on" type="button" data-akce="poloha" data-id="zvenku"
+                      aria-pressed="true">Outside</button>
+              <button class="q-segment" type="button" data-akce="poloha" data-id="terminy"
+                      aria-pressed="false">Deadlines</button>
+            </div>
           </div>
 
       </div>

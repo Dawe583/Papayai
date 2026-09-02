@@ -869,12 +869,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /* PRUH VZTAHU JE TICHÝ, AKCENT NESE JEN ODCHYLKA, 2. září, opravář
+     dráhy obchod (vkus S3: jediný akcent, sytost pod 80 procent;
+     stavové barvy jsou stavy, ne druhý akcent).
+
+     PROČ. Teplo je 100 minus dny od kontaktu krát 100 lomeno 90, takže
+     u kartotéky, se kterou se pracuje, vyjde všem skoro stovka a tři
+     pruhy pod třemi kartami jsou tři stejně dlouhé čáry. Naměřeno na
+     sestavené appce, 402 na 874, Den, kůže plochy: pruhy 346, 344
+     a 346 bodů z 346 možných, tedy rozdíl 0,6 procenta, a všechny tři
+     v plném akcentu přes celou šířku karty. Byla to nejsytější věc na
+     obrazovce a nesla nejmíň informace ze všech.
+
+     PO ZÁSAHU. Naplněný díl jede v tiché tuši --ink-3 (tedy v barvě
+     popisku, ne akcentu) a barvu dostane jen ten pruh, který se od
+     ostatních liší: --varovani, když je klient aspoň o 15 bodů tepla
+     pod průměrem kartotéky, a --pozor, když už je studený (teplo 0,
+     tedy přes 90 dnů bez kontaktu). Ze tří sytých pruhů zůstává nula
+     v běžném dni a jeden v tom dni, kdy je co říct.
+
+     Barva jde třídou z knihovny (.q-pruh.varovani, .q-pruh.pozor,
+     knihovna.css:1433), ticho vlastností background-color, ne zkratkou
+     background: kůže plochy dopisuje dílu lesk background-image
+     var(--sk-lesk-barva) (knihovna.css:3429) a zkratka by ho smazala,
+     takže by tichý pruh v Surface ztratil materiál. */
+  var ODCHYLKA_TEPLA = 0.15;
+
+  function pruhVztahu(t, prumer) {
+    var teplo = Math.max(0, Math.min(1, t.teplo));
+    var trida = '';
+    if (teplo <= 0) trida = ' pozor';
+    else if (typeof prumer === 'number' && teplo < prumer - ODCHYLKA_TEPLA) trida = ' varovani';
+    var ton = trida ? '' : ';background-color:var(--ink-3)';
+    return '<div class="q-pruh vztah' + trida + '" role="img" aria-label="' +
+      esc(popisTepla(t)) + '">' +
+      '<i class="dil" style="--hodnota:' + (teplo * 100).toFixed(1) + '%' + ton + '"></i>' +
+      '</div>';
+  }
+
   /** Karta klienta. Čtyři součástky z knihovny a nic vlastního: karta
       (.q-karta), osoba s medailonkem (.q-osoba), štítek tepla (.q-chip)
       a pruh (.q-pruh). Do 20. srpna si tenhle modul kreslil vlastní
       kartu vytlačenou do papíru a vlastní teploměr s baňkou; zapuštění
       i metafora přístroje 20. srpna skončily (03-design.md). */
-  function karta(x, pece) {
+  function karta(x, pece, prumer) {
     var k = x.k;
     var kde = k.mesto ? ', ' + k.mesto : '';
     var pausal = radekPece(k, pece);
@@ -891,9 +929,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="popis">' + puvod + '</span></span></span>' +
       stitekTepla(x.t) +
       '</div>' +
-      '<div class="q-pruh vztah" role="img" aria-label="' + esc(popisTepla(x.t)) + '">' +
-      '<i class="dil" style="--hodnota:' + (x.t.teplo * 100).toFixed(1) + '%"></i>' +
-      '</div>' + (otevrena ? teloKarty(k) : '') + pausal + '</div>';
+      pruhVztahu(x.t, prumer) + (otevrena ? teloKarty(k) : '') + pausal + '</div>';
   }
 
   /** Rozbalení a zabalení. Rozbalená je vždycky nejvýš jedna karta: dvě
@@ -1220,11 +1256,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var karty = poradiKaret();
       var pece = pecePodleKlienta();
       pisCislo(el, 'pocet', String(karty.length));
+      // Průměrné teplo kartotéky. Podle něj se pozná ODCHYLKA, tedy ten
+      // jediný pruh, který má mít barvu; bez průměru by se barvilo podle
+      // pevného prahu a v zanedbané kartotéce by svítily všechny.
+      var prumerTepla = karty.length
+        ? karty.reduce(function (a, x) { return a + Math.max(0, Math.min(1, x.t.teplo)); }, 0) / karty.length
+        : 0;
       // Kartotéka se řadí podle chladu, takže se pořadí mění samo od sebe,
       // jak dny běží. Karta proto na nové místo dojede, nepřeskočí: je to
       // krabice s kartami, a v té se karta přendá rukou.
       seznam(p(el, 'seznam'), karty.map(function (x) {
-        return { klic: x.k.id, kod: karta(x, pece[x.k.id]) };
+        return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
       }), prazdno(
         'No clients yet',
         'A card appears with the first job. You can add one here too.',
@@ -1573,6 +1615,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var teplomer = p(el, 'teplomer');
       if (teplomer) {
         var hodnota = Math.round(t.teplo * 100);
+        // HLAVA BUDÍKU, 2. září, opravář dráhy obchod. Zoubky samy
+        // neřeknou, co měří: naměřeno na 402, Den, kůže plochy, kresba
+        // 240 na 24 bodů a nula popisků nad ní. Hlava .q-pruh-hlava
+        // (fragment 18-klient.html) nese vlevo slovo a vpravo procento
+        // s tabular-nums, tedy 1 popisek a 1 číslo tam, kde stálo 0 a 0.
+        pis(el, 'teploProcento', hodnota + '%');
         var hotovo = kresba(teplomer, 'budik', {
           hodnota: hodnota, tvar: 'linearni', zoubky: 24,
           stred: { popisek: popisTepla(t), cislo: hodnota + '%' }

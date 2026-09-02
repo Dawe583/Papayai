@@ -670,6 +670,15 @@ const ZMER = (vstup) => {
         // Příchod obrazovky je animace a obdélníky během ní lžou.
         // Doba je z pohyb.js, viz USAZENI výš.
         await p.waitForTimeout(USAZENI);
+        /* DOJEZD PŘÍCHODU. P.najezd (pohyb.js) drží dětem pod ohybem
+           plochy třídu .ceka a s ní posun o 9 bodů; co je pod ohybem,
+           IntersectionObserver nepustí nikdy, protože brána neroluje.
+           Naměřeno na sestavené appce, 402 na 874, po USAZENI: Home 8
+           čekajících bloků, Zakázky 3, Sliby 5, Report 1, Zápis 1, po
+           dojedVse() nula. Měřit se má klid, ne příjezd. (Nález
+           stavitele pohybu, druhá vlna, kolo 1.) */
+        await p.evaluate(() => window.Etalon.app.dojedVse());
+        await p.waitForTimeout(60);
         const m = await p.evaluate(ZMER, { veta: VETA });
         /* Kázeň elevace se měří druhým voláním, ne uvnitř ZMER: měření
            bydlí v preview/elevace.js a do stránky se dostane jedině
@@ -759,6 +768,10 @@ const ZMER = (vstup) => {
       if (jenPohled && v !== jenPohled) continue;
       await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
       await p.waitForTimeout(USAZENI);
+      // Týž dojezd jako u stolních šířek výš: povrch telefonu se má
+      // číst v klidu, ne devět bodů po cestě.
+      await p.evaluate(() => window.Etalon.app.dojedVse());
+      await p.waitForTimeout(60);
       const pv = await p.evaluate(ZMER_POVRCH,
         { koren: '.view.on .screen', komponenty: KOMPONENTY });
       if (pv) {

@@ -509,6 +509,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       osaY: 'Money',
       popis: 'Findings by value and days to the deadline'
     });
+    // Pojistka proti druhému průchodu kresby.navesit(), viz kresliSkore()
+    // níž: bez ní by se hotová kresba přepsala prázdným stavem. Naměřeno
+    // na GitHubu, kde se prstence 168 na 168 měnily ve větu "Nothing to
+    // show yet"; tady by se ze čtyř bodů rozptylu stalo totéž.
+    host.setAttribute('data-kresba-hotovo', '1');
   }
 
   /** Hlavní číslo polohy Zvenku. Protočí se počítadlem z pohyb.js, tedy
@@ -802,6 +807,89 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="item" data-akce="schovej"><div>' + co + '</div></div>';
   }
 
+  /** Pavučina skóre nálezu (bklit packages/ui/src/charts/radar-chart.tsx,
+      @bklitui/ui 0.0.0; K2.pavucina z preview/kresby.js).
+
+      PROČ AŽ V PLACHTĚ A NE V BOKU. Plán ji chtěl vedle hlavního čísla
+      Radaru, jenže pavučina je kresba JEDNOHO předmětu na několika
+      osách a bok [data-p=rdHero] nese číslo za celý radar (naměřeno:
+      .hero.tab.odo 37 na 60 bodů, hodnota "2 findings out there").
+      Radar navíc žádný vybraný nález nemá, do detailu se jde plachtou.
+      V plachtě je předmět právě jeden a čtyři osy o něm mluví celou
+      pravdu, takže se nemusí vymýšlet ani jedno číslo.
+
+      ČTYŘI OSY, VŠECHNY ČÍSELNÉ. Pátá osa Source z plánu vypadla:
+      zdroj je jméno rejstříku, tedy nečíselný údaj, a paprsek by
+      dostal vymyšlenou hodnotu. Zbylé čtyři jsou počítané z týchž
+      funkcí, ze kterých se kreslí ciferník a hvězdy, takže si kresby
+      nemohou odporovat:
+        Deadline  100 znamená dnes, 0 znamená LHUTA_MAX (60) dní a dál,
+                  nález bez lhůty má 0, stejně jako ho ciferník posílá
+                  na okraj;
+        Price     odmocnina částky proti CENA_MAX, tedy TÁŽ křivka jako
+                  ve velikost() u tečky ciferníku (oko čte plochu);
+        Age       čerstvost souboru zvenku, 100 v den běhu a 0 na stropu
+                  důvěry (meze().strop, dnes 30 dní); bez data souboru
+                  se osa nekreslí vůbec, protože stáří nikdo nezměřil;
+        Urgency   hvezdy(n) krát 20, tedy přesně to, co nese pět hvězd
+                  na kartě, jen ve stupnici 0 az 100.
+
+      DATA-KRESBA-HOTOVO JE POJISTKA, NE OZDOBA. kresby.js si v
+      pripravHosta() píše na hostitele data-kresba="pavucina" a jeho
+      navesit() pak každý takový prvek BEZ data-kresba-hotovo překreslí
+      z prázdných dat. Naměřeno na GitHubu: prstence lidí se vykreslily
+      (svg 168 na 168) a druhý průchod navesit() je přepsal větou
+      "Nothing to show yet". Značka ten druhý průchod zastaví. Kořenová
+      oprava patří do preview/kresby.js a je v závěrečné zprávě. */
+  function kresliSkore(telo, n) {
+    var host = telo.querySelector('[data-p="pavucinaSkore"]');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!K2 || !K2.pavucina) return;
+    var s = stav();
+    var strop = meze().strop;
+    var d = dnuDoLhuty(n);
+    var lhuta = d === null ? 0 : Math.max(0, Math.min(1, 1 - d / LHUTA_MAX));
+    var cena = n.castka ? Math.sqrt(Math.min(n.castka, CENA_MAX) / CENA_MAX) : 0;
+    var maStari = !!s.kdy && s.stariDnu !== null && strop > 0;
+    var stari = maStari
+      ? Math.max(0, Math.min(1, 1 - (s.stariDnu || 0) / strop))
+      : 0;
+    var osy = ['Deadline', 'Price'];
+    var hodnoty = [Math.round(lhuta * 100), Math.round(cena * 100)];
+    if (maStari) { osy.push('Age'); hodnoty.push(Math.round(stari * 100)); }
+    osy.push('Urgency');
+    hodnoty.push(hvezdy(n) * 20);
+    K2.pavucina(host, {
+      osy: osy,
+      rady: [{ jmeno: 'Score', hodnoty: hodnoty }]
+    }, {
+      // ROZMĚR SE PÍŠE, NEDĚDÍ SE. Výchozí pavučina je 120 na 120 a to
+      // je málo: paprsek má poloměr min(sx, sy) minus 22, tedy 38, a
+      // popisek stojí 10 bodů za ním, takže slovo Urgency vylezlo na
+      // 402 z rámečku o 14 bodů a četlo se z něj "ENCY" (naměřeno
+      // snímkem plachty). S 260 na 170 je poloměr 63, vodorovný
+      // popisek začíná 67 bodů od středu a zbývá mu 63 bodů, tedy víc,
+      // než měří nejdelší z těch čtyř slov. Čísla jsou pevná, takže
+      // telefon a stůl kreslí týž rámeček a brána shody nemá co hlásit.
+      sirka: 260,
+      vyska: 170,
+      popis: 'Score of the finding on ' + osy.length + ' axes, 0 to 100',
+      legenda: false
+    });
+    host.setAttribute('data-kresba-hotovo', '1');
+    // ZAOSTŘENÍ PATŘÍ TLAČÍTKU ACCEPT, NE KRESBĚ. Plachta si po otevření
+    // zaostří první ostrý prvek (app.js:1283) a svg z kresby.js nese
+    // tabindex="0" kvůli bublinám. Pavučina stojí nad tlačítkem, takže
+    // by ho brala první a plachta by se otevírala s modrým prstencem
+    // kolem grafu místo kolem úkonu (naměřeno snímkem plachty na 402).
+    // Kresba tím nepřijde o nic, co by jinde nebylo: role="img"
+    // s popisem zůstává, a všechna čtyři čísla stojí slovem výš
+    // (Amount, Deadline) nebo na kartě nálezu (hvězdy naléhavosti).
+    var svg = host.querySelector('svg');
+    if (svg) svg.removeAttribute('tabindex');
+  }
+
   function detail(id) {
     var a = A();
     if (!a) return;
@@ -841,6 +929,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="title sm">' + esc(n.nadpis) + '</div>' +
       (n.veta ? '<div class="txt dim mt2">' + esc(n.veta) + '</div>' : '') +
       cisla(n) +
+      '<div class="mt3 center" data-p="pavucinaSkore"></div>' +
       prijato +
       tlacitko +
       '<div class="rule bleed mt4"></div>' +
@@ -848,6 +937,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zdroj(n) +
       schovani(n));
     if (!telo) return;
+    kresliSkore(telo, n);
 
     function na(akce, co) {
       var x = telo.querySelector('[data-akce="' + akce + '"]');
@@ -901,23 +991,51 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var poloha = 'zvenku';
 
   /** Jezdec voliče. Poloha se do značek nepíše slovem, přehazuje se třídou
-      a dvěma vlastnostmi drážky: kolik segmentů se o ni dělí a pod kterým
-      jezdec stojí. Kdyby ji nesl zápis, přepnutí by slova přepsalo a prstu
-      by to bylo jedno, ale klávesnici ne: zaostření by spadlo z tlačítka,
-      které se právě stisklo, na začátek obrazovky. */
+      a dvěma atributy stavu. Kdyby ji nesl zápis, přepnutí by slova
+      přepsalo a prstu by to bylo jedno, ale klávesnici ne: zaostření by
+      spadlo z tlačítka, které se právě stisklo, na začátek obrazovky.
+
+      STAV SE PÍŠE DO OBOU ATRIBUTŮ. Skupina je od 2. září .q-segmenty
+      s data-prepinac="jeden", takže soucastky.js z tlačítek udělá
+      role="radio" a odečítač u rádia čte aria-checked; jezdec a knihovní
+      pravidlo .q-segment[aria-pressed="true"] čtou aria-pressed. Jediný
+      zapsaný atribut by rozešel viděný stav od řečeného, proto oba.
+
+      POLOHU JEZDCE POČÍTÁ TENHLE MODUL, NE JEN soucastky.js. Jezdec
+      z knihovny si první polohu bere v requestAnimationFrame po
+      navěšení, jenže to je dřív, než je obrazovka .view.on: v display:
+      none má tlačítko nulový rámeček a polohu() se vrátí bez zápisu.
+      Naměřeno na 1440: --seg-x i --seg-w zůstaly prázdné, dokud se
+      neťuklo, takže jezdec při příchodu na Radar nebyl vidět vůbec.
+      Tady se poloha čte ve chvíli, kdy obrazovka rozměr má; po ťuknutí
+      ji stejně přepočítá knihovna a obě čísla vyjdou stejně (83 a 97
+      bodů). Přesouvá se FLIPem přes P.presun, tedy transformem, ne
+      left ani width (vkus P2, P3). */
   function kresliVolic(el) {
     var host = el.querySelector('[data-rada="poloha"]');
     if (!host) return;
     var segy = host.querySelectorAll('[data-akce="poloha"]');
-    var kde = 0;
-    segy.forEach(function (b, i) {
+    var vybrany = null;
+    segy.forEach(function (b) {
       var on = b.dataset.id === poloha;
-      if (on) kde = i;
+      if (on) vybrany = b;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (b.getAttribute('role') === 'radio') {
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      }
     });
-    host.style.setProperty('--segu', String(segy.length));
-    host.style.setProperty('--seg', String(kde));
+    var pruh = host.querySelector('.q-segmenty-jezdec');
+    if (!pruh || !vybrany) return;
+    function poloz() {
+      var r = vybrany.getBoundingClientRect();
+      var o = host.getBoundingClientRect();
+      if (!r.width) return;
+      pruh.style.setProperty('--seg-x', Math.round(r.left - o.left) + 'px');
+      pruh.style.setProperty('--seg-w', Math.round(r.width) + 'px');
+    }
+    if (typeof P.presun === 'function') P.presun(pruh, poloz, { rodina: 'prepinac' });
+    else poloz();
   }
 
   // ============================================================

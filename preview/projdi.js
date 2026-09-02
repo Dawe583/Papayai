@@ -1366,6 +1366,14 @@ async function prazdnaAppka(b) {
     if (jen && v !== jen) continue;
     await p.evaluate(([v, id]) => window.Etalon.app.jdi(v, id), [v, ARG[v] || null]);
     await p.waitForTimeout(420);
+    /* Týž dojezd jako v obchůzce níž: P.najezd drží dětem pod ohybem
+       plochy třídu .ceka a posun o 9 bodů a bez rolování je nepustí.
+       Naměřeno na sestavené appce, 402 na 874: Home 8 čekajících
+       bloků, Zakázky 3, Sliby 5, Report 1, Zápis 1, po dojedVse()
+       nula. Kázeň elevace i rozpočet níž se tak měří v klidu.
+       (Nález stavitele pohybu, druhá vlna, kolo 1.) */
+    await p.evaluate(() => window.Etalon.app.dojedVse());
+    await p.waitForTimeout(60);
 
     /* KÁZEŇ ELEVACE SE OD 20. SRPNA POČÍTÁ TADY A JE TO JEDINÁ BRÁNA
        NAD SKUTEČNOU GEOMETRIÍ TELEFONU. Nahradila rozpočet vyvýšené

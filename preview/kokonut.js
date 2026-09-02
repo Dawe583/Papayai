@@ -249,8 +249,37 @@
       el.classList.add('prichazi');
     }
 
-    function start() {
-      if (casovac) return;
+    /* SMYČKA BĚŽÍ, JEN KDYŽ JE PRVEK VIDĚT.
+
+       2. září, opravář, odložený návrh stavitele Reportu. Rodina si
+       po navěšení pouštěla setInterval a sama ho nezastavila, ani na
+       prvku se značkou hidden. Značka data-mysli přitom stojí natvrdo
+       ve fragmentu preview/screens/15-faktura.html (data-p=cekamMysli,
+       hidden), takže po prvním otevření faktury by věta přepisovala
+       text schovaného prvku napořád, tedy 40 zápisů do DOM za minutu
+       mimo jakékoli čekání; doktrína dovoluje smyčku jen u čekání
+       a brána preview/projdi.js čeká na klidný DOM (na Radaru se na
+       téže rodině zasekla a po čtrnácti minutách nevydala řádku, viz
+       preview/moduly/90-radar.js).
+
+       Řeší to týž strážce, jaký má deník čekání o kus výš:
+       IntersectionObserver. Přání se drží zvlášť (chten) od běhu
+       (casovac), takže start() z modulu platí dál i tehdy, když prvek
+       zrovna není vidět, a smyčka se sama rozjede, jakmile se ukáže.
+       Prvek s hidden nemá plochu, takže ho pozorovatel hlásí jako
+       neprotínající a smyčka stojí. Bez IntersectionObserveru se
+       chování nemění, jen se pohlídá hidden. */
+    var chten = false;
+    var vidim = true;
+
+    function vidno() {
+      if (el.hidden) return false;
+      if (!vidim) return false;
+      return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    function pust() {
+      if (casovac || !vidno()) return;
       ukaz(vety[i % vety.length]);
       casovac = window.setInterval(function () {
         i++;
@@ -258,8 +287,19 @@
       }, interval);
     }
 
-    function stop() {
+    function utni() {
       if (casovac) { window.clearInterval(casovac); casovac = null; }
+    }
+
+    function start() { chten = true; pust(); }
+    function stop() { chten = false; utni(); }
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (zaznamy) {
+        vidim = !!(zaznamy[0] && zaznamy[0].isIntersecting);
+        if (vidim && chten) pust();
+        else if (!vidim) utni();
+      }, { rootMargin: '100px' }).observe(el);
     }
 
     start();
@@ -617,9 +657,38 @@
       el.classList.toggle('vlevo', re.left + sirka > prava - 8);
     }
 
+    /* ZAVŘENÁ ŘADA NENÍ V TABULÁTORU.
+
+       2. září, opravář, odložený návrh stavitele Reportu. Řada se
+       odkrývá clipem, ale kusy zůstávaly zaostřitelné i zavřené:
+       naměřeno na Reportu, 1440, aria-expanded false, tabIndex kusů
+       0, -1, -1, -1 (nula na prvním sází putovní tabindex ze
+       soucastky.js podle data-putovni=vodorovne). Tabulátor tak
+       zastavil na tlačítku PDF, které nebylo ani vidět, ani kliknout
+       (řada má pointer-events: none a šířku 0). Po zásahu je zavřená
+       řada -1, -1, -1, -1 a otevřená se vrátí k putovnímu 0 na tom
+       kusu, který zaostření naposled držel.
+
+       Otevření z klávesnice (click bez ukazatele, e.detail === 0)
+       posune zaostření na kus: hlavní tlačítko po otevření zmizí
+       (opacity 0, pointer-events none), takže by zaostření zůstalo
+       na neviditelném prvku. Escape řadu zavře a zaostření vrátí,
+       jak to dělá q-nabidka v preview/soucastky.js. */
+    var aktivni = 0;
+    kusy.forEach(function (k, i) {
+      k.addEventListener('focus', function () { aktivni = i; });
+    });
+
+    function srovnejTabulator(zap) {
+      kusy.forEach(function (k, i) {
+        k.tabIndex = zap ? (i === aktivni ? 0 : -1) : -1;
+      });
+    }
+
     function otevri(zap) {
       if (zap) srovnejStranu();
       el.setAttribute('aria-expanded', zap ? 'true' : 'false');
+      srovnejTabulator(zap);
     }
 
     var hlavni = el.querySelector('.q-sdileni-hlavni');
@@ -630,15 +699,31 @@
     if (hlavni) {
       hlavni.addEventListener('click', function (e) {
         e.preventDefault();
-        otevri(el.getAttribute('aria-expanded') !== 'true');
+        var zap = el.getAttribute('aria-expanded') !== 'true';
+        otevri(zap);
+        if (zap && !e.detail && kusy[aktivni]) kusy[aktivni].focus();
       });
     }
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      if (el.getAttribute('aria-expanded') !== 'true') return;
+      e.preventDefault();
+      // Zastavit bublání je nutné, ne slušnost: Escape nad appkou
+      // znamená krok zpět, a bez tohohle řádku Report po zavření řady
+      // rovnou odešel (naměřeno: po Escape už na obrazovce nebyla ani
+      // jedna .q-sdileni). Escape zavírá NEJBLIŽŠÍ otevřenou věc.
+      e.stopPropagation();
+      otevri(false);
+      if (hlavni) hlavni.focus();
+    });
     kusy.forEach(function (k) {
       k.addEventListener('click', function () {
         vystrel(el, 'q-sdileni', { akce: k.getAttribute('data-akce') || '' });
         otevri(false);
+        if (hlavni) hlavni.focus();
       });
     });
+    srovnejTabulator(el.getAttribute('aria-expanded') === 'true');
   }
 
 
@@ -740,36 +825,73 @@
      Náklon do 4 stupňů jen pod hover:hover a pointer:fine, počítaný
      v rAF (jinak by pointermove přepisoval styl šedesátkrát za snímek).
      data-naklon="0" vypne náklon a nechá jen svit a linku. */
+  /* POSLUCHAČI VISÍ NA HOSTITELI, NE NA DLAŽDICÍCH.
+
+     2. září, opravář, nález kritika stolu. Původní zápis věšel
+     mouseenter na každou dlaždici zvlášť, jenže dlaždice si některé
+     obrazovky překreslují po navěšení (preview/moduly/97-pravidla.js
+     staví seznam pravidel z dat), a překreslený uzel posluchače
+     nemá. Naměřeno na 1440, kůže plochy: na Automatizaci zůstala po
+     najetí třída na q-reflektor-dlazdice beze změny a krytí ::before
+     na 0, kdežto na Úkonech a v Nabídce se táž rodina přepnula na
+     je-najeti a ::before šlo z 0 na 1, tedy 1 obrazovka ze 3 bez
+     odezvy. Po zásahu svítí všechny tři (::before 0 na 1).
+
+     Delegace jde přes pointerover a pointerout, ne mouseenter:
+     enter a leave nebublají, takže se na hostiteli nedají zachytit.
+     Přechod mezi dvěma dlaždicemi vydá pointerout z jedné a
+     pointerover do druhé, tak se stará zhasne a nová se rozsvítí. */
   function reflektor(el) {
     var naklon = cti(el, 'data-naklon', 4);
-    var dlazdice = [].slice.call(el.querySelectorAll('.q-reflektor-dlazdice'));
 
-    dlazdice.forEach(function (d) {
-      d.addEventListener('mouseenter', function () {
-        d.classList.add('je-najeti');
-        el.classList.add('mirim');
-      });
-      d.addEventListener('mouseleave', function () {
-        d.classList.remove('je-najeti');
-        el.classList.remove('mirim');
-        d.style.removeProperty('--naklon-x');
-        d.style.removeProperty('--naklon-y');
-      });
-      if (!naklon || !maUkazatel()) return;
-      var ceka = false;
-      var mx = 0, my = 0;
-      d.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var r = d.getBoundingClientRect();
-        mx = (e.clientX - r.left) / r.width;
-        my = (e.clientY - r.top) / r.height;
-        if (ceka) return;
-        ceka = true;
-        window.requestAnimationFrame(function () {
-          ceka = false;
-          d.style.setProperty('--naklon-x', ((0.5 - my) * 2 * naklon).toFixed(2) + 'deg');
-          d.style.setProperty('--naklon-y', ((mx - 0.5) * 2 * naklon).toFixed(2) + 'deg');
-        });
+    function dlazdiceZ(e) {
+      var c = e.target && e.target.closest ? e.target.closest('.q-reflektor-dlazdice') : null;
+      return c && el.contains(c) ? c : null;
+    }
+
+    function zhasni(d) {
+      d.classList.remove('je-najeti');
+      d.style.removeProperty('--naklon-x');
+      d.style.removeProperty('--naklon-y');
+    }
+
+    el.addEventListener('pointerover', function (e) {
+      var d = dlazdiceZ(e);
+      if (!d) return;
+      // Pohyb uvnitř téže dlaždice bublá taky; ten se přeskočí.
+      var z = e.relatedTarget && e.relatedTarget.closest
+        ? e.relatedTarget.closest('.q-reflektor-dlazdice') : null;
+      if (z === d) return;
+      if (z) zhasni(z);
+      d.classList.add('je-najeti');
+      el.classList.add('mirim');
+    });
+
+    el.addEventListener('pointerout', function (e) {
+      var d = dlazdiceZ(e);
+      if (!d) return;
+      var kam = e.relatedTarget && e.relatedTarget.closest
+        ? e.relatedTarget.closest('.q-reflektor-dlazdice') : null;
+      if (kam === d) return;
+      zhasni(d);
+      if (!kam) el.classList.remove('mirim');
+    });
+
+    if (!naklon || !maUkazatel()) return;
+    var ceka = false;
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var d = dlazdiceZ(e);
+      if (!d) return;
+      var r = d.getBoundingClientRect();
+      var mx = (e.clientX - r.left) / r.width;
+      var my = (e.clientY - r.top) / r.height;
+      if (ceka) return;
+      ceka = true;
+      window.requestAnimationFrame(function () {
+        ceka = false;
+        d.style.setProperty('--naklon-x', ((0.5 - my) * 2 * naklon).toFixed(2) + 'deg');
+        d.style.setProperty('--naklon-y', ((mx - 0.5) * 2 * naklon).toFixed(2) + 'deg');
       });
     });
   }
@@ -794,7 +916,7 @@
 
     function kresli() {
       var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
+      if (!r.width || !r.height) return false;
       var zakazane = [];
       if (vynech) {
         [].slice.call(rodic.querySelectorAll(vynech)).forEach(function (o) {
@@ -817,9 +939,44 @@
         }
       }
       el.innerHTML = kus.join('');
+      return true;
     }
 
-    kresli();
+    /* TŘI POKUSY PO SNÍMKU, JAK TO UŽ UMÍ STŘÍDAČ SLOV.
+
+       2. září, opravář, odložený návrh stavitele Systému. navesit()
+       z app.js běží uvnitř vykresli(), tedy ve chvíli, kdy .view ještě
+       nemá .on a je celá display: none; getBoundingClientRect v ní
+       vrací nulu, kresli() se otočí na prázdno a jednou() si prvek
+       odškrtne, takže se už nikdy nezopakuje. Naměřeno na sestavené
+       appce: pole teček na obrazovce Knihovny mělo 0 teček, kdežto na
+       Úvodu 190 a na Přihlášení 144, protože ty dvě byly zrovna vidět.
+
+       Tři pokusy po snímku pokryjí obrazovku, na kterou se zrovna jde
+       (ukáže se v témže kole vykreslení, týž postup jako zmerOkno()
+       ve střídači slov o kus výš). Obrazovku, na kterou přijde řada
+       až za minutu, nepokryjí, a přesně tak vypadla Knihovna: 0 teček
+       proti 190 na Úvodu. Zbytek proto dokreslí ResizeObserver na
+       rodiči, který se z nuly rozbalí přesně ve chvíli, kdy obrazovka
+       dostane .on. IntersectionObserver se tu nehodí: ten mluví
+       o průniku s oknem, a pole teček Knihovny leží hluboko pod
+       ohybem (naměřeno: rodič 338 na 210 bodů, ale mimo okno 402 na
+       874), takže by mlčel i na odkryté obrazovce. Kreslí se jednou,
+       pak se pozorovatel odpojí. */
+    function kresliAzPujde(pokus) {
+      if (kresli()) return true;
+      if (pokus < 3 && window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () { kresliAzPujde(pokus + 1); });
+      }
+      return false;
+    }
+
+    if (!kresliAzPujde(0) && window.ResizeObserver) {
+      var hlidka = new ResizeObserver(function () {
+        if (kresli()) hlidka.disconnect();
+      });
+      hlidka.observe(rodic);
+    }
 
     if (!maUkazatel()) return;
     var body = null;

@@ -14,13 +14,16 @@
      nemění, pořád jsou dvě, jen ta horní nese kdo si to objednal, co to
      je a kdo to bude dělat.
 
-     KROKY SE ZATÍM NEPOSOUVAJÍ SAMY a je to jediná věc, která tady na
-     modul čeká. Přehazovat .ted a .hotovo podle toho, co je vyplněné,
-     musí O.nova v preview/moduly/10-cas.js, ve funkci hintKlienta nebo
-     vedle ní; fragment o obsahu polí neví a vědět nemá. Do té doby
-     stojí ukazatel na prvním kroku, což je pravda pro prázdný formulář,
-     tedy pro ten, kterým se obrazovka v appce otevírá (O.nova.sestav
-     všechna pole vyprázdní).
+     KROKY SE UŽ POSOUVAJÍ SAMY, 2. září, opravář dráhy obchod. Přehazuje
+     je O.nova v preview/moduly/10-cas.js (funkce kresliKroky, volaná
+     z kresli a z posluchače input) podle toho, co je vyplněné: krok 1
+     dokud chybí klient nebo název, krok 2 dokud chybí cena, krok 3, když
+     je vyplněno obojí. Fragment o obsahu polí neví a vědět nemá, nese
+     jen značky a slot data-p="nzKroky".
+
+     Ve fragmentu zůstává ukazatel na prvním kroku, protože fragment je
+     návrhová pravda pro galerii a v appce se formulář otevírá prázdný
+     (O.nova.sestav všechna pole vyprázdní).
 
      POLE JSOU .q-pole, ne rytý popisek plus linka. Popisek plove nad
      linkou, tedy stojí u pole i tehdy, když je pole vyplněné, a pod
@@ -285,8 +288,10 @@
       </button>
 
       <!-- Mapa formuláře. Znak kroku doskočí, spojka se dokresluje;
-           obojí drží preview/pohyb.css, oddíl Schody a osa. -->
-      <div class="q-kroky mt3" aria-label="Steps to create">
+           obojí drží preview/pohyb.css, oddíl Schody a osa. Postup mezi
+           kroky přehrává P.sled z moduly/10-cas.js, tedy táž časová osa
+           jako u posunu fáze na detailu zakázky. -->
+      <div class="q-kroky mt3" aria-label="Steps to create" data-p="nzKroky">
         <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">What it is</span></div>
         <i class="q-krok-spojka"></i>
         <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">For how much</span></div>

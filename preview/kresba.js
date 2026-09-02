@@ -383,6 +383,42 @@ window.Etalon = window.Etalon || {};
    */
   function umisti(x, y) {
     var r = bublina.getBoundingClientRect();
+    /* KRUH SE NEZAKRÝVÁ VLASTNÍ BUBLINOU, 2. září, opravář dráhy
+       kresby (nález N12).
+
+       Kruhová kresba se trefuje i UVNITŘ díry (najdiVKruhu: prst má
+       šířku a mířit na dvanáctibodový oblouk je zkouška přesnosti),
+       takže ukazatel běžně stojí uprostřed kresby a bublina nad ním
+       ležela na kresbě samé. Naměřeno na Kase 402 v kůži plochy:
+       prstenec 168 na 168 bodů na [117, 332], bublina 137 na 47 na
+       [133, 359], tedy překryv 6 450 bodů čtverečních, 23 procent
+       kresby, a to přesně přes horní oblouk a číslo ve středu, které
+       bublina popisuje. Na Boardu 402 týž případ, 15 procent.
+
+       Kotva se proto u kruhů nebere z ukazatele, ale z OBRYSU: nad
+       kresbu, a když se nad ni nevejde, pod ni. Pásové kresby si
+       kotvu z ukazatele nechávají: tam bublina stojí nad sloupcem,
+       kterému patří, a ten je vysoký, ne kruhový. Po opravě je
+       překryv nula na 402 i na 1440.
+
+       Vodorovně zůstává střed kresby, ne prstu: bublina, která by
+       u kruhu jezdila do stran s prstem, by se hýbala i tehdy, když
+       se pod prstem nemění díl. */
+    var hostKruhu = null;
+    if (mirim && mirim.host && mirim.host.isConnected) {
+      var z = zpusob(mirim.host);
+      if (z === 'kruh' || z === 'kruhy') hostKruhu = mirim.host;
+    }
+    if (hostKruhu) {
+      var hr = hostKruhu.getBoundingClientRect();
+      x = hr.left + hr.width / 2;
+      // y je poloha UKAZATELE, ze které se níž počítá ly = y minus
+      // výška minus odstup; dosazuje se proto tak, aby z ní vyšla
+      // horní hrana kresby, respektive dolní. Doraz ke krajům okna
+      // obstará tentýž kód níž, tady se nekopíruje.
+      var nad = hr.top - r.height - ODSTUP;
+      y = (nad >= OKRAJ) ? hr.top : hr.bottom + r.height + ODSTUP * 2;
+    }
     var lx = x - r.width / 2;
     if (lx + r.width > window.innerWidth - OKRAJ) {
       lx = window.innerWidth - OKRAJ - r.width;
@@ -662,12 +698,64 @@ window.Etalon = window.Etalon || {};
     casovacSchovani = setTimeout(function () { casovacSchovani = 0; schovej(); }, 120);
   }
 
+  /**
+   * VÝŠKA HLAVY SLOUPCE PRO UKAZATEL, 2. září, opravář dráhy kresby
+   * (návrh O5 od stavitele grafy).
+   *
+   * grafy.css má u .graf .bars .bar.mirim::before napsáno, že posun
+   * ukazatele počítá z vlastnosti --v a že ji zapisuje 05-graf.js
+   * v osad(). Nezapisoval ji nikdo: grep přes celý preview vrátil
+   * jediné setProperty('--v') a to je vlna v kokonut.js. Ukazatel
+   * proto u všech cizích pásů stál na základně, protože
+   * translateY(calc(minus 1 krát var(--v, 0%) ...)) počítal s nulou;
+   * naměřeno na GitHubu 402: sloupec s díly 24 % měl --v prázdné
+   * u všech dvanácti sloupců a ukazatel se nehnul o jediný bod
+   * (má vyjet o 0,24 krát 54 = 13,0 bodu).
+   *
+   * PROČ TADY A NE V osad(). Zkoušeno v 05-graf.js, změřeno, vráceno:
+   * osad() běží při stavbě pásu a pás appka staví dřív, než se do něj
+   * sázejí procenta (72-github.js volá osad na hotovou kostru a výšky
+   * píše až v cyklu za ní), takže první průchod čte prázdno; průchod
+   * ve snímku (requestAnimationFrame) pak sice čísla vidí, ale ten
+   * pás už na obrazovce není ten, který obchůzka měří, a naměřeno
+   * bylo pořád prázdné --v. Hover je jediný okamžik, kdy se hodnota
+   * doopravdy potřebuje a kdy je jistě aktuální: čte se z INLINE
+   * výšek dílů (moduly je píšou v procentech), takže se nevynutí
+   * přepočet rozvržení, a jen na tom jednom sloupci, na kterém stojí
+   * prst, ne na dvanácti.
+   */
+  function hlavaSloupce(cil) {
+    if (!cil || !cil.classList || !cil.classList.contains('bar')) return;
+    var dily = cil.querySelectorAll ? cil.querySelectorAll('i') : [];
+    var soucet = 0;
+    for (var i = 0; i < dily.length; i++) {
+      var v = dily[i].style ? dily[i].style.height : '';
+      // Co není procento, se přeskočí: pás v bodech by z parseFloat
+      // udělal procenta a ukazatel by odletěl mimo kresbu.
+      if (!v || v.charAt(v.length - 1) !== '%') continue;
+      var c = parseFloat(v);
+      if (isFinite(c) && c > 0) soucet += c;
+    }
+    if (!soucet) return;
+    /* BEZ JEDNOTKY, ne v procentech. Pravidlo v grafy.css počítá
+       calc(minus 1 krát var(--v) krát 0,01 krát (pás minus základna)),
+       a procento krát pixel není platný součin: naměřeno s "75.0%"
+       computed transform "matrix(1, 0, 0, 1, 0, 0)", tedy posun nula
+       bodů, protože celá deklarace vyšla neplatná. S holým číslem
+       vyjde minus 36 bodů na pásu 48 (75 procent ze 48). Táž oprava
+       je proto i u záložní hodnoty v grafy.css: var(--v, 0), ne 0%. */
+    var z = Math.max(0, Math.min(100, soucet)).toFixed(1);
+    if (cil.style.getPropertyValue('--v') !== z) cil.style.setProperty('--v', z);
+  }
+
   function ukazBublinu(host, cil, text, x, y) {
     uzel();
     if (casovacSchovani) { clearTimeout(casovacSchovani); casovacSchovani = 0; }
     if (!mirim || mirim.cil !== cil) {
       odznac();
       cil.classList.add('mirim');
+      // Ukazatel na hlavě sloupce potřebuje výšku, viz hlavaSloupce.
+      hlavaSloupce(cil);
       // Ztlumení sousedů je třída na hostiteli, ne styl na každém
       // sousedovi: jedna změna DOM, zbytek udělá CSS. Stupeň buňky
       // hustoty jde na hostitele taky (souhra s legendou oběma směry).
@@ -1058,6 +1146,106 @@ window.Etalon = window.Etalon || {};
     var host = hostUdalosti(e);
     if (!host || !mirim || mirim.host !== host) schovej();
   }
+
+  /* ============================================================
+     KLÁVESNICE V KRESBĚ, 2. září, opravář dráhy kresby (nález N9).
+
+     NAMĚŘENO PŘED: zaostřitelných cílů 0 z 373 na Domovské, 0 z 375
+     na GitHubu, 0 ze 14 na Výhledu, 0 z 8 na Zakázkách; kusů legendy
+     8 na Zakázkách, 4 na Výhledu, 2 na GitHubu a Boardu, a ani jeden
+     z nich se nedal chytit Tabem, přestože klik na kus zvýrazňuje díl
+     a klik na bod rozptylu otevírá klienta. Myš uměla všechno,
+     klávesnice nic.
+
+     JEDEN CÍL TABU NA CELOU KRESBU, ne 373. Putovní tabindex (WAI
+     ARIA Authoring Practices, vzor grid a toolbar) je tu jediná
+     možnost, která nezaplaví Tab: kresba je jeden ovladač a šipky
+     v ní posouvají ukazovátko, přesně jako to už v appce dělají
+     q-tabs a q-segmenty. Home a End skáčou na kraje, Escape bublinu
+     zavře a nechá zaostření stát; odchod zaostření ji zavře taky,
+     protože bublina bez svého cíle lže.
+
+     ŠIPKA NAHORU A DOLŮ DĚLÁ TOTÉŽ CO DOLEVA A DOPRAVA. Kresby appky
+     jsou řady, ne matice (i mřížka roku je jedna posloupnost dnů),
+     takže druhá osa by musela hádat, co je "nad" buňkou; jeden pohyb
+     po řadě je poctivější než dvě cesty, z nichž jedna hádá.
+
+     Jiskra uvnitř okna tabindex NEDOSTÁVÁ: je to mapa pod kartáčem,
+     ovladač jsou dva úchyty (q-okno-uchyt, tlačítka se šipkami)
+     a dvě zaostření na jednom prvku by z Tabu udělala smyčku.
+     ============================================================ */
+  function ukazKlavesou(host, cil) {
+    var text = textCile(host, cil);
+    if (!text) return;
+    var r = cil.getBoundingClientRect();
+    // Cíl osy je průhledný obdélník přes celou výšku sloupce, takže
+    // jeho střed leží u paty grafu a bublina by odtud zakryla kresbu;
+    // u osy se proto míří na horní hranu, u ostatních na střed.
+    var y = (zpusob(host) === 'osa') ? r.top + 4 : r.top + r.height / 2;
+    ukazBublinu(host, cil, text, r.left + r.width / 2, y);
+  }
+
+  /* ZACHYTÁVÁNÍ, NE PROBUBLÁVÁNÍ, a se zastavením cesty.
+
+     app.js má na dokumentu vlastní obsluhu šipek: ArrowRight a
+     ArrowLeft přepínají OBRAZOVKU (app.js, skoc(1) a skoc(minus 1)).
+     Naměřeno se zapnutou kresbou a probubláváním: po zaostření
+     trychtýře Zakázek a jednom stisku šipky doprava se bublina sice
+     naplnila textem "Inquiry 4 jobs 100%", ale hned zhasla, protože
+     appka odskočila na další obrazovku a zaostření skončilo na
+     tlačítku q-polozka; z osmi cílů trychtýře se nedal přečíst ani
+     jeden. Zachytávání dá kresbě klávesu dřív a stopPropagation
+     zastaví cestu k app.js: zaostřená kresba je složený ovladač
+     a šipky v něm patří jemu, přesně jako je má q-segment
+     (soucastky.js, putovní zaostření) nebo tabulka. Mimo kresbu se
+     řízení vrací hned na začátku, takže appka o svoje šipky přišla
+     jen tam, kde na ně kreslí odpověď. */
+  document.addEventListener('keydown', function (e) {
+    var kus = e.target && e.target.closest
+      ? e.target.closest('.graf-legenda .kus, .legenda .kus') : null;
+    if (kus) {
+      // Enter a mezerník jdou TOUTÉŽ cestou jako klik: obsluha kliku
+      // výš zvýrazní díl, rozsvítí kus a po 1,5 s zase zhasne. Druhá
+      // kopie té cesty by se s první rozešla hned, jak by se jedna
+      // opravila.
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        e.stopPropagation();
+        kus.click();
+      }
+      return;
+    }
+    var host = e.target;
+    if (!host || !host.matches || !host.matches(HOSTITELE)) return;
+    if (e.key === 'Escape') {
+      // Escape zavírá jen OTEVŘENOU bublinu. Bez ní patří appce
+      // (app.js: zavřít plachtu, jinak zpět) a kresba jí ho nebere.
+      if (!mirim) return;
+      e.stopPropagation();
+      schovej();
+      return;
+    }
+    var vse = cile(host);
+    if (!vse.length) return;
+    var i = (mirim && mirim.host === host) ? vse.indexOf(mirim.cil) : -1;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown') i = (i < 0) ? 0 : Math.min(vse.length - 1, i + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') i = (i < 0) ? vse.length - 1 : Math.max(0, i - 1);
+    else if (k === 'Home') i = 0;
+    else if (k === 'End') i = vse.length - 1;
+    else return;
+    // Až tady: šipka nad kresbou už nesmí rolovat plochu ani přepínat
+    // obrazovku, protože posouvá ukazovátko po kresbě. Nad čímkoli
+    // jiným se sem řízení nedostane.
+    e.preventDefault();
+    e.stopPropagation();
+    ukazKlavesou(host, vse[i]);
+  }, true);
+  /* Zaostření odešlo, bublina odchází s ním. Zachytává se, protože
+     focusout z SVG neprobublává v každém prohlížeči stejně. */
+  document.addEventListener('focusout', function (e) {
+    if (mirim && e.target === mirim.host) schovej();
+  }, true);
 
   document.addEventListener('pointerdown', naStisk, true);
   document.addEventListener('pointermove', naPohyb, { passive: true });
@@ -2029,7 +2217,7 @@ window.Etalon = window.Etalon || {};
     atr(s, {
       width: des(sirkaCela), height: r.pas,
       viewBox: '0 0 ' + des(sirkaCela) + ' ' + r.pas,
-      'data-kresba': 'cara', role: 'img'
+      'data-kresba': 'cara', role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
     var defs = tvor('defs');
@@ -2598,7 +2786,7 @@ window.Etalon = window.Etalon || {};
     var s = tvor('svg', 'kresba prstenec');
     atr(s, {
       width: velikost, height: velikost,
-      viewBox: '0 0 ' + velikost + ' ' + velikost, role: 'img'
+      viewBox: '0 0 ' + velikost + ' ' + velikost, role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
     var stred = velikost / 2;
@@ -2743,7 +2931,7 @@ window.Etalon = window.Etalon || {};
     var s = tvor('svg', 'kresba hustota');
     atr(s, {
       width: sirka, height: vyska,
-      viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img'
+      viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
 
@@ -2859,6 +3047,24 @@ window.Etalon = window.Etalon || {};
     (polozky || []).forEach(function (p, i) {
       var kus = document.createElement('span');
       kus.className = 'kus' + (p.trida ? ' ' + p.trida : '');
+      /* KUS LEGENDY JE OVLADAČ A MUSÍ TO O SOBĚ ŘÍCT, 2. září, opravář
+         dráhy kresby (nález N9). Klik na něj od vlny 14 zvýrazňuje díl
+         kresby, ale kus byl holý <span>: naměřeno 8 kusů na Zakázkách,
+         4 na Výhledu, 2 na GitHubu a Boardu a z toho 0 zaostřitelných,
+         takže od klávesnice ani od odečítače obrazovky k té funkci
+         nevedla cesta. Role a tabindex ji otvírají, Enter a mezerník
+         obsluhuje kresba.js výš.
+
+         PROČ NE CÍL DOTYKU 44 BODŮ (vkus H2). Kusy stojí v řádku vedle
+         sebe po 8 bodech mezery a legenda se láme do dvou řádků;
+         čtyřiačtyřicítka by je na telefonu 402 překryla mezi sebou,
+         a překryv zásahových ploch H2 zakazuje výslovně. Kus je druhá
+         cesta k témuž, co nese kresba sama (ta je od tohohle kola
+         zaostřitelná a čtou se v ní šipky), ne jediná: proto zůstává
+         u výšky řádku legendy a hodnota vedle něj stojí napsaná
+         číslem. Zapsáno jako vědomá odchylka, ne přehlédnutí. */
+      kus.setAttribute('role', 'button');
+      kus.setAttribute('tabindex', '0');
       var poradi = (p.index === undefined || p.index === null) ? i : p.index;
       kus.setAttribute('data-index', String(poradi));
       if (p.stupen !== undefined && p.stupen !== null) {
@@ -2914,6 +3120,14 @@ window.Etalon = window.Etalon || {};
     // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
     // uprostřed a tentýž problém s dírou.
     usadPopisStredu: usadPopisStredu,
+    /* PÁSMA SE VYSTAVUJÍ PRO kresby.js, 2. září, opravář dráhy kresby
+       (návrh O14 od stavitele obr-penize). Roční Income kreslí
+       K2.slozena a ta pásmo neuměla, takže limit DPH 2 000 000
+       (obrat, limit a zbytek stojí v boku VAT this year jako tři
+       čísla) neměl kde ležet. Druhá kopie kresliPasma v kresby.js by
+       se s touhle rozešla hned, jak by jedna dostala šrafu navíc:
+       vzor šraf i svorky bydlí tady, tak se odsud i půjčují. */
+    kresliPasma: kresliPasma,
     // Kresba pěti typů, které appka neměla.
     cara: cara,
     plocha: plocha,

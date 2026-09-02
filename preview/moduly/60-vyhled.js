@@ -347,7 +347,29 @@ window.Etalon = window.Etalon || {};
     var neco = jiste.some(function (x) { return x !== 0; }) ||
                vazene.some(function (x) { return x !== 0; });
     if (!neco) {
-      K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
+      /* PRÁZDNÝ STAV DRŽÍ VÝŠKU PÁSU, 2. září, opravář dráhy obchod
+         (nález stavitele grafy v bráně preview/shoda.js).
+
+         Věta prázdného stavu se na telefonu zalomí na dva řádky a na
+         stole zůstane na jednom, takže shoda telefonu se stolem hlásila
+         DVA ROZDÍLY NA BOD: p.graf-prazdno uvnitř [data-p=sloupce] měřil
+         34,8 bodu na 402 a 17,4 na 1440. Není to rozměr kresby, je to
+         zalomení věty, a kresba se v tom hostiteli nekreslí vůbec.
+
+         Pevná výška --graf-pas (grafy.css:128, tedy 74 bodů) je táž
+         výška, jakou by v hostiteli měl pás grafu, takže se obrazovka
+         přechodem do prázdna nepřeskládá; text stojí na středu, aby
+         se jedno- i dvouřádková věta chovaly stejně. Zapisuje se
+         vlastností, ne třídou: pravidlo by patřilo do grafy.css, a ta
+         patří jiné dráze. */
+      var p2 = K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
+      if (p2) {
+        p2.style.minHeight = 'var(--graf-pas)';
+        p2.style.display = 'flex';
+        p2.style.alignItems = 'center';
+        p2.style.justifyContent = 'center';
+        p2.style.textAlign = 'center';
+      }
       return;
     }
 

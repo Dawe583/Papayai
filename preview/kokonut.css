@@ -190,6 +190,38 @@
 .q-psaci-pole-pilulka.je-stisk,
 .q-psaci-pole-volic.je-stisk { transform: scale(0.96); }
 .q-psaci-pole-odeslat { margin-left: auto; }
+/* VYPNUTÉ ODESLAT SE NEKRESLÍ VYBLEDLÝM AKCENTEM, ALE TICHOU STUDNOU.
+
+   2. září, opravář, nález dvou kritiků (telefon i stůl, obě kůže).
+   Prázdné pole drží tlačítku disabled a knihovna mu k tomu dává
+   opacity var(--vyp-kryti), tedy 0,5 (knihovna.css, oddíl Vypnutý
+   stav, převzato z HeroUI button.js:387). Plný akcent přes bílou pod
+   půlkrytím vyšel na skutečné výplni takto: Den kůže plochy bílá na
+   rgb(128,169,218) 2,44:1, Den sklo 2,23:1, Noc plochy 4,13:1;
+   laťka pro sazbu 12 bodů je 4,5:1. Tlačítko přitom vypadalo dál jako
+   hlavní akcentový ovladač, jen zašlý, takže vybledlá barva nesla
+   informaci "nejde to", což je práce STAVU, ne barvy.
+
+   Vypnuté tlačítko proto ztrácí akcent úplně: tichá výplň --plocha-2
+   a tuš --ink-3, obojí v plném krytí (opacity 1 přebíjí --vyp-kryti).
+   Po zásahu, počítáno ze složené barvy na skutečné výplni: Den sklo
+   rgba(0,0,0,0.6) na rgb(245,245,245) 5,6:1, Noc sklo
+   rgba(255,255,255,0.55) na rgb(23,23,23) 6,1:1, tedy nad laťkou
+   4,5:1 v obou skinech. Akcent se vrátí v okamžiku, kdy je co
+   odeslat (bílá na rgb(21,101,192) 5,8:1, v Noci rgba(0,0,0,0.87)
+   na rgb(144,202,249) 10,0:1).
+   pointer-events: none z knihovny zůstává, takže se na něj nedá
+   ťuknout ani omylem. */
+/* Váha 0,3,0 je nutná, ne opatrnost: barvu dává .q-btn.plny.akcent
+   v knihovna.css:436 (taky 0,3,0) a kokonut.css je šestá vrstva, tedy
+   poslední; se slabším zápisem si tlačítko akcent nechalo (naměřeno
+   po prvním pokusu: sklo rgb(25,118,210) s bílou sazbou dál). */
+.q-psaci-pole-odeslat.q-btn:disabled {
+  opacity: 1;
+  background-image: none;
+  background-color: var(--plocha-2);
+  color: var(--ink-3);
+}
 /* Popisek pilulky. Ve slotu pevné šířky, ne width 0 na auto
    (šířka se nepřechází, vkus P2 a H3: sousedé by poskakovali). */
 .q-psaci-pole-pilulka .popisek { display: inline-block; }
@@ -232,6 +264,46 @@ body.plochy .q-psaci-pole-pilulka[aria-pressed="true"] {
 body.plochy .q-psaci-pole-sponka.je-stisk,
 body.plochy .q-psaci-pole-pilulka.je-stisk,
 body.plochy .q-psaci-pole-volic.je-stisk { box-shadow: var(--sk-s) !important; }
+/* Vypnuté Odeslat v kůži: zapuštěná studna, ne vystouplý ovladač.
+   Vystouplá klávesa slibuje ťuknutí, které nepřijde; vryp říká, že
+   tam zatím nic není. Recept --sk-v je ze žebříku (hlavička souboru,
+   oddíl ELEVACE) a nese vlasovou linku, !important je proti pravidlu
+   ".plochy * { box-shadow: none !important }" v pohyb.css:1421.
+   Tuš --ink-3 proti NEJHORŠÍMU bodu vrypu: ve Dni rgba(0,0,0,0.66)
+   na #f0f2f6 (tmavší konec přechodu) 7,0:1, v Noci
+   rgba(255,255,255,0.6) na #2a2e34 (světlejší konec) 5,9:1; laťka pro
+   sazbu 12 bodů je 4,5:1. */
+body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
+  background-image: var(--sk-vryp-mala);
+  background-color: transparent;
+  color: var(--ink-3);
+  box-shadow: var(--sk-v) !important;
+}
+/* NAJETÍ NA OVLADAČE PATY (nález kritika stolu, vkus H1).
+
+   Kokonut UI ai-input-search.tsx 1.0.0 kreslí u paty hover:bg-black/10.
+   Appka to měla zapsané třídou .je-najeti, jenže tu na téhle rodině
+   nenasazuje žádný skript: naměřeno na 1440 v kůži plochy, po najetí
+   do středu voliče na Nové zakázce se nezměnil ani transform, ani
+   výplň, ani krytí, ani filtr, tedy 0 změn z 6 sledovaných vlastností.
+   Pravidlo se proto píše na :hover, jak to dělá etalon.css:7220
+   u tlačítek knihovny, a jen pod (hover: hover) and (pointer: fine),
+   aby dotyk nezůstal viset na posledním doteku.
+
+   Ve skle je to vrstva --dotek (týž tón jako řádek seznamu), v kůži
+   se posune spodek přechodu z #f1f3f7 na #e9ecf2 (--sk-ovladac-najeti,
+   rozdíl jasu 1,04:1: světlo se pohnulo, barva ne, vkus H3 a M4).
+   Přitisknutá pilulka najetí nebere, ta už svou barvu má. */
+@media (hover: hover) and (pointer: fine) {
+  .q-psaci-pole-sponka:hover,
+  .q-psaci-pole-volic:hover,
+  .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover { background-color: var(--dotek); }
+  body.plochy .q-psaci-pole-sponka:hover,
+  body.plochy .q-psaci-pole-volic:hover,
+  body.plochy .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover {
+    background-image: var(--sk-ovladac-najeti);
+  }
+}
 body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
   background: var(--sk-ryha-tmava, var(--rule-d));
   box-shadow: none !important;
@@ -489,9 +561,33 @@ body.plochy .q-denik-cekani-okno::after {
   transition: transform var(--t-stisk, 0.08s) var(--press, var(--ease));
 }
 .q-preklop.je-stisk { transform: scale(0.96); }
+/* OBĚ STRANY LEŽÍ V JEDNÉ BUŇCE MŘÍŽKY, NE ABSOLUTNĚ.
+
+   2. září, opravář, nález kritika telefonu. Přední strana stála
+   v toku (position: relative) a zadní absolutně přes celé tělo,
+   takže výšku držela zadní: na 402 měřilo tělo 168 bodů, ale přední
+   strana jen 97, a pod ní zela díra 71 bodů, kterou prosvítalo pozadí
+   modulu (naměřeno na Kase, karta Flat tax, den i noc, obě kůže; na
+   1440 totéž, 168 proti 97). Mřížka s jednou buňkou dá oběma stranám
+   TUTÉŽ výšku, tedy vyšší z obou, a obě ji vyplní: díra je po zásahu
+   nula bodů a výška tělesa se nezměnila (168), takže se sousedé
+   nepřeskládali. Výšku nedojíždí přechod (vkus P2 zakazuje animovat
+   height), mění se dál jen transform otočky.
+
+   min-height zůstává jako podlaha: bez ní by karta se dvěma řádky
+   vzadu spadla pod 168 a otočka by se dělala na jiné výšce, než na
+   jaké začala. */
 .q-preklop-telo {
   position: relative;
-  display: block;
+  display: grid;
+  /* Dráha minmax(0, 1fr) a min-width 0 na obou stranách, jinak si
+     mřížka vezme šířku podle nejširšího obsahu (položky mřížky mají
+     min-width: auto) a karta pod ní přeteče: brána preview/mezery.js
+     to naměřila hned po přechodu na mřížku jako div.q-karta o 7 bodů
+     na 1440 a o 36 bodů na 1920, dřív 0. S nulovým dnem je to zpátky
+     0 a 0. Absolutní strany tenhle problém neměly, protože do šířky
+     rodiče nemluvily vůbec. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 168px;
   transform-style: preserve-3d;
   transition: transform 0.375s var(--ease);
@@ -499,8 +595,8 @@ body.plochy .q-denik-cekani-okno::after {
 .q-preklop[aria-pressed="true"] .q-preklop-telo { transform: rotateY(180deg); }
 .q-preklop-predek,
 .q-preklop-zadek {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s1);
@@ -512,7 +608,6 @@ body.plochy .q-denik-cekani-okno::after {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.q-preklop-predek { position: relative; }
 .q-preklop-zadek { transform: rotateY(180deg); }
 .q-preklop-titulek {
   font-size: var(--t3);
@@ -1579,10 +1674,20 @@ body.plochy .q-zprava-odpoved {
   line-height: var(--t5-lh);
   font-weight: 500;
 }
+/* Proklad 1,45, ne var(--t6-lh) (1,33). Brána mačkání v preview/check.js
+   žádá aspoň 1,35násobek velikosti písma a na Automatizaci našla dva
+   odstavce dlaždice pod laťkou: "a handed over job with a price and no
+   invoice" a "no answer for more than seven days", oba 1,33 ve skle
+   i v kůži, tedy čtyři nálezy z deseti celého vzorníku. Odstavec pod
+   nadpisem dlaždice není štítek o jednom slově, je to celá věta na dva
+   řádky, a 1,33 se v ní čte jako slepenec. Týž důvod a totéž číslo má
+   .lbl v etalon.css:1913. Dlaždice povyroste o 2,9 bodu na odstavec
+   (12 krát 1,45 minus 12 krát 1,33, dvakrát), stejně na telefonu
+   i na stole, protože pravidlo nemá mediální dotaz. */
 .q-reflektor-dlazdice p {
   margin: 0;
   font-size: var(--t6);
-  line-height: var(--t6-lh);
+  line-height: 1.45;
   color: var(--ink-3);
   text-wrap: pretty;
 }

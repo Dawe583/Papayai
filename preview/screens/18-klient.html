@@ -143,6 +143,24 @@
      stojí, patří blíž než k okrajům karty. */
   .s-klient .vztah { margin: 0 12px var(--s1); width: auto; }
 
+  /* HLAVA BUDÍKU I BUDÍK STOJÍ NA SVISLICI KARTY, 2. září, opravář
+     dráhy obchod. Obojí je přímé dítě .q-karta, tedy mimo .q-karta-hlava
+     i .q-karta-telo, a ty dvě si odsazení 12 bodů nesou samy. Naměřeno
+     na 402, Den, kůže plochy: jméno klienta i statistika Spent na
+     x = 28, kdežto popisek Relationship a první zoubek na x = 16, tedy
+     o 12 bodů vlevo od zbytku karty. Po zásahu stojí všechno na 28
+     a budík měří 346 místo 370 bodů, což je táž šířka, jakou má tělo
+     karty pod ním. */
+  .s-klient > .stage [data-p="telo"] .q-pruh-hlava,
+  .s-klient > .stage [data-p="teplomer"] { padding-inline: 12px; }
+  /* Odstup hlavy od budíku jde na žebřík. Knihovna dává .q-pruh-hlava
+     margin-bottom 6px (knihovna.css:1484) a šestka na žebříku
+     8/16/24/40/48/72 neleží: brána preview/kompozice.js ji na téhle
+     obrazovce hlásila jako jedinou hodnotu mimo, na 402, 1440 i 1920
+     stejně ("Client detail, žebřík 1 hodnot mimo, 6.0"). Osmička je
+     nejbližší rung a dvojice popisek plus kresba drží pohromadě. */
+  .s-klient > .stage [data-p="telo"] .q-pruh-hlava { margin-bottom: var(--s1); }
+
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína
      (03-design.md, Dělicí linky): nejdřív mezera, pak linka, teprve
@@ -298,8 +316,23 @@
 
                Popisek pod kresbou dopisuje modul; aria-label na q-pruh
                odešel s ním, protože kresba nese vlastní cíl bubliny
-               s toutéž větou. -->
-          <div class="mt2" data-p="teplomer" data-kresba="budik"
+               s toutéž větou.
+
+               HLAVA S POPISKEM A ČÍSLEM, 2. září, opravář dráhy obchod.
+               Budík nahradil .q-pruh i s jeho hlavičkou, takže pod jménem
+               klienta stála bezejmenná řada zoubků: naměřeno na 402, Den,
+               kůže plochy, kresba 240 na 24 bodů v bloku širokém 370
+               a nula sourozenců s třídou lbl nebo q-pruh-hlava, tedy
+               nula slov o tom, co ta řada měří. Hlava je táž součástka
+               .q-pruh-hlava, jakou nese pásek DPH na Kase (09-kasa.html,
+               "VAT, this year"): vlevo popisek, vpravo hodnota
+               v procentech s tabular-nums (vkus T3, čísla ve sloupci).
+               Stojí 17 bodů výšky a odstup 6 bodů si nese sama. -->
+          <div class="q-pruh-hlava mt2">
+            <span>Relationship</span>
+            <span class="hodnota tab" data-p="teploProcento">100%</span>
+          </div>
+          <div data-p="teplomer" data-kresba="budik"
                data-data='{"hodnota":100,"tvar":"linearni","zoubky":24,"stred":{"popisek":"Relationship warmth, last contact today, limit 90 days","cislo":"100%"}}'></div>
 
           <div class="q-karta-telo">

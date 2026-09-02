@@ -637,6 +637,18 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
         // Příchod obrazovky je animace a obdélníky i barvy během ní lžou.
         await p.waitForTimeout(USAZENI);
+        /* DOJEZD PŘÍCHODU, ABY SE MĚŘIL KLID, NE PŘÍJEZD. P.najezd
+           (pohyb.js) nasazuje dětem pod ohybem plochy třídu .ceka
+           a drží je o 9 bodů níž, dokud je IntersectionObserver
+           nepustí; co je pod ohybem, se nepustí nikdy, protože brána
+           neroluje. Naměřeno na sestavené appce, 402 na 874, po
+           USAZENI (580 ms): Home 8 čekajících bloků, Zakázky 3,
+           Sliby 5, Report 1, Zápis 1, po dojedVse() nula na všech.
+           Výšky a rádiusy se tím nemění, ale svislé polohy ano, takže
+           se dosud porovnávaly obdélníky posunuté o 9 bodů.
+           (Nález stavitele pohybu, druhá vlna, kolo 1.) */
+        await p.evaluate(() => window.Etalon.app.dojedVse());
+        await p.waitForTimeout(60);
         const m = await p.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK });
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se na ' + zar.sirka + ' nevykreslila');

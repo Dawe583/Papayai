@@ -497,9 +497,18 @@
            ta patří papíru, ne liště. Nabídka pod tlačítkem je q-menu
            z knihovny.css; otevírání, Escape a ťuknutí vedle drží
            preview/soucastky.js, takže tu není žádný vlastní skript. -->
+      <!-- OBDOBÍ TU STÁLO DVAKRÁT a tohle je ta oprava. Kritik telefonu
+           naměřil na 402 nápis REPORT LAST WEEK v liště na y 56 a týž
+           řetězec REPORT · LAST WEEK v hlavičce dokumentu na y 124,
+           tedy dvě stejná slova 68 bodů od sebe. Lišta odpovídá na
+           otázku KDE JSEM (jedno slovo, Report), období patří obálce
+           dokumentu, protože jedině ta jde do tisku a do PDF; kdyby ho
+           nesla lišta, na papíře by nebylo. Slot data-p="nazev" odešel
+           celý, ne jen jeho text: prázdný .lbl by v řádce dál držel
+           mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
+           (75-report.js:143, píše jen když prvek je). -->
       <div class="head-line mt3">
         <span class="lbl">Report</span>
-        <span class="lbl" data-p="nazev">Last week</span>
         <!-- ŘADA SDÍLENÍ místo rozbalovací nabídky (Kokonut UI
              share-button, rodina q-sdileni z preview/kokonut.css).
 

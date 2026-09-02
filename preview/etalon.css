@@ -3968,7 +3968,18 @@ body.plochy .skupina { background: var(--panel-a); }
   position: relative;
   min-width: 30px;
   padding: 7px 5px 8px;
-  border-radius: 4px;
+  /* KLAPKA JDE NA ŽEBŘÍK RÁDIUSŮ (kolo 3, nálezy kritika telefonu N9
+     a N15, střední a nízká). Sonda Kasa 402 posbírala na jedné
+     obrazovce šest různých zaoblení mimo pilulky a kruhy: 3 (gauge),
+     4 (klapka), 8 (zaškrtávátko), 12 (segmenty a tlačítka), 16 (karty
+     a seznamy), 24 (deska a bok). Hlavička ZÁMEK RÁDIUSŮ KŮŽE níž
+     v tomhle souboru povoluje čtyři hodnoty (24, 16, 12, 8) a klapka
+     o 4 bodech mezi ně nepatří: je to plastová destička 30 na 37,
+     tedy ovladačový rozměr, ne mikrokresba. Na --r-s (8) se počet
+     hodnot na Kase sníží ze šesti na pět a klapka drží tvar dál
+     (poloměr je pořád pětina její kratší strany). Zbylá pátá hodnota
+     je 3 body u span.gauge, a ta leží mimo tenhle soubor. */
+  border-radius: var(--r-s);
   /* Dvě klapky, ne obdélník s čárou. Horní stojí blíž ke světlu a je
      světlejší, dolní je odkloněná a tmavší. Tón nese karta, ne číslice,
      aby se nesnížila čitelnost bílého tisku. */
@@ -4702,7 +4713,62 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Hodnota v řádku seznamu. Drží svůj sloupec vpravo a nepřetéká,
    i když je částka přes milion. Širší sloupec by tlačil popisek
    do druhého řádku. */
-.psaci.hodnota { width: 84px; height: 26px; line-height: 1.4; text-align: right; }
+/* ZÁSAHOVÁ PLOCHA VPISOVANÉ HODNOTY JE 44, KRESBA ZŮSTÁVÁ 26
+   (kolo 3, nálezy kritika telefonu N7 a N13, střední; doktrína
+   docs/03-design.md, přístupnost bod 9: cíl dotyku 44).
+
+   Sonda Nastavení 402: input.psaci.hodnota 104 na 26 bodů, tedy o 18
+   bodů nižší, než na co se dá prstem trefit; na Zakázce totéž.
+   Vedlejší pole As of v témž bloku přitom 44 bodů má, jen si je bere
+   lstí: .datum .rucne je 96 na 44 se záporným okrajem -9, takže řádek
+   měří dál 26 a prst má celých 44 (viz .datum .rucne níž). Do vlny 15
+   se tenhle rozdíl vysvětloval tím, že input nemá pseudoprvek, kterým
+   by se zásah roztáhl; lest se záporným okrajem ho nepotřebuje.
+
+   Táž lest se sem tedy jen přenáší: 26 na 44 a margin -9px 0. ZMĚŘENO
+   PŘED A PO: pole 104 na 26 je teď 104 na 44, řádek seznamu drží
+   dál 44 bodů (Nastavení 402: 44, 44, 44, 60; Zakázka: 50, 50, 50),
+   text zůstal na místě a linka pod ním taky (viz odstavec u pravidla),
+   takže se rozvržení nehne o bod a brány mezer, kompozice a shody
+   měří totéž. Obě pole bloku Money mají od téhle vlny stejný cíl 44.
+
+   LINKA POD HODNOTOU JE VIDĚT (vkus T5, hranice ovládacího prvku
+   aspoň 3:1). Základ .psaci kreslí --rule-d, ve Dni rgba(0,0,0,0.12),
+   což na bílé kartě měří 1,28:1, tedy pole se od textu nepozná.
+   --ink-3 měří 5,74:1 ve Dni a 6,20:1 v Noci. Rozdíl stavů zůstane:
+   najetí a zaostření dotahují linku na --ink a na 2 body akcentu. */
+.psaci.hodnota {
+  width: 84px;
+  height: 44px;
+  margin: -9px 0;
+  line-height: 1.4;
+  text-align: right;
+  /* LINKA ZŮSTÁVÁ POD TEXTEM, KRABICE VYROSTLA POD NI. Kdyby linku dál
+     kreslil border-bottom, sjela by na dno vyšší krabice: sonda
+     Nastavení 402 po prvním pokusu, podtržení hodnoty 30,000 leželo
+     o 18 bodů níž než číslo, tedy u paty řádku a bez vazby na hodnotu,
+     kterou má značit. Linka se proto kreslí přechodem o výšce 1 bod
+     posazeným na 34 bodů od horní hrany, což je po odečtení záporného
+     okraje 9 přesně těch 25, kde stála dřív; text se nehnul (input
+     centruje obsah, střed 22 minus 9 je 13 jako v krabici o 26).
+     Přechod, ne stín: box-shadow škrtá pohyb.css a přibyl by recept
+     bráně elevace, kdežto pozadí je u .psaci volné (kůže si vstupy
+     bere výčtem, ve kterém .psaci není). */
+  border-bottom: 0;
+  background-image: linear-gradient(var(--ink-3), var(--ink-3));
+  background-repeat: no-repeat;
+  background-position: 0 34px;
+  background-size: 100% 1px;
+}
+/* Stavy jdou s ní: najetí dotahuje linku na plnou tuš (--ink, 16,1:1
+   proti bílé proti 5,74:1 v klidu), zaostření na dva body akcentu na
+   témž místě, tedy táž řeč jako u .psaci výš, jen jiným malířem. */
+.psaci.hodnota:hover { background-image: linear-gradient(var(--ink), var(--ink)); }
+.psaci.hodnota:focus {
+  background-image: linear-gradient(var(--akcent), var(--akcent));
+  background-position: 0 33px;
+  background-size: 100% 2px;
+}
 /* Kalendář je systémový, protože ruční psaní data je přesně ta otrava,
    na které osobní nástroje umírají. Ikona se sráží do šedé, barva
    do přístroje nepatří. */
@@ -6644,6 +6710,22 @@ body.plochy .rule:not(.svisla)::after {
    které mají barevný kotouč s vlastní tuší. */
 body.plochy .q-krok:not(.ted):not(.hotovo) .q-krok-znak { color: var(--ink-2); }
 
+/* TÉŽ ČÍSLO NEHOTOVÉHO KROKU, ALE VE SKLE (kolo 3, nález kritika
+   telefonu N2, vysoký). Oprava nad tímhle odstavcem si vzala jen kůži
+   plochy, takže výchozí kůže Liquid Glass zůstala rozbitá: sonda 402
+   Den sklo, Úvod a Připojení, .q-krok:not(.ted) .q-krok-znak měří
+   rgb(255,255,255) na rgb(224,224,224), tedy 1,32:1 při písmu 12 bodů,
+   kde laťka běžného textu je 4,5:1. Číslice na kolečku prostě nebyla
+   vidět: 2 ze 3 kroků na Připojení a 1 ze 3 na Úvodu.
+
+   Táž tuš jako v ploché kůži, --ink-2: ve Dni rgba(0,0,0,0.7) na
+   #e0e0e0 měří 7,50:1, v Noci rgba(255,255,255,0.7) na #2a2a2a měří
+   9,80:1. Krok .ted (bílá na akcentu, 4,60:1) a .hotovo (černá na
+   zelené, 9,58:1) se nedotýká, ty laťku drží samy. Váha 0,4,1 přebíjí
+   základ .q-krok-znak z knihovna.css (0,1,0); :not(.plochy) drží
+   pravidlo mimo plochou kůži, která má svoje o řádek výš. */
+body:not(.plochy) .q-krok:not(.ted):not(.hotovo) .q-krok-znak { color: var(--ink-2); }
+
 /* PLOVOUCÍ TLAČÍTKO SI NECHÁVÁ AKCENT (nález 2, vysoký). .q-fab má
    v knihovně background: var(--akcent) s tuší --akcent-tuz; kůže mu
    ve výčtu ovladačů dala --sk-ovladac, tedy bílý přechod přes akcent,
@@ -6684,6 +6766,26 @@ body.plochy.plochy .q-fab:is(:active, .je-stisk, .je-najeti) { background-image:
 body.plochy .q-hvezda { color: var(--sk-hrana); }
 body.plochy .q-hvezda.plna { color: var(--varovani-tich-tuz); }
 
+/* TYTÉŽ HVĚZDY VE SKLE (kolo 3, nález kritika telefonu N3, vysoký).
+   Odstavec nad tímhle vyřešil hvězdy jen v ploché kůži a odvolal se
+   přitom na tokeny, které jinde nejsou (--sk-hrana). Výchozí kůže
+   Liquid Glass tak zůstala na knihovních hodnotách a sonda Radar 402
+   Den sklo je změřila takhle: prázdná rgb(224,224,224) na bílé kartě
+   1,32:1, plná rgb(245,165,36) na téže kartě 2,04:1. Laťka netextové
+   grafiky je 3:1 (WCAG 1.4.11, hvězda o 18 bodech je kresba, ne text,
+   viz odůvodnění výš), takže neprošla ani jedna z pěti hvězd.
+
+   Sklo dostává tytéž dvě role z tokenů, které v obou skinech skla
+   existují: prázdná --ink-3 (Den rgba(0,0,0,0.6) na bílé 5,74:1,
+   v Noci rgba(255,255,255,0.55) na kartě #1e1e1e 6,20:1), plná
+   --varovani-tich-tuz (Den #936316 na bílé 5,20:1, Noc #fbdba7 na
+   kartě 8,99:1). Žádná nová barva a hlavně žádný druhý akcent: jantar
+   800 je táž tuš, kterou nese tlumený stav jinde v appce. Sklo a
+   plochy se tím sbližují i tvarem chování (nález N10). Váha 0,2,1
+   a 0,3,1 přebíjí knihovní 0,1,0 a 0,2,0. */
+body:not(.plochy) .q-hvezda { color: var(--ink-3); }
+body:not(.plochy) .q-hvezda.plna { color: var(--varovani-tich-tuz); }
+
 /* POPISEK PLOVOUCÍHO POLE V NOCI (nález 9, nízký). Zvednutý popisek
    maskuje rám pole podkladem --pole-podklad, tedy --panel-a nebo
    --plocha-1; obojí je v noční kůži #2a2d33, jenže karta pod ním je
@@ -6696,6 +6798,31 @@ body.plochy .q-hvezda.plna { color: var(--varovani-tich-tuz); }
    uprostřed mezi #33373e a #2a2e34): rozdíl 1,04:1 na obě strany. */
 body.plochy.skin-noc .q-pole .q-pole-popisek,
 body.plochy .skin-noc .q-pole .q-pole-popisek { background: #2f333a; }
+
+/* VAROVNÉ HLÁŠENÍ V NOCI JE TÓN, NE PLOCHA (kolo 3, nález kritika
+   telefonu N14, střední). Knihovna sází .q-alert.varovani na
+   --varovani-tich a v Noci je to #62420e, tedy sytá hnědá. Sonda
+   Přehled 402 Noc plochy: blok 370 na 74 na y 84 s výplní
+   rgb(98,66,14), zatímco čtyři dlaždice cest pod ním jsou tiché
+   rgb(45,49,56) a země rgb(30,32,37). Je to největší a nejsytější
+   plocha obrazovky, a je na ní kvůli jedné větě o dvou termínech:
+   doktrína (docs/03-design.md, oddíl Barva) drží pozadí tiché a sytost
+   nechává akcentu a stavům, ne celé ploše hlášení.
+
+   Výplň se míchá k barvě karty: 35 procent --varovani-tich do
+   --plocha-1 dá rgb(62,52,38), tedy o 36 bodů jasu blíž ke kartě
+   rgb(42,45,51) než dnešek. Rozdíl proti zemi klesá z 2,26:1 na
+   1,47:1, tedy hlášení přestane být terčem, ale pořád se odlepí.
+   ČITELNOST NEKLESÁ: tuš --varovani-tich-tuz (#fbdba7) měřila na dnešní
+   výplni 6,85:1 a na nové 9,00:1, tedy o dva a půl stupně líp; stav
+   dál nese jantarový vykřičník a jantarová tuš, jak nález žádá.
+   Stín se nemění (box-shadow z knihovny, --sk-1), aby bráně elevace
+   nepřibyl recept: sklo 11 z 13 a skeuomorfismus 1 z 2 zůstávají.
+   Ve Dni se nesahá, tam je --varovani-tich #fefce8 a proti bílé kartě
+   měří 1,04:1, tedy už dnes je to tón. Váha 0,4,1 nad knihovní 0,3,1. */
+body.plochy.skin-noc .q-alert.varovani {
+  background-color: color-mix(in srgb, var(--varovani-tich) 35%, var(--plocha-1));
+}
 
 /* TĚLO KARTY DOSTÁVÁ ODSAZENÍ 12 (nález 6, střední). Vlna 12 vzala
    .q-karta-telo vodorovné odsazení, protože ve skle karta nekreslí
@@ -6981,6 +7108,22 @@ body.plochy .s-sliby .karta.on {
   box-shadow: var(--sk-v) !important;
 }
 
+/* TÁŽ KARTA SLIBŮ, ALE VE SKLE (kolo 3, nález kritika telefonu N10,
+   střední). Odstavec nad tímhle popsal tvar 9999 na bloku 370 na 69,4
+   jako zlomenou oválnou závorku a opravil ho jen v ploché kůži.
+   Sonda Sliby 402 po vlně 15 měří v obou kůžích tohle: plochy
+   border-radius 16, sklo 9999. Ze dvou kůží se tím stal rozdíl TVARU,
+   ne materiálu, a doktrína (docs/03-design.md, oddíl Zařízení a kůže)
+   dovoluje kůžím lišit se povrchem, ne geometrií.
+
+   Sklo dostává týž --r-l 16. Kresba se jinak nemění: výplň, obrys
+   i vryp aktivní karty zůstávají skleněné, geometrie (370 na 69,4,
+   odsazení 14 na 16) se nehne o bod, takže brány shody, mezer
+   a kompozice měří totéž. Váha 0,3,1 přebíjí .volic .seg (0,2,0)
+   z tohohle souboru; :not(.plochy) drží pravidlo mimo plochou kůži,
+   která má svoje o odstavec výš. */
+body:not(.plochy) .s-sliby .karta { border-radius: var(--r-l); }
+
 /* DATUM: SVIT ZAMĚŘENÍ NA OBALU (nález 2, dokončení). Pole uvnitř
    .datum už vryp ani svit neberou (VSTUP JE VRYP výš), takže by
    zaostřený As of neměl žádné zaměření; obal ho bere přes
@@ -7191,6 +7334,17 @@ body.plochy .s-report .papir {
    a lišta jde zároveň na 20 (app.css, LIŠTA MÁ VZDUCH OD HRANY), takže
    Nabídka nese 20, 16 a 12, tedy tři. */
 body.plochy .mods .q-polozka .znak { border-radius: var(--r-m); }
+
+/* POČÍTADLO NA DLAŽDICI ZŮSTÁVÁ KOLEČKO (kolo 3, nález kritika
+   telefonu N10, střední). Pravidlo o řádek výš míří na čtverec značky
+   modulu, jenže .znak nese v knihovně i druhá věc: kotouč počítadla
+   .q-odznak > .znak s číslem nepřečtených. Ten leží uvnitř téže
+   .q-polozka, takže si vzal --r-m taky. Sonda Nabídka 402: čtyři
+   počítadla 20 na 20, ve skle border-radius 9999, v ploché kůži 12,
+   tedy z kolečka se stal zaoblený čtvereček a mezi kůžemi vznikl
+   rozdíl tvaru. Kotouč počítadla je kruh v obou kůžích (vkus V1
+   vyjímá kruhy a pilulky ze zámku rádiusů); váha 0,5,1 nad 0,4,1. */
+body.plochy .mods .q-polozka .q-odznak > .znak { border-radius: var(--r-plny); }
 
 /* TĚSNÝ ŘÁDEK BOKU NA 40 BODŮ (nález 5, nízký; vkus H2). Řádky
    .list.tight s úkonem měřily 36,3 (Zakázky 2, Zakázka 1); vyrostou

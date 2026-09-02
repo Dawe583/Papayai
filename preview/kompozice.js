@@ -561,6 +561,20 @@ const ZMER = async (vstup) => {
     return true;
   };
 
+  /* ZEM NENÍ KRESBA, JE TO PODLAHA. canvas.q-zem-paprsky (vlna 15,
+     Kokonut UI beams-background.tsx 1.0.0) sází build.py jako PRVNÍ
+     DÍTĚ .screen a leží na z-index -1 pod vším v toku, přes celou
+     obrazovku. Hustota níž počítá canvas mezi kresby, takže by plátno
+     1440 na 900 samo o sobě zabralo celý rastr a hustota by na každé
+     obrazovce vyskočila na 100 procent, ať je na ní cokoli. Dnes je
+     plátno hidden (změřeno na sestavené appce: 36 pláten, z toho 35
+     hidden a jedno viditelné, a to je ukázka ve vzorníku Knihovny),
+     takže je to stráž pro den, kdy je kokonut.js rozsvítí; ukázka ve
+     vzorníku není přímé dítě .screen, takže se dál počítá jako kresba,
+     protože tam plátno opravdu předmětem je. */
+  const zem = el => el.classList.contains('q-zem-paprsky') &&
+    !!el.parentElement && el.parentElement.classList.contains('screen');
+
   /* Ořez předky, vzor preview/check.js, funkce orezano.
      getBoundingClientRect o ořezu předků neví: vrátí polohu, kde by prvek
      byl, i když ho rodič se zavřenou zásuvkou dávno uřízl. Ořezává se
@@ -891,6 +905,7 @@ const ZMER = async (vstup) => {
     document.body.querySelectorAll('img, svg, canvas, video, input, textarea, select')
       .forEach(el => {
         if (!videt(el)) return;
+        if (zem(el)) return;
         const q = prunik(zRectu(el.getBoundingClientRect()), orezRetez(el, false));
         if (zivy(q)) pridej(q.l, q.t, q.r, q.b);
       });

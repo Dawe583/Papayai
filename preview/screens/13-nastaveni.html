@@ -841,6 +841,63 @@
           <div class="center mt2">
             <button class="q-btn plny akcent" type="button" data-akce="syncTed">Sync now</button>
           </div>
+
+          <!-- ============================================================
+               PRŮBĚH RUČNÍHO KOLA. Deník čekání (Kokonut UI
+               ai-loading-state.tsx 1.0.0, rodina q-denik-cekani
+               z preview/kokonut.css a kokonut.js) a po dokončení převod
+               (Kokonut UI currency-transfer.tsx 1.0.0, rodina q-prevod).
+
+               PROČ. Do 2. září tlačítko Sync now zhaslo a obrazovka pak
+               mlčela, dokud kolo neskončilo; jediné, co se hnulo, byly
+               dva součty v seznamu výš, a ty se hnou i samočinným kolem,
+               takže se z nich nedalo poznat, jestli běží MOJE kolo.
+               Naměřeno na sestavené appce: mezi ťuknutím a zápisem
+               výsledku se v bloku nezměnil ani jeden prvek. Deník nechá
+               kroky stát pod sebou, okno ukazuje tři poslední a od
+               čtvrtého se sloupec posune transformem, ne scrollTopem
+               (týž důvod jako u Připojení, 33-pripojeni.html:327).
+
+               KROKY SI NIKDO NEVYMÝŠLÍ. Píše je preview/sync.js z míst,
+               kde kolo doopravdy přechází z jedné části do druhé
+               (fronta ven, řádky zpátky, u nerozjetého kola dotaz na
+               databázi), a čísla v nich jsou rozdíly součtů před a po,
+               tedy táž čísla, která stojí v seznamu výš. Krok, který
+               appka nezná, se nepíše: předstíraný pokrok je horší než
+               žádný (docs/03-design.md, hlavička sync.js).
+
+               PŘEVOD ŘÍKÁ VÝSLEDEK OBRÁZKEM. Dvě strany kola jsou dvě
+               místa, přístroj a databáze, a dvě čísla mezi nimi; prsten
+               se točí, dokud kolo běží, a fajfka se dokreslí, až
+               doběhne. Znak v bloku není měna, je to směr: šipka nahoru
+               u přístroje, dolů u databáze, protože tady neteče koruna,
+               ale řádek.
+
+               OBOJÍ JE SCHOVANÉ, DOKUD SE NEŤUKNE. Blok bez běhu by
+               ukazoval prázdný deník a převod nad dvěma nulami; snímá
+               ho jedině sync.js. -->
+          <div class="mt2" data-p="syncPrubeh" hidden>
+            <div class="q-denik-cekani" data-p="syncDenik" data-denik-cekani aria-live="polite">
+              <div class="q-denik-cekani-hlava">
+                <span class="q-kruh neurcity q-denik-cekani-kolo" role="progressbar" aria-label="Syncing"></span>
+                <span class="q-denik-cekani-stav" data-p="syncKrok">Sending changes</span>
+              </div>
+              <div class="q-denik-cekani-okno">
+                <ol class="q-denik-cekani-radky"></ol>
+              </div>
+            </div>
+            <div class="q-prevod mt2" data-p="syncPrevod" data-prevod data-stav="bezi" hidden>
+              <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+                <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+              </div>
+              <h3 class="q-prevod-titulek">Sync</h3>
+              <span class="q-prevod-id"></span>
+              <div class="q-prevod-bloky">
+                <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">&uarr;</i><b class="castka"></b><span class="ucet"></span></div>
+                <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">&darr;</i><b class="castka"></b><span class="ucet"></span></div>
+              </div>
+            </div>
+          </div>
           <!-- Výsledek posledního kola. Prázdné hlášení nechce řádek,
                proto je schované; píše ho sync.js. -->
           <div class="q-alert varovani mt2" data-p="syncBox" hidden>

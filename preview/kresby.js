@@ -191,7 +191,46 @@
     return w >= 160 ? Math.round(w) : 0;
   }
 
-  function rozmer(host, o, sirkaZ, vyskaZ) {
+  /**
+   * MĚŘÍ TENHLE HOSTITEL BRÁNA shoda.js NA BOD?
+   *
+   * shoda.js má v konstantě DRUHY jeden druh, u kterého porovnává
+   * VELIKOST na bod mezi telefonem a stolem: "sloupce grafu", tedy
+   * '.bars > *, .sloupce > *, .graf .bar, .q-osa-sloupec,
+   * [data-p="sloupce"] > *, [data-p="okno"] > *' (preview/shoda.js,
+   * konstanty DRUHY a NA_BOD). Kresba, která v takovém hostiteli
+   * roztáhne svg z 330 na 733 bodů, tu bránu shodí, a to je správně:
+   * ten rozměr je dohoda s bránou, ne vada. Proto se roztahování
+   * v takovém hostiteli vypne a číslo z data-sirka platí na bod.
+   */
+  function merenaShodou(host) {
+    if (!host || !host.closest) return false;
+    return !!host.closest('[data-p="sloupce"], [data-p="okno"], .bars, .sloupce');
+  }
+
+  /**
+   * @param roztazitelna PÁSOVÁ kresba se smí roztáhnout na dráhu.
+   *
+   * PROČ, 2. září, opravář dráhy kresby (nálezy N3 a N5, oba vysoké
+   * a od obou kritiků). Kresby stály na pevných bodech z data-sirka
+   * a vedle nich zůstávala prázdná země: trychtýř Výhledu 240 bodů
+   * v dráze 733 na 1440, tedy 493 bodů prázdna, 67 procent dráhy;
+   * na 402 týž trychtýř 240 v dráze 370 (130 prázdna); teploměr Kasy
+   * 240 v 346; tok 240 v 733. Jediná kresba, která dráhu vyplnila,
+   * byla čára Výhledu, a jen proto, že jí modul šířku posílá spočtenou
+   * z clientWidth.
+   *
+   * Roste se JEN NAHORU: číslo z volby nebo z data-sirka je od téhle
+   * chvíle DNO, ne rozkaz. Užší dráha (vzorník ve dvou sloupcích,
+   * bok 270) kresbu nezmáčkne, protože sirkaDrahy pod 160 body vrací
+   * nulu a nula neroste.
+   *
+   * KRUHOVÉ KRESBY SEM NEPATŘÍ (prstenec, prstence, slunce, pavučina,
+   * oblouk budíku): kruh roztažený na dráhu 733 by byl zvětšená
+   * součástka a to doktrína zakazuje výslovně (docs/03-design.md).
+   * Kruhy mají vlastní strop --kolac-max 168, viz grafy.css.
+   */
+  function rozmer(host, o, sirkaZ, vyskaZ, roztazitelna) {
     var st = null;
     try { st = getComputedStyle(host); } catch (chyba) { st = null; }
     function token(jmeno, zaloha) {
@@ -203,8 +242,13 @@
       var v = parseFloat(host.getAttribute(jmeno));
       return isFinite(v) && v > 0 ? v : 0;
     }
+    var sirka = (o.sirka > 0 ? o.sirka : 0) || cti('data-sirka') || sirkaZ || token('--graf-sirka', 240);
+    if (roztazitelna && !merenaShodou(host)) {
+      var drah = sirkaDrahy(host);
+      if (drah > sirka) sirka = drah;
+    }
     return {
-      sirka: (o.sirka > 0 ? o.sirka : 0) || cti('data-sirka') || sirkaZ || token('--graf-sirka', 240),
+      sirka: sirka,
       vyska: (o.vyska > 0 ? o.vyska : 0) || cti('data-vyska') || vyskaZ || token('--graf-pas', 74),
       zaklad: (typeof o.zaklad === 'number' && o.zaklad >= 0)
         ? o.zaklad : token('--graf-zaklad', 20)
@@ -239,7 +283,13 @@
     atr(s, {
       width: des(sirka), height: des(vyska),
       viewBox: '0 0 ' + des(sirka) + ' ' + des(vyska),
-      'data-kresba': jmeno, role: 'img'
+      /* JEDEN CÍL TABU NA KRESBU, 2. září, opravář dráhy kresby
+         (nález N9). Kresby byly do tohohle kola pro klávesnici
+         neviditelné: naměřeno 0 zaostřitelných cílů ze 14 na Výhledu
+         a z 8 na Zakázkách. Šipky uvnitř obsluhuje kresba.js
+         (putovní ukazovátko, Home, End, Escape); kostra grafu
+         a jiskra ho nedostávají, protože v nich není co číst. */
+      'data-kresba': jmeno, role: 'img', tabindex: '0'
     });
     if (popis) s.setAttribute('aria-label', popis);
     return s;
@@ -419,7 +469,10 @@
     pripravHosta(host, 'slozena');
     if (!g || !mesice.length) { prazdno(host, volby.prazdno); return null; }
 
-    var r = rozmer(host, volby, sirkaDrahy(host), 0);
+    // Pásová kresba: roste na dráhu, viz rozmer(). Na Kase roku ji
+    // drží data-sirka 330, protože její hostitel je [data-p=sloupce]
+    // a ten měří shoda.js na bod.
+    var r = rozmer(host, volby, sirkaDrahy(host), 0, true);
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
     var n = mesice.length;
     // Krok drží token --graf-krok-max 20 bodů, ne šířka obalu: sloupec
@@ -449,6 +502,22 @@
       mrez.appendChild(l);
     });
     s.appendChild(mrez);
+
+    /* 1b. PÁSMA, 2. září, opravář dráhy kresby (návrh O14 od stavitele
+          obr-penize). Vodorovný pás mezi dvěma hodnotami stupnice,
+          typicky limit DPH 2 000 000 na ročním Income: kresliPasma
+          umí kresba.js (bklit reference-area.tsx), tady se jen
+          půjčuje, aby vzor šraf i svorky zůstaly na jednom místě.
+          Vrstva stojí NAD mřížkou a POD daty: pásmo je stupnice, ne
+          řada. Volba se jmenuje pasma a má tvar
+          [{od, do, vzor, hrany, svorky, popisek}], stejný jako
+          u K.cara, aby volající nemusel znát dvě dohody. */
+    var K1 = K();
+    if (Array.isArray(volby.pasma) && volby.pasma.length && K1 && K1.kresliPasma) {
+      var defsP = tvor('defs');
+      s.appendChild(defsP);
+      s.appendChild(K1.kresliPasma(defsP, volby.pasma, 0, r.sirka, vyskaDat, y, krok));
+    }
 
     // 2. PLOCHA ODTOKU pod vším: je to podklad, ne řada k odečítání.
     var body = mesice.map(function (m, i) {
@@ -560,7 +629,9 @@
       prazdno(host, volby.prazdno); return null;
     }
 
-    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96);
+    // Trychtýř je pás, roste na dráhu: naměřeno 240 v 733 na Výhledu
+    // 1440 (493 bodů prázdna) a 240 v 370 na 402 (130 prázdna).
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
     var n = faze.length;
     var mezera = 4;
     var segW = (r.sirka - (n - 1) * mezera) / n;
@@ -669,7 +740,9 @@
     var s, r;
 
     if (tvar === 'linearni') {
-      r = rozmer(host, volby, sirkaDrahy(host) || 240, 24);
+      // Teploměr je pás: naměřeno 240 v dráze 346 na Kase 402
+      // (106 bodů prázdna) a 240 v 323 na 1440.
+      r = rozmer(host, volby, sirkaDrahy(host) || 240, 24, true);
       s = svgZaklad('budik linearni', r.sirka, r.vyska, volby.popis);
       var drazka = tvor('rect', 'drazka');
       atr(drazka, { x: 0, y: 0, width: des(r.sirka), height: des(r.vyska), rx: des(r.vyska / 2) });
@@ -1260,7 +1333,9 @@
     pripravHosta(host, 'tok');
     if (!uzly.length || !stuhy.length) { prazdno(host, volby.prazdno); return null; }
 
-    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 160);
+    // Tok je pás tří sloupců: naměřeno 240 v dráze 733 na Kase roku
+    // 1440, tedy 493 bodů prázdna.
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 160, true);
     var sirkaUzlu = 16, mezeraUzlu = 12;
     var s = svgZaklad('tok', r.sirka, r.vyska, volby.popis);
 
@@ -1423,7 +1498,9 @@
     if (!body.length) { prazdno(host, volby.prazdno); return null; }
 
     var g = G();
-    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96);
+    // Rozptyl je pás se dvěma osami: naměřeno 240 v dráze 370 na
+    // Klientech 402 (130 bodů prázdna).
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
     var okrajY = (volby.osaY === false) ? 8 : 28;
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
     var minX = Math.min.apply(null, body.map(function (b) { return b.x; }));
@@ -1432,7 +1509,16 @@
     var stropY = (volby.strop > 0) ? volby.strop
       : (g ? g.stupnice(body.map(function (b) { return b.y; })).strop : Math.max.apply(null, body.map(function (b) { return b.y; })));
     if (!(stropY > 0)) stropY = 1;
-    var levy = okrajY, pravy = r.sirka - 10;
+    /* PRAVÝ KRAJ USTOUPÍ O POLOMĚR DOTYKOVÉHO POLE, 2. září, opravář
+       dráhy kresby. Bod s nejvyšším x ležel na x = šířka minus 10,
+       takže jeho dotykové pole o poloměru 12 (cil-pole níž) přečnívalo
+       dva body za kresbu a karta kolem ho tam uřízla: brána
+       kompozice.js hlásila na Klientech 402 cíl 22 na 24 bodů proti
+       laťce 24. Dvanáct bodů rezervy je přesně ten poloměr, kresba
+       tím o hodnotě nelže (stupnice x se jen zkrátí, body zůstávají
+       ve stejném pořadí i poměru) a na dráze 370 to je 3,2 procenta
+       šířky. */
+    var levy = okrajY, pravy = r.sirka - 12;
 
     var s = svgZaklad('rozptyl', r.sirka, r.vyska, volby.popis);
 
@@ -1462,10 +1548,25 @@
       var y = vyskaDat - Math.max(0, Math.min(1, b.y / stropY)) * vyskaDat;
       var polomer = (b.r > 0) ? Math.max(3, Math.min(8, b.r)) : 5;
       var cil = tvor('g', 'cil bod' + (b.stav ? ' ' + b.stav : ''));
+      /* DOTYKOVÉ POLE 24 BODŮ, 2. září, opravář dráhy kresby.
+         Bod rozptylu otevírá klepnutím klienta (událost q-bod níž),
+         takže je to cíl, a cíl měl na Klientech 402 jen 18 na 18,
+         16 na 16 a 18 na 9 bodů: brána kompozice.js hlásila tři cíle
+         pod laťkou proti nule v rohatce. Laťka není 44 naslepo: pod
+         44 smí být cíl, který má aspoň 24 na 24 a jehož střed je od
+         každého jiného aspoň 24 bodů daleko (WCAG 2.2 AA 2.5.8, měří
+         to brána sama). Neviditelný kruh o poloměru 12 dá přesně
+         24 na 24 a středy nehýbe; naměřeno po opravě: tři body
+         24 na 24, nula pod laťkou, nula blíž než 24 bodů.
+         fill transparent, ne none: kruh s fill none ukazatel
+         nezachytává, takže by pole nic netrefilo. */
+      var pole = tvor('circle', 'cil-pole');
+      atr(pole, { cx: des(x), cy: des(y), r: 12, fill: 'transparent' });
       var prstenec = tvor('circle', 'obal');
       atr(prstenec, { cx: des(x), cy: des(y), r: des(polomer + 3), fill: 'none' });
       var jadro = tvor('circle', 'jadro');
       atr(jadro, { cx: des(x), cy: des(y), r: des(polomer) });
+      cil.appendChild(pole);
       cil.appendChild(prstenec);
       cil.appendChild(jadro);
       atr(cil, {
@@ -1526,6 +1627,23 @@
     host.textContent = '';
     host.classList.add('q-okno');
     host.setAttribute('data-okno', '');
+    /* SOUČET VYBRANÉHO ÚSEKU, 2. září, opravář dráhy kresby (návrh O12
+       od stavitele obr-penize). Plán chtěl na Roku tažení přes hlavní
+       kresbu se součtem měsíců nad grafem; tažení dvěma prsty se
+       nepostavilo (viz O7, vědomě vynecháno), ale součet chyběl
+       i kartáči: okno vracelo dvojici indexů a nic víc, takže se
+       vybraný úsek dal odečíst jen zpětným počítáním z grafu.
+       Pilulka je nepovinná: bez volby soucet se prvek vůbec nevyrobí
+       a kartáč vypadá přesně jako dosud. */
+    var soucetEl = null;
+    if (typeof volby.soucet === 'function') {
+      soucetEl = document.createElement('b');
+      soucetEl.className = 'q-okno-soucet';
+      // Živá oblast: součet se mění taháním a odečítač obrazovky by
+      // se o něm jinak nedozvěděl, protože prst je na úchytu, ne tady.
+      soucetEl.setAttribute('aria-live', 'polite');
+      host.appendChild(soucetEl);
+    }
     var pruh = document.createElement('div');
     pruh.className = 'q-okno-pruh';
     var jiskraHost = document.createElement('div');
@@ -1558,6 +1676,12 @@
       var a = od / (pocet - 1) * 100, b = doo / (pocet - 1) * 100;
       vyber.style.left = des(a) + '%';
       vyber.style.width = des(Math.max(4, b - a)) + '%';
+      if (soucetEl) {
+        var t = '';
+        try { t = volby.soucet(od, doo); } catch (chyba) { t = ''; }
+        soucetEl.textContent = (t === null || t === undefined) ? '' : String(t);
+        soucetEl.hidden = !soucetEl.textContent;
+      }
     }
     nastav();
 
@@ -1627,9 +1751,16 @@
     host.textContent = '';
     host.classList.add('q-kostra', 'graf');
     host.setAttribute('data-kostra-graf', tvar);
-    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 74);
+    // Kostra musí být široká jako kresba, která po ní přijde, jinak
+    // obraz po načtení podskočí; kresba roste na dráhu, kostra taky.
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 74, true);
     var s = svgZaklad('kostra', r.sirka, r.vyska, 'Loading');
     s.setAttribute('aria-hidden', 'true');
+    /* Kostra je zástupný obraz, ne kresba: schovaná před odečítačem
+       a zároveň cíl Tabu by byla past (prvek, na kterém zaostření
+       stojí a nikdo neví proč), takže se tabindex ze svgZaklad bere
+       zpátky. */
+    s.removeAttribute('tabindex');
 
     if (tvar === 'sloupce') {
       // Dvanáct sloupců 20 az 80 % výšky. Tvary nejsou náhodné za běhu:

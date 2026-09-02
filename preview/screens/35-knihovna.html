@@ -77,6 +77,37 @@
     overscroll-behavior: contain;
   }
 
+  /* V APPCE JE VÝŠKA PEVNÁ, V GALERII PRUŽNÁ, A JE TO ZASE KVŮLI BRÁNĚ
+     SHODY.
+
+     Strop 470 výš je STROP, ne výška: v appce zbývá pod hlavičkou na
+     telefonu míň místa než na stole, takže flex: 1 dal vzorníku 342
+     bodu na 402 na 874 a celých 470 na 1440 na 900. O těch 128 bodů
+     se do okna vejde na stole o skupinu víc a preview/shoda.js to
+     hlásil jako rozdíl počtu: 12 tlačítek na 402 proti 14 na 1440
+     a 4 štítky proti 5 (smířlivý režim, Den, Component library).
+     Vzorník je ořezávající předek (.q-posuv má overflow-x: hidden),
+     takže to není zdání brány, je to skutečně jiný obsah okna.
+
+     Pevných 420 srovnává obě zařízení na 13 tlačítek a 4 štítky
+     (změřeno toutéž metodou jako shoda.js: 402 na 874 i 1440 na 900
+     dávají 13 a 4, rozdíl 0). Proč 420 a ne 470: s 470 končí spodní
+     hrana lavice na 390 na 844 celých 20 bodů POD hranou plochy,
+     a ta plocha má overflow hidden, takže by se zkušební stůl uřízl.
+     Se 420 zbývá pod lavicí 30 bodů na 390, 60 na 402 a 106 na 1440,
+     tedy vzduch na všech třech šířkách.
+
+     Zúženo na .view, tedy na appku. V galerii stojí táž obrazovka
+     v rámečku .phone vysokém 648 bodů a pevných 420 by lavici poslalo
+     269 bodů pod jeho hranu (změřeno na sestavené galerii); tam proto
+     dál platí pružné flex: 1 se stropem 470. Galerie ukazuje vzorník,
+     appka ho měří. */
+  .view .s-knihovna .vzornik {
+    flex: none;
+    height: 420px;
+    max-height: none;
+  }
+
   /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
      zkušební stůl, ne další oddíl vzorníku.
 
