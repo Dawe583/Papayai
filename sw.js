@@ -23,7 +23,7 @@
    orazitkuj_obsluhu(). Ručně se nemění a smí tu být PRÁVĚ JEDNOU:
    přepis běží přes re.sub(count=1), takže druhá deklarace by si držela
    starý otisk a stará keš by se v activate nikdy nesmazala. */
-const KES = 'etalon-2c30be53804b';
+const KES = 'etalon-26b90f33b4ff';
 
 /* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
    deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly

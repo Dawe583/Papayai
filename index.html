@@ -2004,21 +2004,34 @@ font-size: var(--t3);
 }
 .deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
 body.plochy {
-  --sk-zem: #e4e7ec;
+--sk-zem: #d8dce5;
 --sk-zrno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='z' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23z)' opacity='0.04'/%3E%3C/svg%3E");
 --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #fdfefe 0%, rgba(250, 252, 254, 0.55) 26%, rgba(245, 247, 250, 0) 64%),
-    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.085) 0%, rgba(17, 24, 39, 0.03) 44%, rgba(17, 24, 39, 0) 72%);
-  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
---sk-plat: linear-gradient(145deg, #fbfcfe 0%, #f3f5f9 54%, #e9ecf2 100%);
---sk-svit: rgba(21, 101, 192, 0.25);
+    radial-gradient(112% 74% at 10% -14%, #dce0e8 0%, rgba(220, 224, 232, 0.55) 26%, rgba(220, 224, 232, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.07) 0%, rgba(17, 24, 39, 0.025) 44%, rgba(17, 24, 39, 0) 72%);
+--sk-plocha: linear-gradient(145deg, #ffffff 0%, #fcfdff 52%, #f7f9fc 100%);
+--sk-plocha-barva: #fcfdff;
+--sk-plat: linear-gradient(145deg, #dee2ea 0%, #d9dde6 54%, #d4d8e1 100%);
+--sk-plat-barva: #d9dde6;
+--sk-list:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0px, rgba(255, 255, 255, 0) 1px),
+    linear-gradient(0deg, rgba(17, 24, 39, 0.07) 0px, rgba(17, 24, 39, 0) 1px),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+  --sk-list-barva: #f9fbfd;
+--sk-studna: linear-gradient(180deg, #cfd4de 0%, #d8dce5 54%, #e0e4ec 100%);
+  --sk-studna-barva: #d8dce5;
+--sk-klavesa:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.12) 10px, rgba(255, 255, 255, 0) 16px),
+    linear-gradient(145deg, #ffffff 0%, #f5f7fa 54%, #eef1f6 100%);
+  --sk-klavesa-barva: #f5f7fa;
+--sk-svit: rgba(13, 71, 161, 0.25);
 --prstenec: var(--akcent);
 --sk-ryha-tmava: rgba(17, 24, 39, 0.14);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
-  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
-  --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);
+--sk-ovladac: linear-gradient(145deg, #ffffff 0%, #eef1f6 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e4e8ef 100%);
+--sk-vryp-plocha: linear-gradient(180deg, #dfe3eb 0%, #eff2f7 100%);
 --sk-vryp-mala: linear-gradient(180deg, #f0f2f6 0%, #ffffff 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 54%);
 --sk-lesk-barva:
@@ -2027,22 +2040,22 @@ body.plochy {
 --sk-hrana: rgba(17, 24, 39, 0.5);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
 --sk-plocha-tmava: #dfe3e9;
---page: #e4e7ec;
+--page: #d8dce5;
   --panel-a: #ffffff;
-  --panel-b: #f2f4f8;
+  --panel-b: #eef1f6;
   --plocha-1: #ffffff;
-  --plocha-2: #eef0f4;
-  --plocha-3: #e7eaf0;
-  --plocha-4: #dce0e7;
-  --surf-a: #f7f8fb;
-  --surf-b: #eceff4;
-  --well-a: #e9ecf1;
-  --well-b: #f4f6f9;
+  --plocha-2: #eaeef4;
+  --plocha-3: #e2e6ee;
+  --plocha-4: #d4d8e1;
+  --surf-a: #f7f9fc;
+  --surf-b: #e9edf3;
+  --well-a: #dfe3eb;
+  --well-b: #eff2f7;
   --rule-d: rgba(17, 24, 39, 0.12);
   --material: #ffffff;
   --obsah-plna: transparent;
---akcent: #1565c0;
-  --akcent-tmava: #0d47a1;
+--akcent: #0d47a1;
+  --akcent-tmava: #08306b;
 --ink-3: rgba(0, 0, 0, 0.66);
   --ink-3-surf: rgba(0, 0, 0, 0.66);
 }
@@ -2086,39 +2099,52 @@ body.plochy {
 }
 body.plochy.skin-noc,
 body.plochy .skin-noc {
-  --sk-zem: #15171b;
+--sk-zem: #0f1114;
 --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #262a31 0%, rgba(35, 39, 46, 0.55) 26%, rgba(33, 36, 42, 0) 64%),
-    radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.10) 44%, rgba(0, 0, 0, 0) 72%);
-  --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
---sk-plat: linear-gradient(145deg, #2f333a 0%, #272b31 54%, #1f2227 100%);
+    radial-gradient(112% 74% at 10% -14%, #1b1f25 0%, rgba(27, 31, 37, 0.55) 26%, rgba(27, 31, 37, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.12) 44%, rgba(0, 0, 0, 0) 72%);
+--sk-plocha: linear-gradient(145deg, #3a3f48 0%, #353a42 54%, #2f343b 100%);
+  --sk-plocha-barva: #353a42;
+--sk-list:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0) 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0px, rgba(0, 0, 0, 0) 1px),
+    linear-gradient(180deg, #3e434c 0%, #33383f 100%);
+  --sk-list-barva: #383d45;
+--sk-studna: linear-gradient(180deg, #191d23 0%, #1f242a 54%, #262b32 100%);
+  --sk-studna-barva: #1f242a;
+--sk-klavesa:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0px, rgba(255, 255, 255, 0.04) 10px, rgba(255, 255, 255, 0) 16px),
+    linear-gradient(145deg, #434952 0%, #3a3f48 54%, #31363f 100%);
+  --sk-klavesa-barva: #3a3f48;
+--sk-plat: linear-gradient(145deg, #1d2127 0%, #191d22 54%, #15181d 100%);
+  --sk-plat-barva: #191d22;
 --sk-svit: rgba(144, 202, 249, 0.25);
   --prstenec: var(--akcent);
 --sk-ryha-tmava: rgba(0, 0, 0, 0.5);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
-  --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
-  --sk-vryp-plocha: linear-gradient(180deg, #16181c 0%, #23262b 100%);
-  --sk-vryp-mala: linear-gradient(180deg, #1c1f24 0%, #2a2e34 100%);
+  --sk-ovladac: linear-gradient(145deg, #434952 0%, #31363f 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #4c525c 0%, #383d47 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #111419 0%, #1e2228 100%);
+  --sk-vryp-mala: linear-gradient(180deg, #171a1f 0%, #2f343b 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
   --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
 --sk-hrana: rgba(255, 255, 255, 0.45);
   --sk-ryt: 0 1px 0 rgba(0, 0, 0, 0.5);
---sk-plocha-tmava: #1a1d22;
---page: #15171b;
-  --panel-a: #2a2d33;
-  --panel-b: #212429;
-  --plocha-1: #2a2d33;
-  --plocha-2: #22252a;
-  --plocha-3: #1b1e22;
-  --plocha-4: #383d45;
-  --surf-a: #2e3238;
-  --surf-b: #24272d;
-  --well-a: #17191d;
-  --well-b: #21242a;
+--sk-plocha-tmava: #1c2026;
+--page: #0f1114;
+  --panel-a: #353a42;
+  --panel-b: #2b2f36;
+  --plocha-1: #353a42;
+  --plocha-2: #2b2f36;
+  --plocha-3: #22262c;
+  --plocha-4: #434952;
+  --surf-a: #383d45;
+  --surf-b: #2d323a;
+  --well-a: #14171c;
+  --well-b: #22262c;
   --rule-d: rgba(255, 255, 255, 0.14);
-  --material: #2a2d33;
+  --material: #353a42;
 --ink-3: rgba(255, 255, 255, 0.6);
   --ink-3-surf: rgba(255, 255, 255, 0.6);
   --akcent: #90caf9;
@@ -2151,13 +2177,13 @@ body.plochy .lever::after { outline-color: var(--sk-hrana); }
 body.plochy .material,
 body.plochy .dock,
 body.plochy .sheet.on {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plat-barva);
   background-image: var(--sk-plat);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 body.plochy .q-dialog {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -2285,6 +2311,51 @@ body.plochy .q-harmonika-telo > .vnitrek {
 }
 body.plochy .list .row,
 body.plochy .list .item { box-shadow: none !important; }
+body.plochy .sk-plat {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .sk-list {
+  border-radius: var(--r-s);
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  box-shadow: none !important;
+}
+body.plochy .sk-studna {
+  border-radius: var(--r-m);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .sk-klavesa {
+  border-radius: var(--r-m);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .sk-klavesa:is(:active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+body.plochy .stats {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+  .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
+  .q-dialog, .sheet, .material, .hp-cesta) .stats {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+  padding-left: 0;
+  padding-right: 0;
+}
 body.plochy .hp-cesta {
   background-color: var(--plocha-1);
   background-image: var(--sk-ovladac);
@@ -2309,7 +2380,7 @@ body.plochy .slot .nm,
 body.plochy .list .k,
 body.plochy .stats .stat .lbl { text-shadow: none !important; }
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
 }
 body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *) {

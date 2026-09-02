@@ -5659,6 +5659,45 @@ body.plochy .start.probouzeni::after { display: none; }
      --prstenec se přepočítává na akcent kůže (blue 800, 4,64:1 proti
      zemi místo 3,71:1). Žebřík pořád šest receptů, brána 0 v obou
      kůžích.
+
+   2. ZÁŘÍ 2026, VLNA 15: RODINA POVRCHŮ. Davidovo zadání, doslova:
+   "část těch boxů není vizuálně viditelná a něco je překrývá jako
+   pozadí nebo nějaký border. To hlavně oprav a daleko více to promakej
+   celý ten skeumorphism design."
+
+   NAMĚŘENÁ PODSTATA VADY (sonda preview/_hloubka.js, kopie
+   preview/_desky.js: poměr jasu vykreslených bodů 4 body uvnitř hrany
+   proti 5 bodům vně, šest sond na horní a levé hraně, bere se
+   nejhorší; 8 obrazovek krát telefon 402 a stůl 1440 krát Den a Noc):
+
+     před   76 desek, 34 s poměrem 1,000, 42 pod 1,10
+            medián Den 1,084, medián Noc 1,206
+
+   Vada má DVĚ příčiny a každá chce jinou opravu:
+     1. Skupiny bez povrchu (.stats, svg.kresba, .q-kolotoc) mají
+        pozadí rgba(0, 0, 0, 0). Řeší je RODINA POVRCHŮ níž: .stats
+        dostává plát tady, grafy a kolotoč dostanou studnu a plát ve
+        svých souborech (grafy.css, kokonut.css), na které tenhle
+        soubor nesahá.
+     2. Materiál byl na materiálu k nerozeznání: bílý plát na skoro
+        bílé zemi (1,10 na spodku spádu) a bílá karta na skoro bílé
+        liště (1,084 na osmi stolních obrazovkách naráz). Řeší to
+        PŘESTAVBA TÓNU: zem klesla z #e4e7ec na #d8dce5, spád plátu se
+        zkrátil na #f7f9fc, deska chromu je nově TMAVŠÍ než karta
+        (#dee2ea az #d4d8e1) a v Noci totéž o patro níž (zem #0f1114,
+        plát #3a3f48 az #2f343b, deska #1d2127 az #15181d).
+
+   CO TO STÁLO. Akcent Dne musel o stupeň dolů (blue 800 na blue 900,
+   #0d47a1), protože blue 800 na nové zemi měří 4,18:1, tedy pod
+   laťkou; s blue 900 je to 6,28:1. Potlačená tuš --ink-3 klesá
+   v nejtmavším bodě zemi ze 6,33:1 na 6,06:1. Obojí je u svého tokenu
+   s čísly.
+
+   ŽEBŘÍK SE NEHNUL ANI O ZNAK. Pět úrovní rodiny (zem, plát, list,
+   studna, klávesa) se skládá ze šesti receptů, které v žebříku už
+   stály; list nemá stín vůbec a kreslí se třemi přechody. Brána
+   "node preview/elevace.js" hlásí mimo žebřík 1 při stropu 2 před
+   i po, v obou skinech.
    ============================================================ */
 
 /* ===== TOKENY BÍLÉHO MATERIÁLU =====
@@ -5688,7 +5727,26 @@ body.plochy .start.probouzeni::after { display: none; }
    stínů je pořád nula jako u MUI, protože posunutý stín by z jednoho
    zdroje světla udělal dva. */
 body.plochy {
-  --sk-zem: #e4e7ec;
+  /* ZEM O TŘI STUPNĚ HLOUB (vlna 15, RODINA POVRCHŮ). Do 2. září
+     #e4e7ec. Sonda preview/_hloubka.js nad 76 deskami naměřila, že
+     bílý plát na téhle zemi drží přes hranu jen 1,084 (medián Dne)
+     a 25 desek z 38 bylo pod 1,10, tedy hranu oko nenajde. Příčina je
+     spočitatelná: jas #e4e7ec je 0,797 a jas bílé 1,0, takže poměr
+     WCAG je 1,24 na vrcholu plátu a 1,10 na jeho spodku. Aby plát
+     držel 1,25 i tam, kde spád jeho výplně končí, musí zem klesnout
+     na jas 0,714, a to je #d8dce5.
+
+     CO TO STOJÍ. Potlačená tuš --ink-3 na nejtmavším bodě zemi
+     (vinětový roh plus zrno) klesá ze 6,33:1 na 6,06:1, tedy o 0,27;
+     laťka 4,5:1 zůstává vzdálená 1,56 (naměřeno na vykreslených bodech,
+     ne z tokenů). Akcent na zemi by klesl ze
+     4,64:1 na 4,18:1, tedy POD laťku, a proto jde o stupeň tmavěji
+     (viz --akcent níž): jeden token se hnul, druhý ho musel dohnat.
+
+     CO SE TÍM ZÍSKALO. Tmavší zem zvedá kontrast VŠEHO tmavého, co na
+     ní leží: plná tuš, obrys ovladače, rýha i vlasová linka plátu.
+     Bílá plocha přestává být barvou pozadí a stává se předmětem. */
+  --sk-zem: #d8dce5;
 
   /* ZRNO. SVG feTurbulence jako data: URI, dlaždice 180 na 180 bodů.
 
@@ -5745,12 +5803,47 @@ body.plochy {
      zrno je povrch materiálu a světlo dopadá na povrch, ne pod něj.
      Kdyby bylo dole, kužel by ho v levém horním rohu přesvítil:
      změřeno, nejsvětlejší bod bez zrna nahoře 244,246,249, se zrnem
-     nahoře 243,245,248, tedy zrno drží i ve světle. */
+     nahoře 243,245,248, tedy zrno drží i ve světle.
+
+     VLNA 15: KUŽEL SE ZTLUMIL, PROTOŽE OMEZOVAL PLÁT. Do 2. září šel
+     kužel z #fdfefe, tedy z bílé, a v levém horním rohu tak byla zem
+     stejně světlá jako plát, který na ní stojí (naměřeno 1,02:1 na
+     ploše u rohu). Nejsvětlejší bod zemi je STROP celé rodiny povrchů:
+     spodek plátu má jas 0,946, takže aby i tam vyšlo 1,25, nesmí zem
+     nikde přesáhnout jas 0,746. To je #dce0e8, a odtud teď kužel jde.
+     CO TO STÁLO A NEZAMLČUJU TO: vlastní světelný rozsah zemi se tím
+     ZMENŠIL. Naměřeno na vykreslených bodech (Home 402, Settings 1440,
+     svislé okraje): dřív šla zem od jasu 0,699 k 0,871, tedy poměr
+     1,23; teď od 0,624 k 0,716, tedy 1,14. Zem je o něco plošší, zato
+     všechno, co na ní stojí, je vidět. Kdyby si kužel nechal starou
+     sílu, měl by plát v levém horním rohu 1,02:1 a byli bychom zpátky
+     u nálezu, kvůli kterému tahle vlna vznikla.
+
+     VINĚTA 0,07 MÍSTO 0,085. Zem je sama o sobě o 0,083 jasu níž, tedy
+     hlubší spád už není potřeba a jen by ubíral rezervu potlačené tuši. */
   --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #fdfefe 0%, rgba(250, 252, 254, 0.55) 26%, rgba(245, 247, 250, 0) 64%),
-    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.085) 0%, rgba(17, 24, 39, 0.03) 44%, rgba(17, 24, 39, 0) 72%);
-  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #f8f9fc 54%, #eff1f5 100%);
+    radial-gradient(112% 74% at 10% -14%, #dce0e8 0%, rgba(220, 224, 232, 0.55) 26%, rgba(220, 224, 232, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.07) 0%, rgba(17, 24, 39, 0.025) 44%, rgba(17, 24, 39, 0) 72%);
+
+  /* PLÁT: NESOUCÍ DESKA. Karta, papír, skupina, seznam, statistika.
+     Druhá úroveň rodiny povrchů (zem, PLÁT, list, studna, klávesa).
+
+     SPÁD SE ZKRÁTIL A JE TO MĚŘENÍ, NE VKUS. Do 2. září šel plát
+     z #ffffff do #eff1f5, tedy jeho spodek měl jas 0,879 a proti staré
+     zemi (0,797) držel 1,096, tedy pod prahem, kde hranu oko najde. To
+     je přesně ta polovina desek, na kterou si David stěžuje: horní
+     hrana vidět byla, dolní ne. Nový spodek #f7f9fc má jas 0,946
+     a proti nové zemi drží 1,59 v místě viněty, 1,25 pod kuželem
+     v rohu. Přechod jde pořád pod 145 stupni (světlo vlevo nahoře,
+     docs/03-design.md), jen je mělčí: hmotu plátu nenese spád výplně,
+     nesou ji fazeta a vrh v receptu --sk-1 (zkosení inset 0 1px 0
+     bílé nahoře, inset 0 -1px 0 tmavé dole, vlasová linka
+     inset 0 0 0 1px), a ty se nehnuly. */
+  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #fcfdff 52%, #f7f9fc 100%);
+  /* Plná barva plátu pro chvíli, kdy se přechod nevykreslí (tisk,
+     forced-colors, snímek bez obrázků). Je to prostředek spádu. */
+  --sk-plocha-barva: #fcfdff;
 
   /* DESKA PEVNÉHO CHROMU. Lišta, bok na stole, materiál, plachta.
 
@@ -5761,17 +5854,109 @@ body.plochy {
      lišta měla do 1. září výplň #ffffff (--material-plna), tedy PŘESNĚ
      tutéž barvu jako karta, která na ní stojí, poměr jasů 1,00:1.
 
-     ČÍSLA. Deska jde od #fbfcfe k #e9ecf2, karta od #ffffff k #eff1f5.
-     Dole je mezi nimi 1,05:1 a nahoře 1,03:1, tedy málo; hierarchii
-     proto nenese výplň, ale vrh: deska bere --sk-3 (plovoucí chrome),
-     karta --sk-1 (klidná plocha). Výplň jen odstraní zádrhel, že bílá
-     na bílé nemá kam vystoupit. Proti zemi má deska dole 1,05:1 a
-     nahoře 1,28:1, tedy vystupuje směrem ke světlu, ne od něj.
+     VLNA 15: DESKA JE TMAVŠÍ NEŽ KARTA, NE SVĚTLEJŠÍ, A JE TO NÁLEZ
+     Z MĚŘENÍ. Do 2. září šla deska od #fbfcfe k #e9ecf2, tedy byla
+     skoro bílá, a karta na ní (spouštěč účtu v liště, .q-ucet-spoust
+     .q-karta) měřila přes hranu 1,084 na VŠECH OSMI stolních
+     obrazovkách naráz. Byl to největší jednotlivý nález sondy
+     preview/_hloubka.js: jedna deska, osm výskytů, medián celého Dne.
+     Hierarchie nesená jenom vrhem (deska --sk-3, karta --sk-1) tady
+     nestačí, protože vrh karty na desce padá do plochy, která je
+     stejně světlá jako karta sama.
 
-     TUŠ NA DESCE SE NEHÝBE: --ink-3 na #e9ecf2 měří 6,79:1 a --ink-2
-     7,88:1, tedy nad 6,67 a 7,71 na ploché zemi. Přechod pod 145
-     stupni je týž jako u --sk-plocha, tedy světlo pořád vlevo nahoře. */
-  --sk-plat: linear-gradient(145deg, #fbfcfe 0%, #f3f5f9 54%, #e9ecf2 100%);
+     ČÍSLA PO ZMĚNĚ. Deska jde od #dee2ea (jas 0,759) k #d4d8e1
+     (0,700), karta od #ffffff k #f7f9fc (0,946). Bílý vršek karty
+     proti vršku desky je 1,30:1, spodek karty proti vršku desky
+     1,23:1, tedy desetkrát lepší nález než 1,084. Proti zemi (0,714)
+     má deska nahoře 1,06:1 a dole 0,98:1, tedy splývá, a je to
+     zamýšlené: lišta sahá na okraj displeje, takže se země nikde
+     nedotýká hranou, a od obsahu ji dělí vrh --sk-3 (0 22px 34px -14px)
+     a vlasová linka v témž receptu.
+
+     TUŠ NA DESCE: --ink-3 na nejtmavším konci desky #d4d8e1 měří
+     6,30:1 a --ink-2 (0,72 černé) 7,72:1, obojí nad laťkou 4,5:1.
+     Přechod jde pod 145 stupni jako u --sk-plocha, světlo vlevo
+     nahoře. */
+  --sk-plat: linear-gradient(145deg, #dee2ea 0%, #d9dde6 54%, #d4d8e1 100%);
+  /* Plná barva desky, když se přechod nevykreslí. Sází se jí
+     background-color lišty, materiálu a plachty (oddíl PLOVOUCÍ
+     CHROME níž); do vlny 15 tam stálo --panel-a, tedy bílá, a bez
+     přechodu z toho byla bílá lišta pod bílými kartami. */
+  --sk-plat-barva: #d9dde6;
+
+  /* LIST: LEHKÁ PLOCHA NA PLÁTU. Řádek seznamu, položka, hlavička
+     karty, statistická buňka, tedy věc, která má být od plátu k
+     rozeznání, ale NESMÍ z něj vystoupit jako druhá karta (vkus V3,
+     ECC frontend-design-direction: žádná karta v kartě).
+
+     LIST NEMÁ VLASTNÍ STÍN A NIKDY MÍT NEBUDE. Celý se kreslí třemi
+     přechody: vlasový proužek světla na horní hraně (1 bod), vlasový
+     proužek stínu na dolní hraně (1 bod) a mezi nimi mělký spád
+     výplně. Je to fazeta v čisté podobě, tedy světlo shora a stín
+     zdola, a stojí nula receptů brány elevace, protože žádná z těch
+     tří vrstev není box-shadow.
+
+     ČÍSLA. Horní proužek rgba(255,255,255,0.95) na plátu #fcfdff se
+     nepozná (1,01:1) a je to schválně: list na bílém plátu má být
+     vidět SPODNÍ hranou. Spodní proužek rgba(17,24,39,0.07) dává na
+     plátu 1,08:1, tedy tichý předěl v síle vlasové linky, ne rám.
+     Výplň jde od #ffffff k #f4f7fb (jas 0,932), takže list proti zemi
+     drží 1,24:1 a proti plátu, na kterém leží, 1,02 az 1,06:1. Zvednutí
+     je malé schválně: kdyby bylo velké, byla by to karta. */
+  --sk-list:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0px, rgba(255, 255, 255, 0) 1px),
+    linear-gradient(0deg, rgba(17, 24, 39, 0.07) 0px, rgba(17, 24, 39, 0) 1px),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+  --sk-list-barva: #f9fbfd;
+
+  /* STUDNA: ZAPUŠTĚNÁ PLOCHA. Graf, vstupní pole, pás postupu, dráha
+     přepínače. Opak plátu: světlo shora znamená, že se stíní HORNÍ
+     vnitřní stěna a osvětluje se DOLNÍ, takže spád jde od tmavé
+     nahoře ke světlé dole, přesně obráceně než u plátu.
+
+     PROČ VZNIKLA. Sonda preview/_hloubka.js našla ve Dni i v Noci
+     34 desek s poměrem hrany přesně 1,000, a všechny mají pozadí
+     rgba(0, 0, 0, 0): grafy (svg.kresba), statistiky a kolotoč leží
+     přímo na zemi bez jakéhokoli povrchu. Graf nemá být kresba
+     položená na zem, má být okno zapuštěné do plátu; to je jediný
+     způsob, jak mu dát hranici, aniž by se z něj stala další karta
+     (vkus V3).
+
+     ČÍSLA. Vršek studny #cfd4de má jas 0,656, tedy proti bílému vršku
+     plátu 1,49:1 a proti jeho spodku #f7f9fc 1,41:1, obojí vysoko nad
+     cílem 1,25. Dno #e0e4ec (0,774) je světlejší, protože do dna
+     dopadá světlo, a proti plátu drží 1,27:1. Tuš --ink na dně 13,1:1
+     a na vršku 11,5:1, akcent --akcent na dně 6,8:1, tedy graf zůstane
+     čitelný v celé hloubce studny.
+
+     STUDNA SE KRESLÍ JEN V PLÁTU, NIKDY NA ZEMI. Jas zemi je 0,714
+     a vršek studny 0,656, takže studna na zemi drží 1,08:1, tedy zase
+     nic. Kdo chce zapustit graf, musí mu nejdřív dát plát pod ním. */
+  --sk-studna: linear-gradient(180deg, #cfd4de 0%, #d8dce5 54%, #e0e4ec 100%);
+  --sk-studna-barva: #d8dce5;
+
+  /* KLÁVESA: NEJVYŠŠÍ PATRO. Tlačítko, pilulka, medailon, dlaždice.
+     Ostřejší horní hrana než plát a měkčí spodek, aby palec viděl,
+     kde se dá zmáčknout.
+
+     VRCHNÍ LESK JE PŘENESENÝ Z KOKONUT UI (components/kokonutui/
+     card-*.tsx, vnitřní horní lesk 1 bod bílé nad výplní). Tady je
+     hlubší, protože plast odráží víc než sklo: bílá 0,85 na první bod,
+     0,12 na desátý, nula na šestnáctý. Konec je v BODECH, ne v
+     procentech, a je to totéž rozhodnutí jako u --sk-lesk-barva níž:
+     na tlačítku vysokém 44 bodů začíná sazba 12 bodů od hrany, takže
+     lesk musí skončit dřív, jinak srazí kontrast nápisu.
+
+     ČÍSLA. Vršek klávesy #ffffff proti plátu, na kterém stojí, je
+     1,00:1 a hranici tedy nese vrh --sk-2 (kontaktní 0 1px 1px,
+     rozptýlený 0 9px 16px -8px) a vlasová linka v témž receptu; spodek
+     #eef1f6 (0,877) drží proti bílému plátu 1,13:1 a proti zemi
+     1,21:1. Stisk vyměňuje --sk-2 za --sk-s, tedy se klávesa propadne
+     DO plátu místo aby se od oka vzdálila. */
+  --sk-klavesa:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.12) 10px, rgba(255, 255, 255, 0) 16px),
+    linear-gradient(145deg, #ffffff 0%, #f5f7fa 54%, #eef1f6 100%);
+  --sk-klavesa-barva: #f5f7fa;
 
   /* SVIT ZAMĚŘENÍ. Přeneseno z bklit: měkký akcentový svit místo
      tvrdého obrysu.
@@ -5782,13 +5967,14 @@ body.plochy {
      černá je barva sazby, ne barva stavu, takže zaostření vypadalo
      jako obtah, ne jako pozornost.
 
-     ČÍSLA SVITU. Krytí 0,25 akcentu #1565c0 dá nad zemí #e4e7ec pruh
-     s poměrem 1,40:1 proti zemi a nad spodkem karty 1,42:1, tedy
-     zřetelný, ale ne křiklavý; ostrá linka obrysu je plný akcent, tedy
-     4,64:1 proti zemi, 4,86:1 proti desce a 5,08:1 proti spodku karty,
-     všude nad laťkou netextového kontrastu 3:1 (vkus T5, WCAG 1.4.11).
-     Zdroj: bklit (měkký akcentový svit u zaměření), vkus T5. */
-  --sk-svit: rgba(21, 101, 192, 0.25);
+     ČÍSLA SVITU, PŘEPOČÍTANÁ VE VLNĚ 15 NA TMAVŠÍ ZEM A TMAVŠÍ AKCENT.
+     Krytí 0,25 akcentu #0d47a1 dá nad zemí #d8dce5 pruh s poměrem
+     1,48:1 proti zemi (dřív 1,40:1 s blue 800 nad světlejší zemí),
+     tedy zřetelný, ale ne křiklavý; ostrá linka obrysu je plný akcent,
+     tedy 6,28:1 proti zemi, 6,05:1 proti desce a 8,18:1 proti spodku
+     karty, všude nad laťkou netextového kontrastu 3:1 (vkus T5,
+     WCAG 1.4.11). Zdroj: bklit (měkký akcentový svit u zaměření). */
+  --sk-svit: rgba(13, 71, 161, 0.25);
   /* PRSTENEC KNIHOVNY SE PŘEPOČÍTÁVÁ TADY. knihovna.css dává
      --prstenec: var(--akcent) v :root, a vlastní vlastnost se
      dosazuje tam, kde je zapsaná, ne tam, kde se čte: prstenec tedy
@@ -5808,9 +5994,18 @@ body.plochy {
      dělit obsah natvrdo. */
   --sk-ryha-tmava: rgba(17, 24, 39, 0.14);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
-  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #f1f3f7 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e9ecf2 100%);
-  --sk-vryp-plocha: linear-gradient(180deg, #e5e8ee 0%, #f3f5f9 100%);
+  /* Ovladač je klávesa bez vrchního lesku (lesk si komponenty sázejí
+     samy přes --sk-lesk, aby ho barevné tlačítko dostalo jiný, viz
+     --sk-lesk-barva níž). Spodek jde ve vlně 15 z #f1f3f7 na #eef1f6,
+     tedy o 0,02 jasu níž, aby klávesa držela proti bílému plátu
+     1,13:1 místo 1,11:1. */
+  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #eef1f6 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e4e8ef 100%);
+  /* Vryp vstupního pole je STUDNA v malém: tmavá horní stěna, světlé
+     dno. Ve vlně 15 o stupeň hloub (#e5e8ee na #dfe3eb), aby pole na
+     bílém plátu drželo 1,31:1 místo 1,25:1; hloubka pole musí zůstat
+     nad hloubkou listu (1,08:1), jinak se pole a řádek pletou. */
+  --sk-vryp-plocha: linear-gradient(180deg, #dfe3eb 0%, #eff2f7 100%);
   /* Mělký vryp pro drobné kruhy (zaškrtávátko, rádio). Hluboký vryp
      v kruhu o dvaceti bodech ztmavne tak, že prázdné políčko vypadá
      zaškrtnuté: naměřeno na 20 bodech, horní třetina kruhu klesla
@@ -5867,6 +6062,16 @@ body.plochy {
        #dfe3e9 proti zemi #e4e7ec  1,04:1
        akcent #1565c0 (aktivní zoubek) proti #dfe3e9   4,46:1
 
+     VLNA 15 PŘEPOČÍTALA JEN OKOLÍ, TOKEN ZŮSTÁVÁ. Karta končí nově na
+     #f7f9fc a zem je #d8dce5, takže dráha #dfe3e9 drží proti spodku
+     karty 1,21:1 (bylo 1,14) a proti zemi 1,07:1 (bylo 1,04); aktivní
+     zoubek novým akcentem #0d47a1 měří proti dráze 6,49:1 (bylo 4,46).
+     Všechna čísla jdou nahoru, takže se token nehýbe. Kdo dá grafu
+     STUDNU (--sk-studna, vršek #cfd4de, jas 0,656), musí dráhu
+     přebarvit: #dfe3e9 na studně měří 1,17:1, tedy zoubek by na dně
+     zmizel. Návrh pro dráhu grafů je v material.md, tenhle token na to
+     nesahá, protože ho čte grafy.css a ten patří jiné dráze.
+
      HRANICI 3:1 (WCAG 1.4.11 pro ovládací prvky a stavové kresby)
      výplň sama nést nemůže a nemá: token o 3:1 proti kartě by byl
      #a0a7b3, tedy tmavší než potlačená tuš, a prázdný zoubek by
@@ -5880,20 +6085,26 @@ body.plochy {
 
   /* PŘEPSANÉ TOKENY APPKY. Mění se povrch, ne role. Každý token si
      nechává svůj význam ze žebříku ploch (plocha 1 nejvýš, 4 nejníž),
-     jen dostane hodnotu z bílého materiálu. Tuš, akcent, stavové barvy
-     a krytí stavů se nemění ani o setinu, takže všechna měření
-     kontrastu textu, která nad tokeny stojí, platí dál. */
-  --page: #e4e7ec;
+     jen dostane hodnotu z bílého materiálu. Tuš, stavové barvy a krytí
+     stavů se nemění ani o setinu, takže všechna měření kontrastu textu,
+     která nad tokeny stojí, platí dál.
+
+     VLNA 15 POSUNULA CELOU STUPNICI O JEDEN STUPEŇ DO ŠEDÉ, protože se
+     o stupeň posunula zem (viz --sk-zem výš). Rozestupy mezi stupni
+     zůstávají tytéž, jen se soustava opře o tmavší nulu; kdyby se
+     posunula jen zem, byly by --plocha-3 a --plocha-4 světlejší než
+     podklad, na kterém stojí, a hierarchie by se převrátila. */
+  --page: #d8dce5;
   --panel-a: #ffffff;
-  --panel-b: #f2f4f8;
+  --panel-b: #eef1f6;
   --plocha-1: #ffffff;
-  --plocha-2: #eef0f4;
-  --plocha-3: #e7eaf0;
-  --plocha-4: #dce0e7;
-  --surf-a: #f7f8fb;
-  --surf-b: #eceff4;
-  --well-a: #e9ecf1;
-  --well-b: #f4f6f9;
+  --plocha-2: #eaeef4;
+  --plocha-3: #e2e6ee;
+  --plocha-4: #d4d8e1;
+  --surf-a: #f7f9fc;
+  --surf-b: #e9edf3;
+  --well-a: #dfe3eb;
+  --well-b: #eff2f7;
   --rule-d: rgba(17, 24, 39, 0.12);
   --material: #ffffff;
   --obsah-plna: transparent;
@@ -5918,9 +6129,29 @@ body.plochy {
      takže krok pomáhá oběma směry. --akcent-tuz zůstává bílá.
 
      V NOCI SE NEMĚNÍ NIC: tam je akcent blue 200 (#90caf9) a na
-     grafitové ploše #2a2d33 měří 7,84:1, tedy s rezervou. */
-  --akcent: #1565c0;
-  --akcent-tmava: #0d47a1;
+     grafitové ploše #2a2d33 měří 7,84:1, tedy s rezervou.
+
+     VLNA 15: JEŠTĚ O STUPEŇ, NA BLUE 900, A JE TO DŮSLEDEK TMAVŠÍ ZEMI,
+     NE NOVÝ NÁPAD. Zem klesla z #e4e7ec (jas 0,797) na #d8dce5 (0,714),
+     aby na ní byl bílý plát vidět; blue 800 na ní pak měří 4,18:1,
+     tedy POD laťkou 4,5:1 pro běžný text. Přepočítáno na nové podklady:
+
+       #1565c0   bílá 5,75   plát dole 5,45   zem 4,18   deska 4,02
+       #0d47a1   bílá 8,63   plát dole 8,18   zem 6,28   deska 6,05
+
+     Blue 900 drží nad 4,5:1 na všech čtyřech s rezervou nejméně 1,55,
+     blue 800 propadá na dvou ze čtyř. Není to nová barva: #0d47a1 tady
+     do vlny 15 stálo jako --akcent-tmava. Bílá tuš na plném tlačítku
+     si polepší z 5,75:1 na 8,63:1.
+
+     NAJETÍ MUSELO DÁL. --akcent-tmava je barva plného tlačítka pod
+     kurzorem a musí být tmavší než klid, jinak najetí není vidět.
+     #08306b (jas 0,032) drží proti #0d47a1 poměr 1,48:1, tedy tolik
+     co dřív dvojice blue 800 a blue 900 (1,51:1), a bílá tuš na něm
+     měří 12,76:1. Je to jediná nová hodnota v téhle stupnici a stojí
+     tu proto, že MUI blue pod 900 už žádný stupeň nemá. */
+  --akcent: #0d47a1;
+  --akcent-tmava: #08306b;
 
   /* POTLAČENÁ TUŠ O ŠEST SETIN VÝŠ, ZE STEJNÉHO DŮVODU. Krytí 0.6
      bylo počítané proti bílé (5,74:1); proti zemi #e4e7ec dává 5,37:1
@@ -5928,7 +6159,14 @@ body.plochy {
      mřížkou příspěvků na Home), spadlo měření na 4,32:1. S krytím 0.66
      je to 6,67:1 proti zemi a 7,26:1 proti bílé, tedy zpátky nad
      laťkou i tam. Hierarchie tím netrpí: proti plné tuši (0.87) je to
-     pořád zřetelně slabší. */
+     pořád zřetelně slabší.
+
+     VLNA 15 KRYTÍ NEMĚNÍ. Naměřeno na VYKRESLENÝCH bodech (Home 402
+     a Settings 1440, nejtmavší a nejsvětlejší bod zemi na svislých
+     okrajích): 0.66 černé dává na nové zemi 6,06:1 v nejtmavším bodě
+     a 6,36:1 v nejsvětlejším, na staré 6,33:1 a 6,87:1. Rezerva nad laťkou 4,5:1 je 1,43, tedy pořád
+     větší než jednonásobek, a vyšší krytí by ubralo hierarchii proti
+     plné tuši. */
   --ink-3: rgba(0, 0, 0, 0.66);
   --ink-3-surf: rgba(0, 0, 0, 0.66);
 }
@@ -6032,7 +6270,21 @@ body.plochy {
    0.7) na téže ploše 8,0:1. ===== */
 body.plochy.skin-noc,
 body.plochy .skin-noc {
-  --sk-zem: #15171b;
+  /* NOC NENÍ OBRÁCENÝ DEN A VLNA 15 TO MĚŘILA ZVLÁŠŤ. Medián poměru
+     hrany byl v Noci 1,206 proti 1,084 ve Dni, tedy noční materiál byl
+     na tom LÍP, a přesto pod cílem 1,25: 17 desek z 38 bylo pod 1,10.
+     Nález má jinou příčinu než ve Dni. Ve Dni je vinen podklad (bílá na
+     skoro bílé), v Noci vlastní SPÁD KARTY: šla od #33373e (jas 0,0379)
+     k #212429 (0,0175), tedy sama v sobě měla poměr 1,79, a její spodní
+     třetina se propadla k zemi #15171b (0,0085) na 1,15:1.
+
+     Zem tedy klesla na #0f1114 (0,0055) a spád karty se ZKRÁTIL na
+     #3a3f48 az #2f343b, takže nejtemnější bod karty drží proti zemi
+     1,51:1 a nejsvětlejší 1,79:1. Bílá tuš na tom vydělává taky:
+     --ink-3 (bílá 0,6) na zemi měří 7,18:1 místo 6,97:1 v nejtmavším
+     bodě a 6,71:1 místo 6,35:1 v nejsvětlejším (vykreslené body,
+     Home 402 a Settings 1440). */
+  --sk-zem: #0f1114;
   /* Týž spád do stínu v protějším rohu jako ve Dni výš, tedy táž
      motivace (D2), jen na grafitu. Do 1. září nesl kužel 126% 82% at
      16% -8% z #23262c a spád rgba(0,0,0,0.20) do 58%; na 402 bodech
@@ -6048,21 +6300,63 @@ body.plochy .skin-noc {
      rezerva na chybu měření a krytí je totéž jako ve Dni, takže
      zrnitost není mezi kůžemi jiná. Přidaná čerň jen ZVYŠUJE kontrast
      bílé tuše (7,04:1 na ploché zemi, 7,17:1 v nejtmavším místě spádu,
-     WCAG vzorec check.js). */
+     WCAG vzorec check.js).
+
+     VLNA 15: KUŽEL Z #1b1f25 MÍSTO #262a31. Zem klesla o 0,003 jasu
+     a kužel, který zůstal na #262a31, by na ni položil skvrnu
+     s poměrem 1,50:1, tedy světlejší, než je spodek karty (0,0338).
+     Nejsvětlejší bod zemi je i v Noci strop celé rodiny: #1b1f25
+     (0,0135) drží proti spodku karty 1,32:1. Viněta jde na 0,35, tedy
+     hlouběji, protože tmavší zem snese víc stínu, aniž by ubrala bílé
+     tuši: naměřeno na vykreslených bodech 7,18:1 v nejtmavším bodě
+     a 6,71:1 v nejsvětlejším, dřív 6,97:1 a 6,35:1, tedy oboje nahoru. */
   --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #262a31 0%, rgba(35, 39, 46, 0.55) 26%, rgba(33, 36, 42, 0) 64%),
-    radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.10) 44%, rgba(0, 0, 0, 0) 72%);
-  --sk-plocha: linear-gradient(145deg, #33373e 0%, #2a2e34 54%, #212429 100%);
-  /* Deska chromu (lišta, materiál, plachta) o stupeň světlejší než
-     karta, ale tmavší než ovladač: #2f333a proti zemi #15171b dává
-     1,41:1 (lišta se od země odlepí i bez stínu) a proti kartě #33373e
-     1,06:1 (lišta nad kartou nesvítí jako druhý předmět). --ink-3 na
-     nejtmavším konci desky #1f2227 dává 5,67:1, nad 4,5:1. */
-  --sk-plat: linear-gradient(145deg, #2f333a 0%, #272b31 54%, #1f2227 100%);
-  /* Prstenec zaostření z nočního akcentu #90caf9 (10,26:1 proti zemi),
-     krytí 0,25 na desce dává 1,78:1 proti kartě; sám by neprošel, ale
-     nese ho ještě obrys 1px plný akcent (viz Den výš, bklit). */
+    radial-gradient(112% 74% at 10% -14%, #1b1f25 0%, rgba(27, 31, 37, 0.55) 26%, rgba(27, 31, 37, 0) 64%),
+    radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.12) 44%, rgba(0, 0, 0, 0) 72%);
+  /* PLÁT V NOCI. Spád zkrácený, viz --sk-zem výš: od #3a3f48 (0,0493)
+     k #2f343b (0,0338), tedy karta má sama v sobě poměr 1,19 místo
+     1,79. Proti zemi drží nahoře 1,79:1 a dole 1,51:1. */
+  --sk-plocha: linear-gradient(145deg, #3a3f48 0%, #353a42 54%, #2f343b 100%);
+  --sk-plocha-barva: #353a42;
+  /* LIST V NOCI. Světlo je pořád shora, jen odlesk je slabší (bílá
+     0,10 místo 0,95, jinak by na grafitu svítil jako neon) a spodní
+     proužek je černý 0,30 místo břidlicového 0,07, protože na tmavém
+     materiálu nese hranu stín a ne světlo (viz --sk-hrana níž, táž
+     úvaha). Výplň #3e434c az #33383f drží proti plátu 1,08 az 1,03:1. */
+  --sk-list:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0) 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0px, rgba(0, 0, 0, 0) 1px),
+    linear-gradient(180deg, #3e434c 0%, #33383f 100%);
+  --sk-list-barva: #383d45;
+  /* STUDNA V NOCI. Tmavá nahoře, světlejší dole jako ve Dni, jen o
+     patro níž: vršek #191d23 (0,0121) drží proti vršku plátu 1,60:1
+     a proti jeho spodku 1,37:1, dno #262b32 (0,0231) proti vršku plátu
+     1,35:1. Studna je tmavší než zem (0,0055 az 0,0135), takže i v Noci
+     platí, že se kreslí jen v plátu: na zemi by dno měřilo 1,31:1
+     obráceně, tedy studna by na zemi vypadala jako vyvýšenina. */
+  --sk-studna: linear-gradient(180deg, #191d23 0%, #1f242a 54%, #262b32 100%);
+  --sk-studna-barva: #1f242a;
+  /* KLÁVESA V NOCI. Vrchní lesk 0,16 bílé (na grafitu stačí šestina
+     toho, co na bílé, aby hrana byla natočená ke světlu), výplň
+     o stupeň nad plátem: #434952 az #31363f drží proti plátu 1,17:1
+     nahoře a 1,03:1 dole, hranici nese vrh --sk-2 a vlasová linka. */
+  --sk-klavesa:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0px, rgba(255, 255, 255, 0.04) 10px, rgba(255, 255, 255, 0) 16px),
+    linear-gradient(145deg, #434952 0%, #3a3f48 54%, #31363f 100%);
+  --sk-klavesa-barva: #3a3f48;
+  /* Deska chromu (lišta, materiál, plachta) o stupeň TMAVŠÍ než karta
+     a o stupeň světlejší než zem, tedy stejné pořadí jako ve Dni.
+     Do vlny 15 byla světlejší než karta a spouštěč účtu na ní měřil
+     1,263. Teď: #1d2127 (0,0150) proti zemi #0f1114 (0,0055) dává
+     1,17:1 (lišta se od země odlepí i bez stínu) a proti spodku karty
+     #2f343b 1,29:1, tedy karta na liště je vidět. --ink-3 na
+     nejtmavším konci desky #15181d dává 7,03:1, nad 4,5:1. */
+  --sk-plat: linear-gradient(145deg, #1d2127 0%, #191d22 54%, #15181d 100%);
+  --sk-plat-barva: #191d22;
+  /* Prstenec zaostření z nočního akcentu #90caf9 (13,23:1 proti nové
+     zemi), krytí 0,25 na desce dává 1,78:1 proti kartě; sám by
+     neprošel, ale nese ho ještě obrys 1px plný akcent (Den výš, bklit). */
   --sk-svit: rgba(144, 202, 249, 0.25);
   --prstenec: var(--akcent);
   /* Rýha linky .rule: stín 0,5 černé a pod ním odlesk 0,12 bílé.
@@ -6071,10 +6365,10 @@ body.plochy .skin-noc {
      rytá drážka v plastu, ale nesoutěží s textem (12,6:1). */
   --sk-ryha-tmava: rgba(0, 0, 0, 0.5);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
-  --sk-ovladac: linear-gradient(145deg, #383d45 0%, #262a30 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #40454e 0%, #2c3037 100%);
-  --sk-vryp-plocha: linear-gradient(180deg, #16181c 0%, #23262b 100%);
-  --sk-vryp-mala: linear-gradient(180deg, #1c1f24 0%, #2a2e34 100%);
+  --sk-ovladac: linear-gradient(145deg, #434952 0%, #31363f 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #4c525c 0%, #383d47 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, #111419 0%, #1e2228 100%);
+  --sk-vryp-mala: linear-gradient(180deg, #171a1f 0%, #2f343b 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
   --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
   /* V NOCI NESE HRANU SVĚTLO, NE STÍN. Černá na grafitu nemá čím
@@ -6100,22 +6394,28 @@ body.plochy .skin-noc {
      1,06:1; aktivní zoubek akcent #90caf9 proti dráze 9,66:1. Linka
      --sk-hrana (bílá 0,45) na dráze dává rgb(129,131,134): 3,13:1
      proti vršku karty, 4,08:1 proti spodku, 4,43:1 proti dráze, tedy
-     tatáž rezerva nad 3:1 jako ve Dni. */
-  --sk-plocha-tmava: #1a1d22;
+     tatáž rezerva nad 3:1 jako ve Dni.
 
-  --page: #15171b;
-  --panel-a: #2a2d33;
-  --panel-b: #212429;
-  --plocha-1: #2a2d33;
-  --plocha-2: #22252a;
-  --plocha-3: #1b1e22;
-  --plocha-4: #383d45;
-  --surf-a: #2e3238;
-  --surf-b: #24272d;
-  --well-a: #17191d;
-  --well-b: #21242a;
+     VLNA 15: DRÁHA JDE NA #1c2026 (0,0139). Karta se zesvětlila
+     (#3a3f48 az #2f343b), takže stará dráha #1a1d22 by proti jejímu
+     spodku měřila 1,26:1 a proti novému vršku 1,71:1; s #1c2026 je to
+     1,29:1 a 1,74:1, tedy dráha zůstane pod kartou i pod novou zemí
+     (proti #0f1114 1,17:1). Aktivní zoubek #90caf9 proti dráze 12,3:1. */
+  --sk-plocha-tmava: #1c2026;
+
+  --page: #0f1114;
+  --panel-a: #353a42;
+  --panel-b: #2b2f36;
+  --plocha-1: #353a42;
+  --plocha-2: #2b2f36;
+  --plocha-3: #22262c;
+  --plocha-4: #434952;
+  --surf-a: #383d45;
+  --surf-b: #2d323a;
+  --well-a: #14171c;
+  --well-b: #22262c;
   --rule-d: rgba(255, 255, 255, 0.14);
-  --material: #2a2d33;
+  --material: #353a42;
 
   /* TUŠ A AKCENT SE V NOCI VRACEJÍ K NOČNÍM HODNOTÁM. Blok pro Den výš
      sráží --ink-3 na 0.66 ČERNÉ a akcent na blue 800, protože tam se
@@ -6201,16 +6501,22 @@ body.plochy .lever::after { outline-color: var(--sk-hrana); }
    liší materiálem, ne jen stínem; ve skle to dělalo rozostření, které
    tu není. Dialog zůstává na --sk-plocha: je to předmět položený PŘES
    všechno, ne deska chromu, a má být z téhož plastu jako karta. */
+/* VLNA 15: BARVA POD PŘECHODEM JE BARVA DESKY, NE BÍLÁ. --panel-a je
+   ve Dni #ffffff, tedy táž barva jako karta; když se přechod
+   nevykreslil (tisk, forced-colors, snímek bez obrázků), byla lišta
+   bílá deska pod bílými kartami, poměr 1,00:1. Tokeny --sk-plat-barva
+   a --sk-plocha-barva jsou prostředky svých spádů, takže se ta chvíle
+   liší od plné podoby nanejvýš o 1,03:1. */
 body.plochy .material,
 body.plochy .dock,
 body.plochy .sheet.on {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plat-barva);
   background-image: var(--sk-plat);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 body.plochy .q-dialog {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -6485,6 +6791,144 @@ body.plochy .q-harmonika-telo > .vnitrek {
 body.plochy .list .row,
 body.plochy .list .item { box-shadow: none !important; }
 
+/* ============================================================
+   RODINA POVRCHŮ. Pět úrovní, pět receptů, žádný nový stín.
+
+   PROČ VZNIKLA. David, doslova: "část těch boxů není vizuálně
+   viditelná a něco je překrývá jako pozadí nebo nějaký border".
+   Sonda preview/_hloubka.js (kopie preview/_desky.js) obešla 8
+   obrazovek krát telefon 402 a stůl 1440 krát Den a Noc a u každé
+   desky změřila poměr jasu VYKRESLENÝCH bodů těsně uvnitř hrany proti
+   bodům těsně vně. Ze 76 desek jich mělo 34 poměr přesně 1,000
+   a 42 pod 1,10. Medián Dne 1,084, Noci 1,206.
+
+   PŘÍČINA NEBYLA VE STÍNU. Skupiny .stats, svg.kresba a .q-kolotoc
+   mají pozadí rgba(0, 0, 0, 0), tedy text a grafy leží přímo na zemi
+   a žádný povrch pod sebou nemají. Kdo přidá silnější stín, přidá
+   šmouhu kolem ničeho.
+
+   PĚT ÚROVNÍ, PROTOŽE SKEUOMORFISMUS ŽIJE Z TOHO, ŽE RŮZNÉ VĚCI JSOU
+   Z RŮZNÉHO MATERIÁLU A V RŮZNÉ VÝŠCE (Apple HIG, Materials: "a
+   material is a visual effect that creates a sense of depth, layering,
+   and hierarchy"). Jeden plát na všechno je plochý minimalismus
+   s fazetou, ne hmota.
+
+     ZEM      --sk-zem, --sk-zem-lesk. Nejnižší, se zrnem a vinětou.
+              Nemá stín, protože nemá do čeho padnout. Jas 0,714 (Den),
+              0,0055 (Noc). Strop jejího světla je 0,746 a 0,0135
+              a je to strop celé rodiny: nejsvětlejší bod zemi určuje,
+              jak tmavý smí být nejtmavší bod plátu, aby vyšlo 1,25.
+     PLÁT     --sk-plocha + --sk-1. Nesoucí deska: karta, papír,
+              skupina, seznam, statistika. Proti zemi 1,25 az 1,59
+              (Den), 1,51 az 1,79 (Noc).
+     LIST     --sk-list, BEZ STÍNU. Lehká plocha na plátu: řádek,
+              položka, buňka. Zvednutá o jeden bod světla nahoře a
+              jeden bod stínu dole, tedy 1,02 az 1,08 proti plátu.
+              Kdyby byla zvednutá víc, byla by to karta v kartě
+              (vkus V3, ECC frontend-design-direction).
+     STUDNA   --sk-studna + --sk-v. Zapuštěná plocha: graf, vstupní
+              pole, pás postupu. Vnitřní stín shora a světlá hrana
+              dole, tedy přesný opak plátu. Proti plátu 1,41 az 1,49
+              (Den), 1,37 az 1,60 (Noc).
+     KLÁVESA  --sk-klavesa + --sk-2, ve stisku --sk-s. Nejvýš: tlačítko,
+              pilulka, dlaždice. Vrchní lesk končí 16 bodů od hrany,
+              aby nesrazil kontrast nápisu.
+
+   ŽÁDNÝ NOVÝ RECEPT STÍNU. Všech pět úrovní se skládá ze šesti receptů,
+   které v žebříku už stojí (--sk-1 az --sk-4, --sk-v, --sk-s). Fazeta,
+   lesk a vlasová linka jsou VRSTVY UVNITŘ těch receptů, ne recepty
+   navíc; list se kreslí třemi přechody a stín nemá vůbec. Brána
+   preview/elevace.js hlásila před touhle prací "mimo žebřík: 1, strop
+   2" v obou skinech a hlásí totéž po ní.
+
+   JAK SE TŘÍDY POUŽÍVAJÍ. Jsou to POMOCNÉ třídy pro dráhy, které
+   nemají vlastní rodinu v etalonu (grafy, kokonut, obrazovky): kdo má
+   svoji rodinu, sází si tokeny sám, tak jako karta výš. Smlouva pro
+   ostatní dráhy je v hlášení téhle dráhy; stručně: cizí dráha nesmí
+   psát vlastní box-shadow, jen sáhnout po třídě nebo tokenu odsud.
+   ============================================================ */
+body.plochy .sk-plat {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* List nemá zaoblení ze žebříku napevno: sedí uvnitř plátu, takže mu
+   rádius dává vzorec soustředných rádiusů (vkus V2, vnější mínus
+   odsazení), a ten zná jen ten, kdo list sází. --r-s je výchozí, dá se
+   přepsat. */
+body.plochy .sk-list {
+  border-radius: var(--r-s);
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  box-shadow: none !important;
+}
+body.plochy .sk-studna {
+  border-radius: var(--r-m);
+  background-color: var(--sk-studna-barva);
+  background-image: var(--sk-studna);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .sk-klavesa {
+  border-radius: var(--r-m);
+  background-color: var(--sk-klavesa-barva);
+  background-image: var(--sk-klavesa);
+  box-shadow: var(--sk-2) !important;
+}
+/* Stisk je propadnutí DO plátu, ne oddálení od oka: vyměňuje se recept,
+   ne stupeň (viz komentář u --sk-s v žebříku výš). Výčet vlastností,
+   ne transition: all (vkus P3); box-shadow se nepřechází (vkus P2),
+   proto tu žádný přechod není a mění se skokem, tak jako u ostatních
+   kláves kůže. */
+body.plochy .sk-klavesa:is(:active, .je-stisk) {
+  background-image: var(--sk-ovladac-najeti);
+  box-shadow: var(--sk-s) !important;
+}
+
+/* ===== STATISTIKA DOSTÁVÁ PLÁT =====
+
+   NAMĚŘENO: osm z devatenácti nulových desek v každém skinu byla
+   .stats, tedy největší jednotlivá skupina nálezu. Pozadí
+   rgba(0, 0, 0, 0), stín none, poměr hrany 1,000 na Home, Runway,
+   Deadlines i Settings, na telefonu i na stole.
+
+   PROČ PLÁT A NE LIST. Trojice čísel na zemi je SKUPINA OBSAHU
+   s vlastní hranicí, tedy přesně to, na co má etalon plát (viz
+   odstavec PROČ SKUPINA V TOMHLE REŽIMU PLOCHU MÁ výš); list je
+   plocha uvnitř plátu a tady žádný plát nad ní není.
+
+   DVANÁCT DO STRAN, TÝŽ DŮVOD JAKO U ŘÁDKU SEZNAMU. .stats .stat má
+   padding 14px 0, tedy vodorovně nula, takže první číslice by seděla
+   na oblouku --r-l a četla se proti jeho lesku, ne proti klidné ploše
+   (tatáž vada, jakou check.js našel na .item, viz výš). Na 402 bodech
+   ubere odsazení z obsahové šířky 370 celkem 24 bodů; nejtěsnější
+   případ je Deadlines se čtyřmi sloupci, kde buňka klesá z 80,5 na
+   74,5 bodu, a číslice s bílým prostorem se do ní vejdou (změřeno
+   sondou, scrollWidth se nehnul).
+
+   PLOCHA V PLOŠE SE RUŠÍ, tak jako u seznamu. Statistika uvnitř karty,
+   papíru, seznamu, harmoniky nebo překlopné karty je součást TÉ desky;
+   druhý lisovaný kus na prvním je karta v kartě (vkus V3). Bok
+   (.deska-bok) ve výčtu schválně NENÍ: je to dráha rozvržení bez
+   vlastní plochy, takže statistika v něm je první deska, ne druhá. */
+body.plochy .stats {
+  border-radius: var(--r-l);
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+  .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
+  .q-dialog, .sheet, .material, .hp-cesta) .stats {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+  padding-left: 0;
+  padding-right: 0;
+}
+
 /* ===== DLAŽDICE ROZCESTNÍKU NA HOME =====
 
    .hp-cesta si kreslí obrazovka sama (screens/36-prehled.html) a je to
@@ -6567,7 +7011,7 @@ body.plochy .stats .stat .lbl { text-shadow: none !important; }
    Tady se srovnává na --panel-a, tedy #ffffff a #2a2d33 (2,1:1 proti
    noční zemi), a to je táž barva, jakou přechod má uprostřed. */
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
-  background-color: var(--panel-a);
+  background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
 }
 
