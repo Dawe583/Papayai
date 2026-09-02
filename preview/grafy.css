@@ -565,6 +565,17 @@
      později a token na :root vyhrál. */
   --kolac-prstenec: 96px;
   --kolac-prstenec-tah: 12px;
+  /* STROP PRŮMĚRU, 2. září, opravář dráhy kresby. Prstenec se od
+     tohohle kola bere z dráhy (kresba.js prstenec, kresby.js
+     prstence), protože 96 bodů v dráze 346 nechávalo 250 bodů prázdné
+     země a v dráze 733 na Boardu 613 bodů, tedy 84 procent dráhy.
+     Strop je tam proto, aby stůl nedostal ZVĚTŠENOU součástku
+     (docs/03-design.md): 168 vyjde stejně na 402 i na 1440, je to
+     168 bodů čtverec v dráze 370 i 733 a díra prstence měří 144,
+     tedy o 66 bodů víc, než potřebuje nejdelší popisek "languages"
+     (78 bodů). Sto šedesát osm je taky přesně sedm mřížkových kroků
+     po 24. */
+  --kolac-max: 168px;
 
   /* Vodicí linka. Tišší než rytina --rule-d, protože rytina dělí
      materiál a tahle jenom drží rytmus stupnice: čte se koutkem oka,
@@ -646,7 +657,11 @@
 .graf-bublina b[hidden] { display: none; }
 .graf-bublina .hodnoty {
   display: block;
-  font-size: 13px;
+  /* 14, ne 13: stupnice doktríny je 60/48/24/20/16/14/12 a třináctka
+     na ní neleží (docs/03-design.md). Naměřeno na Kase 402: bublina
+     122 na 46 bodů při 13 bodech písma, 124 na 48 při 14, tedy o dva
+     body širší a pořád hluboko pod stropem max-width 220. */
+  font-size: var(--t5);
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
@@ -968,7 +983,24 @@
   fill: none;
   stroke-linecap: butt;
 }
-.kresba .d0 { stroke: var(--ink); }
+/* PRVNÍ DÍL NESE AKCENT, 2. září, opravář dráhy kresby.
+
+   Do tohohle kola vedl žebřík od --ink (0,87 tuše), takže prstenec byl
+   ve Dni téměř černý kruh a v Noci téměř bílý, tedy nejtmavší,
+   respektive nejsvětlejší předmět kůže. Naměřeno: díl na Kase, GitHubu,
+   Boardu i Slibech stroke rgba(0, 0, 0, 0.87) při tahu 12 bodů, a na
+   Kase je ten jediný díl (To invoice, 100 %) celá informace kresby.
+   Vkus S2 zakazuje čistou černou a bílou jako velkou plochu a vkus S3
+   žádá jediný akcent na tom, co nese význam; nálezy N10 a N13 měří
+   totéž ze dvou stran.
+
+   Barevná paleta řad se tím NEZAVÁDÍ: akcent je pořád jeden
+   (--graf-rada-akcent, ve Dni Surface #1565c0) a ostatní díly zůstávají
+   žebříkem tuše, jen bez toho nejtmavšího stupně. Kontrast akcentu
+   proti bílému vršku karty 5,90:1, proti spodku #eff1f5 5,42:1, proti
+   zemi #e4e7ec 5,07:1, tedy nad 3:1, které WCAG 1.4.11 žádá po kresbě
+   dat; --ink-2 (0,7) dá proti zemi 7,7:1 a --ink-3 (0,6) 5,4:1. */
+.kresba .d0 { stroke: var(--graf-rada-akcent); }
 .kresba .d1 { stroke: var(--ink-2); }
 .kresba .d2 { stroke: var(--ink-3); }
 .kresba .d3 { stroke: var(--plocha-3); }
@@ -1037,6 +1069,9 @@
   background: var(--ink);
   flex: none;
 }
+/* Vzorek prvního dílu jde s prstencem: legenda, která ukazuje jinou
+   barvu než tah, který popisuje, je horší než žádná legenda. */
+.graf-legenda .d0.vzorek { background: var(--graf-rada-akcent); }
 .graf-legenda .r1.vzorek, .graf-legenda .d1.vzorek { background: var(--ink-2); }
 .graf-legenda .d2.vzorek { background: var(--ink-3); }
 .graf-legenda .d3.vzorek { background: var(--plocha-3); }
@@ -1046,7 +1081,15 @@
   font-style: normal;
   white-space: nowrap;
   font-size: var(--t6);
-  line-height: 1.45;
+  /* PROKLAD 1,35, NE 1,45, 2. září, opravář dráhy kresby. Stavitel
+     obr-zakazky naměřil na Boardu 1920 osm prokladů proti pěti
+     uloženým a doktrína drží strop na šesti prokladech na obrazovku
+     (docs/03-design.md). Jeden z těch tří navíc přinesla tahle
+     legenda: 1,45 se v Boardu jinde nevyskytuje, kdežto 1,35 už na
+     obrazovce je (bublina, popisky kresby), takže se počet prokladů
+     sníží o jeden a řádek legendy se zkrátí z 17,4 na 16,2 bodu,
+     tedy o 1,2 bodu na kus (nález O17). */
+  line-height: 1.35;
   color: var(--ink-3);
 }
 .graf-legenda .hodnota { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1455,7 +1498,15 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    bklit composed-chart.tsx, series-bar.tsx
    ============================================================ */
 .kresba.slozena .sloupec { fill: var(--graf-rada-1); }
-.kresba.slozena .vypln.odtok { fill: var(--graf-rada-1); opacity: 0.06; }
+/* KRYTÍ PŘES fill-opacity, NE opacity, 2. září, opravář dráhy kresby.
+   .kresba .vypln nese animation graf-plocha-vystoupa ... both a ta
+   končí na opacity: 1, takže obyčejnou deklaraci opacity: 0.06
+   přebíjela. Naměřeno stavitelem obr-penize na Kase roku 402: odtok
+   46 984 Kč proti stropu 50 000 vyplnil 94 procent kresby plnou tuší
+   a sloupce příjmu v ní zmizely (nález O9). fill-opacity se animace
+   nedotýká, takže se 0,06 násobí s doběhlou jedničkou a plocha měří
+   po náběhu 0,06, jak má. */
+.kresba.slozena .vypln.odtok { fill: var(--graf-rada-1); fill-opacity: 0.06; }
 .kresba.slozena .cara.prumer { stroke: var(--graf-rada-3); stroke-width: 1.5; fill: none; }
 .kresba.slozena .sloupec {
   transform-box: fill-box;
@@ -1471,14 +1522,24 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    TRYCHTÝŘ (kresby.js trychtyr)
    bklit funnel-chart.tsx (hSegmentPath, FunnelRing)
 
-   Tři haló vrstvy s krytím 0,18 / 0,5 / 0,83 dají dohromady 0,16
-   tuše na bílé, tedy 1,3:1: je to TVAR, ne text. Číslo a procento
-   proto stojí mimo haló plnou tuší (--ink na papíru 15,9:1).
+   Tři haló vrstvy nad sebou dávají po opravě níž 0,76 tuše: je to
+   TVAR, ne text. Číslo a procento proto stojí mimo haló plnou tuší
+   (--ink na papíru 15,9:1).
    ============================================================ */
+/* TŘI HALÓ VRSTVY SE SKLÁDAJÍ, 2. září, opravář dráhy kresby.
+   Krytí 0,18, 0,5 a 0,83 nad sebou dá 1 minus 0,82 krát 0,5 krát 0,17
+   = 0,93, tedy skoro plnou tuš. Naměřeno stavitelem obr-penize na
+   Runwayi 402 při dvou fázích (Proposal 48 000 a Committed 42 000,
+   poměr 0,875, takže se segment ani nezužuje): dva černé obdélníky
+   120 na 96 bodů vedle sebe (nález O13). Vnější vrstva zůstává na
+   0,18, prostřední jde z 0,5 na 0,3 a vnitřní z 0,83 na 0,58, takže
+   složené krytí je 1 minus 0,82 krát 0,7 krát 0,42 = 0,76: trychtýř
+   se pořád čte jako tvar se třemi stupni hloubky, ale největší plocha
+   obrazovky přestala být plná tuš (vkus S2). */
 .kresba.trychtyr .halo { fill: var(--graf-rada-1); }
 .kresba.trychtyr .h0 { opacity: 0.18; }
-.kresba.trychtyr .h1 { opacity: 0.5; }
-.kresba.trychtyr .h2 { opacity: 0.83; }
+.kresba.trychtyr .h1 { opacity: 0.3; }
+.kresba.trychtyr .h2 { opacity: 0.58; }
 .kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
 .kresba.trychtyr .hodnota {
   fill: var(--ink);
@@ -2173,9 +2234,50 @@ body.plochy .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
 /* Pilulka data je štítek nad kresbou: v Surface první stupeň, aby
    se od desky oddělila hranou a ne jen barvou. */
 body.plochy .graf-pilulka { box-shadow: var(--sk-1) !important; }
+/* BUBLINA V SURFACE SPLÝVALA S KARTOU, 2. září, opravář dráhy kresby.
+   Naměřeno na Kase 402 v kůži plochy: box-shadow bubliny computed
+   "none", protože pravidlo .plochy * { box-shadow: none !important }
+   v pohyb.css sebralo i --e-8 ze skla, a bublina 122 na 46 bodů tak
+   ležela na bílé kartě bez jediné hrany (nález N12). Recept je
+   --sk-3, tedy TÝŽ stupeň žebříku, jaký v Surface nese plovoucí
+   chrome (nabídka, plachta), a nese vlasovou linku
+   inset 0 0 0 1px, jak žebřík žádá; nový recept mimo žebřík by přibyl
+   do počtu, který hlídá projdi.js. Váha selektoru je 0,2,1, tedy nad
+   .plochy *, a proto tu musí stát !important. */
+body.plochy .graf-bublina { box-shadow: var(--sk-3) !important; }
 /* Kresba dat v Surface nikdy nemá vrženou tuš pod písmem: dvě čtení
    téhož čísla, jedno z písma a jedno ze stínu, a to druhé lže. */
 body.plochy .kresba text { text-shadow: none !important; }
+
+/* HRANICE ZOUBKU A DRÁHY V SURFACE, 2. září, opravář dráhy kresby
+   (návrh O1 od stavitele rám, čísla jsou jeho).
+
+   Prázdný zoubek budíku a dráha prstence leží na vrypu
+   --sk-plocha-tmava (#dfe3e9). Výplň sama hranici 3:1 (WCAG 1.4.11
+   pro kresbu stavu) nese: token měří 1,29:1 proti bílému vršku karty
+   a 1,14:1 proti spodku #eff1f5, a token o 3:1 by byl #a0a7b3, tedy
+   tmavší než potlačená tuš, takže by prázdný zoubek vypadal jako
+   plný. Hranici proto nese vlasová linka --sk-hrana (0,5 břidlice)
+   kreslená NA dráze: nad #dfe3e9 dává rgb(120, 126, 136), tedy
+   4,11:1 proti bílému vršku karty, 3,63:1 proti spodku a 3,19:1
+   proti dráze samé; v Noci 3,13, 4,08 a 4,43:1. Dosavadní --rule-d
+   (0,12 tuše) měří na téže dráze jen 1,63:1 a 1,45:1, tedy pod
+   laťkou. Totéž stojí napsané u tokenu v etalon.css. */
+body.plochy .kresba.budik .drazka,
+body.plochy .kresba.budik .zoubek,
+body.plochy .kresba.prstence .drazka {
+  stroke: var(--sk-hrana);
+}
+
+/* PŘEKROČENÝ LIMIT NA BUDÍKU (nález O16 od stavitele obr-penize).
+   kresliDPH v 20-penize.js sází třídu pozor na HOSTITELE kresby,
+   protože barvu do vlny 15 nesl pásek sám; od vlny 15 je hostitel
+   obal a barvu nese svg uvnitř, takže třída nebarvila nic. Nad
+   limitem se to poznalo jen ze středu budíku a z věty pod ním.
+   Aktivní zoubek jde proto na --pozor: proti dráze #dfe3e9 měří
+   5,43:1, tedy nad 3:1, které kresba stavu potřebuje. */
+.q-budik-host.pozor .kresba.budik .zoubek.je,
+.pozor > .kresba.budik .zoubek.je { fill: var(--pozor); }
 
 /* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE

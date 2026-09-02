@@ -2491,6 +2491,50 @@ window.Etalon = window.Etalon || {};
   }
 
   /**
+   * POPISEK VE STŘEDU PRSTENCE SE MUSÍ VEJÍT DO DÍRY, 2. září,
+   * opravář dráhy kresby.
+   *
+   * Naměřeno kritikem: GitHub, popisek "languages" 78 bodů proti díře
+   * 96 minus dvakrát 12 = 72, tedy 3 body přes tah na každé straně;
+   * Board, popisek "average" 59 proti vnitřní díře 48. Konce písmen
+   * pak leží na tahu prstence a nedají se přečíst. Průměr prstence
+   * se od tohohle kola bere z dráhy (výš), takže díra měří 144 a
+   * obojí se vejde; tohle je pojistka pro dráhy, kde se nevejde.
+   *
+   * Zmenšit písmo nejde: doktrína drží dno stupnice na 12 bodech
+   * (docs/03-design.md) a devítka byla přesně ta vada, kterou tohle
+   * kolo jinde odstraňovalo. Ubírají se proto PRVKY, ne body, jak to
+   * doktrína u kresby žádá: nejdřív se zkusí první slovo (languages
+   * zůstane languages, "average load" se zkrátí na "average"), a když
+   * se ani to nevejde, popisek odejde a jeho text zůstane v aria-label
+   * kresby, v legendě a v bublině. Popisek, který se nedá přečíst,
+   * není popisek.
+   *
+   * Měří se getComputedTextLength, tedy skutečná délka i s prostrkáním
+   * 0,08 em, které --stred-popis nese; odhad z počtu znaků by u téhož
+   * textu vyšel o 8 bodů kratší.
+   */
+  function usadPopisStredu(svg, sirkaDiry) {
+    if (!svg || !svg.isConnected) return;
+    var pod = svg.querySelector('.stred-popis');
+    if (!pod) return;
+    var maxi = sirkaDiry - 8;
+    if (!(maxi > 0)) { pod.remove(); return; }
+    function delka() {
+      try { return pod.getComputedTextLength(); } catch (chyba) { return 0; }
+    }
+    var d = delka();
+    if (!d || d <= maxi) return;
+    var prvni = String(pod.textContent || '').split(/\s+/)[0] || '';
+    if (prvni && prvni !== pod.textContent) {
+      pod.textContent = prvni;
+      d = delka();
+      if (!d || d <= maxi) return;
+    }
+    pod.remove();
+  }
+
+  /**
    * PRSTENEC pro podíly.
    *
    * Kreslí se jedním kruhem na díl a stroke-dasharray, ne oblouky:
@@ -2521,7 +2565,23 @@ window.Etalon = window.Etalon || {};
       var v = parseFloat(st.getPropertyValue(jmeno));
       return isFinite(v) && v > 0 ? v : zaloha;
     }
-    var velikost = o.velikost > 0 ? o.velikost : t('--kolac-prstenec', 96);
+    /* PRŮMĚR Z DRÁHY, SE STROPEM, 2. září, opravář dráhy kresby.
+       Kritik telefonu i stolu naměřili prstenec 96 bodů v dráze 346
+       (Kasa, 250 bodů prázdna) a 355 (GitHub, 259 prázdna); díra
+       prstence pak měří 96 minus dvakrát 12 = 72 bodů a popisek
+       "languages" v ní 78, tedy tři body přes tah na každé straně
+       (nález N8). Průměr se proto bere z dráhy, ale se STROPEM
+       --kolac-max 168: bez stropu by kruh v dráze 733 na stole byl
+       zvětšená součástka, a to doktrína zakazuje výslovně
+       (docs/03-design.md, "na stole je víc sloupců, nikdy zvětšené
+       součástky"). Se stropem vyjde 168 na 402 i na 1440 stejně,
+       díra měří 144 a popisek se do ní vejde s rezervou 66 bodů.
+       Kdo pošle o.velikost, dostane ji na bod přesně; úzká dráha pod
+       160 body propadne na token 96, jak propadala. */
+    var lano = (window.Etalon.kresby && window.Etalon.kresby.sirkaDrahy)
+      ? window.Etalon.kresby.sirkaDrahy(host) : 0;
+    var velikost = o.velikost > 0 ? o.velikost
+      : Math.min(lano || t('--kolac-prstenec', 96), t('--kolac-max', 168));
     var tah = o.tah > 0 ? o.tah : t('--kolac-prstenec-tah', 12);
     var polomer = (velikost - tah) / 2;
     var obvod = 2 * Math.PI * polomer;
@@ -2595,6 +2655,7 @@ window.Etalon = window.Etalon || {};
       }
     }
     host.appendChild(s);
+    usadPopisStredu(s, velikost - 2 * tah);
 
     // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
     // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
@@ -2850,6 +2911,9 @@ window.Etalon = window.Etalon || {};
     schovej: schovej,
     // Volá 05-graf.js z osad() při každém překreslení cizího pásu.
     osaz: osaz,
+    // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
+    // uprostřed a tentýž problém s dírou.
+    usadPopisStredu: usadPopisStredu,
     // Kresba pěti typů, které appka neměla.
     cara: cara,
     plocha: plocha,

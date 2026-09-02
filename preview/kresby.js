@@ -143,6 +143,54 @@
    * nad odpojeným prvkem vrací prázdno a kresba se staví i mimo
    * dokument (vzorník ji vkládá až po sestavení).
    */
+  /**
+   * ŠÍŘKA DRÁHY, 2. září, opravář dráhy kresby.
+   *
+   * Kritik telefonu i kritik stolu naměřili totéž: pásová kresba se
+   * kreslí napevno 240 bodů a vedle ní zůstává prázdná země. Na 402
+   * je trychtýř Zakázek 240 v dráze 370 (130 bodů prázdna), rozptyl
+   * Klientů 240 z 370, teploměr Klienta 240 z 370; na 1440 je
+   * trychtýř Výhledu 240 v dráze 733, tedy 493 bodů prázdna, 67 %
+   * dráhy. Jediná kresba, která dráhu vyplní, je čára Výhledu, a ta
+   * to umí jen proto, že jí modul šířku pošle.
+   *
+   * PROČ TO NEODPORUJE BODU 1 HLAVIČKY. Bod 1 zakazuje MĚNIT rozměr
+   * kresby za zády volajícího a hlídá, aby se stůl nelišil od
+   * telefonu. Tahle funkce stojí až na místě ZÁLOHY: pořadí zdrojů
+   * v rozmer() zůstává volby z modulu, data-sirka hostitele, teprve
+   * pak tohle a nakonec token. Kdo šířku pošle, dostane ji na bod
+   * přesně, a shoda.js měří sloupce jen v .bars a [data-p=sloupce],
+   * kam žádná z těchhle kreseb nesahá (jde do vlastního svg, bod 2).
+   *
+   * KRUHOVÉ KRESBY SEM NEPATŘÍ. Prstenec, prstence, slunce, pavučina
+   * a oblouk budíku si drží průměr z tokenu: kruh roztažený na dráhu
+   * 733 by byl zvětšená součástka, a to doktrína zakazuje výslovně
+   * (docs/03-design.md, "na stole je víc sloupců, nikdy zvětšené
+   * součástky").
+   *
+   * Odpojený hostitel vrací nulu (vzorník staví kresbu dřív, než ji
+   * vloží), a to je správně: nula propadne na token, jak propadala.
+   */
+  function sirkaDrahy(host) {
+    if (!host || !host.isConnected) return 0;
+    var w = 0;
+    try { w = host.clientWidth || 0; } catch (chyba) { return 0; }
+    if (!(w > 0)) return 0;
+    var st = null;
+    try { st = getComputedStyle(host); } catch (chyba) { st = null; }
+    if (st) {
+      var vl = parseFloat(st.paddingLeft) || 0;
+      var vp = parseFloat(st.paddingRight) || 0;
+      w = w - vl - vp;
+    }
+    /* Zaokrouhlení na CELÝ BOD. Dráha bývá zlomková (346,5 na 402
+       v boku Kasy) a viewBox se zlomkem by rozházel jednotku, ve
+       které kresba počítá; shoda.js navíc měří sloupec a buňku na
+       celý bod. Dolní mez 160 je tam proto, aby úzká dráha (vzorník
+       ve dvou sloupcích) kresbu nezmáčkla pod čitelnost. */
+    return w >= 160 ? Math.round(w) : 0;
+  }
+
   function rozmer(host, o, sirkaZ, vyskaZ) {
     var st = null;
     try { st = getComputedStyle(host); } catch (chyba) { st = null; }
@@ -371,7 +419,7 @@
     pripravHosta(host, 'slozena');
     if (!g || !mesice.length) { prazdno(host, volby.prazdno); return null; }
 
-    var r = rozmer(host, volby, 0, 0);
+    var r = rozmer(host, volby, sirkaDrahy(host), 0);
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
     var n = mesice.length;
     // Krok drží token --graf-krok-max 20 bodů, ne šířka obalu: sloupec
@@ -512,7 +560,7 @@
       prazdno(host, volby.prazdno); return null;
     }
 
-    var r = rozmer(host, volby, 240, 96);
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96);
     var n = faze.length;
     var mezera = 4;
     var segW = (r.sirka - (n - 1) * mezera) / n;
@@ -621,7 +669,7 @@
     var s, r;
 
     if (tvar === 'linearni') {
-      r = rozmer(host, volby, 240, 24);
+      r = rozmer(host, volby, sirkaDrahy(host) || 240, 24);
       s = svgZaklad('budik linearni', r.sirka, r.vyska, volby.popis);
       var drazka = tvor('rect', 'drazka');
       atr(drazka, { x: 0, y: 0, width: des(r.sirka), height: des(r.vyska), rx: des(r.vyska / 2) });
@@ -1089,7 +1137,13 @@
       }]);
     }
 
-    var r = rozmer(host, volby, 96, 96);
+    /* Průměr z dráhy se stropem 168, stejně jako prstenec v kresba.js
+       (tamtéž je i důvod a čísla): kritik naměřil prstence 120 bodů
+       v dráze 733 na Boardu, tedy 613 bodů prázdna, 84 procent dráhy.
+       Se stropem vyjde 168 na 402 i na 1440 stejně, vnitřní díra
+       roste z 48 na 96 bodů a popisek "average" (59) se do ní vejde. */
+    var lano = Math.min(sirkaDrahy(host) || 96, 168);
+    var r = rozmer(host, volby, lano, lano);
     var sx = r.sirka / 2, sy = r.vyska / 2;
     var vnejsi = Math.min(sx, sy) - 8, vnitrni = Math.min(sx, sy) - 32;
     var n = rady.length;
@@ -1150,6 +1204,14 @@
       pod.textContent = data.stredPopis;
       s.appendChild(pod);
     }
+    // Popisek se musí vejít do díry, jinak leží na tahu; měří a
+    // zkracuje kresba.js (usadPopisStredu, důvod a čísla tam).
+    var kk = K();
+    if (kk && kk.usadPopisStredu) {
+      // Až po vložení do dokumentu: getComputedTextLength nad
+      // odpojeným svg vrací nulu a popisek by se nikdy nezkrátil.
+      setTimeout(function () { kk.usadPopisStredu(s, 2 * vnitrni - tah); }, 0);
+    }
 
     // Střed čte najetý prstenec (bklit ring-center.tsx). Háček volá
     // kresba.js z ukazBublinu i ze zvyrazni, takže myš, dotyk
@@ -1198,7 +1260,7 @@
     pripravHosta(host, 'tok');
     if (!uzly.length || !stuhy.length) { prazdno(host, volby.prazdno); return null; }
 
-    var r = rozmer(host, volby, 240, 160);
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 160);
     var sirkaUzlu = 16, mezeraUzlu = 12;
     var s = svgZaklad('tok', r.sirka, r.vyska, volby.popis);
 
@@ -1361,7 +1423,7 @@
     if (!body.length) { prazdno(host, volby.prazdno); return null; }
 
     var g = G();
-    var r = rozmer(host, volby, 240, 96);
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96);
     var okrajY = (volby.osaY === false) ? 8 : 28;
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
     var minX = Math.min.apply(null, body.map(function (b) { return b.x; }));
@@ -1565,7 +1627,7 @@
     host.textContent = '';
     host.classList.add('q-kostra', 'graf');
     host.setAttribute('data-kostra-graf', tvar);
-    var r = rozmer(host, volby, 240, 74);
+    var r = rozmer(host, volby, sirkaDrahy(host) || 240, 74);
     var s = svgZaklad('kostra', r.sirka, r.vyska, 'Loading');
     s.setAttribute('aria-hidden', 'true');
 
@@ -1705,6 +1767,10 @@
     okno: okno,
     kostraGrafu: kostraGrafu,
     hotovo: hotovo,
+    /* Šířka dráhy se vystavuje proto, aby ji nemusel mít podruhé
+       kresba.js: prstenec tam počítá průměr z téhož čísla a dvě kopie
+       téhle funkce by se rozešly hned, jak jedna dostane výjimku. */
+    sirkaDrahy: sirkaDrahy,
     // Prázdný stav se vystavuje taky: modul, který si sáhne pro K2,
     // nemusí sahat ještě pro K jenom kvůli jedné větě.
     prazdno: prazdno

@@ -137,6 +137,18 @@ window.Etalon = window.Etalon || {};
       if (typeof v.mezDole === 'number' && isFinite(v.mezDole) && v.mezDole < dno) {
         dno = -hezky(-v.mezDole);
       }
+      /* STROP MUSÍ UNÉST DNO, 2. září, opravář dráhy kresby.
+         Když je celá bilance pod nulou, percentil 0,95 vyjde nula,
+         hezky(0) vrátí nulu a strop spadne na náhradní jedničku,
+         zatímco dno se počítá z nejhlubší záporné hodnoty. osa()
+         pak jede krokem 0,25 od ceil(dno / krok), takže dvojice
+         (strop 1, dno minus 50 000) dala NAMĚŘENO 200 005 dílků
+         a 200 005 uzlů v svg: jdi('vyhled') se nevrátil ani za
+         40 vteřin (nález stavitele obr-penize, O8). Se srovnáním
+         stropu na hezky(-dno) je táž dvojice (50 000, minus 50 000)
+         a dílků je 9. Stará větev bez bilance se nemění, protože
+         dno je tam vždycky nula a Math.max nic neposune. */
+      if (dno < 0) strop = Math.max(strop, hezky(-dno));
     }
     return { strop: strop, dno: dno, useknuto: useknuto };
   }
