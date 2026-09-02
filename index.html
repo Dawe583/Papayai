@@ -482,7 +482,7 @@ font-size: var(--t4);
   -webkit-font-smoothing: antialiased;
 -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition: background 0.4s var(--ease), color 0.4s var(--ease);
+transition: background var(--t-ovladac, 0.25s) var(--ease), color var(--t-ovladac, 0.25s) var(--ease);
 }
 input, textarea, select {
   accent-color: var(--ink);
@@ -2435,18 +2435,11 @@ body.plochy :is(.list, .q-seznam, .q-karta) .q-chip:not(.akcent, .uspech, .varov
   outline-offset: -1px;
 }
 body.plochy .list .row > .k { min-width: 6ch; }
-body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; }
+body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; text-wrap: pretty; }
 body.plochy .s-report .papir {
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
-}
-@media (min-width: 900px) {
-  body.plochy .s-report .papir {
-    flex: none;
-    max-height: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+  flex: none;
+  max-height: none;
+  overflow-y: visible;
 }
 body.plochy .mods .q-polozka .znak { border-radius: var(--r-s); }
 body.plochy .list.tight > .row[data-go] { min-height: 40px; }
@@ -2464,6 +2457,19 @@ body.plochy .plocha textarea.psaci:focus-visible {
 body.plochy .plocha .pill.solid {
   background-color: var(--akcent);
   color: var(--akcent-tuz);
+}
+body.plochy .s-data .q-tabulka {
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+  border-radius: var(--r-l);
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-data .q-tabulka :is(th, td) {
+  padding-left: 12px;
+  padding-right: 12px;
 }
 :root {
 --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);

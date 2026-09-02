@@ -1761,7 +1761,23 @@ body {
      tohle vypíná jen samovolné zvětšování, ne volbu člověka. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition: background 0.4s var(--ease), color 0.4s var(--ease);
+  /* 2. ZÁŘÍ, OPRAVÁŘ: 0,25 s (--t-ovladac) MÍSTO 0,4 s. Čtyři desetiny
+     nebyly na žádné ze sedmi dob doktríny (150/200/250/300/375/225/195)
+     a byly to jediné přelití země při přepnutí kůže, které přežilo
+     čekání brány. preview/check.js přepne třídu na body, počká 350 ms,
+     schová text a po dalších 200 ms fotí řádky; v galerii s kůží
+     plochy trvá přepočet stylů po přepnutí (pravidla ".plochy *"
+     nad tisíci prvky) kolem 100 ms, takže přelití 0,4 s končilo až
+     kolem 500 ms po přepnutí a první vyfocené řádky ležely na zemi,
+     která ještě tmavla nebo světlala. Změřeno sondou getAnimations
+     v galerii: 350 ms po přepnutí na skin-den plochy běžel na body
+     přechod background-color i color, ve skle už ne; dva běhy check.js
+     z 1. září hlásily 61 a 26 políček pod laťkou jen v kůži plochy a
+     jen ve stavu klid (první stav po přepnutí), s poměry rostoucími
+     v pořadí měření (2,95, 3,08, 3,45), tedy zem pod textem světlala
+     během focení; třetí běh na témže sestavení hlásil 0. S 250 ms
+     přelití končí do 350 ms i s přepočtem a brána fotí klidnou zem. */
+  transition: background var(--t-ovladac, 0.25s) var(--ease), color var(--t-ovladac, 0.25s) var(--ease);
 }
 
 /* ===== Systémové barvy, které si appka nevyžádala =====
@@ -7026,27 +7042,26 @@ body.plochy :is(.list, .q-seznam, .q-karta) .q-chip:not(.akcent, .uspech, .varov
    široký na dva řádky (No / te), .v 208 z 267. Klíč dostává nejmenší
    šířku šesti znaků a hodnota se smí zkrátit (má výpustku). */
 body.plochy .list .row > .k { min-width: 6ch; }
-body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; }
+/* Hodnota se smí zalomit, ale bez osamělé výpustky na druhém řádku:
+   po první opravě měřil Note 1920 .k 54 a .v 205 x 41 se samotným
+   znakem výpustky na druhém řádku; pretty ho přitáhne k předchozímu
+   slovu (vkus T2, taste-skill 4.5). */
+body.plochy .list .row > .v { min-width: 0; flex-shrink: 1; text-wrap: pretty; }
 
-/* PAPÍR REPORTU PŘIZNÁVÁ ROLOVÁNÍ (nález 20 střední a 2 nízký).
-   Papír je vnořená rolovací schránka a poslední viditelný řádek
-   byl useknutý uprostřed písmen (sonda 402: clientHeight 184,
-   scrollHeight 224; 1440: 184 proti 204), což čte jako chyba sazby.
-   Na telefonu se řádek nechá dojet do průhledna maskou přes
-   posledních 24 bodů (jeden řádek a kus), takže je vidět, že text
-   pokračuje; na stole je pod papírem 400 bodů volné desky, tam
-   papír vyroste na obsah. */
+/* PAPÍR REPORTU ROSTE S TEXTEM (nález 20 střední a 2 nízký). Papír
+   byl vnořená rolovací schránka s pevnou výškou a poslední viditelný
+   řádek byl useknutý uprostřed písmen bez výpustky (sonda 402:
+   clientHeight 184, scrollHeight 224; 1440: 184 proti 204, a pod ním
+   400 bodů volné desky), což čte jako chyba sazby, ne jako rolování.
+   Papír bere výšku z obsahu a roluje deska, která roluje stejně
+   (projdi.js: report +274 na 402). Maska do průhledna se zkoušela
+   a neprošla: projdi.js měří hranici papíru na pixelech a spodní
+   hrana pod maskou dala 1,24:1 proti laťce 3:1. Osm řádků pro malý
+   telefon (min-height z 30-report.html) zůstává. */
 body.plochy .s-report .papir {
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
-}
-@media (min-width: 900px) {
-  body.plochy .s-report .papir {
-    flex: none;
-    max-height: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+  flex: none;
+  max-height: none;
+  overflow-y: visible;
 }
 
 /* ZNAČKA MODULU V ZÁMKU RÁDIUSŮ (nález 3, nízký; vkus V1, V2).
@@ -7085,4 +7100,27 @@ body.plochy .plocha textarea.psaci:focus-visible {
 body.plochy .plocha .pill.solid {
   background-color: var(--akcent);
   color: var(--akcent-tuz);
+}
+
+/* TABULKA ZDROJŮ NA DATECH JE PLOCHA (nález 13, nízký). 22-data.html
+   táhne .q-tabulka záporným okrajem --pad-x k hranám desky (ve skle
+   správně: linky řádků mají končit tam, kde končí rytá čára); v kůži
+   je to jediná skupina řádků bez materiálu a na stole přesahuje
+   sloupec boku o 24 bodů na obě strany (sonda 1440: tabulka x 1037
+   až 1408, bok 1061 až 1383; po srovnání boku na hranu sloupce 1021
+   až 1423 proti 1045 až 1399). Bere touž plochu jako seznam a buňky
+   dvanáct bodů dovnitř jako řádek (DVANÁCT, NE ŠESTNÁCT). Váha 0,3,1
+   nad 0,2,1 obrazovky, jejíž <style> je ve skladbě později. */
+body.plochy .s-data .q-tabulka {
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+  border-radius: var(--r-l);
+  background-color: var(--panel-a);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-data .q-tabulka :is(th, td) {
+  padding-left: 12px;
+  padding-right: 12px;
 }

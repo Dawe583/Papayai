@@ -1751,7 +1751,18 @@ async function prazdnaAppka(b) {
     ['.s-kasa .gauge.sklo', 'sklenice'],
     ['.lever', 'drážka páčky'],
     ['.lever.skinPrepinac .kotouc', 'kotouč páčky skinu'],
-    ['.volic', 'drážka voliče'],
+    // Volič na Slibech (.volic.karty, screens/20-sliby.html) není
+    // drážka: fragment mu schová jezdec (display none) a ze dvou
+    // segmentů dělá dvě karty pod sebou, takže obal je průhledný
+    // držák a hranici i polohu nesou karty (v kůži plochy karta
+    // --sk-1 a aktivní vryp --sk-v, etalon.css oddíl OPRAVÁŘ). Do
+    // 2. září se obal měřil jako drážka a prošel jen díky obrysu 1 bod
+    // z pohyb.css, který kolem dvou karet 370 x 69 kreslil oválnou
+    // závorku přes celou šířku (nález kritika 1, vysoký); po jejím
+    // sundání změřil 2,05:1 na 358 x 155 průhledného obalu. Měří se
+    // proto jen volič, který drážkou je; jezdec zůstává, na Slibech
+    // ho není co měřit (0 x 0).
+    ['.volic:not(.karty)', 'drážka voliče'],
     ['.volic .jezdec', 'jezdec voliče'],
     ['.datum', 'drážka data'],
     ['.s-report .papir', 'papír reportu'],
