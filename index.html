@@ -6161,6 +6161,137 @@ animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 .presouva { will-change: transform; }
+.q-slovo { display: inline-block; }
+.q-slova .q-slovo {
+  animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+.prazdno .q-slova .q-slovo,
+.prazdno.q-slova .q-slovo { animation-name: prazdno-dosedlo; }
+body.plochy .q-slova .q-slovo {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
+.q-stehovani {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 8px;
+  will-change: transform;
+}
+body.plochy .q-stehovani {
+  background: var(--sk-plocha);
+  box-shadow: var(--sk-2) !important;
+}
+.stehuje-se { opacity: 0; }
+.prejezdovy { touch-action: pan-y; }
+.row.prejizdi,
+.q-polozka.prejizdi {
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+}
+.prejizdi::after {
+  content: attr(data-popis-prava);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--dotek);
+  color: var(--ink);
+  font-size: var(--t6, 12px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: var(--prejezd, 0);
+  pointer-events: none;
+}
+.prejizdi[data-strana="leva"]::after {
+  content: attr(data-popis-leva);
+  right: auto;
+  left: 100%;
+  justify-content: flex-start;
+}
+body.plochy .prejizdi { filter: var(--sk-zvednuti); }
+body.plochy .prejizdi::after {
+  background: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+.tazeny {
+  position: relative;
+  z-index: 3;
+  will-change: transform;
+  cursor: grabbing;
+  touch-action: none;
+  box-shadow: var(--e-8);
+}
+body.plochy .tazeny { box-shadow: var(--sk-3) !important; }
+.stoji,
+.stoji::before,
+.stoji::after,
+.stoji > * { animation-play-state: paused; }
+.q-jiskra {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--akcent);
+  pointer-events: none;
+  z-index: 60;
+}
+body.plochy .q-jiskra {
+  outline: 1px solid var(--sk-hrana);
+  outline-offset: -1px;
+}
+.chk .hacek path {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.2s var(--snap);
+}
+.chk.done .hacek path { stroke-dashoffset: 0; }
+@keyframes q-nakresli {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.dock .slot.on svg path { animation: q-nakresli var(--t-prichod, 0.225s) var(--ease-out, ease); }
+.q-prubeh-cteni {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  height: 2px;
+  margin: 0;
+  background: var(--akcent);
+  transform-origin: left center;
+  transform: scaleX(var(--cteni, 0));
+  pointer-events: none;
+}
+@keyframes q-cteni {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .q-prubeh-cteni {
+    animation: q-cteni linear both;
+    animation-timeline: scroll(nearest);
+  }
+}
+body.plochy .q-prubeh-cteni {
+  height: 4px;
+  box-shadow: var(--sk-v) !important;
+}
+:is(.stage, .stage > .celo-tok, .stage .head-line) > .hero {
+  transform-origin: left top;
+  transform: scale(calc(1 - 0.2 * var(--svin, 0)));
+}
 body.plochy .najezd > *:not(.mods, .q-alert, .q-toast, .prazdno, .rule),
 body.plochy .najezd .mods > *,
 body.plochy .lamely > *:not(.rule),
@@ -6544,7 +6675,7 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
   }
 .app .dock .bok-znak {
     padding-left: 24px;
-    margin-bottom: var(--s3);
+margin-bottom: var(--s2);
   }
 .app .dock .slots {
     display: flex;
@@ -6582,21 +6713,21 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     margin-top: -1.5px;
   }
 .app .dock .bok-rule {
-    margin: var(--s3) 0 var(--s2);
+    margin: var(--s2) 0 var(--s1);   
     flex: none;
   }
   .app .dock .bok-pata {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    gap: 0;   
   }
 .app .dock .bok-povel {
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     justify-content: flex-start;
-    gap: 14px;
-    padding: 0 10px 0 23px;
+    gap: 8px;
+    padding: 0 8px 0 23px;
     margin-top: 2px;
     text-align: left;
   }
@@ -6608,11 +6739,11 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .app .dock .bok-povel .nm {
+.app .dock .bok-povel .nm {
     min-width: 0;
     font-size: var(--t6);
     line-height: 1;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     color: var(--ink-3);
     white-space: nowrap;
     overflow: hidden;
@@ -6620,7 +6751,7 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
   }
   .app .dock .bok-povel .q-klavesa {
     margin-left: auto;
-    padding: 1px 6px;
+    padding: 1px 4px;
     font-size: var(--t6);
     line-height: var(--t6-lh);
     white-space: nowrap;
@@ -6634,8 +6765,8 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
-    padding: 6px 10px 6px 12px;
+    min-height: 40px;
+    padding: 4px 10px 4px 12px;
     margin: 0;
     border: 0;
     border-radius: var(--r-m);
@@ -6659,8 +6790,8 @@ padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
-  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+.app .dock .q-ucet-text b { font-size: var(--t5); line-height: 1.2; font-weight: 500; }
+  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: 1.2; color: var(--ink-3); }
   .app .dock .q-ucet-podobizna {
     width: 32px;
     height: 32px;
@@ -22929,7 +23060,7 @@ var pole = prvky.nodeType === 1 ? [prvky] : [].slice.call(prvky);
     pole.forEach(function (el, i) {
       var d = Math.min(Math.abs(od - i), mez);
       var krok = f ? Math.round(f(Math.min(1, d / nejdal)) * nejdal * 100) / 100 : Math.round(d);
-      krok += posun;
+krok = Math.min(krok + posun, mez);
       el.style.setProperty('--i', krok);
       if (krok > nej) nej = krok;
     });
@@ -23151,6 +23282,7 @@ function sled(kroky, volby) {
   }
 var PRUZINA_CACHE = {};
   var PRUZINA_STROP = 420;
+  var PRUZINA_V_STROP = 0.03;
 function telo(f, ms, krok) {
     krok = krok || 10;
     var n = Math.max(Math.round(ms / krok), 2);
@@ -23188,7 +23320,8 @@ function pruzina(k, c, m, v0) {
       v0 = o.v0 || o.velocity || 0;
     }
     k = k > 0 ? k : 730; c = c > 0 ? c : 38; m = m > 0 ? m : 1;
-    v0 = Math.round((isFinite(v0) ? v0 : 0) * 10) / 10;
+v0 = Math.round((isFinite(v0) ? v0 : 0) * 10000) / 10000;
+v0 = Math.max(-PRUZINA_V_STROP, Math.min(PRUZINA_V_STROP, v0));
     var klic = k.toFixed(2) + '/' + c.toFixed(2) + '/' + m + '/' + v0;
     if (PRUZINA_CACHE[klic]) return PRUZINA_CACHE[klic];
     var f = pruzinaTvar(k, c, m, v0);
@@ -39858,7 +39991,7 @@ var KLAVESA_POVELU =
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
 function radekPovelu() {
-    return '<button type="button" class="q-btn obrys povel bok-povel" data-povel' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
       '<span class="nm">Command</span>' +
       '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
@@ -39884,13 +40017,13 @@ function esc(t) {
       '<svg class="q-ucet-carka" width="12" height="24" viewBox="0 0 12 24" aria-hidden="true">' +
       '<path d="M2 4C6 8 6 16 2 20"/></svg></button>' +
       '<div id="' + id + '" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" role="menu" hidden>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</a>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</a>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</a>' +
+'<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</button>' +
+      '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</button>' +
+      '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</button>' +
       '<hr class="q-delitko">' +
       (mam
         ? '<button type="button" class="q-nabidka-polozka q-ucet-odhlasit" role="menuitem" data-akce="odhlas">Sign out</button>'
-        : '<a class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</a>') +
+        : '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</button>') +
       '</div></div>';
   }
 var odhlasujiZBoku = false;

@@ -2833,6 +2833,33 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
    kroků, ne doba jednoho prvku: pátý krok je stejně poslední, který se
    čeká, kdežto zkrácený dojezd by byl vidět na každém řádku zvlášť.
 
+   SLEDY VLNY 15 (2. září), spočtené z tokenů a z konstant v pohyb.js,
+   nic přes 420 ms:
+
+     398 ms  slova na plastu     4 kroky po 32 ms a pružina karty 270
+     375 ms  odejdi + prijel     mode wait záložek: 150 odchod a 225
+                                 příchod, čekání se sčítá, proto prijel
+                                 a ne lamely (150 + 280 = 430 by bylo
+                                 nad stropem)
+     375 ms  jiskry              šest teček naráz, MUI complex
+     353 ms  slova ve skle       4 kroky po 32 ms a 225 příchod
+     340 ms  stehuj              sdílený prvek, pružina plachty;
+                                 přechod obrazovky 225 jede souběžně
+     340 ms  sled slibu          razítko 280, zamáčknutí at "<",
+                                 odjezd 300 at "+40" ořezaný na 420:
+                                 P.sled ořezává zpoždění, ne dobu kroku
+     270 ms  prejezd, návrat     pružina karty s rychlostí prstu,
+                                 P.pruzina počítá dobu z dosednutí
+                                 (|1 - x| < 0,004), strop 420
+     270 ms  tahni, dosednutí    pružina karty
+     280 ms  dojezd pod ohybem   lamela ve skle, na plastu 270
+     225 ms  ikona slotu         kreslení cesty, --t-prichod
+     200 ms  háček .chk          --snap, uvnitř razítka 280
+     150 ms  odejdi              odchod, MUI shortest, easeIn
+
+   Průběh čtení a svinutí hero (oddíl ROLOVÁNÍ) dobu nemají: jsou
+   vázané na polohu rolování, ne na čas, jako maska hran v app.js.
+
    Odometr je zvláštní případ a je to přiznané: kola dojedou za 0.416 s
    (4 kroky po 24 ms a 0.32 s na kolo) a teprve pak, tedy až na konci,
    cvakne západka doskoku na dalších 0.2 s. Nejsou to dva kroky jednoho

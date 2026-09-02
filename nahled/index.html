@@ -15343,6 +15343,262 @@ body.plochy::after { display: none; }
 .presouva { will-change: transform; }
 
 /* ============================================================
+   VLNA 15: OSM MÍST Z MOTION.DEV, 2. ZÁŘÍ
+   Přeneseno ručně z dokumentace motion.dev (Motion 12.23), knihovna se
+   neinstaluje (docs/20-upgrade.md, oddíl 2). Skript je v pohyb.js,
+   tady jen třídy, které nasazuje, a doby. Pravidlo oddílu výš platí:
+   nic tu nehýbe rozvržením, jen transform, opacity a stín vrstvou.
+   V kůži plochy stojí každý stín s !important pod body.plochy, protože
+   ".plochy * { box-shadow: none !important }" výš by ho jinak smazal,
+   a bere se jen ze žebříku --sk-1 až --sk-4, --sk-v, --sk-s
+   (elevace.js počítá recepty, strop 2 při dnešní nule).
+   ============================================================ */
+
+/* ===== Text po slovech (motion.dev/docs/split-text) =====
+   Titulek detailu, nadpis Reportu, datum na Home a věta prázdného
+   stavu se napíšou po slovech: P.slova() rozdělí text na .q-slovo
+   a mezery nechá jako textové uzly, aby zalomení zůstalo. Slovo je
+   inline-block, protože řádkový prvek transform zahodí. Sled 4 x 32 +
+   225 = 353 ms ve skle; na plastu pružina karty, 4 x 32 + 270 = 398,
+   obojí pod stropem 420. Prázdný stav bez krytí (kontrast na
+   pixelech, viz .prazdno výš). */
+.q-slovo { display: inline-block; }
+.q-slova .q-slovo {
+  animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+.prazdno .q-slova .q-slovo,
+.prazdno.q-slova .q-slovo { animation-name: prazdno-dosedlo; }
+body.plochy .q-slova .q-slovo {
+  animation-duration: var(--t-pruzina-karta);
+  animation-timing-function: var(--pruzina-karta);
+}
+
+/* ===== Sdílený prvek mezi obrazovkami (layoutId) =====
+   Duch je klon zdroje, position fixed, přehraje se translate a scale
+   na místo cíle za pružinu plachty (340 ms). Cíl je po tu dobu
+   průhledný, výška zůstává. Ve skle je duch jen tuš na průhledném
+   pozadí; na plastu vyzvednutá cedulka se stínem --sk-2 (vlasová
+   linka je v receptu) a plochou --sk-plocha, při dosednutí stín odejde
+   s duchem skokem (P2, stín se nepřechází). Rádius 8 je rádius řádku
+   (etalon.css, vrstva pod obsahem řádku), ne karty: cedulka je řádek,
+   který se zvedl. Cizí polohu a písmo píše pohyb.js inline. */
+.q-stehovani {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 8px;
+  will-change: transform;
+}
+body.plochy .q-stehovani {
+  background: var(--sk-plocha);
+  box-shadow: var(--sk-2) !important;
+}
+.stehuje-se { opacity: 0; }
+
+/* ===== Přejezd prstem po řádku (react-drag) =====
+   Řádek jede s prstem na inline transformu z pohyb.js, tady je vrstva
+   pod ním a zámek rolování. touch-action: pan-y nese seznam
+   (.prejezdovy), ne řádek, protože prohlížeč rozhoduje o gestu při
+   dotyku podle prvku pod prstem a všechny řádky seznamu jsou jeho
+   potomci. Vrstva ::after leží VEDLE řádku, ne pod ním: řádek se
+   translací posouvá i se svými pseudoprvky, takže vrstva uvnitř řádku
+   by ujela s ním. Po přejezdu doprava tedy leží vrstva hned vlevo od
+   řádku (right: 100 %) s popiskem u své pravé hrany, a odkrývá se
+   přesně o tolik, o kolik řádek ujel; doleva zrcadlově. Krytí roste
+   s --prejezd (0 až 1 do prahu 64 bodů), takže popisek File nebo
+   Delete zesílí, až když má úkon smysl. Popisek je T6 (12 bodů, nic
+   pod 12), tuš --ink na --dotek. ::before řádku je vrstva stisku
+   (etalon.css), ::after je na řádku se značkou volný (etalon.css:2490
+   ho používá jen pro dělicí linku .list > .row + .row, tedy na jiné
+   pozici; při přejezdu ji řádek na dobu tahu ztratí, což je vidět
+   jen jako chybějící vlasová linka pod jedoucím řádkem).
+   Surface: řádek se po dobu tahu zvedne o stupeň (filter
+   --sk-zvednuti jako u karty) a vrstva vedle něj je zapuštěná studna
+   --sk-v s vlasovou linkou, s !important. */
+.prejezdovy { touch-action: pan-y; }
+.row.prejizdi,
+.q-polozka.prejizdi {
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+}
+.prejizdi::after {
+  content: attr(data-popis-prava);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--dotek);
+  color: var(--ink);
+  font-size: var(--t6, 12px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: var(--prejezd, 0);
+  pointer-events: none;
+}
+.prejizdi[data-strana="leva"]::after {
+  content: attr(data-popis-leva);
+  right: auto;
+  left: 100%;
+  justify-content: flex-start;
+}
+body.plochy .prejizdi { filter: var(--sk-zvednuti); }
+body.plochy .prejizdi::after {
+  background: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+
+/* ===== Přeskládání tažením (Reorder) =====
+   Tažený prvek jde nad sousedy a nese plovoucí stín: ve skle --e-8
+   (plovoucí chrome, žebřík MUI), na plastu --sk-3 s !important,
+   ostatní položky zůstávají na --sk-1 a stín se přepne skokem při
+   uchopení a puštění (P2). Měřítko 1,02 píše pohyb.js do transformu
+   spolu s posunem. touch-action: none tady platí až pro další dotyk;
+   prohlížeč čte touch-action při začátku gesta, takže obrazovka, která
+   tah nabízí, ho musí mít na prvku už v klidu (návrh u vlastníka
+   29-board.html a 37-kalendar.html). */
+.tazeny {
+  position: relative;
+  z-index: 3;
+  will-change: transform;
+  cursor: grabbing;
+  touch-action: none;
+  box-shadow: var(--e-8);
+}
+body.plochy .tazeny { box-shadow: var(--sk-3) !important; }
+
+/* ===== Smyčky mimo obraz stojí (inView s návratem) =====
+   Pulz kontrolky, neurčitý pruh a kroužek stojí, když nejsou v obraze
+   (třída stoji z hlidejSmycky v pohyb.js). Pauza, ne animation: none,
+   aby se smyčka po dorolování nerozjela od nuly a fáze zůstala; brány
+   nekonečné animace z čekání vyjímají (projdi.js:2153, kompozice.js:521),
+   takže pauznutá smyčka žádnou nezdrží. Pseudoprvky a přímé děti
+   proto, že pruh animuje .dil a kontrolka svůj ::after. */
+.stoji,
+.stoji::before,
+.stoji::after,
+.stoji > * { animation-play-state: paused; }
+
+/* ===== Jiskry (Kokonut UI particle-button.tsx 1.0.0) =====
+   Šest teček akcentu, 4 body, z pevných úhlů, 375 ms; dráhu píše
+   pohyb.js přes el.animate, tady jen tvar. Leží v body (position
+   fixed), protože tlačítko má overflow hidden. Vlasová linka --sk-hrana
+   na plastu je outline, ne box-shadow: hranice se kreslí obrysem
+   (pravidlo 4 API, elevace.js počítá recepty). */
+.q-jiskra {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--akcent);
+  pointer-events: none;
+  z-index: 60;
+}
+body.plochy .q-jiskra {
+  outline: 1px solid var(--sk-hrana);
+  outline-offset: -1px;
+}
+
+/* ===== Kreslení cest (motion.dev/docs/animate, SVG paths) =====
+   Jednotkový pathLength="1" dělá z každé cesty tutéž rovnici: dráha 1,
+   posun 1 je nenakreslená, 0 je celá. Háček zaškrtnutí je inline svg
+   .hacek (značku sází rám v etalon.css, s pathLength="1"), kreslí se
+   0,2 s na --snap: razítko .prave (odskrtnuti 0,28 s) jede zároveň
+   a háček musí dosednout uvnitř něj. Tah bere barvu z currentColor,
+   výplň žádnou; barvu a sílu tahu drží etalon (tuš na plné výplni,
+   var(--page)), tady jen dráha. Zaškrtnutý stav nese .chk.done
+   (etalon.css:3910). ::after z etalonu zůstává zálohou pro .box bez
+   svg, oba se nekreslí naráz: kde je svg, rám ::after nesází.
+
+   Ikona dosednutého slotu lišty: cesty dostanou pathLength od pohyb.js
+   (jednotkoveCesty) a při dosednutí se za 225 ms --ease-out nakreslí,
+   říká to "tady jsi". Ostatní ikony se nekreslí, to by byla dekorace.
+   Výplň none: po dojezdu se dasharray vrátí na nic, takže uzavřené
+   cesty (čtverce mřížky) nemají v klidu spoj čárkování. Lišta se
+   překresluje jen při změně obsazení (app.js slotyKresli,
+   dataset.hotovo), takže kreslení neběží při každém prekresli(). */
+.chk .hacek path {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.2s var(--snap);
+}
+.chk.done .hacek path { stroke-dashoffset: 0; }
+@keyframes q-nakresli {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.dock .slot.on svg path { animation: q-nakresli var(--t-prichod, 0.225s) var(--ease-out, ease); }
+
+/* ============================================================
+   ROLOVÁNÍ (motion.dev/docs/scroll, Motion 12.23: scroll() vázaný na
+   průběh rolování, ScrollTimeline kde je, jinak zpětné volání)
+   Dvě hodnoty, které se čtou z polohy papíru, ne z času: kolik
+   z Reportu už člověk přečetl a jak moc se hlavní číslo svinulo.
+   Není to animace s dobou, je to poloha, takže se stropu 420 ms
+   netýká, stejně jako maska hran (app.js hrany).
+
+   PRŮBĚH ČTENÍ: <i class="q-prubeh-cteni"> jako první dítě rolující
+   plochy (.papir na Reportu, papír Soukromí). Sticky linka 2 body
+   akcentu, scaleX od 0 do 1. Kde prohlížeč umí animation-timeline:
+   scroll() (Chrome 115, Safari 26), jede na ScrollTimeline bez skriptu;
+   jinak záloha --cteni, kterou píše posluchač rolování v app.js
+   (0 až 1 z scrollTop / (scrollHeight - clientHeight)). Obě zálohy
+   míří na tutéž vlastnost, animace má přednost, když běží. Plast:
+   drážka 4 body, výplň akcent, studna --sk-v s vlasovou linkou.
+   Akcent navíc na obrazovce, kde ho nese i Copy: doktrína dovoluje
+   jeden akcent, ne jeden výskyt.
+
+   SVINUTÍ HERO: hlavní číslo 60 bodů se při rolování seznamu svine na
+   0,8 (opticky 48, tedy T1s, nic pod 12), jen transform, výška
+   v rozvržení zůstává, shoda.js měří výšku součástky a ne měřítko.
+   Žádná opacita: kontrast hero se měří na pixelech a 0,85 by ho
+   shodilo. --svin píše app.js z scrollTop plochy (0 až 1 z 80 bodů);
+   bez skriptu stojí hero na 1. Osa zmenšení vlevo nahoře, kde leží
+   číslo; app.css to nemusí opakovat, drží to tohle pravidlo. Platí
+   jen pro hero přímo na ploše, v hlavě a v toku čela, ne pro číslo
+   uvnitř karty: to se s rolováním neschovává. */
+.q-prubeh-cteni {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  height: 2px;
+  margin: 0;
+  background: var(--akcent);
+  transform-origin: left center;
+  transform: scaleX(var(--cteni, 0));
+  pointer-events: none;
+}
+@keyframes q-cteni {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .q-prubeh-cteni {
+    animation: q-cteni linear both;
+    animation-timeline: scroll(nearest);
+  }
+}
+body.plochy .q-prubeh-cteni {
+  height: 4px;
+  box-shadow: var(--sk-v) !important;
+}
+:is(.stage, .stage > .celo-tok, .stage .head-line) > .hero {
+  transform-origin: left top;
+  transform: scale(calc(1 - 0.2 * var(--svin, 0)));
+}
+
+/* ============================================================
    POHYB DRUHÉHO VZHLEDU. body.plochy
 
    Kůže plochy (etalon.css, oddíl DRUHÝ VZHLED) je lisovaný plast se
@@ -15711,6 +15967,33 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
    pásek má krok 28 ms, tedy 0.408 s, 0.404 s a 0.392 s. Sráží se počet
    kroků, ne doba jednoho prvku: pátý krok je stejně poslední, který se
    čeká, kdežto zkrácený dojezd by byl vidět na každém řádku zvlášť.
+
+   SLEDY VLNY 15 (2. září), spočtené z tokenů a z konstant v pohyb.js,
+   nic přes 420 ms:
+
+     398 ms  slova na plastu     4 kroky po 32 ms a pružina karty 270
+     375 ms  odejdi + prijel     mode wait záložek: 150 odchod a 225
+                                 příchod, čekání se sčítá, proto prijel
+                                 a ne lamely (150 + 280 = 430 by bylo
+                                 nad stropem)
+     375 ms  jiskry              šest teček naráz, MUI complex
+     353 ms  slova ve skle       4 kroky po 32 ms a 225 příchod
+     340 ms  stehuj              sdílený prvek, pružina plachty;
+                                 přechod obrazovky 225 jede souběžně
+     340 ms  sled slibu          razítko 280, zamáčknutí at "<",
+                                 odjezd 300 at "+40" ořezaný na 420:
+                                 P.sled ořezává zpoždění, ne dobu kroku
+     270 ms  prejezd, návrat     pružina karty s rychlostí prstu,
+                                 P.pruzina počítá dobu z dosednutí
+                                 (|1 - x| < 0,004), strop 420
+     270 ms  tahni, dosednutí    pružina karty
+     280 ms  dojezd pod ohybem   lamela ve skle, na plastu 270
+     225 ms  ikona slotu         kreslení cesty, --t-prichod
+     200 ms  háček .chk          --snap, uvnitř razítka 280
+     150 ms  odejdi              odchod, MUI shortest, easeIn
+
+   Průběh čtení a svinutí hero (oddíl ROLOVÁNÍ) dobu nemají: jsou
+   vázané na polohu rolování, ne na čas, jako maska hran v app.js.
 
    Odometr je zvláštní případ a je to přiznané: kola dojedou za 0.416 s
    (4 kroky po 24 ms a 0.32 s na kolo) a teprve pak, tedy až na konci,

@@ -325,13 +325,20 @@ window.Etalon = window.Etalon || {};
   //
   // Command: do 2. září dosazoval povel.js do paty holý řádek
   // .slot.bok-p s lupou (nasadSpoust) a přeskočil ho, jakmile v liště
-  // stálo cokoli s data-povel. Rám ho teď kreslí sám jako q-btn.obrys.povel
+  // stálo cokoli s data-povel. Rám ho teď kreslí sám jako q-btn.obrys
   // s klávesou q-klavesa Ctrl K vpravo (Kokonut UI command-button.tsx
   // 1.0.0: tlačítko s ikonou, textem a zkratkou; lesk při najetí kreslí
   // knihovna.css jen ve skle a jen pod hover: hover). povel.js svou
   // spoušť díky data-povel nepřidá, klik obsluhuje dál on. Řádek stojí
   // před Skinem jako dřív: je to cesta, ne přepínač. Výška 44 (vkus H2)
   // proti 30 u řádků modulů, viz app.css, oddíl PATA BOKU.
+  //
+  // MODIFIKÁTOR povel Z PLÁNU TU NENÍ, A JE TO ZMĚŘENÉ. Třída .povel je
+  // kořen povelové palety (povel.css:61, position fixed, inset 0,
+  // opacity 0 mimo .on) a povel.js si paletu podle ní hledá; s třídou
+  // povel měřil řádek 1440 x 898 bodů na x 0, y 2 (sonda 2. září) a
+  // ležel neviditelný přes celou obrazovku. Řádek nese vlastní třídu
+  // bok-povel; jméno modifikátoru pro knihovnu je v hlášení.
   //
   // Účet: řádek q-ucet pod řádkem Day, system (Kokonut UI
   // profile-dropdown.tsx: jméno, e-mail, podobizna, ohnutá čárka a
@@ -352,7 +359,7 @@ window.Etalon = window.Etalon || {};
     '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
 
   function radekPovelu() {
-    return '<button type="button" class="q-btn obrys povel bok-povel" data-povel' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
       '<span class="nm">Command</span>' +
       '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
@@ -381,13 +388,18 @@ window.Etalon = window.Etalon || {};
       '<svg class="q-ucet-carka" width="12" height="24" viewBox="0 0 12 24" aria-hidden="true">' +
       '<path d="M2 4C6 8 6 16 2 20"/></svg></button>' +
       '<div id="' + id + '" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" role="menu" hidden>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</a>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</a>' +
-      '<a class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</a>' +
+      // Položky jsou tlačítka, ne <a> bez href: past zaostření
+      // (soucastky.js) hledá první zaostřitelný prvek a <a> bez href
+      // jím není, takže zaostřila celou nabídku a ta dostala základní
+      // obtah 2 body tuše přes celý rám (snímek 2. září). Tlačítko
+      // bere svit a linku akcentu jako každý ovladač kůže.
+      '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="pristroj">Profile</button>' +
+      '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="lide">People</button>' +
+      '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="nastaveni" data-id="sync">Sync</button>' +
       '<hr class="q-delitko">' +
       (mam
         ? '<button type="button" class="q-nabidka-polozka q-ucet-odhlasit" role="menuitem" data-akce="odhlas">Sign out</button>'
-        : '<a class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</a>') +
+        : '<button type="button" class="q-nabidka-polozka" role="menuitem" data-go="prihlaseni">Sign in</button>') +
       '</div></div>';
   }
 

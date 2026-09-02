@@ -1609,7 +1609,12 @@ window.Etalon = window.Etalon || {};
     pole.forEach(function (el, i) {
       var d = Math.min(Math.abs(od - i), mez);
       var krok = f ? Math.round(f(Math.min(1, d / nejdal)) * nejdal * 100) / 100 : Math.round(d);
-      krok += posun;
+      // Start ukrajuje z rozsahu, ne přidává k němu: strop je na celém
+      // sledu (4 kroky a dojezd, 408 ms), takže se poslední kroky
+      // slepí, ne že by pátý přesáhl 420. Naměřeno v _pohyb2.js: šest
+      // prvků, easeOut, start 1 dávalo 1, 2,75, 4, 4,75, 5, 5, tedy
+      // 5 x 32 + 280 = 440 ms; po opravě 1, 2,75, 4, 4, 4, 4.
+      krok = Math.min(krok + posun, mez);
       el.style.setProperty('--i', krok);
       if (krok > nej) nej = krok;
     });
@@ -2052,6 +2057,7 @@ window.Etalon = window.Etalon || {};
 
   var PRUZINA_CACHE = {};
   var PRUZINA_STROP = 420;
+  var PRUZINA_V_STROP = 0.03;
 
   /** Navzorkuje dráhu f (0 až 1 v čase 0 až ms) do zápisu linear(),
       krok 10 ms jako generateLinearEasing v Motionu. */
@@ -2097,7 +2103,21 @@ window.Etalon = window.Etalon || {};
       v0 = o.v0 || o.velocity || 0;
     }
     k = k > 0 ? k : 730; c = c > 0 ? c : 38; m = m > 0 ? m : 1;
-    v0 = Math.round((isFinite(v0) ? v0 : 0) * 10) / 10;
+    // Zaokrouhlení na desetinu jednotky za VTEŘINU (Motion počítá
+    // rychlost v jednotkách za s), tedy na 0,0001 podílu za ms: prst
+    // 2 px/ms nad 200 body zbývající dráhy je 0,01/ms, a při
+    // zaokrouhlení na desetinu podílu za ms (první zápis) by každá
+    // rychlost prstu spadla na nulu; naměřeno v _pohyb2.js: v0 0,02
+    // dalo touž dráhu jako klid, překmit 1,2 % v obou. Po opravě
+    // 3,0 % proti 1,2 %.
+    v0 = Math.round((isFinite(v0) ? v0 : 0) * 10000) / 10000;
+    // Strop rychlosti 0,03 podílu za ms (30 jednotek za s). Rychlé
+    // švihnutí nad krátkou zbývající dráhou dává v0 přes 0,3 a pružina
+    // karty by přejela osminásobek dráhy (naměřeno v _pohyb2.js, tah
+    // 30 bodů z umělých událostí: linear() začínal 0, -8,34). Na 0,03
+    // je překmit karty 10 % dráhy, tedy 3 body na třiceti: setrvačnost
+    // je vidět, řádek neuletí.
+    v0 = Math.max(-PRUZINA_V_STROP, Math.min(PRUZINA_V_STROP, v0));
     var klic = k.toFixed(2) + '/' + c.toFixed(2) + '/' + m + '/' + v0;
     if (PRUZINA_CACHE[klic]) return PRUZINA_CACHE[klic];
     var f = pruzinaTvar(k, c, m, v0);

@@ -807,7 +807,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      v kolečku je ten medailon, který má z PC zmizet. */
   .app .dock .bok-znak {
     padding-left: 24px;
-    margin-bottom: var(--s3);
+    /* s2 místo s3 od vlny 15: pata boku dostala dva řádky po 40
+       (Command a účet) a s 18 moduly měřil obsah lišty 931 bodů na
+       okně 900 (Surface 919 na 876), účet ležel 7 bodů pod hranou.
+       Osm bodů odsud, šestnáct z linky nad patou a mezery paty dají
+       dohromady 51: po opravě 880 na 900 a 868 na 876 (sonda 1440). */
+    margin-bottom: var(--s2);
   }
 
   /* Moduly si berou zbytek výšky a pata sedne pod ně. Když se seznam
@@ -870,20 +875,24 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      linka, protože pod ní nejsou místa, ale úkony, a to je jiný druh
      věci. */
   .app .dock .bok-rule {
-    margin: var(--s3) 0 var(--s2);
+    margin: var(--s2) 0 var(--s1);   /* s3 a s2 do vlny 15, viz .bok-znak */
     flex: none;
   }
   .app .dock .bok-pata {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    gap: 0;   /* 2 do vlny 15, viz .bok-znak; řádky paty mají rozteč 30 a 40 */
   }
 
   /* ===== PATA BOKU: ŘÁDEK COMMAND A ŘÁDEK ÚČTU (vlna 15) =====
      Oba kreslí app.js (radekPovelu, radekUctu). Jsou to ovladače, ne
-     položky seznamu, tak mají 44 bodů (vkus H2: zásah 40 az 44), kdežto
-     řádky modulů 30 s roztečí 32 (jejich zásah zůstává nálezem 7 první
+     položky seznamu, tak mají 40 bodů (vkus H2: zásah aspoň 40, ideál
+     44; plán vlny 15 chtěl 44, ale s 18 moduly se dva řádky po 44 do
+     okna 900 nevešly: obsah lišty 931 na 900 ve skle a 919 na 876
+     v Surface, účet 7 bodů pod hranou; se 40 a s těsnějšími mezerami
+     hlavy a linky je to 880 a 868, sonda 1440 na 900), kdežto řádky
+     modulů 30 s roztečí 32 (jejich zásah zůstává nálezem 7 první
      vlny, viz hlášení). Odsazení zleva 24 a mezera 14 jsou tytéž jako
      u řádku modulu, aby značka stála na jedné svislici (x 24 na 1440).
 
@@ -895,7 +904,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
      Účet: Kokonut UI profile-dropdown.tsx (jméno, e-mail, podobizna
      v prstenci, čárka). Spoušť je q-karta na jeden stupeň (--e-1 ve
-     skle z knihovna.css), výplň řádku 6 a 10, aby 44 bodů drželo
+     skle z knihovna.css), výplň řádku 4 a 10, aby 40 bodů drželo
      podobiznu 32 s prstencem 2 body (outline, ne stín: elevace.js
      počítá recepty, vkus S3 jeden akcent). Nabídka se otevírá NAHORU
      (bottom 100 %), protože řádek stojí na dně boku a lišta je
@@ -906,10 +915,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      s trojtečkou, nikdy zalomené. ===== */
   .app .dock .bok-povel {
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     justify-content: flex-start;
-    gap: 14px;
-    padding: 0 10px 0 23px;
+    gap: 8px;
+    padding: 0 8px 0 23px;
     margin-top: 2px;
     text-align: left;
   }
@@ -921,11 +930,17 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  /* Prostrkání 0 jako u .slot .nm v etalonu, ne 0,12 em jako u řádků
+     modulů: v Surface má lišta 180 bodů a po značce 20, dvou mezerách
+     8 a klávese Ctrl K (51) zbývá na popisek 62; Command s 0,12 em
+     měřil 62 v 52 a končil trojtečkou (snímek 2. září, "Com…"),
+     s 0,04 em 60 v 52, s 0 měří 57 (vkus T4: nápis tlačítka se
+     nezalamuje ani nekrátí). */
   .app .dock .bok-povel .nm {
     min-width: 0;
     font-size: var(--t6);
     line-height: 1;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     color: var(--ink-3);
     white-space: nowrap;
     overflow: hidden;
@@ -933,7 +948,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   }
   .app .dock .bok-povel .q-klavesa {
     margin-left: auto;
-    padding: 1px 6px;
+    padding: 1px 4px;
     font-size: var(--t6);
     line-height: var(--t6-lh);
     white-space: nowrap;
@@ -947,8 +962,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
-    padding: 6px 10px 6px 12px;
+    min-height: 40px;
+    padding: 4px 10px 4px 12px;
     margin: 0;
     border: 0;
     border-radius: var(--r-m);
@@ -972,8 +987,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
-  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+  /* Proklad 1,2 místo T5 a T6 z tokenů: dva řádky textu s prokladem
+     tokenů měřily 37 a řádek účtu 45 bodů (sonda 1440), s 1,2 měří
+     16,8 + 14,4 + 1 = 32,2, tedy tolik co podobizna, a řádek drží 40. */
+  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: 1.2; font-weight: 500; }
+  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: 1.2; color: var(--ink-3); }
   .app .dock .q-ucet-podobizna {
     width: 32px;
     height: 32px;
