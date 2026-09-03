@@ -9654,7 +9654,11 @@ body.plochy .flap.gap { box-shadow: none !important; }
   body.app.plochy .view > .screen > .stage {
     padding-left: calc(var(--pad-x) + var(--sa-l));
     padding-right: calc(var(--pad-x) + var(--sa-r));
-scroll-padding-bottom: calc(76px + var(--s3) + var(--sa-b));
+scroll-padding-bottom: calc(76px + var(--s3) + 10px + var(--sa-b));
+padding-bottom: calc(76px + 34px + var(--sa-b));
+  }
+body.app.plochy .view > .screen > .dock {
+    bottom: calc(24px + var(--sa-b));
   }
 }
 body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }

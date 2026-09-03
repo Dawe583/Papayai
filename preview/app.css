@@ -1906,7 +1906,57 @@ body.plochy .flap.gap { box-shadow: none !important; }
        Zdroj: vkus H2 (zásah a zaměření musí být vidět) a WCAG 2.4.11
        Focus Not Obscured, kde zaostřený prvek nesmí být zakrytý
        plovoucím obsahem autora. */
-    scroll-padding-bottom: calc(76px + var(--s3) + var(--sa-b));
+    scroll-padding-bottom: calc(76px + var(--s3) + 10px + var(--sa-b));
+
+    /* Dolní výplň roste o týchž 10 bodů, o kolik se zvedla lišta
+       (oddíl níž). Bez ní by se vzduch mezi koncem obsahu a horní
+       hranou lišty scvrkl z 24 na 14: obsah končí 110 bodů nad dnem
+       obsahového rámečku .screen (874 mínus výplň 14 je 860, tedy
+       konec obsahu na 750) a lišta začíná na 774. Sklo si drží
+       svých 76 plus 24 v pravidle .app .stage o 1650 řádků výš. */
+    padding-bottom: calc(76px + 34px + var(--sa-b));
+  }
+
+  /* ===== LIŠTA SE ZVEDLA O 10 BODŮ, ABY JÍ DISPLEJ NEUSEKL VRH =====
+     body.plochy, telefon
+
+     NAMĚŘENO PŘED OPRAVOU (sestavená appka, Playwright, 402 na 874,
+     Den i Noc, kůže plochy): deska lišty 370 na 76 na souřadnici
+     16,784, tedy vlevo 16 a vpravo 16, ale dole jen 14. Recept
+     --sk-3 má nejdelší člen 0 22px 34px -14px, tedy vrh, který podle
+     počtu (22 plus polovina rozostření 17 minus dohoz 14) sahá pod
+     desku 25 bodů.
+
+     VYKRESLENÝ VRH JE ALE DELŠÍ NEŽ TEN POČET. Změřeno na Cash
+     (Den, kůže plochy, .stage dočasně schovaná, lišta odsazená 200
+     bodů ode dna, aby se vešel celý; svislý profil v ose x 200
+     porovnaný se zemí vedle lišty v x 8):
+       vzdálenost pod deskou   0    5   10   16   20   24   32   40
+       o kolik je tmavší      59   33   25   15    9    9    6    5
+     Od zhruba 40 bodů je rozdíl 4 az 5 stupňů šedi a dál neklesá; to
+     už není vrh, to je vodorovný přechod země (kužel světla) mezi
+     středem a okrajem. Vrh tedy pracuje asi do 32 bodů.
+
+     CO Z TOHO PLYNE. Se čtrnácti body místa se vrh na hraně displeje
+     usekl v místě, kde měl ještě 22 az 23 stupňů šedi z 59, tedy asi
+     38 procent své hloubky; lišta pak vypadá přilepená ke spodku.
+     S dvaceti čtyřmi je řez v místě, kde zbývá 11 stupňů, tedy 19
+     procent. Skok na hraně se tím zmenšil na polovinu.
+
+     PROČ 24 A NE 32 NEBO 40. Dvacet čtyři je s3 z doktríny
+     (docs/03-design.md, rozestupy 8/16/24/40/48/72) a je to týž
+     vzduch, jaký si lišta drží nad obsahem. Vrh by celý schovalo až
+     40 (s4), jenže o těch 26 bodů navíc by přišel obsah na každé
+     obrazovce telefonu; 32 v žebříku rozestupů vůbec není. Zbylých
+     19 procent hloubky je přiznaná cena.
+
+     PROČ JEN body.plochy. Vrh --sk-3 má jenom kůže Surface; sklo má
+     pod lištou vlastní kresbu a smlouva materiálu zakazuje hnout se
+     sklem byť o bod. Že by týž vzduch slušel i sklu, je nález pro
+     dráhu, která sklo vlastní, ne důvod ho tady přepsat.
+     Zdroj: vkus S1 (stín patří ke tvaru, ne k jeho ořezu). */
+  body.app.plochy .view > .screen > .dock {
+    bottom: calc(24px + var(--sa-b));
   }
 }
 
