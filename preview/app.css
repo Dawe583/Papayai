@@ -254,7 +254,34 @@ body.plochy .q-zem-paprsky { display: none; }
     bottom: calc(14px + var(--sa-b));
     z-index: 3;
   }
-  .app .stage { padding-bottom: calc(76px + 24px + var(--sa-b)); }
+  .app .stage {
+    padding-bottom: calc(76px + 24px + var(--sa-b));
+    /* ROLOVACI VYPLN ZDOLA, ABY ZAOSTRENY PRVEK NEZUSTAL POD LISTOU.
+
+       Vypln vys drzi POSLEDNI PRVEK nad listou, ale nedrzi prvek,
+       na ktery se skoci klavesnici doprostred seznamu: prohlizec
+       doroluje jen tak, aby byl prvek v rolovacim ramecku, a lista
+       z toku vystoupila, takze o ni ramecek nevi.
+
+       Zmereno sondou nad zkusebnimi daty (sklo, telefon 402, vsech 40
+       pohledu z DOM): postupne se zaostril kazdy zaostritelny prvek
+       mimo listu a zmerilo se, kolik bodu z nej lezi v obdelniku
+       listy. Pred opravou 52 prvku na 12 pohledech, nejhorsi
+       Zakazky div.item 76 bodu ze 79, tedy cely zaostreny radek
+       neviditelny; Terminy button.q-polozka 76 ze 101, Radar
+       div.q-karta 76 ze 116, Rejstrik 26 radku po 45 bodech.
+
+       Kuze Surface tohle dostala uz driv (oddil o 1700 radku niz),
+       sklo zustalo pozadu, a sklo je kuze VYCHOZI, takze ta vada
+       potkavala vic lidi. Cislo je totez jako obsahova vypln, tedy
+       76 (lista) + 24 (s3, vzduch nad ni) + bezpecna zona. Pise se
+       znovu a ne pres promennou proto, ze Surface ma listu o 10 bodu
+       vys a sdilena promenna by jedno z tech dvou cisel tise zmenila.
+
+       Zdroj laťky: WCAG 2.4.11 Focus Not Obscured, kde zaostreny
+       prvek nesmi byt zakryty plovoucim obsahem autora. */
+    scroll-padding-bottom: calc(76px + 24px + var(--sa-b));
+  }
   /* Vzduch pod obsahem si od téhle vlny drží plocha odsazením, takže
      rozpěrka pod posledním prvkem by ho počítala podruhé: naměřeno 48
      bodů místo 24. Na stole rozpěrka zůstává, tam lišta v toku stojí. */
