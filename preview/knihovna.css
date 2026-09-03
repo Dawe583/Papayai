@@ -1358,8 +1358,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    s trojtečkou, a při nowrap nemá overflow-wrap co dělat. */
 .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
 /* Řádkování 1,45, ne var(--t6-lh) (1,33): druhý řádek položky se
-   zalomí sám na dva, když nese delší popis ("looks like 001 Client A,
-   2 h ago"), a těsný proklad ho slepí, stejně jako u .pod
+   zalomí sám na dva, když nese delší popis (odhad zařazení, tedy číslo
+   a jméno zakázky, a k tomu stáří zápisu), a těsný proklad ho slepí,
+   stejně jako u .pod
    (docs/20-upgrade.md, D1 Brány, mačkání v check.js). */
 .q-polozka .druhy { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }

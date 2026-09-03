@@ -311,8 +311,9 @@
            to jediné, co se schválně NEPŘENESLO, tedy termín.
 
            ODKUD SE OPSALO, ŘÍKÁ TITULEK. Slot predlohaZdroj nese celý
-           kus věty, tedy "job 007" nebo "the proposal for Klient B",
-           protože zdrojů je víc a "Copied from job" by u nabídky lhalo.
+           kus věty, tedy číslo zakázky, nebo nabídku i s klientem, pro
+           kterého je, protože zdrojů je víc a "Copied from job" by
+           u nabídky lhalo.
            Píše ho modul, který předlohu poslal, viz smlouvu
            window.Etalon.formular.novaZakazka v moduly/10-cas.js.
 
@@ -342,10 +343,10 @@
         <div class="pair">
           <div class="q-pole plove">
             <input class="q-pole-vstup" id="nz-klient" data-pole="klient"
-                   placeholder="Name" value="Client A" aria-label="Client">
+                   placeholder="Name" value="" aria-label="Client">
             <label class="q-pole-popisek" for="nz-klient">Client</label>
           </div>
-          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Known client</div>
+          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">No clients yet, a new one is created</div>
         </div>
         <div class="pair">
           <div class="q-pole plove">

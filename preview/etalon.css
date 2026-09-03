@@ -7587,7 +7587,7 @@ body.plochy .stage > .hint {
    najetí u rodin, které kreslí tenhle soubor. Co sonda nenašla, tu
    pravidlo nemá: číslic s oddělovačem bez tabular-nums bylo v celé
    appce dva uzly (span.stav "35 screens" na Settings a popisek Zpět
-   "Job 001, Klient A"), oba jsou věta, ne sloupec, takže vkus T3 už
+   s číslem zakázky a jménem klienta), oba jsou věta, ne sloupec, takže vkus T3 už
    platí z etalonu (.list .v, .stats .stat .n, .num, .tab, .tabulka
    .bunka nesou tabular-nums od dřív) a druhé pravidlo by bylo mrtvé.
    Obrázky v appce nejsou (grep "<img" přes preview/screens a

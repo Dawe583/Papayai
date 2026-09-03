@@ -417,81 +417,19 @@
         <div class="list" data-p="seznam">
         <!-- MÍSTNÍ NABÍDKA NA ŘÁDKU (q-kontext, knihovna.css:4038, vzorník
              sekce 77; přepis @radix-ui/react-context-menu 2.2.17, chování
-             v preview/soucastky.js pod značkou data-kontext). Otevře ji
-             pravé tlačítko na stole a dlouhý stisk na telefonu, tedy
-             obojí, co appka do dneška nechávala hluché: pravé tlačítko
-             nedělalo nic a dlouhý stisk taky ne.
-
-             TŘI ÚKONY, VŠECHNY ŽIVÉ. Open je táž cesta jako ťuknutí,
-             Move a phase on volá D.posunFazi(id, 1) jako pásek na detailu
-             a Repeat as a new job otevře formulář předvyplněný z týhle
-             zakázky, tedy tutéž předlohu, jakou sází Repeat na detailu.
-             Řádek, ze kterého se dál posunout nedá (doplaceno, péče),
-             dostane nabídku o položku kratší, ne položku, která nic
-             neudělá. Nabídku sází modul spolu s řádkem; tady stojí
-             návrhová pravda pro galerii. -->
-          <div class="item" data-go="zakazka" data-id="z001" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">A</span>
-            <div>
-              <div class="txt k">001 Client A</div>
-              <div class="stav">
-                <span class="q-chip mala akcent prijel">Build</span>
-                <span class="sub">Job 001</span>
-              </div>
-            </div>
-            <span class="side txt tab">60,000</span>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 001 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z001">Open</button>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniDal" data-id="z001">Move on to handover</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z001">Repeat as a new job</button>
-            </div>
-          </div>
-
-          <div class="item" data-go="zakazka" data-id="z002" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">B</span>
-            <div>
-              <div class="txt k">002 Client B</div>
-              <div class="stav">
-                <span class="q-chip mala prijel">Proposal</span>
-                <span class="sub">Job 002</span>
-              </div>
-            </div>
-            <span class="side txt tab">40,000</span>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 002 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z002">Open</button>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniDal" data-id="z002">Move on to deposit</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z002">Repeat as a new job</button>
-            </div>
-          </div>
-
-          <div class="item muted" data-go="zakazka" data-id="z004" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">D</span>
-            <div>
-              <div class="txt k">004 Client D</div>
-              <div class="stav">
-                <span class="q-chip mala prijel">Care</span>
-                <span class="sub">Web</span>
-              </div>
-            </div>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 004 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z004">Open</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z004">Repeat as a new job</button>
-            </div>
-          </div>
+             v preview/soucastky.js pod značkou data-kontext) sází modul
+             spolu s řádkem, tedy až tehdy, když nějaká zakázka je. Otevře
+             ji pravé tlačítko na stole a dlouhý stisk na telefonu, tedy
+             obojí, co appka do dneška nechávala hluché.
+             Tři úkony: Open je táž cesta jako ťuknutí, Move on volá
+             D.posunFazi(id, 1) jako pásek na detailu a Repeat as a new job
+             otevře formulář předvyplněný z týhle zakázky. Řádek, ze
+             kterého se dál posunout nedá (doplaceno, péče), dostane
+             nabídku o položku kratší, ne položku, která nic neudělá.
+             Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
+             první den; řádky sem patří jen ty, které David zapsal. -->
+          <div class="prazdno"><b>No jobs yet</b>The first inquiry you log
+            starts the list and the phases fill in from there.</div>
         </div>
       </div>
 

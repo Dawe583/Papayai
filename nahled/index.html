@@ -7597,7 +7597,7 @@ body.plochy .stage > .hint {
    najetí u rodin, které kreslí tenhle soubor. Co sonda nenašla, tu
    pravidlo nemá: číslic s oddělovačem bez tabular-nums bylo v celé
    appce dva uzly (span.stav "35 screens" na Settings a popisek Zpět
-   "Job 001, Klient A"), oba jsou věta, ne sloupec, takže vkus T3 už
+   s číslem zakázky a jménem klienta), oba jsou věta, ne sloupec, takže vkus T3 už
    platí z etalonu (.list .v, .stats .stat .n, .num, .tab, .tabulka
    .bunka nesou tabular-nums od dřív) a druhé pravidlo by bylo mrtvé.
    Obrázky v appce nejsou (grep "<img" přes preview/screens a
@@ -9574,8 +9574,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    s trojtečkou, a při nowrap nemá overflow-wrap co dělat. */
 .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
 /* Řádkování 1,45, ne var(--t6-lh) (1,33): druhý řádek položky se
-   zalomí sám na dva, když nese delší popis ("looks like 001 Client A,
-   2 h ago"), a těsný proklad ho slepí, stejně jako u .pod
+   zalomí sám na dva, když nese delší popis (odhad zařazení, tedy číslo
+   a jméno zakázky, a k tomu stáří zápisu), a těsný proklad ho slepí,
+   stejně jako u .pod
    (docs/20-upgrade.md, D1 Brány, mačkání v check.js). */
 .q-polozka .druhy { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
@@ -24402,7 +24403,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      druhou a čtvrtou svislici. Naměřeno na sestavené appce, Chromium,
      402 bodů, skin Den, levý začátek a pravý konec INKOUSTU:
 
-       Klient C (hlavička plochy)          16,0        386,0
+       Jméno klienta (hlavička plochy)    16,0        386,0
        Job 003, handover (rytý popisek)    16,0
        Job summary, Client, Price (boky)   16,0        386,0
        What for, Zakázka 003 (tabulka)     32,0
@@ -24946,10 +24947,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <span class="lbl">Retainers &middot; due <span data-p="pausalFakturyMesic">August</span></span>
             <span class="lbl cislo" data-p="pausalFakturySoucet">10,000 Kč</span>
           </div>
-          <div class="list tight mt2" data-p="pausalFakturySeznam">
-            <div class="row"><span class="k">Client A<span class="muted"> &middot; Job 004</span></span><span class="v tab">10,000</span></div>
-          </div>
-          <div class="pod mt2" data-p="pausalFakturyHotovo" hidden>All retainers for
+          <div class="list tight mt2" data-p="pausalFakturySeznam"></div>
+          <div class="pod mt2" data-p="pausalFakturyHotovo">All retainers for
             August are issued. The next one is due next month.</div>
           <button class="q-btn tichy siroky mt2" type="button" data-akce="pausalVystav"
                   data-p="pausalVystav">Issue 1 retainer</button>
@@ -25001,10 +25000,11 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              Popisek se kreslí jen na dílech širších než 24 bodů, takže
              se jména nepřekrývají; celý rozpis stojí v řádcích pod ním. -->
         <div class="center mt2" data-p="klientiSlunce" data-sirka="120" data-vyska="120"></div>
-        <div class="list tight mt2" data-p="klientiRozpad">
-          <div class="row"><span class="k">Client A</span><span class="v tab">20,000</span></div>
-          <div class="row"><span class="k">Client C</span><span class="v tab">10,000</span></div>
-        </div>
+        <div class="list tight mt2" data-p="klientiRozpad"></div>
+        <!-- Prázdno tohoto boku. V appce se bok bez placené faktury schová
+             celý (ukaz bokKlienti v 20-penize.js), v galerii stojí věta,
+             protože sama hlavička bez řádků nic neříká. -->
+        <div class="pod mt2">No payment is split by client yet.</div>
       </div>
 
       <!-- BOK: nevystavená práce po klientech. Doplňek k rozpadu placeného
@@ -25018,10 +25018,9 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
           <span class="lbl">Uninvoiced · by client</span>
           <span class="lbl cislo" data-p="kfakturaciSoucet">30,000 Kč</span>
         </div>
-        <div class="list tight mt2" data-p="kfakturaciRozpad">
-          <div class="row"><span class="k">Client B</span><span class="v tab">80,000</span></div>
-          <div class="row"><span class="k">Client C</span><span class="v tab">24,000</span></div>
-        </div>
+        <div class="list tight mt2" data-p="kfakturaciRozpad"></div>
+        <!-- Prázdno tohoto boku, ze stejného důvodu jako u rozpadu výš. -->
+        <div class="pod mt2">No uninvoiced work is split by client yet.</div>
       </div>
 
       <!-- BOK, pátý díl: poslední platby bez ohledu na měsíc. Domovská
@@ -26729,81 +26728,19 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="list" data-p="seznam">
         <!-- MÍSTNÍ NABÍDKA NA ŘÁDKU (q-kontext, knihovna.css:4038, vzorník
              sekce 77; přepis @radix-ui/react-context-menu 2.2.17, chování
-             v preview/soucastky.js pod značkou data-kontext). Otevře ji
-             pravé tlačítko na stole a dlouhý stisk na telefonu, tedy
-             obojí, co appka do dneška nechávala hluché: pravé tlačítko
-             nedělalo nic a dlouhý stisk taky ne.
-
-             TŘI ÚKONY, VŠECHNY ŽIVÉ. Open je táž cesta jako ťuknutí,
-             Move a phase on volá D.posunFazi(id, 1) jako pásek na detailu
-             a Repeat as a new job otevře formulář předvyplněný z týhle
-             zakázky, tedy tutéž předlohu, jakou sází Repeat na detailu.
-             Řádek, ze kterého se dál posunout nedá (doplaceno, péče),
-             dostane nabídku o položku kratší, ne položku, která nic
-             neudělá. Nabídku sází modul spolu s řádkem; tady stojí
-             návrhová pravda pro galerii. -->
-          <div class="item" data-go="zakazka" data-id="z001" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">A</span>
-            <div>
-              <div class="txt k">001 Client A</div>
-              <div class="stav">
-                <span class="q-chip mala akcent prijel">Build</span>
-                <span class="sub">Job 001</span>
-              </div>
-            </div>
-            <span class="side txt tab">60,000</span>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 001 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z001">Open</button>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniDal" data-id="z001">Move on to handover</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z001">Repeat as a new job</button>
-            </div>
-          </div>
-
-          <div class="item" data-go="zakazka" data-id="z002" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">B</span>
-            <div>
-              <div class="txt k">002 Client B</div>
-              <div class="stav">
-                <span class="q-chip mala prijel">Proposal</span>
-                <span class="sub">Job 002</span>
-              </div>
-            </div>
-            <span class="side txt tab">40,000</span>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 002 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z002">Open</button>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniDal" data-id="z002">Move on to deposit</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z002">Repeat as a new job</button>
-            </div>
-          </div>
-
-          <div class="item muted" data-go="zakazka" data-id="z004" data-kontext>
-            <span class="q-avatar mala prijel" aria-hidden="true">D</span>
-            <div>
-              <div class="txt k">004 Client D</div>
-              <div class="stav">
-                <span class="q-chip mala prijel">Care</span>
-                <span class="sub">Web</span>
-              </div>
-            </div>
-            <div class="q-nabidka q-kontext" role="menu" aria-label="Job 004 actions"
-                 data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniOtevri" data-id="z004">Open</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka" type="button" role="menuitem"
-                      data-akce="mistniZnovu" data-id="z004">Repeat as a new job</button>
-            </div>
-          </div>
+             v preview/soucastky.js pod značkou data-kontext) sází modul
+             spolu s řádkem, tedy až tehdy, když nějaká zakázka je. Otevře
+             ji pravé tlačítko na stole a dlouhý stisk na telefonu, tedy
+             obojí, co appka do dneška nechávala hluché.
+             Tři úkony: Open je táž cesta jako ťuknutí, Move on volá
+             D.posunFazi(id, 1) jako pásek na detailu a Repeat as a new job
+             otevře formulář předvyplněný z týhle zakázky. Řádek, ze
+             kterého se dál posunout nedá (doplaceno, péče), dostane
+             nabídku o položku kratší, ne položku, která nic neudělá.
+             Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
+             první den; řádky sem patří jen ty, které David zapsal. -->
+          <div class="prazdno"><b>No jobs yet</b>The first inquiry you log
+            starts the list and the phases fill in from there.</div>
         </div>
       </div>
 
@@ -27153,8 +27090,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      o bod, a k tomu min-width: auto, což je u nezalomitelného řetězce
      jeho plná šířka. Kontakt v boku Klient je jediná hodnota, která
      může být dlouhá a nemá v sobě mezeru.
-     Změřeno v galerii, řádek Contact v boku bokKdo, adresa
-     jan.novak.velmi.dlouhy.email@stavebniny-morava.cz (49 znaků):
+     Změřeno v galerii, řádek Contact v boku bokKdo, e-mailová adresa
+     o 49 znacích bez jediné mezery:
      .v narostlo z 38,2 na 279,2 bodu v řádku širokém 185,6, tedy
      přečuhovalo 106,1 bodu vpravo, řádek sám měl vodorovný přesah
      136 bodů a plocha .stage se dala odrolovat o 120 bodů do strany,
@@ -27290,7 +27227,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl" data-p="hlavicka">Job 001, Client A</span>
+        <span class="lbl" data-p="hlavicka">Job</span>
       </button>
 
       <!-- Smazaná zakázka je chyba adresy, ne prázdno. Hlášení přijíždí
@@ -27474,7 +27411,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <span class="lbl mt3">Client</span>
         <div class="list tight mt1" data-p="jbKlient">
           <div class="row" data-go="klient" data-id="k1">
-            <span class="k">Client A</span><span class="v muted">open</span>
+            <span class="k">Name</span><span class="v muted">open</span>
           </div>
           <div class="row"><span class="k">Spent</span><span class="v tab">30,000</span></div>
           <div class="row"><span class="k">Jobs</span><span class="v tab">1</span></div>
@@ -27856,8 +27793,9 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
            to jediné, co se schválně NEPŘENESLO, tedy termín.
 
            ODKUD SE OPSALO, ŘÍKÁ TITULEK. Slot predlohaZdroj nese celý
-           kus věty, tedy "job 007" nebo "the proposal for Klient B",
-           protože zdrojů je víc a "Copied from job" by u nabídky lhalo.
+           kus věty, tedy číslo zakázky, nebo nabídku i s klientem, pro
+           kterého je, protože zdrojů je víc a "Copied from job" by
+           u nabídky lhalo.
            Píše ho modul, který předlohu poslal, viz smlouvu
            window.Etalon.formular.novaZakazka v moduly/10-cas.js.
 
@@ -27887,10 +27825,10 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="pair">
           <div class="q-pole plove">
             <input class="q-pole-vstup" id="nz-klient" data-pole="klient"
-                   placeholder="Name" value="Client A" aria-label="Client">
+                   placeholder="Name" value="" aria-label="Client">
             <label class="q-pole-popisek" for="nz-klient">Client</label>
           </div>
-          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Known client</div>
+          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">No clients yet, a new one is created</div>
         </div>
         <div class="pair">
           <div class="q-pole plove">
@@ -28622,7 +28560,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div data-p="telo">
 
         <div class="head-line mt3">
-          <div class="title sm" data-p="klient">Client A</div>
+          <div class="title sm" data-p="klient">Client</div>
           <span class="num tab"><span data-p="castka">30,000</span> Kč</span>
         </div>
 
@@ -28836,7 +28774,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
           <span class="lbl">Job · summary</span>
           <div class="list tight mt2" data-p="souhrnZakazky">
-            <div class="row"><span class="k">Client</span><span class="v muted">Client A</span></div>
             <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
             <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
             <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
@@ -28882,7 +28819,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
            PROČ PŘED OZNÁMENÍM. Vystavení faktury je jediný nevratný úkon
            na téhle ploše a do vlny 15 ho potvrzoval jeden řádek textu,
            který se za čtyři vteřiny sundal. Převod ukáže, CO se pohnulo:
-           From zakázka a částka, To klient a číslo dokladu (2026/089),
+           From zakázka a částka, To klient a číslo dokladu,
            prstenec se po dopsání do databáze otočí do fajfky. Teprve za
            ním přijde oznámení, tedy věta se součtem; obojí naráz by
            potvrzovalo dvakrát, tak se toast pouští až po dojezdu
@@ -29193,7 +29130,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      Naměřeno na sestavené appce, 402 na 874, skin Den:
 
        span.nazev "003 Zakázka 003"    x = 0    (deska má inkoust na 16)
-       span.druhy "Klient C, ..."      x = 0
+       span.druhy (druhý řádek)         x = 0
        span.akce se štítkem committed  pravá hrana 402, tedy PŘESNĚ na
                                        hraně displeje, a rádius rámečku
                                        jí ukusuje konec slova
@@ -29452,25 +29389,9 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              je tvar, seznam jsou hodnoty. -->
         <div class="center mt2 sk-plat" data-p="faze" data-sirka="240" data-vyska="96"></div>
 
-        <div class="q-seznam" data-p="pipeline">
-          <button class="q-polozka klik" data-go="zakazka" data-id="z001">
-            <span class="telo">
-              <span class="nazev">Invoice 2026034</span>
-              <span class="druhy">Client A, September 12</span>
-            </span>
-            <span class="akce">30,000<span class="q-chip mala uspech prijel">committed</span></span>
-          </button>
+        <div class="q-seznam" data-p="pipeline"></div>
 
-          <button class="q-polozka klik" data-go="zakazka" data-id="z003">
-            <span class="telo">
-              <span class="nazev">003 Job 003</span>
-              <span class="druhy">Client C, proposal, October 21</span>
-            </span>
-            <span class="akce">20,000<span class="q-chip mala prijel">40 %</span></span>
-          </button>
-        </div>
-
-        <div class="prazdno mt2" data-p="prazdno" hidden>
+        <div class="prazdno mt2" data-p="prazdno">
           <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
           <b>Nothing on the way</b>
@@ -29619,15 +29540,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
                do hlavního čísla nejdou. Druh peněz nese pořád i slovo, aby
                se dal přečíst bez rozeznávání barev. -->
           <div data-p="auditSeznam" class="nalezy mt2">
-
-            <button class="q-alert prijel" data-akce="nalez" data-id="R12-k4">
-              <span class="znak">i</span>
-              <span class="telo">
-                <span class="nazev">Client went quiet</span>
-                <span class="druhy">Client A, silent 7 months, opportunity</span>
-              </span>
-              <span class="castka">60,000</span>
-            </button>
 
             <!-- R13 nemá u id předmět, je to jeden nález přes všechny
                  zakázky pod ceníkem. Tvar id je závazný, viz smlouvu. -->
@@ -31813,7 +31725,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="pod mt1">Name a client or a job in the text and the note
           files itself. Anything else waits in Inbox.</div>
         <div class="list tight mt1">
-          <div class="row"><span class="k">Draft for Client A</span><span class="v muted">files itself</span></div>
+          <div class="row"><span class="k">Draft for a client name</span><span class="v muted">files itself</span></div>
           <div class="row"><span class="k">Buy a new SSD</span><span class="v muted">waits in Inbox</span></div>
         </div>
       </div>
@@ -32060,7 +31972,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
           <span class="q-avatar mala" aria-hidden="true" data-p="otevrenyIni">D</span>
           <span class="telo">
             <span class="nadpis">Open note</span>
-            <span class="podnadpis" data-p="otevrenyKde">Filed to 001 Client A, from voice, 2 h ago</span>
+            <span class="podnadpis" data-p="otevrenyKde">Filed, from voice, 2 h ago</span>
           </span>
         </div>
         <div class="q-karta-telo txt" data-p="otevrenyText">Add lead scoring to the pipeline by industry and company size.</div>
@@ -32110,7 +32022,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <span class="q-avatar mala">D</span>
             <span class="telo">
               <span>Lead scoring in the pipeline</span>
-              <span class="druhy">looks like 001 Client A, 2 h ago</span>
+              <span class="druhy">no guess yet, 2 h ago</span>
             </span>
             <span class="akce"><span class="q-chip mala"><i class="tecka"></i>voice</span></span>
           </button>
@@ -32124,7 +32036,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <span class="q-avatar mala">D</span>
             <span class="telo">
               <span>Get back to them on Friday</span>
-              <span class="druhy">looks like 005 Client E, 4 h ago</span>
+              <span class="druhy">no guess yet, 4 h ago</span>
             </span>
             <span class="akce"><span class="q-chip mala"><i class="tecka"></i>typed</span></span>
           </button>
@@ -32252,11 +32164,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
       <div class="deska-bok mt3" data-p="hromadkaCile">
         <span class="lbl">Where it lands</span>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">001 Client A</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">005 Client E</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">003 Client C</span><span class="v tab">1</span></div>
-        </div>
+        <div class="pod mt1">Nothing in the pile has a target yet.</div>
       </div>
 
       <div class="deska-bok mt3" data-p="hromadkaLide">
@@ -32548,7 +32456,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
                 <path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>
               </svg>
             </i>
-            <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
+            <input class="q-pole-vstup" data-pole="dotaz" type="text"
                    placeholder="Search" aria-label="Search"
                    inputmode="search" enterkeyhint="search"
                    autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -32581,24 +32489,10 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
                 <span class="telo">
-                  <span>001 Client A</span>
-                  <span class="druhy">Job 001, build</span>
+                  <span>001 Job 001</span>
+                  <span class="druhy">build</span>
                 </span>
                 <span class="akce tab">60 000</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="q-karta mt3" data-skupina="Clients">
-            <div class="q-karta-hlava">
-              <span class="telo"><span class="nadpis">Clients</span></span>
-            </div>
-            <div class="q-seznam">
-              <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
-                <span class="telo">
-                  <span>Client A</span>
-                  <span class="druhy">1 job</span>
-                </span>
               </button>
             </div>
           </div>
@@ -32634,10 +32528,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Jobs">
             <span class="telo"><span>Jobs</span></span>
-            <span class="akce tab">1</span>
-          </button>
-          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Clients">
-            <span class="telo"><span>Clients</span></span>
             <span class="akce tab">1</span>
           </button>
           <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Capture">
@@ -33150,7 +33040,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
       <div class="head-line mt3">
         <span class="lbl">Clients</span>
-        <span class="num tab" data-p="pocet">5</span>
+        <span class="num tab" data-p="pocet">0</span>
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -33187,200 +33077,23 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
       <div class="mt1 roste2" data-p="seznam">
 
-        <!-- VIZITKA POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník
+        <!-- VIZITKU POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník
              sekce 32 a 33; přepis @radix-ui/react-hover-card 1.1.23,
-             chování v preview/soucastky.js pod značkou data-karta).
-             Tři údaje o klientovi se do dneška daly zjistit jedině
-             rozbalením celé karty, tedy jedním ťuknutím a osmi bloky
-             obsahu. Vizitka je vrátí najetím a bez ztráty místa
-             v krabici; obsah si bere klonem šablony pod kartou, takže
-             se píše jednou.
-
-             MÍSTNÍ NABÍDKA NA KARTĚ (q-kontext, knihovna.css:4038,
+             chování v preview/soucastky.js pod značkou data-karta)
+             i MÍSTNÍ NABÍDKU NA KARTĚ (q-kontext, knihovna.css:4038,
              vzorník 77; @radix-ui/react-context-menu 2.2.17, značka
-             data-kontext). Pravé tlačítko na stole a dlouhý stisk na
-             telefonu byly na kartě do dneška hluché. Tři úkony v ní
-             jsou tytéž, co má rozbalená karta v patě, jen bez
-             rozbalování: slib, nová zakázka pro tohohle klienta
-             a smazání karty. -->
-        <div class="q-karta karta pece otevrena" data-akce="rozbal" data-id="k4"
-             aria-expanded="true" data-kontext>
-          <div class="q-karta-hlava">
-            <span class="q-osoba">
-              <span class="q-avatar">KD</span>
-              <span class="telo">
-                <span class="jmeno"><button class="q-vizitka-spoust" type="button"
-                        data-karta="#vizitka-k4">Client D</button></span>
-                <span class="popis">Referral, Kuřim</span>
-              </span>
-            </span>
-            <span class="q-chip mala pozor">180 days ago</span>
-          </div>
-          <div class="q-vizitka" id="vizitka-k4" hidden>
-            <span class="q-osoba">
-              <span class="q-avatar mala">KD</span>
-              <span class="telo"><span class="jmeno">Client D</span>
-                <span class="popis">Referral, Kuřim</span></span>
-            </span>
-            <div class="telo">120,000 Kč paid over 3 jobs. Last contact 180 days ago,
-              1 invoice overdue.</div>
-            <div class="pata">Next step · Nothing pending. Call before it cools.</div>
-          </div>
-          <div class="q-nabidka q-kontext" role="menu" aria-label="Client D actions"
-               data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-akce="mistniSlib" data-id="k4">Promise something</button>
-            <button class="q-nabidka-polozka" type="button" role="menuitem"
-                    data-akce="mistniNova" data-id="k4">New job for this client</button>
-            <hr class="q-delitko">
-            <button class="q-nabidka-polozka pozor" type="button" role="menuitem"
-                    data-akce="mistniSmaz" data-id="k4">Delete card</button>
-          </div>
-          <div class="q-pruh vztah" role="img"
-               aria-label="Relationship warmth, last contact 180 days ago, limit 30 days">
-            <i class="dil" style="--hodnota:0%"></i>
-          </div>
+             data-kontext) sází O.klienti v moduly/40-obchod.js spolu
+             s kartou, tedy až tehdy, když nějaká karta je. Vizitka vrátí
+             tři údaje o klientovi najetím, bez rozbalení celé karty;
+             nabídka dá pravému tlačítku a dlouhému stisku tytéž tři
+             úkony, co má rozbalená karta v patě.
 
-          <div class="q-karta-telo">
-
-            <!-- JISKRA POD ČÍSLEM (q-jiskra-radek, knihovna.css:4286,
-                 vzorník 97). Utraceno je součet za celou dobu vztahu
-                 a sám o sobě neřekne, jestli klient přibývá, nebo
-                 utichl. Čára je dvanáct měsíců zaplacených faktur
-                 narůstajících do dnešní částky, tedy tvar téhož čísla
-                 v čase; osu ani popisky nemá schválně, je to trend,
-                 ne graf. Kreslí ji modul z plateb klienta a když
-                 zaplacené faktury nejsou aspoň dvě, nekreslí nic:
-                 čára ze dvou stejných bodů tvrdí, že se nestalo nic,
-                 a to není totéž jako neznámo. -->
-            <div class="stats divided">
-              <div class="stat">
-                <div class="n tab">120,000</div>
-                <svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img"
-                     aria-label="Paid over the last 12 months, rising">
-                  <path d="M2 16 L12 16 L23 13 L33 13 L44 13 L54 9 L65 9 L75 9 L86 6 L96 6 L107 3 L118 3" />
-                  <circle cx="118" cy="3" r="2.5" />
-                </svg>
-                <span class="lbl">Spent</span>
-              </div>
-              <div class="stat">
-                <div class="n tab">3</div>
-                <span class="lbl">Jobs</span>
-              </div>
-            </div>
-
-            <!-- Platební morálka je vlastnost klienta, ne historka, a je to
-                 stav, tedy štítek. Otevřená faktura po splatnosti bere
-                 barvu pozor, zaplaceno včas úspěch; obojí říká i slovo,
-                 barva nenese údaj sama. -->
-            <div class="hstack mt3">
-              <span class="q-chip mala pozor">1 invoice overdue</span>
-            </div>
-
-            <div class="pair mt3">
-              <span class="lbl">Next step</span>
-              <div class="txt">Nothing pending. Call before it cools.</div>
-            </div>
-
-            <!-- Sekce uvnitř těla drží jeden krok, tedy --s3: čísla, stav
-                 plateb, další krok, zakázky, osa, kontakt. -->
-            <span class="lbl mt3">Jobs</span>
-            <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
-                 takže je to cíl dotyku a ten má podle doktríny 44 bodů. -->
-            <div class="list">
-              <div class="row" data-go="zakazka" data-id="z004">
-                <span class="k">004 Job 004</span>
-                <span class="v tab">80,000</span>
-              </div>
-            </div>
-
-            <!-- Časová osa. Nejnovější stopa nahoře a ta jediná má tečku
-                 v akcentu, protože to je stav, ne historie. -->
-            <span class="lbl mt3">What happened</span>
-            <div class="q-osa mt1">
-              <div class="q-osa-radek ted">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">180 days ago</div>
-                  <div class="co">Invoice paid</div>
-                </div>
-              </div>
-              <div class="q-osa-radek">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">210 days ago</div>
-                  <div class="co">Invoice issued</div>
-                </div>
-              </div>
-              <div class="q-osa-radek">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">240 days ago</div>
-                  <div class="co">Phase handover, 004</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="hstack between mt3">
-              <a class="kontaktni" href="mailto:pavel@example.cz">
-                <span class="lbl">Write</span>
-                <span class="adresa">pavel@example.cz</span>
-              </a>
-              <button class="q-btn tichy" data-akce="slib" data-id="k4">Promise</button>
-            </div>
-
-            <!-- Smazat kartu. Sklopná krytka nad spínačem skončila
-                 s metaforou přístroje (03-design.md, tabulka Co se stalo
-                 se starými předměty: krytka je teď potvrzení ve vysunuté
-                 ploše). Nevratná akce se proto potvrzuje výběrem, tedy
-                 týmž zařízením, jakým se v appce potvrzuje všechno
-                 ostatní, a tlačítko nese barvu pozor, protože barva tady
-                 něco znamená. -->
-            <div class="hstack mt3">
-              <button class="q-btn obrys pozor" data-akce="smazKlienta" data-id="k4">Delete card</button>
-            </div>
-
-          </div>
-
-          <button class="q-polozka klik pausal" data-akce="pausal" data-id="k4">
-            <span class="telo">Care without a retainer</span>
-            <span class="akce"><span class="q-chip mala akcent">Set</span></span>
-          </button>
-        </div>
-
-        <div class="q-karta karta" data-akce="rozbal" data-id="k5" aria-expanded="false">
-          <div class="q-karta-hlava">
-            <span class="q-osoba">
-              <span class="q-avatar">KE</span>
-              <span class="telo">
-                <span class="jmeno">Client E</span>
-                <span class="popis">LinkedIn, Olomouc</span>
-              </span>
-            </span>
-            <span class="q-chip mala">5 days ago</span>
-          </div>
-          <div class="q-pruh vztah" role="img"
-               aria-label="Relationship warmth, last contact 5 days ago, limit 90 days">
-            <i class="dil" style="--hodnota:94%"></i>
-          </div>
-        </div>
-
-        <div class="q-karta karta" data-akce="rozbal" data-id="k1" aria-expanded="false">
-          <div class="q-karta-hlava">
-            <span class="q-osoba">
-              <span class="q-avatar">KA</span>
-              <span class="telo">
-                <span class="jmeno">Client A</span>
-                <span class="popis">Referral, Brno</span>
-              </span>
-            </span>
-            <span class="q-chip mala">Today</span>
-          </div>
-          <div class="q-pruh vztah" role="img"
-               aria-label="Relationship warmth, last contact today, limit 90 days">
-            <i class="dil" style="--hodnota:100%"></i>
-          </div>
-        </div>
+             Ve fragmentu stojí prázdný stav, tedy to, co je v kartotéce
+             první den; karty sem patří jen ty, které David zapsal.
+             Prázdno se v krabici svisle vystředí, viz .prazdno:only-child
+             v hlavičce téhle obrazovky. -->
+        <div class="prazdno"><b>No clients yet</b>The first card is created
+          with the client of your first job.</div>
 
       </div>
 
@@ -33411,10 +33124,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="deska-bok mt3">
         <span class="lbl">Overdue</span>
         <div class="list tight" data-p="clPoLhute">
-          <div class="row" data-go="klient" data-id="k2">
-            <span class="k">Client B, 24 days</span><span class="v tab">40,000</span>
-          </div>
-          <div class="row"><span class="k">Overdue total</span><span class="v tab">40,000</span></div>
+          <div class="row"><span class="k">Overdue total</span><span class="v tab">0</span></div>
         </div>
       </div>
 
@@ -33424,7 +33134,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="deska-bok mt3">
         <span class="lbl">Attention</span>
         <div class="list tight" data-p="clPozor">
-          <div class="row"><span class="k">Client D</span><span class="v muted">180 days ago</span></div>
+          <div class="prazdno"><b>Nobody is going quiet</b>Cards appear here once
+            one of them stops answering.</div>
         </div>
       </div>
 
@@ -33433,8 +33144,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="deska-bok mt3">
         <span class="lbl">Revenue</span>
         <div class="list tight" data-p="clObrat">
-          <div class="row"><span class="k">Client D</span><span class="v tab">120,000</span></div>
-          <div class="row"><span class="k">Client A</span><span class="v tab">30,000</span></div>
+          <div class="prazdno"><b>No revenue yet</b>A client shows up here with
+            the first invoice they pay.</div>
         </div>
       </div>
 
@@ -33484,24 +33195,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             </button>
           </header>
           <div class="q-kolotoc-pas" data-p="clPece">
-            <div class="q-kolotoc-kus">
-              <div class="q-karta" data-go="klient" data-id="k4">
-                <div class="q-karta-hlava">
-                  <span class="q-osoba">
-                    <span class="q-avatar mala">KD</span>
-                    <span class="telo">
-                      <span class="jmeno">Client D</span>
-                      <span class="popis">1 job in care</span>
-                    </span>
-                  </span>
-                </div>
-                <div class="q-karta-telo">
-                  <div class="list tight">
-                    <div class="row"><span class="k">Monthly</span><span class="v muted">no retainer</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="prazdno"><b>Nobody is in care</b>A client moved to the
+              care phase becomes a card in this strip.</div>
           </div>
         </section>
       </div>
@@ -33537,8 +33232,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              svislé osy mají 9 bodů; je to táž výjimka jako u mřížky
              příspěvků a stojí i s naměřeným kontrastem v grafy.css. -->
         <div class="sk-plat" data-p="clSoucty" data-kresba="rozptyl"
-             data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid"}'
-             data-data='[{"x":210,"y":120000,"r":6,"id":"k4","nadpis":"Client D"},{"x":92,"y":30000,"r":5,"id":"k1","nadpis":"Client A"},{"x":14,"y":0,"r":4,"id":"k5","nadpis":"Client E"}]'></div>
+             data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid","prazdno":"No cards yet"}'
+             data-data='[]'></div>
       </div>
 
     </div>
@@ -33869,10 +33564,10 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
         <div class="q-karta mt2">
           <div class="q-karta-hlava">
             <span class="q-osoba">
-              <span class="q-avatar" data-p="znak">CA</span>
+              <span class="q-avatar" data-p="znak">N</span>
               <span class="telo">
-                <span class="jmeno" data-p="jmeno">Client A</span>
-                <span class="popis" data-p="odkud">Referral, Brno</span>
+                <span class="jmeno" data-p="jmeno">Name</span>
+                <span class="popis" data-p="odkud">Unknown source</span>
               </span>
             </span>
             <span class="q-chip mala" data-p="kontakt">Today</span>
@@ -33933,7 +33628,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
             <div class="pair mt3">
               <span class="lbl">Next step</span>
-              <div class="txt" data-p="krok">Send the preview to Client A, tomorrow</div>
+              <div class="txt" data-p="krok">Nothing pending. Call before it cools.</div>
             </div>
           </div>
         </div>
@@ -34008,9 +33703,9 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="deska-bok mt3" data-p="bokKontakt">
         <span class="lbl">Contact</span>
         <div class="hstack between mt1">
-          <a class="kontaktni" data-p="mail" href="mailto:pavel@example.cz">
+          <a class="kontaktni" data-p="mail">
             <span class="lbl">Write</span>
-            <span class="adresa" data-p="adresa">pavel@example.cz</span>
+            <span class="adresa" data-p="adresa">Add a contact</span>
           </a>
           <button class="q-btn plny akcent" data-akce="slib">Promise</button>
         </div>
@@ -34327,8 +34022,9 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
            jsou VŽDYCKY čtyři: brána shoda.js počítá viditelné prvky
            a čtyři na telefonu proti dvěma na stole by byl nález.
 
-           Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
-           návrhová pravda pro galerii. -->
+           Kreslí ho O.nabidky v moduly/40-obchod.js ze živých nabídek,
+           takže ve fragmentu stojí zakrytý: pod dvěma nabídkami není co
+           stohovat a modul ho sám schová. -->
       <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
 
            2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
@@ -34339,38 +34035,13 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
            roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
            1920 klesne sloupec o těch 24 pod uložené číslo. -->
       <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
-              aria-expanded="false" aria-label="Latest proposals, tap to fan out">
-        <div class="q-stoh-karta" data-index="0" data-id="n1">
-          <dl class="q-stoh-udaje">
-            <dt>State</dt><dd>Sent</dd>
-            <dt>Silent</dt><dd>7 days</dd>
-          </dl>
-          <b class="q-stoh-titulek">40,000</b>
-          <span class="q-stoh-pod">Client B</span>
-        </div>
-        <div class="q-stoh-karta" data-index="1" data-id="n4">
-          <dl class="q-stoh-udaje">
-            <dt>State</dt><dd>Rejected</dd>
-            <dt>Silent</dt><dd>2 days</dd>
-          </dl>
-          <b class="q-stoh-titulek">20,000</b>
-          <span class="q-stoh-pod">Client E</span>
-        </div>
-      </button>
+              aria-expanded="false" aria-label="Latest proposals, tap to fan out"
+              hidden></button>
 
       <div class="q-seznam roste2" data-p="seznam">
 
-        <button class="q-polozka klik" data-akce="posun" data-id="n1">
-          <span class="telo"><span class="jmeno">Client B</span></span>
-          <span class="q-chip mala varovani">Silent 7 days</span>
-          <span class="akce tab">40,000</span>
-        </button>
-
-        <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
-          <span class="telo"><span class="jmeno">Client E</span></span>
-          <span class="q-chip mala obrys">Rejected, price</span>
-          <span class="akce tab">20,000</span>
-        </button>
+        <div class="prazdno"><b>No proposals yet</b>Log the first one and it
+          waits here until the client decides.</div>
 
       </div>
 
@@ -34996,23 +34667,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
              zkratka, ne jediná cesta. -->
         <div class="q-svih" data-svih>
           <span class="q-svih-akce">
-            <button class="uspech" type="button" data-akce="splnit" data-id="s2">Done</button>
-            <button class="klidna" type="button" data-akce="prirad" data-id="s2">Assign</button>
-          </span>
-          <div class="q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id="s2">
-            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                    aria-label="Done" data-napoveda="Mark it done"
-                    data-akce="splnit" data-id="s2"><i class="znak"></i></button>
-            <span class="telo">
-              <span class="co">Follow up on the proposal</span>
-              <span class="komu">Client B, <b class="majitel" data-akce="prirad" data-id="s2">David</b></span>
-            </span>
-            <span class="akce"><span class="q-chip mala varovani">today</span></span>
-          </div>
-        </div>
-
-        <div class="q-svih" data-svih>
-          <span class="q-svih-akce">
             <button class="uspech" type="button" data-akce="splnit" data-id="s3">Done</button>
             <button class="klidna" type="button" data-akce="prirad" data-id="s3">Assign</button>
           </span>
@@ -35025,23 +34679,6 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
               <span class="komu"><b class="majitel" data-akce="prirad" data-id="s3">David</b></span>
             </span>
             <span class="akce"><span class="q-chip mala varovani">today</span></span>
-          </div>
-        </div>
-
-        <div class="q-svih" data-svih>
-          <span class="q-svih-akce">
-            <button class="uspech" type="button" data-akce="splnit" data-id="s1">Done</button>
-            <button class="klidna" type="button" data-akce="prirad" data-id="s1">Assign</button>
-          </span>
-          <div class="q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id="s1">
-            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                    aria-label="Done" data-napoveda="Mark it done"
-                    data-akce="splnit" data-id="s1"><i class="znak"></i></button>
-            <span class="telo">
-              <span class="co">Send the preview</span>
-              <span class="komu">Client A, <b class="majitel" data-akce="prirad" data-id="s1">Max</b></span>
-            </span>
-            <span class="akce"><span class="q-chip mala varovani">tomorrow</span></span>
           </div>
         </div>
 
@@ -35074,11 +34711,11 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
             <span class="lbl">Overdue</span>
           </div>
           <div class="stat">
-            <div class="n tab">2</div>
+            <div class="n tab">1</div>
             <span class="lbl">Due today</span>
           </div>
           <div class="stat">
-            <div class="n tab">1</div>
+            <div class="n tab">0</div>
             <span class="lbl">This week</span>
           </div>
         </div>
@@ -35106,14 +34743,12 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="deska-bok mt3" data-p="kontext3">
         <span class="lbl">Tomorrow · queue</span>
         <div class="list tight mt1">
-          <div class="row">
-            <span class="k">Send the preview</span>
-            <span class="v muted">Client A</span>
-          </div>
+          <div class="prazdno"><b>Nothing due tomorrow</b>A promise with tomorrow
+            as its date lines up here.</div>
         </div>
         <span class="lbl mt3">Promises · states</span>
         <div class="list tight mt1">
-          <div class="row"><span class="k">Open</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Open</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Done</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Unassigned</span><span class="v tab">0</span></div>
         </div>
@@ -36174,11 +35809,9 @@ __|</pre>
         </div>
 
         <span class="lbl mt3">Leads waiting</span>
-        <div class="list tight mt1" data-p="poptSeznam">
-          <div class="row"><span class="k">Client A</span><span class="v muted">reply by Aug 28</span></div>
-        </div>
+        <div class="list tight mt1" data-p="poptSeznam"></div>
         <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
-        <div class="pod mt1" data-p="poptPrazdno" hidden>No inquiry waiting. Write the next call down here and it will not get lost.</div>
+        <div class="pod mt1" data-p="poptPrazdno">No inquiry waiting. Write the next call down here and it will not get lost.</div>
       </div>
 
       <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich
@@ -36270,7 +35903,7 @@ __|</pre>
      Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
      kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
      Nevyžádané obchodní sdělení e-mailem je podle zákona 480/2004 Sb.
-     protiprávní i vůči firmě a i vůči adrese info@firma.cz, pokuta jde do
+     protiprávní i vůči firmě a i vůči obecné firemní adrese, pokuta jde do
      10 000 000 Kč a důkazní břemeno nese odesílatel. Rozhoduje o tom pole
      teply z kontextOsloveni() v data.js a šablony v sablony.js e-mail
      studenému kontaktu nevydají, ani když se o něj někdo řekne jménem.
@@ -39341,7 +38974,7 @@ dsak.tech</textarea>
                       aria-label="Job 006, David, urgent">
                 <span class="telo">
                   <span>006 Job 006</span>
-                  <span class="druhy">Client D, handover</span>
+                  <span class="druhy">handover</span>
                 </span>
                 <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
               </button>
@@ -39350,7 +38983,7 @@ dsak.tech</textarea>
                       aria-label="Job 002, David, in progress">
                 <span class="telo">
                   <span>002 Job 002</span>
-                  <span class="druhy">Client B, proposal</span>
+                  <span class="druhy">proposal</span>
                 </span>
                 <span class="akce"><span class="q-chip mala akcent prijel">in progress</span></span>
               </button>
@@ -39374,7 +39007,7 @@ dsak.tech</textarea>
                       aria-label="Send a preview, unassigned, waiting">
                 <span class="telo">
                   <span>Send a preview</span>
-                  <span class="druhy">Client A, tomorrow</span>
+                  <span class="druhy">tomorrow</span>
                 </span>
                 <span class="akce"><span class="q-chip mala prijel">waiting</span></span>
               </button>
@@ -40373,15 +40006,13 @@ COMMITS OVER 34 DAYS
   GitHub snapshot from August 14, 2026, window from Jul 12, 34 days.
 
 PHASE MOVES
-  Aug 5 002 Job 002 (Client B), proposal
-  Aug 7 005 Job 005 (Client E), created
+  No job moved a phase in this period.
 
 PROMISES KEPT
-  Aug 9 Send the July invoice draft, Client D
+  No promise came due in this period.
 
 INVOICES ISSUED
-  Aug 6 2026/014, 30,000 Kč, deposit, 001 Job 001 (Client A)
-  Total 30,000 Kč.</div>
+  No invoice was issued in this period.</div>
           </div>
         </section>
 
@@ -40837,7 +40468,7 @@ INVOICES ISSUED
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
           <span class="telo">
             <span>Invoice draft</span>
-            <span class="druhy" data-p="podklad">006 Client D, 10,000 Kč</span>
+            <span class="druhy" data-p="podklad">Nothing ready to invoice</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">done</span></span>
           <i class="q-reflektor-linka" aria-hidden="true"></i>
@@ -40925,7 +40556,7 @@ INVOICES ISSUED
             <div>
               <div class="txt">Send the preview for approval</div>
               <div class="stav">
-                <span class="q-chip mala">001 Client A</span>
+                <span class="q-chip mala">001 Job 001</span>
                 <span class="sub">today</span>
               </div>
             </div>
@@ -40934,7 +40565,7 @@ INVOICES ISSUED
             <div>
               <div class="txt">Ask about the second landing page</div>
               <div class="stav">
-                <span class="q-chip mala">002 Client B</span>
+                <span class="q-chip mala">002 Job 002</span>
                 <span class="sub">this week</span>
               </div>
             </div>
@@ -40972,7 +40603,7 @@ INVOICES ISSUED
            a když se úkony na desku nevejdou, nedělá nic. -->
       <!-- BOK. Tři bloky s obsahem a pata, tedy čtyři sloupce vedle ČELA
            na 1920 (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese
-           jedno číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
+           jedno číslo ("3 notes by the guess", částku k vystavení);
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
            která něco udělá naslepo, není zkratka, ale sázka. -->
       <div class="deska-bok mt3" data-p="ukonyInbox">
@@ -40986,11 +40617,7 @@ INVOICES ISSUED
 
       <div class="deska-bok mt3" data-p="ukonyFaktury">
         <span class="lbl">To invoice</span>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">006 Client D</span><span class="v tab">10,000 Kč</span></div>
-          <div class="row"><span class="k">003 Client C</span><span class="v tab">6,000 Kč</span></div>
-          <div class="row"><span class="k">Total</span><span class="v tab">16,000 Kč</span></div>
-        </div>
+        <div class="pod mt1">No job is ready to invoice yet.</div>
       </div>
 
       <!-- Třetí blok: minulý týden, který úkon Report slibuje. Řádek
@@ -43066,7 +42693,7 @@ INVOICES ISSUED
 
         <!-- Účet je adresa, ne číslo, takže titulek a ne hero: hero má
              60 bodů a delší adresa by z něj vytekla ven. -->
-        <div class="title mt2" data-p="prihKdo">jmeno@example.com</div>
+        <div class="title mt2" data-p="prihKdo"></div>
         <div class="pod mt1" data-p="prihOd">Signed in August 18.</div>
 
         <!-- ============================================================
@@ -43179,7 +42806,7 @@ INVOICES ISSUED
                   aria-haspopup="menu" aria-expanded="false">
             <span class="q-ucet-text">
               <b data-p="prihUcetJmeno">David</b>
-              <span class="q-ucet-mail" data-p="prihUcetMail">jmeno@example.com</span>
+              <span class="q-ucet-mail" data-p="prihUcetMail">Email</span>
             </span>
             <span class="q-avatar q-ucet-podobizna" data-p="prihUcetIni" aria-hidden="true">D</span>
           </button>
@@ -46141,7 +45768,7 @@ INVOICES ISSUED
           <!-- ALERTY. Co hori, serazene od nejhorsiho. -->
           <span class="lbl">Alert center</span>
           <div class="list tight mt1" data-p="rdAlerty">
-            <div class="row"><span class="k">Deposit 2026/036 older than 14 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
+            <div class="row"><span class="k">Deposit older than 14 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
             <div class="row"><span class="k">Contract ends, Lease, in 12 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
             <div class="row"><span class="k">Proposal to Clinic silent 9 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
             <div class="row"><span class="k">Proposal to Baker silent 34 days</span><span class="v"><span class="q-chip mala pozor">Alert</span></span></div>
@@ -46161,7 +45788,7 @@ Tasks today: 2
 Contracts ending: 1
 
 Alerts:
-- [warning] Deposit 2026/036 older than 14 days
+- [warning] Deposit older than 14 days
 - [warning] Contract ends, Lease, in 12 days
 - [warning] Proposal to Clinic silent 9 days
 - [alert] Proposal to Baker silent 34 days</div></div>
@@ -46322,20 +45949,21 @@ Alerts:
           </div>
 
           <!-- PREPLNENI. Faktury po splatnosti, nejstarsi prvni, nad
-               deset radku se zbytek secte do jednoho. -->
+               deset radku se zbytek secte do jednoho. Radky drzi jen
+               tvar pole, obsah pise modul; zaznam tu zadny nestoji. -->
           <span class="lbl mt3">Overdue</span>
           <div class="list tight mt1" data-p="cfOverdue">
-            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">21 days late, level 1</span></span><span class="v tab">48 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/039 <span class="muted">9 days late, level 0</span></span><span class="v tab">12 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/038 <span class="muted">4 days late, level 0</span></span><span class="v tab">6 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/035 <span class="muted">33 days late, level 2</span></span><span class="v tab">24 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/033 <span class="muted">41 days late, level 2</span></span><span class="v tab">18 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">52 days late, level 2</span></span><span class="v tab">9 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/029 <span class="muted">60 days late, level 2</span></span><span class="v tab">15 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">71 days late, level 2</span></span><span class="v tab">22 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">80 days late, level 2</span></span><span class="v tab">11 000</span></div>
-            <div class="row"><span class="k">Invoice 2026/022 <span class="muted">95 days late, level 2</span></span><span class="v tab">30 000</span></div>
-            <div class="row"><span class="k"><span class="muted">4 more overdue</span></span><span class="v tab">51 000</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">days late, level</span></span><span class="v tab">0</span></div>
+            <div class="row"><span class="k"><span class="muted">More overdue</span></span><span class="v tab">0</span></div>
           </div>
 
           <!-- ROZDELAVANY STAV. Koncept upominky druheho stupne, jeste
@@ -46343,7 +45971,7 @@ Alerts:
           <span class="lbl mt3">Draft</span>
           <div class="koncept">
             <span class="lbl">Second reminder, not sent yet</span>
-            <div class="txt mt1">Second reminder, invoice 2026/041 for 48 000 Kc is 21 days past due. Please pay within 7 days.</div>
+            <div class="txt mt1">Second reminder, invoice {number} for {amount} Kc is {days} days past due. Please pay within 7 days.</div>
             <div class="hstack mt2">
               <button class="q-btn obrys" type="button" data-akce="cfUpominka" data-id="">Send</button>
               <button class="q-btn tichy" type="button">Edit first</button>
@@ -46613,9 +46241,9 @@ Alerts:
 
       <span class="lbl mt3">Client</span>
       <div class="q-osoba mt2">
-        <span class="q-avatar">BK</span>
-        <span class="telo"><span class="jmeno">Baker s.r.o.</span>
-        <span class="popis">Referral, Prague</span></span>
+        <span class="q-avatar">N</span>
+        <span class="telo"><span class="jmeno">Name</span>
+        <span class="popis">Unknown source</span></span>
       </div>
 
       <div class="plat">
@@ -46623,8 +46251,8 @@ Alerts:
           <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
           <span class="lbl">Contact persons</span>
           <div class="list tight mt1" data-p="kpOsoby">
-            <div class="row osoba"><span class="k">J. Baker<span class="role muted">Owner, j.baker@mail.com</span></span><span class="v tab">+420 111 222 333</span></div>
-            <div class="row osoba"><span class="k">P. Baker<span class="role muted">Shop manager</span></span><span class="v">p.baker@mail.com</span></div>
+            <div class="row osoba"><span class="k">Name<span class="role muted">Role, e-mail</span></span><span class="v tab">Phone</span></div>
+            <div class="row osoba"><span class="k">Name<span class="role muted">Role</span></span><span class="v">E-mail</span></div>
           </div>
 
           <!-- PREPLNENI. Historie vseho, od nejnovejsiho, nad dvacet
@@ -46936,15 +46564,15 @@ Alerts:
       <span class="lbl mt3">Documents</span>
       <div class="stats cisla mt2">
         <div class="stat">
-          <span class="n">2026/048</span>
+          <span class="n">0</span>
           <span class="lbl">Next invoice</span>
         </div>
         <div class="stat">
-          <span class="n">ZAL 2026/003</span>
+          <span class="n">0</span>
           <span class="lbl">Next deposit</span>
         </div>
         <div class="stat">
-          <span class="n" data-p="dkObjPocet">2</span>
+          <span class="n" data-p="dkObjPocet">0</span>
           <span class="lbl">Open orders</span>
         </div>
       </div>
@@ -46954,25 +46582,27 @@ Alerts:
           <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
           <span class="lbl">Archive search</span>
           <div class="hledani">
-            <input type="search" value="baker" aria-label="Search archive">
+            <input type="search" value="" aria-label="Search archive">
             <button class="q-btn obrys" type="button">Search</button>
           </div>
+          <!-- Radky drzi tvar pole, ne zaznam: jmeno dokladu, castka
+               a datum. Obsah pise O.dokumenty pri hledani. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">48 000 Kc</span></span><span class="v tab">2026-08-10</span></div>
-            <div class="row"><span class="k">Invoice 2026/036 <span class="muted">24 000 Kc</span></span><span class="v tab">2026-07-14</span></div>
-            <div class="row"><span class="k">Order OBJ 2026/002 <span class="muted">Baker, paper</span></span><span class="v tab">2026-08-28</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Order <span class="muted">supplier, item</span></span><span class="v tab">Date</span></div>
           </div>
 
           <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
           <span class="lbl mt3">More results</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">9 000 Kc</span></span><span class="v tab">2026-06-20</span></div>
-            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">22 000 Kc</span></span><span class="v tab">2026-05-30</span></div>
-            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">11 000 Kc</span></span><span class="v tab">2026-05-12</span></div>
-            <div class="row"><span class="k">Invoice 2026/019 <span class="muted">18 000 Kc</span></span><span class="v tab">2026-04-22</span></div>
-            <div class="row"><span class="k">Invoice 2026/014 <span class="muted">6 000 Kc</span></span><span class="v tab">2026-03-18</span></div>
-            <div class="row"><span class="k">Invoice 2026/009 <span class="muted">30 000 Kc</span></span><span class="v tab">2026-02-11</span></div>
-            <div class="row"><span class="k"><span class="muted">22 more in archive</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
           </div>
 
           <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
@@ -46986,10 +46616,10 @@ Alerts:
         <!-- PRVNI BOK. Objednavky s ciselni radou. -->
         <div class="deska-bok">
           <span class="lbl">Orders</span>
-          <div class="list tight mt1" data-p="dkObjednavky">
-            <div class="row"><span class="k">OBJ 2026/002 Paper</span><span class="v tab">4 200</span></div>
-            <div class="row"><span class="k">OBJ 2026/001 Toner</span><span class="v tab">2 800</span></div>
-          </div>
+          <div class="list tight mt1" data-p="dkObjednavky"></div>
+          <!-- Prazdny stav boku. Radky pise O.dokumenty; dokud zadna
+               objednavka neni, stoji tu veta, ne vymysleny doklad. -->
+          <div class="list"><div class="prazdno"><b>No orders yet</b>The order number range starts with the first one you issue.</div></div>
           <div class="hstack mt2">
             <button class="q-btn obrys" type="button">New order</button>
           </div>
@@ -48468,7 +48098,7 @@ __|</pre>
           <div class="vzorek pod-sebou">
             <div class="q-ucet">
               <button class="q-ucet-spoust" aria-haspopup="menu" aria-expanded="false">
-                <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">label@example.com</span></span>
+                <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">Email</span></span>
                 <span class="q-avatar q-ucet-podobizna">L</span>
               </button>
             </div>

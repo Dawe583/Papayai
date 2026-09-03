@@ -237,8 +237,9 @@
            jsou VŽDYCKY čtyři: brána shoda.js počítá viditelné prvky
            a čtyři na telefonu proti dvěma na stole by byl nález.
 
-           Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
-           návrhová pravda pro galerii. -->
+           Kreslí ho O.nabidky v moduly/40-obchod.js ze živých nabídek,
+           takže ve fragmentu stojí zakrytý: pod dvěma nabídkami není co
+           stohovat a modul ho sám schová. -->
       <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
 
            2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
@@ -249,38 +250,13 @@
            roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
            1920 klesne sloupec o těch 24 pod uložené číslo. -->
       <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
-              aria-expanded="false" aria-label="Latest proposals, tap to fan out">
-        <div class="q-stoh-karta" data-index="0" data-id="n1">
-          <dl class="q-stoh-udaje">
-            <dt>State</dt><dd>Sent</dd>
-            <dt>Silent</dt><dd>7 days</dd>
-          </dl>
-          <b class="q-stoh-titulek">40,000</b>
-          <span class="q-stoh-pod">Client B</span>
-        </div>
-        <div class="q-stoh-karta" data-index="1" data-id="n4">
-          <dl class="q-stoh-udaje">
-            <dt>State</dt><dd>Rejected</dd>
-            <dt>Silent</dt><dd>2 days</dd>
-          </dl>
-          <b class="q-stoh-titulek">20,000</b>
-          <span class="q-stoh-pod">Client E</span>
-        </div>
-      </button>
+              aria-expanded="false" aria-label="Latest proposals, tap to fan out"
+              hidden></button>
 
       <div class="q-seznam roste2" data-p="seznam">
 
-        <button class="q-polozka klik" data-akce="posun" data-id="n1">
-          <span class="telo"><span class="jmeno">Client B</span></span>
-          <span class="q-chip mala varovani">Silent 7 days</span>
-          <span class="akce tab">40,000</span>
-        </button>
-
-        <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
-          <span class="telo"><span class="jmeno">Client E</span></span>
-          <span class="q-chip mala obrys">Rejected, price</span>
-          <span class="akce tab">20,000</span>
-        </button>
+        <div class="prazdno"><b>No proposals yet</b>Log the first one and it
+          waits here until the client decides.</div>
 
       </div>
 

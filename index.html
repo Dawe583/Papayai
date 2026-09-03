@@ -14403,8 +14403,9 @@ font-size: 8pt;
            to jediné, co se schválně NEPŘENESLO, tedy termín.
 
            ODKUD SE OPSALO, ŘÍKÁ TITULEK. Slot predlohaZdroj nese celý
-           kus věty, tedy "job 007" nebo "the proposal for Klient B",
-           protože zdrojů je víc a "Copied from job" by u nabídky lhalo.
+           kus věty, tedy číslo zakázky, nebo nabídku i s klientem, pro
+           kterého je, protože zdrojů je víc a "Copied from job" by
+           u nabídky lhalo.
            Píše ho modul, který předlohu poslal, viz smlouvu
            window.Etalon.formular.novaZakazka v moduly/10-cas.js.
 
@@ -14779,7 +14780,7 @@ font-size: 8pt;
 
         <div class="q-seznam" data-p="pipeline"></div>
 
-        <div class="prazdno mt2" data-p="prazdno" hidden>
+        <div class="prazdno mt2" data-p="prazdno">
           <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
           <b>Nothing on the way</b>
@@ -15478,10 +15479,8 @@ font-size: 8pt;
             <span class="lbl">Retainers &middot; due <span data-p="pausalFakturyMesic"></span></span>
             <span class="lbl cislo" data-p="pausalFakturySoucet"></span>
           </div>
-          <div class="list tight mt2" data-p="pausalFakturySeznam">
-            <div class="row"><span class="k">Client A<span class="muted"> &middot; Job 004</span></span><span class="v tab">10,000</span></div>
-          </div>
-          <div class="pod mt2" data-p="pausalFakturyHotovo" hidden></div>
+          <div class="list tight mt2" data-p="pausalFakturySeznam"></div>
+          <div class="pod mt2" data-p="pausalFakturyHotovo"></div>
           <button class="q-btn tichy siroky mt2" type="button" data-akce="pausalVystav"
                   data-p="pausalVystav">Issue 1 retainer</button>
         </div>
@@ -15532,10 +15531,11 @@ font-size: 8pt;
              Popisek se kreslí jen na dílech širších než 24 bodů, takže
              se jména nepřekrývají; celý rozpis stojí v řádcích pod ním. -->
         <div class="center mt2" data-p="klientiSlunce" data-sirka="120" data-vyska="120"></div>
-        <div class="list tight mt2" data-p="klientiRozpad">
-          <div class="row"><span class="k">Client A</span><span class="v tab">20,000</span></div>
-          <div class="row"><span class="k">Client C</span><span class="v tab">10,000</span></div>
-        </div>
+        <div class="list tight mt2" data-p="klientiRozpad"></div>
+        <!-- Prázdno tohoto boku. V appce se bok bez placené faktury schová
+             celý (ukaz bokKlienti v 20-penize.js), v galerii stojí věta,
+             protože sama hlavička bez řádků nic neříká. -->
+        <div class="pod mt2">No payment is split by client yet.</div>
       </div>
 
       <!-- BOK: nevystavená práce po klientech. Doplňek k rozpadu placeného
@@ -15549,10 +15549,9 @@ font-size: 8pt;
           <span class="lbl">Uninvoiced · by client</span>
           <span class="lbl cislo" data-p="kfakturaciSoucet"></span>
         </div>
-        <div class="list tight mt2" data-p="kfakturaciRozpad">
-          <div class="row"><span class="k">Client B</span><span class="v tab">80,000</span></div>
-          <div class="row"><span class="k">Client C</span><span class="v tab">24,000</span></div>
-        </div>
+        <div class="list tight mt2" data-p="kfakturaciRozpad"></div>
+        <!-- Prázdno tohoto boku, ze stejného důvodu jako u rozpadu výš. -->
+        <div class="pod mt2">No uninvoiced work is split by client yet.</div>
       </div>
 
       <!-- BOK, pátý díl: poslední platby bez ohledu na měsíc. Domovská
@@ -16324,8 +16323,8 @@ font-size: 8pt;
              svislé osy mají 9 bodů; je to táž výjimka jako u mřížky
              příspěvků a stojí i s naměřeným kontrastem v grafy.css. -->
         <div class="sk-plat" data-p="clSoucty" data-kresba="rozptyl"
-             data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid"}'
-             data-data='[{"x":210,"y":120000,"r":6,"id":"k4","nadpis":"Client D"},{"x":92,"y":30000,"r":5,"id":"k1","nadpis":"Client A"},{"x":14,"y":0,"r":4,"id":"k5","nadpis":"Client E"}]'></div>
+             data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid","prazdno":"No cards yet"}'
+             data-data='[]'></div>
       </div>
 
     </div>
@@ -16586,8 +16585,9 @@ font-size: 8pt;
            jsou VŽDYCKY čtyři: brána shoda.js počítá viditelné prvky
            a čtyři na telefonu proti dvěma na stole by byl nález.
 
-           Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
-           návrhová pravda pro galerii. -->
+           Kreslí ho O.nabidky v moduly/40-obchod.js ze živých nabídek,
+           takže ve fragmentu stojí zakrytý: pod dvěma nabídkami není co
+           stohovat a modul ho sám schová. -->
       <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
 
            2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
@@ -16598,7 +16598,8 @@ font-size: 8pt;
            roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
            1920 klesne sloupec o těch 24 pod uložené číslo. -->
       <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
-              aria-expanded="false" aria-label="Latest proposals, tap to fan out"></button>
+              aria-expanded="false" aria-label="Latest proposals, tap to fan out"
+              hidden></button>
 
       <div class="q-seznam roste2" data-p="seznam"></div>
 
@@ -17445,7 +17446,7 @@ __|</pre>
         <span class="lbl mt3">Leads waiting</span>
         <div class="list tight mt1" data-p="poptSeznam"></div>
         <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
-        <div class="pod mt1" data-p="poptPrazdno" hidden>No inquiry waiting. Write the next call down here and it will not get lost.</div>
+        <div class="pod mt1" data-p="poptPrazdno">No inquiry waiting. Write the next call down here and it will not get lost.</div>
       </div>
 
       <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich
@@ -19016,7 +19017,7 @@ __|</pre>
                       aria-label="Job 006, David, urgent">
                 <span class="telo">
                   <span>006 Job 006</span>
-                  <span class="druhy">Client D, handover</span>
+                  <span class="druhy">handover</span>
                 </span>
                 <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
               </button>
@@ -19025,7 +19026,7 @@ __|</pre>
                       aria-label="Job 002, David, in progress">
                 <span class="telo">
                   <span>002 Job 002</span>
-                  <span class="druhy">Client B, proposal</span>
+                  <span class="druhy">proposal</span>
                 </span>
                 <span class="akce"><span class="q-chip mala akcent prijel">in progress</span></span>
               </button>
@@ -19049,7 +19050,7 @@ __|</pre>
                       aria-label="Send a preview, unassigned, waiting">
                 <span class="telo">
                   <span>Send a preview</span>
-                  <span class="druhy">Client A, tomorrow</span>
+                  <span class="druhy">tomorrow</span>
                 </span>
                 <span class="akce"><span class="q-chip mala prijel">waiting</span></span>
               </button>
@@ -19746,7 +19747,7 @@ __|</pre>
            a když se úkony na desku nevejdou, nedělá nic. -->
       <!-- BOK. Tři bloky s obsahem a pata, tedy čtyři sloupce vedle ČELA
            na 1920 (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese
-           jedno číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
+           jedno číslo ("3 notes by the guess", částku k vystavení);
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
            která něco udělá naslepo, není zkratka, ale sázka. -->
       <div class="deska-bok mt3" data-p="ukonyInbox"></div>
@@ -22450,7 +22451,8 @@ __|</pre>
           <div class="list tight mt1" data-p="cfPredplatne"></div>
 
           <!-- PREPLNENI. Faktury po splatnosti, nejstarsi prvni, nad
-               deset radku se zbytek secte do jednoho. -->
+               deset radku se zbytek secte do jednoho. Radky drzi jen
+               tvar pole, obsah pise modul; zaznam tu zadny nestoji. -->
           <span class="lbl mt3">Overdue</span>
           <div class="list tight mt1" data-p="cfOverdue"></div>
 
@@ -22459,7 +22461,7 @@ __|</pre>
           <span class="lbl mt3">Draft</span>
           <div class="koncept">
             <span class="lbl">Second reminder, not sent yet</span>
-            <div class="txt mt1">Second reminder, invoice 2026/041 for 48 000 Kc is 21 days past due. Please pay within 7 days.</div>
+            <div class="txt mt1">Second reminder, invoice {number} for {amount} Kc is {days} days past due. Please pay within 7 days.</div>
             <div class="hstack mt2">
               <button class="q-btn obrys" type="button" data-akce="cfUpominka" data-id="">Send</button>
               <button class="q-btn tichy" type="button">Edit first</button>
@@ -22616,9 +22618,9 @@ __|</pre>
 
       <span class="lbl mt3">Client</span>
       <div class="q-osoba mt2">
-        <span class="q-avatar">BK</span>
-        <span class="telo"><span class="jmeno">Baker s.r.o.</span>
-        <span class="popis">Referral, Prague</span></span>
+        <span class="q-avatar">N</span>
+        <span class="telo"><span class="jmeno">Name</span>
+        <span class="popis">Unknown source</span></span>
       </div>
 
       <div class="plat">
@@ -22796,11 +22798,11 @@ __|</pre>
       <span class="lbl mt3">Documents</span>
       <div class="stats cisla mt2">
         <div class="stat">
-          <span class="n">2026/048</span>
+          <span class="n">0</span>
           <span class="lbl">Next invoice</span>
         </div>
         <div class="stat">
-          <span class="n">ZAL 2026/003</span>
+          <span class="n">0</span>
           <span class="lbl">Next deposit</span>
         </div>
         <div class="stat">
@@ -22814,25 +22816,27 @@ __|</pre>
           <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
           <span class="lbl">Archive search</span>
           <div class="hledani">
-            <input type="search" value="baker" aria-label="Search archive">
+            <input type="search" value="" aria-label="Search archive">
             <button class="q-btn obrys" type="button">Search</button>
           </div>
+          <!-- Radky drzi tvar pole, ne zaznam: jmeno dokladu, castka
+               a datum. Obsah pise O.dokumenty pri hledani. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">48 000 Kc</span></span><span class="v tab">2026-08-10</span></div>
-            <div class="row"><span class="k">Invoice 2026/036 <span class="muted">24 000 Kc</span></span><span class="v tab">2026-07-14</span></div>
-            <div class="row"><span class="k">Order OBJ 2026/002 <span class="muted">Baker, paper</span></span><span class="v tab">2026-08-28</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Order <span class="muted">supplier, item</span></span><span class="v tab">Date</span></div>
           </div>
 
           <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
           <span class="lbl mt3">More results</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">9 000 Kc</span></span><span class="v tab">2026-06-20</span></div>
-            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">22 000 Kc</span></span><span class="v tab">2026-05-30</span></div>
-            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">11 000 Kc</span></span><span class="v tab">2026-05-12</span></div>
-            <div class="row"><span class="k">Invoice 2026/019 <span class="muted">18 000 Kc</span></span><span class="v tab">2026-04-22</span></div>
-            <div class="row"><span class="k">Invoice 2026/014 <span class="muted">6 000 Kc</span></span><span class="v tab">2026-03-18</span></div>
-            <div class="row"><span class="k">Invoice 2026/009 <span class="muted">30 000 Kc</span></span><span class="v tab">2026-02-11</span></div>
-            <div class="row"><span class="k"><span class="muted">22 more in archive</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
           </div>
 
           <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
@@ -22847,6 +22851,9 @@ __|</pre>
         <div class="deska-bok">
           <span class="lbl">Orders</span>
           <div class="list tight mt1" data-p="dkObjednavky"></div>
+          <!-- Prazdny stav boku. Radky pise O.dokumenty; dokud zadna
+               objednavka neni, stoji tu veta, ne vymysleny doklad. -->
+          <div class="list"><div class="prazdno"><b>No orders yet</b>The order number range starts with the first one you issue.</div></div>
           <div class="hstack mt2">
             <button class="q-btn obrys" type="button">New order</button>
           </div>
@@ -24128,7 +24135,7 @@ __|</pre>
           <div class="vzorek pod-sebou">
             <div class="q-ucet">
               <button class="q-ucet-spoust" aria-haspopup="menu" aria-expanded="false">
-                <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">label@example.com</span></span>
+                <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">Email</span></span>
                 <span class="q-avatar q-ucet-podobizna">L</span>
               </button>
             </div>
@@ -24970,7 +24977,6 @@ __|</pre>
         <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
           <span class="lbl">Job · summary</span>
           <div class="list tight mt2" data-p="souhrnZakazky">
-            <div class="row"><span class="k">Client</span><span class="v muted">Client A</span></div>
             <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
             <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
             <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
@@ -25014,7 +25020,7 @@ __|</pre>
            PROČ PŘED OZNÁMENÍM. Vystavení faktury je jediný nevratný úkon
            na téhle ploše a do vlny 15 ho potvrzoval jeden řádek textu,
            který se za čtyři vteřiny sundal. Převod ukáže, CO se pohnulo:
-           From zakázka a částka, To klient a číslo dokladu (2026/089),
+           From zakázka a částka, To klient a číslo dokladu,
            prstenec se po dopsání do databáze otočí do fajfky. Teprve za
            ním přijde oznámení, tedy věta se součtem; obojí naráz by
            potvrzovalo dvakrát, tak se toast pouští až po dojezdu
@@ -44599,7 +44605,7 @@ function kodSyntaxe() {
       '<div class="pod mt1">Name a client or a job in the text and the note ' +
       'files itself. Anything else waits in Inbox.</div>' +
       '<div class="list tight mt1">' +
-      radekBoku('Draft for Client A', 'files itself') +
+      radekBoku('Draft for client name', 'files itself') +
       radekBoku('Buy a new SSD', 'waits in Inbox') +
       '</div>';
   }
