@@ -234,6 +234,217 @@ window.Etalon = window.Etalon || {};
       kilobajty delší a nakreslí se stejně. */
   function des(x) { return Math.round(x * 10) / 10; }
 
+  // ============================================================
+  // ČÍSLO V KRESBĚ, vlna 3. září
+  //
+  // David: "vylepšit vizuálně všechny grafy, aby čísla na nich byly co
+  // nejvíce citelně". Nářadí je společné pro obě knihy kreseb;
+  // kresby.js si ho bere přes K(), aby existovala jedna definice a ne
+  // dvě: dvě kopie by se rozešly hned, jak by jedna dostala výjimku,
+  // přesně jak to u sirkaDrahy a spadTela stojí výš.
+  // ============================================================
+
+  /* SVĚTELNÝ LEM KOLEM ČÍSLA.
+
+     Číslo, které leží na barvě dat, se bez lemu nedá přečíst ani na
+     světlém dílu (splyne), ani na tmavém (zmizí). V SVG se lem dělá
+     JEDINĚ přes paint-order: tah se vykreslí před výplní, takže písmo
+     dostane haló bez druhého elementu. text-shadow je slepá cesta,
+     preview/pohyb.css řádek 1457 ho v kůži Surface maže pravidlem
+     ".plochy * { text-shadow: none !important }", takže by lem ve
+     Surface nebyl vůbec.
+
+     Píše se PREZENTAČNÍMI ATRIBUTY, ne slohem. Prezentační atribut má
+     nejnižší váhu ze všeho, takže kresba drží lem i bez CSS a dráha,
+     která vlastní grafy.css, ho přebije obyčejným pravidlem na
+     .graf-lem, bez !important. Šířka 3 body je zadání; barva je plocha
+     pod kresbou (--plocha-1), tedy tuš se světelným lemem, ne bílý text
+     s tmavým obrysem: tmavý obrys se na dvanácti bodech slévá do skvrny
+     (změřeno na vzorníku 2. září, viz grafy.css u .kresba.slunce). */
+  function lem(t) {
+    if (!t) return t;
+    t.classList.add('graf-lem');
+    t.setAttribute('paint-order', 'stroke fill');
+    t.setAttribute('stroke', 'var(--plocha-1)');
+    t.setAttribute('stroke-width', '3');
+    t.setAttribute('stroke-linejoin', 'round');
+    return t;
+  }
+
+  /* OZNAČENÍ ČÍSLA. Třída .graf-cislo řekne, že text je hodnota ze dat
+     a ne jméno osy nebo fáze; data-usazeni řekne, kde vůči své značce
+     stojí. Na barvě dat leží všechno kromě osy, takže lem dostává
+     všechno kromě ní: popisek osy leží na podkladu kresby, kde by lem
+     jenom zesílil písmo. */
+  function cislovka(t, usazeni) {
+    if (!t) return t;
+    t.classList.add('graf-cislo');
+    t.setAttribute('data-usazeni', usazeni || 'osa');
+    if (usazeni !== 'osa') lem(t);
+    return t;
+  }
+
+  /* MĚŘÍTKO KRESBY, tedy kolik bodů obrazovky připadá na jednotku
+     viewBoxu. Ptá se na ně všechno, co potřebuje velikost na obrazovce
+     a ne v souřadnicích. */
+  function meritko(svg) {
+    if (!svg || !svg.isConnected) return 0;
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !(vb.width > 0)) return 0;
+    var sr = svg.getBoundingClientRect();
+    if (!(sr.width > 0)) return 0;
+    return sr.width / vb.width;
+  }
+
+  /* DNO PÍSMA JE 12 BODŮ NA OBRAZOVCE, NE 12 VE VIEWBOXU.
+
+     svg se škáluje, takže font-size zapsaný v souřadnicích viewBoxu
+     NENÍ velikost na obrazovce: na obrazovce je to font-size krát
+     měřítko. Naměřeno 3. září na sestavené appce: jiskra ve Výhledu na
+     402 má viewBox 120 široký v dráze 113 bodů, tedy měřítko 0,939
+     a z dvanáctky vyjde 11,3 bodu, což je pod dnem doktríny
+     (docs/03-design.md). Potřebná velikost ve viewBoxu je proto
+     12 děleno měřítkem, tedy 12,8.
+
+     Dopisuje se JEN když měřítko spadne pod jedničku, a to slohem, ne
+     atributem: prezentační atribut by kterékoli pravidlo v grafy.css
+     přebilo a tady jde o DNO, které přebít nesmí. Všude jinde v appce
+     je měřítko jedna nebo víc (naměřeno: čára, trychtýř, prstenec,
+     kostky i budík mají 1,000 az 1,208), takže se nezapíše nic
+     a velikost drží grafy.css. */
+  function dnoPisma(svg) {
+    var mer = meritko(svg);
+    if (!(mer > 0) || mer >= 0.995) return;
+    var texty = svg.querySelectorAll('text');
+    for (var i = 0; i < texty.length; i++) {
+      var t = texty[i];
+      var fs = parseFloat(getComputedStyle(t).fontSize);
+      if (!isFinite(fs) || fs <= 0) continue;
+      if (fs * mer >= 11.95) continue;
+      t.style.fontSize = des(12 / mer) + 'px';
+    }
+  }
+
+  /* VTĚSNÁNÍ TEXTU DO VIEWBOXU.
+
+     Popisek, který přečuhuje přes hranu viewBoxu, se neusekne napůl:
+     usekne se jeho přečuhující kus a ze záporné jedné a půl miliónu
+     zbyde "1.5M", tedy opačné číslo. Naměřeno 3. září na Výhledu:
+     svislá osa čáry má okraj 28 bodů, popisek "-1.5M" měří 32, takže
+     začínal na x rovno mínus osm a znaménko leželo za hranou; z devíti
+     popisků osy jich takhle přišlo o kus šest a vrchní "2M" ještě
+     o 5 bodů shora. Totéž na rozptylu ("100k" na x mínus tři) a na
+     trychtýři (číslo nad segmentem na y mínus dva, procento pod ním
+     2 body pod dnem).
+
+     Šířku kresby to NEMĚNÍ, mění polohu textu: rozšířit kresbu o osu
+     by znamenalo dvě různě široké kresby podle toho, jestli osu má,
+     a shoda.js měří šířku na bod. Měří se přes getBoundingClientRect,
+     ne getBBox, protože text v otočené nebo posunuté skupině (trychtýř,
+     prstenec) má getBBox v místních souřadnicích a proti hraně viewBoxu
+     se porovnat nedá; převod zpátky na jednotky viewBoxu je dělení
+     měřítkem, které je při výchozím preserveAspectRatio stejnoměrné. */
+  function vtesnej(svg) {
+    if (!svg || !svg.isConnected) return;
+    var mer = meritko(svg);
+    if (!(mer > 0)) return;
+    var sr = svg.getBoundingClientRect();
+    var texty = svg.querySelectorAll('text');
+    for (var i = 0; i < texty.length; i++) {
+      var t = texty[i];
+      if (t.getAttribute('data-vtesnat') === 'ne') continue;
+      var cr = t.getBoundingClientRect();
+      if (!(cr.width > 0)) continue;
+      /* REZERVA NAHOŘE A DOLE, ne po stranách. getBoundingClientRect
+         vrací nad textem EM RÁMEČEK, ne obtah písmen: dvanáctibodová
+         "2M" má rámeček 16 bodů vysoký, ale verzálka v něm měří 8,7
+         a nad ní zbývá 3,3 bodu prázdna (naměřeno 3. září na svislé
+         ose čáry). Posunout text o celý přesah rámečku by ho utlačilo
+         o ty tři body zbytečně a rozestup dvou sousedních popisků osy,
+         který je 22,5 bodu, by se propadl pod výšku rámečku. Po
+         stranách rezerva není: vodorovně rámeček na písmenech sedí. */
+      var fs = parseFloat(getComputedStyle(t).fontSize);
+      if (!isFinite(fs) || fs <= 0) fs = 12;
+      var rezervaN = fs * 0.27 * mer, rezervaD = fs * 0.2 * mer;
+      var dx = 0, dy = 0;
+      if (cr.left < sr.left) dx = (sr.left - cr.left) / mer;
+      else if (cr.right > sr.right) dx = -(cr.right - sr.right) / mer;
+      if (cr.top < sr.top - rezervaN) dy = (sr.top - rezervaN - cr.top) / mer;
+      else if (cr.bottom > sr.bottom + rezervaD) dy = -(cr.bottom - rezervaD - sr.bottom) / mer;
+      if (dx) {
+        var x = parseFloat(t.getAttribute('x'));
+        if (isFinite(x)) t.setAttribute('x', des(x + dx));
+      }
+      if (dy) {
+        var y = parseFloat(t.getAttribute('y'));
+        if (isFinite(y)) t.setAttribute('y', des(y + dy));
+      }
+    }
+  }
+
+  /* PROŘEDĚNÍ POPISKŮ PODLE NAMĚŘENÉ ŠÍŘKY.
+
+     Kolik popisků se na osu vejde, nerozhoduje jejich POČET, ale jejich
+     ŠÍŘKA: dvanáct popisků po 22 bodech se vejde tam, kde se čtyři po
+     77 bodech nevejdou (obojí naměřeno na čáře ve Výhledu, popisky
+     měsíců proti koncové cifře). Bere se proto změřená šířka každého
+     z nich a zkouší se krok jedna, dva, tři a dál; když se ani při
+     kroku přes půl řady nevejdou dva sousedi, zůstanou jen krajní,
+     a když se do sebe pletou i ty, zůstane poslední, tedy dnešek.
+     Ostatní z kresby odejdou a jejich číslo zůstává v bublině
+     a v aria-label, tedy tam, kde ho nic neořízne.
+
+     VZDUCH 6 BODŮ mezi dvěma popisky: pod ním se dvě čísla čtou jako
+     jedno (změřeno na časové ose čáry, kde popisky stojí 45 bodů od
+     sebe a nejširší z nich měří 26,7).
+
+     Vrací stav pro data-cisla na kořenovém svg, aby dráha grafy.css
+     viděla, jestli kresba čísla proředila. */
+  function prored(texty, vzduchBodu) {
+    var pole = [];
+    for (var i = 0; i < texty.length; i++) {
+      var cr = texty[i].getBoundingClientRect();
+      if (cr.width > 0) pole.push({ el: texty[i], l: cr.left, p: cr.right });
+    }
+    if (pole.length < 2) return 'vsechna';
+    pole.sort(function (a, b) { return a.l - b.l; });
+    var vzduch = (typeof vzduchBodu === 'number') ? vzduchBodu : 6;
+    function sedi(vybrane) {
+      for (var j = 1; j < vybrane.length; j++) {
+        if (vybrane[j].l - vybrane[j - 1].p < vzduch) return false;
+      }
+      return true;
+    }
+    var vybrane = null;
+    for (var krok = 1; krok <= Math.ceil(pole.length / 2); krok++) {
+      var zkouska = pole.filter(function (o, k) { return k % krok === 0; });
+      if (sedi(zkouska)) { vybrane = zkouska; break; }
+    }
+    if (vybrane && vybrane.length === pole.length) return 'vsechna';
+    if (!vybrane) {
+      var kraje = [pole[0], pole[pole.length - 1]];
+      vybrane = sedi(kraje) ? kraje : [pole[pole.length - 1]];
+    }
+    for (var m = 0; m < pole.length; m++) {
+      if (vybrane.indexOf(pole[m]) < 0) pole[m].el.remove();
+    }
+    return 'prorideno';
+  }
+
+  /* Stav čísel na kořenovém svg. Dráha, která vlastní grafy.css, z něj
+     pozná, jestli kresba vypsala všechna čísla, nebo je proředila. */
+  function stavCisel(svg, stav) {
+    if (svg) svg.setAttribute('data-cisla', stav || 'vsechna');
+  }
+
+  /* Značka, u které číslo stojí. Selektor pro dráhu grafy.css: pod
+     číslem se dá sloupec nebo díl ztlumit, aby číslo neleželo na plné
+     sytosti. */
+  function neseCislo(znacka) {
+    if (znacka) znacka.setAttribute('data-nese-cislo', '1');
+    return znacka;
+  }
+
   // Pořadové číslo pro id přechodů. Appka je jeden soubor, takže se id
   // v celém dokumentu nesmí opakovat: dva grafy se stejným id přechodu
   // by kreslily oba tím prvním.
@@ -1996,7 +2207,9 @@ window.Etalon = window.Etalon || {};
         });
       }
       if (p.popisek) {
-        var t = tvor('text', 'pasmo-popisek');
+        // Popisek pásma leží NAD daty (čára pásmem prochází), takže
+        // lem, ne holá tuš.
+        var t = cislovka(tvor('text', 'pasmo-popisek'), 'uvnitr');
         atr(t, { x: des(x + 4), y: des(y + Math.min(h - 2, 9)) });
         t.textContent = p.popisek;
         g.appendChild(t);
@@ -2329,6 +2542,7 @@ window.Etalon = window.Etalon || {};
           'text-anchor': 'end'
         });
         t.textContent = g.cisloKratce(d.hodnota);
+        cislovka(t, 'osa');
         mrez.appendChild(t);
       });
     } else {
@@ -2338,6 +2552,8 @@ window.Etalon = window.Etalon || {};
         var t = tvor('text', 'dilek');
         atr(t, { x: okrajY, y: des(Math.max(8, vyskaDat - d.podil / 100 * vyskaDat - 3)) });
         t.textContent = format(d.hodnota);
+        // Dílek leží NAD daty, ne vedle nich: bez lemu ho čára přejede.
+        cislovka(t, 'uvnitr');
         mrez.appendChild(t);
       });
     }
@@ -2376,6 +2592,7 @@ window.Etalon = window.Etalon || {};
           'text-anchor': 'end'
         });
         t.textContent = g.cisloKratce(d.hodnota);
+        cislovka(t, 'osa');
         mrez.appendChild(t);
       });
     }
@@ -2506,6 +2723,9 @@ window.Etalon = window.Etalon || {};
           'text-anchor': 'end'
         });
         cifraKon.textContent = format(koncovy.hodnota);
+        // Koncová hodnota leží NA kresbě, tedy na ploše i na čáře; lem
+        // je jediné, co ji tam udrží čitelnou (viz lem() nahoře).
+        cislovka(cifraKon, 'konec');
         s.appendChild(cifraKon);
       }
     }
@@ -2565,6 +2785,19 @@ window.Etalon = window.Etalon || {};
     // odpojeným SVG vrací nuly. Jednotkové cesty tu stojí s ním,
     // takže se obojí drží pohromadě.
     if (cifraKon && koncovy) usadCifru(cifraKon, tela, koncovy, vyskaDat);
+
+    /* ČÍSLA AZ TEĎ, NAD ŽIVOU KRESBOU (vlna 3. září). Všechny tři
+       kroky potřebují ZMĚŘENÝ text, a ten zná jedině prohlížeč nad
+       vloženým svg; nad odpojeným vrací getBoundingClientRect nuly,
+       stejně jako getBBox u usadCifru výš.
+
+       Pořadí je dané: dno písma se musí zapsat DŘÍV, než se měří šířky,
+       jinak by se prořeďovalo podle písma, které tam nakonec nebude.
+       Vtěsnání jde POSLEDNÍ, protože prořeďování popisky ubírá a ubraný
+       popisek už není co vtěsnávat. */
+    dnoPisma(s);
+    stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
+    vtesnej(s);
 
     // 10. ZNAČKY UDÁLOSTÍ jako HTML vrstva NAD svg (bklit
     //     chart-markers.tsx). Leží mimo svg schválně: kroužek 28 bodů
@@ -2759,6 +2992,43 @@ window.Etalon = window.Etalon || {};
     s.appendChild(cileG);
     host.appendChild(s);
     jednotkoveCesty(s);
+
+    /* POSLEDNÍ HODNOTA ČÍSLEM, 3. září (David: "aby čísla na nich byly
+       co nejvíce citelně"). Jiskra do téhle chvíle nenesla jediné
+       číslo: hodnotu měla jen v bublině, tedy jen pro toho, kdo na ni
+       sáhne. Řádek seznamu se přitom čte očima, ne prstem.
+
+       Kreslí se JEN KDYŽ ZBYDE MÍSTO, a to naměřené, ne odhadnuté:
+       text se vloží, změří se jeho šířka a když by zabral víc než
+       třetinu jiskry, zase odejde, protože z jiskry by zbyl proužek.
+       Naměřeno na Výhledu 402: jiskra je 120 bodů široká v dráze 113
+       (měřítko 0,939), takže třetina je 40 bodů; "12" měří 14,
+       "1,079,784" 63 a to je nad limitem. Číslo tam pak není a hodnotu
+       nese bublina a aria-label, jako dosud.
+
+       Stojí na konci řady a je zarovnané na pravý kraj, tedy tam, kde
+       jiskra končí a kde ji čte oko naposled. Lem drží čitelnost nad
+       plochou pod čárou. */
+    if (idxKon >= 0 && body[idxKon].hodnota !== null && o.cislo !== false) {
+      var bkon = body[idxKon];
+      var tk2 = cislovka(tvor('text', 'kon-cifra'), 'konec');
+      atr(tk2, { x: des(sirka), y: des(Math.max(10, Math.min(vyska - 2, bkon.y - 5))), 'text-anchor': 'end' });
+      tk2.textContent = format(bkon.hodnota);
+      s.appendChild(tk2);
+      dnoPisma(s);
+      var sirkaCifry = tk2.getBoundingClientRect().width;
+      var mer2 = meritko(s);
+      if (!(sirkaCifry > 0) || !(mer2 > 0) || sirkaCifry / mer2 > sirka / 3) {
+        tk2.remove();
+        stavCisel(s, 'zadna');
+      } else {
+        neseCislo(tk2);
+        stavCisel(s, 'vsechna');
+        vtesnej(s);
+      }
+    } else {
+      stavCisel(s, 'zadna');
+    }
     return s;
   }
 
@@ -2786,6 +3056,38 @@ window.Etalon = window.Etalon || {};
    * 0,08 em, které --stred-popis nese; odhad z počtu znaků by u téhož
    * textu vyšel o 8 bodů kratší.
    */
+  /* SOUMĚRNÉ POSAZENÍ DVOJICE VE STŘEDU (prstenec, prstence, budík,
+     měrák). Rozestup základen se bere ze SKUTEČNÝCH velikostí písma,
+     tedy z toho, co nad kresbou stojí v grafy.css, ne z čísla zapsaného
+     při kreslení: kdo velikost v CSS změní, dostane správný rozestup
+     zadarmo. Verzálka 0,72 velikosti a horní dotah 0,78 jsou poměry
+     rodiny, kterou appka používá; naměřeno na dvanáctibodovém písmu,
+     kde verzálka měří 8,7 bodu.
+     Vystavuje se pro kresby.js, protože prstence a budík mají tentýž
+     střed a druhá kopie by se s touhle rozešla. */
+  function usadStred(svg, stredY) {
+    if (!svg || !svg.isConnected) return;
+    var cifra = svg.querySelector('.stred-cifra');
+    if (!cifra) return;
+    var pod = svg.querySelector('.stred-popis');
+    function vel(el) {
+      var v = parseFloat(getComputedStyle(el).fontSize);
+      return (isFinite(v) && v > 0) ? v : 12;
+    }
+    var vc = vel(cifra);
+    if (!pod) {
+      cifra.setAttribute('y', des(stredY + vc * 0.36));
+      return;
+    }
+    var vp = vel(pod);
+    var rozestup = vc * 0.72 + vp * 0.78;
+    // Souměrně kolem středu: verzálka cifry nahoře, účaří popisku dole.
+    var celek = vc * 0.72 + rozestup - vp * 0.78 + vp * 0.72;
+    var horni = stredY - celek / 2 + vc * 0.72;
+    cifra.setAttribute('y', des(horni));
+    pod.setAttribute('y', des(horni + rozestup));
+  }
+
   function usadPopisStredu(svg, sirkaDiry) {
     if (!svg || !svg.isConnected) return;
     var pod = svg.querySelector('.stred-popis');
@@ -2941,7 +3243,20 @@ window.Etalon = window.Etalon || {};
 
     var cifra = null;
     if (o.stred !== false) {
-      cifra = tvor('text', 'stred-cifra');
+      /* DVĚ ŘÁDKY VE STŘEDU SE NESMÍ DOTÝKAT, 3. září.
+         Naměřeno na Slibech 402: cifra měla základnu na stred + 1
+         a rámeček 33 az 54, popisek základnu na stred + 13 a rámeček
+         49 az 65, tedy pět bodů přes sebe; dolní dotahy cifry seděly
+         na horních dotazích popisku. Rozestup se proto počítá
+         z VELIKOSTI PÍSMA, ne z pevné třináctky: cifra má 16 bodů,
+         popisek 12 a mezi dvěma základnami musí být aspoň součet
+         verzálky cifry (0,72 velikosti) a horního dotahu popisku
+         (0,78 velikosti), tedy 16 krát 0,72 plus 12 krát 0,78 =
+         21 bodů. Dvojice se přitom posadí SOUMĚRNĚ kolem středu díry,
+         aby prstenec nevypadal, že mu text sjel dolů.
+         Skutečné velikosti se přečtou az nad vloženou kresbou, protože
+         je drží grafy.css; tady stojí předloha, kterou usad() opraví. */
+      cifra = cislovka(tvor('text', 'stred-cifra'), 'stred');
       atr(cifra, { x: stred, y: stred + 1, 'text-anchor': 'middle' });
       cifra.textContent = (typeof o.stred === 'string') ? o.stred : format(soucet);
       s.appendChild(cifra);
@@ -2953,7 +3268,11 @@ window.Etalon = window.Etalon || {};
       }
     }
     host.appendChild(s);
+    usadStred(s, stred);
     usadPopisStredu(s, velikost - 2 * tah);
+    dnoPisma(s);
+    vtesnej(s);
+    stavCisel(s, 'vsechna');
 
     // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
     // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
@@ -3196,6 +3515,20 @@ window.Etalon = window.Etalon || {};
       if (!radky.length) radky = [format(celky[i])];
       skupina.setAttribute('data-bublina', (sl.popis || '') + '\n' + radky.join('\n'));
       s.appendChild(skupina);
+      /* CELEK NAD SLOUPCEM, 3. září. Skládané sloupce do téhle chvíle
+         nenesly číslo vůbec: součet dílů se dal zjistit jedině
+         bublinou. Nad sloupcem stojí SOUČET, ne díly: dílů jsou čtyři
+         a čtyři čísla nad sloupcem 26 bodů širokým jsou skvrna.
+         Nula se kreslí taky, a to schválně: prázdný sloupec se pak
+         pozná od sloupce, který se nenačetl. */
+      var celkovy = cislovka(tvor('text', 'hodnota'), 'nad');
+      atr(celkovy, {
+        x: des(x + sirka / 2),
+        y: des(Math.max(11, dno - soucet - 5)), 'text-anchor': 'middle'
+      });
+      celkovy.textContent = format(celky[i]);
+      neseCislo(skupina);
+      s.appendChild(celkovy);
       if (popisky[i]) {
         var t2 = tvor('text', 'popisek');
         atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
@@ -3204,6 +3537,13 @@ window.Etalon = window.Etalon || {};
       }
     });
     host.appendChild(s);
+    dnoPisma(s);
+    // Popisky pod osou i čísla nad sloupci se proředí zvlášť: časová osa
+    // a řada hodnot jsou dvě řady a jedna se smí proředit, aniž by se
+    // druhá dotkla.
+    prored(s.querySelectorAll('text.popisek'), 6);
+    stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
+    vtesnej(s);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
         return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
@@ -3308,7 +3648,7 @@ window.Etalon = window.Etalon || {};
       s.appendChild(ryska);
     });
 
-    var cifra = tvor('text', 'stred-cifra');
+    var cifra = cislovka(tvor('text', 'stred-cifra'), 'stred');
     atr(cifra, { x: cx, y: cy - 2, 'text-anchor': 'middle' });
     cifra.textContent = format(hodnota);
     s.appendChild(cifra);
@@ -3319,6 +3659,12 @@ window.Etalon = window.Etalon || {};
       s.appendChild(pod);
     }
     host.appendChild(s);
+    // Střed měráku sedí NAD dnem oblouku, ne na středu kresby: dolní
+    // půlka kresby je prázdná, protože oblouk je půlkruh.
+    usadStred(s, cy - tah);
+    dnoPisma(s);
+    vtesnej(s);
+    stavCisel(s, 'vsechna');
     return s;
   }
 
@@ -3380,6 +3726,17 @@ window.Etalon = window.Etalon || {};
       skupina.setAttribute('data-x', des(x + sirka / 2));
       skupina.setAttribute('data-bublina', (p.popis || '') + '\n' + format(Number(p.pocet) || 0));
       s.appendChild(skupina);
+      // POČET NAD SLOUPCEM, 3. září. Histogram říká, kolikrát se
+      // hodnota stala, a to číslo do téhle chvíle bylo jen v bublině.
+      // Nula se kreslí taky: prázdné pásmo se pak pozná od nenačteného.
+      var poc = cislovka(tvor('text', 'hodnota'), 'nad');
+      atr(poc, {
+        x: des(x + sirka / 2),
+        y: des(Math.max(11, pas - zaklad - h - 5)), 'text-anchor': 'middle'
+      });
+      poc.textContent = format(Number(p.pocet) || 0);
+      neseCislo(skupina);
+      s.appendChild(poc);
       if (p.popis) {
         var t2 = tvor('text', 'popisek');
         atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
@@ -3388,6 +3745,10 @@ window.Etalon = window.Etalon || {};
       }
     });
     host.appendChild(s);
+    dnoPisma(s);
+    prored(s.querySelectorAll('text.popisek'), 6);
+    stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
+    vtesnej(s);
     return s;
   }
 
@@ -3503,6 +3864,7 @@ window.Etalon = window.Etalon || {};
     // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
     // uprostřed a tentýž problém s dírou.
     usadPopisStredu: usadPopisStredu,
+    usadStred: usadStred,
     /* Světelný spád těla se vystavuje pro kresby.js ze stejného důvodu
        jako pásma níž: druhá kopie téhož přechodu by se s touhle
        rozešla hned, jak by jedna dostala zarážku navíc, a stop-color
@@ -3516,6 +3878,19 @@ window.Etalon = window.Etalon || {};
        se s touhle rozešla hned, jak by jedna dostala šrafu navíc:
        vzor šraf i svorky bydlí tady, tak se odsud i půjčují. */
     kresliPasma: kresliPasma,
+    /* NÁŘADÍ NA ČÍSLA SE VYSTAVUJE PRO kresby.js, 3. září. Lem, měřítko
+       a vtěsnání do viewBoxu potřebuje každá kresba v obou knihách
+       a druhá kopie by se s touhle rozešla hned, jak by jedna dostala
+       výjimku. Je to tentýž důvod, pro který se výš půjčuje spadTela
+       a pásma. */
+    lem: lem,
+    cislovka: cislovka,
+    meritko: meritko,
+    dnoPisma: dnoPisma,
+    vtesnej: vtesnej,
+    prored: prored,
+    stavCisel: stavCisel,
+    neseCislo: neseCislo,
     // Kresba devíti typů, které appka neměla.
     cara: cara,
     plocha: plocha,

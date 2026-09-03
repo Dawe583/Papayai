@@ -1575,6 +1575,82 @@ __|</pre>
           </div>
         </div>
 
+
+        <!-- ===== Ovládací panel z plastu =====
+             Jedenáct rodin z klonu uiverse.io (štítek skeuomorphism),
+             přidaných vlnou 17. Ve skle jsou to obyčejné součástky
+             s vlasovým rámem; rám v přechodu, líc a dráhu dostanou až
+             v kůži Surface, tedy pod třídou plochy na těle dokumentu.
+             Vzorník je proto ukazuje v obou kůžích stejně jako všechno
+             ostatní: kůže se přepíná na appce, ne na skupině. -->
+        <div class="skupina">
+          <span class="lbl">Knob, indicator light and readout</span>
+          <div class="vzorek">
+            <button type="button" class="q-knoflik" role="slider" aria-label="Value"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--uhel: -135deg"><i class="ryska"></i></button>
+            <button type="button" class="q-knoflik" role="slider" aria-label="Value"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--uhel: 0deg"><i class="ryska"></i></button>
+            <span class="q-led sviti" role="img" aria-label="Status"></span>
+            <span class="q-led ceka" role="img" aria-label="Status"></span>
+            <span class="q-led chyba" role="img" aria-label="Status"></span>
+            <span class="q-led zhasnuto" role="img" aria-label="Status"></span>
+          </div>
+          <div class="vzorek">
+            <span class="q-cifernik"><span class="popis">Count</span><span class="hodnota">0</span></span>
+            <span class="q-cifernik"><span class="popis">Amount</span><span class="hodnota">0</span></span>
+          </div>
+          <div class="pod">The knob turns over 270 degrees, set by the --uhel variable. The light has no colored shadow, the glow is a radial fill.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Two state switch and rocker</span>
+          <div class="vzorek">
+            <button class="q-onoff" role="switch" aria-checked="true" aria-label="Power"><span class="palec"></span></button>
+            <button class="q-onoff" role="switch" aria-checked="false" aria-label="Power"><span class="palec"></span></button>
+          </div>
+          <div class="vzorek">
+            <button class="q-kolebka" aria-pressed="true" aria-label="Light">
+              <span class="pul horni">I</span><span class="pul dolni">O</span>
+            </button>
+            <button class="q-kolebka" aria-pressed="false" aria-label="Light">
+              <span class="pul horni">I</span><span class="pul dolni">O</span>
+            </button>
+          </div>
+          <div class="pod">The word rides on the thumb, not in the track, so the visible word is always the one that holds. The rocker has no thumb: the half that is pressed down is the one that holds. I and O are IEC 60417.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Plastic selector, search and progress groove</span>
+          <div class="vzorek">
+            <div class="q-volic" role="group" aria-label="Range" data-putovni="vodorovne">
+              <button class="q-volic-dil" aria-pressed="true">Day</button>
+              <button class="q-volic-dil" aria-pressed="false">Week</button>
+              <button class="q-volic-dil" aria-pressed="false">Month</button>
+            </div>
+          </div>
+          <div class="vzorek pod-sebou">
+            <div class="q-hledani">
+              <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <input class="vstup" type="search" placeholder="Search" aria-label="Search">
+            </div>
+            <span class="q-drazka" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="dil" style="--hodnota: 0%"></i></span>
+            <span class="q-drazka" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i class="dil" style="--hodnota: 62%"></i></span>
+          </div>
+          <div class="pod">The selector is a groove with loose parts 4 points apart, a different anatomy from segments, which are one rectangle split by lines.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Plate button, spinner and hint bubble</span>
+          <div class="vzorek">
+            <button class="q-plotna"><span>Save</span></button>
+            <span class="q-kotouc" role="status" aria-label="Loading"></span>
+            <span class="q-napoveda">
+              <button class="znak" type="button" aria-describedby="kn-napoveda">i</button>
+              <span class="text" role="tooltip" id="kn-napoveda">The note that does not fit next to the label.</span>
+            </span>
+          </div>
+          <div class="pod">The plate button is three parts after Buttons/marcelodolza_fat-zebra-11: cast shadow, gradient rim and a face with the gradient turned around. The hint opens from a button, so Tab reaches it.</div>
+        </div>
       </div>
 
       <!-- LAVICE. Tři plochy, které se doopravdy otevřou. Chování jim

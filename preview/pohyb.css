@@ -2931,8 +2931,16 @@ body.plochy.plochy .q-klavesa {
    (ve skle klávesa barvu nepřechází, řádek 1837). Se 150 ms je nápis
    celý schovaný dřív, než brána fotí, a nápis se dobarví spolu se
    stavem, ne po něm. */
+/* VLNA 17: POSUN JDE PO OSE SVĚTLA, tedy translate(1px, 1px), ne
+   translateY(1px). Vrh i fazeta dostaly 3. září směr 145 stupňů
+   (docs/material.md, oddíl 2), takže klávesa se musí bořit PO TÉ OSE.
+   Svislý posun pod šikmým světlem je pohyb kolmo na směr, kterým se
+   předmět zabořil, a oko to čte jako smyk, ne jako stisk. Délka
+   zůstává jeden bod na osu, tedy dráha 1,41 bodu; dvojnásobek by pod
+   tlačítkem nechal díru, viz odstavec POSUN ZŮSTÁVÁ JEDEN BOD níž,
+   který platí dál. */
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
-  transform: translateY(1px);
+  transform: translate(1px, 1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
 }
@@ -3052,7 +3060,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
 @media (hover: hover) and (pointer: fine) {
   body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:active,
   body.plochy .q-alert:is([data-go], [data-akce], button):hover:active {
-    transform: translateY(1px);
+    transform: translate(1px, 1px);
     transition-duration: var(--t-stisk, 0.08s);
     transition-timing-function: var(--press);
   }
@@ -3080,9 +3088,31 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    a je to recept pohybu, ne materiálu; elevace.js počítá box-shadow,
    filter do rohatky receptů nevstupuje (ověřeno: brána čte
    getComputedStyle(el).boxShadow, elevace.js:327). */
+/* VLNA 17: ZVEDNUTÍ DOSTALO SMĚR A NOC DOSTALA VLASTNÍ ČÍSLA.
+
+   SMĚR. Token skládal rozdíl mezi --sk-3 a --sk-1 a oba stupně měly
+   do 3. září vodorovný posun nula. Nemají. Přepočet je týž jako
+   u žebříku: ze --sk-3 proti --sk-1 přebývají 14px 20px 34px -12px na
+   0,24 a půlka rozdílu prvního vrhu; drop-shadow rozptyl neumí, takže
+   se stejným postupem jako v původním odstavci vychází 4px 8px 8px
+   a 8px 18px 14px, tedy poměr 4 ku 5 na obou vrstvách, zaokrouhlený
+   na celé body.
+
+   NOC. Původní odstavec tvrdil "v Noci se nemění, protože žebřík ji
+   taky nemění". Od vlny 17 to není pravda: noční žebřík má vlastní
+   sadu (etalon.css, oddíl NOČNÍ ŽEBŘÍK) a tmavý vrh v ní jde
+   z břidlice #111827 na čistou čerň, protože břidlice je světlejší
+   než noční zem a stín by zem rozsvítil. Týž důvod platí i tady, tedy
+   zvednutí v Noci nese čerň a vyšší krytí: 0,12 břidlice na noční zemi
+   dá poměr 1,02:1, tedy zvednutí by nebylo vidět vůbec. */
 body.plochy {
-  --sk-zvednuti: drop-shadow(0 8px 8px rgba(17, 24, 39, 0.12))
-                 drop-shadow(0 18px 14px rgba(17, 24, 39, 0.12));
+  --sk-zvednuti: drop-shadow(4px 8px 8px rgba(17, 24, 39, 0.12))
+                 drop-shadow(8px 18px 14px rgba(17, 24, 39, 0.12));
+}
+body.plochy.skin-noc,
+body.plochy .skin-noc {
+  --sk-zvednuti: drop-shadow(4px 8px 8px rgba(0, 0, 0, 0.42))
+                 drop-shadow(8px 18px 14px rgba(0, 0, 0, 0.36));
 }
 /* Klidový seznam karty v kůži nese i filter, jinak by po odjetí
    ukazovátka stín zmizel skokem (přechod se bere z cílového stavu).

@@ -98,61 +98,73 @@ const ELEVACE_SKLO = {
   24: '0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12)'
 };
 
-/* ŽEBŘÍK ELEVACE DRUHÉHO VZHLEDU. Šest stupňů a k tomu jedna
-   sousedská varianta, tedy sedm zápisů. Platí jen pod body.plochy.
+/* ŽEBŘÍK KŮŽE SURFACE, DEN. Doslovná kopie tokenů --sk-1 az --sk-s
+   z preview/etalon.css, oddíl ŽEBŘÍK ELEVACE. Kopie, ne odkaz: brány
+   běží v Node a CSS si přečíst neumí, takže jediné, co je drží
+   u sebe, je tenhle komentář a nález brány, když se rozejdou.
 
-   PROČ VŮBEC DRUHÝ ŽEBŘÍK. David si vyžádal druhý vzhled, doslova:
-   "druhy mod by byl co nejvíce 3d skeumorphism Delany do bile barvy".
-   Skeuomorfismus stojí a padá na stínech, takže do pěti stupňů MUI se
-   nevejde, a přesto se počítat musí: bez vlastního žebříku by se všech
-   sedm zápisů hlásilo jako recepty MIMO žebřík a rohatka STROP_MIMO
-   (7 pro sklo) by spadla hned na prvním běhu. Brána, která spadne
-   pokaždé, se přestane pouštět, a to je horší než žádná brána.
+   VLNA 17 (3. září) žebřík přepsala: vrh dostal směr, tedy vodorovný
+   posun 4 body a svislý 5 (145 stupňů světla), a ke každému tmavému
+   vrhu přibyl bílý proti němu. Důvod a čísla stojí u tokenů
+   v etalon.css. Tady se mění jen řetězce.
 
-   ŽEBŘÍKY JSOU DVA, MĚŘENÍ TAKY DVĚ. Sklo si nechává svých pět stupňů
-   a svůj strop, skeuomorfismus má šest stupňů a vlastní strop
-   (STROP_MIMO_SKEU níž). Sloučený ELEVACE pod nimi existuje jenom
-   proto, aby brány, které měří JEDEN vzhled a neví o druhém
-   (preview/projdi.js, preview/check.js, preview/dev.js,
-   preview/kompozice.js), nemusely měnit ani řádek: recept, který na
-   měřeném vzhledu nemůže nastat, jim v žebříku nepřekáží.
-
-   ODKUD JE ŠEST. Čtyři stupně jsou tytéž role jako u skla (1 klidná
-   plocha, 2 ovládací prvek, 3 plovoucí chrome, 4 dialog), páté a šesté
-   jsou dva stavy, které se vzdáleností od podkladu popsat nedají:
-     skv  VRYP, tedy plocha zapuštěná do materiálu (pole, drážka, dráha
-          přepínače). Stínuje se dovnitř a světlo je dole; je to zrcadlo
-          elevace, ne její stupeň.
-     sks  STISK, tedy prvek zamáčknutý pod prstem. Kdyby stisk jen ubral
-          stupeň elevace, tlačítko by se vzdálilo od oka místo aby se
-          zamáčklo, a to je jiná zpráva.
-
-   JEDINÁ DRUHÁ KOPIE HODNOT JE V preview/etalon.css, oddíl DRUHÝ
-   VZHLED, tokeny --sk-1, --sk-2, --sk-3, --sk-4, --sk-v a --sk-s. Kdo změní číslo tam a ne tady,
-   spadne na bráně, a je to tak zamýšlené: dva zápisy jednoho receptu
-   se jinak rozejdou a nikdo si toho nevšimne.
-
-   ZÁPIS JE TAK, JAK SE PÍŠE CSS (délky, pak barva), ne tak, jak ho
-   vrací prohlížeč (barva první, všechny čtyři délky doplněné). Je to
-   schválně: takhle se dá řádek porovnat s tokenem v etalonu znak po
-   znaku. Do tvaru prohlížeče to převede ZMER_ELEVACE na zkušebním
-   prvku, tak jako u skla.
-
-   SEDMÝ ZÁPIS NEMÁ VLASTNÍ TOKEN, protože to není stupeň: skládá se
-   v knihovna.css z var(--sk-2) a jedné vrstvy navíc, viz komentář
-   u něj. */
+   TÉŽ VLNA ROZDĚLILA ŽEBŘÍK NA DEN A NOC (ELEVACE_SKEU_NOC níž),
+   protože bílý vnější vrh široký 9 az 20 bodů je na noční zemi lampa,
+   ne odraz. Do vlny 17 tu byla jedna sada pro oba skiny. */
 const ELEVACE_SKEU = {
-  sk1: '0 1px 2px rgba(17,24,39,0.10),0 4px 8px -2px rgba(17,24,39,0.08),inset 0 1px 0 rgba(255,255,255,0.9),inset 0 -1px 0 rgba(17,24,39,0.05),inset 0 0 0 1px rgba(17,24,39,0.07)',
-  sk2: '0 1px 1px rgba(17,24,39,0.14),0 3px 5px -1px rgba(17,24,39,0.12),0 9px 16px -8px rgba(17,24,39,0.16),inset 0 1px 0 rgba(255,255,255,1),inset 0 -2px 3px -1px rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.10)',
-  sk3: '0 2px 4px rgba(17,24,39,0.10),0 8px 16px -4px rgba(17,24,39,0.14),0 22px 34px -14px rgba(17,24,39,0.18),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,24,39,0.06),inset 0 0 0 1px rgba(17,24,39,0.08)',
-  sk4: '0 4px 8px rgba(17,24,39,0.12),0 18px 30px -8px rgba(17,24,39,0.18),0 44px 60px -28px rgba(17,24,39,0.26),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,24,39,0.08),inset 0 0 0 1px rgba(17,24,39,0.10)',
-  skv: 'inset 0 2px 4px rgba(17,24,39,0.16),inset 0 1px 1px rgba(17,24,39,0.12),inset 0 0 0 1px rgba(17,24,39,0.12),0 1px 0 rgba(255,255,255,0.95)',
-  sks: 'inset 0 2px 5px rgba(17,24,39,0.24),inset 0 1px 2px rgba(17,24,39,0.18),inset 0 0 0 1px rgba(17,24,39,0.14)',
+  sk1: '4px 5px 10px -2px rgba(17,24,39,0.16),-4px -4px 9px -2px rgba(255,255,255,0.95),inset 1px 1px 0 rgba(255,255,255,0.95),inset -1px -1px 0 rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.05)',
+  sk2: '3px 4px 6px -1px rgba(17,24,39,0.18),7px 10px 18px -6px rgba(17,24,39,0.20),-4px -5px 10px -2px rgba(255,255,255,1),inset 1px 1px 0 rgba(255,255,255,1),inset -1px -2px 3px -1px rgba(17,24,39,0.16),inset 0 0 0 1px rgba(17,24,39,0.07)',
+  sk3: '5px 7px 12px -2px rgba(17,24,39,0.18),14px 20px 34px -12px rgba(17,24,39,0.24),-6px -7px 14px -3px rgba(255,255,255,1),inset 1px 1px 0 rgba(255,255,255,1),inset -1px -1px 0 rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.06)',
+  sk4: '8px 10px 18px -4px rgba(17,24,39,0.20),24px 34px 56px -20px rgba(17,24,39,0.32),-8px -9px 20px -4px rgba(255,255,255,1),inset 1px 1px 0 rgba(255,255,255,1),inset -1px -1px 0 rgba(17,24,39,0.12),inset 0 0 0 1px rgba(17,24,39,0.08)',
+  skv: 'inset 4px 5px 9px -1px rgba(17,24,39,0.22),inset -3px -4px 8px -1px rgba(255,255,255,0.90),inset 1px 1px 0 rgba(17,24,39,0.18),inset -1px -1px 0 rgba(255,255,255,0.85),1px 1px 0 rgba(255,255,255,0.95)',
+  sks: 'inset 5px 6px 11px -1px rgba(17,24,39,0.30),inset -3px -4px 8px -1px rgba(255,255,255,0.75),inset 1px 1px 0 rgba(17,24,39,0.22),inset 0 0 0 1px rgba(17,24,39,0.10)',
   /* Vnitřní hrana mezi dvěma plnými tlačítky ve skupině. Není to sedmý
      stupeň, je to stupeň 2 plus jedna vrstva navíc: sousedé sdílejí
      hranu a dva vrhy proti sobě by mezi nimi udělaly tmavý pruh.
      V knihovně to stálo stejně už u skla (--e-1 plus inset). */
-  sk2sked: '0 1px 1px rgba(17,24,39,0.14),0 3px 5px -1px rgba(17,24,39,0.12),0 9px 16px -8px rgba(17,24,39,0.16),inset 0 1px 0 rgba(255,255,255,1),inset 0 -2px 3px -1px rgba(17,24,39,0.10),inset 0 0 0 1px rgba(17,24,39,0.10),inset 1px 0 0 rgba(17,24,39,0.14)'
+  sk2sked: '3px 4px 6px -1px rgba(17,24,39,0.18),7px 10px 18px -6px rgba(17,24,39,0.20),-4px -5px 10px -2px rgba(255,255,255,1),inset 1px 1px 0 rgba(255,255,255,1),inset -1px -2px 3px -1px rgba(17,24,39,0.16),inset 0 0 0 1px rgba(17,24,39,0.07),inset 1px 0 0 rgba(17,24,39,0.14)',
+  /* Osmý zápis, taky ne stupeň: vypnutý přepínač. Studna --sk-v plus
+     vlasová linka --sk-hrana, protože samotná studna dává na zemi
+     1,19:1 a hranice ovladače má podle WCAG 1.4.11 držet 3:1
+     (etalon.css, oddíl VYPNUTÝ PŘEPÍNAČ MÁ HRANICI: s linkou 3,2:1).
+     Do vlny 17 tenhle recept na žebříku nebyl a brána ho hlásila jako
+     jediný recept mimo něj, tedy 1 proti stropu 2. Zapsat ho je
+     poctivější než ho nechat viset: je to rozhodnutí s měřením za
+     sebou, ne nepořádek, a rohatka má počítat nepořádek. Naměřeno po
+     zápisu: 0 receptů mimo žebřík v obou skinech kůže. */
+  skvhrana: 'inset 4px 5px 9px -1px rgba(17,24,39,0.22),inset -3px -4px 8px -1px rgba(255,255,255,0.90),inset 1px 1px 0 rgba(17,24,39,0.18),inset -1px -1px 0 rgba(255,255,255,0.85),1px 1px 0 rgba(255,255,255,0.95),inset 0 0 0 1px rgba(17,24,39,0.62)'
+};
+
+/* ŽEBŘÍK KŮŽE SURFACE, NOC. Doslovná kopie týchž tokenů z bloku
+   "body.plochy.skin-noc, body.plochy .skin-noc" v preview/etalon.css.
+
+   TÝŽ TVAR, JINÁ SÍLA: posun, rozostření i rozptyl jsou do posledního
+   bodu shodné s ELEVACE_SKEU výš, mění se jen barvy a krytí. Bílý
+   vnější vrh jde z 0,95 na 0,05 az 0,10 a tmavý vrh z břidlice
+   #111827 na čistou čerň, protože břidlice je světlejší než noční
+   zem a stín by zem rozsvítil. */
+const ELEVACE_SKEU_NOC = {
+  sk1: '4px 5px 10px -2px rgba(0,0,0,0.45),-4px -4px 9px -2px rgba(255,255,255,0.05),inset 1px 1px 0 rgba(255,255,255,0.11),inset -1px -1px 0 rgba(0,0,0,0.32),inset 0 0 0 1px rgba(255,255,255,0.04)',
+  sk2: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.05)',
+  sk3: '5px 7px 12px -2px rgba(0,0,0,0.52),14px 20px 34px -12px rgba(0,0,0,0.62),-6px -7px 14px -3px rgba(255,255,255,0.08),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -1px 0 rgba(0,0,0,0.36),inset 0 0 0 1px rgba(255,255,255,0.05)',
+  sk4: '8px 10px 18px -4px rgba(0,0,0,0.58),24px 34px 56px -20px rgba(0,0,0,0.72),-8px -9px 20px -4px rgba(255,255,255,0.10),inset 1px 1px 0 rgba(255,255,255,0.17),inset -1px -1px 0 rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.06)',
+  skv: 'inset 4px 5px 9px -1px rgba(0,0,0,0.62),inset -3px -4px 8px -1px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(0,0,0,0.50),inset -1px -1px 0 rgba(255,255,255,0.09),1px 1px 0 rgba(255,255,255,0.06)',
+  sks: 'inset 5px 6px 11px -1px rgba(0,0,0,0.72),inset -3px -4px 8px -1px rgba(255,255,255,0.05),inset 1px 1px 0 rgba(0,0,0,0.55),inset 0 0 0 1px rgba(0,0,0,0.40)',
+  /* Vnitřní hrana mezi dvěma plnými tlačítky ve skupině. Není to sedmý
+     stupeň, je to stupeň 2 plus jedna vrstva navíc: sousedé sdílejí
+     hranu a dva vrhy proti sobě by mezi nimi udělaly tmavý pruh.
+     V knihovně to stálo stejně už u skla (--e-1 plus inset). */
+  sk2sked: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.05),inset 1px 0 0 rgba(0,0,0,0.45)',
+  /* Osmý zápis, taky ne stupeň: vypnutý přepínač. Studna --sk-v plus
+     vlasová linka --sk-hrana, protože samotná studna dává na zemi
+     1,19:1 a hranice ovladače má podle WCAG 1.4.11 držet 3:1
+     (etalon.css, oddíl VYPNUTÝ PŘEPÍNAČ MÁ HRANICI: s linkou 3,2:1).
+     Do vlny 17 tenhle recept na žebříku nebyl a brána ho hlásila jako
+     jediný recept mimo něj, tedy 1 proti stropu 2. Zapsat ho je
+     poctivější než ho nechat viset: je to rozhodnutí s měřením za
+     sebou, ne nepořádek, a rohatka má počítat nepořádek. Naměřeno po
+     zápisu: 0 receptů mimo žebřík v obou skinech kůže. */
+  skvhrana: 'inset 4px 5px 9px -1px rgba(0,0,0,0.62),inset -3px -4px 8px -1px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(0,0,0,0.50),inset -1px -1px 0 rgba(255,255,255,0.09),1px 1px 0 rgba(255,255,255,0.06),inset 0 0 0 1px rgba(255,255,255,0.45)'
 };
 
 /* Sloučený žebřík pro brány, které měří jeden vzhled. Viz odstavec
@@ -575,7 +587,7 @@ function porovnejPovrch(telefon, stul) {
 }
 
 module.exports = {
-  ELEVACE, ELEVACE_SKLO, ELEVACE_SKEU,
+  ELEVACE, ELEVACE_SKLO, ELEVACE_SKEU, ELEVACE_SKEU_NOC,
   STROP_MIMO, STROP_MIMO_SKEU, STROP_MIMO_SKLO_APPKA, ZMER_ELEVACE,
   POVRCH, KOMPONENTY, KOMPONENTY_POVINNE, ZMER_POVRCH, porovnejPovrch
 };
@@ -628,7 +640,7 @@ async function brana() {
     { jmeno: 'sklo', trida: 'app skin-den', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
     { jmeno: 'sklo, Noc', trida: 'app skin-noc', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
     { jmeno: 'skeuomorfismus', trida: 'app skin-den plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU },
-    { jmeno: 'skeuomorfismus, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU }
+    { jmeno: 'skeuomorfismus, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU_NOC, strop: STROP_MIMO_SKEU }
   ];
 
   const b = await chromium.launch();

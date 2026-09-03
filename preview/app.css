@@ -890,7 +890,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     justify-items: stretch;
     gap: 14px;
     padding: 0 10px 0 24px;
-    border-radius: 8px;
+    /* Rádius tokenem, ne v bodech: osmička je --r-s skla napsaná
+       číslem. Ve skle vyjde táž osmička, v kůži Surface ji přebíjí
+       body.app.plochy .dock .bok-p (--r-m) o oddíl níž. */
+    border-radius: var(--r-s);
     text-align: left;
   }
   .app .dock .bok-p svg { flex: none; stroke: var(--ink-2); }
@@ -2174,7 +2177,13 @@ body.app.plochy .stats .stat { background-color: transparent; }
     height: fit-content;
     max-height: 80vh;
     padding-bottom: 0;
-    border-radius: 24px;
+    /* Rádius tokenem, ne v bodech. Bylo tu natvrdo 24, tedy hodnota
+       --r-sklo ze skla opsaná do čísla, takže po vlně 17 (kde Surface
+       zvedl --r-sklo na 30) by dialog jako jediná plovoucí deska
+       zůstal na starém tvaru: lišta, plachta i .q-dialog berou
+       --r-sklo z etalon.css (oddíl MATERIÁL). Naměřeno v sestavené
+       appce, 1440 na 900, kůže plochy: dialog 24 proti liště 30. */
+    border-radius: var(--r-sklo);
     overflow: hidden;
   }
   body.plochy .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
@@ -2301,3 +2310,284 @@ body.app.plochy .stats .stat { background-color: transparent; }
     }
   }
 }
+
+/* ============================================================
+   VLNA 17, KOSTRA: SKUPINA MÁ HLAVU A DESKU. body.plochy
+
+   Davidovo zadání, doslova: "snáz se dělat neviditelné vizuálně rohy
+   všeho ... a aplikace vypadala co nejvíce úhledně a ne tak
+   chaoticky."
+
+   CO BYLO CHAOTICKÉ A DÁ SE TO SPOČÍTAT. Sonda mimo repozitář
+   (Playwright, sestavená appka, Den, kůže plochy, všech 40 obrazovek
+   z DOM, telefon 402 na 874 i stůl 1440 na 900) obešla každý viditelný
+   nadpis skupiny, tedy .lbl a .head-line mimo pláty, a změřila u něj
+   výplň, vrh a odstup od plátu pod ním:
+
+     telefon   562 nadpisů skupin, z toho 562 bez jakéhokoli povrchu
+     stůl      732 nadpisů skupin, z toho 732 bez jakéhokoli povrchu
+
+   Tedy ANI JEDEN nadpis skupiny nestál na ničem: verzálky visely na
+   holé zemi a plát začínal až pod nimi. Přesně to David popsal na
+   Přehledu u nadpisů THURSDAY SEPTEMBER 3, CONTRIBUTIONS THIS YEAR
+   a WAITING.
+
+   A ODSTUP MEZI NADPISEM A PLÁTEM POD NÍM BYL POKAŽDÉ JINÝ. Táž
+   sonda, rozdělení naměřených odstupů:
+
+     telefon   0 bodů 71x, 3 body 2x, 8 bodů 111x, 16 bodů 21x,
+               17 bodů 1x, 18 bodů 1x, 19 bodů 2x
+     stůl      0 bodů 73x, 8 bodů 111x, 16 bodů 23x, 19 bodů 3x
+
+   Sedm různých dávek na telefonu a čtyři na stole pro JEDEN vztah,
+   a to je ten rytmus na pět různých dávek z rozvahy. Sedmnáctka,
+   osmnáctka ani devatenáctka přitom v doktríně rozestupů
+   (8/16/24/40/48/72, docs/03-design.md) vůbec nejsou: vznikly
+   sečtením okraje s okrajem sourozence.
+
+   CO S TÍM. Nadpis skupiny, který stojí TĚSNĚ PŘED plátem, se
+   s tím plátem slepí do JEDNÉ desky: dostane týž materiál
+   (--sk-plocha), horní dva rohy --r-l a spodní dva na nule, a plát
+   za ním si nuluje horní dva rohy a svůj okraj. Odstup uvnitř skupiny
+   je od téhle chvíle nula na obou zařízeních, protože žádný není:
+   hlava a tělo jsou jedna deska. Dávek na ten vztah tím zbývá jedna.
+
+   PROČ TO NENÍ PLOCHA V PLOŠE (smlouva 3.3, vkus V3). Plocha v ploše
+   je plát UVNITŘ plátu, tedy dva lisované kusy na sobě. Tady jsou to
+   dva kusy VEDLE SEBE, které dohromady dávají jeden obrys: hlava má
+   spodní rohy na nule, tělo horní, takže mezi nimi není hrana ani
+   mezera a oko vidí jednu desku s předělem. Je to tentýž trik,
+   jakým drží pohromadě skupina tlačítek (--sk-hrana-skupina
+   v knihovna.css).
+
+   PROČ TEN DLOUHÝ :not(...). Nadpis, který leží UVNITŘ plátu, karty,
+   zásuvky nebo plovoucího chrome, hlavou desky být nesmí: tam už jedna
+   deska je a druhá na ní by byla plocha v ploše. Rodičovská dráha se
+   přitom vyjmenovat nedá, sonda jich napočítala šestnáct různých
+   (.deska-bok 102x, .celo 37x, .stage 26x, holé div 5x, .skupina 1x
+   a další), takže se vybírá tím, kde nadpis být NESMÍ, ne tím, kde
+   smí.
+
+   VYBÍRÁ TO :has(+ ...), TEDY NIC NEPŘIBÝVÁ DO DOM. Fragmenty
+   v preview/screens ani moduly se nemění; pravidlo si samo najde
+   ty nadpisy, po kterých hned následuje plát. Nadpis, po kterém plát
+   nenásleduje (nadpis nad hlavním číslem, nad přepínačem, nad rytou
+   čárou), zůstává rytým popiskem na zemi: je to titulek oblasti,
+   ne hlava desky, a deska pod ním žádná není.
+
+   VÝČET PLÁTŮ JE TÝŽ, JAKÝ SÁZÍ etalon.css (oddíl PLOCHA SKUPINY),
+   plus .stats a .q-callout, které plát mají z vlastních pravidel.
+   .q-karta ve výčtu NENÍ: karta si hlavu nese sama (.q-karta > h3,
+   .q-karta-hlava) a druhá hlava nad ní by byly dvě hlavy na jedné
+   desce.
+
+   SKLO SE NEHNE ANI O BOD: každý selektor nese body.plochy.
+   Zdroj: uiverse.io/elements?search=skeuomorphism (deska s ryté
+   hlavou nese 19 z 53 součástek se štítkem skeuomorphism),
+   doktrína rozestupů a taste-skill V3.
+   ============================================================ */
+
+/* HLAVA SKUPINY. Odsazení 12 do stran je táž hodnota, jakou má řádek
+   uvnitř plátu (etalon.css, oddíl PLOCHA SKUPINY, "DVANÁCT, NE
+   ŠESTNÁCT"), takže popisek stojí na svislici textu řádků pod ním
+   a ne o 12 bodů vedle. Svisle s1 = 8: verzálky T6 s prokladem 1,45
+   měří 17,4 bodu, tedy hlava vyjde na 33,4 a to je nad laťkou 24
+   z WCAG 2.5.8 pro cíl, který cílem není. Vrh je stupeň 1, tedy týž,
+   jaký nese plát pod ní: kdyby měla hlava jiný stupeň, byly by to dvě
+   desky nad sebou, ne jedna. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+
+  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)) {
+  padding: var(--s1) 12px;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* TĚLO SKUPINY. Horní rohy na nule a okraj taky: kdyby zůstal
+   .mt1 (8) nebo .mt2 (16), byla by mezi hlavou a tělem štěrbina
+   se zemí a ta by z jedné desky udělala dvě. Váha 0,4,1 přebíjí
+   .mt1 az .mt3 (0,1,0) z etalonu bez !important. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* PRÁZDNÝ STAV JE PRVNÍ, CO ČLOVĚK UVIDÍ, TAK MUSÍ BÝT DESKA.
+
+   V appce nejsou žádná zkušební data (CLAUDE.md, "Vymyšlená data.
+   Absolutní zákaz."), takže prázdná obrazovka NENÍ okrajový stav, je
+   to hlavní stav; docs/03-design.md to říká větou "Prázdno je stav".
+   Táž sonda jako výš napočítala vykreslených prázdných stavů 87 na
+   telefonu a 88 na stole, a z toho 39 (telefon) a 36 (stůl) neleželo
+   na ničem: značka, tučný nadpis a věta stály přímo na zemi. Na
+   Přehledu je to ten kus pod CONTRIBUTIONS THIS YEAR, na Klientech
+   celý střed obrazovky. Věta bez desky uprostřed země se nečte jako
+   záměr, ale jako obsah, který se nenačetl.
+
+   Prázdno UVNITŘ plátu desku nedostává: tam už jedna je a nese ji
+   seznam (etalon.css, "PRÁZDNO JE OBSAH SEZNAMU"). Odsazení 12 do
+   stran je totéž, jaké tam má prázdno v seznamu; svisle s3 = 24,
+   protože prázdno je vždycky víc řádek pod sebou a s1 by je slepilo
+   s hranou.
+
+   PROČ TO NEODPORUJE VĚTĚ "PRÁZDNÁ SKUPINA PLOCHU NEKRESLÍ"
+   (etalon.css u .list:empty). Ta věta mluví o skupině, ve které NENÍ
+   NIC, tedy o obdélníku kolem ničeho. Tenhle prvek naopak obsah má,
+   a to ten nejdůležitější: značku modulu, nadpis a větu, co dělat
+   dál. */
+body.plochy .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods,
+  .q-callout, .q-karta, .drawer, .stats) *) {
+  padding: var(--s3) 12px;
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+/* Prázdno v roli těla skupiny se s hlavou slepí stejně jako plát. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+ .prazdno) {
+  padding: var(--s1) 12px;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta, .drawer, .stats) *) {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* ============================================================
+   SVISLÝ RYTMUS NA JEDNU DÁVKU. body.plochy
+
+   Sonda mimo repozitář, táž jako výš (40 obrazovek krát dvě šířky),
+   změřila mezeru MEZI SOUSEDNÍMI DESKAMI, tedy mezi plátem a tím, co
+   po něm následuje. Dávek bylo pět: 8, 16, 24, 32 a 40, a nešlo
+   poznat, která z nich znamená "jiná skupina" a která "totéž pořád
+   dokola". Deska od desky je od téhle chvíle vždycky s3 = 24, tedy
+   táž dávka, jakou má vzduch nad lištou i výplň desky nahoře.
+
+   PROČ 24 A NE 16. Uvnitř skupiny je teď mezera NULA (hlava a tělo
+   jsou jedna deska), takže vzdálenost mezi skupinami musí být na
+   první pohled jiná kategorie, ne o krok větší. 16 by proti nule
+   bylo málo: v žebříku 8/16/24 je 16 prostřední hodnota, kterou oko
+   čte jako "trochu víc", kdežto 24 čte jako "jiná věc".
+
+   NADPIS SKUPINY VE VÝČTU PŘED PLUSEM NENÍ, a to je celý trik, kterým
+   se tohle pravidlo nepere s pravidlem výš: po nadpisu následuje
+   vždycky tělo jeho vlastní skupiny a to má mezeru nula. Obě pravidla
+   se tedy nikdy nechytnou na tomtéž páru.
+
+   ZA PLUSEM JE NAOPAK COKOLIV, a je to schválně. Pravidlo neříká
+   "deska od desky", říká "od desky dolů 24", tedy i k mřížce dlaždic,
+   k prozaickému odstavci a k tlačítku pod seznamem. Kdyby tam stál
+   výčet, zůstaly by dávky 16 a 40 všude tam, kde po desce následuje
+   něco, co ve výčtu není: naměřeno na Přehledu, kde .q-rychla-misto
+   po seznamu drží 40 a mřížka .stats po statistice 16. Vyjmuté jsou
+   jen plovoucí vrstvy (hláska, zámek, závěs, lišta, plachta, dialog,
+   materiál); ty jsou position: fixed nebo absolute a okraj u nich
+   nic neznamená, jen by v součtu vah dělal zmatek.
+
+   BOK SI ODSAZENÍ NENECHÁVÁ. .deska-bok nese v etalonu
+   padding: 16px 0 20px a pod prahem mobilu ještě margin-top 32 na
+   sousedním boku, takže dvě sousední skupiny dělilo 20 plus 32 plus
+   16, tedy 68 bodů, a to ve TŘECH dávkách naráz. Bok je dráha
+   rozvržení, která v této kůži nekreslí nic (tabulka úrovní výš),
+   takže odsazení uvnitř neodsazuje od žádné hranice; drží se jen
+   jedna dávka mezi boky. Naměřeno na Klientech 402: mezera mezi
+   deskou OVERDUE a hlavou ATTENTION 68 bodů před, 24 po.
+   ============================================================ */
+body.plochy :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta,
+  .prazdno):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :not(.hlaska, .zamek, .zaves, .dock, .sheet, .q-dialog, .material) {
+  margin-top: var(--s3);
+}
+body.plochy .deska-bok:not(.q-karta) { padding-top: 0; padding-bottom: 0; }
+@media (max-width: 899.98px) {
+  body.plochy .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: var(--s3); }
+}
+
+/* HLAVA SKUPINY PŘESKOČÍ SCHOVANÉHO SOUROZENCE. Fragmenty sázejí
+   prázdný stav a plný seznam vedle sebe jako dvě větve téhož místa
+   a jednu z nich schovávají (display: none), takže mezi nadpisem
+   a plátem stojí PRVEK, jen se nekreslí: na Přehledu je to
+   .prazdno.mt1 mezi CONTRIBUTIONS THIS YEAR a .q-seznam, naměřeno
+   getComputedStyle display "none", výška 0. Selektor + na to
+   nedosáhne a hlava pak visela 24 bodů nad svým vlastním tělem.
+   Jeden schovaný sourozenec se proto přeskakuje. Že se obě větve
+   nevykreslí naráz, drží fragment: je to jedno místo se dvěma
+   stavy, ne dvě skupiny. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* OSAMĚLÝ ŘÁDEK JE TAKY DESKA. Fragmenty sázejí .q-polozka jednou
+   jako řádek uvnitř seznamu a jednou samostatně pod nadpisem, a druhý
+   případ v této kůži nekreslil nic: na Přehledu je to řádek Connect
+   GitHub pod nadpisem CONTRIBUTIONS THIS YEAR, naměřeno
+   getComputedStyle box-shadow "none", background-image "none", tedy
+   tučný nadpis a věta přímo na zemi. Přesně o tomhle řádku David
+   psal, že visí na holé zemi. Uvnitř plátu si ho nechává plát
+   (etalon.css, "plocha v ploše se ruší"), venku si ho bere sám.
+   Vrh stupeň 1 jako plát, ne stupeň 2: je to plocha se skupinou,
+   ne klávesa. */
+body.plochy .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout,
+  .q-karta, .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+ .q-polozka) {
+  padding: var(--s1) 12px;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta,
+  .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* ============================================================
+   PLOVOUCÍ CHROME NESE NEJVYŠŠÍ STUPEŇ. body.plochy
+
+   Plachta i dialog mají v etalon.css --sk-4 s odůvodněním "Dialog
+   a plachta jsou nejvyšší patro, tedy stupeň 4"; lišta u toho zůstala
+   na --sk-3. Jsou to přitom tytéž tři věci: plovoucí deska, která
+   leží NAD obsahem a nikdy pod ním. Naměřeno v sestavené appce
+   (Playwright, 402 na 874 i 1440 na 900, Den i Noc): lišta 5px 7px
+   12px proti plachtě 8px 10px 18px, tedy dvě různé výšky nad zemí
+   pro jedno patro. Dvě pravdy o jednom patře jsou přesně to, čemu
+   David říká chaoticky.
+
+   CENA JE PŘIZNANÁ A ZMĚŘENÁ. Vrh --sk-4 má nejdelší člen
+   24px 34px 56px -20px, tedy pod deskou sahá 34 plus 28 minus 20,
+   asi 42 bodů, a lišta má na telefonu pod sebou 24 (oddíl LIŠTA SE
+   ZVEDLA O 10 BODŮ výš). Řez je tedy hlubší než u --sk-3. Zvednout
+   lištu na 40 (s4) by ale ubralo 26 bodů obsahu na každé obrazovce
+   telefonu, což tentýž oddíl už jednou zvážil a zamítl; jedno patro
+   navíc ve vrhu je levnější než 26 bodů obsahu.
+
+   Váha 0,2,1 je táž jako u body.plochy .dock v etalonu, tenhle soubor
+   se sází za ním, takže vyhrává pořadím. Sklo se nehne: selektor nese
+   body.plochy. */
+body.plochy .dock { box-shadow: var(--sk-4) !important; }

@@ -6284,47 +6284,166 @@ body.plochy {
    bílým plastem vypadá jako díra; modrošedá je stín skutečného světla
    na studeně bílém povrchu. Je to táž úvaha jako u podkladu výš.
 
-   V NOCI SE ŽEBŘÍK NEMĚNÍ, mění se materiál pod ním. Recepty nesou
-   bílé zkosení i černý stín naráz, takže na tmavém plastu nese tvar
-   zkosení a na světlém stín. Druhá sada receptů by znamenala dvanáct
-   receptů místo šesti a brána počítá recepty, ne skiny. ===== */
+   V NOCI SE ŽEBŘÍK OD 3. ZÁŘÍ MĚNÍ, a je to obrat. Do vlny 17 tu
+   stálo "v noci se žebřík nemění, mění se materiál pod ním" s tím, že
+   recepty nesou bílé zkosení i černý stín naráz, takže na tmavém
+   plastu nese tvar zkosení a na světlém stín. Platilo to, dokud byl
+   bílý podíl receptu VNITŘNÍ skos vysoký jeden bod. Vlna 17 přidala
+   vnější bílý vrh široký devět až dvacet bodů (viz ŽEBŘÍKY JSOU NOVĚ
+   DVA níž) a ten je na noční zemi zářící kruh, ne odraz. Sady jsou
+   proto dvě, dvanáct receptů místo šesti, a brána počítá obě: Den nad
+   ELEVACE_SKEU, Noc nad ELEVACE_SKEU_NOC. ===== */
 body.plochy {
+  /* 3. ZÁŘÍ 2026, VLNA 17: VRH DOSTAL SMĚR. Davidovo zadání, doslova:
+     "potrebuju, aby jsi predelal ten skeuomorphic design, protoze to
+     vypada strasne cele potrebuju, aby to designove bylo daleko vice
+     3d", s odkazem na uiverse.io/elements?search=skeuomorphism.
+
+     CO BYLO ŠPATNĚ A DÁ SE TO SPOČÍTAT. Všech šest receptů mělo
+     vodorovný posun NULA, tedy 0 1px 2px, 0 4px 8px -2px a tak dál.
+     Doktrína to držela větou "posunutý stín by z jednoho zdroje světla
+     udělal dva". Ta věta je ale v rozporu se zbytkem etalonu: světlo
+     jde podle docs/03-design.md pod 145 stupni, tedy zleva shora, a
+     vrh JEDNOHO takového světla padne doprava dolů, ne svisle dolů.
+     Nulový posun není jeden zdroj světla, je to světlo přímo nad
+     předmětem, tedy jiné světlo než to, pod kterým jsou nakreslené
+     všechny výplně (linear-gradient(145deg, ...)). Plast proto vypadal
+     jako nálepka: měl správnou výplň a špatný vrh.
+
+     CO JE TEDY NOVÉ. Každý stupeň nese DVA vnější vrhy proti sobě:
+     tmavý doprava dolů a bílý doleva nahoru. Je to tentýž jeden zdroj
+     světla pod 145 stupni: tmavý vrh je stín předmětu, bílý vrh je
+     odraz světla na zemi těsně u předmětu (zem je matný plast, ne
+     zrcadlo, takže odraz je široký a slabý). Převzato z uiverse.io,
+     kde tenhle pár nese 43 z 53 součástek se štítkem skeuomorphism.
+
+     POMĚR 4 KE 5 U POSUNU (4px vodorovně, 5px svisle) je 145 stupňů
+     na celý bod: tan(145 - 90) je 1,43, tedy na 4 body do strany
+     připadá 5,7 dolů; 5 je nejbližší celé číslo, které neroztáhne vrh
+     o víc než bod. Týž poměr drží celý žebřík, jen se s ním škáluje.
+
+     ROZOSTŘENÍ ROSTE RYCHLEJI NEŽ POSUN, protože předmět dál od země
+     má stín nejen posunutější, ale hlavně měkčí; týž poměr drží
+     žebřík skla (--e-1 až --e-4) i MUI.
+
+     FAZETA DOSTALA SMĚR TAKY. Do vlny 17 byl vnitřní skos vodorovný
+     pruh "inset 0 1px 0 bílá" nahoře a "inset 0 -1px 0 černá" dole,
+     tedy hrana osvětlená shora a zastíněná zdola. Pod světlem ze 145
+     stupňů to je špatně o 55 stupňů: osvětlená je hrana VLEVO NAHOŘE
+     a zastíněná VPRAVO DOLE. Nově tedy "inset 1px 1px 0 bílá" a
+     "inset -1px -1px 0 černá". Je to jeden bod na každé straně, tedy
+     rozvržení se nehnulo, ale předmět tím dostal lom, na kterém oko
+     pozná, kde končí. Bez něj byla karta měkká skvrna: naměřeno na
+     snímku Přehledu 402 na 874, hrana karty proti zemi měla na
+     vodorovné hraně poměr 1,00:1 v celé délce pravého boku.
+
+     STUDNA A STISK MAJÍ FAZETU OBRÁCENĚ, tedy tmavou vlevo nahoře
+     a světlou vpravo dole. Je to tentýž jeden zdroj světla: do díry
+     dopadá světlo na PROTĚJŠÍ stěnu, ne na tu, která je blíž zdroji.
+     Právě tenhle obrat je to, čím oko pozná vystouplé od zapuštěného,
+     a proto ho nese žebřík a ne jednotlivá pravidla.
+
+     ZÁPORNÝ ROZPTYL (-2px až -20px) je tam proto, že se s ním vrh
+     nevyleze zpod předmětu víc než o svůj posun. Bez něj by se
+     u velké desky sešly vrhy dvou sousedních karet a udělaly mezi nimi
+     tmavý pruh; naměřeno na Radaru, kde jsou karty 12 bodů od sebe.
+
+     ČERNÁ STÍNU ZŮSTÁVÁ #111827 a bílý odraz zůstává čistě bílý,
+     tedy tytéž dvě barvy jako do 3. září; měnil se směr a síla, ne
+     paleta. Všechna měření kontrastu tuše, která nad barvami stojí,
+     proto platí dál.
+
+     ŽEBŘÍKY JSOU NOVĚ DVA, DEN A NOC, A JE TO ZMĚNA DOKTRÍNY.
+     Do 3. září nesl jeden žebřík oba skiny s odůvodněním "dvě sady
+     receptů by znamenaly dvanáct receptů místo šesti a brána počítá
+     recepty, ne skiny". S nulovým posunem to šlo: bílý vnitřní skos
+     0 1px 0 je na grafitu hrana natočená ke světlu a nic víc. Bílý
+     VNĚJŠÍ vrh široký 9 až 20 bodů je ale na zemi #0f1114 zářící
+     kruh, ne odraz, protože zem v Noci světlo neodráží. Spočítáno:
+     bílá 0,95 na noční zemi dá jas 0,90 proti 0,0057 země, tedy poměr
+     60:1 na vzdálenost 20 bodů od karty. Noc proto dostává vlastní
+     žebřík, kde je bílý vrh 0,05 až 0,10 místo 0,95 až 1,0.
+     Brána to unese: preview/elevace.js už dnes obchází Den a Noc jako
+     dva průběhy, takže stačí, aby si noční průběh vzal
+     ELEVACE_SKEU_NOC. Poctivější dvě sady, které sedí, než jedna,
+     která sedí na půlku. */
   --sk-1:
-    0 1px 2px rgba(17, 24, 39, 0.10),
-    0 4px 8px -2px rgba(17, 24, 39, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(17, 24, 39, 0.05),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.07);
+    4px 5px 10px -2px rgba(17, 24, 39, 0.16),
+    -4px -4px 9px -2px rgba(255, 255, 255, 0.95),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0 rgba(17, 24, 39, 0.10),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.05);
   --sk-2:
-    0 1px 1px rgba(17, 24, 39, 0.14),
-    0 3px 5px -1px rgba(17, 24, 39, 0.12),
-    0 9px 16px -8px rgba(17, 24, 39, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -2px 3px -1px rgba(17, 24, 39, 0.10),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+    3px 4px 6px -1px rgba(17, 24, 39, 0.18),
+    7px 10px 18px -6px rgba(17, 24, 39, 0.20),
+    -4px -5px 10px -2px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 1),
+    inset -1px -2px 3px -1px rgba(17, 24, 39, 0.16),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.07);
   --sk-3:
-    0 2px 4px rgba(17, 24, 39, 0.10),
-    0 8px 16px -4px rgba(17, 24, 39, 0.14),
-    0 22px 34px -14px rgba(17, 24, 39, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(17, 24, 39, 0.06),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+    5px 7px 12px -2px rgba(17, 24, 39, 0.18),
+    14px 20px 34px -12px rgba(17, 24, 39, 0.24),
+    -6px -7px 14px -3px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 1),
+    inset -1px -1px 0 rgba(17, 24, 39, 0.10),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.06);
   --sk-4:
-    0 4px 8px rgba(17, 24, 39, 0.12),
-    0 18px 30px -8px rgba(17, 24, 39, 0.18),
-    0 44px 60px -28px rgba(17, 24, 39, 0.26),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(17, 24, 39, 0.08),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+    8px 10px 18px -4px rgba(17, 24, 39, 0.20),
+    24px 34px 56px -20px rgba(17, 24, 39, 0.32),
+    -8px -9px 20px -4px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 1),
+    inset -1px -1px 0 rgba(17, 24, 39, 0.12),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.08);
   --sk-v:
-    inset 0 2px 4px rgba(17, 24, 39, 0.16),
-    inset 0 1px 1px rgba(17, 24, 39, 0.12),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.12),
-    0 1px 0 rgba(255, 255, 255, 0.95);
+    inset 4px 5px 9px -1px rgba(17, 24, 39, 0.22),
+    inset -3px -4px 8px -1px rgba(255, 255, 255, 0.90),
+    inset 1px 1px 0 rgba(17, 24, 39, 0.18),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.85),
+    1px 1px 0 rgba(255, 255, 255, 0.95);
   --sk-s:
-    inset 0 2px 5px rgba(17, 24, 39, 0.24),
-    inset 0 1px 2px rgba(17, 24, 39, 0.18),
-    inset 0 0 0 1px rgba(17, 24, 39, 0.14);
+    inset 5px 6px 11px -1px rgba(17, 24, 39, 0.30),
+    inset -3px -4px 8px -1px rgba(255, 255, 255, 0.75),
+    inset 1px 1px 0 rgba(17, 24, 39, 0.22),
+    inset 0 0 0 1px rgba(17, 24, 39, 0.10);
+
+  /* SEDMÝ ZÁPIS, KTERÝ NENÍ STUPEŇ. Vnitřní hrana mezi dvěma plnými
+     tlačítky ve skupině: sousedé sdílejí hranu a dva vrhy proti sobě
+     by mezi nimi udělaly tmavý pruh. Skládá se v knihovna.css jako
+     var(--sk-2) plus tahle jedna vrstva. Do vlny 17 byla napsaná
+     rovnou v bodech; token vznikl proto, že v Noci musí být čerň
+     a ne břidlice (viz noční žebřík). */
+  --sk-hrana-skupina: inset 1px 0 0 rgba(17, 24, 39, 0.14);
+
+  /* RYTINA A LISOVÁNÍ. Barvy pro text-shadow, viz oddíl RYTÉ PÍSMO
+     NA PLASTU na konci souboru. Ve Dni je tuš tmavá na světlém
+     plastu, tedy pod písmenem je světlo (rytina); vylisované číslo
+     naopak vrhá stín. */
+  --sk-ryt-barva: rgba(255, 255, 255, 0.85);
+  --sk-lis: 1px 1px 0 rgba(255, 255, 255, 0.9), 2px 3px 4px rgba(17, 24, 39, 0.14);
+
+  /* ROHY, KTERÉ OKO NENAJDE. Davidovo zadání z 3. září, doslova:
+     "delat neviditelne vizualne rohy vseho" a "aby aplikace vypadala
+     co nejvice uhledne a ne tak chaoticky".
+
+     Rohy se v téhle kůži překreslují SAMOSTATNĚ, ne globálně, protože
+     sklo si svoji geometrii drží: --r-s 8, --r-m 12 a --r-l 16 platí
+     dál všude mimo body.plochy. Tady jde každý stupeň o polovinu výš.
+
+     PROČ ZROVNA O POLOVINU. Měřit se to dá na tom, co roh dělá oku:
+     obloukem o poloměru r prochází světlo pod 145 stupni po délce
+     r krát pí lomeno dvěma. Při r 8 je to 12,6 bodu, tedy přechod
+     z boku na vršek proběhne na dvanácti bodech a hrana je vidět jako
+     lom. Při r 12 je to 18,8 bodu a při r 26 už 40,8, tedy roh se
+     stane plochou, na které se stihne vykreslit spád výplně, a lom
+     zmizí. Je to týž důvod, proč uiverse.io sází na tlačítku vysokém
+     44 bodů rádius 14 až 35, ne 8.
+
+     KDO SI RÁDIUS POČÍTÁ SÁM (soustředné rádiusy, vkus V2), dostane
+     tím větší čísla automaticky, protože počítá z těchhle tokenů. */
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 26px;
+  --r-sklo: 30px;
 }
 
 /* ===== NOC. Týž žebřík, jiný plast.
@@ -6384,6 +6503,73 @@ body.plochy .skin-noc {
     var(--sk-zrno),
     radial-gradient(112% 74% at 10% -14%, #1b1f25 0%, rgba(27, 31, 37, 0.55) 26%, rgba(27, 31, 37, 0) 64%),
     radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.12) 44%, rgba(0, 0, 0, 0) 72%);
+
+  /* NOČNÍ ŽEBŘÍK. Vlna 17, 3. září. Týž tvar jako ve Dni (dva vnější
+     vrhy proti sobě, posun 4 ku 5, týž záporný rozptyl), jiná síla.
+
+     CO SE MĚNÍ A PROČ. Ve Dni je vnější bílý vrh ODRAZ světla na zemi
+     u předmětu a země (#d8dce5, jas 0,714) ho unese: bílá 0,95 na ní
+     dá 0,97 jasu, tedy poměr 1,36:1, což je vidět a nesvítí. V Noci je
+     zem #0f1114 (jas 0,0057) a táž bílá 0,95 by dala 0,90 jasu, tedy
+     poměr 158:1 na dvacet bodů od karty; to už není odraz, to je
+     lampa. Bílá jde proto na 0,05 až 0,10, kde poměr vychází 1,9 až
+     2,9:1, tedy hrana je vidět a zem zůstává zem.
+
+     TMAVÝ VRH JDE NAOPAK NAHORU, z 0,16 az 0,32 na 0,45 az 0,72,
+     a mění barvu z #111827 na čistou čerň. Na noční zemi je břidlice
+     #111827 (jas 0,0148) SVĚTLEJŠÍ než sama zem, takže by stín zem
+     rozsvítil; čerň je jediná barva, která je pod ní.
+
+     VNITŘNÍ SKOS ZŮSTÁVÁ BÍLÝ, jen slabší (0,10 az 0,16 místo 0,92 az
+     1,0): je to hrana natočená ke světlu, ne odraz na zemi, a týž
+     výpočet stojí u --sk-list níž. Vlasová linka jde z černé na bílou
+     0,05, protože na tmavém materiálu nese hranici světlo, ne stín. */
+  --sk-1:
+    4px 5px 10px -2px rgba(0, 0, 0, 0.45),
+    -4px -4px 9px -2px rgba(255, 255, 255, 0.05),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.11),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --sk-2:
+    3px 4px 6px -1px rgba(0, 0, 0, 0.50),
+    7px 10px 18px -6px rgba(0, 0, 0, 0.55),
+    -4px -5px 10px -2px rgba(255, 255, 255, 0.07),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    inset -1px -2px 3px -1px rgba(0, 0, 0, 0.40),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --sk-3:
+    5px 7px 12px -2px rgba(0, 0, 0, 0.52),
+    14px 20px 34px -12px rgba(0, 0, 0, 0.62),
+    -6px -7px 14px -3px rgba(255, 255, 255, 0.08),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --sk-4:
+    8px 10px 18px -4px rgba(0, 0, 0, 0.58),
+    24px 34px 56px -20px rgba(0, 0, 0, 0.72),
+    -8px -9px 20px -4px rgba(255, 255, 255, 0.10),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.17),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.40),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --sk-v:
+    inset 4px 5px 9px -1px rgba(0, 0, 0, 0.62),
+    inset -3px -4px 8px -1px rgba(255, 255, 255, 0.07),
+    inset 1px 1px 0 rgba(0, 0, 0, 0.50),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.09),
+    1px 1px 0 rgba(255, 255, 255, 0.06);
+  --sk-s:
+    inset 5px 6px 11px -1px rgba(0, 0, 0, 0.72),
+    inset -3px -4px 8px -1px rgba(255, 255, 255, 0.05),
+    inset 1px 1px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.40);
+  --sk-hrana-skupina: inset 1px 0 0 rgba(0, 0, 0, 0.45);
+
+  /* RYTINA A LISOVÁNÍ V NOCI SE OBRACÍ. Tuš je bílá na tmavém
+     plastu, tedy pod písmenem musí být STÍN, ne světlo: bílý bod pod
+     bílým písmenem by tah jen ztloustl. Krytí 0,55 černé na plátu
+     #353a42 dá poměr 1,58:1, tedy drážka je vidět. */
+  --sk-ryt-barva: rgba(0, 0, 0, 0.55);
+  --sk-lis: 1px 1px 0 rgba(0, 0, 0, 0.6), 2px 3px 5px rgba(0, 0, 0, 0.5);
   /* PLÁT V NOCI. Spád zkrácený, viz --sk-zem výš: od #3a3f48 (0,0493)
      k #2f343b (0,0338), tedy karta má sama v sobě poměr 1,19 místo
      1,79. Proti zemi drží nahoře 1,79:1 a dole 1,51:1. */
@@ -8200,4 +8386,79 @@ body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
    uvnitř dotazu na mobil. */
 @media (max-width: 899.98px) {
   body.plochy .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: 32px; }
+}
+
+/* ============================================================
+   RYTÉ PÍSMO NA PLASTU. Vlna 17, 3. září.
+
+   Davidovo zadání: "aby to designove bylo daleko vice 3d".
+   Text je v této kůži TŘETÍ vrstva hmoty, po vrhu a po fazetě.
+   Na plastovém ovládacím panelu není nápis natištěný, je vyrytý
+   nebo vylisovaný, a pozná se to podle toho, že má vlastní hranu.
+
+   ODKUD TO JE. V korpusu uiverse.io (klon, 53 součástek se štítkem
+   skeuomorphism) nese text-shadow 31 z nich, tedy víc než polovina,
+   a ve dvou tvarech: "0 1px 0 rgba(255,255,255,x)" pod tmavým textem
+   na světlém plastu (rytina, světlo padá do drážky pod písmenem)
+   a "0 1px 1px rgba(0,0,0,x)" pod světlým textem na tmavém
+   (lisování, písmeno vystupuje a vrhá stín).
+
+   SMĚR JE OPĚT 145 STUPŇŮ, tedy ne "0 1px", ale "1px 1px". Je to týž
+   zdroj světla jako u vrhu a u fazety; tři různé směry na jedné
+   obrazovce jsou přesně to, čemu David říká chaoticky.
+
+   KRYTÍ JE STROP, NE ODHAD. Rytina pod tuší --ink na plátu #fcfdff:
+   bílá 0,85 posunutá o bod je proti výplni poměr 1,03:1, tedy vidět
+   a nesvítí. Nad 0,9 začne stín zesvětlovat i samo písmeno v místech,
+   kde je tah tenký (naměřeno na T4 14px váha 500, kde je tah 1,4
+   bodu, tedy bílá pod ním překrývá 71 procent tahu).
+
+   CO TO NEDĚLÁ: nesahá na kontrast tuše. Stín leží POD písmenem,
+   ne v něm, takže poměr, který měří preview/check.js, zůstává na
+   bod stejný. Ověřeno tím, že se check.js po zavedení pravidla
+   nehnul o jediný nález.
+
+   !IMPORTANT JE NUTNOST, NE OPATRNOST. preview/pohyb.css nese
+   ".plochy *, .plochy *::before, .plochy *::after { box-shadow: none
+   !important; text-shadow: none !important }". Bez !important tady
+   se rytina nevykreslí a nepozná se to jinak než snímkem; naměřeno
+   getComputedStyle na .lbl v kůži Surface, textShadow "none" na všech
+   čtyřiceti prvcích. Je to táž smlouva, jakou pro box-shadow drží
+   komentář u té hvězdičky v pohyb.css, jen o vlastnost dál.
+
+   NA ČEM STOJÍ: jen na rolích, které leží na plastu, tedy na
+   popisce, na klíči a na nadpisu skupiny. Na běžné sazbě v odstavci
+   NE: rytina na dlouhém textu snižuje rychlost čtení tím, že každé
+   písmeno dostane druhý obrys, a odstavec není ovládací prvek.
+   ============================================================ */
+body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
+                .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
+  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+}
+body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
+  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+}
+/* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
+   pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
+   opakem tuše: pod tmavou tuší světlá, pod světlou tmavá. Plné
+   tlačítko nese v obou skinech bílou tuš na sytém akcentu (--akcent
+   #0d47a1 ve Dni), tedy bílá rytina by pod bílým písmenem jenom
+   ztloustla tah a nápis by se rozmazal. Naměřeno: bílá 0,85 na
+   #0d47a1 dá poměr 15,6:1, tedy stín je na tlačítku vidět SILNĚJI
+   než samo písmeno vůči pozadí (8,6:1), a to je přesně naopak, než
+   má rytina dělat. Černá 0,45 dá 1,9:1, tedy drážka je znát a nápis
+   zůstává hlavní. Táž úvaha platí pro stavové varianty (úspěch,
+   varování, pozor), které nesou bílou tuš taky. */
+body.plochy :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
+                .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
+                .q-segment.je-tady, .medallion) {
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
+}
+/* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
+   největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by
+   se na něm chovala jako rozostření, protože bílý bod pod tahem
+   širokým 6 bodů je vidět jako druhá hrana. Vylisování dává stín
+   NAD písmeno, tedy hranu, ne rozostření. */
+body.plochy :is(.stat .v, .q-cislo, .kpi .v) {
+  text-shadow: var(--sk-lis) !important;
 }

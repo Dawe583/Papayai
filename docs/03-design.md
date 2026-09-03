@@ -51,6 +51,30 @@ víře, že to jenom opravuje regresi:
 haptika. Podrobně hned v následujícím oddíle. Mění se **povrch**, ne
 kostra.
 
+### Co z toho vzala zpátky kůže Surface, 3. září 2026
+
+Appka má od vlny s druhým vzhledem DVĚ kůže. Tenhle dokument popisuje
+**sklo**, tedy plochý minimalismus podle MUI a HeroUI, a všechno výš
+i níž platí právě pro něj. Druhá kůže se jmenuje **Surface**, zapíná
+ji třída `plochy` na `<body>` a její pravidla drží
+[`docs/material.md`](material.md).
+
+Není to zrušení téhle doktríny, je to druhý vzhled vedle ní. Ale je
+poctivé napsat jmenovitě, které řádky z tabulky výš Surface v sobě
+obrací, protože jinak by to za půl roku někdo "opravil" jako regresi:
+
+| Řádek tabulky výš | Co dělá kůže Surface |
+| --- | --- |
+| Jeden zdroj světla, vodorovný posun stínu vždy 0 | Světlo je pod 145 stupni a vrh má posun 4 vodorovně, 5 svisle. `material.md` 2.1. Do 3. září měl Surface posun taky 0, a právě to byl důvod, proč vypadal plochý. |
+| Světlá hrana nahoře vlevo a stín dole vpravo, zrušeno | Vrací se jako fazeta `inset 1px 1px 0` bílá a `inset -1px -1px 0` tmavá. `material.md` 2.2. |
+| Zapuštění (EIN) neexistuje | Existuje, jmenuje se STUDNA a je to jeden z pěti stupňů hmoty. `material.md` 1. |
+| Rytina, text se stínem 1 bod, zrušeno | Vrací se na role, které leží na plastu. Na běžnou sazbu v odstavci ne. `material.md` 5. |
+| Zaoblení jedna hodnota 4 body | Sklo drží 8, 12 a 16; Surface 12, 18 a 26. `material.md` 4. |
+
+Sklo se žádným z těch pěti řádků nehnulo. Kdo píše pravidlo bez
+předpony `body.plochy`, píše pravidlo pro sklo a tabulka výš pro něj
+platí beze změny.
+
 ---
 
 ## Co zůstává beze změny

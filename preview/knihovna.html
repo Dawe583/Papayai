@@ -3642,6 +3642,131 @@
     </div>
   </section>
 
+  <!-- ================= OVLÁDACÍ PANEL Z PLASTU =================
+       Jedenáct rodin z klonu uiverse.io. Ve skle jsou to obyčejné
+       součástky s vlasovým rámem; celý jejich smysl je vidět až v kůži
+       Surface (třída plochy na body), kde dostanou rám, líc a dráhu.
+       Pult kůži nepřepíná, protože ji nepřepíná ani appka: skin se
+       zapíná na těle dokumentu a pult ukazuje obě jeho poloviny. -->
+  <section class="sada">
+    <span class="lbl">Otočný knoflík, kontrolka a číselník</span>
+    <div class="pod">Knoflík je prstenec zapuštěný do desky, v něm kotouč a na kotouči ryska;
+      úhel se sází proměnnou --uhel v rozsahu 270 stupňů. Kontrolka nemá barevný stín,
+      záři jí kreslí radiální výplň. Číselník je okénko v desce, číslice jsou tabulární.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <button type="button" class="q-knoflik" role="slider" aria-label="Hodnota"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--uhel: -135deg"><i class="ryska"></i></button>
+          <button type="button" class="q-knoflik" role="slider" aria-label="Hodnota"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--uhel: 0deg"><i class="ryska"></i></button>
+          <button type="button" class="q-knoflik je-zaostreno" role="slider" aria-label="Hodnota"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--uhel: 135deg"><i class="ryska"></i></button>
+        </div>
+        <div class="rada">
+          <span class="q-led sviti" role="img" aria-label="Stav"></span>
+          <span class="q-led ceka" role="img" aria-label="Stav"></span>
+          <span class="q-led chyba" role="img" aria-label="Stav"></span>
+          <span class="q-led zhasnuto" role="img" aria-label="Stav"></span>
+        </div>
+        <div class="rada">
+          <span class="q-cifernik"><span class="popis">Počet</span><span class="hodnota">0</span></span>
+          <span class="q-cifernik"><span class="popis">Částka</span><span class="hodnota">0</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Přepínač se dvěma stavy a kolébkový přepínač</span>
+    <div class="pod">Dvoustavový nese platné slovo na palci, ne v dráze: kdyby slova ležela
+      v dráze, palec by jedno zakryl a viditelné by zůstalo to neplatné. Kolébka nemá jezdce,
+      má dvě poloviny a platná je ta sešlápnutá; znaky I a O jsou IEC 60417.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="stavy">
+          <div><span class="stav">zapnuto</span>
+            <button class="q-onoff" role="switch" aria-checked="true" aria-label="Napájení"><span class="palec"></span></button></div>
+          <div><span class="stav">vypnuto</span>
+            <button class="q-onoff" role="switch" aria-checked="false" aria-label="Napájení"><span class="palec"></span></button></div>
+          <div><span class="stav">zaostření</span>
+            <button class="q-onoff je-zaostreno" role="switch" aria-checked="false" aria-label="Napájení"><span class="palec"></span></button></div>
+        </div>
+        <div class="rada">
+          <button class="q-kolebka" aria-pressed="true" aria-label="Osvětlení">
+            <span class="pul horni">I</span><span class="pul dolni">O</span>
+          </button>
+          <button class="q-kolebka" aria-pressed="false" aria-label="Osvětlení">
+            <span class="pul horni">I</span><span class="pul dolni">O</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Plastový volič, hledání a drážka pokroku</span>
+    <div class="pod">Volič je drážka a v ní volně ležící díly s mezerou 4 body, tedy jiná
+      anatomie než dělené segmenty, kde je jeden obdélník rozdělený linkami. Vyhledávací pole
+      je pilulka s lupou, lupa je značka a ne tlačítko. Drážka pokroku je hlubší a širší sestra
+      pruhu: čtrnáct bodů místo čtyř.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div class="q-volic" role="group" aria-label="Rozsah">
+            <button class="q-volic-dil" aria-pressed="true">Den</button>
+            <button class="q-volic-dil" aria-pressed="false">Týden</button>
+            <button class="q-volic-dil" aria-pressed="false">Měsíc</button>
+          </div>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-hledani">
+            <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input class="vstup" type="search" placeholder="Hledat" aria-label="Hledat">
+          </div>
+        </div>
+        <div class="rada sloupec">
+          <span class="q-drazka" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="dil" style="--hodnota: 0%"></i></span>
+          <span class="q-drazka" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i class="dil" style="--hodnota: 62%"></i></span>
+          <span class="q-drazka uspech" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i class="dil" style="--hodnota: 100%"></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Ploténka, načítací kotouč a bublinová nápověda</span>
+    <div class="pod">Ploténka je tlačítko ze tří kusů podle Buttons/marcelodolza_fat-zebra-11:
+      vrh, rám v přechodu a nad nimi líc s obráceným spádem. Kotouč je točící se prstenec nad
+      klidným středem. Nápovědu spouští tlačítko, ne obal, aby se k ní dalo dostat Tabem;
+      poslední ukázka ji drží otevřenou třídou je-otevreno, protože pult najetí nesází.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="stavy">
+          <div><span class="stav">klid</span><button class="q-plotna"><span>Uložit</span></button></div>
+          <div><span class="stav">stisk</span><button class="q-plotna je-stisk"><span>Uložit</span></button></div>
+        </div>
+        <div class="rada">
+          <span class="q-kotouc" role="status" aria-label="Načítá se"></span>
+          <span class="q-napoveda">
+            <button class="znak" type="button" aria-describedby="pult-np">i</button>
+            <span class="text" role="tooltip" id="pult-np">Popis pole, který se nevejde k popisku.</span>
+          </span>
+        </div>
+        <div class="scena nizka">
+          <span class="q-napoveda je-otevreno" style="position: absolute; left: 120px; top: 16px">
+            <button class="znak" type="button" aria-describedby="pult-np2">i</button>
+            <span class="text" role="tooltip" id="pult-np2">Popis pole, který se nevejde k popisku.</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <!-- Chování součástek. Pult ho dřív nenačítal a ukazoval jen tvar; od

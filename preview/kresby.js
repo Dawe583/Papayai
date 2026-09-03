@@ -121,6 +121,61 @@
       (17 kreseb krát stovky čísel, rozpočet velikosti v poli brany). */
   function des(x) { return Math.round(x * 10) / 10; }
 
+  /* ------------------------------------------------------------
+     NÁŘADÍ NA ČÍSLA, vlna 3. září (David: "aby čísla na nich byly co
+     nejvíce citelně"). Půjčuje se od kresba.js z téhož důvodu, pro
+     který se odsud půjčuje legenda, prázdný stav a světelný spád:
+     druhá kopie by se s tou první rozešla hned, jak by jedna dostala
+     výjimku. Fungovat to musí i bez kresba.js, protože kresba, která
+     bez sousedního souboru spadne, je horší než kresba bez lemu; proto
+     má lem i vlastní tělo, které dělá totéž bez volání.
+     ------------------------------------------------------------ */
+
+  function lem(t) {
+    var k = K();
+    if (k && k.lem) return k.lem(t);
+    if (!t) return t;
+    t.classList.add('graf-lem');
+    t.setAttribute('paint-order', 'stroke fill');
+    t.setAttribute('stroke', 'var(--plocha-1)');
+    t.setAttribute('stroke-width', '3');
+    t.setAttribute('stroke-linejoin', 'round');
+    return t;
+  }
+
+  function cislovka(t, usazeni) {
+    var k = K();
+    if (k && k.cislovka) return k.cislovka(t, usazeni);
+    if (!t) return t;
+    t.classList.add('graf-cislo');
+    t.setAttribute('data-usazeni', usazeni || 'osa');
+    if (usazeni !== 'osa') lem(t);
+    return t;
+  }
+
+  function neseCislo(znacka) {
+    var k = K();
+    if (k && k.neseCislo) return k.neseCislo(znacka);
+    if (znacka) znacka.setAttribute('data-nese-cislo', '1');
+    return znacka;
+  }
+
+  /* DOKONČENÍ KRESBY NAD ŽIVÝM DOKUMENTEM. Dno písma, proředění
+     a vtěsnání do viewBoxu se všechny ptají na ZMĚŘENÝ text, takže
+     musí přijít az za host.appendChild: nad odpojeným svg vrací
+     getBoundingClientRect nuly. Pořadí je dané: dno písma před měřením
+     šířek (jinak by se prořeďovalo podle písma, které tam nebude)
+     a vtěsnání az za proředěním (ubraný popisek už není co vtěsnávat). */
+  function dokonci(svg, vyberProredit, vzduch) {
+    var k = K();
+    if (!svg || !k) return;
+    if (k.dnoPisma) k.dnoPisma(svg);
+    var stav = 'vsechna';
+    if (vyberProredit && k.prored) stav = k.prored(svg.querySelectorAll(vyberProredit), vzduch);
+    if (k.vtesnej) k.vtesnej(svg);
+    if (k.stavCisel) k.stavCisel(svg, stav);
+  }
+
   /** Číslo do bubliny. Formát drží data.js (mezery po tisících podle
       jazyka appky); bez něj se píše holé číslo, ne vlastní formát:
       dva různé zápisy téhož čísla na jedné obrazovce jsou horší než
@@ -745,14 +800,23 @@
       // 12 bodů má v nejkratší podobě ("100 %") kolem 30 bodů a užší
       // slot by ho ořízl bez výpustky (vkus T8).
       if (segW >= 24) {
-        var hod = tvor('text', 'hodnota');
+        /* ČÍSLO A PROCENTO S LEMEM, 3. září. Do téhle chvíle stála obě
+           čísla holou tuší a spoléhala na to, že se s haló segmentu
+           minou. Naměřeno na Zakázkách 402: číslo mělo rámeček na
+           y mínus 2, tedy dva body nad horní hranou viewBoxu, procento
+           na 82 az 98 proti výšce 96, tedy dva body pod dnem; na
+           nejširších fázích přitom obojí leželo na okraji haló.
+           Lem to řeší tam, kde text na barvu opravdu dosedne, vtěsnání
+           v dokonci() níž ho vrátí do kresby. */
+        var hod = cislovka(tvor('text', 'hodnota'), 'nad');
         atr(hod, { x: des(segW / 2), y: 10, 'text-anchor': 'middle' });
         hod.textContent = cislo(f.hodnota);
         seg.appendChild(hod);
-        var pro = tvor('text', 'procento');
+        var pro = cislovka(tvor('text', 'procento'), 'pod');
         atr(pro, { x: des(segW / 2), y: des(r.vyska - 2), 'text-anchor': 'middle' });
         pro.textContent = Math.round(pomery[i] * 100) + '%';
         seg.appendChild(pro);
+        neseCislo(seg);
       }
       kresleni.appendChild(posun);
 
@@ -765,6 +829,10 @@
     s.appendChild(kresleni);
     s.appendChild(cileG);
     host.appendChild(s);
+    // Proředit trychtýř nejde: číslo patří ke své fázi a fáze bez čísla
+    // by lhala o tom, že tam nic není. Když se nevejde, nekreslí se
+    // ani jedno (segW pod 24 body výš), takže je to všechno, nebo nic.
+    dokonci(s, null);
 
     // Legenda jmen pod kresbou: na segmentu 26 bodů se jméno fáze
     // nakreslit nedá a bez jmen je trychtýř tvar bez popisu.
@@ -827,10 +895,44 @@
         zoubky.appendChild(z);
       }
       s.appendChild(zoubky);
+      /* ČÍSLO NA TEPLOMĚRU, 3. září. Lineární budík do téhle chvíle
+         nenesl ani jedno číslo: naměřeno na Kase 402, nula textových
+         prvků v celém svg. Hodnotu měla vedle něj věta obrazovky, tedy
+         jinde a jiným písmem, a to je přesně to, na co si David stěžuje.
+
+         Číslo stojí NA KONCI PLNÉ ČÁSTI, tedy u hranice mezi plným
+         a prázdným, protože tam se stupnice čte. Když je plná část
+         kratší než šířka čísla, přeskočí číslo doprava od hranice, na
+         prázdné zoubky; kotva se tím obrátí a číslo nikdy nevisí za
+         hranou. Lem drží čitelnost na obou stranách, protože plné
+         zoubky jsou akcent a prázdné dráha.
+
+         Nula se kreslí taky, a to schválně: prázdný budík se pak pozná
+         od budíku, který se nenačetl. */
+      var textCisla = (stred && stred.cislo !== undefined && stred.cislo !== null)
+        ? String(stred.cislo) : (Math.round(hodnota) + '%');
+      var cifraB = cislovka(tvor('text', 'hodnota'), 'uvnitr');
+      var hranice = r.sirka * hodnota / 100;
+      atr(cifraB, {
+        x: des(Math.max(4, hranice - 4)), y: des(r.vyska / 2 + 4), 'text-anchor': 'end'
+      });
+      cifraB.textContent = textCisla;
+      s.appendChild(cifraB);
       s.appendChild(cilOsy(0, r.sirka, r.vyska,
-        (stred && stred.popisek ? stred.popisek + '\n' : '') +
-        ((stred && stred.cislo !== undefined) ? stred.cislo : Math.round(hodnota) + '%'), { 'data-index': 0 }));
+        (stred && stred.popisek ? stred.popisek + '\n' : '') + textCisla, { 'data-index': 0 }));
       host.appendChild(s);
+      /* PŘESKOK DOPRAVA SE ROZHODUJE ZE ZMĚŘENÉ ŠÍŘKY, ne z odhadu:
+         "4%" měří 22 bodů a "1,920,000 Kč" 96, takže hranice, za kterou
+         se číslo doleva nevejde, není jedno číslo, ale vlastnost textu.
+         Naměřeno na Kase 402: plná část teploměru je při 4 procentech
+         14,8 bodu široká, tedy pod šířkou i toho nejkratšího textu. */
+      var mer = K() && K().meritko ? K().meritko(s) : 1;
+      var sirkaCisla = mer > 0 ? cifraB.getBoundingClientRect().width / mer : 0;
+      if (sirkaCisla > 0 && hranice - 4 - sirkaCisla < 0) {
+        atr(cifraB, { x: des(Math.min(r.sirka - 4, hranice + 4)), 'text-anchor': 'start' });
+      }
+      neseCislo(zoubky);
+      dokonci(s, null);
       return s;
     }
 
@@ -868,28 +970,37 @@
     }
     s.appendChild(zoubkyG);
 
-    if (stred) {
-      var cifra = tvor('text', 'stred-cifra');
-      atr(cifra, { x: des(sx), y: des(sy + 2), 'text-anchor': 'middle' });
-      cifra.textContent = (stred.cislo !== undefined && stred.cislo !== null)
-        ? String(stred.cislo) : Math.round(hodnota) + '%';
-      s.appendChild(cifra);
-      // ODOMETR SE TADY NEVOLÁ. P.odometr staví číslo z HTML span
-      // válců a uvnitř svg se HTML nevykreslí: na vzorníku 2. září
-      // zmizel střed budíku úplně (číslo 14 se nenakreslilo). Střed
-      // budíku je proto prostý text; odometr má smysl tam, kde číslo
-      // stojí v HTML vedle kresby, a tam ho volá modul.
-      if (stred.popisek) {
-        var pod = tvor('text', 'stred-popis');
-        atr(pod, { x: des(sx), y: des(sy + 15), 'text-anchor': 'middle' });
-        pod.textContent = stred.popisek;
-        s.appendChild(pod);
-      }
+    /* STŘED SE KRESLÍ VŽDYCKY, 3. září. Do téhle chvíle stál za
+       podmínkou if (stred), takže volající, který střed neposlal,
+       dostal budík bez jediného čísla a hodnotu měl jen v bublině.
+       Když volající střed nepošle, kreslí se procento, tedy to, co
+       zoubky říkají; nula se kreslí taky, aby se prázdný budík poznal
+       od nenačteného. */
+    var cifra = cislovka(tvor('text', 'stred-cifra'), 'stred');
+    atr(cifra, { x: des(sx), y: des(sy + 2), 'text-anchor': 'middle' });
+    cifra.textContent = (stred && stred.cislo !== undefined && stred.cislo !== null)
+      ? String(stred.cislo) : Math.round(hodnota) + '%';
+    s.appendChild(cifra);
+    // ODOMETR SE TADY NEVOLÁ. P.odometr staví číslo z HTML span
+    // válců a uvnitř svg se HTML nevykreslí: na vzorníku 2. září
+    // zmizel střed budíku úplně (číslo 14 se nenakreslilo). Střed
+    // budíku je proto prostý text; odometr má smysl tam, kde číslo
+    // stojí v HTML vedle kresby, a tam ho volá modul.
+    if (stred && stred.popisek) {
+      var pod = tvor('text', 'stred-popis');
+      atr(pod, { x: des(sx), y: des(sy + 15), 'text-anchor': 'middle' });
+      pod.textContent = stred.popisek;
+      s.appendChild(pod);
     }
     s.appendChild(cilOsy(0, r.sirka, r.vyska,
       (stred && stred.popisek ? stred.popisek + '\n' : '') +
       Math.round(hodnota) + '%', { 'data-index': 0 }));
     host.appendChild(s);
+    // Střed sedí na sy, tedy na ose oblouku; usadStred z kresba.js
+    // rozestup dvou řádků počítá ze skutečných velikostí písma.
+    if (K() && K().usadStred) K().usadStred(s, sy);
+    neseCislo(zoubkyG);
+    dokonci(s, null);
     return s;
   }
 
@@ -948,6 +1059,21 @@
 
     var r = rozmer(host, volby, 120, 120);
     var R = Math.min(r.sirka, r.vyska) / 2 - 12;
+    /* DÍRA SE POČÍTÁ ZE ZMĚŘENÉHO ČÍSLA, NE Z PEVNÉ ŠESTNÁCTKY,
+       3. září.
+
+       Naměřeno na Provozu 402: díra měla průměr 32 bodů (r0 rovno 16)
+       a součet ve středu je ve --t5, tedy širší; číslo tam leželo přes
+       vnitřní prstenec a nedalo se přečíst ani na jedné straně. Slunce
+       tak bylo jediná kresba v appce, ze které nešlo přečíst žádné
+       číslo: popisky dílů se pod 160 body šířky nekreslí vůbec (viz
+       níž) a jediné, co číslo neslo, byl střed.
+
+       Číslo měří jedině prohlížeč, takže se tlačítko postaví PRVNÍ,
+       změří se a teprve pak se kreslí oblouky. Poloměr díry je půlka
+       změřené šířky plus 3 body vzduchu; strop drží R mínus 20, aby
+       na prstence zbylo aspoň deset bodů na úroveň, a dno zůstává
+       na šestnácti, tedy tam, kde bylo. */
     var r0 = 16;
     var sx = r.sirka / 2, sy = r.vyska / 2;
 
@@ -978,6 +1104,31 @@
       jeviste.textContent = '';
       var koren = cesta[cesta.length - 1];
       var celkem = soucet(koren) || 1;
+
+      /* STŘED PRVNÍ, OBLOUKY AZ ZA NÍM. Šířku čísla zná jedině
+         prohlížeč nad vloženým uzlem, takže tlačítko musí ve stránce
+         stát dřív, než se spočítá poloměr díry (viz r0 výš). Kreslí se
+         do téhož jeviště, jen v opačném pořadí, než se kreslilo do
+         3. září; svg se pod něj vloží před tlačítko, aby střed zůstal
+         nad kresbou. */
+      var tlacit = document.createElement('button');
+      tlacit.type = 'button';
+      tlacit.className = 'q-slunce-stred';
+      var cifraS = document.createElement('b');
+      cifraS.textContent = cislo(celkem);
+      tlacit.appendChild(cifraS);
+      var podS = document.createElement('span');
+      podS.textContent = cesta.length > 1 ? 'Back' : (volby.stredPopis || '');
+      tlacit.appendChild(podS);
+      jeviste.appendChild(tlacit);
+      var sirkaStredu = Math.max(
+        cifraS.getBoundingClientRect().width,
+        podS.getBoundingClientRect().width
+      );
+      if (sirkaStredu > 0) {
+        r0 = Math.max(16, Math.min(R - 20, sirkaStredu / 2 + 3));
+      }
+
       var urovni = Math.max(1, Math.min(2, hloubka(koren)));
       var tl = (R - r0) / urovni;
 
@@ -1046,20 +1197,14 @@
       polozka(koren, 0, 0, 1);
       s.appendChild(dilyG);
       s.appendChild(popiskyG);
-      jeviste.appendChild(s);
+      jeviste.insertBefore(s, tlacit);
+      if (K() && K().dnoPisma) K().dnoPisma(s);
+      if (K() && K().vtesnej) K().vtesnej(s);
+      if (K() && K().stavCisel) K().stavCisel(s, popiskyG.childNodes.length ? 'vsechna' : 'zadna');
 
       // Střed je tlačítko: v kořeni ukazuje součet, po zavrtání vede
       // zpátky. Zásahová plocha 44 bodů drží ::before (grafy.css, H2).
-      var tlac = document.createElement('button');
-      tlac.type = 'button';
-      tlac.className = 'q-slunce-stred';
-      tlac.innerHTML = '';
-      var cifra = document.createElement('b');
-      cifra.textContent = cislo(celkem);
-      tlac.appendChild(cifra);
-      var pod = document.createElement('span');
-      pod.textContent = cesta.length > 1 ? 'Back' : (volby.stredPopis || '');
-      tlac.appendChild(pod);
+      var tlac = jeviste.querySelector('.q-slunce-stred');
       tlac.disabled = cesta.length < 2;
       tlac.addEventListener('click', function () {
         if (cesta.length < 2) return;
@@ -1596,7 +1741,7 @@
         atr(l, { x1: des(levy), y1: des(y), x2: des(pravy), y2: des(y) });
         mrez.appendChild(l);
         if (volby.osaY !== false && (i === 0 || i === 2 || i === 4)) {
-          var t = tvor('text', 'osa-y');
+          var t = cislovka(tvor('text', 'osa-y'), 'osa');
           atr(t, { x: des(okrajY - 4), y: des(Math.max(7, y - 1)), 'text-anchor': 'end' });
           t.textContent = g.cisloKratce(d.hodnota);
           mrez.appendChild(t);
@@ -1669,6 +1814,34 @@
     });
 
     host.appendChild(s);
+
+    /* ČÍSLO U NEJVYŠŠÍHO BODU, 3. září. Rozptyl do téhle chvíle nesl
+       tři čísla, a všechna tři byla na ose; o žádném bodu neřekl nic.
+       Naměřeno na Klientech 402: tři popisky osy, nula čísel u dat.
+       Číslo dostane bod s nejvyšším y, tedy ten, kvůli kterému se na
+       rozptyl kouká; ostatní by se na 370 bodech slily, protože body
+       stojí klidně 14 bodů od sebe (naměřeno tamtéž) a nejkratší číslo
+       měří 22. Kotva se obrací u pravého kraje, aby text nevisel za
+       kresbou; vtěsnání v dokonci() to dorovná na bod. */
+    var vrchol = null;
+    body.forEach(function (b, i) {
+      if (!vrchol || b.y > vrchol.b.y) vrchol = { b: b, i: i };
+    });
+    if (vrchol) {
+      var cilVrcholu = cileG.childNodes[vrchol.i];
+      var vx = parseFloat(cilVrcholu.getAttribute('data-cx'));
+      var vy = parseFloat(cilVrcholu.getAttribute('data-cy'));
+      var tv = cislovka(tvor('text', 'hodnota'), 'nad');
+      atr(tv, {
+        x: des(vx), y: des(Math.max(11, vy - 10)),
+        'text-anchor': vx > r.sirka - 40 ? 'end' : (vx < 40 ? 'start' : 'middle')
+      });
+      tv.textContent = cislo(vrchol.b.y);
+      neseCislo(cilVrcholu);
+      s.appendChild(tv);
+    }
+    dokonci(s, null);
+
     if (volby.osaX) {
       var pop = document.createElement('p');
       pop.className = 'graf-osa-popis';
