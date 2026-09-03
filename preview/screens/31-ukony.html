@@ -144,7 +144,8 @@
      poznámka stála na y = 505, kdežto bok In Inbox nad ní končil na
      210 a oba boky vedle ní v téže řadě začínaly na 364. Vypadalo to
      jako věta, která se od ničeho utrhla. S krokem --s3 dosedne na
-     stejnou linku jako oba sousedé v řadě, tedy na 364. */
+     stejnou linku jako oba sousedé v řadě, tedy na 364.
+
      Zároveň si poznámka bere jen svou výšku. app.css natahuje boky na
      výšku řady (align-self: stretch), aby měly společnou spodní hranu;
      u poznámky to znamená krabici 170,3 bodu kolem textu vysokého 53,4
@@ -158,6 +159,25 @@
       align-self: start;
     }
   }
+
+  /* ÚKOLY POD ÚKONY. Řádek je dvouúrovňový .item z etalonu, tedy týž
+     tvar jako řádek zakázky na ponku, protože je to táž věc: text a pod
+     ním, čeho se týká. Štítek zakázky se nesmršťuje, věta ano; zalomená
+     zakázka by z řádku udělala tři úrovně místo dvou. */
+  .s-ukony [data-p="ukoly"] .item > div { min-width: 0; flex: 1; }
+  .s-ukony [data-p="ukoly"] .txt { overflow-wrap: anywhere; }
+  .s-ukony [data-p="ukoly"] .stav {
+    display: flex; align-items: center; gap: var(--s1);
+    min-width: 0; margin-top: 4px;
+  }
+  .s-ukony [data-p="ukoly"] .stav > .q-chip { flex: none; }
+  .s-ukony [data-p="ukoly"] .stav > .sub {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* Řada filtrů. Rodina se láme sama, pata pod ní drží Clear all a větu
+     o počtu na jedné účaří. */
+  .s-ukony [data-p="ukolyPata"] { gap: var(--s2); }
 
   /* Oznámení sedí u dolní hrany desky, nad rytou poznámkou, a nezabírá
      místo, dokud není co říct. Přijíždí zdola, protože zdola je v appce
@@ -285,6 +305,86 @@
           <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
+      </div>
+
+      <!-- ÚKOLY A ZAKÁZKA, KE KTERÉ PATŘÍ (mezera M15).
+
+           CO CHYBĚLO. Úkoly umí window.Etalon.ukoly (moduly/70-terminy.js)
+           a do dneška se ukazovaly jako blok uvnitř Operations. Záznam
+           nese text, prioritu, termín a kdo, ale NENESE zakázku ani
+           klienta, takže devět z deseti úkolů viselo ve vzduchu: co se
+           má udělat, bylo vidět, pro koho se to dělá ne.
+
+           CO S TÍM DĚLÁ TAHLE DESKA. Vazbu čte modul (78-ukony.js,
+           funkce zakazkaUkolu): když úkol pole zakazka má, bere se
+           doslova; když ho nemá, hádá se z textu podle jména klienta
+           nebo názvu zakázky, tedy TOUŽ ÚVAHOU, jakou používá návrh
+           zařazení v Inboxu (data.js, novyZapis). Uhodnutá vazba se
+           přizná štítkem se slovem "guess", protože odhad vydávaný za
+           údaj je lež. Řádek vede na tu zakázku, takže se z úkolu dá
+           dojít k práci jedním ťuknutím.
+
+           PROČ TADY. Actions je deska "co se dá UDĚLAT" a úkol je
+           přesně to; vlastní obrazovku úkoly nemají (fragment ukoly
+           v build.py neexistuje) a než vznikne, je tohle jediné místo,
+           kde se dají přečíst celé.
+
+           FILTR JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník 83).
+           Priorita je 1 az 3, tedy dnes, tenhle týden a někdy, a štítek
+           nese počet, takže i vypnutý odpovídá. Kreslí se jen ty
+           priority, které opravdu mají úkol, a pod dvěma štítky se řada
+           schová celá: přepínač na prázdno je šum.
+
+           Statický výpis je návrhová pravda pro galerii, v appce ho
+           přepíše modul. -->
+      <div class="mt3" data-p="ukolyBlok">
+        <div class="hstack between">
+          <span class="lbl">Tasks</span>
+          <span class="num tab" data-p="ukolyPocet">3</span>
+        </div>
+
+        <div class="mt2" data-p="ukolyFiltry">
+          <div class="q-filtry" data-p="ukolyRada" data-putovni="vodorovne"
+               data-putovni-prvek=".q-chip.klik" aria-label="Filter tasks by priority">
+            <button class="q-chip klik akcent" type="button" data-akce="prio" data-prio="1"
+                    aria-pressed="true"><i class="tecka"></i>Today 1</button>
+            <button class="q-chip klik" type="button" data-akce="prio" data-prio="2"
+                    aria-pressed="false">This week 2</button>
+          </div>
+          <div class="hstack mt2" data-p="ukolyPata">
+            <button class="q-btn holy mala" type="button" data-akce="prioVse">Clear all</button>
+            <span class="txt dim" role="status" data-p="ukolyStav">1 filter on.</span>
+          </div>
+        </div>
+
+        <div class="list mt2" data-p="ukoly">
+          <div class="item" data-go="zakazka" data-id="z001">
+            <div>
+              <div class="txt">Send the preview for approval</div>
+              <div class="stav">
+                <span class="q-chip mala">001 Client A</span>
+                <span class="sub">today</span>
+              </div>
+            </div>
+          </div>
+          <div class="item" data-go="zakazka" data-id="z002">
+            <div>
+              <div class="txt">Ask about the second landing page</div>
+              <div class="stav">
+                <span class="q-chip mala">002 Client B</span>
+                <span class="sub">guess, this week</span>
+              </div>
+            </div>
+          </div>
+          <div class="item">
+            <div>
+              <div class="txt">Renew the domain</div>
+              <div class="stav">
+                <span class="sub">no job, this week</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Oznámení o posledním úkonu. Prázdné a skryté i ve statickém

@@ -184,6 +184,164 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // ÚKOLY A JEJICH ZAKÁZKA (mezera M15)
+  //
+  // CO CHYBĚLO. Úkoly umí window.Etalon.ukoly (moduly/70-terminy.js):
+  // text, priorita 1 az 3, termín, hotovo, kdo. Zakázku ani klienta
+  // záznam NENESE, takže úkol visel ve vzduchu, a přitom devět z deseti
+  // úkolů k nějaké zakázce patří. Vlastní obrazovku úkoly nemají,
+  // fragment ukoly v build.py neexistuje.
+  //
+  // CO S TÍM DĚLÁ TENHLE SOUBOR. Vazbu čte, nezakládá:
+  //   1. Když úkol pole zakazka (nebo klient) MÁ, bere se doslova.
+  //      Pole dnes v datové vrstvě není a patří jejímu vlastníkovi;
+  //      až přibude, tenhle kód ho začne číst bez jediné změny.
+  //   2. Když ho nemá, hádá se z textu podle jména klienta nebo názvu
+  //      zakázky. Je to TÁŽ ÚVAHA, jakou dělá návrh zařazení v Inboxu
+  //      (data.js, novyZapis), takže se appka nehádá dvěma způsoby.
+  //   3. Uhodnutá vazba se přizná slovem "guess" v podřádku. Odhad
+  //      vydávaný za údaj je lež, a řádek, který vede na cizí zakázku
+  //      bez varování, je horší než řádek bez vazby.
+  //
+  // Nic se tu neukládá. Hádání běží nad živými daty při každém
+  // kreslení, takže nemůže zastarat a nemůže přepsat, co si člověk
+  // zapsal sám.
+  // ============================================================
+
+  function ukolyModul() {
+    var u = window.Etalon.ukoly;
+    return (u && typeof u.seznam === 'function') ? u : null;
+  }
+
+  function ziveUkoly() {
+    var u = ukolyModul();
+    return u ? u.seznam() : [];
+  }
+
+  /** Zakázka úkolu. Vrací zakázku a příznak, jestli je to údaj, nebo
+      odhad. Zakázka smazaná mezitím z databáze se chová jako žádná. */
+  function zakazkaUkolu(uk) {
+    if (!uk) return null;
+    if (uk.zakazka) {
+      var z = D.zakazka(uk.zakazka);
+      if (z) return { z: z, hadano: false };
+    }
+    if (uk.klient) {
+      var jeho = D.db.zakazky.filter(function (x) { return x && x.klient === uk.klient; });
+      if (jeho.length === 1) return { z: jeho[0], hadano: false };
+    }
+    var t = String(uk.text || '').toLowerCase();
+    if (!t) return null;
+    var nalez = null;
+    D.db.zakazky.forEach(function (x) {
+      if (!x) return;
+      var k = x.klient ? D.klient(x.klient) : null;
+      if (k && k.jmeno && t.indexOf(String(k.jmeno).toLowerCase()) >= 0) nalez = x;
+      if (x.nazev && t.indexOf(String(x.nazev).toLowerCase()) >= 0) nalez = x;
+    });
+    return nalez ? { z: nalez, hadano: true } : null;
+  }
+
+  /** Štítek zakázky v řádku úkolu. Číslo a klient, tedy táž dvojice,
+      jakou nese řádek na ponku, aby se dvě jména téže práce nerozešla. */
+  function stitekZakazky(z) {
+    var jmeno = D.jmenoKlienta(z.klient) || z.nazev || 'No name';
+    return (z.cislo ? z.cislo + ' ' : '') + jmeno;
+  }
+
+  // Priority tak, jak je zakládá ukPridej v 70-terminy.js: 1 dnes,
+  // 2 tenhle týden, 3 někdy. Slova jsou anglicky, appka mluví anglicky.
+  var PRIORITY = [
+    { p: 1, jmeno: 'Today' },
+    { p: 2, jmeno: 'This week' },
+    { p: 3, jmeno: 'Someday' }
+  ];
+
+  function slovemPriorita(p) {
+    var x = PRIORITY.filter(function (v) { return v.p === p; })[0];
+    return x ? x.jmeno.toLowerCase() : 'someday';
+  }
+
+  var prioFiltr = {};
+
+  function prioZapnute() {
+    return Object.keys(prioFiltr).filter(function (k) { return prioFiltr[k]; });
+  }
+
+  function podlePriority(ukoly) {
+    var on = prioZapnute();
+    if (!on.length) return ukoly;
+    return ukoly.filter(function (u) { return !!prioFiltr[String(u.priorita)]; });
+  }
+
+  /** Řádek úkolu. Dvouúrovňový .item z etalonu, tedy týž tvar jako řádek
+      zakázky na ponku: nahoře co se má udělat, dole čeho se to týká.
+      Úkol se zakázkou vede na tu zakázku přes data-go, tedy obsluhou
+      rámu; úkol bez ní nikam nevede a neslibuje to ani kurzorem. */
+  function radekUkolu(uk) {
+    var v = zakazkaUkolu(uk);
+    var kdy = uk.deadline ? D.zbyva(uk.deadline) : slovemPriorita(uk.priorita);
+    var pod = v && v.hadano ? 'guess, ' + kdy : (v ? kdy : 'no job, ' + kdy);
+    var atr = v ? ' data-go="zakazka" data-id="' + esc(v.z.id) + '"' : '';
+    return '<div class="item"' + atr + '>' +
+      '<div><div class="txt">' + esc(uk.text || 'Task') + '</div>' +
+      '<div class="stav">' +
+      (v ? '<span class="q-chip mala">' + esc(stitekZakazky(v.z)) + '</span>' : '') +
+      '<span class="sub">' + esc(pod) + '</span>' +
+      '</div></div></div>';
+  }
+
+  /** Prázdno je stav, ne prázdná obrazovka. Úkol se na téhle desce
+      nezakládá (zakládá se v Operations), tak věta ukáže tam. */
+  function prazdnoUkolu(zuzeno) {
+    return '<div class="q-prazdno">' +
+      '<span class="nadpis">' + (zuzeno ? 'Nothing in that box' : 'No tasks') + '</span>' +
+      '<span class="telo">' + (zuzeno
+        ? 'Turn a chip off above and the rest comes back.'
+        : 'Tasks are written down in Operations. Each one that names a client lands on its job by itself.') +
+      '</span></div>';
+  }
+
+  function kresliUkoly(el) {
+    var blok = q(el, 'ukolyBlok');
+    if (!blok) return;
+    var vsechny = ziveUkoly();
+    pis(el, 'ukolyPocet', String(vsechny.length));
+
+    // Štítek priority, za kterou nestojí ani jeden úkol, se nesází,
+    // a zapnutí, které přišlo o štítek, se zahazuje: mlčky zapnutý
+    // filtr bez viditelného štítku je past.
+    var pocty = {};
+    vsechny.forEach(function (u) {
+      var p = String(u.priorita || 2);
+      pocty[p] = (pocty[p] || 0) + 1;
+    });
+    Object.keys(prioFiltr).forEach(function (k) {
+      if (!pocty[k]) delete prioFiltr[k];
+    });
+    var zive = PRIORITY.filter(function (v) { return pocty[String(v.p)] > 0; });
+    var filtry = q(el, 'ukolyFiltry');
+    if (filtry) filtry.hidden = zive.length < 2;
+    if (zive.length < 2) prioFiltr = {};
+    slozeni(q(el, 'ukolyRada'), zive.length < 2 ? '' : zive.map(function (v) {
+      var on = !!prioFiltr[String(v.p)];
+      return '<button class="q-chip klik' + (on ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="prio" data-prio="' + v.p + '" aria-pressed="' +
+        (on ? 'true' : 'false') + '">' + (on ? '<i class="tecka"></i>' : '') +
+        esc(v.jmeno + ' ' + pocty[String(v.p)]) + '</button>';
+    }).join(''));
+    var kolik = prioZapnute().length;
+    var pata = q(el, 'ukolyPata');
+    if (pata) pata.hidden = kolik === 0;
+    pis(el, 'ukolyStav', kolik ? D.kusy(kolik, 'filter') + ' on.' : '');
+
+    var vybrane = podlePriority(vsechny);
+    slozeni(q(el, 'ukoly'), vybrane.length
+      ? vybrane.map(radekUkolu).join('')
+      : prazdnoUkolu(vsechny.length > 0));
+  }
+
+  // ============================================================
   // OZNÁMENÍ
   //
   // q-toast pod seznamem. Je tu proto, že zařazení Inboxu je jediný
@@ -477,7 +635,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // click samy a tabulátor na ně dojde; stačí jeden posluchač.
       el.addEventListener('click', function (e) {
         var radek = e.target.closest ? e.target.closest('[data-ukon]') : null;
-        if (radek) spust(radek);
+        if (radek) { spust(radek); return; }
+        var st = e.target.closest ? e.target.closest('[data-akce="prio"]') : null;
+        if (st) {
+          // Přepíná se v modulu, ne značkou data-prepinac: aria-pressed
+          // sází kresliUkoly podle stavu a dvojí přepínání téhož
+          // atributu by se rozešlo při prvním překreslení.
+          var k = st.dataset.prio;
+          if (prioFiltr[k]) delete prioFiltr[k]; else prioFiltr[k] = true;
+          Z.cvak('kov');
+          kresliUkoly(el);
+          return;
+        }
+        if (e.target.closest && e.target.closest('[data-akce="prioVse"]')) {
+          prioFiltr = {};
+          Z.cvak('guma');
+          kresliUkoly(el);
+        }
       });
     },
 
@@ -507,6 +681,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // BOK. Tři fronty, ze kterých se skládají údaje pod názvy úkonů:
       // co leží v Inboxu, co se dá vystavit a co přinesl minulý týden,
       // který úkon Report slibuje.
+      kresliUkoly(el);
+
       slozeni(q(el, 'ukonyInbox'), kodInboxu());
       slozeni(q(el, 'ukonyFaktury'), kodFaktur());
       slozeni(q(el, 'ukonyTyden'), kodTydne());

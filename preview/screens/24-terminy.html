@@ -241,6 +241,55 @@
   .s-terminy .q-polozka .chk.zvednuto { padding: 0; }
   .s-terminy .q-polozka .chk.zvednuto .box::before { content: none; }
 </style>
+<style>
+  /* ============================================================
+     PŘEJEZD S VIDITELNÝMI ÚKONY (.q-svih, vzorník 101), vlna 16.
+
+     Řádek bez slibu leží od téhle vlny v obalu .q-svih a pod ním jsou
+     dva opravdové ovladače (64 bodů každý, dohromady 128, tedy přesně
+     o co rodina obsah posouvá). Tah doleva je odkryje, tah doprava dál
+     rovnou slibuje přes P.prejezd; obě chování se nepotkají, protože
+     každé bere jiný směr (viz komentář v moduly/70-terminy.js).
+
+     TŘI PRAVIDLA, KTERÁ SI OBAL VYŽÁDAL, A KAŽDÉ MÁ DŮVOD:
+
+     1. RÁDIUS NA NULU. Rodina má --r-m, protože ve vzorníku stojí jako
+        samostatná karta. Tady je řádkem děleného seznamu a zaoblený roh
+        by přeťal vlasové dělítko mezi řádky: dělítko jde přes celou
+        šířku, roh ne, takže by u každého řádku zůstal dvakrát čtyři body
+        prázdna. Ořez (overflow: hidden) zůstává, ten obal potřebuje.
+
+     2. DĚLÍTKO SE MUSÍ DOPSAT. knihovna.css má
+        .q-polozka + .q-polozka { border-top }, tedy dělítko mezi
+        SOUROZENCI. Jakmile část řádků leží v obalu, sourozenci přestali
+        být sousedé a dělítka zmizela právě mezi obalenými řádky. Tři
+        pravidla níž vracejí tutéž linku ve všech třech dvojicích, které
+        můžou vzniknout: obal za obalem, obal za holým řádkem a holý
+        řádek za obalem. Tuš i tloušťka jsou tytéž tokeny, jaké používá
+        knihovna, ne opsané hodnoty.
+
+     3. DRUHÝ ÚKON NENÍ ANI ÚSPĚCH, ANI POZOR. Rodina má dvě barevné
+        varianty tlačítka, uspech a pozor, obě s bílým textem. Promise je
+        úspěch, ale Pending je odbočka, ne úspěch ani nebezpečí, a
+        obarvit ji nazeleno nebo načerveno by lhalo. Tichá varianta jede
+        na povrchovém tokenu --plocha-3 a na tuši --ink, tedy na dvojici,
+        která má poměr přes 4,5 v obou kůžích i v obou skinech; žádná
+        nová barva tím nevznikla.
+     ============================================================ */
+  .s-terminy .q-svih { border-radius: 0; }
+  .s-terminy .q-svih + .q-svih > .q-polozka,
+  .s-terminy .q-polozka + .q-svih > .q-polozka,
+  .s-terminy .q-svih + .q-polozka {
+    border-top: var(--w-s) solid var(--rule-d);
+  }
+  /* Nadpis skupiny hranici nese sám, tak za ním dělítko nepatří: byly by
+     dvě linky pod sebou, mezera a vlas. */
+  .s-terminy .skupina + .q-svih > .q-polozka { border-top: 0; }
+  .s-terminy .q-svih-akce button.tichy {
+    background: var(--plocha-3);
+    color: var(--ink);
+  }
+</style>
 <div class="phone">
   <div class="screen s-terminy">
     <i class="notch"></i>
@@ -349,13 +398,25 @@
 
         <div class="skupina">Later</div>
 
-        <button class="q-polozka klik dalek dim" data-akce="otevri" data-kdy="2027-12-02"
-                data-id="2027-12-02" data-popis-prava="Promise">
-          <span class="telo">
-            <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
+        <!-- Řádek bez slibu v obalu .q-svih, vlna 16. Dva ovladače leží
+             POD ním vpravo a odkryje je tah doleva; tah doprava dál
+             rovnou slibuje přes P.prejezd. Sází to O.terminy
+             v moduly/70-terminy.js, tady leží návrhová pravda pro
+             galerii. Slíbená povinnost obal nemá: není na ní co dělat,
+             viz řádek výš. -->
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="slib">Promise</button>
+            <button class="tichy" type="button" data-akce="naSliby">Pending</button>
           </span>
-          <span class="akce"><span class="q-chip mala prijel">In 16 months</span></span>
-        </button>
+          <button class="q-polozka klik dalek dim q-svih-obsah" data-akce="otevri" data-kdy="2027-12-02"
+                  data-id="2027-12-02" data-popis-prava="Remind">
+            <span class="telo">
+              <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
+            </span>
+            <span class="akce"><span class="q-chip mala prijel">In 16 months</span></span>
+          </button>
+        </div>
 
       </div>
 

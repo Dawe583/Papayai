@@ -177,7 +177,12 @@
            ROZMĚR JDE Z data-sirka A data-vyska, ne ze šířky obalu:
            shoda.js měří sloupec grafu na CELÝ BOD mezi 402 a 1440
            a roztažený graf na stole byla Davidova původní stížnost. -->
-      <div class="graf mt3" data-p="graf">
+      <!-- KRESBA SE DOKRESLÍ PŘI ROLOVÁNÍ, vlna 16
+           (data-motion="graf", motion.js, motion.dev/docs/scroll).
+           Rozsah start end az end 0.75, krytí od 0,35, aby graf, ke
+           kterému se rolování nedostane, zůstal čitelný; po dojetí se
+           posluchač odhlásí a při prefers-reduced-motion značka mlčí. -->
+      <div class="graf mt3" data-p="graf" data-motion="graf">
         <div data-p="sloupce" data-sirka="330" data-vyska="140"></div>
         <!-- KARTÁČ TÝDNŮ, vlna 15 (bklit chart-brush.tsx). Dvanáct
              měsíců se na 402 vejde celých, ale s projekcí a značkami je

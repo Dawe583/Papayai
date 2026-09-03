@@ -656,6 +656,41 @@
      dotyku je horší než jedno pravidlo navíc. */
   .s-faktura .q-tabulka th { line-height: 24px; }
 
+  /* RODINA ŘAZENÍ V HLAVIČCE, VLNA 16 (.q-tabulka-razeni).
+     Hlavička byla th s tabindex a vlastní klávesnicí; od téhle vlny je
+     uvnitř button z knihovny, takže Enter i mezerník obsluhuje
+     prohlížeč. Cíl dotyku se tím ale přesunul z buňky (48 bodů:
+     12 + 24 + 12) na tlačítko, které je vysoké jen jako řádek textu,
+     tedy 24. Výplň s protilehlým záporným okrajem ho vrátí na 48, aniž
+     by se buňka zvětšila: tlačítko zaplní přesně to, co dřív zaplňovala
+     výplň buňky, tedy nula bodů navíc na výšku tabulky.
+     Výplň do stran zůstává nula, protože krajní buňky tabulky na téhle
+     ploše neodsazují (pravidlo o kus níž) a odsazené tlačítko by tu
+     svislici zase rozbilo. */
+  .s-faktura .q-tabulka th .q-tabulka-razeni {
+    padding: 12px 0;
+    margin: -12px 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* ŠIPKA DĚLENÉHO TLAČÍTKA, VLNA 16 (.q-dvojite).
+     Knihovna míří na PŘÍMÉHO potomka (.q-dvojite > .q-btn.sipka), jenže
+     tady leží šipka o úroveň níž, uvnitř .q-rozbal: rozbalení visí na
+     data-rozbal, protože chování data-dvojite v soucastky.js přepisuje
+     hlavnímu tlačítku popisek na Saving... a Saved, což je ukázka
+     z pultu, ne úkon faktury (viz komentář v 15-faktura.html).
+     Pravidlo proto opisuje jen tu jedinou vlastnost, kterou selektor
+     minul, tedy rádius sražený na straně u hlavního tlačítka a užší
+     výplň. Vnitřní stín z knihovny se neopisuje schválně: pohyb.css
+     ho v kůži Surface stejně sráží (.plochy * { box-shadow: none }),
+     takže by platil jen v jedné kůži ze dvou. */
+  .s-faktura .q-dvojite > .q-rozbal { display: inline-flex; }
+  .s-faktura .q-dvojite > .q-rozbal > .q-btn.sipka {
+    border-radius: 0 var(--r-m) var(--r-m) 0;
+    padding: 0 10px;
+  }
+
   /* KRAJNÍ BUŇKY NEODSAZUJÍ, VLNA 13. Knihovna sází buňku na
      12 nahoře a dole a 16 do stran (knihovna.css, .q-tabulka th, td),
      a šestnáctka na vnějších stranách tabulky dělala na téhle ploše
@@ -813,6 +848,23 @@
           </div>
           <span class="lbl">Kč</span>
         </div>
+      </div>
+
+      <!-- TREND POD POČÍTADLEM, vlna 16 (.q-jiskra-radek, vzorník 97).
+
+           Počítadlo říká, kolik přišlo TENHLE měsíc. Jestli je to hodně
+           nebo málo, se z jednoho čísla poznat nedá; dvanáct měsíců
+           zpátky to řekne sklonem, a do vlny 16 ležela ta dvanáctka jen
+           na vysunuté ploše Year, tedy o jedno ťuknutí dál.
+
+           Jiskra je popisek řádku, ne graf: 120 na 18 bodů, bez osy,
+           bez popisků a bez interakce, takže vedle čísla nezabere řádek
+           navíc. Kreslí ji modul z D.rok(), tedy z týchž dat jako roční
+           graf. Rovný rok se nekreslí a řádek zmizí celý (jiskraRok
+           v 20-penize.js): čára bez sklonu netvrdí nic. -->
+      <div class="pair mt2" data-p="jiskraRok" hidden>
+        <span class="lbl">Last twelve months</span>
+        <span data-p="jiskraRokKresba"></span>
       </div>
 
       <!-- TADY STÁVALA RYTÁ ČÁRA PŘES OBĚ DRÁHY a odešla 20. srpna.
@@ -1124,8 +1176,8 @@
           <span class="lbl cislo" data-p="nakladySoucet">7,000 Kč</span>
         </div>
         <div class="list tight mt2" data-p="naklady">
-          <div class="row"><span class="k">Cost A<span class="muted"> · Software</span> <span class="q-chip mala akcent">monthly</span></span><span class="v tab">5,000<button class="q-btn holy mala" type="button" aria-label="Delete expense">&times;</button></span></div>
-          <div class="row"><span class="k">Cost B<span class="muted"> · Office</span></span><span class="v tab">2,000<button class="q-btn holy mala" type="button" aria-label="Delete expense">&times;</button></span></div>
+          <div class="row"><span class="k">Cost A<span class="muted"> · Software</span> <span class="q-chip mala akcent">monthly</span></span><span class="v tab">5,000<button class="q-btn holy mala" type="button" aria-label="Delete expense" data-napoveda="Delete this expense">&times;</button></span></div>
+          <div class="row"><span class="k">Cost B<span class="muted"> · Office</span></span><span class="v tab">2,000<button class="q-btn holy mala" type="button" aria-label="Delete expense" data-napoveda="Delete this expense">&times;</button></span></div>
         </div>
         <!-- Prázdno sedí ve stejném bloku jako seznam, který nahrazuje.
               Kresba je z písma, tuš 3, téma pokladny
@@ -1157,6 +1209,45 @@
             <span class="lbl cislo" data-p="pausal">10,000 Kč a month</span>
           </div>
           <div class="pod mt1" data-p="pausalPece">2 clients in care have no retainer.</div>
+        </div>
+
+        <!-- OPAKOVANÁ FAKTURACE PAUŠÁLŮ, vlna 16 (mezera M12).
+
+             PROČ TU PŘIBYLO TLAČÍTKO, KDYŽ BLOK NAD NÍM ŽÁDNÉ NEMÁ.
+             Blok Retainers from care říká, kolik jistého chodí a kolik
+             klientů v péči paušál nemá, a je bez tlačítka schválně:
+             sjednat paušál je obchodní rozhodnutí, ne funkce appky,
+             a appka do něj nemá tlačit. Tenhle blok je o něčem jiném:
+             paušál je UŽ SJEDNANÝ a jde jenom o to, vystavit z něj
+             tenhle měsíc doklad. To je opakovaná práce s termínem,
+             tedy přesně to, co má appka ušetřit, a to tlačítko mít má.
+
+             Do vlny 16 se paušál jen počítal: pausalniPrijem() ho sčítá
+             do jistého příjmu a pipeline() ho bere jako jistotu na rok
+             dopředu, ale faktura z něj nevznikla nikdy, takže do runway
+             tekly peníze, které nikdo nevyfakturoval.
+
+             TŘI STAVY, ŽÁDNÝ Z NICH NENÍ PRÁZDNÁ PLOCHA. Bez jediného
+             sjednaného paušálu se blok schová celý (nula z nuly je
+             výplň). Když něco čeká, stojí tu seznam, součet a jedno
+             tlačítko. Když je za tenhle měsíc všechno vystavené, zůstane
+             věta o hotovém stavu: nula, která předstírá, že se nic
+             nestalo, je lež.
+
+             Řádky i popisek tlačítka dopisuje modul (kresliPausalFaktury
+             v 20-penize.js), tady leží návrhová pravda pro galerii. -->
+        <div class="mt3" data-p="bokPausalFaktury">
+          <div class="head-line zkrat">
+            <span class="lbl">Retainers &middot; due <span data-p="pausalFakturyMesic">August</span></span>
+            <span class="lbl cislo" data-p="pausalFakturySoucet">10,000 Kč</span>
+          </div>
+          <div class="list tight mt2" data-p="pausalFakturySeznam">
+            <div class="row"><span class="k">Client A<span class="muted"> &middot; Job 004</span></span><span class="v tab">10,000</span></div>
+          </div>
+          <div class="pod mt2" data-p="pausalFakturyHotovo" hidden>All retainers for
+            August are issued. The next one is due next month.</div>
+          <button class="q-btn tichy siroky mt2" type="button" data-akce="pausalVystav"
+                  data-p="pausalVystav">Issue 1 retainer</button>
         </div>
 
         <!-- Tři cesty, dvě z nich na vysunutou plochu téhož modulu a jedna
@@ -1335,6 +1426,24 @@
             <span class="v tab">30,000</span>
           </div>
         </div>
+        <!-- STRÁNKOVÁNÍ, vlna 16 (.q-strankovani, vzorník 22).
+
+             Seznam je nezkrácený schválně (viz komentář výš) a na
+             padesáti fakturách je to tři obrazovky rolování v boku,
+             který má být kontextem, ne obsahem. Stránka je řez, ne
+             filtr: součet nad seznamem, stoh i výběr ke smazání pracují
+             dál s celým seznamem, mění se jen kolik řádků je vidět,
+             takže zaškrtnutá faktura zůstane zaškrtnutá i po
+             přestránkování.
+
+             Lišta i souhrnná věta se schovají, dokud je stránka jediná:
+             stránkování nad jednou stránkou je ovladač, který nic
+             neovládá. Obojí dopisuje modul. -->
+        <div class="head-line zkrat mt2" data-p="vsePlatbyStrankovani" hidden>
+          <span class="lbl" data-p="vsePlatbySouhrn" role="status"></span>
+          <div class="q-strankovani" data-p="vsePlatbyStrany"></div>
+        </div>
+
         <div class="vyber-akce mt2">
           <button class="q-btn tichy mala" type="button" data-akce="vybratVse"
                   data-p="vybratVse">Select all</button>

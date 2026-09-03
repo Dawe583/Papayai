@@ -129,6 +129,21 @@
     margin-right: -3px;
   }
 
+  /* JISKRA POD ČÍSLEM, VLNA 16 (.q-jiskra-radek).
+     Rodina si nese vlastní rozměr 120 na 18 bodů, tady se jí dává jen
+     místo: blok na vlastním řádku pod popiskem a mezera s1, tedy
+     nejmenší krok stupnice, protože jiskra k číslu PATŘÍ a odsazení
+     většího kroku by ji od něj odtrhlo.
+     Na 402 stojí tři čísla vedle sebe a dráha je 118 bodů; jiskra
+     měří 120, takže smí přetéct o dva body do mezery, ne přes ni,
+     a max-width to hlídá poměrem, ne pevným číslem. */
+  .s-vyhled .stats .stat .jiskra {
+    display: block;
+    margin-top: var(--s1);
+    line-height: 0;
+  }
+  .s-vyhled .stats .stat .jiskra svg { max-width: 100%; }
+
   /* ===== GRAF =====
      Sloupce jsou komponenta .bars z etalon.css a příslušenství stupnice
      taky, tady přibývá jen druhý díl sloupce. Popisek leží uvnitř pásu,
@@ -408,13 +423,30 @@
              pořád tolik, kolik má deska drah vedle ČELA. -->
         <div class="mt3" data-p="staty" data-motion="vstup">
           <div class="stats">
+            <!-- JISKRA POD ČÍSLEM, vlna 16 (.q-jiskra-radek, vzorník 97).
+
+                 Číslo říká dnešní součet, jiskra říká sklon: jestli
+                 jistý příjem v příštích dvanácti měsících roste nebo
+                 klesá, se ze součtu nepozná, a přesně kvůli tomu se sem
+                 chodí. Řada je v.mesice, tedy tatáž data, ze kterých
+                 kreslí velký graf o kus níž; nic se nepočítá znovu.
+
+                 Je to popisek, ne měřidlo: 120 na 18 bodů z bodů, ne
+                 z procent obalu, bez osy a bez interakce, takže vedle
+                 čísla nezabere řádek navíc a na stole se neroztáhne.
+                 Kreslí ji modul, nad rovnou řadou host zmizí celý
+                 (kresliJiskru v 60-vyhled.js). Burn jiskru nemá, protože
+                 vyhled() ho nese všech dvanáct měsíců stejný a byla by
+                 to vodorovná čára tvářící se jako trend. -->
             <div class="stat">
               <div class="n" data-p="jiste">100,000</div>
               <span class="lbl" title="Issued invoices and paid deposits"><i></i>Committed</span>
+              <span class="jiskra" data-p="jiskraJiste" hidden></span>
             </div>
             <div class="stat">
               <div class="n" data-p="vazene">50,000</div>
               <span class="lbl" title="Pipeline multiplied by phase weight"><i class="vaz"></i>Weighted</span>
+              <span class="jiskra" data-p="jiskraVazene" hidden></span>
             </div>
             <div class="stat">
               <div class="n" data-p="odtok">46,984</div>
@@ -424,7 +456,15 @@
 
         </div>
 
-        <div class="graf mt3">
+        <!-- KRESBA SE DOKRESLÍ PŘI ROLOVÁNÍ, vlna 16
+             (data-motion="graf", motion.js, motion.dev/docs/scroll).
+             Rozsah je start end az end 0.75, krytí začíná na 0,35, ne
+             na nule: graf, ke kterému se rolování nedostane (na stole
+             stojí celý v obraze), musí zůstat čitelný. Po dojetí se
+             posluchač odhlásí natrvalo a při prefers-reduced-motion
+             značka mlčí. Je to první skutečné použití scroll() z Motionu
+             v appce; knihovna do vlny 16 obsluhovala tři značky. -->
+        <div class="graf mt3" data-motion="graf">
           <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
                měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
                Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
@@ -543,10 +583,40 @@
            kterým se nedá nic dělat. -->
       <div class="deska-bok mt3" data-p="rwOdtok">
         <span class="lbl">Burn a month</span>
+        <!-- ROZPAD ODTOKU MÁ OD VLNY 16 PĚT POLOŽEK, NE TŘI, A JE TO
+             OPRAVA SOUČTU, NE PŘÍRŮSTEK ÚDAJŮ. Datová vrstva ve verzi 14
+             rozšířila odtok() o měsíční díl předplatného a smluv
+             (roční cena děleno dvanácti) a u plátce o odvod DPH; vrací
+             od té chvíle celý rozpad, tedy naklady, predplatne, smlouvy,
+             odber, dan a dph. Tři čísla nad tím součtem přestala dávat
+             celek: Operating držel jen náklady a zbytek nebyl vidět
+             nikde, takže si člověk mohl tři položky sečíst a nedostat
+             Burn nad grafem.
+
+             Změřeno nad zkušebními daty: odtok 59 984 na 68 284, tedy
+             o 8 300 víc, a runway 158 na 135 dnů. Ty čtyři týdny byly
+             předtím vidět jen v hlavním čísle, ne v jeho jmenovateli.
+
+             Předplatné a smlouvy jsou vlastní položky, ne přičtení
+             k Operating, protože se ovládají každá jinde (Operations,
+             registr smluv) a smysl rozpadu je právě to: ukázat, kterým
+             šroubem se s odtokem hne.
+
+             DPH má řádek jen u plátce a schovává ho modul: u neplátce je
+             odvod vždycky nula a nulový řádek by tvrdil, že se odvádí
+             nic, místo aby mlčel o něčem, co se ho netýká. -->
         <div class="stats mt2">
           <div class="stat">
             <div class="n tab" data-p="rwProvoz">7,000</div>
             <span class="lbl" title="Recurring costs of running the shop">Operating</span>
+          </div>
+          <div class="stat" data-p="rwPredplatneBlok">
+            <div class="n tab" data-p="rwPredplatne">0</div>
+            <span class="lbl" title="Monthly share of subscriptions">Subscriptions</span>
+          </div>
+          <div class="stat" data-p="rwSmlouvyBlok">
+            <div class="n tab" data-p="rwSmlouvy">0</div>
+            <span class="lbl" title="Monthly share of yearly contracts">Contracts</span>
           </div>
           <div class="stat">
             <div class="n tab" data-p="rwOdber">30,000</div>
@@ -555,6 +625,10 @@
           <div class="stat">
             <div class="n tab" data-p="rwDan">9,984</div>
             <span class="lbl" title="Flat tax or the reserve put aside">Tax</span>
+          </div>
+          <div class="stat" data-p="rwDphBlok" hidden>
+            <div class="n tab" data-p="rwDph">0</div>
+            <span class="lbl" title="VAT paid out over the period">VAT</span>
           </div>
         </div>
 

@@ -75,6 +75,62 @@ window.Etalon = window.Etalon || {};
     return x;
   }
 
+  /* ============================================================
+     JISKRA V ŘÁDKU (.q-jiskra-radek, vzorník 97)
+
+     Rodina ležela od vlny Design hotová v knihovna.css:4286 a nebyla
+     ani na jedné skutečné obrazovce. Runway přitom ukazuje tři čísla,
+     Committed, Weighted a Burn, a z každého z nich je vidět jen dnešní
+     součet: jestli jistý příjem v příštích měsících roste nebo klesá,
+     se z něj nepozná, a přesně kvůli tomu se sem chodí.
+
+     PROČ SE KRESLÍ TADY A NE PŘES kresba.jiskra(). K.jiskra staví
+     měřidlo s přechodem, cíli a bublinou. Tahle rodina je POPISEK,
+     120 na 18 bodů, bez osy a bez interakce, a celý vzhled jí drží CSS.
+     Zbývá spočítat cestu, což je pět řádků. Týž kód drží 20-penize.js
+     u jiskry na Cash; sdílet by se dal jedině přes nové globální jméno
+     na window.Etalon a to je horší než pět řádků dvakrát.
+
+     Rovná řada se nekreslí vůbec: čára bez sklonu netvrdí nic.
+     ============================================================ */
+  var JISKRA_SIRKA = 120;
+  var JISKRA_VYSKA = 18;
+  // Tah je 2 body, takže střed čáry nesmí na hranu viewBoxu: půlka
+  // tahu by se usekla.
+  var JISKRA_OKRAJ = 2;
+
+  function jiskraRadek(hodnoty, popis, ticha) {
+    var body = (hodnoty || []).filter(function (h) { return isFinite(h); });
+    if (body.length < 2) return '';
+    var max = Math.max.apply(null, body);
+    var min = Math.min.apply(null, body);
+    if (max === min) return '';
+    var pas = JISKRA_VYSKA - JISKRA_OKRAJ * 2;
+    var krok = (JISKRA_SIRKA - JISKRA_OKRAJ * 2) / (body.length - 1);
+    var cesta = '';
+    var kx = 0, ky = 0;
+    body.forEach(function (h, i) {
+      kx = Math.round((JISKRA_OKRAJ + i * krok) * 10) / 10;
+      ky = Math.round((JISKRA_OKRAJ + (1 - (h - min) / (max - min)) * pas) * 10) / 10;
+      cesta += (i ? ' L' : 'M') + kx + ' ' + ky;
+    });
+    return '<svg class="q-jiskra-radek' + (ticha ? ' ticha' : '') +
+      '" viewBox="0 0 ' + JISKRA_SIRKA + ' ' + JISKRA_VYSKA +
+      '" role="img" aria-label="' + esc(popis) + '">' +
+      '<path d="' + cesta + '" />' +
+      '<circle cx="' + kx + '" cy="' + ky + '" r="2.5" /></svg>';
+  }
+
+  /** Jiskra k jednomu ze tří čísel. Host se schová i s ní, když se
+      nedá nakreslit: prázdné místo po grafu je horší než žádné. */
+  function kresliJiskru(el, klic, hodnoty, popis, ticha) {
+    var host = q(el, klic);
+    if (!host) return;
+    var kod = jiskraRadek(hodnoty, popis, ticha);
+    if (host.innerHTML !== kod) host.innerHTML = kod;
+    host.hidden = !kod;
+  }
+
   // ============================================================
   // POHYB OBRAZOVKY
   //
@@ -240,6 +296,28 @@ window.Etalon = window.Etalon || {};
     pisCislo(el, 'vazene', vazene);
     pisCislo(el, 'odtok', odtok);
 
+    /* TREND POD DVĚMA ZE TŘÍ ČÍSEL, vlna 16 (.q-jiskra-radek).
+       Committed a Weighted se měsíc od měsíce mění a jejich řada leží
+       hotová ve v.mesice, tedy v týchž datech, ze kterých se kreslí graf
+       nad nimi; nic se nepočítá znovu.
+
+       BURN JISKRU NEMÁ, A JE TO ZÁMĚR. odtok() vrací jednu měsíční
+       hodnotu a vyhled() ji nese do všech dvanácti měsíců stejnou
+       (m.odtok = o.celkem), takže by to byla vodorovná čára tvářící se
+       jako trend. Rovná řada se nekreslí (jiskraRadek vrací prázdno),
+       takže by řádek stejně zmizel; tenhle odstavec říká, že to není
+       opomenutí.
+
+       Weighted jede na tiché variantě, protože je to odhad, ne jistota:
+       táž věta jako u čárkované čáry ve velkém grafu. */
+    var mesice = v.mesice || [];
+    kresliJiskru(el, 'jiskraJiste',
+      mesice.map(function (m) { return m.jiste; }),
+      'Committed income over the next twelve months', false);
+    kresliJiskru(el, 'jiskraVazene',
+      mesice.map(function (m) { return m.vazene; }),
+      'Weighted pipeline over the next twelve months', true);
+
     // Zmenšování tisku nad milion odešlo. Tři čísla stojí od sloučení
     // obrazovek ve svislé dráze (.stats.sloupec), tedy každé přes celou
     // šířku boku: 270 bodů unese osmimístnou částku v T3 i s popiskem,
@@ -269,9 +347,36 @@ window.Etalon = window.Etalon || {};
       položek se přitom ovládá jinde (provoz v nákladech, odběr a daň
       v Settings), takže rozpad je první krok k tomu s odtokem pohnout. */
   function kresliOdtok(el, v) {
-    pisCislo(el, 'rwProvoz', cislo(v.odtok.provoz));
-    pisCislo(el, 'rwOdber', cislo(v.odtok.odber));
-    pisCislo(el, 'rwDan', cislo(v.odtok.dan));
+    var o = v.odtok;
+
+    /* PĚT AŽ ŠEST POLOŽEK, NE TŘI, vlna 16, a je to oprava součtu.
+       Datová vrstva ve verzi 14 rozšířila odtok() o měsíční díl
+       předplatného a smluv a u plátce o odvod DPH, a vrací od té chvíle
+       celý rozpad (naklady, predplatne, smlouvy, odber, dan, dph). Tři
+       čísla nad tím součtem přestala dávat celek: Operating držel jen
+       náklady a zbytek nebyl vidět nikde.
+
+       Naměřeno nad zkušebními daty: odtok 59 984 na 68 284, runway 158
+       na 135 dnů. Tenhle blok se nemění na výpočtu, mění se na tom,
+       kolik z už spočítaného rozpadu ukáže: sčítá se dál v odtok(),
+       tady se jen kreslí.
+
+       Operating je nově jen naklady, ne provoz: provoz je součet
+       nákladů, předplatného a smluv, a kdyby ho nesl řádek Operating,
+       sečetly by se ty dvě položky v rozpadu dvakrát.
+
+       Nulový řádek se schová. Kdo nemá jediné předplatné, nemá se dívat
+       na nulu; DPH má řádek jedině u plátce, protože u neplátce je odvod
+       nula z definice a nulový řádek by tvrdil, že se odvádí nic. */
+    pisCislo(el, 'rwProvoz', cislo(o.naklady === undefined ? o.provoz : o.naklady));
+    pisCislo(el, 'rwPredplatne', cislo(o.predplatne || 0));
+    pisCislo(el, 'rwSmlouvy', cislo(o.smlouvy || 0));
+    pisCislo(el, 'rwOdber', cislo(o.odber));
+    pisCislo(el, 'rwDan', cislo(o.dan));
+    pisCislo(el, 'rwDph', cislo(o.dph || 0));
+    ukaz(el, 'rwPredplatneBlok', (o.predplatne || 0) > 0);
+    ukaz(el, 'rwSmlouvyBlok', (o.smlouvy || 0) > 0);
+    ukaz(el, 'rwDphBlok', !!(D.db.nastaveni && D.db.nastaveni.dphPlatce) && (o.dph || 0) > 0);
   }
 
   // ============================================================

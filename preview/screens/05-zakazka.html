@@ -176,7 +176,30 @@
      preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
      (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
      větší rung by ji rozpojil. */
-  .s-zakazka .pair > .hstack + .psaci { margin-top: var(--s1); }
+  .s-zakazka .pair > .hstack + .psaci,
+  .s-zakazka .pair > .hstack + .q-pole-auto { margin-top: var(--s1); }
+
+  /* ROSTOUCÍ POLE V DRÁZE OBRAZOVKY (q-pole-auto, knihovna.css:4370).
+     Rodina počítá s polem uvnitř formuláře, kde má rámeček; tady leží
+     v toku obrazovky pod rytým popiskem, tak si nechává tvar zdejších
+     polí, tedy podtrženou linku z .psaci, a z rodiny bere jen růst
+     a počítadlo. Bez toho by uprostřed obrazovky vyskočil rámeček,
+     který tu nemá žádné jiné pole. */
+  .s-zakazka .q-pole-auto .q-pole-vstup {
+    width: 100%;
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 1px solid var(--rule-d);
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+  }
+  .s-zakazka .q-pole-auto .q-pole-vstup:focus {
+    outline: none;
+    border-bottom-color: var(--akcent);
+    box-shadow: inset 0 -2px 0 var(--akcent);
+  }
 
   /* Cíl dotyku má 44 bodů, a nese ho výška prvku, ne pole mimo tok.
      Zpátky je jen šipka a rytý popisek, tedy řádek vysoký 16 bodů;
@@ -296,7 +319,22 @@
             <button class="q-chip mala klik" type="button"
                     data-akce="checklist" data-p="seznam">Checklist 3 of 5</button>
           </div>
-          <input class="psaci" data-pole="krok" value="Send the preview for approval." aria-label="Next step">
+          <!-- POLE, KTERÉ ROSTE S TEXTEM (q-pole-auto, knihovna.css:4370,
+               vzorník 105; chování v preview/soucastky.js pod značkou
+               data-auto, autosize podle scrollHeight do pěti řádků).
+               Další krok je celá věta, ne údaj, a do dneška ležel
+               v jednořádkovém poli: text delší než šířka dráhy se
+               v něm posouval doleva a přečíst se dal jedině rolováním
+               uvnitř políčka. Pole teď roste do pěti řádků a pak
+               roluje, protože nekonečné by odsunulo bok pod okraj.
+               POČÍTADLO JE VIDĚT VŽDYCKY, ne až při chybě: strop 140
+               je délka, na kterou se krok pořád čte jako jedna věta,
+               a člověk to má vědět dřív, než na něj narazí. -->
+          <div class="q-pole-auto" data-auto data-max="140">
+            <textarea class="q-pole-vstup" data-pole="krok" rows="1"
+                      aria-label="Next step">Send the preview for approval.</textarea>
+            <span class="q-pole-pocitadlo" role="status">30/140</span>
+          </div>
         </div>
 
       </div>

@@ -331,6 +331,17 @@
      s roztažením 200 bodů v téže barvě a .screen si ho ořízne svým
      overflow: hidden. Táž oprava jako v 22-data.html. */
   .s-nastaveni .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
+
+  /* PRUH SE ROZLÉVÁ JEN NA TELEFONU. .q-banner si z knihovny nese
+     margin: 0 calc(-1 * var(--s2)), tedy šestnáct bodů přes obě hrany
+     plochy, a to je správně tam, kde je plocha jeden sloupec: pruh pak
+     sahá od hrany k hraně displeje. Na stole je plocha mřížka drah
+     (app.css, MODULÁRNÍ SLOUPEC) a pruh je jedna její buňka, takže by
+     přetekl do mezery mezi dráhami a přeťal sousední sloupec. Nad
+     prahem 858 se rozliv proto ruší; kresba pruhu se nemění. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-nastaveni > .stage > .q-banner { margin-left: 0; margin-right: 0; }
+  }
 </style>
 
 <div class="phone">
@@ -342,6 +353,25 @@
     </div>
 
     <div class="stage">
+
+      <!-- PRUH O NEPŘIHLÁŠENÉM STAVU (q-banner, vlna 16, položka 23
+           auditu). Od vlny 13 je jediná trvalá kopie dat databáze, takže
+           nepřihlášený přístroj nemá kam psát; do téhle vlny to na
+           Settings stálo jen jako dvě slova ve stavu u cesty Sign in
+           úplně dole, tedy pod celou obrazovkou. Pruh to říká nahoře
+           a vede na tutéž cestu.
+           NENÍ TO .q-alert: rodina se čtyřmi závažnostmi by z toho
+           udělala chybu, a chyba to není, je to stav. Závažnost varovani
+           si pruh bere proto, že se práce bez přihlášení ztratí se
+           zavřením karty.
+           PRÁZDNÝ STAV: přihlášenému se pruh schová celý, píše to
+           kresliNastaveni v 50-system.js do data-p. Bez ucet.js
+           v sestavení se neukazuje taky, protože pak není kam vést. -->
+      <div class="q-banner varovani mt3" data-p="neprihlasen" role="status" hidden>
+        <span class="znak" aria-hidden="true">!</span>
+        <span class="telo">Not signed in, so nothing is written to the team
+          database. <button class="q-odkaz" type="button" data-go="prihlaseni">Sign in</button></span>
+      </div>
 
       <!-- Jediný otevřený oddíl obrazovky. Nese hodnoty, ze kterých se
            počítá runway, a proto se podle pravidla 4 v 50-system.js do
@@ -372,7 +402,14 @@
             <input class="rucne tab" type="text" inputmode="decimal" data-pole="zustatekKdy"
                   placeholder="M/D/YYYY" value="8/5/2026"
                   aria-label="Day the balance is from, typed">
+            <!-- BUBLINA (q-bublina plus data-napoveda, vlna 16, položka 6
+                 auditu). Klíč je jediný ovladač obrazovky bez jediného
+                 písmene, takže se z něj bez najetí nedá poznat, co udělá;
+                 aria-label to řekne odečítači, bublina oku. Chování drží
+                 preview/soucastky.js, sdílené zpoždění skupiny 700 ms
+                 a přeskok 300 ms, na dotyku se neotevírá vůbec. -->
             <button class="klic" type="button" data-akce="kalendar"
+                  data-napoveda="Pick the day from the system calendar"
                   aria-label="Pick a day from the calendar"><svg width="15" height="15"
                   viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4z"/><path
                   d="M4 10.5h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/></svg></button>
@@ -486,6 +523,18 @@
                to není cena práce, ale hranice ze zákona. Sem patří ze
                stejného důvodu jako ceník: nastaví se jednou za rok. -->
           <span class="lbl mt3">VAT registration</span>
+          <!-- VYVOLÁVKA (q-callout, vlna 16, položka 23 auditu). Pole
+               drží hranici, ale neřeklo, ZA CO se ta hranice počítá,
+               a to je jediné, co se na ní od roku 2025 změnilo
+               (obratRok() v data.js: kalendářní rok, ne klouzavých
+               dvanáct měsíců). Věta je neutrální, tedy bez závažnosti:
+               není to chyba ani varování, je to pravidlo. -->
+          <div class="q-callout mt1">
+            <span class="znak" aria-hidden="true">i</span>
+            <span class="telo">Turnover is counted per calendar year, not
+              over twelve rolling months. Cash counts it from payments that
+              arrived this year.</span>
+          </div>
           <div class="list tight">
             <div class="row">
               <span class="k">VAT threshold, Kč</span>
@@ -614,17 +663,17 @@
                 <span class="q-btn-posuv"><span data-p="skinPopis">follows the system</span><span aria-hidden="true">Back to the system</span></span>
               </button>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
+                      data-akce="packa" data-klic="tma" data-napoveda="Night skin by hand. The button on the left puts it back under the system" aria-label="Night skin"></button>
             </div>
             <div class="row packa">
               <span class="k">Moving light</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="svetlo" aria-label="Moving light"></button>
+                      data-akce="packa" data-klic="svetlo" data-napoveda="Highlights follow the tilt of the device" aria-label="Moving light"></button>
             </div>
             <div class="row packa">
               <span class="k">Interface sounds</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="zvuk" aria-label="Interface sounds"></button>
+                      data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
             <!-- POVRCH, tedy volba mezi DVĚMA VZHLEDY (Davidovo zadání:
                  "jedno tlačítko na přepínání mezi Liquid Glass a
@@ -644,17 +693,17 @@
               <span class="k">Surface</span>
               <span class="zdroj" data-p="povrchPopis">liquid glass</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="plochy" aria-label="Surface, liquid glass or skeuomorphic"></button>
+                      data-akce="packa" data-klic="plochy" data-napoveda="On is liquid glass, off is the skeuomorphic surface" aria-label="Surface, liquid glass or skeuomorphic"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="zamek" aria-label="Lock on open"></button>
+                      data-akce="packa" data-klic="zamek" data-napoveda="The app opens locked and the papaya unlocks it" aria-label="Lock on open"></button>
             </div>
             <div class="row packa">
               <span class="k">Microphone and transcript</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="mikrofon" aria-label="Microphone and transcript"></button>
+                      data-akce="packa" data-klic="mikrofon" data-napoveda="Holding the papaya records a note and turns it into text" aria-label="Microphone and transcript"></button>
             </div>
           </div>
           </div>

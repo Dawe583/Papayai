@@ -441,11 +441,35 @@
         <!-- Odhad je holé číslo. Býval to odhad hodin, jenže hodiny se
              nezapisují ani neúčtují, takže se pole nemá s čím poměřovat;
              čím se hodina nahradí, rozhodne datová vrstva. -->
+        <!-- KROKOVANÉ ČÍSLO (q-cislo, knihovna.css:4204, vzorník 89;
+             chování v preview/soucastky.js pod značkou data-cislo,
+             anatomie z Radix NumberField: role spinbutton, aria-valuenow,
+             šipky nahoru a dolů, Home a End).
+
+             PROČ PRÁVĚ ODHAD. Cena se opisuje z dohody, termín z
+             kalendáře; odhad je jediné číslo formuláře, které si člověk
+             sám odhaduje a pak s ním hýbe nahoru a dolů. Do dneška se
+             kvůli změně o pět muselo vyvolat klávesnici, smazat dvě
+             číslice a napsat dvě jiné. Krokovací tlačítka mají 44 bodů
+             cíle dotyku z rodiny, tedy spodní mez z doktríny
+             (03-design.md, Přístupnost bod 9), a psát se do pole dá
+             pořád.
+
+             MEZE JSOU ŠÍŘKA POLE, NE NÁZOR NA PRÁCI. Vstup rodiny je
+             56 bodů široký, tedy tři číslice; 999 je proto strop a 0
+             dno. Krok 5 je proto, že odhad je hrubé číslo: krok po
+             jedné by na 60 znamenal dvanáct ťuknutí místo dvou. -->
         <div class="pair">
-          <div class="q-pole plove">
-            <input class="q-pole-vstup tab" id="nz-odhad" data-pole="odhad"
-                   inputmode="numeric" placeholder="0" value="60" aria-label="Estimated scope">
-            <label class="q-pole-popisek" for="nz-odhad">Estimate</label>
+          <span class="lbl">Estimate</span>
+          <div class="q-cislo mt1" data-cislo data-min="0" data-max="999" data-krok="5"
+               data-napovedy>
+            <button type="button" data-cislo-menis aria-label="Five less"
+                    data-napoveda="Five less">&minus;</button>
+            <input class="tab" id="nz-odhad" data-pole="odhad" value="60"
+                   inputmode="numeric" role="spinbutton" aria-label="Estimate"
+                   aria-valuemin="0" aria-valuemax="999" aria-valuenow="60">
+            <button type="button" data-cislo-vic aria-label="Five more"
+                    data-napoveda="Five more">+</button>
           </div>
         </div>
         <div class="pair">

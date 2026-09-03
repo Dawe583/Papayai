@@ -793,6 +793,151 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // stojí na téže úrovni elevace.
   // ============================================================
 
+  /* JISKRA VEDLE ČÍSLA (q-jiskra-radek, knihovna.css:4286, vzorník 97;
+     tvar z Recharts 3.10.1 sparkline, kreslený rovnou do SVG, protože
+     dvanáct bodů bez osy a bez popisků nepotřebuje kreslič).
+
+     CO ŘÍKÁ. Utraceno je součet za celou dobu vztahu a sám o sobě
+     neřekne, jestli klient přibývá, nebo utichl. Čára je dvanáct
+     měsíců téhož součtu, jak narůstal, tedy tvar toho čísla v čase.
+     Poslední bod nese tečku, protože konec čáry je dnešek a ten se
+     musí dát najít okem.
+
+     PRÁZDNÝ STAV JE ŽÁDNÁ ČÁRA. Bez aspoň jedné zaplacené faktury
+     uvnitř okna je křivka vodorovná a tvrdila by, že se nestalo nic;
+     jenže "nestalo se nic" a "nevím" jsou dvě různé věty. Číslo pak
+     zůstane samo, což je pravda.
+
+     Souřadnice sedí na rodinu: viewBox 120 na 18, čára mezi y 16 (dole)
+     a y 3 (nahoře), tedy 2 body rezervy na tloušťku tahu 2 a na
+     poloměr koncové tečky 2,5. */
+  var JISKRA_MESICU = 12;
+
+  function mesicniObrat(id) {
+    var jeho = jehoZakazky(id);
+    var dnes = D.zDne(D.den(D.dnes()));
+    // Klíč měsíce jako "2026-09". Okno je dvanáct měsíců zpátky včetně
+    // toho letošního, takže nultý sloupec je dnešek minus jedenáct.
+    var klice = [];
+    for (var i = JISKRA_MESICU - 1; i >= 0; i--) {
+      var m = new Date(dnes.getFullYear(), dnes.getMonth() - i, 1);
+      klice.push(m.getFullYear() + '-' + ('0' + (m.getMonth() + 1)).slice(-2));
+    }
+    var prvni = klice[0];
+    var zaklad = 0;
+    var vMesici = {};
+    D.db.platby.forEach(function (x) {
+      if (!x || !x.zaplaceno || !jeho[x.zakazka]) return;
+      var k = String(x.zaplaceno).slice(0, 7);
+      if (k < prvni) { zaklad += x.castka || 0; return; }
+      if (klice.indexOf(k) < 0) return;
+      vMesici[k] = (vMesici[k] || 0) + (x.castka || 0);
+    });
+    var soucet = zaklad;
+    var uvnitr = 0;
+    var rada = klice.map(function (k) {
+      soucet += vMesici[k] || 0;
+      uvnitr += vMesici[k] || 0;
+      return soucet;
+    });
+    return { rada: rada, uvnitr: uvnitr };
+  }
+
+  function jiskraKlienta(k) {
+    var m = mesicniObrat(k.id);
+    if (!m.uvnitr) return '';
+    var min = Math.min.apply(null, m.rada);
+    var max = Math.max.apply(null, m.rada);
+    if (max <= min) return '';
+    var kroku = m.rada.length - 1;
+    var body = m.rada.map(function (v, i) {
+      var x = 2 + (116 * i) / kroku;
+      var y = 16 - ((v - min) / (max - min)) * 13;
+      return { x: x.toFixed(0), y: y.toFixed(0) };
+    });
+    var d = body.map(function (b, i) {
+      return (i ? 'L' : 'M') + b.x + ' ' + b.y;
+    }).join(' ');
+    var posledni = body[body.length - 1];
+    return '<svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="' +
+      esc('Paid over the last ' + JISKRA_MESICU + ' months, ' +
+          cislo(m.uvnitr) + ' of it inside the window') + '">' +
+      '<path d="' + d + '" />' +
+      '<circle cx="' + posledni.x + '" cy="' + posledni.y + '" r="2.5" /></svg>';
+  }
+
+  /* FILTR KARTOTÉKY JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník 83).
+
+     TŘI OTÁZKY, NA KTERÉ SE V KARTOTÉCE ODPOVÍDÁ NEJČASTĚJI: kdo
+     chladne, kdo dluží a u koho běží péče. Všechny tři už krabice zná,
+     jen se na ně do dneška muselo koukat po kartách; boky pod krabicí
+     je vypisují po třech jménech, tohle je táž otázka položená nad
+     seznamem, kde se dá i zrušit.
+
+     ZAPNUTÉ SE SČÍTAJÍ, ne protínají. Průnik dvou stavů je v kartotéce
+     o pěti kartách skoro vždycky prázdný, takže by se přepínač choval
+     jako vypínač obrazovky.
+
+     ŠTÍTEK BEZ OBSAHU SE NESÁZÍ a zapnutí, které přišlo o štítek, se
+     zahazuje: mlčky zapnutý filtr bez viditelného štítku je past.
+     Pod dvěma štítky se blok schová celý, není co přepínat. */
+  var STAVY = [
+    { klic: 'chladne', jmeno: 'Cooling',
+      sedi: function (x) { return x.t.teplo < 0.5; } },
+    { klic: 'dluzi', jmeno: 'Overdue',
+      sedi: function (x) { return plati(x.k.id).pozde; } },
+    { klic: 'pece', jmeno: 'In care',
+      sedi: function (x, pece) { return !!pece[x.k.id]; } }
+  ];
+
+  var stavFiltr = {};
+
+  function stavyZapnute() {
+    return Object.keys(stavFiltr).filter(function (k) { return stavFiltr[k]; });
+  }
+
+  function podleStavu(karty, pece) {
+    var on = stavyZapnute();
+    if (!on.length) return karty;
+    return karty.filter(function (x) {
+      return STAVY.some(function (st) {
+        return stavFiltr[st.klic] && st.sedi(x, pece);
+      });
+    });
+  }
+
+  function kresliStavoveFiltry(el, karty, pece) {
+    var blok = p(el, 'clFiltry');
+    var rada = p(el, 'clFiltryRada');
+    if (!blok || !rada) return;
+    var pocty = {};
+    STAVY.forEach(function (st) {
+      pocty[st.klic] = karty.filter(function (x) { return st.sedi(x, pece); }).length;
+    });
+    Object.keys(stavFiltr).forEach(function (k) {
+      if (!pocty[k]) delete stavFiltr[k];
+    });
+    var zive = STAVY.filter(function (st) { return pocty[st.klic] > 0; });
+    blok.hidden = zive.length < 2;
+    if (blok.hidden) {
+      stavFiltr = {};
+      slozeni(rada, '');
+      return;
+    }
+    slozeni(rada, zive.map(function (st) {
+      var on = !!stavFiltr[st.klic];
+      return '<button class="q-chip klik' + (on ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="stav" data-stav="' + st.klic + '" aria-pressed="' +
+        (on ? 'true' : 'false') + '">' + (on ? '<i class="tecka"></i>' : '') +
+        esc(st.jmeno + ' ' + pocty[st.klic]) + '</button>';
+    }).join(''));
+    var kolik = stavyZapnute().length;
+    var pata = p(el, 'clFiltryPata');
+    if (pata) pata.hidden = kolik === 0;
+    var stav = p(el, 'clFiltryStav');
+    if (stav) stav.textContent = kolik ? D.kusy(kolik, 'filter') + ' on.' : '';
+  }
+
   /** Pořadí v krabici není abeceda. Nahoře je ten, u koho ticho stojí
       nejvíc, tedy nejchladnější karta. Při stejném chladu rozhoduje obrat:
       u toho, kdo mi vydělal víc, je ticho dražší. */
@@ -835,6 +980,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="q-karta-telo">' +
       '<div class="stats divided">' +
       '<div class="stat"><div class="n tab' + uzke + '">' + esc(utraceno) + '</div>' +
+      jiskraKlienta(k) +
       '<span class="lbl">Spent</span></div>' +
       '<div class="stat"><div class="n tab">' + zakazkyKlienta(k.id).length + '</div>' +
       '<span class="lbl">Jobs</span></div>' +
@@ -921,15 +1067,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="q-karta karta' + (pausal ? ' pece' : '') +
       (otevrena ? ' otevrena' : '') +
       '" data-akce="rozbal" data-id="' + esc(k.id) + '"' +
-      ' aria-expanded="' + (otevrena ? 'true' : 'false') + '">' +
+      ' aria-expanded="' + (otevrena ? 'true' : 'false') + '" data-kontext>' +
       '<div class="q-karta-hlava">' +
       '<span class="q-osoba">' +
       '<span class="q-avatar">' + esc(iniciala(k.jmeno)) + '</span>' +
-      '<span class="telo"><span class="jmeno">' + esc(k.jmeno) + '</span>' +
+      '<span class="telo"><span class="jmeno">' +
+      '<button class="q-vizitka-spoust" type="button" data-karta="#vizitka-' +
+      esc(k.id) + '">' + esc(k.jmeno) + '</button></span>' +
       '<span class="popis">' + puvod + '</span></span></span>' +
       stitekTepla(x.t) +
       '</div>' +
+      vizitkaKlienta(k, x, puvod) + mistniNabidkaKarty(k) +
       pruhVztahu(x.t, prumer) + (otevrena ? teloKarty(k) : '') + pausal + '</div>';
+  }
+
+  /* VIZITKA POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník 32 a 33;
+     přepis @radix-ui/react-hover-card 1.1.23, chování v soucastky.js
+     pod značkou data-karta).
+
+     PROČ. Tři údaje o klientovi, tedy odkud přišel, kolik u mě nechal
+     a kdy naposled něco bylo, se do dneška daly zjistit jedině
+     rozbalením celé karty. Rozbalená je vždycky nejvýš jedna, takže
+     porovnat dva klienty znamenalo dvě ťuknutí a dvě zavření. Vizitka
+     to vrátí najetím a nezabere v krabici ani bod.
+
+     OBSAH JE ŽIVÝ, ne ukázka: táž čísla, jaká stojí v těle karty
+     (utratil, zakazkyKlienta, teplota, dalsiKrok), takže se vizitka
+     s kartou nemůže rozejít. Šablona leží skrytá uvnitř karty a živou
+     kopii nad stránku dělá soucastky.js klonem.
+
+     PRÁZDNÝ STAV. Klient bez zaplacené faktury a bez zakázky nemá co
+     do prostřední věty dát, tak se místo čísel píše, co se s tím dá
+     udělat; prázdná karta bez věty by byla vizitka o ničem. */
+  function vizitkaKlienta(k, x, puvod) {
+    var obrat = utratil(k.id);
+    var kolik = zakazkyKlienta(k.id).length;
+    var telo = (obrat || kolik)
+      ? cislo(obrat) + ' Kč paid over ' + D.kusy(kolik, 'job') +
+        '. Last contact ' + D.predDny(x.t.dnu) + '.'
+      : 'Nothing invoiced yet. The first job starts the history.';
+    return '<div class="q-vizitka" id="vizitka-' + esc(k.id) + '" hidden>' +
+      '<span class="q-osoba"><span class="q-avatar mala">' +
+      esc(iniciala(k.jmeno)) + '</span>' +
+      '<span class="telo"><span class="jmeno">' + esc(k.jmeno) + '</span>' +
+      '<span class="popis">' + puvod + '</span></span></span>' +
+      '<div class="telo">' + esc(telo) + '</div>' +
+      '<div class="pata">' + esc('Next step \u00b7 ' + dalsiKrok(k)) + '</div>' +
+      '</div>';
+  }
+
+  /* MÍSTNÍ NABÍDKA NA KARTĚ (q-kontext, knihovna.css:4038, vzorník 77;
+     @radix-ui/react-context-menu 2.2.17, značka data-kontext, dlouhý
+     stisk jede přes P.drzeni v soucastky.js).
+
+     Pravé tlačítko na stole a dlouhý stisk na telefonu byly nad
+     kartotékou hluché. Tři úkony v nabídce jsou tytéž, které má
+     rozbalená karta v patě, jen bez rozbalování: slib volá touž
+     funkci jako tlačítko Promise, nová zakázka jde přes veřejný vstup
+     Etalon.formular.novaZakazka (tedy tutéž cestou jako přijatá
+     nabídka) a smazání se pořád ptá ve vysunuté ploše, gesto nic
+     nemaže samo. */
+  function mistniNabidkaKarty(k) {
+    return '<div class="q-nabidka q-kontext" role="menu" aria-label="' +
+      esc(k.jmeno + ' actions') + '" data-putovni="svisle"' +
+      ' data-putovni-prvek=".q-nabidka-polozka" hidden>' +
+      '<button class="q-nabidka-polozka" type="button" role="menuitem"' +
+      ' data-akce="mistniSlib" data-id="' + esc(k.id) + '">Promise something</button>' +
+      '<button class="q-nabidka-polozka" type="button" role="menuitem"' +
+      ' data-akce="mistniNova" data-id="' + esc(k.id) + '">New job for this client</button>' +
+      '<hr class="q-delitko">' +
+      '<button class="q-nabidka-polozka pozor" type="button" role="menuitem"' +
+      ' data-akce="mistniSmaz" data-id="' + esc(k.id) + '">Delete card</button>' +
+      '</div>';
   }
 
   /** Rozbalení a zabalení. Rozbalená je vždycky nejvýš jedna karta: dvě
@@ -1210,12 +1419,74 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slozeni(host, bokSoucty(karty));
   }
 
+  /* PŘESKLÁDÁNÍ PO ŠTÍTKU (motion.dev/docs/react-layout-animations,
+     Motion 12.23; P.prerovnej v pohyb.js). Zapnutý štítek mění délku
+     krabice; karta, která zůstala, dojede na nové místo a jen ta, co
+     přibyla, přijede. Bez pohyb.js se prostě překreslí, jako dřív. */
+  function prerovnejKartoteku(el) {
+    var host = p(el, 'seznam');
+    if (!host || typeof P.prerovnej !== 'function') { projev(); return; }
+    P.prerovnej([host], projev, { rodina: 'plachta', jenPoloha: true });
+  }
+
+  /** Úkony místní nabídky nad kartou. Všechny tři už v appce jsou, tady
+      se jen pouštějí z druhého místa a bez rozbalování karty. Karta,
+      která mezitím zmizela, neudělá nic. */
+  function mistniUkonKarty(akce, id) {
+    var k = D.klient(id);
+    if (!k) return;
+    if (akce === 'mistniSlib') { zeptejSeNaSlib(k.id, k.jmeno); return; }
+    if (akce === 'mistniSmaz') { smazKlienta(k.id); return; }
+    if (akce === 'mistniNova') {
+      // Veřejný vstup do formuláře, tedy tatáž cesta, jakou jde přijatá
+      // nabídka. Nic se nezakládá, zakládá pořád jenom Create.
+      var F = window.Etalon.formular;
+      if (!F || typeof F.novaZakazka !== 'function') return;
+      Z.cvak('kov');
+      F.novaZakazka({ popis: k.jmeno, klient: k.jmeno });
+    }
+  }
+
   O.klienti = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
+        // MÍSTNÍ NABÍDKA. Položka leží uvnitř karty, která se rozbaluje,
+        // takže se ťuknutí musí zastavit tady: bez toho by se karta pod
+        // otevřenou nabídkou zavřela nebo otevřela.
+        if (akce.indexOf('mistni') === 0) {
+          e.stopPropagation();
+          mistniUkonKarty(akce, b.dataset.id);
+          return;
+        }
+        // DLOUHÝ STISK OTEVŘEL NABÍDKU, ŤUKNUTÍ UŽ NESMÍ ODEJÍT.
+        // soucastky.js pouští místní nabídku po 500 ms držení a po
+        // zvednutí prstu přijde ještě obyčejný click; bez téhle zábrany
+        // by obsluha rámu odešla na detail a nabídka by zůstala viset
+        // nad obrazovkou, kterou nikdo neotevíral.
+        var oblast = e.target.closest('[data-kontext]');
+        if (oblast) {
+          var men = oblast.querySelector('.q-kontext');
+          if (men && !men.hidden) { e.stopPropagation(); return; }
+        }
+        // Štítek stavu. Přepíná se v modulu, ne značkou data-prepinac:
+        // aria-pressed sází kresliStavoveFiltry podle stavu a dvojí
+        // přepínání téhož atributu by se rozešlo při prvním překreslení.
+        if (akce === 'stav') {
+          var klic = b.dataset.stav;
+          if (stavFiltr[klic]) delete stavFiltr[klic]; else stavFiltr[klic] = true;
+          Z.cvak('kov');
+          prerovnejKartoteku(el);
+          return;
+        }
+        if (akce === 'stavVse') {
+          stavFiltr = {};
+          Z.cvak('guma');
+          prerovnejKartoteku(el);
+          return;
+        }
         if (akce === 'novy') { novaKarta(); return; }
         if (akce === 'pausal') {
           // Řádek péče leží uvnitř karty, která se rozbaluje. Bez zastavení
@@ -1265,12 +1536,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Kartotéka se řadí podle chladu, takže se pořadí mění samo od sebe,
       // jak dny běží. Karta proto na nové místo dojede, nepřeskočí: je to
       // krabice s kartami, a v té se karta přendá rukou.
-      seznam(p(el, 'seznam'), karty.map(function (x) {
+      kresliStavoveFiltry(el, karty, pece);
+      var vybrane = podleStavu(karty, pece);
+      var zuzeno = vybrane.length !== karty.length;
+      // Prázdno mluví o tom, PROČ je prázdno. Zúžená krabice bez karet
+      // není prázdná kartotéka, je to zapnutý štítek, a věta na to musí
+      // umět ukázat, jinak vypadá jako ztracené karty.
+      seznam(p(el, 'seznam'), vybrane.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
-      }), prazdno(
-        'No clients yet',
-        'A card appears with the first job. You can add one here too.',
-        'klienti', ASCII_SCHODY));
+      }), zuzeno
+        ? prazdno('Nobody matches',
+                  'Turn a chip off above and the card box comes back.',
+                  'klienti', ASCII_SCHODY)
+        : prazdno(
+            'No clients yet',
+            'A card appears with the first job. You can add one here too.',
+            'klienti', ASCII_SCHODY));
 
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
@@ -2309,17 +2590,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // (P.prejezd v pohyb.js, motion.dev/docs/react-drag). Splněný slib
     // se přejezdem vrací mezi otevřené, takže se nápis mění: gesto je
     // přepínač, ne úkon, přesně jako ťuknutí do krabičky.
-    return '<div class="q-polozka klik slib' + (s.splneno ? ' hotovo' : '') +
-      '" data-akce="splnit" data-id="' + esc(s.id) + '"' +
-      ' data-popis-prava="' + (s.splneno ? 'Undo' : 'Done') + '">' +
+    /* ÚKONY POD ŘÁDKEM (q-svih, knihovna.css:4326, vzorník 101; chování
+       v soucastky.js pod značkou data-svih). Tah doleva odkryje dva
+       úkony, které se do řádku nevejdou. Do dneška po řádku jel
+       P.prejezd z pohyb.js: jeden směr, jeden úkon a po tahu nic, na co
+       by se dalo ťuknout, takže kdo gesto neznal, nedozvěděl se o něm.
+       Přejezd na tomhle seznamu skončil, viz komentář v sestav().
+
+       BUBLINA U KRABIČKY (q-bublina, knihovna.css:2093, značka
+       data-napoveda). Zaškrtávátko je na téhle obrazovce jediné
+       tlačítko bez textu a do dneška u něj nestála ani jedna bublina:
+       jméno znal jenom odečítač. */
+    return '<div class="q-svih" data-svih>' +
+      '<span class="q-svih-akce">' +
+      '<button class="uspech" type="button" data-akce="splnit" data-id="' +
+      esc(s.id) + '">' + (s.splneno ? 'Undo' : 'Done') + '</button>' +
+      '<button class="klidna" type="button" data-akce="prirad" data-id="' +
+      esc(s.id) + '">Assign</button>' +
+      '</span>' +
+      '<div class="q-polozka klik slib q-svih-obsah' + (s.splneno ? ' hotovo' : '') +
+      '" data-akce="splnit" data-id="' + esc(s.id) + '">' +
       '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
-      (s.splneno ? 'true' : 'false') + '" aria-label="Done"' +
+      (s.splneno ? 'true' : 'false') + '" aria-label="Done" data-napoveda="' +
+      (s.splneno ? 'Back to pending' : 'Mark it done') + '"' +
       ' data-akce="splnit" data-id="' + esc(s.id) + '"><i class="znak"></i></button>' +
       '<span class="telo">' +
       '<span class="co">' + esc(veta(s.text) || 'Promise') + '</span>' +
       (pod ? '<span class="komu">' + pod + '</span>' : '') + '</span>' +
       '<span class="akce"><span class="q-chip mala' + barva + '">' +
-      esc(st.text) + '</span></span></div>';
+      esc(st.text) + '</span></span></div></div>';
   }
 
   // Filtr Já a Všichni. Je to dvojice popisků nad seznamem, ne dvě
@@ -2655,7 +2954,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Splněný slib je doklad, ne smazaný řádek. Stav se čte ze
     // zaškrtávátka uvnitř řádku, protože closest může vrátit obojí:
     // ťuknutí do krabičky vrátí tlačítko, ťuknutí do věty řádek.
-    var radek = b.closest('.q-polozka') || b;
+    // Ťuknutí přijde ze tří míst: z krabičky, ze samotného řádku
+    // a nově i z úkonu POD řádkem, který je krabičce sourozencem, ne
+    // potomkem. Bez druhé větve by closest vrátil tlačítko a věta
+    // o výsledku by mluvila obráceně.
+    var obal = b.closest('.q-svih');
+    var radek = b.closest('.q-polozka') ||
+      (obal ? obal.querySelector('.q-polozka') : null) || b;
     var krabicka = radek.querySelector('.q-zatrzitko');
     var splneno = !!krabicka && krabicka.getAttribute('aria-checked') === 'true';
     var id = b.dataset.id;
@@ -2769,30 +3074,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce !== 'splnit') return;
+        // Řádek s odkrytými úkony se ťuknutím ZAVŘE, neodškrtne.
+        // Prst, který si právě odkryl dva úkony, míří na ně, ne na
+        // řádek pod nimi; odškrtnout slib mimochodem při zavírání by
+        // byl úkon, o který nikdo nežádal.
+        var obsah = b.closest('.q-svih-obsah.posunuto');
+        if (obsah && !b.closest('.q-svih-akce')) {
+          obsah.classList.add('navrat');
+          obsah.classList.remove('posunuto');
+          obsah.style.transform = '';
+          Z.cvak('guma');
+          return;
+        }
         splnZeSeznamu(b);
       });
 
-      /* PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion
-         12.23; P.prejezd v pohyb.js). Doprava odškrtne, tedy táž
-         věc jako ťuknutí do krabičky, jen bez míření na 24 bodů.
-         Doleva se nedělá nic: slib se nemaže, mazání slibu v appce
-         není a zavádět ho gestem, které se dá udělat omylem, by bylo
-         to nejhorší místo, kde začít.
-         Vrstva pod řádkem nese nápis z data-popis-prava (Done nebo
-         Undo, viz polozkaSlibu). Práh 64 bodů, mez 96, elasticita
-         0,3; svislý tah roluje, protože P.prejezd zamyká směr po
-         10 bodech. Navěšuje se jednou při sestavení: P.prejezd sedí
-         na SEZNAMU a deleguje na řádky, takže překreslení seznamu
-         mu nevadí. */
-      var seznamHost = p(el, 'seznam');
-      if (seznamHost && typeof P.prejezd === 'function') {
-        P.prejezd(seznamHost, {
-          prava: function (id, radek) {
-            var b = radek.querySelector('[data-akce="splnit"]') || radek;
-            splnZeSeznamu(b);
-          }
-        });
-      }
+      /* PŘEJEZD PRSTEM SKONČIL, ÚKONY POD ŘÁDKEM HO NAHRADILY CELÝ.
+
+         Do dneška tu visel P.prejezd z pohyb.js (motion.dev/docs/
+         react-drag): doprava odškrtnout, doleva nic, a po tahu žádný
+         prvek, na který by se dalo ťuknout. Řádek teď nese rodinu
+         q-svih (knihovna.css:4326) a její obsluhu ze soucastky.js,
+         která umí dva úkony, obojí směr a šipky na klávesnici.
+
+         DVA STROJE NA JEDEN TAH BÝT NEMŮŽOU. P.prejezd poslouchá na
+         SEZNAMU a píše inline transform na .q-polozka; svih() ze
+         soucastky.js poslouchá na .q-svih-obsah, což je od téhle vlny
+         tentýž prvek, a píše do téhož transformu. Oba by dostaly týž
+         pointermove a přepisovaly si hodnotu snímek po snímku, takže
+         by řádek jel podle toho, který posluchač doběhl poslední.
+         Přejezd proto na tomhle seznamu končí; jinde v appce (Inbox
+         v 30-zapis.js) jede dál beze změny.
+
+         CO SE TÍM ZTRATILO A CO PŘIBYLO. Ztratilo se odškrtnutí tahem
+         doprava, přibyly dva úkony místo jednoho, oba viditelné jako
+         tlačítko, obsluha klávesnicí a přiřazení, které dosud šlo jen
+         přes jméno v podřádku. Ťuknutí do krabičky i do jména zůstává
+         beze změny, gesto je zkratka, ne jediná cesta. */
     },
 
     kresli: function (el) {

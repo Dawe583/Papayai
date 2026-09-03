@@ -1635,6 +1635,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'ucetPod', !u ? 'not in this build'
       : u.mam() ? (u.kdo().mail || 'signed in')
       : 'not signed in');
+    // PRUH NAHOŘE svítí jedině nepřihlášenému (q-banner, vlna 16).
+    // Přihlášenému by opakoval, co už platí, a v sestavení bez ucet.js
+    // by vedl na obrazovku, která tam není: obojí se schová celé, ne
+    // jen zašedne. Značku nese 13-nastaveni.html, tady je jen stav.
+    ukaz(el, 'neprihlasen', !!u && !u.mam());
   }
 
   O.nastaveni = {
@@ -1949,25 +1954,210 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /* ============================================================
+     ŠESTNÁCT KOLEKCÍ NA JEDNOM MÍSTĚ
+
+     Do vlny 16 vypisoval bok In the data tři čísla ze šestnácti kolekcí
+     (nabídky, hromádka, sliby) a zbylých třináct v appce nebylo vidět
+     nikde. Sedm z nich přitom přibylo BUSINESS vlnou 13 a do vlny 16 se
+     ani nesynchronizovalo (data.js, KOLEKCE_NAHORU), takže se o nich
+     nedalo zjistit vůbec nic.
+
+     JMÉNA NA DISPLEJI, NE KLÍČE. Klíč je česky a patří datům, obrazovka
+     mluví anglicky (docs/21-slovnik.md). Skupiny jsou tři a jsou to
+     otázky, ne tabulky: co se dělá, kde jsou peníze a co se eviduje.
+
+     Seznam stojí jednou a čte ho strom v boku i tabulka v ČELE, takže
+     se ta dvě místa nemohou rozejít o jednu kolekci. ============ */
+  var KOLEKCE = [
+    ['Work', [['zakazky', 'Jobs'], ['nabidky', 'Proposals'], ['zapisy', 'Inbox'],
+              ['sliby', 'Promises'], ['ukoly', 'Tasks'], ['checklisty', 'Checklists']]],
+    ['Money', [['platby', 'Payments'], ['naklady', 'Costs'],
+               ['predplatne', 'Subscriptions'], ['objednavky', 'Orders'],
+               ['cesty', 'Trips']]],
+    ['Records', [['klienti', 'Clients'], ['kontakty', 'Contacts'],
+                 ['smlouvy', 'Contracts'], ['majetek', 'Assets'],
+                 ['rozhodnuti', 'Decisions']]]
+  ];
+
+  /* Kolekce, která v datech chybí (starší záloha, sestavení bez migrace),
+     je nula, ne pád. Prázdno a chybějící pole se na obrazovce chovají
+     stejně, protože se z nich stejně nedá nic vyčíst. */
+  function pocetKolekce(klic) {
+    var x = D.db ? D.db[klic] : null;
+    return Array.isArray(x) ? x.length : 0;
+  }
+
+  function soucetSkupiny(sk) {
+    return sk[1].reduce(function (a, k) { return a + pocetKolekce(k[0]); }, 0);
+  }
+
+  function vseKolekce() {
+    var n = 0;
+    KOLEKCE.forEach(function (sk) { n += soucetSkupiny(sk); });
+    return n;
+  }
+
+  var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+
   /* CO V PŘÍSTROJI LEŽÍ, TŘETÍ BOK. Komentář ve fragmentu (22-data.html)
      slibuje tři sloupce vedle ČELA odjakživa: kolik toho leží, odkud se
      dá načíst, co se nedá vzít zpátky. Druhé dva mají desku, první nikdy
      neměl a na 1920 po něm zbýval holý smalt (docs/20-upgrade.md, D1
      Brány, měřeno stul.js). ČELO drží HLAVIČKOVÁ tři čísla (Jobs,
      Payments, Clients), tenhle bok proto nese zbytek db, ne totéž
-     dvakrát: nabídky, zápisy v hromádce a sliby. Kdo hledá první tři,
-     najde je v ČELE hned nahoře. */
+     dvakrát.
+
+     STROM MÍSTO PLOCHÉHO SEZNAMU (q-strom plus data-strom, vlna 16,
+     položka 22 auditu). Data mají dvě úrovně a plochý seznam uměl jen
+     jednu, takže se do boku vešly tři kolekce ze šestnácti. Strom nese
+     všech šestnáct a v klidu ukazuje tři řádky se součty; klávesnici,
+     šipky, hvězdičku a putovní tabindex drží preview/soucastky.js,
+     tady jsou jen značky a čísla.
+
+     SKUPINY JSOU ZAVŘENÉ. Otevřené by z boku udělaly devatenáct řádků
+     nad sebou, což je na 402 skoro dva displeje; součet u skupiny přitom
+     odpoví na otázku "je tam něco" bez jediného ťuknutí.
+
+     PRÁZDNÝ STAV je věta, ne šestnáct nul. Nula u každé kolekce vypadá
+     jako porucha, kdežto na čerstvé instalaci je to normální stav
+     a člověk potřebuje vědět, co má udělat. */
   function zbytekDb() {
-    var d = D.db;
-    // "In the data", ne "In the device": od vlny 13 nemá zařízení
-    // trvalou kopii, tohle je počet toho, co má appka načteno z databáze.
-    // Týž popisek nese fragment 22-data.html i zásuvka v Settings.
-    return '<span class="lbl">In the data</span>' +
-      '<div class="list tight mt1">' +
-      radekHodnoty('Proposals', String(d.nabidky.length)) +
-      radekHodnoty('Inbox', String(d.zapisy.length)) +
-      radekHodnoty('Promises', String(d.sliby.length)) +
-      '</div>';
+    var hlava = '<span class="lbl">In the data</span>';
+    if (!vseKolekce()) {
+      return hlava + prazdno('Nothing is loaded yet',
+        'Add a job or a client, or load a backup below. The tree then ' +
+        'shows all sixteen collections and what is in them.', 'data');
+    }
+    var prvni = true;
+    var vetve = KOLEKCE.map(function (sk) {
+      var deti = sk[1].map(function (k) {
+        return '<li role="treeitem" aria-selected="false" tabindex="-1">' +
+          '<span class="q-strom-radek"><i class="tec"></i>' +
+          '<span>' + esc(k[1]) + '</span>' +
+          '<span class="pocet tab">' + pocetKolekce(k[0]) + '</span></span></li>';
+      }).join('');
+      // Krok Tabu vede do stromu jednou, na první větev; uvnitř se chodí
+      // šipkami. Je to pravidlo WAI ARIA treeview a drží ho soucastky.js,
+      // tady se jen nesmí rozdat víc nul najednou.
+      var krok = prvni ? '0' : '-1';
+      prvni = false;
+      return '<li role="treeitem" aria-expanded="false" aria-selected="false" ' +
+        'tabindex="' + krok + '">' +
+        '<span class="q-strom-radek">' + SIPKA_STROMU +
+        '<span>' + esc(sk[0]) + '</span>' +
+        '<span class="pocet tab">' + soucetSkupiny(sk) + '</span></span>' +
+        '<ul role="group" hidden>' + deti + '</ul></li>';
+    }).join('');
+    return hlava +
+      '<ul class="q-strom mt1" data-strom role="tree" ' +
+      'aria-label="What the app has loaded">' + vetve + '</ul>';
+  }
+
+  /* ============================================================
+     TABULKA KOLEKCÍ. q-tabulka-razeni a q-strankovani, vlna 16,
+     položka 4 auditu.
+
+     PROČ VEDLE STROMU A NE MÍSTO NĚJ. Strom v boku odpovídá na otázku
+     JAK JE TO USPOŘÁDANÉ, tedy tři skupiny a co do nich patří. Tabulka
+     v ČELE odpovídá na jinou otázku, KTERÁ KOLEKCE JE NEJVĚTŠÍ, a na tu
+     strom odpovědět neumí: má pevné pořadí podle významu, ne podle čísel.
+     Řadí se proto podle jména i podle počtu, obojí oběma směry.
+
+     ŠEST ŘÁDKŮ NA STRANU. Šestnáct kolekcí je na 402 přes tři sta bodů
+     tabulky uprostřed obrazovky, na které se jinak jenom zálohuje;
+     šestka drží blok pod dvě stě body a dělá tři strany, tedy tolik,
+     kolik se vejde do stránkovací lišty bez výpustky.
+
+     STAV DRŽÍ ZNAČKA, NE PROMĚNNÁ MODULU. kresliData() běží při každé
+     změně dat a modul obsluhuje dvě obrazovky naráz (Data i zásuvku
+     v Settings), takže by proměnná v modulu přenášela řazení z jedné
+     na druhou. Na prvku je stav tam, kde je i tabulka. ============ */
+  var KOL_NA_STRANU = 6;
+
+  function kolekceRadky() {
+    var out = [];
+    KOLEKCE.forEach(function (sk) {
+      sk[1].forEach(function (k) {
+        out.push({ jm: k[1], skupina: sk[0], pocet: pocetKolekce(k[0]) });
+      });
+    });
+    return out;
+  }
+
+  function kodStrany(strana, stran) {
+    var ven = '<button class="q-strana" type="button" data-strana="' +
+      (strana - 1) + '"' + (strana <= 1 ? ' disabled' : '') +
+      ' aria-label="Previous page">&lsaquo;</button>';
+    for (var i = 1; i <= stran; i++) {
+      ven += '<button class="q-strana" type="button" data-strana="' + i + '"' +
+        (i === strana ? ' aria-current="page"' : '') +
+        ' aria-label="Page ' + i + '">' + i + '</button>';
+    }
+    return ven + '<button class="q-strana" type="button" data-strana="' +
+      (strana + 1) + '"' + (strana >= stran ? ' disabled' : '') +
+      ' aria-label="Next page">&rsaquo;</button>';
+  }
+
+  function hlavaRazeni(klic, nazev, radit, smer) {
+    var je = radit === klic;
+    var stav = je ? (smer === 'desc' ? 'descending' : 'ascending') : '';
+    return '<button type="button" class="q-tabulka-razeni" data-radit="' + klic + '"' +
+      (stav ? ' aria-sort="' + stav + '"' : '') +
+      ' aria-label="' + esc(nazev) + ', ' + (je ? 'sorted ' + stav : 'not sorted') + '">' +
+      esc(nazev) + '<span class="sip" aria-hidden="true">&uarr;</span></button>';
+  }
+
+  function kolekceTabulka(el) {
+    var host = p(el, 'kolekce');
+    if (!host) return;
+    // Prázdná databáze tabulku nedostane vůbec: šestnáct nul pod sebou
+    // je nábytek a prázdný stav už stojí o kus výš v ČELE.
+    var neco = vseKolekce() > 0;
+    host.hidden = !neco;
+    if (!neco) return;
+
+    var radit = host.dataset.radit || 'jmeno';
+    var smer = host.dataset.smer || 'asc';
+    var radky = kolekceRadky();
+    radky.sort(function (a, b) {
+      var r = (radit === 'pocet')
+        ? (a.pocet - b.pocet) || a.jm.localeCompare(b.jm)
+        : a.jm.localeCompare(b.jm);
+      return smer === 'desc' ? -r : r;
+    });
+
+    var stran = Math.max(1, Math.ceil(radky.length / KOL_NA_STRANU));
+    var strana = Math.min(Math.max(1, Number(host.dataset.strana) || 1), stran);
+    host.dataset.strana = String(strana);
+    var od = (strana - 1) * KOL_NA_STRANU;
+    var videt = radky.slice(od, od + KOL_NA_STRANU);
+
+    var telo = videt.map(function (x) {
+      return '<tr><td>' + esc(x.jm) + '</td>' +
+        '<td class="cislo tab">' + x.pocet + '</td>' +
+        '<td class="muted">' + esc(x.skupina) + '</td></tr>';
+    }).join('');
+
+    // slozeni() se volá se slotem, ne s proměnnou: psane_sloty()
+    // v build.py hledá doslovný tvar slozeni(p(el, 'klic'), a podle něj
+    // z appky vypíchne statický opis. Kdyby tu stála proměnná, dostala
+    // by ostrá appka do desky ukázkovou tabulku.
+    slozeni(p(el, 'kolekce'),
+      '<span class="lbl">Collections</span>' +
+      '<table class="q-tabulka najeti mt1">' +
+      '<thead><tr>' +
+      '<th>' + hlavaRazeni('jmeno', 'Collection', radit, smer) + '</th>' +
+      '<th class="cislo">' + hlavaRazeni('pocet', 'Rows', radit, smer) + '</th>' +
+      '<th>Group</th>' +
+      '</tr></thead><tbody>' + telo + '</tbody></table>' +
+      '<div class="tb-spodek">' +
+      '<span class="tb-souhrn lbl" role="status">Showing ' + (od + 1) + ' to ' +
+      (od + videt.length) + ' of ' + radky.length + '</span>' +
+      '<div class="q-strankovani">' + kodStrany(strana, stran) + '</div>' +
+      '</div>');
   }
 
   /** Uložení do souboru. Jméno nese dnešek, protože záloh je za rok
@@ -2144,9 +2334,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                 'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
-    // Nula je poctivé číslo stejně jako v ČELE (viz komentář u prazdny
-    // výš): i na čerstvé instalaci ukazuje sloupec tři nuly, ne prázdno.
+    // Bok In the data je od vlny 16 strom všech šestnácti kolekcí,
+    // ne tři čísla; prázdný přístroj v něm dostane větu, ne nuly.
     slozeni(p(el, 'zbytekDb'), zbytekDb());
+    // Tabulka kolekcí v ČELE. Značku má jen 22-data.html, zásuvka
+    // v Settings ne: tam by pod třemi čísly a zálohou byla třetí
+    // podoba týchž dat. Bez značky se funkce tiše vrátí.
+    kolekceTabulka(el);
 
     // Import z Fakturoidu dělá modul Peníze. Když v sestavení není,
     // řádek se neukazuje: nabídnout úkon, který nikam nevede, je horší
@@ -2355,6 +2549,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
 
       el.addEventListener('click', function (e) {
+        // Řazení a stránkování tabulky kolekcí. Stojí PŘED data-akce,
+        // protože ani řadicí hlavička, ani stránka žádné data-akce
+        // nenesou: jsou to ovladače jedné tabulky, ne úkony obrazovky,
+        // a kdyby je nesly, spadly by do rozcestníku úkonů pod tím.
+        var host = p(el, 'kolekce');
+        if (host) {
+          var radit = e.target.closest ? e.target.closest('.q-tabulka-razeni') : null;
+          if (radit && host.contains(radit)) {
+            var klic = radit.dataset.radit;
+            if (host.dataset.radit === klic) {
+              host.dataset.smer = host.dataset.smer === 'asc' ? 'desc' : 'asc';
+            } else {
+              host.dataset.radit = klic;
+              host.dataset.smer = 'asc';
+            }
+            // Řazení začíná od první strany. Zůstat na třetí straně nad
+            // jinak seřazeným seznamem znamená dívat se jinam, než kam
+            // se člověk díval před ťuknutím.
+            host.dataset.strana = '1';
+            kolekceTabulka(el);
+            Z.cvak('tik');
+            return;
+          }
+          var strana = e.target.closest ? e.target.closest('.q-strana') : null;
+          if (strana && host.contains(strana) && strana.dataset.strana) {
+            host.dataset.strana = strana.dataset.strana;
+            kolekceTabulka(el);
+            Z.cvak('tik');
+            return;
+          }
+        }
+
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;

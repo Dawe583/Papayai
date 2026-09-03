@@ -177,6 +177,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { trida: '', text: velke(lhuta(x)) };
   }
 
+  /* ============================================================
+     PŘEJEZD S VIDITELNÝMI ÚKONY (.q-svih, vzorník 101)
+
+     Přejezd prstem po řádku tu byl od 2. září, ale byl NEVIDITELNÝ:
+     P.prejezd v pohyb.js posune řádek doprava a pod ním se odkryje
+     nápis z data-popis-prava. Kdo to gesto neznal, nedozvěděl se o něm,
+     a na stole a z klávesnice nebylo dostupné vůbec.
+
+     Rodina .q-svih ležela na to hotová v knihovna.css:4326 a nebyla ani
+     na jedné obrazovce. Obal řádku odkryje dva OPRAVDOVÉ ovladače vpravo
+     (64 bodů každý, dohromady 128, tedy přesně o co rodina řádek
+     posouvá), takže se úkon dá provést i myší a i tabulátorem.
+
+     DVĚ CHOVÁNÍ VEDLE SEBE A NEPEROU SE. Rodina obsluhuje tah DOLEVA
+     (soucastky.js svih(): dx = Math.min(0, ...), takže tah doprava
+     nechá nulu), P.prejezd obsluhuje tah DOPRAVA (funkce leva tady
+     zadaná není, takže se levý tah odmítne dřív, než se čehokoli
+     dotkne). Jedno gesto tedy odkrývá úkony, druhé rovnou slibuje,
+     a ani jedno o tom druhém nemusí vědět.
+
+     OBAL DOSTANOU JEN ŘÁDKY, KTERÉ ÚKON MAJÍ, tedy ty bez slibu. Na
+     slíbené povinnosti není co dělat: slib se nemaže (mazání slibu
+     v appce není a zavádět ho gestem, které se dá udělat omylem, by
+     bylo to nejhorší místo, kde začít), takže by se odkryly dva
+     ovladače, z nichž jeden nic nedělá. Je to táž podmínka, podle které
+     se už dneska sází data-popis-prava.
+
+     DRUHÝ ÚKON NENÍ Open, A JE TO ZÁMĚR. Na řádek se ťuká a plachta se
+     otevře, takže tlačítko Open by bylo totéž podruhé. Pending vede
+     jinam: na sliby, tedy tam, kam plachta ukazuje druhým tlačítkem.
+     ============================================================ */
+  function svihObal(vnitrek) {
+    return '<div class="q-svih" data-svih>' +
+      '<span class="q-svih-akce">' +
+      '<button class="uspech" type="button" data-akce="slib">Promise</button>' +
+      '<button class="tichy" type="button" data-akce="naSliby">Pending</button>' +
+      '</span>' + vnitrek + '</div>';
+  }
+
   /** Daleká povinnost je JEDEN ŘÁDEK, ne čtyři, a je to škrt textu, ne
       úspora místa. Data k ní znějí "Zatím nic, je to daleko. Neprodávej
       naléhavost, která není", takže tři potlačené pruhy pod jménem říkají
@@ -184,12 +223,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Změřeno na 402 bodech: řádek spadl ze 117 bodů na 44. */
   function radekDaleke(x) {
     var st = stitekBlizkosti(x);
-    return '<button class="q-polozka klik dalek dim"' +
-      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
+    var slib = slibKPovinnosti(x);
+    // data-id nese datum povinnosti, tedy touž hodnotu jako data-kdy:
+    // je to klíč pro přejezd prstem (P.prejezd hledá .q-polozka[data-id])
+    // a do 16. vlny ho daleký řádek neměl, takže se na něm gesto
+    // nechytilo vůbec. Termínovník jiné id nemá, datum je mezi řádky
+    // jedinečné.
+    var kod = '<button class="q-polozka klik dalek dim' +
+      (slib ? '' : ' q-svih-obsah') + '"' +
+      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '"' +
+      ' data-id="' + esc(x.kdy) + '"' +
+      (slib ? '' : ' data-popis-prava="Remind"') + '>' +
       '<span class="telo"><span class="nazev">' + esc(x.co) + '</span></span>' +
       '<span class="akce"><span class="q-chip mala prijel' +
       (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
       '</button>';
+    return slib ? kod : svihObal(kod);
   }
 
   /** Stav povinnosti je datový klíč z terminovnik() v data.js a zní
@@ -231,7 +280,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // povinnosti znamená slíbit ji, tedy jediná cesta, jak se dostane
     // do notifikací (viz souhrn(), pole slibeno). Už slíbená povinnost
     // nápis nemá, takže se na ní přejezd vůbec nechytí.
-    return '<button class="q-polozka klik' + (daleko ? ' dalek dim' : '') + '"' +
+    var kod = '<button class="q-polozka klik' + (daleko ? ' dalek dim' : '') +
+      (slib ? '' : ' q-svih-obsah') + '"' +
       ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '"' +
       ' data-id="' + esc(x.kdy) + '"' +
       (slib ? '' : ' data-popis-prava="Promise"') + '>' +
@@ -272,6 +322,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="q-chip mala prijel' +
       (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
       '</button>';
+    // Obal jen tam, kde je co odkrýt: viz oddíl PŘEJEZD S VIDITELNÝMI
+    // ÚKONY výš.
+    return slib ? kod : svihObal(kod);
   }
 
   /** Předěly v seznamu. Do dneška šel seznam jedním chodem bez jediného
@@ -427,14 +480,192 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // nezačala platit a je dost daleko na to, aby to nebylo dneska.
     if (x.dnu > 14) lhuty.push({ nadpis: 'A week before the deadline', dnu: x.dnu - 7 });
 
-    a.vyber('By when', lhuty.map(function (l) {
+    // ČTVRTÁ MOŽNOST JE VLASTNÍ DEN, vlna 16. Tři pevné lhůty pokryjí
+    // většinu případů, ale na povinnost, kterou chci zvednout
+    // osmnáctého, odpověď neexistovala a datum se sem nedalo napsat
+    // vůbec. Volba nemá termín, jen otevře plachtu s voličem
+    // (.q-datum, vzorník 79), takže tenhle výběr o formátu data nic
+    // vědět nemusí.
+    var volby = lhuty.map(function (l) {
       var kdy = D.den(D.posun(D.dnes(), l.dnu));
       return { nadpis: l.nadpis, pod: D.datum(kdy), termin: kdy };
-    }), function (volba) {
+    });
+    volby.push({ nadpis: 'Pick a day', pod: 'Type it or choose it in the calendar', termin: '' });
+
+    a.vyber('By when', volby, function (volba) {
+      if (!volba.termin) { otevriVolicDatumu(x); return; }
       novySlib(textSlibu(x), volba.termin);
       Z.cvak('cedule');
       rekni('Promised, ' + D.zbyva(volba.termin));
     });
+  }
+
+  /* ============================================================
+     VOLIČ DNE (.q-datum + data-datum, vzorník 79)
+
+     Slib z povinnosti měl do vlny 16 jedinou cestu k termínu: tři pevné
+     lhůty ve výběru (za týden, za měsíc, týden před termínem). Na
+     povinnost, kterou chci zvednout osmnáctého, odpověď neexistovala,
+     a vypsat datum rukou tady nešlo vůbec.
+
+     Rodina .q-datum ležela hotová v knihovna.css:4047 a nebyla ani na
+     jedné obrazovce. Je to POLE PLUS KALENDÁŘ, ne jen kalendář: datum
+     se dá napsat rychleji, než naklikat, a kalendář je tu pro kontrolu,
+     ne pro povinnost. Panel, Escape, návrat zaostření a zápis vybraného
+     dne do pole obsluhuje soucastky.js přes značku data-datum, šipky
+     v mřížce data-putovni.
+
+     MŘÍŽKU MUSÍ NAPLNIT OBRAZOVKA A JE TO NÁLEZ, NE ROZHODNUTÍ.
+     soucastky.js mřížku .q-kalendar-mrizka nikdy neplní: skript, který
+     ji ve vzorníku plní, leží uvnitř knihovna.html, tedy v pultu, ne
+     v appce. Značka data-datum tedy sama o sobě otevře PRÁZDNÝ panel.
+     Dokud rodina renderer mřížky nedostane, plní ji ten, kdo ji nasadil.
+     Je to nahlášené brankaři.
+
+     Formát pole je "Sep 4, 2026", tedy tentýž, jaký do něj po výběru
+     dne zapisuje soucastky.js, a tentýž, jaký píše datumRok() o kus
+     výš. Zkratka měsíce, ne číslo: 8/2 a 2/8 znamená každé něco jiného
+     podle toho, kdo se dívá (docs/21-slovnik.md, oddíl Formáty).
+     ============================================================ */
+
+  /** Mřížka jednoho měsíce. Týden začíná pondělkem, tak jako všude
+      jinde v appce (D.pondeli). Dny před dneškem jsou vypnuté: slib
+      s termínem ve včerejšku není slib, je to překlep. */
+  function mrizkaMesice(m, vybrano) {
+    var prvni = new Date(m.getFullYear(), m.getMonth(), 1);
+    // getDay vrací neděli jako nulu, appka počítá týden od pondělí.
+    var posun = (prvni.getDay() + 6) % 7;
+    var dnu = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    var dnesek = D.den(D.dnes());
+    var kod = '';
+    var i;
+    for (i = 0; i < posun; i++) kod += '<span class="q-den mimo" aria-hidden="true"></span>';
+    for (i = 1; i <= dnu; i++) {
+      var d = new Date(m.getFullYear(), m.getMonth(), i);
+      var iso = D.den(d);
+      kod += '<button type="button" class="q-den' +
+        (iso === dnesek ? ' dnes' : '') + '"' +
+        (iso < dnesek ? ' disabled' : '') +
+        (iso === vybrano ? ' aria-selected="true"' : '') +
+        '>' + i + '</button>';
+    }
+    return kod;
+  }
+
+  /** Text pole zpátky na ISO. Vrací prázdno, když se to přečíst nedá:
+      slib s vymyšleným termínem je horší než odmítnutí. */
+  function zTextuDatum(text) {
+    var kus = String(text || '').replace(',', ' ').split(/\s+/).filter(function (x) { return x; });
+    if (kus.length < 3) return '';
+    var mesic = D.MESICE_3.indexOf(kus[0]);
+    if (mesic < 0) return '';
+    var den = Number(kus[1]);
+    var rok = Number(kus[2]);
+    if (!isFinite(den) || !isFinite(rok) || den < 1 || den > 31) return '';
+    var d = new Date(rok, mesic, den);
+    if (d.getMonth() !== mesic || d.getDate() !== den) return '';
+    return D.den(d);
+  }
+
+  function textDatum(iso) {
+    var d = D.zDne(iso);
+    return D.MESICE_3[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  /** Plachta s voličem dne. Termín se předvyplní tím, co dává smysl:
+      dnem povinnosti, když je v budoucnu, jinak dneškem. */
+  function otevriVolicDatumu(x) {
+    var a = A();
+    if (!a) return;
+    var dnesek = D.den(D.dnes());
+    var start = x.kdy > dnesek ? x.kdy : dnesek;
+    var mesic = new Date(D.zDne(start).getFullYear(), D.zDne(start).getMonth(), 1);
+    var vybrano = start;
+
+    var telo = a.plachta('By when',
+      '<div class="txt mt3">' + esc(x.co) + '</div>' +
+      '<div class="q-datum mt3" data-datum>' +
+        '<div class="q-pole" style="flex: 1">' +
+          '<input class="q-pole-vstup" data-pole="datum" value="' + esc(textDatum(start)) +
+          '" aria-label="Promise due date"></div>' +
+        '<button class="q-btn obrys" type="button" aria-haspopup="dialog" aria-expanded="false"' +
+        ' aria-label="Pick a date" data-napoveda="Pick a date from the calendar">' +
+          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
+          '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>' +
+        '<div class="q-datum-plocha" role="dialog" aria-label="Pick a date" hidden>' +
+          '<div class="q-kalendar" data-kalendar>' +
+            '<div class="q-kalendar-hlava">' +
+              '<button class="q-btn holy mala" type="button" aria-label="Previous month" data-kalendar-krok="-1">\u2039</button>' +
+              '<span class="mesic"></span>' +
+              '<button class="q-btn holy mala" type="button" aria-label="Next month" data-kalendar-krok="1">\u203a</button>' +
+            '</div>' +
+            '<div class="q-kalendar-tyden"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>' +
+            '<div class="q-kalendar-mrizka" data-putovni="obe" data-putovni-prvek=".q-den"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="q-pole-napoveda mt1" data-pole-chyba hidden>Use a date like Sep 4, 2026.</div>' +
+      '<div class="center mt4"><button class="pill solid" data-potvrd>Promise</button></div>');
+    if (!telo) return;
+
+    var vstup = telo.querySelector('[data-pole="datum"]');
+    var mrizka = telo.querySelector('.q-kalendar-mrizka');
+    var nadpis = telo.querySelector('.q-kalendar-hlava .mesic');
+    var chyba = telo.querySelector('[data-pole-chyba]');
+
+    /* Nadpis nese CELÉ jméno měsíce a rok, protože z něj soucastky.js
+       čte měsíc při výběru dne (bere první slovo a překládá si ho přes
+       vlastní tabulku celých jmen). Kratší zápis by mu tam rozbil
+       zápis do pole. */
+    function prekresli() {
+      if (nadpis) nadpis.textContent = D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear();
+      if (!mrizka) return;
+      mrizka.innerHTML = mrizkaMesice(mesic, vybrano);
+      // Nové buňky nemají krok Tabu rozdělený, nářadí to srovná.
+      var S = window.Etalon.soucastky;
+      if (S && S.srovnejSkupiny) S.srovnejSkupiny(mrizka);
+    }
+
+    telo.addEventListener('click', function (e) {
+      var krok = e.target.closest ? e.target.closest('[data-kalendar-krok]') : null;
+      if (krok) {
+        mesic = new Date(mesic.getFullYear(), mesic.getMonth() + Number(krok.dataset.kalendarKrok), 1);
+        prekresli();
+        return;
+      }
+      var den = e.target.closest ? e.target.closest('.q-den') : null;
+      if (den && !den.disabled && mrizka && mrizka.contains(den)) {
+        // Pole zapisuje soucastky.js, tady se drží jen vybraný den, aby
+        // ho přepnutí měsíce a zpětné otevření panelu neztratilo.
+        vybrano = D.den(new Date(mesic.getFullYear(), mesic.getMonth(), Number(den.textContent)));
+        prekresli();
+      }
+    });
+
+    var potvrd = telo.querySelector('[data-potvrd]');
+    if (potvrd) potvrd.addEventListener('click', function () {
+      var iso = zTextuDatum(vstup ? vstup.value : '');
+      // Chyba stojí vedle pole, větou a v činném rodě, ne v alertu.
+      if (!iso || iso < D.den(D.dnes())) {
+        if (chyba) {
+          chyba.hidden = false;
+          chyba.textContent = !iso
+            ? 'Use a date like ' + textDatum(D.den(D.dnes())) + '.'
+            : 'Pick a day that has not passed yet.';
+        }
+        if (vstup) { vstup.setAttribute('aria-invalid', 'true'); vstup.focus(); }
+        // Pohyb je volitelná vrstva sestavení, náhrada v hlavičce ho
+        // nezná; bez něj se prostě jen ukáže věta u pole.
+        if (typeof P.zamitni === 'function') P.zamitni(potvrd);
+        return;
+      }
+      a.zavriPlochu();
+      novySlib(textSlibu(x), iso);
+      Z.cvak('cedule');
+      rekni('Promised, ' + D.zbyva(iso));
+    });
+
+    prekresli();
   }
 
   // ============================================================
@@ -447,6 +678,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
+        // ÚKONY ODKRYTÉ SVIHEM MAJÍ PŘEDNOST PŘED ŘÁDKEM, vlna 16.
+        // Leží pod ním, takže ťuknutí do nich nesmí zároveň otevřít
+        // plachtu; closest je najde první a otevri se pak nevolá.
+        var u = e.target.closest('[data-akce="slib"], [data-akce="naSliby"]');
+        if (u) {
+          var obal = u.closest('.q-svih');
+          var radek = obal ? obal.querySelector('.q-polozka[data-kdy]') : null;
+          var y = radek
+            ? D.terminovnik().filter(function (z) { return z.kdy === radek.dataset.kdy; })[0]
+            : null;
+          if (u.dataset.akce === 'slib') {
+            if (y) zeptejSeNaLhutu(y);
+          } else {
+            var a = A();
+            Z.cvak('guma');
+            if (a) a.jdi('sliby');
+          }
+          return;
+        }
         var r = e.target.closest('[data-akce="otevri"]');
         if (r) otevri(r.dataset.kdy);
       });

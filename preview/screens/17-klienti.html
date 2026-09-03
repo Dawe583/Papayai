@@ -319,6 +319,23 @@
      v liště na hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
      nic, smršťování zůstává, jaké bylo, a tohle pravidlo stojí přesně nula
      bodů. Tentýž kus má ponk zakázek, protože řeší totéž. */
+  /* MÍSTNÍ NABÍDKA NAD KARTOU (q-kontext, knihovna.css:4038). Nabídku
+     staví soucastky.js absolutně k ukazovátku, takže karta potřebuje
+     vlastní souřadnou soustavu. Vzorníková .q-kontext-oblast se sem
+     nesází: nese čárkovaný lem a odsazení 20 na 12, tedy rám ukázky.
+     Karta jinak zůstává, jaká byla. */
+  .s-klienti .karta[data-kontext] { position: relative; }
+
+  /* JISKRA VEDLE ČÍSLA (q-jiskra-radek, knihovna.css:4286). Čára je
+     120 na 18 bodů z rodiny; v dlaždici .stat stojí pod číslem a nad
+     popiskem, takže si bere jen svou výšku a sloupec neroztahuje.
+     Na 402 se do poloviny karty (cca 170 bodů) vejde celá. */
+  .s-klienti .stat .q-jiskra-radek { margin-top: 2px; max-width: 100%; }
+
+  /* ŘADA FILTRŮ. Rodina se láme sama (flex-wrap), pata pod ní drží
+     Clear all a větu o počtu na jedné účaří. */
+  .s-klienti [data-p="clFiltryPata"] { gap: var(--s2); }
+
   .s-klienti .roste2 { flex-grow: 2; }
   .s-klienti .roste1 { flex-grow: 1; }
 
@@ -435,19 +452,86 @@
 
       <div class="rule bleed mt3"></div>
 
+      <!-- FILTR KARTOTÉKY JAKO ŠTÍTKY (q-filtry, knihovna.css:4105,
+           vzorník sekce 83). Krabice se řadí podle chladu, takže se dá
+           projet očima shora dolů; co v ní nejde, je vytáhnout jednu
+           otázku. Tři štítky jsou tři otázky, na které se v kartotéce
+           odpovídá nejčastěji: kdo chladne, kdo dluží a u koho běží
+           péče. Zapnuté se SČÍTAJÍ (kdo chladne NEBO dluží), protože
+           průnik dvou stavů je v pěti kartách skoro vždycky prázdný.
+
+           ŠTÍTEK NESE POČET, takže i vypnutý odpovídá. Zapnutý má tečku
+           a akcent, tedy stav se nepozná jenom barvou. Kreslí ho
+           O.klienti v moduly/40-obchod.js z živých karet: štítek, za
+           kterým nikdo nestojí, se nesází, a když by zbyl jediný, blok
+           se schová celý. Statický výpis je návrhová pravda pro
+           galerii, v appce ho přepíše modul. -->
+      <div class="mt3" data-p="clFiltry">
+        <div class="q-filtry" data-p="clFiltryRada" data-putovni="vodorovne"
+             data-putovni-prvek=".q-chip.klik" aria-label="Filter the card box">
+          <button class="q-chip klik" type="button" data-akce="stav" data-stav="chladne"
+                  aria-pressed="false">Cooling 2</button>
+          <button class="q-chip klik akcent" type="button" data-akce="stav" data-stav="dluzi"
+                  aria-pressed="true"><i class="tecka"></i>Overdue 1</button>
+          <button class="q-chip klik" type="button" data-akce="stav" data-stav="pece"
+                  aria-pressed="false">In care 1</button>
+        </div>
+        <div class="hstack mt2" data-p="clFiltryPata">
+          <button class="q-btn holy mala" type="button" data-akce="stavVse">Clear all</button>
+          <span class="txt dim" role="status" data-p="clFiltryStav">1 filter on.</span>
+        </div>
+      </div>
+
       <div class="mt1 roste2" data-p="seznam">
 
+        <!-- VIZITKA POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník
+             sekce 32 a 33; přepis @radix-ui/react-hover-card 1.1.23,
+             chování v preview/soucastky.js pod značkou data-karta).
+             Tři údaje o klientovi se do dneška daly zjistit jedině
+             rozbalením celé karty, tedy jedním ťuknutím a osmi bloky
+             obsahu. Vizitka je vrátí najetím a bez ztráty místa
+             v krabici; obsah si bere klonem šablony pod kartou, takže
+             se píše jednou.
+
+             MÍSTNÍ NABÍDKA NA KARTĚ (q-kontext, knihovna.css:4038,
+             vzorník 77; @radix-ui/react-context-menu 2.2.17, značka
+             data-kontext). Pravé tlačítko na stole a dlouhý stisk na
+             telefonu byly na kartě do dneška hluché. Tři úkony v ní
+             jsou tytéž, co má rozbalená karta v patě, jen bez
+             rozbalování: slib, nová zakázka pro tohohle klienta
+             a smazání karty. -->
         <div class="q-karta karta pece otevrena" data-akce="rozbal" data-id="k4"
-             aria-expanded="true">
+             aria-expanded="true" data-kontext>
           <div class="q-karta-hlava">
             <span class="q-osoba">
               <span class="q-avatar">KD</span>
               <span class="telo">
-                <span class="jmeno">Client D</span>
+                <span class="jmeno"><button class="q-vizitka-spoust" type="button"
+                        data-karta="#vizitka-k4">Client D</button></span>
                 <span class="popis">Referral, Kuřim</span>
               </span>
             </span>
             <span class="q-chip mala pozor">180 days ago</span>
+          </div>
+          <div class="q-vizitka" id="vizitka-k4" hidden>
+            <span class="q-osoba">
+              <span class="q-avatar mala">KD</span>
+              <span class="telo"><span class="jmeno">Client D</span>
+                <span class="popis">Referral, Kuřim</span></span>
+            </span>
+            <div class="telo">120,000 Kč paid over 3 jobs. Last contact 180 days ago,
+              1 invoice overdue.</div>
+            <div class="pata">Next step · Nothing pending. Call before it cools.</div>
+          </div>
+          <div class="q-nabidka q-kontext" role="menu" aria-label="Client D actions"
+               data-putovni="svisle" data-putovni-prvek=".q-nabidka-polozka" hidden>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-akce="mistniSlib" data-id="k4">Promise something</button>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-akce="mistniNova" data-id="k4">New job for this client</button>
+            <hr class="q-delitko">
+            <button class="q-nabidka-polozka pozor" type="button" role="menuitem"
+                    data-akce="mistniSmaz" data-id="k4">Delete card</button>
           </div>
           <div class="q-pruh vztah" role="img"
                aria-label="Relationship warmth, last contact 180 days ago, limit 30 days">
@@ -456,9 +540,24 @@
 
           <div class="q-karta-telo">
 
+            <!-- JISKRA POD ČÍSLEM (q-jiskra-radek, knihovna.css:4286,
+                 vzorník 97). Utraceno je součet za celou dobu vztahu
+                 a sám o sobě neřekne, jestli klient přibývá, nebo
+                 utichl. Čára je dvanáct měsíců zaplacených faktur
+                 narůstajících do dnešní částky, tedy tvar téhož čísla
+                 v čase; osu ani popisky nemá schválně, je to trend,
+                 ne graf. Kreslí ji modul z plateb klienta a když
+                 zaplacené faktury nejsou aspoň dvě, nekreslí nic:
+                 čára ze dvou stejných bodů tvrdí, že se nestalo nic,
+                 a to není totéž jako neznámo. -->
             <div class="stats divided">
               <div class="stat">
                 <div class="n tab">120,000</div>
+                <svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img"
+                     aria-label="Paid over the last 12 months, rising">
+                  <path d="M2 16 L12 16 L23 13 L33 13 L44 13 L54 9 L65 9 L75 9 L86 6 L96 6 L107 3 L118 3" />
+                  <circle cx="118" cy="3" r="2.5" />
+                </svg>
                 <span class="lbl">Spent</span>
               </div>
               <div class="stat">
@@ -661,14 +760,23 @@
              se šipkami je ovladač bez obsahu. -->
         <section class="q-kolotoc" data-kolotoc data-putovni="vodorovne"
                  data-putovni-prvek=".q-kolotoc-kus">
-          <header class="q-kolotoc-hlava">
+          <header class="q-kolotoc-hlava" data-napovedy>
             <h3>Care</h3>
+            <!-- BUBLINA U ŠIPKY (q-bublina, knihovna.css:2093, vzorník
+                 108; přepis @radix-ui/react-tooltip 1.2.16, chování
+                 v soucastky.js pod značkou data-napoveda, zpoždění
+                 sdílí celá hlavička přes data-napovedy). Šipka je
+                 jediné tlačítko na téhle obrazovce, které nemá text,
+                 a do dneška u něj nestála ani jedna bublina: jméno
+                 znal jen odečítač. Bublina je přístupnost, ne ozdoba. -->
             <button class="q-kolotoc-sipka q-btn obrys" type="button"
-                    data-smer="-1" aria-label="Previous client">
+                    data-smer="-1" aria-label="Previous client"
+                    data-napoveda="Previous client in care">
               <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
             <button class="q-kolotoc-sipka q-btn obrys" type="button"
-                    data-smer="1" aria-label="Next client">
+                    data-smer="1" aria-label="Next client"
+                    data-napoveda="Next client in care">
               <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </header>

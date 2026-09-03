@@ -4,6 +4,8 @@
 // fáze a termíny zakázek (db.zakazky), lhůty faktur (db.platby),
 // sliby (db.sliby) a nálezy Radaru (window.Etalon.zvenku). Všechno
 // počítá D.udalosti() a D.udalostiVse() v data.js, tady se jen kreslí.
+// Od vlny 16 k tomu přibývají deadliny úkolů a konce smluv: skládá je
+// kalendarPlus na konci souboru a spojuje vseUdalosti() níž (mezera M13).
 //
 // Mřížka měsíce, seznam dne pod mřížkou, export .ics přes Blob
 // (táž cesta jako záloha v 50-system.js) a tři boky na desce.
@@ -83,9 +85,12 @@ var DRUH = {
   'zakazka': 'Job phase',
   'faktura': 'Invoice due',
   'slib': 'Promise',
-  'nalez': 'Radar finding'
+  'nalez': 'Radar finding',
+  'ukol': 'Task deadline',
+  'smlouva': 'Contract ends',
+  'moje': 'My own deadline'
 };
-var PORADI = ['zakazka', 'faktura', 'slib', 'nalez'];
+var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'ukol', 'smlouva', 'moje'];
 
 // Krátký význam tečky pro legendu. Jediné místo s větou o značení,
 // aby se mřížka a legenda nerozešly.
@@ -93,7 +98,10 @@ var VYZNAM = {
   'zakazka': 'deadline of a job',
   'faktura': 'payment due on an invoice',
   'slib': 'day a promise is due',
-  'nalez': 'closes of a Radar finding'
+  'nalez': 'closes of a Radar finding',
+  'ukol': 'day a task is due',
+  'smlouva': 'day a contract runs out',
+  'moje': 'my own tax or insurance date'
 };
 
 // Stav modulu: zobrazovaný měsíc (první den jako Datum) a rozbalený
@@ -109,6 +117,51 @@ function prvniMesic(d) {
 function posunMesic(kolik) {
   if (!mesic) mesic = prvniMesic(D.dnes());
   mesic = new Date(mesic.getFullYear(), mesic.getMonth() + kolik, 1);
+}
+
+/* ============================================================
+   VŠECHNY UDÁLOSTI, VČETNĚ ÚKOLŮ A SMLUV (mezera M13)
+
+   D.udalosti() a D.udalostiVse() znají čtyři zdroje: zakázky, faktury,
+   sliby a nálezy Radaru. Deadline úkolu a konec smlouvy mezi nimi
+   nejsou, přitom obojí v datech leží (db.ukoly, db.smlouvy) a obojí má
+   den, kvůli kterému se kalendář otevírá. Skládá je kalendarPlus na
+   konci tohohle souboru, jenže do vlny 16 ho nevolal nikdo: bylo to
+   napsané a odpojené, tedy mrtvý kód.
+
+   Tyhle dvě funkce jsou to napojení a jediné, co dělají, je spojení
+   dvou seznamů. Tvar události je týž závazný tvar jako v data.js
+   (den, druh, nadpis, pod, kam, id), takže mřížka, seznam dne, boky
+   i vývoz .ics kreslí nové druhy bez jediné další změny; přibyly jen
+   dva klíče v DRUH, VYZNAM a PORADI výš a dva tvary tečky ve stylu
+   obrazovky.
+
+   ŘADÍ SE PODLE DNE, PROTOŽE SE SLÉVAJÍ DVA UŽ SEŘAZENÉ SEZNAMY.
+   Řetězec YYYY-MM-DD se dá porovnávat přímo, stejně jako to dělá
+   sesberUdalosti() v data.js.
+
+   Nový zápis odsud nevede žádný: obojí je jen čtení z D.db.
+   ============================================================ */
+function vseUdalosti() {
+  var plus = window.Etalon.kalendarPlus;
+  var ven = (D.udalostiVse() || []).slice();
+  if (plus && typeof plus.vse === 'function') ven = ven.concat(plus.vse());
+  // VLASTNÍ DAŇOVÉ A POJISTNÉ TERMÍNY, vlna 16. Datová vrstva je vrací
+  // hotové v mojeTerminy(dnu) a už ve tvaru události, tedy den, druh,
+  // nadpis, pod, kam a id. Nepočítají se tady: zálohy, přiznání a lhůty
+  // patří do jednoho místa a to místo je data.js, ne kalendář.
+  // Rok dopředu je táž mez, jakou má výhled a termínovník.
+  if (typeof D.mojeTerminy === 'function') ven = ven.concat(D.mojeTerminy(365));
+  return ven.sort(function (a, b) {
+    return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+  });
+}
+
+function udalostiMesice(m) {
+  var m0 = m || prvniMesic(D.dnes());
+  return vseUdalosti().filter(function (u) {
+    return D.stejnyMesic(D.zDne(u.den), m0);
+  });
 }
 
 // ============================================================
@@ -396,7 +449,7 @@ function bokPrazdno(veta) {
     tedy odpověď na otázku "co mě čeká dřív než cokoliv jiného". */
 function bokPripravy() {
   var hranice = D.den(D.dnes());
-  var dalsi = D.udalostiVse().filter(function (u) {
+  var dalsi = vseUdalosti().filter(function (u) {
     return u.den >= hranice;
   }).slice(0, 5);
   if (!dalsi.length) return bokPrazdno('Nothing planned ahead.');
@@ -417,7 +470,7 @@ function bokTydne() {
   var hranice = D.den(od);
   var pocty = {};
   var celkem = 0;
-  D.udalostiVse().forEach(function (u) {
+  vseUdalosti().forEach(function (u) {
     if (u.den < hranice || u.den > doDne) return;
     pocty[u.druh] = (pocty[u.druh] || 0) + 1;
     celkem++;
@@ -560,7 +613,7 @@ function stahni(text, jmeno, mime) {
 }
 
 function stahniIcs() {
-  var u = D.udalosti(mesic || prvniMesic(D.dnes()));
+  var u = udalostiMesice(mesic);
   if (!u.length) { rekni('Nothing to export this month'); return; }
   var radky = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Papayai//EN'];
   u.forEach(function (x) { radky = radky.concat(vevent(x)); });
@@ -674,7 +727,7 @@ O.kalendar = {
     pis(el, 'mesic', D.MESICE[mesic.getMonth()]);
     pis(el, 'rok', String(mesic.getFullYear()));
 
-    var u = D.udalosti(mesic);
+    var u = udalostiMesice(mesic);
 
     // Prázdný měsíc není prázdná mřížka: kresba a věta řeknou víc než
     // padesát tlumených čísel.

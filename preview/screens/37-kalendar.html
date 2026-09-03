@@ -303,6 +303,33 @@
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
+  /* DVA NOVÉ DRUHY, VLNA 16 (mezera M13). Deadline úkolu a konec
+     smlouvy chodí od téhle vlny do mřížky spolu se čtyřmi původními
+     druhy (vseUdalosti v 65-kalendar.js). Kalendář nerozlišuje druhy
+     BARVOU, ale TVAREM, protože barvu nerozezná každý a doktrína má
+     jeden akcent; tvary jsou tedy dva zbylé, které se na pěti bodech
+     ještě dají rozeznat: ležatá čárka a svislá.
+     Rozměr zůstává 5 na 5 bodů jako u ostatních teček, mění se jen
+     ta strana, která se sráží, takže řádka teček pod číslem dne má
+     dál stejnou výšku a mřížka se nepřepočítá. */
+  .s-kalendar .kal-tecka.t-ukol { border-radius: 1px; height: 2px; }
+  .s-kalendar .kal-tecka.t-smlouva { border-radius: 1px; width: 2px; }
+  /* SEDMÝ DRUH: MOJE VLASTNÍ LHŮTA (záloha na daň, pojistné, přiznání
+     k DPH). Vrací je D.mojeTerminy() z datové vrstvy, tedy hotové a na
+     jednom místě.
+
+     TROJÚHELNÍK, NE PRSTENEC. Prstenec by se kreslil box-shadow a ten
+     v kůži Surface nemá platnost: pohyb.css má
+     .plochy * { box-shadow: none !important }, takže by značka byla
+     v jedné kůži vidět a ve druhé ne, a obcházet to novým receptem
+     stínu smlouva vlny zakazuje. Ořez je čistý tvar, platí v obou
+     kůžích stejně a na pěti bodech se od kolečka, kroužku, čtverečku
+     i kosočtverce pozná. Rozměr zůstává 5 na 5, takže se řádka teček
+     pod číslem dne nepřepočítá. */
+  .s-kalendar .kal-tecka.t-moje {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
   /* VZORKY LEGENDY MAJÍ TÝŽ TVAR JAKO ZNAMÉNKA V MŘÍŽCE (K.legenda
      z preview/kresba.js kreslí obecný vzorek 12 na 3 body, tedy
      proužek pro čáru grafu). Kalendář nerozlišuje druhy barvou, ale
@@ -573,6 +600,9 @@
           <div class="row"><span class="k"><i class="kal-tecka t-faktura"></i>Invoice due</span><span class="v muted">payment due on an invoice</span></div>
           <div class="row"><span class="k"><i class="kal-tecka t-slib"></i>Promise</span><span class="v muted">day a promise is due</span></div>
           <div class="row"><span class="k"><i class="kal-tecka t-nalez"></i>Radar finding</span><span class="v muted">closes of a Radar finding</span></div>
+          <div class="row"><span class="k"><i class="kal-tecka t-ukol"></i>Task deadline</span><span class="v muted">day a task is due</span></div>
+          <div class="row"><span class="k"><i class="kal-tecka t-smlouva"></i>Contract ends</span><span class="v muted">day a contract runs out</span></div>
+          <div class="row"><span class="k"><i class="kal-tecka t-moje"></i>My own deadline</span><span class="v muted">my own tax or insurance date</span></div>
         </div>
       </div>
 

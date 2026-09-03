@@ -769,7 +769,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           };
         }),
         fakturovano: r.fakturovano
-      }
+      },
+      penize: penizeReportu(r)
+    };
+  }
+
+  /* ============================================================
+     PENÍZE ZA OBDOBÍ. Mezera M22 (mezery-business.md).
+
+     NIC SE TU NEPOČÍTÁ ZNOVU, stejné pravidlo jako u zbytku souboru.
+     Fakturováno za období vrací report(od, do, kdo) polem fakturovano
+     a faktury toho období vrací polem faktury i s dnem zaplacení, takže
+     zaplacené a nezaplacené jsou dva součty nad TÝMIŽ řádky, ne druhý
+     průchod databází. Obrat dá obratRok(), měsíční provozní náklady
+     odtok().
+
+     DVĚ ČÍSLA NEJSOU ZA OBDOBÍ REPORTU a nesou to napsané v poli:
+     obratRok() umí kalendářní rok (od 1. 1. 2025 se limit DPH počítá
+     tak, ne za klouzavých dvanáct měsíců) a odtok().provoz sečte
+     db.naklady bez ohledu na datum i na příznak mesicne. Datová vrstva
+     nic po libovolném období nemá, tak se tvrdí to, co umí.
+
+     ZAPLACENO JE ZAPLACENO KDYKOLI, ne jen v období. Faktura vystavená
+     poslední den měsíce a zaplacená první den dalšího je zaplacená;
+     věta "z faktur tohohle období je zaplaceno tolik" tím zůstává
+     pravdivá a nezávisí na dni, kdy se report otevře. ============ */
+  function penizeReportu(r) {
+    var zaplaceno = 0;
+    (r.faktury || []).forEach(function (f) {
+      if (f.zaplaceno) zaplaceno += Number(f.castka) || 0;
+    });
+    var fakturovano = Number(r.fakturovano) || 0;
+    var o = (typeof D.obratRok === 'function') ? D.obratRok() : null;
+    var od = (typeof D.odtok === 'function') ? D.odtok() : null;
+    return {
+      fakturovano: fakturovano,
+      zaplaceno: zaplaceno,
+      nezaplaceno: Math.max(0, fakturovano - zaplaceno),
+      faktur: (r.faktury || []).length,
+      // Rok a náklady si nesou vlastní období v poli, ne v komentáři:
+      // čtenářem JSONu je stroj a ten komentář nepřečte.
+      obrat: o ? o.obrat : 0,
+      obratRok: o ? o.rok : 0,
+      nakladyMesicne: od ? od.provoz : 0,
+      zaObdobi: ['fakturovano', 'zaplaceno', 'nezaplaceno', 'faktur']
     };
   }
 
@@ -838,6 +881,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     radky = radky.concat(radkyGithubTextu(d));
 
+    var penize = radkyPenez(d);
+    if (penize.length) {
+      radky.push('', 'MONEY');
+      penize.forEach(function (x) { radky.push('  ' + x[0] + ': ' + x[1]); });
+      var veta = vetaPenez(d);
+      if (veta) radky.push('  ' + veta);
+    }
+
     if (d.dokument.faze.length) {
       radky.push('', 'PHASE MOVES');
       d.dokument.faze.forEach(function (f) {
@@ -874,6 +925,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function textReportu(d) {
     return radkyTextu(d).join('\n');
+  }
+
+  /** Peníze jednou, pro všechny formáty (M22). Řádky se vracejí jako
+      dvojice popisek a hodnota, takže z nich papír složí .list, text
+      odsazené řádky a Markdown odrážky, a všechny tři nesou tatáž
+      čísla. Prázdno je prázdné pole: oddíl bez jediného čísla se v
+      žádném formátu nepíše, protože nadpis nad ničím je šum. */
+  function radkyPenez(d) {
+    var m = d.penize;
+    if (!m) return [];
+    var nic = !m.fakturovano && !m.zaplaceno && !m.obrat && !m.nakladyMesicne;
+    if (nic) return [];
+    var ven = [];
+    if (m.fakturovano || m.faktur) {
+      ven.push(['Invoiced', D.cislo(m.fakturovano) + ' Kč']);
+      ven.push(['Paid', D.cislo(m.zaplaceno) + ' Kč']);
+      ven.push(['Unpaid', D.cislo(m.nezaplaceno) + ' Kč']);
+    }
+    if (m.obrat) ven.push(['Turnover ' + m.obratRok, D.cislo(m.obrat) + ' Kč']);
+    if (m.nakladyMesicne) {
+      ven.push(['Costs per month', D.cislo(m.nakladyMesicne) + ' Kč']);
+    }
+    return ven;
+  }
+
+  /** Věta pod čísly. Říká, co je za období reportu a co ne, protože
+      obratRok() umí kalendářní rok a odtok() sečte náklady bez ohledu
+      na datum. Beze slova by čtenář dosadil období reportu i tam. */
+  function vetaPenez(d) {
+    var m = d.penize;
+    if (!m) return '';
+    var casti = [];
+    if (m.fakturovano || m.faktur) {
+      casti.push('Invoiced, paid and unpaid are the invoices issued in ' +
+        'this period');
+    }
+    if (m.obrat) casti.push('turnover is the calendar year ' + m.obratRok);
+    if (m.nakladyMesicne) casti.push('costs are what the app has recorded');
+    if (!casti.length) return '';
+    return casti.join(', ') + '.';
   }
 
   /** Oddíl GitHubu textu: commity po lidech za okno souboru, objem,
@@ -997,6 +1088,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
         ven.push('- ' + snimek + '.');
       }
+    }
+
+    var penizeMd = radkyPenez(d);
+    if (penizeMd.length) {
+      ven.push('', '## Money', '');
+      ven.push('| What | Amount |');
+      ven.push('| --- | ---: |');
+      penizeMd.forEach(function (x) {
+        ven.push('| ' + x[0] + ' | ' + x[1] + ' |');
+      });
+      var vetaMd = vetaPenez(d);
+      if (vetaMd) ven.push('', vetaMd);
     }
 
     if (d.dokument.faze.length) {
@@ -1369,6 +1472,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  /** Peníze na papíru (M22). Řádky jsou tytéž dvojice, jaké čte text
+      do schránky i Markdown, takže se ta tři místa nemohou rozejít
+      o jedinou korunu. Částky nesou .tab, tedy tabulkové číslice
+      z etalonu: pět čísel pod sebou se srovnává na řádu, ne na písmenu. */
+  function htmlPenize(d) {
+    return radkyPenez(d).map(function (x) {
+      return '<div class="row"><span class="k">' + esc(x[0]) + '</span>' +
+        '<span class="v tab">' + esc(x[1]) + '</span></div>';
+    }).join('');
+  }
+
   /** Objem: přidané, ubrané a dny práce. Větu o výchozí větvi nese
       mikropopisek pod seznamem, ten píše kresli(). */
   function htmlObjem(d) {
@@ -1517,6 +1631,83 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slozeni(q(el, 'objemPruhy'), htmlPruhy(d, max));
   }
 
+  /* ============================================================
+     MAPA DOKUMENTU. q-obsah plus data-obsah, vlna 16, položka 7 auditu.
+
+     VYPISUJE JEN TO, CO SE OPRAVDU KRESLÍ. Oddíly dokumentu se schovávají
+     podle dat: bez souboru zvenku odejde Summary, People, Volume
+     i GitHub, bez sloučeného PR odejde Merged PRs, bez faktury a bez
+     obratu Money. Mapa, která by je vypisovala pořád, by slibovala
+     odkazy na prázdno, tedy slepé uličky.
+
+     PRÁZDNÝ STAV je schovaný bok, ne prázdná mapa: nad reportem, ve
+     kterém nic není, se schová ČELO celé a mapa nemá kam ukazovat.
+
+     Sirotek se nekreslí taky. Mapa o jedné položce není mapa, je to
+     nadpis napsaný podruhé. ============================================ */
+  var MAPA_ODDILU = [
+    ['rep-git', 'git', 'Summary'],
+    ['rep-penize', 'penizeBlok', 'Money'],
+    ['rep-lide', 'lideBlok', 'People'],
+    ['rep-pr', 'prBlok', 'Merged PRs'],
+    ['rep-objem', 'objemBlok', 'Volume'],
+    ['rep-github', 'githubBlok', 'GitHub']
+  ];
+
+  /* ODKAZY SE SCHOVÁVAJÍ, NEPŘEPISUJÍ. Značka data-obsah si posluchače
+     navěsí JEDNOU, na odkazy, které pod ní stojí v tu chvíli
+     (soucastky.js, obsah()), a druhé navěšení jí brání vlastní pojistka.
+     Kdyby mapa přepisovala innerHTML, měla by po prvním překreslení nové
+     odkazy bez posluchačů a aria-current by přestalo chodit. Schování
+     atributem to nechá celé na místě a stojí jeden atribut na řádek. */
+  function kresliMapu(el) {
+    var mapa = el.querySelector('[data-obsah]');
+    if (!mapa) return;
+    var videt = 0;
+    MAPA_ODDILU.forEach(function (o) {
+      var odkaz = mapa.querySelector('a[href="#' + o[0] + '"]');
+      var oddil = q(el, o[1]);
+      var je = !!oddil && !oddil.hidden;
+      if (je) videt++;
+      if (odkaz) odkaz.hidden = !je;
+    });
+    // Mapa o jedné položce není mapa, je to nadpis napsaný podruhé.
+    ukaz(el, 'mapaBlok', videt > 1);
+  }
+
+  /** Rolování mapy. obsah() v preview/soucastky.js přepíše aria-current
+      a zavolá preventDefault, ale nikam neroluje: v pultu cíle odkazů
+      nejsou, tak je tam ta půlka chování nedopsaná. Bez tohohle by mapa
+      svítila a nevedla nikam.
+
+      RUČNĚ, NE KOTVOU. Adresu appky drží směrování (app.js, jdi()
+      zapisuje location.hash), takže by kotva odkazu přepsala pohled
+      a nasypala do historie šest kroků zpátky.
+
+      Zavřený oddíl se cestou otevře, jinak by mapa vedla na hlavu bez
+      textu; sbalení GitHubu je jediné na obrazovce, ale pravidlo platí
+      pro každé další. Plynulé rolování se vypíná tam, kde si o to
+      přístroj řekl. */
+  function navazMapu(el) {
+    el.addEventListener('click', function (e) {
+      var odkaz = e.target.closest ? e.target.closest('.q-obsah-odkaz') : null;
+      if (!odkaz || !el.contains(odkaz)) return;
+      e.preventDefault();
+      var id = (odkaz.getAttribute('href') || '').replace('#', '');
+      var oddil = id ? el.querySelector('#' + id) : null;
+      if (!oddil) return;
+      var hlava = oddil.querySelector('.q-sbaleni-hlava');
+      if (hlava && hlava.getAttribute('aria-expanded') === 'false') hlava.click();
+      var klidne = false;
+      try {
+        klidne = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (ch) { klidne = false; }
+      try {
+        oddil.scrollIntoView({ block: 'start', behavior: klidne ? 'auto' : 'smooth' });
+      } catch (ch2) { oddil.scrollIntoView(true); }
+    });
+  }
+
   // ============================================================
   // OBRAZOVKA
   // ============================================================
@@ -1560,6 +1751,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           stahni(csvReportu(d), jmenoExportu(d, 'csv'), 'text/csv;charset=utf-8');
         }
       });
+
+      // Mapa dokumentu roluje na oddíl. Proč to nedělá soucastky.js
+      // a proč se to nesmí dělat kotvou, stojí u navazMapu().
+      navazMapu(el);
 
       // Klávesnici obsluhovat netřeba: segmenty voličů jsou skutečná
       // tlačítka, takže Enter i mezerník pouštějí click sami a tabulátor
@@ -1629,6 +1824,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       if (nic) {
         pis(el, 'prazdnoVeta', vetaPrazdna(r, kdoId));
+        // Mapa musí zhasnout s papírem, ne zůstat ležet s odkazy na
+        // oddíly, které nikde nejsou. Zbytek boků zůstává: další krok
+        // po prázdném období je podívat se jinam, a to dělají voliče.
+        ukaz(el, 'mapaBlok', false);
         return;
       }
 
@@ -1640,6 +1839,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(q(el, 'souhrn'), htmlSouhrn(d));
       kresliPreklop(el, dv);
       kresliJiskru(el, t, kdoId);
+
+      // Peníze za období (M22). Oddíl stojí a padá s tím, jestli je co
+      // říct: bez faktury, bez obratu a bez nákladů se schová celý,
+      // protože pět nul pod sebou tvrdí, že se nic nestalo, kdežto
+      // pravda je, že se v tomhle období nic nefakturovalo.
+      var radkyM = radkyPenez(d);
+      ukaz(el, 'penizeBlok', radkyM.length > 0);
+      if (radkyM.length) {
+        slozeni(q(el, 'penizeSeznam'), htmlPenize(d));
+        var vetaM = vetaPenez(d);
+        ukaz(el, 'penizePod', !!vetaM);
+        if (vetaM) pis(el, 'penizePod', vetaM);
+      }
 
       // Sloučené PR. Hotová práce první, proto oddíl stojí hned za lidmi
       // a před Volume i GitHubem, kde se teprve mluví o PR otevřených.
@@ -1703,6 +1915,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a součtový řádek pod obojím zavírá mřížku.
       kresliLidi(el, dv);
       kresliPrstenec(el, dv);
+
+      // Mapa dokumentu se skládá AŽ NAKONEC: čte viditelnost oddílů,
+      // tedy stav, který nastavily řádky nad ní. Kdyby stála výš,
+      // vypisovala by oddíly z minulého období.
+      kresliMapu(el);
 
       pis(el, 'text', textReportu(d));
     }

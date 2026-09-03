@@ -117,6 +117,22 @@
     width: calc(100% + 2 * var(--pad-x));
   }
 
+  /* POČET U VĚTVE STROMU STOJÍ U PRAVÉ HRANY. .q-strom-radek je z
+     knihovny flex se třemi body mezery a bez zarovnání, takže by číslo
+     dosedlo hned za jméno kolekce a šestnáct čísel by stálo na šestnácti
+     různých svislicích. Auto vlevo je odtlačí k hraně, tedy na tutéž
+     svislici, na jaké stojí hodnoty v ostatních bocích appky (.list .v),
+     a obrazovka tím nepřibírá další osu (pravidlo 3 brány kompozice).
+     Tabulkové číslice nese .tab z etalonu, aby se počty srovnaly na řádu.
+     Je to zarovnání, ne kresba: v obou kůžích i skinech totéž. */
+  .s-data .q-strom-radek .pocet { margin-left: auto; color: var(--ink-2); }
+
+  /* Spodek tabulky kolekcí. Souhrn a stránkování mají z knihovny
+     space-between, ale na 402 se za sebe nevejdou (souhrn 118 bodů plus
+     pět pilulek 32 je 278 proti 370 desky minus mezera), takže se lišta
+     zalomí pod souhrn; gap ji od něj drží na kroku s1. */
+  .s-data .tb-spodek { gap: var(--s1); }
+
   /* Nevratné tlačítko stojí přes celou šířku, protože je pod ním hrana
      desky a nic dalšího: tlačítko na 64 bodech by u spodní hrany vypadalo
      jako zapomenuté. */
@@ -334,6 +350,58 @@
           </div>
           <p class="q-nahrani-chyba" role="alert" hidden></p>
         </div>
+
+        <!-- TABULKA KOLEKCÍ (q-tabulka-razeni a q-strankovani, vlna 16,
+             položka 4 auditu). Šestnáct kolekcí, jméno, počet řádků
+             a skupina; řadí se podle jména i podle počtu, obojím směrem,
+             a chodí se po šesti řádcích.
+
+             PROČ AŽ ZA ZÁLOHOU. Nahoře stojí to, kvůli čemu se sem
+             chodí: jak velká data jsou a jak si je odnést. Tabulka
+             odpovídá na otázku, která přijde až potom, tedy co v té
+             záloze vlastně bude; před tlačítkem by odsunula úkon.
+
+             PROČ VEDLE STROMU V BOKU. Strom ukazuje uspořádání, tabulka
+             pořadí podle velikosti. Zdroj obojího je jediný seznam
+             KOLEKCE v 50-system.js, takže se ta dvě místa nemohou
+             rozejít o jednu kolekci.
+
+             OPIS JE PRO GALERII. V ostré appce slot vyprázdní
+             bez_ukazky() v build.py a naplní ho kolekceTabulka();
+             nad prázdnou databází se celý blok schová, protože šestnáct
+             nul pod sebou je nábytek. -->
+        <div class="mt3" data-p="kolekce">
+          <span class="lbl">Collections</span>
+          <table class="q-tabulka najeti mt1">
+            <thead>
+              <tr>
+                <th><button type="button" class="q-tabulka-razeni" data-radit="jmeno"
+                        aria-sort="ascending" aria-label="Collection, sorted ascending">Collection<span class="sip" aria-hidden="true">&uarr;</span></button></th>
+                <th class="cislo"><button type="button" class="q-tabulka-razeni" data-radit="pocet"
+                        aria-label="Rows, not sorted">Rows<span class="sip" aria-hidden="true">&uarr;</span></button></th>
+                <th>Group</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Assets</td><td class="cislo tab">0</td><td class="muted">Records</td></tr>
+              <tr><td>Checklists</td><td class="cislo tab">3</td><td class="muted">Work</td></tr>
+              <tr><td>Clients</td><td class="cislo tab">5</td><td class="muted">Records</td></tr>
+              <tr><td>Contacts</td><td class="cislo tab">0</td><td class="muted">Records</td></tr>
+              <tr><td>Contracts</td><td class="cislo tab">0</td><td class="muted">Records</td></tr>
+              <tr><td>Costs</td><td class="cislo tab">0</td><td class="muted">Money</td></tr>
+            </tbody>
+          </table>
+          <div class="tb-spodek">
+            <span class="tb-souhrn lbl" role="status">Showing 1 to 6 of 16</span>
+            <div class="q-strankovani">
+              <button class="q-strana" type="button" data-strana="0" disabled aria-label="Previous page">&lsaquo;</button>
+              <button class="q-strana" type="button" data-strana="1" aria-current="page" aria-label="Page 1">1</button>
+              <button class="q-strana" type="button" data-strana="2" aria-label="Page 2">2</button>
+              <button class="q-strana" type="button" data-strana="3" aria-label="Page 3">3</button>
+              <button class="q-strana" type="button" data-strana="2" aria-label="Next page">&rsaquo;</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <i class="vzduch"></i>
@@ -355,13 +423,55 @@
            (řádek 1699) píše "In the data" taky, takže galerie a appka
            mluví stejně. Odstavec zůstává jako záznam, proč se to slovo
            vyměnilo, ne jako nedodělek. -->
+      <!-- STROM MÍSTO TŘÍ ŘÁDKŮ (q-strom plus data-strom, vlna 16,
+           položka 22 auditu). Do téhle vlny tu stál plochý seznam se
+           třemi čísly ze šestnácti kolekcí; třináct dalších nebylo
+           v appce vidět nikde, a sedm z nich přitom přibylo BUSINESS
+           vlnou 13. Strom má dvě úrovně, tedy tolik, kolik jich data
+           mají: tři skupiny se součtem a pod nimi kolekce.
+
+           SKUPINY JSOU ZAVŘENÉ. Otevřené by z boku udělaly devatenáct
+           řádků, což je na 402 skoro dva displeje; součet u skupiny
+           odpoví na otázku "je tam něco" bez ťuknutí. Klávesnici,
+           šipky, hvězdičku a putovní tabindex drží preview/soucastky.js
+           přes značku data-strom, takže tady žádný skript není.
+
+           Čísla dopisuje zbytekDb() v 50-system.js, opis je tvar. -->
       <div class="deska-bok mt4" data-p="zbytekDb">
       <span class="lbl">In the data</span>
-      <div class="list tight mt1">
-        <div class="row"><span class="k">Proposals</span><span class="v tab">4</span></div>
-        <div class="row"><span class="k">Inbox</span><span class="v tab">3</span></div>
-        <div class="row"><span class="k">Promises</span><span class="v tab">2</span></div>
-      </div>
+      <ul class="q-strom mt1" data-strom role="tree" aria-label="What the app has loaded">
+        <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="0">
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Work</span><span class="pocet tab">16</span></span>
+          <ul role="group" hidden>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Jobs</span><span class="pocet tab">6</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Proposals</span><span class="pocet tab">4</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Inbox</span><span class="pocet tab">3</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Promises</span><span class="pocet tab">2</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Tasks</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Checklists</span><span class="pocet tab">1</span></span></li>
+          </ul>
+        </li>
+        <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Money</span><span class="pocet tab">15</span></span>
+          <ul role="group" hidden>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Payments</span><span class="pocet tab">15</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Costs</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Subscriptions</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Orders</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Trips</span><span class="pocet tab">0</span></span></li>
+          </ul>
+        </li>
+        <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Records</span><span class="pocet tab">5</span></span>
+          <ul role="group" hidden>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Clients</span><span class="pocet tab">5</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Contacts</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Contracts</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Assets</span><span class="pocet tab">0</span></span></li>
+            <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Decisions</span><span class="pocet tab">0</span></span></li>
+          </ul>
+        </li>
+      </ul>
       </div>
 
       <div class="deska-bok mt4">

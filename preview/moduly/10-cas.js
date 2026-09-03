@@ -211,7 +211,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function vloz(el, pole, hodnota) {
     var x = el.querySelector('[data-pole="' + pole + '"]');
     if (!x || x === document.activeElement) return;
-    if (x.value !== hodnota) x.value = hodnota;
+    if (x.value === hodnota) return;
+    x.value = hodnota;
+    // ROSTOUCÍ POLE SE MUSÍ DOZVĚDĚT, ŽE DO NĚJ NĚKDO ZAPSAL. Obsluha
+    // q-pole-auto v soucastky.js počítá výšku i počítadlo při události
+    // input, tedy při psaní rukou. Zápis z modulu žádnou nepošle, takže
+    // by načtená věta na dva řádky zůstala v poli vysokém na jeden
+    // a počítadlo by hlásilo 0. Událost se posílá jen tam, kde ta
+    // obsluha opravdu je.
+    if (x.closest && x.closest('[data-auto]')) {
+      try { x.dispatchEvent(new Event('input', { bubbles: true })); }
+      catch (chyba) { /* starý prohlížeč: pole zůstane na jednom řádku */ }
+    }
   }
 
   /** Zamítnutí. Prvek zavrtí hlavou, ozve se chyba a řekne se proč.
@@ -271,7 +282,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function polozkaZakazky(z) {
     var pod = popisPrace(z);
     var tridy = 'item' + (z.faze === 7 || z.faze === 0 ? ' muted' : '');
-    return '<div class="' + tridy + '" data-go="zakazka" data-id="' + esc(z.id) + '">' +
+    return '<div class="' + tridy + '" data-go="zakazka" data-id="' + esc(z.id) + '" data-kontext>' +
       // Třída k je značka pro sdílený prvek: app.js hledá při odchodu
       // na detail .k nebo .q-karta-hlava uvnitř stisknutého řádku
       // a přehraje P.stehuj na .title cílové obrazovky (340 ms).
@@ -283,6 +294,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Cena se píše jen u toho, co na stole opravdu leží. Péče je
       // doplacená a poptávka ještě není zakázka, tam by číslo lhalo.
       (z.cena && z.faze < 6 ? '<span class="side txt tab">' + cislo(z.cena) + '</span>' : '') +
+      mistniNabidka(z) +
+      '</div>';
+  }
+
+  /* MÍSTNÍ NABÍDKA NA ŘÁDKU ZAKÁZKY (q-kontext, knihovna.css:4038;
+     přepis @radix-ui/react-context-menu 2.2.17, chování v soucastky.js
+     pod značkou data-kontext, dlouhý stisk jede přes P.drzeni).
+
+     PROČ VŮBEC. Na stole appka pravé tlačítko do dneška nechávala
+     prohlížeči, na telefonu byl dlouhý stisk na řádku hluchý. Obojí
+     pokryje jedna rodina a všechny tři úkony v ní už v appce jsou:
+     Open je táž cesta jako ťuknutí, Move on volá D.posunFazi jako pásek
+     na detailu a Repeat sází tutéž předlohu jako Repeat na detailu.
+
+     POLOŽKA, KTERÁ BY NIC NEUDĚLALA, SE NEKRESLÍ. Doplacená zakázka
+     a péče se dál posunout nedají (poslední fáze), takže mají nabídku
+     o řádek kratší; ztlumená položka, která po ťuknutí zavrtí hlavou,
+     by z nabídky udělala hádanku. */
+  function mistniNabidka(z) {
+    var dal = z.faze + 1 < D.FAZE.length
+      ? '<button class="q-nabidka-polozka" type="button" role="menuitem"' +
+        ' data-akce="mistniDal" data-id="' + esc(z.id) + '">Move on to ' +
+        esc(D.FAZE[z.faze + 1]) + '</button><hr class="q-delitko">'
+      : '';
+    return '<div class="q-nabidka q-kontext" role="menu" aria-label="' +
+      esc((z.cislo || 'Job') + ' actions') + '" data-putovni="svisle"' +
+      ' data-putovni-prvek=".q-nabidka-polozka" hidden>' +
+      '<button class="q-nabidka-polozka" type="button" role="menuitem"' +
+      ' data-akce="mistniOtevri" data-id="' + esc(z.id) + '">Open</button>' +
+      dal +
+      '<button class="q-nabidka-polozka" type="button" role="menuitem"' +
+      ' data-akce="mistniZnovu" data-id="' + esc(z.id) + '">Repeat as a new job</button>' +
       '</div>';
   }
 
@@ -328,6 +371,91 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Geometrie drážky pro jezdce: kolik segmentů a pod kterým stojí.
     host.style.setProperty('--segu', String(vse.length || 2));
     host.style.setProperty('--seg', String(kde));
+  }
+
+  /* FILTR FÁZÍ JAKO ŠTÍTKY (q-filtry, knihovna.css:4105; MUI Chip 9.3.1
+     v přepínacím režimu nad ToggleGroup 1.1.19).
+
+     CO ŘEŠÍ. Volič Mine a Everyone v boku říká, ČÍ práce je na ponku
+     vidět. Kterou fází práce prochází, se do dneška filtrovat nedalo
+     vůbec: na osmi řádcích se nabídky hledaly čtením. Štítky to udělají
+     jedním ťuknutím a hlavně po nich zůstane VIDĚT, co je zapnuté,
+     což je celý důvod, proč se filtr nesází do plachty.
+
+     ŠTÍTKY JSOU JEN Z ŽIVÝCH FÁZÍ. Sází se pouze ta fáze, ve které
+     opravdu něco leží, a s počtem, takže i vypnutý štítek nese údaj.
+     Fáze, která zmizela, si s sebou bere i svoje zapnutí: přepínač na
+     prázdno je šum a mlčky zapnutý filtr, který nemá štítek, je past.
+
+     MÉNĚ NEŽ DVĚ FÁZE ZNAMENÁ ŽÁDNÝ FILTR. Nad jedinou fází není co
+     přepínat, tak se celý blok schová. Pata s Clear all se ukazuje
+     teprve tehdy, když je něco zapnuté; tlačítko, které nic nemaže,
+     by bylo třetí ovladač bez úkolu.
+
+     Stav drží modul, ne data: který štítek je zmáčknutý, je poloha ruky
+     nad ponkem, ne vlastnost zakázky, a po zavření appky se má ponk
+     otevřít celý. Je to táž úvaha, jakou nese rozbalená karta
+     v kartotéce. */
+  var fazeFiltr = {};
+
+  function fazeZapnute() {
+    return Object.keys(fazeFiltr).filter(function (k) { return fazeFiltr[k]; });
+  }
+
+  /** Kolik zakázek leží v které fázi. Počítá se z toho, co je na ponku
+      po filtru Mine a Everyone, ne z celé databáze: počet ve štítku musí
+      sedět na seznam pod ním. */
+  function poctyFazi(zakazky) {
+    var pocty = {};
+    zakazky.forEach(function (z) {
+      var i = Math.max(0, Math.min(D.FAZE.length - 1, z.faze | 0));
+      pocty[i] = (pocty[i] || 0) + 1;
+    });
+    return pocty;
+  }
+
+  /** Ponk zúžený na zapnuté fáze. Bez zapnutého štítku se nefiltruje
+      vůbec, tedy prázdný výběr znamená všechno, ne nic. */
+  function podleFazi(zakazky) {
+    var on = fazeZapnute();
+    if (!on.length) return zakazky;
+    return zakazky.filter(function (z) {
+      return fazeFiltr[Math.max(0, Math.min(D.FAZE.length - 1, z.faze | 0))];
+    });
+  }
+
+  function kresliFazoveFiltry(el, zakazky) {
+    var blok = p(el, 'jbFiltry');
+    var rada = p(el, 'jbFiltryRada');
+    if (!blok || !rada) return;
+    var pocty = poctyFazi(zakazky);
+    var faze = Object.keys(pocty).map(Number).sort(function (a, b) { return a - b; });
+
+    // Zapnutá fáze, která z ponku zmizela, se odepíná. Jinak by seznam
+    // zůstal prázdný a nebylo by na co ťuknout, aby se vrátil.
+    Object.keys(fazeFiltr).forEach(function (k) {
+      if (!pocty[k]) delete fazeFiltr[k];
+    });
+
+    blok.hidden = faze.length < 2;
+    if (blok.hidden) {
+      fazeFiltr = {};
+      slozeni(rada, '');
+      return;
+    }
+    var kod = faze.map(function (i) {
+      var on = !!fazeFiltr[i];
+      return '<button class="q-chip klik' + (on ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="faze" data-faze="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        (on ? '<i class="tecka"></i>' : '') +
+        esc(velke(D.FAZE[i]) + ' ' + pocty[i]) + '</button>';
+    }).join('');
+    slozeni(rada, kod);
+
+    var kolik = fazeZapnute().length;
+    var pata = p(el, 'jbFiltryPata');
+    if (pata) pata.hidden = kolik === 0;
+    pis(el, 'jbFiltryStav', kolik ? D.kusy(kolik, 'filter') + ' on.' : '');
   }
 
   // ============================================================
@@ -481,6 +609,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     P.prerovnej(hosty, projev, { rodina: 'plachta', jenPoloha: true });
   }
 
+  /** Úkony místní nabídky. Všechny tři už v appce jsou, tady se jen
+      pouštějí z druhého místa: Open je cesta rámu, Move on je táž
+      funkce, jakou volá pásek fází na detailu, a Repeat sází tutéž
+      předlohu jako Repeat na detailu. Zakázka, která mezitím zmizela,
+      neudělá nic: nabídka se otevřela nad řádkem, který už neplatí. */
+  function mistniUkon(akce, id) {
+    var z = D.zakazka(id);
+    if (!z) return;
+    var a = A();
+    if (akce === 'mistniOtevri') {
+      Z.cvak('kov');
+      if (a) a.jdi('zakazka', z.id);
+      return;
+    }
+    if (akce === 'mistniDal') {
+      var nova = D.posunFazi(z.id, 1);
+      if (!nova) return;
+      Z.cvak('cedule');
+      if (a) a.rekni('Moved on to ' + nova);
+      return;
+    }
+    if (akce === 'mistniZnovu') {
+      predloha = predlohaZe(z);
+      Z.cvak('kov');
+      if (a) a.jdi('nova');
+    }
+  }
+
   O.zakazky = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -489,6 +645,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // běží dřív než ona, a jen si po cestě zapamatuje typ.
         var kat = e.target.closest('[data-go="nova"][data-typ]');
         if (kat) { novyTyp = kat.dataset.typ || null; return; }
+        // MÍSTNÍ NABÍDKA. Položka nabídky leží uvnitř řádku, který nese
+        // data-go, takže se ťuknutí musí zastavit tady: bez toho by
+        // obsluha rámu v app.js odešla na detail zakázky a úkon by se
+        // provedl do prázdna.
+        var m = e.target.closest('[data-akce^="mistni"]');
+        if (m) {
+          e.stopPropagation();
+          mistniUkon(m.dataset.akce, m.dataset.id);
+          return;
+        }
+        // DLOUHÝ STISK OTEVŘEL NABÍDKU, ŤUKNUTÍ UŽ NESMÍ ODEJÍT.
+        // soucastky.js pouští místní nabídku po 500 ms držení a po
+        // zvednutí prstu přijde ještě obyčejný click; bez téhle zábrany
+        // by obsluha rámu odešla na detail a nabídka by zůstala viset
+        // nad obrazovkou, kterou nikdo neotevíral.
+        var oblast = e.target.closest('[data-kontext]');
+        if (oblast) {
+          var men = oblast.querySelector('.q-kontext');
+          if (men && !men.hidden) { e.stopPropagation(); return; }
+        }
+        // Štítek fáze. Přepíná se v modulu, ne značkou data-prepinac:
+        // aria-pressed sází kresliFazoveFiltry podle stavu, a dvojí
+        // přepínání téhož atributu by se rozešlo při prvním překreslení.
+        var st = e.target.closest('[data-akce="faze"]');
+        if (st) {
+          var i = st.dataset.faze;
+          if (fazeFiltr[i]) delete fazeFiltr[i]; else fazeFiltr[i] = true;
+          Z.cvak('kov');
+          prerovnejPonk(el);
+          return;
+        }
+        if (e.target.closest('[data-akce="fazeVse"]')) {
+          fazeFiltr = {};
+          Z.cvak('guma');
+          prerovnejPonk(el);
+          return;
+        }
         var b = e.target.closest('[data-akce="kdo"]');
         if (!b) return;
         D.nastavFiltr('zakazky', b.dataset.kdo);
@@ -504,6 +697,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var vsePece = D.vPeci();
       var zive = D.podleFiltru('zakazky', vseZive);
       var pece = D.podleFiltru('zakazky', vsePece);
+      // Štítky fází se ptají celého ponku po filtru osob, seznam pod
+      // nimi až toho zúženého: počet ve štítku musí sedět na to, co se
+      // po ťuknutí objeví.
+      var naPonku = zive.concat(pece);
+      kresliFazoveFiltry(el, naPonku);
+      var vybrane = podleFazi(naPonku);
+      var zuzeno = vybrane.length !== naPonku.length;
+      // Součet je hodnota VŠEHO, co leží na ponku, ne toho, co je zrovna
+      // vidět: štítek je pohled, ne stav dílny. Kdyby se sčítalo po
+      // filtru, hlavní číslo obrazovky by se měnilo ťuknutím do štítku
+      // a nikdo by nevěděl, které z těch čísel je to pravé.
       var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
       // Jednotka Kč stojí ve značkách jako .unit vedle hlavního čísla,
       // takže se do odometru píše jen číslo. Dřív se posílalo dohromady
@@ -514,11 +718,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
       // ne slovo, kterému má rozumět někdo mimo dílnu.
-      seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
+      // Prázdno mluví o tom, PROČ je prázdno. Zúžený ponk bez řádků není
+      // prázdná dílna, je to zapnutý štítek, a věta na to musí umět
+      // ukázat, jinak vypadá jako ztracená práce.
+      seznam(p(el, 'seznam'), vybrane.map(function (z) {
         return { klic: z.id, kod: polozkaZakazky(z) };
-      }), prazdno('Nothing on the bench',
-        'Start the first job. Nothing gets invoiced without one.',
-        'zakazky'));
+      }), zuzeno
+        ? prazdno('Nothing in that phase',
+                  'Turn a chip off above and the bench comes back.',
+                  'zakazky')
+        : prazdno('Nothing on the bench',
+                  'Start the first job. Nothing gets invoiced without one.',
+                  'zakazky'));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');

@@ -215,6 +215,18 @@
       </div>
 
       <span class="lbl mt3">What runway is counted from</span>
+      <!-- VYVOLÁVKA (q-callout, vlna 16, položka 23 auditu). Hlavička
+           souboru říká od 20. srpna, že povinné není ani jedno číslo,
+           "jen se to nesmí stát mlčky", a mlčky se to dělo: na obrazovce
+           to nestálo napsané nikde. Vyvolávka to říká u polí, kterých se
+           to týká, a je neutrální, tedy bez závažnosti: není to varování
+           ani úspěch, je to podmínka. Rytá věta pod polem by to neunesla,
+           .q-pole-napoveda pod každým polem už mluví o tom poli. -->
+      <div class="q-callout mt1">
+        <span class="znak" aria-hidden="true">i</span>
+        <span class="telo">Both numbers can stay empty. Without the balance
+          Runway has nothing to count from, and Settings takes them later.</span>
+      </div>
       <div class="mt1">
         <div class="q-pole pole">
           <input class="q-pole-vstup tab" id="uvod-zustatek" data-pole="zustatek"
@@ -236,9 +248,20 @@
            v nastavení už je. Je to varování, ne poznámka, tak je to
            .q-alert se závažností a ne rytá věta pod polem. Odkrývá ho
            O.uvod podle nastavení.uvidel. -->
-      <div class="q-alert varovani mt3" data-p="znovu" hidden>
-        <span class="znak">!</span>
-        <span class="telo">This overwrites what is in Settings.</span>
+      <!-- PRUH MÍSTO HLÁŠKY (q-banner, vlna 16, položka 23 auditu).
+           Byl to .q-alert.varovani, tedy rodina se čtyřmi závažnostmi,
+           u které i neutrální věta dostane kolečko se znaménkem a čte
+           se jako chyba. Pruh je přes celou šířku plochy a stojí nad
+           tím, čeho se týká, tedy nad tlačítkem Start; závažnost
+           varovani si nese dál, protože přepsání nastavení varování
+           doopravdy je. Značka data-p i skrytí atributem hidden
+           zůstávají, takže O.uvod v 50-system.js nemusel nikam sáhnout
+           (ukaz() přehazuje hidden a .s-uvod [hidden] to drží i proti
+           display: flex z knihovny). -->
+      <div class="q-banner varovani mt3" data-p="znovu" role="status" hidden>
+        <span class="znak" aria-hidden="true">!</span>
+        <span class="telo">Starting the device overwrites the balance and
+          the draw that are in Settings now.</span>
       </div>
 
       <!-- PŘIHLÁŠENÍ JE OD VLNY 13 PODMÍNKA, NE PŘÍDAVEK.

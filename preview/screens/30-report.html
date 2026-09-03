@@ -32,12 +32,12 @@
      a každý výstup z něj jen formátuje. Žádná věc se neskládá dvakrát,
      takže se výstupy nemohou rozejít.
 
-     EXPORT MENU. V hlavičce obrazovky stojí tlačítko Export a nad ním
-     vyskočí nabídka .q-nabidka z preview/knihovna.css (Popover podle
-     Radix UI, chování drží preview/soucastky.js přes data-otevre
-     a data-vrstva): PDF pošle obrazovku do tisku, Markdown, JSON
-     a CSV stáhnou soubor. Když skript neběží (galerie náhledu), nabídka
-     zůstane zavřená a hlavička vypadá stejně.
+     EXPORT MENU. V hlavičce obrazovky stojí tlačítko Export a pod ním
+     vyskočí .q-menu-plocha z preview/knihovna.css (Radix Menubar 1.2.17
+     a DropdownMenu 2.1.24, chování drží preview/soucastky.js přes
+     data-menu-lista): Print or PDF pošle obrazovku do tisku, Markdown,
+     JSON a CSV stáhnou soubor. Když skript neběží (galerie náhledu),
+     nabídka zůstane zavřená a hlavička vypadá stejně.
 
      RODINA REPORT. Podle mapy sloučení (docs/16-backlog.md, položka 12)
      Report pohltil GitHub, takže se obě obrazovky sázejí jako jedna
@@ -120,17 +120,26 @@
   .s-report .telo { display: flex; flex-direction: column; flex: 1 1 auto; }
   .s-report .telo > * { flex: none; }
 
-  /* Tlačítko Export a jeho nabídka. Kotva drží pozici, nabídka vyskočí
-     POD tlačítkem, protože hlavička stojí nahoru a pod ní je místo.
-     Vrstva 1200 je táž, jakou nese vzorník knihovny; zavírání řeší
-     preview/soucastky.js (Escape, ťuknutí vedle, položky data-zavre). */
+  /* Tlačítko Export a jeho nabídka (q-menu-lista, vlna 16). Kotva drží
+     pozici, nabídka vyskočí POD tlačítkem, protože hlavička stojí nahoru
+     a pod ní je místo. Zavírání, Escape, šipky i ťuknutí vedle řeší
+     preview/soucastky.js přes data-menu-lista.
+
+     DOPRAVA, NE DOLEVA. Knihovna sází plochu nabídky na left: 0
+     (knihovna.css, LISTA NABÍDEK), což je správně pro lištu na levém
+     okraji. Tahle spoušť ale stojí u PRAVÉ hrany hlavičky a nabídka má
+     nejmenší šířku 180 bodů, takže by na 402 vylezla 150 bodů za desku;
+     stage má overflow-x: clip (pravidlo výš), tedy by se uřízla.
+
+     Vrstva 1200 je táž, jakou nesla nabídka do vlny 16 a jakou má
+     vzorník knihovny: pětka z knihovny je pro nabídku uvnitř karty,
+     kdežto tahle leží nad dokumentem. */
   .s-report .export { position: relative; display: inline-flex; flex: none; }
-  .s-report .export .q-nabidka {
-    position: absolute;
-    top: calc(100% + 8px);
+  .s-report .export .q-menu-plocha {
+    left: auto;
     right: 0;
+    top: calc(100% + 8px);
     z-index: 1200;
-    min-width: 160px;
   }
 
   /* Hlavička dokumentu. Strojácká značka, pod ní období a kdo v T3
@@ -494,9 +503,10 @@
       <!-- Hlavička obrazovky stojí nad oběma drahami: je to stavový řádek,
            tedy kde jsem, plus jediné nové ovládání, Export. Samotnou
            značku REPORT · PERIOD nese hlavička dokumentu v ČELE,
-           ta patří papíru, ne liště. Nabídka pod tlačítkem je q-menu
-           z knihovny.css; otevírání, Escape a ťuknutí vedle drží
-           preview/soucastky.js, takže tu není žádný vlastní skript. -->
+           ta patří papíru, ne liště. Nabídka pod tlačítkem je
+           q-menu-plocha z knihovny.css; otevírání, Escape, šipky
+           a ťuknutí vedle drží preview/soucastky.js, takže tu není
+           žádný vlastní skript. -->
       <!-- OBDOBÍ TU STÁLO DVAKRÁT a tohle je ta oprava. Kritik telefonu
            naměřil na 402 nápis REPORT LAST WEEK v liště na y 56 a týž
            řetězec REPORT · LAST WEEK v hlavičce dokumentu na y 124,
@@ -509,40 +519,45 @@
            (75-report.js:143, píše jen když prvek je). -->
       <div class="head-line mt3">
         <span class="lbl">Report</span>
-        <!-- ŘADA SDÍLENÍ místo rozbalovací nabídky (Kokonut UI
-             share-button, rodina q-sdileni z preview/kokonut.css).
+        <!-- NABÍDKA EXPORTU (q-menu-lista a q-menu-plocha, vlna 16,
+             položka 19 auditu; Radix Menubar 1.2.17 a DropdownMenu
+             2.1.24 přes preview/soucastky.js, značka data-menu-lista).
 
-             PROČ. Export měl čtyři položky ve vrstvě, která se musela
-             otevřít, přečíst a zavřít: tři úkony na jeden výstup, a to
-             u tlačítka, které se mačká na konci každé porady. Řada je
-             plochá: hlavní tlačítko odkryje čtyři ikony vedle sebe
-             skokem clip (šířka se neanimuje, vkus P2) a ikony přijedou
-             po 32 ms. Na stole stačí najetí, na dotyku ťuknutí; obojí
-             drží kokonut.js, tady jsou jen značky.
+             CO TU STÁLO DŘÍV A PROČ ODEŠLO. Byla to řada sdílení
+             (Kokonut share-button, q-sdileni): hlavní tlačítko odkrylo
+             čtyři IKONY vedle sebe, každou 40 bodů, každou bez jediného
+             písmene. Ikona bez slova není cíl (vkus H5), a čtyři z nich
+             za sebou nutily ruku hádat, která je Markdown a která JSON;
+             jméno formátu neslo jen aria-label, tedy nic, co by šlo
+             vidět. Nabídka drží tutéž jednu spoušť, ale položky mají
+             jména, klávesnici a Escape z knihovny.
 
-             ČTYŘI VÝSTUPY ZŮSTÁVAJÍ TÍTÍŽ a i data-akce jsou tatáž,
-             takže 75-report.js nemusel na exporty sáhnout. Popisky nese
-             aria-label, protože ikona bez slova není cíl (vkus H5);
-             řada má pevnou šířku 4 krát 40, aby se sousedi nehýbali
-             (vkus H3). -->
+             ČTYŘI VÝSTUPY ZŮSTÁVAJÍ TÍTÍŽ a data-akce jsou tatáž, takže
+             75-report.js na exporty nesáhl; nabídka se po ťuknutí zavře
+             sama (soucastky.js zavírá po kliknutí na role=menuitem),
+             takže po PDF se tiskne dokument, ne nabídka nad ním. -->
         <span class="export">
-          <div class="q-sdileni" data-sdileni aria-expanded="false">
-            <button class="q-sdileni-hlavni q-btn obrys mala" type="button"
-                    aria-label="Export the report">Export</button>
-            <div class="q-sdileni-rada" data-putovni="vodorovne">
-              <button class="q-sdileni-kus" type="button" data-akce="exportPdf" aria-label="PDF">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>
-              </button>
-              <button class="q-sdileni-kus" type="button" data-akce="exportMd" aria-label="Markdown">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18v10H3zM6 15V9l3 3 3-3v6M17 9v6M15 13l2 2 2-2"/></svg>
-              </button>
-              <button class="q-sdileni-kus" type="button" data-akce="exportJson" aria-label="JSON">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4H7a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2"/></svg>
-              </button>
-              <button class="q-sdileni-kus" type="button" data-akce="exportCsv" aria-label="CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v14H4zM4 10h16M4 15h16M9 5v14M15 5v14"/></svg>
-              </button>
-            </div>
+          <div class="q-menu-lista" data-menu-lista data-putovni="vodorovne"
+               data-putovni-prvek=".q-menu-polozka > button" role="menubar"
+               aria-label="Report outputs">
+            <span class="q-menu-polozka">
+              <button class="q-btn obrys mala" type="button" aria-haspopup="menu"
+                      aria-expanded="false">Export</button>
+              <!-- Položky přijedou po sobě (data-motion="rada"
+                   z preview/motion.js, Motion stagger). Čtyři děti
+                   dostanou plný krok 40 ms, tedy 3 krát 40 plus 300 je
+                   420 ms, pod stropem 0,45 s; sled se pustí teprve
+                   tehdy, až je plocha vidět (inView), takže zavřená
+                   nabídka nic neanimuje. Bez motion.js v sestavení
+                   položky prostě jsou, jako dnes. -->
+              <span class="q-menu-plocha" role="menu" data-putovni="svisle"
+                    data-motion="rada" aria-label="Export the report" hidden>
+                <button role="menuitem" type="button" data-akce="exportPdf">Print or PDF</button>
+                <button role="menuitem" type="button" data-akce="exportMd">Markdown</button>
+                <button role="menuitem" type="button" data-akce="exportJson">JSON</button>
+                <button role="menuitem" type="button" data-akce="exportCsv">CSV</button>
+              </span>
+            </span>
           </div>
         </span>
       </div>
@@ -581,7 +596,7 @@
               commity to jsou.
               Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
-        <section class="dok-oddil mt3" data-p="git">
+        <section id="rep-git" class="dok-oddil mt3" data-p="git">
           <h2 class="dok-titulek">Summary</h2>
           <!-- SUMMARY JAKO PŘEKLÁPĚCÍ KARTA (Kokonut UI card-flip.tsx
                1.0.0, rodina q-preklop z preview/kokonut.css).
@@ -629,6 +644,47 @@
           </div>
         </section>
 
+        <!-- ============================================================
+             MONEY, mezera M22 z analýzy mezer (mezery-business.md).
+
+             CO CHYBĚLO. Report skládal, co kdo udělal, a o penězích
+             mlčel: měsíční ani roční přehled peněz v appce nebyl nikde
+             a nejblíž mu byl sloupec zaplaceno za měsíc na Cash roku
+             (rok() v data.js). Jednou měsíčně se přitom člověk potřebuje
+             podívat, kolik toho projelo a kam, a dodneška to šlo jedině
+             exportem do CSV a Excelem.
+
+             NIC SE TU NEPOČÍTÁ. Fakturováno za období dá report(od, do,
+             kdo) polem fakturovano, zaplacené a nezaplacené se čtou
+             z týchž řádků faktur, které report vrací; obrat za rok dá
+             obratRok() a měsíční provozní náklady odtok(). Modul z toho
+             jen formátuje, stejně jako u zbytku dokumentu.
+
+             DVĚ ČÍSLA JSOU ZA JINÉ OBDOBÍ NEŽ REPORT a stojí to napsané
+             pod nimi, přesně jako u okna GitHubu o dva oddíly níž.
+             Datová vrstva pro ně nic po obdobích nemá: obratRok() umí
+             kalendářní rok a odtok() sečte náklady bez ohledu na datum.
+             Tvrdit u nich období reportu by byla lež o penězích, a ta
+             je z těch lží nejdražší.
+
+             Prázdný oddíl se schová celý: nula, která předstírá, že se
+             nic nestalo, je lež, a report bez jediné faktury a bez
+             obratu o penězích nemá co říct. -->
+        <section id="rep-penize" class="dok-oddil mt3" data-p="penizeBlok">
+          <h2 class="dok-titulek">Money</h2>
+          <div class="list tight mt1" data-p="penizeSeznam">
+            <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
+            <div class="row"><span class="k">Paid</span><span class="v tab">30,000 Kč</span></div>
+            <div class="row"><span class="k">Unpaid</span><span class="v tab">0 Kč</span></div>
+            <div class="row"><span class="k">Turnover 2026</span><span class="v tab">412,000 Kč</span></div>
+            <div class="row"><span class="k">Costs per month</span><span class="v tab">18,400 Kč</span></div>
+          </div>
+          <div class="pod mt1" data-p="penizePod">Invoiced, paid and unpaid
+          are the invoices issued in this period. Turnover is the calendar
+          year and costs are what the app has recorded, neither of them is
+          the report period.</div>
+        </section>
+
         <!-- PEOPLE. Tabulku kreslí tabulka.js (vlna 6, G5): řazení
               ťuknutím do hlavičky drží model, na telefonu spadne na
               seznam pod prah 480. Řádek já se zvýrazní: jméno nese
@@ -645,7 +701,7 @@
               seznam, přesný tvar předepisuje tabulka.js, oddíl GALERIE.
               Bez souboru zvenku se celý oddíl schová: prázdná tabulka
               s hlavičkou je nábytek bez obsahu. -->
-        <section class="dok-oddil mt3" data-p="lideBlok">
+        <section id="rep-lide" class="dok-oddil mt3" data-p="lideBlok">
           <h2 class="dok-titulek">People</h2>
           <div class="lide-rada mt1">
             <div class="tabulka lide-tabulka" data-p="lide">
@@ -695,7 +751,7 @@
              requestu včetně větve, tedy jiné číslo než řádky u člověka,
              a mikropopisek to nese.
              Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
-        <section class="dok-oddil mt3" data-p="prBlok">
+        <section id="rep-pr" class="dok-oddil mt3" data-p="prBlok">
           <h2 class="dok-titulek">Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam">
             <div class="row"><span class="k">Aug 8, PR #412, acme/web, David <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
@@ -710,7 +766,7 @@
              z tym/README.md) a říká to mikropopisek pod seznamem.
              Když GitHub řádky teprve počítá, místo čísel i pruhů stojí
              věta: nula, která nic neříká, se jako číslo nevypisuje nikdy. -->
-        <section class="dok-oddil mt3" data-p="objemBlok">
+        <section id="rep-objem" class="dok-oddil mt3" data-p="objemBlok">
           <h2 class="dok-titulek">Volume</h2>
           <div class="objem-pruhy mt1" data-p="objemPruhy">
             <div class="legenda lbl">
@@ -736,33 +792,55 @@
              období reportu (pravidlo 5 z tym/README.md).
              Linka je uvnitř obalu, aby odešla s grafem, kdyby okno bylo
              prázdné. -->
-        <section class="dok-oddil mt3" data-p="githubBlok">
+        <section id="rep-github" class="dok-oddil mt3" data-p="githubBlok">
           <h2 class="dok-titulek">GitHub</h2>
 
-          <div class="legenda lbl mt1">
-            <span class="cast"><i class="obrys"></i>commits</span>
-            <span class="cast" data-p="legendaJa"><i class="podil"></i>mine</span>
-          </div>
+          <!-- SBALITELNÝ DETAIL (q-sbaleni plus data-sbaleni, vlna 16,
+               položka 25 auditu). Oddíl GitHub je nejdelší podrobnost
+               dokumentu: legenda, pás týdnů okna a dva mikropopisky pod
+               ním. Hlavní číslo commitů přitom stojí nahoře v Summary,
+               takže se tenhle blok dá po přečtení sbalit a z papíru
+               zůstane osnova.
 
-          <div class="graf mt2" data-p="graf">
-            <div class="rule"></div>
-            <span class="lbl mt2">Weeks of the window</span>
-            <div class="bars okno mt1" data-p="okno" role="img"
-                 aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the person at the device, full ink on labels of weeks the report period crosses">
-              <div class="bar" title="week of Jul 12, 3 commits, mine 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">Jul 12</span></div>
-              <div class="bar" title="week of Jul 19, 6 commits, mine 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">Jul 19</span></div>
-              <div class="bar" title="week of Jul 26, 0 commits, mine 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">Jul 26</span></div>
-              <div class="bar protnuty" title="week of Aug 2, 9 commits, mine 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">Aug 2</span></div>
-              <div class="bar protnuty" title="week of Aug 9, 7 commits, mine 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">Aug 9</span></div>
+               OTEVŘENÝ, NE ZAVŘENÝ. Tělo sbalení je mřížka s řádkem 0fr
+               a zavřené se do tisku (print.css) dostane jako nula bodů,
+               takže by zavřený výchozí stav ubral z PDF celý graf.
+               Sbalení je tu na odklizení přečteného, ne na schovávání
+               obsahu před tiskem. -->
+          <div class="q-sbaleni mt1">
+            <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
+              <span class="lbl">Weeks of the file window</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+            </button>
+            <div class="q-sbaleni-telo je-otevreno">
+            <div class="vnitrek">
+            <div class="legenda lbl mt1">
+              <span class="cast"><i class="obrys"></i>commits</span>
+              <span class="cast" data-p="legendaJa"><i class="podil"></i>mine</span>
+            </div>
+
+            <div class="graf mt2" data-p="graf">
+              <div class="rule"></div>
+              <span class="lbl mt2">Weeks of the window</span>
+              <div class="bars okno mt1" data-p="okno" role="img"
+                   aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the person at the device, full ink on labels of weeks the report period crosses">
+                <div class="bar" title="week of Jul 12, 3 commits, mine 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">Jul 12</span></div>
+                <div class="bar" title="week of Jul 19, 6 commits, mine 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">Jul 19</span></div>
+                <div class="bar" title="week of Jul 26, 0 commits, mine 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">Jul 26</span></div>
+                <div class="bar protnuty" title="week of Aug 2, 9 commits, mine 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">Aug 2</span></div>
+                <div class="bar protnuty" title="week of Aug 9, 7 commits, mine 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">Aug 9</span></div>
+              </div>
+            </div>
+
+            <!-- Vysvětlení okna jedním mikropopiskem: jak dlouhé okno je
+                 a že řádky u lidí jsou JEN z výchozí větve. -->
+            <div class="pod mt2" data-p="oknoPod">File window 34 days from Jul 12,
+            lines from the default branch only.</div>
+            <div class="pod mt1" data-p="oknoVeta" hidden>The report period does not meet
+            the file window on a single day, so no week carries full ink.</div>
+            </div>
             </div>
           </div>
 
-          <!-- Vysvětlení okna jedním mikropopiskem: jak dlouhé okno je
-               a že řádky u lidí jsou JEN z výchozí větve. -->
-          <div class="pod mt2" data-p="oknoPod">File window 34 days from Jul 12,
-          lines from the default branch only.</div>
-          <div class="pod mt1" data-p="oknoVeta" hidden>The report period does not meet
-          the file window on a single day, so no week carries full ink.</div>
         </section>
 
         <!-- COPY TEXT. Rychlá zpráva do schránky, poslední oddíl dokumentu:
@@ -795,7 +873,7 @@
                  scaleX z 0 na 1; kde prohlížeč umí animation-timeline:
                  scroll(), jede bez skriptu, jinde ji dopočítá app.js do
                  --cteni. Jen transform (vkus P2). -->
-            <i class="q-prubeh-cteni" aria-hidden="true"></i>
+            <i class="q-prubeh-cteni" data-motion="prubeh" aria-hidden="true"></i>
             <div class="text" data-p="text">Report, last week
 Aug 3 to 9, 2026, everyone
 
@@ -908,6 +986,35 @@ INVOICES ISSUED
                   aria-selected="true">Everyone</button>
         </div>
 
+      </div>
+
+      <!-- MAPA DOKUMENTU (q-obsah plus data-obsah, vlna 16, položka 7
+           auditu). Report má od téhle vlny sedm oddílů a na 402 je to
+           přes dva tisíce bodů papíru, ve kterém se rolovalo naslepo.
+           Mapa vypisuje JEN oddíly, které se opravdu kreslí: prázdný
+           GitHub nebo měsíc bez faktury z ní zmizí i s řádkem, takže
+           neslibuje obsah, který na papíře není. Skládá ji 75-report.js
+           ze stejného objektu jako celý dokument.
+
+           PRÁZDNÝ STAV: nad prázdným reportem se schová celý bok, ne
+           jen jeho obsah. Mapa jednoho neexistujícího dokumentu je
+           horší než žádná.
+
+           ROLOVÁNÍ dopisuje modul. obsah() v preview/soucastky.js
+           přepíše aria-current a zavolá preventDefault, ale nikam
+           neroluje (v pultu cíle odkazů nejsou), a kotva v odkazu by
+           navíc přepsala location.hash, kterým appka směruje pohledy
+           (app.js, jdi()). -->
+      <div class="deska-bok mt2" data-p="mapaBlok">
+        <span class="lbl">In this report</span>
+        <nav class="q-obsah mt1" data-obsah aria-label="Sections of the report">
+          <a href="#rep-git" class="q-obsah-odkaz" aria-current="true">Summary</a>
+          <a href="#rep-penize" class="q-obsah-odkaz">Money</a>
+          <a href="#rep-lide" class="q-obsah-odkaz">People</a>
+          <a href="#rep-pr" class="q-obsah-odkaz">Merged PRs</a>
+          <a href="#rep-objem" class="q-obsah-odkaz">Volume</a>
+          <a href="#rep-github" class="q-obsah-odkaz">GitHub</a>
+        </nav>
       </div>
 
       <!-- DRUHÝ BOK: co v reportu je, čísly. Papír se čte odshora dolů

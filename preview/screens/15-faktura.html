@@ -218,13 +218,62 @@
             <div class="q-sdileni" data-sdileni data-p="sdileni" aria-expanded="false">
               <button class="q-sdileni-hlavni q-btn obrys" type="button">Share</button>
               <div class="q-sdileni-rada">
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejKopii" aria-label="Copy the payment details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg></button>
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejPdf" aria-label="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejMail" aria-label="Send by e-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejKopii" aria-label="Copy the payment details" data-napoveda="Copy the payment details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejPdf" aria-label="Save as PDF" data-napoveda="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejMail" aria-label="Send by e-mail" data-napoveda="Send by e-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></button>
               </div>
             </div>
-            <button class="q-btn tichy" type="button" data-akce="nova">New invoice</button>
-            <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
+            <!-- DĚLENÉ TLAČÍTKO, vlna 16 (.q-dvojite, vzorník 99).
+
+                 CO TU STÁLO. Tři tlačítka vedle sebe v jedné patě:
+                 Share, New invoice a Issue. Dvě z nich jsou přitom
+                 varianty jedné a téže věci, totiž jak z téhle plochy
+                 vznikne doklad: buď z rozdělané zakázky (Issue), nebo
+                 z ruky bez zakázky (New invoice). Dělené tlačítko to
+                 spojí: nejčastější úkon zůstává na jedno ťuknutí
+                 a varianta přestane potřebovat vlastní tlačítko a s ním
+                 i vlastní šířku v patě, která má na 402 bodech místo
+                 pro dvě, ne pro tři.
+
+                 TŘETÍ VARIANTA JE NOVÁ A JE TO ÚSPORA PRÁCE: paušál
+                 a drobná zakázka se běžně platí hned, takže se dnes
+                 musí vystavit, zavřít plochu, najít fakturu v boku All
+                 invoices a odškrtnout. Issue and mark paid to udělá
+                 naráz; částka je v obou případech táž, mění se jenom
+                 to, do kterého řádku rozpadu na Cash padne (Waiting
+                 proti Paid).
+
+                 ROZBALENÍ VISÍ NA VNITŘNÍM data-rozbal, NE NA
+                 data-dvojite, a je to obcházení vady mimo tuhle dráhu:
+                 chování data-dvojite v soucastky.js přepisuje hlavnímu
+                 tlačítku popisek na Saving... a Saved, což je ukázka
+                 z pultu. Na skutečné faktuře by to zahodilo slot
+                 data-p="akce" a tvrdilo Saved o úkonu, který se jmenuje
+                 Issue. Rodina data-rozbal dělá přesně tu část, která je
+                 tady potřeba (panel, Escape, návrat zaostření, šipky),
+                 a popisku se nedotýká. Vada je nahlášená brankaři. -->
+            <span class="q-dvojite">
+              <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
+              <span class="q-rozbal" data-rozbal>
+                <button class="q-btn plny akcent sipka" type="button" aria-haspopup="menu"
+                        aria-expanded="false" aria-label="More issuing options"
+                        data-napoveda="Other ways to issue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+                <!-- NABÍDKA VARIANT PŘIJÍŽDÍ NA PRUŽINĚ, vlna 16
+                     (data-motion="pruzina", rodina dialog z tabulky
+                     RODINA v pohyb.css). Pátý easing tím nevznikl:
+                     pružiny jsou tatáž tabulka, jen jinak zapsaná, a
+                     všechny doby zůstávají pod stropem 0,45 s. Dialog
+                     je správná rodina, protože panel je malá plocha,
+                     která vyjede a hned stojí, ne karta v seznamu. -->
+                <span class="q-rozbal-plocha" role="menu" aria-label="Issuing options"
+                      data-putovni="svisle" data-motion="pruzina" data-pruzina="dialog" hidden>
+                  <button class="q-nabidka-polozka" role="menuitem" type="button"
+                          data-akce="hlavniZaplaceno" data-p="volbaZaplaceno"><span>Issue and mark paid</span></button>
+                  <button class="q-nabidka-polozka" role="menuitem" type="button"
+                          data-akce="nova"><span>New invoice without a job</span></button>
+                </span>
+              </span>
+            </span>
           </div>
         </div>
 
@@ -239,9 +288,22 @@
           <span class="lbl mt3">Against which job</span>
           <table class="q-tabulka najeti mt1">
             <thead>
+              <!-- HLAVIČKA S ŘAZENÍM, vlna 16 (.q-tabulka-razeni,
+                   vzorník 22). Tvar TanStack Table 9.1.2, tři stavy
+                   řazení, aria-sort na tlačítku.
+
+                   CO SE MĚNÍ. Hlavička si tu do vlny 16 dělala tlačítko
+                   sama: th s tabindex="0" a vlastním posluchačem na
+                   Enter a mezerník v 20-penize.js, tedy ručně dopsaná
+                   klávesnice tlačítka. Rodina to má hotové, protože
+                   uvnitř je opravdové button, takže Enter i mezerník
+                   obsluhuje prohlížeč a zaostřovací prstenec sedí na
+                   ovladači, ne na buňce. Model řazení (prehodRazeni
+                   a seradKandidaty) zůstává beze změny, mění se jen
+                   tvar hlavičky. -->
               <tr>
-                <th class="razeni" data-akce="razeni" data-sloupec="zakazka" tabindex="0" role="columnheader" aria-sort="none">Job<span class="sip">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-sloupec="castka" tabindex="0" role="columnheader" aria-sort="descending">Kč<span class="sip">&uarr;</span></th>
+                <th><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="zakazka" aria-sort="none">Job<span class="sip">&uarr;</span></button></th>
+                <th class="cislo"><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="castka" aria-sort="descending">Kč<span class="sip">&uarr;</span></button></th>
               </tr>
             </thead>
             <tbody data-p="vyber"></tbody>

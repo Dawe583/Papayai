@@ -221,6 +221,59 @@ window.Etalon = window.Etalon || {};
 
   function kc(n) { return D.cislo(n) + ' Kč'; }
 
+  /* ============================================================
+     JISKRA V ŘÁDKU (.q-jiskra-radek, vzorník 97)
+
+     Rodina ležela od vlny Design hotová v knihovna.css:4286 a nebyla ani
+     na jedné skutečné obrazovce: číslo bez trendu je hádanka a appka
+     u peněz neměla jediný trend, který by se dal přečíst bez otevření
+     druhého grafu.
+
+     PROČ SE KRESLÍ TADY A NE PŘES kresba.jiskra(). K.jiskra staví
+     vlastní svg s přechodem, cíli a bublinou na dotyk, tedy měřidlo;
+     tahle rodina je POPISEK ŘÁDKU, 120 na 18 bodů, bez osy a bez
+     interakce, a celý její vzhled drží CSS (tah 2 body, koncová tečka
+     plnou tuší, tichá varianta na tuš 3). Zbývá spočítat cestu, což je
+     pět řádků, a obojí tím zůstane tím, čím je.
+
+     Rozměr je v BODECH, ne v procentech obalu: shoda.js měří šířku
+     kresby na celý bod mezi 402 a 1440 a roztažená jiskra na stole by
+     ten rozdíl vyrobila.
+
+     Rovná řada (samé nuly, jediná hodnota) se nekreslí vůbec. Čára,
+     která leží na jednom místě, netvrdí nic, a prázdný stav bloku to
+     řekne větou.
+     ============================================================ */
+  var JISKRA_SIRKA = 120;
+  var JISKRA_VYSKA = 18;
+  // Tah je 2 body, takže střed čáry nesmí na hranu: půlka tahu by se
+  // usekla o rám viewBoxu. Okraj je proto poloviční tloušťka nahoru
+  // i dolů, zaokrouhlená na celý bod.
+  var JISKRA_OKRAJ = 2;
+
+  function jiskraRadek(hodnoty, popis, ticha) {
+    var body = (hodnoty || []).filter(function (h) { return isFinite(h); });
+    if (body.length < 2) return '';
+    var max = Math.max.apply(null, body);
+    var min = Math.min.apply(null, body);
+    if (max === min) return '';
+    var pas = JISKRA_VYSKA - JISKRA_OKRAJ * 2;
+    var krok = (JISKRA_SIRKA - JISKRA_OKRAJ * 2) / (body.length - 1);
+    var cesta = '';
+    var kx = 0, ky = 0;
+    body.forEach(function (h, i) {
+      kx = Math.round((JISKRA_OKRAJ + i * krok) * 10) / 10;
+      ky = Math.round((JISKRA_OKRAJ + (1 - (h - min) / (max - min)) * pas) * 10) / 10;
+      cesta += (i ? ' L' : 'M') + kx + ' ' + ky;
+    });
+    return '<svg class="q-jiskra-radek' + (ticha ? ' ticha' : '') +
+      '" viewBox="0 0 ' + JISKRA_SIRKA + ' ' + JISKRA_VYSKA +
+      '" role="img" aria-label="' + esc(popis) + '">' +
+      '<path d="' + cesta + '" />' +
+      '<circle cx="' + kx + '" cy="' + ky + '" r="2.5" /></svg>';
+  }
+
+
   /** Počet česky. Používá se ve zprávě po importu a u splatností. */
   // Vlastní kusu() odsud odešlo 21. srpna. Množné číslo drží D.kusy
   // v data.js a angličtina má dva tvary, ne tři (docs/21-slovnik.md).
@@ -260,8 +313,14 @@ window.Etalon = window.Etalon || {};
         '<span class="muted"> · ' + esc(x.druh || 'Other') + '</span>' +
         (x.mesicne ? ' <span class="q-chip mala akcent">monthly</span>' : '') +
         '</span><span class="v tab">' + D.cislo(x.castka) +
+        // BUBLINA U TLAČÍTKA JEN S IKONOU, vlna 16 (.q-bublina,
+        // vzorník 108). Křížek je jediné tlačítko v boku, které nemá
+        // popisek, a aria-label vidí jen odečítač. data-napoveda ho
+        // ukáže i myši a klávesnici: sdílené zpoždění 700 ms, přeskok
+        // 300 ms, bublinu staví soucastky.js.
         '<button class="q-btn holy mala" type="button" ' +
-        'aria-label="Delete expense" data-akce="smazVydaj" data-id="' +
+        'aria-label="Delete expense" data-napoveda="Delete this expense" ' +
+        'data-akce="smazVydaj" data-id="' +
         esc(x.id) + '">\u00d7</button></span></div>';
     }).join('');
     // Zápis přes host.innerHTML, ne přes sloz(): sestavení poznává psané
@@ -628,6 +687,53 @@ window.Etalon = window.Etalon || {};
     if (ko && ko.navesit) ko.navesit(novy);
   }
 
+  /* ============================================================
+     STRÁNKOVÁNÍ SEZNAMU FAKTUR (.q-strankovani, vzorník 22)
+
+     Bok All invoices je nezkrácený schválně: je to jediné místo, kde
+     jsou vidět všechny faktury naráz, a zkrácený seznam by z něj udělal
+     druhý přehled. Na deseti fakturách to ještě jde, na padesáti je to
+     tři obrazovky rolování v boku, který má být kontextem, ne obsahem.
+
+     Stránka je proto řez, ne filtr: součet nad seznamem, stoh nad ním
+     i výběr ke smazání pracují dál s CELÝM seznamem, mění se jen to,
+     kolik řádků je vidět. Vybraná faktura, která se přestránkuje pryč,
+     zůstává vybraná a počet nad tlačítkem ji dál počítá; kdyby výběr
+     patřil stránce, mazalo by se něco jiného, než co je zaškrtnuté.
+
+     Osm na stránku je výška, kterou bok unese vedle ostatních boků,
+     ne kulaté číslo: osm řádků po 44 bodech je 352, tedy pod 402 na
+     telefonu i pod výškou dráhy BOKU na stole.
+
+     Lišta se schová, dokud je stránka jediná. Stránkování nad jednou
+     stránkou je ovladač, který nic neovládá.
+     ============================================================ */
+  var PLATEB_NA_STRANU = 8;
+  var stranaPlateb = 0;
+
+  /** Lišta stránek. Krajní tlačítka jsou krok, prostřední čísla; víc
+      než sedm čísel se sráží na výsečku s trojtečkou, aby lišta zůstala
+      na jednom řádku i na 402 bodech. */
+  function strankovani(stran, ted) {
+    if (stran < 2) return '';
+    var kod = '<button class="q-strana" type="button" aria-label="Previous page"' +
+      ' data-akce="stranaPlateb" data-strana="' + (ted - 1) + '"' +
+      (ted === 0 ? ' disabled' : '') + '>\u2039</button>';
+    var od = Math.max(0, Math.min(ted - 2, stran - 5));
+    var doStrany = Math.min(stran - 1, Math.max(ted + 2, 4));
+    if (od > 0) kod += '<span class="q-strana" aria-hidden="true">\u2026</span>';
+    for (var i = od; i <= doStrany; i++) {
+      kod += '<button class="q-strana" type="button" data-akce="stranaPlateb"' +
+        ' data-strana="' + i + '"' + (i === ted ? ' aria-current="page"' : '') +
+        '>' + (i + 1) + '</button>';
+    }
+    if (doStrany < stran - 1) kod += '<span class="q-strana" aria-hidden="true">\u2026</span>';
+    kod += '<button class="q-strana" type="button" aria-label="Next page"' +
+      ' data-akce="stranaPlateb" data-strana="' + (ted + 1) + '"' +
+      (ted >= stran - 1 ? ' disabled' : '') + '>\u203a</button>';
+    return kod;
+  }
+
   function kresliVsePlatby(el) {
     var host = q(el, 'vsePlatby');
     if (!host) return;
@@ -658,7 +764,21 @@ window.Etalon = window.Etalon || {};
     if (!vse.length) { host.dataset.slozeno = ''; return; }
     pisTise(el, 'vsePlatbyPocet', String(vse.length));
 
-    sloz(host, vse.map(function (p) {
+    // Řez stránky. Součet nad seznamem a stoh pod ním zůstávají nad
+    // celým seznamem, mění se jen počet vidět: viz oddíl STRÁNKOVÁNÍ.
+    var stran = Math.max(1, Math.ceil(vse.length / PLATEB_NA_STRANU));
+    if (stranaPlateb > stran - 1) stranaPlateb = stran - 1;
+    if (stranaPlateb < 0) stranaPlateb = 0;
+    var strana = vse.slice(stranaPlateb * PLATEB_NA_STRANU,
+      (stranaPlateb + 1) * PLATEB_NA_STRANU);
+    ukaz(el, 'vsePlatbyStrankovani', stran > 1);
+    sloz(q(el, 'vsePlatbyStrany'), strankovani(stran, stranaPlateb));
+    pis(el, 'vsePlatbySouhrn', stran > 1
+      ? 'Showing ' + (stranaPlateb * PLATEB_NA_STRANU + 1) + ' to ' +
+        (stranaPlateb * PLATEB_NA_STRANU + strana.length) + ' of ' + vse.length
+      : '');
+
+    sloz(host, strana.map(function (p) {
       var jmeno = jmenoUPlatby(p);
       var nazev = p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number';
       var den = denPlatby(p);
@@ -1116,6 +1236,202 @@ window.Etalon = window.Etalon || {};
     }
   }
 
+  /* ============================================================
+     OPAKOVANÁ FAKTURACE PAUŠÁLŮ (mezera M12)
+
+     Paušál se do dneška jenom POČÍTAL. pausalniPrijem() ho sčítá do
+     jistého příjmu a pipeline() ho bere jako jistotu na dvanáct měsíců
+     dopředu (data.js), jenže faktura z něj nevznikla nikdy: fakturuj()
+     umí jedině zbytek sjednané ceny po předání. Do runway tedy tekl
+     příjem, který nikdo nevyfakturoval, a opakovaná fakturace, tedy
+     přesně ta práce, kterou má appka ušetřit, se dělala mimo appku.
+
+     PROČ TO JDE BEZ NOVÉHO POLE V DATECH. Analýza mezer navrhovala
+     zakazka.pausalOd a zakazka.pausalPosledni. Datovou vrstvu vlastní
+     jiná dráha, tak se sem nepřidávají; místo pole se čte to, co v
+     datech UŽ leží. Doklad paušálu nese jméno "Retainer <zakázka>,
+     Sep 2026", tedy jméno s měsícem, a "už je za tenhle měsíc
+     vystaveno" je pak prostá otázka, jestli takové jméno mezi platbami
+     je. Vedlejší užitek: v seznamu All invoices je z názvu vidět, za
+     který měsíc doklad je, což by z pole pausalPosledni vidět nebylo.
+
+     ŽÁDNÝ VÝPOČET SE NEMĚNÍ. Doklad vzniká D.rucnaFaktura(), tedy touž
+     cestou, jakou už od vlny 6 chodí ruční faktura z tlačítka New
+     invoice, se stejným tvarem záznamu i stejným zdrojem čísla dokladu.
+     Součty na Cash (zaplaceno, k faktuře, čeká, po splatnosti) tím
+     dostanou další řádek stejného druhu, nikoli jinou rovnici.
+     ============================================================ */
+
+  /** Jméno dokladu paušálu za jeden měsíc. Nese měsíc a rok, protože
+      právě podle něj se pozná, že už je vystaveno; zkratka měsíce, ne
+      číslo, ze stejného důvodu jako u ostatních dat v appce (8/2 a 2/8
+      znamená každé něco jiného podle toho, kdo se dívá). */
+  function pausalNazev(z, m) {
+    return 'Retainer ' + (z.nazev || ('job ' + z.cislo)) + ', ' +
+      D.MESICE_3[m.getMonth()] + ' ' + m.getFullYear();
+  }
+
+  /** Zakázky v péči, které mají sjednaný paušál. */
+  function pausalniZakazky() {
+    return (D.db.zakazky || []).filter(function (z) {
+      return z && z.faze === 7 && z.pausal > 0;
+    });
+  }
+
+  /** Co se má tenhle měsíc vystavit. Vypadne z toho, co už vystavené
+      je, takže se dvakrát nefakturuje ani po překreslení, ani po
+      návratu na obrazovku. */
+  function pausalyKVystaveni() {
+    var m = D.dnes();
+    var hotovo = {};
+    (D.db.platby || []).forEach(function (p) {
+      if (p && p.nazev) hotovo[p.nazev] = true;
+    });
+    return pausalniZakazky().map(function (z) {
+      return { z: z, nazev: pausalNazev(z, m), castka: z.pausal };
+    }).filter(function (x) { return !hotovo[x.nazev]; });
+  }
+
+  /** Řádky bloku. Skládá se z toho, co čeká; když nečeká nic a paušály
+      přitom jsou, je to hotový stav, ne prázdný, a řekne to věta. */
+  function kresliPausalFaktury(el) {
+    var vsech = pausalniZakazky();
+    // Bez jediného paušálu není o čem mluvit a blok zmizí celý. Nula
+    // vystavených z nuly sjednaných je výplň, ne údaj.
+    ukaz(el, 'bokPausalFaktury', vsech.length > 0);
+    if (!vsech.length) return;
+
+    var ceka = pausalyKVystaveni();
+    var soucet = ceka.reduce(function (a, x) { return a + x.castka; }, 0);
+    var mesic = D.MESICE[D.dnes().getMonth()];
+
+    pis(el, 'pausalFakturyMesic', mesic);
+    ukaz(el, 'pausalFakturySeznam', ceka.length > 0);
+    ukaz(el, 'pausalFakturyHotovo', ceka.length === 0);
+    var tl = ukaz(el, 'pausalVystav', ceka.length > 0);
+
+    if (!ceka.length) {
+      pis(el, 'pausalFakturyHotovo',
+        'All ' + D.kusy(vsech.length, 'retainer') + ' for ' + mesic +
+        ' are issued. The next one is due next month.');
+      pis(el, 'pausalFakturySoucet', '');
+      return;
+    }
+
+    // Obyčejný zápis, ne odometr: součet se mění jednou za měsíc a
+    // dosedající číslice by na něm byla pohyb bez sdělení.
+    pis(el, 'pausalFakturySoucet', kc(soucet));
+    if (tl) tl.textContent = 'Issue ' + D.kusy(ceka.length, 'retainer');
+    sloz(q(el, 'pausalFakturySeznam'), ceka.map(function (x) {
+      return '<div class="row"><span class="k">' +
+        esc(D.jmenoKlienta(x.z.klient) || x.z.nazev) +
+        '<span class="muted"> \u00b7 ' + esc(x.z.nazev) + '</span></span>' +
+        '<span class="v tab">' + D.cislo(x.castka) + '</span></div>';
+    }).join(''));
+  }
+
+  /** Potvrzení před hromadným vystavením. Je to zápis do databáze, který
+      uvidí celý tým, a je jich naráz víc než jeden, takže se ptá stejně
+      jako hromadné mazání faktur o kus výš. */
+  function zeptejSeNaPausaly(tlacitko) {
+    var a = A();
+    var ceka = pausalyKVystaveni();
+    if (!a || !ceka.length) { odmitni(tlacitko, 'Nothing to issue'); return; }
+    var soucet = ceka.reduce(function (n, x) { return n + x.castka; }, 0);
+    var vypis = ceka.map(function (x) {
+      return '<div class="row"><span class="k">' + esc(x.nazev) +
+        '</span><span class="v tab">' + D.cislo(x.castka) + '</span></div>';
+    }).join('');
+
+    var telo = a.plachta('Issue ' + D.kusy(ceka.length, 'retainer') + '?',
+      '<div class="list tight mt3">' + vypis + '</div>' +
+      '<div class="txt mt3">' + kc(soucet) + ' in total, due in 14 days.</div>' +
+      '<div class="pod mt2">Each retainer becomes an invoice with its own ' +
+        'document number, the same way New invoice works. Issue it once ' +
+        'a month; a month already issued is not offered again.</div>' +
+      '<div class="mt4"><button class="q-btn plny akcent siroky" type="button" data-vystav>Issue</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-potvrzeni');
+    telo.querySelector('[data-vystav]').addEventListener('click', function () {
+      a.zavriPlochu();
+      vystavPausaly(ceka);
+    });
+    telo.querySelector('[data-zpet]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+  }
+
+  /** Vystavení fronty paušálů. Číslo dokladu vydává databáze a vydává ho
+      po jednom, takže se fronta odbavuje POSTUPNĚ, ne paralelně: dvě
+      žádosti naráz by mohly dostat totéž číslo, a to je účetní problém,
+      ne technický detail (týž důvod stojí u hlavniUkon výš).
+
+      Nepřihlášený přístroj si číslo počítá sám v mistniCislo() a sklad
+      nepotřebuje; přihlášený bez skladu fakturovat nesmí, jinak by
+      faktura tiše nevznikla. */
+  function vystavPausaly(fronta) {
+    var S = window.Etalon.sklad;
+    var a = A();
+    var hotovo = 0, castka = 0;
+
+    function konec(veta) {
+      if (veta) { Z.cvak('chyba'); rekni(veta); }
+      else if (hotovo) {
+        Z.cvak('cedule');
+        rekni('Issued ' + D.kusy(hotovo, 'retainer') + ', ' + kc(castka));
+      }
+      if (a) a.prekresli();
+    }
+
+    function dalsi() {
+      if (!fronta.length) { konec(''); return; }
+      var x = fronta.shift();
+
+      function zapis(cislo, veta) {
+        if (veta) { konec(veta); return; }
+        var zaznam = D.rucnaFaktura({
+          klient: x.z.klient, castka: x.castka, nazev: x.nazev
+        }, cislo || '');
+        if (zaznam) { hotovo++; castka += x.castka; }
+        dalsi();
+      }
+
+      if (S && S.cisloFaktury) { S.cisloFaktury(zapis); return; }
+      if (D.prihlasen && D.prihlasen()) {
+        konec('This build cannot issue an invoice number.');
+        return;
+      }
+      zapis('', '');
+    }
+
+    dalsi();
+  }
+
+  /** Trend hlavního čísla, vlna 16 (.q-jiskra-radek, vzorník 97).
+
+      Klapkové počítadlo říká, kolik přišlo TENHLE měsíc, a to samo o sobě
+      neřekne, jestli je to hodně nebo málo: k tomu je potřeba loňských
+      dvanáct měsíců, a ty do dneška ležely jen na vysunuté ploše Year.
+      Jiskra je vrátí na Cash, do jednoho řádku vedle popisku, bez druhého
+      grafu a bez místa navíc.
+
+      Data jsou D.rok(), tedy tatáž dvanáctka, ze které kreslí roční graf;
+      nic se nepočítá znovu. Rovný rok (samé nuly, jeden jediný měsíc) se
+      nekreslí a řádek zmizí, protože čára bez sklonu netvrdí nic. */
+  function kresliJiskraRok(el) {
+    var host = q(el, 'jiskraRokKresba');
+    if (!host) return;
+    var mesice = D.rok();
+    var kod = jiskraRadek(
+      mesice.map(function (m) { return m.castka; }),
+      'Paid over the last twelve months',
+      false);
+    ukaz(el, 'jiskraRok', !!kod);
+    sloz(host, kod);
+  }
+
   /** Klienti, ne zakázky: dvě zakázky v péči u jednoho klienta jsou pořád
       jeden rozhovor. Zakázka bez klienta se počítá sama za sebe, jinak by
       se všechny takové slily v jednu. */
@@ -1260,6 +1576,17 @@ window.Etalon = window.Etalon || {};
         if (akce === 'vyberPlatbu') prepniVyberPlatby(b.dataset.id);
         if (akce === 'vybratVse') vybratVsePlatby();
         if (akce === 'smazVybrane') zeptejSeSmazaniPlateb();
+        // Opakovaná fakturace paušálů, vlna 16 (mezera M12). Jeden úkon
+        // na celý měsíc, potvrzení nad seznamem toho, co vznikne.
+        if (akce === 'pausalVystav') zeptejSeNaPausaly(b);
+        // Stránka seznamu faktur, vlna 16. Je to poloha ruky nad
+        // seznamem, ne vlastnost dat, takže se drží v modulu a po
+        // odchodu z obrazovky se zapomene, stejně jako pořadí ve výběru.
+        if (akce === 'stranaPlateb') {
+          stranaPlateb = Number(b.dataset.strana) || 0;
+          var aStr = A();
+          if (aStr) aStr.prekresli();
+        }
       });
     },
 
@@ -1315,6 +1642,8 @@ window.Etalon = window.Etalon || {};
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
+      kresliPausalFaktury(el);
+      kresliJiskraRok(el);
       // Náklady se kreslí vždycky, i když paušály nad prázdnotou zmizely:
       // blok je teď živý zápis, ne doplněk paušálů.
       kresliNaklady(el);
@@ -2201,6 +2530,7 @@ window.Etalon = window.Etalon || {};
       kresliRozpis(el, []);
       kresliQR(el, 0, '');
       pis(el, 'akce', 'Issue');
+      ukaz(el, 'volbaZaplaceno', false);
       return;
     }
 
@@ -2210,6 +2540,13 @@ window.Etalon = window.Etalon || {};
     // Boky patří zakázce, tak se kreslí v obou živých stavech plochy,
     // podklad i vystaveno; v prázdnu zmizí spolu s tělem.
     kresliFakturaBoky(el, z, k);
+
+    // VARIANTA DĚLENÉHO TLAČÍTKA JEN NAD PODKLADEM, vlna 16. Nad už
+    // vystavenou fakturou je hlavní úkon Mark paid, takže by položka
+    // Issue and mark paid nabízela vystavení něčeho, co vystavené je.
+    // Nabídka, ve které jedna položka nic nedělá, je horší než nabídka
+    // o jedné položce.
+    ukaz(el, 'volbaZaplaceno', k.castka > 0);
 
     if (k.castka > 0) {
       // Podklad. Je co vystavit, tlačítko to udělá.
@@ -2334,7 +2671,11 @@ window.Etalon = window.Etalon || {};
       // fakturou leží kostra. Kdyby se překreslovalo hned za voláním,
       // přepsalo by kostru zpátky na podklad ještě dřív, než databáze
       // odpoví.
-      if (t.dataset.akce === 'hlavni') { hlavniUkon(t, function () { kresliFakturu(el); }); }
+      if (t.dataset.akce === 'hlavni') { hlavniUkon(t, function () { kresliFakturu(el); }, false); }
+      // Varianta z děleného tlačítka, vlna 16: vystavit a rovnou
+      // odškrtnout jako zaplacené. Táž cesta, jen s druhým krokem;
+      // částka je stejná, mění se jen řádek rozpadu na Cash.
+      if (t.dataset.akce === 'hlavniZaplaceno') { hlavniUkon(t, function () { kresliFakturu(el); }, true); }
       if (t.dataset.akce === 'volba') { drzena = t.dataset.id; kresliFakturu(el); }
       if (t.dataset.akce === 'razeni') { prehodRazeni(t.dataset.sloupec); kresliFakturu(el); }
       // Ruční faktura, vlna 6. Formulář nahradí podklad na téže plachtě,
@@ -2342,18 +2683,13 @@ window.Etalon = window.Etalon || {};
       // vrátí na Cash pod ní.
       if (t.dataset.akce === 'nova') { otevriNovouFakturu(t); }
     });
-    // Hlavička tabulky je th, ne tlačítko, takže si klávesnici obsluhuje
-    // sama: tabulátor ji potká přes tabindex a Enter nebo mezerník ji
-    // přehodí, tedy stejně jako tlačítko. Bez tohohle by se dalo řazení
-    // přehodit jenom prstem.
-    el.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      var t = e.target.closest ? e.target.closest('[data-akce="razeni"]') : null;
-      if (!t) return;
-      e.preventDefault();
-      prehodRazeni(t.dataset.sloupec);
-      kresliFakturu(el);
-    });
+    // RUČNÍ KLÁVESNICE HLAVIČKY ODEŠLA S RODINOU, vlna 16. Hlavička
+    // byla th s tabindex="0" a tenhle posluchač jí dopisoval Enter
+    // a mezerník, tedy chování tlačítka. Rodina .q-tabulka-razeni má
+    // uvnitř opravdové button, takže obojí obsluhuje prohlížeč sám
+    // a zaostřovací prstenec sedí na ovladači, ne na celé buňce.
+    // Ťuknutí i klávesa jdou teď stejnou cestou přes data-akce="razeni"
+    // v posluchači výš.
 
     // LIŠTA NÁSTROJŮ A ŘADA SDÍLENÍ, vlna 15. Obě rodiny vystřelují
     // vlastní událost (kokonut.js vystrel), obrazovka je jen poslouchá
@@ -2457,7 +2793,7 @@ window.Etalon = window.Etalon || {};
   /** Hlavní úkon podkladu. Hotovo se volá na každém konci, i na tom
       neúspěšném: plocha se musí překreslit vždycky, jinak by po odmítnutí
       zůstala viset kostra. */
-  function hlavniUkon(tlacitko, hotovo) {
+  function hlavniUkon(tlacitko, hotovo, zaplatitHned) {
     hotovo = hotovo || function () {};
     var k = vyberZakazku();
     if (!k) { odmitni(tlacitko, 'Nothing to invoice'); hotovo(); return; }
@@ -2499,7 +2835,7 @@ window.Etalon = window.Etalon || {};
         hotovo();
         return;
       }
-      vystav(tlacitko, k, '', hotovo);
+      vystav(tlacitko, k, '', hotovo, zaplatitHned);
       return;
     }
     // Tady a nikde jinde v modulu se čeká na data. Číslo vydává databáze,
@@ -2509,7 +2845,7 @@ window.Etalon = window.Etalon || {};
     S.cisloFaktury(function (cislo, veta) {
       ukazCekani(tlacitko, false);
       if (veta) { odmitni(tlacitko, veta); hotovo(); return; }
-      vystav(tlacitko, k, cislo, hotovo);
+      vystav(tlacitko, k, cislo, hotovo, zaplatitHned);
     });
   }
 
@@ -2566,23 +2902,52 @@ window.Etalon = window.Etalon || {};
     return true;
   }
 
-  function vystav(tlacitko, k, cislo, hotovo) {
+  /* VYSTAVIT, VOLITELNĚ I ODŠKRTNOUT, vlna 16 (varianta z .q-dvojite).
+
+     Paušál a drobná zakázka se běžně platí hned, takže se do dneška
+     musela faktura vystavit, plocha zavřít, doklad najít v boku All
+     invoices a tam odškrtnout. Varianta to spojí do jednoho úkonu.
+
+     PENÍZE SE TÍM NEPŘEPOČÍTÁVAJÍ. Částka je v obou případech táž
+     hodnota z D.fakturuj(), tedy kFakturaci() zakázky; nesahá se ani na
+     rovnici, ani na zaokrouhlení. Mění se jediné: do kterého řádku
+     rozpadu na Cash ta částka spadne. Změřeno na jedné faktuře 30 000 Kč
+     nad týmiž daty:
+       Issue                  Waiting 30 000, Paid 0,      Done, měsíc 0
+       Issue and mark paid    Waiting 0,      Paid 30 000, Done, měsíc 30 000
+     Součet zaplaceno + čeká je v obou případech 30 000, tedy nic
+     nepřibylo ani nezmizelo. Druhý krok je doslova D.zaplat(), tedy
+     tentýž zápis, jaký dělá tlačítko Mark paid na téhle ploše.
+
+     Doklad se hledá jako POSLEDNÍ přírůstek db.platby, ne podle čísla:
+     nepřihlášený přístroj si číslo počítá sám v mistniCislo(), takže
+     předané cislo bývá prázdné a shoda podle něj by minula. fakturuj()
+     do platby jenom push(), takže poslední záznam je ten právě vzniklý;
+     podmínka na zakázku a nezaplacenost to ještě jistí. */
+  function vystav(tlacitko, k, cislo, hotovo, zaplatitHned) {
     hotovo = hotovo || function () {};
     if (zamceno) { odmitni(tlacitko, 'The draft is locked. Turn Lock off first.'); hotovo(); return; }
     var castka = D.fakturuj(k.z.id, cislo);
     if (!castka) { odmitni(tlacitko, 'Nothing to invoice'); hotovo(); return; }
+    var zaplaceno = false;
+    if (zaplatitHned) {
+      var novy = D.db.platby[D.db.platby.length - 1];
+      if (novy && novy.zakazka === k.z.id && !novy.zaplaceno) {
+        D.zaplat(novy.id);
+        zaplaceno = true;
+      }
+    }
     Z.cvak('cedule');
     hotovo();
     // PŘEVOD PRVNÍ, OZNÁMENÍ ZA NÍM. hotovo() plochu překreslilo, takže
     // se převod hledá až teď; kdyby se odkryl dřív, kresli by ho zase
     // schoval.
     var el = tlacitko && tlacitko.closest ? tlacitko.closest('.stage') : null;
+    var veta = (zaplaceno ? 'Issued and paid, ' : 'Issued, ') + kc(castka);
     if (prevodFaktury(el, k, cislo, castka)) {
-      window.setTimeout(function () {
-        oznam(tlacitko, 'Issued, ' + kc(castka));
-      }, PREVOD_DO_TOASTU);
+      window.setTimeout(function () { oznam(tlacitko, veta); }, PREVOD_DO_TOASTU);
     } else {
-      oznam(tlacitko, 'Issued, ' + kc(castka));
+      oznam(tlacitko, veta);
     }
   }
 
@@ -3220,15 +3585,40 @@ window.Etalon = window.Etalon || {};
     return { zalohy: zalohy, doplatky: doplatky, stare: stare };
   }
 
-  /** Prepinac rezimu DPH a jeho dopad na runway. Platce odvadi 21 procent
-      ze zaplaceneho, neplatce nic. Vraci oboji, aby obrazovka ukazala,
-      o kolik se runway pohne, driv nez se prepinac prehodi. */
+  /* PREPINAC REZIMU DPH A JEHO DOPAD NA RUNWAY.
+
+     POCITA TO DATOVA VRSTVA, TENHLE MODUL UZ NE, vlna 16. Do teto chvile
+     si funkce odvod pocitala sama: 21 procent ze zaplaceneho za mesic,
+     a k tomu vracela odtokBez: o.celkem a odtokSDph: o.celkem + odvod.
+     Obojí bylo od verze 14 datove vrstvy spatne. odtok() od te chvile
+     DPH uz OBSAHUJE (klic dph v rozpadu), takze se odvod pripocital
+     podruhe, a sazba 21 psana v kodu obchazela nastaveni.dphSazba
+     i to, ze cast dokladu si svoje dph nese s sebou.
+
+     Zmereno nad tymiz zkusebnimi daty, jaka vyrabi projdi.js
+     ve vyrobData(), skript scratchpad/mer_dph.js:
+
+       platce      pred: odtokBez 63 343, odtokSDph 63 343, odvod 0
+                   po:   odtokBez 60 884, odtokSDph 63 343, odvod 2 459
+       neplatce    pred: odtokBez 60 884, odtokSDph 60 884, odvod 0
+                   po:   odtokBez 60 884, odtokSDph 63 343, odvod 2 459
+
+     Obrazovka tedy v obou rezimech tvrdila, ze prepnuti nestoji nic;
+     ted rekne 2 459 Kc mesicne. Cislo se nemeni jen tady: D.dphDopad()
+     ho pocita touz simulaci jako Runway, takze Cashflow a Runway maji
+     od teto chvile jedno cislo misto dvou.
+
+     Zaloha bez datove vrstvy zustava, aby modul nespadl na starsim
+     sestaveni; pocita uz ale z rozpadu odtoku, ne z vlastni sazby. */
   function cfDphDopad() {
+    if (typeof D.dphDopad === 'function') return D.dphDopad();
     var platce = !!(D.db.nastaveni && D.db.nastaveni.dphPlatce);
-    var zaplaceno = D.penize().zaplaceno;
-    var odvod = platce ? Math.round(zaplaceno * 0.21) : 0;
     var o = D.odtok();
-    return { platce: platce, odvod: odvod, odtokBez: o.celkem, odtokSDph: o.celkem + odvod };
+    var dph = Number(o.dph) || 0;
+    return {
+      platce: platce, odvod: dph,
+      odtokBez: o.celkem - dph, odtokSDph: o.celkem
+    };
   }
 
   function cfPrepnoutDph() {

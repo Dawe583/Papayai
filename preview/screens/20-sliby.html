@@ -332,6 +332,58 @@
   .s-sliby [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-sliby [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 
+  /* ÚKONY POD ŘÁDKEM (q-svih, knihovna.css:4326, vzorník 101).
+
+     PŘECHOD PATŘÍ NÁVRATU, NE TAHU. Rodina má na .q-svih-obsah přechod
+     transform 0,24 s napevno, jenže obsluha v preview/soucastky.js sází
+     během tahu inline transform snímek po snímku a před tahem sundává
+     třídu .navrat, tedy počítá s tím, že se přechod na tahu nekreslí.
+     S přechodem napořád jede řádek za prstem o 240 ms pozadu a puštění
+     dojede až čtvrt vteřiny po tom, co prst odejde. Tady se to vrací do
+     původního záměru: tah bez přechodu, návrat s ním. Vada je
+     v knihovna.css a patří jejímu vlastníkovi, viz závěrečná zpráva.
+
+     ŘÁDEK ZŮSTÁVÁ ŘÁDEK. Rodina má rádius --r-m, což by ze čtyř řádků
+     seznamu udělalo čtyři dlaždice; seznam je seznam, tak se rádius
+     ruší a obal si bere jen ořez, kvůli kterému tam je. */
+  .s-sliby .q-svih { border-radius: 0; }
+  .s-sliby .q-svih-obsah:not(.navrat) { transition: none; }
+
+  /* ŘÁDEK MUSÍ BÝT NEPRŮHLEDNÝ, JINAK ÚKONY PROSVÍTAJÍ POŘÁD.
+     Rodina staví úkony absolutně UVNITŘ obalu (right 0, šířka 128),
+     takže je overflow: hidden nikdy neschová: schovat je může jedině
+     řádek, který přes ně leží. .q-polozka má ale background: none
+     (knihovna.css:1294), takže zelené a šedé tlačítko svítí zpod
+     každého řádku i v klidu. Je to vada rodiny, ne téhle obrazovky,
+     a stejně se chová i vzorník; hlášení je v závěrečné zprávě.
+
+     TUŠ SE NEHÁDÁ, BERE SE ZE ZEMĚ, NA KTERÉ SEZNAM LEŽÍ. V kůži skla
+     kreslí .screen přechod 145 stupňů mezi --panel-a a --panel-b
+     a obě hodnoty jsou v Dni #ffffff a v Noci #000000 (etalon.css:449
+     a :508), takže plochá --panel-a sedí na bod a žádný šev nevzniká.
+     V kůži Surface je zem --sk-zem plus velmi jemný lesk (etalon.css,
+     body.plochy .screen), takže se bere táž barva bez lesku; lesk je
+     podle vlastní hlavičky konzervativně pod mezí vnímatelnosti. */
+  .s-sliby .q-svih-obsah { background: var(--panel-a); }
+  body.plochy .s-sliby .q-svih-obsah { background: var(--sk-zem); }
+
+  /* VLASOVÁ LINKA MEZI ŘÁDKY. Knihovna ji sází pravidlem
+     .q-polozka + .q-polozka (knihovna.css:1334), jenže mezi obalem
+     q-svih řádky sourozenci nejsou. Linka se proto vrací o patro výš,
+     touž tuší i touž šířkou. V poloze Nabídky obal není a původní
+     pravidlo platí dál, takže se linka nikde nezdvojí. */
+  .s-sliby .q-svih + .q-svih .q-polozka {
+    border-top: var(--w-s) solid var(--rule-d);
+  }
+
+  /* TICHÝ ÚKON POD ŘÁDKEM. Rodina zná jen dvě barvy, úspěch a pozor,
+     protože počítá s dvojicí archivovat a smazat. Přiřazení není ani
+     jedno: nic se jím neztrácí a nic se nedokončuje, tak nemá dostat
+     ani zelenou, ani červenou. Bere plochu 3 a normální tuš, tedy tytéž
+     hodnoty, jaké má klidné tlačítko jinde v appce; bílá tuš z rodiny
+     by na ní zmizela. */
+  .s-sliby .q-svih-akce button.klidna { background: var(--plocha-3); color: var(--ink); }
+
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
      proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
      jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
@@ -475,46 +527,90 @@
 
       <!-- Seznam podle voliče. Sliby mají zaškrtátko s odskokem, nabídka
            se posouvá stavem dál; obojí kreslí moduly/40-obchod.js. -->
-      <div class="q-seznam mt3" data-p="seznam">
+      <div class="q-seznam mt3" data-p="seznam" data-napovedy>
 
-        <div class="q-polozka klik slib" data-akce="splnit" data-id="s2">
-          <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Done" data-akce="splnit" data-id="s2"><i class="znak"></i></button>
-          <span class="telo">
-            <span class="co">Follow up on the proposal</span>
-            <span class="komu">Client B, <b class="majitel" data-akce="prirad" data-id="s2">David</b></span>
+        <!-- ÚKONY POD ŘÁDKEM (q-svih, knihovna.css:4326, vzorník 101;
+             chování v preview/soucastky.js pod značkou data-svih, tvar
+             podle SwipeActions z iOS seznamů). Tah doleva odkryje dva
+             úkony, které se do řádku nevejdou: odškrtnutí a přiřazení.
+             Do dneška jelo po řádku P.prejezd z pohyb.js a uměl JEDEN
+             směr a JEDEN úkon (doprava odškrtnout), a hlavně po sobě
+             nenechal nic, na co by se dalo ťuknout: kdo gesto neznal,
+             nedozvěděl se o něm. Dva stroje na jeden tah být nemůžou,
+             oba by psaly do téhož transformu, takže přejezd na tomhle
+             seznamu skončil a rodina ho nahradila celý, viz komentář
+             u O.sliby v moduly/40-obchod.js.
+
+             KLÁVESNICE JE SOUČÁST RODINY: šipka vlevo úkony odkryje,
+             šipka vpravo je zase schová, a obojí je pořád i v řádku
+             samotném (krabička odškrtává, jméno přiřazuje). Gesto je
+             zkratka, ne jediná cesta. -->
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="splnit" data-id="s2">Done</button>
+            <button class="klidna" type="button" data-akce="prirad" data-id="s2">Assign</button>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">today</span></span>
+          <div class="q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id="s2">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Done" data-napoveda="Mark it done"
+                    data-akce="splnit" data-id="s2"><i class="znak"></i></button>
+            <span class="telo">
+              <span class="co">Follow up on the proposal</span>
+              <span class="komu">Client B, <b class="majitel" data-akce="prirad" data-id="s2">David</b></span>
+            </span>
+            <span class="akce"><span class="q-chip mala varovani">today</span></span>
+          </div>
         </div>
 
-        <div class="q-polozka klik slib" data-akce="splnit" data-id="s3">
-          <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Done" data-akce="splnit" data-id="s3"><i class="znak"></i></button>
-          <span class="telo">
-            <span class="co">Invoice draft 002</span>
-            <span class="komu"><b class="majitel" data-akce="prirad" data-id="s3">David</b></span>
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="splnit" data-id="s3">Done</button>
+            <button class="klidna" type="button" data-akce="prirad" data-id="s3">Assign</button>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">today</span></span>
+          <div class="q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id="s3">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Done" data-napoveda="Mark it done"
+                    data-akce="splnit" data-id="s3"><i class="znak"></i></button>
+            <span class="telo">
+              <span class="co">Invoice draft 002</span>
+              <span class="komu"><b class="majitel" data-akce="prirad" data-id="s3">David</b></span>
+            </span>
+            <span class="akce"><span class="q-chip mala varovani">today</span></span>
+          </div>
         </div>
 
-        <div class="q-polozka klik slib" data-akce="splnit" data-id="s1">
-          <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Done" data-akce="splnit" data-id="s1"><i class="znak"></i></button>
-          <span class="telo">
-            <span class="co">Send the preview</span>
-            <span class="komu">Client A, <b class="majitel" data-akce="prirad" data-id="s1">Max</b></span>
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="splnit" data-id="s1">Done</button>
+            <button class="klidna" type="button" data-akce="prirad" data-id="s1">Assign</button>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">tomorrow</span></span>
+          <div class="q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id="s1">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Done" data-napoveda="Mark it done"
+                    data-akce="splnit" data-id="s1"><i class="znak"></i></button>
+            <span class="telo">
+              <span class="co">Send the preview</span>
+              <span class="komu">Client A, <b class="majitel" data-akce="prirad" data-id="s1">Max</b></span>
+            </span>
+            <span class="akce"><span class="q-chip mala varovani">tomorrow</span></span>
+          </div>
         </div>
 
-        <div class="q-polozka klik slib hotovo" data-akce="splnit" data-id="s4">
-          <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="true"
-                  aria-label="Done" data-akce="splnit" data-id="s4"><i class="znak"></i></button>
-          <span class="telo">
-            <span class="co">Send the July invoice draft</span>
-            <span class="komu"><b class="majitel" data-akce="prirad" data-id="s4">David</b></span>
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="splnit" data-id="s4">Undo</button>
+            <button class="klidna" type="button" data-akce="prirad" data-id="s4">Assign</button>
           </span>
-          <span class="akce"><span class="q-chip mala uspech">done</span></span>
+          <div class="q-polozka klik slib q-svih-obsah hotovo" data-akce="splnit" data-id="s4">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="true"
+                    aria-label="Done" data-napoveda="Back to pending"
+                    data-akce="splnit" data-id="s4"><i class="znak"></i></button>
+            <span class="telo">
+              <span class="co">Send the July invoice draft</span>
+              <span class="komu"><b class="majitel" data-akce="prirad" data-id="s4">David</b></span>
+            </span>
+            <span class="akce"><span class="q-chip mala uspech">done</span></span>
+          </div>
         </div>
 
       </div>
