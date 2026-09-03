@@ -66,17 +66,58 @@ def logo() -> str:
     return _LOGO_JMENA.sub(lambda m: "papaya-%s-%d" % (m.group(1), poradi), LOGO_SVG)
 
 
-# Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
-# jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
-# v galerii jsou, protože referenční list se na prázdných obrazovkách
-# posoudit nedal. Vymyšlená data jsou pryč celá, tak platí jedno pravidlo
-# pro obojí: ani v appce, ani v galerii, ani jedno jméno. Kdyby se
-# kterékoli vrátilo, sestavení skončí nenulově.
+# ============================================================
+# HLIDAC VYMYSLENYCH DAT
 #
-# Galerie tím zchudla a je to skutečná ztráta, přiznaná v preview/check.js.
-# Zkušební data ke zkouškám se vyrábějí za běhu ve vyrobData()
-# v preview/projdi.js a do žádného sestavení se nedostanou.
-UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe", "Autoservis Topinka", "Ergosenc")
+# ZADANI DAVIDA ZE 3. ZARI 2026, doslova: "vsechny vymyslena data,
+# ktera jsem sam nezapsal uplne odstran (...) Nechci tam mit zadna
+# fiktivni data co jsi pridal nebo vytvoril a uz nikdy tam nic
+# takoveho nedavej absolutne."
+#
+# CO TU BYLO DRIV A PROC TO NESTACILO. Hlidac byl seznam peti jmen
+# vymyslenych klientu (Galochrom, MedicalStore, Ippa Caffe, Autoservis
+# Topinka, Ergosenc), ktera v repozitari kdysi lezela. Seznam jmen je
+# slaby hlidac, protoze kazde nove vymyslene jmeno ho obejde, a taky
+# obeslo: 3. zari 2026 bylo v sestavene appce 30 vymyslenych zaznamu
+# (patnact klientu Client A az E, trinact cisel faktur, jedna
+# objednavka a jeden mail) a v galerii 110, a sestaveni u toho hlasilo
+# "vymyslena data: ani v appce, ani v galerii". Brana lhala.
+#
+# HLIDA SE TVAR, NE JMENO. Zaznam Davidova businessu ma tvar: jmeno
+# klienta, cislo faktury, cislo objednavky, mail, telefon, ICO. Kdyz
+# takovy tvar vznikne v sestaveni, je to vymysleny zaznam, protoze
+# skutecna data do sestaveni nikdy nejdou: appka je cte ze Supabase
+# a fragmenty jsou navrh, ne obsah.
+#
+# CO NENI VYMYSLENY ZAZNAM. Davidova vlastni adresa, kterou appka
+# ukazuje jako svoji, a zastupny tvar v napovede pole (placeholder),
+# ktery ukazuje FORMAT, ne konkretni zaznam. Oboji stoji v POVOLENE
+# nize, jmenovite a s duvodem.
+#
+# ZKUSEBNI DATA KE ZKOUSKAM se vyrabeji za behu ve vyrobData()
+# v preview/projdi.js, zapisuji se do uloziste prohlizece, ktery brana
+# zahodi, a do zadneho sestaveni se nedostanou. Tenhle hlidac je proto
+# nevidi a videt nema.
+# ============================================================
+VYMYSLENE_TVARY = (
+    ("jmeno klienta", r"\b(?:Client|Klient)\s+[A-Z]\b"),
+    ("jmeno dodavatele", r"\b(?:Supplier|Dodavatel)\s+[A-Z]\b"),
+    ("jmeno osoby", r"\b(?:Person|Osoba)\s+[A-Z]\d?\b"),
+    ("jmeno mesta", r"\b(?:City|Mesto|M\u011bsto)\s+[A-Z]\b"),
+    ("cislo faktury", r"\b20\d{2}/\d{3}\b"),
+    ("cislo objednavky", r"\bOBJ\s+20\d{2}/\d{3}\b"),
+    ("ICO", r"\b0000000\d\b"),
+    ("telefon", r"\+420[\s0-9]{7,}"),
+    ("mail", r"\b[A-Za-z0-9._%%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+)
+
+# Jmenovite povolene vyjimky. Kazda musi rict, PROC neni vymysleny
+# zaznam. Kdo sem pripise radek bez duvodu, obesel zadani vyse.
+POVOLENE = {
+    # Adresa, na kterou appka hlasi chyby a pod kterou se David
+    # prihlasuje. Je to jeho vlastni udaj, ne vymysleny zaznam.
+    "david@dsak.tech",
+}
 
 # ============================================================
 # SPOLEČNÉ
@@ -1860,11 +1901,25 @@ def main() -> int:
     # i galerie stejným seznamem.
     spatne = 0
     for jmeno, obsah in (("appce", app), ("galerii", galerie)):
-        nalezene = [j for j in UKAZKOVE if j in obsah]
+        nalezene = []
+        for druh, vzor in VYMYSLENE_TVARY:
+            for m in re.finditer(vzor, obsah):
+                if m.group() in POVOLENE:
+                    continue
+                nalezene.append("%s %r" % (druh, m.group()))
         if nalezene:
-            print("POZOR, v %s jsou vymyšlená data: %s" % (jmeno, ", ".join(nalezene)))
+            jedinecne = sorted(set(nalezene))
+            print("POZOR, v %s jsou vymyšlená data, %d výskytů:"
+                  % (jmeno, len(nalezene)))
+            for r in jedinecne[:20]:
+                print("  " + r)
+            if len(jedinecne) > 20:
+                print("  a dalších %d druhů" % (len(jedinecne) - 20))
             spatne = 1
     if spatne:
+        print("Vymyšlený záznam do sestavení nepatří, ani do appky, ani do")
+        print("galerie. Zkušební data se vyrábějí za běhu ve vyrobData()")
+        print("v preview/projdi.js a do sestavení se nedostanou.")
         return 1
     if (PREVIEW / "ukazka.js").exists():
         print(

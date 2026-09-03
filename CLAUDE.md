@@ -15,6 +15,47 @@ už to mají napevno). Nikdy nepoužívej adresy tvaru
 `neco@users.noreply.github.com` s vymyšleným jménem: takové adresy
 patří skutečným uživatelům GitHubu a commit se připíše cizímu člověku.
 
+## Vymyšlená data. Absolutní zákaz.
+
+David, 3. září 2026, doslova:
+
+> "vsechny vymyslena data, ktera jsem sam nezapsal uplne odstran uplne
+> stejne jako s temi invoices dej take uplne pryc. Nechci tam mit zadna
+> fiktivni data co jsi pridal nebo vytvoril a uz nikdy tam nic takoveho
+> nedavej absolutne"
+
+Je to jeho druhé rozhodnutí téhož druhu; poprvé to bylo o vymyšlených
+fakturách a klientech a tehdy se smazaly celé.
+
+**Do repozitáře ani do sestavení nepatří jediný záznam, který vypadá
+jako záznam Davidova businessu.** Tedy jméno klienta, dodavatele, osoby
+nebo města, číslo faktury nebo objednávky, mail, telefon a IČO. Neplatí
+to jen pro appku: platí to i pro galerii, pro vzorník součástek, pro
+přístupnostní popisky (`aria-label`, `alt`, `title`) a pro příklady
+v komentářích.
+
+**Vynucuje to stroj, ne slib.** `python3 preview/build.py` hlídá TVAR
+záznamu, ne seznam jmen, a na nálezu tvrdě padá; oddíl HLIDAC
+VYMYSLENYCH DAT tamtéž drží vzory i jmenovitě povolené výjimky. Do
+3. září tam byl seznam pěti jmen a obešlo ho každé nové vymyšlené
+jméno: v appce leželo 30 vymyšlených záznamů a v galerii 110, a
+sestavení u toho hlásilo, že žádná nejsou.
+
+Kde ty záznamy jsou, řekne `python3 preview/fikce.py [soubory]`. Vzory
+si čte z `build.py`, takže existuje jedna definice, ne dvě.
+
+**Čím se nahrazují.** První volbou je prázdný stav obrazovky; je to
+zároveň poctivější návrhová pravda, protože prázdná obrazovka je to,
+co člověk uvidí první den. Druhou volbou, jen když se bez vyplněného
+řádku nedá posoudit rozvržení, je zjevně strukturální obsah (slovo,
+které pojmenovává pole, nebo nula). Nikdy nová vymyšlená náhrada.
+
+**Kde zkušební data smí být.** Výhradně ve `vyrobData()`
+v `preview/projdi.js`. Vyrábějí se za běhu, zapisují se do úložiště
+prohlížeče, který brána po doběhnutí zahodí, a do žádného sestavení se
+nedostanou. Je to místo, kam je David sám poslal, když se mazaly
+faktury.
+
 ## Ostatní pravidla
 
 Pravidla práce, povinné brány a pořadí úkolů drží `docs/16-backlog.md`.
