@@ -245,7 +245,7 @@
      Naměřeno na sestavené appce, 402 na 874, skin Den:
 
        span.nazev "003 Zakázka 003"    x = 0    (deska má inkoust na 16)
-       span.druhy "Klient C, ..."      x = 0
+       span.druhy (druhý řádek)         x = 0
        span.akce se štítkem committed  pravá hrana 402, tedy PŘESNĚ na
                                        hraně displeje, a rádius rámečku
                                        jí ukusuje konec slova
@@ -504,25 +504,9 @@
              je tvar, seznam jsou hodnoty. -->
         <div class="center mt2 sk-plat" data-p="faze" data-sirka="240" data-vyska="96"></div>
 
-        <div class="q-seznam" data-p="pipeline">
-          <button class="q-polozka klik" data-go="zakazka" data-id="z001">
-            <span class="telo">
-              <span class="nazev">Invoice 2026034</span>
-              <span class="druhy">Client A, September 12</span>
-            </span>
-            <span class="akce">30,000<span class="q-chip mala uspech prijel">committed</span></span>
-          </button>
+        <div class="q-seznam" data-p="pipeline"></div>
 
-          <button class="q-polozka klik" data-go="zakazka" data-id="z003">
-            <span class="telo">
-              <span class="nazev">003 Job 003</span>
-              <span class="druhy">Client C, proposal, October 21</span>
-            </span>
-            <span class="akce">20,000<span class="q-chip mala prijel">40 %</span></span>
-          </button>
-        </div>
-
-        <div class="prazdno mt2" data-p="prazdno" hidden>
+        <div class="prazdno mt2" data-p="prazdno">
           <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
           <b>Nothing on the way</b>
@@ -671,15 +655,6 @@
                do hlavního čísla nejdou. Druh peněz nese pořád i slovo, aby
                se dal přečíst bez rozeznávání barev. -->
           <div data-p="auditSeznam" class="nalezy mt2">
-
-            <button class="q-alert prijel" data-akce="nalez" data-id="R12-k4">
-              <span class="znak">i</span>
-              <span class="telo">
-                <span class="nazev">Client went quiet</span>
-                <span class="druhy">Client A, silent 7 months, opportunity</span>
-              </span>
-              <span class="castka">60,000</span>
-            </button>
 
             <!-- R13 nemá u id předmět, je to jeden nález přes všechny
                  zakázky pod ceníkem. Tvar id je závazný, viz smlouvu. -->

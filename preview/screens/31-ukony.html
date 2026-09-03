@@ -279,7 +279,7 @@
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
           <span class="telo">
             <span>Invoice draft</span>
-            <span class="druhy" data-p="podklad">006 Client D, 10,000 Kč</span>
+            <span class="druhy" data-p="podklad">Nothing ready to invoice</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">done</span></span>
           <i class="q-reflektor-linka" aria-hidden="true"></i>
@@ -367,7 +367,7 @@
             <div>
               <div class="txt">Send the preview for approval</div>
               <div class="stav">
-                <span class="q-chip mala">001 Client A</span>
+                <span class="q-chip mala">001 Job 001</span>
                 <span class="sub">today</span>
               </div>
             </div>
@@ -376,7 +376,7 @@
             <div>
               <div class="txt">Ask about the second landing page</div>
               <div class="stav">
-                <span class="q-chip mala">002 Client B</span>
+                <span class="q-chip mala">002 Job 002</span>
                 <span class="sub">this week</span>
               </div>
             </div>
@@ -414,7 +414,7 @@
            a když se úkony na desku nevejdou, nedělá nic. -->
       <!-- BOK. Tři bloky s obsahem a pata, tedy čtyři sloupce vedle ČELA
            na 1920 (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese
-           jedno číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
+           jedno číslo ("3 notes by the guess", částku k vystavení);
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
            která něco udělá naslepo, není zkratka, ale sázka. -->
       <div class="deska-bok mt3" data-p="ukonyInbox">
@@ -428,11 +428,7 @@
 
       <div class="deska-bok mt3" data-p="ukonyFaktury">
         <span class="lbl">To invoice</span>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">006 Client D</span><span class="v tab">10,000 Kč</span></div>
-          <div class="row"><span class="k">003 Client C</span><span class="v tab">6,000 Kč</span></div>
-          <div class="row"><span class="k">Total</span><span class="v tab">16,000 Kč</span></div>
-        </div>
+        <div class="pod mt1">No job is ready to invoice yet.</div>
       </div>
 
       <!-- Třetí blok: minulý týden, který úkon Report slibuje. Řádek

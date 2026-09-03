@@ -10,7 +10,7 @@
 
    Paragraf 7 odst. 2 zákona 480/2004 Sb. vyžaduje předchozí souhlas
    a paragraf 2 téhož zákona počítá mezi uživatele i právnické osoby.
-   Ani info@firma.cz není volná adresa. Pokuta jde do 10 000 000 Kč,
+   Ani obecná firemní adresa (podatelna, info) není volná adresa. Pokuta jde do 10 000 000 Kč,
    precedent je 6 000 000 Kč, a důkazní břemeno nese celé odesílatel
    (docs/09-agent.md, oddíl Cold e-mail: nikdy). Studený kontakt proto
    e-mail nedostane. Není to nastavení a není to věc obrazovky:

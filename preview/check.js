@@ -8,14 +8,14 @@
    Galerie bývala referenční list nad daty: fragmenty v preview/screens
    nesly jména klientů a částky natvrdo a k tomu si galerie nasazovala
    ukázkovou databázi z preview/ukazka.js. Obojí bylo vymyšlené, obojí je
-   pryč. V rámečcích zůstal zástupný obsah, tedy "Klient A", "Zakázka 001"
-   a kulaté částky.
+   pryč. V rámečcích zůstal zástupný obsah, tedy zástupná jména polí,
+   krátká čísla zakázek a kulaté částky.
 
    Je to skutečná ztráta a má se přiznat, ne zamlčet. Rozpočty dole,
    tedy přetečení, místo nad lištou a podíl vystouplých ploch, se od téhle
    chvíle měří na kratším a chudším obsahu, než jaký na obrazovku
-   doopravdy přijde. Zástupný text se vejde skoro vždycky: "Klient A" je
-   osm znaků, skutečné jméno firmy jich má klidně třicet a zalomí se na
+   doopravdy přijde. Zástupný text se vejde skoro vždycky: má pár znaků,
+   skutečné jméno firmy jich má klidně třicet a zalomí se na
    dva řádky, kulatá stovka tisíc je o dvě číslice kratší než částka
    s haléři, a seznam o dvou řádcích se do rámečku vejde i tam, kde se
    deset řádků nevejde. Odpověď na otázku "vejde se plná obrazovka" tady

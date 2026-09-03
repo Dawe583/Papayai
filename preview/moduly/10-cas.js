@@ -1053,8 +1053,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      načisto. */
   var predloha = null;
 
-  /* Odkud se opsalo, dokud je na formuláři co číst, tedy třeba
-     "job 007" nebo "the proposal for Klient B". Drží hlášku nad
+  /* Odkud se opsalo, dokud je na formuláři co číst, tedy označení
+     zdrojové zakázky nebo přijaté nabídky. Drží hlášku nad
      formulářem; predloha sama se spotřebuje hned při rozbalení, tahle
      proměnná musí přežít až do založení. Uklízí se sama, viz
      nasadPredlohu(). */
@@ -1097,7 +1097,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nepřenáší nikdy a odkud kdo pole vzal, není věc tohohle souboru.
       popis je jediné, co se od volajícího chce navíc: jde do hlášky nad
       formulářem a odpovídá na otázku, odkud se ty hodnoty vzaly, tedy
-      "job 007" nebo "the proposal for Klient B".
+      jestli je zdrojem jiná zakázka, nebo přijatá nabídka.
 
       NIC SE NEZAKLÁDÁ. Otevře se formulář, zakládá pořád jenom Create,
       takže volající nemůže cizím voláním vyrobit zakázku. */
@@ -1438,7 +1438,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
          stojí input (data-pole="nazev") a P.slova skládá text ze span
          uzlů, takže by pole rozebrala na kusy a přepsala hodnotu, do
          které se dá psát. Nadpisem obrazovky je v tomhle tvaru řádek
-         hlavičky nad rytou čárou, tedy "Job 001, Client A".
+         hlavičky nad rytou čárou, tedy číslo zakázky a jméno klienta.
          P.slova sama pozná, že se text nezměnil (data-slova), takže se
          smí volat při každém kresli(); víceřádkový titulek přeskočí. */
       pis(el, 'hlavicka', 'Job ' + z.cislo + ', ' + D.jmenoKlienta(z.klient));

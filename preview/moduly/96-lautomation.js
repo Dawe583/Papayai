@@ -1035,7 +1035,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ale jen kvůli schránkám, které tenhle týden nic neposlaly; kdyby
   // nešla přečíst, seznam stojí na akcích a nechybí v něm nic než právě
   // ony. Klíč se srovnává na malá písmena a bez části za zavináčem, aby
-  // se max@firma.cz z accounts a max z actions nesešli jako dvě schránky.
+  // se celá adresa z accounts a holé jméno schránky z actions nesešly
+  // jako dvě schránky.
   //
   // Okno chyb je sedm dní schválně: schránka, která spadla včera, je
   // pořád rozbitá a nula na dnešku by to zakryla. Je to zároveň strop
@@ -1065,7 +1066,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return !!a && /fail|error/i.test(String(a.kind || ''));
   }
 
-  /** Klíč schránky. max, Max a max@firma.cz je jedna a tatáž. */
+  /** Klíč schránky. Jméno malými písmeny, jméno velkými i celá adresa
+      i s částí za zavináčem je jedna a tatáž schránka. */
   function klicUctu(jm) {
     return String(jm || '').trim().toLowerCase().split('@')[0];
   }

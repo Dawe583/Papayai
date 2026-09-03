@@ -51,15 +51,15 @@
       <span class="lbl mt3">Documents</span>
       <div class="stats cisla mt2">
         <div class="stat">
-          <span class="n">2026/048</span>
+          <span class="n">0</span>
           <span class="lbl">Next invoice</span>
         </div>
         <div class="stat">
-          <span class="n">ZAL 2026/003</span>
+          <span class="n">0</span>
           <span class="lbl">Next deposit</span>
         </div>
         <div class="stat">
-          <span class="n" data-p="dkObjPocet">2</span>
+          <span class="n" data-p="dkObjPocet">0</span>
           <span class="lbl">Open orders</span>
         </div>
       </div>
@@ -69,25 +69,27 @@
           <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
           <span class="lbl">Archive search</span>
           <div class="hledani">
-            <input type="search" value="baker" aria-label="Search archive">
+            <input type="search" value="" aria-label="Search archive">
             <button class="q-btn obrys" type="button">Search</button>
           </div>
+          <!-- Radky drzi tvar pole, ne zaznam: jmeno dokladu, castka
+               a datum. Obsah pise O.dokumenty pri hledani. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">48 000 Kc</span></span><span class="v tab">2026-08-10</span></div>
-            <div class="row"><span class="k">Invoice 2026/036 <span class="muted">24 000 Kc</span></span><span class="v tab">2026-07-14</span></div>
-            <div class="row"><span class="k">Order OBJ 2026/002 <span class="muted">Baker, paper</span></span><span class="v tab">2026-08-28</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Order <span class="muted">supplier, item</span></span><span class="v tab">Date</span></div>
           </div>
 
           <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
           <span class="lbl mt3">More results</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">9 000 Kc</span></span><span class="v tab">2026-06-20</span></div>
-            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">22 000 Kc</span></span><span class="v tab">2026-05-30</span></div>
-            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">11 000 Kc</span></span><span class="v tab">2026-05-12</span></div>
-            <div class="row"><span class="k">Invoice 2026/019 <span class="muted">18 000 Kc</span></span><span class="v tab">2026-04-22</span></div>
-            <div class="row"><span class="k">Invoice 2026/014 <span class="muted">6 000 Kc</span></span><span class="v tab">2026-03-18</span></div>
-            <div class="row"><span class="k">Invoice 2026/009 <span class="muted">30 000 Kc</span></span><span class="v tab">2026-02-11</span></div>
-            <div class="row"><span class="k"><span class="muted">22 more in archive</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
+            <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
           </div>
 
           <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
@@ -101,10 +103,10 @@
         <!-- PRVNI BOK. Objednavky s ciselni radou. -->
         <div class="deska-bok">
           <span class="lbl">Orders</span>
-          <div class="list tight mt1" data-p="dkObjednavky">
-            <div class="row"><span class="k">OBJ 2026/002 Paper</span><span class="v tab">4 200</span></div>
-            <div class="row"><span class="k">OBJ 2026/001 Toner</span><span class="v tab">2 800</span></div>
-          </div>
+          <div class="list tight mt1" data-p="dkObjednavky"></div>
+          <!-- Prazdny stav boku. Radky pise O.dokumenty; dokud zadna
+               objednavka neni, stoji tu veta, ne vymysleny doklad. -->
+          <div class="list"><div class="prazdno"><b>No orders yet</b>The order number range starts with the first one you issue.</div></div>
           <div class="hstack mt2">
             <button class="q-btn obrys" type="button">New order</button>
           </div>

@@ -710,7 +710,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="pod mt1">Name a client or a job in the text and the note ' +
       'files itself. Anything else waits in Inbox.</div>' +
       '<div class="list tight mt1">' +
-      radekBoku('Draft for Client A', 'files itself') +
+      radekBoku('Draft for client name', 'files itself') +
       radekBoku('Buy a new SSD', 'waits in Inbox') +
       '</div>';
   }
@@ -1356,7 +1356,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
          P.prejezd v pohyb.js, práh 64 bodů, mez 96, elasticita 0,3).
 
          Doprava se zápis zařadí podle NÁVRHU, tedy potvrdí se odhad,
-         který stojí v druhém řádku ("looks like 001 Client A"). Je to
+         který stojí v druhém řádku ("looks like" a číslo a jméno
+         uhodnuté zakázky). Je to
          zkratka k témuž, co dělá ťuknutí a v něm první volba nabídky;
          zápis bez návrhu se přejezdem zařadit nedá, protože by nebylo
          co potvrdit, a řádek se vrátí pružinou.
@@ -1445,8 +1446,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // shora jako každý řádek, který v ploše přibyl.
       objev(el, 'potvrdit', ceka.length > 0);
 
-      // Pod počtem stával řádek "Naposledy zapsáno na 001 Klient A".
-      // Vysvětloval, odkud bere novyZapis() návrh, když v textu není
+      // Pod počtem stával řádek se zakázkou, na kterou se zapisovalo
+      // naposled. Vysvětloval, odkud bere novyZapis() návrh, když v textu není
       // jméno klienta ani zakázky: sáhl po zakázce z posledního zápisu
       // hodin. Hodiny se nezapisují, takže ten řádek neměl co číst
       // a odešel i s odkazem na zakázku pod ním.
