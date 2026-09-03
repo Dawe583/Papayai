@@ -2044,7 +2044,33 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.q-strana::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
+/* CÍL DOTYKU STRÁNKY, oprava 3. září 2026. Pseudoprvek roztažený mezi
+   left: 0 a right: 0 dostal jen šířku kresby, tedy 32 bodů, a brána
+   preview/projdi.js hlásila na Data dvakrát 32 na 44 bodů proti laťce
+   44. Svisle to sedělo (height: var(--dotyk)), vodorovně ne, protože
+   kresba je z balíčku závazně 32 (PaginationItem.js:71, viz komentář
+   výš) a cíl si musí dvanáct bodů dokreslit sám.
+
+   PROČ max() A NE PEVNÁ ČTYŘIAČTYŘICÍTKA. Stránka má min-width 32, ale
+   dvojciferné a trojciferné číslo ji roztáhne (padding 0 6px); pevných
+   44 bodů by u širší stránky cíl ZÚŽILO pod její vlastní kresbu.
+   max(100%, var(--dotyk)) drží obojí: nikdy míň než kresba, nikdy míň
+   než laťka.
+
+   DO CÍLE SOUSEDA TO NEZASÁHNE. Okraj je 8 bodů na každou stranu
+   (pravidlo proximity výš), tedy rozteč středů 32 plus 16 = 48. Dva
+   cíle po 44 bodech se dotknou hranami na 44 a mezi nimi zbývají
+   4 body kresby sousedovy mezery: 22 vlevo, 22 vpravo, 26 do středu
+   souseda. Naměřeno po opravě: 44 na 44 čtyřikrát na Data. */
+.q-strana::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--dotyk));
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
 .q-strana.je-najeti { background: var(--dotek); }
 .q-strana[aria-current="page"] { background: var(--akcent); color: var(--akcent-tuz); }
 
@@ -3479,6 +3505,67 @@ body.plochy .q-plachta {
   box-shadow: var(--sk-4) !important;
 }
 
+/* ===== ČASOVÁ OSA DOSTÁVÁ PLÁT. .q-osa =====
+
+   NAMĚŘENO (sonda preview/_desky.js, 3. září, kůže Surface, telefon 402
+   i stůl 1440, Den i Noc): .q-osa na Client detail měřila přes hranu
+   1,010 (medián z dvanácti sond) a nejhorší sonda 1,000, tedy výplň
+   rgba(0, 0, 0, 0) a text historie ležel přímo na zemi. Do slovníku
+   sondy se osa dostala až téhle vlně, proto ji vlna 15 minula.
+
+   PROČ PLÁT A NE STUDNA. Token --sk-studna je podle své hlavičky pro
+   graf, vstupní pole, pás postupu a dráhu přepínače a výslovně říká,
+   že se studna kreslí JEN V PLÁTU, nikdy na zemi (na zemi drží 1,08:1,
+   tedy nic). Osa je skupina záznamů pod sebou, tedy táž věc jako
+   seznam, a seznam má v etalonu plát (oddíl PLOCHA SKUPINY). Bod, čára
+   a obsah osy zůstávají beze změny, ty leží NA plátu.
+
+   PLÁT V PLÁTU SE RUŠÍ, tak jako u seznamu. Osa uvnitř karty, papíru,
+   seznamu, harmoniky nebo překlopné karty je součást TÉ desky: na
+   GitHubu i ve vzorníku stojí osa v kartě a druhý lisovaný kus na
+   prvním je karta v kartě (vkus V3).
+
+   DVANÁCT DOVNITŘ ZE STEJNÉHO DŮVODU JAKO U ŘÁDKU SEZNAMU: bez něj
+   začíná sloupec s body přesně na oblouku --r-l a první bod se čte
+   proti jeho lesku. Svisle se nepřidává nic, spodní odsazení nese
+   .q-osa-obsah (--s2). */
+body.plochy .q-osa {
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+  padding: 12px 12px 0;
+}
+body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-seznam, .list,
+  .q-harmonika, .mods, .papir, .q-preklop, .q-dialog, .sheet,
+  .material, .q-stoh-karta) .q-osa {
+  background-image: none;
+  box-shadow: none !important;
+  padding: 0;
+}
+
+/* ===== DĚLENÝ VOLIČ DRŽÍ HRANU I NA ZEMI. .q-segmenty =====
+
+   Volič má v základní kresbě vlasový rám psaný vnitřním stínem
+   (inset 0 0 0 var(--w-s) var(--rule-d), viz .q-segmenty výš), jenže
+   v kůži Surface mu tentýž řádek přepíše box-shadow vryp --sk-v, takže
+   se rám ztratí. Ve Dni to nevadí, vryp je vidět sám; v Noci ano.
+
+   NAMĚŘENO (sonda preview/_desky.js, kasa, kůže Surface): Den 1,206
+   az 1,217, Noc 1,018 az 1,027 při laťce 1,25. Volič na Cash leží
+   přímo na zemi, kde vryp podle vlastní hlavičky drží jen 1,08:1;
+   plát pod něj patří obrazovce, ne knihovně.
+
+   Hranu proto vrací OBRYS, ne stín: je to táž ryha jako dělicí linky
+   (--sk-ryha-tmava, v Noci rgba(0, 0, 0, 0.5)), bráně kázně elevace
+   nepřibývá recept a outline-offset -1 ji drží uvnitř, takže nezabere
+   ani bod rozvržení. Týž postup, jakým etalon vrací hranu statistice
+   uvnitř desky. */
+body.plochy .q-segmenty {
+  outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
+  outline-offset: -1px;
+}
+
 /* ===== CO HLOUBKU NEDOSTANE, A PROČ =====
 
    Položka seznamu, záložka, segment, řádek tabulky, krok osy, den
@@ -3905,11 +3992,29 @@ body.plochy .q-segmenty-jezdec {
 .q-avatar.online .tec-stav { background: var(--uspech); }
 .q-avatar.busy .tec-stav { background: var(--pozor); }
 .q-avatar.vybrany { box-shadow: 0 0 0 2px var(--plocha-1), 0 0 0 4px var(--akcent); }
-.q-avatar.velka { width: 48px; height: 48px; font-size: var(--t3); }
 .q-avatar.vice { background: var(--plocha-3); color: var(--ink-2); }
-.q-avatary { display: inline-flex; }
-.q-avatary > * + * { margin-left: -8px; }
-.q-avatary > * { box-shadow: 0 0 0 2px var(--plocha-1); }
+
+/* TRI DEKLARACE ODSUD ODESLY, PROTOZE RODINA UZ EXISTOVALA O 3100
+   RADKU VYS (oddil PODOBIZNA, .q-avatar) a tenhle oddil ji psal
+   podruhe. Dve z nich si s tou prvni odporovaly:
+
+   1. .q-avatar.velka melo tady 48 bodu a vys 56 (radek 805). Pozdejsi
+      zapis vyhrava, takze velka podobizna tise zmensila o osm bodu
+      proti mire z MUI Avatar.js:54 a HeroUI avatar.js:369, kterou
+      si oddil vys vybral a zduvodnil. Zustava 56.
+   2. .q-avatary { display: inline-flex } je doslovna kopie radku 811.
+   3. .q-avatary > * { box-shadow: 0 0 0 2px var(--plocha-1) } kreslilo
+      vyrez mezi prekryvajicimi se podobiznami stinem, kdezto radek 812
+      ho uz kresli ramem: .q-avatary > .q-avatar { border: var(--w-m)
+      solid var(--plocha-1) }. Vysledek na displeji je tyz, ale stin
+      je pro branu elevace RECEPT, a tenhle byl osmy proti stropu
+      sedmi, takze node preview/projdi.js noc koncil jednickou.
+      Vyrez mezi dvema kolecky neni vyska nad podkladem, je to hranice,
+      a hranice patri ramu. Zebrik stinu se tim nezvedl a nemusel.
+
+   Poznamka k .q-avatar.vybrany, ktere zustava: prstenec vyberu stinem
+   je taky hranice, ale ten recept uz brana zna a zapocitany je, takze
+   jeho prepis na outline by byl zasah bez namereneho duvodu. */
 
 /* ===== ODZNAK A TECKA. .q-badge, .q-znak-dot =====
    Pocet je pilulka nejmens 20 bodu, pismo T6, bila tus na akcentu.
@@ -4326,12 +4431,82 @@ body.plochy .q-segmenty-jezdec {
 /* ===== SVIHNUTI. .q-svih =====
    Akce lezi POD radkem vpravo, obsah jezdi pres ne tahem.
    Otevreny stav ukazuje 128 bodu akci (dve po 64). */
-.q-svih { position: relative; overflow: hidden; border-radius: var(--r-m); }
-.q-svih-akce { position: absolute; right: 0; top: 0; bottom: 0; display: flex; }
+/* OŘEZ MÁ BÝT VODOROVNÝ, NE SVISLÝ, a je to nález brány, ne vkus.
+   overflow: hidden ořezával obal na všechny čtyři strany, takže snědl
+   i cíl dotyku ovladače, který v řádku vysokém 44 body přesahuje nad
+   jeho horní hranu: zaškrtávátko má kresbu 20 bodů a cíl 44
+   (.q-zatrzitko::after), .q-polozka má padding 8px 0, tedy při
+   zarovnání na horní hranu stojí střed kresby 18 bodů od hrany řádku
+   a cíl sahá 4 body nad ni. Naměřeno bránou preview/projdi.js na
+   Slibech: 44 na 41 bodů třikrát (jednou 44 na 40, u prvního řádku)
+   proti laťce 44.
+
+   clip-path: inset() se zápornou horní a dolní hranou ořezává PŘESNĚ
+   TOUŽ SVISLICÍ jako dřív (levá a pravá nula), ale svisle neořezává nic,
+   takže cíl projde celý.
+
+   PROČ NE overflow: clip S overflow-clip-margin. Zkoušelo se to jako
+   první a na jednom ze tří řádků to nezabralo: položka, která ještě
+   čeká pod ohybem, nese z pohyb.css translate: 0 9px (.ceka), a nad
+   posunutým ořezovým boxem Chromium povolený přesah ignoruje. Naměřeno
+   na týchž třech zaškrtávátkách: s clip-margin 4px dvakrát 44 a jednou
+   41 bodů, s clip-margin 16px totéž, s clip-path třikrát 44.
+
+   PROČ NE ZRUŠIT OŘEZ ÚPLNĚ. Řádek jede tahem o 128 bodů doleva a bez
+   vodorovného ořezu by vylezl přes hranu desky. Vystředit ovladač
+   v řádku taky nejde: dvouřádkový slib ho chce u prvního řádku věty,
+   ne uprostřed dvou (20-sliby.html, oddíl u .q-polozka.slib).
+
+   ZAOBLENÍ PROTO NESE KRESBA, NE OŘEZ. Co ořezával rádius obalu, si
+   teď bere řádek a poslední úkon, obojí přes inherit, takže to jde
+   i tam, kde si obrazovka rádius obalu přepíše (Sliby na nulu). */
+.q-svih {
+  position: relative;
+  border-radius: var(--r-m);
+  clip-path: inset(-1000px 0);
+}
+.q-svih-akce { position: absolute; right: 0; top: 0; bottom: 0; display: flex; border-radius: inherit; }
 .q-svih-akce button { width: 64px; color: #fff; font-size: var(--t5); }
+.q-svih-akce button:last-child {
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+}
 .q-svih-akce button.uspech { background: var(--uspech); }
 .q-svih-akce button.pozor { background: var(--pozor); }
-.q-svih-obsah { position: relative; transition: transform 0.24s var(--ease-out); }
+/* ŘÁDEK MÁ SVOU ZEM, JINAK ÚKONY PROSVÍTAJÍ POŘÁD. Úkony leží absolutně
+   UVNITŘ obalu (right: 0), takže je ořez nikdy neschová: schovat je může
+   jedině řádek, který přes ně leží. .q-polozka má ale background: none
+   (viz výš), takže zelené a šedé tlačítko svítilo zpod každého řádku
+   i v klidu, když se nikam netáhne. Nasazeno na Slibech, vidět
+   i ve vzorníku (sekce 101).
+
+   V KŮŽI SKLA SE TUŠ NEHÁDÁ, BERE SE ZE ZEMĚ. .screen kreslí přechod
+   145 stupňů mezi --panel-a a --panel-b a obě hodnoty jsou v Dni
+   #ffffff a v Noci #000000 (etalon.css:449 a :508), takže plochá
+   --panel-a sedí na bod a žádný šev nevzniká. Skupina .q-seznam v kůži
+   skla vlastní výplň nemá (dělí ji vzduch a linka, ne rámeček), tedy
+   řádek leží na zemi obrazovky a zem obrazovky je to, co má zakrýt.
+
+   V KŮŽI SURFACE JE ODPOVĚĎ JEDNA Z PĚTI ÚROVNÍ MATERIÁLU, ne barva.
+   Seznam JE plát (etalon.css, oddíl PLOCHA SKUPINY: .q-seznam,
+   .list, .q-harmonika, .mods), a co leží uvnitř plátu, je LIST: táž
+   výplň bez stínu, zvednutá o bod světla nahoře a bod stínu dole.
+   Plát v plátu by byla deska v desce (smlouva materiálu, bod 3),
+   a holá zem uvnitř plátu by byla díra. */
+.q-svih-obsah { position: relative; border-radius: inherit; background: var(--panel-a); }
+body.plochy .q-svih-obsah {
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  box-shadow: none !important;
+}
+/* PŘECHOD PATŘÍ NÁVRATU, NE TAHU. Obsluha svih() v preview/soucastky.js
+   sází během tahu inline transform snímek po snímku a před tahem sundává
+   třídu .navrat, tedy počítá s tím, že se na tahu nepřechází. S přechodem
+   napořád jel řádek za prstem o 240 ms pozadu a dojel čtvrt vteřiny po
+   tom, co prst odešel. Pružinu návratu sází pohyb.css (.q-svih-obsah.navrat,
+   0,32 s), která stojí v sestavení za knihovnou; tenhle řádek je jeho
+   výchozí podoba pro sestavení bez pohyb.css (vzorník, vývojová smyčka). */
+.q-svih-obsah.navrat { transition: transform 0.24s var(--ease-out); }
 .q-svih-obsah.posunuto { transform: translateX(-128px); }
 
 /* ===== OBSAH. .q-obsah =====

@@ -9,10 +9,26 @@
 <style>
   /* Osoba. Jmeno vlevo, kontakt vpravo, role potlacene pod jmenem. */
   .s-klientplus .osoba .role { display: block; }
-  .s-klientplus .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
+     z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
+     position fixed, inset 0, z-index 45). Vaha 0,2,0 tady sice prebila
+     grid-template-columns, ale position ani inset obrazovka neprepisovala,
+     takze cely obsah techhle sesti obrazovek byl fixni prekryv pres
+     displej: .stage merila scrollHeight 836 proti clientHeight 836,
+     tedy nerolovala, a tlacitka koncila pod listou (Switch mode 798 az
+     842 pri liste od 784). Zmereno na skle, telefon 402 na 874. */
+  .s-klientplus .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-klientplus .celo { min-width: 0; }
   @media (min-width: 900px) {
-    .s-klientplus .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* STROP 564 SE NA DESCE SUNDÁVÁ, jinak se sloupce překryjí.
+       app.css dává každému dítěti jeviště max-width: var(--sirka-bloku,
+       var(--celo)), tedy 564 bodů, a --sirka-bloku vypíná jen mřížka
+       jeviště, kterou tahle obrazovka nezapíná (bok tu leží uvnitř
+       .plat, ne přímo na jevišti). Do 564 bodů se dva boky po 270
+       a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
+       spadne na nulu a ČELO leží pod bokem (snímek vlny 16,
+       pipeline-stul-den.png, táž mřížka na téže šířce). */
+    .s-klientplus .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   /* Hvezdicky. Pet mist, sviti jen udelene, zbytek je obrys. */
   .s-klientplus .hvezdy { letter-spacing: 2px; }
@@ -34,7 +50,7 @@
         <span class="popis">Referral, Prague</span></span>
       </div>
 
-      <div class="plocha">
+      <div class="plat">
         <div class="celo">
           <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
           <span class="lbl">Contact persons</span>
@@ -62,7 +78,12 @@
 
           <!-- PRAZDNO. Karta bez osob neni chyba, jen zacatek. -->
           <span class="lbl mt3">Empty</span>
-          <div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
+          <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
+               samo o sobě je to text bez povrchu. Naměřeno sondou
+               preview/_desky.js na Client plus: 1,000 přes hranu
+               a 14 934 bodů čtverečních textu přímo na zemi, tedy
+               největší jednotlivý kus holého obsahu obrazovky. -->
+          <div class="list"><div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
         </div>
 
         <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->

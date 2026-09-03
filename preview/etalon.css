@@ -6978,6 +6978,26 @@ body.plochy .q-harmonika-telo > .vnitrek {
    dva materiály a lisovaný kus je jeden. */
 body.plochy .list .row,
 body.plochy .list .item { box-shadow: none !important; }
+/* PRÁZDNO JE OBSAH SEZNAMU, TAK MÁ TÉŽ DVANÁCT DOVNITŘ JAKO ŘÁDEK.
+   Prázdný stav stojí na místě řádků, které tam nejsou (etalon výš,
+   .list:has(> .prazdno:only-child)), takže je to obsah plátu a začínal
+   by bez odsazení na oblouku --r-l, tedy táž vada, kvůli které mají
+   dvanáct .row i .item.
+
+   VLASTNÍ margin-top SE PŘITOM RUŠÍ. Prázdno si nese margin-top --s3
+   pro případ, kdy stojí volně pod jiným obsahem; uvnitř plátu z něj
+   vyjde 24 bodů nahoře proti nule dole, tedy deska s obsahem
+   přisátým ke dnu. Uvnitř plátu tu mezeru dělá výplň, ne okraj.
+
+   NAMĚŘENO (sonda preview/_desky.js, 3. září, šest nových obrazovek):
+   prázdno na Driver overview a na Documents leželo přímo na zemi
+   a měřilo přes hranu 1,004 a 1,000, tedy nic. Fragmenty ho proto
+   od téhle chvíle sázejí do .list, tak jako to dělají staré
+   obrazovky, a tenhle řádek dopisuje dávku dovnitř. */
+body.plochy .list > .prazdno {
+  margin-top: 0;
+  padding: 12px;
+}
 
 /* ============================================================
    RODINA POVRCHŮ. Pět úrovní, pět receptů, žádný nový stín.

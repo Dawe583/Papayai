@@ -334,38 +334,21 @@
 
   /* ÚKONY POD ŘÁDKEM (q-svih, knihovna.css:4326, vzorník 101).
 
-     PŘECHOD PATŘÍ NÁVRATU, NE TAHU. Rodina má na .q-svih-obsah přechod
-     transform 0,24 s napevno, jenže obsluha v preview/soucastky.js sází
-     během tahu inline transform snímek po snímku a před tahem sundává
-     třídu .navrat, tedy počítá s tím, že se přechod na tahu nekreslí.
-     S přechodem napořád jede řádek za prstem o 240 ms pozadu a puštění
-     dojede až čtvrt vteřiny po tom, co prst odejde. Tady se to vrací do
-     původního záměru: tah bez přechodu, návrat s ním. Vada je
-     v knihovna.css a patří jejímu vlastníkovi, viz závěrečná zpráva.
+     PŘECHOD PATŘÍ NÁVRATU A OD 3. ZÁŘÍ TO ŘÍKÁ RODINA SAMA. Obchvat,
+     který tu stál (.q-svih-obsah:not(.navrat) { transition: none }),
+     je zrušený: knihovna.css má přechod nově jen na .q-svih-obsah.navrat,
+     takže tah jede bez přechodu z rodiny, ne z obrazovky.
 
      ŘÁDEK ZŮSTÁVÁ ŘÁDEK. Rodina má rádius --r-m, což by ze čtyř řádků
      seznamu udělalo čtyři dlaždice; seznam je seznam, tak se rádius
      ruší a obal si bere jen ořez, kvůli kterému tam je. */
   .s-sliby .q-svih { border-radius: 0; }
-  .s-sliby .q-svih-obsah:not(.navrat) { transition: none; }
 
-  /* ŘÁDEK MUSÍ BÝT NEPRŮHLEDNÝ, JINAK ÚKONY PROSVÍTAJÍ POŘÁD.
-     Rodina staví úkony absolutně UVNITŘ obalu (right 0, šířka 128),
-     takže je overflow: hidden nikdy neschová: schovat je může jedině
-     řádek, který přes ně leží. .q-polozka má ale background: none
-     (knihovna.css:1294), takže zelené a šedé tlačítko svítí zpod
-     každého řádku i v klidu. Je to vada rodiny, ne téhle obrazovky,
-     a stejně se chová i vzorník; hlášení je v závěrečné zprávě.
-
-     TUŠ SE NEHÁDÁ, BERE SE ZE ZEMĚ, NA KTERÉ SEZNAM LEŽÍ. V kůži skla
-     kreslí .screen přechod 145 stupňů mezi --panel-a a --panel-b
-     a obě hodnoty jsou v Dni #ffffff a v Noci #000000 (etalon.css:449
-     a :508), takže plochá --panel-a sedí na bod a žádný šev nevzniká.
-     V kůži Surface je zem --sk-zem plus velmi jemný lesk (etalon.css,
-     body.plochy .screen), takže se bere táž barva bez lesku; lesk je
-     podle vlastní hlavičky konzervativně pod mezí vnímatelnosti. */
-  .s-sliby .q-svih-obsah { background: var(--panel-a); }
-  body.plochy .s-sliby .q-svih-obsah { background: var(--sk-zem); }
+  /* NEPRŮHLEDNOST ŘÁDKU TAKY UŽ NESE RODINA. Obchvat, který tu stál
+     (.q-svih-obsah na --panel-a a v Surface na --sk-zem), je zrušený.
+     Zem uvnitř plátu byla druhá pravda o jedné ploše: v kůži Surface
+     je seznam plát a řádek v něm je LIST, ne zem. Sází to knihovna.css
+     v oddílu SVIHNUTI. */
 
   /* VLASOVÁ LINKA MEZI ŘÁDKY. Knihovna ji sází pravidlem
      .q-polozka + .q-polozka (knihovna.css:1334), jenže mezi obalem

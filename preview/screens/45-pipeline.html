@@ -8,17 +8,46 @@
      preplneni ve fronte follow upu a rozdelany stav u sablony nabidky.
      NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
 <style>
-  /* Kanban. Sloupec je faze, vaha stoji u jmena, castka vpravo.
-     Na uzkem displeji jeden sloupec, na stole tri vedle sebe. */
-  .s-pipeline .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
-  @media (min-width: 900px) {
-    .s-pipeline .kanban { grid-template-columns: repeat(3, 1fr); }
-  }
-  .s-pipeline .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
-  .s-pipeline .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  /* Kanban. Faze je radek: vaha stoji u jmena, vazena castka vpravo.
+
+     BYLA TO MŘÍŽKA O TŘECH SLOUPCÍCH A LHALA. Renderer O.kanban
+     (preview/moduly/40-obchod.js, kresli()) přepisuje obsah slotu
+     crmKanban na PLOCHÝ SEZNAM řádků, jeden na fázi, šest fází.
+     Napsané sloupce .sloupec tedy v appce nikdy nikdo neviděl; viděla
+     je jenom galerie, která fragment kreslí bez dat. Mřížka o třech
+     sloupcích pak ty řádky rozházela do tří sloupců vedle sebe a na
+     1440 se text lámal po jednom slově (snímek vlny 16,
+     pipeline-stul-den.png: "proposal x0.40" a "19,200" přes sebe).
+
+     Značka se proto srovnala s tím, co appka opravdu vykreslí, a je
+     to seznam, tak se jmenuje .list: hloubku, odsazení řádků, dělicí
+     linku i prázdný stav má od etalonu zadarmo a naměřených 1,000 přes
+     hranu (sonda preview/_desky.js, čtyři výskyty) je tím pryč bez
+     jediného nového pravidla. Řádky .kanban byly zároveň největší kus
+     holého obsahu na obrazovce: 21 913 bodů čtverečních klíčů
+     a 9 505 hodnot leželo přímo na zemi, tedy 50,3 procenta obsahu. */
+  .s-pipeline .kanban { margin-top: var(--s2); }
+  /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
+     z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
+     position fixed, inset 0, z-index 45). Vaha 0,2,0 tady sice prebila
+     grid-template-columns, ale position ani inset obrazovka neprepisovala,
+     takze cely obsah techhle sesti obrazovek byl fixni prekryv pres
+     displej: .stage merila scrollHeight 836 proti clientHeight 836,
+     tedy nerolovala, a tlacitka koncila pod listou (Switch mode 798 az
+     842 pri liste od 784). Zmereno na skle, telefon 402 na 874. */
+  .s-pipeline .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-pipeline .celo { min-width: 0; }
   @media (min-width: 900px) {
-    .s-pipeline .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* STROP 564 SE NA DESCE SUNDÁVÁ, jinak se sloupce překryjí.
+       app.css dává každému dítěti jeviště max-width: var(--sirka-bloku,
+       var(--celo)), tedy 564 bodů, a --sirka-bloku vypíná jen mřížka
+       jeviště, kterou tahle obrazovka nezapíná (bok tu leží uvnitř
+       .plat, ne přímo na jevišti). Do 564 bodů se dva boky po 270
+       a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
+       spadne na nulu a ČELO leží pod bokem. Přesně to je vidět na
+       snímku vlny 16 (pipeline-stul-den.png): nadpis Follow up queue
+       zlomený po jednom slově a sloupec Win and loss přes něj. */
+    .s-pipeline .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   .s-pipeline .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
 </style>
@@ -34,31 +63,22 @@
 
       <span class="lbl mt3">Pipeline</span>
 
-      <!-- IDEALNI STAV. Faze s vahou a vazenou castkou. -->
-      <div class="kanban" data-p="crmKanban">
-        <div class="sloupec">
-          <span class="lbl">Inquiry x0.10</span>
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Baker site</span><span class="v tab">2 400</span></div>
-            <div class="row"><span class="k">Gym booking</span><span class="v tab">1 800</span></div>
-          </div>
-        </div>
-        <div class="sloupec">
-          <span class="lbl">Proposal x0.40</span>
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Clinic web</span><span class="v tab">14 400</span></div>
-          </div>
-        </div>
-        <div class="sloupec">
-          <span class="lbl">Build x1.00</span>
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Shop relaunch</span><span class="v tab">60 000</span></div>
-            <div class="row"><span class="k">Booking agent</span><span class="v tab">48 000</span></div>
-          </div>
-        </div>
+      <!-- IDEALNI STAV. Faze s vahou a vazenou castkou.
+           Řádky jsou psané tak, jak je skládá O.kanban.kresli()
+           v preview/moduly/40-obchod.js: jméno fáze, za ním váha
+           potlačeně, vpravo vážená částka. Šest fází z D.FAZE, tedy
+           tytéž, které appka vykreslí; galerie tím ukazuje totéž co
+           appka. -->
+      <div class="list tight kanban" data-p="crmKanban">
+        <div class="row"><span class="k">inquiry <span class="muted">x0.10</span></span><span class="v tab">4 200</span></div>
+        <div class="row"><span class="k">call <span class="muted">x0.25</span></span><span class="v tab">3 000</span></div>
+        <div class="row"><span class="k">proposal <span class="muted">x0.40</span></span><span class="v tab">19 200</span></div>
+        <div class="row"><span class="k">deposit <span class="muted">x1.00</span></span><span class="v tab">0</span></div>
+        <div class="row"><span class="k">build <span class="muted">x1.00</span></span><span class="v tab">30 000</span></div>
+        <div class="row"><span class="k">handover <span class="muted">x1.00</span></span><span class="v tab">12 000</span></div>
       </div>
 
-      <div class="plocha">
+      <div class="plat">
         <div class="celo">
           <!-- PREPLNENI. Fronta follow upu ve trech kosicich. -->
           <span class="lbl">Follow up queue</span>
@@ -86,7 +106,10 @@
 
           <!-- PRAZDNO. Prazdny kanban neni rozbity kanban. -->
           <span class="lbl mt3">Empty</span>
-          <div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns. Log the first inquiry to start.</div>
+          <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
+               samo o sobě je to text bez povrchu. Seznam mu dá plát,
+               na jehož místě prázdno stojí. -->
+          <div class="list"><div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns. Log the first inquiry to start.</div></div>
         </div>
 
         <!-- PRVNI BOK. Vyhry, prohry a duvody. -->
