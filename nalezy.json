@@ -1,7 +1,16 @@
 {
   "verze": 2,
-  "vzniklo": "2026-09-02",
+  "vzniklo": "2026-09-03",
   "nalezy": [
+    {
+      "id": "45abd255577a4e7e8053d859c3138dae",
+      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
+      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1680000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae",
+      "do": null
+    },
     {
       "id": "0a64672a1b244e08827350f744529c1e",
       "nadpis": "Služby v oblasti výpočetní techniky",
@@ -9,6 +18,15 @@
       "castka": 150000,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e",
+      "do": null
+    },
+    {
+      "id": "6f25f3527869435bb9f1054ee73857d5",
+      "nadpis": "Dodávka forenzního softwaru",
+      "veta": "Zadavatel Krajské ředitelství policie Pardubického kraje. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 371500,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/6f25f3527869435bb9f1054ee73857d5",
       "do": null
     },
     {
