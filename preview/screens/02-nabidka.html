@@ -10,32 +10,26 @@
      počet se kreslil jako malé číslo v rohu vlastní kresbou a stav
      modulu jako písmeno I nebo O.
 
-     DRÁHY ZŮSTÁVAJÍ DVĚ. Modulů je dneska osmnáct a pod sebou po 48
-     bodech s mezerou 16 by stály 1136 bodů, tedy víc, než měří celá
-     plocha telefonu (747 bodů na 402 na 874). Ve dvou drahách je z toho
-     592 bodů a mřížka se vejde nad ohyb celá. Dráhy jsou dvě na obou
-     zařízeních, tedy nejde o povrch, ale o rozvržení, a to se lišit
-     smí i podle doktríny.
+      DRÁHY ZŮSTÁVAJÍ DVĚ. Modulů je dneska třináct a pod sebou po 48
+      bodech s mezerou 16 by stály 824 bodů, tedy víc, než měří celá
+      plocha telefonu (747 bodů na 402 na 874). Ve dvou drahách je z toho
+      464 bodů a mřížka se vejde nad ohyb celá. Dráhy jsou dvě na obou
+      zařízeních, tedy nejde o povrch, ale o rozvržení, a to se lišit
+      smí i podle doktríny.
 
      OD 28. SRPNA JE MŘÍŽKA PLOCHA, ne holý seznam na desce, a nad ní
      stojí popisek skupiny. Rozcestník tím má čtyři skupiny se stejnou
      stavbou (popisek a pod ním plocha) místo tří a jedné holé; proč
      a za kolik, drží komentáře u .mods a .nabHlava ve stylu níž.
 
-     U ikony stojí počet věcí, které v modulu čekají, a nese ho jen modul,
-     který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
-     Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v seznamu
-     jako všechny ostatní obrazovky, takže by drážka vedla na stejné místo
-     dvakrát.
-     Modulů je deset, ne osmnáct. Obrazovky se slučovaly do jedenácti rodin
-     (docs/16-backlog.md, položka 12) a rozcestník vede na rodinu, ne na
-     obrazovku: Cash pohltil Panel a fakturu, Runway Scenarios a Audit, Jobs
-     Board a novou zakázku, Inbox Capture, Pending Proposals a Dnešek, Radar
-     Deadlines a Outreach, Report GitHub a Settings Data i Připojení.
-     Jedenáctá rodina je tahle nabídka, takže modulů zbývá deset.
-     Search řádek má, i když ho Inbox pohltil sazbou: rozcestník vede na
-     MÍSTA, ne na úkony (proto v něm nejsou Actions), a nalezené věci jsou
-     místo. Zápis hlasem místo není, ten se otvírá podržením medailonu.
+      U ikony stojí počet věcí, které v modulu čekají, a nese ho jen modul,
+      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
+      Modulů je třináct. Obrazovky se slučovaly do rodin a rozcestník vede
+      na rodinu, ne na obrazovku: Cash pohltil Panel a fakturu, Runway
+      Scenarios a Audit, Jobs Board a novou zakázku, Inbox Capture i Search,
+      Sales sliby a Dnešek, Radar Deadlines a Outreach, Report GitHub
+      a Settings Data i Připojení. Operations je provoz. Zápis hlasem
+      místo není, ten se otvírá podržením medailonu.
 
      Podržením řádku se nabídka přepne do úpravy a moduly se dají vypínat
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
@@ -144,8 +138,8 @@
      Naměřeno na 402 na 874: osy 8 před srovnáním, 7 po něm. */
   .s-nabidka .nabRada .q-btn.holy { margin-inline-start: calc(var(--s1) * -1); }
 
-  /* Osmnáct položek ve dvou drahách. Osmnáct se dvěma dělí beze zbytku,
-     tedy devět řad, a žádná položka nezbývá sama u kraje.
+  /* Třináct položek ve dvou drahách. Třináct se dvěma dělí se zbytkem,
+     tedy sedm řad a poslední značka stojí v řadě sama.
 
      PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření:
      osmnáct řádků pod sebou po 48 bodech s mezerou 16 je 1136 bodů,
@@ -323,12 +317,12 @@
   /* ============================================================
      ROZCESTNÍK, VLNA 11
 
-     David 30. srpna: "aplikaci musi byt plne interaktivni, plna animaci
-     a efektu" a k rozcestníku výslovně, že ho chce překopat. Audit
-     k tomu naměřil tři konkrétní věci: osmnáct naprosto stejných řádků
-     bez hierarchie, ťuknutí bez jakékoli stavové vrstvy (jen pokles
-     krytí o pětinu a posun o bod) a podržení bez průběhu, ačkoli
-     medailon průběh má.
+      David 30. srpna: "aplikaci musi byt plne interaktivni, plna animaci
+      a efektu" a k rozcestníku výslovně, že ho chce překopat. Audit
+      k tomu naměřil tři konkrétní věci: třináct naprosto stejných řádků
+      bez hierarchie, ťuknutí bez jakékoli stavové vrstvy (jen pokles
+      krytí o pětinu a posun o bod) a podržení bez průběhu, ačkoli
+      medailon průběh má.
 
      Rozvržení se nemění ani o bod. Mřížka drží dvě dráhy po 177,
      mezeru 16 a řádek 48, protože na těch číslech stojí měření
@@ -337,8 +331,8 @@
      je v buňce vidět a co se v ní stane pod prstem.
      ============================================================ */
 
-  /* DLAŽDICE POD ZNAČKOU. Osmnáct holých linek vedle sebe splývá
-     v šum: v mřížce dvakrát devět není podle čeho zrakem skákat.
+  /* DLAŽDICE POD ZNAČKOU. Třináct holých linek vedle sebe splývá
+     v šum: v mřížce dvakrát sedm není podle čeho zrakem skákat.
      Dlaždice dá každé značce vlastní tvar a je to totéž, čím Apple na
      domovské obrazovce odděluje appky od sebe.
 
@@ -417,7 +411,7 @@
      proměnná jako práh v modulu, aby dojezd dosedl přesně s ním.
 
      Prvek je táž .zar, jen s druhou třídou: dvě vrstvy na jeden řádek
-     by byly dvě značky navíc krát osmnáct řádků. */
+     by byly dvě značky navíc krát třináct řádků. */
   .s-nabidka .mod .zar {
     background: radial-gradient(var(--dotek-zar) circle at var(--dotek-x, 50%) var(--dotek-y, 50%),
         rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 72%);
@@ -442,15 +436,15 @@
   }
 
   /* PŘÍCHOD MŘÍŽKY. Rozcestník se otevírá zpod medailonu, tedy zdola,
-     a osmnáct řádků, které se objeví naráz, na to nenavazuje. Řádky
+     a třináct řádků, které se objeví naráz, na to nenavazuje. Řádky
      proto dosedají po sobě od levého horního rohu, s krokem 18 ms,
-     takže celá mřížka je hotová za 324 ms; to je pod dobou, po kterou
+     takže celá mřížka je hotová za 234 ms; to je pod dobou, po kterou
      se člověk stihne rozhlédnout, a zároveň dost na to, aby bylo
      poznat, že to přijelo, a ne že to tam bylo.
 
      ZPOŽDĚNÍ SE POČÍTÁ ZE SOUROZENECKÉHO POŘADÍ, ne z proměnné, kterou
      by musel psát skript: mřížka se překresluje z dat (50-system.js)
-     a psát na osmnáct prvků styl při každém překreslení by bylo osmnáct
+     a psát na třináct prvků styl při každém překreslení by bylo třináct
      zápisů navíc pokaždé, kdy se v nabídce něco změní. nth-child to
      zvládne sám a stojí to jedno pravidlo.
 
@@ -703,6 +697,8 @@
         <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
 
+      <!-- VLNA 4 planu slouci: trinact znacek ve stejnem poradi jako
+           MODULY v data.js. Poradi hlida build.py. -->
       <div class="mods material q-seznam mt2" data-p="mods">
 
         <button class="mod" data-go="prehled">
@@ -754,15 +750,6 @@
           </span>
         </button>
 
-        <button class="mod" data-go="hledani">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Search</span></span>
-          </span>
-        </button>
-
         <button class="mod" data-go="klienti">
           <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
@@ -778,7 +765,7 @@
               <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
               <i class="znak akcent prijel">3</i>
             </span></span>
-            <span class="telo"><span class="lbl">Pending</span></span>
+            <span class="telo"><span class="lbl">Sales</span></span>
           </span>
         </button>
 
@@ -801,61 +788,14 @@
           </span>
         </button>
 
-        <button class="mod" data-go="github">
+        <!-- VLNA 4: Operations je novy modul nad provozem, obrazovka
+             47-provoz. Poradi hlida build.py. -->
+        <button class="mod" data-go="provoz">
           <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 7.5l8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="M3.5 7.5l8.5 4 8.5-4"/><path d="M12 11.5v9"/></svg>
             </span></span>
-            <span class="telo"><span class="lbl">GitHub</span></span>
-          </span>
-        </button>
-
-        <button class="mod" data-go="report">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Report</span></span>
-          </span>
-        </button>
-
-        <!-- LAutomation, docs/27-vlna8.md, oddíl 5. Opis značek z MODULY
-             v data.js; pořadí hlídá build.py. -->
-        <button class="mod" data-go="automation-leads">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Leads</span></span>
-          </span>
-        </button>
-
-        <button class="mod" data-go="automation-sends">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Sends</span></span>
-          </span>
-        </button>
-
-        <!-- Tři značky vlny dodělání mainu, docs/28-main-dodelani.md.
-             Opis z MODULY v data.js, pořadí hlídá build.py. -->
-        <button class="mod" data-go="automation-accounts">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Accounts</span></span>
-          </span>
-        </button>
-
-        <button class="mod" data-go="automation-replies">
-          <span class="q-polozka klik zari"><i class="zar"></i>
-            <span class="znak"><span class="q-odznak">
-              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/></svg>
-            </span></span>
-            <span class="telo"><span class="lbl">Replies</span></span>
+            <span class="telo"><span class="lbl">Operations</span></span>
           </span>
         </button>
 
@@ -865,6 +805,15 @@
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/></svg>
             </span></span>
             <span class="telo"><span class="lbl">Automation</span></span>
+          </span>
+        </button>
+
+        <button class="mod" data-go="report">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Report</span></span>
           </span>
         </button>
 
@@ -916,18 +865,8 @@
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
 
-      <!-- BUSINESS vlna, docs/38-vlna15.md. Sest novych mist appky mimo
-           mrizku modulu, stejnym postupem jako zasady vyse: mrizka se
-           prekresluje z MODULY, takze odkazy stoji pod ni. -->
-      <div class="nabRada">
-        <button class="q-btn holy" type="button" data-go="ridic">Driver overview</button>
-        <button class="q-btn holy" type="button" data-go="cashflow">Cashflow</button>
-        <button class="q-btn holy" type="button" data-go="pipeline">Pipeline</button>
-        <button class="q-btn holy" type="button" data-go="klient-plus">Client plus</button>
-        <button class="q-btn holy" type="button" data-go="provoz">Operations</button>
-        <button class="q-btn holy" type="button" data-go="dokumenty">Documents</button>
-      </div>
-
+      <!-- VLNA 0 smazala Business tlacitka. Odkaz na zasady soukromi
+           zustava, vede z ramu stejne jako Data a Pripojeni ze Settings. -->
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
            (docs/20-upgrade.md, rozhodnutí 1). Mřížka značek je mapa
            MÍST; do boku jde to, co se z ní přečíst nedá: která čtyři

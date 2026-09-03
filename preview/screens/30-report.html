@@ -394,6 +394,34 @@
        i roztažení hlavičky a BOK by dosedl vedle data. */
     body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
   }
+
+  /* MRIZKA ROKU V ODDILE GITHUB YEAR. Kresli ji 72-github.js pres
+     window.Etalon.mrizka, tenhle soubor drzi jen meritko a materialy.
+     Bunka ma porad stejnych jedenact bodu, mrizka se neroztahuje,
+     ale roluje: postavi se na konec, tedy na posledni tydny. */
+  .s-report .mrizka-host { container-type: inline-size; overflow-x: auto; scrollbar-width: none; }
+  .s-report .mrizka-host::-webkit-scrollbar { display: none; }
+  .s-report .mrizka { display: block; width: max-content; height: auto; }
+  .s-report .mrizka .u0 { fill: none; stroke: var(--rule-d); stroke-width: 1.6; }
+  .s-report .mrizka :is(.u1, .u2, .u3, .u4) { fill: var(--ink); stroke: var(--ink-3); stroke-width: 0.8; }
+  .s-report .mrizka .u1 { fill-opacity: 0.34; }
+  .s-report .mrizka .u2 { fill-opacity: 0.56; }
+  .s-report .mrizka .u3 { fill-opacity: 0.78; }
+  .s-report .mrizka .u4 { fill-opacity: 1; }
+  .s-report .mrizka text { fill: var(--ink-3); font-family: inherit; font-size: 17px; letter-spacing: 0.04em; }
+
+  /* Legenda mrizky. Vzorek je tata bunka jako v mrizce, tedy 11 bodu,
+     ne pet: vzorek jine velikosti nez vec, kterou popisuje, je popis
+     neceho jineho. Radek se neroztahuje po plose, mezera mezi vzorky
+     je dana cislem a zbytek plochy zustane vzduchem napravo. */
+  .s-report .legenda.mrizka-legenda { display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); flex-wrap: wrap; }
+  .s-report .legenda.mrizka-legenda .kus { display: flex; align-items: center; gap: 4px; }
+  .s-report .legenda.mrizka-legenda i { font-style: normal; white-space: nowrap; font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
+  .s-report .legenda.mrizka-legenda .mrizka.pevna { width: 11px; height: 11px; flex: none; }
+
+  /* Hlava oddilu: popisek vlevo, jednotka sloupce cisel vpravo. Jednotka
+     stoji jednou nad seznamem, ne na kazdem radku. */
+  .s-report .hlava-oddilu { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 </style>
 <div class="phone">
   <div class="screen s-report">
@@ -620,6 +648,66 @@
           the file window on a single day, so no week carries full ink.</div>
         </section>
 
+        <!-- GITHUB YEAR. Mrizka roku, repozitare a tym z 32-github.html.
+             Cte se pres window.Etalon.mrizka a window.Etalon.zvenku.tym(),
+             tedy tentyz zdroj jako obrazovka GitHub, soubor 72-github.js
+             se nemeni. Bez snimku ani souboru se cely oddil schova:
+             nula by tvrdila, ze se nic nedeje, kde pravda je, ze se
+             to nevi. Jednotka stoji jednou v hlave oddilu, ne na kazdem
+             radku. Nedosazitelny repozitar misto cisla rekne slovo. -->
+        <section class="dok-oddil mt3" data-p="ghBlok">
+          <h2 class="dok-titulek">GitHub year</h2>
+          <div class="mrizka-host mt1" data-p="ghRokMrizka">
+            <svg class="mrizka" viewBox="0 0 120 99" width="120" height="99" role="img" aria-label="Contribution grid">
+              <rect class="u4" x="26" y="20" width="11" height="11" rx="2"/>
+              <rect class="u2" x="40" y="20" width="11" height="11" rx="2"/>
+              <rect class="u0" x="54" y="20" width="11" height="11" rx="2"/>
+              <rect class="u3" x="68" y="20" width="11" height="11" rx="2"/>
+              <rect class="u1" x="82" y="20" width="11" height="11" rx="2"/>
+            </svg>
+          </div>
+          <div class="legenda mrizka-legenda mt1" data-p="ghRokLegenda"></div>
+          <div class="pod mt1" data-p="ghRokZdroj">Contribution calendar.</div>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">My repositories</span>
+            <span class="lbl">commits</span>
+          </div>
+          <div class="list tight mt1" data-p="ghMojeRepa">
+            <div class="row"><span class="k">acme/web</span><span class="v tab">62</span></div>
+            <div class="row"><span class="k">acme/api</span><span class="v tab">43</span></div>
+          </div>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">Team repositories</span>
+            <span class="lbl">commits</span>
+          </div>
+          <div class="list tight mt1" data-p="ghTymRepa">
+            <div class="row"><span class="k">acme/web</span><span class="v tab">62</span></div>
+            <div class="row"><span class="k">acme/api</span><span class="v tab">43</span></div>
+          </div>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">Team</span>
+            <span class="lbl">commits</span>
+          </div>
+          <div class="list tight mt1" data-p="ghTymLide">
+            <div class="row"><span class="k">David</span><span class="v tab">57</span></div>
+            <div class="row"><span class="k">Max</span><span class="v tab">48</span></div>
+          </div>
+        </section>
+
+        <!-- BOARD. Cisla rozdelovniku, kdo co dela. Cte se z
+             Etalon.data.rozdelovnik(), tedy z tehoz zdroje jako obrazovka
+             Board v 70-board.js, ten soubor se nemeni. Obrazovka Board
+             zustava a maze ji az vlna 2 s vlnou 4, odsud na ni vede
+             radek v BOKU. -->
+        <section class="dok-oddil mt3" data-p="boardBlok">
+          <h2 class="dok-titulek">Board</h2>
+          <div class="list tight mt1" data-p="boardCisla">
+            <div class="row"><span class="k">David</span><span class="v tab">3 jobs</span></div>
+            <div class="row"><span class="k">Max</span><span class="v tab">2 jobs</span></div>
+          </div>
+          <div class="pod mt1">Who does what lives on the Board.</div>
+        </section>
+
         <!-- COPY TEXT. Rychlá zpráva do schránky, poslední oddíl dokumentu:
              dokument je pro klienta, text je pro mail, který se má poslat
              teď. Tlačítko stojí v hlavě sekce, u toho, co kopíruje, a je
@@ -748,24 +836,26 @@ INVOICES ISSUED
         </div>
       </div>
 
-      <!-- TŘETÍ BOK: cesta dál. Legendu a věty o okně si vzal oddíl GitHub
-           v ČELE, protože pojmenovávají kresbu, která tam stoji; tady
-           zbyla jediná cesta na celý GitHub, matici lidí, repozitářů
-           a mřížku roku. Je to řádek, ne tlačítko: vystouplý předmět
-           na obrazovce smí být jeden a je jím Copy. -->
-      <div class="deska-bok mt2">
+      <!-- TŘETÍ BOK: cesta dál. Oddíl GitHub year je přímo v ČELE,
+            protože pojmenovává kresbu, která tam stojí; tady zbyla
+            jediná cesta na celý Board, kdo co dělá. Board zanikl jako
+            obrazovka a žije v Jobs pod záložkou Team (vlna 2), takže
+            řádek vede tam. Je to řádek, ne tlačítko: vystouplý předmět
+            na obrazovce smí být jeden a je jím Copy. -->
 
-        <!-- Klidová hustota, ne hustá: na řádek se ťuká, takže musí měřit
-             aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý řádek
-             měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
-        <div class="q-seznam">
-          <button class="q-polozka klik" type="button" data-go="github">
-            <span class="telo">
-              <span>GitHub</span>
-              <span class="druhy">people, repositories, my year</span>
-            </span>
-          </button>
-        </div>
+       <div class="deska-bok mt2">
+
+         <!-- Klidová hustota, ne hustá: na řádek se ťuká, takže musí měřit
+              aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý řádek
+              měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
+         <div class="q-seznam">
+           <button class="q-polozka klik" type="button" data-go="zakazky">
+             <span class="telo">
+               <span>Board</span>
+               <span class="druhy">who does what, in Jobs under Team</span>
+             </span>
+           </button>
+         </div>
 
       </div>
 

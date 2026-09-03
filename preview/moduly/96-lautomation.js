@@ -583,9 +583,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function nactiPosilani(s) {
     var den = D.den(D.dnes());
-    var akce = '/rest/v1/actions?select=' +
-      encodeURIComponent('id,kind,day,dry_run,account,detail') +
-      '&day=eq.' + den + '&dry_run=eq.false&order=id.desc&limit=50';
+    // Akce se ctou vcetne kampane. Sloupec campaign jejich schema mit
+    // nemusi, takze se pri 400 zkusí dotaz bez nej, stejne jako se
+    // Leads ptaji bez vazby na firmu. 404 leti ven, protoze to neni
+    // chybejici sloupec, ale chybejici tabulka.
+    var vyberS = encodeURIComponent('id,kind,day,dry_run,account,detail,campaign');
+    var vyberBez = encodeURIComponent('id,kind,day,dry_run,account,detail');
+    function cesta(vyber) {
+      return '/rest/v1/actions?select=' + vyber +
+        '&day=eq.' + den + '&dry_run=eq.false&order=id.desc&limit=50';
+    }
+    var sKampani = false;
+    var akce = dotaz(s, cesta(vyberS)).then(function (res) {
+      if (res.status === 404) throw res;
+      if (res.status === 400) {
+        return dotaz(s, cesta(vyberBez)).then(function (druhy) {
+          if (druhy.status === 404) throw druhy;
+          if (druhy.status >= 400) return [];
+          return pole(druhy);
+        });
+      }
+      if (res.status >= 400) return [];
+      sKampani = true;
+      return pole(res);
+    });
     var limity = '/rest/v1/settings?select=key,value' +
       "&key=in.(daily_invite_limit,daily_message_limit)";
     var fronta = '/rest/v1/jobs?select=id&status=eq.pending';
@@ -593,7 +614,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return Promise.all([
       // Akce jsou jádro: bez nich modum není co ukázat, takže 404
       // (a síť) prochází jako chyba, ostatní dotazy se smí vzdát.
-      zkus(s, akce),
+      // Sloupec kampaně už si vyřešil dotaz výš, sem jde hotový slib.
+      akce,
       zkus(s, limity).catch(function () { return []; }),
       zkus(s, fronta).catch(function () { return []; }),
 
@@ -634,7 +656,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
         stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
         cekaNa: vysledky[3],
-        fronta: vysledky[2].length
+        fronta: vysledky[2].length,
+        // Jestli jejich actions nesou sloupec campaign. Kdyz ne, radky
+        // kampan neukazou a filtr se nekresli, neni to chyba.
+        kampane: sKampani
       };
     });
   }
@@ -644,10 +669,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pod = [];
     if (a.account) pod.push(a.account);
     if (a.detail) pod.push(kratce(String(a.detail).replace(/^https?:\/\//, ''), 46));
+    // Kampan je prosty text ze sloupce campaign jejich actions. Stoji
+    // vlastni radkou, ne v hromade s uctem a detailem, protoze to je
+    // sloupec, ne dovetek. Kdyz sloupec nemaji, radek se nezmeni.
+    var kampan = a.campaign ? String(a.campaign).trim() : '';
     return '<div class="q-polozka">' +
       '<span class="telo">' +
       '<span class="jmeno">' + esc(druh) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
+      (kampan ? '<span class="druhy">Campaign: ' + esc(kratce(kampan, 46)) + '</span>' : '') +
       '</span>' +
       // Den se ořezává na prvních deset znaků stejně jako u created_at
       // o pár řádků výš. Sloupec actions.day je v jejich schématu date,
@@ -671,7 +701,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'nPoslane', D.cislo(poslane));
     pis(el, 'nCeka', D.cislo(p.cekaNa));
 
-    slozeni(q(el, 'seznam'), p.akce.length ? p.akce.map(radekAkce).join('')
+    // Filtr podle kampane. Poloha je poloha ruky, ne rozhodnuti, takze
+    // zije na prvku panelu a neuklada se. Kresli se jen tehdy, kdyz je
+    // z ceho vybirat, tedy kdyz sloupec campaign doopravdy prisel
+    // a nese aspon dve ruzne kampane.
+    var kampane = [];
+    if (p.kampane) {
+      var videne = {};
+      p.akce.forEach(function (a) {
+        var k = a && a.campaign ? String(a.campaign).trim() : '';
+        if (k && !videne[k]) { videne[k] = true; kampane.push(k); }
+      });
+      kampane.sort();
+    }
+    var filtr = el.dataset.kampan || '';
+    if (kampane.indexOf(filtr) < 0) {
+      filtr = '';
+      el.dataset.kampan = '';
+    }
+    if (kampane.length > 1) {
+      slozeni(q(el, 'kampane'), [{ id: '', jm: 'All' }].concat(kampane.map(function (k) {
+        return { id: k, jm: k };
+      })).map(function (v) {
+        return '<span data-akce="kampan" data-id="' + esc(v.id) + '"' +
+          (v.id === filtr ? ' class="on"' : '') + '>' + esc(v.jm) + '</span>';
+      }).join(''));
+      ukaz(el, 'kampane', true);
+    } else {
+      slozeni(q(el, 'kampane'), '');
+      ukaz(el, 'kampane', false);
+    }
+
+    var viditelne = filtr
+      ? p.akce.filter(function (a) {
+          return a && String(a.campaign || '').trim() === filtr;
+        })
+      : p.akce;
+    slozeni(q(el, 'seznam'), viditelne.length ? viditelne.map(radekAkce).join('')
       : '<div class="pod mt1">Nothing went out today.</div>');
 
     // BOK: rozpad dneška proti stropům, každý druh svou řádkou.
@@ -682,9 +748,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // BOK: fronta pomocníka. Pending úlohy se odešlou, až jejich robot
     // doběhne; číslo nula znamená, že všechno už má zpracované.
+    // Za tim stoji navratnost kampani: kolik se z kampane odeslalo,
+    // kolik prislo zpet a kolik z toho vyhralo u nas.
     slozeni(q(el, 'otFronta'),
       radekHodnoty('Openers to approve', D.cislo(p.cekaNa), 'tab') +
-      radekHodnoty('Jobs in queue', D.cislo(p.fronta), 'tab'));
+      radekHodnoty('Jobs in queue', D.cislo(p.fronta), 'tab') +
+      kodKampani(p.akce));
   }
 
   var posledniPosilani = null;
@@ -736,6 +805,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var t = e.target.closest('[data-akce]');
         if (!t) return;
+        if (t.dataset.akce === 'kampan') {
+          if (t.dataset.id === (el.dataset.kampan || '')) return;
+          el.dataset.kampan = t.dataset.id;
+          Z.cvak('tik');
+          if (posledniPosilani) vykresliPosilani(el, posledniPosilani);
+          return;
+        }
         if (t.dataset.akce === 'app') otevriApp(spojeni());
       });
     },
@@ -1374,6 +1450,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: kresliOdpovedi
+  };
+
+  // ============================================================
+  // NAVRATNOST KAMPANI, vlna 16 (docs/39-vlna16.md)
+  //
+  // ERPNext campaign proti vyhram: jejich akce nesou sloupec campaign
+  // (nemusi, pak se blok nekresli a neni to chyba), nase vyhry nesou
+  // pole kampan u prijate nabidky (starsi data ho nemaji, tak se cte
+  // obrannne). Odeslano a odpovedi se pocitaji z jejich akci, vyhry
+  // z nasich nabidek. Kresli se do boku Sends, protoze prehled
+  // Automation v 42-automation.html neni ve vlastnictvi vlny.
+  // ============================================================
+
+  // Strop radku kampani v boku. Nad nej se zbytek secte, bok je
+  // k precteni, ne k listovani.
+  var KAMPAN_STROP = 8;
+
+  /** Odeslano a odpovedi po kampanich z jejich akci. Druhy invite
+      a message se pocitaji jako odeslano, reply jako odpoved, zbytek
+      do navratnosti nepatri. Bez sloupce campaign je to prazdno. */
+  function kampanRoi(akce) {
+    var mapa = {};
+    (akce || []).forEach(function (a) {
+      var k = a && a.campaign ? String(a.campaign).trim() : '';
+      if (!k) return;
+      var r = mapa[k] || (mapa[k] = {
+        kampan: k, odeslano: 0, odpovedi: 0, vyhry: 0, objem: 0
+      });
+      if (a.kind === 'invite' || a.kind === 'message') r.odeslano++;
+      else if (a.kind === 'reply') r.odpovedi++;
+    });
+    // Nase vyhry proti kampani. Pole kampan u nabidky je nove, starsi
+    // zaznamy ho nemaji a do pomeru nevstupuji.
+    (D.db.nabidky || []).forEach(function (n) {
+      if (!n || n.stav !== 'přijatá') return;
+      var k = String(n.kampan || n.campaign || '').trim();
+      if (!k) return;
+      var r = mapa[k] || (mapa[k] = {
+        kampan: k, odeslano: 0, odpovedi: 0, vyhry: 0, objem: 0
+      });
+      r.vyhry++;
+      r.objem += Number(n.cena) || 0;
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; })
+      .sort(function (a, b) { return b.objem - a.objem || b.odeslano - a.odeslano; });
+  }
+
+  /** Radky navratnosti. Prazdno rika, ze se kampane nesleduji, veta
+      bez vyher rika, ze se sleduji a zatim nic nepadlo: to jsou dva
+      ruzne stavy a jedna veta by o nich lhala. */
+  function kodKampani(akce) {
+    var roi = kampanRoi(akce);
+    if (!roi.length) {
+      return radekHodnoty('Campaigns', 'no campaign tracked yet', '');
+    }
+    var kod = radekHodnoty('Campaign return', D.cislo(roi.length), 'tab');
+    kod += roi.slice(0, KAMPAN_STROP).map(function (r) {
+      var veta = r.odeslano + ' sent, ' + r.odpovedi + ' replies, ' +
+        r.vyhry + ' won' + (r.objem ? ', ' + D.cislo(r.objem) : '');
+      return radekHodnoty(r.kampan, veta, 'tab');
+    }).join('');
+    if (roi.length > KAMPAN_STROP) {
+      kod += radekHodnoty('More campaigns',
+        D.cislo(roi.length - KAMPAN_STROP), 'tab');
+    }
+    return kod;
+  }
+
+  window.Etalon.kampane = {
+    roi: kampanRoi,
+    pocet: function (akce) { return kampanRoi(akce).length; }
   };
 
   // Změna připojení ve Settings platí okamžitě: staré odpovědi se

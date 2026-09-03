@@ -620,8 +620,16 @@ const ZMER = (vstup) => {
      oddílem Runwaye a tři obrazovky se staly vysunutými plochami, které
      .view nemají. Číslo bude klesat s každou další dávkou; hlásí se,
      ať se změna nestane potichu. */
-  if (pohledy.length !== 25) {
-    console.log('POZOR: obrazovek je ' + pohledy.length + ', ne 25. Sestavení se '
+  /* Dvacet je stav po šesté dávce sloučení obrazovek (docs/16-backlog.md,
+     položka 12 a mapa sloučení v docs/39-vlna16.md): 16 pracovních
+     a 4 rámcové (uvod, pripojeni, prihlaseni, soukromi). Zaniklé
+     pohledy (nova, zapis, hledani, nabidky, terminy, outreach, board,
+     ukony, github, data, automation-leads a spol., rejstrik) se staly
+     záložkami, oddíly nebo vysunutými plochami, které .view nemají.
+     Číslo klesalo s každou dávkou; hlásí se, ať se změna nestane
+     potichu. */
+  if (pohledy.length !== 20) {
+    console.log('POZOR: obrazovek je ' + pohledy.length + ', ne 20. Sestavení se '
       + 'změnilo a výchozí míra v hlavičce tohohle souboru už neplatí celá.');
   }
 

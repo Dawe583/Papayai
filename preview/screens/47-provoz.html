@@ -7,13 +7,26 @@
 
      STAVY NA JEDNE DESCE. Idealni registry nahore, prazdno u majetku,
      preplneni v kilometrovniku a rozdelany stav u ukolu bez deadlinu.
-     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech.
+     Boky lezi primo v .stage, ne v obalu: az je pod obalem, stage
+     nevi, ze desku ma, zustava ve sloupci se stropem 564 a na stole
+     zbyva vpravo 1028 bodu prazdneho smaltu (namereno preview/stul.js,
+     vlna sloucenych obrazovek). -->
 <style>
-  .s-provoz .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
-  .s-provoz .celo { min-width: 0; }
-  @media (min-width: 900px) {
-    .s-provoz .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  /* Na telefonu jedna draha, na stole celo a dva boky. V appce ridi
+     drahy app.css primo: .celo a .deska-bok lezi PRIMO v .stage, takze
+     stage se zapne do mrizky auto-fit (body.app .view > .screen >
+     .stage:has(> .deska-bok)) a prazdne drahy se sbali. Tady v galerii
+     app.css mrizka neplati (chybi body.app a .view), tak si fragment
+     stavi vlastni dvojkolku: cela sirka pod prahem, tri sloupce nad
+     nim. Prah 858 je tyz jako v app.css, jen mereny sirkou ramecku
+     galerie (302 bodu), takze se v galerii nikdy nezapne a telefon
+     zobrazi jednu drahu, ktera je take pravda zivotu appky. */
+  .phone-slot .s-provoz .stage { display: grid; gap: var(--s3); grid-template-columns: 1fr; }
+  @media (min-width: 858px) {
+    .phone-slot .s-provoz .stage { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
+  .s-provoz .celo { min-width: 0; }
   /* Priorita. Cislo v krouzku, 1 je dnes, 3 je nekdy. */
   .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }
 </style>
@@ -43,8 +56,8 @@
         </div>
       </div>
 
-      <div class="plocha">
-        <div class="celo">
+
+      <div class="celo">
           <!-- IDEALNI STAV. Registr smluv vcetne pojistek a revizi. -->
           <span class="lbl">Contracts</span>
           <div class="list tight mt1" data-p="smKonci">
@@ -109,8 +122,6 @@
           </div>
         </div>
       </div>
-
-    </div>
 
     <div class="dock"></div>
 

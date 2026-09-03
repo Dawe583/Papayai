@@ -387,7 +387,7 @@ window.Etalon = window.Etalon || {};
         veta: jmenoKlienta(k, n.klient) + ', silent ' + dnu(k, ticho),
         castka: n.cena || 0, dnu: ticho,
         nalehave: poplach,
-        kam: 'nabidky', co: n.id,
+        kam: 'sliby', co: n.id,
         rozpad: [
           radek('Client', jmenoKlienta(k, n.klient)),
           radek('Proposal', kc(k, n.cena || 0)),
@@ -476,7 +476,7 @@ window.Etalon = window.Etalon || {};
         id: 'ZALOHA', pravidlo: 'ZALOHA', druh: 'riziko',
         nadpis: 'No backup',
         veta: 'This device holds the only copy of the data',
-        castka: 0, dnu: 0, nalehave: true, kam: 'data',
+        castka: 0, dnu: 0, nalehave: true, kam: 'nastaveni',
         rozpad: [radek('Last backup', 'never')]
       })];
     }
@@ -487,7 +487,7 @@ window.Etalon = window.Etalon || {};
       nadpis: 'Backup is old',
       veta: 'Last backup ' + dnu(k, stara) + ' ago',
       castka: 0, dnu: stara, nalehave: stara >= PRAH.zalohaDnu * 2,
-      kam: 'data',
+      kam: 'nastaveni',
       rozpad: [
         radek('Last backup', k.zalohaKdy),
         radek('Age', dnu(k, stara)),

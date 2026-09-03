@@ -1,0 +1,24 @@
+{
+  "name": "papayai",
+  "version": "1.0.0",
+  "description": "Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz, klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt na prodej, není to tým, není to účetnictví. Je to panel, na který se podívám a za tři vteřiny vím, jak na tom jsem.",
+  "main": "sw.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dawe583/dsakapp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Dawe583/dsakapp/issues"
+  },
+  "homepage": "https://github.com/Dawe583/dsakapp#readme"
+}

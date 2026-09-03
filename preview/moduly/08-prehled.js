@@ -358,28 +358,359 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // DRIVER, VLNA 1 planu slouceni
+  //
+  // KPI strip, alert centrum, ctyri grafy a tydenni report. Prevzato
+  // z O.ridic (99-provoz.js): pravidla alertu i tvar reportu, ctenim.
+  // Obe strany ctou runway ve dnech z D.vyhled().runwayDnu, vlna 6
+  // planu slouci to v 99-provoz.js opravila, driv tam stalo .runway,
+  // coz v datech neni, a strip proto ukazoval unknown porad.
+  //
+  // HOME PORAD NIC NEPOCITA. Sest cisel stripu jsou hotova pole
+  // z D.penize() a D.vyhled() plus delky seznamu, ktere patri
+  // window.Etalon.ukoly a window.Etalon.zazemi. Grafy tvaruji cteni
+  // do vstupu kresby, zadne nove pravidlo v nich neni: cara zustatku
+  // je tatáž kumulace jako v 60-vyhled.js, kobliha sčítá vazene podle
+  // faze z D.pipeline(), sloupce berou window.Etalon.cashflow.overdue().
+  // ============================================================
+
+  /** Sest cisel stripu. Kazde patri jinemu modulu a kazde vede tam,
+      odkud je: strip je rozcestnik, ne soucet. */
+  function hpKpi() {
+    var v = D.vyhled();
+    var p = D.penize();
+    var ukoly = (window.Etalon.ukoly && typeof window.Etalon.ukoly.dnes === 'function')
+      ? window.Etalon.ukoly.dnes() : [];
+    var zazemi = window.Etalon.zazemi;
+    var smlouvy = (zazemi && typeof zazemi.smlouvyKonci === 'function')
+      ? zazemi.smlouvyKonci() : [];
+    return {
+      runwayDnu: v.runwayDnu,
+      cashMesic: p.zaplaceno,
+      poSplatnosti: p.poSplatnosti,
+      vazena: v.vazeneCelkem,
+      ukolyDnes: ukoly.length,
+      smlouvyKonci: smlouvy.length
+    };
+  }
+
+  /** Centrum alertu. Uroven je varovani nebo pozor, nikdy ticho:
+      prazdny seznam je stav a deska ho rekne vetou. Pravidla jsou
+      ta, ktera pocita rdAlerty() v 99-provoz.js: runway pod 60 dni,
+      zaloha starsi 14 dni, smlouva do 30 dni a nabidka ticho 7
+      a vice dni. Cteni z hotovych poli, zadny novy vypocet. */
+  function hpAlerty() {
+    var out = [];
+    var v = D.vyhled();
+    if (v.runwayDnu !== null && v.runwayDnu !== undefined && v.runwayDnu < 60) {
+      out.push({ uroven: 'pozor', text: 'Runway below 60 days' });
+    }
+    var cf = window.Etalon.cashflow;
+    if (cf && typeof cf.zalohy === 'function') {
+      cf.zalohy().stare.forEach(function (r) {
+        out.push({ uroven: 'varovani',
+          text: 'Deposit ' + (r.platba.cislo || '') + ' older than 14 days' });
+      });
+    }
+    var zazemi = window.Etalon.zazemi;
+    if (zazemi && typeof zazemi.smlouvyKonci === 'function') {
+      zazemi.smlouvyKonci().forEach(function (s) {
+        out.push({ uroven: 'varovani',
+          text: 'Contract ends, ' + s.dodavatel + ', ' + D.zbyva(s.konec) });
+      });
+    }
+    (D.db.nabidky || []).forEach(function (n) {
+      if (!n || n.stav !== 'odeslaná' || !n.odeslano || n.odpoved) return;
+      var dnu = Math.round((D.dnes() - D.zDne(n.odeslano)) / D.DEN);
+      if (dnu >= 7) {
+        out.push({ uroven: dnu >= 30 ? 'pozor' : 'varovani',
+          text: 'Proposal to ' + D.jmenoKlienta(n.klient) + ' silent ' + D.dnu(dnu) });
+      }
+    });
+    // Razezeni od nejhorsiho: pozor prvni, pak varovani. Deska ma byt
+    // strucna a nejhorsi vec patri nahoru.
+    out.sort(function (a, b) {
+      if (a.uroven === b.uroven) return 0;
+      return a.uroven === 'pozor' ? -1 : 1;
+    });
+    return out;
+  }
+
+  /** Tydenni report do mailu jako Markdown. Sest cisel ze stripu
+      a alerty: to, co staci k pondelnimu rozhodnuti. Anglicky,
+      protoze report chodi i klientum. Tvar po rdTydenniReport(). */
+  function hpReport() {
+    var k = hpKpi();
+    var a = hpAlerty();
+    var radky = [];
+    radky.push('# Weekly report, ' + D.datum(D.den(D.dnes())));
+    radky.push('');
+    radky.push('Runway: ' + (k.runwayDnu === null || k.runwayDnu === undefined
+      ? 'unknown, fill in the balance' : k.runwayDnu + ' days'));
+    radky.push('Cash this month: ' + k.cashMesic + ' Kc');
+    radky.push('Overdue: ' + k.poSplatnosti + ' Kc');
+    radky.push('Weighted pipeline: ' + k.vazena + ' Kc');
+    radky.push('Tasks today: ' + k.ukolyDnes);
+    radky.push('Contracts ending: ' + k.smlouvyKonci);
+    radky.push('');
+    if (!a.length) {
+      radky.push('No alerts. Nothing burns.');
+    } else {
+      radky.push('Alerts:');
+      a.forEach(function (x) { radky.push('- [' + x.uroven + '] ' + x.text); });
+    }
+    return radky.join('\n');
+  }
+
+  /** Kresba je volitelna vrstva sestaveni, deska se o ni nesmi oprit.
+      Kdyz chybi, zustanou cisla, alerty i report a grafy mlci. */
+  function hpKresba() { return window.Etalon.kresba || null; }
+
+  /** Sirka grafu v bodech v okamziku kresleni. Kresba si ji bere
+      cislem, ne procenty, stejny postup jako 60-vyhled.js. */
+  function hpSirka(host, nejmensi) {
+    return Math.max(nejmensi || 280, Math.round((host && host.clientWidth) || 320));
+  }
+
+  function kresliKpi(el) {
+    var k = hpKpi();
+    pis(el, 'hpKpiRunway', (k.runwayDnu === null || k.runwayDnu === undefined)
+      ? 'unknown' : D.cislo(k.runwayDnu));
+    pis(el, 'hpKpiCash', kc(k.cashMesic));
+    pis(el, 'hpKpiOverdue', kc(k.poSplatnosti));
+    pis(el, 'hpKpiPipe', kc(k.vazena));
+    pis(el, 'hpKpiUkoly', D.cislo(k.ukolyDnes));
+    pis(el, 'hpKpiSmlouvy', D.cislo(k.smlouvyKonci));
+  }
+
+  function kresliAlerty(el) {
+    var a = hpAlerty();
+    ukaz(el, 'hpAlerty', a.length > 0);
+    ukaz(el, 'hpAlertyPrazdno', a.length === 0);
+    if (!a.length) return;
+    seznam(q(el, 'hpAlerty'), a.map(function (x) {
+      return '<div class="q-alert ' + (x.uroven === 'pozor' ? 'pozor' : 'varovani') + '">' +
+        '<span class="znak" aria-hidden="true">' + (x.uroven === 'pozor' ? '×' : '!') + '</span>' +
+        '<span class="telo"><span class="nazev">' + esc(x.text) + '</span></span></div>';
+    }).join(''));
+  }
+
+  /** Plosny cashflow na 12 mesicu. Prijem po mesicich z D.vyhled():
+      jiste plnou radou, vazene carkovanou. Zadny novy vypocet,
+      mesice nosi jiste i vazene hotove ze simulace. */
+  function kresliGrafCash(el) {
+    var host = q(el, 'hpGrafCash');
+    if (!host) return;
+    var K = hpKresba();
+    if (!K || typeof K.plocha !== 'function') return;
+    var v = D.vyhled();
+    var jiste = v.mesice.map(function (m) { return m.jiste; });
+    var vazene = v.mesice.map(function (m) { return m.vazene; });
+    // Dvanact nul neni graf, je to dvanactkrat zmerena nula. Prazdno
+    // je stav a kresba ho umi rict vetou (stejny postup jako u cary
+    // prognozy nize a v 60-vyhled.js).
+    var neco = jiste.some(function (x) { return x > 0; }) ||
+      vazene.some(function (x) { return x > 0; });
+    if (!neco) {
+      K.prazdno(host, 'No income on the way. The forecast draws itself once invoices go out.');
+      return;
+    }
+    K.plocha(host, {
+      sirka: hpSirka(host, 280),
+      pas: 140,
+      rady: [
+        { jmeno: 'Committed', hodnoty: jiste, plocha: true },
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true }
+      ],
+      popisky: v.mesice.map(function (m) { return D.MESICE_3[m.mesic.getMonth()]; }),
+      format: function (x) { return kc(x); },
+      popis: 'Twelve months ahead, expected income',
+      prazdno: 'No income on the way. The forecast draws itself once invoices go out.'
+    });
+  }
+
+  /** Cara prognozy zustatku. Kumulace zustatku pres dvanact mesicu,
+      stejny postup jako kresliSloupce() v 60-vyhled.js: zustatek
+      se u nuly zastavi, kresba zapor neumi. Bez zustatku neni
+      zustatek co kreslit a zustane veta. */
+  function kresliGrafRunway(el) {
+    var host = q(el, 'hpGrafRunway');
+    if (!host) return;
+    var K = hpKresba();
+    if (!K || typeof K.cara !== 'function') return;
+    var v = D.vyhled();
+    var odtok = v.odtok.celkem;
+    var zustatek = (D.db.nastaveni && D.db.nastaveni.zustatek) || 0;
+    var jiste = [];
+    var vazene = [];
+    var bj = zustatek;
+    var bv = zustatek;
+    v.mesice.forEach(function (m) {
+      bj += m.jiste - odtok; if (bj < 0) bj = 0;
+      bv += m.vazene - odtok; if (bv < 0) bv = 0;
+      jiste.push(Math.round(bj));
+      vazene.push(Math.round(bv));
+    });
+    var neco = jiste.some(function (x) { return x > 0; }) ||
+      vazene.some(function (x) { return x > 0; });
+    if (!neco) {
+      K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
+      return;
+    }
+    K.cara(host, {
+      sirka: hpSirka(host, 280),
+      pas: 140,
+      rady: [
+        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true },
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true }
+      ],
+      popisky: v.mesice.map(function (m) { return D.MESICE_3[m.mesic.getMonth()]; }),
+      format: function (x) { return kc(x); },
+      popis: 'Twelve months ahead, balance forecast',
+      prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
+    });
+  }
+
+  /** Kobliha pipeline podle fazi. Jiste penize jednim dilem, nejiste
+      scitane vazene podle faze z D.pipeline(). Prazdno bez jedineho
+      kladneho dilu kresli kresba sama. */
+  function kresliGrafPipe(el) {
+    var host = q(el, 'hpGrafPipe');
+    if (!host) return;
+    var K = hpKresba();
+    if (!K || typeof K.kobliha !== 'function') return;
+    var jiste = 0;
+    var podleFaze = {};
+    var poradi = [];
+    D.pipeline().forEach(function (x) {
+      if (x.jiste) { jiste += x.castka; return; }
+      if (!(x.vazene > 0)) return;
+      var f = x.faze || 'other';
+      if (podleFaze[f] === undefined) { podleFaze[f] = 0; poradi.push(f); }
+      podleFaze[f] += x.vazene;
+    });
+    var dily = [];
+    var celkem = jiste;
+    if (jiste > 0) dily.push({ jmeno: 'Committed', hodnota: jiste });
+    poradi.forEach(function (f) {
+      celkem += podleFaze[f];
+      dily.push({ jmeno: f, hodnota: podleFaze[f] });
+    });
+    K.kobliha(host, {
+      dily: dily,
+      format: function (x) { return kc(x); },
+      stred: celkem > 0 ? kc(celkem) : false,
+      popis: 'Weighted pipeline by phase',
+      prazdno: 'No pipeline. The chart fills itself once jobs come in.'
+    });
+  }
+
+  /** Sloupce po splatnosti. Nejstarsi prvni, strop osm: preplneni
+      secte veta pod grafem, protoze ty penize v Cash zapocitane jsou.
+      Cteni z window.Etalon.cashflow.overdue(), zadny vlastni vypocet. */
+  function kresliGrafOverdue(el) {
+    var host = q(el, 'hpGrafOverdue');
+    if (!host) return;
+    var K = hpKresba();
+    if (!K || typeof K.skladane !== 'function') return;
+    var cf = window.Etalon.cashflow;
+    var vse = (cf && typeof cf.overdue === 'function') ? cf.overdue() : [];
+    var STROP = 8;
+    K.skladane(host, {
+      sloupce: vse.slice(0, STROP).map(function (r) {
+        return { dily: [r.platba.castka], popis: 'Invoice ' + (r.platba.cislo || '') };
+      }),
+      legenda: ['Overdue'],
+      format: function (x) { return kc(x); },
+      popis: 'Invoices past due, oldest first',
+      prazdno: 'Nothing overdue. Every invoice on time.'
+    });
+    var vice = vse.length - Math.min(vse.length, STROP);
+    ukaz(el, 'hpGrafOverdueVice', vice > 0);
+    if (vice > 0) {
+      pis(el, 'hpGrafOverdueVice', 'Plus ' + D.kusy(vice, 'invoice') + ', counted in Cash.');
+    }
+  }
+
+  function kresliReport(el) {
+    pis(el, 'hpReport', hpReport());
+  }
+
+  /** Kopie reportu do schranky. Rozdelany stav: koncept, ktery se da
+      vzit s sebou do mailu. Tlacitko to rekne slovem, zadny zvuk
+      ani hlaska, deska zustava strucna. */
+  function hpKopiruj(b) {
+    var text = hpReport();
+    function hotovo() {
+      if (!b) return;
+      b.textContent = 'Copied';
+      setTimeout(function () { b.textContent = 'Copy text'; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(hotovo, function () {
+        zalozniKopie(text);
+        hotovo();
+      });
+    } else {
+      zalozniKopie(text);
+      hotovo();
+    }
+  }
+
+  function zalozniKopie(text) {
+    var t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
   O.prehled = {
 
-    sestav: function () {
-      // Žádný posluchač. Všechno ťukací na téhle desce je [data-go],
-      // tedy cesta na jinou obrazovku, a ty obsluhuje rám sám (app.js,
-      // oddíl Dosah klávesnice a rozcestník). Vlastní obsluha kliknutí
-      // by tu byla druhá pravda o tom, co ťuknutí dělá.
+    sestav: function (el) {
+      // Vse tukaci na teto desce je [data-go] a obsluhuje je ram sam,
+      // krome dvou veci, ktere nikam nevedou a deska si je obslouzi
+      // sama: kopie reportu a prechod na Capture. Capture neni obrazovka,
+      // je zalozka Inboxu, takze cesta tam neni data-go, nybriz klik
+      // na zalozku po prichodu, stejne jako to dela povel pri do:nova.
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce="hpKopiruj"]');
+        if (b) { hpKopiruj(b); return; }
+        var n = e.target.closest('[data-akce="nahrat"]');
+        if (n) {
+          var app = window.Etalon.app;
+          if (app && app.jdi) {
+            app.jdi('hromadka');
+            var zal = document.querySelector('.view[data-view="hromadka"] ' +
+              '[data-akce="zalozka"][data-id="zapis"]');
+            if (zal) zal.click();
+          }
+        }
+      });
     },
 
     kresli: function (el) {
       pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
       kresliHori(el);
       kresliCisla(el);
+      kresliKpi(el);
+      kresliAlerty(el);
+      kresliGrafCash(el);
+      kresliGrafRunway(el);
+      kresliGrafPipe(el);
+      kresliGrafOverdue(el);
       kresliRok(el);
       kresliSeznam(el);
       kresliBokPenez(el);
       kresliBokRunway(el);
       kresliBokTerminu(el);
       kresliBokTyden(el);
+      kresliReport(el);
 
       // Dosednutí po jednom, ale jen při vstupu na obrazovku. Řádky
       // stojí v jednom q-seznam, takže by pro nájezd plochy byly jeden

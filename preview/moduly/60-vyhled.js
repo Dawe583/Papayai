@@ -493,6 +493,25 @@ window.Etalon = window.Etalon || {};
     return veta;
   }
 
+  /** Blok Deadlines, VLNA 1 planu slouceni. Tabulka terminovniku
+      ctena pres O.terminy: 70-terminy.js se nemeni, vola se jeho
+      kreslici funkce nad vlastnim blokem. Chybejici sloty v bloku
+      kresliDoPlochy preskoci, takze staci data-p="seznam"; ostatni
+      klice (pocet, popis a dalsi) sem nepatri, protoze data-p="pocet"
+      uz nese seznam pipeline vyse a querySelector by nasel prvni
+      z nich. Soubor 24-terminy.html zatim zustava, maze ho vlna 3. */
+  function kresliTerminy(el) {
+    var blok = q(el, 'rwTerminy');
+    if (!blok) return;
+    var t = window.Etalon.terminovnik;
+    if (t && typeof t.kresli === 'function') t.kresli(blok);
+    // Povinnosti dosednou po radcich, ale jen pri vstupu na obrazovku.
+    // Stejny postup jako O.terminy na vlastni desce.
+    priPrichodu(el, function () {
+      if (P.lamely) P.lamely(q(blok, 'seznam'));
+    });
+  }
+
   window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   window.Etalon.obrazovky.vyhled = {
@@ -508,6 +527,7 @@ window.Etalon = window.Etalon || {};
       kresliDiru(el, v, pod);
       kresliPipeline(el, v);
       pis(el, 'puvod', puvodVah(v));
+      kresliTerminy(el);
 
       // Oddíl Audit si kreslí Audit sám, viz 80-revize.js. Runway o něm
       // nemusí vědět nic než to, že se má zeptat, a bez nálezů si oddíl
@@ -519,6 +539,17 @@ window.Etalon = window.Etalon || {};
 
     sestav: function (el) {
       if (window.Etalon.audit) window.Etalon.audit.sestav(el);
+      // Tuknuti na radek Deadlines vysune plachtu s povinnosti.
+      // Plachtu umi O.terminy, tak se vola jeho otevreni, 70-terminy.js
+      // se nemeni. Vlastni cvaknuti ne, plachta se ozve sama.
+      el.addEventListener('click', function (e) {
+        var blok = e.target.closest('[data-p="rwTerminy"]');
+        if (!blok) return;
+        var r = e.target.closest('[data-akce="otevri"]');
+        if (!r) return;
+        var t = window.Etalon.terminovnik;
+        if (t && typeof t.otevri === 'function') t.otevri(r.dataset.kdy);
+      });
     }
   };
 })();

@@ -308,6 +308,29 @@
     stroke: var(--ink-3); stroke-width: 1.5; fill: none;
     stroke-linecap: round; stroke-linejoin: round;
   }
+
+  /* DEADLINES V BOKU, VLNA 1 planu slouceni. Tabulka terminovniku
+     ctena pres O.terminy (70-terminy.js se nemeni): modul si ji na
+     tenhle blok zavola sam. Rytá visačka pred vetou o prodeji je
+     znacka modulu Proposals a bez techto dvou pravidel by zustala
+     cerna: .s-terminy ji dava tah a barvu, tady se dopisuje. Skupina
+     si bere zaklad z etalonu. */
+  .s-vyhled .prodam {
+    margin-top: var(--s1);
+    font-size: var(--t5);
+    line-height: 1.35;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .s-vyhled .prodam svg {
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -1px;
+    margin-right: 4px;
+  }
 </style>
 <div class="phone">
   <div class="screen s-vyhled" data-slot="vyhled">
@@ -642,6 +665,47 @@
                 high on purpose and there are never more than three findings.
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOK 5: DEADLINES, VLNA 1 planu slouceni. Tabulka terminovniku
+           ctena pres O.terminy: 70-terminy.js se nemeni, 60-vyhled.js si
+           na tenhle blok zavola window.Etalon.terminovnik.kresli().
+           Sloty uvnitr nesou jmena terminovniku (seznam a ostatni),
+           takze je kresli on, ne Runway: Runway zadny z nich nepise
+           a do psane mnoziny tim nepribyva novy klic. Poradi je schvalne
+           az za auditem: seznam pipeline v CELE nese svuj data-p="pocet"
+           prvni a querySelector ho tim najde driv. Ukazka jsou dva radky
+           ze 24-terminy.html, v appce je prepise terminovnik. Soubor
+           24-terminy.html zatim zustava, maze ho vlna 3 s Radarem. -->
+      <div class="deska-bok mt3">
+        <div class="head-line">
+          <span class="lbl">Deadlines</span>
+        </div>
+        <div class="mt2" data-p="rwTerminy">
+          <div data-p="seznam" class="q-seznam">
+
+            <div class="skupina">In force</div>
+
+            <button class="q-polozka klik" data-akce="otevri" data-kdy="2026-08-02">
+              <span class="telo">
+                <span class="nazev">AI Act, článek 50: povinnost transparentnosti</span>
+                <span class="druhy">Aug 2, 2026, kdo nasazuje chatboty a generovaný obsah</span>
+                <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</span>
+              </span>
+              <span class="akce"><span class="q-chip mala pozor prijel">In force</span></span>
+            </button>
+
+            <div class="skupina">Later</div>
+
+            <button class="q-polozka klik dalek dim" data-akce="otevri" data-kdy="2027-12-02">
+              <span class="telo">
+                <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
+              </span>
+              <span class="akce"><span class="q-chip mala prijel">In 16 months</span></span>
+            </button>
+
           </div>
         </div>
       </div>

@@ -1309,13 +1309,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return function () {
       if (mam) return mam;
       var deska = document.querySelector('.view[data-view="ukony"]');
+      // Deska jako vysunuta plocha. Pohled ukony v appce neni, takze se
+      // hleda i sablona plachty, kterou registruje jeji modul. Sablona
+      // nese obsah v .content, ten se cte stejne jako pohled.
+      var koren = deska;
+      if (!koren) {
+        var sablona = document.querySelector('template[data-plocha="ukony"]');
+        koren = sablona ? sablona.content : null;
+      }
       // Bez desky nebo bez modulu úkonů se příkazy nenabízejí. Není to
       // chyba: appka se dá sestavit i bez Actions a Search v ní musí dál
       // hledat v datech. Nic se v tu chvíli nezapamatuje, ať se to dá
       // ještě jednou zkusit.
-      if (!deska || !O.ukony) return [];
+      if (!koren || !O.ukony) return [];
       var out = [];
-      deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
+      koren.querySelectorAll('[data-ukon]').forEach(function (radek) {
         // Název úkonu je první řádek položky. Od přestavby desky na
         // .q-polozka je to .telo > span:first-child; .txt zůstává jako
         // záloha pro řádek, který se na součástku ještě nepřepsal.
@@ -1533,10 +1541,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // člověk rovnou píše. Kurzor proto sedne do drážky, jakmile
       // obrazovka dojede. Když je v drážce rozepsaný dotaz, je to návrat
       // od nálezu zpátky a kurzor se nevnucuje.
+      // Zalozka hledani je panel rodiny hromadka, takze se hlida pohled
+      // hromadka a viditelnost panelu, ne pohled hledani, ktery v appce
+      // neni.
       el.addEventListener('animationend', function (e) {
         var a = A();
         if (String(e.animationName).indexOf('prichod') !== 0) return;
-        if (!pole || pole.value || !a || a.aktualni !== 'hledani') return;
+        if (!pole || pole.value || !a || a.aktualni !== 'hromadka') return;
+        if (el.hidden) return;
         try { pole.focus(); } catch (x) {}
       });
     },
@@ -1548,6 +1560,102 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       kresliHledani(el);
       priPrichodu(el, function () { P.lamely(p(el, 'nalezy')); });
+    }
+  };
+
+  // ============================================================
+  // ZALOZKY RODINY
+  //
+  // Slouceni na jednu obrazovku: panely hromadka, zapis a hledani lezi
+  // v jednom fragmentu a O.hromadka je rozcesti, ktere je kresli.
+  // Puvodni O.hromadka, O.zapis a O.hledani zustavaji a berou koren
+  // sveho panelu, takze se na jejich chovani nesaha. Kdyz panel ve
+  // znacce chybi, kresli se nad celym korenem, at se nic neztrati.
+  // ============================================================
+
+  var Hromadka0 = O.hromadka;
+  var Zapis0 = O.zapis;
+  var Hledani0 = O.hledani;
+
+  var ZALOZKY = ['hromadka', 'zapis', 'hledani'];
+  var zalozka = 'hromadka';
+  var posledniArg = null;
+
+  function panel(el, ktery) {
+    return el.querySelector('[data-panel="' + ktery + '"]');
+  }
+
+  function korenPanelu(el, ktery) {
+    return panel(el, ktery) || el;
+  }
+
+  // Geometrie jezdce se pocita vzorcem, ne z rozmeru na displeji.
+  // Cisla jsou odsazeni pasu 4 a mezera 8 z knihovna.css, oddil ZALOZKY.
+  var ZAL_PAD = 4;
+  var ZAL_MEZERA = 8;
+
+  function kresliZalozky(el) {
+    var host = el.querySelector('[data-rada="zalozka"]');
+    if (!host) return;
+    // Razitko na pohled: stav prepinacu je vlastnost obrazovky.
+    if (el.dataset.zalozka !== zalozka) el.dataset.zalozka = zalozka;
+    var vse = host.querySelectorAll('[data-akce="zalozka"]');
+    var kde = 0;
+    [].forEach.call(vse, function (x, i) {
+      var on = x.dataset.id === zalozka;
+      if (on) kde = i;
+      var stav = on ? 'true' : 'false';
+      if (x.getAttribute('aria-selected') !== stav) x.setAttribute('aria-selected', stav);
+    });
+    var n = vse.length || 1;
+    var mezery = ZAL_PAD * 2 + ZAL_MEZERA * (n - 1);
+    var w = 'calc((100% - ' + mezery + 'px) / ' + n + ')';
+    host.style.setProperty('--tab-w', w);
+    host.style.setProperty('--tab-x',
+      'calc(' + ZAL_PAD + 'px + (' + w + ' + ' + ZAL_MEZERA + 'px) * ' + kde + ')');
+  }
+
+  function ukazPanel(el, ktery) {
+    var x = panel(el, ktery);
+    if (x) x.hidden = (ktery !== zalozka);
+  }
+
+  O.hromadka = {
+    sestav: function (el) {
+      if (Hromadka0 && Hromadka0.sestav) Hromadka0.sestav(korenPanelu(el, 'hromadka'));
+      if (Zapis0 && Zapis0.sestav) Zapis0.sestav(korenPanelu(el, 'zapis'));
+      if (Hledani0 && Hledani0.sestav) Hledani0.sestav(korenPanelu(el, 'hledani'));
+      if (el.dataset.zalozkySestaveno) return;
+      el.dataset.zalozkySestaveno = '1';
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-akce="zalozka"]') : null;
+        if (!b || !b.dataset.id) return;
+        if (zalozka === b.dataset.id) return;
+        zalozka = b.dataset.id;
+        Z.cvak('kov');
+        projev();
+      });
+    },
+
+    kresli: function (el) {
+      // S cilem z hledani se chodi na otevreny zapis, takze pri novem
+      // ceste patri panel hromadka. Zmena zalozky rukou se tim nemaze,
+      // protoze se hlida jen zmena cesty, ne kazde prekresleni.
+      var a = A();
+      var cilArg = a ? a.arg : null;
+      if (cilArg !== posledniArg) {
+        posledniArg = cilArg;
+        if (cilArg) zalozka = 'hromadka';
+      }
+      kresliZalozky(el);
+      ZALOZKY.forEach(function (k) { ukazPanel(el, k); });
+      if (Zapis0 && Zapis0.kresli) Zapis0.kresli(korenPanelu(el, 'zapis'));
+      if (Hromadka0 && Hromadka0.kresli) Hromadka0.kresli(korenPanelu(el, 'hromadka'));
+      if (Hledani0 && Hledani0.kresli) Hledani0.kresli(korenPanelu(el, 'hledani'));
+    },
+
+    tik: function (el) {
+      if (Zapis0 && Zapis0.tik) Zapis0.tik(korenPanelu(el, 'zapis'));
     }
   };
 

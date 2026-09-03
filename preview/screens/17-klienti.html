@@ -64,7 +64,11 @@
      kartotéce stojí prázdno uprostřed volné desky, protože prázdno je
      hlavní stav: uklizeno, ne nedodělek.
 
-     Karty ve fragmentu jsou návrhová pravda, v appce je kreslí data. -->
+     Karty ve fragmentu jsou návrhová pravda, v appce je kreslí data.
+
+     VLNA 2 PLÁNU SLOUČENÍ (OBCHOD). Popisek karty nese segment za
+     městem a nad kartotékou stojí jeho filtr: segment je ERPNext
+     market_segment a čte se obranně, prázdno znamená bez segmentu. -->
 <style>
   /* Karta klienta je .q-karta z knihovny, tedy MUI Card na elevaci 1.
      Vlastního tady zůstává jen to, co knihovna vědět nemůže: že se na
@@ -76,6 +80,12 @@
      Elevace) a s ním odešel i důvod, proč mít vlastní kresbu: karta
      z knihovny umí totéž jedním jménem. */
   .s-klienti .karta { cursor: pointer; }
+
+  /* FILTR SEGMENTU. Volič nad kartotékou, segmenty se berou z karet,
+     které tu leží. Prázdný volič mizí docela: přepínač, který nic
+     nepřepíná, je šum. Segment je ERPNext market_segment, pole na kartě;
+     popisek karty ho nese za městem, když je vyplněný. */
+  .s-klienti .volic:empty { display: none; }
 
   /* MEZERA MEZI KARTAMI JE 24, NE 8, A JE TO NEJHORŠÍ MÍSTO CELÉ APPKY.
      Brána preview/kompozice.js měřila na 402 poměr proximity 0,5: mezera
@@ -369,6 +379,12 @@
 
       <div class="rule bleed mt3"></div>
 
+      <!-- Filtr segmentu píše O.klienti v moduly/40-obchod.js, tady je
+           jen drážka. Bez segmentu na kartách zůstane prázdná a složí
+           se na nulu, viz pravidlo .volic:empty výš. -->
+      <div class="volic mt2" data-p="clSegment" style="--segu:1;--seg:0"
+           role="group" aria-label="Filter by segment"></div>
+
       <div class="mt1 roste2" data-p="seznam">
 
         <div class="q-karta karta pece otevrena" data-akce="rozbal" data-id="k4"
@@ -378,7 +394,7 @@
               <span class="q-avatar">KD</span>
               <span class="telo">
                 <span class="jmeno">Client D</span>
-                <span class="popis">Referral, Kuřim</span>
+                <span class="popis">Referral, Kuřim · SMB</span>
               </span>
             </span>
             <span class="q-chip mala pozor">180 days ago</span>

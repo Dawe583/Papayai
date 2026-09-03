@@ -307,7 +307,8 @@ window.Etalon = window.Etalon || {};
   var PLACHTY = {
     'kasa-rok': 'Cash, year and forecast',
     'faktura': 'Invoice draft',
-    'scenarios': 'Scenarios'
+    'scenarios': 'Scenarios',
+    'ukony': 'Actions'
   };
 
   function zdrojPlachet() {
@@ -449,7 +450,7 @@ window.Etalon = window.Etalon || {};
         spust: function () { jdiATukni('klienti', '[data-akce="novy"]'); } },
       { klic: 'do:nova-nabidka', skupina: 'Do', nazev: 'Log a proposal',
         pod: 'what went out and for how much', alias: ['create', 'nabidka', 'offer'],
-        spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
+        spust: function () { jdiATukni('sliby', '[data-akce="nova"]'); } },
       { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
         pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
         spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }

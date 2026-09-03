@@ -522,6 +522,19 @@ const VYJIMKY = {
     + 'nejkratší z pěti obrazovek LAutomation a rámečku galerie chybí '
     + 'i tak 328 bodů, v appce plocha roluje a na 1920 se boky složí '
     + 'vedle čela',
+  // OPERATIONS, vlna 13. Provoz firmy na jedné desce: čtyři čísla nahoře
+  // a pod nimi registry (smlouvy s výpovědní lhutou, majetek s odpisem,
+  // úkoly s prioritou, kilometrovník). Změřeno nad SESTAVENOU appkou
+  // se zkušebními daty: přetečení nula na 375, 390, 402 i 1440, obsah
+  // stojí do 836 bodů. Rámeček galerie má 302 na 648 a kusy ukázky
+  // (čtyři čísla a registry se čtyřmi zástupnými stavy) se do něj
+  // nevejdou o zbytek. Na stole se od 858 bodů složí čelo a dva boky
+  // po 270 bodech, na telefonu je jedna draha a roluje.
+  'Operations': 'registry smluv, majetku, úkolů a kilometrovníku se '
+    + 'čtyřmi čísly na jedné desce; v rámečku galerie 1090 bodů, '
+    + 'v appce přetečení nula na všech třech telefonech i na stole, '
+    + 'obsah stojí do 836 bodů',
+
   // ZÁSADY SOUKROMÍ, obrazovka přibyla ve vlně 9 (docs/29-appstore.md,
   // oddíl 4, položky B1 a B2). Na téhle obrazovce se neměří rozvržení,
   // ale délka právního textu: do rámečku galerie 302 na 648 bodů ho
@@ -663,7 +676,23 @@ const PODKLADY = [
    z Range přes obsah prvku, u polí řádek vystředěný v jejich výplni,
    a ještě se ořízne tím, co prvek ořezává: text na papíru reportu se
    roluje a jeho box pokračuje daleko pod hranu papíru. */
-const SBER_TEXTU = (podklady) => {
+/* Sber policek textu do 24 bodu, ktery na panelu nelezi, a jejich foceni.
+   Dve funkce v jednom tele, protoze se do stranky posilaji odkazem
+   a s nim nesmi zadny uzaver: pomocne krabice() tak vidi obe.
+
+   Proc se souradnice neberou ze sberu. Sber roluje kazdy prvek do
+   zretel a tim hybe s jeho vizualni polohou: ramecek galerie kresli
+   v meritku 0.78 a rolovani vnitrnich ploch k tomu pricte posun,
+   takze obdelnik zapsany pri sberu ke dni foceni neplati. Namereno:
+   segment Jobs stal pri sberu na y 1622 a pri foceni na y 1811,
+   vyrez trefil bile nic a pomer vysel 1.00:1, pritom text je bilou
+   tusi na tmave drazce. Foti se proto vzdycky cerstve: seznam vrati
+   prvky s data-mereno a pred kazdou fotkou se krabice prvku spocita
+   znovu. Dojezd do zretel zustava v obou castech, jinak by policka
+   papiru reportu zmizela z mereni, viz komentar u nej niz.
+
+   Vraci se to v souradnicich stranky, aby se daly vyfotit. */
+const TEXT_NA_PODKLADU = async (arg) => {
   const orezano = el => {
     const r = el.getBoundingClientRect();
     const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
@@ -693,6 +722,136 @@ const SBER_TEXTU = (podklady) => {
     return true;
   };
 
+  // Ulozi prvek do kanonickeho stavu a pocka na klid. Sber predtim
+  // roloval vsim, takze bez resetu zacina kazdy prvek z jineho stavu
+  // a scrollIntoView v meritku ramecku 0.78 dojede pokazde jinam.
+  // Namereno: souradnice segmentu Jobs pri sberu y 1622 a pri foceni
+  // y 1811, vyrez trefil bile nic a pomer vysel 1.00:1, pritom text je
+  // bilou tusi na tmave drazce.
+  const usad = async (el) => {
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try {
+      document.querySelectorAll('.phone-slot .stage').forEach((st) => {
+        st.scrollTop = 0; st.scrollLeft = 0;
+      });
+    } catch (e2) {}
+    try { el.scrollIntoView({ block: 'nearest' }); } catch (e3) {}
+    await new Promise((res) => {
+      let same = 0, lastY = -1, lastT = -1;
+      const konec = Date.now() + 800;
+      const krok = () => {
+        const y = window.scrollY;
+        let t = -2;
+        try { t = el.getBoundingClientRect().top; } catch (e4) {}
+        if (y === lastY && t === lastT) { if (++same >= 3) { res(); return; } }
+        else { same = 0; lastY = y; lastT = t; }
+        if (Date.now() >= konec) { res(); return; }
+        (window.requestAnimationFrame || setTimeout)(krok);
+      };
+      krok();
+    });
+  };
+
+  // Krabice textu jednoho prvku v souradnicich stranky. Prvek musi stat
+  // v kanonickem stavu, viz usad() vyse: dojezd do zretel tu zustava,
+  // jinak by policka papiru reportu zmizela z mereni (zmereno:
+  // clip.dole 7900 nad clip.vrskem 8434, nula policek).
+  const krabice = (el) => {
+    const pole = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
+    let text = pole
+      ? (el.value || el.placeholder || '')
+      : [...el.childNodes].filter(n => n.nodeType === 3)
+          .map(n => n.textContent.trim()).join('');
+    // Text může nést dítě. Papír reportu má od přestavby na dokument
+    // (vlna 5A) text zabalený v <div class="text">, aby ho mohl modul
+    // přepisovat jako celek; samotný papír je pořád tím, na čem text
+    // leží, a měřit se má proti němu. Sestup je jen o jednu úroveň
+    // a jen když prvek sám přímý text nemá, takže se tím nezpřístupní
+    // žádný prvek, který text nemá.
+    let nosic = el;
+    if (!pole && !text) {
+      for (const dite of el.children) {
+        const t = [...dite.childNodes].filter(n => n.nodeType === 3)
+          .map(n => n.textContent.trim()).join('');
+        if (t) { text = t; nosic = dite; break; }
+      }
+    }
+    if (!text || !videt(el)) return null;
+    const s = getComputedStyle(el);
+    /* LAŤKA VELIKOSTI, zvednutá 19. srpna ze 14,5 na 24 bodů.
+
+       Do teď tu stálo 14,5 a byla to hranice opsaná z dnešní sazby:
+       popisek 9,5, řádek seznamu 14,5, a co je větší, to se neměřilo.
+       Jenže hranice se má ptát WCAG, ne sazby. WCAG 2.2 (kritérium
+       1.4.3) žádá 4.5:1 od všeho textu až po "velký text", a ten
+       začíná na 18 bodech typografických, tedy 24 obrazovkových, u
+       tučného písma (váha 700) na 14 bodech, tedy 18,66. Nic v Papayai
+       váhu 700 nemá, sazba jde do 500, takže platí jediná hranice 24.
+
+       Proč to není kosmetika: kompoziční systém stěhuje prózu na 16
+       bodů a řádek seznamu na 14. Při staré laťce 14,5 by souvislý
+       text při 16 bodech tiše vypadl z jediné pixelové kontrastní
+       brány, kterou repozitář má, a nikdo by se to nedozvěděl.
+
+       NA DNEŠNÍ APPCE JE DOPAD NULOVÝ a má se to přiznat, ne vydávat
+       za zisk. Změřeno v galerii: na měřených podkladech (sklo,
+       povrch předmětu, drážka, papír reportu) stojí 29 prvků s
+       textem, z toho 22 do 14,5 bodu. V pásmu mezi 14,5 a 24 leží
+       právě dva a oba jsou <title> uvnitř SVG na Radaru
+       ("Automatizace agendy", "Web a rezervace"), tedy popisek pro
+       čtečku, který se nikdy nevykreslí; Range nad ním vrací nula
+       obdélníků a měřit se nedá. Počet políček proto zůstal na 44 na
+       obou skinech, stejně jako před zvednutím laťky. Je to tedy
+       pojistka na kroky 3 a 4, ne dnešní nález.
+
+       Nad laťkou zůstává pět klapkových číslic na obrazovce Cash,
+       měsíc, každá 26 bodů. Zůstávají tam právem: od 24 bodů je to
+       podle WCAG velký text a platí pro něj 3:1, ne 4.5:1. Tuhle
+       mírnější mez brána zatím neumí a je to vědomá díra; hlásí se
+       radši nahlas, než aby se velké číslo měřilo proti cizí laťce. */
+    const px = parseFloat(s.fontSize);
+    if (px > 24) return null;
+    const clip = orezano(el);
+    let radky;
+    if (pole) {
+      const r = el.getBoundingClientRect();
+      const stred = (r.top + r.bottom) / 2;
+      radky = [{ left: r.left + parseFloat(s.paddingLeft),
+                 right: r.right - parseFloat(s.paddingRight),
+                 top: stred - px * 0.62, bottom: stred + px * 0.62 }];
+    } else {
+      const rg = document.createRange();
+      rg.selectNodeContents(nosic);
+      radky = [...rg.getClientRects()];
+    }
+    const boxy = [];
+    radky.forEach(q => {
+      const x = Math.max(q.left, clip.l), y = Math.max(q.top, clip.t);
+      const w = Math.min(q.right, clip.r) - x;
+      const h = Math.min(q.bottom, clip.b) - y;
+      if (w < 2 || h < 2) return;
+      boxy.push({ x: x + window.scrollX, y: y + window.scrollY, w, h,
+                  px, tus: s.color });
+    });
+    if (!boxy.length) return null;
+    return { text: text.slice(0, 20), boxy };
+  };
+
+  // Jeden prvek podle data-mereno, souradnice cerstve. Viz hlavicka.
+  // Po dorolovani se ceka, az se scroll ustali: mereni za jizdy
+  // a fotka po dojezdu by se rozesly a vyrez by trefil prazdne misto.
+  if (typeof arg === 'string') {
+    const el = document.querySelector('[data-mereno="' + arg + '"]');
+    if (!el) return [];
+    await usad(el);
+    const r = krabice(el);
+    // Jen geometrie. Barva a velikost se berou z vypisu: pri foceni
+    // je text schovany (transparent), takze by tus vysla pruhledna
+    // a pomer vzdycky 1.00:1.
+    return r ? r.boxy.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })) : [];
+  }
+
+  const podklady = arg.podklady;
   const out = [];
   let poradi = 0;
   document.querySelectorAll('.phone-slot').forEach(slot => {
@@ -705,102 +864,26 @@ const SBER_TEXTU = (podklady) => {
         if (el.matches(dvojice[0]) || el.closest(dvojice[0])) { jmenoPodkladu = dvojice[1]; break; }
       }
       if (!jmenoPodkladu) return;
-      const pole = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
-      let text = pole
-        ? (el.value || el.placeholder || '')
-        : [...el.childNodes].filter(n => n.nodeType === 3)
-            .map(n => n.textContent.trim()).join('');
-      // Text může nést dítě. Papír reportu má od přestavby na dokument
-      // (vlna 5A) text zabalený v <div class="text">, aby ho mohl modul
-      // přepisovat jako celek; samotný papír je pořád tím, na čem text
-      // leží, a měřit se má proti němu. Sestup je jen o jednu úroveň
-      // a jen když prvek sám přímý text nemá, takže se tím nezpřístupní
-      // žádný prvek, který text nemá.
-      let nosic = el;
-      if (!pole && !text) {
-        for (const dite of el.children) {
-          const t = [...dite.childNodes].filter(n => n.nodeType === 3)
-            .map(n => n.textContent.trim()).join('');
-          if (t) { text = t; nosic = dite; break; }
-        }
-      }
-      if (!text) return;
-      if (!videt(el)) return;
-      /* Galerie má pevný rámeček a obsah za jeho hranou je oříznutý.
-         Papír reportu stojí od přestavby na dokument (vlna 5A) hluboko
-         pod viditelnou částí rámu; bez dojezdu do zřetele je ořez
-         rodičů NAD prvkem, průnik je prázdný a podklad zmizel ze
-         měření (změřeno: clip.dole 7900 nad clip.vrškem 8434, nula
-         políček). Dojezdem do zřetele se oříznuté boxy složí tak, jak
-         to vidí oko; overflow hidden je programově rolovatelný, takže
-         to projde i tam. */
+      // Dojezd do zretel tu zustava: bez nej by policka papiru
+      // reportu zmizela z vypisu. Souradnice se nezapisuji, takze
+      // chvile mereni nevadi, cerstve se spocitaji pred fotkou.
       try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-      const s = getComputedStyle(el);
-      /* LAŤKA VELIKOSTI, zvednutá 19. srpna ze 14,5 na 24 bodů.
-
-         Do teď tu stálo 14,5 a byla to hranice opsaná z dnešní sazby:
-         popisek 9,5, řádek seznamu 14,5, a co je větší, to se neměřilo.
-         Jenže hranice se má ptát WCAG, ne sazby. WCAG 2.2 (kritérium
-         1.4.3) žádá 4.5:1 od všeho textu až po "velký text", a ten
-         začíná na 18 bodech typografických, tedy 24 obrazovkových, u
-         tučného písma (váha 700) na 14 bodech, tedy 18,66. Nic v Papayai
-         váhu 700 nemá, sazba jde do 500, takže platí jediná hranice 24.
-
-         Proč to není kosmetika: kompoziční systém stěhuje prózu na 16
-         bodů a řádek seznamu na 14. Při staré laťce 14,5 by souvislý
-         text při 16 bodech tiše vypadl z jediné pixelové kontrastní
-         brány, kterou repozitář má, a nikdo by se to nedozvěděl.
-
-         NA DNEŠNÍ APPCE JE DOPAD NULOVÝ a má se to přiznat, ne vydávat
-         za zisk. Změřeno v galerii: na měřených podkladech (sklo,
-         povrch předmětu, drážka, papír reportu) stojí 29 prvků s
-         textem, z toho 22 do 14,5 bodu. V pásmu mezi 14,5 a 24 leží
-         právě dva a oba jsou <title> uvnitř SVG na Radaru
-         ("Automatizace agendy", "Web a rezervace"), tedy popisek pro
-         čtečku, který se nikdy nevykreslí; Range nad ním vrací nula
-         obdélníků a měřit se nedá. Počet políček proto zůstal na 44 na
-         obou skinech, stejně jako před zvednutím laťky. Je to tedy
-         pojistka na kroky 3 a 4, ne dnešní nález.
-
-         Nad laťkou zůstává pět klapkových číslic na obrazovce Cash,
-         měsíc, každá 26 bodů. Zůstávají tam právem: od 24 bodů je to
-         podle WCAG velký text a platí pro něj 3:1, ne 4.5:1. Tuhle
-         mírnější mez brána zatím neumí a je to vědomá díra; hlásí se
-         radši nahlas, než aby se velké číslo měřilo proti cizí laťce. */
-      const px = parseFloat(s.fontSize);
-      if (px > 24) return;
-      const clip = orezano(el);
-      let radky;
-      if (pole) {
-        const r = el.getBoundingClientRect();
-        const stred = (r.top + r.bottom) / 2;
-        radky = [{ left: r.left + parseFloat(s.paddingLeft),
-                   right: r.right - parseFloat(s.paddingRight),
-                   top: stred - px * 0.62, bottom: stred + px * 0.62 }];
-      } else {
-        const rg = document.createRange();
-        rg.selectNodeContents(nosic);
-        radky = [...rg.getClientRects()];
-      }
-      let vzato = false;
-      radky.forEach(q => {
-        const x = Math.max(q.left, clip.l), y = Math.max(q.top, clip.t);
-        const w = Math.min(q.right, clip.r) - x;
-        const h = Math.min(q.bottom, clip.b) - y;
-        if (w < 2 || h < 2) return;
-        vzato = true;
-        out.push({
-          obrazovka: cap ? cap.textContent.trim() : '?',
-          podklad: jmenoPodkladu,
-          znacka: el.tagName.toLowerCase() +
-            (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''),
-          text: text.slice(0, 20),
-          px,
-          tus: s.color,
-          x: x + window.scrollX, y: y + window.scrollY, w, h
-        });
+      const r = krabice(el);
+      if (!r) return;
+      const id = 't' + (poradi++);
+      el.dataset.mereno = id;
+      out.push({
+        id,
+        obrazovka: cap ? cap.textContent.trim() : '?',
+        podklad: jmenoPodkladu,
+        znacka: el.tagName.toLowerCase() +
+          (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''),
+        text: r.text,
+        // Barva a velikost z vypisu, pred skrytim textu. Pri foceni
+        // je text transparentni a tus by vysla pruhledna.
+        px: r.boxy[0].px,
+        tus: r.boxy[0].tus
       });
-      if (vzato) el.dataset.mereno = String(poradi++);
     });
   });
   return out;
@@ -904,9 +987,26 @@ const VYJIMKY_MACKANI = {
   'Deadlines|span.druhy': 'adresát a dozor v tabulkovém řádku, týž důvod jako span.nazev výš',
   'Deadlines|span.prodam': 'věta o prodeji je jediný řádek v tabulce s plnou tuší, sazba zůstává sražená schválně',
   'Radar|div.txt': 'termín povinnosti sdílený z Deadlines (moduly/70-terminy.js), týž tabulkový důvod',
-  'Component library|div.vnitrek': 'vzorník harmoniky ve svém zavřeném stavu (35-knihovna.html, '
-    + '.q-harmonika-telo má max-height: 0 a overflow: hidden, dokud .q-harmonika nenese .otevrena); '
-    + 'oříznuté "Hidden body." je přesně to, co ukázka má demonstrovat, ne nález'
+  /* RUNWAY PO PohlCENí DEADLINES, vlna sloučení. Nálezy jsou tytéž tři
+     značky z téhož modulu 70-terminy.js: Radar si je držel výjimkou už
+     předtím, protože termíny kreslí i tam, a Runway je dostal s tímtéž
+     kusem kódu, když pohltil Deadlines jako svou čtvrtou záložku. */
+  'Runway|span.nazev': 'název povinnosti z Deadlines (moduly/70-terminy.js) '
+    + 'na desce Runwaye po sloučení; týž tabulkový důvod jako na Radaru',
+  'Runway|span.druhy': 'adresát a dozor z Deadlines na desce Runwaye, týž důvod',
+  'Runway|span.prodam': 'věta o prodeji z Deadlines na desce Runwaye, týž důvod',
+  /* CLIENTS PO POHLCENí DETAILU, vlna sloučení. Rozbalená karta nese
+     tělo bývalého detailu a span.popis je jeho řádek "odkud · město",
+     který drží dvě pole na jedné řádce oddělené tečkou; kdyby se
+     roztáhl, vznikla by z jednoho řádku karty věta a karta přestane
+     být přehledem. */
+  'Clients|span.popis': 'řádek "zdroj · město" v rozbalené kartě klienta; '
+    + 'dvě pole na jedné řádce, kartu roztahovat nesmí, protože přestane '
+    + 'být přehledem'
+  /* VÝJIMKA NA ZAVŘENOU HARMONIKU Z VZORNÍKU SOUČÁSTEK odešla s fragmentem
+     35-knihovna.html ve vlně sloučení: vzorník už není obrazovka a v galerii
+     nestojí, takže by výjimka kryla jen prázdno. Brána sama zakazuje mrtvé
+     výjimky, takže se maže s ním. */
 };
 
 const SBER_MACKANI = () => {
@@ -1310,7 +1410,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
     }, skin);
     await p.waitForTimeout(350);
-    const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
+    const prvky = await p.evaluate(TEXT_NA_PODKLADU, { seznam: true, podklady: PODKLADY });
     // Barvu písma i rytinu je nutné sebrat naráz: rytina je text-shadow
     // a kreslila by se dál i pod průhledným písmem.
     const skryv = await p.addStyleTag({ content:
@@ -1318,24 +1418,50 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
       ' text-shadow: none !important; caret-color: transparent !important; }' });
     await p.waitForTimeout(200);
-    for (const k of policka) {
-      const snimek = await p.screenshot({ fullPage: true,
-        clip: { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) } });
+    for (const pr of prvky) {
+      // Krabice cerstve, viz hlavicka TEXT_NA_PODKLADU. Foti se
+      // viewportem, ne celou strankou: fullPage snimek si pri skladani
+      // sahne na scroll sam a souradnice zapsane pri jinem scrollu pak
+      // miri vedle, viz hlavicka. Viewportovy snimek s rolovanim
+      // nehybe, takze souradnice prepsane na viewport plati.
+      const boxy = await p.evaluate(TEXT_NA_PODKLADU, pr.id);
+      const sy = await p.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+      for (const b of boxy) {
+      const k = { obrazovka: pr.obrazovka, podklad: pr.podklad,
+                  znacka: pr.znacka, text: pr.text, px: pr.px, tus: pr.tus,
+                  x: b.x - sy.x, y: b.y - sy.y, w: b.w, h: b.h };
+      // Mikrovyrez se ve snimku nekdy nevrati vubec a sber pak vidi
+      // bile nic, takze se foti vetsi a pocita se jen vnitrek, tedy
+      // pixely puvodniho policka. Vetsi okoli do cisla nemluvi.
+      const MIN = 48;
+      const cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+      const cw = Math.max(MIN, k.w), ch = Math.max(MIN, k.h);
+      const qx = Math.max(0, cx - cw / 2), qy = Math.max(0, cy - ch / 2);
+      const snimek = await p.screenshot({
+        clip: { x: qx, y: qy, width: cw, height: ch } });
       const d = dekodujPng(snimek);
+      const mer = d.w / cw;
+      const x0 = Math.max(0, Math.round((k.x - qx) * mer));
+      const y0 = Math.max(0, Math.round((k.y - qy) * mer));
+      const x1 = Math.min(d.w, Math.round((k.x - qx + k.w) * mer));
+      const y1 = Math.min(d.h, Math.round((k.y - qy + k.h) * mer));
       let nejtmavsi = 2, nejsvetlejsi = -1;
       let tm = [0, 0, 0], sv = [255, 255, 255];
-      for (let i = 0; i < d.w * d.h; i++) {
-        const o = i * d.kan;
-        const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
-        if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
-        if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
-      }
+      for (let yy = y0; yy < y1; yy++)
+        for (let xx = x0; xx < x1; xx++) {
+          const o = (yy * d.w + xx) * d.kan;
+          const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
+          if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
+          if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
+        }
+      if (nejsvetlejsi < 0) continue;
       // Tuš se skládá na každý z obou krajních pixelů zvlášť, protože
       // text s krytím má na tmavém a na světlém podkladu jiný jas.
-      textNaPodkladu.push({ skin: skin.slice(5), ...k,
-        nejhorsi: Math.min(
-          pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
-          pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi)) });
+      const nejhorsi = Math.min(
+        pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
+        pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
+      textNaPodkladu.push({ skin: skin.slice(5), ...k, nejhorsi });
+      }
     }
     await skryv.evaluate(n => n.remove());
   }

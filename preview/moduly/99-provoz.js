@@ -78,7 +78,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   /** Sest cisel na jeden radek. Kazde patri jinemu modulu a kazde vede
-      tam, odkud je: strip je rozcestnik, ne soucet. */
+      tam, odkud je: strip je rozcestnik, ne soucet. Runway se cte ve
+      dnech z D.vyhled().runwayDnu, zadny novy vypocet. */
   function rdKpi() {
     var vyhled = D.vyhled();
     var pen = D.penize();
@@ -86,7 +87,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var ukoly = (window.Etalon.ukoly ? window.Etalon.ukoly.dnes() : []).length;
     var smlouvy = (window.Etalon.zazemi ? window.Etalon.zazemi.smlouvyKonci() : []).length;
     return {
-      runway: vyhled.runway,
+      runwayDnu: vyhled.runwayDnu,
       cashMesic: pen.zaplaceno,
       overdue: pen.poSplatnosti,
       pipelineVazena: pipe,
@@ -100,7 +101,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function rdAlerty() {
     var out = [];
     var vyhled = D.vyhled();
-    if (vyhled.runway !== null && vyhled.runway !== undefined && vyhled.runway < 60) {
+    if (vyhled.runwayDnu !== null && vyhled.runwayDnu !== undefined && vyhled.runwayDnu < 60) {
       out.push({ uroven: 'pozor', text: 'Runway below 60 days',
                  kam: 'vyhled', id: '' });
     }
@@ -142,8 +143,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var radky = [];
     radky.push('# Weekly report, ' + D.datum(D.dnes()));
     radky.push('');
-    radky.push('Runway: ' + (k.runway === null || k.runway === undefined
-      ? 'unknown, fill in the balance' : k.runway + ' days'));
+    radky.push('Runway: ' + (k.runwayDnu === null || k.runwayDnu === undefined
+      ? 'unknown, fill in the balance' : k.runwayDnu + ' days'));
     radky.push('Cash this month: ' + k.cashMesic + ' Kc');
     radky.push('Overdue: ' + k.overdue + ' Kc');
     radky.push('Weighted pipeline: ' + k.pipelineVazena + ' Kc');
@@ -209,7 +210,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function dkZalohovaFaktura(zakazkaId, castka) {
     var z = D.zakazka(zakazkaId);
     if (!z) return null;
-    var muze = Math.max(0, (Number(z.cena) || 0) - D.vystaveno(z.id));
+    // kFakturaci() je exportovana cesta: cena minus uz vystaveno.
+    // D.vystaveno je v data.js privatni a nevyvedena, volani by padalo.
+    var muze = D.kFakturaci(z.id);
     var c = Math.round(Number(castka));
     if (!isFinite(c) || c <= 0 || c > muze) return null;
     var doklad = dkDalsiCislo('zaloha');
@@ -376,8 +379,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var k = rdKpi();
       var a = rdAlerty();
-      pis(el, 'rdRunway', (k.runway === null || k.runway === undefined)
-        ? 'unknown' : String(k.runway));
+      pis(el, 'rdRunway', (k.runwayDnu === null || k.runwayDnu === undefined)
+        ? 'unknown' : String(k.runwayDnu));
       pis(el, 'rdCash', kc(k.cashMesic));
       pis(el, 'rdOverdue', kc(k.overdue));
       pis(el, 'rdPipeline', kc(k.pipelineVazena));

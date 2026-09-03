@@ -143,7 +143,80 @@
     body.app .view > .screen.s-auto > .stage > .head-line:first-child {
       grid-column: 1 / -1;
     }
+    body.app .view > .screen.s-auto > .stage > .q-tabs.zalozky {
+      grid-column: 1 / -1;
+    }
   }
+
+  /* Panely modulu. Obal se v rozvrzeni neprojevi, bloky uvnitr jdou
+     primo do mrizky plochy. Skryty panel zmizi cely. */
+  .s-auto [data-panel] { display: contents; }
+  .s-auto [data-panel][hidden] { display: none; }
+
+  /* KAPELA Z PANELU MODULU, presunuta z 38 az 41. Jen pravidla povrchu,
+     rozvrzeni drah drzi preview/app.css. Hlavicky modulu tu nejsou,
+     stav spojeni drzi hlava prehledu, protoze je pro vsechny ctyri
+     moduly stejny. Stejne tak tu neni zadny ze ctyr odkazovych boku
+     Pipeline, staci ten jeden nad zalozkami. */
+
+  /* Kostra nacitani drzi vysku radku seznamu, aby se obsah po docteni
+     neposkocil. Tri radky staci: fronta ma padesat, pohyb to rekne sam. */
+  .s-auto .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+
+  /* Filtr stavu a filtr kampane. Popisky s teckou jako kanaly na
+     Outreach: aktivni volba ma plnou tus a tecku pod sebou. */
+  .s-auto .prep { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .s-auto .prep span {
+    font-size: var(--t5); line-height: var(--t5-lh);
+    color: var(--ink-3); cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center;
+  }
+  .s-auto .prep span.on { color: var(--ink); }
+  .s-auto .prep span.on::after {
+    content: ""; width: 4px; height: 4px; border-radius: 50%;
+    background: currentColor; margin-top: 2px;
+  }
+
+  /* DVE RADKY POPISKU VZDYCKY, i kdyz se text vejde na jednu.
+     Ctverice se prepina z jednoho rozcestniku a rozdil 17,4 bodu je
+     pri prepnuti videt jako skok vseho, co je pod trojici cisel.
+     2 * 1.45em, ne 2 krat var(--t6-lh): .lbl radkuje na 1,45,
+     tedy 17,4 bodu, kdežto token t6-lh drzi 16, a s nim by se
+     druha radka urizla o 1,4 bodu. */
+  .s-auto .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* BOK, KTERY MODUL VYPRAZDNIL, SE SCHOVA CELY.
+     Bez spojeni jde do souctovych slotu prazdny retezec, ale obal
+     .deska-bok se stitkem zustane. Na displeji je z toho nadpis nad
+     nicim, a dvakrat po sobe. Podminka miri na PRAZDNY seznam s klicem,
+     ne na prazdny bok: staticke boky bez data-p se nikdy neschovaji. */
+  .s-auto .deska-bok:has(> [data-p]:empty) { display: none; }
+
+  /* Radek schranky je .item, tedy radek seznamu z etalonu: odtud ma
+     okraje 12 nahore i dole, delici linku vuci sousedovi a vrstvu
+     stavu. Meni se jedina vec, smer: .item je flex vedle sebe, tady
+     obsah stoji na sobe, protoze pruh proti stropu potrebuje celou
+     sirku. Blok staci, okraje ani linka na tom nezavisi. */
+  .s-auto .ucet { display: block; }
+  .s-auto .ucet .sub { margin-top: 6px; }
+
+  /* Jmeno schranky je CIZI TEXT. Hlavicka pruhu je pruzny radek se
+     dvema dily: jmeno vlevo, dnesek proti stropu vpravo. Zalomit se
+     ma levy, a ten se ma useknout. */
+  .s-auto .ucet .jmeno {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-auto .ucet .q-pruh-hlava .hodnota { flex: none; white-space: nowrap; }
+
+  /* Kostra nacitani drzi vysku radku schranky, aby obsah po docteni
+     neposkocil. Radek schranky meri 72, seznam tri schranek 216.
+     Kostra proto bere 68 a ctyri body spary, tedy 3 krat 72 a znovu
+     216: po docteni se nepohne nic. */
+  .s-auto .q-kostra.ucet { height: 68px; margin-bottom: 4px; }
 </style>
 
 <div class="phone">
@@ -229,29 +302,29 @@
 
       <!-- BOK 1: čtyři moduly, každý svou řádkou. Číslo tady znovu
            nestojí, to už je nahoře; řádek říká, co se za ním skrývá,
-           a vede tam. -->
+           a přepne na jeho záložku. -->
       <div class="deska-bok mt3">
         <span class="lbl">Modules</span>
         <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-go="automation-leads">
+          <button class="q-polozka klik" type="button" data-akce="tab" data-id="leads">
             <span class="telo">
               <span class="jmeno">Leads</span>
               <span class="druhy">the queue and where each one stands</span>
             </span>
           </button>
-          <button class="q-polozka klik" type="button" data-go="automation-sends">
+          <button class="q-polozka klik" type="button" data-akce="tab" data-id="sends">
             <span class="telo">
               <span class="jmeno">Sends</span>
               <span class="druhy">today against the daily caps</span>
             </span>
           </button>
-          <button class="q-polozka klik" type="button" data-go="automation-accounts">
+          <button class="q-polozka klik" type="button" data-akce="tab" data-id="accounts">
             <span class="telo">
               <span class="jmeno">Accounts</span>
               <span class="druhy">which mailbox sends and when it failed</span>
             </span>
           </button>
-          <button class="q-polozka klik" type="button" data-go="automation-replies">
+          <button class="q-polozka klik" type="button" data-akce="tab" data-id="replies">
             <span class="telo">
               <span class="jmeno">Replies</span>
               <span class="druhy">what came back and waits for an eye</span>
@@ -295,6 +368,416 @@
           </button>
         </div>
         <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+      </div>
+
+      <!-- Zalozky modulu. Ctyri cteni nad temi samym daty, takze jeden
+           prehled a pod nim ctyri panely. Polohu drzi skript dole,
+           renderery z 96-lautomation.js se volaji nad korenem panelu. -->
+      <div class="q-tabs zalozky mt3" data-rada="tab" role="tablist" aria-label="Automation tabs">
+        <i class="q-tabs-ukazatel" aria-hidden="true"></i>
+        <button class="q-tab" type="button" role="tab" data-akce="tab" data-id="leads"
+                aria-selected="true">Leads</button>
+        <button class="q-tab" type="button" role="tab" data-akce="tab" data-id="sends"
+                aria-selected="false">Sends</button>
+        <button class="q-tab" type="button" role="tab" data-akce="tab" data-id="accounts"
+                aria-selected="false">Accounts</button>
+        <button class="q-tab" type="button" role="tab" data-akce="tab" data-id="replies"
+                aria-selected="false">Replies</button>
+      </div>
+
+      <!-- PANEL LEADS. Obsah presunuty z 38-automation-leads.html.
+           Hlavicka modulu tu neni, stav spojeni drzi hlava prehledu.
+           Návrhová pravda je stav NEPRIPOJENO. -->
+      <div data-panel="leads">
+
+      <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
+           neurčitý tvar, procenta by lhala přesněji než prázdno. -->
+      <div data-p="nacti" hidden>
+        <div class="mt2"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. Závažnost nese plocha hlášení, slovo
+           v něm říká totéž bez barvy. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Kresba zásuvky a věta, která říká, kam jít;
+           tlačítko vede do Settings a modul ho schová ve stavu, kdy už
+           je připojeno a fronta je prostě prázdná. -->
+      <div class="prazdno" data-p="prazdno">
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Filtr podle stavu cesty. Volby složí modul z toho, co ve
+           frontě doopravdy je, takže tady stojí jen prázdný host. -->
+      <div class="prep mt2" data-p="filtry" hidden>
+        <span data-akce="filtr" data-id="" class="on">All</span>
+        <span data-akce="filtr" data-id="NEW">New</span>
+        <span data-akce="filtr" data-id="INVITED">Invited</span>
+      </div>
+
+      <div class="q-seznam mt1" data-p="seznam"></div>
+
+      <!-- BOK 1: počty podle stavu, pevné pořadí jejich cesty. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">By stage</span>
+        <div class="list tight mt1" data-p="otStavy">
+          <div class="row"><span class="k">New</span><span class="v tab">12</span></div>
+          <div class="row"><span class="k">Invited</span><span class="v tab">5</span></div>
+          <div class="row"><span class="k">Replied</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: poslední přidané, den u každého. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Latest added</span>
+        <div class="list tight mt1" data-p="otPosledni">
+          <div class="row"><span class="k">Company A</span><span class="v tab">Aug 20</span></div>
+          <div class="row"><span class="k">Company B</span><span class="v tab">Aug 19</span></div>
+          <div class="row"><span class="k">Company C</span><span class="v tab">Aug 18</span></div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL SENDS. Obsah presunuty z 39-automation-sends.html.
+           Návrhová pravda je stav ZAPNUTO, tvar tří čísel hrdiny se
+           na prázdnu nepozná. Kampan je prosty text ze sloupce campaign
+           jejich actions a filtr nad seznamem. -->
+      <div data-panel="sends" hidden>
+
+      <!-- Tři čísla hrdiny. Strop je součet obou denních limitů z jejich
+           settings, odesláno počítá akce dne bez zkoušky, ceká jsou
+           openery ve stavu draft. -->
+      <div class="stats divided mt2">
+        <div class="stat">
+          <div class="n tab" data-p="nStrop">45</div>
+          <span class="lbl">Daily cap</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nPoslane">8</div>
+          <span class="lbl">Sent today</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nCeka">3</div>
+          <span class="lbl">Waiting approval</span>
+        </div>
+      </div>
+
+      <!-- Načítání: kostra místo řádků. -->
+      <div data-p="nacti" hidden>
+        <div class="mt3"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
+           tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Filtr podle kampaně. Volby složí modul z toho, co dnes
+           doopravdy odešlo, takže tady stojí jen prázdný host. -->
+      <div class="prep mt2" data-p="kampane" hidden>
+        <span data-akce="kampan" data-id="" class="on">All</span>
+      </div>
+
+      <div class="q-seznam mt2" data-p="seznam">
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Invite</span>
+            <span class="druhy">max, Jednatelka hledá asistenci</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Message</span>
+            <span class="druhy">oliver, odpoved na inzerat</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+      </div>
+
+      <!-- BOK 1: dnešek proti stropům, každý druh zvlášť. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Today against the caps</span>
+        <div class="list tight mt1" data-p="otDnes">
+          <div class="row"><span class="k">Invites</span><span class="v tab">3 of 15</span></div>
+          <div class="row"><span class="k">Messages</span><span class="v tab">5 of 30</span></div>
+          <div class="row"><span class="k">Total cap</span><span class="v tab">45</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: fronta pomocníka. Pending úlohy odejde jejich robot;
+           nula znamená, že všechno zpracoval. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Queue</span>
+        <div class="list tight mt1" data-p="otFronta">
+          <div class="row"><span class="k">Openers to approve</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Jobs in queue</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL ACCOUNTS. Obsah presunuty z 40-automation-accounts.html.
+           Klice nesou predponu acc, protoze sloty se skladaji do jedne
+           globalni sady pres vsechny moduly. Návrhová pravda je stav
+           ZAPNUTO, tvar radku schranky se na prazdnu nepozna. -->
+      <div data-panel="accounts" hidden>
+
+      <!-- Tři čísla hrdiny: kolik schránek vůbec odesílá, kolik dohromady
+           dnes odešlo a jestli se něco v poslední době rozbilo. Chyby se
+           počítají za sedm dní, ne za dnešek. -->
+      <div class="stats divided mt2">
+        <div class="stat">
+          <div class="n tab" data-p="accNUctu">3</div>
+          <span class="lbl">Mailboxes</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="accNDnes">12</div>
+          <span class="lbl">Sent today</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="accNChyb">1</div>
+          <span class="lbl">Failed, 7d</span>
+        </div>
+      </div>
+
+      <!-- Načítání: kostra místo řádků. Neurčitá doba sítě si žádá
+           neurčitý tvar, procenta by lhala přesněji než prázdno. -->
+      <div data-p="accNacti" hidden>
+        <div class="mt2"></div>
+        <div class="q-kostra ucet"></div>
+        <div class="q-kostra ucet"></div>
+        <div class="q-kostra ucet"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. Závažnost nese plocha hlášení, slovo
+           v něm říká totéž bez barvy. -->
+      <div class="q-alert pozor mt2" data-p="accChybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="accChyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Táž kresba zásuvky jako u Leads a Sends,
+           protože je to týž stav: appka není zapojená. -->
+      <div class="prazdno" data-p="accPrazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="accPrazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="accPrazdnoVeta">Paste the project URL and the anon key there, then come back. The key only reads: this screen runs SELECT and nothing else.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="accPrazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Seznam schránek. Řádek nese všechny tři otázky zadání naráz:
+           jméno schránky, dnešek proti stropu jako číslo i jako pruh,
+           a pod tím poslední chyba. -->
+      <div class="q-seznam mt2" data-p="accSeznam">
+        <div class="item ucet">
+          <div class="q-pruh-hlava">
+            <span class="jmeno">max</span>
+            <span class="hodnota">8 of 45</span>
+          </div>
+          <div class="q-pruh" role="progressbar"
+               aria-valuemin="0" aria-valuemax="45" aria-valuenow="8"
+               aria-valuetext="8 of 45 sent today, 18 percent of the cap"
+               aria-label="Sent today against the daily cap">
+            <i class="dil" style="--hodnota: 18%"></i>
+          </div>
+          <div class="sub">No failures.</div>
+        </div>
+        <div class="item ucet">
+          <div class="q-pruh-hlava">
+            <span class="jmeno">oliver</span>
+            <span class="hodnota">4 of 45</span>
+          </div>
+          <div class="q-pruh" role="progressbar"
+               aria-valuemin="0" aria-valuemax="45" aria-valuenow="4"
+               aria-valuetext="4 of 45 sent today, 9 percent of the cap"
+               aria-label="Sent today against the daily cap">
+            <i class="dil" style="--hodnota: 9%"></i>
+          </div>
+          <div class="sub">Last failure Aug 25.</div>
+        </div>
+        <div class="item ucet">
+          <div class="q-pruh-hlava">
+            <span class="jmeno">david</span>
+            <span class="hodnota">0 of 45</span>
+          </div>
+          <div class="q-pruh" role="progressbar"
+               aria-valuemin="0" aria-valuemax="45" aria-valuenow="0"
+               aria-valuetext="nothing sent today, cap 45"
+               aria-label="Sent today against the daily cap">
+            <i class="dil" style="--hodnota: 0%"></i>
+          </div>
+          <div class="sub">Last failure Aug 12.</div>
+        </div>
+      </div>
+
+      <!-- BOK 1: dnešek proti součtu stropů. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Headroom today</span>
+        <div class="list tight mt1" data-p="accOtStrop">
+          <div class="row"><span class="k">Sent</span><span class="v tab">12</span></div>
+          <div class="row"><span class="k">Remaining</span><span class="v tab">123</span></div>
+          <div class="row"><span class="k">Total cap</span><span class="v tab">135</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: kdy která schránka naposledy odeslala. Bez tohohle by
+           schránka, která tiše přestala, vypadala v seznamu stejně jako
+           schránka, která dnes zatím jen nezačala: obě mají nulu. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Last sent</span>
+        <div class="list tight mt1" data-p="accOtPosledni">
+          <div class="row"><span class="k">max</span><span class="v tab">Aug 26</span></div>
+          <div class="row"><span class="k">oliver</span><span class="v tab">Aug 26</span></div>
+          <div class="row"><span class="k">david</span><span class="v tab">Aug 22</span></div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL REPLIES. Obsah presunuty z 41-automation-replies.html.
+           Vlastni klice nesou predponu rep, sdilene zustavaji, protoze
+           je hleda spolecna obsluha. Návrhová pravda je stav ZAPNUTO. -->
+      <div data-panel="replies" hidden>
+
+      <!-- Tři čísla hrdiny. Čeká na oko je počet leadů s vlaječkou
+           reply_needs_review, odepsalo je stav cesty REPLIED a koncepty
+           jsou openery ve stavu draft. -->
+      <div class="stats divided mt2">
+        <div class="stat">
+          <div class="n tab" data-p="repNCeka">4</div>
+          <span class="lbl">Needs review</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="repNOdpoved">11</div>
+          <span class="lbl">Replied</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="repNKoncept">3</div>
+          <span class="lbl">Opener drafts</span>
+        </div>
+      </div>
+
+      <!-- Načítání: kostra místo řádků. -->
+      <div data-p="nacti" hidden>
+        <div class="mt3"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
+           tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Odpovědi, které čekají na oko. Štítek vpravo nese stav
+           openeru, protože to je jediná věc, která se s odpovědí dá
+           udělat, a dělá se v jejich appce. -->
+      <div class="q-seznam mt2" data-p="repSeznam">
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Company A</span>
+            <span class="druhy">asked about capacity</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Draft</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Company B</span>
+            <span class="druhy">replied to message 2</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Approved</span></span>
+        </div>
+      </div>
+
+      <!-- BOK 1: rozpad sloupce opener_status. Pevné pořadí jejich
+           cesty, ať se sloupec nerozhazuje podle toho, co zrovna
+           vyrostlo. Když sloupec chybí, jsou tu nuly. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Opener status</span>
+        <div class="list tight mt1" data-p="repOtOpener">
+          <div class="row"><span class="k">Draft</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Approved</span><span class="v tab">2</span></div>
+          <div class="row"><span class="k">Sent</span><span class="v tab">6</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: co z odpovědí bylo. Stav cesty je jejich sloupec stage;
+           dvě čísla stačí, protože dál už zakázka žije u nás. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Where they stand</span>
+        <div class="list tight mt1" data-p="repOtCesta">
+          <div class="row"><span class="k">Replied</span><span class="v tab">11</span></div>
+          <div class="row"><span class="k">Closed</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
       </div>
 
     </div>
@@ -663,11 +1146,88 @@
           });
         }
 
+        /* ---------- ZALOZKY MODULU ----------
+           Ctyri cteni nad temi samym daty: Leads, Sends, Accounts a Replies
+           kresli 96-lautomation.js nad korenem sveho panelu. Prehled jim
+           jen prepina viditelnost a pri vstupu jim predava slovo.
+           Kdyz panel ve znacce chybi, vola se nad celym korenem. */
+        var TABY = ['leads', 'sends', 'accounts', 'replies'];
+        var RENDER = {
+          leads: 'automation-leads',
+          sends: 'automation-sends',
+          accounts: 'automation-accounts',
+          replies: 'automation-replies'
+        };
+        var tab = 'leads';
+
+        function panelTabu(el, ktery) {
+          return el.querySelector('[data-panel="' + ktery + '"]') || el;
+        }
+
+        function renderer(ktery) {
+          var jmeno = RENDER[ktery];
+          return (jmeno && O[jmeno]) || null;
+        }
+
+        var TAB_PAD = 4;
+        var TAB_MEZERA = 8;
+
+        function kresliTab(el) {
+          var host = el.querySelector('[data-rada="tab"]');
+          if (!host) return;
+          if (el.dataset.tab !== tab) el.dataset.tab = tab;
+          var vse = host.querySelectorAll('[data-akce="tab"]');
+          var kde = 0;
+          [].forEach.call(vse, function (x, i) {
+            var on = x.dataset.id === tab;
+            if (on) kde = i;
+            var stav = on ? 'true' : 'false';
+            if (x.getAttribute('aria-selected') !== stav) x.setAttribute('aria-selected', stav);
+          });
+          var n = vse.length || 1;
+          var mezery = TAB_PAD * 2 + TAB_MEZERA * (n - 1);
+          var w = 'calc((100% - ' + mezery + 'px) / ' + n + ')';
+          host.style.setProperty('--tab-w', w);
+          host.style.setProperty('--tab-x',
+            'calc(' + TAB_PAD + 'px + (' + w + ' + ' + TAB_MEZERA + 'px) * ' + kde + ')');
+        }
+
+        function ukazTab(el, ktery) {
+          var x = el.querySelector('[data-panel="' + ktery + '"]');
+          if (x) x.hidden = (ktery !== tab);
+        }
+
+        function kresliTabObsah(el) {
+          kresliTab(el);
+          TABY.forEach(function (k) { ukazTab(el, k); });
+          var r = renderer(tab);
+          if (r && r.kresli) r.kresli(panelTabu(el, tab));
+        }
+
         O['automation'] = {
           sestav: function (el) {
+            TABY.forEach(function (k) {
+              var r = renderer(k);
+              var kor = panelTabu(el, k);
+              if (r && r.sestav && !kor.dataset.modulSestaven) {
+                kor.dataset.modulSestaven = '1';
+                try { r.sestav(kor); } catch (e) {}
+              }
+            });
+            if (el.dataset.tabySestaveny) return;
+            el.dataset.tabySestaveny = '1';
             el.addEventListener('click', function (e) {
               var t = e.target.closest('[data-akce]');
-              if (!t || t.dataset.akce !== 'autApp') return;
+              if (!t) return;
+              if (t.dataset.akce === 'tab') {
+                if (!t.dataset.id || tab === t.dataset.id) return;
+                tab = t.dataset.id;
+                Z.cvak('tik');
+                var a = A();
+                if (a && a.prekresli) a.prekresli();
+                return;
+              }
+              if (t.dataset.akce !== 'autApp') return;
               var s = spojeni();
               if (!s) { rekni('Connect LAutomation in Settings.'); return; }
               // Adresa se doplní o /app, tedy o tu stranu pipeline, kde
@@ -676,7 +1236,10 @@
             });
           },
 
-          kresli: kresli
+          kresli: function (el) {
+            kresli(el);
+            kresliTabObsah(el);
+          }
         };
       })();
     </script>

@@ -1408,6 +1408,100 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // ODDIL GITHUB YEAR A ODDIL BOARD
+  //
+  // Slouceni cita z cizich zdroju a nic v nich nemeni. Mrizku roku
+  // kresli 72-github.js pres window.Etalon.mrizka, repozitare a tym
+  // chodi z window.Etalon.zvenku.tym() a cisla rozdelovniku z
+  // Etalon.data.rozdelovnik(), tedy z tehoz zdroje jako 70-board.js.
+  // Bez snimku ani souboru se cely oddil schova, nula by tvrdila,
+  // ze se nic nedeje, kde pravda je, ze se to nevi.
+  // ============================================================
+
+  /** Radek repozitare: jmeno vlevo, commity vpravo. Nedosazitelny
+      repozitar misto cisla rekne slovo, nesmi vypadat jako repozitar,
+      kde se nic nedeje. Totez pravidlo jako radekMehoRepa
+      v 72-github.js. */
+  function htmlRepo(r) {
+    var vpravo = (r.stav === 'chybi') ? 'unreachable' : D.cislo(r.commitu || 0);
+    return '<div class="row"><span class="k">' + esc(r.repo || '') + '</span>' +
+      '<span class="v tab">' + esc(vpravo) + '</span></div>';
+  }
+
+  /** Tym po lidech. Cte se z dvojice(), tedy ze stejneho zdroje jako
+      tabulka lidi a text na papiru, takze se nemohou rozejit o jedine
+      cislo. */
+  function htmlGhTym(dv) {
+    if (!dv.length) return '<div class="pod">No one matched.</div>';
+    return dv.map(function (x) {
+      return '<div class="row"><span class="k">' + esc(x.jm) + '</span>' +
+        '<span class="v tab">' + D.cislo(x.commitu || 0) + '</span></div>';
+    }).join('');
+  }
+
+  function kresliGhRok(el, t, dv) {
+    var M = window.Etalon.mrizka;
+    var s = (M && typeof M.snimek === 'function') ? M.snimek() : null;
+    var maSoubor = !!(t && t.kdy);
+    ukaz(el, 'ghBlok', !!(s || maSoubor));
+    if (!s && !maSoubor) return;
+
+    if (s && M) {
+      // Hranice stupnu se pocitaji jednou a kresli dvakrat, do mrizky
+      // i do legendy. Dve sady prahu o teze mrizce by si driv nebo
+      // pozdeji zacaly protirecit, proto se berou z 72-github.js.
+      var p = M.prahy(s.pocty);
+      slozeni(q(el, 'ghRokMrizka'), M.svg(s, p));
+      var legenda = slozeni(q(el, 'ghRokLegenda'), M.legenda(p));
+      if (legenda) legenda.classList.add('plochy');
+      // Mrizka je sirsi nez draha a roluje se. Postavi se na konec,
+      // tedy na posledni tydny: rok se cte odzadu, protoze otazka zni,
+      // jak se dari ted, ne jak se darilo loni.
+      var host = q(el, 'ghRokMrizka');
+      if (host && host.scrollWidth > host.clientWidth) {
+        host.scrollLeft = host.scrollWidth;
+      }
+      var kalendar = s.zdroj === 'kalendar';
+      pis(el, 'ghRokZdroj', kalendar
+        ? 'Contribution calendar, snapshot ' + D.datum(s.kdy) + '.'
+        : 'Counted from reachable repositories, not the profile total. Snapshot ' +
+          D.datum(s.kdy) + '.');
+      var moje = Array.isArray(s.repa) ? s.repa : [];
+      slozeni(q(el, 'ghMojeRepa'), moje.length
+        ? moje.map(htmlRepo).join('')
+        : '<div class="pod">No repository matched.</div>');
+    } else {
+      slozeni(q(el, 'ghRokMrizka'), '<div class="pod">Your year is not loaded yet.</div>');
+      slozeni(q(el, 'ghRokLegenda'), '');
+      pis(el, 'ghRokZdroj', '');
+      slozeni(q(el, 'ghMojeRepa'), '<div class="pod">Your year is not loaded yet.</div>');
+    }
+
+    var tymRepa = (t && Array.isArray(t.repa)) ? t.repa : [];
+    slozeni(q(el, 'ghTymRepa'), tymRepa.length
+      ? tymRepa.map(htmlRepo).join('')
+      : '<div class="pod">No GitHub snapshot.</div>');
+    slozeni(q(el, 'ghTymLide'), htmlGhTym(dv));
+  }
+
+  /** Cisla rozdelovniku po lidech vcetne neprazdneho sloupce bez
+      majitele. Neprirazena prace je vlastni sloupec, ne chyba, takze
+      se schovava jen tehdy, kdyz je prazdna. */
+  function kresliBoard(el) {
+    var r = D.rozdelovnik();
+    var radky = r.lide.map(function (s) {
+      return '<div class="row"><span class="k">' + esc(s.jm) + '</span>' +
+        '<span class="v tab">' + D.kusy(s.kolik, 'job') + '</span></div>';
+    });
+    if (r.nepriradeno && r.nepriradeno.kolik) {
+      radky.push('<div class="row"><span class="k">Unassigned</span>' +
+        '<span class="v tab">' + D.kusy(r.nepriradeno.kolik, 'job') + '</span></div>');
+    }
+    slozeni(q(el, 'boardCisla'), radky.join('') ||
+      '<div class="pod">No work on the board.</div>');
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -1582,6 +1676,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a součtový řádek pod obojím zavírá mřížku.
       kresliLidi(el, dv);
       kresliPrstenec(el, dv);
+
+      // Oddily slouceni: mrizka roku, repozitare a tym ze zdroje
+      // obrazovky GitHub a cisla rozdelovniku ze zdroje Boardu.
+      // Oboji se cte, nic se v tech souborech nemeni.
+      kresliGhRok(el, t, dv);
+      kresliBoard(el);
 
       pis(el, 'text', textReportu(d));
     }

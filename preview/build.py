@@ -98,194 +98,101 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 
 # Pořadí obrazovek. Klíč souboru, jméno pohledu v appce, popisek.
 #
-# SLOUČENÍ OBRAZOVEK NA JEDENÁCT (docs/16-backlog.md, položka 12) ubralo
-# první dávkou pět položek. Panel zanikl celý a domovskou obrazovkou je
-# Cash, protože obě nesly totéž hlavní číslo z téže funkce. Audit se stal
-# oddílem Runwaye. Rok s předpovědí, Podklad k faktuře a Scenarios
-# přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
+# VLNA 0 planu slouci, cil 40 obrazovek na 15. Pracovnich pohledu je 16,
+# tedy 15 plus nabidka, ktera se pocita s nimi. VLNA 6 planu slouci k nim
+# vrací 4 ramove pohledy: uvod, pripojeni, prihlaseni a soukromi. Ramec se
+# do limitu 15 nepocita, do menu ani do MODULY nepatri, jen do appky jako
+# pohled a do galerie do sekce Frame. Vyrazene fragmenty zustavaji
+# v preview/screens, jen tu nejsou registrovane, patri vlnam 1 az 4.
+# Drzak mista 20-sliby zustava a na Sales se prejmenuje v pozdejsi vlne.
+# Rejstrik zanikl, nebyl to pohled appky, jen index galerie.
 OBRAZOVKY = [
-    ("21-uvod", "uvod", "First run"),
     ("36-prehled", "prehled", "Home"),
     ("02-nabidka", "nabidka", "Main menu"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Job detail"),
-    ("06-nova-zakazka", "nova", "New job"),
-    ("23-vyhled", "vyhled", "Runway"),
     ("09-kasa", "kasa", "Cash"),
-    ("10-zapis", "zapis", "Capture, recording"),
-    ("11-hromadka", "hromadka", "Inbox"),
-    ("12-hledani", "hledani", "Search"),
+    ("23-vyhled", "vyhled", "Runway"),
     ("17-klienti", "klienti", "Clients"),
     ("18-klient", "klient", "Client detail"),
-    ("19-nabidky", "nabidky", "Proposals"),
     ("20-sliby", "sliby", "Promises"),
-    ("24-terminy", "terminy", "Deadlines"),
-    # Kalendar, viz docs/25-vlna5-funkce.md. Jedina obrazovka, kterou
-    # registrace zaklada predem jako prazdny skeleton, aby agent vlny 5B
-    # nemusel sahat do build.py (vlastnictvi souboru, docs/22-agenti.md).
-    ("37-kalendar", "kalendar", "Calendar"),
     ("26-radar", "radar", "Radar"),
-    ("27-outreach", "outreach", "Outreach"),
-    # LAutomation, viz docs/27-vlna8.md, oddíl 5. Dva moduly nad cizí
-    # pipeline (Next.js + Supabase). Čtou RESTem (PostgREST) jen pro
-    # čtení; připojení si člověk vyplní v Settings, takže appka se do
-    # cizí databáze nepřihlašuje natvrdo.
-    ("38-automation-leads", "automation-leads", "Leads"),
-    ("39-automation-sends", "automation-sends", "Sends"),
-    # Tri obrazovky vlny dodelani mainu (docs/28-main-dodelani.md).
-    # Registrace je zaklada predem jako prazdny skeleton, tymz postupem
-    # jako Kalendar vys: registrace saha na ctyri mista naraz a kdyby si
-    # ji delal kazdy agent sam, prepsali by si praci v build.py, data.js
-    # i v nabidce. Agent pak vlastni jediny soubor, svou obrazovku.
-    ("40-automation-accounts", "automation-accounts", "Accounts"),
-    ("41-automation-replies", "automation-replies", "Replies"),
+    ("37-kalendar", "kalendar", "Calendar"),
+    ("11-hromadka", "hromadka", "Inbox"),
+    ("47-provoz", "provoz", "Operations"),
     ("42-automation", "automation", "Automation"),
-    # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
-    # moduly a stojí v nabídce, Actions ne: ty se otevírají tažením
-    # medailonu nahoru, protože rozcestník vede na místa, ne na úkony.
-    ("29-board", "board", "Board"),
     ("30-report", "report", "Report"),
-    ("31-ukony", "ukony", "Actions"),
-    ("32-github", "github", "GitHub"),
+    ("13-nastaveni", "nastaveni", "Settings"),
+    # RAMEC, VLNA 6 planu slouci. Ctyri pohledy ramu, ne pracovni mista:
+    # prvni spusteni, pripojeni GitHubu, prihlaseni a zasady soukromi.
+    # Poli tokenu na pripojeni se schovat nesmi, proto zustava cela
+    # obrazovka a ne zasuvka. Soukromi ozivuje mrtve data-go=soukromi
+    # v menu a plni Guideline 5.1.1.
+    ("21-uvod", "uvod", "First run"),
     ("33-pripojeni", "pripojeni", "GitHub connection"),
     ("34-prihlaseni", "prihlaseni", "Sign in"),
-    ("22-data", "data", "Data and backup"),
-    ("13-nastaveni", "nastaveni", "Settings"),
-    # Zásady soukromí, docs/29-appstore.md oddíl 4, položky B1 a B2.
-    # Guideline 5.1.1(i) chce obojí: pole s adresou v obchodě a odkaz
-    # uvnitř appky. Obrazovka schválně NENÍ v Etalon.data.MODULY:
-    # rozcestník vede na místa, kam se chodí pracovat, a modul se dá
-    # v úpravě nabídky vypnout (50-system.js, zapnuteModuly). Odkaz na
-    # zásady, který jde vypnout, je odkaz, který u recenze nemusí být.
-    # Cesta do ní je proto řádek pod mřížkou v 02-nabidka.html, tedy
-    # táž cesta, jakou mají Data a Připojení ze Settings.
     ("43-soukromi", "soukromi", "Privacy policy"),
-    # BUSINESS vlna, docs/38-vlna15.md. Sest novych obrazovek nad
-    # vlastnimi daty: cashflow, pipeline, klient-plus, provoz,
-    # dokumenty a ridic. Renderery uz v modulech jsou, tady se jen
-    # registruji do appky i galerie.
-    ("44-cashflow", "cashflow", "Cashflow"),
-    ("45-pipeline", "pipeline", "Pipeline"),
-    ("46-klient", "klient-plus", "Client plus"),
-    ("47-provoz", "provoz", "Operations"),
-    ("48-dokumenty", "dokumenty", "Documents"),
-    ("49-ridic", "ridic", "Driver overview"),
-    ("35-knihovna", "knihovna", "Component library"),
 ]
 
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
+#
+# VLNA 0 prestavela cleneni na 8 skupin. Kasa stoji ve dvou skupinach
+# schvalne, jednou jako denni otazka a jednou jako penize. Sekce Library
+# a Business zanikly, jejich fragmenty zustavaji na disku pro vlny 1 az 4.
 SEKCE = [
     (
         "Every day",
-        "What I look at every day. Home opens first and sums it "
-        "all up at once, Cash answers the money question, the menu "
-        "sits under the papaya.",
+        "What I open every day. Home sums it up, Cash answers the money "
+        "question, the menu sits under the papaya.",
         ["36-prehled", "09-kasa", "02-nabidka"],
     ),
     (
         "Jobs",
-        "A job is created, moved through phases and paid off. Hour "
-        "tracking is gone entirely; a job runs on price, phase and deadline.",
-        ["04-zakazky", "05-zakazka", "06-nova-zakazka"],
+        "A job is listed and opened in detail. Price, phase and deadline, "
+        "no hour tracking.",
+        ["04-zakazky", "05-zakazka"],
     ),
     (
         "Money",
-        "Stage two. Cash is counted from payments, the VAT threshold "
-        "watches the calendar year and the invoice draft falls out of it. "
-        "The year and the draft are sheets of Cash, not screens of their own.",
-        ["14-kasa-rok", "15-faktura"],
-    ),
-    (
-        "Runway",
-        "Predictable income, the main pain according to 05-vyzkum.md. "
-        "Days left, the weighted pipeline and the deadlines work flows from. "
-        "Audit is a section of Runway and Scenarios its sheet.",
-        ["23-vyhled", "28-scenarios", "24-terminy"],
-    ),
-    (
-        "Calendar",
-        "Everything that is coming: job phases and deadlines, "
-        "invoice due dates, promises given and findings from the Radar. "
-        "One month at a time, with an .ics export for the phone calendar.",
-        ["37-kalendar"],
-    ),
-    (
-        "Capture",
-        "Stage three. The most used thing in the whole app, the Inbox "
-        "it fills, and search across everything.",
-        ["10-zapis", "11-hromadka", "12-hledani"],
+        "Cash counts payments, Runway watches how long the money lasts.",
+        ["09-kasa", "23-vyhled"],
     ),
     (
         "Sales",
-        "Stage four. Who the client is, what I promised and which "
-        "proposal lies unanswered.",
+        "Who the client is, what the detail holds and what is still pending. "
+        "The pending view is a placeholder for the Sales view.",
         [
             "17-klienti",
             "18-klient",
-            "19-nabidky",
             "20-sliby",
-            "26-radar",
-            "27-outreach",
         ],
     ),
     (
-        "Automation",
-        "The LinkedIn pipeline lives in LAutomation, its own Supabase "
-        "project. Leads is the queue of companies to approach, Sends is "
-        "what went out today against the daily cap. Read only: the "
-        "sending itself stays inside LAutomation.",
+        "Radar",
+        "What is coming. Radar finds outside signals, Calendar puts them "
+        "next to jobs and promises.",
+        ["26-radar", "37-kalendar"],
+    ),
+    (
+        "Capture",
+        "Quick capture and the inbox it fills.",
+        ["11-hromadka"],
+    ),
+    (
+        "Work",
+        "Operations runs the day, Automation reads the outside pipeline, "
+        "Report sums the period.",
         [
+            "47-provoz",
             "42-automation",
-            "38-automation-leads",
-            "39-automation-sends",
-            "40-automation-accounts",
-            "41-automation-replies",
-        ],
-    ),
-    (
-        "Team",
-        "The roster, who does what, a report for a period and actions in "
-        "one tap. Both table and report are built from work already in the "
-        "device; no new data is made for them.",
-        [
-            "29-board",
             "30-report",
-            "31-ukony",
-            "32-github",
-            "33-pripojeni",
-            "34-prihlaseni",
         ],
     ),
     (
         "Frame",
-        "First run, data backup and settings. This is not a module, "
-        "it is the frame around everything else. The privacy policy sits "
-        "here too: it is the same promise the App Store listing links to, "
-        "written once and shown inside the app.",
-        ["21-uvod", "22-data", "13-nastaveni", "43-soukromi"],
-    ),
-    (
-        "Business",
-        "The whole company from one app. Cashflow with overdue "
-        "reminders, sales pipeline, client contacts, operations, "
-        "documents with numbering, and the driver overview with alerts.",
-        [
-            "49-ridic",
-            "44-cashflow",
-            "45-pipeline",
-            "46-klient",
-            "47-provoz",
-            "48-dokumenty",
-        ],
-    ),
-    (
-        "Library",
-        "A sample book of components from MUI 9.3.1 and HeroUI 2.4.26, "
-        "rewritten into Papayai tokens. Not an app screen: a place where "
-        "a component is seen before anyone uses it, and where it shows "
-        "that it has drifted from the rest of the system.",
-        ["35-knihovna"],
+        "Settings, the frame around everything else.",
+        ["13-nastaveni", "21-uvod", "33-pripojeni", "34-prihlaseni", "43-soukromi"],
     ),
 ]
 
@@ -303,6 +210,10 @@ PLACHTY = [
     ("14-kasa-rok", "kasa-rok", "Cash, year and forecast"),
     ("15-faktura", "faktura", "Invoice draft"),
     ("28-scenarios", "scenarios", "Scenarios"),
+    # UKONY, VLNA 6 planu slouci. Deska Actions jako vysunuta plocha:
+    # medailon tahem nahoru a klavesa a volaji jdi('ukony') a renderer
+    # O.ukony v 78-ukony.js bere libovolny koren, pohled i telo plachty.
+    ("31-ukony", "ukony", "Actions"),
 ]
 
 POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY + PLACHTY}
@@ -695,24 +606,9 @@ def vyrez_obrazovku(frag: str):
     return styl, (m.group(1) if m else telo).strip()
 
 
-# Lišta se sem nekopíruje, skládá ji dock(). Opsaná lišta se rozešla se
-# SLOTY hned, jak se změnil modul: ještě po zrušení Času tady visel slot
-# na stopky, které už neexistovaly.
-REJSTRIK = """<div class="screen rejstrik">
-  <div class="stage">
-    <span class="lbl mt3">Preview</span>
-    <div class="pair mt4">
-      <span class="lbl">All screens</span>
-      <div class="list tight">
-%s
-      </div>
-    </div>
-    <span class="lbl mt5">A preview index, not an app screen.
-      It leads even where the app cannot click through yet.</span>
-  </div>
-  %s
-</div>"""
-
+# VLNA 0 smazala rejstrik. Byl to index galerie, ne pohled appky,
+# takze v sestaveni nema co delat. Zadny jiny fragment se nemaze,
+# vyrazene kusy zustavaji v preview/screens pro vlny 1 az 4.
 PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
 
 ZAMEK = (
@@ -1091,16 +987,8 @@ def sestav_appku(css: str) -> str:
             '<template data-plocha="%s">\n%s\n</template>' % (jmeno, vyrez_plochu(telo))
         )
 
-    radky = "\n".join(
-        '        <div class="row" data-go="%s"><span class="k">'
-        '<i class="cislo">%02d</i>%s</span></div>' % (jmeno, i + 1, nazev)
-        for i, (_, jmeno, nazev) in enumerate(OBRAZOVKY)
-    )
-    pohledy.append(
-        '<div class="view" data-view="rejstrik" data-nazev="Index">\n%s\n</div>'
-        % (REJSTRIK % (radky, dock("", True)))
-    )
-
+    # VLNA 0: zadny rejstrik se nepridava. Seznam obrazovek pro galerii
+    # drzi SEKCE, appka nese jen OBRAZOVKY.
     def cti(jmeno):
         c = PREVIEW / jmeno
         return c.read_text(encoding="utf-8") if c.exists() else ""

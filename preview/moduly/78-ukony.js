@@ -44,6 +44,13 @@
    Počítá se v data.js, tenhle soubor jen kreslí a pouští úkony. Kde už
    úkon v appce jinde je, používá se tatáž funkce a tatáž věta, aby to
    nebyla druhá appka vedle první.
+
+   DESKA JAKO VYSUNUTA PLOCHA. Fragment 31-ukony.html zustava zdrojem
+   pro galerii, do appky jde jeho obsah jako sablona plachty
+   (template data-plocha ukony, registraci pise primy agent). Proto
+   sestav i kresli berou libovolny korenovy prvek, pohled i telo
+   plachty. Zadny spolecny koren tu neni, koren se vzdycky predava,
+   aby se dve otevrene desky neprepisovaly.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -196,14 +203,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Odchod je rychlejší než příchod: co odjíždí, je už přečtené.
   // ============================================================
 
-  var deska = null;
   var casovacOznamu = null;
   var casovacUklidu = null;
   var OZNAM_VIDET = 2600;
   var OZNAM_ODCHOD = 195;
 
-  function oznam(veta) {
-    var x = deska ? deska.querySelector('[data-p="oznam"]') : null;
+  // Casovace patri posledni desce, ktera neco oznamila. Koren se vzdycky
+  // predava, takze oznameni dosedne na tu desku, na ktere se tuklo,
+  // ne na tu, ktera se kreslila naposled.
+  function oznam(el, veta) {
+    var x = el ? el.querySelector('[data-p="oznam"]') : null;
     if (!x) return;
     clearTimeout(casovacOznamu);
     clearTimeout(casovacUklidu);
@@ -239,11 +248,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function odmitni(x, veta) {
+  function odmitni(el, x, veta) {
     P.zamitni(x);
     Z.cvak('chyba');
     rekni(veta);
-    oznam(veta);
+    oznam(el, veta);
   }
 
   // ============================================================
@@ -355,7 +364,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Hromádka se zařadí podle návrhu, tedy přesně to, co dělá Potvrdit
       vše v Inboxu. Zápis bez návrhu se zařadí bez zakázky, a musí se to
       říct: jinak by appka tvrdila, že roztřídila i to, co netušila. */
-  function zaradInbox(radek) {
+  function zaradInbox(el, radek) {
     var ceka = cekaVInboxu();
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var n = D.zaradVse(ceka.map(function (w) { return w.id; }));
@@ -367,7 +376,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
       : 'Filed ' + D.kusy(n, 'note');
     rekni(veta);
-    oznam(veta);
+    oznam(el, veta);
   }
 
   /** Odchod ze šuplíku. Hlásí se jako návrat, ne jako cesta dál: deska
@@ -450,15 +459,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (radek.getAttribute('aria-disabled') !== stav) radek.setAttribute('aria-disabled', stav);
   }
 
-  function spust(radek) {
+  function spust(el, radek) {
     var u = UKONY[radek.dataset.ukon];
     if (!u) return;
     // Stav se čte znovu, ne z posledního kreslení: mezi vykreslením
     // a prstem se data mohla změnit a šuplík nesmí udělat něco, co už
     // neplatí. Nemožný úkon zavrtí hlavou a řekne důvod, nespadne.
     var s = u.stav();
-    if (!s.lze) { odmitni(radek, s.pod); return; }
-    u.udelej(radek);
+    if (!s.lze) { odmitni(el, radek, s.pod); return; }
+    // Koren se predava vzdycky, i kdyz ho dany ukon nepotrebuje.
+    // Zarazeni Inboxu do nej pise oznameni, ostatni ho ignoruji.
+    u.udelej(el, radek);
   }
 
   // ============================================================
@@ -468,20 +479,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.ukony = {
 
     sestav: function (el) {
-      // Deska se drží kvůli oznámení: toast leží mimo řádek, na který
-      // se ťuklo, takže se k němu musí dostat i úkon, který dostal jen
-      // svůj řádek.
-      deska = el;
+      // Oznameni lezi mimo radek, na ktery se tuklo, takze se koren
+      // predava uz posluchacem. Posluchac se vaze jednou na koren,
+      // plachta si nese vlastni koren a vlastni posluchac.
+      if (el.dataset.ukonySestaveno) return;
+      el.dataset.ukonySestaveno = '1';
       // Řádky jsou skutečná tlačítka, takže Enter i mezerník pouštějí
       // click samy a tabulátor na ně dojde; stačí jeden posluchač.
       el.addEventListener('click', function (e) {
         var radek = e.target.closest ? e.target.closest('[data-ukon]') : null;
-        if (radek) spust(radek);
+        if (radek) spust(el, radek);
       });
     },
 
     kresli: function (el) {
-      deska = el;
       // Klíče slotů stojí napsané celé schválně. build.py z nich pozná,
       // do kterých míst modul píše, a v ostré appce je vyprázdní, aby
       // ukázkový obsah z fragmentu ani neproblikl.
@@ -519,5 +530,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         P.lamely(el.querySelector('.q-seznam'));
       });
     }
+  };
+
+  // VYSUNUTA PLOCHA, VLNA 6 planu slouci. Znacky bydli v 31-ukony.html
+  // a sestaveni je ulozi do template data-plocha ukony, vzor 15-faktura
+  // v 20-penize.js a scenarios v 85-scenarios.js. Medailon tahem nahoru
+  // a klavesa a volaji jdi('ukony'), pohledu ukony ale neni, takze rám
+  // pustí tuhle plochu misto prepnutí obrazovky. Tridu s-ukony nasazuje
+  // tenhle kod na .stage plachty: v galerii ji nese .screen fragmentu,
+  // na plachte zadny .screen neni a bez ni by neplatil ani jeden
+  // selektor z mistniho stylu.
+  window.Etalon.plochy = window.Etalon.plochy || {};
+
+  window.Etalon.plochy.ukony = function () {
+    var a = A();
+    if (!a) return;
+    var sablona = document.querySelector('template[data-plocha="ukony"]');
+    if (!sablona) return;
+    var el = a.plachta('Actions', sablona.innerHTML);
+    if (!el) return;
+    if (el.parentNode) el.parentNode.classList.add('s-ukony');
+    O.ukony.sestav(el);
+    O.ukony.kresli(el);
   };
 })();

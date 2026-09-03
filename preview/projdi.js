@@ -71,18 +71,20 @@ const jen = process.argv[3] || null;
 
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
-/* Sloučení obrazovek na jedenáct, první dávka (docs/16-backlog.md,
-   položka 12): odešlo pět jmen. 'panel' zanikl a domovem je 'kasa',
-   'revize' je oddíl na desce Runwaye, a 'kasa-rok', 'faktura'
-   a 'scenarios' jsou vysunuté plochy, ne pohledy: nemají .view, tak by
-   je obchůzka marně hledala. Cesty na ně se zkoušejí zvlášť, viz úkon
-   "vysunuté plochy Cash a Runwaye se otevřou a zavřou" níž. */
+/* Slouceni obrazovek, vlna 6 planu slouci: v appce je 20 pohledu, 16
+   pracovnich a 4 ramove (uvod, pripojeni, prihlaseni, soukromi).
+   Sloucene pohledy NEEXISTUJI a obchuzka je nezkousi: nova, zapis,
+   hledani, nabidky, terminy, outreach, board, ukony, github, data,
+   automation-leads, automation-sends, automation-accounts,
+   automation-replies a rejstrik. Cesty na ne vedou jinudy: hledani je
+   zalozka Inboxu, github je oddil Reportu, automation-* je nastaveny
+   filtr Automation, nova je plachta nad Jobs, board je filtr Ja
+   a Vsichni v Jobs, ukony jsou plachta medailonu a klavesy a. */
 const POHLEDY = [
-  'uvod', 'prehled', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
-  'kasa', 'zapis', 'hromadka',
-  'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy',
-  'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
-  'prihlaseni', 'data', 'nastaveni', 'rejstrik'
+  'uvod', 'prehled', 'nabidka', 'zakazky', 'zakazka', 'vyhled',
+  'kasa', 'hromadka', 'klienti', 'klient', 'sliby',
+  'radar', 'kalendar', 'provoz', 'automation', 'report',
+  'nastaveni', 'pripojeni', 'prihlaseni', 'soukromi'
 ];
 
 // Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.
@@ -469,8 +471,8 @@ function vyrobData(vstup) {
         // tam schválně: ceny "od" vyplňuje člověk v Settings a cena, kterou
         // si vymyslí zkouška, by se jinak protlačila do nálezu R13 a hlásila
         // slevu proti ceníku, který nikdo nesjednal.
-        cenik: { 'Web': 0, 'Automatizace': 0, 'Agent': 0,
-                 'Audit': 0, 'Školení': 0, 'Reklamy': 0 },
+        cenik: { 'Web': 0, 'App': 0, 'Automatizace': 0, 'Agent': 0,
+                 'LeadGen': 0, 'Audit': 0, 'Školení': 0, 'Reklamy': 0 },
         // Zůstatek zůstává na nule. Runway se z něj nepočítá a úkony si
         // ho vyplňují samy, protože právě to, co se stane po vyplnění,
         // je na nich to zkoušené.
@@ -482,6 +484,13 @@ function vyrobData(vstup) {
         rezerva: 30,
         limitDPH: 2000000,
         limitDPHihned: 2536500,
+        // dphPlatce, fakturaDalsi a naselUpravy přibyly ve vlnách 13–15.
+        // Hodnoty stejné jako v osivu: přepínač vypnutý, čítač řady
+        // na nule a nápověda gesta neskočená, protože žádný úkon
+        // průchodu ji nesmí předjet.
+        dphPlatce: false,
+        fakturaDalsi: 0,
+        naselUpravy: false,
         skin: 'auto',
         zvuk: false,
         plochy: false,
@@ -502,7 +511,21 @@ function vyrobData(vstup) {
       rozhodnuti: rozhodnuti,
       checklisty: checklisty,
       cenik: cenik,
-      naklady: naklady
+      naklady: naklady,
+      /* Deset kolekcí vlny 5 a 13, schválně prázdné: osivo je drží
+         prázdné a zkušební data musí mít týž tvar klíč po klíči.
+         Prázdné proto, aby nezakrývaly výchozí stav appky: nuly
+         a prázdna se naplňují úkony, ne z výroby. */
+      kontakty: [],
+      majetek: [],
+      smlouvy: [],
+      ukoly: [],
+      cesty: [],
+      predplatne: [],
+      objednavky: [],
+      schuzky: [],
+      sekvence: [],
+      seoData: []
     };
   }
 }
@@ -546,15 +569,17 @@ function pohledyVAppce(p) {
 //
 // Appka čte /tym.json jen přes http (čtečka v app.js na file:// ani na
 // síť bez spojení nesáhne), takže hlavní průchod po file:// vidí
-// obrazovky GitHub a Report jen bez souboru. Tenhle průchod proto
-// zvedne malý http server nad kořenem repozitáře, /tym.json mu podstrčí
-// vyrobený za běhu (stejná zásada jako u vyrobData: v repozitáři z něj
-// neleží ani řádek a zmizí s procesem) a zkouší, co se dá zkoušet
-// jedině nad daty: čtečku a zákryt týdnů, hero s aria popiskem,
-// přepínač Commity/Řádky, tři významy nuly po repozitářích, fronty
-// ťuknutím i z klávesnice, cíle dotyku a v Reportu pruh týdnů okna
+// Report jen bez souboru. Tenhle průchod proto zvedne malý http server
+// nad kořenem repozitáře, /tym.json mu podstrčí vyrobený za běhu
+// (stejná zásada jako u vyrobData: v repozitáři z něj neleží ani řádek
+// a zmizí s procesem) a zkouší, co se dá zkoušet jedině nad daty:
+// čtečku a zákryt týdnů, oddíl GitHubu v Reportu, mřížku příspěvků,
+// tři významy nuly po repozitářích a v Reportu pruh týdnů okna
 // a filtr Já včetně oddílu sloučených PR.
 //
+// Pohled github NEEXISTUJE, vede pres report: tým, repozitáře i mřížka
+// mého roku jsou oddíl GitHub year v Reportu. Přepínač Commity/Řádky,
+// hero týmu, cíle dotyku a fronta PR odešly s pohledem a nezkoušejí se.
 // Data jdou celou produkční cestou: fetch, myčky a stropy čtečky,
 // kopie pro obrazovku. Nic se nepodstrkává rovnou do paměti appky,
 // protože pak by se zkoušelo něco jiného, než co se v telefonu stane.
@@ -772,76 +797,57 @@ async function githubNadDaty(b, chyby, ukony) {
       return t.lide.length + ' účty, zákryt drží, rozbitému zůstalo prázdno';
     });
 
-    await p.evaluate(() => window.Etalon.app.jdi('github'));
+    // GitHub vede pres report: pohled github neexistuje, tým je oddíl
+    // GitHub year v Reportu.
+    await p.evaluate(() => window.Etalon.app.jdi('report'));
     await p.waitForTimeout(420);
 
-    await zkusTym('obrazovka GitHub kreslí data: hero s aria, lidé, tři významy nuly', () => {
-      const el = document.querySelector('.view[data-view="github"]');
+    await zkusTym('Report ukazuje GitHub: mřížka mého roku, repozitáře a tým', () => {
+      const el = document.querySelector('.view[data-view="report"]');
       const q = k => el.querySelector('[data-p="' + k + '"]');
-      if (q('telo').hidden || !q('prazdno').hidden) return false;
-      const hero = q('hero');
-      if (hero.dataset.odo !== '105') return false;
-      // Odometr rozkládá číslo na kotouče a odečítač by je četl po
-      // jednom, popisek musí říct hodnotu funkčně.
-      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (hero.getAttribute('aria-label') !== '105 commits') return false;
-      if (el.querySelectorAll('[data-p="lide"] .clovek').length !== 3) return false;
-      // Pruh jen pro účty v zákrytu, rozbitý účet je bez pruhu.
-      if (el.querySelectorAll('[data-p="lide"] [data-pruh]').length !== 2) return false;
-      const repa = el.querySelectorAll('[data-p="repa"] .item');
+      if (q('ghBlok').hidden) return false;
+      // Mřížka mého roku ze snímku: buňka na každý den pole.
+      const s = window.Etalon.data.db.github;
+      const bunky = q('ghRokMrizka').querySelectorAll('svg rect');
+      if (bunky.length !== s.pocty.length) return false;
+      // Moje repozitáře ze snímku: dva s číslem, třetí nedosažitelný.
+      const moje = [...q('ghMojeRepa').querySelectorAll('.row')].map(r => r.textContent);
+      if (moje.length !== 3) return false;
+      if (!moje[0].includes('120') || !moje[1].includes('14')) return false;
+      if (!/unreachable/.test(moje[2])) return false;
+      // Tým ze souboru je vidět pod Všichni: filtr Já by ho oříznul
+      // na jednoho člověka, takže se nejdřív přepne. Tři repozitáře
+      // i tři lidé, nedosažitelný slovem. Jméno vlevo, jedno číslo
+      // vpravo, stav bezStatistiky se od ok v tomhle seznamu neliší.
+      const prepnout = el.querySelector('[data-akce="kdo"][data-id="vsichni"]');
+      if (prepnout) prepnout.click();
+      const repa = [...q('ghTymRepa').querySelectorAll('.row')].map(r => r.textContent);
       if (repa.length !== 3) return false;
-      const texty = [...repa].map(r => r.textContent);
-      // CO TU STÁLO DO 21. SRPNA: podřádek "3 100 řádků přidáno, 940
-      // ubráno" a věta "teprve počítá" u každého řádku zvlášť. Objem
-      // je pryč z přehledu za repozitář a je JMÉNO VLEVO, JEDNO ČÍSLO
-      // VPRAVO (72-github.js, radekRepa); stav bezStatistiky se od ok
-      // v tomhle seznamu neliší, řádky komentuje jen vetaPocita pod
-      // grafem. Zbývá jméno, počet commitů, a u nedosaženého
-      // repozitáře slovo unreachable místo čísla.
-      if (!texty[0].includes('zkouska/web') || !texty[0].includes('62')) return false;
-      if (!texty[1].includes('zkouska/api') || !texty[1].includes('43')) return false;
-      if (!texty[2].includes('zkouska/mobil') || !texty[2].includes('unreachable')) return false;
-      if (!repa[2].classList.contains('dira')) return false;
-      return 'hero 105 s aria, 3 účty a 2 pruhy, repa web/api/mobil';
+      if (!repa[0].includes('zkouska/web') || !repa[0].includes('62')) return false;
+      if (!repa[1].includes('zkouska/api') || !repa[1].includes('43')) return false;
+      if (!repa[2].includes('zkouska/mobil') || !repa[2].includes('unreachable')) return false;
+      if (q('ghTymLide').querySelectorAll('.row').length !== 3) return false;
+      // Zpátky na Já, výchozí poloha, kterou čte úkon pod ní.
+      const zpatky = el.querySelector('[data-akce="kdo"][data-id="ja"]');
+      if (zpatky) zpatky.click();
+      return 'mřížka ' + bunky.length + ' buněk, moje 3, tým 3 repa a 3 lidé';
     });
 
-    await zkusTym('přepínač Commity/Řádky přehodí graf i věty', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      const q = k => el.querySelector('[data-p="' + k + '"]');
-      const radky = el.querySelector('[data-akce="rezim"][data-id="radky"]');
-      radky.click();
-      if (el.dataset.rezim !== 'radky') return false;
-      if (radky.getAttribute('aria-pressed') !== 'true') return false;
-      // CO TU STÁLO DO 21. SRPNA: slot vetaRadky s větou o tom, že se
-      // počítají jen řádky z výchozí větve. Byla to věta o větvi, tedy
-      // přesně ten text, který David označil za zbytečný, a slot s ní
-      // zanikl (72-github.js:848). vetaPocita zůstává, protože neopisuje
-      // číslo vedle sebe, jen říká, že je nižší, než jaká je pravda.
-      // bezStatistiky v souboru je, takže se v poloze Řádky jmenuje.
-      if (q('vetaPocita').hidden) return false;
-      // Šrafovaný díl ubraných řádků dostal výšku.
-      const ub = [...q('sloupce').querySelectorAll('i.ub')]
-        .some(i => parseInt(i.style.height, 10) > 0);
-      if (!ub) return false;
-      el.querySelector('[data-akce="rezim"][data-id="commity"]').click();
-      if (el.dataset.rezim !== 'commity') return false;
-      return 'Řádky i zpět, věty a šrafování sedí';
-    });
+    // Přepínač Commity/Řádky, hero týmu, cíle dotyku a fronta PR odešly
+    // s pohledem github a nezkoušejí se: vedou pres report a ten žádný
+    // přepínač režimů ani frontu nemá.
 
     await zkusTym('mřížka příspěvků kreslí rok po dnech a pět stupňů sytosti', () => {
-      const el = document.querySelector('.view[data-view="github"]');
+      const el = document.querySelector('.view[data-view="report"]');
       const q = k => el.querySelector('[data-p="' + k + '"]');
-      if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return '!Můj rok je schovaný nebo svítí výzva k připojení';
+      if (q('ghBlok').hidden) return '!oddíl GitHub year je schovaný';
 
       const s = window.Etalon.data.db.github;
-      // Hero je součet z pole pocty, ne uložené číslo: kdyby se ta dvě
-      // čísla rozešla, obrazovka by lhala o vlastní práci.
-      const soucet = s.pocty.reduce((a, b) => a + b, 0);
-      if (q('rokCelkem').dataset.odo !== String(soucet)) return '!hero má ' + q('rokCelkem').dataset.odo + ', součet pole je ' + soucet;
-      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
+      // Hero celkového počtu patřil pohledu github a s ním odešel:
+      // v Reportu žádná dvě stejně velká čísla vedle sebe nestojí
+      // a mřížka mluví sama, legendou a stupni.
 
-      const svg = q('mrizka').querySelector('svg.mrizka');
+      const svg = q('ghRokMrizka').querySelector('svg.mrizka');
       if (!svg) return '!mřížka nemá svg';
       // Jedna buňka na každý den okna, ani o jednu víc: den navíc by
       // posunul celý rastr a mřížka by ukazovala jiné dny než data.
@@ -862,36 +868,38 @@ async function githubNadDaty(b, chyby, ukony) {
       // Odvozená čísla se počítají z pole, ne z dat.
       let nej = 0, ted = 0;
       s.pocty.forEach(n => { if (n > 0) { ted++; if (ted > nej) nej = ted; } else ted = 0; });
-      if (q('rokSerie').textContent !== String(nej)) return '!série je ' + q('rokSerie').textContent + ', spočteno ' + nej;
-      if (q('rokDnu').textContent !== String(s.pocty.filter(n => n > 0).length)) return '!dnů je ' + q('rokDnu').textContent + ', spočteno ' + s.pocty.filter(n => n > 0).length;
+      if (nej < 1) return '!série vyšla ' + nej + ', hustá třetina roku v datech je';
 
-      // Tři významy nuly platí i v Mém roce. CO TU STÁLO DO 21. SRPNA:
+      // Tři významy nuly platí i v Reportu: jméno a jedno číslo,
+      // nedosažitelný slovem.
       // "62 commitů, 3 100 řádků přidáno, 940 ubráno" na řádek. Zbylo
       // jméno a JEDNO číslo (72-github.js, radekMehoRepa); bezStatistiky
       // se od ok v tomhle seznamu neliší, commity v tom stavu platí.
-      const radky = [...q('rokRepa').querySelectorAll('.row')].map(r => r.textContent);
+      // Tři významy nuly platí i v Reportu: jméno a jedno číslo,
+      // nedosažitelný slovem.
+      const radky = [...q('ghMojeRepa').querySelectorAll('.row')].map(r => r.textContent);
       if (radky.length !== 3) return false;
       if (!/unreachable/.test(radky[2])) return false;
       return bunky.length + ' buněk, ' + nula + ' prázdných, série ' + nej;
     });
 
-    /* HOME KRESLÍ TUTÉŽ MŘÍŽKU JAKO GITHUB, a je to jediná věc, kterou
+    /* HOME KRESLÍ TUTÉŽ MŘÍŽKU JAKO REPORT, a je to jediná věc, kterou
        tenhle úkon zkouší: že je to doopravdy táž kresba, ne druhá.
        Obě obrazovky si o ni říkají window.Etalon.mrizka (72-github.js),
        takže se musí shodovat buňku po buňce; jakmile se rozejdou, má
        přístroj dvě mřížky a člověk nemá jak poznat, která z nich mluví
        pravdu o jeho roce. */
-    await zkusTymSam('Home kreslí tutéž mřížku příspěvků jako GitHub', async () => {
+    await zkusTymSam('Home kreslí tutéž mřížku příspěvků jako Report', async () => {
       await p.evaluate(() => window.Etalon.app.jdi('prehled'));
       await p.waitForTimeout(300);
       return p.evaluate(() => {
         const dom = document.querySelector('.view[data-view="prehled"]');
-        const gh = document.querySelector('.view[data-view="github"]');
+        const rp = document.querySelector('.view[data-view="report"]');
         const q = (el, k) => el.querySelector('[data-p="' + k + '"]');
         if (q(dom, 'rok').hidden || !q(dom, 'rokPrazdno').hidden) return false;
 
         const a = q(dom, 'mrizka').querySelector('svg.mrizka');
-        const bg = q(gh, 'mrizka').querySelector('svg.mrizka');
+        const bg = q(rp, 'ghRokMrizka').querySelector('svg.mrizka');
         if (!a || !bg) return false;
         // Táž kresba znamená týž počet buněk, týž rozměr a tytéž
         // stupně. Porovnává se celý řetězec tříd, ne jen počet:
@@ -930,17 +938,8 @@ async function githubNadDaty(b, chyby, ukony) {
       });
     });
 
-    await zkusTym('hero týmu se zmenší, když je na desce Můj rok', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      // Dvě stejně velká čísla vedle sebe se hádají o to, které je
-      // hlavní. Se snímkem je hlavní Můj rok, tým jde na .hero.sm.
-      if (!el.querySelector('[data-p="hero"]').classList.contains('sm')) return false;
-      if (el.querySelector('[data-p="rokCelkem"]').classList.contains('sm')) return false;
-      // Předěl s nadpisem týmu je vidět jen tehdy, když pod ním tělo
-      // týmu doopravdy je.
-      if (el.querySelector('[data-p="predelTym"]').hidden) return false;
-      return 'tým na .hero.sm, Můj rok v plné velikosti, předěl stojí';
-    });
+    // Hero tymu patrilo pohledu github a odeslo s nim. V Reportu zadne
+    // dve stejne velke cisla vedle sebe nestoji.
 
     await zkusTym('token nikdy neodejde se zálohou a odhlášení ho doopravdy smaže', () => {
       const G = window.Etalon.gh;
@@ -1018,63 +1017,30 @@ async function githubNadDaty(b, chyby, ukony) {
       return lidi.length + ' lidí, token se nevypisuje, odhlášení maže token i snímek';
     });
 
-    await p.evaluate(() => window.Etalon.app.jdi('github'));
-    await p.waitForTimeout(420);
-
-    await zkusTym('bez snímku ukáže GitHub výzvu k připojení, ne prázdno', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      const q = k => el.querySelector('[data-p="' + k + '"]');
-      // Snímek smazalo odhlášení v předchozím úkonu.
-      if (!q('mujRok').hidden || q('vyzvaPripoj').hidden) return false;
-      // Tělo týmu ze souboru zůstává, takže prázdno se nekreslí: dvě
-      // značky se dvěma větami o prázdnu ze zbytku obrazovky nezmizí.
-      if (q('telo').hidden || !q('prazdno').hidden) return false;
-      if (!q('predelTym').hidden) return false;
-      // Hero se vrátilo do plné velikosti, když už nemá s čím soupeřit.
-      if (q('hero').classList.contains('sm')) return false;
-      const kam = q('vyzvaPripoj').querySelector('[data-go]');
-      if (!kam || kam.dataset.go !== 'pripojeni') return false;
-      return 'výzva místo mřížky, tělo týmu stojí, hero zpátky velké';
-    });
-
-    await zkusTym('cíle dotyku na GitHubu drží 44 bodů', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      const cile = [...el.querySelectorAll('[data-akce="rezim"], [data-akce="fronta"]')];
-      if (!cile.length) return false;
-      const male = cile.map(c => c.getBoundingClientRect())
-        .filter(r => r.width < 44 || r.height < 44);
-      return male.length === 0 ? cile.length + ' cílů, všechny aspoň 44 bodů' : false;
-    });
-
-    await zkusTym('fronta PR se otevře ťuknutím i jedním Enterem', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      const radek = el.querySelector('[data-akce="fronta"][data-id="pr"]');
-      const vypis = el.querySelector('[data-p="prVypis"]');
-      if (!radek || !vypis || !vypis.hidden) return false;
-      const enter = () => radek.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      // Klávesnici obsluhuje rám syntetizovaným klikem. Jeden Enter
-      // otevře, druhý zavře; druhá obsluha v modulu by frontu otevřela
-      // a hned zavřela a z klávesnice by se nedala otevřít vůbec.
-      enter();
-      if (vypis.hidden || radek.getAttribute('aria-expanded') !== 'true') return false;
-      enter();
-      if (!vypis.hidden || radek.getAttribute('aria-expanded') !== 'false') return false;
-      radek.click();
-      if (vypis.hidden) return false;
-      // V rozbalení jsou odkazy ven jen https na GitHub a podtržení
-      // nese informaci "dá se ťuknout" i bez hoveru.
-      const odkazy = [...vypis.querySelectorAll('a.txt')];
-      if (odkazy.length !== 5) return false;
-      if (!odkazy.every(a => a.href.indexOf('https://github.com/') === 0)) return false;
-      if (getComputedStyle(odkazy[0]).textDecorationLine !== 'underline') return false;
-      radek.click();
-      if (!vypis.hidden) return false;
-      return 'Enter jednou přepne, klik jednou přepne, 5 odkazů podtržených';
-    });
-
     await p.evaluate(() => window.Etalon.app.jdi('report'));
     await p.waitForTimeout(420);
+
+    await zkusTym('bez snímku řekne Report, že rok se neví, a tým stojí', () => {
+      const el = document.querySelector('.view[data-view="report"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      // Snímek smazalo odhlášení v předchozím úkonu, soubor zůstal.
+      // Oddíl se neschová: tým ze souboru stojí a prázdno by tvrdilo,
+      // že se nic neděje, kde pravda je, že se to neví.
+      if (q('ghBlok').hidden) return false;
+      if (!/not loaded yet/.test(q('ghRokMrizka').textContent)) return false;
+      // Tým se shlédne pod Všichni: pod Já by zůstal jeden člověk,
+      // který navíc nemá páru s odebraným snímkem.
+      const prepnout = el.querySelector('[data-akce="kdo"][data-id="vsichni"]');
+      if (prepnout) prepnout.click();
+      if (q('ghTymRepa').querySelectorAll('.row').length !== 3) return false;
+      if (q('ghTymLide').querySelectorAll('.row').length !== 3) return false;
+      const zpatky = el.querySelector('[data-akce="kdo"][data-id="ja"]');
+      if (zpatky) zpatky.click();
+      return 'rok se neví, tým 3 repa a 3 lidé stojí';
+    });
+
+    // Cíle dotyku a fronta PR patřily pohledu github a odešly s ním.
+    // Report žádný přepínač režimů ani frontu nemá.
 
     await zkusTym('Report pod Já: pruh týdnů člověka a jen jeho sloučené PR', () => {
       const el = document.querySelector('.view[data-view="report"]');
@@ -1673,11 +1639,24 @@ async function prazdnaAppka(b) {
     return D.db.zakazky.length === pred ? pred + ' zakázek' : false;
   });
 
+  await zkus('nabídka nese třináct modulů', () => {
+    const D = window.Etalon.data;
+    if (D.MODULY.length !== 13) return false;
+    return D.MODULY.length + ' modulu';
+  });
+
+  await zkus('appka nese dvacet pohledů a čtyři plachty', () => {
+    const pohledu = document.querySelectorAll('.view[data-view]').length;
+    const plachet = document.querySelectorAll('template[data-plocha]').length;
+    if (pohledu !== 20 || plachet !== 4) return false;
+    return pohledu + ' pohledu a ' + plachet + ' plachty';
+  });
+
   await zkus('vypnutý modul zmizí z nabídky', () => {
     const D = window.Etalon.data;
-    D.prepniModul('Promises');
-    const skryto = D.db.nastaveni.vypnute.indexOf('Promises') >= 0;
-    D.prepniModul('Promises');
+    D.prepniModul('Sales');
+    const skryto = D.db.nastaveni.vypnute.indexOf('Sales') >= 0;
+    D.prepniModul('Sales');
     return skryto;
   });
 
@@ -2019,7 +1998,7 @@ async function prazdnaAppka(b) {
       for (const jaky of ['skin-den', 'skin-noc']) {
         await p.evaluate(x => { document.body.className = 'app ' + x + ' plochy'; }, jaky);
         await p.waitForTimeout(320);
-        const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
+        const sebrano = await obejdi(POHLEDY,
           PLOCHE_MERENI, kSnimku);
         sebrano.forEach(o => {
           if (o.nalezy.zrno !== 'none') zrno = o.nalezy.zrno;
@@ -2183,7 +2162,7 @@ async function prazdnaAppka(b) {
     const potize = [];
     const videno = {};
     let nejmensi = 999, kusu = 0;
-    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
+    const sebrano = await obejdi(POHLEDY,
       DOTYKOVE_MERENI, DOTYKOVE_CILE);
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
@@ -2352,22 +2331,30 @@ async function prazdnaAppka(b) {
     return tvary.length + ' tvarů z klávesnice, klíč ' + Math.round(box.width) + ' bodů, kalendář do drážky ' + vDrazce;
   });
 
-  await zkus('daňový režim změní odtok i runway', () => {
+  await zkus('daň se počítá z TAX, přepínač režimu s ní nehne', () => {
     const D = window.Etalon.data;
     D.nastav('zustatek', 180000);
     const snap = () => {
       const v = D.vyhled();
       return { odtok: v.odtok.celkem, dnu: v.runwayDnu, kdy: v.doKdy && v.doKdy.getTime() };
     };
+    // Prepinac danovyRezim se po zavedeni TAX uz neprepina: prehozenim
+    // se odtok nehne ani o korunu. Kdo ho cte misto vypoctu, ten lže
+    // na displeji, viz D.danPausal() v data.js.
     const byl = D.db.nastaveni.danovyRezim;
     const a = snap();
     D.nastav('danovyRezim', byl === 'pausalni' ? 'zalohy' : 'pausalni');
     const b = snap();
     D.nastav('danovyRezim', byl);
-    if (a.odtok === b.odtok) return false;
-    if (a.dnu === null || b.dnu === null) return false;
-    if (a.dnu === b.dnu || a.kdy === b.kdy) return false;
-    return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu + ' na ' + b.dnu + ' dní';
+    if (a.odtok !== b.odtok) return false;
+    // Hne se zmenou rezervy: ta prepne vypocet z pausalu na zalohy.
+    const rez = D.db.nastaveni.rezerva;
+    D.nastav('rezerva', (Number(rez) || 0) > 0 ? 0 : 30);
+    const c = snap();
+    D.nastav('rezerva', rez);
+    if (a.odtok === c.odtok) return false;
+    if (c.dnu === null) return false;
+    return 'prepinac ' + a.odtok + ' na ' + b.odtok + ', rezerva na ' + c.odtok + ' a ' + c.dnu + ' dni';
   });
 
   // Audit je od sloučení obrazovek oddíl na desce Runwaye: seznam nálezů
@@ -2433,16 +2420,16 @@ async function prazdnaAppka(b) {
     return napis + ', odloženo ' + id + ', zbylo ' + zbylo;
   });
 
-  /* VYSUNUTÉ PLOCHY. Sloučení obrazovek na jedenáct z nich udělalo to,
-     co bývaly tři obrazovky, a zkoušet se to musí v appce: obchůzka
+  /* VYSUNUTÉ PLOCHY. Sloučení obrazovek z nich udělalo to, co bývaly
+     čtyři obrazovky, a zkoušet se to musí v appce: obchůzka
      POHLEDY je nevidí, protože nemají .view.
 
      Zkouší se tři věci naráz, protože se rozejít umí každá zvlášť:
      že se plocha ze <template> vůbec složí, že na ní stojí místní styl
      (třídu .s-... nasazuje modul, ne sestavení), a že cesta jménem
      funguje i pro toho, kdo o plachtě neví, tedy jdi('faktura', id)
-     z detailu zakázky. */
-  await zkus('vysunuté plochy Cash a Runwaye se otevřou i s vlastním stylem', async () => {
+     z detailu zakázky a jdi('ukony') z medailonu a klávesy a. */
+  await zkus('vysunuté plochy Cash, Runwaye a Actions se otevřou i s vlastním stylem', async () => {
     const A = window.Etalon.app;
     const pockej = () => new Promise(r => setTimeout(r, 260));
     const zprava = [];
@@ -2450,7 +2437,8 @@ async function prazdnaAppka(b) {
     const cesty = [
       ['kasa-rok', 's-kasa-rok', '.bars .bar'],
       ['faktura', 's-faktura', '.qr'],
-      ['scenarios', 's-scenarios', '.pult .paka']
+      ['scenarios', 's-scenarios', '.pult .paka'],
+      ['ukony', 's-ukony', '[data-ukon]']
     ];
     for (const [jmeno, trida, uvnitr] of cesty) {
       A.jdi(jmeno);
@@ -2542,7 +2530,7 @@ async function prazdnaAppka(b) {
   };
 
   await zkusObchuzkou('zaostření klávesnicí neposune ani bod', async () => {
-    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'), FOKUS_MERENI);
+    const sebrano = await obejdi(POHLEDY, FOKUS_MERENI);
     let kusu = 0, nejvetsi = 0, kde = '', bezObrysu = [];
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
@@ -2581,20 +2569,21 @@ async function prazdnaAppka(b) {
     await p.evaluate(() => window.Etalon.app.jdi('ukony'));
     await p.waitForTimeout(420);
     const cil = await p.evaluate(() => {
-      // Tři selektory, protože řádek appky má tři podoby: .item a .row
-      // z etalonu a .q-polozka z knihovny součástek (preview/knihovna.css).
+      // Actions jsou plachta, ne pohled: rada stoji v .plocha.on.
+      // Řádek appky má tři podoby: .item a .row z etalonu
+      // a .q-polozka z knihovny součástek (preview/knihovna.css).
       // Actions se na položku knihovny přepsaly 20. srpna a bez třetího
       // selektoru by brána nenašla, do čeho ťuknout, a přestala by měřit
       // zrovna tam, kde je nová součástka. Zvýraznění se přitom kreslí
       // stejně u všech tří, tak se měří pořád totéž.
-      const r = document.querySelector('.view.on .item[data-akce], ' +
-        '.view.on .row[data-akce], .view.on .q-polozka[data-akce]');
+      const r = document.querySelector('.plocha.on .item[data-ukon], ' +
+        '.plocha.on .row[data-ukon], .plocha.on .q-polozka[data-ukon]');
       if (!r) return null;
       r.dataset.tuknuto = '1';
       const q = r.getBoundingClientRect();
       return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
     });
-    if (!cil) throw new Error('na Actions není řádek s úkonem, není do čeho ťuknout');
+    if (!cil) throw new Error('na plachte Actions není řádek s úkonem, není do čeho ťuknout');
     await p.touchscreen.tap(cil.x, cil.y);
     await p.waitForTimeout(600);
     const zbylo = await p.evaluate(() => {
@@ -2624,46 +2613,12 @@ async function prazdnaAppka(b) {
       ', se třídou stisk 0';
   });
 
-  /* POHYB V KNIHOVNĚ SOUČÁSTEK (docs/20-upgrade.md, vlna 3, D1 Brány).
-     "Přidat do projdi.js měření pohybu: každá rodina součástek
-     v knihovna.html musí mít nenulovou dobu přechodu při stisku. Brána
-     proti návratu stížnosti číslo 5", tedy že animace a interaktivní
-     součástky běží na všech zařízeních bez výjimek. Knihovna stojí mimo
-     hlavní obchůzku (POHLEDY ji neobsahuje, viz "pohledy, které hlavní
-     průchod nezkouší" níž), takže potřebuje vlastní krok.
-
-     Měří se v KLIDU, ne simulovaným :active: transition-duration platí
-     na PRAVIDLE, které řídí přechod TAM I ZPĚT, a čte se stejně, ať se
-     prvek zrovna mačká, nebo ne (stejná logika jako "plochý režim
-     zahodí přechody" o kus výš, kde se dřív měřilo totéž). Rodina je
-     .skupina ve vzorníku, jméno nese .lbl; kontroluje se první prvek
-     v .vzorek, který se dá zmáčknout (button, [role="button"], odkaz
-     nebo cokoli s data-akce/data-go). Rodina bez jediného takového
-     prvku (ryze popisná, například vzorek barev) se přeskakuje: nemá co
-     zmáčknout, nemá co animovat. */
-  await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
-  await p.waitForTimeout(320);
-  await zkus('každá rodina v Knihovně součástek má při stisku nenulový přechod', () => {
-    const skupiny = [...document.querySelectorAll('.s-knihovna .skupina')];
-    const bezPohybu = [];
-    let zkousenych = 0;
-    skupiny.forEach(sk => {
-      const lbl = sk.querySelector(':scope > .lbl');
-      const jmeno = lbl ? lbl.textContent.trim() : '(bez jména)';
-      const stisknutelny = sk.querySelector(
-        '.vzorek button, .vzorek [role="button"], .vzorek a, .vzorek [data-akce], .vzorek [data-go]');
-      if (!stisknutelny) return;
-      zkousenych++;
-      const s = getComputedStyle(stisknutelny);
-      const trva = s.transitionDuration.split(',').map(t => parseFloat(t));
-      const maPohyb = s.transitionProperty !== 'none' && trva.some(t => t > 0);
-      if (!maPohyb) bezPohybu.push(jmeno);
-    });
-    if (!zkousenych) throw new Error('ve vzorníku se nenašla ani jedna stisknutelná rodina');
-    if (bezPohybu.length) throw new Error(bezPohybu.length + ' rodin bez přechodu: ' +
-      bezPohybu.join(', '));
-    return zkousenych + ' rodin zkoušeno, všechny mají přechod';
-  });
+  /* POHYB VE VZORNIKU ODESEL SE VZORNIKEM. Zkouska kazde rodiny
+     v Knihovne soucastek mela smysl, dokud vzornik v appce byl.
+     Fragment 35-knihovna.html sloucenim zanikl a pohled knihovna
+     neexistuje, takze neni co merit ani kam navigovat. Vrstvy
+     knihovna.css jdou do sestaveni porad a stisk s prechodem na
+     nich drzi zkouska plocheho rezimu vyse. */
 
   await p.evaluate(() => {
     document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));
@@ -2709,8 +2664,7 @@ async function prazdnaAppka(b) {
   // Přiznané výjimky. Obojí je výjimka z metafory, ne z pohodlnosti,
   // a je popsaná v hlavičce příslušného fragmentu.
   const VYJIMKY = {
-    klienti: 'krabice s kartami, karty jsou otisky do panelu',
-    rejstrik: 'rozcestník náhledu, 22 řádků se nemá vejít na displej'
+    klienti: 'krabice s kartami, karty jsou otisky do panelu'
   };
 
   const sirka = Math.max(...radky.map(r => r.pohled.length), 14);

@@ -129,6 +129,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // SMLOUVY VLNA 16 (docs/39-vlna16.md)
+  //
+  // Smluvni sablony (ERPNext contract_template: ramcova, dilo,
+  // pausal) a checklist plneni (ERPNext fulfilment_checklist).
+  // Sablona je vychozi text a vychozi kroky, do zaznamu se ulozi
+  // kopie. Starsi smlouvy pole sablona ani plneni nemaji, tak se
+  // ctou obrannne a prazdno znamena bez sablony a bez checklistu.
+  // Odskrtnuti kroku zije na zaznamu smlouvy a prekresli Operations,
+  // protoze checklist je prace, ne nastaveni.
+  // ============================================================
+
+  var SM_SABLONY = [
+    { id: 'ramcova', nazev: 'Framework',
+      text: 'Framework cooperation, scope by order',
+      plneni: ['Sign both sides', 'File the scan', 'Set the reminder'] },
+    { id: 'dilo', nazev: 'Work',
+      text: 'Work contract with handover protocol',
+      plneni: ['Confirm the spec', 'Hand over the work', 'Collect the protocol'] },
+    { id: 'pausal', nazev: 'Retainer',
+      text: 'Monthly retainer with care scope',
+      plneni: ['Agree the monthly scope', 'Invoice monthly', 'Review each quarter'] }
+  ];
+
+  /** Smlouva ze sablony. Dodavatel je povinny, zbytek se dopise.
+      Checklist se kopiruje jako nove kroky, vse nesplnene. */
+  function smZeSablony(sablonaId, dodavatel, pole) {
+    var s = SM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
+    var kdo = String(dodavatel || '').trim().slice(0, 80);
+    if (!s || !kdo) return null;
+    var z = {
+      id: noveId('m'),
+      druh: 'contract',
+      dodavatel: kdo,
+      nazev: String((pole && pole.nazev) || s.text).slice(0, 120),
+      cena: Math.max(0, Math.round(Number((pole && pole.cena)) || 0)),
+      zacatek: jeDatum(pole && pole.zacatek) ? pole.zacatek : D.den(D.dnes()),
+      konec: jeDatum(pole && pole.konec) ? pole.konec : '',
+      vypoved: Math.max(0, Math.round(Number((pole && pole.vypoved)) || 0)),
+      poznamka: String((pole && pole.poznamka) || '').trim().slice(0, 200),
+      sablona: s.id,
+      plneni: s.plneni.map(function (t) { return { text: t, hotovo: false }; })
+    };
+    D.zmen(function (d) { (d.smlouvy = d.smlouvy || []).unshift(z); });
+    return z.id;
+  }
+
+  /** Odskrtnuti kroku plneni. Index mimo rozsah nic nedela, protoze
+      klik mimo krok nema co preklopit. */
+  function smPreklopPlneni(id, idx) {
+    if (!id) return false;
+    var preklopeno = false;
+    D.zmen(function (d) {
+      (d.smlouvy || []).forEach(function (s) {
+        if (!s || s.id !== id || !s.plneni) return;
+        var krok = s.plneni[idx];
+        if (krok) { krok.hotovo = !krok.hotovo; preklopeno = true; }
+      });
+    });
+    return preklopeno;
+  }
+
+  /** Pocet hotovych kroku. Bez checklistu je to prazdno, ne nula
+      z niceho: smlouva ze stareho zapisu zadny slib nenese. */
+  function smStavPlneni(s) {
+    var kroky = (s && s.plneni) || [];
+    if (!kroky.length) return null;
+    var hotovo = kroky.filter(function (k) { return k && k.hotovo; }).length;
+    return { hotovo: hotovo, celkem: kroky.length };
+  }
+
+  // ============================================================
   // MAJETEK
   //
   // Evidence s linearnim odpisem. Cena a pocet let staci: rocni odpis
@@ -258,6 +329,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     smazSmlouvu: smSmaz,
     smlouvyKonci: smKonci,
     smlouvyMesicne: smMesicne,
+    // Vlna 16: sablony a plneni (ERPNext contract_template).
+    sablonySmluv: function () { return SM_SABLONY.slice(); },
+    smlouvaZeSablony: smZeSablony,
+    preklopPlneni: smPreklopPlneni,
     majetek: mjSeznam,
     pridejMajetek: mjPridej,
     smazMajetek: mjSmaz,
@@ -287,6 +362,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           smSmaz(b.dataset.id);
           Z.cvak('guma');
           projev();
+          return;
+        }
+        // Sablona se zaklada ve dvou krocich: sablona, pak dodavatel.
+        // Bez dodavatele smlouva nevznikne, registr bez protistrany
+        // neni registr.
+        if (b.dataset.akce === 'sablona') {
+          zeptejSeNaSmlouvu(b.dataset.id);
+          return;
+        }
+        // Odskrtnuti kroku plneni. Patri zaznamu, ne sablone, takze
+        // se meni smlouva a sablona zustava nedotcena.
+        if (b.dataset.akce === 'plneni') {
+          var idx = Math.round(Number(b.dataset.idx));
+          if (smPreklopPlneni(b.dataset.id, idx)) {
+            Z.cvak('kov');
+            rekni('Checklist updated');
+            projev();
+          }
         }
       });
     },
@@ -302,18 +395,74 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             '<span class="tab">' + esc(D.zbyva(s.konec)) + '</span>');
         }).join('')
         : radek('<span class="muted">Nothing ends soon</span>', ''));
-      slozeni(p(el, 'smSeznam'), vse.length
-        ? vse.map(function (s) {
-          return '<div class="row" data-id="' + esc(s.id) + '"><span class="k">' +
-            esc(s.dodavatel) + ' <span class="muted">' + esc(s.druh) + '</span></span>' +
-            '<span class="v tab">' + esc(cislo(s.cena)) + ' <button class="q-btn tichy" ' +
-            'data-akce="smaz" data-id="' + esc(s.id) + '">Delete</button></span></div>';
-        }).join('')
-        : '<div class="prazdno"><b>No contracts yet</b>' +
-          'Add the first supplier to start the register.</div>');
+      slozeni(p(el, 'smSeznam'), smKodSeznamu(vse));
       if (P.lamely) P.lamely(p(el, 'smSeznam'));
     }
   };
+
+  // Strop vypisu smluv. Nad nej se zbytek secte do archivu, registr
+  // zustane registrem, ne vypisem.
+  var SM_STROP = 20;
+
+  /** Smlouva ze sablony ve dvou krocich: sablona, pak dodavatel. */
+  function zeptejSeNaSmlouvu(sablonaId) {
+    var a = A();
+    if (!a) return;
+    var s = SM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
+    if (!s) return;
+    a.dialog(s.nazev + ', supplier', 'Who is on the other side', function (text) {
+      var kdo = String(text || '').trim().slice(0, 80);
+      if (!kdo) { rekni('A contract needs a supplier'); return; }
+      var id = smZeSablony(sablonaId, kdo, null);
+      if (!id) { rekni('The contract would not start'); return; }
+      Z.cvak('cedule');
+      rekni(s.nazev + ' started, checklist has ' + s.plneni.length + ' steps');
+    });
+  }
+
+  /** Radek smlouvy s checklistem plneni. Sablona stoji u dodavatele
+      jako stitek, protoze rika, podle ceho se plni. Kroky se
+      odskrtavaji primo v Operations, zadny dialog. */
+  function smRadek(s) {
+    var st = smStavPlneni(s);
+    var stitek = s.sablona
+      ? ' <span class="q-chip mala">' + esc(s.sablona) + '</span>' : '';
+    var zaklad = '<div class="row" data-id="' + esc(s.id) + '"><span class="k">' +
+      esc(s.dodavatel) + ' <span class="muted">' + esc(s.druh) + '</span>' +
+      stitek + '</span>' +
+      '<span class="v tab">' + esc(cislo(s.cena)) + ' <button class="q-btn tichy" ' +
+      'data-akce="smaz" data-id="' + esc(s.id) + '">Delete</button></span></div>';
+    if (!st) return zaklad;
+    var kroky = s.plneni.map(function (k, i) {
+      return '<button class="q-chip mala' + (k.hotovo ? ' uspech' : '') +
+        '" type="button" data-akce="plneni" data-id="' + esc(s.id) +
+        '" data-idx="' + i + '">' + esc(k.text) + '</button>';
+    }).join(' ');
+    return zaklad + '<div class="hstack mt1"><span class="lbl">' +
+      st.hotovo + ' of ' + st.celkem + '</span></div>' +
+      '<div class="hstack mt1">' + kroky + '</div>';
+  }
+
+  /** Seznam smluv se sablonami nahore. Prazdno ma dve vety: bez
+      zaznamu je to zacatek registru, sablony nad nim zustavaji,
+      protoze sablonou se zacina. */
+  function smKodSeznamu(vse) {
+    var sablony = '<div class="hstack">' + SM_SABLONY.map(function (s) {
+      return '<button class="q-chip mala akcent" type="button" ' +
+        'data-akce="sablona" data-id="' + esc(s.id) + '">New ' +
+        esc(s.nazev) + '</button>';
+    }).join(' ') + '</div>';
+    if (!vse.length) {
+      return sablony + '<div class="prazdno"><b>No contracts yet</b>' +
+        'Add the first supplier to start the register.</div>';
+    }
+    var kod = vse.slice(0, SM_STROP).map(smRadek).join('');
+    if (vse.length > SM_STROP) {
+      kod += radek('<span class="muted">' + (vse.length - SM_STROP) +
+        ' more in archive</span>', '');
+    }
+    return sablony + kod;
+  }
 
   O.majetek = {
     sestav: function (el) {

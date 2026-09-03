@@ -1042,7 +1042,14 @@ function hlaskaOPravu(repo, e) {
 async function sber(volby) {
   const v = volby || {};
   const dnes = v.dnes || new Date();
-  const dnesek = den(dnes);
+  /* Dny se tady počítají v UTC, ne místně. Dny z API (commity, pull
+     requesty, issues) přicházejí jako ISO z toISOString a řežou se
+     přes denZApi, tedy v UTC; kdyby dnešek stál na místním dni, bylo by
+     mezi půlnocí a druhou ráno (1:20 v Prazi je ještě včera v UTC)
+     okno o den delší a stářím hůř: GitHub Action, který běží nad ránem
+     evropského času, by počítal commity z dneška jako včerejší. Dny
+     okna proto vycházejí z denZUtc na tíž hodnotu jako dny z API. */
+  const dnesek = denZUtc(dnes.getTime());
 
   // Okno. Zadaný počet dní se posune na neděli, aby byly týdny celé
   // a součet týdnů dal součet za okno. Strop je tvrdý: delší okno by
@@ -1050,7 +1057,7 @@ async function sber(volby) {
   // Kratší okno než týden nedává smysl: týden je nejmenší kus, po kterém
   // se to v souboru rozpadá, a jeden neúplný týden není trend.
   const zadanoDnu = Math.max(7, cislo(v.dnu || process.env.TYM_DNU || DNU, DNU_STROP) || DNU);
-  const odDne = nedele(den(posun(dnes, -zadanoDnu)));
+  const odDne = nedele(denZUtc(dnes.getTime() - zadanoDnu * 86400000));
   const dnuOkna = rozdilDnu(odDne, dnesek) + 1;
   const okno = { od: odDne, dnesek, dnu: dnuOkna, tydny: tydnyOkna(odDne, dnesek) };
 

@@ -44,8 +44,12 @@
      poznámka pro mě. V boku Contact je kontakt jako odkaz do pošty
      a tlačítko, kterým slib vzniká.
 
-     Psát se tady zatím nedá nic, jediné úkony jsou Promise a smazání
-     karty. -->
+      Psát se tady zatím nedá nic, jediné úkony jsou Promise a smazání
+      karty.
+
+     VLNA 2 PLÁNU SLOUČENÍ (OBCHOD). Detail pohlcuje 46-klient: osoby,
+     dohody a dějiny stojí dole jako oddíly, ne jako vlastní pohled.
+     Obsah píše O.klient v moduly/40-obchod.js, soubor 46 pak smazán. -->
 <style>
   /* Chybějící karta proti obsazenému stavu. Ruční značku hidden systém
      nemá, a tady na ní visí víc než jinde: tělo i hláška o chybějící kartě
@@ -401,8 +405,50 @@
         <span class="lbl">Profile · note</span>
         <div class="list tight" data-p="clProfil">
           <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>
+          <div class="row"><span class="k">Segment</span><span class="v muted">not set</span></div>
           <div class="row"><span class="k">Client since</span><span class="v tab">Aug 15</span></div>
           <div class="row"><span class="k">City</span><span class="v muted">not set</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 5: kdo na straně klienta zvedá telefon. Jméno a role vlevo,
+           mail nebo telefon vpravo. Prázdná karta bez osob není chyba,
+           jen začátek: tak to říká i řádek. Obsah píše O.klient
+           z kolekce kontakty, kterou živil smazaný 46-klient. -->
+      <div class="deska-bok mt3" data-p="bokLide">
+        <span class="lbl">People · contacts</span>
+        <div class="list tight" data-p="clOsoby">
+          <div class="row"><span class="k">J. Baker <span class="muted">Owner</span></span><span class="v tab">j.baker@mail.com</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 6: dohody na jednom místě. SLA, hodnocení a GDPR jsou pole
+           na kartě, ne zvláštní tabulka. Hodnocení 0 znamená nehodnoceno,
+           ne nejhorší. Souhlas se přepíná tlačítkem, protože je to stav
+           karty a patří k ní. -->
+      <div class="deska-bok mt3" data-p="bokSmlouvy">
+        <span class="lbl">Agreements · terms</span>
+        <div class="list tight" data-p="clSmlouvy">
+          <div class="row"><span class="k">SLA</span><span class="v tab">Reply in 24 h</span></div>
+          <div class="row"><span class="k">Rating</span><span class="v tab">4 of 5</span></div>
+          <div class="row"><span class="k">GDPR</span><span class="v tab">Consent on file</span></div>
+        </div>
+        <div class="hstack mt2">
+          <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
+        </div>
+      </div>
+
+      <!-- BOK 7: dějiny všeho na jednom místě, od nejnovějšího. Zakázky,
+           faktury, nabídky, sliby, zápisy a osoby se skládají z toho, co
+           appka beztak vede, zvláštní tabulka by byla další věc k ruční
+           údržbě. Nad deset řádků se zbytek sečte do archivu, karta tím
+           zůstane kartou, ne výpisem. -->
+      <div class="deska-bok mt3" data-p="bokDejiny">
+        <span class="lbl">History · all</span>
+        <div class="list tight" data-p="clHistorie">
+          <div class="row"><span class="k">Proposal sent <span class="muted">2026-08-25</span></span><span class="v"></span></div>
+          <div class="row"><span class="k">Job created <span class="muted">2026-08-20</span></span><span class="v"></span></div>
+          <div class="row"><span class="k">Call note <span class="muted">2026-08-18</span></span><span class="v"></span></div>
         </div>
       </div>
 

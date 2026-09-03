@@ -1,152 +1,173 @@
-<!-- Inbox, tedy hromádka nezařazených. Co appka posbírala a zatím neví,
-     kam to patří. Podle mapy sloučení (docs/16-backlog.md, položka 12)
-     Inbox pohlcuje Capture i Search, takže tahle obrazovka zůstává.
+<!-- Inbox, rodina pro rychly vstup. Podle mapy sloucenii (docs/16-backlog.md, polozka 12)
+     Inbox pohlcuje Capture i Search, takze tahle obrazovka nese tri zalozky: Inbox, Capture
+     a Search. Kazda zalozka ma svuj panel, panely jsou display contents, takze se bloky
+     uvnitr skladaji do mrizky drah primo, jako by tu zadny obal nebyl. Prepinani drzi
+     30-zapis.js, klice O.zapis, O.hromadka a O.hledani zustavaji a kresli nad svym panelem.
 
-     SOUČÁSTKY Z KNIHOVNY, 20. srpna. Inbox je podle dokumentace
-     nejpoužívanější obrazovka v celé appce a do dneška to byl seznam
-     řádků a nad ním velké číslo bez kontextu. Nasazeno je šest
-     součástek z preview/knihovna.css:
+     Co je odkud: panel hromadka je puvodni obsah teto obrazovky, panel zapis je obsah
+     10-zapis.html a panel hledani je obsah 12-hledani.html. Oba soubory se po presunu
+     mazou, nic se v nich neopousti.
 
-       q-odznak    počet nevyřízených sedí v rohu nadpisu. Číslo bez
-                   slova nad sebou nic neznamená, tady se čte jako
-                   Inbox tři.
-       q-tabs      přepínač Já a Všichni. Do dneška to byla dvě slova
-                   vedle sebe, kde stav nesl jenom kontrast tuše;
-                   jezdec je vidět i koutkem oka.
-       q-polozka   řádek Inboxu, dvouřádkový tvar s akcí vpravo.
-       q-avatar    kdo zápis pořídil, iniciála v kolečku 32 bodů.
-       q-chip      druh záznamu, tečka 8 bodů a slovo (hlas, psaní,
-                   sdílení, hovor). Doktrína nahrazuje doutnavku
-                   přesně tímhle tvarem (03-design.md, Co se stalo
-                   se starými předměty).
-       q-karta     otevřený zápis v BOKU, hlavička a pod ní celý text.
-       q-toast     potvrzení hromadného zařazení s možností Zpět.
+     SOUCASTKY Z KNIHOVNY, 20. srpna. Inbox je podle dokumentace
+     nejpouzivanejsi obrazovka v cele appce a do dneska to byl seznam
+     radku a nad nim velke cislo bez kontextu. Nasazeno je sest
+     soucastek z preview/knihovna.css:
 
-     BARVA JE JEN NA DVOU MÍSTECH a obě něco znamenají: odznak s počtem
-     (akcent, protože nevyřízené jsou práce, ne chyba) a plné tlačítko
-     Potvrdit vše. Druh záznamu ani jméno člověka barvu nenesou, je to
+        q-odznak    pocet nevyrizenych sedi v rohu nadpisu. Cislo bez
+                    slova nad sebou nic neznamena, tady se cte jako
+                    Inbox tri.
+        q-tabs      prepinac Ja a Vsichni. Do dneska to byla dve slova
+                    vedle sebe, kde stav nesl jenom kontrast tuse;
+                    jezdec je videt i koutkem oka.
+        q-polozka   radek Inboxu, dvourodkovy tvar s akci vpravo.
+        q-avatar    kdo zapis poridil, iniciala v kolecku 32 bodu.
+        q-chip      druh zaznamu, tecka 8 bodu a slovo (hlas, psani,
+                    sdileni, hovor). Doktrina nahrazuje doutnavku
+                    presne timhle tvarem (03-design.md, Co se stalo
+                    se starymi predmety).
+        q-karta     otevreny zapis v BOKU, hlavicka a pod ni cely text.
+        q-toast     potvrzeni hromadneho zarazeni s moznosti Zpet.
+
+     BARVA JE JEN NA DVOU MISTECH a obe neco znamenaji: odznak s poctem
+     (akcent, protoze nevyrizene jsou prace, ne chyba) a plne tlacitko
+     Potvrdit vse. Druh zaznamu ani jmeno cloveka barvu nenesou, je to
      kategorie, ne stav.
 
-     POČET UŽ NENÍ HLAVNÍ ČÍSLO. Do 20. srpna tu stálo .hero, tedy T1
-     60 bodů, samo na řádku. Šedesátibodová trojka nese pořád tutéž
-     jednu informaci jako dvacetibodový odznak u slova Inbox, jenom
-     zabere pětinu obrazovky nad ohybem. Odznak je MUI Badge (Badge.js:25),
-     tedy dvacet bodů v rohu obalu.
+     POCET UZ NENI HLAVNI CISLO. Do 20. srpna tu stalo .hero, tedy T1
+     60 bodu, samo na radku. Sedesatibodova trojka nese porad tutez
+     jednu informaci jako dvacetibodovy odznak u slova Inbox, jenom
+     zabere petinu obrazovky nad ohybem. Odznak je MUI Badge (Badge.js:25),
+     tedy dvacet bodu v rohu obalu.
 
-     KDO ZÁPIS POŘÍDIL SE KRESLÍ CELÉMU SEZNAMU, NEBO NIKOMU. Podobizna
-     stojí u řádku jen tehdy, když v hromádce leží zápisy víc lidí, tedy
-     za téže podmínky, za jaké se kreslí přepínač Já a Všichni. Kdyby se
-     kreslila jen u cizích řádků, měl by seznam dva různé začátky řádku
-     a nedal by se přejet okem; kdyby se kreslila vždycky, stálo by pod
-     filtrem Já u každého řádku totéž písmeno.
+     KDO ZAPIS PORIDIL SE KRESLI CELEMU SEZNAMU, NEBO NIKOMU. Podobizna
+     stoji u radku jen tehdy, kdyz v hromadce lezi zapisy vic lidi, tedy
+     za teze podminky, za jake se kresli prepinac Ja a Vsichni. Kdyby se
+     kreslila jen u cizich radku, mel by seznam dva ruzne zacatky radku
+     a nedal by se prejet okem; kdyby se kreslila vzdycky, stalo by pod
+     filtrem Ja u kazdeho radku tote pismeno.
 
-     DVĚ DRÁHY. Do ČELA jde hlavička, filtr a jediný hlavní seznam, tedy
-     nezařazené zápisy. Do BOKU jde otevřený zápis, se kterým se sem chodí
-     z hledání: je to čtení K seznamu, ne jeho pokračování, a pod seznamem
-     o dvaceti položkách by se ocitl mimo obrazovku. Mřížku rozdává
-     preview/app.css podle značky data-p="otevreny" a tenhle fragment
-     o drahách nepíše ani řádek.
+     DVE DRAHY. Do CELA jde hlavicka, filtr a jediny hlavni seznam, tedy
+     nezarazene zapisy. Do BOKU jde otevreny zapis, se kterym se sem chodi
+     z hledani: je to cteni K seznamu, ne jeho pokracovani, a pod seznamem
+     o dvaceti polozkach by se ocitl mimo obrazovku. Mrizku rozdava
+     preview/app.css podle znacky data-p="otevreny" a tenhle fragment
+     o drahach nepise ani radek.
 
-     PRÓZA V BOKU SI STROP NEPÍŠE. Otevřený zápis je souvislý text a app.css
-     mu dává strop --mera-text 444, jenže dráha BOKU měří 270, takže se
-     uplatní ta menší z obou mezí a řádka je 270 bodů dlouhá. Vlastní
-     pravidlo by tu bylo třetí číslo o téže věci.
+     PROZA V BOKU SI STROP NEPISE. Otevreny zapis je souvisly text a app.css
+     mu dava strop --mera-text 444, jenze draha BOKU meri 270, takze se
+     uplatni ta mensi z obou mezi a radka je 270 bodu dlouha. Vlastni
+     pravidlo by tu bylo treti cislo o teze veci.
 
-     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
-     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
-     takže se výška řádku, tvar štítku ani počet součástek nesmí měnit
-     s šířkou. Rozvržení, tedy dráhy, rozdává preview/app.css.
+     ZADNY MEDIALNI ANI KONTEJNEROVY DOTAZ TU NENI a nesmi pribyt.
+     Telefon a stul maji mit tyz povrch (03-design.md, zavazne pravidlo),
+     takze se vyska radku, tvar stitku ani pocet soucastek nesmi menit
+     s sirkou. Rozvrzeni, tedy drahy, rozdava preview/app.css.
 
-     Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
-     jsou dlouhé. Vedlejší úkon stojí před hlavním.
+     Tlacitka stoji pod sebou na stred. Vedle sebe se nevejdou, oba popisky
+     jsou dlouhe. Vedlejsi ukon stoji pred hlavnim.
 
-     Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
-     otevřený zápis, se kterým se sem chodí z hledání, a potvrzení
-     hromadného zařazení. -->
+     Dva stavy jsou schovane, protoze galerie ukazuje beznou praci:
+     otevreny zapis, se kterym se sem chodi z hledani, a potvrzeni
+     hromadneho zarazeni. -->
 <style>
-  /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
-     sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
-     min-width: 0 už z knihovny, tady se doplňuje jen zalomení slova,
-     protože přepis z hlasu umí být jedno slovo na šedesát znaků. */
+  /* Panely zalozek. Obal se v rozvrzeni neprojevi, bloky uvnitr jdou
+     primo do mrizky plochy. Skryty panel zmizi cely, protoze pravidlo
+     autora prebije vychozi styl prohlizece. */
+  .s-hromadka [data-panel] { display: contents; }
+  .s-hromadka [data-panel][hidden] { display: none; }
+
+  /* Preplneni. Dlouhy prepis i dlouhe jmeno klienta se zalomi uvnitr sveho
+     sloupce. Nic nikdy nepretece z radku ven. Soucastka ma na to
+     min-width: 0 uz z knihovny, tady se doplnuje jen zalomeni slova,
+     protoze prepis z hlasu umi byt jedno slovo na sedesat znaku. */
   .s-hromadka .q-polozka .telo,
   .s-hromadka .q-karta-telo,
   .s-hromadka .q-karta-hlava .podnadpis { overflow-wrap: anywhere; }
 
-  /* Přepínač Já a Všichni. Bere se podtržená varianta, tedy tvar MUI
-     Tabs, ze dvou důvodů. Zaprvé přepíná obsah seznamu pod sebou,
-     a přesně na to je podtržená varianta v knihovně určená
-     (knihovna.css, oddíl ZÁLOŽKY). Zadruhé nemá pod jezdcem plochu:
-     plná varianta kreslí jezdec stínem --h-s, což je recept mimo
-     žebřík elevace, a ten se hlídá rohatkou v preview/projdi.js.
-     Podtržený jezdec je dvoubodová linka v akcentu, tedy jediné
-     barevné místo v hlavičce, a je to barva, která něco znamená:
-     který filtr drží.
+  /* Prepinac Ja a Vsichni. Bere se podtrzena varianta, tedy tvar MUI
+     Tabs, ze dvou duvodu. Zaprve prepina obsah seznamu pod sebou,
+     a presne na to je podtrzena varianta v knihovne urcena
+     (knihovna.css, oddil ZALOZKY). Zadruhe nema pod jezdcem plochu:
+     plna varianta kresli jezdec stinem --h-s, coz je recept mimo
+     zebrik elevace, a ten se hlida rohatkou v preview/projdi.js.
+     Podtrzeny jezdec je dvoubodova linka v akcentu, tedy jedine
+     barevne misto v hlavicce, a je to barva, ktera neco znamena:
+     ktery filtr drzi.
 
-     Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
-     do slotu nic nezapíše, a přepínač, který nic nepřepíná, je šum.
-     Pravidlo musí přebít display: flex z .q-tabs, proto stojí tady
-     a proto je psané na obě třídy. */
+     Prazdny filtr mizi docela. Kdyz je v seznamu jen jeden clovek, modul
+     do slotu nic nezapise, a prepinac, ktery nic neprepina, je sum.
+     Pravidlo musi prebit display: flex z .q-tabs, proto stoji tady
+     a proto je psane na obe tridy. */
   .s-hromadka .q-tabs.filtr:empty { display: none; }
 
-  /* Odznak sedí v rohu obalu a přesahuje o svou polovinu ven, tedy
-     o deset bodů z dvaceti (MUI Badge.js:25). Obalem je tu slovo, ne
-     ikona, takže by těch deset bodů leželo na posledním písmenu.
-     Dvanáct bodů vpravo je odsune za text: deset na půlku odznaku a dva
-     na mezeru. Změřeno na slově INBOX v T6, kde poslední X měřilo
-     osm bodů. */
+  /* Odznak sedi v rohu obalu a presahuje o svou polovinu ven, tedy
+     o deset bodu z dvaceti (MUI Badge.js:25). Obalem je tu slovo, ne
+     ikona, takze by tech deset bodu lezelo na poslednim pismenu.
+     Dvanact bodu vpravo je odsune za text: deset na pulku odznaku a dva
+     na mezeru. Zmereno na slove INBOX v T6, kde posledni X merilo
+     osm bodu. */
   .s-hromadka .q-odznak > .lbl { padding-right: 12px; }
 
-  /* Schované součástky. Atribut hidden schovává tím, že prohlížeč
-     nastaví display: none, jenže .q-karta, .q-toast i .q-avatar mají
-     v knihovně vlastní display a ten ho přebije, protože styl v souboru
-     je silnější než styl prohlížeče. Týká se to karty otevřeného zápisu,
-     oznámení a podobizny u zápisu bez majitele. */
+  /* Schovane soucastky. Atribut hidden schovava tim, ze prohlizec
+     nastavi display: none, jenze .q-karta, .q-toast i .q-avatar maji
+     v knihovne vlastni display a ten ho prebije, protoze styl v souboru
+     je silnejsi nez styl prohlizece. Tyka se to karty otevreneho zapisu,
+     oznameni a podobizny u zapisu bez majitele. */
   .s-hromadka .q-karta[hidden],
   .s-hromadka .q-toast[hidden],
   .s-hromadka .q-avatar[hidden] { display: none; }
 
-  /* Zapsal koho, v patě karty. Je to jediné místo, odkud se dá zápis
-     přiřadit někomu jinému, tak tu stojí i tehdy, když je všechno moje:
-     cíl, který se objeví teprve ve chvíli, kdy je potřeba, se nedá
-     najít. Holé tlačítko z knihovny má cíl 44 bodů samo od sebe
-     (--dotyk v knihovna.css), tady se jen sundá nejmenší šířka 64,
-     protože v patě karty se tlačítko nemá roztahovat. */
+  /* Zapsal koho, v pate karty. Je to jedine misto, odkud se da zapis
+     priradit nekomu jinemu, tak tu stoji i tehdy, kdyz je vsechno moje:
+     cil, ktery se objevi teprve ve chvili, kdy je potreba, se neda
+     najit. Hole tlacitko z knihovny ma cil 44 bodu samo od sebe
+     (--dotyk v knihovna.css), tady se jen sunda nejmensi sirka 64,
+     protoze v pate karty se tlacitko nema roztahovat. */
   .s-hromadka .q-karta-pata .q-btn { min-width: 0; }
 
-  /* Zpět v oznámení. Knihovna kreslí .akce jako popisek, protože MUI
-     Snackbar tam má text; tady je to skutečné tlačítko, takže se z něj
-     sundá výbava, kterou prohlížeč dává tlačítkům, a dostane cíl 44
-     bodů z doktríny (03-design.md, Přístupnost bod 9). Záporný pravý
-     okraj 8 vrací tlačítko k hraně oznámení, aby ho odsazení cíle
-     neodsunulo dovnitř.
+  /* Zpet v oznameni. Knihovna kresli .akce jako popisek, protoze MUI
+     Snackbar tam ma text; tady je to skutecne tlacitko, takze se z nej
+     sunda vybava, kterou prohlizec dava tlacitkum, a dostane cil 44
+     bodu z doktriny (03-design.md, Pristupnost bod 9). Zaporny pravy
+     okraj 8 vraci tlacitko k hrane oznameni, aby ho odsazeni cile
+     neodsunulo dovnitr.
 
-     BARVA NENÍ AKCENT, A JE TO VĚDOMÁ ODCHYLKA OD KNIHOVNY. Oznámení
-     má obrácený povrch: v Den je plocha tuš a písmo bílé, v Noci
-     naopak. Akcent na něm neprojde ani v jednom skinu, spočítáno
-     z tokenů: blue 500 #006fee na tuši 3.46:1 a blue 400 #338ef7 na
-     #ecedee 2.82:1, obojí pod laťkou 4.5:1. Tuš oznámení dává 16.1:1
-     v Den a 15.11:1 v Noci, takže si Zpět bere ji a odlišuje se
-     podtržením a vahou, tedy tak, jak se odlišuje odkaz. */
-  /* HLAVA DRŽELA VLASTNÍ ŘADU MŘÍŽKY A POD NÍ BYLA DÍRA, VLNA 13.
+     BARVA NENI AKCENT, A JE TO VEDOMA ODCHYLKA OD KNIHOVNY. Oznameni
+     ma obraceny povrch: v Den je plocha tus a pismo bile, v Noci
+     naopak. Akcent na nem neprojde ani v jednom skinu, spocitano
+     z tokenu: blue 500 #006fee na tusi 3.46:1 a blue 400 #338ef7 na
+     #ecedee 2.82:1, oboji pod latkou 4.5:1. Tus oznameni dava 16.1:1
+     v Den a 15.11:1 v Noci, takze si Zpet bere ji a odlisuje se
+     podtrzenim a vahou, tedy tak, jak se odlisuje odkaz. */
+  /* HLAVA DRZELA VLASTNI RADU MRIZKY A POD NI BYLA DIRA, VLNA 13.
 
-     Na desce je plocha mřížka drah a přímý potomek bez značky .deska-bok
-     bere ČELO, tedy dva sloupce ze tří. Hlava obrazovky je takový
-     potomek a je vysoká 24 bodů, kdežto do zbylé dráhy téže řady spadl
-     první bok o 134 bodech. Řada je pak vysoká podle boku a v ČELE pod
-     hlavou zbude prázdno.
+     Na desce je plocha mrizka drah a primy potomek bez znacky .deska-bok
+     bere CELO, tedy dva sloupce ze tri. Hlava obrazovky je takovy
+     potomek a je vysoka 24 bodu, kdežto do zbylé dráhy téže řady spadl
+     prvni bok o 134 bodech. Rada je pak vysoka podle boku a v CELE pod
+     hlavou zbude prazdno.
 
-     Naměřeno na sestavené appce na 1440, Den: hlava na y = 48 (24
-     vysoká), seznam zápisů až na y = 206, tedy 134,0 bodu díry mezi
-     jménem obrazovky a prvním zápisem. Po zásahu stojí seznam na 96,
-     tedy 24 pod hlavou, což je krok --s3, a boky se srovnají do své
-     dráhy na 96, 254 a 412. Výška plochy zůstává 900 na obojím.
+     Namereno na sestavene appce na 1440, Den: hlava na y = 48 (24
+     vysoka), seznam zapisu az na y = 206, tedy 134,0 bodu diry mezi
+     jmenem obrazovky a prvnim zapisem. Po zasahu stoji seznam na 96,
+     tedy 24 pod hlavou, coz je krok --s3, a boky se srovnaji do sve
+     drahy na 96, 254 a 412. Vyska plochy zustava 900 na obojim.
 
-     Hlava tím dostane krabici přes všechny dráhy. Nic to nestojí: je to
-     obal odznaku, bez podkladu, bez rámu a bez najetí, takže se šířka
-     krabice nikde nekreslí. Na telefonu je dráha jedna a pravidlo je
-     bez následku. */
+     Hlava tim dostane krabici pres vsechny drahy. Nic to nestoji: je to
+     obal odznaku, bez podkladu, bez ramu a bez najeti, takze se sirka
+     krabice nikde nekresli. Na telefonu je draha jedna a pravidlo je
+     bez nasledku. */
   @media (min-width: 900px) {
     body.app .view > .screen.s-hromadka > .stage > .mt3:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Zalozky rodiny stoji hned pod hlavou a patri cele desce, ne jen
+     CELU. Bez toho by si je na stole privlastnila prvni draha a bok
+     vedle nich by jim nafoukl radu. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-hromadka > .stage > .q-tabs.zalozky {
       grid-column: 1 / -1;
     }
   }
@@ -167,6 +188,120 @@
     text-underline-offset: 3px;
     cursor: pointer;
   }
+
+  /* KAPELA Z PANELU CAPTURE, presunuta z 10-zapis.html. Vyber je uzsi
+     nez cely fragment: pravidla pro stredeni plochy bez listy a pro
+     jeji okraje sem nepatri, protoze tahle obrazovka listu ma. Zbytek
+     sedi na tridach, ktere si panel nese s sebou. */
+
+  /* Vystredeni medailonu, system ma .center jen pro text. */
+  .s-hromadka .mid { display: flex; justify-content: center; }
+
+  /* Odstup hlavniho cisla od stitku nad nim. Etalon ma na to
+     .pair > .lbl + *, tedy deset bodu, jenze v hlave obrazovky dnes
+     nestoji popisek, ale stitek. Deset je opsanych z etalonu schvalne:
+     dva ruzne cisla pro tutez mezeru by se rosesla. */
+  .s-hromadka .pair > .q-chip + * { margin-top: var(--s1); }
+
+  /* Prubeh zvuku, rada svislych carek. Bez pozadi a bez ramecku.
+     Barva je systemovy sedy token, ne inkoust se snizenou pruhlednosti. */
+  /* Vyska 32, tedy 4 krat --u; do dneska 30, coz nebyl nasobek osmi ani
+     hustotni hodnota. Nejvyssi carka meri 26, takze se pruh nezvedl
+     o nic, co by bylo videt, a mrizka appky dostala o jednu vyjimku min. */
+  .s-hromadka .wave { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 4); }
+  .s-hromadka .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
+  .s-hromadka .wave i:nth-child(2n) { height: 10px; }
+  .s-hromadka .wave i:nth-child(3n) { height: 18px; }
+  .s-hromadka .wave i:nth-child(5n) { height: 8px; }
+  .s-hromadka .wave i:nth-child(7n) { height: 26px; }
+  .s-hromadka .wave i:nth-child(11n) { height: 14px; }
+
+  /* Slova, jak prichazeji z prepisu. Dva radky a dost, pak se orizne:
+     je to kontrolka, ne cteni, a diktat na deset vet nesmi obrazovku
+     roztahnout. Vyska je pevna, aby pri prvnim slove nic neposkocilo,
+     a pocita se z radkovani, ne z oka: dva radky T5 po dvaceti bodech
+     jsou 40. */
+  .s-hromadka .slova {
+    height: calc(var(--t5-lh) * 2);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Cekani na prvni vetu. Dva pruhy kostry stoji presne na miste slov
+     a maji tutez vysku, tedy 40 bodu, aby pri prvnim rozpoznanem slove
+     nic neposkocilo. Sirky 82 a 54 procent jsou dve ruzne dlouhe radky:
+     stejne dlouhe pruhy vypadaji jako tabulka, ne jako veta. */
+  .s-hromadka .cekam {
+    height: calc(var(--t5-lh) * 2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Vlastni pravidlo pro schovane bloky. Atribut hidden schovava tim, ze
+      prohlizec nastavi display: none, a to prebije kazde display v listu
+      stylu: .slova ma -webkit-box a .cekam ma flex, takze by ani jedno
+      neslo schovat. Tyka se to jenom tech dvou, proto tu neni hvezdicka. */
+  .s-hromadka .slova[hidden],
+  .s-hromadka .cekam[hidden] { display: none; }
+
+  /* CELO JAKO JEDEN KUS. Stav, cas, vlna, prepis, medailon
+     a napoveda jsou jeden souvisly sloupec; dira, kterou tim na stole
+     mizi, je popsana u puvodniho pravidla .celo-tok v 10-zapis.html.
+     OBAL JE SVISLY FLEX, aby .push uvnitr dal fungoval: medailon si
+     bere volne misto nad sebou a to jde jedine ve flexu. */
+  .s-hromadka .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-hromadka > .stage > .celo-tok { grid-row: span 3; }
+  }
+
+  /* KAPELA Z PANELU SEARCH, presunuta z 12-hledani.html. I tady zustavaji
+     jen pravidla povrchu, rozvrzeni drah drzi preview/app.css. */
+
+  /* Cislo vpravo od nalezu. Nezalomi se; tus i velikost si bere z radku,
+     protoze je to udaj, ne poznamka. Tabulkove cislice nese trida .tab
+     z etalonu, aby se castky pod sebou srovnaly na radu, ne na pismenu. */
+  .s-hromadka .q-polozka > .akce { white-space: nowrap; }
+
+  /* Nalezy si berou volne misto pod polem. Se skupinami se tim nehne
+     nic, protoze se roste jen do plusu, ale prazdno se v tom miste
+     vystredi misto toho, aby se drzelo pole. */
+  .s-hromadka [data-p="nalezy"] { flex-grow: 1; display: flex; flex-direction: column; }
+  .s-hromadka [data-p="nalezy"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
+  /* Panel naseptavace. Kdyz k dotazu zadny prikaz nesedi, modul do nej
+     nic nezapise a panel se schova docela: prazdna plocha s elevaci 8
+     pod polem vypada jako porucha. Pravidlo prebiji to, co si panel
+     nese z knihovny, proto stoji tady. */
+  .s-hromadka .q-naseptavac .nalezy:empty,
+  .s-hromadka .q-naseptavac .nalezy[hidden] { display: none; }
+
+  /* Prikazy v panelu si berou sazbu z desky Actions celou, i s tim, jak
+     vypada ztlumeny ukon; opsat ji sem by znamenalo druhou sazbu a ty
+     dve se jednoho dne rozejdou. Jedno z te sazby ale platit nesmi:
+     seznam na desce preteka zapornymi okraji 16 bodu pres okraj plochy,
+     aby ztmavnuti pod prstem sahalo az k hrane. V panelu neni plocha,
+     ale oriznuta krabice (overflow: hidden z knihovny), takze by se
+     preteceni useklo. Vraci se proto na nulu, sazba radku se nemeni. */
+  .s-hromadka .q-naseptavac .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
+
+  /* Skupina stoji na jedne svislici. Karta nalezu mela nadpis a patu
+     odsazene o dvanact bodu do stran, kdežto radky uvnitr odsazeni
+     nemaji zadne. S nulou stoji nadpis, radky i pata na 16 a obrazovka
+     ma o jednu osu min. Svisle odsazeni zustava, je to vzduch mezi
+     nadpisem a prvnim radkem. */
+  .s-hromadka .q-karta-hlava,
+  .s-hromadka .q-karta-pata { padding-left: 0; padding-right: 0; }
+
+  /* Rozcestnik v BOKU. Radek je popisek vlevo a pocet vpravo; tuka se
+     na nej a priveze svoji skupinu k horni hrane plochy, takze je to
+     .q-polozka, ne etalonovy .row. Prazdny rozcestnik mizi docela,
+     protoze nad jedinou skupinou by to byl opis nadpisu pod nim. */
+  .s-hromadka [data-p="rozcestnik"]:empty { display: none; }
 </style>
 <div class="phone">
   <div class="screen s-hromadka" data-slot="hromadka">
@@ -178,8 +313,8 @@
 
     <div class="stage">
 
-      <!-- HLAVA OBRAZOVKY: název a v jeho rohu počet. Odznak sedí v rohu
-           obalu, ne vedle něj, takže obalem je popisek sám. -->
+      <!-- HLAVA OBRAZOVKY: nazev a v jeho rohu pocet. Odznak sedi v rohu
+           obalu, ne vedle nej, takze obalem je popisek sam. -->
       <div class="mt3">
         <span class="q-odznak">
           <span class="lbl">Inbox</span>
@@ -187,12 +322,27 @@
         </span>
       </div>
 
-      <!-- Jezdec je 80 procent šířky záložky, tedy 40 procent pásu o dvou
-           záložkách, a stojí uprostřed té své: 5 procent zleva u první,
-           55 u druhé. Osmdesát procent je HeroUI (tabs.js:392), kratší
-           linka odděluje sousední záložky i bez mezery. Poloha se
-           dosazuje proměnnou, ne měřením prvku: obrazovka, která zrovna
-           není vidět, má nulovou šířku a měřený jezdec by se posadil
+      <!-- Zalozky rodiny. Tri otazky, tri panely: hromadka, zapis a hledani.
+           Polohu drzi 30-zapis.js, jezdec dojizdi promennymi jako vsude. -->
+      <div class="q-tabs zalozky mt3" data-rada="zalozka" role="tablist" aria-label="Inbox tabs">
+        <i class="q-tabs-ukazatel" aria-hidden="true"></i>
+        <button class="q-tab" type="button" role="tab" data-akce="zalozka" data-id="hromadka"
+                aria-selected="true">Inbox</button>
+        <button class="q-tab" type="button" role="tab" data-akce="zalozka" data-id="zapis"
+                aria-selected="false">Capture</button>
+        <button class="q-tab" type="button" role="tab" data-akce="zalozka" data-id="hledani"
+                aria-selected="false">Search</button>
+      </div>
+
+      <!-- PANEL HROMADKA. Puvodni obsah teto obrazovky, beze zmen. -->
+      <div data-panel="hromadka">
+
+      <!-- Jezdec je 80 procent sirky zalozky, tedy 40 procent pasu o dvou
+           zalozkach, a stoji uprostred te sve: 5 procent zleva u prvni,
+           55 u druhe. Osmdesat procent je HeroUI (tabs.js:392), kratsi
+           linka oddeluje sousedni zalozky i bez mezery. Poloha se
+           dosazuje promennou, ne merenim prvku: obrazovka, ktera zrovna
+           neni videt, ma nulovou sirku a mereny jezdec by se posadil
            na nulu. -->
       <span class="q-tabs podtrzene filtr mt3" data-p="filtr">
         <i class="q-tabs-ukazatel" style="--tab-x: 5%; --tab-w: 40%"></i>
@@ -202,9 +352,9 @@
                 aria-selected="false">Everyone</button>
       </span>
 
-      <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
-           pod ní nestojí žádná čára: nejdřív mezera, pak linka, teprve
-           pak plocha (03-design.md, Dělicí linky). -->
+      <!-- BOK: otevreny zapis jako karta. Karta ma vlastni hranici, takze
+           pod ni nestoji zadna cara: nejdriv mezera, pak linka, teprve
+           pak plocha (03-design.md, Delici linky). -->
       <div class="q-karta mt3" data-p="otevreny" hidden>
         <div class="q-karta-hlava">
           <span class="q-avatar mala" aria-hidden="true" data-p="otevrenyIni">D</span>
@@ -246,38 +396,32 @@
         </button>
       </div>
 
-      <!-- Potvrzení hromadného zařazení. Přijíždí zdola, protože zdola je
-           v appce lišta a oznámení patří k ní; pohyb si nese .q-toast
-           z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
-           vrátí do dat, ne jen schová oznámení.
+      <!-- Potvrzeni hromadneho zarazeni. Prijizdi zdola, protoze zdola je
+           v appce lista a oznameni patri k ni; pohyb si nese .q-toast
+           z pohyb.css sam. Zpet vrati zapisy do hromadky, tedy skutecne
+           vrati do dat, ne jen schova oznameni.
 
-           Role status je tu proto, že oznámení nahradilo hlášku rámu
-           celou: modul ji po zařazení nevolá, jinak by táž věta stála
-           na obrazovce dvakrát a odečítač by ji dvakrát přečetl.
-           Kdo appku poslouchá, se o zařazení dozví odsud.
+           Role status je tu proto, ze oznameni nahradilo hlasku ramu
+           celou: modul ji po zarazeni nevola, jinak by tata veta stala
+           na obrazovce dvakrat a odecitac by ji dvakrat precetl.
+           Kdo appku posloucha, se o zarazeni dozvi odsud.
 
-           Prázdné a skryté i ve statickém opisu, a je to podmínka,
-           ne úklid: cokoli by tu stálo, projde do sestavené appky
-           a zůstane tam ležet jako potvrzení úkonu, který se nikdy
+           Prazdne a skryte i ve statickem opisu, a je to podminka,
+           ne uklid: cokoli by tu stalo, projde do sestavene appky
+           a zustane tam lezet jako potvrzeni ukonu, ktery se nikdy
            nestal. -->
       <div class="q-toast mt3" data-p="toast" role="status" hidden>
         <span data-p="toastText"></span>
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
-           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
-           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
-           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
-           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
-           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
-           Dvojice se tím rozpadla na dva nesouvisející úkony.
-
-           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
-           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
-           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
-           Obal je průhledný blok bez vlastního stylu, takže na telefonu
-           nestojí ani bod. -->
+      <!-- DVOJICE TLACITEK JE JEDEN KUS MRIZKY, VLNA 13. Vedlejsi a hlavni
+           ukon patri k sobe a na telefonu mezi nimi je krok --s2, tedy 16
+           bodu. Obal je proto jeden kus mrizky a mezeru uvnitr drzi dal .mt2.
+           Namereno po zasahu na 1440: obal 128 bodu vysoky, tlacitka na
+           254 a 314, tedy 16,0 bodu od sebe, stejne jako na telefonu.
+           Obal je pruhledny blok bez vlastniho stylu, takze na telefonu
+           nestoji ani bod. -->
       <div class="dvojice">
         <div class="center mt3">
           <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
@@ -288,14 +432,14 @@
         </div>
       </div>
 
-      <!-- BOK. Tři rozpady téže hromádky, tedy tři sloupce vedle ČELA
-           na 1920 (docs/20-upgrade.md, rozhodnutí 1): čím zápisy přišly,
-           kam spadnou a kdo je nasbíral. Otevřený zápis je čtvrtý bok
-           a stojí výš, protože přijde s cílem z hledání a je to čtení,
-           ne počet.
+      <!-- BOK. Tri rozpady teze hromadky, tedy tri sloupce vedle CELA
+           na 1920 (docs/20-upgrade.md, rozhodnuti 1): cim zapisy prisly,
+           kam spadnou a kdo je nasbiral. Otevreny zapis je ctvrty bok
+           a stoji vys, protoze prijde s cilem z hledani a je to cteni,
+           ne pocet.
 
-           Kam to spadne je z těch tří to hlavní: Potvrdit vše je jedno
-           ťuknutí a po něm je pozdě. -->
+           Kam to spadne je z tech tri to hlavni: Potvrdit vse je jedno
+           tuknuti a po nem je pozde. -->
       <div class="deska-bok mt3" data-p="hromadkaZdroje">
         <span class="lbl">By source</span>
         <div class="list tight mt1">
@@ -319,6 +463,217 @@
         <div class="list tight mt1">
           <div class="row"><span class="k">David</span><span class="v tab">3</span></div>
         </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL ZAPIS. Obsah presunuty z 10-zapis.html, beze zmen
+           v blocich. Lista tu neni, protoze rodina listu ma. -->
+      <div data-panel="zapis" hidden>
+
+      <!-- CELO JAKO JEDEN KUS. Stav, cas, vlna, prepis, medailon
+           a napoveda jsou jeden souvisly sloupec. -->
+      <div class="celo-tok">
+        <!-- HLAVA OBRAZOVKY: stitek se stavem a pod nim bezici cas.
+             Text stitku prepisuje modul, proto je ve vlastnim span:
+             kdyby se psal do stitku samotneho, prepsala by se s nim
+             i tecka. -->
+        <div class="pair center push">
+          <span class="q-chip pozor" data-p="stavChip">
+            <i class="tecka" data-p="tecka"></i><span data-p="stav">Recording</span>
+          </span>
+          <div class="hero" data-p="cas">00:12</div>
+        </div>
+
+        <!-- Neurcity pruh. Dve drahy, ne jedna: jedna draha vypada jako
+             urcity ukazatel, ktery se zasekl (knihovna.css, oddil PRUH). -->
+        <div class="q-pruh neurcity mt2" data-p="pruh"><i class="dil"></i><i class="dil2"></i></div>
+
+        <div class="wave mt3" data-p="vlna">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i>
+        </div>
+
+        <div class="txt muted center slova mt3" data-p="slova">add lead scoring to the pipeline by industry and company size</div>
+
+        <div class="cekam mt3" data-p="cekam" hidden>
+          <span class="q-kostra text" style="width: 82%"></span>
+          <span class="q-kostra text" style="width: 54%"></span>
+        </div>
+
+        <!-- Znacka uvnitr medailonu jsou tri pecky, ne logo, a lem
+             k nemu patri taky. Poradi znacek i jejich jmena jsou opsana
+             z listy, aby se ty dve podoby nemohly rozejit. .zar, tedy
+             zare pod kotoucem, se sem nebere: patri listu prosvitit
+             zespodu a na plose obrazovky nema pod cim svitit. -->
+        <div class="mid push">
+          <button class="medallion static nahrava" aria-label="Recording a note">
+            <i class="lem"></i>
+            <i class="ring"></i>
+            <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>
+          </button>
+        </div>
+
+        <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>
+
+        <div class="center mt3" data-p="zpatky" hidden>
+          <button class="q-btn obrys" data-back>Back</button>
+        </div>
+      </div>
+
+      <!-- BOKY: dnesni soucet, posledni zapisy a napoveda syntaxe.
+           Obsah pise 30-zapis.js pri kazdem kresleni, proto projdou
+           sestavenim jako psane sloty a v ostre appce zacinaji prazdne.
+           Mezera nad prvni drahou boku je tata jako mezi ostatnimi bloky
+           plochy, proto mt3. -->
+      <div class="deska-bok mt3" data-p="zapisDnes">
+        <span class="lbl">TODAY · CAPTURED</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Captured</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Waiting in Inbox</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Filed</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisPosledni">
+        <span class="lbl">LAST · NOTES</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">add lead scoring to the pipeline</span><span class="v muted">2 h ago</span></div>
+          <div class="row"><span class="k">Get back to them on Friday</span><span class="v muted">4 h ago</span></div>
+          <div class="row"><span class="k">Photos from the site</span><span class="v muted">yesterday</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisSyntax">
+        <span class="lbl">SYNTAX · QUICK NOTE</span>
+        <div class="pod mt1">Name a client or a job in the text and the note
+          files itself. Anything else waits in Inbox.</div>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Draft for Client A</span><span class="v muted">files itself</span></div>
+          <div class="row"><span class="k">Buy a new SSD</span><span class="v muted">waits in Inbox</span></div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL HLEDANI. Obsah presunuty z 12-hledani.html, beze zmen
+           v blocich. Znacka data-skupina sedi na karte, ne na nadpisu. -->
+      <div data-panel="hledani" hidden>
+
+      <!-- CELO JAKO JEDEN KUS. Pole a nalezy pod nim jsou jeden
+           souvisly sloupec cteni. -->
+      <div class="celo-tok">
+        <div class="q-naseptavac mt3">
+          <div class="q-pole s-ikonou">
+            <i class="ikona">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"/>
+                <path d="M15.5 15.5L20 20"/>
+              </svg>
+            </i>
+            <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
+                   placeholder="Search" aria-label="Search"
+                   inputmode="search" enterkeyhint="search"
+                   autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <!-- Prikazy, tedy co se da udelat. Radky sem opisuje modul z desky
+               Actions, i s tim, jak vypada ztlumeny ukon. -->
+          <div class="nalezy" data-p="prikazy" hidden></div>
+        </div>
+
+        <div data-p="nalezy">
+
+          <div class="q-karta mt3" data-skupina="Jobs">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Jobs</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
+                <span class="telo">
+                  <span>001 Client A</span>
+                  <span class="druhy">Job 001, build</span>
+                </span>
+                <span class="akce tab">60 000</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="q-karta mt3" data-skupina="Clients">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Clients</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
+                <span class="telo">
+                  <span>Client A</span>
+                  <span class="druhy">1 job</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="q-karta mt3" data-skupina="Capture">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Capture</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="hromadka" data-id="w4">
+                <span class="telo">
+                  <span>Pipeline scope</span>
+                  <span class="druhy">from a call, 7 days ago</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOK: kolik toho je po druzich a kudy se k tomu skoci, a pod tim
+           veta o tom, co se prohledava. Oboji kresli modul, protoze oboji
+           zavisi na dotazu. -->
+      <!-- BOK. Tri bloky, tedy tri sloupce vedle CELA na 1920
+           (docs/20-upgrade.md, rozhodnuti 1): kolik nalezu je v ktere
+           skupine, kolik je ceho v datech vubec, a kde se hleda.
+           Prostredni odpovida na otazku, kterou prazdny vypis neumi:
+           nenaslo se nic proto, ze tam nic neni, nebo proto, ze se
+           hleda spatne? -->
+      <div class="deska-bok mt3" data-p="rozcestnik">
+        <span class="lbl">Groups</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Jobs">
+            <span class="telo"><span>Jobs</span></span>
+            <span class="akce tab">1</span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Clients">
+            <span class="telo"><span>Clients</span></span>
+            <span class="akce tab">1</span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Capture">
+            <span class="telo"><span>Capture</span></span>
+            <span class="akce tab">1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">In the data</span>
+        <div class="list tight mt1" data-p="hledaniKorpus">
+          <div class="row"><span class="k">Jobs</span><span class="v tab">6</span></div>
+          <div class="row"><span class="k">Clients</span><span class="v tab">5</span></div>
+          <div class="row"><span class="k">Notes</span><span class="v tab">4</span></div>
+          <div class="row"><span class="k">Proposals</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">Where it looks</span>
+        <div class="pod mt1">Jobs, clients, notes, decisions and proposals.</div>
+      </div>
+
       </div>
 
     </div>

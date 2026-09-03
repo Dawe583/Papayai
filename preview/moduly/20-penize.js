@@ -595,6 +595,34 @@ window.Etalon = window.Etalon || {};
      Táž věta jako u filtru osob v Jobs (10-cas.js). */
   var obdobi = 'mesic';
 
+  /* ZALOZKA DETAILU, VLNA 1 planu slouceni. Spodni boky desky jsou
+     dve polohy: platby (klienti, k fakturaci, posledni, lhuty, vsechny
+     faktury) a cashflow (cf bloky z 44-cashflow.html). Horni bloky stoji
+     porad. Stav drzi modul, ne data: je to pohled na tataz cisla, ne
+     jejich zmena, takze se nema co ukladat a po zavreni appky se vrati
+     platby. Tataz veta jako u prepinace obdobi vyse. */
+  var zalozka = 'platby';
+
+  /** Viditelnost spodnich boku podle zalozky. Volá se az po vsech
+      kreslicich funkcich: ty si prazdne boky schovaji samy a zalozka
+      uz jen pridava skryti, nikdy nic neodkryva, co obsah nema. */
+  function kresliZalozku(el) {
+    var vse = el.querySelectorAll('[data-akce="zalozka"]');
+    [].forEach.call(vse, function (b) {
+      var on = b.dataset.zalozka === zalozka;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var platby = zalozka === 'platby';
+    ['bokKlienti', 'bokKfakturaci', 'bokPosledni', 'bokLhuty', 'bokVsePlatby'].forEach(function (k) {
+      var x = q(el, k);
+      if (x && !platby) x.hidden = true;
+    });
+    ['cfBokOpakujici', 'cfBokPredplatne', 'cfBokOverdue', 'cfBokZalohy', 'cfBokDph'].forEach(function (k) {
+      var x = q(el, k);
+      if (x) x.hidden = platby;
+    });
+  }
+
   function kresliObdobi(el) {
     var vse = el.querySelectorAll('[data-akce="obdobi"]');
     [].forEach.call(vse, function (b) {
@@ -766,7 +794,10 @@ window.Etalon = window.Etalon || {};
   function kresliDan(el, p) {
     var o = D.odtok();
     var n = D.db.nastaveni;
-    var pausalni = n.danovyRezim === 'pausalni';
+    // Popisek se ptá vypoctu, ne prepinace. Danovy rezim se po zavedeni
+    // TAX uz neprepina a Flat tax patri jen tomu, komu se pausal fakt
+    // pocita. Zadna zmena cisel, jen slova.
+    var pausalni = D.danPausal();
 
     var jePrijem = p.zaplaceno > 0;
     var dilDan = jePrijem ? Math.min(1, o.dan / p.zaplaceno) : 0;
@@ -944,6 +975,9 @@ window.Etalon = window.Etalon || {};
         tlačítku by se ztratil s ním. Je to táž věta jako u filtru osob
         v Jobs (10-cas.js). */
     sestav: function (el) {
+      // Cashflow je cast Cash (vlna 1): jeho akce se navazuji tady,
+      // protoze sloty cf bydli na teto desce.
+      window.Etalon.obrazovky.cashflow.sestav(el);
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
@@ -955,6 +989,16 @@ window.Etalon = window.Etalon || {};
           Z.cvak('kov');
           var a = A();
           if (a) a.prekresli();
+          return;
+        }
+        // Zalozka detailu, vlna 1. Tuknuti na uz vybranou polohu nic
+        // nedela, stejna veta jako u obdobi.
+        if (akce === 'zalozka') {
+          if (b.dataset.zalozka === zalozka) return;
+          zalozka = b.dataset.zalozka;
+          Z.cvak('kov');
+          var c = A();
+          if (c) c.prekresli();
           return;
         }
         // Výdaje a ruční faktura, vlna 6. Všechny čtyři akce se navazují
@@ -1036,6 +1080,12 @@ window.Etalon = window.Etalon || {};
       // Úplný seznam faktur až za výtahy nahoře: ty odpovídají na "jak
       // na tom jsem", tenhle bok na "co v datech doopravdy leží".
       kresliVsePlatby(el);
+      // Cashflow je cast Cash (vlna 1): cf sloty bydli na teto desce
+      // a kresli je O.cashflow, ktery zustava. Danovy blok kresliDan
+      // se nekresli jinak, dane resi vlna 4.
+      window.Etalon.obrazovky.cashflow.kresli(el);
+      // Zalozka az po vsech kreslicich: jen pridava skryti.
+      kresliZalozku(el);
       // Řada dvanácti měsíců zůstává i nad prázdnou appkou: dvanáct stop
       // říká, že se měří rok a je zatím prázdný, kdežto schovaná řada by
       // tvrdila, že se rok neměří vůbec.
@@ -1285,7 +1335,9 @@ window.Etalon = window.Etalon || {};
     // paušál z péče. Je to kontext roku, ne druhé hlavní číslo.
     var n = D.db.nastaveni;
     var od = D.odtok();
-    var pausalni = n.danovyRezim === 'pausalni';
+    // Popisek se ptá vypoctu, ne prepinace, viz kresliDan vyse.
+    // Flat tax jen kdyz se pausal fakt pocita, jinak zaloha.
+    var pausalni = D.danPausal();
     var mesicne = D.pausalniPrijem();
     sloz(q(el, 'danPausal'),
       radekSeznamu(pausalni ? 'Flat tax' : 'Tax reserve', kc(od.dan)) +

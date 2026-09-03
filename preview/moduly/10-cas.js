@@ -370,17 +370,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.zakazky = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
-        // Řádek katalogu odchází na Novou zakázku přes data-go, tedy
-        // obsluhou v app.js. Tenhle posluchač sedí na obrazovce, takže
-        // běží dřív než ona, a jen si po cestě zapamatuje typ.
-        var kat = e.target.closest('[data-go="nova"][data-typ]');
-        if (kat) { novyTyp = kat.dataset.typ || null; return; }
+        var zal = e.target.closest('[data-akce="zalozka"]');
+        if (zal) {
+          if (zalozkaJobs !== zal.dataset.id) {
+            zalozkaJobs = zal.dataset.id;
+            Z.cvak('kov');
+            projev();
+          }
+          return;
+        }
+        // Řádek katalogu i tlačítko New job. data-go="nova" by vedlo na
+        // pohled, který po sloučení není: formulář je zasuvka nahoře.
+        // Otevře se tady, protože posluchač na obrazovce běží dřív než
+        // rám v app.js, a typ z katalogu ji přednastaví.
+        var nova = e.target.closest('[data-go="nova"]');
+        if (nova) {
+          novyTyp = nova.dataset.typ || null;
+          otevriFormular(el, false);
+          Z.cvak('kov');
+          e.preventDefault();
+          e.stopPropagation();
+          projev();
+          return;
+        }
         var b = e.target.closest('[data-akce="kdo"]');
         if (!b) return;
         D.nastavFiltr('zakazky', b.dataset.kdo);
         Z.cvak('kov');
         projev();
       });
+      // Formulář v zasuvce a rozdělovník v záložce Team. Oba kreslí do
+      // téhle obrazovky, tak se jim předají jejich kořeny: O.nova píše
+      // formulář, O.board patří 70-board.js a ten se nemění, jen se volá.
+      var form = el.querySelector('[data-p="novaForm"]');
+      if (form && O.nova && O.nova.sestav) O.nova.sestav(form);
+      if (O.board && O.board.sestav) O.board.sestav(el);
     },
 
     kresli: function (el) {
@@ -391,6 +415,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var zive = D.podleFiltru('zakazky', vseZive);
       var pece = D.podleFiltru('zakazky', vsePece);
       var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
+      kresliZalozku(el);
       // Jednotka Kč stojí ve značkách jako .unit vedle hlavního čísla,
       // takže se do odometru píše jen číslo. Dřív se posílalo dohromady
       // a válce odometru se točily i na písmenech.
@@ -424,6 +449,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                      ' data-go="zakazka" data-id="' + esc(z.id) + '"')
         };
       }));
+
+      // Formulář v zasuvce a rozdělovník v záložce Team. O.nova čte
+      // předlohu i typ z katalogu, O.board patří 70-board.js a volá se
+      // jeho kreslení. Obojí je za stráží: když se soubor nenačte,
+      // seznam nad tím pořád stojí.
+      var form = p(el, 'novaForm');
+      if (form && O.nova && O.nova.kresli) O.nova.kresli(form);
+      if (O.board && O.board.kresli) O.board.kresli(el);
+      if (chteFormular) {
+        chteFormular = false;
+        otevriFormular(el, true);
+      }
     }
   };
 
@@ -689,8 +726,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var z = zakazkaVDetailu();
     if (!z) return;
     predloha = predlohaZe(z);
+    // Formulář je zasuvka v Jobs, ne obrazovka. Jde se na seznam
+    // a zasuvka se otevře s příchodem. projev() za tím drží případ,
+    // kdy se na Jobs už stojí: jdi() na stejný pohled nic nedělá
+    // a příznak by se bez něj nikdy nespotřeboval.
+    chteFormular = true;
     Z.cvak('kov');
-    A().jdi('nova');
+    A().jdi('zakazky');
+    projev();
   }
 
   /** Předvyplněný formulář pro cizí moduly.
@@ -722,7 +765,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kdo: (pole.kdo === undefined || pole.kdo === null) ? null : pole.kdo
     };
     var a = A();
-    if (a) a.jdi('nova');
+    // Formulář je zasuvka v Jobs. Jde se na seznam a zasuvka se otevře
+    // s příchodem, viz opakujZakazku výš.
+    if (a) { chteFormular = true; a.jdi('zakazky'); a.prekresli(); }
+  };
+
+  /* PLOCHA NOVA. Cesty z cizích souborů (povel Repeat, úkon New job,
+     scénář) volají jdi('nova') a ty patří jiným vlnám. Pohled nova po
+     sloučení není, tak se tu chytí dřív, než rám dojde domů: jde se na
+     seznam a zasuvka se otevře s příchodem. Plocha má přednost jen tam,
+     kde pohled není, takže nic živého se tím nepřepisuje. */
+  window.Etalon.plochy = window.Etalon.plochy || {};
+  window.Etalon.plochy['nova'] = function () {
+    chteFormular = true;
+    var a = A();
+    if (a) { a.jdi('zakazky'); a.prekresli(); }
   };
 
   // ============================================================
@@ -1068,9 +1125,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Věta ke každému typu práce, tedy katalog toho, co umíme, slovy.
       SLOVNÍK JE ČÍSELNÍK JAKO TYPY, tak stojí vedle nich a ne ve
-      fragmentu: fragment 06 nese jedinou větu, tu k výchozímu typu, a sám
-      se nepřepisuje, takže dokud věty bydlely jen tam, ukazoval formulář
-      po přepnutí typu pořád větu k Automatizaci.
+      fragmentu: zasuvka v Jobs nese jedinou větu, tu k výchozímu typu,
+      a sama se nepřepisuje, takže dokud věty bydlely jen v ní, ukazoval
+      formulář po přepnutí typu pořád větu k Automatizaci.
       Tytéž věty vypisuje katalog na Jobs (screens/04-zakazky.html); tam
       jsou napsané ve značkách, protože je to obsah obrazovky, kdežto
       tady je to hodnota k jednomu klíči.
@@ -1141,7 +1198,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var id = 'k' + Date.now().toString(36);
       d.klienti.push({
         id: id, jmeno: jmeno.trim(), ico: '', kontakt: '', odkud: 'ručně',
-        mesto: '', poznamka: '', prvni: D.den(D.dnes())
+        mesto: '', poznamka: '', prvni: D.den(D.dnes()), segment: ''
       });
       return id;
     });
@@ -1157,12 +1214,60 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nedal odlišit od nedotčeného formuláře a zakázka by spadla zpátky
       na mě. */
   var novaKdo = null;
-  /* Typ, na který se ťuklo v katalogu na Jobs, než se odešlo na Novou
-     zakázku. Modulová proměnná vedle novaKdo a ze stejného důvodu: je to
-     stav jednoho přechodu mezi obrazovkami, ne vlastnost zakázky.
-     Bez ní otevře ťuk na řádek katalogu formulář s výchozím typem, ne
-     s tím, na který se ťuklo, a data-typ v katalogu by nikdo nečetl. */
+  /* Typ, na který se ťuklo v katalogu na Jobs, než se otevřela zasuvka.
+     Modulová proměnná vedle novaKdo a ze stejného důvodu: je to
+     stav jednoho přechodu mezi seznamem a zasuvkou, ne vlastnost
+     zakázky. Bez ní otevře ťuk na řádek katalogu zasuvku s výchozím
+     typem, ne s tím, na který se ťuklo, a data-typ v katalogu by
+     nikdo nečetl. */
   var novyTyp = null;
+
+  /* Záložka Jobs a Team. Poloha ruky nad seznamem, ne vlastnost dat,
+     tak žije v paměti modulu a po zavření appky se vrací na seznam.
+     Do db by to přibylo jako pole, které nemá co dělat v záloze. */
+  var zalozkaJobs = 'seznam';
+
+  /* Zásuvka se má otevřít s příchodem. Nastavují ho cesty, které dřív
+     vedly na vlastní obrazovku formuláře: Repeat, Start the job
+     a povely přes plochu nova. Spotřebuje se jednou v kresli, aby
+     ruční zavření zůstalo zavřené. */
+  var chteFormular = false;
+
+  /** Otevře zásuvku nové zakázky. Se zaostřením pro cesty, které dřív
+      vedly na vlastní obrazovku: Repeat, Start the job, povely. Ruční
+      otevření úchopem kurzor nechápe, ten už na zásuvku kouká. */
+  function otevriFormular(el, seZaostrenim) {
+    var z = el.querySelector('[data-p="novaZasuvka"]');
+    if (!z) return;
+    z.classList.add('ven');
+    if (!seZaostrenim) return;
+    var pole = z.querySelector('[data-pole="klient"]');
+    if (pole) { try { pole.focus(); } catch (chyba) {} }
+  }
+
+  /** Poloha záložky do značek a bloky na ni. Schovává se po jednom
+      bloku, ne obal: mřížka desky v preview/app.css pozná jen přímé
+      potomky plochy a obal by jí vzal všechny boky. Přepnutí nesmaže
+      tlačítko, které se právě stisklo, tak se poloha nepíše zápisem,
+      jen třídou a jezdcem. */
+  function kresliZalozku(el) {
+    var host = el.querySelector('[data-rada="zalozka"]');
+    if (host) {
+      var segy = host.querySelectorAll('[data-akce="zalozka"]');
+      var kde = 0;
+      [].forEach.call(segy, function (b, i) {
+        var on = b.dataset.id === zalozkaJobs;
+        if (on) kde = i;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      host.style.setProperty('--segu', String(segy.length || 2));
+      host.style.setProperty('--seg', String(kde));
+    }
+    el.querySelectorAll('[data-tab]').forEach(function (t) {
+      t.hidden = t.dataset.tab !== zalozkaJobs;
+    });
+  }
 
   function zalozZakazku(el) {
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }

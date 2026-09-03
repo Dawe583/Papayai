@@ -371,9 +371,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Fronty do BOKU nabídky. Odznak v rohu značky nese číslo, tady stojí
-      jménem: kolik čeká, se z dvanácti značek přečte jedině tak, že se
+      jménem: kolik čeká, se ze třinácti značek přečte jedině tak, že se
       projdou všechny. Prázdné fronty se nevypisují, prázdno se řekne
-      větou; nula u každého modulu je dvanáct nul a žádná zpráva. */
+      větou; nula u každého modulu je třináct nul a žádná zpráva. */
   function kodFront() {
     var radky = zapnuteModuly().map(function (m) {
       var n = ceka(m.kam);
@@ -400,7 +400,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join(''));
 
     // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
-    // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má
+    // plnou jmen stál nadpis, který říká totéž, a třináct modulů má
     // na řádek navíc těsno.
     ukaz(el, 'hlavicka', edit);
     // Prázdno a nápověda sedí ve stejném řádku pod hlavičkou a nikdy
@@ -779,12 +779,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
   // pro toho, kdo si zatím nic nebere.
   //
-  // Limit DPH má pole v šuplíku Sazby. Mění se se zákonem, jenže změna
-  // osiva se existujících instalací nedotkne a migrace neumí odlišit
-  // zastaralou hodnotu od vědomé volby. Opravit to tedy musí člověk,
-  // a právě proto má mít po ruce pole, ne chirurgii JSONu přes export
-  // v Data: návod (bod 5) káže limit jednou za rok zkontrolovat proti
-  // zákonu.
+  // Dan a limit DPH tu meze nemaji. Oboji stoji v tabulce TAX v data.js
+  // a v UI po nich nezbylo ani pole, viz kresliPenize.
   //
   // Vedle limitu stávalo pole Týdenní strop, tedy kolik hodin týdně
   // je ještě únosné. Odešlo s evidencí hodin a s ním i hodnota
@@ -794,10 +790,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // hlídaly číslo, které nikam nešlo. Z dat ji maže migrace 11.
   var POLE = {
     zustatek: { min: 0, max: 1000000000 },
-    osobniOdber: { min: 0, max: 1000000 },
-    pausalniDan: { min: 0, max: 200000 },
-    rezerva: { min: 0, max: 90 },
-    limitDPH: { min: 1, max: 100000000 }
+    osobniOdber: { min: 0, max: 1000000 }
   };
 
   function odmitni(el, pole) {
@@ -965,25 +958,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? 'Price list, web from ' + D.cislo(cenik.Web) + ' Kč'
       : (vyplneno ? 'Price list, ' + D.kusy(vyplneno, 'price')
                   : 'Price list, empty'));
-  }
-
-  /** Daňový režim. Dvě polohy, protože paušální daň a zálohy jsou dvě
-      různé věci: pevná částka měsíčně proti procentu z příjmu. Vidět
-      je vždycky jen ta jedna, dohromady by z odtoku vyšel nesmysl. */
-  /** Daňový režim. Je to volba jednoho ze dvou, ne přepínač: paušální
-      daň je pevná částka měsíčně, zálohy jsou procento z příjmu, a
-      dohromady nedávají smysl. Do 20. srpna to byla jedna páčka, která
-      tvrdila, že se dá vypnout, ačkoliv vypnutá páčka žádný třetí režim
-      neznamenala; od téhle chvíle jsou to dvě kolečka (MUI Radio).
-
-      Ťuknutí na už vybrané kolečko nic nemění a nic nehlásí. Volba, která
-      už platí, není chyba, jen se nemá co stát. */
-  function prehodRezim(b) {
-    var chce = b && b.dataset.rezim === 'zalohy' ? 'zalohy' : 'pausalni';
-    if (D.db.nastaveni.danovyRezim === chce) return;
-    D.nastav('danovyRezim', chce);
-    Z.cvak('kov');
-    projev();
   }
 
   // ============================================================
@@ -1253,7 +1227,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Peníze a odtok. Nula v zůstatku není částka, je to nedodělaná věc,
       tak se pole nechá prázdné a řádek pod ním ztmavne. Vyplněný zůstatek
-      říká jen to, jak je starý: číslo z března je v srpnu k ničemu. */
+      říká jen to, jak je starý: číslo z března je v srpnu k ničemu.
+      Dan se nekresli ani nezapisuje, pocita ji odtok() z tabulky TAX. */
   function kresliPenize(el, n) {
     doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
     // Datum drží dvě pole: drážka česky, nativní kalendář ve svém
@@ -1261,8 +1236,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     doPole(el, 'zustatekKdy', psanyDen(n.zustatekKdy));
     doPole(el, 'zustatekKdyKalendar', n.zustatekKdy || '');
     doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
-    doPole(el, 'pausalniDan', D.cislo(n.pausalniDan));
-    doPole(el, 'rezerva', D.cislo(n.rezerva));
 
     var pod = p(el, 'zustatekPod');
     if (pod) {
@@ -1275,15 +1248,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pod.classList.toggle('dim', !chybi);
       pod.hidden = !chybi && !n.zustatekKdy;
     }
-
-    var pausalni = n.danovyRezim === 'pausalni';
-    el.querySelectorAll('[data-akce="rezim"]').forEach(function (b) {
-      var je = (b.dataset.rezim === 'zalohy') !== pausalni;
-      b.setAttribute('aria-checked', je ? 'true' : 'false');
-    });
-    pis(el, 'rezimPopis', pausalni ? 'fixed amount per month' : 'prepayments, a share of income');
-    ukaz(el, 'radekPausal', pausalni);
-    ukaz(el, 'radekRezerva', !pausalni);
 
     // Co z těch čísel vyleze. Odtok je jediné, co runway ukrajuje,
     // tak má stát tam, kde se nastavuje, ne jen na Runway. Do 21. srpna
@@ -1370,8 +1334,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
 
-    doPole(el, 'limitDPH', D.cislo(n.limitDPH));
-
     kresliPenize(el, n);
     kresliCenik(el, n);
     // Přístroj je šest páček, které se nastaví jednou. Na desce zůstane
@@ -1401,9 +1363,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'dataPopis', 'Data and backup, ' +
       (pocet ? D.kusy(pocet, 'job') : 'empty'));
     kresliData(el);
-
-    var a = A();
-    pis(el, 'rejstrikPod', a ? D.kusy(a.pocetObrazovek(), 'screen') : '');
 
     // Stav připojení k GitHubu. Účet se vypisuje, token nikdy, ani
     // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
@@ -1443,7 +1402,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'packa') { prehodPacku(b); return; }
-        if (akce === 'rezim') { prehodRezim(b); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'lauTest') { lauTest(el); return; }

@@ -44,7 +44,7 @@ const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const { KOREN, DATA, SOUBORY, nacti, uloz, den, posun, zDne, denZUtc } = require('./spolecne');
+const { KOREN, DATA, SOUBORY, nacti, uloz, zDne, denZUtc } = require('./spolecne');
 const { klient } = require('./github');
 const {
   sber, nedele, STROP_LIDI, STROP_PR, STROP_ISSUES, STROP_SLOUCENYCH, RADKU_STROP,
@@ -331,7 +331,15 @@ function clovekNavic(navrh, i) {
 
 async function main() {
   const dnes = new Date();
-  const d = (dnu) => den(posun(dnes, dnu));
+  /* Den o tolik dní dál, v UTC. Vzorek posílá časy commitů jako ISO
+     z toISOString() (tym/vzorek/odpovedi.js, cas) a sběr z nich den
+     řeže přes denZApi, tedy v UTC. Do 2:00 ráno se lokální den a den
+     v UTC liší o jeden (1:20 v Praze je ještě 23:20 včera v UTC)
+     a zkouška, která by počítala dny lokálně, by mezi půlnocí
+     a druhou ráno hlásila šest špatných dnů, ačkoliv sběr počítá
+     správně. Proto se tady počítá den z UTC, stejně jako ho vidí sběr:
+     denZUtc(dnes.getTime() + dnu * 86400000). */
+  const d = (dnu) => denZUtc(dnes.getTime() + dnu * 86400000);
 
   // Kořenový tym.json se během zkoušky nesmí ani vytvořit, ani změnit.
   // Zapisuje se do tym/data přes TYM_CIL a tohle je důkaz, že se to
@@ -349,7 +357,7 @@ async function main() {
   uloz(NAVRH_POCTIVY, navrh);
 
   overit('verze je 1, tedy ta, kterou appka umí', navrh.verze === 1, String(navrh.verze));
-  overit('vzniklo je dnešek', navrh.vzniklo === den(dnes), navrh.vzniklo);
+  overit('vzniklo je dnešek', navrh.vzniklo === d(0), navrh.vzniklo);
   overit('okno začíná nedělí, ať jsou týdny celé',
     navrh.od === nedele(navrh.od), navrh.od);
   overit('okno je delší než zadaných 30 dní právě o posun na neděli',

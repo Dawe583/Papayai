@@ -401,7 +401,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var id = noveId('k');
       d.klienti.push({
         id: id, jmeno: jmeno, ico: '', kontakt: '', odkud: odkud || 'ručně',
-        mesto: '', poznamka: '', prvni: D.den(D.dnes())
+        mesto: '', poznamka: '', prvni: D.den(D.dnes()), segment: ''
       });
       return id;
     });
@@ -431,8 +431,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Posun stavu nabídky. Datum se dopisuje sem, ne do obrazovky: hlídání
-      ticha stojí na tom, kdy nabídka odešla, a to se nesmí dát obejít. */
-  function posunNabidku(id, stav, duvod) {
+      ticha stojí na tom, kdy nabídka odešla, a to se nesmí dát obejít.
+      Duvod prohry je ciselnik ZTRATA_DUVODY (ERPNext opportunity_lost_reason),
+      konkurent je text z pole competitor. Starsi zaznamy obe pole nemusi
+      mit, tak se ctou obrannne a prazdno znamena neuvedeno. */
+  function posunNabidku(id, stav, duvod, konkurent) {
     D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n.id !== id) return;
@@ -441,9 +444,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           n.odeslano = D.den(D.dnes());
           n.odpoved = null;
           n.duvod = '';
+          n.konkurent = '';
         }
         if (stav === 'přijatá' || stav === 'odmítnutá') n.odpoved = D.den(D.dnes());
-        if (stav === 'odmítnutá') n.duvod = duvod || '';
+        if (stav === 'odmítnutá') {
+          n.duvod = cistiDuvod(duvod);
+          n.konkurent = String(konkurent || '').slice(0, 80);
+        }
       });
     });
   }
@@ -791,6 +798,48 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // frontě na server.
   var rozbalena = null;
 
+  /* Filtr segmentu nad kartotékou. Segment je ERPNext market_segment:
+     pole na kartě klienta, datová vrstva ho zatím nenese, tak se čte
+     obranně a prázdno znamená bez segmentu. Poloha je v paměti modulu
+     jako rozbalená karta: způsob, jakým se na seznam koukám, ne stav
+     přístroje. Výběr, který nic nefiltruje, je šum a nekreslí se. */
+  var segFiltr = 'all';
+
+  function segmentyKaret(karty) {
+    var out = [];
+    karty.forEach(function (x) {
+      var s = String((x.k && x.k.segment) || '').trim();
+      if (s && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.sort();
+  }
+
+  function kresliSegment(el, segmenty) {
+    var host = p(el, 'clSegment');
+    if (!host) return;
+    var volby = segmenty.length ? ['all'].concat(segmenty) : [];
+    var kod = volby.length
+      ? '<i class="jezdec" aria-hidden="true"></i>' + volby.map(function (s) {
+          return '<button class="seg" type="button" data-akce="segment" data-id="' +
+            esc(s) + '">' + esc(s === 'all' ? 'All segments' : s) + '</button>';
+        }).join('')
+      : '';
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
+    var kde = 0;
+    var tl = host.querySelectorAll('[data-akce="segment"]');
+    [].forEach.call(tl, function (b, i) {
+      var on = b.dataset.id === segFiltr;
+      if (on) kde = i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    host.style.setProperty('--segu', String(tl.length || 1));
+    host.style.setProperty('--seg', String(kde));
+  }
+
   /** Tělo rozbalené karty, .q-karta-telo z knihovny. Pořadí je přenesené
       z bývalého Detailu klienta: dvě čísla, jak platí, další krok, zakázky,
       časová osa a kontakt s tlačítkem. Tři třídy růstu, které tělo na
@@ -855,9 +904,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function karta(x, pece) {
     var k = x.k;
     var kde = k.mesto ? ', ' + k.mesto : '';
+    var seg = String(k.segment || '').trim();
     var pausal = radekPece(k, pece);
     var otevrena = k.id === rozbalena;
-    var puvod = esc(velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') + kde);
+    var puvod = esc(velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') + kde +
+      (seg ? ' · ' + seg : ''));
     return '<div class="q-karta karta' + (pausal ? ' pece' : '') +
       (otevrena ? ' otevrena' : '') +
       '" data-akce="rozbal" data-id="' + esc(k.id) + '"' +
@@ -1100,6 +1151,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce === 'smazKlienta') { smazKlienta(b.dataset.id); return; }
+        if (akce === 'segment') {
+          segFiltr = b.dataset.id || 'all';
+          Z.cvak('kov');
+          projev();
+          return;
+        }
         if (akce !== 'rozbal') return;
         // Uvnitř rozbalené karty stojí řádky zakázek. Ty obsluhuje rám
         // appky, ne tenhle modul, takže na nich closest žádné bližší
@@ -1116,22 +1173,44 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var karty = poradiKaret();
       var pece = pecePodleKlienta();
-      pisCislo(el, 'pocet', String(karty.length));
+      var segmenty = segmentyKaret(karty);
+      // Zbyly segment prestal existovat (karta smazana): filtr se vrati
+      // na vsechno, jinak by seznam zustal prazdny bez duvodu.
+      if (segFiltr !== 'all' && segmenty.indexOf(segFiltr) < 0) segFiltr = 'all';
+      kresliSegment(el, segmenty);
+      var vidim = segFiltr === 'all' ? karty : karty.filter(function (x) {
+        return String((x.k && x.k.segment) || '').trim() === segFiltr;
+      });
+      pisCislo(el, 'pocet', String(vidim.length));
       // Kartotéka se řadí podle chladu, takže se pořadí mění samo od sebe,
       // jak dny běží. Karta proto na nové místo dojede, nepřeskočí: je to
       // krabice s kartami, a v té se karta přendá rukou.
-      seznam(p(el, 'seznam'), karty.map(function (x) {
+      seznam(p(el, 'seznam'), vidim.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id]) };
       }), prazdno(
-        'No clients yet',
-        'A card appears with the first job. You can add one here too.',
+        segFiltr === 'all' ? 'No clients yet' : 'No card in this segment',
+        segFiltr === 'all'
+          ? 'A card appears with the first job. You can add one here too.'
+          : 'Nobody carries this segment yet.',
         'klienti', ASCII_SCHODY));
 
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
       slozeni(p(el, 'clPece'), bokPece());
-      slozeni(p(el, 'clSoucty'), bokSoucty(karty));
+      // Donut segmentu za souctem ve vlastnim hostiteli. Obrazovka
+      // klientu zustava nedotcena, zadny novy slot.
+      var soucty = p(el, 'clSoucty');
+      if (soucty) {
+        var skod = bokSoucty(karty) +
+          '<div class="donut" data-segdonut="1" role="img"' +
+          ' aria-label="Clients by segment"></div>';
+        if (soucty.dataset.slozeno !== skod) {
+          soucty.innerHTML = skod;
+          soucty.dataset.slozeno = skod;
+        }
+      }
+      kresliSegmentDonut(el, karty);
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
@@ -1337,16 +1416,83 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pokracuje = cela.length > 26 ||
       String(k.poznamka || '').indexOf('\n') >= 0;
     var poznamka = cela.slice(0, 26);
+    var seg = String(k.segment || '').trim();
     return radek('Note', poznamka
         ? '<span class="muted">' + esc(poznamka) +
           (pokracuje ? '\u2026' : '') + '</span>'
         : '<span class="muted">No note yet</span>') +
+      radek('Segment', seg
+        ? '<span class="tab">' + esc(seg) + '</span>'
+        : '<span class="muted">not set</span>') +
       radek('Client since', k.prvni
         ? '<span class="tab">' + esc(D.datumKratce(k.prvni)) + '</span>'
         : '<span class="muted">unknown</span>') +
       radek('City', k.mesto
         ? '<span class="tab">' + esc(kratce(k.mesto)) + '</span>'
         : '<span class="muted">not set</span>');
+  }
+
+  // ============================================================
+  // KONTAKTY V DETAILU, vlna 2 plánu sloučení
+  //
+  // Obrazovka 46-klient je pohlcena detailem: osoby, SLA, hodnocení,
+  // GDPR a historie stojí tady jako oddíly, ne jako vlastní pohled.
+  // Pomocné funkce kp* zůstávají všechny, renderer O.kontakty a alias
+  // klient-plus jsou pryč. Prázdno má každý oddíl svoje: karta bez
+  // osob není chyba, jen začátek. Přeplnění nese historie: nad deset
+  // řádků se zbytek sečte do archivu, ne na kartu. Rozdělaný je stav
+  // bez hodnocení a bez SLA: řádek to řekne, místo aby lhal číslem.
+  // ============================================================
+
+  /** Kontaktní osoby klienta. Jméno a role vlevo, mail nebo telefon
+      vpravo. Seznam se nekrátí, osob je na kartě tolik, kolik jich
+      telefon zvedá. */
+  function radkyOsob(id) {
+    var osoby = kpKontakty(id);
+    if (!osoby.length) {
+      return radek('<span class="muted">No contact persons yet</span>', '');
+    }
+    return osoby.map(function (o) {
+      var leva = esc(o.jmeno) +
+        (o.role ? ' <span class="muted">' + esc(o.role) + '</span>' : '');
+      var prava = esc(o.mail || o.tel || '');
+      return radek(leva, prava ? '<span class="tab">' + prava + '</span>' : '');
+    }).join('');
+  }
+
+  /** Dohody na jednom místě: SLA, hodnocení a GDPR. Hodnocení 0
+      znamená nehodnoceno, ne nejhorší: hvězdičky bez hodnocení by
+      lhaly o klientovi, který je zatím nový. */
+  function radkySmluv(k) {
+    var sla = String(k.sla || '').trim();
+    var hod = Math.round(Number(k.hodnoceni)) || 0;
+    return radek('SLA', sla
+        ? '<span class="tab">' + esc(sla) + '</span>'
+        : '<span class="muted">No SLA</span>') +
+      radek('Rating', hod > 0
+        ? '<span class="tab">' + hod + ' of 5</span>'
+        : '<span class="muted">Not rated</span>') +
+      radek('GDPR', k.gdpr
+        ? '<span class="tab">Consent on file</span>'
+        : '<span class="muted">No consent</span>');
+  }
+
+  /** Historie všeho na jednom místě, od nejnovějšího. Nad deset řádků
+      se zbytek nesečte do výpisu, jen se řekne, kolik ho je: karta
+      zůstane kartou, ne výpisem. */
+  var DEJIN_STROP = 10;
+
+  function kodDejin(id) {
+    var vse = kpHistorie(id);
+    if (!vse.length) return radek('<span class="muted">Nothing yet</span>', '');
+    var kod = vse.slice(0, DEJIN_STROP).map(function (r) {
+      return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
+    }).join('');
+    if (vse.length > DEJIN_STROP) {
+      kod += radek('<span class="muted">' + (vse.length - DEJIN_STROP) +
+        ' more in archive</span>', '');
+    }
+    return kod;
   }
 
   O.klient = {
@@ -1361,6 +1507,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
         }
         if (b.dataset.akce === 'smazKlienta') smazKlienta();
+        // Souhlas GDPR se prepina z oddilu Agreements. Patri karte,
+        // ne cloveku, tak se cte z pohledu, ne z radku.
+        if (b.dataset.akce === 'kpGdpr') {
+          var t = klientVDetailu();
+          if (t) {
+            var ma = kpPrepnoutGdpr(t.id);
+            Z.cvak('kov');
+            rekni(ma ? 'Consent on file' : 'No consent');
+            projev();
+          }
+        }
       });
     },
 
@@ -1370,8 +1527,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Boky leží mimo tělo, protože mřížku desky rozdává app.css podle
       // přímého potomka plochy. Schovat se proto musí každý zvlášť:
       // kontakt a smazání karty, která v přístroji není, by byla
-      // tlačítka bez protějšku.
-      ['telo', 'bokOtevrene', 'bokHistorie', 'bokKontakt', 'bokProfil'].forEach(function (klic) {
+      // tlačítka bez protějšku. Oddíly z 46-klient (osoby, dohody,
+      // historie) jsou boky jako ostatní, tak stojí ve stejném výčtu.
+      ['telo', 'bokOtevrene', 'bokHistorie', 'bokKontakt', 'bokProfil',
+       'bokLide', 'bokSmlouvy', 'bokDejiny'].forEach(function (klic) {
         var x = p(el, klic);
         if (x) x.hidden = !k;
       });
@@ -1432,6 +1591,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
       slozeni(p(el, 'clProfil'), profilKlienta(k));
+      // Oddíly z 46-klient. Osoby, dohody a dějiny čtou tytéž kp*
+      // funkce, které živil smazaný renderer: kód zůstává, pohled ne.
+      slozeni(p(el, 'clOsoby'), radkyOsob(k.id));
+      slozeni(p(el, 'clSmlouvy'), radkySmluv(k));
+      slozeni(p(el, 'clHistorie'), kodDejin(k.id));
       kresliKontakt(el, k);
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
@@ -1495,7 +1659,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (n.stav === 'rozepsaná') return { barva: '', text: 'Draft' };
     if (n.stav === 'přijatá') return { barva: ' uspech', text: 'Accepted' };
     if (n.stav === 'odmítnutá') {
-      return { barva: ' obrys', text: 'Rejected' + (n.duvod ? ', ' + n.duvod : '') };
+      var proc = n.duvod ? ', ' + n.duvod : '';
+      // Konkurent nemusi byt u starsich zaznamu, cte se obrannne.
+      var rival = n.konkurent ? ' · ' + n.konkurent : '';
+      return { barva: ' obrys', text: 'Rejected' + proc + rival };
     }
     if (x.ticho >= TICHO_POPLACH) return { barva: ' pozor', text: 'Silent ' + D.dnu(x.ticho) };
     if (mlci(n)) return { barva: ' varovani', text: 'Silent ' + D.dnu(x.ticho) };
@@ -1563,6 +1730,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       po dvaceti nabídkách seznam dvaceti různých vět. */
   function ocisti(text) {
     return veta(text, 24).toLowerCase();
+  }
+
+  // Ciselnik duvodu proher (ERPNext opportunity_lost_reason). Volny text
+  // z dialogu se do nej sklada, neznamy padne na other, aby zustal jeden
+  // pocet na jeden duvod. Anglicke klice, na displej jdou primo.
+  var ZTRATA_DUVODY = ['price', 'timing', 'competitor', 'scope', 'silence', 'other'];
+
+  /** Volny text do ciselniku. Shoda se hleda podretezcem, protoze clovek
+      pise vetu a ciselnik drzi slovo. */
+  function cistiDuvod(text) {
+    var t = ocisti(text);
+    if (!t) return '';
+    for (var i = 0; i < ZTRATA_DUVODY.length; i++) {
+      if (t.indexOf(ZTRATA_DUVODY[i]) >= 0) return ZTRATA_DUVODY[i];
+    }
+    return 'other';
   }
 
   function nejcastejsiDuvod() {
@@ -1752,16 +1935,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jeden důvod odmítnutí. Po dvaceti nabídkách je to to nejcennější
       v celém modulu, protože je to jediné místo, kde je vidět, na čem
-      obchod padá. Zavřením plochy se stav neposune: odmítnutí bez ptaní
+      obchod padá. Ciselnik se nabizi vyberem, konkurent se pta jen u
+      duvodu competitor (ERPNext competitor u prohrane prilezitosti).
+      Zavřením plochy se stav neposune: odmítnutí bez ptaní
       by ten záznam tiše zahodilo. */
   function zeptejSeNaDuvod(id) {
     var a = A();
     if (!a) return;
-    a.dialog('Why they said no', 'One word is enough, say price', function (text) {
-      var duvod = ocisti(text);
-      posunNabidku(id, 'odmítnutá', duvod);
+    a.vyber('Why they said no', ZTRATA_DUVODY.map(function (d) {
+      return { nadpis: velke(d), duvod: d };
+    }), function (v) {
+      if (!v || !v.duvod) return;
+      if (v.duvod === 'competitor') {
+        a.dialog('Which competitor', 'Name is enough', function (text) {
+          var kdo = veta(text, 80);
+          posunNabidku(id, 'odmítnutá', v.duvod, kdo);
+          Z.cvak('mechanika');
+          rekni(kdo ? 'Lost to ' + kdo : 'Lost to a competitor');
+        });
+        return;
+      }
+      posunNabidku(id, 'odmítnutá', v.duvod, '');
       Z.cvak('mechanika');
-      rekni(duvod ? 'Rejected, ' + duvod : 'Rejected, no reason');
+      rekni('Rejected, ' + v.duvod);
     });
   }
 
@@ -1859,7 +2055,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
       // nejdéle. Řádek proto na nové místo dojede, nepřeskočí: jinak by
       // odpovězená nabídka z jednoho místa zmizela a na druhém se objevila.
-      seznam(p(el, 'seznam'), poradi.map(function (x) {
+      // Slot se jmenuje nbSeznam, protože záložka slibů v téže obrazovce
+      // má svůj seznam: dva stejné klíče by četl první, kdo se zeptá.
+      seznam(p(el, 'nbSeznam'), poradi.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
         'No proposals',
@@ -1874,7 +2072,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliStavy(el, poradi);
       kresliBilanci(el);
 
-      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
+      priPrichodu(el, function () { P.lamely(p(el, 'nbSeznam')); });
     }
   };
 
@@ -2064,66 +2262,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // PENDING
+  // SALES, vlna 2 plánu sloučení
   //
-  // Jedna obrazovka na všechno, co visí. Podle mapy sloučení
-  // (docs/16-backlog.md, položka 12) pohlcuje Promises, Proposals
-  // a Dnešek z Panelu.
-  //
-  // PROČ TO JDE SLOUČIT. Slib a nabídka jsou tentýž tvar: věta,
-  // protějšek, lhůta a jediná otázka "ozve se to samo, nebo to musím
-  // zvednout já". Volič má proto dvě polohy a pod ním stojí jeden seznam,
-  // jedno hlavní číslo a jedno tlačítko, které mění jen sloveso.
+  // Jedna obrazovka na všechno, co přináší práci: Pipeline, Proposals
+  // a Promises jako tři záložky. Pipeline pohlcuje 45-pipeline
+  // (kreslí O.pipeline výš), Proposals přebírají O.nabidky beze změny
+  // a Promises kreslí větev níž v tomhle rendereru. Dnešek z Panelu
+  // tu už není: pás slibů na dnešek patří Inboxu, ne obchodu.
   //
   // Poloha se drží v paměti modulu, ne v datech. Je to poloha ruky nad
   // deskou, ne vlastnost dat: po zavření appky se má obrazovka otevřít
-  // na tom, co dlužím já, protože to je otázka, se kterou se sem chodí.
+  // na trychtýři, protože to je otázka, se kterou se sem chodí.
   // Do db by to navíc přibylo jako pole, které nemá co dělat v záloze
-  // ani ve frontě na server.
+  // ani ve frontě na server. Bloky se schovávají po jednom, ne do
+  // obalu: mřížka desky pozná jen přímé potomky plochy.
   // ============================================================
 
-  var poloha = 'sliby';
+  var prodej = 'pipeline';
 
   /** Jezdec voliče. Poloha se do značek nepíše slovem, přehazuje se třídou
       a dvěma vlastnostmi drážky: kolik segmentů se o ni dělí a pod kterým
       jezdec stojí. Kdyby ji nesl zápis, přepnutí by slova přepsalo a prstu
       by to bylo jedno, ale klávesnici ne: zaostření by spadlo z tlačítka,
       které se právě stisklo, na začátek obrazovky. */
-  function kresliVolic(el) {
-    var host = el.querySelector('[data-rada="poloha"]');
-    if (!host) return;
-    var segy = host.querySelectorAll('[data-akce="poloha"]');
-    var kde = 0;
-    segy.forEach(function (b, i) {
-      var on = b.dataset.id === poloha;
-      if (on) kde = i;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    host.style.setProperty('--segu', String(segy.length));
-    host.style.setProperty('--seg', String(kde));
-  }
-
-  /** Dnešek. Sliby na dnes a čekající Inbox, tedy jediná věc, kterou uměl
-      Panel a nikdo jiný ne. Klíč nese slib sám, u Inboxu stačí jeden: je to
-      pořád tentýž řádek, jen s jiným počtem. */
-  function kresliDnesek(el) {
-    var radky = D.dnesek().map(function (u) {
-      return {
-        klic: 'slib:' + u.slib,
-        kod: radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>')
-      };
-    });
-    var ceka = D.nezarazene().length;
-    if (ceka) {
-      radky.push({
-        klic: 'inbox',
-        kod: radek('In Inbox', esc(D.kusy(ceka, 'note')), ' data-go="hromadka"')
+  function kresliProdej(el) {
+    var host = el.querySelector('[data-rada="prodej"]');
+    if (host) {
+      var segy = host.querySelectorAll('[data-akce="prodej"]');
+      var kde = 0;
+      [].forEach.call(segy, function (b, i) {
+        var on = b.dataset.id === prodej;
+        if (on) kde = i;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      host.style.setProperty('--segu', String(segy.length));
+      host.style.setProperty('--seg', String(kde));
     }
-    seznam(p(el, 'dnesek'), radky,
-      prazdno('Nothing due today', 'No promise, no loose note.', 'sliby',
-        ASCII_KRABICE));
+    el.querySelectorAll('[data-tab]').forEach(function (t) {
+      t.hidden = t.dataset.tab !== prodej;
+    });
   }
 
   /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
@@ -2159,44 +2337,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'hlavaJednotka', jednotka);
   }
 
-  /** Kontext k seznamu nabídek: úspěšnost, na čem obchod padá, a vzorek
-      pro Runway. Skládá se jedním zápisem, protože v poloze Slíbeno se
-      nekreslí vůbec, a prázdný blok v boku by byl díra po ničem. */
-  function kontextNabidek() {
-    var u = uspesnost();
-    var duvod = nejcastejsiDuvod();
-    return '<div class="stats divided">' +
-      '<div class="stat"><div class="n tab">' +
-      esc(u.rozhodnuto ? u.podil + ' %' : 'none') + '</div>' +
-      '<span class="lbl" title="Share accepted of decided proposals">Win rate</span></div>' +
-      '<div class="stat"><div class="n">' +
-      esc(duvod.duvod ? velke(duvod.duvod) : 'none') + '</div>' +
-      '<span class="lbl" title="Most common reason for a no">Lost on</span></div>' +
-      '</div>';
-  }
-
-  /** Druhý bok Nabídek: vzorek pro Runway a věta o tom, čí číslo výhled
-      právě používá. Do 21. srpna stál pod prvním blokem v témže sloupci;
-      vlastní bok z něj dělá vlastní sloupec, protože je to odpověď na
-      jinou otázku (čemu ve výhledu věřit) než úspěšnost nad ním. */
-  function kontextVzorku() {
-    var v = vzorek();
-    var polic = '';
-    for (var i = 0; i < VZOREK_DOST; i++) {
-      polic += i < v.pocet ? '<i class="done"></i>' : '<i></i>';
-    }
-    return '<span class="lbl">Runway sample</span>' +
-      '<div class="hstack mt1"><div class="phases vzorek grow" role="img" ' +
-      'aria-label="Runway sample, ' + v.pocet + ' of ' + VZOREK_DOST +
-      ' answered proposals' + (v.vlastni ? ', own weight' : ', borrowed weight') + '">' +
-      polic + '</div>' +
-      '<span class="lbl nowrap">' +
-      esc(v.vlastni ? String(v.pocet) : v.pocet + ' of ' + VZOREK_DOST) +
-      '</span></div>' +
-      '<div class="pod mt1">' + esc(popisVzorku(v)) + '</div>';
-  }
-
-  /** Bok Due v poloze Slíbeno. Rozpad otevřených slibů podle toho, jak
+  /** Bok Due v zalozce Promises. Rozpad otevřených slibů podle toho, jak
       blízko je termín. Je to táž stupnice, jakou nesou štítky v seznamu,
       jen sečtená: pozor prošlé, varování dnešek a zítřek. */
   function kontextLhut(vidim) {
@@ -2224,7 +2365,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
-  /** Bok Recently done v poloze Slíbeno. Odškrtnutý slib propadne pod
+  /** Bok Recently done v zalozce Promises. Odškrtnutý slib propadne pod
       seznam a je z něj doklad; tady je vidět, že se něco stalo, aniž by
       se muselo rolovat. Bere se z celého seznamu, ne z vyfiltrovaného:
       hotová práce je hotová, ať ji odškrtl kdokoliv. */
@@ -2241,13 +2382,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="list tight mt1">' + kod + '</div>';
   }
 
-  /** Čtvrtý bok Pending: co splnit zítra a jak jsou na tom sliby celkem.
-      Dnešek v prvním boku říká jen dnešek; zítra stojí vedle něj, protože
-      to je práce, na kterou se má člověk připravit večer. Přehled stavů
-      pod tím počítá z celé databáze, ne z vyfiltrovaného seznamu: kolik
-      závazků stojí otevřených, kolik je za mnou a kolik z nich nikdo
-      nevlastní. Stojí v obou polohách voliče, protože sliby existují
-      i tehdy, když zrovna čtu nabídky. */
+  /** Bok zitra a prehled stavu v zalozce Promises. Dnešek v prvním boku
+      říká jen dnešek; zítra stojí vedle něj, protože na tu práci se má
+      člověk připravit večer. Přehled stavů pod tím počítá z celé
+      databáze, ne z vyfiltrovaného seznamu: kolik závazků stojí
+      otevřených, kolik je za mnou a kolik z nich nikdo nevlastní. */
   function kontextZitra() {
     var otevrene = [], zitra = [];
     D.db.sliby.forEach(function (s) {
@@ -2277,26 +2416,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce="prodej"]');
+        if (t) {
+          if (prodej !== t.dataset.id) {
+            prodej = t.dataset.id;
+            Z.cvak('kov');
+            projev();
+          }
+          return;
+        }
         // Vnitřní cíl vyhrává. Jméno majitele leží uvnitř řádku, který
         // odškrtává, a closest vrátí ten bližší, takže se ťuknutím na
-        // jméno slib nesplní.
+        // jméno slib nesplní. Posun nabídky a zápis nové tu nejsou:
+        // patří záložce Proposals a obsluhuje je O.nabidky níž.
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
-        if (akce === 'poloha') {
-          if (poloha === b.dataset.id) return;
-          poloha = b.dataset.id;
-          Z.cvak('kov');
-          projev();
-          return;
-        }
-        // Jedno tlačítko dole, dvě slovesa. Které, to říká poloha voliče.
-        if (akce === 'novy') {
-          if (poloha === 'nabidky') zapisNabidku(b);
-          else zeptejSeNaSlib(null, '');
-          return;
-        }
-        if (akce === 'posun') { tukniNaNabidku(b.dataset.id); return; }
         if (akce === 'prirad') { zeptejSeNaMajitele(b.dataset.id); return; }
         if (akce === 'kdo') {
           D.nastavFiltr('sliby', b.dataset.kdo);
@@ -2304,102 +2439,66 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           projev();
           return;
         }
+        if (akce === 'novy') { zeptejSeNaSlib(null, ''); return; }
         if (akce !== 'splnit') return;
         // Odškrtnutí se dá vzít zpátky, proto je to přepínač a ne úkon.
         // Splněný slib je doklad, ne smazaný řádek. Stav se čte ze
         // zaškrtávátka uvnitř řádku, protože closest může vrátit obojí:
         // ťuknutí do krabičky vrátí tlačítko, ťuknutí do věty řádek.
-        var radek = b.closest('.q-polozka') || b;
-        var krabicka = radek.querySelector('.q-zatrzitko');
+        var radekSlibu = b.closest('.q-polozka') || b;
+        var krabicka = radekSlibu.querySelector('.q-zatrzitko');
         var splneno = !!krabicka && krabicka.getAttribute('aria-checked') === 'true';
         D.splnSlib(b.dataset.id);
         Z.cvak(splneno ? 'guma' : 'kov');
         rekni(splneno ? 'Back to pending' : 'Done');
       });
+      // Záložky kreslí jejich vlastní renderery do téhle obrazovky.
+      // O.pipeline patří trychtýři, O.nabidky nabídkám; stráže drží
+      // případ, kdy se některý soubor nenačte.
+      if (O.pipeline && O.pipeline.sestav) O.pipeline.sestav(el);
+      if (O.nabidky && O.nabidky.sestav) O.nabidky.sestav(el);
     },
 
     kresli: function (el) {
-      kresliVolic(el);
-      kresliDnesek(el);
+      kresliProdej(el);
+      if (O.pipeline && O.pipeline.kresli) O.pipeline.kresli(el);
+      if (O.nabidky && O.nabidky.kresli) O.nabidky.kresli(el);
 
-      var jeNabidka = poloha === 'nabidky';
-      var kontext = p(el, 'kontext');
-      var kontext2 = p(el, 'kontext2');
-      pis(el, 'akce', jeNabidka ? 'Log a proposal' : 'Promise');
-      // Zítřek a přehled stavů stojí v obou polohách: sliby běží dál,
-      // i když se zrovna dívám na nabídky.
+      // Záložka Promises. Filtr se ptá celého seznamu, ne toho
+      // vyfiltrovaného: jinak by zmizel v tu chvíli, kdy by se jím
+      // schovala poslední cizí položka, a nebylo by se čím vrátit.
+      var vsechny = poradiSlibu();
+      var vidim = D.podleFiltru('sliby', vsechny);
+      // Počet je počet otevřených slibů v tom, na co se dívám. Číslo nad
+      // seznamem musí sedět s tím, co je pod ním.
+      var otevrene = vidim.filter(function (s) { return !s.splneno; });
+      // Jednotka je samotné slovo, ne kusy(): počet už stojí v hlavním
+      // čísle vedle ní a kusy() vrací i číslo, takže by na desce stálo
+      // "2" a hned za tím "2 sliby".
+      var kolik = otevrene.length;
+      hlava(el, 'On me', String(kolik), kolik === 1 ? 'promise' : 'promises', false);
+
+      // Štítek drží to, co hoří, tedy termín do 24 hodin. Stejná lhůta
+      // jako v hori() v data.js, jinak by panel hlásil oheň, který tenhle
+      // seznam nezná. Barva je táž stupnice jako na štítcích termínů
+      // v seznamu pod ním: pozor prošlé, varování dnešek a zítřek.
+      var hori = otevrene.filter(function (s) { return stavSlibu(s).hori; }).length;
+      var proslo = otevrene.filter(function (s) { return stavSlibu(s).proslo; }).length;
+      barvaStitku(p(el, 'znameniStav'),
+        proslo ? 'pozor' : (hori ? 'varovani' : ''));
+      // kusy() vrací i číslo, tak se před ně nic nepíše.
+      pis(el, 'znameni', proslo
+        ? proslo + ' overdue'
+        // "due today" tu být nesmí: hori je oheň do 24 hodin, tedy
+        // dnešek i zítřek (viz hori() v data.js). Popisek říkal dnešek
+        // a číslo počítalo dva dny.
+        : (hori ? hori + ' due within a day' : 'nothing urgent'));
+
+      kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
+      slozeni(p(el, 'kontext'), kontextLhut(vidim));
+      slozeni(p(el, 'kontext2'), kontextHotovych(vsechny));
       slozeni(p(el, 'kontext3'), kontextZitra());
-
-      if (jeNabidka) {
-        var poradi = poradiNabidek();
-        var ceka = 0, mlcici = 0, nejdele = 0;
-        poradi.forEach(function (x) {
-          if (x.n.stav !== 'odeslaná') return;
-          ceka += x.n.cena;
-          if (!mlci(x.n)) return;
-          mlcici++;
-          nejdele = Math.max(nejdele, x.ticho);
-        });
-        hlava(el, 'Awaiting reply', cislo(ceka), 'Kč', true);
-
-        // Štítek drží ticho, ne počet nabídek. Když nemlčí nikdo, přijde
-        // o barvu a text to napíše, protože barva nesmí nést údaj sama.
-        barvaStitku(p(el, 'znameniStav'),
-          mlcici ? (nejdele >= TICHO_POPLACH ? 'pozor' : 'varovani') : '');
-        pis(el, 'znameni', mlcici
-          ? mlcici + ' silent ' + D.dnu(nejdele)
-          : (ceka ? 'clock running' : 'nobody silent'));
-
-        // Filtr Já a Všichni je otázka o slibech, ne o nabídkách: nabídku
-        // nikdo nikomu nepřiřazuje. V téhle poloze proto mizí docela.
-        kresliFiltr(el, 'sliby', false);
-        slozeni(kontext, kontextNabidek());
-        slozeni(kontext2, kontextVzorku());
-
-        // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
-        // nejdéle. Řádek proto na nové místo dojede, nepřeskočí.
-        seznam(p(el, 'seznam'), poradi.map(function (x) {
-          return { klic: x.n.id, kod: polozkaNabidky(x) };
-        }), prazdno(
-          'No proposals',
-          'Log what you sent, watch how long it lies.',
-          'nabidky', ASCII_OBALK));
-      } else {
-        // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
-        // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,
-        // a nebylo by se čím vrátit.
-        var vsechny = poradiSlibu();
-        var vidim = D.podleFiltru('sliby', vsechny);
-        // Počet je počet otevřených slibů v tom, na co se dívám. Číslo nad
-        // seznamem musí sedět s tím, co je pod ním.
-        var otevrene = vidim.filter(function (s) { return !s.splneno; });
-        // Jednotka je samotné slovo, ne kusy(): počet už stojí v hlavním
-        // čísle vedle ní a kusy() vrací i číslo, takže by na desce stálo
-        // "2" a hned za tím "2 sliby".
-        var kolik = otevrene.length;
-        hlava(el, 'On me', String(kolik), kolik === 1 ? 'promise' : 'promises', false);
-
-        // Štítek drží to, co hoří, tedy termín do 24 hodin. Stejná lhůta
-        // jako v hori() v data.js, jinak by panel hlásil oheň, který tenhle
-        // seznam nezná. Barva je táž stupnice jako na štítcích termínů
-        // v seznamu pod ním: pozor prošlé, varování dnešek a zítřek.
-        var hori = otevrene.filter(function (s) { return stavSlibu(s).hori; }).length;
-        var proslo = otevrene.filter(function (s) { return stavSlibu(s).proslo; }).length;
-        barvaStitku(p(el, 'znameniStav'),
-          proslo ? 'pozor' : (hori ? 'varovani' : ''));
-        // kusy() vrací i číslo, tak se před ně nic nepíše.
-        pis(el, 'znameni', proslo
-          ? proslo + ' overdue'
-          // "due today" tu být nesmí: hori je oheň do 24 hodin, tedy
-          // dnešek i zítřek (viz hori() v data.js). Popisek říkal dnešek
-          // a číslo počítalo dva dny.
-          : (hori ? hori + ' due within a day' : 'nothing urgent'));
-
-        kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
-        slozeni(kontext, kontextLhut(vidim));
-        slozeni(kontext2, kontextHotovych(vsechny));
-        slozeni(p(el, 'seznam'), seznamSlibu(vidim));
-      }
+      slozeni(p(el, 'seznam'), seznamSlibu(vidim));
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -2422,7 +2521,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.FAZE.map(function (jm, faze) {
       var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze; })
         .map(function (z) {
-          var zbyva = Math.max(0, (Number(z.cena) || 0) - D.vystaveno(z.id));
+          // kFakturaci() je exportovana cesta: cena minus uz vystaveno,
+          // za fazovou branou predani. D.vystaveno v data.js je privatni
+          // a v window.Etalon.data nevyvedena, volani by padalo.
+          var zbyva = D.kFakturaci(z.id);
           var vaha = (v[faze] && v[faze].vaha) || 0;
           return { zakazka: z, zbyva: zbyva, vaha: vaha,
                    vazene: Math.round(zbyva * vaha) };
@@ -2487,28 +2589,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Duvod vyhry a prohry. Zapisuje se pri posunu stavu, ne zpetne:
-      duvod po tydnu je vymysl, ne pamet. */
-  function crmUkonciNabidku(id, vyhrana, duvod) {
+      duvod po tydnu je vymysl, ne pamet. Duvod jde pres ciselnik,
+      konkurent se pise jen k prohre. */
+  function crmUkonciNabidku(id, vyhrana, duvod, konkurent) {
     D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n.id !== id) return;
         n.stav = vyhrana ? 'přijatá' : 'odmítnutá';
         n.odpoved = D.den(D.dnes());
-        n.duvod = String(duvod || '').slice(0, 200);
+        n.duvod = vyhrana ? '' : cistiDuvod(duvod);
+        n.konkurent = vyhrana ? '' : String(konkurent || '').slice(0, 80);
       });
     });
   }
 
-  /** Prehled vyher a proher: pocet, objem a nejcastejsi duvody. */
+  /** Prehled vyher a proher: pocet, objem a nejcastejsi duvody.
+      Starsi zaznamy nesou volny text, tak se duvod sklada do ciselniku
+      az pri cteni. Konkurenti se sbihaji zvlast, prazdni vypadnou. */
   function crmWinLoss() {
-    var vyhry = [], prohry = [], duvody = {};
+    var vyhry = [], prohry = [], duvody = {}, rivali = {};
     D.db.nabidky.forEach(function (n) {
       if (!n) return;
       if (n.stav === 'přijatá') vyhry.push(n);
       else if (n.stav === 'odmítnutá') {
         prohry.push(n);
-        var d = String(n.duvod || 'no reason').trim() || 'no reason';
+        var d = cistiDuvod(n.duvod) || 'no reason';
         duvody[d] = (duvody[d] || 0) + 1;
+        var r = String(n.konkurent || '').trim();
+        if (r) rivali[r] = (rivali[r] || 0) + 1;
       }
     });
     function objem(radky) {
@@ -2517,9 +2625,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var serazene = Object.keys(duvody).map(function (k) {
       return { duvod: k, pocet: duvody[k] };
     }).sort(function (a, b) { return b.pocet - a.pocet; });
+    var serazeniRivali = Object.keys(rivali).map(function (k) {
+      return { konkurent: k, pocet: rivali[k] };
+    }).sort(function (a, b) { return b.pocet - a.pocet; });
     return { vyhry: vyhry.length, prohry: prohry.length,
              objemVyher: objem(vyhry), objemProher: objem(prohry),
-             duvody: serazene.slice(0, 5) };
+             duvody: serazene.slice(0, 5),
+             konkurenti: serazeniRivali.slice(0, 5) };
   }
 
   // Zdroj zakazky. Referral, web a portal, zbytek je rucni zapis.
@@ -2566,7 +2678,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     winLoss: crmWinLoss,
     zdroje: function () { return CRM_ZDROJE.slice(); },
     nastavZdroj: crmNastavZdroj,
-    provize: crmProvize
+    provize: crmProvize,
+    // Vlna 16: skore, ciselnik, sekvence, ROI a segment.
+    skore: skoreKlienta,
+    duvodyZtrat: function () { return ZTRATA_DUVODY.slice(); },
+    sekvenceSablony: function () { return SEK_SABLONY.slice(); },
+    sekvence: sekvenceBehy,
+    spustSekvenci: spustSekvenci,
+    zdrojRoi: zdrojRoi
   };
 
   // ============================================================
@@ -2683,31 +2802,245 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     historie: kpHistorie
   };
 
-  // Renderery pro obrazovky 45-pipeline a 46-klient. Sloty nesou
-  // predpony crm a kp, takze se s nicim v sestaveni nepotkaji.
-  O.kanban = {
-    sestav: function () {},
+  // ============================================================
+  // PIPELINE V SALES, vlna 2 plánu sloučení
+  //
+  // Kanban s vahou, lead sloupec první, trychtýř konverze a donut
+  // důvodů proher, fronta follow upu, koncepty, výhry a prohry, zdroj
+  // a provize. Obrazovka 45-pipeline je pohlcena záložkou Pipeline:
+  // renderer se jmenuje přímo pipeline, alias je smazán. Datové funkce
+  // crmKanban, crmFollowup, crmWinLoss a crmProvize zůstávají, kreslení
+  // se píše pro záložku v 20-sliby.html.
+  //
+  // LEAD SLOUPEC čte klienty se stavem lead (ERPNext lead, u nás ho
+  // zakládá Radar při přijetí nálezu). Není to fáze zakázky, tak se
+  // nebere z FAZE ani z vah: stojí před poptávkou a váhu nemá.
+  // ============================================================
+
+  // Kolik řádků se do sloupce vejde, než se zbytek sečte. Osm je tolik,
+  // kolik unese jeden pohled bez rolování uvnitř sloupce.
+  var KANBAN_STROP = 8;
+
+  function sloupecLeadu() {
+    var leady = (D.db.klienti || []).filter(function (k) {
+      return k && k.stav === 'lead';
+    });
+    var leadySerazene = leady.slice().sort(function (a, b) {
+      return skoreKlienta(b) - skoreKlienta(a);
+    });
+    var radky = leadySerazene.slice(0, KANBAN_STROP).map(function (k) {
+      var odkud = String(k.odkud || k.mesto || '').trim();
+      var pod = (odkud ? odkud + ', ' : '') + 'score ' + skoreKlienta(k);
+      return radek(esc(k.jmeno), '<span class="muted">' + esc(pod) + '</span>');
+    }).join('');
+    // Prázdno je stav: sloupec bez leadů není chyba, jen začátek
+    // trychtýře. Přeplnění se sečte, sloupec zůstane sloupcem.
+    if (!leady.length) {
+      radky = radek('<span class="muted">No leads yet</span>', '');
+    } else if (leady.length > KANBAN_STROP) {
+      radky += radek('<span class="muted">' + (leady.length - KANBAN_STROP) +
+        ' more waiting</span>', '');
+    }
+    return '<div class="sloupec"><span class="lbl">Leads</span>' +
+      '<div class="list tight mt1">' + radky + '</div></div>';
+  }
+
+  function sloupecFaze(s) {
+    var radky = s.radky.slice(0, KANBAN_STROP).map(function (r) {
+      return radek(esc(r.zakazka.cislo + ' ' + r.zakazka.nazev),
+        '<span class="tab">' + cislo(r.zbyva) + '</span>',
+        ' data-go="zakazka" data-id="' + esc(r.zakazka.id) + '"');
+    }).join('');
+    if (!s.radky.length) {
+      radky = radek('<span class="muted">Empty</span>', '');
+    } else if (s.radky.length > KANBAN_STROP) {
+      radky += radek('<span class="muted">' + (s.radky.length - KANBAN_STROP) +
+        ' more</span>', '');
+    }
+    return '<div class="sloupec"><span class="lbl">' + esc(s.jmeno) +
+      ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
+      '<div class="list tight mt1">' + radky + '</div></div>';
+  }
+
+  // Fronta se vypíše celá, jen s rozumem. Nad dvanáct řádků se zbytek
+  // sečte do jednoho: fronta je k práci, ne ke čtení.
+  var FRONTA_STROP = 12;
+
+  function kodFronty() {
+    var f = crmFollowup();
+    var kosiky = [
+      { jmeno: 'Remind', pod: '7 days', radky: f.sedm,
+        chip: 'varovani', znacka: 'Remind' },
+      { jmeno: 'Call', pod: '14 days', radky: f.ctrnact,
+        chip: 'varovani', znacka: 'Call' },
+      { jmeno: 'Close', pod: '30 days', radky: f.tricet,
+        chip: 'pozor', znacka: 'Close' }
+    ];
+    var celkem = f.sedm.length + f.ctrnact.length + f.tricet.length;
+    // Bezici plany patri za frontu: rikaji, ktera fronta uz se resi.
+    // Prazdno plati, jen kdyz neni ani fronta, ani plan.
+    var plany = kodPlanu();
+    if (!celkem && !plany) {
+      return prazdno('Nobody silent',
+        'Every sent proposal got an answer in time.', null, ASCII_OBALK);
+    }
+    var kod = kosiky.map(function (kos) {
+      return radek(esc(kos.jmeno) + ' <span class="muted">' + esc(kos.pod) + '</span>',
+        '<span class="tab fronta-znacka">' + kos.radky.length + '</span>');
+    }).join('');
+    var polozky = [];
+    kosiky.forEach(function (kos) {
+      kos.radky.forEach(function (r) {
+        polozky.push({ kos: kos, r: r, skore: skoreZNabidky(r.nabidka) });
+      });
+    });
+    // Fronta se radi podle skore, ne podle ticha. Ticho rekne kosik,
+    // skore rekne, kam sahnout driv. Rozdelane koncepty stoji ve
+    // vlastnim bloku, takze fronta je jen prace k obvolani.
+    polozky.sort(function (a, b) { return b.skore - a.skore; });
+    polozky.slice(0, FRONTA_STROP).forEach(function (x) {
+      var n = x.r.nabidka;
+      kod += radek(esc(D.jmenoKlienta(n.klient) || 'No client') +
+        ' <span class="muted">silent ' + esc(D.dnu(x.r.dnu)) +
+        ', score ' + x.skore + '</span>',
+        '<span class="q-chip mala ' + x.kos.chip + '">' + x.kos.znacka + '</span> ' +
+        '<button class="q-chip mala akcent" type="button" data-akce="sekvence"' +
+        ' data-id="' + esc(n.klient || '') + '">Plan</button>');
+    });
+    if (polozky.length > FRONTA_STROP) {
+      var zbytek = polozky.slice(FRONTA_STROP);
+      var nejdele = zbytek.reduce(function (a, x) {
+        return Math.max(a, x.r.dnu);
+      }, 0);
+      kod += radek('<span class="muted">' + zbytek.length + ' more waiting</span>',
+        '<span class="muted">' + esc(D.dnu(nejdele)) + '</span>');
+    }
+    // Bezici plany patri za frontu: rikaji, ktera fronta uz se resi.
+    kod += plany;
+    return kod;
+  }
+
+  // Koncepty se nekrátí písmem, ale počtem. Rozepsaná nabídka je
+  // rozdělaná práce a zůstává vidět, ne v šuplíku.
+  var KONCEPT_STROP = 5;
+
+  function kodKonceptu() {
+    var rozepsane = (D.db.nabidky || []).filter(function (n) {
+      return n && n.stav === 'rozepsaná';
+    });
+    if (!rozepsane.length) return radek('<span class="muted">No drafts</span>', '');
+    var kod = rozepsane.slice(0, KONCEPT_STROP).map(function (n) {
+      return radek(esc(D.jmenoKlienta(n.klient) || 'No client') +
+        ' <span class="muted">draft, no price yet</span>',
+        '<span class="q-chip mala">Draft</span>');
+    }).join('');
+    if (rozepsane.length > KONCEPT_STROP) {
+      kod += radek('<span class="muted">' + (rozepsane.length - KONCEPT_STROP) +
+        ' more as drafts</span>', '');
+    }
+    return kod;
+  }
+
+  /** Odkud zakázky chodí a co z toho vyhrálo. Zdroj je pole pro
+      výpočet, ne popisek na kartě: krátký seznam schválně, po roce
+      je z něj jediné číslo, které řekne, kam má smysl dávat energii.
+      Donut s vyhernim objemem kresli kresliRoiDonut do vlastniho
+      hostitele za seznamem. */
+  function kodZdroju() {
+    var roi = zdrojRoi();
+    if (!roi.length) return radek('<span class="muted">No source tracked yet</span>', '');
+    var kod = roi.slice(0, 5).map(function (r) {
+      var prava = r.pocet + ', won ' + cislo(r.objem);
+      return radek(esc(velke(r.zdroj)), '<span class="tab">' + esc(prava) + '</span>');
+    }).join('');
+    if (roi.length > 5) {
+      kod += radek('<span class="muted">' + (roi.length - 5) + ' more sources</span>', '');
+    }
+    return kod + '<div class="donut" data-roi="1" role="img"' +
+      ' aria-label="Won amount by source"></div>';
+  }
+
+  function kodProvizi() {
+    var radky = crmProvize().map(function (x) {
+      return radek(esc(x.doporucitel), '<span class="tab">' + cislo(x.castka) + '</span>');
+    }).join('');
+    return radky || radek('<span class="muted">No commission pending</span>', '');
+  }
+
+  /** Trychtýř konverze lead, nabídka, zakázka, zaplaceno. Čtyři stupně
+      téhož trychtýře, počítané z živých dat. Kreslí kresba.js, prazdno
+      u ní říká prstenec sám, když není z čeho počítat. */
+  function kresliTrychtyr(el) {
+    var host = p(el, 'pipeTrychtyr');
+    var K = window.Etalon.kresba;
+    if (!host || !K || !K.prstenec) return;
+    var leadu = (D.db.klienti || []).filter(function (k) {
+      return k && k.stav === 'lead';
+    }).length;
+    var poslano = (D.db.nabidky || []).filter(function (n) {
+      return n && n.stav === 'odeslaná';
+    }).length;
+    var zivych = D.zive().length;
+    var placeno = (D.db.platby || []).filter(function (x) {
+      return x && x.zaplaceno;
+    }).length;
+    K.prstenec(host, {
+      dily: [
+        { jmeno: 'Leads', hodnota: leadu },
+        { jmeno: 'Proposals sent', hodnota: poslano },
+        { jmeno: 'Live jobs', hodnota: zivych },
+        { jmeno: 'Paid', hodnota: placeno }
+      ],
+      popis: 'Conversion from leads to paid jobs',
+      stred: String(leadu + poslano + zivych + placeno),
+      stredPopis: 'deals in funnel',
+      prazdno: 'Nothing in the funnel yet'
+    });
+  }
+
+  /** Donut důvodů proher. Jeden důvod na jednu prohranou nabídku,
+      ptá se při odmítnutí, ne zpětně: důvod po týdnu je výmysl.
+      Jména i počty nese legenda kresby, vedle už stojí jen věta. */
+  function kresliDuvody(el) {
+    var host = p(el, 'pipeDuvodyGraf');
+    var K = window.Etalon.kresba;
+    if (!host || !K || !K.prstenec) return;
+    K.prstenec(host, {
+      dily: crmWinLoss().duvody.map(function (x) {
+        return { jmeno: velke(x.duvod), hodnota: x.pocet };
+      }),
+      popis: 'Share of lost deals by reason',
+      prazdno: 'No lost deal yet'
+    });
+  }
+
+  O.pipeline = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce="sekvence"]');
+        if (!b) return;
+        zeptejSeNaSekvenci(b.dataset.id);
+      });
+    },
 
     kresli: function (el) {
       var sloupce = crmKanban();
       var host = p(el, 'crmKanban');
       if (host) {
-        var kod = sloupce.filter(function (s) { return s.faze < 6; })
-          .map(function (s) {
-            return '<div class="row"><span class="k">' + esc(s.jmeno) +
-              ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
-              '<span class="v tab">' + cislo(s.vazene) + '</span></div>';
-          }).join('');
+        var kod = sloupecLeadu() + sloupce.filter(function (s) {
+          return s.faze < 6;
+        }).map(sloupecFaze).join('');
+        if (!kod) {
+          kod = '<div class="prazdno"><b>Empty pipeline</b>' +
+            'New jobs fill the columns. Log the first inquiry to start.</div>';
+        }
         if (host.dataset.slozeno !== kod) {
-          host.innerHTML = kod ||
-            '<div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns.</div>';
+          host.innerHTML = kod;
           host.dataset.slozeno = kod;
         }
       }
-      var f = crmFollowup();
-      pis(el, 'crmSedm', String(f.sedm.length));
-      pis(el, 'crmCtrnact', String(f.ctrnact.length));
-      pis(el, 'crmTricet', String(f.tricet.length));
+      slozeni(p(el, 'pipeFronta'), kodFronty());
+      slozeni(p(el, 'pipeKoncept'), kodKonceptu());
       var w = crmWinLoss();
       pis(el, 'crmVyhry', String(w.vyhry));
       pis(el, 'crmProhry', String(w.prohry));
@@ -2716,79 +3049,256 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var dk = w.duvody.map(function (x) {
           return radek(esc(x.duvod), '<span class="tab">' + x.pocet + '</span>');
         }).join('');
+        // Konkurenti patri za duvody: rikaji, komu se prohrava, ne proc.
+        // Starsi data pole nemaji, tak se cte obrannne a prazdno se preskoci.
+        dk += w.konkurenti.map(function (x) {
+          return radek(esc('Lost to ' + x.konkurent),
+            '<span class="tab">' + x.pocet + '</span>');
+        }).join('');
         if (dh.dataset.slozeno !== dk) {
           dh.innerHTML = dk || radek('<span class="muted">No lost deal yet</span>', '');
           dh.dataset.slozeno = dk;
         }
       }
-      var pv = p(el, 'crmProvize');
-      if (pv) {
-        var pk = crmProvize().map(function (x) {
-          return radek(esc(x.doporucitel), '<span class="tab">' + cislo(x.castka) + '</span>');
-        }).join('');
-        if (pv.dataset.slozeno !== pk) {
-          pv.innerHTML = pk || radek('<span class="muted">No commission pending</span>', '');
-          pv.dataset.slozeno = pk;
-        }
-      }
+      slozeni(p(el, 'pipeZdroje'), kodZdroju());
+      kresliRoiDonut(el);
+      slozeni(p(el, 'pipeProvize'), kodProvizi());
+      kresliTrychtyr(el);
+      kresliDuvody(el);
     }
   };
 
-  O.kontakty = {
-    sestav: function (el) {
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-akce]');
-        if (!b) return;
-        if (b.dataset.akce === 'kpSmaz') {
-          kpSmazKontakt(b.dataset.id);
-          Z.cvak('guma');
-          projev();
-        }
-        if (b.dataset.akce === 'kpGdpr') {
-          var id = b.dataset.id;
-          if (id) kpPrepnoutGdpr(id);
-          Z.cvak('kov');
-          projev();
-        }
+  // ============================================================
+  // CRM VLNA 16 (docs/39-vlna16.md)
+  //
+  // Pet veci nad chovanim ERPNext: skore leadu, sekvence follow upu,
+  // navratnost zdroje, donut segmentu a ciselnik proher s konkurentem
+  // (ten je u posunNabidku a ZTRATA_DUVODY vys). Skore i ROI jsou
+  // odvozene, zadna nova perzistence. Kolekce sekvence drzi spustene
+  // behy, ukoly z nich ziji v ukolech ve tvaru z 70-terminy.js.
+  // ============================================================
+
+  /** Lead scoring 0 az 100 (ERPNext lead, u nas klient se stavem lead
+      i bez nej). Tri slozky: cerstvost dotyku, faze nejlepsi zive
+      zakazky a zdroj. Vaha je na dotyku, protoze ticho zabiji obchod
+      rychleji nez spatna faze. */
+  function skoreKlienta(k) {
+    if (!k) return 0;
+    var skore = 50;
+    var kdy = posledniKontakt(k);
+    var dnu = kdy ? dnuOd(kdy) : 999;
+    if (dnu <= 7) skore += 30;
+    else if (dnu <= 30) skore += 15;
+    else if (dnu > 90) skore -= 20;
+    var nej = -1;
+    zakazkyKlienta(k.id).forEach(function (z) {
+      if (z && z.faze < 6 && z.faze > nej) nej = z.faze;
+    });
+    if (nej >= 4) skore += 15;
+    else if (nej >= 2) skore += 8;
+    else if (nej >= 0) skore += 3;
+    var odkud = String(k.odkud || '');
+    if (odkud === 'doporučení') skore += 5;
+    else if (odkud === 'formulář na webu') skore += 3;
+    if (skore < 0) return 0;
+    if (skore > 100) return 100;
+    return Math.round(skore);
+  }
+
+  /** Skore k nabidce ve fronte. Klient muze chybet (karta smazana),
+      pak je skore nula a radek padne dolu, ne ven. */
+  function skoreZNabidky(n) {
+    if (!n || !n.klient) return 0;
+    return skoreKlienta(D.klient(n.klient));
+  }
+
+  // Follow up sekvence (ERPNext follow up, kroky den 1, 7, 14 a 30).
+  // Sablona je vychozi text, do behu se ulozi kopie, takze pozdejsi
+  // zmena sablony bezici beh neprepise. Kroky generuji ukoly do
+  // Operations s deadlinem od startu behu.
+  var SEK_SABLONY = [
+    { id: 'jemna', nazev: 'Gentle',
+      kroky: [
+        { den: 1, text: 'Send a short check in' },
+        { den: 7, text: 'Share one useful link' },
+        { den: 14, text: 'Offer a call slot' },
+        { den: 30, text: 'Close the loop politely' }
+      ] },
+    { id: 'prime', nazev: 'Direct',
+      kroky: [
+        { den: 1, text: 'Remind the proposal price' },
+        { den: 7, text: 'Call about the proposal' },
+        { den: 14, text: 'Offer a smaller scope' },
+        { den: 30, text: 'Archive the proposal' }
+      ] },
+    { id: 'tepla', nazev: 'Warm',
+      kroky: [
+        { den: 1, text: 'Thank for the talk' },
+        { den: 7, text: 'Send the reference job' },
+        { den: 14, text: 'Invite to a visit' },
+        { den: 30, text: 'Ask for a decision date' }
+      ] }
+  ];
+
+  function sekvenceBehy() {
+    return ((D.db.sekvence) || []).slice().sort(function (a, b) {
+      return String(a.start || '') < String(b.start || '') ? 1 : -1;
+    });
+  }
+
+  /** Stav behu: kolik kroku je hotovych. Hotovo se cte z ukolu, ne
+      z behu, takze odskrtnuti v Operations posune i tenhle pocet. */
+  function sekvenceStav(beh) {
+    var hotovo = 0;
+    var celkem = (beh && beh.kroky) ? beh.kroky.length : 0;
+    (beh ? beh.kroky : []).forEach(function (k) {
+      if (!k || !k.ukol) return;
+      var u = (D.db.ukoly || []).filter(function (x) {
+        return x && x.id === k.ukol;
+      })[0];
+      if (u && u.hotovo) hotovo++;
+    });
+    return { hotovo: hotovo, celkem: celkem };
+  }
+
+  /** Spusteni behu. Ulozi beh i ukoly jednim zmen(), aby nevznikl
+      beh bez ukolu. Vrati id behu, nebo null. */
+  function spustSekvenci(klientId, sablonaId) {
+    var s = SEK_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
+    var k = klientId ? D.klient(klientId) : null;
+    if (!s || !k) return null;
+    var start = D.den(D.dnes());
+    var jmeno = k.jmeno;
+    return D.zmen(function (d) {
+      d.ukoly = d.ukoly || [];
+      d.sekvence = d.sekvence || [];
+      var behId = noveId('q');
+      var kroky = s.kroky.map(function (krok) {
+        var uid = 'u' + Date.now().toString(36) +
+          Math.floor(Math.random() * 900 + 100);
+        d.ukoly.unshift({
+          id: uid, text: krok.text + ', ' + jmeno,
+          priorita: 2,
+          deadline: D.den(D.posun(D.zDne(start), krok.den)),
+          hotovo: false, kdo: D.ja()
+        });
+        return { den: krok.den, text: krok.text, ukol: uid };
       });
-    },
+      d.sekvence.unshift({
+        id: behId, klient: klientId, sablona: s.id,
+        nazev: s.nazev, start: start, kroky: kroky
+      });
+      return behId;
+    });
+  }
 
-    kresli: function (el) {
-      var id = argument();
-      var osoby = id ? kpKontakty(id) : [];
-      var host = p(el, 'kpOsoby');
-      if (host) {
-        var kod = osoby.map(function (o) {
-          return '<div class="row"><span class="k">' + esc(o.jmeno) +
-            (o.role ? ' <span class="muted">' + esc(o.role) + '</span>' : '') +
-            '</span><span class="v">' + esc(o.mail || o.tel || '') + '</span></div>';
-        }).join('');
-        if (host.dataset.slozeno !== kod) {
-          host.innerHTML = kod ||
-            '<div class="prazdno"><b>No contact persons</b>Add who picks up the phone.</div>';
-          host.dataset.slozeno = kod;
-        }
-      }
-      var k = id ? D.klient(id) : null;
-      pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
-      pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');
-      pis(el, 'kpGdpr', k ? (k.gdpr ? 'Consent on file' : 'No consent') : '');
-      var h = p(el, 'kpHistorie');
-      if (h) {
-        var hk = (id ? kpHistorie(id) : []).slice(0, 10).map(function (r) {
-          return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
-        }).join('');
-        if (h.dataset.slozeno !== hk) {
-          h.innerHTML = hk || radek('<span class="muted">Nothing yet</span>', '');
-          h.dataset.slozeno = hk;
-        }
-      }
+  /** Vyber sablony pro klienta. Bez klienta se nepta, protoze beh bez
+      klienta nema komu volat. */
+  function zeptejSeNaSekvenci(klientId) {
+    var a = A();
+    var k = klientId ? D.klient(klientId) : null;
+    if (!a || !k) { rekni('Pick a client first'); return; }
+    a.vyber('Follow up plan, ' + esc(k.jmeno), SEK_SABLONY.map(function (s) {
+      return { nadpis: s.nazev, pod: '4 tasks, day 1 7 14 30', id: s.id };
+    }), function (v) {
+      if (!v || !v.id) return;
+      var id = spustSekvenci(klientId, v.id);
+      if (!id) { rekni('The plan would not start'); return; }
+      Z.cvak('cedule');
+      rekni('Plan started, 4 tasks in Operations');
+    });
+  }
+
+  // Strop bezicich planu ve fronte. Nad nej se zbytek secte, fronta je
+  // k praci, ne ke cteni.
+  var PLANU_STROP = 5;
+
+  /** Behy ve fronte: klient a kolik kroku je hotovych. Prazdno se
+      nekresli, fronta ma svuj prazdny stav. Preplneni se secte. */
+  function kodPlanu() {
+    var behy = sekvenceBehy().filter(function (b) {
+      var st = sekvenceStav(b);
+      return st.hotovo < st.celkem;
+    });
+    if (!behy.length) return '';
+    var kod = radek('<span class="muted">Plans running</span>', '');
+    kod += behy.slice(0, PLANU_STROP).map(function (b) {
+      var st = sekvenceStav(b);
+      return radek(esc(D.jmenoKlienta(b.klient) || 'No client'),
+        '<span class="tab">' + st.hotovo + ' of ' + st.celkem + '</span>');
+    }).join('');
+    if (behy.length > PLANU_STROP) {
+      kod += radek('<span class="muted">' + (behy.length - PLANU_STROP) +
+        ' more plans</span>', '');
     }
-  };
+    return kod;
+  }
 
-  // Aliasy pro jmena obrazovek z build.py. Renderer se pise pod
-  // domenskym jmenem (kanban, kontakty), appka ho hleda pod jmenem
-  // pohledu (pipeline, klient-plus). Alias je odkaz, ne kopie.
-  O['pipeline'] = O.kanban;
-  O['klient-plus'] = O.kontakty;
+  /** Source ROI (ERPNext source): pomer vyherni ceny podle zdroje.
+      Vyhra je zakazka ve fazi 5 a dal, zdroj je pole na zakazce.
+      Starsi zakazky zdroj nemaji a do pomeru nevstupuji. */
+  function zdrojRoi() {
+    var mapa = {};
+    (D.db.zakazky || []).forEach(function (z) {
+      if (!z || !z.zdroj) return;
+      var r = mapa[z.zdroj] || (mapa[z.zdroj] = {
+        zdroj: z.zdroj, pocet: 0, vyhry: 0, objem: 0
+      });
+      r.pocet++;
+      if (z.faze >= 5) {
+        r.vyhry++;
+        r.objem += Number(z.cena) || 0;
+      }
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; })
+      .sort(function (a, b) { return b.objem - a.objem; });
+  }
+
+  /** Donut navratnosti zdroje. Hostitel vzniká v kodu zdroje níž,
+      takze obrazovka 20-sliby.html zustava nedotcena: zadny novy
+      slot, jen obsah stavajiciho. Kresli kresba.js (prstenec). */
+  function kresliRoiDonut(el) {
+    var host = p(el, 'pipeZdroje');
+    host = host ? host.querySelector('[data-roi]') : null;
+    var K = window.Etalon.kresba;
+    if (!host || !K || !K.prstenec) return;
+    K.prstenec(host, {
+      dily: zdrojRoi().filter(function (r) { return r.objem > 0; })
+        .map(function (r) {
+          return { jmeno: velke(r.zdroj), hodnota: r.objem };
+        }),
+      popis: 'Won amount by source',
+      stredPopis: 'won total',
+      prazdno: 'No won deal with a source yet'
+    });
+  }
+
+  /** Segment donut (ERPNext market_segment). Kolik karet nese ktery
+      segment, karty bez segmentu se nepocitaji, ty patri filtru All.
+      Hostitel vznika v kodu souctu, obrazovka zustava nedotcena. */
+  function kresliSegmentDonut(el, karty) {
+    var host = p(el, 'clSoucty');
+    host = host ? host.querySelector('[data-segdonut]') : null;
+    var K = window.Etalon.kresba;
+    if (!host || !K || !K.prstenec) return;
+    var mapa = {};
+    (karty || []).forEach(function (x) {
+      var s = String((x.k && x.k.segment) || '').trim();
+      if (!s) return;
+      mapa[s] = (mapa[s] || 0) + 1;
+    });
+    K.prstenec(host, {
+      dily: Object.keys(mapa).sort().map(function (s) {
+        return { jmeno: s, hodnota: mapa[s] };
+      }),
+      popis: 'Clients by segment',
+      stredPopis: 'segmented',
+      prazdno: 'No segment set yet'
+    });
+  }
+
+  // Kontakty (46-klient) pohltil detail klienta: osoby, dohody
+  // a dějiny kreslí O.klient přímo do svých oddílů. Renderer O.kontakty
+  // a oba aliasy jsou smazány, pomocné funkce kp* a veřejné
+  // window.Etalon.klientiPlus zůstávají.
 })();

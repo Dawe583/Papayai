@@ -147,6 +147,23 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // DANOVA TABULKA. Platne castky pro vypocet dane, jedno misto.
+  // Zdroj Financni sprava CR, overeno Prime Agentem a webem 2026-09-03.
+  // Prvni pasmo behem roku 2026 kleslo z 9984 na 9162 novelou, proto
+  // konstanta stoji v kodu a v UI po ni nezbylo ani pole. Kdo si pred
+  // novelou ulozil vlastni cislo, tomu plati jeho zaznam, viz odtok().
+  // Limity DPH se ctou odsud, ne z nastaveni, viz obratRok().
+  // ============================================================
+  var TAX = {
+    rok: 2026,
+    pausal: 9162,
+    pausal2: 16745,
+    pausal3: 27139,
+    limitDPH: 2000000,
+    limitDPHihned: 2536500
+  };
+
+  // ============================================================
   // PRÁZDNÁ DATABÁZE
   //
   // Appka se otevírá prázdná, jako čerstvě vybalený přístroj. Zůstává
@@ -295,13 +312,22 @@ window.Etalon = window.Etalon || {};
       // cesty: kilometrovník (datum, odkud, kam, km, ucel).
       // predplatne: náklady s datem další platby.
       // objednavky: vydané objednávky s číslem řady.
+      // schuzky: schůzka s klientem (ERPNext appointment), kreslí ji
+      //   Kalendar jako druh události vedle fázi a termínu.
+      // sekvence: šablony follow up sekvencí s kroky 1/7/14/30 (vlna 5).
+      // seoData: záložka Web na Radaru, rank tracker a audit a odkazy
+      //   a AI viditelnost (vlna 5, OpenSEO chování). Jmenuje se tak
+      //   i v databázi: tabulka seodata, migrace 0010.
       kontakty: [],
       majetek: [],
       smlouvy: [],
       ukoly: [],
       cesty: [],
       predplatne: [],
-      objednavky: []
+      objednavky: [],
+      schuzky: [],
+      sekvence: [],
+      seoData: []
     };
   }
 
@@ -1910,6 +1936,20 @@ window.Etalon = window.Etalon || {};
     db.zapisy = [];
     db.sliby = [];
     db.rozhodnuti = [];
+    // Nové kolekce z obchodní a CRM vlny maže taky: vymetOsivo()
+    // uklidilo po starém osivu jednou, tady je trvalá cesta, aby
+    // vymazání opravdu vymazalo vše, co potom umí zkreslit report.
+    db.naklady = [];
+    db.kontakty = [];
+    db.majetek = [];
+    db.smlouvy = [];
+    db.ukoly = [];
+    db.cesty = [];
+    db.predplatne = [];
+    db.objednavky = [];
+    db.schuzky = [];
+    db.sekvence = [];
+    db.seoData = [];
     skladPrenes(byloSklad);
     zmen(null, true);
   }
@@ -1938,16 +1978,17 @@ window.Etalon = window.Etalon || {};
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
   var MODULY = [
-    // POŘADÍ A POČET STÁLO NA MAPĚ SLOUČENÍ, docs/16-backlog.md, položka
-    // 12: jedenáct rodin, jedenáctá je sama nabídka, tedy deset značek.
-    // Od 20. srpna je jich DVANÁCT. Přibyla Home, protože domovská
-    // obrazovka je místo jako každé jiné, a GitHub, který se od Reportu
-    // odpojil; obojí zdůvodněné u své položky níž. Rozcestník vede na
-    // rodinu, ne na obrazovku: pohlcené
-    // obrazovky vlastní značku nemají a otvírají se z rodiny, která je
-    // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway, Board
-    // a nová zakázka z Jobs, Proposals a Dnešek z Pending, Deadlines
-    // a Outreach z Radaru, GitHub z Reportu, Data a Připojení ze Settings).
+    // VLNA 4 planu slouci: trinact znacek. Search sel do Inboxu i se
+    // svou znackou, protoze nalezene veci jsou misto. Leads, Sends,
+    // Accounts a Replies svou znacku ztraceji, jejich obrazovky patri
+    // pozdejsim vlnam. GitHub se vraci do Reportu, odkud se odpojil
+    // 20. srpna. Pending se jmenuje Sales, protoze na nem lezi sliby
+    // dane klientovi. Operations je novy modul nad provozem.
+    // Rozcestnik vede na rodinu, ne na obrazovku: pohlcene
+    // obrazovky vlastni znacku nemaji a otviraji se z rodiny, ktera je
+    // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway,
+    // Board a nova zakazka z Jobs, Proposals a Dnesek ze Sales,
+    // Deadlines a Outreach z Radaru, Data a Pripojeni ze Settings).
     //
     // Home stojí první, protože je to domovská obrazovka. Zanikla s ním
     // věta o Cash, která tu stávala: Cash byla domovem od sloučení
@@ -1979,18 +2020,11 @@ window.Etalon = window.Etalon || {};
     // vede na místa, ne na úkony. Značka je proto vanička, ne mikrofon.
     { jm: 'Inbox', kam: 'hromadka',
       ico: '<path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/>' },
-    // Search Inbox pohltil sazbou (jedna rodina, jedno rozvržení), značku
-    // ale má dál: nalezené věci jsou místo, a drážka hledání se podle
-    // kroku 18 nikam nestěhuje.
-    { jm: 'Search', kam: 'hledani',
-      ico: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>' },
     { jm: 'Clients', kam: 'klienti',
       ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
-    // Pending, dřív Promises. Jedna obrazovka o dvou polohách voliče:
-    // co jsem slíbil já a co leží u klienta bez odpovědi, plus Dnešek,
-    // který zůstal po zaniklém Panelu. Tři otázky téhož druhu, tedy
-    // co visí ve vzduchu.
-    { jm: 'Pending', kam: 'sliby',
+    // Sales, driv Pending. Sliby dane klientovi bez odpovedi plus Dnesek,
+    // ktery zustal po zaniklem Panelu. Co visi ve vzduchu, na jednom miste.
+    { jm: 'Sales', kam: 'sliby',
       ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
     // Radar pohltil Deadlines i Outreach: volič má dvě polohy, Zvenku
     // jsou nálezy Lovce a Termíny je termínovník povinností, který sem
@@ -2005,50 +2039,28 @@ window.Etalon = window.Etalon || {};
     // dnů, geometrie Lucide (tah 2 body, mřížka 24).
     { jm: 'Calendar', kam: 'kalendar',
       ico: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.1"/><circle cx="13" cy="14" r="1.1"/>' },
-    // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
-    // položka 12), a proč to nejsou zaniklé funkce:
-    //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
-    //   Board je v Jobs filtr Já a Všichni,
-    //   Deadlines a Outreach jsou dvě cesty do Radaru,
-    //   Proposals a Dnešek z Panelu jsou v Pending,
-    //   Data a záloha a Připojení jsou zásuvky Settings.
+    // CO ZE SEZNAMU ODESLO SLUCENIM, a proc to nejsou zanikle funkce:
+    //   Audit je oddil na desce Runwaye a Scenarios jeho vysunuta plocha,
+    //   Board je v Jobs filtr Ja a Vsichni,
+    //   Deadlines a Outreach jsou dve cesty do Radaru,
+    //   Proposals a Dnesek z Panelu jsou v Sales,
+    //   Search je v Inboxu i se svou znackou do vlny 4,
+    //   GitHub se ve vlne 4 vratil do Reportu,
+    //   Leads, Sends, Accounts a Replies znacku ve vlne 4 ztraceji,
+    //   Data a zaloha a Pripojeni jsou zasuvky Settings.
     // Modul Čas je pryč celý: stopky a kategorie odešly dřív, ruční zápis
     // odešel s evidencí hodin, protože se fakturuje za práci, ne za hodiny.
     // Actions v nabídce schválně nejsou: úkony se otevírají tažením
     // medailonu nahoru, rozcestník vede na místa, ne na úkony.
     //
-    // GITHUB MÁ OD 20. SRPNA VLASTNÍ ZNAČKU a je to obrat proti mapě
-    // sloučení, ne opomenutí. Mapa říkala, že "Report pohltil GitHub:
-    // papír s textem i čísla z Actions jsou odpověď na jednu otázku".
-    // Platilo to, dokud na obrazovce GitHub ležela jen činnost týmu.
-    // Dneska na ní leží i mřížka roku, tedy rok vlastní práce den po
-    // dni, a to není odpověď na otázku "co se za období udělalo", to je
-    // vlastní otázka. David to řekl přímo: "do těch modulů přidej
-    // GitHub". Report zůstává tam, kde byl, jen mu GitHub nepatří.
-    { jm: 'GitHub', kam: 'github',
-      ico: '<circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/>' },
-    { jm: 'Report', kam: 'report',
-      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
-    // LAutomation, docs/27-vlna8.md, oddíl 5. Dvě značky pro cizí
-    // pipeline na LinkedIn: Leads je fronta firem k oslovení, Sends
-    // nese to, co z ní dnes odešlo. Čte se RESTem jen pro čtení a
-    // připojení stojí v Settings, takže do dat appky nic z toho nepatří.
-    // Geometrie Lucide (tah 1.5 body, mřížka 24) jako u značek výš.
-    { jm: 'Leads', kam: 'automation-leads',
-      ico: '<circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/>' },
-    { jm: 'Sends', kam: 'automation-sends',
-      ico: '<path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/>' },
-    // Tri znacky vlny dodelani mainu (docs/28-main-dodelani.md).
-    // Accounts a Replies ctou tytez cizi tabulky jako Leads a Sends,
-    // porad jen pro cteni. Automation je prehled nad vsemi ctyrmi
-    // a nad pravidly, ktera bezi nad vlastnimi daty appky.
-    // Geometrie Lucide (tah 1.5 body, mrizka 24) jako u znacek vys.
-    { jm: 'Accounts', kam: 'automation-accounts',
-      ico: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/>' },
-    { jm: 'Replies', kam: 'automation-replies',
-      ico: '<path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/>' },
+    // Operations, vlna 4 planu slouci. Provoz nad vlastnimi daty appky,
+    // obrazovka 47-provoz. Znacka je balik, geometrie Lucide jako vys.
+    { jm: 'Operations', kam: 'provoz',
+      ico: '<path d="M3.5 7.5l8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="M3.5 7.5l8.5 4 8.5-4"/><path d="M12 11.5v9"/>' },
     { jm: 'Automation', kam: 'automation',
       ico: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/>' },
+    { jm: 'Report', kam: 'report',
+      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
     // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',
@@ -2277,14 +2289,16 @@ window.Etalon = window.Etalon || {};
       za kalendářní rok, ne za klouzavých dvanáct měsíců. Hranice jsou dvě:
       2 000 000 Kč znamená plátcovství od dalšího roku, 2 536 500 Kč
       okamžitě. U nepláce je to jediné číslo, které se musí hlídat
-      průběžně, a nikdo ho průběžně nepočítá. */
+      průběžně, a nikdo ho průběžně nepočítá.
+      Limity se ctou z tabulky TAX, ne z nastaveni. Klice limitDPH
+      a limitDPHihned v datech zustavaji kvuli starym zaznamum a skladu. */
   function obratRok() {
     var rok = dnes().getFullYear();
     var obrat = db.platby.reduce(function (p, x) {
       return (x.zaplaceno && zDne(x.zaplaceno).getFullYear() === rok) ? p + x.castka : p;
     }, 0);
-    var limit = db.nastaveni.limitDPH;
-    var ihned = db.nastaveni.limitDPHihned;
+    var limit = TAX.limitDPH;
+    var ihned = TAX.limitDPHihned;
     return {
       obrat: obrat,
       limit: limit,
@@ -2510,7 +2524,7 @@ window.Etalon = window.Etalon || {};
         out.push({ skupina: 'Proposals', nadpis: jmenoKlienta(n.klient),
                    pod: (STAV_NABIDKY_V_HLEDANI[n.stav] || n.stav) + ', ' +
                         cislo(n.cena) + ' Kč',
-                   kam: 'nabidky', id: n.id });
+                   kam: 'sliby', id: n.id });
       }
     });
     return out;
@@ -2641,15 +2655,32 @@ window.Etalon = window.Etalon || {};
     return out.sort(function (a, b) { return a.kdy - b.kdy; });
   }
 
-  /** Kolik peněz za měsíc odteče. Provoz, osobní odběr a daň.
-      Daň je pevná částka u paušálního režimu a procento u záloh,
-      protože tvar odtoku je v obou případech jiný. */
+  /** Jak se dan fakt pocita. Pausal z tabulky TAX plati tomu, kdo nikdy
+      nesahl na pausalniDan ani na rezervu. Sahnuti vede na zalohovy
+      vypocet, tedy procento z mesicni zaplacene castky. Displej se musi
+      ptat tady, ne prepinace danovyRezim: ten se po zavedeni TAX uz
+      neprepina a o vypoctu by lhal. Zadna zmena cisel, jen pravda
+      o tom, ktery vypocet bezi. */
+  function danPausal() {
+    var n = db.nastaveni;
+    return !((n.pausalniDan !== 9984 && n.pausalniDan !== TAX.pausal) ||
+      ((Number(n.rezerva) || 0) > 0));
+  }
+
+  /** Kolik penez za mesic odtece. Provoz, osobni odber a dan.
+      Dan se pocita automaticky z tabulky TAX. Kdo nikdy nesahl na
+      pausalniDan ani na rezervu, tomu plati pausal z tabulky. Sahnuti
+      se pozna takhle: pausalniDan jine nez 9984 a nez 9162, nebo
+      rezerva nad nulou. Oboji vede na zalohovy vypocet, tedy procento
+      z mesicni zaplacene castky. Klice danovyRezim, pausalniDan,
+      rezerva a limitDPH v datech zustavaji kvuli starym zaznamum
+      a skladu. */
   function odtok() {
     var n = db.nastaveni;
     var provoz = db.naklady.reduce(function (a, x) { return a + x.castka; }, 0);
-    var dan = n.danovyRezim === 'pausalni'
-      ? n.pausalniDan
-      : Math.round(penize().zaplaceno * n.rezerva / 100);
+    var dan = danPausal()
+      ? TAX.pausal
+      : Math.round(penize().zaplaceno * (Number(n.rezerva) || 0) / 100);
     return {
       provoz: provoz,
       odber: n.osobniOdber,
@@ -3299,7 +3330,7 @@ window.Etalon = window.Etalon || {};
         id: 'R6-' + n.id, pravidlo: 'R6', druh: 'posun',
         nadpis: 'Proposal waiting with no answer',
         veta: jmenoKlienta(n.klient) + ', sent ' + dnu(lezi) + ' ago',
-        castka: n.cena, kam: 'nabidky', co: n.id,
+        castka: n.cena, kam: 'sliby', co: n.id,
         rozpad: [
           radek('Client', jmenoKlienta(n.klient)),
           radek('Proposal', kc(n.cena)),
@@ -4714,7 +4745,7 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.data = {
     get db() { return db; },
-    FAZE: FAZE, MODULY: MODULY, MESICE: MESICE, MESICE_1: MESICE_1,
+    FAZE: FAZE, MODULY: MODULY, TAX: TAX, MESICE: MESICE, MESICE_1: MESICE_1,
     MESICE_3: MESICE_3, DNY: DNY, DNY_2: DNY_2,
 
     dnes: dnes, den: den, zDne: zDne, posun: posun, pondeli: pondeli,
@@ -4732,6 +4763,7 @@ window.Etalon = window.Etalon || {};
     popisZakazky: popisZakazky, zive: zive, vPeci: vPeci, archiv: archiv,
     kFakturaci: kFakturaci, penize: penize, obratRok: obratRok, rok: rok,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
+    danPausal: danPausal,
     // Scénáře. Stejná simulace jako Runway, jen nad upravenou pipeline,
     // a nic se neukládá.
     scenar: scenar,

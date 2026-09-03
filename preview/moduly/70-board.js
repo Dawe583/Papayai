@@ -338,12 +338,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // na desce leží tenhle oddíl v úzkém sloupci a přetažení by ho
     // useklo o kus dřív, než končí poslední karta.
     //
-    // Pruh je zároveň vstup na celou obrazovku GitHub: tady je jen
-    // jméno, větev a počet, celý přístroj (týdny, repozitáře, fronty)
-    // je jedno ťuknutí odsud, viz 72-github.js.
+    // Pruh je zároveň vstup na Report: GitHub zanikl jako vlastní pohled
+    // a jeho rok, repozitáře i fronty žijí v Reportu (vlna 3 sloučení).
+    // Tady je jen jméno, větev a počet, celý přístroj je jedno ťuknutí
+    // odsud, viz 72-github.js, který zůstává servisní vrstvou.
     return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub' + esc(kdy) + '</span>' +
-      '<div class="list tight mt2" data-go="github">' + radky + '</div>' +
+      '<div class="list tight mt2" data-go="report">' + radky + '</div>' +
       '<span class="lbl mt2">Same for the whole team, unlike the cards</span>';
   }
 

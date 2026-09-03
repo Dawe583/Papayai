@@ -954,6 +954,23 @@
         </div>
       </div>
 
+      <!-- ZALOZKY DETAILU, VLNA 1 planu slouceni. Cash vstreba obrazovku
+           Cashflow (44-cashflow.html): jeji cf sloty stoji nize jako
+           druha poloha techto zalozek, soubor 44-cashflow.html zanika.
+           Prepinac je .q-segmenty jako u obdobi vyse: nemeni se obsah,
+           meni se pohled na detaily. Horni bloky (rozpad, DPH, dan,
+           naklady) stoji porad, prepinaji se jen spodni boky: platby
+           proti cashflow. Stav drzi modul, ne data, stejna veta jako
+           u obdobi. -->
+      <div class="mt3">
+        <div class="hstack">
+          <div class="q-segmenty" role="group" aria-label="Which details to show">
+            <button class="q-segment" type="button" data-akce="zalozka" data-zalozka="platby" aria-pressed="true">Payments</button>
+            <button class="q-segment" type="button" data-akce="zalozka" data-zalozka="cashflow" aria-pressed="false">Cashflow</button>
+          </div>
+        </div>
+      </div>
+
       <!-- BOK, čtvrtý díl: hotovo za měsíc rozepsané po klientech.
            Přibyl s dokrýtím desky na 1920 (docs/23-vlna4-promakanost.md,
            rozhodnutí 5) a je to kontext hlavního čísla, ne druhé číslo:
@@ -1059,6 +1076,70 @@
         </div>
         <div class="pod mt2">Deleting an invoice removes it from the database, so it
           disappears for the whole team, not just on this device.</div>
+      </div>
+
+      <!-- CASHFLOW, VLNA 1. Obsah prevzaty z 44-cashflow.html: trojice
+           opakujicich se penez, predplatne s datem dalsi platby, faktury
+           po splatnosti, zalohy proti doplatkum a prepinac rezimu DPH.
+           Druha poloha zalozek vyse, prvni jsou platby. Sloty nesou
+           predponu cf a pise je O.cashflow v 20-penize.js, ktery zustava
+           jako cast Cash. Cisla jsou navrhova pravda pro galerii, v appce
+           je prepise renderer. -->
+      <div class="deska-bok mt3" data-p="cfBokOpakujici">
+        <span class="lbl">Recurring</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Recurring income</span><span class="v" data-p="cfPrijmy">12 000</span></div>
+          <div class="row"><span class="k">Recurring costs</span><span class="v" data-p="cfVydaje">8 400</span></div>
+          <div class="row"><span class="k">Monthly balance</span><span class="v" data-p="cfSaldo">3 600</span></div>
+        </div>
+      </div>
+
+      <!-- Idealni stav: predplatne s datem dalsi platby, serazene
+           od nejblizsiho. Prazdno je stav: nova firma jeste nic
+           neodebira. -->
+      <div class="deska-bok mt3" data-p="cfBokPredplatne">
+        <span class="lbl">Subscriptions</span>
+        <div class="list tight mt1" data-p="cfPredplatne">
+          <div class="row"><span class="k">Hosting <span class="muted">2026-09-10</span></span><span class="v tab">450</span></div>
+          <div class="row"><span class="k">Domain <span class="muted">2026-09-18</span></span><span class="v tab">300</span></div>
+          <div class="row"><span class="k">Phone <span class="muted">2026-10-01</span></span><span class="v tab">800</span></div>
+        </div>
+      </div>
+
+      <!-- Preplneni: faktury po splatnosti, nejstarsi prvni, renderer
+           je zkrouhne na deset. Koncept upominky tu nestoji: renderer
+           zadny rozdelany stav neumi a staticky vymysek by v appce
+           tvrdil, ze se upomina faktura, ktera neexistuje. -->
+      <div class="deska-bok mt3" data-p="cfBokOverdue">
+        <span class="lbl">Overdue</span>
+        <div class="list tight mt1" data-p="cfOverdue">
+          <div class="row"><span class="k">Invoice 2026/041 <span class="muted">21 days late, level 1</span></span><span class="v tab">48 000</span></div>
+          <div class="row"><span class="k">Invoice 2026/039 <span class="muted">9 days late, level 0</span></span><span class="v tab">12 000</span></div>
+          <div class="row"><span class="k">Invoice 2026/038 <span class="muted">4 days late, level 0</span></span><span class="v tab">6 000</span></div>
+        </div>
+      </div>
+
+      <!-- Zalohy proti doplatkum a stare zalohy. -->
+      <div class="deska-bok mt3" data-p="cfBokZalohy">
+        <span class="lbl">Deposits</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">30 000</span></div>
+          <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">112 000</span></div>
+          <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">1</span></div>
+        </div>
+      </div>
+
+      <!-- Prepinac DPH a dopad na odtok. Dve polohy, zadny posuvnik:
+           rezim se bud plati, nebo ne, nic mezi tim. -->
+      <div class="deska-bok mt3" data-p="cfBokDph">
+        <span class="lbl">VAT mode</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Now</span><span class="v" data-p="cfDphStav">Non payer</span></div>
+          <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">54 516</span></div>
+        </div>
+        <div class="mt2">
+          <button class="q-btn obrys mala" type="button" data-akce="cfDph">Switch mode</button>
+        </div>
       </div>
 
     </div>

@@ -956,7 +956,16 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
           v repozitáři pořád dost a padnou až s dalšími dávkami. */
   body.app .view > .screen > .stage:has(> .deska-bok),
   body.app .view > .screen > .stage:has(> .drawer[data-p="zasuvka"]),
-  body.app .view > .screen > .stage:has(> [data-p="otevreny"]) {
+  body.app .view > .screen > .stage:has(> [data-p="otevreny"]),
+  /* Bok za jedním obalem záložek. Inbox od sloučení obrazovek drží
+     boky třech svých záložek v [data-panel] s display: contents,
+     takže obal ve vykreslení neexistuje, ale v DOM ano a :has(> .deska-bok)
+     ho přes něj nevidí. Bez toho stage zůstává ve sloupci se stropem
+     --celo a na 1920 vpravo leží 1028 bodů holého smaltu (naměřeno
+     preview/stul.js, laťka 40). Obal s display: contents je pro mřížku
+     průhledný, takže se boky složí do drah, jako by obalu nebylo. */
+  body.app .view > .screen > .stage:has(> [data-panel] > .deska-bok),
+  body.app .view > .screen > .stage:has(> [data-panel] > [data-p="otevreny"]) {
     display: grid;
     /* MODULÁRNÍ SLOUPEC, ne dvě pevné dráhy. Dneska tu stály dvě dráhy
        se stropem 858 a na 1920 z toho zbývalo 734 bodů holého smaltu
@@ -1037,7 +1046,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      do vlny 2). Na desce ho mřížka vypíná: šířku měří dráha, a ta
      s oknem roste. Kdyby strop zůstal, ČELO by na 1440 stálo na 564
      uvnitř dráhy o 733 bodech a 169 bodů dráhy by bylo prázdných. */
-  body.app .view > .screen > .stage > * { max-width: var(--sirka-bloku, var(--celo)); }
+  body.app .view > .screen > .stage > *,
+  body.app .view > .screen > .stage > [data-panel] > * { max-width: var(--sirka-bloku, var(--celo)); }
 
   /* Pád na jednu dráhu. Platí i pro obrazovky, které mřížku nedostaly,
      kde je grid-column mrtvá deklarace bez následku.
@@ -1051,9 +1061,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      laťka 40). Proto tu spodní mezeru nese padding-bottom desky
      a pseudořádek se v mřížce nezobrazuje; mimo mřížku zůstává. */
   body.app .view > .screen > .stage > *,
+  body.app .view > .screen > .stage > [data-panel] > *,
   body.app .view > .screen > .stage::before { grid-column: 1 / -1; }
-  body.app .view > .screen > .stage:has(> .deska-bok)::after { display: none; }
-  body.app .view > .screen > .stage:has(> .deska-bok) { padding-bottom: var(--s3); }
+  body.app .view > .screen > .stage:has(> .deska-bok)::after,
+  body.app .view > .screen > .stage:has(> [data-panel] > .deska-bok)::after { display: none; }
+  body.app .view > .screen > .stage:has(> .deska-bok),
+  body.app .view > .screen > .stage:has(> [data-panel] > .deska-bok) { padding-bottom: var(--s3); }
 
   /* Souvislá próza má strop 444, tedy MUI Container maxWidth xs.
      Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrný znak české
@@ -1225,7 +1238,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        postavilo druhý kus ČELA vedle prvního do sloupců 3 a 4 místo pod
        něj. Sloupce se sice s oknem rozšíří (na 1920 měří ČELO 622,4),
        ale próza si drží svých 444 a řádka se tím nenatáhne. */
-    body.app .view > .screen > .stage > * { grid-column: 1 / span 2; }
+    body.app .view > .screen > .stage > *,
+    body.app .view > .screen > .stage > [data-panel] > * { grid-column: 1 / span 2; }
     /* Hlavička obrazovky stojí NAD oběma drahami, ne v ČELE. Je to
        stavový řádek a mikropopisek z anatomie obrazovky (docs/03-design.md),
        tedy "kde jsem", a to platí pro obě dráhy naráz. Vybírá je to, že
@@ -1261,8 +1275,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        na 1194 a 1440 pod sebe do sloupce 3, na 1680 vedle sebe do 3 a 4,
        na 1920 do 3, 4 a 5. */
     body.app .view > .screen > .stage > .deska-bok,
+    body.app .view > .screen > .stage > [data-panel] > .deska-bok,
     body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
-    body.app .view > .screen > .stage > [data-p="otevreny"] {
+    body.app .view > .screen > .stage > [data-p="otevreny"],
+    body.app .view > .screen > .stage > [data-panel] > [data-p="otevreny"] {
       grid-column: span 1;
       /* BOK SE ROZPOČÍTÁ PŘES CELOU DESKU, NE DO JEDNÉ ŘADY. Tohle je
          oprava pravidla 10 a je celá naměřená. Dokud bok bral jednu

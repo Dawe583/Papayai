@@ -52,28 +52,23 @@
      s tím, co odejde ven, a pole na token se podle přiznané výjimky
      v check.js schovat nesmí, a rozbalovací blok je schování.
 
-     Není tu tlačítko Uložit. Přepínač drží polohu sám, tak se ukládá
-     v okamžiku přehození a hned se to i projeví. Uložit by znamenalo, že
-     přístroj má dvě pravdy, jednu na obrazovce a druhou uvnitř.
-     Na desce je jediný oddíl Peníze a odtok, tedy to, na čem stojí runway:
-     zůstatek, odběr a tvar daně (pravidlo 4 v 50-system.js). Podskupinu
-     daně uvádí rytý mikropopisek Daň: bez něj by hranici skupiny nesla
-     jen mezera s2, která je k nerozeznání od rytmu řádků uvnitř seznamu,
-     a hierarchii má nést typografie.
+      Není tu tlačítko Uložit. Přepínač drží polohu sám, tak se ukládá
+      v okamžiku přehození a hned se to i projeví. Uložit by znamenalo, že
+      přístroj má dvě pravdy, jednu na obrazovce a druhou uvnitř.
+      Na desce je jediný oddíl Peníze a odtok, tedy to, na čem stojí runway:
+      zůstatek a odběr (pravidlo 4 v 50-system.js). Daň se počítá sama
+      z tabulky TAX v data.js, proto po ní v UI nezbylo ani pole a stojí
+      tu jen tichá věta. Podskupina daně i pole s limitem DPH odešly
+      ve vlně 4 plánu sloučení.
      Do rozbalovacích bloků patří to, co se nastaví jednou: ceník, lidé,
      přístroj, obsazení lišty, data se zálohou, stav synchronizace
      a připojení k GitHubu,
      v pořadí podle toho, jak často se na ně sahá.
      BLOK SE JMENOVAL SAZBY a nahoře v něm stálo pole s hodinovkou.
      David hodinovku škrtl 20. srpna a blok se tím jmenuje podle toho,
-     co v něm doopravdy zbylo, tedy podle ceníku. Je to jediné místo, kde
-     appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
-     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
-     Limit DPH má pole v tomhle bloku. Mění se se zákonem a migrace neumí
-     odlišit zastaralou hodnotu od vědomé volby (podrobně u POLE
-     v 50-system.js), takže ho musí umět opravit člověk, a to přímo tady,
-     ne chirurgií JSONu přes export v Data; návod káže limit jednou za rok
-     zkontrolovat.
+      co v něm doopravdy zbylo, tedy podle ceníku. Je to jediné místo, kde
+      appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
+      protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
      Moduly se tu nepřepínají. Zapínání a vypínání dělá jedině nabídka,
      podržením řádku (420 ms): jeden zdroj pravdy, jede to přes
      prepniModul a pojistka, že poslední zapnutý modul se vypnout nedá,
@@ -98,9 +93,9 @@
      s daní, rozbalovací bloky, cesty ven.
      Statický opis v tomhle fragmentu je zástupný a build.py ho nehlídá:
      proti D.MODULY kontroluje jen 02-nabidka.html.
-     Dole jsou cesty ven z nastavení, tedy k přihlášení a do rejstříku
-     obrazovek. Nejsou to řádky seznamu, ale ryté značky vedle sebe: tři
-     řádky pod sebou stály na telefonu 138 bodů, tři značky v řadě 85. -->
+      Dole je cesta ven z nastavení, tedy k přihlášení. Je to rytá značka:
+      řádek seznamu stál na telefonu 138 bodů, značka v řadě 85. Rejstřík
+      obrazovek odešel ve vlně 0, generování rejstříku s ním. -->
 <style>
   /* Skrytý řádek a schovaný dialog. Seznam i dialog si vynucují vlastní
      display, a ten by přebil skrytí z prohlížeče. Skrývá se daňový režim:
@@ -241,17 +236,14 @@
      nikde nesejdou; zůstává jen odsazení. */
   .s-nastaveni .rule.bleed + .q-harmonika { border-top: 0; }
 
-  /* Cesty ven z nastavení. Tři ryté značky vedle sebe, ne tři řádky
-     pod sebou. Je to táž komponenta jako řádek v nabídce, tedy ikona
+  /* Cesta ven z nastavení. Rytá značka, ne řádek seznamu: je to táž
+     komponenta jako řádek v nabídce, tedy ikona
      a popisek bez plochy a bez rámečku, jen s údajem pod sebou.
 
      Proč vedle sebe: tři řádky seznamu stály 138 bodů na telefonu a 182
      v rámečku galerie, tři značky v řadě stojí kolem šedesáti. Zároveň to
      obrazovku ukončí: dole není další seznam k pokračování, ale pás cílů,
-     za kterým už nic není.
-
-     Sloupce se skládají samy: až Rejstřík z appky zmizí, zbude jeden
-     a vezme si šířku bez zásahu do stylu. */
+     za kterým už nic není. Zbyla jedna: rejstřík odešel ve vlně 0. */
   /* BUŇKA MŘÍŽKY JE POVRCH, NE ROZVRŽENÍ. Doktrína ji jmenuje mezi tím,
      co se mezi telefonem a stolem lišit NESMÍ (03-design.md, ZÁVAZNÉ
      PRAVIDLO), a brána preview/shoda.js ji měří na bod. Se dvěma drahami
@@ -378,46 +370,10 @@
            zapsaný je jen poznámka. Opis je stav se zapsaným zůstatkem. -->
       <div class="pod dim mt1" data-p="zustatekPod">Entered today.</div>
 
-      <!-- Hranici podskupiny drží rytý mikropopisek, ne mezera. Samotný
-           krok s2 nad seznamem to neumí: rytmus řádků uvnitř seznamu
-           dělá vizuálně asi patnáct bodů, takže by hranice byla
-           k nerozeznání od mezery mezi řádky. Hierarchii nese typografie.
-
-           DAŇOVÝ REŽIM JSOU DVĚ KOLEČKA, NE PÁČKA. Paušální daň je pevná
-           částka měsíčně, zálohy jsou procento z příjmu, a dohromady
-           nedávají smysl: je to volba jednoho ze dvou, tedy přesně to,
-           co MUI kreslí jako Radio. Páčka tvrdila, že se dá vypnout,
-           a vypnutá páčka žádný třetí režim neznamenala. -->
-      <span class="lbl mt2">Tax</span>
-      <div class="list tight">
-        <div class="row packa">
-          <label class="q-volba">
-            <button class="q-radio" role="radio" aria-checked="true"
-                    data-akce="rezim" data-rezim="pausal"
-                    aria-label="Flat tax"><i class="znak"></i></button>
-            <span>Flat tax</span>
-          </label>
-          <span class="zdroj" data-p="rezimPopis">fixed amount per month</span>
-        </div>
-        <div class="row packa">
-          <label class="q-volba">
-            <button class="q-radio" role="radio" aria-checked="false"
-                    data-akce="rezim" data-rezim="zalohy"
-                    aria-label="Tax prepayments"><i class="znak"></i></button>
-            <span>Tax prepayments</span>
-          </label>
-        </div>
-        <div class="row" data-p="radekPausal">
-          <span class="k">Amount per month, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="pausalniDan"
-                inputmode="numeric" value="9 984" aria-label="Flat tax per month"></span>
-        </div>
-        <div class="row" data-p="radekRezerva" hidden>
-          <span class="k">Tax reserve, %</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="rezerva"
-                inputmode="numeric" value="30" aria-label="Tax reserve"></span>
-        </div>
-      </div>
+      <!-- Dan se pocita sama z tabulky TAX v data.js, proto tu neni ani
+           pole. Ticha veta, ne blok: nastavuje se jednou za zakon, ne
+           denne. -->
+      <div class="pod dim mt1">Tax is figured automatically from the current tables.</div>
       </section>
 
       <!-- Hranice oddílu: mezera s3 a vlasová linka přes celou šířku.
@@ -468,18 +424,6 @@
             </div>
           </div>
           <div class="txt dim mt1">Empty row means that work has no starting price.</div>
-
-          <!-- Limit DPH stojí pod ceníkem a pod vlastním mikropopiskem, protože
-               to není cena práce, ale hranice ze zákona. Sem patří ze
-               stejného důvodu jako ceník: nastaví se jednou za rok. -->
-          <span class="lbl mt3">VAT registration</span>
-          <div class="list tight">
-            <div class="row">
-              <span class="k">VAT threshold, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" value="2 000 000" aria-label="VAT registration threshold"></span>
-            </div>
-          </div>
           </div>
         </div>
       </div>
@@ -899,8 +843,8 @@
         <div class="list tight mt1">
           <div class="row"><span class="k">Running costs</span><span class="v tab">7,000 Kč</span></div>
           <div class="row"><span class="k">Personal draw</span><span class="v tab">30,000 Kč</span></div>
-          <div class="row"><span class="k">Tax</span><span class="v tab">9,984 Kč</span></div>
-          <div class="row"><span class="k">Total</span><span class="v tab">46,984 Kč</span></div>
+          <div class="row"><span class="k">Tax</span><span class="v tab">9,162 Kč</span></div>
+          <div class="row"><span class="k">Total</span><span class="v tab">46,162 Kč</span></div>
         </div>
       </div>
 
@@ -916,9 +860,10 @@
       <!-- Hranice oddílu: rozbalovací bloky nahoře, cesty pryč z nastavení dole. -->
       <div class="rule bleed mt3"></div>
 
-      <!-- Dvě ryté značky vedle sebe. Pod popiskem stojí to, co o cíli
-           platí teď: jestli je přístroj přihlášený a kolik má appka
-           obrazovek. Údaje píše 50-system.js do týchž data-p jako dřív. -->
+      <!-- Jediná rytá značka. Pod popiskem stojí to, co o cíli
+           platí teď: jestli je přístroj přihlášený. Údaj píše
+           50-system.js. Cesta k rejstříku odešla ve vlně 0, generování
+           rejstříku s ní. -->
       <div class="cesty deska-bok">
         <!-- Přihlášení k databázi. Je to jediné místo, po kterém z appky
              odejdou ven data, kdežto GitHub jen čte, takže tady zůstává
@@ -928,11 +873,6 @@
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
           <span class="lbl">Sign in</span>
           <span class="stav" data-p="ucetPod">not signed in</span>
-        </button>
-        <button class="cesta" data-go="rejstrik">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
-          <span class="lbl">Index</span>
-          <span class="stav" data-p="rejstrikPod">22 screens</span>
         </button>
       </div>
 

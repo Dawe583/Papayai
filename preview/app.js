@@ -1533,13 +1533,44 @@ window.Etalon = window.Etalon || {};
   // Podržím medailon, mluvím, pustím. Uloží se do Inboxu.
   // ============================================================
 
+  // Slouceni: pohled zapis neni, Capture je zalozka Inboxu (30-zapis.js,
+  // ZALOZKY RODINY). Koren zapisu je panel v pohledu hromadka, trida
+  // nahrava patri na panelovy medailon a prepis si ji precte
+  // pozorovatelem v 30-zapis.js.
+  function korenZapisu() {
+    if (pohledy.zapis) return pohledy.zapis;
+    var h = pohledy.hromadka;
+    if (!h) return null;
+    return h.querySelector('[data-panel="zapis"]') || h;
+  }
+
+  function zalozkaZapisu(kam) {
+    var h = pohledy.hromadka;
+    if (!h) return;
+    var zal = h.querySelector('[data-akce="zalozka"][data-id="' + kam + '"]');
+    if (zal) zal.click();
+  }
+
   function spustZapis() {
-    if (aktualni === 'zapis' || !pohledy.zapis) return;
-    jdi('zapis');
-    var el = pohledy.zapis;
-    var med = el.querySelector('.medallion');
-    if (med) med.classList.add('nahrava');
-    nahravani = { od: Date.now(), vlna: P.vlna(el.querySelector('[data-p="vlna"]')) };
+    if (pohledy.zapis) {
+      if (aktualni === 'zapis') return;
+      jdi('zapis');
+      var el = pohledy.zapis;
+      var med = el.querySelector('.medallion');
+      if (med) med.classList.add('nahrava');
+      nahravani = { od: Date.now(), vlna: P.vlna(el.querySelector('[data-p="vlna"]')) };
+      if (nahravani.vlna) nahravani.vlna.start(D.db.nastaveni.mikrofon === true);
+      return;
+    }
+    // Sloucena cesta: zapis sel jdi('hromadka') s prepnutim zalozky
+    // Capture a tridou nahrava na panelovem medailonu.
+    jdi('hromadka');
+    zalozkaZapisu('zapis');
+    var koren = korenZapisu();
+    if (!koren) return;
+    var medSlouceny = koren.querySelector('.medallion');
+    if (medSlouceny) medSlouceny.classList.add('nahrava');
+    nahravani = { od: Date.now(), vlna: P.vlna(koren.querySelector('[data-p="vlna"]')) };
     if (nahravani.vlna) nahravani.vlna.start(D.db.nastaveni.mikrofon === true);
   }
 
@@ -1547,19 +1578,21 @@ window.Etalon = window.Etalon || {};
     if (!nahravani) { if (aktualni === 'zapis') zpet(); return; }
     var vterin = Math.round((Date.now() - nahravani.od) / 1000);
     if (nahravani.vlna) nahravani.vlna.stop();
-    var med = pohledy.zapis.querySelector('.medallion');
+    var koren = korenZapisu();
+    var med = koren && koren.querySelector('.medallion');
     if (med) med.classList.remove('nahrava');
     nahravani = null;
 
     if (vterin < 1) {
       // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
-      zpet();
+      if (aktualni === 'zapis') zpet();
       dialog('Capture', 'What should I remember', function (text) {
         if (!text) return;
         D.novyZapis(text, 'psaní');
         Z.cvak('cedule');
         rekni('V Inboxu');
         jdi('hromadka');
+        zalozkaZapisu('hromadka');
       });
       return;
     }
@@ -1567,6 +1600,7 @@ window.Etalon = window.Etalon || {};
     Z.cvak('cedule');
     rekni('Saved, ' + vterin + ' s');
     jdi('hromadka');
+    zalozkaZapisu('hromadka');
   }
 
   // ============================================================
@@ -1787,7 +1821,14 @@ window.Etalon = window.Etalon || {};
     var druh = tah.druh;
     tah = null;
     if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
-    if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
+    // Slouceni: pohled hledani neni, Search je zalozka Inboxu
+    // (30-zapis.js, ZALOZKY RODINY). Cesta z gesti i z klavesy /
+    // proto jde do hromadky a prete prepnuti zalozky.
+    if (druh === 'hledani' && dy > 70) {
+      Z.cvak('mechanika');
+      jdi('hromadka');
+      zalozkaZapisu('hledani');
+    }
     if (druh === 'plocha') {
       plocha.style.transform = '';
       if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
@@ -1861,7 +1902,12 @@ window.Etalon = window.Etalon || {};
 
     if (e.key === 'ArrowRight') skoc(1);
     if (e.key === 'ArrowLeft') skoc(-1);
-    if (e.key === '/') { e.preventDefault(); jdi('hledani'); }
+    if (e.key === '/') {
+      e.preventDefault();
+      // Slouceni: hledani je zalozka Inboxu, viz gesti vyse.
+      jdi('hromadka');
+      zalozkaZapisu('hledani');
+    }
 
     // Zkratky. Jen na stole, protože na telefonu není klávesnice a znak
     // by se stejně nedal napsat jinam než do pole, ze kterého se sem
@@ -2781,7 +2827,8 @@ window.Etalon = window.Etalon || {};
       try { o.tik(pohledy[aktualni]); } catch (e) {}
     }
     if (nahravani) {
-      var pole = pohledy.zapis.querySelector('[data-p="cas"]');
+      var korenTiku = korenZapisu();
+      var pole = korenTiku && korenTiku.querySelector('[data-p="cas"]');
       var v = Math.floor((Date.now() - nahravani.od) / 1000);
       if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
     }

@@ -1,223 +1,111 @@
-<!-- Pending, česky co visí. Jedna obrazovka na všechno, co čeká na
-     odpověď: co jsem slíbil já, a co jsem nabídl a mlčí se na to.
+<!-- Sales, česky obchod. Jedna obrazovka na všechno, co přináší práci:
+     trychtýř zvenku dovnitř. Tři záložky pod sebou, na telefonu i na
+     stole stejně, protože tvar součástky ani počet prvků se mezi
+     zařízeními lišit nesmí (03-design.md, ZÁVAZNÉ PRAVIDLO):
 
-     KOMPOZICE PO VLNI 6 (docs/26-vlna6.md, G3). Vlevo nahoře stojí
-     hlavní číslo, pod ním dvě karty VEDLE SEBE, na telefonu pod sebou,
-     pak Dnešek jako vodorovný pás úkolů a pod ním seznam podle voliče.
-     Čísla o seznamech, vzorek pro Runway i přehled stavů jdou do boků,
-     tedy do zbývajících drah; na 1920 má tak každá dráha obsah a nic
-     nevisí ve vzduchu bez opory.
+       Pipeline   kanban s vahou, lead sloupec první, trychtýř konverze
+                  a donut důvodů proher, fronta follow upu, koncepty,
+                  výhry a prohry, zdroj a provize
+       Proposals  obsah z 19-nabidky.html: co leží bez odpovědi, úspěšnost,
+                  vzorek pro Runway, stavy a bilance (soubor 19 pak smazán)
+       Promises   obsah z 20-sliby.html: co jsem slíbil a do kdy, lhůty,
+                  hotové a zítřek
 
-     PROČ JSOU TO DVĚ POLOHY JEDNÉ OBRAZOVKY A NE DVĚ OBRAZOVKY. Podle
-     mapy sloučení (docs/16-backlog.md, položka 12) Pending pohlcuje
-     Promises, Proposals a Dnešek z Panelu. Slib a nabídka jsou tentýž
-     tvar: věta, protějšek, lhůta a jediná otázka "ozve se to samo, nebo
-     to musím zvednout já". Volič má dvě polohy a pod ním jeden seznam,
-     jedno hlavní číslo a jedno tlačítko dole, které mění jen sloveso.
+     Mapa sloučení (docs/16-backlog.md, položka 12) vedla Pending přes
+     volič o dvou polohách. Vlna 2 plánu sloučení ho mění na Sales se
+     třemi záložkami a titulek obrazovky je Sales. Pipeline sem patří,
+     protože 45-pipeline.html pohlcuje tahle obrazovka (soubor 45 pak
+     smazán): kanban kreslí O.pipeline v moduly/40-obchod.js, kód zůstává,
+     alias O.pipeline je smazán a renderer se jmenuje přímo.
 
-     KARTY JSOU VOLIČ. Drážka se segmenty se na dvě velká tlačítka
-     přestavěla schválně: karta Promises a karta Proposals nesou jméno
-     polohy a větu o tom, co v ní čtu, a ťuknutí do kteréhokoliv místa
-     karty přepne. Značky zůstávají původní (button.seg s data-akce
-     a data-id), takže modul přepíná beze změny; jezdec drážky je
-     zbytečný, aktivní kartu hlásí obrys a plná tuš. Živé počty na
-     kartách by potřebovaly sahat do moduly/40-obchod.js, který tahle
-     vlna nevlastní; čísla proto čtou hlavní číslo, Dnešek, seznam
-     a boky, které modul dopisuje všem.
+     ZÁLOŽKY JSOU VOLIČ. Poloha je v paměti modulu O.sliby, ne v datech:
+     je to poloha ruky nad deskou. Bloky se schovávají po jednom, ne do
+     obalu: mřížka desky v preview/app.css pozná jen přímé potomky plochy
+     a obal by jí vzal všechny boky. Každý renderer (O.pipeline, O.nabidky
+     i větev slibů) kreslí do celé obrazovky, sloty data-p jsou v souboru
+     po jednom, viz konec.
 
-     DNEŠEK STOJÍ V PÁSU. Je to jediná věc, kterou Panel uměl a nikdo
-     jiný ne: sliby s termínem na dnešek a zápisy, které čekají
-     v Inboxu. Není to třetí poloha voliče, protože to není seznam
-     k procházení, ale odpověď na otázku, co má být hotové do večera.
-     Řádky se skládají vodorovně do chipsů, které se při nedostatku
-     místa zalomí na další řadu; odškrtávat se má v seznamu pod pásem,
-     tam jsou zaškrtátka s odskokem.
+     KRESBA DO TRYCHTÝŘE A DO DŮVODŮ. Oba donuty kreslí kresba.js
+     (prstenec), hostitelé zůstávají v galerii prázdní s větou: statický
+     donut by v ostré appce lhal dřív, než modul stihne překreslit.
+     Prázdno u nich říká prstenec sám, když není z čeho počítat.
 
-     SLÍBENO. Slib je položka seznamu (.q-polozka) se zaškrtávátkem
-     (.q-zatrzitko) a se štítkem termínu (.q-chip), tedy tři součástky
-     z knihovny a nic vlastního. Prošlé sliby jsou nahoře, ne zabalené
-     v šuplíku: seznam je řazený podle termínu, takže to, co mělo být
-     dávno hotové, leží první. Schovat prošlý slib by znamenalo dělat
-     z nástroje kamaráda, který mlčí.
+     LEAD SLOUPEC je první sloupec kanbanu a čte klienty se stavem lead
+     (ERPNext lead, u nás ho zakládá Radar při přijetí nálezu). Když žádný
+     není, sloupec to řekne, není to chyba, jen začátek trychtýře.
 
-     BARVA ŠTÍTKU TERMÍNU ZNAMENÁ BLÍZKOST, a nic jiného na obrazovce
-     barvu nemá. Prošlé nese pozor, dnešek a zítřek varování, dál bez
-     barvy, splněné úspěch. Lhůta je stejná jako v hori() v data.js.
-     Text ve štítku je vždycky celý ("prošlo před 2 dny", "dnes"),
-     protože barva nesmí nést údaj sama. Splněné se odškrtnou
-     a propadnou dolů, potlačené; nemizí, odškrtnutý slib je doklad, že
-     jsem to udělal, a zaškrtávátko se dá vzít zpátky. Slib bez termínu
-     neexistuje, tak nový vzniká ve dvou krocích, věta a lhůta.
-
-     NABÍDKY. Hlavní číslo je součet toho, co leží u klientů bez odpovědi,
-     a vedle něj štítek s tečkou: nabídka bez odpovědi sedm dní se musí
-     hlásit sama, a je to stejná lhůta jako v hori() v data.js. Ťuknutí
-     na řádek posune stav dál. U odmítnuté se ptá na jeden důvod, protože
-     po dvaceti nabídkách je to to nejcennější v celém modulu: jediné
-     místo, kde je vidět, na čem obchod padá. Úspěšnost, důvod a vzorek
-     pro Runway stojí v boku, tedy v dráze kontextu, ne v čele: jsou to
-     čísla o seznamu, ne seznam.
-
-     TŘI BOKY, tedy pět drah na 1920 (docs/20-upgrade.md, rozhodnutí 1).
-     Čelo bere dva sloupce a nese hrdinu, karty, pás Dnešku a seznam.
-     Každý .deska-bok jeden sloupec: rozpad podle blízkosti termínu
-     nebo úspěšnost obchodů, nedávná práce či vzorek pro Runway, a
-     zítra s celkovým přehledem slibů. Obsah do nich píše
-     moduly/40-obchod.js, tady leží jen návrhová pravda pro galerii.
-
-     Filtr Já a Všichni sedí u popisku obrazovky a kreslí se, jen když
-     přístroj o víc lidech opravdu ví. Přepínač, který nemá co přepínat,
-     je šum.
-
-     Prázdno je tady dobrá zpráva a musí tak i znít, takže stojí
-     uprostřed volného seznamu, ne zaražené pod linkou. -->
+     Statický výpis je návrhová pravda pro galerii, v appce ho přepíše
+     modul. -->
 <style>
-  /* ===== HRDINA A KARTY =====
-     Vlevo nahoře hlavní číslo, pod ním karty. Blok si drží jeden sloupec
-     toku, takže na telefonu všechno padá pod sebe a na desce stojí
-     celý blok v ČELE, tedy přes dva sloupce mřížky. */
-  .s-sliby .pending-hlava {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s3);
-  }
+  /* SCHOVANÉ BLOKY ZÁLOŽEK. Přepínání schovává bloky po jednom přes
+     hidden, tak tu musí platit tvrdě: .list i .deska-bok si píšou
+     vlastní display a ten by prostou značku přebil. Bez toho by svítily
+     všechny tři záložky naráz. */
+  .s-sales [hidden] { display: none !important; }
 
-  /* Štítek znamení vedle hlavního čísla, ne nad ním. Hlavní číslo je
-     vysoké přes čtyřicet bodů, takže štítek na jeho řádce nestojí ani
-     bod navíc; nad číslem by si vzal celou vlastní řádku. */
-  .s-sliby .znameni { flex: none; margin-left: auto; min-width: 0; }
+  /* Prázdný volič mizí docela. Kreslí se, jen když má co přepínat. */
+  .s-sales .volic:empty { display: none; }
 
-  /* Karty jsou volič. Dvě tlačítka pod sebou na telefonu, vedle sebe
-     na desce; dotaz na kontejner se zeptá plochy, takže se rozsvítí
-     jen v appce nad prahem, v galerii zůstane telefonní stoh. Jezdec
-     drážky tu nemá co říct, aktivní kartu nese obrys. */
-  .s-sliby .karty { display: grid; grid-template-columns: 1fr; gap: var(--s2); padding: 0;
-    background: none; }
-  @container deska (min-width: 858px) {
-    body.app .view > .screen > .stage .s-sliby .karty,
-    .s-sliby .karty { grid-template-columns: 1fr 1fr; }
+  /* KANBAN. Sloupec je fáze, váha stojí u jména, částka vpravo. První
+     sloupec patří leadům, tedy firmám, se kterými se ještě nemluví.
+     Na úzkém displeji jeden sloupec, na stole tři vedle sebe. */
+  .s-sales .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .s-sales .kanban { grid-template-columns: repeat(3, 1fr); }
   }
-  .s-sliby .karty .jezdec { display: none; }
-  /* Přepisuji i to, co segment dědí z drážky: horní a dolní průhledný rám
-     se záporným okrajem tam držel cíl dotyku u tenké drážky, tady kartu
-     jen posouval proti mřížce. Cíl dotyku řeší výška karty sama. */
-  .s-sliby .karta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    /* Čtyřka mezi jménem polohy a jeho popisem je mimo žebřík pravidla 2
-       a brána preview/kompozice.js ji hlásila dvakrát na obrazovku,
-       v klidu i ve stavu .on. Nejmenší rung je 8. */
-    gap: var(--s1);
-    padding: 14px 16px;
-    margin: 0;
-    border: var(--w-s) solid rgba(0, 0, 0, 0);
-    background-clip: padding-box;
-    background-image: linear-gradient(145deg, var(--well-a), var(--well-b));
-    border-radius: var(--r-plny);
-    font-family: inherit;
-    text-align: left;
-    white-space: normal;
-    text-transform: none;
-    letter-spacing: normal;
-    cursor: pointer;
-    transition: box-shadow var(--t-navrat, 0.25s) var(--ease);
-  }
-  /* Jméno polohy nese plnou tuš, když je aktivní, a tuš 2, když není.
-     Stejný kontrast jako segmenty voliče, jen na větší ploše. */
-  .s-sliby .karta .k-jmeno {
-    font-size: var(--t5);
-    font-weight: 500;
-    letter-spacing: var(--t5-ls);
-    color: var(--ink-volic);
-  }
-  .s-sliby .karta .k-popis {
+  .s-sales .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
+  .s-sales .sloupec .prazdno { margin-top: var(--s1); }
+  .s-sales .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
+
+  /* DONUT. Hostitel je kresba, velikost drží proměnné z grafy.css.
+     Popisek pod ním je věta, ne štítek, tak nemá verzálky. */
+  .s-sales .donut { display: flex; justify-content: center; margin-top: var(--s2); min-height: 96px; }
+  .s-sales .donut:empty::after {
+    content: "Drawing waits for data.";
+    align-self: center;
     font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
   }
-  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-2); }
-  .s-sliby .karta.on .k-jmeno { color: var(--ink); }
-
-  /* ===== PÁS DNESKU =====
-     Řádky z modulu se skládají do chipsů. Chip je pilulka s tečkou:
-     úkol, ne řádek tabulky, tak nemá dělicí linky ani levý sloupec
-     hodnot. Pás se při nedostatku místa zalomí, nikdy nescrolluje
-       do boku, protože vodorovný posuvník by skrýval, co čeká. */
-  /* Mezera byla 10 px. Deset není na žebříku pravidla 2 (8, 16, 24, 40,
-     48, 72) a brána preview/kompozice.js ji hlásila jako jednu ze čtyř
-     hodnot mimo na 402. Šestnáctka je nejbližší rung a proximitě chipsů
-     prospívá: chip nese uvnitř 14 bodů, takže z 10 ku 14, tedy 0,7,
-     je 16 ku 14, tedy 1,14. */
-  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .s-sliby .pas .row {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border: 0;
-    background: none;
-    border-radius: 999px;
-    font-size: var(--t5);
-    line-height: var(--t5-lh);
-    box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
+  .s-sales .pod {
+    font-size: var(--t6);
+    line-height: 1.45;
+    color: var(--ink-3);
   }
-  .s-sliby .pas .row::before {
-    content: "";
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ink-3);
+
+  /* HLAVNÍ ČÍSLO NABÍDEK. Štítek ticha stojí vedle něj, ne nad ním:
+     číslo je vysoké přes čtyřicet bodů, tak štítek na jeho řádce nestojí
+     ani bod navíc. Zprava se přisune sám a smrští se na výpustku. */
+  .s-sales .ticho { flex: none; margin-left: auto; min-width: 0; }
+  /* Součty nad deset milionů. Zmenší se počítadlo, ne panel, a krok dolů
+     je celý stupeň stupnice, ne číslo vybrané okem. */
+  .s-sales .hero.uzke { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
+
+  /* ŘÁDEK NABÍDKY. Jméno, štítek a částka na jedné řádce, tak je řádek
+     přesně 44 bodů, tedy cíl dotyku z knihovny. Jméno se ořízne výpustkou,
+     celé je o ťuknutí dál na kartě klienta. Uzavřená nabídka je doklad,
+     ne práce, tak se ztlumí, štítek si barvu nechá, protože nese stav. */
+  .s-sales .q-polozka .jmeno {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .s-sliby .pas .row .v { font-size: var(--t6); }
+  .s-sales .q-polozka > .q-chip { flex: 0 1 auto; min-width: 0; }
+  .s-sales .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
+  .s-sales .q-polozka.hotova .jmeno,
+  .s-sales .q-polozka.hotova > .akce { color: var(--ink-3); }
 
-  /* ===== ŘÁDKY SEZNAMU ===== */
-
-  /* Řádek slibu. Zaškrtávátko a text se rovnají podle horní hrany, aby
-     krabička seděla u prvního řádku textu i u dlouhé věty; knihovna je
-     staví na střed, protože počítá s jednořádkovou položkou.
-
-     DVANÁCTKA A DESÍTKA NÍŽ ODEŠLY, VLNA 13, A BYLA TO POČETNÍ CHYBA,
-     ne volba. Obě čísla se počítala z cíle dotyku: (44 - 20) / 2 = 12
-     u krabičky a (44 - 24) / 2 = 10 u štítku, tedy jako by první řádek
-     textu byl vysoký 44 bodů. První řádek textu je ale vysoký 20
-     (T5, --t5-lh), takže obojí kleslo o 12 bodů pod jeho střed.
-
-     Naměřeno na sestavené appce na 402, Den, řádek Zkušební slib
-     splněný, tedy jednořádkový:
-       věta          y 669 az 689, střed 679
-       krabička      y 681 az 701, střed 691   (o 12,0 níž)
-       štítek done   y 679 az 703, střed 691   (o 12,0 níž)
-     Na 1440 totéž na bod. U dvouřádkového slibu se to schová mezi větu
-     a řádek komu, u jednořádkového je krabička viditelně pod textem.
-
-     Po zásahu: krabička 20 bodů proti řádce 20 bodů, tedy odsazení nula,
-     štítek 24 proti 20, tedy (20 - 24) / 2 = -2. Oba středy sedí na 679.
-     Výška jednořádkového řádku tím spadne z 51 na 44, což je přesně
-     --dotyk, tedy laťka cíle dotyku, ne nová hodnota. Cíl krabičky je
-     44 bodů pseudoprvkem vystředěným na kresbě (knihovna.css,
-     .q-zatrzitko::after), takže po zásahu sahá 4 body nad hranu řádku;
-     do cíle sousedního řádku to nezasáhne, ten končí 4 body dřív. */
-  .s-sliby .q-polozka.slib { align-items: flex-start; }
-  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 0; }
-  /* Dva body mezi větou slibu a řádkem komu nejsou na žebříku pravidla 2
-     a brána preview/kompozice.js je hlásila dvakrát na obrazovku.
-     Nejmenší rung je 8. */
-  .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
-  /* Štítek termínu na střed prvního řádku věty, viz měření u krabičky
-     výš: štítek 24 bodů proti řádce 20 dává -2. */
-  .s-sliby .q-polozka.slib > .akce { margin-top: -2px; }
-  .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
-  /* Řádek komu. Zlomí se stejně jako věta slibu nad ním, a je to
-     samostatné pravidlo, ne přilepení k .co: .co je věta s mezerami,
-     kdežto komu je jméno, tedy jediný řetězec, který mezeru mít nemusí.
-     Změřeno v galerii, jméno Branzly-Leadora/Autoservis_Topinka_a_synove
-     (43 znaků bez mezery): řádek narostl z 64,7 na 175,5 bodu, přečuhoval
-     64,0 bodu přes tělo položky a 2,3 bodu přes položku samotnou, plocha
-     .stage měla vodorovný přesah 3 body. Po zásahu se jméno láme na dva
-     řádky, přesah přes tělo i přes položku je 0,0 a .stage má nulu. */
-  .s-sliby .q-polozka .komu {
+  /* ŘÁDEK SLIBU. Zaškrtávátko a text se rovnají podle horní hrany, aby
+     krabička seděla u první řádky i u dlouhé věty. Štítek termínu stojí
+     na středu první řádky: štítek 24 bodů proti řádce 20 dává minus 2.
+     Splněný slib je doklad, tak se věta ztlumí, štítek si barvu nechá. */
+  .s-sales .q-polozka.slib { align-items: flex-start; }
+  .s-sales .q-polozka.slib > .q-zatrzitko { margin-top: 0; }
+  .s-sales .q-polozka.slib > .telo { gap: var(--s1); }
+  .s-sales .q-polozka.slib > .akce { margin-top: -2px; }
+  .s-sales .q-polozka .co { overflow-wrap: anywhere; }
+  .s-sales .q-polozka .komu {
     min-width: 0;
     overflow-wrap: anywhere;
     font-size: var(--t6);
@@ -225,36 +113,10 @@
     font-style: normal;
     color: var(--ink-3);
   }
-  /* Splněný slib je doklad, ne práce. Věta se ztlumí o stupeň tuše,
-     štítek si barvu nechává, protože nese stav. */
-  .s-sliby .q-polozka.hotovo .co { color: var(--ink-3); }
-
-  /* Filtr Já a Všichni. Dvě slova u popisku obrazovky, stav nese kontrast
-     tuše. Není to volič: volič přepíná, na co se dívám, filtr přepíná, čí
-     to je. Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk,
-     modul do slotu nic nezapíše a přepínač, který nic nepřepíná, je šum. */
-  .s-sliby .celo { min-width: 0; }
-  .s-sliby .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-  .s-sliby .filtr:empty { display: none; }
-  .s-sliby .filtr .kdo {
-    padding: 9px 4px;
-    margin: -9px -4px;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: var(--t6);
-    line-height: 1;
-    color: var(--ink-3);
-    cursor: pointer;
-  }
-  .s-sliby .filtr .kdo.on { color: var(--ink); }
-
-  /* Majitel slibu. Stojí na řádku komu, tedy vedle klienta, ne na
-     vlastním: slib má nejvýš dvě jména a druhý řádek by seznam natáhl.
-     Ťuknutím se slib přiřadí někomu jinému, takže je to vlastní cíl
-     uvnitř řádku. Vnější cíl řádku, tedy odškrtnutí, zůstává nedotčený:
-     closest v obsluze najde ten vnitřní dřív. */
-  .s-sliby .komu .majitel {
+  .s-sales .q-polozka.hotova .co { color: var(--ink-3); }
+  /* Majitel slibu stojí na řádku komu, ne na vlastním: slib má nejvýš
+     dvě jména a druhý řádek by seznam natáhl. Ťuknutím se slib přiřadí. */
+  .s-sales .komu .majitel {
     display: inline-block;
     padding: 7px 3px;
     margin: -7px -3px;
@@ -265,23 +127,8 @@
     color: var(--ink-2);
     cursor: pointer;
   }
-
-  /* Řádek nabídky v poloze Nabídky. Kreslí ho tentýž modul jako Proposals,
-     takže je to táž .q-polozka; přibývá jen zalamování jména. */
-  .s-sliby .q-polozka .jmeno {
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .s-sliby .q-polozka > .q-chip { flex: 0 1 auto; min-width: 0; }
-  .s-sliby .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
-  .s-sliby .q-polozka.hotova .jmeno,
-  .s-sliby .q-polozka.hotova > .akce { color: var(--ink-3); }
-
-  /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
-     zamlčet, kolik jich je. Je to poznámka pod seznamem, ne položka. */
-  .s-sliby .vic {
+  /* Zbytek splněných se neschovává, jen sečte: odškrtnutý slib je doklad. */
+  .s-sales .vic {
     padding: 12px 0;
     font-size: var(--t6);
     line-height: var(--t6-lh);
@@ -289,80 +136,75 @@
     border-top: var(--w-s) solid var(--rule-d);
   }
 
-  /* Mikropopisek pod vzorkem. Je to věta, ne štítek, tak nemá verzálky
-     ani prostrkání. */
-  .s-sliby .pod {
+  /* FILTR JÁ A VŠICHNI. Dvě slova u seznamu slibů, stav nese kontrast
+     tuše. Kreslí se, jen když přístroj o víc lidech opravdu ví. Prázdný
+     filtr mizí docela, přepínač bez přepínání je šum. */
+  .s-sales .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .s-sales .filtr:empty { display: none; }
+  .s-sales .filtr .kdo {
+    padding: 9px 4px;
+    margin: -9px -4px;
+    border: 0;
+    background: none;
+    font: inherit;
     font-size: var(--t6);
-    line-height: 1.45;
+    line-height: 1;
     color: var(--ink-3);
+    cursor: pointer;
+  }
+  .s-sales .filtr .kdo.on { color: var(--ink); }
+
+  /* ČÍSLO A POPISEK STATISTIKY. Obojí na jednu řádku s ořezem: statistiky
+     stojí vedle sebe a zalomený popisek by dvojici roztrhl na tři řádky.
+     Trojtečka je horší než celé slovo, ale lepší než slovo přes souseda. */
+  .s-sales .stats .stat .n {
+    font-size: var(--t3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-sales .stats .stat .lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
      potřebuje, než přestane být cizím odhadem. Popisek vlevo a počet
      vpravo jsou povinné, délka pásku nesmí nést údaj sama. */
-  .s-sliby .vzorek i { height: 4px; }
-  /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
-     hodnota měření, jen se měří slovem. Dlouhý důvod se ořízne, aby
-     nepřetekl ze svého sloupce ven. */
-  .s-sliby .stats .stat .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* Popisek dostal ořez o den později než číslo nad ním. Nowrap bez
-     trojtečky jen přeteče, a protože statistiky stojí vedle sebe
-     s mezerou 12,5 bodu a bez plochy mezi sebou, přeteče do sousedního
-     sloupce. Změřeno v galerii s popiskem Longest label here:
-     statistika je široká 53,6 bodu, rámeček popisku 34,8 a popisek sám
-     143, tedy 108,2 bodu textu se malovalo ven z rámečku a přes mezeru
-     rovnou do sousední statistiky. Po zásahu je computed overflow
-     hidden místo visible a popisek končí trojtečkou. */
-  .s-sliby .stats .stat .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-sales .vzorek i { height: 4px; }
 
-  /* Součet nad deset milionů. Zmenší se počítadlo, ne panel, a krok dolů
-     je celý stupeň stupnice, T1 na T1s, ne číslo vybrané okem. */
-  .s-sliby .hero.uzke { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
+  /* Zbytek místa na desce. Seznamu je málo a displej vysoký, tak se
+     přebytek dělí dvě ku jedné mezi seznam a ovládání, aby tlačítko
+     sedělo nízko u palce. Roste se jen do plusu, u dlouhého seznamu
+     pravidlo stojí nula bodů. */
+  .s-sales .roste2 { flex-grow: 2; }
+  .s-sales .roste1 { flex-grow: 1; }
 
-  /* Prázdno je tady dobrá zpráva, tak ji seznam nedrží zaraženou pod
-     linkou. Seznam je sloupec: řádky v něm sedí odshora, prázdno si vezme
-     mezeru nad sebou i pod sebou a stojí uprostřed.
-
-     Jen když je prázdno v seznamu samo. Hláška Všechno splněno stojí nad
-     splněnými řádky, tedy prázdno tam má pod sebou obsah, a volná mezera
-     pod ním by ty řádky odstřelila na dno desky. */
-  .s-sliby [data-p="seznam"] { display: flex; flex-direction: column; }
-  .s-sliby [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+  /* Prázdno uprostřed volného seznamu, ne zaražené pod linkou. Seznam je
+     sloupec: řádky v něm sedí odshora, prázdno si vezme mezeru nad sebou
+     i pod sebou. Jen když je v seznamu samo: hláška Všechno splněno stojí
+     nad splněnými řádky a volná mezera pod ní by je odstřelila ke dnu. */
+  .s-sales [data-p="nbSeznam"],
+  .s-sales [data-p="seznam"] { display: flex; flex-direction: column; }
+  .s-sales [data-p="nbSeznam"] > .prazdno:only-child,
+  .s-sales [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
-     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
-     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
-     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel.
-     Proklad je povrch, a ten se lišit nesmí (03-design.md, oddíl
-     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně). Tady se proto
-     srovnává na 1,45 bez ohledu na šířku. */
-  .s-sliby .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+     proklad v postranní dráze na 1,45, jen kde dráha existuje, tedy od
+     prahu desky. Tady se srovnává na 1,45 bez ohledu na šířku: není to
+     mediální dotaz a povrch součástky se lišit nesmí. */
+  .s-sales .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 
-  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
-     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
-     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
-     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
-     laťce 1,0 pravidla 1.
-
-     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
-     (etalon.css:867) a statistická karta v něm dalších 12
-     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
-     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
-     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
-     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
-     vychází 1,43.
-
-     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
-     vlastních drahách mřížky, jejich vodorovnou mezeru drží
-     --mezera-drah v app.css a margin-top by jim jen rozházel horní
-     hranu. Proto se tam vrací na --s3. */
-  .s-sliby .deska-bok.mt3 { margin-top: var(--s4); }
+  /* ODSTUP BOKŮ NA TELEFONU. Na 402 stojí boky pod sebou a vnější mezera
+     musí přebít vnitřní odsazení, jinak oko nepozná, co k čemu patří.
+     Na stole se nic nemění, tam drží mezeru mřížka. */
+  .s-sales .deska-bok.mt3 { margin-top: var(--s4); }
   @media (min-width: 900px) {
-    body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+    body.app .view .screen.s-sales > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
   }
-
 </style>
 <div class="phone">
-  <div class="screen s-sliby">
+  <div class="screen s-sales">
     <i class="notch"></i>
     <div class="statusbar">
       <span>9:41</span>
@@ -372,73 +214,249 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <div class="celo">
-          <span class="lbl">Pending</span>
-          <span class="filtr" data-p="filtr">
-            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
-                    aria-pressed="true">Mine</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
-                    aria-pressed="false">Everyone</button>
-          </span>
+        <span class="lbl">Sales</span>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <!-- Tři záložky, jeden volič. Značky jsou volič (data-rada a segs),
+           tak modul přepíná třídou a jezdcem a slova se nepřepisují. -->
+      <div class="volic mt3" data-rada="prodej" style="--segu:3;--seg:0"
+           role="group" aria-label="Pipeline, proposals or promises">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg on" type="button" data-akce="prodej" data-id="pipeline"
+                aria-pressed="true">Pipeline</button>
+        <button class="seg" type="button" data-akce="prodej" data-id="nabidky"
+                aria-pressed="false">Proposals</button>
+        <button class="seg" type="button" data-akce="prodej" data-id="sliby"
+                aria-pressed="false">Promises</button>
+      </div>
+
+      <!-- PIPELINE. Kanban s vahou, lead sloupec první. Fáze s vahou
+           a váženou částkou, leady jsou firmy, se kterými se ještě
+           nemluví. Prázdný kanban není rozbitý kanban. -->
+      <div class="kanban" data-p="crmKanban" data-tab="pipeline">
+        <div class="sloupec">
+          <span class="lbl">Leads</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Baker site</span><span class="v muted">referral</span></div>
+            <div class="row"><span class="k">Gym booking</span><span class="v muted">web</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Inquiry x0.10</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Baker site</span><span class="v tab">2,400</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Proposal x0.40</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Clinic web</span><span class="v tab">14,400</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Build x1.00</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Shop relaunch</span><span class="v tab">60,000</span></div>
+            <div class="row"><span class="k">Booking agent</span><span class="v tab">48,000</span></div>
+          </div>
         </div>
       </div>
 
-      <!-- HLAVNÍ ČTENÍ A KARTY. Hlavní číslo mění význam s polohou: ve
-           Slíbeno je to počet otevřených slibů, v Nabídkách součet toho,
-           co leží bez odpovědi. Jednotku píše modul, protože se s polohou
-           mění i veličina. Vedle čísla stojí štítek s tím, co hoří. -->
-      <div class="pending-hlava deska-hlava mt3">
+      <!-- TRYCHTÝŘ KONVERZE. Kolik leadů se změní v nabídku, kolik nabídek
+           v zakázku a kolik zakázek se zaplatí. Kreslí kresba.js, hostitel
+           zůstává bez obsahu, prázdno říká kresba sama. -->
+      <div class="deska-bok mt3" data-tab="pipeline">
+        <span class="lbl">Lead to paid</span>
+        <div class="donut" data-p="pipeTrychtyr" role="img" aria-label="Conversion from leads to paid jobs"></div>
+        <div class="pod mt1">Four stages of the same funnel, counted from live data.</div>
+      </div>
 
-        <div class="pair">
-          <span class="lbl" data-p="hlavaPopis">On me</span>
-          <div class="hstack">
-            <div class="hero" data-p="hlava"><span data-p="hlavaCislo" data-motion="cisla">3</span><span
-                 class="unit" data-p="hlavaJednotka">promises</span></div>
-            <span class="q-chip mala varovani znameni" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 due today</span></span>
-          </div>
-        </div>
+      <!-- DŮVODY PROHER. Na čem obchod padá, podílem. Kreslí kresba.js
+           i s legendou, tak vedle stojí jen věta. Po dvaceti nabídkách je
+           to to nejcennější v celém modulu. -->
+      <div class="deska-bok mt3" data-tab="pipeline">
+        <span class="lbl">Lost on</span>
+        <div class="donut" data-p="pipeDuvodyGraf" role="img" aria-label="Share of lost deals by reason"></div>
+        <div class="pod mt1">One reason per lost proposal, asked at the time.</div>
+      </div>
 
-        <!-- Dvě karty vedle sebe, na telefonu pod sebou. Jsou to značky
-             voliče (data-akce a data-id nesou polohu), takže modul přepíná
-             beze změny; kresliVolic() jim nahazuje .on a jezdec drážky
-             tu je schovaný, protože aktivní kartu hlásí obrys. -->
-        <div class="volic karty" data-rada="poloha" style="--segu:2"
-             role="group" aria-label="What is pending">
-          <i class="jezdec" aria-hidden="true"></i>
-          <button class="seg karta on" type="button" data-akce="poloha" data-id="sliby"
-                  aria-pressed="true">
-            <span class="k-jmeno">Promises</span>
-            <span class="k-popis">What you owe, sorted by when it is due.</span>
-          </button>
-          <button class="seg karta" type="button" data-akce="poloha" data-id="nabidky"
-                  aria-pressed="false">
-            <span class="k-jmeno">Proposals</span>
-            <span class="k-popis">What you sent and nobody answered yet.</span>
-          </button>
+      <!-- FRONTA FOLLOW UPU. Nabídka odeslaná a bez odpovědi: po 7 dnech
+           připomenout, po 14 zavolat, po 30 uzavřít. Přeplnění se vejde,
+           nad dvacet řádků se zbytek sečte do archivu, ne na kartu. -->
+      <div class="mt3" data-tab="pipeline">
+        <span class="lbl">Follow up queue</span>
+        <div class="list tight mt1" data-p="pipeFronta">
+          <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka">2</span></div>
+          <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka">1</span></div>
+          <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka">1</span></div>
+          <div class="row"><span class="k">Clinic web <span class="muted">silent 9 days</span></span><span class="v"><span class="q-chip mala varovani">Remind</span></span></div>
+          <div class="row"><span class="k">Gym booking <span class="muted">silent 16 days</span></span><span class="v"><span class="q-chip mala varovani">Call</span></span></div>
+          <div class="row"><span class="k">Baker site <span class="muted">silent 34 days</span></span><span class="v"><span class="q-chip mala pozor">Close</span></span></div>
+          <div class="row"><span class="k"><span class="muted">1 more waiting</span></span><span class="v tab">7 days</span></div>
         </div>
+      </div>
 
-        <!-- Dnešek jako pás. Modul píše řádky s tím, co má být hotové do
-             večera, a sem s nimi patří i řádek o Inboxu, který někam vede.
-             Odškrtávací krabičky jsou v seznamu pod pásem. -->
-        <div>
-          <span class="lbl">Today</span>
-          <div class="pas mt1" data-p="dnesek">
-            <div class="row">
-              <span class="k">Invoice draft 002</span>
-              <span class="v muted">today</span>
-            </div>
-            <div class="row" data-go="hromadka">
-              <span class="k">In Inbox</span>
-              <span class="v muted">3 notes</span>
-            </div>
-          </div>
+      <!-- KONCEPTY. Rozepsaná nabídka je rozdělaná práce a zůstává vidět:
+           je to práce, kterou mám na stole já, ne klient. Rozdělaný stav
+           je vidět, cena ještě chybí. -->
+      <div class="mt3" data-tab="pipeline">
+        <span class="lbl">Drafts</span>
+        <div class="list tight mt1" data-p="pipeKoncept">
+          <div class="row"><span class="k">Website <span class="muted">draft, no price yet</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
         </div>
+      </div>
+
+      <!-- VÝHRY A PROHRY. Počet a nejčastější důvody, podíl je o blok vedle
+           v donutu. Prázdno říká, že se ještě neprohrálo, což je stav. -->
+      <div class="deska-bok mt3" data-tab="pipeline">
+        <span class="lbl">Win and loss</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Won</span><span class="v tab" data-p="crmVyhry">3</span></div>
+          <div class="row"><span class="k">Lost</span><span class="v tab" data-p="crmProhry">2</span></div>
+        </div>
+        <div class="list tight mt1" data-p="crmDuvody">
+          <div class="row"><span class="k">Too expensive</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <!-- ZDROJ A PROVIZE. Odkud zakázky chodí a komu se dluží podíl
+           z výhry. Zdroj je pole pro výpočet, ne popisek na kartě. -->
+      <div class="deska-bok mt3" data-tab="pipeline">
+        <span class="lbl">Source</span>
+        <div class="list tight mt1" data-p="pipeZdroje">
+          <div class="row"><span class="k">Referral</span><span class="v tab">2</span></div>
+          <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
+        </div>
+        <span class="lbl mt3">Commission</span>
+        <div class="list tight mt1" data-p="pipeProvize">
+          <div class="row"><span class="k">M. Novak</span><span class="v tab">6,000</span></div>
+        </div>
+      </div>
+
+      <!-- PROPOSALS. Sledování stavu, ne generátor dokumentů: nabídka je
+           záznam, ne papír. Hlavní číslo je součet toho, co leží bez
+           odpovědi, štítek vedle něj hlídá ticho. Ťuknutí řádek posune
+           dál, u odeslané se cesta dělí a u odmítnuté se ptá na důvod. -->
+      <div class="pair mt3" data-tab="nabidky" hidden>
+        <span class="lbl">Awaiting reply</span>
+        <div class="hstack">
+          <div class="hero sm tab" data-p="ceka" data-motion="cisla">40,000</div>
+          <span class="lbl">Kč</span>
+          <span class="q-chip mala varovani ticho" data-p="tichoStav"><i class="tecka"></i><span data-p="ticho">1 silent 7 days</span></span>
+        </div>
+      </div>
+
+      <div class="rule bleed mt3" data-tab="nabidky" hidden></div>
+
+      <div class="q-seznam roste2" data-p="nbSeznam" data-tab="nabidky" hidden>
+
+        <button class="q-polozka klik" data-akce="posun" data-id="n1">
+          <span class="telo"><span class="jmeno">Client B</span></span>
+          <span class="q-chip mala varovani">Silent 7 days</span>
+          <span class="akce tab">40,000</span>
+        </button>
+
+        <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
+          <span class="telo"><span class="jmeno">Client E</span></span>
+          <span class="q-chip mala obrys">Rejected, price</span>
+          <span class="akce tab">20,000</span>
+        </button>
 
       </div>
 
-      <!-- Seznam podle voliče. Sliby mají zaškrtátko s odskokem, nabídka
-           se posouvá stavem dál; obojí kreslí moduly/40-obchod.js. -->
-      <div class="q-seznam mt3" data-p="seznam">
+      <div class="center mt3 roste1" data-tab="nabidky" hidden>
+        <button class="q-btn plny akcent" data-akce="nova">Log a proposal</button>
+      </div>
+
+      <!-- Úspěšnost se počítá jen z nabídek, které dopadly. Kdyby se
+           počítala ze všech, klesala by pokaždé, když odejde nová, a to
+           není zpráva o obchodu, to je zpráva o tempu. -->
+      <div class="deska-bok mt3" data-tab="nabidky" hidden>
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="uspesnost">50 %</div>
+            <span class="lbl" title="Share accepted of decided proposals">Win rate</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="duvod">Price</div>
+            <span class="lbl" title="Most common reason for a no">Lost on</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vzorek pro Runway. Nabídka je jediná poctivě měřitelná konverze
+           v celé appce: u prohrané poptávky se nikam nic nezapíše, protože
+           zakázka nikdy nevznikla. Pět políček je pět odpovědí, po
+           kterých váha přestane být cizím odhadem. -->
+      <div class="deska-bok mt3" data-tab="nabidky" hidden>
+        <span class="lbl">Runway sample</span>
+        <div class="hstack mt1">
+          <div class="phases vzorek grow" data-p="pasek" role="img"
+               aria-label="Runway sample, 2 of 5 answered proposals, borrowed weight">
+            <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
+          </div>
+          <span class="lbl nowrap" data-p="vzorek">2 of 5</span>
+        </div>
+        <div class="pod mt1" data-p="proc">
+          Borrowed 40 % until five replies, 3 replies to go.
+        </div>
+      </div>
+
+      <!-- Kolik jich leží v které fázi jednání a za kolik. Rozepsaná je
+           práce pro mě, odeslaná čekání, zbytek doklad. -->
+      <div class="deska-bok mt3" data-tab="nabidky" hidden>
+        <span class="lbl">By state</span>
+        <div class="list tight" data-p="ppStavy">
+          <div class="row"><span class="k">Draft 0</span><span class="v muted">0</span></div>
+          <div class="row"><span class="k">Sent 1</span><span class="v tab">40,000</span></div>
+          <div class="row"><span class="k">Accepted 1</span><span class="v tab">60,000</span></div>
+          <div class="row"><span class="k">Rejected 1</span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+
+      <!-- Poměr přijatých a odeslaných jako číslo a rekord ticha. Win rate
+           nad tím počítá jen s nabídkami, které dopadly, tahle bilance říká
+           totéž z druhé strany. Stojí v samostatném boku, protože odpovídá
+           na jinou otázku. -->
+      <div class="deska-bok mt3" data-tab="nabidky" hidden>
+        <span class="lbl">Tally · pipeline</span>
+        <div class="stats divided mt1">
+          <div class="stat">
+            <div class="n tab" data-p="nbBilance">1 / 3</div>
+            <span class="lbl" title="Accepted proposals of all sent">Accepted / sent</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="nbTicho">9 days</div>
+            <span class="lbl" title="Longest a sent proposal waits unanswered">Silent record</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROMISES. Co jsem komu slíbil a do kdy. Prošlé jsou nahoře, ne
+           schované: schovat prošlý slib by znamenalo udělat z nástroje
+           kamaráda, který mlčí. Barva štítku termínu znamená blízkost
+           a nic jiného. -->
+      <div class="pair mt3" data-tab="sliby" hidden>
+        <span class="lbl" data-p="hlavaPopis">On me</span>
+        <div class="hstack">
+          <div class="hero" data-p="hlava"><span data-p="hlavaCislo" data-motion="cisla">3</span><span
+               class="unit" data-p="hlavaJednotka">promises</span></div>
+          <span class="q-chip mala varovani" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 due today</span></span>
+        </div>
+        <span class="filtr" data-p="filtr">
+          <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
+                  aria-pressed="true">Mine</button>
+          <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
+                  aria-pressed="false">Everyone</button>
+        </span>
+      </div>
+
+      <div class="rule bleed mt3" data-tab="sliby" hidden></div>
+
+      <div class="q-seznam roste2" data-p="seznam" data-tab="sliby" hidden>
 
         <div class="q-polozka klik slib" data-akce="splnit" data-id="s2">
           <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
@@ -482,10 +500,13 @@
 
       </div>
 
-      <!-- BOK: čísla o seznamu. Ve Slíbeno rozpad podle blízkosti termínu,
-           v Nabídkách úspěšnost a to, na čem obchod padá. Obsah přehazuje
-           modul, ne značky. -->
-      <div class="deska-bok mt3" data-p="kontext">
+      <div class="center mt3 roste1" data-tab="sliby" hidden>
+        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Promise</span></button>
+      </div>
+
+      <!-- Rozpad otevřených slibů podle blízkosti termínu. Táže stupnice,
+           jakou nesou štítky v seznamu, jen sečtená. -->
+      <div class="deska-bok mt3" data-p="kontext" data-tab="sliby" hidden>
         <div class="stats divided">
           <div class="stat">
             <div class="n tab">0</div>
@@ -502,10 +523,9 @@
         </div>
       </div>
 
-      <!-- BOK: co je za mnou, nebo čemu ve výhledu věřit. Odškrtnutý
-           slib propadne pod seznam a je z něj doklad; tady je vidět, že
-           se něco stalo, aniž by se muselo rolovat. -->
-      <div class="deska-bok mt3" data-p="kontext2">
+      <!-- Odškrtnutý slib propadne pod seznam a je z něj doklad. Tady je
+           vidět, že se něco stalo, aniž by se muselo rolovat. -->
+      <div class="deska-bok mt3" data-p="kontext2" data-tab="sliby" hidden>
         <span class="lbl">Recently done</span>
         <div class="list tight mt1">
           <div class="row">
@@ -515,13 +535,11 @@
         </div>
       </div>
 
-      <!-- BOK: co splnit zítra, a jak jsou na tom sliby celkem. Dnešek
-           v páse říká jen dnešek; zítra stojí vedle něj, protože na tu
-           práci se má člověk připravit večer. Přehled stavů počítá
-           z celé databáze. Stojí v OBĚ polohách voliče, protože sliby
-           běží dál i tehdy, když zrovna čtu nabídky. Obsah píše O.sliby
-           v moduly/40-obchod.js do slotu kontext3. -->
-      <div class="deska-bok mt3" data-p="kontext3">
+      <!-- Co splnit zítra a jak jsou na tom sliby celkem. Zítřek stojí
+           vedle dnešku, protože na tu práci se člověk připraví večer.
+           Přehled stavů počítá z celé databáze, ne z vyfiltrovaného
+           seznamu. -->
+      <div class="deska-bok mt3" data-p="kontext3" data-tab="sliby" hidden>
         <span class="lbl">Tomorrow · queue</span>
         <div class="list tight mt1">
           <div class="row">
@@ -535,10 +553,6 @@
           <div class="row"><span class="k">Done</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Unassigned</span><span class="v tab">0</span></div>
         </div>
-      </div>
-
-      <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Promise</span></button>
       </div>
 
     </div>

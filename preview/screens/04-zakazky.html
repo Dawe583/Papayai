@@ -85,7 +85,15 @@
      hlídá. Doplacené zakázky nemizí, počítá se z nich obrat i limit DPH,
      takže se nesmí zahodit, ale na ponku už nemají co dělat.
 
-     Statický výpis je jen ukázka, v appce ho kreslí data. -->
+     Statický výpis je jen ukázka, v appce ho kreslí data.
+
+     VLNA 2 PLÁNU SLOUČENÍ (OBCHOD). Tahle obrazovka pohlcuje Novou
+     zakázku i Board. Formulář nové zakázky je zásuvka hned pod čarou
+     (obsah přinesený z 06-nova-zakazka.html včetně kdo voliče, soubor
+     06 pak smazán) a Board je záložka Team nad seznamem (kreslí ho
+     O.board ze 70-board.js, ten soubor se nemění). Bloky záložek se
+     schovávají po jednom, ne do obalu: mřížka desky v preview/app.css
+     pozná jen přímé potomky plochy a obal by jí vzal všechny boky. -->
 <style>
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
      a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
@@ -235,6 +243,74 @@
      rytá věta boku: je to týž druh textu, souvislá věta k přečtení.
      Nová hodnota prokladu na obrazovku nepřibývá, 1,45 tady už je. */
   .s-zakazky [data-p="katalog"] .sub { line-height: 1.45; }
+
+  /* SCHOVANÉ BLOKY ZÁLOŽEK. Přepínání Jobs a Team schovává bloky po
+     jednom přes hidden, tak tu musí platit tvrdě: .list i .deska-bok
+     si píšou vlastní display a ten by prostou značku přebil. Bez toho
+     by svítily obě záložky naráz. */
+  .s-zakazky [hidden] { display: none !important; }
+
+  /* ZÁSUVKA NOVÉ ZAKÁZKY. Vyšší strop otevření než zásuvka doplacených:
+     formulář nese schody, sedm polí, volič a tři kontexty, tak se do
+     640 bodů nevejde a usekl by se. Pohyb drží stejný čas jako ta druhá,
+     protože je to totéž gesto pro prst. */
+  .s-zakazky [data-p="novaZasuvka"].drawer.ven .obsah { max-height: 1600px; }
+
+  /* FORMULÁŘ V ZÁSUVCE. Pravidla přinesená z 06-nova-zakazka.html a jen
+     přesměrovaná pod zásuvku: dvojice polí vedle sebe, zkrácení voliče,
+     vyrovnání data s odhadem, dotyková nápověda a klidný popisek. */
+  .s-zakazky .nova-form .hstack.between { align-items: flex-start; }
+  .s-zakazky .nova-form .hstack.between > .pair { flex: 1; min-width: 0; }
+  .s-zakazky .nova-form .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-zakazky .nova-form .q-pole-vstup[type="date"] { height: 59px; }
+  .s-zakazky .nova-form .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
+  .s-zakazky .nova-form .q-pole-napoveda[data-akce] {
+    display: flex;
+    align-items: flex-start;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .s-zakazky .nova-form .kontext .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-zakazky .nova-form .kontext .v { flex: none; text-align: right; }
+
+  /* ZÁLOŽKA TEAM. Značky kreslí O.board ze 70-board.js, tak tu leží jen
+     to, co jeho vlastní obrazovka uměla a tahle ještě ne: sloupec karet
+     pod sebou, počet vpravo, vytížení u jména, zalomení jména práce
+     a prázdná deska s druhou cestou. Vše ostatní (karta, osoba, pruh,
+     položka, chip) je knihovna a je tu už kvůli Jobs. */
+  .s-zakazky [data-p="tabulka"] .sloupce { display: flex; flex-direction: column; gap: var(--s2); }
+  .s-zakazky .tym-head { gap: 14px; }
+  .s-zakazky .tym-head .pocet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    text-align: right;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .s-zakazky .tym-head .pocet .lbl { margin-top: 0; }
+  .s-zakazky [data-p="tabulka"] .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
+  .s-zakazky [data-p="tabulka"] .vytizeni {
+    flex: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-zakazky [data-p="tabulka"] .q-polozka .telo > span { overflow-wrap: anywhere; }
+  .s-zakazky [data-p="napoveda"]:empty { display: none; }
+  .s-zakazky:has([data-p="tabulka"] .prazdno) .tym-head .pocet { display: none; }
+  .s-zakazky:has([data-p="tabulka"] .prazdno) [data-p="tabulka"] { margin-top: auto; }
+  .s-zakazky:has([data-p="tabulka"] .prazdno) .druha-cesta { margin-bottom: auto; }
+  .s-zakazky .druha-cesta {
+    display: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-3);
+  }
+  .s-zakazky:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -256,11 +332,151 @@
 
       <div class="rule bleed mt3"></div>
 
+      <!-- ZÁSUVKA NOVÉ ZAKÁZKY. Formulář je proces se schody, ne hromada
+           polí: nahoře mapa tří kroků, pod ní dvě skupiny polí (kdo a co,
+           pak za kolik a do kdy) a jediné tlačítko. Kdo volič patří ke
+           kroku jedna, protože přiřazení se zadává před založením, ne po
+           něm. Tři kontexty pod tlačítkem (ceník, poslední zakázky, ponk)
+           říkají, z čeho se cena a termín berou, ne hádají.
+           Obsluhuje preview/app.js (úchop) a O.nova v moduly/10-cas.js
+           (všechno uvnitř), značky .drawer, .uchop, .obsah a .ven jsou
+           smlouva s rámem. data-go="nova" v katalogu i na tlačítku níže
+           zachytí O.zakazky a jen zásuvku otevře, nikam se nechodí. -->
+      <div class="drawer mt3" data-p="novaZasuvka">
+        <button class="uchop" type="button">
+          <span class="lbl">New job</span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
+          <div class="nova-form" data-p="novaForm">
+
+            <div class="q-kroky mt3" aria-label="Steps to create">
+              <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">What it is</span></div>
+              <i class="q-krok-spojka"></i>
+              <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">For how much</span></div>
+              <i class="q-krok-spojka"></i>
+              <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Create</span></div>
+            </div>
+
+            <div class="mt3" data-p="predloha" hidden>
+              <div class="q-alert" role="status">
+                <span class="znak" aria-hidden="true">i</span>
+                <span class="telo">
+                  <span class="q-alert-titulek">Copied from <span data-p="predlohaZdroj">job 007</span></span>
+                  No deadline came over, everything else did. Change what
+                  differs before you create it.
+                </span>
+              </div>
+            </div>
+
+            <div class="hstack between mt3">
+              <div class="pair">
+                <div class="q-pole plove">
+                  <input class="q-pole-vstup" id="nz-klient" data-pole="klient"
+                         placeholder="Name" value="Client A" aria-label="Client">
+                  <label class="q-pole-popisek" for="nz-klient">Client</label>
+                </div>
+                <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Known client</div>
+              </div>
+              <div class="pair">
+                <div class="q-pole plove">
+                  <div class="q-vyber">
+                    <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ"
+                            data-typ="Automatizace">Automation</button>
+                    <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+                  </div>
+                  <span class="q-pole-popisek">Kind</span>
+                </div>
+                <div class="q-pole-napoveda" data-p="typHint" data-akce="typ">Tools someone already uses, tied together so a routine job runs itself.</div>
+              </div>
+            </div>
+
+            <div class="q-pole plove mt2">
+              <input class="q-pole-vstup" id="nz-nazev" data-pole="nazev"
+                     placeholder="Short name" value="Job 001" aria-label="Name">
+              <label class="q-pole-popisek" for="nz-nazev">What it is</label>
+            </div>
+
+            <span class="lbl mt3">Who · TEAM</span>
+            <div class="kdo-volic mt1" data-p="nzKdo" role="radiogroup" aria-label="Who does this job">
+              <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
+              <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
+              <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+              <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
+            </div>
+
+            <div class="q-pole plove mt4">
+              <input class="q-pole-vstup tab" id="nz-cena" data-pole="cena"
+                     inputmode="numeric" placeholder="0" value="60,000" aria-label="Price">
+              <label class="q-pole-popisek" for="nz-cena">Price</label>
+            </div>
+
+            <div class="hstack between mt2">
+              <div class="pair">
+                <div class="q-pole plove">
+                  <input class="q-pole-vstup tab" id="nz-odhad" data-pole="odhad"
+                         inputmode="numeric" placeholder="0" value="60" aria-label="Estimated scope">
+                  <label class="q-pole-popisek" for="nz-odhad">Estimate</label>
+                </div>
+              </div>
+              <div class="pair">
+                <div class="q-pole plove">
+                  <input class="q-pole-vstup" id="nz-termin" type="date" data-pole="termin"
+                         value="2025-08-16" aria-label="Deadline">
+                  <label class="q-pole-popisek" for="nz-termin">Deadline</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="center mt3">
+              <button class="q-btn plny akcent" type="button" data-akce="zaloz">Create</button>
+            </div>
+
+            <div class="kontext mt3">
+              <span class="lbl">Price list</span>
+              <div class="list tight" data-p="nzCenik">
+                <div class="row"><span class="k muted">Set your prices in Settings</span><span class="v"></span></div>
+              </div>
+            </div>
+
+            <div class="kontext mt3">
+              <span class="lbl">Recent jobs</span>
+              <div class="list tight" data-p="nzPosledni">
+                <div class="row"><span class="k">002 Job 002</span><span class="v tab">40,000</span></div>
+                <div class="row"><span class="k">001 Job 001</span><span class="v tab">60,000</span></div>
+              </div>
+            </div>
+
+            <div class="kontext mt3">
+              <span class="lbl">On the bench</span>
+              <div class="list tight" data-p="nzPonk">
+                <div class="row"><span class="k">Live jobs</span><span class="v tab">2</span></div>
+                <div class="row"><span class="k">Agreed</span><span class="v tab">100,000</span></div>
+                <div class="row"><span class="k">Next deadline</span><span class="v muted">in 12 days</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ZÁLOŽKY. Jobs je seznam práce, Team je rozdělovník (kdo co dělá).
+           Poloha je v paměti modulu, bloky se schovávají po jednom, aby
+           mřížka desky pořád viděla přímé potomky plochy. -->
+      <div class="volic mt3" data-rada="zalozka" style="--segu:2;--seg:0"
+           role="group" aria-label="Jobs or team">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg on" type="button" data-akce="zalozka" data-id="seznam"
+                aria-pressed="true">Jobs</button>
+        <button class="seg" type="button" data-akce="zalozka" data-id="tym"
+                aria-pressed="false">Team</button>
+      </div>
+
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
            určitý by musel znát podíl a ten nikdo nemá.
            Zakryté, dokud to modul neodkryje, viz hlavička. -->
-      <div class="mt3" data-p="nacitani" hidden>
+      <div class="mt3" data-p="nacitani" data-tab="seznam" hidden>
         <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
         <div class="kostra-radek">
           <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
@@ -292,7 +508,7 @@
            na žádaných 64.
            Iniciála i štítek fáze přijedou, ne naskočí: třída .prijel je
            z preview/pohyb.css, oddíl POHYB SOUČÁSTEK KNIHOVNY. -->
-      <div class="list" data-p="seznam">
+      <div class="list" data-p="seznam" data-tab="seznam">
         <div class="item" data-go="zakazka" data-id="z001">
           <span class="q-avatar mala prijel" aria-hidden="true">A</span>
           <div>
@@ -369,17 +585,16 @@
            sbírat z každého kroku rolování znovu. Fragment kvůli tomu tvar
            nemění a bránu neumlčuje, viz zpráva.
 
-           ŤUKNUTÍM SE ZAKLÁDÁ PRÁCE TOHO DRUHU. data-go vede na Novou
-           zakázku už dneska, data-typ na ní zatím nikdo nečte: přednastavit
-           z něj volič Kind musí O.nova v preview/moduly/10-cas.js, viz
-           zpráva. Do té doby ťuk otevře prázdný formulář, což je pravda,
-           ne vada.
+            ŤUKNUTÍM SE OTEVŘE ZÁSUVKA NAHOŘE. data-go vede na zásuvku
+            v této obrazovce a data-typ jí přednastaví volič Kind: kdo
+            ťukne na řádek LeadGen, zakládá LeadGen. Čte ho O.zakazky
+            v preview/moduly/10-cas.js dřív, než se klik dostane k rámu.
 
            Kolik takové práce leží na ponku ani za kolik jde, tady
            schválně není. Bylo by to číslo, které fragment nemá odkud mít
            pravdivé, a vymyšlené číslo v ceníku jde rovnou do nabídky
            klientovi (preview/data.js, cenikOd). -->
-      <div class="mt3">
+      <div class="mt3" data-tab="seznam">
         <span class="lbl">What we do</span>
         <div class="list" data-p="katalog">
 
@@ -446,7 +661,7 @@
            kolik práce leží kde a za kolik. Fáze, ve které nic není, se
            nevypisuje: osm řádků s nulami je tabulka konstant, ne stav
            ponku. -->
-      <div class="deska-bok mt3">
+      <div class="deska-bok mt3" data-tab="seznam">
         <span class="lbl">By phase</span>
         <div class="list tight" data-p="jbFaze">
           <div class="row"><span class="k">Proposal 1</span><span class="v tab">40,000</span></div>
@@ -457,7 +672,7 @@
 
       <!-- BOK 2: co hoří první. Jen živá práce s termínem: doplacená
            zakázka termín pořád má, ale nikoho už nehoní. -->
-      <div class="deska-bok mt3">
+      <div class="deska-bok mt3" data-tab="seznam">
         <span class="lbl">Next up</span>
         <div class="list tight" data-p="jbTerminy">
           <div class="row" data-go="zakazka" data-id="z001">
@@ -470,9 +685,11 @@
       </div>
 
       <!-- BOK 3: kontext k seznamu. Filtr, cesta k nové zakázce a archiv.
-           Značka .deska-bok je jediné, co o drahách říká fragment;
-           mřížku i práh rozdává preview/app.css. -->
-      <div class="deska-bok mt3">
+            Značka .deska-bok je jediné, co o drahách říká fragment;
+            mřížku i práh rozdává preview/app.css. Tlačítko New job
+            otevírá zásuvku nahoře, nikam se nechodí: data-go="nova"
+            zachytí O.zakazky dřív, než se klik dostane k rámu. -->
+      <div class="deska-bok mt3" data-tab="seznam">
 
         <div class="volic" data-p="filtr" style="--segu:2;--seg:0">
           <i class="jezdec" aria-hidden="true"></i>
@@ -483,12 +700,12 @@
         </div>
 
         <!-- Jediná cesta k nové zakázce Z PONKU, a jediná, která otevře
-             formulář prázdný. Předvyplněný ho otevírají tři cesty jinde
-             (Repeat na detailu zakázky, povel Repeat v paletě a Start
-             the job na přijaté nabídce), ale žádná z nich nevede odsud
-             a žádná zakázku nezakládá: zakládá pořád jen Create na tom
-             formuláři.
-             Tlačítko z knihovny drží 44 bodů z min-height, tedy spodní
+              formulář prázdný: zásuvku nahoře. Předvyplněnou ji otevírají
+              tři cesty jinde (Repeat na detailu zakázky, povel Repeat
+              v paletě a Start the job na přijaté nabídce), ale žádná
+              z nich nevede odsud a žádná zakázku nezakládá: zakládá pořád
+              jen Create v té zásuvce.
+              Tlačítko z knihovny drží 44 bodů z min-height, tedy spodní
              mez cíle dotyku z doktríny (03-design.md, Přístupnost bod 9),
              a měří je na každé šířce. Akcent je tu jednou na celou
              obrazovku: je to jediná věc, kterou se z ponku dá založit
@@ -513,6 +730,119 @@
         </div>
 
       </div>
+
+      <!-- ZÁLOŽKA TEAM. Rozdělovník, tedy kdo co dělá: karta na člověka
+           a poslední na práci bez majitele. Značky kreslí O.board
+           ze 70-board.js, ten soubor se nemění: O.zakazky jeho sestav
+           a kresli jen zavolá nad touto obrazovkou. Prázdná deska nese
+           větu, odkud se práce bere, a dvě cesty k první práci. Bloky
+           se schovávají po jednom jako u Jobs, žádný obal. -->
+
+        <div class="head-line tym-head mt3" data-tab="tym" hidden>
+          <span class="lbl">Roster</span>
+          <div class="pocet">
+            <span class="num tab" data-p="pocet">3</span>
+            <span class="lbl" data-p="pocetPod">work items</span>
+          </div>
+        </div>
+
+        <div class="rule bleed mt2" data-tab="tym" hidden></div>
+
+        <div class="mt2" data-p="tabulka" data-tab="tym" hidden>
+          <div class="sloupce">
+
+            <div class="q-karta">
+              <div class="q-karta-hlava">
+                <span class="q-osoba">
+                  <span class="q-avatar mala">D</span>
+                  <span class="telo">
+                    <span class="jmeno">David</span>
+                    <span class="popis">2 work items</span>
+                  </span>
+                </span>
+                <span class="vytizeni">67 %</span>
+              </div>
+              <div class="q-pruh" role="img" aria-label="Load 67 percent"><i class="dil" style="--hodnota:67%"></i></div>
+              <div class="q-seznam">
+                <button class="q-polozka klik" type="button" data-akce="cil"
+                        data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
+                        aria-label="Job 006, David, urgent">
+                  <span class="telo">
+                    <span>006 Job 006</span>
+                    <span class="druhy">Client D, handover</span>
+                  </span>
+                  <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
+                </button>
+                <button class="q-polozka klik" type="button" data-akce="cil"
+                        data-druh="zakazky" data-id="z002" data-kdo="david" data-ma="ano"
+                        aria-label="Job 002, David, in progress">
+                  <span class="telo">
+                    <span>002 Job 002</span>
+                    <span class="druhy">Client B, proposal</span>
+                  </span>
+                  <span class="akce"><span class="q-chip mala akcent prijel">in progress</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="q-karta">
+              <div class="q-karta-hlava">
+                <span class="q-osoba">
+                  <span class="q-avatar mala">&middot;</span>
+                  <span class="telo">
+                    <span class="jmeno">Unassigned</span>
+                    <span class="popis">1 work item</span>
+                  </span>
+                </span>
+                <span class="vytizeni">33 %</span>
+              </div>
+              <div class="q-pruh" role="img" aria-label="Load 33 percent"><i class="dil" style="--hodnota:33%"></i></div>
+              <div class="q-seznam">
+                <button class="q-polozka klik" type="button" data-akce="cil"
+                        data-druh="sliby" data-id="s1" data-kdo=""
+                        aria-label="Send a preview, unassigned, waiting">
+                  <span class="telo">
+                    <span>Send a preview</span>
+                    <span class="druhy">Client A, tomorrow</span>
+                  </span>
+                  <span class="akce"><span class="q-chip mala prijel">waiting</span></span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="druha-cesta center mt2" data-tab="tym" hidden>An unkept promise adds a row too.
+          <span class="q-odkaz" data-go="sliby">Open Pending</span></div>
+
+        <div class="deska-bok mt3" data-p="boardStavy" data-tab="tym" hidden>
+          <span class="lbl">By state</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Urgent</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">In progress</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">Waiting</span><span class="v tab">1</span></div>
+          </div>
+        </div>
+
+        <div class="lbl napoveda deska-bok mt3" data-p="napoveda" data-tab="tym" hidden>Tap to pick who
+          does it, hold to move it on</div>
+
+        <div class="deska-bok" data-p="spolecne" data-motion="vstup" data-tab="tym" hidden>
+          <div class="rule mt4"></div>
+          <span class="lbl mt3">Shared, from GitHub, collected August 14</span>
+          <div class="list tight mt2" data-go="report">
+            <div class="row">
+              <span class="k">David, claude/app-status-check</span>
+              <span class="v tab">18 commits</span>
+            </div>
+            <div class="row">
+              <span class="k">Max</span>
+              <span class="v tab">9 commits</span>
+            </div>
+          </div>
+          <span class="lbl mt2">Same for the whole team, unlike the cards</span>
+        </div>
 
     </div>
 
