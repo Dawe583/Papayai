@@ -2832,3 +2832,71 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.bez-prichodu .cara,
 .kresba.bez-prichodu .vypln { animation: none; }
 .kresba .osa-y.prava { text-anchor: end; }
+   VLNA DESIGN, NOVE KRESBY. skladane, kobliha, merak, histogram
+
+   PROC CTYRI NOVE TYPY. Cara a plocha rikaji VYVOJ, prstenec PODIL,
+   hustota HUSTOTU. Chybely: skladba celku v case (skladane sloupce),
+   podil s durazem na diru (kobliha s mezerou), stav vuci cili (merak)
+   a rozlozeni hodnot (histogram plateb). Vsechno kresli kresba.js do
+   SVG s rozmery v bodech, takze shoda.js (sloupec a bunka na cely bod)
+   zustava na nule: interaktivita jde do bubliny a zvyrazneni, nikdy
+   do sirky ani vysky. Pohyb pod 420 ms, zadny prefers-reduced-motion.
+
+   ZDROJE. Recharts 3.10.1 (BarChart skladane sloupce, Pie s paddingAngle,
+   RadialBar pro merak, histogram z BarChart s intervaly) a TradingView
+   Lightweight Charts 5.0.8 (JEN chovani krize a osy casu: svisla stopa
+   za kurzorem a tiche linky na popsaných datech, zadne svicky, Papayai
+   svicky nemeri). Kriz uz v souboru je (.kresba-kriz), tady pribyva
+   jen pravidlo, ze merak ho nekresli: stupnice oblouku neni osa.
+   ============================================================ */
+
+/* Skladane sloupce. Dily s0 az s3 ve stejnych tusich jako legenda
+   (d1 az d3 + akcent), zaobleni jen na vrsku horniho dilu. */
+.kresba.skladane .seg { stroke: none; }
+.kresba.skladane .s0 { fill: var(--akcent); }
+.kresba.skladane .s1 { fill: var(--ink-2); }
+.kresba.skladane .s2 { fill: var(--ink-3); }
+.kresba.skladane .s3 { fill: var(--plocha-3); }
+.kresba.skladane .cil .cil-pole { fill: transparent; }
+.kresba.skladane .cil.mirim .seg { opacity: 0.72; }
+.kresba.skladane .seg {
+  transition: opacity 0.2s var(--ease-out);
+  animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
+}
+
+/* Kobliha. Totez co prstenec, jen vetsi dira mezi dily (4 body) a
+   stred s cislem i popiskem. Pravidla dedeni po .kresba.prstenec. */
+.kresba.kobliha .dil.cil { transition: stroke-dasharray 0.36s var(--ease), opacity 0.2s var(--ease-out); }
+.kresba.kobliha .dil.cil.mirim { opacity: 0.72; }
+
+/* Merak. Draha je plocha 3, hodnota akcent se zakulacenym koncem,
+   rucicka tenka linka v plne tusi. Stred nese cislo a popis. */
+.kresba.merak .draha { fill: none; stroke: var(--plocha-3); stroke-width: 12; stroke-linecap: round; }
+.kresba.merak .hodnota {
+  fill: none; stroke: var(--akcent); stroke-width: 12; stroke-linecap: round;
+  transition: stroke-dasharray 0.4s var(--ease-out);
+}
+.kresba.merak .rucka { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.kresba.merak .stred-cifra { font-size: 18px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.kresba.merak .stred-popis { font-size: 11px; fill: var(--ink-3); text-anchor: middle; }
+.kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
+.kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
+
+/* Histogram. Sloupce v tusi 2 se zaoblenim 2 body jen nahore,
+   zvyrazneny sloupec plnou tusi. Popisky intervalu T6 v tusi 3. */
+.kresba.histogram .sloupec { fill: var(--ink-2); transition: opacity 0.2s var(--ease-out); }
+.kresba.histogram .cil.mirim .sloupec { fill: var(--ink); }
+.kresba.histogram .cil .cil-pole { fill: transparent; }
+.kresba.histogram .popisek { fill: var(--ink-3); font-size: 11px; }
+.kresba.histogram .sloupec { animation: graf-nabeh 0.28s var(--ease-out) 0.12s both; }
+
+/* Prazdny stav grafu. Neni to nula: veta ZA pasem, ne v nem, protoze
+   uzel v pasu by shoda.js pocitala jako sloupec. */
+.graf-prazdno-veta { color: var(--ink-3); font-size: var(--t6); }
+
+/* Plochy rezim, nove kresby. Data zustavaji plochou tusi, hloubku
+   berou jen nadoba (plocha grafu) a bublina nad bodem. */
+body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}

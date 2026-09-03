@@ -12044,6 +12044,677 @@ body.plochy .q-segmenty-jezdec {
    značka pro něj. */
 .q-plachta-telo.lamely > *,
 .q-zasuvka-telo.lamely > * { will-change: transform, opacity; }
+   VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
+
+   PROC JSOU VSECHNY NOVE TRIDY NA JEDNOM MISTE. Knihovna je vzornik
+   a vzornik se cte shora dolu: kdo hleda rodinu, najde ji u ostatnich,
+   ne v sestibarevnem rozptylu po souboru. Kazda trida nese tri veci,
+   protoze to zadani vlny chce u kazde rodiny: pohyb (prichod do
+   0.30 s, stisk hned, zmena do 0.25 s, vse pod stropem 420 ms
+   z pohyb.css), zaostreni (obrys akcentu, tentyz jako u .q-btn) a oba
+   vzhledy (sklo je default, .plochy mapuje o kus niz v tomhle bloku).
+
+   ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
+   (Tooltip 1.2.16, Menubar 1.2.17, RadioGroup 1.2.15, DropdownMenu
+   2.1.24, ContextMenu 2.2.17, Tabs 1.2.12, Slider 1.3.11, Progress
+   1.1.16, roving-focus 1.1.19, ToggleGroup 1.1.19, Popover 1.1.23,
+   Dialog 1.1.23), shadcn/ui recepty z registru (Sheet, MultiSelect,
+   TagInput, FileUpload, Sidebar, Callout, Calendar), TanStack Table
+   9.1.2 (tvar datove tabulky, model zije v tabulka.js), Recharts
+   3.10.1 (jiskra, prstenec), Motion 12.3.0 (pruziny a tazeni),
+   Sonner 2.0.7 (stoh hlaseni), cmdk 1.1.1 (klasifikace prikazu,
+   tvar uz stoji v .q-prikaz), Lucide ISC (mrizka 24, tah 1.5).
+   Balicky zustaly ve scratchpadu, sem sel jen prepis do vanilla.
+   ============================================================ */
+
+/* Prichod novych rodin. Jeden snimek pro vsechny: dosednuti zdola
+   o 6 bodu s prolnutim za 0.28 s. Bezi pri vlozeni do dokumentu,
+   takze i pri zrcadleni panelu do Noci. Zadny prefers-reduced-motion:
+   zadani bezi na 100 procentech zarizeni bez vyjimky. */
+@keyframes q-prichod {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* Zaostreni novych rodin. Tentyz obrys jako u tlacitek, aby oko nemuselo
+   poznavat druhy ramecek: 2 body akcentu s odsazenim 2. */
+.q-avatar[tabindex]:is(:focus-visible, .je-zaostreno),
+.q-znak-dot:is(:focus-visible, .je-zaostreno),
+.q-kanban:is(:focus-visible, .je-zaostreno),
+.q-kolotoc button:is(:focus-visible),
+.q-barva-vzorek:is(:focus-visible),
+.q-strom [role="treeitem"]:is(:focus-visible),
+.q-obsah-odkaz:is(:focus-visible) {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
+}
+
+/* ===== AVATAR. .q-avatar, stav a skupina =====
+   Stavova tecka je 10 bodu s bilym lemem, aby drzela i na fotce.
+   Vybrany nese prstenec 2 body akcentu, ne jen barvu. Skupina se
+   prekryva o 8 bodu, posledni bublina je tlacitko na seznam clenu. */
+.q-avatar { position: relative; }
+.q-avatar .tec-stav {
+  position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px;
+  border-radius: var(--r-plny); border: 2px solid var(--plocha-1);
+  background: var(--ink-3);
+}
+.q-avatar.online .tec-stav { background: var(--uspech); }
+.q-avatar.busy .tec-stav { background: var(--pozor); }
+.q-avatar.vybrany { box-shadow: 0 0 0 2px var(--plocha-1), 0 0 0 4px var(--akcent); }
+.q-avatar.velka { width: 48px; height: 48px; font-size: var(--t3); }
+.q-avatar.vice { background: var(--plocha-3); color: var(--ink-2); }
+.q-avatary { display: inline-flex; }
+.q-avatary > * + * { margin-left: -8px; }
+.q-avatary > * { box-shadow: 0 0 0 2px var(--plocha-1); }
+
+/* ===== ODZNAK A TECKA. .q-badge, .q-znak-dot =====
+   Pocet je pilulka nejmens 20 bodu, pismo T6, bila tus na akcentu.
+   Samostatna tecka 8 bodu pro stavy v seznamech. */
+.q-znak-dot {
+  display: inline-block; width: 8px; height: 8px; flex: none;
+  border-radius: var(--r-plny); background: var(--ink-3);
+  transition: transform 0.15s var(--ease-out), background-color 0.2s var(--ease-out);
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-znak-dot.uspech { background: var(--uspech); }
+.q-znak-dot.varovani { background: var(--varovani); }
+.q-znak-dot.pozor { background: var(--pozor); }
+.q-znak-dot.je-stisk { transform: scale(0.7); }
+
+/* ===== PAS A VYVOLAVKA. .q-banner, .q-callout =====
+   Pas je pres sirku panelu, vyvolavka ma levy prouzek 3 body.
+   Obe nesou elevaci 1, protoze lezi NAD obsahem, ne v nem. */
+.q-banner, .q-callout {
+  display: flex; align-items: flex-start; gap: var(--s1);
+  padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--plocha-1); box-shadow: var(--e-1);
+  font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2);
+  animation: q-prichod 0.28s var(--ease-out) both;
+  transition: box-shadow 0.2s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.q-banner { border-radius: 0; margin: 0 calc(-1 * var(--s2)); }
+.q-banner .znak, .q-callout .znak {
+  flex: none; width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: var(--r-plny); background: var(--plocha-3); color: var(--ink-2);
+  font-size: var(--t6); font-style: normal;
+}
+.q-banner .telo, .q-callout .telo { flex: 1; min-width: 0; }
+.q-banner.varovani .znak { background: var(--varovani); color: #fff; }
+.q-callout { border-left: 3px solid var(--ink-3); }
+.q-callout.uspech { border-left-color: var(--uspech); }
+.q-callout.uspech .znak { background: var(--uspech); color: #fff; }
+.q-callout.pozor { border-left-color: var(--pozor); }
+.q-callout.pozor .znak { background: var(--pozor); color: #fff; }
+
+/* ===== SPODNI LISTA. .q-spodek =====
+   Sestra zasuvky: stejna stavba (rukojet, hlava, telo, pata), sirsi
+   ucel (cely ukon, ne volba). Prichod zdola za 0.3 s, odchod 0.2 s. */
+.q-spodek {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%;
+  display: flex; flex-direction: column;
+  background: var(--plocha-1); box-shadow: var(--e-8);
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  transform: translateY(100%);
+  transition: transform 0.3s var(--ease-out);
+}
+.q-spodek.je-otevreno { transform: none; }
+.q-spodek .rukojet { width: 36px; height: 4px; margin: 8px auto 0; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
+.q-spodek-hlava { flex: none; display: flex; align-items: center; gap: var(--u); padding: 12px 16px 4px; }
+.q-spodek-hlava .nadpis { flex: 1; font-size: var(--t3); line-height: var(--t3-lh); font-weight: 500; }
+.q-spodek-telo { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; font-size: var(--t5); color: var(--ink-2); }
+.q-spodek-pata { flex: none; display: flex; justify-content: flex-end; gap: var(--u); padding: 8px; }
+
+/* ===== KOLOTOC. .q-kolotoc =====
+   Okno s pasem tri snimku, posun transformaci (ne prekladem obsahu,
+   aby odecitac cetl porad vsechny tri). Tecky jsou taby se jmenem. */
+.q-kolotoc { animation: q-prichod 0.28s var(--ease-out) both; }
+.q-kolotoc-okno { overflow: hidden; border-radius: var(--r-m); }
+.q-kolotoc-pas { display: flex; transition: transform 0.32s var(--ease-out); }
+.q-kolotoc-snimek {
+  flex: 0 0 100%; min-height: 96px; padding: 12px 16px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  background: var(--plocha-2); color: var(--ink);
+}
+.q-kolotoc-snimek .nadpis { font-size: var(--t3); font-weight: 500; }
+.q-kolotoc-snimek .pod { font-size: var(--t6); color: var(--ink-3); }
+.q-kolotoc-lista { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s1); }
+.q-kolotoc-tecky { display: flex; gap: 6px; }
+.q-kolotoc-tecky [role="tab"] {
+  width: 24px; height: 24px; position: relative; border-radius: var(--r-plny);
+}
+.q-kolotoc-tecky [role="tab"]::after {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 11px; height: 2px;
+  border-radius: 1px; background: var(--plocha-4);
+  transition: background-color 0.2s var(--ease-out), left 0.2s var(--ease-out), right 0.2s var(--ease-out);
+}
+.q-kolotoc-tecky [role="tab"][aria-selected="true"]::after { left: 2px; right: 2px; background: var(--akcent); }
+
+/* ===== ROZHOVOR. .q-chat =====
+   Moje bublina akcentem vpravo, cizi papirem vlevo. Cas T6 v tusi 3,
+   fajfky u casu mych zprav. Psani: tri tecky skacou se zpozdenim. */
+.q-chat { display: flex; flex-direction: column; gap: 6px; }
+.q-chat-radek { display: flex; }
+.q-chat-radek.moje { justify-content: flex-end; }
+.q-chat-bublina {
+  max-width: 80%; padding: 8px 12px; border-radius: var(--r-m);
+  background: var(--plocha-2); color: var(--ink);
+  font-size: var(--t5); line-height: var(--t5-lh);
+  animation: q-prichod 0.24s var(--ease-out) both;
+}
+.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: #fff; }
+.q-chat-bublina .cas { display: block; margin-top: 2px; font-size: var(--t6); opacity: 0.7; }
+.q-chat-bublina .fajfky { font-style: normal; }
+.q-chat-bublina .fajfky.precteno { opacity: 1; }
+.q-chat-radek.pise .q-chat-bublina { display: inline-flex; gap: 4px; }
+.q-chat-radek.pise .q-chat-bublina i {
+  width: 6px; height: 6px; border-radius: var(--r-plny); background: var(--ink-3);
+  animation: q-tecky 0.9s var(--ease-out) infinite;
+}
+.q-chat-radek.pise .q-chat-bublina i:nth-child(2) { animation-delay: 0.15s; }
+.q-chat-radek.pise .q-chat-bublina i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes q-tecky { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-3px); } }
+
+/* ===== BARVA. .q-barva =====
+   Vzorek 32 s kruhem, vybrany nese krouzek 2 body a fajfku v bile.
+   Mrizka je radiogroup s jednim krokem Tabu, sipky ridi skript. */
+.q-barva { display: grid; grid-template-columns: repeat(6, 32px); gap: 8px; }
+.q-barva-vzorek {
+  width: 32px; height: 32px; border-radius: var(--r-plny);
+  background: var(--vzorek, var(--ink-3));
+  display: grid; place-items: center; color: transparent;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.q-barva-vzorek:is(:hover, .je-najeti) { transform: scale(1.1); }
+.q-barva-vzorek:active, .q-barva-vzorek.je-stisk { transform: scale(0.92); }
+.q-barva-vzorek[aria-checked="true"] {
+  color: #fff; box-shadow: 0 0 0 2px var(--plocha-1), 0 0 0 4px var(--vzorek, var(--ink-3));
+}
+.q-barva-vzorek[aria-checked="true"]::after { content: "\2713"; font-size: 14px; }
+
+/* ===== MISTNI NABIDKA. .q-kontext =====
+   Oblast s teckovanym lemem rika, ze tu neco je. Nabidka je absolutni
+   a stavi ji skript k ukazovatku, v pultu stoji na miste. */
+.q-kontext-oblast {
+  position: relative; padding: 20px 12px; border-radius: var(--r-m);
+  border: 1px dashed var(--plocha-4); text-align: center;
+}
+.q-kontext { position: absolute; z-index: 5; min-width: 180px; }
+
+/* ===== DATUM. .q-datum =====
+   Pole s tlacitkem kalendare, plocha je absolutni panel na elevaci 8.
+   Kalendar uvnitr je tentyz .q-kalendar jako o kus vys, takze anatomie
+   je jedna a skript pultu ho naplni sam. */
+.q-datum { position: relative; display: flex; gap: var(--s1); }
+.q-datum-plocha {
+  position: absolute; z-index: 5; top: calc(100% + 8px); left: 0;
+  background: var(--plocha-1); box-shadow: var(--e-8);
+  border-radius: var(--r-m); padding: 8px;
+  transform-origin: top left;
+  transition: transform 0.22s var(--ease-out), opacity 0.2s var(--ease-out);
+}
+.q-datum-plocha[hidden] { display: none; }
+
+/* ===== ROZBAL. .q-rozbal =====
+   Sestava tlacitka a nabidky. Plocha je absolutni, siri se podle
+   spouste a zavira se Escapem i tuknutim vedle (ridi skript). */
+.q-rozbal { position: relative; display: inline-block; }
+.q-rozbal-plocha {
+  position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; min-width: 200px;
+  background: var(--plocha-1); box-shadow: var(--e-8); border-radius: var(--r-m);
+  padding: 4px;
+}
+.q-rozbal-plocha[hidden] { display: none; }
+
+/* ===== PRAZDNO. .q-prazdno =====
+   Ilustrace 64 na 48 v tusi 3, titulek T3, veta T5 a dal si krok.
+   Kompaktni varianta bez ilustrace pro mala mista (radek filtru). */
+.q-prazdno {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 24px 16px; text-align: center;
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-prazdno .obraz { width: 64px; height: 48px; stroke: var(--plocha-4); fill: none; stroke-width: 2; }
+.q-prazdno .nadpis { font-size: var(--t3); font-weight: 500; }
+.q-prazdno .telo { font-size: var(--t5); color: var(--ink-3); max-width: 280px; }
+
+/* ===== NAHRANI. .q-nahrat =====
+   Dropzona s prerusovanym lemem, tah ho meni na plny akcent.
+   Skryty vstup je 1 bod prusvitny, ne display none, aby ho nasla
+   klavesnice i odecitac. */
+.q-nahrat {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  padding: 16px 12px; border-radius: var(--r-m);
+  border: 1px dashed var(--plocha-4);
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-nahrat.tahne { border-style: solid; border-color: var(--akcent); background: var(--vybrano); }
+.q-nahrat.chyba { border-color: var(--pozor); }
+.q-nahrat .telo { flex: 1; min-width: 0; }
+.q-nahrat .nadpis { display: block; font-size: var(--t5); font-weight: 500; }
+.q-nahrat .popis { display: block; font-size: var(--t6); color: var(--ink-3); }
+.q-nahrat-vstup {
+  position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
+}
+.q-nahrat-vstup:is(:focus-visible, .je-zaostreno) + svg { outline: 2px solid var(--akcent); outline-offset: 2px; }
+
+/* ===== FILTRY. .q-filtry =====
+   Rada prepinacich stitku, zapnuty nese tecku a akcent. Pocet zapnutych
+   hlasi vedlejsi veta s roli status. */
+.q-filtry { display: flex; flex-wrap: wrap; gap: 8px; }
+.q-filtry .q-chip .tecka {
+  width: 6px; height: 6px; border-radius: var(--r-plny); background: currentColor;
+}
+
+/* ===== OBRAZ. .q-obraz =====
+   Pomer 4 na 3, zaobleni M, obrazek vyplnuje cely ramecek.
+   Nahrada jsou inicialy na plose 3, chyba se hlasi vetou s cinen. */
+.q-obraz {
+  position: relative; display: inline-block; width: 96px; aspect-ratio: 4 / 3;
+  border-radius: var(--r-m); overflow: hidden; background: var(--plocha-3);
+}
+.q-obraz img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.q-obraz .q-obraz-nahrada {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: var(--t3); font-weight: 500; color: var(--ink-2);
+}
+
+/* ===== KANBAN. .q-kanban =====
+   Karta s prouzkem priority 3 body vlevo. Tazena je zvednuta a otocena
+   o 2 stupne, vybrana nese obrys akcentu. */
+.q-kanban {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px 10px 15px; border-radius: var(--r-m);
+  background: var(--plocha-1); box-shadow: var(--e-1);
+  transition: transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-kanban:is(:hover, .je-najeti) { transform: translateY(-1px); box-shadow: var(--e-4); }
+.q-kanban:active { transform: scale(0.99); }
+.q-kanban .prouzek { position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--ink-3); }
+.q-kanban .prouzek.pozor { background: var(--pozor); }
+.q-kanban .prouzek.varovani { background: var(--varovani); }
+.q-kanban .prouzek.uspech { background: var(--uspech); }
+.q-kanban .telo { display: flex; flex-direction: column; gap: 2px; }
+.q-kanban .nadpis { font-size: var(--t5); font-weight: 500; }
+.q-kanban .popis { font-size: var(--t6); color: var(--ink-3); }
+.q-kanban .pata { display: flex; align-items: center; justify-content: space-between; }
+.q-kanban.tahne { transform: rotate(2deg) scale(1.02); box-shadow: var(--e-8); }
+.q-kanban.vybrany { box-shadow: 0 0 0 2px var(--akcent); }
+
+/* ===== KPI. .q-kpi =====
+   Jedno velke cislo 3,75 rem podle Apple sazby, popisek tichy,
+   zmena se sipkou a slovem. Jiskra je cara 2 body v inkoustu. */
+.q-kpi {
+  flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 2px;
+  padding: 12px; border-radius: var(--r-m); background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-kpi .popis { font-size: var(--t6); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.q-kpi .cifra { font-size: 1.75rem; line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; }
+.q-kpi .zmena { font-size: var(--t6); color: var(--ink-2); }
+.q-kpi .zmena.nahoru { color: var(--uspech); }
+.q-kpi .zmena.dolu { color: var(--pozor); }
+.q-kpi .jiskra { width: 100%; height: 28px; margin-top: 4px; }
+.q-kpi .jiskra path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+
+/* ===== LISTA NABIDEK. .q-menu-lista =====
+   Vodovorovna rada tlacitek, otevrene nese podklad doteku.
+   Plocha je absolutni nabidka na elevaci 8. */
+.q-menu-lista { display: flex; gap: 2px; }
+.q-menu-polozka { position: relative; }
+.q-menu-polozka > button {
+  padding: 6px 10px; border-radius: var(--r-m); font-size: var(--t5);
+  transition: background-color 0.15s var(--ease-out);
+}
+.q-menu-polozka > button:is(:hover, .je-najeti) { background: var(--dotek); }
+.q-menu-polozka > button[aria-expanded="true"] { background: var(--vybrano); }
+.q-menu-plocha {
+  position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 180px;
+  background: var(--plocha-1); box-shadow: var(--e-8); border-radius: var(--r-m);
+  padding: 4px;
+}
+.q-menu-plocha[hidden] { display: none; }
+
+/* ===== VICENASOBNY VYBER. .q-vicevyber =====
+   Tlacitko s poctem, plocha je listbox s hledanim. Vybrana volba nese
+   fajfku i podbarveni, protoze barva sama stav nest nesmi. */
+.q-vicevyber { position: relative; }
+.q-vicevyber-plocha {
+  position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; right: 0; min-width: 220px;
+  background: var(--plocha-1); box-shadow: var(--e-8); border-radius: var(--r-m);
+  padding: 4px; max-height: 240px; overflow-y: auto;
+}
+.q-vicevyber-plocha[hidden] { display: none; }
+.q-vicevyber-plocha [role="option"] {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 12px; border-radius: var(--r-m); font-size: var(--t5); text-align: left;
+  transition: background-color 0.15s var(--ease-out);
+}
+.q-vicevyber-plocha [role="option"]:is(:hover, .je-najeti) { background: var(--dotek); }
+.q-vicevyber-plocha [role="option"] .znak { color: transparent; }
+.q-vicevyber-plocha [role="option"][aria-selected="true"] { background: var(--vybrano); }
+.q-vicevyber-plocha [role="option"][aria-selected="true"] .znak { color: var(--akcent); }
+
+/* ===== CISLO. .q-cislo =====
+   Minus, hodnota, plus v jednom ramecku. Krajni tlacitka 44 na 44,
+   vstup bez ramecku uprostred. */
+.q-cislo {
+  display: inline-flex; align-items: stretch;
+  border: 1px solid var(--plocha-4); border-radius: var(--r-m); overflow: hidden;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.q-cislo:is(:focus-within, .je-zaostreno) { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
+.q-cislo button {
+  width: 44px; min-height: 44px; display: grid; place-items: center;
+  font-size: 18px; color: var(--ink-2);
+  transition: background-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+}
+.q-cislo button:is(:hover, .je-najeti) { background: var(--dotek); }
+.q-cislo button:active { transform: scale(0.92); }
+.q-cislo input {
+  width: 56px; border: 0; background: transparent; text-align: center;
+  font-size: var(--t5); color: var(--ink); font-variant-numeric: tabular-nums;
+}
+
+/* ===== KRUH. .q-kruh2 =====
+   Oblouk z obvodu: dil je zlomek 100, draha je plocha 4.
+   Neurcity se otaci za 1.2 s linearne, ale jen kruh, ne cislo. */
+.q-kruh2 { display: inline-block; width: 64px; height: 64px; }
+.q-kruh2 svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.q-kruh2 .draha { fill: none; stroke: var(--plocha-3); stroke-width: 5; }
+.q-kruh2 .hodnota {
+  fill: none; stroke: var(--akcent); stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: calc(var(--dil, 0) * 1.13) 200;
+  transition: stroke-dasharray 0.4s var(--ease-out);
+}
+.q-kruh2 text { font-size: 11px; fill: var(--ink-2); text-anchor: middle; transform: rotate(90deg); transform-origin: center; }
+.q-kruh2.neurcity .hodnota { stroke-dasharray: 30 200; animation: q-kruh-toc 1.2s linear infinite; }
+@keyframes q-kruh-toc { to { transform: rotate(360deg); } }
+.q-kruh2.neurcity .hodnota { transform-origin: center; }
+
+/* ===== VOLBY. .q-radio-skup =====
+   Sloupec voleb s cenou v popisku. Chovani nese data-prepinac jeden,
+   tady stoji jen rozvrzeni a mezery. */
+.q-radio-skup { display: flex; flex-direction: column; gap: 4px; }
+.q-radio-skup .q-volba .popis { display: block; font-size: var(--t6); color: var(--ink-3); }
+
+/* ===== DELENY VOLIC, VELIKOSTI. .q-segmenty =====
+   Velky pro zahlavi (48), maly pro nastroje (32). Ikona s mezerou 6. */
+.q-segmenty.velke .q-segment { min-height: 48px; padding: 0 20px; font-size: var(--t4); }
+.q-segmenty.male .q-segment { min-height: 32px; padding: 0 10px; font-size: var(--t6); }
+.q-segment { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ===== BOCNICE, PATA. .q-bocnice-pata =====
+   Ucet v pate je oddeleny linkou, jmeno se zkracuje tremi teckami. */
+.q-bocnice-pata {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; margin-top: auto;
+  border-top: 1px solid var(--plocha-3);
+  font-size: var(--t5);
+}
+.q-bocnice-pata .jmeno { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== KOSTRY NAVIC. .q-kostra.karta/.graf =====
+   Karta 88 bodu jako telo karty, graf 64 bodu se sloupci z prouzku.
+   Oboji pulsuje stejne jako text, protoze je to tentyz dotaz. */
+.q-kostra.karta { display: block; width: 100%; height: 88px; border-radius: var(--r-m); }
+.q-kostra.graf {
+  display: flex; align-items: flex-end; gap: 6px;
+  width: 100%; height: 64px; padding: 8px;
+  border-radius: var(--r-m); background: var(--plocha-2);
+}
+.q-kostra.graf i { flex: 1; height: var(--v, 50%); border-radius: 2px; background: var(--plocha-4); }
+
+/* ===== ROZSAH. .q-rozsah =====
+   Draha 4 body, vypln mezi palci akcentem, palce jsou hlavy jezdce.
+   Hodnoty nad drahou v tabularnich cislicich. */
+.q-rozsah-hodnoty { display: flex; justify-content: space-between; font-size: var(--t5); font-variant-numeric: tabular-nums; }
+.q-rozsah-draha { position: relative; height: 44px; }
+.q-rozsah-draha::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 4px;
+  border-radius: 2px; background: var(--plocha-3);
+}
+.q-rozsah-vypln { position: absolute; top: 21px; height: 4px; border-radius: 2px; background: var(--akcent); }
+.q-rozsah-draha .q-jezdec-hlava { position: absolute; top: 12px; margin-left: -10px; }
+
+/* ===== JISKRA V RADKU. .q-jiskra-radek =====
+   120 na 18 bodu, cara 2 body, koncova tecka plnou tusi.
+   Ticha varianta pro vedlejsi metriky. */
+.q-jiskra-radek { width: 120px; height: 18px; }
+.q-jiskra-radek path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.q-jiskra-radek circle { fill: var(--ink); }
+.q-jiskra-radek.ticha path { stroke: var(--ink-3); }
+.q-jiskra-radek.ticha circle { fill: var(--ink-3); }
+
+/* ===== RYCHLA VOLBA. .q-rychla =====
+   Akce se vejiri nad hlavni tlacitko, kazda s popiskem vlevo.
+   Otevreni je postupne po 40 ms, zavreni najednou. */
+.q-rychla-misto { position: relative; }
+.q-rychla { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.q-rychla-akce { display: flex; align-items: center; gap: 8px; }
+.q-rychla-akce[hidden] { display: none; }
+.q-rychla-akce .popis { font-size: var(--t6); color: var(--ink-2); background: var(--plocha-1); padding: 2px 8px; border-radius: var(--r-m); box-shadow: var(--e-1); }
+.q-rychla-akce button {
+  width: 44px; height: 44px; border-radius: var(--r-plny);
+  display: grid; place-items: center;
+  background: var(--plocha-1); color: var(--ink-2); box-shadow: var(--e-4);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.q-rychla.je-otevreno .q-rychla-akce button:is(:hover, .je-najeti) { transform: scale(1.08); }
+
+/* ===== DELENE TLACITKO. .q-dvojite =====
+   Hlavni akce a sipka sdileji ramecek, deli je vlasova linka.
+   Nabidka se otevíra pod celou sirkou sestavy. */
+.q-dvojite { position: relative; display: inline-flex; }
+.q-dvojite > .q-btn:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-dvojite > .q-btn.sipka { border-radius: 0 var(--r-m) var(--r-m) 0; padding: 0 10px; box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.35); }
+.q-dvojite .q-rozbal-plocha { left: auto; right: 0; min-width: 200px; }
+
+/* ===== PRUVODCE. .q-pruvodce =====
+   Kroky nahore, telo uprostred, patka s akcemi dole. Pruh ukazuje
+   2 ze 3, tedy dil 66 procent. */
+.q-pruvodce { display: flex; flex-direction: column; gap: var(--s2); }
+.q-pruvodce-telo { display: flex; flex-direction: column; gap: var(--s2); }
+.q-pruvodce-pata { display: flex; justify-content: space-between; gap: var(--u); }
+
+/* ===== SVIHNUTI. .q-svih =====
+   Akce lezi POD radkem vpravo, obsah jezdi pres ne tahem.
+   Otevreny stav ukazuje 128 bodu akci (dve po 64). */
+.q-svih { position: relative; overflow: hidden; border-radius: var(--r-m); }
+.q-svih-akce { position: absolute; right: 0; top: 0; bottom: 0; display: flex; }
+.q-svih-akce button { width: 64px; color: #fff; font-size: var(--t5); }
+.q-svih-akce button.uspech { background: var(--uspech); }
+.q-svih-akce button.pozor { background: var(--pozor); }
+.q-svih-obsah { position: relative; transition: transform 0.24s var(--ease-out); }
+.q-svih-obsah.posunuto { transform: translateX(-128px); }
+
+/* ===== OBSAH. .q-obsah =====
+   Kotevni seznam s linkou vlevo, aktivni polozka akcentem a tucnejsim
+   slovem. Mapa stoji vedle textu, na uzkem panelu nad nim. */
+.q-obsah-obal { display: flex; gap: var(--s3); }
+.q-obsah { flex: none; display: flex; flex-direction: column; border-left: 2px solid var(--plocha-3); }
+.q-obsah-odkaz { padding: 4px 0 4px 12px; font-size: var(--t5); color: var(--ink-3); margin-left: -2px; border-left: 2px solid transparent; }
+.q-obsah-odkaz[aria-current="true"] { color: var(--akcent); border-left-color: var(--akcent); font-weight: 500; }
+.q-obsah-text { flex: 1; min-width: 0; }
+
+/* ===== ZALOZKY SVISLE. .q-tabs.svisle =====
+   Sloupec zalozek s poctem vpravo. Ukazatel je svisly prouzek vlevo. */
+.q-tabs.svisle { flex-direction: column; align-items: stretch; }
+.q-tabs.svisle .q-tab { justify-content: flex-start; gap: 8px; }
+.q-tabs.svisle .q-tab .pocet {
+  margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px;
+  display: inline-grid; place-items: center;
+  border-radius: var(--r-plny); background: var(--plocha-3);
+  font-size: var(--t6); color: var(--ink-2);
+}
+.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: #fff; }
+
+/* ===== STITKY. .q-stitky =====
+   Stitky s krizkem a vstupem v jednom ramecku. Pocet je jen pro
+   odecitac (sr-only), viditelny zustava vstup. */
+.q-stitky {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 8px; border: 1px solid var(--plocha-4); border-radius: var(--r-m);
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.q-stitky:is(:focus-within, .je-zaostreno) { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
+.q-stitky .psani { flex: 1; min-width: 96px; border: 0; background: transparent; font-size: var(--t5); color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ===== ROSTOUCI POLE. .q-pole-auto =====
+   Popisek nahore, pole roste do 5 radku, pak roluje. Pocitadlo vpravo
+   dole je vzdy videt. */
+.q-pole-auto { display: flex; flex-direction: column; gap: 4px; }
+.q-pole-auto .q-pole-vstup { resize: none; overflow-y: auto; line-height: var(--t5-lh); }
+.q-pole-pocitadlo { align-self: flex-end; font-size: var(--t6); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ===== OSA KOMPAKTNI A KARTY. .q-osa =====
+   Kompaktni ma cas v radku udalosti, karty nesou obrysovou kartu.
+   Stavove body: uspech zeleny, varovani oranzovy. */
+.q-osa.kompaktni .q-osa-obsah .co { display: flex; gap: 8px; align-items: baseline; }
+.q-osa.kompaktni .cas { margin-left: auto; flex: none; }
+.q-osa .q-osa-bod.uspech { background: var(--uspech); }
+.q-osa .q-osa-bod.varovani { background: var(--varovani); }
+.q-osa.karty .q-osa-obsah { padding-bottom: 12px; }
+.q-osa.karty .q-karta { margin: 0; }
+.q-osa.karty .nadpis { display: block; font-size: var(--t5); font-weight: 500; }
+.q-osa.karty .podnadpis { display: block; font-size: var(--t6); color: var(--ink-3); }
+
+/* ===== STOH HLASENI. .q-hlas-stack =====
+   Nejvyse tri videt, starsi se skladaji pod ne (zmenseni a posun).
+   Odchod je do strany s prolnutim, prichod zdola. */
+.q-hlas-misto { position: relative; }
+.q-hlas-stack { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; }
+.q-hlas {
+  transition: transform 0.28s var(--ease-out), opacity 0.24s var(--ease-out);
+  animation: q-hlas-prichod 0.3s var(--ease-out) both;
+  touch-action: pan-y;
+}
+@keyframes q-hlas-prichod {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.q-hlas-stack .q-hlas:nth-child(2) { transform: scale(0.96); opacity: 0.85; }
+.q-hlas-stack .q-hlas:nth-child(n+3) { transform: scale(0.92); opacity: 0.6; }
+.q-hlas-stack .q-hlas:nth-child(n+4) { display: none; }
+.q-hlas.odchazi { transform: translateX(40px); opacity: 0; }
+.q-hlas .znak {
+  flex: none; width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: var(--r-plny); background: var(--plocha-4);
+  font-size: var(--t6); font-style: normal;
+}
+.q-hlas.uspech .znak { background: var(--uspech); color: #fff; }
+.q-hlas-zavri { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-plny); }
+.q-hlas-zavri:is(:hover, .je-najeti) { background: rgba(255, 255, 255, 0.15); }
+
+/* ===== NAPOVEDA, STRANY. .q-bublina =====
+   Tri nove strany ke stavajici (ta je dole). Sipka 8 bodu ukazuje
+   ke spousti. V pultu stoji staticky, v appce je stavi skript. */
+.q-bublina.nahore, .q-bublina.dole, .q-bublina.vlevo, .q-bublina.vpravo { position: absolute; white-space: nowrap; }
+.q-bublina.nahore { bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+.q-bublina.dole { top: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+.q-bublina.vlevo { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.q-bublina.vpravo { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+
+/* ===== STROM. .q-strom =====
+   Odsazeni 16 bodu na uroven, sipka se otaci o 90 stupnu.
+   Vybrany radek nese podklad, ne jen tucne pismo. */
+.q-strom, .q-strom ul { list-style: none; margin: 0; padding: 0; }
+.q-strom ul { padding-left: 16px; }
+.q-strom-radek {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 6px 8px; border-radius: var(--r-m); font-size: var(--t5); text-align: left;
+  transition: background-color 0.15s var(--ease-out);
+}
+.q-strom-radek:is(:hover, .je-najeti) { background: var(--dotek); }
+.q-strom [role="treeitem"][aria-selected="true"] > .q-strom-radek { background: var(--vybrano); }
+.q-strom-radek .sipka { display: inline-grid; place-items: center; color: var(--ink-3); transition: transform 0.2s var(--ease-out); }
+.q-strom [role="treeitem"][aria-expanded="true"] > .q-strom-radek .sipka { transform: rotate(90deg); }
+.q-strom-radek .tec { width: 6px; height: 6px; margin: 0 6px; border-radius: var(--r-plny); background: var(--ink-3); }
+
+/* ===== SEZNAM NAHRANI. .q-nahrat-seznam =====
+   Radek: jmeno a stav, pod nim pruh 4 body, vpravo akce.
+   Hotovy radek misto pruhu fajfku, chybny vetu a opakovani. */
+.q-nahrat-seznam { display: flex; flex-direction: column; gap: 8px; }
+.q-nahrat-radek {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; border-radius: var(--r-m);
+  background: var(--plocha-1); box-shadow: var(--e-1);
+  animation: q-prichod 0.28s var(--ease-out) both;
+}
+.q-nahrat-radek .telo { flex: 1; min-width: 0; }
+.q-nahrat-radek .jmeno { display: block; font-size: var(--t5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-nahrat-radek .popis { display: block; font-size: var(--t6); color: var(--ink-3); }
+.q-nahrat-radek .q-pruh { flex: 1; min-width: 64px; }
+.q-nahrat-radek.chyba { box-shadow: inset 0 0 0 1px var(--pozor); }
+
+/* ===== TABULKA, RAZENI A SOUHRN. .q-tabulka-razeni, .tb-spodek =====
+   Radici tlacitko v hlavicce vypada jako text, sipka se otaci.
+   Spodek drzi souhrn vlevo a strankovani vpravo. */
+.q-tabulka-razeni { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; }
+.q-tabulka-razeni .sip { color: var(--ink-3); transition: transform 0.2s var(--ease-out); }
+.q-tabulka-razeni[aria-sort="descending"] .sip { transform: rotate(180deg); }
+.tb-spodek { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin-top: var(--s2); flex-wrap: wrap; }
+
+/* ============================================================
+   SKEUOMORFNI REZIM, NOVE RODINY. body.plochy
+
+   Mapovani na ctyri stupne zebriku z etalonu: co lezi NAD podkladem
+   (karta, kanban, kpi, prazdno, obraz), co je ZAPUSTENE (cislo, stitky,
+   rozsah draha, vyber plocha) a co PLAVE (spodek, rozbal, menu, datum,
+   hlas, kontext). Vsechny stiny nesou !important, protoze pohyb.css
+   je maze s !important a ten se v teto vlne needituje.
+   ============================================================ */
+body.plochy :is(.q-banner, .q-callout, .q-kanban, .q-kpi, .q-rychla-akce button,
+  .q-nahrat-radek, .q-prazdno, .q-obraz) {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :is(.q-cislo, .q-stitky, .q-rozsah-draha::before,
+  .q-kolotoc-snimek, .q-chat-bublina, .q-kostra.graf) {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy :is(.q-chat-radek.moje .q-chat-bublina,
+  .q-barva-vzorek[aria-checked="true"], .q-kruh2 .hodnota) {
+  background-image: var(--sk-lesk-barva);
+}
+body.plochy :is(.q-spodek, .q-rozbal-plocha, .q-menu-plocha, .q-datum-plocha,
+  .q-vicevyber-plocha, .q-hlas, .q-kontext) {
+  background-image: var(--sk-plocha);
+  box-shadow: var(--sk-3) !important;
+}
+body.plochy .q-barva-vzorek {
+  background-image: var(--sk-ovladac);
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy .q-barva-vzorek:is(:active, .je-stisk) {
+  box-shadow: var(--sk-s) !important;
+  transform: translateY(1px);
+}
+body.plochy :is(.q-kanban, .q-kpi):is(:hover, .je-najeti) {
+  box-shadow: var(--sk-2) !important;
+}
+body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
+  .q-rozsah-vypln, .q-jiskra-radek, .q-pruvodce-telo) {
+  box-shadow: none !important;
+}
+
+/* Lehke plochy: prichod pres .je-otevreno (dvoufazove otevreni ve
+   vrstve: nejdriv hidden pryc, pak trida, takze ma prechod z ceho
+   vyjet). Odchod 195 ms leavingScreen, prichod 225 ms enteringScreen. */
+.q-rozbal-plocha, .q-menu-plocha, .q-vicevyber-plocha, .q-datum-plocha, .q-kontext {
+  transform-origin: top left;
+  transition: transform 0.22s var(--ease-out), opacity 0.2s var(--ease-out);
+}
+.q-rozbal-plocha:not(.je-otevreno), .q-menu-plocha:not(.je-otevreno),
+.q-vicevyber-plocha:not(.je-otevreno), .q-datum-plocha:not(.je-otevreno),
+.q-kontext:not(.je-otevreno) {
+  opacity: 0;
+  transform: scale(0.97) translateY(-4px);
+}
 
 
 /* ===== vrstva tabulka.css ===== */
@@ -12588,6 +13259,17 @@ body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
 .tb-prichod .tb-polozka:nth-child(5) { --i: 4; }
 .tb-prichod .tb-radek:nth-child(n+6),
 .tb-prichod .tb-polozka:nth-child(n+6) { --i: 5; }
+
+/* ============================================================
+   VLNA DESIGN, SOUHRN POD TABULKOU. .tb-souhrn
+
+   PROC STOJI SOUHRN VLEVO A STRANKOVANI VPRAVO. Souhrn je veta
+   o datech ("Showing 1 to 3 of 12") a patri k obsahu, strankovani
+   je akce a patri k ruce. Oboji ma tatez znacky na telefonu i na
+   stole, jinak by shoda.js hlasila rozdil poctu (tabulka.js, pad
+   na seznam). Zdroj: TanStack Table 9.1.2, createPaginatedRowModel.
+   ============================================================ */
+.tb-souhrn { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 
 /* ===== vrstva povel.css ===== */
@@ -16150,6 +16832,74 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.bez-prichodu .cara,
 .kresba.bez-prichodu .vypln { animation: none; }
 .kresba .osa-y.prava { text-anchor: end; }
+   VLNA DESIGN, NOVE KRESBY. skladane, kobliha, merak, histogram
+
+   PROC CTYRI NOVE TYPY. Cara a plocha rikaji VYVOJ, prstenec PODIL,
+   hustota HUSTOTU. Chybely: skladba celku v case (skladane sloupce),
+   podil s durazem na diru (kobliha s mezerou), stav vuci cili (merak)
+   a rozlozeni hodnot (histogram plateb). Vsechno kresli kresba.js do
+   SVG s rozmery v bodech, takze shoda.js (sloupec a bunka na cely bod)
+   zustava na nule: interaktivita jde do bubliny a zvyrazneni, nikdy
+   do sirky ani vysky. Pohyb pod 420 ms, zadny prefers-reduced-motion.
+
+   ZDROJE. Recharts 3.10.1 (BarChart skladane sloupce, Pie s paddingAngle,
+   RadialBar pro merak, histogram z BarChart s intervaly) a TradingView
+   Lightweight Charts 5.0.8 (JEN chovani krize a osy casu: svisla stopa
+   za kurzorem a tiche linky na popsaných datech, zadne svicky, Papayai
+   svicky nemeri). Kriz uz v souboru je (.kresba-kriz), tady pribyva
+   jen pravidlo, ze merak ho nekresli: stupnice oblouku neni osa.
+   ============================================================ */
+
+/* Skladane sloupce. Dily s0 az s3 ve stejnych tusich jako legenda
+   (d1 az d3 + akcent), zaobleni jen na vrsku horniho dilu. */
+.kresba.skladane .seg { stroke: none; }
+.kresba.skladane .s0 { fill: var(--akcent); }
+.kresba.skladane .s1 { fill: var(--ink-2); }
+.kresba.skladane .s2 { fill: var(--ink-3); }
+.kresba.skladane .s3 { fill: var(--plocha-3); }
+.kresba.skladane .cil .cil-pole { fill: transparent; }
+.kresba.skladane .cil.mirim .seg { opacity: 0.72; }
+.kresba.skladane .seg {
+  transition: opacity 0.2s var(--ease-out);
+  animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
+}
+
+/* Kobliha. Totez co prstenec, jen vetsi dira mezi dily (4 body) a
+   stred s cislem i popiskem. Pravidla dedeni po .kresba.prstenec. */
+.kresba.kobliha .dil.cil { transition: stroke-dasharray 0.36s var(--ease), opacity 0.2s var(--ease-out); }
+.kresba.kobliha .dil.cil.mirim { opacity: 0.72; }
+
+/* Merak. Draha je plocha 3, hodnota akcent se zakulacenym koncem,
+   rucicka tenka linka v plne tusi. Stred nese cislo a popis. */
+.kresba.merak .draha { fill: none; stroke: var(--plocha-3); stroke-width: 12; stroke-linecap: round; }
+.kresba.merak .hodnota {
+  fill: none; stroke: var(--akcent); stroke-width: 12; stroke-linecap: round;
+  transition: stroke-dasharray 0.4s var(--ease-out);
+}
+.kresba.merak .rucka { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.kresba.merak .stred-cifra { font-size: 18px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.kresba.merak .stred-popis { font-size: 11px; fill: var(--ink-3); text-anchor: middle; }
+.kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
+.kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
+
+/* Histogram. Sloupce v tusi 2 se zaoblenim 2 body jen nahore,
+   zvyrazneny sloupec plnou tusi. Popisky intervalu T6 v tusi 3. */
+.kresba.histogram .sloupec { fill: var(--ink-2); transition: opacity 0.2s var(--ease-out); }
+.kresba.histogram .cil.mirim .sloupec { fill: var(--ink); }
+.kresba.histogram .cil .cil-pole { fill: transparent; }
+.kresba.histogram .popisek { fill: var(--ink-3); font-size: 11px; }
+.kresba.histogram .sloupec { animation: graf-nabeh 0.28s var(--ease-out) 0.12s both; }
+
+/* Prazdny stav grafu. Neni to nula: veta ZA pasem, ne v nem, protoze
+   uzel v pasu by shoda.js pocitala jako sloupec. */
+.graf-prazdno-veta { color: var(--ink-3); font-size: var(--t6); }
+
+/* Plochy rezim, nove kresby. Data zustavaji plochou tusi, hloubku
+   berou jen nadoba (plocha grafu) a bublina nad bodem. */
+body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
 
 
 /* ===== vrstva kokonut.css ===== */
@@ -21812,6 +22562,42 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
    odkudkoli.
    ============================================================ */
 
+/* ============================================================
+   VLNA DESIGN, POHYB NOVYCH RODIN. Jen PRIDAT, nic se nemaze.
+
+   Kazda nova rodina ma pohyb pri prichodu (do 0.30 s), pri stisku
+   (0.10 az 0.15 s) a pri zmene stavu (do 0.40 s). Vsechny doby drzi
+   strop 420 ms doktriny. Zadny prefers-reduced-motion: zadani bezi
+   na 100 procentech zarizeni bez vyjimky (docs/20-upgrade.md,
+   rozhodnuti 4). Zdroje casovani: Motion 12.3.0 (pruziny), MUI
+   enteringScreen 225 ms a leavingScreen 195 ms, Sonner 2.0.7 (stoh).
+   ============================================================ */
+@keyframes q-pohyb-spodek { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes q-pohyb-toast-ven { to { transform: translateX(40px); opacity: 0; } }
+@keyframes q-pohyb-kanban-zvedni {
+  0% { transform: none; }
+  60% { transform: rotate(2deg) scale(1.02); }
+  100% { transform: rotate(2deg) scale(1.02); }
+}
+@keyframes q-pohyb-merak {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Spodek a plachta vyjedou za 0.30 s, odchod 0.20 s (leavingScreen). */
+.q-spodek.je-otevreno { animation: q-pohyb-spodek 0.3s var(--ease-out); }
+/* Hlaseni odchazi do strany za 0.24 s, prichod ma ve sve vrstve. */
+.q-hlas.odchazi { animation: q-pohyb-toast-ven 0.24s var(--ease-out) forwards; }
+/* Kanban se pri tazeni zvedne za 0.20 s a drzi do pusteni. */
+.q-kanban.tahne { animation: q-pohyb-kanban-zvedni 0.2s var(--ease-out) both; }
+/* Merak a kobliha dosednou prolnutim za 0.28 s, kresba jede ve vrstve. */
+.kresba.merak, .kresba.kobliha { animation: q-pohyb-merak 0.28s var(--ease-out) 0.12s both; }
+/* Svihnuty radek se vraci pruzinou: presah nad cil a navrat do 0.32 s. */
+.q-svih-obsah.navrat { transition: transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1); }
+/* Rychla volba: akce vyjedou postupne po 40 ms, kazda do 0.20 s. */
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(1) { animation: q-prichod 0.2s var(--ease-out) both; }
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(2) { animation: q-prichod 0.2s var(--ease-out) 0.04s both; }
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(3) { animation: q-prichod 0.2s var(--ease-out) 0.08s both; }
+
 
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
@@ -24895,6 +25681,18 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       <div class="nabRada">
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
+      </div>
+
+      <!-- BUSINESS vlna, docs/38-vlna15.md. Sest novych mist appky mimo
+           mrizku modulu, stejnym postupem jako zasady vyse: mrizka se
+           prekresluje z MODULY, takze odkazy stoji pod ni. -->
+      <div class="nabRada">
+        <button class="q-btn holy" type="button" data-go="ridic">Driver overview</button>
+        <button class="q-btn holy" type="button" data-go="cashflow">Cashflow</button>
+        <button class="q-btn holy" type="button" data-go="pipeline">Pipeline</button>
+        <button class="q-btn holy" type="button" data-go="klient-plus">Client plus</button>
+        <button class="q-btn holy" type="button" data-go="provoz">Operations</button>
+        <button class="q-btn holy" type="button" data-go="dokumenty">Documents</button>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
@@ -42894,6 +43692,815 @@ INVOICES ISSUED
   </div>
 </div></div>
 <p class="slot-cap">Privacy policy</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Business</h2>
+<p class="sub">The whole company from one app. Cashflow with overdue reminders, sales pipeline, client contacts, operations, documents with numbering, and the driver overview with alerts.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<div class="ram"><!-- Driver overview. Rozsireni Home o KPI strip (runway, cash
+     tento mesic, overdue, vazena pipeline, ukoly na dnes a smlouvy
+     ke konci), centrum alertu (runway pod 60 dni, zalohy starsi 14
+     dni, smlouva konci do 30 dni, nabidka bez odpovedi 7 a vice dni)
+     a tydenni report do mailu jako Markdown. Obsah pise O.ridic
+     v preview/moduly/99-provoz.js.
+
+     STAVY NA JEDNE DESCE. Idealni strip nahore, prazdno u alertu,
+     preplneni v reportu a rozdelany stav u konceptu mailu.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  /* KPI strip. Sest cisel v jedne rade, na uzkem dvakrat tri.
+     Kazde vede jinam, strip je rozcestnik, ne soucet. */
+  .s-ridic .kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 900px) {
+    .s-ridic .kpi { grid-template-columns: repeat(6, 1fr); }
+  }
+  .s-ridic .kpi .stat { min-width: 0; }
+  .s-ridic .kpi .stat .n { font-size: var(--t3); }
+  .s-ridic .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-ridic .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-ridic .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Report. Predformatovany text, protoze Markdown se cte lip v kuse
+     nez po radcich. */
+  .s-ridic .report { white-space: pre-wrap; }
+</style>
+<div class="phone">
+  <div class="screen s-ridic">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Driver overview</span>
+
+      <!-- IDEALNI STAV. Sest cisel, kazde odjinud. -->
+      <div class="kpi">
+        <div class="stat">
+          <span class="n" data-p="rdRunway">188</span>
+          <span class="lbl">Runway days</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="rdCash">48 000</span>
+          <span class="lbl">Cash this month</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="rdOverdue">12 000</span>
+          <span class="lbl">Overdue</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="rdPipeline">76 800</span>
+          <span class="lbl">Weighted pipe</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="rdUkoly">2</span>
+          <span class="lbl">Tasks today</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="rdSmlouvy">1</span>
+          <span class="lbl">Contracts ending</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- ALERTY. Co hori, serazene od nejhorsiho. -->
+          <span class="lbl">Alert center</span>
+          <div class="list tight mt1" data-p="rdAlerty">
+            <div class="row"><span class="k">Deposit 2026/036 older than 14 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
+            <div class="row"><span class="k">Contract ends, Lease, in 12 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
+            <div class="row"><span class="k">Proposal to Clinic silent 9 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
+            <div class="row"><span class="k">Proposal to Baker silent 34 days</span><span class="v"><span class="q-chip mala pozor">Alert</span></span></div>
+          </div>
+
+          <!-- PREPLNENI. Tydenni report jako Markdown. -->
+          <span class="lbl mt3">Weekly report</span>
+          <div class="txt report mt1" data-p="rdReport"># Weekly report, 3 September 2026
+
+Runway: 188 days
+Cash this month: 48000 Kc
+Overdue: 12000 Kc
+Weighted pipeline: 76800 Kc
+Tasks today: 2
+Contracts ending: 1
+
+Alerts:
+- [warning] Deposit 2026/036 older than 14 days
+- [warning] Contract ends, Lease, in 12 days
+- [warning] Proposal to Clinic silent 9 days
+- [alert] Proposal to Baker silent 34 days</div>
+
+          <!-- ROZDELAVANY STAV. Koncept mailu pred odeslanim. -->
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button">Send by mail</button>
+            <button class="q-btn tichy" type="button">Copy text</button>
+          </div>
+        </div>
+
+        <!-- PRVNI BOK. Dnes v kostce. -->
+        <div class="deska-bok">
+          <span class="lbl">Today</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Tasks</span><span class="v tab" data-p="rdUkoly">2</span></div>
+            <div class="row"><span class="k">Promises due</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">Meetings</span><span class="v tab">0</span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Prazdno jako dukaz, ze nic nehori. -->
+        <div class="deska-bok">
+          <span class="lbl">Quiet</span>
+          <div class="prazdno"><b>No alerts</b>Nothing burns. A clear desk is a state, not a bug.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Driver overview</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Cashflow. Rozsireni Cash o to, co se opakuje: pausal z pece jako
+     jisty prijem, predplatne s datem dalsi platby, upominky po
+     splatnosti ve dvou stupnich, zalohy proti doplatkum a prepinac
+     rezimu DPH s dopadem na runway. Obsah pise
+     window.Etalon.obrazovky.cashflow v preview/moduly/20-penize.js.
+
+     STAVY NA JEDNE DESCE. Idealni stav je nahore, pod nim prazdno
+     (prazdno je stav, ne chyba), pak preplneni (dlouhy seznam se
+     scitanim) a rozdelany stav (koncept upominky pred odeslanim).
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY. Boky maji
+     270 bodu, celo bere zbytek, takze na 1920 nezustane prazdny
+     sloupec. -->
+<style>
+  /* Trojice opakujicich se penez. Hlava obrazovky, takze pres celou
+     sirku, boky stoji az pod ni. */
+  .s-cashflow .cisla { flex-wrap: wrap; row-gap: var(--s3); column-gap: var(--s3); }
+  .s-cashflow .cisla .stat { min-width: 96px; }
+  .s-cashflow .cisla .stat .lbl { min-height: calc(2 * 1.45em); margin-top: var(--s1); }
+  /* Prepinac DPH. Dve polohy, zadny posuvnik: rezim se bud plati,
+     nebo ne, nic mezi tim. */
+  .s-cashflow .dph-volba { display: flex; gap: var(--s2); margin-top: var(--s2); }
+  .s-cashflow .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-cashflow .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-cashflow .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Koncept upominky. Papir, ne hlaska: text se jeste da prepsat. */
+  .s-cashflow .koncept { border: 1px dashed var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); margin-top: var(--s2); }
+</style>
+<div class="phone">
+  <div class="screen s-cashflow">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Cashflow</span>
+      <div class="stats cisla mt2">
+        <div class="stat">
+          <span class="n" data-p="cfPrijmy">12 000</span>
+          <span class="lbl">Recurring income</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="cfVydaje">8 400</span>
+          <span class="lbl">Recurring costs</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="cfSaldo">3 600</span>
+          <span class="lbl">Monthly balance</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Predplatne s datem dalsi platby, serazene
+               od nejblizsiho. -->
+          <span class="lbl">Subscriptions</span>
+          <div class="list tight mt1" data-p="cfPredplatne">
+            <div class="row"><span class="k">Hosting <span class="muted">2026-09-10</span></span><span class="v tab">450</span></div>
+            <div class="row"><span class="k">Domain <span class="muted">2026-09-18</span></span><span class="v tab">300</span></div>
+            <div class="row"><span class="k">Phone <span class="muted">2026-10-01</span></span><span class="v tab">800</span></div>
+          </div>
+
+          <!-- PREPLNENI. Faktury po splatnosti, nejstarsi prvni, nad
+               deset radku se zbytek secte do jednoho. -->
+          <span class="lbl mt3">Overdue</span>
+          <div class="list tight mt1" data-p="cfOverdue">
+            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">21 days late, level 1</span></span><span class="v tab">48 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/039 <span class="muted">9 days late, level 0</span></span><span class="v tab">12 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/038 <span class="muted">4 days late, level 0</span></span><span class="v tab">6 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/035 <span class="muted">33 days late, level 2</span></span><span class="v tab">24 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/033 <span class="muted">41 days late, level 2</span></span><span class="v tab">18 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">52 days late, level 2</span></span><span class="v tab">9 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/029 <span class="muted">60 days late, level 2</span></span><span class="v tab">15 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">71 days late, level 2</span></span><span class="v tab">22 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">80 days late, level 2</span></span><span class="v tab">11 000</span></div>
+            <div class="row"><span class="k">Invoice 2026/022 <span class="muted">95 days late, level 2</span></span><span class="v tab">30 000</span></div>
+            <div class="row"><span class="k"><span class="muted">4 more overdue</span></span><span class="v tab">51 000</span></div>
+          </div>
+
+          <!-- ROZDELAVANY STAV. Koncept upominky druheho stupne, jeste
+               neodeslany, jeste jde prepsat. -->
+          <span class="lbl mt3">Draft</span>
+          <div class="koncept">
+            <span class="lbl">Second reminder, not sent yet</span>
+            <div class="txt mt1">Second reminder, invoice 2026/041 for 48 000 Kc is 21 days past due. Please pay within 7 days.</div>
+            <div class="hstack mt2">
+              <button class="q-btn obrys" type="button" data-akce="cfUpominka" data-id="">Send</button>
+              <button class="q-btn tichy" type="button">Edit first</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRVNI BOK. Zalohy proti doplatkum a stare zalohy. -->
+        <div class="deska-bok">
+          <span class="lbl">Deposits</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">30 000</span></div>
+            <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">112 000</span></div>
+            <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">1</span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Prepinac DPH a dopad na odtok. -->
+        <div class="deska-bok">
+          <span class="lbl">VAT mode</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Now</span><span class="v" data-p="cfDphStav">Non payer</span></div>
+            <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">54 516</span></div>
+          </div>
+          <div class="dph-volba">
+            <button class="q-btn obrys" type="button" data-akce="cfDph">Switch mode</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAZDNO. Stav, ne chyba: nova firma jeste nic neodebira. -->
+      <span class="lbl mt3">Empty</span>
+      <div class="prazdno"><b>No subscriptions</b>Nothing repeats. Add the first cost that comes every month.</div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Cashflow</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Pipeline. Obchodni CRM jako kanban: faze s vahou, sablony
+     nabidek, fronta follow upu 7 / 14 / 30 dni, duvod vyhry a prohry,
+     zdroj zakazky a provize s doporucitelem. Obsah pise
+     window.Etalon.obrazovky.kanban v preview/moduly/40-obchod.js, vahy
+     se berou z D.konverze(), tedy z téhož místa jako pipeline().
+
+     STAVY NA JEDNE DESCE. Idealni kanban nahore, prazdno pod nim,
+     preplneni ve fronte follow upu a rozdelany stav u sablony nabidky.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  /* Kanban. Sloupec je faze, vaha stoji u jmena, castka vpravo.
+     Na uzkem displeji jeden sloupec, na stole tri vedle sebe. */
+  .s-pipeline .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .s-pipeline .kanban { grid-template-columns: repeat(3, 1fr); }
+  }
+  .s-pipeline .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
+  .s-pipeline .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-pipeline .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-pipeline .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  .s-pipeline .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
+</style>
+<div class="phone">
+  <div class="screen s-pipeline">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Pipeline</span>
+
+      <!-- IDEALNI STAV. Faze s vahou a vazenou castkou. -->
+      <div class="kanban" data-p="crmKanban">
+        <div class="sloupec">
+          <span class="lbl">Inquiry x0.10</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Baker site</span><span class="v tab">2 400</span></div>
+            <div class="row"><span class="k">Gym booking</span><span class="v tab">1 800</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Proposal x0.40</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Clinic web</span><span class="v tab">14 400</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Build x1.00</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Shop relaunch</span><span class="v tab">60 000</span></div>
+            <div class="row"><span class="k">Booking agent</span><span class="v tab">48 000</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- PREPLNENI. Fronta follow upu ve trech kosicich. -->
+          <span class="lbl">Follow up queue</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka" data-p="crmSedm">2</span></div>
+            <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka" data-p="crmCtrnact">1</span></div>
+            <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka" data-p="crmTricet">1</span></div>
+            <div class="row"><span class="k">Clinic web <span class="muted">silent 9 days</span></span><span class="v"><span class="q-chip mala varovani">Remind</span></span></div>
+            <div class="row"><span class="k">Gym booking <span class="muted">silent 16 days</span></span><span class="v"><span class="q-chip mala varovani">Call</span></span></div>
+            <div class="row"><span class="k">Baker site <span class="muted">silent 34 days</span></span><span class="v"><span class="q-chip mala pozor">Close</span></span></div>
+            <div class="row"><span class="k"><span class="muted">1 more waiting</span></span><span class="v tab">7 days</span></div>
+          </div>
+
+          <!-- ROZDELAVANY STAV. Nabidka ze sablony, cena jeste chybi. -->
+          <span class="lbl mt3">Draft</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Website <span class="muted">template, no price yet</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+          </div>
+          <span class="lbl mt3">Templates</span>
+          <div class="hstack mt1">
+            <button class="q-btn obrys" type="button">Website</button>
+            <button class="q-btn obrys" type="button">Agent</button>
+            <button class="q-btn obrys" type="button">Audit</button>
+          </div>
+
+          <!-- PRAZDNO. Prazdny kanban neni rozbity kanban. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns. Log the first inquiry to start.</div>
+        </div>
+
+        <!-- PRVNI BOK. Vyhry, prohry a duvody. -->
+        <div class="deska-bok">
+          <span class="lbl">Win and loss</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Won</span><span class="v tab" data-p="crmVyhry">3</span></div>
+            <div class="row"><span class="k">Lost</span><span class="v tab" data-p="crmProhry">2</span></div>
+          </div>
+          <div class="list tight mt1" data-p="crmDuvody">
+            <div class="row"><span class="k">Too expensive</span><span class="v tab">2</span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Zdroj zakazek a provize. -->
+        <div class="deska-bok">
+          <span class="lbl">Source</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Referral</span><span class="v tab">2</span></div>
+            <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
+          </div>
+          <span class="lbl mt3">Commission</span>
+          <div class="list tight mt1" data-p="crmProvize">
+            <div class="row"><span class="k">M. Novak</span><span class="v tab">6 000</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Pipeline</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Client plus. Karta klienta rozsirena o kontaktni osoby se
+     jmenem, roli, mailem a telefonem, SLA, hodnoceni, priznak souhlasu
+     GDPR a historii vseho na jednom miste. Obsah pise
+     window.Etalon.obrazovky.kontakty v preview/moduly/40-obchod.js.
+
+     STAVY NA JEDNE DESCE. Idealni karta nahore, prazdno u osob,
+     preplneni v historii a rozdelany stav u hodnoceni.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  /* Osoba. Jmeno vlevo, kontakt vpravo, role potlacene pod jmenem. */
+  .s-klientplus .osoba .role { display: block; }
+  .s-klientplus .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-klientplus .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-klientplus .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Hvezdicky. Pet mist, sviti jen udelene, zbytek je obrys. */
+  .s-klientplus .hvezdy { letter-spacing: 2px; }
+</style>
+<div class="phone">
+  <div class="screen s-klientplus">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Client</span>
+      <div class="q-osoba mt2">
+        <span class="q-avatar">BK</span>
+        <span class="telo"><span class="jmeno">Baker s.r.o.</span>
+        <span class="popis">Referral, Prague</span></span>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
+          <span class="lbl">Contact persons</span>
+          <div class="list tight mt1" data-p="kpOsoby">
+            <div class="row osoba"><span class="k">J. Baker<span class="role muted">Owner, j.baker@mail.com</span></span><span class="v tab">+420 111 222 333</span></div>
+            <div class="row osoba"><span class="k">P. Baker<span class="role muted">Shop manager</span></span><span class="v">p.baker@mail.com</span></div>
+          </div>
+
+          <!-- PREPLNENI. Historie vseho, od nejnovejsiho, nad dvacet
+               radku se zbytek neda do archivu, ne na kartu. -->
+          <span class="lbl mt3">History</span>
+          <div class="list tight mt1" data-p="kpHistorie">
+            <div class="row"><span class="k">Proposal sent <span class="muted">2026-08-25</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Job created <span class="muted">2026-08-20</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Call note <span class="muted">2026-08-18</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Promise: send prices <span class="muted">2026-08-15</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Phase call <span class="muted">2026-08-12</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Job created <span class="muted">2026-07-30</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice paid <span class="muted">2026-07-28</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice issued <span class="muted">2026-07-14</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Proposal accepted <span class="muted">2026-07-10</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Proposal sent <span class="muted">2026-07-02</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="muted">14 more in archive</span></span><span class="v"></span></div>
+          </div>
+
+          <!-- PRAZDNO. Karta bez osob neni chyba, jen zacatek. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
+        </div>
+
+        <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->
+        <div class="deska-bok">
+          <span class="lbl">Agreements</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">SLA</span><span class="v" data-p="kpSla">Reply in 24 h</span></div>
+            <div class="row"><span class="k">Rating</span><span class="v hvezdy" data-p="kpHodnoceni">*****</span></div>
+            <div class="row"><span class="k">GDPR</span><span class="v" data-p="kpGdpr">Consent on file</span></div>
+          </div>
+          <!-- ROZDELAVANY STAV. Hodnoceni zapsane, ale nepotvrzene. -->
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Soucty klienta na jednom miste. -->
+        <div class="deska-bok">
+          <span class="lbl">Totals</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Spent</span><span class="v tab">132 000</span></div>
+            <div class="row"><span class="k">Jobs</span><span class="v tab">4</span></div>
+            <div class="row"><span class="k">Persons</span><span class="v tab">2</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Client plus</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Operations. Provoz firmy na jedne desce: naklady a majetek
+     s odpisem, registr smluv s vypovedni lhutou a pripominkou 30 dni
+     pred koncem, pojistky a revize jako druh zaznamu ve smlouvach,
+     ukoly s prioritou a deadlinem a kilometrovnik. Obsah pisi O.smlouvy,
+     O.majetek a O.cesty v preview/moduly/98-bydleni.js a O.ukoly
+     v preview/moduly/99-provoz.js.
+
+     STAVY NA JEDNE DESCE. Idealni registry nahore, prazdno u majetku,
+     preplneni v kilometrovniku a rozdelany stav u ukolu bez deadlinu.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  .s-provoz .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-provoz .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-provoz .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Priorita. Cislo v krouzku, 1 je dnes, 3 je nekdy. */
+  .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }
+</style>
+<div class="phone">
+  <div class="screen s-provoz">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Operations</span>
+      <div class="stats cisla mt2">
+        <div class="stat">
+          <span class="n" data-p="smPocet">4</span>
+          <span class="lbl">Contracts</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="ukPocet">5</span>
+          <span class="lbl">Open tasks</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="csKm">320</span>
+          <span class="lbl">Km this month</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Registr smluv vcetne pojistek a revizi. -->
+          <span class="lbl">Contracts</span>
+          <div class="list tight mt1" data-p="smKonci">
+            <div class="row"><span class="k">Lease, office <span class="muted">ends in 12 days</span></span><span class="v tab">18 000 / mo</span></div>
+          </div>
+          <div class="list tight mt1" data-p="smSeznam">
+            <div class="row"><span class="k">Lease, office <span class="muted">contract</span></span><span class="v tab">18 000</span></div>
+            <div class="row"><span class="k">Car insurance <span class="muted">insurance</span></span><span class="v tab">12 000</span></div>
+            <div class="row"><span class="k">Boiler check <span class="muted">inspection</span></span><span class="v tab">3 500</span></div>
+            <div class="row"><span class="k">Phone plan <span class="muted">contract</span></span><span class="v tab">800</span></div>
+          </div>
+
+          <!-- PREPLNENI. Kilometrovnik, nejmladsi jizdy prvni. -->
+          <span class="lbl mt3">Mileage</span>
+          <div class="list tight mt1" data-p="csSeznam">
+            <div class="row"><span class="k">Prague to Brno <span class="muted">2026-09-02</span></span><span class="v tab">210 km</span></div>
+            <div class="row"><span class="k">Brno to Prague <span class="muted">2026-09-02</span></span><span class="v tab">210 km</span></div>
+            <div class="row"><span class="k">Office to client <span class="muted">2026-08-28</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Office to post <span class="muted">2026-08-25</span></span><span class="v tab">6 km</span></div>
+            <div class="row"><span class="k">Office to client <span class="muted">2026-08-21</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Client to office <span class="muted">2026-08-21</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Office to depot <span class="muted">2026-08-18</span></span><span class="v tab">12 km</span></div>
+            <div class="row"><span class="k"><span class="muted">11 more rides</span></span><span class="v tab">188 km</span></div>
+          </div>
+
+          <!-- PRAZDNO. Majetek zatim neni, a je to v poradku. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No assets yet</b>What the company owns and how it depreciates.</div>
+        </div>
+
+        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem. -->
+        <div class="deska-bok">
+          <span class="lbl">Tasks today</span>
+          <div class="list tight mt1" data-p="ukSeznam">
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Call the office <span class="muted">2026-09-03</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Pay phone bill</span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P2</span> Renew insurance <span class="muted">2026-09-20</span></span><span class="v"></span></div>
+          </div>
+          <!-- ROZDELAVANY STAV. Ukol bez deadlinu ceka na termin. -->
+          <div class="list tight mt1">
+            <div class="row"><span class="k"><span class="priorita tab">P3</span> Sort the attic <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Majetek a mesicni soucty. -->
+        <div class="deska-bok">
+          <span class="lbl">Assets</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">96 000</span></div>
+            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">61 000</span></div>
+          </div>
+          <div class="list tight mt1" data-p="mjSeznam">
+            <div class="row"><span class="k">Laptop <span class="muted">96 000, left 61 000</span></span><span class="v tab">32 000 / yr</span></div>
+          </div>
+          <span class="lbl mt3">Mileage cost</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">1 792</span></div>
+          </div>
+          <span class="lbl mt3">Contracts monthly</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">2 858</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Operations</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Documents. Ciselna rada faktur ze sekvence v databazi (pro
+     prihlasene) a z citace v nastaveni (pro ostatni, zadne maximum
+     v prohlizeci), zalohove faktury, objednavky, checklist predani,
+     UCTO balicek ve dvou souborech a archiv s fulltext hledanim.
+     Obsah pise O.dokumenty v preview/moduly/99-provoz.js.
+
+     STAVY NA JEDNE DESCE. Idealni rada a archiv nahore, prazdno
+     u objednavek, preplneni ve vysledcich hledani a rozdelany stav
+     u checklistu predani.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  .s-dokumenty .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-dokumenty .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-dokumenty .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Hledani. Jedna draha, tlacitko hned za ni, zadne filtry: archiv
+     hleda vsude a vzdycky. */
+  .s-dokumenty .hledani { display: flex; gap: var(--s2); margin-top: var(--s2); }
+  .s-dokumenty .hledani input { flex: 1; min-width: 0; }
+  /* Odskrtnute. Cara pres text, ale radek zustava: predani se kontroluje
+     zpetne a smazany radek by kontrolu okradl o dukaz. */
+  .s-dokumenty .hotovo .t { text-decoration: line-through; }
+</style>
+<div class="phone">
+  <div class="screen s-dokumenty">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Documents</span>
+      <div class="stats cisla mt2">
+        <div class="stat">
+          <span class="n">2026/048</span>
+          <span class="lbl">Next invoice</span>
+        </div>
+        <div class="stat">
+          <span class="n">ZAL 2026/003</span>
+          <span class="lbl">Next deposit</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="dkObjPocet">2</span>
+          <span class="lbl">Open orders</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
+          <span class="lbl">Archive search</span>
+          <div class="hledani">
+            <input type="search" value="baker" aria-label="Search archive">
+            <button class="q-btn obrys" type="button">Search</button>
+          </div>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">48 000 Kc</span></span><span class="v tab">2026-08-10</span></div>
+            <div class="row"><span class="k">Invoice 2026/036 <span class="muted">24 000 Kc</span></span><span class="v tab">2026-07-14</span></div>
+            <div class="row"><span class="k">Order OBJ 2026/002 <span class="muted">Baker, paper</span></span><span class="v tab">2026-08-28</span></div>
+          </div>
+
+          <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
+          <span class="lbl mt3">More results</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">9 000 Kc</span></span><span class="v tab">2026-06-20</span></div>
+            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">22 000 Kc</span></span><span class="v tab">2026-05-30</span></div>
+            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">11 000 Kc</span></span><span class="v tab">2026-05-12</span></div>
+            <div class="row"><span class="k">Invoice 2026/019 <span class="muted">18 000 Kc</span></span><span class="v tab">2026-04-22</span></div>
+            <div class="row"><span class="k">Invoice 2026/014 <span class="muted">6 000 Kc</span></span><span class="v tab">2026-03-18</span></div>
+            <div class="row"><span class="k">Invoice 2026/009 <span class="muted">30 000 Kc</span></span><span class="v tab">2026-02-11</span></div>
+            <div class="row"><span class="k"><span class="muted">22 more in archive</span></span><span class="v"></span></div>
+          </div>
+
+          <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No orders yet</b>Issue the first order to start the number range.</div>
+        </div>
+
+        <!-- PRVNI BOK. Objednavky s ciselni radou. -->
+        <div class="deska-bok">
+          <span class="lbl">Orders</span>
+          <div class="list tight mt1" data-p="dkObjednavky">
+            <div class="row"><span class="k">OBJ 2026/002 Paper</span><span class="v tab">4 200</span></div>
+            <div class="row"><span class="k">OBJ 2026/001 Toner</span><span class="v tab">2 800</span></div>
+          </div>
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button">New order</button>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Checklist predani a UCTO balicek. -->
+        <div class="deska-bok">
+          <span class="lbl">Handover</span>
+          <div class="list tight mt1">
+            <div class="row hotovo"><span class="k"><span class="t">Redirect from old address</span></span><span class="v"></span></div>
+            <div class="row hotovo"><span class="k"><span class="t">Certificate and domain</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Deposit invoice issued <span class="q-chip mala">Draft</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Access handed over</span><span class="v"></span></div>
+          </div>
+          <span class="lbl mt3">UCTO export</span>
+          <div class="hstack mt1">
+            <button class="q-btn obrys" type="button" data-akce="stahni" data-co="json">JSON</button>
+            <button class="q-btn obrys" type="button" data-akce="stahni" data-co="csv">CSV</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button class="medallion zari" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Documents</p>
 </div>
 </div>
 </section>

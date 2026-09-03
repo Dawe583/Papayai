@@ -1,0 +1,116 @@
+<!-- Documents. Ciselna rada faktur ze sekvence v databazi (pro
+     prihlasene) a z citace v nastaveni (pro ostatni, zadne maximum
+     v prohlizeci), zalohove faktury, objednavky, checklist predani,
+     UCTO balicek ve dvou souborech a archiv s fulltext hledanim.
+     Obsah pise O.dokumenty v preview/moduly/99-provoz.js.
+
+     STAVY NA JEDNE DESCE. Idealni rada a archiv nahore, prazdno
+     u objednavek, preplneni ve vysledcich hledani a rozdelany stav
+     u checklistu predani.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  .s-dokumenty .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-dokumenty .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-dokumenty .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Hledani. Jedna draha, tlacitko hned za ni, zadne filtry: archiv
+     hleda vsude a vzdycky. */
+  .s-dokumenty .hledani { display: flex; gap: var(--s2); margin-top: var(--s2); }
+  .s-dokumenty .hledani input { flex: 1; min-width: 0; }
+  /* Odskrtnute. Cara pres text, ale radek zustava: predani se kontroluje
+     zpetne a smazany radek by kontrolu okradl o dukaz. */
+  .s-dokumenty .hotovo .t { text-decoration: line-through; }
+</style>
+<div class="phone">
+  <div class="screen s-dokumenty">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Documents</span>
+      <div class="stats cisla mt2">
+        <div class="stat">
+          <span class="n">2026/048</span>
+          <span class="lbl">Next invoice</span>
+        </div>
+        <div class="stat">
+          <span class="n">ZAL 2026/003</span>
+          <span class="lbl">Next deposit</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="dkObjPocet">2</span>
+          <span class="lbl">Open orders</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
+          <span class="lbl">Archive search</span>
+          <div class="hledani">
+            <input type="search" value="baker" aria-label="Search archive">
+            <button class="q-btn obrys" type="button">Search</button>
+          </div>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Invoice 2026/041 <span class="muted">48 000 Kc</span></span><span class="v tab">2026-08-10</span></div>
+            <div class="row"><span class="k">Invoice 2026/036 <span class="muted">24 000 Kc</span></span><span class="v tab">2026-07-14</span></div>
+            <div class="row"><span class="k">Order OBJ 2026/002 <span class="muted">Baker, paper</span></span><span class="v tab">2026-08-28</span></div>
+          </div>
+
+          <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
+          <span class="lbl mt3">More results</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Invoice 2026/031 <span class="muted">9 000 Kc</span></span><span class="v tab">2026-06-20</span></div>
+            <div class="row"><span class="k">Invoice 2026/027 <span class="muted">22 000 Kc</span></span><span class="v tab">2026-05-30</span></div>
+            <div class="row"><span class="k">Invoice 2026/024 <span class="muted">11 000 Kc</span></span><span class="v tab">2026-05-12</span></div>
+            <div class="row"><span class="k">Invoice 2026/019 <span class="muted">18 000 Kc</span></span><span class="v tab">2026-04-22</span></div>
+            <div class="row"><span class="k">Invoice 2026/014 <span class="muted">6 000 Kc</span></span><span class="v tab">2026-03-18</span></div>
+            <div class="row"><span class="k">Invoice 2026/009 <span class="muted">30 000 Kc</span></span><span class="v tab">2026-02-11</span></div>
+            <div class="row"><span class="k"><span class="muted">22 more in archive</span></span><span class="v"></span></div>
+          </div>
+
+          <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No orders yet</b>Issue the first order to start the number range.</div>
+        </div>
+
+        <!-- PRVNI BOK. Objednavky s ciselni radou. -->
+        <div class="deska-bok">
+          <span class="lbl">Orders</span>
+          <div class="list tight mt1" data-p="dkObjednavky">
+            <div class="row"><span class="k">OBJ 2026/002 Paper</span><span class="v tab">4 200</span></div>
+            <div class="row"><span class="k">OBJ 2026/001 Toner</span><span class="v tab">2 800</span></div>
+          </div>
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button">New order</button>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Checklist predani a UCTO balicek. -->
+        <div class="deska-bok">
+          <span class="lbl">Handover</span>
+          <div class="list tight mt1">
+            <div class="row hotovo"><span class="k"><span class="t">Redirect from old address</span></span><span class="v"></span></div>
+            <div class="row hotovo"><span class="k"><span class="t">Certificate and domain</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Deposit invoice issued <span class="q-chip mala">Draft</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Access handed over</span><span class="v"></span></div>
+          </div>
+          <span class="lbl mt3">UCTO export</span>
+          <div class="hstack mt1">
+            <button class="q-btn obrys" type="button" data-akce="stahni" data-co="json">JSON</button>
+            <button class="q-btn obrys" type="button" data-akce="stahni" data-co="csv">CSV</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

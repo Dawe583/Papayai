@@ -1,0 +1,124 @@
+<!-- Pipeline. Obchodni CRM jako kanban: faze s vahou, sablony
+     nabidek, fronta follow upu 7 / 14 / 30 dni, duvod vyhry a prohry,
+     zdroj zakazky a provize s doporucitelem. Obsah pise
+     window.Etalon.obrazovky.kanban v preview/moduly/40-obchod.js, vahy
+     se berou z D.konverze(), tedy z téhož místa jako pipeline().
+
+     STAVY NA JEDNE DESCE. Idealni kanban nahore, prazdno pod nim,
+     preplneni ve fronte follow upu a rozdelany stav u sablony nabidky.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  /* Kanban. Sloupec je faze, vaha stoji u jmena, castka vpravo.
+     Na uzkem displeji jeden sloupec, na stole tri vedle sebe. */
+  .s-pipeline .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .s-pipeline .kanban { grid-template-columns: repeat(3, 1fr); }
+  }
+  .s-pipeline .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
+  .s-pipeline .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-pipeline .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-pipeline .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  .s-pipeline .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
+</style>
+<div class="phone">
+  <div class="screen s-pipeline">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Pipeline</span>
+
+      <!-- IDEALNI STAV. Faze s vahou a vazenou castkou. -->
+      <div class="kanban" data-p="crmKanban">
+        <div class="sloupec">
+          <span class="lbl">Inquiry x0.10</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Baker site</span><span class="v tab">2 400</span></div>
+            <div class="row"><span class="k">Gym booking</span><span class="v tab">1 800</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Proposal x0.40</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Clinic web</span><span class="v tab">14 400</span></div>
+          </div>
+        </div>
+        <div class="sloupec">
+          <span class="lbl">Build x1.00</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Shop relaunch</span><span class="v tab">60 000</span></div>
+            <div class="row"><span class="k">Booking agent</span><span class="v tab">48 000</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- PREPLNENI. Fronta follow upu ve trech kosicich. -->
+          <span class="lbl">Follow up queue</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka" data-p="crmSedm">2</span></div>
+            <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka" data-p="crmCtrnact">1</span></div>
+            <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka" data-p="crmTricet">1</span></div>
+            <div class="row"><span class="k">Clinic web <span class="muted">silent 9 days</span></span><span class="v"><span class="q-chip mala varovani">Remind</span></span></div>
+            <div class="row"><span class="k">Gym booking <span class="muted">silent 16 days</span></span><span class="v"><span class="q-chip mala varovani">Call</span></span></div>
+            <div class="row"><span class="k">Baker site <span class="muted">silent 34 days</span></span><span class="v"><span class="q-chip mala pozor">Close</span></span></div>
+            <div class="row"><span class="k"><span class="muted">1 more waiting</span></span><span class="v tab">7 days</span></div>
+          </div>
+
+          <!-- ROZDELAVANY STAV. Nabidka ze sablony, cena jeste chybi. -->
+          <span class="lbl mt3">Draft</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Website <span class="muted">template, no price yet</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+          </div>
+          <span class="lbl mt3">Templates</span>
+          <div class="hstack mt1">
+            <button class="q-btn obrys" type="button">Website</button>
+            <button class="q-btn obrys" type="button">Agent</button>
+            <button class="q-btn obrys" type="button">Audit</button>
+          </div>
+
+          <!-- PRAZDNO. Prazdny kanban neni rozbity kanban. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns. Log the first inquiry to start.</div>
+        </div>
+
+        <!-- PRVNI BOK. Vyhry, prohry a duvody. -->
+        <div class="deska-bok">
+          <span class="lbl">Win and loss</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Won</span><span class="v tab" data-p="crmVyhry">3</span></div>
+            <div class="row"><span class="k">Lost</span><span class="v tab" data-p="crmProhry">2</span></div>
+          </div>
+          <div class="list tight mt1" data-p="crmDuvody">
+            <div class="row"><span class="k">Too expensive</span><span class="v tab">2</span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Zdroj zakazek a provize. -->
+        <div class="deska-bok">
+          <span class="lbl">Source</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Referral</span><span class="v tab">2</span></div>
+            <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
+          </div>
+          <span class="lbl mt3">Commission</span>
+          <div class="list tight mt1" data-p="crmProvize">
+            <div class="row"><span class="k">M. Novak</span><span class="v tab">6 000</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

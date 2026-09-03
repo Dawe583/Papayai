@@ -566,4 +566,79 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Termínovník pro Radar, tedy pro druhou polohu jeho voliče. Vystavuje
   // se jen to, co se odjinud opravdu volá: kreslení a otevření plachty.
   window.Etalon.terminovnik = { kresli: kresliDoPlochy, otevri: otevri };
+
+  // ============================================================
+  // UKOLY, BUSINESS vlna 13
+  //
+  // Todo s prioritou a deadlinem. Slib je zavazek vuci cloveku a ma
+  // vlastni tabulku, ukol je prace pro me a ma tuhle. Priorita je
+  // 1 az 3 (dnes, tyden, nekdy), deadline datum. Jen cteni z D.db
+  // a zapisy pres D.zmen(), kolekce ukoly je lokalni.
+  // ============================================================
+
+  function ukNoveId() {
+    return 'u' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+  }
+
+  function ukPridej(text, priorita, deadline) {
+    var t = String(text || '').trim().slice(0, 200);
+    if (!t) return null;
+    var pr = Math.round(Number(priorita));
+    if (!isFinite(pr) || pr < 1 || pr > 3) pr = 2;
+    var z = {
+      id: ukNoveId(), text: t, priorita: pr,
+      deadline: (/^\d{4}-\d{2}-\d{2}$/.test(deadline || '')) ? deadline : '',
+      hotovo: false, kdo: (D.ja ? D.ja() : '')
+    };
+    D.zmen(function (d) { (d.ukoly = d.ukoly || []).unshift(z); });
+    return z.id;
+  }
+
+  function ukSpln(id) {
+    D.zmen(function (d) {
+      (d.ukoly || []).forEach(function (u) {
+        if (u && u.id === id) u.hotovo = !u.hotovo;
+      });
+    });
+  }
+
+  function ukSmaz(id) {
+    if (!id) return false;
+    var bylo = false;
+    D.zmen(function (d) {
+      var pred = (d.ukoly || []).length;
+      d.ukoly = (d.ukoly || []).filter(function (u) { return u && u.id !== id; });
+      bylo = d.ukoly.length < pred;
+    });
+    return bylo;
+  }
+
+  /** Zive ukoly serazene: nejdriv priorita, pak deadline. Hotove se
+      nevraceji, ty patri do archivu, ne na stul. */
+  function ukSeznam() {
+    return (D.db.ukoly || []).filter(function (u) { return u && !u.hotovo; })
+      .sort(function (a, b) {
+        if (a.priorita !== b.priorita) return a.priorita - b.priorita;
+        var x = a.deadline || '9999';
+        var y = b.deadline || '9999';
+        return x < y ? -1 : (x > y ? 1 : 0);
+      });
+  }
+
+  /** Ukoly na dnes: deadline dnes nebo proslé, plus priorita 1.
+      Tohle cislo patri do KPI stripu na Home. */
+  function ukDnes() {
+    var dnes = D.den(D.dnes());
+    return ukSeznam().filter(function (u) {
+      return u.priorita === 1 || (u.deadline && u.deadline <= dnes);
+    });
+  }
+
+  window.Etalon.ukoly = {
+    seznam: ukSeznam,
+    dnes: ukDnes,
+    pridej: ukPridej,
+    spln: ukSpln,
+    smaz: ukSmaz
+  };
 })();

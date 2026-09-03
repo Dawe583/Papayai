@@ -2883,4 +2883,391 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
+
+  // ============================================================
+  // CRM, BUSINESS vlna 13
+  //
+  // Kanban pipeline s vahou, sablony nabidek, fronta follow upu,
+  // duvod vyhry a prohry, zdroj zakazky a provize s doporucitelem.
+  // Vahy fazi se berou z D.konverze(), tedy z téhož místa jako
+  // pipeline() v data.js, aby obe cesty ukazovaly totéž číslo.
+  // Jen cteni z D.db a zapisy pres D.zmen().
+  // ============================================================
+
+  /** Kanban: zakazky po fazich, u kazde vaha a vazena castka. Faze
+      predani a dal jsou hotove, do pipeline nepatri a zustanou prazdne. */
+  function crmKanban() {
+    var v = D.konverze();
+    return D.FAZE.map(function (jm, faze) {
+      var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze; })
+        .map(function (z) {
+          var zbyva = Math.max(0, (Number(z.cena) || 0) - D.vystaveno(z.id));
+          var vaha = (v[faze] && v[faze].vaha) || 0;
+          return { zakazka: z, zbyva: zbyva, vaha: vaha,
+                   vazene: Math.round(zbyva * vaha) };
+        });
+      var soucet = radky.reduce(function (a, r) { return a + r.vazene; }, 0);
+      return { faze: faze, jmeno: jm, vaha: (v[faze] && v[faze].vaha) || 0,
+               radky: radky, vazene: soucet };
+    });
+  }
+
+  // Sablony nabidek. Tri obvykla rezimu prace, cena se dopise pri
+  // zalozeni. Sablona je vychozi text, ne zavazek: do zaznamu se
+  // ulozi kopie, takze pozdejsi zmena sablony nic neprepise.
+  var CRM_SABLONY = [
+    { id: 'web', nazev: 'Website', text: 'Website including launch and handover' },
+    { id: 'agent', nazev: 'Agent', text: 'Agent deployment including training' },
+    { id: 'audit', nazev: 'Audit', text: 'Technical audit with written report' }
+  ];
+
+  /** Nabidka ze sablony. Klient a cena jsou povinne, zbytek se dopise. */
+  function crmNabidkaZeSablony(klientId, sablonaId, cena) {
+    var s = CRM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
+    if (!s || !klientId) return null;
+    var castka = Math.round(Number(cena));
+    if (!isFinite(castka) || castka <= 0) return null;
+    return D.zmen(function (d) {
+      var id = noveId('n');
+      d.nabidky.push({
+        id: id, klient: klientId, zakazka: null, cena: castka,
+        stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '',
+        polozky: [{ text: s.text, castka: castka }],
+        sablona: s.id, followup: '', kdo: D.ja()
+      });
+      return id;
+    });
+  }
+
+  /** Fronta follow upu. Nabidka odeslana a bez odpovedi: po 7 dnech
+      pripomenout, po 14 zavolat, po 30 uzavrit. Vraci trojici kosiku. */
+  function crmFollowup() {
+    var kos = { sedm: [], ctrnact: [], tricet: [] };
+    D.db.nabidky.forEach(function (n) {
+      if (!n || n.stav !== 'odeslaná' || !n.odeslano || n.odpoved) return;
+      var dnu = Math.round((D.dnes() - D.zDne(n.odeslano)) / D.DEN);
+      var r = { nabidka: n, dnu: dnu };
+      if (dnu >= 30) kos.tricet.push(r);
+      else if (dnu >= 14) kos.ctrnact.push(r);
+      else if (dnu >= 7) kos.sedm.push(r);
+    });
+    return kos;
+  }
+
+  /** Datum dalsiho kontaktu u nabidky. Prazdno znamena bez fronty. */
+  function crmNastavFollowup(id, datum) {
+    D.zmen(function (d) {
+      d.nabidky.forEach(function (n) {
+        if (n && n.id === id) {
+          n.followup = (/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) ? datum : '';
+        }
+      });
+    });
+  }
+
+  /** Duvod vyhry a prohry. Zapisuje se pri posunu stavu, ne zpetne:
+      duvod po tydnu je vymysl, ne pamet. */
+  function crmUkonciNabidku(id, vyhrana, duvod) {
+    D.zmen(function (d) {
+      d.nabidky.forEach(function (n) {
+        if (n.id !== id) return;
+        n.stav = vyhrana ? 'přijatá' : 'odmítnutá';
+        n.odpoved = D.den(D.dnes());
+        n.duvod = String(duvod || '').slice(0, 200);
+      });
+    });
+  }
+
+  /** Prehled vyher a proher: pocet, objem a nejcastejsi duvody. */
+  function crmWinLoss() {
+    var vyhry = [], prohry = [], duvody = {};
+    D.db.nabidky.forEach(function (n) {
+      if (!n) return;
+      if (n.stav === 'přijatá') vyhry.push(n);
+      else if (n.stav === 'odmítnutá') {
+        prohry.push(n);
+        var d = String(n.duvod || 'no reason').trim() || 'no reason';
+        duvody[d] = (duvody[d] || 0) + 1;
+      }
+    });
+    function objem(radky) {
+      return radky.reduce(function (a, n) { return a + (Number(n.cena) || 0); }, 0);
+    }
+    var serazene = Object.keys(duvody).map(function (k) {
+      return { duvod: k, pocet: duvody[k] };
+    }).sort(function (a, b) { return b.pocet - a.pocet; });
+    return { vyhry: vyhry.length, prohry: prohry.length,
+             objemVyher: objem(vyhry), objemProher: objem(prohry),
+             duvody: serazene.slice(0, 5) };
+  }
+
+  // Zdroj zakazky. Referral, web a portal, zbytek je rucni zapis.
+  // Provize patri doporuciteli a pocita se z ceny pri vyhre.
+  var CRM_ZDROJE = ['referral', 'web', 'portal'];
+
+  function crmNastavZdroj(id, zdroj, doporucitel, provize) {
+    if (zdroj && CRM_ZDROJE.indexOf(zdroj) < 0) return null;
+    var pc = Math.round(Number(provize));
+    if (!isFinite(pc) || pc < 0) pc = 0;
+    D.zmen(function (d) {
+      d.zakazky.forEach(function (z) {
+        if (!z || z.id !== id) return;
+        z.zdroj = zdroj || '';
+        z.doporucitel = String(doporucitel || '').slice(0, 80);
+        z.provize = pc;
+      });
+    });
+    return id;
+  }
+
+  /** Provize k vyplaceni: soucet procent z cen vyhernych zakazek
+      s doporucitelem, po doporucitelich. */
+  function crmProvize() {
+    var mapa = {};
+    D.db.zakazky.forEach(function (z) {
+      if (!z || !z.doporucitel || !(Number(z.provize) > 0)) return;
+      if (z.faze < 5) return;
+      var castka = Math.round((Number(z.cena) || 0) * Number(z.provize) / 100);
+      mapa[z.doporucitel] = (mapa[z.doporucitel] || 0) + castka;
+    });
+    return Object.keys(mapa).map(function (k) {
+      return { doporucitel: k, castka: mapa[k] };
+    }).sort(function (a, b) { return b.castka - a.castka; });
+  }
+
+  window.Etalon.crm = {
+    kanban: crmKanban,
+    sablony: function () { return CRM_SABLONY.slice(); },
+    nabidkaZeSablony: crmNabidkaZeSablony,
+    followup: crmFollowup,
+    nastavFollowup: crmNastavFollowup,
+    ukonciNabidku: crmUkonciNabidku,
+    winLoss: crmWinLoss,
+    zdroje: function () { return CRM_ZDROJE.slice(); },
+    nastavZdroj: crmNastavZdroj,
+    provize: crmProvize
+  };
+
+  // ============================================================
+  // KLIENTI PLUS, BUSINESS vlna 13
+  //
+  // Kontaktni osoby, SLA, hodnoceni, priznak GDPR a historie vseho
+  // na jednom miste. Osoby ziji ve vlastni kolekci kontakty, zbytek
+  // jsou pole na karte klienta z migrace 13 v data.js.
+  // ============================================================
+
+  function kpPridejKontakt(klientId, pole) {
+    var jmeno = String((pole && pole.jmeno) || '').trim().slice(0, 80);
+    if (!klientId || !jmeno) return null;
+    var z = {
+      id: noveId('o'),
+      klient: klientId,
+      jmeno: jmeno,
+      role: String((pole && pole.role) || '').trim().slice(0, 80),
+      mail: String((pole && pole.mail) || '').trim().slice(0, 120),
+      tel: String((pole && pole.tel) || '').trim().slice(0, 40)
+    };
+    D.zmen(function (d) { (d.kontakty = d.kontakty || []).push(z); });
+    return z.id;
+  }
+
+  function kpSmazKontakt(id) {
+    if (!id) return false;
+    var bylo = false;
+    D.zmen(function (d) {
+      var pred = ((d.kontakty) || []).length;
+      d.kontakty = (d.kontakty || []).filter(function (x) { return x && x.id !== id; });
+      bylo = d.kontakty.length < pred;
+    });
+    return bylo;
+  }
+
+  function kpKontakty(klientId) {
+    return (D.db.kontakty || []).filter(function (o) { return o && o.klient === klientId; });
+  }
+
+  function kpNastavSla(klientId, sla) {
+    D.zmen(function (d) {
+      d.klienti.forEach(function (k) {
+        if (k && k.id === klientId) k.sla = String(sla || '').slice(0, 120);
+      });
+    });
+  }
+
+  /** Hodnoceni 1 az 5. Nula znamena nehodnoceno, ne nejhorsi: hvezdicky
+      bez hodnoceni by lhaly o klientovi, ktery je zatim novy. */
+  function kpNastavHodnoceni(klientId, znamka) {
+    var z = Math.round(Number(znamka));
+    if (!isFinite(z) || z < 0 || z > 5) return null;
+    D.zmen(function (d) {
+      d.klienti.forEach(function (k) { if (k && k.id === klientId) k.hodnoceni = z; });
+    });
+    return z;
+  }
+
+  function kpPrepnoutGdpr(klientId) {
+    D.zmen(function (d) {
+      d.klienti.forEach(function (k) { if (k && k.id === klientId) k.gdpr = !k.gdpr; });
+    });
+    var k = D.klient(klientId);
+    return !!(k && k.gdpr);
+  }
+
+  /** Historie klienta na jednom miste: zakazky, faktury, nabidky, sliby,
+      zapisy a osoby. Serazene od nejnovejsiho, nejvyse dvacet radku. */
+  function kpHistorie(klientId) {
+    var out = [];
+    function pridej(kdy, co, kam, id) {
+      if (kdy && co) out.push({ kdy: kdy, co: co, kam: kam || '', id: id || '' });
+    }
+    var jeho = {};
+    (D.db.zakazky || []).forEach(function (z) {
+      if (!z || z.klient !== klientId) return;
+      jeho[z.id] = true;
+      (z.historie || []).forEach(function (h, i) {
+        pridej(h.kdy, (i === 0 ? 'Job created' : 'Phase ' + (D.FAZE[h.faze] || '')),
+               'zakazka', z.id);
+      });
+    });
+    (D.db.platby || []).forEach(function (x) {
+      if (!x || !jeho[x.zakazka]) return;
+      pridej(x.vystaveno, 'Invoice ' + (x.cislo || '') + ' issued', 'kasa', x.id);
+      pridej(x.zaplaceno, 'Invoice ' + (x.cislo || '') + ' paid', 'kasa', x.id);
+    });
+    (D.db.nabidky || []).forEach(function (n) {
+      if (!n || n.klient !== klientId) return;
+      pridej(n.odeslano, 'Proposal sent', 'sliby', n.id);
+      pridej(n.odpoved, 'Proposal ' + (window.Etalon.slovnik
+        ? window.Etalon.slovnik.stav(n.stav) : n.stav), 'sliby', n.id);
+    });
+    (D.db.sliby || []).forEach(function (s) {
+      if (!s || s.komu !== klientId) return;
+      pridej(s.termin, 'Promise: ' + String(s.text || '').slice(0, 60), 'sliby', s.id);
+    });
+    (D.db.zapisy || []).forEach(function (w) {
+      if (!w || !jeho[w.vazba]) return;
+      pridej(D.den(new Date(w.cas)), 'Call note', 'hromadka', w.id);
+    });
+    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
+    return out.slice(0, 20);
+  }
+
+  window.Etalon.klientiPlus = {
+    kontakty: kpKontakty,
+    pridejKontakt: kpPridejKontakt,
+    smazKontakt: kpSmazKontakt,
+    nastavSla: kpNastavSla,
+    nastavHodnoceni: kpNastavHodnoceni,
+    prepnoutGdpr: kpPrepnoutGdpr,
+    historie: kpHistorie
+  };
+
+  // Renderery pro obrazovky 45-pipeline a 46-klient. Sloty nesou
+  // predpony crm a kp, takze se s nicim v sestaveni nepotkaji.
+  O.kanban = {
+    sestav: function () {},
+
+    kresli: function (el) {
+      var sloupce = crmKanban();
+      var host = p(el, 'crmKanban');
+      if (host) {
+        var kod = sloupce.filter(function (s) { return s.faze < 6; })
+          .map(function (s) {
+            return '<div class="row"><span class="k">' + esc(s.jmeno) +
+              ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
+              '<span class="v tab">' + cislo(s.vazene) + '</span></div>';
+          }).join('');
+        if (host.dataset.slozeno !== kod) {
+          host.innerHTML = kod ||
+            '<div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns.</div>';
+          host.dataset.slozeno = kod;
+        }
+      }
+      var f = crmFollowup();
+      pis(el, 'crmSedm', String(f.sedm.length));
+      pis(el, 'crmCtrnact', String(f.ctrnact.length));
+      pis(el, 'crmTricet', String(f.tricet.length));
+      var w = crmWinLoss();
+      pis(el, 'crmVyhry', String(w.vyhry));
+      pis(el, 'crmProhry', String(w.prohry));
+      var dh = p(el, 'crmDuvody');
+      if (dh) {
+        var dk = w.duvody.map(function (x) {
+          return radek(esc(x.duvod), '<span class="tab">' + x.pocet + '</span>');
+        }).join('');
+        if (dh.dataset.slozeno !== dk) {
+          dh.innerHTML = dk || radek('<span class="muted">No lost deal yet</span>', '');
+          dh.dataset.slozeno = dk;
+        }
+      }
+      var pv = p(el, 'crmProvize');
+      if (pv) {
+        var pk = crmProvize().map(function (x) {
+          return radek(esc(x.doporucitel), '<span class="tab">' + cislo(x.castka) + '</span>');
+        }).join('');
+        if (pv.dataset.slozeno !== pk) {
+          pv.innerHTML = pk || radek('<span class="muted">No commission pending</span>', '');
+          pv.dataset.slozeno = pk;
+        }
+      }
+    }
+  };
+
+  O.kontakty = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'kpSmaz') {
+          kpSmazKontakt(b.dataset.id);
+          Z.cvak('guma');
+          projev();
+        }
+        if (b.dataset.akce === 'kpGdpr') {
+          var id = b.dataset.id;
+          if (id) kpPrepnoutGdpr(id);
+          Z.cvak('kov');
+          projev();
+        }
+      });
+    },
+
+    kresli: function (el) {
+      var id = argument();
+      var osoby = id ? kpKontakty(id) : [];
+      var host = p(el, 'kpOsoby');
+      if (host) {
+        var kod = osoby.map(function (o) {
+          return '<div class="row"><span class="k">' + esc(o.jmeno) +
+            (o.role ? ' <span class="muted">' + esc(o.role) + '</span>' : '') +
+            '</span><span class="v">' + esc(o.mail || o.tel || '') + '</span></div>';
+        }).join('');
+        if (host.dataset.slozeno !== kod) {
+          host.innerHTML = kod ||
+            '<div class="prazdno"><b>No contact persons</b>Add who picks up the phone.</div>';
+          host.dataset.slozeno = kod;
+        }
+      }
+      var k = id ? D.klient(id) : null;
+      pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
+      pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');
+      pis(el, 'kpGdpr', k ? (k.gdpr ? 'Consent on file' : 'No consent') : '');
+      var h = p(el, 'kpHistorie');
+      if (h) {
+        var hk = (id ? kpHistorie(id) : []).slice(0, 10).map(function (r) {
+          return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
+        }).join('');
+        if (h.dataset.slozeno !== hk) {
+          h.innerHTML = hk || radek('<span class="muted">Nothing yet</span>', '');
+          h.dataset.slozeno = hk;
+        }
+      }
+    }
+  };
+
+  // Aliasy pro jmena obrazovek z build.py. Renderer se pise pod
+  // domenskym jmenem (kanban, kontakty), appka ho hleda pod jmenem
+  // pohledu (pipeline, klient-plus). Alias je odkaz, ne kopie.
+  O['pipeline'] = O.kanban;
+  O['klient-plus'] = O.kontakty;
 })();

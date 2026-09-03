@@ -1226,11 +1226,46 @@ window.Etalon = window.Etalon || {};
     if (el.hasAttribute('data-prepinac') && jednou(el, 'prepinac')) prepinac(el);
     if (el.hasAttribute('data-karta') && jednou(el, 'karta')) vizitka(el);
     if (el.hasAttribute('data-kalendar') && jednou(el, 'kalendar')) kalendar(el);
+    if (el.hasAttribute('data-kolotoc') && jednou(el, 'kolotoc')) kolotoc(el);
+    if (el.hasAttribute('data-stitky') && jednou(el, 'stitky')) stitky(el);
+    if (el.hasAttribute('data-cislo') && jednou(el, 'cislo')) cisloKrok(el);
+    if (el.hasAttribute('data-auto') && jednou(el, 'auto')) autoVyska(el);
+    if (el.hasAttribute('data-strom') && jednou(el, 'strom')) strom(el);
+    if (el.hasAttribute('data-menu-lista') && jednou(el, 'menulista')) menuLista(el);
+    if (el.hasAttribute('data-vicevyber') && jednou(el, 'vicevyber')) viceVyber(el);
+    if (el.hasAttribute('data-barva') && jednou(el, 'barva')) barva(el);
+    if (el.hasAttribute('data-nahrat') && jednou(el, 'nahrat')) nahrat(el);
+    if (el.hasAttribute('data-rozsah') && jednou(el, 'rozsah')) rozsah(el);
+    if (el.hasAttribute('data-rychla') && jednou(el, 'rychla')) rychla(el);
+    if (el.hasAttribute('data-dvojite') && jednou(el, 'dvojite')) dvojite(el);
+    if (el.hasAttribute('data-rozbal') && jednou(el, 'rozbal')) rozbal(el);
+    if (el.hasAttribute('data-svih') && jednou(el, 'svih')) svih(el);
+    if (el.hasAttribute('data-datum') && jednou(el, 'datum')) datum(el);
+    if (el.hasAttribute('data-kontext') && jednou(el, 'kontext')) kontext(el);
+    if (el.hasAttribute('data-obraz') && jednou(el, 'obraz')) obraz(el);
+    if (el.hasAttribute('data-obsah') && jednou(el, 'obsah')) obsah(el);
+    if (el.hasAttribute('data-hlas-stack') && jednou(el, 'hlasstack')) hlasStack(el);
+    if (el.hasAttribute('data-hlas-pridej') && jednou(el, 'hlaspridej')) {
+      el.addEventListener('click', function () {
+        var panel = el.closest ? el.closest('.panel') : null;
+        var stoh = panel ? panel.querySelector('[data-hlas-stack]') : null;
+        if (!stoh) stoh = document.querySelector('[data-hlas-stack]');
+        if (!stoh) return;
+        navesitPrvek(stoh);
+        if (stoh._hlasVzor) stoh._hlasVzor();
+      });
+    }
+
   }
 
   var ZNACKY = '[data-vrstva], [data-otevre], [data-putovni], [data-psani], ' +
     '[data-napoveda], [data-sbaleni], [data-klopka], [data-prepinac], ' +
-    '[data-karta], [data-kalendar], [data-jezdec], [data-panel]';
+    '[data-karta], [data-kalendar], [data-jezdec], [data-panel], ' +
+    '[data-kolotoc], [data-stitky], [data-cislo], [data-auto], [data-strom], ' +
+    '[data-menu-lista], [data-vicevyber], [data-barva], [data-nahrat], ' +
+    '[data-rozsah], [data-rychla], [data-dvojite], [data-rozbal], [data-svih], ' +
+    '[data-datum], [data-kontext], [data-obraz], [data-obsah], ' +
+    '[data-hlas-stack], [data-hlas-pridej]';
 
   function navesit(koren) {
     koren = koren || document;
@@ -1256,7 +1291,855 @@ window.Etalon = window.Etalon || {};
     navesit(document);
   }
 
+
+  /* ============================================================
+     VLNA DESIGN, NOVE CHOVANI. 19 rodin, zadny novy soubor.
+
+     PROC VSECHNO TADY A NE V OBRAZOVKACH. Stejny duvod jako u puvodni
+     desitky chovani v hlavicce: obrazovka si chovani nevola, navěsi se
+     samo podle znacky. Kazda funkce nize cte znacku data-*, funguje
+     v obou skinech (skiny resi CSS, ne skript), v obou vzhledech
+     (plochy je vzhled, ne chovani) a na dotyku i na klavesnici.
+     ODKUD CHOVANI JE. Sonner 2.0.7 (stoh hlaseni), HeroUI Carousel
+     2.4.26 a Menubar recepty, Radix Menubar 1.2.17, RadioGroup 1.2.15,
+     DropdownMenu 2.1.24, ContextMenu 2.2.17, Tabs 1.2.12, Slider
+     1.3.11, NumberField, roving-focus 1.1.19, ToggleGroup 1.1.19,
+     Popover 1.1.23, shadcn/ui recepty (MultiSelect, TagInput,
+     FileUpload, DatePicker nad day-picker 10.0.1), WAI ARIA treeview,
+     Motion 12.3.0 (tazeni a pruziny), Recharts 3.10.1 (jiskra jako
+     vzor pro obsah KPI). Balicky zustaly ve scratchpadu.
+     ============================================================ */
+
+  /* Cislo s carkami pro Kc. Anglicke formatovani (docs/20-upgrade.md,
+     rozhodnuti 5): tisice deli carka, mena zustava Kc. */
+  function tisice(n) {
+    n = Math.round(Number(n) || 0);
+    var s = String(Math.abs(n)), vysl = '';
+    while (s.length > 3) { vysl = ',' + s.slice(-3) + vysl; s = s.slice(0, -3); }
+    return (n < 0 ? '-' : '') + s + vysl;
+  }
+
+  /* Zavre vsechny lehke plochy v dokumentu krome vyjimky. Lehka plocha
+     je ta, kterou otevira jeden z prepinacu nize pres vrstvu(): Escape
+     a tuknuti vedle resi stoh sam, tohle je pro pripad, kdy se otevre
+     druha plocha a prvni by visela (dve nabidky vedle sebe). */
+  function zavriOstatni(krome) {
+    [].slice.call(document.querySelectorAll(
+      '.q-rozbal-plocha.je-otevreno, .q-menu-plocha.je-otevreno, ' +
+      '.q-vicevyber-plocha.je-otevreno, .q-datum-plocha.je-otevreno'
+    )).forEach(function (p) {
+      if (p !== krome && p.classList.contains('je-otevreno')) {
+        var v = vrstvy.get(p);
+        if (v) v.zavri('jina');
+        else { p.classList.remove('je-otevreno'); p.hidden = true; }
+      }
+    });
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('.q-rozbal, .q-menu-polozka, .q-vicevyber, .q-datum, .q-dvojite')) {
+      zavriOstatni(null);
+    }
+  }, true);
+
+  /* Prepinac lehke plochy vedle spouste. Spolecny jmenovatel rozbalu,
+     podnabidky, vicenasobneho vyberu, data a deleneho tlacitka: plocha
+     bez pasti, s navratem zaostreni na spoust (Popover 1.1.23). */
+  function prepinacPlochy(spoust, plocha) {
+    var v = vrstva(plocha, { past: false, vratit: true, spoust: spoust });
+    vrstvy.set(plocha, v);
+    if (!plocha.classList.contains('je-otevreno')) plocha.hidden = true;
+    spoust.addEventListener('click', function () {
+      if (plocha.classList.contains('je-otevreno')) v.zavri('spoust');
+      else { zavriOstatni(plocha); v.otevri(spoust); }
+    });
+    return v;
+  }
+
+  /* STOH HLASENI. Prepis Sonneru 2.0.7: nejvyse 3 videt, starsi se
+     skladaji pod ne (resi CSS pres nth-child), samy odchazeji po
+     4 s, jdou odsunout tazenim i krizkem, pocet hlasi region. */
+  function hlasStack(el) {
+    var DOBA = 4000;
+    var VZORY = [
+      { druh: 'uspech', text: 'Invoice 082 paid, 8,150 Kc.' },
+      { druh: '', text: 'Sync finished, 3 changes up.' },
+      { druh: 'varovani', text: 'Trial ends in 3 days.' }
+    ];
+    var poradi = 0;
+    function pridej(text, druh) {
+      while (el.querySelectorAll('.q-hlas:not(.odchazi)').length >= 3) {
+        var nejstarsi = el.querySelectorAll('.q-hlas:not(.odchazi)');
+        smaz(nejstarsi[nejstarsi.length - 1]);
+      }
+      var t = document.createElement('div');
+      t.className = 'q-toast q-hlas' + (druh ? ' ' + druh : '');
+      t.setAttribute('role', 'status');
+      var telo = document.createElement('span');
+      telo.className = 'telo';
+      telo.textContent = text;
+      t.appendChild(telo);
+      var x = document.createElement('button');
+      x.className = 'q-hlas-zavri';
+      x.setAttribute('aria-label', 'Dismiss');
+      x.textContent = 'x';
+      t.appendChild(x);
+      el.insertBefore(t, el.firstChild);
+      var cas = window.setTimeout(function () { smaz(t); }, DOBA);
+      x.addEventListener('click', function () { window.clearTimeout(cas); smaz(t); });
+      tah(t, function () { window.clearTimeout(cas); smaz(t); });
+      return t;
+    }
+    function smaz(t) {
+      if (!t || !t.isConnected || t.classList.contains('odchazi')) return;
+      t.classList.add('odchazi');
+      window.setTimeout(function () {
+        if (t.parentNode) t.parentNode.removeChild(t);
+      }, 260);
+    }
+    /* Odsunuti tazenim. Prah 64 bodu vodorovne, svisle se ignoruje,
+       aby tah pres stoh nerusil rolovani stranky (touch-action pan-y
+       drzi CSS). Klavesnice ma krizek, gesto neni jedina cesta. */
+    function tah(t, hotovo) {
+      var x0 = null;
+      t.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        x0 = e.clientX;
+      });
+      t.addEventListener('pointermove', function (e) {
+        if (x0 === null) return;
+        var dx = e.clientX - x0;
+        if (Math.abs(dx) > 8) t.style.transform = 'translateX(' + dx + 'px)';
+      });
+      function pust(e) {
+        if (x0 === null) return;
+        var dx = e.clientX - x0;
+        x0 = null;
+        t.style.transform = '';
+        if (Math.abs(dx) > 64) hotovo();
+      }
+      t.addEventListener('pointerup', pust);
+      t.addEventListener('pointercancel', function () { x0 = null; t.style.transform = ''; });
+    }
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        var prvni = el.querySelector('.q-hlas:not(.odchazi)');
+        if (prvni) { smaz(prvni); e.stopPropagation(); }
+      }
+    });
+    el._hlasApi = { pridej: pridej };
+    if (!el.querySelectorAll('.q-hlas .q-hlas-zavri').length) {
+      [].slice.call(el.querySelectorAll('.q-hlas')).forEach(function (t) {
+        var x = document.createElement('button');
+        x.className = 'q-hlas-zavri';
+        x.setAttribute('aria-label', 'Dismiss');
+        x.textContent = 'x';
+        t.appendChild(x);
+        x.addEventListener('click', function () { smaz(t); });
+        tah(t, function () { smaz(t); });
+      });
+    } else {
+      [].slice.call(el.querySelectorAll('.q-hlas')).forEach(function (t) {
+        var x = t.querySelector('.q-hlas-zavri');
+        if (x) x.addEventListener('click', function () { smaz(t); });
+        tah(t, function () { smaz(t); });
+      });
+    }
+    el._hlasVzor = function () {
+      var v = VZORY[poradi % VZORY.length];
+      poradi++;
+      pridej(v.text, v.druh);
+    };
+  }
+
+  /* KOLOTOC. HeroUI Carousel 2.4.26: sipky, tecky, tah prstem.
+     Jeden krok Tabu pro cely pas, uvnitr sipky (roving 1.1.19). */
+  function kolotoc(el) {
+    var pas = el.querySelector('.q-kolotoc-pas');
+    var snimky = pas ? [].slice.call(pas.children) : [];
+    var tecky = [].slice.call(el.querySelectorAll('.q-kolotoc-tecky [role="tab"]'));
+    var zpet = el.querySelector('[data-kolotoc-zpet]');
+    var vpred = el.querySelector('[data-kolotoc-vpred]');
+    var kde = 0;
+    if (!snimky.length) return;
+    function jdi(i) {
+      kde = ((i % snimky.length) + snimky.length) % snimky.length;
+      pas.style.transform = 'translateX(-' + (kde * 100) + '%)';
+      tecky.forEach(function (d, k) {
+        d.setAttribute('aria-selected', k === kde ? 'true' : 'false');
+        d.tabIndex = k === kde ? 0 : -1;
+      });
+    }
+    function krok(d) { jdi(kde + d); }
+    if (zpet) zpet.addEventListener('click', function () { krok(-1); });
+    if (vpred) vpred.addEventListener('click', function () { krok(1); });
+    tecky.forEach(function (d, k) {
+      d.addEventListener('click', function () { jdi(k); });
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { krok(-1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { krok(1); e.preventDefault(); }
+      else if (e.key === 'Home') { jdi(0); e.preventDefault(); }
+      else if (e.key === 'End') { jdi(snimky.length - 1); e.preventDefault(); }
+    });
+    var x0 = null;
+    pas.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    pas.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0;
+      x0 = null;
+      if (dx < -40) krok(1);
+      else if (dx > 40) krok(-1);
+    });
+    jdi(0);
+  }
+
+  /* STITKY. shadcn TagInput: Enter a carka pridavaji, Backspace na
+     prazdnem maze posledni, krizek maze svuj. Duplicita se neprida. */
+  function stitky(el) {
+    var vstup = el.querySelector('.psani');
+    var pocet = el.querySelector('[data-stitky-pocet]');
+    if (!vstup) return;
+    function texty() {
+      return [].slice.call(el.querySelectorAll('.q-chip')).map(function (c) {
+        return c.firstChild ? c.firstChild.nodeValue.trim().toLowerCase() : '';
+      });
+    }
+    function hlas() {
+      if (pocet) pocet.textContent = texty().length + ' tags.';
+    }
+    function pridej(raw) {
+      var text = (raw || '').trim().replace(/,+$/, '');
+      if (!text || texty().indexOf(text.toLowerCase()) >= 0) return;
+      var c = document.createElement('span');
+      c.className = 'q-chip mala';
+      c.appendChild(document.createTextNode(text));
+      var x = document.createElement('button');
+      x.className = 'smaz';
+      x.setAttribute('aria-label', 'Remove ' + text);
+      x.textContent = 'x';
+      c.appendChild(x);
+      el.insertBefore(c, vstup);
+      hlas();
+    }
+    function smazChip(c) {
+      if (c && c.parentNode) { c.parentNode.removeChild(c); hlas(); }
+    }
+    el.addEventListener('click', function (e) {
+      var x = e.target.closest ? e.target.closest('.smaz') : null;
+      if (x && el.contains(x)) smazChip(x.parentNode);
+    });
+    vstup.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        pridej(vstup.value);
+        vstup.value = '';
+      } else if (e.key === 'Backspace' && !vstup.value) {
+        var vse = el.querySelectorAll('.q-chip');
+        smazChip(vse[vse.length - 1]);
+      }
+    });
+    hlas();
+  }
+
+  /* CISLO S KROKEM. Radix NumberField: min, max, krok, spinbutton
+     s aria-valuenow. Sipky a Home/End na vstupu, tlacitka pro prst. */
+  function cisloKrok(el) {
+    var vstup = el.querySelector('input');
+    var menis = el.querySelector('[data-cislo-menis]');
+    var vic = el.querySelector('[data-cislo-vic]');
+    if (!vstup) return;
+    var min = Number(el.getAttribute('data-min'));
+    var max = Number(el.getAttribute('data-max'));
+    var krok = Number(el.getAttribute('data-krok')) || 1;
+    if (!isFinite(min)) min = 0;
+    if (!isFinite(max)) max = 100;
+    function dej(v) {
+      v = Math.round(Number(v) || 0);
+      if (v < min) v = min;
+      if (v > max) v = max;
+      vstup.value = String(v);
+      vstup.setAttribute('aria-valuenow', String(v));
+      if (menis) menis.disabled = v <= min;
+      if (vic) vic.disabled = v >= max;
+    }
+    function ted() { return Number(vstup.value) || 0; }
+    if (menis) menis.addEventListener('click', function () { dej(ted() - krok); });
+    if (vic) vic.addEventListener('click', function () { dej(ted() + krok); });
+    vstup.addEventListener('change', function () { dej(ted()); });
+    vstup.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') { dej(ted() + krok); e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { dej(ted() - krok); e.preventDefault(); }
+      else if (e.key === 'Home') { dej(min); e.preventDefault(); }
+      else if (e.key === 'End') { dej(max); e.preventDefault(); }
+    });
+    dej(ted());
+  }
+
+  /* ROSTOUCI POLE. Vyska podle scrollHeight do 5 radku, pak rolovani.
+     Pocitadlo je vzdy videt, ne az pri chybe. */
+  function autoVyska(el) {
+    var pole = el.querySelector('textarea');
+    var pocitadlo = el.querySelector('.q-pole-pocitadlo');
+    if (!pole) return;
+    var max = Number(el.getAttribute('data-max')) || 0;
+    function rust() {
+      pole.style.height = 'auto';
+      var lh = parseFloat(window.getComputedStyle(pole).lineHeight) || 20;
+      var strop = lh * 5 + 16;
+      pole.style.height = Math.min(pole.scrollHeight, strop) + 'px';
+      pole.style.overflowY = pole.scrollHeight > strop ? 'auto' : 'hidden';
+      if (pocitadlo && max > 0) pocitadlo.textContent = pole.value.length + '/' + max;
+    }
+    pole.addEventListener('input', rust);
+    rust();
+  }
+
+  /* STROM. WAI ARIA treeview: sipky chodi, sipka vpravo otevira,
+     vlevo zavira, hvezdicka rozbali vse, Enter vybere. Jeden krok
+     Tabu, zbytek tabindex -1. */
+  function strom(el) {
+    function viditelne() {
+      return [].slice.call(el.querySelectorAll('[role="treeitem"]')).filter(function (p) {
+        var rodic = p.parentNode;
+        while (rodic && rodic !== el) {
+          if (rodic.getAttribute && rodic.getAttribute('role') === 'group' &&
+              rodic.hasAttribute('hidden')) return false;
+          rodic = rodic.parentNode;
+        }
+        return true;
+      });
+    }
+    function zaostri(p) {
+      viditelne().forEach(function (x) { x.tabIndex = x === p ? 0 : -1; });
+      p.focus();
+    }
+    function rozbal(p, otevrit) {
+      var skupina = null;
+      [].slice.call(p.children).forEach(function (d) {
+        if (d.getAttribute && d.getAttribute('role') === 'group') skupina = d;
+      });
+      if (!skupina) return;
+      if (otevrit === undefined) otevrit = skupina.hasAttribute('hidden');
+      if (otevrit) skupina.removeAttribute('hidden');
+      else skupina.setAttribute('hidden', '');
+      p.setAttribute('aria-expanded', otevrit ? 'true' : 'false');
+    }
+    function vyber(p) {
+      [].slice.call(el.querySelectorAll('[aria-selected="true"]')).forEach(function (x) {
+        x.setAttribute('aria-selected', 'false');
+      });
+      p.setAttribute('aria-selected', 'true');
+    }
+    el.addEventListener('click', function (e) {
+      var radek = e.target.closest ? e.target.closest('[role="treeitem"]') : null;
+      if (!radek || !el.contains(radek)) return;
+      zaostri(radek);
+      vyber(radek);
+      if (e.target.closest('.q-strom-radek')) rozbal(radek);
+    });
+    el.addEventListener('keydown', function (e) {
+      var p = document.activeElement;
+      if (!p || !el.contains(p) || p.getAttribute('role') !== 'treeitem') return;
+      var vse = viditelne();
+      var i = vse.indexOf(p);
+      if (e.key === 'ArrowDown') { if (vse[i + 1]) zaostri(vse[i + 1]); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (vse[i - 1]) zaostri(vse[i - 1]); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') {
+        if (p.getAttribute('aria-expanded') === 'false') rozbal(p, true);
+        else if (vse[i + 1]) zaostri(vse[i + 1]);
+        e.preventDefault();
+      }
+      else if (e.key === 'ArrowLeft') {
+        if (p.getAttribute('aria-expanded') === 'true') rozbal(p, false);
+        else {
+          var rodic = p.parentNode;
+          while (rodic && rodic !== el) {
+            if (rodic.parentNode && rodic.parentNode.getAttribute &&
+                rodic.parentNode.getAttribute('role') === 'treeitem') {
+              zaostri(rodic.parentNode);
+              break;
+            }
+            rodic = rodic.parentNode;
+          }
+        }
+        e.preventDefault();
+      }
+      else if (e.key === 'Home') { if (vse[0]) zaostri(vse[0]); e.preventDefault(); }
+      else if (e.key === 'End') { if (vse.length) zaostri(vse[vse.length - 1]); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ') { vyber(p); e.preventDefault(); }
+      else if (e.key === '*') {
+        [].slice.call(el.querySelectorAll('[role="treeitem"][aria-expanded="false"]')).forEach(function (x) {
+          rozbal(x, true);
+        });
+        e.preventDefault();
+      }
+    });
+  }
+
+  /* LISTA NABIDEK. Radix Menubar 1.2.17: vodorovne sipky mezi nabidkami,
+     dolu otevre, Escape zavira po patrech. Vodorovny pohyb mezi spoustemi
+     ridi putovni tabindex (znacka v HTML), tady stoji jen patra. */
+  function menuLista(el) {
+    var polozky = [].slice.call(el.querySelectorAll('.q-menu-polozka'));
+    function otevrena() {
+      return polozky.filter(function (p) {
+        var pl = p.querySelector('.q-menu-plocha');
+        return pl && !pl.hidden;
+      });
+    }
+    function zavriVse() {
+      polozky.forEach(function (p) {
+        var b = p.querySelector('button');
+        var pl = p.querySelector('.q-menu-plocha');
+        if (pl && !pl.hidden) { pl.hidden = true; pl.classList.remove('je-otevreno'); }
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
+    function otevri(p) {
+      zavriVse();
+      var b = p.querySelector('button');
+      var pl = p.querySelector('.q-menu-plocha');
+      if (!pl) return;
+      pl.hidden = false;
+      pl.getBoundingClientRect();
+      pl.classList.add('je-otevreno');
+      if (b) b.setAttribute('aria-expanded', 'true');
+    }
+    polozky.forEach(function (p) {
+      var b = p.querySelector('button');
+      var pl = p.querySelector('.q-menu-plocha');
+      if (!b || !pl) return;
+      b.addEventListener('click', function () {
+        if (!pl.hidden) zavriVse();
+        else otevri(p);
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') {
+          otevri(p);
+          var prvni = pl.querySelector('[role="menuitem"]');
+          if (prvni) prvni.focus();
+          e.preventDefault();
+        }
+      });
+      pl.addEventListener('click', function (e) {
+        var m = e.target.closest ? e.target.closest('[role="menuitem"]') : null;
+        if (m) zavriVse();
+      });
+      pl.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { zavriVse(); b.focus(); e.stopPropagation(); }
+      });
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && otevrena().length) { zavriVse(); e.stopPropagation(); }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!el.contains(e.target)) zavriVse();
+    }, true);
+  }
+
+  /* VICENASOBNY VYBER. Tlacitko s poctem + listbox s hledanim.
+     Sipky ridi putovni tabindex (znacka v HTML), mezernik flipne
+     aria-selected, filtr schovava nevolby. */
+  function viceVyber(el) {
+    var spoust = el.querySelector('.q-vyber-vstup');
+    var plocha = el.querySelector('.q-vicevyber-plocha');
+    var filtr = plocha ? plocha.querySelector('input') : null;
+    var text = el.querySelector('[data-vicevyber-text]');
+    if (!spoust || !plocha) return;
+    var v = prepinacPlochy(spoust, plocha);
+    function volby() {
+      return [].slice.call(plocha.querySelectorAll('[role="option"]'));
+    }
+    function hlas() {
+      var n = volby().filter(function (o) { return o.getAttribute('aria-selected') === 'true'; }).length;
+      if (text) text.textContent = n ? n + ' selected' : 'Select tags';
+      spoust.setAttribute('aria-label', n ? n + ' tags selected' : 'Select tags');
+    }
+    plocha.addEventListener('click', function (e) {
+      var o = e.target.closest ? e.target.closest('[role="option"]') : null;
+      if (!o) return;
+      o.setAttribute('aria-selected', o.getAttribute('aria-selected') === 'true' ? 'false' : 'true');
+      hlas();
+    });
+    if (filtr) filtr.addEventListener('input', function () {
+      var q = filtr.value.toLowerCase();
+      volby().forEach(function (o) {
+        o.style.display = o.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+    hlas();
+  }
+
+  /* BARVA. Radiogroup ze vzorku: sipky vyberaji, klavesa bere volbu
+     s sebou (radio chovani, ne toggle). Jeden krok Tabu. */
+  function barva(el) {
+    var vzorky = [].slice.call(el.querySelectorAll('[role="radio"]'));
+    if (!vzorky.length) return;
+    function vyber(s, zaostrit) {
+      vzorky.forEach(function (x) {
+        x.setAttribute('aria-checked', x === s ? 'true' : 'false');
+        x.tabIndex = x === s ? 0 : -1;
+      });
+      if (zaostrit) s.focus();
+    }
+    vzorky.forEach(function (s) {
+      s.addEventListener('click', function () { vyber(s, false); });
+    });
+    el.addEventListener('keydown', function (e) {
+      var i = vzorky.indexOf(document.activeElement);
+      if (i < 0) return;
+      var cil = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') cil = vzorky[(i + 1) % vzorky.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') cil = vzorky[(i - 1 + vzorky.length) % vzorky.length];
+      else if (e.key === 'Home') cil = vzorky[0];
+      else if (e.key === 'End') cil = vzorky[vzorky.length - 1];
+      if (cil) { vyber(cil, true); e.preventDefault(); }
+    });
+    var vybrany = null;
+    vzorky.forEach(function (s) {
+      if (s.getAttribute('aria-checked') === 'true') vybrany = s;
+    });
+    vyber(vybrany || vzorky[0], false);
+  }
+
+  /* NAHRANI. Dropzona: tah zvyrazni, pusteni vypise, tlacitko otevre
+     vyber. Skryty vstup zustava zaostritelny (1 bod, ne display none). */
+  function nahrat(el) {
+    var vstup = el.querySelector('.q-nahrat-vstup');
+    var knoflik = el.querySelector('[data-nahrat-knoflik]');
+    var popis = el.querySelector('[data-nahrat-popis]');
+    if (!vstup) return;
+    var vychozi = popis ? popis.textContent : '';
+    function hlas(text) { if (popis) popis.textContent = text; }
+    function soubory(s) {
+      if (!s || !s.length) return;
+      hlas(s.length === 1 ? s[0].name : s.length + ' files ready.');
+    }
+    if (knoflik) knoflik.addEventListener('click', function (e) {
+      e.stopPropagation();
+      vstup.click();
+    });
+    vstup.addEventListener('change', function () { soubory(vstup.files); });
+    var tahy = 0;
+    el.addEventListener('dragenter', function (e) {
+      e.preventDefault();
+      tahy++;
+      el.classList.add('tahne');
+    });
+    el.addEventListener('dragover', function (e) { e.preventDefault(); });
+    el.addEventListener('dragleave', function () {
+      tahy = Math.max(0, tahy - 1);
+      if (!tahy) el.classList.remove('tahne');
+    });
+    el.addEventListener('drop', function (e) {
+      e.preventDefault();
+      tahy = 0;
+      el.classList.remove('tahne');
+      if (e.dataTransfer) soubory(e.dataTransfer.files);
+    });
+  }
+
+  /* ROZSAH. Radix Slider 1.3.11 se dvema palci: sipky, Home/End,
+     palce se neprekroci, hodnoty v Kc. Tah prstem po draze. */
+  function rozsah(el) {
+    var min = Number(el.getAttribute('data-min')) || 0;
+    var max = Number(el.getAttribute('data-max')) || 100;
+    var od = el.querySelector('[data-rozsah-palec="od"]');
+    var dozen = el.querySelector('[data-rozsah-palec="do"]');
+    var vypln = el.querySelector('.q-rozsah-vypln');
+    var draha = el.querySelector('.q-rozsah-draha');
+    var tOd = el.querySelector('[data-rozsah-od]');
+    var tDo = el.querySelector('[data-rozsah-do]');
+    if (!od || !dozen || !draha) return;
+    var krok = Math.max(1, Math.round((max - min) / 100));
+    var stav = {
+      od: Number(el.getAttribute('data-od')) || min,
+      do: Number(el.getAttribute('data-do')) || max
+    };
+    function prekresli() {
+      if (stav.od > stav.do) { var p = stav.od; stav.od = stav.do; stav.do = p; }
+      var f = function (v) { return ((v - min) / (max - min)) * 100; };
+      od.style.left = f(stav.od) + '%';
+      dozen.style.left = f(stav.do) + '%';
+      if (vypln) { vypln.style.left = f(stav.od) + '%'; vypln.style.width = (f(stav.do) - f(stav.od)) + '%'; }
+      [[od, stav.od, 'From'], [dozen, stav.do, 'To']].forEach(function (t) {
+        t[0].setAttribute('aria-valuenow', String(Math.round(t[1])));
+        t[0].setAttribute('aria-valuetext', tisice(t[1]) + ' Kc');
+        t[0].setAttribute('aria-label', t[2] + ', ' + tisice(t[1]) + ' Kc');
+      });
+      if (tOd) tOd.textContent = tisice(stav.od) + ' Kc';
+      if (tDo) tDo.textContent = tisice(stav.do) + ' Kc';
+    }
+    function palec(p, jmeno) {
+      p.addEventListener('keydown', function (e) {
+        var v = stav[jmeno];
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v -= krok;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v += krok;
+        else if (e.key === 'Home') v = min;
+        else if (e.key === 'End') v = max;
+        else if (e.key === 'PageDown') v -= krok * 10;
+        else if (e.key === 'PageUp') v += krok * 10;
+        else return;
+        e.preventDefault();
+        if (jmeno === 'od') stav.od = Math.min(Math.max(v, min), stav.do);
+        else stav.do = Math.max(Math.min(v, max), stav.od);
+        prekresli();
+      });
+      p.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        try { p.setPointerCapture(e.pointerId); } catch (chyba) { /* starsi prohlizec */ }
+        function tah(e2) {
+          var r = draha.getBoundingClientRect();
+          var f = (e2.clientX - r.left) / r.width;
+          var v = min + f * (max - min);
+          if (jmeno === 'od') stav.od = Math.min(Math.max(v, min), stav.do);
+          else stav.do = Math.max(Math.min(v, max), stav.od);
+          prekresli();
+        }
+        function pust() {
+          p.removeEventListener('pointermove', tah);
+          p.removeEventListener('pointerup', pust);
+        }
+        p.addEventListener('pointermove', tah);
+        p.addEventListener('pointerup', pust);
+      });
+    }
+    palec(od, 'od');
+    palec(dozen, 'do');
+    prekresli();
+  }
+
+  /* RYCHLA VOLBA. MUI SpeedDial 9.3.1: hlavni prepinac, akce s popiskem,
+     Escape zavira a vraci zaostreni. Otevreni postupne (resi pohyb.css). */
+  function rychla(el) {
+    var hlavni = el.querySelector('.q-fab');
+    var akce = [].slice.call(el.querySelectorAll('.q-rychla-akce'));
+    if (!hlavni) return;
+    function otevri(zavrit) {
+      var bude = zavrit === undefined ? !el.classList.contains('je-otevreno') : !zavrit;
+      el.classList.toggle('je-otevreno', bude);
+      hlavni.setAttribute('aria-expanded', bude ? 'true' : 'false');
+      akce.forEach(function (a) { a.hidden = !bude; });
+      if (!bude) hlavni.focus();
+    }
+    hlavni.addEventListener('click', function () { otevri(); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && el.classList.contains('je-otevreno')) {
+        otevri(true);
+        e.stopPropagation();
+      }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (el.classList.contains('je-otevreno') && !el.contains(e.target)) otevri(true);
+    }, true);
+  }
+
+  /* DELENE TLACITKO. MUI SplitButton 9.3.1: hlavni akce hned, sipka
+     nabizi varianty. Hlavni akce potvrdi textem a vrati se zpet. */
+  function dvojite(el) {
+    var hlavni = el.querySelector('.q-btn:not(.sipka)');
+    var sipka = el.querySelector('.q-btn.sipka');
+    var plocha = el.querySelector('.q-rozbal-plocha');
+    if (hlavni) hlavni.addEventListener('click', function () {
+      var puvodni = hlavni.textContent;
+      hlavni.textContent = 'Saving...';
+      window.setTimeout(function () {
+        hlavni.textContent = 'Saved';
+        window.setTimeout(function () { hlavni.textContent = puvodni; }, 1200);
+      }, 400);
+    });
+    if (sipka && plocha) prepinacPlochy(sipka, plocha);
+  }
+
+  /* ROZBAL. DropdownMenu 2.1.24: sipky ridi putovni tabindex (znacka
+     v HTML), vyber zavira, Escape vraci zaostreni na spoust. */
+  function rozbal(el) {
+    var spoust = el.querySelector('button');
+    var plocha = el.querySelector('.q-rozbal-plocha');
+    if (!spoust || !plocha) return;
+    prepinacPlochy(spoust, plocha);
+    plocha.addEventListener('click', function (e) {
+      var m = e.target.closest ? e.target.closest('[role="menuitem"]') : null;
+      if (m) {
+        var v = vrstvy.get(plocha);
+        if (v) v.zavri('volba');
+      }
+    });
+  }
+
+  /* SVIHNUTI. Tah prstem po radku, prah 40 bodu, navrat pruzinou
+     (resi pohyb.css tridou navrat). Kazda akce je i tlacitko, takze
+     klavesnice gesto nepotrebuje: sipka vlevo otevre, vpravo zavre. */
+  function svih(el) {
+    var obsah = el.querySelector('.q-svih-obsah');
+    if (!obsah) return;
+    var SIRKA = 128, PRAH = 40;
+    var x0 = null, dx = 0, otevreno = el.classList.contains('otevreno');
+    function kresli() { obsah.style.transform = dx ? 'translateX(' + dx + 'px)' : ''; }
+    obsah.addEventListener('pointerdown', function (e) {
+      x0 = e.clientX - dx;
+      obsah.classList.remove('navrat');
+    });
+    obsah.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      dx = Math.min(0, Math.max(-SIRKA, e.clientX - x0));
+      kresli();
+    });
+    function pust() {
+      if (x0 === null) return;
+      x0 = null;
+      otevreno = dx < -PRAH;
+      dx = otevreno ? -SIRKA : 0;
+      obsah.classList.add('navrat');
+      obsah.classList.toggle('posunuto', otevreno);
+      kresli();
+    }
+    obsah.addEventListener('pointerup', pust);
+    obsah.addEventListener('pointercancel', pust);
+    obsah.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' && !otevreno) {
+        otevreno = true; dx = -SIRKA;
+        obsah.classList.add('posunuto');
+        kresli();
+        e.preventDefault();
+      } else if (e.key === 'ArrowRight' && otevreno) {
+        otevreno = false; dx = 0;
+        obsah.classList.remove('posunuto');
+        kresli();
+        e.preventDefault();
+      }
+    });
+  }
+
+  /* DATUM. Pole + kalendar (day-picker 10.0.1 anatomie, Popover 1.1.23
+     panel bez pasti). Mrizku plni skript pultu, vyber dne zapise do
+     pole ve tvaru Sep 4, 2026 a vrati zaostreni na tlacitko. */
+  function datum(el) {
+    var vstup = el.querySelector('input');
+    var spoust = el.querySelector('[aria-haspopup="dialog"]');
+    var plocha = el.querySelector('.q-datum-plocha');
+    if (!vstup || !spoust || !plocha) return;
+    var MESICE = { January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun', July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec' };
+    var v = prepinacPlochy(spoust, plocha);
+    plocha.addEventListener('click', function (e) {
+      var den = e.target.closest ? e.target.closest('.q-den') : null;
+      if (!den || den.disabled || !plocha.contains(den)) return;
+      var nadpis = plocha.querySelector('.mesic');
+      var text = nadpis ? nadpis.textContent : '';
+      var casti = text.split(' ');
+      var mesic = MESICE[casti[0]] || casti[0] || '';
+      vstup.value = mesic + ' ' + den.textContent + ', ' + (casti[1] || '');
+      v.zavri('volba');
+      spoust.focus();
+    });
+  }
+
+  /* MISTNI NABIDKA. Radix ContextMenu 2.2.17: prave tlacitko i dlouhy
+     stisk (500 ms, jen dotyk), otevreni v bode, Escape, sipky ridi
+     putovni tabindex (znacka v HTML). */
+  function kontext(el) {
+    var plocha = el.querySelector('.q-kontext');
+    if (!plocha) return;
+    var v = vrstva(plocha, { past: false, vratit: false });
+    vrstvy.set(plocha, v);
+    if (!plocha.classList.contains('je-otevreno')) plocha.hidden = true;
+    function otevri(x, y) {
+      var r = el.getBoundingClientRect();
+      plocha.style.left = Math.max(0, Math.min(x - r.left, r.width - 190)) + 'px';
+      plocha.style.top = Math.max(0, y - r.top) + 'px';
+      /* Otevreni pres vrstvu: stoh pak resi Escape i tuknuti vedle,
+         past se nechte (lehka plocha), zaostreni se nevraci nikam,
+         protoze spoust je gesto, ne prvek. */
+      v.otevri(null);
+      var prvni = plocha.querySelector('[role="menuitem"]');
+      if (prvni) prvni.focus();
+    }
+    function zavri() {
+      v.zavri('mimo');
+    }
+    el.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      otevri(e.clientX, e.clientY);
+    });
+    var cas = null, bx = 0, by = 0;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      bx = e.clientX; by = e.clientY;
+      cas = window.setTimeout(function () { otevri(bx, by); }, 500);
+    });
+    ['pointerup', 'pointermove', 'pointercancel'].forEach(function (co) {
+      el.addEventListener(co, function () {
+        if (cas) { window.clearTimeout(cas); cas = null; }
+      });
+    });
+    plocha.addEventListener('click', function (e) {
+      var m = e.target.closest ? e.target.closest('[role="menuitem"]') : null;
+      if (m) zavri();
+    });
+    plocha.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { zavri(); e.stopPropagation(); }
+    });
+  }
+
+  /* OBRAZ S NAHRADOU. Rozbity odkaz nahradi inicialy, ne prazdny ramecek.
+     Bezi i pro obrazky, ktere selhaly driv, nez skript vstal (complete
+     a nulova sirka). */
+  function obraz(el) {
+    var img = el.querySelector('img');
+    if (!img) return;
+    function nahrad() {
+      if (el.querySelector('.q-obraz-nahrada')) return;
+      img.style.display = 'none';
+      var d = document.createElement('span');
+      d.className = 'q-obraz-nahrada';
+      d.setAttribute('role', 'img');
+      d.setAttribute('aria-label', img.getAttribute('alt') || 'Image is not available');
+      d.textContent = el.getAttribute('data-nahrada') || '?';
+      el.appendChild(d);
+    }
+    img.addEventListener('error', nahrad);
+    if (img.complete && img.naturalWidth === 0) nahrad();
+  }
+
+  /* OBSAH STRANKY. Klik nastavi aria-current, rolovani ho drzi pres
+     IntersectionObserver (prepis Motion useInView bez knihovny). Cile
+     v pultu nejsou, takze tu stoji jen klikaci cast; v appce se odkazy
+     vazi na id oddilu. */
+  function obsah(el) {
+    var odkazy = [].slice.call(el.querySelectorAll('.q-obsah-odkaz'));
+    if (!odkazy.length) return;
+    odkazy.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        odkazy.forEach(function (x) { x.removeAttribute('aria-current'); });
+        a.setAttribute('aria-current', 'true');
+      });
+    });
+  }
+
   window.Etalon.soucastky = {
+    hlasStack: hlasStack,
+    kolotoc: kolotoc,
+    stitky: stitky,
+    cisloKrok: cisloKrok,
+    autoVyska: autoVyska,
+    strom: strom,
+    menuLista: menuLista,
+    viceVyber: viceVyber,
+    barva: barva,
+    nahrat: nahrat,
+    rozsah: rozsah,
+    rychla: rychla,
+    dvojite: dvojite,
+    rozbal: rozbal,
+    svih: svih,
+    datum: datum,
+    kontext: kontext,
+    obraz: obraz,
+    obsah: obsah,
+    tisice: tisice,
     past: past,
     vrstva: vrstva,
     putovni: putovni,

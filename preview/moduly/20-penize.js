@@ -3079,4 +3079,236 @@ window.Etalon = window.Etalon || {};
     spd: spd,
     ucet: UCET
   };
+
+  // ============================================================
+  // CASHFLOW, BUSINESS vlna 13
+  //
+  // Prijmy a vydaje, ktere se opakuji, predplatne s datem dalsi platby,
+  // upominky po splatnosti, zalohy proti doplatkum a prepinac rezimu DPH.
+  // Jen cteni z D.db a zapisy pres D.zmen(), zadne vlastni uloziste.
+  // Kolekce predplatne je lokalni (neni v KOLEKCE_NAHORU), na server ji
+  // jednou ponese tabulka z migrace 0008.
+  // ============================================================
+
+  function cfNoveId(predpona) {
+    return predpona + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+  }
+
+  /** Opakujici se prijmy a vydaje za mesic. Prijem je pausal z pece
+      (jisty, protoze smlouva bezi), vydaj je naklad s mesicne a kazde
+      predplatne. Jedno cislo na kazdou stranu, zadne druhe uctovani. */
+  function cfOpakujici() {
+    var prijmy = (D.db.zakazky || []).reduce(function (a, z) {
+      return (z && z.faze === 7) ? a + (Number(z.pausal) || 0) : a;
+    }, 0);
+    var provoz = (D.db.naklady || []).reduce(function (a, n) {
+      return (n && n.mesicne) ? a + (Number(n.castka) || 0) : a;
+    }, 0);
+    var predpl = (D.db.predplatne || []).reduce(function (a, p) {
+      return a + (Number(p && p.castka) || 0);
+    }, 0);
+    return { prijmy: prijmy, vydaje: provoz + predpl, saldo: prijmy - provoz - predpl };
+  }
+
+  /** Predplatne s datem dalsi platby, serazene od nejblizsiho. Polozka bez
+      data je na konci: datum chybi, ne dluh. */
+  function cfPredplatne() {
+    return (D.db.predplatne || []).slice().sort(function (a, b) {
+      var x = (a && a.dalsi) || '9999';
+      var y = (b && b.dalsi) || '9999';
+      return x < y ? -1 : (x > y ? 1 : 0);
+    });
+  }
+
+  function cfPridejPredplatne(pole) {
+    var castka = Math.round(Number(pole && pole.castka));
+    if (!isFinite(castka) || castka <= 0) return null;
+    var z = {
+      id: cfNoveId('f'),
+      nazev: String((pole && pole.nazev) || '').trim(),
+      castka: castka,
+      dalsi: (/^\d{4}-\d{2}-\d{2}$/.test(pole && pole.dalsi))
+        ? pole.dalsi : D.den(D.dnes()),
+      poznamka: String((pole && pole.poznamka) || '').trim()
+    };
+    D.zmen(function (d) { (d.predplatne = d.predplatne || []).unshift(z); });
+    return z.id;
+  }
+
+  function cfSmazPredplatne(id) {
+    if (!id) return false;
+    var bylo = false;
+    D.zmen(function (d) {
+      var pred = (d.predplatne || []).length;
+      d.predplatne = (d.predplatne || []).filter(function (x) { return x && x.id !== id; });
+      bylo = d.predplatne.length < pred;
+    });
+    return bylo;
+  }
+
+  /** Zaplaceno, dalsi platba o mesic dal. Datum se posouva od stavajiciho,
+      ne od dneska: kdo plati pozde, nema mit dalsi termin driv. */
+  function cfZaplatPredplatne(id) {
+    D.zmen(function (d) {
+      (d.predplatne || []).forEach(function (p) {
+        if (!p || p.id !== id) return;
+        var zaklad = (/^\d{4}-\d{2}-\d{2}$/.test(p.dalsi)) ? D.zDne(p.dalsi) : D.dnes();
+        p.dalsi = D.den(new Date(zaklad.getFullYear(), zaklad.getMonth() + 1, zaklad.getDate()));
+      });
+    });
+  }
+
+  /** Faktury po splatnosti se stupnem upominky. Stupen drzi zaznam
+      (p.upominka, 0 az 2), text k nemu sklada textUpominky(). */
+  function cfOverdue() {
+    var dnes = D.dnes();
+    return (D.db.platby || []).filter(function (p) {
+      return p && !p.zaplaceno && p.vystaveno && p.splatnost &&
+        D.zDne(p.splatnost) < dnes;
+    }).map(function (p) {
+      var dnu = Math.round((dnes - D.zDne(p.splatnost)) / D.DEN);
+      return { platba: p, dnu: dnu, stupen: Math.min(2, Number(p.upominka) || 0) };
+    }).sort(function (a, b) { return b.dnu - a.dnu; });
+  }
+
+  /** Text upominky. Prvni stupen je slusne pripomenuti, druhy duraznejsi
+      s lhutou sedmi dni. Anglicky, jde rovnou do mailu. */
+  function cfTextUpominky(radek) {
+    var p = radek.platba;
+    var castka = D.cislo(p.castka) + ' Kc';
+    if (radek.stupen >= 2) {
+      return 'Second reminder, invoice ' + p.cislo + ' for ' + castka +
+        ' is ' + radek.dnu + ' days past due. Please pay within 7 days.';
+    }
+    return 'Friendly reminder, invoice ' + p.cislo + ' for ' + castka +
+      ' was due ' + radek.dnu + ' days ago. Thank you for settling it soon.';
+  }
+
+  function cfZvedniUpominku(id) {
+    D.zmen(function (d) {
+      (d.platby || []).forEach(function (p) {
+        if (p && p.id === id) p.upominka = Math.min(2, (Number(p.upominka) || 0) + 1);
+      });
+    });
+  }
+
+  /** Zalohy proti doplatkum. Zaloha je prvni faktura zakazky, doplatek
+      kazda dalsi. Stara zaloha je zaloha starsi 14 dni, ke ktere jeste
+      nevznikl doplatek: prace se rozjela a zbytek penez nikde. */
+  function cfZalohy() {
+    var podleZakazky = {};
+    (D.db.platby || []).forEach(function (p) {
+      if (!p || !p.vystaveno) return;
+      var k = p.zakazka || '';
+      (podleZakazky[k] = podleZakazky[k] || []).push(p);
+    });
+    var zalohy = 0, doplatky = 0, stare = [];
+    Object.keys(podleZakazky).forEach(function (k) {
+      var radky = podleZakazky[k].sort(function (a, b) {
+        return String(a.vystaveno) < String(b.vystaveno) ? -1 : 1;
+      });
+      radky.forEach(function (p, i) {
+        if (i === 0) {
+          zalohy += p.castka;
+          var stari = Math.round((D.dnes() - D.zDne(p.vystaveno)) / D.DEN);
+          if (stari > 14 && radky.length < 2) stare.push({ platba: p, dnu: stari });
+        } else {
+          doplatky += p.castka;
+        }
+      });
+    });
+    return { zalohy: zalohy, doplatky: doplatky, stare: stare };
+  }
+
+  /** Prepinac rezimu DPH a jeho dopad na runway. Platce odvadi 21 procent
+      ze zaplaceneho, neplatce nic. Vraci oboji, aby obrazovka ukazala,
+      o kolik se runway pohne, driv nez se prepinac prehodi. */
+  function cfDphDopad() {
+    var platce = !!(D.db.nastaveni && D.db.nastaveni.dphPlatce);
+    var zaplaceno = D.penize().zaplaceno;
+    var odvod = platce ? Math.round(zaplaceno * 0.21) : 0;
+    var o = D.odtok();
+    return { platce: platce, odvod: odvod, odtokBez: o.celkem, odtokSDph: o.celkem + odvod };
+  }
+
+  function cfPrepnoutDph() {
+    D.zmen(function (d) {
+      d.nastaveni = d.nastaveni || {};
+      d.nastaveni.dphPlatce = !d.nastaveni.dphPlatce;
+    });
+    return !!(D.db.nastaveni && D.db.nastaveni.dphPlatce);
+  }
+
+  window.Etalon.cashflow = {
+    opakujici: cfOpakujici,
+    predplatne: cfPredplatne,
+    pridejPredplatne: cfPridejPredplatne,
+    smazPredplatne: cfSmazPredplatne,
+    zaplatPredplatne: cfZaplatPredplatne,
+    overdue: cfOverdue,
+    textUpominky: cfTextUpominky,
+    zvedniUpominku: cfZvedniUpominku,
+    zalohy: cfZalohy,
+    dphDopad: cfDphDopad,
+    prepnoutDph: cfPrepnoutDph
+  };
+
+  // Renderer pro obrazovku 44-cashflow. Sloty nesou predponu cf, takže
+  // se s nicim v sestaveni nepotkaji (psane_sloty v build.py je mnozina
+  // pres vsechny moduly a novy klic, ktery v zadnem fragmentu nestoji,
+  // nic nevyprazdni).
+  window.Etalon.obrazovky.cashflow = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'cfUpominka') cfZvedniUpominku(b.dataset.id);
+        if (b.dataset.akce === 'cfPredplZaplat') cfZaplatPredplatne(b.dataset.id);
+        if (b.dataset.akce === 'cfPredplSmaz') cfSmazPredplatne(b.dataset.id);
+        if (b.dataset.akce === 'cfDph') cfPrepnoutDph();
+        var a = window.Etalon.app;
+        if (a) a.prekresli();
+      });
+    },
+
+    kresli: function (el) {
+      var o = cfOpakujici();
+      pis(el, 'cfPrijmy', D.cislo(o.prijmy) + ' Kc');
+      pis(el, 'cfVydaje', D.cislo(o.vydaje) + ' Kc');
+      pis(el, 'cfSaldo', D.cislo(o.saldo) + ' Kc');
+      var host = q(el, 'cfPredplatne');
+      if (host) {
+        var radky = cfPredplatne().slice(0, 10).map(function (x) {
+          return '<div class="row"><span class="k">' + String(x.nazev || '') +
+            ' <span class="muted">' + String(x.dalsi || '') + '</span></span>' +
+            '<span class="v tab">' + D.cislo(x.castka) + '</span></div>';
+        }).join('');
+        if (host.dataset.slozeno !== radky) {
+          host.innerHTML = radky ||
+            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats.</div>';
+          host.dataset.slozeno = radky;
+        }
+      }
+      var od = q(el, 'cfOverdue');
+      if (od) {
+        var kod = cfOverdue().slice(0, 10).map(function (r) {
+          return '<div class="row"><span class="k">Invoice ' + String(r.platba.cislo || '') +
+            ' <span class="muted">' + r.dnu + ' days late, level ' + r.stupen + '</span></span>' +
+            '<span class="v tab">' + D.cislo(r.platba.castka) + '</span></div>';
+        }).join('');
+        if (od.dataset.slozeno !== kod) {
+          od.innerHTML = kod ||
+            '<div class="prazdno"><b>Nothing overdue</b>Every invoice on time.</div>';
+          od.dataset.slozeno = kod;
+        }
+      }
+      var z = cfZalohy();
+      pis(el, 'cfZalohy', D.cislo(z.zalohy) + ' Kc');
+      pis(el, 'cfDoplatky', D.cislo(z.doplatky) + ' Kc');
+      pis(el, 'cfStare', String(z.stare.length));
+      var dp = cfDphDopad();
+      pis(el, 'cfDphStav', dp.platce ? 'VAT payer' : 'Non payer');
+      pis(el, 'cfDphOdtok', D.cislo(dp.platce ? dp.odtokSDph : dp.odtokBez) + ' Kc');
+    }
+  };
 })();

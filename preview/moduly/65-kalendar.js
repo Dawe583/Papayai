@@ -706,4 +706,58 @@ O.kalendar = {
   }
 };
 
+// ============================================================
+// KALENDAR PLUS, BUSINESS vlna 13
+//
+// Udalosti, ktere D.udalostiVse() nezna: deadliny ukolu a pripominky
+// smluv 30 dni pred koncem. Tvar udalosti je tyz zavazny tvar jako
+// v data.js (den, druh, nadpis, pod, kam, id), takze je mrizka kresli
+// bez jedine zmeny. Jen cteni z D.db, zadny zapis.
+// ============================================================
+
+/** Deadliny zivych ukolu jako udalosti. Hotove se nevraceji. */
+function kpUkolyUdalosti() {
+  return (D.db.ukoly || []).filter(function (u) {
+    return u && !u.hotovo && u.deadline;
+  }).map(function (u) {
+    return {
+      den: u.deadline, druh: 'ukol',
+      nadpis: String(u.text || '').slice(0, 80),
+      pod: 'Priority ' + u.priorita,
+      kam: 'terminy', id: u.id
+    };
+  });
+}
+
+/** Pripominky smluv: kazda smlouva s datem konce hlasi 30 dni predem.
+    Upozorneni patri do kalendare, ne do smlouvy samotne. */
+function kpSmlouvyUdalosti() {
+  var dnes = D.den(D.dnes());
+  var hranice = D.den(D.posun(D.dnes(), 30));
+  return (D.db.smlouvy || []).filter(function (s) {
+    return s && s.konec && s.konec >= dnes && s.konec <= hranice;
+  }).map(function (s) {
+    return {
+      den: s.konec, druh: 'smlouva',
+      nadpis: 'Contract ends, ' + String(s.dodavatel || '').slice(0, 60),
+      pod: D.zbyva(s.konec),
+      kam: 'terminy', id: s.id
+    };
+  });
+}
+
+/** Vse nove najednou, serazene po dnech. Kdo chce cely kalendar,
+    spoji to s D.udalostiVse() a seradi podle den. */
+function kpVse() {
+  return kpUkolyUdalosti().concat(kpSmlouvyUdalosti()).sort(function (a, b) {
+    return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+  });
+}
+
+window.Etalon.kalendarPlus = {
+  ukolyUdalosti: kpUkolyUdalosti,
+  smlouvyUdalosti: kpSmlouvyUdalosti,
+  vse: kpVse
+};
+
 })();

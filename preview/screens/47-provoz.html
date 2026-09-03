@@ -1,0 +1,118 @@
+<!-- Operations. Provoz firmy na jedne desce: naklady a majetek
+     s odpisem, registr smluv s vypovedni lhutou a pripominkou 30 dni
+     pred koncem, pojistky a revize jako druh zaznamu ve smlouvach,
+     ukoly s prioritou a deadlinem a kilometrovnik. Obsah pisi O.smlouvy,
+     O.majetek a O.cesty v preview/moduly/98-bydleni.js a O.ukoly
+     v preview/moduly/99-provoz.js.
+
+     STAVY NA JEDNE DESCE. Idealni registry nahore, prazdno u majetku,
+     preplneni v kilometrovniku a rozdelany stav u ukolu bez deadlinu.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  .s-provoz .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-provoz .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-provoz .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Priorita. Cislo v krouzku, 1 je dnes, 3 je nekdy. */
+  .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }
+</style>
+<div class="phone">
+  <div class="screen s-provoz">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Operations</span>
+      <div class="stats cisla mt2">
+        <div class="stat">
+          <span class="n" data-p="smPocet">4</span>
+          <span class="lbl">Contracts</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="ukPocet">5</span>
+          <span class="lbl">Open tasks</span>
+        </div>
+        <div class="stat">
+          <span class="n" data-p="csKm">320</span>
+          <span class="lbl">Km this month</span>
+        </div>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Registr smluv vcetne pojistek a revizi. -->
+          <span class="lbl">Contracts</span>
+          <div class="list tight mt1" data-p="smKonci">
+            <div class="row"><span class="k">Lease, office <span class="muted">ends in 12 days</span></span><span class="v tab">18 000 / mo</span></div>
+          </div>
+          <div class="list tight mt1" data-p="smSeznam">
+            <div class="row"><span class="k">Lease, office <span class="muted">contract</span></span><span class="v tab">18 000</span></div>
+            <div class="row"><span class="k">Car insurance <span class="muted">insurance</span></span><span class="v tab">12 000</span></div>
+            <div class="row"><span class="k">Boiler check <span class="muted">inspection</span></span><span class="v tab">3 500</span></div>
+            <div class="row"><span class="k">Phone plan <span class="muted">contract</span></span><span class="v tab">800</span></div>
+          </div>
+
+          <!-- PREPLNENI. Kilometrovnik, nejmladsi jizdy prvni. -->
+          <span class="lbl mt3">Mileage</span>
+          <div class="list tight mt1" data-p="csSeznam">
+            <div class="row"><span class="k">Prague to Brno <span class="muted">2026-09-02</span></span><span class="v tab">210 km</span></div>
+            <div class="row"><span class="k">Brno to Prague <span class="muted">2026-09-02</span></span><span class="v tab">210 km</span></div>
+            <div class="row"><span class="k">Office to client <span class="muted">2026-08-28</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Office to post <span class="muted">2026-08-25</span></span><span class="v tab">6 km</span></div>
+            <div class="row"><span class="k">Office to client <span class="muted">2026-08-21</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Client to office <span class="muted">2026-08-21</span></span><span class="v tab">24 km</span></div>
+            <div class="row"><span class="k">Office to depot <span class="muted">2026-08-18</span></span><span class="v tab">12 km</span></div>
+            <div class="row"><span class="k"><span class="muted">11 more rides</span></span><span class="v tab">188 km</span></div>
+          </div>
+
+          <!-- PRAZDNO. Majetek zatim neni, a je to v poradku. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No assets yet</b>What the company owns and how it depreciates.</div>
+        </div>
+
+        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem. -->
+        <div class="deska-bok">
+          <span class="lbl">Tasks today</span>
+          <div class="list tight mt1" data-p="ukSeznam">
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Call the office <span class="muted">2026-09-03</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Pay phone bill</span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P2</span> Renew insurance <span class="muted">2026-09-20</span></span><span class="v"></span></div>
+          </div>
+          <!-- ROZDELAVANY STAV. Ukol bez deadlinu ceka na termin. -->
+          <div class="list tight mt1">
+            <div class="row"><span class="k"><span class="priorita tab">P3</span> Sort the attic <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Majetek a mesicni soucty. -->
+        <div class="deska-bok">
+          <span class="lbl">Assets</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">96 000</span></div>
+            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">61 000</span></div>
+          </div>
+          <div class="list tight mt1" data-p="mjSeznam">
+            <div class="row"><span class="k">Laptop <span class="muted">96 000, left 61 000</span></span><span class="v tab">32 000 / yr</span></div>
+          </div>
+          <span class="lbl mt3">Mileage cost</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">1 792</span></div>
+          </div>
+          <span class="lbl mt3">Contracts monthly</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">2 858</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>
