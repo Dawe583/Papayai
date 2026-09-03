@@ -561,6 +561,82 @@ window.Etalon = window.Etalon || {};
     }
   };
 
+  /* SEDM BUSINESS KOLEKCI SE PREVADI STROJEM, NE RUCNE.
+
+     PREVOD vys je mapa rucne psanych prevodniku a kazdy z nich je
+     nekolik desitek radku. Pro sedm kolekci z vlny 15 (kontakty,
+     smlouvy, majetek, ukoly, cesty, predplatne, objednavky) by to bylo
+     dalsich asi 350 radku, ktere neříkají nic, co uz nestoji jinde:
+     data.js drzi SLOUPCE_NAHORU, tedy pro kazdou kolekci seznam
+     sloupcu s typem, a je to TYZ seznam, proti kteremu se overovaly
+     migrace 0007 a 0008. Druha kopie toho seznamu tady by se s prvni
+     rozesla v den, kdy nekdo prida sloupec, a rozesla by se TISE:
+     chybejici sloupec se neodesle a nikde to nespadne.
+
+     DOKUD TU TY PREVODNIKY NEBYLY, prihlaseny pristroj na
+     PREVOD[kolekce].nahoru SPADL, protoze KOLEKCE_NAHORU uz tech sedm
+     jmen obsahuje. Zaznam se sice zapsal do fronty, ale neodesel.
+
+     Popis sloupce je {s: jmeno sloupce, p: jmeno pole v appce kdyz se
+     lisi, t: typ}. Typ rika, cim se hodnota projde: cislo, den, odkaz
+     (cizi klic, prazdny retezec je null), ano (boolean), text.
+
+     Male pismeno ve jmene sloupce je zamer, ne preklep: viz PAST
+     S VELKYMI PISMENY v hlavicce souboru. Postgres jmena bez uvozovek
+     sklada na mala pismena, takze se sloupec musi hledat malym.
+
+     Rucne psane prevodniky vys se timhle NEPREPISUJI: bezi jen pro
+     jmena, ktera v SLOUPCE_NAHORU stoji, a tam zadna stara kolekce
+     neni. */
+  (function stroj() {
+    var popisy = (D() && D().SLOUPCE_NAHORU) || {};
+    /* Prazdno tady znamena, ze sklad.js bezel driv nez data.js. Dnes
+       to nenastane (sestaveni je sklada v poradi data.js, sklad.js, viz
+       preview/build.py), ale kdyby to nekdo prehodil, sedm kolekci by
+       zustalo bez prevodniku a odesilani by spadlo az u uzivatele.
+       Mlceni je tu ta horsi varianta, tak se to rekne nahlas. */
+    if (!Object.keys(popisy).length) {
+      console.error('sklad.js: SLOUPCE_NAHORU nejsou k dispozici, sedm ' +
+        'business kolekci zustane bez prevodniku. Poradi skriptu v build.py.');
+      return;
+    }
+    function nahoruHodnota(v, t) {
+      if (t === 'cislo') return cislo(v);
+      if (t === 'den') return den(v);
+      if (t === 'odkaz') return odkaz(v);
+      if (t === 'ano') return !!v;
+      return retez(v);
+    }
+    function doluHodnota(v, t) {
+      if (t === 'cislo') return Number(v) || 0;
+      if (t === 'ano') return !!v;
+      return (v === null || v === undefined) ? '' : v;
+    }
+    Object.keys(popisy).forEach(function (kolekce) {
+      var popis = popisy[kolekce];
+      // Klice, ktere maji svuj sloupec. Zbytek pole zaznamu jde do
+      // data, at appka nesmaze, cemu server nerozumi.
+      var klice = ['id'].concat(popis.map(function (x) { return x.p || x.s; }));
+      PREVOD[kolekce] = {
+        nahoru: function (z) {
+          var r = { id: z.id, data: zbytek(z, klice), smazano: false };
+          popis.forEach(function (x) {
+            r[x.s.toLowerCase()] = nahoruHodnota(z[x.p || x.s], x.t);
+          });
+          return r;
+        },
+        dolu: function (r) {
+          var z = { id: r.id };
+          popis.forEach(function (x) {
+            z[x.p || x.s] = doluHodnota(r[x.s.toLowerCase()], x.t);
+          });
+          return sData(z, r.data);
+        }
+      };
+    });
+  })();
+
+
   /** Firemní řádek. Jeden jediný, id = 1, viz migrace 0001. */
   function firmaNahoru(d) {
     var n = objekt(d.nastaveni);
@@ -573,6 +649,11 @@ window.Etalon = window.Etalon || {};
       pausalnidan: cislo(n.pausalniDan),
       rezerva: cislo(n.rezerva),
       limitdph: cislo(n.limitDPH),
+      // Sloupec dphplatce stoji ve firme od migrace 0009 a do teto vlny
+      // ho nikdo nevyplnil, protoze prepinac rezimu DPH byl jen na
+      // displeji. Od vlny 16 se z nej pocita odvod i runway, takze musi
+      // jit nahoru: jinak by mel kazdy pristroj vlastni danovy rezim.
+      dphplatce: !!n.dphPlatce,
       // limitdphihned se nevyplňuje, sloupec je boolean a hodnota je
       // částka. Viz PAST S limitDPHihned v hlavičce.
       cenik: Array.isArray(d.cenik) ? d.cenik : [],
@@ -580,7 +661,12 @@ window.Etalon = window.Etalon || {};
         odlozeneNalezy: objekt(d.odlozeneNalezy),
         radar: objekt(d.radar),
         cenikOd: objekt(n.cenik),
-        limitDPHihned: cislo(n.limitDPHihned)
+        limitDPHihned: cislo(n.limitDPHihned),
+        // Sazba a obdobi vlastni sloupec nemaji (migrace 0009 pridala
+        // jen dphplatce), tak jdou do data. Pridavat kvuli dvema
+        // hodnotam dva sloupce by byla migrace navic za nic.
+        dphSazba: cislo(n.dphSazba),
+        dphObdobi: retez(n.dphObdobi)
       }
     };
   }
@@ -602,6 +688,12 @@ window.Etalon = window.Etalon || {};
     dej('rezerva', cislo(r.rezerva));
     dej('limitDPH', cislo(r.limitdph));
     dej('limitDPHihned', cislo(data.limitDPHihned));
+    // Rezim DPH ma vlastni sloupec, sazba a obdobi jsou v data.
+    // undefined znamena "server o tom nic nerika", a to se nesmi
+    // prepsat na false: prepinac by se pri kazdem stazeni sam vypnul.
+    if (r.dphplatce !== undefined && r.dphplatce !== null) n.dphPlatce = !!r.dphplatce;
+    if (data.dphSazba) n.dphSazba = cislo(data.dphSazba);
+    if (data.dphObdobi) n.dphObdobi = retez(data.dphObdobi);
     if (Array.isArray(r.cenik)) d.cenik = r.cenik;
     if (data.cenikOd) n.cenik = objekt(data.cenikOd);
     if (data.odlozeneNalezy) d.odlozeneNalezy = objekt(data.odlozeneNalezy);

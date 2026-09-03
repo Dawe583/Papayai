@@ -1722,9 +1722,22 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    ============================================================ */
 .q-slunce-jeviste { position: relative; display: inline-block; }
 .kresba.slunce .dil { fill: var(--graf-rada-1); }
-.kresba.slunce .dil.u1 { opacity: 1; }
-.kresba.slunce .dil.u2 { opacity: 0.7; }
-.kresba.slunce .dil.u3 { opacity: 0.5; }
+/* KRYTÍ ÚROVNĚ JE PROMĚNNÁ, NE DEKLARACE, od 3. září.
+   Do té doby tu stálo prosté "opacity: 1 / 0.7 / 0.5" a příchod dílu
+   níž končí na "to { opacity: 1 }" s fill-mode both. Animace s výplní
+   dopředu přebíjí normální deklaraci, takže po dojezdu příchodu (270
+   ms) měly VŠECHNY tři úrovně krytí 1: změřeno v obou kůžích i v obou
+   světlech, getComputedStyle vrátil pro .dil.u2 hodnotu "1" místo
+   "0.7". Slunce tím ztratilo jediné, čím úrovně rozlišuje, protože
+   barva je jedna (jeden akcent) a step-down z bklitu jede přes krytí.
+   Kruh se pak četl jako jeden plný prstenec.
+   Nově nese krytí proměnná a koncový snímek příchodu ji dosadí, takže
+   dojezd končí přesně tam, kde má úroveň stát. */
+.kresba.slunce .dil { --dil-kryti: 1; }
+.kresba.slunce .dil.u1 { --dil-kryti: 1; }
+.kresba.slunce .dil.u2 { --dil-kryti: 0.7; }
+.kresba.slunce .dil.u3 { --dil-kryti: 0.5; }
+.kresba.slunce .dil { opacity: var(--dil-kryti); }
 .kresba.slunce .dil[data-vrtat] { cursor: pointer; }
 .kresba.slunce .dil.mirim { fill: var(--graf-rada-akcent); }
 /* Popisek s obrysem barvy plochy (paint-order stroke): bez něj by
@@ -1749,7 +1762,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 @keyframes graf-dil-prijel {
   from { opacity: 0; transform: scale(0.2); }
-  to { opacity: 1; transform: scale(1); }
+  to { opacity: var(--dil-kryti, 1); transform: scale(1); }
 }
 /* Odchod při zavrtání: dovnitř a pryč, 195 ms (odchod je kratší než
    příchod, doktrína). Nový kruh přijede vlastním příchodem výš. */

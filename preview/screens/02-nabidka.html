@@ -871,6 +871,66 @@
           </span>
         </button>
 
+        <button class="mod" data-go="ridic">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M3.5 18h17"/><path d="M12 18l4.5-5.5"/><circle cx="12" cy="18" r="1.4"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Driver overview</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <button class="mod" data-go="cashflow">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 8.5h13"/><path d="M14 5.5l3 3-3 3"/><path d="M20 15.5H7"/><path d="M10 12.5l-3 3 3 3"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Cashflow</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <button class="mod" data-go="pipeline">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="9.75" y="4.5" width="4.5" height="11" rx="1.5"/><rect x="16" y="4.5" width="4.5" height="7" rx="1.5"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Pipeline</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <button class="mod" data-go="klient-plus">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 20.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18.5 4.5v6M15.5 7.5h6"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Client plus</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <button class="mod" data-go="provoz">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3.5v15.5h-13V5H9"/><path d="M9 10.5h6M9 14h6M9 17.5h4"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Operations</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <button class="mod" data-go="dokumenty">
+          <span class="q-polozka klik zari"><i class="zar"></i>
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2.5h9v11h-17z"/><path d="M7 14.5h9"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Documents</span></span>
+            <i class="q-reflektor-linka" aria-hidden="true"></i>
+          </span>
+        </button>
+
         <button class="mod" data-go="github">
           <span class="q-polozka klik zari"><i class="zar"></i>
             <span class="znak"><span class="q-odznak">
@@ -955,6 +1015,7 @@
           </span>
         </button>
 
+
       </div>
 
       <!-- ZÁSADY SOUKROMÍ. docs/29-appstore.md, oddíl 4, položka B2:
@@ -995,17 +1056,12 @@
       </div>
       </div>
 
-      <!-- BUSINESS vlna, docs/38-vlna15.md. Sest novych mist appky mimo
-           mrizku modulu, stejnym postupem jako zasady vyse: mrizka se
-           prekresluje z MODULY, takze odkazy stoji pod ni. -->
-      <div class="nabRada">
-        <button class="q-btn holy" type="button" data-go="ridic">Driver overview</button>
-        <button class="q-btn holy" type="button" data-go="cashflow">Cashflow</button>
-        <button class="q-btn holy" type="button" data-go="pipeline">Pipeline</button>
-        <button class="q-btn holy" type="button" data-go="klient-plus">Client plus</button>
-        <button class="q-btn holy" type="button" data-go="provoz">Operations</button>
-        <button class="q-btn holy" type="button" data-go="dokumenty">Documents</button>
-      </div>
+      <!-- RADA SESTI HOLYCH TLACITEK ODSUD ODESLA. Vlna 15 je sem dala
+           proto, ze sest business obrazovek tehdy nebylo v MODULY
+           a mrizka je nekreslila. Vlna 16 je do MODULY zavedla, takze
+           je mrizka kresli sama a tenhle radek byl druha cesta k temuz
+           mistu, jen bez ikony a mimo poradi. Dve cesty k jedne
+           obrazovce na jednom rozcestniku jsou vada, ne pohodli. -->
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
            (docs/20-upgrade.md, rozhodnutí 1). Mřížka značek je mapa

@@ -2728,7 +2728,15 @@ body.plochy .q-jiskra {
    scroll() (Chrome 115, Safari 26), jede na ScrollTimeline bez skriptu;
    jinak záloha --cteni, kterou píše posluchač rolování v app.js
    (0 až 1 z scrollTop / (scrollHeight - clientHeight)). Obě zálohy
-   míří na tutéž vlastnost, animace má přednost, když běží. Plast:
+   míří na tutéž vlastnost, animace má přednost, když běží.
+
+   TŘETÍ CESTA, od 3. září: značka data-motion="prubeh" (motion.js).
+   Posluchač v app.js píše --cteni jenom na .papir, tedy na Reportu;
+   Soukromí má linku v .stage, kde app.js píše --svin, takže tam bez
+   ScrollTimeline nejela vůbec. Značka to dorovná kdekoli: najde si
+   rolujícího předka sama a zapíše --cteni přes scroll() z Motionu.
+   Kde ScrollTimeline je, značka mlčí, aby dvě cesty nemířily na týž
+   transform. Nasazuje se do fragmentu, odsud se nevolá. Plast:
    drážka 4 body, výplň akcent, studna --sk-v s vlasovou linkou.
    Akcent navíc na obrazovce, kde ho nese i Copy: doktrína dovoluje
    jeden akcent, ne jeden výskyt.

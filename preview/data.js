@@ -62,9 +62,13 @@ window.Etalon = window.Etalon || {};
   // hodnoty nových polí a čítač fakturaDalsi místo max+1 v prohlížeči.
   // Kolekce zůstávají lokální, do KOLEKCE_NAHORU se nepřidávají: sklad
   // by je neuměl spárovat se sloupci a synchronizace je jiná práce.
+  // Verze 14 je BUSINESS vlna podruhé: sedm kolekcí z třináctky jde
+  // konečně nahoru (KOLEKCE_NAHORU níž), náklad dostal nepovinnou vazbu
+  // na zakázku, platba sazbu a základ DPH a nastavení sazbu a období
+  // přiznání. Nic se nemaže, doplňují se jen výchozí hodnoty.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 13;
+  var VERZE = 14;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -216,6 +220,15 @@ window.Etalon = window.Etalon || {};
         // dalsi_cislo_faktury), nepřihlášený z tohohle čítače, nikdy
         // z maxima v prohlížeči, aby dvě vystavení nevrátila totéž.
         dphPlatce: false,
+        // Sazba a období přiznání, vlna 16. Do vlny 16 byl dphPlatce
+        // přepínač, který nic nepočítal: sazba nebyla nikde a platba
+        // neměla ani základ, ani daň. Sazba je v procentech, protože
+        // se tak píše na faktuře; 21 je základní sazba (snížená 12 je
+        // v DPH_SAZBY, mění se u jednotlivé faktury, ne v nastavení).
+        // Období je 'ctvrtleti' nebo 'mesic': určuje jen to, kolikrát
+        // za rok se hlásí, na výši odvodu nemá vliv.
+        dphSazba: 21,
+        dphObdobi: 'ctvrtleti',
         fakturaDalsi: 0,
         skin: 'auto',
         zvuk: false,
@@ -284,10 +297,11 @@ window.Etalon = window.Etalon || {};
       // odtoku, ze kterého se počítá runway. Vymyšlených pět položek by
       // znamenalo vymyšlenou runway hned po instalaci.
       naklady: [],
-      // BUSINESS vlna 13. Sedm nových kolekcí, všechny prázdné a všechny
-      // lokální: tvar drží osivo, migrace 13 je doplní do starých dat
-      // a serverové tabulky k nim staví migrace 0007 az 0009. Do té doby
-      // se nesynchronizují, proto nejsou v KOLEKCE_NAHORU.
+      // BUSINESS vlna 13. Sedm nových kolekcí, všechny prázdné. Vlna 16
+      // je posadila do KOLEKCE_NAHORU (viz tam), takže od téhle chvíle
+      // jdou na server do tabulek z migrací 0007 a 0008 jako každá jiná
+      // kolekce. Do vlny 16 byly lokální a to znamenalo, že se ztratily
+      // při načtení stránky: na disk od vlny 13 nejde nic.
       // kontakty: osoby u klienta (klient, jmeno, role, mail, tel).
       // majetek: evidence s odpisem (nazev, cena, porizeno, odpisuLet).
       // smlouvy: registr (dodavatel, cena, vypoved, pripominka).
@@ -1297,6 +1311,43 @@ window.Etalon = window.Etalon || {};
         if (n.predplatne === undefined) n.predplatne = false;
       });
       return x;
+    },
+
+    /* 14: BUSINESS vlna podruhé. Zase jen výchozí hodnoty, nic se nemění
+       ani nemaže, a zase se sahá jedině na undefined, takže je druhý
+       průchod prázdný.
+
+       Náklad dostane zakazka (null, ne prázdný řetězec: je to cizí klíč
+       a null znamená "k žádné zakázce", kdežto '' by byl odkaz na řádek
+       s prázdným id). Platba dostane sazbu a základ: dph už tam od
+       třináctky je, ale sama o sobě je to částka bez věty, ze které
+       vznikla. Základ se u starých plateb dopočítá jako castka minus
+       dph, což u nulové daně vyjde na celou částku, tedy přesně to, co
+       o faktuře neplátce platí. Sazba zůstává nula, protože faktura,
+       kterou vystavil neplátce, žádnou sazbu nenesla.
+
+       Nastavení dostane sazbu 21 a čtvrtletní období. Není to
+       předpoklad o tom, že David je plátce: dphPlatce zůstává, jak je,
+       a sazba se použije až tehdy, když se přepne. */
+    14: function (x) {
+      (Array.isArray(x.naklady) ? x.naklady : []).forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        if (n.zakazka === undefined) n.zakazka = null;
+      });
+      (Array.isArray(x.platby) ? x.platby : []).forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        if (p.dph === undefined) p.dph = 0;
+        if (p.sazba === undefined) p.sazba = 0;
+        if (p.zaklad === undefined) {
+          var c = Number(p.castka);
+          var d = Number(p.dph);
+          p.zaklad = (isFinite(c) ? c : 0) - (isFinite(d) ? d : 0);
+        }
+      });
+      x.nastaveni = objekt(x.nastaveni);
+      if (x.nastaveni.dphSazba === undefined) x.nastaveni.dphSazba = 21;
+      if (x.nastaveni.dphObdobi === undefined) x.nastaveni.dphObdobi = 'ctvrtleti';
+      return x;
     }
   };
 
@@ -1537,7 +1588,77 @@ window.Etalon = window.Etalon || {};
   // (migrace 0001), takže klient musí být na serveru dřív než jeho zakázka.
   // Jména kolekcí se rovnají jménům tabulek, převod tvaru dělá sklad.js.
   var KOLEKCE_NAHORU = ['klienti', 'zakazky', 'platby', 'sliby', 'zapisy',
-                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty'];
+                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty',
+                        // Sedm kolekcí BUSINESS vlny. Do vlny 16 tenhle
+                        // řádek chyběl a stálo to celou vlnu 15: kolekce
+                        // se nesynchronizovaly, na disk od vlny 13 nejde
+                        // nic, takže smlouva zapsaná v pondělí byla
+                        // v úterý pryč. Tabulky pro ně stojí od migrací
+                        // 0007 a 0008, sloupce drží SLOUPCE_NAHORU níž.
+                        // kontakty jdou až za klienty kvůli cizímu klíči
+                        // kontakty.klient, zbytek na ničem nevisí.
+                        'kontakty', 'smlouvy', 'majetek', 'ukoly',
+                        'cesty', 'predplatne', 'objednavky'];
+
+  // SLOUPCE SEDMI NOVÝCH KOLEKCÍ. Smlouva o tvaru řádku, ne převod:
+  // převádí preview/sklad.js, tenhle soubor nesmí umět síť a nesmí
+  // znát PostgREST. Devět starých kolekcí má ve skladu převod rozepsaný
+  // ručně, protože se každá v něčem liší; sedm nových se neliší v ničem,
+  // takže by ručně rozepsaných sedm kusů byla jen sedmerá příležitost
+  // splést se. Odsud si sklad postaví nahoru() i dolu() jedním strojem.
+  //
+  // Tvar položky: s je sloupec v databázi (VŽDYCKY MALÝMI PÍSMENY,
+  // Postgres nekóduje velká bez uvozovek), p je pole v záznamu appky
+  // (když chybí, jmenuje se stejně jako sloupec) a t je typ převodu:
+  //   text  řetězec, prázdno je ''
+  //   cislo číslo, prázdno je null
+  //   den   datum YYYY-MM-DD, prázdno je NULL (sloupec date '' neunese)
+  //   odkaz cizí klíč, prázdno je NULL
+  //   ano   boolean
+  // Co v seznamu není, jde do data jsonb, jako u starých kolekcí.
+  //
+  // JEDINÝ ROZCHOD PROTI MIGRACÍM 0007 A 0008: úkol má v appce hotovo
+  // jako ANO/NE (70-terminy.js:588, ukSpln() ho překlápí), kdežto
+  // migrace 0007 má sloupec hotovo typu date, tedy den splnění. Sloupec
+  // se nemění, ANO/NE dostalo vlastní sloupec splneno z migrace 0010
+  // a hotovo zůstává volné pro den splnění, až ho appka začne zapisovat.
+  var SLOUPCE_NAHORU = {
+    kontakty: [
+      { s: 'klient', t: 'odkaz' }, { s: 'jmeno', t: 'text' },
+      { s: 'role', t: 'text' }, { s: 'mail', t: 'text' },
+      { s: 'tel', t: 'text' }
+    ],
+    smlouvy: [
+      { s: 'druh', t: 'text' }, { s: 'dodavatel', t: 'text' },
+      { s: 'nazev', t: 'text' }, { s: 'cena', t: 'cislo' },
+      { s: 'zacatek', t: 'den' }, { s: 'konec', t: 'den' },
+      { s: 'vypoved', t: 'cislo' }, { s: 'poznamka', t: 'text' }
+    ],
+    majetek: [
+      { s: 'nazev', t: 'text' }, { s: 'cena', t: 'cislo' },
+      { s: 'porizeno', t: 'den' }, { s: 'let', t: 'cislo' }
+    ],
+    ukoly: [
+      { s: 'text', t: 'text' }, { s: 'priorita', t: 'cislo' },
+      { s: 'deadline', t: 'den' }, { s: 'splneno', p: 'hotovo', t: 'ano' },
+      { s: 'kdo', t: 'text' }
+    ],
+    cesty: [
+      { s: 'datum', t: 'den' }, { s: 'odkud', t: 'text' },
+      { s: 'kam', t: 'text' }, { s: 'km', t: 'cislo' },
+      { s: 'ucel', t: 'text' }, { s: 'sazba', t: 'cislo' },
+      { s: 'kdo', t: 'text' }
+    ],
+    predplatne: [
+      { s: 'nazev', t: 'text' }, { s: 'castka', t: 'cislo' },
+      { s: 'dalsi', t: 'den' }, { s: 'poznamka', t: 'text' }
+    ],
+    objednavky: [
+      { s: 'cislo', t: 'text' }, { s: 'dodavatel', t: 'text' },
+      { s: 'castka', t: 'cislo' }, { s: 'datum', t: 'den' },
+      { s: 'stav', t: 'text' }, { s: 'poznamka', t: 'text' }
+    ]
+  };
 
   // Klíče nastavení, které patří FIRMĚ, ne přístroji. Jdou do jediného
   // řádku tabulky firma. Zbytek nastavení (skin, zvuk, plochy, zamek,
@@ -1551,9 +1672,15 @@ window.Etalon = window.Etalon || {};
   // o klíči hodinovky, který zadání jmenuje jako první firemní: škrtl ji
   // David 20. srpna a z uložených dat ji maže migrace 11.
   // Zadání je starší než oba ty škrty.
+  //
+  // DPH přibylo vlnou 16 a je to firemní věc, ne věc přístroje: jestli
+  // je David plátce, platí pro celou firmu a pro každou fakturu, ne pro
+  // telefon, ze kterého se zrovna kouká. Sloupec dphplatce ve firmě
+  // stojí od migrace 0009 a nikdo ho nevyplňoval, sazbu a období přidává
+  // migrace 0010.
   var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
-                 'limitDPHihned'];
+                 'limitDPHihned', 'dphPlatce', 'dphSazba', 'dphObdobi'];
 
   // Stínová kopie. Klíč je jméno kolekce, hodnota mapa id na otisk
   // záznamu. Nikdy se neukládá: je to jen "jak to vypadalo po posledním
@@ -2005,6 +2132,36 @@ window.Etalon = window.Etalon || {};
     // dnů, geometrie Lucide (tah 2 body, mřížka 24).
     { jm: 'Calendar', kam: 'kalendar',
       ico: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.1"/><circle cx="13" cy="14" r="1.1"/>' },
+    // ŠEST MÍST BUSINESS VLNY. Do vlny 16 visela mimo tenhle seznam
+    // a do appky se dalo dostat jedině řádkem holých tlačítek pod
+    // mřížkou nabídky, tedy stejnou cestou jako Zásady soukromí. Nešla
+    // proto ani vypnout, ani posadit do slotu lišty, a Driver overview,
+    // obrazovka, na kterou se má člověk koukat první, byla schovaná
+    // nejhlouběji ze všech. Modulů je tím dvacet čtyři, ne osmnáct;
+    // brána sestavení to číslo hlásí a osmnáctku od téhle chvíle hlásit
+    // nemá.
+    //
+    // Jména jsou tatáž, jaká nese obrazovka v preview/build.py. Druhé
+    // jméno pro totéž místo je přesně ta chyba, před kterou stojí
+    // docs/11-pojmenovani.md, takže se tady nezkracují.
+    //
+    // Značky drží geometrii Lucide (tah 1.5 bodu, mřížka 24) jako
+    // všechny nad nimi a žádná se neopakuje: budík řidiče je ručička
+    // v půlkruhu, Cashflow dvě šipky proti sobě, Pipeline tři sloupce
+    // kanbanu, Client plus člověk s plusem, Operations podložka se
+    // seznamem, Documents pořadač.
+    { jm: 'Driver overview', kam: 'ridic',
+      ico: '<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M3.5 18h17"/><path d="M12 18l4.5-5.5"/><circle cx="12" cy="18" r="1.4"/>' },
+    { jm: 'Cashflow', kam: 'cashflow',
+      ico: '<path d="M4 8.5h13"/><path d="M14 5.5l3 3-3 3"/><path d="M20 15.5H7"/><path d="M10 12.5l-3 3 3 3"/>' },
+    { jm: 'Pipeline', kam: 'pipeline',
+      ico: '<rect x="3.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="9.75" y="4.5" width="4.5" height="11" rx="1.5"/><rect x="16" y="4.5" width="4.5" height="7" rx="1.5"/>' },
+    { jm: 'Client plus', kam: 'klient-plus',
+      ico: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 20.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18.5 4.5v6M15.5 7.5h6"/>' },
+    { jm: 'Operations', kam: 'provoz',
+      ico: '<path d="M9 3.5h6v3H9z"/><path d="M15 5h3.5v15.5h-13V5H9"/><path d="M9 10.5h6M9 14h6M9 17.5h4"/>' },
+    { jm: 'Documents', kam: 'dokumenty',
+      ico: '<path d="M3.5 6.5h6l2 2.5h9v11h-17z"/><path d="M7 14.5h9"/>' },
     // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
     // položka 12), a proč to nejsou zaniklé funkce:
     //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
@@ -2298,10 +2455,19 @@ window.Etalon = window.Etalon || {};
     };
   }
 
-  /** Kolik už je u zakázky vystaveno, ať zaplaceno nebo ne. */
+  /** Kolik už je u zakázky vystaveno, ať zaplaceno nebo ne.
+
+      SČÍTÁ SE ZÁKLAD, NE CELKOVÁ ČÁSTKA, a od vlny 16 je v tom rozdíl:
+      plátce vystaví fakturu na základ plus daň, kdežto z.cena je cena
+      sjednaná, tedy bez daně. Kdyby se sčítala castka, ukázala by
+      kFakturaci() u plátce zbytek menší o daň a druhá faktura by na
+      zakázce chyběla. U neplátce je základ roven částce, takže se
+      nemění nic; migrace 14 základ dopočetla i starým platbám. */
   function vystaveno(id) {
     return db.platby.reduce(function (a, p) {
-      return (p.zakazka === id && p.vystaveno) ? a + p.castka : a;
+      if (p.zakazka !== id || !p.vystaveno) return a;
+      var z = Number(p.zaklad);
+      return a + (isFinite(z) && z > 0 ? z : (Number(p.castka) || 0));
     }, 0);
   }
 
@@ -2732,20 +2898,175 @@ window.Etalon = window.Etalon || {};
     return out.sort(function (a, b) { return a.kdy - b.kdy; });
   }
 
-  /** Kolik peněz za měsíc odteče. Provoz, osobní odběr a daň.
+  // ============================================================
+  // DPH
+  //
+  // Do vlny 16 byl dphPlatce přepínač, který nepočítal nic: sazba
+  // nebyla nikde, platba neměla ani základ, ani daň, a odtok o DPH
+  // nevěděl. Cashflow z toho kreslilo odhad 21 procent ze zaplaceného
+  // za měsíc, runway ale počítala pořád stejně, takže dvě obrazovky nad
+  // týmiž penězi měly každá jiné číslo.
+  //
+  // Sazby jsou dvě, základní a snížená. Platí od 1. 1. 2024, kdy se dvě
+  // snížené sazby (15 a 10) slily do jedné dvanáctiprocentní. Sazba
+  // patří k jednotlivé faktuře, ne do nastavení: v nastavení leží jen
+  // ta, kterou appka nabídne (nastaveni.dphSazba).
+  // ============================================================
+
+  var DPH_SAZBY = [21, 12];
+
+  /** Sazba z nastavení, nebo základní. Nula ani nesmysl se nepropustí:
+      sazbu čte rozpis faktury a nulová sazba u plátce je tichá chyba. */
+  function dphSazba() {
+    var s = Number(db.nastaveni.dphSazba);
+    return (isFinite(s) && s > 0 && s <= 100) ? s : 21;
+  }
+
+  /** Rozpis jedné faktury. Sjednaná cena je BEZ DPH, protože ceník je
+      bez DPH a fakturuje se firmám; plátce k ní daň přičte, neplátce
+      nemá co přičíst. Vrací základ, daň a celkem k úhradě, tedy tři
+      čísla, která patří na doklad.
+
+      Zaokrouhluje se daň, ne celek: základ je sjednaná částka a ta se
+      měnit nemá. */
+  function dphRozpis(zaklad, sazba) {
+    var z = Math.round(Number(zaklad) || 0);
+    var s = Number(sazba);
+    if (!isFinite(s) || s <= 0) return { zaklad: z, sazba: 0, dph: 0, celkem: z };
+    var d = Math.round(z * s / 100);
+    return { zaklad: z, sazba: s, dph: d, celkem: z + d };
+  }
+
+  /** Kolik DPH měsíčně odteče. Nula u neplátce, když se nevynutí.
+
+      POČÍTÁ SE ZE DVANÁCTI MĚSÍCŮ ZPĚT, ne z tohohle měsíce. Odtok je
+      stálá měsíční veličina a simulace ho odečítá dvanáctkrát po sobě;
+      měsíc, ve kterém zrovna nikdo nezaplatil, by runway nafoukl
+      a příští měsíc srazil. Cashflow počítá jeden měsíc, protože
+      odpovídá na jinou otázku, tedy kolik odvedu teď.
+
+      Daň se sečte z platba.dph, tedy z toho, co na fakturách doopravdy
+      stálo. Kde daň zapsaná není (faktury z doby před plátcovstvím,
+      migrace 14 jim dala nulu), spočítá se daň OBSAŽENÁ v částce, tedy
+      castka * sazba / (100 + sazba): kdyby se počítalo castka * sazba
+      / 100, vyšel by odvod o pětinu vyšší, než jaký ve skutečnosti je.
+
+      ODPOČET DPH NA VSTUPU SE NEODEČÍTÁ, a je to vědomé: appka u nákladu
+      neví, jestli doklad daň nesl a v jaké sazbě. Odvod je proto horní
+      odhad, tedy chyba na stranu KRATŠÍ runway. Vymyslet si odpočet by
+      byla chyba na tu druhou stranu, a ta se pozná až u finančáku. */
+  function dphOdvod(vynut) {
+    if (!vynut && !db.nastaveni.dphPlatce) return 0;
+    var sazba = dphSazba();
+    var od = posun(dnes(), -365);
+    var dan = 0, bezDane = 0;
+    db.platby.forEach(function (p) {
+      if (!p || !p.zaplaceno) return;
+      if (zDne(p.zaplaceno) < od) return;
+      var d = Number(p.dph);
+      if (isFinite(d) && d > 0) { dan += d; return; }
+      var c = Number(p.castka);
+      if (isFinite(c) && c > 0) bezDane += c;
+    });
+    return Math.round((dan + Math.round(bezDane * sazba / (100 + sazba))) / 12);
+  }
+
+  /** Co udělá plátcovství s runwayí. Odpověď je runway před a po, stejným
+      strojem jako scénáře: simulace() nad toutéž pipeline, jen s jiným
+      odtokem. Kdyby si to obrazovka počítala vlastním vzorcem, měla by
+      Cashflow jiné číslo než Runway, a přesně to se dělo do vlny 16.
+
+      Vrací se to i neplátci: otázka "co se stane, až se jím stanu" je
+      ta, kvůli které se obratRok() vůbec hlídá. */
+  function dphDopad() {
+    var platce = !!db.nastaveni.dphPlatce;
+    var odvod = dphOdvod(true);
+    var o = odtok();
+    var bez = { celkem: o.celkem - o.dph };
+    var s = { celkem: bez.celkem + odvod };
+    var p = pipeline();
+    var z = db.nastaveni.zustatek;
+    var simBez = simulace(p, bez, z);
+    var simS = simulace(p, s, z);
+    return {
+      platce: platce,
+      sazba: dphSazba(),
+      obdobi: db.nastaveni.dphObdobi === 'mesic' ? 'mesic' : 'ctvrtleti',
+      odvod: odvod,
+      odtokBez: bez.celkem,
+      odtokSDph: s.celkem,
+      tydnuBez: simBez.runwayTydnu,
+      tydnuSDph: simS.runwayTydnu,
+      rozdilTydnu: (simBez.runwayTydnu === null || simS.runwayTydnu === null)
+        ? null : simS.runwayTydnu - simBez.runwayTydnu
+    };
+  }
+
+  /** Měsíční díl smluv ze zázemí. Cena ve smlouvě je ROČNÍ, tak ji čte
+      i smMesicne() v 98-bydleni.js, a dvě čísla nad týmž registrem by se
+      rozešla první změnou pravidla. */
+  function smlouvyMesicne() {
+    return (db.smlouvy || []).reduce(function (a, s) {
+      return a + Math.round((Number(s && s.cena) || 0) / 12);
+    }, 0);
+  }
+
+  /** Předplatné za měsíc. Každá položka je měsíční platba, datum dalsi
+      říká kdy, ne jestli. */
+  function predplatneMesicne() {
+    return (db.predplatne || []).reduce(function (a, p) {
+      return a + (Number(p && p.castka) || 0);
+    }, 0);
+  }
+
+  /** Kolik peněz za měsíc odteče. Provoz, osobní odběr, daň a DPH.
       Daň je pevná částka u paušálního režimu a procento u záloh,
-      protože tvar odtoku je v obou případech jiný. */
+      protože tvar odtoku je v obou případech jiný.
+
+      DO VLNY 16 ZNAL PROVOZ JEN db.naklady, a runway byla optimistická
+      přesně o předplatné a o smlouvy. Cashflow je přitom sčítalo obojí
+      (cfOpakujici v 20-penize.js) a smMesicne() v 98-bydleni.js taky,
+      takže dvě obrazovky nad týmiž penězi měly každá jiné číslo. Změřeno
+      na zkušebních datech (200 000 na účtu, odběr 35 000, paušální daň,
+      15 000 nákladů, 2 300 předplatného, 6 000 měsíčního dílu smluv):
+      odtok 59 984 az 68 284 Kč, runway 158 az 135 dnů, tedy 23 az 19
+      týdnů. Čtyři týdny runwaye chyběly, protože se ta částka nikde
+      neodečítala. DPH k tomu na týchž datech přidá 434 Kč měsíčně
+      a jeden den, protože zaplacených faktur je za rok málo; u plné
+      dvanáctiměsíční historie je odvod 21/121 obratu, tedy zhruba
+      jeho šestina.
+
+      NÁKLAD S PŘÍZNAKEM predplatne SE PŘESKAKUJE. Je to jediné místo,
+      kde se ten příznak z migrace 13 na něco ptá, a ptá se přesně na to,
+      k čemu vznikl: náklad, který je ve skutečnosti předplatné a nese
+      ho db.predplatne, by se jinak počítal dvakrát.
+
+      Rozpad se vrací celý, aby obrazovka uměla říct, z čeho odtok je,
+      a nemusela ho počítat podruhé. provoz je součet všeho provozního,
+      tedy nákladů, předplatného a smluv dohromady, protože Runway ho
+      kreslí jako jeden řádek; kdo chce jednotlivě, čte naklady,
+      predplatne a smlouvy vedle něj. */
   function odtok() {
     var n = db.nastaveni;
-    var provoz = db.naklady.reduce(function (a, x) { return a + x.castka; }, 0);
+    var naklady = db.naklady.reduce(function (a, x) {
+      return (x && x.predplatne === true) ? a : a + (Number(x.castka) || 0);
+    }, 0);
+    var predpl = predplatneMesicne();
+    var smlouvy = smlouvyMesicne();
+    var provoz = naklady + predpl + smlouvy;
     var dan = n.danovyRezim === 'pausalni'
       ? n.pausalniDan
       : Math.round(penize().zaplaceno * n.rezerva / 100);
+    var dph = dphOdvod();
     return {
       provoz: provoz,
+      naklady: naklady,
+      predplatne: predpl,
+      smlouvy: smlouvy,
       odber: n.osobniOdber,
       dan: dan,
-      celkem: provoz + n.osobniOdber + dan
+      dph: dph,
+      celkem: provoz + n.osobniOdber + dan + dph
     };
   }
 
@@ -3154,6 +3475,137 @@ window.Etalon = window.Etalon || {};
     }).sort(function (a, b) {
       if (a.plati !== b.plati) return a.plati ? -1 : 1;
       return a.plati ? zDne(b.kdy) - zDne(a.kdy) : zDne(a.kdy) - zDne(b.kdy);
+    });
+  }
+
+  // ============================================================
+  // MOJE TERMÍNY
+  //
+  // POVINNOSTI výš je tabulka toho, co se dá klientům PRODAT: AI Act,
+  // EAA, NIS2. Tenhle oddíl je opak, tedy termíny, u kterých přijde
+  // pokuta MNĚ. Do vlny 16 nebyly v appce nikde, ačkoliv je to jediná
+  // skupina termínů, kterou nesmí zmeškat David sám.
+  //
+  // Je to zdroj událostí, ne kolekce: datumy plynou ze zákona a z
+  // daňového režimu, takže je nemá kdo zapisovat a uložený termín by
+  // byl jen kopie, která se rozejde s pravidlem. Tvar události je týž
+  // jako u sesberUdalosti() (den, druh, nadpis, pod, kam, id), aby to
+  // kalendář uměl přečíst bez druhého překladu, ale do sesberUdalosti()
+  // se to NEVLÉVÁ: klientské události a moje povinnosti jsou dvě různé
+  // otázky a mřížka kalendáře k nim potřebuje vlastní tečku.
+  //
+  // ODKUD JSOU DATUMY. Všechno jsou zákonné lhůty, ne zvyklosti:
+  //   paušální daň: § 38lk odst. 1 zákona 586/1992 Sb., záloha je
+  //     splatná do 20. dne měsíce, NA KTERÝ se platí (od roku 2023;
+  //     dřív se platilo do 20. dne měsíce následujícího),
+  //   záloha na sociální: § 14a odst. 1 zákona 589/1992 Sb., splatná
+  //     od prvního do POSLEDNÍHO dne měsíce, za který se platí
+  //     (od 1. 1. 2019; do té doby to bylo do 20. dne měsíce dalšího),
+  //   záloha na zdravotní: § 7 odst. 2 zákona 592/1992 Sb., splatná
+  //     do 8. dne měsíce NÁSLEDUJÍCÍHO,
+  //   přiznání k dani z příjmů: § 136 odst. 1 a 2 daňového řádu, tedy
+  //     3 měsíce po konci roku, a o měsíc víc při elektronickém podání.
+  //     Počítá se ta delší lhůta, tedy 1. 5.: OSVČ má od 1. 1. 2023
+  //     datovou schránku ze zákona, takže podává elektronicky vždycky,
+  //   přehled OSSZ: § 15 odst. 1 zákona 589/1992 Sb., do jednoho měsíce
+  //     ode dne, ve kterém mělo být podáno přiznání, tedy 1. 6.,
+  //   přehled zdravotní pojišťovně: § 24 odst. 2 zákona 592/1992 Sb.,
+  //     táž lhůta jednoho měsíce, tedy taky 1. 6.,
+  //   přiznání k DPH a kontrolní hlášení: § 101 odst. 1 a § 101c
+  //     zákona 235/2004 Sb., do 25 dnů po skončení zdaňovacího období.
+  //     U fyzické osoby má kontrolní hlášení tutéž lhůtu jako přiznání,
+  //     takže je to jeden řádek, ne dva na týž den.
+  //
+  // POSUN NA PRACOVNÍ DEN SE NEPOČÍTÁ. Padne-li lhůta na víkend nebo
+  // svátek, posouvá ji § 33 odst. 4 daňového řádu na nejbližší pracovní
+  // den. Appka to nedělá, protože by k tomu potřebovala tabulku svátků
+  // včetně pohyblivých Velikonoc; ukazuje proto lhůtu zákonnou, tedy
+  // nikdy pozdější, než jaká doopravdy je. Chyba jde na stranu "radši
+  // o den dřív", což je u pokuty ta správná strana.
+  //
+  // CO TU SCHVÁLNĚ NENÍ: doplatek pojistného po podání přehledu (lhůta
+  // běží od DNE PODÁNÍ, který appka nezná, ne od data v kalendáři),
+  // souhrnné hlášení (jen při obchodu do EU) a silniční daň (jen u
+  // vozidel nad 12 tun). Vymyslet u nich datum by bylo horší než mlčet.
+  // ============================================================
+
+  /** Moje povinnosti na dopředu daný počet dnů, ve výchozím stavu rok.
+      Vrací se seřazené podle dne; co je za horizontem, se nevrací
+      vůbec, protože termínovník na dva roky dopředu nikdo nečte. */
+  function mojeTerminy(dnu) {
+    var d0 = dnes();
+    var kolik = Number(dnu);
+    var doKdy = posun(d0, (isFinite(kolik) && kolik > 0) ? kolik : 365);
+    var n = db.nastaveni;
+    var pausalni = n.danovyRezim === 'pausalni';
+    var platce = !!n.dphPlatce;
+    var ven = [];
+
+    function pridej(kdy, klic, nadpis, pod, castka) {
+      if (kdy < d0 || kdy > doKdy) return;
+      ven.push({
+        den: den(kdy), druh: 'moje', klic: klic,
+        nadpis: nadpis, pod: pod, castka: castka || 0,
+        kam: 'radar', id: klic + '-' + den(kdy)
+      });
+    }
+
+    // Měsíční platby. Třináct měsíců pokryje rok dopředu i tehdy, když
+    // termín tohohle měsíce ještě nebyl.
+    for (var i = 0; i <= 13; i++) {
+      var rok = d0.getFullYear();
+      var mes = d0.getMonth() + i;
+      if (pausalni) {
+        pridej(new Date(rok, mes, 20), 'pausalni-dan',
+               'Flat tax advance',
+               'Due on the 20th of the month it covers.',
+               Number(n.pausalniDan) || 0);
+      } else {
+        // Nula jako den měsíce dalšího je poslední den měsíce tohohle.
+        pridej(new Date(rok, mes + 1, 0), 'soc-zaloha',
+               'Social insurance advance',
+               'Due by the last day of the month it covers.', 0);
+        pridej(new Date(rok, mes + 1, 8), 'zdrav-zaloha',
+               'Health insurance advance',
+               'Due by the 8th of the following month.', 0);
+      }
+      if (platce && n.dphObdobi === 'mesic') {
+        pridej(new Date(rok, mes + 1, 25), 'dph-priznani',
+               'VAT return and control statement',
+               'For ' + MESICE_1[((mes % 12) + 12) % 12] + ', due 25 days after the month ends.', 0);
+      }
+    }
+
+    // Čtvrtletní DPH. Období končí v březnu, červnu, září a prosinci,
+    // lhůta je 25. den měsíce po konci období.
+    if (platce && n.dphObdobi !== 'mesic') {
+      for (var q = 0; q <= 5; q++) {
+        var ctvrt = Math.floor(d0.getMonth() / 3) + q;
+        var konec = new Date(d0.getFullYear(), ctvrt * 3 + 3, 25);
+        pridej(konec, 'dph-priznani', 'VAT return and control statement',
+               'For Q' + ((ctvrt % 4) + 1) + ', due 25 days after the quarter ends.', 0);
+      }
+    }
+
+    // Roční termíny. V paušálním režimu se přiznání ani přehledy
+    // nepodávají, dokud jeho podmínky trvají, takže se ani neukazují.
+    if (!pausalni) {
+      for (var r = 0; r <= 1; r++) {
+        var y = d0.getFullYear() + r;
+        pridej(new Date(y, 4, 1), 'priznani-dan',
+               'Income tax return',
+               'For ' + (y - 1) + ', electronic filing, four months after the year ends.', 0);
+        pridej(new Date(y, 5, 1), 'prehled-ossz',
+               'Social insurance statement',
+               'For ' + (y - 1) + ', one month after the tax return deadline.', 0);
+        pridej(new Date(y, 5, 1), 'prehled-zp',
+               'Health insurance statement',
+               'For ' + (y - 1) + ', one month after the tax return deadline.', 0);
+      }
+    }
+
+    return ven.sort(function (a, b) {
+      return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
     });
   }
 
@@ -4558,17 +5010,24 @@ window.Etalon = window.Etalon || {};
       if (castka <= 0) return null;
       var doklad = (typeof cislo === 'string' && cislo) ? cislo : mistniCislo(d);
       if (!doklad) return null;
+      // Rozpis DPH, vlna 16. Sjednaná cena je bez daně, plátce ji
+      // přičte, neplátce dostane nulovou sazbu a základ rovný částce.
+      // Podklad k faktuře tím poprvé nese základ i sazbu, ne jen sumu.
+      var r = dphRozpis(castka, d.nastaveni.dphPlatce ? dphSazba() : 0);
       d.platby.push({
         id: novaId('p'),
         zakazka: z.id,
         cislo: doklad,
-        castka: castka,
+        castka: r.celkem,
+        zaklad: r.zaklad,
+        sazba: r.sazba,
+        dph: r.dph,
         druh: z.zaloha > 0 ? 'doplatek' : 'záloha',
         vystaveno: den(dnes()),
         splatnost: den(posun(dnes(), 14)),
         zaplaceno: null
       });
-      return castka;
+      return r.celkem;
     });
   }
 
@@ -4598,12 +5057,18 @@ window.Etalon = window.Etalon || {};
     return zmen(function (d) {
       var doklad = (typeof cislo === 'string' && cislo) ? cislo : mistniCislo(d);
       if (!doklad) return null;
+      // Rozpis DPH jako u fakturuj(): zadaná částka je základ, daň se
+      // přičte jedině plátci.
+      var r = dphRozpis(castka, d.nastaveni.dphPlatce ? dphSazba() : 0);
       var z = {
         id: novaId('p'),
         zakazka: null,
         klient: (pole.klient || null),
         cislo: doklad,
-        castka: castka,
+        castka: r.celkem,
+        zaklad: r.zaklad,
+        sazba: r.sazba,
+        dph: r.dph,
         druh: 'doplatek',
         nazev: String(pole.nazev || '').trim(),
         vystaveno: den(dnes()),
@@ -4617,15 +5082,22 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Výdaj z ruky (vlna 6, docs/26-vlna6.md, G2). Náklad nemá zakázku
-      ani klienta, má kategorii a volitelně měsíční opakování. Součet
+  /** Výdaj z ruky (vlna 6, docs/26-vlna6.md, G2). Náklad má kategorii,
+      volitelně měsíční opakování a od vlny 16 volitelnou zakázku. Součet
       drží odtok(), tenhle zápis se jen přidá do db.naklady: provoz je
       měsíční veličina, takže mesicne se počítá jednou, stejně jako
       každý jiný řádek. Id začíná na n, tedy mimo x1 až x5, která maže
-      migrace 8, a mimo prefixy ostatních tabulek. */
+      migrace 8, a mimo prefixy ostatních tabulek.
+
+      ZAKÁZKA JE NEPOVINNÁ a null znamená "režie", ne "neví se". Bez
+      tohohle pole se marže zakázky spočítat nedala vůbec: dvě zakázky
+      za stejnou cenu mají docela jinou marži, jakmile se v jedné platí
+      subdodávka nebo tokeny. Id neexistující zakázky se odmítne a uloží
+      se null, aby v datech nevznikl odkaz nikam. */
   function novyNaklad(pole) {
     var castka = Math.round(Number(pole && pole.castka));
     if (!isFinite(castka) || castka <= 0) return null;
+    var kZakazce = (pole.zakazka && zakazka(pole.zakazka)) ? pole.zakazka : null;
     var z = {
       id: 'n' + Date.now().toString(36),
       datum: (pole.datum && /^\d{4}-\d{2}-\d{2}$/.test(pole.datum))
@@ -4633,10 +5105,43 @@ window.Etalon = window.Etalon || {};
       castka: castka,
       popis: String(pole.popis || '').trim(),
       druh: String(pole.druh || '').trim(),
+      zakazka: kZakazce,
       mesicne: !!pole.mesicne
     };
     zmen(function (d) { d.naklady.unshift(z); });
     return z.id;
+  }
+
+  /** Náklady jedné zakázky. Prázdné pole u zakázky, ke které se nic
+      nepsalo, je odpověď, ne chyba. */
+  function nakladyZakazky(id) {
+    if (!id) return [];
+    return db.naklady.filter(function (n) { return n && n.zakazka === id; });
+  }
+
+  /** Zisk zakázky, tedy sjednaná cena minus přímé náklady na ni.
+
+      CENA JE SJEDNANÁ, NE VYSTAVENÁ, a je to vědomé: marže se rozhoduje
+      při nacenění, ne při fakturaci, a rozdělaná zakázka má marži taky.
+      Cena je bez DPH (dph je průběžná položka, ne příjem), takže se
+      s náklady sčítá ve stejné veličině.
+
+      marze je podíl, ne procenta, a u zakázky za nulu je null: dělení
+      nulou by vyrobilo Infinity a to by se někde vypsalo jako číslo. */
+  function ziskZakazky(id) {
+    var z = zakazka(id);
+    if (!z) return null;
+    var polozky = nakladyZakazky(id);
+    var naklady = polozky.reduce(function (a, n) { return a + (Number(n.castka) || 0); }, 0);
+    var cena = Number(z.cena) || 0;
+    return {
+      id: z.id,
+      cena: cena,
+      naklady: naklady,
+      zisk: cena - naklady,
+      marze: cena > 0 ? (cena - naklady) / cena : null,
+      polozky: polozky
+    };
   }
 
   /** Smazání výdaje. Nevratné, proto za ním stojí potvrzení dialogem;
@@ -4830,12 +5335,25 @@ window.Etalon = window.Etalon || {};
     kFakturaci: kFakturaci, vystaveno: vystaveno,
     penize: penize, obratRok: obratRok, rok: rok,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
+    // DPH, vlna 16. Sazba a rozpis patří k faktuře, odvod a dopad
+    // k runway. Cashflow si dopad počítalo samo a rozcházelo se
+    // s Runwayí; odtud jde jedno číslo pro obě obrazovky.
+    DPH_SAZBY: DPH_SAZBY, dphSazba: dphSazba, dphRozpis: dphRozpis,
+    dphOdvod: dphOdvod, dphDopad: dphDopad,
+    // Měsíční díly, ze kterých je odtok složený. Ven jdou proto, aby
+    // Cashflow a Operations nesčítaly totéž podruhé vlastním vzorcem.
+    smlouvyMesicne: smlouvyMesicne, predplatneMesicne: predplatneMesicne,
     // Scénáře. Stejná simulace jako Runway, jen nad upravenou pipeline,
     // a nic se neukládá.
     scenar: scenar,
     konverze: konverze, dobaDoZaplaceni: dobaDoZaplaceni, ocekavanaPlatba: ocekavanaPlatba,
     prvniVolnyTyden: prvniVolnyTyden, pausalniPrijem: pausalniPrijem,
-    peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, hori: hori, dnesek: dnesek,
+    peceBezPausalu: peceBezPausalu, terminovnik: terminovnik,
+    // Moje termíny stojí vedle terminovnik(), ne v něm: jedno jsou
+    // povinnosti, které se prodávají klientům, druhé ty, u kterých
+    // přijde pokuta mně.
+    mojeTerminy: mojeTerminy,
+    hori: hori, dnesek: dnesek,
     nezarazene: nezarazene, hledej: hledej,
     // Kalendář. Jeden pohled na čtyři zdroje, viz oddíl výš.
     udalosti: udalosti, udalostiVse: udalostiVse,
@@ -4869,6 +5387,9 @@ window.Etalon = window.Etalon || {};
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, rucnaFaktura: rucnaFaktura,
     zaplat: zaplat, novyNaklad: novyNaklad, smazNaklad: smazNaklad,
+    // Marže zakázky. Cena minus přímé náklady, tedy to, co se z appky
+    // do vlny 16 spočítat nedalo, protože náklad neměl zakázku.
+    nakladyZakazky: nakladyZakazky, ziskZakazky: ziskZakazky,
     smazPlatby: smazPlatby,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
@@ -4896,7 +5417,8 @@ window.Etalon = window.Etalon || {};
     // Fronta změn pro databázi. Čte a uklízí ji jedině preview/sklad.js,
     // obrazovky se jí nedotýkají. Kdyby sklad v sestavení nebyl, fronta
     // se nezaloží vůbec, protože ji plní jen přihlášenému.
-    KOLEKCE_NAHORU: KOLEKCE_NAHORU, FIREMNI: FIREMNI,
+    KOLEKCE_NAHORU: KOLEKCE_NAHORU, SLOUPCE_NAHORU: SLOUPCE_NAHORU,
+    FIREMNI: FIREMNI,
     prihlasen: prihlasen, fronta: fronta, frontaUber: frontaUber,
     stinZnovu: stinZnovu, skladStav: skladStav, skladZapis: skladZapis
   };

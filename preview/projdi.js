@@ -213,15 +213,25 @@ function vyrobData(vstup) {
 
     // Klienti. Jméno je zástupné a má být na první pohled zástupné:
     // podle "Klient A" nikdo nikdy nepozná firmu, která neexistuje.
+    //
+    // Pole sla, hodnoceni a gdpr přidala migrace 13 a zkušební data je
+    // musí nést sama: nasazují se s verzí 13, takže je migrace nedoplní.
+    // Kreslí je bok obrazovky klient-plus a každý klient stojí na jiném
+    // stavu: k1 má SLA, plné hodnocení a souhlas, k2 nemá souhlas
+    // a hodnocení je uprostřed, k3 je nehodnocený (nula znamená
+    // nehodnoceno, ne nejhorší).
     var klienti = [
       { id: 'k1', jmeno: 'Klient A', ico: '00000001', kontakt: 'a@priklad.test',
         odkud: 'zkouška', mesto: 'Město A', prvni: dne(-260),
+        sla: 'Odpověď do 24 hodin', hodnoceni: 5, gdpr: true,
         poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' },
       { id: 'k2', jmeno: 'Klient B', ico: '00000002', kontakt: 'b@priklad.test',
         odkud: 'zkouška', mesto: 'Město B', prvni: dne(-120),
+        sla: 'Odpověď do 3 pracovních dnů', hodnoceni: 3, gdpr: false,
         poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' },
       { id: 'k3', jmeno: 'Klient C', ico: '00000003', kontakt: 'c@priklad.test',
         odkud: 'zkouška', mesto: 'Město C', prvni: dne(-30),
+        sla: '', hodnoceni: 0, gdpr: false,
         poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' }
     ];
 
@@ -234,6 +244,7 @@ function vyrobData(vstup) {
       // předání ještě nedošla, takže z ní není co fakturovat.
       { id: 'z001', cislo: '001', klient: 'k1', nazev: 'Zakázka 001', typ: 'Web',
         faze: 4, cena: 60000, zaloha: 30000, termin: dne(14),
+        zdroj: 'referral', doporucitel: 'Doporučitel A', provize: 10, vyhra: '',
         odhad: 40, dalsiKrok: 'Zkušební zakázka ve stavbě.', odkazy: [],
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-90) }, { faze: 1, kdy: dne(-84) },
@@ -249,6 +260,7 @@ function vyrobData(vstup) {
       // fáze došla, by bylo pořadí naruby.
       { id: 'z002', cislo: '002', klient: 'k2', nazev: 'Zakázka 002', typ: 'Agent',
         faze: 2, cena: 48000, zaloha: 0, termin: dne(45),
+        zdroj: 'web', doporucitel: '', provize: 0, vyhra: '',
         odhad: 30, dalsiKrok: 'Zkušební zakázka v nabídce.', odkazy: [],
         checklist: 'agent', kdo: 'max',
         historie: [{ faze: 0, kdy: dne(-45) }, { faze: 1, kdy: dne(-35) },
@@ -262,6 +274,7 @@ function vyrobData(vstup) {
       // před třemi dny, takže na ni nesedne R5 (práh je čtrnáct dní).
       { id: 'z003', cislo: '003', klient: 'k3', nazev: 'Zakázka 003', typ: 'Web',
         faze: 5, cena: 12000, zaloha: 0, termin: dne(-3),
+        zdroj: 'portal', doporucitel: 'Doporučitel A', provize: 5, vyhra: 'cena',
         odhad: 10, dalsiKrok: 'Vystavit podklad, práce je předaná.', odkazy: [],
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-24) }, { faze: 4, kdy: dne(-12) },
@@ -270,6 +283,7 @@ function vyrobData(vstup) {
       // s pausalniPrijem(). Vyfakturovaná do koruny, aby mlčelo R5.
       { id: 'z004', cislo: '004', klient: 'k1', nazev: 'Zakázka 004', typ: 'Web',
         faze: 7, cena: 30000, zaloha: 15000, termin: dne(-200),
+        zdroj: 'referral', doporucitel: 'Doporučitel B', provize: 5, vyhra: 'rychlost',
         odhad: 20, dalsiKrok: 'Čtvrtletní kontrola.', odkazy: [], pausal: 0,
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-260) }, { faze: 4, kdy: dne(-230) },
@@ -279,6 +293,7 @@ function vyrobData(vstup) {
       // zakázka, kterou appka nemá z čeho ocenit a cenu doplní člověk.
       { id: 'z005', cislo: '005', klient: 'k2', nazev: 'Zakázka 005', typ: 'Audit',
         faze: 0, cena: 0, zaloha: 0, termin: '', odhad: 0,
+        zdroj: '', doporucitel: '', provize: 0, vyhra: '',
         dalsiKrok: 'Kvalifikovat, nebo odmítnout.', odkazy: [],
         checklist: 'audit', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-6) }] }
@@ -296,6 +311,7 @@ function vyrobData(vstup) {
       zakazky.push({
         id: h.id, cislo: h.cislo, klient: h.klient, nazev: 'Zakázka ' + h.cislo,
         typ: h.typ, faze: 6, cena: h.cena,
+        zdroj: 'web', doporucitel: '', provize: 0, vyhra: '',
         zaloha: Math.round(h.cena / 2), termin: dne(h.kdy), odhad: 20,
         dalsiKrok: '', odkazy: [], checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(h.kdy - 40) }, { faze: 4, kdy: dne(h.kdy - 20) },
@@ -311,20 +327,24 @@ function vyrobData(vstup) {
     // zakázky vyfakturované do koruny, aby mlčelo R5.
     var platby = [
       { id: 'p1', zakazka: 'z001', cislo: faktura(-56), castka: 30000, druh: 'záloha',
-        vystaveno: dne(-56), splatnost: dne(-42), zaplaceno: dne(-48) },
+        vystaveno: dne(-56), splatnost: dne(-42), zaplaceno: dne(-48),
+        upominka: 0, dph: 0 },
       { id: 'p2', zakazka: 'z004', cislo: faktura(-230), castka: 15000, druh: 'záloha',
-        vystaveno: dne(-230), splatnost: dne(-216), zaplaceno: dne(-220) },
+        vystaveno: dne(-230), splatnost: dne(-216), zaplaceno: dne(-220),
+        upominka: 0, dph: 0 },
       { id: 'p3', zakazka: 'z004', cislo: faktura(-205), castka: 10000, druh: 'doplatek',
-        vystaveno: dne(-205), splatnost: dne(-191), zaplaceno: dne(-196) },
+        vystaveno: dne(-205), splatnost: dne(-191), zaplaceno: dne(-196),
+        upominka: 0, dph: 0 },
       // Čerstvá platba, aby Kasa za tenhle měsíc nebyla na nule.
       { id: 'p4', zakazka: 'z004', cislo: faktura(-12), castka: 5000, druh: 'doplatek',
-        vystaveno: dne(-12), splatnost: dne(2), zaplaceno: dne(-5) }
+        vystaveno: dne(-12), splatnost: dne(2), zaplaceno: dne(-5),
+        upominka: 0, dph: 0 }
     ];
     hotove.forEach(function (h, n) {
       platby.push({
         id: 'ph' + n, zakazka: h.id, cislo: faktura(h.kdy), castka: h.cena,
         druh: 'doplatek', vystaveno: dne(h.kdy), splatnost: dne(h.kdy + 14),
-        zaplaceno: dne(h.kdy + 8)
+        zaplaceno: dne(h.kdy + 8), upominka: 0, dph: 0
       });
     });
 
@@ -332,16 +352,41 @@ function vyrobData(vstup) {
     // schválně: je to jediný nález, který se na zkušebních datech
     // rozsvítí, tedy R6, a bez něj by úkon kolem Auditu neměl co projít.
     // Práh R6 je jedenadvacet dní, tedy přísnější než obecných čtrnáct.
+    // Tři mladší nabídky přibyly s BUSINESS vlnou 13 a jsou tu kvůli
+    // obrazovkám Pipeline a Driver overview. Fronta follow upu má tři
+    // koše (7, 14 a 30 dní ticha) a bez tří ležících nabídek by dva
+    // z nich byly na nule, takže by se nepoznalo, že se plní.
+    //
+    // Cena n5 a n6 je pod prahem kusové částky (PRAH.kusovaCastka je
+    // 10000 v data.js), a je to schválně: R6 by na ně jinak sedl a nález
+    // na Runwayi by přestal být jediný, o který se úkon Auditu opírá.
+    // n4 je jediná prohraná nabídka a nese důvod, protože bez důvodu
+    // by oddíl Win and loss neměl co vypsat.
     var nabidky = [
       { id: 'n1', klient: 'k2', zakazka: 'z002', cena: 48000, stav: 'odeslaná',
         odeslano: dne(-25), odpoved: null, duvod: '', kdo: 'max',
+        sablona: 'agent', followup: dne(3),
         polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 48000 }] },
       { id: 'n2', klient: 'k3', zakazka: null, cena: 20000, stav: 'rozepsaná',
         odeslano: '', odpoved: null, duvod: '', kdo: 'david',
+        sablona: 'audit', followup: '',
         polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 20000 }] },
       { id: 'n3', klient: 'k1', zakazka: 'z001', cena: 60000, stav: 'přijatá',
         odeslano: dne(-70), odpoved: dne(-60), duvod: '', kdo: 'david',
-        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 60000 }] }
+        sablona: 'web', followup: '',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 60000 }] },
+      { id: 'n4', klient: 'k3', zakazka: null, cena: 15000, stav: 'odmítnutá',
+        odeslano: dne(-48), odpoved: dne(-40), duvod: 'Zkušební důvod prohry',
+        kdo: 'david', sablona: 'audit', followup: '',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 15000 }] },
+      { id: 'n5', klient: 'k1', zakazka: null, cena: 8000, stav: 'odeslaná',
+        odeslano: dne(-9), odpoved: null, duvod: '', kdo: 'david',
+        sablona: 'web', followup: '',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 8000 }] },
+      { id: 'n6', klient: 'k3', zakazka: null, cena: 9000, stav: 'odeslaná',
+        odeslano: dne(-35), odpoved: null, duvod: '', kdo: 'david',
+        sablona: 'audit', followup: '',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 9000 }] }
     ];
 
     var zapisy = [
@@ -409,9 +454,166 @@ function vyrobData(vstup) {
 
     // Kulaté a zástupné. Odtok tady být musí, protože bez něj runway
     // nikdy nedojde a tři úkony kolem Runway by neměly co porovnat.
+    // Příznak mesicne přidala migrace 13 a čte ho cfOpakujici()
+    // v 20-penize.js: bez něj by Cashflow tvrdil, že se opakuje nula,
+    // i když odtok počítá se sedmi tisíci. Na odtok() to nesahá, ten
+    // sčítá castka bez ohledu na příznak.
     var naklady = [
-      { id: 'x1', nazev: 'Náklad A', castka: 5000, perioda: 'měsíc' },
-      { id: 'x2', nazev: 'Náklad B', castka: 2000, perioda: 'měsíc' }
+      { id: 'x1', nazev: 'Náklad A', castka: 5000, perioda: 'měsíc',
+        mesicne: true, dalsi: dne(11), predplatne: false },
+      { id: 'x2', nazev: 'Náklad B', castka: 2000, perioda: 'měsíc',
+        mesicne: true, dalsi: dne(25), predplatne: false }
+    ];
+
+    // ==========================================================
+    // BUSINESS VLNA 13, SEDM NOVÝCH KOLEKCÍ
+    //
+    // Do 3. září tady nebyly a brána to hlásila jednou větou: "zkušebním
+    // datům chybí v databázi: cesty, kontakty, majetek, objednavky,
+    // predplatne, smlouvy, ukoly". Šest obrazovek, které nad nimi stojí
+    // (44-cashflow az 49-ridic), tak nikdy neběželo nad daty a kreslilo
+    // se jen v galerii, kde jsou hodnoty natvrdo ve fragmentu.
+    //
+    // Pravidlo je u každé kolekce stejné: tolik záznamů, aby měl každý
+    // stav, který obrazovka rozlišuje, aspoň jednoho zástupce. Jméno je
+    // zástupné ("Dodavatel A", "Osoba A1") ze stejného důvodu jako
+    // "Klient A" výš, datum je relativní přes dne(), aby data nezestárla,
+    // a nic není náhodné, aby průchod dopadl dvakrát stejně.
+    // ==========================================================
+
+    // Kontaktní osoby. Kreslí je slot kpOsoby na obrazovce klient-plus
+    // (O.kontakty v 40-obchod.js), a to VŽDYCKY jen osoby jednoho
+    // klienta, kterého drží argument pohledu. Proto musí být rozsazené:
+    // k1 má dvě osoby (seznam se dvěma rolemi), k2 jednu s telefonem
+    // místo mailu (renderer píše mail NEBO telefon) a k3 nemá žádnou,
+    // takže se na něm dá zkusit prázdný stav "No contact persons".
+    var kontakty = [
+      { id: 'o1', klient: 'k1', jmeno: 'Osoba A1', role: 'Rozhoduje',
+        mail: 'a1@priklad.test', tel: '+420 000 000 001' },
+      { id: 'o2', klient: 'k1', jmeno: 'Osoba A2', role: 'Účtuje',
+        mail: 'a2@priklad.test', tel: '' },
+      { id: 'o3', klient: 'k2', jmeno: 'Osoba B1', role: 'Provoz',
+        mail: '', tel: '+420 000 000 002' }
+    ];
+
+    // Majetek s odpisem. Bok obrazovky provoz sčítá pořizovací cenu
+    // a zůstatek a pod tím vypisuje kusy (O.majetek v 98-bydleni.js).
+    // Odpis se počítá z měsíců od pořízení, tak jsou tu tři stavy:
+    // j1 je rozepsaný (třináct měsíců ze třiceti šesti), j2 je odepsaný
+    // do nuly (třicet šest měsíců při dvouletém odpisu, mjOdpis strop
+    // hlídá přes Math.min), j3 je čerstvý a odepsaného nemá skoro nic.
+    // Bez odepsaného kusu by se nikdy nezkusilo, že zůstatek neklesne
+    // pod nulu.
+    var majetek = [
+      { id: 'j1', nazev: 'Majetek A', cena: 60000, porizeno: dne(-400), let: 3 },
+      { id: 'j2', nazev: 'Majetek B', cena: 36000, porizeno: dne(-1100), let: 2 },
+      { id: 'j3', nazev: 'Majetek C', cena: 12000, porizeno: dne(-10), let: 5 }
+    ];
+
+    // Registr smluv. Obrazovka provoz kreslí dva seznamy nad touž
+    // kolekcí: co končí do třiceti dnů (smKonci) a celý registr
+    // (smSeznam), k tomu měsíční podíl ze všech ročních cen. Proto
+    // m1 končí za dvanáct dní a jako jediná stojí v horním seznamu,
+    // m2 a m4 končí až za půl roku a dál a m3 nemá konec vůbec (řadí se
+    // na konec, protože smSeznam bere prázdný konec jako '9999').
+    //
+    // Druh je druh záznamu, ne filtr: všechny tři, které modul zná,
+    // tady musí být, jinak by se nikdy nevykreslila pojistka ani revize.
+    // m1 zároveň krmí centrum alertů na obrazovce ridic a připomínku
+    // v kalendáři (kpSmlouvyUdalosti v 65-kalendar.js).
+    var smlouvy = [
+      { id: 'm1', druh: 'contract', dodavatel: 'Dodavatel A', nazev: 'Smlouva A',
+        cena: 120000, zacatek: dne(-330), konec: dne(12), vypoved: 90,
+        poznamka: 'Zástupná smlouva, vyrobená průchodem.' },
+      { id: 'm2', druh: 'insurance', dodavatel: 'Dodavatel B', nazev: 'Pojistka B',
+        cena: 12000, zacatek: dne(-200), konec: dne(180), vypoved: 30,
+        poznamka: '' },
+      { id: 'm3', druh: 'inspection', dodavatel: 'Dodavatel C', nazev: 'Revize C',
+        cena: 3600, zacatek: dne(-60), konec: '', vypoved: 0,
+        poznamka: 'Bez data konce, opakuje se na vyžádání.' },
+      { id: 'm4', druh: 'contract', dodavatel: 'Dodavatel D', nazev: 'Smlouva D',
+        cena: 9600, zacatek: dne(-90), konec: dne(400), vypoved: 30,
+        poznamka: '' }
+    ];
+
+    // Úkoly. Seznam řadí podle priority a pak podle termínu a ukDnes()
+    // bere prioritu 1 nebo termín, který už nastal (70-terminy.js), takže
+    // tady musí stát obojí: u1 je po termínu, u2 je na dnešek, u3 je před
+    // termínem, u4 je bez termínu (rozdělaný stav, který obrazovka
+    // provoz kreslí zvlášť) a u5 je hotový, tedy ten, který se v seznamu
+    // objevit NESMÍ. Číslo "Tasks today" na obrazovce ridic je počet
+    // z u1 a u2.
+    var ukoly = [
+      { id: 'u1', text: 'Zkušební úkol po termínu', priorita: 2,
+        deadline: dne(-2), hotovo: false, kdo: 'david' },
+      { id: 'u2', text: 'Zkušební úkol na dnešek', priorita: 1,
+        deadline: dne(0), hotovo: false, kdo: 'david' },
+      { id: 'u3', text: 'Zkušební úkol na příští týden', priorita: 2,
+        deadline: dne(7), hotovo: false, kdo: 'david' },
+      { id: 'u4', text: 'Zkušební úkol bez termínu', priorita: 3,
+        deadline: '', hotovo: false, kdo: 'david' },
+      { id: 'u5', text: 'Zkušební úkol hotový', priorita: 2,
+        deadline: dne(-10), hotovo: true, kdo: 'david' }
+    ];
+
+    // Kilometrovník. csMesic() sčítá jenom jízdy z TOHOTO měsíce, takže
+    // se dva záznamy datují prvním dnem měsíce a dneškem, ne přes dne()
+    // se záporným číslem: dne(-2) padne třeba na minulý měsíc a součet
+    // "Km this month" by pak byl podle toho, kolikátého se brána pustí.
+    // Obojí je pořád odvozené od d0, takže data nezestárnou.
+    //
+    // e3 má sazbu nula a je to schválně: taková jízda z kilometrovníku
+    // nezmizí, ale do nákladu se nepočítá. Zbylé čtyři jsou starší,
+    // aby měl seznam co odrolovat a aby se poznalo, že se řadí od
+    // nejnovější.
+    var prvniVMesici = den(new Date(d0.getFullYear(), d0.getMonth(), 1));
+    var cesty = [
+      { id: 'e1', datum: dne(0), odkud: 'Město A', kam: 'Město B', km: 210,
+        ucel: 'Zkušební jednání', sazba: 12 },
+      { id: 'e2', datum: dne(0), odkud: 'Město B', kam: 'Město A', km: 210,
+        ucel: 'Zkušební jednání, zpátky', sazba: 12 },
+      { id: 'e3', datum: prvniVMesici, odkud: 'Město A', kam: 'Město C', km: 24,
+        ucel: 'Zkušební jízda bez sazby', sazba: 0 },
+      { id: 'e4', datum: dne(-40), odkud: 'Město A', kam: 'Město C', km: 24,
+        ucel: 'Zkušební jízda', sazba: 12 },
+      { id: 'e5', datum: dne(-44), odkud: 'Město C', kam: 'Město A', km: 24,
+        ucel: 'Zkušební jízda', sazba: 12 },
+      { id: 'e6', datum: dne(-52), odkud: 'Město A', kam: 'Město B', km: 210,
+        ucel: 'Zkušební jednání', sazba: 11 },
+      { id: 'e7', datum: dne(-70), odkud: 'Město A', kam: 'Město A', km: 6,
+        ucel: 'Zkušební pochůzka', sazba: 11 }
+    ];
+
+    // Předplatné. Seznam na Cashflow řadí podle data další platby
+    // a položku bez data klade na konec, protože datum chybí, ne dluh.
+    // Proto f3 leží v minulosti (platba propadla), f1 a f2 v budoucnu
+    // a f4 datum nemá. Součet 1800 Kč jde do "Recurring costs" vedle
+    // měsíčních nákladů, tedy do cfOpakujici().
+    var predplatne = [
+      { id: 'f1', nazev: 'Předplatné A', castka: 450, dalsi: dne(7),
+        poznamka: 'Zástupné předplatné, vyrobené průchodem.' },
+      { id: 'f2', nazev: 'Předplatné B', castka: 300, dalsi: dne(21),
+        poznamka: '' },
+      { id: 'f3', nazev: 'Předplatné C', castka: 800, dalsi: dne(-3),
+        poznamka: 'Datum další platby už je za námi.' },
+      { id: 'f4', nazev: 'Předplatné D', castka: 250, dalsi: '',
+        poznamka: 'Bez data další platby.' }
+    ];
+
+    // Vydané objednávky. Bok obrazovky dokumenty je řadí sestupně podle
+    // čísla, takže musí mít číslo z řady, ne pořadí v poli. Číslo se
+    // skládá stejně jako v dkDalsiCislo() (99-provoz.js): predpona OBJ,
+    // rok a pořadí na tři místa. Stav open i closed, aby se poznalo,
+    // že se seznam nefiltruje: obrazovka ukazuje celou řadu.
+    var rok = d0.getFullYear();
+    var objednavky = [
+      { id: 'b1', cislo: 'OBJ ' + rok + '/001', dodavatel: 'Dodavatel A',
+        castka: 4200, datum: dne(-20), stav: 'closed',
+        poznamka: 'Zástupná objednávka, vyrobená průchodem.' },
+      { id: 'b2', cislo: 'OBJ ' + rok + '/002', dodavatel: 'Dodavatel B',
+        castka: 2800, datum: dne(-8), stav: 'open', poznamka: '' },
+      { id: 'b3', cislo: 'OBJ ' + rok + '/003', dodavatel: 'Dodavatel C',
+        castka: 1500, datum: dne(-2), stav: 'open', poznamka: '' }
     ];
 
     // Tvar musí sedět s osivo() z data.js, klíč po klíči, i v nastavení.
@@ -502,7 +704,14 @@ function vyrobData(vstup) {
       rozhodnuti: rozhodnuti,
       checklisty: checklisty,
       cenik: cenik,
-      naklady: naklady
+      naklady: naklady,
+      kontakty: kontakty,
+      majetek: majetek,
+      smlouvy: smlouvy,
+      ukoly: ukoly,
+      cesty: cesty,
+      predplatne: predplatne,
+      objednavky: objednavky
     };
   }
 }
@@ -2520,6 +2729,185 @@ async function prazdnaAppka(b) {
       if (document.querySelector('.plocha.on')) return 'plocha ' + jmeno + ' se nezavřela';
       zprava.push(jmeno + ' ' + kus);
     }
+    return zprava.join(', ');
+  });
+
+  /* ŠEST OBRAZOVEK BUSINESS VLNY 13 NAD DATY, a je to jediná zkouška,
+     která na ně sahá. Do POHLEDY nahoře nepatří: ten seznam drží obchůzku
+     s fotkami a měřením elevace, kdežto tohle je otázka po obsahu.
+
+     Proč to vzniklo. Migrace 13 přidala sedm kolekcí a šest obrazovek nad
+     nimi (44-cashflow az 49-ridic), ale vyrobData() o nich nevěděla, takže
+     brána hlásila jednou větou "zkušebním datům chybí v databázi" a víc
+     nic: obrazovky se kreslily jedině v galerii, kde jsou hodnoty natvrdo
+     ve fragmentu, a nad daty neběžely ANI JEDNOU. Prázdná appka je
+     nezkouší taky, tam je prázdný stav správná odpověď.
+
+     Zkouší se proto to, co se na prázdnu ani v galerii poznat nedá:
+     že slot dostal číslo spočtené z db, a že seznam nad neprázdnou
+     kolekcí nespadl do prázdného stavu. Prázdný stav je správně, dokud
+     kolekce prázdná je; nad sedmi jízdami je to vada.
+
+     klient-plus dostává argument, stejně jako zakázka a klient v obchůzce
+     výš: renderer kreslí osoby JEDNOHO klienta a bez argumentu by seznam
+     zůstal prázdný právem, tedy by se nezkusilo nic. */
+  await zkus('šest obrazovek BUSINESS vlny kreslí nad daty', async () => {
+    const D = window.Etalon.data;
+    const A = window.Etalon.app;
+    const pockej = () => new Promise(r => setTimeout(r, 300));
+    const zprava = [];
+
+    // Řádky seznamu, a prázdný stav se za řádek nepočítá: právě jeho
+    // přítomnost nad neprázdnou kolekcí je ten hledaný nález.
+    const radku = (el, klic) => {
+      const host = el.querySelector('[data-p="' + klic + '"]');
+      if (!host) throw new Error('slot ' + klic + ' na obrazovce chybí');
+      if (host.querySelector('.prazdno')) return 0;
+      return host.querySelectorAll('.row, .item').length;
+    };
+    const text = (el, klic) => {
+      const x = el.querySelector('[data-p="' + klic + '"]');
+      if (!x) throw new Error('slot ' + klic + ' na obrazovce chybí');
+      return x.textContent.replace(/\s+/g, ' ').trim();
+    };
+
+    async function na(pohled, arg) {
+      A.jdi(pohled, arg || null);
+      await pockej();
+      const view = document.querySelector('.view[data-view="' + pohled + '"]');
+      if (!view || !view.classList.contains('on')) {
+        throw new Error('pohled ' + pohled + ' se neotevřel');
+      }
+      if (view.classList.contains('rozbite')) {
+        throw new Error('pohled ' + pohled + ' se rozbil při kreslení');
+      }
+      return view;
+    }
+
+    // CASHFLOW. Tři čísla nahoře jsou opakující se peníze, pod nimi
+    // předplatné seřazené podle další platby a stáří záloh.
+    let el = await na('cashflow');
+    const cf = window.Etalon.cashflow;
+    const o = cf.opakujici();
+    if (text(el, 'cfVydaje') !== D.cislo(o.vydaje) + ' Kc') {
+      throw new Error('Cashflow píše výdaje ' + text(el, 'cfVydaje') +
+        ', opakujici() počítá ' + D.cislo(o.vydaje));
+    }
+    if (radku(el, 'cfPredplatne') !== cf.predplatne().length) {
+      throw new Error('Cashflow kreslí ' + radku(el, 'cfPredplatne') +
+        ' předplatných, v databázi jich je ' + cf.predplatne().length);
+    }
+    if (text(el, 'cfStare') !== String(cf.zalohy().stare.length)) {
+      throw new Error('Cashflow píše starých záloh ' + text(el, 'cfStare'));
+    }
+    zprava.push('Cashflow ' + radku(el, 'cfPredplatne') + ' předplatných');
+
+    // PIPELINE. Kanban po fázích, fronta follow upu ve třech koších
+    // a oddíl výher a proher. Všechny tři koše musí být neprázdné,
+    // jinak se nepozná, že se plní podle stáří nabídky.
+    el = await na('pipeline');
+    const C = window.Etalon.crm;
+    if (!radku(el, 'crmKanban')) throw new Error('Pipeline má prázdný kanban');
+    const f = C.followup();
+    const kose = [['crmSedm', f.sedm], ['crmCtrnact', f.ctrnact], ['crmTricet', f.tricet]];
+    kose.forEach(([klic, kos]) => {
+      if (text(el, klic) !== String(kos.length)) {
+        throw new Error('koš ' + klic + ' píše ' + text(el, klic) +
+          ', followup() má ' + kos.length);
+      }
+      if (!kos.length) throw new Error('koš ' + klic + ' je prázdný, fronta se nezkouší');
+    });
+    if (!radku(el, 'crmDuvody')) throw new Error('Pipeline nemá jediný důvod prohry');
+    if (!radku(el, 'crmProvize')) throw new Error('Pipeline nemá jedinou provizi');
+    zprava.push('Pipeline koše ' + kose.map(([, k]) => k.length).join('/'));
+
+    // KLIENT PLUS. Osoby, SLA a historie jednoho klienta. Bere se ten,
+    // který osoby má: bez argumentu by prázdno bylo správně a nezkusilo
+    // by se nic.
+    const KP = window.Etalon.klientiPlus;
+    const sOsobami = D.db.klienti.filter(k => KP.kontakty(k.id).length)[0];
+    if (!sOsobami) throw new Error('žádný zkušební klient nemá kontaktní osobu');
+    el = await na('klient-plus', sOsobami.id);
+    if (radku(el, 'kpOsoby') !== KP.kontakty(sOsobami.id).length) {
+      throw new Error('klient-plus kreslí ' + radku(el, 'kpOsoby') + ' osob, klient jich má ' +
+        KP.kontakty(sOsobami.id).length);
+    }
+    if (text(el, 'kpSla') !== sOsobami.sla) {
+      throw new Error('klient-plus píše SLA ' + text(el, 'kpSla'));
+    }
+    if (!radku(el, 'kpHistorie')) throw new Error('klient-plus má prázdnou historii');
+    zprava.push('klient-plus ' + radku(el, 'kpOsoby') + ' osoby a ' +
+      radku(el, 'kpHistorie') + ' řádků historie');
+
+    // PROVOZ. Čtyři dílčí renderery na jedné desce: smlouvy, majetek,
+    // úkoly a kilometrovník. Každý má vlastní slot a chybějící blok
+    // nesmí shodit zbytek.
+    el = await na('provoz');
+    const Z = window.Etalon.zazemi;
+    const U = window.Etalon.ukoly;
+    if (text(el, 'smPocet') !== String(Z.smlouvy().length)) {
+      throw new Error('provoz píše smluv ' + text(el, 'smPocet'));
+    }
+    if (!Z.smlouvyKonci().length) throw new Error('žádná zkušební smlouva nekončí do 30 dnů');
+    if (!radku(el, 'smKonci')) throw new Error('provoz nekreslí smlouvu, která končí');
+    if (radku(el, 'mjSeznam') !== Z.majetek().length) {
+      throw new Error('provoz kreslí ' + radku(el, 'mjSeznam') + ' kusů majetku, v databázi ' +
+        Z.majetek().length);
+    }
+    // Odepsaný kus musí mít zůstatek nula a nikdy ne pod nulou.
+    const odepsany = Z.majetek().map(k => Z.odpis(k)).filter(x => x.zustatek === 0);
+    if (!odepsany.length) throw new Error('žádný zkušební majetek není odepsaný do nuly');
+    if (Z.majetek().some(k => Z.odpis(k).zustatek < 0)) {
+      throw new Error('odpis přetáhl zůstatek pod nulu');
+    }
+    if (radku(el, 'ukSeznam') !== U.seznam().length) {
+      throw new Error('provoz kreslí ' + radku(el, 'ukSeznam') + ' úkolů, živých je ' +
+        U.seznam().length);
+    }
+    if (!U.dnes().length) throw new Error('žádný zkušební úkol není na dnes ani po termínu');
+    if (radku(el, 'csSeznam') !== Z.cesty().length) {
+      throw new Error('provoz kreslí ' + radku(el, 'csSeznam') + ' jízd, v databázi ' +
+        Z.cesty().length);
+    }
+    if (!(Z.cestyMesic().km > 0)) throw new Error('kilometrovník má za tenhle měsíc nula km');
+    zprava.push('provoz ' + Z.smlouvy().length + ' smluv, ' + Z.majetek().length +
+      ' majetku, ' + U.seznam().length + ' úkolů, ' + Z.cesty().length + ' jízd');
+
+    // DOKUMENTY. Objednávky s číselnou řadou. Řada se řadí sestupně
+    // podle čísla, ne podle pořadí v poli.
+    el = await na('dokumenty');
+    const obj = window.Etalon.dokumenty.objednavky();
+    if (text(el, 'dkObjPocet') !== String(obj.length)) {
+      throw new Error('dokumenty píšou objednávek ' + text(el, 'dkObjPocet'));
+    }
+    if (radku(el, 'dkObjednavky') !== obj.length) {
+      throw new Error('dokumenty kreslí ' + radku(el, 'dkObjednavky') + ' objednávek');
+    }
+    zprava.push('dokumenty ' + obj.length + ' objednávek');
+
+    // RIDIC. KPI strip a centrum alertů. Alert je odvozený stav, takže
+    // se počet na displeji musí shodovat s tím, co alerty() vrátí.
+    el = await na('ridic');
+    const R = window.Etalon.ridic;
+    const a = R.alerty();
+    if (!a.length) throw new Error('centrum alertů je nad zkušebními daty prázdné');
+    if (radku(el, 'rdAlerty') !== a.length) {
+      throw new Error('ridic kreslí ' + radku(el, 'rdAlerty') + ' alertů, alerty() jich má ' +
+        a.length);
+    }
+    if (text(el, 'rdUkoly') !== String(R.kpi().ukolyDnes)) {
+      throw new Error('ridic píše úkolů na dnes ' + text(el, 'rdUkoly'));
+    }
+    if (text(el, 'rdSmlouvy') !== String(R.kpi().smlouvyKonci)) {
+      throw new Error('ridic píše končících smluv ' + text(el, 'rdSmlouvy'));
+    }
+    if (!/Weekly report/.test(text(el, 'rdReport'))) {
+      throw new Error('týdenní report se nevykreslil');
+    }
+    zprava.push('ridic ' + a.length + ' alertů');
+
+    A.jdi('kasa');
+    await pockej();
     return zprava.join(', ');
   });
 

@@ -28,14 +28,38 @@
    Co se dá psát do značek:
 
      data-motion="vstup"     fade s posunem 12 px nahoru při vstupu
-                             do viewportu, 400 ms, ease-out; sourozenci
-                             se rozjedou po 40 ms
+                             do viewportu, 300 ms, ease-out; sourozenci
+                             se rozjedou po 40 ms, kaskáda se stropuje
      data-motion="zvyraznit"  scale 1 -> 1.02 -> 1 na stisk a najetí
      data-motion="cisla"     count-up čísla v prvku, tabular-nums
+     data-motion="rada"      JEDNA značka na obalu: děti přijedou
+                             po sobě, stagger() z Motionu
+     data-motion="pruzina"   příchod na pružině; rodinu vybírá
+                             data-pruzina (karta, dialog, plachta,
+                             drzeni, prepinac, rucicka)
+     data-motion="prubeh"    průběh čtení: šířka linky je podíl
+                             odrolovaného, scroll() z Motionu
+     data-motion="graf"      kresba se dokreslí, jak se k ní roluje
 
-   Z JavaScriptu se dá volat Etalon.motion.animate / inView / scroll
-   (proxy do knihovny) a ručně vstup / zvyraznit / cisla, všechno
-   bezpečné i bez Motionu.
+   Z JavaScriptu se dá volat Etalon.motion.animate / inView / scroll /
+   spring / stagger (proxy do knihovny) a ručně vstup / zvyraznit /
+   cisla / rada / pruzina / prubeh / graf, všechno bezpečné
+   i bez Motionu.
+
+   DOBY SE DRŽÍ DOKTRÍNY (docs/03-design.md): sedm dob 150, 195, 200,
+   225, 250, 300, 375 ms a strop 0,45 s na celý sled. Do 3. září tady
+   stály tři doby, které v tom výčtu nejsou a přes strop přetékaly:
+   vstup 400 ms s neomezenou kaskádou (deset sourozenců po 40 ms
+   startovalo 360 ms po prvním, tedy 760 ms na celý sled, 1,7 násobek
+   stropu), zvýraznění 400 ms a čísla 800 ms proti 300 ms, za které
+   totéž číslo počítá pohyb.js (spocti(), odometr). Nově vstup 300 ms
+   s kaskádou stropovanou na 120 ms (nejhorší případ 420 ms, tedy
+   --t-drzeni, nejdelší doba v appce), zvýraznění 250 ms, čísla 300 ms.
+   Animuje se jen transform a opacity.
+
+   SCROLL() NENÍ DOBA. Značky prubeh a graf jsou vázané na odrolování,
+   ne na čas: strop 0,45 s se jich netýká ze stejného důvodu, z jakého
+   se netýká --svin a --cteni v app.js. Prst je hodiny.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -84,9 +108,16 @@ window.Etalon = window.Etalon || {};
   // schovala i bez JavaScriptu), kreslí ho vrstva za běhu.
   // ============================================================
 
-  var VSTUP_MS = 400;
+  var VSTUP_MS = 300;
   var VSTUP_POSUN = 12;
   var VSTUP_ROZESTUP = 40;
+  // STROP KASKÁDY. Bez něj startoval desátý sourozenec 360 ms po
+  // prvním a celý sled měřil 760 ms, tedy 1,7 násobek stropu 0,45 s.
+  // Se stropem 120 ms je nejhorší případ 120 + 300 = 420 ms, což je
+  // --t-drzeni, nejdelší doba v appce. Kaskáda se tím nad čtvrtým
+  // sourozencem přestane rozjíždět a zbytek jede spolu; to je pořád
+  // sled, jen kratší.
+  var VSTUP_STROP = 120;
 
   /** Najezd na jeden prvek s daným zpožděním. Bez Motionu a při
       sníženém pohybu jen vyčistí viditelnost: prvek se nesmí
@@ -141,7 +172,7 @@ window.Etalon = window.Etalon || {};
       if (rodic.children[i] === el) break;
       poradi++;
     }
-    return vstup(el, poradi * VSTUP_ROZESTUP);
+    return vstup(el, Math.min(VSTUP_STROP, poradi * VSTUP_ROZESTUP));
   }
 
   /** Nasadí vstup do viewportu: inView s jednorázovým odhlášením.
@@ -167,7 +198,9 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var ZVYRAZNIT_SCALE = 1.02;
-  var ZVYRAZNIT_MS = 400;   // celý dých tam a zpátky
+  // 250 ms je doba z doktríny; 400 ms, které tu stály do 3. září,
+  // v sedmičce dob nejsou.
+  var ZVYRAZNIT_MS = 250;   // celý dých tam a zpátky
 
   /** Jeden dých nad škálováním. Bez Motionu a při sníženém
       pohybu nedělá vůbec nic: prvek zůstane obyčejné tlačítko
@@ -206,7 +239,11 @@ window.Etalon = window.Etalon || {};
   // mítaly řádek.
   // ============================================================
 
-  var CISLA_MS = 800;
+  // 300 ms, protože přesně tolik počítá totéž číslo pohyb.js
+  // (spocti(), odometr). Osm set milisekund, které tu stály do
+  // 3. září, byla dvakrát nejdelší doba appky a dvě různě rychlá
+  // čísla na jedné obrazovce.
+  var CISLA_MS = 300;
 
   // Číslo v textu: česká čárka i tečka, mezera jako oddělovač
   // tisíců. Vzorek musí končit číslicí a ne mezerou: jinak by se
@@ -317,6 +354,310 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // NÁDOBA ROLOVÁNÍ
+  //
+  // Appka neroluje dokumentem. Roluje .stage, .papir, bok a plachta,
+  // a document.scrollingElement (výchozí nádoba Motionu) stojí. Kdo
+  // se na scroll() zeptá bez nádoby, dostane nulu navždycky. Hledá
+  // se proto první předek, který doopravdy má co rolovat: overflow
+  // auto nebo scroll A scrollHeight větší než clientHeight. Když
+  // takový není, vrací se scrollingElement: fragment může běžet
+  // i mimo appku (pult součástek roluje oknem).
+  // ============================================================
+
+  /** Odloží práci o jeden snímek. Bez requestAnimationFrame (starý
+      obal, test bez okna) se udělá hned: pozdě je lepší než nikdy,
+      ale nikdy je horší než hned. */
+  function poSnimku(co) {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(co);
+    else co();
+  }
+
+  function nadoba(el) {
+    var uzel = el && el.parentElement;
+    while (uzel && uzel !== document.body) {
+      var st = null;
+      try { st = getComputedStyle(uzel); } catch (chyba) { st = null; }
+      if (st) {
+        var pretok = st.overflowY + ' ' + st.overflow;
+        if (/(auto|scroll)/.test(pretok) &&
+            uzel.scrollHeight - uzel.clientHeight > 1) return uzel;
+      }
+      uzel = uzel.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  // ============================================================
+  // ŘADA, tedy stagger na jedné značce
+  //
+  // data-motion="rada" na OBALU: děti přijedou po sobě. Značka vstup
+  // umí totéž, ale musí stát u každého dítěte zvlášť, takže seznam
+  // o dvanácti řádcích je dvanáct kusů značky ve fragmentu a modul,
+  // který ten seznam kreslí, by je musel psát do každého řádku.
+  // Tady stačí jedna značka na obalu a děti se najdou samy, ať jich
+  // modul napíše kolik chce.
+  //
+  // Zpoždění počítá stagger() z Motionu (motion.dev/docs/stagger,
+  // Motion 13.1.1: stagger(krok, {startDelay, from, ease})), tedy
+  // funkce, kterou tahle vrstva vystavuje od vlny 15 a nikdo ji
+  // nevolal. Křivka easeOut znamená, že se sled zezadu smršťuje:
+  // první tři kusy jsou od sebe skoro na krok, poslední tři skoro
+  // spolu. Doktrína drží strop 0,45 s na celý sled, proto se krok
+  // dopočítává z počtu dětí, ne naopak: dvanáct dětí dostane krok
+  // 120 / 11 = 10,9 ms, čtyři dostanou plných 40 ms.
+  // ============================================================
+
+  var RADA_MS = 300;
+  var RADA_KROK = 40;
+  var RADA_STROP = 120;   // stejný strop jako vstup, stejný důvod
+
+  /** Řada dětí jednoho obalu. Bez Motionu a při sníženém pohybu jen
+      uklidí případné zbytky po animaci: děti musí být vidět vždycky. */
+  function rada(obal) {
+    if (!obal || !obal.children) return null;
+    var deti = [];
+    for (var i = 0; i < obal.children.length; i++) {
+      if (obal.children[i].nodeType === 1) deti.push(obal.children[i]);
+    }
+    if (!deti.length) return null;
+    var A = M && typeof M.animate === 'function' ? M.animate : null;
+    if (!A || bezPohybu()) {
+      deti.forEach(function (d) {
+        if (d.style) { d.style.opacity = ''; d.style.transform = ''; }
+      });
+      return null;
+    }
+    var krok = deti.length > 1
+      ? Math.min(RADA_KROK, RADA_STROP / (deti.length - 1)) : 0;
+    // stagger() vrací funkci (poradi, pocet) -> zpoždění v sekundách.
+    // Bez Motionu vrací proxy nulu, takže sled prostě jede naráz.
+    var rozvrh = stagger(krok / 1000, { from: 0, ease: 'easeOut' });
+    var posledni = null;
+    deti.forEach(function (d, i) {
+      if (!d.style) return;
+      var zpozdeni = 0;
+      try { zpozdeni = Number(rozvrh(i, deti.length)) || 0; }
+      catch (chyba) { zpozdeni = i * krok / 1000; }
+      d.style.opacity = '0';
+      d.style.transform = 'translateY(' + VSTUP_POSUN + 'px)';
+      var beh = A(d, {
+        opacity: [0, 1],
+        transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)']
+      }, { duration: RADA_MS / 1000, easing: 'ease-out', delay: zpozdeni });
+      if (beh && beh.finished) {
+        beh.finished.then(function () {
+          d.style.opacity = '';
+          d.style.transform = '';
+        })['catch'](function () {});
+      }
+      posledni = beh;
+    });
+    return posledni;
+  }
+
+  /** Řada čeká na viewport ze stejného důvodu jako vstup: seznam pod
+      ohybem, který si odjede naprázdno, je pohyb, který nikdo neviděl. */
+  function radaCekat(obal) {
+    if (!M || typeof M.inView !== 'function') return rada(obal);
+    return M.inView(obal, function () {
+      rada(obal);
+      return function () {};
+    });
+  }
+
+  // ============================================================
+  // PRUŽINA
+  //
+  // data-motion="pruzina": příchod na tlumeném oscilátoru místo na
+  // křivce. data-pruzina vybírá rodinu, výchozí je karta.
+  //
+  // ŽÁDNÁ NOVÁ PRUŽINA. Šest rodin dole je PŘESNĚ tabulka RODINA
+  // z pohyb.css (oddíl PRUŽINY, tuhost k, tlumení c, hmota m) a doby
+  // jsou tytéž --t-pruzina-*, tedy 230 az 400 ms, všechny pod stropem
+  // 0,45 s. Pružina se tím nestává pátým easingem: je to táž fyzika,
+  // kterou appka jede v CSS, jen počítaná za běhu tam, kde CSS na ni
+  // nedosáhne (prvek, který teprve vznikl při překreslení modulu,
+  // nemá žádný počáteční stav, ze kterého by přechod vyšel).
+  //
+  // Motion tu dělá práci, kterou v pohyb.css dělá navzorkovaný
+  // linear(): dostane stiffness, damping a mass a spočítá si dráhu
+  // sám (motion.dev/docs/springs, Motion 13.1.1, type "spring").
+  // ============================================================
+
+  var PRUZINY = {
+    plachta:  { stiffness: 490, damping: 36, mass: 1, ms: 340 },
+    dialog:   { stiffness: 590, damping: 34, mass: 1, ms: 300 },
+    drzeni:   { stiffness: 900, damping: 40, mass: 1, ms: 230 },
+    prepinac: { stiffness: 770, damping: 39, mass: 1, ms: 260 },
+    karta:    { stiffness: 730, damping: 38, mass: 1, ms: 270 },
+    rucicka:  { stiffness: 350, damping: 28, mass: 1, ms: 400 }
+  };
+
+  /** Příchod na pružině. Posun 12 bodů jako u vstupu, aby appka
+      neměla dva různě daleké příchody; liší se jenom dráha. */
+  function pruzina(el, jmeno) {
+    if (!el || !el.style) return null;
+    var rodina = PRUZINY[jmeno] || PRUZINY.karta;
+    var A = M && typeof M.animate === 'function' ? M.animate : null;
+    if (!A || bezPohybu()) {
+      el.style.opacity = '';
+      el.style.transform = '';
+      return null;
+    }
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(' + VSTUP_POSUN + 'px)';
+    // Krytí jede tweenem a ne pružinou: pružina překmitne a krytí
+    // nad jedničkou nic neznamená, jen by na konci bliklo.
+    var kryti = A(el, { opacity: [0, 1] },
+      { duration: rodina.ms / 1000, easing: 'ease-out' });
+    var posun = A(el,
+      { transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)'] },
+      { type: 'spring', stiffness: rodina.stiffness,
+        damping: rodina.damping, mass: rodina.mass });
+    if (posun && posun.finished) {
+      posun.finished.then(function () {
+        el.style.opacity = '';
+        el.style.transform = '';
+      })['catch'](function () {});
+    }
+    return posun || kryti;
+  }
+
+  function pruzinaCekat(el) {
+    var jmeno = el.getAttribute('data-pruzina') || 'karta';
+    if (!M || typeof M.inView !== 'function') return pruzina(el, jmeno);
+    return M.inView(el, function () {
+      pruzina(el, jmeno);
+      return function () {};
+    });
+  }
+
+  // ============================================================
+  // PRŮBĚH ČTENÍ
+  //
+  // data-motion="prubeh" na lince .q-prubeh-cteni: šířka linky je
+  // podíl odrolovaného textu. Linka dnes jede na ScrollTimeline
+  // (pohyb.css, @supports (animation-timeline: scroll())), a kde
+  // prohlížeč ScrollTimeline nemá, drží se scaleX(var(--cteni, 0)),
+  // tedy nuly. Číslo --cteni píše app.js, ale jenom na .papir, což
+  // je Report; Privacy má linku v .stage, kde app.js píše --svin,
+  // takže tam linka bez ScrollTimeline nejela vůbec.
+  //
+  // scroll() z Motionu (motion.dev/docs/scroll, Motion 13.1.1) to
+  // dorovná všude: přečte polohu nádoby a zapíše --cteni. Je to
+  // ta funkce, kvůli které tahle vrstva knihovnu vůbec vystavuje
+  // (Etalon.motion.scroll, do 3. září nula volání).
+  //
+  // KDE SCROLLTIMELINE JE, TATO ZNAČKA MLČÍ. Dvě cesty na jednu
+  // vlastnost jsou dvě pravdy: CSS animace přebíjí transform ze
+  // scaleX(var(--cteni)) a linka by skákala mezi nimi.
+  //
+  // SNÍŽENÝ POHYB LINKU NEVYPÍNÁ, jen z ní sundá vyhlazování.
+  // Linka není animace, je to ukazatel polohy: jede přesně tolik,
+  // kolik jede prst, a zastavená by lhala o tom, kde člověk je.
+  // Vypnout ji by nebylo klidnější, bylo by to rozbité. Žádná doba,
+  // žádná křivka, žádný dojezd tady tedy nestojí ani jinak.
+  // ============================================================
+
+  /** Umí prohlížeč vázat animaci na rolování sám? Kde ano, dělá to
+      pohyb.css a značka nesmí sahat po téže vlastnosti. */
+  function umiCasovouOsu() {
+    try {
+      return !!(window.CSS && window.CSS.supports &&
+        window.CSS.supports('animation-timeline', 'scroll()'));
+    } catch (chyba) { return false; }
+  }
+
+  function prubeh(el) {
+    if (!el || !el.style) return null;
+    if (umiCasovouOsu()) return null;
+    var kam = nadoba(el);
+    function zapis(podil) {
+      var v = podil;
+      if (!(v >= 0)) v = 0;
+      if (v > 1) v = 1;
+      el.style.setProperty('--cteni', v.toFixed(3));
+    }
+    if (M && typeof M.scroll === 'function') {
+      // scroll(fn, {container}) volá fn s podílem 0 az 1 a volá ji
+      // i hned při navěšení, takže linka sedí i na obrazovce, která
+      // se otevřela odrolovaná.
+      return M.scroll(function (podil) { zapis(podil); }, { container: kam });
+    }
+    // Bez Motionu záloha na jeden posluchač. Počítá se ve snímku
+    // ze stejného důvodu jako v app.js: prst jedoucí po seznamu by
+    // jinak přepsal vlastnost vícekrát, než se stihne vykreslit.
+    var ceka = false;
+    function zmer() {
+      var max = kam.scrollHeight - kam.clientHeight;
+      zapis(max > 0 ? kam.scrollTop / max : 0);
+    }
+    kam.addEventListener('scroll', function () {
+      if (ceka) return;
+      ceka = true;
+      requestAnimationFrame(function () { ceka = false; zmer(); });
+    }, { passive: true });
+    zmer();
+    return null;
+  }
+
+  // ============================================================
+  // PŘÍCHOD KRESBY
+  //
+  // data-motion="graf" na hostiteli kresby: kresba se dokreslí,
+  // jak se k ní roluje. Nevázané na čas, vázané na polohu, takže
+  // se dá zastavit v půlce a půlka tam zůstane stát.
+  //
+  // ROZSAH. Od chvíle, kdy horní hrana kresby vstoupí do spodní
+  // hrany okna ("start end"), do chvíle, kdy je kresba ve třech
+  // čtvrtinách okna ("end 0.75"). Dál už člověk kresbu čte
+  // a rozjetá by mu překážela.
+  //
+  // KRYTÍ ZAČÍNÁ NA 0,35 A NE NA NULE. Kresba, která z jakéhokoli
+  // důvodu zůstane na začátku rozsahu (nádoba se nedá rolovat,
+  // scroll() nedorazil), musí být pořád čitelná: 0,35 je bledá
+  // kresba, nula je prázdné místo, a prázdné místo se od poruchy
+  // nepozná. Ze stejného důvodu se po dojetí (podíl 0,99) inline
+  // styly sundají natrvalo a značka se odhlásí: příchod se
+  // nepřehrává, stejně jako u vstupu.
+  // ============================================================
+
+  var GRAF_KRYTI = 0.35;
+  var GRAF_POSUN = 10;
+
+  function graf(el) {
+    if (!el || !el.style) return null;
+    var A = M && typeof M.animate === 'function' ? M.animate : null;
+    if (!A || typeof M.scroll !== 'function' || bezPohybu()) {
+      el.style.opacity = '';
+      el.style.transform = '';
+      return null;
+    }
+    var kam = nadoba(el);
+    var hotovo = false;
+    function uklid() {
+      hotovo = true;
+      el.style.opacity = '';
+      el.style.transform = '';
+    }
+    var odhlas = M.scroll(function (podil) {
+      if (hotovo) return;
+      var v = podil;
+      if (!(v >= 0)) v = 0;
+      if (v > 1) v = 1;
+      if (v > 0.99) {
+        uklid();
+        if (typeof odhlas === 'function') odhlas();
+        return;
+      }
+      el.style.opacity = (GRAF_KRYTI + (1 - GRAF_KRYTI) * v).toFixed(3);
+      el.style.transform = 'translateY(' + ((1 - v) * GRAF_POSUN).toFixed(1) + 'px)';
+    }, { container: kam, target: el, offset: ['start end', 'end 0.75'] });
+    return odhlas;
+  }
+
+  // ============================================================
   // NAVĚŠENÍ PODLE ZNAČEK
   //
   // Stejný vzor jako soucastky.js: nic se nevolá z modulů, napíše
@@ -334,6 +675,15 @@ window.Etalon = window.Etalon || {};
     var druh = el.getAttribute('data-motion');
     if (druh === 'vstup') vstupCekat(el);
     else if (druh === 'cisla') cisla(el);
+    else if (druh === 'rada') radaCekat(el);
+    else if (druh === 'pruzina') pruzinaCekat(el);
+    // Obě značky vázané na rolování čekají na snímek: navěšuje je
+    // MutationObserver v okamžiku, kdy uzel vznikl, a to je před
+    // rozvržením. Nádoba se hledá podle scrollHeight, takže dotaz
+    // položený o snímek dřív by odpověděl, že rolovat není co,
+    // a spadl by na scrollingElement, který v appce stojí.
+    else if (druh === 'prubeh') poSnimku(function () { prubeh(el); });
+    else if (druh === 'graf') poSnimku(function () { graf(el); });
     // zvyraznit se tady nijak nenasazuje: posluchač stojí
     // na dokumentu od startu a rozpozná ho sám
   }
@@ -376,6 +726,11 @@ window.Etalon = window.Etalon || {};
     vstup: vstup,
     zvyraznit: zvyrazni,
     cisla: cisla,
+    rada: rada,
+    pruzina: pruzina,
+    prubeh: prubeh,
+    graf: graf,
+    nadoba: nadoba,
     navesit: navesit,
     bezPohybu: bezPohybu
   };
