@@ -54,7 +54,9 @@
      data-karta="#id"     vizitka (HoverCard) u prvku; obsah vezme klon
                           prvku, na který značka ukazuje, zpoždění sdílí
                           se ve skupině jako u bubliny
-     data-kalendar        klávesnice kalendáře: šipky a Home/End jdou přes
+     data-kalendar        kalendář: prázdnou mřížku .q-kalendar-mrizka
+                          vykreslí (šest týdnů, pondělkem počínaje),
+                          plnou nechá být; šipky a Home/End jdou přes
                           putovní tabindex mřížky, PageUp a PageDown předají
                           úkon přepínači měsíce
      data-kalendar-krok="-1|1"  tlačítko přepínače měsíce, kterému
@@ -62,9 +64,14 @@
 
    POHYB SE NIKDY NEVYPÍNÁ. Systémové snížení pohybu appka vědomě
    ignoruje, je to dvakrát zapsané rozhodnutí majitele appky
-   (docs/03-design.md, Přístupnost bod 4). V tomhle souboru proto není
-   ani jeden dotaz na prefers-reduced-motion a doby přechodů čte CSS,
+   (docs/03-design.md, Přístupnost bod 4). Doby přechodů proto čte CSS,
    ne skript: kdo chce jinou dobu, sáhne do knihovna.css, ne sem.
+
+   JEDNU VÝJIMKU má soubor od vlny 16 a je pojmenovaná: rolování mapy
+   dlouhého textu v obsah(). Není to přechod ani příjezd obsahu, je to
+   posun celého sloupce pod okem přes dva tisíce bodů, a ten při
+   sníženém pohybu dělá nevolnost, ne ozdobu; při reduce se roluje
+   skokem. Odůvodnění stojí u funkce. Jinde v souboru dotaz není.
 
    CO TENHLE SOUBOR VĚDOMĚ NEDĚLÁ. Neumísťuje plovoucí plochy podle
    kolizí s okrajem okna tak, jak to dělá @radix-ui/react-popper (osm
@@ -883,16 +890,155 @@ window.Etalon = window.Etalon || {};
   //
   //   PageUp/PageDown předají úkon tlačítku s značkou
   //   data-kalendar-krok="-1" resp. "1", tedy témuž tlačítku, které
-  //   měsíc přepíná kliknutím. Skript tím NIC NEKRESLÍ: obsah mřížky
-  //   generuje ten, komu kalendář patří (obrazovka, modul), nářadí jen
-  //   směruje klávesy.
+  //   měsíc přepíná kliknutím.
+  //
+  // OBSAH MŘÍŽKY: kdo si ho nakreslí sám, ten si ho nechá (dny jsou
+  // často data obrazovky). Kdo mřížku nechá prázdnou, dostane od vlny 16
+  // holý měsíc od nářadí, protože prázdný panel je vada, ne rozhodnutí.
+  // Podrobně v oddílu MĚSÍČNÍ MŘÍŽKA níž.
   //
   // Zachytávací fáze a stopPropagation jsou nutné: chůze šipkami níž
   // mapuje PageUp na "první prvek", což je v kalendáři jiný úkon.
   // ============================================================
 
+  /* ============================================================
+     MĚSÍČNÍ MŘÍŽKA. react-day-picker 10.0.1, anatomie a fixedWeeks.
+
+     PROČ TO OD VLNY 16 KRESLÍ NÁŘADÍ. Do vlny 16 mřížku neplnil nikdo:
+     skript, který ji plní, ležel uvnitř preview/knihovna.html, tedy ve
+     vzorníku. Značka data-datum proto ve vzorníku fungovala a v appce
+     otevřela PRÁZDNÝ panel. NAMĚŘENO na sestavené appce (Playwright,
+     402 na 874, zkušební .q-datum ve .stage): po otevření panelu
+     0 buněk .q-den v mřížce, nadpis zůstal na "Month", krok měsíce
+     nedělal nic a výběr dne nezapsal do pole nic. Po opravě 42 buněk,
+     nadpis "September 2026", krok měsíce na "October 2026" a výběr dne
+     zapsal do pole "Sep 10, 2026".
+
+     KRESLÍ SE JEN DO PRÁZDNÉ MŘÍŽKY. Kdo si dny plní sám, protože v nich
+     nese vlastní data (kalendář obrazovky, volič dne s vypnutou
+     minulostí, vzorník), má je v mřížce dřív, než nářadí navěsí, a to
+     mu do nich nesahá ani je nepřekresluje: se svou mřížkou si pak řídí
+     i krok měsíce a výběr dne sám, jinak by úkon proběhl dvakrát.
+
+     ŠEST TÝDNŮ VŽDYCKY, tedy 42 buněk: mřížka nemění výšku mezi měsíci
+     a panel pod ní neposkakuje. Je to fixedWeeks z balíčku. Dny mimo
+     měsíc jsou tlumené a vypnuté, protože je balíček ve výchozím stavu
+     nevybírá; dnešek nese aria-current="date", vybraný aria-selected.
+
+     TÝDEN ZAČÍNÁ PONDĚLKEM, tak jako všude jinde v appce. Hlavička
+     .q-kalendar-tyden stojí ve značce a začíná Mo, takže mřížka, která
+     by začínala nedělí, by seděla o den vedle.
+
+     POČÁTEČNÍ MĚSÍC SE ČTE Z POLE, když kalendář stojí uvnitř .q-datum
+     a v poli je datum, které se dá přečíst. Panel se pak otevře nad tím,
+     co v poli je, ne nad dneškem: kdo si datum napsal rukou, chce ho
+     v kalendáři zkontrolovat, ne hledat.
+     ============================================================ */
+  var MESICE_CELE = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+  var MESICE_ZKRATKY = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** Text pole zpátky na datum. Vrací null, když se to přečíst nedá:
+      kalendář otevřený nad vymyšleným měsícem je horší než nad dneškem.
+      Tvar je "Sep 4, 2026", tentýž, jaký do pole zapisuje datum(). */
+  function zTextuDne(text) {
+    var kus = String(text || '').replace(',', ' ').split(/\s+/).filter(function (x) { return x; });
+    if (kus.length < 3) return null;
+    var m = MESICE_ZKRATKY.indexOf(kus[0]);
+    if (m < 0) m = MESICE_CELE.indexOf(kus[0]);
+    if (m < 0) return null;
+    var den = Number(kus[1]), rok = Number(kus[2]);
+    if (!isFinite(den) || !isFinite(rok) || den < 1 || den > 31) return null;
+    var d = new Date(rok, m, den);
+    return (d.getMonth() === m && d.getDate() === den) ? d : null;
+  }
+
+  function tyzDen(a, b) {
+    return !!a && !!b && a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function mesicniMrizka(obal, mrizka) {
+    var dnes = new Date();
+    var pole = obal.closest ? obal.closest('.q-datum') : null;
+    var vstup = pole ? pole.querySelector('input') : null;
+    var vybrano = vstup ? zTextuDne(vstup.value) : null;
+    var zacatek = vybrano || dnes;
+    var mesic = new Date(zacatek.getFullYear(), zacatek.getMonth(), 1);
+    var nadpis = obal.querySelector('.mesic');
+
+    function kresli() {
+      var r = mesic.getFullYear(), m = mesic.getMonth();
+      if (nadpis) nadpis.textContent = MESICE_CELE[m] + ' ' + r;
+      // Pondělí je nula, getDay má nulu na neděli.
+      var pred = (new Date(r, m, 1).getDay() + 6) % 7;
+      mrizka.textContent = '';
+      for (var i = 0; i < 42; i++) {
+        var d = new Date(r, m, 1 - pred + i);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'q-den';
+        b.textContent = String(d.getDate());
+        if (d.getMonth() !== m) {
+          b.classList.add('mimo');
+          b.disabled = true;
+        } else {
+          if (tyzDen(d, dnes)) {
+            b.classList.add('dnes');
+            b.setAttribute('aria-current', 'date');
+          }
+          if (tyzDen(d, vybrano)) b.setAttribute('aria-selected', 'true');
+        }
+        mrizka.appendChild(b);
+      }
+      // Nové buňky nemají krok Tabu rozdělený, skupina si ho srovná.
+      srovnejSkupiny(mrizka);
+    }
+
+    /* Přepnutí měsíce vrací zaostření na tentýž den, když bylo uvnitř
+       mřížky: klávesnice nesmí spadnout na body jen proto, že se obsah
+       překreslil. Je to totéž chování, jaké má goToMonth v balíčku. */
+    function prepni(krok) {
+      var cislo = null;
+      if (mrizka.contains(document.activeElement)) {
+        cislo = Number(document.activeElement.textContent);
+      }
+      mesic = new Date(mesic.getFullYear(), mesic.getMonth() + krok, 1);
+      kresli();
+      if (!cislo) return;
+      var volne = [].slice.call(mrizka.querySelectorAll('.q-den:not([disabled])'));
+      var cil = volne.filter(function (b) { return Number(b.textContent) === cislo; })[0];
+      if (!cil) cil = volne[volne.length - 1];
+      if (cil) cil.focus();
+    }
+
+    [].slice.call(obal.querySelectorAll('[data-kalendar-krok]')).forEach(function (t) {
+      t.addEventListener('click', function () { prepni(Number(t.getAttribute('data-kalendar-krok')) || 0); });
+    });
+
+    /* Výběr dne. Mřížka se při něm NEPŘEKRESLUJE, jen se přestěhuje
+       aria-selected: datum() poslouchá tentýž klik o patro výš a ptá se,
+       jestli je stisknutá buňka pořád v ploše. Překreslení by ji z DOM
+       vyndalo dřív, než se na to zeptá, a do pole by se nezapsalo nic. */
+    mrizka.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.q-den') : null;
+      if (!b || !mrizka.contains(b) || b.disabled) return;
+      [].slice.call(mrizka.querySelectorAll('[aria-selected]')).forEach(function (x) {
+        x.removeAttribute('aria-selected');
+      });
+      b.setAttribute('aria-selected', 'true');
+      vybrano = new Date(mesic.getFullYear(), mesic.getMonth(), Number(b.textContent));
+    });
+
+    kresli();
+  }
+
   function kalendar(obal) {
     var mrizka = obal.querySelector('.q-kalendar-mrizka') || obal;
+    // Prázdnou mřížku naplní rodina, plnou nechá být. Důvod je v oddílu
+    // MĚSÍČNÍ MŘÍŽKA výš a stojí na něm, že se úkon neprovede dvakrát.
+    if (mrizka !== obal && !mrizka.querySelector('.q-den')) mesicniMrizka(obal, mrizka);
     if (!mrizka.hasAttribute('data-putovni')) {
       mrizka.setAttribute('data-putovni', 'obe');
       mrizka.setAttribute('data-putovni-prvek', '.q-den');
@@ -1936,20 +2082,29 @@ window.Etalon = window.Etalon || {};
     }, true);
   }
 
-  /* DELENE TLACITKO. MUI SplitButton 9.3.1: hlavni akce hned, sipka
-     nabizi varianty. Hlavni akce potvrdi textem a vrati se zpet. */
+  /* DELENE TLACITKO. MUI SplitButton 9.3.1: hlavni akce sedi vlevo,
+     sipka vedle ni otevira varianty. Rodina obsluhuje SIPKU A NIC JINEHO.
+
+     DO VLNY 16 PREPISOVALA HLAVNIMU TLACITKU POPISEK na "Saving..."
+     a po 400 ms na "Saved" a po dalsich 1200 ms zpatky. To je chovani
+     UKAZKY z pultu, kde za tlacitkem nic nestoji, a v ostrem provozu
+     lze dvakrat: naslepo tvrdi, ze se ukon povedl (nikdo se nezeptal,
+     jestli povedl, a ukon nemusel nic ukladat), a zaroven prepsanim
+     textContentu zahodi slot data-p, takze modul, ktery si do tlacitka
+     pise vlastni popisek, uz nema kam psat.
+
+     NAMERENO na sestavene appce (Playwright, 402 na 874, probni
+     .q-dvojite v .stage): tuknuti na hlavni tlacitko "Issue" dalo po
+     100 ms "Saving..." a po 600 ms "Saved". Po oprave zustava "Issue"
+     v obou casech a panel variant se dal otevrit stejne jako driv.
+
+     Kdo chce hlasit prubeh ukonu, hlasi si ho sam: rodina o ukonu nic
+     nevi. Dusledkem je, ze hlavni tlacitko smi nest data-p a smi ho
+     prepisovat modul, coz je jediny zpusob, jak muze delene tlacitko
+     stat na skutecne fakture. */
   function dvojite(el) {
-    var hlavni = el.querySelector('.q-btn:not(.sipka)');
     var sipka = el.querySelector('.q-btn.sipka');
     var plocha = el.querySelector('.q-rozbal-plocha');
-    if (hlavni) hlavni.addEventListener('click', function () {
-      var puvodni = hlavni.textContent;
-      hlavni.textContent = 'Saving...';
-      window.setTimeout(function () {
-        hlavni.textContent = 'Saved';
-        window.setTimeout(function () { hlavni.textContent = puvodni; }, 1200);
-      }, 400);
-    });
     if (sipka && plocha) prepinacPlochy(sipka, plocha);
   }
 
@@ -2014,8 +2169,13 @@ window.Etalon = window.Etalon || {};
   }
 
   /* DATUM. Pole + kalendar (day-picker 10.0.1 anatomie, Popover 1.1.23
-     panel bez pasti). Mrizku plni skript pultu, vyber dne zapise do
-     pole ve tvaru Sep 4, 2026 a vrati zaostreni na tlacitko. */
+     panel bez pasti). Mrizku plni kalendar() nad znackou data-kalendar,
+     tady se resi jen zapis vybraneho dne do pole ve tvaru Sep 4, 2026
+     a navrat zaostreni na tlacitko.
+
+     MESIC SE CTE Z NADPISU .mesic, a to cely: kalendar do nej pise
+     "September 2026" a tabulka niz si z toho udela zkratku. Kratsi
+     zapis nadpisu by tenhle prevod rozbil. */
   function datum(el) {
     var vstup = el.querySelector('input');
     var spoust = el.querySelector('[aria-haspopup="dialog"]');
@@ -2035,6 +2195,43 @@ window.Etalon = window.Etalon || {};
       spoust.focus();
     });
   }
+
+  /* TUKNUTI, KTERE PATRI DLOUHEMU STISKU, SE ZAHAZUJE.
+
+     PROC. Prohlizec po zvednuti prstu posle za pointerupem jeste
+     obycejny click. Radek, nad kterym mistni nabidka vyjela, ale casto
+     nese data-go, takze obsluha ramu v app.js:1988 odesla na jinou
+     obrazovku a nabidka zustala viset nad ni. NAMERENO na sestavene
+     appce (Playwright, 402 na 874, probni radek s data-go a data-kontext
+     v .stage): dlouhy stisk 650 ms otevrel nabidku a tyz stisk zaroven
+     prepnul pohled z prazdneho na "kasa", nabidka pritom zustala videt.
+     Po oprave pohled zustava a nabidka stoji nad svym radkem.
+
+     JAK. Jedna zabrana pro cely soubor, ne jedna na kazdy prvek: naraz
+     se dlouze drzi vzdycky jen jedno misto. Posluchac sedi v zachytavaci
+     fazi na dokumentu, tedy driv nez kterykoli delegovany posluchac
+     obrazovky nebo ramu, a zahodi PRAVE JEDEN nasledujici click.
+     Okno 700 ms je tam pro pripad, ze click nedojde vubec (prst se
+     zvedne mimo, pointercancel): bez nej by zabrana cekala do prvniho
+     dalsiho tuknuti a snedla ho.
+
+     Radix dela totez: ContextMenu 2.2.17 si po dlouhem stisku vezme
+     onClick a zahodi ho, aby se pod otevrenou nabidkou nic neprovedlo.
+
+     Timhle prestavaji byt potreba mistni zabrany v modulech, ktere
+     rodinu nasadily (10-cas.js a 40-obchod.js, vlna 16). */
+  var zahodKlik = null;
+  function zahodPristiKlik() {
+    if (zahodKlik) window.clearTimeout(zahodKlik);
+    zahodKlik = window.setTimeout(function () { zahodKlik = null; }, 700);
+  }
+  document.addEventListener('click', function (e) {
+    if (!zahodKlik) return;
+    window.clearTimeout(zahodKlik);
+    zahodKlik = null;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
 
   /* MISTNI NABIDKA. Radix ContextMenu 2.2.17: prave tlacitko i dlouhy
      stisk (500 ms, jen dotyk), otevreni v bode, Escape, sipky ridi
@@ -2067,7 +2264,11 @@ window.Etalon = window.Etalon || {};
     el.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse') return;
       bx = e.clientX; by = e.clientY;
-      cas = window.setTimeout(function () { otevri(bx, by); }, 500);
+      cas = window.setTimeout(function () {
+        otevri(bx, by);
+        // Click, ktery za zvednutim prstu prijde, uz nabidce nepatri.
+        zahodPristiKlik();
+      }, 500);
     });
     ['pointerup', 'pointermove', 'pointercancel'].forEach(function (co) {
       el.addEventListener(co, function () {
@@ -2103,18 +2304,69 @@ window.Etalon = window.Etalon || {};
     if (img.complete && img.naturalWidth === 0) nahrad();
   }
 
-  /* OBSAH STRANKY. Klik nastavi aria-current, rolovani ho drzi pres
-     IntersectionObserver (prepis Motion useInView bez knihovny). Cile
-     v pultu nejsou, takze tu stoji jen klikaci cast; v appce se odkazy
-     vazi na id oddilu. */
+  /* OBSAH STRANKY. Mapa dlouheho textu: klik oznaci polozku pres
+     aria-current A DOROLUJE NA ODDIL.
+
+     DO VLNY 16 ROLOVANI CHYBELO. Znacka jen prepsala aria-current
+     a zavolala preventDefault, takze mapa svitila a nevedla nikam, coz
+     je slepa ulicka. Ve vzorniku to nebylo videt: tam cile odkazu
+     neexistuji. NAMERENO na sestavene appce (Playwright, 402 na 874,
+     probni mapa a dva oddily po 1200 bodech v .stage): tuknuti na druhy
+     odkaz nechalo scrollTop rolovaci schranky na 0 a horni hranu oddilu
+     na 2658 bodech, tedy 2658 bodu pod okem. Po oprave scrollTop 2604
+     a horni hrana oddilu na 54 bodech, tedy v okne.
+
+     KOTVOU TO NEJDE. Adresu appky drzi smerovani (app.js, jdi() zapisuje
+     location.hash), takze by kotva odkazu prepsala pohled a nasypala do
+     historie tolik kroku, kolik ma mapa polozek. Roluje se proto
+     programove a href zustava kvuli klavesnici a kvuli tomu, ze odkaz
+     ma vest nekam.
+
+     ROLOVACI VYPLN CTE PROHLIZEC, NE SKRIPT. scrollIntoView() podle
+     CSSOM View pracuje s oblasti zmensenou o scroll-padding, a prave
+     tu app.css sazi kvuli plovouci liste (scroll-padding-bottom
+     76 + 24 + bezpecna zona, app.css:283, v kuzi Surface :1958).
+     Kdyby si skript polohu dopocital sam, opsal by si vysku listy
+     potreti a pri prvni zmene by se rozesel.
+
+     ZAVRENY ODDIL SE CESTOU OTEVRE, jinak by mapa vedla na hlavu bez
+     textu, tedy zase na slepou ulicku.
+
+     SNIZENY POHYB SE TADY POSLOUCHA, A JE TO JEDINE MISTO V SOUBORU.
+     Doktrina pohyb nevypina (docs/03-design.md, Pristupnost bod 4), ale
+     tohle neni prechod ani prijezd obsahu: je to posun celeho sloupce
+     pod okem pres 2600 bodu, a ten na citlivem vestibularnim aparatu
+     dela nevolnost. Pri reduce se proto roluje skokem, ne plynule.
+     Ptame se matchMedia, ne @media, presne tak jako motion.js:74. */
+  function klidnyPohyb() {
+    try {
+      return !!(window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
+  }
+
   function obsah(el) {
     var odkazy = [].slice.call(el.querySelectorAll('.q-obsah-odkaz'));
     if (!odkazy.length) return;
+    // Cil se hleda nejdriv pod svym pohledem: v appce lezi vsechny
+    // pohledy v DOM najednou a stejne id muze byt na dvou obrazovkach.
+    var koren = (el.closest && el.closest('.view, .plocha')) || document;
     odkazy.forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
         odkazy.forEach(function (x) { x.removeAttribute('aria-current'); });
         a.setAttribute('aria-current', 'true');
+        var id = (a.getAttribute('href') || '').replace(/^#/, '');
+        if (!id) return;
+        var cil = null;
+        try { cil = koren.querySelector('#' + id); } catch (ch) { cil = null; }
+        if (!cil) cil = document.getElementById(id);
+        if (!cil) return;
+        var hlava = cil.querySelector('.q-sbaleni-hlava');
+        if (hlava && hlava.getAttribute('aria-expanded') === 'false') hlava.click();
+        try {
+          cil.scrollIntoView({ block: 'start', behavior: klidnyPohyb() ? 'auto' : 'smooth' });
+        } catch (ch2) { cil.scrollIntoView(true); }
       });
     });
   }

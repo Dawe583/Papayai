@@ -272,6 +272,19 @@
     host.textContent = '';
     host.classList.add('graf-host');
     host.setAttribute('data-kresba', jmeno);
+    /* HOSTITEL, KTERY PRIPRAVIL MODUL, UZ JE NAKRESLENY.
+
+       Bez teto znacky ho navesit() nasel jako "deklarativni a jeste
+       nenakresleny", nenasel u nej data-data (modul si data drzi
+       v pameti, do znacky je nepise) a prekreslil zivou kresbu do
+       prazdna. Dve drahy teto vlny to obchazely rucne na Sends
+       a na GitHubu; obchvat patri sem.
+
+       Priznak je zamerne TYZ, jaky sazi navesit(): pro app.js, ktere
+       pri zmene sirky okna priznak sunda a necha prekreslit, jsou obe
+       cesty tyz pripad, a to je spravne, protoze modul svou kresbu
+       stejne prekresluje sam pri kazdem vykresleni obrazovky. */
+    host.setAttribute('data-kresba-hotovo', '1');
     return host;
   }
 
@@ -1912,6 +1925,17 @@
       var fn = API[jmeno];
       if (typeof fn !== 'function') continue;
       var syrova = host.getAttribute('data-data');
+      /* DRUHA POJISTKA K TEZE VADE. Hostitel bez data-data je bud
+         hostitel modulu (data drzi modul v pameti), nebo kresba, ktera
+         data necekala. Prvni pripad se nesmi prekreslit do prazdna,
+         druhy poznam podle toho, ze ma v ZABALENI klic null.
+
+         Proc dve pojistky a ne jedna: priznak v pripravHosta() resi
+         poradi (modul kresli driv, nez prijde navesit), tahle resi
+         stav, kdy priznak nekdo sundal, coz app.js pri zmene sirky
+         okna dela zamerne. Bez teto pojistky by se pri tazeni za roh
+         vsechny kresby modulu vyprazdnily. */
+      if (!syrova && ZABALENI[jmeno] !== null && host.querySelector('svg.kresba')) continue;
       var data = null;
       if (syrova) {
         try { data = JSON.parse(syrova); } catch (chyba) { data = null; }

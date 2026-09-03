@@ -839,10 +839,38 @@ současně opraví ty odkazy.
    zarizenich bez vyjimek. A ty animace a efekty tam opravdu byly vsude
    nastavene a udelane, aby aplikaci nebyla jen uplne staticka."
 
-   Prakticky to znamená, že v repozitáři není jediný dotaz
-   `@media (prefers-reduced-motion)`, že knihovna plynulého rolování jede
+   Prakticky to znamená, že knihovna plynulého rolování jede
    s `respectReducedMotion: false` (`preview/app.js`, Lenis má ve výchozím
    stavu `true`) a že plochý režim přestal být vypínačem pohybu.
+
+   **DO 3. ZÁŘÍ TU STÁLO, ŽE V REPOZITÁŘI NENÍ JEDINÝ DOTAZ
+   `@media (prefers-reduced-motion)`. Nebyla to pravda a přeměřeno je
+   to takhle** (grep na skutečné dotazy, ne na zmínky v komentářích):
+
+   | soubor | co dotaz dělá | odkdy |
+   | --- | --- | --- |
+   | `preview/etalon.css` | zastaví odlesk obíhající po hraně skla | před vlnou 16 |
+   | `preview/knihovna.css` | pružina jezdce jede jen `no-preference`, jinak skokem | před vlnou 16 |
+   | `preview/povel.css` | příchod palety povelů | před vlnou 16 |
+   | `preview/motion.js` | čtyři značky `data-motion` mlčí | před vlnou 16 |
+   | `preview/soucastky.js` | mapa dlouhého textu roluje skokem, ne plynule | vlna 16 |
+
+   Čtyři z pěti tedy stály v repozitáři dřív, než je někdo spočítal.
+   Věta o nulovém počtu byla zapsaná jako fakt a byla nepravdivá,
+   takže se opravuje; PRAVIDLO SE TÍM NEMĚNÍ a rozhodnutí zůstává
+   Davidovo.
+
+   Pátý dotaz přidala vlna 16 a má napsaný důvod u sebe: mapa oddílů
+   na Soukromí a v Reportu posune sloupec pod okem o víc než 2 600
+   bodů, což na citlivém vestibulárním aparátu dělá nevolnost. Není to
+   přechod ani příjezd obsahu, je to navigační skok, takže se jím
+   appka statickou nestává. Kdo to vidí jinak, ať to zruší; je to
+   pět řádků v `obsah()`.
+
+   **Co z toho plyne pro dráhu, která tohle čte.** Nová práce se řídí
+   pravidlem, tedy pohyb se nevypíná. Výjimka se smí napsat jedině
+   s důvodem u sebe a s řádkem v téhle tabulce, aby se počet nedal
+   znovu ztratit z dohledu.
 
    **PŘIZNANÝ DŮSLEDEK.** Je to vědomá odchylka od WCAG 2.3.3 (Animation
    from Interactions). Kdyby appku měl používat někdo jiný než dva lidé,
