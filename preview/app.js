@@ -926,7 +926,62 @@ window.Etalon = window.Etalon || {};
   // kolik obsahu pod hranou zůstalo.
   window.addEventListener('resize', function () {
     if (aktualni) hranyPohledu(pohledy[aktualni]);
+    prekresliPretekleKresby();
   });
+
+  /* KRESBA, KTERÁ PO ZMĚNĚ ŠÍŘKY OKNA PŘETÉKÁ SVOU DRÁHU, SE PŘEKRESLÍ.
+
+     NAMĚŘENÁ VADA (3. září, branář). Deklarativní kresby se kreslí
+     jednou a hostitel si nese příznak data-kresba-hotovo (kresby.js,
+     oddíl navesit, s důvodem: opakované kreslení přehraje příchod
+     znovu a na stojícím obraze to vypadá jako porucha). Šířku svg
+     ale kresba počítá z dráhy v okamžiku prvního kreslení, takže po
+     zvětšení okna, kde se rozvržení přeskládá z jednoho sloupce do
+     ČELA a BOKU, zůstane svg široké jako celý sloupec.
+
+     Změřeno sondou (Playwright, sestavená appka, sklo, okno postupně
+     1024, 1194, 1280, 1440 a 1920 bodů bez znovunačtení, tedy přesně
+     tak, jak měří preview/stul.js):
+       Jobs    1194  svg.kresba 664 bodů, .stage scrollWidth 1321
+               proti clientWidth 954, tedy přetečení 367 bodů
+       Jobs    1280  přetečení 339, Jobs 1440 přetečení 285
+       Clients 1194  přetečení 71, 1280 třináct, 1920 tři sta jedna
+     Na jedné šířce bez změny okna je přetečení nula na všech pěti
+     šířkách, tedy vada nastane jedině při změně velikosti okna.
+
+     PŘEKRESLUJE SE JEN TO, CO PŘETÉKÁ, a jen jednou na šířku okna.
+     Kresba užší než dráha je v pořádku (mřížka příspěvků a kresby
+     s pevnou data-sirka se schválně neroztahují, kresby.js,
+     merenaShodou), takže by ji překreslení jen připravilo o příchod.
+     Zámek data-kresba-okno drží šířku okna, při které se hostitel
+     naposledy překresloval, aby se kresba se skutečně pevnou šířkou
+     nepřekreslovala v každém snímku tažení za roh.
+
+     VOLÁ SE ZE DVOU MÍST, a to je taky naměřené: při resize je na
+     obraze jen jedna obrazovka a ostatní se překreslit nedají (mají
+     nulové rozměry), takže sama obsluha resize spravila jen tu, na
+     kterou se dívám. Druhé volání je proto po každém vykreslení
+     obrazovky, tedy ve chvíli, kdy se na přetečenou kresbu poprvé
+     podívám. Bez něj hlásila sonda na Jobs po přechodu 1024 na 1194
+     dál 367 bodů. */
+  function prekresliPretekleKresby() {
+    var K2 = window.Etalon && window.Etalon.kresby;
+    if (!K2 || typeof K2.navesit !== 'function') return;
+    var sirka = String(window.innerWidth);
+    var hosti = document.querySelectorAll('.view.on [data-kresba][data-kresba-hotovo]');
+    for (var i = 0; i < hosti.length; i++) {
+      var host = hosti[i];
+      var svg = host.querySelector('svg.kresba');
+      if (!svg) continue;
+      var dostupna = host.clientWidth;
+      if (!(dostupna > 0)) continue;
+      if (svg.getBoundingClientRect().width <= dostupna + 1) continue;
+      if (host.getAttribute('data-kresba-okno') === sirka) continue;
+      host.setAttribute('data-kresba-okno', sirka);
+      host.removeAttribute('data-kresba-hotovo');
+      K2.navesit(host.parentNode || host);
+    }
+  }
 
   // ============================================================
   // PŘEPÍNÁNÍ OBRAZOVEK
@@ -1129,6 +1184,10 @@ window.Etalon = window.Etalon || {};
     if (K1 && typeof K1.navesit === 'function') K1.navesit(el);
     if (K2 && typeof K2.navesit === 'function') K2.navesit(el);
     if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(el);
+    // Kresba nakreslená v jiné šířce okna, viz prekresliPretekleKresby
+    // níž. Až za snímkem, aby se měřila usazená dráha, ne ta, kterou
+    // prohlížeč právě přeskládává.
+    requestAnimationFrame(function () { prekresliPretekleKresby(); });
   }
 
   function zpet() {

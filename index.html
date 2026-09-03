@@ -2037,7 +2037,7 @@ body.plochy {
 --sk-lesk-barva:
     linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0px, rgba(255, 255, 255, 0.06) 9px, rgba(255, 255, 255, 0) 14px),
     linear-gradient(0deg, rgba(17, 24, 39, 0.16) 0px, rgba(17, 24, 39, 0) 12px);
---sk-hrana: rgba(17, 24, 39, 0.5);
+--sk-hrana: rgba(17, 24, 39, 0.62);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
 --sk-plocha-tmava: #dfe3e9;
 --page: #d8dce5;
@@ -2149,6 +2149,7 @@ body.plochy .skin-noc {
   --ink-3-surf: rgba(255, 255, 255, 0.6);
   --akcent: #90caf9;
   --akcent-tmava: #bbdefb;
+--dotek: rgba(0, 0, 0, 0.18);
 }
 body.plochy { background: var(--sk-zem); }
 body.plochy .screen {
@@ -2351,11 +2352,12 @@ body.plochy .stats {
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
   .q-dialog, .sheet, .material, .hp-cesta) .stats {
-  background-color: transparent;
-  background-image: none;
+  border-radius: var(--r-s);
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
+  outline-offset: -1px;
   box-shadow: none !important;
-  padding-left: 0;
-  padding-right: 0;
 }
 body.plochy .hp-cesta {
   background-color: var(--plocha-1);
@@ -50817,7 +50819,26 @@ document.addEventListener('scroll', function (e) {
 }, { capture: true, passive: true });
 window.addEventListener('resize', function () {
     if (aktualni) hranyPohledu(pohledy[aktualni]);
+    prekresliPretekleKresby();
   });
+function prekresliPretekleKresby() {
+    var K2 = window.Etalon && window.Etalon.kresby;
+    if (!K2 || typeof K2.navesit !== 'function') return;
+    var sirka = String(window.innerWidth);
+    var hosti = document.querySelectorAll('.view.on [data-kresba][data-kresba-hotovo]');
+    for (var i = 0; i < hosti.length; i++) {
+      var host = hosti[i];
+      var svg = host.querySelector('svg.kresba');
+      if (!svg) continue;
+      var dostupna = host.clientWidth;
+      if (!(dostupna > 0)) continue;
+      if (svg.getBoundingClientRect().width <= dostupna + 1) continue;
+      if (host.getAttribute('data-kresba-okno') === sirka) continue;
+      host.setAttribute('data-kresba-okno', sirka);
+      host.removeAttribute('data-kresba-hotovo');
+      K2.navesit(host.parentNode || host);
+    }
+  }
 function jeModul(jmeno) {
     return MODULY().some(function (m) { return m.kam === jmeno; });
   }
@@ -50919,6 +50940,7 @@ function navesRodiny(el) {
     if (K1 && typeof K1.navesit === 'function') K1.navesit(el);
     if (K2 && typeof K2.navesit === 'function') K2.navesit(el);
     if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(el);
+requestAnimationFrame(function () { prekresliPretekleKresby(); });
   }
 function zpet() {
     var kam = historie.pop();

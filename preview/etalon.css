@@ -6046,8 +6046,38 @@ body.plochy {
        0,50          6,73   5,48      3,49    3,84         5,88
 
      Rozhoduje nejtěsnější sloupec, tedy přístroj Radaru: pod 0,50 se
-     pod laťku vejde. Bere se 0,50. */
-  --sk-hrana: rgba(17, 24, 39, 0.5);
+     pod laťku vejde. Brala se 0,50.
+
+     3. ZÁŘÍ, BRANÁŘ: ZEM KLESLA, HRANA MUSÍ ZTMAVNOUT. Vlna pěti úrovní
+     povrchu poslala zem o tři stupně hloub (#e4e7ec, jas 0,797, na
+     #d8dce5, jas 0,714) a tím srazila poměr linky proti zemi, protože
+     linka je tmavá a měří se proti tomu, co leží vedle desky.
+     Naměřeno bránou preview/projdi.js na sestavené appce: přístroj
+     Radaru 2,84:1 a papír Reportu 2,80:1 proti laťce 3:1, tedy dva
+     nálezy tam, kde před vlnou nebyl ani jeden (referenční běh na
+     commitu před vlnou: projdi.js kód 0).
+
+     Změřeno znovu týmž postupem (sonda opsaná z PLOCHE_MERENI
+     v projdi.js, 402 na 874, skin Den, kůže plochy), nejtěsnější
+     hodnota přes všechny kusy druhu:
+
+       alfa      přístroj  papír  drážka data  medailon
+       0,50          2,55   2,77         6,47      6,71
+       0,56          3,04   3,33         7,43      8,20
+       0,60          3,41   3,75         8,07      9,20
+       0,62          3,57   3,93         8,33      9,62
+       0,64          3,83   4,22         8,83     10,20
+       0,70          4,57   5,10        10,04     11,69
+
+     Bere se 0,62: nejtěsnější sloupec (přístroj) má 3,57:1, tedy 19
+     procent rezervy nad laťkou 3:1, kdežto 0,56 dává jen 1 procento
+     a 0,60 čtrnáct. Výš než 0,62 se nejde proto, že hrana má být sotva
+     vidět, ale vidět (dodatek D1): při 0,70 je medailon obtažený
+     11,69:1 a lem přebíjí vlastní materiál.
+
+     Noc se nemění: nálezy projdi.js byly oba ve Dni a bílá 0,45 na
+     grafitu drží 6,21 az 14,68:1 (tabulka v nočním bloku níž). */
+  --sk-hrana: rgba(17, 24, 39, 0.62);
   --sk-ryt: 0 1px 0 rgba(255, 255, 255, 0.9);
 
   /* DRÁHA KRESBY DAT V PLASTU (vlna 15, bklit gauge-chart.tsx a
@@ -6432,6 +6462,34 @@ body.plochy .skin-noc {
   --ink-3-surf: rgba(255, 255, 255, 0.6);
   --akcent: #90caf9;
   --akcent-tmava: #bbdefb;
+
+  /* STAV ŘÁDKU JE V NOCI NA PLASTU PROHLUBEŇ, NE SVĚTLO. body.plochy
+
+     3. ZÁŘÍ, BRANÁŘ. Vrstva stavu (výběr, najetí, zamáčknutí) se
+     kreslí tokenem --dotek na pseudoprvku pod obsahem (oddíl Řádek
+     seznamu výš) a v Noci je to ve skle bílá 0,08, protože sklo je
+     průsvitné a stav se na něm dělá přisvícením. Vlna pěti úrovní
+     povrchu zesvětlila noční plát (#2a2e34 az #33373e na #2f343b az
+     #3a3f48), takže bílá vrstva stavu dotlačila podklad pod bílou tuš
+     3 a kontrast spadl pod laťku.
+
+     NAMĚŘENO bránou preview/check.js, oddíl kontrastu textu na řádku
+     seznamu (Jobs, noc plochy, laťka 4,5:1 v obou stavech):
+       před vlnou   klid 5,44   vybráno 4,61   nálezů 0
+       po vlně      klid 4,99   vybráno 4,22   nálezů 5
+     Pět políček pod laťkou, nejhorší div.sub 4,22:1.
+
+     Černá 0,18 místo bílé 0,08: podklad #353a42 jde s bílou 0,08
+     nahoru, s černou 0,18 dolů. Vidět je stav stejně, a to je měřené
+     na vykreslených bodech (Playwright, Jobs 402 na 874, levý okraj
+     druhého řádku, tedy místo bez textu i bez ikony): klid rgb(57, 62,
+     70) proti vybranému rgb(46, 50, 57), poměr 1,196:1, kdežto bílá
+     0,08 dávala 1,22:1, tedy tentýž krok opačným směrem. Ve Dni je
+     tentýž stav 1,090:1. Bílá tuš 3 na vybraném řádku měří po opravě
+     5,66:1 místo 4,22:1 (check.js, Jobs, div.sub). Ve Dni je --dotek černý (0,04) od začátku a je to táž
+     úvaha: stín ruky nad deskou (komentář u vrstvy stavu výš), a stín
+     je tmavý. Sklo se nehne ani o bod, pravidlo nese body.plochy. */
+  --dotek: rgba(0, 0, 0, 0.18);
 }
 
 /* ===== PODKLAD A PLOCHA OBRAZOVKY =====
@@ -6919,7 +6977,46 @@ body.plochy .sk-klavesa:is(:active, .je-stisk) {
    papíru, seznamu, harmoniky nebo překlopné karty je součást TÉ desky;
    druhý lisovaný kus na prvním je karta v kartě (vkus V3). Bok
    (.deska-bok) ve výčtu schválně NENÍ: je to dráha rozvržení bez
-   vlastní plochy, takže statistika v něm je první deska, ne druhá. */
+   vlastní plochy, takže statistika v něm je první deska, ne druhá.
+
+   3. ZÁŘÍ, BRANÁŘ: ZRUŠENÝ PLÁT NENÍ NIC, JE TO LIST. Do téhle chvíle
+   se statistice uvnitř desky brala výplň i stín a nedávalo se jí nic,
+   takže na Settings měřila hranou 1,000 (sonda dráhy materiálu) a její
+   trojice čísel se v harmonice ztrácela v ploše desky. Změřeno sondou
+   bod po bodu (kopie postupu z preview/_desky.js, ale se vzorkem i na
+   bodu 0, telefon 402 na 874, harmonika Data otevřená):
+     před   výplň rgba(0, 0, 0, 0), hrana 1,109 Den a 1,016 az 1,412 Noc
+            (rozptyl v Noci je text uvnitř, ne hrana; hranu tam nekreslí
+            nic)
+   Smlouva materiálu má na tohle přesně jednu úroveň: uvnitř plátu smí
+   být LIST, STUDNA nebo KLÁVESA, nikdy druhý plát. Statistika není
+   zapuštěné okno ani ovladač, tedy list: táž výplň bez stínu, zvednutá
+   o bod světla nahoře a bod stínu dole.
+
+   RÁDIUS --r-s, NE --r-l. Vnější deska má 16 a odsazení 12, takže
+   vzorec soustředných rádiusů (vkus V2) dává 4; žebřík appky stupeň 4
+   nemá (8, 12, 16, 24), a nejbližší je 8. Vnořená plocha nikdy nenese
+   rádius rodiče.
+
+   ODSAZENÍ SE VRACÍ TAKY. Bez dvanácti bodů do stran by první číslice
+   seděla na oblouku listu, tedy táž vada, kvůli které je odsazení
+   u plátu o kus výš.
+
+   A K TOMU VLASOVÝ PRSTENEC, ZE STEJNÉHO DŮVODU JAKO U KARTY KOLOTOČE
+   (kokonut.css, oddíl KOLOTOČ). Samotný list nese v etalonu jen bod
+   světla nahoře a bod stínu dole, což je správně pro řádek v seznamu,
+   kde horní a boční hranu dělají sousedé. Statistika uvnitř desky
+   žádné sousedy nemá a naměřeno je to takhle (táž sonda, horní hrana
+   v polovině šířky, tedy klidné místo bez cifer, Settings 402 na 874,
+   harmonika Data otevřená):
+     jen list      Den 1,002:1   Noc 1,283:1 na bodu 0, 1,098:1 dál
+     s prstencem   Den 1,343:1   Noc 1,389:1 na bodu 0
+   Ve Dni je bílý lesk listu proti skoro bílému plátu k nerozeznání
+   (1,002 je nula), takže bez prstence by tahle oprava ve Dni nezměnila
+   nic. Prstenec je --sk-ryha-tmava, tedy táž ryha jako dělicí linky,
+   ne nová barva; obrys, ne stín, aby z listu nevznikla druhá karta
+   (vkus V3) a nepřibyl recept mimo žebřík. outline-offset -1 drží
+   linku uvnitř, takže nezabere ani bod rozvržení. */
 body.plochy .stats {
   border-radius: var(--r-l);
   background-color: var(--sk-plocha-barva);
@@ -6931,11 +7028,12 @@ body.plochy .stats {
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
   .q-dialog, .sheet, .material, .hp-cesta) .stats {
-  background-color: transparent;
-  background-image: none;
+  border-radius: var(--r-s);
+  background-color: var(--sk-list-barva);
+  background-image: var(--sk-list);
+  outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
+  outline-offset: -1px;
   box-shadow: none !important;
-  padding-left: 0;
-  padding-right: 0;
 }
 
 /* ===== DLAŽDICE ROZCESTNÍKU NA HOME =====
