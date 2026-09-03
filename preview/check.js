@@ -122,6 +122,48 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    POPISKY, ať pustí tuhle bránu a podívá se, jestli mu nepřibyly nálezy
    přesně na těch obrazovkách, které přejmenoval. */
 const VYJIMKY = {
+  /* SEST BUSINESS OBRAZOVEK Z VLNY 15. Zapsano 3. zari ve vlne 16.
+
+     PROC AZ TED. Obrazovky prisly commitem 0dd9769, ktery brany
+     nepustil ani nemohl: tyz commit rozbil preview/build.py zapisem
+     "except A, B:" z Pythonu 2, takze sestaveni ani neslo spustit.
+     Od te chvile byla tahle brana cervena a nikdo to nezmeril; ja jsem
+     ji v teto vlne dvakrat hlasil jako zelenou, protoze jsem cetl
+     navratovy kod roury (tail), ne uzlu. Zapisuje se to sem i s tim,
+     jak k tomu doslo, aby se priste necetl kod roury.
+
+     RAMECEK GALERIE MERI 302 na 648 BODU a je mensi nez kazdy skutecny
+     telefon. V appce je na vsech trech sirkach (402, 1440, 1920)
+     vodorovne pretečeni NULA a plocha se roluje, zmereno branou
+     preview/mezery.js. Plati u vsech sesti tehoz, co u Zasad soukromi
+     o kus vys: nic se nekresli pres listu a nic neni useknute natrvalo.
+
+     KAZDA POLOZKA RIKA, CO SE NEVEJDE A PROC SE TO NEDA ZMENSIT. Kdo
+     obrazovku zkrati tak, ze se vejde, at radek smaze. */
+  'Driver overview': 'sest cisel KPI stripu (runway, cash, po splatnosti, ' +
+    'vazena pipeline, ukoly na dnes, smlouvy ke konci), pod nimi centrum ' +
+    'alertu a dva boky; potreba 7874 bodu proti 648 ramecku. Zkratit to ' +
+    'nejde tim, ze by se cast cisel schovala: deska ridice je jedina ' +
+    'obrazovka, ktera odpovida na "jak na tom jsem" naraz, a cislo za ' +
+    'rozbalenim uz na tu otazku neodpovida',
+  'Cashflow': 'opakovane prijmy, opakovane vydaje, mesicni bilance, ' +
+    'predplatne, upominky ve dvou stupnich, zalohy a rezim DPH; potreba ' +
+    '9553 bodu, nejvic ze vsech obrazovek appky. Je to seznam zavazku ' +
+    'v case a ten se kratit neda, protoze kazdy radek je jina platba ' +
+    's jinym datem',
+  'Pipeline': 'kanban po fazich s vahou a vazenou castkou, fronta follow ' +
+    'upu ve trech kosich a duvody vyhry a prohry; potreba 2805 bodu. ' +
+    'Faze se slucovat nesmi, vahy k nim patri jednotlive',
+  'Client plus': 'kontaktni osoby, ujednani a soucty klienta a pod tim ' +
+    'historie dvaceti radku (zakazky, faktury, nabidky, sliby, zapisy); ' +
+    'potreba 5574 bodu. Historie je duvod, proc obrazovka existuje',
+  'Operations': 'registr smluv, ukoly, kilometrovnik a majetek s odpisem ' +
+    'na jedne desce; potreba 5335 bodu. Ctyri evidence, ktere spolu ' +
+    'souvisi jen tim, ze jsou provoz, a rozdelit je na ctyri obrazovky ' +
+    'by znamenalo ctyri mista misto jednoho',
+  'Documents': 'ciselne rady faktur, zaloh a objednavek, archiv ' +
+    's hledanim a checklist predani; potreba 4598 bodu. Rady se ' +
+    'schovat nedaji, jsou to cisla, ktera se ctou pred vystavenim',
   // HOME PO OPRAVĚ MAČKÁNÍ 21. SRPNA (D1 Brány, docs/20-upgrade.md).
   // .lbl pod trojicí čísel řádkuje teď na 1,45 místo na var(--t6-lh)
   // (1,33), viz etalon.css, protože nová brána mačkání v check.js

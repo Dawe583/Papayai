@@ -416,7 +416,17 @@
      16 nahoře a 20 dole z toho je 76 bodů mezi inkousty tam, kde jde
      o dva výčty k témuž reportu. Vzduch nad koncem plochy drží dál ten
      bok, za kterým už žádný nestojí. */
-  .s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+  .s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])),
+  .s-report .stage > .deska-bok:has(+ [hidden] + .deska-bok:not([hidden])) { margin-bottom: 0; }
+  /* DRUHÝ ŘÁDEK PŘESKAKUJE JEDEN SCHOVANÝ BOK a je to oprava naměřená
+     po vlně 16. Mapa dokumentu (q-obsah, bok mapaBlok) se nad reportem
+     bez oddílů schová celá, a tím se postavila mezi dva viditelné boky
+     jako [hidden]. Sousedský dotaz + ji nepřeskočil, bok nad ní si
+     nechal spodní okraj 24 a k .mt2 boku pod ní se přičetl: naměřeno
+     preview/mezery.js, Report na 402 díra 24,0 na 40,0. Týž zápis, tedy
+     dvojice selektorů s + [hidden] +, drží etalon.css u odklízení
+     čáry. Dva schované boky za sebou se nepřeskakují: takový stav
+     obrazovka nemá, mapa je jediný bok, který se schovává. */
 
   /* PROČ 1186 A NE PRÁH DRAH. Dráhy jsou dvě podle šířky PLOCHY, ne okna,
      jenže dotaz na kontejner smí obarvit jen POTOMKY kontejneru a

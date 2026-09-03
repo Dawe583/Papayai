@@ -10690,6 +10690,7 @@ padding-left: 16px;
 .s-zakazky .q-btn:hover { border-radius: var(--r-m); }
 .s-zakazky .item[data-kontext] { position: relative; }
 .s-zakazky [data-p="jbFiltryPata"] { gap: var(--s2); }
+.s-zakazky [data-p="jbFiltry"] { margin-bottom: var(--s2); }
 .s-zakazky .volic:empty { display: none; }
 .s-zakazky .kostra-radek { display: flex; align-items: center; gap: var(--s2); padding: 12px 0; }
   .s-zakazky .kostra-radek > div { flex: 1; min-width: 0; }
@@ -12230,7 +12231,8 @@ flex: 0 1 auto;
 .s-report .tisk-pata { display: none; }
 .s-report .prazdno,
   .s-report .deska-bok { margin-bottom: var(--s3); }
-.s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+.s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])),
+  .s-report .stage > .deska-bok:has(+ [hidden] + .deska-bok:not([hidden])) { margin-bottom: 0; }
 @media (min-width: 1186px) {
 body.app .view > .screen.s-report > .stage {
       grid-template-rows: auto auto auto auto minmax(0, 1fr);
@@ -12561,7 +12563,11 @@ padding: 8px 2px;
 .s-nastaveni .nevratne .q-btn { width: 100%; }
 .s-nastaveni .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
 @container deska (min-width: 858px) {
-    body.app .view > .screen.s-nastaveni > .stage > .q-banner { margin-left: 0; margin-right: 0; }
+    body.app .view > .screen.s-nastaveni > .stage > .q-banner {
+      margin-left: 0;
+      margin-right: 0;
+grid-column: 1 / -1;
+    }
   }
 .s-soukromi .odstavec { line-height: 24px; }
 .s-soukromi .back { padding: 14px 0; margin: -14px 0; }
@@ -13874,41 +13880,56 @@ font-size: 8pt;
         </div>
       </div>
 
-      <!-- FILTR FÁZÍ JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník
-           sekce 83; MUI Chip 9.3.1 v přepínacím režimu). Volič Mine
-           a Everyone v boku říká, ČÍ práce je na ponku vidět; tenhle
-           řádek říká, KTERÁ. Do dneška se fáze filtrovat nedala vůbec
-           a jediný způsob, jak z osmi řádků vybrat nabídky, bylo přečíst
-           všech osm.
+      <!-- PONK: ŘADA FILTRŮ A SEZNAM JSOU JEDEN BLOK, ne dva.
+           Štítky nefiltrují obrazovku, filtrují ten seznam pod nimi,
+           takže patří k němu jako hlavička, ne vedle něj jako druhý
+           oddíl. Na telefonu je to totéž, co bylo, jen o obal víc.
 
-           ŠTÍTEK NESE JMÉNO FÁZE A POČET, takže i vypnutý říká, kolik
-           se za ním schovává. Zapnutý má tečku a akcent, tedy stav se
-           nepozná jenom barvou (03-design.md, Přístupnost bod 3).
+           NA STOLE TO ZAVÍRÁ DÍRU. Plocha je mřížka drah (app.css,
+           MODULÁRNÍ SLOUPEC) a řada filtrů měří 120 bodů, kdežto
+           trychtýř fází vedle ní 245: řada mřížky se změřila podle
+           boku a mezi filtry a seznamem zůstalo prázdno přes celý
+           rozdíl. Naměřeno sondou na 1440: díra 141,4 bodu mezi
+           div[jbFiltry] a div.list[seznam]. V jednom bloku je řada
+           s seznamem jeden kus mřížky, takže ji bok nemá kde
+           roztáhnout. -->
+      <div class="jb-ponk">
+        <!-- FILTR FÁZÍ JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník
+             sekce 83; MUI Chip 9.3.1 v přepínacím režimu). Volič Mine
+             a Everyone v boku říká, ČÍ práce je na ponku vidět; tenhle
+             řádek říká, KTERÁ. Do dneška se fáze filtrovat nedala vůbec
+             a jediný způsob, jak z osmi řádků vybrat nabídky, bylo přečíst
+             všech osm.
 
-           KRESLÍ HO MODUL Z ŽIVÝCH DAT. O.zakazky v moduly/10-cas.js
-           sází jen ty fáze, které na ponku OPRAVDU leží: štítek fáze,
-           ve které nic není, je přepínač na prázdno. Když leží jediná
-           fáze nebo žádná, celý blok se schová, protože není co
-           přepínat; pata s Clear all se ukáže teprve tehdy, když je
-           něco zapnuté. Statický výpis níž je návrhová pravda pro
-           galerii, v appce ho modul přepíše. -->
-      <div class="mt3" data-p="jbFiltry">
-        <div class="q-filtry" data-p="jbFiltryRada" data-putovni="vodorovne"
-             data-putovni-prvek=".q-chip.klik" aria-label="Filter jobs by phase"></div>
-        <div class="hstack mt2" data-p="jbFiltryPata">
-          <button class="q-btn holy mala" type="button" data-akce="fazeVse">Clear all</button>
-          <span class="txt dim" role="status" data-p="jbFiltryStav"></span>
+             ŠTÍTEK NESE JMÉNO FÁZE A POČET, takže i vypnutý říká, kolik
+             se za ním schovává. Zapnutý má tečku a akcent, tedy stav se
+             nepozná jenom barvou (03-design.md, Přístupnost bod 3).
+
+             KRESLÍ HO MODUL Z ŽIVÝCH DAT. O.zakazky v moduly/10-cas.js
+             sází jen ty fáze, které na ponku OPRAVDU leží: štítek fáze,
+             ve které nic není, je přepínač na prázdno. Když leží jediná
+             fáze nebo žádná, celý blok se schová, protože není co
+             přepínat; pata s Clear all se ukáže teprve tehdy, když je
+             něco zapnuté. Statický výpis níž je návrhová pravda pro
+             galerii, v appce ho modul přepíše. -->
+        <div data-p="jbFiltry">
+          <div class="q-filtry" data-p="jbFiltryRada" data-putovni="vodorovne"
+               data-putovni-prvek=".q-chip.klik" aria-label="Filter jobs by phase"></div>
+          <div class="hstack mt2" data-p="jbFiltryPata">
+            <button class="q-btn holy mala" type="button" data-akce="fazeVse">Clear all</button>
+            <span class="txt dim" role="status" data-p="jbFiltryStav"></span>
+          </div>
         </div>
-      </div>
 
-      <!-- ČELO: jediný hlavní seznam obrazovky. Hustotu dvouúrovňového
-           řádku drží etalon.css (.item), tady se nepřepisuje: obrazovka,
-           která si vlastní odsazení řádku píše sama, je právě ten důvod,
-           proč se dvouúrovňový řádek v etalonu zatím nedostal ze 60 bodů
-           na žádaných 64.
-           Iniciála i štítek fáze přijedou, ne naskočí: třída .prijel je
-           z preview/pohyb.css, oddíl POHYB SOUČÁSTEK KNIHOVNY. -->
-      <div class="list" data-p="seznam"></div>
+        <!-- ČELO: jediný hlavní seznam obrazovky. Hustotu dvouúrovňového
+             řádku drží etalon.css (.item), tady se nepřepisuje: obrazovka,
+             která si vlastní odsazení řádku píše sama, je právě ten důvod,
+             proč se dvouúrovňový řádek v etalonu zatím nedostal ze 60 bodů
+             na žádaných 64.
+             Iniciála i štítek fáze přijedou, ne naskočí: třída .prijel je
+             z preview/pohyb.css, oddíl POHYB SOUČÁSTEK KNIHOVNY. -->
+        <div class="list" data-p="seznam"></div>
+      </div>
 
       <!-- KATALOG: CO SE DÁ NABÍDNOUT. Číselník, ne zakázky. Řádek tady
            neříká, co se dělá, říká, co se dá prodat, a tím se od seznamu
@@ -17266,9 +17287,27 @@ __|</pre>
            70-terminy.js do týchž slotů, jaké má obrazovka Deadlines. -->
       <div class="deska-bok" data-p="seznam" hidden></div>
 
-      <!-- BOK: co je na ciferníku v číslech, a pod nimi legenda k němu.
-           Jedna věta, ne tři: hvězdy na kartách říkají naléhavost samy
-           a kroužek na ciferníku vysvětluje štítek. -->
+      <!-- BOK: CO JE NA CIFERNÍKU, V ČÍSLECH. Nejdřív dvě čísla
+           a legenda, pak rozptyl a nakonec důvod u každé položky, tedy
+           čtyři čtení TÉHOŽ, co leží na ciferníku vedle.
+
+           TŘI BOKY BYLY JEDNO ČTENÍ ROZDĚLENÉ DO TŘÍ DESEK. Do vlny 16
+           stály čísla, rozptyl a "proč tam ta položka je" každé ve
+           vlastním .deska-bok. Vlna 16 mezi ně postavila čtvrtý bok se
+           zápisem poptávky a tím jich na desce byly čtyři: ČELO bere
+           dvě dráhy z pěti, boky vyplnily zbylé tři a čtvrtý spadl
+           hustým tokem (app.css, grid-auto-flow: row dense) do dráhy
+           pod ČELO. Mezi hrdinou a ním pak zbyla díra přes celou výšku
+           řady: naměřeno preview/mezery.js, Radar na 1920 díra 8,0 na
+           328,2 bodu.
+
+           Sloučením jsou boky tři, tedy přesně tolik, kolik je na 1920
+           bokových drah, a nic už do ČELA nepadá. Není to úklid kvůli
+           bráně: rozptyl i důvody mluví o týchž nálezech jako čísla nad
+           nimi a tři desky pod sebou z toho dělaly tři různé věci.
+           Vnitřní sloty (bokRozptyl, bokZvenku2) zůstávají, takže
+           moduly/90-radar.js odkrývá a schovává pořád totéž; jsou to
+           dnes oddíly jednoho boku, ne desky, tedy žádný plat v platu. -->
       <div class="deska-bok mt2" data-p="bokZvenku">
         <div class="stats divided">
           <div class="stat">
@@ -17295,34 +17334,44 @@ __|</pre>
              větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
              (20-sliby.html:420). -->
         <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
-      </div>
 
-      <!-- BOK: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
-           packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
-           motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
-           240 na 96 bodů).
+        <!-- ODDÍL BOKU: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
+             packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
+             motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
+             240 na 96 bodů).
 
-           PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
-           mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
-           tečky částka, a je stavěný na to, aby se z něj poznalo, co
-           se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
-           tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
-           rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
-           takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
+             PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
+             mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
+             tečky částka, a je stavěný na to, aby se z něj poznalo, co
+             se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
+             tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
+             rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
+             takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
 
-           OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
-           lhůty se nekreslí, protože by musel dostat vymyšlené místo),
-           y je částka; poloměr bodu drží velikost() z 90-radar.js,
-           tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
-           neodporovaly. Přijaté nálezy nesou --akcent, schované se
-           nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
+             OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
+             lhůty se nekreslí, protože by musel dostat vymyšlené místo),
+             y je částka; poloměr bodu drží velikost() z 90-radar.js,
+             tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
+             neodporovaly. Přijaté nálezy nesou --akcent, schované se
+             nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
 
-           BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
-           i s odsazením 2 krát 16 (naměřeno 238 volných). -->
-      <div class="deska-bok mt2" data-p="bokRozptyl" hidden>
-        <span class="lbl">Findings by value and deadline</span>
-        <div class="mt1" data-p="rdRozptyl"></div>
-        <div class="pod mt1">Days to the deadline across, money up.</div>
+             BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
+             i s odsazením 2 krát 16 (naměřeno 238 volných). Od vlny 16
+             je to oddíl boku Zvenku, ne vlastní deska, viz hlavička
+             toho boku. -->
+        <div class="mt3" data-p="bokRozptyl" hidden>
+          <span class="lbl">Findings by value and deadline</span>
+          <div class="mt1" data-p="rdRozptyl"></div>
+          <div class="pod mt1">Days to the deadline across, money up.</div>
+        </div>
+
+        <!-- ODDÍL BOKU: proč tam ta položka je. Jedna řádka na nález, a je
+             to táž dvojice, ze které se počítá naléhavost: lhůta, nebo
+             částka. -->
+        <div class="mt3" data-p="bokZvenku2">
+          <span class="lbl">Why these</span>
+          <div class="list tight" data-p="rdDuvody"></div>
+        </div>
       </div>
 
       <!-- ============================================================
@@ -17397,13 +17446,6 @@ __|</pre>
         <div class="list tight mt1" data-p="poptSeznam"></div>
         <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
         <div class="pod mt1" data-p="poptPrazdno" hidden>No inquiry waiting. Write the next call down here and it will not get lost.</div>
-      </div>
-
-      <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž
-           dvojice, ze které se počítá naléhavost: lhůta, nebo částka. -->
-      <div class="deska-bok mt2" data-p="bokZvenku2">
-        <span class="lbl">Why these</span>
-        <div class="list tight" data-p="rdDuvody"></div>
       </div>
 
       <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich

@@ -340,7 +340,24 @@
      přetekl do mezery mezi dráhami a přeťal sousední sloupec. Nad
      prahem 858 se rozliv proto ruší; kresba pruhu se nemění. */
   @container deska (min-width: 858px) {
-    body.app .view > .screen.s-nastaveni > .stage > .q-banner { margin-left: 0; margin-right: 0; }
+    body.app .view > .screen.s-nastaveni > .stage > .q-banner {
+      margin-left: 0;
+      margin-right: 0;
+      /* PRUH STOJÍ NAD OBĚMA DRAHAMI, NE V ČELE, a je to naměřená
+         oprava po vlně 16. Je to stav celé obrazovky ("nejsi
+         přihlášený"), tedy táž věc jako hlavička nebo mikropopisek
+         "kde jsem", a app.css jim proto dává celou desku
+         (pravidla :has(~ .deska-hlava) a .lbl:first-child).
+
+         Bez toho spadl pruh do ČELA jako první řádek mřížky a bok
+         Odtok vedle něj je 237,4 bodu vysoký, kdežto pruh 40: řada se
+         změřila podle boku a pod pruhem zbyla díra přes celý rozdíl.
+         Naměřeno preview/mezery.js: Settings 123,4 na 221,4 bodu na
+         1440 a 24,0 na 221,4 na 1920, pokaždé mezi pruhem a oddílem
+         s penězi. Přes celou desku je pruh vlastní řadou, boky začínají
+         až vedle oddílu s penězi a díra je zpátky na kroku žebříku. */
+      grid-column: 1 / -1;
+    }
   }
 </style>
 

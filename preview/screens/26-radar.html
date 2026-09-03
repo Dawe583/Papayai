@@ -869,9 +869,27 @@ __|</pre>
         </div>
       </div>
 
-      <!-- BOK: co je na ciferníku v číslech, a pod nimi legenda k němu.
-           Jedna věta, ne tři: hvězdy na kartách říkají naléhavost samy
-           a kroužek na ciferníku vysvětluje štítek. -->
+      <!-- BOK: CO JE NA CIFERNÍKU, V ČÍSLECH. Nejdřív dvě čísla
+           a legenda, pak rozptyl a nakonec důvod u každé položky, tedy
+           čtyři čtení TÉHOŽ, co leží na ciferníku vedle.
+
+           TŘI BOKY BYLY JEDNO ČTENÍ ROZDĚLENÉ DO TŘÍ DESEK. Do vlny 16
+           stály čísla, rozptyl a "proč tam ta položka je" každé ve
+           vlastním .deska-bok. Vlna 16 mezi ně postavila čtvrtý bok se
+           zápisem poptávky a tím jich na desce byly čtyři: ČELO bere
+           dvě dráhy z pěti, boky vyplnily zbylé tři a čtvrtý spadl
+           hustým tokem (app.css, grid-auto-flow: row dense) do dráhy
+           pod ČELO. Mezi hrdinou a ním pak zbyla díra přes celou výšku
+           řady: naměřeno preview/mezery.js, Radar na 1920 díra 8,0 na
+           328,2 bodu.
+
+           Sloučením jsou boky tři, tedy přesně tolik, kolik je na 1920
+           bokových drah, a nic už do ČELA nepadá. Není to úklid kvůli
+           bráně: rozptyl i důvody mluví o týchž nálezech jako čísla nad
+           nimi a tři desky pod sebou z toho dělaly tři různé věci.
+           Vnitřní sloty (bokRozptyl, bokZvenku2) zůstávají, takže
+           moduly/90-radar.js odkrývá a schovává pořád totéž; jsou to
+           dnes oddíly jednoho boku, ne desky, tedy žádný plat v platu. -->
       <div class="deska-bok mt2" data-p="bokZvenku">
         <div class="stats divided">
           <div class="stat">
@@ -898,34 +916,47 @@ __|</pre>
              větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
              (20-sliby.html:420). -->
         <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
-      </div>
 
-      <!-- BOK: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
-           packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
-           motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
-           240 na 96 bodů).
+        <!-- ODDÍL BOKU: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
+             packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
+             motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
+             240 na 96 bodů).
 
-           PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
-           mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
-           tečky částka, a je stavěný na to, aby se z něj poznalo, co
-           se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
-           tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
-           rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
-           takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
+             PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
+             mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
+             tečky částka, a je stavěný na to, aby se z něj poznalo, co
+             se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
+             tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
+             rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
+             takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
 
-           OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
-           lhůty se nekreslí, protože by musel dostat vymyšlené místo),
-           y je částka; poloměr bodu drží velikost() z 90-radar.js,
-           tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
-           neodporovaly. Přijaté nálezy nesou --akcent, schované se
-           nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
+             OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
+             lhůty se nekreslí, protože by musel dostat vymyšlené místo),
+             y je částka; poloměr bodu drží velikost() z 90-radar.js,
+             tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
+             neodporovaly. Přijaté nálezy nesou --akcent, schované se
+             nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
 
-           BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
-           i s odsazením 2 krát 16 (naměřeno 238 volných). -->
-      <div class="deska-bok mt2" data-p="bokRozptyl" hidden>
-        <span class="lbl">Findings by value and deadline</span>
-        <div class="mt1" data-p="rdRozptyl"></div>
-        <div class="pod mt1">Days to the deadline across, money up.</div>
+             BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
+             i s odsazením 2 krát 16 (naměřeno 238 volných). Od vlny 16
+             je to oddíl boku Zvenku, ne vlastní deska, viz hlavička
+             toho boku. -->
+        <div class="mt3" data-p="bokRozptyl" hidden>
+          <span class="lbl">Findings by value and deadline</span>
+          <div class="mt1" data-p="rdRozptyl"></div>
+          <div class="pod mt1">Days to the deadline across, money up.</div>
+        </div>
+
+        <!-- ODDÍL BOKU: proč tam ta položka je. Jedna řádka na nález, a je
+             to táž dvojice, ze které se počítá naléhavost: lhůta, nebo
+             částka. -->
+        <div class="mt3" data-p="bokZvenku2">
+          <span class="lbl">Why these</span>
+          <div class="list tight" data-p="rdDuvody">
+            <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
+            <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
+          </div>
+        </div>
       </div>
 
       <!-- ============================================================
@@ -1002,16 +1033,6 @@ __|</pre>
         </div>
         <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
         <div class="pod mt1" data-p="poptPrazdno" hidden>No inquiry waiting. Write the next call down here and it will not get lost.</div>
-      </div>
-
-      <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž
-           dvojice, ze které se počítá naléhavost: lhůta, nebo částka. -->
-      <div class="deska-bok mt2" data-p="bokZvenku2">
-        <span class="lbl">Why these</span>
-        <div class="list tight" data-p="rdDuvody">
-          <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
-          <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
-        </div>
       </div>
 
       <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich
