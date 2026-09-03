@@ -66,9 +66,14 @@ window.Etalon = window.Etalon || {};
   // konečně nahoru (KOLEKCE_NAHORU níž), náklad dostal nepovinnou vazbu
   // na zakázku, platba sazbu a základ DPH a nastavení sazbu a období
   // přiznání. Nic se nemaže, doplňují se jen výchozí hodnoty.
+  // Verze 15 dává úkolu vazbu na zakázku a na klienta (mezera M15).
+  // Do ní úkol nesl jenom text, prioritu, termín, hotovo a kdo, takže
+  // se vazba na zakázku HÁDALA z textu podle jména klienta a názvu
+  // zakázky (78-ukony.js, zakazkaUkolu) a odhad se v řádku přiznával
+  // slovem guess. Obě pole jsou nepovinná a doplňuje se null.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 14;
+  var VERZE = 15;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -1348,6 +1353,30 @@ window.Etalon = window.Etalon || {};
       if (x.nastaveni.dphSazba === undefined) x.nastaveni.dphSazba = 21;
       if (x.nastaveni.dphObdobi === undefined) x.nastaveni.dphObdobi = 'ctvrtleti';
       return x;
+    },
+
+    /* 15: úkol dostane zakázku a klienta (mezera M15). Zase jen výchozí
+       hodnoty, zase se sahá jedině na undefined, takže druhý průchod
+       nemá co dělat.
+
+       NULL, NE PRÁZDNÝ ŘETĚZEC, a ze stejného důvodu jako u naklad
+       .zakazka ze čtrnáctky: jsou to cizí klíče, null znamená "k žádné
+       zakázce", kdežto '' by byl odkaz na řádek s prázdným id.
+
+       PROČ SE VAZBA NEDOPOČÍTÁVÁ Z TEXTU. Uhodnout ji podle jména
+       klienta v textu úkolu by šlo, dělá to dneska renderer
+       (78-ukony.js, zakazkaUkolu), a právě proto se to sem nesmí
+       přepsat: odhad kreslený na obrazovce se dá poznat a opravit,
+       kdežto odhad zapsaný do dat je od té chvíle k nerozeznání od
+       údaje, který tam někdo napsal sám. Migrace zapíše null a hádat
+       může dál ten, kdo hádání přizná. */
+    15: function (x) {
+      (Array.isArray(x.ukoly) ? x.ukoly : []).forEach(function (u) {
+        if (!u || typeof u !== 'object') return;
+        if (u.zakazka === undefined) u.zakazka = null;
+        if (u.klient === undefined) u.klient = null;
+      });
+      return x;
     }
   };
 
@@ -1638,10 +1667,16 @@ window.Etalon = window.Etalon || {};
       { s: 'nazev', t: 'text' }, { s: 'cena', t: 'cislo' },
       { s: 'porizeno', t: 'den' }, { s: 'let', t: 'cislo' }
     ],
+    // zakazka a klient přibyly vlnou 16 (mezera M15) a jsou to cizí
+    // klíče, tedy typ odkaz: prázdno musí nahoru jako NULL, ne jako '',
+    // jinak by cizí klíč řádek odmítl. Sloupce k nim zakládá migrace
+    // 0011, obojí "on delete set null": smazaná zakázka nemá brát úkol
+    // s sebou, úkol přežije zakázku, ke které patřil.
     ukoly: [
       { s: 'text', t: 'text' }, { s: 'priorita', t: 'cislo' },
       { s: 'deadline', t: 'den' }, { s: 'splneno', p: 'hotovo', t: 'ano' },
-      { s: 'kdo', t: 'text' }
+      { s: 'kdo', t: 'text' },
+      { s: 'zakazka', t: 'odkaz' }, { s: 'klient', t: 'odkaz' }
     ],
     cesty: [
       { s: 'datum', t: 'den' }, { s: 'odkud', t: 'text' },
@@ -2535,11 +2570,37 @@ window.Etalon = window.Etalon || {};
       2 000 000 Kč znamená plátcovství od dalšího roku, 2 536 500 Kč
       okamžitě. U nepláce je to jediné číslo, které se musí hlídat
       průběžně, a nikdo ho průběžně nepočítá. */
+  /** Obrat za období, tedy co je v něm ZAPLACENÉ (mezera M22).
+
+      Obrat je zaplaceno, ne fakturováno: peníze, které ještě nepřišly,
+      obrat nedělají, a limit DPH i report se ptají na došlé peníze.
+      Den se porovnává jako řetězec, stejně jako v report(): zapsaný
+      tvar je YYYY-MM-DD a ten se řadí abecedně stejně jako časem.
+
+      Vedle obratu jde ven i základ a daň, protože u plátce je obrat
+      s daní a přiznání se podává ze základu. U neplátce je základ roven
+      obratu (migrace 14 ho starým platbám dopočetla), takže se čte
+      stejně jako dřív. */
+  function obratObdobi(od, doKdy) {
+    var a = String(od || DEN_OD);
+    var b = String(doKdy || DEN_DO);
+    var obrat = 0, zaklad = 0, dan = 0, faktur = 0;
+    db.platby.forEach(function (p) {
+      if (!p || !p.zaplaceno || p.zaplaceno < a || p.zaplaceno > b) return;
+      obrat += Number(p.castka) || 0;
+      zaklad += Number(p.zaklad) || 0;
+      dan += Number(p.dph) || 0;
+      faktur++;
+    });
+    return { od: a, do: b, obrat: obrat, zaklad: zaklad, dph: dan, faktur: faktur };
+  }
+
   function obratRok() {
     var rok = dnes().getFullYear();
-    var obrat = db.platby.reduce(function (p, x) {
-      return (x.zaplaceno && zDne(x.zaplaceno).getFullYear() === rok) ? p + x.castka : p;
-    }, 0);
+    // Kalendářní rok je období jako každé jiné, tak se počítá touž
+    // funkcí. Dva vzorce nad týmiž platbami by se rozešly první změnou
+    // pravidla, a tenhle limit hlídá plátcovství DPH.
+    var obrat = obratObdobi(rok + '-01-01', rok + '-12-31').obrat;
     var limit = db.nastaveni.limitDPH;
     var ihned = db.nastaveni.limitDPHihned;
     return {
@@ -2729,6 +2790,35 @@ window.Etalon = window.Etalon || {};
     'přijatá': 'accepted', 'odmítnutá': 'rejected'
   };
 
+  /** Priorita úkolu slovem. Táž trojice, jakou zakládá ukPridej()
+      v 70-terminy.js (1 dnes, 2 tenhle týden, 3 někdy), a týmiž slovy,
+      jakými ji píše deska úkolů. Dvě jména pro touž prioritu jsou
+      přesně to, před čím stojí docs/11-pojmenovani.md. */
+  var PRIORITA_V_HLEDANI = { 1: 'today', 2: 'this week', 3: 'someday' };
+
+  /** Hledání přes celou appku (mezera M18).
+
+      DO VLNY 16 ZNALO PĚT KOLEKCÍ ZE ŠESTNÁCTI: zakázky, klienty,
+      zápisy, rozhodnutí a nabídky. Sedm business kolekcí z vlny 15 se
+      dalo zapsat a nedalo se v nich najít, a nešly najít ani platby,
+      sliby a náklady, tedy tři nejstarší tabulky v datech. Search je
+      v appce se šestnácti místy ta cesta, kterou se věci nacházejí;
+      když nenajde fakturu, přestane se používat.
+
+      TEĎ JICH ZNÁ PATNÁCT. Šestnáctá jsou checklisty a zůstávají venku
+      schválně: šablona předání je nářadí, tedy JAK přístroj počítá, ne
+      záznam o tom, CO se stalo, stejně jako ceník v nastavení. Hledat
+      v nářadí by vrátilo řádek, který nikam nevede.
+
+      Co se u které kolekce prohledává, co je popisek a kam nález vede,
+      stojí u každé smyčky níž. Pravidlo je společné trojí:
+        * kam MUSÍ být jméno obrazovky z preview/build.py. Renderer
+          (30-zapis.js, polozkaNalezu) neznámou obrazovku pozná a nechá
+          řádek bez odkazu, takže se z překlepu stane mrtvý řádek;
+        * id je to, co ta obrazovka umí otevřít. U kontaktní osoby je to
+          proto id klienta, ne osoby;
+        * strana je částka nebo míra, tedy to, podle čeho se mezi nálezy
+          vybírá očima. Kde není co srovnávat, nestojí tam nic. */
   function hledej(dotaz) {
     var q = (dotaz || '').trim().toLowerCase();
     if (!q) return [];
@@ -2770,6 +2860,132 @@ window.Etalon = window.Etalon || {};
                    kam: 'nabidky', id: n.id });
       }
     });
+
+    // ------------------------------------------------------------
+    // DALŠÍCH DESET KOLEKCÍ (mezera M18)
+    //
+    // Pořadí skupin je pořadí, ve kterém se prohledává, a renderer ho
+    // drží (30-zapis.js, poSkupinach). Původních pět zůstává přesně
+    // tak, jak stálo, aby se nepřeházela obrazovka, kterou se člověk
+    // už naučil; deset nových jde za ně a mezi sebou od nejčastěji
+    // hledaného k tomu, co se hledá zřídka.
+    // ------------------------------------------------------------
+
+    // Platby. Hledá se číslo faktury, druh a jméno klienta. U ruční
+    // faktury stojí klient rovnou na platbě, u faktury k zakázce se
+    // bere přes ni; táž větev jako v pipeline(), a ze stejného důvodu.
+    // Popisek je stav a den, na straně částka.
+    db.platby.forEach(function (p) {
+      var zk = zakazka(p.zakazka);
+      var kdo = zk ? jmenoKlienta(zk.klient) : jmenoKlienta(p.klient);
+      if (!sedi(p.cislo) && !sedi(p.druh) && !sedi(kdo)) return;
+      var stav = p.zaplaceno
+        ? 'paid ' + datum(p.zaplaceno)
+        : (p.vystaveno
+            ? ((p.splatnost && zDne(p.splatnost) < dnes())
+                ? 'past due ' + datum(p.splatnost)
+                : 'due ' + datum(p.splatnost))
+            : 'not issued');
+      out.push({ skupina: 'Invoices', nadpis: 'Invoice ' + p.cislo,
+                 pod: kdo ? kdo + ', ' + stav : stav,
+                 strana: cislo(p.castka), kam: 'kasa', id: p.id });
+    });
+
+    // Úkoly. Hledá se text a kdo. Popisek je termín, a když termín
+    // není, priorita slovem: úkol bez termínu má pořadí jenom podle ní.
+    (db.ukoly || []).forEach(function (u) {
+      if (!sedi(u.text) && !sedi(u.kdo)) return;
+      out.push({ skupina: 'Tasks', nadpis: u.text,
+                 pod: u.hotovo ? 'done'
+                    : (u.deadline ? zbyva(u.deadline) : PRIORITA_V_HLEDANI[u.priorita] || ''),
+                 kam: 'provoz', id: u.id });
+    });
+
+    // Sliby. Hledá se text a komu. Slib je závazek vůči člověku, takže
+    // jméno toho člověka do popisku patří.
+    db.sliby.forEach(function (s) {
+      var komu = jmenoKlienta(s.komu);
+      if (!sedi(s.text) && !sedi(komu)) return;
+      out.push({ skupina: 'Promises', nadpis: s.text,
+                 pod: (komu ? komu + ', ' : '') +
+                      (s.splneno ? 'kept' : zbyva(s.termin)),
+                 kam: 'sliby', id: s.id });
+    });
+
+    // Kontaktní osoby. Vedou na Client plus, protože osoby kreslí jedině
+    // ta obrazovka, a to vždycky pro JEDNOHO klienta (O.kontakty
+    // v 40-obchod.js). Id nálezu je proto id KLIENTA, ne osoby: kdyby
+    // tu stálo id osoby, obrazovka by se otevřela prázdná.
+    (db.kontakty || []).forEach(function (o) {
+      if (!sedi(o.jmeno) && !sedi(o.role) && !sedi(o.mail) && !sedi(o.tel)) return;
+      var kdo = jmenoKlienta(o.klient);
+      out.push({ skupina: 'Contacts', nadpis: o.jmeno,
+                 pod: [o.role, kdo, o.mail || o.tel].filter(Boolean).join(', '),
+                 kam: 'klient-plus', id: o.klient });
+    });
+
+    // Náklady. Popis nese záznam z novyNaklad(), nazev starší zápis;
+    // hledá se obojí, aby se nález nelišil podle toho, kdy výdaj vznikl.
+    db.naklady.forEach(function (n) {
+      if (!sedi(n.popis) && !sedi(n.nazev) && !sedi(n.druh)) return;
+      var zk = zakazka(n.zakazka);
+      out.push({ skupina: 'Costs', nadpis: n.popis || n.nazev || 'Cost',
+                 pod: [n.druh, zk ? zk.cislo + ' ' + zk.nazev : '',
+                       n.mesicne ? 'monthly' : datum(n.datum)]
+                      .filter(Boolean).join(', '),
+                 strana: cislo(n.castka), kam: 'kasa', id: n.id });
+    });
+
+    // Předplatné. Vede na Cashflow, protože opakované výdaje kreslí ono.
+    (db.predplatne || []).forEach(function (x) {
+      if (!sedi(x.nazev) && !sedi(x.poznamka)) return;
+      out.push({ skupina: 'Subscriptions', nadpis: x.nazev,
+                 pod: x.dalsi ? 'next ' + datum(x.dalsi) : 'monthly',
+                 strana: cislo(x.castka), kam: 'cashflow', id: x.id });
+    });
+
+    // Smlouvy. Cena ve smlouvě je ROČNÍ, tak se tak i píše. Číslo bez
+    // období by se četlo jako měsíční platba, a to je dvanáctkrát vedle;
+    // měsíční díl počítá smlouvyMesicne() a nepočítá se tady podruhé.
+    (db.smlouvy || []).forEach(function (m) {
+      if (!sedi(m.nazev) && !sedi(m.dodavatel) && !sedi(m.druh) &&
+          !sedi(m.poznamka)) return;
+      out.push({ skupina: 'Contracts', nadpis: m.nazev,
+                 pod: [m.dodavatel, m.konec ? 'ends ' + datum(m.konec) : 'open ended']
+                      .filter(Boolean).join(', '),
+                 strana: cislo(m.cena) + '/y', kam: 'provoz', id: m.id });
+    });
+
+    // Objednávky. Vedou na Documents, tam mají vlastní řadu čísel.
+    (db.objednavky || []).forEach(function (o) {
+      if (!sedi(o.cislo) && !sedi(o.dodavatel) && !sedi(o.stav) &&
+          !sedi(o.poznamka)) return;
+      out.push({ skupina: 'Orders',
+                 nadpis: [o.cislo, o.dodavatel].filter(Boolean).join(' '),
+                 pod: [o.stav, datum(o.datum)].filter(Boolean).join(', '),
+                 strana: cislo(o.castka), kam: 'dokumenty', id: o.id });
+    });
+
+    // Majetek. Popisek je den pořízení, ne zůstatková cena: odpis počítá
+    // 98-bydleni.js a druhý vzorec tady by se s ním rozešel.
+    (db.majetek || []).forEach(function (j) {
+      if (!sedi(j.nazev)) return;
+      out.push({ skupina: 'Assets', nadpis: j.nazev,
+                 pod: j.porizeno ? 'bought ' + datum(j.porizeno) : '',
+                 strana: cislo(j.cena), kam: 'provoz', id: j.id });
+    });
+
+    // Cesty. Pole kam v záznamu cesty je CÍL JÍZDY, ne obrazovka. Je to
+    // jediné místo v datové vrstvě, kde se to jméno potká samo se sebou,
+    // a proto to tady stojí napsané.
+    (db.cesty || []).forEach(function (c) {
+      if (!sedi(c.odkud) && !sedi(c.kam) && !sedi(c.ucel) && !sedi(c.kdo)) return;
+      out.push({ skupina: 'Trips',
+                 nadpis: [c.odkud, c.kam].filter(Boolean).join(' to '),
+                 pod: [datum(c.datum), c.ucel].filter(Boolean).join(', '),
+                 strana: cislo(c.km) + ' km', kam: 'provoz', id: c.id });
+    });
+
     return out;
   }
 
@@ -2854,6 +3070,18 @@ window.Etalon = window.Etalon || {};
     return posun(dnes(), 60);
   }
 
+  /** Stojí na té zakázce faktura vystavená v měsíci toho dne? Ptá se
+      na VYSTAVENÍ, ne na zaplacení: zaplacená faktura z pipeline zmizela,
+      protože peníze došly, a nezaplacená v ní stojí jako jistý příjem.
+      V obou případech je ten měsíc už zastoupený a druhý řádek by byl
+      tentýž příjem podruhé. */
+  function fakturaVMesici(idZakazky, kdy) {
+    return db.platby.some(function (p) {
+      return p && p.zakazka === idZakazky && p.vystaveno &&
+        stejnyMesic(zDne(p.vystaveno), kdy);
+    });
+  }
+
   /** Co se očekává, po položkách, s vahou podle fáze. Jisté je to,
       co je vystavené nebo zálohované, zbytek je vážený. */
   function pipeline() {
@@ -2885,13 +3113,37 @@ window.Etalon = window.Etalon || {};
     });
     // Paušály z péče. Jistý příjem, který se opakuje, tedy přesně to,
     // co výkyvy příjmů srovnává.
+    //
+    // MĚSÍC, NA KTERÝ UŽ FAKTURA STOJÍ, SE PŘESKAKUJE. Do vlny 16 se
+    // dvanáct paušálů počítalo natvrdo, bez ohledu na to, jestli za ně
+    // faktura vznikla. Dnes se nic nedublovalo jen shodou okolností:
+    // smyčka začíná na m = 1, tedy až příštím měsícem, a paušál se
+    // vystavuje na měsíc probíhající. Jakmile ho David vystaví dopředu,
+    // což je u paušálu běžné, započítá se ten měsíc DVAKRÁT: jednou
+    // jako vystavená faktura ze smyčky nad tímhle blokem a podruhé jako
+    // očekávaný paušál. Změřeno na zkušebních datech třikrát:
+    //   * jak data leží (z004 má pausal 0): 90 000 Kč před i po, tedy
+    //     rozdíl 0 Kč, protože dnes žádná zakázka v péči paušál nemá,
+    //   * s paušálem 9 000 Kč u z004 a bez faktury dopředu: 198 000 Kč
+    //     před i po, tedy oprava nestojí nic tam, kde se nic nedublovalo,
+    //   * s týmž paušálem a s fakturou vystavenou na příští měsíc:
+    //     207 000 az 198 000 Kč a vážené 178 200 az 169 200 Kč, tedy
+    //     o celý jeden paušál míň. Dvanáct řádků paušálu je jedenáct.
+    //
+    // Rozestup měsíců zůstává na posun(dnes(), m * 30), i když to není
+    // kalendářní měsíc: dvanáctý krok tak padne ještě do okna, které
+    // simulace() počítá, kdežto kalendářní dvanáctý měsíc by z něj vypadl
+    // a runway by se změnila i tam, kde se nic nedublovalo. Opravuje se
+    // dvojí započtení, ne rozvržení.
     db.zakazky.forEach(function (z) {
       if (z.faze !== 7 || !z.pausal) return;
       for (var m = 1; m <= 12; m++) {
+        var kdy = posun(dnes(), m * 30);
+        if (fakturaVMesici(z.id, kdy)) continue;
         out.push({
           druh: 'pausal', id: z.id + '-' + m, nazev: 'Retainer ' + z.nazev,
           klient: jmenoKlienta(z.klient), castka: z.pausal, vaha: 1,
-          vazene: z.pausal, kdy: posun(dnes(), m * 30), jiste: true
+          vazene: z.pausal, kdy: kdy, jiste: true
         });
       }
     });
@@ -3017,6 +3269,160 @@ window.Etalon = window.Etalon || {};
     return (db.predplatne || []).reduce(function (a, p) {
       return a + (Number(p && p.castka) || 0);
     }, 0);
+  }
+
+  // ============================================================
+  // NÁKLADY ZA OBDOBÍ (mezera M22)
+  //
+  // Report za období uměl fakturováno, zaplaceno a nezaplaceno, a u dvou
+  // dalších čísel musel napsat, že jsou za jiné období než zbytek
+  // tabulky (75-report.js, vetaPenez): obrat uměl jedině kalendářní rok
+  // z obratRok() a náklady jedině odtok().provoz, tedy měsíční veličinu,
+  // která sčítá db.naklady bez ohledu na datum i na příznak mesicne.
+  //
+  // MĚSÍČNÍ NÁKLAD SE ZA OBDOBÍ POČÍTÁ TOLIKRÁT, KOLIKRÁT V NĚM NASTAL.
+  // Je to celý rozdíl mezi "kolik mě to stojí měsíčně" a "kolik mě to
+  // stálo od ledna do června": pět tisíc měsíčně je za pololetí třicet
+  // tisíc, ne pět. Termín je den v měsíci, který drží datum (a když ho
+  // záznam nemá, den z dalsi); v měsíci, který ten den nemá, padne na
+  // poslední den měsíce, protože platba se neztratí, jen se posune.
+  //
+  // SLOŽENÍ JE TOTÉŽ JAKO U odtok().provoz, tedy náklady, předplatné
+  // a měsíční díl smluv. Jedině tak se dá číslo za období postavit vedle
+  // měsíčního odtoku a porovnat; kdyby tady stálo jen db.naklady, byla
+  // by to třetí definice provozních nákladů v jedné appce.
+  //
+  // JEDEN ROZDÍL PROTI smlouvyMesicne() TU JE, a je vědomý: měsíční díl
+  // se počítá jen za měsíce, ve kterých smlouva doopravdy běžela (mezi
+  // zacatek a konec). Měsíční pohled tuhle otázku položit nemůže,
+  // protože nemá měsíc, kterého by se ptal; období ho má, a smlouva,
+  // která loni skončila, letos nestojí nic.
+  // ============================================================
+
+  /** Den v měsíci, na který připadá opakovaná platba. Bere se z data
+      záznamu, a když ho nemá, z data další platby; bez obojího první,
+      protože měsíc, ve kterém se platí, je jistý, a den v něm ne. */
+  function denPlatby(zaznam) {
+    var d = denNeboNic(zaznam && zaznam.datum) || denNeboNic(zaznam && zaznam.dalsi);
+    return d ? d.getDate() : 1;
+  }
+
+  /** Kolikrát mezi od a do nastal měsíční termín na den vMesici.
+      odKdy je den, od kterého platba vůbec běží (prázdno znamená
+      "běží odjakživa", tedy záznam bez data, který v datech leží
+      a platí se dál).
+
+      Strop na tisíc měsíců není opatrnost, je to pojistka: období
+      přiletí z obrazovky a překlep v roce (9999 místo 2026) by jinak
+      nechal smyčku běžet skoro sto tisíc kol. */
+  function mesicniVyskyty(od, doKdy, vMesici, odKdy) {
+    var a = denNeboNic(od);
+    var b = denNeboNic(doKdy);
+    if (!a || !b || b < a) return 0;
+    var pocet = 0;
+    var m = new Date(a.getFullYear(), a.getMonth(), 1);
+    for (var i = 0; i < 1000 && m <= b; i++) {
+      var poslednivMesici = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      var kdy = den(new Date(m.getFullYear(), m.getMonth(),
+                             Math.min(vMesici, poslednivMesici)));
+      if (kdy >= od && kdy <= doKdy && (!odKdy || kdy >= odKdy)) pocet++;
+      m = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+    }
+    return pocet;
+  }
+
+  /** Kolik měsíců období protíná. Počítá se po kalendářních měsících,
+      protože po nich se platí opakované výdaje. */
+  function mesicuVObdobi(od, doKdy) {
+    var a = denNeboNic(od);
+    var b = denNeboNic(doKdy);
+    if (!a || !b || b < a) return 0;
+    return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1;
+  }
+
+  /** Náklady za období. Vrací součet, rozpad po zdrojích, položky
+      i součty po druzích, aby Report nemusel nad týmiž daty počítat
+      podruhé a rozejít se s tímhle číslem.
+
+      krat u položky je, kolikrát se v období zaplatila; celkem je
+      castka krát krat. Jednorázový náklad bez data se do žádného období
+      nepočítá: den, kdy se stal, není známý a hádat ho by znamenalo
+      posunout výdaj do měsíce, ve kterém nebyl. */
+  function nakladyObdobi(od, doKdy) {
+    var a = String(od || DEN_OD);
+    var b = String(doKdy || DEN_DO);
+    var polozky = [];
+    var soucet = { naklady: 0, predplatne: 0, smlouvy: 0 };
+
+    db.naklady.forEach(function (n) {
+      if (!n) return;
+      // Náklad s příznakem predplatne se přeskakuje ze stejného důvodu
+      // jako v odtok(): nese ho db.predplatne a jinak by se počítal
+      // dvakrát. Je to druhé a poslední místo, kde se ten příznak ptá.
+      if (n.predplatne === true) return;
+      var castka = Number(n.castka) || 0;
+      var krat = n.mesicne
+        ? mesicniVyskyty(a, b, denPlatby(n), n.datum || '')
+        : ((n.datum && n.datum >= a && n.datum <= b) ? 1 : 0);
+      if (!krat) return;
+      soucet.naklady += castka * krat;
+      polozky.push({ zdroj: 'naklad', id: n.id, nazev: n.popis || n.nazev || 'Cost',
+                     druh: n.druh || '', castka: castka, krat: krat,
+                     celkem: castka * krat });
+    });
+
+    (db.predplatne || []).forEach(function (x) {
+      if (!x) return;
+      var castka = Number(x.castka) || 0;
+      var krat = mesicniVyskyty(a, b, denPlatby(x), '');
+      if (!krat) return;
+      soucet.predplatne += castka * krat;
+      polozky.push({ zdroj: 'predplatne', id: x.id, nazev: x.nazev || 'Subscription',
+                     druh: 'subscription', castka: castka, krat: krat,
+                     celkem: castka * krat });
+    });
+
+    (db.smlouvy || []).forEach(function (m) {
+      if (!m) return;
+      var dil = Math.round((Number(m.cena) || 0) / 12);
+      if (!dil) return;
+      // Období se ořízne dobou, po kterou smlouva běžela, a uvnitř něj
+      // se měsíční díl počítá TÝMŽ pravidlem jako u nákladů: den v měsíci
+      // drží začátek smlouvy. Bez toho by týdenní report nesl celý
+      // měsíční díl každé smlouvy, tedy třikrát víc, než v tom týdnu
+      // odteklo. Smlouva bez začátku běží odjakživa, bez konce běží dál.
+      var odKdy = (m.zacatek && m.zacatek > a) ? m.zacatek : a;
+      var doKdyS = (m.konec && m.konec < b) ? m.konec : b;
+      var krat = mesicniVyskyty(odKdy, doKdyS, denPlatby({ datum: m.zacatek }), '');
+      if (!krat) return;
+      soucet.smlouvy += dil * krat;
+      polozky.push({ zdroj: 'smlouva', id: m.id, nazev: m.nazev || 'Contract',
+                     druh: m.druh || 'contract', castka: dil, krat: krat,
+                     celkem: dil * krat });
+    });
+
+    // Po druzích, v pořadí od největšího. Je to ta tabulka, kterou
+    // M22 jmenuje jako "výdaje po kategoriích"; druh je klíč tak, jak
+    // ho zapsal novyNaklad(), a prázdný druh je vlastní řádek, ne nula.
+    var mapa = {};
+    var poradi = [];
+    polozky.forEach(function (x) {
+      var k = x.druh || 'other';
+      if (mapa[k] === undefined) { mapa[k] = 0; poradi.push(k); }
+      mapa[k] += x.celkem;
+    });
+
+    return {
+      od: a, do: b,
+      mesicu: mesicuVObdobi(a, b),
+      naklady: soucet.naklady,
+      predplatne: soucet.predplatne,
+      smlouvy: soucet.smlouvy,
+      celkem: soucet.naklady + soucet.predplatne + soucet.smlouvy,
+      podleDruhu: poradi.map(function (k) { return { druh: k, castka: mapa[k] }; })
+        .sort(function (x, y) { return y.castka - x.castka; }),
+      polozky: polozky.sort(function (x, y) { return y.celkem - x.celkem; })
+    };
   }
 
   /** Kolik peněz za měsíc odteče. Provoz, osobní odběr, daň a DPH.
@@ -4237,15 +4643,59 @@ window.Etalon = window.Etalon || {};
     return jm.slice(0, 60) || 'Unnamed finding';
   }
 
+  /** Odkud se karta klienta vzala. Jsou to KLÍČE, ne text na displeji,
+      a jmenují se stejně jako hodnoty zakazka.zdroj z vlny 15 (referral,
+      web, portal), aby appka neměla dvě slovní zásoby na touž otázku.
+
+      Dvě jsou navíc: radar je nález Lovce, tedy cizí firma, která o mně
+      neví, a inbound je ten, kdo se ozval sám, tedy ručně zapsaná
+      poptávka z telefonu, z mailu nebo od dveří. "Ozval se sám" není
+      ani referral, ani web, ani portal: doporučení mě přineslo jméno,
+      formulář na webu je moje vlastní cesta a portál je veřejná
+      zakázka, kterou jsem si našel já.
+
+      teply je PRÁVNĚ NOSNÝ příznak, viz teplyKontakt() níž a paragraf 7
+      odst. 2 zákona 480/2004 Sb.: studenému se e-mail nabídnout nesmí.
+      Radar a portál jsou studené, protože protějšek o mně neví; kdo se
+      ozval sám, kdo přišel na doporučení a kdo vyplnil můj formulář,
+      oslovil mě první, a to je ten rozdíl, kvůli kterému tahle tabulka
+      vznikla. */
+  var ZDROJE_KLIENTA = {
+    radar: { teply: false },
+    portal: { teply: false },
+    inbound: { teply: true },
+    referral: { teply: true },
+    web: { teply: true }
+  };
+
+  /** Zdroj karty, prověřený. Neznámé slovo spadne na radar, tedy na
+      studený kontakt: u téhle otázky se smí chybovat jen jedním směrem
+      a překlep nesmí odemknout e-mail. */
+  function zdrojKlienta(z) {
+    var k = String(z || '').trim().toLowerCase();
+    return ZDROJE_KLIENTA[k] ? k : 'radar';
+  }
+
   /** Přijetí nálezu. Z příležitosti se udělá práce: karta klienta, aby
       bylo kam psát, a slib, aby to nezapadlo. Obojí v jedné změně, tedy
       jeden zápis a jedno překreslení.
 
       Idempotentní přes n.id. Druhé ťuknutí na tentýž nález vrátí to,
       co vzniklo poprvé. Nález se přitom neukládá, ukládá se jen to,
-      že jsem ho přijal a co z něj vzniklo. */
-  function prijmiNalez(n) {
+      že jsem ho přijal a co z něj vzniklo.
+
+      ZDROJ JE DRUHÝ ARGUMENT a výchozí je radar, takže volání z Radaru
+      (90-radar.js) se nemění. Do vlny 16 se sem psalo radar natvrdo,
+      jenže týmiž dveřmi jde od téhle vlny i RUČNĚ ZAPSANÁ POPTÁVKA
+      (mezera M20): karta se stavem lead a slib s termínem jsou u obojího
+      totéž a druhá cesta k témuž by znamenala dvě různá místa, kde
+      v appce vzniká klient. Bez tohohle parametru se ale poptávka
+      tvářila jako nález Lovce a Outreach ji vedl jako studený kontakt,
+      tedy bez nabídnutého e-mailu. Byla to nepravda o původu, a byla to
+      nepravda, která mění chování. */
+  function prijmiNalez(n, zdroj) {
     if (!n || !n.id) return null;
+    var zd = zdrojKlienta(zdroj);
     var r = radar();
     var uz = r.prijate[n.id];
     if (uz) {
@@ -4274,7 +4724,7 @@ window.Etalon = window.Etalon || {};
         // rámec v docs/09-agent.md. Co se do appky nedostane, to z ní
         // taky nemůže vypadnout.
         kontakt: '',
-        odkud: 'radar',
+        odkud: zd,
         mesto: '',
         poznamka: String(n.veta || ''),
         prvni: den(dnes()),
@@ -4282,7 +4732,7 @@ window.Etalon = window.Etalon || {};
         // ho smí přepsat na cokoli. zdroj je pole pro výpočet a nepřepisuje
         // se. Vypadá to jako totéž dvakrát, ale na tom, jestli se smí
         // nabídnout e-mail, nesmí viset text z ručně psaného pole.
-        zdroj: 'radar',
+        zdroj: zd,
         stav: 'lead',
         // URL zdroje se ukládá ke každému nálezu, který přijmu. Žádá to
         // právní rámec a je to jediná stopa, podle které se za měsíc pozná,
@@ -4419,13 +4869,20 @@ window.Etalon = window.Etalon || {};
       nabídku, a ten, kdo se ozval sám. Nález z Radaru je studený vždycky:
       je to cizí firma, která o mně neví. Neznámý původ se počítá taky
       jako studený, protože u téhle otázky se smí chybovat jen jedním
-      směrem. */
+      směrem.
+
+      ZAPSANÝ ZDROJ MÁ PŘEDNOST PŘED HLEDÁNÍM SLOV. Do vlny 16 tu stálo
+      jediné "zdroj === 'radar'" a všechno ostatní se poznávalo z textu
+      v odkud, protože jiný zdroj než radar do dat nikdo nezapisoval.
+      Od téhle vlny je zapisuje prijmiNalez(): ručně zapsaná poptávka
+      nese inbound a je teplá, protože se ten člověk ozval sám. Slova
+      v odkud zůstávají pro karty psané rukou, kde žádný klíč není. */
   function teplyKontakt(k) {
     if (!k) return false;
     var obchod = db.zakazky.some(function (z) { return z.klient === k.id; }) ||
                  db.nabidky.some(function (n) { return n.klient === k.id; });
     if (obchod) return true;
-    if (k.zdroj === 'radar') return false;
+    if (ZDROJE_KLIENTA[k.zdroj]) return ZDROJE_KLIENTA[k.zdroj].teply;
     return PRICHOZI.test(String(k.odkud || '').toLowerCase());
   }
 
@@ -4941,6 +5398,28 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Smazání zápisu z Inboxu. Do vlny 16 uměl Inbox zápis jedině
+      ODZNAČIT (zarazeno zpátky na false a vazba na null), takže se
+      překlep, dvojí nahrávka nebo zápis, který se ukázal jako nic,
+      nedal z hromádky dostat vůbec: zůstal ležet a Inbox tvrdil, že
+      je pořád co zpracovat.
+
+      Bere jedno id, nebo pole id, protože Inbox maže i po výběru.
+      Vrací počet smazaných; nula je běžná odpověď, ne chyba, a znamená,
+      že to id v datech není. Nevratné, tak za ním na obrazovce musí
+      stát potvrzení, stejně jako u smazNaklad(). */
+  function smazZapisy(ids) {
+    var jde = Array.isArray(ids) ? ids : [ids];
+    if (!jde.length) return 0;
+    return zmen(function (d) {
+      var pred = d.zapisy.length;
+      d.zapisy = d.zapisy.filter(function (w) {
+        return !(w && jde.indexOf(w.id) >= 0);
+      });
+      return pred - d.zapisy.length;
+    });
+  }
+
   function odskrtni(checklistId, index) {
     zmen(function (d) {
       var c = d.checklisty.filter(function (x) { return x.id === checklistId; })[0];
@@ -5099,7 +5578,14 @@ window.Etalon = window.Etalon || {};
     if (!isFinite(castka) || castka <= 0) return null;
     var kZakazce = (pole.zakazka && zakazka(pole.zakazka)) ? pole.zakazka : null;
     var z = {
-      id: 'n' + Date.now().toString(36),
+      // Id přes novaId(), ne přes holý Date.now(). Holý čas v milisekundách
+      // vyrobí dvěma výdajům zapsaným v téže milisekundě TOTÉŽ id, a to je
+      // primární klíč: sklad by druhý řádek poslal jako opravu prvního
+      // a jeden z těch dvou dokladů by tiše zmizel. Naměřeno: dvě volání
+      // novyNaklad() za sebou vrátila v jednom běhu tentýž řetězec.
+      // novaId() přidává tři náhodné číslice a používá ji celý zbytek
+      // souboru; tady zůstal starší tvar z vlny 6.
+      id: novaId('n'),
       datum: (pole.datum && /^\d{4}-\d{2}-\d{2}$/.test(pole.datum))
         ? pole.datum : den(dnes()),
       castka: castka,
@@ -5141,6 +5627,30 @@ window.Etalon = window.Etalon || {};
       zisk: cena - naklady,
       marze: cena > 0 ? (cena - naklady) / cena : null,
       polozky: polozky
+    };
+  }
+
+  /** Vazba úkolu na zakázku a na klienta, prověřená (mezera M15).
+
+      Úkoly zakládá ukPridej() v moduly/70-terminy.js, ne tenhle soubor,
+      ale ROZHODNOUT, jestli je id platné, patří sem: db je tady a jinde
+      by vznikl druhý úsudek nad týmiž daty. Volá se to jednou řádkou,
+      viz komentář u ukPridej().
+
+      NEEXISTUJÍCÍ ID SE ODMÍTNE a uloží se null, přesně jako v
+      novyNaklad(): odkaz nikam je horší než žádný odkaz, protože se
+      tváří jako údaj a obrazovka na něj otevře prázdno.
+
+      KLIENT SE Z HOTOVÉ ZAKÁZKY NEDOPOČÍTÁVÁ. Zakázka svého klienta zná
+      a přepsat ho do úkolu by znamenalo mít touž věc zapsanou dvakrát;
+      až se u zakázky klient změní, jedna z těch dvou kopií zestárne.
+      Pole klient je pro úkol, který k žádné zakázce nepatří, ale
+      k člověku ano, tedy pro to, co zakázka říct neumí. */
+  function vazbaUkolu(pole) {
+    var p = pole || {};
+    return {
+      zakazka: (p.zakazka && zakazka(p.zakazka)) ? p.zakazka : null,
+      klient: (p.klient && klient(p.klient)) ? p.klient : null
     };
   }
 
@@ -5334,6 +5844,12 @@ window.Etalon = window.Etalon || {};
     // jedna dostala dalsi podminku.
     kFakturaci: kFakturaci, vystaveno: vystaveno,
     penize: penize, obratRok: obratRok, rok: rok,
+    // Peníze za LIBOVOLNÉ období, vlna 16, mezera M22. Do téhle chvíle
+    // uměla datová vrstva obrat jedině za kalendářní rok a náklady
+    // jedině za měsíc, takže Report musel u dvou čísel napsat, že jsou
+    // za jiné období než zbytek tabulky. Obojí bere od a do ve tvaru
+    // YYYY-MM-DD, tedy přesně to, co vrací obdobi().
+    obratObdobi: obratObdobi, nakladyObdobi: nakladyObdobi,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
     // DPH, vlna 16. Sazba a rozpis patří k faktuře, odvod a dopad
     // k runway. Cashflow si dopad počítalo samo a rozcházelo se
@@ -5381,15 +5897,27 @@ window.Etalon = window.Etalon || {};
     // Radar. Nálezy jsou zvenku a neukládají se, ukládá se rozhodnutí
     // o nich. Outreach z nich a z klientů skládá kontext oslovení.
     prijmiNalez: prijmiNalez, odmitniNalez: odmitniNalez, radarStav: radarStav,
+    // Zdroje karty klienta, vlna 16. Ven jde tabulka, ne jen jména:
+    // kdo zakládá kartu, potřebuje vědět i to, jestli je ten zdroj
+    // teplý, a druhý seznam v modulu by se s tímhle rozešel.
+    ZDROJE_KLIENTA: ZDROJE_KLIENTA,
     kontextOsloveni: kontextOsloveni,
 
     novaZakazka: novaZakazka, posunFazi: posunFazi,
-    novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
+    novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,
+    // Smazání zápisu, vlna 16. Inbox uměl do téhle chvíle jedině
+    // odznačit, takže se z hromádky nedalo nic doopravdy odstranit.
+    smazZapisy: smazZapisy,
+    odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, rucnaFaktura: rucnaFaktura,
     zaplat: zaplat, novyNaklad: novyNaklad, smazNaklad: smazNaklad,
     // Marže zakázky. Cena minus přímé náklady, tedy to, co se z appky
     // do vlny 16 spočítat nedalo, protože náklad neměl zakázku.
     nakladyZakazky: nakladyZakazky, ziskZakazky: ziskZakazky,
+    // Vazba úkolu, vlna 16, mezera M15. Pole zakazka a klient na úkolu
+    // jsou nová; tohle je jediné místo, kde se rozhoduje, jestli je id
+    // platné, aby se úsudek nedělal dvakrát ve dvou souborech.
+    vazbaUkolu: vazbaUkolu,
     smazPlatby: smazPlatby,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
