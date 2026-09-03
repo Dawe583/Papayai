@@ -654,6 +654,25 @@ const PODKLADY = [
   ['.medallion', 'medailon']
 ];
 
+/* DVA VZHLEDY, ČTYŘI TŘÍDY BODY.CLASSNAME. Do dneška se tenhle soubor
+   ptal jen na Den a Noc (document.body.className = 'skin-den' nebo
+   'skin-noc'), tedy jen na sklo: druhý vzhled (body.plochy, viz
+   etalon.css, DRUHÝ VZHLED: BÍLÝ 3D SKEUOMORFISMUS) se tu nikdy
+   nezapnul, ani jednou, na žádném z obou pixelových měření níž.
+   Token --ink-3 na skeuomorfním --sk-zem tak nikdy neprošel bránou,
+   která ho jediná umí ověřit na vykreslených pixelech, ne na tokenu
+   (a token by tu navíc lhal dvakrát: --panel-a v tomhle vzhledu je
+   plochá barva, ale vykresluje se přes ni gradient --sk-plocha, přesně
+   ta past, kterou popisuje 03-design.md, oddíl Druhé měření).
+
+   Proto obě pixelová měření (SBER_TEXTU níž a SBER_RADKU) teď jedou ve
+   čtyřech třídách, ne ve dvou: ke Dni a Noci přibývá "skin-den plochy"
+   a "skin-noc plochy". Token-based souhrn kousek níž (proměnná
+   kontrast) se NEROZŠIŘUJE ze stejného důvodu, pro který vznikl tenhle
+   komentář: čte tokeny, ne pixely, takže by na druhém vzhledu jenom
+   lhal. */
+const VZHLEDY = ['skin-den', 'skin-noc', 'skin-den plochy', 'skin-noc plochy'];
+
 /* Sběr políček textu do 24 bodů, který na panelu neleží. Vrací je
    v souřadnicích stránky, aby se daly vyfotit.
 
@@ -663,6 +682,25 @@ const PODKLADY = [
    z Range přes obsah prvku, u polí řádek vystředěný v jejich výplni,
    a ještě se ořízne tím, co prvek ořezává: text na papíru reportu se
    roluje a jeho box pokračuje daleko pod hranu papíru. */
+/* Dojezd příchodu před každým pixelovým měřením.
+
+   P.najezd nasazuje dětem pod ohybem třídu .ceka (krytí drží, posun
+   9 bodů, pohyb.css) a IntersectionObserver je pouští. V appce by se
+   bez dojezdu měřil posunutý stav; v galerii se dnes neměří nic
+   jiného, protože pohyb.js do nahled/index.html nejde: naměřeno
+   0 výskytů dojedVse a 0 prvků se třídou ceka v sestavené galerii
+   (13 zásahů grepu na "ceka" jsou q-denik-cekani a .cekam, tedy jiná
+   jména). Volání je proto dnes prázdné a stojí tu jako stráž: až
+   galerie pohyb dostane, měření se nemusí hledat znovu. Za dvojí
+   stráží, aby chybějící vrstva bránu neshodila. */
+async function dojedPrichody(p) {
+  await p.evaluate(() => {
+    const E = window.Etalon || {};
+    if (E.app && E.app.dojedVse) { E.app.dojedVse(); return; }
+    if (E.pohyb && E.pohyb.dojedVse) E.pohyb.dojedVse();
+  });
+}
+
 const SBER_TEXTU = (podklady) => {
   const orezano = el => {
     const r = el.getBoundingClientRect();
@@ -734,7 +772,14 @@ const SBER_TEXTU = (podklady) => {
          políček). Dojezdem do zřetele se oříznuté boxy složí tak, jak
          to vidí oko; overflow hidden je programově rolovatelný, takže
          to projde i tam. */
-      try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      /* behavior: instant JE POVINNÉ, NE OZDOBA. Rolovací plochy appky
+         mají scroll-behavior: smooth (knihovna.css, .q-posuv), a při
+         plynulém rolování se obdélník čte z polohy PŘED skokem:
+         getBoundingClientRect hned po volání vrátí místo, kde prvek
+         teprve byl. Vynucený skok srovná polohu ještě před čtením. */
+      try { el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch (e) {
+        try { el.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+      }
       const s = getComputedStyle(el);
       /* LAŤKA VELIKOSTI, zvednutá 19. srpna ze 14,5 na 24 bodů.
 
@@ -783,11 +828,27 @@ const SBER_TEXTU = (podklady) => {
         radky = [...rg.getClientRects()];
       }
       let vzato = false;
-      radky.forEach(q => {
+      // Pořadové číslo prvku se musí znát UŽ TEĎ, protože políčko si ho
+      // odnese s sebou: podle něj se před focením prvek najde znovu
+      // a jeho obdélník se přepočítá. Viz OSVEZ_TEXTU níž.
+      const mojeMereno = poradi;
+      radky.forEach((q, iRadku) => {
         const x = Math.max(q.left, clip.l), y = Math.max(q.top, clip.t);
         const w = Math.min(q.right, clip.r) - x;
         const h = Math.min(q.bottom, clip.b) - y;
         if (w < 2 || h < 2) return;
+        /* ŘÁDEK USEKNUTÝ ROLUJÍCÍM RODIČEM SKORO CELÝ SE NEMĚŘÍ.
+           Zbyde z něj jen vršek stoupavých tahů (A, R, l) a antialiasing
+           té slupky dá pixel, který není ani tuš, ani podklad, takže
+           nejsvětlejší bod v ní lže ve prospěch nálezu. Najito druhým
+           vzhledem (viz VZHLEDY výš), který sem poprvé pustil pixelový
+           kontrast: papír Reportu, Noc, poslední viditelná řádka vysoká
+           2,34 bodu z celého řádku 20 (T5), tedy 11,7 procenta, dala
+           4,4993:1, zatímco touž řádku beze změny tuše ve skle (podklad
+           skoro černý, slupka nevynikne) dává 14,35:1. Práh 60 procent
+           nechá projít každý řádek, který čtenář fakticky čte, a vyřadí
+           jen slupku před ním, kterou příští krok rolování odkryje celou. */
+        if (h < (q.bottom - q.top) * 0.6) return;
         vzato = true;
         out.push({
           obrazovka: cap ? cap.textContent.trim() : '?',
@@ -797,13 +858,103 @@ const SBER_TEXTU = (podklady) => {
           text: text.slice(0, 20),
           px,
           tus: s.color,
-          x: x + window.scrollX, y: y + window.scrollY, w, h
+          x: x + window.scrollX, y: y + window.scrollY, w, h,
+          mereno: mojeMereno, radek: iRadku, pole: !!pole
         });
       });
-      if (vzato) el.dataset.mereno = String(poradi++);
+      if (vzato) {
+        el.dataset.mereno = String(poradi++);
+        // Nosič textu bývá dítě (papír reportu má text v <div class="text">).
+        // Bez značky by ho přepočet před focením nenašel a měřil by
+        // obdélníky celého prvku místo těch, ze kterých políčko vzniklo.
+        if (nosic !== el) nosic.dataset.merenoNosic = '1';
+      }
     });
   });
   return out;
+};
+
+/* PŘEPOČET POLÍČKA TĚSNĚ PŘED FOCENÍM. OPRAVA, NE OZDOBA.
+
+   SBER_TEXTU výš si každý prvek nejdřív přiveze do zřetele
+   (el.scrollIntoView) a teprve pak si zapíše obdélník řádku
+   v souřadnicích stránky. To je správně v okamžiku sběru, jenže
+   focení přišlo až POTOM, po celém průchodu: každý další
+   scrollIntoView pohnul tímtéž rolujícím rodičem, takže políčko
+   sebrané dřív leželo v době focení jinde, a p.screenshot({fullPage,
+   clip}) vyfotil cizí kus galerie. Nejvíc to bylo vidět na papíru
+   Reportu, který je v rámečku .phone dlouhý dokument s desítkami
+   textů: brána na něm hlásila 1,05 az 4,18:1 proti laťce 4,5:1,
+   ačkoliv papír je --surf-a (Den naplocho #f7f8fb) a tuš --ink, tedy
+   přes 15:1. Že to byl ořez mimo prvek a ne barva, je vidět
+   i z počtu: týž sběr dal v Dni 36 políček a v Noci naplocho 93,
+   a to je táž stránka s toutéž sazbou, jen s jinak odrolovanými
+   rámečky.
+
+   Přepočet dělá totéž co sběr, jen pro jeden prvek a v pravou
+   chvíli: najde ho podle data-mereno, přiveze do zřetele a vrátí
+   obdélník radek s pořadovým číslem, které si políčko odneslo.
+   Vrací null, když prvek zmizel nebo z řádku zbyla slupka pod 60
+   procenty výšky, tedy stejnou mez jako sběr; takové políčko se
+   nefotí a nepočítá. Průhledné písmo (styl skryv) polohu nemění,
+   takže přepočet smí běžet až po jeho nasazení. */
+const OSVEZ_TEXTU = (k) => {
+  const orezano = el => {
+    const r = el.getBoundingClientRect();
+    const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    let n = el.parentElement;
+    while (n) {
+      const s = getComputedStyle(n);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const q = n.getBoundingClientRect();
+        box.l = Math.max(box.l, q.left);
+        box.t = Math.max(box.t, q.top);
+        box.r = Math.min(box.r, q.right);
+        box.b = Math.min(box.b, q.bottom);
+      }
+      n = n.parentElement;
+    }
+    return box;
+  };
+  const el = document.querySelector('[data-mereno="' + k.mereno + '"]');
+  if (!el) return null;
+  try { el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch (e) {
+    try { el.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+  }
+  const s = getComputedStyle(el);
+  const clip = orezano(el);
+  let radky;
+  if (k.pole) {
+    const r = el.getBoundingClientRect();
+    const stred = (r.top + r.bottom) / 2;
+    const px = parseFloat(s.fontSize);
+    radky = [{ left: r.left + parseFloat(s.paddingLeft),
+               right: r.right - parseFloat(s.paddingRight),
+               top: stred - px * 0.62, bottom: stred + px * 0.62 }];
+  } else {
+    const nosic = el.querySelector(':scope > [data-mereno-nosic]') || el;
+    const rg = document.createRange();
+    rg.selectNodeContents(nosic);
+    radky = [...rg.getClientRects()];
+  }
+  const q = radky[k.radek];
+  if (!q) return null;
+  const x = Math.max(q.left, clip.l), y = Math.max(q.top, clip.t);
+  const w = Math.min(q.right, clip.r) - x;
+  const h = Math.min(q.bottom, clip.b) - y;
+  if (w < 2 || h < 2) return null;
+  if (h < (q.bottom - q.top) * 0.6) return null;
+  /* Souřadnice se vracejí V OKNĚ, ne ve stránce, a fotí se bez
+     fullPage. Dva důvody, oba měřené: prvek je po dojezdu v okně
+     z definice, takže výřez okna je táž kresba, a fullPage snímek
+     rastruje celou galerii (přes 10 000 bodů výšky) znovu pro každé
+     z 280 políček, což je většina doby běhu téhle brány. Výřez se
+     pro jistotu ořízne oknem: řádek širší než okno by jinak dal
+     Playwrightu obdélník mimo plochu a snímek by spadl. */
+  const l = Math.max(0, x), t = Math.max(0, y);
+  const r = Math.min(innerWidth, x + w), d = Math.min(innerHeight, y + h);
+  if (r - l < 2 || d - t < 2) return null;
+  return { x: l, y: t, w: r - l, h: d - t };
 };
 
 /* Přiznané výjimky kontrastu na řádku seznamu. Klíč je
@@ -1304,12 +1455,14 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      ve stejném poměru jako v appce. Co galerie neukáže, je obsah, který
      do fragmentu nikdo nenapsal, viz hlavičku souboru. */
   const textNaPodkladu = [];
-  for (const skin of ['skin-den', 'skin-noc']) {
+  for (const skin of VZHLEDY) {
     await p.evaluate(s => {
       document.body.className = s;
       document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+      document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
     }, skin);
     await p.waitForTimeout(350);
+    await dojedPrichody(p);
     const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
     // Barvu písma i rytinu je nutné sebrat naráz: rytina je text-shadow
     // a kreslila by se dál i pod průhledným písmem.
@@ -1318,8 +1471,15 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
       ' text-shadow: none !important; caret-color: transparent !important; }' });
     await p.waitForTimeout(200);
+    let zmizelo = 0;
     for (const k of policka) {
-      const snimek = await p.screenshot({ fullPage: true,
+      // Obdélník ze sběru je jen adresa prvku, ne místo na fotce: než
+      // se fotí, prvek se přiveze do zřetele znovu a obdélník se
+      // přepočítá. Viz OSVEZ_TEXTU výš.
+      const cerstve = await p.evaluate(OSVEZ_TEXTU, k);
+      if (!cerstve) { zmizelo++; continue; }
+      k.x = cerstve.x; k.y = cerstve.y; k.w = cerstve.w; k.h = cerstve.h;
+      const snimek = await p.screenshot({
         clip: { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) } });
       const d = dekodujPng(snimek);
       let nejtmavsi = 2, nejsvetlejsi = -1;
@@ -1337,10 +1497,15 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
           pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi)) });
     }
+    if (zmizelo) console.log('  ' + skin + ': ' + zmizelo +
+      ' políček se před focením nedalo přepočítat (prvek zmizel nebo z řádku' +
+      ' zbyla slupka pod 60 procenty výšky), neměří se');
     await skryv.evaluate(n => n.remove());
   }
-  await p.evaluate(() =>
-    document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno')));
+  await p.evaluate(() => {
+    document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+    document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
+  });
 
   const propadlo = textNaPodkladu.filter(t => t.nejhorsi < 4.5);
   console.log('\nkontrast textu do 24 bodů na skle a v drážce, měřený na vykreslených pixelech:');
@@ -1388,16 +1553,34 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      obsahem. Nula znamená, že zvýraznění pod písmeno nesahá. */
   const radkoveStavy = [['klid', false], ['vybráno', true]];
   const naRadku = {};
-  for (const skin of ['skin-den', 'skin-noc']) {
+  for (const skin of VZHLEDY) {
     for (const [jmenoStavu, zvyraznit] of radkoveStavy) {
       await p.evaluate(([s, zv]) => {
         document.body.className = s;
         document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+        /* ROLOVÁNÍ ZPÁTKY NA NULU, JINAK SE FOTÍ JINDE, NEŽ SE MĚŘÍ.
+           Sběr textu výš si každý prvek přiváží do zřetele, takže po
+           něm zůstávají rámečky galerie odrolované. Řádky se ale fotí
+           snímkem CELÉ STRÁNKY (fullPage) a v něm Chromium plochu
+           přeskládá do plné výšky: vnitřní odrolování se do těch
+           souřadnic nepromítne a políčko trefí cizí kus stránky.
+           Naměřeno: bez návratu hlásila brána 50 políček s poměrem
+           1,00:1 v klidu na řádcích Hlavní nabídky ve Dni naplocho,
+           a totéž políčko po zvýraznění 15,5 az 16,0:1, tedy tuš
+           proti tuši místo tuše proti podkladu. Po návratu na nulu
+           nula takových políček. Nula je zároveň stav, ve kterém se
+           galerie otevírá, takže se neměří vymyšlená poloha. */
+        document.querySelectorAll('*').forEach(n => {
+          if (n.scrollTop) n.scrollTop = 0;
+          if (n.scrollLeft) n.scrollLeft = 0;
+        });
+        window.scrollTo(0, 0);
         document.querySelectorAll('.screen :is(.row, .item, .chk, .q-polozka, .q-nabidka-polozka)' +
           ':is([data-go], [data-akce], [data-back], [data-i])')
           .forEach(r => r.classList.toggle('vybrano', zv));
       }, [skin, zvyraznit]);
       await p.waitForTimeout(350);
+      await dojedPrichody(p);
       const radky = await p.evaluate(SBER_RADKU);
       const skryv = await p.addStyleTag({ content:
         '[data-mereno], [data-mereno]::placeholder {' +
@@ -1405,8 +1588,45 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
         ' text-shadow: none !important; caret-color: transparent !important; }' });
       await p.waitForTimeout(200);
       for (const r of radky) {
-        const snimek = await p.screenshot({ fullPage: true,
-          clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: Math.max(1, r.h) } });
+        /* ŘÁDEK SE PŘIVEZE DO OKNA A FOTÍ SE BEZ fullPage, a je to
+           čistě rychlost, ne jiná kresba. fullPage nutí Chromium
+           rastrovat celou galerii (13 650 bodů výšky na 1240 široké
+           stránce, změřeno na sestavené galerii) znovu pro KAŽDÝ
+           snímek řádku; okenní klip rastruje jen okno.
+
+           NAMĚŘENO na téhle galerii, dvacet řádků rozprostřených po
+           celé stránce a vybraných tímtéž selektorem jako o kus výš:
+           fullPage klip 694 ms na snímek, okenní klip včetně rolování
+           177 ms na snímek, tedy 3,9 krát rychleji, a snímky jsou
+           BAJTOVĚ SHODNÉ, 20 z 20 (druhý pokus na šesti jiných řádcích
+           762 proti 279 ms, 6 ze 6 shodných). Selektor najde v galerii
+           346 řádků a fotí se v osmi průchodech (čtyři vzhledy krát
+           klid a vybráno), takže ušetřených 517 ms na snímku je to,
+           co dělá z běhu brány dvanáct minut (tolik změřil stavitel
+           katalogu na ELAPSED procesu) místo zhruba pěti.
+
+           Roluje se JEN OKNO. Vnitřní rolování zůstává na nule, kam ho
+           postavil zápis o kus výš, takže obdélníky sebrané ve
+           stránkových souřadnicích platí dál a odečítá se od nich jen
+           skutečná poloha okna, přečtená zpátky z prohlížeče (scrollTo
+           umí skončit jinde, než se řeklo, u konce stránky vždycky).
+           Řádek vyšší než okno by se do okenního klipu nevešel, tak
+           pro něj zůstává stará cesta; v dnešní galerii takový není
+           (nejvyšší řádek 76 bodů proti oknu 1000 bodů). */
+        const vys = Math.max(1, r.h);
+        const okno = (p.viewportSize() || { height: 1000 }).height;
+        let snimek;
+        if (vys <= okno) {
+          const posun = await p.evaluate(y => {
+            window.scrollTo(0, y);
+            return window.scrollY;
+          }, Math.max(0, r.y - 200));
+          snimek = await p.screenshot({
+            clip: { x: r.x, y: r.y - posun, width: Math.max(1, r.w), height: vys } });
+        } else {
+          snimek = await p.screenshot({ fullPage: true,
+            clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: vys } });
+        }
         const d = dekodujPng(snimek);
         // Snímek je při deviceScaleFactor 2 dvakrát větší než obdélník
         // v bodech. Poměr se počítá z obrázku, ne z konstanty: kdo změní
@@ -1444,6 +1664,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   await p.evaluate(() => {
     document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
     document.querySelectorAll('.vybrano').forEach(n => n.classList.remove('vybrano'));
+    /* Okno zpátky na nulu. Smyčka řádků výš oknem roluje (fotí se
+       okenní klip, ne fullPage), a nula je stav, ve kterém se galerie
+       otevírá: co přijde po téhle funkci, nemá měřit odrolovanou
+       stránku jen proto, že se před ní fotilo. */
+    window.scrollTo(0, 0);
   });
 
   const radkove = Object.values(naRadku).filter(t => t.klid != null && t['vybráno'] != null);
@@ -1508,11 +1733,21 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const kontrastPotizi = propadlo.length + chybi.length + radkovePropadlo.length +
     vyjimkyBezNalezu.length + (radkove.length ? 0 : 1);
 
-  /* MAČKÁNÍ TEXTU. Měří se jednou, v Dni: sazba se mezi skiny neliší,
-     jen barva (materiál mění barvu, ne geometrii, viz hlavičku). */
-  await p.evaluate(() => { document.body.className = 'skin-den'; });
-  await p.waitForTimeout(300);
-  const mackaniVse = await p.evaluate(SBER_MACKANI);
+  /* MAČKÁNÍ TEXTU. Den proti Noci se neměří dvakrát: sazba se mezi nimi
+     neliší, jen barva (materiál mění barvu, ne geometrii, viz hlavičku).
+     Sklo proti druhému vzhledu (body.plochy) ale změřit musí, protože
+     tam geometrie stejná NENÍ: etalon.css, oddíl PLOCHA SKUPINY A
+     ODSAZENÍ, dává řádku seznamu ve druhém vzhledu navíc 12 bodů
+     vodorovné výplně z obou stran (DVANÁCT, NE ŠESTNÁCT), a užší řádek
+     může zalomit text, který se v tenčím skle vešel na jeden řádek. */
+  let mackaniVse = [];
+  for (const trida of ['skin-den', 'skin-den plochy']) {
+    await p.evaluate(t => { document.body.className = t; }, trida);
+    await p.waitForTimeout(300);
+    const dilci = await p.evaluate(SBER_MACKANI);
+    dilci.forEach(m => { m.vzhled = trida; });
+    mackaniVse.push(...dilci);
+  }
   const klicMackani = m => m.obrazovka + '|' + m.znacka;
   const mackani = mackaniVse.filter(m => !VYJIMKY_MACKANI[klicMackani(m)]);
   const mackaniVyjimky = mackaniVse.filter(m => VYJIMKY_MACKANI[klicMackani(m)]);
@@ -1523,7 +1758,8 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   if (mackani.length) {
     mackani.slice(0, 8).forEach(m => console.log(
       '  ' + (m.druh === 'radek' ? 'řádek ' + m.pomer.toFixed(2) : 'ořez ' + m.o + ' bodů').padEnd(14) +
-      m.obrazovka.padEnd(21) + ' ' + m.znacka.padEnd(16) + ' ' + JSON.stringify(m.text)));
+      m.obrazovka.padEnd(21) + ' ' + m.znacka.padEnd(16) + ' ' + JSON.stringify(m.text) +
+      (m.vzhled === 'skin-den plochy' ? '  [plochy]' : '')));
     if (mackani.length > 8) console.log('  a ' + (mackani.length - 8) + ' dalších');
   } else {
     console.log('  nic, žádný řádek pod 1,35 a nic oříznutého');

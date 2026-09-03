@@ -219,6 +219,55 @@
 
       <div class="rule bleed mt3"></div>
 
+      <!-- STOH POSLEDNÍCH ČTYŘ NABÍDEK (Kokonut UI card-stack.tsx
+           1.1.0, rodina q-stoh v preview/kokonut.css).
+
+           PROČ. Seznam pod ním odpovídá na otázku "co všechno leží",
+           tedy jedním řádkem na nabídku: jméno, štítek, částka. Neřekne
+           ale, co je NAHOŘE, tedy která nabídka mlčí nejdéle a kolik je
+           v ní peněz, protože v řádku 44 bodů je částka drobným písmem
+           vedle štítku. Stoh vezme čtyři nejčerstvější a udělá z první
+           kartu s částkou v T2 (24 bodů), s klientem pod ní a se čtyřmi
+           údaji nad ní.
+
+           DVĚ ŤUKNUTÍ, DVĚ VĚCI. První rozloží stoh (kokonut.js
+           obsluhuje samo), druhé na rozložené kartě otevře tu nabídku,
+           tedy touž cestu jako řádek v seznamu (posunNabidku). Rozklad
+           je svisle pod 480 body plochy a do stran nad nimi, ale karet
+           jsou VŽDYCKY čtyři: brána shoda.js počítá viditelné prvky
+           a čtyři na telefonu proti dvěma na stole by byl nález.
+
+           Kreslí ho O.nabidky v moduly/40-obchod.js; tenhle výpis je
+           návrhová pravda pro galerii. -->
+      <!-- BEZ mt3: rozestup dává mřížka plochy, ne třída.
+
+           2. září, opravář, nález brány preview/mezery.js. Stoh přibyl
+           v téhle vlně a s ním třída mt3 (24 bodů). Plocha je mřížka
+           s vlastní roztečí 24, takže se obojí sčítalo: naměřeno na
+           402, díra mezi .pair a .q-stoh 48 bodů proti 40 v uloženém
+           snímku, a na 1920 sloupec 165,4 proti 148,2. Bez mt3 zbude
+           roztec mřížky, tedy 24 bodů (s3, na žebříku doktríny), a na
+           1920 klesne sloupec o těch 24 pod uložené číslo. -->
+      <button class="q-stoh" type="button" data-stoh data-p="nbStoh"
+              aria-expanded="false" aria-label="Latest proposals, tap to fan out">
+        <div class="q-stoh-karta" data-index="0" data-id="n1">
+          <dl class="q-stoh-udaje">
+            <dt>State</dt><dd>Sent</dd>
+            <dt>Silent</dt><dd>7 days</dd>
+          </dl>
+          <b class="q-stoh-titulek">40,000</b>
+          <span class="q-stoh-pod">Client B</span>
+        </div>
+        <div class="q-stoh-karta" data-index="1" data-id="n4">
+          <dl class="q-stoh-udaje">
+            <dt>State</dt><dd>Rejected</dd>
+            <dt>Silent</dt><dd>2 days</dd>
+          </dl>
+          <b class="q-stoh-titulek">20,000</b>
+          <span class="q-stoh-pod">Client E</span>
+        </div>
+      </button>
+
       <div class="q-seznam roste2" data-p="seznam">
 
         <button class="q-polozka klik" data-akce="posun" data-id="n1">

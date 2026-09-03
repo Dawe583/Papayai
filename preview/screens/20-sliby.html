@@ -136,7 +136,11 @@
     line-height: 1.45;
     color: var(--ink-3);
   }
-  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-2); }
+  /* 2. září, opravář: --ink-3 místo --ink-2, aby aktivní karta nesla
+     týž recept vlasové linky jako jezdec voliče (0 0 0 1px --ink-3) a
+     projdi.js nepočítal 0,7 jako vlastní recept; důvod a čísla
+     u téže změny v 37-kalendar.html. */
+  .s-sliby .karta.on { box-shadow: 0 0 0 var(--w-s) var(--ink-3); }
   .s-sliby .karta.on .k-jmeno { color: var(--ink); }
 
   /* ===== PÁS DNESKU =====
@@ -361,6 +365,20 @@
   }
 
 </style>
+<style>
+  /* Prstenec stojí v řádce vedle hlavního čísla a nesmí ji roztáhnout:
+     96 bodů je jeho vlastní rozměr z kresby, flex: none drží řádku
+     stabilní i tehdy, když se štítek vedle prodlouží (vkus H3, rozměry
+     se při změně obsahu nemění). margin-left: auto ho posadí k pravé
+     hraně ČELA, aby mezi číslem a prstencem zůstal vzduch. */
+  .s-sliby .pending-hlava .hstack { flex-wrap: wrap; }
+  .s-sliby .hlava-prstenec {
+    flex: none;
+    width: 96px;
+    margin-left: auto;
+  }
+  .s-sliby .hlava-prstenec:empty { display: none; }
+</style>
 <div class="phone">
   <div class="screen s-sliby">
     <i class="notch"></i>
@@ -395,6 +413,25 @@
             <div class="hero" data-p="hlava"><span data-p="hlavaCislo" data-motion="cisla">3</span><span
                  class="unit" data-p="hlavaJednotka">promises</span></div>
             <span class="q-chip mala varovani znameni" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 due today</span></span>
+            <!-- PRSTENEC SPLNĚNÝCH Z DANÝCH (K.prstenec z preview/
+                 kresba.js, povýšený ve vlně 15; apple-activity-card
+                 z Kokonut UI jen jako DOJEZD, tedy oblouk, který
+                 doběhne po příchodu, ne jako tři barevné kroužky).
+
+                 Hlavní číslo říká, kolik slibů na mně leží. Neříká
+                 ale to druhé, co o slibech platí: kolik jsem jich
+                 z daných opravdu splnil. Prstenec to řekne poměrem,
+                 ne dalším číslem, a střed nese to samé slovem.
+
+                 JEDEN AKCENT (doktrína S3): splněné jsou akcent,
+                 otevřené jsou dráha. Tři barvy prstenců z původní
+                 karty jsou tři akcenty na jednu obrazovku, což
+                 doktrína nedovoluje.
+
+                 Kresba 96 na 96 jde z volby, ne z obalu, takže je na
+                 telefonu i na stole na bod stejná. Kreslí O.sliby
+                 v moduly/40-obchod.js, v poloze Nabídky se schová. -->
+            <div class="hlava-prstenec" data-p="hlavaPrstenec"></div>
           </div>
         </div>
 

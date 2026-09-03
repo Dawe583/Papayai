@@ -436,7 +436,28 @@
         </div>
         <div class="q-dialog-pata">
           <button class="q-btn holy" data-akce="smazZpet">Back</button>
-          <button class="q-btn plny pozor" data-akce="smazOpravdu">Delete</button>
+          <!-- DRŽENÍ MÍSTO DRUHÉHO ŤUKNUTÍ (Kokonut UI hold-button.tsx
+               1.0.0, modifikátor .drzeni v preview/knihovna.css, cvaknutí
+               přes P.drzeni v pohyb.js).
+
+               Do 2. září tu stálo obyčejné tlačítko: dialog se otevřel
+               ťuknutím na Delete a zavřel druhým ťuknutím na Delete,
+               tedy dvě ťuknutí na téže souřadnici v odstupu, který
+               zvládne palec omylem. Držení 420 ms je ta samá délka,
+               jakou má v appce každé podržení (rozdělovník, medailon,
+               nabídka), a plnění pod nápisem říká, kolik ještě zbývá.
+
+               Plnění je ::before se scaleX (vkus P2: šířka se
+               neanimuje), pruh nese --pozor s krytím 0,3 POD obsahem,
+               takže bílý nápis proti výplni --pozor drží kontrast
+               i v půlce plnění. Nápis se mění posuvem (q-btn-posuv):
+               oba texty leží v DOM, slot má šířku toho delšího, takže
+               se dialog při držení nehne o bod (vkus H3). -->
+          <button class="q-btn plny pozor drzeni" type="button"
+                  data-akce="smazOpravdu" data-drzeni="420">
+            <span class="q-btn-drzeni-plneni" aria-hidden="true"></span>
+            <span class="q-btn-posuv"><span>Hold to delete</span><span>Release</span></span>
+          </button>
         </div>
       </div>
     </div>

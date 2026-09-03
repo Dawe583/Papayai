@@ -308,6 +308,22 @@
     stroke: var(--ink-3); stroke-width: 1.5; fill: none;
     stroke-linecap: round; stroke-linejoin: round;
   }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): prstenec fází pod grafem v ČELE (370 na 128 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
 </style>
 <div class="phone">
   <div class="screen s-vyhled" data-slot="vyhled">
@@ -355,7 +371,22 @@
               Without a balance it is a chart, not an answer.
             </div>
             <div class="mt3">
-              <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
+              <!-- POSUVNÝ NÁPIS, vlna 15 (Kokonut UI slide-text-button.tsx
+                   1.0.0). Tlačítko odchází z Runwaye na Nastavení a do
+                   téhle vlny to na něm napsané nebylo: člověk ťukl na
+                   "Add account balance" a ocitl se na cizí obrazovce.
+                   Druhý nápis stojí v DOM od začátku a slot má šířku
+                   podle DELŠÍHO z obou ("Opens Settings" 106 bodů proti
+                   "Add account balance" 143), takže se tlačítko při
+                   najetí nezmění o bod (vkus H3). Přejezd 250 ms --ease
+                   jen pod hover:hover; na dotyku se nic nemění a nápis
+                   zůstává ten první. -->
+              <button class="q-btn plny akcent posuv" type="button" data-go="nastaveni">
+                <span class="q-btn-posuv">
+                  <span>Add account balance</span>
+                  <span aria-hidden="true">Opens Settings</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -420,6 +451,18 @@
           <span class="lbl">What is coming</span>
           <span class="lbl" data-p="pocet">9 items</span>
         </div>
+
+        <!-- TRYCHTÝŘ FÁZÍ NAD SEZNAMEM, vlna 15 (bklit funnel-chart.tsx,
+             @bklitui/ui 0.0.0). Seznam vypisuje osm položek a devátý
+             řádek shrne zbytek roku; z osmi řádků se nedá přečíst, kde
+             pipeline vázne. Trychtýř to řekne tvarem: čtyři fáze podle
+             váhy (10, 25, 40 a 100 procent z VAHY_VYCHOZI v data.js),
+             hrubá částka v každé, procento u jména.
+
+             240 na 96 bodů z data-sirka, tedy stejně na telefonu i na
+             stole. Vážená čísla zůstávají v seznamu pod ním: trychtýř
+             je tvar, seznam jsou hodnoty. -->
+        <div class="center mt2 sk-plat" data-p="faze" data-sirka="240" data-vyska="96"></div>
 
         <div class="q-seznam" data-p="pipeline">
           <button class="q-polozka klik" data-go="zakazka" data-id="z001">

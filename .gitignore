@@ -50,3 +50,5 @@ DerivedData/
 preview/_*.js
 .vercel
 .env*
+preview/_*.html
+

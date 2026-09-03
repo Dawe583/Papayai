@@ -143,6 +143,37 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   padding-right: calc(var(--pad-x) + var(--sa-r));
 }
 
+/* ============================================================
+   PAPRSKY POD ZEMÍ KŮŽE SKLA. canvas.q-zem-paprsky (vlna 15)
+
+   Zdroj: Kokonut UI beams-background.tsx, verze 1.0.0 (pruhy světla
+   za sklem, canvas s rozostřením; vrstva backdrop-blur 50 se
+   nepřebírá, vkus S5 a M1: rozostření jen na pevných lištách, sklo
+   lišty a palety má nad paprsky co lámat). Plátno sází build.py jako
+   první dítě .screen (paprsky()), kreslí ho preview/kokonut.js.
+
+   Leží POD obsahem, ne nad ním: .screen má isolation: isolate
+   (etalon.css, body.app .screen), takže z-index -1 tu znamená nad
+   výplní obrazovky a pod každým dítětem v toku, tedy pod .stage
+   i lištou. Bez skriptu je plátno hidden a display none, aby brány
+   kompozice a mezer (které canvas počítají mezi kresby) měřily
+   dnešní čísla; v kůži Surface je zhasnuté vždy: zem tam nese jeden
+   kužel světla a zrno (etalon.css --sk-zem-lesk) a dvanáct pohyblivých
+   pruhů by z jednoho světla udělalo dvanáct. Krytí drží data-kryti
+   (0,10 všude, 0,14 na Přihlášení), měřeno v kokonut.js proti
+   nejtmavšímu bodu, viz build.py paprsky().
+   ============================================================ */
+.app .q-zem-paprsky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.app .q-zem-paprsky[hidden],
+body.plochy .q-zem-paprsky { display: none; }
+
 /* Rytá čára vedená přes celou desku končí u hrany displeje, ne u okraje
    obsahu. Když okraj o bezpečnou zónu naroste, musí o tutéž zónu
    narůst i záporný okraj čáry, jinak by čára v krajině skončila
@@ -395,6 +426,38 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   z-index: 45;
   padding-bottom: calc(24px + var(--sa-b));
 }
+
+/* ============================================================
+   ZÁVĚS PLACHTY. #zaves (build.py ZAVES, app.js plachta a zavriPlochu)
+
+   Vrstva pod deskou plachty (z-index 44 pod 45), přes celou obrazovku,
+   bez doteku (pointer-events none: tažení dolů a Escape zavírají
+   plachtu dál, klepnutí vedle ní nic). Ve skle zůstává průhledná:
+   snímky kontrastu obrazovek pod plachtou se měří v dnešních číslech
+   a sklo své ztlumení řeší rozostřením desky. V kůži Surface (nález 9
+   kritiků, stůl 1440: plachta 640 x 370 ležela přes ČELO i boky bez
+   ztlumení) je to břidlice #111827 s krytím 0,24 ve Dni (nad zemí
+   #e4e7ec dává rgb(177,181,189); potlačená tuš --ink-3 0,66 na ní
+   měří 5,25:1, tedy text pod závěsem zůstává nad laťkou 4,5:1)
+   a čerň 0,40 v Noci (rgb(13,14,16), --ink-3 bílá 0,6 na ní 7,26:1).
+   Příchod 225 ms s plachtou, odchod 150 ms jen krytím (vkus P4:
+   odchod kratší, jen opacity; motion.dev AnimatePresence exit).
+   ============================================================ */
+.zaves {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(17, 24, 39, 0.24);
+  transition: opacity 0.15s var(--ease-out, ease);
+}
+body.plochy .zaves.on {
+  opacity: 1;
+  transition-duration: var(--t-prichod, 0.225s);
+}
+body.plochy.skin-noc .zaves,
+body.plochy .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
 .plocha .stage {
   display: flex;
   flex-direction: column;
@@ -522,6 +585,29 @@ body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k
 /* Klíč řádku nese jméno repozitáře i mimo bok, tedy i v ČELE, kde je
    dráhy víc a zlom nastane jen u opravdu dlouhého jména. */
 body.app .view > .screen > .stage .list > .row .k { overflow-wrap: anywhere; }
+
+/* HODNOTA SE NELÁME UPROSTŘED ČÍSLA.
+
+   2. září, opravář, nález kritika stolu. Pravidlo výš míří na .k i na
+   .v jedním výčtem, jenže .k nese jméno repozitáře (jeden token bez
+   místa na zlom) a .v nese částku, a ta místo na zlom má: čárka mezi
+   tisíci. Anywhere ho využije a spočítá minimální šířku prvku z jedné
+   číslice, takže se dráha sesype na ni. Naměřeno na Cash na 1920 v
+   kůži Surface, bok All invoices: 9 hodnot z 9 zlomených, "5,000" na
+   dvě řádky v krabici 25 bodů široké a 41 vysoké, "5,000×" dokonce na
+   tři řádky. Přečíst se nedá ani jedna.
+
+   NORMAL, NE nowrap. Nowrap by hodnotu z dráhy vystrčil ven a brána
+   přetečení preview/stul.js by ji chytila; normal jen vrátí zlom na
+   místa, kde v textu opravdu jsou (mezera), takže číslo drží pohromadě
+   a dráha se roztáhne na jeho šířku, jak se dráha chovat má. Klíč .k
+   si anywhere ponechá, ten ho potřebuje. */
+body.app .view > .screen > .stage > .deska-bok .v,
+body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] .v,
+body.app .view > .screen > .stage > [data-p="otevreny"] .v {
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
 
 /* 3. LÁMANÝ NADPIS. text-wrap: pretty nemění počet řádek, jen nedovolí,
    aby na poslední z nich zůstalo jedno slovo. V dráze o 299 bodech se
@@ -687,7 +773,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      vystředěných v tisíci bodech visí ve vzduchu bez opory. Osmnáct jich
      bývalo do sloučení obrazovek na jedenáct rodin, viz docs/16-backlog.md,
      položka 12. */
-  .app .s-nabidka .stage > .mods {
+  .app .s-nabidka .stage > .mods,
+  .app .s-nabidka .stage > .celo-tok > .mods {
     flex: none;
     align-content: start;
     margin-bottom: 0;
@@ -743,7 +830,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      v kolečku je ten medailon, který má z PC zmizet. */
   .app .dock .bok-znak {
     padding-left: 24px;
-    margin-bottom: var(--s3);
+    /* s2 místo s3 od vlny 15: pata boku dostala dva řádky po 40
+       (Command a účet) a s 18 moduly měřil obsah lišty 931 bodů na
+       okně 900 (Surface 919 na 876), účet ležel 7 bodů pod hranou.
+       Osm bodů odsud, šestnáct z linky nad patou a mezery paty dají
+       dohromady 51: po opravě 880 na 900 a 868 na 876 (sonda 1440). */
+    margin-bottom: var(--s2);
   }
 
   /* Moduly si berou zbytek výšky a pata sedne pod ně. Když se seznam
@@ -806,15 +898,154 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      linka, protože pod ní nejsou místa, ale úkony, a to je jiný druh
      věci. */
   .app .dock .bok-rule {
-    margin: var(--s3) 0 var(--s2);
+    margin: var(--s2) 0 var(--s1);   /* s3 a s2 do vlny 15, viz .bok-znak */
     flex: none;
   }
   .app .dock .bok-pata {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    gap: 0;   /* 2 do vlny 15, viz .bok-znak; řádky paty mají rozteč 30 a 40 */
   }
+
+  /* ===== PATA BOKU: ŘÁDEK COMMAND A ŘÁDEK ÚČTU (vlna 15) =====
+     Oba kreslí app.js (radekPovelu, radekUctu). Jsou to ovladače, ne
+     položky seznamu, tak mají 40 bodů (vkus H2: zásah aspoň 40, ideál
+     44; plán vlny 15 chtěl 44, ale s 18 moduly se dva řádky po 44 do
+     okna 900 nevešly: obsah lišty 931 na 900 ve skle a 919 na 876
+     v Surface, účet 7 bodů pod hranou; se 40 a s těsnějšími mezerami
+     hlavy a linky je to 880 a 868, sonda 1440 na 900), kdežto řádky
+     modulů 30 s roztečí 32 (jejich zásah zůstává nálezem 7 první
+     vlny, viz hlášení). Odsazení zleva 24 a mezera 14 jsou tytéž jako
+     u řádku modulu, aby značka stála na jedné svislici (x 24 na 1440).
+
+     Command: Kokonut UI command-button.tsx 1.0.0 (ikona, text, zkratka
+     jako klávesa vpravo). Obrys --rule-d z knihovna.css .q-btn.obrys
+     zůstává, popisek je T6 jako u řádků modulů, klávesa q-klavesa
+     (knihovna.css) s margin-left auto. Lesk při najetí sází knihovna
+     jen ve skle a jen pod hover: hover; tady se nic nehýbe.
+
+     Účet: Kokonut UI profile-dropdown.tsx (jméno, e-mail, podobizna
+     v prstenci, čárka). Spoušť je q-karta na jeden stupeň (--e-1 ve
+     skle z knihovna.css), výplň řádku 4 a 10, aby 40 bodů drželo
+     podobiznu 32 s prstencem 2 body (outline, ne stín: elevace.js
+     počítá recepty, vkus S3 jeden akcent). Nabídka se otevírá NAHORU
+     (bottom 100 %), protože řádek stojí na dně boku a lišta je
+     rolovací schránka (overflow-y auto), takže cokoli pod hranou by
+     se uřízlo; šířka řádku 180 (228 lišty bez výplně 24 a 24) drží
+     nejmenší šířku nabídky 180 z knihovna.css. Písmo, ořez a
+     text-wrap podle vkusu T2, T8: jméno i adresa v jedné řádce
+     s trojtečkou, nikdy zalomené. ===== */
+  .app .dock .bok-povel {
+    width: 100%;
+    min-height: 40px;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 8px 0 23px;
+    margin-top: 2px;
+    text-align: left;
+  }
+  .app .dock .bok-povel > svg {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Prostrkání 0 jako u .slot .nm v etalonu, ne 0,12 em jako u řádků
+     modulů: v Surface má lišta 180 bodů a po značce 20, dvou mezerách
+     8 a klávese Ctrl K (51) zbývá na popisek 62; Command s 0,12 em
+     měřil 62 v 52 a končil trojtečkou (snímek 2. září, "Com…"),
+     s 0,04 em 60 v 52, s 0 měří 57 (vkus T4: nápis tlačítka se
+     nezalamuje ani nekrátí). */
+  .app .dock .bok-povel .nm {
+    min-width: 0;
+    font-size: var(--t6);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .dock .bok-povel .q-klavesa {
+    margin-left: auto;
+    padding: 1px 4px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    white-space: nowrap;
+  }
+  .app .dock .q-ucet {
+    position: relative;
+    margin-top: 2px;
+  }
+  .app .dock .q-ucet-spoust.q-karta {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 4px 10px 4px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--r-m);
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .app .dock .q-ucet-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+  .app .dock .q-ucet-text b,
+  .app .dock .q-ucet-mail {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Proklad 1,2 místo T5 a T6 z tokenů: dva řádky textu s prokladem
+     tokenů měřily 37 a řádek účtu 45 bodů (sonda 1440), s 1,2 měří
+     16,8 + 14,4 + 1 = 32,2, tedy tolik co podobizna, a řádek drží 40. */
+  .app .dock .q-ucet-text b { font-size: var(--t5); line-height: 1.2; font-weight: 500; }
+  .app .dock .q-ucet-mail { font-size: var(--t6); line-height: 1.2; color: var(--ink-3); }
+  .app .dock .q-ucet-podobizna {
+    width: 32px;
+    height: 32px;
+    font-size: var(--t6);
+    outline: 2px solid var(--akcent);
+    outline-offset: 1px;
+  }
+  .app .dock .q-ucet-carka {
+    flex: none;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transform-origin: center;
+    transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), stroke var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  .app .dock .q-ucet-spoust[aria-expanded="true"] .q-ucet-carka {
+    stroke: var(--akcent);
+    transform: scale(1.1);
+  }
+  .app .dock .q-ucet-nabidka {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + var(--s1));
+    z-index: 6;
+    min-width: 0;
+    transform-origin: bottom center;
+  }
+  .app .dock .q-ucet-nabidka .q-nabidka-polozka { min-height: 40px; }
+  .app .dock .q-ucet-odhlasit { color: var(--pozor-tich-tuz); }
   /* Řádek Record se drží, ne mačká, takže pod prstem zůstává zamáčknutý
      tak dlouho, jak dlouho se drží. Je to totéž znamení, jaké mělo
      podržení medailonu, jen na rytině: hloub a o odstín světlejší. */
@@ -1485,6 +1716,60 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
    styly_css), takže je to jediné místo, kde stačí shodná váha
    a nemusí se přidávat další. Stíny !important mají pořád, ten je
    kvůli ".plochy * { box-shadow: none !important }" nutný odkudkoliv.
+
+   ÚROVEŇ KAŽDÉ NÁDOBY ROZVRŽENÍ, A PROČ PRÁVĚ TA
+
+   Smlouva materiálu má pět úrovní (ZEM, PLÁT, LIST, STUDNA, KLÁVESA)
+   a každá věc na obrazovce patří právě do jedné. Nádoby rozvržení sem
+   patří taky, jenže většina z nich do úrovně ZEM, tedy nekreslí nic,
+   a to se nedá poznat z kódu: prázdné pravidlo se nepíše. Tabulka je
+   proto zápis rozhodnutí, ne popis kódu. Naměřeno getComputedStyle na
+   sestavené appce, Den, kůže plochy, 402 na 874 a 1440 na 900, všech
+   35 pohledů z DOM (sonda mimo repozitář, obdoba preview/_desky.js):
+
+     nádoba          úroveň  naměřená výplň a vrh              kdo sází
+     .screen         ZEM     rgb(216,220,229) + zrno, bez vrhu etalon.css
+     .stage          ZEM     rgba(0,0,0,0), bez vrhu           nikdo
+     .celo-tok       ZEM     rgba(0,0,0,0), bez vrhu           nikdo
+     .deska-bok      ZEM     rgba(0,0,0,0), bez vrhu           tenhle
+     .q-karta        PLÁT    rgb(252,253,255) + --sk-1         knihovna
+      .deska-bok
+     .stats          PLÁT    rgb(252,253,255) + --sk-1         etalon
+     .stats .stat    ZEM     rgba(0,0,0,0), bez vrhu           tenhle
+     .dock (lišta)   CHROM   --sk-plat + --sk-3, r 24          etalon
+     .sheet.on       CHROM   --sk-plat + --sk-4                etalon
+     .zaves          vrstva  břidlice 0,24 Den, čerň 0,40 Noc  tenhle
+     .q-zem-paprsky  zhasnuto display: none                    tenhle
+
+   PROČ JSOU DRÁHY ZEM A NE PLÁT. .celo-tok a .deska-bok jsou dráhy
+   modulárního sloupce, tedy krabice, které nesou polohu a nic víc.
+   Kdyby dostaly plochu, ležel by v nich seznam nebo karta, které
+   plochu už mají, a vznikla by karta v kartě (vkus V3, smlouva 3.3).
+   Naměřeno na 35 pohledech krát dvě šířky, sonda hledala v každé dráze
+   background-color, background-image i box-shadow: natřených drah je
+   18 a všech 18 je .drawer.q-harmonika, tedy harmonika, která plátem
+   být má. Ani jedna .deska-bok a ani jedna .celo-tok natřená není,
+   a uvnitř drah stojí plát (.list, .q-seznam, .q-karta nebo .drawer),
+   takže by druhá plocha byla pokaždé plocha na ploše.
+   Výjimka .q-karta.deska-bok (Flat tax na Cash) kartou zůstává: je to
+   karta, která si vzala roli dráhy, ne dráha s plochou.
+
+   PROČ JE .stage ZEM. Je to rolovací schránka přes celou plochu okna
+   (stůl 1200 na 900 na 1440). Plát té velikosti by zakryl zem i s
+   kuželem světla a zrnem, tedy jediné, co v téhle kůži drží hloubku
+   pod obsahem, a všechny desky by ležely na ploše se stejným jasem
+   (naměřeno: plát 1,25 az 1,59 proti zemi, plát proti plátu 1,00).
+
+   PROČ SE PAPRSKY V TÉHLE KŮŽI NEKRESLÍ VŮBEC. Plátno q-zem-paprsky
+   vkládá build.py do každé obrazovky jako první dítě .screen. Naměřeno
+   na 35 pohledech krát dvě šířky krát Den a Noc, celkem 140 měření:
+   svítících pláten 0, getComputedStyle display "none" a
+   getBoundingClientRect 0 na 0 bodů, tedy v kůži Surface
+   nekreslí ani bod a kontrast desek ani textu snížit nemůže. Drží to
+   pravidlo "body.plochy .q-zem-paprsky { display: none }" v oddílu
+   PAPRSKY POD ZEMÍ výš; důvod je tam popsaný (zem tu má jeden kužel
+   světla, dvanáct pohyblivých pruhů by z jednoho světla udělalo
+   dvanáct).
    ============================================================ */
 
 /* STATISTIKA PLOCHU NEDOSTÁVÁ, ačkoliv ve výčtu skla stojí vedle karty
@@ -1516,6 +1801,34 @@ body.plochy .hlaska {
   background-image: var(--sk-lesk-barva);
   box-shadow: var(--sk-3) !important;
 }
+
+/* HLÁŠKA MUSÍ BÝT NAD PLACHTOU A NAD ZÁVĚSEM. body.plochy
+
+   Věta výš říká "nad vším", jenže rejstřík vrstev v tomhle souboru ji
+   drží na 40, a to je POD závěsem (44) i pod vysouvací plochou (45).
+   Ve skle to nevadí: závěs je tam trvale průhledný (opacity 0, oddíl
+   ZÁVĚS PLACHTY) a plachta je průsvitná. V kůži Surface je závěs
+   břidlice s krytím 0,24 ve Dni a plachta neprůhledná deska, takže se
+   z hlášky stane buď ztlumená, nebo úplně schovaná zpráva.
+
+   NAMĚŘENO na vykreslených bodech (Playwright plus PIL, Den, kůže
+   plochy, otevřená plocha, pilulka 77 na 40 bodů, tedy 3 080 bodů2),
+   poměr tuše proti výplni pilulky:
+     stůl 1440   bez závěsu 10,96:1   se závěsem 6,91:1
+     telefon 402 bez závěsu 12,11:1   se závěsem 1,01:1
+   Na telefonu je plachta přes celý displej, takže pilulka zmizela
+   celá: naměřený bod uvnitř ní je 214,218,227, tedy podklad plachty,
+   ne hláška. Zpráva "Saved" se v tu chvíli neukáže vůbec.
+
+   Stupeň 46 je nad plachtou (45) a pod zámkem (60): zámek zamyká celou
+   appku a přes něj nesmí ani hláška. Je to totéž pořadí, jaké má
+   sonner (toast nad dialogem) i MUI Snackbar. Změřeno po opravě:
+   telefon 12,11:1 a stůl 10,96:1 i s otevřenou plochou.
+
+   SKLO SE NEHNE ANI O BOD: pravidlo nese body.plochy, mimo něj zůstává
+   40. Že stejné pořadí potřebuje i sklo, stojí v hlášení jako nález
+   pro dráhu, která sklo vlastní; tady se sklo měnit nesmí. */
+body.plochy .hlaska { z-index: 46; }
 body.plochy .zamek {
   background-color: var(--sk-zem);
   background-image: var(--sk-zem-lesk);
@@ -1539,3 +1852,425 @@ body.plochy .zamek {
    Mezera mezi klapkami (.flap.gap) nic nekreslí, tak nic nedostane. */
 body.plochy .flap { box-shadow: var(--sk-2) !important; }
 body.plochy .flap.gap { box-shadow: none !important; }
+
+/* ============================================================
+   VZDUCH KOLEM PLOCHY NA TELEFONU. body.plochy, do 899,98 px
+
+   Ve skle nemá seznam ani bok vrh, takže nevadilo, že okraj displeje
+   drží .screen (výplň 16) a .stage s overflow-x: clip začíná přesně
+   na hraně obsahu: naměřeno na 402, .stage x 16..386 a každá plocha
+   x 16..386, tedy 0 bodů místa po stranách. V tomhle režimu má plocha
+   vrh --sk-1 (dohoz 6 na každou stranu) nebo --sk-2 (dohoz 8) a
+   rolovací schránka ho na obou bocích usekla: 82 dvojic prvek a ořez
+   na 34 obrazovkách, na Cash 14 z 30 ploch, na Zakázkách 7 z 8
+   (nález 3 kompozice).
+
+   Okraj se přenáší ze .screen na .stage. Ořez rolovací schránky běží
+   po hraně výplňového rámečku, ne obsahu (CSS Overflow 3), takže 16
+   bodů výplně je 16 bodů místa pro stín, a obsah stojí na týchž
+   souřadnicích jako dřív: změřeno po opravě, plochy x 16..386, .stage
+   x 0..402, ořezaných dvojic 0. Lišta má vlastní absolutní left
+   a right od výplňového rámečku .screen a ten se výplní nemění
+   (16..386 před i po); rytá čára .rule.bleed jde záporným okrajem
+   do výplně .stage a dál končí na hraně displeje (0..402).
+
+   Overflow: visible na .stage se nezkoušelo: plocha by přestala
+   rolovat a rolování je jediné, co brání useknutí obsahu.
+
+   VÁHA. .app .view .screen.s-zapis > .stage (screens/10-zapis.html)
+   sází padding-left z var(--stul-l), který pod 900 px neexistuje,
+   takže by se na Zápisu odsazení propadlo na nulu; body.app.plochy
+   s pěti třídami (0,5,1) tuhle čtyřtřídovou sestavu (0,4,0) přebíjí.
+
+   Zdroj: taste-skill S1 (stín patří ke tvaru, ne k jeho ořezu)
+   a doktrína vzduchu s2 = 16 od hrany displeje (docs/03-design.md).
+   ============================================================ */
+@media (max-width: 899.98px) {
+  body.app.plochy .view > .screen {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.app.plochy .view > .screen > .stage {
+    padding-left: calc(var(--pad-x) + var(--sa-l));
+    padding-right: calc(var(--pad-x) + var(--sa-r));
+    /* ZAOSTŘENÝ PRVEK NESMÍ SKONČIT POD LIŠTOU. body.plochy, telefon
+
+       Lišta je na telefonu plovoucí deska (position: absolute,
+       z-index 3, 370 na 76 bodů na 16,784 při okně 402 na 874)
+       a v téhle kůži je NEPRŮHLEDNÁ: výplň --sk-plat, naměřeno
+       rgb(217,221,230). Ve skle je průsvitná, takže se přes ni
+       aspoň něco prokreslí; tady je pod ní tma.
+
+       Výplň zdola už tu je (padding-bottom 76 + 24 + zóna, oddíl
+       LIŠTA v toku výš), jenže ta drží jen konec obsahu. Doskrolování
+       na zaostřený prvek se řídí ROLOVACÍ VÝPLNÍ, ne obsahovou: podle
+       CSS Scroll Snap 1 zmenšuje scroll-padding "optimální oblast
+       pohledu", a bez ní prohlížeč zarovná spodek prvku na spodek
+       rolovací schránky, tedy 76 bodů pod horní hranu lišty.
+
+       NAMĚŘENO na sestavené appce (Playwright, 402 na 874, Den, kůže
+       plochy, všech 35 pohledů z DOM): postupně se zaostřil každý
+       zaostřitelný prvek mimo lištu a změřilo se, kolik bodů z něj
+       leží v obdélníku lišty. Před opravou 55 prvků pod lištou,
+       nejhorší Zakázky div.item 76 bodů z 79, tedy celý zaostřený
+       řádek neviditelný; Termíny button.q-polozka 68, Kalendář 56.
+       Po opravě 0 prvků a nejmenší vzduch nad lištou 24 bodů (s3).
+
+       Číslo je totéž jako obsahová výplň, tedy 76 (lišta) + 24 (s3,
+       vzduch nad ní) + bezpečná zóna. Píše se znovu a ne přes
+       proměnnou proto, že obsahová výplň se sází o 400 řádků výš
+       v jiném mediálním dotazu a bez lišty; kdyby se sdílely, vypnutí
+       jedné by tiše vyplo druhou.
+
+       SKLO SE NEHNE ANI O BOD: pravidlo nese body.app.plochy. Že
+       stejnou rolovací výplň potřebuje i sklo, stojí v hlášení jako
+       nález pro dráhu, která sklo vlastní.
+       Zdroj: vkus H2 (zásah a zaměření musí být vidět) a WCAG 2.4.11
+       Focus Not Obscured, kde zaostřený prvek nesmí být zakrytý
+       plovoucím obsahem autora. */
+    scroll-padding-bottom: calc(76px + var(--s3) + 10px + var(--sa-b));
+
+    /* Dolní výplň roste o týchž 10 bodů, o kolik se zvedla lišta
+       (oddíl níž). Bez ní by se vzduch mezi koncem obsahu a horní
+       hranou lišty scvrkl z 24 na 14: obsah končí 110 bodů nad dnem
+       obsahového rámečku .screen (874 mínus výplň 14 je 860, tedy
+       konec obsahu na 750) a lišta začíná na 774. Sklo si drží
+       svých 76 plus 24 v pravidle .app .stage o 1650 řádků výš. */
+    padding-bottom: calc(76px + 34px + var(--sa-b));
+  }
+
+  /* ===== LIŠTA SE ZVEDLA O 10 BODŮ, ABY JÍ DISPLEJ NEUSEKL VRH =====
+     body.plochy, telefon
+
+     NAMĚŘENO PŘED OPRAVOU (sestavená appka, Playwright, 402 na 874,
+     Den i Noc, kůže plochy): deska lišty 370 na 76 na souřadnici
+     16,784, tedy vlevo 16 a vpravo 16, ale dole jen 14. Recept
+     --sk-3 má nejdelší člen 0 22px 34px -14px, tedy vrh, který podle
+     počtu (22 plus polovina rozostření 17 minus dohoz 14) sahá pod
+     desku 25 bodů.
+
+     VYKRESLENÝ VRH JE ALE DELŠÍ NEŽ TEN POČET. Změřeno na Cash
+     (Den, kůže plochy, .stage dočasně schovaná, lišta odsazená 200
+     bodů ode dna, aby se vešel celý; svislý profil v ose x 200
+     porovnaný se zemí vedle lišty v x 8):
+       vzdálenost pod deskou   0    5   10   16   20   24   32   40
+       o kolik je tmavší      59   33   25   15    9    9    6    5
+     Od zhruba 40 bodů je rozdíl 4 az 5 stupňů šedi a dál neklesá; to
+     už není vrh, to je vodorovný přechod země (kužel světla) mezi
+     středem a okrajem. Vrh tedy pracuje asi do 32 bodů.
+
+     CO Z TOHO PLYNE. Se čtrnácti body místa se vrh na hraně displeje
+     usekl v místě, kde měl ještě 22 az 23 stupňů šedi z 59, tedy asi
+     38 procent své hloubky; lišta pak vypadá přilepená ke spodku.
+     S dvaceti čtyřmi je řez v místě, kde zbývá 11 stupňů, tedy 19
+     procent. Skok na hraně se tím zmenšil na polovinu.
+
+     PROČ 24 A NE 32 NEBO 40. Dvacet čtyři je s3 z doktríny
+     (docs/03-design.md, rozestupy 8/16/24/40/48/72) a je to týž
+     vzduch, jaký si lišta drží nad obsahem. Vrh by celý schovalo až
+     40 (s4), jenže o těch 26 bodů navíc by přišel obsah na každé
+     obrazovce telefonu; 32 v žebříku rozestupů vůbec není. Zbylých
+     19 procent hloubky je přiznaná cena.
+
+     PROČ JEN body.plochy. Vrh --sk-3 má jenom kůže Surface; sklo má
+     pod lištou vlastní kresbu a smlouva materiálu zakazuje hnout se
+     sklem byť o bod. Že by týž vzduch slušel i sklu, je nález pro
+     dráhu, která sklo vlastní, ne důvod ho tady přepsat.
+     Zdroj: vkus S1 (stín patří ke tvaru, ne k jeho ořezu). */
+  body.app.plochy .view > .screen > .dock {
+    bottom: calc(24px + var(--sa-b));
+  }
+}
+
+/* BOK JE SLOUPEC, NE KARTA. body.plochy
+
+   etalon.css u řádku 1148 (pozůstatek plochého režimu z vlny 12) dává
+   v tomhle režimu :is(.q-karta, .deska-bok, .stats .stat) plnou bílou
+   výplň --material-plna, kdežto oddíl DRUHÝ VZHLED tamtéž říká "BOK
+   PLOCHU NEDOSTANE" a tenhle soubor to výš u statistiky opakuje. Na
+   displeji z toho byl bílý obdélník r 24 bez vrhu a bez vlasové
+   hrany, uvnitř kterého leží druhá bílá plocha seznamu (plocha
+   v ploše), a sousední boky srůstaly: Cash na 402 bokNaklady
+   b 1110,4 = bokCesty y 1110,4, mezera 0; Nastavení na 1440 div.stat
+   225,8 x 73,4 bílý (nález 2 kompozice). Statistika je trojice čísel
+   dělená vzduchem, bok je dráha, a dráha se nekreslí: plochu nesou
+   až seznamy a karty v ní. Karta, která je zároveň bokem
+   (.q-karta.deska-bok, Flat tax na Cash), kartou zůstává.
+
+   Váha 0,5,1 a 0,3,1 přebíjí 0,3,1 z etalonu (tenhle soubor se sází
+   za ním). Až etalon řádek 1148 opraví, tohle nic nepřebíjí a jen
+   drží průhlednost, aby se výplň nevrátila pod jiným jménem.
+   Zdroj: taste-skill V3 (žádná karta v kartě, sloupec není karta). */
+body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
+body.app.plochy .stats .stat { background-color: transparent; }
+
+@media (min-width: 900px) {
+  /* KARTA V ROLI BOKU MĚŘÍ TOLIK, KOLIK MÁ OBSAHU. body.plochy, stůl
+
+     Mřížka roztahuje položky na výšku řady (align-self: normal se
+     u mřížky chová jako stretch) a nad 858 bodech výřezu to u čtyř
+     a víc boků stojí i výslovně, kvůli společné spodní hraně
+     (oddíl u @container deska 858 až 1151). Ve skle je bok průhledný,
+     tak roztažení nikdo nevidí. Tady je karta bílá plocha s vrhem,
+     a roztažená karta je prázdná bílá deska: Cash na 1440
+     .q-karta.mt3.deska-bok h 308,2 s obsahem asi 95 bodů, tedy asi
+     213 bodů prázdné bílé (nález 8 kompozice). Po opravě h 99,1;
+     pod kartou zůstává zem, a zem prázdná být smí.
+
+     A OPAČNÁ VADA TÉŽE ŘADY: karta má overflow: hidden (kvůli rohům
+     a lesku), takže její samočinná nejmenší výška je nula a řada, ve
+     které stojí, ji nemusí vůbec vzít v úvahu: karta DPH na Cash 1440
+     stála v řadě s kontrolkou slibu (44) a měřila 36 bodů, ukazatel
+     i text pod ním byly uříznuté (ve skle je to tak dodnes, tady se
+     sklo nehýbe). Se start by karta přetekla přes bok pod sebou
+     (změřeno: karta b 508,8, bok y 449,4), proto k tomu výška
+     z obsahu (height: max-content; min-height: max-content řadu
+     nezvedne, změřeno): řada se zvedne na 95,4 a bok pod ní sjede
+     z 449,4 na 532,8.
+
+     Totéž pro plochy ČELA. Seznam, karta, harmonika i mřížka modulů
+     jsou v tomhle režimu bílé plochy s vrhem, a roztažená plocha
+     vedle vyššího boku je táž prázdná bílá deska: bez tohoto by po
+     zvednutí řady kontrolka slibu (.list, 44) měřila 103,4. Ve skle
+     zůstává roztažení, jak bylo.
+
+     Váha: druhý selektor opakuje :has(...) ze společné spodní hrany,
+     protože ta váží 0,10,1 a prostý (0,6,1) by ji nepřebil. */
+  body.app.plochy .view > .screen > .stage > .q-karta.deska-bok,
+  body.app.plochy .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok {
+    align-self: start;
+    height: max-content;
+  }
+  body.app.plochy .view > .screen > .stage > :is(.list, .q-seznam, .q-karta, .q-harmonika, .mods) {
+    align-self: start;
+  }
+
+  /* ZPĚT JE HLAVA PŘES CELOU DESKU, NE PRVNÍ ŘÁDEK ČELA. body.plochy, stůl
+
+     Řádek mřížky sdílí ČELO a BOK, takže tlačítko Zpět o 44 bodech
+     dostalo řadu vysokou jako první bok: Zakázka na 1440 back b 92,
+     tělo y 394, tedy díra 302 bodů v ČELE (317 na 1920); Nová zakázka
+     back v řadě 89,7 a kroky v řadě 162,3, díry 45,7 a 138,3
+     (nález 10 kompozice). Klient to řeší sám (screens/18-klient.html,
+     .back přes všechny dráhy se start), tady se totéž rozšiřuje na
+     každou obrazovku, kde je Zpět první dítě plochy: Zpět stojí sám
+     v první řadě, boky začínají až pod ním vedle těla. Po opravě
+     Zakázka back b 92, rule y 116, tělo y 140; Nová zakázka největší
+     díra 103 (pole formuláře 59 vedle boku 162,3).
+
+     Šířka: justify-self: start srovná krabici s textem (79,7 místo
+     733,3), aby zastínění při najetí nebylo pruh přes celou desku;
+     výška 44 zůstává, tedy cíl dotyku i tvar součástky beze změny.
+     Zdroj: taste-skill H3 (rozměry nesmí skákat) a H2 (cíl 44). */
+  body.app.plochy .view > .screen > .stage > .back:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* DNO DESKY MÁ TOLIK VZDUCHU JAKO STRANY. body.plochy, stůl
+
+     Po odrolování na konec zbývalo pod posledním blokem 24 bodů
+     (rozpěrka ::after 24, nebo padding-bottom s3 na plochách s bokem),
+     kdežto nahoře je 24 a vlevo 48, vpravo 40 (nález 14 kompozice).
+     Plocha s vrhem, která končí 24 bodů před dnem, vypadá useknutá.
+     Rozpěrka se schová a dno drží výplň s5 = 48, stejně jako
+     --stul-l. Váha 0,5,1 stojí za :has(> .deska-bok) (0,5,1) v tomtéž
+     souboru, takže vyhrává pořadím.
+     Zdroj: doktrína s5 = 48 (docs/03-design.md), Kokonut UI (stejný
+     vzduch na všech stranách rámu). */
+  body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
+  body.app.plochy .view > .screen > .stage::after { display: none; }
+}
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 1 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+
+   Nálezy kritiků nad rozvržením desky v kůži plochy, každý před
+   opravou přeměřený (Playwright, 1440 na 900 a 1920 na 900). Sklo se
+   nehne: každý selektor nese body.plochy. Váhy: body.app.plochy
+   .view > .screen > .stage > X je 0,5,1 a stojí za oddílem výš
+   v tomtéž souboru, takže vyhrává pořadím tam, kde je váha stejná.
+   ============================================================ */
+@media (min-width: 900px) {
+  /* RYTÁ ČÁRA NAD PLOCHOU JE NA STOLE VZDUCH (nález 11, vysoký). .rule.bleed
+     ve skle dělila dvě průhledné dráhy; v kůži sedí bílá plocha
+     seznamu přímo na ní: sonda Zakázky 1440, rule y 271, seznam top
+     270,6, mezera minus 0,4 bodu; Nastavení rule 444 a harmonika 444.
+     Horní lesk plochy splýval s čárou. Plochy se oddělují samy vrhem,
+     tak čára jde pryč a to, co po ní následuje, dostává 24 bodů (s3)
+     vzduchu. Na telefonu čára zůstává: tam dělí hlavu od těla přes
+     celý displej a plocha pod ní má vzduch z .mt3. */
+  body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
+  body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+
+  /* OBSAH BOKU STOJÍ NA HRANĚ SLOUPCE (nález 18, střední). Bloky ČELA
+     měly tři levé hrany: plochy ČELA na 288, obsah dráhy .deska-bok
+     (výplň 16 z etalon.css u řádku 1008) na 304 a seznam Úkonů na 272
+     (ten řeší etalon.css, oddíl OPRAVÁŘ). Ve skle byla dráha
+     neviditelná; v kůži jsou to tři zuby na jedné svislici: Cash 1440
+     hrany 288 (6 bloků), 304 (2), 683 (5). Dráha bez výplně, karta
+     v roli boku si výplň nechává (je to karta). */
+  body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* MŘÍŽKA MODULŮ PŘES CELÉ ČELO (nález 21, střední). Plocha modulů
+     měla dva sloupce po 177 (etalon.css, .mods), tedy 370 z 733 bodů
+     ČELA, a vpravo od ní zůstávalo 363 bodů země, zatímco boky vedle
+     jsou plné. Sloupce se dopočítají ze šířky: čtyři na 733 (1440),
+     tři na 622 (1920). Dlaždice zůstává 177 nejméně, tedy nezmenšená
+     součástka (doktrína: na stole víc sloupců, ne větší kusy). */
+  body.app.plochy .s-nabidka .stage > .mods,
+  body.app.plochy .s-nabidka .stage > .celo-tok > .mods {
+    grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
+    width: 100%;
+  }
+
+  /* VYSOUVACÍ PLOCHA JE NA STOLE DIALOG UPROSTŘED (nález 17, vysoký).
+     .plocha je fixed s inset 0, takže dialog Poznámka byl bílá deska
+     1440 na 900 s rádiusem 24 a vrhem --sk-4, které rohy ani vrh
+     nikdo nevidí, obsah 564 bodů nahoře a 700 bodů prázdna pod ním,
+     s úchytem telefonu navrchu. Střed bez transformu: inset 0
+     a margin auto s pevnou šířkou a výškou z obsahu, protože
+     transform nese příjezd (pohyb.css, .sheet translate3d 100 %
+     na none) a druhý transform by ho přepsal. Zavřená plocha čeká
+     100 vh pod oknem místo 100 % vlastní výšky, jinak by vystředěná
+     deska v zavřeném stavu koukala zespodu do okna. Šířka 640 je
+     ČELO na 1440 (564) plus dvě výplně 24 a 28; na užším okně 90 vw.
+     Úchyt se schová: na stole se plocha netahá prstem. */
+  body.plochy .sheet.plocha {
+    inset: 0;
+    margin: auto;
+    width: min(640px, 90vw);
+    height: fit-content;
+    max-height: 80vh;
+    padding-bottom: 0;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  body.plochy .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
+  body.plochy .sheet.plocha .stage {
+    height: auto;
+    max-height: 80vh;
+    padding: var(--s3) var(--s3) var(--s3);
+  }
+  body.plochy .sheet.plocha .uchyt { display: none; }
+}
+
+/* ============================================================
+   OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+   ============================================================ */
+@media (min-width: 900px) {
+  /* LIŠTA MÁ VZDUCH OD HRANY (nález 5, střední). Deska lišty nese
+     rádius 24 a vrh --sk-3 a ležela natěsno na levé, horní i spodní
+     hraně okna: sonda 1440 i 1920, left 0, top 0, výška 900 z 900,
+     šířka 240; rohy se na hraně usekly a vrh neměl kam padnout,
+     zatímco ČELO má 48 bodů od hrany. Lišta dostává 12 bodů vzduchu
+     shora, zleva i zdola (krok s1 = 8 nestačí na dohoz vrhu --sk-3,
+     s2 = 16 by ukrojil z 240 bodů seznamu víc, než unese popisek
+     Automation; 12 je polovina s3) a o těch 12 se zužuje, takže její
+     pravá hrana zůstává na 240 a ČELO na 288 se nehne. Rádius 24
+     zůstává: je to stupeň desky (dialog, karta v roli boku) a řádek
+     seznamu uvnitř má 12 při výplni lišty 24 (vkus V2, 12 + 24 = 36
+     nad žebříkem, tak platí bližší stupeň desky). Výplň nahoře se o 12
+     snižuje, aby hlava seznamu (jméno přístroje) stála na téže výšce
+     jako první popisek ČELA (sonda po opravě: hlava y 24, první popisek
+     ČELA y 48, tedy shodně s rozdílem výplně jako před opravou).
+     Po opravě left 12, top 12, výška 876, šířka 228 na 1440 i 1920.
+     Váha 0,4,1 nad 0,3,1 .app .screen > .dock. */
+  body.app.plochy .screen > .dock {
+    margin: 12px 0 12px 12px;
+    width: calc(var(--bok-sirka) - 12px);
+    padding-top: calc(var(--pad-t) - 12px);
+  }
+
+  /* ŘÁDEK LIŠTY V ZÁMKU RÁDIUSŮ (nález 2, nízký; vkus V1). Nabídka
+     nesla čtyři rádiusy mimo pilulky a kruhy: lišta 24, mřížka modulů
+     16, tlačítko 12, značka modulu a řádek lišty 8 (sonda 1440: 24 x 4,
+     16 x 4, 12 x 38, 8 x 45). Značka jde na 12 (etalon.css, ZNAČKA
+     MODULU) a řádek lišty taky: je to ovladač jako tlačítko a tón
+     dosednutí i najetí je vidět jen na něm, takže Nabídka nese 24, 16
+     a 12, tedy tři. Zásah 40 bodů (vkus H2) řádek nedostává, viz
+     neopraveno v hlášení: 24 řádků po 40 je 960 a s hlavou a patou
+     1110 proti 840 bodům obsahu lišty na 900, pata Record, Skin, Menu
+     by sjela pod okno; 30 bodů drží laťku WCAG 2.5.8 (24). */
+  body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
+}
+
+/* ============================================================
+   VLNA 15 (2. ZÁŘÍ 2026): RÁM POD NOVÉ RODINY, OBĚ KŮŽE
+   ============================================================ */
+
+/* HLAVNÍ ČÍSLO SE SVINUJE Z LEVÉHO HORNÍHO ROHU. Při rolování seznamu
+   ho pohyb.css zmenší na 0,8 (scale z --svin, které píše app.js
+   rolovani(): min(1, scrollTop / 80); motion.dev scroll, Motion 12.23).
+   Měřítko ze středu by číslo posunulo o 10 procent šířky doprava
+   a nahoru, tedy pryč od svislice ČELA; z levého horního rohu zůstává
+   hrana textu na místě (x 288 na 1440 před i po). */
+.app .hero { transform-origin: left top; }
+
+/* PÁS KOLOTOČE MÁ VZDUCH NA VRH KARET. q-kolotoc-pas (Kokonut UI
+   carousel-cards.tsx 1.0.0, rodina q-kolotoc v kokonut.css). Pás je
+   rolovací schránka a ta řeže po hraně výplňového rámečku (CSS
+   Overflow 3), přesně jako .stage v oddílu VZDUCH KOLEM PLOCHY: kus
+   240 bodů s vrhem --sk-1 (dohoz 6) nebo --e-1 by měl stín useknutý
+   na obou bocích i dole. 16 bodů výplně je 16 bodů místa pro stín;
+   záporný okraj do stran vrací hranu prvního kusu na svislici sloupce
+   (mezery.js měří tuš od hrany dráhy), nahoru a dolů zůstává, protože
+   tam nic nesousedí a s2 = 16 je krok stupnice. scroll-padding drží
+   snap na téže hraně. */
+.app .q-kolotoc-pas {
+  padding: 16px;
+  margin-inline: -16px;
+  scroll-padding-inline: 16px;
+}
+
+/* ŘÁDKY PATY BOKU V KŮŽI SURFACE. body.plochy, stůl od 900 px.
+   Oba řádky jsou ovladače, tedy stupeň 2 žebříku (--sk-2, plast
+   ovladače --sk-ovladac) s vlasovou linkou uvnitř receptu, s !important
+   kvůli ".plochy * { box-shadow: none !important }" v pohyb.css, váha
+   0,4,1 nad 0,3,1 knihovna.css (.q-btn.obrys tam stín nemá schválně,
+   je to textová akce; tady je to řádek lišty s klávesou, tedy předmět
+   jako Command Button z Kokonut UI). Najetí jen pod hover: hover:
+   lesk --sk-ovladac-najeti a zdvih o bod (pohyb.css, ovladače), stisk
+   vryp --sk-s a bod dolů jako u každého tlačítka kůže. Obrys knihovny
+   (--sk-hrana) jde pryč, hranu nese linka receptu. Nabídka účtu je
+   plovoucí chrome, tedy --sk-3 na --sk-plat jako lišta. */
+@media (min-width: 900px) {
+  body.plochy .dock .bok-povel,
+  body.plochy .dock .q-ucet-spoust.q-karta {
+    border-color: transparent;
+    background-color: var(--panel-a);
+    background-image: var(--sk-ovladac);
+    box-shadow: var(--sk-2) !important;
+    /* BOX-SHADOW SE NEPŘECHÁZÍ (vkus P2 a P3, smlouva materiálu, oddíl 3
+       bod 5). Do téhle chvíle stál ve výčtu i on, a byl to jediný takový
+       zápis v souboru (naměřeno grepem: 1 výskyt před, 0 po). Recepty
+       žebříku mají pět až šest vrstev, takže přechod stínu nutí
+       prohlížeč každý snímek přepočítat pět rozostření pod prvkem;
+       transform a barva jedou na složené vrstvě. Stín se proto při
+       stisku přepne skokem: stisk trvá 80 ms a vryp --sk-s je o dva
+       stupně jinde, takže skok není vidět, kdežto zadrhnutý stín ano. */
+    transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
+                background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
+  body.plochy .dock .bok-povel:is(.stisk, :active),
+  body.plochy .dock .q-ucet-spoust:is(.stisk, :active) {
+    background-image: var(--sk-ovladac-najeti);
+    box-shadow: var(--sk-s) !important;
+    transform: translateY(1px);
+  }
+  body.plochy .dock .q-ucet-nabidka {
+    background-color: var(--panel-a);
+    background-image: var(--sk-plat);
+    box-shadow: var(--sk-3) !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body.plochy .dock .bok-povel:hover,
+    body.plochy .dock .q-ucet-spoust:hover {
+      background-image: var(--sk-ovladac-najeti);
+    }
+  }
+}

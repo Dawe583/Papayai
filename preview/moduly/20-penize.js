@@ -53,6 +53,39 @@ window.Etalon = window.Etalon || {};
 
   function q(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
 
+  // ============================================================
+  // KRESBY A RODINY DRUHÉ VLNY, vždycky za stráží
+  //
+  // Kresby z bklit leží v preview/kresby.js (Etalon.kresby = K2),
+  // rodiny z Kokonut UI v preview/kokonut.js (Etalon.kokonut). Oba
+  // soubory staví jiné kolo, takže se na ně sahá jedině přes tyhle
+  // dvě funkce: když nejsou, obrazovka se složí i tak a v hostiteli
+  // zůstane to, co v něm nakreslily značky (u limitu DPH je to .q-pruh,
+  // u ostatních prázdný uzel o nulové výšce).
+  // ============================================================
+
+  function K2() { return window.Etalon.kresby || null; }
+  function K() { return window.Etalon.kresba || null; }
+  function KO() { return window.Etalon.kokonut || null; }
+
+  /** Hostitel, do kterého kreslí MODUL, se musí zamknout proti
+      deklarativnímu navěšení.
+
+      Změřená vada, ne opatrnost. K2.<kresba>() nasadí hostiteli
+      data-kresba (pripravHosta v kresby.js) a app.js hned za kreslením
+      volá K2.navesit(pohled), které projde všechny [data-kresba] BEZ
+      data-kresba-hotovo a nakreslí je znovu z atributu data-data. Ten
+      tady žádný není, takže se kresba překreslila z prázdna a s
+      výchozím tvarem: limit DPH se na 402 vykreslil jako budík OBLOUK
+      s nulovou hodnotou místo lineárního se 72 zoubky na 9 procentech
+      (svg class "kresba budik oblouk" 240 na 24 místo "budik
+      linearni"). Zámek se sází po každém kreslení, protože hostitel se
+      mezi překresleními vymetá. */
+  function zamkniKresbu(host) {
+    if (host) host.setAttribute('data-kresba-hotovo', '1');
+    return host;
+  }
+
   /** Zápis textu jen tehdy, když se opravdu liší. Kresli běží při každé
       změně dat, a zbytečný zápis by rozhýbal přechody, které se hýbat
       nemají. */
@@ -258,6 +291,119 @@ window.Etalon = window.Etalon || {};
       '</span><span class="v tab">' + v + '</span></div>';
   }
 
+  /** Prstenec nad rozpadem plateb. Čtyři díly, které se navzájem
+      NEPŘEKRÝVAJÍ: zaplaceno, k faktuře, po splatnosti a čeká bez
+      toho, co je po splatnosti (přesně tak, jak to počítá řádek pod
+      ním, jinak by stejné peníze stály v kresbě dvakrát).
+
+      Střed nese součet všech čtyř dílů, tedy peníze, o kterých se
+      dneska ví: 60 000 Kč na návrhových datech proti 50 000 na
+      klapkách, a rozdíl je právě to, co ještě nedorazilo. Při najetí
+      na díl střed přepíše hodnotu dílu (K.prstenec, kresba.js).
+
+      Nula se do prstence neposílá: díl o nulové hodnotě je v kresbě
+      neviditelný a v legendě by byl řádek beze jména. Bez jediného
+      nenulového dílu se prstenec nekreslí vůbec. */
+  function kresliRozpadPrstenec(el, p) {
+    var host = q(el, 'rozpadPrstenec');
+    if (!host) return;
+    var k = K();
+    if (!k || typeof k.prstenec !== 'function') return;
+    var ceka = Math.max(0, p.ceka - p.poSplatnosti);
+    var dily = [
+      { jmeno: 'Paid', hodnota: p.zaplaceno },
+      { jmeno: 'To invoice', hodnota: p.nefakturovano },
+      { jmeno: 'Overdue', hodnota: p.poSplatnosti, trida: 'pozor' },
+      { jmeno: 'Waiting', hodnota: ceka }
+    ].filter(function (d) { return d.hodnota > 0; });
+    var soucet = dily.reduce(function (a, d) { return a + d.hodnota; }, 0);
+    // Klíč proti překreslení naprázdno, táž věta jako u budíku DPH:
+    // dojezd prstence trvá 0,4 s a kresli() běží při každé změně dat.
+    var klic = dily.map(function (d) { return d.jmeno + d.hodnota; }).join('|');
+    if (host.dataset.prstenec === klic) return;
+    host.dataset.prstenec = klic;
+    if (!dily.length) { host.textContent = ''; return; }
+    k.prstenec(host, {
+      sirka: 96, vyska: 96,
+      /* PRŮMĚR 96 NAPEVNO, 2. září, opravář dráhy obchod.
+
+         kresba.js bere prstenci průměr z dráhy se stropem
+         --kolac-max 168, takže tenhle prstenec vyrostl z 96 na 168
+         (dráha boku 346 na 402, 330,7 na 1440, 275,2 na 1920, všude
+         nad stropem). Bok rozpadu je ale PRVNÍ blok bokové dráhy
+         a jeho výška určuje výšku první řady desky, tedy i díru pod
+         ČELEM: naměřeno branou mezer na sestavené appce, bok 484,2
+         bodu a díra na Cash 260,4 na 1440 i na 1920 proti 193,6 ve
+         snímku, tedy zhoršení o 66,8 bodu. Se 72 body zpátky měří
+         bok 412,2 a díra 188,4, tedy o 5,2 pod snímkem.
+
+         Prázdno v dráze, kvůli kterému prstenec rostl, tady mezitím
+         zaplnila legenda pod ním (svislá, se jmény, částkami,
+         procenty a pruhy): kresba už v dráze nestojí sama. Průměr se
+         proto píše volbou velikost, ne tokenem, aby platil na obou
+         zařízeních stejně a shoda.js měřila tutéž kresbu. */
+      velikost: 96,
+      dily: dily,
+      // LEGENDA SVISLE, S PRUHY A PROCENTY (bklit legend.tsx,
+      // legend-progress.tsx). Vodorovná řada čtyř jmen se v dráze BOKU
+      // o 270 bodech zalomí do tří řádků a přestane být řadou; svislý
+      // tvar dá každému dílu řádek se jménem, částkou, procentem a
+      // pruhem, takže se poměr přečte i bez prstence a obě kresby si
+      // odpovídají. Pruh se hýbe transformem (scaleX z --podil),
+      // ne šířkou (vkus P2).
+      tvarLegendy: 'svisle', pruhy: true, procenta: true,
+      stred: D.cislo(soucet),
+      format: function (x) { return kc(x); },
+      popis: 'Money known about, ' + kc(soucet) +
+        ', split into paid, to invoice, overdue and waiting',
+      prazdno: 'Nothing to split yet'
+    });
+    zamkniKresbu(host);
+  }
+
+  /** Slunce plateb: klient a pod ním zakázka. Řádky vedle něj sdružují
+      po klientovi, protože dvě zakázky jednoho klienta jsou jeden zdroj
+      peněz; slunce tu druhou úroveň vrací zpátky, aniž by ji muselo
+      napsat, a ťuknutím se do ní dá vrtat.
+
+      Strom se skládá z týchž plateb jako řádky, tedy zaplacených
+      v tomhle měsíci. Ruční faktura bez zakázky dostane list se jménem
+      Without a job, aby se nesloučila s cizí zakázkou. */
+  function kresliKlientiSlunce(el, m) {
+    var host = q(el, 'klientiSlunce');
+    if (!host) return;
+    var k2 = K2();
+    if (!k2 || !k2.slunce) return;
+    var podle = {};
+    D.db.platby.forEach(function (p) {
+      if (!p.zaplaceno || !D.stejnyMesic(D.zDne(p.zaplaceno), m)) return;
+      var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+      var klient = z ? (D.jmenoKlienta(z.klient) || z.nazev)
+        : (D.jmenoKlienta(p.klient) || 'Without a job');
+      var prace = z ? (z.nazev || 'Job') : (p.cislo ? 'Invoice ' + p.cislo : 'Payment');
+      if (!podle[klient]) podle[klient] = {};
+      podle[klient][prace] = (podle[klient][prace] || 0) + p.castka;
+    });
+    var deti = Object.keys(podle).map(function (klient) {
+      return {
+        name: klient,
+        children: Object.keys(podle[klient]).map(function (prace) {
+          return { name: prace, value: podle[klient][prace] };
+        })
+      };
+    });
+    var klic = JSON.stringify(deti);
+    if (host.dataset.slunce === klic) return;
+    host.dataset.slunce = klic;
+    if (!deti.length) { host.textContent = ''; return; }
+    k2.slunce(host, { strom: { name: 'Paid', children: deti } }, {
+      sirka: 120, vyska: 120,
+      popis: 'Paid this month by client and job, tap a slice to drill in',
+      format: function (x) { return kc(x); }
+    });
+    zamkniKresbu(host);
+  }
+
   /** Rozpad hotového za měsíc po klientech. Klapky říkají KOLIK přišlo,
       tenhle bok říká OD KOHO: měsíc nesený jedním klientem je jiné riziko
       než měsíc roztříštěný mezi pět, a to z čísla na klapkách nepoznáš.
@@ -279,6 +425,7 @@ window.Etalon = window.Etalon || {};
       return { jmeno: jmeno, castka: podle[jmeno] };
     }).sort(function (a, b) { return b.castka - a.castka; });
     ukaz(el, 'bokKlienti', radky.length > 0);
+    kresliKlientiSlunce(el, m);
     if (!radky.length) { host.dataset.slozeno = ''; return; }
     sloz(host, radky.slice(0, 6).map(function (r) {
       return radekSeznamu(esc(r.jmeno), D.cislo(r.castka));
@@ -429,6 +576,58 @@ window.Etalon = window.Etalon || {};
     return 'unpaid';
   }
 
+  /** Stoh čtyř posledních faktur nad úplným seznamem. Seznam je
+      nezkrácený schválně, takže na návrhových datech měří na 402 přes
+      300 bodů; první čtyři řádky se v něm ztratí. Stoh je vytáhne
+      dopředu a v klidu zabere výšku jedné karty.
+
+      Karty jsou VŽDY čtyři, nebo se stoh nekreslí vůbec: rozložení se
+      mezi telefonem a stolem přeskládá (svisle proti do stran), počet
+      ne, a brána shody počítá viditelné kusy. Pod čtyřmi fakturami
+      nemá stoh co skládat, tak se schová a mluví jen seznam. */
+  function kresliStohPlateb(el, vse) {
+    var host = q(el, 'vsePlatbyStoh');
+    if (!host) return;
+    var ctyri = vse.slice(0, 4);
+    host.hidden = ctyri.length < 4;
+    if (host.hidden) { host.dataset.stohKlic = ''; return; }
+    var klic = ctyri.map(function (p) {
+      return p.id + ':' + p.castka + ':' + stavPlatby(p);
+    }).join('|');
+    if (host.dataset.stohKlic === klic) return;
+    host.dataset.stohKlic = klic;
+    host.innerHTML = ctyri.map(function (p, i) {
+      var den = denPlatby(p);
+      return '<div class="q-stoh-karta" data-index="' + i + '">' +
+        '<dl class="q-stoh-udaje">' +
+        '<dt>State</dt><dd>' + esc(stavPlatby(p)) + '</dd>' +
+        '<dt>Day</dt><dd>' + esc(den ? D.datumKratce(den) : 'no date') + '</dd>' +
+        '</dl>' +
+        '<b class="q-stoh-titulek">' + D.cislo(p.castka) + '</b>' +
+        '<span class="q-stoh-pod">' +
+        esc(p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number') +
+        '</span></div>';
+    }).join('');
+    // ZNAČKA "UŽ NAVĚŠENO" SE MUSÍ SUNDAT. kokonut.js si na prvku drží
+    // data-k1stoh a podruhé ho přeskočí, jenže jeho stoh() si při
+    // navěšení uloží pole karet do uzávěru. Karty tady vznikají
+    // řetězcem, tedy AŽ PO prvním navesit() z app.js, a to první běželo
+    // nad prázdným tlačítkem (n = 0, funkce se hned vrátila). Bez
+    // sundání značky by se rozkládání nenavěsilo nikdy a stoh by
+    // zůstal čtyřmi kartami na sobě. Zápis se opakuje jen při změně
+    // klíče, tedy když se čtveřice opravdu přeskládala.
+    // Tlačítko se přitom VYMĚNÍ za svou kopii. Kdyby se jen sundala
+    // značka, přibyl by při každém přeskládání další posluchač kliknutí
+    // a dvě přepnutí aria-expanded v jednom ťuknutí se navzájem zruší,
+    // takže by se stoh po pár změnách dat přestal rozkládat. Kopie
+    // uzlu posluchače nenese (cloneNode je nekopíruje).
+    var novy = host.cloneNode(true);
+    delete novy.dataset.k1stoh;
+    if (host.parentNode) host.parentNode.replaceChild(novy, host);
+    var ko = KO();
+    if (ko && ko.navesit) ko.navesit(novy);
+  }
+
   function kresliVsePlatby(el) {
     var host = q(el, 'vsePlatby');
     if (!host) return;
@@ -473,6 +672,8 @@ window.Etalon = window.Etalon || {};
         '<span class="muted"> \u00b7 ' + esc(pod) + '</span></span>' +
         '<span class="v tab">' + D.cislo(p.castka) + '</span></div>';
     }).join(''));
+
+    kresliStohPlateb(el, vse);
 
     var vybrano = seznamVybranych().length;
     var vsechny = vybrano === vse.length;
@@ -660,6 +861,53 @@ window.Etalon = window.Etalon || {};
       priPrichodu(el, function () { rozjedZe(hladina, '--hodnota', '0%'); });
     }
 
+    // ZOUBKOVÝ BUDÍK MÍSTO PRUHU, vlna 15 (bklit notch-gauge-shared.ts,
+    // @bklitui/ui 0.0.0, K2.budik tvar linearni). Kreslí se AŽ ZA
+    // hladinou zálohy schválně: budik() hostitele vymete, takže se
+    // .q-pruh z fragmentu ztratí a řádky nad ním se nepokusí psát do
+    // něčeho, co už neexistuje (q() vrátí null a všechny zápisy níž
+    // stojí za if). Bez kresby.js zůstane v hostiteli pruh a obrazovka
+    // se chová jako do vlny 15.
+    //
+    // 72 zoubků dělí dva miliony po 27 778 Kč; na 240 bodech kresby to
+    // dá slot 3,3 bodu a zoubek 2,7, tedy nad vlasovou linkou. Popisek
+    // ve středu nese ZBYTEK, ne obrat, stejně jako hlavička nad kresbou.
+    var host = q(el, 'dphPasek');
+    var k2 = K2();
+    /* Klíč proti překreslení naprázdno: kresli() běží při každé změně
+       dat a nová kresba by pokaždé znovu rozjela kaskádu 72 zoubků
+       (420 ms). Překresluje se jedině tehdy, když se změnilo procento
+       nebo zbytek, tedy to, co je na kresbě vidět.
+
+       V KLÍČI JE I ŠÍŘKA DRÁHY, 2. září, opravář dráhy obchod.
+       Budík je od vlny 15 roztažitelný: kresby.js (rozmer, volba
+       roztazitelna) mu dává šířku dráhy, když je větší než 240.
+       Klíč ji ale nenesl, takže po zvětšení okna zůstalo v hostiteli
+       svg nakreslené na předchozí šířce. Naměřeno branou mezer na
+       sestavené appce: svg width 370 (dráha telefonu 402) leželo
+       v kartě široké 322,7 na 1440 a 243 na 1920, takže karta
+       přetékala o 7 bodů na 1440 a o 36 na 1920 a preview/mezery.js
+       hlásila "Cash 1440 div.q-karta o 7 b" proti nule ve snímku.
+       Se šířkou v klíči se budík na změnu dráhy překreslí: přetečení
+       0 na 1440 i na 1920. Zoubky se překreslí jen při změně šířky,
+       ne při každém běhu kresli(), takže kaskáda 420 ms zůstává
+       stejně vzácná jako dřív. */
+    var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0) +
+      '/' + (host ? Math.round(host.clientWidth) : 0);
+    if (host && k2 && k2.budik && host.dataset.budik !== klicBudiku) {
+      host.dataset.budik = klicBudiku;
+      k2.budik(host, {
+        hodnota: podil * 100,
+        tvar: 'linearni',
+        zoubky: 72,
+        stred: {
+          cislo: o.prekrocen ? 'over' : D.cislo(o.zbyva),
+          popisek: o.prekrocen ? 'over the threshold' : 'Kč left'
+        }
+      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent) });
+      zamkniKresbu(host);
+    }
+
     // Nad limitem se díl obarví, do té doby zůstává akcentní. Barva se
     // objeví jen tam, kde něco znamená: nevyčerpaný limit není stav,
     // o kterém by se mělo mluvit barvou.
@@ -802,10 +1050,26 @@ window.Etalon = window.Etalon || {};
       priPrichodu(el, function () { rozjedZe(hp, 'height', '0%'); });
     }
 
-    pis(el, 'danNazev', pausalni ? 'Flat tax' : 'Tax reserve');
+    var jmenoDane = pausalni ? 'Flat tax' : 'Tax reserve';
+    pis(el, 'danNazev', jmenoDane);
     pisCislo(el, 'dan', kc(o.dan));
-    pis(el, 'danRezim', (pausalni ? 'Fixed amount' : n.rezerva + ' % of income') +
-      ', operating cost ' + kc(o.provoz));
+    // VĚTA "Fixed amount, operating cost 7,000 Kč" SE UŽ NEPÍŠE, vlna 15.
+    // Byla to dvě čísla slepená do jedné řádky a na rubu překlopu stojí
+    // obě ve vlastním sloupci (Amount, Operating cost, Mode). Pata rubu
+    // po ní nese krátkou větu ze značek; brána check.js starou verzi
+    // hlásila jako mačkání textu (proklad 1,33 proti laťce 1,35,
+    // span.q-stoh-pod na Cash, ve skle i naplocho), protože se
+    // v dráze BOKU zalomila do dvou řádek.
+
+    // RUB PŘEKLOPU, vlna 15. Táž tři čísla, jen rozepsaná do sloupce
+    // místo do jedné slepené věty: na 402 se věta "Fixed amount,
+    // operating cost 7,000 Kč" lámala do dvou řádek a částka v ní
+    // stála uprostřed textu, takže se nedala přečíst zrakem po
+    // svislici. Tři řádky mají hodnoty pod sebou v tabular-nums.
+    pis(el, 'danNazevRub', jmenoDane);
+    pisCislo(el, 'danRubCastka', kc(o.dan));
+    pisCislo(el, 'danRubProvoz', kc(o.provoz));
+    pis(el, 'danRubRezim', pausalni ? 'Fixed amount' : n.rezerva + ' % of income');
   }
 
   /** Dvanáct měsíců pod počítadlem. Počítadlo umí říct jedno číslo a to
@@ -951,10 +1215,34 @@ window.Etalon = window.Etalon || {};
         // Přepínač období. Ťuknutí na už vybraný segment nic nedělá.
         if (akce === 'obdobi') {
           if (b.dataset.obdobi === obdobi) return;
+          // SMĚR PŘEPNUTÍ, vlna 15 (motion.dev/docs/animate, Motion
+          // 12.23, řazený příchod; P.prepni v pohyb.js). Month je vlevo
+          // a Year vpravo, takže přechod na rok jede doprava (+1) a
+          // zpátky doleva (-1). Bez směru se pás sloupců rozjížděl
+          // pokaždé stejně a přepnutí vypadalo jako nové načtení, ne
+          // jako posun po ose.
+          var smer = b.dataset.obdobi === 'rok' ? 1 : -1;
           obdobi = b.dataset.obdobi;
           Z.cvak('kov');
           var a = A();
-          if (a) a.prekresli();
+          var plocha = el.querySelector('.stage') || el;
+          if (typeof P.prepni === 'function') {
+            P.prepni(plocha, smer, function () { if (a) a.prekresli(); });
+          } else if (a) {
+            a.prekresli();
+          }
+          // COUNT-UP ROZPADU PO PŘEPNUTÍ. Čtyři čísla v rozpadu se při
+          // změně období přepisují střihem, protože pisCislo() dosedá
+          // jen tu číslici, která se změnila, a při přechodu měsíc na
+          // rok se mění celé číslo. P.spocti je spočte před očima od
+          // třetiny za 300 ms; má vlastní západku 1200 ms, takže
+          // opakované ťuknutí do segmentu počítadlo nerozjede podruhé.
+          if (typeof P.spocti === 'function') {
+            ['zaplaceno', 'faktura', 'poSplatnosti', 'ceka'].forEach(function (klic) {
+              var x = q(el, klic);
+              if (x) P.spocti(x);
+            });
+          }
           return;
         }
         // Výdaje a ruční faktura, vlna 6. Všechny čtyři akce se navazují
@@ -964,7 +1252,7 @@ window.Etalon = window.Etalon || {};
         if (akce === 'vydaj') otevriVydaj();
         if (akce === 'novafaktura') otevriNovouFakturu(b);
         if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
-        if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id);
+        if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id, b);
         // Výběr faktur a hromadné smazání, 31. srpna. Navazuje se sem
         // ze stejného důvodu jako všechno ostatní: seznam se skládá
         // řetězcem při každém překreslení a posluchač na zaškrtávátku
@@ -1018,6 +1306,10 @@ window.Etalon = window.Etalon || {};
       // obojí v plné výši, stálo by na panelu dvakrát totéž.
       pisCislo(el, 'ceka', D.cislo(Math.max(0, p.ceka - p.poSplatnosti)));
       propadniPoSplatnosti(el, p.poSplatnosti);
+      // Prstenec nad čtyřmi řádky: poměr, který se ze čtyř čísel
+      // nepřečte. Nad prázdnou pokladnou se nekreslí, protože prázdno
+      // stojí na jeho místě.
+      if (!prazdno) kresliRozpadPrstenec(el, p);
 
       kresliHori(el);
       kresliDPH(el, o);
@@ -1063,135 +1355,234 @@ window.Etalon = window.Etalon || {};
     return Math.round(soucet / hotove.length);
   }
 
-  /** Sloupec jsou peníze plnou tuší. Obal .duo zůstal po druhé řadě,
-      kterou byly odpracované hodiny obrysem; ta odešla s evidencí hodin.
-      Struktura sedí s návrhovou pravdou ve fragmentu, protože sloupce se
-      při dvanácti měsících nepřestavují, jen se do nich zapisuje. */
-  function novySloupec() {
-    var bar = document.createElement('div');
-    bar.className = 'bar';
-    var duo = document.createElement('span');
-    duo.className = 'duo';
-    var kc = document.createElement('i');
-    kc.className = 'kc';
-    duo.appendChild(kc);
-    var pop = document.createElement('span');
-    pop.className = 'pop';
-    // Číslo nad sloupcem. Píše se jen tomu měsíci, na kterém zrovna
-    // stojíme, viz kresliSloupce: dvanáct čísel vedle sebe je tabulka,
-    // ne graf, a slilo by se to stejně jako dvanáct popisků.
-    var cif = document.createElement('span');
-    cif.className = 'cif';
-    bar.appendChild(duo);
-    bar.appendChild(pop);
-    // Až za dvojici a popisek. Kód níž sahá na děti indexem, takže uzel
-    // vložený dopředu posune duo i pop a obrazovka spadne. Stalo se to.
-    bar.appendChild(cif);
-    return bar;
+  /* TADY STÁLA novySloupec() A POPIS DVANÁCTI RUČNÍCH SLOUPCŮ, vlna 15.
+
+     novySloupec() skládala div.bar se span.duo, i.kc, span.pop
+     a span.cif, protože se rok kreslil z HTML uzlů a modul do nich
+     zapisoval procenta výšky; popis nad ní vysvětloval tři opravy
+     z dřívějška (výška v procentech místo v bodech, stopa prázdného
+     měsíce, strop po 95. percentil místo po maximum). Od vlny 15
+     kreslí rok knihovna kreseb do jednoho svg (K2.slozena v pohledu
+     Income, K.cara s bilancí v pohledu Balance), takže uzly nikdo
+     nestaví a funkci nikdo nevolal: grep vrátil nula volajících.
+
+     Všechny tři opravy platí dál, jen je drží kresba: strop po
+     95. percentil počítá g.stupnice, prázdný měsíc kreslí nulový
+     sloupec a výška se nikde nepíše v bodech, protože rozměr jde
+     z data-sirka a data-vyska. Mrtvá funkce v modulu je horší než
+     tenhle odstavec: sváděla by k tomu ji začít volat vedle kresby,
+     a rok by pak kreslila dvě různá místa. */
+
+  /* POHLED NA ROK. Income je složená kresba (sloupce příjmu, čára
+     klouzavého průměru, plocha odtoku), Balance je kumulativní bilance
+     od ledna, tedy příjem minus odtok sečtený, a ta smí pod nulu.
+
+     Stav drží modul, ne data: je to pohled na tatáž čísla, ne jejich
+     změna, takže se se zavřením plachty vrátí na Income. Táž věta jako
+     u období na Cash výš. */
+  var rokPohled = 'prijem';
+
+  /** Výběr měsíců z kartáče (K2.okno). null znamená celý rok. Drží se
+      v modulu ze stejného důvodu jako pohled. */
+  var rokOkno = null;
+
+  /** Klouzavý průměr přes tři měsíce. Vodorovná ryska průměru, která
+      tu stála do vlny 15, říkala jedno číslo pro celý rok a z grafu se
+      pak nedalo poznat, jestli příjem roste, nebo jen jednou vyskočil.
+      Tři měsíce jsou nejkratší okno, ve kterém se jeden doplacený
+      měsíc rozpustí (bklit composed-chart.tsx používá rolling mean). */
+  function klouzavy(mesice, i) {
+    var od = Math.max(0, i - 2);
+    var soucet = 0, kolik = 0;
+    for (var j = od; j <= i; j++) { soucet += mesice[j].castka; kolik++; }
+    return kolik ? Math.round(soucet / kolik) : 0;
   }
 
-  /** Dvanáct měsíců zpátky.
+  /** Dvanáct měsíců zpátky, vlna 15.
 
-      TŘI VĚCI, KTERÉ TOHLE OPRAVUJE, a všechny tři jsou změřené.
+      DO TÉHLE VLNY TO BYLO DVANÁCT RUČNÍCH .bar S PROCENTY VÝŠKY.
+      Kresba měla tři vlastní pravidla (strop po 95. percentil, useknutá
+      hlava, stopa prázdného měsíce) a nesla jednu jedinou veličinu;
+      hodnotu ukazovala jen u toho měsíce, ve kterém člověk stojí, a to
+      cifrou VĚŠENOU 36 BODŮ NAD VLASTNÍ PLOCHU, takže si brala mezeru
+      pod hlavním číslem (naměřeno: .graf 226,8 az 300,8, cifra 190,8
+      az 206,8).
 
-      1. VÝŠKA SE PSALA V BODECH, a to do konstanty, která neodpovídala
-         ploše. Modul držel vyska 52, kdežto pás měl 74 bodů, z toho
-         dvanáct na popisek a osm na jeho odsazení, tedy 54 dostupných.
-         Rovnice mezi CSS a JS se rozešla o dva body a nikdo se to
-         nedozvěděl, protože flex to tiše dorovnal. Teď se píšou procenta
-         a výšku pásu drží jedině CSS přes --pas.
+      Od vlny 15 kreslí obojí knihovna kreseb a obě vady jsou pryč:
+      hodnoty nese svislá osa v korunách UVNITŘ šířky, takže se nad
+      graf nevěší nic, a příjem má vedle sebe klouzavý průměr a plochu
+      odtoku, tedy tři veličiny v jedné soustavě místo jedné.
 
-      2. NULA MĚLA TŘI BODY, tedy přesně tolik, kolik měl měsíc za 20 000
-         Kč při stropu kolem 350 000. Prázdný měsíc se pak nedal odlišit
-         od slabého, což je z těch dvou ta horší lež: slabý měsíc je věc
-         k řešení, prázdný měsíc je věc k vysvětlení. Nula proto kreslí
-         stopu, tedy rytinu na základně, přes třídu pusto.
-
-      3. MĚŘÍTKO ŠLO PO MAXIMUM. Jedna doplacená zakázka za 900 000 proti
-         běžným měsícům srazila zbytek roku na nerozeznatelné dlaždice.
-         Strop teď jde po 95. percentil zaokrouhlený na hezké číslo a
-         hlava, která přeteče, se usekne a přizná.
-
-      Druhá řada, tedy odpracované hodiny obrysem, tu chvíli stála a odešla
-      s evidencí hodin. Zbyla jedna veličina, jedna stupnice a plná tuš. */
+      Rozměr jde z data-sirka a data-vyska hostitele (330 na 140 bodů),
+      nikdy ze šířky obalu: shoda.js měří kresbu na celý bod mezi 402
+      a 1440. */
   function kresliSloupce(el, mesice, prumer) {
     var host = q(el, 'sloupce');
     if (!host) return;
-    var G = window.Etalon.graf;
-    var sKc = G.stupnice(mesice.map(function (m) { return m.castka; }));
-
-    // Šířka kresby se počítá z počtu sloupců, ne z plochy: dvanáct
-    // měsíců je vždycky 234 bodů, na telefonu i na stole. Bez tohohle
-    // brala pozice sloupce šířku z flex: 1 a vyšla na 26,25 bodu na
-    // 402 proti 39,67 na 1440, změřeno. Pravidla drží grafy.css,
-    // tady se jen řekne, kolik sloupců to je.
-    G.osad(host, mesice.length);
+    var k2 = K2();
+    var k = K();
+    var od = D.odtok();
     var ted = D.dnes();
-    var stavba = host.childElementCount !== mesice.length;
-    if (stavba) host.textContent = '';
 
-    mesice.forEach(function (m, i) {
-      var sloupec = stavba ? null : host.children[i];
-      if (!sloupec) { sloupec = novySloupec(); host.appendChild(sloupec); }
-      var duo = sloupec.children[0];
-      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
-      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
-      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
-      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
-      var dilKc = G.pomer(m.castka, sKc.strop);
-      duo.children[0].style.height = dilKc.toFixed(1) + '%';
-      // Hodnota nad stropem se neškáluje dolů, usekne se a zoubek to přizná.
-      duo.children[0].classList.toggle('usek', G.pretekla(m.castka, sKc.strop));
-      sloupec.classList.toggle('pusto', dilKc === 0);
-      sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
+    // VÝBĚR Z KARTÁČE. Okno se nekreslí do jiné kresby, jen zúží data:
+    // krok mezi měsíci zůstává týž, mění se počet, takže se kresba
+    // nezvětší ani nezmenší (shoda.js měří šířku na bod).
+    var vsechny = mesice;
+    if (rokOkno) mesice = mesice.slice(rokOkno[0], rokOkno[1] + 1);
+    if (!mesice.length) mesice = vsechny;
 
-      // Popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na šířku
-      // panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané
-      // jen hlavní dílky stupnice, stejně jako na skutečné stupnici.
-      var mesic = m.mesic.getMonth();
-      var popisek = mesic % 3 === 0 ? D.MESICE_3[mesic] : '';
-      if (sloupec.children[1].textContent !== popisek) {
-        sloupec.children[1].textContent = popisek;
+    var popisky = mesice.map(function (m) { return D.MESICE_3[m.mesic.getMonth()]; });
+    // Rozpracovaný měsíc, tedy ten, ve kterém se právě stojí: jeho
+    // číslo ještě není celé a graf to musí přiznat, jinak vypadá
+    // poslední sloupec jako propad.
+    var iTed = -1;
+    mesice.forEach(function (m, i) { if (D.stejnyMesic(m.mesic, ted)) iTed = i; });
+
+    if (rokPohled === 'bilance' && k && typeof k.cara === 'function') {
+      // KUMULATIVNÍ BILANCE. Příjem minus odtok, sečteno od prvního
+      // měsíce okna. Smí pod nulu (rady[].bilance): měsíce pod nulou
+      // kreslí kresba čárkovaně v --pozor a nulu zvýrazní.
+      var bilance = [];
+      var b = 0;
+      mesice.forEach(function (m) { b += m.castka - od.celkem; bilance.push(Math.round(b)); });
+      var pasma = [];
+      if (iTed >= 0) {
+        pasma.push({ od: iTed - 0.5, do: iTed + 0.5, osa: 'x',
+          popisek: 'This month is not closed' });
       }
-      // Číslo nese jedině tenhle měsíc. Bez něj se z výšky sloupce nedá
-      // vyčíst vůbec nic: graf ukazoval tvar roku, ale ani jednu hodnotu,
-      // a hodnota toho měsíce, ve kterém člověk stojí, je ta jediná,
-      // kvůli které se na graf většinou dívá.
-      var cifra = sloupec.querySelector('.cif');
-      var mam = D.stejnyMesic(m.mesic, ted) && m.castka > 0;
-      var text = mam ? D.cislo(m.castka) : '';
-      if (cifra && cifra.textContent !== text) cifra.textContent = text;
+      k.cara(host, {
+        sirka: 330, pas: 140,
+        rady: [{ jmeno: 'Balance since January', hodnoty: bilance,
+                 plocha: true, hladko: true, bilance: true, konec: true }],
+        popisky: popisky,
+        osaY: true,
+        maska: true,
+        pasma: pasma,
+        // RASTR TEČEK JEN V SURFACE. Vodicí linky jsou v kůži Surface
+        // na ryté desce k nerozeznání od rýh materiálu (--graf-vodic
+        // 0,09), kdežto tečkovaný rastr se od rýhy liší tvarem. Ve skle
+        // zůstávají linky, protože tam se rýhy nekreslí.
+        rastr: document.body.classList.contains('plochy') ? 'tecky' : null,
+        znacky: znackyFaktur(mesice),
+        tween: true,
+        format: function (x) { return kc(x); },
+        popis: 'Cumulative balance since January, income minus burn of ' +
+          kc(od.celkem) + ' a month',
+        prazdno: 'Nothing to add up yet'
+      });
+      zamkniKresbu(host);
+    } else if (k2 && k2.slozena) {
+      // SLOŽENÁ KRESBA. Sloupce příjmu 16 bodů, čára klouzavého průměru
+      // a plocha odtoku pod nimi: tři veličiny, které spolu mluví.
+      // Odtok je stejný každý měsíc, takže je z něj vodorovná plocha,
+      // a měsíc, jehož sloupec je pod ní, byl ztrátový.
+      k2.slozena(host, {
+        mesice: mesice.map(function (m, i) {
+          return {
+            jmeno: D.MESICE_3[m.mesic.getMonth()],
+            prijem: m.castka,
+            prumer: klouzavy(mesice, i),
+            odtok: od.celkem
+          };
+        })
+      }, {
+        sirka: 330, vyska: 140,
+        jmena: { prijem: 'Income', prumer: 'Rolling average', odtok: 'Burn' },
+        format: function (x) { return kc(x); },
+        popis: 'Twelve months back, income in bars, rolling three month ' +
+          'average as a line, burn of ' + kc(od.celkem) + ' a month as an area',
+        prazdno: 'Nothing to show yet'
+      });
+      zamkniKresbu(host);
+    } else if (k && typeof k.prazdno === 'function') {
+      k.prazdno(host, 'Nothing to show yet');
+    }
 
-      var titulek = m.nazev + ', ' + kc(m.castka);
-      if (sloupec.title !== titulek) sloupec.title = titulek;
+    // KARTÁČ POD KRESBOU. Kreslí se JEN jednou na otevření plochy:
+    // úchyty si drží polohu samy a nová kresba by ji zahodila uprostřed
+    // tahu. Vybraný úsek se hlásí událostí q-okno, kterou plocha
+    // poslouchá.
+    var oknoHost = q(el, 'oknoRoku');
+    if (oknoHost && k2 && k2.okno && !oknoHost.dataset.hotovo) {
+      oknoHost.dataset.hotovo = '1';
+      k2.okno(oknoHost, host, {
+        pocet: vsechny.length,
+        od: rokOkno ? rokOkno[0] : 0,
+        do: rokOkno ? rokOkno[1] : vsechny.length - 1,
+        hodnoty: vsechny.map(function (m) { return m.castka; }),
+        popis: 'Months shown in the chart'
+      });
+    }
+
+    // Průměr už nekreslí ryska, ale čára klouzavého průměru; číslo
+    // zůstává ve trojici statistik pod grafem. Parametr se drží kvůli
+    // volajícímu, který ho počítá pro obě místa naráz.
+    void prumer;
+  }
+
+  /** Faktury vystavené v měsíci jako značky na ose (bklit
+      event-markers.tsx). Graf říká, kolik přišlo; značka říká, co se
+      v tom měsíci vystavilo, tedy proč přišlo. Shluk nad jedním
+      měsícem řeší kresba sama odznakem počtu. */
+  function znackyFaktur(mesice) {
+    var out = [];
+    D.db.platby.forEach(function (p) {
+      if (!p || !p.vystaveno) return;
+      var den = D.zDne(p.vystaveno);
+      for (var i = 0; i < mesice.length; i++) {
+        if (!D.stejnyMesic(mesice[i].mesic, den)) continue;
+        out.push({ index: i, ikona: 'faktura',
+          nadpis: 'Invoice ' + (p.cislo || ''),
+          popis: D.cislo(p.castka) + ' Kč issued', kam: 'kasa' });
+        break;
+      }
     });
+    return out;
+  }
 
-    // Strop stupnice. Bez něj je pás bezrozměrný: sloupce se dají porovnat
-    // mezi sebou, ale ne s ničím jiným, takže z grafu nejde přečíst, jestli
-    // je nejvyšší měsíc padesát tisíc nebo půl milionu. Stojí to nula bodů,
-    // leží to v pásu.
-    var strop = q(el, 'strop');
-    if (strop) {
-      var t = sKc.strop > 0 ? D.cislo(sKc.strop) : '';
-      if (strop.textContent !== t) strop.textContent = t;
-      strop.hidden = !t;
+  /** Kam peníze šly: klient, zakázka, stav (K2.tok, bklit
+      sankey-chart.tsx). Roční součet neřekne, ODKUD to teklo a v jakém
+      stavu to skončilo, a milion od jednoho klienta je jiný rok než
+      milion od pěti. Kreslí se ze VŠECH plateb roku, ne jen zaplacených:
+      stav je právě to, co má tok ukázat. */
+  function kresliTok(el) {
+    var host = q(el, 'tok');
+    if (!host) return;
+    var k2 = K2();
+    if (!k2 || !k2.tok) return;
+    var rok = D.dnes().getFullYear();
+    var uzly = {}, stuhy = [];
+    function uzel(id, jmeno, sloupec, stav) {
+      if (!uzly[id]) uzly[id] = { id: id, jmeno: jmeno, sloupec: sloupec, stav: stav || '' };
     }
-
-    // Ryska měsíčního průměru. Průměr stál dosud jen číslem pod grafem,
-    // takže se nedalo poznat, které měsíce byly nad ním a které pod ním,
-    // a přitom je to jediná otázka, kvůli které se na dvanáct sloupečků
-    // dívá. Posouvá se procentem vlastní výšky, tedy plochy pásu, takže
-    // ani ona nezná jedinou hodnotu v bodech.
-    var ref = q(el, 'ref');
-    if (ref) {
-      var dil = G.pomer(prumer, sKc.strop);
-      ref.hidden = !(dil > 0);
-      if (dil > 0) ref.style.transform = 'translateY(-' + dil.toFixed(1) + '%)';
-    }
-
-    var popis = 'Twelve months back, income in full ink, ' +
-      'the dashed line is the monthly average of ' + kc(prumer);
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    D.db.platby.forEach(function (p) {
+      if (!p || !p.castka) return;
+      var den = p.zaplaceno || p.vystaveno;
+      if (!den || D.zDne(den).getFullYear() !== rok) return;
+      var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+      var klient = z ? (D.jmenoKlienta(z.klient) || z.nazev)
+        : (D.jmenoKlienta(p.klient) || 'Without a client');
+      var prace = z ? (z.nazev || 'Job ' + z.cislo)
+        : (p.cislo ? 'Invoice ' + p.cislo : 'Payment');
+      var stav = p.zaplaceno ? 'Paid'
+        : (D.zDne(p.splatnost) < D.dnes() ? 'Overdue' : 'To invoice');
+      uzel('k:' + klient, klient, 0);
+      uzel('z:' + klient + ':' + prace, prace, 1);
+      uzel('s:' + stav, stav, 2,
+        stav === 'Paid' ? 'uspech' : (stav === 'Overdue' ? 'pozor' : ''));
+      stuhy.push({ od: 'k:' + klient, kam: 'z:' + klient + ':' + prace, hodnota: p.castka });
+      stuhy.push({ od: 'z:' + klient + ':' + prace, kam: 's:' + stav, hodnota: p.castka });
+    });
+    var seznam = Object.keys(uzly).map(function (id) { return uzly[id]; });
+    ukaz(el, 'bokTok', seznam.length > 0);
+    if (!seznam.length) { host.textContent = ''; return; }
+    k2.tok(host, { uzly: seznam, stuhy: stuhy }, {
+      sirka: 240, vyska: 160,
+      format: function (x) { return kc(x); },
+      popis: 'Where the money went this year, by client, job and state',
+      prazdno: 'Nothing to trace yet'
+    });
+    zamkniKresbu(host);
   }
 
   /** Předpověď po měsících. Jisté a vážené stojí každé zvlášť, protože
@@ -1220,6 +1611,59 @@ window.Etalon = window.Etalon || {};
     // nová faktura mění jeden měsíc a zbytek předpovědi má zůstat stát.
     pred.forEach(function (m, i) { radekPredpovedi(host, i, m); });
     usekni(host, pred.length);
+
+    kresliPredpovedGraf(el, pred, prazdno);
+  }
+
+  /** Předpověď jako čára se dvěma projekcemi, vlna 15 (bklit
+      projection-line.tsx a line-series-terminal-marker.tsx,
+      @bklitui/ui 0.0.0).
+
+      PROČ. Šest řádků "August 30 000 + 10 000" říká šest čísel a nic
+      o tvaru: z nich se nedá poznat, že jistý příjem klesá a vážený ho
+      jen zdánlivě dorovnává. Čára to řekne sklonem.
+
+      DVĚ ŘADY, DVOJÍ ČÁRKOVÁNÍ. Jistá je plná s prstencem na konci,
+      vážená nese šrafy, protože je to odhad podle vah fází, ne měření.
+      Za posledním skutečným měsícem pokračuje projekce sklonem
+      posledních tří (o.projekce rezim sklon, obzor 3): čárkovaně, tedy
+      "odsud dál se neměřilo". */
+  function kresliPredpovedGraf(el, pred, prazdno) {
+    var host = q(el, 'predpovedGraf');
+    if (!host) return;
+    var k = K();
+    if (!k || typeof k.cara !== 'function') return;
+    if (prazdno) { host.textContent = ''; host.dataset.predpoved = ''; return; }
+    var jiste = pred.map(function (m) { return m.jiste; });
+    var vazene = pred.map(function (m) { return m.vazene; });
+    var popisky = pred.map(function (m) {
+      return m.mesic ? D.MESICE_3[m.mesic.getMonth()] : (m.nazev || '').slice(0, 3);
+    });
+    var klic = jiste.join(',') + '|' + vazene.join(',');
+    if (host.dataset.predpoved === klic) return;
+    host.dataset.predpoved = klic;
+    // ŠÍŘKA 210, NE 330, A JE TO ZMĚŘENÉ. Projekce ROZŠIŘUJE kresbu
+    // o obzor: krok mezi body je sirka/(pocet-1), tedy při 330 bodech
+    // a šesti měsících 66, a tři měsíce projekce k tomu přidají 198.
+    // S osou vlevo (28) měřila kresba 556 bodů v dráze široké 370
+    // a plocha rolovala do stran. Při 210 je krok 42, projekce 126
+    // a celek 364 bodů, tedy do dráhy telefonu o 6 bodů. Na stole je
+    // dráha širší a kresba zůstává táž, jak doktrína chce.
+    k.cara(host, {
+      sirka: 210, pas: 110,
+      rady: [
+        { jmeno: 'Committed', hodnoty: jiste, plocha: true, hladko: true, konec: true },
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true, vzor: 'srafy' }
+      ],
+      popisky: popisky,
+      osaY: true,
+      maska: true,
+      projekce: { rezim: 'sklon', obzor: 3 },
+      format: function (x) { return kc(x); },
+      popis: 'Six months ahead, committed income as a line, weighted pipeline hatched',
+      prazdno: 'Nothing forecast yet'
+    });
+    zamkniKresbu(host);
   }
 
   function radekPredpovedi(host, i, m) {
@@ -1346,6 +1790,11 @@ window.Etalon = window.Etalon || {};
 
     var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
     kresliSloupce(el, mesice, prumer);
+    // Segmenty Income a Balance drží stav v modulu, značka jen jméno.
+    [].forEach.call(el.querySelectorAll('[data-akce="rokPohled"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.pohled === rokPohled ? 'true' : 'false');
+    });
+    kresliTok(el);
     kresliRokBoky(el, mesice, soucet);
     pisCislo(el, 'prumer', D.cislo(prumer));
     pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
@@ -1360,7 +1809,42 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.plochy['kasa-rok'] = function () {
     var el = plocha('kasa-rok', 'Year and forecast', 's-kasa-rok');
-    if (el) kresliRok(el);
+    if (!el) return;
+    // Pohled i okno se při každém otevření plochy vrací na výchozí:
+    // je to stav ovládání na jedno otevření, ne nastavení, a plachta
+    // se skládá znovu, takže by uložený výběr ukazoval na měsíce,
+    // které v mezičase mohly přibýt.
+    rokPohled = 'prijem';
+    rokOkno = null;
+
+    // Přepínač pohledu. Ovládání visí na těle plachty, ne na
+    // tlačítkách: plachta se při každém otevření skládá znovu.
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-akce="rokPohled"]') : null;
+      if (!b || b.dataset.pohled === rokPohled) return;
+      // SMĚR PŘEPNUTÍ: Income je vlevo, Balance vpravo, takže se pás
+      // posune podle toho, kterým směrem se přepnulo (P.prepni).
+      var smer = b.dataset.pohled === 'bilance' ? 1 : -1;
+      rokPohled = b.dataset.pohled;
+      Z.cvak('kov');
+      if (typeof P.prepni === 'function') {
+        P.prepni(el, smer, function () { kresliRok(el); });
+      } else {
+        kresliRok(el);
+      }
+    });
+
+    // Kartáč měsíců. Okno hlásí dvojici indexů a plocha se překreslí;
+    // hlavní kresba dostane tween, tedy přetvoření za 375 ms místo
+    // nového příchodu (o.tween).
+    el.addEventListener('q-okno', function (e) {
+      var d = e.detail || {};
+      if (!isFinite(d.od) || !isFinite(d.do)) return;
+      rokOkno = [d.od, d.do];
+      kresliRok(el);
+    });
+
+    kresliRok(el);
   };
 
   // ============================================================
@@ -1789,6 +2273,16 @@ window.Etalon = window.Etalon || {};
     if (!el) return;
     ukaz(el, 'ceka', ceka);
     ukaz(el, 'telo', !ceka);
+    // MYSLÍCÍ TEXT VEDLE KOSTRY, vlna 15. Kostra drží tvar, ale mlčí
+    // o tom, proč se čeká, a čeká se na databázi. Věta se pouští jen po
+    // dobu čekání a mimo něj se ZASTAVÍ: smyčka běžící pod schovaným
+    // uzlem je pohyb bez sdělení (vkus P1) a stála by časovač navíc.
+    var veta = ukaz(el, 'cekamMysli', ceka);
+    var ko = KO();
+    if (veta && ko && ko.mysli) {
+      if (ceka) { el.__mysli = ko.mysli(veta); }
+      else if (el.__mysli) { el.__mysli.stop(); el.__mysli = null; }
+    }
   }
 
   // Jak dlouho stojí oznámení na ploše. MUI Snackbar má autoHideDuration
@@ -1860,7 +2354,90 @@ window.Etalon = window.Etalon || {};
       prehodRazeni(t.dataset.sloupec);
       kresliFakturu(el);
     });
+
+    // LIŠTA NÁSTROJŮ A ŘADA SDÍLENÍ, vlna 15. Obě rodiny vystřelují
+    // vlastní událost (kokonut.js vystrel), obrazovka je jen poslouchá
+    // a nic nevolá; kdyby kokonut.js nebyl, značky zůstanou v DOM
+    // a plocha se chová jako do vlny 15.
+    //
+    // ZÁMEK SE PŘI KAŽDÉM OTEVŘENÍ PLOCHY ROZEPNE. Je to pojistka na
+    // jedno sezení nad podkladem, ne nastavení: zapamatovaný zámek by
+    // příště odmítl vystavení bez toho, aby bylo poznat proč.
+    zamceno = false;
+    el.addEventListener('q-nastroj', function (e) {
+      var d = e.detail || {};
+      if (d.nastroj === 'zamek') {
+        zamceno = !!d.zapnuto;
+        rekni(zamceno ? 'Draft locked' : 'Draft unlocked');
+        Z.cvak('kov');
+        return;
+      }
+      vyvez(el, d.nastroj);
+    });
+    el.addEventListener('q-sdileni', function (e) {
+      var akce = (e.detail || {}).akce || '';
+      vyvez(el, akce.replace(/^sdilej/, '').toLowerCase());
+    });
+
     kresliFakturu(el);
+  }
+
+  /** Vývoz podkladu ven z appky. Kopie jde do schránky, PDF a tisk
+      otevřou tiskovou cestu prohlížeče (preview/print.css), mail
+      předvyplní zprávu. Nic z toho neposílá data na server: podklad
+      s platebními údaji nemá opustit přístroj jinak než rukou
+      uživatele, což je totéž pravidlo, podle kterého se QR počítá
+      v telefonu (15-faktura.html, hlavička).
+
+      Když cesta v prohlížeči není (schránka bez oprávnění, tisk
+      v galerii), řekne se to slovem; tichý úkon bez účinku je horší
+      než odmítnutí. */
+  function vyvez(el, co) {
+    var radky = textPodkladu(el);
+    if (co === 'kopiruj' || co === 'kopii') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(radky).then(function () {
+          oznamNaplose(el, 'Copied to the clipboard');
+        }, function () {
+          oznamNaplose(el, 'The clipboard is not available here.');
+        });
+      } else {
+        oznamNaplose(el, 'The clipboard is not available here.');
+      }
+      return;
+    }
+    if (co === 'pdf' || co === 'tisk') {
+      // PDF i tisk vedou toutéž cestou: prohlížeč umí obojí z jednoho
+      // dialogu a druhá cesta by znamenala vlastní sazbu dokumentu.
+      if (window.print) { window.print(); return; }
+      oznamNaplose(el, 'Printing is not available here.');
+      return;
+    }
+    if (co === 'mail') {
+      var predmet = encodeURIComponent('Invoice');
+      window.location.href = 'mailto:?subject=' + predmet +
+        '&body=' + encodeURIComponent(radky);
+    }
+  }
+
+  /** Podklad jako prostý text pro schránku a mail. Bere se z toho, co
+      na ploše OPRAVDU stojí, ne z dat: kdyby se skládal podruhé
+      z databáze, rozešel by se s tím, co člověk vidí. */
+  function textPodkladu(el) {
+    function t(klic) {
+      var x = q(el, klic);
+      return x ? (x.textContent || '').trim() : '';
+    }
+    return [t('klient'), t('castka') + ' Kč', t('pod'), t('splatnost')]
+      .filter(function (x) { return x; }).join('\n');
+  }
+
+  /** Oznámení bez tlačítka. oznam() si plochu hledá od tlačítka, protože
+      ho volají úkony; vývoz z lišty ji zná rovnou. */
+  function oznamNaplose(el, text) {
+    var host = q(el, 'toast');
+    if (!host) { rekni(text); return; }
+    oznam(host, text);
   }
 
   /* Cesty sem vedou tři a všechny tři volají jdi('faktura', id) jako
@@ -1936,13 +2513,77 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Zámek podkladu, vlna 15 (přepínač v liště nástrojů). Vystavení je
+      jediný nevratný úkon na ploše a Lock je pojistka proti ťuknutí do
+      něj. Stav drží modul, ne data: je to ochrana na jedno otevření
+      plochy, ne nastavení, takže se se zavřením plachty zapomene, stejně
+      jako drzena zakázka nebo pořadí ve výběru. */
+  var zamceno = false;
+
+  /** Doba, po které se za převodem ukáže oznámení. Prstenec se otáčí do
+      fajfky 375 ms (kokonut.css q-prevod otočka) a fajfka se kreslí
+      400 ms (--t-hodnota), tedy 775 ms; sled je pod stropem 0,45 s na
+      každý JEDEN krok, celek je čekání na hotový úkon, ne animace
+      příchodu. Toast dřív by potvrzoval podruhé to, co ještě potvrzuje
+      prstenec. */
+  var PREVOD_DO_TOASTU = 800;
+
+  /** Převod na Podkladu. Ukáže, co se pohnulo: ze zakázky ke klientovi
+      s číslem dokladu. Vrací true, když se povedl; volající pak posadí
+      oznámení až za něj. */
+  function prevodFaktury(el, k, cislo, castka) {
+    var host = el ? q(el, 'prevod') : null;
+    if (!host) return false;
+    var z = k.z;
+    var klient = D.jmenoKlienta(z.klient) || z.nazev;
+    var data = {
+      od: { nazev: z.nazev || 'Job', castka: D.cislo(castka), ucet: z.nazev || ('Job ' + z.cislo) },
+      kam: { nazev: klient, castka: D.cislo(castka), ucet: klient },
+      id: cislo ? 'Invoice ' + cislo : 'Invoice without a number',
+      popisek: 'Issuing the invoice'
+    };
+    host.setAttribute('data-stav', 'bezi');
+    host.hidden = false;
+    var ko = KO();
+    var rizeni = (ko && ko.prevod) ? ko.prevod(host, data) : null;
+    if (!rizeni) {
+      var odB = host.querySelector('.q-prevod-blok[data-smer="from"] .castka');
+      var doB = host.querySelector('.q-prevod-blok[data-smer="to"] .castka');
+      var odU = host.querySelector('.q-prevod-blok[data-smer="from"] .ucet');
+      var doU = host.querySelector('.q-prevod-blok[data-smer="to"] .ucet');
+      if (odB) odB.textContent = data.od.castka;
+      if (doB) doB.textContent = data.kam.castka;
+      if (odU) odU.textContent = data.od.ucet;
+      if (doU) doU.textContent = data.kam.ucet;
+      var idEl = host.querySelector('.q-prevod-id');
+      if (idEl) idEl.textContent = data.id;
+    }
+    window.setTimeout(function () {
+      if (rizeni) rizeni.hotovo();
+      else host.setAttribute('data-stav', 'hotovo');
+    }, 375);
+    window.setTimeout(function () { host.hidden = true; }, OZNAM_DOBA + PREVOD_DO_TOASTU);
+    return true;
+  }
+
   function vystav(tlacitko, k, cislo, hotovo) {
     hotovo = hotovo || function () {};
+    if (zamceno) { odmitni(tlacitko, 'The draft is locked. Turn Lock off first.'); hotovo(); return; }
     var castka = D.fakturuj(k.z.id, cislo);
     if (!castka) { odmitni(tlacitko, 'Nothing to invoice'); hotovo(); return; }
     Z.cvak('cedule');
     hotovo();
-    oznam(tlacitko, 'Issued, ' + kc(castka));
+    // PŘEVOD PRVNÍ, OZNÁMENÍ ZA NÍM. hotovo() plochu překreslilo, takže
+    // se převod hledá až teď; kdyby se odkryl dřív, kresli by ho zase
+    // schoval.
+    var el = tlacitko && tlacitko.closest ? tlacitko.closest('.stage') : null;
+    if (prevodFaktury(el, k, cislo, castka)) {
+      window.setTimeout(function () {
+        oznam(tlacitko, 'Issued, ' + kc(castka));
+      }, PREVOD_DO_TOASTU);
+    } else {
+      oznam(tlacitko, 'Issued, ' + kc(castka));
+    }
   }
 
   function odmitni(tlacitko, text) {
@@ -2116,12 +2757,70 @@ window.Etalon = window.Etalon || {};
   /** Odškrtnutí zaplacení ze seznamu lhůt. Táž funkce D.zaplat jako
       Podklad, takže se ani u ruční faktury nezavede druhá pravda
       o tom, co je zaplaceno. */
-  function zaplatPlatbu(id) {
+  var PREVOD_DOBA = 4000;
+  var prevodCas = null;
+
+  /** Převod po zaúčtování platby, vlna 15 (Kokonut UI
+      currency-transfer.tsx 1.0.0).
+
+      PROČ. Odškrtnutí Paid měnilo na desce tři čísla naráz (klapky,
+      rozpad, poslední platby) a neřeklo, co se stalo. Převod to ukáže
+      jako úkon: From zakázka a částka, To účet a číslo faktury,
+      prstenec se otočí do fajfky. Sám se po čtyřech vteřinách sundá,
+      stejně jako oznámení na Podkladu (OZNAM_DOBA níž), protože
+      potvrzení, které zůstane viset, je za chvíli kulisa.
+
+      Bez kokonut.js se blok jen odkryje a zůstane ve stavu bezi:
+      značky nesou obojí, běh i hotovo, chování jen přepíná atribut. */
+  function ukazPrevod(el, p) {
+    var host = q(el, 'platbaPrevod');
+    if (!host) return;
+    var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+    var odkud = z ? (z.nazev || D.jmenoKlienta(z.klient) || 'Job')
+      : (D.jmenoKlienta(p.klient) || 'Manual invoice');
+    var data = {
+      od: { nazev: odkud, castka: D.cislo(p.castka), ucet: odkud },
+      kam: { nazev: 'Account', castka: D.cislo(p.castka), ucet: 'Account' },
+      id: p.cislo ? 'Invoice ' + p.cislo : 'Invoice without a number',
+      popisek: 'Posting the payment'
+    };
+    host.setAttribute('data-stav', 'bezi');
+    host.hidden = false;
+    var ko = KO();
+    var rizeni = (ko && ko.prevod) ? ko.prevod(host, data) : null;
+    if (!rizeni) {
+      // Záloha bez kokonut.js: hodnoty se dopíšou rovnou, prstenec
+      // zůstane stát a stav se přepne beze změny tvaru.
+      var odBlok = host.querySelector('.q-prevod-blok[data-smer="from"] .castka');
+      var doBlok = host.querySelector('.q-prevod-blok[data-smer="to"] .castka');
+      if (odBlok) odBlok.textContent = data.od.castka;
+      if (doBlok) doBlok.textContent = data.kam.castka;
+    }
+    // Prstenec se točí, dokud se úkon nezavře. 375 ms je doba otočky
+    // v kokonut.css; kratší prodleva by fajfku nakreslila dřív, než se
+    // prstenec vůbec ukázal, a úkon by vypadal jako přepnutí atributu.
+    window.setTimeout(function () {
+      if (rizeni) rizeni.hotovo();
+      else host.setAttribute('data-stav', 'hotovo');
+    }, 375);
+    if (prevodCas) window.clearTimeout(prevodCas);
+    prevodCas = window.setTimeout(function () {
+      prevodCas = null;
+      host.hidden = true;
+    }, PREVOD_DOBA);
+  }
+
+  function zaplatPlatbu(id, tlacitko) {
     var p = D.db.platby.filter(function (x) { return x && x.id === id; })[0];
     if (!p || p.zaplaceno) return;
     D.zaplat(id);
     Z.cvak('kov');
     rekni('Paid, ' + kc(p.castka));
+    // Obrazovka se překreslila uvnitř D.zaplat, takže se převod hledá
+    // až za tím: dřív by se odkryl uzel, který kresli() vzápětí
+    // schová zpátky.
+    var koren = tlacitko && tlacitko.closest ? tlacitko.closest('.view, .screen') : null;
+    if (koren) ukazPrevod(koren, p);
   }
 
   /** Dialog ruční faktury. Klient se vybírá ze všech db.klienti, bez

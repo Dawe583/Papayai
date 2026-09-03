@@ -172,6 +172,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</span><span class="v">' + v + '</span></div>';
   }
 
+  /* KRESBA Z bklit ZA STRÁŽÍ (preview/kresby.js, Etalon.kresby = K2).
+     Tři věci naráz, a všechny tři jsou naměřené, ne opatrnické:
+
+     1. K2 staví jiné kolo, takže bez něj musí obrazovka vzniknout
+        a brány projít. Když chybí, v hostiteli zůstane obsah
+        z fragmentu, tedy návrhová pravda.
+     2. Hostitel musí po nakreslení dostat data-kresba-hotovo. K2
+        nasazuje v pripravHosta() atribut data-kresba a app.js volá
+        K2.navesit(el) AŽ ZA kresli(), takže by navěšení našlo živý
+        hostitel bez příznaku, nenašlo v něm data-data a překreslilo
+        ho na prázdno. Příznak je jediné, co tomu brání.
+     3. Otisk dat brání překreslení naslepo. kresli() běží při každé
+        změně dat a nová kresba by pokaždé znovu přehrála příchod
+        (trychtýř 280 ms kaskády), což na stojícím obrazu vypadá jako
+        porucha. */
+  function kresba(host, jmeno, data, volby) {
+    var K2 = window.Etalon.kresby;
+    if (!host) return false;
+    if (!K2 || typeof K2[jmeno] !== 'function') return false;
+    var otisk = jmeno + '|' + JSON.stringify(data);
+    if (host.dataset.otisk === otisk) return true;
+    host.dataset.otisk = otisk;
+    K2[jmeno](host, data, volby || {});
+    host.setAttribute('data-kresba-hotovo', '1');
+    return true;
+  }
+
   /** Číslo z pole, do kterého se píše rukou. Mezery v tisících a tečky
       se ignorují, protože se částky opisují z faktury tak, jak jsou. */
   function zPole(v) {
@@ -245,7 +272,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pod = popisPrace(z);
     var tridy = 'item' + (z.faze === 7 || z.faze === 0 ? ' muted' : '');
     return '<div class="' + tridy + '" data-go="zakazka" data-id="' + esc(z.id) + '">' +
-      '<div><div class="txt">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
+      // Třída k je značka pro sdílený prvek: app.js hledá při odchodu
+      // na detail .k nebo .q-karta-hlava uvnitř stisknutého řádku
+      // a přehraje P.stehuj na .title cílové obrazovky (340 ms).
+      // Řádek ponku ji do 2. září neměl, takže z něj titulek nejel.
+      // Sazbu nemění: .list > .row .k na .item nesahá (etalon.css:2361),
+      // přibývá jen text-wrap: pretty v Surface (vkus T2).
+      '<div><div class="txt k">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
       '<div class="sub">' + esc(pod) + '</div></div>' +
       // Cena se píše jen u toho, co na stole opravdu leží. Péče je
       // doplacená a poptávka ještě není zakázka, tam by číslo lhalo.
@@ -338,7 +371,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Rozpad ponku podle fáze. Fáze, ve které nic neleží, se nevypisuje:
-      osm řádků s nulami je tabulka konstant, ne stav ponku. */
+      osm řádků s nulami je tabulka konstant, ne stav ponku.
+      Zůstává jako záloha pro sestavení bez kresby (viz bokFaziKresba). */
   function bokFazi(zive, pece) {
     var pocty = [], ceny = [];
     D.FAZE.forEach(function () { pocty.push(0); ceny.push(0); });
@@ -354,6 +388,61 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return kod || radek(hodnota('Nothing on the bench', false), '');
   }
 
+  /** Data trychtýře fází (bklit funnel-chart.tsx, @bklitui/ui 0.0.0;
+      kreslí K2.trychtyr).
+
+      HODNOTA JE KUMULATIVNÍ, tedy kolik práce došlo AŽ SEM, ne kolik
+      jí ve fázi zrovna leží. Bez toho by trychtýř nebyl trychtýř:
+      na dnešní hromádce leží 0, 0, 1, 0, 1, 0, 0, 1, tedy první fáze
+      nula a K2.trychtyr počítá poměry z první hodnoty (prvni || 1),
+      takže by z osmi segmentů vyšly tři plné a pět prázdných a věta
+      "první fáze 100 %" by neplatila. Kumulativně vyjde 3, 3, 3, 2,
+      2, 1, 1, 1, tedy klesající tvar, a první fáze je 100 % vždycky.
+
+      Kč nejde do hodnoty, ale do popisu: hodnota trychtýře je jedna
+      veličina na všech osmi segmentech (počet), a přimíchat do ní
+      korunu by znamenalo dvě stupnice v jednom tvaru. V bublině
+      a v legendě stojí obojí. */
+  function fazeTrychtyr(zive, pece) {
+    var pocty = [], ceny = [];
+    D.FAZE.forEach(function () { pocty.push(0); ceny.push(0); });
+    zive.concat(pece).forEach(function (z) {
+      var i = Math.max(0, Math.min(D.FAZE.length - 1, z.faze | 0));
+      pocty[i]++;
+      ceny[i] += z.cena || 0;
+    });
+    var dosud = 0;
+    var faze = [];
+    for (var i = D.FAZE.length - 1; i >= 0; i--) {
+      dosud += pocty[i];
+      faze[i] = {
+        jmeno: velke(D.FAZE[i]),
+        hodnota: dosud,
+        popis: D.kusy(pocty[i], 'job') + ' here' +
+          (ceny[i] ? ', ' + cislo(ceny[i]) + ' K\u010d' : '')
+      };
+    }
+    return { faze: faze };
+  }
+
+  /** Trychtýř, nebo tři řádky. Když kresby.js chybí nebo hromádka je
+      prázdná, zůstane v boku dnešní seznam: prázdný trychtýř je tvar
+      bez obsahu, kdežto věta "Nothing on the bench" je stav. */
+  function bokFaziKresba(host, zive, pece) {
+    if (!host) return;
+    var data = fazeTrychtyr(zive, pece);
+    var kolik = data.faze.length ? data.faze[0].hodnota : 0;
+    if (kolik > 0 && kresba(host, 'trychtyr', data, { jednotka: 'jobs' })) return;
+    // Záloha: hostitel se vrací do podoby seznamu. Příznaky po kresbě
+    // se musí smazat, jinak by navěšení příště sáhlo do prázdna.
+    host.removeAttribute('data-kresba');
+    host.removeAttribute('data-kresba-hotovo');
+    delete host.dataset.otisk;
+    host.classList.remove('graf-host');
+    if (!host.classList.contains('list')) host.className = 'list tight';
+    slozeni(host, bokFazi(zive, pece));
+  }
+
   /** Nejbližší termíny. Jen živá práce s termínem: doplacená zakázka
       termín pořád má, ale nikoho už nehoní. */
   function bokTerminu(zive) {
@@ -365,6 +454,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return radek(esc(z.cislo + ' ' + zkrat(z.nazev)), hodnota(D.zbyva(z.termin), false),
                    ' data-go="zakazka" data-id="' + esc(z.id) + '"');
     }).join('');
+  }
+
+  /* FILTR PŘEROVNÁ, NEPŘEPÍŠE (motion.dev/docs/react-layout-animations,
+     Motion 12.23; P.prerovnej v pohyb.js, oddíl PLYNULÝ PŘESUN).
+
+     Do 2. září přepnutí Mine a Everyone jenom zavolalo prekresli()
+     a seznam se vyměnil skokem: na dnešní hromádce zmizí nebo přibude
+     pět řádků z osmi (402: 8 řádků nad Everyone, 3 nad Mine) a oko
+     nemá jak poznat, jestli se seznam zúžil, nebo je to jiný seznam.
+     FLIP to rozliší: řádek, který zůstal, DOJEDE ze staré polohy na
+     novou, a jen ten, který opravdu přibyl, přijede.
+
+     Měří se ČELO i BOKY naráz, protože táž změna hne oběma (rozpad
+     podle fáze i nejbližší termíny čtou týž filtr) a dvojí měření by
+     si vynutilo dva přepočty rozvržení. Volba jenPoloha: řádky mají
+     na obou šířkách touž výšku, takže se přehrává jen posun.
+
+     Všechno za stráží: bez pohyb.js se prostě překreslí, jako dřív. */
+  function prerovnejPonk(el) {
+    var seznam = p(el, 'seznam');
+    var faze = p(el, 'jbFaze');
+    var terminy = p(el, 'jbTerminy');
+    var hosty = [seznam, faze, terminy].filter(function (x) { return !!x; });
+    if (!hosty.length || typeof P.prerovnej !== 'function') { projev(); return; }
+    P.prerovnej(hosty, projev, { rodina: 'plachta', jenPoloha: true });
   }
 
   O.zakazky = {
@@ -379,7 +493,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         D.nastavFiltr('zakazky', b.dataset.kdo);
         Z.cvak('kov');
-        projev();
+        prerovnejPonk(el);
       });
     },
 
@@ -414,7 +528,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a popisek mluví o ní, na desce je to obyčejný seznam pod lepivým
       // nadpisem a slovo zásuvka by tam lhalo: nic se netahá.
       pis(el, 'archivPopis', 'Paid, ' + archiv.length);
-      slozeni(p(el, 'jbFaze'), bokFazi(zive, pece));
+      bokFaziKresba(p(el, 'jbFaze'), zive, pece);
       slozeni(p(el, 'jbTerminy'), bokTerminu(zive));
 
       seznam(p(el, 'archiv'), archiv.map(function (z) {
@@ -506,7 +620,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Fáze a její historie. Na panel patří stav, ne log, takže se historie
       vysune do plochy spolu s posunem. Obojí je o tomtéž pásku. */
-  function plochaFazi() {
+  /* POSUN FÁZE JE JEDEN DĚJ, NE TŘI ZMĚNY TŘÍD (motion.dev/docs/animate,
+     oddíl Timeline sequences, Motion 12.23; P.sled v pohyb.js).
+
+     Do 2. září se po volbě fáze překreslil pásek a štítek naráz: osm
+     dílků vyměnilo třídu v témž snímku a nebylo poznat, který z nich
+     se právě naplnil. Sled to rozpojí do tří kroků s relativním časem:
+     naplněný dílek doskočí (280 ms), sousední .now se rozsvítí at '<',
+     tedy zároveň s ním, a štítek fáze přijede at '-100', tedy 100 ms
+     před koncem doskoku. Součet 180 + 225 = 405 ms, pod stropem 420.
+
+     Jen dopředu. Vrácení fáze je oprava překlepu, ne postup, a
+     razítko na opravě by ji oslavovalo.
+
+     Za stráží: bez P.sled se jen překreslí, jako dřív. */
+  function sledFaze(el, odkud, kam) {
+    if (!el || kam <= odkud) return;
+    if (typeof P.sled !== 'function' || P.bezPohybu()) return;
+    var pasek = p(el, 'pasek');
+    var chip = p(el, 'faze');
+    if (!pasek || pasek.children.length <= kam) return;
+    var naplneny = pasek.children[kam - 1];
+    var novy = pasek.children[kam];
+    var kroky = [];
+    if (naplneny) {
+      kroky.push([naplneny,
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.26)', offset: 0.45 },
+         { transform: 'scale(1)' }],
+        { doba: 280 }]);
+    }
+    if (novy) kroky.push([novy, [{ opacity: 0.2 }, { opacity: 1 }], { at: '<', doba: 250 }]);
+    if (chip) {
+      kroky.push([chip,
+        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { at: '-100', doba: 225 }]);
+    }
+    if (kroky.length) P.sled(kroky);
+  }
+
+  function plochaFazi(el) {
     var z = zakazkaVDetailu();
     if (!z) return;
     var telo = A().plachta('Phases of job ' + esc(z.cislo),
@@ -541,9 +693,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var cil = Number(r.dataset.i);
       A().zavriPlochu();
       if (cil === z.faze) return;
+      var odkud = z.faze;
       var nova = D.posunFazi(z.id, cil - z.faze);
       Z.cvak('kov');
-      if (nova) A().rekni('Phase ' + nova);
+      if (nova) {
+        A().rekni('Phase ' + nova);
+        // Až po překreslení, které si vyžádá zmen(): sled sahá na
+        // dílky pásku a ty v tuhle chvíli ještě nesou staré třídy.
+        setTimeout(function () { sledFaze(el, odkud, cil); }, 0);
+      }
     });
   }
 
@@ -561,8 +719,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     function nakresli() {
       telo2.innerHTML = (c && c.polozky.length)
         ? c.polozky.map(function (x, i) {
+            // HÁČEK JAKO KRESLENÁ CESTA (motion.dev/docs/svg, Motion
+            // 12.23; pathLength="1" a kreslení v pohyb.css, značka
+            // podle etalon.css:3922). Do 2. září se háček skládal ze
+            // dvou ramen ::after, tedy z border-right a border-bottom,
+            // které rostou animací šířky a výšky, což je právě to, co
+            // vkus P2 zakazuje: dvě vlastnosti rozvržení místo jedné
+            // cesty. Cesta se kreslí posunem čárkování za 0,2 s na
+            // --snap a dosedne uvnitř razítka (0,32 s). ::after se
+            // nekreslí, etalon ho pod .box:has(.hacek) vypíná.
             return '<div class="chk' + (x.done ? ' done' : '') + '" data-i="' + i + '">' +
-              '<i class="box"></i><span>' + esc(x.text) + '</span></div>';
+              '<i class="box"><svg class="hacek" viewBox="0 0 12 12" aria-hidden="true">' +
+              '<path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg></i>' +
+              '<span>' + esc(x.text) + '</span></div>';
           }).join('')
         : prazdno('No checklist', 'Nothing to tick for this kind of work.',
                   'zakazky');
@@ -945,8 +1114,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return true;
   }
 
+  /* SMAZÁNÍ SE DRŽÍ, NEŤUKÁ (Kokonut UI hold-button.tsx 1.0.0;
+     P.drzeni v pohyb.js). Navěšuje se jednou při sestavení: dialog
+     se jen odkrývá, značky se nepřepisují, takže druhé navěšení by
+     jen zdvojilo posluchače. Bez pohyb.js se nic nenaváže a klikací
+     větev výš zůstane jedinou cestou, tedy dnešní chování. */
+  function nasadDrzeniSmazani(el) {
+    var b = el.querySelector('.q-btn.drzeni[data-akce="smazOpravdu"]');
+    if (!b || typeof P.drzeni !== 'function') return;
+    var prah = parseInt(b.getAttribute('data-drzeni'), 10) || 420;
+    P.drzeni(b, prah, function () {
+      zavriSmazani(el);
+      smazZakazku();
+    });
+  }
+
   O.zakazka = {
     sestav: function (el) {
+      nasadDrzeniSmazani(el);
       el.addEventListener('change', function (e) {
         var x = e.target.closest('[data-pole]');
         if (x) ulozPole(x.dataset.pole, x.value);
@@ -977,7 +1162,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
-        if (akce === 'faze') plochaFazi();
+        if (akce === 'faze') plochaFazi(el);
         if (akce === 'checklist') plochaSeznamu();
         // Opakovaná zakázka. Otevře předvyplněný formulář, nezakládá nic,
         // viz oddíl OPAKOVANÁ ZAKÁZKA výš.
@@ -997,6 +1182,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           smazZakazku();
         }
         if (akce === 'smazOpravdu') {
+          // Tlačítko s držením (q-btn.drzeni) si úkon spouští samo přes
+          // P.drzeni po 420 ms, viz nasadDrzeniSmazani(). Kliknutí,
+          // které po puštění prstu přijde tak jako tak, tady musí
+          // propadnout, jinak by se zakázka smazala i po ťuknutí,
+          // tedy přesně po tom gestu, které mělo držení nahradit.
+          if (b.classList.contains('drzeni')) return;
           zavriSmazani(el);
           smazZakazku();
         }
@@ -1018,7 +1209,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (chybi) chybi.hidden = !!z;
       if (!z) { pis(el, 'hlavicka', 'Job'); return; }
 
+      /* NADPIS PO SLOVECH (motion.dev/docs/split-text, Motion 12.23;
+         P.slova v pohyb.js). Titulek detailu je jediné místo obrazovky,
+         kde má text vlastní pohyb, a NENÍ to .title: uvnitř .title
+         stojí input (data-pole="nazev") a P.slova skládá text ze span
+         uzlů, takže by pole rozebrala na kusy a přepsala hodnotu, do
+         které se dá psát. Nadpisem obrazovky je v tomhle tvaru řádek
+         hlavičky nad rytou čárou, tedy "Job 001, Client A".
+         P.slova sama pozná, že se text nezměnil (data-slova), takže se
+         smí volat při každém kresli(); víceřádkový titulek přeskočí. */
       pis(el, 'hlavicka', 'Job ' + z.cislo + ', ' + D.jmenoKlienta(z.klient));
+      if (typeof P.slova === 'function') P.slova(p(el, 'hlavicka'));
       vloz(el, 'nazev', z.nazev);
       // Kolikátá fáze to je, ukazuje pásek vedle. Popisek nese jméno.
       pis(el, 'faze', velke(D.FAZE[z.faze]));
@@ -1177,7 +1378,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       typ: typZPole(el),
       cena: zPole(pole('cena').value),
       odhad: zPole(pole('odhad').value),
-      termin: pole('termin').value || ''
+      termin: pole('termin').value || '',
+      // Poznámka z psacího pole je první krok zakázky. Prázdné pole
+      // se nepředává vůbec: data.js má za sebou vlastní výchozí větu
+      // (novaZakazka, dalsiKrok) a prázdný řetězec by ji přebil.
+      dalsiKrok: (pole('krok') && pole('krok').value.trim()) || ''
     });
 
     // Přiřazení z voliče WHO. D.novaZakazka() zapisuje kdo: ja() napevno
@@ -1203,7 +1408,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // kterém by zůstal svítit Oliver z minulé zakázky, je past: příště
     // by se přiřadilo cizímu člověku bez toho, že by na to někdo sáhl.
     novaKdo = null;
-    oznacKdo(p(el, 'nzKdo'), D.ja());
+    kresliVolicKdo(el, D.ja());
     Z.cvak('cedule');
     A().rekni('Job ' + D.zakazka(id).cislo + ' created');
     A().jdi('zakazka', id);
@@ -1291,6 +1496,132 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (predlohaZ) pis(el, 'predlohaZdroj', predlohaZ);
   }
 
+  /* VOLIČ WHO V PATĚ PSACÍHO POLE (Kokonut UI ai-prompt.tsx 1.0.0,
+     varianta .s-volicem; rodina q-psaci-pole v preview/kokonut.css).
+
+     Do 2. září tu stály čtyři chipy .q-chip.mala.klik v řádce a sám
+     fragment u nich přiznával vědomou vadu: cíl dotyku 24 bodů proti
+     laťce 44 (03-design.md, Přístupnost bod 9). Volič v patě má 44
+     z min-height patičky a stojí u pole, do kterého se píše první
+     krok, tedy u téže věty, ke které se ptáme "a kdo".
+
+     Jméno se ukazuje, klíč se ukládá: kokonut.js zapisuje do data-kdo
+     na kořen to, co stojí v data-kdo položky nabídky, tedy id člověka
+     (max, david, oliver, prázdno = nikdo). Do popisku se překládá přes
+     D.jmenoCloveka, aby se nezobrazovalo id.
+
+     Prázdný klíč je Anyone, ne chybějící volba: null by znamenalo, že
+     se volič nekreslí. */
+  function kresliVolicKdo(el, kdo) {
+    var pole = p(el, 'nzPoznamka');
+    if (!pole) return;
+    kdo = kdo || '';
+    if (pole.getAttribute('data-kdo') !== kdo) pole.setAttribute('data-kdo', kdo);
+    var slot = pole.querySelector('.q-psaci-pole-volic .jmeno');
+    var jmeno = kdo ? D.jmenoCloveka(kdo) : 'Anyone';
+    if (slot && slot.textContent !== jmeno) slot.textContent = jmeno;
+    var nabidka = p(el, 'nzKdo');
+    if (!nabidka) return;
+    [].forEach.call(nabidka.querySelectorAll('[data-kdo]'), function (b) {
+      var je = (b.dataset.kdo || '') === kdo;
+      b.setAttribute('aria-checked', je ? 'true' : 'false');
+    });
+  }
+
+  /* KROKOVNÍK NOVÉ ZAKÁZKY SE POSOUVÁ SÁM, 2. září, opravář dráhy
+     obchod (motion.dev/docs/animate, oddíl Timeline sequences,
+     Motion 12.23; P.sled v pohyb.js, rodina .q-kroky z knihovna.css).
+
+     PROČ. Krokovník .q-kroky na 06-nova-zakazka.html byla STATICKÁ mapa
+     formuláře: tři kroky, první měl třídu ted a O.nova do něj nikdy
+     nesahala. Změřeno grepem přes celý modul před zásahem: 0 zápisů do
+     .q-krok a 0 do .q-krok-spojka, takže ukazatel stál na kroku 1 i ve
+     chvíli, kdy byl formulář vyplněný celý a zbývalo jen ťuknout na
+     Create. Po zásahu se krok počítá z polí a mění se s každým znakem.
+
+     KDE JE HRANICE. Krok 1 je "co to je": dokud chybí klient nebo název,
+     není o čem mluvit. Krok 2 je "za kolik": cena je jediné pole, které
+     rozhoduje o penězích, odhad a termín jsou volitelné. Krok 3 je
+     "založit", tedy stav, ve kterém tlačítko opravdu něco udělá. Je to
+     táž trojice, kterou fragment popisuje slovy, jen dopočítaná.
+
+     ČAS. Znak dokončeného kroku doskočí 280 ms, spojka se dokreslí
+     zároveň (at '<') scaleX z 0 na 1 od levého konce a nový krok přijede
+     100 ms před koncem doskoku (at '-100'), tedy 280 + 125 = 405 ms,
+     pod stropem 0,45 s z doktríny. Animuje se jen transform a opacity
+     (vkus P2). Zpátky se nic nepřehrává: smazané pole je oprava, ne
+     postup, a razítko na opravě by ji oslavovalo (týž důvod jako
+     u sledFaze výš).
+
+     Za stráží: bez P.sled nebo pod prefers-reduced-motion se třídy jen
+     přehodí, tedy beze změny významu. */
+  var KROK_DOSKOK = 280;
+
+  function krokFormulare(el) {
+    function hodnota(jmeno) {
+      var pole = el.querySelector('[data-pole="' + jmeno + '"]');
+      return pole ? String(pole.value || '').trim() : '';
+    }
+    if (!hodnota('klient') || !hodnota('nazev')) return 1;
+    if (!hodnota('cena')) return 2;
+    return 3;
+  }
+
+  function sledKroku(host, odkud, kam) {
+    if (typeof P.sled !== 'function' || P.bezPohybu()) return;
+    var kroky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok');
+    });
+    var spojky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok-spojka');
+    });
+    var hotovy = kroky[odkud - 1];
+    var novy = kroky[kam - 1];
+    var spojka = spojky[odkud - 1];
+    var osa = [];
+    if (hotovy && hotovy.querySelector('.q-krok-znak')) {
+      osa.push([hotovy.querySelector('.q-krok-znak'),
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.45 },
+         { transform: 'scale(1)' }],
+        { doba: KROK_DOSKOK }]);
+    }
+    if (spojka) {
+      osa.push([spojka,
+        [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+        { at: '<', doba: 250 }]);
+    }
+    if (novy) {
+      osa.push([novy,
+        [{ opacity: 0.35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { at: '-100', doba: 225 }]);
+    }
+    if (osa.length) P.sled(osa);
+  }
+
+  var novaKrok = 0;
+
+  function kresliKroky(el) {
+    var host = p(el, 'nzKroky');
+    if (!host) return;
+    var kam = krokFormulare(el);
+    var kroky = [].filter.call(host.children, function (c) {
+      return c.classList && c.classList.contains('q-krok');
+    });
+    if (!kroky.length) return;
+    kroky.forEach(function (k, i) {
+      k.classList.toggle('hotovo', (i + 1) < kam);
+      k.classList.toggle('ted', (i + 1) === kam);
+    });
+    var odkud = novaKrok;
+    novaKrok = kam;
+    // Spojka se kreslí od levého konce, protože postup jde zleva doprava;
+    // bez transform-origin by rostla ze středu a vypadalo by to jako
+    // rozevření, ne jako cesta.
+    var spojky = host.querySelectorAll('.q-krok-spojka');
+    for (var i = 0; i < spojky.length; i++) spojky[i].style.transformOrigin = 'left center';
+    if (odkud && kam > odkud) sledKroku(host, odkud, kam);
+  }
+
   O.nova = {
     sestav: function (el) {
       // Vyplněný formulář ve fragmentu je návrhová pravda pro galerii.
@@ -1302,9 +1633,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a ten musí po sestavení stát na výchozí hodnotě.
       novaKdo = null;
 
+      // Krok formuláře se přepočítá na KAŽDÝ znak, ne jen na poli klienta:
+      // hranice mezi kroky leží na klientovi, názvu a ceně, tedy na třech
+      // polích. Přepočet je tři čtení hodnoty a tři přepnutí třídy, takže
+      // se vejde do psaní bez odkladu.
       el.addEventListener('input', function (e) {
         if (e.target.closest('[data-pole="klient"]')) hintKlienta(el);
+        if (e.target.closest('[data-pole]')) kresliKroky(el);
       });
+      // Prázdný formulář stojí na kroku jedna a nemá co přehrávat, takže
+      // se počitadlo vynuluje: první sled patří prvnímu opravdovému
+      // postupu, ne příchodu na obrazovku.
+      novaKrok = 0;
 
       el.addEventListener('click', function (e) {
         // WHO. Týž ťuk jako na Detailu zakázky, jen bez zápisu: tam se
@@ -1312,10 +1652,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // v novaKdo do Create. Chip stojí před výčtem akcí, protože
         // vlastní data-akce nemá; nese jen data-kdo, přesně jako na
         // Detailu.
-        var kdo = e.target.closest('[data-kdo]');
+        var kdo = e.target.closest('.q-nabidka-polozka[data-kdo]');
         if (kdo && kdo.dataset.kdo !== undefined) {
           novaKdo = kdo.dataset.kdo;
-          oznacKdo(p(el, 'nzKdo'), novaKdo);
+          kresliVolicKdo(el, novaKdo);
+          // A JEŠTĚ JEDNOU O SNÍMEK POZDĚJI. Volič psacího pole si po
+          // ťuknutí do nabídky přepisuje popisek sám (kokonut.js,
+          // psaciPole: slot.textContent = data-kdo položky), a jeho
+          // posluchač se navěšuje AŽ ZA sestavením obrazovky, takže
+          // běží po tomhle. Bez odloženého zápisu by ve voliči zůstalo
+          // holé id ("oliver") místo jména ("Oliver"). Klíč v data-kdo
+          // přepisuje na tutéž hodnotu, takže se nic nerozejde.
+          setTimeout(function () { kresliVolicKdo(el, novaKdo); }, 0);
           Z.cvak('tik');
           return;
         }
@@ -1341,6 +1689,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           }), function (v) {
             el.querySelector('[data-pole="klient"]').value = v.jmeno;
             hintKlienta(el);
+            // Volič píše do pole programově, a to událost input nevystřelí,
+            // takže by krokovník po výběru klienta ze seznamu zůstal stát.
+            kresliKroky(el);
           });
         }
       });
@@ -1364,7 +1715,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // hodnotu, kterou zakázce dá D.novaZakazka(), když se do ní nesáhne
       // (data.js, "Zakázku vede ten, kdo ji zakládá"). Výchozí hodnota
       // obou voličů je tím táž, jak žádá docs/28-main-dodelani.md, 3.2.
-      oznacKdo(p(el, 'nzKdo'), novaKdo === null ? D.ja() : novaKdo);
+      kresliVolicKdo(el, novaKdo === null ? D.ja() : novaKdo);
+      kresliKroky(el);
       slozeni(p(el, 'nzCenik'), bokCeniku());
       slozeni(p(el, 'nzPosledni'), bokPoslednich());
       slozeni(p(el, 'nzPonk'), bokPonku());

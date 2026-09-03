@@ -331,6 +331,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           'Paste the project URL and the anon key there, then come back.');
     }
     ukaz(el, 'prazdnoTlacitko', !pripojeno);
+    // DVĚ KRESBY, JEDEN STAV VIDĚT. Zásuvka s odpojeným kabelem mluví
+    // o NEPŘIPOJENO a jakmile spojení stojí, lže: fronta je prostě
+    // prázdná. Druhá kresba je q-prazdno-kresba (Kokonut UI, dvanáct
+    // sinusových cest v --ink 0,08), která neříká nic než "tady nic
+    // není". Dvě kresby naráz by byly dva výklady jednoho stavu
+    // (vkus H4), proto se přepínají a nikdy nestojí obě.
+    ukaz(el, 'prazdnoAscii', !pripojeno);
+    ukaz(el, 'prazdnoKresba', pripojeno);
     ukaz(el, 'prazdno', true);
   }
 
@@ -661,6 +669,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /** Lineární budík dneška proti dennímu stropu (bklit packages/ui/src
+      /charts/gauge-chart.tsx, @bklitui/ui 0.0.0, motion 12.27; kreslí
+      K2.budik z preview/kresby.js, tvar linearni, 240 na 24 bodů,
+      72 zoubků).
+
+      PROČ VŮBEC. Tři čísla nad tím říkají kolik, ne jak blízko ke konci
+      dne. Osm ze 45 a osm z deseti mají v číslech tentýž tvar a v pruhu
+      18 procent proti 80. Zoubek je kvantovaný pruh: dá se spočítat
+      očima a nesvádí k přesnosti, kterou to číslo nemá.
+
+      STROP NULA SE NEKRESLÍ. Bez settings v jejich projektu je strop
+      nula a podíl by byl dělení nulou; hostitel pak zůstane prázdný
+      a tři čísla nad ním platí dál. Popisek pod budíkem nese frontu,
+      protože čeká ve frontě je druhá polovina téže věty. */
+  function kresliBudikDneska(el, poslane, strop, ceka) {
+    var host = q(el, 'sendBudik');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!K2 || !K2.budik || !(strop > 0)) {
+      host.textContent = '';
+      delete host.dataset.sig;
+      // HOST SE MUSÍ SCHOVAT CELÝ, ne jen vyprázdnit. Na stole je každé
+      // přímé dítě plochy jeden řádek mřížky ČELA, takže prázdný div
+      // založí řádek o výšce mezery a vedle vysokého BOKU z toho vznikne
+      // díra. Naměřeno bránou preview/mezery.js nad sestavenou appkou,
+      // stav Nepřipojeno: svislá díra na Sends 24,0 bodu před zásahem,
+      // 188,2 na 1440 a 205,6 na 1920 s viditelným prázdným hostem,
+      // a zpátky 24,0 po schování.
+      host.hidden = true;
+      ukaz(el, 'sendBudikPod', false);
+      return;
+    }
+    host.hidden = false;
+    var podil = Math.max(0, Math.min(100, poslane / strop * 100));
+    var sig = poslane + '/' + strop + '/' + ceka;
+    if (host.dataset.sig !== sig) {
+      host.dataset.sig = sig;
+      K2.budik(host, {
+        hodnota: podil,
+        tvar: 'linearni',
+        zoubky: 72,
+        stred: {
+          cislo: D.cislo(poslane) + ' of ' + D.cislo(strop),
+          popisek: 'Sent today against the daily cap'
+        }
+      });
+    }
+    ukaz(el, 'sendBudikPod', true);
+    pis(el, 'sendBudikPod', D.cislo(poslane) + ' of ' + D.cislo(strop) +
+      ' sent today, ' + Math.round(podil) + ' percent of the cap; ' +
+      D.cislo(ceka) + ' wait for approval.');
+  }
+
   function vykresliPosilani(el, p) {
     var poslane = p.pozvanky + p.zpravy;
     var strop = p.stropPozvanky + p.stropZpravy;
@@ -670,6 +731,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'nStrop', D.cislo(strop));
     pis(el, 'nPoslane', D.cislo(poslane));
     pis(el, 'nCeka', D.cislo(p.cekaNa));
+    kresliBudikDneska(el, poslane, strop, p.cekaNa);
 
     slozeni(q(el, 'seznam'), p.akce.length ? p.akce.map(radekAkce).join('')
       : '<div class="pod mt1">Nothing went out today.</div>');
@@ -708,6 +770,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'nStrop', '0');
       pis(el, 'nPoslane', '0');
       pis(el, 'nCeka', '0');
+      // Budík se stropem nula nemá co kreslit a stará kresba z minulého
+      // spojení by tvrdila poměr, který už nikdo neměřil.
+      kresliBudikDneska(el, 0, 0, 0);
       ukaz(el, 'nacti', false);
       uklidChybu(el);
       kresliPrazdno(el, false, 'sends');
@@ -1062,6 +1127,54 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return radekHodnoty(r.jmeno,
         r.odeslano ? D.datumKratce(String(r.odeslano).slice(0, 10)) : 'never', 'tab');
     }).join('') || '<div class="pod">Nothing sent yet.</div>');
+
+    kresliLegenduUctu(el, u);
+  }
+
+  /** Podíl schránek na dnešku jako K.legenda (preview/kresba.js, tvar
+      svisle, pruhy a procenta; recept z bklit packages/ui/src/charts
+      /legend.tsx, @bklitui/ui 0.0.0).
+
+      PROČ VEDLE ŘÁDKŮ V BOKU. Tři řádky nad tím (Sent, Remaining, Total
+      cap) sečtou celý den do jednoho čísla, a tím zahladí právě to,
+      kvůli čemu se Accounts otevírá: která schránka nese kolik. Seznam
+      schránek v ČELE zas nese ke každé jednu podřádku o chybách, takže
+      se z něj poměr očima nesečte. Legenda je mezi tím: jména, pruhy
+      a procenta pod sebou, jedno vedle druhého na jedné stupnici.
+
+      LEGENDA, NE GRAF. Bok má dráhu 270 bodů a kresba 240 na 96 by v něm
+      s odsazením 2 krát 16 přetekla; legenda je seznam se stupnicí a
+      teče s dráhou. Pruh je q-pruh.mala se scaleX (transform, ne width,
+      vkus P2), procento je podíl na stropu té schránky. Bez kresba.js
+      zůstane host prázdný a řádky nad ním platí dál. */
+  function kresliLegenduUctu(el, u) {
+    var host = q(el, 'accLegenda');
+    if (!host) return;
+    var K = window.Etalon.kresba;
+    var ucty = (u && Array.isArray(u.ucty)) ? u.ucty : [];
+    if (!K || !K.legenda || ucty.length < 2) {
+      host.textContent = '';
+      delete host.dataset.sig;
+      return;
+    }
+    var sig = ucty.map(function (r) {
+      return r.jmeno + ':' + r.dnes + '/' + r.strop;
+    }).join('|');
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.textContent = '';
+    host.appendChild(K.legenda(ucty.map(function (r, i) {
+      // Podíl je proti STROPU TÉ SCHRÁNKY, ne proti součtu: otázka zní
+      // kolik té schránce zbývá, ne jak velký kus dne odvezla. Bez
+      // stropu (jejich accounts ho nemusí mít) je podíl nula a procento
+      // by lhalo, tak se u té schránky nekreslí.
+      return {
+        jmeno: r.jmeno,
+        index: i,
+        hodnota: r.dnes + ' of ' + r.strop,
+        podil: r.strop > 0 ? Math.min(1, r.dnes / r.strop) : 0
+      };
+    }), { tvar: 'svisle', pruhy: true, procenta: true }));
   }
 
   /** Stavy obrazovky Accounts. Píšou se sem literálem, ne přes proměnnou
@@ -1108,6 +1221,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'The key only reads: this screen runs SELECT and nothing else.');
     }
     ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
+    // Táž dvojice kreseb a týž důvod jako u kresliPrazdno() výš:
+    // zásuvka jen bez spojení, q-prazdno-kresba jen se spojením.
+    ukaz(el, 'accPrazdnoAscii', !pripojeno);
+    ukaz(el, 'accPrazdnoKresba', pripojeno);
     ukaz(el, 'accPrazdno', true);
   }
 
@@ -1130,6 +1247,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'accNUctu', '0');
       pis(el, 'accNDnes', '0');
       pis(el, 'accNChyb', '0');
+      kresliLegenduUctu(el, null);
       ukaz(el, 'accNacti', false);
       accUklid(el);
       accKresliPrazdno(el, false);
@@ -1151,6 +1269,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         pis(el, 'accNUctu', '0');
         pis(el, 'accNDnes', '0');
         pis(el, 'accNChyb', '0');
+        kresliLegenduUctu(el, null);
         accKresliPrazdno(el, true);
         return;
       }
@@ -1257,29 +1376,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       appce; když ten sloupec nemají, nese stav cesty, ať štítek není
       prázdný. Řádek vede na LinkedIn, když adresa je a je http(s):
       cizí databáze nemá právo vkládat do obrazovky jiné schéma. */
+  /** Odpovědi jako OPENERY VE STAVU. Text openeru jejich schéma nedrží
+      (sloupec s tělem zprávy v migracích LAutomation není, viz hlavička
+      souboru), takže se nevymýšlí: v patě karty stojí stav openeru
+      slovem, ne domnělá věta. Co karta říká, je pravda z jejich dat. */
+  var OPENER_VETA = {
+    draft: 'Draft, waiting for approval.',
+    approved: 'Approved, waiting to go out.',
+    sent: 'Sent, waiting for the next move.'
+  };
+
+  /** Handle z adresy LinkedInu. Bere se poslední kus cesty, tedy
+      linkedin.com/in/jana-novak dá @jana-novak. Když adresa není nebo
+      není http(s), handle se nekreslí: vymyslet ho z jména by byl údaj,
+      který nikdo nezměřil. */
+  function handleZAdresy(adresa) {
+    var m = String(adresa || '').match(/^https?:\/\/[^/]+\/(?:in|company)\/([^/?#]+)/i);
+    return m ? '@' + m[1] : '';
+  }
+
+  function iniciala(s) {
+    var t = String(s || '').trim();
+    return t ? t.charAt(0).toUpperCase() : '?';
+  }
+
+  /** Karta odpovědi (Kokonut UI message-card, rodina q-zprava
+      z preview/kokonut.css).
+
+      PROČ KARTA A NE ŘÁDEK. Odpověď má čtyři věci a každá jinou váhu:
+      KDO (jméno a handle), CO O NĚM VÍME (jeho řádek z jejich leads),
+      KDY (den) a CO S TÍM (stav našeho openeru). V řádku seznamu se to
+      slévalo do jedné čárkované podřádky ("asked about capacity, Aug
+      25") a nešlo rozeznat jeho stranu od naší; štítek vpravo pak nesl
+      stav openeru bez toho, aby řekl, čí je. Karta to rozděluje rýhou:
+      nahoře on, dole my.
+
+      JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): pata není druhá
+      karta, je to odsazení pod vlasovou rýhou. Otevřít je ikona 32 bodů
+      s dotykem 44 přes ::after (vkus H2), a je z ní odkaz jen tehdy,
+      když adresa je a je http(s): cizí databáze nemá právo do obrazovky
+      vkládat jiné schéma. Všechen text jde přes esc(), nikdy jako HTML. */
   function radekOdpovedi(x) {
     var jmeno = x.full_name || ('Lead ' + (x.id === undefined ? '' : '#' + x.id));
-    var pod = [];
-    if (x.title) pod.push(kratce(x.title, 42));
-    if (x.created_at) pod.push(D.datumKratce(String(x.created_at).slice(0, 10)));
-
-    var opener = String(x.opener_status || '').toLowerCase();
-    var stitek = opener ? velke(opener) : stavJmeno(x.stage);
-
     var adresa = String(x.linkedin_url || '');
     if (!/^https?:\/\//i.test(adresa)) adresa = '';
-    var otevri = adresa
-      ? '<a class="q-polozka klik" href="' + esc(adresa) + '"' +
-        ' target="_blank" rel="noopener noreferrer">'
-      : '<div class="q-polozka">';
+    var handle = handleZAdresy(adresa);
 
-    return otevri +
-      '<span class="telo">' +
-      '<span class="jmeno">' + esc(jmeno) + '</span>' +
-      (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
-      '</span>' +
-      '<span class="akce"><span class="q-chip mala">' + esc(stitek) + '</span></span>' +
-      (adresa ? '</a>' : '</div>');
+    var opener = String(x.opener_status || '').toLowerCase();
+    var stav = OPENER_VETA[opener] ||
+      (opener ? velke(opener) + '.' : stavJmeno(x.stage) + ' in their pipeline.');
+
+    var telo = x.title ? kratce(x.title, 90) : 'No line on this lead yet.';
+    var den = x.created_at ? D.datumKratce(String(x.created_at).slice(0, 10)) : '';
+
+    return '<article class="q-zprava q-karta"><div class="q-karta-telo">' +
+      '<header class="q-zprava-hlava">' +
+      '<span class="q-avatar">' + esc(iniciala(jmeno)) + '</span>' +
+      '<b class="q-zprava-jmeno">' + esc(jmeno) + '</b>' +
+      (handle ? '<span class="q-zprava-handle">' + esc(handle) + '</span>' : '') +
+      (adresa
+        ? '<a class="q-btn holy ikona q-zprava-otevrit" href="' + esc(adresa) + '"' +
+          ' target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(jmeno) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
+          '<path d="M7 17 17 7M9 7h8v8"/></svg></a>'
+        : '') +
+      '</header>' +
+      '<div class="q-zprava-telo"><p>' + esc(telo) + '</p></div>' +
+      (den ? '<time class="q-zprava-cas">' + esc(den) + '</time>' : '') +
+      '<footer class="q-zprava-odpoved">' +
+      '<span class="q-avatar">M</span>' +
+      '<div><b>Our opener</b><p>' + esc(stav) + '</p></div>' +
+      '</footer>' +
+      '</div></article>';
   }
 
   function vykresliOdpovedi(el, o) {

@@ -457,6 +457,88 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (t && !toastStoji) t.hidden = true;
   }
 
+  /** Text návrhu z displeje. Psací pole ho drží ve value, starý
+      odstavec v textContent; do schránky i do náhledu jde vždycky to,
+      co je vidět, ne druhé zavolání šablony (95-outreach.js, bod 2). */
+  function textNavrhu(x) {
+    if (!x) return '';
+    return (typeof x.value === 'string') ? x.value : x.textContent;
+  }
+
+  /** Zápis návrhu do psacího pole. Do textarey se píše value, ne
+      textContent: textContent přepíše jen výchozí hodnotu a jakmile do
+      pole někdo sáhne, přestane se projevovat, takže by po přepnutí
+      varianty zůstal na displeji text té předchozí. Zápis jen tehdy,
+      když se text liší: kresli() běží při každé změně dat kdekoli
+      v appce a přepis naslepo by shodil kurzor uprostřed věty. */
+  function pisNavrh(el, text) {
+    var x = q(el, 'text');
+    if (!x) return null;
+    if (typeof x.value === 'string') {
+      if (x.value !== text) {
+        x.value = text;
+        // Rodina roste podle scrollHeight a hlídá si to na input;
+        // po zápisu z kódu žádný input nepřijde, tak se pošle sám.
+        try { x.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      }
+    } else if (x.textContent !== text) {
+      x.textContent = text;
+    }
+    return x;
+  }
+
+  /** Náhled zprávy, jak ji uvidí protějšek (Kokonut UI message-card,
+      rodina q-zprava z preview/kokonut.css).
+
+      PROČ. Návrh nad tím je pracovní plocha se šablonovým odsazením a
+      podpisem; protějšek ale uvidí bublinu s jménem, handlem a časem,
+      a teprve v ní se pozná, jestli je zpráva krátká dost. Náhled čte
+      TÝŽ text, který jde do schránky (textNavrhu), takže se ta dvě
+      znění nemohou rozejít.
+
+      JEN TAM, KDE HANDLE DÁVÁ SMYSL. U formuláře a u telefonu žádná
+      bublina není a náhled by sliboval kanál, který se nepoužije; kreslí
+      se proto jen u LinkedInu. Handle se nevymýšlí: když ho protějšek
+      nemá, řádek se nekreslí. Čas je "now", protože zpráva ještě
+      neodešla a jakýkoli jiný údaj by byl výmysl. */
+  function kresliNahled(el, kanal, k, text) {
+    var host = q(el, 'nahled');
+    if (!host) return;
+    var zobraz = kanal === 'linkedin' && !!text;
+    ukaz(el, 'nahledBlok', zobraz);
+    if (!zobraz) { host.textContent = ''; delete host.dataset.sig; return; }
+
+    var jmeno = (k && k.jmenoFirmy) ? k.jmenoFirmy : 'They';
+    var handle = handleZAdresy(k);
+    var sig = jmeno + '|' + handle + '|' + text;
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.innerHTML =
+      '<article class="q-zprava q-karta"><div class="q-karta-telo">' +
+      '<header class="q-zprava-hlava">' +
+      '<span class="q-avatar">' + esc(jmeno.charAt(0).toUpperCase() || '?') + '</span>' +
+      '<b class="q-zprava-jmeno">' + esc(jmeno) + '</b>' +
+      (handle ? '<span class="q-zprava-handle">' + esc(handle) + '</span>' : '') +
+      '</header>' +
+      '<div class="q-zprava-telo"><p>' + esc(text) + '</p></div>' +
+      '<time class="q-zprava-cas">now</time>' +
+      '</div></article>';
+  }
+
+  /** Handle z adresy protějšku. Bere se poslední kus cesty LinkedInu,
+      tedy linkedin.com/company/acme dá @acme. Když adresa není nebo
+      není LinkedIn, handle se nekreslí: vymyslet ho ze jména firmy by
+      byl údaj, který nikdo nezměřil. */
+  function handleZAdresy(k) {
+    var zdroje = [k && k.linkedin, k && k.web, k && k.odkaz, k && k.url];
+    for (var i = 0; i < zdroje.length; i++) {
+      var m = String(zdroje[i] || '')
+        .match(/^https?:\/\/[^/]*linkedin\.com\/(?:in|company)\/([^/?#]+)/i);
+      if (m) return '@' + m[1];
+    }
+    return '';
+  }
+
   /** Schody oslovení. Tři stupně a každý čte jeden skutečný fakt, ne
       ozdobu:
         Draft     hotovo vždycky, když má obrazovka co ukázat
@@ -473,12 +555,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Ted je první nehotový stupeň. Když se píše navázání, je to rovnou
     // třetí, protože první dva jsou za mnou z minulého týdne.
     if (!navazani) stavy[kopie ? 2 : 1] = 'ted';
+    var zmeny = [];
     [].forEach.call(host.querySelectorAll('.q-krok'), function (krok, i) {
+      var byloHotovo = krok.classList.contains('hotovo');
+      var byloTed = krok.classList.contains('ted');
       krok.classList.toggle('hotovo', stavy[i] === 'hotovo');
       krok.classList.toggle('ted', stavy[i] === 'ted');
       var znak = krok.querySelector('.q-krok-znak');
       if (znak) znak.textContent = stavy[i] === 'hotovo' ? '\u2713' : String(i + 1);
+      if (stavy[i] === 'hotovo' && !byloHotovo && znak) zmeny.push(['hotovo', znak]);
+      if (stavy[i] === 'ted' && !byloTed) zmeny.push(['ted', krok]);
     });
+
+    /* POSUN STUPNĚ JAKO SLED, NE JAKO DVĚ ANIMACE VEDLE SEBE
+       (motion.dev/docs/animate, Motion 12.23: sekvence s relativním
+       "at"; přenášeno ručně, knihovna se neinstaluje).
+
+       Do dneška se stupeň jen přebarvil: znak se z čísla stal háčkem
+       skokem a další stupeň se rozsvítil ve stejném snímku, takže z toho
+       nebylo poznat, co se stalo dřív. Sled to sesadí do jedné věty:
+       nejdřív doskočí háček (znak scale 1,26 na 1 za 280 ms, ta doba
+       drží token --t-lamela), a teprve když dojede, přijede zespodu
+       další stupeň (opacity 0 na 1 a translateY 6 bodů, 195 ms). Celek
+       475 ms je nad stropem 420, takže P.sled zpoždění sám ořízne;
+       změřeno na příkazu at '-60', kde druhý krok začíná na 220 ms a
+       celek stojí na 415. Jen transform a opacity (vkus P2).
+
+       Za stráží: bez pohyb.js se stupeň jen přebarví, jako dnes. */
+    if (zmeny.length && P.sled) {
+      P.sled(zmeny.map(function (z, i) {
+        if (z[0] === 'hotovo') {
+          return [z[1], [{ transform: 'scale(1.26)' }, { transform: 'scale(1)' }],
+            { doba: 280, at: i ? '<' : 0 }];
+        }
+        return [z[1], [{ opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' }], { doba: 195, at: '-60' }];
+      }));
+    }
   }
 
   // ============================================================
@@ -599,8 +712,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // pak jde přesně to, co je vidět, včetně případné budoucí
           // ruční úpravy. Druhé zavolání šablony by mohlo vydat něco
           // jiného a nikdo by si toho nevšiml.
+          // Od 2. září je návrh psací pole (q-psaci-pole), takže se
+          // text bere z value; u starého <div> se bral z textContent.
+          // Zůstávají obě větve: fragment se smí vrátit k odstavci a
+          // kopírování by nemělo spadnout na tom, že value neexistuje.
           var telo = q(el, 'text');
-          zkopiruj(el, t, telo ? telo.textContent : '', 'Text', el.dataset.cil || '');
+          zkopiruj(el, t, textNavrhu(telo), 'Text', el.dataset.cil || '');
         }
       });
     },
@@ -632,6 +749,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         slozeni(q(el, 'otFakta'), faktaRozcesti());
         slozeni(q(el, 'otKanaly'), kanalyBok(null, false));
         slozeni(q(el, 'otDalsi'), dalsiBok(''));
+        // Náhled patří protějšku, ne obrazovce: bez něj by v rozcestí
+        // zůstala viset bublina po tom předchozím.
+        kresliNahled(el, '', null, '');
         // Rozcestí dosedne po řádcích, ale jen při vstupu na obrazovku.
         // Při aktualizaci by seznam poskakoval pod rukama, a kresli()
         // běží při každé změně dat.
@@ -677,7 +797,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // nepatří.
         predmet.dataset.text = n.predmet;
       }
-      pis(el, 'text', n.text);
+      pisNavrh(el, n.text);
+      kresliNahled(el, kanal, k, n.text);
 
       slozeni(q(el, 'otFakta'), fakta(p, k));
       slozeni(q(el, 'otKanaly'), kanalyBok(kanaly, !!k.teply));

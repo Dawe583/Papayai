@@ -352,6 +352,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
       (edit ? '<span class="akce"><span class="q-chip mala prijel' +
         (vyp ? '' : ' uspech') + '">' + (vyp ? 'Off' : 'On') + '</span></span>' : '') +
+      // Linka zdola z rodiny q-reflektor (druhá vlna). Ve statickém
+      // opisu 02-nabidka.html stojí táž značka, aby galerie a appka
+      // ukazovaly jednu dlaždici, ne dvě.
+      '<i class="q-reflektor-linka" aria-hidden="true"></i>' +
       '</span></button>';
   }
 
@@ -387,6 +391,67 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '<div class="pod mt1">Nothing is waiting.</div>');
   }
 
+  /* REFLEKTOR A ŘAZENÝ PŘÍCHOD MŘÍŽKY MODULŮ, druhá vlna.
+
+     Kokonut UI spotlight-cards.tsx 2.0.0 (svit, linka, náklon) přes
+     preview/kokonut.css a kokonut.js; motion.dev/docs/stagger, Motion
+     12.23 (from: index) přes P.stagger.
+
+     TŘÍDU DLAŽDICE NELZE NAPSAT DO ZNAČKY. build.py hledá ve statickém
+     opisu doslova <button class="mod" data-go="...">, jinak se nabídka
+     galerie a nabídka appky nedají porovnat; s druhou třídou v atributu
+     by výraz nenašel ani jeden z osmnácti modulů. Třída se proto
+     dosazuje tady, po vykreslení.
+
+     NAVĚŠENÍ SE MUSÍ NATÁHNOUT ZNOVU. kokonut.js si na obalu drží
+     příznak k1reflektor a posluchače věší na dlaždice, které v tu chvíli
+     existují; kresliNabidku ale mřížku přepisuje celou (innerHTML) při
+     každé změně dat, takže by po prvním překreslení nezůstal ani jeden.
+     Příznak se proto sundá a navesit() se pustí na obal znovu.
+
+     ODKUD SE MŘÍŽKA ROZJEDE. Z modulu, ze kterého se sem právě přišlo
+     (app.js, predchoziModul). Krok 18 ms a strop 17 kroků, tedy týchž
+     306 ms jako u žebříku nth-child ve fragmentu, jen se pořadí počítá
+     od jedné dlaždice, ne od levého horního rohu. Když se přišlo
+     odjinud než z modulu, zdroj je nula a mřížka se rozjede jako dřív. */
+  /* Pohled, ze kterého se do nabídky přišlo. app.js si ho drží
+     v predchoziModul, ale ven ho nevystrkuje (Etalon.app má arg,
+     aktualni a brana, nic víc), a app.js patří v téhle vlně jinému
+     staviteli. Čte se proto z adresy: jdi() zapisuje location.hash
+     (app.js:1050) při každém přechodu, takže poslední hash, který není
+     nabidka, JE ten modul. Bez window.addEventListener zůstane null
+     a mřížka se rozjede od levého horního rohu jako dřív. */
+  var predchoziPohled = null;
+  if (window.addEventListener) {
+    window.addEventListener('hashchange', function () {
+      var ted = (location.hash || '').replace('#', '').split(':')[0];
+      if (ted && ted !== 'nabidka') predchoziPohled = ted;
+    });
+  }
+
+  function reflektorMrizky(el, videt) {
+    var mods = p(el, 'mods');
+    if (!mods) return;
+    var deti = [].slice.call(mods.children);
+    deti.forEach(function (m) { m.classList.add('q-reflektor-dlazdice'); });
+
+    var odkud = 0;
+    var kam = predchoziPohled;
+    if (kam) {
+      for (var i = 0; i < videt.length; i++) {
+        if (videt[i].kam === kam) { odkud = i; break; }
+      }
+    }
+    mods.setAttribute('data-odkud', String(odkud));
+    if (typeof P.stagger === 'function') P.stagger(deti, odkud, 17, 'easeOut');
+
+    var K = window.Etalon.kokonut;
+    if (K && typeof K.navesit === 'function') {
+      delete mods.dataset.k1reflektor;
+      K.navesit(mods);
+    }
+  }
+
   function kresliNabidku(el) {
     var zap = zapnuteModuly();
     // Bez jediného zapnutého modulu se nabídka otevře rovnou v úpravě.
@@ -398,6 +463,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slozeni(p(el, 'mods'), videt.map(function (m) {
       return znackaModulu(m, edit);
     }).join(''));
+    reflektorMrizky(el, videt);
 
     // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
     // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má
@@ -426,6 +492,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
     if (packa) packa.setAttribute('aria-checked', stavPacky('tma') ? 'true' : 'false');
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
+    // Slunce v tlačítku pramene skinu (q-btn.skin) čte data-skin: den
+    // nebo noc. Kresba je v knihovna.css, tady jen stav, aby se dvě
+    // podoby téhož ovladače nemohly rozejít.
+    var pramen = el.querySelector('.q-btn.skin[data-akce="auto"]');
+    if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
+
+    /* ÚČET V HARMONICE PŘÍSTROJ, druhá vlna (Kokonut UI
+       user-account-menu.tsx, q-ucet). Jméno je z dat (kdo sedí
+       u přístroje), adresa od Supabase přes Etalon.ucet; když se nikdo
+       nepřihlásil, stojí místo adresy věta, ne prázdno: prázdný řádek
+       vypadá jako nenačtený, kdežto věta je odpověď. Iniciála je pro
+       oči a odečítač ji přeskočí, jméno stojí vedle ní celé. */
+    var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
+    pis(el, 'ucetJmeno', jmeno);
+    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
+    var u = window.Etalon.ucet;
+    var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
@@ -443,6 +527,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (a && a.aktualni === 'nabidka') kresliNabidku(el);
   }
+
+  /* SOUKROMÍ. Obrazovka bez vlastního modulu: text je celý ve značkách
+     (43-soukromi.html) a nic se do něj nepočítá. Modul tu je od druhé
+     vlny kvůli jediné věci, kterou značka udělat neumí, tedy nadpisu po
+     slovech (motion.dev/docs/stagger, Motion 12.23; P.slova rozseká
+     text na .q-slovo a rozdá jim --i). Bydlí v 50-system.js, protože
+     Soukromí patří v sestavení do skupiny Frame, kterou tenhle soubor
+     obsluhuje celou (První spuštění, Data, Nastavení).
+
+     Dvě slova krát 32 ms plus 225 dá 289 ms, pod stropem 420. P.slova
+     si drží dataset.slova s posledním textem, takže druhé vykreslení
+     nedělá nic, a nadpis delší než řádka a půl přeskočí sama. */
+  O.soukromi = {
+    kresli: function (el) {
+      var nadpis = p(el, 'soukrNadpis');
+      if (nadpis && typeof P.slova === 'function') P.slova(nadpis);
+    }
+  };
 
   O.nabidka = {
     sestav: function (el) {
@@ -1036,7 +1138,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ' aria-checked="' + (on ? 'true' : 'false') + '"' +
         ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
         ' aria-label="' + esc(jm) + ' at the device"><i class="znak"></i></button>' +
-        '<span>' + esc(jm) + '</span></label>' +
+        '</label>' +
+        // JMÉNO JE TLAČÍTKO, druhá vlna. Do téhle vlny byl jméno prostý
+        // span uvnitř <label>, takže ťuknutí na něj přehodilo kolečko,
+        // a přejmenovat člověka nešlo z appky vůbec: seznam lidí
+        // vzniká v data.js (vychoziLide) a jediná cesta ke jménu vedla
+        // přes zálohu, ruční úpravu JSONu a import. Tlačítko otevře
+        // plachtu s volbou podobizny a jménem (q-podobizna-volba).
+        // Radiové kolečko vedle zůstává na to, kdo sedí u přístroje;
+        // dvě různé otázky, dva ovladače.
+        '<button class="jmeno tuk" type="button" data-akce="upravCloveka"' +
+        ' data-kdo="' + esc(c.id) + '">' + esc(jm) + '</button>' +
         '<span class="v"><input class="psaci hodnota" type="text"' +
         ' data-pole="' + esc(GH + c.id) + '" maxlength="39"' +
         ' autocomplete="off" autocapitalize="off" spellcheck="false"' +
@@ -1081,6 +1193,63 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slozeni(p(el, 'lide'), radkyLidi());
     D.lide().forEach(function (c) {
       if (c && c.id) doPole(el, GH + c.id, c.gh || '');
+    });
+  }
+
+  /* PLACHTA S VOLBOU PODOBIZNY, druhá vlna (Kokonut UI
+     avatar-picker.tsx 2.0.0, přeneseno do kokonut.css a kokonut.js jako
+     q-podobizna-volba).
+
+     Jeviště 96 bodů, ne 160 z předlohy: na stole leží Nastavení v ČELE
+     vedle boků a 160 by z dráhy 270 udělalo skoro polovinu. Prstenec
+     vybraného náhledu je outline 2 body, ne stín (elevace.js počítá
+     recepty a Surface má strop 2). Jméno do 20 znaků s počítadlem:
+     delší se do řádku boku nevejde.
+
+     PLACHTU MUSÍ NAVĚSIT VOLAJÍCÍ. app.js volá kokonut.navesit po
+     každém vykresli(pohled), tedy nad obrazovkou, ne nad vysunutou
+     plochou; soucastky.js si přidané uzly hlídá MutationObserverem,
+     kokonut.js ne. Bez tohohle volání by se formulář nakreslil, ale
+     náhledy by nepřepínaly a odeslání by nevystřelilo událost. */
+  function otevriCloveka(el, id) {
+    var a = A();
+    var c = id ? D.clovek(id) : null;
+    if (!a || !c) return;
+    var jm = c.jm || String(c.id);
+    var znak = jm.charAt(0).toUpperCase();
+    var nabidka = ['A', 'B', 'C', 'D'];
+    if (nabidka.indexOf(znak) < 0) nabidka[0] = znak;
+    a.plachta('Who is this', '<form class="q-podobizna-volba" data-podobizna-volba data-kdo="' +
+      esc(c.id) + '" data-podobizna="' + esc(znak) + '">' +
+      '<div class="q-podobizna-volba-jeviste"><span class="q-avatar velka" data-podobizna="' +
+      esc(znak) + '">' + esc(znak) + '</span></div>' +
+      '<div class="q-podobizna-volba-rada" data-putovni="vodorovne">' +
+      nabidka.map(function (z) {
+        return '<button type="button" class="q-podobizna-volba-nahled" aria-pressed="' +
+          (z === znak ? 'true' : 'false') + '" data-podobizna="' + esc(z) +
+          '" aria-label="Mark ' + esc(z) + '">' + esc(z) + '</button>';
+      }).join('') +
+      '</div>' +
+      '<label class="q-pole"><input class="q-pole-vstup" maxlength="20" name="jmeno" value="' +
+      esc(jm) + '" aria-label="Name"><span class="q-podobizna-volba-pocet">0/20</span></label>' +
+      '<button class="q-btn plny akcent" type="submit">Save</button>' +
+      '</form>');
+    var plocha = document.querySelector('.plocha.on');
+    var K = window.Etalon.kokonut;
+    if (plocha && K && typeof K.navesit === 'function') K.navesit(plocha);
+    if (!plocha) return;
+    plocha.addEventListener('q-podobizna', function (e) {
+      var jmeno = String((e.detail && e.detail.jmeno) || '').trim();
+      if (jmeno) {
+        D.zmen(function (d) {
+          var l = d.nastaveni && d.nastaveni.lide;
+          if (!Array.isArray(l)) return;
+          l.forEach(function (x) { if (x && x.id === c.id) x.jm = jmeno; });
+        });
+        Z.cvak('kov');
+        rekni('Saved as ' + jmeno);
+      }
+      a.zavriPlochu();
     });
   }
 
@@ -1357,6 +1526,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      překresloval obrazovku: překreslovat se nemá co, stav zásuvek na
      šířce nezávisí. */
 
+  /** Rozbalí harmoniku a přiveze ji k hornímu okraji plochy. Používá
+      to nabídka účtu (q-ucet): People a Sync leží na téže obrazovce
+      o kus níž, takže cesta k nim je rozbalení, ne přechod jinam. */
+  function otevriHarmoniku(el, id) {
+    var blok = el.querySelector('#' + id);
+    if (!blok) return;
+    blok.classList.add('ven');
+    var hlava = blok.querySelector('.q-harmonika-hlava');
+    if (hlava) hlava.setAttribute('aria-expanded', 'true');
+    Z.cvak('mechanika');
+    try { blok.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    catch (e) { blok.scrollIntoView(); }
+  }
+
   function kresliNastaveni(el) {
     var n = D.db.nastaveni;
 
@@ -1369,6 +1552,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Odkud se skin bere, drží popisek. Hloubka ani poloha páčky to samy
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
+    // Slunce v tlačítku pramene skinu (q-btn.skin) čte data-skin: den
+    // nebo noc. Kresba je v knihovna.css, tady jen stav, aby se dvě
+    // podoby téhož ovladače nemohly rozejít.
+    var pramen = el.querySelector('.q-btn.skin[data-akce="auto"]');
+    if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
+
+    /* ÚČET V HARMONICE PŘÍSTROJ, druhá vlna (Kokonut UI
+       user-account-menu.tsx, q-ucet). Jméno je z dat (kdo sedí
+       u přístroje), adresa od Supabase přes Etalon.ucet; když se nikdo
+       nepřihlásil, stojí místo adresy věta, ne prázdno: prázdný řádek
+       vypadá jako nenačtený, kdežto věta je odpověď. Iniciála je pro
+       oči a odečítač ji přeskočí, jméno stojí vedle ní celé. */
+    var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
+    pis(el, 'ucetJmeno', jmeno);
+    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
+    var u = window.Etalon.ucet;
+    var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
 
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 
@@ -1445,7 +1646,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'packa') { prehodPacku(b); return; }
         if (akce === 'rezim') { prehodRezim(b); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
+        // Nabídka účtu vede na dvě harmoniky téže obrazovky, ne na jinou
+        // obrazovku: rozbalit blok, který už na desce je, je kratší cesta
+        // než přechod a návrat. Cíl je harmonika podle id, otevírá se
+        // touž třídou ven, jakou používá její vlastní hlava.
+        if (akce === 'otevriLidi') { otevriHarmoniku(el, 'nast-lide'); return; }
+        if (akce === 'otevriSync') { otevriHarmoniku(el, 'nast-sync'); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
+        if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
@@ -1526,6 +1734,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return out;
   }
 
+  /* TEČKY SE MUSÍ ZMĚŘIT ZNOVU, viz totéž v 74-ucet.js. kokonut.js
+     kreslí .q-tecky z rozměru hostitele a navěšuje se ve chvíli, kdy
+     je obrazovka display: none; pak vrací obdélník nulu a nevznikne
+     ani jedna tečka. Naměřeno na 402: Úvod 148 teček, když je
+     obrazovka vidět, a 0, když není. Příznak k1tecky se sundá
+     a navěšení se pustí znovu; podruhé se to neopakuje, protože pak
+     už nějaké tečky jsou. */
+  function dorovnejTecky(el) {
+    var pole = el.querySelector('.q-tecky');
+    var K = window.Etalon.kokonut;
+    if (!pole || pole.children.length) return;
+    if (!K || typeof K.navesit !== 'function') return;
+    delete pole.dataset.k1tecky;
+    K.navesit(pole);
+  }
+
   function zacni(el) {
     var hodnoty = prectiUvod(el);
     if (!hodnoty) return;
@@ -1587,10 +1811,49 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
+  /* KDO JSI. Událost q-podobizna nese vybranou iniciálu a jméno; obojí
+     jde do dat naráz, protože je to jedno rozhodnutí.
+
+     ČLOVĚK SE HLEDÁ PODLE INICIÁLY. Formulář nezná id, zná písmeno
+     (kokonut.js vystřelí {podobizna, jmeno}), a tři výchozí lidé mají
+     iniciály M, D a O, tedy různé (data.js, vychoziLide). Když by dva
+     lidé začínali stejně, vezme se ten první a jméno se přepíše jemu;
+     lepší než nezapsat nic.
+
+     JMÉNO SE ZAPISUJE PŘES D.zmen, protože data.js nemá funkci na
+     přejmenování člověka a přidávat ji sem nejde, data.js patří v téhle
+     vlně jinému staviteli. Zapisuje se jen do existujícího seznamu:
+     kdyby v datech ještě žádný nebyl, čtení by couvlo na výchozí kopii
+     a zápis by se ztratil (data.js, lideProZapis říká proč). */
+  function zapisKdo(detail) {
+    var znak = String((detail && detail.podobizna) || '').toUpperCase();
+    var jmeno = String((detail && detail.jmeno) || '').trim();
+    var kdo = null;
+    D.lide().forEach(function (c) {
+      if (kdo || !c || !c.jm) return;
+      if (c.jm.charAt(0).toUpperCase() === znak) kdo = c;
+    });
+    if (!kdo) return;
+    if (kdo.id !== D.ja()) D.prepniJa(kdo.id);
+    if (!jmeno || jmeno === kdo.jm) return;
+    D.zmen(function (d) {
+      var l = d.nastaveni && d.nastaveni.lide;
+      if (!Array.isArray(l)) return;
+      l.forEach(function (c) { if (c && c.id === kdo.id) c.jm = jmeno; });
+    });
+  }
+
   O.uvod = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="zacni"]')) zacni(el);
+      });
+      // Formulář Kdo jsi odesílá tlačítko Start the device (form=
+      // uvod-kdo ve značce), takže se volba zapíše týmž ťuknutím,
+      // kterým se přístroj spouští. Pořadí nevadí: zacni() zapisuje
+      // čísla, tohle člověka, každé jinam.
+      el.addEventListener('q-podobizna', function (e) {
+        try { zapisKdo(e.detail); } catch (ch) {}
       });
       // Schody a plovoucí popisek se hýbou při psaní, ne až po opuštění
       // pole: obojí je odezva na to, co je v poli teď.
@@ -1611,6 +1874,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      // Pole teček za uvítáním se musí změřit znovu, když se navěsilo
+      // ve schované obrazovce; důvod s čísly u dorovnejTecky.
+      dorovnejTecky(el);
       var n = D.db.nastaveni;
       // Nula v zůstatku je nevyplněno, ne částka. Odběr se předvyplní,
       // protože nula odběru dělá z runwaye třicet měsíců, tedy fikci.
@@ -1738,6 +2004,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!telo) return;
     var pole = telo.querySelector('textarea');
     setTimeout(function () { try { pole.select(); } catch (e) {} }, 280);
+  }
+
+  /** Text zálohy do dat. Vydělené z nactiZalohu(), protože od druhé
+      vlny vede k témuž místu i plocha na přetažení (q-nahrani ve
+      22-data.html): ta si soubor přečte sama a pošle událost q-nahrano
+      rovnou s textem, takže druhá FileReader by ten soubor četla
+      podruhé. Kontrola tvaru i nasazení režimů zůstávají na jednom
+      místě. */
+  function zalohuZTextu(text) {
+    if (!jeEtalon(text)) {
+      Z.cvak('chyba');
+      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      return;
+    }
+    try {
+      D.import(text);
+    } catch (e) {
+      Z.cvak('chyba');
+      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      return;
+    }
+    var a = A();
+    if (a) a.nastavRezimy();
+    Z.cvak('mechanika');
+    rekni('Loaded, ' + D.kusy(D.db.zakazky.length, 'job'));
   }
 
   function nactiZalohu(soubor) {
@@ -1988,20 +2279,48 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // správně: loktem se nestane ani jedno, ale přečíst se dá jenom věta.
   // ============================================================
 
+  /* ODCHOD DIALOGU, druhá vlna (motion.dev/docs/animate, Motion 12.23;
+     P.odejdi v pohyb.js, týž recept jako app.js na dialogy rámu:
+     scale(0,96) a 195 ms, tedy odchod kratší než příchod).
+
+     Do téhle vlny dialog mizel skokem na hidden a byl to jediný dialog
+     v appce, který odcházel jinak než ostatní: app.js zavírá dialogy
+     rámu přes P.odejdi od první vlny. Odchází OKNO, ne závěs: závěs je
+     plocha přes celou obrazovku a scale na ní by hnul celým podkladem.
+     Okno se po dojezdu vrátí do viditelného stavu, protože P.odejdi mu
+     nasadí hidden, a schovaný zůstává jen závěs; jinak by se dialog
+     podruhé neotevřel. */
   function zavriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z || z.hidden) return;
-    z.hidden = true;
-    var chk = z.querySelector('[data-akce="rozumim"]');
-    if (chk) chk.setAttribute('aria-checked', 'false');
-    var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
-    if (ok) ok.disabled = true;
+    var okno = z.querySelector('.q-dialog');
+    function uklid() {
+      z.hidden = true;
+      if (okno) okno.hidden = false;
+      var chk = z.querySelector('[data-akce="rozumim"]');
+      if (chk) chk.setAttribute('aria-checked', 'false');
+      var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
+      if (ok) ok.disabled = true;
+    }
+    if (okno && typeof P.odejdi === 'function') {
+      P.odejdi(okno, { kam: 'scale(0.96)', doba: 195 }).then(uklid);
+      return;
+    }
+    uklid();
   }
 
   function otevriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z) return false;
     z.hidden = false;
+    // TĚLO LAMELAMI, druhá vlna (motion.dev/docs/stagger, Motion 12.23;
+    // P.lamely v pohyb.js, krok 32 ms, strop 4 kroky). Dialog má tři
+    // kusy obsahu (nadpis, věta, zaškrtnutí) a do téhle vlny naskočily
+    // naráz; po sobě je vidět, co se čte v jakém pořadí, a poslední
+    // dosedne zaškrtnutí, tedy to, co se má udělat. Tři kroky po
+    // 32 ms plus 280 ms lamely je 376 ms, pod stropem 420.
+    var telo = z.querySelector('.q-dialog');
+    if (telo && typeof P.lamely === 'function') P.lamely(telo);
     Z.cvak('mechanika');
     // Zaostření patří do dialogu, jinak by klávesnice zůstala stát na
     // tlačítku pod závěsem, tedy na něčem, co už není vidět.
@@ -2012,6 +2331,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.data = {
     sestav: function (el) {
+      // Plocha na přetažení zálohy si soubor přečte sama a pošle text
+      // (kokonut.js, q-nahrani). Kontrolu tvaru dělá zalohuZTextu().
+      el.addEventListener('q-nahrano', function (e) {
+        var text = e.detail && e.detail.text;
+        if (text) zalohuZTextu(String(text));
+      });
+
+      // ERASE DRŽÍ PRST, ne ťuknutí. Práh se čte ze značky (1200 ms,
+      // zdůvodnění u tlačítka v 22-data.html); bez pohyb.js se držení
+      // nenavěsí a zůstane obyčejné ťuknutí z obsluhy níž, protože
+      // úkon, který nejde spustit, je horší než úkon bez brzdy.
+      var erase = el.querySelector('[data-akce="vycistiOpravdu"]');
+      if (erase && typeof P.drzeni === 'function') {
+        erase.dataset.drzi = '1';
+        P.drzeni(erase, Number(erase.getAttribute('data-drzeni')) || 1200, function () {
+          if (erase.disabled) return;
+          zavriPotvrzeni(el);
+          D.vycisti();
+          Z.cvak('mechanika');
+          rekni('The device is empty');
+        });
+      }
+
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
@@ -2053,6 +2395,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
         if (akce === 'zrus') { zavriPotvrzeni(el); Z.cvak('guma'); return; }
         if (akce === 'vycistiOpravdu') {
+          // Když je navěšené držení, ťuknutí nemaže: jinak by prst,
+          // který tlačítko pustil dřív, spustil úkon právě tím puštěním.
+          if (b.dataset.drzi) return;
           zavriPotvrzeni(el);
           D.vycisti();
           Z.cvak('mechanika');

@@ -112,11 +112,62 @@
      mrtvá, tam plocha mřížka není. */
   .s-soukromi .deska-bok { grid-row: span 4; }
 
+  /* ČELO NAD ODDÍLY JE JEDEN KUS (opravář, kolo 2; nález 12 kritiků).
+     Hlavička, nadpis, datum a úvod byly čtyři řady mřížky a první
+     z nich měřila tolik, co bok In short vedle ní: sonda 1440 i 1920,
+     mezi hlavičkou (Privacy) a nadpisem 229 bodů prázdna. Obal je jeden
+     kus přes čtyři řady, tedy přes tolik, kolik jich bere bok, a oddíly
+     pod ním se skládají dál po řadách jako dřív. Na telefonu je obal
+     svislý flex, aby propustil protažení (viz 12-hledani.html). */
+  .s-soukromi .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-soukromi > .stage > .celo-tok { grid-row: span 4; }
+  }
+
   /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
      nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
      sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
+
+  /* ODDÍL SOUKROMÍ JE V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     šest oddílů .mt4 leží holých na zemi, pozadí rgba(0, 0, 0, 0),
+     stín none, poměr hrany 1,000, dohromady 2 790 bodů výšky souvislé
+     prózy. Je to nejdelší text v appce a v Surface z něj byla jediná
+     šedá plocha bez hranice, kdežto bok In short vedle něj plochu má
+     (seznam si ji nese sám). To je přesně vada, kterou popsal David:
+     "část těch boxů není vizuálně viditelná".
+
+     Odsazení tady, a ne v etalonu, protože .sk-plat je holá pomocná
+     třída bez výplně (etalon.css, oddíl RODINA POVRCHŮ: rádius,
+     barva, obrázek, stín, nic víc). Text oddílu začíná na hraně
+     (změřeno: vlevo 0 a vpravo 0 bodů proti rámečku oddílu), takže by
+     ho oblouk --r-l 16 v prvním a posledním řádku uřízl; se dvanácti
+     body stojí uvnitř. Dvanáct, ne šestnáct: tutéž dávku si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT),
+     a čím širší okraj, tím užší sloupec textu na 402 (šířka oddílu je
+     370, dvakrát 12 z toho ubere 24 bodů, dvakrát 16 už 32).
+
+     Sklo se nehýbe: pravidlo stojí za body.plochy, takže .sk-plat
+     v Liquid Glass nemá ani výplň, ani odsazení. */
 </style>
 
+<style>
+  /* Linka průběhu čtení na stole. Bere DVĚ dráhy, tedy tolik, kolik
+     bere ČELO, ne celou desku.
+
+     Naměřeno bránou preview/mezery.js na 1920: s grid-column: 1 / -1
+     spadlo využití desky z 99,0 na 58,4 procenta. Mřížka plochy je
+     repeat(auto-fit, minmax(270, 1fr)) a auto-fit sbalí dráhu, do které
+     nic nespadne (app.css, oddíl MODULÁRNÍ SLOUPEC); prvek přes 1 / -1
+     ale spadne do VŠECH, takže se na 1920 přestalo sbalovat pět drah
+     a obsah zůstal ve třech z nich, kdežto dvě prázdné držely místo.
+     Se span 2 stojí linka přesně nad ČELEM, dráhy se sbalují jako dřív
+     a využití je zpátky na 99. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-soukromi > .stage > .q-prubeh-cteni { grid-column: 1 / span 2; }
+  }
+</style>
 <div class="phone">
   <div class="screen s-soukromi">
     <i class="notch"></i>
@@ -127,9 +178,35 @@
 
     <div class="stage">
 
+      <!-- PRŮBĚH ČTENÍ, druhá vlna (motion.dev/docs/scroll, Motion
+           12.23: scroll() jako ScrollTimeline, tady rovnou v CSS přes
+           animation-timeline: scroll(nearest); recept drží pohyb.css,
+           oddíl POLOHA MÍSTO ČASU). Soukromí je nejdelší text v appce:
+           naměřeno na 402 na 874 nad sestavenou appkou, plocha měří
+           3 680 bodů proti 836 viditelným, tedy čtyři a půl displeje
+           (na 1440 na 900 je to 3 096 proti 900),
+           a do téhle vlny nebylo z ničeho poznat, kde v tom textu
+           člověk je. Linka 2 body akcentu (v Surface 4 body ve studni)
+           sedí u horní hrany plochy a roste zleva doprava.
+
+           Je to poloha, ne animace s dobou, takže se strop 0,45 s
+           netýká (pohyb.css tamtéž). Kde prohlížeč animation-timeline
+           neumí, drží se scaleX(var(--cteni, 0)), tedy nula, a linka
+           prostě není vidět; posluchač rolování v app.js píše --cteni
+           jen na .papir a papír tahle obrazovka nemá.
+
+           NA STOLE JE TO VLASTNÍ ŘADA MŘÍŽKY. Plocha se s bokem mění
+           v mřížku (app.css, .stage:has(> .deska-bok)) a sticky prvek
+           v ní zůstává v toku, tak dostane celou šířku; stojí to dva
+           body výšky desky a nic jiného, protože column-gap mřížky se
+           řad netýká. -->
+      <i class="q-prubeh-cteni" aria-hidden="true"></i>
+
       <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
            a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne
            cíle: tak to má 22-data.html i 33-pripojeni.html. -->
+      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
       <div class="head-line mt3">
         <button class="back" data-back>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -150,6 +227,7 @@
         app draws them, it does not keep them. This page says what leaves the
         device, what stays behind, how long it is kept and how to have it
         deleted.</div>
+      </div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
@@ -177,7 +255,11 @@
       <!-- ============================================================
            CO ODCHÁZÍ VEN
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What leaves this device</span>
         <div class="txt odstavec mt2">Only after you sign in, and only to
           Supabase. Signing in takes an e-mail address (or a nickname) and
@@ -211,7 +293,11 @@
            věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
            kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">What stays on this device</span>
         <div class="txt odstavec mt2">No client, no job, no note and no
           amount. The records are not copied to the disk of this device at
@@ -236,7 +322,11 @@
       <!-- ============================================================
            KAM APPKA VŮBEC MŮŽE SÁHNOUT
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">The three servers this app can reach</span>
         <div class="txt odstavec mt2">Supabase holds the account and the
           team's records. It is the only place the app writes to, and it
@@ -260,7 +350,11 @@
       <!-- ============================================================
            MIKROFON
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">Microphone and dictation</span>
         <div class="txt odstavec mt2">Holding the medallion records a note.
           The microphone is used for two things while you hold it: the level
@@ -277,7 +371,11 @@
       <!-- ============================================================
            JAK DLOUHO
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How long it is kept</span>
         <div class="txt odstavec mt2">The session lasts until you sign out
           or until the server refuses it. The short-lived half of it is
@@ -296,7 +394,11 @@
       <!-- ============================================================
            SMAZÁNÍ
            ============================================================ -->
-      <div class="mt4">
+      <!-- PLÁT V KŮŽI SURFACE: oddíl je skupina obsahu s vlastní hranicí,
+           a ta má v etalonu plát (--sk-plocha + --sk-1). Do vlny HLOUBKA
+           ležel na zemi s poměrem hrany 1,000. Odsazení drží pravidlo
+           body.plochy .s-soukromi .sk-plat ve stylu výš. -->
+      <div class="mt4 sk-plat">
         <span class="lbl">How to have it deleted</span>
         <div class="txt odstavec mt2">Write to david@dsak.tech from the
           address the account uses and ask for it. Deleted are the account

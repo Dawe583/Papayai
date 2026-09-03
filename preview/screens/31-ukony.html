@@ -165,6 +165,43 @@
      jen řekne, kde toast leží. */
   .s-ukony .oznam { margin-top: var(--s2); }
 </style>
+<style>
+  /* ŘÁDEK ÚKONU JE POŘÁD ŘÁDEK, druhá vlna. Rodina q-reflektor kreslí
+     dlaždici (odsazení 16, plocha --plocha-1, stín --e-1, rádius --r-l)
+     a kokonut.css se linkuje ZA knihovnou, takže by ty hodnoty přebily
+     .q-polozka a z pěti řádků seznamu by bylo pět karet nad sebou, tedy
+     karta v kartě proti seznamu (vkus V3) a na 402 o 5 krát 32 bodů
+     vyšší deska. Hodnoty se vracejí doslova z .q-polozka
+     (knihovna.css:1274: padding 8px 0, gap 12, bez plochy a bez
+     rádiusu); z rodiny zbývá svit ::before, linka a ztlumení sourozenců
+     na 0,7, tedy přesně to, co plán žádá. */
+  /* SEZNAM ZŮSTÁVÁ SEZNAM. .q-reflektor je v kokonut.css mřížka
+     (repeat(auto-fit, minmax(150px, 1fr))) a linkuje se za knihovnou,
+     takže s ním pět řádků spadlo na 402 do dvou sloupců: na snímku
+     ukony-tel-den ze scratchpadu stály New note a File Inbox vedle
+     sebe a text se lámal na tři řádky. Sloupec se vrací.
+     Mezera z rodiny (gap --s2) by mezi řádky nasadila 16 bodů tam,
+     kde seznam nemá mít nic, tak jde taky pryč. */
+  .s-ukony .q-seznam.q-reflektor { display: flex; flex-direction: column; gap: 0; }
+  .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    background: none;
+    background-image: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  body.plochy .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice {
+    background-image: none;
+    box-shadow: none !important;
+  }
+  /* Tón pod prstem si řádek nechává: rodina ho výš vypnula spolu
+     s plochou a bez něj by najetí na řádek nedělalo nic než svit. */
+  .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice.je-najeti { background: var(--dotek); }
+</style>
 <div class="phone">
   <div class="screen s-ukony">
     <i class="notch"></i>
@@ -181,57 +218,71 @@
       <!-- Nejčastější nahoře. Zápis se dělá několikrát denně, Inbox
            jednou denně, podklad a report jednou za týden, zakázka
            jednou za čas. -->
-      <div class="q-seznam mt1">
+      <!-- REFLEKTOR BEZ NÁKLONU, druhá vlna (Kokonut UI
+           spotlight-cards.tsx 2.0.0, přeneseno do preview/kokonut.css).
+           Pět úkonů je pět řádků seznamu, ne pět karet, takže se
+           z rodiny bere jen svit akcentu v rohu a linka zdola; plochu,
+           odsazení a rádius si drží .q-polozka (styl níž je vrací,
+           protože kokonut.css se linkuje za knihovnou a přebil by je).
+           Náklon je nula: nakláněný řádek seznamu se překrývá se
+           sousedem, a pět řádků pod sebou je seznam, ne mřížka
+           dlaždic. -->
+      <div class="q-seznam mt1 q-reflektor" data-reflektor data-naklon="0">
 
         <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
              tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
              to dvě jména pro totéž. -->
-        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zapis">
+        <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zapis">
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
           <span class="telo">
             <span>New note</span>
             <span class="druhy">By hand into Inbox</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">write</span></span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
-        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zaradit">
+        <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zaradit">
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
           <span class="telo">
             <span>File Inbox</span>
             <span class="druhy" data-p="hromadka">3 notes by the guess</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">done</span></span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
         <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz:
              fakturuje se až od fáze předání a podklad, ze kterého by
              vypadla nula, není podklad. -->
-        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="faktura">
+        <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="faktura">
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
           <span class="telo">
             <span>Invoice draft</span>
             <span class="druhy" data-p="podklad">006 Client D, 10,000 Kč</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">done</span></span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
-        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="report">
+        <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="report">
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
           <span class="telo">
             <span>Weekly report</span>
             <span class="druhy" data-p="obdobi">Aug 3 to 9</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">done</span></span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
-        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zakazka">
+        <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zakazka">
           <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
           <span class="telo">
             <span>New job</span>
             <span class="druhy">Cursor straight in the client</span>
           </span>
           <span class="akce"><span class="q-chip mala prijel">write</span></span>
+          <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
 
       </div>

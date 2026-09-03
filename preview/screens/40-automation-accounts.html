@@ -180,6 +180,20 @@
       grid-column: 1 / -1;
     }
   }
+  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
+     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
+     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
+     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
+     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
+
+     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
+     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
+     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
+     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
+  body.plochy .s-accounts .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -237,7 +251,12 @@
              ničím. Leads i Sends tu mají o krok víc, a je to na nich
              vidět jako osmibodový skok. -->
         <div class="mt2"></div>
-        <div class="q-kostra ucet"></div>
+        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
+             text-shimmer.tsx 1.0.0). Kostra účtu drží 68 bodů výšky,
+             tedy KDE budou schránky; trpyt říká PROČ tam ještě nejsou.
+             Odchází s kostrou, protože stojí uvnitř téhož obalu. -->
+        <b class="q-trpyt">Loading mailboxes</b>
+        <div class="q-kostra ucet mt1"></div>
         <div class="q-kostra ucet"></div>
         <div class="q-kostra ucet"></div>
       </div>
@@ -255,16 +274,25 @@
            hledá cizí schránky, tedy cizí projekt, a musí vědět, kde se
            ta dvě políčka berou. Odkaz vede na jejich README, ne do
            jejich appky: bez spojení by odkaz do /app vedl nikam. -->
-      <div class="prazdno" data-p="accPrazdno" hidden>
+      <div class="prazdno sk-plat" data-p="accPrazdno" hidden>
         <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
              Znaky jen _ | o a mezera, žádná tuš navíc (etalon.css,
              .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true"> _____
+        <pre class="ascii mt2" aria-hidden="true" data-p="accPrazdnoAscii"> _____
 |     |
 | o o |
 |_____|
    ||
    ||</pre>
+        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
+             sinusových cest, preview/kokonut.js). Zásuvka mluví
+             o NEPŘIPOJENO; když spojení stojí a jejich tabulka accounts
+             je prázdná, zásuvka lže. Přepíná je 96-lautomation.js,
+             vždycky jen jedna (vkus H4, jeden stav jeden výklad). -->
+        <span data-p="accPrazdnoKresba" hidden>
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
+        </span>
         <b data-p="accPrazdnoNadpis">Connect LAutomation in Settings</b>
         <span data-p="accPrazdnoVeta">Paste the project URL and the anon key there, then come back. The key only reads: this screen runs SELECT and nothing else.</span>
         <div class="center mt3">
@@ -338,6 +366,18 @@
           <div class="row"><span class="k">Remaining</span><span class="v tab">123</span></div>
           <div class="row"><span class="k">Total cap</span><span class="v tab">135</span></div>
         </div>
+
+        <!-- PODÍL SCHRÁNEK NA DNEŠKU jako K.legenda (preview/kresba.js,
+             tvar svisle, pruhy a procenta; bklit packages/ui/src/charts
+             /legend.tsx, @bklitui/ui 0.0.0). Tři řádky nad tím sečtou
+             celý den do jednoho čísla a tím zahladí právě to, kvůli
+             čemu se Accounts otevírá: která schránka nese kolik.
+             Pruh je q-pruh.mala se scaleX (transform, ne width, vkus
+             P2), procento je podíl na stropu té schránky. Legenda je
+             seznam se stupnicí, ne graf, a proto smí stát v BOKU 270
+             bodů, kde by kresba 240 na 96 přetekla; kreslí ji
+             96-lautomation.js z týchž čísel jako řádky seznamu. -->
+        <div class="mt2" data-p="accLegenda"></div>
       </div>
 
       <!-- BOK 2: kdy která schránka naposledy odeslala. Bez tohohle by

@@ -36,6 +36,13 @@
       pásu vysokého 48. Píšou se proto procenta a výšku pásu drží jedině
       CSS, přes --pas.
 
+   VLNA 15 (2. září, bklit @bklitui/ui 0.0.0): stupnice umí zápornou
+   mez (volba bilance, dno pod nulou pro příjem minus odtok), osa()
+   vede dílky i pod nulu a označí nulový, radaBodu bere dno, a přibylo
+   cisloKratce (12k, 1.2M) pro svislou osu, která má uvnitř kresby jen
+   28 bodů. MRIZKA (11/3/14) sdílí od téhle vlny i kresby.js pro
+   kostičky, aby stoh kostiček vedle mřížky roku byl táž buňka.
+
    Co tenhle soubor NEDĚLÁ: nekreslí. Kreslení zůstává v modulech
    obrazovek, protože každá má jiný tvar dat. Tady je jen počítání, které
    bylo pětkrát opsané.
@@ -100,8 +107,9 @@ window.Etalon = window.Etalon || {};
    * Vrací { strop, useknuto }, kde useknuto je počet hodnot, které přes
    * strop přetekly a budou mít useknutou hlavu.
    */
-  function stupnice(hodnoty, mez) {
+  function stupnice(hodnoty, mez, volby) {
     var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    var v = volby || {};
     var horni = percentil(pole, 0.95);
     var m = (typeof mez === 'number' && isFinite(mez) && mez > 0) ? mez : 0;
     // Mez se do stropu počítá vždycky, percentil ji nesmí useknout.
@@ -111,7 +119,38 @@ window.Etalon = window.Etalon || {};
     pole.forEach(function (x) {
       if (typeof x === 'number' && isFinite(x) && x > strop) useknuto++;
     });
-    return { strop: strop, useknuto: useknuto };
+    // ZÁPORNÁ MEZ, vlna 15 (bklit profit-loss-segments.ts, @bklitui/ui
+    // 0.0.0). Bilance příjem minus odtok jde pod nulu a kresba do
+    // 1. září zápornou základnu neuměla: 60-vyhled.js usekával u nuly
+    // a graf tvrdil, že peníze nikdy nedojdou. Dno se počítá z nejhlubší
+    // záporné hodnoty (ne z percentilu: dole je hodnot pár a usekávat
+    // dluh je lež o tom, kolik chybí) a zaokrouhlí se na hezký krok
+    // stejně jako strop, aby nula seděla na dílku osy. Bez volby
+    // bilance zůstává dno nula a všechna stará měření platí.
+    var dno = 0;
+    if (v.bilance) {
+      var nejniz = 0;
+      pole.forEach(function (x) {
+        if (typeof x === 'number' && isFinite(x) && x < nejniz) nejniz = x;
+      });
+      if (nejniz < 0) dno = -hezky(-nejniz);
+      if (typeof v.mezDole === 'number' && isFinite(v.mezDole) && v.mezDole < dno) {
+        dno = -hezky(-v.mezDole);
+      }
+      /* STROP MUSÍ UNÉST DNO, 2. září, opravář dráhy kresby.
+         Když je celá bilance pod nulou, percentil 0,95 vyjde nula,
+         hezky(0) vrátí nulu a strop spadne na náhradní jedničku,
+         zatímco dno se počítá z nejhlubší záporné hodnoty. osa()
+         pak jede krokem 0,25 od ceil(dno / krok), takže dvojice
+         (strop 1, dno minus 50 000) dala NAMĚŘENO 200 005 dílků
+         a 200 005 uzlů v svg: jdi('vyhled') se nevrátil ani za
+         40 vteřin (nález stavitele obr-penize, O8). Se srovnáním
+         stropu na hezky(-dno) je táž dvojice (50 000, minus 50 000)
+         a dílků je 9. Stará větev bez bilance se nemění, protože
+         dno je tam vždycky nula a Math.max nic neposune. */
+      if (dno < 0) strop = Math.max(strop, hezky(-dno));
+    }
+    return { strop: strop, dno: dno, useknuto: useknuto };
   }
 
   /**
@@ -293,7 +332,7 @@ window.Etalon = window.Etalon || {};
    * @param strop hodnota horní hrany pásu, obvykle ze stupnice()
    * @param kroku kolik dílků vynutit. Nula nebo nic znamená vybrat sám.
    */
-  function osa(strop, kroku) {
+  function osa(strop, kroku, dno) {
     if (!(strop > 0)) return [];
     var n = (kroku > 0) ? Math.round(kroku) : 0;
     if (!n) {
@@ -302,11 +341,41 @@ window.Etalon = window.Etalon || {};
       }
       if (!n) n = 4;
     }
+    var d = (typeof dno === 'number' && isFinite(dno) && dno < 0) ? dno : 0;
+    var krok = strop / n;
+    // Pod nulou jdou dílky týmž krokem dolů až ke dnu (bklit grid.tsx
+    // highlightRowValues: nula je zvýrazněná řada, ne kraj). Podíl se
+    // měří od dna, takže y = vyska - podil je pořád táž rovnice.
+    var rozsah = strop - d;
     var vse = [];
-    for (var j = 0; j <= n; j++) {
-      vse.push({ hodnota: strop * j / n, podil: j / n * 100 });
+    for (var j = Math.ceil(d / krok - 1e-9); j <= n; j++) {
+      var h = krok * j;
+      vse.push({ hodnota: h, podil: (h - d) / rozsah * 100, nula: j === 0 });
     }
     return vse;
+  }
+
+  /**
+   * Krátké číslo do popisku osy (bklit y-axis.tsx formatLargeNumbers,
+   * @bklitui/ui 0.0.0): 12k, 1.2M, 850. Svislá osa má 28 bodů uvnitř
+   * kresby a "1,250,000" měří v devíti bodech 52 bodů, tedy dvojnásobek;
+   * "1.3M" měří 21. Píše se sem, ne do data.js: data.js patří stavitelům
+   * obrazovek a graf je jediný, kdo zkratku potřebuje. Desetina se
+   * nechává jen tam, kde je nenulová (1.2M, ale 2M), aby sloupec
+   * popisků nenesl šest nul za sebou.
+   */
+  function cisloKratce(x) {
+    var n = Number(x);
+    if (!isFinite(n)) return '0';
+    var z = n < 0 ? '-' : '';
+    var a = Math.abs(n);
+    function kus(v, pripona) {
+      var t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+      return z + t + pripona;
+    }
+    if (a >= 1e6) return kus(a / 1e6, 'M');
+    if (a >= 1e3) return kus(a / 1e3, 'k');
+    return z + String(Math.round(a));
   }
 
   /**
@@ -330,13 +399,17 @@ window.Etalon = window.Etalon || {};
     var sirka = o.sirka > 0 ? o.sirka : 240;
     var vyska = o.vyska > 0 ? o.vyska : 74;
     var strop = o.strop > 0 ? o.strop : 0;
+    // Dno pod nulou (bilance): podíl se měří od dna, ne od nuly, takže
+    // záporná hodnota dostane y pod nulovou linkou místo useknutí.
+    var dno = (typeof o.dno === 'number' && isFinite(o.dno) && o.dno < 0) ? o.dno : 0;
+    var rozsah = strop - dno;
     var pole = Array.isArray(hodnoty) ? hodnoty : [];
     var n = pole.length;
     var krok = n > 1 ? sirka / (n - 1) : 0;
     return pole.map(function (h, i) {
       var cislo = (typeof h === 'number' && isFinite(h)) ? h : null;
       var podil = (cislo === null || !strop)
-        ? null : Math.max(0, Math.min(100, cislo / strop * 100));
+        ? null : Math.max(0, Math.min(100, (cislo - dno) / rozsah * 100));
       return {
         i: i,
         hodnota: cislo,
@@ -458,6 +531,7 @@ window.Etalon = window.Etalon || {};
     krokPopisku: krokPopisku,
     // Anatomie z Rechartu. Počítá se tady, kreslí se v preview/kresba.js.
     osa: osa,
+    cisloKratce: cisloKratce,
     radaBodu: radaBodu,
     kruh: kruh,
     prazdno: prazdno,

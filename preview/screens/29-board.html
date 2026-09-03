@@ -179,6 +179,57 @@
     body.app .view .screen.s-board > .stage > [data-p="tabulka"] { grid-row: span 4; }
   }
 </style>
+<style>
+  /* Prstence zátěže stojí nad kartami a berou svých 96 bodů z kresby,
+     ne z obalu; legenda pod nimi je svisle, takže sloupec drží šířku
+     kresby a jména se nezalomí. Mezera s2 16 pod nimi je krok stupnice,
+     táž jako mezi kartami. */
+  .s-board .prstence-zateze { margin-bottom: var(--s2); }
+  .s-board .prstence-zateze:empty { display: none; }
+  /* KRESBA STOJÍ NA STŘEDU HOSTITELE, 2. září, opravář dráhy obchod.
+     Prstence berou svých 120 bodů z volby v moduly/70-board.js, kdežto
+     hostitel je široký jako dráha, takže kresba visela u levé hrany
+     a napravo od ní zůstávala prázdná země. Naměřeno na sestavené appce,
+     Den, kůže plochy:
+       402   svg 120 bodů v hostiteli 370, tedy 0 vlevo a 250 vpravo
+       1440  svg 120 bodů v dráze 733, tedy 0 vlevo a 613 vpravo
+     Po zásahu je to 125 a 125, respektive 306 a 306. Legenda pod kresbou
+     zůstává na plnou šířku a zarovnaná doleva: je to řádkový seznam
+     jmen a čísel, ne obrázek. */
+  .s-board .prstence-zateze > svg { display: block; margin-inline: auto; }
+
+  /* TAŽENÍ POTŘEBUJE touch-action: none UŽ PŘED pointerdown, protože
+     prohlížeč rozhoduje o rolování při začátku dotyku (pohyb.js, oddíl
+     PŘESKLÁDÁNÍ TAŽENÍM). Na řádku, který se dá táhnout, se proto
+     svislé rolování prstem vypíná; deska sama se roluje kdekoli mimo
+     řádek a šipkami. Jen pod hrubým ukazovátkem, tedy na dotyku:
+     s myší rolování kolečkem přes řádek zůstává. */
+  @media (pointer: coarse) {
+    .s-board .q-seznam .q-polozka[data-ma] { touch-action: none; }
+  }
+
+  /* Volič počtu sloupců v hlavičce. Řádek hlavičky nese vlevo popisek
+     a vpravo počet, volič jde pod ně přes celou šířku, aby na 402
+     nevytlačil číslo z řádku (naměřeno: popisek 56 + počet 20 +
+     volič 168 = 244 na 370 dostupných, ale s mezerou 16 a rezervou
+     na dvojciferné číslo to bylo 268 a řádek se zalomil uprostřed
+     voliče). Rámeček fieldsetu se ruší, je to sazba, ne skupina. */
+  .s-board .head-line { flex-wrap: wrap; }
+  .s-board .q-tym-volic {
+    flex-basis: 100%;
+    margin: var(--s1) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* PLÁT FRAGMENTU POTŘEBUJE ODSAZENÍ. Prázdný stav boku Shared, from
+     GitHub dostává v kůži Surface .sk-plat (viz 70-board.js, funkce
+     spolecne). Text v něm začínal na hraně (změřeno na 402: vlevo 0
+     a vpravo 0 bodů proti rámečku boku), takže by ho oblouk --r-l 16
+     v prvním řádku uřízl. Dvanáct bodů je táž dávka, jakou si v Surface
+     vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
+     Za body.plochy, tedy ve skle se nezmění nic. */
+</style>
 <div class="phone">
   <div class="screen s-board">
     <i class="notch"></i>
@@ -195,11 +246,47 @@
           <span class="num tab" data-p="pocet">3</span>
           <span class="lbl" data-p="pocetPod">work items</span>
         </div>
+        <!-- KOLIK LIDÍ UKÁZAT (Kokonut UI team-selector.tsx 3.0.0,
+             rodina q-tym-volic v preview/kokonut.css).
+
+             Rodina POČÍTÁ lidi, nevybírá jednoho, a přesně to se tu
+             hodí: u pěti lidí v nastavení leží na telefonu pět karet
+             pod sebou a než se doroluje k poslední, je deska k ničemu.
+             Podobizny přibývají scale 0,85 na 1 na pružině přepínače,
+             číslo se mění přes P.zmena, na dorazu se řada zatřese
+             (P.zamitni) a nic se nestiskne.
+
+             Sloupec Unassigned se voličem neubírá a nikdy nemizí:
+             práce bez majitele musí být vidět vždycky.
+
+             Tlačítka minus a plus mají kresbu 36 bodů a cíl dotyku 44
+             pseudoprvkem (vkus H2). Zakryté, dokud v nastavení nejsou
+             aspoň tři lidé: přepínač, kterým jde ubrat jediný sloupec,
+             je šum. Odkrývá a plní ho O.board v moduly/70-board.js. -->
+        <fieldset class="q-tym-volic" data-p="boardKolik" data-tym-volic
+                  data-lide='["Max","David","Oliver"]' data-min="1" hidden>
+          <legend class="q-tym-volic-popisek">Show</legend>
+          <div class="q-avatary q-tym-volic-rada"></div>
+          <div class="q-tym-volic-ovladani">
+            <button class="q-btn obrys ikona" type="button" data-krok="-1" aria-label="Fewer people">&minus;</button>
+            <output class="q-tym-volic-pocet" aria-live="polite">2</output>
+            <span class="q-tym-volic-jednotka">people</span>
+            <button class="q-btn obrys ikona" type="button" data-krok="1" aria-label="More people">+</button>
+          </div>
+        </fieldset>
       </div>
 
       <div class="rule bleed mt2"></div>
 
       <div class="mt2" data-p="tabulka">
+        <!-- PRSTENCE ZÁTĚŽE (bklit packages/ui/src/charts/ring.tsx,
+             ring-chart.tsx, ring-center.tsx, @bklitui/ui 0.0.0; kreslí
+             K2.prstence v preview/kresby.js). Do 2. září nesla vytížení
+             každá karta zvlášť jako q-pruh se 67 %: čtyři pruhy pod
+             sebou jsou čtyři odpovědi, čtyři soustředné oblouky jedna,
+             protože se poměry vidí naráz. Střed nese průměr, tedy to
+             jediné číslo, které z desky jinak přečíst nejde. -->
+        <div class="prstence-zateze" data-p="zatez"></div>
         <div class="sloupce">
 
           <div class="q-karta">
@@ -213,8 +300,7 @@
               </span>
               <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-pruh" role="img" aria-label="Load 67 percent"><i class="dil" style="--hodnota:67%"></i></div>
-            <div class="q-seznam">
+            <div class="q-seznam" data-sloupec="david">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
                       aria-label="Job 006, David, urgent">
@@ -247,8 +333,7 @@
               </span>
               <span class="vytizeni">33 %</span>
             </div>
-            <div class="q-pruh" role="img" aria-label="Load 33 percent"><i class="dil" style="--hodnota:33%"></i></div>
-            <div class="q-seznam">
+            <div class="q-seznam" data-sloupec="">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="sliby" data-id="s1" data-kdo=""
                       aria-label="Send a preview, unassigned, waiting">

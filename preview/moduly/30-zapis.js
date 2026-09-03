@@ -223,6 +223,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
+  /** Prázdný nález na Hledání, druhá vlna (Kokonut UI
+      background-paths.tsx 1.0.0, kreslí kokonut.js do .q-prazdno-kresba).
+
+      Ascii kresba zůstává všude jinde a je to schválně: je to značka
+      Capture, tedy stav "nic tu není, ale je čím začít", a stojí u ní
+      cesta. Prázdný VÝSLEDEK hledání je jiná věc: dotaz je napsaný,
+      nic se nenašlo a začínat se nemá čím, tak tam stojí dvanáct
+      sinusových cest v jednom tónu, tedy plocha bez obsahu. Rozměr je
+      v bodech (240 na 96 z viewBoxu), takže se na telefonu a na stole
+      nakreslí stejně velká. */
+  function prazdnoKresba(nadpis, veta) {
+    return '<div class="prazdno">' +
+      '<svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>' +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
   function zapisPodle(id) {
     return D.db.zapisy.filter(function (w) { return w.id === id; })[0] || null;
   }
@@ -426,8 +442,62 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       za vteřinu: hýbat s nimi by bylo blikání, ne mechanika. Potvrzená věta
       dosedne shora, stejně jako číslice na vodoměru. Pohyb tak nese
       sdělení, že přístroj rozuměl, ne že se něco přepsalo. */
+  /* MYSLÍCÍ TEXT A PSACÍ STROJ, druhá vlna.
+
+     Kokonut UI ai-text-loading.tsx 1.0.0 (q-mysli) a type-writer.tsx
+     1.0.0 (Etalon.kokonut.pise). Obojí za stráží: sestavení bez
+     kokonut.js je legitimní a končí v témže stavu, jen okamžitě.
+
+     SMYČKU ŘÍDÍ MODUL, NE ZNAČKA. Značka data-mysli ve fragmentu
+     schválně není: kokonut.js by ji roztočil hned po sestavení a věta
+     by se střídala i ve schovaném bloku, tedy mimo obraz (riziko 1
+     plánu vlny, smyčky pod ohybem). Modul ji dopíše z data-vety
+     v okamžiku, kdy přepis opravdu běží, a zvedne příznak k1mysli, aby
+     ji navesit() z app.js nechytil podruhé. */
+  var mysleni = null;
+
+  function mysliZapni(el, zapnout) {
+    var host = p(el, 'cekamText');
+    var K = window.Etalon.kokonut;
+    if (!host || !K || typeof K.mysli !== 'function') return;
+    if (!zapnout) {
+      if (mysleni) mysleni.stop();
+      return;
+    }
+    if (!mysleni) {
+      if (!host.getAttribute('data-mysli')) {
+        host.setAttribute('data-mysli', host.getAttribute('data-vety') || '');
+      }
+      host.dataset.k1mysli = '1';
+      mysleni = K.mysli(host);
+      return;
+    }
+    mysleni.start();
+  }
+
   function ukazSlova(el, slova, dosedlo) {
-    var x = pis(el, 'slova', slova || '');
+    var x = p(el, 'slova');
+    var K = window.Etalon.kokonut;
+    /* POTVRZENÁ VĚTA SE PÍŠE PO ZNACÍCH, rozepsaná ne. Rozepsaná slova
+       chodí několikrát za vteřinu a psací stroj by je přepisoval sám
+       přes sebe; potvrzená přijde jednou a je to příjezd dat, tedy smí
+       trvat déle než strop 0,45 s (kokonut.css, oddíl PSACÍ STROJ):
+       50 ms na znak, věta o třiceti znacích dojede za 1,5 s.
+       Kurzor jsou 2 body akcentu a bliká jen dokud se píše. */
+    if (x && dosedlo && slova && K && typeof K.pise === 'function') {
+      x.classList.add('q-psaci-stroj');
+      x.dataset.pise = '1';
+      K.pise(x, String(slova), { naZnak: 50, rozptyl: 0.4 }).then(function () {
+        delete x.dataset.pise;
+      });
+      kresliCekani(el);
+      return;
+    }
+    if (x) {
+      x.classList.remove('q-psaci-stroj');
+      delete x.dataset.pise;
+    }
+    x = pis(el, 'slova', slova || '');
     if (x && dosedlo) P.tikni(x);
     kresliCekani(el);
   }
@@ -444,13 +514,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pod medailonem. */
   function kresliCekani(el) {
     var slova = p(el, 'slova');
-    var ceka = !!(nahravka && nahravka.prepisuje) && !(slova && slova.textContent);
+    // Psací stroj začíná prázdným textem, takže by na prvních 50 ms
+    // vypadal jako "ještě nic nepřišlo" a kostra by problikla; příznak
+    // pise na prvku říká, že věta je na cestě.
+    var ceka = !!(nahravka && nahravka.prepisuje) &&
+      !(slova && (slova.textContent || slova.dataset.pise));
     if (slova) slova.hidden = ceka;
     objev(el, 'cekam', ceka);
+    mysliZapni(el, ceka);
+  }
+
+  /* SLOUPKY HLASU, druhá vlna (Kokonut UI ai-voice.tsx 1.0.0,
+     Etalon.kokonut.hlas). Rám volá P.vlna dál (app.js:1754) a zapisuje
+     sloupkům inline scaleY; při nahrávání ho přebije klíčová animace
+     q-hlas-puls z kokonut.css, protože animace má přednost před
+     obyčejným stylem. Bez kokonut.js žádná animace není a zapsaný
+     scaleY se projeví, tedy vlna se hýbe jako dřív.
+     Řízení se drží v proměnné, protože start a stop chodí z různých
+     míst (pozorovatel medailonu a konec přepisu). */
+  var hlasovani = null;
+
+  function hlasZapni(el, zapnout) {
+    var host = p(el, 'vlna');
+    var K = window.Etalon.kokonut;
+    if (!host || !K || typeof K.hlas !== 'function') return;
+    if (!hlasovani) hlasovani = K.hlas(host);
+    if (zapnout) hlasovani.start();
+    else hlasovani.stop();
   }
 
   function zacniPrepis(el) {
     nahravka = { prepisuje: false, sluzba: null };
+    hlasZapni(el, true);
     // Přepis jde přes mikrofon, a ten se zapíná v nastavení. Nechtěné
     // povolení mikrofonu je přesně ta věc, kterou si osobní nástroj
     // nesmí vzít sám.
@@ -463,6 +558,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function skonciPrepis(el) {
     var n = nahravka;
     nahravka = null;
+    hlasZapni(el, false);
+    mysliZapni(el, false);
     ukazSlova(el, '');
     if (n && n.sluzba) n.sluzba.stop(ulozPrepis);
   }
@@ -548,6 +645,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresliCekani(el);
     pis(el, 'napoveda', napovedaZapisu());
     objev(el, 'zpatky', !bezi);
+    // Ruční doplnění je vidět jen v klidu: při nahrávání nad ním běží
+    // vlna a psát jednou rukou, která drží medailon, stejně nejde.
+    // Důvod, proč pole na Capture vůbec je, stojí u značky
+    // v 10-zapis.html (vypnutý mikrofon je dnes slepá ulička).
+    objev(el, 'psaniRukou', !bezi);
 
     // BOKY. Tři sloupce vedle čela na 1920 (docs/23-vlna4-promakanost.md,
     // rozhodnutí 5): dnešní součet, poslední zápisy a nápověda syntaxe.
@@ -625,6 +727,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.zapis = {
     sestav: function (el) {
+      // Psací pole si odeslání obsluhuje samo a jen vystřelí událost
+      // (kokonut.js, q-psaci-pole). Zdroj je psaní, tedy tentýž jako
+      // u Write by hand v Inboxu: jedno hádání cíle na jednom místě
+      // (data.js, novyZapis).
+      el.addEventListener('q-odeslano', function (e) {
+        var text = String((e.detail && e.detail.text) || '').trim();
+        if (!text) return;
+        D.novyZapis(velke(text), 'psaní');
+        Z.cvak('cedule');
+        rekni('In Inbox');
+        projev();
+      });
+
       var med = el.querySelector('.medallion');
       // Ve fragmentu medailon nahrává, protože galerii má obrazovka
       // ukázat při práci. V appce stav nasazuje rám, tak se návrhová
@@ -690,8 +805,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       hlas se přečte, fotka se zařadí. */
   function polozkaZapisu(w, sPodobiznou) {
     var kdo = sPodobiznou && iniciala(w.kdo);
+    // data-popis-prava kreslí vrstvu pod řádkem při přejezdu prstem
+    // (pohyb.css, .prejizdi::after). Doleva se nepřejíždí, viz
+    // O.hromadka.sestav.
     return '<button class="q-polozka klik" type="button" data-akce="zarad" data-id="' +
-      esc(w.id) + '">' +
+      esc(w.id) + '" data-popis-prava="File">' +
       (kdo ? '<span class="q-avatar mala" aria-hidden="true" title="' +
         esc(D.jmenoCloveka(w.kdo)) + '">' + esc(kdo) + '</span>' : '') +
       '<span class="telo"><span>' + esc(w.text) + '</span>' +
@@ -726,10 +844,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nula bodů a měřený jezdec by se posadil na nulu a zůstal tam.
   var JEZDEC = { ja: '5%', vsichni: '55%' };
 
+  // Poslední poloha filtru, kvůli směru, ze kterého seznam přijede.
+  // Null znamená, že se ještě nepřepínalo, a pak seznam nepřijíždí
+  // odnikud: příchod obrazovky si drží plocha sama.
+  var minulyFiltr = null;
+
   function kresliFiltr(el, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
     if (!host) return;
     var ted = D.filtr('hromadka');
+
+    /* SMĚROVÝ PŘÍCHOD SEZNAMU, druhá vlna (Kokonut UI smooth-tab.tsx
+       1.0.0; třídy .prijel-zprava a .prijel-zleva drží knihovna.css).
+       Přepnutí na Everyone jde doprava, tak seznam přijede zprava;
+       zpátky na Me zleva. Posun 24 bodů a 375 ms, jen transform
+       a opacity. Obsluha data-panel ze soucastky.js se nepoužije,
+       protože ta schovává panely mimo vybraný a tady je seznam
+       JEDEN, ne dva; důvod stojí i u značky v 11-hromadka.html. */
+    var seznam = p(el, 'seznam');
+    if (seznam && minulyFiltr && minulyFiltr !== ted) {
+      var doprava = minulyFiltr === 'ja';
+      seznam.classList.remove('prijel-zprava', 'prijel-zleva');
+      void seznam.offsetWidth;
+      seznam.classList.add(doprava ? 'prijel-zprava' : 'prijel-zleva');
+    }
+    minulyFiltr = ted;
     host.querySelectorAll('[data-kdo]').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.kdo === ted ? 'true' : 'false');
     });
@@ -821,6 +960,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var host = p(el, 'seznam');
     var radky = host ? [].slice.call(host.children) : [];
     if (!radky.length || P.bezPohybu()) { hotovo(); return; }
+
+    /* JEDEN SLED MÍSTO ŘADY ČASOVAČŮ, druhá vlna (motion.dev/docs/animate,
+       Motion 12.23: sekvence s "at", a stagger nad ní).
+
+       Do téhle vlny měl každý řádek vlastní setTimeout a v něm vlastní
+       P.odeber, tedy tolik nezávislých animací, kolik je řádků; když se
+       obrazovka mezitím překreslila, dojely některé z nich do prázdna.
+       P.sled je jedna sekvence se společným stropem: ořezává zpoždění,
+       ne dobu kroku, takže i plný Inbox skončí do 420 ms. Naměřeno:
+       čtyři kroky po 32 ms a 280 ms poslední animace je 408 ms.
+
+       Řádek se nejdřív ZAMÁČKNE (scale 0,96 v 35 procentech dráhy)
+       a teprve pak odjede nahoru: je vidět, že se potvrdil, ne že
+       zmizel. Odebrání z DOM je až po dojezdu, jinak by překreslení
+       zahodilo řádek dřív, než by se hnul. */
+    if (typeof P.sled === 'function') {
+      P.sled(radky.map(function (r, i) {
+        return [r,
+          [{ transform: 'none', opacity: 1 },
+           { transform: 'scale(0.96)', opacity: 1, offset: 0.35 },
+           { transform: 'translate3d(0, -8px, 0) scale(0.96)', opacity: 0 }],
+          { at: Math.min(i, SMET_STROP) * SMET_KROK, doba: 280, fill: 'forwards' }];
+      })).then(function () {
+        radky.forEach(function (r) { if (r.parentNode) r.parentNode.removeChild(r); });
+        hotovo();
+      });
+      return;
+    }
+
     var zbyva = radky.length;
     radky.forEach(function (r, i) {
       setTimeout(function () {
@@ -941,7 +1109,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function psatRukou() {
+  /** Psaní rukou. Od druhé vlny se píše rovnou na desce do
+      q-psaci-pole (Kokonut UI ai-input-search.tsx 1.0.0), ne do dialogu
+      rámu: důvod s čísly stojí u značky v 11-hromadka.html. Tlačítko
+      pole odkrývá a schovává, protože prázdné pole nad seznamem by
+      tvrdilo, že se sem chodí psát.
+
+      Dialog zůstává jako záloha pro sestavení bez kokonut.js: kdyby se
+      pole nenavěsilo, Enter by neodeslal nic a tlačítko by nedělalo nic
+      vůbec. */
+  function psatRukou(el) {
+    var pole = el && el.querySelector('[data-psaci-pole]');
+    var tl = el && el.querySelector('[data-akce="rucne"]');
+    if (pole && window.Etalon.kokonut) {
+      var otevrit = pole.hidden;
+      pole.hidden = !otevrit;
+      if (tl) tl.setAttribute('aria-expanded', otevrit ? 'true' : 'false');
+      if (otevrit) {
+        var vstup = pole.querySelector('.q-psaci-pole-vstup');
+        if (vstup) { try { vstup.focus(); } catch (e) {} }
+      }
+      Z.cvak('mechanika');
+      return;
+    }
     var a = A();
     if (!a) return;
     a.dialog('Capture', 'What should I remember', function (text) {
@@ -950,6 +1140,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Z.cvak('cedule');
       rekni('In Inbox');
     });
+  }
+
+  /** Odeslané z psacího pole. Kdo zápis pořídil, nese detail.kdo
+      z voliče v patě; jméno se převádí na id přes seznam lidí, protože
+      data drží id, ne jméno. Nobody je poctivá volba: zápis z Inboxu
+      majitele mít nemusí. */
+  function zapisZPole(el, detail) {
+    var text = String((detail && detail.text) || '').trim();
+    if (!text) return;
+    var id = D.novyZapis(velke(text), 'psaní');
+    var jmeno = String((detail && detail.kdo) || '').trim();
+    if (jmeno && jmeno !== 'Nobody') {
+      var kdo = '';
+      D.lide().forEach(function (c) { if (c && c.jm === jmeno) kdo = c.id; });
+      if (kdo) D.prirad('zapisy', id, kdo);
+    } else if (jmeno === 'Nobody') {
+      D.prirad('zapisy', id, '');
+    }
+    Z.cvak('cedule');
+    rekni('In Inbox');
   }
 
   function radekBoku(k, v) {
@@ -1061,6 +1271,48 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.hromadka = {
     sestav: function (el) {
+      // Psací pole si odeslání obsluhuje samo a jen vystřelí událost
+      // (kokonut.js, q-psaci-pole): obrazovka nic nevolá, jen poslouchá.
+      el.addEventListener('q-odeslano', function (e) {
+        try { zapisZPole(el, e.detail); } catch (ch) {}
+      });
+
+      /* PŘEJEZD PRSTEM PO ŘÁDKU, druhá vlna (motion.dev/docs/react-drag,
+         Motion 12.23: drag="x", dragDirectionLock, dragElastic;
+         P.prejezd v pohyb.js, práh 64 bodů, mez 96, elasticita 0,3).
+
+         Doprava se zápis zařadí podle NÁVRHU, tedy potvrdí se odhad,
+         který stojí v druhém řádku ("looks like 001 Client A"). Je to
+         zkratka k témuž, co dělá ťuknutí a v něm první volba nabídky;
+         zápis bez návrhu se přejezdem zařadit nedá, protože by nebylo
+         co potvrdit, a řádek se vrátí pružinou.
+
+         DOLEVA SE NEPŘEJÍŽDÍ, a je to rozhodnutí. Plán chtěl smazání,
+         jenže data.js nemá funkci na smazání zápisu (grep: zarad,
+         zaradVse, novyZapis, nic víc) a psát ho sem znamená schovat
+         nevratné smazání obsahu za gesto bez potvrzení a bez Zpět.
+         P.prejezd bez funkce leva ten směr rovnou odmítne, takže tah
+         doleva prostě roluje. Návrh pro vlastníka data.js je v závěrečné
+         zprávě.
+
+         Na stole i na klávesnici zůstává ťuknutí, přejezd je zkratka. */
+      var seznamHost = p(el, 'seznam');
+      if (seznamHost && typeof P.prejezd === 'function') {
+        P.prejezd(seznamHost, {
+          prava: function (id, radek) {
+            var w = zapisPodle(id);
+            if (!w || !w.navrh) { rekni('No guess to confirm, tap to pick'); return false; }
+            var z = D.zakazka(w.navrh);
+            Z.cvak('cedule');
+            P.odeber(radek, function () {
+              D.zarad(w.id, w.navrh);
+              rekni('Filed to ' + (z ? stitek(z) : 'the guess'));
+            });
+            return true;
+          }
+        });
+      }
+
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
@@ -1075,7 +1327,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
         if (akce === 'potvrdit') { potvrdVse(el); return; }
         if (akce === 'zpet') { vratHromadne(el); return; }
-        if (akce === 'rucne') psatRukou();
+        if (akce === 'rucne') psatRukou(el);
       });
     },
 
@@ -1432,9 +1684,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  /** Ikona našeptávače podle toho, jestli je v poli co odeslat. Volá
+      se z psaní i z kreslení, aby se stav nerozešel po překreslení
+      obrazovky (návrat od nálezu zpátky nechá dotaz v poli). */
+  function naseptavacStav(el) {
+    var host = el.querySelector('.q-naseptavac');
+    var pole = poleDotazu(el);
+    if (!host || !pole) return;
+    host.classList.toggle('ma-text', !!pole.value.trim());
+  }
+
   function kresliHledani(el) {
     var pole = poleDotazu(el);
     var dotaz = pole ? pole.value.trim() : '';
+    naseptavacStav(el);
     var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
     // Bez dotazu se příkazy nenabízejí. Prázdná drážka ukazuje poslední
     // zakázky, tedy kde jsem, a vysypat pod to celou desku úkonů by z ní
@@ -1452,9 +1715,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     else if (dotaz) {
       // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
       // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
-      kod += prazdno(prik.length ? 'Nothing in the data' : 'No hit for that',
+      kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
         'Search covers jobs, clients, notes, decisions and proposals. ' +
-        'Try a shorter word or a job number.', 'hledani');
+        'Try a shorter word or a job number.');
     } else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',
@@ -1499,6 +1762,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       el.addEventListener('input', function (e) {
         if (!e.target.closest('[data-pole="dotaz"]')) return;
+        // Výměna lupy za šipku odeslání (Kokonut UI
+        // action-search-bar.tsx 1.0.0). Třída, ne výměna uzlu: důvod
+        // stojí u značky v 12-hledani.html.
+        naseptavacStav(el);
         // Překresluje rám, ne tenhle soubor rovnou. Rám za kreslením
         // dopisuje roli a tabulátor (dosah() v app.js) a bez toho by se
         // na čerstvě vypsané nálezy a příkazy nedalo stoupnout

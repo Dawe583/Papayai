@@ -223,8 +223,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Řádek seznamu z knihovny (.q-polozka), ne vlastní .item: tělo je
     // sloupec tří pruhů, akce vpravo nese štítek blízkosti. Tlačítko,
     // protože se na řádek ťuká a plachta se otevírá i Enterem.
+    // data-id je klíč pro přejezd prstem (P.prejezd v pohyb.js hledá
+    // .q-polozka[data-id]) a zároveň pro FLIP. Nese touž hodnotu jako
+    // data-kdy, tedy datum povinnosti: termínovník nemá jiné id, řádky
+    // se počítají z POVINNOSTI a datum je mezi nimi jedinečné.
+    // data-popis-prava je nápis vrstvy pod řádkem při přejezdu: zvednutí
+    // povinnosti znamená slíbit ji, tedy jediná cesta, jak se dostane
+    // do notifikací (viz souhrn(), pole slibeno). Už slíbená povinnost
+    // nápis nemá, takže se na ní přejezd vůbec nechytí.
     return '<button class="q-polozka klik' + (daleko ? ' dalek dim' : '') + '"' +
-      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
+      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '"' +
+      ' data-id="' + esc(x.kdy) + '"' +
+      (slib ? '' : ' data-popis-prava="Promise"') + '>' +
       '<span class="telo">' +
       '<span class="nazev">' + esc(x.co) + '</span>' +
       '<span class="druhy">' + esc(pod) + '</span>' +
@@ -237,7 +247,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</svg> ' + esc(x.prodam) + '</span>' +
       (slib ? '<span class="druhy slibeno">Promised, ' + esc(D.zbyva(slib.termin)) + '</span>' : '') +
       '</span>' +
-      '<span class="akce"><span class="q-chip mala prijel' +
+      // HÁČEK JAKO KRESLENÁ CESTA (motion.dev/docs/svg, Motion 12.23;
+      // pathLength="1", kreslení v pohyb.css, značka podle etalon.css:
+      // 3922). Zvednutá povinnost, tedy ta, na kterou už leží slib, měla
+      // do 2. září jediné znamení: šedou větu "Promised, in 6 days"
+      // třetím řádkem podřádku. Háček je stav vidět na první pohled
+      // a kreslí se, ne prolne: 0,2 s na --snap. Třída done na .chk
+      // je stav "zvednuto", ne "hotovo", což říká i aria-label.
+      //
+      // STOJÍ UVNITŘ .akce, NE JAKO PŘÍMÝ POTOMEK ŘÁDKU, a je to
+      // měřené rozhodnutí: knihovna.css:1333 má pravidlo
+      // ".q-polozka:has(> .q-zatrzitko, > .q-radio, > .chk)
+      // { padding-left: 16px }", které odsazuje řádek začínající
+      // krabičkou. Jako přímý potomek by háček to odsazení zapnul
+      // jen na zvednutých povinnostech, tedy dvě různé levé svislice
+      // v jednom seznamu (16 proti 0). Uvnitř .akce se pravidlo
+      // nechytí a řádek stojí na téže hraně jako jeho sousedé.
+      '<span class="akce">' +
+      (slib
+        ? '<span class="chk done zvednuto" role="img" aria-label="Promised">' +
+          '<i class="box"><svg class="hacek" viewBox="0 0 12 12" aria-hidden="true">' +
+          '<path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg></i></span>'
+        : '') +
+      '<span class="q-chip mala prijel' +
       (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
       '</button>';
   }
@@ -418,6 +450,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var r = e.target.closest('[data-akce="otevri"]');
         if (r) otevri(r.dataset.kdy);
       });
+
+      /* PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion
+         12.23; P.prejezd v pohyb.js). Doprava zvedne povinnost, tedy
+         otevře výběr lhůty a založí slib; je to táž cesta, jaká vede
+         z plachty tlačítkem Promise, jen bez dvou ťuknutí. Doleva se
+         nedělá nic: povinnost se smazat nedá, je to zákon, ne řádek.
+         Nápis vrstvy nese data-popis-prava na řádku (radekPovinnosti),
+         takže se na už slíbené povinnosti gesto nechytí vůbec.
+         Navěšuje se jednou při sestavení: P.prejezd sedí na seznamu
+         a deleguje na řádky, takže mu překreslení nevadí. */
+      var hostSeznam = p(el, 'seznam');
+      if (hostSeznam && typeof P.prejezd === 'function') {
+        P.prejezd(hostSeznam, {
+          prava: function (id) {
+            var x = D.terminovnik().filter(function (y) { return y.kdy === id; })[0];
+            if (x && !slibKPovinnosti(x)) zeptejSeNaLhutu(x);
+          }
+        });
+      }
     },
 
     kresli: function (el) {
@@ -472,11 +523,42 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Třetí bok: dozorové orgány. Slot nemusí existovat, protože tuhle
     // funkci volá i Radar na svoji desku, a ta bok nemá.
+    /* DOZOR JAKO LEGENDA S PRUHY (bklit legend.tsx, legend-progress.tsx,
+       @bklitui/ui 0.0.0; K.legenda v preview/kresba.js, volby tvar
+       'svisle', pruhy a procenta).
+
+       Dva řádky "ČTÚ 3" a "ČOI 1" jsou dvě čísla a poměr mezi nimi si
+       musí čtenář spočítat sám. Legenda ho nakreslí: pod jménem leží
+       pruh se scaleX podílu proti nejsilnějšímu úřadu a vedle procento.
+       Pruh se kreslí transformem, ne šířkou (vkus P2).
+
+       Bez kresba.js zůstanou dva řádky, tedy dnešní podoba. */
     var dz = dozory(vse);
-    slozeni(p(el, 'dlDozor'), dz.map(function (x) {
-      return '<div class="row"><span class="k">' + esc(x.jm) + '</span>' +
-        '<span class="v tab">' + x.pocet + '</span></div>';
-    }).join(''));
+    var host = p(el, 'dlDozor');
+    var K = window.Etalon.kresba;
+    if (host) {
+      var klic = dz.map(function (x) { return x.jm + ':' + x.pocet; }).join('|');
+      if (host.dataset.dozor !== klic) {
+        host.dataset.dozor = klic;
+        delete host.dataset.slozeno;
+        host.textContent = '';
+        var nejvic = dz.reduce(function (a, x) { return Math.max(a, x.pocet); }, 0);
+        if (K && K.legenda && dz.length) {
+          host.appendChild(K.legenda(dz.map(function (x, i) {
+            return {
+              jmeno: x.jm, hodnota: String(x.pocet), index: i,
+              trida: 'd' + (i % 4),
+              podil: nejvic ? x.pocet / nejvic : 0
+            };
+          }), { tvar: 'svisle', pruhy: true, procenta: true }));
+        } else {
+          host.innerHTML = dz.map(function (x) {
+            return '<div class="row"><span class="k">' + esc(x.jm) + '</span>' +
+              '<span class="v tab">' + x.pocet + '</span></div>';
+          }).join('');
+        }
+      }
+    }
 
     slozeni(p(el, 'seznam'), seznam(vse));
   }

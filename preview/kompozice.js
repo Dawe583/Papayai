@@ -406,13 +406,13 @@ const HUST_DOLE = 12, HUST_NAHORE = 55;
    Bere se horší ze dvou běhů a horší ze dvou skinů. */
 const ROHATKA = {
   "uvod": [[null, 1, 5, 1, 100, 5, 7, 2, 0, 26.4, 2, 1, 0, 24], [null, 1, 4, 1, 100, 5, 7, 2, 0, 8.1, 2, 1, 0, 24], [null, 1, 4, 1, 100, 5, 7, 2, 0, 6.1, 2, 1, 0, 24]],
-  "prehled": [[2.7, 0, 9, 1, 100, 6, 6, 3, 0, 26.5, 1, 0, 0, 24], [2.7, 0, 10, 1, 100, 6, 6, 3, 0, 14.1, 1, 0, 16, 156.6], [2.7, 1, 12, 0, 100, 6, 6, 3, 0, 10.6, 1, 0, 16, 156.6]],
+  "prehled": [[2.7, 0, 9, 1, 100, 6, 6, 3, 0, 26.6, 1, 0, 0, 24], [2.7, 0, 10, 1, 100, 6, 6, 3, 0, 14.1, 1, 0, 16, 156.6], [2.7, 1, 12, 0, 100, 6, 6, 3, 0, 10.6, 1, 0, 16, 156.6]],
   "nabidka": [[null, 0, 4, 0, 100, 2, 4, 1, 0, 12, 3, 2, 0, 24], [null, 0, 5, 0, 100, 2, 4, 1, 0, 5.1, 3, 2, 16, 210.6], [null, 0, 7, 0, 100, 2, 4, 1, 0, 4.8, 3, 2, 22, 205.4]],
   "zakazky": [[null, 0, 2, 0, 100, 4, 7, 1, 0, 24.6, 2, 1, 0, 24], [null, 0, 4, 0, 100, 4, 7, 1, 0, 10.2, 2, 1, 16, 121.2], [null, 0, 5, 0, 100, 4, 7, 1, 0, 7.4, 2, 1, 50.8, 135]],
   "zakazka": [[1, 0, 4, 0, 100, 2, 4, 1, 0, 17.5, 2, 0, 0, 48], [1, 0, 4, 0, 100, 2, 4, 1, 0, 9.8, 2, 0, 16, 302], [1, 0, 6, 0, 100, 2, 4, 1, 0, 7.2, 2, 0, 16, 316.6]],
   "nova": [[1, 1, 6, 2, 100, 3, 6, 1, 0, 31.2, 2, 0, 0, 48], [1, 1, 6, 1, 100, 3, 6, 1, 0, 17.8, 2, 0, 16, 186.3], [1, 1, 8, 1, 100, 3, 6, 1, 0, 11.9, 2, 0, 16, 142.3]],
   "vyhled": [[null, 1, 7, 0, 100, 5, 8, 3, 0, 24.1, 3, 1, 0, 24], [null, 1, 6, 0, 100, 5, 8, 3, 0, 10.9, 3, 1, 16, 0], [null, 1, 8, 0, 100, 5, 8, 3, 0, 8.7, 3, 1, 16, 0]],
-  "kasa": [[1.8, 1, 13, 2, 100, 3, 5, 2, 0, 11.5, 3, 2, 0, 24], [1.8, 1, 16, 1, 100, 3, 5, 2, 0, 8.3, 3, 2, 16, 193.6], [1.8, 1, 17, 0, 100, 3, 5, 2, 0, 7.2, 3, 2, 16, 296.2]],
+  "kasa": [[1.8, 1, 13, 2, 100, 3, 5, 2, 0, 11.6, 3, 2, 0, 24], [1.8, 1, 16, 1, 100, 3, 5, 2, 0, 8.4, 3, 2, 16, 193.6], [1.8, 1, 17, 0, 100, 3, 5, 2, 0, 7.3, 3, 2, 16, 296.2]],
   "zapis": [[null, 0, 3, 0, 100, 3, 5, 1, 0, 13.1, 2, 1, 0, 24], [null, 0, 4, 0, 100, 3, 5, 1, 0, 4.9, 2, 1, 17, 0], [null, 0, 5, 0, 100, 3, 5, 1, 0, 3.7, 2, 1, 17, 0]],
   "hromadka": [[null, 0, 2, 0, 100, 2, 4, 1, 0, 9.6, 2, 0, 0, 24], [null, 0, 3, 0, 100, 2, 4, 1, 0, 4.4, 2, 0, 16, 26.2], [null, 0, 6, 0, 100, 2, 4, 1, 0, 3.3, 2, 0, 16, 26.2]],
   "hledani": [[null, 0, 3, 0, 100, 3, 5, 1, 0, 17.6, 1, 0, 0, 24], [null, 1, 4, 0, 100, 3, 5, 1, 0, 8.8, 1, 0, 16, 0], [null, 0, 6, 0, 100, 3, 5, 1, 0, 6.2, 1, 0, 23.2, 0]],
@@ -422,8 +422,8 @@ const ROHATKA = {
   "sliby": [[1.2, 0, 6, 0, 100, 5, 7, 2, 0, 13.2, 3, 2, 0, 40], [1.2, 1, 4, 0, 100, 5, 7, 2, 0, 6.9, 3, 2, 16, 44], [1.2, 0, 6, 0, 100, 5, 7, 2, 0, 5.2, 3, 2, 16, 44]],
   "terminy": [[null, 0, 6, 0, 100, 4, 9, 3, 0, 13.5, 1, 0, 0, 24], [null, 0, 6, 0, 100, 4, 9, 3, 0, 11.2, 1, 0, 16, 164.2], [null, 0, 8, 0, 100, 4, 9, 3, 0, 8.4, 1, 0, 16, 181.6]],
   "kalendar": [[null, 0, 2, 0, 100, 3, 6, 1, 0, 12.5, 2, 1, 0, 40], [null, 0, 3, 0, 100, 3, 6, 1, 0, 7.5, 2, 1, 16, 0], [null, 0, 7, 0, 100, 3, 6, 1, 0, 5.5, 2, 1, 16, 0]],
-  "radar": [[null, 0, 5, 0, 100, 6, 7, 3, 0, 27.5, 1, 1, 0, 40], [null, 0, 5, 0, 100, 6, 7, 3, 0, 15.5, 1, 1, 0, 24], [null, 0, 5, 0, 100, 6, 7, 3, 0, 11.6, 1, 1, 0, 8]],
-  "outreach": [[null, 0, 3, 0, 100, 2, 3, 1, 0, 19.6, 0, 0, 0, 24], [null, 0, 4, 0, 100, 2, 3, 1, 0, 7.8, 0, 0, 16, 0], [null, 0, 6, 0, 100, 2, 3, 1, 0, 5.9, 0, 0, 16, 0]],
+  "radar": [[null, 0, 5, 0, 100, 6, 7, 3, 0, 22.2, 1, 1, 0, 40], [null, 0, 6, 0, 100, 6, 7, 3, 0, 10.3, 1, 1, 0, 24], [null, 0, 6, 0, 100, 6, 7, 3, 0, 7.7, 1, 1, 0, 8]],
+  "outreach": [[null, 0, 3, 0, 100, 2, 3, 1, 0, 14.2, 0, 0, 0, 24], [null, 0, 4, 0, 100, 2, 3, 1, 0, 6.2, 0, 0, 16, 0], [null, 0, 6, 0, 100, 2, 3, 1, 0, 4.6, 0, 0, 16, 0]],
   "automation-leads": [[null, 2, 1, 0, 100, 2, 3, 1, 0, 10.4, 2, 0, 8, 32], [null, 0, 2, 0, 100, 2, 3, 1, 0, 4.6, 2, 0, 8, 24], [null, 0, 2, 0, 100, 2, 3, 1, 0, 3.5, 2, 0, 8, 24]],
   "automation-sends": [[null, 1, 3, 0, 100, 3, 3, 1, 0, 12.1, 2, 0, 8, 40], [null, 0, 4, 0, 100, 3, 3, 1, 0, 5.1, 2, 0, 8, 24], [null, 0, 4, 0, 100, 3, 3, 1, 0, 3.8, 2, 0, 8, 24]],
   "automation-accounts": [[null, 1, 3, 0, 100, 3, 3, 1, 0, 16, 2, 0, 8, 40], [null, 1, 4, 0, 100, 3, 3, 1, 0, 6.1, 2, 0, 8, 24], [null, 1, 4, 0, 100, 3, 3, 1, 0, 4.6, 2, 0, 8, 24]],
@@ -526,6 +526,20 @@ const ZMER = async (vstup) => {
          vracel jeden běh ze čtyř osy 18 a téměř-osy 6 místo 17 a 5,
          a hustotu 21,6 místo 21,0. */
       if (a.playState !== 'running' && a.playState !== 'pending') return false;
+      /* Animace na ROLOVACÍ OSE se taky vyjímá, a to je oprava, ne
+         ozdoba. Linka průběhu čtení (.q-prubeh-cteni, pohyb.css:2610,
+         animation-timeline: scroll(nearest)) není animace s dobou, je
+         to poloha papíru: playState zůstane 'running', dokud plocha
+         roluje, a nedoběhne nikdy. Naměřeno na sestavené appce na 402
+         na 874: Soukromí má 4 animace, z toho 1 na rolovací ose
+         a v running, takže beziciAnimace() tam vracela 1 pořád
+         dokola a klid() spálila celý strop 240 snímků (zhruba 4 s)
+         na každém kroku měření, aby stejně změřila stav "v pohybu".
+         Report a Knihovna mají takových animací 0. Poznávací znamení
+         je vlastní časová osa: a.timeline !== document.timeline,
+         stejná podmínka jako v preview/projdi.js u DOTYKOVE_MERENI,
+         kde tatáž linka bránu zasekávala na 30 minut. */
+      if (a.timeline && a.timeline !== document.timeline) return false;
       const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
       return !(t && t.iterations === Infinity);
     }).length;
@@ -560,6 +574,20 @@ const ZMER = async (vstup) => {
     }
     return true;
   };
+
+  /* ZEM NENÍ KRESBA, JE TO PODLAHA. canvas.q-zem-paprsky (vlna 15,
+     Kokonut UI beams-background.tsx 1.0.0) sází build.py jako PRVNÍ
+     DÍTĚ .screen a leží na z-index -1 pod vším v toku, přes celou
+     obrazovku. Hustota níž počítá canvas mezi kresby, takže by plátno
+     1440 na 900 samo o sobě zabralo celý rastr a hustota by na každé
+     obrazovce vyskočila na 100 procent, ať je na ní cokoli. Dnes je
+     plátno hidden (změřeno na sestavené appce: 36 pláten, z toho 35
+     hidden a jedno viditelné, a to je ukázka ve vzorníku Knihovny),
+     takže je to stráž pro den, kdy je kokonut.js rozsvítí; ukázka ve
+     vzorníku není přímé dítě .screen, takže se dál počítá jako kresba,
+     protože tam plátno opravdu předmětem je. */
+  const zem = el => el.classList.contains('q-zem-paprsky') &&
+    !!el.parentElement && el.parentElement.classList.contains('screen');
 
   /* Ořez předky, vzor preview/check.js, funkce orezano.
      getBoundingClientRect o ořezu předků neví: vrátí polohu, kde by prvek
@@ -847,6 +875,14 @@ const ZMER = async (vstup) => {
       const el = kresby[i];
       const z = zaznamy.get(el);
       if (!z || !z.viden) continue;
+      /* Zem se nepočítá ani do inkoustu, nejen do hustoty (zem() výš).
+         Plátno paprsků je přes celou obrazovku, takže by inkL a inkR
+         přiskřípla na okraje plochy a vzduch od kraje by vyšel 0 na
+         každé obrazovce, ať na ní obsah stojí kdekoli. Dnes je plátno
+         hidden (na sestavené appce 38 pláten, viditelné jedno, a to je
+         ukázka ve vzorníku Knihovny, která přímým dítětem .screen
+         není), takže je to stráž pro den, kdy je kokonut.js rozsvítí. */
+      if (zem(el)) continue;
       const c = orezDeti.get(el.parentElement) || zaklad;
       const q = prunik(zRectu(el.getBoundingClientRect()), c);
       if (!zivy(q)) continue;
@@ -891,6 +927,7 @@ const ZMER = async (vstup) => {
     document.body.querySelectorAll('img, svg, canvas, video, input, textarea, select')
       .forEach(el => {
         if (!videt(el)) return;
+        if (zem(el)) return;
         const q = prunik(zRectu(el.getBoundingClientRect()), orezRetez(el, false));
         if (zivy(q)) pridej(q.l, q.t, q.r, q.b);
       });

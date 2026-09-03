@@ -351,6 +351,72 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klienti .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* HLAVIČKA PŘES CELOU DESKU (opravář, kolo 2; nález 12 kritiků).
+     Řádek Clients stál v první řadě mřížky a vedle něj dosedl první
+     bok, takže řadu měřil bok: sonda 1440 díra 94 bodů mezi hlavičkou
+     a kartotékou, 1920 166. Hlavička bere obě dráhy jako popisek
+     "kde jsem" (app.css, .lbl:first-child) a boky začínají pod
+     krabicí, kam podle komentáře výš patří. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-klienti > .stage > .head-line:first-child { grid-column: 1 / -1; }
+  }
+</style>
+<style>
+  /* NADPIS KOLOTOČE MÁ VÁHU POPISKU BOKU, NE NADPISU SEKCE. Rodina
+     q-kolotoc dává h3 velikost T3 (24 bodů, kokonut.css), což je
+     v katalogu správně: tam kolotoč stojí sám. V boku obrazovky mají
+     všechny ostatní hlavy tvar .lbl, tedy T6 12 bodů verzálkami
+     s prostrkáním, a jeden nadpis dvakrát větší než jeho čtyři
+     sousedé rozbíjí svislý rytmus dráhy (naměřeno na 1440: Care 24
+     bodů proti OVERDUE, ATTENTION, REVENUE a TOTALS po 12).
+     Mění se jen sazba nadpisu, ne tvar rodiny: pás, kus 240 i šipky
+     zůstávají na bod stejné, takže brána shody měří totéž. */
+  /* CÍLE DOTYKU DVOU ŠIPEK SE NESMÍ PŘEKRÝVAT (vkus H2). Rodina dává
+     hlavičce kolotoče mezeru --s1, tedy 8 bodů, a šipce kresbu 28 bodů
+     s cílem 44 přes ::after. Dvě šipky vedle sebe tím mají středy jen
+     36 bodů od sebe, takže cíl té pravé (v DOM pozdější, tedy nahoře)
+     ukousne 8 bodů z cíle levé: brána preview/projdi.js naměřila
+     "tlačítko knihovny box 32x44, prstem jen 40 na 44" a "38 na 44".
+     Mezera 16 posune středy na 44 bodů, tedy přesně na šířku cíle,
+     a cíle se dotýkají hranou místo aby se překrývaly; po zásahu 44
+     na 44. Mění se jen mezera hlavičky na téhle obrazovce, tvar
+     rodiny zůstává (kus 240, šipka 28), takže brána shody měří totéž.
+     Skutečná oprava patří do preview/kokonut.css, viz zpráva. */
+  .s-klienti .q-kolotoc-hlava { gap: var(--s2); }
+  /* A POSLEDNÍ ŠIPKA SE MUSÍ ODSUNOUT OD HRANY PLOCHY. Cíl 44 bodů
+     přečnívá kresbu 32 o 6 bodů na každou stranu, jenže .stage má
+     overflow-x: hidden (knihovna.css, oddíl o ořezu), takže pravých
+     šest bodů cíle poslední šipky spadne za hranu a ořízne se: brána
+     projdi.js naměřila "prstem jen 38 na 44 bodů", tedy 32 kresby
+     plus jen levých 6. Šest bodů okraje vrací celých 44 a kresbu
+     nehne o bod (šipka dál 28 plus obrys 2 a 2). */
+  .s-klienti .q-kolotoc-sipka:last-child { margin-right: 6px; }
+
+  .s-klienti .q-kolotoc-hlava h3 {
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+     body.plochy, Den i Noc): rozptyl v boku Totals, book (370 na 118 bodů na 402)
+     měl pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000 az
+     1,009, tedy kresba ležela přímo na zemi. Smlouva materiálu to říká
+     přesně: studna se kreslí JEN V PLÁTU, nikdy na zemi (vršek studny
+     má jas 0,656 proti zemi 0,714, tedy 1,08:1 a hranu oko nenajde),
+     takže postup je dvoukrokový a tohle je krok jedna. Studnu pod
+     kresbu sází dráha grafů, tady se jen postaví deska, ze které se
+     okno vyřezává.
+
+     Odsazení 12 bodů, aby kresba nesedla na oblouk --r-l 16 (táž
+     dávka, jakou má obal .graf ve smlouvě materiálu). Kresba si drží
+     svou šířku z tokenu --graf-sirka, ne z obalu, takže se odsazením
+     nezmenší. Za body.plochy, sklo se nehne. */
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -572,13 +638,61 @@
 
       <!-- BOK 4: péče a paušály. Poslední řádek je ta příležitost, kvůli
            které řádek péče na kartě vůbec je. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Care</span>
-        <div class="list tight" data-p="clPece">
-          <div class="row"><span class="k">In care</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">No retainer</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">Monthly</span><span class="v tab">0</span></div>
-        </div>
+      <div class="deska-bok mt3" data-p="clPeceBlok">
+        <!-- PÉČE JAKO KOLOTOČ KARET (Kokonut UI carousel-cards.tsx 1.0.0,
+             rodina q-kolotoc v preview/kokonut.css).
+
+             Do 2. září tu stály tři řádky: In care 1, No retainer 1,
+             Monthly 0. Byly to tři součty o jedné hromádce a nešlo z nich
+             přejít na klienta, kterého se týkají: bok byl ke koukání,
+             ne k práci. Kolotoč ukazuje ty samé klienty jako karty, na
+             kterých je jméno, počet zakázek v péči a měsíční paušál,
+             a ťuknutím se otevře karta klienta.
+
+             KUS MÁ 240 BODŮ NA OBOU ZAŘÍZENÍCH a pás pevnou viditelnou
+             šířku 2 krát 240 plus mezera (kokonut.css), takže stůl
+             neukáže víc kusů než telefon: brána shoda.js počítá VIDITELNÉ
+             prvky a kolotoč smí měnit rozvržení, ne počet. V dráze BOKU
+             o 270 bodech se vejde jeden kus a druhý napovídá zpod hrany.
+
+             Šipky mají kresbu 28 bodů a cíl dotyku 44 pseudoprvkem
+             (vkus H2), putovní tabindex po kusech dělá soucastky.js.
+             Když v péči nikdo není, celý bok se schová: prázdný pás
+             se šipkami je ovladač bez obsahu. -->
+        <section class="q-kolotoc" data-kolotoc data-putovni="vodorovne"
+                 data-putovni-prvek=".q-kolotoc-kus">
+          <header class="q-kolotoc-hlava">
+            <h3>Care</h3>
+            <button class="q-kolotoc-sipka q-btn obrys" type="button"
+                    data-smer="-1" aria-label="Previous client">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="q-kolotoc-sipka q-btn obrys" type="button"
+                    data-smer="1" aria-label="Next client">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </header>
+          <div class="q-kolotoc-pas" data-p="clPece">
+            <div class="q-kolotoc-kus">
+              <div class="q-karta" data-go="klient" data-id="k4">
+                <div class="q-karta-hlava">
+                  <span class="q-osoba">
+                    <span class="q-avatar mala">KD</span>
+                    <span class="telo">
+                      <span class="jmeno">Client D</span>
+                      <span class="popis">1 job in care</span>
+                    </span>
+                  </span>
+                </div>
+                <div class="q-karta-telo">
+                  <div class="list tight">
+                    <div class="row"><span class="k">Monthly</span><span class="v muted">no retainer</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- BOK 5: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
@@ -591,11 +705,29 @@
            pravda pro galerii. -->
       <div class="deska-bok mt3">
         <span class="lbl">Totals · book</span>
-        <div class="list tight" data-p="clSoucty">
-          <div class="row"><span class="k">Clients</span><span class="v tab">3</span></div>
-          <div class="row"><span class="k">Total paid</span><span class="v tab">150,000</span></div>
-          <div class="row"><span class="k">Newest card</span><span class="v muted">Client E, today</span></div>
-        </div>
+        <!-- ROZPTYL MÍSTO TŘÍ SOUČTŮ (bklit packages/ui/src/charts/
+             scatter-chart.tsx, @bklitui/ui 0.0.0; kreslí K2.rozptyl
+             v preview/kresby.js).
+
+             Tři řádky (Clients 3, Total paid 150 000, Newest card)
+             odpovídaly na tři otázky a ani jedna z nich neříkala to,
+             co je z kartotéky vidět jen po dvojici čísel: jestli
+             starší vztah znamená víc peněz. Rozptyl to řekne tvarem
+             mraku, protože osa x je stáří vztahu ve dnech a osa y
+             zaplacené peníze.
+
+             KLEPNUTÍ OTEVŘE KARTU. Bod nese data-id a kresba vystřelí
+             q-bod; modul na tom otevře klienta, takže je to zkratka
+             do práce, ne obrázek. Prst má poloměr 24 bodů (kresba.js
+             najdiNejblizsi), ne pět bodů jádra.
+
+             Rozměr 240 na 96 jde z tokenů, ne z obalu, takže je
+             kresba na telefonu i na stole na bod stejná. Popisky
+             svislé osy mají 9 bodů; je to táž výjimka jako u mřížky
+             příspěvků a stojí i s naměřeným kontrastem v grafy.css. -->
+        <div class="sk-plat" data-p="clSoucty" data-kresba="rozptyl"
+             data-volby='{"osaX":"Days since the first job","jmenoX":"Days","jmenoY":"Paid"}'
+             data-data='[{"x":210,"y":120000,"r":6,"id":"k4","nadpis":"Client D"},{"x":92,"y":30000,"r":5,"id":"k1","nadpis":"Client A"},{"x":14,"y":0,"r":4,"id":"k5","nadpis":"Client E"}]'></div>
       </div>
 
     </div>

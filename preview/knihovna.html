@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knihovna součástek Papayai</title>
 
-<!-- VŠECH PĚT vrstev stylu appky v tom pořadí, ve kterém je skládá
+<!-- VŠECH ŠEST vrstev stylu appky v tom pořadí, ve kterém je skládá
      preview/build.py (konstanta VRSTVY). Odkazuje se na ně přes <link>,
      ne přes vložený <style>, aby pult ukazoval přesně ty soubory, které
      jsou na disku, a ne jejich kopii z doby, kdy se stránka psala.
@@ -25,6 +25,14 @@
 <link rel="stylesheet" href="tabulka.css">
 <link rel="stylesheet" href="povel.css">
 <link rel="stylesheet" href="grafy.css">
+<!-- ŠESTÁ VRSTVA, vlna 15: preview/kokonut.css. Nese 22 rodin z Kokonut
+     UI (psací pole, deník čekání, stoh, kolotoč, převod, reflektor,
+     tečky, paprsky), tedy skoro čtvrtinu součástek, které dnes appka
+     kreslí. Do vlny 15 byla VRSTVY pětice a tenhle pult linkoval pět
+     souborů; kdyby šestý link chyběl, ukazoval by pult všech dvaadvacet
+     rodin bez povrchu, tedy holé značky, a lhal by o nich stejně jako
+     do vlny 11 lhal o skle palety (viz odstavec výš). -->
+<link rel="stylesheet" href="kokonut.css">
 
 <style>
 /* ============================================================
@@ -219,8 +227,11 @@
 
   <header class="pult-hlava">
     <h1>Knihovna součástek</h1>
-    <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> ve všech
-      stavech a v obou skinech vedle sebe. Jediná výjimka je zpětná šipka
+    <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> a od vlny 15
+      i z <b>preview/kokonut.css</b> (22 rodin z Kokonut UI) ve všech
+      stavech a v obou skinech vedle sebe. Vrstev stylu je šest, ne pět:
+      etalon, knihovna, tabulka, povel, grafy a kokonut, přesně v tom pořadí,
+      ve kterém je skládá <b>preview/build.py</b>. Jediná výjimka je zpětná šipka
       <b>.back</b> ve skupině Cesta zpět: ta je z <b>etalon.css</b> a stojí tady
       proto, že appka cestu zpět kreslí jí, ne drobečky. Kdyby tu nebyla,
       knihovna by o vlastní appce mlčela. Tvar je z MUI 9.3.1 a HeroUI 2.4.26,
@@ -450,6 +461,12 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-karta">
+          <!-- Obrázková hlava .q-karta-obraz (poměr 16 na 9, podklad
+               --plocha-3, knihovna.css:978). Obrazovkový vzorník ji
+               kreslí od druhé vlny, pult ji neměl: grep vracel 1 proti
+               0. Bez ní pult neukazoval, jak se ořez karty (overflow
+               hidden) chová k plné šířce dítěte. -->
+          <div class="q-karta-obraz"></div>
           <div class="q-karta-hlava">
             <span class="q-avatar mala">IJ</span>
             <span class="telo"><span class="nadpis">Nadpis karty</span><span class="podnadpis">Podnadpis</span></span>
@@ -733,6 +750,18 @@
                 <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka jedna</span></button>
                 <button class="q-nabidka-polozka je-najeti"><span><mark>Po</mark>ložka dvě</span></button>
                 <button class="q-nabidka-polozka" aria-selected="true"><span><mark>Po</mark>ložka tři</span></button>
+              </div>
+              <!-- PATA S KLÁVESAMI (Kokonut UI action-search-bar.tsx 1.0.0).
+                   Povrch drží povel.css, oddíl PATA S NÁPOVĚDOU KLÁVES;
+                   značka byla do 2. září jen na obrazovce 12-hledani, ve
+                   vzorníku nulakrát, takže katalog ukazoval našeptávač bez
+                   paty. Dvě dvojice kláves, ne tři: vnitřek pruhu měří ve
+                   vzorníku 206 bodů, dvě dvojice zaberou dva řádky (44
+                   bodů) a třetí dvojice (Esc) přidá 81 bodů šířky a řádek
+                   třetí, tedy 51. -->
+              <div class="q-naseptavac-pata" aria-hidden="true">
+                <kbd class="q-klavesa">&uarr;</kbd><kbd class="q-klavesa">&darr;</kbd><span>pohyb</span>
+                <kbd class="q-klavesa">Enter</kbd><span>otevřít</span>
               </div>
             </div>
           </div>
@@ -1850,6 +1879,625 @@
     </div>
   </section>
 
+  <section class="sada">
+    <span class="lbl">Tlačítko, povýšení Kokonut</span>
+    <div class="pod">Povel s klávesou (sweep lesku 375 ms jen ve skle a jen s myší), posuvný nápis
+      (oba nápisy v DOM, slot podle delšího), držení (plnění pod obsahem) a pramen skinu se sluncem.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <button class="q-btn obrys povel" data-akce="povel">Command <kbd class="q-klavesa">Ctrl K</kbd></button>
+          <button class="q-btn plny akcent posuv"><span class="q-btn-posuv"><span>Připojit</span><span aria-hidden="true">Otevře Spojení</span></span></button>
+        </div>
+        <div class="rada">
+          <button class="q-btn plny pozor drzeni" data-drzeni="420"><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Držením smazat</span><span>Pusť</span></span></button>
+          <button class="q-btn obrys skin" data-akce="skin" data-skin="den"><svg class="slunce" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span class="q-btn-posuv"><span>Den</span><span>Noc</span></span></button>
+        </div>
+        <div class="rada">
+          <span class="stav">Držení v půlce</span>
+        </div>
+        <div class="rada">
+          <button class="q-btn plny pozor drzeni drzi" data-drzeni="420"><span class="q-btn-drzeni-plneni" aria-hidden="true" style="transform:scaleX(0.5)"></span><span>Držením smazat</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Segmenty a záložky s jezdcem</span>
+    <div class="pod">Jezdec se přesouvá FLIPem (soucastky.js volá P.presun), takže se nepřechází
+      ani šířka, ani poloha, ale transform. Panel záložek přijíždí ze strany, ze které se šlo.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-segmenty" data-putovni="vodorovne" data-prepinac="jeden" data-jezdec>
+            <i class="q-segmenty-jezdec" aria-hidden="true"></i>
+            <button class="q-segment" aria-pressed="true">Měsíc</button>
+            <button class="q-segment" aria-pressed="false">Rok</button>
+            <button class="q-segment" aria-pressed="false">Vše</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Točítko se čtyřmi prstenci</span>
+    <div class="pod">Kokonut loader 1.0.0: čtyři prstence conic-gradient s maskou, smyčky
+      3 / 2,5 / 4 / 3,5 s. Jedna barva, rozliší je krytí; čtyři barvy na 24 bodech splynou.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-tocitko prstence" role="progressbar" aria-label="Pracuje"><i></i><i></i><i></i><i></i></span>
+          <span class="q-tocitko" role="progressbar" aria-label="Pracuje"></span>
+          <span class="q-kruh neurcity velky" role="progressbar" aria-label="Pracuje"></span>
+        </div>
+        <div class="rada"><span class="q-kruh-titulek">Načítám</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Psací pole (Kokonut ai-input-search 1.0.0)</span>
+    <div class="pod">Samorostoucí výška 52 az 200 bodů, Enter odešle, Shift+Enter nový řádek. Pilulka režimu je aria-pressed, ne druhá barva. Varianta s voličem má v patě jméno.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-psaci-pole" data-psaci-pole data-min="52" data-max="200">
+          <textarea class="q-psaci-pole-vstup" placeholder="Say what happened"></textarea>
+          <div class="q-psaci-pole-pata">
+            <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span><input type="file" hidden></label>
+            <button class="q-psaci-pole-pilulka" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" disabled>Send</button>
+          </div>
+        </div>
+        <div class="rada" style="margin-top:var(--s2)">
+          <div class="q-psaci-pole s-volicem" data-psaci-pole data-min="52" data-max="200" style="width:100%">
+            <textarea class="q-psaci-pole-vstup" placeholder="Note for the team"></textarea>
+            <div class="q-psaci-pole-pata">
+              <!-- VOLIČ MUSÍ MÍT data-otevre, jinak pult hlásí chybu.
+                   kokonut.js:150 čte selektor bez stráže (document
+                   .querySelector(volic.getAttribute('data-otevre') ||
+                   '')) a prázdný selektor Chromium odmítne výjimkou:
+                   naměřeno na pultu 2 chyby v konzoli (jedna za panel
+                   Dne, jedna za klon Noci) a s nimi propadlo celé
+                   navěšení téhle rodiny, protože obal v kokonut.js
+                   :1228 výjimku spolkne a zbytek psaciPole už neběží.
+                   Obrazovky appky nabídku vždycky mají (11-hromadka
+                   .html:328, 06-nova-zakazka.html:402), takže vada se
+                   ukázala jenom tady. Nabídka je proto skutečná, ne
+                   prázdná: pult má ukazovat celou rodinu. -->
+              <button class="q-psaci-pole-volic" type="button" data-otevre="#pult-kdo"
+                      aria-haspopup="menu"><span class="jmeno">Max</span></button>
+              <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
+              <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span><input type="file" hidden></label>
+              <button class="q-psaci-pole-odeslat q-btn plny akcent mala" disabled>Send</button>
+            </div>
+          </div>
+          <div class="q-nabidka" id="pult-kdo" data-vrstva="nabidka" hidden>
+            <button class="q-nabidka-polozka" type="button" data-kdo="Max">Max</button>
+            <button class="q-nabidka-polozka" type="button" data-kdo="David">David</button>
+            <button class="q-nabidka-polozka" type="button" data-kdo="Nobody">Nobody</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Deník čekání (Kokonut ai-loading 1.0.0)</span>
+    <div class="pod">Okno na tři řádky po 28 bodech, čtvrtý se ztrácí pod záclonou. Kroky sází modul přes Etalon.kokonut.denik, tady stojí staticky, aby byl vidět tvar.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-denik-cekani" data-denik-cekani aria-live="polite">
+          <div class="q-denik-cekani-hlava">
+            <span class="q-kruh neurcity q-denik-cekani-kolo" role="progressbar" aria-label="Working"></span>
+            <span class="q-denik-cekani-stav">Reading repository</span>
+          </div>
+          <div class="q-denik-cekani-okno">
+            <ol class="q-denik-cekani-radky">
+              <li><span class="cislo">1</span><span class="text">Reading repository</span></li>
+              <li><span class="cislo">2</span><span class="text">Fetching commits</span></li>
+              <li><span class="cislo">3</span><span class="text">Sorting jobs</span></li>
+              <li><span class="cislo">4</span><span class="text">Writing the index</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Myslící text a třpyt (Kokonut ai-text-loading, shimmer-text 1.0.0)</span>
+    <div class="pod">Jeden recept, dvě velikosti: myšlenka je věta T2 24 bodů, třpyt popisek T5 16 bodů nad kostrou. Nejsvětlejší bod přechodu je --ink-3, tedy 6,2:1 na zemi Surface.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <span class="q-mysli">Transcribing</span>
+        <div class="rada" style="margin-top:var(--s2)"><b class="q-trpyt">Loading jobs</b></div>
+        <div class="rada" style="margin-top:var(--s1)"><span class="q-kostra radek"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Střídač slov (Kokonut dynamic-text 1.0.0)</span>
+    <div class="pod">Projede slova jednou po 900 ms a zastaví na posledním. Okno má pevnou šířku podle nejdelšího slova, takže se text kolem něj nehýbe.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <span class="q-stridac" data-stridac='["invoices","keeps promises","counts runway","Papayai"]' data-interval="900">
+          <i class="q-stridac-tecka" aria-hidden="true"></i>
+          <span class="q-stridac-okno"><span class="q-stridac-slovo">invoices</span></span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Psací stroj (Kokonut type-writer 1.0.0)</span>
+    <div class="pod">Příjezd přepisu po znacích, 50 ms na znak s rozptylem 0,4. Kurzor 2 body akcentu bliká jen dokud se píše.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-psaci-stroj"><span class="q-psaci-stroj-text">A note that just came in</span><i class="q-psaci-stroj-kurzor" aria-hidden="true"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Překlop (Kokonut card-flip 1.0.0)</span>
+    <div class="pod">Otočka ťuknutím (aria-pressed), 375 ms. Řádky zadní strany přijíždějí po 32 ms. Na dotyku najetí není, tak se neotáčí najetím.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <button class="q-preklop" aria-pressed="false" data-preklop>
+          <span class="q-preklop-telo">
+            <span class="q-preklop-predek">
+              <span class="q-preklop-titulek">Label</span>
+              <span class="q-preklop-cislo">12 300</span>
+              <span class="q-stoh-pod">Tap to turn</span>
+            </span>
+            <span class="q-preklop-zadek">
+              <span class="q-preklop-radek"><span>Option A</span><span>4 100</span></span>
+              <span class="q-preklop-radek"><span>Option B</span><span>3 200</span></span>
+              <span class="q-preklop-radek"><span>Option C</span><span>5 000</span></span>
+              <span class="q-preklop-pata"><span class="q-stoh-pod">Status</span></span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Stoh karet (Kokonut card-stack 1.1.0)</span>
+    <div class="pod">Čtyři karty po 240 bodech. Složeno x = i krát 10 minus 15, y = i krát 2, rotace i krát 1,5; rozloženo pod 480 body svisle, jinak do stran. Počet se nemění, jen rozvržení.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <button class="q-stoh" aria-expanded="false" data-stoh>
+          <div class="q-stoh-karta" data-index="0">
+            <dl class="q-stoh-udaje"><dt>Label</dt><dd>A</dd><dt>Status</dt><dd>Open</dd></dl>
+            <b class="q-stoh-titulek">12 300</b><span class="q-stoh-pod">Option A</span>
+          </div>
+          <div class="q-stoh-karta" data-index="1">
+            <dl class="q-stoh-udaje"><dt>Label</dt><dd>B</dd><dt>Status</dt><dd>Open</dd></dl>
+            <b class="q-stoh-titulek">8 400</b><span class="q-stoh-pod">Option B</span>
+          </div>
+          <div class="q-stoh-karta" data-index="2">
+            <dl class="q-stoh-udaje"><dt>Label</dt><dd>C</dd><dt>Status</dt><dd>Open</dd></dl>
+            <b class="q-stoh-titulek">5 000</b><span class="q-stoh-pod">Option C</span>
+          </div>
+          <div class="q-stoh-karta" data-index="3">
+            <dl class="q-stoh-udaje"><dt>Label</dt><dd>D</dd><dt>Status</dt><dd>Open</dd></dl>
+            <b class="q-stoh-titulek">3 200</b><span class="q-stoh-pod">Option D</span>
+            <!-- Obrazová plocha karty .q-stoh-obraz (44 bodů, kokonut
+                 .css:728) nestála ani v jednom vzorníku: grep vracel
+                 0 v obou. V kůži plochy má vlastní recept (vryp
+                 --sk-vryp-plocha a studna --sk-v, kokonut.css:740),
+                 takže bez ukázky se nedalo vidět, že se vryp v Noci
+                 chová jinak než ve Dni. Stojí jen na poslední kartě
+                 stohu, aby se dala porovnat karta s ním a bez něj. -->
+            <div class="q-stoh-obraz"></div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kolotoč (Kokonut carousel-cards 1.0.0)</span>
+    <div class="pod">Kus 240 bodů na obou zařízeních, pás se snapem a pevnou viditelnou šířkou 2 krát 240, aby stůl neukázal víc kusů než telefon. Šipky 28 s dotykem 44.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <section class="q-kolotoc" data-kolotoc data-putovni="vodorovne" data-putovni-prvek=".q-kolotoc-kus">
+          <header class="q-kolotoc-hlava">
+            <h3>Label</h3>
+            <button class="q-btn obrys ikona q-kolotoc-sipka" data-smer="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="q-btn obrys ikona q-kolotoc-sipka" data-smer="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></button>
+          </header>
+          <div class="q-kolotoc-pas">
+            <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option A</b><div class="pod">Status</div></div></div></div>
+            <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option B</b><div class="pod">Status</div></div></div></div>
+            <div class="q-kolotoc-kus"><div class="q-karta"><div class="q-karta-telo"><b>Option C</b><div class="pod">Status</div></div></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Převod (Kokonut currency-transfer 1.0.0)</span>
+    <div class="pod">Oba stavy vedle sebe: běží (prstenec 3 s) a hotovo (fajfka pathLength 0,4 s). Bloky jsou studny, ne karty; zelená je jen --uspech pro hotovo.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-prevod" data-prevod data-stav="bezi">
+          <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+            <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+          </div>
+          <h3 class="q-prevod-titulek">Sending</h3>
+          <span class="q-prevod-id">0000</span>
+          <div class="q-prevod-bloky">
+            <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kc</i><b class="castka">12 300</b><span class="ucet">Option A</span></div>
+            <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kc</i><b class="castka">12 300</b><span class="ucet">Option B</span></div>
+          </div>
+          <span class="q-prevod-kurz">Status</span>
+        </div>
+        <div class="rada" style="margin-top:var(--s2)">
+          <div class="q-prevod" data-stav="hotovo" style="width:100%">
+            <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+              <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+            </div>
+            <h3 class="q-prevod-titulek">Done</h3>
+            <span class="q-prevod-id">0000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Nahrání souboru (Kokonut file-upload 1.0.0)</span>
+    <div class="pod">Čtyři stavy plochy: klid, tažení, nahrávání, chyba. Rám 16, studna uvnitř 12. Chyba se hlásí slovem s předponou Error:, ne jen barvou.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-nahrani" data-nahrani data-typy=".json" data-max="5242880" role="region" aria-label="Restore from backup">
+          <div class="q-nahrani-ram">
+            <div class="q-nahrani-plocha" data-stav="klid">
+              <svg class="q-nahrani-ilustrace" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M32 56V40h14l5 6h17v10z"/></svg>
+              <h3>Drop a JSON backup here</h3>
+              <p class="q-nahrani-pod">JSON up to 5 MB</p>
+              <button class="q-btn plny mala">Choose file</button>
+              <input type="file" hidden>
+            </div>
+          </div>
+          <p class="q-nahrani-chyba" role="alert" hidden></p>
+        </div>
+        <div class="rada" style="margin-top:var(--s2)">
+          <div class="q-nahrani" style="width:100%">
+            <div class="q-nahrani-ram"><div class="q-nahrani-plocha" data-stav="nahravani">
+              <svg class="q-nahrani-prstenec" viewBox="0 0 100 100"><circle class="draha" cx="50" cy="50" r="44"/><circle class="postup" cx="50" cy="50" r="44" pathLength="1" style="--postup:0.6"/></svg>
+              <h3>Reading</h3><p class="q-nahrani-pod">60 %</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Volba podobizny (Kokonut avatar-picker 2.0.0)</span>
+    <div class="pod">Jeviště 96 bodů, ne 160: do dráhy BOKU 270 by se se čtyřmi náhledy nevešlo. Prstenec je outline 2 body, ne animovaný barevný stín.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <form class="q-podobizna-volba" data-podobizna-volba data-podobizna="A">
+          <div class="q-podobizna-volba-jeviste"><span class="q-avatar velka" data-podobizna="A">A</span></div>
+          <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
+            <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="A">A</button>
+            <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="B">B</button>
+            <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="C">C</button>
+            <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="D">D</button>
+          </div>
+          <label class="q-pole"><input class="q-pole-vstup" maxlength="20" name="jmeno" placeholder="Name"><span class="q-podobizna-volba-pocet">0/20</span></label>
+          <button class="q-btn plny akcent">Start</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Účet (Kokonut profile-dropdown)</span>
+    <div class="pod">Spoušť je karta, nabídka q-nabidka na elevaci 8 s příchodem pružinou dialogu. Prstenec podobizny je outline 2 body akcentu, Sign out nese --pozor textem a obrysem.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-ucet">
+          <button class="q-ucet-spoust" aria-haspopup="menu" aria-expanded="false">
+            <span class="q-ucet-text"><b>Label</b><span class="q-ucet-mail">label@example.com</span></span>
+            <span class="q-avatar q-ucet-podobizna">L</span>
+          </button>
+          <div class="q-nabidka q-ucet-nabidka je-otevreno" style="position:static;margin-top:var(--s1)">
+            <a class="q-nabidka-polozka">Profile <span class="q-chip mala">Option A</span></a>
+            <a class="q-nabidka-polozka">People</a>
+            <hr class="q-delitko">
+            <button class="q-nabidka-polozka q-ucet-odhlasit">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Řada sdílení (Kokonut social-button 1.0.0)</span>
+    <div class="pod">Složeno i rozloženo. Řada má pevnou šířku n krát 40 a odkrývá se clipem skokem, ikony přijíždějí po 32 ms. Na dotyku ťuknutím, s myší najetím.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-sdileni" data-sdileni aria-expanded="false">
+          <button class="q-sdileni-hlavni q-btn obrys">Share</button>
+          <div class="q-sdileni-rada">
+            <button class="q-sdileni-kus" data-akce="kopiruj" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+            <button class="q-sdileni-kus" data-akce="pdf" aria-label="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+            <button class="q-sdileni-kus" data-akce="tisk" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+            <button class="q-sdileni-kus" data-akce="mail" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+          </div>
+        </div>
+        <div class="rada" style="margin-top:var(--s3)">
+          <div class="q-sdileni" aria-expanded="true">
+            <button class="q-sdileni-hlavni q-btn obrys">Share</button>
+            <div class="q-sdileni-rada" style="width:160px">
+              <button class="q-sdileni-kus" style="--i:0" data-akce="kopiruj" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+              <button class="q-sdileni-kus" style="--i:1" data-akce="pdf" aria-label="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+              <button class="q-sdileni-kus" style="--i:2" data-akce="tisk" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+              <button class="q-sdileni-kus" style="--i:3" data-akce="mail" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Lišta nástrojů (Kokonut toolbar 1.0.0)</span>
+    <div class="pod">Vybraný kus má popisek vždy v DOM ve slotu pevné šířky; šířka se nepřechází, sousedé se posouvají FLIPem. Bublina Clicked se nekreslí, od toho je q-toast.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-nastroje" role="toolbar" data-nastroje data-putovni="vodorovne">
+          <button class="q-nastroje-kus" aria-pressed="true" data-nastroj="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span class="q-nastroje-popisek">Option A</span></button>
+          <button class="q-nastroje-kus" aria-pressed="false" data-nastroj="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span class="q-nastroje-popisek">Option B</span></button>
+          <button class="q-nastroje-prepinac" aria-pressed="false" data-nastroj="zamek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg><span>Off</span><span>On</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Volič týmu (Kokonut team-selector 3.0.0)</span>
+    <div class="pod">Podobizny se překrývají o 12 bodů, přibývají scale 0,85 na 1 pružinou přepínače. Tlačítka 36 s dotykem 44, na dorazu třas přes P.zamitni.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <fieldset class="q-tym-volic" data-tym-volic data-lide='["Ann","Bob","Cid"]' data-min="1" data-pocet="2">
+          <legend class="q-tym-volic-popisek">Who</legend>
+          <div class="q-avatary q-tym-volic-rada"></div>
+          <div class="q-tym-volic-ovladani">
+            <button type="button" class="q-btn obrys ikona" data-krok="-1" aria-label="Fewer">-</button>
+            <output class="q-tym-volic-pocet" aria-live="polite">2</output>
+            <span class="q-tym-volic-jednotka">people</span>
+            <button type="button" class="q-btn obrys ikona" data-krok="1" aria-label="More">+</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Zpráva (Kokonut tweet-card 1.0.0)</span>
+    <div class="pod">Jedna vrstva karty: dvě vrstvy skla nad sebou by byly karta v kartě. Odpověď leží pod vlasovou linkou, v Surface pod vyfrézovanou rýhou.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <article class="q-zprava q-karta"><div class="q-karta-telo">
+          <header class="q-zprava-hlava">
+            <span class="q-avatar">L</span>
+            <b class="q-zprava-jmeno">Label</b>
+            <span class="q-zprava-handle">@label</span>
+            <button class="q-btn holy ikona q-zprava-otevrit" data-akce="otevri" aria-label="Open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></button>
+          </header>
+          <div class="q-zprava-telo"><p>A sentence that says what happened.</p></div>
+          <time class="q-zprava-cas">00:00</time>
+          <footer class="q-zprava-odpoved"><span class="q-avatar">M</span><div><b>Option A</b><p>A short answer.</p></div></footer>
+        </div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Reflektorové dlaždice (Kokonut spotlight-cards 2.0.0)</span>
+    <div class="pod">Náklon do 4 stupňů jen s myší, svit akcentu 0,10 v rohu, linka zdola scaleX. Sourozenci se ztlumí na 0,7, ne 0,5: --ink-3 krát 0,5 padá na 3,1:1.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-reflektor" data-reflektor data-naklon="4">
+          <a class="q-reflektor-dlazdice" href="#">
+            <span class="q-reflektor-odznak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></span>
+            <h3>Option A</h3><p>Status</p><i class="q-reflektor-linka" aria-hidden="true"></i>
+          </a>
+          <a class="q-reflektor-dlazdice" href="#">
+            <span class="q-reflektor-odznak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></span>
+            <h3>Option B</h3><p>Status</p><i class="q-reflektor-linka" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Pole teček (Kokonut mouse-effect-card)</span>
+    <div class="pod">Tečky 2 body s nulovou hustotou pod obsahem: check.js hledá nejtmavší pixel pod textem. Odtlačování jen s myší, bez dýchání ve smyčce.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena" style="isolation:isolate" data-tecky-vynech=".q-karta">
+          <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
+          <div class="q-karta" style="position:relative;margin:24px;max-width:190px"><div class="q-karta-telo">Label</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kresba prázdného stavu (Kokonut background-paths 1.0.0)</span>
+    <div class="pod">Dvanáct sinusových cest v jednom tónu, --ink 0,08. Rozměr je v bodech (240 na 96), ne v procentech: kresba se nepočítá z šířky obalu.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="prazdno">
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>
+          <b>Nothing here yet</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Zem s paprsky (Kokonut beams-background 1.0.0)</span>
+    <div class="pod">Jen kůže skla: v Surface je jeden zdroj světla, tak se plátno schová. Dvanáct pruhů, krytí strop 0,10, blur 15 jen na canvasu. Ukázková deska 120 bodů vysoká.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena nizka" style="isolation:isolate;background:var(--page)">
+          <canvas class="q-zem-paprsky" data-zem-paprsky data-kryti="0.10" aria-hidden="true"></canvas>
+          <div style="position:relative;padding:24px"><b>Label</b><div class="pod">Status</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Sloupky hlasu (Kokonut ai-voice 1.0.0)</span>
+    <div class="pod">48 sloupků scaleY z origin bottom s předlosovanou sadou hodnot: náhoda za běhu by dala na telefonu jiný tvar než na stole a brána shody měří tvar na bod.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-hlas" data-hlas data-p="vlna"><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i></div>
+        <output class="q-hlas-cas">00:00</output>
+        <p class="q-hlas-veta">Listening</p>
+        <div class="rada" style="margin-top:var(--s2)"><div class="q-hlas nahrava" data-hlas style="width:100%"><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEZERNÍK A STÍNOVANÁ PLOCHA =================
+       Obě rodiny stály jen ve vzorníku obrazovky (35-knihovna.html,
+       skupina "Link, spacer, shaded area") a na pultu chyběly: grep na
+       q-mezera a q-stinovana vracel v preview/knihovna.html nulu proti
+       dvěma a jednomu výskytu v obrazovce. Pult má ukazovat KAŽDOU
+       rodinu z knihovna.css v obou skinech vedle sebe, a maska
+       stínované plochy je přesně ten recept, u kterého se druhý skin
+       ověřuje: maska nezná barvu podkladu, takže musí v Noci vypadat
+       stejně jako ve Dni, a to jde ověřit jen tady. -->
+  <section class="sada">
+    <span class="lbl">Mezerník a stínovaná plocha (HeroUI Spacer, ScrollShadow)</span>
+    <div class="pod">Mezerník nekreslí nic, jenom drží výšku ze stupnice s1 az s4. Stínovaná
+      plocha maskuje horní a dolní hranu (scroll-shadow.js:236 az :239), ne přechodem přes
+      obsah: maska nemusí znát barvu pod sebou, proto drží v obou skinech beze změny.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <a href="#" class="q-odkaz">Odkaz</a>
+          <a href="#" class="q-odkaz tichy">Tichý odkaz</a>
+        </div>
+        <i class="q-mezera x2"></i>
+        <div class="q-stinovana" style="max-height: 88px; --stin-vel: 20px">
+          <div class="txt dim">Plocha roluje a její hrany mizí pod maskou, ne pod namalovaným
+            přechodem. Text pokračuje, aby bylo čím rolovat, a tady končí. Nad plochou stojí
+            mezerník x2, tedy 16 bodů, a je to jediná součástka knihovny, která nekreslí nic.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KRESBY Z BKLIT =================
+       Devět kreseb z preview/kresby.js (bklit, ui.bklit.com, balíček
+       packages/ui @bklitui/ui 0.0.0, Visx 4.0.1, d3-shape, d3-sankey,
+       MIT; neinstaluje se, viz docs/20-upgrade.md rozhodnutí 2).
+       Obrazovkový vzorník je má od druhé vlny ve třech skupinách
+       (Charts: funnel, gauge, radar / rings, sunburst, sankey /
+       scatter, squares, composed), pult je neměl ani jednu: grep na
+       data-kresba vracel v preview/knihovna.html 0 proti 9 výskytům
+       v preview/screens/35-knihovna.html.
+
+       PROČ SEM PATŘÍ. Kresba je součástka jako každá jiná a její tuš,
+       mřížka a popisky se v Noci berou z jiných tokenů; pult je jediné
+       místo, kde se Den a Noc dají porovnat vedle sebe. Čísla jsou
+       ZÁSTUPNÁ a shodná s obrazovkovým vzorníkem, aby se obě ukázky
+       daly porovnat na bod.
+
+       KRESLÍ JE SKRIPT, ne značka: <div data-kresba> je jen adresa
+       a tvar staví K2.navesit() dole pod stránkou. Když skript neběží,
+       zůstane prázdný obal a pult se nerozbije, stejně jako u rodin
+       Kokonutu. -->
+  <section class="sada">
+    <span class="lbl">Kresby bklit: trychtýř, budík, pavučina</span>
+    <div class="pod">Zástupná čísla, žádná jména. Kresby staví preview/kresby.js přes
+      data-kresba a data-data; bez skriptu zůstane obal prázdný.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="trychtyr" data-data='{"faze":[{"jmeno":"Option A","hodnota":100},{"jmeno":"Option B","hodnota":62},{"jmeno":"Option C","hodnota":28}]}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="budik" data-data='{"hodnota":62,"tvar":"oblouk","zoubky":40,"stred":{"cislo":"62","popisek":"Status"}}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="pavucina" data-data='{"osy":["A","B","C","D","E"],"rady":[{"jmeno":"Label","hodnoty":[70,45,80,30,60]}]}'></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kresby bklit: prstence, slunce, tok</span>
+    <div class="pod">Střed slunce je tlačítko návratu o patro výš, ostatní cíle nesou jen
+      bublinu. Bublinu, kříž i pilulku obsluhuje preview/kresba.js, ne tyhle kresby.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="prstence" data-data='{"rady":[{"jmeno":"A","hodnota":62,"max":100},{"jmeno":"B","hodnota":38,"max":100}],"stred":"100"}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="slunce" data-data='{"strom":{"name":"Label","children":[{"name":"A","value":60},{"name":"B","value":40}]}}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="tok" data-data='{"uzly":[{"id":"a","jmeno":"A","sloupec":0},{"id":"b","jmeno":"B","sloupec":1}],"stuhy":[{"od":"a","kam":"b","hodnota":60}]}'></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kresby bklit: rozptyl, kostky, složená</span>
+    <div class="pod">Rozměr si kresba bere z tokenů (--graf-sirka 240, --graf-pas 74), nikdy
+      z šířky obalu: panel pultu má 370 bodů na telefonu i na stole, takže tu kresba stojí
+      přesně tak široká jako v appce.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div data-kresba="rozptyl" data-data='{"body":[{"x":10,"y":40,"r":5,"id":"a"},{"x":30,"y":70,"r":7,"id":"b"}],"osaX":"A","osaY":"B"}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="kostky" data-data='{"tydny":[{"od":"1","hodnota":4},{"od":"2","hodnota":9},{"od":"3","hodnota":2}],"strop":12}'></div>
+        <i class="q-mezera x2"></i>
+        <div data-kresba="slozena" data-data='{"mesice":[{"jmeno":"A","prijem":60,"prumer":48,"odtok":20},{"jmeno":"B","prijem":40,"prumer":50,"odtok":24}]}'></div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <!-- Chování součástek. Pult ho dřív nenačítal a ukazoval jen tvar; od
@@ -1884,6 +2532,17 @@
     noc.querySelectorAll('[id]').forEach(function (p) { p.id = p.id + '-noc'; });
     noc.querySelectorAll('[for]').forEach(function (p) {
       p.setAttribute('for', p.getAttribute('for') + '-noc');
+    });
+    /* SPOUŠŤ MUSÍ MÍŘIT NA SVOU VRSTVU, ne na cizí panel. data-otevre
+       nese selektor s identifikátorem a ten se o řádek výš klonu
+       přejmenoval, takže bez tohohle přepisu ukazovala spoušť v Noci
+       na vrstvu ve Dni: tlačítko Export v panelu Noci otevíralo
+       popover #pop-zivy v panelu Dne (v době zápisu jediný takový
+       případ na pultu, plus nový volič lidí #pult-kdo). Přepisuje se
+       jen selektor tvaru #id, protože jiný než ten pult nepoužívá
+       a slepý přepis by rozbil selektor podle třídy. */
+    noc.querySelectorAll('[data-otevre^="#"]').forEach(function (p) {
+      p.setAttribute('data-otevre', p.getAttribute('data-otevre') + '-noc');
     });
     obal.appendChild(noc);
   });
@@ -1984,6 +2643,45 @@
 
     render();
   });
+})();
+</script>
+
+<!-- CHOVÁNÍ RODIN KOKONUT. Pult do vlny 15 skripty nelinkoval vůbec:
+     ukazoval jen povrch a stavy sázel háčky .je-najeti a spol. Rodiny
+     z kokonut.css ale mají část tvaru v chování (samorostoucí výška
+     psacího pole, rozložený stoh, pevná šířka okna střídače, tečky
+     s nulovou hustotou pod obsahem), takže bez skriptu by pult ukázal
+     zase jen holou značku. Kokonut.js si navěšení pustí sám po načtení
+     dokumentu (v appce to dělá app.js po každém vykresli). -->
+<script src="kokonut.js"></script>
+
+<!-- KNIHY KRESEB. kresba.js drží stav (bublina, kříž, pilulka, prázdný
+     stav) a kresby.js devatenáct tvarů z bklit; skládá je build.py
+     v tomhle pořadí, protože druhý si od prvního bere bublinu i kříž.
+     Pult je do třetí vlny nelinkoval, a proto v něm nemohla stát ani
+     jedna kresba: skupiny Kresby bklit výš by zůstaly prázdné.
+     Navěšení se pouští ručně, ne posluchačem: kresby.js žádný nemá
+     (v appce ho volá app.js po každém vykresli), a musí se pustit AŽ
+     PO zrcadlení panelů, jinak by klon Noci vznikl z už nakresleného
+     originálu i s jeho příznakem data-kresba-hotovo a v Noci by
+     nezůstalo nic. Za stráží: když se soubor nenačte, pult zchudne
+     o kresby, ale nespadne.
+
+     TŘETÍ SOUBOR JE moduly/05-graf.js, a není to nadbytek: měřítko,
+     mřížku a prahy hustoty drží on (window.Etalon.graf) a kresby.js si
+     ho bere přes G(). Naměřeno na pultu bez něj: ze 18 hostitelů se
+     nakreslilo 14 a čtyři zůstaly prázdné (kostky a slozena ve Dni
+     i v Noci), protože obě začínají podmínkou "if (!g ...) prazdno".
+     Ostatních sedm tvarů si vystačí bez měřítka, proto vada nebyla
+     vidět na první pohled. Je to čisté nářadí v IIFE bez posluchačů,
+     takže na pultu jen doplní Etalon.graf a nic nespustí. -->
+<script src="moduly/05-graf.js"></script>
+<script src="kresba.js"></script>
+<script src="kresby.js"></script>
+<script>
+(function kresli() {
+  var K2 = window.Etalon && window.Etalon.kresby;
+  if (K2 && K2.navesit) K2.navesit(document);
 })();
 </script>
 

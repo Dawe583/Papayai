@@ -2119,6 +2119,97 @@ window.Etalon = window.Etalon || {};
     return z.nazev + ', ' + FAZE[z.faze];
   }
 
+  /* PROFIL KLIENTA JAKO PĚT OS 0 az 100 (jediný zásah do data.js
+     ve vlně 15; kreslí ho K2.pavucina v preview/kresby.js, bklit
+     radar-chart.tsx, @bklitui/ui 0.0.0).
+
+     PROČ TO STOJÍ TADY A NE V MODULU. Pavučina potřebuje pět čísel na
+     JEDNÉ stupnici, jenže vstupy jsou v pěti různých jednotkách:
+     koruny, dny, kusy, dny a podíl. Normalizace je tedy výpočet nad
+     daty, ne kresba, a v appce platí, že se čísla počítají v data.js
+     a obrazovka je jenom kreslí (hlavičky modulů, pravidlo 2). Kdyby
+     si normalizaci psal modul, existovala by definice "silného
+     klienta" na dvou místech.
+
+     KAŽDÁ OSA JE PODÍL PROTI NĚČEMU MĚŘITELNÉMU, ne proti odhadu:
+
+       Revenue    zaplaceno proti nejvyššímu zaplacenému v kartotéce,
+                  tedy 100 znamená "největší klient", ne "hodně"
+       On time    100 minus průměrné zpoždění zaplacených faktur proti
+                  splatnosti, den za bod, dno na nule; bez zaplacené
+                  faktury se neví nic, tedy 50 (střed), ne 0
+       Jobs       počet zakázek proti nejvyššímu počtu v kartotéce
+       Age        dny od prvního setkání proti dvěma rokům (730 dnů),
+                  strop 100: vztah delší než dva roky je prostě starý
+       Warmth     dny od poslední stopy proti 90 dnům klidu, tedy
+                  táž lhůta, jakou má LHUTA_KLID v 40-obchod.js
+
+     Prázdná kartotéka nebo neznámý klient vrací null: pavučina bez dat
+     má kreslit prázdný stav, ne pět nul, které vypadají jako měření. */
+  var PROFIL_STARI_DNU = 730;
+  var PROFIL_TEPLO_DNU = 90;
+
+  function profilKlienta(id) {
+    var k = klient(id);
+    if (!k) return null;
+
+    function zaplaceno(kdo) {
+      var moje = {};
+      db.zakazky.forEach(function (z) { if (z.klient === kdo) moje[z.id] = true; });
+      var soucet = 0, zpozdeni = 0, kusu = 0;
+      db.platby.forEach(function (x) {
+        if (!x || !moje[x.zakazka] || !x.zaplaceno) return;
+        soucet += x.castka || 0;
+        if (x.splatnost) {
+          zpozdeni += Math.round((zDne(x.zaplaceno) - zDne(x.splatnost)) / DEN);
+          kusu++;
+        }
+      });
+      return { soucet: soucet, zpozdeni: kusu ? zpozdeni / kusu : null };
+    }
+
+    function pocetZakazek(kdo) {
+      return db.zakazky.filter(function (z) { return z.klient === kdo; }).length;
+    }
+
+    var stropObrat = 0, stropZakazek = 0;
+    db.klienti.forEach(function (x) {
+      stropObrat = Math.max(stropObrat, zaplaceno(x.id).soucet);
+      stropZakazek = Math.max(stropZakazek, pocetZakazek(x.id));
+    });
+
+    var moje = zaplaceno(id);
+    function podil(cast, celek) {
+      if (!(celek > 0)) return 0;
+      return Math.max(0, Math.min(100, Math.round(cast / celek * 100)));
+    }
+
+    // Poslední stopa: nejnovější datum, které po klientovi v datech
+    // zbylo. Je to táž hromádka, ze které počítá teplo karta klienta,
+    // jen se tady čte přímo, aby data.js nezáviselo na modulu.
+    var posledni = k.prvni || '';
+    db.zakazky.forEach(function (z) {
+      if (z.klient !== id) return;
+      (z.historie || []).forEach(function (h) {
+        if (h && h.kdy > posledni) posledni = h.kdy;
+      });
+      if (z.termin && z.termin <= den(dnes()) && z.termin > posledni) posledni = z.termin;
+    });
+    var dnuTicho = posledni ? Math.max(0, Math.round((dnes() - zDne(posledni)) / DEN)) : PROFIL_TEPLO_DNU;
+    var dnuStari = k.prvni ? Math.max(0, Math.round((dnes() - zDne(k.prvni)) / DEN)) : 0;
+
+    return {
+      osy: ['Revenue', 'On time', 'Jobs', 'Age', 'Warmth'],
+      hodnoty: [
+        podil(moje.soucet, stropObrat),
+        moje.zpozdeni === null ? 50 : Math.max(0, Math.min(100, Math.round(100 - moje.zpozdeni))),
+        podil(pocetZakazek(id), stropZakazek),
+        podil(dnuStari, PROFIL_STARI_DNU),
+        Math.max(0, Math.min(100, Math.round(100 - dnuTicho / PROFIL_TEPLO_DNU * 100)))
+      ]
+    };
+  }
+
   /** Kolik už je u zakázky vystaveno, ať zaplaceno nebo ne. */
   function vystaveno(id) {
     return db.platby.reduce(function (a, p) {
@@ -4631,7 +4722,8 @@ window.Etalon = window.Etalon || {};
     kusy: kusy,
 
     zakazka: zakazka, klient: klient, jmenoKlienta: jmenoKlienta,
-    popisZakazky: popisZakazky, zive: zive, vPeci: vPeci, archiv: archiv,
+    popisZakazky: popisZakazky, profilKlienta: profilKlienta,
+    zive: zive, vPeci: vPeci, archiv: archiv,
     kFakturaci: kFakturaci, penize: penize, obratRok: obratRok, rok: rok,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
     // Scénáře. Stejná simulace jako Runway, jen nad upravenou pipeline,

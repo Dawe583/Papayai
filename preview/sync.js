@@ -157,6 +157,86 @@ window.Etalon = window.Etalon || {};
       Čísla za jedno kolo se počítají jako rozdíl součtů před a po, ne
       z návratové hodnoty skladu: součty jsou jediné místo, které vidí
       i samočinné kolo, a dvě různá čísla o téže věci se rozejdou. */
+  // ============================================================
+  // PRŮBĚH RUČNÍHO KOLA
+  //
+  // Deník čekání (Kokonut UI ai-loading-state.tsx 1.0.0, rodina
+  // q-denik-cekani) a po dokončení převod (Kokonut UI
+  // currency-transfer.tsx 1.0.0, rodina q-prevod). Značky leží
+  // v 13-nastaveni.html, chování dává preview/kokonut.js.
+  //
+  // KROKY SE NEVYMÝŠLEJÍ. Píšou se jedině z míst, kde kolo doopravdy
+  // přechází z jedné části do druhé, a čísla v nich jsou rozdíly součtů
+  // před a po, tedy táž čísla, která stojí v seznamu bloku. Rozjeté kolo
+  // má dva takové přechody (fronta ven, řádky zpátky), nerozjeté tři
+  // (dotaz na databázi, pak buď odeslání přístroje, nebo srovnání).
+  // Krok, který appka nezná, se nepíše: předstíraný pokrok je přesně ta
+  // atrakce, kterou hlavička tohohle souboru zakazuje.
+  //
+  // INTERVAL JE HODINA, TEDY NIKDY. Deník si sám odklepává kroky ze
+  // seznamu, který dostane; tenhle jich zná nula a všechny mu je posílá
+  // volání dalsi(), takže časovač nesmí stihnout ani jeden tik. Bez
+  // toho by běžel na Nastavení časovač po dvou vteřinách i po dokončení
+  // kola a brána preview/projdi.js, která čeká na klidný DOM, by se ho
+  // nedočkala.
+  // ============================================================
+
+  var deniky = [];
+
+  function prubehZacni(ceka) {
+    deniky = [];
+    var K = window.Etalon.kokonut;
+    var b = bloky();
+    for (var i = 0; i < b.length; i++) {
+      var host = b[i].querySelector('[data-p="syncDenik"]');
+      var obal = b[i].querySelector('[data-p="syncPrubeh"]');
+      var prevod = b[i].querySelector('[data-p="syncPrevod"]');
+      if (!host || !obal) continue;
+      var radky = host.querySelector('.q-denik-cekani-radky');
+      if (radky) radky.textContent = '';
+      host.removeAttribute('data-stav');
+      if (prevod) { prevod.hidden = true; prevod.setAttribute('data-stav', 'bezi'); }
+      obal.hidden = false;
+      if (!K || typeof K.denik !== 'function') continue;
+      try {
+        deniky.push({ blok: b[i], d: K.denik(host, [], { interval: 3600000 }) });
+      } catch (chyba) { /* deník není povinný, kolo jede dál */ }
+    }
+    prubehKrok(ceka > 0
+      ? 'Sending ' + ceka + (ceka === 1 ? ' change' : ' changes')
+      : 'Nothing waiting to send');
+  }
+
+  function prubehKrok(text) {
+    for (var i = 0; i < deniky.length; i++) {
+      try { deniky[i].d.dalsi(text); } catch (chyba) { /* nic */ }
+    }
+  }
+
+  /** Konec kola. Deník se zastaví a vedle něj se dokreslí převod se
+      dvěma čísly a dvěma místy; fajfku dokreslí hotovo(). Když kolo
+      nepřineslo ani řádek (nepřihlášeno, bez sítě, nebo prostě nic
+      nového), převod se nekreslí: dva nulové bloky jsou nábytek. */
+  function prubehKonec(poslano, stazeno) {
+    var K = window.Etalon.kokonut;
+    for (var i = 0; i < deniky.length; i++) {
+      var z = deniky[i];
+      try { z.d.dalsi('Done'); z.d.hotovo(); } catch (chyba) { /* nic */ }
+      var prevod = z.blok.querySelector('[data-p="syncPrevod"]');
+      if (!prevod || !K || typeof K.prevod !== 'function') continue;
+      if (!poslano && !stazeno) continue;
+      prevod.hidden = false;
+      try {
+        K.prevod(prevod, {
+          popisek: 'Sync',
+          od: { nazev: 'This device', castka: poslano, ucet: 'rows sent' },
+          kam: { nazev: 'Database', castka: stazeno, ucet: 'rows back' }
+        }).hotovo();
+      } catch (chyba) { prevod.hidden = true; }
+    }
+    deniky = [];
+  }
+
   function ted() {
     var d = D();
     var s = S();
@@ -181,12 +261,18 @@ window.Etalon = window.Etalon || {};
     kresliVse();
 
     var pred = d.skladStav();
+    prubehZacni(pred.ceka || 0);
 
     function konec(veta) {
       var po = d.skladStav();
       bezi = false;
-      return hotovo((po.nahoru || 0) - (pred.nahoru || 0),
-                    (po.dolu || 0) - (pred.dolu || 0), veta);
+      var poslano = (po.nahoru || 0) - (pred.nahoru || 0);
+      var stazeno = (po.dolu || 0) - (pred.dolu || 0);
+      prubehKrok(stazeno > 0
+        ? 'Fetched ' + stazeno + (stazeno === 1 ? ' row' : ' rows')
+        : 'Nothing came back');
+      prubehKonec(poslano, stazeno);
+      return hotovo(poslano, stazeno, veta);
     }
 
     // Rozjeté kolo je prosté srovnání: odeslat frontu a stáhnout, co
@@ -198,6 +284,7 @@ window.Etalon = window.Etalon || {};
     }
 
     // Nerozjeté kolo, tedy Davidův případ. Viz PRVNÍ SROVNÁNÍ v hlavičce.
+    prubehKrok('Asking the database what it holds');
     return s.prvniNabidka().then(function (n) {
       if (!n) {
         // Buď se obojí ukázalo prázdné a nabídka si značku zapsala sama,
@@ -207,10 +294,15 @@ window.Etalon = window.Etalon || {};
                                 function () { return konec(''); });
       }
       if (!n.nahore) {
+        prubehKrok('Uploading this device');
         return s.odesliVse().then(function (v) { return konec(v.veta); },
                                   function () { return konec(''); });
       }
       bezi = false;
+      // Kolo se tu nedokončí, rozhodnutí patří obrazovce Sign in;
+      // deník to musí říct, jinak by zůstal viset na prvním kroku.
+      prubehKrok('Both sides hold rows, waiting for your call');
+      prubehKonec(0, 0);
       /* Čtvrtý argument je ta jediná větev, po které se odsud odchází:
          obě strany mají řádky a rozhodnutí mezi nimi tenhle soubor
          neudělá. Věta o tom, kde nabídka stojí, sama nikam nedovede,
@@ -218,7 +310,12 @@ window.Etalon = window.Etalon || {};
       return hotovo(0, 0,
         'The database holds ' + d.kusy(n.nahore, 'record') + ' and this device ' +
         d.kusy(n.vPristroji, 'record') + '. Pick which side wins on Sign in.', true);
-    }, function () { bezi = false; return hotovo(0, 0, ''); });
+    }, function () {
+      bezi = false;
+      prubehKrok('The database could not be reached');
+      prubehKonec(0, 0);
+      return hotovo(0, 0, '');
+    });
   }
 
   function hotovo(poslano, stazeno, veta, cesta) {

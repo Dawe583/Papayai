@@ -85,6 +85,73 @@
 
    Zdrojem chování zůstávají Recharts a TradingView Lightweight Charts
    (kříž, osa času); do repozitáře z nich nejde ani řádek.
+
+   VLNA 15, 2. ZÁŘÍ: POVÝŠENÍ Z BKLIT (ui.bklit.com, balíček
+   packages/ui @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT, stažený
+   do scratchpadu; do repozitáře z něj nejde ani řádek). Nové kresby
+   z téže knihovny (trychtýř, budík, slunce, pavučina, prstence, tok,
+   rozptyl, kostičky, složená, okno, kostra) stojí v preview/kresby.js
+   (Etalon.kresby, K2) a bublinu, kříž i hledání cíle si berou odsud.
+   Co se tady změnilo a proč, s čísly:
+
+   1. pathLength="1" NA KAŽDÉ CESTĚ místo --delka z getTotalLength.
+      Kreslení čáry stálo jedno měření nad připojeným SVG na každou
+      cestu (Forecast: 2 cesty, Report: 1, celkem 3 synchronní
+      getTotalLength na obrazovku) a proměnnou --delka, kterou musel
+      znát i CSS. Jednotkový pathLength dělá z každé cesty tutéž rovnici
+      (dráha 1, posun 1 na 0), tak ji umí pohyb.css bez měření; touž
+      cestou jde háček .chk a ikona lišty (pohyb.css, oddíl pathLength).
+   2. K.cara UMÍ ŘADY POD NULOU (bklit profit-loss-line.tsx, volba
+      rady[].bilance): úseky se dělí v průsečíku s nulou
+      (interpolateZeroCrossing: t = a / (a - b)), záporný úsek je --pozor
+      čárkovaně 4 3, aby se poznal i bez barvy, nula je zvýrazněná
+      linka. Do 1. září usekával 60-vyhled.js předpověď u nuly a graf
+      tvrdil, že peníze nikdy nedojdou.
+   3. PROJEKCE (projection-line.tsx, projection-utils.ts): čárkované
+      pokračování řady sklonem, regresí nebo k cíli, s prstencem na
+      předání a tečkou na obzoru. Obzor ROZŠIŘUJE šířku kresby v bodech
+      (12 + 6 měsíců = 18 x 20 = 360 bodů) a kresba roluje; krok 20
+      se nemění, protože shoda.js měří sloupec na bod.
+   4. PÁSMA (reference-area.tsx): šrafy 6 x 6 --ink 0,17, hrany
+      čárkované 4 4, svorky, maska vyblednutí 10 % na krajích, popisky
+      osy uvnitř pásu akcentem. RASTR (background.tsx): tečky 8 bodů
+      nebo šrafy místo vodicích linek, jen kde má graf stupnici.
+   5. ZNAČKY UDÁLOSTÍ (markers/chart-markers.tsx, marker-group.tsx,
+      FAN_RADIUS 50, FAN_ANGLE 160): HTML vrstva .znacky nad SVG v nádobě
+      .graf, kroužek 28 bodů s dotykem 44, shluk s odznakem počtu a
+      vějířem r 50. Leží mimo SVG, aby nezměnila rozměr kresby.
+   6. SVISLÁ OSA (y-axis.tsx): 28 bodů uvnitř 240, popisky 9 bodů
+      s G.cisloKratce (12k, 1.2M), druhá stupnice vpravo (rady[].osa
+      'prava') pro řadu v jiné jednotce. Devět bodů je táž výjimka jako
+      u mřížky GitHubu (grafy.css); kontrast se měří a stojí u pravidla.
+   7. TWEEN MÍSTO NOVÉHO PŘÍCHODU (use-animated-y-domains.ts,
+      revealSignature): když volající pošle o.tween a kresba se stejným
+      počtem bodů už v hostiteli stojí, cesta se za 375 ms přetvaruje
+      místo aby se znovu nakreslila. Přepnutí Month/Year tak nezačíná
+      od prázdného plátna. Doba 500 ms z bklit je nad stropem 0,45 s,
+      proto 375 (MUI complex).
+   8. BUBLINA: řádky s tečkou 10 bodů v barvě řady, prstencové tečky na
+      řadách, překlopení u kraje 250 ms, pilulka data pod osou
+      (date-ticker.tsx, válec dne a měsíce), blednutí popisků osy
+      50 + 20 bodů od kříže (x-axis.tsx tickerHalfWidth 50, fadeBuffer
+      20), kříž s maskou 10 % nahoře a dole (indicator-fade.ts).
+      Panel zůstává plný, bez rozostření: měřený důvod je v grafy.css.
+   9. NAJETÍ ZVÝRAZNÍ, OSTATNÍ ZTLUMÍ (series-hover-dim.tsx, pie-slice
+      .tsx, heatmap-cells.tsx): hostitel dostane při mirim třídu
+      mirim-nekdo, sousedé klesnou na 0,3 (sloupce, buňky) nebo 0,4
+      (díly prstence, řady), díl prstence se vysune o 10 bodů uvnitř
+      okraje 12 (vnější 96 zůstává) a střed přepíše na jeho hodnotu
+      přes P.dojed; legenda jde do souhry oběma směry (chart-legend
+      -hover.tsx). Vysunutí je transform, ztlumení opacity, nic jiného
+      se nehýbe (vkus P2).
+   10. HLEDÁNÍ CÍLE má čtyři nové způsoby pro kresby z kresby.js:
+      nejbližší bod v poloměru 24 (rozptyl, pavučina: dotyk má šířku),
+      díl podle poloměru a úhlu (slunce, prstence), stuha přes
+      isPointInStroke (tok). Kresba si způsob nese v data-kresba.
+
+   HÁČKY PRO KRESBY: svg.__mirim(cil) a svg.__odznac() volá bublina při
+   najetí a odchodu, aby si kresba přepsala střed nebo zvýraznila cestu
+   od kořene; kresby.js je používá, tenhle soubor je jen volá za stráží.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -112,6 +179,16 @@ window.Etalon = window.Etalon || {};
 
   function G() { return window.Etalon.graf || null; }
   function D() { return window.Etalon.data || null; }
+  function P() { return window.Etalon.pohyb || null; }
+
+  // Blednutí popisků osy kolem pilulky (bklit x-axis.tsx: tickerHalfWidth
+  // 50, fadeBuffer 20). Popisek do 50 bodů od kříže zmizí, mezi 50 a 70
+  // slábne lineárně, dál stojí celý.
+  var BLEDNUTI_OD = 50, BLEDNUTI_DO = 70;
+  // Poloměr, ve kterém se hledá nejbližší bod rozptylu a pavučiny
+  // (dotyk má šířku; 24 bodů je poloměr dotykového cíle 44 zaokrouhlený
+  // dolů, aby se dva body 30 bodů od sebe nepřetahovaly).
+  var POLOMER_BODU = 24;
 
   /** Číslo do popisku. Formát drží data.js, tady se jenom volá:
       43 773 se od vlny 0,5 píše 43,773 a kresba o tom nemá vědět. */
@@ -163,6 +240,43 @@ window.Etalon = window.Etalon || {};
   var poradi = 0;
   function noveId(predpona) { poradi++; return 'graf-' + predpona + '-' + poradi; }
 
+  /**
+   * SVĚTELNÝ SPÁD PRO TĚLO TVARU. Vlna HLOUBKA, 2. září.
+   *
+   * Vrací id svislého přechodu (bílá shora, nula uprostřed, břidlice
+   * dole), kterým se překreslí TÝŽ tvar, jaký nesou data. Barvu drží
+   * CSS přes stop-color (grafy.css, HMOTA DAT), takže se v Noci nemíchá
+   * ručně a v Liquid Glass se twin tvar vůbec nekreslí.
+   *
+   * PROČ TWIN TVAR A NE FILTR. drop-shadow ani box-shadow tady být
+   * nesmí: sloupec se stínem má výšku čitelnou dvakrát a druhé čtení
+   * lže o pár bodů (viz hlavička SKEUOMORFNÍ REŽIM v grafy.css).
+   * Spád kreslený DOVNITŘ tvaru nemění ani jeden bod jeho hranice,
+   * takže hmota přibude a čitelnost dat zůstane.
+   *
+   * PŘECHOD JE BEZBARVÝ. Sloupec akcentu, tuše i stavu dostane týž
+   * spád a barvu si nechá svou: jediný akcent zůstává jediný
+   * (docs/03-design.md, Barva).
+   */
+  function spadTela(svg) {
+    if (!svg) return null;
+    if (svg.__spadId) return svg.__spadId;
+    var defs = svg.querySelector('defs');
+    if (!defs) { defs = tvor('defs'); svg.insertBefore(defs, svg.firstChild); }
+    var id = noveId('spad');
+    var lg = tvor('linearGradient');
+    atr(lg, { id: id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    [['sk-spad-a', '0%'], ['sk-spad-b', '52%'], ['sk-spad-c', '100%']]
+      .forEach(function (z) {
+        var stop = tvor('stop', z[0]);
+        atr(stop, { offset: z[1] });
+        lg.appendChild(stop);
+      });
+    defs.appendChild(lg);
+    svg.__spadId = id;
+    return id;
+  }
+
   /** Rozměr kresby v bodech. Bere se z tokenů, ne z plochy: tohle je to
       místo, kde se rozhoduje, jestli bude graf na stole stejný jako na
       telefonu. Viz hlavička, bod 1. */
@@ -190,10 +304,14 @@ window.Etalon = window.Etalon || {};
   // o schránku, ve které roluje mřížka příspěvků.
   // ============================================================
 
-  var bublina = null, popisEl = null, hodnotyEl = null;
+  var bublina = null, popisEl = null, hodnotyEl = null, znackyEl = null;
   var mirim = null;     // { host, cil }
   var zajato = null;    // pás, který při dotyku drží ukazatel
   var ram = 0, posledni = null;
+  // Strana, na které bublina stála naposledy (vlevo nebo vpravo od
+  // ukazatele), kvůli překlopení u kraje; a časovač zpožděného zavření
+  // pro mřížku (bklit heatmap hideDelay 120 ms).
+  var stranaBubliny = 0, casovacSchovani = 0;
 
   function uzel() {
     if (bublina) return bublina;
@@ -207,6 +325,12 @@ window.Etalon = window.Etalon || {};
     hodnotyEl.className = 'hodnoty';
     bublina.appendChild(popisEl);
     bublina.appendChild(hodnotyEl);
+    // Blok značek událostí (bklit tooltip: nejvýš dvě značky s nadpisem
+    // a popisem), naplní se jen když cíl nese data-znacky.
+    znackyEl = document.createElement('span');
+    znackyEl.className = 'znacky';
+    znackyEl.hidden = true;
+    bublina.appendChild(znackyEl);
     document.body.appendChild(bublina);
     return bublina;
   }
@@ -227,16 +351,59 @@ window.Etalon = window.Etalon || {};
     return { popis: '', hodnoty: [text] };
   }
 
-  function napln(text) {
+  /**
+   * @param text   řádky bubliny, viz rozdel()
+   * @param tecky  třídy teček po řádcích, mezerou oddělené ("r0 r1"),
+   *               z data-tecky cíle; řádek bez třídy tečku nedostane.
+   *               bklit tooltip-content.tsx: tečka 10 bodů v barvě řady
+   *               před popiskem, hodnota tabulkově vpravo.
+   * @param znacky "nadpis\tpopis|nadpis\tpopis" z data-znacky cíle
+   */
+  function napln(text, tecky, znacky) {
     var t = rozdel(text);
     uzel();
     popisEl.textContent = t.popis;
     popisEl.hidden = !t.popis;
     hodnotyEl.textContent = '';
-    t.hodnoty.forEach(function (r) {
+    var tridy = tecky ? String(tecky).split(' ') : [];
+    t.hodnoty.forEach(function (r, i) {
       var s = document.createElement('span');
-      s.textContent = r;
+      if (tridy[i] && tridy[i] !== '-') {
+        var tecka = document.createElement('i');
+        tecka.className = 'tecka ' + tridy[i];
+        s.appendChild(tecka);
+        // "Jméno 12,000 Kč": jméno vlevo tlumeně, hodnota vpravo tabulkově.
+        // Dělí se na poslední mezeře před číslem, aby "Balance, committed
+        // 12,000 Kč" nechalo jednotku u čísla.
+        var m = r.match(/^(.*?)(\s+)(-?[\d][\d,.\s]*\s*[^\s\d]*)$/);
+        if (m && m[1]) {
+          var jm = document.createElement('em');
+          jm.textContent = m[1];
+          var h = document.createElement('b');
+          h.textContent = m[3];
+          s.appendChild(jm);
+          s.appendChild(h);
+        } else {
+          s.appendChild(document.createTextNode(r));
+        }
+      } else {
+        s.textContent = r;
+      }
       hodnotyEl.appendChild(s);
+    });
+    znackyEl.textContent = '';
+    var zn = znacky ? String(znacky).split('|').slice(0, 2) : [];
+    znackyEl.hidden = !zn.length;
+    zn.forEach(function (z) {
+      var kus = z.split('\t');
+      var b = document.createElement('b');
+      b.textContent = kus[0] || '';
+      znackyEl.appendChild(b);
+      if (kus[1]) {
+        var p = document.createElement('span');
+        p.textContent = kus[1];
+        znackyEl.appendChild(p);
+      }
     });
   }
 
@@ -253,6 +420,42 @@ window.Etalon = window.Etalon || {};
    */
   function umisti(x, y) {
     var r = bublina.getBoundingClientRect();
+    /* KRUH SE NEZAKRÝVÁ VLASTNÍ BUBLINOU, 2. září, opravář dráhy
+       kresby (nález N12).
+
+       Kruhová kresba se trefuje i UVNITŘ díry (najdiVKruhu: prst má
+       šířku a mířit na dvanáctibodový oblouk je zkouška přesnosti),
+       takže ukazatel běžně stojí uprostřed kresby a bublina nad ním
+       ležela na kresbě samé. Naměřeno na Kase 402 v kůži plochy:
+       prstenec 168 na 168 bodů na [117, 332], bublina 137 na 47 na
+       [133, 359], tedy překryv 6 450 bodů čtverečních, 23 procent
+       kresby, a to přesně přes horní oblouk a číslo ve středu, které
+       bublina popisuje. Na Boardu 402 týž případ, 15 procent.
+
+       Kotva se proto u kruhů nebere z ukazatele, ale z OBRYSU: nad
+       kresbu, a když se nad ni nevejde, pod ni. Pásové kresby si
+       kotvu z ukazatele nechávají: tam bublina stojí nad sloupcem,
+       kterému patří, a ten je vysoký, ne kruhový. Po opravě je
+       překryv nula na 402 i na 1440.
+
+       Vodorovně zůstává střed kresby, ne prstu: bublina, která by
+       u kruhu jezdila do stran s prstem, by se hýbala i tehdy, když
+       se pod prstem nemění díl. */
+    var hostKruhu = null;
+    if (mirim && mirim.host && mirim.host.isConnected) {
+      var z = zpusob(mirim.host);
+      if (z === 'kruh' || z === 'kruhy') hostKruhu = mirim.host;
+    }
+    if (hostKruhu) {
+      var hr = hostKruhu.getBoundingClientRect();
+      x = hr.left + hr.width / 2;
+      // y je poloha UKAZATELE, ze které se níž počítá ly = y minus
+      // výška minus odstup; dosazuje se proto tak, aby z ní vyšla
+      // horní hrana kresby, respektive dolní. Doraz ke krajům okna
+      // obstará tentýž kód níž, tady se nekopíruje.
+      var nad = hr.top - r.height - ODSTUP;
+      y = (nad >= OKRAJ) ? hr.top : hr.bottom + r.height + ODSTUP * 2;
+    }
     var lx = x - r.width / 2;
     if (lx + r.width > window.innerWidth - OKRAJ) {
       lx = window.innerWidth - OKRAJ - r.width;
@@ -263,6 +466,19 @@ window.Etalon = window.Etalon || {};
     if (ly + r.height > window.innerHeight - OKRAJ) {
       ly = Math.max(OKRAJ, window.innerHeight - OKRAJ - r.height);
     }
+    // PŘEKLOPENÍ U KRAJE (bklit tooltip-box.tsx: při změně strany panel
+    // naskočí scale 0,85 na 1 s posunem 20 bodů, pružina 300/25, tady
+    // 250 ms --pruzina-karta v grafy.css). Strana je znaménko posunu
+    // od ukazatele: bublina doražená ke kraji stojí od prstu na jednu
+    // stranu a když ho přejede, přeskočí na druhou. Bez animace by
+    // skok o šířku bubliny vypadal jako chyba.
+    var strana = (lx + r.width / 2 < x - 1) ? -1 : (lx + r.width / 2 > x + 1 ? 1 : 0);
+    if (strana && stranaBubliny && strana !== stranaBubliny && bublina.classList.contains('je')) {
+      bublina.classList.remove('preklop');
+      void bublina.offsetWidth;
+      bublina.classList.add('preklop');
+    }
+    if (strana) stranaBubliny = strana;
     bublina.style.transform = 'translate(' + Math.round(lx) + 'px, ' + Math.round(ly) + 'px)';
   }
 
@@ -305,14 +521,14 @@ window.Etalon = window.Etalon || {};
     if (zpusob(host) !== 'osa') { skryjKriz(); return; }
     var hr = host.getBoundingClientRect();
     if (!hr.width || !hr.height) { skryjKriz(); return; }
-    var x;
+    var x, meritko = 1, dx = NaN;
     if (host.classList.contains('kresba')) {
       // Kresba si nese x aktivního dne v jednotce viewBoxu (data-x) a
       // ta se rovná bodu CSS jen dokud kresbu nikdo nezmenší; měřítko
       // se proto spočítá, ne předpokládá.
-      var dx = parseFloat(cil.getAttribute('data-x'));
+      dx = parseFloat(cil.getAttribute('data-x'));
       var vb = host.viewBox && host.viewBox.baseVal;
-      var meritko = (vb && vb.width > 0) ? hr.width / vb.width : 1;
+      meritko = (vb && vb.width > 0) ? hr.width / vb.width : 1;
       x = hr.left + (isFinite(dx) ? dx * meritko : hr.width / 2);
     } else {
       // Pás a jiskra: jejich sloupec JE pozice, stačí střed.
@@ -326,29 +542,269 @@ window.Etalon = window.Etalon || {};
     k.style.transform = 'translate(' + (Math.round(x) - 0.5) + 'px, ' +
       Math.round(hr.top) + 'px)';
     k.classList.add('je');
+    aktualizujPilulku(host, cil, x, hr);
+    if (isFinite(dx)) bledniPopisky(host, dx);
+  }
+
+  // ------------------------------------------------------------
+  // PILULKA DATA POD OSOU (bklit tooltip/date-ticker.tsx: číslo se točí
+  // jako válec, den a měsíc zvlášť, pružina 400/35, položka 24 bodů).
+  // Leží v body jako kříž, ne v pásu: shoda.js počítá .bars > *. Text
+  // bere z data-pilulka cíle ("Aug|15" nebo "Aug"); cíl bez něj pilulku
+  // nemá a nic se nekreslí. Válec je overflow hidden 22 bodů, nový kus
+  // přijíždí zdola a starý odjíždí nahoru za --t-pruzina-pilulka.
+  // ------------------------------------------------------------
+  var pilulka = null;
+
+  function pilulkaUzel() {
+    if (pilulka) return pilulka;
+    pilulka = document.createElement('div');
+    pilulka.className = 'graf-pilulka';
+    pilulka.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(pilulka);
+    return pilulka;
+  }
+
+  function skryjPilulku() {
+    if (pilulka) pilulka.classList.remove('je');
+  }
+
+  function otocValec(valec, text) {
+    var stary = valec.firstElementChild;
+    if (stary && stary.textContent === text) return;
+    var novy = document.createElement('span');
+    novy.className = 'kus';
+    novy.textContent = text;
+    if (!stary || !pilulka.classList.contains('je') || !valec.animate) {
+      valec.textContent = '';
+      valec.appendChild(novy);
+      return;
+    }
+    valec.appendChild(novy);
+    // Dva kusy nad sebou, válec sjede o výšku jednoho. Po dojetí zůstane
+    // jen nový a posun se vynuluje; kdo animate neumí, dostal výměnu výš.
+    var a = valec.animate(
+      [{ transform: 'translateY(0)' }, { transform: 'translateY(-22px)' }],
+      { duration: 250, easing: 'cubic-bezier(0.24, 1.26, 0.4, 1)', fill: 'none' });
+    a.onfinish = function () {
+      if (stary.parentNode === valec) valec.removeChild(stary);
+    };
+  }
+
+  function aktualizujPilulku(host, cil, x, hr) {
+    var text = cil.getAttribute('data-pilulka');
+    if (!text) { skryjPilulku(); return; }
+    var p = pilulkaUzel();
+    var kusy = text.split('|');
+    while (p.children.length > kusy.length) p.removeChild(p.lastChild);
+    kusy.forEach(function (k, i) {
+      var valec = p.children[i];
+      if (!valec) {
+        valec = document.createElement('span');
+        valec.className = 'valec';
+        p.appendChild(valec);
+      }
+      otocValec(valec, k);
+    });
+    // Pod základnu stupnice: kresba nese --graf-zaklad v datech svg
+    // (data-zaklad), pás v tokenu. Bez něj dolní hrana hostitele.
+    var zaklad = parseFloat(cil.getAttribute('data-zaklad-y'));
+    var y = isFinite(zaklad) ? hr.top + zaklad + 2 : hr.bottom - 22;
+    var znovu = !p.classList.contains('je');
+    p.style.transform = 'translate(' + Math.round(x) + 'px, ' + Math.round(y) + 'px)';
+    if (znovu) void p.offsetWidth;
+    p.classList.add('je');
+  }
+
+  /** Popisky osy kolem pilulky blednou (bklit x-axis.tsx fadeRadius):
+      pilulka říká totéž, co popisek pod ní, a dvě data přes sebe jsou
+      hůř čitelná než jedno. Jen na kresbě s data-x; pás má popisky
+      v uzlech sloupců a ty se nesmí měnit. */
+  function bledniPopisky(host, x) {
+    var texty = host.querySelectorAll('text.popisek');
+    for (var i = 0; i < texty.length; i++) {
+      var tx = parseFloat(texty[i].getAttribute('data-x') || texty[i].getAttribute('x'));
+      var d = Math.abs(tx - x);
+      var o = d < BLEDNUTI_OD ? 0 : (d < BLEDNUTI_DO ? (d - BLEDNUTI_OD) / (BLEDNUTI_DO - BLEDNUTI_OD) : 1);
+      texty[i].style.opacity = o < 1 ? String(Math.round(o * 100) / 100) : '';
+    }
+  }
+
+  function vratPopisky(host) {
+    if (!host || !host.querySelectorAll) return;
+    var texty = host.querySelectorAll('text.popisek');
+    for (var i = 0; i < texty.length; i++) texty[i].style.opacity = '';
+  }
+
+  /** Legenda, která patří k hostiteli: buď ji kresba zapsala do
+      host.__legenda (cara, prstenec, hustota, K.legenda(host)), nebo
+      stojí vedle hostitele jako sourozenec (.legenda mřížky GitHubu
+      a Home, kterou skládá 72-github.js). */
+  function legendaHosta(host) {
+    if (!host) return null;
+    if (host.__legenda && host.__legenda.isConnected) return host.__legenda;
+    var obal = host.parentElement;
+    for (var k = 0; k < 2 && obal; k++, obal = obal.parentElement) {
+      var l = obal.querySelector('.graf-legenda, .legenda');
+      if (l && !l.contains(host)) return l;
+    }
+    return null;
+  }
+
+  /** Stupeň hustoty z třídy buňky (u0 az u4), nebo -1. */
+  function stupenBunky(cil) {
+    var m = cil && cil.getAttribute ? /(?:^|\s)u([0-4])(?:\s|$)/.exec(cil.getAttribute('class') || '') : null;
+    return m ? Number(m[1]) : -1;
+  }
+
+  /** Souhra s legendou při mirim (bklit chart-legend-hover.tsx,
+      heatmap-legend.tsx): kus téhož indexu nebo stupně dostane .je,
+      legenda .nekdo a ostatní kusy klesnou (grafy.css). */
+  function zvyrazniLegendu(host, cil) {
+    var l = legendaHosta(host);
+    if (!l) return;
+    var kusy = l.querySelectorAll('.kus');
+    var idx = cil.getAttribute('data-index');
+    var stupen = stupenBunky(cil);
+    var nekdo = false;
+    for (var i = 0; i < kusy.length; i++) {
+      var k = kusy[i];
+      var je = (idx !== null && k.getAttribute('data-index') === idx) ||
+        (stupen >= 0 && (k.getAttribute('data-stupen') === String(stupen) ||
+          (!k.hasAttribute('data-stupen') && !k.hasAttribute('data-index') && i === stupen)));
+      k.classList.toggle('je', je);
+      if (je) nekdo = true;
+    }
+    l.classList.toggle('nekdo', nekdo);
+    host.__legendaZvyraznena = l;
+  }
+
+  function odznacLegendu(host) {
+    var l = (host && host.__legendaZvyraznena) || legendaHosta(host);
+    if (!l) return;
+    l.classList.remove('nekdo');
+    var kusy = l.querySelectorAll('.kus.je');
+    for (var i = 0; i < kusy.length; i++) kusy[i].classList.remove('je');
+    if (host) host.__legendaZvyraznena = null;
   }
 
   function odznac() {
-    if (mirim && mirim.cil) mirim.cil.classList.remove('mirim');
+    if (mirim && mirim.cil) {
+      mirim.cil.classList.remove('mirim');
+      var h = mirim.host;
+      if (h) {
+        h.classList.remove('mirim-nekdo');
+        // Stupeň, který zvýraznila legenda, a strana bubliny odcházejí
+        // s cílem; hostitel se nesmí vracet do stavu, který nikdo nezrušil.
+        //
+        // 2. září, opravář: přes classList, ne přes className. Hostitel
+        // kresby je od druhé vlny často <svg> (na Kase 2 z 16), a tam je
+        // className typu SVGAnimatedString, tedy jen ke čtení: zápis
+        // v nestriktním souboru TIŠE propadne. Naměřeno sondou nad
+        // sestavenou appkou: svg s class "kresba stupen-2" má po zápisu
+        // className = "kresba" pořád "kresba stupen-2", tedy stupeň
+        // z legendy na svg hostiteli nikdo nesmazal a zůstával na něm
+        // i po odjetí prstu. classList na SVG funguje v obou směrech.
+        for (var st = 0; st <= 4; st++) h.classList.remove('stupen-' + st);
+        h.classList.remove('mirim-nekdo');
+        vratPopisky(h);
+        odznacLegendu(h);
+        if (typeof h.__odznac === 'function') { try { h.__odznac(mirim.cil); } catch (e) { /* kresba bez háčku */ } }
+      }
+    }
     mirim = null;
     kdeBylCil = null;
+    stranaBubliny = 0;
   }
 
   function schovej() {
+    if (casovacSchovani) { clearTimeout(casovacSchovani); casovacSchovani = 0; }
     odznac();
     skryjKriz();
-    if (bublina) bublina.classList.remove('je');
+    skryjPilulku();
+    if (bublina) bublina.classList.remove('je', 'preklop');
+  }
+
+  /** Zavření se zpožděním 120 ms pro plošné kresby (bklit heatmap
+      hideDelay): prst přejíždějící mezi buňkami by jinak bublinu
+      zhasl a rozsvítil na každé mezeře. Kdo mezitím trefí novou
+      buňku, časovač zruší. */
+  function schovejPozdeji(host) {
+    if (!host || zpusob(host) !== 'plocha') { schovej(); return; }
+    if (casovacSchovani) return;
+    casovacSchovani = setTimeout(function () { casovacSchovani = 0; schovej(); }, 120);
+  }
+
+  /**
+   * VÝŠKA HLAVY SLOUPCE PRO UKAZATEL, 2. září, opravář dráhy kresby
+   * (návrh O5 od stavitele grafy).
+   *
+   * grafy.css má u .graf .bars .bar.mirim::before napsáno, že posun
+   * ukazatele počítá z vlastnosti --v a že ji zapisuje 05-graf.js
+   * v osad(). Nezapisoval ji nikdo: grep přes celý preview vrátil
+   * jediné setProperty('--v') a to je vlna v kokonut.js. Ukazatel
+   * proto u všech cizích pásů stál na základně, protože
+   * translateY(calc(minus 1 krát var(--v, 0%) ...)) počítal s nulou;
+   * naměřeno na GitHubu 402: sloupec s díly 24 % měl --v prázdné
+   * u všech dvanácti sloupců a ukazatel se nehnul o jediný bod
+   * (má vyjet o 0,24 krát 54 = 13,0 bodu).
+   *
+   * PROČ TADY A NE V osad(). Zkoušeno v 05-graf.js, změřeno, vráceno:
+   * osad() běží při stavbě pásu a pás appka staví dřív, než se do něj
+   * sázejí procenta (72-github.js volá osad na hotovou kostru a výšky
+   * píše až v cyklu za ní), takže první průchod čte prázdno; průchod
+   * ve snímku (requestAnimationFrame) pak sice čísla vidí, ale ten
+   * pás už na obrazovce není ten, který obchůzka měří, a naměřeno
+   * bylo pořád prázdné --v. Hover je jediný okamžik, kdy se hodnota
+   * doopravdy potřebuje a kdy je jistě aktuální: čte se z INLINE
+   * výšek dílů (moduly je píšou v procentech), takže se nevynutí
+   * přepočet rozvržení, a jen na tom jednom sloupci, na kterém stojí
+   * prst, ne na dvanácti.
+   */
+  function hlavaSloupce(cil) {
+    if (!cil || !cil.classList || !cil.classList.contains('bar')) return;
+    var dily = cil.querySelectorAll ? cil.querySelectorAll('i') : [];
+    var soucet = 0;
+    for (var i = 0; i < dily.length; i++) {
+      var v = dily[i].style ? dily[i].style.height : '';
+      // Co není procento, se přeskočí: pás v bodech by z parseFloat
+      // udělal procenta a ukazatel by odletěl mimo kresbu.
+      if (!v || v.charAt(v.length - 1) !== '%') continue;
+      var c = parseFloat(v);
+      if (isFinite(c) && c > 0) soucet += c;
+    }
+    if (!soucet) return;
+    /* BEZ JEDNOTKY, ne v procentech. Pravidlo v grafy.css počítá
+       calc(minus 1 krát var(--v) krát 0,01 krát (pás minus základna)),
+       a procento krát pixel není platný součin: naměřeno s "75.0%"
+       computed transform "matrix(1, 0, 0, 1, 0, 0)", tedy posun nula
+       bodů, protože celá deklarace vyšla neplatná. S holým číslem
+       vyjde minus 36 bodů na pásu 48 (75 procent ze 48). Táž oprava
+       je proto i u záložní hodnoty v grafy.css: var(--v, 0), ne 0%. */
+    var z = Math.max(0, Math.min(100, soucet)).toFixed(1);
+    if (cil.style.getPropertyValue('--v') !== z) cil.style.setProperty('--v', z);
   }
 
   function ukazBublinu(host, cil, text, x, y) {
     uzel();
+    if (casovacSchovani) { clearTimeout(casovacSchovani); casovacSchovani = 0; }
     if (!mirim || mirim.cil !== cil) {
       odznac();
       cil.classList.add('mirim');
+      // Ukazatel na hlavě sloupce potřebuje výšku, viz hlavaSloupce.
+      hlavaSloupce(cil);
+      // Ztlumení sousedů je třída na hostiteli, ne styl na každém
+      // sousedovi: jedna změna DOM, zbytek udělá CSS. Stupeň buňky
+      // hustoty jde na hostitele taky (souhra s legendou oběma směry).
+      host.classList.add('mirim-nekdo');
+      var st = stupenBunky(cil);
+      if (st >= 0) host.classList.add('stupen-' + st);
       mirim = { host: host, cil: cil };
       var r0 = cil.getBoundingClientRect();
       kdeBylCil = { top: r0.top, left: r0.left };
-      napln(text);
+      napln(text, cil.getAttribute('data-tecky'), cil.getAttribute('data-znacky'));
+      zvyrazniLegendu(host, cil);
+      if (typeof host.__mirim === 'function') { try { host.__mirim(cil); } catch (e) { /* kresba bez háčku */ } }
     }
     var znovu = !bublina.classList.contains('je');
     umisti(x, y);
@@ -376,6 +832,12 @@ window.Etalon = window.Etalon || {};
       se hledá ve dvou rozměrech. Prstenec se netrefuje počítáním, ale
       přímo: díl je tlustý oblouk a prst na něm buď leží, nebo ne. */
   function zpusob(host) {
+    // Kresby z kresby.js si způsob nesou v data-kresba; kdo ho nemá,
+    // je stará kresba odsud nebo cizí pás a jede po třídách.
+    var druh = host.getAttribute ? host.getAttribute('data-kresba') : '';
+    if (druh === 'slunce' || druh === 'prstence') return 'kruhy';
+    if (druh === 'rozptyl' || druh === 'pavucina') return 'bod';
+    if (druh === 'tok') return 'tah';
     if (host.classList.contains('prstenec')) return 'kruh';
     if (host.classList.contains('mrizka') || host.classList.contains('hustota')) return 'plocha';
     return 'osa';
@@ -384,12 +846,93 @@ window.Etalon = window.Etalon || {};
   function cile(host) {
     if (!host) return [];
     if (host.classList.contains('mrizka') || host.classList.contains('hustota')) {
-      return [].slice.call(host.querySelectorAll('rect'));
+      return [].slice.call(host.querySelectorAll('rect:not(.oddelovac)'));
     }
     if (host.classList.contains('kresba')) {
       return [].slice.call(host.querySelectorAll('.cil'));
     }
     return [].slice.call(host.children);
+  }
+
+  /** Střed kresby v okně a poloměr, ve kterém se měří (kruhové
+      kresby jsou čtvercové, tak stačí půl šířky). */
+  function stredHosta(host) {
+    var r = host.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2,
+      meritko: (host.viewBox && host.viewBox.baseVal && host.viewBox.baseVal.width > 0)
+        ? r.width / host.viewBox.baseVal.width : 1 };
+  }
+
+  /**
+   * Díl podle POLOMĚRU I ÚHLU (slunce, prstence z kresby.js). Díl si
+   * nese data-r0 a data-r1 (poloměry v jednotce viewBoxu) a data-od,
+   * data-do (zlomek obvodu od dvanácti hodin). Prst se hledá zvenku
+   * dovnitř: vnější prstenec je užší cíl, a když prst leží v mezeře
+   * mezi dvěma, bere se ten, ke kterému má blíž (rezerva 4 body).
+   */
+  function najdiVPrstencich(host, x, y) {
+    var s = stredHosta(host);
+    var dx = x - s.x, dy = y - s.y;
+    var vzd = Math.sqrt(dx * dx + dy * dy) / s.meritko;
+    var f = ((Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
+    var vse = cile(host), nej = null, nejD = Infinity;
+    for (var i = 0; i < vse.length; i++) {
+      var c = vse[i];
+      var od = parseFloat(c.getAttribute('data-od')), doo = parseFloat(c.getAttribute('data-do'));
+      var r0 = parseFloat(c.getAttribute('data-r0')), r1 = parseFloat(c.getAttribute('data-r1'));
+      if (!isFinite(od) || !isFinite(doo) || !isFinite(r0) || !isFinite(r1)) continue;
+      // Díl přes celý kruh (kořen slunce po vrtání) má od 0 a do 1.
+      var vUhlu = (doo - od >= 0.999) || (f >= od && f < doo);
+      if (!vUhlu) continue;
+      var d = vzd < r0 ? r0 - vzd : (vzd > r1 ? vzd - r1 : 0);
+      if (d < nejD) { nejD = d; nej = c; }
+    }
+    return nejD <= 4 ? nej : null;
+  }
+
+  /** Nejbližší bod v poloměru POLOMER_BODU (rozptyl, pavučina). Bod si
+      nese data-cx a data-cy v jednotce viewBoxu. */
+  function najdiNejblizsi(host, x, y) {
+    var s = stredHosta(host);
+    var hr = host.getBoundingClientRect();
+    var vse = cile(host), nej = null, nejD = Infinity;
+    for (var i = 0; i < vse.length; i++) {
+      var cx = parseFloat(vse[i].getAttribute('data-cx')), cy = parseFloat(vse[i].getAttribute('data-cy'));
+      if (!isFinite(cx) || !isFinite(cy)) continue;
+      var dx = hr.left + cx * s.meritko - x, dy = hr.top + cy * s.meritko - y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < nejD) { nejD = d; nej = vse[i]; }
+    }
+    return nejD <= POLOMER_BODU ? nej : null;
+  }
+
+  /** Stuha nebo uzel toku. Stuha je cesta s tahem, takže se ptá
+      prohlížeče isPointInStroke v souřadnicích SVG; uzel je obdélník
+      a stačí rámeček. Uzly první: stuha pod uzlem patří uzlu. */
+  function najdiVTahu(host, x, y) {
+    var vse = cile(host);
+    var pt = null;
+    try {
+      pt = host.createSVGPoint();
+      pt.x = x; pt.y = y;
+      var m = host.getScreenCTM();
+      if (m) pt = pt.matrixTransform(m.inverse());
+    } catch (e) { pt = null; }
+    for (var i = 0; i < vse.length; i++) {
+      var c = vse[i];
+      if (c.tagName && c.tagName.toLowerCase() === 'rect') {
+        var r = c.getBoundingClientRect();
+        if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top && y <= r.bottom) return c;
+      }
+    }
+    if (!pt) return null;
+    for (var j = 0; j < vse.length; j++) {
+      var p = vse[j];
+      if (typeof p.isPointInStroke === 'function') {
+        try { if (p.isPointInStroke(pt)) return p; } catch (e) { /* cesta bez tahu */ }
+      }
+    }
+    return null;
   }
 
   /**
@@ -422,6 +965,9 @@ window.Etalon = window.Etalon || {};
   function najdi(host, x, y) {
     var z = zpusob(host);
     if (z === 'kruh') return najdiVKruhu(host, x, y);
+    if (z === 'kruhy') return najdiVPrstencich(host, x, y);
+    if (z === 'bod') return najdiNejblizsi(host, x, y);
+    if (z === 'tah') return najdiVTahu(host, x, y);
     var vse = cile(host);
     var nej = null, nejD = Infinity;
     for (var i = 0; i < vse.length; i++) {
@@ -504,11 +1050,98 @@ window.Etalon = window.Etalon || {};
     var host = (zajato && zajato.isConnected) ? zajato : hostUdalosti(e);
     if (!host || !host.isConnected) { schovej(); return; }
     var cil = najdi(host, e.clientX, e.clientY);
-    if (!cil) { schovej(); return; }
+    if (!cil) { schovejPozdeji(host); return; }
     var text = textCile(host, cil);
-    if (!text) { schovej(); return; }
+    if (!text) { schovejPozdeji(host); return; }
     ukazBublinu(host, cil, text, e.clientX, e.clientY);
   }
+
+  /**
+   * Zvýraznění z legendy (bklit chart-legend-hover.tsx, oběma směry).
+   * Kus legendy nese data-index (díl, řada) nebo data-stupen (hustota);
+   * kresba se najde přes __kresba legendy nebo přes sourozence. Myš
+   * zvýrazňuje, dokud stojí na kusu; dotyk klepnutím na 1,5 s. Bublina
+   * se nekreslí: hodnota stojí v kusu legendy, na který se právě sahá.
+   */
+  function zvyrazni(kresba, index, stupen) {
+    if (!kresba || !kresba.isConnected) return;
+    schovej();
+    var vse = cile(kresba), cil = null;
+    for (var i = 0; i < vse.length; i++) {
+      var c = vse[i];
+      if (index !== null && index !== undefined && c.getAttribute('data-index') === String(index)) { cil = c; break; }
+    }
+    kresba.classList.add('mirim-nekdo');
+    if (stupen !== null && stupen !== undefined && stupen !== '') {
+      kresba.classList.add('stupen-' + stupen);
+      mirim = { host: kresba, cil: kresba };
+      return;
+    }
+    if (!cil) { kresba.classList.remove('mirim-nekdo'); return; }
+    cil.classList.add('mirim');
+    mirim = { host: kresba, cil: cil };
+    if (typeof kresba.__mirim === 'function') { try { kresba.__mirim(cil); } catch (e) { /* bez háčku */ } }
+  }
+
+  function kresbaLegendy(kus) {
+    var l = kus.closest('.graf-legenda, .legenda');
+    if (!l) return null;
+    if (l.__kresba && l.__kresba.isConnected) return l.__kresba;
+    var obal = l.parentElement;
+    for (var k = 0; k < 2 && obal; k++, obal = obal.parentElement) {
+      var h = obal.querySelector('.kresba, .mrizka.pevna:not(.legenda .mrizka)');
+      if (h && !l.contains(h)) return h;
+    }
+    return null;
+  }
+
+  var casovacLegendy = 0;
+  document.addEventListener('pointerover', function (e) {
+    var kus = e.target && e.target.closest ? e.target.closest('.graf-legenda .kus, .legenda .kus') : null;
+    if (!kus || e.pointerType !== 'mouse') return;
+    var kresba = kresbaLegendy(kus);
+    if (!kresba) return;
+    var idx = kus.getAttribute('data-index');
+    var st = kus.getAttribute('data-stupen');
+    if (idx === null && st === null) {
+      // Legenda mřížky GitHubu má pět kusů bez atributů: pořadí je stupeň.
+      st = String([].indexOf.call(kus.parentNode.querySelectorAll('.kus'), kus));
+    }
+    zvyrazni(kresba, idx, st);
+    kus.classList.add('je');
+    kus.closest('.graf-legenda, .legenda').classList.add('nekdo');
+  }, true);
+  document.addEventListener('pointerout', function (e) {
+    var kus = e.target && e.target.closest ? e.target.closest('.graf-legenda .kus, .legenda .kus') : null;
+    if (!kus || e.pointerType !== 'mouse') return;
+    if (e.relatedTarget && kus.contains(e.relatedTarget)) return;
+    kus.classList.remove('je');
+    var l = kus.closest('.graf-legenda, .legenda');
+    if (l) l.classList.remove('nekdo');
+    if (mirim && mirim.host === kresbaLegendy(kus)) schovej();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var kus = e.target && e.target.closest ? e.target.closest('.graf-legenda .kus, .legenda .kus') : null;
+    if (!kus) return;
+    var kresba = kresbaLegendy(kus);
+    if (!kresba) return;
+    var idx = kus.getAttribute('data-index');
+    var st = kus.getAttribute('data-stupen');
+    if (idx === null && st === null) st = String([].indexOf.call(kus.parentNode.querySelectorAll('.kus'), kus));
+    zvyrazni(kresba, idx, st);
+    var l = kus.closest('.graf-legenda, .legenda');
+    var vsechny = l.querySelectorAll('.kus.je');
+    for (var i = 0; i < vsechny.length; i++) vsechny[i].classList.remove('je');
+    kus.classList.add('je');
+    l.classList.add('nekdo');
+    if (casovacLegendy) clearTimeout(casovacLegendy);
+    casovacLegendy = setTimeout(function () {
+      casovacLegendy = 0;
+      kus.classList.remove('je');
+      l.classList.remove('nekdo');
+      schovej();
+    }, 1500);
+  });
 
   /** Pohyb se zpracuje nejvýš jednou za snímek. Recharts throttluje
       mousemove, touchmove i pointermove úplně stejně
@@ -550,6 +1183,106 @@ window.Etalon = window.Etalon || {};
     var host = hostUdalosti(e);
     if (!host || !mirim || mirim.host !== host) schovej();
   }
+
+  /* ============================================================
+     KLÁVESNICE V KRESBĚ, 2. září, opravář dráhy kresby (nález N9).
+
+     NAMĚŘENO PŘED: zaostřitelných cílů 0 z 373 na Domovské, 0 z 375
+     na GitHubu, 0 ze 14 na Výhledu, 0 z 8 na Zakázkách; kusů legendy
+     8 na Zakázkách, 4 na Výhledu, 2 na GitHubu a Boardu, a ani jeden
+     z nich se nedal chytit Tabem, přestože klik na kus zvýrazňuje díl
+     a klik na bod rozptylu otevírá klienta. Myš uměla všechno,
+     klávesnice nic.
+
+     JEDEN CÍL TABU NA CELOU KRESBU, ne 373. Putovní tabindex (WAI
+     ARIA Authoring Practices, vzor grid a toolbar) je tu jediná
+     možnost, která nezaplaví Tab: kresba je jeden ovladač a šipky
+     v ní posouvají ukazovátko, přesně jako to už v appce dělají
+     q-tabs a q-segmenty. Home a End skáčou na kraje, Escape bublinu
+     zavře a nechá zaostření stát; odchod zaostření ji zavře taky,
+     protože bublina bez svého cíle lže.
+
+     ŠIPKA NAHORU A DOLŮ DĚLÁ TOTÉŽ CO DOLEVA A DOPRAVA. Kresby appky
+     jsou řady, ne matice (i mřížka roku je jedna posloupnost dnů),
+     takže druhá osa by musela hádat, co je "nad" buňkou; jeden pohyb
+     po řadě je poctivější než dvě cesty, z nichž jedna hádá.
+
+     Jiskra uvnitř okna tabindex NEDOSTÁVÁ: je to mapa pod kartáčem,
+     ovladač jsou dva úchyty (q-okno-uchyt, tlačítka se šipkami)
+     a dvě zaostření na jednom prvku by z Tabu udělala smyčku.
+     ============================================================ */
+  function ukazKlavesou(host, cil) {
+    var text = textCile(host, cil);
+    if (!text) return;
+    var r = cil.getBoundingClientRect();
+    // Cíl osy je průhledný obdélník přes celou výšku sloupce, takže
+    // jeho střed leží u paty grafu a bublina by odtud zakryla kresbu;
+    // u osy se proto míří na horní hranu, u ostatních na střed.
+    var y = (zpusob(host) === 'osa') ? r.top + 4 : r.top + r.height / 2;
+    ukazBublinu(host, cil, text, r.left + r.width / 2, y);
+  }
+
+  /* ZACHYTÁVÁNÍ, NE PROBUBLÁVÁNÍ, a se zastavením cesty.
+
+     app.js má na dokumentu vlastní obsluhu šipek: ArrowRight a
+     ArrowLeft přepínají OBRAZOVKU (app.js, skoc(1) a skoc(minus 1)).
+     Naměřeno se zapnutou kresbou a probubláváním: po zaostření
+     trychtýře Zakázek a jednom stisku šipky doprava se bublina sice
+     naplnila textem "Inquiry 4 jobs 100%", ale hned zhasla, protože
+     appka odskočila na další obrazovku a zaostření skončilo na
+     tlačítku q-polozka; z osmi cílů trychtýře se nedal přečíst ani
+     jeden. Zachytávání dá kresbě klávesu dřív a stopPropagation
+     zastaví cestu k app.js: zaostřená kresba je složený ovladač
+     a šipky v něm patří jemu, přesně jako je má q-segment
+     (soucastky.js, putovní zaostření) nebo tabulka. Mimo kresbu se
+     řízení vrací hned na začátku, takže appka o svoje šipky přišla
+     jen tam, kde na ně kreslí odpověď. */
+  document.addEventListener('keydown', function (e) {
+    var kus = e.target && e.target.closest
+      ? e.target.closest('.graf-legenda .kus, .legenda .kus') : null;
+    if (kus) {
+      // Enter a mezerník jdou TOUTÉŽ cestou jako klik: obsluha kliku
+      // výš zvýrazní díl, rozsvítí kus a po 1,5 s zase zhasne. Druhá
+      // kopie té cesty by se s první rozešla hned, jak by se jedna
+      // opravila.
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        e.stopPropagation();
+        kus.click();
+      }
+      return;
+    }
+    var host = e.target;
+    if (!host || !host.matches || !host.matches(HOSTITELE)) return;
+    if (e.key === 'Escape') {
+      // Escape zavírá jen OTEVŘENOU bublinu. Bez ní patří appce
+      // (app.js: zavřít plachtu, jinak zpět) a kresba jí ho nebere.
+      if (!mirim) return;
+      e.stopPropagation();
+      schovej();
+      return;
+    }
+    var vse = cile(host);
+    if (!vse.length) return;
+    var i = (mirim && mirim.host === host) ? vse.indexOf(mirim.cil) : -1;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown') i = (i < 0) ? 0 : Math.min(vse.length - 1, i + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') i = (i < 0) ? vse.length - 1 : Math.max(0, i - 1);
+    else if (k === 'Home') i = 0;
+    else if (k === 'End') i = vse.length - 1;
+    else return;
+    // Až tady: šipka nad kresbou už nesmí rolovat plochu ani přepínat
+    // obrazovku, protože posouvá ukazovátko po kresbě. Nad čímkoli
+    // jiným se sem řízení nedostane.
+    e.preventDefault();
+    e.stopPropagation();
+    ukazKlavesou(host, vse[i]);
+  }, true);
+  /* Zaostření odešlo, bublina odchází s ním. Zachytává se, protože
+     focusout z SVG neprobublává v každém prohlížeči stejně. */
+  document.addEventListener('focusout', function (e) {
+    if (mirim && e.target === mirim.host) schovej();
+  }, true);
 
   document.addEventListener('pointerdown', naStisk, true);
   document.addEventListener('pointermove', naPohyb, { passive: true });
@@ -1007,19 +1740,23 @@ window.Etalon = window.Etalon || {};
       }).join(' ');
   }
 
-  /** Délka cesty do vlastnosti --delka. Čára se kreslí zleva doprava
-      přes stroke-dashoffset a k tomu se musí vědět, jak je dlouhá;
-      spočítat to umí jedině prohlížeč a jedině nad cestou, která už
-      v dokumentu je. Recharts počítá totéž (useAnimatedLineLength jede
-      z totalLength). Když se to nepovede, --delka zůstane nenastavená
-      a CSS spadne na none, tedy čára stojí celá hned. */
-  function delkyCest(svg) {
-    var cesty = svg.querySelectorAll('path.cara');
+  /**
+   * JEDNOTKOVÁ DRÁHA místo změřené (Motion 12.23: pathLength 0 az 1;
+   * bklit chart-reveal-clip.tsx dělá totéž clipem).
+   *
+   * Do 2. září se tady volalo getTotalLength nad každou cestou, tedy
+   * synchronní měření nad připojeným SVG (Forecast 2 cesty, Report 1,
+   * celkem 3 na obrazovku), a výsledek se psal do vlastnosti --delka,
+   * o které muselo vědět i CSS. Atribut pathLength="1" říká
+   * prohlížeči, že cesta MĚŘÍ jedna, a dasharray i dashoffset se pak
+   * počítají v té jednotce: dráha 1, posun 1 na 0. Žádné měření,
+   * žádná proměnná, táž rovnice pro každou cestu v appce (háček .chk
+   * a ikona slotu lišty jedou stejně, pohyb.css oddíl pathLength).
+   */
+  function jednotkoveCesty(svg) {
+    var cesty = svg.querySelectorAll('path');
     for (var i = 0; i < cesty.length; i++) {
-      try {
-        var d = cesty[i].getTotalLength();
-        if (d > 0) cesty[i].style.setProperty('--delka', Math.ceil(d));
-      } catch (chyba) { /* prohlížeč bez getTotalLength */ }
+      if (!cesty[i].hasAttribute('pathLength')) cesty[i].setAttribute('pathLength', '1');
     }
   }
 
@@ -1107,6 +1844,291 @@ window.Etalon = window.Etalon || {};
     text.setAttribute('y', des(Math.min(y + dolu, vyskaDat - (dno - y))));
   }
 
+  // ------------------------------------------------------------
+  // POMOCNÍCI KRESBY, vlna 15 (bklit @bklitui/ui 0.0.0)
+  //
+  // Všechny stojí mimo cara(), protože je volá i plocha() a protože
+  // funkce o dvou stech řádcích, ve které se míchá deset receptů,
+  // se nedá číst. Každý nese jméno souboru, ze kterého recept je.
+  // ------------------------------------------------------------
+
+  /** Kopie voleb s jinými popisky. Volby se NEPŘEPISUJÍ na místě:
+      volající je drží v modulu a překreslení by mu je uřízlo natrvalo
+      (na Cash roku by druhé otevření okna vybíralo z už oříznutého
+      pole a měsíce by mizely po dávkách). */
+  function zkopirujVolby(o, popisky) {
+    var kopie = {};
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) kopie[k] = o[k];
+    kopie.popisky = popisky;
+    return kopie;
+  }
+
+  /** Lomená cesta z bodů, které už mají x a y v bodech kresby. */
+  function cestaLomena2(body) {
+    return body.map(function (b, i) {
+      return (i ? 'L' : 'M') + des(b.x) + ' ' + des(b.y);
+    }).join(' ');
+  }
+
+  /**
+   * Úseky nad nulou a pod ní (bklit profit-loss-segments.ts,
+   * interpolateZeroCrossing). Mezi dvěma body s různým znaménkem se
+   * vloží průsečík v poměru t = a / (a - b), takže oba úseky končí
+   * PŘESNĚ na nule a mezi nimi není schod. Kdyby se dělilo bez
+   * průsečíku, měl by kladný úsek konec o půl kroku vedle a čára by
+   * v nule uskočila.
+   */
+  function usekyBilance(body, yNuly) {
+    var useky = [], kus = null, znam = null;
+    function zavri() { if (kus && kus.body.length > 1) useky.push(kus); kus = null; }
+    for (var i = 0; i < body.length; i++) {
+      var b = body[i];
+      if (b.y === null || b.hodnota === null || b.hodnota === undefined) { zavri(); znam = null; continue; }
+      var zaporny = b.hodnota < 0;
+      if (kus && zaporny !== znam) {
+        var pred = body[i - 1];
+        var a = pred.hodnota, c = b.hodnota;
+        var t = (a - c) ? a / (a - c) : 0.5;
+        var prusecik = { x: pred.x + (b.x - pred.x) * t, y: yNuly };
+        kus.body.push(prusecik);
+        useky.push(kus);
+        kus = { zaporny: zaporny, body: [prusecik] };
+      } else if (!kus) {
+        kus = { zaporny: zaporny, body: [] };
+      }
+      kus.body.push({ x: b.x, y: b.y });
+      znam = zaporny;
+    }
+    zavri();
+    return useky;
+  }
+
+  /** Vzor šraf 6 na 6 bodů (bklit pattern-preset.tsx, visx-pattern).
+      Jeden vzor na dokument stačí: dlaždice je userSpaceOnUse, takže
+      se nemění podle toho, kdo ji použije. */
+  var srafyIdCache = '';
+  function srafyId(defs) {
+    if (srafyIdCache && document.getElementById(srafyIdCache)) return srafyIdCache;
+    srafyIdCache = noveId('srafy');
+    var pat = tvor('pattern');
+    atr(pat, { id: srafyIdCache, patternUnits: 'userSpaceOnUse', width: 6, height: 6 });
+    var l = tvor('line', 'srafa');
+    atr(l, { x1: 0, y1: 0, x2: 6, y2: 6 });
+    pat.appendChild(l);
+    defs.appendChild(pat);
+    return srafyIdCache;
+  }
+
+  /**
+   * RASTR pod kresbou (bklit background.tsx, pattern-preset.tsx):
+   * tečky nebo šrafy místo vodicích linek. Vylučují se schválně: dvě
+   * stupnice pod sebou (linky i vzor) jsou tapeta, ne měřidlo, a vkus
+   * M4 chce materiál, ne dekoraci.
+   */
+  function vzorRastru(defs, druh, x0, sirka, vyska) {
+    var id = noveId('rastr');
+    var pat = tvor('pattern');
+    atr(pat, { id: id, patternUnits: 'userSpaceOnUse', width: 8, height: 8 });
+    if (druh === 'srafy') {
+      var l = tvor('line', 'rastr-srafa');
+      atr(l, { x1: 0, y1: 8, x2: 8, y2: 0 });
+      pat.appendChild(l);
+    } else {
+      var c = tvor('circle', 'rastr-tecka');
+      atr(c, { cx: 4, cy: 4, r: 0.8 });
+      pat.appendChild(c);
+    }
+    defs.appendChild(pat);
+    var rect = tvor('rect', 'rastr');
+    atr(rect, { x: des(x0), y: 0, width: des(sirka - x0), height: des(vyska), fill: 'url(#' + id + ')' });
+    return rect;
+  }
+
+  /**
+   * PÁSMA (bklit reference-area.tsx, reference-area-geometry.ts):
+   * vodorovný pás mezi dvěma hodnotami, nebo svislý mezi dvěma
+   * indexy. Šrafy, čárkované hrany, svorky dovnitř a popisek uvnitř
+   * pásu akcentem. Vrstva NAD mřížkou a POD daty: pásmo je stupnice.
+   *
+   * @param pasma [{ od, do, vzor, hrany, svorky, popisek, osa }]
+   */
+  function kresliPasma(defs, pasma, x0, sirka, vyska, yHodnoty, krokX) {
+    var g = tvor('g', 'pasma');
+    pasma.forEach(function (p) {
+      if (!p) return;
+      var svisle = (p.osa === 'x');
+      var x, y, w, h;
+      if (svisle) {
+        x = x0 + Math.min(p.od, p.do) * krokX;
+        w = Math.max(2, Math.abs(p.do - p.od) * krokX);
+        y = 0; h = vyska;
+      } else {
+        var y1 = yHodnoty(Math.max(p.od, p.do));
+        var y2 = yHodnoty(Math.min(p.od, p.do));
+        x = x0; w = sirka - x0; y = y1; h = Math.max(1, y2 - y1);
+      }
+      var rect = tvor('rect', 'pasmo' + (p.vzor === 'srafy' ? ' srafy' : ''));
+      atr(rect, { x: des(x), y: des(y), width: des(w), height: des(h) });
+      if (p.vzor === 'srafy') rect.setAttribute('fill', 'url(#' + srafyId(defs) + ')');
+      g.appendChild(rect);
+      if (p.hrany !== false) {
+        [y, y + h].forEach(function (yy, i) {
+          if (svisle) return;
+          var l = tvor('line', 'pasmo-hrana');
+          atr(l, { x1: des(x), y1: des(yy), x2: des(x + w), y2: des(yy) });
+          g.appendChild(l);
+          if (i > 1) return;
+        });
+      }
+      // Svorky dovnitř na středu šířky (bklit clamps): šest bodů,
+      // jedna nahoře a jedna dole, aby se pás poznal i tam, kde ho
+      // překrývají data.
+      if (p.svorky && !svisle) {
+        var sx = x + w / 2;
+        [[y, 1], [y + h, -1]].forEach(function (par) {
+          var sv = tvor('path', 'pasmo-svorka');
+          atr(sv, {
+            d: 'M' + des(sx - 3) + ' ' + des(par[0]) +
+              ' L' + des(sx + 3) + ' ' + des(par[0]) +
+              ' L' + des(sx) + ' ' + des(par[0] + 6 * par[1]) + ' Z'
+          });
+          g.appendChild(sv);
+        });
+      }
+      if (p.popisek) {
+        var t = tvor('text', 'pasmo-popisek');
+        atr(t, { x: des(x + 4), y: des(y + Math.min(h - 2, 9)) });
+        t.textContent = p.popisek;
+        g.appendChild(t);
+      }
+    });
+    return g;
+  }
+
+  /**
+   * PROJEKCE (bklit projection-line.tsx, projection-utils.ts).
+   *
+   * Tři režimy, všechny z jedněch dat a bez hádání:
+   *   sklon    spád posledního úseku (lastSegment)
+   *   regrese  nejmenší čtverce přes celou řadu (linearRegression)
+   *   cil      rovnou k zadané hodnotě na obzoru
+   *
+   * Kreslí se čárkovaně 6 4, na konci tečka obzoru a na předání dutý
+   * prstenec: čárkování a prstenec spolu říkají "odsud dál to není
+   * měření". Bez nich by graf tvrdil, že budoucnost už proběhla.
+   */
+  function kresliProjekci(rady, tela, volby, obzor, krokX, yHodnoty, strop, dno) {
+    var g = tvor('g', 'projekce-vrstva');
+    var rezim = (volby && volby.rezim) || 'sklon';
+    rady.forEach(function (rada, k) {
+      if (rada.projekce === false) return;
+      var body = tela[k].filter(function (b) { return b.y !== null && b.hodnota !== null; });
+      if (body.length < 2) return;
+      var hodnoty = body.map(function (b) { return b.hodnota; });
+      var n = hodnoty.length;
+      var sklon;
+      if (rezim === 'regrese') {
+        // Nejmenší čtverce: sklon = (n*Sxy - Sx*Sy) / (n*Sxx - Sx*Sx).
+        var Sx = 0, Sy = 0, Sxy = 0, Sxx = 0;
+        hodnoty.forEach(function (v, i) { Sx += i; Sy += v; Sxy += i * v; Sxx += i * i; });
+        var jm = n * Sxx - Sx * Sx;
+        sklon = jm ? (n * Sxy - Sx * Sy) / jm : 0;
+      } else if (rezim === 'cil' && typeof volby.cil === 'number') {
+        sklon = (volby.cil - hodnoty[n - 1]) / obzor;
+      } else {
+        sklon = hodnoty[n - 1] - hodnoty[n - 2];
+      }
+      var kotva = body[body.length - 1];
+      var cesta = [{ x: kotva.x, y: kotva.y }];
+      for (var i = 1; i <= obzor; i++) {
+        cesta.push({ x: kotva.x + i * krokX, y: yHodnoty(hodnoty[n - 1] + sklon * i) });
+      }
+      var p = tvor('path', 'projekce r' + k + (rada.vazena ? ' vazena' : ''));
+      atr(p, { d: cestaLomena2(cesta) });
+      g.appendChild(p);
+      var kruh = tvor('circle', 'predani');
+      atr(kruh, { cx: des(kotva.x), cy: des(kotva.y), r: 5 });
+      g.appendChild(kruh);
+      var konec = cesta[cesta.length - 1];
+      var tecka = tvor('circle', 'obzor');
+      atr(tecka, { cx: des(konec.x), cy: des(konec.y), r: 4.25 });
+      g.appendChild(tecka);
+    });
+    return g;
+  }
+
+  /** Značky podle indexu do řetězce pro bublinu ("nadpis\tpopis|..."),
+      nejvýš dvě na den (bklit tooltip: víc se do panelu nevejde). */
+  function znackyNaIndexy(znacky, popisky) {
+    var mapa = {};
+    if (!Array.isArray(znacky)) return mapa;
+    znacky.forEach(function (z) {
+      var i = (typeof z.index === 'number') ? z.index : popisky.indexOf(z.datum);
+      if (i < 0) return;
+      var kus = (z.nadpis || '') + '\t' + (z.popis || '');
+      mapa[i] = mapa[i] ? (mapa[i].split('|').length < 2 ? mapa[i] + '|' + kus : mapa[i]) : kus;
+    });
+    return mapa;
+  }
+
+  /**
+   * VRSTVA ZNAČEK UDÁLOSTÍ (bklit chart-markers.tsx, marker-group.tsx,
+   * FAN_RADIUS 50, FAN_ANGLE 160).
+   *
+   * Kroužek 28 bodů na datu s dotykovým cílem 44 (vkus H2), svislá
+   * čárkovaná linka k ose, a víc značek téhož dne ve shluku s odznakem
+   * počtu, který se při ťuknutí rozloží do vějíře. Leží v HTML nad
+   * svg, ne v něm: dotykový cíl 44 bodů se v svg nedělá a rozměr
+   * kresby se tím nemění (shoda.js).
+   */
+  function vrstvaZnacek(znacky, popisky, body, vyskaDat) {
+    var vrstva = document.createElement('div');
+    vrstva.className = 'znacky';
+    var podleIndexu = {};
+    znacky.forEach(function (z) {
+      var i = (typeof z.index === 'number') ? z.index : popisky.indexOf(z.datum);
+      if (i < 0 || !body[i]) return;
+      (podleIndexu[i] = podleIndexu[i] || []).push(z);
+    });
+    Object.keys(podleIndexu).forEach(function (klic) {
+      var i = Number(klic);
+      var skupina = podleIndexu[klic];
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'znacka' + (skupina.length > 1 ? ' shluk' : '');
+      el.style.left = des(body[i].x - 14) + 'px';
+      // Kroužek sedí NAD osou, ne na ní: v základně (20 bodů) leží
+      // popisky měsíců a značka na jejich řádku je zakryla (změřeno
+      // na vzorníku 2. září: kroužek F ležel přes popisek MAR).
+      el.style.top = des(Math.max(0, vyskaDat - 30)) + 'px';
+      el.setAttribute('aria-label', skupina[0].nadpis || 'Event');
+      var ikona = document.createElement('i');
+      ikona.className = 'znacka-ikona';
+      ikona.textContent = skupina[0].ikona || (skupina[0].nadpis || 'E').slice(0, 1);
+      el.appendChild(ikona);
+      if (skupina.length > 1) {
+        var odznak = document.createElement('i');
+        odznak.className = 'znacka-odznak';
+        odznak.textContent = String(skupina.length);
+        el.appendChild(odznak);
+      }
+      if (skupina[0].kam) {
+        el.setAttribute('data-go', skupina[0].kam);
+        if (skupina[0].id) el.setAttribute('data-id', String(skupina[0].id));
+      }
+      // Zpoždění 40 ms na značku se stropem 200: pět značek dojede
+      // za 200 + 270 ms pružiny karty, tedy pod 0,45 s.
+      el.style.animationDelay = Math.min(200, Object.keys(podleIndexu).indexOf(klic) * 40) + 'ms';
+      var linka = document.createElement('i');
+      linka.className = 'znacka-linka';
+      linka.style.left = des(body[i].x) + 'px';
+      linka.style.height = des(vyskaDat) + 'px';
+      vrstva.appendChild(linka);
+      vrstva.appendChild(el);
+    });
+    return vrstva;
+  }
+
   /**
    * ČÁRA A PLOCHA
    *
@@ -1124,6 +2146,36 @@ window.Etalon = window.Etalon || {};
    *   popis:   věta pro odečítač
    *   prazdno: věta pro prázdný stav
    *   legenda: false vypne legendu i u dvou řad
+   *
+   *   VLNA 15, VOLBY Z BKLIT (@bklitui/ui 0.0.0). Všechno jsou VOLBY,
+   *   takže dnešní volání kreslí dnešní graf beze změny:
+   *
+   *   rady[].konec    dutý prstenec na posledním bodě, tedy značka
+   *                   "odsud dál se neměřilo" (line-series-terminal
+   *                   -marker.tsx)
+   *   rady[].bilance  řada smí pod nulu: úseky se dělí v průsečíku,
+   *                   záporný je --pozor čárkovaně 4 3, nula je
+   *                   zvýrazněná linka (profit-loss-line.tsx)
+   *   rady[].vzor     'srafy' vyplní plochu šrafami místo přechodu,
+   *                   tedy odhad místo měření (PatternArea)
+   *   rady[].osa      'prava' dá řadě vlastní stupnici vpravo, pro
+   *                   druhou jednotku v téže kresbě (y-axis.tsx)
+   *   o.osaY          svislá osa vlevo, 28 bodů DOVNITŘ šířky, devět
+   *                   bodů a zkrácené číslo (12k, 1.2M)
+   *   o.projekce      { rezim: 'sklon' | 'regrese' | 'cil', obzor: 6,
+   *                   cil } čárkované pokračování za data; obzor
+   *                   rozšiřuje kresbu v bodech a ta roluje
+   *   o.pasma         [{ od, do, vzor, hrany, svorky, popisek, osa }]
+   *                   pás mezi hodnotami nebo indexy (reference-area)
+   *   o.rastr         'tecky' | 'srafy' místo vodicích linek
+   *   o.znacky        [{ datum | index, ikona, nadpis, popis, kam, id }]
+   *                   události na ose jako HTML vrstva nad kresbou
+   *   o.maska         vyblednutí levého a pravého kraje (fade-edges)
+   *   o.tween         změna dat cestu PŘETVOŘÍ za 375 ms místo nového
+   *                   příchodu (use-animated-y-domains.ts)
+   *   o.okno          [od, do] ukáže jen ten úsek řady (kartáč
+   *                   K2.okno); s projekcí se nesnáší
+   *   o.tvarLegendy   'svisle' pro legendu do sloupce
    * }
    */
   function cara(host, o) {
@@ -1134,63 +2186,203 @@ window.Etalon = window.Etalon || {};
     var vsechny = [];
     rady.forEach(function (r) { vsechny = vsechny.concat(r.hodnoty); });
 
-    host.textContent = '';
     host.classList.add('graf-host');
+    // Body předchozí kresby se musí přečíst DŘÍV, než se hostitel
+    // vyprázdní: tween z nich vychází a po textContent = '' už nejsou.
+    var stareTela = host.__telaBodu || null;
     if (!rady.length || !g || g.prazdno(vsechny)) {
+      host.textContent = '';
+      host.__telaBodu = null;
       prazdno(host, o.prazdno);
       return null;
     }
 
+    // ČASOVÉ OKNO (bklit chart-brush.tsx). Kartáč pod kresbou pošle
+    // dvojici indexů a kresba ukáže JEN ten úsek; krok mezi body se
+    // NEMĚNÍ, mění se počet bodů, takže se kresba nezvětší ani
+    // nezmenší (shoda.js měří šířku na bod). S projekcí se okno
+    // nesnáší (bklit to má stejně): projekce dopisuje osu za data
+    // a okno by vybíralo z něčeho, co ještě nebylo.
+    if (Array.isArray(o.okno) && o.okno.length === 2 && !o.projekce) {
+      var i0 = Math.max(0, Math.min(o.okno[0], o.okno[1]));
+      var i1 = Math.min(rady[0].hodnoty.length - 1, Math.max(o.okno[0], o.okno[1]));
+      if (i1 - i0 >= 1) {
+        rady = rady.map(function (rada) {
+          var kopie = {};
+          for (var kl in rada) if (Object.prototype.hasOwnProperty.call(rada, kl)) kopie[kl] = rada[kl];
+          kopie.hodnoty = rada.hodnoty.slice(i0, i1 + 1);
+          return kopie;
+        });
+        if (Array.isArray(o.popisky)) o = zkopirujVolby(o, o.popisky.slice(i0, i1 + 1));
+      }
+    }
+
     var r = rozmer(host, o);
+    // SVISLÁ OSA jde DOVNITŘ šířky, ne ven (bklit y-axis.tsx, okraj
+    // 28 bodů). Rozšířit kresbu o osu by znamenalo dvě různě široké
+    // kresby podle toho, jestli osu má, a shoda.js měří šířku na bod.
+    var okrajY = o.osaY ? 28 : 0;
     var vyskaDat = Math.max(8, r.pas - r.zaklad);
-    var strop = (o.strop > 0) ? o.strop : g.stupnice(vsechny, o.mez).strop;
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var popisky = Array.isArray(o.popisky) ? o.popisky : [];
     var pocet = rady[0].hodnoty.length;
-    // Ob kolika dnech stojí popisek, se počítá jednou: stejný krok řídí
-    // popisky pod grafem i svislé linky času nad nimi.
-    var krokCasu = popisky.length ? g.krokPopisku(pocet, 45) : 0;
 
+    // BILANCE: řada, která protíná nulu, potřebuje dno POD nulou
+    // (bklit profit-loss-line.tsx). Bez něj se záporná hodnota usekne
+    // u nuly a graf tvrdí, že peníze nikdy nedojdou; přesně to dělal
+    // 60-vyhled.js do 1. září.
+    var jeBilance = rady.some(function (rada) { return rada.bilance; });
+    var st = g.stupnice(vsechny, o.mez, { bilance: jeBilance });
+    var strop = (o.strop > 0) ? o.strop : st.strop;
+    var dno = jeBilance ? (st.dno || 0) : 0;
+    var rozsah = strop - dno;
+    function yHodnoty(v) {
+      return vyskaDat - Math.max(0, Math.min(1, (v - dno) / rozsah)) * vyskaDat;
+    }
+    var yNuly = yHodnoty(0);
+
+    // PROJEKCE rozšiřuje osu za data (bklit projection-utils.ts): šest
+    // měsíců navíc znamená 18 kroků místo 12, tedy 360 bodů místo 240.
+    // Krok 20 bodů se NEMĚNÍ a kresba roluje (grafy.css .kresba-roluje);
+    // zmenšit krok by dalo dvě různě široké kresby téže appky.
+    var obzor = (o.projekce && o.projekce.obzor > 0) ? Math.round(o.projekce.obzor) : 0;
+
+    /* KRESBA SE VEJDE DO VNITŘKU HOSTITELE, vlna HLOUBKA, 2. září,
+       opravář dráhy kresby.
+
+       V kůži Surface je hostitel grafu PLÁT s odsazením 12 bodů na
+       každou stranu (grafy.css, GRAF JE ZAPUŠTĚNÉ OKNO V PLÁTU)
+       a kresba je studna vyříznutá dovnitř. Volající si ale šířku
+       měří sám a měří ji přes host.clientWidth, který odsazení POČÍTÁ
+       DOVNITŘ (60-vyhled.js:401), nebo ji posílá napevno v bodech
+       (20-penize.js:1453 sirka 330). NAMĚŘENO po zapuštění: Výhled
+       na 402 dal kresbu 370 bodů širokou do dráhy, jejíž vnitřek má
+       346, tedy čára přetekla 24 bodů přes zapuštěné okno a 12 bodů
+       i přes vnější hranu plátu.
+
+       ODEČÍTÁ SE ODSAZENÍ, NE SRÁŽÍ NA VNITŘEK. Je to rozdíl, na
+       kterém záleží: srážení na vnitřek by v Liquid Glass zasáhlo
+       taky, protože Kasa posílá 330 plus 28 na osu, tedy 358 do
+       dráhy široké 346, a už dnes tam kresba schválně roluje.
+       Odečtení odsazení je proti tomu prokazatelně nulová operace
+       všude, kde odsazení není: ve skle je paddingLeft i
+       paddingRight nula a šířka se nezmění ani o bod, což je
+       podmínka téhle vlny.
+
+       Platí i pro projekci: obzor rozšiřuje kresbu o obzor krát krok
+       a krok se počítá ze sirka, takže se sráží obojí naráz
+       (naměřeno na Kase: 28 plus 210 plus 3 krát 42 = 364 bodů
+       ve skle, po odečtení 24 v Surface 28 plus 186 plus 3 krát
+       37,2 = 325,6 do vnitřku 346). */
+    var odsazeni = 0;
+    try {
+      var stH = getComputedStyle(host);
+      odsazeni = (parseFloat(stH.paddingLeft) || 0) + (parseFloat(stH.paddingRight) || 0);
+    } catch (chyba) { odsazeni = 0; }
+    if (odsazeni > 0) r.sirka = Math.max(160, r.sirka - odsazeni);
+
+    var krokX = (pocet > 1) ? r.sirka / (pocet - 1) : r.sirka;
+    var sirkaCela = okrajY + r.sirka + obzor * krokX;
+
+    host.textContent = '';
     var s = tvor('svg', 'kresba cara');
     atr(s, {
-      width: r.sirka, height: r.pas,
-      viewBox: '0 0 ' + r.sirka + ' ' + r.pas,
-      role: 'img'
+      width: des(sirkaCela), height: r.pas,
+      viewBox: '0 0 ' + des(sirkaCela) + ' ' + r.pas,
+      'data-kresba': 'cara', role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
+    var defs = tvor('defs');
+    s.appendChild(defs);
 
-    // 1. TICHÉ VODICÍ LINKY A OSA. Recharts CartesianGrid kreslí linky
-    //    na dílcích osy, ne na čtvrtinách plochy, takže se dá z linky
-    //    odečíst hodnota. Popisek nese vrchní a prostřední dílek: čtyři
-    //    čísla nad sebou se v pásu vysokém 74 bodů slijou.
-    var dilky = g.osa(strop);
+    // 1. PODKLAD: rastr NEBO vodicí linky, nikdy obojí (bklit Grid vs
+    //    Background se vylučují: dvě stupnice pod sebou jsou tapeta).
+    var dilky = g.osa(strop, 0, dno);
     var mrez = tvor('g', 'mrez');
-    dilky.forEach(function (d, i) {
-      var y = vyskaDat - d.podil / 100 * vyskaDat;
-      var l = tvor('line', i === 0 ? 'zaklad' : 'vodic');
-      atr(l, { x1: 0, y1: des(y), x2: r.sirka, y2: des(y) });
-      mrez.appendChild(l);
-      var stred = Math.round((dilky.length - 1) / 2);
-      if (i === dilky.length - 1 || (dilky.length > 2 && i === stred)) {
+    if (o.rastr) {
+      mrez.appendChild(vzorRastru(defs, o.rastr, okrajY, sirkaCela, vyskaDat));
+    } else {
+      dilky.forEach(function (d, i) {
+        var y = vyskaDat - d.podil / 100 * vyskaDat;
+        var l = tvor('line', d.nula && jeBilance ? 'nula' : (i === 0 ? 'zaklad' : 'vodic'));
+        atr(l, { x1: okrajY, y1: des(y), x2: des(sirkaCela), y2: des(y) });
+        mrez.appendChild(l);
+      });
+    }
+    // Popisek stupnice: bez svislé osy jen vrchní a prostřední dílek
+    // (čtyři čísla nad sebou se v pásu 74 bodů slijou), se svislou
+    // osou všechny dílky vlevo, devíti body a zkráceným číslem.
+    if (o.osaY) {
+      // NEJVÝŠ TŘI POPISKY v pásu pod 120 body: sedm dílků po devíti
+      // bodech se do 74 bodů nevejde (rozestup by byl 10,6 bodu na
+      // devítibodové písmo) a na vzorníku 2. září se čtyři z nich
+      // překrývaly. Bere se dno, střed a strop, tedy to, co stupnici
+      // vymezuje; ostatní dílky zůstávají jako linky bez čísla.
+      var hustaOsa = vyskaDat < 120 && dilky.length > 3;
+      var vybrane = hustaOsa
+        ? [dilky[0], dilky[Math.round((dilky.length - 1) / 2)], dilky[dilky.length - 1]]
+        : dilky;
+      vybrane.forEach(function (d) {
+        var t = tvor('text', 'osa-y');
+        atr(t, {
+          x: des(okrajY - 4), y: des(Math.max(7, vyskaDat - d.podil / 100 * vyskaDat - 1)),
+          'text-anchor': 'end'
+        });
+        t.textContent = g.cisloKratce(d.hodnota);
+        mrez.appendChild(t);
+      });
+    } else {
+      dilky.forEach(function (d, i) {
+        var stred = Math.round((dilky.length - 1) / 2);
+        if (i !== dilky.length - 1 && !(dilky.length > 2 && i === stred)) return;
         var t = tvor('text', 'dilek');
-        atr(t, { x: 0, y: des(Math.max(8, y - 3)) });
+        atr(t, { x: okrajY, y: des(Math.max(8, vyskaDat - d.podil / 100 * vyskaDat - 3)) });
         t.textContent = format(d.hodnota);
         mrez.appendChild(t);
-      }
-    });
+      });
+    }
     s.appendChild(mrez);
 
-    // 2. TĚLA ŘAD, všechna předem: časová osa pod nimi potřebuje x první
-    //    řady dřív, než se kreslí čáry.
-    var tela = rady.map(function (rada) {
-      return g.radaBodu(rada.hodnoty, { sirka: r.sirka, vyska: vyskaDat, strop: strop });
-    });
+    // 2. PÁSMA (bklit reference-area.tsx). Vrstva NAD mřížkou a POD
+    //    daty: pásmo je stupnice, ne měření.
+    if (Array.isArray(o.pasma) && o.pasma.length) {
+      s.appendChild(kresliPasma(defs, o.pasma, okrajY, sirkaCela, vyskaDat, yHodnoty, krokX));
+    }
 
-    // 3. ČASOVÁ OSA ZA DATY. Tiché svislé linky v barvě divider přesně na
-    //    popsaných dnech, kladené PŘED čáry, takže pod nimi: říkají rytmus
-    //    času, nesmí řežou data. Krajní dva dny linky nedostávají, protože
-    //    kopírují hranu kresby, kterou oko zná i bez nich.
-    if (krokCasu && pocet > 2) {
+    // 3. TĚLA ŘAD. Řada s osou 'prava' má vlastní stupnici (bklit
+    //    biaxiální yAxisId): commity vlevo, řádky vpravo, dvě jednotky
+    //    v jedné kresbě bez toho, aby se jedna z nich zplacatila.
+    var stropPravy = 0;
+    rady.forEach(function (rada) {
+      if (rada.osa !== 'prava') return;
+      var m = g.stupnice(rada.hodnoty, 0).strop;
+      if (m > stropPravy) stropPravy = m;
+    });
+    var tela = rady.map(function (rada) {
+      var mujStrop = (rada.osa === 'prava' && stropPravy > 0) ? stropPravy : strop;
+      var mojeDno = (rada.osa === 'prava') ? 0 : dno;
+      var body = g.radaBodu(rada.hodnoty, {
+        sirka: r.sirka, vyska: vyskaDat, strop: mujStrop, dno: mojeDno
+      });
+      // Osa posune body doprava o okraj svislé osy; hodnoty se nemění.
+      if (okrajY) body.forEach(function (b) { b.x += okrajY; });
+      return body;
+    });
+    if (stropPravy > 0) {
+      g.osa(stropPravy).forEach(function (d) {
+        var t = tvor('text', 'osa-y prava');
+        atr(t, {
+          x: des(okrajY + r.sirka), y: des(Math.max(7, vyskaDat - d.podil / 100 * vyskaDat - 1)),
+          'text-anchor': 'end'
+        });
+        t.textContent = g.cisloKratce(d.hodnota);
+        mrez.appendChild(t);
+      });
+    }
+
+    // 4. ČASOVÁ OSA ZA DATY, tiché svislé linky na popsaných dnech.
+    var krokCasu = popisky.length ? g.krokPopisku(pocet, 45) : 0;
+    if (krokCasu && pocet > 2 && !o.rastr) {
       var casova = tvor('g', 'casova');
       tela[0].forEach(function (b, i) {
         if (i % krokCasu !== 0 || i === 0 || i === pocet - 1 || !popisky[i]) return;
@@ -1201,44 +2393,115 @@ window.Etalon = window.Etalon || {};
       if (casova.childNodes.length) s.appendChild(casova);
     }
 
-    // 4. PLOCHA POD ČÁROU A ČÁRA SAMOTNÁ. Plocha jde první, aby ležela
-    //    pod čárou a ne přes ni.
+    // 5. PLOCHY A ČÁRY. Plocha jde první, aby ležela pod čárou.
+    //    Maska krajů (bklit fade-edges.ts) se věší na celou skupinu
+    //    dat, ne na každou cestu: jedna maska, jeden okraj.
+    var dataG = tvor('g', 'data');
+    if (o.maska) {
+      var idM = noveId('maska');
+      var maska = tvor('mask');
+      atr(maska, { id: idM, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: des(sirkaCela), height: r.pas });
+      var lgM = tvor('linearGradient');
+      var idG = noveId('maskag');
+      atr(lgM, { id: idG, gradientUnits: 'userSpaceOnUse', x1: okrajY, y1: 0, x2: des(sirkaCela), y2: 0 });
+      [['0%', 0], ['10%', 1], ['90%', 1], ['100%', 0]].forEach(function (z) {
+        var stop = tvor('stop');
+        atr(stop, { offset: z[0], 'stop-color': '#fff', 'stop-opacity': z[1] });
+        lgM.appendChild(stop);
+      });
+      defs.appendChild(lgM);
+      var rectM = tvor('rect');
+      atr(rectM, { x: 0, y: 0, width: des(sirkaCela), height: r.pas, fill: 'url(#' + idG + ')' });
+      maska.appendChild(rectM);
+      defs.appendChild(maska);
+      dataG.setAttribute('mask', 'url(#' + idM + ')');
+    }
+
     rady.forEach(function (rada, k) {
       var body = tela[k];
       var trida = 'rada r' + k + (rada.tuz ? ' ' + rada.tuz : '');
       var hladko = !!rada.hladko;
       if (rada.plocha) {
-        var p = prechod(trida);
-        s.appendChild(p.defs);
-        var pl = tvor('path', trida + ' vypln');
-        atr(pl, { d: cestaPlochy(body, vyskaDat, hladko), fill: 'url(#' + p.id + ')' });
-        s.appendChild(pl);
+        var vypln;
+        if (rada.vzor === 'srafy') {
+          // Šrafovaná plocha říká ODHAD (bklit PatternArea): vážená
+          // předpověď není totéž co změřený měsíc a barva by to
+          // neřekla, protože akcent je jenom jeden.
+          vypln = 'url(#' + srafyId(defs) + ')';
+        } else {
+          var p = prechod(trida);
+          // Přechod jde do SDÍLENÉHO defs nahoře, ne jako druhý uzel
+          // <defs> vedle dat: dvě defs v jednom svg jsou platné, ale
+          // pořadí uzlů se pak řídí tím, kdo kreslil dřív, a odkaz
+          // url(#id) by v Safari ukazoval na uzel, který ještě nestojí.
+          while (p.defs.firstChild) defs.appendChild(p.defs.firstChild);
+          vypln = 'url(#' + p.id + ')';
+        }
+        var pl = tvor('path', trida + ' vypln' + (rada.vzor ? ' vzor' : ''));
+        atr(pl, { d: cestaPlochy(body, jeBilance ? yNuly : vyskaDat, hladko), fill: vypln });
+        dataG.appendChild(pl);
       }
-      var c = tvor('path', trida + ' cara' + (rada.carkovana ? ' carkovana' : ''));
-      atr(c, { d: cestaCary(body, hladko) });
-      s.appendChild(c);
+      if (rada.bilance) {
+        // ÚSEKY NAD NULOU A POD NÍ, dělené v průsečíku
+        // (interpolateZeroCrossing: t = a / (a - b)). Záporný úsek je
+        // --pozor A ČÁRKOVANĚ 4 3, aby se poznal i bez barvy: závažnost
+        // barvou doktrína zakazuje, ale --pozor už v appce nese Overdue
+        // a Delete a chybějící peníze jsou tentýž stav.
+        usekyBilance(body, yNuly).forEach(function (usek) {
+          var c = tvor('path', trida + ' cara' + (usek.zaporny ? ' zaporny' : ''));
+          atr(c, { d: cestaLomena2(usek.body) });
+          dataG.appendChild(c);
+        });
+      } else {
+        var dCary = cestaCary(body, hladko);
+        /* SVIT POD ČÁROU, vlna HLOUBKA. Táž cesta o 1,5 bodu níž,
+           tence a skoro průhledně (grafy.css, .sk-svit): na dně
+           studny tím čára SEDÍ, místo aby nad ním visela. Není to
+           vržený stín: stín by čáře přidal druhou, silnější osu
+           a hodnota by se dala číst dvakrát, což je přesně to, co
+           tenhle soubor u kresby dat zakazuje. Kreslí se před
+           čarou, tedy pod ni, a mimo kůži Surface se neukáže
+           (display: none), aby se sklo nezměnilo ani o bod. */
+        var sv = tvor('path', 'sk-svit');
+        atr(sv, { d: dCary });
+        dataG.appendChild(sv);
+        var c2 = tvor('path', trida + ' cara' + (rada.carkovana ? ' carkovana' : ''));
+        atr(c2, { d: dCary });
+        dataG.appendChild(c2);
+      }
+      // KONCOVÝ PRSTENEC (bklit line-series-terminal-marker.tsx): dutý
+      // kroužek na posledním bodě říká, kde měření končí a kde by
+      // začínala projekce. Plná tečka by vypadala jako další hodnota.
+      if (rada.konec) {
+        var posl = null;
+        body.forEach(function (b) { if (b.y !== null) posl = b; });
+        if (posl) {
+          var kruh = tvor('circle', trida + ' konec-rady');
+          atr(kruh, { cx: des(posl.x), cy: des(posl.y), r: 5 });
+          dataG.appendChild(kruh);
+        }
+      }
     });
+    s.appendChild(dataG);
 
-    // 4b. HODNOTA U POSLEDNÍHO BODU PRVNÍ PLOCHÉ ŘADY, vlna 8
-    //     (docs/27-vlna8.md, oddíl 8). Graf má bez ťuknutí říct aspoň
-    //     jedno konkrétní číslo a tím přirozeným je konec řady, která
-    //     nese plochu, tedy na Runwayi zůstatek napříště. Kotva end a x
-    //     nejvýš 8 bodů od pravé hrany SVG: číslo tak končí uvnitř
-    //     kresby i když bod leží na samotném kraji. Y se stejně chrání
-    //     proti horní hraně, kdyby řada končila vysoko.
-    var plochova = -1;
-    var cifraKon = null, koncovy = null;
-    rady.forEach(function (rada, k) {
-      if (plochova < 0 && rada.plocha) plochova = k;
-    });
-    if (plochova >= 0) {
+    // 6. PROJEKCE (bklit projection-line.tsx, projection-utils.ts).
+    //    Kreslí se MIMO masku a mimo odhalení: obzor má stát hned,
+    //    protože to není měření, které by se odkrývalo.
+    if (obzor) {
+      s.appendChild(kresliProjekci(rady, tela, o.projekce, obzor, krokX, yHodnoty, strop, dno));
+    }
+
+    // 7. HODNOTA U POSLEDNÍHO BODU PRVNÍ PLOCHÉ ŘADY (vlna 8).
+    var plochova = -1, cifraKon = null, koncovy = null;
+    rady.forEach(function (rada, k) { if (plochova < 0 && rada.plocha) plochova = k; });
+    if (plochova >= 0 && !obzor) {
       tela[plochova].forEach(function (b) {
         if (b.y !== null && b.hodnota !== null && b.hodnota !== undefined) koncovy = b;
       });
       if (koncovy) {
         cifraKon = tvor('text', 'kon-cifra');
         atr(cifraKon, {
-          x: des(Math.min(koncovy.x, r.sirka - 8)),
+          x: des(Math.min(koncovy.x, sirkaCela - 8)),
           y: des(Math.max(9, koncovy.y - 7)),
           'text-anchor': 'end'
         });
@@ -1247,68 +2510,127 @@ window.Etalon = window.Etalon || {};
       }
     }
 
-    // 5. POPISKY POD OSOU. Ob kolikátý, to počítá 05-graf.js z šířky
-    //    kresby a šířky popisku; krajní dva se zarovnají k hraně, jinak
-    //    by je plocha uřízla. Táž oprava, jakou má pás v grafy.css.
+    // 8. POPISKY POD OSOU.
     if (popisky.length && r.zaklad > 0) {
       tela[0].forEach(function (b, i) {
         if (i % krokCasu !== 0 || !popisky[i]) return;
         var t = tvor('text', 'popisek');
         var x = b.x, kotva = 'middle';
-        if (i === 0) { x = 0; kotva = 'start'; }
-        if (i === pocet - 1) { x = r.sirka; kotva = 'end'; }
+        if (i === 0) { x = okrajY; kotva = 'start'; }
+        if (i === pocet - 1 && !obzor) { x = sirkaCela; kotva = 'end'; }
         atr(t, { x: des(x), y: r.pas - 3, 'text-anchor': kotva });
         t.textContent = popisky[i];
         s.appendChild(t);
       });
     }
 
-    // 6. CÍLE BUBLINY. Sloupec přes celou výšku, ne bod na čáře: prst
-    //    ani kurzor netrefí čáru o dvou bodech a nemá proč. Recharts to
-    //    má stejně, aktivní index se hledá po ose x. Svislou stopu uvnitř
-    //    sloupce nekreslí: tu nese sdílený kříž (viz aktualizujKriz), zde
-    //    si jen řekne, kde aktivní den leží, atributem data-x.
+    // 9. CÍLE BUBLINY. Sloupec přes celou výšku, ne bod na čáře.
     var cileG = tvor('g', 'cile');
     var sirkaSloupce = pocet > 1 ? r.sirka / (pocet - 1) : r.sirka;
+    var znackyPodleIndexu = znackyNaIndexy(o.znacky, popisky);
     for (var i = 0; i < pocet; i++) {
       var b = tela[0][i];
       var g1 = tvor('g', 'cil');
-      var x0 = Math.max(0, b.x - sirkaSloupce / 2);
-      var w = Math.min(r.sirka - x0, sirkaSloupce);
+      var x0 = Math.max(okrajY, b.x - sirkaSloupce / 2);
+      var w = Math.min(sirkaCela - x0, sirkaSloupce);
       var hit = tvor('rect', 'cil-pole');
       atr(hit, { x: des(x0), y: 0, width: des(w), height: r.pas });
       g1.appendChild(hit);
       g1.setAttribute('data-x', des(b.x));
-      var radky = [];
+      g1.setAttribute('data-index', String(i));
+      g1.setAttribute('data-zaklad-y', des(vyskaDat));
+      if (popisky[i]) g1.setAttribute('data-pilulka', popisky[i]);
+      var radky = [], tecky = [];
       tela.forEach(function (body, k) {
-        var bod = body[i];
-        if (!bod || bod.y === null) return;
-        var t = tvor('circle', 'tecka t' + k + (rady[k].tuz ? ' ' + rady[k].tuz : ''));
-        atr(t, { cx: des(bod.x), cy: des(bod.y), r: 3 });
-        g1.appendChild(t);
-        radky.push((rady[k].jmeno ? rady[k].jmeno + ' ' : '') + format(bod.hodnota));
+        var bod2 = body[i];
+        if (!bod2 || bod2.y === null) return;
+        // Tečka na řadě: prstenec (bklit dotVariant ring), ne plná
+        // tečka, aby se pod ní dala přečíst čára.
+        var t2 = tvor('circle', 'tecka t' + k + (rady[k].tuz ? ' ' + rady[k].tuz : ''));
+        atr(t2, { cx: des(bod2.x), cy: des(bod2.y), r: 3 });
+        g1.appendChild(t2);
+        radky.push((rady[k].jmeno ? rady[k].jmeno + ' ' : '') + format(bod2.hodnota));
+        tecky.push('r' + k);
       });
-      g1.setAttribute('data-bublina',
-        [popisky[i] || ''].concat(radky).join('\n'));
+      g1.setAttribute('data-bublina', [popisky[i] || ''].concat(radky).join('\n'));
+      g1.setAttribute('data-tecky', tecky.join(' '));
+      if (znackyPodleIndexu[i]) g1.setAttribute('data-znacky', znackyPodleIndexu[i]);
       cileG.appendChild(g1);
     }
 
     s.appendChild(cileG);
     host.appendChild(s);
-    delkyCest(s);
-    // Az tady, ne u bodu 4b: usadCifru měří šířku textu a getBBox nad
-    // odpojeným SVG vrací nuly. Ze stejného důvodu tu stojí i delkyCest,
+    jednotkoveCesty(s);
+    // Az tady, ne u bodu 7: usadCifru měří šířku textu a getBBox nad
+    // odpojeným SVG vrací nuly. Jednotkové cesty tu stojí s ním,
     // takže se obojí drží pohromadě.
     if (cifraKon && koncovy) usadCifru(cifraKon, tela, koncovy, vyskaDat);
 
-    // 6. LEGENDA. Jen když je řad víc než jedna: legenda k jedné řadě
-    //    říká jméno, které stojí v nadpisu nad grafem.
-    if (rady.length > 1 && o.legenda !== false) {
-      host.appendChild(legenda(rady.map(function (rada, k) {
-        return { jmeno: rada.jmeno, trida: 'r' + k + (rada.tuz ? ' ' + rada.tuz : '') };
-      })));
+    // 10. ZNAČKY UDÁLOSTÍ jako HTML vrstva NAD svg (bklit
+    //     chart-markers.tsx). Leží mimo svg schválně: kroužek 28 bodů
+    //     musí mít dotykový cíl 44 (vkus H2) a ten se v svg nedělá.
+    if (Array.isArray(o.znacky) && o.znacky.length) {
+      host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat));
     }
+
+    // 11. LEGENDA. Jen když je řad víc než jedna.
+    if (rady.length > 1 && o.legenda !== false) {
+      var leg = legenda(rady.map(function (rada, k) {
+        return { jmeno: rada.jmeno, trida: 'r' + k + (rada.tuz ? ' ' + rada.tuz : ''), index: k };
+      }), { tvar: o.tvarLegendy });
+      leg.__kresba = s;
+      host.appendChild(leg);
+    }
+    // Rolování zapíná jenom projekce: bez ní se kresba do dráhy vejde.
+    if (sirkaCela > r.sirka + okrajY) host.classList.add('kresba-roluje');
+
+    // 12. TWEEN MÍSTO NOVÉHO PŘÍCHODU (bklit use-animated-y-domains.ts,
+    //     revealSignature). Přepnutí Month a Year nebo Me a Everyone
+    //     mění DATA, ne kresbu: kdyby se čára pokaždé kreslila znovu
+    //     od prázdna, tvrdil by graf, že se právě načetl. Když má nová
+    //     kresba stejný počet bodů jako ta, která tu stála, cesty se
+    //     PŘETVAŘUJÍ ze starých bodů do nových za 375 ms (MUI complex;
+    //     bklit má 500, což je nad stropem 0,45 s).
+    if (o.tween && stareTela && stareTela.length === tela.length &&
+        stareTela[0].length === tela[0].length) {
+      tweenCest(s, stareTela, tela, rady, jeBilance, yNuly);
+    }
+    host.__telaBodu = tela;
     return s;
+  }
+
+  /**
+   * Přetvoření cest ze starých bodů do nových. Interpoluje se
+   * v BODECH, ne v řetězci cesty: dvě cesty o stejném počtu bodů mají
+   * stejný počet příkazů, ale prohlížeč mezi řetězci přejíždět neumí
+   * a mezi čísly ano. Jeden rAF na snímek, 375 ms, pak se cesty
+   * nastaví napevno a smyčka končí.
+   */
+  function tweenCest(svg, stara, nova, rady, jeBilance, yNuly) {
+    var cesty = svg.querySelectorAll('path.cara');
+    if (!cesty.length) return;
+    svg.classList.add('bez-prichodu');
+    var start = 0;
+    var DOBA = 375;
+    function krok(cas) {
+      if (!start) start = cas;
+      var t = Math.min(1, (cas - start) / DOBA);
+      // easeOut z doktríny (MUI decelerated): rychle ven, měkce doma.
+      var e = 1 - Math.pow(1 - t, 3);
+      for (var k = 0; k < nova.length && k < cesty.length; k++) {
+        var body = nova[k].map(function (b, i) {
+          var a = stara[k][i];
+          if (!a || a.y === null || b.y === null) return b;
+          return { x: b.x, y: a.y + (b.y - a.y) * e, hodnota: b.hodnota };
+        });
+        cesty[k].setAttribute('d', rady[k] && rady[k].bilance
+          ? usekyBilance(body, yNuly).map(function (u) { return cestaLomena2(u.body); }).join(' ')
+          : cestaCary(body, !!(rady[k] && rady[k].hladko)));
+      }
+      if (t < 1) requestAnimationFrame(krok);
+      else svg.classList.remove('bez-prichodu');
+    }
+    requestAnimationFrame(krok);
   }
 
   /** Plocha pod čárou. Je to čára, které se řeklo, ať se vybarví: dva
@@ -1436,8 +2758,52 @@ window.Etalon = window.Etalon || {};
 
     s.appendChild(cileG);
     host.appendChild(s);
-    delkyCest(s);
+    jednotkoveCesty(s);
     return s;
+  }
+
+  /**
+   * POPISEK VE STŘEDU PRSTENCE SE MUSÍ VEJÍT DO DÍRY, 2. září,
+   * opravář dráhy kresby.
+   *
+   * Naměřeno kritikem: GitHub, popisek "languages" 78 bodů proti díře
+   * 96 minus dvakrát 12 = 72, tedy 3 body přes tah na každé straně;
+   * Board, popisek "average" 59 proti vnitřní díře 48. Konce písmen
+   * pak leží na tahu prstence a nedají se přečíst. Průměr prstence
+   * se od tohohle kola bere z dráhy (výš), takže díra měří 144 a
+   * obojí se vejde; tohle je pojistka pro dráhy, kde se nevejde.
+   *
+   * Zmenšit písmo nejde: doktrína drží dno stupnice na 12 bodech
+   * (docs/03-design.md) a devítka byla přesně ta vada, kterou tohle
+   * kolo jinde odstraňovalo. Ubírají se proto PRVKY, ne body, jak to
+   * doktrína u kresby žádá: nejdřív se zkusí první slovo (languages
+   * zůstane languages, "average load" se zkrátí na "average"), a když
+   * se ani to nevejde, popisek odejde a jeho text zůstane v aria-label
+   * kresby, v legendě a v bublině. Popisek, který se nedá přečíst,
+   * není popisek.
+   *
+   * Měří se getComputedTextLength, tedy skutečná délka i s prostrkáním
+   * 0,08 em, které --stred-popis nese; odhad z počtu znaků by u téhož
+   * textu vyšel o 8 bodů kratší.
+   */
+  function usadPopisStredu(svg, sirkaDiry) {
+    if (!svg || !svg.isConnected) return;
+    var pod = svg.querySelector('.stred-popis');
+    if (!pod) return;
+    var maxi = sirkaDiry - 8;
+    if (!(maxi > 0)) { pod.remove(); return; }
+    function delka() {
+      try { return pod.getComputedTextLength(); } catch (chyba) { return 0; }
+    }
+    var d = delka();
+    if (!d || d <= maxi) return;
+    var prvni = String(pod.textContent || '').split(/\s+/)[0] || '';
+    if (prvni && prvni !== pod.textContent) {
+      pod.textContent = prvni;
+      d = delka();
+      if (!d || d <= maxi) return;
+    }
+    pod.remove();
   }
 
   /**
@@ -1471,7 +2837,23 @@ window.Etalon = window.Etalon || {};
       var v = parseFloat(st.getPropertyValue(jmeno));
       return isFinite(v) && v > 0 ? v : zaloha;
     }
-    var velikost = o.velikost > 0 ? o.velikost : t('--kolac-prstenec', 96);
+    /* PRŮMĚR Z DRÁHY, SE STROPEM, 2. září, opravář dráhy kresby.
+       Kritik telefonu i stolu naměřili prstenec 96 bodů v dráze 346
+       (Kasa, 250 bodů prázdna) a 355 (GitHub, 259 prázdna); díra
+       prstence pak měří 96 minus dvakrát 12 = 72 bodů a popisek
+       "languages" v ní 78, tedy tři body přes tah na každé straně
+       (nález N8). Průměr se proto bere z dráhy, ale se STROPEM
+       --kolac-max 168: bez stropu by kruh v dráze 733 na stole byl
+       zvětšená součástka, a to doktrína zakazuje výslovně
+       (docs/03-design.md, "na stole je víc sloupců, nikdy zvětšené
+       součástky"). Se stropem vyjde 168 na 402 i na 1440 stejně,
+       díra měří 144 a popisek se do ní vejde s rezervou 66 bodů.
+       Kdo pošle o.velikost, dostane ji na bod přesně; úzká dráha pod
+       160 body propadne na token 96, jak propadala. */
+    var lano = (window.Etalon.kresby && window.Etalon.kresby.sirkaDrahy)
+      ? window.Etalon.kresby.sirkaDrahy(host) : 0;
+    var velikost = o.velikost > 0 ? o.velikost
+      : Math.min(lano || t('--kolac-prstenec', 96), t('--kolac-max', 168));
     var tah = o.tah > 0 ? o.tah : t('--kolac-prstenec-tah', 12);
     var polomer = (velikost - tah) / 2;
     var obvod = 2 * Math.PI * polomer;
@@ -1488,7 +2870,7 @@ window.Etalon = window.Etalon || {};
     var s = tvor('svg', 'kresba prstenec');
     atr(s, {
       width: velikost, height: velikost,
-      viewBox: '0 0 ' + velikost + ' ' + velikost, role: 'img'
+      viewBox: '0 0 ' + velikost + ' ' + velikost, role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
     var stred = velikost / 2;
@@ -1497,6 +2879,18 @@ window.Etalon = window.Etalon || {};
     // podíl, čte ho od dvanácti hodin.
     var kolo = tvor('g', 'kolo');
     atr(kolo, { transform: 'rotate(-90 ' + stred + ' ' + stred + ')' });
+
+    /* DRÁŽKA POD DÍLY, vlna HLOUBKA. Prstenec do téhle chvíle neměl
+       tloušťku: díly ležely na prázdnu a tam, kde data nedosáhla
+       (jeden díl na 40 procent), zbyla díra bez dna. Celý kruh
+       v barvě dráhy (--graf-draha, ve Dni #bfc6d2, proti dnu studny
+       1,35:1) z toho dělá žlábek, ve kterém data leží. Kreslí se
+       jako první, tedy pod díly, a je to nádoba, ne data, takže
+       hloubku brát smí (viz grafy.css, SKEUOMORFNÍ REŽIM). */
+    var drazka = tvor('circle', 'drazka');
+    atr(drazka, { cx: stred, cy: stred, r: des(polomer), 'stroke-width': tah });
+    kolo.appendChild(drazka);
+
     kusy.forEach(function (k, i) {
       var d = dily[k.i];
       var c = tvor('circle', 'dil cil' + (d.tuz ? ' ' + d.tuz : ' d' + (i % 4)));
@@ -1518,15 +2912,36 @@ window.Etalon = window.Etalon || {};
       c.setAttribute('data-bublina', (d.jmeno || '') + '\n' +
         format(d.hodnota) + (o.jednotka ? ' ' + o.jednotka : '') +
         ' · ' + Math.round(k.podil) + '%');
+      c.setAttribute('data-index', String(i));
+      // Kulaté konce jako volba (bklit pie-slice.tsx cornerRadius):
+      // ostrý konec na dvanáctibodovém tahu vypadá jako uříznutá data.
+      // Není to default: u čtyř dílů kolem dokola by kulaté konce
+      // snědly mezeru mezi nimi a podíly by splynuly.
+      if (o.linecap === 'round') c.setAttribute('stroke-linecap', 'round');
       kolo.appendChild(c);
       requestAnimationFrame(function () {
         c.setAttribute('stroke-dasharray', des(k.delka) + ' ' + des(obvod));
       });
     });
+    /* TĚLO PRSTENCE: týž kruh potažený světelným spádem, tedy bílá
+       shora a břidlice zdola přes celou tloušťku tahu. Prstenec tím
+       přestane být čárkou po kružnici a začne být obroučkou. Hranice
+       tvaru se nemění ani o bod, mění se jen jeho vnitřek. */
     s.appendChild(kolo);
+    /* Tělo stojí MIMO skupinu kolo, a je to podmínka, ne úklid:
+       kolo je otočené o rotate(-90), takže svislý přechod by se
+       v něm otočil na vodorovný a světlo by dopadalo zleva místo
+       shora. Doktrína drží světlo vlevo NAHOŘE. */
+    var telo = tvor('circle', 'sk-telo');
+    atr(telo, {
+      cx: stred, cy: stred, r: des(polomer),
+      'stroke-width': tah, fill: 'none', stroke: 'url(#' + spadTela(s) + ')'
+    });
+    s.appendChild(telo);
 
+    var cifra = null;
     if (o.stred !== false) {
-      var cifra = tvor('text', 'stred-cifra');
+      cifra = tvor('text', 'stred-cifra');
       atr(cifra, { x: stred, y: stred + 1, 'text-anchor': 'middle' });
       cifra.textContent = (typeof o.stred === 'string') ? o.stred : format(soucet);
       s.appendChild(cifra);
@@ -1538,11 +2953,38 @@ window.Etalon = window.Etalon || {};
       }
     }
     host.appendChild(s);
+    usadPopisStredu(s, velikost - 2 * tah);
+
+    // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
+    // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
+    // jednou cestou; P.odometr se volá za stráží, bez pohyb.js se
+    // číslo jen přepíše.
+    if (o.stred !== false && cifra) {
+      var puvodni = cifra.textContent;
+      s.__mirim = function (cil) {
+        var idx = cil ? parseInt(cil.getAttribute('data-index'), 10) : -1;
+        var novy = (idx >= 0 && dily[idx]) ? format(dily[idx].hodnota) : puvodni;
+        if (cifra.textContent === novy) return;
+        var p = P();
+        if (p && p.odometr) {
+          try { p.odometr(cifra, novy); return; } catch (chyba) { /* bez odometru */ }
+        }
+        cifra.textContent = novy;
+      };
+      s.addEventListener('pointerleave', function () { if (s.__mirim) s.__mirim(null); });
+    }
 
     if (o.legenda !== false) {
-      host.appendChild(legenda(dily.map(function (d, i) {
-        return { jmeno: d.jmeno, hodnota: format(d.hodnota), trida: d.tuz || ('d' + (i % 4)) };
-      })));
+      var legendaEl = legenda(dily.map(function (d, i) {
+        return {
+          jmeno: d.jmeno, hodnota: format(d.hodnota), trida: d.tuz || ('d' + (i % 4)),
+          index: i, podil: soucet > 0 ? (d.hodnota > 0 ? d.hodnota / soucet : 0) : 0
+        };
+      }), { tvar: o.tvarLegendy, pruhy: !!o.pruhy, procenta: !!o.procenta });
+      // Legenda si drží svou kresbu: kresbaLegendy() ji jinak hledá po
+      // sourozencích a v hostiteli s víc kresbami by sáhla vedle.
+      legendaEl.__kresba = s;
+      host.appendChild(legendaEl);
     }
     return s;
   }
@@ -1555,8 +2997,22 @@ window.Etalon = window.Etalon || {};
    * píše sama a stupně počítá ze sdílených prahů, takže nepotřebuje
    * dohledávat nic zpátky v datech.
    *
+   * VLNA 15 (bklit heatmap-cells.tsx, heatmap-separator.tsx,
+   * heatmap-legend.tsx). Ztlumení sousedů a souhra s legendou jsou
+   * stav (mirim-nekdo, stupen-N na hostiteli, viz ukazBublinu výš),
+   * tady přibyly dvě kresby navíc, obě jako volba:
+   *
+   *   o.ctvrtleti  svislý oddělovač na začátku Q2, Q3 a Q4 s popiskem
+   *                nahoře. SPACING JE NULA (bklit má mezeru mezi
+   *                skupinami): mezera by změnila šířku mřížky a
+   *                shoda.js měří buňku i rozteč na celý bod
+   *   o.vikend     sobota a neděle krytím 0,35 (buildHeatmapRowOpacity):
+   *                víkendové sloupečky jinak dělají v poli 371 dnů
+   *                pravidelný tmavý pruh, který se čte jako data
+   *
    * @param o { hodnoty, od: 'YYYY-MM-DD', radku, jednotka, popis,
-   *            prahy, dny: true kreslí popisky dnů vlevo }
+   *            prahy, dny: true kreslí popisky dnů vlevo,
+   *            ctvrtleti, vikend }
    */
   function hustota(host, o) {
     if (!host) return null;
@@ -1585,7 +3041,7 @@ window.Etalon = window.Etalon || {};
     var s = tvor('svg', 'kresba hustota');
     atr(s, {
       width: sirka, height: vyska,
-      viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img'
+      viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img', tabindex: '0'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
 
@@ -1627,8 +3083,37 @@ window.Etalon = window.Etalon || {};
       var hodnota = (typeof h === 'number' && isFinite(h))
         ? (o.jednotka ? kusu(h, o.jednotka) : cislo(h)) : '';
       c.setAttribute('data-bublina', popis ? popis + '\n' + hodnota : hodnota);
+      if (popis) c.setAttribute('data-pilulka', popis);
+      // Víkend tlumeně. Řádek se počítá z pořadí v poli, ne z data:
+      // mřížka začíná dnem, který si zvolil volající (o.od), a řádek
+      // 5 a 6 je sobota a neděle jen tehdy, když začíná pondělím.
+      // Když volající pořadí dnů nezná, volbu nezapne.
+      if (o.vikend && (radek === 5 || radek === 6)) c.classList.add('vikend');
       s.appendChild(c);
     });
+
+    // ODDĚLOVAČE ČTVRTLETÍ. Kreslí se AŽ ZA buňkami, aby ležely nad
+    // nimi: linka pod buňkou by se ztratila v poli plných dnů.
+    if (o.ctvrtleti && zacatek && !isNaN(zacatek.getTime())) {
+      var deliciG = tvor('g', 'ctvrtleti');
+      var poslednQ = -1;
+      for (var q = 0; q < hodnoty.length; q += radku) {
+        var den = new Date(zacatek.getTime() + q * 86400000);
+        var ctvrt = Math.floor(den.getMonth() / 3);
+        if (ctvrt === poslednQ) continue;
+        poslednQ = ctvrt;
+        if (q === 0) continue;
+        var sx = vlevo + Math.floor(q / radku) * M.roztec - M.mezera / 2;
+        var l = tvor('line', 'oddelovac');
+        atr(l, { x1: des(sx), y1: 0, x2: des(sx), y2: des(vyska) });
+        deliciG.appendChild(l);
+        var qt = tvor('text', 'ctvrtleti-popisek');
+        atr(qt, { x: des(sx + 2), y: 8 });
+        qt.textContent = 'Q' + (ctvrt + 1);
+        deliciG.appendChild(qt);
+      }
+      if (deliciG.childNodes.length) s.appendChild(deliciG);
+    }
     host.appendChild(s);
     return s;
   }
@@ -1639,13 +3124,62 @@ window.Etalon = window.Etalon || {};
    *
    * Vzorek je proužek v barvě řady, ne kolečko: řada je čára, ne bod,
    * a legenda má vypadat jako to, co popisuje.
+   *
+   * VLNA 15 (bklit legend.tsx, legend-progress.tsx, legend-context.tsx,
+   * @bklitui/ui 0.0.0). Přibyly čtyři věci a všechny jsou volby, takže
+   * dnešní volání beze změny kreslí dnešní legendu:
+   *
+   *   volby.tvar 'svisle'  kus na řádek, mřížka tečka, jméno, hodnota,
+   *                        procento; pro prstence a prstenec, kde se
+   *                        vodorovná řada čtyř jmen na 270 bodech BOKU
+   *                        zalomí do tří řádků a přestane být řadou
+   *   volby.pruhy          pod kusem pruh z q-pruh.mala se scaleX
+   *                        (šířka se neanimuje, vkus P2 a P3)
+   *   volby.procenta       podíl číslem vedle hodnoty
+   *   polozka.index        data-index na kusu, ze kterého kresba.js
+   *                        pozná, který díl kresby zvýraznit (souhra
+   *                        oběma směry, chart-legend-hover.tsx)
+   *
+   * Souhra samotná stojí v kresba.js výš (zvyrazni, kresbaLegendy),
+   * tady se jen sází atributy, na které sahá.
    */
-  function legenda(polozky) {
+  function legenda(polozky, volby) {
+    volby = volby || {};
     var box = document.createElement('div');
     box.className = 'graf-legenda';
-    (polozky || []).forEach(function (p) {
+    if (volby.tvar) box.setAttribute('data-tvar', volby.tvar);
+    if (volby.titulek) {
+      var t = document.createElement('b');
+      t.className = 'titulek';
+      t.textContent = volby.titulek;
+      box.appendChild(t);
+    }
+    (polozky || []).forEach(function (p, i) {
       var kus = document.createElement('span');
-      kus.className = 'kus';
+      kus.className = 'kus' + (p.trida ? ' ' + p.trida : '');
+      /* KUS LEGENDY JE OVLADAČ A MUSÍ TO O SOBĚ ŘÍCT, 2. září, opravář
+         dráhy kresby (nález N9). Klik na něj od vlny 14 zvýrazňuje díl
+         kresby, ale kus byl holý <span>: naměřeno 8 kusů na Zakázkách,
+         4 na Výhledu, 2 na GitHubu a Boardu a z toho 0 zaostřitelných,
+         takže od klávesnice ani od odečítače obrazovky k té funkci
+         nevedla cesta. Role a tabindex ji otvírají, Enter a mezerník
+         obsluhuje kresba.js výš.
+
+         PROČ NE CÍL DOTYKU 44 BODŮ (vkus H2). Kusy stojí v řádku vedle
+         sebe po 8 bodech mezery a legenda se láme do dvou řádků;
+         čtyřiačtyřicítka by je na telefonu 402 překryla mezi sebou,
+         a překryv zásahových ploch H2 zakazuje výslovně. Kus je druhá
+         cesta k témuž, co nese kresba sama (ta je od tohohle kola
+         zaostřitelná a čtou se v ní šipky), ne jediná: proto zůstává
+         u výšky řádku legendy a hodnota vedle něj stojí napsaná
+         číslem. Zapsáno jako vědomá odchylka, ne přehlédnutí. */
+      kus.setAttribute('role', 'button');
+      kus.setAttribute('tabindex', '0');
+      var poradi = (p.index === undefined || p.index === null) ? i : p.index;
+      kus.setAttribute('data-index', String(poradi));
+      if (p.stupen !== undefined && p.stupen !== null) {
+        kus.setAttribute('data-stupen', String(p.stupen));
+      }
       var vzorek = document.createElement('i');
       vzorek.className = 'vzorek ' + (p.trida || '');
       kus.appendChild(vzorek);
@@ -1659,6 +3193,28 @@ window.Etalon = window.Etalon || {};
         h.textContent = p.hodnota;
         kus.appendChild(h);
       }
+      if (volby.procenta && typeof p.podil === 'number' && isFinite(p.podil)) {
+        var pr = document.createElement('i');
+        pr.className = 'procento';
+        pr.textContent = Math.round(p.podil * 100) + '%';
+        kus.appendChild(pr);
+      }
+      if (volby.pruhy) {
+        var pruh = document.createElement('i');
+        pruh.className = 'pruh q-pruh mala';
+        pruh.setAttribute('role', 'progressbar');
+        var podil = (typeof p.podil === 'number' && isFinite(p.podil))
+          ? Math.max(0, Math.min(1, p.podil)) : 0;
+        pruh.setAttribute('aria-valuenow', Math.round(podil * 100));
+        pruh.setAttribute('aria-valuemin', '0');
+        pruh.setAttribute('aria-valuemax', '100');
+        var dil = document.createElement('i');
+        // Podíl jde do vlastní vlastnosti a CSS z ní dělá scaleX:
+        // width by se animovala rozvržením (vkus P2), transform ne.
+        dil.style.setProperty('--podil', podil);
+        pruh.appendChild(dil);
+        kus.appendChild(pruh);
+      }
       box.appendChild(kus);
     });
     return box;
@@ -1671,6 +3227,22 @@ window.Etalon = window.Etalon || {};
     schovej: schovej,
     // Volá 05-graf.js z osad() při každém překreslení cizího pásu.
     osaz: osaz,
+    // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
+    // uprostřed a tentýž problém s dírou.
+    usadPopisStredu: usadPopisStredu,
+    /* Světelný spád těla se vystavuje pro kresby.js ze stejného důvodu
+       jako pásma níž: druhá kopie téhož přechodu by se s touhle
+       rozešla hned, jak by jedna dostala zarážku navíc, a stop-color
+       obou kopií čte jeden a týž blok CSS. */
+    spadTela: spadTela,
+    /* PÁSMA SE VYSTAVUJÍ PRO kresby.js, 2. září, opravář dráhy kresby
+       (návrh O14 od stavitele obr-penize). Roční Income kreslí
+       K2.slozena a ta pásmo neuměla, takže limit DPH 2 000 000
+       (obrat, limit a zbytek stojí v boku VAT this year jako tři
+       čísla) neměl kde ležet. Druhá kopie kresliPasma v kresby.js by
+       se s touhle rozešla hned, jak by jedna dostala šrafu navíc:
+       vzor šraf i svorky bydlí tady, tak se odsud i půjčují. */
+    kresliPasma: kresliPasma,
     // Kresba pěti typů, které appka neměla.
     cara: cara,
     plocha: plocha,

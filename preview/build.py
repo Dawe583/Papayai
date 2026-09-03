@@ -481,10 +481,41 @@ def zkontroluj_nabidku() -> tuple:
 # než regulární výraz nad zdrojem, protože se čte, co appka doopravdy má.
 
 
+def paprsky(stem: str) -> str:
+    """Plátno paprsků kůže skla, první dítě .screen (Kokonut UI
+    beams-background.tsx 1.0.0, rodina q-zem-paprsky).
+
+    Sází ho sestavení, ne modul: je to zem pod celou obrazovkou, tedy
+    rám, a kreslí ho preview/kokonut.js (12 pruhů jednoho tónu, hue 210,
+    krytí strop 0,10, canvas blur 15, rAF jen při viditelném dokumentu
+    a jen ve skle). Bez kokonut.js zůstává plátno prázdné a s atributem
+    hidden, tedy display none (app.css, oddíl PAPRSKY), takže brány
+    kompozice a mezer, které canvas počítají mezi kresby, měří dnešní
+    stav: žádná plocha navíc. kokonut.js hidden sundá až při prvním
+    kreslení ve skle a v kůži Surface ho vrátí (jeden zdroj světla,
+    etalon.css --sk-zem-lesk; app.css to jistí i stylem).
+
+    Přihlášení má nad zemí jen jednu kartu, tak paprsky smí být o něco
+    silnější: data-kryti 0,14. Strop plyne z kontrastu: check.js měří
+    text proti nejtmavšímu bodu podkladu a --ink-3 drží při krytí 0,10
+    5,3:1, při 0,28 by spadla pod 4,5:1 (inventura Kokonut, konflikt
+    Beams Background). Galerie plátno nedostává: neběží v ní skript,
+    prázdné plátno by tam jen měnilo počet prvků na obrazovce."""
+    kryti = ' data-kryti="0.14"' if stem == "34-prihlaseni" else ""
+    return '<canvas class="q-zem-paprsky" aria-hidden="true" hidden%s></canvas>' % kryti
+
+
 def propoj(stem: str, frag: str) -> str:
     """Z fragmentu galerie udělá obrazovku appky."""
     t = frag.replace('<i class="notch"></i>\n', "")
     t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*\n', "\n", t, flags=re.S)
+    # Plátno paprsků jako první dítě .screen, jen v appce (viz paprsky).
+    t = re.sub(
+        r'(<div class="screen[^"]*"[^>]*>)',
+        lambda m: m.group(1) + "\n    " + paprsky(stem),
+        t,
+        count=1,
+    )
     return rozbal_listu(t, True)
 
 
@@ -675,6 +706,7 @@ def vyrez_obrazovku(frag: str):
 # SLOTY hned, jak se změnil modul: ještě po zrušení Času tady visel slot
 # na stopky, které už neexistovaly.
 REJSTRIK = """<div class="screen rejstrik">
+  <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
   <div class="stage">
     <span class="lbl mt3">Preview</span>
     <div class="pair mt4">
@@ -689,7 +721,18 @@ REJSTRIK = """<div class="screen rejstrik">
   %s
 </div>"""
 
-PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
+# Závěs před plachtou: vrstva pod deskou plachty, přes celou obrazovku.
+# Do 2. září plachta ležela přímo přes obsah bez ztlumení podkladu
+# (nález 9 kritiků, stůl 1440, snímek dialog-stul-noc: plachta 640 x 370
+# na x 400 az 1040, podklad kolem plný kontrast). Vrstva je vlastní
+# prvek, ne ::before plachty: plachta nese transform (pohyb.css .sheet),
+# takže by fixed pseudoprvek uvnitř ní měl za kotvu ji samu a zakryl by
+# jen ji. Nasazuje ho app.js spolu s třídou on plachty a odchází za
+# 150 ms (vkus P4: odchod kratší, jen krytí); kreslí ho app.css, oddíl
+# ZÁVĚS PLACHTY, a jen v kůži Surface, protože sklo měří kontrast
+# obrazovek pod plachtou ve dnešních číslech.
+ZAVES = """<div class="zaves" id="zaves" aria-hidden="true"></div>"""
+PLOCHA = ZAVES + """<div class="sheet plocha" id="plocha"></div>"""
 
 ZAMEK = (
     """<div class="zamek" id="zamek">
@@ -1158,7 +1201,19 @@ def sestav_appku(css: str) -> str:
                 "qr.js",
                 "sablony.js",
                 "soucastky.js",
+                # kokonut.js hned za soucastky.js: 22 rodin z Kokonut UI
+                # (Etalon.kokonut.navesit) staví na jeho vrstvách
+                # (q-nabidka pod q-ucet, putovní tabindex v q-kolotoc)
+                # a moduly i app.js se na něj ptají až za stráží
+                # if (window.Etalon.kokonut), takže prázdný soubor nic
+                # nepoloží. Vlna 15, 2. září.
+                "kokonut.js",
                 "kresba.js",
+                # kresby.js hned za kresba.js: 17 kreseb z bklit
+                # (Etalon.kresby, K2) si od kresba.js bere bublinu,
+                # mirim a tokeny os, a modulům se nabízí za stráží
+                # if (K2 && K2.trychtyr). Vlna 15, 2. září.
+                "kresby.js",
                 "tabulka.js",
                 "povel.js",
             )
@@ -1642,7 +1697,16 @@ def zkontroluj_zapsane(cesty) -> list:
 # součástkách a musí je umět přebít; před grafy proto, že kresba dat je
 # nejvyšší vrstva a nesmí ji přebít nic, jinak by graf vypadal jinak
 # podle toho, co kolem něj na obrazovce stojí.
-VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css")
+#
+# Vlna 15 (2. září) přidává šestou vrstvu kokonut.css ZA grafy.css: nese
+# 22 nových rodin přenesených z Kokonut UI (q-psaci-pole, q-stoh,
+# q-kolotoc, q-ucet a další), tedy součástky, ne kresbu dat, a stojí až
+# za grafy proto, že kresba se přebíjet nesmí, kdežto rodina, která
+# graf hostí (q-kostra.graf, q-preklop s grafem uvnitř), musí umět
+# přebít knihovnu i tabulku. Chybějící soubor slozeny_styl() přeskočí,
+# takže sestavení jede i v kole, kdy kokonut.css ještě nikdo nenapsal
+# (2. září dopoledne: soubor neexistuje, sestavení 0 chyb).
+VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css")
 
 
 def slozeny_styl() -> str:

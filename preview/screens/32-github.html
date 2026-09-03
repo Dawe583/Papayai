@@ -425,6 +425,19 @@
   @container deska (min-width: 858px) {
     body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
   }
+
+  /* MŮJ ROK DOSTÁVÁ V KŮŽI SURFACE PLÁT.
+
+     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+     blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
+     stín none, žádný natřený potomek, tedy hero i celá mřížka roku
+     ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
+     přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
+     do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
+
+     Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
+     (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
+     dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -460,7 +473,7 @@
            obrazovka otevírá. Hero týmu níž se proto zmenší na .hero.sm,
            jakmile je tenhle blok vidět.
            ============================================================ -->
-      <div class="mt3" data-p="mujRok" hidden>
+      <div class="mt3 sk-plat" data-p="mujRok" hidden>
 
         <div class="hstack">
           <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
@@ -513,7 +526,17 @@
         <span>Your contribution grid, repositories and commits. The token
           stays on this device.</span>
         <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-go="pripojeni">Connect GitHub</button>
+          <!-- POSUVNÝ NÁPIS (Kokonut UI slide-text-button, modifikátor
+               q-btn.posuv z preview/knihovna.css). Tlačítko dnes říká,
+               CO chci, ale ne KAM to vede; věta nad ním to vysvětluje
+               třemi řádky. Druhý nápis stojí v DOM taky, takže slot má
+               šířku podle delšího z obou a tlačítko se při najetí nehne
+               ani o bod (vkus H3). Přejezd je 250 ms --ease a jen pod
+               hover:hover: na dotyku by se druhý nápis nikdy neukázal
+               a byl by to slib pro nikoho. -->
+          <button class="q-btn plny akcent posuv" type="button" data-go="pripojeni">
+            <span class="q-btn-posuv"><span>Connect GitHub</span><span aria-hidden="true">Opens Connection</span></span>
+          </button>
         </div>
       </div>
 
@@ -604,6 +627,15 @@
                že sloupec je nižší než pravda, a to se z grafu poznat
                nedá. Kreslí se jen v poloze Lines a jen tehdy, když
                nějaký repozitář ve stavu bezStatistiky doopravdy je. -->
+          <!-- GITHUB TEPRVE POČÍTÁ ŘÁDKY: kostra pásu sloupců
+               (kresby.js kostraGrafu, tvar sloupce) místo holé věty.
+               Nula řádků není výsledek, je to stav, a věta to říkala
+               slovem, kdežto na místě, kde se řádky kreslí, nestálo
+               nic. Kostra drží to místo a pulzuje 2,2 s, tedy jediná
+               smyčka povolená u čekání (doktrína: pohyb bez sdělení se
+               škrtá, čekání sdělení je). P.hlidejSmycky ji zastaví,
+               jakmile sjede mimo obraz. Kreslí ji 72-github.js. -->
+          <div class="mt2" data-p="pocitaKostra" hidden></div>
           <div class="pod mt1" data-p="vetaPocita" hidden>Lines for acme/api are still being counted.</div>
         </div>
 
@@ -624,6 +656,20 @@
             <span class="lbl">By person</span>
             <span class="lbl">commits</span>
           </div>
+          <!-- PRSTENCE PO LIDECH (bklit packages/ui/src/charts
+               /radial-chart.tsx, @bklitui/ui 0.0.0; kreslí K2.prstence
+               z preview/kresby.js, 96 na 96 bodů, nejvýš čtyři, pátý
+               a další se slévají do Others).
+
+               PROČ VEDLE MATICE. Matice pod tím je o ČASE: každý řádek
+               ukazuje, kdy ten člověk pracoval. Otázka "kdo z toho
+               kolik" se z ní čte špatně, protože řady jsou nízké a
+               poměr se musí sečíst očima přes pět týdnů. Prstence
+               odpovídají právě na ni, každý proti nejvyššímu součtu,
+               a střed nese součet za tým. Kresba je 96 bodů v obou
+               kůžích i na obou zařízeních (shoda.js měří na bod);
+               bez kresby zůstane host prázdný a matice platí dál. -->
+          <div class="lide-prstence mt1" data-p="lidePrstence"></div>
           <div class="mt1" data-p="lide">
             <div class="clovek">
               <div class="radek">
@@ -726,6 +772,19 @@
           <span class="lbl">Languages</span>
           <span class="lbl">repos</span>
         </div>
+        <!-- PRSTENEC JAZYKŮ (kresba.js K.prstenec, díly a legenda
+             ve svislém tvaru s procenty; recept legendy z bklit
+             packages/ui/src/charts/legend.tsx, @bklitui/ui 0.0.0).
+
+             PROČ. Seznam pod tím říká, kolik repozitářů který jazyk má,
+             ale ne jak velký kus roku to je: pět jazyků po jednom repu
+             a jeden jazyk s pěti se v seznamu čtou stejně dlouho.
+             Prstenec kreslí poměr a jeho legenda si se seznamem
+             nekonkuruje, protože stojí nad ním a nese procenta, ne
+             počty. Souhra jde oběma směry (najetí na díl zvýrazní kus
+             legendy a naopak). U jediného jazyka je to plný kruh bez
+             informace a nekreslí se vůbec. -->
+        <div class="mt2 sk-plat" data-p="rokJazykyPrstenec"></div>
         <div class="list tight mt1" data-p="rokJazyky"></div>
       </div>
 

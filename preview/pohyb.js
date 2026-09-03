@@ -46,6 +46,41 @@
                               doktrína 20. srpna, viz oddíl SVĚTLO níž
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
+   Vlna 15 (2. září), přeneseno z motion.dev (Motion 12.23, dokumentace
+   motion.dev/docs čtená 1. září), každá funkce s citací v komentáři
+   u svého oddílu; knihovna se neinstaluje (docs/20-upgrade.md, oddíl 2):
+
+     sled(kroky, volby)       sekvence úkonu s relativním časem at,
+                              strop 420 ms na celý sled, vrací Promise
+     pruzina(k, c, m, v0)     pružina za běhu s počáteční rychlostí,
+                              vrací f(t) s .doba a .krivka (linear())
+     telo(f, ms)              navzorkuje dráhu do zápisu linear()
+     stagger(prvky, odkud, strop, krivka, start)  křivka rozložení easeOut
+     dojedVse()               brány: čekající prvky pod ohybem dojedou hned
+     najeti(el, start)        najetí na stole, dotyk se filtruje
+     odejdi(el, volby)        odchod prvku, vrací Promise (mode wait)
+     stehuj(zdroj, cil)       sdílený prvek mezi obrazovkami
+     posledniStisk()          prvek, na který se naposled sáhlo
+     slova(el)                titulek po slovech
+     prejezd(seznam, akce)    přejezd prstem po řádku doprava a doleva
+     tahni(el, hosty, volby)  přeskládání tažením nad prerovnej
+     hlidejSmycky(korenec)    smyčky mimo obraz stojí (třída stoji)
+     jiskry(el)               šest teček akcentu z tlačítka
+     volitelny()              vždycky true, viz komentář u funkce
+
+   PREROVNEJ, PRESUN A PREPNI MĚLY K 1. ZÁŘÍ NULA VOLÁNÍ v modulech
+   i v app.js (grep přes preview/moduly a app.js), takže FLIP při
+   filtru, řazení a přepnutí grafu na obrazovkách neběžel. Od téhle
+   vlny je volají 10-cas.js (filtr Mine a Everyone), 40-obchod.js
+   (stav nabídky, filtr slibů), 20-penize.js (Month a Year),
+   tabulka.js (řazení, tr s data-id) a kokonut.js (jezdec segmentů a
+   záložek), všechny za stráží if (P && P.prerovnej). K tomu tři nové
+   volby: jenPoloha (layout="position" z Motionu: měřítko se nepřehrává,
+   sx = sy = 1, protože scale na řádku s textem deformuje písmo a je to
+   vidět i na 4 %), pole rodičů místo jednoho (LayoutGroup: čelo i bok
+   na stole se změří jedním měřením a přehrají naráz) a vynech (prvek,
+   který se neměří ani nepřehrává, drží ho prst v tahni()).
+
    Dvě věci se nevolají, ty se nasadí samy na dokument a chytají
    i to, co v DOM vznikne až za hodinu:
 
@@ -423,9 +458,19 @@ window.Etalon = window.Etalon || {};
 
   /** Count-up všem hlavním číslům pohledu. Volá ho najezd(), tedy jen
       příchod obrazovky; překreslení obsahu se ho nedotkne. */
+  // OD 2. ZÁŘÍ I TROJICE NA HOME A ČÍSLO KARTY. Home nemá .hero, takže
+  // se tři čísla (.stats .n: Paid, Runway, Jobs in progress) přepisovala
+  // střihem (08-prehled.js pis), a číslo karty Scénářů (.q-karta .cislo)
+  // taky. Táž pravidla jako u .hero: jedno holé číslo, od třetiny,
+  // 300 ms, západka 1200 ms proti opakování z prekresli(). Text
+  // s jednotkou ("Over a year", "12 d") mřížkou POCET_ZAPIS neprojde
+  // a zůstane stát, jak má (motion.dev/docs/animate, oddíl Single
+  // values: animate(0, 100, {onUpdate}), Motion 12.23).
+  var HLAVNI_CISLA = '.hero, .stats .n, .q-karta .cislo';
+
   function spoctiHlavni(korenec) {
     if (!korenec || !korenec.querySelectorAll) return;
-    [].forEach.call(korenec.querySelectorAll('.hero'), spocti);
+    [].forEach.call(korenec.querySelectorAll(HLAVNI_CISLA), spocti);
   }
 
   // ============================================================
@@ -573,6 +618,164 @@ window.Etalon = window.Etalon || {};
     stagger(plocha.children, odkud);
     plocha.classList.add('lamely');
     uklidPo(plocha, 'lamely');
+    cekaniPodOhybem(plocha);
+  }
+
+  // ============================================================
+  // PŘÍCHOD POD OHYBEM (inView)
+  //
+  // motion.dev/docs/inview, Motion 12.23: inView(el, cb, {root, margin,
+  // amount}) je IntersectionObserver s prahem a okrajem, návrat bez
+  // funkce znamená once. Tady totéž: na 402 x 874 leží pod ohybem na
+  // Home seznam Waiting, na Kase karty VAT a Flat tax, na Reportu
+  // záložky a seznamy. Do 2. září odjely svou lamelu naslepo v prvních
+  // 408 ms a při dorolování už stály. Teď přijedou, až na ně člověk
+  // dojede: rolování je řada malých příchodů, ne jeden střih nahoře
+  // a klid dole. Kořen pozorování je .stage (vlastní rolování), práh
+  // 0,2 a okraj -8 % zdola, aby blok přijel, až je ho vidět pětina,
+  // ne první bod.
+  //
+  // ČEKAJÍCÍ PRVEK NEDRŽÍ PAUZNUTOU ANIMACI, DRŽÍ PRVNÍ SNÍMEK VE STYLU.
+  // Inventura navrhla animation-play-state: paused. Změřeno proti
+  // branám: preview/projdi.js (DOTYKOVE_MERENI, řádek 2153) čeká přes
+  // Promise.allSettled na finished KAŽDÉ konečné animace v dokumentu,
+  // a pauznutá animace nedoběhne nikdy, takže by brána visela. Proto
+  // .ceka nese jen první snímek dojezdu ve stylu (děti bloku 9 bodů
+  // dolů přes translate, krytí 1) a žádnou animaci; probuzení sundá
+  // .ceka, nasadí .dojizdi a teprve ta animaci pustí (dojezd
+  // v pohyb.css, jen posun, a na dětech bloku, ne na bloku: brána
+  // mezery.js měří díry z rámečků bloků a posunutý blok jí hnul dírou
+  // o 4 až 9 bodů, viz komentář u .ceka v pohyb.css). Krytí se
+  // nedrží na nule schválně: preview/shoda.js (videt, řádek 392) a
+  // preview/stul.js prvek s opacity 0 z počtu vyřadí a na telefonu by
+  // pod ohybem chyběly součástky, které na stole stojí. Dojezd jen na
+  // transformu je táž zásada jako u .prazdno (kontrast se měří na
+  // pixelech). Měření: na Home 402 x 874 čeká 2 z 7 dětí plochy
+  // (mřížka roku a seznam Waiting), na 1440 x 900 0; na Kase 402
+  // 3 z 8.
+  //
+  // MĚŘÍ SE VŠECHNO PŘED PRVNÍM ZÁPISEM, jinak přepočet za každý prvek.
+  // Rytá linka, mřížka modulů, hláška, oznámení a prázdno se nečekají:
+  // mají vlastní pravidla příchodu (výjimka u .najezd > * v pohyb.css).
+  // Pozorovatel žije, dokud se prvky nedorolují nebo obrazovka nepřepne
+  // (prechod() ho na starém pohledu ruší), uklidPo() na něj nesahá.
+  // ============================================================
+
+  var OHYB_PODIL = 0.9;     // od kolika výšky plochy se prvek čeká
+  var NECEKA = '.mods, .rule, .q-alert, .q-toast, .prazdno, .q-prubeh-cteni';
+
+  function zrusCekani(plocha) {
+    if (!plocha) return;
+    if (plocha.__io) { plocha.__io.disconnect(); plocha.__io = null; }
+    [].forEach.call(plocha.querySelectorAll('.ceka'), function (d) { d.classList.remove('ceka'); });
+  }
+
+  function probud(d) {
+    if (!d.classList.contains('ceka')) return;
+    d.style.setProperty('--i', 0);
+    d.classList.remove('ceka');
+    d.classList.add('dojizdi');
+    uklidPo(d, 'dojizdi');
+  }
+
+  function cekaniPodOhybem(plocha) {
+    zrusCekani(plocha);
+    if (!window.IntersectionObserver) return;
+    var stage = plocha.closest('.stage') || plocha;
+    var vyska = stage.clientHeight;
+    if (!(vyska > 0)) return;
+    var deti = [].filter.call(plocha.children, function (d) {
+      return !d.matches(NECEKA) && !d.hidden;
+    });
+    // Měří se proti VIDITELNÉMU vršku plochy, ne proti začátku obsahu:
+    // lamely() volají moduly i na seznam, který se přestavěl, když už
+    // je plocha dorolovaná, a pod ohybem je to, co je pod dolní hranou
+    // výřezu teď, ne co je hluboko v obsahu.
+    var vrsek = stage.getBoundingClientRect().top;
+    var mereni = deti.map(function (d) { return d.getBoundingClientRect().top - vrsek; });
+    var io = new IntersectionObserver(function (zaznamy) {
+      zaznamy.forEach(function (z) {
+        if (!z.isIntersecting) return;
+        probud(z.target);
+        io.unobserve(z.target);
+      });
+    }, { root: stage, threshold: 0.2, rootMargin: '4000px 0px -8% 0px' });
+    // OKRAJ NAHOŘE 4000 BODŮ, a je to kvůli skoku. Pozorovatel počítá
+    // průnik po snímcích, takže blok, přes který plocha přeskočila
+    // jedním zápisem scrollTop (odkaz na kotvu, brána, která roluje na
+    // dno), se nikdy neprotnul a čekal by nad výřezem napořád: naměřeno
+    // na Kase 402 po skoku na dno 1663 bodů 3 z 5 bloků s dětmi o 9 bodů
+    // níž. S okrajem nahoře se za protnutý počítá i blok nad výřezem,
+    // takže se probudí, jakmile ho plocha mine, kterýmkoli směrem.
+    // Čeká jen prvek, který se dorolováním DÁ probudit: po dojetí na
+    // dno plochy musí být vidět aspoň pětina jeho výšky nad okrajem
+    // -8 %, jinak pozorovatel nevystřelí nikdy a prvek by stál o 9 bodů
+    // níž napořád. Naměřeno branou mezery.js proti snímku: First run
+    // na 1440 a 1920 díra 24 na 33 bodů, Cash 402 24 na 28,2, Automation
+    // 402 24 na 32,1, všechno bloky u dna plochy, která roluje o pár
+    // bodů nebo vůbec. Po téhle podmínce zpět na 24.
+    var dno = Math.max(0, stage.scrollHeight - stage.clientHeight - stage.scrollTop);
+    // Blok plochy posouvá děti, položka seznamu z lamely() sebe (pohyb.css).
+    var naDeti = plocha.matches('.stage, .celo-tok');
+    var kolik = 0;
+    deti.forEach(function (d, i) {
+      if (mereni[i] <= vyska * OHYB_PODIL) return;
+      var h = d.getBoundingClientRect().height;
+      var videt = vyska * 0.92 - (mereni[i] - dno);
+      if (!(h > 0) || videt < h * 0.2) return;
+      // Dojezd jede na dětech bloku (viz pohyb.css, .ceka > *). Blok
+      // bez dětí, tedy odstavec holého textu (Soukromí), by neměl co
+      // posunout, tak dostane jednou obal <span class="q-ohyb"> přes
+      // celý obsah; display: block v pohyb.css nechá sazbu, jak byla.
+      if (naDeti && !d.children.length && (d.textContent || '').trim()) {
+        var obal = document.createElement('span');
+        obal.className = 'q-ohyb';
+        while (d.firstChild) obal.appendChild(d.firstChild);
+        d.appendChild(obal);
+      }
+      d.classList.add('ceka');
+      io.observe(d);
+      kolik += 1;
+    });
+    if (!kolik) { io.disconnect(); return; }
+    plocha.__io = io;
+  }
+
+  /** Brána pro měření: všechno, co čeká pod ohybem, dojede hned, a
+      každá konečná animace v dokumentu se dokončí. Volá app.js
+      (window.Etalon.app.dojedVse) a snímkové skripty před focením,
+      aby check.js a projdi.js měřily klidový stav a ne čekání. */
+  function dojedVse() {
+    [].forEach.call(document.querySelectorAll('.ceka'), function (d) {
+      d.classList.remove('ceka');
+    });
+    [].forEach.call(document.querySelectorAll('.stage'), function (s) { zrusCekani(s); });
+    // Setrvačnost listu (oddíl SETRVAČNOST LISTU NA PLÁTU níž) se ruší
+    // hned, bez pružiny: brána fotí klidový stav a vlek je z definice
+    // stav za jízdy. Bez tohohle řádku by check.js a projdi.js mohly
+    // zastihnout řádky o dva body níž, kdyby fotily do 140 ms po
+    // odrolování, a hlásily by rozdíl proti stolu, který tam není.
+    [].forEach.call(document.querySelectorAll('.vlecen'), function (s) { vlekZrus(s); });
+    if (typeof document.getAnimations !== 'function') return;
+    document.getAnimations().forEach(function (a) {
+      try {
+        if (a.effect && a.effect.getTiming().iterations === Infinity) return;
+        // ANIMACE NA ROLOVACÍ OSE SE NEDOJÍŽDÍ. Linka průběhu čtení
+        // (.q-prubeh-cteni, animation-timeline: scroll(nearest)) nemá
+        // čas, má polohu: dojet ji znamená přepsat naměřenou polohu
+        // papíru jedničkou. Naměřeno 2. září na sestavené appce,
+        // Chromium 141, obrazovka Soukromí odrolovaná do půlky:
+        // před dojedVse scaleX 0,500, po dojedVse scaleX 1,000, tedy
+        // linka přes celou desku u papíru přečteného z poloviny.
+        // Report tuhle past obchází místním "animation: none"
+        // (screens/30-report.html:382) a od téhle stráže ho může
+        // pustit; Soukromí ji nemělo. Táž stráž stojí v projdi.js
+        // (řádek 2182), tam kvůli tomu, že Animation.finished se
+        // na ScrollTimeline nesplní nikdy.
+        if (a.timeline && a.timeline !== document.timeline) return;
+        a.finish();
+      } catch (e) {}
+    });
   }
 
   /** Nasadí příchod součástkám knihovny uvnitř plochy.
@@ -634,6 +837,12 @@ window.Etalon = window.Etalon || {};
     });
     plocha.classList.add('najezd');
     uklidPo(plocha, 'najezd');
+    cekaniPodOhybem(plocha);
+    hlidejSmycky(korenec);
+    // Ikona dosednutého slotu lišty se kreslí jednotkovou délkou cesty
+    // (oddíl KRESLENÍ CEST níž); značku pathLength cesty z app.js
+    // nenesou, tak se dopíše tady, jednou na každou vykreslenou lištu.
+    jednotkoveCesty(document.querySelectorAll('.dock .slot svg path'));
 
     rozjezd(korenec, '.bars');
     rozjezd(korenec, '.phases');
@@ -660,7 +869,16 @@ window.Etalon = window.Etalon || {};
   // znovu a animace se restartuje nebo utne.
   // ============================================================
 
-  var ODCHOD = 340;   // musí sedět na --t-prichod v pohyb.css
+  // BÝVALO 340, ZE DNE PŘED 21. SRPNEM. --t-prichod v pohyb.css tehdy
+  // neslo 340 ms (dobu pružiny plachty); od 21. srpna nese 225 ms
+  // (MUI enteringScreen, docs/03-design.md řádek 680) a --t-prichod
+  // řídí i .view.odchazi > .screen (pohyb.css, "animation: odchod
+  // var(--t-prichod)..."). Konstanta se při té změně nepřepsala, takže
+  // časovač čekal o 115 ms déle, než animace doopravdy běžela: odjíždějící
+  // pohled dojel a stál neviditelný (opacity 0, pointer-events none) ještě
+  // 115 ms navíc, než ho tenhle časovač smazal z kresby. Neviditelně, ale
+  // zbytečně, a komentář tvrdil hodnotu, kterou soubor už dávno nenesl.
+  var ODCHOD = 225;   // musí sedět na --t-prichod v pohyb.css
 
   function prechod(stary, novy, zpet) {
     if (stary && stary !== novy) {
@@ -670,6 +888,10 @@ window.Etalon = window.Etalon || {};
       // příchod, který je na on navázaný, by přebil tenhle odchod.
       stary.classList.remove('on', 'zpet');
       stary.classList.remove('odchazi', 'odchazi-zpet');
+      // Prvky, které na staré obrazovce čekaly pod ohybem, čekat
+      // přestanou: pozorovatel by jinak držel pohled, který už není
+      // vidět, a při návratu ho najezd() stejně nasadí znovu.
+      [].forEach.call(stary.querySelectorAll('.stage'), zrusCekani);
       if (!bezPohybu()) {
         void stary.offsetWidth;
         stary.classList.add(zpet ? 'odchazi-zpet' : 'odchazi');
@@ -1070,15 +1292,54 @@ window.Etalon = window.Etalon || {};
     sviticiEl = nosnik;
   }
 
-  function pustStisk(hned) {
+  // Poslední stisknutý prvek si pamatuje soubor i po puštění: app.js
+  // jdi() si z něj bere zdroj sdíleného prvku (oddíl SDÍLENÝ PRVEK níž).
+  var posledniStisknuty = null;
+
+  /** Vrací prvek, na který se naposled sáhlo, dokud je v dokumentu.
+      Bez sáhnutí (klávesnice přes hash, start appky) je to null. */
+  function posledniStisk() {
+    if (posledniStisknuty && !posledniStisknuty.isConnected) posledniStisknuty = null;
+    return posledniStisknuty;
+  }
+
+  /** Příznak úspěchu z motion.dev/docs/press (Motion 12.23: press(el,
+      start => (end, {success})): stisk, který skončil nad prvkem, je
+      úspěch; zrušení (tah přes práh, pointercancel, zvednutí mimo)
+      úspěch není. Modul si to přečte z události 'stisk-hotov' na prvku
+      (detail.uspech) a cvakne jen při úspěchu; třída .stisk jde pryč
+      stejně v obou případech. Bublá, aby ji chytila delegace. */
+  function ohlasStisk(el, uspech) {
+    if (!el || typeof CustomEvent !== 'function') return;
+    try {
+      el.dispatchEvent(new CustomEvent('stisk-hotov', { bubbles: true, detail: { uspech: !!uspech } }));
+    } catch (e) {}
+  }
+
+  function pustStisk(hned, uspech) {
     zhasni();
     var el = stisknuty;
     if (!el) return;
     stisknuty = null;
     clearTimeout(el.__pustit);
+    ohlasStisk(el, uspech);
     var zbyva = hned ? 0 : MIN_STISK - (Date.now() - stiskOd);
     if (zbyva <= 0) { el.classList.remove('stisk'); return; }
     el.__pustit = setTimeout(function () { el.classList.remove('stisk'); }, zbyva);
+  }
+
+  /** Zvednutí nad prvkem, na kterém stisk začal, je úspěch. Ptá se
+      cíle události i toho, co leží pod ukazovátkem: cíl pointerup
+      je při zachycení ukazovátka pořád původní prvek, i když prst
+      mezitím odjel vedle. */
+  function stiskUspel(e) {
+    if (!stisknuty || !e) return false;
+    if (e.target && stisknuty.contains(e.target)) {
+      var pod = null;
+      try { pod = document.elementFromPoint(e.clientX, e.clientY); } catch (er) {}
+      return !pod || stisknuty.contains(pod);
+    }
+    return false;
   }
 
   function chytStisk(e) {
@@ -1091,6 +1352,7 @@ window.Etalon = window.Etalon || {};
     var el = kam.closest(MACKATELNE);
     if (!el) return;
     stisknuty = el;
+    posledniStisknuty = el;
     stiskOd = Date.now();
     stiskX = e.clientX;
     stiskY = e.clientY;
@@ -1100,8 +1362,40 @@ window.Etalon = window.Etalon || {};
     nasvit(el, e.clientX, e.clientY);
   }
 
+  // STISK Z KLÁVESNICE, od 2. září (motion.dev/docs/press, Motion 12.23:
+  // press() obsluhuje i Enter přes zaostření). Stisk z prstu a myši
+  // byl hotový; zaostřené tlačítko nebo řádek s tabindex z app.js
+  // (dosah klávesnice) na Enter a mezerník neodpověděl ničím, ačkoli
+  // appka klávesnici obsluhuje. Enter i mezerník drží .stisk, dokud
+  // se klávesa drží; opakování klávesy (e.repeat) se nepočítá, jinak
+  // by se stisk restartoval každých 30 ms. V psacím poli klávesa píše,
+  // ne mačká. Zvednutí klávesy je vždycky úspěch: klávesa nemá kam
+  // "odjet mimo prvek".
+  function chytKlavesu(e) {
+    if (e.repeat) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var a = document.activeElement;
+    if (!a || !a.closest || a.closest('input, textarea, select, [contenteditable]')) return;
+    var el = a.closest(MACKATELNE);
+    if (!el) return;
+    pustStisk(true);
+    stisknuty = el;
+    posledniStisknuty = el;
+    stiskOd = Date.now();
+    stiskX = -1e6;   // pointermove se ke klávese nevztahuje
+    stiskY = -1e6;
+    dosedni(el);
+    el.classList.add('stisk');
+  }
+
+  function pustKlavesu(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (stiskX !== -1e6) return;   // stisk z prstu si pouští prst
+    pustStisk(false, true);
+  }
+
   function hlidejStisk(e) {
-    if (!stisknuty) return;
+    if (!stisknuty || stiskX === -1e6) return;
     if (Math.abs(e.clientX - stiskX) > PRAH_ROLOVANI ||
         Math.abs(e.clientY - stiskY) > PRAH_ROLOVANI) pustStisk(true);
   }
@@ -1110,10 +1404,19 @@ window.Etalon = window.Etalon || {};
     var chytat = { passive: true, capture: true };
     document.addEventListener('pointerdown', chytStisk, chytat);
     document.addEventListener('pointermove', hlidejStisk, chytat);
-    document.addEventListener('pointerup', function () { pustStisk(false); }, chytat);
+    document.addEventListener('pointerup', function (e) {
+      // Jiskry se pouštějí z téže delegace, ve které se pouští stisk:
+      // tlačítko s třídou jiskry je jen značka, obsluha je tady.
+      var uspech = stiskUspel(e);
+      var cil = uspech && stisknuty && stisknuty.closest ? stisknuty.closest('.q-btn.jiskry') : null;
+      pustStisk(false, uspech);
+      if (cil) jiskry(cil);
+    }, chytat);
     ['pointercancel', 'contextmenu'].forEach(function (jmeno) {
       document.addEventListener(jmeno, function () { pustStisk(true); }, chytat);
     });
+    document.addEventListener('keydown', chytKlavesu, chytat);
+    document.addEventListener('keyup', pustKlavesu, chytat);
     // Rolování ruší stisk i tehdy, když se prst skoro nepohnul: obsah
     // ujel pod ním a prvek už není tam, kam se ťuklo.
     document.addEventListener('scroll', function () { pustStisk(true); }, chytat);
@@ -1336,17 +1639,38 @@ window.Etalon = window.Etalon || {};
 
   /** Rozdá prvkům pořadí --i podle vzdálenosti od zdroje. Strop je týž
       jako u lamel: dál než čtvrtý krok se nečeká, jinak by dvacátý
-      prvek přidával k rozpočtu 420 ms. */
-  function stagger(prvky, odkud, strop) {
+      prvek přidával k rozpočtu 420 ms.
+
+      KŘIVKA ROZLOŽENÍ A START, od 2. září (motion.dev/docs/stagger,
+      Motion 12.23: stagger(krok, {startDelay, from, ease})). Lineární
+      rozložení nechá každý krok stejně dlouhý; easeOut nechá první
+      položky přijet hustě a poslední řídce, celkem je to týchž
+      4 x 32 = 128 ms, jen se seznam začne číst dřív: pořadí 0, 1,75,
+      3, 3,75, 4 místo 0, 1, 2, 3, 4. Start posune celou řadu o daný
+      počet kroků; Home tak nechá trojici čísel přijet až po výstražné
+      desce (start 1, tedy o 32 ms). Zápis calc(var(--i) * var(--t-radek))
+      v pohyb.css unese desetinné --i, nic se tam nemění. */
+  function stagger(prvky, odkud, strop, krivka, start) {
     if (!prvky) return 0;
     // Jeden prvek se pozná podle nodeType, ne podle chybějící délky:
     // form a select délku mají a rozpadly by se na svá pole a volby.
     var pole = prvky.nodeType === 1 ? [prvky] : [].slice.call(prvky);
     var od = zdroj(odkud, pole.length);
     var mez = strop > 0 ? strop : NAJEZD_STROP;
+    var f = krivka === 'easeOut' ? function (p) { return 1 - (1 - p) * (1 - p); }
+      : (typeof krivka === 'function' ? krivka : null);
+    var nejdal = Math.min(Math.max(pole.length - 1, 1), mez);
+    var posun = start > 0 ? start : 0;
     var nej = 0;
     pole.forEach(function (el, i) {
-      var krok = Math.min(Math.round(Math.abs(od - i)), mez);
+      var d = Math.min(Math.abs(od - i), mez);
+      var krok = f ? Math.round(f(Math.min(1, d / nejdal)) * nejdal * 100) / 100 : Math.round(d);
+      // Start ukrajuje z rozsahu, ne přidává k němu: strop je na celém
+      // sledu (4 kroky a dojezd, 408 ms), takže se poslední kroky
+      // slepí, ne že by pátý přesáhl 420. Naměřeno Playwrightem: šest
+      // prvků, easeOut, start 1 dávalo 1, 2,75, 4, 4,75, 5, 5, tedy
+      // 5 x 32 + 280 = 440 ms; po opravě 1, 2,75, 4, 4, 4, 4.
+      krok = Math.min(krok + posun, mez);
       el.style.setProperty('--i', krok);
       if (krok > nej) nej = krok;
     });
@@ -1379,6 +1703,23 @@ window.Etalon = window.Etalon || {};
   //    nekonečna, tak se takový prvek přeskočí a jen se přestaví.
   // 3. Prvek, který se nehnul. Rozdíl pod půl bodu je pod rozlišením
   //    obrazovky a přehrát ho znamená zaplatit snímek za nic.
+  //
+  // KDO TO VOLÁ, stojí v hlavičce souboru: k 1. září nula volání
+  // v modulech i v app.js (grep, 0 nálezů na P.prerovnej, P.presun
+  // a P.prepni; čtyři nálezy na "prepni(" jsou vlastní funkce
+  // 72-github.js, 75-report.js, povel.js a soucastky.js), od vlny 15
+  // pět volajících. Kvůli nim přibyly TŘI VOLBY (třetí údaj presun()
+  // a volby prerovnej()):
+  //   jenPoloha  sx = sy = 1, tedy layout="position" z Motionu: řádek
+  //              s textem se posune, neškáluje. Deformace písma při
+  //              scale je vidět i na 4 % a řazení tabulky mění výšku
+  //              řádku vždycky.
+  //   rodina     jméno pružiny z pohyb.css (plachta, karta, dialog).
+  //   vynech     prvek nebo seznam prvků, které se neměří ani
+  //              nepřehrávají: tažená karta drží prst, ne animace
+  //              (P.tahni níž ji posílá sem).
+  // Rodičem smí být pole nebo NodeList (LayoutGroup): čelo a bok na
+  // stole se měří naráz, jedním měřením místo dvou.
   // ============================================================
 
   var PRESUN_MEZ = 0.5;      // bodů, pod tím se nic nepřehrává
@@ -1396,12 +1737,16 @@ window.Etalon = window.Etalon || {};
 
   /** Rozdíl dvou obdélníků na transform, který prvek vrátí do prvního.
       Vrací null, když se nehnul nebo když jeden z nich není v kresbě. */
-  function rozdil(a, b) {
+  function rozdil(a, b, volby) {
     if (!a || !b || !a.width || !a.height || !b.width || !b.height) return null;
     var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
     var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
     var sx = a.width / b.width;
     var sy = a.height / b.height;
+    // layout="position" z Motionu (motion.dev/docs/react-layout-animations,
+    // Motion 12.23): řádek s textem, kterému filtr změnil výšku, se jen
+    // posune, neškáluje; deformace písma při scale je vidět i na 4 %.
+    if (volby && volby.jenPoloha) { sx = 1; sy = 1; }
     if (Math.abs(dx) < PRESUN_MEZ && Math.abs(dy) < PRESUN_MEZ &&
         Math.abs(sx - 1) < PRESUN_MERITKO && Math.abs(sy - 1) < PRESUN_MERITKO) return null;
     return 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0)' +
@@ -1418,8 +1763,8 @@ window.Etalon = window.Etalon || {};
       linear() s padesáti body. Kdo linear() neumí, ten na tom zápisu
       spadne, a spadlá animace by znamenala, že se prvek nepřesune
       vůbec: proto záloha, ne výjimka. */
-  function prehraj(el, odkud, kam, doba, krivka) {
-    var t = rozdil(odkud, kam);
+  function prehraj(el, odkud, kam, doba, krivka, volby) {
+    var t = rozdil(odkud, kam, volby);
     if (!t || !umiPrehrat(el)) return;
     function jed(k) {
       return el.animate(
@@ -1452,10 +1797,13 @@ window.Etalon = window.Etalon || {};
       důležité je jen to, že se prvek dá po ní pořád najít. */
   function presun(el, prestav, rodina) {
     if (!el || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+    // Třetí údaj smí být jméno pružiny nebo objekt voleb {rodina,
+    // jenPoloha}; jméno drží kvůli volajícím z 21. srpna.
+    var volby = (rodina && typeof rodina === 'object') ? rodina : { rodina: rodina };
     var odkud = el.getBoundingClientRect();
     prestav();
-    var p = zTokenu(rodina || 'plachta', 340, 'ease-out');
-    prehraj(el, odkud, el.getBoundingClientRect(), p.doba, p.krivka);
+    var p = zTokenu(volby.rodina || 'plachta', 340, 'ease-out');
+    prehraj(el, odkud, el.getBoundingClientRect(), p.doba, p.krivka, volby);
   }
 
   /** Klíč, podle kterého se prvek pozná i po přestavbě. Řazení tabulky
@@ -1479,13 +1827,34 @@ window.Etalon = window.Etalon || {};
       prestav() zahodila, a doprovázet odchod něčeho, co už v dokumentu
       není, by znamenalo držet si jeho kopii. Kdo chce odchod vidět, ať
       použije odeber() a smaže řádek sám. */
+  /** Rodič smí být jeden prvek nebo pole rodičů (LayoutGroup z Motionu,
+      motion.dev/docs/react-layout-animations, Motion 12.23): na stole
+      stojí čelo a bok vedle sebe a jedna přestavba hne oběma, takže se
+      děti všech rodičů změří před přestavbou naráz a přehrají po ní
+      naráz, jedním měřením místo dvou. */
+  function rodice(rodic) {
+    if (!rodic) return [];
+    if (rodic.nodeType === 1) return [rodic];
+    return [].filter.call(rodic, function (r) { return r && r.nodeType === 1; });
+  }
+
+  function jeVynechany(el, vynech) {
+    if (!vynech) return false;
+    if (vynech.nodeType === 1) return el === vynech;
+    return [].indexOf.call(vynech, el) >= 0;
+  }
+
   function prerovnej(rodic, prestav, volby) {
-    if (!rodic || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+    var hosty = rodice(rodic);
+    if (!hosty.length || typeof prestav !== 'function') { if (prestav) prestav(); return; }
     volby = volby || {};
     var pred = {};
-    [].forEach.call(rodic.children, function (el) {
-      var k = klicPrvku(el);
-      if (k !== null) pred[k] = el.getBoundingClientRect();
+    hosty.forEach(function (h) {
+      [].forEach.call(h.children, function (el) {
+        if (jeVynechany(el, volby.vynech)) return;
+        var k = klicPrvku(el);
+        if (k !== null) pred[k] = el.getBoundingClientRect();
+      });
     });
 
     prestav();
@@ -1494,11 +1863,13 @@ window.Etalon = window.Etalon || {};
     // Nejdřív se změří všechno, teprve pak se hýbe. Kdyby se měřilo
     // a přehrávalo prvek po prvku, vynutil by si každý další přepočet
     // rozložení po tom, co předchozí dostal will-change.
-    var po = zmer(rodic.children);
+    var po = [];
+    hosty.forEach(function (h) { po = po.concat(zmer(h.children)); });
     var novy = [];
     po.forEach(function (z) {
+      if (jeVynechany(z.el, volby.vynech)) return;
       var k = klicPrvku(z.el);
-      if (k !== null && pred[k]) prehraj(z.el, pred[k], z.r, p.doba, p.krivka);
+      if (k !== null && pred[k]) prehraj(z.el, pred[k], z.r, p.doba, p.krivka, volby);
       else novy.push(z.el);
     });
     // Nové řádky nemají odkud jet, tak přijedou. Sled se počítá od
@@ -1575,7 +1946,10 @@ window.Etalon = window.Etalon || {};
 
   var DORAZ_TAH = 26;      // bodů tahu, než je z gesta doraz
   var DORAZ_KLID = 500;    // než se odraz smí zopakovat
-  var NETAHAT = '.sheet,.medallion,.lever,.knob,.volic,.uchop,[data-paka]';
+  // .prejizdi a .tazeny od 2. září: řádek pod prstem při přejezdu a
+  // prvek v tahu mají vlastní gesto a doraz by se pod nimi odrazil
+  // podruhé (oddíly PŘEJEZD a TAŽENÍ níž).
+  var NETAHAT = '.sheet,.medallion,.lever,.knob,.volic,.uchop,[data-paka],.prejizdi,.tazeny,.prejezdovy';
 
   var deskaOd = null;
   var deskaJe = null;
@@ -1653,11 +2027,815 @@ window.Etalon = window.Etalon || {};
     document.addEventListener('pointermove', dorazTah, chytat);
   }
 
+  // ============================================================
+  // SETRVAČNOST LISTU NA PLÁTU. Jen kůže Surface (body.plochy).
+  //
+  // Kůže má pět úrovní povrchu a LIST je lehká plocha ležící na PLÁTU
+  // (docs, material.md, oddíl 1): řádek, položka, buňka. Ležící, tedy
+  // ne přilepená. Když se plátem hne, list se rozjede o zlomek vteřiny
+  // později a dosedne zpátky, jakmile se plát zastaví. To je celý ten
+  // efekt: dva body, ne parallax.
+  //
+  // PROČ TO NENÍ PARALLAX A PROČ TO NEBĚŽÍ POŘÁD. Vlek se zapisuje jen
+  // po dobu, kdy plocha doopravdy roluje, a 140 ms po posledním
+  // rolování se srovná na nulu; třída .vlecen pak ze stage padá docela,
+  // takže v klidu na řádcích NENÍ ani vlastnost translate. To není
+  // kosmetika: nenulové translate zakládá pro potomky obsahovací blok
+  // a bublina grafu s position: fixed uvnitř karty by se od něj
+  // odpíchla špatně. V klidu tedy appka vypadá přesně jako předtím
+  // a brány měří totéž co dřív.
+  //
+  // NEJVÝŠ DVA BODY. Doktrína měří stín a posun na body a jeden bod je
+  // nejmenší, co je vidět; tři už na řádku vysokém 44 az 56 bodů
+  // vypadají, jako by se obsah odlepil. Dva body jsou při rychlosti
+  // rolování 10 bodů na událost a víc; pomalejší rolování dostane
+  // úměrně méně, takže se list při opatrném posunu nehne vůbec.
+  //
+  // DOBA. Vlek sám se nasazuje bez čekání (list se rozjíždí s prstem)
+  // a srovnává se pružinou karty, tedy 270 ms s překmitem 4,5 procenta,
+  // touž, kterou dosedá karta a řádek po zvednutí prstu. Nic nového:
+  // strop 0,45 s ani sedm dob MUI se nerozšiřuje.
+  // ============================================================
+
+  var VLEK_BOD = 2;        // nejvýš dva body vleku
+  var VLEK_RYCHLOST = 10;  // bodů rolování na událost pro plný vlek
+  var VLEK_KLID = 140;     // ms bez rolování, po kterých se list srovná
+  var VLEK_DOJEZD = 320;   // pružina karty 270 ms plus rezerva
+
+  /** Srovná list zpátky na plát. Nula se zapíše dřív, než třída padne:
+      kdyby padla hned, translate by zmizelo skokem a list by cuknul. */
+  function vlekSrovnej(pl) {
+    if (!pl) return;
+    pl.style.setProperty('--sk-vlek', '0px');
+    clearTimeout(pl.__vlekDo);
+    pl.__vlekDo = setTimeout(function () {
+      pl.classList.remove('vlecen');
+      pl.style.removeProperty('--sk-vlek');
+    }, VLEK_DOJEZD);
+  }
+
+  /** Okamžitý úklid pro brány a pro přepnutí obrazovky: bez čekání
+      a bez pružiny, protože měřit se má klidový stav. */
+  function vlekZrus(pl) {
+    if (!pl) return;
+    clearTimeout(pl.__vlekDo);
+    clearTimeout(pl.__vlekStop);
+    pl.classList.remove('vlecen');
+    pl.style.removeProperty('--sk-vlek');
+  }
+
+  function vlekZRolovani(e) {
+    var pl = e.target;
+    if (!pl || pl.nodeType !== 1 || !pl.classList) return;
+    // Ve skle se nedělá nic a nesahá se na styl: sklo nemá plát ani
+    // list a rolování je v appce nejčastější událost vůbec. Uklidí se
+    // jedině plocha, na které vlek doopravdy visí, tedy po přepnutí
+    // kůže za jízdy.
+    if (!document.body.classList.contains('plochy')) {
+      if (pl.classList.contains('vlecen')) vlekZrus(pl);
+      return;
+    }
+    if (!pl.classList.contains('stage')) return;
+    var y = pl.scrollTop;
+    var d = y - (pl.__vlekY == null ? y : pl.__vlekY);
+    pl.__vlekY = y;
+    if (!d) return;
+    // Rolování dolů posouvá obsah nahoru, takže list, který se opozdil,
+    // stojí NÍŽ, než kde by měl být: znaménko je proto stejné jako
+    // znaménko posunu plochy.
+    var v = Math.min(VLEK_BOD, Math.abs(d) / VLEK_RYCHLOST * VLEK_BOD);
+    pl.classList.add('vlecen');
+    clearTimeout(pl.__vlekDo);
+    pl.style.setProperty('--sk-vlek', (d > 0 ? v : -v).toFixed(2) + 'px');
+    clearTimeout(pl.__vlekStop);
+    pl.__vlekStop = setTimeout(function () { vlekSrovnej(pl); }, VLEK_KLID);
+  }
+
+  function nasadVlek() {
+    // Rolování nebublá, ale zachytit se dá: capture doručí událost
+    // i z vnitřní plochy, stejně jako to dělá zrušení stisku výš.
+    document.addEventListener('scroll', vlekZRolovani, { passive: true, capture: true });
+  }
+
+  // ============================================================
+  // SEKVENCE ÚKONU (motion.dev/docs/animate, oddíl Timeline sequences,
+  // Motion 12.23: kroky s "at" jako absolutní čas, "+0.5", "-0.2" od
+  // konce předchozího kroku, "<" od začátku předchozího, "<0.1")
+  //
+  // Jeden úkon živnostníka byl do 2. září tři nezávislé třídy se
+  // setTimeout: odškrtnutí slibu je razítko .prave, zamáčknutí řádku
+  // a odchod řádku, každé svým časovačem. Sekvence je sváže do jednoho
+  // děje s relativním časem, takže na sebe navazují stejně na telefonu
+  // i na stole, a strop se počítá na celek.
+  //
+  // STROP 420 MS NA CELÝ SLED, A OŘEZÁVÁ SE ZPOŽDĚNÍ, NE DOBA KROKU.
+  // Doktrína měří strop na jednom přechodu a audit NEJDELŠÍ PŘECHOD
+  // v pohyb.css měří sledy zvlášť; sekvence je sled, takže se sčítá
+  // at plus doba a co přečnívá, přisune se dřív. Táž zásada jako
+  // u lamel: sráží se zpoždění, ne dojezd, který by byl vidět na
+  // každém kroku zvlášť. Snímky jen transform a opacity (vkus P2),
+  // křivku na snímek nese objekt snímku (offset, easing) bez nového
+  // tokenu. Bez WAAPI (el.animate chybí) krok neběží a slib se splní
+  // hned: kdo volá, ať v .then nasadí konečný stav sám.
+  // ============================================================
+
+  var SLED_STROP = 420;
+
+  function sled(kroky, volby) {
+    volby = volby || {};
+    if (!kroky || !kroky.length) return Promise.resolve();
+    var strop = volby.strop > 0 ? Math.min(volby.strop, SLED_STROP) : SLED_STROP;
+    var zaklad = zTokenu('karta', 270, 'ease-out');
+    var startMinuleho = 0, konecMinuleho = 0, anim = [];
+    kroky.forEach(function (k) {
+      var el = k[0], snimky = k[1], o = k[2] || {};
+      if (!el || !snimky) return;
+      var at = o.at, start;
+      if (typeof at === 'number') start = at;
+      else if (at === '<') start = startMinuleho;
+      else if (typeof at === 'string' && at.charAt(0) === '<') start = startMinuleho + Number(at.slice(1));
+      else if (typeof at === 'string' && (at.charAt(0) === '+' || at.charAt(0) === '-')) start = konecMinuleho + Number(at);
+      else start = konecMinuleho;
+      if (!isFinite(start) || start < 0) start = Math.max(0, konecMinuleho);
+      var doba = o.doba > 0 ? o.doba : 225;
+      var krivka = o.krivka || volby.krivka || zaklad.krivka;
+      if (start + doba > strop) start = Math.max(0, strop - doba);
+      if (umiPrehrat(el)) {
+        var a = null;
+        var volbyAnim = { duration: doba, delay: start, easing: krivka, fill: o.fill || 'none' };
+        try { a = el.animate(snimky, volbyAnim); }
+        catch (e) {
+          volbyAnim.easing = 'ease-out';
+          try { a = el.animate(snimky, volbyAnim); } catch (e2) { a = null; }
+        }
+        if (a) anim.push(a);
+      }
+      startMinuleho = start;
+      konecMinuleho = start + doba;
+    });
+    if (!anim.length) return Promise.resolve();
+    return Promise.all(anim.map(function (a) {
+      return a.finished.catch(function () {});
+    })).then(function () {});
+  }
+
+  // ============================================================
+  // PRUŽINA ZA BĚHU S POČÁTEČNÍ RYCHLOSTÍ
+  //
+  // Šest pružin v pohyb.css (oddíl PRUŽINY) je statických: linear() je
+  // tvar dráhy bez rychlosti, takže plachta puštěná v půlce tahu rychlým
+  // prstem dojela stejně líně jako puštěná v klidu. Tahle funkce spočítá
+  // pružinu z rychlosti prstu v okamžiku puštění a dá jí setrvačnost.
+  //
+  // Port z motion.dev/docs/spring (Motion 12.23), rovnice tlumeného
+  // oscilátoru z komentáře pohyb.css: poměr tlumení z = c / (2 sqrt(k m)),
+  // w0 = sqrt(k / m) v rad/ms, pro z < 1 (překmit)
+  //   x(t) = 1 - e^(-z w0 t) (cos(w t) + A sin(w t)),
+  //   w = w0 sqrt(1 - z z),  A = (z w0 - v0) / w,
+  // kde v0 je rychlost v podílech dráhy za ms, kladná směrem k cíli.
+  // Motion zapisuje rychlost se záporným znaménkem (initialVelocity =
+  // -velocity, spring/index.ts), proto tady z w0 MINUS v0: rychlý prst
+  // k cíli znamená větší překmit, prst od cíle nejdřív couvne. Větev
+  // z = 1 (kritické tlumení) a z > 1 (přetlumení, sinh a cosh) je
+  // opsaná z téhož zdroje, aby tuhá rodina s malou hmotou nespadla.
+  //
+  // Z BOUNCE A VISUALDURATION podle Motionu (spring/index.ts,
+  // getSpringOptions, ověřeno na motion.dev/docs/spring 2. září; přesný
+  // zdroj v repozitáři není, node_modules Kokonut UI ve scratchpadu
+  // motion nenesou): root = 2 PI / (visualDuration * 1,2), stiffness =
+  // root * root, damping = 2 * (1 - bounce) * sqrt(stiffness), hmota 1,
+  // visualDuration ve vteřinách a bounce 0 až 1 (Motion ho ořezává na
+  // 0,05 až 1 zdola). Zkouška: bounce 0,25 a visualDuration 0,3 dá
+  // k 304, c 26,2 a z 0,75, tedy mezi ručičkou (0,748) a plachtou.
+  //
+  // DOBA SE POČÍTÁ, NE VOLÍ: nejmenší t (krok 10 ms), od kterého
+  // |1 - x(t)| < 0,004 a už se nevrátí, strop 420 ms, spodek 80 ms.
+  // Cache podle zaokrouhlené v0 (na desetinu), aby se křivka
+  // nepočítala při každém puštění znovu: 42 bodů na jednu pružinu se
+  // spočte jednou a další puštění stejnou rychlostí bere hotový zápis.
+  // Kdo linear() neumí (chytí výjimku v el.animate), dostane zálohu
+  // --pruzina-<rodina> ze :root. Zvuk (Z.cvak) až při dosednutí, tedy
+  // v a.finished, ne při puštění.
+  // ============================================================
+
+  var PRUZINA_CACHE = {};
+  var PRUZINA_STROP = 420;
+  var PRUZINA_V_STROP = 0.03;
+
+  /** Navzorkuje dráhu f (0 až 1 v čase 0 až ms) do zápisu linear(),
+      krok 10 ms jako generateLinearEasing v Motionu. */
+  function telo(f, ms, krok) {
+    krok = krok || 10;
+    var n = Math.max(Math.round(ms / krok), 2);
+    var v = [];
+    for (var i = 0; i < n; i++) {
+      v.push(i === n - 1 ? 1 : Math.round(f(i / (n - 1) * ms) * 10000) / 10000);
+    }
+    return 'linear(' + v.join(', ') + ')';
+  }
+
+  function pruzinaTvar(k, c, m, v0) {
+    var z = c / (2 * Math.sqrt(k * m));
+    var w0 = Math.sqrt(k / m) / 1000;
+    if (z < 1) {
+      var w = w0 * Math.sqrt(1 - z * z);
+      var A = (z * w0 - v0) / w;
+      return function (t) { return 1 - Math.exp(-z * w0 * t) * (Math.cos(w * t) + A * Math.sin(w * t)); };
+    }
+    if (z === 1) {
+      return function (t) { return 1 - Math.exp(-w0 * t) * (1 + (w0 - v0) * t); };
+    }
+    var wd = w0 * Math.sqrt(z * z - 1);
+    return function (t) {
+      var u = Math.min(wd * t, 300);
+      return 1 - Math.exp(-z * w0 * t) * ((z * w0 - v0) * Math.sinh(u) + wd * Math.cosh(u)) / wd;
+    };
+  }
+
+  /** Pružina z tuhosti, tlumení, hmoty a počáteční rychlosti, nebo
+      z objektu {bounce, visualDuration, v0}. Vrací f(t) v ms s poli
+      doba (ms) a krivka (zápis linear() na tu dobu). */
+  function pruzina(k, c, m, v0) {
+    if (k && typeof k === 'object') {
+      var o = k;
+      var vd = o.visualDuration > 0 ? o.visualDuration : 0.3;
+      var root = (2 * Math.PI) / (vd * 1.2);
+      k = root * root;
+      c = 2 * Math.min(1, Math.max(0.05, 1 - (o.bounce || 0))) * Math.sqrt(k);
+      m = 1;
+      v0 = o.v0 || o.velocity || 0;
+    }
+    k = k > 0 ? k : 730; c = c > 0 ? c : 38; m = m > 0 ? m : 1;
+    // Zaokrouhlení na desetinu jednotky za VTEŘINU (Motion počítá
+    // rychlost v jednotkách za s), tedy na 0,0001 podílu za ms: prst
+    // 2 px/ms nad 200 body zbývající dráhy je 0,01/ms, a při
+    // zaokrouhlení na desetinu podílu za ms (první zápis) by každá
+    // rychlost prstu spadla na nulu; naměřeno Playwrightem: v0 0,02
+    // dalo touž dráhu jako klid, překmit 1,2 % v obou. Po opravě
+    // 3,0 % proti 1,2 %.
+    v0 = Math.round((isFinite(v0) ? v0 : 0) * 10000) / 10000;
+    // Strop rychlosti 0,03 podílu za ms (30 jednotek za s). Rychlé
+    // švihnutí nad krátkou zbývající dráhou dává v0 přes 0,3 a pružina
+    // karty by přejela osminásobek dráhy (naměřeno Playwrightem, tah
+    // 30 bodů z umělých událostí: linear() začínal 0, -8,34). Na 0,03
+    // je překmit karty 10 % dráhy, tedy 3 body na třiceti: setrvačnost
+    // je vidět, řádek neuletí.
+    v0 = Math.max(-PRUZINA_V_STROP, Math.min(PRUZINA_V_STROP, v0));
+    var klic = k.toFixed(2) + '/' + c.toFixed(2) + '/' + m + '/' + v0;
+    if (PRUZINA_CACHE[klic]) return PRUZINA_CACHE[klic];
+    var f = pruzinaTvar(k, c, m, v0);
+    var doba = 80;
+    for (var t = PRUZINA_STROP; t >= 10; t -= 10) {
+      if (Math.abs(1 - f(t)) >= 0.004) { doba = Math.min(PRUZINA_STROP, t + 10); break; }
+    }
+    doba = Math.max(80, doba);
+    f.doba = doba;
+    f.krivka = telo(f, doba);
+    PRUZINA_CACHE[klic] = f;
+    return f;
+  }
+
+  // ============================================================
+  // ODCHOD PRVKU (motion.dev/docs/react-animate-presence, Motion 12.23:
+  // exit, mode wait, popLayout)
+  //
+  // Odchod měl do 2. září jen smazaný řádek (.ubytek) a hláška. Dialog
+  // Capture, panely záložek na Reportu a řádek slibu po odškrtnutí
+  // mizely střihem. odejdi() vrátí slib, takže mode wait je jeden
+  // řádek: P.odejdi(stary).then(function () { novy.hidden = false;
+  // P.prijel(novy); }), rozpočet 150 + 225 = 375 ms, pod stropem;
+  // lamely (280) by daly 430, proto prijel, ne lamely. Dialog:
+  // P.odejdi(dialog, {kam: 'scale(0.96)', doba: 195, smaz: true}).
+  //
+  // Osm bodů posunu k opacitě, ne jen opacita (vkus P4 chce jen krytí):
+  // doktrína pohyb.css říká "nic nemizí prolnutím" a má přednost.
+  // Křivka easeIn z MUI (věc odjíždí), doba 150 ms (shortest). Po
+  // dojezdu se animace zruší, aby prvek při dalším odkrytí nedržel
+  // poslední snímek (výplň forwards je tu jen na dobu odchodu).
+  // ============================================================
+
+  function odejdi(el, volby) {
+    volby = volby || {};
+    if (!el) return Promise.resolve();
+    function pryc() {
+      if (volby.smaz) { if (el.parentNode) el.parentNode.removeChild(el); }
+      else el.hidden = true;
+    }
+    if (!umiPrehrat(el) || bezPohybu()) { pryc(); return Promise.resolve(); }
+    var a;
+    try {
+      a = el.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: volby.kam || 'translate3d(0, -8px, 0)' }],
+        { duration: volby.doba > 0 ? volby.doba : 150, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+      );
+    } catch (e) { pryc(); return Promise.resolve(); }
+    return a.finished.catch(function () {}).then(function () {
+      pryc();
+      try { a.cancel(); } catch (e) {}
+    });
+  }
+
+  // ============================================================
+  // SDÍLENÝ PRVEK MEZI OBRAZOVKAMI (motion.dev/docs/react-layout-animations,
+  // oddíl Shared element transitions with layoutId, Motion 12.23)
+  //
+  // Ťuknutí do zakázky na seznamu do 2. září vyměnilo celou obrazovku:
+  // stará odjela nahoru, nová přijela zdola. Sdílený prvek nechá název
+  // řádku (.k) přejet na místo titulku detailu (.title), takže je
+  // vidět, že se otevřela tahle zakázka a ne jiná obrazovka. Totéž
+  // klient z kartotéky a nález na Radaru.
+  //
+  // JEDE KOPIE MIMO ROZVRŽENÍ, NE PÍSMO. Duch je klon zdroje, position
+  // fixed na místě zdroje, a přehraje se translate a scale na místo
+  // cíle: font-size by hnul rozvržením obou obrazovek. Cíl je po dobu
+  // stěhování průhledný (.stehuje-se, opacity 0, výška zůstává), aby
+  // titulek nestál dvakrát. Pružina plachty 340 ms; přechod obrazovky
+  // (225) jede souběžně, nejdelší je 340, pod stropem 420. app.js
+  // jdi() si zdroj bere z posledniStisk() a jeho .k; bez zdroje
+  // (klávesnice, hash) nic. Na stole jede duch vodorovně do čela, na
+  // telefonu svisle: týž povrch, jiná dráha, doktrína to dovoluje.
+  // Sklo: duch je tuš na průhledném pozadí. Surface: cedulka se stínem
+  // --sk-2 (pohyb.css, .q-stehovani), při dosednutí stín odejde skokem.
+  // ============================================================
+
+  function stehuj(zdroj, cil) {
+    if (!zdroj || !cil || !umiPrehrat(zdroj) || !volitelny()) return null;
+    var r1 = zdroj.getBoundingClientRect();
+    var r2 = cil.getBoundingClientRect();
+    if (!r1.width || !r1.height || !r2.width || !r2.height) return null;
+    var duch = zdroj.cloneNode(true);
+    var st = getComputedStyle(zdroj);
+    duch.className = 'q-stehovani';
+    duch.removeAttribute('id');
+    duch.setAttribute('aria-hidden', 'true');
+    duch.style.cssText = 'position:fixed;left:' + r1.left.toFixed(1) + 'px;top:' + r1.top.toFixed(1) +
+      'px;width:' + r1.width.toFixed(1) + 'px;height:' + r1.height.toFixed(1) +
+      'px;margin:0;padding:0;pointer-events:none;z-index:40;transform-origin:left top;font:' + st.font +
+      ';letter-spacing:' + st.letterSpacing + ';color:' + st.color + ';white-space:nowrap;overflow:hidden';
+    document.body.appendChild(duch);
+    cil.classList.add('stehuje-se');
+    var p = zTokenu('plachta', 340, 'ease-out');
+    var kam = 'translate(' + (r2.left - r1.left).toFixed(1) + 'px,' + (r2.top - r1.top).toFixed(1) + 'px)' +
+      ' scale(' + (r2.width / r1.width).toFixed(3) + ',' + (r2.height / r1.height).toFixed(3) + ')';
+    var a;
+    function jed(k) {
+      return duch.animate([{ transform: 'none' }, { transform: kam }], { duration: p.doba, easing: k, fill: 'forwards' });
+    }
+    try { a = jed(p.krivka); }
+    catch (e) { try { a = jed('ease-out'); } catch (e2) { a = null; } }
+    function uklid() {
+      if (duch.parentNode) duch.parentNode.removeChild(duch);
+      cil.classList.remove('stehuje-se');
+    }
+    if (!a) { uklid(); return null; }
+    a.onfinish = a.oncancel = uklid;
+    // Pojistka proti animaci, která nedoběhne (pohled zmizel z kresby
+    // dřív, než duch dojel): titulek nesmí zůstat průhledný.
+    setTimeout(function () { if (duch.parentNode) uklid(); }, p.doba + 100);
+    return a;
+  }
+
+  // ============================================================
+  // TEXT PO SLOVECH (motion.dev/docs/split-text, Motion 12.23: splitText
+  // dělí po znacích, slovech a řádcích, obal dostane aria-label)
+  //
+  // Titulek detailu, nadpis Reportu, datum na Home a věta prázdného
+  // stavu přijížděly jako jeden blok. Po slovech se titulek napíše,
+  // a je to jediné místo, kde má text vlastní pohyb: nadpisy a prázdné
+  // stavy, nikdy řádky seznamu ani částky. Znaky se nepřenášejí: dvacet
+  // znaků po 32 ms je 640 ms, nad stropem; slova jsou nejvýš 4 x 32 +
+  // 225 = 353 ms (Surface 4 x 32 + 270 = 398).
+  //
+  // MEZERA JE TEXTOVÝ UZEL, NE SPAN, aby zalomení zůstalo tam, kde
+  // bylo. Víceřádkový titulek (přes 1,4 řádku) se nedělí: inline-block
+  // slova by změnila zalomení u slov s pomlčkou a text-wrap: balance
+  // přes inline-block potomky nefunguje, a shoda.js měří výšku
+  // titulku na bod. Překreslení bez změny textu nic nedělá (data-slova),
+  // takže modul smí volat při každém kresli().
+  // ============================================================
+
+  function slova(el) {
+    if (!el || !el.textContent) return false;
+    var text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!text || el.dataset.slova === text) return false;
+    var r = el.getBoundingClientRect();
+    var radek = parseFloat(getComputedStyle(el).lineHeight);
+    if (r.height > 0 && radek > 0 && r.height > radek * 1.4) return false;
+    el.dataset.slova = text;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split(' ').forEach(function (kus, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span');
+      s.className = 'q-slovo';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = kus;
+      el.appendChild(s);
+    });
+    stagger(el.querySelectorAll('.q-slovo'), 0);
+    el.classList.remove('q-slova');
+    void el.offsetWidth;
+    el.classList.add('q-slova');
+    uklidPo(el, 'q-slova');
+    return true;
+  }
+
+  // ============================================================
+  // PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion 12.23:
+  // drag="x", dragDirectionLock, dragElastic 0 až 1, dragSnapToOrigin,
+  // onDragEnd s rychlostí, setPointerCapture)
+  //
+  // Zápis bez domova v Inboxu se do 2. září zařadil nebo smazal přes
+  // plachtu. Přejezd doprava zařadí, doleva smaže: řádek jde s prstem,
+  // za mezí klade odpor (elasticita 0,3, jako dragElastic) a po
+  // puštění buď dojede a úkon se spustí, nebo se vrátí pružinou karty
+  // s rychlostí prstu (pruzina() výš). Zámek směru po 10 bodech
+  // (PRAH_ROLOVANI): svislý tah roluje a přejezd se vzdá.
+  //
+  // Práh 64 bodů (spustí úkon), mez 96 bodů (za ní odpor), vrstva pod
+  // řádkem se odkrývá s data-popis-prava a data-popis-leva (pohyb.css,
+  // .prejizdi::after), krytí roste s --prejezd 0 až 1. Klávesnice
+  // a stůl: tytéž úkony zůstávají v plachtě (data-akce), přejezd je
+  // zkratka. Úkon musí řádek odebrat (odeber) nebo překreslit; kdyby
+  // to neudělal, řádek se po 320 ms vrátí sám.
+  // ============================================================
+
+  var PREJEZD_PRAH = 64;
+  var PREJEZD_MEZ = 96;
+  var PREJEZD_ELAST = 0.3;
+  // Řádek se v appce jmenuje trojmo, a všechny tři jsou peer v etalonu
+  // (etalon.css:2447 ".row, .item" a rodina .q-polozka). Plán mluvil
+  // o ".row[data-id]", jenže naměřeno 2. září na sestavené appce:
+  // seznam zakázek sází 10-cas.js:247 ".item[data-id]" (8 řádků na
+  // Zakázkách 402), Inbox 30-zapis.js:693 ".q-polozka[data-id]",
+  // a ".row[data-id]" nemá dneska ani jedna obrazovka (0 výskytů na
+  // Slibech, Zápisu, Termínech, Zakázkách a Klientech). Se selektorem
+  // jen na .row by se přejezd nechytil nikde. Výčet nese všechny tři.
+  var PREJEZD_RADEK = '.row[data-id], .item[data-id], .q-polozka[data-id]';
+
+  function prejezd(seznam, akce) {
+    if (!seznam || !akce) return function () {};
+    var el = null, x0 = 0, y0 = 0, smer = 0, x = 0, t0 = 0, xMin = 0, tMin = 0;
+    seznam.classList.add('prejezdovy');
+
+    function dolu(e) {
+      if (e.button > 0 || !e.isPrimary) return;
+      var r = e.target && e.target.closest ? e.target.closest(PREJEZD_RADEK) : null;
+      if (!r || !seznam.contains(r)) return;
+      el = r; x0 = e.clientX; y0 = e.clientY; smer = 0; x = 0;
+      t0 = e.timeStamp; xMin = e.clientX; tMin = e.timeStamp;
+    }
+
+    function tah(e) {
+      if (!el) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!smer) {
+        if (Math.abs(dx) < PRAH_ROLOVANI && Math.abs(dy) < PRAH_ROLOVANI) return;
+        if (Math.abs(dy) >= Math.abs(dx)) { el = null; return; }   // svisle roluje
+        var strana = dx > 0 ? 'prava' : 'leva';
+        if (typeof akce[strana] !== 'function') { el = null; return; }
+        smer = 1;
+        try { el.setPointerCapture(e.pointerId); } catch (ch) {}
+        el.classList.add('prejizdi');
+        pustStisk(true);
+      }
+      // Rychlost se měří z posledních 80 ms, ne od začátku tahu: prst,
+      // který se rozjel a zastavil, nemá setrvačnost.
+      if (e.timeStamp - tMin > 80) { xMin = e.clientX; tMin = e.timeStamp; }
+      x = Math.abs(dx) <= PREJEZD_MEZ ? dx : Math.sign(dx) * (PREJEZD_MEZ + (Math.abs(dx) - PREJEZD_MEZ) * PREJEZD_ELAST);
+      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      el.style.setProperty('--prejezd', Math.min(1, Math.abs(x) / PREJEZD_PRAH).toFixed(2));
+      el.dataset.strana = x > 0 ? 'prava' : 'leva';
+    }
+
+    function pust(e, zrusit) {
+      if (!el) return;
+      var r = el;
+      el = null;
+      if (!smer) return;
+      var strana = r.dataset.strana;
+      var vx = (e && e.clientX !== undefined) ? (e.clientX - xMin) / Math.max(1, e.timeStamp - tMin) : 0;
+      if (!zrusit && Math.abs(x) >= PREJEZD_PRAH && typeof akce[strana] === 'function') {
+        var ven = null;
+        if (umiPrehrat(r)) {
+          try {
+            ven = r.animate(
+              [{ transform: 'translate3d(' + x + 'px,0,0)', opacity: 1 },
+               { transform: 'translate3d(' + (Math.sign(x) * 100) + '%,0,0)', opacity: 0 }],
+              { duration: 195, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+          } catch (ch) { ven = null; }
+        }
+        var hotovo = function () {
+          r.style.transform = '';
+          r.style.removeProperty('--prejezd');
+          var Z = window.Etalon.zvuk;
+          if (Z && typeof Z.cvak === 'function') Z.cvak();
+          akce[strana](r.dataset.id, r);
+          // Pojistka: úkon má řádek odebrat nebo překreslit. Když
+          // zůstal v dokumentu beze změny, vrátí se, jinak by seznam
+          // nesl neviditelný řádek napořád.
+          setTimeout(function () {
+            if (!r.isConnected || r.classList.contains('ubytek')) return;
+            if (ven) { try { ven.cancel(); } catch (ch) {} }
+            r.classList.remove('prejizdi');
+            delete r.dataset.strana;
+          }, 320);
+        };
+        if (ven) ven.finished.catch(function () {}).then(hotovo); else hotovo();
+        return;
+      }
+      // Návrat pružinou karty s rychlostí prstu: v0 v podílech zbývající
+      // dráhy za ms, kladná směrem k cíli, tedy proti výchylce.
+      var p = zTokenu('karta', 270, 'ease-out');
+      var v0 = -vx * Math.sign(x) / Math.max(1, Math.abs(x));
+      var f = pruzina(730, 38, 1, v0);
+      r.style.transform = '';
+      r.style.removeProperty('--prejezd');
+      r.classList.remove('prejizdi');
+      delete r.dataset.strana;
+      if (!umiPrehrat(r) || !x) return;
+      var snimky = [{ transform: 'translate3d(' + x + 'px,0,0)' }, { transform: 'none' }];
+      try { r.animate(snimky, { duration: f.doba, easing: f.krivka, fill: 'none' }); }
+      catch (ch) { try { r.animate(snimky, { duration: p.doba, easing: p.krivka, fill: 'none' }); } catch (ch2) {} }
+    }
+
+    function nahoru(e) { pust(e, false); }
+    function zrus(e) { pust(e, true); }
+    var pasivni = { passive: true };
+    seznam.addEventListener('pointerdown', dolu, pasivni);
+    seznam.addEventListener('pointermove', tah, pasivni);
+    seznam.addEventListener('pointerup', nahoru, pasivni);
+    seznam.addEventListener('pointercancel', zrus, pasivni);
+    return function () {
+      pust(null, true);
+      seznam.classList.remove('prejezdovy');
+      seznam.removeEventListener('pointerdown', dolu);
+      seznam.removeEventListener('pointermove', tah);
+      seznam.removeEventListener('pointerup', nahoru);
+      seznam.removeEventListener('pointercancel', zrus);
+    };
+  }
+
+  // ============================================================
+  // PŘESKLÁDÁNÍ TAŽENÍM (motion.dev/docs/react-reorder, Motion 12.23:
+  // Reorder.Group axis xy, dragControls jako úchop, auto-scroll)
+  //
+  // Karta rozdělovníku se do 2. září posouvala dlouhým stiskem vždy
+  // o sloupec dál. Tažením jde do libovolného sloupce a na libovolné
+  // místo v něm; sousedé uhýbají FLIPem (prerovnej s volbou vynech:
+  // tažený prvek se neměří ani nepřehrává, drží ho prst) a při
+  // puštění dosedne pružinou karty. Kdo volá, rozhoduje, kdy tah
+  // začne: na dotyku po naplnění držení 420 ms, na stole myší po
+  // 10 bodech. Hosty jsou sloupce [data-sloupec]; hotovo(sloupec,
+  // index) dostane cíl a pořadí v něm, model si zapíše modul.
+  //
+  // POD PRSTEM NESMÍ CUKNOUT. Po přesunu do jiného sloupce se změní
+  // klidová poloha prvku, a protože transform se počítá od ní, posune
+  // se x0 a y0 o rozdíl nové a staré polohy. Sousedé se ptají
+  // elementFromPoint nejvýš jednou za 80 ms (tažený prvek se na tu
+  // chvíli schová, aby se nenašel sám). Auto-scroll: prst 40 bodů od
+  // hrany plochy .stage roluje o 6 bodů na snímek, dokud se nevzdálí.
+  // Sklo: --e-8 a scale 1,02 (.tazeny v pohyb.css); Surface --sk-3
+  // s !important, ostatní na --sk-1, stín se přepne skokem (P2).
+  // ============================================================
+
+  var TAH_OKRAJ = 40;
+  var TAH_KROK = 6;
+
+  function tahni(el, hosty, volby) {
+    volby = volby || {};
+    if (!el) return;
+    var sloupce = rodice(hosty);
+    var stage = el.closest('.stage');
+    var x0 = 0, y0 = 0, dx = 0, dy = 0, posledni = 0, cil = null, index = -1;
+    var ram = 0, rolovat = 0, prvni = true, ukoncen = false;
+    el.classList.add('tazeny');
+
+    function roluj() {
+      ram = 0;
+      if (!stage || !rolovat || ukoncen) return;
+      stage.scrollTop += rolovat * TAH_KROK;
+      ram = requestAnimationFrame(roluj);
+    }
+
+    function kam(e) {
+      if (!stage) return;
+      var r = stage.getBoundingClientRect();
+      if (e.clientY < r.top + TAH_OKRAJ) rolovat = -1;
+      else if (e.clientY > r.bottom - TAH_OKRAJ) rolovat = 1;
+      else rolovat = 0;
+      if (rolovat && !ram) ram = requestAnimationFrame(roluj);
+    }
+
+    function move(e) {
+      if (ukoncen) return;
+      if (prvni) {
+        // První pohyb určí nulu: kdo volá po držení, má prst už na
+        // prvku a nechce skok o cestu, kterou prst urazil při držení.
+        prvni = false; x0 = e.clientX; y0 = e.clientY;
+      }
+      dx = e.clientX - x0; dy = e.clientY - y0;
+      el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.02)';
+      kam(e);
+      if (e.timeStamp - posledni < 80) return;
+      posledni = e.timeStamp;
+      el.style.visibility = 'hidden';
+      var pod = null;
+      try { pod = document.elementFromPoint(e.clientX, e.clientY); } catch (ch) {}
+      el.style.visibility = '';
+      var sloupec = pod && pod.closest ? pod.closest('[data-sloupec]') : null;
+      if (!sloupec || sloupce.indexOf(sloupec) < 0) return;
+      var sousede = [].filter.call(sloupec.children, function (c) { return c !== el; });
+      var i = -1;
+      for (var j = 0; j < sousede.length; j++) {
+        var q = sousede[j].getBoundingClientRect();
+        if (e.clientY < q.top + q.height / 2) { i = j; break; }
+      }
+      if (sloupec === cil && i === index) return;
+      cil = sloupec; index = i;
+      var odkud = el.getBoundingClientRect();
+      prerovnej(sloupce, function () {
+        if (i < 0) sloupec.appendChild(el);
+        else sloupec.insertBefore(el, sousede[i]);
+      }, { rodina: 'plachta', vynech: el, jenPoloha: true });
+      var nova = el.getBoundingClientRect();
+      x0 += nova.left - odkud.left;
+      y0 += nova.top - odkud.top;
+    }
+
+    function konec() {
+      if (ukoncen) return;
+      ukoncen = true;
+      rolovat = 0;
+      if (ram) { cancelAnimationFrame(ram); ram = 0; }
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', konec);
+      document.removeEventListener('pointercancel', konec);
+      el.removeEventListener('touchmove', brzdi);
+      el.classList.remove('tazeny');
+      el.style.transform = '';
+      if (umiPrehrat(el) && (dx || dy)) {
+        var p = zTokenu('karta', 270, 'ease-out');
+        var snimky = [{ transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.02)' }, { transform: 'none' }];
+        try { el.animate(snimky, { duration: p.doba, easing: p.krivka, fill: 'none' }); }
+        catch (ch) { try { el.animate(snimky, { duration: p.doba, easing: 'ease-out', fill: 'none' }); } catch (ch2) {} }
+      }
+      if (typeof volby.hotovo === 'function') {
+        var kamSloupec = cil ? cil.dataset.sloupec : (el.parentElement && el.parentElement.dataset ? el.parentElement.dataset.sloupec : null);
+        var kde = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : -1;
+        volby.hotovo(kamSloupec || null, cil ? kde : -1, el);
+      }
+    }
+
+    // Prohlížeč rozhoduje o rolování při začátku dotyku, takže
+    // touch-action: none musí na prvku ležet už před pointerdown
+    // (CSS obrazovky). Tohle je jen druhá závora pro tah, který už
+    // běží: pokud rolování nezačalo, zabrání mu.
+    function brzdi(e) { if (e.cancelable) e.preventDefault(); }
+    el.addEventListener('touchmove', brzdi, { passive: false });
+    document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerup', konec);
+    document.addEventListener('pointercancel', konec);
+    return konec;
+  }
+
+  // ============================================================
+  // SMYČKY MIMO OBRAZ STOJÍ (motion.dev/docs/inview, Motion 12.23:
+  // návratová funkce z callbacku běží při odchodu z obrazu)
+  //
+  // Nekonečné smyčky (pulz kontrolky .lamp, neurčitý pruh
+  // q-pruh.neurcity, kroužek q-kruh.neurcity) běžely i tam, kde nebyly
+  // vidět, třeba kontrolky připojení v Nastavení pod ohybem. Pozorovatel
+  // je zastaví (třída stoji, animation-play-state: paused v pohyb.css)
+  // a rozběhne, když se dorolují. Davidovo "animace všude bez výjimek"
+  // se týká zařízení a režimů, ne prvků mimo obraz: co není vidět,
+  // se nekreslí, a to není vypnutí pohybu, to je úspora snímků. Ať to
+  // za půl roku nikdo nevrací jako regresi.
+  //
+  // Zkouška v projdi.js, která měří pulz kontrolky, měří prvek v obraze
+  // (dorolovaný), a brány, které čekají na dojezd animací, nekonečné
+  // smyčky vyjímají (iterations Infinity), takže pauza je jim jedno.
+  // ============================================================
+
+  var SMYCKY = '.lamp:not(.off), .q-pruh.neurcity, .q-kruh.neurcity';
+  var smycky = window.IntersectionObserver ? new IntersectionObserver(function (zaznamy) {
+    zaznamy.forEach(function (z) { z.target.classList.toggle('stoji', !z.isIntersecting); });
+  }, { threshold: 0 }) : null;
+
+  function hlidejSmycky(korenec) {
+    if (!smycky || !korenec || !korenec.querySelectorAll) return;
+    [].forEach.call(korenec.querySelectorAll(SMYCKY), function (el) { smycky.observe(el); });
+  }
+
+  // ============================================================
+  // JISKRY (Kokonut UI particle-button.tsx 1.0.0: šest částic z tlačítka
+  // po kliknutí; tady z pevných úhlů, ne náhodně, aby shoda.js měřila
+  // týž tvar na obou zařízeních)
+  //
+  // Šest teček akcentu vyletí ze středu tlačítka po šesti pevných
+  // úhlech (po 60 stupních, první na 15), 16 bodů daleko, 375 ms
+  // (MUI complex), krytí 1 na 0. Leží v body, ne v tlačítku: tlačítko
+  // má overflow hidden a ořízlo by je. Tlačítko s třídou jiskry je jen
+  // značka pro delegaci pointerup (nasadOdezvu), nic se nevěší na
+  // prvek. Surface: tečka nese vlasovou linku --sk-hrana jako outline,
+  // ne box-shadow (pohyb.css, .q-jiskra).
+  // ============================================================
+
+  var JISKRY_UHLY = [15, 75, 135, 195, 255, 315];
+
+  function jiskry(el) {
+    if (!el || !umiPrehrat(el) || !volitelny()) return;
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    JISKRY_UHLY.forEach(function (uhel) {
+      var t = document.createElement('i');
+      t.className = 'q-jiskra';
+      t.setAttribute('aria-hidden', 'true');
+      t.style.left = cx.toFixed(1) + 'px';
+      t.style.top = cy.toFixed(1) + 'px';
+      document.body.appendChild(t);
+      var a = uhel * Math.PI / 180;
+      var kam = 'translate(' + (Math.cos(a) * 16).toFixed(1) + 'px,' + (Math.sin(a) * 16).toFixed(1) + 'px)';
+      var b;
+      try {
+        b = t.animate(
+          [{ transform: 'scale(0.4)', opacity: 1 }, { transform: kam + ' scale(1)', opacity: 0 }],
+          { duration: 375, easing: 'cubic-bezier(0.0, 0, 0.2, 1)', fill: 'forwards' });
+      } catch (e) { t.remove(); return; }
+      b.onfinish = b.oncancel = function () { if (t.parentNode) t.parentNode.removeChild(t); };
+    });
+  }
+
+  // ============================================================
+  // NAJETÍ NA STOLE (motion.dev/docs/hover, Motion 12.23: hover(el,
+  // start => end) filtruje najetí emulované z dotyku)
+  //
+  // Najetí je v CSS pod (hover: hover) and (pointer: fine) a tam má
+  // zůstat; tahle funkce je jen pro najetí, které něco SPOUŠTÍ a při
+  // odjetí ruší (jiskra na dlaždici, náhled). Dotyk se filtruje podle
+  // pointerType, protože prohlížeč po ťuknutí posílá pointerenter
+  // i z prstu a najetí by zůstalo viset.
+  // ============================================================
+
+  function najeti(el, start) {
+    if (!el || typeof start !== 'function') return function () {};
+    function vstup(e) {
+      if (e.pointerType === 'touch') return;
+      var konec = start(el, e);
+      function odjezd() {
+        el.removeEventListener('pointerleave', odjezd);
+        if (typeof konec === 'function') konec(el);
+      }
+      el.addEventListener('pointerleave', odjezd);
+    }
+    el.addEventListener('pointerenter', vstup);
+    return function () { el.removeEventListener('pointerenter', vstup); };
+  }
+
+  // ============================================================
+  // KRESLENÍ CEST (motion.dev/docs/animate, oddíl SVG paths, Motion
+  // 12.23: pathLength 0 až 1 na cestě, jednotková délka bez měření)
+  //
+  // Jednotkový pathLength="1" dělá z každé cesty tutéž rovnici bez
+  // getTotalLength a bez --delka. Háček zaškrtnutí dostává značku od
+  // rámu (etalon.css, inline svg .hacek s pathLength="1"), ikona slotu
+  // lišty ji nemá (app.js slotZnacka), tak ji dopíše tahle funkce.
+  // Kreslení samo je v pohyb.css (oddíl KRESLENÍ CEST).
+  // ============================================================
+
+  function jednotkoveCesty(cesty) {
+    if (!cesty) return;
+    [].forEach.call(cesty, function (c) {
+      if (!c.hasAttribute('pathLength')) c.setAttribute('pathLength', '1');
+    });
+  }
+
+  // ============================================================
+  // VOLITELNÝ POHYB
+  //
+  // vkus.md P6 (prefers-reduced-motion: jen krytí do 0,2 s) a P8 (slabý
+  // stroj, hardwareConcurrency do 4, vynechat volitelné animace)
+  // repozitář vědomě NEZAVÁDÍ: rozhodnutí Davida ze 14. srpna
+  // (docs/16-backlog.md, položka 7; docs/03-design.md, oddíl Pohyb:
+  // "Systémové snížení pohybu se NErespektuje"). Recepty, které by se
+  // tím vypínaly (sdílený prvek, jiskry, náklon, přejezd), stojí za
+  // touhle jedinou branou, aby se rozhodnutí dalo obrátit na jednom
+  // řádku; dokud se neobrátí, vrací true. Rozhodnutí je Davidovo,
+  // ne agentovo, a zapisuje se do docs/38-vlna15.md jako otevřená
+  // otázka.
+  // ============================================================
+
+  function volitelny() { return true; }
+
   // Odezva na dotek a doraz seznamu se nikde nevolají, ty se jen
   // nasadí. Musí být na dokumentu dřív, než se objeví první obrazovka,
   // jinak by první ťuknutí do appky nemělo pod prstem nic.
   nasadOdezvu();
   nasadDoraz();
+  // Setrvačnost listu je na témže místě a ze stejného důvodu: kdyby se
+  // vázala az na první obrazovku, první odrolování by se neopozdilo.
+  nasadVlek();
 
   window.Etalon.pohyb = {
     odometr: odometr,
@@ -1688,6 +2866,22 @@ window.Etalon = window.Etalon || {};
     prerovnej: prerovnej,
     prepni: prepni,
     spocti: spocti,
-    bezPohybu: bezPohybu
+    bezPohybu: bezPohybu,
+    // Vlna 15, viz hlavičku souboru.
+    sled: sled,
+    pruzina: pruzina,
+    telo: telo,
+    dojedVse: dojedVse,
+    najeti: najeti,
+    odejdi: odejdi,
+    stehuj: stehuj,
+    posledniStisk: posledniStisk,
+    slova: slova,
+    prejezd: prejezd,
+    tahni: tahni,
+    hlidejSmycky: hlidejSmycky,
+    jiskry: jiskry,
+    jednotkoveCesty: jednotkoveCesty,
+    volitelny: volitelny
   };
 })();

@@ -62,6 +62,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     zamitni: function () {},
     zamackni: function () {},
     lamely: function () {},
+    stagger: function () {},
     bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -516,7 +517,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // pro nájezd plochy jeden prvek a přijely by naráz. Lamely dělají
       // totéž o patro níž, tedy dětem seznamu.
       priPrichodu(el, function () {
-        P.lamely(el.querySelector('.q-seznam'));
+        var seznam = el.querySelector('.q-seznam');
+        P.lamely(seznam);
+        // ROZLOŽENÍ easeOut, druhá vlna (motion.dev/docs/stagger,
+        // Motion 12.23: stagger(krok, {ease})). Lamely rozdají pořadí
+        // lineárně, tedy 0, 1, 2, 3, 4; s easeOut je to 0, 1,75, 3,
+        // 3,75, 4, takže seznam začne dosedat hustě a doznívá řídce.
+        // Celková doba se nemění: pět kroků krát 32 ms je 128 ms
+        // a k tomu 280 ms lamely, dohromady 408 pod stropem 420.
+        if (seznam && typeof P.stagger === 'function') {
+          P.stagger(seznam.children, 0, 0, 'easeOut');
+        }
       });
     }
   };

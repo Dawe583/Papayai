@@ -228,7 +228,29 @@ const STROP_MIMO = 7;
    STROP JE DVA, TEDY O DVĚ NAD NAMĚŘENOU NULOU. Rezerva je táž jako
    u skla a ze stejného důvodu: na obrazovkách pracuje víc lidí naráz
    a strop nastavený přesně na naměřenou hodnotu spadne každému, kdo
-   zrovna něco překresluje. Číslo smí klesat, ne růst. */
+   zrovna něco překresluje. Číslo smí klesat, ne růst.
+
+   PŘEMĚŘENO 2. ZÁŘÍ PO DRUHÉ VLNĚ (Kokonut UI, bklit, motion.dev),
+   "node preview/elevace.js" a "node preview/elevace.js noc" nad
+   kořenovým sestavením:
+
+     skeuomorfismus, Den   1 recept mimo žebřík
+     skeuomorfismus, Noc   1 recept mimo žebřík
+
+   Z nuly na jedna. Ten jeden je trojvrstvá zapuštěná studna
+   "rgba(17, 24, 39, 0.16) 0 2px 4px inset, rgba(17, 24, 39, 0.12)
+   0 1px 1px inset, ..." a je to recept psaný v bodech, ne token
+   --sk-v. Strop se proto NEZVEDÁ; zůstává na dvou, tedy jedna nad
+   naměřeným, a ten jeden recept je dluh na přepsání do tokenu.
+
+   MEZ TÉHLE BRÁNY, ZAPSANÁ, NE OBEJITÁ. Měří se getComputedStyle nad
+   PRVKY (řádek 327), ne nad pseudoprvky. Stín napsaný na ::before
+   nebo ::after tahle brána nevidí a nikdy neuvidí, dokud se nezačnou
+   číst i pseudoprvky. Nové rodiny druhé vlny, které pseudoprvek
+   používají (q-ucet na prstenec podobizny, q-tecky na pole teček),
+   proto do čísla nevstupují ani tehdy, kdyby si stín napsaly rovnou
+   v bodech. Pravidlo API druhé vlny to řeší z druhé strany: stín
+   pseudoprvku se v kůži Surface píše taky jen tokenem a s !important. */
 const STROP_MIMO_SKEU = 2;
 
 /* STROP PRO SKLO V TÉHLE BRÁNĚ. JINÉ ČÍSLO NEŽ STROP_MIMO, A JE TO
@@ -257,8 +279,21 @@ const STROP_MIMO_SKEU = 2;
    Co těch třináct je: vlasové obrysy kreslené stínem (rám materiálu,
    obrys segmentu, hranice pole) a stín skleněné desky. Odejdou tím, že
    se přepíšou na outline nebo na plochu, ne tím, že se zamlčí; je to
-   táž práce, kterou popisuje STROP_MIMO výš. */
-const STROP_MIMO_SKLO_APPKA = 15;
+   táž práce, kterou popisuje STROP_MIMO výš.
+
+   PŘEMĚŘENO 2. ZÁŘÍ PO DRUHÉ VLNĚ, kořenové sestavení, oba skiny:
+
+     sklo, Den   11 receptů mimo žebřík
+     sklo, Noc    7 receptů mimo žebřík
+
+   Ze třinácti na jedenáct a z devíti na sedm, tedy o dva dolů v obou
+   skinech: pětivrstvý recept karty z liquid-glass-card 2.0.0 dnešní
+   recept skla karty NAHRADIL, nepřidal se k němu (elevace ho hlásí
+   jako jediný řádek "rgba(15, 23, 42, 0.08) 0 0 0 1px, ..."), a šest
+   nových rodin Kokonut si ve skle žádný vlastní recept nenapsalo.
+   Rohatka proto klesá z 15 na 13, tedy dva nad naměřených jedenáct,
+   což je táž rezerva, s jakou se strop zaváděl. Klesat smí, růst ne. */
+const STROP_MIMO_SKLO_APPKA = 13;
 
 /** Recepty stínu. BĚŽÍ V PROHLÍŽEČI.
 

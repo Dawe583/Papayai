@@ -107,13 +107,18 @@
      Naměřeno na sestavené appce: getComputedStyle(.wave i).boxShadow
      vracel "none" na všech 41 čárkách, protože --rule-l v etalonu není.
      Odešel: pravidlo, které nic nekreslí, jen svádí příště přidat další. */
-  .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 4); }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
-  .s-zapis .wave i:nth-child(2n) { height: 10px; }
-  .s-zapis .wave i:nth-child(3n) { height: 18px; }
-  .s-zapis .wave i:nth-child(5n) { height: 8px; }
-  .s-zapis .wave i:nth-child(7n) { height: 26px; }
-  .s-zapis .wave i:nth-child(11n) { height: 14px; }
+  /* Vlna je od druhé vlny rodina q-hlas (kokonut.css) a nese si výšku
+     44 bodů, mezeru 2 a tvar sloupku sama. Zbývá jediné: sloupky se
+     rozprostřou po celé dráze, ne jen do jejího středu. Rodina středí
+     (justify-content: center), protože v katalogu stojí na 370 bodech;
+     tady je dráha ČELA 370 na 402 a 733 na 1440. Spočteno z hodnot
+     rodiny: 48 sloupků po 2 bodech a 47 mezer po 2 dá 190 bodů, takže
+     by se ve středu dráhy 733 nechalo 271,5 bodu prázdna na každé
+     straně a z vlny by byla úzká páska uprostřed.
+     Rozprostření drží pravidlo space-between, tedy tentýž předpis,
+     jaký měla stará .wave. */
+  .s-zapis .q-hlas { justify-content: space-between; }
+  .s-zapis .q-hlas .q-hlas-sloupek { flex: none; }
 
   /* Slova, jak přicházejí z přepisu. Dva řádky a dost, pak se ořízne:
      je to kontrolka, ne čtení, a diktát na deset vět nesmí obrazovku
@@ -121,6 +126,19 @@
      a počítá se z řádkování, ne z oka: dva řádky T5 po dvaceti bodech
      jsou 40. Do dneška tu stálo 44, tedy o čtyři body víc, než kolik
      text kdy zabere. */
+  /* PSACÍ STROJ NESMÍ ZVĚTŠIT PÍSMO. 30-zapis.js nasazuje na tenhle
+     blok třídu .q-psaci-stroj, protože jinak by kurzor po dopsání
+     zůstal blikat napořád (kokonut.css: kurzor se schovává pravidlem
+     .q-psaci-stroj:not(.pise)). Rodina k tomu ale nese i sazbu T4
+     (16 bodů) a blok má pevnou výšku dvou řádek T5 (2 krát 20 = 40),
+     takže by druhá řádka přepisu vytekla ven: 2 krát 24 je 48 proti
+     40 nakresleným. Sazba se proto vrací na T5, kurzor a jeho blikání
+     zůstávají. */
+  .s-zapis .slova.q-psaci-stroj {
+    font-size: var(--t5);
+    line-height: var(--t5-lh);
+  }
+
   .s-zapis .slova {
     height: calc(var(--t5-lh) * 2);
     overflow: hidden;
@@ -226,19 +244,61 @@
              určitý ukazatel, který se zasekl (knihovna.css, oddíl PRUH). -->
         <div class="q-pruh neurcity mt2" data-p="pruh"><i class="dil"></i><i class="dil2"></i></div>
 
-        <div class="wave mt3" data-p="vlna">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i>
+        <!-- HLAS, druhá vlna (Kokonut UI ai-voice.tsx 1.0.0, přeneseno
+             do kokonut.css a kokonut.js jako q-hlas). Vlna byla 41 čárek
+             s výškou z nth-child (5, 10, 18, 8, 26, 14 bodů) a hýbala se
+             přes P.vlna. Teď je to 48 sloupků, které se škálují ze
+             stejného základu (scaleY z origin bottom) podle PŘEDLOSOVANÉ
+             sady 48 hodnot: náhoda za běhu by dala na telefonu jiný tvar
+             než na stole a brána shody měří tvar na bod. Fázový posun
+             i krát 50 ms, v klidu krytí 0,10, při nahrávání 0,50;
+             v Surface leží sloupky v drážce --sk-v.
+
+             ČAS A VĚTU SI RODINA NEBERE. Umí je (.q-hlas-cas
+             a .q-hlas-veta), ale tahle obrazovka má hodiny už nahoře
+             (.hero data-p="cas", píše je rám při držení medailonu)
+             a větu pod medailonem (data-p="napoveda"); druhé hodiny
+             o téže nahrávce by byly druhá pravda. Etalon.kokonut.hlas
+             ta dvě místa nenajde a mlčky je přeskočí, viz kokonut.js.
+
+             KLÍČ data-p="vlna" ZŮSTÁVÁ. Rám ho hledá při držení
+             medailonu (app.js:1754, P.vlna) a zapisuje sloupkům inline
+             scaleY. Při nahrávání ho přebije klíčová animace
+             q-hlas-puls z kokonut.css, protože animace má přednost před
+             obyčejným stylem, takže se kreslí předlosovaná sada;
+             v sestavení bez kokonut.js žádná animace není a zapsaný
+             scaleY se projeví, tedy vlna se hýbe jako dřív. -->
+        <div class="q-hlas mt3" data-p="vlna" data-hlas>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
+          <i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i><i class="q-hlas-sloupek"></i>
         </div>
 
         <div class="txt muted center slova mt3" data-p="slova">add lead scoring to the pipeline by industry and company size</div>
 
+        <!-- ČEKÁNÍ NA PRVNÍ VĚTU, druhá vlna (Kokonut UI
+             ai-text-loading.tsx 1.0.0, přeneseno do kokonut.css
+             a kokonut.js jako q-mysli). Dva pruhy kostry říkaly, že se
+             načítá text; věta říká, CO se zrovna děje, a to je na
+             obrazovce, kde člověk drží prst a mluví, jiná informace:
+             mikrofon poslouchá, přepis běží, appka hledá zakázku.
+
+             Věty se střídají po 1500 ms, příchod 225 ms zdola,
+             odchod 195 nahoru. Tuš nejde pod --ink-3 (check.js měří
+             nejtmavší bod pod textem), písmo T2 nechává rodina.
+
+             SMYČKU POUŠTÍ A ZASTAVUJE MODUL, ne značka: data-mysli tu
+             ve značce schválně NENÍ, jinak by kokonut.js větu roztočil
+             hned po sestavení a jela by i ve schovaném bloku, tedy
+             mimo obraz. 30-zapis.js ji pouští, až přepis opravdu běží.
+             Sady vět drží data-vety a modul je přepíše do data-mysli
+             v okamžiku spuštění. -->
         <div class="cekam mt3" data-p="cekam" hidden>
-          <span class="q-kostra text" style="width: 82%"></span>
-          <span class="q-kostra text" style="width: 54%"></span>
+          <span class="q-mysli" data-p="cekamText" data-interval="1500"
+                data-vety='["Listening","Transcribing","Finding the job"]'>Listening</span>
         </div>
 
         <!-- ZNAČKA UVNITŘ MEDAILONU JSOU TŘI PECKY, ne logo, a lem
@@ -264,6 +324,25 @@
             <i class="ring"></i>
             <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>
           </button>
+        </div>
+
+        <!-- RUČNÍ DOPLNĚNÍ, druhá vlna (Kokonut UI ai-input-search.tsx
+             1.0.0, q-psaci-pole). Capture je obrazovka pro zápis a do
+             téhle vlny se na ni dalo zapsat jedině hlasem: kdo mikrofon
+             vypnul nebo komu prohlížeč přepis neumí, přečetl si pod
+             medailonem větu, proč to nejde, a musel jít do Inboxu.
+             Pole je pod slovy, tedy tam, kde by přepis stál, a je vidět
+             jen v klidu: při nahrávání by nad ním běžela vlna a psát se
+             stejně nedá jednou rukou, která drží medailon. Odkrývá ho
+             30-zapis.js (objev), zápis zakládá D.novyZapis se zdrojem
+             psaní, tedy touž cestou jako Write by hand v Inboxu. -->
+        <div class="q-psaci-pole mt3" data-p="psaniRukou" data-psaci-pole
+             data-min="52" data-max="200" hidden>
+          <textarea class="q-psaci-pole-vstup" placeholder="Type it instead" aria-label="Write a note"></textarea>
+          <div class="q-psaci-pole-pata">
+            <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+          </div>
         </div>
 
         <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>

@@ -58,7 +58,16 @@
    je vložka jenom u telefonu otočeného na šířku a sčítání by paletu
    zúžilo o dvojnásobek té vložky na obou hranách naráz.
    ============================================================ */
-.povel {
+/* ZÚŽENÍ NA :not(.q-btn) JE KVŮLI VLNĚ 15. Kokonut command-button
+   1.0.0 se do appky přenáší jako modifikátor .q-btn.povel (tlačítko
+   Command se zkratkou Ctrl K v boku stolu a na obrazovce Hledání).
+   Kořen palety má ale totéž jméno .povel, takže by tomu tlačítku dal
+   position: fixed a inset: 0, tedy z něj udělal průhlednou plochu přes
+   celý displej. Zúžení řeší srážku na jednom místě a nesahá na paletu:
+   paleta nikdy nemá třídu q-btn a nikdy ji mít nebude, je to plocha,
+   ne ovladač. Vnitřní pravidla (.povel-deska a spol.) zúžení
+   nepotřebují, protože se jmenují jinak. */
+.povel:not(.q-btn) {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -72,11 +81,11 @@
   opacity: 0;
   transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
 }
-.povel[hidden] { display: none; }
-.povel.on { opacity: 1; }
+.povel:not(.q-btn)[hidden] { display: none; }
+.povel:not(.q-btn).on { opacity: 1; }
 /* Odchod je kratší než příchod, protože co odjíždí, je už přečtené.
    Doba musí sedět s konstantou ODCHOD v povel.js. */
-.povel.pryc { transition-duration: var(--t-plocha-out, 0.195s); }
+.povel:not(.q-btn).pryc { transition-duration: var(--t-plocha-out, 0.195s); }
 
 /* ZÁVĚS JE 35 PROCENT S ROZOSTŘENÍM, NE 50 PROCENT NAPLNO.
    Do vlny 11 to byl MUI Backdrop, tedy čistá černá 0.5 bez filtru:
@@ -627,4 +636,87 @@ body.plochy .povel-deska::before { display: none; }
   .app .povel-stoh {
     bottom: calc(var(--s4) + var(--sa-b, 0px));
   }
+}
+
+/* ============================================================
+   VLNA 15: VÝMĚNA IKONY A LAMELY VÝSLEDKŮ.
+   Kokonut UI action-search-bar.tsx 1.0.0.
+
+   PŘEDLOHA vyměňuje ikonu lupy za šipku odeslání popLayoutem za 200 ms,
+   jakmile je v poli co odeslat, a pod polem kreslí patu s nápovědou
+   kláves. Tady se přebírá jen ta výměna: pata se v paletě NEKRESLÍ
+   (hlavička souboru: paleta je jednoúčelová plocha, druhý řádek textu
+   pod polem nikdo nečte a ubral by seznamu 32 bodů výšky), a nápověda
+   kláves patří na obrazovku Hledání do q-naseptavac.
+
+   Obě ikony leží v jedné buňce mřížky nad sebou. Uzel se nevyměňuje:
+   při každém znaku by se prvek smazal a znovu vyrobil vedle prvku,
+   který drží zaostření, a odečítač by to hlásil jako změnu obsahu. */
+.povel-lupa,
+.povel-sipka { grid-area: 1 / 1; }
+.povel-hlava > .povel-lupa,
+.povel-hlava > .povel-sipka {
+  display: block;
+  transition: opacity 0.2s var(--ease-out, ease),
+              transform 0.2s var(--ease-out, ease);
+}
+.povel-hlava { display: grid; grid-template-columns: 20px 1fr auto; }
+.povel-sipka { opacity: 0; transform: scale(0.8); }
+.povel-hlava.ma-text .povel-lupa { opacity: 0; transform: scale(0.8); }
+.povel-hlava.ma-text .povel-sipka { opacity: 1; transform: none; color: var(--akcent); }
+
+/* Zkratka vpravo. Je to táž q-klavesa jako v tlačítku Command
+   (knihovna.css), tedy jedna kresba na dvou místech, ne dvě. */
+.povel-esc { justify-self: end; }
+
+/* Lamely výsledků. Index sází povel.js do --i se stropem 4 (viz tam). */
+.povel-polozka {
+  animation: q-povel-lamela var(--t-prichod, 0.225s) var(--ease-out, ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+@keyframes q-povel-lamela { from { opacity: 0; transform: translateY(6px); } }
+
+/* ============================================================
+   PATA S NÁPOVĚDOU KLÁVES. Kokonut UI action-search-bar.tsx 1.0.0.
+
+   V PALETĚ SE NEKRESLÍ (viz výš), patří k našeptávači na obrazovce
+   Hledání: tam je pole jedno z mnoha prvků a nápověda říká, že se po
+   nálezech chodí šipkami. Selektor je scoped na .q-naseptavac, aby se
+   pata neobjevila u palety ani u jiných polí.
+
+   Značku sází obrazovka 12-hledani (vlastní ji jiný stavitel) a od
+   2. září i oba vzorníky (knihovna.html, screens/35-knihovna.html).
+
+   ŘÁDEK SE LÁME MEZI DVOJICEMI, NE UVNITŘ SLOV. Do 2. září byl pruh
+   nezalomitelný (display flex bez wrap) a popisky měly výchozí
+   flex-shrink 1, takže se v úzkém rámečku galerie SMRSKLY a slovo se
+   zlomilo doprostřed: preview/check.js hlásil na Hledání šest nálezů
+   mačkání s poměrem 1,33 proti laťce 1,35, tedy "to move", "to open"
+   i "to close" na dvou řádcích ve Dni i naplocho; pruh měl v rámečku
+   211 bodů šířky a 35 výšky. Popisek teď nese white-space nowrap
+   a flex none, pruh flex-wrap wrap s row-gap 4: zlom padne mezi
+   dvojice, ne mezi písmena. Po opravě je každý popisek na jednom
+   řádku (pruh v rámečku 51 bodů vysoký, o 16 víc, protože se láme
+   poctivě) a mačkání je nula. V appce se pruh nelámal ani předtím
+   a nelámá se ani teď: 370 na 37 bodů na 402, 358 na 37 na 390
+   a 733 na 37 na 1440, ve skle i naplocho. Řádkování 1,33 se nezvedá,
+   protože --t6-lh je token doktríny (12 na 16) a brána chytá jen text
+   na dvou a víc řádcích. */
+.q-naseptavac-pata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  row-gap: 4px;
+  padding: 6px var(--s2);
+  border-top: var(--w-s) solid var(--rule-d);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+.q-naseptavac-pata .q-klavesa { flex: none; }
+.q-naseptavac-pata > span { flex: none; white-space: nowrap; }
+body.plochy .q-naseptavac-pata {
+  border-top-color: var(--sk-ryha-tmava, var(--rule-d));
+  box-shadow: none !important;
 }

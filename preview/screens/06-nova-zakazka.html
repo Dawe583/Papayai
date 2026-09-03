@@ -14,13 +14,16 @@
      nemění, pořád jsou dvě, jen ta horní nese kdo si to objednal, co to
      je a kdo to bude dělat.
 
-     KROKY SE ZATÍM NEPOSOUVAJÍ SAMY a je to jediná věc, která tady na
-     modul čeká. Přehazovat .ted a .hotovo podle toho, co je vyplněné,
-     musí O.nova v preview/moduly/10-cas.js, ve funkci hintKlienta nebo
-     vedle ní; fragment o obsahu polí neví a vědět nemá. Do té doby
-     stojí ukazatel na prvním kroku, což je pravda pro prázdný formulář,
-     tedy pro ten, kterým se obrazovka v appce otevírá (O.nova.sestav
-     všechna pole vyprázdní).
+     KROKY SE UŽ POSOUVAJÍ SAMY, 2. září, opravář dráhy obchod. Přehazuje
+     je O.nova v preview/moduly/10-cas.js (funkce kresliKroky, volaná
+     z kresli a z posluchače input) podle toho, co je vyplněné: krok 1
+     dokud chybí klient nebo název, krok 2 dokud chybí cena, krok 3, když
+     je vyplněno obojí. Fragment o obsahu polí neví a vědět nemá, nese
+     jen značky a slot data-p="nzKroky".
+
+     Ve fragmentu zůstává ukazatel na prvním kroku, protože fragment je
+     návrhová pravda pro galerii a v appce se formulář otevírá prázdný
+     (O.nova.sestav všechna pole vyprázdní).
 
      POLE JSOU .q-pole, ne rytý popisek plus linka. Popisek plove nad
      linkou, tedy stojí u pole i tehdy, když je pole vyplněné, a pod
@@ -238,6 +241,37 @@
      řádek bez následku. */
   .s-nova .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
+<style>
+  /* NABÍDKA VOLIČE LIDÍ v patě psacího pole. Vrstva 1200 je táž, jakou
+     nese vzorník knihovny a nabídka Exportu na Reportu; zavírání řeší
+     preview/soucastky.js (Escape, ťuknutí vedle, položky data-zavre).
+     Obal musí být position: relative, jinak by se nabídka ukotvila
+     k ploše a na stole by odjela o šířku boku (naměřeno na Reportu). */
+  .s-nova .nz-poznamka { position: relative; }
+  /* Popisek na místě, kde v rodině stojí Odeslat, tedy vpravo v patě
+     (kokonut.css: .q-psaci-pole-odeslat { margin-left: auto }). Není
+     to ovladač, tak nemá ani obrys, ani cíl dotyku; je to věta o tom,
+     kdo poznámku odešle. T6 12 bodů v tuši 3 je nejmenší písmo
+     doktríny. ZMĚŘENO na sestavené appce ve všech čtyřech vzhledech,
+     vždy proti NEJTMAVŠÍMU bodu podkladu paty (přechod --sk-plat):
+     Surface Den 7,03:1, Surface Noc 6,12:1, sklo Den 5,50:1, sklo Noc
+     5,92:1, tedy nejhorší případ 5,50:1 nad laťkou 4,5:1 pro běžný
+     text. */
+  .s-nova .q-psaci-pole-napis {
+    margin-left: auto;
+    padding-right: 6px;
+    color: var(--ink-3);
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+  }
+  .s-nova .nz-poznamka .q-nabidka {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: 1200;
+    min-width: 160px;
+  }
+</style>
 <div class="phone">
   <div class="screen s-nova" data-slot="zakazky">
     <i class="notch"></i>
@@ -254,8 +288,10 @@
       </button>
 
       <!-- Mapa formuláře. Znak kroku doskočí, spojka se dokresluje;
-           obojí drží preview/pohyb.css, oddíl Schody a osa. -->
-      <div class="q-kroky mt3" aria-label="Steps to create">
+           obojí drží preview/pohyb.css, oddíl Schody a osa. Postup mezi
+           kroky přehrává P.sled z moduly/10-cas.js, tedy táž časová osa
+           jako u posunu fáze na detailu zakázky. -->
+      <div class="q-kroky mt3" aria-label="Steps to create" data-p="nzKroky">
         <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">What it is</span></div>
         <i class="q-krok-spojka"></i>
         <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">For how much</span></div>
@@ -330,37 +366,67 @@
         <label class="q-pole-popisek" for="nz-nazev">What it is</label>
       </div>
 
-      <!-- WHO. Týž volič jako na Detailu zakázky (05-zakazka.html:295),
-           přenesený beze změny tvaru: tytéž čtyři chipy, týž sloupec
-           kdo, táž výchozí hodnota D.ja(). Do dneška se přiřazení dalo
-           zadat jedině tak, že se zakázka založila a hned nato upravila
-           (docs/28-main-dodelani.md, oddíl 3.2).
+      <!-- PRVNÍ KROK MÍSTO PRÁZDNÉHO POLE (Kokonut UI ai-prompt.tsx
+           1.0.0 a ai-input-search.tsx 1.0.0, rodina q-psaci-pole
+           v preview/kokonut.css; varianta .s-volicem).
 
-           STOJÍ V ČELE, ne v boku, přestože na Detailu je v boku. Tam je
-           to údaj o hotové zakázce, tady je to pole formuláře, a boky
-           téhle obrazovky se na telefonu kreslí AŽ ZA tlačítkem Create.
-           Volič v boku by znamenal přiřazovat po založení, tedy přesně
-           to, co tahle položka odstraňuje.
+           PROČ TADY. Zakázka má v datech pole dalsiKrok (data.js,
+           novaZakazka) a do dneška se zakládala s větou z konstanty
+           "Reach out and arrange a call." pro každou práci stejnou,
+           tedy s vyplněným polem, které nikdo nenapsal. Psací pole
+           je jediné místo formuláře, kde se píše věta, ne údaj, a tak
+           je to jediné místo, kam samorostoucí schránka patří: výška
+           52 az 200 bodů, Enter odešle, Shift a Enter zalomí.
 
-           ŽÁDNÉ VLASTNÍ PRAVIDLO K .kdo-volic tu nepřibývá a přibýt
-           nesmí. V repozitáři na tu třídu žádné pravidlo není: chipy
-           stojí v řádce jako inline prvky a mezera 4 body mezi nimi je
-           mezislovní mezera šestnáctibodového rodiče. Vlastní flex
-           s gapem by z jednoho voliče udělal dva, které se od sebe liší.
-           Změřeno vedle sebe na 402 i na 1440: chipy 40, 48, 48 a 59
-           bodů široké, 24 vysoké, odsazené 0, 44, 96 a 148 bodů od
-           levého kraje voliče, na obou obrazovkách i na obou šířkách
-           táž čísla.
+           VOLIČ V PATĚ JE WHO, a je to týž údaj jako čtyři chipy, které
+           tu stály do 2. září: sloupec kdo na zakázce. Sloučení dvou
+           ovladačů do jednoho je úspora dvou řádků ČELA (naměřeno na
+           402: popisek Who 20 bodů plus řada chipů 24 plus mezera 24,
+           tedy 68 bodů) a hlavně to dá voliči 44 bodů cíle dotyku
+           místo dnešních 24, které fragment sám u chipů přiznává jako
+           vědomou vadu. Vybrané jméno zapisuje kokonut.js do data-kdo
+           na kořen; formulář ho čte při zakládání.
 
-           Cíl dotyku je 24 bodů, ne 44, stejně jako na Detailu. Je to
-           vědomě přenesená vada, ne nová: srovnat ji na jedné ze dvou
-           obrazovek by voliče rozešlo a řešit se má na obou naráz. -->
-      <span class="lbl mt3">Who · TEAM</span>
-      <div class="kdo-volic mt1" data-p="nzKdo" role="radiogroup" aria-label="Who does this job">
-        <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
-        <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
-        <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
-        <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
+           REŽIM SE NEPŘEBÍRÁ. Pilulka Specific a Short z Kokonut UI je
+           volba tónu pro model; tady se píše poznámka do vlastní
+           databáze a druhý stav by nic neznamenal (vkus P1: pohyb
+           i ovladač musí něco sdělit, jinak se škrtá). -->
+      <span class="lbl mt3">Next step · WHO</span>
+      <div class="nz-poznamka mt1">
+        <div class="q-psaci-pole s-volicem" data-p="nzPoznamka" data-psaci-pole
+             data-min="52" data-max="200" data-kdo="">
+          <textarea class="q-psaci-pole-vstup" data-pole="krok"
+                    placeholder="Reach out and arrange a call."
+                    aria-label="First step on this job"></textarea>
+          <div class="q-psaci-pole-pata">
+            <button class="q-psaci-pole-volic" type="button" data-otevre="#nz-kdo-nabidka"
+                    aria-label="Who does this job"><span class="jmeno">Anyone</span></button>
+            <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
+            <!-- ODESLAT TU NENÍ, a je to měřené rozhodnutí. Tlačítko
+                 z rodiny (q-psaci-pole-odeslat) vystřelí q-odeslano
+                 a HNED VYPRÁZDNÍ schránku (kokonut.js, odesli), což
+                 dává smysl u zprávy, která odchází. Tady schránka není
+                 zpráva, je to pole formuláře: text musí dožít do
+                 Create, který ho čte přes data-pole="krok". S tlačítkem
+                 by se poznámka ztratila při každém ťuknutí a Create by
+                 založil zakázku s prázdným prvním krokem.
+                 Odesílá tedy Create dole, a je jediné. -->
+            <span class="q-psaci-pole-napis">Saved with Create</span>
+          </div>
+        </div>
+        <div class="q-nabidka" id="nz-kdo-nabidka" hidden data-vrstva="nabidka"
+             data-p="nzKdo" data-putovni="svisle" data-psani
+             data-putovni-prvek=".q-nabidka-polozka">
+          <div class="q-nabidka-nadpis">Who does this job</div>
+          <button class="q-nabidka-polozka" type="button" role="menuitem"
+                  data-zavre data-kdo="max">Max</button>
+          <button class="q-nabidka-polozka" type="button" role="menuitem"
+                  data-zavre data-kdo="david">David</button>
+          <button class="q-nabidka-polozka" type="button" role="menuitem"
+                  data-zavre data-kdo="oliver">Oliver</button>
+          <button class="q-nabidka-polozka" type="button" role="menuitem"
+                  data-zavre data-kdo="">Anyone</button>
+        </div>
       </div>
 
       <!-- Druhá skupina, tedy za kolik a do kdy. Rozestup s4 mezi

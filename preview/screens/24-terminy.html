@@ -179,6 +179,46 @@
     margin-right: 4px;
   }
 
+  /* MŘÍŽKA ČTYŘ STATISTIK. .stats je v etalonu vodorovný flex pro dvě
+     čísla; tady jsou čtyři a vedle sebe by na 402 zbylo na číslo T3
+     (24 bodů) 92 bodů šířky. Mřížka 2 na 2 je drží po dvojicích
+     a v dráze BOKU 355 bodů na stole vychází sloupec na 169 bodů.
+
+     VNITŘNÍ VÝPLŇ STATISTIKY ODCHÁZÍ. Etalon dává .stats .stat
+     padding 14px 0, tedy 28 bodů na řádek, a při dvou řádcích by to
+     bylo 56 bodů prázdna navrch k řádkové mezeře s3. Mezeru mezi
+     řádky drží gap, ne výplň, takže se nesčítají dva prostředky na
+     jednu věc (docs/03-design.md, dělení jedním prostředkem).
+     Naměřeno na 402: blok statistik 73 bodů na dvě čísla vedle sebe,
+     po zásahu 45 bodů na řádek, tedy 114 na čtyři čísla proti 170,
+     které by dvě etalonové .stats zabraly. */
+  .s-terminy .stats.ctyri {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3) var(--s2);
+  }
+  .s-terminy .stats.ctyri .stat { padding: 0; }
+
+  /* MŘÍŽKA ČÍSEL BERE NA ŠIROKÉ DESCE DVĚ DRÁHY, 2. září, opravář dráhy
+     obchod. Boky byly tři a na 1920 zaplnily dráhy 3, 4 i 5; po sloučení
+     dvou z nich zbyly dva a pátá dráha zůstala prázdná. Naměřeno na
+     sestavené appce, 1920 na 900, Den, kůže plochy: obsah končil na
+     x = 1557 proti levému okraji 288, tedy pravý okraj o 339,2 bodu
+     větší než levý, a brána preview/kompozice.js to hlásila jako
+     pravidlo 10 (okraje do 1 bodu, v rohatce 16,0). Se dvěma drahami
+     končí obsah zase na 1880 a rozdíl je zpátky na 16.
+
+     Práh 1152 je šířka DESKY pro čtyři dráhy: 4 krát --bok-obsah 270
+     plus 3 krát mezera 24. Pod ním jsou dráhy nejvýš tři, dvě bere ČELO
+     a na bok zbývá jediná, takže by rozpětí přes dvě nemělo kam
+     (app.css, oddíl DESKA S JEDINOU BOKOVOU DRÁHOU). Kontejner se
+     jmenuje deska, stejně jako u Boardu v 29-board.html. */
+  @container deska (min-width: 1152px) {
+    body.app .view > .screen.s-terminy > .stage > [data-p="dlStav"] {
+      grid-column: span 2;
+    }
+  }
+
   /* Rytá věta v boku. Je to věta, ne štítek, tak nemá verzálky ani
      prostrkání. */
   .s-terminy .pod {
@@ -187,6 +227,19 @@
     color: var(--ink-3);
   }
 
+</style>
+<style>
+  /* HÁČEK ZVEDNUTÉ POVINNOSTI. .chk z etalonu je normálně celý řádek
+     (display: flex, padding 12 nahoře i dole), tady je to jen značka
+     uvnitř řádku, takže výplň odchází a políčko stojí na středu.
+     Bez toho by řádek narostl o 24 bodů (12 + 12) a povinnosti by měly
+     dvě různé výšky podle toho, jestli na ně leží slib.
+     Cíl dotyku ::before z etalonu se ruší: značka není ovladač, ťuká
+     se na celý řádek, a průhledná kružnice o 45 bodech by ležela přes
+     štítek vedle (vkus H2, zásahové plochy se nepřekrývají). */
+  .s-terminy .q-polozka > .akce { display: flex; align-items: center; gap: var(--s1); }
+  .s-terminy .q-polozka .chk.zvednuto { padding: 0; }
+  .s-terminy .q-polozka .chk.zvednuto .box::before { content: none; }
 </style>
 <div class="phone">
   <div class="screen s-terminy">
@@ -207,14 +260,27 @@
         <span class="lbl" data-p="popis">obligations in force</span>
       </div>
 
-      <!-- BOK 1: dvě čtení k hlavnímu číslu a předpověď. Podle zonové
-           doktríny sem patří statistika, předpověď a poznámka o původu
-           dat, a nikdy hlavní číslo ani hlavní akce.
+      <!-- BOK 1: čtyři čtení k hlavnímu číslu v jedné mřížce dvakrát dva.
+           Podle zonové doktríny sem patří statistika, předpověď a poznámka
+           o původu dat, a nikdy hlavní číslo ani hlavní akce.
 
            Past due je počet platných povinností, které ještě nemají slib,
            tedy skutečný dluh: hlavní číslo říká, kolik jich platí, tohle
            říká, kolik z nich jsem ještě nezvedl. This week je počet
-           povinností s termínem do sedmi dnů.
+           povinností s termínem do sedmi dnů. Promised měří vlastní práci,
+           protože slib je jediná cesta do notifikací, a Far off je zbytek
+           za obzorem, tedy to, co se dneska nedá prodat.
+
+           JEDNA MŘÍŽKA MÍSTO DVOU BOKŮ, 2. září, opravář dráhy obchod.
+           Statistiky stály ve dvou samostatných .deska-bok pod sebou
+           a mezi čtyřmi čísly ležely pásy prázdna bez role. Naměřeno na
+           sestavené appce, 402 na 874, Den, kůže plochy:
+             před  bok dlStav y 189 az 332 (143 b), mezera 24, bok dlZvedl
+                   y 356 az 499 (143 b), tedy 310 bodů na čtyři čísla
+                   a dvě věty; první řádek seznamu In force až na y 689.
+             po    jeden bok, čtyři čísla v mřížce 2 na 2 (řádková mezera
+                   s3 24, sloupcová s2 16), obě věty pod nimi.
+           Rozestupy zůstávají na žebříku 8/16/24/40/48/72 (pravidlo 2).
 
            VE ZNAČKÁCH STOJÍ NAD SEZNAMEM, ne pod ním. Na stole ho mřížka
            odsune do vlastní dráhy, takže je jedno, kde je v pořadí; na
@@ -222,7 +288,7 @@
            mimo displej. Zaostření tím netrpí: v boku není jediný prvek,
            na který jde stoupnout, takže tabulátor pořadí značek nepozná. -->
       <div class="deska-bok mt3" data-p="dlStav">
-        <div class="stats divided">
+        <div class="stats ctyri">
           <div class="stat">
             <div class="n tab" data-p="bezSlibu">4</div>
             <span class="lbl">Past due</span>
@@ -231,16 +297,6 @@
             <div class="n tab" data-p="tydenPocet">0</div>
             <span class="lbl">This week</span>
           </div>
-        </div>
-        <div class="pod mt2" data-p="dalsi">Next one in 16 months.</div>
-      </div>
-
-      <!-- BOK 2: kolik z toho je zvednuté. Slib je jediná cesta, jak se
-           povinnost dostane do notifikací, takže je to jediné číslo na
-           obrazovce, které měří vlastní práci a ne kalendář. Vedle něj
-           stojí zbytek za obzorem, tedy to, co se dneska nedá prodat. -->
-      <div class="deska-bok mt3" data-p="dlZvedl">
-        <div class="stats divided">
           <div class="stat">
             <div class="n tab" data-p="dlSlibeno">1</div>
             <span class="lbl">Promised</span>
@@ -250,7 +306,8 @@
             <span class="lbl">Far off</span>
           </div>
         </div>
-        <div class="pod mt2">A promise is the only way an obligation reaches
+        <div class="pod mt2" data-p="dalsi">Next one in 16 months.</div>
+        <div class="pod mt1">A promise is the only way an obligation reaches
           notifications.</div>
       </div>
 
@@ -270,19 +327,30 @@
 
         <div class="skupina">In force</div>
 
-        <button class="q-polozka klik" data-akce="otevri" data-kdy="2026-08-02">
+        <button class="q-polozka klik" data-akce="otevri" data-kdy="2026-08-02"
+                data-id="2026-08-02">
           <span class="telo">
             <span class="nazev">AI Act, článek 50: povinnost transparentnosti</span>
             <span class="druhy">Aug 2, 2026, kdo nasazuje chatboty a generovaný obsah</span>
             <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</span>
             <span class="druhy">Promised, in 6 days</span>
           </span>
-          <span class="akce"><span class="q-chip mala pozor prijel">In force</span></span>
+          <!-- Háček zvednuté povinnosti, kreslená cesta s pathLength
+               (motion.dev/docs/svg, Motion 12.23; kreslení v pohyb.css).
+               Sází ho O.terminy v moduly/70-terminy.js, tady leží
+               návrhová pravda pro galerii. -->
+          <span class="akce">
+            <span class="chk done zvednuto" role="img" aria-label="Promised">
+              <i class="box"><svg class="hacek" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg></i>
+            </span>
+            <span class="q-chip mala pozor prijel">In force</span>
+          </span>
         </button>
 
         <div class="skupina">Later</div>
 
-        <button class="q-polozka klik dalek dim" data-akce="otevri" data-kdy="2027-12-02">
+        <button class="q-polozka klik dalek dim" data-akce="otevri" data-kdy="2027-12-02"
+                data-id="2027-12-02" data-popis-prava="Promise">
           <span class="telo">
             <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
           </span>

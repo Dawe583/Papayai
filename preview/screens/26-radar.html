@@ -266,14 +266,31 @@
     text-overflow: ellipsis;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
-     poznámka k tomu číslu, ne druhý údaj vedle něj. */
+     poznámka k tomu číslu, ne druhý údaj vedle něj.
+
+     MEZERA MEZI NÁZVEM A ČÁSTKOU JE 18, NE 10. Nález kritika stolu:
+     na 1440 končil název na 1320 a částka 150,000 začínala na 1327,
+     tedy 7 bodů volna, protože gap hlavy (10) sedí mezi třemi kusy
+     stejně a název končí uprostřed slova, ne u hrany rámečku. Dvě
+     různé věci, které se nesmí splést, musí mít víc vzduchu než tečka
+     stavu se svým názvem; okraj 8 (--s1, rung žebříku doktríny) dělá
+     ze 7 naměřených bodů 15 a z rozteče rámečků 18. Naměřeno po
+     zásahu: název končí na 1312, částka začíná na 1327.
+
+     ČÁSTKA SE NIKDY NEZALOMÍ. white-space: nowrap je pojistka pro
+     1920, kde je dráha boku nejužší (naměřeno 251 bodů vnitřku karty):
+     zalomená částka by rozhodla o výšce karty a dvě karty téže
+     součástky by se lišily o řádek kvůli číslu, ne kvůli názvu
+     (vkus H3, rozměr se nemění podle délky obsahu). */
   .s-radar .nalez .side {
     flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
+    margin-left: var(--s1);
     text-align: right;
+    white-space: nowrap;
   }
 
   /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
@@ -589,6 +606,15 @@
 
           <!-- Popisek k přístroji: kdy naposledy Lovec běžel. Stáří souboru
                sem patří, ne do ciferníku. -->
+          <!-- LOVEC PRÁVĚ BĚŽÍ: popisek q-trpyt místo věty o stáří
+               (Kokonut UI text-shimmer.tsx 1.0.0). Paprsek na ciferníku
+               se v té chvíli otáčí, ale otáčí se tiše a z obrazovky
+               nejde přečíst PROČ; trpyt to řekne slovem a odejde
+               s paprskem. Přechod v textu jde --ink na --ink-3 a zpět,
+               tedy nikdy pod --ink-3 (check.js měří nejtmavší bod).
+               Přepíná je 90-radar.js podle hleda(), takže obojí naráz
+               nikdy nestojí. -->
+          <b class="q-trpyt center mt1" data-p="behTrpyt" hidden>Hunter running</b>
           <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
         </div>
 
@@ -602,6 +628,29 @@
                   <span class="lbl">findings<br>out there</span>
                 </div>
               </div>
+              <!-- CO LOVEC PRÁVĚ DĚLÁ (Kokonut UI text-rotate / thinking
+                   text, rodina q-mysli z preview/kokonut.css). Věty se
+                   střídají po 1,5 s, příchod 225 ms zdola 12 bodů,
+                   odchod 195 nahoru; tuš jde --ink na --ink-3 a zpět,
+                   nikdy pod --ink-3.
+
+                   NENÍ TO PŘEDSTÍRÁNÍ POKROKU. Lovec běží venku
+                   v Actions a appka o jeho krocích nic neví, takže se
+                   nepíše "hotovo 3 ze 4", ale tři věty o tom, co ta
+                   práce obnáší; je to popis, ne měřidlo. Kreslí se JEN
+                   tehdy, když se venku doopravdy sahá pro soubor
+                   (90-radar.js hleda()), jinak by to byla atrakce
+                   (hlavička souboru, bod 3). -->
+              <!-- ZNAČKA data-mysli TU SCHVÁLNĚ NENÍ. kokonut.js si rodinu
+                   navěsí podle ní sám a mysli() se rozjede hned, i na
+                   schovaném prvku: byl by to nekonečný časovač, který
+                   každých 1,5 s přepíše text, i když Lovec neběží.
+                   Doktrína dovoluje smyčku jen u čekání a jen dokud se
+                   čeká, a brána preview/projdi.js čeká na klidný DOM,
+                   takže by se na Radaru nedočkala. Značku i chování
+                   nasazuje a zase sundává 90-radar.js v kresliBezi(). -->
+              <span class="q-mysli mt1" data-p="zvenkuMysli" hidden
+                    data-vety='["Reading listings","Comparing to the price list","Composing findings"]'></span>
             </div>
 
             <!-- Hlavní číslo polohy Termíny: počet povinností, které už
@@ -614,18 +663,39 @@
 
         </div>
 
-          <!-- Volič o dvou polohách. Drážka s jezdecem z katalogu doktríny:
-               vlastní kontrastní token --ink-volic z pixelového auditu a
-               neviditelné rozšíření cíle na 44 bodů průhledným rámem. Stojí
-               v hlavě obrazovky pod hrdinou, tedy nad ohybem: pod ohyb smí
-               jen seznam. Na celou šířku čela, aby se segmenty nemačkaly. -->
-          <div class="volic mt2" data-rada="poloha" style="--segu:2"
-               role="group" aria-label="What is on the radar">
-            <i class="jezdec" aria-hidden="true"></i>
-            <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
-                    aria-pressed="true">Outside</button>
-            <button class="seg" type="button" data-akce="poloha" data-id="terminy"
-                    aria-pressed="false">Deadlines</button>
+          <!-- Volič o dvou polohách. Do 2. září to byl .volic roztažený
+               přes celé ČELO a byl to nález kritika stolu: na 1440 měřil
+               733 na 36 bodů, tedy 365 bodů na JEDNU ze dvou voleb, a se
+               svými verzálkami 12 bodů vypadal jako pás nabídky, ne jako
+               přepínač. Etalon (preview/etalon.css, tabulka náhrad na
+               řádku 81) na tuhle úlohu předepisuje .q-segmenty, tedy MUI
+               ToggleButtonGroup, a ten je inline-flex: šířku si drží
+               obsahem. Naměřeno po záměně: skupina 197 bodů místo 733,
+               popisek T5 (16 bodů) větnou podobou místo verzálek 12,
+               výška 46 bodů zůstává nad dotykovou mezí 44.
+
+               OBAL .mt2 JE NUTNÝ. Na stole je .stage mřížka a mřížka
+               dělá z inline-flex potomka flex, takže by se skupina
+               roztáhla přes celou dráhu a byli bychom tam, kde jsme
+               byli; týž obal má z téhož důvodu Kasa (09-kasa.html:766).
+
+               ZNAČKY data-putovni a data-prepinac NEJSOU OZDOBA. Jezdec
+               v soucastky.js čte prvky přes prvkySkupiny(), a ta zahodí
+               každý prvek, jehož closest('[data-putovni]') není tahle
+               skupina; bez značky by se jezdec nikdy nepohnul (naměřeno
+               na Kase, kde značka chybí: --seg-x i --seg-w zůstaly
+               prázdné). Jezdec se přesouvá FLIPem, tedy transformem
+               (vkus P2, P3; Kokonut UI smooth-tab.tsx 1.0.0). -->
+          <div class="mt2">
+            <div class="q-segmenty" data-rada="poloha" data-jezdec
+                 data-putovni="vodorovne" data-prepinac="jeden"
+                 aria-label="What is on the radar">
+              <i class="q-segmenty-jezdec" aria-hidden="true"></i>
+              <button class="q-segment on" type="button" data-akce="poloha" data-id="zvenku"
+                      aria-pressed="true">Outside</button>
+              <button class="q-segment" type="button" data-akce="poloha" data-id="terminy"
+                      aria-pressed="false">Deadlines</button>
+            </div>
           </div>
 
       </div>
@@ -715,6 +785,15 @@
    __/
   |
 __|</pre>
+          <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI,
+               dvanáct sinusových cest v --ink 0,08, preview/kokonut.js).
+               Paprsek z písma nad ní mluví o SMĚRU čtení, tedy že se
+               dívám k obzoru; tahle mluví o TICHU. Stojí pod ním, ne
+               místo něj: kresba z písma je značka radaru a odchází jen
+               s obrazovkou. Šířka 240 bodů v atributu, ne z obalu
+               (shoda.js měří na bod). -->
+          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
+               viewBox="-120 -48 240 96"></svg>
           <b data-p="prazdnoNadpis">Nothing on the horizon</b>
           <!-- PRÁZDNO MLUVÍ (změna z 31. 8. 2026). Tady stála jedna
                nehybná věta o tom, že Lovec čte zakázky týdně, takže
@@ -787,6 +866,34 @@ __|</pre>
              větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
              (20-sliby.html:420). -->
         <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
+      </div>
+
+      <!-- BOK: NÁLEZY PODLE ČÁSTKY A LHŮTY jako rozptyl (bklit
+           packages/ui/src/charts/scatter-chart.tsx, @bklitui/ui 0.0.0,
+           motion 12.27; kreslí K2.rozptyl z preview/kresby.js,
+           240 na 96 bodů).
+
+           PROČ VEDLE CIFERNÍKU, KTERÝ TÝŽ ÚDAJ UŽ NESE. Ciferník je
+           mapa: úhel nic neznamená, vzdálenost je lhůta a velikost
+           tečky částka, a je stavěný na to, aby se z něj poznalo, co
+           se blíží. Přečíst z něj ČÁSTKU se ale nedá, protože poloměr
+           tečky je mezi 3 a 8 body a mezi 40 000 a 120 000 Kč je v něm
+           rozdíl 2,4 bodu. Rozptyl dá částku na osu y a lhůtu na osu x,
+           takže se dvě zakázky srovnají číslem, ne velikostí puntíku.
+
+           OSY. x je počet dní do lhůty (strop LHUTA_MAX 60, nález bez
+           lhůty se nekreslí, protože by musel dostat vymyšlené místo),
+           y je částka; poloměr bodu drží velikost() z 90-radar.js,
+           tedy TÁŽ funkce jako u teček ciferníku, aby si obě kresby
+           neodporovaly. Přijaté nálezy nesou --akcent, schované se
+           nekreslí. Ťuknutí do bodu otevře nález, stejně jako karta.
+
+           BOK MÁ DRÁHU 270 BODŮ a kresba měří 240, takže se vejde
+           i s odsazením 2 krát 16 (naměřeno 238 volných). -->
+      <div class="deska-bok mt2" data-p="bokRozptyl" hidden>
+        <span class="lbl">Findings by value and deadline</span>
+        <div class="mt1" data-p="rdRozptyl"></div>
+        <div class="pod mt1">Days to the deadline across, money up.</div>
       </div>
 
       <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž

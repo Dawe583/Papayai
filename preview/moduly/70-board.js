@@ -29,7 +29,8 @@
    DVĚ GESTA, ŽÁDNÝ FORMULÁŘ:
 
      ťuknutí do řádku    výběr, kdo to dělá, i s volbou nikomu
-     podržení řádku      práce se posune dál
+                         a jako poslední položkou posunem dál
+     podržení řádku      tah: práce jde do jiného sloupce (vlna 15)
 
    Přiřazení ťuknutím do prázdného průsečíku zaniklo s maticí: prázdný
    průsečík už neexistuje, protože sloupec není dráha, ale karta. Cesta
@@ -223,11 +224,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="popis">' + D.kusy(s.kolik, 'work item') + '</span>' +
       '</span></span>' +
       '<span class="vytizeni">' + podil + ' %</span></div>' +
-      // Pruh je táž hodnota podruhé, jen délkou místo číslem, tak se
-      // popisek nad ním nekreslí a slovo nese aria-label pro odečítač.
-      '<div class="q-pruh" role="img" aria-label="Load ' + podil + ' percent">' +
-      '<i class="dil" style="--hodnota:' + podil + '%"></i></div>' +
-      '<div class="q-seznam">' +
+      // PRUH ODEŠEL, VYTÍŽENÍ NESE PRSTENEC NAD KARTAMI (K2.prstence,
+      // bklit ring-chart.tsx). Čtyři pruhy pod sebou se čtou jako čtyři
+      // odpovědi a poměr mezi nimi si musí čtenář spočítat sám; čtyři
+      // soustředné oblouky jsou jedna odpověď, protože se poměry vidí
+      // naráz. Procento u jména zůstává, číslo je pořád na kartě.
+      // data-sloupec je cíl tažení: P.tahni hledá [data-sloupec] pod
+      // prstem a hodnota je id člověka, tedy přesně to, co pak jde do
+      // D.prirad. Prázdný řetězec je nepřiřazeno, a je to platná hodnota.
+      '<div class="q-seznam" data-sloupec="' + esc(s.id) + '">' +
       (radky.length
         ? radky.map(function (x) { return polozka(x, s, r.nazvyStavu); }).join('')
         : '<div class="q-polozka"><span class="telo">' +
@@ -249,7 +254,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<div class="center mt3">' +
         '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';
     }
-    return '<div class="sloupce">' +
+    return '<div class="prstence-zateze" data-p="zatez"></div>' +
+      '<div class="sloupce">' +
       sl.map(function (s) { return karta(s, r); }).join('') +
       '</div>';
   }
@@ -321,9 +327,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      ukazuje i tady: sloupec zůstává, nese jen větu místo řádků. */
   function spolecne() {
     var t = tymZvenku();
+    // Prázdný stav dostává v kůži Surface PLÁT (.sk-plat, jen pod
+    // body.plochy). NAMĚŘENO sondou drahy obrazovky (402 na 874
+    // i 1440 na 900, Den i Noc): bok [data-p="spolecne"] měl v tomhle
+    // stavu 370 na 136 bodů, pozadí rgba(0, 0, 0, 0), stín none a poměr
+    // hrany 1,000, kdežto tentýž bok s daty plochu má, protože v něm
+    // stojí .list. Prázdno se tím propadalo do země přesně tam, kde
+    // plné rozvržení desku ukazuje (vkus H4: prázdný stav vypadá jako
+    // součást rozvržení). Odsazení drží .s-board ve značkách obrazovky.
     if (!t) return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub</span>' +
-      '<p class="pod mt1">Not collected by the app. The workflow ' +
+      '<p class="pod mt1 sk-plat">Not collected by the app. The workflow ' +
       'that builds it runs outside the app.</p>';
     var radky = t.lide.map(function (c) {
       var clo = D.clovekPodleGh(c.gh);
@@ -367,7 +381,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       };
     });
     volby.push({ nadpis: 'Nobody', pod: 'the work stays unassigned', kdo: '' });
+    // POSUN DÁL JAKO POSLEDNÍ VOLBA. Do 2. září ho spouštělo podržení
+    // řádku, jenže podržení od téhle vlny začíná TAH mezi sloupci
+    // (zacniTah), a posun dál by tím z desky zmizel úplně. Cesta k němu
+    // zůstává, jen se z gesta stala položka: zakázka o fázi, slib do
+    // splněných. Stojí poslední a pod čarou významu, protože to není
+    // odpověď na otázku "kdo to dělá", kterou má výběr v nadpisu.
+    volby.push({
+      nadpis: 'Move it on',
+      pod: druh === 'sliby' ? 'tick the promise off' : 'one phase further',
+      posun: true
+    });
     a.vyber('Who is doing it', volby, function (v) {
+      if (v.posun) { posunDal(b); return; }
       if (v.kdo === ted) return;
       D.prirad(druh, id, v.kdo);
       Z.cvak('kov');
@@ -406,6 +432,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var DRZENI = 420;
   var POSUN_ZRUSI = 10;
+
+  /* PŘESKLÁDÁNÍ TAŽENÍM (motion.dev/docs/react-reorder, Motion 12.23;
+     P.tahni v pohyb.js).
+
+     Do 2. září se karta po naplněném držení posunula O FÁZI DÁL, tedy
+     úkonem, který s rozdělovníkem nesouvisí: rozdělovník je o tom, KDO
+     co dělá, a posun fáze je o tom, JAK DALEKO to je. Posun fáze zůstal
+     tam, kde patří, tedy na detailu zakázky (pásek fází a plachta
+     s výběrem), a odsud odešel; hlavička modulu to slibovala už dřív
+     větou "Klávesnicí se posouvá v detailu zakázky, ne odsud".
+
+     Držení tedy nově začne TAH: karta jde s prstem, sousedé uhýbají
+     FLIPem (P.tahni staví nad P.prerovnej s volbou vynech) a po
+     puštění dosedne pružinou karty. Cílem je sloupec, tedy seznam
+     karty s data-sloupec, a hodnota atributu je id člověka.
+
+     POŘADÍ SE ZAHAZUJE, ZAPISUJE SE JEN SLOUPEC. Ověřeno v data.js:
+     rozdelovnik() skládá řádky ze zakázek a slibů a řadí je podle
+     naléhavosti (hoří, dělá se, čeká), žádné pole pořadí v modelu
+     není a zavádět ho kvůli gestu by znamenalo přidat desáté pole do
+     zálohy i do fronty na server. Index z P.tahni se proto nepoužije
+     a řádek si po překreslení najde svoje místo podle stavu.
+
+     Za stráží: bez pohyb.js se nic nenaváže a držení zůstane bez
+     následku, což je pravda, ne vada. */
+  function zacniTah(karta, host) {
+    if (typeof P.tahni !== 'function') return;
+    var sloupce = [].slice.call(host.querySelectorAll('[data-sloupec]'));
+    if (!sloupce.length) return;
+    var puvodni = karta.dataset.kdo || '';
+    P.tahni(karta, sloupce, {
+      hotovo: function (sloupec) {
+        if (sloupec === null || sloupec === undefined) return;
+        if (sloupec === puvodni) return;
+        D.prirad(karta.dataset.druh, karta.dataset.id, sloupec);
+        Z.cvak('kov');
+        rekni(sloupec ? 'Now with ' + D.jmenoCloveka(sloupec) : 'No owner');
+      }
+    });
+  }
 
   function navazDrzeni(host) {
     var casovac = null;
@@ -447,7 +513,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var cil = drzena;
         drzeno = true;
         pust(true);
-        if (cil) posunDal(cil);
+        if (cil) zacniTah(cil, host);
       }, DRZENI);
     });
 
@@ -478,11 +544,106 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // OBRAZOVKA
   // ============================================================
 
+  /* PRSTENCE ZÁTĚŽE (bklit packages/ui/src/charts/ring.tsx,
+     ring-chart.tsx, ring-center.tsx, @bklitui/ui 0.0.0; K2.prstence
+     v preview/kresby.js).
+
+     Do 2. září nesla vytížení každá karta zvlášť jako q-pruh se 67 %.
+     Čtyři pruhy pod sebou jsou čtyři odpovědi; čtyři soustředné oblouky
+     jsou jedna, protože se poměry vidí naráz. Střed nese průměr, tedy
+     to jediné číslo, které z rozdělovníku nejde přečíst jinak.
+
+     NEJVÝŠ ČTYŘI, zbytek slévá kresba do Others (pátý prstenec by měl
+     poloměr pod 16 bodů a jeho oblouk by se od díry nedal rozeznat).
+     Legenda je svisle s pruhy a procenty, protože v dráze BOKU
+     o 270 bodech se vodorovná řada čtyř jmen zalomí do tří řádků.
+
+     Kresba 96 na 96 jde z volby, ne z obalu, takže je na telefonu i na
+     stole na bod stejná. Nad prázdnou deskou se nekreslí: prázdný
+     prstenec je kruh bez obsahu. */
+  function kresliZatez(el, r, sl) {
+    var host = p(el, 'zatez');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    if (!r.kolik || !K2 || !K2.prstence) { if (host) host.textContent = ''; return; }
+    var rady = sl.filter(function (s) { return s.kolik > 0; })
+      .sort(function (a, b) { return b.kolik - a.kolik; })
+      .map(function (s) {
+        return { jmeno: dlouheJmeno(s), hodnota: s.kolik, max: r.kolik };
+      });
+    if (!rady.length) { host.textContent = ''; return; }
+    var prumer = Math.round(r.kolik / rady.length * 10) / 10;
+    var klic = rady.map(function (d) { return d.jmeno + ':' + d.hodnota; }).join('|');
+    if (host.dataset.otisk === klic) return;
+    host.dataset.otisk = klic;
+    K2.prstence(host, {
+      rady: rady,
+      stred: String(prumer),
+      stredPopis: 'average'
+    }, {
+      // 120 místo výchozích 96: poloměry se počítají jako 48 minus 8
+      // pro vnější a 48 minus 32 pro vnitřní, takže při DVOU prstencích
+      // sedí ten vnitřní na poloměru 16 a tah 8 ho roztáhne přes pásmo
+      // 12 az 20 bodů, tedy přesně přes střed s číslem (naměřeno na
+      // 402, Den: oblouk Maxe protínal číslici 3). Při 120 vychází
+      // 52 a 28 a nejbližší oblouk stojí 24 bodů od středu, tedy
+      // 9 bodů za hranou textu (17 bodů písma, půlka 8,5).
+      sirka: 120, vyska: 120, jednotka: 'items',
+      format: function (x) { return String(x); },
+      popis: 'Load per person, ' + r.kolik + ' work items in total'
+    });
+    host.setAttribute('data-kresba-hotovo', '1');
+  }
+
+  /* VOLIČ POČTU SLOUPCŮ (Kokonut UI team-selector.tsx 3.0.0, rodina
+     q-tym-volic v preview/kokonut.css).
+
+     Rodina počítá LIDI, ne vybírá jednoho, a přesně to se tu hodí:
+     u pěti lidí v nastavení je na telefonu pět karet pod sebou a než
+     se doroluje k poslední, je deska k ničemu. Volič říká, kolik
+     sloupců ukázat; sloupec Unassigned se nepočítá a nikdy nemizí,
+     protože práce bez majitele musí být vidět vždycky.
+
+     Počet drží modul, ne data: je to poloha ruky nad deskou, ne
+     vlastnost týmu, a po zavření appky se má deska otevřít celá.
+     Událost q-tym vystřeluje kokonut.js při každé změně i při prvním
+     vykreslení, takže se poslouchá a překresluje se z ní. */
+  var kolikLidi = 0;
+
+  function nasadVolicLidi(el) {
+    var host = p(el, 'boardKolik');
+    if (!host) return;
+    host.addEventListener('q-tym', function (e) {
+      var kolik = (e.detail && e.detail.lide) ? e.detail.lide.length : 0;
+      if (!kolik || kolik === kolikLidi) return;
+      kolikLidi = kolik;
+      var a = A();
+      if (a) a.prekresli();
+    });
+  }
+
+  /** Volič se kreslí jen tehdy, když je v nastavení víc než dva lidi:
+      přepínač, kterým jde ubrat jediný sloupec, je šum. Seznam jmen
+      se do data-lide zapisuje jen při změně, jinak by kokonut.js
+      navěsil rodinu znovu při každém kresli(). */
+  function kresliVolicLidi(el, r) {
+    var host = p(el, 'boardKolik');
+    if (!host) return;
+    var jmena = r.lide.map(function (s) { return s.jm; });
+    host.hidden = jmena.length < 3;
+    if (host.hidden) return;
+    var kod = JSON.stringify(jmena);
+    if (host.getAttribute('data-lide') === kod) return;
+    host.setAttribute('data-lide', kod);
+    host.setAttribute('data-pocet', String(kolikLidi || jmena.length));
+  }
+
   O.board = {
 
     sestav: function (el) {
       var host = p(el, 'tabulka');
       if (host) navazDrzeni(host);
+      nasadVolicLidi(el);
 
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
@@ -493,22 +654,40 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var r = D.rozdelovnik();
-      var sl = sloupce(r);
+      // Volič ubírá sloupce lidí, ne sloupec Unassigned: práce bez
+      // majitele musí být vidět vždycky, jinak by se schovala tím
+      // gestem, kterým se deska zkracuje.
+      var vidim = kolikLidi > 0
+        ? { lide: r.lide.slice(0, kolikLidi), nepriradeno: r.nepriradeno,
+            kolik: r.kolik, nazvyStavu: r.nazvyStavu }
+        : r;
+      var sl = sloupce(vidim);
+      kresliVolicLidi(el, r);
 
       // Změněný kus čísla dosedne jako číslice na vodoměru, nezměněné
       // číslo se nehne. Mikropopisek pod ním říká, čeho je to počet;
       // čí sloupec je vidět, se neříká, protože vidět jsou všechny.
       var poc = p(el, 'pocet');
       if (poc) P.zmena(poc, String(r.kolik));
+      /* POČET SE SPOČÍTÁ PŘED OČIMA PŘI PŘÍCHODU (motion.dev/docs/
+         animate, Motion 12.23; P.spocti v pohyb.js): od třetiny na
+         celou za 300 ms. Jen při vstupu na obrazovku, ne při každé
+         změně: P.zmena výš dosedá číslicí po číslici a dvě mechaniky
+         na jednom čísle by se popíraly. P.spocti si sama pohlídá, že
+         se nespustí dvakrát do 1 200 ms. */
+      if (poc && typeof P.spocti === 'function') {
+        priPrichodu(el, function () { P.spocti(poc); });
+      }
       // Popisek statistiky je vždycky množný, tak se nepočítá tvar:
       // je to jméno té hromádky, ne věta o jednom kusu.
       pis(el, 'pocetPod', 'work items');
 
       slozeni(p(el, 'tabulka'), karty(r, sl));
+      kresliZatez(el, r, sl);
       // Návod je jeden řádek mikropopisku, ne odstavec: gesta se čtou
       // jednou a pak už jen leží.
       slozeni(p(el, 'napoveda'), r.kolik
-        ? 'Tap to pick who does it, hold to move it on'
+        ? 'Tap to pick who does it, hold to drag it to someone else'
         : '');
       slozeni(p(el, 'boardStavy'), poStavech(r, sl));
       slozeni(p(el, 'spolecne'), spolecne());
