@@ -243,35 +243,40 @@
                  to, do kterého řádku rozpadu na Cash padne (Waiting
                  proti Paid).
 
-                 ROZBALENÍ VISÍ NA VNITŘNÍM data-rozbal, NE NA
-                 data-dvojite, a je to obcházení vady mimo tuhle dráhu:
-                 chování data-dvojite v soucastky.js přepisuje hlavnímu
-                 tlačítku popisek na Saving... a Saved, což je ukázka
-                 z pultu. Na skutečné faktuře by to zahodilo slot
-                 data-p="akce" a tvrdilo Saved o úkonu, který se jmenuje
-                 Issue. Rodina data-rozbal dělá přesně tu část, která je
-                 tady potřeba (panel, Escape, návrat zaostření, šipky),
-                 a popisku se nedotýká. Vada je nahlášená brankaři. -->
-            <span class="q-dvojite">
+                 ROZBALENÍ VISÍ NA data-dvojite A ŠIPKA JE PŘÍMÝ
+                 POTOMEK. Do vlny 16 tady stálo vnitřní data-rozbal
+                 a obchvat v CSS 09-kasa.html, protože chování
+                 data-dvojite přepisovalo hlavnímu tlačítku popisek na
+                 Saving... a Saved: to je hlášení úkonu z pultu, a na
+                 skutečné faktuře by zahodilo slot data-p="akce"
+                 a tvrdilo Saved o úkonu, který se jmenuje Issue.
+                 dvojite() v soucastky.js od téhle vlny obsluhuje jen
+                 šipku a popisku se nedotýká, takže obchvat odešel a
+                 platí zase selektor knihovny (.q-dvojite > .q-btn.sipka).
+
+                 POLOŽKA NABÍDKY NESE data-zavre. rozbal() zavíral panel
+                 po výběru vlastním posluchačem, dvojite() ne: zavírá ho
+                 vrstva podle téhle značky. Bez ní by panel po ťuknutí
+                 na variantu zůstal viset nad plochou, kterou úkon
+                 mezitím přestavěl. -->
+            <span class="q-dvojite" data-dvojite>
               <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
-              <span class="q-rozbal" data-rozbal>
-                <button class="q-btn plny akcent sipka" type="button" aria-haspopup="menu"
-                        aria-expanded="false" aria-label="More issuing options"
-                        data-napoveda="Other ways to issue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-                <!-- NABÍDKA VARIANT PŘIJÍŽDÍ NA PRUŽINĚ, vlna 16
-                     (data-motion="pruzina", rodina dialog z tabulky
-                     RODINA v pohyb.css). Pátý easing tím nevznikl:
-                     pružiny jsou tatáž tabulka, jen jinak zapsaná, a
-                     všechny doby zůstávají pod stropem 0,45 s. Dialog
-                     je správná rodina, protože panel je malá plocha,
-                     která vyjede a hned stojí, ne karta v seznamu. -->
-                <span class="q-rozbal-plocha" role="menu" aria-label="Issuing options"
-                      data-putovni="svisle" data-motion="pruzina" data-pruzina="dialog" hidden>
-                  <button class="q-nabidka-polozka" role="menuitem" type="button"
-                          data-akce="hlavniZaplaceno" data-p="volbaZaplaceno"><span>Issue and mark paid</span></button>
-                  <button class="q-nabidka-polozka" role="menuitem" type="button"
-                          data-akce="nova"><span>New invoice without a job</span></button>
-                </span>
+              <button class="q-btn plny akcent sipka" type="button" aria-haspopup="menu"
+                      aria-expanded="false" aria-label="More issuing options"
+                      data-napoveda="Other ways to issue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+              <!-- NABÍDKA VARIANT PŘIJÍŽDÍ NA PRUŽINĚ, vlna 16
+                   (data-motion="pruzina", rodina dialog z tabulky
+                   RODINA v pohyb.css). Pátý easing tím nevznikl:
+                   pružiny jsou tatáž tabulka, jen jinak zapsaná, a
+                   všechny doby zůstávají pod stropem 0,45 s. Dialog
+                   je správná rodina, protože panel je malá plocha,
+                   která vyjede a hned stojí, ne karta v seznamu. -->
+              <span class="q-rozbal-plocha" role="menu" aria-label="Issuing options"
+                    data-putovni="svisle" data-motion="pruzina" data-pruzina="dialog" hidden>
+                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
+                        data-akce="hlavniZaplaceno" data-p="volbaZaplaceno"><span>Issue and mark paid</span></button>
+                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
+                        data-akce="nova"><span>New invoice without a job</span></button>
               </span>
             </span>
           </div>

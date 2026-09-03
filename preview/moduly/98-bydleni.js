@@ -270,6 +270,84 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
 
   // ============================================================
+  // ROZPAD ODTOKU JAKO SLUNCE (47-provoz.html, slot pvOdtok)
+  //
+  // PROC. Operations rikaji, kolik firma ma smluv, majetku a kilometru,
+  // ale ne KAM za mesic tecou penize. Odtok je pritom jedno cislo slozene
+  // ze sesti a to slozeni je cela odpoved: mesic, ve kterem drtivou
+  // vetsinu delaji smlouvy, se skrti jinak nez mesic, ktery drzi dan.
+  // Do vlny 16 stala na obrazovce znacka data-kresba="slunce" a slot
+  // pvOdtok, do ktereho nikdo nepsal, takze v nem stalo "Nothing to
+  // show yet" nad daty, ktera D.odtok() ma hotova.
+  //
+  // DVE UROVNE. Vnitrni prstenec je, komu penize patri (provoz, ja,
+  // stat), vnejsi za co. Slunce si hloubku samo orizne na dve, takze
+  // hlubsi strom by se stejne nenakreslil; drobecky nad kresbou a vrtani
+  // tuknutim vraci treti pohled, aniz by se odchazelo z obrazovky.
+  //
+  // KRESLI SE PRES API, NE PRES data-data. pripravHosta() v kresby.js
+  // sazi hostiteli data-kresba-hotovo, takze navesit() zivou kresbu
+  // nesmaze; data-data v atributu by znamenalo mit tytez penize zapsane
+  // dvakrat, jednou v pameti a jednou v HTML.
+  //
+  // NULOVY ODTOK SCHOVA HOSTITELE CELEHO. Prazdne slunce nad nulou nic
+  // nerika a kruh bez dilu vypada jako porucha; prazdny stav appky je
+  // "zacni tady", a zacit se tady neda, protoze odtok se nezadava, ten
+  // se skladá z nakladu, predplatneho, smluv a nastaveni.
+  // ============================================================
+
+  /** Strom odtoku pro slunce. Nulove vetve se vynechavaji: nula neni
+      podil a v legende by zabrala radek, ktery nic nerika. */
+  function odtokStrom(o) {
+    function vetev(jmeno, kusy) {
+      var deti = kusy.filter(function (x) { return x[1] > 0; })
+        .map(function (x) { return { name: x[0], value: x[1] }; });
+      if (!deti.length) return null;
+      return deti.length === 1
+        ? { name: jmeno, value: deti[0].value }
+        : { name: jmeno, children: deti };
+    }
+    var deti = [
+      vetev('Operations', [['Costs', o.naklady], ['Subscriptions', o.predplatne],
+                           ['Contracts', o.smlouvy]]),
+      (o.odber > 0 ? { name: 'Personal', value: o.odber } : null),
+      vetev('Tax', [['Income tax', o.dan], ['VAT', o.dph]])
+    ].filter(Boolean);
+    return deti.length ? { name: 'Outflow', children: deti } : null;
+  }
+
+  function kresliOdtok(el) {
+    var host = p(el, 'pvOdtok');
+    if (!host) return;
+    var o = D.odtok();
+    var strom = (o && o.celkem > 0) ? odtokStrom(o) : null;
+    if (!strom) {
+      host.hidden = true;
+      // Priznak musi sednout i tady: bez nej by navesit() nasel
+      // hostitele bez data-data a nakreslil do nej prazdne slunce.
+      host.setAttribute('data-kresba-hotovo', '1');
+      return;
+    }
+    host.hidden = false;
+    var k2 = window.Etalon.kresby;
+    if (!k2 || !k2.slunce) return;
+    // Prekresluje se jen pri zmene cisel. Kresli() bezi pri kazde zmene
+    // dat a slunce ma prichod od stredu; prehravat ho nad nezmenenymi
+    // penezi vypada na stojicim obrazu jako porucha.
+    var klic = JSON.stringify(strom);
+    if (host.dataset.slunce === klic) return;
+    host.dataset.slunce = klic;
+    k2.slunce(host, { strom: strom }, {
+      sirka: 120, vyska: 120,
+      jednotka: 'Kc',
+      stredPopis: 'per month',
+      popis: 'Monthly outflow of ' + cislo(o.celkem) +
+        ' Kc split into operations, personal draw and tax',
+      prazdno: 'Nothing flows out yet'
+    });
+  }
+
+  // ============================================================
   // OBRAZOVKY
   // ============================================================
 
@@ -302,12 +380,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             '<span class="tab">' + esc(D.zbyva(s.konec)) + '</span>');
         }).join('')
         : radek('<span class="muted">Nothing ends soon</span>', ''));
+      // HODNOTA A UKON JSOU DVA PRVKY, NE JEDEN. Tlacitko Delete tady do
+      // vlny 16 stalo UVNITR .v, tedy uvnitr pole s hodnotou, a hodnotu
+      // to na 402 bodech utlacilo primo k nemu. NAMERENO na sestavene
+      // appce (Playwright, 402 na 874, prvni radek registru smluv):
+      // inkoust castky koncil na 311 bodech a tlacitko zacinalo na 311,
+      // tedy nula bodu mezi cislem a ukonem. Sourozenci maji mezeru s2
+      // z .list > .row a cislo si drzi tabular-nums, protoze .v zustava
+      // cistou hodnotou. Popisek tlacitka nese jmeno dodavatele: "Delete"
+      // ctyrikrat pod sebou je ctyrikrat tentyz slib o jine smlouve.
       slozeni(p(el, 'smSeznam'), vse.length
         ? vse.map(function (s) {
           return '<div class="row" data-id="' + esc(s.id) + '"><span class="k">' +
             esc(s.dodavatel) + ' <span class="muted">' + esc(s.druh) + '</span></span>' +
-            '<span class="v tab">' + esc(cislo(s.cena)) + ' <button class="q-btn tichy" ' +
-            'data-akce="smaz" data-id="' + esc(s.id) + '">Delete</button></span></div>';
+            '<span class="v tab">' + esc(cislo(s.cena)) + '</span>' +
+            '<button class="q-btn tichy" data-akce="smaz" data-id="' + esc(s.id) +
+            '" aria-label="Delete ' + esc(s.dodavatel) + '">Delete</button></div>';
         }).join('')
         : '<div class="prazdno"><b>No contracts yet</b>' +
           'Add the first supplier to start the register.</div>');
@@ -344,6 +432,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           'What the company owns and how it depreciates.</div>');
       if (P.lamely) P.lamely(p(el, 'mjSeznam'));
     }
+  };
+
+  /* Rozpad odtoku neni samostatny pohled, je to oddil Operations,
+     stejne jako smlouvy, majetek a cesty vyse. Sklada je O['provoz']
+     v moduly/99-provoz.js. */
+  O.odtok = {
+    sestav: function () {},
+    kresli: kresliOdtok
   };
 
   O.cesty = {

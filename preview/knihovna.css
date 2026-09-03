@@ -4210,7 +4210,33 @@ body.plochy .q-segmenty-jezdec {
 /* ===== FILTRY. .q-filtry =====
    Rada prepinacich stitku, zapnuty nese tecku a akcent. Pocet zapnutych
    hlasi vedlejsi veta s roli status. */
-.q-filtry { display: flex; flex-wrap: wrap; gap: 8px; }
+/* RADA FILTRU MA MEZERU 12, NE 8, A STITEK V NI JE VYSOKY 44.
+
+   Brana projdi.js ("cile dotyku drzi 44 bodu napric appkou") na tehle
+   rodine padla, jakmile ji vlna 16 poprve nasadila na obrazovku:
+   na Zakazkach mel stitek krabici 74 na 32 a prstem se na nej dalo
+   trefit jen 45 na 40 bodu.
+
+   Dve priciny a obe se resi tady. Za prve, klikaci stitek nese cil
+   dotyku pseudoprvkem (oddil CIL DOTYKU KLIKACIHO STITKU vys), tedy
+   neviditelnou ctyricitkoctyrkou kolem kresby. Ve svisle ose ale nemel
+   kam narust, protoze rada stoji tesne pod nadpisem. Za druhe, pri
+   mezere 8 se ty ctyricitkoctyrky dvou sousednich stitku PREKRYVAJI
+   a elementFromPoint uprostred prekryvu vraci souseda, takze si dva
+   stitky cil navzajem ukrajuji.
+
+   Reseni je primejsi nez pseudoprvek: v rade filtru je stitek vysoky
+   44 bodu sam. Neni to ozdoba, je to jediny ovladac te rady a stoji
+   samostatne, kdezto stitek uvnitr radku seznamu je vedle textu a tam
+   pseudoprvek staci. Mezera roste z 8 na 12, tedy nad polovinu rozdilu
+   mezi kresbou a cilem, cimz se prekryv rusi.
+
+   Latka 44 je Apple HIG a WCAG 2.5.5, token --dotyk ji drzi od vlny 5. */
+.q-filtry { display: flex; flex-wrap: wrap; gap: 12px; }
+.q-filtry .q-chip.klik {
+  min-height: var(--dotyk);
+  box-sizing: border-box;
+}
 .q-filtry .q-chip .tecka {
   width: 6px; height: 6px; border-radius: var(--r-plny); background: currentColor;
 }
@@ -4285,6 +4311,30 @@ body.plochy .q-segmenty-jezdec {
   padding: 4px;
 }
 .q-menu-plocha[hidden] { display: none; }
+/* CIL DOTYKU POLOZKY NABIDKY. Rodina mela na polozce jen vypln 6 na 10
+   a pismo T5, tedy vysku 30 bodu, a brana projdi.js na tom padla, jakmile
+   nabidku nekdo poprve nasadil na obrazovku (GitHub, vlna 16):
+   "cile dotyku na GitHubu drzi 44 bodu" nasla polozky pod latkou.
+   Zaroven se hlava nabidky (.q-menu-polozka > button) mereni ucastni
+   taky, tak dostava tutez vysku.
+   Latka 44 je Apple HIG a WCAG 2.5.5 a token --dotyk ji drzi od vlny 5.
+   Vypln zustava, jen se doplni spodni mez a svisle stredovani, aby
+   kratky nadpis nesedel u horni hrany. */
+.q-menu-polozka > button,
+.q-menu-plocha [role="menuitem"] {
+  min-height: var(--dotyk);
+  display: flex;
+  align-items: center;
+}
+.q-menu-plocha [role="menuitem"] {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  font-size: var(--t5);
+  text-align: left;
+  transition: background-color 0.15s var(--ease-out);
+}
+.q-menu-plocha [role="menuitem"]:is(:hover, .je-najeti) { background: var(--dotek); }
 
 /* ===== VICENASOBNY VYBER. .q-vicevyber =====
    Tlacitko s poctem, plocha je listbox s hledanim. Vybrana volba nese

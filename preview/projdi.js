@@ -1248,7 +1248,15 @@ async function githubNadDaty(b, chyby, ukony) {
 
     await zkusTym('cíle dotyku na GitHubu drží 44 bodů', () => {
       const el = document.querySelector('.view[data-view="github"]');
-      const cile = [...el.querySelectorAll('[data-akce="rezim"], [data-akce="fronta"]')];
+      // Od vlny 16 stoji nad deskou nabidka (q-menu-lista) a jeji
+      // polozky nesou tyz data-akce="fronta" jako radky v boku, aby
+      // o jedne fronte nevznikly dve pravdy. Polozka ZAVRENE nabidky ma
+      // ale krabici nula na nula, a to neni maly cil dotyku, to je cil,
+      // ktery neexistuje: dokud se nabidka neotevre, neni na co tuknout.
+      // Meri se proto jen to, co je videt, stejne jako to dela
+      // DOTYKOVE_MERENI vys pres elementFromPoint.
+      const cile = [...el.querySelectorAll('[data-akce="rezim"], [data-akce="fronta"]')]
+        .filter(c => !c.checkVisibility || c.checkVisibility());
       if (!cile.length) return false;
       const male = cile.map(c => c.getBoundingClientRect())
         .filter(r => r.width < 44 || r.height < 44);
@@ -1257,7 +1265,14 @@ async function githubNadDaty(b, chyby, ukony) {
 
     await zkusTym('fronta PR se otevře ťuknutím i jedním Enterem', () => {
       const el = document.querySelector('.view[data-view="github"]');
-      const radek = el.querySelector('[data-akce="fronta"][data-id="pr"]');
+      // .item, NE holy [data-akce]: od vlny 16 stoji nad deskou nabidka
+      // (q-menu-lista) a jeji polozka nese TYZ data-akce="fronta"
+      // schvalne, aby o jedne fronte nevznikly dve pravdy (modul ji
+      // preposila na radek v boku, 72-github.js). V poradi DOM je ale
+      // polozka nabidky driv, takze by tahle zkouska merila ji a ne
+      // radek, ktery ma nest stav aria-expanded. Selektor je proto
+      // presny na radek, jako ho ma i modul.
+      const radek = el.querySelector('.item[data-akce="fronta"][data-id="pr"]');
       const vypis = el.querySelector('[data-p="prVypis"]');
       if (!radek || !vypis || !vypis.hidden) return false;
       const enter = () => radek.dispatchEvent(

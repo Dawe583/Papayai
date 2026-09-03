@@ -674,23 +674,6 @@
     user-select: none;
   }
 
-  /* ŠIPKA DĚLENÉHO TLAČÍTKA, VLNA 16 (.q-dvojite).
-     Knihovna míří na PŘÍMÉHO potomka (.q-dvojite > .q-btn.sipka), jenže
-     tady leží šipka o úroveň níž, uvnitř .q-rozbal: rozbalení visí na
-     data-rozbal, protože chování data-dvojite v soucastky.js přepisuje
-     hlavnímu tlačítku popisek na Saving... a Saved, což je ukázka
-     z pultu, ne úkon faktury (viz komentář v 15-faktura.html).
-     Pravidlo proto opisuje jen tu jedinou vlastnost, kterou selektor
-     minul, tedy rádius sražený na straně u hlavního tlačítka a užší
-     výplň. Vnitřní stín z knihovny se neopisuje schválně: pohyb.css
-     ho v kůži Surface stejně sráží (.plochy * { box-shadow: none }),
-     takže by platil jen v jedné kůži ze dvou. */
-  .s-faktura .q-dvojite > .q-rozbal { display: inline-flex; }
-  .s-faktura .q-dvojite > .q-rozbal > .q-btn.sipka {
-    border-radius: 0 var(--r-m) var(--r-m) 0;
-    padding: 0 10px;
-  }
-
   /* KRAJNÍ BUŇKY NEODSAZUJÍ, VLNA 13. Knihovna sází buňku na
      12 nahoře a dole a 16 do stran (knihovna.css, .q-tabulka th, td),
      a šestnáctka na vnějších stranách tabulky dělala na téhle ploše

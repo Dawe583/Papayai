@@ -655,11 +655,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           mistniUkon(m.dataset.akce, m.dataset.id);
           return;
         }
-        // DLOUHÝ STISK OTEVŘEL NABÍDKU, ŤUKNUTÍ UŽ NESMÍ ODEJÍT.
-        // soucastky.js pouští místní nabídku po 500 ms držení a po
-        // zvednutí prstu přijde ještě obyčejný click; bez téhle zábrany
-        // by obsluha rámu odešla na detail a nabídka by zůstala viset
-        // nad obrazovkou, kterou nikdo neotevíral.
+        // ŤUKNUTÍ, KTERÉ ZAVÍRÁ OTEVŘENOU NABÍDKU, UŽ NIKAM NEODCHÁZÍ.
+        //
+        // Klik po dlouhém stisku řeší od vlny 16 soucastky.js sám
+        // (zahodPristiKlik), takže tahle zábrana kvůli němu tady nestojí.
+        // Zůstává kvůli DRUHÉMU ťuknutí: nabídka visí a člověk ťukne do
+        // téhož řádku, aby ji zavřel. Vrstva se zavírá na pointerdown
+        // a click za ním nepolyká, a řádek Ponku nese data-go.
+        // NAMĚŘENO na sestavené appce (Playwright, dotykové pointer
+        // události, dlouhý stisk 650 ms nad prvním řádkem Ponku a pak
+        // krátké ťuknutí do téhož řádku): s touhle zábranou zůstane
+        // pohled "zakazky", bez ní se přepne na "zakazka:z001". Nabídka
+        // se v obou případech zavře. Zavírací ťuknutí, které navíc
+        // otevře detail, je úkon, o který nikdo nežádal.
+        //
+        // Karty Klientů (40-obchod.js) touž zábranu mít nemusí a od
+        // vlny 16 ji nemají: karta data-go nenese, takže zavíracímu
+        // ťuknutí není kam odejít. Rozdíl je v obrazovce, ne v rodině.
         var oblast = e.target.closest('[data-kontext]');
         if (oblast) {
           var men = oblast.querySelector('.q-kontext');

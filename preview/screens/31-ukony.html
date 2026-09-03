@@ -316,13 +316,18 @@
            má udělat, bylo vidět, pro koho se to dělá ne.
 
            CO S TÍM DĚLÁ TAHLE DESKA. Vazbu čte modul (78-ukony.js,
-           funkce zakazkaUkolu): když úkol pole zakazka má, bere se
-           doslova; když ho nemá, hádá se z textu podle jména klienta
-           nebo názvu zakázky, tedy TOUŽ ÚVAHOU, jakou používá návrh
-           zařazení v Inboxu (data.js, novyZapis). Uhodnutá vazba se
-           přizná štítkem se slovem "guess", protože odhad vydávaný za
-           údaj je lež. Řádek vede na tu zakázku, takže se z úkolu dá
-           dojít k práci jedním ťuknutím.
+           funkce zakazkaUkolu) DOSLOVA z polí zakazka a klient. Úkol
+           bez vazby žádnou nedostane a řádek to řekne slovy "no job".
+
+           HÁDÁNÍ Z TEXTU ODSUD ODEŠLO. Do 3. září tu stálo, že se
+           vazba, kterou úkol nemá, uhodne z textu podle jména klienta
+           nebo názvu zakázky, a že se odhad přizná štítkem "guess".
+           Byl to obchvat okolo toho, že úkol pole zakazka neměl; od
+           migrace 15 ho má, takže se nehádá. Odhad vydávaný za údaj je
+           lež a odhad přiznaný je berlička, kterou už není o co opřít.
+
+           Řádek vede na tu zakázku, takže se z úkolu dá dojít k práci
+           jedním ťuknutím.
 
            PROČ TADY. Actions je deska "co se dá UDĚLAT" a úkol je
            přesně to; vlastní obrazovku úkoly nemají (fragment ukoly
@@ -372,7 +377,7 @@
               <div class="txt">Ask about the second landing page</div>
               <div class="stav">
                 <span class="q-chip mala">002 Client B</span>
-                <span class="sub">guess, this week</span>
+                <span class="sub">this week</span>
               </div>
             </div>
           </div>

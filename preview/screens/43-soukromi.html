@@ -19,8 +19,10 @@
      CO PŘIBYLO VE VLNĚ 16. Čtyři mrtvé rodiny z auditu komponent:
      q-obsah (mapa dlouhého textu v boku In short), q-sbaleni na šesti
      oddílech, q-banner nad obsahem a q-callout uvnitř oddílu What stays.
-     Odkazy mapy roluje skript na konci souboru, protože soucastky.js
-     u data-obsah ruší chování odkazu a nikam neroluje.
+     Odkazy mapy roluje sama rodina, značka data-obsah: obsah()
+     v soucastky.js od téhle vlny vedle aria-current i doroluje. Do
+     vlny 16 stál na konci souboru vlastní skript, protože ta půlka
+     chování v rodině chyběla; je pryč a obrazovka je zase bez skriptu.
 
      OBRAZOVKA NEMÁ MODUL A MÍT HO NEMÁ. Je to jediný text, který se
      nemění podle dat, takže by modul jen překreslil totéž; app.js:870
@@ -565,51 +567,6 @@
     </div>
 
     <div class="dock"></div>
-
-    <!-- ROLOVÁNÍ MAPY OBSAHU. Není to modul obrazovky a nesmí jím být:
-         obrazovka modul nemá (hlavička souboru) a registrace do
-         Etalon.obrazovky by ji poprvé dostala do bez_ukazky() v build.py,
-         tedy vyprázdnila sloty, do kterých dnes nikdo nepíše. Je to
-         jeden delegovaný posluchač, stejný způsob, jakým má vlastní
-         skript 42-automation.html.
-
-         PROČ VŮBEC. obsah() v preview/soucastky.js přepíše aria-current
-         a zavolá preventDefault, ale nikam neroluje: v pultu cíle odkazů
-         nejsou, tak je tam ta půlka chování nedopsaná. Bez tohohle by
-         mapa svítila a nevedla nikam, což je slepá ulička. Rolovat se
-         přitom musí ručně, ne hashem: adresu appky drží směrování
-         (app.js, jdi() zapisuje location.hash), takže by kotva odkazu
-         přepsala pohled a nacpala do historie šest kroků zpátky.
-
-         Zavřený oddíl se cestou otevře, jinak by mapa vedla na hlavu
-         bez textu. Plynulé rolování se vypíná tam, kde si o to přístroj
-         řekl (prefers-reduced-motion). -->
-    <script>
-      (function () {
-        'use strict';
-        function klidne() {
-          try {
-            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          } catch (e) { return false; }
-        }
-        document.addEventListener('click', function (e) {
-          var cil0 = e.target;
-          var odkaz = (cil0 && cil0.closest)
-            ? cil0.closest('.s-soukromi .q-obsah-odkaz') : null;
-          if (!odkaz) return;
-          e.preventDefault();
-          var id = (odkaz.getAttribute('href') || '').replace('#', '');
-          var oddil = id ? document.getElementById(id) : null;
-          if (!oddil) return;
-          var hlava = oddil.querySelector('.q-sbaleni-hlava');
-          if (hlava && hlava.getAttribute('aria-expanded') === 'false') hlava.click();
-          try {
-            oddil.scrollIntoView({ block: 'start',
-              behavior: klidne() ? 'auto' : 'smooth' });
-          } catch (ch) { oddil.scrollIntoView(true); }
-        });
-      })();
-    </script>
 
   </div>
 </div>

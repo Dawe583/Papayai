@@ -1160,12 +1160,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Druhá cesta k témuž by znamenala dvě různá místa, kde v appce
   // vzniká klient.
   //
-  // ZNÁMÁ VADA MIMO TENHLE SOUBOR: prijmiNalez() píše kartě natvrdo
-  // odkud a zdroj "radar", takže se ručně zapsaná poptávka tváří jako
-  // nález Lovce a Outreach ji vede jako studený kontakt. Je to
-  // konzervativní směr (studenému se nesmí psát e-mailem, 480/2004
-  // Sb.), ne díra, ale je to nepravda o původu. Oprava je parametr
-  // zdroje v prijmiNalez(), a to je datová vrstva.
+  // ZDROJ SE POSÍLÁ, NEHÁDÁ SE. prijmiNalez() bere zdroj druhým
+  // argumentem (datová vrstva, vlna 16) a ručně zapsaná poptávka je
+  // "inbound", tedy teplý kontakt: člověk se ozval sám. Do vlny 16
+  // se sem psal "radar" natvrdo a Outreach vedl takovou poptávku jako
+  // studený kontakt, tedy bez nabídnutého e-mailu. Byla to nepravda
+  // o původu, která měnila chování.
   // ============================================================
 
   /** Hodnota pole, ořezaná. Prázdný řetězec je platná odpověď. */
@@ -1219,7 +1219,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nadpis: co,
       veta: veta,
       'do': (kdy && kdy >= D.den(D.dnes())) ? kdy : ''
-    });
+    }, 'inbound');
 
     if (!vysledek) { chybaPoptavky(el, 'The inquiry did not save. Try it again.'); return; }
     Z.cvak('cedule');

@@ -515,12 +515,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      dne do pole obsluhuje soucastky.js přes značku data-datum, šipky
      v mřížce data-putovni.
 
-     MŘÍŽKU MUSÍ NAPLNIT OBRAZOVKA A JE TO NÁLEZ, NE ROZHODNUTÍ.
-     soucastky.js mřížku .q-kalendar-mrizka nikdy neplní: skript, který
-     ji ve vzorníku plní, leží uvnitř knihovna.html, tedy v pultu, ne
-     v appce. Značka data-datum tedy sama o sobě otevře PRÁZDNÝ panel.
-     Dokud rodina renderer mřížky nedostane, plní ji ten, kdo ji nasadil.
-     Je to nahlášené brankaři.
+     MŘÍŽKU SI PLNÍ OBRAZOVKA, A OD VLNY 16 JE TO ROZHODNUTÍ, NE NÁLEZ.
+     Nález to byl do vlny 16: soucastky.js mřížku .q-kalendar-mrizka
+     neplnil vůbec a značka data-datum otevřela prázdný panel. Od téhle
+     vlny ji rodina plní sama (mesicniMrizka v soucastky.js), ale kreslí
+     HOLÝ MĚSÍC: umí dnešek, vybraný den a dny mimo měsíc, neumí vypnout
+     ROZSAH. Tady se vypíná celá minulost, protože slib s termínem ve
+     včerejšku není slib, je to překlep, a to je vlastní data mřížky,
+     ne kresba.
+
+     Rodina s tím počítá: kreslí jen do PRÁZDNÉ mřížky, takže naplněnou
+     nechá být a nesahá ani na krok měsíce a na výběr dne. Drží to
+     pořadí: plachta se složí a prekresli() níž doplní dny ještě
+     v témž synchronním kroku, kdežto nářadí navěšuje MutationObserver,
+     tedy až v mikroúkolu za ním. NAMĚŘENO na sestavené appce
+     (Playwright, 402 na 874, povinnost -> Promise -> Pick a day):
+     v mřížce 31 buněk, ne 42 od nářadí; vypnuté 2, tedy 1. a 2. září
+     proti dnešku 3. září; krok měsíce udělal ze září říjen jednou, ne
+     dvakrát; ťuknutí do dne zapsalo do pole "Oct 1, 2026".
+
+     Kdyby rodina uměla značku typu data-datum-od, tahle mřížka by
+     odešla. Do soucastky.js tahle dráha nepíše, tak je to nahlášené
+     brankaři jako návrh, ne jako vada.
 
      Formát pole je "Sep 4, 2026", tedy tentýž, jaký do něj po výběru
      dne zapisuje soucastky.js, a tentýž, jaký píše datumRok() o kus
@@ -830,14 +846,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return 'u' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
   }
 
-  function ukPridej(text, priorita, deadline) {
+  /** Zalozeni ukolu. Ctvrty argument je vazba, tedy { zakazka, klient }.
+      Platnost id neresi tenhle soubor, ale D.vazbaUkolu() (data.js,
+      mezera M15): db lezi tam a druhy usudek nad tymiz daty by se
+      s tim prvnim drive nebo pozdeji rozesel. Neexistujici id se timhle
+      zpusobem ulozi jako null, protoze odkaz nikam je horsi nez zadny
+      odkaz. Vazba dosla do dat vlnou 16 a nahradila hadani zakazky
+      z textu ukolu v 78-ukony.js. */
+  function ukPridej(text, priorita, deadline, vazba) {
     var t = String(text || '').trim().slice(0, 200);
     if (!t) return null;
     var pr = Math.round(Number(priorita));
     if (!isFinite(pr) || pr < 1 || pr > 3) pr = 2;
+    var v = D.vazbaUkolu(vazba);
     var z = {
       id: ukNoveId(), text: t, priorita: pr,
       deadline: (/^\d{4}-\d{2}-\d{2}$/.test(deadline || '')) ? deadline : '',
+      zakazka: v.zakazka, klient: v.klient,
       hotovo: false, kdo: (D.ja ? D.ja() : '')
     };
     D.zmen(function (d) { (d.ukoly = d.ukoly || []).unshift(z); });

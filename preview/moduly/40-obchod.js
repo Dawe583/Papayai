@@ -1461,16 +1461,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           mistniUkonKarty(akce, b.dataset.id);
           return;
         }
-        // DLOUHÝ STISK OTEVŘEL NABÍDKU, ŤUKNUTÍ UŽ NESMÍ ODEJÍT.
-        // soucastky.js pouští místní nabídku po 500 ms držení a po
-        // zvednutí prstu přijde ještě obyčejný click; bez téhle zábrany
-        // by obsluha rámu odešla na detail a nabídka by zůstala viset
-        // nad obrazovkou, kterou nikdo neotevíral.
-        var oblast = e.target.closest('[data-kontext]');
-        if (oblast) {
-          var men = oblast.querySelector('.q-kontext');
-          if (men && !men.hidden) { e.stopPropagation(); return; }
-        }
         // Štítek stavu. Přepíná se v modulu, ne značkou data-prepinac:
         // aria-pressed sází kresliStavoveFiltry podle stavu a dvojí
         // přepínání téhož atributu by se rozešlo při prvním překreslení.

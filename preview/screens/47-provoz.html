@@ -32,6 +32,23 @@
   }
   /* Priorita. Cislo v krouzku, 1 je dnes, 3 je nekdy. */
   .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }
+
+  /* REGISTR SMLUV: POPISEK ROSTE, HODNOTA A UKON STOJI VEDLE SEBE.
+     Radek registru ma tri prvky, ne dva: dodavatel, cena a Delete.
+     .list > .row je flex s justify-content: space-between, takze by tri
+     prvky rozestrely cenu doprostred radku, kde nema co delat: cislo
+     patri k pravemu kraji, aby se ctyri ceny pod sebou daly porovnat
+     jednim pohledem. Popisek proto roste a odsune obe zbyle veci
+     doprava, kde je od sebe drzi mezera s2 z etalonu.
+
+     Do vlny 16 stalo tlacitko UVNITR .v a hodnota se o nej otirala.
+     NAMERENO na sestavene appce (Playwright, 402 na 874, prvni radek):
+     inkoust ceny koncil na 311 bodech a tlacitko zacinalo na 311, tedy
+     nula bodu mezi cislem a ukonem.
+
+     Zarovnani na baseline z .list > .row se nemeni: cislo a popisek
+     tlacitka pak sedi na jedne uctare, tedy tam, kde je oko hleda. */
+  .s-provoz [data-p="smSeznam"] > .row > .k { flex: 1 1 auto; min-width: 0; }
 </style>
 <div class="phone">
   <div class="screen s-provoz">

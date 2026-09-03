@@ -781,14 +781,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      Fakturováno za období vrací report(od, do, kdo) polem fakturovano
      a faktury toho období vrací polem faktury i s dnem zaplacení, takže
      zaplacené a nezaplacené jsou dva součty nad TÝMIŽ řádky, ne druhý
-     průchod databází. Obrat dá obratRok(), měsíční provozní náklady
-     odtok().
+     průchod databází. Obrat dá obratObdobi(od, do), náklady
+     nakladyObdobi(od, do).
 
-     DVĚ ČÍSLA NEJSOU ZA OBDOBÍ REPORTU a nesou to napsané v poli:
-     obratRok() umí kalendářní rok (od 1. 1. 2025 se limit DPH počítá
-     tak, ne za klouzavých dvanáct měsíců) a odtok().provoz sečte
-     db.naklady bez ohledu na datum i na příznak mesicne. Datová vrstva
-     nic po libovolném období nemá, tak se tvrdí to, co umí.
+     VŠECHNA ČÍSLA JSOU ZA OBDOBÍ REPORTU. Do vlny 16 tady stál
+     obratRok() a odtok().provoz, protože datová vrstva nic po libovolném
+     období neuměla, a report za týden tak ukazoval roční obrat a měsíční
+     náklady. Změřeno na zkušebních datech za týden 28. 8. az 3. 9.:
+     náklady 20 900 Kč místo 3 050, obrat 170 000 Kč místo 5 000. Byla to
+     nepravda o čase, a nepravda o čase je v reportu za období ta
+     nejdražší: čtenář ta čísla porovnává s fakturovaným za týden.
 
      ZAPLACENO JE ZAPLACENO KDYKOLI, ne jen v období. Faktura vystavená
      poslední den měsíce a zaplacená první den dalšího je zaplacená;
@@ -800,19 +802,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (f.zaplaceno) zaplaceno += Number(f.castka) || 0;
     });
     var fakturovano = Number(r.fakturovano) || 0;
-    var o = (typeof D.obratRok === 'function') ? D.obratRok() : null;
-    var od = (typeof D.odtok === 'function') ? D.odtok() : null;
+    // Hranice se posílají tak, jak je vrátil report(): prázdná hranice
+    // znamená bez hranice a obě funkce si za ni samy dosadí zarážku,
+    // takže se tady nevětví podruhé.
+    var o = (typeof D.obratObdobi === 'function') ? D.obratObdobi(r.od, r.do) : null;
+    var n = (typeof D.nakladyObdobi === 'function') ? D.nakladyObdobi(r.od, r.do) : null;
     return {
       fakturovano: fakturovano,
       zaplaceno: zaplaceno,
       nezaplaceno: Math.max(0, fakturovano - zaplaceno),
       faktur: (r.faktury || []).length,
-      // Rok a náklady si nesou vlastní období v poli, ne v komentáři:
-      // čtenářem JSONu je stroj a ten komentář nepřečte.
       obrat: o ? o.obrat : 0,
-      obratRok: o ? o.rok : 0,
-      nakladyMesicne: od ? od.provoz : 0,
-      zaObdobi: ['fakturovano', 'zaplaceno', 'nezaplaceno', 'faktur']
+      naklady: n ? n.celkem : 0,
+      // Čtenářem JSONu je stroj a ten komentář nepřečte. Od vlny 16 je
+      // v tomhle poli všechno, co penize nese: nic tu už není za jiné
+      // období než za report.
+      zaObdobi: ['fakturovano', 'zaplaceno', 'nezaplaceno', 'faktur',
+                 'obrat', 'naklady']
     };
   }
 
@@ -935,7 +941,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function radkyPenez(d) {
     var m = d.penize;
     if (!m) return [];
-    var nic = !m.fakturovano && !m.zaplaceno && !m.obrat && !m.nakladyMesicne;
+    var nic = !m.fakturovano && !m.zaplaceno && !m.obrat && !m.naklady;
     if (nic) return [];
     var ven = [];
     if (m.fakturovano || m.faktur) {
@@ -943,28 +949,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ven.push(['Paid', D.cislo(m.zaplaceno) + ' Kč']);
       ven.push(['Unpaid', D.cislo(m.nezaplaceno) + ' Kč']);
     }
-    if (m.obrat) ven.push(['Turnover ' + m.obratRok, D.cislo(m.obrat) + ' Kč']);
-    if (m.nakladyMesicne) {
-      ven.push(['Costs per month', D.cislo(m.nakladyMesicne) + ' Kč']);
-    }
+    // Období se do popisku nepíše: od vlny 16 je u obou řádků totéž
+    // jako u fakturovaného, tedy období reportu, a opakovat ho u dvou
+    // řádků ze šesti by čtenáři naopak napovědělo, že u zbytku platí
+    // něco jiného.
+    if (m.obrat) ven.push(['Turnover', D.cislo(m.obrat) + ' Kč']);
+    if (m.naklady) ven.push(['Costs', D.cislo(m.naklady) + ' Kč']);
     return ven;
   }
 
-  /** Věta pod čísly. Říká, co je za období reportu a co ne, protože
-      obratRok() umí kalendářní rok a odtok() sečte náklady bez ohledu
-      na datum. Beze slova by čtenář dosadil období reportu i tam. */
+  /** Věta pod čísly. Do vlny 16 tady stály dvě výhrady, že obrat je
+      za kalendářní rok a náklady bez ohledu na datum. Obojí je od téhle
+      vlny za období reportu (viz penizeReportu výš), takže výhrady
+      odešly: výhrada k číslu, které už platí, čtenáře jen odvádí od
+      toho, co skutečně čte.
+
+      Zbylá věta zůstává, protože stále platí: faktura se počítá do
+      období, ve kterém byla VYSTAVENÁ, a zaplacená je i tehdy, když
+      peníze došly až po něm. */
   function vetaPenez(d) {
     var m = d.penize;
     if (!m) return '';
-    var casti = [];
-    if (m.fakturovano || m.faktur) {
-      casti.push('Invoiced, paid and unpaid are the invoices issued in ' +
-        'this period');
-    }
-    if (m.obrat) casti.push('turnover is the calendar year ' + m.obratRok);
-    if (m.nakladyMesicne) casti.push('costs are what the app has recorded');
-    if (!casti.length) return '';
-    return casti.join(', ') + '.';
+    if (!m.fakturovano && !m.faktur) return '';
+    return 'Invoiced, paid and unpaid are the invoices issued in this period.';
   }
 
   /** Oddíl GitHubu textu: commity po lidech za okno souboru, objem,
@@ -1675,39 +1682,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'mapaBlok', videt > 1);
   }
 
-  /** Rolování mapy. obsah() v preview/soucastky.js přepíše aria-current
-      a zavolá preventDefault, ale nikam neroluje: v pultu cíle odkazů
-      nejsou, tak je tam ta půlka chování nedopsaná. Bez tohohle by mapa
-      svítila a nevedla nikam.
-
-      RUČNĚ, NE KOTVOU. Adresu appky drží směrování (app.js, jdi()
-      zapisuje location.hash), takže by kotva odkazu přepsala pohled
-      a nasypala do historie šest kroků zpátky.
-
-      Zavřený oddíl se cestou otevře, jinak by mapa vedla na hlavu bez
-      textu; sbalení GitHubu je jediné na obrazovce, ale pravidlo platí
-      pro každé další. Plynulé rolování se vypíná tam, kde si o to
-      přístroj řekl. */
-  function navazMapu(el) {
-    el.addEventListener('click', function (e) {
-      var odkaz = e.target.closest ? e.target.closest('.q-obsah-odkaz') : null;
-      if (!odkaz || !el.contains(odkaz)) return;
-      e.preventDefault();
-      var id = (odkaz.getAttribute('href') || '').replace('#', '');
-      var oddil = id ? el.querySelector('#' + id) : null;
-      if (!oddil) return;
-      var hlava = oddil.querySelector('.q-sbaleni-hlava');
-      if (hlava && hlava.getAttribute('aria-expanded') === 'false') hlava.click();
-      var klidne = false;
-      try {
-        klidne = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      } catch (ch) { klidne = false; }
-      try {
-        oddil.scrollIntoView({ block: 'start', behavior: klidne ? 'auto' : 'smooth' });
-      } catch (ch2) { oddil.scrollIntoView(true); }
-    });
-  }
-
   // ============================================================
   // OBRAZOVKA
   // ============================================================
@@ -1752,9 +1726,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
       });
 
-      // Mapa dokumentu roluje na oddíl. Proč to nedělá soucastky.js
-      // a proč se to nesmí dělat kotvou, stojí u navazMapu().
-      navazMapu(el);
+      // Mapa dokumentu roluje na oddíl SAMA, značkou data-obsah:
+      // obsah() v preview/soucastky.js od vlny 16 vedle aria-current
+      // i doroluje, otevře cestou zavřený oddíl a plynulé rolování
+      // vypne tam, kde si o to přístroj řekl. Do vlny 16 tady stálo
+      // vlastní navěšení, protože ta půlka chování v rodině chyběla.
+      // NAMĚŘENO na sestavené appce (Playwright, 402 na 874, ťuknutí na
+      // odkaz Money v mapě): horní hrana oddílu se posune z 264 bodů
+      // na 48, tedy do okna, stejně jako s vlastním navěšením.
 
       // Klávesnici obsluhovat netřeba: segmenty voličů jsou skutečná
       // tlačítka, takže Enter i mezerník pouštějí click sami a tabulátor

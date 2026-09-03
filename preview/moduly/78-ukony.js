@@ -192,18 +192,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // úkolů k nějaké zakázce patří. Vlastní obrazovku úkoly nemají,
   // fragment ukoly v build.py neexistuje.
   //
-  // CO S TÍM DĚLÁ TENHLE SOUBOR. Vazbu čte, nezakládá:
-  //   1. Když úkol pole zakazka (nebo klient) MÁ, bere se doslova.
-  //      Pole dnes v datové vrstvě není a patří jejímu vlastníkovi;
-  //      až přibude, tenhle kód ho začne číst bez jediné změny.
-  //   2. Když ho nemá, hádá se z textu podle jména klienta nebo názvu
-  //      zakázky. Je to TÁŽ ÚVAHA, jakou dělá návrh zařazení v Inboxu
-  //      (data.js, novyZapis), takže se appka nehádá dvěma způsoby.
-  //   3. Uhodnutá vazba se přizná slovem "guess" v podřádku. Odhad
-  //      vydávaný za údaj je lež, a řádek, který vede na cizí zakázku
-  //      bez varování, je horší než řádek bez vazby.
+  // CO S TÍM DĚLÁ TENHLE SOUBOR. Vazbu čte, nezakládá: úkol pole
+  // zakazka (a klient) od vlny 16 v datové vrstvě MÁ, takže se bere
+  // doslova. Hádání vazby z textu podle jména klienta tady do vlny 16
+  // stálo a je pryč: údaj nahradil odhad, a odhad, který vede na cizí
+  // zakázku, je horší než řádek bez vazby.
   //
-  // Nic se tu neukládá. Hádání běží nad živými daty při každém
+  // Nic se tu neukládá. Vazba se čte nad živými daty při každém
   // kreslení, takže nemůže zastarat a nemůže přepsat, co si člověk
   // zapsal sám.
   // ============================================================
@@ -218,28 +213,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return u ? u.seznam() : [];
   }
 
-  /** Zakázka úkolu. Vrací zakázku a příznak, jestli je to údaj, nebo
-      odhad. Zakázka smazaná mezitím z databáze se chová jako žádná. */
+  /** Zakázka úkolu. Čte zapsaná pole, nic nedopočítává. Zakázka
+      smazaná mezitím z databáze se chová jako žádná. Klient s jedinou
+      zakázkou na ni ukazuje, protože je to jednoznačné, ne odhad. */
   function zakazkaUkolu(uk) {
     if (!uk) return null;
     if (uk.zakazka) {
       var z = D.zakazka(uk.zakazka);
-      if (z) return { z: z, hadano: false };
+      if (z) return { z: z };
     }
     if (uk.klient) {
       var jeho = D.db.zakazky.filter(function (x) { return x && x.klient === uk.klient; });
-      if (jeho.length === 1) return { z: jeho[0], hadano: false };
+      if (jeho.length === 1) return { z: jeho[0] };
     }
-    var t = String(uk.text || '').toLowerCase();
-    if (!t) return null;
-    var nalez = null;
-    D.db.zakazky.forEach(function (x) {
-      if (!x) return;
-      var k = x.klient ? D.klient(x.klient) : null;
-      if (k && k.jmeno && t.indexOf(String(k.jmeno).toLowerCase()) >= 0) nalez = x;
-      if (x.nazev && t.indexOf(String(x.nazev).toLowerCase()) >= 0) nalez = x;
-    });
-    return nalez ? { z: nalez, hadano: true } : null;
+    return null;
   }
 
   /** Štítek zakázky v řádku úkolu. Číslo a klient, tedy táž dvojice,
@@ -281,7 +268,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function radekUkolu(uk) {
     var v = zakazkaUkolu(uk);
     var kdy = uk.deadline ? D.zbyva(uk.deadline) : slovemPriorita(uk.priorita);
-    var pod = v && v.hadano ? 'guess, ' + kdy : (v ? kdy : 'no job, ' + kdy);
+    var pod = v ? kdy : 'no job, ' + kdy;
     var atr = v ? ' data-go="zakazka" data-id="' + esc(v.z.id) + '"' : '';
     return '<div class="item"' + atr + '>' +
       '<div><div class="txt">' + esc(uk.text || 'Task') + '</div>' +

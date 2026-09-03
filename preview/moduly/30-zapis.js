@@ -1746,17 +1746,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Co je v datech, do BOKU. Odpovídá na otázku, kterou prázdný výpis
       neumí: nenašlo se nic proto, že tam nic není, nebo proto, že se
       hledá špatně? Jsou to počty celku, ne počty nálezů; nálezy počítá
-      rozcestník ve sloupci vedle. */
+      rozcestník ve sloupci vedle.
+
+      PATNÁCT ŘÁDKŮ, TEDY TOLIK, KOLIK KOLEKCÍ HLEDÁNÍ PROHLEDÁVÁ. Do
+      vlny 16 jich tu byly čtyři a hledej() v datové vrstvě jich uměl
+      pět; od vlny 16 jich umí patnáct (mezera M18) a bok, který jich
+      počítá čtyři, na svou vlastní otázku odpovídá jen z pětiny.
+      Jména skupin i jejich pořadí jsou TÁŽ jako v hledej(), aby
+      rozcestník nálezů a tenhle výpis nemluvily o týchž datech dvěma
+      slovníky ("Notes" tu stálo proti "Capture" v nálezech).
+
+      NULA SE PÍŠE. Řádek s nulou je odpověď, ne šum: říká, že se ten
+      druh záznamu prohledal a v datech žádný není. */
   function kodKorpusu() {
     var d = D.db;
     return [
-      ['Jobs', d.zakazky.length],
-      ['Clients', d.klienti.length],
-      ['Notes', d.zapisy.length],
-      ['Proposals', d.nabidky.length]
+      ['Jobs', d.zakazky], ['Clients', d.klienti], ['Capture', d.zapisy],
+      ['Decisions', d.rozhodnuti], ['Proposals', d.nabidky],
+      ['Invoices', d.platby], ['Tasks', d.ukoly], ['Promises', d.sliby],
+      ['Contacts', d.kontakty], ['Costs', d.naklady],
+      ['Subscriptions', d.predplatne], ['Contracts', d.smlouvy],
+      ['Orders', d.objednavky], ['Assets', d.majetek], ['Trips', d.cesty]
     ].map(function (x) {
       return '<div class="row"><span class="k">' + x[0] + '</span>' +
-        '<span class="v tab">' + x[1] + '</span></div>';
+        '<span class="v tab">' + ((x[1] || []).length) + '</span></div>';
     }).join('');
   }
 
@@ -1791,9 +1804,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     else if (dotaz) {
       // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
       // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
+      // Věta o dosahu hledání musí sedět s hledej() v datové vrstvě.
+      // Do vlny 16 tu stálo pět kolekcí a hledej() jich od té vlny umí
+      // patnáct (mezera M18); slíbený dosah menší než skutečný nechá
+      // člověka hledat fakturu nebo úkol jinde, i když by je našel tady.
       kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
-        'Search covers jobs, clients, notes, decisions and proposals. ' +
-        'Try a shorter word or a job number.');
+        'Search covers all fifteen kinds of record, from jobs and clients ' +
+        'to invoices, tasks and contracts. Try a shorter word or a job number.');
     } else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',

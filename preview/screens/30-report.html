@@ -656,16 +656,18 @@
 
              NIC SE TU NEPOČÍTÁ. Fakturováno za období dá report(od, do,
              kdo) polem fakturovano, zaplacené a nezaplacené se čtou
-             z týchž řádků faktur, které report vrací; obrat za rok dá
-             obratRok() a měsíční provozní náklady odtok(). Modul z toho
-             jen formátuje, stejně jako u zbytku dokumentu.
+             z týchž řádků faktur, které report vrací; obrat dá
+             obratObdobi(od, do) a náklady nakladyObdobi(od, do). Modul
+             z toho jen formátuje, stejně jako u zbytku dokumentu.
 
-             DVĚ ČÍSLA JSOU ZA JINÉ OBDOBÍ NEŽ REPORT a stojí to napsané
-             pod nimi, přesně jako u okna GitHubu o dva oddíly níž.
-             Datová vrstva pro ně nic po obdobích nemá: obratRok() umí
-             kalendářní rok a odtok() sečte náklady bez ohledu na datum.
-             Tvrdit u nich období reportu by byla lež o penězích, a ta
-             je z těch lží nejdražší.
+             VŠECHNA ČÍSLA JSOU ZA TOTÉŽ OBDOBÍ. Do 3. září tu stálo, že
+             dvě z nich jsou za jiné, a byla to pravda: obratRok() uměl
+             jedině kalendářní rok a odtok() sečetl náklady bez ohledu
+             na datum, takže report za týden ukazoval náklady za měsíc,
+             tedy 20 900 Kč místo 2 300. Datová vrstva od migrace 15 obě
+             období umí a opakovaný náklad počítá tolikrát, kolikrát
+             v období nastal. Naměřeno po opravě na témž týdnu:
+             Costs 20 900 na 2 300, Turnover 170 000 na 5 000.
 
              Prázdný oddíl se schová celý: nula, která předstírá, že se
              nic nestalo, je lež, a report bez jediné faktury a bez

@@ -313,45 +313,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { json: json, csv: csv };
   }
 
-  /** Archiv s fulltext hledanim. Hleda v cislech, castkach, klientech,
-      dodavatelich a nazvech: jeden radek, vsechno. Nejvyse 30 vysledku,
-      serazenych od nejnovejsiho. */
+  // Skupiny z hledej(), ktere patri do archivu dokumentu, a jejich
+  // jmeno v jednotnem cisle: archiv pise druh u kazdeho radku, hledani
+  // ho pise jednou nad skupinou.
+  var ARCHIV_SKUPINY = { Invoices: 'Invoice', Orders: 'Order', Contracts: 'Contract' };
+
+  /** Archiv s fulltextem. NEHLEDA SAM, a je to oprava mezery M18.
+
+      Do vlny 16 tady stalo druhe hledani appky: vlastni pruchod nad
+      platbami, objednavkami a smlouvami, tedy nad JINOU mnozinou nez
+      hledej() v datove vrstve, ktery tehdy znal pet kolekci. Byla dve
+      hledani a ani jedno nenaslo vsechno. Od vlny 16 zna hledej()
+      patnact kolekci vcetne techhle tri, takze druha kopie uz nenajde
+      nic navic a jen se muze rozejit: staci prosito nad jednim
+      vysledkem.
+
+      RAZENI OD NEJNOVEJSIHO ODESLO S TIM VLASTNIM PRUCHODEM. hledej()
+      den zaznamu nevraci a dopocitat si ho tady by znamenalo znovu
+      projit tytez tri kolekce, tedy presne to, co se rusi. Poradi je
+      poradi hledej(), tedy faktury, objednavky, smlouvy. */
   function dkArchivHledej(dotaz) {
-    var q = String(dotaz || '').trim().toLowerCase();
+    var q = String(dotaz || '').trim();
     if (q.length < 2) return [];
-    var out = [];
-    function bere(text) {
-      return String(text === null || text === undefined ? '' : text)
-        .toLowerCase().indexOf(q) >= 0;
-    }
-    (D.db.platby || []).forEach(function (x) {
-      if (!x) return;
-      var zk = D.zakazka(x.zakazka);
-      if (bere(x.cislo) || bere(x.castka) || bere(x.druh) ||
-          (zk && (bere(zk.nazev) || bere(D.jmenoKlienta(zk.klient))))) {
-        out.push({ druh: 'Invoice', nazev: 'Invoice ' + (x.cislo || ''),
-                   pod: cislo(x.castka) + ' Kc', kdy: x.vystaveno || '',
-                   kam: 'kasa', id: x.id });
-      }
-    });
-    (D.db.objednavky || []).forEach(function (o) {
-      if (!o) return;
-      if (bere(o.cislo) || bere(o.dodavatel) || bere(o.castka)) {
-        out.push({ druh: 'Order', nazev: 'Order ' + o.cislo,
-                   pod: o.dodavatel + ', ' + cislo(o.castka) + ' Kc',
-                   kdy: o.datum || '', kam: 'terminy', id: o.id });
-      }
-    });
-    (D.db.smlouvy || []).forEach(function (s) {
-      if (!s) return;
-      if (bere(s.dodavatel) || bere(s.nazev)) {
-        out.push({ druh: 'Contract', nazev: s.dodavatel,
-                   pod: s.nazev || s.druh, kdy: s.konec || '',
-                   kam: 'terminy', id: s.id });
-      }
-    });
-    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : -1; });
-    return out.slice(0, 30);
+    return D.hledej(q).filter(function (x) {
+      return x && ARCHIV_SKUPINY[x.skupina];
+    }).map(function (x) {
+      return { druh: ARCHIV_SKUPINY[x.skupina], nazev: x.nadpis,
+               pod: [x.pod, x.strana].filter(Boolean).join(', '),
+               kam: x.kam, id: x.id };
+    }).slice(0, 30);
   }
 
   window.Etalon.dokumenty = {
@@ -381,7 +371,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'rdCash', kc(k.cashMesic));
       pis(el, 'rdOverdue', kc(k.overdue));
       pis(el, 'rdPipeline', kc(k.pipelineVazena));
+      // DVA SLOTY, JEDNO CISLO. Ukoly na dnesek stoji na 49-ridic.html
+      // dvakrat: v pasu KPI (rdUkoly) a v boku Today (rdUkolyBok).
+      // Do vlny 16 se obe znacky jmenovaly stejne a pis() hleda slot
+      // pres querySelector, takze se plnil jen prvni a bok zustaval
+      // navzdy na dvojce napsane ve fragmentu. Jmena jsou od te vlny
+      // dve a hodnotu dostavaji tuz: dve cisla o temze na jedne
+      // obrazovce je horsi nez zadne.
       pis(el, 'rdUkoly', String(k.ukolyDnes));
+      pis(el, 'rdUkolyBok', String(k.ukolyDnes));
       pis(el, 'rdSmlouvy', String(k.smlouvyKonci));
       slozeni(p(el, 'rdAlerty'), a.length
         ? a.map(function (x) {
@@ -486,13 +484,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O['provoz'] = {
     sestav: function (el) {
       var B = window.Etalon.obrazovky;
-      ['smlouvy', 'majetek', 'cesty', 'ukoly'].forEach(function (k) {
+      ['smlouvy', 'majetek', 'cesty', 'ukoly', 'odtok'].forEach(function (k) {
         if (B[k] && B[k].sestav) B[k].sestav(el);
       });
     },
     kresli: function (el) {
       var B = window.Etalon.obrazovky;
-      ['smlouvy', 'majetek', 'cesty', 'ukoly'].forEach(function (k) {
+      // Odtok je pate mistem, ne pata obrazovka: rozpad odtoku do slunce
+      // (slot pvOdtok) kresli O.odtok v moduly/98-bydleni.js, stejne
+      // jako smlouvy, majetek a cesty. Vlna 16.
+      ['smlouvy', 'majetek', 'cesty', 'ukoly', 'odtok'].forEach(function (k) {
         if (B[k] && B[k].kresli) B[k].kresli(el);
       });
     }
