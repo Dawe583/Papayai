@@ -549,11 +549,62 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="v muted">' + esc(vpravo) + '</span></div>';
   }
 
+  // ============================================================
+  // JISKRA V ŘÁDKU (q-jiskra-radek, knihovna.css:4286)
+  //
+  // Holá cesta v boxu 120 na 18 a koncová tečka, nic víc. Kresba
+  // z kresba.js je jiná rodina (svg.kresba.jiskra) se svou stupnicí,
+  // popisky a prázdnem; deset řádků převodu je levnější než třetí
+  // druh jiskry v appce. Týž převod má 08-prehled.js, protože Home
+  // kreslí touž jiskru nad týmž snímkem; opsat deset řádků je menší
+  // zlo než závislost jednoho modulu na druhém přes pořadí sestavení.
+  // ============================================================
+
+  function cestaJiskry(hodnoty, sirka, vyska) {
+    if (!hodnoty || hodnoty.length < 2) return '';
+    var min = Math.min.apply(null, hodnoty);
+    var max = Math.max.apply(null, hodnoty);
+    var okraj = 2;
+    var pas = vyska - okraj * 2;
+    var krok = (sirka - okraj * 2) / (hodnoty.length - 1);
+    return hodnoty.map(function (h, i) {
+      var podil = max === min ? 0.5 : (h - min) / (max - min);
+      return (i ? 'L' : 'M') +
+        Math.round((okraj + krok * i) * 10) / 10 + ' ' +
+        Math.round((okraj + pas - podil * pas) * 10) / 10;
+    }).join(' ');
+  }
+
+  /** Posledních dvanáct týdnů z denních počtů snímku. Sčítá se po sedmi
+      od konce pole, tedy z týchž čísel, ze kterých se kreslí mřížka:
+      druhá pravda o roce tím vzniknout nemůže. Rok samých nul jiskru
+      nedostane, rovná čára by tvrdila, že se měřilo. */
+  function kresliJiskruRoku(el, pocty) {
+    var x = q(el, 'rokJiskra');
+    if (!x) return;
+    var dny = Array.isArray(pocty) ? pocty : [];
+    var tydny = [];
+    for (var i = Math.max(0, dny.length - 84); i + 6 < dny.length; i += 7) {
+      var soucet = 0;
+      for (var j = 0; j < 7; j++) soucet += dny[i + j] || 0;
+      tydny.push(soucet);
+    }
+    var d = tydny.some(function (t) { return t > 0; })
+      ? cestaJiskry(tydny, 120, 18) : '';
+    x.hidden = !d;
+    if (!d) { x.innerHTML = ''; return; }
+    var konec = d.slice(d.lastIndexOf('L') + 1).trim().split(' ');
+    var kod = '<path d="' + d + '"></path>' +
+      '<circle cx="' + konec[0] + '" cy="' + konec[1] + '" r="2.5"></circle>';
+    if (x.innerHTML !== kod) x.innerHTML = kod;
+  }
+
   function kresliMujRok(el, s) {
     var kalendar = s.zdroj === 'kalendar';
     var celkem = s.celkem || 0;
 
     pisOdometrem(el, 'rokCelkem', String(celkem));
+    kresliJiskruRoku(el, s.pocty);
     var h = q(el, 'rokCelkem');
     if (h) h.setAttribute('aria-label',
       (kalendar ? D.kusy(celkem, 'contribution') : D.kusy(celkem, 'commit'))
@@ -1015,12 +1066,65 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Žádný podřádek, viz poznámku o subCloveka() výš. */
   function radekCloveka(c, i) {
     return '<div class="clovek">' +
-      '<div class="radek"><span class="txt">' + esc(jmeno(c.gh)) + '</span>' +
+      // JMÉNO JE SPOUŠŤ VIZITKY, viz vizitkaCloveka() níž. Cesta ani
+      // ťuknutí na řádek tím nevzniká: matice zůstává čtením, tlačítko
+      // otevírá jenom kartičku nad stránkou.
+      '<div class="radek"><span class="txt">' +
+      '<button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-' + i + '">' +
+      esc(jmeno(c.gh)) + '</button></span>' +
       '<span class="side txt tab">' + esc(D.cislo(c.commitu)) + '</span></div>' +
       (maCoUkazat(c)
         ? '<div class="spark" data-pruh="' + i + '" aria-hidden="true"></div>'
         : '') +
       '</div>';
+  }
+
+  /** VIZITKA POD JMÉNEM (q-vizitka, etalon.css:7158, značka data-karta,
+      chování soucastky.js nad Radix HoverCard 1.1.23).
+
+      PROČ. Matice odpovídá na otázku KDY se pracovalo a číslo vedle
+      jména na KOLIK; objem v řádcích je pod přepínačem, tedy vidět
+      jenom v jedné ze dvou poloh, a nejsilnější týden se z pěti nízkých
+      sloupků čte hádáním. Vizitka obojí vrátí a nebere v seznamu ani
+      bod, protože leží nad stránkou.
+
+      NIC NOVÉHO SE NEPOČÍTÁ: přidáno a ubráno jsou součty týchž
+      lide[].tydny, ze kterých se kreslí matice i hlavní graf, a
+      nejsilnější týden je maximum téže řady. Účet, který za okno
+      neudělal nic, to řekne větou; nula sečtená z prázdné řady a nula
+      z chybějícího souboru nejsou totéž, ale tady je řada vždycky,
+      takže je to poctivá nula.
+
+      ID JE POŘADÍ, ne přihlašovací jméno: jméno účtu je cizí text
+      a v selektoru by se muselo escapovat. */
+  function vizitkaCloveka(c, i) {
+    var pridano = 0, ubrano = 0, nej = 0, nejTyden = '';
+    c.tydny.forEach(function (t) {
+      pridano += t.pridano || 0;
+      ubrano += t.ubrano || 0;
+      if ((t.commitu || 0) > nej) { nej = t.commitu || 0; nejTyden = t.od || ''; }
+    });
+    var radky = [
+      ['Commits', D.cislo(c.commitu || 0)],
+      ['Lines added', D.cislo(pridano)],
+      ['Lines removed', D.cislo(ubrano)]
+    ];
+    var pata = nej
+      ? ('Busiest week ' + (nejTyden ? D.datumKratce(nejTyden) + ', ' : '') +
+         D.kusy(nej, 'commit'))
+      : 'Nothing in this window';
+    return '<div class="q-vizitka" id="gh-vizitka-' + i + '" hidden>' +
+      '<span class="q-osoba"><span class="telo">' +
+      '<span class="jmeno">' + esc(jmeno(c.gh)) + '</span>' +
+      '<span class="popis">GitHub account, file window</span>' +
+      '</span></span>' +
+      '<div class="telo"><div class="list tight">' +
+      radky.map(function (x) {
+        return '<div class="row"><span class="k">' + x[0] + '</span>' +
+          '<span class="v tab">' + esc(x[1]) + '</span></div>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="pata">' + esc(pata) + '</div></div>';
   }
 
   function kresliLidi(el, t, rezim, pocita) {
@@ -1030,7 +1134,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Kostra řádků se skládá jedním zápisem a jen při změně dat.
     // Přepnutí režimu ji nechává stát a mění jen výšky dílků níž.
-    seznam(host, t.lide.map(radekCloveka).join(''));
+    // Vzory vizitek stojí ZA maticí, ne v ní: klon si soucastky.js
+    // vytáhne nad stránku a uvnitř řádku by se s ním tahal i pruh
+    // týdnů. Skryté, takže na desce nestojí ani bod.
+    seznam(host, t.lide.map(radekCloveka).join('') +
+      t.lide.map(vizitkaCloveka).join(''));
 
     // Společná stupnice za celou sekci, přepočítaná při každém kreslení,
     // tedy i při každém přepnutí režimu a každé změně dat. Strop se bere
@@ -1135,17 +1243,64 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nedosažitelný repozitář nesmí vypadat jako repozitář, kde se nic
       neděje. Stav bezStatistiky se od ok neliší, protože řádky na
       řádku už nejsou a commity v tom stavu platí. */
-  function radekRepa(r) {
-    if (r.stav === 'chybi') {
-      return '<div class="item dira">' +
-        '<div><span class="txt">' + esc(r.repo) + '</span></div>' +
-        '<span class="side txt">unreachable</span>' +
-        '</div>';
+  var SIPKA_STROMU =
+    '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
+    ' fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+
+  /** Čísla, která se do řádku nevešla, jako děti uzlu. Vypisují se jen
+      ta nenulová: nula u sloučených PR znamená "žádný se nesloučil"
+      a to už řekne to, že řádek chybí, kdežto šest nul pod sebou je
+      prázdno napsané šestkrát. Řádky bez čísel dostane uzel bez šipky,
+      protože rozbalovat prázdno je slib pro nikoho. */
+  function detailRepa(r) {
+    var pary = [
+      ['Lines added', r.pridano],
+      ['Lines removed', r.ubrano],
+      ['Merged', r.prSloucenych],
+      ['Open', r.pr],
+      ['Reviews', r.revizi],
+      ['Closed issues', r.issuesZavrenych]
+    ].filter(function (x) { return (x[1] || 0) > 0; });
+    // Stav bezStatistiky znamená, že GitHub řádky teprve počítá; nula
+    // v nich není výsledek a věta to musí říct, jinak by strom tvrdil,
+    // že se nic nepsalo.
+    if (r.stav === 'bezStatistiky') {
+      pary = pary.filter(function (x) { return x[0].indexOf('Lines') !== 0; });
+      pary.unshift(['Lines', 'still counting']);
     }
-    return '<div class="item">' +
-      '<div><span class="txt">' + esc(r.repo) + '</span></div>' +
-      '<span class="side txt tab">' + esc(D.cislo(r.commitu)) + '</span>' +
-      '</div>';
+    return pary;
+  }
+
+  function radekRepa(r, i) {
+    var prvni = i === 0 ? '0' : '-1';
+    if (r.stav === 'chybi') {
+      // Nedosažitelný repozitář nemá co rozbalovat: bez šipky, bez
+      // podstromu, čárkovaný rám a místo čísla slovo. Tři významy nuly
+      // (tym/README.md) tím drží dál.
+      return '<li class="item dira" role="treeitem" aria-selected="false" tabindex="' + prvni + '">' +
+        '<span class="q-strom-radek"><span class="txt">' + esc(r.repo) + '</span>' +
+        '<span class="side txt">unreachable</span></span></li>';
+    }
+    var deti = detailRepa(r);
+    var hlava = '<span class="q-strom-radek">' + (deti.length ? SIPKA_STROMU : '') +
+      '<span class="txt">' + esc(r.repo) + '</span>' +
+      '<span class="side txt tab">' + esc(D.cislo(r.commitu)) + '</span></span>';
+    if (!deti.length) {
+      return '<li class="item" role="treeitem" aria-selected="false" tabindex="' + prvni + '">' +
+        hlava + '</li>';
+    }
+    return '<li class="item" role="treeitem" aria-expanded="false" aria-selected="false"' +
+      ' tabindex="' + prvni + '">' + hlava +
+      '<ul role="group" hidden>' +
+      deti.map(function (x) {
+        var cislo = (typeof x[1] === 'number') ? D.cislo(x[1]) : x[1];
+        var tab = (typeof x[1] === 'number') ? ' tab' : '';
+        return '<li role="treeitem" aria-selected="false" tabindex="-1">' +
+          '<span class="q-strom-radek"><i class="tec"></i>' +
+          '<span class="txt">' + esc(x[0]) + '</span>' +
+          '<span class="side txt' + tab + '">' + esc(cislo) + '</span></span></li>';
+      }).join('') +
+      '</ul></li>';
   }
 
   function kresliRepa(el, t) {
@@ -1377,7 +1532,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var cil = e.target.closest('[data-akce]');
         if (!cil) return;
         if (cil.dataset.akce === 'rezim') { prepni(el, cil.dataset.id); return; }
-        if (cil.dataset.akce === 'fronta') rozbal(el, cil);
+        if (cil.dataset.akce === 'fronta') {
+          // PŘÍKAZ Z LIŠTY MÍŘÍ NA ŘÁDEK V BOKU, ne na sebe. Stav
+          // rozbalení nese ten řádek (aria-expanded) a je to jediné
+          // místo, kde je vidět; kdyby si ho položka nabídky nastavila
+          // sama, měla by obrazovka dva prvky, které o jedné frontě
+          // tvrdí každý něco jiného. Nabídka proto najde svůj řádek
+          // a přeťukne ho, a rovnou k němu doroluje, protože fronta
+          // leží v BOKU na konci desky a na 402 je pod ohybem.
+          var vBoku = el.querySelector('.item[data-akce="fronta"][data-id="' +
+            cil.dataset.id + '"]');
+          var radek = vBoku || cil;
+          rozbal(el, radek);
+          if (vBoku && vBoku !== cil && vBoku.scrollIntoView) {
+            vBoku.scrollIntoView({ block: 'nearest' });
+          }
+        }
       });
 
       // Klávesnici obsluhuje rám: na Enter a mezerník nad [data-akce]

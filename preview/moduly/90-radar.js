@@ -1083,6 +1083,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="v' + (d.tab ? ' tab' : '') + '">' + esc(d.text) + '</span></div>';
   }
 
+  // ============================================================
+  // FILTR NÁLEZŮ (q-filtry, knihovna.css:4105)
+  //
+  // Zužuje jen SEZNAM, nikdy ciferník: přístroj je mapa toho, co venku
+  // leží, a mapa s vypnutými kusy je lež o obzoru. Poloha filtru je
+  // poloha ruky, ne rozhodnutí, takže žije na prvku obrazovky a
+  // neukládá se; po vstupu na obrazovku je vždycky All.
+  // ============================================================
+
+  var FILTRY = [
+    { id: '', jm: 'All' },
+    { id: 'nove', jm: 'Undecided' },
+    { id: 'prijate', jm: 'Accepted' }
+  ];
+
+  function projdeFiltrem(n, filtr) {
+    if (filtr === 'prijate') return !!n.prijato;
+    if (filtr === 'nove') return !n.prijato;
+    return true;
+  }
+
+  /** Řada štítků nad seznamem. Štítek nese slovo I počet: kratší seznam
+      pod zapnutým filtrem se jinak nedá odlišit od kratšího radaru.
+      Volba, ve které by nebylo nic, se nekreslí vůbec, protože štítek
+      s nulou je cesta do prázdna. */
+  function kresliFiltry(el, nalezene, filtr) {
+    ukaz(el, 'filtryBlok', nalezene.length > 0);
+    if (!nalezene.length) return;
+    var host = q(el, 'rdFiltry');
+    if (!host) return;
+    var kod = FILTRY.filter(function (f) {
+      return !f.id || nalezene.some(function (n) { return projdeFiltrem(n, f.id); });
+    }).map(function (f) {
+      var n = nalezene.filter(function (x) { return projdeFiltrem(x, f.id); }).length;
+      var zap = f.id === filtr;
+      return '<button class="q-chip klik' + (zap ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="rdFiltr" data-id="' + esc(f.id) + '"' +
+        ' aria-pressed="' + (zap ? 'true' : 'false') + '">' +
+        (zap ? '<i class="tecka"></i>' : '') +
+        esc(f.jm) + ' ' + esc(cislo(n)) + '</button>';
+    }).join('');
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
+  }
+
   function kresliBoky(el, s, nalezene) {
     var host = q(el, 'rdDuvody');
     if (!host) return;
@@ -1091,6 +1138,129 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? nalezene.map(function (n) { return radekDuvodu(n, nej); }).join('')
       : '<div class="row"><span class="k muted">Nothing found yet</span>' +
         '<span class="v"></span></div>';
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
+  }
+
+  // ============================================================
+  // POPTÁVKA, KTERÁ PŘIŠLA SAMA (mezera M20)
+  //
+  // Pipeline appky začíná zakázkou ve fázi inquiry, tedy věcí, která
+  // už má číslo. Poptávka z telefonu, z doporučení nebo z formuláře na
+  // webu proto neměla kam spadnout a žila v hlavě, dokud z ní nebyla
+  // nabídka. Zápis stojí na Radaru, protože Radar je jediné místo
+  // v appce, které mluví o příležitostech ZVENKU; důvod s čísly je
+  // u značky v screens/26-radar.html.
+  //
+  // NIC SE TU NEPOČÍTÁ ANI NEUKLÁDÁ VLASTNÍ CESTOU. Zápis jde přesně
+  // těmi dveřmi, kterými jde přijatý nález, tedy D.prijmiNalez(): karta
+  // klienta se stavem lead a slib s termínem, obojí v jedné změně.
+  // Druhá cesta k témuž by znamenala dvě různá místa, kde v appce
+  // vzniká klient.
+  //
+  // ZNÁMÁ VADA MIMO TENHLE SOUBOR: prijmiNalez() píše kartě natvrdo
+  // odkud a zdroj "radar", takže se ručně zapsaná poptávka tváří jako
+  // nález Lovce a Outreach ji vede jako studený kontakt. Je to
+  // konzervativní směr (studenému se nesmí psát e-mailem, 480/2004
+  // Sb.), ne díra, ale je to nepravda o původu. Oprava je parametr
+  // zdroje v prijmiNalez(), a to je datová vrstva.
+  // ============================================================
+
+  /** Hodnota pole, ořezaná. Prázdný řetězec je platná odpověď. */
+  function hodnota(el, klic) {
+    var x = q(el, klic);
+    return x ? String(x.value || '').trim() : '';
+  }
+
+  function vymaz(el, klic) {
+    var x = q(el, klic);
+    if (x) x.value = '';
+  }
+
+  /** Chyba VEDLE polí, větou a v činném rodě. Nikdy alert(): ten se
+      odklikne a zmizí i s tím, co bylo špatně. */
+  function chybaPoptavky(el, veta) {
+    var x = q(el, 'poptChyba');
+    if (!x) return;
+    x.textContent = veta || '';
+    x.hidden = !veta;
+  }
+
+  /** Zápis poptávky. Kdo a co jsou povinné, protože bez nich by karta
+      neměla jméno a slib by neměl větu; odkud a termín povinné nejsou,
+      poptávka se občas zapisuje za jízdy a doplní se z karty.
+
+      Termín se posílá jen tehdy, když je dnešní nebo pozdější:
+      prijmiNalez() sám dosadí týden a slib splatný včera je
+      nesplnitelný v okamžiku, kdy vznikne. */
+  function ulozPoptavku(el) {
+    var kdo = hodnota(el, 'poptKdo');
+    var co = hodnota(el, 'poptCo');
+    var odkud = hodnota(el, 'poptOdkud');
+    var kdy = hodnota(el, 'poptKdy');
+
+    if (!kdo) { chybaPoptavky(el, 'Write down who asked.'); return; }
+    if (!co) { chybaPoptavky(el, 'Write down what they want.'); return; }
+    chybaPoptavky(el, '');
+
+    // Poznámka na kartě nese obojí, co appka o poptávce ví: odkud
+    // přišla a co chtěli. Bez zdroje se věta o zdroji nepíše vůbec,
+    // "unknown source" je slovo navíc bez údaje.
+    var veta = odkud ? (co + ' Came in through ' + odkud + '.') : co;
+
+    var vysledek = D.prijmiNalez({
+      // Id musí být stálé a vlastní: prijmiNalez() je podle něj
+      // idempotentní a klíč nálezu Lovce má jiný tvar (hs-...), takže
+      // se dvě cesty nemůžou potkat na jednom klíči.
+      id: 'ruka-' + Date.now().toString(36),
+      firma: kdo,
+      nadpis: co,
+      veta: veta,
+      'do': (kdy && kdy >= D.den(D.dnes())) ? kdy : ''
+    });
+
+    if (!vysledek) { chybaPoptavky(el, 'The inquiry did not save. Try it again.'); return; }
+    Z.cvak('cedule');
+    vymaz(el, 'poptKdo');
+    vymaz(el, 'poptCo');
+    vymaz(el, 'poptOdkud');
+    vymaz(el, 'poptKdy');
+    rekni('Logged ' + kdo + ', reply promised');
+    var a = A();
+    if (a) a.prekresli();
+  }
+
+  /** Fronta leadů, tedy karet klientů ve stavu lead. Čte se, nepočítá:
+      stav i termín zapsal někdo jiný. Ke každému leadovi se hledá jeho
+      nesplněný slib s nejbližším termínem, protože to je odpověď na
+      otázku "kdy se ozvat"; lead bez slibu ji nemá a řekne to slovem. */
+  function leady() {
+    var out = (D.db.klienti || []).filter(function (k) { return k.stav === 'lead'; });
+    return out.map(function (k) {
+      var slib = (D.db.sliby || []).filter(function (s) {
+        return s.komu === k.id && !s.splneno && s.termin;
+      }).sort(function (a, b) { return a.termin < b.termin ? -1 : 1; })[0];
+      return { jmeno: k.jmeno, termin: slib ? slib.termin : '' };
+    }).sort(function (a, b) {
+      if (!a.termin) return 1;
+      if (!b.termin) return -1;
+      return a.termin < b.termin ? -1 : 1;
+    });
+  }
+
+  function kresliPoptavku(el) {
+    var fronta = leady();
+    var host = q(el, 'poptSeznam');
+    ukaz(el, 'poptPrazdno', fronta.length === 0);
+    if (!host) return;
+    var kod = fronta.map(function (l) {
+      return '<div class="row"><span class="k">' + esc(zkrat(l.jmeno)) + '</span>' +
+        '<span class="v muted">' +
+        esc(l.termin ? 'reply ' + D.zbyva(l.termin) : 'no date yet') +
+        '</span></div>';
+    }).join('');
     if (host.dataset.slozeno !== kod) {
       host.innerHTML = kod;
       host.dataset.slozeno = kod;
@@ -1110,6 +1280,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
         if (!e.target.closest) return;
+        // Štítek filtru. Zapnutý štítek se ťuknutím zruší, takže se
+        // ke stavu All nemusí chodit oklikou; je to celé chování řady
+        // a nový skript si nežádá.
+        var f = e.target.closest('[data-akce="rdFiltr"]');
+        if (f) {
+          var novy = f.dataset.id || '';
+          if ((el.dataset.rdFiltr || '') === novy) novy = '';
+          el.dataset.rdFiltr = novy;
+          Z.cvak('kov');
+          var af = A();
+          if (af) af.prekresli();
+          return;
+        }
+        if (e.target.closest('[data-akce="poptUloz"]')) { ulozPoptavku(el); return; }
         var v = e.target.closest('[data-akce="poloha"]');
         if (v) {
           if (poloha === v.dataset.id) return;
@@ -1151,6 +1335,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'zvenkuInfo', zvenku);
       ukaz(el, 'bokZvenku', zvenku);
       ukaz(el, 'bokZvenku2', zvenku);
+      // Zápis poptávky patří k příležitostem zvenku, ne k povinnostem:
+      // v poloze Termíny by formulář mluvil o něčem jiném, než co je
+      // na obrazovce vidět.
+      ukaz(el, 'bokPoptavka', zvenku);
       // Rozptyl patří nálezům; v Termínech by mluvil o něčem jiném.
       // Vlastní viditelnost si pak řídí kresliRozptyl() podle počtu bodů.
       if (!zvenku) ukaz(el, 'bokRozptyl', false);
@@ -1161,6 +1349,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       if (!zvenku) {
         ukaz(el, 'nalezy', false);
+        ukaz(el, 'filtryBlok', false);
         ukaz(el, 'prazdno', false);
         ukaz(el, 'schovane', false);
         // Hlášení o stáří patří k nálezům, ne k povinnostem, a musí se
@@ -1187,6 +1376,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var s = stav();
       var nalezene = serazene(s.nalezy);
+
+      kresliPoptavku(el);
+
+      // Filtr zužuje jen seznam karet. Čísla, ciferník, rozptyl i boky
+      // dál mluví o celém radaru, protože přístroj s vypnutými kusy by
+      // byl lež o obzoru; věta pod řadou štítků to říká nahlas.
+      var filtr = el.dataset.rdFiltr || '';
+      if (filtr && !nalezene.some(function (n) { return projdeFiltrem(n, filtr); })) {
+        filtr = '';
+        el.dataset.rdFiltr = '';
+      }
+      kresliFiltry(el, nalezene, filtr);
+      var videt = filtr
+        ? nalezene.filter(function (n) { return projdeFiltrem(n, filtr); })
+        : nalezene;
+      pis(el, 'rdFiltrStav', filtr
+        ? ('Showing ' + cislo(videt.length) + ' of ' + cislo(nalezene.length) +
+           ' findings. The dial keeps every one of them.')
+        : ('Showing all ' + D.kusy(nalezene.length, 'finding') +
+           '. The dial keeps every one of them.'));
 
       pis(el, 'pocetNalezu', nalezene.length
         ? D.kusy(nalezene.length, 'finding')
@@ -1256,7 +1465,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nic nemění: seznam() porovnává celý složený kód a překresluje
       // podle něj, klíč slouží jen zasunutí.
       var jeStary = stary(s);
-      seznam(q(el, 'nalezy'), nalezene.map(function (n) {
+      seznam(q(el, 'nalezy'), videt.map(function (n) {
         return { klic: n.id, kod: radekNalezu(n, jeStary) };
       }));
 

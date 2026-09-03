@@ -268,10 +268,18 @@
           <legend class="q-tym-volic-popisek">Show</legend>
           <div class="q-avatary q-tym-volic-rada"></div>
           <div class="q-tym-volic-ovladani">
-            <button class="q-btn obrys ikona" type="button" data-krok="-1" aria-label="Fewer people">&minus;</button>
+            <!-- BUBLINA U IKONY (q-bublina, knihovna.css:2093, značka
+                 data-napoveda obsluhovaná v soucastky.js nad Radix
+                 Tooltip 1.2.16: sdílené zpoždění 700 ms, přeskok 300).
+                 Tlačítko nese jen znaménko, takže aria-label mluví
+                 k odečítači a bublina k oku; na téhle obrazovce byla
+                 do vlny 16 dvě tlačítka jen s ikonou a ani jedno
+                 bublinu nemělo. Bublinu staví skript z téhle značky,
+                 statický span uvnitř tlačítka je jenom tvar vzorníku. -->
+            <button class="q-btn obrys ikona" type="button" data-krok="-1" aria-label="Fewer people" data-napoveda="Show one person less">&minus;</button>
             <output class="q-tym-volic-pocet" aria-live="polite">2</output>
             <span class="q-tym-volic-jednotka">people</span>
-            <button class="q-btn obrys ikona" type="button" data-krok="1" aria-label="More people">+</button>
+            <button class="q-btn obrys ikona" type="button" data-krok="1" aria-label="More people" data-napoveda="Show one person more">+</button>
           </div>
         </fieldset>
       </div>
@@ -294,7 +302,15 @@
               <span class="q-osoba">
                 <span class="q-avatar mala">D</span>
                 <span class="telo">
-                  <span class="jmeno">David</span>
+                  <!-- JMÉNO JE SPOUŠŤ VIZITKY (q-vizitka, etalon.css:7158,
+                       značka data-karta, chování soucastky.js nad Radix
+                       HoverCard 1.1.23). Karta nese jméno, počet a
+                       vytížení; rozpad té práce po stavech stojí o dráhu
+                       vedle za celý tým naráz, takže se na otázku "co má
+                       David rozdělané" odpovídalo procházením sloupce
+                       očima. Vizitka ji zodpoví bez otevírání čehokoli.
+                       Vzor leží za sloupci, klonuje si ho skript. -->
+                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-0">David</button></span>
                   <span class="popis">2 work items</span>
                 </span>
               </span>
@@ -327,7 +343,7 @@
               <span class="q-osoba">
                 <span class="q-avatar mala">&middot;</span>
                 <span class="telo">
-                  <span class="jmeno">Unassigned</span>
+                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-1">Unassigned</button></span>
                   <span class="popis">1 work item</span>
                 </span>
               </span>
@@ -346,6 +362,32 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- Vzory vizitek. Nejsou vidět: živou kopii nad stránku staví
+             soucastky.js ve chvíli, kdy někdo najede nebo zaostří.
+             V appce je přepíše 70-board.js z týchž tří polí, podle
+             kterých rozdelovnik() rozdělil řádky. -->
+        <div class="q-vizitka" id="board-vizitka-0" hidden>
+          <span class="q-osoba">
+            <span class="q-avatar mala">D</span>
+            <span class="telo"><span class="jmeno">David</span><span class="popis">67 % of the work on the board</span></span>
+          </span>
+          <div class="telo"><div class="list tight">
+            <div class="row"><span class="k">Urgent</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">In progress</span><span class="v tab">1</span></div>
+          </div></div>
+          <div class="pata">18 commits in the shared file</div>
+        </div>
+        <div class="q-vizitka" id="board-vizitka-1" hidden>
+          <span class="q-osoba">
+            <span class="q-avatar mala">&middot;</span>
+            <span class="telo"><span class="jmeno">Unassigned</span><span class="popis">33 % of the work on the board</span></span>
+          </span>
+          <div class="telo"><div class="list tight">
+            <div class="row"><span class="k">Waiting</span><span class="v tab">1</span></div>
+          </div></div>
+          <div class="pata">No GitHub account matched</div>
         </div>
       </div>
 

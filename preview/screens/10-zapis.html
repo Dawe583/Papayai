@@ -319,7 +319,16 @@
              se sem nebere: patří lištu prosvítit zespodu a na ploše
              obrazovky nemá pod čím svítit. -->
         <div class="mid push">
-          <button class="medallion static nahrava" aria-label="Recording a note">
+          <!-- BUBLINA U MEDAILONU (q-bublina, knihovna.css:2093, značka
+               data-napoveda obsluhovaná v soucastky.js nad Radix Tooltip
+               1.2.16: sdílené zpoždění 700 ms, přeskok 300). Medailon je
+               jediný ovladač téhle obrazovky bez jediného písmene a to,
+               že se DRŽÍ a nemačká, se z kresby poznat nedá; věta pod
+               ním to říká jen v klidovém stavu. aria-label mluví
+               k odečítači, bublina k oku. Bublinu staví skript
+               z téhle značky, nic se do značek nesází. -->
+          <button class="medallion static nahrava" aria-label="Recording a note"
+                  data-napoveda="Hold it and talk, let go when you are done">
             <i class="lem"></i>
             <i class="ring"></i>
             <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>

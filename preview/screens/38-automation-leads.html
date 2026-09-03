@@ -180,12 +180,36 @@
         </div>
       </div>
 
-      <!-- Filtr podle stavu cesty. Volby složí modul z toho, co ve
-           frontě doopravdy je, takže tady stojí jen prázdný host. -->
-      <div class="prep mt2" data-p="filtry" hidden>
-        <span data-akce="filtr" data-id="" class="on">All</span>
-        <span data-akce="filtr" data-id="NEW">New</span>
-        <span data-akce="filtr" data-id="INVITED">Invited</span>
+      <!-- FILTR PODLE STAVU CESTY JE OD VLNY 16 ŘADA ŠTÍTKŮ
+           (q-filtry, knihovna.css:4105, vzorník 83), ne řádek popisků
+           s tečkou.
+
+           PROČ. Popisek s tečkou nesl stav jedině rozdílem tuše a
+           tříbodovou tečkou pod slovem, tedy znamením, které se dá
+           přehlédnout, a hlavně nenesl POČET: kdo si zapnul Invited,
+           viděl kratší seznam a nevěděl, jestli je krátký proto, že
+           je filtr zapnutý, nebo proto, že jich tolik je. Štítek nese
+           slovo i číslo, stav drží aria-pressed a jedno ťuknutí ho
+           zruší. Volby i čísla skládá modul z toho, co ve frontě
+           doopravdy je, takže tady stojí jen prázdný host.
+
+           Skupina je jednoho výběru: stav cesty je jeden a leadů se
+           dvěma stavy naráz není. data-putovni dává šipkám chůzi po
+           řadě, data-prepinac drží obojí zápis stavu (aria-pressed
+           i aria-checked), oboje obsluhuje soucastky.js bez nového
+           skriptu. -->
+      <div class="mt2" data-p="filtryBlok" hidden>
+        <div class="q-filtry" data-p="filtry" data-prepinac="jeden"
+             data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik"
+             aria-label="Filter leads by stage">
+          <button class="q-chip klik akcent" type="button" data-akce="filtr" data-id="" aria-pressed="true"><i class="tecka"></i>All 19</button>
+          <button class="q-chip klik" type="button" data-akce="filtr" data-id="NEW" aria-pressed="false">New 12</button>
+          <button class="q-chip klik" type="button" data-akce="filtr" data-id="INVITED" aria-pressed="false">Invited 5</button>
+        </div>
+        <!-- Kolik z kolika je vidět. Věta stojí pod řadou, protože je
+             to odpověď na ni, a je to živá oblast: odečítač se o zúžení
+             seznamu jinak nedozví. -->
+        <div class="pod mt1" data-p="filtryStav" role="status">Showing all 19 leads.</div>
       </div>
 
       <div class="q-seznam mt1" data-p="seznam"></div>

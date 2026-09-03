@@ -460,16 +460,40 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var ma = volby.some(function (v) { return v.id === filtr; });
     if (!ma) filtr = '';
     el.dataset.filtr = filtr;
+
+    // ŠTÍTKY MÍSTO POPISKŮ S TEČKOU (q-filtry, knihovna.css:4105).
+    // Štítek nese slovo I počet: kratší seznam pod zapnutým filtrem se
+    // jinak nedá odlišit od kratší fronty. Počet u volby All je celá
+    // fronta, u ostatních počet leadů v tom stavu, a obojí se počítá
+    // z týchž dat, ze kterých se skládá seznam pod tím.
+    var pocty = {};
+    leady.forEach(function (x) {
+      if (x && x.stage) pocty[x.stage] = (pocty[x.stage] || 0) + 1;
+    });
     slozeni(q(el, 'filtry'), volby.map(function (v) {
-      return '<span data-akce="filtr" data-id="' + esc(v.id) + '"' +
-        (v.id === filtr ? ' class="on"' : '') + '>' + esc(v.jm) + '</span>';
+      var n = v.id ? (pocty[v.id] || 0) : leady.length;
+      var zap = v.id === filtr;
+      return '<button class="q-chip klik' + (zap ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="filtr" data-id="' + esc(v.id) + '"' +
+        ' aria-pressed="' + (zap ? 'true' : 'false') + '">' +
+        (zap ? '<i class="tecka"></i>' : '') +
+        esc(v.jm) + ' ' + esc(D.cislo(n)) + '</button>';
     }).join(''));
 
     var viditelne = filtr
       ? leady.filter(function (x) { return x && x.stage === filtr; })
       : leady;
     slozeni(q(el, 'seznam'), viditelne.map(radekLeada).join(''));
-    ukaz(el, 'filtry', true);
+    // Kolik z kolika je vidět. Živá oblast, tedy jediné místo, odkud se
+    // odečítač o zúžení seznamu dozví; při vypnutém filtru se neříká
+    // "19 z 19", to je počítání nad nezúženým seznamem.
+    var jmenoFiltru = '';
+    volby.forEach(function (v) { if (v.id === filtr) jmenoFiltru = v.jm; });
+    pis(el, 'filtryStav', filtr
+      ? ('Showing ' + D.cislo(viditelne.length) + ' of ' +
+         D.cislo(leady.length) + ', stage ' + jmenoFiltru + '.')
+      : ('Showing all ' + D.kusy(leady.length, 'lead') + '.'));
+    ukaz(el, 'filtryBlok', true);
 
     // BOK: počty podle stavu, vždycky v pevném pořadí jejich cesty,
     // ať se sloupec nerozhazuje podle toho, co zrovna vyrostlo.
@@ -509,10 +533,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (!s) {
       slozeni(q(el, 'filtry'), '');
+      pis(el, 'filtryStav', '');
       slozeni(q(el, 'seznam'), '');
       slozeni(q(el, 'otStavy'), '');
       slozeni(q(el, 'otPosledni'), '');
-      ukaz(el, 'filtry', false);
+      ukaz(el, 'filtryBlok', false);
       ukaz(el, 'nacti', false);
       uklidChybu(el);
       kresliPrazdno(el, false, 'leads');
@@ -529,8 +554,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'nacti', false);
       if (!posledniLeady.length) {
         slozeni(q(el, 'filtry'), '');
+        pis(el, 'filtryStav', '');
         slozeni(q(el, 'seznam'), '');
-        ukaz(el, 'filtry', false);
+        ukaz(el, 'filtryBlok', false);
         kresliPrazdno(el, true, 'leads');
         return;
       }
@@ -589,6 +615,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var LIMITY_VYCHOZI = { invite: 15, message: 30 };
 
+  // Čtrnáct dnů, tedy dva celé týdny: kratší okno by nešlo přečíst jako
+  // rytmus a delší se na 402 nevejde (rozteč kostičky je 14 bodů, tedy
+  // 14 dnů dá 193 bodů z 290 obsahových).
+  var DNU_KOSTKY = 14;
+
+  /** Akce po dnech, čtrnáct sloupců od nejstaršího po dnešek.
+
+      DEN, KTERÝ V ODPOVĚDI NENÍ, JE NULA, ne díra: prázdný sloupec
+      s drážkou říká "tenhle den se neposílalo", kdežto vynechaný sloupec
+      by dva týdny zkrátil a rytmus by lhal. Pořadí se skládá tady, ne
+      z odpovědi, přesně proto.
+
+      Den se ořezává na prvních deset znaků: sloupec actions.day je
+      v jejich schématu date, ale PostgREST ho podle nastavení projektu
+      vrací i jako celé razítko. Táž závora jako u radekAkce(). */
+  function poDnech(radky) {
+    var pocty = {};
+    (radky || []).forEach(function (r) {
+      var d = r && r.day ? String(r.day).slice(0, 10) : '';
+      if (d) pocty[d] = (pocty[d] || 0) + 1;
+    });
+    var out = [];
+    for (var i = DNU_KOSTKY - 1; i >= 0; i--) {
+      var datum = new Date(D.dnes().getTime() - i * 24 * 3600 * 1000);
+      var klic = D.den(datum);
+      out.push({ jmeno: D.DNY_2[datum.getDay()], hodnota: pocty[klic] || 0 });
+    }
+    return out;
+  }
+
   function nactiPosilani(s) {
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
@@ -597,6 +653,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var limity = '/rest/v1/settings?select=key,value' +
       "&key=in.(daily_invite_limit,daily_message_limit)";
     var fronta = '/rest/v1/jobs?select=id&status=eq.pending';
+    // Čtrnáct dnů zpátky pro kostičky. Vlastní dotaz, ne rozšíření
+    // dotazu na dnešek: dnešek se čte s druhem, účtem a detailem
+    // a padesáti řádky, kdežto tady stačí sloupec day a bez stropu na
+    // padesát, jinak by dva týdny ořízl limit dneška. Selhat smí:
+    // kresba je čtení navíc, tři čísla a budík nad ní platí i bez ní.
+    var odKdy = D.den(new Date(D.dnes().getTime() - (DNU_KOSTKY - 1) * 24 * 3600 * 1000));
+    var ctrnact = '/rest/v1/actions?select=day&day=gte.' + odKdy +
+      '&dry_run=eq.false&order=day.asc&limit=2000';
 
     return Promise.all([
       // Akce jsou jádro: bez nich modum není co ukázat, takže 404
@@ -604,6 +668,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zkus(s, akce),
       zkus(s, limity).catch(function () { return []; }),
       zkus(s, fronta).catch(function () { return []; }),
+
+      // Čtrnáct dnů zpátky pro kostičky, jen sloupec day.
+      zkus(s, ctrnact).catch(function () { return []; }),
 
       // Kolik openerů čeká na schválění. Nula může být pravda, ale i
       // známkou chybějícího sloupce, proto se při nule zeptá ještě
@@ -641,8 +708,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         zpravy: zpravy,
         stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
         stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
-        cekaNa: vysledky[3],
-        fronta: vysledky[2].length
+        cekaNa: vysledky[4],
+        fronta: vysledky[2].length,
+        dny: poDnech(vysledky[3])
       };
     });
   }
@@ -722,6 +790,48 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.cislo(ceka) + ' wait for approval.');
   }
 
+  /** Čtrnáct dnů odesílání v kostičkách (bklit bar-squares.tsx;
+      K2.kostky z preview/kresby.js).
+
+      PROČ VEDLE BUDÍKU. Budík je DNEŠEK proti dennímu stropu; kostičky
+      jsou dva týdny a odpovídají na jinou otázku: posílá se pořád, nebo
+      v nárazech? Z jednoho čísla se to poznat nedá a z padesáti řádků
+      dnešních akcí taky ne.
+
+      PRÁZDNO SCHOVÁ HOSTITELE CELÉHO. Čtrnáct nulových sloupců je
+      kresba, která předstírá, že se měřilo; když se za dva týdny
+      neodeslalo nic, není co kreslit a věta o dnešku pod budíkem to
+      říká sama. Prázdný div se navíc na stole počítá jako řádek mřížky
+      ČELA a vedle vysokého BOKU z něj vznikne díra, viz tentýž důvod
+      u budíku výš.
+
+      ZNAČKA data-kresba-hotovo BRÁNÍ PŘEKRESLENÍ DO PRÁZDNA. kresby.js
+      si v pripravHosta() píše na hostitele data-kresba="kostky" a jeho
+      navesit() pak každý takový prvek bez téhle značky překreslí
+      z prázdných dat. Táž závora a týž důvod jako u prstenců lidí
+      v 72-github.js. */
+  function kresliTydenKostkami(el, dny) {
+    var host = q(el, 'sendTyden');
+    if (!host) return;
+    var K2 = window.Etalon.kresby;
+    var neco = (dny || []).some(function (d) { return d.hodnota > 0; });
+    if (!K2 || !K2.kostky || !neco) {
+      host.textContent = '';
+      delete host.dataset.sig;
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    var sig = dny.map(function (d) { return d.hodnota; }).join(',');
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    K2.kostky(host, { tydny: dny }, {
+      jednotka: 'send',
+      popis: 'Sends per day over the last fourteen days'
+    });
+    host.setAttribute('data-kresba-hotovo', '1');
+  }
+
   function vykresliPosilani(el, p) {
     var poslane = p.pozvanky + p.zpravy;
     var strop = p.stropPozvanky + p.stropZpravy;
@@ -732,6 +842,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'nPoslane', D.cislo(poslane));
     pis(el, 'nCeka', D.cislo(p.cekaNa));
     kresliBudikDneska(el, poslane, strop, p.cekaNa);
+    kresliTydenKostkami(el, p.dny);
 
     slozeni(q(el, 'seznam'), p.akce.length ? p.akce.map(radekAkce).join('')
       : '<div class="pod mt1">Nothing went out today.</div>');
@@ -773,6 +884,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Budík se stropem nula nemá co kreslit a stará kresba z minulého
       // spojení by tvrdila poměr, který už nikdo neměřil.
       kresliBudikDneska(el, 0, 0, 0);
+      // Kostičky dvou týdnů ze stejného důvodu: stará kresba z minulého
+      // spojení by kreslila dny, ke kterým už appka nemá přístup.
+      kresliTydenKostkami(el, []);
       ukaz(el, 'nacti', false);
       uklidChybu(el);
       kresliPrazdno(el, false, 'sends');
@@ -1416,6 +1530,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       s dotykem 44 přes ::after (vkus H2), a je z ní odkaz jen tehdy,
       když adresa je a je http(s): cizí databáze nemá právo do obrazovky
       vkládat jiné schéma. Všechen text jde přes esc(), nikdy jako HTML. */
+  /** Stav doručení našeho openeru do bubliny (.cas s fajfkami).
+
+      Fajfky jsou SLOUPEC opener_status, ne ozdoba, a čtou se přesně
+      tak, jak je čtou messengery: draft ještě neodešel a fajfku nemá
+      vůbec, approved čeká ve frontě a má jednu, sent má dvě. Plné dvě
+      (.precteno) dostane jen ten opener, na který od nich něco přišlo:
+      teprve odpověď je důkaz, že si to někdo přečetl, a tvrdit
+      "přečteno" z toho, že jsme odeslali, by byl výmysl o cizí straně.
+
+      Bez sloupce opener_status se nekreslí žádná fajfka ani věta:
+      chybějící sloupec není stav doručení, je to nevědomost. */
+  function dorucenoHtml(opener, maOdpoved) {
+    if (opener === 'draft') return '<span class="cas">not sent yet</span>';
+    if (opener === 'approved') {
+      return '<span class="cas">queued <i class="fajfky" aria-label="Waiting to go out">&check;</i></span>';
+    }
+    if (opener === 'sent') {
+      return maOdpoved
+        ? '<span class="cas">sent <i class="fajfky precteno" aria-label="They answered, so it was read">&check;&check;</i></span>'
+        : '<span class="cas">sent <i class="fajfky" aria-label="Sent">&check;&check;</i></span>';
+    }
+    return '';
+  }
+
   function radekOdpovedi(x) {
     var jmeno = x.full_name || ('Lead ' + (x.id === undefined ? '' : '#' + x.id));
     var adresa = String(x.linkedin_url || '');
@@ -1428,6 +1566,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var telo = x.title ? kratce(x.title, 90) : 'No line on this lead yet.';
     var den = x.created_at ? D.datumKratce(String(x.created_at).slice(0, 10)) : '';
+    // Přišlo od nich něco? Vlaječka fronty odpovědí, nebo stav cesty
+    // REPLIED. Rozhoduje to o plných fajfkách u našeho openeru, viz
+    // dorucenoHtml(); obojí je jejich sloupec, nic se nedopočítává.
+    var maOdpoved = x.reply_needs_review === true ||
+      String(x.stage || '').toUpperCase() === 'REPLIED';
 
     return '<article class="q-zprava q-karta"><div class="q-karta-telo">' +
       '<header class="q-zprava-hlava">' +
@@ -1435,18 +1578,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<b class="q-zprava-jmeno">' + esc(jmeno) + '</b>' +
       (handle ? '<span class="q-zprava-handle">' + esc(handle) + '</span>' : '') +
       (adresa
+        // BUBLINA U IKONY (q-bublina, knihovna.css:2093, značka
+        // data-napoveda ze soucastky.js). Odkaz nese jen šipku ven
+        // a je to jediná cesta z appky k té konverzaci; aria-label
+        // mluví k odečítači, bublina k oku.
         ? '<a class="q-btn holy ikona q-zprava-otevrit" href="' + esc(adresa) + '"' +
-          ' target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(jmeno) + '">' +
+          ' target="_blank" rel="noopener noreferrer"' +
+          ' data-napoveda="Open the thread in LAutomation"' +
+          ' aria-label="Open ' + esc(jmeno) + '">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
           '<path d="M7 17 17 7M9 7h8v8"/></svg></a>'
         : '') +
       '</header>' +
-      '<div class="q-zprava-telo"><p>' + esc(telo) + '</p></div>' +
-      (den ? '<time class="q-zprava-cas">' + esc(den) + '</time>' : '') +
-      '<footer class="q-zprava-odpoved">' +
-      '<span class="q-avatar">M</span>' +
-      '<div><b>Our opener</b><p>' + esc(stav) + '</p></div>' +
-      '</footer>' +
+      '<div class="q-chat" role="list" aria-label="Thread with ' + esc(jmeno) + '">' +
+      '<div class="q-chat-radek moje" role="listitem">' +
+      '<span class="q-chat-bublina">' + esc(stav) + dorucenoHtml(opener, maOdpoved) +
+      '</span></div>' +
+      '<div class="q-chat-radek cizi" role="listitem">' +
+      '<span class="q-chat-bublina">' + esc(telo) +
+      (den ? '<span class="cas">' + esc(den) + '</span>' : '') +
+      '</span></div>' +
+      '</div>' +
       '</div></article>';
   }
 

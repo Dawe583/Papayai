@@ -158,6 +158,17 @@
     body.app .view > .screen.s-auto > .stage > .head-line:first-child {
       grid-column: 1 / -1;
     }
+
+    /* PÁS NEPŘETÉKÁ Z DRÁHY, KDYŽ JE DRÁHA UŽŠÍ NEŽ PANEL. Rodina
+       q-banner si bere záporný okraj --s2 na obě strany, aby na
+       telefonu dosáhla k hraně displeje: tam má .stage odsazení 16,
+       tedy přesně --s2, a pás sedne na okraj. Na stole je odsazení
+       plochy 48 vlevo a 40 vpravo (--stul-l, --stul-r) a ČELO je
+       sloupec mřížky široký 564, takže by týž záporný okraj pás
+       roztáhl na 596 a vysunul ho po 16 bodech do obou mezer mezi
+       drahami. Na stole proto pás končí s dráhou; přes celou šířku
+       panelu jde dál, jen ta šířka je jiná. */
+    .s-auto .q-banner { margin-left: 0; margin-right: 0; }
   }
   /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
 
@@ -234,9 +245,25 @@
         <div class="mt2 center" data-p="autPrstence"></div>
       </div>
 
-      <!-- Věta o dnešku. Je to odpověď na jedinou otázku, kvůli které
-           sem člověk chodí, tak stojí hned pod čísly a ne dole. -->
-      <div class="pod mt2" data-p="autVeta">Yes, 12 went out today and 137 wait in the queue.</div>
+      <!-- VĚTA O DNEŠKU JE OD VLNY 16 PÁS (q-banner, knihovna.css:3972,
+           vzorník 72), ne odstavec tiché tuše.
+
+           PROČ. Je to odpověď na jedinou otázku, kvůli které se sem
+           chodí ("běží to dneska?"), a stála v --ink-3, tedy v tuši,
+           kterou appka používá pro vedlejší poznámky pod obsahem; čtyři
+           čísla nad ní byla nápadnější než odpověď, kterou shrnují. Pás
+           jde přes celou šířku panelu (rodina si bere záporný okraj
+           --s2), nese elevaci 1 a znak vlevo, takže se čte jako sdělení
+           o stavu, ne jako popiska.
+
+           NENÍ TO q-alert, A JE TO ROZDÍL. Hlášení má čtyři závažnosti
+           a v neutrálním sdělení působí jako porucha; "12 went out
+           today" není ani chyba, ani varování. Chyba čtení má vlastní
+           q-alert.pozor o kus níž a ta zůstává, kde byla. -->
+      <div class="q-banner mt2" data-p="autVetaBox" role="status">
+        <span class="znak" aria-hidden="true">i</span>
+        <span class="telo" data-p="autVeta">Yes, 12 went out today and 137 wait in the queue.</span>
+      </div>
 
       <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
            neurčitý tvar, procenta by lhala přesněji než prázdno. -->
@@ -696,7 +723,7 @@
           pis(el, 'autNKOku', cislo(p.kOku));
           pis(el, 'autVeta', vetaDneska(p));
           ukaz(el, 'autCisla', true);
-          ukaz(el, 'autVeta', true);
+          ukaz(el, 'autVetaBox', true);
           kresliPrstence(el, p);
         }
 
@@ -738,7 +765,7 @@
 
           if (!s) {
             ukaz(el, 'autCisla', false);
-            ukaz(el, 'autVeta', false);
+            ukaz(el, 'autVetaBox', false);
             ukaz(el, 'autNacti', false);
             ukaz(el, 'autChybaBox', false);
             ukaz(el, 'autPrazdno', true);
@@ -753,7 +780,7 @@
             // Ukázková čísla z fragmentu se v appce nesmí ani mihnout,
             // tak jde blok pryč a na jeho místo kostra.
             ukaz(el, 'autCisla', false);
-            ukaz(el, 'autVeta', false);
+            ukaz(el, 'autVetaBox', false);
             ukaz(el, 'autNacti', true);
           }
 
@@ -767,7 +794,7 @@
             posledni = null;
             ukaz(el, 'autNacti', false);
             ukaz(el, 'autCisla', false);
-            ukaz(el, 'autVeta', false);
+            ukaz(el, 'autVetaBox', false);
             var veta = vetaChyby(e);
             ukaz(el, 'autChybaBox', true);
             pis(el, 'autChyba', veta);

@@ -159,6 +159,97 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kc(n) { return D.cislo(n) + ' Kč'; }
 
   // ============================================================
+  // JISKRA A ZMĚNA (q-kpi a q-jiskra-radek, knihovna.css:4149 a :4286)
+  //
+  // HOME POŘÁD NIC NEPOČÍTÁ, a tenhle oddíl to neruší. Řady, ze kterých
+  // se jiskry kreslí, mají svého vlastníka: měsíční tržby jsou D.rok(),
+  // výhled zůstatku D.vyhled().mesice a příspěvky za rok snímek
+  // z 72-github.js. Tady se z hotové řady dělá jenom CESTA, tedy převod
+  // čísel na body v boxu, a procentní změna mezi dvěma sousedními
+  // hodnotami té řady. Nová veličina nevzniká ani jedna.
+  //
+  // PROČ JE PŘEVOD TADY A NE V kresba.js. kresba.js kreslí jiskru jako
+  // vlastní rodinu (svg.kresba.jiskra) se svou stupnicí, popisky
+  // a prázdnem; rodina q-jiskra-radek je oproti tomu holá cesta v boxu
+  // 120 na 18 a nic dalšího neumí ani mít nemá. Deset řádků převodu je
+  // levnější než třetí druh jiskry v appce.
+  // ============================================================
+
+  /** Cesta jednou čarou přes celou šířku boxu. Řada kratší než dva
+      body žádnou cestu nemá: jeden bod není trend, je to číslo, které
+      už stojí vedle. Rovná řada dostane vodorovnou čáru v polovině
+      výšky, protože nula rozpětí by jinak dělila nulou.
+
+      Okraj 2 body nahoře i dole je půlka tahu: bod na dně by měl
+      polovinu čáry pod plochou a usekl by se. */
+  function cesta(hodnoty, sirka, vyska) {
+    if (!hodnoty || hodnoty.length < 2) return '';
+    var min = Math.min.apply(null, hodnoty);
+    var max = Math.max.apply(null, hodnoty);
+    var okraj = 2;
+    var pas = vyska - okraj * 2;
+    var krok = (sirka - okraj * 2) / (hodnoty.length - 1);
+    return hodnoty.map(function (h, i) {
+      var podil = max === min ? 0.5 : (h - min) / (max - min);
+      var x = okraj + krok * i;
+      var y = okraj + pas - podil * pas;
+      return (i ? 'L' : 'M') + Math.round(x * 10) / 10 + ' ' + Math.round(y * 10) / 10;
+    }).join(' ');
+  }
+
+  /** Jiskra v řádku: cesta plus koncová tečka. Rodina q-jiskra-radek
+      má 120 na 18 bodů a obojí kreslí plnou tuší. Prázdná řada schová
+      celý prvek; jiskra bez dat je nábytek. */
+  function kresliJiskruRadku(el, klic, hodnoty) {
+    var x = q(el, klic);
+    if (!x) return;
+    var d = cesta(hodnoty, 120, 18);
+    x.hidden = !d;
+    if (!d) { x.innerHTML = ''; return; }
+    var konec = d.slice(d.lastIndexOf('L') + 1).trim().split(' ');
+    var kod = '<path d="' + d + '"></path>' +
+      '<circle cx="' + konec[0] + '" cy="' + konec[1] + '" r="2.5"></circle>';
+    if (x.innerHTML !== kod) x.innerHTML = kod;
+  }
+
+  /** Jiskra uvnitř dlaždice KPI: box 120 na 28, jen cesta, bez tečky.
+      Tak ji kreslí i vzorník, sekce 86. */
+  function kresliJiskruKpi(el, klic, hodnoty) {
+    var x = q(el, klic);
+    if (!x) return;
+    var d = cesta(hodnoty, 120, 28);
+    x.hidden = !d;
+    if (!d) { x.innerHTML = ''; return; }
+    var kod = '<path d="' + d + '"></path>';
+    if (x.innerHTML !== kod) x.innerHTML = kod;
+  }
+
+  /** Změna mezi dvěma posledními hodnotami řady, se šipkou a slovem.
+      Barva sama nic nenese: slovo up nebo down stojí vedle vždycky.
+
+      Z NULY SE PROCENTO NEPOČÍTÁ. Když byl minulý měsíc nulový,
+      procentní změna je nekonečno a "up 12 000 %" není odpověď; v tu
+      chvíli se řekne, že srovnání není. Stejně tak se změna nekreslí
+      vůbec, když jsou obě hodnoty stejné: nula procent není zpráva. */
+  function kresliZmenu(el, klic, ted, drive, jmenoObdobi) {
+    var x = q(el, klic);
+    if (!x) return;
+    if (!isFinite(ted) || !isFinite(drive) || !drive || ted === drive) {
+      x.hidden = true;
+      x.textContent = '';
+      x.className = 'zmena';
+      return;
+    }
+    var podil = Math.round((ted - drive) / Math.abs(drive) * 100);
+    if (!podil) { x.hidden = true; x.textContent = ''; return; }
+    var nahoru = podil > 0;
+    x.className = 'zmena ' + (nahoru ? 'nahoru' : 'dolu');
+    x.hidden = false;
+    x.innerHTML = '<i aria-hidden="true">' + (nahoru ? '&uarr;' : '&darr;') + '</i>' +
+      Math.abs(podil) + '% ' + (nahoru ? 'up' : 'down') + ' ' + esc(jmenoObdobi);
+  }
+
+  // ============================================================
   // BLOKY DESKY
   // ============================================================
 
@@ -216,9 +307,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pisCastku(el, 'penize', p.zaplaceno);
     pis(el, 'penizeJm', 'Paid, ' + D.MESICE_1[D.dnes().getMonth()]);
 
-    var r = runway(D.vyhled());
+    // Dvanáct měsíců zaplaceného, od vlastníka (D.rok()). Jiskra i změna
+    // z nich čtou touž řadu, takže nemůžou tvrdit každá něco jiného.
+    // Poslední prvek je tenhle měsíc, předposlední minulý.
+    var mesice = [];
+    try { mesice = D.rok() || []; } catch (e) { mesice = []; }
+    var castky = mesice.map(function (m) { return m.castka || 0; });
+    // Rok samých nul není trend, je to prázdná appka: rovná čára na dně
+    // by tvrdila, že se měřilo a nic nevyšlo.
+    var neco = castky.some(function (c) { return c > 0; });
+    kresliJiskruKpi(el, 'penizeJiskra', neco ? castky : []);
+    kresliZmenu(el, 'penizeZmena',
+      castky[castky.length - 1], castky[castky.length - 2], 'on last month');
+
+    var v = D.vyhled();
+    var r = runway(v);
     pis(el, 'runway', r.n);
     pis(el, 'runwayJm', r.jm);
+    // Jiskra runwaye je SIMULOVANÝ ZŮSTATEK po měsících, tedy táž
+    // řada, kterou kreslí obrazovka Runway. Bez zadaného zůstatku je
+    // v ní null a simulace o penězích nic netvrdí, tak se nekreslí nic.
+    var zustatky = (v && v.maZustatek && v.mesice)
+      ? v.mesice.map(function (m) { return m.zustatek; })
+        .filter(function (x) { return typeof x === 'number'; })
+      : [];
+    kresliJiskruKpi(el, 'runwayJiskra', zustatky);
+    // Změna runwaye je pokles zůstatku za první měsíc výhledu proti
+    // dnešku, tedy jediné srovnání dvou čísel, které v té řadě je.
+    // Runway sám v týdnech se s ničím nesrovnává: minulý týden si
+    // appka nikam nezapisuje.
+    kresliZmenu(el, 'runwayZmena',
+      zustatky.length ? zustatky[0] : NaN,
+      (v && v.maZustatek) ? D.db.nastaveni.zustatek : NaN,
+      'this month');
 
     var z = D.zive().length;
     pis(el, 'prace', D.cislo(z));
@@ -239,6 +360,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam(q(el, 'mrizka'), m.svg(s, p));
     seznam(q(el, 'legenda'), m.legenda(p));
     pis(el, 'rokCelkem', D.cislo(s.celkem || 0));
+
+    // JISKRA POSLEDNÍCH DVANÁCTI TÝDNŮ vedle součtu. Mřížka pod ní je
+    // mapa roku po dnech a odpovídá na otázku KDY; z 53 sloupců se ale
+    // očima nesečte, kam to jde. Řada se skládá z TÝCHŽ denních počtů,
+    // ze kterých se kreslí mřížka, jen po sedmi: druhá pravda o roce
+    // tím vzniknout nemůže. Dvanáct týdnů je čtvrtina roku, tedy
+    // období, za které se práce dá porovnat s tím, co člověk pamatuje.
+    var dny = Array.isArray(s.pocty) ? s.pocty : [];
+    var tydny = [];
+    for (var i = Math.max(0, dny.length - 84); i + 6 < dny.length; i += 7) {
+      var soucet = 0;
+      for (var j = 0; j < 7; j++) soucet += dny[i + j] || 0;
+      tydny.push(soucet);
+    }
+    kresliJiskruRadku(el, 'rokJiskra',
+      tydny.some(function (t) { return t > 0; }) ? tydny : []);
 
     // Mřížka se po vykreslení posune na konec. Poslední týdny jsou ta
     // část roku, kvůli které se člověk dívá, a rok o 53 týdnech měří

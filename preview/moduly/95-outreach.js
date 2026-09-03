@@ -487,14 +487,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Náhled zprávy, jak ji uvidí protějšek (Kokonut UI message-card,
-      rodina q-zprava z preview/kokonut.css).
+  /** Náhled vlákna: obal q-zprava, uvnitř rozhovor q-chat
+      (knihovna.css:3996, vzorník 75).
 
-      PROČ. Návrh nad tím je pracovní plocha se šablonovým odsazením a
-      podpisem; protějšek ale uvidí bublinu s jménem, handlem a časem,
-      a teprve v ní se pozná, jestli je zpráva krátká dost. Náhled čte
-      TÝŽ text, který jde do schránky (textNavrhu), takže se ta dvě
-      znění nemohou rozejít.
+      PROČ BUBLINA A NE ODSTAVEC. Návrh nad tím je pracovní plocha se
+      šablonovým odsazením a podpisem; do vlny 16 pod ním stál týž text
+      podruhé jako odstavec v kartě, takže na obrazovce ležely dva bloky
+      souvislého textu a ani jeden neříkal tvarem, kdo mluví. Bublina
+      vpravo v akcentu to říká bez popisku a je to tentýž jazyk, jaký
+      má fronta odpovědí na 41-automation-replies.
+
+      JEDNA BUBLINA, NE DVĚ. Odpověď protějšku appka nemá odkud vzít,
+      takže se cizí strana nekreslí vůbec; čas u bubliny říká "not sent
+      yet", protože appka nic neodesílá (bod 2 hlavičky souboru).
+
+      Náhled čte TÝŽ text, který jde do schránky (textNavrhu), takže se
+      ta dvě znění nemohou rozejít.
 
       JEN TAM, KDE HANDLE DÁVÁ SMYSL. U formuláře a u telefonu žádná
       bublina není a náhled by sliboval kanál, který se nepoužije; kreslí
@@ -520,8 +528,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<b class="q-zprava-jmeno">' + esc(jmeno) + '</b>' +
       (handle ? '<span class="q-zprava-handle">' + esc(handle) + '</span>' : '') +
       '</header>' +
-      '<div class="q-zprava-telo"><p>' + esc(text) + '</p></div>' +
-      '<time class="q-zprava-cas">now</time>' +
+      '<div class="q-chat" role="list" aria-label="Thread with ' + esc(jmeno) + '">' +
+      '<div class="q-chat-radek moje" role="listitem">' +
+      '<span class="q-chat-bublina">' + esc(text) +
+      '<span class="cas">not sent yet</span></span>' +
+      '</div></div>' +
       '</div></article>';
   }
 

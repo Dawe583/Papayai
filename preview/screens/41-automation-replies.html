@@ -66,6 +66,14 @@
      sama od sebe přes .pod, tak tu nic dalšího není. */
   .s-replies .zpravy { display: flex; flex-direction: column; gap: var(--s1); }
 
+  /* Rozhovor uvnitř karty odpovědi. Odstup od hlavy je týž jako měl
+     .q-zprava-telo, které tu do vlny 16 stálo (kokonut.css:1865,
+     margin-top --s1), takže se karta o bod nezvedla ani neklesla.
+     Bublina si smí vzít celou dráhu karty, jen ne víc: rodina má strop
+     80 procent a v dráze o 270 bodech je to 216, tedy dost na dvě
+     řádky T5. Nic dalšího se rodině nepřebíjí. */
+  .s-replies .q-zprava .q-chat { margin-top: var(--s1); }
+
   /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
      "Opener drafts" se v T6 s verzálkami a prostrkáním nevejde do
      dráhy kachle na telefonu a vejde na stole. Naměřeno v Chromiu nad
@@ -225,32 +233,46 @@
         </div>
       </div>
 
-      <!-- Odpovědi, které čekají na oko, jako q-zprava (Kokonut UI
-           message-card, rodina z preview/kokonut.css). Řádek seznamu
-           uměl jméno a jednu podřádku; odpověď má ale čtyři věci a
-           každá jinou váhu: KDO (jméno a handle), CO (jeho řádek), KDY
-           (den) a CO S TÍM (stav openeru pod rýhou, tedy naše strana
-           rozhovoru). V řádku by se to sesypalo do jedné čárkované věty
-           a nešlo by rozeznat jeho text od našeho stavu.
+      <!-- Odpovědi, které čekají na oko. Karta je q-zprava (Kokonut UI
+           message-card), hlava nese KDO (jméno, handle, odkaz ven),
+           uvnitř leží ROZHOVOR jako q-chat (knihovna.css:3996,
+           vzorník 75).
 
-           JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): odpověď
-           dole není druhá karta, je to odsazení pod vlasovou rýhou.
-           Otevřít je 32 bodů s dotykem 44 přes ::after (vkus H2).
+           PROČ SE Z PATIČKY STAL ROZHOVOR. Do vlny 16 stály obě strany
+           pod sebou jako dva odstavce: nahoře jeho řádek, pod vlasovou
+           rýhou naše "Our opener" a věta o stavu. Kdo mluví, se dalo
+           poznat jedině přečtením popisku, a popisek byl pokaždé týž,
+           takže dvě strany rozhovoru vypadaly jako jeden text o dvou
+           odstavcích. Bublina to říká TVAREM a POLOHOU: náš opener
+           vpravo v akcentu, jeho odpověď vlevo na papíře, a pořadí je
+           pravdivé, protože opener šel ven první.
+
+           FAJFKY JSOU SLOUPEC opener_status, ne ozdoba: draft nemá
+           žádnou (věta "not sent yet"), approved jednu, sent dvě,
+           a plné dvě (.precteno) až tehdy, když od nich něco přišlo,
+           protože teprve odpověď dokazuje, že si to někdo přečetl.
+
+           JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): bublina
+           má vlastní podklad, ale leží uvnitř těla karty, ne v druhé
+           kartě. Otevřít je 32 bodů s dotykem 44 přes ::after (vkus H2).
            Text z cizí databáze jde vždy přes esc(), nikdy jako HTML
            (96-lautomation.js, radekOdpovedi). -->
-      <div class="zpravy mt2" data-p="repSeznam">
+      <!-- data-motion="rada" na obalu: karty přijedou po sobě a krok
+           si motion.js dopočítá z jejich počtu, aby sled nepřerostl
+           strop 0,45 s (preview/motion.js). Fronta odpovědí je jediný
+           seznam téhle obrazovky a přijíždí jako celek, tak ať je poznat,
+           že přibyla, a ne že se překreslila. -->
+      <div class="zpravy mt2" data-p="repSeznam" data-motion="rada">
         <article class="q-zprava q-karta"><div class="q-karta-telo">
           <header class="q-zprava-hlava">
             <span class="q-avatar">C</span>
             <b class="q-zprava-jmeno">Company A</b>
             <span class="q-zprava-handle">@company-a</span>
           </header>
-          <div class="q-zprava-telo"><p>Asked about capacity.</p></div>
-          <time class="q-zprava-cas">Aug 25</time>
-          <footer class="q-zprava-odpoved">
-            <span class="q-avatar">M</span>
-            <div><b>Our opener</b><p>Draft, waiting for approval.</p></div>
-          </footer>
+          <div class="q-chat" role="list" aria-label="Thread with Company A">
+            <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Draft, waiting for approval.<span class="cas">not sent yet</span></span></div>
+            <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">Asked about capacity.<span class="cas">Aug 25</span></span></div>
+          </div>
         </div></article>
         <article class="q-zprava q-karta"><div class="q-karta-telo">
           <header class="q-zprava-hlava">
@@ -258,12 +280,10 @@
             <b class="q-zprava-jmeno">Company B</b>
             <span class="q-zprava-handle">@company-b</span>
           </header>
-          <div class="q-zprava-telo"><p>Replied to message 2.</p></div>
-          <time class="q-zprava-cas">Aug 24</time>
-          <footer class="q-zprava-odpoved">
-            <span class="q-avatar">M</span>
-            <div><b>Our opener</b><p>Approved, waiting to go out.</p></div>
-          </footer>
+          <div class="q-chat" role="list" aria-label="Thread with Company B">
+            <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Sent, waiting for the next move.<span class="cas">sent <i class="fajfky precteno" aria-label="They answered, so it was read">&check;&check;</i></span></span></div>
+            <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">Replied to message 2.<span class="cas">Aug 24</span></span></div>
+          </div>
         </div></article>
       </div>
 

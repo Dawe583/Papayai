@@ -282,6 +282,27 @@
      nic neděje. */
   .s-github .item.dira { border: 1px dashed var(--ink-2); border-radius: 6px; padding: var(--s1) 12px; margin-top: var(--s1); box-shadow: none; }
 
+  /* UZEL STROMU JE BLOK, NE PRUŽNÁ ŘADA. Třída .item na něm zůstává,
+     protože uzel je pořád položka seznamu repozitářů a brána
+     preview/projdi.js podle ní počítá, kolik jich je; etalon jí ale
+     dává display: flex a odsazení 12 nahoru a dolů (etalon.css:2393),
+     a to by v uzlu položilo řádek a jeho podstrom vedle sebe. Uvnitř
+     stromu je uzel blok bez odsazení: rozestupy drží .q-strom-radek
+     svými šesti body, tak jak je má rodina.
+
+     Odsazení vlevo se u nedosažitelného repozitáře ruší taky: .dira
+     kreslí rám kolem CELÉHO uzlu a řádek v něm už svoje odsazení má,
+     takže by se sečetlo dvakrát. */
+  .s-github .q-strom > .item { display: block; padding: 0; }
+  .s-github .q-strom > .item.dira { padding: 0 4px; }
+
+  /* Jméno vlevo, číslo vpravo, i uvnitř stromu. Rodina staví řádek
+     jako pružnou řadu s mezerou 6, takže stačí říct, který kus se
+     smí roztáhnout; jinak by číslo stálo hned za jménem a sloupec
+     čísel by se rozsypal. */
+  .s-github .q-strom-radek .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .s-github .q-strom-radek .side { flex: none; }
+
   /* Odkaz na PR je jediná cesta ven a nese jen to, co prošlo myčkou
      zvenkuOdkaz, tedy https na GitHub. Podtržení je vidět pořád, ne až na
      :hover: na dotykovém displeji žádný hover není a informaci "vede na
@@ -376,7 +397,15 @@
      kontejneru, a .head-line potomek plochy je, takže se ptát může
      přímo. Práh 858 je týž, jakým app.css dráhy zapíná. */
   @container deska (min-width: 858px) {
-    body.app .view > .screen.s-github > .stage > .head-line { grid-column: 1 / -1; }
+    body.app .view > .screen.s-github > .stage > .head-line,
+    /* LIŠTA PŘÍKAZŮ PATŘÍ K HLAVIČCE, tedy nad všechny dráhy, ne do
+       ČELA. Na stole je .stage mřížka a každé přímé dítě plochy je
+       vlastní řada; kdyby si lišta vzala jen dráhu ČELA, spárovala by
+       se s prvním BOKEM, a ten je vysoký (tichá čísla mého roku), takže
+       by pod pětadvacetibodovou lištou zůstala prázdná plocha až do
+       konce té řady. Se všemi drahami stojí lišta na svém řádku sama
+       a boky začínají až pod ní, přesně jako pod hlavičkou. */
+    body.app .view > .screen.s-github > .stage > .q-menu-lista { grid-column: 1 / -1; }
   }
 
   /* Konec plochy si drží vzduch nad lištou sám. */
@@ -460,6 +489,44 @@
         <span class="lbl" data-p="okno">from&nbsp;Jul&nbsp;12, 34&nbsp;days, snapshot&nbsp;Aug&nbsp;14</span>
       </div>
 
+      <!-- LIŠTA PŘÍKAZŮ (q-menu-lista, knihovna.css:4166, vzorník 87,
+           značka data-menu-lista obsluhovaná v soucastky.js nad Radix
+           Menubar 1.2.17: vodorovné šipky, Escape po patrech).
+
+           CO ŘEŠÍ. Obrazovka má tři příkazy a každý ležel jinde: obě
+           fronty jako řádky v BOKU 3, tedy až na konci desky, a
+           aktualizace jako tlačítko uprostřed ČELA. Kdo přišel pro
+           frontu pull requestů, musel se k ní na 402 prorolovat přes
+           celý přístroj. Lišta je dá na jedno místo v hlavě, kde se
+           obrazovka začíná číst, a nezabírá přitom celou šířku, jak by
+           to udělala tři tlačítka vedle sebe.
+
+           PŘEPÍNAČ Commits a Lines TU SCHVÁLNĚ NENÍ. Je to volba
+           veličiny, kterou nese graf hned pod ní, tedy ovladač u svého
+           obsahu, a schovat ho do nabídky by z jednoho ťuknutí udělalo
+           dvě u toho jediného příkazu obrazovky, který se používá při
+           čtení grafu, ne před ním.
+
+           Fronty otevírá týž data-akce="fronta" jako řádky v BOKU,
+           takže druhá pravda o tom, co ťuknutí dělá, nevzniká. -->
+      <div class="q-menu-lista mt2" data-menu-lista data-putovni="vodorovne"
+           data-putovni-prvek=".q-menu-polozka > button" role="menubar"
+           aria-label="GitHub commands">
+        <span class="q-menu-polozka">
+          <button type="button" aria-haspopup="menu" aria-expanded="false">Queues</button>
+          <span class="q-menu-plocha" role="menu" data-putovni="svisle" aria-label="Queues" hidden>
+            <button type="button" role="menuitem" data-akce="fronta" data-id="pr">Pull requests</button>
+            <button type="button" role="menuitem" data-akce="fronta" data-id="issues">Issues</button>
+          </span>
+        </span>
+        <span class="q-menu-polozka">
+          <button type="button" aria-haspopup="menu" aria-expanded="false">Data</button>
+          <span class="q-menu-plocha" role="menu" data-putovni="svisle" aria-label="Data" hidden>
+            <button type="button" role="menuitem" data-go="pripojeni">Update from GitHub</button>
+          </span>
+        </span>
+      </div>
+
       <!-- ============================================================
            ČELO, MŮJ ROK
            Vlastní snímek z GitHubu, stažený přes Připojení v Settings
@@ -478,6 +545,15 @@
         <div class="hstack">
           <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
           <span class="lbl" data-p="rokJednotka" aria-hidden="true">contributions this year</span>
+          <!-- JISKRA POSLEDNÍCH DVANÁCTI TÝDNŮ (q-jiskra-radek,
+               knihovna.css:4286, vzorník 97). Mřížka pod ní je mapa
+               roku po dnech, tedy odpověď na otázku KDY; z 53 sloupců
+               se ale okem nesečte, kam to jde, a mřížka je navíc
+               odrolovaná na konec, takže začátek roku není vidět.
+               Jiskra je táž řada denních počtů, jen posčítaná po sedmi:
+               druhá pravda o roce tím vzniknout nemůže. Kreslí ji
+               72-github.js, prázdná se schová celá. -->
+          <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
         </div>
 
         <!-- Mřížka. Sloupec je týden, řádek den v týdnu, neděle nahoře,
@@ -673,7 +749,15 @@
           <div class="mt1" data-p="lide">
             <div class="clovek">
               <div class="radek">
-                <span class="txt">David</span>
+                <!-- JMÉNO JE SPOUŠŤ VIZITKY (q-vizitka, etalon.css:7158,
+                     značka data-karta, chování soucastky.js nad Radix
+                     HoverCard 1.1.23). Matice pod jménem říká KDY se
+                     pracovalo, číslo vedle KOLIK; objem v řádcích a
+                     nejsilnější týden z ní přečíst nejdou, protože
+                     řady jsou nízké a druhá veličina je pod
+                     přepínačem. Vizitka je vrátí bez místa navíc
+                     v seznamu. Vzory leží pod maticí. -->
+                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-0">David</button></span>
                 <span class="side txt tab">57</span>
               </div>
               <div class="spark" aria-hidden="true">
@@ -686,7 +770,7 @@
             </div>
             <div class="clovek">
               <div class="radek">
-                <span class="txt">Max</span>
+                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-1">Max</button></span>
                 <span class="side txt tab">48</span>
               </div>
               <div class="spark" aria-hidden="true">
@@ -702,10 +786,25 @@
                  sebou, tedy osmnáct bodů prázdna na řádek. -->
             <div class="clovek">
               <div class="radek">
-                <span class="txt">mkralova</span>
+                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-2">mkralova</button></span>
                 <span class="side txt tab">0</span>
               </div>
             </div>
+          </div>
+          <!-- Vzory vizitek. Nejsou vidět: živou kopii nad stránku staví
+               soucastky.js, až když někdo najede nebo zaostří. V appce
+               je přepíše 72-github.js z týchž lide[].tydny, ze kterých
+               kreslí matici nad nimi. -->
+          <div class="q-vizitka" id="gh-vizitka-0" hidden>
+            <span class="q-osoba">
+              <span class="telo"><span class="jmeno">David</span><span class="popis">GitHub account, file window</span></span>
+            </span>
+            <div class="telo"><div class="list tight">
+              <div class="row"><span class="k">Commits</span><span class="v tab">57</span></div>
+              <div class="row"><span class="k">Lines added</span><span class="v tab">2 100</span></div>
+              <div class="row"><span class="k">Lines removed</span><span class="v tab">640</span></div>
+            </div></div>
+            <div class="pata">Busiest week Jul 19, 20 commits</div>
           </div>
         </div>
 
@@ -845,20 +944,64 @@
             <span class="lbl">By repository</span>
             <span class="lbl">commits</span>
           </div>
-          <div class="list tight mt1" data-p="repa">
-            <div class="item">
-              <div><span class="txt">acme/web</span></div>
-              <span class="side txt tab">62</span>
-            </div>
-            <div class="item">
-              <div><span class="txt">acme/api</span></div>
-              <span class="side txt tab">43</span>
-            </div>
-            <div class="item dira">
-              <div><span class="txt">acme/mobil</span></div>
-              <span class="side txt">unreachable</span>
-            </div>
-          </div>
+          <!-- SEZNAM REPOZITÁŘŮ JE OD VLNY 16 STROM (q-strom,
+               knihovna.css:4443, vzorník 109, značka data-strom
+               obsluhovaná v soucastky.js nad rolí treeitem s putovním
+               tabindexem).
+
+               CO CHYBĚLO. 21. srpna z řádku repozitáře odešel podřádek
+               "3 100 řádků přidáno, 940 ubráno, 2 lidé", protože čtyři
+               čísla a datum v dráze o 270 bodech se lámaly do čtyř
+               řádek. Bylo to správné rozhodnutí o ŘÁDKU a špatné
+               o DATECH: ta čísla od té doby nejsou v appce vidět nikde
+               po repozitářích, jenom sečtená za celý snímek ve čtyřech
+               tichých číslech nad seznamem. Strom je vrací, aniž by
+               řádek přestal být jméno vlevo a jedno číslo vpravo:
+               zavřený uzel vypadá přesně jako dosavadní řádek.
+
+               TŘI VÝZNAMY NULY (tym/README.md) drží dál. Nedosažitelný
+               repozitář nemá co rozbalovat, tak nemá ani šipku, nese
+               čárkovaný rám a místo čísla slovo; bezStatistiky se od ok
+               v uzavřeném řádku neliší, uvnitř mu chybí řádky.
+
+               TŘÍDA .item ZŮSTÁVÁ NA UZLU, ne na jeho řádku. Uzel je
+               položka seznamu repozitářů, ať je zavřený nebo otevřený,
+               a brána preview/projdi.js podle ní počítá, kolik jich
+               je; pravidlo ve <style> výš z ní bere flex a odsazení,
+               protože uvnitř stromu je uzel blok se dvěma dětmi. -->
+          <ul class="q-strom mt1" data-strom role="tree" data-p="repa"
+              aria-label="Repositories in the snapshot">
+            <li class="item" role="treeitem" aria-expanded="false" aria-selected="false" tabindex="0">
+              <span class="q-strom-radek">
+                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>
+                <span class="txt">acme/web</span>
+                <span class="side txt tab">62</span>
+              </span>
+              <ul role="group" hidden>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Lines added</span><span class="side txt tab">3 100</span></span></li>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Lines removed</span><span class="side txt tab">940</span></span></li>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Merged</span><span class="side txt tab">2</span></span></li>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Open</span><span class="side txt tab">1</span></span></li>
+              </ul>
+            </li>
+            <li class="item" role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
+              <span class="q-strom-radek">
+                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>
+                <span class="txt">acme/api</span>
+                <span class="side txt tab">43</span>
+              </span>
+              <ul role="group" hidden>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Lines added</span><span class="side txt tab">1 200</span></span></li>
+                <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span class="txt">Reviews</span><span class="side txt tab">6</span></span></li>
+              </ul>
+            </li>
+            <li class="item dira" role="treeitem" aria-selected="false" tabindex="-1">
+              <span class="q-strom-radek">
+                <span class="txt">acme/mobil</span>
+                <span class="side txt">unreachable</span>
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
 

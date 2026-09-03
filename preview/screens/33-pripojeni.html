@@ -225,12 +225,31 @@
         <div data-p="odpojeno">
 
           <div class="title mt3" data-p="pozdrav">Sign in, David</div>
-          <!-- Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
+          <!-- SLIB O TOKENU JE OD VLNY 16 VYVOLÁVKA (q-callout,
+               knihovna.css:3972, vzorník 72), ne odstavec tiché tuše.
+
+               PROČ. Je to jediná věta na obrazovce, kvůli které se
+               někdo odhodlá token vůbec vložit, a stála v --ink-3, tedy
+               v tuši pro vedlejší poznámky, hned pod hlášením o stavu
+               v barvě varování. Kdo obrazovku otevřel, viděl nejdřív
+               oranžové "Not connected" a slib přehlédl. Vyvolávka má
+               levý proužek 3 body a vlastní plochu, takže se čte jako
+               sdělení, ne jako popiska pod nadpisem.
+
+               NENÍ TO q-alert, A JE TO ROZDÍL. Hlášení má čtyři
+               závažnosti a slib bezpečí není ani úspěch, ani varování;
+               v neutrálním sdělení působí hlášení jako porucha.
+               Hlášení o stavu spojení nad tím zůstává, kde bylo,
+               a zůstává hlášením: to opravdu má závažnost.
+
+               Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
                "nikam se neodesílá" nahoře a "odesílá se jedině token,
                a jedině GitHubu" o kus níž říkaly jedno dvakrát, každá
                jinými slovy, a stály dohromady sedm řádků. -->
-          <div class="txt dim mt2">The token stays in this device and goes only to
-            GitHub. The app asks it for your numbers and writes nothing.</div>
+          <div class="q-callout mt2" role="note">
+            <span class="znak" aria-hidden="true">i</span>
+            <span class="telo"><span class="q-alert-titulek">The token never leaves for us</span>It stays in this device and goes only to GitHub. The app asks it for your numbers and writes nothing.</span>
+          </div>
 
           <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
                token není, svítí první, po připojení druhý a po prvním

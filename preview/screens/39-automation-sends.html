@@ -166,6 +166,35 @@
       <div class="mt2" data-p="sendBudik"></div>
       <div class="pod mt1" data-p="sendBudikPod" hidden></div>
 
+      <!-- ČTRNÁCT DNÍ V KOSTIČKÁCH (bklit bar-squares.tsx,
+           @bklitui/ui 0.0.0; kreslí K2.kostky z preview/kresby.js).
+
+           PROČ TADY A NE NA PIPELINE. Kostičky mají pevnou rozteč 14
+           bodů a barvu ze zelené stupnice mřížky příspěvků, tedy z jazyka
+           "kolikrát se něco stalo za den". Čtyři fáze obchodu by v nich
+           byly 53 bodů v dráze široké 370 a zelená by v obchodním
+           trychtýři neznamenala nic; čtrnáct dnů odesílání je přesně ta
+           otázka, na kterou kostičky odpovídají, a vyjdou na 193 bodů,
+           takže se vejdou i na 402.
+
+           BUDÍK NAD TÍM JE DNEŠEK, tohle jsou dva týdny. Budík říká, jak
+           blízko ke stropu je dnešní den; kostičky říkají, jestli se
+           posílá pořád, nebo v nárazech, a to se z jednoho čísla poznat
+           nedá. Studna, protože kresba je okno do desky, ne deska
+           (smlouva vlny, oddíl 3).
+
+           ZNAČKU data-kresba TU SCHVÁLNĚ NENÍ. Data jsou živá z jejich
+           databáze, ne v atributu, a navesit() z kresby.js by prvek se
+           značkou a bez data-data překreslil do prázdna dřív, než modul
+           odpoví; tutéž vadu a tutéž závoru (data-kresba-hotovo) má
+           prstenec lidí na 32-github. Kreslí to 96-lautomation.js
+           a prázdný stav (za čtrnáct dní nic) schová hostitele celého.
+
+           data-motion="graf" dokreslí kresbu, jak se k ní roluje;
+           krytí začíná na 0,35, takže kresba, ke které se nedoroluje,
+           zůstane čitelná (preview/motion.js). -->
+      <div class="sk-studna mt2" data-p="sendTyden" data-motion="graf" hidden></div>
+
       <!-- Načítání: kostra místo řádků. -->
       <div data-p="nacti" hidden>
         <div class="mt3"></div>

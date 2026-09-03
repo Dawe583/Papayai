@@ -501,6 +501,13 @@
      navíc v etalonu. */
   .s-radar .nalezy-bok > .q-alert { margin-bottom: var(--s2); }
 
+  /* Řada filtrů nad seznamem nálezů. Odstup dolů je s2, tedy týž, jaký
+     má nad seznamem hlášení o stáří: dva různé odstupy pod dvěma bloky,
+     které stojí na témže místě, by seznam při schování hlášení posunuly.
+     Zalomení do druhé řádky si rodina řeší sama (knihovna.css:4126,
+     flex-wrap wrap); na 402 se tři štítky vejdou na jednu. */
+  .s-radar .nalezy-bok > [data-p="filtryBlok"] { margin-bottom: var(--s2); }
+
   /* ===== DÍRA POD HRDINOU: SEZNAM SI BERE DVĚ ŘADY =====
      Nejhorší číslo celé appky, naměřené branou preview/kompozice.js,
      pravidlo 10: na 1440 zbývalo pod hrdinou 371,5 bodu prázdna proti
@@ -724,6 +731,31 @@
           <span class="telo" data-p="stareText">Hunter has not run since August 23. These findings may be closed.</span>
         </div>
 
+        <!-- FILTR NÁLEZŮ JAKO ŘADA ŠTÍTKŮ (q-filtry, knihovna.css:4105,
+             vzorník 83). Volby skládá 90-radar.js z toho, co venku
+             doopravdy leží, tady stojí návrhová pravda pro galerii.
+
+             PROČ TO NENÍ DRUHÝ SEGMENTOVÝ VOLIČ. Segmenty nad tím
+             přepínají, na CO se dívám (Zvenku, Termíny), tedy celou
+             obrazovku; tohle zužuje jeden seznam a zruší se jedním
+             ťuknutím do zapnutého štítku. Dva stejné ovladače nad sebou
+             s různým dosahem by byly hádanka, štítek se od segmentu
+             pozná tvarem.
+
+             PŘÍSTROJ SE NEFILTRUJE. Ciferník je mapa toho, co venku
+             leží, a mapa s vypnutými kusy je lež o obzoru. Zužuje se
+             jen seznam pod ním a věta pod řadou to říká nahlas. -->
+        <div data-p="filtryBlok" hidden>
+          <div class="q-filtry" data-p="rdFiltry" data-prepinac="jeden"
+               data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik"
+               aria-label="Filter findings">
+            <button class="q-chip klik akcent" type="button" data-akce="rdFiltr" data-id="" aria-pressed="true"><i class="tecka"></i>All 2</button>
+            <button class="q-chip klik" type="button" data-akce="rdFiltr" data-id="nove" aria-pressed="false">Undecided 1</button>
+            <button class="q-chip klik" type="button" data-akce="rdFiltr" data-id="prijate" aria-pressed="false">Accepted 1</button>
+          </div>
+          <div class="pod mt1" data-p="rdFiltrStav" role="status">Showing all 2 findings. The dial keeps every one of them.</div>
+        </div>
+
         <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
              co přístroj vedle něj, tedy od středu ven. -->
         <div data-p="nalezy">
@@ -894,6 +926,82 @@ __|</pre>
         <span class="lbl">Findings by value and deadline</span>
         <div class="mt1" data-p="rdRozptyl"></div>
         <div class="pod mt1">Days to the deadline across, money up.</div>
+      </div>
+
+      <!-- ============================================================
+           BOK: POPTÁVKA, KTERÁ PŘIŠLA SAMA (mezera M20)
+           ============================================================
+           CO CHYBĚLO. Pipeline appky začíná zakázkou ve fázi inquiry,
+           tedy věcí, která už má číslo. Do appky se proto dostane jenom
+           to, co Lovec našel venku, nebo to, co už je zakázka; poptávka,
+           která přišla telefonem, přes doporučení nebo z formuláře na
+           webu, neměla kam spadnout a žila v hlavě, dokud z ní nebyla
+           nabídka.
+
+           PROČ NA RADARU A NE V PIPELINE. Radar je v appce jediné
+           místo, které mluví o příležitostech ZVENKU, tedy o věcech,
+           které ještě nejsou práce. Pipeline je o zakázkách a nová
+           položka v ní by musela dostat číslo zakázky, tedy přesně tu
+           věc, kterou poptávka ještě nemá. Ruční zápis tím stojí vedle
+           nálezů Lovce, jsou to dvě cesty k témuž: něco se venku
+           objevilo a někdo se na to má ozvat.
+
+           KAM TO SPADNE. Do téhož místa jako přijatý nález, tedy přes
+           D.prijmiNalez(): karta klienta se stavem lead, aby bylo kam
+           psát, a slib s termínem, aby to nezapadlo. Jeden zápis, jedno
+           překreslení, a seznam pod formulářem je pak čtení téže fronty.
+
+           ZNÁMÁ VADA, KTEROU NEOPRAVUJE TAHLE DRÁHA: prijmiNalez()
+           zapisuje kartě natvrdo odkud a zdroj "radar", takže se ručně
+           zapsaná poptávka tváří jako nález Lovce a Outreach ji vede
+           jako studený kontakt. Je to konzervativní směr (studenému se
+           nesmí psát e-mailem, 480/2004 Sb.), ne bezpečnostní díra, ale
+           je to nepravda o původu. Oprava je pole zdroj v parametru
+           prijmiNalez(), a to je datová vrstva, tedy cizí soubor.
+
+           TŘI OTÁZKY, NA KTERÉ SE PTÁ, jsou přesně ty tři z M20: odkud
+           přišla, co chce, kdy se ozvat. Čtvrtá je kdo, protože bez ní
+           by karta klienta neměla jméno. -->
+      <div class="deska-bok mt2" data-p="bokPoptavka">
+        <span class="lbl">Inquiry that came to you</span>
+        <!-- Zvýrazněný odstavec (q-callout, knihovna.css:3928, vzorník
+             72) místo hlášení: není to chyba ani varování, je to věta
+             o tom, co se ťuknutím stane. q-alert má čtyři závažnosti
+             a v neutrálním sdělení působí jako porucha. -->
+        <div class="q-callout mt1" role="note">
+          <span class="znak" aria-hidden="true">i</span>
+          <span class="telo"><span class="q-alert-titulek">Before it is a job</span>It becomes a client card marked lead and a promise to reply.</span>
+        </div>
+
+        <div class="q-pole plove mt2">
+          <input class="q-pole-vstup" id="rd-popt-kdo" data-p="poptKdo" placeholder=" " autocomplete="off">
+          <label class="q-pole-popisek" for="rd-popt-kdo">Who asked</label>
+        </div>
+        <div class="q-pole plove mt2">
+          <input class="q-pole-vstup" id="rd-popt-co" data-p="poptCo" placeholder=" " autocomplete="off">
+          <label class="q-pole-popisek" for="rd-popt-co">What they want</label>
+        </div>
+        <div class="q-pole plove mt2">
+          <input class="q-pole-vstup" id="rd-popt-odkud" data-p="poptOdkud" placeholder=" " autocomplete="off">
+          <label class="q-pole-popisek" for="rd-popt-odkud">Where it came from</label>
+        </div>
+        <div class="q-pole plove mt2">
+          <input class="q-pole-vstup" type="date" id="rd-popt-kdy" data-p="poptKdy" placeholder=" ">
+          <label class="q-pole-popisek" for="rd-popt-kdy">Reply by</label>
+        </div>
+        <!-- Chyba stojí VEDLE polí, větou a v činném rodě, nikdy
+             alert(). Prázdná a skrytá i ve statickém opisu. -->
+        <div class="q-pole-napoveda" data-p="poptChyba" role="alert" hidden></div>
+        <div class="center mt2">
+          <button class="q-btn plny akcent" type="button" data-akce="poptUloz">Log the inquiry</button>
+        </div>
+
+        <span class="lbl mt3">Leads waiting</span>
+        <div class="list tight mt1" data-p="poptSeznam">
+          <div class="row"><span class="k">Client A</span><span class="v muted">reply by Aug 28</span></div>
+        </div>
+        <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
+        <div class="pod mt1" data-p="poptPrazdno" hidden>No inquiry waiting. Write the next call down here and it will not get lost.</div>
       </div>
 
       <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž

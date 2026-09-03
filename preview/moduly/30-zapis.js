@@ -806,10 +806,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function polozkaZapisu(w, sPodobiznou) {
     var kdo = sPodobiznou && iniciala(w.kdo);
     // data-popis-prava kreslí vrstvu pod řádkem při přejezdu prstem
-    // (pohyb.css, .prejizdi::after). Doleva se nepřejíždí, viz
-    // O.hromadka.sestav.
-    return '<button class="q-polozka klik" type="button" data-akce="zarad" data-id="' +
-      esc(w.id) + '" data-popis-prava="File">' +
+    // (pohyb.css, .prejizdi::after). Doleva už se od vlny 16 přejíždí
+    // taky, ale jinak: odkrývají se akce, viz obal q-svih níž.
+    var radek = '<button class="q-polozka klik q-svih-obsah" type="button"' +
+      ' data-akce="zarad" data-id="' + esc(w.id) + '" data-popis-prava="File">' +
       (kdo ? '<span class="q-avatar mala" aria-hidden="true" title="' +
         esc(D.jmenoCloveka(w.kdo)) + '">' + esc(kdo) + '</span>' : '') +
       '<span class="telo"><span>' + esc(w.text) + '</span>' +
@@ -818,6 +818,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="akce"><span class="q-chip mala"><i class="tecka"></i>' +
       esc(druh(w.zdroj)) + '</span></span>' +
       '</button>';
+
+    /* PŘEJEZD DOLEVA ODKRYJE DVA ÚKONY (q-svih, knihovna.css:4326,
+       vzorník 101, značka data-svih obsluhovaná v soucastky.js).
+
+       PROČ VEDLE PŘEJEZDU DOPRAVA, KTERÝ TU UŽ JE. Doprava se zápis
+       ZAŘADÍ podle návrhu, tedy potvrdí se odhad; je to zkratka, která
+       nemá co ukázat, protože se hned provede. Doleva se naopak nic
+       nestane, jen se ukáže, co se stát může, a je to jediná cesta ke
+       druhému úkonu (uklidit zápis z Inboxu bez zakázky), který se do
+       téhle vlny dal udělat jedině přes Confirm all, tedy nad celou
+       hromádkou naráz.
+
+       KAŽDÝ ÚKON JE I TLAČÍTKO, takže klávesnice gesto nepotřebuje:
+       šipka vlevo řádek otevře, vpravo zavře (soucastky.js). Na stole
+       je to jediná cesta k oběma úkonům, protože tam prst není.
+
+       File JE ZAKÁZANÝ BEZ NÁVRHU. Bez odhadu není co potvrdit
+       a tlačítko, které nic neudělá, je horší než tlačítko, které tam
+       není; aria-disabled řekne odečítači totéž, co barva očím.
+
+       Clear NENÍ MAZÁNÍ. Zápis se označí za vyřízený a nikam se
+       neváže, tedy přesně do toho stavu, do kterého ho dnes dá
+       Confirm all u zápisu bez návrhu (D.zaradVse, hlavička 30-zapis
+       .js). Text ani nic jiného se neztrácí a Undo v oznámení ho vrátí
+       přesně tam, kde byl. */
+    return '<div class="q-svih" data-svih>' +
+      '<span class="q-svih-akce">' +
+      '<button class="uspech" type="button" data-akce="svihZarad" data-id="' + esc(w.id) + '"' +
+      (w.navrh ? '' : ' aria-disabled="true"') + '>File</button>' +
+      '<button class="pozor" type="button" data-akce="svihUklid" data-id="' + esc(w.id) + '">Clear</button>' +
+      '</span>' + radek + '</div>';
   }
 
   // Filtr Já a Všichni. Od 20. srpna jsou to záložky z knihovny
@@ -1080,6 +1111,49 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     rekni('Back in Inbox');
   }
 
+  /** Úkony odkryté přejezdem doleva (q-svih).
+
+      File potvrdí odhad, tedy dělá přesně to, co přejezd doprava a co
+      první volba v nabídce po ťuknutí. Bez odhadu není co potvrdit
+      a tlačítko je zakázané, tak se sem ani nedostane; kdyby přece,
+      řekne to větou a zápis zůstane ležet.
+
+      Clear vezme zápis z Inboxu a nikam ho neváže. NENÍ TO MAZÁNÍ:
+      text zůstává v datech celý a je to tentýž stav, do kterého zápis
+      bez odhadu dá Confirm all (D.zaradVse, "zařadí se bez zakázky").
+      Vrací ho Undo v oznámení, které se tím odkryje, takže se za gesto
+      neschovává nic nevratného. */
+  function svihZarad(id) {
+    var w = zapisPodle(id);
+    if (!w) return;
+    if (!w.navrh) { rekni('No guess to confirm, tap to pick'); return; }
+    var z = D.zakazka(w.navrh);
+    Z.cvak('cedule');
+    D.zarad(w.id, w.navrh);
+    rekni('Filed to ' + (z ? stitek(z) : 'the guess'));
+  }
+
+  function svihUklid(el, id) {
+    var w = zapisPodle(id);
+    if (!w) return;
+    // Stav před úkonem se schová dřív, než se zapíše: Undo vrací
+    // přesně to, co bylo, ne to, co si modul pamatuje ze zobrazení.
+    var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno }];
+    Z.cvak('kov');
+    D.zmen(function (d) {
+      d.zapisy.forEach(function (x) {
+        if (x.id !== w.id) return;
+        x.zarazeno = true;
+        x.vazba = null;
+      });
+    });
+    vratit = stav;
+    // Oznámení mluví za sebe, hláška rámu (rekni) se nevolá: obojí je
+    // živá oblast a odečítač by tutéž větu přečetl dvakrát. Týž důvod
+    // jako u Confirm all níž.
+    oznam(el, 'Cleared from Inbox, no job');
+  }
+
   function potvrdVse(el) {
     // Jen to, co je pod filtrem vidět. Zařadit jedním ťuknutím i cizí
     // zápisy, které nejsou na obrazovce, by znamenalo rozhodnout za
@@ -1318,6 +1392,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'zarad') { zarad(b); return; }
+        if (akce === 'svihZarad') { svihZarad(b.dataset.id); return; }
+        if (akce === 'svihUklid') { svihUklid(el, b.dataset.id); return; }
         if (akce === 'prirad') { zeptejSeNaMajitele(b.dataset.id); return; }
         if (akce === 'kdo') {
           D.nastavFiltr('hromadka', b.dataset.kdo);

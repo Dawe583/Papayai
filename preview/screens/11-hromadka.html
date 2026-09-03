@@ -64,6 +64,21 @@
      otevřený zápis, se kterým se sem chodí z hledání, a potvrzení
      hromadného zařazení. -->
 <style>
+  /* VLASOVÁ RÝHA MEZI ŘÁDKY, ZNOVU. Knihovna ji kreslí pravidlem
+     .q-polozka + .q-polozka (knihovna.css:1334), tedy sousedstvím
+     dvou položek. Od vlny 16 leží každý řádek Inboxu uvnitř vlastního
+     obalu q-svih, takže položky sousedy nejsou a celý seznam zůstal
+     bez dělicích linek. Tohle je táž linka a týž token, jen o patro
+     výš: dělí se obaly, ne položky. Na první obal se nesází, aby
+     seznam nezačínal čárou pod záložkami.
+
+     Nekreslí se jako spodní okraj položky, ale jako horní okraj
+     druhého a dalšího obalu, přesně jako v knihovně: se spodním
+     okrajem by poslední řádek nesl linku do prázdna. */
+  .s-hromadka .q-seznam > .q-svih + .q-svih > .q-svih-obsah {
+    border-top: var(--w-s) solid var(--rule-d);
+  }
+
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
      min-width: 0 už z knihovny, tady se doplňuje jen zalomení slova,
@@ -236,30 +251,71 @@
            seznamem, ne nad dvěma. Směr proto přehazuje 30-zapis.js
            v kresliFiltr podle toho, kterým směrem se přepnulo. -->
       <div class="q-seznam q-tabs-panel mt3" data-p="seznam">
-        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w1">
-          <span class="q-avatar mala">D</span>
-          <span class="telo">
-            <span>Lead scoring in the pipeline</span>
-            <span class="druhy">looks like 001 Client A, 2 h ago</span>
+        <!-- PŘEJEZD DOLEVA ODKRYJE DVA ÚKONY (q-svih, knihovna.css:4326,
+             vzorník 101, značka data-svih obsluhovaná v soucastky.js).
+
+             PROČ VEDLE PŘEJEZDU DOPRAVA, KTERÝ TU UŽ JE. Doprava se
+             zápis rovnou ZAŘADÍ podle odhadu, tedy nemá co ukazovat.
+             Doleva se naopak nic nestane, jen se ukáže, co se stát
+             může, a je to jediná cesta ke druhému úkonu: uklidit zápis
+             z Inboxu bez zakázky se do téhle vlny dalo jedině přes
+             Confirm all, tedy nad celou hromádkou naráz.
+
+             DVĚ OBSLUHY SE NEPEROU, každá má svůj směr. P.prejezd
+             (pohyb.js) odmítne směr, pro který nemá funkci, a leva se
+             mu nepředává; svih() ze soucastky.js naopak drží posun
+             v rozsahu -128 az 0. Každý směr má tím právě jednoho
+             pisatele inline transformu.
+
+             KAŽDÝ ÚKON JE I TLAČÍTKO, takže klávesnice gesto
+             nepotřebuje: šipka vlevo řádek otevře, vpravo zavře.
+             Na stole je to jediná cesta k oběma úkonům.
+
+             AKCE STOJÍ PŘED OBSAHEM, jak to má rodina: leží POD
+             řádkem a obsah přes ně jezdí. Obrácené pořadí by položilo
+             řádek pod ně a přejezd by odkryl prázdno. -->
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="svihZarad" data-id="w1">File</button>
+            <button class="pozor" type="button" data-akce="svihUklid" data-id="w1">Clear</button>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>voice</span></span>
-        </button>
-        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w2">
-          <span class="q-avatar mala">D</span>
-          <span class="telo">
-            <span>Get back to them on Friday</span>
-            <span class="druhy">looks like 005 Client E, 4 h ago</span>
+          <button class="q-polozka klik q-svih-obsah" type="button" data-akce="zarad" data-id="w1" data-popis-prava="File">
+            <span class="q-avatar mala">D</span>
+            <span class="telo">
+              <span>Lead scoring in the pipeline</span>
+              <span class="druhy">looks like 001 Client A, 2 h ago</span>
+            </span>
+            <span class="akce"><span class="q-chip mala"><i class="tecka"></i>voice</span></span>
+          </button>
+        </div>
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="svihZarad" data-id="w2">File</button>
+            <button class="pozor" type="button" data-akce="svihUklid" data-id="w2">Clear</button>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>typed</span></span>
-        </button>
-        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w3">
-          <span class="q-avatar mala">D</span>
-          <span class="telo">
-            <span>Photos from the site</span>
-            <span class="druhy">looks like 003 Client C, yesterday</span>
+          <button class="q-polozka klik q-svih-obsah" type="button" data-akce="zarad" data-id="w2" data-popis-prava="File">
+            <span class="q-avatar mala">D</span>
+            <span class="telo">
+              <span>Get back to them on Friday</span>
+              <span class="druhy">looks like 005 Client E, 4 h ago</span>
+            </span>
+            <span class="akce"><span class="q-chip mala"><i class="tecka"></i>typed</span></span>
+          </button>
+        </div>
+        <div class="q-svih" data-svih>
+          <span class="q-svih-akce">
+            <button class="uspech" type="button" data-akce="svihZarad" data-id="w3" aria-disabled="true">File</button>
+            <button class="pozor" type="button" data-akce="svihUklid" data-id="w3">Clear</button>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>shared</span></span>
-        </button>
+          <button class="q-polozka klik q-svih-obsah" type="button" data-akce="zarad" data-id="w3" data-popis-prava="File">
+            <span class="q-avatar mala">D</span>
+            <span class="telo">
+              <span>Photos from the site</span>
+              <span class="druhy">no guess yet, yesterday</span>
+            </span>
+            <span class="akce"><span class="q-chip mala"><i class="tecka"></i>shared</span></span>
+          </button>
+        </div>
       </div>
 
       <!-- Potvrzení hromadného zařazení. Přijíždí zdola, protože zdola je

@@ -212,7 +212,71 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return celkem ? Math.round(s.kolik / celkem * 100) : 0;
   }
 
-  function karta(s, r) {
+  /** Klíč vizitky. Musí být platný v selektoru a jedinečný přes celou
+      stránku (soucastky.js hledá vzor přes document.querySelector), a id
+      člověka je z nastavení, tedy cizí text: projde proto přes číslo
+      pořadí, ne přes id samotné. Nepřiřazeno má vlastní klíč, protože
+      vizitku má taky. */
+  function klicVizitky(i) { return 'board-vizitka-' + i; }
+
+  /** VIZITKA POD JMÉNEM (q-vizitka, etalon.css:7158, značka data-karta,
+      chování soucastky.js nad Radix HoverCard 1.1.23).
+
+      PROČ. Karta v ČELE nese jméno, počet prací a vytížení; rozpad té
+      práce po stavech ale stojí o dráhu vedle v BOKU a je tam za celý
+      tým naráz, takže na otázku "co má David rozdělané" se odpovídalo
+      procházením jeho sloupce očima. Vizitka ji zodpoví bez otevírání
+      čehokoli a bez místa navíc v seznamu.
+
+      NIC NOVÉHO SE V NÍ NEPOČÍTÁ. Tři čísla jsou délky týchž tří polí,
+      podle kterých rozdelovnik() řádky rozdělil (hoří, dělá se, čeká),
+      a commity jsou řádek z tym.json, tedy táž hodnota, jakou o dráhu
+      vedle vypisuje spolecne(). Účet bez commitů řádek nedostane:
+      nula z chybějícího souboru a nula z klidného týdne jsou dvě různé
+      věci a vizitka o tom nic neví.
+
+      VZORY LEŽÍ MIMO KARTY. soucastky.js si obsah klonuje nad stránku;
+      kdyby vzor stál uvnitř sloupce, tahalo by se s ním i vytížení
+      sloupce a klon by se v Surface kreslil na plátu v plátu. */
+  function vizitka(s, r, i) {
+    var t = tymZvenku();
+    var ucet = null;
+    if (t && s.id) {
+      t.lide.forEach(function (c) {
+        var clo = D.clovekPodleGh(c.gh);
+        if (clo && clo.id === s.id) ucet = c;
+      });
+    }
+    var radky = [
+      ['Urgent', s.hori.length],
+      ['In progress', s.dela.length],
+      ['Waiting', s.ceka.length]
+    ].filter(function (x) { return x[1] > 0; });
+    return '<div class="q-vizitka" id="' + klicVizitky(i) + '" hidden>' +
+      '<span class="q-osoba">' +
+      '<span class="q-avatar mala">' + iniciala(s) + '</span>' +
+      '<span class="telo"><span class="jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
+      '<span class="popis">' + vytizeni(s, r.kolik) + ' % of the work on the board</span>' +
+      '</span></span>' +
+      // Řádky jdou do .list.tight uvnitř .telo, ne přímo do něj: .telo
+      // je v rodině odstavec (knihovna.css:2750) a dvojice popisek plus
+      // číslo je seznam, ne věta.
+      '<div class="telo"><div class="list tight">' +
+      (radky.length
+        ? radky.map(function (x) {
+            return '<div class="row"><span class="k">' + x[0] + '</span>' +
+              '<span class="v tab">' + D.cislo(x[1]) + '</span></div>';
+          }).join('')
+        : '<div class="row"><span class="k muted">Nothing on this card</span>' +
+          '<span class="v"></span></div>') +
+      '</div></div>' +
+      '<div class="pata">' +
+      (ucet ? esc(D.kusy(ucet.commitu || 0, 'commit')) + ' in the shared file'
+            : 'No GitHub account matched') +
+      '</div></div>';
+  }
+
+  function karta(s, r, i) {
     var radky = radkyKarty(s);
     var podil = vytizeni(s, r.kolik);
     return '<div class="q-karta">' +
@@ -220,7 +284,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="q-osoba">' +
       '<span class="q-avatar mala prijel">' + iniciala(s) + '</span>' +
       '<span class="telo">' +
-      '<span class="jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
+      // Jméno je spoušť vizitky, tedy tlačítko: otevírá se najetím po
+      // 200 ms, zaostřením i Escapem, a to všechno umí jedině prvek,
+      // na který se dá zaostřit. Cesta ke kartě práce tím nezmizela,
+      // ta vede řádkem pod hlavou, ne jménem nad ním.
+      '<span class="jmeno"><button class="q-vizitka-spoust" type="button"' +
+      ' data-karta="#' + klicVizitky(i) + '">' + esc(dlouheJmeno(s)) + '</button></span>' +
       '<span class="popis">' + D.kusy(s.kolik, 'work item') + '</span>' +
       '</span></span>' +
       '<span class="vytizeni">' + podil + ' %</span></div>' +
@@ -256,8 +325,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     return '<div class="prstence-zateze" data-p="zatez"></div>' +
       '<div class="sloupce">' +
-      sl.map(function (s) { return karta(s, r); }).join('') +
-      '</div>';
+      sl.map(function (s, i) { return karta(s, r, i); }).join('') +
+      '</div>' +
+      // Vzory vizitek stojí za sloupci, ne v nich: klon si soucastky.js
+      // vytáhne nad stránku a uvnitř karty by se s ním tahal i povrch
+      // sloupce. Skryté, takže na desce nestojí ani bod.
+      sl.map(function (s, i) { return vizitka(s, r, i); }).join('');
   }
 
   /** Rozpad hlavního čísla po stavech, do BOKU. Karty jsou seřazené po

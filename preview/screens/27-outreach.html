@@ -208,11 +208,24 @@
     overflow-wrap: anywhere;
   }
 
-  /* Náhled zprávy, jak ji uvidí protějšek (Kokonut UI message-card,
-     rodina q-zprava). Návrh nad ním je pracovní plocha; tohle je
-     kontrola, jestli to venku vypadá jako od člověka. Jedna vrstva
-     karty, žádná karta v kartě (vkus V3). */
-  .s-outreach .q-zprava .q-zprava-telo p {
+  /* Náhled vlákna (Kokonut UI message-card jako obal, uvnitř rozhovor
+     q-chat z knihovna.css:3996). Návrh nad ním je pracovní plocha;
+     tohle je kontrola, jestli to venku vypadá jako od člověka. Jedna
+     vrstva karty, žádná karta v kartě (vkus V3).
+
+     BUBLINA SI TU BERE CELOU DRÁHU, ne osmdesát procent. Rodina drží
+     strop 80 % proto, že v rozhovoru stojí dvě strany proti sobě a
+     bublina musí nechat vidět, kam patří; tady je strana jediná a je
+     to koncept dopisu, tedy text ke čtení, ne replika. Na 402 by osm
+     desetin obsahové šířky znamenalo 232 bodů na řádek dvanáctiřádkové
+     zprávy a poslední řádek podpisu by se lámal doprostřed. Zarovnání
+     doprava zůstává, a to je to znamení, které říká, kdo mluví.
+
+     Odřádkování ze šablony se musí zachovat, jinak je z osnovy hovoru
+     jeden odstavec. */
+  .s-outreach .q-zprava .q-chat { margin-top: var(--s1); }
+  .s-outreach .q-zprava .q-chat-bublina {
+    max-width: 100%;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -436,17 +449,31 @@ dsak.tech</textarea>
           </div>
         </div>
 
-        <!-- NÁHLED, JAK TO UVIDÍ PROTĚJŠEK (Kokonut UI message-card,
-             rodina q-zprava). Nad ním je pracovní plocha, kde se text
-             přepisuje; tady je kontrola, jestli venku vypadá jako od
-             člověka a ne jako z automatu. Jméno, handle, text a čas
-             jsou přesně ta čtyři pole, která protějšek na LinkedInu
-             opravdu vidí, takže náhled neslibuje nic navíc.
+        <!-- NÁHLED VLÁKNA (obal Kokonut UI message-card, uvnitř rodina
+             q-chat z knihovna.css:3996, vzorník 75). Nad ním je pracovní
+             plocha, kde se text přepisuje; tady je kontrola, jestli
+             venku vypadá jako od člověka a ne jako z automatu.
+
+             PROČ BUBLINA A NE ODSTAVEC. Do vlny 16 tu stál odstavec
+             v kartě a nad ním jméno protějšku, takže na obrazovce byly
+             dva bloky souvislého textu pod sebou (koncept a náhled)
+             a ani jeden neříkal, KDO ho píše; kdo se na obrazovku
+             podíval podruhé, musel to poznat z popisku. Bublina to říká
+             tvarem a polohou: můj koncept je vpravo v akcentu, tedy tam,
+             kde v každém messengeru stojí to, co jsem napsal já.
+
+             DRUHÁ STRANA VLÁKNA TADY NENÍ A NEBUDE. Appka nic
+             neodesílá a odpověď protějšku nikde nemá, takže by cizí
+             bublina byla výmysl. Vlákno má jednu bublinu a její čas
+             říká pravdu: "not sent yet".
+
+             Jméno, handle a text jsou přesně ta pole, která protějšek
+             na LinkedInu opravdu vidí, takže náhled neslibuje nic navíc.
              Kreslí ho 95-outreach.js z téhož textu, který jde do
              schránky; dvě různá znění jednoho návrhu na jedné obrazovce
              by byla vada. -->
         <div class="mt3" data-p="nahledBlok" hidden>
-          <span class="lbl">How they will see it</span>
+          <span class="lbl">The thread, once you send it</span>
           <div class="mt1" data-p="nahled"></div>
         </div>
 
