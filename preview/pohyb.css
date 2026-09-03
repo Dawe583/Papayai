@@ -1994,3 +1994,39 @@ body.plochy::after { display: none; }
    pouští, na příslušnou pružinu; oba tokeny jsou v :root výš a čtou se
    odkudkoli.
    ============================================================ */
+
+/* ============================================================
+   VLNA DESIGN, POHYB NOVYCH RODIN. Jen PRIDAT, nic se nemaze.
+
+   Kazda nova rodina ma pohyb pri prichodu (do 0.30 s), pri stisku
+   (0.10 az 0.15 s) a pri zmene stavu (do 0.40 s). Vsechny doby drzi
+   strop 420 ms doktriny. Zadny prefers-reduced-motion: zadani bezi
+   na 100 procentech zarizeni bez vyjimky (docs/20-upgrade.md,
+   rozhodnuti 4). Zdroje casovani: Motion 12.3.0 (pruziny), MUI
+   enteringScreen 225 ms a leavingScreen 195 ms, Sonner 2.0.7 (stoh).
+   ============================================================ */
+@keyframes q-pohyb-spodek { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes q-pohyb-toast-ven { to { transform: translateX(40px); opacity: 0; } }
+@keyframes q-pohyb-kanban-zvedni {
+  0% { transform: none; }
+  60% { transform: rotate(2deg) scale(1.02); }
+  100% { transform: rotate(2deg) scale(1.02); }
+}
+@keyframes q-pohyb-merak {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Spodek a plachta vyjedou za 0.30 s, odchod 0.20 s (leavingScreen). */
+.q-spodek.je-otevreno { animation: q-pohyb-spodek 0.3s var(--ease-out); }
+/* Hlaseni odchazi do strany za 0.24 s, prichod ma ve sve vrstve. */
+.q-hlas.odchazi { animation: q-pohyb-toast-ven 0.24s var(--ease-out) forwards; }
+/* Kanban se pri tazeni zvedne za 0.20 s a drzi do pusteni. */
+.q-kanban.tahne { animation: q-pohyb-kanban-zvedni 0.2s var(--ease-out) both; }
+/* Merak a kobliha dosednou prolnutim za 0.28 s, kresba jede ve vrstve. */
+.kresba.merak, .kresba.kobliha { animation: q-pohyb-merak 0.28s var(--ease-out) 0.12s both; }
+/* Svihnuty radek se vraci pruzinou: presah nad cil a navrat do 0.32 s. */
+.q-svih-obsah.navrat { transition: transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1); }
+/* Rychla volba: akce vyjedou postupne po 40 ms, kazda do 0.20 s. */
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(1) { animation: q-prichod 0.2s var(--ease-out) both; }
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(2) { animation: q-prichod 0.2s var(--ease-out) 0.04s both; }
+.q-rychla.je-otevreno .q-rychla-akce:nth-child(3) { animation: q-prichod 0.2s var(--ease-out) 0.08s both; }

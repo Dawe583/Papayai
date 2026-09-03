@@ -539,3 +539,14 @@ body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
 .tb-prichod .tb-polozka:nth-child(5) { --i: 4; }
 .tb-prichod .tb-radek:nth-child(n+6),
 .tb-prichod .tb-polozka:nth-child(n+6) { --i: 5; }
+
+/* ============================================================
+   VLNA DESIGN, SOUHRN POD TABULKOU. .tb-souhrn
+
+   PROC STOJI SOUHRN VLEVO A STRANKOVANI VPRAVO. Souhrn je veta
+   o datech ("Showing 1 to 3 of 12") a patri k obsahu, strankovani
+   je akce a patri k ruce. Oboji ma tatez znacky na telefonu i na
+   stole, jinak by shoda.js hlasila rozdil poctu (tabulka.js, pad
+   na seznam). Zdroj: TanStack Table 9.1.2, createPaginatedRowModel.
+   ============================================================ */
+.tb-souhrn { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); font-variant-numeric: tabular-nums; }

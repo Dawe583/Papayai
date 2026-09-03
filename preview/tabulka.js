@@ -1182,7 +1182,28 @@ window.Etalon = window.Etalon || {};
     return ovl;
   }
 
+
+  /* ============================================================
+     VLNA DESIGN, SOUHRN POD TABULKOU. souhrnText
+
+     PROC JE VETA TADY A NE V MODULU. Kazda obrazovka s tabulkou by si
+     jinak psala vlastni anglictinu ("z 12" vs "of 12") a vzniklo by
+     dvacet pravidel (docs/20-upgrade.md, vlna A3). Jedna funkce, jeden
+     tvar: "Showing 1 to 3 of 12". Zdroj: TanStack Table 9.1.2,
+     createPaginatedRowModel (rez stranky) a rowPaginationFeature
+     (navrat na prvni stranu pri zmene filtru).
+     ============================================================ */
+  function souhrnText(celkem, od, doo) {
+    celkem = Math.max(0, Math.round(Number(celkem) || 0));
+    if (!celkem) return 'Nothing here yet';
+    od = Math.max(1, Math.round(Number(od) || 0));
+    doo = Math.min(celkem, Math.max(od, Math.round(Number(doo) || 0)));
+    if (celkem === 1) return 'Showing 1 of 1';
+    return 'Showing ' + od + ' to ' + doo + ' of ' + celkem;
+  }
+
   window.Etalon.tabulka = {
+    souhrn: souhrnText,
     sestav: sestav,
     radit: RADIT,
     filtry: FILTRY,

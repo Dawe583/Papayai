@@ -57,9 +57,14 @@ window.Etalon = window.Etalon || {};
   // nepočítalo nic a 20. srpna ji David škrtl celou.
   // Verze 12 dobírá to, co migraci 8 uteklo: jedenáct archivních plateb
   // pa1 az pa11 a jedenáct archivních zakázek z008 az z018. Viz krok 12.
+  // Verze 13 je BUSINESS vlna: sedm nových lokálních kolekcí (kontakty,
+  // majetek, smlouvy, ukoly, cesty, predplatne, objednavky), výchozí
+  // hodnoty nových polí a čítač fakturaDalsi místo max+1 v prohlížeči.
+  // Kolekce zůstávají lokální, do KOLEKCE_NAHORU se nepřidávají: sklad
+  // by je neuměl spárovat se sloupci a synchronizace je jiná práce.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 12;
+  var VERZE = 13;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -204,6 +209,14 @@ window.Etalon = window.Etalon || {};
         rezerva: 0,
         limitDPH: 2000000,
         limitDPHihned: 2536500,
+        // BUSINESS vlna 13. dphPlatce je přepínač s dopadem na runway:
+        // plátce počítá odtok s DPH navíc, viz odtok() a modul cashflow.
+        // fakturaDalsi je čítač číselné řady pro nepřihlášený přístroj:
+        // přihlášený bere číslo ze sekvence v databázi (RPC
+        // dalsi_cislo_faktury), nepřihlášený z tohohle čítače, nikdy
+        // z maxima v prohlížeči, aby dvě vystavení nevrátila totéž.
+        dphPlatce: false,
+        fakturaDalsi: 0,
         skin: 'auto',
         zvuk: false,
         plochy: false,
@@ -270,7 +283,25 @@ window.Etalon = window.Etalon || {};
       // částky se mění, každý má jiné a jejich součet jde rovnou do
       // odtoku, ze kterého se počítá runway. Vymyšlených pět položek by
       // znamenalo vymyšlenou runway hned po instalaci.
-      naklady: []
+      naklady: [],
+      // BUSINESS vlna 13. Sedm nových kolekcí, všechny prázdné a všechny
+      // lokální: tvar drží osivo, migrace 13 je doplní do starých dat
+      // a serverové tabulky k nim staví migrace 0007 az 0009. Do té doby
+      // se nesynchronizují, proto nejsou v KOLEKCE_NAHORU.
+      // kontakty: osoby u klienta (klient, jmeno, role, mail, tel).
+      // majetek: evidence s odpisem (nazev, cena, porizeno, odpisuLet).
+      // smlouvy: registr (dodavatel, cena, vypoved, pripominka).
+      // ukoly: todo s prioritou a deadlinem.
+      // cesty: kilometrovník (datum, odkud, kam, km, ucel).
+      // predplatne: náklady s datem další platby.
+      // objednavky: vydané objednávky s číslem řady.
+      kontakty: [],
+      majetek: [],
+      smlouvy: [],
+      ukoly: [],
+      cesty: [],
+      predplatne: [],
+      objednavky: []
     };
   }
 
@@ -1208,6 +1239,63 @@ window.Etalon = window.Etalon || {};
         zaloha.smazano = smazano;
         odloz('osivoZbytek', zaloha);
       }
+      return x;
+    },
+
+    /* 13: BUSINESS vlna. Jenom výchozí hodnoty, nic se nemění ani nemaže:
+       kdo pole má, tomu zůstane, kdo ne, dostane prázdno nebo nulu.
+       Idempotence stojí na tom, že se sahá jen na undefined: druhý
+       průchod nenajde nic k doplnění. Nové kolekce na kořeni, dva nové
+       klíče v nastavení a výchozí hodnoty u záznamů, které už leží
+       v datech (klienti, zakázky, nabídky, platby, náklady).
+
+       fakturaDalsi se dopočte z maxima, které v platbách leží, a to
+       JEDNOU, tady: od téhle chvíle roste čítačem v mistniCislo() a
+       maximum v prohlížeči už nikdo nehledá. */
+    13: function (x) {
+      ['kontakty', 'majetek', 'smlouvy', 'ukoly', 'cesty',
+       'predplatne', 'objednavky'].forEach(function (k) {
+        if (!Array.isArray(x[k])) x[k] = [];
+      });
+      x.nastaveni = objekt(x.nastaveni);
+      if (x.nastaveni.dphPlatce === undefined) x.nastaveni.dphPlatce = false;
+      if (!isFinite(Number(x.nastaveni.fakturaDalsi)) ||
+          Number(x.nastaveni.fakturaDalsi) < 0) {
+        var nej = 0;
+        (Array.isArray(x.platby) ? x.platby : []).forEach(function (p) {
+          var c = p ? parseInt(String(p.cislo).split('/')[1], 10) : 0;
+          if (isFinite(c) && c > nej) nej = c;
+        });
+        x.nastaveni.fakturaDalsi = nej + 1;
+      }
+      (Array.isArray(x.klienti) ? x.klienti : []).forEach(function (k) {
+        if (!k || typeof k !== 'object') return;
+        if (k.sla === undefined) k.sla = '';
+        if (k.hodnoceni === undefined) k.hodnoceni = 0;
+        if (k.gdpr === undefined) k.gdpr = false;
+      });
+      (Array.isArray(x.zakazky) ? x.zakazky : []).forEach(function (z) {
+        if (!z || typeof z !== 'object') return;
+        if (z.zdroj === undefined) z.zdroj = '';
+        if (z.provize === undefined) z.provize = 0;
+        if (z.doporucitel === undefined) z.doporucitel = '';
+        if (z.vyhra === undefined) z.vyhra = '';
+      });
+      (Array.isArray(x.nabidky) ? x.nabidky : []).forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        if (n.sablona === undefined) n.sablona = '';
+        if (n.followup === undefined) n.followup = '';
+      });
+      (Array.isArray(x.platby) ? x.platby : []).forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        if (p.upominka === undefined) p.upominka = 0;
+        if (p.dph === undefined) p.dph = 0;
+      });
+      (Array.isArray(x.naklady) ? x.naklady : []).forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        if (n.dalsi === undefined) n.dalsi = '';
+        if (n.predplatne === undefined) n.predplatne = false;
+      });
       return x;
     }
   };
@@ -4345,11 +4433,21 @@ window.Etalon = window.Etalon || {};
       zámek vzal fakturaci výměnou za nic. */
   function mistniCislo(d) {
     if (prihlasen()) return '';
-    var cisla = d.platby.map(function (p) {
-      return parseInt(String(p.cislo).split('/')[1], 10) || 0;
-    });
-    var poradi = Math.max.apply(null, cisla.concat([0])) + 1;
-    return new Date().getFullYear() + '/' + String(poradi).padStart(3, '0');
+    // BUSINESS vlna 13. Číslo roste čítačem fakturaDalsi, který migrace
+    // 13 jednou dopočetla z maxima v platbách. Maximum v prohlížeči se
+    // už nehledá: dvě vystavení bez uložení mezi nimi by vrátila totéž.
+    d.nastaveni = d.nastaveni || {};
+    var dalsi = Math.round(Number(d.nastaveni.fakturaDalsi));
+    if (!isFinite(dalsi) || dalsi < 1) {
+      var nej = 0;
+      (Array.isArray(d.platby) ? d.platby : []).forEach(function (p) {
+        var c = p ? parseInt(String(p.cislo).split('/')[1], 10) : 0;
+        if (isFinite(c) && c > nej) nej = c;
+      });
+      dalsi = nej + 1;
+    }
+    d.nastaveni.fakturaDalsi = dalsi + 1;
+    return new Date().getFullYear() + '/' + String(dalsi).padStart(3, '0');
   }
 
   /** Podklad k faktuře. Částka je vždycky to, co vrátí kFakturaci(), tedy

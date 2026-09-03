@@ -160,6 +160,16 @@ OBRAZOVKY = [
     # Cesta do ní je proto řádek pod mřížkou v 02-nabidka.html, tedy
     # táž cesta, jakou mají Data a Připojení ze Settings.
     ("43-soukromi", "soukromi", "Privacy policy"),
+    # BUSINESS vlna, docs/38-vlna15.md. Sest novych obrazovek nad
+    # vlastnimi daty: cashflow, pipeline, klient-plus, provoz,
+    # dokumenty a ridic. Renderery uz v modulech jsou, tady se jen
+    # registruji do appky i galerie.
+    ("44-cashflow", "cashflow", "Cashflow"),
+    ("45-pipeline", "pipeline", "Pipeline"),
+    ("46-klient", "klient-plus", "Client plus"),
+    ("47-provoz", "provoz", "Operations"),
+    ("48-dokumenty", "dokumenty", "Documents"),
+    ("49-ridic", "ridic", "Driver overview"),
     ("35-knihovna", "knihovna", "Component library"),
 ]
 
@@ -254,6 +264,20 @@ SEKCE = [
         "here too: it is the same promise the App Store listing links to, "
         "written once and shown inside the app.",
         ["21-uvod", "22-data", "13-nastaveni", "43-soukromi"],
+    ),
+    (
+        "Business",
+        "The whole company from one app. Cashflow with overdue "
+        "reminders, sales pipeline, client contacts, operations, "
+        "documents with numbering, and the driver overview with alerts.",
+        [
+            "49-ridic",
+            "44-cashflow",
+            "45-pipeline",
+            "46-klient",
+            "47-provoz",
+            "48-dokumenty",
+        ],
     ),
     (
         "Library",
@@ -891,7 +915,7 @@ def zkontroluj_syntaxi(skript: str) -> None:
             capture_output=True,
             text=True,
         )
-    except (FileNotFoundError, OSError):
+    except FileNotFoundError, OSError:
         print("syntaxe sestavení: node nenalezen, kontrola přeskočena")
         return
     if hotovo.returncode != 0:
@@ -1619,7 +1643,7 @@ def zkontroluj_zapsane(cesty) -> list:
             hotovo = subprocess.run(
                 ["node", "--check", str(sw)], capture_output=True, text=True
             )
-        except (OSError, ValueError):
+        except OSError, ValueError:
             print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
         else:
             if hotovo.returncode != 0:

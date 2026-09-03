@@ -1850,6 +1850,1150 @@
     </div>
   </section>
 
+
+  <!-- VLNA-DESIGN-NOVE-RODINY 82-41 -->
+  <!-- ================= AVATAR ================= -->
+  <!-- AVATAR A SKUPINA. PROC stoji dedikovane, kdyz podobizna uz v pultu je:
+       stitek s uctem ukazuje JEDEN oblicej u radku, tahle rodina resi STAV
+       cloveka (online, busy, vybrany) a PREPLNENI skupiny (+3). Zdroj chovani:
+       MUI Avatar 9.3.1 a HeroUI AvatarGroup 2.4.26, prepis do vanilla.
+       Stav nese i tecka i prstenec i slovo ve skupine, ne sama barva. -->
+  <section class="sada">
+    <span class="lbl">Avatar and AvatarGroup</span>
+    <div class="pod">MUI Avatar 9.3.1 circle with initials, photo and fallback; HeroUI AvatarGroup 2.4.26 overlap. Status dot, selected ring, overflow count. Role img with label.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-avatar" role="img" aria-label="Jane Doe">JD</span>
+          <span class="q-avatar mala" role="img" aria-label="Adam King">AK</span>
+          <span class="q-avatar velka" role="img" aria-label="Mia Torres">MT</span>
+          <span class="q-avatar ctverec" role="img" aria-label="Team queue">QR</span>
+        </div>
+        <div class="rada">
+          <span class="q-avatar online" role="img" aria-label="Jane Doe, online">JD<i class="tec-stav"></i></span>
+          <span class="q-avatar busy" role="img" aria-label="Adam King, busy">AK<i class="tec-stav"></i></span>
+          <span class="q-avatar vybrany je-zaostreno" role="img" aria-label="Mia Torres, selected" tabindex="0">MT</span>
+        </div>
+        <div class="rada">
+          <span class="q-avatary" role="group" aria-label="Three people on this job">
+            <span class="q-avatar mala" role="img" aria-label="Jane Doe">JD</span>
+            <span class="q-avatar mala" role="img" aria-label="Adam King">AK</span>
+            <span class="q-avatar mala" role="img" aria-label="Mia Torres">MT</span>
+            <span class="q-avatar mala vice" role="img" aria-label="3 more people">+3</span>
+          </span>
+          <span class="txt dim">+3 is a real button in the app, opens the member list.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BADGE ================= -->
+  <!-- ODZNAK A TECKA. PROC nejsou jen cislo v krouzku: nula se NEKRESLI
+       (odznak bez hodnoty je lez), nad 99 se pise 99+ a tecka bez cisla
+       rika "neco je nove", ne kolik. Zdroj: MUI Badge 9.3.1 (max, showZero
+       vypnute, dot varianta), HeroUI Badge 2.4.26 (tvar a posun do rohu). -->
+  <section class="sada">
+    <span class="lbl">Badge and Dot</span>
+    <div class="pod">MUI Badge 9.3.1 count with max 99, zero hidden, dot variant; HeroUI Badge 2.4.26 corner placement. Count is always paired with a label for readers.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-odznak"><button class="q-btn kruh tichy akcent" aria-label="Inbox, 7 unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button><span class="znak" aria-hidden="true">7</span></span>
+          <span class="q-odznak"><button class="q-btn kruh tichy akcent" aria-label="Inbox, more than 99 unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button><span class="znak" aria-hidden="true">99+</span></span>
+          <span class="q-odznak"><button class="q-btn kruh tichy akcent je-najeti" aria-label="Inbox, 7 unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button><span class="znak bod akcent" aria-hidden="true"></span></span>
+          <span class="txt dim">Zero is hidden: no badge means nothing new.</span>
+        </div>
+        <div class="stavy">
+          <div><span class="stav">klid</span><span class="q-znak-dot uspech" role="img" aria-label="Paid"></span></div>
+          <div><span class="stav">stisk</span><span class="q-znak-dot varovani je-stisk" role="img" aria-label="Pending"></span></div>
+          <div><span class="stav">zaostreni</span><span class="q-znak-dot pozor je-zaostreno" role="img" aria-label="Overdue" tabindex="0"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BANNER ================= -->
+  <!-- PAS A VYVOLAVKA. PROC dva tvary na jednu zpravu: pas lezi PRES SIRKU
+       a prerusuje praci (odhlaseni, expirace), vyvolavka stoji V OBSAHU
+       a prerusuje jen odstavec. Zdroj: MUI Alert 9.3.1 (zavaznost nese znak
+       i slovo) a shadcn Callout (recept z registru, bez balicku). -->
+  <section class="sada">
+    <span class="lbl">Banner and Callout</span>
+    <div class="pod">Full width banner for page level news, callout for inline context. Severity always pairs color with icon and word. Role status, assertive only for errors.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-banner" role="status"><span class="znak">i</span><span class="telo">Trial ends in 3 days. <a href="#" class="q-odkaz">See plans</a></span><button class="q-btn holy mala" aria-label="Dismiss banner">Dismiss</button></div>
+          <div class="q-banner varovani" role="status"><span class="znak">!</span><span class="telo">Sync paused, 12 changes wait.</span><button class="q-btn holy mala je-najeti" aria-label="Dismiss banner">Dismiss</button></div>
+          <div class="q-callout uspech" role="status"><span class="znak">+</span><span class="telo"><span class="q-alert-titulek">Invoice paid</span>12,400 Kc arrived this morning.</span></div>
+          <div class="q-callout pozor" role="alert"><span class="znak">&times;</span><span class="telo"><span class="q-alert-titulek">Payment failed</span>The card was declined. Update it to keep sync on.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOTTOMSHEET ================= -->
+  <!-- SPODNI LISTA. PROC neni zasuvka: zasuvka je volba z nekolika akci,
+       lista je CELY UKON s hlavou, telem a patou a bere si celou sirku
+       telefonu. Zdroj chovani: MUI BottomSheet (rukojet, tah prstem,
+       zavreni Escapem) 9.3.1, prepis do vanilla. Tah se ukazuje rukojeti,
+       protoze gesto bez znacky nikdo neobjevi. -->
+  <section class="sada">
+    <span class="lbl">BottomSheet</span>
+    <div class="pod">MUI BottomSheet 9.3.1 full width sheet with handle, head, scrolling body and foot. Escape closes, focus returns to the trigger. Role dialog, modal.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena">
+          <div class="q-zaves je-otevreno">
+            <div class="q-spodek je-otevreno" role="dialog" aria-modal="true" aria-label="New payment">
+              <i class="rukojet" aria-hidden="true"></i>
+              <div class="q-spodek-hlava"><span class="nadpis">New payment</span><button class="q-btn holy mala" aria-label="Close" tabindex="-1">&times;</button></div>
+              <div class="q-spodek-telo">Amount, client and due date fit here. The body scrolls, head and foot stay.</div>
+              <div class="q-spodek-pata"><button class="q-btn holy" tabindex="-1">Cancel</button><button class="q-btn plny akcent" tabindex="-1">Save</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CAROUSEL ================= -->
+  <!-- KOLOTOC. PROC ma tecky i sipky i klavesnici: tecky rikaji KDE jsem,
+       sipky KAM muzu a prst to bere tahem. Zdroj: HeroUI Carousel 2.4.26
+       (anatomie snimku a tecek) a Radix roving tabindex 1.1.19 (jeden krok
+       Tabu pro cely pas). Snimek ma popisek, protoze obrazek bez vety je
+       pro odecitac prazdny ramecek. -->
+  <section class="sada">
+    <span class="lbl">Carousel</span>
+    <div class="pod">HeroUI Carousel 2.4.26 slides with dots and arrows, one Tab stop, arrows move. Live behavior in soucastky.js, data-kolotoc. Region with roledescription carousel.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-kolotoc" data-kolotoc role="region" aria-roledescription="carousel" aria-label="Recent invoices">
+          <div class="q-kolotoc-okno">
+            <div class="q-kolotoc-pas">
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="1 of 3"><span class="nadpis">Invoice 081</span><span class="pod">12,400 Kc, paid</span></div>
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="2 of 3"><span class="nadpis">Invoice 082</span><span class="pod">8,150 Kc, sent</span></div>
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="3 of 3"><span class="nadpis">Invoice 083</span><span class="pod">21,900 Kc, draft</span></div>
+            </div>
+          </div>
+          <div class="q-kolotoc-lista">
+            <button class="q-btn kruh tichy" data-kolotoc-zpet aria-label="Previous slide">&lsaquo;</button>
+            <div class="q-kolotoc-tecky" role="tablist" aria-label="Slides">
+              <button role="tab" aria-selected="true" aria-label="Slide 1"></button>
+              <button role="tab" aria-selected="false" aria-label="Slide 2" tabindex="-1"></button>
+              <button role="tab" aria-selected="false" aria-label="Slide 3" tabindex="-1"></button>
+            </div>
+            <button class="q-btn kruh tichy" data-kolotoc-vpred aria-label="Next slide">&rsaquo;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAT ================= -->
+  <!-- BUBLINA ROZHOVORU. PROC ma cas i fajfky: bez casu se dve zpravy
+       slijou do jedne a bez fajfky nikdo nevi, jestli to druhy cetl.
+       Zdroj: recept HeroUI 2.4.26 (tvar bubliny a odsazeni stran), chovani
+       psani (tri tecky) z Motion 12.3.0 (opakujici se skok, 420 ms strop). -->
+  <section class="sada">
+    <span class="lbl">ChatBubble</span>
+    <div class="pod">Incoming and outgoing bubbles with time and read ticks, grouped turns, typing indicator. List with aria labels, newest last.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-chat" role="list" aria-label="Messages with client">
+          <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">The draft is ready, take a look.<span class="cas">09:41</span></span></div>
+          <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Looks good. Send the invoice.<span class="cas">09:44 <i class="fajfky precteno" aria-label="Read">&check;&check;</i></span></span></div>
+          <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">12,400 Kc, due Friday.<span class="cas">09:44 <i class="fajfky" aria-label="Sent">&check;&check;</i></span></span></div>
+          <div class="q-chat-radek cizi pise" role="listitem"><span class="q-chat-bublina" aria-label="Client is typing"><i></i><i></i><i></i></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COLOR ================= -->
+  <!-- VYBER BARVY. PROC jsou vzorky radio a ne tlacitka: vyber je JEDNA
+       hodnota ze sady, takze sipky musi chodit a odecitac musi slyset
+       "zaskrtnuto". Zdroj: Radix RadioGroup 1.2.15 (sipky, jeden krok Tabu)
+       a MUI ColorPicker recept 9.3.1 (mrizka vzorku + vlastni hex). -->
+  <section class="sada">
+    <span class="lbl">ColorPicker</span>
+    <div class="pod">Swatch grid as a radiogroup with arrows, selected ring plus check, custom hex field. Live behavior in soucastky.js, data-barva.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-barva" data-barva role="radiogroup" aria-label="Tag color">
+          <button class="q-barva-vzorek" role="radio" aria-checked="false" aria-label="Blue" style="--vzorek: #1976d2"></button>
+          <button class="q-barva-vzorek" role="radio" aria-checked="true" aria-label="Green" style="--vzorek: #2e7d32" tabindex="0"></button>
+          <button class="q-barva-vzorek" role="radio" aria-checked="false" aria-label="Amber" style="--vzorek: #ed6c02"></button>
+          <button class="q-barva-vzorek" role="radio" aria-checked="false" aria-label="Red" style="--vzorek: #d32f2f"></button>
+          <button class="q-barva-vzorek je-najeti" role="radio" aria-checked="false" aria-label="Violet" style="--vzorek: #7b1fa2" tabindex="-1"></button>
+          <button class="q-barva-vzorek" role="radio" aria-checked="false" aria-label="Gray" style="--vzorek: #616161" tabindex="-1"></button>
+        </div>
+        <div class="rada" style="margin-top: var(--s2)">
+          <div class="q-pole mala" style="max-width: 140px"><input class="q-pole-vstup" value="#2E7D32" aria-label="Custom color hex"></div>
+          <span class="txt dim">Custom hex keeps the hash, lowercase is fine.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTEXTMENU ================= -->
+  <!-- MISTNI NABIDKA. PROC se otevíra pravym tlacitkem i dlouhym stiskem:
+       na mobilu prave tlacitko neni a bez dlouheho stisku by tam tahle
+       rodina vubec nebyla. Zdroj: Radix ContextMenu 2.2.17 (otevreni
+       v bode, Escape, sipky, podnabidky). Oblast ma navod, protoze
+       neviditelne gesto nikdo neobjevi. -->
+  <section class="sada">
+    <span class="lbl">ContextMenu</span>
+    <div class="pod">Radix ContextMenu 2.2.17 opens at the pointer, Escape closes, arrows move. Right click or long press the area. Live behavior in soucastky.js, data-kontext.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-kontext-oblast" data-kontext>
+          <span class="txt dim">Right click or long press here. The menu opens where the pointer is.</span>
+          <div class="q-nabidka q-kontext" role="menu" aria-label="Row actions" data-putovni="svisle" hidden>
+            <button class="q-nabidka-polozka" role="menuitem">Open<span class="zkratka">Enter</span></button>
+            <button class="q-nabidka-polozka" role="menuitem">Duplicate</button>
+            <hr class="q-delitko">
+            <button class="q-nabidka-polozka pozor" role="menuitem">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATATABLE ================= -->
+  <!-- DATOVA TABULKA. PROC stoji staticky, kdyz model zije: pult ukazuje
+       TVAR (hlavicka s razenim, filtr, prazdny stav, souhrn, strankovani),
+       chovani zije v preview/tabulka.js (TanStack Table 9.1.2: tri stavy
+       razeni, filtr s autoRemove, rez stranky, navrat na prvni stranu).
+       Znacky jsou tatez, takze tvar a model sedi na sebe. -->
+  <section class="sada">
+    <span class="lbl">DataTable, sort, filter, pagination</span>
+    <div class="pod">Static shape of the live model in tabulka.js (TanStack Table 9.1.2): three sort states, filter with auto remove, page slice, summary line. Buttons carry aria-sort.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="tb-nastroje">
+          <div class="q-pole tb-filtr"><input class="q-pole-vstup" type="search" value="inv" aria-label="Filter invoices"></div>
+        </div>
+        <table class="q-tabulka najeti">
+          <thead><tr>
+            <th><button class="q-tabulka-razeni" aria-label="Sort by name, ascending" aria-sort="ascending">Invoice<span class="sip">&uarr;</span></button></th>
+            <th><button class="q-tabulka-razeni" aria-label="Sort by amount">Amount<span class="sip">&uarr;</span></button></th>
+            <th class="cislo">Status</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Invoice 081</td><td class="cislo">12,400 Kc</td><td class="cislo">Paid</td></tr>
+            <tr class="je-najeti"><td>Invoice 082</td><td class="cislo">8,150 Kc</td><td class="cislo">Sent</td></tr>
+            <tr aria-selected="true"><td>Invoice 083</td><td class="cislo">21,900 Kc</td><td class="cislo">Draft</td></tr>
+          </tbody>
+        </table>
+        <div class="tb-spodek"><span class="tb-souhrn" role="status">Showing 1 to 3 of 3</span>
+          <div class="q-strankovani">
+            <button class="q-strana" aria-label="Previous page">&lsaquo;</button>
+            <button class="q-strana" aria-current="page">1</button>
+            <button class="q-strana je-zaostreno">2</button>
+            <button class="q-strana" aria-label="Next page">&rsaquo;</button>
+          </div>
+        </div>
+        <div style="margin-top: var(--s2)"><span class="stav">filter with no match</span>
+          <table class="q-tabulka"><tbody><tr class="tb-prazdno"><td>Nothing matches the filter. <button class="q-odkaz">Clear it</button></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATEPICKER ================= -->
+  <!-- VYBER DNE. PROC je to pole + kalendar a ne jen kalendar: datum se
+       da NAPSAT rychleji nez naklikat a kalendar je tu pro kontrolu, ne
+       pro povinnost. Zdroj: shadcn Calendar nad react-day-picker 10.0.1
+       (bunka 36 bodu, sipky + PageUp/PageDown) a Radix Popover 1.1.23
+       (panel bez pasti, navrat zaostreni). Mrizka se plni stejnym skriptem
+       jako kalendar o kus vys, takze anatomie je jedna. -->
+  <section class="sada">
+    <span class="lbl">DatePicker</span>
+    <div class="pod">Text field plus calendar popup. Type the date or pick it, Escape closes and focus returns. Live behavior in soucastky.js, data-datum, grid is the same calendar as above.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-datum" data-datum>
+          <div class="q-pole" style="flex: 1"><input class="q-pole-vstup" value="Sep 4, 2026" aria-label="Due date"></div>
+          <button class="q-btn obrys" aria-haspopup="dialog" aria-expanded="false" aria-label="Pick a date"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>
+          <div class="q-datum-plocha" role="dialog" aria-label="Pick a date" hidden>
+            <div class="q-kalendar" data-kalendar>
+              <div class="q-kalendar-hlava">
+                <button class="q-btn holy mala" type="button" aria-label="Previous month" data-kalendar-krok="-1">&lsaquo;</button>
+                <span class="mesic">Month</span>
+                <button class="q-btn holy mala" type="button" aria-label="Next month" data-kalendar-krok="1">&rsaquo;</button>
+              </div>
+              <div class="q-kalendar-tyden"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+              <div class="q-kalendar-mrizka" data-putovni="obe" data-putovni-prvek=".q-den"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">chyba</span><div class="q-pole chyba"><input class="q-pole-vstup" value="Friday-ish" aria-label="Due date" aria-invalid="true"><div class="q-pole-napoveda">Use Sep 4, 2026.</div></div></div>
+          <div><span class="stav">vypnuto</span><div class="q-pole"><input class="q-pole-vstup" value="Sep 4, 2026" aria-label="Due date" disabled></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DROPDOWN ================= -->
+  <!-- ROZBALOVACI NABIDKA. PROC neni kombo: kombo HLEDA volbu, nabidka
+       PROVADI ukon a po vyberu se zavre. Zdroj: Radix DropdownMenu 2.1.24
+       (hledani psanim, podnabidky, klavesy) a shadcn recept. Panel se
+       otevíra tlacitkem vedle, ne cele, takze sipka ma vlastni cil 44. -->
+  <section class="sada">
+    <span class="lbl">DropdownMenu</span>
+    <div class="pod">Radix DropdownMenu 2.1.24 action menu with type-ahead, destructive item last, Escape closes. Live toggle in soucastky.js, arrows ride the existing roving tabindex.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div style="height: 240px">
+          <span class="stav">open under the trigger</span>
+          <span style="position: relative; display: inline-block;">
+            <button class="q-btn obrys" type="button" aria-haspopup="menu" aria-expanded="true" tabindex="-1">Row actions</button>
+            <div class="q-nabidka q-rozbal-plocha je-otevreno" role="menu" aria-label="Row actions">
+              <div class="q-nabidka-nadpis">Invoice 081</div>
+              <button class="q-nabidka-polozka" role="menuitem" tabindex="-1"><span>Open</span><span class="zkratka">Enter</span></button>
+              <button class="q-nabidka-polozka je-najeti" role="menuitem" tabindex="-1"><span>Duplicate</span><span class="zkratka">D</span></button>
+              <hr class="q-delitko">
+              <button class="q-nabidka-polozka pozor" role="menuitem" tabindex="-1"><span>Delete</span><span class="zkratka">Del</span></button>
+            </div>
+          </span>
+        </div>
+        <div><span class="stav">live, open it with the button</span>
+          <span style="position: relative; display: inline-block;">
+            <span class="q-rozbal" data-rozbal>
+              <button class="q-btn obrys" type="button" aria-haspopup="menu" aria-expanded="false">Row actions</button>
+              <span class="q-rozbal-plocha" role="menu" aria-label="Row actions" data-putovni="svisle" hidden>
+                <button class="q-nabidka-polozka" role="menuitem"><span>Open</span></button>
+                <button class="q-nabidka-polozka" role="menuitem"><span>Duplicate</span></button>
+                <hr class="q-delitko">
+                <button class="q-nabidka-polozka pozor" role="menuitem"><span>Delete</span></button>
+              </span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EMPTY ================= -->
+  <!-- PRAZDNO. PROC ma kazde prazdno cin a ne jen vetu: prazdna obrazovka
+       bez dalsho kroku je slepa ulicka a clovek se musi vratit sam.
+       Zdroj: recept HeroUI EmptyState 2.4.26 (ilustrace, titulek, veta,
+       akce). Prazdno NENI nula: nula je cislo, prazdno je stav a ma
+       vlastni vetu i v grafech (kresba.js, prazdno). -->
+  <section class="sada">
+    <span class="lbl">EmptyState</span>
+    <div class="pod">HeroUI EmptyState 2.4.26 illustration, title, one sentence and the next step. Every empty state offers an action, never a dead end. Role status.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-prazdno" role="status">
+            <svg class="obraz" viewBox="0 0 64 48" aria-hidden="true"><rect x="8" y="10" width="48" height="28" rx="4"/><path d="M8 20h48M14 15h8"/></svg>
+            <span class="nadpis">No invoices yet</span>
+            <span class="telo">Create the first one and it will wait for payment here.</span>
+            <button class="q-btn plny akcent">New invoice</button>
+          </div>
+          <div class="q-prazdno komaktni" role="status">
+            <span class="nadpis">Nothing matches</span>
+            <span class="telo">Try a shorter word or <button class="q-odkaz">clear the filter</button>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FILEUPLOAD ================= -->
+  <!-- NAHRANI SOUBORU. PROC ma plocha tri stavy a ne dva: klid, tah
+       a chyba jsou tri ruzne odpovedi na otazku "pusti me to". Zdroj:
+       shadcn FileUpload recept (dropzona + skryty vstup) a Radix
+       Progress 1.1.16 (pruh s aria-valuenow). Vstup zustava skryty,
+       ale NE display none, jinak by ho klavesnice nenasla. -->
+  <section class="sada">
+    <span class="lbl">FileUpload and Dropzone</span>
+    <div class="pod">Drop files or browse, drag state highlights, errors explain. Hidden input stays focusable, never display none. Live behavior in soucastky.js, data-nahrat.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-nahrat" data-nahrat>
+          <input class="q-nahrat-vstup" type="file" multiple aria-label="Choose files">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <span class="telo"><span class="nadpis">Drop files here or <button class="q-odkaz" type="button" data-nahrat-knoflik>browse</button></span><span class="popis" data-nahrat-popis>PDF or photo, up to 10 MB each.</span></span>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">tah</span><div class="q-nahrat tahne" aria-hidden="true"><span class="telo"><span class="nadpis">Drop it, we hold it.</span></span></div></div>
+          <div><span class="stav">chyba</span><div class="q-nahrat chyba" role="alert"><span class="telo"><span class="nadpis">video.mp4 is too big</span><span class="popis">Max is 10 MB per file.</span></span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FILTERCHIPS ================= -->
+  <!-- FILTROVACI STITKY. PROC jsou to prepinace a ne odkazy: filtr DRZI
+       stav a musi to rict i odecitaci (aria-pressed), odkaz by jen vedl
+       jinam. Zdroj: MUI Chip 9.3.1 (klikaci stitek) nad Radix ToggleGroup
+       1.1.19 v rezimu vice (data-prepinac vice, zadny novy skript). -->
+  <section class="sada">
+    <span class="lbl">FilterChips</span>
+    <div class="pod">MUI Chip 9.3.1 toggle chips over Radix ToggleGroup 1.1.19 multiple mode. State rides aria-pressed, Clear resets the group. No new script, data-prepinac vice.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-filtry" data-prepinac="vice" data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik" aria-label="Invoice filters">
+          <button class="q-chip klik akcent" aria-pressed="true"><i class="tecka"></i>Unpaid</button>
+          <button class="q-chip klik" aria-pressed="false">Overdue</button>
+          <button class="q-chip klik je-najeti" aria-pressed="false">This month</button>
+          <button class="q-chip klik je-zaostreno" aria-pressed="true"><i class="tecka"></i>Over 10,000 Kc</button>
+        </div>
+        <div class="rada" style="margin-top: var(--s2)">
+          <button class="q-btn holy mala">Clear all</button>
+          <span class="txt dim" role="status">2 filters on.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IMAGE ================= -->
+  <!-- OBRAZEK S NAHRADOU. PROC neni alt vsechno: alt rika CO na obrazku
+       je, nahrada resi, KDYZ obrazek neni (rozbity odkaz, offline).
+       Zdroj: recept HeroUI Image 2.4.26 (pomer, zaobleni, kostra behem
+       nacteni) + vlastni fallback na inicialy. Kostra se ukazuje jen
+       behem dotazu, jinak je to veta (03-design.md, Prazdno je stav). -->
+  <section class="sada">
+    <span class="lbl">ImageWithFallback</span>
+    <div class="pod">HeroUI Image 2.4.26 ratio and radius, skeleton only while loading, initials fallback on error with retry. Live fallback in soucastky.js, data-obraz.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-obraz" data-obraz data-nahrada="Site photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Crect width='96' height='72' fill='%23d7e3f4'/%3E%3Ccircle cx='30' cy='26' r='8' fill='%231976d2'/%3E%3Cpath d='M0 60l24-18 18 12 20-16 34 22z' fill='%232e7d32'/%3E%3C/svg%3E" alt="Site photo, north wall" width="96" height="72"></span>
+          <span class="q-obraz" data-obraz data-nahrada="JD"><img src="chybi/foto.jpg" alt="Portrait of Jane Doe" width="96" height="72"></span>
+        </div>
+        <div><span class="stav">nacteni (kostra jen behem dotazu)</span>
+          <span class="q-obraz nacteni" aria-label="Photo is loading"><span class="q-kostra obdelnik vlna" style="width: 96px; height: 72px"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KANBAN ================= -->
+  <!-- KARTA NASTENKY. PROC ma prouzek priority a ne jen stitek: prouzek
+       se cte okrajem oka pri prochazeni sloupce, stitek az pri cteni
+       karty. Zdroj: recept HeroUI Card 2.4.26 (hlava, telo, pata) +
+       chovani tazeni z Motion 12.3.0 (zvednuti, otoceni, stin, navrat
+       za 0.24 s). Tazena karta zustava v poradi pro odecitac. -->
+  <section class="sada">
+    <span class="lbl">KanbanCard</span>
+    <div class="pod">HeroUI Card 2.4.26 with priority edge, tag, meta and owner. Drag lifts and tilts, order stays for readers. Motion 12.3.0 drag behavior.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-kanban" tabindex="0" aria-label="Invoice 081, high priority, due Friday">
+            <i class="prouzek pozor" aria-hidden="true"></i>
+            <span class="telo"><span class="nadpis">Invoice 081, north wall</span><span class="popis">Due Friday, 12,400 Kc</span></span>
+            <span class="pata"><span class="q-chip mala akcent">Plumbing</span><span class="q-avatar mala" role="img" aria-label="Jane Doe">JD</span></span>
+          </div>
+          <div class="q-kanban tahne" aria-hidden="true">
+            <i class="prouzek varovani"></i>
+            <span class="telo"><span class="nadpis">Dragging looks like this</span><span class="popis">Lifted, tilted, shadow under it.</span></span>
+          </div>
+          <div class="q-kanban vybrany je-zaostreno" tabindex="0" aria-label="Invoice 082, selected">
+            <i class="prouzek uspech" aria-hidden="true"></i>
+            <span class="telo"><span class="nadpis">Invoice 082, paid</span><span class="popis">8,150 Kc, closed</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KPI ================= -->
+  <!-- CISLO VYKONU. PROC je cislo velke a zbytek tichy: karta ma JEDNO
+       cislo, ktere vladne, zbytek je popisek (docs/20-upgrade.md, Apple
+       sazba). Zdroj: recept MUI CardHeader 9.3.1 + jiskra z Recharts
+       3.10.1 (kresba.js, jiskra). Zmena nese sipku i slovo, ne barvu. -->
+  <section class="sada">
+    <span class="lbl">KPIStat</span>
+    <div class="pod">One big number, quiet caption, delta with arrow and word, inline sparkline drawn live by kresba.jiskra. Recharts 3.10.1 sparkline anatomy.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div class="q-kpi" role="group" aria-label="Cash in, up 12 percent">
+            <span class="popis">Cash in</span>
+            <span class="cifra">48,200 Kc</span>
+            <span class="zmena nahoru"><i aria-hidden="true">&uarr;</i>12% up</span>
+            <svg class="jiskra" viewBox="0 0 120 28" aria-hidden="true"><path d="M2 22 L22 18 L42 20 L62 12 L82 14 L102 6 L118 8" /></svg>
+          </div>
+          <div class="q-kpi" role="group" aria-label="Overdue, down 4 percent">
+            <span class="popis">Overdue</span>
+            <span class="cifra">6,300 Kc</span>
+            <span class="zmena dolu"><i aria-hidden="true">&darr;</i>4% down</span>
+            <svg class="jiskra" viewBox="0 0 120 28" aria-hidden="true"><path d="M2 8 L22 12 L42 10 L62 16 L82 14 L102 20 L118 18" /></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MENUBAR ================= -->
+  <!-- LISTA NABIDEK. PROC ma vlastni rodinu vedle rozbalovaci nabidky:
+       lista drzi VSECHNY prikazy appky na jednom miste a chodi se po ni
+       vodorovne, nabidka patri jednomu tlacitku a chodi se svisle. Zdroj:
+       Radix Menubar 1.2.17 (vodorovne sipky, podnabidky, Escape patrem).
+       Otevrena lista se zavira Escapem po patrech, ne najednou. -->
+  <section class="sada">
+    <span class="lbl">Menubar</span>
+    <div class="pod">Radix Menubar 1.2.17 horizontal arrows, submenus, Escape per level. Live behavior in soucastky.js, data-menu-lista.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-menu-lista" data-menu-lista data-putovni="vodorovne" data-putovni-prvek=".q-menu-polozka > button" role="menubar" aria-label="App commands">
+          <span class="q-menu-polozka">
+            <button aria-haspopup="menu" aria-expanded="false">File</button>
+            <span class="q-menu-plocha" role="menu" data-putovni="svisle" aria-label="File" hidden>
+              <button role="menuitem">New invoice<span class="zkratka">N</span></button>
+              <button role="menuitem">Export<span class="zkratka">E</span></button>
+            </span>
+          </span>
+          <span class="q-menu-polozka">
+            <button aria-haspopup="menu" aria-expanded="false">Edit</button>
+            <span class="q-menu-plocha" role="menu" data-putovni="svisle" aria-label="Edit" hidden>
+              <button role="menuitem">Undo<span class="zkratka">Z</span></button>
+              <button role="menuitem">Redo<span class="zkratka">Y</span></button>
+            </span>
+          </span>
+          <span class="q-menu-polozka">
+            <button aria-haspopup="menu" aria-expanded="false">View</button>
+            <span class="q-menu-plocha" role="menu" data-putovni="svisle" aria-label="View" hidden>
+              <button role="menuitem">Day</button>
+              <button role="menuitem">Month</button>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MULTISELECT ================= -->
+  <!-- VICENASOBNY VYBER. PROC ukazuje pocet a ne vypsane volby: tri volby
+       se vejdou, dvanact ne a vstup by rostl s kazdou dalsi. Zdroj: shadcn
+       MultiSelect recept (tlacitko s poctem + listbox s hledanim) nad
+       Radix Listbox chovanim (sipky, mezernik, aria-selected). -->
+  <section class="sada">
+    <span class="lbl">MultiSelect</span>
+    <div class="pod">Button with count plus searchable listbox, arrows move, Space flips, Escape closes. Live behavior in soucastky.js, data-vicevyber.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-vicevyber" data-vicevyber>
+          <button class="q-vyber-vstup" aria-haspopup="listbox" aria-expanded="false"><span data-vicevyber-text>2 selected</span><i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-vicevyber-plocha" role="listbox" aria-label="Tags" aria-multiselectable="true" data-putovni="svisle" hidden>
+            <div class="q-pole"><input class="q-pole-vstup" placeholder="Filter tags" aria-label="Filter tags"></div>
+            <button role="option" aria-selected="true"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Plumbing</span></button>
+            <button role="option" aria-selected="true"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Masonry</span></button>
+            <button role="option" aria-selected="false"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Roof</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NUMBER ================= -->
+  <!-- CISLO S KROKEM. PROC ma tlacitka a ne jen sipky v poli: na dotykovem
+       displeji sipka v poli neexistuje a prst potrebuje terc 44. Zdroj:
+       Radix NumberField (min, max, krok, spinbutton s aria-valuenow)
+       a MUI Stepper 9.3.1 (rozvrzeni minus, hodnota, plus). -->
+  <section class="sada">
+    <span class="lbl">NumberField and Stepper</span>
+    <div class="pod">Minus, value, plus with 44 touch targets, arrows and Home End on the keyboard, min max step honored. Live behavior in soucastky.js, data-cislo.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-cislo" data-cislo data-min="0" data-max="10" data-krok="1">
+            <button data-cislo-menis aria-label="One less">&minus;</button>
+            <input value="3" inputmode="numeric" role="spinbutton" aria-label="Workers" aria-valuemin="0" aria-valuemax="10" aria-valuenow="3">
+            <button data-cislo-vic aria-label="One more">+</button>
+          </div>
+          <div class="q-cislo je-zaostreno" data-cislo data-min="0" data-max="10" data-krok="1">
+            <button data-cislo-menis aria-label="One less" tabindex="-1">&minus;</button>
+            <input value="10" inputmode="numeric" role="spinbutton" aria-label="Workers" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" tabindex="-1">
+            <button data-cislo-vic aria-label="One more" disabled tabindex="-1">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RING ================= -->
+  <!-- KRUH PRUBEHU. PROC je to kruh a ne pruh: pruh rika KOLIK ZBIVA
+       v case, kruh rika JAK JSME NA TOM v podilu. Zdroj: MUI
+       CircularProgress 9.3.1 (urcity dil z obvodu, neurcity otoceni)
+       a Recharts Pie 3.10.1 (dil z uhlu). Procento stoji i slovem,
+       protoze oblouk bez cisla se neda precist presne. -->
+  <section class="sada">
+    <span class="lbl">ProgressCircle and Ring</span>
+    <div class="pod">MUI CircularProgress 9.3.1 determinate arc plus indeterminate spin, percent always in words too. Role progressbar with valuenow.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-kruh2" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" style="--dil: 25"><svg viewBox="0 0 44 44"><circle class="draha" cx="22" cy="22" r="18"/><circle class="hodnota" cx="22" cy="22" r="18"/><text x="22" y="26">25%</text></svg></span>
+          <span class="q-kruh2 je-najeti" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--dil: 60"><svg viewBox="0 0 44 44"><circle class="draha" cx="22" cy="22" r="18"/><circle class="hodnota" cx="22" cy="22" r="18"/><text x="22" y="26">60%</text></svg></span>
+          <span class="q-kruh2 neurcity" role="progressbar" aria-label="Loading"><svg viewBox="0 0 44 44"><circle class="draha" cx="22" cy="22" r="18"/><circle class="hodnota" cx="22" cy="22" r="18"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RADIOGROUP ================= -->
+  <!-- SKUPINA VOLEB. PROC ma kazda volba cenu v popisku: volba bez
+       nasledku je hadanka a clovek ji musi otevrit, aby vedel, co stoji.
+       Zdroj: Radix RadioGroup 1.2.15 (sipky, jeden krok Tabu, kruh
+       s teckou) a MUI RadioGroup 9.3.1 (popisek vpravo, chyba pod). -->
+  <section class="sada">
+    <span class="lbl">RadioGroup</span>
+    <div class="pod">Radix RadioGroup 1.2.15 arrows with one Tab stop, each option states its cost. Live behavior rides data-prepinac jeden, no new script.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-radio-skup" data-prepinac="jeden" data-putovni="svisle" data-putovni-prvek=".q-volba > button" role="radiogroup" aria-label="Plan">
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="true"><i class="znak"></i></button><span>Monthly<span class="popis">490 Kc/mo, cancel anytime</span></span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false"><i class="znak"></i></button><span>Yearly<span class="popis">4,900 Kc/yr, two months free</span></span></label>
+          <label class="q-volba"><button class="q-radio je-zaostreno" role="radio" aria-checked="false"><i class="znak"></i></button><span>Team<span class="popis">1,900 Kc/mo per seat</span></span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false" disabled><i class="znak"></i></button><span>Enterprise<span class="popis">Talk to us</span></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEGMENTED ================= -->
+  <!-- DELENY VOLIC. PROC ma tri velikosti: volic v hlave patri k nadpisu,
+       volic v karte k obsahu a maly k panelu nastroju. Zdroj: MUI
+       ToggleButtonGroup 9.3.1 (prekrivajici se ramcecky) a HeroUI
+       Tabs 2.4.26 (ukazatel pod vybranym). Klavesnice jede po putovnim
+       tabindexu, vyber nese aria-pressed. -->
+  <section class="sada">
+    <span class="lbl">SegmentedControl</span>
+    <div class="pod">Three sizes for three places: header, card and toolbar. Selected rides aria-pressed, arrows ride the roving tabindex.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">velky, zahlavi</span>
+            <div class="q-segmenty velke" data-putovni="vodorovne" data-putovni-prvek=".q-segment">
+              <button class="q-segment" aria-pressed="true">Day</button>
+              <button class="q-segment" aria-pressed="false">Week</button>
+              <button class="q-segment je-najeti" aria-pressed="false">Year</button>
+            </div>
+          </div>
+          <div><span class="stav">s ikonami, karta</span>
+            <div class="q-segmenty" data-putovni="vodorovne" data-putovni-prvek=".q-segment">
+              <button class="q-segment" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v14H4z"/></svg>List</button>
+              <button class="q-segment" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Board</button>
+            </div>
+          </div>
+          <div><span class="stav">maly, nastroje, jedna vypnuta</span>
+            <div class="q-segmenty male">
+              <button class="q-segment" aria-pressed="true">All</button>
+              <button class="q-segment" aria-pressed="false" disabled>Mine</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SIDENAV ================= -->
+  <!-- BOCNI NAVIGACE. PROC ma skupiny nadpisy a patu s uctem: deset
+       polozek bez nadpisu je seznam, s nadpisem je mapa a ucet v pate
+       patri nejdal od prace, tedy dolu. Zdroj: shadcn Sidebar (recept
+       z registru: 240 a 56 bodu, sbaleni, pocet u polozky). Sirky jsou
+       v bodech, takze se telefon se stolem nerozejde. -->
+  <section class="sada">
+    <span class="lbl">SideNav</span>
+    <div class="pod">shadcn Sidebar recipe with grouped items, counts, footer account. Two fixed widths, active item pairs color with aria-current.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div class="q-bocnice">
+            <div class="q-bocnice-hlava"><i class="znacka"></i><span class="jmeno">Papayai</span></div>
+            <div class="q-bocnice-skupina">
+              <div class="nadpis">Work</div>
+              <button class="q-bocnice-polozka" aria-current="page"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-6 8 6v8H4z"/></svg></i><span class="jmeno">Home</span><span class="pocet">3</span></button>
+              <button class="q-bocnice-polozka je-najeti"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7"/></svg></i><span class="jmeno">Cash</span></button>
+            </div>
+            <div class="q-bocnice-skupina">
+              <div class="nadpis">Team</div>
+              <button class="q-bocnice-polozka"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/></svg></i><span class="jmeno">Board</span></button>
+            </div>
+            <div class="q-bocnice-pata"><span class="q-avatar mala" role="img" aria-label="Jane Doe">JD</span><span class="jmeno">Jane Doe</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHEETSIDES ================= -->
+  <!-- PLACHTA ZE CTYR HRAN. PROC tu stoji tri strany a ctvrta o skupinu
+       vys: recept .q-plachta uz zleva, shora i zdola umi, pult je doted
+       ukazoval jen zprava. Zdroj: shadcn Sheet nad Radix Dialog 1.1.23
+       (prichod 225 ms, odchod 195). Kazda strana ma vlastni ucel: zleva
+       navigace, shora filtr, zdola akce. -->
+  <section class="sada">
+    <span class="lbl">Sheet from each edge</span>
+    <div class="pod">shadcn Sheet over Radix Dialog 1.1.23 from the left, top and bottom. Right side lives one group up. Role dialog, modal, Escape closes.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena nizka">
+          <div class="q-zaves je-otevreno">
+            <div class="q-plachta zleva je-otevreno" role="dialog" aria-modal="true" aria-label="Menu" style="width: 220px">
+              <div class="q-plachta-hlava"><span class="nadpis">Menu</span><button class="q-btn holy mala" aria-label="Close" tabindex="-1">&times;</button></div>
+              <div class="q-plachta-telo">Navigation lives on the left edge.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scena nizka" style="margin-top: var(--s2)">
+          <div class="q-zaves je-otevreno">
+            <div class="q-plachta zdola je-otevreno" role="dialog" aria-modal="true" aria-label="Actions" style="max-height: 100px">
+              <div class="q-plachta-hlava"><span class="nadpis">Actions</span><button class="q-btn holy mala" aria-label="Close" tabindex="-1">&times;</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKELETONS ================= -->
+  <!-- KOSTRY NAVIC. PROC ma kazde cekani svuj tvar: kostra slibuje TVAR
+       obsahu a kdyz slibi text a prijde graf, je to lez. Zdroj: MUI
+       Skeleton 9.3.1 (puls 2 s, vlna 2 s, text/karta) + vlastni tvary
+       grafu a tabulky (sloupce a radky, ne obdelnik). Plati doktrina:
+       kostra jen behem dotazu, prazdna odpoved je veta. -->
+  <section class="sada">
+    <span class="lbl">SkeletonVariants</span>
+    <div class="pod">MUI Skeleton 9.3.1 text and card plus own chart and table shapes. Each skeleton promises the shape of its content. Role status, aria busy.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec" role="status" aria-label="Loading preview">
+          <div><span class="stav">text</span><div class="q-kostra text" style="width: 80%"></div><div class="q-kostra text" style="width: 55%"></div></div>
+          <div><span class="stav">karta</span><div class="q-kostra karta"></div></div>
+          <div><span class="stav">graf</span><div class="q-kostra graf"><i style="--v: 40%"></i><i style="--v: 70%"></i><i style="--v: 55%"></i><i style="--v: 90%"></i><i style="--v: 65%"></i></div></div>
+          <div><span class="stav">tabulka</span><div class="q-kostra radek"></div><div class="q-kostra radek"></div><div class="q-kostra radek"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGE ================= -->
+  <!-- JEZDEC ROZSAHU. PROC ma dva palce a mezeru mezi nimi: rozsah jsou
+       DVE cisla a kdo je slepi do jednoho palce, ten lze o tom druhem.
+       Zdroj: MUI Slider 9.3.1 (drazka 4, palec 20, terc 44) a Radix
+       Slider 1.3.11 (dva palce, sipky, Home/End, aria-valuetext s Kc). -->
+  <section class="sada">
+    <span class="lbl">SliderRange</span>
+    <div class="pod">MUI Slider 9.3.1 track with two thumbs over Radix Slider 1.3.11 keyboard. Values read in Kc, thumbs never cross. Live behavior in soucastky.js, data-rozsah.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-rozsah" data-rozsah data-min="0" data-max="50000" data-od="5000" data-do="20000">
+          <div class="q-rozsah-hodnoty"><span data-rozsah-od>5,000 Kc</span><span data-rozsah-do>20,000 Kc</span></div>
+          <div class="q-rozsah-draha">
+            <i class="q-rozsah-vypln"></i>
+            <button class="q-jezdec-hlava" data-rozsah-palec="od" role="slider" aria-label="From" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="5000" aria-valuetext="5,000 Kc"></button>
+            <button class="q-jezdec-hlava" data-rozsah-palec="do" role="slider" aria-label="To" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="20000" aria-valuetext="20,000 Kc"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPARKLINE ================= -->
+  <!-- JISKRA V RADKU. PROC patri do radku a ne pod nej: radek seznamu ma
+       44 bodu a jiskra 18, takze se vejde vedle cisla a clovek nemusi
+       nikam chodit pro trend. Zdroj: Recharts 3.10.1 Line (monotone
+       kubika, tecka na konci) + kresba.js jiskra (ziva kresba, tahle
+       je jeji staticky dvojnik pro pult). Sirka je v bodech, takze se
+       na stole neroztahne (shoda.js, sloupec na cely bod). -->
+  <section class="sada">
+    <span class="lbl">Sparkline</span>
+    <div class="pod">Recharts 3.10.1 line anatomy in 120 by 18 points, end dot in full ink, min max muted. Live rows draw with kresba.jiskra, this is the static twin.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-seznam">
+          <div class="q-polozka"><span class="telo"><span>Cash in</span><span class="druhy">Last 12 weeks</span></span><span class="akce"><svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="Rising trend"><path d="M2 14 L14 12 L26 13 L38 9 L50 10 L62 7 L74 8 L86 5 L98 6 L118 3" /><circle cx="118" cy="3" r="2.5" /></svg></span></div>
+          <div class="q-polozka"><span class="telo"><span>Overdue</span><span class="druhy">Last 12 weeks</span></span><span class="akce"><svg class="q-jiskra-radek ticha" viewBox="0 0 120 18" role="img" aria-label="Falling trend"><path d="M2 4 L14 6 L26 5 L38 9 L50 8 L62 11 L74 10 L86 13 L98 12 L118 15" /><circle cx="118" cy="15" r="2.5" /></svg></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPEEDDIAL ================= -->
+  <!-- RYCHLA VOLBA. PROC se akce vejiri a ne naskakaji: vejir rika PORADI
+       (prvni je nejbliz), naskokany seznam by byl jen dalsi nabidka.
+       Zdroj: MUI SpeedDial 9.3.1 (hlavni prepinac, akce s popiskem,
+       Escape zavira, zaostreni se vraci). Akce ma vzdy popisek, samotna
+       ikona je hadanka. -->
+  <section class="sada">
+    <span class="lbl">SpeedDial</span>
+    <div class="pod">MUI SpeedDial 9.3.1 main toggle with labeled actions fanning out, Escape closes and focus returns. Live behavior in soucastky.js, data-rychla.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-rychla-misto" style="height: 190px">
+          <div class="q-rychla" data-rychla>
+            <span class="q-rychla-akce" hidden><button aria-label="New invoice"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button><span class="popis">Invoice</span></span>
+            <span class="q-rychla-akce" hidden><button aria-label="New client"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></button><span class="popis">Client</span></span>
+            <button class="q-fab stredni akcent" aria-haspopup="true" aria-expanded="false" aria-label="Quick actions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPLIT ================= -->
+  <!-- DELENE TLACITKO. PROC ma sipka vlastni terc: hlavni akce se macka
+       casto a vedlejsi zridka, takze nesmi sdilet prst. Zdroj: MUI
+       SplitButton 9.3.1 (ButtonGroup + sipka s vlastni nabidkou) a Radix
+       DropdownMenu 2.1.24 (otevreni, Escape, sipky). Hlavni akce se
+       provede hned, sipka nabizi varianty. -->
+  <section class="sada">
+    <span class="lbl">SplitButton</span>
+    <div class="pod">MUI SplitButton 9.3.1 main action plus arrow with its own menu. Live menu in soucastky.js, data-dvojite, arrows ride the roving tabindex.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-dvojite" data-dvojite>
+            <button class="q-btn plny akcent">Save</button>
+            <button class="q-btn plny akcent sipka" aria-haspopup="menu" aria-expanded="false" aria-label="More save options"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></button>
+            <span class="q-rozbal-plocha" role="menu" aria-label="Save options" data-putovni="svisle" hidden>
+              <button class="q-nabidka-polozka" role="menuitem"><span>Save</span></button>
+              <button class="q-nabidka-polozka" role="menuitem"><span>Save as copy</span></button>
+              <button class="q-nabidka-polozka" role="menuitem"><span>Save and close</span></button>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WIZARD ================= -->
+  <!-- PRUVODCE. PROC ma patu s Dalsi vpravo a stav 2 ze 3: pruvodce je
+       cesta s cilem a clovek musi videt, kde na ni je a jak jit dal.
+       Zdroj: MUI Stepper 9.3.1 (kroky se spojkou) + shadcn recept
+       pruvodce (obsah karty, patka s akcemi, pruh). Nepovoleny krok
+       je vypnuty, ne skryty, jinak by cesta mela diru. -->
+  <section class="sada">
+    <span class="lbl">Steps and Wizard</span>
+    <div class="pod">MUI Stepper 9.3.1 steps plus wizard body, foot actions and progress. Step 2 of 3, Back keeps data, Next validates. Radiogroup free, buttons native.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-pruvodce">
+          <div class="q-kroky">
+            <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">What</span></div>
+            <i class="q-krok-spojka hotovo"></i>
+            <div class="q-krok ted" aria-current="step"><span class="q-krok-znak">2</span><span class="nazev">How much</span></div>
+            <i class="q-krok-spojka"></i>
+            <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Create</span></div>
+          </div>
+          <div class="q-pruvodce-telo">
+            <div class="q-pole plove"><input class="q-pole-vstup je-zaostreno" id="pru-castka" value="12,400"><label class="q-pole-popisek" for="pru-castka">Amount (Kc)</label></div>
+            <div class="q-pruh" role="progressbar" aria-label="Wizard progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"><i class="dil" style="--hodnota: 66%"></i></div>
+          </div>
+          <div class="q-pruvodce-pata"><button class="q-btn holy">Back</button><button class="q-btn plny akcent">Next</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SWIPE ================= -->
+  <!-- SVIHNUTI RADKU. PROC jsou akce i na klavesnici: svih je gesto
+       a gesto klavesnice nema, takze kazda akce pod svihnutim musi byt
+       i tlacitko. Zdroj: recept HeroUI 2.4.26 (akce pod radkem) +
+       chovani tazeni z Motion 12.3.0 (pruzina, navrat, práh 40 bodu).
+       Práh je v bodech, ne v procentech, aby maly i velky radek
+       poustely stejne daleko. -->
+  <section class="sada">
+    <span class="lbl">SwipeActions</span>
+    <div class="pod">HeroUI swipe recipe with Motion 12.3.0 spring, 40 point threshold, every action also a button for keyboards. Live drag in soucastky.js, data-svih.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-seznam">
+          <div class="q-svih" data-svih>
+            <span class="q-svih-akce"><button class="uspech">Archive</button><button class="pozor">Delete</button></span>
+            <button class="q-polozka klik q-svih-obsah"><span class="telo"><span>Invoice 081</span><span class="druhy">12,400 Kc, drag me left</span></span></button>
+          </div>
+          <div class="q-svih otevreno" aria-hidden="true">
+            <span class="q-svih-akce"><button class="uspech" tabindex="-1">Archive</button><button class="pozor" tabindex="-1">Delete</button></span>
+            <span class="q-polozka klik q-svih-obsah posunuto"><span class="telo"><span>Open looks like this</span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TOC ================= -->
+  <!-- OBSAH STRANKY. PROC zvyraznuje, kde jsem: dlouha stranka bez
+       kompasu nuti cloveka hledat a kompas musi ukazovat polohu.
+       Zdroj: recept shadcn (kotevni seznam) + chovani z Motion useInView
+       12.3.0 (aktivni oddil podle polohy, prepis pres IntersectionObserver
+       bez knihovny). Klik nastavuje aria-current, rolovani ho drzi. -->
+  <section class="sada">
+    <span class="lbl">TableOfContents</span>
+    <div class="pod">Anchor list with active section highlighting. Click sets aria-current, scrolling keeps it. Live behavior in soucastky.js, data-obsah.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-obsah-obal">
+          <nav class="q-obsah" data-obsah aria-label="On this page">
+            <a href="#toc-a" class="q-obsah-odkaz" aria-current="true">What it is</a>
+            <a href="#toc-b" class="q-obsah-odkaz">How much</a>
+            <a href="#toc-c" class="q-obsah-odkaz">Create</a>
+          </nav>
+          <div class="q-obsah-text txt dim">The article stands next to its map. Active item pairs color with aria-current.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TABSVAR ================= -->
+  <!-- ZALOZKY NAVIC. PROC svisle a s poctem: vodorovne zalozky patri
+       obsahu, svisle filtrum v boku a pocet rika, jestli se tam vubec
+       vyplati kliknout. Zdroj: Radix Tabs 1.2.12 (roving tabindex,
+       aria-selected, automaticka i manualni aktivace) a HeroUI Tabs
+       2.4.26 (svisla varianta, odznak s poctem). -->
+  <section class="sada">
+    <span class="lbl">TabsVariants</span>
+    <div class="pod">Radix Tabs 1.2.12 vertical variant and count badges over HeroUI Tabs 2.4.26. Arrows ride the roving tabindex, selection rides aria-selected.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">svisle s poctem</span>
+            <div class="q-tabs svisle" data-putovni="svisle" data-putovni-prvek=".q-tab">
+              <button class="q-tab" aria-selected="true">Open<span class="pocet">7</span></button>
+              <button class="q-tab je-najeti" aria-selected="false">Paid<span class="pocet">21</span></button>
+              <button class="q-tab je-zaostreno" aria-selected="false">Drafts<span class="pocet">2</span></button>
+            </div>
+          </div>
+          <div><span class="stav">s ikonami</span>
+            <div class="q-tabs podtrzene" data-putovni="vodorovne" data-putovni-prvek=".q-tab">
+              <i class="q-tabs-ukazatel" style="--tab-x: 4px; --tab-w: calc(50% - 6px)"></i>
+              <button class="q-tab" aria-selected="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v14H4z"/></svg>List</button>
+              <button class="q-tab" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Board</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAGINPUT ================= -->
+  <!-- POLE SE STITKY. PROC jde stitek smazat krizkem i klavesou: krizek
+       je pro mys, Backspace pro klavesnici a oba musi vest na stejne
+       misto. Zdroj: shadcn TagInput recept (pridani Enterem a carkou,
+       mazani Backspacem) a Radix roving tabindex 1.1.19 pro pohyb mezi
+       stitky. Duplicita se neprida a pocet hlasi aria-live. -->
+  <section class="sada">
+    <span class="lbl">TagInput</span>
+    <div class="pod">Add with Enter or comma, remove with Backspace or the cross, duplicates refused. Live behavior in soucastky.js, data-stitky.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-stitky" data-stitky>
+          <span class="q-chip mala">Plumbing<button class="smaz" aria-label="Remove Plumbing">&times;</button></span>
+          <span class="q-chip mala">Masonry<button class="smaz" aria-label="Remove Masonry">&times;</button></span>
+          <input class="psani" placeholder="Add a tag" aria-label="Add a tag">
+          <span class="sr-only" role="status" data-stitky-pocet>2 tags.</span>
+        </div>
+        <div class="rada" style="margin-top: var(--s2)">
+          <div class="q-stitky je-zaostreno" aria-hidden="true"><span class="q-chip mala akcent">Focused looks like this</span><input class="psani" placeholder="Add a tag" tabindex="-1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUTOSIZE ================= -->
+  <!-- POLE, KTERE ROSTE. PROC roste jen do peti radku: nekonecne pole
+       by odsunulo tlacitko Odeslat pod okraj a clovek by ho hledal.
+       Zdroj: recept HeroUI Textarea 2.4.26 (pocatek, pocitadlo) +
+       autosize chovani (vyska podle scrollHeight, prepis bez knihovny).
+       Pocitadlo je vzdy videt, ne az pri chybe. -->
+  <section class="sada">
+    <span class="lbl">TextareaAutosize</span>
+    <div class="pod">Grows with content up to five rows, then scrolls. Counter always visible. Live growth in soucastky.js, data-auto.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-pole-auto" data-auto data-max="280">
+          <label class="q-pole-popisek" for="auto-zprava">Note for the client</label>
+          <textarea class="q-pole-vstup" id="auto-zprava" rows="2">Thanks for the patience, the north wall is done.</textarea>
+          <span class="q-pole-pocitadlo" role="status">47/280</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TIMELINEVAR ================= -->
+  <!-- OSA NAVIC. PROC tri tvary: husta osa pro prehled (kompaktni),
+       karty pro pribeh (s obrazkem a cinem) a zakladni pro vypis.
+       Zdroj: MUI Timeline 9.3.1 z @mui/lab (tecky, spojky, karty).
+       Balicek na disku neni, takze je to recept podle anatomie, stejne
+       jako zakladni osa o skupinu vys. -->
+  <section class="sada">
+    <span class="lbl">TimelineVariants</span>
+    <div class="pod">MUI Timeline 9.3.1 compact and card variants next to the basic list. Status rides dot color plus word. List with aria labels.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">kompaktni pro prehled</span>
+            <div class="q-osa kompaktni" role="list" aria-label="Today">
+              <div class="q-osa-radek ted" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div><div class="q-osa-obsah"><div class="co">Paid 12,400 Kc <span class="cas">09:41</span></div></div></div>
+              <div class="q-osa-radek" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod"></i></div><div class="q-osa-obsah"><div class="co">Sent invoice 082 <span class="cas">08:15</span></div></div></div>
+            </div>
+          </div>
+          <div><span class="stav">karty pro pribeh</span>
+            <div class="q-osa karty" role="list" aria-label="Job history">
+              <div class="q-osa-radek" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod uspech"></i><i class="q-osa-cara"></i></div><div class="q-osa-obsah"><div class="q-karta obrys"><div class="q-karta-telo"><span class="nadpis">Handover signed</span><span class="podnadpis">Friday, both sides present</span></div></div></div></div>
+              <div class="q-osa-radek" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod varovani"></i></div><div class="q-osa-obsah"><div class="q-karta obrys"><div class="q-karta-telo"><span class="nadpis">Waiting for paint</span><span class="podnadpis">Blocked 2 days</span></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TOASTSTACK ================= -->
+  <!-- STOH HLASENI. PROC nejvyse tri a zbytek pod ne: ctvrta hlaska pres
+       treti by prekryla tlacitko Zpet a clovek by prisel o cin. Zdroj
+       chovani: Sonner 2.0.7 (stoh tri viditelnych, starsi se skladaji
+       pod ne, samy odchazeji po 4 s, jdou odsunout tazenim, pocitadlo
+       skrytych). Ziva paleta appky je v povel.js, tohle je rodina pro
+       pult se stejnym chovanim. -->
+  <section class="sada">
+    <span class="lbl">ToastStack</span>
+    <div class="pod">Sonner 2.0.7 at most three visible, older stack beneath, auto leave after 4 seconds, swipe to dismiss. Live behavior in soucastky.js, data-hlas-stack.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada"><button class="q-btn plny akcent" data-hlas-pridej>Show toast</button><span class="txt dim">Try three in a row, then swipe one away.</span></div>
+        <div class="q-hlas-misto" style="height: 190px">
+          <div class="q-hlas-stack" data-hlas-stack role="region" aria-label="Notifications">
+            <div class="q-toast q-hlas uspech" role="status"><span class="znak">+</span><span class="telo">Invoice 081 paid, 12,400 Kc.</span><button class="akce">Undo</button><button class="q-hlas-zavri" aria-label="Dismiss">&times;</button></div>
+            <div class="q-toast q-hlas" role="status"><span class="znak">i</span><span class="telo">Sync finished, 3 changes up.</span><button class="q-hlas-zavri" aria-label="Dismiss">&times;</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TOOLTIPVAR ================= -->
+  <!-- NAPOVEDA NAVIC. PROC ma ctyri strany a sipku: napoveda patri
+       k prvku a sipka rika ke kteremu, kdyz jich je vedle sebe pet.
+       Zdroj: Radix Tooltip 1.2.16 (sdilene zpozdeni skupiny, strana
+       podle mista, Escape) a MUI Tooltip 9.3.1 (sipka, tmavy stitek).
+       Zpozdeni drzi soucastky.js, strana je trida. -->
+  <section class="sada">
+    <span class="lbl">TooltipVariants</span>
+    <div class="pod">Radix Tooltip 1.2.16 four sides with arrow over MUI Tooltip 9.3.1 dark label. Delay shared per group, live behavior rides data-napoveda.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec" data-napovedy>
+          <div class="rada">
+            <button class="q-btn obrys mala" data-napoveda="Saves the draft">Save<span class="q-bublina nahore" aria-hidden="true">Saves the draft</span></button>
+            <button class="q-btn obrys mala" data-napoveda="Sends to the client" tabindex="-1">Send<span class="q-bublina dole" aria-hidden="true">Sends to the client</span></button>
+          </div>
+          <div class="rada">
+            <button class="q-btn kruh tichy akcent je-zaostreno" aria-label="More info" data-napoveda="Paid 2 days late"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/></svg><span class="q-bublina vpravo" aria-hidden="true">Paid 2 days late</span></button>
+            <span class="txt dim">Focus shows it too, not just hover.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TREE ================= -->
+  <!-- STROM. PROC ma sipky, Enter i hvezdicku: strom se prochazi (sipky),
+       otevira (sipka vpravo) a rozbali cely (hvezdicka). Zdroj: Radix
+       TreeView chovani podle WAI ARIA treeview (role tree, treeitem,
+       group, aria-expanded, aria-selected) + MUI TreeView 9.3.1
+       (odsazeni 16, otoceni sipky). -->
+  <section class="sada">
+    <span class="lbl">TreeView</span>
+    <div class="pod">WAI ARIA treeview with expand, select and type structure. Arrows move, Right opens, Star expands all. Live behavior in soucastky.js, data-strom.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <ul class="q-strom" data-strom role="tree" aria-label="Job files">
+          <li role="treeitem" aria-expanded="true" aria-selected="false" tabindex="0"><span class="q-strom-radek"><i class="sipka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Contracts</span></span>
+            <ul role="group">
+              <li role="treeitem" aria-selected="true" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Offer 081.pdf</span></span></li>
+              <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Handover.doc</span></span></li>
+            </ul>
+          </li>
+          <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="sipka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Photos</span></span>
+            <ul role="group" hidden>
+              <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>North wall.jpg</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UPLOADER ================= -->
+  <!-- SEZNAM NAHRANI. PROC ma kazdy radek stav i cin: nahravani se muze
+       zaseknout a bez tlacitka Zrusit nebo Zkusit znovu je to past.
+       Zdroj: MUI LinearProgress 9.3.1 (pruh 4) + shadcn FileUpload
+       recept (radek: ikona, jmeno, velikost, pruh, akce). Velikost je
+       v MB s jednim desetinym mistem, at se vejde do radku. -->
+  <section class="sada">
+    <span class="lbl">UploaderList</span>
+    <div class="pod">One row per file with own progress, cancel and retry. Stuck uploads always offer a way out. Sizes in MB, one decimal.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-nahrat-seznam" role="list" aria-label="Uploads">
+          <div class="q-nahrat-radek" role="listitem">
+            <span class="telo"><span class="jmeno">offer-081.pdf</span><span class="popis">2.4 MB, 60%</span></span>
+            <span class="q-pruh" role="progressbar" aria-label="offer-081.pdf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><i class="dil" style="--hodnota: 60%"></i></span>
+            <button class="q-btn holy mala">Cancel</button>
+          </div>
+          <div class="q-nahrat-radek hotovo" role="listitem">
+            <span class="telo"><span class="jmeno">wall.jpg</span><span class="popis">1.1 MB, done</span></span>
+            <span class="q-hvezda plna" aria-label="Done">&check;</span>
+          </div>
+          <div class="q-nahrat-radek chyba" role="listitem">
+            <span class="telo"><span class="jmeno">video.mp4</span><span class="popis">Broken link, retry or drop again</span></span>
+            <button class="q-btn holy mala">Retry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <!-- Chování součástek. Pult ho dřív nenačítal a ukazoval jen tvar; od

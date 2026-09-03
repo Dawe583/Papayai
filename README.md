@@ -13,7 +13,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie všech 30 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
+| `/nahled` | Galerie všech 40 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -247,7 +247,7 @@ Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: peníze, zápis
 a obchod. Čtvrtá z nich byla čas a **19. srpna odešla celá**, viz
 `docs/16-backlog.md`, bod 3. Nad zbytkem je postavené doporučené jádro
 z `docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď
-a rychlý start. Nakreslených a živých je 30 obrazovek, data jsou skutečná,
+a rychlý start. Nakreslených a živých je 40 obrazovek (k tomu 3 vysunuté plochy), knihovna má 82 rodin komponent, data jsou skutečná,
 pohyb běží, ikony sedí na jedné mřížce a značka má vektor.
 
 Kontrola je automatická a musí projít celá:

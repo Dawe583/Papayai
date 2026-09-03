@@ -302,7 +302,7 @@ window.Etalon = window.Etalon || {};
       svislá přímka by tam lhala o tom, co ukazuje, tak se tam nekreslí
       vůbec. Zvýraznění buňky a dílu prstence zůstává jak bylo. */
   function aktualizujKriz(host, cil) {
-    if (zpusob(host) !== 'osa') { skryjKriz(); return; }
+    if (zpusob(host) !== 'osa' || host.classList.contains('merak')) { skryjKriz(); return; }
     var hr = host.getBoundingClientRect();
     if (!hr.width || !hr.height) { skryjKriz(); return; }
     var x;
@@ -880,7 +880,7 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // VLASTNÍ KRESBA
   //
-  // Pět typů, které appka neměla: čára, plocha, jiskra, prstenec
+  // Devět typů, které appka neměla: čára, plocha, jiskra, prstenec
   // a hustota. Všechny kreslí do SVG s rozměrem v bodech a všechny
   // rozdávají svým cílům data-bublina, takže je bublina obslouží beze
   // změny.
@@ -1633,6 +1633,279 @@ window.Etalon = window.Etalon || {};
     return s;
   }
 
+
+  /* VLNA DESIGN, NOVE KRESBY: skladane, kobliha, merak, histogram. */
+  /**
+   * SKLADANE SLOUPCE, tedy skladba celku v case.
+   *
+   * PROC NENI SKLADANY PRUH. Pruh rika, jak se deli JEDEN celek;
+   * sloupce rikaji, jak se deli celek V CASE. Kazdy sloupec je jeden
+   * mesic a dily v nem podily na nem. Zdroj: Recharts 3.10.1 BarChart
+   * se stacked ucty (layout a zaobleni jen nahore).
+   *
+   * Rozmer je v bodech (sirka 26, mezera 12, pas 120, zaklad 18),
+   * takze shoda.js zustava na nule: sloupec meri stejne na telefonu
+   * i na stole. Bublina a kriz jedou pres .cil s data-x, tedy pres
+   * tutéz cestu jako cara a jiskra (osa, ne plocha).
+   *
+   * @param o { sloupce: [{ popis, dily: [n0..n3] }], popisky: [],
+   *            legenda: [jmena], format, popis, prazdno }
+   */
+  function skladane(host, o) {
+    if (!host) return null;
+    o = o || {};
+    var g = G();
+    var sloupce = Array.isArray(o.sloupce) ? o.sloupce : [];
+    host.textContent = '';
+    host.classList.add('graf-host');
+    var celky = sloupce.map(function (s) {
+      return (s.dily || []).reduce(function (a, x) { return a + (Number(x) || 0); }, 0);
+    });
+    if (!g || !sloupce.length || g.prazdno(celky)) { prazdno(host, o.prazdno); return null; }
+
+    var st = getComputedStyle(host);
+    function t(jmeno, zaloha) {
+      var v = parseFloat(st.getPropertyValue(jmeno));
+      return isFinite(v) && v > 0 ? v : zaloha;
+    }
+    var sirka = t('--sklad-sirka', 26);
+    var mezera = t('--sklad-mezera', 12);
+    var pas = t('--sklad-pas', 120);
+    var zaklad = t('--sklad-zaklad', 18);
+    var vyskaDat = Math.max(8, pas - zaklad);
+    var strop = g.stupnice(celky).strop;
+    var format = (typeof o.format === 'function') ? o.format : cislo;
+    var popisky = Array.isArray(o.popisky) ? o.popisky : [];
+    var sirkaVse = sloupce.length * sirka + (sloupce.length - 1) * mezera;
+
+    var s = tvor('svg', 'kresba skladane');
+    atr(s, {
+      width: sirkaVse, height: pas,
+      viewBox: '0 0 ' + sirkaVse + ' ' + pas, role: 'img'
+    });
+    if (o.popis) s.setAttribute('aria-label', o.popis);
+
+    sloupce.forEach(function (sl, i) {
+      var x = i * (sirka + mezera);
+      var dily = sl.dily || [];
+      var skupina = tvor('g', 'cil');
+      var dno = pas - zaklad;
+      var soucet = 0;
+      dily.forEach(function (v, k) {
+        v = Number(v) || 0;
+        var h = strop > 0 ? (v / strop) * vyskaDat : 0;
+        var y = dno - soucet - h;
+        soucet += h;
+        var r = tvor('rect', 'seg s' + (k % 4));
+        atr(r, {
+          x: des(x), y: des(y),
+          width: sirka, height: des(Math.max(h, 0)),
+          rx: (k === dily.length - 1 && h > 2) ? 2 : 0
+        });
+        skupina.appendChild(r);
+      });
+      skupina.setAttribute('data-x', des(x + sirka / 2));
+      var radky = (o.legenda || []).map(function (jmeno, k) {
+        return jmeno + ': ' + format(Number(dily[k]) || 0);
+      });
+      if (!radky.length) radky = [format(celky[i])];
+      skupina.setAttribute('data-bublina', (sl.popis || '') + '\n' + radky.join('\n'));
+      s.appendChild(skupina);
+      if (popisky[i]) {
+        var t2 = tvor('text', 'popisek');
+        atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
+        t2.textContent = popisky[i];
+        s.appendChild(t2);
+      }
+    });
+    host.appendChild(s);
+    if (Array.isArray(o.legenda) && o.legenda.length) {
+      host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
+        return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
+      })));
+    }
+    return s;
+  }
+
+  /**
+   * KOBLIHA, tedy prstenec s mezerou dilu.
+   *
+   * PROC VLASTNI JMENO, KDYZ JE TO PRSTENEC. Prstenec umi mezeru jako
+   * volbu; kobliha ji ma POVINNE (4 body) a stred s cislem i popiskem.
+   * Je to ten graf, ktery appka kresli pro podily: diry mezi dily musi
+   * byt videt, jinak se dva sousedni dily slijou do jednoho. Zdroj:
+   * Recharts 3.10.1 Pie s paddingAngle. Bublina jede po uhlu (kruh),
+   * kriz se nekresli (stupnice kruhu neni osa).
+   *
+   * @param o totez co prstenec, mezera ma default 4 body
+   */
+  function kobliha(host, o) {
+    o = o || {};
+    if (typeof o.mezera !== 'number' || !isFinite(o.mezera)) o.mezera = 4;
+    var vysl = prstenec(host, o);
+    if (vysl && vysl.classList) vysl.classList.add('kobliha');
+    return vysl;
+  }
+
+  /**
+   * MERAK, tedy stav vuci cili na oblouku.
+   *
+   * PROC OBLOUK A NE RUČICKA S CISLOM. Cislo rika presne (48,200 Kc),
+   * oblouk rika OKAMZITE (jsme ve trech ctvrtinach cile). Rucicka by
+   * byla treti cteni teze veci a tretimu cteni uz nikdo neveri. Zdroj:
+   * Recharts 3.10.1 RadialBar (oblouk z uhlu) a TradingView
+   * Lightweight Charts 5.0.8 (JEN stupnice: tiche rysky na dilech,
+   * zadne svicky). Bublina funguje na dotyk i mys (jeden .cil),
+   * kriz se NEKRESLI: stupnice oblouku neni osa (viz aktualizujKriz).
+   *
+   * @param o { hodnota, max: 100, jmeno, format, popis, prazdno,
+   *            stredPopis }
+   */
+  function merak(host, o) {
+    if (!host) return null;
+    o = o || {};
+    var g = G();
+    var hodnota = Number(o.hodnota);
+    host.textContent = '';
+    host.classList.add('graf-host');
+    if (!g || !isFinite(hodnota)) { prazdno(host, o.prazdno); return null; }
+    var max = (Number(o.max) > 0) ? Number(o.max) : 100;
+    var format = (typeof o.format === 'function') ? o.format : cislo;
+    var podil = Math.min(1, Math.max(0, hodnota / max));
+
+    var st = getComputedStyle(host);
+    function t(jmeno, zaloha) {
+      var v = parseFloat(st.getPropertyValue(jmeno));
+      return isFinite(v) && v > 0 ? v : zaloha;
+    }
+    var vel = t('--merak-vel', 120);
+    var tah = t('--merak-tah', 12);
+    var r = vel / 2 - tah;
+    var cx = vel / 2, cy = vel / 2 + tah / 2;
+    function bod(a) {
+      return [des(cx + r * Math.cos(a)), des(cy - r * Math.sin(a))];
+    }
+    var s = tvor('svg', 'kresba merak');
+    atr(s, {
+      width: vel, height: vel / 2 + tah,
+      viewBox: '0 0 ' + vel + ' ' + (vel / 2 + tah), role: 'img'
+    });
+    if (o.popis) s.setAttribute('aria-label', o.popis);
+
+    var zac = bod(Math.PI), kon = bod(0);
+    var draha = tvor('path', 'draha');
+    atr(draha, { d: 'M ' + zac[0] + ' ' + zac[1] + ' A ' + r + ' ' + r + ' 0 0 1 ' + kon[0] + ' ' + kon[1] });
+    s.appendChild(draha);
+
+    var skupina = tvor('g', 'cil');
+    if (podil > 0) {
+      var a1 = Math.PI - podil * Math.PI;
+      var k1 = bod(a1);
+      var velky = podil > 0.5 ? 1 : 0;
+      var oblouk = tvor('path', 'hodnota');
+      atr(oblouk, { d: 'M ' + zac[0] + ' ' + zac[1] + ' A ' + r + ' ' + r + ' 0 ' + velky + ' 1 ' + k1[0] + ' ' + k1[1] });
+      skupina.appendChild(oblouk);
+    }
+    var procenta = Math.round(podil * 100);
+    skupina.setAttribute('data-bublina', (o.jmeno || '') + '\n' +
+      format(hodnota) + ' of ' + format(max) + ' · ' + procenta + '%');
+    s.appendChild(skupina);
+
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var vnej = bod(Math.PI - f * Math.PI);
+      var vnitr = (function () {
+        var rr = r - 5;
+        var a = Math.PI - f * Math.PI;
+        return [des(cx + rr * Math.cos(a)), des(cy - rr * Math.sin(a))];
+      })();
+      var ryska = tvor('line', 'ryska');
+      atr(ryska, { x1: vnitr[0], y1: vnitr[1], x2: vnej[0], y2: vnej[1] });
+      s.appendChild(ryska);
+    });
+
+    var cifra = tvor('text', 'stred-cifra');
+    atr(cifra, { x: cx, y: cy - 2, 'text-anchor': 'middle' });
+    cifra.textContent = format(hodnota);
+    s.appendChild(cifra);
+    if (o.stredPopis) {
+      var pod = tvor('text', 'stred-popis');
+      atr(pod, { x: cx, y: cy + 12, 'text-anchor': 'middle' });
+      pod.textContent = o.stredPopis;
+      s.appendChild(pod);
+    }
+    host.appendChild(s);
+    return s;
+  }
+
+  /**
+   * HISTOGRAM rozlozeni plateb.
+   *
+   * PROC VLASTNI TVAR A NE SLOUPCE. Sloupec rika hodnotu V CASE,
+   * histogram rika KOLIKRAT se hodnota stala: osa x je interval castky,
+   * osa y je pocet. Zdroj: Recharts 3.10.1 BarChart s intervaly.
+   * Rozmer v bodech (sirka 24, mezera 6, pas 110, zaklad 18), takze
+   * shoda.js zustava na nule. Bublina a kriz pres .cil s data-x.
+   *
+   * @param o { pasma: [{ popis, pocet }], format, popis, prazdno }
+   */
+  function histogram(host, o) {
+    if (!host) return null;
+    o = o || {};
+    var g = G();
+    var pasma = Array.isArray(o.pasma) ? o.pasma : [];
+    host.textContent = '';
+    host.classList.add('graf-host');
+    var pocty = pasma.map(function (p) { return Number(p.pocet) || 0; });
+    if (!g || !pasma.length || g.prazdno(pocty)) { prazdno(host, o.prazdno); return null; }
+
+    var st = getComputedStyle(host);
+    function t(jmeno, zaloha) {
+      var v = parseFloat(st.getPropertyValue(jmeno));
+      return isFinite(v) && v > 0 ? v : zaloha;
+    }
+    var sirka = t('--hist-sirka', 24);
+    var mezera = t('--hist-mezera', 6);
+    var pas = t('--hist-pas', 110);
+    var zaklad = t('--hist-zaklad', 18);
+    var vyskaDat = Math.max(8, pas - zaklad);
+    var strop = g.stupnice(pocty).strop;
+    var format = (typeof o.format === 'function') ? o.format : cislo;
+    var sirkaVse = pasma.length * sirka + (pasma.length - 1) * mezera;
+
+    var s = tvor('svg', 'kresba histogram');
+    atr(s, {
+      width: sirkaVse, height: pas,
+      viewBox: '0 0 ' + sirkaVse + ' ' + pas, role: 'img'
+    });
+    if (o.popis) s.setAttribute('aria-label', o.popis);
+
+    pasma.forEach(function (p, i) {
+      var x = i * (sirka + mezera);
+      var h = strop > 0 ? ((Number(p.pocet) || 0) / strop) * vyskaDat : 0;
+      var skupina = tvor('g', 'cil');
+      var r = tvor('rect', 'sloupec');
+      atr(r, {
+        x: des(x), y: des(pas - zaklad - h),
+        width: sirka, height: des(Math.max(h, 0)), rx: h > 2 ? 2 : 0
+      });
+      skupina.appendChild(r);
+      var hit = tvor('rect', 'cil-pole');
+      atr(hit, { x: des(x), y: 0, width: sirka, height: pas - zaklad });
+      skupina.appendChild(hit);
+      skupina.setAttribute('data-x', des(x + sirka / 2));
+      skupina.setAttribute('data-bublina', (p.popis || '') + '\n' + format(Number(p.pocet) || 0));
+      s.appendChild(skupina);
+      if (p.popis) {
+        var t2 = tvor('text', 'popisek');
+        atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
+        t2.textContent = p.popis;
+        s.appendChild(t2);
+      }
+    });
+    host.appendChild(s);
+    return s;
+  }
+
   /**
    * LEGENDA. Řada vzorků a k nim jméno, po vzoru Rechartu
    * (DefaultLegendContent): vodorovně, vlevo, zalamuje se.
@@ -1671,12 +1944,16 @@ window.Etalon = window.Etalon || {};
     schovej: schovej,
     // Volá 05-graf.js z osad() při každém překreslení cizího pásu.
     osaz: osaz,
-    // Kresba pěti typů, které appka neměla.
+    // Kresba devíti typů, které appka neměla.
     cara: cara,
     plocha: plocha,
     jiskra: jiskra,
     prstenec: prstenec,
     hustota: hustota,
+    skladane: skladane,
+    kobliha: kobliha,
+    merak: merak,
+    histogram: histogram,
     legenda: legenda,
     prazdno: prazdno
   };

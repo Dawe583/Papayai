@@ -1,0 +1,98 @@
+<!-- Client plus. Karta klienta rozsirena o kontaktni osoby se
+     jmenem, roli, mailem a telefonem, SLA, hodnoceni, priznak souhlasu
+     GDPR a historii vseho na jednom miste. Obsah pise
+     window.Etalon.obrazovky.kontakty v preview/moduly/40-obchod.js.
+
+     STAVY NA JEDNE DESCE. Idealni karta nahore, prazdno u osob,
+     preplneni v historii a rozdelany stav u hodnoceni.
+     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+<style>
+  /* Osoba. Jmeno vlevo, kontakt vpravo, role potlacene pod jmenem. */
+  .s-klientplus .osoba .role { display: block; }
+  .s-klientplus .plocha { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
+  .s-klientplus .celo { min-width: 0; }
+  @media (min-width: 900px) {
+    .s-klientplus .plocha { grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+  }
+  /* Hvezdicky. Pet mist, sviti jen udelene, zbytek je obrys. */
+  .s-klientplus .hvezdy { letter-spacing: 2px; }
+</style>
+<div class="phone">
+  <div class="screen s-klientplus">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Client</span>
+      <div class="q-osoba mt2">
+        <span class="q-avatar">BK</span>
+        <span class="telo"><span class="jmeno">Baker s.r.o.</span>
+        <span class="popis">Referral, Prague</span></span>
+      </div>
+
+      <div class="plocha">
+        <div class="celo">
+          <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
+          <span class="lbl">Contact persons</span>
+          <div class="list tight mt1" data-p="kpOsoby">
+            <div class="row osoba"><span class="k">J. Baker<span class="role muted">Owner, j.baker@mail.com</span></span><span class="v tab">+420 111 222 333</span></div>
+            <div class="row osoba"><span class="k">P. Baker<span class="role muted">Shop manager</span></span><span class="v">p.baker@mail.com</span></div>
+          </div>
+
+          <!-- PREPLNENI. Historie vseho, od nejnovejsiho, nad dvacet
+               radku se zbytek neda do archivu, ne na kartu. -->
+          <span class="lbl mt3">History</span>
+          <div class="list tight mt1" data-p="kpHistorie">
+            <div class="row"><span class="k">Proposal sent <span class="muted">2026-08-25</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Job created <span class="muted">2026-08-20</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Call note <span class="muted">2026-08-18</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Promise: send prices <span class="muted">2026-08-15</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Phase call <span class="muted">2026-08-12</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Job created <span class="muted">2026-07-30</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice paid <span class="muted">2026-07-28</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Invoice issued <span class="muted">2026-07-14</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Proposal accepted <span class="muted">2026-07-10</span></span><span class="v"></span></div>
+            <div class="row"><span class="k">Proposal sent <span class="muted">2026-07-02</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="muted">14 more in archive</span></span><span class="v"></span></div>
+          </div>
+
+          <!-- PRAZDNO. Karta bez osob neni chyba, jen zacatek. -->
+          <span class="lbl mt3">Empty</span>
+          <div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
+        </div>
+
+        <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->
+        <div class="deska-bok">
+          <span class="lbl">Agreements</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">SLA</span><span class="v" data-p="kpSla">Reply in 24 h</span></div>
+            <div class="row"><span class="k">Rating</span><span class="v hvezdy" data-p="kpHodnoceni">*****</span></div>
+            <div class="row"><span class="k">GDPR</span><span class="v" data-p="kpGdpr">Consent on file</span></div>
+          </div>
+          <!-- ROZDELAVANY STAV. Hodnoceni zapsane, ale nepotvrzene. -->
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
+          </div>
+        </div>
+
+        <!-- DRUHY BOK. Soucty klienta na jednom miste. -->
+        <div class="deska-bok">
+          <span class="lbl">Totals</span>
+          <div class="list tight mt1">
+            <div class="row"><span class="k">Spent</span><span class="v tab">132 000</span></div>
+            <div class="row"><span class="k">Jobs</span><span class="v tab">4</span></div>
+            <div class="row"><span class="k">Persons</span><span class="v tab">2</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>
