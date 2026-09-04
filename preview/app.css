@@ -2379,6 +2379,14 @@ body.app.plochy .stats .stat { background-color: transparent; }
    čárou), zůstává rytým popiskem na zemi: je to titulek oblasti,
    ne hlava desky, a deska pod ním žádná není.
 
+   PRÁZDNÝ PLÁT HLAVU NEDOSTANE. etalon.css ruší plochu skupiny
+   u .list:empty a .q-seznam:empty s odůvodněním "obdélník kolem ničeho
+   tvrdí, že se něco nenačetlo". Hlava nad takovým plátem je tentýž
+   obdélník, jen kratší: naměřeno na Cash 1440, popisek COSTS A MONTH
+   nad div.list.tight, který má childElementCount 0 a výšku 0, tedy
+   bílá deska se srovnaným spodkem a pod ní 40 bodů země. Prázdný plát
+   se proto z výběru vyjímá a popisek zůstává rytým titulkem.
+
    VÝČET PLÁTŮ JE TÝŽ, JAKÝ SÁZÍ etalon.css (oddíl PLOCHA SKUPINY),
    plus .stats a .q-callout, které plát mají z vlastních pravidel.
    .q-karta ve výčtu NENÍ: karta si hlavu nese sama (.q-karta > h3,
@@ -2401,7 +2409,8 @@ body.app.plochy .stats .stat { background-color: transparent; }
    desky nad sebou, ne jedna. */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+
-  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)) {
+  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
+  :is(.list, .q-seznam, .q-harmonika, .mods):empty)) {
   padding: var(--s1) 12px;
   border-radius: var(--r-l) var(--r-l) 0 0;
   background-color: var(--plocha-1);
@@ -2595,3 +2604,30 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    se sází za ním, takže vyhrává pořadím. Sklo se nehne: selektor nese
    body.plochy. */
 body.plochy .dock { box-shadow: var(--sk-4) !important; }
+
+/* OKRAJ PRVNÍHO ŘÁDKU V TĚLE SKUPINY SE RUŠÍ. Plát nemá výplň ani rám
+   nahoře, takže okraj jeho prvního dítěte se z něj podle CSS 2.1
+   (9.2.1.1, slévání okrajů) vyleje ven a odsune celý plát dolů. Na
+   displeji z toho byla mezera mezi hlavou a jejím vlastním tělem,
+   ačkoliv obě mají okraj nula: naměřeno na Termínech 402, hlava
+   SUPERVISED BY dole na 428,3 a plát nahoře na 436,3, tedy 8 bodů
+   země mezi dvěma díly jedné desky, a týž nález na 16 az 19 místech
+   podle šířky a skinu (sonda mimo repozitář, 40 obrazovek krát dvě
+   šířky krát Den a Noc). Původce je vždycky .mt1 nebo .mt2 na prvním
+   dítěti plátu, tady div.graf-legenda s margin-top 8.
+
+   Ruší se okraj, ne slévání. Slévání by šlo zastavit i vlastním
+   formátovacím kontextem (display: flow-root), jenže .list si v
+   etalonu za jistých okolností sází display: flex (prázdno samo
+   v desce se v ní středí) a přepsat mu display by tu obrazovku
+   rozbilo. Okraj prvního řádku uvnitř plátu stejně nemá co dělat:
+   vzduch u horní hrany dělá výplň plátu, ne okraj řádku, a etalon
+   totéž říká u .list > .prazdno. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno) > :first-child,
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) > :first-child {
+  margin-top: 0;
+}

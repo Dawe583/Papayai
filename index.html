@@ -11111,7 +11111,8 @@ transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
 }
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+
-  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)) {
+  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
+  :is(.list, .q-seznam, .q-harmonika, .mods):empty)) {
   padding: var(--s1) 12px;
   border-radius: var(--r-l) var(--r-l) 0 0;
   background-color: var(--plocha-1);
@@ -11189,6 +11190,14 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   border-top-right-radius: 0;
 }
 body.plochy .dock { box-shadow: var(--sk-4) !important; }
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno) > :first-child,
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) > :first-child {
+  margin-top: 0;
+}
 
 
   .s-uvod [hidden] { display: none !important; }
@@ -38443,6 +38452,8 @@ if (o.ctvrtleti && zacatek && !isNaN(zacatek.getTime())) {
       if (deliciG.childNodes.length) s.appendChild(deliciG);
     }
     host.appendChild(s);
+    dnoPisma(s);
+stavCisel(s, 'zadna');
     return s;
   }
 function skladane(host, o) {

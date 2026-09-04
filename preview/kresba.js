@@ -3518,6 +3518,14 @@ window.Etalon = window.Etalon || {};
       if (deliciG.childNodes.length) s.appendChild(deliciG);
     }
     host.appendChild(s);
+    dnoPisma(s);
+    /* MŘÍŽKA ROKU ČÍSLO NENESE, a je to změřené rozhodnutí. Buňka měří
+       11 bodů a rozteč 14 (05-graf.js, MRIZKA), takže se do ní
+       dvanáctibodové písmo nevejde ani jednou číslicí; 365 čísel by
+       navíc z mřížky udělalo tabulku. Hodnotu dne nese bublina
+       a aria-label. Stav se hlásí, aby ho dráha grafy.css našla
+       i tady. */
+    stavCisel(s, 'zadna');
     return s;
   }
 
