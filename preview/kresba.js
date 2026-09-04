@@ -473,6 +473,36 @@ window.Etalon = window.Etalon || {};
     return 'prorideno';
   }
 
+  /* ČÍSLO I PRO ODEČÍTAČ OBRAZOVKY.
+
+     Kresba nese role="img" a role img SVÉ POTOMKY SKRYJE: <text>
+     uvnitř je pro odečítač součást obrázku, ne text, takže číslo
+     nakreslené do kresby po téhle vlně vidí oko, ale odečítač ne.
+     Jediné, co odsud odečítač přečte, je aria-label, a ten drží
+     volající (o.popis).
+
+     Doplňuje se proto to, co v popisu ještě není: čísla, která kresba
+     opravdu nakreslila, ve stejném pořadí a stejným formátem, jakým
+     stojí v kresbě. Nic se nevymýšlí a nic se nepřeformulovává; číslo,
+     které volající v popisu už má, se nepřidává podruhé. Když kresba
+     žádné číslo nenakreslila nebo je popis nese všechna, aria-label se
+     nedotkne. */
+  function ozvi(svg) {
+    if (!svg) return;
+    var stary = svg.getAttribute('aria-label') || '';
+    var texty = svg.querySelectorAll('text.graf-cislo');
+    var nova = [];
+    for (var i = 0; i < texty.length; i++) {
+      var x = String(texty[i].textContent || '').trim();
+      if (!x) continue;
+      if (stary.indexOf(x) >= 0) continue;
+      if (nova.indexOf(x) >= 0) continue;
+      nova.push(x);
+    }
+    if (!nova.length) return;
+    svg.setAttribute('aria-label', stary ? stary + ': ' + nova.join(', ') : nova.join(', '));
+  }
+
   /* Stav čísel na kořenovém svg. Dráha, která vlastní grafy.css, z něj
      pozná, jestli kresba vypsala všechna čísla, nebo je proředila. */
   function stavCisel(svg, stav) {
@@ -2336,7 +2366,7 @@ window.Etalon = window.Etalon || {};
    * svg, ne v něm: dotykový cíl 44 bodů se v svg nedělá a rozměr
    * kresby se tím nemění (shoda.js).
    */
-  function vrstvaZnacek(znacky, popisky, body, vyskaDat) {
+  function vrstvaZnacek(znacky, popisky, body, vyskaDat, okrajOsy) {
     var vrstva = document.createElement('div');
     vrstva.className = 'znacky';
     var podleIndexu = {};
@@ -2351,7 +2381,16 @@ window.Etalon = window.Etalon || {};
       var el = document.createElement('button');
       el.type = 'button';
       el.className = 'znacka' + (skupina.length > 1 ? ' shluk' : '');
-      el.style.left = des(body[i].x - 14) + 'px';
+      /* KROUŽEK NELEZE DO ŽLÁBKU SVISLÉ OSY, 3. září. Kroužek měří
+         28 bodů a sedí na svém bodu středem, takže značka na prvním
+         bodu, který u kresby se svislou osou leží přesně na jejím
+         okraji, přesahovala čtrnáct bodů do žlábku a ležela na
+         popiskách osy. Naměřeno na Výhledu 402 v Noci Surface: kroužek
+         zabíral x 14 az 42 a popisek "-1.5M" x 0 az 24, tedy deset bodů
+         přes znaménko a první číslici. Kroužek se proto zarazí o okraj
+         osy; jeho svislá linka zůstává na bodu, takže se poloha
+         události pořád čte na bod přesně. */
+      el.style.left = des(Math.max(okrajOsy || 0, body[i].x - 14)) + 'px';
       // Kroužek sedí NAD osou, ne na ní: v základně (20 bodů) leží
       // popisky měsíců a značka na jejich řádku je zakryla (změřeno
       // na vzorníku 2. září: kroužek F ležel přes popisek MAR).
@@ -2840,12 +2879,13 @@ window.Etalon = window.Etalon || {};
     dnoPisma(s);
     stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     vtesnej(s);
+    ozvi(s);
 
     // 10. ZNAČKY UDÁLOSTÍ jako HTML vrstva NAD svg (bklit
     //     chart-markers.tsx). Leží mimo svg schválně: kroužek 28 bodů
     //     musí mít dotykový cíl 44 (vkus H2) a ten se v svg nedělá.
     if (Array.isArray(o.znacky) && o.znacky.length) {
-      host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat));
+      host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat, okrajY));
     }
 
     // 11. LEGENDA. Jen když je řad víc než jedna.
@@ -3067,6 +3107,7 @@ window.Etalon = window.Etalon || {};
         neseCislo(tk2);
         stavCisel(s, 'vsechna');
         vtesnej(s);
+        ozvi(s);
       }
     } else {
       stavCisel(s, 'zadna');
@@ -3315,6 +3356,7 @@ window.Etalon = window.Etalon || {};
     dnoPisma(s);
     vtesnej(s);
     stavCisel(s, 'vsechna');
+    ozvi(s);
 
     // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
     // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
@@ -3596,6 +3638,7 @@ window.Etalon = window.Etalon || {};
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     vtesnej(s);
+    ozvi(s);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
         return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
@@ -3717,6 +3760,7 @@ window.Etalon = window.Etalon || {};
     dnoPisma(s);
     vtesnej(s);
     stavCisel(s, 'vsechna');
+    ozvi(s);
     return s;
   }
 
@@ -3811,6 +3855,7 @@ window.Etalon = window.Etalon || {};
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     vtesnej(s);
+    ozvi(s);
     return s;
   }
 
@@ -3951,6 +3996,7 @@ window.Etalon = window.Etalon || {};
     dnoPisma: dnoPisma,
     vtesnej: vtesnej,
     usadNad: usadNad,
+    ozvi: ozvi,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,

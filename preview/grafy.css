@@ -2970,9 +2970,13 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
         sazbu pod 18,66 bodu. Je to popisek na hraně vodicí linky
         a vršku studny, tedy na místě, o kterém CSS nic neví.
 
-     3. ŽÁDNÝ TEXT V GRAFU NEMĚL LEM. Ze 58 změřených textů nesl
-        obrys jediný typ kresby (slunce). Ostatní ležely na datech
-        holé.
+     3. ŽÁDNÝ TEXT V GRAFU NEMĚL LEM. Změřeno getComputedStyle na
+        všech 58 textech sondy: paintOrder "normal" a stroke "none"
+        na každém jednom. Obrys měl v celém souboru jediný typ
+        kresby (popisek dílu slunce) a ten se do sondy nedostal.
+        Text v grafu tedy ležel na datech holý. Vržený stín pod ním
+        být nemůže: preview/pohyb.css maže v téhle kůži i
+        text-shadow (docs/material.md, oddíl 3, bod 3).
 
    CO S TÍM. Tři pravidla níž, každé na jednu z těch tří věcí.
    ============================================================ */
@@ -3001,16 +3005,22 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
    Nejhorší z těch čtyř je 5,74:1, tedy o 28 procent nad laťkou.
    Plná tuš --ink jde na 12,33 az 19,44:1. A hlavně: je to číslo,
    které NEZÁVISÍ na tom, co pod textem leží, protože lem je mezi
-   nimi. Tři a půl bodu obrysu (3 body šířky, tedy 1,5 na každou
-   stranu) stačí na dvanáctibodové písmo, jehož nejtenčí tah měří
-   1,4 bodu; naměřeno na snímku vzorníku při čtyřnásobném zvětšení.
+   nimi. Půldruhého bodu na každou stranu (šířka obrysu tři, půlka
+   ven a půlka pod výplň) stačí na dvanáctibodové písmo, jehož
+   nejtenčí tah měří 1,4 bodu; naměřeno na snímku vzorníku při
+   čtyřnásobném zvětšení.
 
    PROČ NA VŠECHNY TEXTY V KRESBĚ A NE JEN NA ČÍSLA. Lem barvou
    plochy je NA ploše neviditelný (poměr 1,00:1 sám k sobě), takže
    pravidlo nic nestojí tam, kde není potřeba, a chytí i kresbu,
    která do appky teprve přibude. Selektor bere značku text, ne
    třídu: .hodnota je na měřáku CESTA s tahem 12 bodů v akcentu
-   a obrys barvou plochy by z ní udělal duchu. */
+   a obrys barvou plochy by z ní udělal ducha.
+
+   NAMĚŘENO PO: getComputedStyle na 60 textech v kresbách Výhledu
+   a Kasy, telefon i stůl, Den i Noc, vrací paintOrder "stroke"
+   a stroke barvu studny na všech; před opravou vracelo "normal"
+   a "none" na všech 58. */
 .kresba { --graf-lem: var(--plocha-1); }
 body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
 .kresba text {
@@ -3040,8 +3050,8 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
 .kresba.slunce .popisek-dilu { stroke: var(--graf-lem); }
 
 /* HÁČKY OD DRÁHY KRESBY, zavedené 4. září (kresba.js, kresby.js).
-   Píší se sem, aby platily v ten den, kdy je kresba začne sázet,
-   a do té doby jsou tichá pravidla bez shody.
+   Ověřeno na sestavení téhož dne: .graf-cislo a .graf-lem už kresba
+   sází, data-usazeni a data-cisla jsou domluvené a dopisují se.
 
    .graf-lem  nese kresba prezentačními atributy (paint-order,
               stroke --plocha-1, stroke-width 3). Prezentační atribut
@@ -3078,8 +3088,18 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
    navíc dorazil popisek osy na štítek pásma, mezi kterými je dneska
    osm bodů vzduchu (naměřeno na Runwayi 402: "0" končí na 24,
    "Burn ..." začíná na 32). Skutečná náprava je okap, tedy aby si
-   kresba vlevo nechala místo; to je v kresba.js a je to poslané tam.
-   Tohle pravidlo do té doby drží pravdu čísla, ne jeho polohu.
+   kresba vlevo nechala místo, a ta patří do kresba.js.
+
+   NAMĚŘENO PO, a jsou to dvě opravy, ne jedna. Dráha kresby okap
+   mezitím zavedla, takže popisky svislé osy nepřetékají vlevo už
+   vůbec (bylo osm bodů, je nula). Zbytek přesahu drží tohle
+   pravidlo: na Runwayi 402 zbývají tři body nahoře u "2M" a bod
+   dole u měsíců, v trychtýři dva nahoře a dva dole, ve vzorníku
+   nejvíc čtyři body vpravo u cílové plochy trychtýře a tři nahoře
+   u mřížky rozptylu. Nic z toho nepřeleze dvanáctibodové odsazení
+   hostitele, tedy nic nevyleze z plátu ven. Změřeno obdélníkem
+   každého potomka kresby proti obdélníku svg, na všech kresbách
+   vzorníku i na Runwayi.
 
    VÝČET JE TÝŽ JAKO U STUDNY o kus výš a schválně: co nemá rám,
    nemá co přetékat. Budík a prstenec si drážku kreslí sami, jiskra

@@ -175,6 +175,10 @@
     if (vyberProredit && k.prored) stav = k.prored(svg.querySelectorAll(vyberProredit), vzduch);
     if (k.vtesnej) k.vtesnej(svg);
     if (k.stavCisel) k.stavCisel(svg, stav);
+    // Odečítač obrazovky čte z kresby jenom aria-label, protože role
+    // img své potomky skryje; ozvi() do něj doplní čísla, která popis
+    // volajícího ještě nenese (důvod a meze u ozvi v kresba.js).
+    if (k.ozvi) k.ozvi(svg);
   }
 
   /** Číslo do bubliny. Formát drží data.js (mezery po tisících podle
@@ -1299,6 +1303,16 @@
       // 160 body šířky (viz níž), takže "prorideno" je stav, kdy zbyl
       // jenom střed.
       if (K() && K().stavCisel) K().stavCisel(s, popiskyG.childNodes.length ? 'vsechna' : 'prorideno');
+      /* SOUČET DO aria-label RUČNĚ. Střed slunce je HTML tlačítko mimo
+         svg, takže ozvi() ho nenajde: hledá text.graf-cislo uvnitř
+         kresby. Pro odečítač je to přitom jediné číslo, které slunce
+         nese, a role="img" na svg mu ostatní zavře. */
+      if (cifraS.textContent) {
+        var popisS = s.getAttribute('aria-label') || '';
+        if (popisS.indexOf(cifraS.textContent) < 0) {
+          s.setAttribute('aria-label', popisS ? popisS + ': ' + cifraS.textContent : cifraS.textContent);
+        }
+      }
 
       // Střed je tlačítko: v kořeni ukazuje součet, po zavrtání vede
       // zpátky. Zásahová plocha 44 bodů drží ::before (grafy.css, H2).
@@ -1827,6 +1841,12 @@
         hod.setAttribute('data-usazeni', 'konec');
         hod.textContent = cislo(z.hodnota);
         radek.appendChild(jm);
+        // Mezera jako TEXTOVÝ UZEL, ne jako odsazení: dokud dráha, která
+        // vlastní grafy.css, nedá .q-tok-popisek pravidlo na rozestup
+        // jména a čísla, slily by se dva sousední inline uzly do
+        // jednoho slova (naměřeno ve zkušebně: "A60" místo "A 60").
+        // S pravidlem v CSS mezera nikomu nevadí, bez něj drží význam.
+        radek.appendChild(document.createTextNode(' '));
         radek.appendChild(hod);
         sloupecEl.appendChild(radek);
       });

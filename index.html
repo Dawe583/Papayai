@@ -2471,7 +2471,7 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
   background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
 }
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *) {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
@@ -5292,11 +5292,21 @@ body.plochy .q-jezdec-hlava::before {
   background-image: var(--sk-lic);
   pointer-events: none;
 }
-body.plochy.plochy.plochy.plochy.plochy.plochy.plochy
-  :is(.q-hledani .vstup, .q-cislo input, .q-stitky .psani) {
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
+body.plochy .q-pole-vstup {
+  border-color: transparent;
+  background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+body.plochy .q-pole-vstup:focus {
+  border-color: var(--akcent);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
+}
+body.plochy .q-pole-vstup:is(:hover, .je-najeti) {
+  border-color: var(--ink-3);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
 }
 body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys, .klik)) {
   border: 1px solid transparent;
@@ -5515,9 +5525,9 @@ transition: background-color var(--t-ovladac) var(--ease-inout);
       var(--led, var(--ink-3)) 58%,
       rgba(0, 0, 0, 0.38) 100%);
 }
-.q-led.sviti { --led: var(--uspech); }
-.q-led.ceka { --led: var(--varovani); }
-.q-led.chyba { --led: var(--pozor); }
+.q-led.uspech { --led: var(--uspech); }
+.q-led.varovani { --led: var(--varovani); }
+.q-led.pozor { --led: var(--pozor); }
 .q-led.zhasnuto { --led: var(--plocha-4); }
 .q-drazka {
   position: relative;
@@ -25038,9 +25048,9 @@ __|</pre>
                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--uhel: -135deg"><i class="ryska"></i></button>
             <button type="button" class="q-knoflik" role="slider" aria-label="Value"
                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--uhel: 0deg"><i class="ryska"></i></button>
-            <span class="q-led sviti" role="img" aria-label="Status"></span>
-            <span class="q-led ceka" role="img" aria-label="Status"></span>
-            <span class="q-led chyba" role="img" aria-label="Status"></span>
+            <span class="q-led uspech" role="img" aria-label="Status"></span>
+            <span class="q-led varovani" role="img" aria-label="Status"></span>
+            <span class="q-led pozor" role="img" aria-label="Status"></span>
             <span class="q-led zhasnuto" role="img" aria-label="Status"></span>
           </div>
           <div class="vzorek">
@@ -36606,6 +36616,21 @@ function sedi(vybrane) {
     }
     return 'prorideno';
   }
+function ozvi(svg) {
+    if (!svg) return;
+    var stary = svg.getAttribute('aria-label') || '';
+    var texty = svg.querySelectorAll('text.graf-cislo');
+    var nova = [];
+    for (var i = 0; i < texty.length; i++) {
+      var x = String(texty[i].textContent || '').trim();
+      if (!x) continue;
+      if (stary.indexOf(x) >= 0) continue;
+      if (nova.indexOf(x) >= 0) continue;
+      nova.push(x);
+    }
+    if (!nova.length) return;
+    svg.setAttribute('aria-label', stary ? stary + ': ' + nova.join(', ') : nova.join(', '));
+  }
 function stavCisel(svg, stav) {
     if (svg) svg.setAttribute('data-cisla', stav || 'vsechna');
   }
@@ -37701,7 +37726,7 @@ function znackyNaIndexy(znacky, popisky) {
     });
     return mapa;
   }
-function vrstvaZnacek(znacky, popisky, body, vyskaDat) {
+function vrstvaZnacek(znacky, popisky, body, vyskaDat, okrajOsy) {
     var vrstva = document.createElement('div');
     vrstva.className = 'znacky';
     var podleIndexu = {};
@@ -37716,7 +37741,7 @@ function vrstvaZnacek(znacky, popisky, body, vyskaDat) {
       var el = document.createElement('button');
       el.type = 'button';
       el.className = 'znacka' + (skupina.length > 1 ? ' shluk' : '');
-      el.style.left = des(body[i].x - 14) + 'px';
+el.style.left = des(Math.max(okrajOsy || 0, body[i].x - 14)) + 'px';
 el.style.top = des(Math.max(0, vyskaDat - 30)) + 'px';
       el.setAttribute('aria-label', skupina[0].nadpis || 'Event');
       var ikona = document.createElement('i');
@@ -38018,8 +38043,9 @@ if (cifraKon && koncovy) usadCifru(cifraKon, tela, koncovy, vyskaDat);
 dnoPisma(s);
     stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     vtesnej(s);
+    ozvi(s);
 if (Array.isArray(o.znacky) && o.znacky.length) {
-      host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat));
+      host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat, okrajY));
     }
 if (rady.length > 1 && o.legenda !== false) {
       var leg = legenda(rady.map(function (rada, k) {
@@ -38174,6 +38200,7 @@ if (idxKon >= 0 && body[idxKon].hodnota !== null && o.cislo !== false) {
         neseCislo(tk2);
         stavCisel(s, 'vsechna');
         vtesnej(s);
+        ozvi(s);
       }
     } else {
       stavCisel(s, 'zadna');
@@ -38311,6 +38338,7 @@ cifra = cislovka(tvor('text', 'stred-cifra'), 'stred');
     dnoPisma(s);
     vtesnej(s);
     stavCisel(s, 'vsechna');
+    ozvi(s);
 if (o.stred !== false && cifra) {
       var puvodni = cifra.textContent;
       s.__mirim = function (cil) {
@@ -38495,6 +38523,7 @@ var celkovy = cislovka(tvor('text', 'hodnota'), 'nad');
 prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     vtesnej(s);
+    ozvi(s);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
         return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
@@ -38581,6 +38610,7 @@ usadStred(s, cy - tah);
     dnoPisma(s);
     vtesnej(s);
     stavCisel(s, 'vsechna');
+    ozvi(s);
     return s;
   }
 function histogram(host, o) {
@@ -38648,6 +38678,7 @@ var poc = cislovka(tvor('text', 'hodnota'), 'nad');
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     vtesnej(s);
+    ozvi(s);
     return s;
   }
 function legenda(polozky, volby) {
@@ -38721,6 +38752,7 @@ lem: lem,
     dnoPisma: dnoPisma,
     vtesnej: vtesnej,
     usadNad: usadNad,
+    ozvi: ozvi,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,
@@ -38792,6 +38824,7 @@ function dokonci(svg, vyberProredit, vzduch) {
     if (vyberProredit && k.prored) stav = k.prored(svg.querySelectorAll(vyberProredit), vzduch);
     if (k.vtesnej) k.vtesnej(svg);
     if (k.stavCisel) k.stavCisel(svg, stav);
+if (k.ozvi) k.ozvi(svg);
   }
 function cislo(x) {
     var d = D();
@@ -39427,6 +39460,12 @@ polozka(koren, 0, 0, 1);
       if (K() && K().dnoPisma) K().dnoPisma(s);
       if (K() && K().vtesnej) K().vtesnej(s);
 if (K() && K().stavCisel) K().stavCisel(s, popiskyG.childNodes.length ? 'vsechna' : 'prorideno');
+if (cifraS.textContent) {
+        var popisS = s.getAttribute('aria-label') || '';
+        if (popisS.indexOf(cifraS.textContent) < 0) {
+          s.setAttribute('aria-label', popisS ? popisS + ': ' + cifraS.textContent : cifraS.textContent);
+        }
+      }
 tlacit.addEventListener('click', function () {
         if (cesta.length < 2) return;
         cesta.pop();
@@ -39779,6 +39818,7 @@ var radek = document.createElement('span');
         hod.setAttribute('data-usazeni', 'konec');
         hod.textContent = cislo(z.hodnota);
         radek.appendChild(jm);
+radek.appendChild(document.createTextNode(' '));
         radek.appendChild(hod);
         sloupecEl.appendChild(radek);
       });

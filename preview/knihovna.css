@@ -4985,67 +4985,81 @@ body.plochy .q-jezdec-hlava::before {
   pointer-events: none;
 }
 
-/* ----- Vstupní pole. Proč tady žádné pravidlo NENÍ -----
+/* ----- Vstupní pole. .q-pole-vstup -----
 
-   Přechodový rám dostalo v téhle vlně skoro všechno, co má hranu,
-   ale .q-pole-vstup ne, a je to měřená mez, ne opomenutí. Vryp všech
-   vstupů drží etalon.css, oddíl VSTUP JE VRYP, pravidlem
-   body.plochy :is(input, textarea, select):not([type="checkbox"])
-   ...:not(.datum *), tedy s vahou 0,7,2 (jedna třída, sedm negací
-   s atributem nebo třídou, dva prvky). Cokoliv odsud má nejvýš
-   0,3,1, takže druhá vrstva výplně se na displej nedostane;
-   ověřeno sondou getComputedStyle na pultu: pole hlásilo
-   background-image s JEDNÍM přechodem a background-clip padding-box,
-   ačkoliv tady stálo dvouvrstvé pravidlo s border-box. Přebít by to
-   šlo jedině !important, a ten je v tomhle repozitáři vyhrazený
-   stínu a rytině (pohyb.css je maže hvězdičkou, viz docs/material.md,
-   oddíl 3); psát ho kvůli ozdobě rámu by tu smlouvu rozmělnilo.
+   Pole má rám z kresby jeden bod (border: var(--w-s) solid
+   var(--rule-d), viz .q-pole-vstup výš), takže se stejně jako
+   u zaškrtávátka jen mění linka z jedné barvy na přechod. Bere rám
+   DRÁHY, tedy nahoře tmavý a dole světlý: pole je důlek, píše se do
+   něj. Vryp --sk-v a výplň drží pravidlo o dva tisíce řádků výš,
+   tenhle blok přidává jenom druhou vrstvu a její ořez.
 
-   Pole tím o hloubku nepřijde: vryp --sk-v a výplň --sk-vryp-plocha
-   z etalonu na něm platí dál, jen mu hranu nese vlastní jednobodová
-   linka --rule-d a při zaostření dvoubodový akcent, tedy tak, jak to
-   měl už před vlnou 17. Kdo bude chtít rám i sem, ať ho dá do TOHO
-   pravidla v etalonu; je to jedno místo pro všechny vstupy appky. */
+   ŠLO TO AŽ OD 3. ZÁŘÍ. Do té doby přebíjelo výplň pole pravidlo VSTUP
+   JE VRYP v etalon.css, které dává vryp všem vstupům appky a má váhu
+   0,8,2; odsud se dá napsat nejvýš 0,3,1, takže druhá vrstva výplně se
+   na displej nedostala. Naměřeno sondou: pole hlásilo background-image
+   s JEDNÍM přechodem a background-clip padding-box. Etalon má od té
+   doby výjimku :not(:is(.q-pole-vstup, ...)), takže na knihovní pole
+   nesahá a stačí obyčejná váha bez !important.
 
-/* VNOŘENÉ POLE UVNITŘ DRÁŽKY NESMÍ MÍT DRUHOU DRÁŽKU.
+   VOLIČ A KOMBO V TOMHLE VÝČTU SCHVÁLNĚ NEJSOU. Výjimka v etalonu
+   jmenuje .q-pole-vstup, .q-hledani, .q-cislo a .q-stitky, ne
+   .q-vyber-vstup a .q-kombo-vstup; ty si vryp dál berou od etalonu
+   a rám odsud by se na ně nedostal. Napsat je sem by znamenalo
+   pravidlo, které o dvou třetinách svého selektoru lže. Kdo je bude
+   chtít taky, dopíše je do té výjimky v etalonu, ne sem.
 
-   Totéž pravidlo z etalonu má ale i druhý následek a ten opravit
-   MUSÍM, protože ho způsobil až tenhle soubor: číselník (.q-cislo),
-   pole se štítky (.q-stitky) a vyhledávací pole (.q-hledani) jsou od
-   téhle vlny drážky, a <input> uvnitř nich si od etalonu bere vlastní
-   vryp. Naměřeno sondou na pultu: .q-hledani .vstup, .q-cislo input
-   i .q-stitky .psani hlásily background-image --sk-vryp-plocha,
-   box-shadow ANO a border-radius 12, tedy uvnitř drážky široké 44
-   bodů ležela druhá drážka vysoká 24, viditelná jako obdélník kolem
-   zástupného textu.
+   ZAOSTŘENÍ A NAJETÍ SI LINKU BEROU ZPÁTKY. Zaostřené pole kreslí
+   dvoubodovou linku v akcentu a najetí ji ztmaví na --ink-3; obojí je
+   informace, ne ozdoba, a přechodový rám by ji přebil, protože leží ve
+   výplni a ne v barvě linky. Váha to sama neudělá: obě ta pravidla
+   mají 0,2,0 a tenhle blok 0,2,1. Na obou stavech se proto ořez vrací
+   na padding-box a druhá vrstva odchází.
+
+   CHYBOVÉ POLE ZŮSTÁVÁ, JAK BYLO, a nemuselo se pro to nic psát:
+   .q-pole.chyba .q-pole-vstup má 0,3,0 a přebíjí i tenhle blok, takže
+   si linku --pozor drží samo. Totéž platí pro výplňovou variantu
+   .q-pole.vypln .q-pole-vstup. */
+body.plochy .q-pole-vstup {
+  border-color: transparent;
+  background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+body.plochy .q-pole-vstup:focus {
+  border-color: var(--akcent);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
+}
+body.plochy .q-pole-vstup:is(:hover, .je-najeti) {
+  border-color: var(--ink-3);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
+}
+
+/* VNOŘENÉ POLE UVNITŘ DRÁŽKY NEMÁ DRUHOU DRÁŽKU, A DRŽÍ TO ETALON.
+
+   Číselník (.q-cislo), pole se štítky (.q-stitky) a vyhledávací pole
+   (.q-hledani) jsou od téhle vlny drážky a <input> uvnitř nich si
+   bral vlastní vryp z pravidla VSTUP JE VRYP (etalon.css, oddíl téhož
+   jména), tedy uvnitř drážky ležela druhá drážka. Naměřeno sondou na
+   pultu: všechna tři vnořená pole hlásila background-image
+   --sk-vryp-plocha, box-shadow ANO a border-radius 12.
 
    Plocha v ploše se ruší (docs/material.md, oddíl 1): vnořené pole je
-   sazba NA drážce, ne druhá drážka. Vryp mu tedy zhasne úplně.
+   sazba NA drážce, ne druhá drážka.
 
-   !IMPORTANT JE TU NUTNOST, NE OZDOBA, a je to jiný případ než rám
-   o odstavec výš: tam šlo o to něco PŘIDAT, tady o to něco ZRUŠIT,
-   a rušení stínu s !important je v téhle kůži běžný zápis (celý oddíl
-   CO HLOUBKU NEDOSTANE výš). U výplně platí totéž.
+   OPRAVENO NA STRANĚ PRAVIDLA, NE PŘEBITÍM. Etalonový vryp má od
+   3. září výjimku :not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *,
+   .q-stitky *)), takže na tahle pole vůbec nesahá a odsud netřeba ani
+   !important, ani zvyšovat váhu. Kdo postaví další drážku s polem
+   uvnitř, dopíše se do TÉ výjimky; tady by musel opisovat obcházení.
 
-   SEDMKRÁT .plochy JE SPOČÍTANÁ VÁHA, NE ZOUFALSTVÍ. Etalonový vryp
-   vstupů nese !important taky, takže mezi dvěma důležitými deklaracemi
-   rozhoduje specifičnost. U etalonu je 0,8,2: jedna třída .plochy,
-   pět negací s atributem [type=...], negace .psaci, negace .datum *
-   (tedy sedm krát 0,1,0), k tomu body a :is(input, textarea, select),
-   tedy dva prvky. Tady se skládá z body (0,0,1), z N krát .plochy
-   (0,N,0) a z nejtěžšího argumentu :is(), což je .q-hledani .vstup
-   (0,2,0); N musí být aspoň 7, aby druhé číslo bylo 9 proti 8.
-   Se šesti to bylo 0,8,1 proti 0,8,2, tedy remíza na třídách
-   a prohra na prvcích, a sonda to potvrdila: vnořené pole dál hlásilo
-   --sk-v. Opakovaná třída je v tomhle repozitáři zavedený zápis pro
-   tenhle účel, etalon.css sám píše body.plochy.plochy .q-pole
-   .q-pole-vstup ze stejného důvodu. */
-body.plochy.plochy.plochy.plochy.plochy.plochy.plochy
-  :is(.q-hledani .vstup, .q-cislo input, .q-stitky .psani) {
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
+   Vlastní pravidlo tu proto žádné nestojí. Výplň si pole ruší samo
+   v základní kresbě (.q-hledani .vstup má background: none, .q-cislo
+   input a .q-stitky .psani background: transparent), tedy sazba leží
+   rovnou na drážce, a stín nemá odkud vzít. Ověřeno sondou po změně
+   etalonu: background-image none a box-shadow none na všech třech. */
 
 /* ----- Štítek, číselník a pole se štítky -----
 
@@ -5407,9 +5421,19 @@ body.plochy .q-pruh > .dil {
       var(--led, var(--ink-3)) 58%,
       rgba(0, 0, 0, 0.38) 100%);
 }
-.q-led.sviti { --led: var(--uspech); }
-.q-led.ceka { --led: var(--varovani); }
-.q-led.chyba { --led: var(--pozor); }
+/* STAVY SE JMENUJÍ JAKO VŠUDE JINDE V KNIHOVNĚ (uspech, varovani,
+   pozor), a není to jen sloh. Návrh vlny je pojmenoval sviti, ceka
+   a chyba, jenže SVITI I CEKA JSOU TŘÍDY, KTERÉ PŘEHAZUJE SKRIPT:
+   preview/pohyb.js sází .ceka na prvky čekající pod ohybem a po
+   dojezdu ji zase sundá, .sviti přehazuje pohyb.js taky. Naměřeno
+   v sestavené appce: druhá kontrolka ve vzorníku hlásila className
+   "q-led" bez ceka a proměnná --led byla prázdná, tedy dioda byla
+   šedá místo jantarové, ačkoliv v příslušné značce ta třída stála.
+   Se stavovými jmény ke srážce dojít nemůže; jsou to táž jména,
+   jaká nese .q-chip, .q-alert i .q-znak-dot. */
+.q-led.uspech { --led: var(--uspech); }
+.q-led.varovani { --led: var(--varovani); }
+.q-led.pozor { --led: var(--pozor); }
 .q-led.zhasnuto { --led: var(--plocha-4); }
 
 /* ===== ZAPUŠTĚNÁ DRÁŽKA PRO POKROK. .q-drazka =====

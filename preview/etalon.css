@@ -7487,8 +7487,28 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
    tmavý obdélník: sonda 402, .datum 140 x 26 top 118,4 r 9999,
    .rucne 96 x 44 top 109,4 r 12, obojí --sk-v. Vryp nese jen obal,
    pole uvnitř zůstávají průhledná (background: none z etalonu výš)
-   a svit zaměření bere obal přes :focus-within (níž, OPRAVÁŘ). */
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *) {
+   a svit zaměření bere obal přes :focus-within (níž, OPRAVÁŘ).
+
+   3. ZÁŘÍ, VLNA 17: ČTYŘI VÝJIMKY NAVÍC, A JE TO ÚKLID PO OBCHÁZENÍ.
+   Dráha vzorníku hlásila, že tohle pravidlo bere druhý vryp i polím,
+   která už uvnitř vlastní drážky leží: .q-hledani .vstup, .q-cislo
+   input a .q-stitky .psani. Vryp ve vrypu není hlubší vryp, je to
+   jedna rozbitá drážka, přesně jako u .datum o odstavec výš. Dráha to
+   obešla sedmkrát opakovanou třídou .plochy, tedy váhou 0,9,1; to
+   funguje, ale je to zápis, který nikdo po roce nepřečte, a příště by
+   ho musel opsat každý, kdo postaví další vnořené pole.
+
+   .q-pole-vstup je čtvrtá výjimka a je z jiného důvodu: knihovní pole
+   má vlastní recept včetně přechodového rámu a odsud se na váhu
+   tohohle pravidla nedosáhne. Do vlny 17 vyhrával etalon a knihovní
+   pole tím o rám přišlo.
+
+   VÝJIMKY JDOU JEDNÍM :not(:is(...)), ne čtyřmi :not(). Váha :is()
+   je váha jeho NEJSPECIFIČTĚJŠÍHO argumentu, tedy jedna třída, takže
+   pravidlo stoupne o jednu třídu místo o čtyři. Kdo píše výjimku, má
+   ubírat, ne přidávat: čtyři samostatné :not() by z tohohle pravidla
+   udělaly ještě větší zeď, než už je. */
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
