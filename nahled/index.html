@@ -16750,11 +16750,11 @@ body.plochy .graf-prazdno {
   flex: none;
 }
 /* Vzorek prvního dílu jde s prstencem: legenda, která ukazuje jinou
-   barvu než tah, který popisuje, je horší než žádná legenda. */
-.graf-legenda .d0.vzorek { background: var(--graf-rada-akcent); }
-.graf-legenda .r1.vzorek, .graf-legenda .d1.vzorek { background: var(--ink-2); }
-.graf-legenda .d2.vzorek { background: var(--ink-3); }
-.graf-legenda .d3.vzorek { background: var(--plocha-3); }
+   barvu než tah, který popisuje, je horší než žádná legenda.
+   Barvy rodiny d0 az d3 a r1 az r3 stojí od 4. září o kus níž
+   (oddíl LEGENDA: SVISLÝ TVAR, PRUHY A PROCENTA), a to na jednom
+   řádku s pruhem téže řady. Tady byla jenom polovina páru a druhá
+   polovina se s ní proto mohla rozejít, což se taky stalo. */
 .graf-legenda .akcent.vzorek { background: var(--akcent); }
 .graf-legenda .uspech.vzorek { background: var(--uspech); }
 .graf-legenda i {
@@ -17265,7 +17265,11 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
 .kresba.trychtyr .hodnota {
   fill: var(--ink);
-  font-size: var(--t6);
+  /* Velikost drží od 4. září společné pravidlo pro všechny hodnoty
+     u značky (oddíl ČÍSLO U ZNAČKY MÁ VELIKOST na konci souboru).
+     Zápis tady zůstává, aby se rodina četla na jednom místě celá,
+     a nese totéž číslo; kdyby se rozešel, je to v obou. */
+  font-size: var(--t5);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -17314,7 +17318,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.kresba.budik .stred-popis { fill: var(--ink-3); font-size: 12px; }
+.kresba.budik .stred-popis { fill: var(--ink-3); font-size: var(--t6); }
 
 /* ============================================================
    SLUNCE (kresby.js slunce)
@@ -17351,7 +17355,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    plochy, takže text drží kontrast na dílu i nad mezerou mezi díly. */
 .kresba.slunce .popisek-dilu {
   fill: var(--ink);
-  font-size: 12px;
+  font-size: var(--t6);
   paint-order: stroke;
   stroke: var(--plocha-1);
   stroke-width: 2.5px;
@@ -17401,7 +17405,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .q-slunce-stred:disabled { cursor: default; }
 .q-slunce-stred b { font-size: var(--t5); font-weight: 500; font-variant-numeric: tabular-nums; }
-.q-slunce-stred span { font-size: 12px; color: var(--ink-3); }
+.q-slunce-stred span { font-size: var(--t6); color: var(--ink-3); }
 .q-slunce-stred:not(:disabled):active { transform: translate(-50%, -50%) scale(0.96); }
 .q-slunce-drobecky { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--s1); }
 .q-slunce-drobecky[hidden] { display: none; }
@@ -17417,7 +17421,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.pavucina { overflow: visible; }
 .kresba.pavucina .uroven { fill: none; stroke: var(--rule-d); stroke-width: 1; opacity: 0.6; }
 .kresba.pavucina .osa { stroke: var(--rule-d); stroke-width: 1; }
-.kresba.pavucina .popisek { fill: var(--ink-3); font-size: 12px; }
+.kresba.pavucina .popisek { fill: var(--ink-3); font-size: var(--t6); }
 .kresba.pavucina .polygon { fill: var(--graf-rada-1); fill-opacity: 0.2; stroke: var(--graf-rada-1); stroke-width: 1.5; }
 .kresba.pavucina .polygon.r1 { fill: var(--graf-rada-akcent); fill-opacity: 0.15; stroke: var(--graf-rada-akcent); }
 .kresba.pavucina .polygon.mirim { fill-opacity: 0.35; }
@@ -17461,7 +17465,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.kresba.prstence .stred-popis { fill: var(--ink-3); font-size: 12px; }
+.kresba.prstence .stred-popis { fill: var(--ink-3); font-size: var(--t6); }
 
 /* ============================================================
    TOK (kresby.js tok)
@@ -17505,7 +17509,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .q-tok-sloupec:nth-child(2) { align-items: center; text-align: center; }
 .q-tok-sloupec:last-child { align-items: flex-end; text-align: right; }
 .q-tok-popisek {
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   text-wrap: pretty;
   overflow: hidden;
@@ -17535,7 +17539,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .graf-osa-popis {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -17658,7 +17662,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .q-kostra-popisek {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   font-weight: 500;
 }
@@ -17769,8 +17773,8 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .graf-bublina .hodnoty .tecka.akcent { background: var(--graf-rada-akcent); }
 .graf-bublina .znacky { display: block; margin-top: 6px; }
 .graf-bublina .znacky[hidden] { display: none; }
-.graf-bublina .znacky b { display: block; font-size: 12px; font-weight: 500; }
-.graf-bublina .znacky span { display: block; font-size: 12px; color: var(--ink-3); }
+.graf-bublina .znacky b { display: block; font-size: var(--t6); font-weight: 500; }
+.graf-bublina .znacky span { display: block; font-size: var(--t6); color: var(--ink-3); }
 /* Překlopení u kraje (bklit tooltip-box.tsx: scale 0,85 na 1 s posunem
    20 bodů, pružina 300/25). Bez animace vypadá skok o šířku bubliny
    jako porucha; 250 ms je nejbližší doba z MUI (standard). */
@@ -17796,7 +17800,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   border-radius: 11px;
   background: var(--ink);
   color: var(--plocha-1);
-  font-size: 12px;
+  font-size: var(--t6);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -17839,7 +17843,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .graf-legenda .kus .procento {
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 .graf-legenda .kus .pruh {
@@ -17866,6 +17870,34 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .graf-legenda .kus.r2 .pruh > i, .graf-legenda .r2.vzorek { background: var(--graf-rada-3); }
 .graf-legenda .kus.r3 .pruh > i, .graf-legenda .r3.vzorek { background: var(--graf-rada-4); }
 .graf-legenda .r0.vzorek { background: var(--graf-rada-1); }
+/* RODINA d* MĚLA PUNTÍK A NEMĚLA PRUH, 4. září.
+
+   Legenda umí dvě rodiny tříd: r0 az r3 (řady kresby) a d0 az d3
+   (díly celku, sází je třeba Supervised by na Termínech,
+   preview/moduly/70-terminy.js). Pravidla na puntík (.vzorek) mají
+   obě, pravidlo na pruh mělo jenom r*, takže pruh u d* propadal na
+   výchozí --graf-rada-1. NAMĚŘENO getComputedStyle nad živým uzlem
+   na Termínech 402, Den Surface: rodič ".kus d0", dítě <i> bez
+   třídy, background rgba(0, 0, 0, 0.87), zatímco puntík téhož řádku
+   měl akcent #0d47a1. Jedna řada, dvě barvy, tedy legenda, která
+   o sobě lže.
+
+   PROČ ČERNÁ ODCHÁZÍ A NENÍ TO ZMĚNA DOKTRÍNY. Doktrína říká, že
+   první řada je plná tuš, a u rodiny r* to platí dál (r0 puntík
+   i pruh --graf-rada-1). Rodina d* si ale první díl vybrala jinak
+   už dřív: .d0.vzorek stojí na --graf-rada-akcent, ne na tuši, a je
+   to tak od zavedení pravidla. Pruh se tím pádem k akcentu jenom
+   PŘIDÁVÁ; nikdo tu černou nezvolil, propadla tam z výchozí
+   hodnoty. Sedí to i s tím, co je vidět: v kůži Surface leží pruh
+   v zapuštěné studni a plná tuš 0,87 v ní vypadá jako škrt přes
+   celou desku, kdežto akcent se čte jako vyplněná dráha.
+
+   Puntík a pruh jedné řady tedy od téhle chvíle berou týž token
+   a jsou psané na jednom řádku, aby se nemohly znovu rozejít. */
+.graf-legenda .kus.d0 .pruh > i, .graf-legenda .d0.vzorek { background: var(--graf-rada-akcent); }
+.graf-legenda .kus.d1 .pruh > i, .graf-legenda .d1.vzorek { background: var(--ink-2); }
+.graf-legenda .kus.d2 .pruh > i, .graf-legenda .d2.vzorek { background: var(--ink-3); }
+.graf-legenda .kus.d3 .pruh > i, .graf-legenda .d3.vzorek { background: var(--plocha-3); }
 /* Vzorek dílu je kolečko, vzorek řady proužek: legenda má vypadat
    jako to, co popisuje (bklit legend-marker.tsx variant dot a line). */
 .graf-legenda[data-tvar="svisle"] .vzorek { width: 10px; height: 10px; border-radius: 50%; }
@@ -18354,7 +18386,7 @@ body.plochy .kresba.prstenec .drazka {
   border-radius: 50%;
   background: var(--plocha-1);
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--t6);
   font-weight: 500;
   box-shadow: var(--e-1);
   pointer-events: auto;
@@ -18507,7 +18539,12 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
   transition: stroke-dasharray 0.4s var(--ease-out);
 }
 .kresba.merak .rucka { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.kresba.merak .stred-cifra { font-size: 18px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* Osmnáct bodů natvrdo nebylo v soustavě: stupnice zná 16 (--t4)
+   a 20 (--t3), mezi nimi nic. Prostřední číslo měřáku je táž role
+   jako prostřední číslo prstence a koblihy, tedy --t4; naměřeno
+   ve zkušebně, kde stojí vedle sebe, 16 proti 16 na stejném
+   měřítku. */
+.kresba.merak .stred-cifra { font-size: var(--t4); fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
 /* JEDENÁCT BODŮ TU BYLO DVAKRÁT A JE TO POD MEZÍ SAZBY.
    Doktrína (docs/03-design.md, stupnice T1 az T6) končí na dvanácti
    a měřák ani histogram nemají výjimku, kterou má mřížka příspěvků.
@@ -18776,6 +18813,63 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
   pointer-events: none;
 }
 .graf-host:has(> svg.kresba[data-cisla="zadna"])::after { color: var(--ink); }
+
+/* DVANÁCT BODŮ NATVRDO BYLO V SOUBORU TŘINÁCTKRÁT a od 4. září
+   nikde: --t6 se rozvíjí na 0,75rem, tedy na týchž dvanáct, takže
+   se nezměnil ani jeden naměřený bod (ověřeno getComputedStyle přes
+   osmnáct typů kresby ve zkušebně, appku i vzorník, před a po).
+   Důvod je, že stupnice sazby má jedno místo, kde se mění, a číslo
+   napsané v bodech se s ní rozejde tiše. Bylo to vidět na dvou
+   pravidlech, která na jedenácti bodech zůstala pod dnem doktríny,
+   dokud je nezachránil běhový sloh. */
+
+/* ============================================================
+   ČÍSLO U ZNAČKY MÁ VELIKOST. Vlna ČITELNÁ ČÍSLA, 4. září 2026.
+
+   NAMĚŘENO getComputedStyle nad živým uzlem, přepočteno na VÝSLEDNÉ
+   body (font-size krát měřítko viewBoxu). Zkušebna volala osmnáct
+   typů kresby najednou, appka doměřila budík na Kase:
+
+     16,0 bodu   .kresba.budik.linearni .hodnota
+     16,0 bodu   .kresba.rozptyl .hodnota
+     16,0 bodu   .kresba.slozena .hodnota
+     16,0 bodu   .kresba.skladane .hodnota
+     16,0 bodu   .kresba.histogram .hodnota
+     16,0 bodu   .kresba.kostky .hodnota
+     18,7 bodu   .kresba.pavucina .hodnota (16 krát měřítko 1,167)
+
+   Ani jedna z těch sedmi rodin neměla pravidlo na font-size, takže
+   propadaly na VÝCHOZÍCH šestnáct bodů SVG. Popisky pod osou v téže
+   kresbě mají dvanáct, tedy z hodnoty čouhalo o třetinu větší písmo
+   a kresba byla nesourodá. Není to velikost, kterou by někdo zvolil,
+   je to velikost, kterou nikdo nenapsal.
+
+   ČTRNÁCT, NE DVANÁCT, a je to volba, ne opis. Číslo u značky
+   a popisek osy jsou dvě různé role: popisek říká KDE, číslo říká
+   KOLIK, a David chce po téhle vlně hlavně to druhé. Jeden stupeň
+   stupnice mezi nimi (--t5 proti --t6, tedy 14 proti 12) tu
+   hierarchii vysloví a nikam se nevejde hůř: ověřeno ve zkušebně na
+   histogramu, skládaných sloupcích, rozptylu, pavučině i trychtýři,
+   kde je pás vysoký 96 bodů nejtěsnější místo ze všech a čtrnáct
+   se do něj vejde i s procentem pod ním.
+
+   PROCENTO ZŮSTÁVÁ NA DVANÁCTI. Je to poznámka k číslu, ne druhé
+   číslo: sto procent u první fáze trychtýře je vždycky sto procent,
+   kdežto počet je ten údaj, kvůli kterému se člověk dívá.
+
+   PROSTŘEDNÍ ČÍSLO KRESBY SE TÍMHLE NEMĚNÍ a je to schválně.
+   Prstenec drží --t4 (16 bodů krát měřítko 1,208, tedy 19,3 bodu
+   na Kase), kobliha totéž, prstence --t5. Je to hlavní číslo celé
+   kresby, ne číslo u jedné značky, a větší tam být má; měřák se
+   k nim od téhle vlny přidává, protože jeho osmnáct bodů natvrdo
+   nebylo ani stupeň stupnice, ani role navíc.
+
+   VÁHA JE 0,2,1 A ZNAČKA text JE V NÍ SCHVÁLNĚ. Rodina .hodnota
+   není jen text: na měřáku je to CESTA s tahem dvanáct bodů
+   v akcentu a font-size by na ní neudělal nic, kdežto na obrys
+   z pravidla o lem výš by dosáhl. Selektor se značkou obojí
+   odděluje jednou a natrvalo. */
+.kresba text.hodnota { font-size: var(--t5); }
 
 
 /* ===== vrstva kokonut.css ===== */

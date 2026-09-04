@@ -6835,10 +6835,6 @@ font-size: var(--t6);
   background: var(--ink);
   flex: none;
 }
-.graf-legenda .d0.vzorek { background: var(--graf-rada-akcent); }
-.graf-legenda .r1.vzorek, .graf-legenda .d1.vzorek { background: var(--ink-2); }
-.graf-legenda .d2.vzorek { background: var(--ink-3); }
-.graf-legenda .d3.vzorek { background: var(--plocha-3); }
 .graf-legenda .akcent.vzorek { background: var(--akcent); }
 .graf-legenda .uspech.vzorek { background: var(--uspech); }
 .graf-legenda i {
@@ -7070,7 +7066,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.trychtyr .segment.mirim .halo { fill: var(--graf-rada-akcent); }
 .kresba.trychtyr .hodnota {
   fill: var(--ink);
-  font-size: var(--t6);
+font-size: var(--t5);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -7105,7 +7101,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.kresba.budik .stred-popis { fill: var(--ink-3); font-size: 12px; }
+.kresba.budik .stred-popis { fill: var(--ink-3); font-size: var(--t6); }
 .q-slunce-jeviste { position: relative; display: inline-block; }
 .kresba.slunce .dil { fill: var(--graf-rada-1); }
 .kresba.slunce .dil { --dil-kryti: 1; }
@@ -7117,7 +7113,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba.slunce .dil.mirim { fill: var(--graf-rada-akcent); }
 .kresba.slunce .popisek-dilu {
   fill: var(--ink);
-  font-size: 12px;
+  font-size: var(--t6);
   paint-order: stroke;
   stroke: var(--plocha-1);
   stroke-width: 2.5px;
@@ -7165,14 +7161,14 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .q-slunce-stred:disabled { cursor: default; }
 .q-slunce-stred b { font-size: var(--t5); font-weight: 500; font-variant-numeric: tabular-nums; }
-.q-slunce-stred span { font-size: 12px; color: var(--ink-3); }
+.q-slunce-stred span { font-size: var(--t6); color: var(--ink-3); }
 .q-slunce-stred:not(:disabled):active { transform: translate(-50%, -50%) scale(0.96); }
 .q-slunce-drobecky { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--s1); }
 .q-slunce-drobecky[hidden] { display: none; }
 .kresba.pavucina { overflow: visible; }
 .kresba.pavucina .uroven { fill: none; stroke: var(--rule-d); stroke-width: 1; opacity: 0.6; }
 .kresba.pavucina .osa { stroke: var(--rule-d); stroke-width: 1; }
-.kresba.pavucina .popisek { fill: var(--ink-3); font-size: 12px; }
+.kresba.pavucina .popisek { fill: var(--ink-3); font-size: var(--t6); }
 .kresba.pavucina .polygon { fill: var(--graf-rada-1); fill-opacity: 0.2; stroke: var(--graf-rada-1); stroke-width: 1.5; }
 .kresba.pavucina .polygon.r1 { fill: var(--graf-rada-akcent); fill-opacity: 0.15; stroke: var(--graf-rada-akcent); }
 .kresba.pavucina .polygon.mirim { fill-opacity: 0.35; }
@@ -7208,7 +7204,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.kresba.prstence .stred-popis { fill: var(--ink-3); font-size: 12px; }
+.kresba.prstence .stred-popis { fill: var(--ink-3); font-size: var(--t6); }
 .kresba.tok .stuha { fill: none; opacity: 0.5; }
 .kresba.tok .stuha-zac { stop-color: var(--graf-rada-1); stop-opacity: 1; }
 .kresba.tok .stuha-kon { stop-color: var(--graf-rada-3); stop-opacity: 1; }
@@ -7237,7 +7233,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .q-tok-sloupec:nth-child(2) { align-items: center; text-align: center; }
 .q-tok-sloupec:last-child { align-items: flex-end; text-align: right; }
 .q-tok-popisek {
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   text-wrap: pretty;
   overflow: hidden;
@@ -7262,7 +7258,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .graf-osa-popis {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -7360,7 +7356,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .q-kostra-popisek {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--t6);
   color: var(--ink-3);
   font-weight: 500;
 }
@@ -7434,8 +7430,8 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .graf-bublina .hodnoty .tecka.akcent { background: var(--graf-rada-akcent); }
 .graf-bublina .znacky { display: block; margin-top: 6px; }
 .graf-bublina .znacky[hidden] { display: none; }
-.graf-bublina .znacky b { display: block; font-size: 12px; font-weight: 500; }
-.graf-bublina .znacky span { display: block; font-size: 12px; color: var(--ink-3); }
+.graf-bublina .znacky b { display: block; font-size: var(--t6); font-weight: 500; }
+.graf-bublina .znacky span { display: block; font-size: var(--t6); color: var(--ink-3); }
 .graf-bublina.preklopena {
   animation: graf-bublina-preklop 0.25s var(--pruzina-karta);
 }
@@ -7454,7 +7450,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   border-radius: 11px;
   background: var(--ink);
   color: var(--plocha-1);
-  font-size: 12px;
+  font-size: var(--t6);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -7488,7 +7484,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 .graf-legenda .kus .procento {
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: var(--t6);
   font-variant-numeric: tabular-nums;
 }
 .graf-legenda .kus .pruh {
@@ -7515,6 +7511,10 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .graf-legenda .kus.r2 .pruh > i, .graf-legenda .r2.vzorek { background: var(--graf-rada-3); }
 .graf-legenda .kus.r3 .pruh > i, .graf-legenda .r3.vzorek { background: var(--graf-rada-4); }
 .graf-legenda .r0.vzorek { background: var(--graf-rada-1); }
+.graf-legenda .kus.d0 .pruh > i, .graf-legenda .d0.vzorek { background: var(--graf-rada-akcent); }
+.graf-legenda .kus.d1 .pruh > i, .graf-legenda .d1.vzorek { background: var(--ink-2); }
+.graf-legenda .kus.d2 .pruh > i, .graf-legenda .d2.vzorek { background: var(--ink-3); }
+.graf-legenda .kus.d3 .pruh > i, .graf-legenda .d3.vzorek { background: var(--plocha-3); }
 .graf-legenda[data-tvar="svisle"] .vzorek { width: 10px; height: 10px; border-radius: 50%; }
 .q-den.hustota-1 { background-color: var(--graf-stupen-1); }
 .q-den.hustota-2 { background-color: var(--graf-stupen-2); }
@@ -7684,7 +7684,7 @@ body.plochy .kresba.prstenec .drazka {
   border-radius: 50%;
   background: var(--plocha-1);
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--t6);
   font-weight: 500;
   box-shadow: var(--e-1);
   pointer-events: auto;
@@ -7783,7 +7783,7 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
   transition: stroke-dasharray 0.4s var(--ease-out);
 }
 .kresba.merak .rucka { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.kresba.merak .stred-cifra { font-size: 18px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.kresba.merak .stred-cifra { font-size: var(--t4); fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .kresba.merak .stred-popis { font-size: var(--t6); fill: var(--ink-3); text-anchor: middle; }
 .kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
 .kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
@@ -7831,6 +7831,7 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
   pointer-events: none;
 }
 .graf-host:has(> svg.kresba[data-cisla="zadna"])::after { color: var(--ink); }
+.kresba text.hodnota { font-size: var(--t5); }
 .q-psaci-pole {
   display: block;
   border-radius: var(--r-l);
