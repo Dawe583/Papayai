@@ -243,6 +243,24 @@ window.Etalon = window.Etalon || {};
      Rovná řada (samé nuly, jediná hodnota) se nekreslí vůbec. Čára,
      která leží na jednom místě, netvrdí nic, a prázdný stav bloku to
      řekne větou.
+
+     ČÍSLO NA KONCI, 4. září (David: "aby čísla na nich byly co nejvíce
+     citelně"). Do téhle chvíle nenesla jiskra jediné číslo a na Kase
+     tím byla holá úsečka přes desku. Číslo dopisuje K.koncoveCislo
+     z preview/kresba.js, tedy TÁŽ funkce, kterou používá K.jiskra:
+     kam číslo patří, kolik místa smí zabrat a kdy se raději nekreslí,
+     je jedno pravidlo, ne dvě.
+
+     PROČ SE TAHLE RODINA NEPŘEVEDLA NA K.jiskra CELÁ. Rozměr by sedl
+     (K.jiskra bere --jiskra-sirka 120 a --jiskra-pas 18, tedy tytéž
+     body, ověřeno měřením na Kase: viewBox 0 0 120 18 v obou
+     případech, takže laťka shoda.js zůstává nedotčená). Nesedí ale
+     dvě jiné věci, obě naměřené: K.jiskra staví dvanáct cílů bubliny
+     (.cil) na řádku, který je záměrně BEZ interakce, a kreslí pod
+     čáru plochu s přechodem, tedy jiný vzhled, než jaký téhle rodině
+     drží .q-jiskra-radek v knihovna.css. Obojí je cizí dráha
+     (dotykové cíle měří kompozice.js, vzhled vlastní CSS), takže se
+     přebírá jenom to číslo.
      ============================================================ */
   var JISKRA_SIRKA = 120;
   var JISKRA_VYSKA = 18;
@@ -1423,13 +1441,35 @@ window.Etalon = window.Etalon || {};
   function kresliJiskraRok(el) {
     var host = q(el, 'jiskraRokKresba');
     if (!host) return;
-    var mesice = D.rok();
-    var kod = jiskraRadek(
-      mesice.map(function (m) { return m.castka; }),
-      'Paid over the last twelve months',
-      false);
+    var castky = D.rok().map(function (m) { return m.castka; });
+    var kod = jiskraRadek(castky, 'Paid over the last twelve months', false);
     ukaz(el, 'jiskraRok', !!kod);
     sloz(host, kod);
+    if (!kod) return;
+
+    /* ČÍSLO POSLEDNÍHO MĚSÍCE NA KONEC ČÁRY. Až za sloz(), protože
+       šířku textu zná jedině prohlížeč nad vloženým uzlem a nad
+       odpojeným svg vrací getBoundingClientRect nuly; koncoveCislo()
+       z toho pozná, jestli se číslo do třetiny jiskry vejde, a když
+       ne, zase ho sebere. Poloha posledního bodu se nepočítá znovu:
+       stojí v koncové tečce, kterou jiskraRadek() nakreslila. */
+    var K = window.Etalon.kresba;
+    var svg = host.querySelector('svg.q-jiskra-radek');
+    var tecka = svg ? svg.querySelector('circle') : null;
+    if (!K || !K.koncoveCislo || !tecka) return;
+    K.koncoveCislo(svg, {
+      sirka: JISKRA_SIRKA, vyska: JISKRA_VYSKA,
+      y: parseFloat(tecka.getAttribute('cy')),
+      text: D.cislo(castky[castky.length - 1]),
+      /* DVANÁCT BODŮ, protože na .q-jiskra-radek zatím žádné pravidlo
+         pro text není a písmo by propadlo na výchozích šestnáct SVG:
+         naměřeno 4. září, rámeček 21 bodů v pásu vysokém 18, tedy 4,3
+         bodu nad hranou. Dvanáct je dno doktríny (docs/03-design.md)
+         a zároveň velikost popisku vedle. Posílá se prezentačním
+         atributem, takže až rodina .q-jiskra-radek pravidlo dostane,
+         přebije ho bez !important. */
+      velikost: 12
+    });
   }
 
   /** Klienti, ne zakázky: dvě zakázky v péči u jednoho klienta jsou pořád

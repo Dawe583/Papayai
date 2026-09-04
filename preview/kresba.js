@@ -280,6 +280,15 @@ window.Etalon = window.Etalon || {};
     if (!t) return t;
     t.classList.add('graf-cislo');
     t.setAttribute('data-usazeni', usazeni || 'osa');
+    /* ZÁCHYTNÁ VÝPLŇ. Text v SVG bez pravidla na fill není bledý ani
+       šedý, je ČERNÝ: taková je výchozí hodnota v SVG. Ve Dni to projde
+       jako plná tuš, v Noci je to černé písmo na dně studny, tedy
+       1,37:1 (naměřila dráha grafy.css 4. září na budíku Kasy, než na
+       tu třídu pravidlo vzniklo). currentColor bere barvu okolního
+       textu, takže číslo je tuší i v kresbě, na kterou grafy.css
+       pravidlo nemá; a protože je to prezentační atribut, přebije ho
+       každé pravidlo v CSS bez !important. */
+    t.setAttribute('fill', 'currentColor');
     if (usazeni !== 'osa') lem(t);
     return t;
   }
@@ -430,6 +439,18 @@ window.Etalon = window.Etalon || {};
      jedno (změřeno na časové ose čáry, kde popisky stojí 45 bodů od
      sebe a nejširší z nich měří 26,7).
 
+     PROŘEĎUJE SE AZ NAD VTĚSNANÝMI POPISKY, nikdy před nimi. Vtěsnání
+     krajní popisek POSOUVÁ, takže rozestup naměřený před ním je jiný
+     než ten, který nakonec na obrazovce je. Naměřeno 4. září na
+     histogramu se šesti pásmy: krajní popisek "20 TO 25" stál kotvou
+     uprostřed posledního sloupce, tedy 16,5 bodu za pravou hranou,
+     před vtěsnáním od souseda 12 bodů, po vtěsnání mínus 4,4, tedy
+     přes sebe. Prořeďování to nemělo jak vidět, protože měřilo dřív.
+     Stejná vada byla na každém lichém počtu pásem (3, 5, 7 a 9),
+     u sudých se krajní popisek vtěsnávat nemusel a rozestup vyšel.
+     Kdo tohle pořadí obrátí, tu vadu vrátí; ubrání popisku naopak
+     s ničím nehýbe, takže druhé vtěsnání za proředěním není potřeba.
+
      Vrací stav pro data-cisla na kořenovém svg, aby dráha grafy.css
      viděla, jestli kresba čísla proředila. */
   function prored(texty, vzduchBodu) {
@@ -501,6 +522,63 @@ window.Etalon = window.Etalon || {};
     }
     if (!nova.length) return;
     svg.setAttribute('aria-label', stary ? stary + ': ' + nova.join(', ') : nova.join(', '));
+  }
+
+  /* KONCOVÉ ČÍSLO NA KONCI ŘADY.
+
+     Poslední hodnota je to, kvůli čemu se na jiskru kouká: řádek
+     seznamu se čte očima, ne prstem, a do 3. září nesla jiskra hodnotu
+     jenom v bublině. Píše se sem, a ne dvakrát, protože ji kreslí dvě
+     cesty: K.jiskra v tomhle souboru a jiskra roku na Kase
+     (preview/moduly/20-penize.js), která staví vlastní svg o týchž
+     120 na 18 bodech a jenom si sem sáhne. Dvě kopie tohohle pravidla
+     by se rozešly hned, jak by jedna dostala výjimku.
+
+     KRESLÍ SE JEN KDYŽ ZBYDE MÍSTO, a to naměřené, ne odhadnuté: text
+     se vloží, změří se jeho šířka a když by zabral víc než TŘETINU
+     kresby, zase odejde, protože z jiskry by zbyl proužek. Naměřeno na
+     Výhledu 402: jiskra je 120 bodů široká v dráze 113 (měřítko 0,939),
+     takže třetina je 40 bodů; "12" měří 14, "1,079,784" 63 a to je nad
+     limitem. Číslo tam pak není a hodnotu nese bublina a aria-label,
+     jako dosud.
+
+     Stojí na pravém kraji kresby, tedy tam, kde řada končí a kde ji oko
+     čte naposled, a o pět bodů nad svým posledním bodem; lem ho drží
+     čitelné nad plochou pod čárou.
+
+     VELIKOST SMÍ VOLAJÍCÍ POSLAT, a to prezentačním atributem, tedy
+     nejnižší váhou: každé pravidlo v CSS ji přebije bez !important
+     a dnoPisma() pod ni stejně nepustí dvanáct bodů na obrazovce.
+     Je to pro kresby, na které CSS pravidlo nemá: jiskra roku na Kase
+     nese .q-jiskra-radek, kde text dosud nebyl, takže mu propadala
+     výchozí šestnáctka SVG a v pásu vysokém 18 bodů měl rámeček 21
+     (naměřeno 4. září, přesahoval o 4,3 bodu nahoru). */
+  function koncoveCislo(svg, o) {
+    if (!svg || !svg.isConnected || !o) return null;
+    var sirka = o.sirka, vyska = o.vyska;
+    if (!(sirka > 0) || !(vyska > 0)) return null;
+    var t = cislovka(tvor('text', 'kon-cifra'), 'konec');
+    if (o.velikost > 0) t.setAttribute('font-size', o.velikost);
+    atr(t, {
+      x: des((o.x > 0) ? o.x : sirka),
+      y: des(Math.max(10, Math.min(vyska - 2, (Number(o.y) || 0) - 5))),
+      'text-anchor': 'end'
+    });
+    t.textContent = String(o.text === undefined || o.text === null ? '' : o.text);
+    svg.appendChild(t);
+    dnoPisma(svg);
+    var mer = meritko(svg);
+    var sirkaCifry = t.getBoundingClientRect().width;
+    if (!(sirkaCifry > 0) || !(mer > 0) || sirkaCifry / mer > sirka / 3) {
+      t.remove();
+      stavCisel(svg, 'zadna');
+      return null;
+    }
+    neseCislo(t);
+    stavCisel(svg, 'vsechna');
+    vtesnej(svg);
+    ozvi(svg);
+    return t;
   }
 
   /* Stav čísel na kořenovém svg. Dráha, která vlastní grafy.css, z něj
@@ -2873,12 +2951,12 @@ window.Etalon = window.Etalon || {};
        stejně jako getBBox u usadCifru výš.
 
        Pořadí je dané: dno písma se musí zapsat DŘÍV, než se měří šířky,
-       jinak by se prořeďovalo podle písma, které tam nakonec nebude.
-       Vtěsnání jde POSLEDNÍ, protože prořeďování popisky ubírá a ubraný
-       popisek už není co vtěsnávat. */
+       jinak by se prořeďovalo podle písma, které tam nakonec nebude,
+       a vtěsnání musí přijít DŘÍV než prořeďování, protože krajní
+       popisek posouvá (důvod a naměřená čísla u prored výš). */
     dnoPisma(s);
-    stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     vtesnej(s);
+    stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     ozvi(s);
 
     // 10. ZNAČKY UDÁLOSTÍ jako HTML vrstva NAD svg (bklit
@@ -3075,40 +3153,15 @@ window.Etalon = window.Etalon || {};
     host.appendChild(s);
     jednotkoveCesty(s);
 
-    /* POSLEDNÍ HODNOTA ČÍSLEM, 3. září (David: "aby čísla na nich byly
-       co nejvíce citelně"). Jiskra do téhle chvíle nenesla jediné
-       číslo: hodnotu měla jen v bublině, tedy jen pro toho, kdo na ni
-       sáhne. Řádek seznamu se přitom čte očima, ne prstem.
-
-       Kreslí se JEN KDYŽ ZBYDE MÍSTO, a to naměřené, ne odhadnuté:
-       text se vloží, změří se jeho šířka a když by zabral víc než
-       třetinu jiskry, zase odejde, protože z jiskry by zbyl proužek.
-       Naměřeno na Výhledu 402: jiskra je 120 bodů široká v dráze 113
-       (měřítko 0,939), takže třetina je 40 bodů; "12" měří 14,
-       "1,079,784" 63 a to je nad limitem. Číslo tam pak není a hodnotu
-       nese bublina a aria-label, jako dosud.
-
-       Stojí na konci řady a je zarovnané na pravý kraj, tedy tam, kde
-       jiskra končí a kde ji čte oko naposled. Lem drží čitelnost nad
-       plochou pod čárou. */
+    // POSLEDNÍ HODNOTA ČÍSLEM, 3. září (David: "aby čísla na nich byly
+    // co nejvíce citelně"). Pravidlo, kam číslo patří a kdy se pro něj
+    // nenajde místo, drží koncoveCislo() výš; sdílí ho jiskra roku na
+    // Kase, která staví vlastní svg o týchž rozměrech.
     if (idxKon >= 0 && body[idxKon].hodnota !== null && o.cislo !== false) {
-      var bkon = body[idxKon];
-      var tk2 = cislovka(tvor('text', 'kon-cifra'), 'konec');
-      atr(tk2, { x: des(sirka), y: des(Math.max(10, Math.min(vyska - 2, bkon.y - 5))), 'text-anchor': 'end' });
-      tk2.textContent = format(bkon.hodnota);
-      s.appendChild(tk2);
-      dnoPisma(s);
-      var sirkaCifry = tk2.getBoundingClientRect().width;
-      var mer2 = meritko(s);
-      if (!(sirkaCifry > 0) || !(mer2 > 0) || sirkaCifry / mer2 > sirka / 3) {
-        tk2.remove();
-        stavCisel(s, 'zadna');
-      } else {
-        neseCislo(tk2);
-        stavCisel(s, 'vsechna');
-        vtesnej(s);
-        ozvi(s);
-      }
+      koncoveCislo(s, {
+        sirka: sirka, vyska: vyska,
+        y: body[idxKon].y, text: format(body[idxKon].hodnota)
+      });
     } else {
       stavCisel(s, 'zadna');
     }
@@ -3640,12 +3693,12 @@ window.Etalon = window.Etalon || {};
     host.appendChild(s);
     dnoPisma(s);
     usadNad(s);
+    vtesnej(s);
     // Popisky pod osou i čísla nad sloupci se proředí zvlášť: časová osa
     // a řada hodnot jsou dvě řady a jedna se smí proředit, aniž by se
-    // druhá dotkla.
+    // druhá dotkla. Obojí az za vtěsnáním (důvod u prored výš).
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
-    vtesnej(s);
     ozvi(s);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
@@ -3860,9 +3913,9 @@ window.Etalon = window.Etalon || {};
     host.appendChild(s);
     dnoPisma(s);
     usadNad(s);
+    vtesnej(s);
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
-    vtesnej(s);
     ozvi(s);
     return s;
   }
@@ -4005,6 +4058,7 @@ window.Etalon = window.Etalon || {};
     vtesnej: vtesnej,
     usadNad: usadNad,
     ozvi: ozvi,
+    koncoveCislo: koncoveCislo,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,

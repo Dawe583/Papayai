@@ -160,20 +160,41 @@
     return znacka;
   }
 
-  /* DOKONČENÍ KRESBY NAD ŽIVÝM DOKUMENTEM. Dno písma, proředění
-     a vtěsnání do viewBoxu se všechny ptají na ZMĚŘENÝ text, takže
-     musí přijít az za host.appendChild: nad odpojeným svg vrací
-     getBoundingClientRect nuly. Pořadí je dané: dno písma před měřením
-     šířek (jinak by se prořeďovalo podle písma, které tam nebude)
-     a vtěsnání az za proředěním (ubraný popisek už není co vtěsnávat). */
-  function dokonci(svg, vyberProredit, vzduch) {
+  /* DOKONČENÍ KRESBY NAD ŽIVÝM DOKUMENTEM. Dno písma, usazení nad
+     značku, vtěsnání do viewBoxu i proředění se všechny ptají na
+     ZMĚŘENÝ text, takže musí přijít az za host.appendChild: nad
+     odpojeným svg vrací getBoundingClientRect nuly.
+
+     POŘADÍ JE DANÉ A NENÍ LIBOVOLNÉ:
+       1. dno písma, protože podle výsledné velikosti se měří všechno
+          ostatní; kdyby přišlo později, prořeďovalo by se podle písma,
+          které tam nakonec nebude,
+       2. usazení nad značku, které rozhoduje, jestli číslo stojí nad
+          sloupcem, nebo uvnitř něj,
+       3. vtěsnání do viewBoxu, které krajní popisek POSOUVÁ,
+       4. teprve pak proředění, protože rozestup naměřený před
+          vtěsnáním je jiný než ten výsledný (naměřená čísla u prored
+          v kresba.js: na histogramu se šesti pásmy mínus 4,4 bodu
+          místo dvanácti).
+     Ubrání popisku s ničím nehýbe, takže se za proředění už nic
+     nevrací.
+
+     Prořeďovat se dá víc řad naráz: vybery je buď jeden selektor,
+     nebo pole dvojic [selektor, vzduch]. Časová osa a řada hodnot jsou
+     dvě řady a jedna se smí proředit, aniž by se druhá dotkla. */
+  function dokonci(svg, vybery, vzduch) {
     var k = K();
     if (!svg || !k) return;
     if (k.dnoPisma) k.dnoPisma(svg);
     if (k.usadNad) k.usadNad(svg);
-    var stav = 'vsechna';
-    if (vyberProredit && k.prored) stav = k.prored(svg.querySelectorAll(vyberProredit), vzduch);
     if (k.vtesnej) k.vtesnej(svg);
+    var stav = 'vsechna';
+    var seznam = !vybery ? [] : (typeof vybery === 'string' ? [[vybery, vzduch]] : vybery);
+    if (k.prored) {
+      seznam.forEach(function (v) {
+        if (k.prored(svg.querySelectorAll(v[0]), v[1]) === 'prorideno') stav = 'prorideno';
+      });
+    }
     if (k.stavCisel) k.stavCisel(svg, stav);
     // Odečítač obrazovky čte z kresby jenom aria-label, protože role
     // img své potomky skryje; ozvi() do něj doplní čísla, která popis
@@ -762,9 +783,9 @@
     s.appendChild(cileG);
     host.appendChild(s);
     // Popisky pod osou a čísla nad sloupci jsou dvě řady a prořeďují se
-    // zvlášť: měsíc bez čísla pořád říká, kdy to bylo.
-    if (K() && K().prored) K().prored(s.querySelectorAll('text.popisek'), 6);
-    dokonci(s, 'text.hodnota', 4);
+    // zvlášť: měsíc bez čísla pořád říká, kdy to bylo. Obojí jde přes
+    // dokonci(), aby se prořeďovalo az nad vtěsnanými popisky.
+    dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]]);
     return s;
   }
 
@@ -879,8 +900,16 @@
            nejširších fázích přitom obojí leželo na okraji haló.
            Lem to řeší tam, kde text na barvu opravdu dosedne, vtěsnání
            v dokonci() níž ho vrátí do kresby. */
+        /* ÚČAŘÍ NA JEDENÁCTI, ne na deseti. Číslo trychtýře leží ve
+           skupině, která při příchodu jede scaleX z nuly, takže ho
+           vtěsnání nezměří (nulová šířka) a poloha musí sedět rovnou.
+           Naměřeno 4. září: .kresba.trychtyr .hodnota má v grafy.css
+           var(--t6), tedy 13 bodů, a rámeček textu sahá 13,6 bodu nad
+           účaří; z desítky vycházel přesah 3,6 bodu nad hranu viewBoxu.
+           Na jedenácti je přesah 2,6, tedy uvnitř rezervy, kterou
+           vtěsnání drží (0,27 velikosti písma). */
         var hod = cislovka(tvor('text', 'hodnota'), 'nad');
-        atr(hod, { x: des(segW / 2), y: 10, 'text-anchor': 'middle' });
+        atr(hod, { x: des(segW / 2), y: 11, 'text-anchor': 'middle' });
         hod.textContent = cislo(f.hodnota);
         seg.appendChild(hod);
         var pro = cislovka(tvor('text', 'procento'), 'pod');

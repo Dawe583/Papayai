@@ -36531,6 +36531,7 @@ function cislovka(t, usazeni) {
     if (!t) return t;
     t.classList.add('graf-cislo');
     t.setAttribute('data-usazeni', usazeni || 'osa');
+t.setAttribute('fill', 'currentColor');
     if (usazeni !== 'osa') lem(t);
     return t;
   }
@@ -36644,6 +36645,33 @@ function ozvi(svg) {
     }
     if (!nova.length) return;
     svg.setAttribute('aria-label', stary ? stary + ': ' + nova.join(', ') : nova.join(', '));
+  }
+function koncoveCislo(svg, o) {
+    if (!svg || !svg.isConnected || !o) return null;
+    var sirka = o.sirka, vyska = o.vyska;
+    if (!(sirka > 0) || !(vyska > 0)) return null;
+    var t = cislovka(tvor('text', 'kon-cifra'), 'konec');
+    if (o.velikost > 0) t.setAttribute('font-size', o.velikost);
+    atr(t, {
+      x: des((o.x > 0) ? o.x : sirka),
+      y: des(Math.max(10, Math.min(vyska - 2, (Number(o.y) || 0) - 5))),
+      'text-anchor': 'end'
+    });
+    t.textContent = String(o.text === undefined || o.text === null ? '' : o.text);
+    svg.appendChild(t);
+    dnoPisma(svg);
+    var mer = meritko(svg);
+    var sirkaCifry = t.getBoundingClientRect().width;
+    if (!(sirkaCifry > 0) || !(mer > 0) || sirkaCifry / mer > sirka / 3) {
+      t.remove();
+      stavCisel(svg, 'zadna');
+      return null;
+    }
+    neseCislo(t);
+    stavCisel(svg, 'vsechna');
+    vtesnej(svg);
+    ozvi(svg);
+    return t;
   }
 function stavCisel(svg, stav) {
     if (svg) svg.setAttribute('data-cisla', stav || 'vsechna');
@@ -38055,8 +38083,8 @@ s.appendChild(cileG);
     jednotkoveCesty(s);
 if (cifraKon && koncovy) usadCifru(cifraKon, tela, koncovy, vyskaDat);
 dnoPisma(s);
-    stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     vtesnej(s);
+    stavCisel(s, prored(s.querySelectorAll('text.popisek'), 6));
     ozvi(s);
 if (Array.isArray(o.znacky) && o.znacky.length) {
       host.appendChild(vrstvaZnacek(o.znacky, popisky, tela[0], vyskaDat, okrajY));
@@ -38199,23 +38227,10 @@ s.appendChild(cileG);
     host.appendChild(s);
     jednotkoveCesty(s);
 if (idxKon >= 0 && body[idxKon].hodnota !== null && o.cislo !== false) {
-      var bkon = body[idxKon];
-      var tk2 = cislovka(tvor('text', 'kon-cifra'), 'konec');
-      atr(tk2, { x: des(sirka), y: des(Math.max(10, Math.min(vyska - 2, bkon.y - 5))), 'text-anchor': 'end' });
-      tk2.textContent = format(bkon.hodnota);
-      s.appendChild(tk2);
-      dnoPisma(s);
-      var sirkaCifry = tk2.getBoundingClientRect().width;
-      var mer2 = meritko(s);
-      if (!(sirkaCifry > 0) || !(mer2 > 0) || sirkaCifry / mer2 > sirka / 3) {
-        tk2.remove();
-        stavCisel(s, 'zadna');
-      } else {
-        neseCislo(tk2);
-        stavCisel(s, 'vsechna');
-        vtesnej(s);
-        ozvi(s);
-      }
+      koncoveCislo(s, {
+        sirka: sirka, vyska: vyska,
+        y: body[idxKon].y, text: format(body[idxKon].hodnota)
+      });
     } else {
       stavCisel(s, 'zadna');
     }
@@ -38536,9 +38551,9 @@ var celkovy = cislovka(tvor('text', 'hodnota'), 'nad');
     host.appendChild(s);
     dnoPisma(s);
     usadNad(s);
+    vtesnej(s);
 prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
-    vtesnej(s);
     ozvi(s);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
@@ -38691,9 +38706,9 @@ var poc = cislovka(tvor('text', 'hodnota'), 'nad');
     host.appendChild(s);
     dnoPisma(s);
     usadNad(s);
+    vtesnej(s);
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
-    vtesnej(s);
     ozvi(s);
     return s;
   }
@@ -38769,6 +38784,7 @@ lem: lem,
     vtesnej: vtesnej,
     usadNad: usadNad,
     ozvi: ozvi,
+    koncoveCislo: koncoveCislo,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,
@@ -38831,14 +38847,19 @@ function neseCislo(znacka) {
     if (znacka) znacka.setAttribute('data-nese-cislo', '1');
     return znacka;
   }
-function dokonci(svg, vyberProredit, vzduch) {
+function dokonci(svg, vybery, vzduch) {
     var k = K();
     if (!svg || !k) return;
     if (k.dnoPisma) k.dnoPisma(svg);
     if (k.usadNad) k.usadNad(svg);
-    var stav = 'vsechna';
-    if (vyberProredit && k.prored) stav = k.prored(svg.querySelectorAll(vyberProredit), vzduch);
     if (k.vtesnej) k.vtesnej(svg);
+    var stav = 'vsechna';
+    var seznam = !vybery ? [] : (typeof vybery === 'string' ? [[vybery, vzduch]] : vybery);
+    if (k.prored) {
+      seznam.forEach(function (v) {
+        if (k.prored(svg.querySelectorAll(v[0]), v[1]) === 'prorideno') stav = 'prorideno';
+      });
+    }
     if (k.stavCisel) k.stavCisel(svg, stav);
 if (k.ozvi) k.ozvi(svg);
   }
@@ -39161,8 +39182,7 @@ var cileG = tvor('g', 'cile');
     });
     s.appendChild(cileG);
     host.appendChild(s);
-if (K() && K().prored) K().prored(s.querySelectorAll('text.popisek'), 6);
-    dokonci(s, 'text.hodnota', 4);
+dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]]);
     return s;
   }
 function trychtyr(host, data, volby) {
@@ -39225,7 +39245,7 @@ var idSpad = spadTela(s);
       }
 if (segW >= 24) {
 var hod = cislovka(tvor('text', 'hodnota'), 'nad');
-        atr(hod, { x: des(segW / 2), y: 10, 'text-anchor': 'middle' });
+        atr(hod, { x: des(segW / 2), y: 11, 'text-anchor': 'middle' });
         hod.textContent = cislo(f.hodnota);
         seg.appendChild(hod);
         var pro = cislovka(tvor('text', 'procento'), 'pod');
@@ -44009,13 +44029,21 @@ dalsi();
 function kresliJiskraRok(el) {
     var host = q(el, 'jiskraRokKresba');
     if (!host) return;
-    var mesice = D.rok();
-    var kod = jiskraRadek(
-      mesice.map(function (m) { return m.castka; }),
-      'Paid over the last twelve months',
-      false);
+    var castky = D.rok().map(function (m) { return m.castka; });
+    var kod = jiskraRadek(castky, 'Paid over the last twelve months', false);
     ukaz(el, 'jiskraRok', !!kod);
     sloz(host, kod);
+    if (!kod) return;
+var K = window.Etalon.kresba;
+    var svg = host.querySelector('svg.q-jiskra-radek');
+    var tecka = svg ? svg.querySelector('circle') : null;
+    if (!K || !K.koncoveCislo || !tecka) return;
+    K.koncoveCislo(svg, {
+      sirka: JISKRA_SIRKA, vyska: JISKRA_VYSKA,
+      y: parseFloat(tecka.getAttribute('cy')),
+      text: D.cislo(castky[castky.length - 1]),
+velikost: 12
+    });
   }
 function klientuBezPausalu() {
     var videni = {};
