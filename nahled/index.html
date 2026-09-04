@@ -13253,10 +13253,13 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
    3. DRÁHA JE STUDNA, NE PROUŽEK. Po čem se něco pohybuje (přepínač,
       jezdec, volič, pruh), to je v korpusu zapuštěné a má nad hranou
       tmavou linku a pod hranou světlou. Do dneška tady dráha nesla
-      --sk-vryp-plocha, tedy nejmělčí z vrypů; vršek #dfe3eb má jas
-      0,748 a proti bílému palci 1,34:1. Se studnou (#cfd4de, jas
-      0,656) je to 1,53:1, tedy o pětinu hlubší kontrast na tomtéž
-      místě a bez jediného nového receptu stínu.
+      --sk-vryp-plocha, tedy nejmělčí z vrypů: vršek #dfe3eb má podle
+      WCAG 2.1 relativní jas 0,766, tedy proti bílému palci 1,29:1.
+      Studna #cfd4de má jas 0,665 a poměr 1,47:1, tedy o čtrnáct
+      procent hlubší kontrast na tomtéž místě a bez jediného nového
+      receptu stínu. (Etalon u studny uvádí 0,656 a 1,49:1 proti
+      bílému plátu; rozdíl na třetím desetinném místě je zaokrouhlení,
+      ne jiná barva.)
 
    4. VELKÝ RÁDIUS. Bere se z tokenů --r-s 12, --r-m 18 a --r-l 26,
       které si etalon vlnou 17 zvedl jen pod body.plochy. Žádné číslo
@@ -13284,11 +13287,13 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
    světlý, tedy přesně to, co dělá inset stín uvnitř. Je to týž pár
    jako --sk-2 proti --sk-v, jen kreslený výplní.
 
-   ČÍSLA VE DNI. Spodek rámu rgba(17, 24, 39, 0.45) nad klávesou
-   #eef1f6 dá rgb(140, 143, 149), tedy jas 0,283 proti spodku klávesy
-   0,877: poměr 3,10:1. Vršek 0,10 nad #ffffff dá rgb(232, 232, 233),
-   jas 0,807, proti bílé 1,24:1, tedy skoro neviditelný, a to je
-   správně: horní hrana je natočená ke světlu.
+   ČÍSLA VE DNI. Spodek rámu rgba(17, 24, 39, 0.45) nad spodkem
+   klávesy #eef1f6 dá rgb(139, 143, 153), tedy jas 0,274 proti jasu
+   klávesy 0,877: poměr 2,86:1, což je hrana, kterou oko najde na
+   dvou bodech. Vršek 0,10 nad bílým vrškem klávesy dá
+   rgb(231, 232, 233), jas 0,806 a poměr 1,23:1, tedy skoro
+   neviditelný, a to je správně: horní hrana je natočená ke světlu
+   a nemá být vidět jako linka.
 
    ČÍSLA V NOCI. Tmavá polovina jde na čerň 0,62, protože břidlice
    #111827 je světlejší než noční plast #353a42 a rám by hranu
@@ -13364,14 +13369,14 @@ body.plochy :is(.q-krok.ted, .q-krok.hotovo) .q-krok-znak {
 /* ----- Přepínač. .q-vypinac -----
 
    DRÁHA JE STUDNA. Palec je bílý plast (#ffffff az #eef1f6) a dráha
-   pod ním byla --sk-vryp-plocha, tedy vršek #dfe3eb: poměr 1,34:1.
-   Se studnou je to 1,53:1, tedy palec je v dráze vidět jako předmět
-   v drážce a ne jako nálepka na proužku. Vryp --sk-v na .q-vypinac
-   se nemění, mění se jenom výplň.
+   pod ním byla --sk-vryp-plocha, tedy vršek #dfe3eb: poměr k bílému
+   palci 1,29:1. Se studnou (#cfd4de) je to 1,47:1, tedy palec je
+   v dráze vidět jako předmět v drážce a ne jako nálepka na proužku.
+   Vryp --sk-v na .q-vypinac se nemění, mění se jenom výplň.
 
    PALEC DOSTÁVÁ RÁM O BODU. Kresba palce je 16 bodů; dvoubodový rám
-   by z něj nechal líc osm bodů, tedy půlku, a palec by se četl jako
-   kroužek. S jedním bodem zůstává líc čtrnáct. */
+   by z něj nechal líc dvanáct bodů, tedy tři čtvrtiny, a palec by se
+   četl jako kroužek. S jedním bodem zůstává líc čtrnáct. */
 body.plochy .q-vypinac { background-image: var(--sk-studna); }
 body.plochy .q-vypinac::before {
   border: 1px solid transparent;
@@ -13379,14 +13384,17 @@ body.plochy .q-vypinac::before {
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-/* Zapnutá dráha si barvu drží (barva JE ta zpráva, viz oddíl vrypů
-   výš) a bere si k ní rám dráhy, aby zapnutý přepínač nebyl plochá
-   modrá pilulka. */
+/* PŘEPÍNAČ RÁM NEDOSTANE, A JE TO GEOMETRIE, NE VÝJIMKA. Rám by musel
+   sedět na border, jenže palec stojí uvnitř na left: 4px, top: 4px
+   (viz .q-vypinac::before výš) a to je vzdálenost od PADDING boxu:
+   jednobodový rám by ho posunul o bod a v zapnuté poloze by mu vlevo
+   zbyly 4 body a vpravo 2. Dráhu tedy drží samotná studna a vryp
+   --sk-v, což je na 24 bodech výšky dost: bílý palec proti vršku
+   studny #cfd4de je 1,47:1, kdežto proti dosavadní --sk-vryp-plocha
+   byl 1,29:1. Zapnutá dráha si barvu drží (barva JE ta zpráva) a bere
+   si lesk přes ni, tak jako plné tlačítko. */
 body.plochy .q-vypinac[aria-checked="true"] {
-  border: 1px solid transparent;
-  background-image: var(--sk-lesk-barva), var(--sk-ram-v);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  background-image: var(--sk-lesk-barva);
 }
 
 /* ----- Zaškrtávátko a přepínací kolečko. .q-zatrzitko, .q-radio -----
@@ -13454,38 +13462,66 @@ body.plochy .q-jezdec-hlava::before {
   pointer-events: none;
 }
 
-/* ----- Vstupní pole. .q-pole-vstup a sourozenci -----
+/* ----- Vstupní pole. Proč tady žádné pravidlo NENÍ -----
 
-   Pole má rám z kresby jeden bod (border: var(--w-s) solid
-   var(--rule-d)), takže se opět jen mění linka na přechod dráhy.
-   Ořez se sází i na barvu pozadí, protože pole má background: none
-   a bez explicitního padding-box by přechod prosvítal skrz výplň.
+   Přechodový rám dostalo v téhle vlně skoro všechno, co má hranu,
+   ale .q-pole-vstup ne, a je to měřená mez, ne opomenutí. Vryp všech
+   vstupů drží etalon.css, oddíl VSTUP JE VRYP, pravidlem
+   body.plochy :is(input, textarea, select):not([type="checkbox"])
+   ...:not(.datum *), tedy s vahou 0,7,2 (jedna třída, sedm negací
+   s atributem nebo třídou, dva prvky). Cokoliv odsud má nejvýš
+   0,3,1, takže druhá vrstva výplně se na displej nedostane;
+   ověřeno sondou getComputedStyle na pultu: pole hlásilo
+   background-image s JEDNÍM přechodem a background-clip padding-box,
+   ačkoliv tady stálo dvouvrstvé pravidlo s border-box. Přebít by to
+   šlo jedině !important, a ten je v tomhle repozitáři vyhrazený
+   stínu a rytině (pohyb.css je maže hvězdičkou, viz docs/material.md,
+   oddíl 3); psát ho kvůli ozdobě rámu by tu smlouvu rozmělnilo.
 
-   ZAOSTŘENÍ SI RÁM BERE ZPÁTKY. Pole při zaostření kreslí dvoubodovou
-   linku v akcentu a to je informace, ne ozdoba (viz oddíl vrypů výš);
-   přechodový rám by ji přebil, tak se na zaostřeném poli vypíná
-   návratem ořezu na padding-box. */
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup) {
-  border-color: transparent;
-  background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-}
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):focus {
-  border-color: var(--akcent);
-  background-image: var(--sk-vryp-plocha);
-  background-clip: padding-box;
-}
-/* NAJETÍ SI BERE LINKU ZPÁTKY ZE STEJNÉHO DŮVODU. Najetí ztmaví rám na
-   --ink-3 (.q-pole-vstup.je-najeti a týž zápis pod hover:hover výš)
-   a přechodový rám by tu změnu přebil, protože leží ve výplni, ne
-   v barvě linky. Váha to sama neudělá: pravidlo najetí má 0,2,0
-   a tenhle blok 0,2,1. Chybové pole naopak zůstává, jak bylo, protože
-   .q-pole.chyba .q-pole-vstup má 0,3,0 a přebíjí i tenhle blok. */
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):is(:hover, .je-najeti) {
-  border-color: var(--ink-3);
-  background-image: var(--sk-vryp-plocha);
-  background-clip: padding-box;
+   Pole tím o hloubku nepřijde: vryp --sk-v a výplň --sk-vryp-plocha
+   z etalonu na něm platí dál, jen mu hranu nese vlastní jednobodová
+   linka --rule-d a při zaostření dvoubodový akcent, tedy tak, jak to
+   měl už před vlnou 17. Kdo bude chtít rám i sem, ať ho dá do TOHO
+   pravidla v etalonu; je to jedno místo pro všechny vstupy appky. */
+
+/* VNOŘENÉ POLE UVNITŘ DRÁŽKY NESMÍ MÍT DRUHOU DRÁŽKU.
+
+   Totéž pravidlo z etalonu má ale i druhý následek a ten opravit
+   MUSÍM, protože ho způsobil až tenhle soubor: číselník (.q-cislo),
+   pole se štítky (.q-stitky) a vyhledávací pole (.q-hledani) jsou od
+   téhle vlny drážky, a <input> uvnitř nich si od etalonu bere vlastní
+   vryp. Naměřeno sondou na pultu: .q-hledani .vstup, .q-cislo input
+   i .q-stitky .psani hlásily background-image --sk-vryp-plocha,
+   box-shadow ANO a border-radius 12, tedy uvnitř drážky široké 44
+   bodů ležela druhá drážka vysoká 24, viditelná jako obdélník kolem
+   zástupného textu.
+
+   Plocha v ploše se ruší (docs/material.md, oddíl 1): vnořené pole je
+   sazba NA drážce, ne druhá drážka. Vryp mu tedy zhasne úplně.
+
+   !IMPORTANT JE TU NUTNOST, NE OZDOBA, a je to jiný případ než rám
+   o odstavec výš: tam šlo o to něco PŘIDAT, tady o to něco ZRUŠIT,
+   a rušení stínu s !important je v téhle kůži běžný zápis (celý oddíl
+   CO HLOUBKU NEDOSTANE výš). U výplně platí totéž.
+
+   SEDMKRÁT .plochy JE SPOČÍTANÁ VÁHA, NE ZOUFALSTVÍ. Etalonový vryp
+   vstupů nese !important taky, takže mezi dvěma důležitými deklaracemi
+   rozhoduje specifičnost. U etalonu je 0,8,2: jedna třída .plochy,
+   pět negací s atributem [type=...], negace .psaci, negace .datum *
+   (tedy sedm krát 0,1,0), k tomu body a :is(input, textarea, select),
+   tedy dva prvky. Tady se skládá z body (0,0,1), z N krát .plochy
+   (0,N,0) a z nejtěžšího argumentu :is(), což je .q-hledani .vstup
+   (0,2,0); N musí být aspoň 7, aby druhé číslo bylo 9 proti 8.
+   Se šesti to bylo 0,8,1 proti 0,8,2, tedy remíza na třídách
+   a prohra na prvcích, a sonda to potvrdila: vnořené pole dál hlásilo
+   --sk-v. Opakovaná třída je v tomhle repozitáři zavedený zápis pro
+   tenhle účel, etalon.css sám píše body.plochy.plochy .q-pole
+   .q-pole-vstup ze stejného důvodu. */
+body.plochy.plochy.plochy.plochy.plochy.plochy.plochy
+  :is(.q-hledani .vstup, .q-cislo input, .q-stitky .psani) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
 
 /* ----- Štítek, číselník a pole se štítky -----
@@ -15782,11 +15818,14 @@ body.plochy .q-naseptavac-pata {
 :is(.s-github, .s-prehled) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
 :is(.s-github, .s-prehled) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
 
-/* Popisky dnů a měsíců. Devět bodů je velikost z GitHubu a v soustavě
-   1:1 je to rovnou velikost písma, ne jednotka viewBoxu, kterou by
-   měřítko protáhlo. Nezmizí ani v úzké dráze: mřížka se nezužuje,
-   tak není proč popisky vyhazovat. Fragment je schovává pod 320 body
-   kontejneru (32-github.html:204), tohle pravidlo to ruší. */
+/* Popisky dnů a měsíců. Velikost drží --mrizka-popisek, a to je od
+   vlny hloubky DVANÁCT bodů, ne devět, jak tvrdil komentář do
+   3. září; naměřeno getComputedStyle na Přehledu 402, fontSize
+   "12px". V soustavě 1:1 je to rovnou velikost písma, ne jednotka
+   viewBoxu, kterou by měřítko protáhlo. Nezmizí ani v úzké dráze:
+   mřížka se nezužuje, tak není proč popisky vyhazovat. Fragment je
+   schovává pod 320 body kontejneru (32-github.html:204), tohle
+   pravidlo to ruší. */
 :is(.s-github, .s-prehled) .mrizka.pevna text {
   display: inline;
   fill: var(--ink-3);
@@ -17600,14 +17639,15 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 .kresba .vyber-podklad { fill: var(--graf-vyber-podklad); }
 .kresba .vyber-linka { stroke: var(--graf-vyber-linka); stroke-dasharray: 3 3; }
 
-/* SVISLÁ OSA má devět bodů a je to TÁŽ VÝJIMKA jako u mřížky
-   příspěvků výš (doktrína nemá nic pod 12). Důvod je týž: popisek
-   osy není text, je to dílek stupnice, a stupnice s dvanáctibodovými
-   čísly by v kresbě vysoké 74 bodů unesla dva dílky místo pěti.
-   ZMĚŘENO: --ink-3 (0,6 černé) na --sk-zem #e4e7ec dá 5,37:1, na
-   plastu #eff1f5 5,53:1, v Noci Surface na #15171b 7,04:1, tedy
-   nad 4,5:1 i pro běžný text. Písmo je tabulkové, takže se čísla
-   nad sebou zarovnají na cifru. */
+/* SVISLÁ OSA JE NA DVANÁCTI BODECH, ne na devíti. Komentář, který
+   tu stál do 3. září, mluvil o devíti bodech a o výjimce z doktríny;
+   naměřeno getComputedStyle na Výhledu 402 i 1440 vrací fontSize
+   "12px", protože pravidlo bere --t6 (0,75rem). Výjimka tedy žádná
+   není a nebyla potřeba: pět dílků se do kresby vysoké 200 bodů
+   vejde i na dvanácti. Písmo je tabulkové, takže se čísla nad sebou
+   zarovnají na cifru.
+   KONTRAST OSY drží od 4. září LEM, ne barva podkladu: viz oddíl
+   LEM POD ČÍSLEM na konci souboru, kde je i měření. */
 .kresba .osa-y {
   fill: var(--ink-3);
   font-size: var(--t6);
@@ -18134,7 +18174,18 @@ body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::afte
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: linear-gradient(180deg,
+  /* SMĚR SPÁDU JE 145 STUPŇŮ, ne 180, od 4. září. Profil (bílá 0,30
+     nahoře, nula v 52 procentech, břidlice 0,16 dole) i změřený rozdíl
+     vršku a paty 2,607:1 zůstávají na bod stejné, protože jsou to
+     tytéž tři zarážky; mění se jenom osa, po které jdou. Do 4. září
+     šel spád svisle, tedy pod světlem PŘÍMO NAD sloupcem, kdežto
+     všechny výplně kůže Surface jsou nakreslené pod světlem ze 145
+     stupňů (docs/material.md, oddíl 2). Dvě různá světla na jedné
+     obrazovce jsou přesně to, čemu David říká chaoticky, a na sloupci
+     se to projevilo tím, že vypadal jako plochý pruh vedle plastových
+     kláves kolem. Silueta se nehnula ani o bod, takže se z hlavy
+     sloupce dál čte jedno číslo a shoda.js měří totéž co dřív. */
+  background-image: linear-gradient(145deg,
     rgba(255, 255, 255, 0.30) 0%,
     rgba(255, 255, 255, 0) 52%,
     rgba(17, 24, 39, 0.16) 100%);
@@ -18341,6 +18392,8 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.bez-prichodu .cara,
 .kresba.bez-prichodu .vypln { animation: none; }
 .kresba .osa-y.prava { text-anchor: end; }
+
+/* ============================================================
    VLNA DESIGN, NOVE KRESBY. skladane, kobliha, merak, histogram
 
    PROC CTYRI NOVE TYPY. Cara a plocha rikaji VYVOJ, prstenec PODIL,
@@ -18387,7 +18440,13 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 }
 .kresba.merak .rucka { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .kresba.merak .stred-cifra { font-size: 18px; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.kresba.merak .stred-popis { font-size: 11px; fill: var(--ink-3); text-anchor: middle; }
+/* JEDENÁCT BODŮ TU BYLO DVAKRÁT A JE TO POD MEZÍ SAZBY.
+   Doktrína (docs/03-design.md, stupnice T1 az T6) končí na dvanácti
+   a měřák ani histogram nemají výjimku, kterou má mřížka příspěvků.
+   Naměřeno 3. září: obě pravidla dávala getComputedStyle fontSize
+   "11px", tedy jediná dvě místa v tomhle souboru pod mezí. Popis pod
+   číslem měřáku i popisek intervalu histogramu jdou proto na --t6. */
+.kresba.merak .stred-popis { font-size: var(--t6); fill: var(--ink-3); text-anchor: middle; }
 .kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
 .kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
 
@@ -18396,7 +18455,7 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.histogram .sloupec { fill: var(--ink-2); transition: opacity 0.2s var(--ease-out); }
 .kresba.histogram .cil.mirim .sloupec { fill: var(--ink); }
 .kresba.histogram .cil .cil-pole { fill: transparent; }
-.kresba.histogram .popisek { fill: var(--ink-3); font-size: 11px; }
+.kresba.histogram .popisek { fill: var(--ink-3); font-size: var(--t6); }
 .kresba.histogram .sloupec { animation: graf-nabeh 0.28s var(--ease-out) 0.12s both; }
 
 /* Prazdny stav grafu. Neni to nula: veta ZA pasem, ne v nem, protoze
@@ -18409,6 +18468,226 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+/* ============================================================
+   LEM POD ČÍSLEM, OKNO, KTERÉ NEUSEKÁVÁ, A HMOTA V SURFACE
+   Vlna ČITELNÁ ČÍSLA, 4. září 2026.
+
+   Davidovo zadání, doslova: "hlavne vylepsit vizuálně všechny grafy,
+   aby čísla na nich byly co nejvíce citelně a aplikace vypadala co
+   nejvíce úhledně a ne tak chaoticky" a "potrebuju, aby to designove
+   bylo daleko vice 3d".
+
+   CO BYLO NAMĚŘENO PŘED. Sonda přes Výhled, Kasu, Rok s předpovědí,
+   Board a vzorník, telefon 402 i stůl 1440, Den i Noc, obě kůže.
+   Měřila dvakrát: geometrii (obdélník textu proti obdélníku svg)
+   a kontrast (dva snímky téhož výřezu, druhý s textem schovaným,
+   takže se poměr počítá z toho, co pod tahem SKUTEČNĚ leží, ne
+   z tokenu pozadí).
+
+     1. USEKNUTÁ ČÍSLA. Na Runwayi 402 i 1440 leželo pět z devíti
+        popisků svislé osy částí mimo kresbu: "-1.5M" a "-500k"
+        o osm bodů, "500k" a "1.5M" o tři, "2M" o pět bodů nahoře.
+        U prvních dvou padlo za hranu MÍNUS, takže se z grafu četlo
+        "1.5M" a "500k", tedy opačné znaménko. Popisky měsíců byly
+        useknuté o bod dole, čísla trychtýře o dva nahoře i dole
+        a na Roku s předpovědí se z hodnoty "10,000" nad prvním
+        sloupcem četlo "0,000" a z popisku osy "100k" se stalo
+        "200k". Useknuté číslo není nečitelné číslo, je to JINÉ
+        číslo, a to je horší než žádné.
+
+     2. KONTRAST POD LAŤKOU. Sedm popisků svislé osy ve Dni Surface
+        měřilo proti tomu, na čem doopravdy leželo, 3,75 az 4,29:1
+        (nejhůř "2M" 3,75:1 a "0" 3,79:1) proti laťce 4,5:1 pro
+        sazbu pod 18,66 bodu. Je to popisek na hraně vodicí linky
+        a vršku studny, tedy na místě, o kterém CSS nic neví.
+
+     3. ŽÁDNÝ TEXT V GRAFU NEMĚL LEM. Ze 58 změřených textů nesl
+        obrys jediný typ kresby (slunce). Ostatní ležely na datech
+        holé.
+
+   CO S TÍM. Tři pravidla níž, každé na jednu z těch tří věcí.
+   ============================================================ */
+
+/* ===== 1. LEM. Světelný obrys barvou toho, na čem číslo leží =====
+
+   Text v SVG nemůže mít destičku: pozadí se na <text> nekreslí.
+   Druhá možnost z doktríny je obrys, a ten SVG umí správně:
+   paint-order stroke fill položí obrys POD výplň, takže se z tahu
+   písmene neubere ani desetina bodu a jenom kolem něj přibude
+   půldruhého bodu plné barvy. Poloprůhlednost se nepoužívá vůbec,
+   lem je plná barva.
+
+   BARVA LEMU JE BARVA PLOCHY, NE BÍLÁ. Ve skle je to --plocha-1,
+   v Surface DNO STUDNY (--sk-studna-barva), protože tam čísla leží
+   v okně, ne na kartě. Bílý lem by v Noci Surface udělal kolem
+   každé číslice světlou skvrnu: bílá proti dnu studny #1f242a je
+   15,6:1, tedy lem by byl vidět víc než číslo.
+
+   CO TÍM ČÍSLO ZÍSKÁ, SPOČÍTÁNO NA SLOŽENÉ BARVĚ. Nejbledší tuš
+   v kresbě je --ink-3 a proti svému lemu drží:
+     Den Surface   0,66 černé na #d8dce5   6,38:1
+     Noc Surface   0,60 bílé  na #1f242a   6,51:1
+     Den sklo      0,60 černé na #ffffff   5,74:1
+     Noc sklo      0,55 bílé  na #0d0d0d   6,25:1
+   Nejhorší z těch čtyř je 5,74:1, tedy o 28 procent nad laťkou.
+   Plná tuš --ink jde na 12,33 az 19,44:1. A hlavně: je to číslo,
+   které NEZÁVISÍ na tom, co pod textem leží, protože lem je mezi
+   nimi. Tři a půl bodu obrysu (3 body šířky, tedy 1,5 na každou
+   stranu) stačí na dvanáctibodové písmo, jehož nejtenčí tah měří
+   1,4 bodu; naměřeno na snímku vzorníku při čtyřnásobném zvětšení.
+
+   PROČ NA VŠECHNY TEXTY V KRESBĚ A NE JEN NA ČÍSLA. Lem barvou
+   plochy je NA ploše neviditelný (poměr 1,00:1 sám k sobě), takže
+   pravidlo nic nestojí tam, kde není potřeba, a chytí i kresbu,
+   která do appky teprve přibude. Selektor bere značku text, ne
+   třídu: .hodnota je na měřáku CESTA s tahem 12 bodů v akcentu
+   a obrys barvou plochy by z ní udělal duchu. */
+.kresba { --graf-lem: var(--plocha-1); }
+body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
+.kresba text {
+  paint-order: stroke fill;
+  stroke: var(--graf-lem);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  /* ZÁCHYTNÁ TUŠ. Text v SVG bez pravidla na výplň není šedý ani
+     bledý, je ČERNÝ: taková je výchozí hodnota fill v SVG. Ve Dni to
+     projde jako plná tuš, v Noci je to černé písmo na dně studny
+     #1f242a, tedy 1,35:1, a nikdo si toho na snímku ve Dni nevšimne.
+     Naměřeno 4. září na budíku Kasy v Noci Surface: nové číslo
+     "4 %" mělo fill rgb(0, 0, 0) a proti okolí 1,37:1, protože
+     pravidlo na jeho třídu v tomhle souboru ještě nebylo.
+     Váha je 0,1,1, tedy KAŽDÉ pravidlo na třídu (.osa-y, .popisek,
+     .kon-cifra a spol., všechna 0,2,0 a výš) tuhle výplň přebije;
+     platí jenom tam, kde by jinak platila černá. Je to záchranná
+     síť pro kresbu, která do appky teprve přibude, ne barva. */
+  fill: var(--ink);
+}
+/* Popisek dílu slunce měl lem už od 2. září, jen barvou karty. Bere
+   od téhle chvíle týž token jako zbytek: v Surface leží na dílu
+   uvnitř studny, ne na kartě, tak se musí měřit proti studně.
+   Šířka zůstává 2,5 bodu, protože je změřená na plném dílu koláče
+   (komentář u pravidla výš), a specifičnost 0,2,1 přebije obecné
+   pravidlo nad ním bez !important. */
+.kresba.slunce .popisek-dilu { stroke: var(--graf-lem); }
+
+/* HÁČKY OD DRÁHY KRESBY, zavedené 4. září (kresba.js, kresby.js).
+   Píší se sem, aby platily v ten den, kdy je kresba začne sázet,
+   a do té doby jsou tichá pravidla bez shody.
+
+   .graf-lem  nese kresba prezentačními atributy (paint-order,
+              stroke --plocha-1, stroke-width 3). Prezentační atribut
+              má nejnižší váhu, takže ho pravidlo výš přebije bez
+              !important a lem dostane barvu studny i v Surface.
+   .graf-cislo  je ČÍSLO ze dat, ne jméno osy ani fáze. Dostává
+              polotučný řez: v jedné kresbě stojí vedle sebe jméno
+              a hodnota a David chce, aby šlo poznat, co z toho je
+              údaj. Pětistovka je táž váha, jakou nese hodnota
+              trychtýře od 2. září, tedy nic nového v sazbě.
+   data-usazeni="uvnitr"  je jediné usazení, které leží PŘÍMO na
+              barvě dat. Lem tam jde na čtyři body: pod číslem může
+              být cokoli od akcentu po plnou tuš a půl bodu navíc
+              je levnější než druhé měření pro každou barvu zvlášť. */
+.kresba text.graf-cislo { font-weight: 500; }
+.kresba text[data-usazeni="uvnitr"] { stroke-width: 4px; }
+
+/* ===== 2. OKNO, KTERÉ ČÍSLO NEUSEKNE =====
+
+   Popisky os leží u kraje kresby a část z nich přesahuje ven; svg má
+   ve výchozím stavu overflow hidden, takže se ořízly. Přesah je
+   naměřený a MALÝ: osm bodů vlevo, pět nahoře, dva dole (čísla
+   z hlavičky oddílu). Hostitel kresby má odsazení dvanáct bodů, tedy
+   se všechno, co přeteče, vejde na plát a nevyleze ani z karty.
+
+   RÁM OKNA ZŮSTÁVÁ. Vypíná se ořez OBSAHU, ne pozadí: výplň studny,
+   rádius i vryp --sk-v se kreslí na krabici prvku a ty se nehnuly.
+   Číslo, které vyjde nad hranu okna, se tedy čte jako stupnice rytá
+   do rámu, ne jako rozbitá kresba.
+
+   PROČ SE POPISEK RADĚJI NEPOSUNE. Posunout osu o osm bodů doprava
+   by dnešní data spravilo, ale je to číslo z JEDNÉ sady dat: jiná
+   částka je jinak široká a delší popisek by se ořízl zas. Posun by
+   navíc dorazil popisek osy na štítek pásma, mezi kterými je dneska
+   osm bodů vzduchu (naměřeno na Runwayi 402: "0" končí na 24,
+   "Burn ..." začíná na 32). Skutečná náprava je okap, tedy aby si
+   kresba vlevo nechala místo; to je v kresba.js a je to poslané tam.
+   Tohle pravidlo do té doby drží pravdu čísla, ne jeho polohu.
+
+   VÝČET JE TÝŽ JAKO U STUDNY o kus výš a schválně: co nemá rám,
+   nemá co přetékat. Budík a prstenec si drážku kreslí sami, jiskra
+   je vysoká čtyřicet bodů, hustota a mřížka roku rolují vodorovně
+   a kostra je stav načítání. */
+.graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  overflow: visible;
+}
+
+/* ===== 3. HLOUBKA OKNA V SURFACE =====
+
+   Vryp --sk-v dává oknu hranu: tmavou fazetu vlevo nahoře a světlou
+   vpravo dole, tedy obrácenou proti vystouplému (docs/material.md,
+   oddíl 2.2). Hrana ale řekne jenom to, že okno JE; nic neříká
+   o tom, jak je hluboké, protože dno je rovnoměrně nasvícené.
+
+   VINĚTA JE STÍN, KTERÝ NA DNO NEDOPADNE. Do díry svítí jedno
+   světlo pod 145 stupni a k rohům se dostane nejmíň; radiální
+   ztmavení se středem posunutým ke světlu (46 procent zleva, 40
+   shora) je přesně ten úbytek. Je to táž úvaha a týž nástroj, jakým
+   etalon.css stíní rohy země (--sk-vineta, oddíl ZRNO A VINĚTA),
+   jen o patro níž a v okně místo na desce.
+
+   PĚT PROCENT BŘIDLICE V ROHU, spočítáno na složené barvě: dno
+   studny #e0e4ec ztmavne na rgb(214, 218, 226), tedy roh proti
+   středu dna 1,102:1. Je to pod prahem, kde by oko vidělo pruh,
+   a nad prahem, kde by nevidělo nic; pro srovnání hrana okna sama
+   (vršek studny proti dnu) měří 1,167:1, tedy vineta je slabší než
+   hrana, což je správné pořadí. Na čitelnost čísel to nesahá: tuš
+   --ink-3 nad nejtmavším místem viněty drží proti svému lemu 6,32:1
+   místo 6,38:1, protože číslo leží na lemu, ne na dně.
+
+   NENÍ TO BOX-SHADOW. Je to vrstva výplně nad tokenem --sk-studna
+   v témže background-image, takže žebřík elevace zůstává netknutý
+   a preview/elevace.js nemá co počítat. */
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  background-image:
+    radial-gradient(118% 118% at 46% 40%,
+      rgba(17, 24, 39, 0) 56%,
+      rgba(17, 24, 39, 0.05) 100%),
+    var(--sk-studna);
+}
+
+/* ===== 4. GRAF, KTERÝ ČÍSLA ZAMLČEL, TO MUSÍ PŘIZNAT =====
+
+   Kresba si od 4. září píše na kořenové svg data-cisla: "vsechna",
+   "prorideno" (na naměřenou šířku se nevešly všechny popisky, kreslil
+   se každý druhý nebo jen krajní) a "zadna" (nevešlo se nic a čísla
+   nese jen bublina a aria).
+
+   Graf s polovinou čísel a graf se všemi vypadají dneska stejně,
+   a to je past: člověk čte stupnici po dvou měsících a myslí si, že
+   čte po jednom. Znak je proto TICHÝ, ne varovný. Tři tečky v rohu
+   plátu, tuš 3, dvanáct bodů, tedy táž sazba jako popisek osy: říká
+   "tady toho je víc", nic víc. U "zadna" jde tuš na plnou, protože
+   to už není proříznutá stupnice, ale stupnice žádná.
+
+   Znak visí na hostiteli, ne na kresbě: pseudoprvek se v SVG
+   nekreslí a hostitel je HTML s position relative (oddíl ZNAČKY
+   UDÁLOSTÍ výš). Osm bodů od kraje je nejmenší dávka rozestupu.
+   Nezachytává prst (pointer-events none), aby nebral doteky kresbě.
+
+   ARIA K TOMU PATŘÍ TAKY a CSS ji dodat neumí; je to poslané dráze
+   kresby jako požadavek, ať to nese i pro čtečku. */
+.graf-host:has(> svg.kresba[data-cisla="prorideno"])::after,
+.graf-host:has(> svg.kresba[data-cisla="zadna"])::after {
+  content: "\2026";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-size: var(--t6);
+  line-height: 1;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.graf-host:has(> svg.kresba[data-cisla="zadna"])::after { color: var(--ink); }
 
 
 /* ===== vrstva kokonut.css ===== */

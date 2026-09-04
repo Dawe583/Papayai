@@ -306,15 +306,19 @@ window.Etalon = window.Etalon || {};
      (docs/03-design.md). Potřebná velikost ve viewBoxu je proto
      12 děleno měřítkem, tedy 12,8.
 
-     Dopisuje se JEN když měřítko spadne pod jedničku, a to slohem, ne
-     atributem: prezentační atribut by kterékoli pravidlo v grafy.css
-     přebilo a tady jde o DNO, které přebít nesmí. Všude jinde v appce
-     je měřítko jedna nebo víc (naměřeno: čára, trychtýř, prstenec,
-     kostky i budík mají 1,000 az 1,208), takže se nezapíše nic
-     a velikost drží grafy.css. */
+     Dno neplatí jen pro škálování. Naměřeno 3. září i opačně: histogram
+     má v grafy.css popisek 11 bodů a měrák stejně tak spodní řádek
+     středu, takže tam je pod dnem samo písmo, ne měřítko. Kontroluje se
+     proto VÝSLEDEK, tedy velikost krát měřítko, ať už ji zmenšilo co
+     chce.
+
+     Dopisuje se SLOHEM, ne atributem: prezentační atribut by kterékoli
+     pravidlo v grafy.css přebilo a tady jde o DNO, které přebít nesmí.
+     Kde je výsledek nad dvanácti body, a to je ve většině kreseb, se
+     nezapíše nic a velikost drží grafy.css. */
   function dnoPisma(svg) {
     var mer = meritko(svg);
-    if (!(mer > 0) || mer >= 0.995) return;
+    if (!(mer > 0)) return;
     var texty = svg.querySelectorAll('text');
     for (var i = 0; i < texty.length; i++) {
       var t = texty[i];
@@ -382,6 +386,34 @@ window.Etalon = window.Etalon || {};
     }
   }
 
+  /* NAD ZNAČKU, A KDYŽ SE NAD NI NEVEJDE, DOVNITŘ POD JEJÍ HRANU.
+
+     Volá se AZ nad vloženou kresbou, protože rozhoduje VELIKOST PÍSMA
+     a tu drží grafy.css, ne kreslicí kód. Naměřeno 3. září ve zkušebně:
+     složená kresba nemá na .hodnota v grafy.css pravidlo, takže jí
+     písmo propadne na výchozích šestnáct bodů SVG, a číslo posazené
+     podle dvanáctky se o horní hranu ořízlo. Odhad z konstanty tuhle
+     vadu neuvidí, změřená velikost ano.
+
+     Značka si při kreslení zapíše svůj vrchol do data-vrsek (v bodech
+     viewBoxu). Nad ním se počítá s verzálkou 0,72 velikosti a pěti body
+     vzduchu; uvnitř sedí účaří o 0,95 velikosti pod hranou, tedy tak,
+     aby celá verzálka ležela na barvě značky, kde ji drží lem. */
+  function usadNad(svg) {
+    if (!svg || !svg.isConnected) return;
+    var texty = svg.querySelectorAll('text[data-vrsek]');
+    for (var i = 0; i < texty.length; i++) {
+      var t = texty[i];
+      var vrsek = parseFloat(t.getAttribute('data-vrsek'));
+      if (!isFinite(vrsek)) continue;
+      var fs = parseFloat(getComputedStyle(t).fontSize);
+      if (!isFinite(fs) || fs <= 0) fs = 12;
+      var nad = (vrsek - 5 - fs * 0.72) >= 0;
+      t.setAttribute('y', des(nad ? vrsek - 5 : vrsek + fs * 0.95));
+      t.setAttribute('data-usazeni', nad ? 'nad' : 'uvnitr');
+    }
+  }
+
   /* PROŘEDĚNÍ POPISKŮ PODLE NAMĚŘENÉ ŠÍŘKY.
 
      Kolik popisků se na osu vejde, nerozhoduje jejich POČET, ale jejich
@@ -404,14 +436,24 @@ window.Etalon = window.Etalon || {};
     var pole = [];
     for (var i = 0; i < texty.length; i++) {
       var cr = texty[i].getBoundingClientRect();
-      if (cr.width > 0) pole.push({ el: texty[i], l: cr.left, p: cr.right });
+      if (cr.width > 0) pole.push({ el: texty[i], l: cr.left, p: cr.right, h: cr.top, d: cr.bottom });
     }
     if (pole.length < 2) return 'vsechna';
     pole.sort(function (a, b) { return a.l - b.l; });
     var vzduch = (typeof vzduchBodu === 'number') ? vzduchBodu : 6;
+    /* SRÁŽKA SE POSUZUJE VE DVOU ROZMĚRECH, ne jen po ose x. Čísla nad
+       sloupci stojí každé v jiné výšce, protože sedí na vrcholu svého
+       sloupce: naměřeno na složené kresbě, kde se rámečky dvou sousedů
+       vodorovně o dva body překrývaly, ale svisle byly 30 bodů od sebe
+       a přečíst se daly obě. Vodorovně se proto žádá VZDUCH, svisle
+       stačí, aby se rámečky nepřekrývaly aspoň z poloviny výšky: menší
+       přesah je horní dotah proti dolnímu a ten se nečte jako srážka. */
     function sedi(vybrane) {
       for (var j = 1; j < vybrane.length; j++) {
-        if (vybrane[j].l - vybrane[j - 1].p < vzduch) return false;
+        var a = vybrane[j - 1], c = vybrane[j];
+        if (c.l - a.p >= vzduch) continue;
+        var svisle = Math.min(a.d, c.d) - Math.max(a.h, c.h);
+        if (svisle > Math.min(a.d - a.h, c.d - c.h) * 0.5) return false;
       }
       return true;
     }
@@ -3521,10 +3563,19 @@ window.Etalon = window.Etalon || {};
          a čtyři čísla nad sloupcem 26 bodů širokým jsou skvrna.
          Nula se kreslí taky, a to schválně: prázdný sloupec se pak
          pozná od sloupce, který se nenačetl. */
+      /* NAD SLOUPEC, A KDYŽ SE NAD NĚJ NEVEJDE, DOVNITŘ POD JEHO HRANU.
+         Naměřeno ve zkušebně 3. září: nejvyšší sloupec sahá na strop
+         stupnice, takže nad ním nezbývá ani bod a číslo se o horní
+         hranu viewBoxu ořízlo (rámeček na y mínus 4). Dvanáct bodů je
+         horní dotah dvanáctibodového písma, tedy dno doktríny, a pět
+         bodů je vzduch mezi číslem a hranou sloupce; uvnitř sedí číslo
+         o čtrnáct bodů pod hranou, tedy s účařím pod horním dotahem.
+         Lem drží čitelnost obojím směrem, protože uvnitř leží číslo na
+         plné barvě sloupce. */
       var celkovy = cislovka(tvor('text', 'hodnota'), 'nad');
       atr(celkovy, {
-        x: des(x + sirka / 2),
-        y: des(Math.max(11, dno - soucet - 5)), 'text-anchor': 'middle'
+        x: des(x + sirka / 2), y: des(dno - soucet - 5),
+        'data-vrsek': des(dno - soucet), 'text-anchor': 'middle'
       });
       celkovy.textContent = format(celky[i]);
       neseCislo(skupina);
@@ -3538,6 +3589,7 @@ window.Etalon = window.Etalon || {};
     });
     host.appendChild(s);
     dnoPisma(s);
+    usadNad(s);
     // Popisky pod osou i čísla nad sloupci se proředí zvlášť: časová osa
     // a řada hodnot jsou dvě řady a jedna se smí proředit, aniž by se
     // druhá dotkla.
@@ -3729,10 +3781,19 @@ window.Etalon = window.Etalon || {};
       // POČET NAD SLOUPCEM, 3. září. Histogram říká, kolikrát se
       // hodnota stala, a to číslo do téhle chvíle bylo jen v bublině.
       // Nula se kreslí taky: prázdné pásmo se pak pozná od nenačteného.
+      /* NAD SLOUPEC, A KDYŽ SE NAD NĚJ NEVEJDE, DOVNITŘ POD JEHO HRANU.
+         Naměřeno ve zkušebně 3. září: nejvyšší sloupec sahá na strop
+         stupnice, takže nad ním nezbývá ani bod a číslo se o horní
+         hranu viewBoxu ořízlo (rámeček na y mínus 4). Dvanáct bodů je
+         horní dotah dvanáctibodového písma, tedy dno doktríny, a pět
+         bodů je vzduch mezi číslem a hranou sloupce; uvnitř sedí číslo
+         o čtrnáct bodů pod hranou, tedy s účařím pod horním dotahem.
+         Lem drží čitelnost obojím směrem, protože uvnitř leží číslo na
+         plné barvě sloupce. */
       var poc = cislovka(tvor('text', 'hodnota'), 'nad');
       atr(poc, {
-        x: des(x + sirka / 2),
-        y: des(Math.max(11, pas - zaklad - h - 5)), 'text-anchor': 'middle'
+        x: des(x + sirka / 2), y: des(pas - zaklad - h - 5),
+        'data-vrsek': des(pas - zaklad - h), 'text-anchor': 'middle'
       });
       poc.textContent = format(Number(p.pocet) || 0);
       neseCislo(skupina);
@@ -3746,6 +3807,7 @@ window.Etalon = window.Etalon || {};
     });
     host.appendChild(s);
     dnoPisma(s);
+    usadNad(s);
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     vtesnej(s);
@@ -3888,6 +3950,7 @@ window.Etalon = window.Etalon || {};
     meritko: meritko,
     dnoPisma: dnoPisma,
     vtesnej: vtesnej,
+    usadNad: usadNad,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,

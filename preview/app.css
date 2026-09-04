@@ -425,7 +425,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   transform: translateX(-50%);
   z-index: 40;
   padding: 12px 20px;
-  border-radius: 999px;
+  /* Rádius tokenem, ne v bodech: 999 byla pilulka napsaná číslem,
+     kdežto etalon na ni má --r-plny (9999). Vykreslený tvar se nemění
+     ani o bod, obojí je víc než polovina výšky pilulky (41), mění se
+     jenom to, že tvar drží jedno místo. */
+  border-radius: var(--r-plny);
   /* T6, ale bez jeho prokládání a bez verzálek: hláska je věta, ne štítek.
      Vlastních 0.04em zůstává, drží tuš desky čitelnou na plné ploše. */
   font-size: var(--t6);

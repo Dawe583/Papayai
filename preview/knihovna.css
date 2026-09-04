@@ -4776,10 +4776,13 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
    3. DRÁHA JE STUDNA, NE PROUŽEK. Po čem se něco pohybuje (přepínač,
       jezdec, volič, pruh), to je v korpusu zapuštěné a má nad hranou
       tmavou linku a pod hranou světlou. Do dneška tady dráha nesla
-      --sk-vryp-plocha, tedy nejmělčí z vrypů; vršek #dfe3eb má jas
-      0,748 a proti bílému palci 1,34:1. Se studnou (#cfd4de, jas
-      0,656) je to 1,53:1, tedy o pětinu hlubší kontrast na tomtéž
-      místě a bez jediného nového receptu stínu.
+      --sk-vryp-plocha, tedy nejmělčí z vrypů: vršek #dfe3eb má podle
+      WCAG 2.1 relativní jas 0,766, tedy proti bílému palci 1,29:1.
+      Studna #cfd4de má jas 0,665 a poměr 1,47:1, tedy o čtrnáct
+      procent hlubší kontrast na tomtéž místě a bez jediného nového
+      receptu stínu. (Etalon u studny uvádí 0,656 a 1,49:1 proti
+      bílému plátu; rozdíl na třetím desetinném místě je zaokrouhlení,
+      ne jiná barva.)
 
    4. VELKÝ RÁDIUS. Bere se z tokenů --r-s 12, --r-m 18 a --r-l 26,
       které si etalon vlnou 17 zvedl jen pod body.plochy. Žádné číslo
@@ -4807,11 +4810,13 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
    světlý, tedy přesně to, co dělá inset stín uvnitř. Je to týž pár
    jako --sk-2 proti --sk-v, jen kreslený výplní.
 
-   ČÍSLA VE DNI. Spodek rámu rgba(17, 24, 39, 0.45) nad klávesou
-   #eef1f6 dá rgb(140, 143, 149), tedy jas 0,283 proti spodku klávesy
-   0,877: poměr 3,10:1. Vršek 0,10 nad #ffffff dá rgb(232, 232, 233),
-   jas 0,807, proti bílé 1,24:1, tedy skoro neviditelný, a to je
-   správně: horní hrana je natočená ke světlu.
+   ČÍSLA VE DNI. Spodek rámu rgba(17, 24, 39, 0.45) nad spodkem
+   klávesy #eef1f6 dá rgb(139, 143, 153), tedy jas 0,274 proti jasu
+   klávesy 0,877: poměr 2,86:1, což je hrana, kterou oko najde na
+   dvou bodech. Vršek 0,10 nad bílým vrškem klávesy dá
+   rgb(231, 232, 233), jas 0,806 a poměr 1,23:1, tedy skoro
+   neviditelný, a to je správně: horní hrana je natočená ke světlu
+   a nemá být vidět jako linka.
 
    ČÍSLA V NOCI. Tmavá polovina jde na čerň 0,62, protože břidlice
    #111827 je světlejší než noční plast #353a42 a rám by hranu
@@ -4887,14 +4892,14 @@ body.plochy :is(.q-krok.ted, .q-krok.hotovo) .q-krok-znak {
 /* ----- Přepínač. .q-vypinac -----
 
    DRÁHA JE STUDNA. Palec je bílý plast (#ffffff az #eef1f6) a dráha
-   pod ním byla --sk-vryp-plocha, tedy vršek #dfe3eb: poměr 1,34:1.
-   Se studnou je to 1,53:1, tedy palec je v dráze vidět jako předmět
-   v drážce a ne jako nálepka na proužku. Vryp --sk-v na .q-vypinac
-   se nemění, mění se jenom výplň.
+   pod ním byla --sk-vryp-plocha, tedy vršek #dfe3eb: poměr k bílému
+   palci 1,29:1. Se studnou (#cfd4de) je to 1,47:1, tedy palec je
+   v dráze vidět jako předmět v drážce a ne jako nálepka na proužku.
+   Vryp --sk-v na .q-vypinac se nemění, mění se jenom výplň.
 
    PALEC DOSTÁVÁ RÁM O BODU. Kresba palce je 16 bodů; dvoubodový rám
-   by z něj nechal líc osm bodů, tedy půlku, a palec by se četl jako
-   kroužek. S jedním bodem zůstává líc čtrnáct. */
+   by z něj nechal líc dvanáct bodů, tedy tři čtvrtiny, a palec by se
+   četl jako kroužek. S jedním bodem zůstává líc čtrnáct. */
 body.plochy .q-vypinac { background-image: var(--sk-studna); }
 body.plochy .q-vypinac::before {
   border: 1px solid transparent;
@@ -4902,14 +4907,17 @@ body.plochy .q-vypinac::before {
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-/* Zapnutá dráha si barvu drží (barva JE ta zpráva, viz oddíl vrypů
-   výš) a bere si k ní rám dráhy, aby zapnutý přepínač nebyl plochá
-   modrá pilulka. */
+/* PŘEPÍNAČ RÁM NEDOSTANE, A JE TO GEOMETRIE, NE VÝJIMKA. Rám by musel
+   sedět na border, jenže palec stojí uvnitř na left: 4px, top: 4px
+   (viz .q-vypinac::before výš) a to je vzdálenost od PADDING boxu:
+   jednobodový rám by ho posunul o bod a v zapnuté poloze by mu vlevo
+   zbyly 4 body a vpravo 2. Dráhu tedy drží samotná studna a vryp
+   --sk-v, což je na 24 bodech výšky dost: bílý palec proti vršku
+   studny #cfd4de je 1,47:1, kdežto proti dosavadní --sk-vryp-plocha
+   byl 1,29:1. Zapnutá dráha si barvu drží (barva JE ta zpráva) a bere
+   si lesk přes ni, tak jako plné tlačítko. */
 body.plochy .q-vypinac[aria-checked="true"] {
-  border: 1px solid transparent;
-  background-image: var(--sk-lesk-barva), var(--sk-ram-v);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  background-image: var(--sk-lesk-barva);
 }
 
 /* ----- Zaškrtávátko a přepínací kolečko. .q-zatrzitko, .q-radio -----
@@ -4977,38 +4985,66 @@ body.plochy .q-jezdec-hlava::before {
   pointer-events: none;
 }
 
-/* ----- Vstupní pole. .q-pole-vstup a sourozenci -----
+/* ----- Vstupní pole. Proč tady žádné pravidlo NENÍ -----
 
-   Pole má rám z kresby jeden bod (border: var(--w-s) solid
-   var(--rule-d)), takže se opět jen mění linka na přechod dráhy.
-   Ořez se sází i na barvu pozadí, protože pole má background: none
-   a bez explicitního padding-box by přechod prosvítal skrz výplň.
+   Přechodový rám dostalo v téhle vlně skoro všechno, co má hranu,
+   ale .q-pole-vstup ne, a je to měřená mez, ne opomenutí. Vryp všech
+   vstupů drží etalon.css, oddíl VSTUP JE VRYP, pravidlem
+   body.plochy :is(input, textarea, select):not([type="checkbox"])
+   ...:not(.datum *), tedy s vahou 0,7,2 (jedna třída, sedm negací
+   s atributem nebo třídou, dva prvky). Cokoliv odsud má nejvýš
+   0,3,1, takže druhá vrstva výplně se na displej nedostane;
+   ověřeno sondou getComputedStyle na pultu: pole hlásilo
+   background-image s JEDNÍM přechodem a background-clip padding-box,
+   ačkoliv tady stálo dvouvrstvé pravidlo s border-box. Přebít by to
+   šlo jedině !important, a ten je v tomhle repozitáři vyhrazený
+   stínu a rytině (pohyb.css je maže hvězdičkou, viz docs/material.md,
+   oddíl 3); psát ho kvůli ozdobě rámu by tu smlouvu rozmělnilo.
 
-   ZAOSTŘENÍ SI RÁM BERE ZPÁTKY. Pole při zaostření kreslí dvoubodovou
-   linku v akcentu a to je informace, ne ozdoba (viz oddíl vrypů výš);
-   přechodový rám by ji přebil, tak se na zaostřeném poli vypíná
-   návratem ořezu na padding-box. */
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup) {
-  border-color: transparent;
-  background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-}
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):focus {
-  border-color: var(--akcent);
-  background-image: var(--sk-vryp-plocha);
-  background-clip: padding-box;
-}
-/* NAJETÍ SI BERE LINKU ZPÁTKY ZE STEJNÉHO DŮVODU. Najetí ztmaví rám na
-   --ink-3 (.q-pole-vstup.je-najeti a týž zápis pod hover:hover výš)
-   a přechodový rám by tu změnu přebil, protože leží ve výplni, ne
-   v barvě linky. Váha to sama neudělá: pravidlo najetí má 0,2,0
-   a tenhle blok 0,2,1. Chybové pole naopak zůstává, jak bylo, protože
-   .q-pole.chyba .q-pole-vstup má 0,3,0 a přebíjí i tenhle blok. */
-body.plochy :is(.q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):is(:hover, .je-najeti) {
-  border-color: var(--ink-3);
-  background-image: var(--sk-vryp-plocha);
-  background-clip: padding-box;
+   Pole tím o hloubku nepřijde: vryp --sk-v a výplň --sk-vryp-plocha
+   z etalonu na něm platí dál, jen mu hranu nese vlastní jednobodová
+   linka --rule-d a při zaostření dvoubodový akcent, tedy tak, jak to
+   měl už před vlnou 17. Kdo bude chtít rám i sem, ať ho dá do TOHO
+   pravidla v etalonu; je to jedno místo pro všechny vstupy appky. */
+
+/* VNOŘENÉ POLE UVNITŘ DRÁŽKY NESMÍ MÍT DRUHOU DRÁŽKU.
+
+   Totéž pravidlo z etalonu má ale i druhý následek a ten opravit
+   MUSÍM, protože ho způsobil až tenhle soubor: číselník (.q-cislo),
+   pole se štítky (.q-stitky) a vyhledávací pole (.q-hledani) jsou od
+   téhle vlny drážky, a <input> uvnitř nich si od etalonu bere vlastní
+   vryp. Naměřeno sondou na pultu: .q-hledani .vstup, .q-cislo input
+   i .q-stitky .psani hlásily background-image --sk-vryp-plocha,
+   box-shadow ANO a border-radius 12, tedy uvnitř drážky široké 44
+   bodů ležela druhá drážka vysoká 24, viditelná jako obdélník kolem
+   zástupného textu.
+
+   Plocha v ploše se ruší (docs/material.md, oddíl 1): vnořené pole je
+   sazba NA drážce, ne druhá drážka. Vryp mu tedy zhasne úplně.
+
+   !IMPORTANT JE TU NUTNOST, NE OZDOBA, a je to jiný případ než rám
+   o odstavec výš: tam šlo o to něco PŘIDAT, tady o to něco ZRUŠIT,
+   a rušení stínu s !important je v téhle kůži běžný zápis (celý oddíl
+   CO HLOUBKU NEDOSTANE výš). U výplně platí totéž.
+
+   SEDMKRÁT .plochy JE SPOČÍTANÁ VÁHA, NE ZOUFALSTVÍ. Etalonový vryp
+   vstupů nese !important taky, takže mezi dvěma důležitými deklaracemi
+   rozhoduje specifičnost. U etalonu je 0,8,2: jedna třída .plochy,
+   pět negací s atributem [type=...], negace .psaci, negace .datum *
+   (tedy sedm krát 0,1,0), k tomu body a :is(input, textarea, select),
+   tedy dva prvky. Tady se skládá z body (0,0,1), z N krát .plochy
+   (0,N,0) a z nejtěžšího argumentu :is(), což je .q-hledani .vstup
+   (0,2,0); N musí být aspoň 7, aby druhé číslo bylo 9 proti 8.
+   Se šesti to bylo 0,8,1 proti 0,8,2, tedy remíza na třídách
+   a prohra na prvcích, a sonda to potvrdila: vnořené pole dál hlásilo
+   --sk-v. Opakovaná třída je v tomhle repozitáři zavedený zápis pro
+   tenhle účel, etalon.css sám píše body.plochy.plochy .q-pole
+   .q-pole-vstup ze stejného důvodu. */
+body.plochy.plochy.plochy.plochy.plochy.plochy.plochy
+  :is(.q-hledani .vstup, .q-cislo input, .q-stitky .psani) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
 
 /* ----- Štítek, číselník a pole se štítky -----
