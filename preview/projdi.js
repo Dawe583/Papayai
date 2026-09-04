@@ -278,7 +278,14 @@ function vyrobData(vstup) {
       klienti.push({
         id: 'k' + i, jmeno: 'Klient', ico: '', kontakt: '',
         odkud: 'web', mesto: 'Město', prvni: dne(-30 * i),
-        sla: 'SLA', hodnoceni: 0, gdpr: false, poznamka: 'Poznámka'
+        sla: 'SLA', hodnoceni: 0, gdpr: false, poznamka: 'Poznámka',
+        // CRM vlna 18 (migrace 16). Stav je stav, ne obsah: pátá karta
+        // je lead, aby měl Radar i Convert co převést. Web nese jen
+        // druhá karta a je to doména z RFC 2606, tedy taková, kterou
+        // nikdo nevlastní; ostatní ho nemají, protože prázdno je
+        // dovolený stav a musí se umět nakreslit. Štítky prázdné.
+        stav: i === 5 ? 'lead' : 'klient',
+        web: i === 2 ? 'https://web.test' : '', stitky: []
       });
     }
 
@@ -441,13 +448,32 @@ function vyrobData(vstup) {
       }
     });
 
+    // Vazba na klienta jen u prvního úkolu: dnesObvolat() počítá úkoly
+    // s klientem na dnešek a číslo v úkonu je přesné jen tehdy, když
+    // se ví, kolik jich je. odkaz prázdný, viz migrace 16.
     var ukoly = [];
     for (var u = 0; u < 6; u++) {
       ukoly.push({
         id: 'u' + u, text: 'Úkol', priorita: 1, deadline: dne(0),
-        hotovo: u === 5, kdo: 'david'
+        hotovo: u === 5, kdo: 'david', zakazka: null,
+        klient: u === 0 ? klienti[3].id : null, odkaz: ''
       });
     }
+
+    // Deník kontaktů, CRM vlna 18. Pět řádků první karty, jeden na každý
+    // druh z výčtu, aby volič druhu měl co kreslit; datum se počítá od
+    // dneška, kdo prázdné. Jen první řádek nese další krok na dnešek,
+    // takže první karta je ve frontě dnesObvolat() právě jednou za deník.
+    var aktivity = [];
+    ['hovor', 'schuzka', 'mail', 'poznamka', 'stav'].forEach(function (druh, i) {
+      aktivity.push({
+        id: 'a' + i, klient: klienti[0].id, zakazka: null, kontakt: null,
+        druh: druh, smer: druh === 'poznamka' || druh === 'stav' ? '' : (i % 2 ? 'ven' : 'dovnitr'),
+        kdy: dne(-i), cas: '09:00', text: 'Aktivita',
+        dalsiKrok: i === 0 ? 'Další krok' : '', dalsiKdy: i === 0 ? dne(0) : '',
+        zapis: '', kdo: ''
+      });
+    });
 
     // Kilometrovník. Dvě jízdy se datují dneškem a prvním dnem měsíce,
     // ne přes dne() se záporným číslem: csMesic() sčítá jenom tenhle
@@ -556,7 +582,8 @@ function vyrobData(vstup) {
       ukoly: ukoly,
       cesty: cesty,
       predplatne: predplatne,
-      objednavky: objednavky
+      objednavky: objednavky,
+      aktivity: aktivity
     };
   }
 }
@@ -1769,6 +1796,105 @@ async function prazdnaAppka(b) {
     r.forEach(x => { skupiny[x.skupina] = true; });
     return r.length >= 2 && skupiny.Jobs && skupiny.Clients
       ? r.length + ' nálezů' : false;
+  });
+
+  // ------------------------------------------------------------
+  // CRM, vlna 18 (docs/41-vlna18.md, 3.4, C1 až C5). Čísla v úkonech
+  // jsou spočítaná nad zkušebními daty výš, ne odhadnutá: kdo změní
+  // vyrobData(), přepočítá je. Fronta se měří PRVNÍ, dřív než ostatní
+  // úkony do dat něco zapíšou.
+  // ------------------------------------------------------------
+
+  // Nad zkušebními daty: tři nabídky ve frontě follow upu (k1, k2, k3),
+  // aktivita s dalsiKdy dnes (k1, táž karta), úkol s klientem na dnešek
+  // (k4). Sliby s termínem mají zítřek nebo jsou splněné, teplo je
+  // u všech nad 0,25 (poslední posun fáze před 7 dny). Tedy 4 karty,
+  // k1 se dvěma důvody a jako první v pořadí.
+  await zkus('dnes obvolat vrátí přesné číslo nad zkušebními daty', () => {
+    const D = window.Etalon.data;
+    const r = D.dnesObvolat();
+    const f = D.followup();
+    const veFronte = f.sedm.length + f.ctrnact.length + f.tricet.length;
+    const prvni = r[0] || {};
+    if (r.length !== 4) return false;
+    if (veFronte !== 3) return false;
+    if (prvni.klient !== 'k1' || prvni.duvody.length !== 2) return false;
+    if (r.some(x => !x.duvod || !x.kam)) return false;
+    return r.length + ' karty, ve frontě follow upu ' + veFronte;
+  });
+
+  await zkus('migrace 16 doplní výchozí hodnoty a druhý průchod nic nemění', () => {
+    const D = window.Etalon.data;
+    const puvodni = D.export();
+    const stare = JSON.parse(puvodni);
+    stare.verze = 15;
+    delete stare.aktivity;
+    stare.klienti.forEach(k => { delete k.web; delete k.stitky; delete k.stav; });
+    stare.ukoly.forEach(u => { delete u.odkaz; });
+    D.import(JSON.stringify(stare));
+    const d = D.db;
+    const doplneno = Array.isArray(d.aktivity) && d.aktivity.length === 0 &&
+      d.klienti.every(k => k.web === '' && Array.isArray(k.stitky) && k.stav === 'klient') &&
+      d.ukoly.every(u => u.odkaz === '');
+    const po1 = D.export();
+    D.import(po1);
+    const po2 = D.export();
+    D.import(puvodni);
+    if (!doplneno) return false;
+    return po1 === po2 ? 'druhý průchod shodný, ' + po1.length + ' znaků' : false;
+  });
+
+  await zkus('duplicitní jméno se ohlásí před založením', () => {
+    const D = window.Etalon.data;
+    const zname = D.duplicity({ jmeno: 'klient s.r.o.' });
+    const nezname = D.duplicity({ jmeno: 'Nikdo' });
+    const domenou = D.duplicity({ web: 'http://www.web.test/kontakt' });
+    if (zname.length !== 6 || nezname.length !== 0) return false;
+    if (domenou.length !== 1 || domenou[0].proc !== 'domena') return false;
+    return zname.length + ' kandidátů podle jména, neznámé 0, podle domény 1';
+  });
+
+  await zkus('klient vznikne jen přes D.novyKlient a má stav', () => {
+    const D = window.Etalon.data;
+    const pred = D.db.klienti.length;
+    const bezJmena = D.novyKlient({});
+    const id = D.novyKlient({ jmeno: 'Klient', web: 'WEB.TEST/cesta', stitky: 'Štítek, Štítek' });
+    const k = D.klient(id);
+    if (bezJmena !== null || D.db.klienti.length !== pred + 1) return false;
+    if (!k || k.stav !== 'klient' || k.web !== 'https://web.test') return false;
+    if (k.stitky.length !== 1 || k.zdroj !== '') return false;
+    return 'stav ' + k.stav + ', web ' + k.web;
+  });
+
+  await zkus('lead se převede na klienta a osa nese stav', () => {
+    const D = window.Etalon.data;
+    const id = D.novyKlient({ jmeno: 'Klient', stav: 'lead', zdroj: 'inbound' });
+    const nic = D.prevedLeada(id, 'lead', '');
+    const a = D.prevedLeada(id, 'klient', 'Důvod');
+    const k = D.klient(id);
+    const osa = D.osaKlienta(id);
+    const radek = osa.filter(r => r.id === a)[0];
+    if (nic !== null || !a || k.stav !== 'klient') return false;
+    if (!radek || radek.druh !== 'aktivita' || radek.kontakt) return false;
+    return 'osa ' + osa.length + ' řádky, stav ' + k.stav;
+  });
+
+  await zkus('aktivita se zapíše a objeví se v ose i v posledním kontaktu', () => {
+    const D = window.Etalon.data;
+    // Šestá karta nemá v datech žádnou aktivitu. Poslední kontakt PŘED
+    // zápisem se neporovnává s dneškem: úkon fakturace výš vystaví
+    // fakturu s dnešním datem a ta je kontakt taky, takže by tu
+    // porovnání s dneškem padalo podle pořadí úkonů, ne podle deníku.
+    const k = D.db.klienti[5];
+    const dnes = D.den(D.dnes());
+    const pred = D.posledniKontakt(k.id);
+    const bylo = D.aktivityKlienta(k.id).length;
+    const id = D.novaAktivita({ klient: k.id, druh: 'hovor', smer: 'ven', text: 'Aktivita' });
+    const osa = D.osaKlienta(k.id, 3);
+    if (!id || bylo !== 0 || osa.length !== 3 || osa[0].id !== id || !osa[0].kontakt) return false;
+    if (D.posledniKontakt(k.id) !== dnes) return false;
+    if (D.aktivityKlienta(k.id).length !== 1) return false;
+    return 'poslední kontakt ' + (pred || 'nikdy') + ' na ' + dnes;
   });
 
   await zkus('QR platba se spočítá', () => {

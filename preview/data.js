@@ -71,9 +71,14 @@ window.Etalon = window.Etalon || {};
   // se vazba na zakázku HÁDALA z textu podle jména klienta a názvu
   // zakázky (78-ukony.js, zakazkaUkolu) a odhad se v řádku přiznával
   // slovem guess. Obě pole jsou nepovinná a doplňuje se null.
+  // Verze 16 je CRM vlna (docs/41-vlna18.md, C1): jedna nová kolekce
+  // aktivity (deník kontaktů: hovor, schůzka, mail, poznámka, změna
+  // stavu), na klientovi web a štítky a stav u karty, která ho neměla,
+  // a na úkolu odkaz tvaru kolekce:id, aby připomínka byla úkol
+  // a ne čtvrtá kolekce. Nic se nemaže, doplňují se jen výchozí hodnoty.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 15;
+  var VERZE = 16;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -320,7 +325,11 @@ window.Etalon = window.Etalon || {};
       ukoly: [],
       cesty: [],
       predplatne: [],
-      objednavky: []
+      objednavky: [],
+      // CRM vlna 18. Deník kontaktů, prázdný: řádek vzniká jedině tím,
+      // že si ho člověk zapíše. Do KOLEKCE_NAHORU jde až samostatným
+      // commitem po spuštění migrace 0012, viz tam.
+      aktivity: []
     };
   }
 
@@ -1377,6 +1386,36 @@ window.Etalon = window.Etalon || {};
         if (u.klient === undefined) u.klient = null;
       });
       return x;
+    },
+
+    /* 16: CRM vlna (docs/41-vlna18.md, oddíl 3.4, C1). Zase jen výchozí
+       hodnoty a zase jedině na undefined, takže druhý průchod nic nemění;
+       hlídá to úkon projdi.js "migrace 16 doplní výchozí hodnoty a druhý
+       průchod nic nemění" porovnáním JSON.stringify před a po.
+
+       aktivity je nová kolekce, prázdná. Klient dostane web ('' je
+       dovolené prázdno, jinak https hostname bez cesty, viz webKlienta())
+       a stitky (pole slov). Úkol dostane odkaz ('' nebo kolekce:id):
+       připomínka ke slibu nebo k nabídce je úkol, který na ně ukazuje,
+       ne čtvrtá kolekce vedle úkolů.
+
+       STAV KARTY BEZ STAVU JE klient, NE lead. Lead zakládá jedině
+       prijmiNalez() a ten stav píše od vlny 16; karta bez stavu je tedy
+       karta, kterou David zapsal sám rukou, a to je klient. Kdyby se tu
+       dosadil lead, vyrostla by fronta leadů z lidí, kteří už platí. */
+    16: function (x) {
+      if (x.aktivity === undefined) x.aktivity = [];
+      (Array.isArray(x.klienti) ? x.klienti : []).forEach(function (k) {
+        if (!k || typeof k !== 'object') return;
+        if (k.web === undefined) k.web = '';
+        if (k.stitky === undefined) k.stitky = [];
+        if (k.stav === undefined) k.stav = 'klient';
+      });
+      (Array.isArray(x.ukoly) ? x.ukoly : []).forEach(function (u) {
+        if (!u || typeof u !== 'object') return;
+        if (u.odkaz === undefined) u.odkaz = '';
+      });
+      return x;
     }
   };
 
@@ -1628,6 +1667,13 @@ window.Etalon = window.Etalon || {};
                         // kontakty.klient, zbytek na ničem nevisí.
                         'kontakty', 'smlouvy', 'majetek', 'ukoly',
                         'cesty', 'predplatne', 'objednavky'];
+  // 'aktivity' TU SCHVÁLNĚ NEJSOU. Tabulka vzniká migrací 0012 a tu
+  // spouští David rukou; dokud neběží, šel by každý zápis do fronty
+  // a fronta by rostla bez odeslání, přesně jako ve vlně 15. Pořadí je
+  // tvrdé (docs/41-vlna18.md, oddíl 6, bod 8): nasadit appku s VERZE 16,
+  // spustit SQL, pak samostatný commit, který sem 'aktivity' připíše
+  // (za 'kontakty', kvůli cizímu klíči aktivity.klient). Do té doby
+  // leží aktivity jen v úložišti prohlížeče a v záloze export().
 
   // SLOUPCE SEDMI NOVÝCH KOLEKCÍ. Smlouva o tvaru řádku, ne převod:
   // převádí preview/sklad.js, tenhle soubor nesmí umět síť a nesmí
@@ -1692,6 +1738,24 @@ window.Etalon = window.Etalon || {};
       { s: 'cislo', t: 'text' }, { s: 'dodavatel', t: 'text' },
       { s: 'castka', t: 'cislo' }, { s: 'datum', t: 'den' },
       { s: 'stav', t: 'text' }, { s: 'poznamka', t: 'text' }
+    ],
+    // Deník kontaktů, CRM vlna 18, tabulka z migrace 0012. Sloupce
+    // malými písmeny (dalsikrok, dalsikdy), pole v appce velbloudem,
+    // proto p. Tři cizí vazby jsou typ odkaz, tedy prázdno jde nahoru
+    // jako NULL: klient je cizí klíč v databázi, zakazka, kontakt a zapis
+    // jsou jen id bez omezení, ale '' by byl odkaz na řádek s prázdným
+    // id, viz úvaha u ukoly. Seznam se porovnává proti 0012 položku po
+    // položce skriptem ve scratchpadu (0 rozdílů, 4. 9. 2026); převodník
+    // si z něj sklad.js postaví strojem, takže až 'aktivity' přibudou do
+    // KOLEKCE_NAHORU, není ve skladu co psát.
+    aktivity: [
+      { s: 'klient', t: 'odkaz' }, { s: 'zakazka', t: 'odkaz' },
+      { s: 'kontakt', t: 'odkaz' }, { s: 'druh', t: 'text' },
+      { s: 'smer', t: 'text' }, { s: 'kdy', t: 'den' },
+      { s: 'cas', t: 'text' }, { s: 'text', t: 'text' },
+      { s: 'dalsikrok', p: 'dalsiKrok', t: 'text' },
+      { s: 'dalsikdy', p: 'dalsiKdy', t: 'den' },
+      { s: 'zapis', t: 'odkaz' }, { s: 'kdo', t: 'text' }
     ]
   };
 
@@ -4712,33 +4776,24 @@ window.Etalon = window.Etalon || {};
     // slib splatný včera je nesplnitelný v okamžiku, kdy vznikne.
     var termin = (n['do'] && zDne(n['do']) >= dnes()) ? n['do'] : den(posun(dnes(), 7));
 
+    // Tvar karty skládá tvarKlienta() (oddíl CRM), aby lead z Radaru
+    // a karta z formuláře nebyly dva tvary téhož. Kontakt zůstává
+    // prázdný schválně: nález nese jen firmu, problém a URL, nikdy
+    // jméno ani adresu konkrétního člověka, viz právní rámec
+    // v docs/09-agent.md. Co se do appky nedostane, to z ní taky
+    // nemůže vypadnout. odkud je popisek na kartě, který si uživatel
+    // smí přepsat; zdroj je pole pro výpočet a nepřepisuje se, protože
+    // na tom, jestli se smí nabídnout e-mail, nesmí viset ručně psaný
+    // text. zdrojUrl žádá právní rámec: je to jediná stopa, podle které
+    // se za měsíc pozná, odkud se ta firma vzala.
+    var karta = tvarKlienta({
+      jmeno: firmaZNalezu(n), odkud: zd, poznamka: String(n.veta || ''),
+      zdroj: zd, stav: 'lead', zdrojUrl: String(n.url || '')
+    });
     return zmen(function (d) {
-      var idK = novaId('k');
+      var idK = karta.id;
       var idS = novaId('s');
-      d.klienti.push({
-        id: idK,
-        jmeno: firmaZNalezu(n),
-        ico: '',
-        // Kontakt zůstává prázdný schválně. Nález nese jen firmu, problém
-        // a URL, nikdy jméno ani adresu konkrétního člověka, viz právní
-        // rámec v docs/09-agent.md. Co se do appky nedostane, to z ní
-        // taky nemůže vypadnout.
-        kontakt: '',
-        odkud: zd,
-        mesto: '',
-        poznamka: String(n.veta || ''),
-        prvni: den(dnes()),
-        // odkud je popisek na kartě, který kreslí Clients, a uživatel si
-        // ho smí přepsat na cokoli. zdroj je pole pro výpočet a nepřepisuje
-        // se. Vypadá to jako totéž dvakrát, ale na tom, jestli se smí
-        // nabídnout e-mail, nesmí viset text z ručně psaného pole.
-        zdroj: zd,
-        stav: 'lead',
-        // URL zdroje se ukládá ke každému nálezu, který přijmu. Žádá to
-        // právní rámec a je to jediná stopa, podle které se za měsíc pozná,
-        // odkud se ta firma vzala.
-        zdrojUrl: String(n.url || '')
-      });
+      d.klienti.push(karta);
       d.sliby.push({
         id: idS,
         text: 'Reply: ' + nadpis,
@@ -4943,6 +4998,445 @@ window.Etalon = window.Etalon || {};
     }
 
     return null;
+  }
+
+  // ============================================================
+  // CRM: KARTA KLIENTA, DENÍK, OSA, DNES OBVOLAT
+  //
+  // Vlna 18, docs/41-vlna18.md, oddíl 3.4 (C1, C3, C4, C5). Do téhle
+  // vlny vznikal klient na třech místech ve dvou tvarech (data.js,
+  // 10-cas.js, 40-obchod.js), poslední kontakt a osa se skládaly ve
+  // dvou funkcích 40-obchod.js z téže hromádky a fronta follow upu
+  // ležela v modulu, takže Home k ní nedosáhl. Odsud je to jedno místo:
+  // obrazovky si berou hotové řádky a nic nepřepočítávají.
+  //
+  // Nic z toho se neukládá podruhé. Osa i "dnes obvolat" jsou čtení
+  // nad tím, co v db beztak leží; ukládá se jedině aktivita, a to je
+  // záznam, který člověk sám napsal.
+  // ============================================================
+
+  // Stavy karty. lead zakládá jedině prijmiNalez(), klient je výchozí
+  // pro kartu psanou rukou a ztraceny je lead nebo klient, u kterého
+  // se rozhodlo, že se dál neoslovuje. Karta se nemaže: historie
+  // zůstává, mění se jen stav.
+  var STAVY_KLIENTA = { lead: true, klient: true, ztraceny: true };
+
+  // Druhy aktivity. stav píše prevedLeada(), ostatní čtyři člověk.
+  var DRUHY_AKTIVITY = { hovor: true, schuzka: true, mail: true,
+                         poznamka: true, stav: true };
+  var SMERY_AKTIVITY = { dovnitr: true, ven: true, '': true };
+
+  // Které druhy aktivity JSOU kontakt. Poznámka je to, co jsem si
+  // napsal sám, a změna stavu je moje rozhodnutí; ani jedno není
+  // chvíle, kdy jsem s klientem mluvil, takže ani jedno nesmí ohřát
+  // teplo vztahu.
+  var KONTAKTNI_DRUHY = { hovor: true, schuzka: true, mail: true };
+
+  /** Web klienta, prověřený: https, hostname, bez cesty. Prázdno je
+      dovolené a znamená "web neznám", ne chybu. Bere i "www.priklad.test",
+      "http://priklad.test/kontakt" nebo "PRIKLAD.TEST" a ze všeho udělá
+      totéž, aby se dvě karty téhož webu daly poznat porovnáním
+      řetězců. Co po očištění nevypadá jako hostname s tečkou, se
+      zahodí: raději prázdno než údaj, který SEO modul nedokáže otevřít. */
+  function webKlienta(s) {
+    var h = String(s || '').trim().toLowerCase();
+    if (!h) return '';
+    h = h.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
+    h = h.split(/[\/?#]/)[0].split(':')[0].replace(/\.+$/, '');
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) return '';
+    return 'https://' + h;
+  }
+
+  /** Doména z webu nebo z mailu, bez www. Podle ní se hledají
+      duplicity: dvě karty se stejnou doménou jsou skoro jistě táž
+      firma, i když se jmenují každá jinak. Prázdno, když není z čeho. */
+  function domena(s) {
+    var t = String(s || '').trim().toLowerCase();
+    if (!t) return '';
+    var m = t.match(/@([a-z0-9.-]+\.[a-z]{2,})/);
+    var h = m ? m[1] : webKlienta(t).replace(/^https:\/\//, '');
+    return h.replace(/^www\./, '');
+  }
+
+  /** Jméno firmy srovnatelné strojem: bez diakritiky, malé, bez právní
+      formy (s.r.o., a.s., spol. s r.o., k.s., v.o.s., z.s.) a bez
+      interpunkce. "Příklad s.r.o." a "PRIKLAD, spol. s r. o." dají
+      totéž. Není to jméno na displej, jen klíč k porovnání. */
+  function normJmeno(s) {
+    var t = String(s || '').toLowerCase();
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    t = t.replace(/\bspol\.?\s*s\s*r\.?\s*o\.?/g, ' ')
+         .replace(/\bs\.?\s*r\.?\s*o\.?/g, ' ')
+         .replace(/\ba\.?\s*s\.?(?=\s|$)/g, ' ')
+         .replace(/\b(k\.?\s*s\.?|v\.?\s*o\.?\s*s\.?|z\.?\s*s\.?)(?=\s|$)/g, ' ')
+         .replace(/[^a-z0-9]+/g, ' ')
+         .trim();
+    return t;
+  }
+
+  /** Štítky jako pole neprázdných slov bez duplicit. Bere pole i text
+      oddělený čárkami, protože formulář dá text a záloha dá pole. */
+  function stitkyKlienta(x) {
+    var pole = Array.isArray(x) ? x : String(x || '').split(',');
+    var out = [];
+    pole.forEach(function (t) {
+      var w = String(t || '').trim().slice(0, 30);
+      if (w && out.indexOf(w) < 0) out.push(w);
+    });
+    return out;
+  }
+
+  /** Plný tvar karty klienta z toho, co přišlo. JEDINÉ místo, kde se
+      tvar karty skládá: bere ho novyKlient() i prijmiNalez(), aby lead
+      z Radaru a karta z formuláře nebyly dva tvary téhož. Klíče sedí
+      na K_KLIENTI v sklad.js plus web a stitky, které do migrace 0012
+      jdou nahoru v data jsonb přes zbytek(). */
+  function tvarKlienta(pole) {
+    var p = objekt(pole);
+    return {
+      id: novaId('k'),
+      jmeno: String(p.jmeno || '').trim().slice(0, 60),
+      ico: String(p.ico || '').trim(),
+      kontakt: String(p.kontakt || ''),
+      odkud: String(p.odkud || 'ručně'),
+      mesto: String(p.mesto || ''),
+      poznamka: String(p.poznamka || ''),
+      prvni: den(dnes()),
+      // Zdroj se prověřuje jen když přišel: karta psaná rukou ho nemá
+      // a teplyKontakt() u ní čte slova v odkud. Neznámé slovo by
+      // zdrojKlienta() srazil na radar, tedy na studený kontakt, a to
+      // by u ručně psané karty bylo nepravdivé.
+      zdroj: p.zdroj ? zdrojKlienta(p.zdroj) : '',
+      stav: STAVY_KLIENTA[p.stav] ? p.stav : 'klient',
+      zdrojUrl: String(p.zdrojUrl || ''),
+      web: webKlienta(p.web),
+      stitky: stitkyKlienta(p.stitky)
+    };
+  }
+
+  /** Nová karta klienta. Vrací id, nebo null bez jména: karta bez jména
+      není karta, je to prázdný řádek v seznamu. Duplicity se tady
+      NEHLÍDAJÍ, jen se dají zjistit dopředu přes duplicity(): rozhodnout,
+      že druhá karta téhož jména je omyl, smí jedině člověk. */
+  function novyKlient(pole) {
+    var k = tvarKlienta(pole);
+    if (!k.jmeno) return null;
+    return zmen(function (d) {
+      d.klienti.push(k);
+      return k.id;
+    });
+  }
+
+  /** Kandidáti na duplicitu k rozepsané kartě. Vrací pole
+      { klient, proc }, proc je slovo: jmeno, ico, domena. Karta s týmž
+      id (úprava) se vynechá. Nad zkušebními daty projdi.js, kde se všech
+      šest karet jmenuje Klient, to musí dát přesně 6, nad neznámým
+      jménem 0. */
+  function duplicity(pole) {
+    var p = objekt(pole);
+    var jm = normJmeno(p.jmeno);
+    var ico = String(p.ico || '').replace(/\s+/g, '');
+    var dom = domena(p.web) || domena(p.mail) || domena(p.kontakt);
+    var out = [];
+    (db.klienti || []).forEach(function (k) {
+      if (!k || k.id === p.id) return;
+      var proc = '';
+      if (jm && normJmeno(k.jmeno) === jm) proc = 'jmeno';
+      else if (ico && String(k.ico || '').replace(/\s+/g, '') === ico) proc = 'ico';
+      else if (dom && domenyKlienta(k).indexOf(dom) >= 0) proc = 'domena';
+      if (proc) out.push({ klient: k, proc: proc });
+    });
+    return out;
+  }
+
+  /** Domény, pod kterými je karta známá: web, mail v poli kontakt
+      a maily kontaktních osob. */
+  function domenyKlienta(k) {
+    var out = [];
+    function pridej(s) { var d = domena(s); if (d && out.indexOf(d) < 0) out.push(d); }
+    pridej(k.web);
+    pridej(k.kontakt);
+    (db.kontakty || []).forEach(function (o) {
+      if (o && o.klient === k.id) pridej(o.mail);
+    });
+    return out;
+  }
+
+  /** Zápis do deníku. Vrací id, nebo null bez klienta: aktivita bez
+      karty nemá kam patřit. Druh mimo výčet spadne na poznámku, směr
+      mimo výčet na prázdno; kdy je dnešek a cas teď, když je člověk
+      nezapsal, protože deník se píše hned po hovoru, ne zpětně.
+      dalsiKdy s termínem plní frontu dnesObvolat(). */
+  function novaAktivita(pole) {
+    var p = objekt(pole);
+    if (!p.klient || !klient(p.klient)) return null;
+    var ted = new Date();
+    var a = {
+      id: novaId('a'),
+      klient: p.klient,
+      zakazka: p.zakazka || null,
+      kontakt: p.kontakt || null,
+      druh: DRUHY_AKTIVITY[p.druh] ? p.druh : 'poznamka',
+      smer: SMERY_AKTIVITY[p.smer] ? p.smer : '',
+      kdy: /^\d{4}-\d{2}-\d{2}$/.test(p.kdy || '') ? p.kdy : den(dnes()),
+      cas: /^\d{2}:\d{2}$/.test(p.cas || '') ? p.cas
+        : String(ted.getHours()).padStart(2, '0') + ':' + String(ted.getMinutes()).padStart(2, '0'),
+      text: String(p.text || '').trim().slice(0, 500),
+      dalsiKrok: String(p.dalsiKrok || '').trim().slice(0, 120),
+      dalsiKdy: /^\d{4}-\d{2}-\d{2}$/.test(p.dalsiKdy || '') ? p.dalsiKdy : '',
+      zapis: p.zapis || '',
+      kdo: p.kdo !== undefined ? String(p.kdo || '') : (ja() || '')
+    };
+    return zmen(function (d) {
+      if (!Array.isArray(d.aktivity)) d.aktivity = [];
+      d.aktivity.push(a);
+      return a.id;
+    });
+  }
+
+  /** Aktivity jednoho klienta, nejnovější první. */
+  function aktivityKlienta(id) {
+    return (db.aktivity || []).filter(function (a) { return a && a.klient === id; })
+      .sort(function (a, b) { return klicCasu(b) < klicCasu(a) ? -1 : (klicCasu(b) > klicCasu(a) ? 1 : 0); });
+  }
+
+  function klicCasu(a) { return String(a.kdy || '') + ' ' + String(a.cas || ''); }
+
+  /** Převod leadu. Mění stav karty a zapíše aktivitu druhu stav
+      s důvodem, takže se na ose dá po měsíci přečíst, kdy a proč se
+      z leadu stal klient nebo proč se ztratil. Vrací id aktivity, nebo
+      null, když karta není, stav není ve výčtu, nebo se nemění: převod
+      leadu na lead není událost a nemá na ose co dělat. */
+  function prevedLeada(id, stav, duvod) {
+    var k = klient(id);
+    if (!k || !STAVY_KLIENTA[stav] || k.stav === stav) return null;
+    var byl = k.stav || 'klient';
+    zmen(function (d) {
+      d.klienti.forEach(function (x) { if (x && x.id === id) x.stav = stav; });
+    });
+    return novaAktivita({
+      klient: id, druh: 'stav',
+      text: 'Status ' + byl + ' to ' + stav + (duvod ? ': ' + String(duvod).trim().slice(0, 200) : '')
+    });
+  }
+
+  /** Osa klienta: všechno, co po sobě v datech nechal, nejnovější
+      první. Řádek je { kdy, co, druh, kam, id, kontakt }; kontakt říká,
+      jestli to byl styk s klientem (a smí ohřát teplo), nebo jen moje
+      vlastní zápis. strop omezí počet řádků, 0 nebo nic znamená všechny.
+
+      Zdroje: karta (prvni), zakazky.historie, platby, nabidky, sliby,
+      zapisy JEN BEZ AKTIVITY (zápis, na který ukazuje aktivita.zapis, je
+      týž hovor a na ose by stál dvakrát), aktivity, ukoly s klientem nebo
+      s jeho zakázkou a kontaktní osoby. Osoba nemá datum, tak dostane
+      den karty: bez data by na ose nešla nakreslit a vynechat ji by
+      znamenalo, že karta se třemi lidmi vypadá jako karta bez lidí.
+
+      Do vlny 18 tuhle hromádku skládaly posledniKontakt(), stopy()
+      a kpHistorie() v 40-obchod.js každá zvlášť a každá s jiným
+      výběrem zdrojů; od téhle vlny je jedna a ostatní jsou jen její
+      maximum nebo prvních pár řádků. */
+  function osaKlienta(id, strop) {
+    var k = klient(id);
+    if (!k) return [];
+    var out = [];
+    function pridej(kdy, co, druh, kam, cislo, kontakt, cas) {
+      if (kdy && co) out.push({ kdy: kdy, co: co, druh: druh, kam: kam, id: cislo || '', kontakt: !!kontakt, cas: cas || '' });
+    }
+    var jeho = {};
+    pridej(k.prvni, 'Client added', 'klient', 'klient', k.id, true);
+    db.zakazky.forEach(function (z) {
+      if (!z || z.klient !== id) return;
+      jeho[z.id] = true;
+      (z.historie || []).forEach(function (h, i) {
+        pridej(h.kdy, i === 0 ? 'Job ' + (z.cislo || '') + ' created'
+                              : 'Phase ' + (FAZE[h.faze] || '') + ', ' + (z.cislo || ''),
+               'zakazka', 'zakazka', z.id, true);
+      });
+    });
+    db.platby.forEach(function (x) {
+      if (!x) return;
+      if (!jeho[x.zakazka] && x.klient !== id) return;
+      pridej(x.vystaveno, 'Invoice ' + (x.cislo || '') + ' issued', 'platba', 'kasa', x.id, true);
+      pridej(x.zaplaceno, 'Invoice ' + (x.cislo || '') + ' paid', 'platba', 'kasa', x.id, true);
+    });
+    db.nabidky.forEach(function (n) {
+      if (!n || n.klient !== id) return;
+      pridej(n.odeslano, 'Proposal sent', 'nabidka', 'nabidky', n.id, true);
+      pridej(n.odpoved, 'Proposal ' + String(n.stav || ''), 'nabidka', 'nabidky', n.id, true);
+    });
+    db.sliby.forEach(function (s) {
+      if (!s || s.komu !== id) return;
+      pridej(s.termin, 'Promise: ' + String(s.text || '').slice(0, 60), 'slib', 'sliby', s.id, false);
+    });
+    var zapsane = {};
+    (db.aktivity || []).forEach(function (a) { if (a && a.zapis) zapsane[a.zapis] = true; });
+    db.zapisy.forEach(function (w) {
+      if (!w || !jeho[w.vazba] || zapsane[w.id]) return;
+      pridej(den(new Date(w.cas)), 'Call note', 'zapis', 'hromadka', w.id, true);
+    });
+    (db.aktivity || []).forEach(function (a) {
+      if (!a || a.klient !== id) return;
+      pridej(a.kdy, velkeSlovo(a.druh) + (a.text ? ': ' + String(a.text).slice(0, 60) : ''),
+             'aktivita', 'klient', a.id, !!KONTAKTNI_DRUHY[a.druh], a.cas);
+    });
+    (db.ukoly || []).forEach(function (u) {
+      if (!u || (u.klient !== id && !jeho[u.zakazka])) return;
+      pridej(u.deadline, 'Task: ' + String(u.text || '').slice(0, 60), 'ukol', 'provoz', u.id, false);
+    });
+    (db.kontakty || []).forEach(function (o) {
+      if (!o || o.klient !== id) return;
+      pridej(k.prvni, 'Person: ' + String(o.jmeno || ''), 'osoba', 'klient', o.id, false);
+    });
+    // Řazení podle dne a v témže dni podle času. Čas nese jen aktivita
+    // (HH:MM), ostatní stopy ho nemají a řadí se za ni: faktura
+    // vystavená dnes je "dnes", hovor v 9:05 je "dnes v 9:05", a to
+    // je přesnější údaj. Bez tohohle rozhodovalo o pořadí v témže dni
+    // pořadí zdrojů v téhle funkci, a ukázalo se to hned v projdi.js:
+    // úkon fakturace vystaví fakturu s dnešním datem a hovor zapsaný
+    // po ní stál na ose pod ní.
+    out.sort(function (a, b) {
+      var ka = a.kdy + ' ' + a.cas;
+      var kb = b.kdy + ' ' + b.cas;
+      return ka < kb ? 1 : (ka > kb ? -1 : 0);
+    });
+    return strop > 0 ? out.slice(0, strop) : out;
+  }
+
+  function velkeSlovo(s) {
+    var t = String(s || '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  /** Poslední kontakt: maximum osy přes řádky, které kontakt jsou,
+      a nikdy z budoucnosti (slib s termínem za týden není kontakt, ale
+      ani hovor zapsaný s datem příštího pondělí). Vrací YYYY-MM-DD,
+      nebo '' u karty, která není. */
+  function posledniKontakt(id) {
+    var d0 = den(dnes());
+    var kdy = '';
+    osaKlienta(id).forEach(function (r) {
+      if (r.kontakt && r.kdy <= d0 && r.kdy > kdy) kdy = r.kdy;
+    });
+    return kdy;
+  }
+
+  /** Co u mě klient utratil: zaplacené faktury jeho zakázek a ruční
+      faktury na něj. Cena zakázky je dohoda, zaplaceno je fakt. */
+  function utratil(id) {
+    var jeho = {};
+    db.zakazky.forEach(function (z) { if (z && z.klient === id) jeho[z.id] = true; });
+    return db.platby.reduce(function (a, x) {
+      if (!x || !x.zaplaceno) return a;
+      if (!jeho[x.zakazka] && x.klient !== id) return a;
+      return a + (Number(x.castka) || 0);
+    }, 0);
+  }
+
+  // Lhůta chladnutí ve dnech. Klient bez obratu má devadesát dní, ten,
+  // kdo mi vydělal nejvíc, třicet; mezi tím plynule podle podílu na
+  // obratu. Do vlny 18 stálo v 40-obchod.js, stěhuje se sem, protože
+  // dnesObvolat() potřebuje totéž číslo jako karta klienta.
+  var LHUTA_KLID = 90;
+  var LHUTA_NEJ = 30;
+  // Pod tímhle teplem je klient v seznamu dnesObvolat(). Čtvrtina lhůty
+  // znamená u klienta bez obratu 68 dní ticha, u nejlepšího 23.
+  var TEPLO_STUDENY = 0.25;
+
+  function nejvyssiObrat() {
+    return db.klienti.reduce(function (a, k) { return k ? Math.max(a, utratil(k.id)) : a; }, 0);
+  }
+
+  /** Teplo vztahu: čas od posledního kontaktu proti tomu, co si u mě
+      klient nechal. { kdy, dnu, lhuta, teplo }, teplo 1 je čerstvý
+      kontakt, 0 ticho delší, než u tohohle klienta smí být. strop je
+      nejvyšší obrat mezi klienty; kdo ho nemá po ruce, nechá ho
+      spočítat, ale kdo kreslí seznam, ať si ho spočítá jednou. */
+  function teplo(id, strop) {
+    var kdy = posledniKontakt(id);
+    var dnu = kdy ? Math.max(0, Math.round((dnes() - zDne(kdy)) / DEN)) : 0;
+    var s = strop === undefined ? nejvyssiObrat() : strop;
+    var podil = s > 0 ? Math.min(1, utratil(id) / s) : 0;
+    var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
+    return { kdy: kdy, dnu: dnu, lhuta: lhuta, teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta)) };
+  }
+
+  /** Fronta follow upu. Nabídka odeslaná a bez odpovědi: po 7 dnech
+      připomenout, po 14 zavolat, po 30 uzavřít. Vrací tři koše
+      { sedm, ctrnact, tricet } řádků { nabidka, dnu }. Do vlny 18 to byl
+      crmFollowup() v 40-obchod.js; je tady, aby Home i obchod četly
+      totéž číslo, a do přesměrování volání musí obě kopie dávat totéž. */
+  function followup() {
+    var kos = { sedm: [], ctrnact: [], tricet: [] };
+    var d0 = dnes();
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || n.stav !== 'odeslaná' || !n.odeslano || n.odpoved) return;
+      var dnu = Math.round((d0 - zDne(n.odeslano)) / DEN);
+      var r = { nabidka: n, dnu: dnu };
+      if (dnu >= 30) kos.tricet.push(r);
+      else if (dnu >= 14) kos.ctrnact.push(r);
+      else if (dnu >= 7) kos.sedm.push(r);
+    });
+    return kos;
+  }
+
+  /** Dnes obvolat. Jeden řádek na klienta, seřazeno podle počtu důvodů
+      a pak podle jména; řádek je { klient, jmeno, stav, duvody, duvod,
+      kam, id }, kde duvody jsou { duvod, proc, kam, id, kdy } a duvod
+      je slovo: promise (slib s termínem dnes nebo prošlým), proposal
+      (nabídka ve frontě follow upu), activity (aktivita s dalsiKdy do
+      dneška), task (nesplněný úkol s klientem s termínem do dneška;
+      prošlý úkol dnes nepřestal být dnešní), cold (teplo pod
+      TEPLO_STUDENY). Ztracená karta se neobvolává. Nad zkušebními daty
+      projdi.js to dává přesně 4 klienty, číslo stojí v úkonu. */
+  function dnesObvolat() {
+    var d0 = den(dnes());
+    var mapa = {};
+    function pridej(idK, duvod, proc, kam, cislo, kdy) {
+      var k = klient(idK);
+      if (!k || k.stav === 'ztraceny') return;
+      if (!mapa[idK]) mapa[idK] = { klient: idK, jmeno: k.jmeno, stav: k.stav || 'klient', duvody: [] };
+      mapa[idK].duvody.push({ duvod: duvod, proc: proc, kam: kam, id: cislo || '', kdy: kdy || '' });
+    }
+    (db.sliby || []).forEach(function (s) {
+      if (!s || s.splneno || !s.termin || s.termin > d0) return;
+      pridej(s.komu, 'promise', 'Promise due ' + s.termin + ': ' + String(s.text || '').slice(0, 60),
+             'sliby', s.id, s.termin);
+    });
+    var f = followup();
+    [].concat(f.tricet, f.ctrnact, f.sedm).forEach(function (r) {
+      pridej(r.nabidka.klient, 'proposal', 'Proposal sent ' + r.dnu + ' days ago, no reply',
+             'nabidky', r.nabidka.id, r.nabidka.odeslano);
+    });
+    (db.aktivity || []).forEach(function (a) {
+      if (!a || !a.dalsiKdy || a.dalsiKdy > d0) return;
+      pridej(a.klient, 'activity', 'Next step due ' + a.dalsiKdy + (a.dalsiKrok ? ': ' + a.dalsiKrok : ''),
+             'klient', a.id, a.dalsiKdy);
+    });
+    (db.ukoly || []).forEach(function (u) {
+      if (!u || u.hotovo || !u.klient || !u.deadline || u.deadline > d0) return;
+      pridej(u.klient, 'task', 'Task due ' + u.deadline + ': ' + String(u.text || '').slice(0, 60),
+             'provoz', u.id, u.deadline);
+    });
+    var strop = nejvyssiObrat();
+    (db.klienti || []).forEach(function (k) {
+      if (!k) return;
+      var t = teplo(k.id, strop);
+      if (t.teplo < TEPLO_STUDENY) {
+        pridej(k.id, 'cold', 'Silent ' + t.dnu + ' days, limit ' + t.lhuta, 'klient', k.id, t.kdy);
+      }
+    });
+    var out = Object.keys(mapa).map(function (idK) {
+      var r = mapa[idK];
+      r.duvod = r.duvody[0].duvod;
+      r.kam = r.duvody[0].kam;
+      r.id = r.duvody[0].id;
+      return r;
+    });
+    out.sort(function (a, b) {
+      return b.duvody.length - a.duvody.length || String(a.jmeno).localeCompare(String(b.jmeno));
+    });
+    return out;
   }
 
   // ============================================================
@@ -5902,6 +6396,18 @@ window.Etalon = window.Etalon || {};
     // teplý, a druhý seznam v modulu by se s tímhle rozešel.
     ZDROJE_KLIENTA: ZDROJE_KLIENTA,
     kontextOsloveni: kontextOsloveni,
+
+    // CRM, vlna 18 (docs/41-vlna18.md, 3.4). Jediné místo vzniku karty,
+    // deník, osa, poslední kontakt, teplo, fronta follow upu a "dnes
+    // obvolat". Obrazovky si berou hotové řádky; volající v 40-obchod.js
+    // a 10-cas.js se na tohle přepojují dráhou D5.
+    STAVY_KLIENTA: STAVY_KLIENTA, DRUHY_AKTIVITY: DRUHY_AKTIVITY,
+    SMERY_AKTIVITY: SMERY_AKTIVITY, TEPLO_STUDENY: TEPLO_STUDENY,
+    novyKlient: novyKlient, duplicity: duplicity, prevedLeada: prevedLeada,
+    webKlienta: webKlienta, normJmeno: normJmeno,
+    novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
+    osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
+    utratil: utratil, teplo: teplo, followup: followup, dnesObvolat: dnesObvolat,
 
     novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,

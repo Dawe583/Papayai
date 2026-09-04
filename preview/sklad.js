@@ -319,6 +319,15 @@ window.Etalon = window.Etalon || {};
   // z něj přečíst, co se kde liší, a rozdílů je devět.
   // ============================================================
 
+  // web a stitky (CRM vlna 18, migrace 16 v data.js) TU SCHVÁLNĚ NEJSOU:
+  // sloupec klienti.web zakládá až migrace 0012, kterou spouští David
+  // rukou, a PostgREST odmítne celý řádek, ve kterém stojí sloupec,
+  // který tabulka nemá. Do té doby jdou obě pole nahoru v data jsonb
+  // přes zbytek(z, K_KLIENTI) a dolů je vrací sData(), takže nic
+  // nepadá a nic se neztrácí; ověřeno 4. 9. 2026 průchodem
+  // nahoru(dolu(z)) nad kartou s web i stitky, obě pole zpátky beze
+  // změny. Sem web přibude samostatným commitem po spuštění 0012,
+  // spolu s 'aktivity' v KOLEKCE_NAHORU (docs/41-vlna18.md, oddíl 6, bod 8).
   var K_KLIENTI = ['id', 'jmeno', 'ico', 'kontakt', 'odkud', 'mesto',
                    'poznamka', 'prvni', 'zdroj', 'stav', 'zdrojUrl'];
   var K_ZAKAZKY = ['id', 'cislo', 'klient', 'nazev', 'typ', 'faze', 'cena',
