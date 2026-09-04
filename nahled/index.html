@@ -7087,6 +7087,30 @@ body.plochy .skupina {
   background-image: none;
 }
 
+/* 4. ZÁŘÍ, VLNA 17: LEPIVÝ NADPIS UVNITŘ DESKY BERE DESKU, NE ZEM.
+
+   NÁLEZ, ZMĚŘENÝ. Pravidlo výš dává nadpisu zem a je to správně
+   tehdy, když nadpis na zemi doopravdy leží. Uvnitř desky ale ne:
+   sonda nad sestavenou appkou (402 na 874, Den, kůže Surface, pět
+   obrazovek) našla ".skupina" s rodičem ".q-seznam prejezdovy", kde
+   nadpis měl rgb(216, 220, 229) a deska pod ním rgb(255, 255, 255).
+   To je poměr 1,36:1, tedy šedý pruh přes bílou desku, a protože je
+   nadpis position: sticky, ten pruh se při rolování po desce POSOUVÁ.
+   Vypadá to jako díra, která jede přes plát.
+
+   PROČ SE TO NEDÁ VYŘEŠIT PRŮHLEDNOSTÍ. Průhledný lepivý nadpis
+   nezakryje, co pod ním projíždí, a to je jediná věc, kvůli které
+   lepivý nadpis existuje. Musí být neprůhledný; jde jen o to, KTEROU
+   neprůhlednou barvu vezme, a ta má být barva toho, na čem stojí.
+
+   VÝČET DESEK JE TÝŽ, jaký nese oddíl PLOCHA SKUPINY níž, ne nový:
+   dva různé seznamy desek by znamenaly, že se při přidání desky
+   opraví jeden a na druhý se zapomene. */
+body.plochy :is(.q-karta, .q-papir, .q-seznam, .list, .q-harmonika, .mods, .stats) > .skupina {
+  background: var(--sk-plocha-barva);
+  background-image: none;
+}
+
 /* ===== PLOCHA SKUPINY A ODSAZENÍ, KTERÉ SE S NÍ VRACÍ =====
 
    PROČ SKUPINA V TOMHLE REŽIMU PLOCHU MÁ. Vlna 12 vzala řádku seznamu
