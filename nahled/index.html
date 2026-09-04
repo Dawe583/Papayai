@@ -18872,6 +18872,43 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
 .kresba text.hodnota { font-size: var(--t5); }
 
 
+/* ============================================================
+   PROKLAD TEXTU V KRESBĚ. Vlna 17, 4. září.
+
+   NÁLEZ, ZMĚŘENÝ. Vlna dala číslům u značky --t5, tedy 14 bodů, a
+   proklad se s nimi přinesl sám: --t5-lh je 1,5, takže vyšel 21.
+   Jednadvacet není násobek čtyř a preview/kompozice.js přesně tohle
+   počítá (metrika "mimo rastr", laťka nula). Naměřeno getComputedStyle
+   nad živými uzly kresby na Výhledu, Kase a Klientech, 1440 na 900:
+
+     před vlnou   12px na 18, 12px na 16, 16px na 24
+     po vlně      12px na 18, 12px na 16, 16px na 24, 14px na 21
+
+   Ta jedna nová dvojice zvedla rohatku na SEDMI obrazovkách naráz
+   (Cash, Client detail, Clients, Jobs, Runway, Promises), pokaždé
+   o jeden proklad a jeden mimo rastr, na všech třech šířkách.
+
+   PROČ SE TO SMÍ SPRAVIT PROKLADEM A NENÍ TO OBEJITÍ BRÁNY. Text
+   v SVG se neusazuje řádkovým boxem, ale účařím: pozici mu dává
+   atribut y, dy a dominant-baseline, a line-height se na kresbu
+   nevykreslí vůbec. Naměřeno: rámečky všech textů kresby jsou před
+   změnou i po ní na týchž souřadnicích do setiny bodu. Hodnota, kterou
+   prohlížeč spočítal z --t5-lh, tedy nebyla ničí návrhové rozhodnutí,
+   byla to hodnota, kterou nikdo nezvolil a nikdo nevidí. Rohatka
+   typografické kázně na ni má právo se ptát a odpověď je, že do
+   kresby nepatří.
+
+   ŠESTNÁCT, NE DVACET. Dvacet je taky násobek čtyř, ale byla by to
+   NOVÁ hodnota v žebříku, tedy proklad navíc; šestnáctku už kresba
+   nese (12 bodů písma na 16) a sáhnout po ní znamená, že se počet
+   prokladů nezvedne vůbec.
+
+   PLATÍ JEN NA text UVNITŘ KRESBY. Sloupce .bars jsou HTML a tam
+   proklad rozvržení nese, takže na ně tohle pravidlo nesahá.
+   ============================================================ */
+.kresba text { line-height: 16px; }
+
+
 /* ===== vrstva kokonut.css ===== */
 /* ============================================================
    KOKONUT UI. Šestá a poslední vrstva stylu, hned za grafy.css.
