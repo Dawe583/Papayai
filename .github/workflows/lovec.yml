@@ -280,14 +280,14 @@ jobs:
       # vždycky jen jedno. Přepíná se poskytovatelem z volby výš, ne
       # mazáním řádku s tajemstvím.
       #
-      # Model je nastavení běhu, ne vlastnost kroku. Výchozí hodnota
-      # tohohle setupu je stealth/ox-alpha: Davidovo zadání "model
-      # 0x alpha", slug ověřený proti seznamu modelů OpenRouteru
-      # 23. srpna (klíč odpověděl, jen upstream krátce limitoval).
-      # Jde přes proměnnou repozitáře: změna modelu je změna jednoho
-      # řádku ve Variables, ne změna kódu. Odmítnuté jméno hlásí
-      # mozek.js čitelnou větou, viz lovec/README.md, oddíl Běh
-      # na OpenRouteru.
+      # O modelu rozhoduje PRIME_MODEL_MAPA, ne PRIME_MODEL. Skripty
+      # Lovce si model říkají samy (posud.js:29 a 30, pisar.js:63,
+      # brief.js:58, jména z ceníku Anthropicu) a mapa je překládá na
+      # jména cizího poskytovatele. PRIME_MODEL platí jen pro volajícího,
+      # který si o model neřekne; v Lovci dnes takový není a od vlny 18
+      # by běh bez modelu spadl hlasitě (mozek.js: bez --model si Prime
+      # Agent vezme amazon-bedrock, ten v balíku chybí a pád v režimu
+      # json skončí kódem 0). Hodnota níž je tedy záloha, ne volba.
       - name: Protřídit a posoudit
         env:
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
@@ -356,10 +356,10 @@ jobs:
       # Bez SERPER_API_KEY skill nemá čím hledat. Briefing to pozná, skončí
       # nulou a soubor nezaloží: je to vylepšení textů, ne podmínka běhu.
       #
-      # POZOR: brief.js se dnes ptá jmenovitě na ANTHROPIC_API_KEY, takže na
-      # OpenRouteru se briefing přeskočí, i když klíč po ruce je. Řetěz běží
-      # dál bez briefu, nic nespadne. Oprava je jeden řádek v brief.js,
-      # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
+      # Na klíč se ptá mozek, ne tenhle krok: brief.js:474 volá
+      # mozek.maKlic(), takže se hlídá klíč toho poskytovatele, který je
+      # zrovna zvolený, a na OpenRouteru se briefing nepřeskočí. Bez klíče
+      # skončí nulou a řetěz běží dál bez briefu.
       - name: Dohledat veřejná fakta
         env:
           # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,
@@ -437,11 +437,11 @@ jobs:
           name: lovec-brief
           path: lovec/data
 
-      # POZOR: pisar.js se dnes ptá jmenovitě na ANTHROPIC_API_KEY a bez něj
-      # končí chybou, takže na OpenRouteru spadne tahle práce, i když klíč
-      # po ruce je. Na rozdíl od briefingu to není vylepšení, ale krok, na
-      # kterém řetěz stojí. Oprava je jeden řádek v pisar.js,
-      # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
+      # Na klíč se ptá mozek, ne tenhle krok: pisar.js:364 volá
+      # mozek.maKlic() a jen mimo režim souboru, takže na OpenRouteru
+      # tahle práce nespadne, když je po ruce OPENROUTER_API_KEY.
+      # Chybějící klíč zastaví Pisaře radou z mozek.radaKeKlici(),
+      # tedy jmenuje tu proměnnou, která opravdu chybí.
       - name: Napsat návrhy oslovení
         env:
           # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,

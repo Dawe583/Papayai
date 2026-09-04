@@ -309,8 +309,22 @@ function sestavArgumenty(p) {
   // tom, čím se kdo naposledy přihlásil na stole.
   argumenty.push('--provider', poskytovatel());
 
+  // Model je povinný. Prime Agent 0.7.1 bez --model sklouzne na
+  // poskytovatele amazon-bedrock, jehož modul v balíku chybí, a v režimu
+  // --mode json ten pád skončí návratovým kódem 0: chyba stojí jen uvnitř
+  // proudu jako "stopReason":"error" (naměřeno 4. 9. 2026,
+  // scratchpad/pa-skill-test/vystup-json.txt). Pojistka proto nesmí čekat
+  // na návratový kód podprocesu. Stojí na dvou nohou: tady se běh bez
+  // jména modelu vůbec nespustí, a v precti() se čte stopReason poslední
+  // zprávy, takže tichý pád s kódem 0 skončí hlasitou chybou. Tentýž balík
+  // je i v Actions (PA_OTISK, .github/workflows/lovec.yml:268).
   const model = prelozModel(p.model || process.env.PRIME_MODEL);
-  if (model) argumenty.push('--model', model);
+  if (!model) {
+    throw new Error('mozek: chybí model. Předej p.model, nebo nastav PRIME_MODEL. ' +
+      'Bez --model si Prime Agent 0.7.1 vezme amazon-bedrock, ten v balíku není, ' +
+      'a v režimu json ten pád skončí kódem 0, takže by ho nikdo nepoznal.');
+  }
+  argumenty.push('--model', model);
 
   if (p.usili) {
     if (USILI_POVOLENE.indexOf(p.usili) < 0) {
@@ -934,10 +948,10 @@ async function volej(p) {
 }
 
 /* maKlic() a radaKeKlici() jsou tu pro volající, kteří se na klíč ptají
-   dřív, než zaplatí první dotaz, tedy brief.js a pisar.js. Dokud se ptají
-   přímo na ANTHROPIC_API_KEY, běh na OpenRouteru jim spadne nebo se
-   přeskočí, i když klíč po ruce je. Viz docs/13-prime-agent.md, oddíl
-   "Co ještě zbývá". */
+   dřív, než zaplatí první dotaz, tedy brief.js a pisar.js. Oba je dnes
+   volají (brief.js:474, pisar.js:364), takže se ptají na klíč zvoleného
+   poskytovatele a na OpenRouteru jim běh nespadne. Viz
+   docs/13-prime-agent.md, oddíl "Co zbývalo, je hotové". */
 /* mapaModelu() je ven kvůli mapa.js, který se ptá, jestli je model v mapě,
    ne na co se přeloží. Rozdíl je vidět na zápisu claude-opus-5=claude-opus-5:
    přeložený a nepřeložený model z něj vypadnou stejně, ale první je vědomé

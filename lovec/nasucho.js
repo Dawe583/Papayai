@@ -768,6 +768,23 @@ async function main() {
     /neznámý nástroj/.test(vybuchlo) && /ipython/.test(vybuchlo),
     vybuchlo || 'nevyhodilo nic');
 
+  // Model je povinný a chybí-li, nesmí se podproces vůbec spustit. Prime
+  // Agent 0.7.1 bez --model sáhne po amazon-bedrocku, který v balíku není,
+  // a v režimu json ten pád skončí návratovým kódem 0 (naměřeno 4. 9. 2026),
+  // takže tichý běh bez modelu by vypadal jako úspěch. Měří se to počtem
+  // spuštění falešné binárky, ne jen textem hlášky: hláška bez zastaveného
+  // spawnu by byla k ničemu.
+  const puvodniModelProstredi = process.env.PRIME_MODEL;
+  delete process.env.PRIME_MODEL;
+  const bezModelu = await zkusMozek('holy', { model: '' });
+  if (puvodniModelProstredi === undefined) delete process.env.PRIME_MODEL;
+  else process.env.PRIME_MODEL = puvodniModelProstredi;
+  overit('volání bez modelu spadne dřív, než se spustí podproces',
+    !!bezModelu.chyba && /chybí model/.test(bezModelu.chyba.message) &&
+    spusteniPrime().length === 0,
+    (bezModelu.chyba ? bezModelu.chyba.message : 'nespadlo to') +
+      ', spuštění ' + spusteniPrime().length);
+
   const smeti = await zkusMozek('smeti');
   overit('mozek přeskočí řádek, který není JSON, a nespadne',
     !!smeti.hodnota && smeti.hodnota.odpoved === 'smeti',

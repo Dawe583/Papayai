@@ -693,34 +693,221 @@ doporučených modelech řádově levnější, viz oddíl "Kolik to bude stát".
 
 ---
 
-## Co ještě zbývá
+## Co zbývalo, je hotové
 
-Poctivě: běh na OpenRouteru je hotový v `mozek.js` a ve workflow, ale ve
-dvou skriptech, které `mozek.js` volají, zbývá jeden řádek. Oba se ptají
-jmenovitě na `ANTHROPIC_API_KEY`, ještě než zaplatí první dotaz, a na
-OpenRouteru je tedy klíč po ruce a skript ho nevidí:
+Do vlny 18 tady stál oddíl o dvou řádcích, které zbývaly: `pisar.js`
+a `brief.js` se ptaly jmenovitě na `ANTHROPIC_API_KEY`, ještě než
+zaplatily první dotaz, takže na OpenRouteru byl klíč po ruce a skript
+ho neviděl. Oba řádky jsou opravené a ptá se za ně mozek:
 
-| Soubor | Co dělá dnes | Následek na OpenRouteru |
+| Soubor | Řádek | Co dělá dnes |
 | --- | --- | --- |
-| `lovec/pisar.js` | `if (!process.env.ANTHROPIC_API_KEY) konec(...)` | práce `pisar` spadne, i když klíč je |
-| `lovec/brief.js` | `if (!process.env.ANTHROPIC_API_KEY) return` | briefing se přeskočí, řetěz běží dál bez briefu |
-
-`mozek.js` na to vyváží dvě funkce, takže oprava je v obou souborech
-jeden řádek a nikde se neopisuje jméno proměnné:
-
-```js
-const { maKlic, radaKeKlici } = require('./mozek');
-
-if (!maKlic()) konec('chybí klíč k modelu. ' + radaKeKlici());
-```
+| `lovec/pisar.js` | 364 | `if (mozek.rezim() !== mozek.REZIM_SOUBOR && !mozek.maKlic()) konec(mozek.radaKeKlici())` |
+| `lovec/brief.js` | 474 | `if (!mozek.maKlic()) { ... return }`, tedy briefing se přeskočí a řetěz běží dál |
 
 `maKlic()` se ptá na klíč toho poskytovatele, který je zrovna zvolený.
 Odpověď "ne" neznamená jistotu, že model nepojede: přihlášení může ležet
-v `auth.json`, o kterém `mozek.js` neví. Pro běh v CI to ale stačí, tam
-žádný `auth.json` není.
+v `auth.json`, o kterém `mozek.js` neví. Pro běh v CI to stačí, tam žádný
+`auth.json` není.
 
-Oba soubory patří jinému agentovi, proto tu zůstává jen popis a připravená
-funkce, ne hotová oprava.
+Pisař se navíc ptá jen mimo režim souboru: v režimu, kde odpověď leží
+v souboru a model se nevolá, by hlídání klíče zastavilo běh, který žádný
+klíč nepotřebuje.
+
+---
+
+## Vlna 18: skilly, obal bran a pojistka na model
+
+Vlna 18 dala Prime Agentovi to, co se v tomhle prostředí dá postavit
+a změřit bez klíče. Co se změřit nedá, je tady napsané jako neověřené,
+ne jako hotové.
+
+### Vada balíku 0.7.1
+
+Balík, který je nainstalovaný na stole i v Actions (`PA_OTISK`
+v `.github/workflows/lovec.yml`, sha256 `d68612c8...`), nemá modul
+poskytovatele amazon-bedrock: `dist/bundle` má 39 souborů a ani jeden
+se v názvu nejmenuje bedrock. Bedrock je přitom to, kam běh sklouzne,
+když se nezvolí model.
+
+Naměřeno 4. září 2026 (zkouška leží ve `scratchpad/pa-skill-test/`,
+soubory `vystup-json.txt` a `vystup-text.txt`):
+
+| Běh | Jak skončil | Co bylo ve výstupu |
+| --- | --- | --- |
+| `--mode json -p` bez `--provider` a bez `--model` | **kód 0** | `"provider":"amazon-bedrock"`, `"stopReason":"error"`, `Cannot find module .../dist/bundle/amazon-bedrock.js` |
+| textový režim s `--provider anthropic` | kód 1 | výzva k přihlášení, a to dřív, než se vypsal jediný skill |
+
+Dvě věci z toho plynou a obě jsou v kódu:
+
+1. **Návratový kód podprocesu nestačí.** Pád poskytovatele v režimu json
+   skončí nulou a chyba stojí jen uvnitř proudu. Kdo se ptá jen na kód,
+   dostane prázdnou odpověď a bude ji považovat za odpověď.
+2. **Samotný `--provider` běh nezachrání.** Model se posílá zvlášť
+   a bez něj si Prime Agent vybere výchozího poskytovatele sám.
+
+### Model je od vlny 18 povinný
+
+`lovec/mozek.js` stojí na dvou nohou, protože jedna nestačí:
+
+- **Před spuštěním.** Když `prelozModel(p.model || PRIME_MODEL)` nic
+  nevrátí, `sestavArgumenty()` vyhodí chybu a podproces se vůbec
+  nespustí. Hláška jmenuje důvod, tedy bedrock a kód 0.
+- **Po odpovědi.** `precti()` čte `stopReason` poslední zprávy
+  s rolí assistant; `"error"` je selhání, i když proces skončil nulou,
+  a hlásí se textem z `errorMessage`.
+
+Ověřuje to `node lovec/nasucho.js` ověřením "volání bez modelu spadne
+dřív, než se spustí podproces": měří se počtem spuštění falešné binárky
+(`lovec/vzorek/prime-nasucho.js`), ne jen textem hlášky, protože hláška
+bez zastaveného spuštění by neznamenala nic. Naměřeno 4. září: 241
+ověření, kód 0 (před přidáním 240).
+
+### Kdo `mozek.js` volá a čím si říká o model
+
+| Volající | Model | Řádek |
+| --- | --- | --- |
+| `lovec/posud.js`, třídění | `claude-haiku-4-5-20251001` | 29 |
+| `lovec/posud.js`, posudek | `claude-opus-5` | 30 |
+| `lovec/pisar.js` | `claude-opus-5` | 63 |
+| `lovec/brief.js` | `claude-opus-5` | 58 |
+
+Všichni tři volající si o model říkají sami, takže `PRIME_MODEL`
+z workflow je jen záloha pro volajícího, který si o něj neřekne; v Lovci
+dnes takový není. Jména jsou z ceníku Anthropicu a na cizího
+poskytovatele je překládá `PRIME_MODEL_MAPA`. Tým model nevolá vůbec
+a SEO ve vlně 18 jede bez modelu; `seo/posud.js` je až vlna 19.
+
+### Proč vlnu 18 nepsal Prime Agent
+
+V tomhle prostředí Prime Agent žádnou práci nevykonal a nevykonat mohl:
+v prostředí je 0 proměnných `PRIME_*`, `OPENROUTER_API_KEY` ani
+`ANTHROPIC_API_KEY`, binárka 0.7.1 není v PATH a bez modelu padá na
+chybějícím bedrocku (výš). Dráhy vlny 18 proto jely jako subagenti
+Claude Code, tedy nástrojem, který v téhle session klíč má.
+
+Až David klíč dá, jde totéž pustit z Prime Agenta na stole. Dráha není
+zvláštní režim, je to dítě zavolané z kernelu:
+
+```python
+etalon = await rlm("Dráha D0 Etalon, zadání v docs/41-vlna18.md", name="d0-etalon")
+kresby = await rlm("Dráha D1 Kresby, zadání v docs/41-vlna18.md", name="d1-kresby")
+```
+
+`rlm()` se vrátí hned po přijetí úkolu, ne s odpovědí; dítě odpovídá
+souborem nebo přes `agent_message.send(..., receiver_role="parent")`
+a rodič si běžící děti vypíše přes `rlm.list_subagents()`
+(`prime-agent/packages/coding-agent/docs/rlm.md`). Výhradní vlastnictví
+souborů z `docs/22-agenti.md` platí i tady: dvě děti v jednom souboru
+jsou dva důvody v jednom komentáři.
+
+### Skilly repozitáře
+
+V `.agents/skills/` je šest skillů ve standardu Agent Skills, tedy
+`SKILL.md` s hlavičkou `name` a `description`:
+
+| Skill | O čem je |
+| --- | --- |
+| `papayai-stavba` | build.py skládá index.html, galerii a řádek KES v sw.js; brány do souboru a `echo $?` |
+| `papayai-brany` | jedenáct povinných bran plus pretek.js a seo/nasucho.js, co která tvrdí, kdy se smí přepsat rohatka, jak se čtou třídy nálezu A az F |
+| `papayai-kuze-surface` | pět stupňů hmoty, stín jen tokenem, `body.plochy` a `!important`, rádiusy 12, 18 a 26, rytá sazba, telefon rovná se stůl |
+| `papayai-drahy` | výhradní vlastnictví souboru, zámek nad sestavením, měření snímkem, předání přes scratchpad, autorství commitů, push jen na version2 |
+| `papayai-bez-fikce` | absolutní zákaz vymyšlených dat, fikce.py, prázdný stav jako první volba, zkušební data jen ve `vyrobData()` |
+| `papayai-pomlcky` | U+2010 az U+2015 a U+2212 nikde, `preview/_pomlcky.py` a jeho jediná past (adresář v argumentu tiše přeskočí) |
+
+Žádný z nich není Python-backed: takový skill instaluje balíky do
+kernelu a repozitář je bez závislostí.
+
+Ověřeno ručně proti pravidlům z `skills.md`, oddíl Validation: jméno
+sedí s adresářem, jsou to malá písmena a spojovníky bez dvou za sebou,
+nejdelší popis má 483 znaků ze strop 1024. Vlastní příkaz na validaci
+Prime Agent nemá, validuje se při načtení, takže se to bez klíče jinak
+ověřit nedá.
+
+### Přemostění na skilly Claude Code, zatím neověřené
+
+`.agents/skills/` se podle `skills.md` hledá v `cwd` a v předcích, takže
+šest skillů výš by mělo být vidět bez nastavení. Skilly Claude Code jsou
+jinde a most k nim je `.prime/agent/settings.json`:
+
+```json
+{
+  "skills": [
+    "../.claude/skills",
+    "../../.claude/skills"
+  ]
+}
+```
+
+Dokument uvádí doslova `"../.claude/skills"` a neříká, k čemu je ta cesta
+relativní. Z `.prime/agent/` vede o patro výš do `.prime/.claude/skills`,
+což v repozitáři není; z kořene repozitáře vede správně. Proto jsou
+zapsané obě a jedna z nich je zbytečná. **Která, to je neověřené:**
+zkouška 4. září skončila v režimu json pádem na bedrock bez jediné
+zmínky o skillu a v textovém režimu výzvou k přihlášení, takže se
+načtené skilly nedaly vypsat.
+
+Až poběží první běh s klíčem, zapíše se sem, která cesta se načetla
+(stačí se s `--verbose` zeptat "vypiš načtené skilly"), a druhá se smaže.
+Symbolické odkazy z `.claude/skills` se zatím nezakládají: jestli je
+Claude Code na webu sleduje, je taky neověřené.
+
+### Obal bran pro autonomní běh
+
+`prime/brany.js` je jeden příkaz, za kterým stojí patnáct bran. Pouští
+je v pořadí od nejlevnější k nejdražší, každou do vlastního souboru
+v dočasném adresáři, vypíše tabulku "brána, kód, poslední řádek, doba"
+a skončí kódem první brány, která nevrátila nulu.
+
+```
+prime-agent --autonomous \
+  --autonomous-gate "node prime/brany.js" \
+  --autonomous-gate-timeout-ms 900000
+```
+
+Strop je zvýšený schválně: výchozích 300000 ms nestačí ani na `check.js`
+samotný (kolem tří minut), natož na celou sadu. Skript sám žádný běh
+neplánuje a nic neinstaluje.
+
+Tři věci, které dělá schválně, a proč:
+
+1. **Nikdy nenastaví `MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU` ani
+   `PRETEK_ZNOVU`,** naopak je z prostředí potomků maže. Ty proměnné
+   prohlásí dnešní stav za normu; v autonomním běhu, kde se nikdo
+   nedívá, by si agent zapsal vlastní rozbití jako laťku.
+2. **Nepipuje nic do `tail`.** Kód roury je kód posledního článku, takže
+   spadlá brána by vypadala jako prošlá. Do tabulky jde poslední
+   neprázdný řádek standardního výstupu, celý běh zůstává v souboru.
+3. **Hledače vymyšlených dat pouští nad appkou a galerií**, tedy nad
+   sestavenými soubory a nad zdroji, ze kterých se skládají. Bez
+   argumentů projde `fikce.py` i dokumenty a vzorky Lovce a vrací dnes
+   jedničku s 38 nálezy (naměřeno 4. září: vlastní vzory v `build.py:82`
+   a `113`, próza v `docs/41-vlna18.md:1491`, vzorky
+   v `lovec/vzorek/odpovedi.js`). V rozsahu appky a galerie je 0 nálezů,
+   takže brána něco tvrdí; bez zúžení by zastavila každý autonomní běh
+   na druhé bráně.
+
+Naměřeno 4. září:
+
+| Běh | Kód | Co tabulka řekla |
+| --- | --- | --- |
+| `node prime/brany.js fikce lovec tym seo ios store` | 0 | pět bran po nule, `seo` řádek "chybí", protože `seo/nasucho.js` v tu chvíli ještě nebyl |
+| `node prime/brany.js build fikce` | 0 | build 1,9 s, fikce 2,4 s |
+| totéž s uměle vloženou pomlčkou U+2013 v `preview/etalon.css` | 1 | `build` kód 1, poslední řádek `POZOR, v galerie jsou pomlčky`, zbylé brány "nespuštěno" |
+
+Celá sada v jednom běhu naměřená není: brány s prohlížečem trvají
+minuty a v době psaní pracovaly v repozitáři souběžně jiné dráhy, takže
+by číslo neměřilo obal, ale rozepsanou práci. Sestavení a brána nad ním
+patří pod zámek, viz `docs/22-agenti.md`, oddíl Zámek na sestavení.
+
+### Co se ve vlně 18 vědomě neudělalo
+
+`prime/mozek.js` (vytažení mozku z Lovce), `prime/spust.js`,
+`prime/nasucho.js`, `prime.yml` ani `prime/autonomne.sh`. Všechny chtějí
+ověření naživo, tedy klíč. Verze balíku se taky nemění: skok na novější
+Prime Agent je otázka pro Davida a mění se až po ověření tarballu
+(`tar -tzf | grep dist/bundle/amazon-bedrock.js`, sha256), nikdy skokem
+na nejnovější a nikdy `curl | sh`.
 
 ---
 
