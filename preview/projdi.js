@@ -3108,6 +3108,20 @@ async function prazdnaAppka(b) {
      nepodmíněný přechod, stejný jako záložka), ne obcházením v týhle
      bráně: brána má měřit pravdu, ne vědět o výjimkách z ní. */
   await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
+  /* VZORNÍK SE SKLÁDÁ PO DÁVKÁCH A ČEKAT NA NĚJ PEVNOU DOBU BYLA
+     LOTERIE. Napevno tu stálo 320 ms a průchod pak měřil jednou 47
+     rodin, podruhé 51, podle toho, kolik jich stroj stihl složit;
+     rodina zastižená rozestavěná nemá zapojený ovladač a brána ji
+     ohlásila jako nález, který v appce není. Čeká se proto, až počet
+     rodin dvakrát po sobě vyjde stejně, tedy až vzorník přestane růst.
+     Nález, který přijde jednou ze tří spuštění, se neopravuje, protože
+     se nedá zopakovat, a naučí lidi bránu přespouštět. */
+  await p.waitForFunction(() => {
+    const n = document.querySelectorAll('.s-knihovna .vzornik > .skupina').length;
+    const bylo = window.__vzornik || 0;
+    window.__vzornik = n;
+    return n > 0 && n === bylo;
+  }, null, { timeout: 15000, polling: 300 }).catch(() => {});
   await p.waitForTimeout(320);
   await zkus('každá rodina v Knihovně součástek má při stisku nenulový přechod, ve skle i naplocho', () => {
     // Popisné rodiny a ukázky tvaru bez zapojeného chování (vzorník
