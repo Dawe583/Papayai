@@ -15560,7 +15560,7 @@ window.Etalon.jmeno = "Papayai";
 // má přednost, když je dosažitelný; tenhle snímek zachrání Radar offline
 // a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
 // se týž kontrolou stáří třiceti dní jako živý soubor.
-window.Etalon.zvenkuOsivo = {"verze":2,"vzniklo":"2026-09-03","nalezy":[{"id":"45abd255577a4e7e8053d859c3138dae","nadpis":"Senior developer cloudového DWH/Solution Architekt","veta":"Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":1680000,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae","do":null},{"id":"0a64672a1b244e08827350f744529c1e","nadpis":"Služby v oblasti výpočetní techniky","veta":"Zadavatel PAMÁTNÍK TEREZÍN. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":150000,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e","do":null},{"id":"6f25f3527869435bb9f1054ee73857d5","nadpis":"Dodávka forenzního softwaru","veta":"Zadavatel Krajské ředitelství policie Pardubického kraje. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":371500,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/6f25f3527869435bb9f1054ee73857d5","do":null},{"id":"195ccae886554bd48a9a2255860a25f2","nadpis":"Poskytování služeb technické podpory, hostingu a rozvoje","veta":"Zadavatel Památník národního písemnictví. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":370704,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/195ccae886554bd48a9a2255860a25f2","do":null},{"id":"2bbfa4536a7244f3adbbb23281847b76","nadpis":"Dodávka specializovaných služeb, rozšíření elektronického","veta":"Zadavatel Národní muzeum. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":643750,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/2bbfa4536a7244f3adbbb23281847b76","do":null}]};
+window.Etalon.zvenkuOsivo = {"verze":2,"vzniklo":"2026-09-04","nalezy":[{"id":"8ca6fd00b73347999691d1adce5625a0","nadpis":"Prodloužení pozáruční podpory aplikačních serverů","veta":"Zadavatel Český úřad zeměměřický a katastrální. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":1498530,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/8ca6fd00b73347999691d1adce5625a0","do":null},{"id":"45abd255577a4e7e8053d859c3138dae","nadpis":"Senior developer cloudového DWH/Solution Architekt","veta":"Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":1680000,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae","do":null},{"id":"0a64672a1b244e08827350f744529c1e","nadpis":"Služby v oblasti výpočetní techniky","veta":"Zadavatel PAMÁTNÍK TEREZÍN. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":150000,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e","do":null},{"id":"6f25f3527869435bb9f1054ee73857d5","nadpis":"Dodávka forenzního softwaru","veta":"Zadavatel Krajské ředitelství policie Pardubického kraje. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":371500,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/6f25f3527869435bb9f1054ee73857d5","do":null},{"id":"195ccae886554bd48a9a2255860a25f2","nadpis":"Poskytování služeb technické podpory, hostingu a rozvoje","veta":"Zadavatel Památník národního písemnictví. Nesetříděný nález ze sběru, posudek modelem neproběhl.","castka":370704,"zdroj":"Hlídač státu","url":"https://www.hlidacstatu.cz/verejnezakazky/detail/195ccae886554bd48a9a2255860a25f2","do":null}]};
 // SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4). Táž cesta
 // jako u nálezů o řádek výš. Čte ho app.js (tymNacti) a živý /tym.json
 // má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
@@ -15572,7 +15572,7 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 var KLIC = 'etalon-data';
-var VERZE = 13;
+var VERZE = 14;
 var DEN = 86400000;
 function dnes() {
     var d = new Date();
@@ -16087,6 +16087,18 @@ if (smazano) {
         if (n.predplatne === undefined) n.predplatne = false;
       });
       return x;
+    },
+14: function (x) {
+      (Array.isArray(x.schuzky) ? x.schuzky : []).forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        if (s.klient === undefined) s.klient = null;
+        if (s.cas === undefined) s.cas = null;
+      });
+      (Array.isArray(x.nabidky) ? x.nabidky : []).forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        if (n.kampan === undefined) n.kampan = '';
+      });
+      return x;
     }
   };
 function vymetOsivo() {
@@ -16181,7 +16193,8 @@ pripravStin();
   }
 function pri(zmena) { posluchaci.push(zmena); }
 var KOLEKCE_NAHORU = ['klienti', 'zakazky', 'platby', 'sliby', 'zapisy',
-                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty'];
+                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty',
+                        'schuzky', 'sekvence'];
 var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
                  'limitDPHihned'];
@@ -16208,8 +16221,12 @@ function otiskProfilu(d) {
     });
     return otisk(muj);
   }
+function otiskSeo(d) {
+    return otisk(d && d.seoData);
+  }
 function stinZnovu() {
-    stin = { _firma: otiskFirmy(db), _profil: otiskProfilu(db) };
+    stin = { _firma: otiskFirmy(db), _profil: otiskProfilu(db),
+             _seo: otiskSeo(db) };
     KOLEKCE_NAHORU.forEach(function (k) {
       var mapa = {};
       (Array.isArray(db[k]) ? db[k] : []).forEach(function (z) {
@@ -16271,6 +16288,7 @@ function kolikJinak() {
     });
     if (otiskFirmy(db) !== stin._firma) n++;
     if (otiskProfilu(db) !== stin._profil) n++;
+    if (otiskSeo(db) !== stin._seo) n++;
     return n;
   }
 var tichoPocet = 0;
@@ -16312,6 +16330,12 @@ var pr = otiskProfilu(db);
       stin._profil = pr;
       var kdo = db.nastaveni && db.nastaveni.ja;
       if (kdo) { doFronty('profily', kdo, false, false); pribylo++; }
+    }
+var se = otiskSeo(db);
+    if (se !== stin._seo) {
+      stin._seo = se;
+      doFronty('seoData', 'hlavni', false, false);
+      pribylo++;
     }
 return pribylo;
   }
@@ -16629,6 +16653,18 @@ if (!n.do) return;
       ven.push({
         den: n.do, druh: 'nalez', nadpis: n.nadpis,
         pod: n.zdroj || '', kam: 'radar', id: n.id
+      });
+    });
+    (Array.isArray(db.schuzky) ? db.schuzky : []).forEach(function (s) {
+if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s.den || '')) return;
+      var pod = [];
+      if (s.klient) pod.push(jmenoKlienta(s.klient));
+      if (s.cas && s.cas.od) pod.push(s.cas.od + (s.cas.do ? ' to ' + s.cas.do : ''));
+      if (s.kde) pod.push(s.kde);
+      ven.push({
+        den: s.den, druh: 'schuzka',
+        nadpis: String(s.nazev || '').slice(0, 80),
+        pod: pod.join(', '), kam: 'kalendar', id: s.id
       });
     });
 return ven.sort(function (a, b) {
@@ -19004,6 +19040,8 @@ var K_KLIENTI = ['id', 'jmeno', 'ico', 'kontakt', 'odkud', 'mesto',
   var K_ZAPISY = ['id', 'text', 'prepis', 'zdroj', 'vazba', 'navrh',
                   'zarazeno', 'cas', 'kdo'];
   var K_CHECKLISTY = ['id', 'nazev', 'polozky'];
+  var K_SCHUZKY = ['id', 'den', 'nazev', 'kde'];
+  var K_SEKVENCE = ['id', 'klient', 'sablona', 'nazev', 'start'];
 var PREVOD = {
     klienti: {
       nahoru: function (z) {
@@ -19206,6 +19244,48 @@ checklisty: {
           polozky: Array.isArray(r.polozky) ? r.polozky : []
         }, r.data);
       }
+    },
+schuzky: {
+      nahoru: function (z) {
+        return {
+          id: z.id,
+          den: den(z.den),
+          nazev: retez(z.nazev),
+          kde: retez(z.kde),
+          data: zbytek(z, K_SCHUZKY),
+          smazano: false
+        };
+      },
+      dolu: function (r) {
+        return sData({
+          id: r.id,
+          den: retez(r.den),
+          nazev: retez(r.nazev),
+          kde: retez(r.kde)
+        }, r.data);
+      }
+    },
+sekvence: {
+      nahoru: function (z) {
+        return {
+          id: z.id,
+          klient: odkaz(z.klient),
+          sablona: retez(z.sablona),
+          nazev: retez(z.nazev),
+          start: den(z.start),
+          data: zbytek(z, K_SEKVENCE),
+          smazano: false
+        };
+      },
+      dolu: function (r) {
+        return sData({
+          id: r.id,
+          klient: r.klient || null,
+          sablona: retez(r.sablona),
+          nazev: retez(r.nazev),
+          start: retez(r.start)
+        }, r.data);
+      }
     }
   };
 function firmaNahoru(d) {
@@ -19249,6 +19329,12 @@ function firmaDolu(d, r) {
       var rr = objekt(data.radar);
       d.radar = { prijate: objekt(rr.prijate), schovane: objekt(rr.schovane) };
     }
+  }
+function seoNahoru(d) {
+    return { id: 'hlavni', data: (d && d.seoData) || {}, smazano: false };
+  }
+function seoDolu(d, r) {
+    d.seoData = (r && r.data !== undefined && r.data !== null) ? r.data : {};
   }
 var mujClovek;
 function profilNahoru(d) {
@@ -19441,7 +19527,7 @@ if (!d.skladStav().kdy) return Promise.resolve({ poslano: 0, zbylo: d.fronta().l
     }
 var fronta = d.fronta().slice();
     if (!fronta.length) return Promise.resolve({ poslano: 0, zbylo: 0, veta: '' });
-var poradi = ['profily', 'firma'].concat(d.KOLEKCE_NAHORU);
+var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
 function jednaKolekce(kolekce) {
@@ -19452,6 +19538,16 @@ if (kolekce === 'firma') {
           Prefer: 'resolution=merge-duplicates,return=minimal'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
+          d.frontaUber(moje);
+          poslano += moje.length;
+          return true;
+        });
+      }
+if (kolekce === 'seoData') {
+        return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }).then(function (o) {
+          if (!o.ok) throw pojmenuj(o, 'SEO');
           d.frontaUber(moje);
           poslano += moje.length;
           return true;
@@ -19539,6 +19635,15 @@ if (kde[r.id] !== undefined) mazat[r.id] = true;
         firmaDolu(db, sklizen.firma[0]);
         pocet++;
       }
+if (Array.isArray(sklizen.seodata)) {
+        var seoRadek = sklizen.seodata.filter(function (r) {
+          return r && r.id === 'hlavni' && !r.smazano;
+        })[0];
+        if (seoRadek && !ceka['seoData/hlavni']) {
+          seoDolu(db, seoRadek);
+          pocet++;
+        }
+      }
       if (sklizen.profily && sklizen.profily.length) {
         profilyDolu(db, sklizen.profily);
         pocet++;
@@ -19573,7 +19678,7 @@ if (!vsechno && !d.skladStav().kdy) return Promise.resolve({ stazeno: 0, veta: '
       return Promise.resolve({ stazeno: 0, veta: '' });
     }
     var znacka = vsechno ? '' : d.skladStav().znacka;
-    var tabulky = ['firma', 'profily'].concat(d.KOLEKCE_NAHORU);
+    var tabulky = ['firma', 'profily', 'seodata'].concat(d.KOLEKCE_NAHORU);
     var sklizen = {};
     var veta = '';
 return poRade(tabulky, function (t) {
@@ -19656,7 +19761,7 @@ function odesliVse() {
     if (!poSiti() || navigator.onLine === false) {
       return Promise.resolve({ poslano: 0, veta: 'Na server se nedá dosáhnout.' });
     }
-    var poradi = ['profily', 'firma'].concat(d.KOLEKCE_NAHORU);
+    var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
 return poRade(poradi, function (kolekce) {
@@ -19665,6 +19770,14 @@ return poRade(poradi, function (kolekce) {
           Prefer: 'resolution=merge-duplicates,return=minimal'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
+          return true;
+        });
+      }
+      if (kolekce === 'seoData') {
+        return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }).then(function (o) {
+          if (!o.ok) throw pojmenuj(o, 'SEO');
           return true;
         });
       }
@@ -19719,7 +19832,7 @@ try {
 return Promise.resolve({ stazeno: 0,
         veta: 'Zálohu se nepovedlo uložit, takže se nic nepřepisuje.' });
     }
-var tabulky = ['firma', 'profily'].concat(d.KOLEKCE_NAHORU);
+var tabulky = ['firma', 'profily', 'seodata'].concat(d.KOLEKCE_NAHORU);
     var sklizen = {};
 return poRade(tabulky, function (t) {
       return ctiTabulku(t, '').then(function (radky) { sklizen[t] = radky; return true; });
@@ -19732,6 +19845,12 @@ return poRade(tabulky, function (t) {
           pocet += radky.length;
         });
         if (sklizen.firma && sklizen.firma.length) firmaDolu(db, sklizen.firma[0]);
+        if (Array.isArray(sklizen.seodata)) {
+          var seoRadek = sklizen.seodata.filter(function (r) {
+            return r && r.id === 'hlavni' && !r.smazano;
+          })[0];
+          if (seoRadek) { seoDolu(db, seoRadek); pocet++; }
+        }
         if (sklizen.profily && sklizen.profily.length) profilyDolu(db, sklizen.profily);
       }, true);
 d.frontaUber(d.fronta().slice());
@@ -30192,12 +30311,13 @@ function upravKlienta(id, pole, hodnota) {
       d.klienti.forEach(function (k) { if (k.id === id) k[pole] = hodnota; });
     });
   }
-function novaNabidka(klientId, cena) {
+function novaNabidka(klientId, cena, kampan) {
     return D.zmen(function (d) {
       var id = noveId('n');
       d.nabidky.push({
         id: id, klient: klientId, zakazka: null, cena: cena,
         stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '', polozky: [],
+        kampan: String(kampan || '').trim().slice(0, 80),
 kdo: D.ja()
       });
       return id;
@@ -31180,9 +31300,11 @@ function zapisNabidku(tlacitko) {
       a.dialog('Proposal', 'How much, in Kč', function (text) {
         var cena = zPole(text);
         if (!cena) { rekni('A proposal needs a price'); return; }
-        novaNabidka(v.id, cena);
-        Z.cvak('cedule');
-        rekni('Saved as a draft');
+        a.dialog('Campaign', 'Optional, where it came from', function (kampan) {
+          novaNabidka(v.id, cena, kampan);
+          Z.cvak('cedule');
+          rekni('Saved as a draft');
+        });
       });
     });
   }
@@ -31560,7 +31682,7 @@ function crmNabidkaZeSablony(klientId, sablonaId, cena) {
         id: id, klient: klientId, zakazka: null, cena: castka,
         stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '',
         polozky: [{ text: s.text, castka: castka }],
-        sablona: s.id, followup: '', kdo: D.ja()
+        sablona: s.id, followup: '', kampan: '', kdo: D.ja()
       });
       return id;
     });
@@ -33714,7 +33836,7 @@ function bokPrazdno(veta) {
 }
 function bokPripravy() {
   var hranice = D.den(D.dnes());
-  var dalsi = D.udalostiVse().concat(vsechnySchuzky()).filter(function (u) {
+  var dalsi = D.udalostiVse().filter(function (u) {
     return u.den >= hranice;
   }).sort(function (a, b) {
     return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
@@ -33734,7 +33856,7 @@ function bokTydne() {
   var hranice = D.den(od);
   var pocty = {};
   var celkem = 0;
-  D.udalostiVse().concat(vsechnySchuzky()).forEach(function (u) {
+  D.udalostiVse().forEach(function (u) {
     if (u.den < hranice || u.den > doDne) return;
     pocty[u.druh] = (pocty[u.druh] || 0) + 1;
     celkem++;
@@ -33858,7 +33980,7 @@ kresli: function (el) {
     if (!mesic) mesic = prvniMesic(D.dnes());
 pis(el, 'mesic', D.MESICE[mesic.getMonth()]);
     pis(el, 'rok', String(mesic.getFullYear()));
-var u = D.udalosti(mesic).concat(schuzkyVMesici(mesic)).sort(function (a, b) {
+var u = D.udalosti(mesic).sort(function (a, b) {
       return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
     });
 slozeni(p(el, 'mrizka'), mrizka(u));
@@ -33873,31 +33995,20 @@ function schuzkySeznam() {
     return String(a.den || '') < String(b.den || '') ? -1 : 1;
   });
 }
-function schuzkaUdalost(s) {
-  return {
-    den: s.den, druh: 'schuzka',
-    nadpis: String(s.nazev || '').slice(0, 80),
-    pod: String(s.kde || '').slice(0, 80),
-    kam: 'kalendar', id: s.id
-  };
-}
 function vsechnySchuzky() {
-  return schuzkySeznam().filter(function (s) {
-    return s && /^\d{4}-\d{2}-\d{2}$/.test(s.den || '');
-  }).map(schuzkaUdalost);
-}
-function schuzkyVMesici(mes) {
-  var m0 = mes || prvniMesic(D.dnes());
-  return vsechnySchuzky().filter(function (u) {
-    return D.stejnyMesic(D.zDne(u.den), m0);
+  return D.udalostiVse().filter(function (u) {
+    return u.druh === 'schuzka';
   });
 }
-function pridejSchuzku(den, nazev, kde) {
+function pridejSchuzku(den, nazev, kde, klient, cas) {
   var co = String(nazev || '').trim().slice(0, 80);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(den || '') || !co) return null;
+  var od = cas && cas.od ? String(cas.od) : '';
   var z = {
     id: 'h' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100),
-    den: den, nazev: co, kde: String(kde || '').trim().slice(0, 80)
+    den: den, nazev: co, kde: String(kde || '').trim().slice(0, 80),
+    klient: klient || null,
+    cas: od ? { od: od, do: cas.do || null } : null
   };
   D.zmen(function (d) { (d.schuzky = d.schuzky || []).unshift(z); });
   return z.id;
@@ -33912,19 +34023,46 @@ function smazSchuzku(id) {
   });
   return bylo;
 }
+function cistyCas(text) {
+  var m = /^\s*(\d{1,2})[.:](\d{2})\s*$/.exec(String(text || ''));
+  if (!m) return null;
+  var h = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if (h < 0 || h > 23 || mm < 0 || mm > 59) return null;
+  return h + ':' + String(mm).padStart(2, '0');
+}
 function zeptejSeNaSchuzku() {
   var a = A();
   if (!a || !vybranyDen) { rekni('Tap a day first'); return; }
-  a.dialog('Meeting, ' + D.datumKratce(vybranyDen), 'Who and what',
-    function (text) {
-      var co = String(text || '').trim().slice(0, 80);
-      if (!co) { rekni('A meeting needs a name'); return; }
-      a.dialog('Where', 'Place or call link', function (misto) {
-        pridejSchuzku(vybranyDen, co, misto);
-        Z.cvak('cedule');
-        rekni('Meeting planned, ' + D.datumKratce(vybranyDen));
+  var den = vybranyDen;
+  var nazevSchuzky = '';
+  var klientId = null;
+  var misto = '';
+  var casSchuzky = null;
+  var cil = function () {
+    pridejSchuzku(den, nazevSchuzky, misto, klientId,
+      casSchuzky ? { od: casSchuzky } : null);
+    Z.cvak('cedule');
+    rekni('Meeting planned, ' + D.datumKratce(den));
+  };
+  a.vyber('Who and what', [{ nadpis: 'No client', pod: 'just a name', id: '' }]
+    .concat((D.db.klienti || []).map(function (k) {
+      return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
+    })), function (v) {
+    klientId = (v && v.id) || null;
+    a.dialog('Meeting, ' + D.datumKratce(den), 'Name the meeting', function (text) {
+      nazevSchuzky = String(text || '').trim().slice(0, 80);
+      if (!nazevSchuzky) { rekni('A meeting needs a name'); return; }
+      a.dialog('Where', 'Place or call link', function (kde) {
+        misto = String(kde || '').trim().slice(0, 80);
+        a.dialog('Time', 'From, like 9:00', function (text) {
+          var cas = cistyCas(text);
+          if (text && !cas) { rekni('Time needs a clock format, like 9:00'); return; }
+          casSchuzky = cas;
+          cil();
+        });
       });
     });
+  });
 }
 window.Etalon.schuzky = {
   seznam: schuzkySeznam,

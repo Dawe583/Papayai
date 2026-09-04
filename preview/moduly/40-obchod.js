@@ -415,13 +415,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Nová nabídka. Položky zůstávají prázdné: nabídka se tady nestaví
       z ceníku, jen se hlídá její stav. Pole ale musí existovat, aby tvar
-      záznamu seděl na osivo. */
-  function novaNabidka(klientId, cena) {
+      záznamu seděl na osivo. Kampan je volitelný text (ERPNext campaign):
+      přijatá nabídka s kampaní pak vstupuje do návratnosti kampaní
+      v 96-lautomation.js, kampanRoi. Prazdno znamená nekampaň. */
+  function novaNabidka(klientId, cena, kampan) {
     return D.zmen(function (d) {
       var id = noveId('n');
       d.nabidky.push({
         id: id, klient: klientId, zakazka: null, cena: cena,
         stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '', polozky: [],
+        kampan: String(kampan || '').trim().slice(0, 80),
         // Nabídku posílá ten, kdo ji zakládá. Klient majitele nemá,
         // ten patří firmě, ne člověku, viz docs/14-tym.md.
         kdo: D.ja()
@@ -1961,8 +1964,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Zápis nové nabídky. Komu a kolik, nic víc. Stavba nabídky z ceníku
-      a export dokumentu jsou vědomě venku, viz 07-dodelani.md. */
+  /** Zápis nové nabídky. Komu, kolik a volitelně kampaň. Stavba nabídky
+      z ceníku a export dokumentu jsou vědomě venku, viz 07-dodelani.md.
+      Kampan je text z ruky, protože sloupec campaign v jejich actions
+      nemusí vůbec existovat a jediná věc, kterou appka ví jistě, je
+      to, co člověk řekne. Prázdná odpověď znamená nekampaň a pole
+      se uloží prázdné, ne s mezerou. */
   function zapisNabidku(tlacitko) {
     var a = A();
     if (!a) return;
@@ -1976,9 +1983,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       a.dialog('Proposal', 'How much, in Kč', function (text) {
         var cena = zPole(text);
         if (!cena) { rekni('A proposal needs a price'); return; }
-        novaNabidka(v.id, cena);
-        Z.cvak('cedule');
-        rekni('Saved as a draft');
+        a.dialog('Campaign', 'Optional, where it came from', function (kampan) {
+          novaNabidka(v.id, cena, kampan);
+          Z.cvak('cedule');
+          rekni('Saved as a draft');
+        });
       });
     });
   }
@@ -2544,7 +2553,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     { id: 'audit', nazev: 'Audit', text: 'Technical audit with written report' }
   ];
 
-  /** Nabidka ze sablony. Klient a cena jsou povinne, zbytek se dopise. */
+  /** Nabidka ze sablony. Klient a cena jsou povinne, zbytek se dopise.
+      Kampan "" drzi tvar zapisu z ruky, jine nazvy nesmi, at vypocty
+      nad nabidkami.ctou jediny tvar. */
   function crmNabidkaZeSablony(klientId, sablonaId, cena) {
     var s = CRM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
     if (!s || !klientId) return null;
@@ -2556,7 +2567,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         id: id, klient: klientId, zakazka: null, cena: castka,
         stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '',
         polozky: [{ text: s.text, castka: castka }],
-        sablona: s.id, followup: '', kdo: D.ja()
+        sablona: s.id, followup: '', kampan: '', kdo: D.ja()
       });
       return id;
     });

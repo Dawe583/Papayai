@@ -62,9 +62,14 @@ window.Etalon = window.Etalon || {};
   // hodnoty nových polí a čítač fakturaDalsi místo max+1 v prohlížeči.
   // Kolekce zůstávají lokální, do KOLEKCE_NAHORU se nepřidávají: sklad
   // by je neuměl spárovat se sloupci a synchronizace je jiná práce.
+  // Verze 14 je vlna 17, fáze 1: schuzky a sekvence jdou do
+  // KOLEKCE_NAHORU (tabulky z migrace 0010), seoData se synchronizuje
+  // zvlášť jako jediný řádek seodata a starým schůzkám se doplňují
+  // pole klient a cas. Vlna 16 kolekce zapsala do osiva bez zvýšení
+  // verze, takže tady pořádky zakládá migrace 14 i jim.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 13;
+  var VERZE = 14;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -313,7 +318,9 @@ window.Etalon = window.Etalon || {};
       // predplatne: náklady s datem další platby.
       // objednavky: vydané objednávky s číslem řady.
       // schuzky: schůzka s klientem (ERPNext appointment), kreslí ji
-      //   Kalendar jako druh události vedle fázi a termínu.
+      //   Kalendar jako druh události vedle fázi a termínu. Pole klient
+      //   a cas (od a do jako řetězce) jsou volitelná, vlna 17;
+      //   tvar doplňuje migrace 14.
       // sekvence: šablony follow up sekvencí s kroky 1/7/14/30 (vlna 5).
       // seoData: záložka Web na Radaru, rank tracker a audit a odkazy
       //   a AI viditelnost (vlna 5, OpenSEO chování). Jmenuje se tak
@@ -1323,6 +1330,35 @@ window.Etalon = window.Etalon || {};
         if (n.predplatne === undefined) n.predplatne = false;
       });
       return x;
+    },
+
+    /* 14: vlna 17, datová páteř CRM. Schůzky dostávají pole klient
+       a cas, protože vlna 16 je zapsala do osiva bez nich a čtení
+       x.s.klient by po náběhu nové verze padalo u každé schůzky,
+       kterou si někdo stihl zapsat. Nabídky dostávají kampan, aby
+       návratnost kampaní (96-lautomation.js, kampanRoi) přestala
+       mít trvale nuly u won.
+
+       JENOM VÝCHOZÍ HODNOTY, nic se nemaže ani nepřepisuje: kdo pole
+       má, tomu zůstane. Idempotence stojí na undefined, druhý průchod
+       nenajde nic k doplnění. Záloha se nedělá, protože záloha je
+       pro data, která odchází, a tady žádná neodchází.
+
+       Cas je objekt { od, do } nebo null. Nabídka dostává prázdný
+       řetězec, ne null, protože jinde v záznamu nabídky stojí texty
+       a kampanRoi čte n.kampan || n.campaign: prázdný řetězec i
+       chybějící klíč znamenají totéž, tedy nekampaň. */
+    14: function (x) {
+      (Array.isArray(x.schuzky) ? x.schuzky : []).forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        if (s.klient === undefined) s.klient = null;
+        if (s.cas === undefined) s.cas = null;
+      });
+      (Array.isArray(x.nabidky) ? x.nabidky : []).forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        if (n.kampan === undefined) n.kampan = '';
+      });
+      return x;
     }
   };
 
@@ -1562,8 +1598,14 @@ window.Etalon = window.Etalon || {};
   // zakazky.klient je cizí klíč do klienti a platby.zakazka do zakazky
   // (migrace 0001), takže klient musí být na serveru dřív než jeho zakázka.
   // Jména kolekcí se rovnají jménům tabulek, převod tvaru dělá sklad.js.
+  // schuzky a sekvence přibyly ve vlně 17: tabulky stojí v migraci 0010
+  // a k nim patří i indexy na klienta a den, takže cizí klíče nemusí
+  // držet pořadí. seoData tady NENI a nikdy nebude: je to jeden objekt,
+  // ne pole záznamů, a sklad ji odesílá zvlášť jako jediný řádek
+  // seodata, viz sklad.js.
   var KOLEKCE_NAHORU = ['klienti', 'zakazky', 'platby', 'sliby', 'zapisy',
-                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty'];
+                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty',
+                        'schuzky', 'sekvence'];
 
   // Klíče nastavení, které patří FIRMĚ, ne přístroji. Jdou do jediného
   // řádku tabulky firma. Zbytek nastavení (skin, zvuk, plochy, zamek,
@@ -1623,12 +1665,21 @@ window.Etalon = window.Etalon || {};
     return otisk(muj);
   }
 
+  /** Otisk SEO pracoviště. Jeden řádek tabulky seodata s id 'hlavni',
+      celý obsah v JSONB sloupci data, takže otisk je prostě otisk celé
+      kolekce: prázdné osivo drží [], radar uložením udělá objekt,
+      a oba tvary se musí porovnávat jedním řetězcem. */
+  function otiskSeo(d) {
+    return otisk(d && d.seoData);
+  }
+
   /** Postaví stínovou kopii z toho, co v datech leží teď. Volá se při
       prvním zápisu po přihlášení a po každém srovnání se serverem: obojí
       je okamžik, kdy "co je v přístroji" a "co je nahoře" splývá a nemá se
       z toho zakládat fronta. */
   function stinZnovu() {
-    stin = { _firma: otiskFirmy(db), _profil: otiskProfilu(db) };
+    stin = { _firma: otiskFirmy(db), _profil: otiskProfilu(db),
+             _seo: otiskSeo(db) };
     KOLEKCE_NAHORU.forEach(function (k) {
       var mapa = {};
       (Array.isArray(db[k]) ? db[k] : []).forEach(function (z) {
@@ -1723,7 +1774,7 @@ window.Etalon = window.Etalon || {};
       zařízení tytéž řádky přeposílala donekonečna. */
   /** Kolik záznamů se v datech liší od stínové kopie. Táž úvaha jako
       v srovnejStin(), jen se nic nezapisuje: přibylé, změněné i zmizelé
-      záznamy devíti kolekcí plus firma a můj profil.
+      záznamy kolekcí z KOLEKCE_NAHORU plus firma, můj profil a SEO.
 
       K čemu to je: TICHÝ ZÁPIS je v celé appce jediná cesta, kterou se do
       dat dostane něco ze serveru (sklad.js, zapisStazene volá zmen(fn,
@@ -1745,6 +1796,7 @@ window.Etalon = window.Etalon || {};
     });
     if (otiskFirmy(db) !== stin._firma) n++;
     if (otiskProfilu(db) !== stin._profil) n++;
+    if (otiskSeo(db) !== stin._seo) n++;
     return n;
   }
 
@@ -1797,6 +1849,13 @@ window.Etalon = window.Etalon || {};
       stin._profil = pr;
       var kdo = db.nastaveni && db.nastaveni.ja;
       if (kdo) { doFronty('profily', kdo, false, false); pribylo++; }
+    }
+
+    var se = otiskSeo(db);
+    if (se !== stin._seo) {
+      stin._seo = se;
+      doFronty('seoData', 'hlavni', false, false);
+      pribylo++;
     }
 
     return pribylo;
@@ -2393,10 +2452,12 @@ window.Etalon = window.Etalon || {};
   // rejstřík podle dne.
   // ============================================================
 
-  /** Všechny události najednou, bez ohledu na měsíc. Čtyři zdroje:
+  /** Všechny události najednou, bez ohledu na měsíc. Pět zdrojů:
       termín zakázky je fáze, ke které práce směřuje, splatnost faktury
       je lhůta, termín slibu je den, na který jsem dal slovo, a pole do
-      nálezu Radaru je lhůta příležitosti zvenku.
+      nálezu Radaru je lhůta příležitosti zvenku. Den schůzky je
+      domluvená schůzka s klientem (vlna 17: do té doby si schůzky
+      přimíchával 65-kalendar.js sám, teď tady stojí jednou).
 
       Tvar jedné události je závazný:
         { den, druh, nadpis, pod, kam, id }
@@ -2446,6 +2507,21 @@ window.Etalon = window.Etalon || {};
       ven.push({
         den: n.do, druh: 'nalez', nadpis: n.nadpis,
         pod: n.zdroj || '', kam: 'radar', id: n.id
+      });
+    });
+    (Array.isArray(db.schuzky) ? db.schuzky : []).forEach(function (s) {
+      // Den schůzky je povinný, protože bez něj není co rejstříkovat.
+      // Ostatní pole čtou obranně: schůzka zapsaná ve vlně 16 nemá
+      // klienta ani čas a přesto je to platná schůzka.
+      if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s.den || '')) return;
+      var pod = [];
+      if (s.klient) pod.push(jmenoKlienta(s.klient));
+      if (s.cas && s.cas.od) pod.push(s.cas.od + (s.cas.do ? ' to ' + s.cas.do : ''));
+      if (s.kde) pod.push(s.kde);
+      ven.push({
+        den: s.den, druh: 'schuzka',
+        nadpis: String(s.nazev || '').slice(0, 80),
+        pod: pod.join(', '), kam: 'kalendar', id: s.id
       });
     });
     // Řetězce YYYY-MM-DD se dají řadit přímo, nedává se v tom spletít

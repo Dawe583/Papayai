@@ -44,6 +44,11 @@
    rozhodnuti   rozhodnuti   tabulka má jen id a data; zakazka, co, proc,
                              zavrzeno a datum jdou do data jsonb
    checklisty   checklisty   beze zbytku, tvar sedí (migrace 0003)
+   schuzky      schuzky      den je date, klient a cas jdou do data
+                            jsonb (migrace 0010), protože sloupce
+                            nemají a tvar se ještě ustálí
+   sekvence     sekvence     klient, sablona a start mají sloupce,
+                            kroky běhu jdou do data jsonb (migrace 0010)
    ------------------------------------------------------------
    nastavení    firma        jediný řádek id = 1. Firemní klíče
    (firemní                  zustatek, zustatekKdy, osobniOdber,
@@ -71,6 +76,11 @@
    nastaveni    profily      jen řádek PŘIHLÁŠENÉHO člověka, viz PROFILY
    .lide                     níž. Klíč jm se ve sloupci jmenuje jmeno,
                              klíč id se jmenuje clovek
+   seoData      seodata      jeden řádek s id 'hlavni' a celou kolekcí
+                            v JSONB sloupci data (migrace 0010).
+                            Není to pole záznamů, takže nejede přes
+                            KOLEKCE_NAHORU ani PREVOD: má vlastní
+                            cestu jako firma, viz SEO DATA níž
    ------------------------------------------------------------
    NAHORU NEJDE VŮBEC:
    přístrojová část nastavení (skin, zvuk, plochy, zamek, svetlo,
@@ -330,6 +340,8 @@ window.Etalon = window.Etalon || {};
   var K_ZAPISY = ['id', 'text', 'prepis', 'zdroj', 'vazba', 'navrh',
                   'zarazeno', 'cas', 'kdo'];
   var K_CHECKLISTY = ['id', 'nazev', 'polozky'];
+  var K_SCHUZKY = ['id', 'den', 'nazev', 'kde'];
+  var K_SEKVENCE = ['id', 'klient', 'sablona', 'nazev', 'start'];
 
   var PREVOD = {
     klienti: {
@@ -558,6 +570,55 @@ window.Etalon = window.Etalon || {};
           polozky: Array.isArray(r.polozky) ? r.polozky : []
         }, r.data);
       }
+    },
+
+    // Vlna 17. Obě kolekce mají sloupce jen na to, co se dotazuje
+    // v SQL (klient, den, start), zbytek záznamu jde do data jsonb
+    // jako u nabídek: tvar se ještě může hnout a jsonb ho unese
+    // beze ztráty. Kdyby se jednou rozepsal jako klienti, patří
+    // sem převod po klíčích a výčet v K_SCHUZKY.
+    schuzky: {
+      nahoru: function (z) {
+        return {
+          id: z.id,
+          den: den(z.den),
+          nazev: retez(z.nazev),
+          kde: retez(z.kde),
+          data: zbytek(z, K_SCHUZKY),
+          smazano: false
+        };
+      },
+      dolu: function (r) {
+        return sData({
+          id: r.id,
+          den: retez(r.den),
+          nazev: retez(r.nazev),
+          kde: retez(r.kde)
+        }, r.data);
+      }
+    },
+
+    sekvence: {
+      nahoru: function (z) {
+        return {
+          id: z.id,
+          klient: odkaz(z.klient),
+          sablona: retez(z.sablona),
+          nazev: retez(z.nazev),
+          start: den(z.start),
+          data: zbytek(z, K_SEKVENCE),
+          smazano: false
+        };
+      },
+      dolu: function (r) {
+        return sData({
+          id: r.id,
+          klient: r.klient || null,
+          sablona: retez(r.sablona),
+          nazev: retez(r.nazev),
+          start: retez(r.start)
+        }, r.data);
+      }
     }
   };
 
@@ -609,6 +670,28 @@ window.Etalon = window.Etalon || {};
       var rr = objekt(data.radar);
       d.radar = { prijate: objekt(rr.prijate), schovane: objekt(rr.schovane) };
     }
+  }
+
+  // ============================================================
+  // SEO DATA, vlna 17
+  //
+  // Jeden řádek seodata s id 'hlavni' a celou kolekcí v JSONB sloupci
+  // data (migrace 0010). Cesta je stejná jako firma: jeden objekt,
+  // ne pole záznamů, takže nejede přes KOLEKCE_NAHORU ani PREVOD.
+  // Data.js drží frontu pod kolekcí 'seoData' s id 'hlavni' (otiskSeo
+  // proti stínu _seo), tady se jen odesílá a stahuje.
+  //
+  // Tvar db.seoData se smí lišit: prázdné osivo drží [], radar prvním
+  // zápisem udělá objekt. JSONB sloupec unese obojí, takže se nic
+  // nenormalizuje a putuje tam a zpátky přesně to, co v přístroji leží.
+  // ============================================================
+
+  function seoNahoru(d) {
+    return { id: 'hlavni', data: (d && d.seoData) || {}, smazano: false };
+  }
+
+  function seoDolu(d, r) {
+    d.seoData = (r && r.data !== undefined && r.data !== null) ? r.data : {};
   }
 
   // Kdo jsem podle databáze, tedy sloupec clovek u řádku s mým uid.
@@ -905,7 +988,7 @@ window.Etalon = window.Etalon || {};
     var fronta = d.fronta().slice();
     if (!fronta.length) return Promise.resolve({ poslano: 0, zbylo: 0, veta: '' });
 
-    var poradi = ['profily', 'firma'].concat(d.KOLEKCE_NAHORU);
+    var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
 
@@ -918,6 +1001,17 @@ window.Etalon = window.Etalon || {};
           Prefer: 'resolution=merge-duplicates,return=minimal'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
+          d.frontaUber(moje);
+          poslano += moje.length;
+          return true;
+        });
+      }
+
+      if (kolekce === 'seoData') {
+        return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }).then(function (o) {
+          if (!o.ok) throw pojmenuj(o, 'SEO');
           d.frontaUber(moje);
           poslano += moje.length;
           return true;
@@ -1053,6 +1147,17 @@ window.Etalon = window.Etalon || {};
         firmaDolu(db, sklizen.firma[0]);
         pocet++;
       }
+      // seoData: jen řádek s id hlavni a jen když ho tento přístroj
+      // právě nemá rozepsaný ve frontě. Ta tatáž závora jako u kolekcí.
+      if (Array.isArray(sklizen.seodata)) {
+        var seoRadek = sklizen.seodata.filter(function (r) {
+          return r && r.id === 'hlavni' && !r.smazano;
+        })[0];
+        if (seoRadek && !ceka['seoData/hlavni']) {
+          seoDolu(db, seoRadek);
+          pocet++;
+        }
+      }
       if (sklizen.profily && sklizen.profily.length) {
         profilyDolu(db, sklizen.profily);
         pocet++;
@@ -1131,7 +1236,7 @@ window.Etalon = window.Etalon || {};
       return Promise.resolve({ stazeno: 0, veta: '' });
     }
     var znacka = vsechno ? '' : d.skladStav().znacka;
-    var tabulky = ['firma', 'profily'].concat(d.KOLEKCE_NAHORU);
+    var tabulky = ['firma', 'profily', 'seodata'].concat(d.KOLEKCE_NAHORU);
     var sklizen = {};
     var veta = '';
 
@@ -1259,7 +1364,7 @@ window.Etalon = window.Etalon || {};
     if (!poSiti() || navigator.onLine === false) {
       return Promise.resolve({ poslano: 0, veta: 'Na server se nedá dosáhnout.' });
     }
-    var poradi = ['profily', 'firma'].concat(d.KOLEKCE_NAHORU);
+    var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
 
@@ -1269,6 +1374,14 @@ window.Etalon = window.Etalon || {};
           Prefer: 'resolution=merge-duplicates,return=minimal'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
+          return true;
+        });
+      }
+      if (kolekce === 'seoData') {
+        return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }).then(function (o) {
+          if (!o.ok) throw pojmenuj(o, 'SEO');
           return true;
         });
       }
@@ -1345,7 +1458,7 @@ window.Etalon = window.Etalon || {};
         veta: 'Zálohu se nepovedlo uložit, takže se nic nepřepisuje.' });
     }
 
-    var tabulky = ['firma', 'profily'].concat(d.KOLEKCE_NAHORU);
+    var tabulky = ['firma', 'profily', 'seodata'].concat(d.KOLEKCE_NAHORU);
     var sklizen = {};
 
     return poRade(tabulky, function (t) {
@@ -1359,6 +1472,12 @@ window.Etalon = window.Etalon || {};
           pocet += radky.length;
         });
         if (sklizen.firma && sklizen.firma.length) firmaDolu(db, sklizen.firma[0]);
+        if (Array.isArray(sklizen.seodata)) {
+          var seoRadek = sklizen.seodata.filter(function (r) {
+            return r && r.id === 'hlavni' && !r.smazano;
+          })[0];
+          if (seoRadek) { seoDolu(db, seoRadek); pocet++; }
+        }
         if (sklizen.profily && sklizen.profily.length) profilyDolu(db, sklizen.profily);
       }, true);
       // Fronta jde pryč celá: co v ní stálo, popisovalo data, která
