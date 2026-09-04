@@ -1,7 +1,16 @@
 {
   "verze": 2,
-  "vzniklo": "2026-09-03",
+  "vzniklo": "2026-09-04",
   "nalezy": [
+    {
+      "id": "8ca6fd00b73347999691d1adce5625a0",
+      "nadpis": "Prodloužení pozáruční podpory aplikačních serverů",
+      "veta": "Zadavatel Český úřad zeměměřický a katastrální. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1498530,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/8ca6fd00b73347999691d1adce5625a0",
+      "do": null
+    },
     {
       "id": "45abd255577a4e7e8053d859c3138dae",
       "nadpis": "Senior developer cloudového DWH/Solution Architekt",
@@ -36,15 +45,6 @@
       "castka": 370704,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/195ccae886554bd48a9a2255860a25f2",
-      "do": null
-    },
-    {
-      "id": "2bbfa4536a7244f3adbbb23281847b76",
-      "nadpis": "Dodávka specializovaných služeb, rozšíření elektronického",
-      "veta": "Zadavatel Národní muzeum. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 643750,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/2bbfa4536a7244f3adbbb23281847b76",
       "do": null
     }
   ]
