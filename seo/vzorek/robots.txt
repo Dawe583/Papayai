@@ -1,0 +1,8 @@
+# Vzorek pro seo/nasucho.js: robots.txt špatného webu. Domény jen .test
+# (RFC 2606), slova jen strukturální. Řádek Sitemap schválně chybí (G04),
+# GPTBot je zakázaný (A01, jen na vědomí), /soukrome/ se nesmí číst.
+User-agent: *
+Disallow: /soukrome/
+
+User-agent: GPTBot
+Disallow: /
