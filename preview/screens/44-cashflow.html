@@ -128,11 +128,16 @@
 
         <!-- PRVNI BOK. Zalohy proti doplatkum a stare zalohy. -->
         <div class="deska-bok">
+          <!-- 4. ZARI 2026, FAZE 0 VLNY 18: hodnoty ve zdroji byly smyslena
+               cisla (30 000, 112 000, 54 516). Modul je v appce prepise,
+               ale galerie ukazuje fragment tak, jak je napsany, a
+               CLAUDE.md dovoluje jen prazdno nebo strukturalni obsah,
+               tedy nulu. -->
           <span class="lbl">Deposits</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">30 000</span></div>
-            <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">112 000</span></div>
-            <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">1</span></div>
+            <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">0</span></div>
+            <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">0</span></div>
+            <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">0</span></div>
           </div>
         </div>
 
@@ -141,7 +146,7 @@
           <span class="lbl">VAT mode</span>
           <div class="list tight mt1">
             <div class="row"><span class="k">Now</span><span class="v" data-p="cfDphStav">Non payer</span></div>
-            <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">54 516</span></div>
+            <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">0</span></div>
             <!-- DRÁHA PŘEPÍNAČE STOJÍ V SEZNAMU, ne pod ním: studna se
                  kreslí jen v plátu (etalon.css, --sk-studna), a seznam
                  je plát. Viz oddíl Prepinac DPH ve stylu výš. -->

@@ -125,17 +125,24 @@
           <div class="list"><div class="prazdno"><b>No assets yet</b>What the company owns and how it depreciates.</div></div>
         </div>
 
-        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem. -->
+        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem.
+             4. ZARI 2026, FAZE 0 VLNY 18: ctyri radky nesly vymyslene ukoly
+             ("Call the office" s datem, "Pay phone bill", "Renew
+             insurance", "Sort the attic"). Tri z nich prepisuje modul
+             (data-p="ukSeznam"), ctvrty ne, a galerie ukazuje vsechny
+             tak, jak jsou napsane. CLAUDE.md dovoluje jen prazdno nebo
+             strukturalni slovo, tedy "Task" a "date"; rozvrzeni radku
+             (priorita, text, datum, cip) zustava k posouzeni. -->
         <div class="deska-bok">
           <span class="lbl">Tasks today</span>
           <div class="list tight mt1" data-p="ukSeznam">
-            <div class="row"><span class="k"><span class="priorita tab">P1</span> Call the office <span class="muted">2026-09-03</span></span><span class="v"></span></div>
-            <div class="row"><span class="k"><span class="priorita tab">P1</span> Pay phone bill</span><span class="v"></span></div>
-            <div class="row"><span class="k"><span class="priorita tab">P2</span> Renew insurance <span class="muted">2026-09-20</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Task <span class="muted">date</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Task</span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P2</span> Task <span class="muted">date</span></span><span class="v"></span></div>
           </div>
           <!-- ROZDELAVANY STAV. Ukol bez deadlinu ceka na termin. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k"><span class="priorita tab">P3</span> Sort the attic <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P3</span> Task <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
           </div>
         </div>
 
@@ -143,19 +150,19 @@
         <div class="deska-bok">
           <span class="lbl">Assets</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">96 000</span></div>
-            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">61 000</span></div>
+            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">0</span></div>
+            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">0</span></div>
           </div>
           <div class="list tight mt1" data-p="mjSeznam">
             <div class="row"><span class="k">Laptop <span class="muted">96 000, left 61 000</span></span><span class="v tab">32 000 / yr</span></div>
           </div>
           <span class="lbl mt3">Mileage cost</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">1 792</span></div>
+            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">0</span></div>
           </div>
           <span class="lbl mt3">Contracts monthly</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">2 858</span></div>
+            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">0</span></div>
           </div>
         </div>
       </div>

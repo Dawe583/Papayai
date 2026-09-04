@@ -104,9 +104,14 @@
         <div class="deska-bok">
           <span class="lbl">Totals</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Spent</span><span class="v tab">132 000</span></div>
-            <div class="row"><span class="k">Jobs</span><span class="v tab">4</span></div>
-            <div class="row"><span class="k">Persons</span><span class="v tab">2</span></div>
+            <!-- 4. ZARI 2026, FAZE 0 VLNY 18: soucty stavaly napevno (132 000,
+                 4, 2) bez data-p, tedy cisla, ktera nikdo nespocital a ktera
+                 by v appce zustala i u klienta bez jedine zakazky. Ted nesou
+                 nulu a hacek pro modul; renderer je prace drahy CRM
+                 obrazovek (docs/41-vlna18.md, C6). -->
+            <div class="row"><span class="k">Spent</span><span class="v tab" data-p="kpUtratil">0</span></div>
+            <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek">0</span></div>
+            <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob">0</span></div>
           </div>
         </div>
       </div>

@@ -109,6 +109,17 @@ VYMYSLENE_TVARY = (
     ("ICO", r"\b0000000\d\b"),
     ("telefon", r"\+420[\s0-9]{7,}"),
     ("mail", r"\b[A-Za-z0-9._%%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+    # 4. zari 2026, faze 0 vlny 18: jmeno osoby tvaru iniciala a prijmeni
+    # ("M. Novak"). Prezilo v 45-pipeline.html, protoze zadny z tvaru
+    # vyse ho nezna. Lookbehind misto \b vlevo, protoze proste \b
+    # chytalo konce verzalkovych slov v komentarich (namereno na
+    # 15-faktura.html, 30-report.html a 31-ukony.html) a lookbehind na
+    # pismeno zase chytal prozu v docs ("draha H. Mereni", "B.\nSestaveni").
+    # Zaznam businessu stoji ve fragmentu jako HODNOTA POLE, tedy hned za
+    # znackou, uvozovkou nebo na zacatku radku; tam se meri, v proze ne.
+    # Namereno 4. zari nad screens, moduly, css, js i docs: jediny nalez
+    # byl 45-pipeline.html:137, ten pravy.
+    ("jmeno osoby s inicialou", r"(?:(?<=>)|(?<=\")|(?<=')|(?<=\n)|^)[A-Z]\. ?[A-Z][a-z\u00e0-\u017f]{2,}\b"),
 )
 
 # Jmenovite povolene vyjimky. Kazda musi rict, PROC neni vymysleny

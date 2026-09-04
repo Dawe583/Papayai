@@ -407,9 +407,18 @@
      se při změně obsahu nemění). margin-left: auto ho posadí k pravé
      hraně ČELA, aby mezi číslem a prstencem zůstal vzduch. */
   .s-sliby .pending-hlava .hstack { flex-wrap: wrap; }
+  /* 4. ZÁŘÍ 2026, FÁZE 0 VLNY 18: width 96px na max-content. V kůži
+     Surface dostává kruhová kresba v hostiteli deset bodů odsazení
+     s box-sizing content-box (grafy.css, oddíl KRUHOVÁ KRESBA POTŘEBUJE
+     VZDUCH V OKNĚ), takže svg měří 116, ne 96; hostitel zamčený na 96
+     ji nechal přetéct o 20 bodů doprava a na telefonu vypadla z okna
+     (naměřeno 4. září: svg x 302, šířka 116, pravý okraj 418 v okně
+     402, ve skle 0 nálezů). max-content bere rozměr z kresby, tedy 96
+     ve skle a 116 v Surface, a flex-wrap na .hstack ji na 402 posadí
+     do druhého řádku, když se vedle čísla nevejde. */
   .s-sliby .hlava-prstenec {
     flex: none;
-    width: 96px;
+    width: max-content;
     margin-left: auto;
   }
   .s-sliby .hlava-prstenec:empty { display: none; }

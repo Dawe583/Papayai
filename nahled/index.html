@@ -36322,9 +36322,18 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      se při změně obsahu nemění). margin-left: auto ho posadí k pravé
      hraně ČELA, aby mezi číslem a prstencem zůstal vzduch. */
   .s-sliby .pending-hlava .hstack { flex-wrap: wrap; }
+  /* 4. ZÁŘÍ 2026, FÁZE 0 VLNY 18: width 96px na max-content. V kůži
+     Surface dostává kruhová kresba v hostiteli deset bodů odsazení
+     s box-sizing content-box (grafy.css, oddíl KRUHOVÁ KRESBA POTŘEBUJE
+     VZDUCH V OKNĚ), takže svg měří 116, ne 96; hostitel zamčený na 96
+     ji nechal přetéct o 20 bodů doprava a na telefonu vypadla z okna
+     (naměřeno 4. září: svg x 302, šířka 116, pravý okraj 418 v okně
+     402, ve skle 0 nálezů). max-content bere rozměr z kresby, tedy 96
+     ve skle a 116 v Surface, a flex-wrap na .hstack ji na 402 posadí
+     do druhého řádku, když se vedle čísla nevejde. */
   .s-sliby .hlava-prstenec {
     flex: none;
-    width: 96px;
+    width: max-content;
     margin-left: auto;
   }
   .s-sliby .hlava-prstenec:empty { display: none; }
@@ -47590,9 +47599,9 @@ Alerts:
                totéž číslo; naměřeno po přidání tří úkolů oboje 5,
                předtím bok navždy 2. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k">Tasks</span><span class="v tab" data-p="rdUkolyBok">2</span></div>
-            <div class="row"><span class="k">Promises due</span><span class="v tab">1</span></div>
-            <div class="row"><span class="k">Meetings</span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Tasks</span><span class="v tab" data-p="rdUkolyBok">0</span></div>
+            <div class="row"><span class="k">Promises due</span><span class="v tab" data-p="rdSlibyBok">0</span></div>
+            <div class="row"><span class="k">Meetings</span><span class="v tab" data-p="rdSchuzkyBok">0</span></div>
           </div>
         </div>
 
@@ -47759,11 +47768,16 @@ Alerts:
 
         <!-- PRVNI BOK. Zalohy proti doplatkum a stare zalohy. -->
         <div class="deska-bok">
+          <!-- 4. ZARI 2026, FAZE 0 VLNY 18: hodnoty ve zdroji byly smyslena
+               cisla (30 000, 112 000, 54 516). Modul je v appce prepise,
+               ale galerie ukazuje fragment tak, jak je napsany, a
+               CLAUDE.md dovoluje jen prazdno nebo strukturalni obsah,
+               tedy nulu. -->
           <span class="lbl">Deposits</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">30 000</span></div>
-            <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">112 000</span></div>
-            <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">1</span></div>
+            <div class="row"><span class="k">Deposits</span><span class="v" data-p="cfZalohy">0</span></div>
+            <div class="row"><span class="k">Balance paid</span><span class="v" data-p="cfDoplatky">0</span></div>
+            <div class="row"><span class="k">Older than 14 days</span><span class="v" data-p="cfStare">0</span></div>
           </div>
         </div>
 
@@ -47772,7 +47786,7 @@ Alerts:
           <span class="lbl">VAT mode</span>
           <div class="list tight mt1">
             <div class="row"><span class="k">Now</span><span class="v" data-p="cfDphStav">Non payer</span></div>
-            <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">54 516</span></div>
+            <div class="row"><span class="k">Burn with VAT</span><span class="v" data-p="cfDphOdtok">0</span></div>
             <!-- DRÁHA PŘEPÍNAČE STOJÍ V SEZNAMU, ne pod ním: studna se
                  kreslí jen v plátu (etalon.css, --sk-studna), a seznam
                  je plát. Viz oddíl Prepinac DPH ve stylu výš. -->
@@ -47892,16 +47906,21 @@ Alerts:
 
       <div class="plat">
         <div class="celo">
-          <!-- PREPLNENI. Fronta follow upu ve trech kosicich. -->
+          <!-- PREPLNENI. Fronta follow upu ve trech kosicich.
+               4. ZARI 2026, FAZE 0 VLNY 18: do te doby tu pod tremi kosiky
+               stavaly ctyri radky s vymyslenymi nabidkami (nazvy zakazek
+               tvaru slovo plus web, booking, site, a radek "1 more
+               waiting"). Hlidac v build.py je nechytil, protoze zna jen
+               tvar "slovo plus velke pismeno", a CLAUDE.md je zakazuje
+               absolutne. Kosiky nesou pocty z modulu (data-p), radky
+               fronty kresli modul 40-obchod.js do kanbanu; ukazkove radky
+               tu nemely co delat, tak jsou pryc a zustava prazdno jako
+               hlavni stav. -->
           <span class="lbl">Follow up queue</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka" data-p="crmSedm">2</span></div>
-            <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka" data-p="crmCtrnact">1</span></div>
-            <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka" data-p="crmTricet">1</span></div>
-            <div class="row"><span class="k">Clinic web <span class="muted">silent 9 days</span></span><span class="v"><span class="q-chip mala varovani">Remind</span></span></div>
-            <div class="row"><span class="k">Gym booking <span class="muted">silent 16 days</span></span><span class="v"><span class="q-chip mala varovani">Call</span></span></div>
-            <div class="row"><span class="k">Baker site <span class="muted">silent 34 days</span></span><span class="v"><span class="q-chip mala pozor">Close</span></span></div>
-            <div class="row"><span class="k"><span class="muted">1 more waiting</span></span><span class="v tab">7 days</span></div>
+            <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka" data-p="crmSedm">0</span></div>
+            <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka" data-p="crmCtrnact">0</span></div>
+            <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka" data-p="crmTricet">0</span></div>
           </div>
 
           <!-- ROZDELAVANY STAV. Nabidka ze sablony, cena jeste chybi. -->
@@ -47928,25 +47947,31 @@ Alerts:
         <div class="deska-bok">
           <span class="lbl">Win and loss</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Won</span><span class="v tab" data-p="crmVyhry">3</span></div>
-            <div class="row"><span class="k">Lost</span><span class="v tab" data-p="crmProhry">2</span></div>
+            <div class="row"><span class="k">Won</span><span class="v tab" data-p="crmVyhry">0</span></div>
+            <div class="row"><span class="k">Lost</span><span class="v tab" data-p="crmProhry">0</span></div>
           </div>
           <div class="list tight mt1" data-p="crmDuvody">
-            <div class="row"><span class="k">Too expensive</span><span class="v tab">2</span></div>
+            <div class="row"><span class="k">Reason</span><span class="v tab">0</span></div>
           </div>
         </div>
 
         <!-- DRUHY BOK. Zdroj zakazek a provize. -->
         <div class="deska-bok">
+          <!-- 4. ZARI 2026, FAZE 0 VLNY 18: zdroje nesly cisla bez hacku
+               (2, 1, 1), tedy cisla, ktera nikdo nespocital. Ted nula a
+               data-p; renderer je prace drahy CRM obrazovek (docs/41, C6). -->
           <span class="lbl">Source</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Referral</span><span class="v tab">2</span></div>
-            <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
-            <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
+            <div class="row"><span class="k">Referral</span><span class="v tab" data-p="crmZdrojReferral">0</span></div>
+            <div class="row"><span class="k">Web</span><span class="v tab" data-p="crmZdrojWeb">0</span></div>
+            <div class="row"><span class="k">Portal</span><span class="v tab" data-p="crmZdrojPortal">0</span></div>
           </div>
           <span class="lbl mt3">Commission</span>
           <div class="list tight mt1" data-p="crmProvize">
-            <div class="row"><span class="k">M. Novak</span><span class="v tab">6 000</span></div>
+            <!-- Jmeno doporucitele bylo vymyslene (inicialа a prijmeni),
+                 hlidac ho do 4. zari nechytil. Slot plni modul; ve zdroji
+                 stoji jen slovo, ktere pojmenovava pole, a nula. -->
+            <div class="row"><span class="k">Referrer</span><span class="v tab">0</span></div>
           </div>
         </div>
       </div>
@@ -48078,9 +48103,14 @@ Alerts:
         <div class="deska-bok">
           <span class="lbl">Totals</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Spent</span><span class="v tab">132 000</span></div>
-            <div class="row"><span class="k">Jobs</span><span class="v tab">4</span></div>
-            <div class="row"><span class="k">Persons</span><span class="v tab">2</span></div>
+            <!-- 4. ZARI 2026, FAZE 0 VLNY 18: soucty stavaly napevno (132 000,
+                 4, 2) bez data-p, tedy cisla, ktera nikdo nespocital a ktera
+                 by v appce zustala i u klienta bez jedine zakazky. Ted nesou
+                 nulu a hacek pro modul; renderer je prace drahy CRM
+                 obrazovek (docs/41-vlna18.md, C6). -->
+            <div class="row"><span class="k">Spent</span><span class="v tab" data-p="kpUtratil">0</span></div>
+            <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek">0</span></div>
+            <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob">0</span></div>
           </div>
         </div>
       </div>
@@ -48233,17 +48263,24 @@ Alerts:
           <div class="list"><div class="prazdno"><b>No assets yet</b>What the company owns and how it depreciates.</div></div>
         </div>
 
-        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem. -->
+        <!-- PRVNI BOK. Ukoly s prioritou a deadlinem.
+             4. ZARI 2026, FAZE 0 VLNY 18: ctyri radky nesly vymyslene ukoly
+             ("Call the office" s datem, "Pay phone bill", "Renew
+             insurance", "Sort the attic"). Tri z nich prepisuje modul
+             (data-p="ukSeznam"), ctvrty ne, a galerie ukazuje vsechny
+             tak, jak jsou napsane. CLAUDE.md dovoluje jen prazdno nebo
+             strukturalni slovo, tedy "Task" a "date"; rozvrzeni radku
+             (priorita, text, datum, cip) zustava k posouzeni. -->
         <div class="deska-bok">
           <span class="lbl">Tasks today</span>
           <div class="list tight mt1" data-p="ukSeznam">
-            <div class="row"><span class="k"><span class="priorita tab">P1</span> Call the office <span class="muted">2026-09-03</span></span><span class="v"></span></div>
-            <div class="row"><span class="k"><span class="priorita tab">P1</span> Pay phone bill</span><span class="v"></span></div>
-            <div class="row"><span class="k"><span class="priorita tab">P2</span> Renew insurance <span class="muted">2026-09-20</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Task <span class="muted">date</span></span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P1</span> Task</span><span class="v"></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P2</span> Task <span class="muted">date</span></span><span class="v"></span></div>
           </div>
           <!-- ROZDELAVANY STAV. Ukol bez deadlinu ceka na termin. -->
           <div class="list tight mt1">
-            <div class="row"><span class="k"><span class="priorita tab">P3</span> Sort the attic <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
+            <div class="row"><span class="k"><span class="priorita tab">P3</span> Task <span class="muted">no date</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
           </div>
         </div>
 
@@ -48251,19 +48288,19 @@ Alerts:
         <div class="deska-bok">
           <span class="lbl">Assets</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">96 000</span></div>
-            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">61 000</span></div>
+            <div class="row"><span class="k">Purchase price</span><span class="v tab" data-p="mjCena">0</span></div>
+            <div class="row"><span class="k">Left to depreciate</span><span class="v tab" data-p="mjZustatek">0</span></div>
           </div>
           <div class="list tight mt1" data-p="mjSeznam">
             <div class="row"><span class="k">Laptop <span class="muted">96 000, left 61 000</span></span><span class="v tab">32 000 / yr</span></div>
           </div>
           <span class="lbl mt3">Mileage cost</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">1 792</span></div>
+            <div class="row"><span class="k">This month</span><span class="v tab" data-p="csNaklad">0</span></div>
           </div>
           <span class="lbl mt3">Contracts monthly</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">2 858</span></div>
+            <div class="row"><span class="k">Share</span><span class="v tab" data-p="smMesicne">0</span></div>
           </div>
         </div>
       </div>
