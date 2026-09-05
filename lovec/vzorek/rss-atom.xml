@@ -12,7 +12,7 @@
     <title>Datová schránka: nová povinnost pro spolky od {denCesky:+45}</title>
     <link href="https://{host}/clanky/datovka-spolky/"/>
     <updated>{den:-1}T09:00:00+02:00</updated>
-    <author><name>Tomáš Redaktor</name></author>
+    <author><name>Autor</name></author>
     <summary>Spolky dostanou datovou schránku ze zákona. Povinnost začne platit {denCesky:+45}.</summary>
   </entry>
 
@@ -20,7 +20,7 @@
     <title>Test nového procesoru v běžné práci</title>
     <link href="https://{host}/clanky/procesor/"/>
     <updated>{den:-2}T09:00:00+02:00</updated>
-    <author><name>Tomáš Redaktor</name></author>
+    <author><name>Autor</name></author>
     <summary>Měření výkonu v kancelářských úlohách. Bez povinnosti a bez data, tenhle článek má vypadnout.</summary>
   </entry>
 </feed>

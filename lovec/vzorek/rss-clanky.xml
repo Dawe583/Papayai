@@ -18,7 +18,7 @@
       <title>Nová povinnost hlášení pro firmy začne platit {denCesky:+120}</title>
       <link>https://{host}/clanky/nova-povinnost-hlaseni/</link>
       <pubDate>{den:-2}T08:00:00+02:00</pubDate>
-      <author>Tomáš Redaktor</author>
+      <author>Autor</author>
       <description>Firmy budou muset hlásit údaje o skutečném majiteli. Povinnost začne platit {denCesky:+120} a týká se i malých s.r.o.</description>
     </item>
 
@@ -26,7 +26,7 @@
       <title>Novela zákona o účetnictví je účinná od {denSlovy:+200}</title>
       <link>https://{host}/clanky/novela-ucetnictvi/</link>
       <pubDate>{den:-4}T08:00:00+02:00</pubDate>
-      <author>Tomáš Redaktor</author>
+      <author>Autor</author>
       <description>Novela mění pravidla pro vedení účetnictví u malých firem. Účinnost je posunutá.</description>
     </item>
 
@@ -34,7 +34,7 @@
       <title>Deset tipů, jak vybrat notebook do kanceláře</title>
       <link>https://{host}/clanky/notebook-do-kancelare/</link>
       <pubDate>{den:-3}T08:00:00+02:00</pubDate>
-      <author>Tomáš Redaktor</author>
+      <author>Autor</author>
       <description>Recenze deseti strojů, které se hodí na běžnou práci. Bez data, bez povinnosti, tenhle článek má vypadnout.</description>
     </item>
 
@@ -42,7 +42,7 @@
       <title>Povinnost datové schránky platila od 1. 1. 2020</title>
       <link>https://{host}/clanky/datove-schranky-2020/</link>
       <pubDate>{den:-5}T08:00:00+02:00</pubDate>
-      <author>Tomáš Redaktor</author>
+      <author>Autor</author>
       <description>Ohlédnutí za povinností, která začala platit před lety. Datum už uplynulo, do termínovníku nepatří.</description>
     </item>
 
@@ -50,7 +50,7 @@
       <title>Nová povinnost pro e-shopy platí od {denCesky:+60}</title>
       <link>https://podvod.example/clanky/eshopy/</link>
       <pubDate>{den:-1}T08:00:00+02:00</pubDate>
-      <author>Tomáš Redaktor</author>
+      <author>Autor</author>
       <description>Odkaz vede na cizí doménu, tenhle článek má vypadnout, i když jinak sedí.</description>
     </item>
 
@@ -58,7 +58,7 @@
       <title>Sazby DPH {pomlcka} nové lhůty pro přiznání od {denCesky:+90}</title>
       <link>https://{host}/clanky/dph-lhuty/</link>
       <pubDate>{den:-6}T08:00:00+02:00</pubDate>
-      <author>Petra Autorka</author>
+      <author>Autorka</author>
       <description>Lhůty pro podání přiznání se mění. Nový režim platí od {denCesky:+90}.</description>
     </item>
   </channel>

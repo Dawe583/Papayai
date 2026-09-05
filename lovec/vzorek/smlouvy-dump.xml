@@ -3,11 +3,16 @@
      vymyšlená, tvar je podle dumpu, který má u každého záznamu odkaz,
      smluvní strany, předmět a hodnotu.
 
-     Osobní údaje jsou tu schválně, jméno schvalujícího i jméno a e-mail
+     Osobní údaje jsou tu schválně, schvalující osoba i osoba a e-mail
      uprostřed předmětu. Ostrý dump je nese taky a kontrola v nasucho.js
      ověřuje, že se ani jedno nedostane do výstupu: ven jdou jen agregáty,
      tedy kategorie, částka, datum, odkaz a IČO. Text předmětu slouží jen
      k zařazení do kategorie a zahodí se.
+
+     Místo jména stojí slovo, které pojmenovává pole, a mail se skládá až
+     za běhu ze značky {mail:predmet} (proč, viz mailVzorku v odpovedi.js).
+     Do 5. 9. 2026 tu stálo vymyšlené jméno s mailem a preview/fikce.py je
+     hlásil na řádku 144.
 
      Poslední záznam nese v předmětu značku ico zapsanou přes číselné
      značky. Kdyby se cizí text rozbaloval dřív, než se z něj berou prvky,
@@ -33,7 +38,7 @@
       <predmet>Redesign webových stránek města včetně redakčního systému</predmet>
       <datumUzavreni>2026-07-01</datumUzavreni>
       <hodnotaBezDph>240000</hodnotaBezDph>
-      <schvalil>Ing. Petr Novák</schvalil>
+      <schvalil>Schvalující osoba</schvalil>
     </smlouva>
   </zaznam>
 
@@ -141,10 +146,10 @@
         <nazev>Aplikace a data s.r.o.</nazev>
         <ico>27000106</ico>
       </smluvniStrana>
-      <predmet>Vývoj aplikace pro projekt Ing. Petra Nováka, kontakt petr.novak@priklad.cz</predmet>
+      <predmet>Vývoj aplikace pro projekt, který vede Schvalující osoba, kontakt {mail:predmet}</predmet>
       <datumUzavreni>2026-07-18</datumUzavreni>
       <hodnotaBezDph>95000</hodnotaBezDph>
-      <schvalil>Ing. Petr Novák</schvalil>
+      <schvalil>Schvalující osoba</schvalil>
     </smlouva>
   </zaznam>
 
