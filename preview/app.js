@@ -3027,12 +3027,332 @@ window.Etalon = window.Etalon || {};
     return JSON.parse(JSON.stringify(x));
   }
 
+  // ============================================================
+  // SEO WEBŮ Z /seo.json
+  //
+  // Třetí čtenář zvenku, zamčený stejně jako nálezy a tým výš. Řetěz
+  // seo/ běží v GitHub Actions (.github/workflows/seo.yml) a do appky
+  // vstupuje jedním statickým souborem ze stejného původu, jedním
+  // směrem dovnitř; smlouva klíč po klíči je docs/42-seo.md a tvar
+  // hlídá seo/schema.json. Appka nedostane žádný klíč a na cizí weby
+  // nesahá: z telefonu neodejde ani bajt.
+  //
+  // Chybějící soubor NENÍ chyba. Bez něj se karta SEO na Client plus
+  // nakreslí jako prázdný stav, a to je hlavní stav prvního dne.
+  //
+  // Tvar, který se čte (/seo.json, docs/42-seo.md, oddíl Tvar):
+  //   { verze: 1, vzniklo: 'YYYY-MM-DD',
+  //     weby: [ { otisk (sha256 hostname, 64 hex), stav: ok | chybi
+  //               | zakazano, stranek 0 až 50, skore 0 až 100,
+  //               kategorie: { technika, obsah, stranka, schema,
+  //                 rychlost, ai, obrazky: { skore, vaha, nahrada } },
+  //               nalezy: [ { kod, zavaznost, kategorie, cesta, text,
+  //                 oprava } ] nejvýš 30,
+  //               drift: [ { pravidlo, zavaznost, cesta, text } ]
+  //                 nejvýš 20,
+  //               minule: { vzniklo, skore } | null,
+  //               posudek nepovinný, stopy (otisky stránek) } ] }
+  //
+  // V SOUBORU NENÍ DOMÉNA, JEN JEJÍ OTISK. /seo.json visí na veřejné
+  // adrese jako nalezy.json a seznam webů klientů je seznam klientů.
+  // Obrazovka páruje klient.web přes sha256(hostname malými písmeny,
+  // bez koncové tečky), týž vzorec jako otisk() v seo/spolecne.js;
+  // otisk se počítá v modulu 41-seo.js přes crypto.subtle, tady se jen
+  // porovnává řetězec s řetězcem.
+  //
+  // Pole stopy se schválně NEČTE: nese otisky stránek pro drift mezi
+  // dvěma běhy venku (docs/42-seo.md, odchylka od S2) a obrazovka pro
+  // ně nemá použití. Do stavu appky se nekopíruje.
+  //
+  // Texty nálezů skládá kód venku z pevných vět katalogu a čísel, přesto
+  // je to cizí soubor a čte se kontrolou tvaru, ne důvěrou: text a
+  // oprava projdou myčkou zvenkuText a navíc z nich vypadne mail, odkaz
+  // a telefon (seoText níž), cesta projde jen jako /… bez hostu, čísla
+  // se oříznou na 0 až 100, kód jen jako [A-Z]\d\d a závažnost jen ze
+  // zavřeného výčtu. Na obrazovku patří jako textContent nebo přes
+  // esc(), nikdy jako innerHTML bez umytí.
+  //
+  // Obrazovka si to bere přes window.Etalon.zvenku.seo() (vždy objekt
+  // { kdy, weby: [] }) a zvenku.seoProWeb(otisk) (jeden web nebo null).
+  // ============================================================
+
+  var SEO_KDE = '/seo.json';
+  // Hranice důvěry ve dnech. seo.yml běží jednou týdně (cron pondělí
+  // 04:17 UTC, docs/42-seo.md), takže čerstvý soubor je nejvýš týden
+  // starý; čtrnáct dní jsou dva vynechané běhy za sebou a od té chvíle
+  // se u karty říká, že je čtení staré. Nálezy se pořád kreslí, stejný
+  // důvod jako u ZVENKU_STARI výš: tichý prázdný stav by tvrdil "web
+  // je v pořádku" i tehdy, když se venku měsíc neběželo.
+  var SEO_STARI = 14;
+  // Druhá mez, za kterou se weby nekreslí vůbec: šedesát dní je osm
+  // vynechaných týdenních běhů a nález o title z letního webu nemá
+  // v listopadu co říct. Datum souboru se drží i pak, aby karta mohla
+  // říct, co se stalo, místo aby tvrdila, že žádný soubor nikdy nebyl.
+  var SEO_ARCHIV = 60;
+  // Strop velikosti v bajtech, týž jako ZVENKU_BAJTU. Na vzorku
+  // seo/nasucho.js má 8 webů 52 kB a plných 8 webů po 50 stránkách
+  // včetně stop se vejde pod 256 kB (docs/42-seo.md, oddíl Tvar); větší
+  // soubor je pokažený běh venku, ne víc informací.
+  var SEO_BAJTU = 262144;
+  // Stropy počtů zrcadlí seo/schema.json: 8 webů (strop SEO_WEBY),
+  // 30 nálezů a 20 řádků driftu na web, text 160, oprava 200, cesta 200,
+  // posudek 600 znaků. Obrazovka z toho kreslí tři nálezy a jeden řádek
+  // driftu, ale strop drží čtečka, aby pokažený běh nezaplavil paměť.
+  var SEO_WEBU = 8;
+  var SEO_NALEZU = 30;
+  var SEO_DRIFTU = 20;
+  var SEO_TEXT = 160;
+  var SEO_OPRAVA = 200;
+  var SEO_CESTA = 200;
+  var SEO_POSUDEK = 600;
+  var SEO_STRANEK = 50;
+  var SEO_STAVY = ['ok', 'chybi', 'zakazano'];
+  var SEO_ZAVAZNOSTI = ['kriticka', 'vysoka', 'stredni', 'nizka', 'info'];
+  var SEO_KATEGORIE = ['technika', 'obsah', 'stranka', 'schema', 'rychlost', 'ai', 'obrazky'];
+  // Pravidla driftu z claude-seo comparison-rules: 1 až 10 a 13 až 17;
+  // 11 a 12 (CWV, Lighthouse) venku nejsou, protože není klíč k PageSpeed.
+  var SEO_PRAVIDLA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17];
+
+  var seo = null;
+  var seoBezi = false;
+  var seoZivy = false;
+
+  /** Text nálezu z cizího souboru. Nejdřív táž myčka jako u nálezů
+      Lovce (řídicí znaky, ostré závorky, uvozovky), potom vypadne mail,
+      odkaz a telefon: věta z katalogu nic z toho nenese, takže je to
+      buď pokažený běh, nebo podvržený soubor, a na obrazovku ani jedno
+      nepatří. Vzory jsou z seo/overit.js (EMAIL, ODKAZ, TELEFON), aby
+      čtečka odmítala totéž, co odmítá zámek venku. Strop délky dává
+      volající, protože text a oprava mají v schématu různé. */
+  function seoText(x, strop) {
+    return zvenkuText(x)
+      .replace(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi, ' ')
+      .replace(/(https?:\/\/|www\.)[^\s]*/gi, ' ')
+      .replace(/(\+ ?420[\s-]?)?\d{3}[\s-]?\d{3}[\s-]?\d{3}(?!\d)/g, ' ')
+      .replace(/\s+/g, ' ').trim().slice(0, strop);
+  }
+
+  /** Cesta stránky, jen jako /… bez hostu. Dvojité lomítko na začátku
+      by prohlížeč četl jako //host a tečkovaná doména hned za lomítkem
+      je tvar adresy, ne cesty: obojí je přesně ta cesta, kterou by
+      doména klienta unikla na displej a do snímku. Bílé znaky, uvozovky
+      a ostré závorky nepatří do cesty, viz vzor v seo/schema.json.
+      Co neprojde, je prázdno; nález se tím nezahazuje, jen nemá kde. */
+  function seoCesta(x) {
+    if (typeof x !== 'string') return '';
+    var c = x.slice(0, SEO_CESTA);
+    if (!/^\/[^\s"'<>\\`]*$/.test(c)) return '';
+    if (/^\/\//.test(c)) return '';
+    if (/^\/[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/|$)/i.test(c)) return '';
+    return c;
+  }
+
+  /** Číslo 0 až 100 z cizího souboru: skóre, váha, stránky. Nečíslo je
+      nula a přetečení se usekne na strop, stejně jako tymCislo(); číslo
+      z venku se kreslí na mém displeji a musí se dát srovnat. */
+  function seoCislo(x, strop) {
+    var n = Math.round(Number(x));
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.min(n, strop);
+  }
+
+  /** Závažnost jen ze zavřeného výčtu, jinak prázdno a volající řádek
+      zahodí: bez závažnosti se nedá seřadit ani nakreslit. */
+  function seoZavaznost(x) {
+    return SEO_ZAVAZNOSTI.indexOf(x) >= 0 ? x : '';
+  }
+
+  function seoZpracuj(d) {
+    var prazdno = { kdy: '', weby: [] };
+    if (!d || typeof d !== 'object') return prazdno;
+    // Jiná verze než 1 znamená jiný tvar a zahodí se celá, i nižší
+    // nebo chybějící: schéma má verzi jako konstantu a soubor bez ní
+    // nevyrobil řetěz seo/. Hádat tvar je horší než mlčet.
+    if (d.verze !== 1) return prazdno;
+
+    var vzniklo = zvenkuDen(d.vzniklo);
+    if (!vzniklo) return prazdno;
+
+    // Nad archivem se vrací datum bez webů, stejně jako u nálezů
+    // (zvenkuZpracuj výš): karta pak řekne, jak starý soubor je, místo
+    // aby tvrdila, že web nikdo nikdy nečetl.
+    if (vzniklo < D.den(D.posun(D.dnes(), -SEO_ARCHIV))) {
+      return { kdy: vzniklo, weby: [] };
+    }
+
+    /** Nálezy: nejvýš 30, každý s kódem, závažností a větou; co nemá
+        větu ani po myčce, se zahodí, protože není co napsat na řádek.
+        Seřadí se od kritických znovu, i když to venku hodnoceni.js
+        dělá: obrazovka z nich kreslí první tři a soubor, který lže
+        pořadím, by jí podstrčil drobnost místo toho, co blokuje
+        indexaci. Řazení je stabilní, takže pořadí uvnitř jedné
+        závažnosti zůstává tak, jak přišlo. */
+    function nalezy(zdroj) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < SEO_NALEZU; i++) {
+        var n = pole[i];
+        if (!n || typeof n !== 'object') continue;
+        var kod = (typeof n.kod === 'string' && /^[A-Z]\d\d$/.test(n.kod)) ? n.kod : '';
+        var zavaznost = seoZavaznost(n.zavaznost);
+        var text = seoText(n.text, SEO_TEXT);
+        if (!kod || !zavaznost || !text) continue;
+        out.push({
+          kod: kod,
+          zavaznost: zavaznost,
+          kategorie: SEO_KATEGORIE.indexOf(n.kategorie) >= 0 ? n.kategorie : '',
+          cesta: seoCesta(n.cesta),
+          text: text,
+          oprava: seoText(n.oprava, SEO_OPRAVA)
+        });
+      }
+      return out.map(function (x, i) { return { x: x, i: i }; })
+        .sort(function (a, b) {
+          return SEO_ZAVAZNOSTI.indexOf(a.x.zavaznost) - SEO_ZAVAZNOSTI.indexOf(b.x.zavaznost) || a.i - b.i;
+        })
+        .map(function (p) { return p.x; });
+    }
+
+    /** Drift: nejvýš 20 řádků, pravidlo jen z výčtu (číslo, ne text),
+        závažnost z výčtu a věta po myčce; bez kteréhokoli z toho se
+        řádek zahodí. */
+    function drift(zdroj) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < SEO_DRIFTU; i++) {
+        var r = pole[i];
+        if (!r || typeof r !== 'object') continue;
+        var pravidlo = Number(r.pravidlo);
+        var zavaznost = seoZavaznost(r.zavaznost);
+        var text = seoText(r.text, SEO_TEXT);
+        if (SEO_PRAVIDLA.indexOf(pravidlo) < 0 || !zavaznost || !text) continue;
+        out.push({ pravidlo: pravidlo, zavaznost: zavaznost, cesta: seoCesta(r.cesta), text: text });
+      }
+      return out;
+    }
+
+    /** Sedm kategorií vždycky, i když v souboru některá chybí: obrazovka
+        se ptá na kategorie[k].nahrada bez otázky, jestli k existuje.
+        Chybějící kategorie nese nulu a nahrada true, tedy "neměřeno",
+        což je poctivější než tvářit se, že vyšla na sto. */
+    function kategorie(zdroj) {
+      var k = (zdroj && typeof zdroj === 'object') ? zdroj : {};
+      var out = {};
+      SEO_KATEGORIE.forEach(function (jm) {
+        var x = (k[jm] && typeof k[jm] === 'object') ? k[jm] : null;
+        out[jm] = {
+          skore: x ? seoCislo(x.skore, 100) : 0,
+          vaha: x ? seoCislo(x.vaha, 100) : 0,
+          nahrada: x ? x.nahrada === true : true
+        };
+      });
+      return out;
+    }
+
+    var weby = Array.isArray(d.weby) ? d.weby : [];
+    var videne = {};
+    var ven = [];
+    for (var i = 0; i < weby.length && ven.length < SEO_WEBU; i++) {
+      var w = weby[i];
+      if (!w || typeof w !== 'object') continue;
+      // Bez otisku se web nemá s čím spárovat a dvakrát týž otisk je
+      // pokažený běh: bere se první, jako u nálezů Lovce.
+      var otisk = (typeof w.otisk === 'string' && /^[0-9a-f]{64}$/.test(w.otisk)) ? w.otisk : '';
+      var stav = SEO_STAVY.indexOf(w.stav) >= 0 ? w.stav : '';
+      if (!otisk || !stav || videne[otisk]) continue;
+      videne[otisk] = true;
+      var minule = null;
+      if (w.minule && typeof w.minule === 'object') {
+        var minuleDen = zvenkuDen(w.minule.vzniklo);
+        // Minulý běh bez dne se nedá postavit vedle dnešního; šipka
+        // bez data by byla dojem, ne srovnání.
+        if (minuleDen) minule = { vzniklo: minuleDen, skore: seoCislo(w.minule.skore, 100) };
+      }
+      ven.push({
+        otisk: otisk,
+        stav: stav,
+        // Web bez odpovědi a web se zákazem mají stránek nula z definice
+        // (docs/42-seo.md): soubor, který by k nim psal stránky, lže.
+        stranek: stav === 'ok' ? seoCislo(w.stranek, SEO_STRANEK) : 0,
+        skore: seoCislo(w.skore, 100),
+        kategorie: kategorie(w.kategorie),
+        nalezy: nalezy(w.nalezy),
+        drift: drift(w.drift),
+        minule: minule,
+        posudek: seoText(w.posudek, SEO_POSUDEK)
+      });
+    }
+    return { kdy: vzniklo, weby: ven };
+  }
+
+  function seoNacti() {
+    // Jednou za spuštění stačí, soubor se venku mění jednou týdně.
+    // Neúspěšné čtení se smí zopakovat po návratu sítě (posluchač
+    // online níž), proto se hlídá seoZivy, ne seo: osivo ze sestavení
+    // nesmí zablokovat živý soubor.
+    if (seoBezi || seoZivy || !window.fetch) return;
+
+    // OSIVO ZE SESTAVENÍ, táž cesta jako u nálezů a týmu. Vkládá ho
+    // build.py (osivo_seo, protějšek osivo_nalezy a osivo_tym) jako
+    // window.Etalon.seoOsivo; bez něj je v obalu (protokol papayai:) a
+    // z disku karta SEO prázdná, protože fetch tam nemá koho se zeptat.
+    // Živý soubor má přednost a obě meze stáří platí i na osivo.
+    var osivo = window.Etalon.seoOsivo ? seoZpracuj(window.Etalon.seoOsivo) : null;
+    if (osivo && osivo.kdy) {
+      seo = osivo;
+      prekresli();
+    }
+
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    if (navigator.onLine === false) return;
+    seoBezi = true;
+
+    var rizeni = window.AbortController ? new AbortController() : null;
+    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
+
+    function konec() {
+      if (vzdej) clearTimeout(vzdej);
+      seoBezi = false;
+    }
+
+    fetch(SEO_KDE, {
+      method: 'GET',
+      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
+      mode: 'same-origin',
+      cache: 'no-store',          // druhý zámek k výjimce ZVENKU v sw.js, na HTTP keš
+      referrerPolicy: 'no-referrer',
+      signal: rizeni ? rizeni.signal : undefined
+    })
+      .then(function (r) {
+        if (!r.ok) return null;
+        if (Number(r.headers.get('content-length') || 0) > SEO_BAJTU) return null;
+        return r.json();
+      })
+      .then(function (d) {
+        var novy = seoZpracuj(d);
+        // Prázdné kdy znamená "soubor právě není nebo se nedá přečíst",
+        // ne "žádné weby": návrat bez zápisu nechá na displeji osivo.
+        if (!novy.kdy) return;
+        seoZivy = true;
+        // Živý soubor vyhrává celý, i bez webů: "běh doběhl a nečetl
+        // nic" je pravda, kterou má karta říct, a starý snímek by ji
+        // přebil (týž důvod jako u nálezů, 31. 8. 2026).
+        seo = novy;
+        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný
+        // skok jinam, žádná hláška, žádná notifikace.
+        prekresli();
+      })
+      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
+      .then(konec, konec);
+  }
+
   /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
       na práci. Kdyby se sahalo pro soubor rovnou, soutěžil by o hlavní
       vlákno s vykreslením, a vykreslení má přednost vždycky. */
   function zvenkuVse() {
     zvenkuNacti();
     tymNacti();
+    seoNacti();
   }
 
   function zvenkuNaplanuj() {
@@ -3074,7 +3394,27 @@ window.Etalon = window.Etalon || {};
           pr: [], sloucene: [], issues: [] };
       }
       return tymKopie(tym);
-    }
+    },
+    // SEO webů. Vždycky objekt { kdy, weby }, klidně prázdný, takže
+    // karta na Client plus nemusí řešit, jestli soubor je: bez něj se
+    // nakreslí prázdný stav. Kopie je hluboká z téhož důvodu jako u
+    // týmu: weby nesou vnořené nálezy a drift.
+    seo: function () {
+      if (!seo) return { kdy: '', weby: [] };
+      return tymKopie(seo);
+    },
+    // Jeden web podle otisku (sha256 hostname, 64 hex), nebo null.
+    // Otisk počítá obrazovka z klient.web; tady se jen porovnává
+    // řetězec s řetězcem, takže se sem doména nikdy nedostane.
+    seoProWeb: function (otisk) {
+      if (!seo || typeof otisk !== 'string') return null;
+      var w = seo.weby.filter(function (x) { return x.otisk === otisk; })[0];
+      return w ? tymKopie(w) : null;
+    },
+    // Meze stáří čtení SEO, aby si je karta nemusela opsat: strop je
+    // hranice důvěry (nad ní se čtení kreslí a řekne se, že je staré),
+    // archiv hranice, za kterou se nekreslí. Čísla u SEO_STARI výš.
+    seoMeze: function () { return { strop: SEO_STARI, archiv: SEO_ARCHIV }; }
   };
 
   // ============================================================

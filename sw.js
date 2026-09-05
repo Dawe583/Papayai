@@ -70,8 +70,15 @@ const ZAKLAD = [
    je lež o cizí práci (změřeno: appka hlásila 5 commitů, venku jich
    bylo 42), a po sedmi dnech ji kontrola stáří v app.js zahodí, takže
    GitHubová část na tom zařízení zmizí nadobro a už se nemá odkud
-   vrátit. Chybějící cesta v tomhle seznamu je proto vada, ne detail. */
-const ZVENKU = ['/nalezy.json', '/tym.json'];
+   vrátit. Chybějící cesta v tomhle seznamu je proto vada, ne detail.
+
+   U /seo.json (vlna 18, docs/42-seo.md) je to táž vada s týdenní
+   kadencí: zamrazená kopie by u klienta ukazovala skóre z minulého
+   běhu a po čtrnácti dnech ji kontrola stáří v app.js (SEO_STARI)
+   označí za starou, po šedesáti zahodí, takže by karta SEO na tom
+   zařízení zmizela, i když venku běh každé pondělí doběhl. Cesta se
+   sem dopisuje rukou, build.py mění jen řádek KES (orazitkuj_obsluhu). */
+const ZVENKU = ['/nalezy.json', '/tym.json', '/seo.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
