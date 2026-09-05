@@ -404,6 +404,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pocet(el, 'sliby', sliby + nabidky);
     celkem += sliby + nabidky;
 
+    // Koho dnes obvolat (vlna 18, C6): jen opis délky D.dnesObvolat(),
+    // nic se tu nepočítá podruhé. Nad zkušebními daty brány 4 (předání
+    // D4: k1 dva důvody, k2 a k3 nabídka bez odpovědi, k4 úkol), v
+    // prázdné appce 0. Věta se řídí počtem jako u GitHubu níž, aby
+    // množné číslo nad jedničkou netvrdilo opak čísla vedle sebe.
+    var volat = 0;
+    try { volat = (D.dnesObvolat ? D.dnesObvolat() : []).length; } catch (e) {}
+    pocet(el, 'volat', volat);
+    celkem += volat;
+    pis(el, 'volatDruhy', volat === 0 ? 'Nothing to call today.'
+      : (volat === 1 ? 'Client to call today' : 'Clients to call today'));
+
     // Radar: nálezy, o kterých se ještě nerozhodlo. Přijaté už rozhodnutí
     // mají a schované se nepočítají vůbec, ty už někdo odmítl.
     var r = { pocet: 0, prijatych: 0 };

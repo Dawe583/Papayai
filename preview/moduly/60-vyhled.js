@@ -758,6 +758,16 @@ window.Etalon = window.Etalon || {};
        zůstává stejně vzácný jako dřív. */
     var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|') +
       '|' + Math.round(host.clientWidth);
+    // PRÁZDNÝ STAV JE HLAVNÍ STAV (vlna 18, D3). Bez fází se plát schová
+    // celý, ne jen vyprázdní: hostitel je .sk-plat a v kůži Surface
+    // kreslil kolem ničeho desku s rámem a vrhem. Naměřeno sondou dluhů
+    // nad prázdnou appkou (scratchpad/wf/D3/dluhy-zaklad-prazdno.log,
+    // Výhled 402 i 1440): prvek "center mt2 sk-plat" s textem "" vidět,
+    // pod ním prázdný seznam pipeline a věta prázdného stavu. Obdélník
+    // kolem ničeho tvrdí, že se něco nenačetlo (etalon.css, PLOCHA
+    // SKUPINY). Schování se píše před návratem z klíče, aby platilo
+    // i při překreslení se stejným klíčem.
+    host.hidden = !faze.length;
     if (host.dataset.trychtyr === klic) return;
     host.dataset.trychtyr = klic;
     if (!faze.length) { host.textContent = ''; return; }

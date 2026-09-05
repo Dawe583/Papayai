@@ -603,6 +603,24 @@
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
 
+        <!-- KOHO DNES OBVOLAT (vlna 18, C6, dráha D3 přes předání D5 a D4).
+             Home jen opisuje počet od vlastníka: D.dnesObvolat() v data.js
+             slučuje po klientech prošlé sliby, nabídky bez odpovědi,
+             další kroky z deníku, úkoly s klientem a studené klienty
+             (docs/41-vlna18.md, C5). Cesta vede na Pending, kde má volič
+             polohu Today se seznamem samotným (C6). Nad zkušebními daty
+             brány je počet 4 (scratchpad/predani-D4.md), v prázdné appce 0
+             a věta říká "Nothing to call today."; řádek zůstává jako
+             ostatní, jen ztlumený, aby rozcestník byl mezi dvěma
+             otevřeními pořád stejný. -->
+        <button class="q-polozka klik" type="button" data-go="sliby">
+          <span class="telo">
+            <span>Calls</span>
+            <span class="druhy" data-p="volatDruhy">Nothing to call today.</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="volat">0</span></span>
+        </button>
+
         <button class="q-polozka klik" type="button" data-go="radar">
           <span class="telo">
             <span>Radar</span>

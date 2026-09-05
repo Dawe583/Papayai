@@ -81,6 +81,30 @@
     padding-left: var(--pad-x);
     padding-right: var(--pad-x);
   }
+  /* V KŮŽI SURFACE NADPIS NEVYLÉZÁ Z PLÁTU (vlna 18, B4, dráha D3).
+     Záporný okraj výš je psaný pro sklo, kde seznam leží na zemi a
+     nadpis má při rolování zakrýt celý pruh displeje. V Surface je
+     seznam plát s rámem a rádiusem 26 (etalon.css, PLOCHA SKUPINY)
+     a nadpis z něj tím okrajem vyčníval. Naměřeno sondou
+     (scratchpad/wf/D3/sonda-skupina-zaklad.log): na 402 plát x 16,
+     šířka 370, nadpis x 1, šířka 400, marginInline mínus 16, přesah
+     15 bodů na každou stranu; na 768 marginInline mínus 24, přesah
+     23; brána pretek.js třída E "terminy skupina q-seznam prejezdovy
+     In force" px15 na 402 i 768. Jediný původce záporného okraje je
+     pravidlo nad tímhle (sonda vypsala všechna pravidla, která na
+     prvek dopadají: etalon .skupina, body.plochy .skupina, tohle).
+     Uvnitř plátu si nadpis bere odsazení řádku, 12 mínus rám plátu
+     (--plat-ram dědí z .q-seznam, etalon 7284), takže text nadpisu
+     stojí na svislici textu řádků: na 402 obojí 28. Šířka nadpisu
+     je pak přesně padding-box plátu a při rolování zakrývá řádky,
+     ne rám. Váha 0,8,3 přebíjí stolní nulu výš (0,7,3), která
+     nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
+     12 jako řádky. Sklo se nehne, selektor nese body.plochy. */
+  body.app.plochy .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+    margin-inline: 0;
+    padding-left: calc(12px - var(--plat-ram, 0px));
+    padding-right: calc(12px - var(--plat-ram, 0px));
+  }
   /* NA DESCE ODCHÁZÍ I VÝPLŇ, PROTOŽE ODEŠEL OKRAJ, KTERÝ VYVAŽOVALA.
      app.css ruší nadpisu na desce záporný okraj (oddíl "DVOJITÝ PŘESAH
      UVNITŘ DESKY", margin-inline: 0), aby nadpis nepřečuhoval přes pravou

@@ -2126,18 +2126,29 @@ body.app.plochy .stats .stat { background-color: transparent; }
    .view > .screen > .stage > X je 0,5,1 a stojí za oddílem výš
    v tomtéž souboru, takže vyhrává pořadím tam, kde je váha stejná.
    ============================================================ */
-@media (min-width: 900px) {
-  /* RYTÁ ČÁRA NAD PLOCHOU JE NA STOLE VZDUCH (nález 11, vysoký). .rule.bleed
-     ve skle dělila dvě průhledné dráhy; v kůži sedí bílá plocha
-     seznamu přímo na ní: sonda Zakázky 1440, rule y 271, seznam top
-     270,6, mezera minus 0,4 bodu; Nastavení rule 444 a harmonika 444.
-     Horní lesk plochy splýval s čárou. Plochy se oddělují samy vrhem,
-     tak čára jde pryč a to, co po ní následuje, dostává 24 bodů (s3)
-     vzduchu. Na telefonu čára zůstává: tam dělí hlavu od těla přes
-     celý displej a plocha pod ní má vzduch z .mt3. */
-  body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
-  body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+/* RYTÁ ČÁRA NAD PLOCHOU JE VZDUCH (nález 11, vysoký). .rule.bleed
+   ve skle dělila dvě průhledné dráhy; v kůži sedí bílá plocha
+   seznamu přímo na ní: sonda Zakázky 1440, rule y 271, seznam top
+   270,6, mezera minus 0,4 bodu; Nastavení rule 444 a harmonika 444.
+   Horní lesk plochy splýval s čárou. Plochy se oddělují samy vrhem,
+   tak čára jde pryč a to, co po ní následuje, dostává 24 bodů (s3)
+   vzduchu.
 
+   DO VLNY 18 JEN NA STOLE, TEĎ I NA TELEFONU (dráha D3). Stálo tu, že
+   na telefonu čára dělí hlavu od těla a plocha pod ní má vzduch
+   z .mt3. Nemá: sonda dluhů (scratchpad/wf/D3/dluhy-zaklad-data.log,
+   Nastavení 402) změřila obě čáry přes desku na y 602,2 a 1 472,
+   výška 1, od bloku nad nimi 24 a k plátu pod nimi mínus 1, tedy
+   harmonika i klávesy cest začínaly PŘESNĚ na čáře. Čára ležela pod
+   horním rámem plátu (K1, 1 bod) a dělala z něj dvojitou hranu.
+   Od K1 má každý plát rám a vrh, takže se dělí sám i na telefonu;
+   dávka 24 zůstává: 24 nad čárou plus 0 pod ní bylo 24, teď je 24
+   z okraje toho, co po čáře následuje. Bez mediálního dotazu, aby
+   jedna věc měla jednu pravdu na obou zařízeních. */
+body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
+body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+
+@media (min-width: 900px) {
   /* OBSAH BOKU STOJÍ NA HRANĚ SLOUPCE (nález 18, střední). Bloky ČELA
      měly tři levé hrany: plochy ČELA na 288, obsah dráhy .deska-bok
      (výplň 16 z etalon.css u řádku 1008) na 304 a seznam Úkonů na 272
@@ -2407,26 +2418,123 @@ body.app.plochy .stats .stat { background-color: transparent; }
    z WCAG 2.5.8 pro cíl, který cílem není. Vrh je stupeň 1, tedy týž,
    jaký nese plát pod ní: kdyby měla hlava jiný stupeň, byly by to dvě
    desky nad sebou, ne jedna. */
+/* HLAVA BERE RÁM A LÍC PLÁTU (vlna 18, K7, dráha D3). Do téhle
+   vlny měla hlava jednu vrstvu výplně (--sk-plocha) a žádný rám,
+   kdežto plát pod ní dostal od K1 rám jako druhou vrstvu výplně
+   (etalon.css, oddíl PLOCHA SKUPINY, zápis v scratchpad/tokeny-d0.md).
+   Naměřeno opravenou sondou desek (scratchpad/wf/D3/sonda-desky-zaklad.log:
+   402 Den, 8 pohledů): desek 74, s rámem 49, hlav 21, hlav s rámem 0.
+   Hlava tedy stála na desce s tloušťkou jako plochý štítek bez ní.
+
+   Zápis je týž jako u plátu: border průhledný o šířce
+   --sk-ram-plat-w, výplň ořezaná na padding-box, rám na border-box.
+   Dvě věci jsou jinak než u plátu, a obě schválně:
+   1. SPODNÍ RÁM JE NULA a plát pod hlavou si nuluje horní rám (níž,
+      TĚLO SKUPINY). Rám tak obíhá SJEDNOCENÝ obrys hlavy a těla, ne
+      každý kus zvlášť; kdyby obíhal oba, byla by mezi nimi dvojitá
+      vlasová linka a oko by četlo dvě desky.
+   2. LÍC JE --sk-lic-plat, ne --sk-plocha. Hlava je deska pod nápisem,
+      tedy táž role, jakou má líc pod nápisem klávesy (--sk-lic,
+      docs/material.md, oddíl 8), jen pro plát: světlejší nahoře, dole
+      #f7f9fc, kde se potkává s bílým vrchem těla. Ten přechod JE
+      předěl: žádná čára, jen hrana lisu.
+   Odsazení 12 se počítá jako u řádků: 12 mínus rám, aby text hlavy
+   zůstal na svislici řádků pod ní (shoda.js měří šířku, ne rám).
+   Tři pravidla (plát, prázdno, osamělý řádek) nesla tentýž zápis
+   třikrát; teď je jednou, sourozence vybírá :is() se třemi :has(). */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+
-  :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
-  :is(.list, .q-seznam, .q-harmonika, .mods):empty)) {
-  padding: var(--s1) 12px;
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  :has(+ .prazdno),
+  :has(+ .q-polozka)) {
+  --plat-ram: var(--sk-ram-plat-w);
+  padding: var(--s1) calc(12px - var(--plat-ram));
+  border: var(--plat-ram) solid transparent;
+  border-bottom: 0;
   border-radius: var(--r-l) var(--r-l) 0 0;
   background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
+  background-image: var(--sk-lic-plat), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
 }
 /* TĚLO SKUPINY. Horní rohy na nule a okraj taky: kdyby zůstal
    .mt1 (8) nebo .mt2 (16), byla by mezi hlavou a tělem štěrbina
    se zemí a ta by z jedné desky udělala dvě. Váha 0,4,1 přebíjí
-   .mt1 az .mt3 (0,1,0) z etalonu bez !important. */
+   .mt1 az .mt3 (0,1,0) z etalonu bez !important.
+   HORNÍ RÁM NA NULE (K7): rám plátu z etalonu (border 1 bod) by pod
+   hlavou kreslil vlasovou linku, kterou hlava schválně nemá; boční
+   rámy obou kusů na sebe navazují a horní rám nese jen hlava. */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
   margin-top: 0;
+  border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+/* ŠEV BEZ LINKY. Vrh --sk-1 nese uvnitř dvě linky po obvodu: světlou
+   nahoře a vlevo (inset 1px 1px 0) a tmavou dole a vpravo (inset
+   -1px -1px 0, etalon.css, ŽEBŘÍK ELEVACE). Hlava i tělo ho nesou
+   každý zvlášť, takže se na švu potkala tmavá spodní linka hlavy se
+   světlou horní linkou těla: sonda předělu (scratchpad/wf/D3/predel-1.log,
+   Nastavení 402, MONEY AND BURN) změřila ve střední svislici poměr
+   jasu poslední řádky hlavy proti první řádce těla 1,171 ve Dni
+   (236 proti 255) a 1,977 v Noci (47 proti 90), o bod dál od švu jen
+   1,017 a 1,048. Dvě linky na jednom švu jsou vylisovaná spára, tedy
+   dvě desky, ne jedna. Token se nemění (elevace.js měří box-shadow
+   proti žebříku), obě linky na švu kryje bod vysoký pseudoprvek
+   v barvě plochy: dole na hlavě spodní čtvrtina líce, nahoře na těle
+   barva plátu. Kryje jen řádku švu, obvodové linky po stranách
+   zůstávají, jak je nese každý plát. Cíl K7: poměr na švu 1,00. */
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  :has(+ .prazdno),
+  :has(+ .q-polozka)) {
+  position: relative;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  :has(+ .prazdno),
+  :has(+ .q-polozka))::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-image: var(--sk-lic-plat);
+  background-size: 100% 400%;
+  background-position: 0 100%;
+  pointer-events: none;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno, .q-polozka),
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
+  position: relative;
+}
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno, .q-polozka)::before,
+body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background-color: var(--sk-plocha-barva);
+  pointer-events: none;
 }
 
 /* PRÁZDNÝ STAV JE PRVNÍ, CO ČLOVĚK UVIDÍ, TAK MUSÍ BÝT DESKA.
@@ -2460,19 +2568,16 @@ body.plochy .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods,
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
-/* Prázdno v roli těla skupiny se s hlavou slepí stejně jako plát. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+ .prazdno) {
-  padding: var(--s1) 12px;
-  border-radius: var(--r-l) var(--r-l) 0 0;
-  background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
-  box-shadow: var(--sk-1) !important;
-}
+/* Prázdno v roli těla skupiny se s hlavou slepí stejně jako plát:
+   hlavu mu dává pravidlo HLAVA SKUPINY výš (třetí :has), tady je jen
+   tělo. Horní rám nula z téhož důvodu jako u plátu (K7): prázdno na
+   zemi nese rám z etalonu (oddíl PRÁZDNO NA ZEMI) a pod hlavou by
+   kreslil linku navíc. */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta, .drawer, .stats) *) {
   margin-top: 0;
+  border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
@@ -2542,6 +2647,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
   margin-top: 0;
+  border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
@@ -2558,26 +2664,143 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    ne klávesa. */
 body.plochy .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout,
   .q-karta, .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
+  /* Rám plátu (K7): týž zápis jako plát v etalonu, aby osamělý řádek
+     nebyl jediná deska appky bez tloušťky. Odsazení řádku si etalon
+     počítá z --plat-ram sám (12 mínus rám), takže text zůstává na 12. */
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
   border-radius: var(--r-l);
   background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
 }
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):has(+ .q-polozka) {
-  padding: var(--s1) 12px;
-  border-radius: var(--r-l) var(--r-l) 0 0;
-  background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
-  box-shadow: var(--sk-1) !important;
-}
+/* Hlavu nad osamělým řádkem dává pravidlo HLAVA SKUPINY (třetí :has). */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta,
   .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
   margin-top: 0;
+  border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+
+/* HLAVNÍ ČÍSLO STOJÍ NA DESCE (vlna 18, K7, dráha D3).
+
+   NÁLEZ, ZMĚŘENÝ. Sonda holé plochy (kopie preview/_desky.js
+   s příznakem .hero, scratchpad/wf/D3/desky-hero-zaklad.log, 402 Den):
+   text hlavního čísla ležel přímo na zemi na šesti obrazovkách,
+   Sliby 4 426 bodů, Zakázky 15 984, Termíny 2 886, Nabídky 31 366,
+   Radar 17 612, GitHub 16 058; plán vlny počítal Sliby a Zakázky
+   (docs/41-vlna18.md, oddíl 4, D3). Popisek nad číslem (.pair > .lbl)
+   byl rytý titulek bez desky, protože po něm nenásleduje plát, ale
+   číslo.
+
+   KTERÝ PRVEK JE DESKA, A PROČ NE .hero SÁM. Hlavní číslo se při
+   rolování svinuje transformací (pohyb.css, .stage .hero, scale na
+   0,8 z --svin), a transformace by zmenšila i desku pod ním: deska
+   by ujela od hlavy o pětinu šířky. Deskou je proto OBAL čísla:
+   .pair, když nad číslem stojí popisek (Zakázky .pair > .lbl + .hero,
+   Sliby a Nabídky .pair > .lbl + .hstack > .hero), a řádka čísla
+   s jednotkou, která je sama hlavou desky (Termíny .hstack.deska-hlava
+   > .hero). Číslo se uvnitř desky svinuje dál a deska stojí.
+
+   RADAR A GITHUB SE VĚDOMĚ NEBEROU. Řádka s číslem tam není v hlavě
+   desky (Radar .hero-info > div > .pair > .hstack bez popisku, GitHub
+   .hstack.mt2 v čele týmu); obecné .hstack:has(> .hero) by bralo i
+   řádky, které hlavou obrazovky nejsou.
+
+   DESKU KRESLÍ PSEUDOPRVEK OBALU, NE OBAL SÁM, a to kvůli reelu
+   odometru. První zápis dal výplň, rám a vrh přímo obalu a brána
+   pretek.js hned hlásila třídu B "inkoust ven z desky": na Radaru
+   "hstack 6, px47,5" (scratchpad/wf/D3/pretek-1.log) a po vyloučení
+   Radaru na Nabídkách "pair mt3 1" a "4", px35,5 na 402, 768 i 1440
+   (scratchpad/wf/D3/pretek-4.log). Není to inkoust: sloupec reelu
+   (.odo .d .col, 12 číslic po výšce písma) je oříznutý oknem 1em
+   a em-box sousední číslice zasahuje do okna o zlomek bodu podle
+   subpixelové polohy (Radar hlava y 118,1, scratchpad/wf/D3/
+   sonda-radar-1.log), takže brána vidí "viditelný" text, který
+   přesahuje desku o celou číslici. Pro třídu A brána reel vyjímá
+   selektorem, pro B ne (předání DB), a rohatka brány smí jen klesat.
+   Brána hledá desku jako PŘEDKA s pozadím; pseudoprvek předkem není,
+   takže číslo v reelu žádnou desku "nepřetéká" a deska pod ním
+   přesto stojí, se stejným rámem, lícem a vrhem jako plát. isolation
+   drží pseudoprvek se z-index mínus 1 pod obsahem obalu, ne pod
+   celou plochou. Cena: sondy, které desku hledají jen mezi prvky
+   (preview/_desky.js), tuhle desku nevidí; kopie ve scratchpadu
+   (desky-d3.js) čte i ::before.
+
+   POPISEK NAD ČÍSLEM JE HLAVA TÉ DESKY: týž líc --sk-lic-plat a týž
+   odstup s1 jako hlava skupiny výš, jen bez vlastního rámu, protože
+   rám nese deska. Popisek stojí o rám dovnitř (okraj --sk-ram-plat-w),
+   aby nezakryl horní linku rámu, a jeho rohy jsou --r-l mínus rám,
+   soustředně v rámu (docs/material.md, oddíl 7).
+
+   Číslo uvnitř obalu nemá spodní okraj 16 z etalonu (.hero
+   margin-bottom): ten vzduch dělal s3 dalšího bloku dávku 40 pod
+   číslem NA ZEMI; na desce dělá spodní vzduch výplň 12 a mezi deskou
+   a dalším blokem zůstává s3 = 24 z jeho vlastní třídy. Hostitel
+   kresby uvnitř (prstenec na Slibech, .graf-host) si plát ruší:
+   plocha v ploše (etalon.css, "PLOCHA V PLOŠE SE RUŠÍ"), studna
+   kolem svg zůstává. Uvnitř plátu, karty, boku kresby nebo chrome
+   se nic nepřidává, výčet je týž jako u hlavy skupiny plus .sk-plat,
+   .graf-host, .hp-cesta a .q-kolotoc, které tam chybí jen proto, že
+   pod nimi nikdy nestojí nadpis skupiny. Selektory nesmí vnořovat
+   :has() do :has() (Chromium takový selektor zahodí celý, ověřeno
+   CSS.supports, scratchpad/wf/D3), proto jsou obě podoby .pair
+   vypsané zvlášť. Sklo se nehne: každý selektor nese body.plochy. */
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
+  position: relative;
+  isolation: isolate;
+}
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  border-radius: var(--r-l);
+  background-color: var(--plocha-1);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--sk-1) !important;
+  pointer-events: none;
+}
+body.plochy .hstack.deska-hlava:has(> .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
+  padding: 12px;
+}
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
+  padding: 0 0 12px;
+}
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) > .lbl {
+  margin: var(--sk-ram-plat-w) var(--sk-ram-plat-w) 0;
+  padding: var(--s1) calc(12px - var(--sk-ram-plat-w));
+  border-radius: calc(var(--r-l) - var(--sk-ram-plat-w)) calc(var(--r-l) - var(--sk-ram-plat-w)) 0 0;
+  background-image: var(--sk-lic-plat);
+}
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) > .lbl + :is(.hero, .hstack) {
+  padding: 0 12px;
+}
+body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) .hero {
+  margin-bottom: 0;
+}
+body.plochy .pair:has(> .lbl + .hstack > .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+  .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) .graf-host:not(.kresba-roluje) {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none !important;
+  padding: 0;
 }
 
 /* ============================================================
