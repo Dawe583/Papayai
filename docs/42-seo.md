@@ -297,6 +297,9 @@ Další brány dráhy: `python3 preview/fikce.py seo/ docs/42-seo.md` 0,
 .github/workflows/seo.yml` jedno právo zápisu v zapis a žádné `secrets`
 v sber, hodnoceni a zapis.
 
+Naměřený stav po vlně 18 i s cestami k logům, včetně čísla
+`lovec/nasucho.js` po dráze D7: `docs/41-vlna18.md`, oddíl 12.
+
 ## Co se přebírá z claude-seo a co ne
 
 | zdroj | přebírá se | nepřebírá se |

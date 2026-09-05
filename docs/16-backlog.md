@@ -664,6 +664,15 @@ ať nejdřív předloží Davidovi tenhle rozpor, protože sloučit 33 obrazovek
 na 15 je jiná práce než sloučit 30 na 11, a rozhodnutí, které obrazovky
 z vln 5 az 8 mají zaniknout, není agentovo.
 
+Přeměřeno 5. září 2026, vlna 18: `python3 preview/build.py` hlásí
+**40 obrazovek** a 3 vysunuté plochy (řádek `obrazovek: 40, vysunutých
+ploch: 3` v každém sestavení, například `scratchpad/wf/faze-2-build.log`)
+a `preview/screens/` má **43 fragmentů** (galerie, `check.js` hlásí
+`obrazovek: 43`, `scratchpad/DBfin/check-2.log`; `docs/41-vlna18.md`,
+oddíl 1.1). Proti 33 z 26. srpna je to o sedm obrazovek víc, tedy
+vzdálenost k Davidovu "nejvýš 15" dál rostla; mapa v položce 12 platí
+dál jen jako záměr a rozhodnutí, co má zaniknout, je Davidovo.
+
 **5. Design a mobil. POŘADÍ BYLO PŘEBITO SKUTEČNOSTÍ.** Tady stálo
 "až po sloučení, designovat obrazovku, která má zaniknout, je práce na
 vyhození". Ve vlnách 4 az 8 se designovalo bez slučování, protože si to
@@ -810,7 +819,10 @@ otevřená vlna, má přednost její vlastní zadání: dnes je to
 ## Pravidla, která platí u všeho
 
 Žádné pomlčky, ani em dash ani en dash, nikde. Prázdná appka je hlavní
-stav. Vše rovnou na `main`.
+stav. Vše rovnou na větev `version2`: commit jen tam, push nikam jinam,
+autor commitů Dawe583 (brief vlny 18 a `docs/41-vlna18.md`, oddíl 4;
+CLAUDE.md, Autorství commitů). Do 5. září 2026 tady stálo "Vše rovnou
+na `main`"; od vlny 18 to neplatí.
 
 **Povinné brány**, všechny do nuly:
 
@@ -827,6 +839,11 @@ stav. Vše rovnou na `main`.
 | `node preview/mezery.js` | devátá brána, přidaná 26. srpna: svislé díry, vodorovné využití a přetečení proti zapsanému snímku |
 | `node preview/kompozice.js` | desátá brána, přidaná ve vlně 9: deset pravidel kompozice ze zadání `docs/29-appstore.md`, oddíl 7.2, proti zapsané rohatce |
 | `python3 ios/Papayai/store.py` | jedenáctá brána, přidaná ve vlně 9: blokátory odeslání do App Store, tedy ikona bez alfy, platformy a rodina zařízení, `PrivacyInfo.xcprivacy`, verze z proměnných, odkaz na zásady soukromí a nula tajemství v repozitáři |
+| `node preview/pretek.js` | dvanáctá brána, přidaná ve vlně 18: přetékání v šesti třídách A až F (A text částečně oříznutý rámem nerolujícího předka, B inkoust kresby ven z desky, tedy z viewBoxu, C inkoust v oblouku rohu, D mimo okno, E deska přes desku jen na stole, F nesoustředný pár rádiusů) na třech šířkách 402, 768 a 1440, 30 pohledů ve dvou stavech (výchozí a rozbaleno) a čtyři kombinace kůže (Surface Den a Noc, sklo Den a Noc); B, C a E pod Surface mají laťku nula, ostatní drží rohatka `preview/pretek-rohatka.json`, kterou přepisuje jen `PRETEK_ZNOVU=1` jednou na konci vlny; `PRETEK_KUZE=plochy` měří v dráze jen Surface Den (145 s místo 557 s, `scratchpad/wf/D3/pretek-6.log:27` a `scratchpad/h-pretek.log:213`) |
+| `node seo/nasucho.js` | třináctá brána, přidaná ve vlně 18: celý řetěz SEO nasucho bez sítě (`fetch` podstrčený funkcí, která vrací skutečné `Response`), 106 ověření (`scratchpad/D6a/nasucho.log`), kód 0; `zapis.js` nikdy nezapíše, co neprošlo ověřením |
+
+Naměřený stav bran po vlně 18, s cestami k logům a s tím, co zůstalo
+nezměřeno, drží `docs/41-vlna18.md`, oddíl 12.
 
 **Naměřený stav všech devíti z 26. srpna** (jedno sestavení, devět běhů
 nad ním) leží v `docs/28-main-dodelani.md`, oddíl 6.1, i s kódy a čísly.

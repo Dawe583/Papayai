@@ -43,6 +43,59 @@ Playwright leží v `/opt/node22/lib/node_modules/playwright`, ne
 v `node_modules`. Vlastní měřicí skript musí ležet v `preview/`, jinak
 mu nesedí relativní `require`. Po doměření ho smaž.
 
+## Sonda komentářů
+
+Komentáře v tomhle repozitáři jsou česky a každý nese proč a číslo
+z měření nebo logu, ne jen co (CLAUDE.md, brief vlny 18). Sonda má dva
+kroky a oba dávají počet na soubor.
+
+1. **Bez diakritiky.** Řádek s `//` nebo `/*`, ve kterém není jediný
+   znak s diakritikou, v souboru, který jinak češtinu nese, je nález
+   (angličtina, holé TODO, komentář vykopírovaný z cizí předlohy).
+   Řádky s adresou (`http://`, `https://`) se vynechávají, sestavené
+   a minifikované soubory taky. Grep do scratchpadu, výstup počet na
+   soubor, seřazený od největšího:
+
+   ```
+   S=<scratchpad session>
+   for f in $(grep -l '[ěščřžýáíéúůťďňóĚŠČŘŽÝÁÍÉÚŮŤĎŇÓ]' \
+       $(git ls-files '*.js' '*.py' '*.css' '*.html' '*.yml' \
+         | grep -v 'index.html$' | grep -v '\.min\.js$')); do
+     n=$(grep -E '(//|/\*)' "$f" | grep -v 'https\?://' \
+         | grep -vc '[ěščřžýáíéúůťďňóĚŠČŘŽÝÁÍÉÚŮŤĎŇÓ]')
+     [ "$n" -gt 0 ] && printf '%s\t%s\n' "$n" "$f"
+   done | sort -rn > "$S/sonda-komentaru.txt"
+   ```
+
+   Je to síto, ne rozsudek: chytá i `//` uvnitř řetězce a jednoslovné
+   komentáře typu `// 1`. Každý řádek z výstupu projde Pre-Report Gate
+   níž, hlavně bodem 3, dřív než se stane nálezem.
+2. **Bez proč a bez čísla.** Grep to neumí. U souborů, které vlna
+   přinesla nebo přepsala, přečti komentáře a spočítej ty, které nesou
+   jen co (bez důvodu a bez čísla z logu, snímku nebo sondy). Výstup
+   je počet na soubor a řádky; komentář, který odkazuje na log, ať ho
+   jmenuje cestou, ne slovem "měření".
+
+## Pre-Report Gate
+
+Než nález zapíšeš do hlášení, projde pěti otázkami. Co jimi neprojde,
+není nález, je to dojem.
+
+1. **Přesný řádek.** `soubor:řádek`, ne "někde v modulu". Když je
+   řádků víc, vypiš každý.
+2. **Konkrétní selhání.** Co přesně se stane a komu: které číslo
+   nesedí, která brána vrátí 1, který stav obrazovky je špatně, nad
+   jakými daty. "Mohlo by" není selhání.
+3. **Přečtený kontext.** Zásah grepu není nález, dokud jsi nepřečetl
+   funkci, ve které řádek stojí, a místo, odkud se volá. Hodně
+   zásahů je výjimka, kterou kód o tři řádky níž ošetřuje.
+4. **Obhajitelná závažnost.** Rozliš, co blokuje bránu, co rozbíjí
+   obrazovku a co je kosmetika. Závažnost má důvod na jednu větu
+   a číslo, když existuje.
+5. **Nula nálezů je platná odpověď.** Revize, která nic nenašla a má
+   to doložené (čím se hledalo, kde a s jakým výsledkem), je hotová
+   revize. Nevymýšlej nález, aby hlášení nebylo prázdné.
+
 ## Hlášení
 
 Tabulka, položka po položce, přesně v pořadí, v jakém je má plán:

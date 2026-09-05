@@ -11,9 +11,11 @@ git config user.email "62934141+Dawe583@users.noreply.github.com"
 ```
 
 Platí to i pro GitHub Actions v tomhle repozitáři (tym.yml a lovec.yml
-už to mají napevno). Nikdy nepoužívej adresy tvaru
-`neco@users.noreply.github.com` s vymyšleným jménem: takové adresy
-patří skutečným uživatelům GitHubu a commit se připíše cizímu člověku.
+už to mají napevno). Nikdy nepoužívej adresu s doménou
+`users.noreply.github.com` a vymyšleným jménem před zavináčem: takové
+adresy patří skutečným uživatelům GitHubu a commit se připíše cizímu
+člověku. Hlídač v `preview/build.py` zná jen Davidovu adresu a každou
+jinou s touhle doménou hlásí.
 
 ## Vymyšlená data. Absolutní zákaz.
 
@@ -59,6 +61,15 @@ faktury.
 ## Ostatní pravidla
 
 Pravidla práce, povinné brány a pořadí úkolů drží `docs/16-backlog.md`.
+
+Tělo `sw.js` je zdroj psaný rukou: `preview/build.py` v něm mění jen
+řádek `KES` (razítko keše), takže cesta, kterou má appka číst zvenku
+a která v seznamu `ZVENKU` chybí, je vada zdroje, ne sestavení (vlna
+18, `/seo.json`; `docs/41-vlna18.md`, oddíl 12).
+
+Delegační smlouva: poslední zpráva dráhy je její výstup a čte se ona,
+ne průběh; tah se neukončuje, dokud běží potomci; práce se dělí do
+drah jen tehdy, když se nevejde do jednoho agenta.
 
 ## Znalostní graf (graphify)
 

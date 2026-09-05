@@ -1054,7 +1054,9 @@ a `preview/mezery.js`. Rozpor byl v repozitáři vidět, protože
 `16-backlog.md` (řádek 21 a tabulka na 805) i `28-main-dodelani.md`
 (oddíl 6) devítku psaly a doktrína u toho stála se sedmičkou.
 Doplněno po měření, ne po čtení: obě chybějící brány byly 26. srpna
-puštěné a čísla z toho běhu jsou v posledním sloupci níž.
+puštěné a čísla z toho běhu jsou v posledním sloupci níž. Vlna 18
+(5. září 2026) přidala dvě další, `preview/pretek.js` a `seo/nasucho.js`;
+jejich řádky stojí na konci tabulky s během z toho dne, ne z 26. srpna.
 
 | Brána | Kde měří | Laťka | Naměřeno 26. srpna |
 | --- | --- | --- | --- |
@@ -1067,6 +1069,8 @@ puštěné a čísla z toho běhu jsou v posledním sloupci níž.
 | `tym/nasucho.js` | celý řetěz Týmu nasucho, bez sítě | nula selhání | kód 0; 190 kontrol |
 | `ios/Papayai/nasucho.py` | obal pro macOS: projekt, schéma, ikona, `Info.plist` a to, na co appka obal žádá | nula selhání; že projekt zkompiluje, netvrdí, Xcode na stroji není | kód 0; 31 kontrol |
 | `preview/mezery.js` | sestavená appka na 402, 1440 a 1920, oba skiny: svislé díry, vodorovné využití a přetečení proti zapsanému snímku | žádné číslo horší než ve snímku | **kód 1**; 4 čísla horší (Accounts 402 a 1920, Replies 1920, Automation 1440), 242 s |
+| `preview/pretek.js` | sestavená appka na 402, 768 a 1440, 30 pohledů ve dvou stavech (výchozí a rozbaleno), čtyři kombinace kůže (Surface Den a Noc, sklo Den a Noc); šest tříd A až F, viz `16-backlog.md`, tabulka bran | třídy B, C a E pod Surface nula; A, D a F proti rohatce `preview/pretek-rohatka.json`, která smí jen klesat a přepisuje se jen `PRETEK_ZNOVU=1` | 5. září 2026 (vlna 18), plný běh před fází 2: **kód 1**; 1062 nálezů, potíží 10, 557 s (`scratchpad/h-pretek.log:213`), Surface Den A 0, B 5, C 4, D 0, E 2, F 46 (`:5 až 10`); po fázi 2 s `PRETEK_KUZE=plochy`: kód 0, 36 nálezů, potíží 0, A až E 0, F 8, 139 s (`scratchpad/wf/D6b/pretek3.log:27`) |
+| `seo/nasucho.js` | celý řetěz SEO nasucho, bez sítě: `fetch` podstrčený funkcí, která vrací skutečné `Response` | nula selhání | 5. září 2026 (vlna 18): kód 0; 106 ověření (`scratchpad/D6a/nasucho.log`) |
 
 `lovec/nasucho.js`, `tym/nasucho.js` a `ios/Papayai/nasucho.py`
 s designem nesouvisí a přesto tady stojí: běží nad týmiž soubory,
