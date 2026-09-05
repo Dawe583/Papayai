@@ -189,6 +189,46 @@ není ovládací prvek. Stojí jen na rolích, které leží na plastu.
 **Kontrastu se to nedotýká.** Stín leží pod písmenem, ne v něm, takže
 poměr, který měří `preview/check.js`, zůstává na bod stejný.
 
+### 5.1 Rytina popisku statistiky. Rozhodnutí vlny 18 (K6)
+
+Do 4. září 2026 stála v `preview/etalon.css` dvě pravidla o téže roli
+s opačným `!important`: škrt z 1. září
+(`body.plochy .stats .stat .lbl { text-shadow: none !important }`,
+váha 0,4,1) a rytina z 3. září v oddílu RYTÉ PÍSMO NA PLASTU (váha
+0,2,1). Vyhrával škrt, takže deset popisků statistiky (Sliby 3,
+Termíny 4, Nastavení 3) stálo bez rytiny a všechny ostatní popisky
+ji měly. **Škrt odešel, platí RYTÉ PÍSMO**: novější rozhodnutí je to
+Davidovo z 3. září ("daleko více 3d") a dvě pravidla o jedné roli
+nesmí říkat opak. Naměřeno po opravě: 183 popisků na 8 pohledech,
+183 s rytinou, 0 bez (sonda ve scratchpadu, kopie počítání
+`kuze2/sonda.js`).
+
+**Laťka platí pro horší ze dvou poměrů, s rytinou a bez ní.**
+`preview/check.js` při měření text-shadow maže (`check.js:1537`),
+takže rytinu nikdy nevidí; proto se změřilo zvlášť, týmž postupem
+(tuš složená na nejtmavší a nejsvětlejší pixel políčka, platí horší),
+jen se stínem ponechaným. Telefon 402, Surface, 4. září:
+
+| Popisek | Den s rytinou | Den bez | Noc s rytinou | Noc bez |
+| --- | --- | --- | --- | --- |
+| Sliby, Overdue | 7,19 | 7,21 | 5,05 | 5,05 |
+| Sliby, Due today | 7,17 | 7,17 | 5,16 | 5,16 |
+| Sliby, This week | 7,11 | 7,11 | 5,34 | 5,34 |
+| Termíny, Past due | 7,21 | 7,21 | 5,05 | 5,05 |
+| Termíny, This week | 7,14 | 7,14 | 5,22 | 5,22 |
+| Termíny, Promised | 5,90 | 5,90 | 4,87 | 4,78 |
+| Termíny, Far off | 5,64 | 5,64 | 5,33 | 5,33 |
+| Nastavení, Jobs | 7,07 | 7,09 | 5,22 | 5,11 |
+| Nastavení, Payments | 7,09 | 7,09 | 5,11 | 5,11 |
+| Nastavení, Clients | 7,09 | 7,09 | 5,11 | 5,11 |
+
+Nejhorší číslo je Termíny "Promised" v Noci, 4,78:1 bez rytiny, nad
+laťkou 4,5:1. Rytina poměr nikde nesráží o víc než 0,02 a v Noci ho
+o setiny zvedá, protože tmavý vrh pod světlou tuší ztmaví nejsvětlejší
+pixel políčka. Obava z 1. září (obtah 0,5 černé dělá dvojitou kresbu)
+se týkala rytiny `0 1px` s krytím 0,5; dnešní je `1px 1px` s krytím
+0,55 v Noci a 0,85 bílé ve Dni, a na kontrast nesahá.
+
 ---
 
 ## 6. Kde jsou zdroje
@@ -200,3 +240,163 @@ poměr, který měří `preview/check.js`, zůstává na bod stejný.
   přečíst neumí. Drží je u sebe jenom nález brány, když se rozejdou.
 - Pohyb kůže: `preview/pohyb.css`, oddíl PROPADNUTÍ KLÁVESY DO PLÁTU.
 - Vzorník: `preview/knihovna.css` a `preview/knihovna.html`.
+- Tokeny rámu a líce (`--sk-ram`, `--sk-ram-v`, `--sk-ram-w`,
+  `--sk-ram-plat`, `--sk-ram-plat-w`, `--sk-lic`, `--sk-lic-plat`) a
+  soustřednosti (`--r-vnitrni`, `--r-vnitrni-m`): `preview/etalon.css`,
+  blok tokenů kůže Den a Noc, oddíl RÁM A LÍC; seznam s řádky pro
+  vlnu 18 v `scratchpad/tokeny-d0.md`.
+
+---
+
+## 7. Rohy a obsah
+
+Vlna 18, 4. září 2026. Navazuje na oddíl 4: rádius sám o sobě nestačí,
+protože oblouk ukusuje z rohu a obsah, který sedí u hrany, se do něj
+dostane. Měří to `preview/pretek.js`, třída C (zaoblený roh ukusuje
+inkoust) a třída F (nesoustředný pár).
+
+### 7.1 Odsazení obsahu od hrany je funkce rádiusu
+
+Kruhový oblouk o poloměru r se od rohu čtverce vzdálí nejvíc na
+úhlopříčce, a to o r krát (1 mínus 1 lomeno odmocninou ze 2), tedy
+**0,293 r**. To je hloubka, do které oblouk zasahuje, když obsah stojí
+v rohu bez odsazení.
+
+| Rádius | Hloubka oblouku | Odsazení na mřížce | Kde |
+| --- | --- | --- | --- |
+| 12 (`--r-s`) | 3,5 | 4 | drobný kus, čip, segment |
+| 18 (`--r-m`) | 5,3 | 8 | studna, klávesa |
+| 26 (`--r-l`) | 7,6 | 8 | plát, seznam, karta |
+
+Odsazení platí pro obě osy: když má obsah vodorovně 12 (DVANÁCT, NE
+ŠESTNÁCT, `etalon.css`), potřebuje druhá osa při r 26 nejméně 4,1, tedy
+8 na mřížce. **První a poslední řádek plátu bere svisle 12**, ne 8:
+řádek `.list.tight` nese 8 a text u pravé hrany (procento, hodnota)
+ležel pod obloukem; brána měřila Termíny procento s rezervou mínus 2,6
+bodu a Kalendář hodnotu mínus 2,2 (základ 4. září, `pretek-base.txt`).
+Pravidlo K5 v `etalon.css` (oddíl PRVNÍ A POSLEDNÍ ŘÁDEK ZAOBLENÉHO
+SEZNAMU) dává prvnímu řádku nahoře 12 a poslednímu dole 12; po zápisu
+jsou oba nálezy pryč. Statistika o čtyřech políčkách na Termínech bere
+svisle 8 z téhož důvodu (rezerva mínus 2,7 na 402, 768 i 1440).
+
+### 7.2 Studna kresby
+
+Kresba (`svg.kresba`) je studna a číslo v ní je obsah studny: **žádný
+em-box čísla nevyjde z border boxu studny.** Okap nahoře a dole 12; v
+rozích studny s r 18 je vodorovné odsazení prvního a posledního
+segmentu 6. Kdo potřebuje číslo mimo studnu (osa, popisek nad
+sloupcem), nekreslí je do svg, ale sází je vedle jako text plátu.
+Opravu kreseb drží dráha kreseb (`grafy.css`, `kresba.js`,
+`kresby.js`), tady stojí jen pravidlo.
+
+### 7.3 Soustřednost
+
+**Vnitřní rádius = vnější mínus odsazení.** Studna v plátu s r 26 a
+výplní 12 má 14, ne 18 (`--r-m`) ani 12 (`--r-s`). Tokeny pod
+`body.plochy` v `etalon.css`:
+
+| Token | Hodnota | Kde |
+| --- | --- | --- |
+| `--r-vnitrni` | `calc(var(--r-l) - 12px)`, tedy 14 | kus v plátu s odsazením 12: list, políčko statistiky, studna vstupu, kresba, seznam v harmonice |
+| `--r-vnitrni-m` | `calc(var(--r-m) - 4px)`, tedy 14 | segment a záložka v drážce s odsazením 4 |
+
+Pilulky (r 9999) se vyjímají, kruh v kruhu je soustředný sám. Sonda
+vlny 17 napočítala 124 nesoustředných párů ze 182; brána `pretek.js`
+z toho drží třídu F jako rohatku, která smí jen klesat. Ve vlně 18
+odešly čtyři klíče "stat r26 pad11 > r26" (políčko statistiky mělo
+rádius plátu), ostatní patří knihovně, kokonutu a kresbám.
+
+### 7.4 Politika výpustky
+
+Tři tečky smí jen na **jméno nebo identifikátor** v řádku s pevnou
+výškou. **Hodnota, číslo, částka, datum a věta se nikdy nezkracují**
+(dembrandt modular-scale-typography, řádky 245 až 251: "nezkracovat
+vysvětlení, jméno přežije oříznutí"). `line-clamp` jen na náhledu,
+který má celé znění jinde (detail, dialog). Text, který se nevejde,
+je nález třídy A v `pretek.js`, ne důvod pro výpustku.
+
+### 7.5 Laťka kontrastu
+
+4,5:1 do 24 bodů, 3:1 nad 24 bodů a pro hrany ovládacích prvků, obojí
+na vykreslených pixelech, ne na tokenech (`preview/check.js`). U rytého
+písma platí laťka pro horší ze dvou naměřených poměrů, s rytinou a bez
+ní, Den i Noc (tabulka v oddílu 5.1). Písmo nikdy pod 12 bodů.
+
+---
+
+## 8. Rám a líc
+
+Vlna 18, 4. září 2026, K1. Hranová sonda (scratchpad, postavená z
+`preview/_desky.js`) měřila po vlně 17 desky appky s jedinou vrstvou
+výplně: plát se od země lišil jen vrhem a bílým skosem, tloušťku neměl.
+
+**Rám je výplň, ne stín.** Kreslí se jako druhá vrstva
+`background-image` pod průhledným borderem:
+
+```
+border: var(--sk-ram-plat-w) solid transparent;
+background-image: var(--sk-plocha), var(--sk-ram-plat);
+background-origin: border-box;
+background-clip: padding-box, border-box;
+```
+
+Výplň se ořízne na padding-box, rám na border-box, takže z průhledného
+proužku kouká rám a nic jiného. Do receptu stínu nepřibývá nic a
+`elevace.js` zůstává na nule mimo žebřík, strop 2.
+
+**Rám má dva směry, jako vrh.** Rám předmětu, který leží nad zemí, je
+nahoře světlý a dole tmavý (světlo 145 stupňů); rám dráhy, která je
+zapuštěná, je obrácený. Je to týž pár jako `--sk-2` proti `--sk-v`,
+jen kreslený výplní.
+
+| Token | Den | Noc | Kde |
+| --- | --- | --- | --- |
+| `--sk-ram` | břidlice 0,10 nahoře do 0,45 dole | bílá 0,16 do čerň 0,62 | rám ovladače (klávesa, tlačítko) |
+| `--sk-ram-v` | břidlice 0,38 nahoře do bílá 0,85 dole | čerň 0,75 do bílá 0,10 | rám dráhy a studny (vstup, přepínač) |
+| `--sk-ram-w` | 2px | 2px | tloušťka rámu ovladače a studny |
+| `--sk-ram-plat` | břidlice 0,06 nahoře do 0,22 dole | bílá 0,10 do čerň 0,55 | rám plátu (seznam, statistika, .sk-plat, prázdno na zemi) |
+| `--sk-ram-plat-w` | 1px | 1px | tloušťka rámu plátu |
+| `--sk-lic` | `to top, #f2f5f9, #ffffff` | `to top, #2e333b, #454b56` | líc ovladače, deska pod nápisem |
+| `--sk-lic-plat` | `to top, #f7f9fc, #ffffff` | `to top, #2f343b, #3a3f48` | líc plátu |
+
+**Rám plátu je slabší a tenčí než rám ovladače**: plát je deska, ne
+klávesa. Tloušťka 1 bod, protože `* { box-sizing: border-box }` rám
+odečítá z obsahu a 2 body by na seznamu širokém 370 bodů sežraly 4
+body obsahu a hnuly kresbami na 100 procent šířky. Obsah proto bere
+`padding: calc(12px - var(--plat-ram))`, kde `--plat-ram` je lokální
+kopie `--sk-ram-plat-w`, kterou plát v plátu a prázdný seznam nulují
+(plocha v ploše se ruší, rám s ní). Naměřeno: `shoda.js` 0 nových
+rozdílů v kresbě dat proti základu (334 před i po).
+
+**Naměřeno hranovou sondou** (8 pohledů, 402 a 1440, Den i Noc, 66
+desek na zemi na skin, 4. září, před K1 a po K1):
+
+| Sonda | Den před | Den po | Noc před | Noc po |
+| --- | --- | --- | --- | --- |
+| pásmo (nejvyšší poměr z bodů 0, 1, 2 a 4 uvnitř proti bodu 5 vně; táž sonda, ze které vzešel cíl 1,40) | 1,397, pod 1,25: 5 | 1,403, pod 1,25: 3 | 1,897, pod 1,25: 0 | 1,898, pod 1,25: 0 |
+| doslovně (první celý bod uvnitř proti prvnímu celému bodu vně) | 1,187 | 1,176 | 1,578 | 1,521 |
+
+Doslovná sonda tloušťku neumí ocenit a po K1 klesá: první bod vně
+plátu je ve Dni bílý odraz `--sk-1` a dole jeho kontaktní stín, takže
+tmavá spodní linka rámu (0,22 nad bílou dá zhruba #c4c8ce) leží vedle
+stínu skoro téže tmavosti. Oko vidí rám a stín jako jednu tlustou
+hranu, sonda dvou sousedních bodů vidí dva podobné body. Kdo chce
+tloušťku měřit, měří pásmo, ne dva body; cíl vlny (medián nad 1,40)
+je v pásmové sondě splněn ve Dni 1,403 a v Noci 1,898, tři desky
+Dne pod 1,25 jsou seznamy na stole s rolovaným obsahem přes hranu
+(Přehled, Nastavení, Zakázky 1440), ne chybějící rám.
+
+**Kdo rám bere.** Etalon: `.sk-plat`, `.stats` (jen jako plát, ne
+jako list v desce), `.list`, `.q-seznam`, `.q-harmonika`, `.mods`,
+`.prazdno` na zemi. Knihovna (`.q-karta`, `.q-papir`, `.q-vizitka`,
+`.q-alert`), kokonut (dlaždice) a kostra (`app.css`, hlava skupiny)
+berou tokeny odsud ve fázi 2 (K7, K8).
+
+---
+
+## 9. Textura
+
+Odloženo do odpovědi Davida (docs/41, otázka o zrnu plátu: `--sk-zrno`
+má dnes tři definice a čtyři použití a `check.js` měří nejtmavší pixel
+podkladu, takže šum přidaný před opravou měření by míchal dvě příčiny
+v jedné bráně).

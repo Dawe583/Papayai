@@ -6041,6 +6041,48 @@ body.plochy {
      1,13:1 místo 1,11:1. */
   --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #eef1f6 100%);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e4e8ef 100%);
+  /* RÁM A LÍC. Vlna 18 (4. září), K1. Do té doby ležely --sk-ram,
+     --sk-ram-v, --sk-ram-w a --sk-lic "dočasně" v knihovna.css (řádky
+     4804 až 4839) s komentářem, že patří sem; teď je definuje etalon
+     a knihovna se jen srovnává. RÁM JE VÝPLŇ, NE STÍN: kreslí se jako
+     druhá vrstva background-image pod border-box s průhledným
+     borderem (background-clip: padding-box, border-box), takže do
+     receptu stínu nic nepřibývá a brána elevace.js zůstává na nule.
+
+     PROČ DVA SMĚRY RÁMU. Rám předmětu, který LEŽÍ NAD zemí, je nahoře
+     světlý a dole tmavý, protože světlo jde pod 145 stupni; rám
+     dráhy, která je ZAPUŠTĚNÁ, je obrácený, nahoře tmavý a dole
+     světlý, tedy přesně to, co dělá inset stín uvnitř. Je to týž pár
+     jako --sk-2 proti --sk-v, jen kreslený výplní.
+
+     ČÍSLA RÁMU OVLADAČE VE DNI. Spodek rgba(17, 24, 39, 0.45) nad
+     spodkem klávesy #eef1f6 dá rgb(139, 143, 153), jas 0,274 proti
+     0,877, poměr 2,86:1, tedy hrana, kterou oko najde na dvou bodech.
+     Vršek 0,10 nad bílým vrškem dá jas 0,806, poměr 1,23:1, skoro
+     neviditelný, a to je správně: horní hrana je natočená ke světlu.
+
+     RÁM PLÁTU JE SLABŠÍ A TENČÍ NEŽ RÁM OVLADAČE. Plát je deska, ne
+     klávesa: hranová sonda (scratchpad, z preview/_desky.js, 1 bod
+     uvnitř proti 1 bod vně) měřila před K1 medián Dne 1,352 nad 66
+     deskami a 28 desek pod 1,25. Spodek rgba(17, 24, 39, 0.22) nad
+     spodkem plátu #f7f9fc dá zhruba #c4c8ce, jas 0,58 proti 0,94,
+     tedy 1,60:1 na jednom bodě; vršek 0,06 nad bílou dá 1,13:1.
+     Tloušťka 1 bod, ne 2: na seznamu širokém 370 bodů by 2 body
+     rámu sežraly 4 body obsahu (box-sizing border-box, viz řádek
+     * { box-sizing } výš), a to hýbe kresbami na 100 procent šířky. */
+  --sk-ram: linear-gradient(to bottom, rgba(17, 24, 39, 0.10), rgba(17, 24, 39, 0.45));
+  --sk-ram-v: linear-gradient(to bottom, rgba(17, 24, 39, 0.38), rgba(255, 255, 255, 0.85));
+  --sk-ram-w: 2px;
+  --sk-ram-plat: linear-gradient(to bottom, rgba(17, 24, 39, 0.06), rgba(17, 24, 39, 0.22));
+  --sk-ram-plat-w: 1px;
+  /* Líc, tedy vnitřní deska pod textem. Spád je obrácený proti výplni
+     předmětu (nahoru světlá), aby se rám a líc nečetly jako jeden kus:
+     u marcelodolza to dělá linear-gradient(to top, neutral-1, neutral-2).
+     Líc plátu je táž myšlenka o stupeň tišeji: od spodku plátu #f7f9fc
+     k bílé, tedy 1,04:1 v sobě, aby se pod textem nepral se spádem
+     145 stupňů, který nese --sk-plocha. */
+  --sk-lic: linear-gradient(to top, #f2f5f9 0%, #ffffff 100%);
+  --sk-lic-plat: linear-gradient(to top, #f7f9fc 0%, #ffffff 100%);
   /* Vryp vstupního pole je STUDNA v malém: tmavá horní stěna, světlé
      dno. Ve vlně 15 o stupeň hloub (#e5e8ee na #dfe3eb), aby pole na
      bílém plátu drželo 1,31:1 místo 1,25:1; hloubka pole musí zůstat
@@ -6444,6 +6486,16 @@ body.plochy {
   --r-m: 18px;
   --r-l: 26px;
   --r-sklo: 30px;
+  /* SOUSTŘEDNOST JE TOKEN, NE VÝPOČET U KAŽDÉHO PRAVIDLA (vlna 18, K2).
+     Vnitřní kus bere rádius vnějšího mínus odsazení (vkus V2, ECC
+     Concentric Radius): kus v plátu s odsazením 12 má 26 mínus 12,
+     tedy 14, ne 12 (--r-s) ani 18 (--r-m); segment a záložka v drážce
+     s odsazením 4 mají 18 mínus 4, tedy 14. Sonda vlny 17 napočítala
+     124 nesoustředných párů ze 182 na 8 pohledech, protože si každý
+     vnořený kus bral stupeň žebříku místo rozdílu. Pilulky (r 9999) se
+     vyjímají: kruh v kruhu je soustředný sám. Měří třída F v pretek.js. */
+  --r-vnitrni: calc(var(--r-l) - 12px);
+  --r-vnitrni-m: calc(var(--r-m) - 4px);
 }
 
 /* ===== NOC. Týž žebřík, jiný plast.
@@ -6522,35 +6574,43 @@ body.plochy .skin-noc {
 
      VNITŘNÍ SKOS ZŮSTÁVÁ BÍLÝ, jen slabší (0,10 az 0,16 místo 0,92 az
      1,0): je to hrana natočená ke světlu, ne odraz na zemi, a týž
-     výpočet stojí u --sk-list níž. Vlasová linka jde z černé na bílou
-     0,05, protože na tmavém materiálu nese hranici světlo, ne stín. */
+     výpočet stojí u --sk-list níž. Vlasová linka jde z černé na bílou,
+     protože na tmavém materiálu nese hranici světlo, ne stín.
+
+     VLNA 18 (K4) ZVEDLA VLASOVOU LINKU Z 0,04 AŽ 0,06 NA 0,08 VE VŠECH
+     ČTYŘECH STUPNÍCH: bílá 0,05 nad plátem #353a42 dá #3d424a, tedy
+     1,07:1, což oko na jednom bodě nenajde; 0,08 dá #454a52 a 1,12:1.
+     Dembrandt (elevation-and-depth) doporučuje pro hranu karty na
+     tmavém 1px rgba(255,255,255,0,08); sedí to, ale důvod je naměřené
+     číslo. Táž změna stojí v preview/elevace.js ELEVACE_SKEU_NOC (sk1
+     až sk4 a sk2sked), jinak brána padne. */
   --sk-1:
     4px 5px 10px -2px rgba(0, 0, 0, 0.45),
     -4px -4px 9px -2px rgba(255, 255, 255, 0.05),
     inset 1px 1px 0 rgba(255, 255, 255, 0.11),
     inset -1px -1px 0 rgba(0, 0, 0, 0.32),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sk-2:
     3px 4px 6px -1px rgba(0, 0, 0, 0.50),
     7px 10px 18px -6px rgba(0, 0, 0, 0.55),
     -4px -5px 10px -2px rgba(255, 255, 255, 0.07),
     inset 1px 1px 0 rgba(255, 255, 255, 0.15),
     inset -1px -2px 3px -1px rgba(0, 0, 0, 0.40),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sk-3:
     5px 7px 12px -2px rgba(0, 0, 0, 0.52),
     14px 20px 34px -12px rgba(0, 0, 0, 0.62),
     -6px -7px 14px -3px rgba(255, 255, 255, 0.08),
     inset 1px 1px 0 rgba(255, 255, 255, 0.15),
     inset -1px -1px 0 rgba(0, 0, 0, 0.36),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sk-4:
     8px 10px 18px -4px rgba(0, 0, 0, 0.58),
     24px 34px 56px -20px rgba(0, 0, 0, 0.72),
     -8px -9px 20px -4px rgba(255, 255, 255, 0.10),
     inset 1px 1px 0 rgba(255, 255, 255, 0.17),
     inset -1px -1px 0 rgba(0, 0, 0, 0.40),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sk-v:
     inset 4px 5px 9px -1px rgba(0, 0, 0, 0.62),
     inset -3px -4px 8px -1px rgba(255, 255, 255, 0.07),
@@ -6595,12 +6655,21 @@ body.plochy .skin-noc {
   --sk-studna-barva: #1f242a;
   /* KLÁVESA V NOCI. Vrchní lesk 0,16 bílé (na grafitu stačí šestina
      toho, co na bílé, aby hrana byla natočená ke světlu), výplň
-     o stupeň nad plátem: #434952 az #31363f drží proti plátu 1,17:1
-     nahoře a 1,03:1 dole, hranici nese vrh --sk-2 a vlasová linka. */
+     o stupeň nad plátem.
+
+     VLNA 18 (K4): O STUPEŇ SVĚTLEJI. Do vlny 18 byla klávesa #434952
+     až #31363f se středem #3a3f48, a ten střed měřil proti plátu
+     #353a42 podle WCAG vzorce relativního jasu 1,08:1 (spočteno
+     1,081): klávesa na plátu se od něj nedala rozeznat jinak než
+     vrhem. Teď je střed #454b56, tedy 1,30:1 (spočteno 1,304), vršek
+     #4e545e 1,50:1 a spodek #3a3f48 1,08:1, tedy spodní hrana klávesy
+     splývá s plátem a hranici tam nese stín, jak má. Cena: bílá tuš na
+     #454b56 měří 8,8:1 místo 10,6:1 na #3a3f48, tedy 1,8 bodu poměru,
+     a laťka 4,5:1 zůstává s rezervou; na vršku #4e545e 7,6:1. */
   --sk-klavesa:
     linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0px, rgba(255, 255, 255, 0.04) 10px, rgba(255, 255, 255, 0) 16px),
-    linear-gradient(145deg, #434952 0%, #3a3f48 54%, #31363f 100%);
-  --sk-klavesa-barva: #3a3f48;
+    linear-gradient(145deg, #4e545e 0%, #454b56 54%, #3a3f48 100%);
+  --sk-klavesa-barva: #454b56;
   /* Deska chromu (lišta, materiál, plachta) o stupeň TMAVŠÍ než karta
      a o stupeň světlejší než zem, tedy stejné pořadí jako ve Dni.
      Do vlny 15 byla světlejší než karta a spouštěč účtu na ní měřil
@@ -6621,8 +6690,26 @@ body.plochy .skin-noc {
      rytá drážka v plastu, ale nesoutěží s textem (12,6:1). */
   --sk-ryha-tmava: rgba(0, 0, 0, 0.5);
   --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
-  --sk-ovladac: linear-gradient(145deg, #434952 0%, #31363f 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #4c525c 0%, #383d47 100%);
+  /* Ovladač jde s klávesou o stupeň výš (K4): vršek #4e545e místo
+     #434952, spodek #3a3f48 místo #31363f; najetí o krok nad tím. */
+  --sk-ovladac: linear-gradient(145deg, #4e545e 0%, #3a3f48 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, #575d67 0%, #434952 100%);
+  /* RÁM A LÍC V NOCI (K1, viz Den výš). Tmavá polovina rámu ovladače
+     jde na čerň 0,62, protože břidlice #111827 je světlejší než noční
+     plast #353a42 a rám by hranu rozsvítil místo ztmavit; světlá jde
+     z 0,10 na 0,16, protože na grafitu se bílá hrana ztrácí dřív.
+
+     RÁM PLÁTU V NOCI: bílá 0,10 nahoře nad vrškem plátu #3a3f48 dá
+     #4e525a, tedy 1,35:1 (hrana natočená ke světlu je na grafitu
+     vidět, ve Dni ne, a je to správně, protože na tmavém materiálu
+     nese hranu světlo); čerň 0,55 dole nad spodkem #2f343b dá #15171b,
+     1,43:1 proti plátu. Hranová sonda před K1: medián Noci 1,646,
+     3 desky pod 1,25 (dvě jsou obrys .q-segmenty, patří knihovně). */
+  --sk-ram: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.62));
+  --sk-ram-v: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(255, 255, 255, 0.10));
+  --sk-ram-plat: linear-gradient(to bottom, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.55));
+  --sk-lic: linear-gradient(to top, #2e333b 0%, #454b56 100%);
+  --sk-lic-plat: linear-gradient(to top, #2f343b 0%, #3a3f48 100%);
   --sk-vryp-plocha: linear-gradient(180deg, #111419 0%, #1e2228 100%);
   --sk-vryp-mala: linear-gradient(180deg, #171a1f 0%, #2f343b 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
@@ -7136,7 +7223,18 @@ body.plochy .q-harmonika,
 body.plochy .mods {
   border-radius: var(--r-l);
   background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
+  /* RÁM PLÁTU JE DRUHÁ VRSTVA VÝPLNĚ (vlna 18, K1). Border je průhledný
+     a široký --sk-ram-plat-w; výplň plátu se ořezává na padding-box,
+     rám na border-box, takže z průhledného proužku kouká rám a nic
+     jiného. Stín se nemění: elevace.js měří box-shadow a ten je dál
+     --sk-1. Obsah ale o šířku rámu ustoupí, protože * { box-sizing:
+     border-box } (výš v souboru) rám odečítá z obsahu; proto řádky níž
+     berou 12 minus --plat-ram a plát v plátu si --plat-ram nuluje. */
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
 }
 /* BOK PLOCHU NEDOSTANE, ačkoliv ve výčtu skla stojí. Je to DRÁHA
@@ -7147,6 +7245,8 @@ body.plochy .mods {
    a mezi nimi dvojitá hrana. Plochu dostávají jeho děti, tedy karta,
    seznam a harmonika, a ty ji mají od vlastních pravidel. */
 body.plochy :is(.q-karta, .q-seznam, .list, .q-harmonika, .mods) :is(.q-seznam, .list, .q-harmonika, .mods) {
+  --plat-ram: 0px;
+  border: 0;
   background-image: none;
   box-shadow: none !important;
 }
@@ -7154,6 +7254,8 @@ body.plochy :is(.q-karta, .q-seznam, .list, .q-harmonika, .mods) :is(.q-seznam, 
    něco nenačetlo, a prázdný stav si svou větu nese sám. */
 body.plochy .list:empty,
 body.plochy .q-seznam:empty {
+  --plat-ram: 0px;
+  border: 0;
   background-image: none;
   box-shadow: none !important;
 }
@@ -7181,8 +7283,12 @@ body.plochy .q-seznam > .item,
 body.plochy .q-polozka,
 body.plochy .q-harmonika-hlava,
 body.plochy .q-harmonika-telo > .vnitrek {
-  padding-left: 12px;
-  padding-right: 12px;
+  /* 12 mínus rám plátu (K1): rám 1 bod plus odsazení 11 dá týchž 12
+     od hrany, které tu stály před rámem, takže text ani kresba na
+     100 procent šířky se nehnou o bod (shoda.js). Kde rám není
+     (plát v plátu, prázdný seznam), je --plat-ram 0 a zbývá 12. */
+  padding-left: calc(12px - var(--plat-ram, 0px));
+  padding-right: calc(12px - var(--plat-ram, 0px));
 }
 /* Řádek uvnitř plochy si druhou plochu nebere: dvě plochy na sobě jsou
    dva materiály a lisovaný kus je jeden. */
@@ -7206,7 +7312,25 @@ body.plochy .list .item { box-shadow: none !important; }
    obrazovky, a tenhle řádek dopisuje dávku dovnitř. */
 body.plochy .list > .prazdno {
   margin-top: 0;
-  padding: 12px;
+  padding: calc(12px - var(--plat-ram, 0px));
+}
+/* PRÁZDNO NA ZEMI JE PLÁT (K1). Fragmenty prázdno sázejí do .list, ale
+   kdo ho položí volně na zem, dostane tutéž desku s rámem, aby věta
+   prázdného stavu neležela na holé zemi (sonda _desky.js na Driver
+   overview a Documents měřila hranou 1,004 a 1,000). Uvnitř kterékoli
+   desky se nic nepřidává: plocha v ploše se ruší. */
+body.plochy .prazdno:not(:is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+  .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
+  .q-dialog, .sheet, .material, .stats, .sk-plat) *) {
+  --plat-ram: var(--sk-ram-plat-w);
+  border-radius: var(--r-l);
+  border: var(--plat-ram) solid transparent;
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--sk-1) !important;
+  padding: calc(12px - var(--plat-ram));
 }
 
 /* ============================================================
@@ -7268,7 +7392,13 @@ body.plochy .list > .prazdno {
 body.plochy .sk-plat {
   border-radius: var(--r-l);
   background-color: var(--sk-plocha-barva);
-  background-image: var(--sk-plocha);
+  /* Rám plátu jako u plochy skupiny (K1): druhá vrstva výplně pod
+     průhledným borderem, ne stín. */
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
   /* Plát je deska S OBSAHEM, ne jen obdélník, takže odsazení patří sem.
      Bez něj text i kresba začínají na hraně (změřeno na 402 na osmi
@@ -7277,15 +7407,16 @@ body.plochy .sk-plat {
      statistika o kus výš. Dřív si tenhle řádek opisovalo dvanáct
      fragmentů; kdo potřebuje jinou dávku, přepíše si ji u sebe, jako
      to dělá pět obrazovek LAutomation s var(--s2), kde u hrany stojí
-     ovladač. */
-  padding: 12px;
+     ovladač. Od K1 je to 12 mínus rám, aby obsah zůstal na svém bodě. */
+  padding: calc(12px - var(--plat-ram));
 }
 /* List nemá zaoblení ze žebříku napevno: sedí uvnitř plátu, takže mu
    rádius dává vzorec soustředných rádiusů (vkus V2, vnější mínus
    odsazení), a ten zná jen ten, kdo list sází. --r-s je výchozí, dá se
    přepsat. */
 body.plochy .sk-list {
-  border-radius: var(--r-s);
+  /* Od K2 soustředný token, ne --r-s: list leží v plátu s odsazením 12. */
+  border-radius: var(--r-vnitrni);
   background-color: var(--sk-list-barva);
   background-image: var(--sk-list);
   box-shadow: none !important;
@@ -7380,15 +7511,27 @@ body.plochy .sk-klavesa:is(:active, .je-stisk) {
 body.plochy .stats {
   border-radius: var(--r-l);
   background-color: var(--sk-plocha-barva);
-  background-image: var(--sk-plocha);
+  /* Rám plátu (K1), týž zápis jako u plochy skupiny výš. */
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: calc(12px - var(--plat-ram));
+  padding-right: calc(12px - var(--plat-ram));
 }
+/* Políčko statistiky je kus v plátu s odsazením 12, takže bere
+   soustředný rádius 14 (K2), ne --r-sklo 30 ze sklené větve výš
+   (etalon.css, "body .stats .stat { border-radius: var(--r-sklo) }").
+   Přebíjí se jen pod body.plochy; sklo si drží svoje. */
+body.plochy .stats .stat { border-radius: var(--r-vnitrni); }
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
   .q-dialog, .sheet, .material, .hp-cesta) .stats {
   border-radius: var(--r-s);
+  --plat-ram: 0px;
+  border: 0;
   background-color: var(--sk-list-barva);
   background-image: var(--sk-list);
   outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
@@ -7445,23 +7588,33 @@ body.plochy .skin-noc {
    text-shadow rgb(255,255,255) 0 1px 0. Na 11 bodech s prostrkem 0,08em
    bílý ryt pod tenkým písmenem zvedá spodní hranu a písmeno vypadá
    tučnější zdola než shora; v Noci obtah 0,5 černé pod bílou tuší
-   dělá z popisku dvojitou kresbu. Pravidlo zůstává jako škrt s
-   !important, protože pohyb.css text-shadow už maže a tady se jen
-   stvrzuje, že Surface nemá výjimku. Token --sk-ryt zůstává
-   definovaný, nikdo ho nečte. */
-body.plochy .lbl,
-body.plochy .slot .nm,
-body.plochy .list .k,
-/* SLOUCENI VLN: rytina popisku odchazi. Vlna 15 sem psala
-   text-shadow: var(--sk-ryt), vlna hloubky ji zrusila, protoze
-   popisek uz nese kresbu materialu a ryt z nej delal dvojitou
-   kresbu. Plati zruseni, komentar nad selektorem to popisuje.
+   dělá z popisku dvojitou kresbu.
 
-   Tez odsud odesel .q-karta-telo s odsazenim 24 z vlny 15: vlna
-   hloubky sazi tyz rozmer na .q-karta > :is(.q-karta-hlava,
-   .q-karta-telo, .q-karta-pata) s vahou 0,3,1 a hodnotou 12, takze
-   pravidlo s vahou 0,2,0 by se na displej nikdy nedostalo. */
-body.plochy .stats .stat .lbl { text-shadow: none !important; }
+   3. ZÁŘÍ, VLNA 17, RYTINA SE VRACÍ: David žádal "daleko více 3d" a
+   oddíl RYTÉ PÍSMO NA PLASTU na konci souboru dává popisku, klíči
+   a nadpisu skupiny rytinu 1px 1px 0 --sk-ryt-barva, včetně
+   .stat .lbl ve výčtu. Tady do vlny 18 stálo ještě
+   "body.plochy .stats .stat .lbl { text-shadow: none !important }"
+   z 1. září, tedy dvě pravidla o téže roli s opačným !important; vyhrálo
+   tohle starší, protože váží 0,4,1 proti 0,2,1, a deset popisků
+   statistiky (Sliby 3, Termíny 4, Nastavení 3) stálo bez rytiny, zatímco
+   všechny ostatní popisky ji měly.
+
+   4. ZÁŘÍ, VLNA 18 (K6): ŠKRT ODCHÁZÍ, PLATÍ RYTÉ PÍSMO. Dvě pravidla
+   o jedné roli nesmí říkat opak; novější rozhodnutí je to Davidovo
+   z 3. září. Obava z 1. září (obtah 0,5 černé v Noci dělá dvojitou
+   kresbu) se ověřila měřením: rytina je dnes 1 bod pod 145 stupni s
+   krytím 0,55 v Noci a 0,85 bílé ve Dni, ne 0 1px. Kontrast změřen
+   postupem check.js (tuš složená na nejtmavší a nejsvětlejší pixel
+   políčka, platí horší), ale se stínem PONECHANÝM, protože check.js
+   sám text-shadow při měření maže (check.js:1537) a rytinu nikdy
+   nevidí. Deset popisků, 402, Den s rytinou 5,64 až 7,19:1 a bez ní
+   5,64 až 7,21:1; Noc s rytinou 4,87 až 5,34:1 a bez ní 4,78 až
+   5,34:1. Nejhorší je Termíny "Promised" v Noci, 4,78:1 bez rytiny,
+   nad laťkou 4,5:1; rytina poměr nikde nesráží o víc než 0,02.
+   Tabulka po popiscích je v docs/material.md, oddíl 5. Odsud odešel
+   i výčet .lbl, .slot .nm a .list .k, který sem vlna 15 psala pro
+   text-shadow: var(--sk-ryt) a od zrušení byl bez deklarace. */
 
 /* ===== ČITELNOST A KOMPOZICE SOUČÁSTEK (1. ZÁŘÍ 2026) =====
 
@@ -7532,11 +7685,74 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
    pravidlo stoupne o jednu třídu místo o čtyři. Kdo píše výjimku, má
    ubírat, ne přidávat: čtyři samostatné :not() by z tohohle pravidla
    udělaly ještě větší zeď, než už je. */
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
   border-radius: 12px;
+}
+/* VSTUP NA OBRAZOVCE JE STUDNA S RÁMEM, JAKO KNIHOVNÍ POLE (vlna 18,
+   K3). Do vlny 18 stálo ve výjimce výš :not(.psaci) a řádkové pole
+   Nastavení (input.psaci.hodnota, 13 kusů na jedné obrazovce) zůstalo
+   podtržená linka na bílém plátu: sonda kuze2 na Nastavení 402
+   napočítala 17 vstupů a 2 se studnou (obě knihovní .q-pole-vstup).
+   Teď bere input.psaci, input.rucne i select totéž co .q-pole-vstup
+   v knihovna.css: výplň --sk-vryp-plocha, rám dráhy --sk-ram-v jako
+   druhá vrstva výplně pod průhledným borderem, vryp --sk-v, rádius
+   --r-vnitrni (pole leží v řádku plátu). Výška 44 zůstává (.psaci.hodnota
+   ji drží se záporným okrajem 9 kvůli cíli prstu), border 2 body se
+   do ní vejde, takže se pole nehne o bod. Podtržená linka odchází jen
+   tady, pod body.plochy: sklo si ji drží. Naměřeno po zápisu sondou
+   ze scratchpadu (kopie počítání kuze2/sonda.js): Nastavení 402
+   vstupů 17, se studnou 15, podtržených 0, Den i Noc.
+
+   VÝJIMKA ZŮSTÁVÁ JEDNA: pole uvnitř .datum (input.rucne a input.kalendar
+   na Nastavení). Studnu tam nese obal .datum (pilulka, opravář 2. září:
+   tři vrypy na sobě a o 18 bodů vyšší druhý obdélník) a pole v něm je
+   průhledné. Sonda je tedy počítá jako vstupy bez studny: 2 ze 17,
+   pojmenované, ne zapomenuté. textarea.psaci má vlastní recept níž
+   (PSACÍ POLE DIALOGU JE VRYP) a do téhle výjimky nepatří.
+
+   .psaci.hodnota kreslí linku přechodem s no-repeat, size 100 % 1px a
+   position 0 34px; tady se to vrací na výchozí, jinak by se výplň studny
+   scvrkla na bod. Padding 0 8: šířka 84 mínus 4 rámu mínus 16 dá 64
+   bodů na číslo, tedy 7 tabulkových číslic T5. */
+body.plochy :is(input.psaci, input.rucne, select):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
+  border: var(--sk-ram-w) solid transparent;
+  border-radius: var(--r-vnitrni);
+  padding: 0 8px;
+  background-color: var(--well-a);
+  background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: auto;
+  box-shadow: var(--sk-v) !important;
+}
+/* ŘÁDEK SE STUDNOU DÝCHÁ. Řádek .list.tight měří 44 a studna měří 44
+   (cíl prstu), takže by studna ležela hranou na vlasové lince řádku
+   nad sebou i pod sebou a v posledním řádku na rámu plátu: snímek
+   Nastavení 402 po prvním zápisu K3 to ukázal. Řádek s vpisovanou
+   hodnotou proto bere svisle 16 místo 8, tedy 58 bodů, a studna má
+   k oběma linkám 7 bodů. Jen pod body.plochy: ve skle je pole linka
+   a řádek 44 stačí. */
+body.plochy .list > .row:has(> .v > input.psaci) {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+/* Najetí a zaostření si linku berou zpátky do borderu, přesně jako
+   knihovní pole: druhá vrstva odchází a border nese --ink-3, respektive
+   akcent. Svit zaostření dává pravidlo ZAMĚŘENÍ JE SVIT níž. */
+body.plochy :is(input.psaci, input.rucne, select):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)):hover {
+  border-color: var(--ink-3);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
+}
+body.plochy :is(input.psaci, input.rucne, select):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)):focus {
+  border-color: var(--akcent);
+  background-image: var(--sk-vryp-plocha);
+  background-clip: padding-box;
 }
 
 /* ZAMĚŘENÍ JE SVIT AKCENTU, NE ČERNÝ OBTAH (bklit, vkus T5). Základní
@@ -7580,7 +7796,7 @@ body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], 
 body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(.psaci):not(.datum *):focus-visible {
+body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
 }
 /* POD SVITEM STOJÍ KLIDOVÝ RECEPT TOHO KTERÉHO PŘEDMĚTU, NE TLAČÍTKA.
@@ -7794,9 +8010,18 @@ body.plochy .q-karta > :is(.q-karta-hlava, .q-karta-telo, .q-karta-pata) {
    vkus V2: soustředné rádiusy, vnitřní menší než vnější): karta i
    statistika v boku nesly --r-xl 24 jako bok sám, seznam v harmonice
    --r-l 16 jako harmonika. Vnitřní kus bere o stupeň menší rádius. */
-body.plochy .deska-bok .stat,
 body.plochy .deska-bok .q-karta { border-radius: var(--r-l); }
-body.plochy .q-harmonika .list { border-radius: var(--r-s); }
+/* VLNA 18 (K2): políčko statistiky a seznam v harmonice berou token
+   soustřednosti --r-vnitrni (26 mínus 12, tedy 14), ne stupeň žebříku.
+   Do vlny 18 tu stálo .deska-bok .stat s --r-l 26, tedy stejný rádius,
+   jaký má plát .stats kolem něj s odsazením 11: brána pretek.js,
+   třída F, hlásila "stat r26 pad11 > r26" na GitHubu, Nabídkách,
+   Radaru a Slibech (4 klíče). Seznam v harmonice měl --r-s 12 při
+   odsazení 12 pod rádiusem 26, správně je 14. Váha tohohle pravidla
+   (0,3,1) přebíjí obecné body.plochy .stats .stat výš, proto se
+   token píše i sem, ne jen tam. */
+body.plochy .deska-bok .stat { border-radius: var(--r-vnitrni); }
+body.plochy .q-harmonika .list { border-radius: var(--r-vnitrni); }
 
 /* POPISEK A NÁPOVĚDA PŘÍMO NA DESCE (nález kompozice 12). Řádky
    seznamu a tělo karty mají teď 12 bodů dovnitř, ale .lbl a .hint
@@ -8290,6 +8515,28 @@ body.plochy .mods .q-polozka .q-odznak > .znak { border-radius: var(--r-plny); }
    .list.tight s úkonem měřily 36,3 (Zakázky 2, Zakázka 1); vyrostou
    o 3,7 bodu, nepřekrývají se a cíl prstu je 40. */
 body.plochy .list.tight > .row[data-go] { min-height: 40px; }
+
+/* PRVNÍ A POSLEDNÍ ŘÁDEK ZAOBLENÉHO SEZNAMU (vlna 18, K5). Plát má
+   rádius --r-l 26 a oblouk ukusuje z rohu do hloubky 0,293 r, tedy
+   7,6 bodu (docs/material.md, oddíl 7). Řádek .list.tight nese svisle
+   8, takže text v prvním a posledním řádku, který stojí u pravé hrany
+   (procento, hodnota), leží pod obloukem: brána pretek.js, třída C,
+   základ 4. září: Termíny procento (list tight mt2, r 26, rezerva
+   mínus 2,6 bodu) a Kalendář hodnota (list tight mt2, r 26, rezerva
+   mínus 2,2 bodu). První řádek bere nahoře 12 a poslední dole 12
+   (DVANÁCT, NE ŠESTNÁCT výš), ostatní řádky se nemění. Jen řádky
+   (.row, .item, .q-polozka), ne nadpis skupiny ani prázdno, které si
+   dávku nesou samy. Řádek se studnou (výš, 16) je těžší a vyhrává. */
+body.plochy :is(.list, .q-seznam) > :is(.row, .item, .q-polozka):first-child { padding-top: 12px; }
+body.plochy :is(.list, .q-seznam) > :is(.row, .item, .q-polozka):last-child { padding-bottom: 12px; }
+/* Statistika o čtyřech políčkách na Termínech (screens/24-terminy.html,
+   .s-terminy .stats.ctyri .stat { padding: 0 }) měla číslo v prvním
+   políčku 0 bodů od horní hrany plátu s rádiusem 26: pretek.js třída C,
+   "terminy n stats ctyri r26", rezerva mínus 2,7 bodu na 402, 768 i
+   1440. Táž úvaha jako u prvního řádku seznamu: svisle 8 (hloubka
+   oblouku 7,6 při r 26 na mřížce 8, material.md oddíl 7). Sklo se
+   nehne, tam je políčko bez plátu. */
+body.plochy .stats.ctyri .stat { padding-top: 8px; padding-bottom: 8px; }
 
 /* PSACÍ POLE DIALOGU JE VRYP (nález 7 střední a 17 vysoký). textarea
    .psaci v plachtě (Etalon.app.dialog) byla jediný vstup v kůži bez

@@ -142,19 +142,24 @@ const ELEVACE_SKEU = {
    bodu shodné s ELEVACE_SKEU výš, mění se jen barvy a krytí. Bílý
    vnější vrh jde z 0,95 na 0,05 az 0,10 a tmavý vrh z břidlice
    #111827 na čistou čerň, protože břidlice je světlejší než noční
-   zem a stín by zem rozsvítil. */
+   zem a stín by zem rozsvítil.
+
+   VLNA 18 (4. září, K4): vlasová linka sk1 až sk4 (a v sk2sked) jde
+   z bílé 0,04 až 0,06 na 0,08, protože 0,05 nad plátem #353a42 měřilo
+   1,07:1 a 0,08 měří 1,12:1; čísla a důvod u --sk-1 v etalon.css,
+   blok Noc. Změna v obou souborech v témž kroku, jinak brána padne. */
 const ELEVACE_SKEU_NOC = {
-  sk1: '4px 5px 10px -2px rgba(0,0,0,0.45),-4px -4px 9px -2px rgba(255,255,255,0.05),inset 1px 1px 0 rgba(255,255,255,0.11),inset -1px -1px 0 rgba(0,0,0,0.32),inset 0 0 0 1px rgba(255,255,255,0.04)',
-  sk2: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.05)',
-  sk3: '5px 7px 12px -2px rgba(0,0,0,0.52),14px 20px 34px -12px rgba(0,0,0,0.62),-6px -7px 14px -3px rgba(255,255,255,0.08),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -1px 0 rgba(0,0,0,0.36),inset 0 0 0 1px rgba(255,255,255,0.05)',
-  sk4: '8px 10px 18px -4px rgba(0,0,0,0.58),24px 34px 56px -20px rgba(0,0,0,0.72),-8px -9px 20px -4px rgba(255,255,255,0.10),inset 1px 1px 0 rgba(255,255,255,0.17),inset -1px -1px 0 rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.06)',
+  sk1: '4px 5px 10px -2px rgba(0,0,0,0.45),-4px -4px 9px -2px rgba(255,255,255,0.05),inset 1px 1px 0 rgba(255,255,255,0.11),inset -1px -1px 0 rgba(0,0,0,0.32),inset 0 0 0 1px rgba(255,255,255,0.08)',
+  sk2: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.08)',
+  sk3: '5px 7px 12px -2px rgba(0,0,0,0.52),14px 20px 34px -12px rgba(0,0,0,0.62),-6px -7px 14px -3px rgba(255,255,255,0.08),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -1px 0 rgba(0,0,0,0.36),inset 0 0 0 1px rgba(255,255,255,0.08)',
+  sk4: '8px 10px 18px -4px rgba(0,0,0,0.58),24px 34px 56px -20px rgba(0,0,0,0.72),-8px -9px 20px -4px rgba(255,255,255,0.10),inset 1px 1px 0 rgba(255,255,255,0.17),inset -1px -1px 0 rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.08)',
   skv: 'inset 4px 5px 9px -1px rgba(0,0,0,0.62),inset -3px -4px 8px -1px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(0,0,0,0.50),inset -1px -1px 0 rgba(255,255,255,0.09),1px 1px 0 rgba(255,255,255,0.06)',
   sks: 'inset 5px 6px 11px -1px rgba(0,0,0,0.72),inset -3px -4px 8px -1px rgba(255,255,255,0.05),inset 1px 1px 0 rgba(0,0,0,0.55),inset 0 0 0 1px rgba(0,0,0,0.40)',
   /* Vnitřní hrana mezi dvěma plnými tlačítky ve skupině. Není to sedmý
      stupeň, je to stupeň 2 plus jedna vrstva navíc: sousedé sdílejí
      hranu a dva vrhy proti sobě by mezi nimi udělaly tmavý pruh.
      V knihovně to stálo stejně už u skla (--e-1 plus inset). */
-  sk2sked: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.05),inset 1px 0 0 rgba(0,0,0,0.45)',
+  sk2sked: '3px 4px 6px -1px rgba(0,0,0,0.50),7px 10px 18px -6px rgba(0,0,0,0.55),-4px -5px 10px -2px rgba(255,255,255,0.07),inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -2px 3px -1px rgba(0,0,0,0.40),inset 0 0 0 1px rgba(255,255,255,0.08),inset 1px 0 0 rgba(0,0,0,0.45)',
   /* Osmý zápis, taky ne stupeň: vypnutý přepínač. Studna --sk-v plus
      vlasová linka --sk-hrana, protože samotná studna dává na zemi
      1,19:1 a hranice ovladače má podle WCAG 1.4.11 držet 3:1
