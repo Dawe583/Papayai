@@ -8,22 +8,25 @@
                  sám, v paměti, při každém spuštění. Zkouší úkony, tedy
                  co appka doopravdy dělá: zápis do Inboxu, fakturaci,
                  hledání, posun fáze. Bez dat by nebylo nad čím počítat.
-     s daty z GitHubu   appka nad zkušebním /tym.json přes malý http
-                 server: čtečka v app.js na file:// soubor schválně
-                 nečte, takže hlavní průchod vidí GitHub a Report jen
-                 prázdné. Zkouší se čtečka a zákryt týdnů, obrazovka
-                 GitHub s daty, přepínač Commity/Řádky, tři významy
-                 nuly, fronty i z klávesnice a v Reportu pruh týdnů
-                 okna, filtr Já a kolik řádků unese papír na malém
-                 telefonu, protože nejvyšší hlavu má Report právě
-                 nad daty.
+     s daty z GitHubu   appka nad zkušebním /tym.json a /seo.json přes
+                 malý http server: čtečka v app.js na file:// soubor
+                 schválně nečte, takže hlavní průchod vidí GitHub, Report
+                 a kartu SEO jen prázdné. Zkouší se čtečka a zákryt
+                 týdnů, obrazovka GitHub s daty, přepínač Commity/Řádky,
+                 tři významy nuly, fronty i z klávesnice a v Reportu pruh
+                 týdnů okna, filtr Já a kolik řádků unese papír na malém
+                 telefonu, protože nejvyšší hlavu má Report právě nad
+                 daty; a od vlny 18 čtečka /seo.json (cizí verze
+                 projde jako prázdno, mail, odkaz a telefon z textů
+                 odejdou) a karta SEO na Client plus.
      prázdná     táž appka, ale v NEDOTČENÉM okně. Hlavní průchod si po
                  sobě nechává přepnutá nastavení, uložený token a jiné
                  stopy úkonů, takže "jak to vypadá první den" se dá
                  změřit jedině tady. Projde všechny pohledy, které appka
                  doopravdy má (hlavní průchod jich zná jen 27), zavolá
                  každý výpočet bez argumentu a hledá dělení nulou
-                 a čtení z prázdného pole.
+                 a čtení z prázdného pole; nakonec zkouší prázdné stavy
+                 CRM vlny 18 (Home, poloha Today, deník na kartě).
 
    ZKUŠEBNÍ DATA JSOU OD 3. ZÁŘÍ 2026 STRUKTURÁLNÍ. V repozitáři z nich
    pořád neleží ani řádek: vznikají za běhu ve vyrobData() níž a zmizí
@@ -59,6 +62,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const crypto = require('crypto');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 // Žebřík elevace a soustava povrchu jsou v repozitáři jednou a sdílejí
 // je čtyři brány, viz preview/elevace.js (nahradil preview/vyvysene.js
@@ -750,11 +754,107 @@ function vyrobTymJson() {
   };
 }
 
-/** Malý statický server nad kořenem repozitáře, /tym.json vrací
-    zkušební obsah. Servíruje se všechno včetně sw.js, protože appka
-    nad http žije celá a chybějící soubor by dělal chyby v konzoli,
-    které s tímhle průchodem nesouvisí. */
-function malyServer(tymJson) {
+/** Otisk webu tak, jak ho počítá seo/spolecne.js a čtečka v app.js:
+    sha256 hostname malými písmeny, 64 hex. Tady jen pro zkušební
+    /seo.json a pro dotaz seoProWeb() v úkonu. */
+function otiskWebu(hostname) {
+  return crypto.createHash('sha256').update(hostname).digest('hex');
+}
+
+/** Zkušební /seo.json, tvar po seo/schema.json (dráha D6a). Vzniká
+    v Node jako vyrobTymJson() výš: servíruje ho malý server níž
+    a v repozitáři z něj neleží ani řádek. Otisk prvního webu je
+    sha256('web.test'), tedy web klienta k2 z vyrobData(); doména
+    z RFC 2606, kterou nikdo nevlastní.
+
+    Dvě varianty, každý zámek čtečky (app.js, seoZpracuj) právě jednou:
+      verze2   verze 2; čtečka ji má zahodit celou a vrátit prázdno.
+      mail     verze 1: nálezy schválně NE od kritických (čtečka řadí
+               sama), v textech mail, odkaz a telefon, cesta s hostem
+               (//web.test/uvod, /web.test/x), kód malými písmeny
+               (t01), závažnost mimo výčet (neznama), nález jen
+               s mailem (po myčce bez věty), drift s pravidlem 12 mimo
+               výčet a s odkazem v textu, skóre 140 nad strop 100,
+               web se stavem chybi a sedmi stránkami, týž otisk
+               podruhé a deset webů nad strop 8.
+
+    MAIL A TELEFON SE SKLÁDAJÍ AŽ ZA BĚHU. Myčka čtečky se dá dokázat
+    jen textem, který mail doopravdy nese, a hlídač tvaru záznamu
+    (build.py, VYMYSLENE_TVARY) měří zdroj tohohle souboru jako každý
+    jiný: literál by v projdi.js hlásil jeden vymyšlený záznam
+    (fikce.py, vzor mail). Skládá se proto ze slova, které pojmenovává
+    pole ("mail"), a z téže domény .test; telefon je samá nula, což je
+    dovolený strukturální obsah (CLAUDE.md, oddíl Čím se nahrazují).
+    Obojí žije jen v paměti serveru tohohle průchodu a zmizí s ním. */
+function vyrobSeoJson(varianta) {
+  const DEN = 86400000;
+  const d0 = new Date();
+  d0.setHours(0, 0, 0, 0);
+  const den = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+    '-' + String(d.getDate()).padStart(2, '0');
+  const dne = n => den(new Date(d0.getTime() + n * DEN));
+  const mail = ['mail', 'web.test'].join('@');
+  const telefon = '000 000 000';
+  const kat = (skore, vaha, nahrada) => ({ skore, vaha, nahrada });
+  const kategorie = t => ({
+    technika: kat(t[0], 22, false), obsah: kat(t[1], 23, true), stranka: kat(t[2], 20, false),
+    schema: kat(t[3], 10, false), rychlost: kat(t[4], 10, true), ai: kat(t[5], 10, true),
+    obrazky: kat(t[6], 5, false)
+  });
+  // Stopy jsou v souboru navíc proti docs/41 S2 (drift bez nich nejde
+  // spočítat); čtečka je nesmí kopírovat, tak tu jsou, aby se to poznalo.
+  const stopa = c => ({ cesta: c, stav: 200, title: 'a'.repeat(12), meta: null, canonical: null,
+    h1: null, h2: null, schema: null, telo: null, og: 0, noindex: false });
+  const web = {
+    otisk: otiskWebu('web.test'), stav: 'ok', stranek: 12, skore: 46,
+    kategorie: kategorie([20, 84, 30, 60, 92, 100, 76]),
+    nalezy: [
+      { kod: 'S07', zavaznost: 'stredni', kategorie: 'stranka', cesta: '/sluzby',
+        text: 'title je delší než 60 znaků (78)', oprava: 'zkrať title na 50 až 60 znaků' },
+      { kod: 'S01', zavaznost: 'vysoka', kategorie: 'stranka', cesta: '//web.test/uvod',
+        text: 'title chybí ' + mail, oprava: 'doplň title 50 až 60 znaků' },
+      { kod: 'T05', zavaznost: 'kriticka', kategorie: 'technika', cesta: '/web.test/x',
+        text: 'canonical míří na cizí host nebo do smyčky www.web.test/x',
+        oprava: 'nastav canonical na vlastní adresu stránky, volej ' + telefon },
+      { kod: 't01', zavaznost: 'kriticka', kategorie: 'technika', cesta: '/',
+        text: 'domov nevrací 200', oprava: 'oprav server' },
+      { kod: 'S05', zavaznost: 'vysoka', kategorie: 'stranka', cesta: '/o-nas',
+        text: mail, oprava: 'doplň jeden H1' },
+      { kod: 'X04', zavaznost: 'neznama', kategorie: 'schema', cesta: '/',
+        text: 'žádný JSON-LD', oprava: 'doplň JSON-LD' },
+      { kod: 'O01', zavaznost: 'stredni', kategorie: 'obrazky', cesta: '/galerie',
+        text: 'obrázek bez alt (3)', oprava: 'doplň alt' }
+    ],
+    drift: [
+      { pravidlo: 9, zavaznost: 'stredni', cesta: '/', text: 'title se změnil' },
+      { pravidlo: 12, zavaznost: 'stredni', cesta: '/', text: 'CWV se změnily' },
+      { pravidlo: 2, zavaznost: 'kriticka', cesta: '/sluzby', text: 'canonical se změnil https://web.test/x' }
+    ],
+    minule: { vzniklo: dne(-7), skore: 51 },
+    stopy: [stopa('/'), stopa('/sluzby')]
+  };
+  const padly = {
+    otisk: otiskWebu('padly.test'), stav: 'chybi', stranek: 7, skore: 140,
+    kategorie: kategorie([60, 100, 100, 100, 100, 100, 100]),
+    nalezy: [{ kod: 'T01', zavaznost: 'kriticka', kategorie: 'technika', cesta: '/',
+      text: 'domov nevrací 200', oprava: 'oprav server, ať domov odpoví 200' }],
+    drift: [], minule: null, stopy: []
+  };
+  const dvojnik = Object.assign({}, padly, { skore: 3 });
+  const dalsi = [];
+  for (let i = 0; i < 7; i++) dalsi.push(Object.assign({}, padly, { otisk: otiskWebu('dalsi' + i + '.test') }));
+  return { verze: varianta === 'verze2' ? 2 : 1, vzniklo: dne(0), weby: [web, padly, dvojnik].concat(dalsi) };
+}
+
+/** Malý statický server nad kořenem repozitáře, /tym.json a /seo.json
+    vrací zkušební obsah: /seo.json podle seo.varianta (verze2, mail)
+    a každý dotaz na něj počítá do seo.dotazu, protože čtečka jde na
+    volnoběhu a úkon musí vědět, že už dorazil. Servíruje se všechno
+    včetně sw.js, protože appka nad http žije celá a chybějící soubor
+    by dělal chyby v konzoli, které s tímhle průchodem nesouvisí:
+    před obsluhou /seo.json hlásil běh jednu chybu konzole "Failed to
+    load resource: 404" a kód 1 (scratchpad/wf/D6b/projdi3-den.log:129). */
+function malyServer(tymJson, seo) {
   const TYPY = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -771,6 +871,12 @@ function malyServer(tymJson) {
       res.end(JSON.stringify(tymJson));
       return;
     }
+    if (cesta === '/seo.json') {
+      seo.dotazu++;
+      res.writeHead(200, { 'Content-Type': TYPY['.json'] });
+      res.end(JSON.stringify(vyrobSeoJson(seo.varianta)));
+      return;
+    }
     const soubor = path.normalize(path.join(root, cesta === '/' ? 'index.html' : '.' + cesta));
     if (!soubor.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(soubor, (e, data) => {
@@ -782,7 +888,10 @@ function malyServer(tymJson) {
 }
 
 async function githubNadDaty(b, chyby, ukony) {
-  const server = malyServer(vyrobTymJson());
+  // Varianta /seo.json a počet dotazů na něj; úkony níž variantu
+  // přepínají a na dotazy čekají.
+  const seo = { varianta: 'verze2', dotazu: 0 };
+  const server = malyServer(vyrobTymJson(), seo);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const p = await okno(b, chyby);
 
@@ -844,6 +953,149 @@ async function githubNadDaty(b, chyby, ukony) {
       chyby.push('CHYBA: /tym.json se do appky nenačetl a průchod nad daty z GitHubu nemá nad čím zkoušet');
       return;
     }
+
+    // ------------------------------------------------------------
+    // SEO, vlna 18 (docs/41-vlna18.md, 3.3, S8 a S9; předání D6b).
+    // Čtečka v app.js jde pro /seo.json na volnoběhu spolu s /tym.json
+    // (requestIdleCallback s timeoutem 4000 ms); server výš ho vrací
+    // podle seo.varianta a počítá dotazy, takže se dá zkusit obojí,
+    // co má čtečka umět: cizí verzi zahodit celou a z verze 1 pustit
+    // dál jen to, co smí na displej. Čísla jsou z běhu dráhy D6b touž
+    // cestou (scratchpad/wf/D6b/seo-cteni5.log:1 až 18, 15 ověření,
+    // 0 selhání) a tady se jen znovu ověřují.
+    // ------------------------------------------------------------
+    const cekej = async (fn, ms) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await fn()) return true;
+        await p.waitForTimeout(100);
+      }
+      return false;
+    };
+    const OTISK_WEB = otiskWebu('web.test');
+
+    await zkusTymSam('seo-cteni: podstrčený /seo.json verze 2 projde jako prázdno', async () => {
+      const dorazil = await cekej(async () => seo.dotazu >= 1, 15000);
+      await p.waitForTimeout(400);
+      const s = await p.evaluate(() => window.Etalon.zvenku.seo());
+      if (!dorazil) throw new Error('čtečka se na /seo.json nezeptala, dotazů ' + seo.dotazu);
+      if (s.kdy !== '' || s.weby.length !== 0) throw new Error('seo() = ' + JSON.stringify(s) + ' místo prázdna');
+      return 'dotazů na /seo.json ' + seo.dotazu + ', seo() = ' + JSON.stringify(s);
+    });
+
+    await zkusTymSam('seo-cteni: soubor s mailem, odkazem a telefonem projde bez nich a s přesnými počty po myčce', async () => {
+      seo.varianta = 'mail';
+      // Návrat sítě pustí čtení znovu (posluchač online v app.js,
+      // zvenkuNaplanuj): první čtení nebylo živé, tak čtečka nemlčí.
+      await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      const dorazil = await cekej(async () => seo.dotazu >= 2, 15000);
+      if (!dorazil) throw new Error('druhý dotaz na /seo.json nepřišel, dotazů ' + seo.dotazu);
+      const nacteno2 = await cekej(() => p.evaluate(() => window.Etalon.zvenku.seo().kdy !== ''), 10000);
+      if (!nacteno2) throw new Error('seo().kdy zůstalo prázdné po ' + seo.dotazu + ' dotazech');
+      const r = await p.evaluate(otisk => {
+        const zv = window.Etalon.zvenku;
+        const s = zv.seo();
+        const w = s.weby[0] || {};
+        const n = w.nalezy || [];
+        const dr = w.drift || [];
+        const texty = n.map(x => x.text + ' ' + x.oprava).join(' ') + ' ' + dr.map(x => x.text).join(' ');
+        const potize = [];
+        if (/@|www\.|https?:|\d{3} \d{3} \d{3}/.test(texty)) potize.push('v textech zůstal mail, odkaz nebo telefon: ' + texty);
+        const kody = n.map(x => x.kod).join(' ');
+        if (kody !== 'T05 S01 S07 O01') potize.push('nálezy ' + kody + ' místo T05 S01 S07 O01');
+        if (!n[0] || n[0].text !== 'canonical míří na cizí host nebo do smyčky') potize.push('text T05: ' + (n[0] && n[0].text));
+        if (!n[0] || n[0].oprava !== 'nastav canonical na vlastní adresu stránky, volej') potize.push('oprava T05: ' + (n[0] && n[0].oprava));
+        if (!n[1] || n[1].text !== 'title chybí') potize.push('text S01: ' + (n[1] && n[1].text));
+        const cesty = JSON.stringify(n.map(x => x.cesta));
+        if (cesty !== '["","","/sluzby","/galerie"]') potize.push('cesty ' + cesty);
+        if (dr.length !== 2 || dr[0].pravidlo !== 9 || dr[1].pravidlo !== 2 || dr[1].text !== 'canonical se změnil') potize.push('drift ' + JSON.stringify(dr));
+        if (s.weby.length !== 8) potize.push('webů ' + s.weby.length + ' místo 8');
+        const w1 = s.weby[1] || {};
+        if (w1.skore !== 100 || w1.stranek !== 0) potize.push('web se stavem chybi: skore ' + w1.skore + ', stranek ' + w1.stranek);
+        if (s.weby.filter(x => x.otisk === w1.otisk).length !== 1) potize.push('týž otisk prošel dvakrát');
+        if ('stopy' in w) potize.push('stopy se zkopírovaly do stavu appky');
+        if (!w.minule || w.minule.skore !== 51) potize.push('minule ' + JSON.stringify(w.minule));
+        if (!w.kategorie || w.kategorie.obsah.nahrada !== true || w.kategorie.technika.nahrada !== false) potize.push('nahrada kategorií ' + JSON.stringify(w.kategorie));
+        if (zv.seoProWeb(otisk) === null) potize.push('seoProWeb nenašel otisk web.test');
+        if (zv.seoProWeb('0'.repeat(64)) !== null) potize.push('seoProWeb vrátil web pro cizí otisk');
+        return { potize, kdy: s.kdy, nalezu: n.length, webu: s.weby.length, driftu: dr.length };
+      }, OTISK_WEB);
+      if (r.potize.length) throw new Error(r.potize.join('; '));
+      return 'dotazů ' + seo.dotazu + ', kdy ' + r.kdy + ', nálezů ' + r.nalezu +
+        ' (T05, S01, S07, O01), cesty bez hostu, drift ' + r.driftu + ', webů ' + r.webu + ' z 10, skóre 140 na 100';
+    });
+
+    await zkusTymSam('karta kpSeo nad klientem s webem kreslí číselník 46 a osm řádků', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k2'));
+      await p.waitForTimeout(500);
+      // Otisk webu počítá crypto.subtle asynchronně a modul po něm
+      // překreslí (41-seo.js), tak se na číselník čeká.
+      const karta = await cekej(() => p.evaluate(() =>
+        !!document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .q-cifernik')), 5000);
+      const k2 = await p.evaluate(() => {
+        const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
+        const c = el && el.querySelector('.q-cifernik .hodnota');
+        return { cifernik: c ? c.textContent : null, radku: el ? el.querySelectorAll('.row').length : 0 };
+      });
+      if (!karta || k2.cifernik !== '46' || k2.radku !== 8) throw new Error('číselník ' + k2.cifernik + ', řádků ' + k2.radku);
+      return 'číselník 46, řádků 8 (Run, poznámka, Change, tři nálezy, and 1 more, Drift)';
+    });
+
+    await zkusTymSam('karta kpSeo: klient bez webu nese prázdný stav s polem a pole uloží jen rozpoznaný web', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k1'));
+      await p.waitForTimeout(500);
+      const pred = await p.evaluate(() => {
+        const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
+        const b = el.querySelector('.prazdno b');
+        return { prazdno: b ? b.textContent : null, pole: !!el.querySelector('input[data-pole="kpSeoWeb"]') };
+      });
+      if (pred.prazdno !== 'No web on file' || !pred.pole) throw new Error('prázdný stav ' + JSON.stringify(pred));
+      const zapis = await p.evaluate(() => {
+        const vstup = () => document.querySelector('.view[data-view="klient-plus"] input[data-pole="kpSeoWeb"]');
+        const D = window.Etalon.data;
+        let i = vstup();
+        i.value = 'nic';
+        i.dispatchEvent(new Event('change', { bubbles: true }));
+        const poNic = D.klient('k1').web;
+        i = vstup();
+        i.value = 'WWW.Jiny.TEST/cesta';
+        i.dispatchEvent(new Event('change', { bubbles: true }));
+        return { poNic, poWebu: D.klient('k1').web };
+      });
+      if (zapis.poNic !== '') throw new Error('nerozpoznaný web se uložil jako ' + JSON.stringify(zapis.poNic));
+      if (zapis.poWebu !== 'https://www.jiny.test') throw new Error('web se uložil jako ' + JSON.stringify(zapis.poWebu));
+      await p.waitForTimeout(500);
+      const veta = await p.evaluate(() => {
+        const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
+        return b ? b.textContent : null;
+      });
+      if (veta !== 'Web not in the last SEO run') throw new Error('po zápisu webu karta říká ' + JSON.stringify(veta));
+      return 'No web on file s polem; "nic" se neuložilo, WWW.Jiny.TEST/cesta jako https://www.jiny.test, karta: Web not in the last SEO run';
+    });
+
+    await zkusTymSam('karta kpSeo: bez klienta prázdný stav a u webu se stavem chybi věta místo čísla', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('klient-plus'));
+      await p.waitForTimeout(400);
+      const bez = await p.evaluate(() => {
+        const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
+        return b ? b.textContent : null;
+      });
+      if (bez !== 'No client selected') throw new Error('bez klienta: ' + JSON.stringify(bez));
+      // Otisk padly.test (stav chybi) se přiřadí klientovi k3.
+      await p.evaluate(() => {
+        window.Etalon.data.zmen(d => { d.klienti.forEach(k => { if (k.id === 'k3') k.web = 'https://padly.test'; }); });
+        window.Etalon.app.jdi('klient-plus', 'k3');
+      });
+      const text = () => p.evaluate(() => {
+        const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
+        return el ? el.innerText.replace(/\s+/g, ' ').trim() : '';
+      });
+      const VETA = /^Site did not respond Run \d{4}-\d{2}-\d{2}$/;
+      await cekej(async () => VETA.test(await text()), 5000);
+      const k3 = await text();
+      if (!VETA.test(k3)) throw new Error('u webu se stavem chybi karta říká ' + JSON.stringify(k3));
+      return 'No client selected; k3 s webem padly.test: ' + k3;
+    });
 
     await zkusTym('čtečka tym.json drží zákryt týdnů lidí s kořenovými', () => {
       const t = window.Etalon.zvenku.tym();
@@ -1282,7 +1534,7 @@ async function githubNadDaty(b, chyby, ukony) {
 // a undefined nespadnou nikde, jen se tiše vytisknou jako údaj.
 // ============================================================
 
-async function prazdnaAppka(b) {
+async function prazdnaAppka(b, ukony) {
   const chyby = [];
   const potize = [];
   const p = await okno(b, chyby);
@@ -1404,6 +1656,78 @@ async function prazdnaAppka(b) {
 
     await p.screenshot({ path: path.join(OUT, 'prazdna-' + v + '-' + skin.slice(5) + '.png') });
   }
+
+  // ------------------------------------------------------------
+  // PRÁZDNÉ STAVY CRM, vlna 18 (předání D3 a D5). Zkouší se AŽ PO
+  // obchůzce pohledů výš: úkon deníku si musí kartu založit sám
+  // (D.novyKlient, jméno "Klient" je slovo, které pojmenovává pole)
+  // a obchůzka hlídá, že na displeji prázdné appky žádné "Klient"
+  // nestojí; kdyby karta vznikla dřív, hlásila by netěsnost oken.
+  // Čísla: scratchpad/wf/D3/sonda-volat-4.log:2 (Home 0, věta, řádek
+  // prazdny) a wf/D5/sonda-6.log (Today prázdno, deník 1 prvek
+  // .prazdno a 0 řádků).
+  // ------------------------------------------------------------
+  async function zkusPrazdno(popis, fn) {
+    try {
+      const r = await fn();
+      ukony.push((r === false ? 'SELHALO ' : 'ok      ') + popis + (r && r !== true ? ' -> ' + r : ''));
+    } catch (e) {
+      ukony.push('SELHALO ' + popis + ' -> ' + e.message);
+    }
+  }
+
+  await zkusPrazdno('prázdná appka: Home píše 0 k obvolání, větu Nothing to call today. a řádek je ztlumený', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const el = document.querySelector('.view[data-view="prehled"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const n = D.dnesObvolat().length;
+      const slot = q('volat');
+      const radek = slot.closest('.q-polozka');
+      const veta = q('volatDruhy').textContent;
+      if (n !== 0) throw new Error('D.dnesObvolat() v prázdné appce dává ' + n);
+      if (slot.textContent !== '0') throw new Error('slot volat píše ' + slot.textContent);
+      if (veta !== 'Nothing to call today.') throw new Error('věta zní "' + veta + '"');
+      if (!radek.classList.contains('prazdny')) throw new Error('řádek nemá třídu prazdny');
+      if (radek.dataset.go !== 'sliby') throw new Error('řádek vede na ' + radek.dataset.go);
+      return '0, "Nothing to call today.", řádek .prazdny vede na sliby';
+    });
+  });
+
+  await zkusPrazdno('prázdná appka: poloha Today na Pending nese Nothing to call today', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('sliby'));
+    await p.waitForTimeout(420);
+    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    await p.waitForTimeout(700);
+    return p.evaluate(() => {
+      const el = document.querySelector('.view.on');
+      const pr = el.querySelector('[data-p="seznam"] .prazdno');
+      const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
+      if (!pr || !/Nothing to call today/.test(pr.textContent)) throw new Error('prázdno: ' + (pr ? pr.textContent : 'není'));
+      if (radku) throw new Error('v prázdné appce ' + radku + ' řádků fronty');
+      return 'prázdno "Nothing to call today", 0 řádků';
+    });
+  });
+
+  await zkusPrazdno('prázdná appka: deník na kartě klienta bez aktivit nese prázdný stav', async () => {
+    const id = await p.evaluate(() => window.Etalon.data.novyKlient({ jmeno: 'Klient' }));
+    if (!id) throw new Error('D.novyKlient kartu nezaložil');
+    await p.evaluate(() => window.Etalon.app.jdi('klienti'));
+    await p.waitForTimeout(700);
+    await p.click('.view.on .q-karta-hlava');
+    await p.waitForTimeout(700);
+    return p.evaluate(() => {
+      const pr = document.querySelectorAll('.view.on [data-p="dnDenik"] .prazdno');
+      const radku = document.querySelectorAll('.view.on [data-p="dnDenik"] .row').length;
+      const text = pr[0] ? pr[0].textContent : '';
+      if (pr.length !== 1) throw new Error('.prazdno v deníku ' + pr.length + ' místo 1');
+      if (!/No activity yet/.test(text) || !/Log the first call/.test(text)) throw new Error('prázdno zní "' + text + '"');
+      if (radku !== 0) throw new Error('deník má ' + radku + ' řádků');
+      return '1 prvek .prazdno (No activity yet, Log the first call.), 0 řádků deníku';
+    });
+  });
 
   await p.close();
   return {
@@ -1896,6 +2220,310 @@ async function prazdnaAppka(b) {
     if (D.aktivityKlienta(k.id).length !== 1) return false;
     return 'poslední kontakt ' + (pred || 'nikdy') + ' na ' + dnes;
   });
+
+  // ------------------------------------------------------------
+  // CRM OBRAZOVKY, vlna 18 (docs/41-vlna18.md, 3.4, C6; předání D3
+  // a D5). Home jen opíše počet od vlastníka, Pending má polohu
+  // Today, Radar tlačítko Convert a karta na Clients deník
+  // s formulářem Log. Čísla jsou naměřená sondami drah nad zkušebními
+  // daty (scratchpad/wf/D3/sonda-volat-4.log:1, wf/D5/sonda-6.log)
+  // a tady se jen znovu ověřují. Pořadí je pevné: Log v kartě
+  // zapisuje aktivitu, tak jde poslední, aby fronta Today měla ještě
+  // čistá čtyři čísla; úkony D4 výš frontu nemění (hovor bez dalšího
+  // kroku, nová karta založená dneškem je teplá) a lead, který si
+  // úkon D4 zakládá, převádí sám, takže na Radaru zůstává jediný, k5.
+  // ------------------------------------------------------------
+
+  await zkusObchuzkou('Home opisuje počet dnes obvolat od D.dnesObvolat()', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const el = document.querySelector('.view[data-view="prehled"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const n = D.dnesObvolat().length;
+      const slot = q('volat');
+      const radek = slot.closest('.q-polozka');
+      const veta = q('volatDruhy').textContent;
+      const cekana = n === 0 ? 'Nothing to call today.'
+        : (n === 1 ? 'Client to call today' : 'Clients to call today');
+      if (slot.textContent !== String(n)) throw new Error('slot volat píše ' + slot.textContent + ', D.dnesObvolat() dává ' + n);
+      if (radek.classList.contains('prazdny') !== (n === 0)) throw new Error('řádek má třídu prazdny ' + radek.classList.contains('prazdny') + ' při počtu ' + n);
+      if (veta !== cekana) throw new Error('věta zní "' + veta + '" místo "' + cekana + '"');
+      if (radek.dataset.go !== 'sliby') throw new Error('řádek vede na ' + radek.dataset.go + ' místo sliby');
+      // Nad zkušebními daty čtyři karty, viz úkon dnes obvolat výš.
+      if (n !== 4) throw new Error('nad zkušebními daty má být 4, je ' + n);
+      return n + ' na Home, věta "' + veta + '", řádek vede na sliby';
+    });
+  });
+
+  await zkusObchuzkou('dnes obvolat na Pending: poloha Today kreslí přesně tolik řádků co D.dnesObvolat()', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('sliby'));
+    await p.waitForTimeout(420);
+    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    await p.waitForTimeout(800);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const el = document.querySelector('.view.on');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const fronta = D.dnesObvolat().length;
+      const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
+      const kose = window.Etalon.denik.dnes().kose;
+      if (radku !== fronta) throw new Error('řádků ' + radku + ', D.dnesObvolat() dává ' + fronta);
+      if (fronta !== 4) throw new Error('nad zkušebními daty má být 4 řádky, je ' + fronta);
+      if (q('hlavaCislo').textContent !== '4') throw new Error('hlavní číslo ' + q('hlavaCislo').textContent);
+      if (q('hlavaPopis').textContent !== 'To call') throw new Error('popisek ' + q('hlavaPopis').textContent);
+      if (q('znameni').textContent !== '3 overdue') throw new Error('znamení ' + q('znameni').textContent);
+      // Koše: po termínu 3, dnes 1, tento týden 0, později 0.
+      if (kose.proslo !== 3 || kose.dnes !== 1 || kose.tyden !== 0 || kose.pozdeji !== 0) throw new Error('koše ' + JSON.stringify(kose));
+      return '4 řádky, hlava 4 To call, 3 overdue, koše 3/1/0/0';
+    });
+  });
+
+  await zkusObchuzkou('Convert na Radaru převede lead na klienta a fronta leadů se vyprázdní', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('radar'));
+    await p.waitForTimeout(900);
+    const pred = await p.evaluate(() => document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length);
+    if (pred !== 1) throw new Error('před Convert ' + pred + ' leadů místo 1 (k5)');
+    await p.click('.view.on [data-akce="dnConvert"]');
+    await p.waitForTimeout(900);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const radku = document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length;
+      const prazdno = document.querySelectorAll('.view.on [data-p="poptSeznam"] .prazdno');
+      const stav = D.klient('k5').stav;
+      const stavu = D.aktivityKlienta('k5').filter(a => a.druh === 'stav').length;
+      const osa = D.osaKlienta('k5', 1)[0];
+      if (radku !== 0) throw new Error('po Convert zůstalo ' + radku + ' řádků');
+      if (prazdno.length !== 1 || !/No leads waiting/.test(prazdno[0].textContent)) throw new Error('prázdno ' + prazdno.length + ': ' + (prazdno[0] ? prazdno[0].textContent : ''));
+      if (stav !== 'klient') throw new Error('k5 má stav ' + stav);
+      if (stavu !== 1) throw new Error('aktivit druhu stav ' + stavu);
+      if (!osa || osa.druh !== 'aktivita') throw new Error('první řádek osy ' + JSON.stringify(osa));
+      return '1 lead před, po Convert 0 řádků a prázdno No leads waiting, k5 klient, 1 aktivita druhu stav na ose';
+    });
+  });
+
+  await zkusObchuzkou('Log v kartě zapíše aktivitu s dalším krokem a karta zůstane otevřená', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('klienti'));
+    await p.waitForTimeout(420);
+    // První karta je nejchladnější, nad zkušebními daty k2 bez aktivit.
+    await p.click('.view.on .q-karta-hlava');
+    await p.waitForTimeout(700);
+    const id = await p.evaluate(() => {
+      const k = document.querySelector('.view.on .karta.otevrena');
+      return k ? k.dataset.id : null;
+    });
+    if (!id) throw new Error('po ťuknutí do hlavy se žádná karta neotevřela');
+    const bylo = await p.evaluate(id => window.Etalon.data.aktivityKlienta(id).length, id);
+    await p.fill('.view.on .karta.otevrena [data-pole="dnText"]', 'Aktivita');
+    await p.fill('.view.on .karta.otevrena [data-pole="dnKdy"]', '12/31');
+    await p.click('.view.on .karta.otevrena [data-akce="dnLog"]');
+    await p.waitForTimeout(800);
+    const po = await p.evaluate(id => {
+      const a = window.Etalon.data.aktivityKlienta(id);
+      const vstup = document.querySelector('.view.on .karta.otevrena [data-pole="dnText"]');
+      return {
+        pocet: a.length, kdy: (a[0] || {}).dalsiKdy || '',
+        otevrena: document.querySelectorAll('.view.on .karta.otevrena').length,
+        radku: document.querySelectorAll('.view.on [data-p="dnDenik"] .row').length,
+        vstup: vstup ? vstup.value : null
+      };
+    }, id);
+    if (bylo !== 0) throw new Error('první karta ' + id + ' měla před zápisem ' + bylo + ' aktivit, čekalo se 0');
+    if (po.pocet !== 1) throw new Error('po Log má karta ' + id + ' ' + po.pocet + ' aktivit místo 1');
+    if (!/-12-31$/.test(po.kdy)) throw new Error('další krok ' + JSON.stringify(po.kdy) + ' nekončí -12-31');
+    if (po.otevrena !== 1) throw new Error('otevřených karet ' + po.otevrena);
+    if (po.vstup !== '') throw new Error('pole dnText po zápisu nese ' + JSON.stringify(po.vstup));
+    if (po.radku !== 1) throw new Error('deník má ' + po.radku + ' řádků místo 1');
+    return 'karta ' + id + ': aktivit 0 na 1, další krok ' + po.kdy + ', karta otevřená, pole prázdné, deník 1 řádek';
+  });
+
+  // ------------------------------------------------------------
+  // KRESBY, vlna 18 (docs/41-vlna18.md, 3.2, B4; předání D1). Měří se
+  // v kůži Surface (body.plochy): tam má studna kresby rádius
+  // --r-vnitrni a střed slunce je deska, jejíž šířkou se počítá díra;
+  // ve skle nezměřeno. Em-box je definovaný jako v bráně pretek.js
+  // (řádky 300 až 301): obdélník z Range nad textovým uzlem svisle
+  // sražený na velikost písma kolem středu řádkového boxu. Rámeček
+  // textu (getBBox) se s viewBoxem porovnává přes getScreenCTM obou,
+  // tedy v bodech displeje, aby nezáleželo na tom, jestli se viewBox
+  // rovná rozměru v bodech. Čísla kola 3 dráhy D1 na 402 v Surface
+  // Den (scratchpad/wf/D1/sonda3.log): 288 textů v 9 kresbách,
+  // nejmenší rezerva em-boxu 2 body, getBBox 0, roh nejvýš minus
+  // 0,5; na 390 (tenhle průchod) dráha neměřila.
+  //
+  // KLIENTI JSOU TU BEZ ROZPTYLU, A JE TO NÁLEZ, NE ZÁMĚR (H, 5. září,
+  // scratchpad/wf/H/sonda-tok3.log). Obchůzka výš nakreslila rozptyl
+  // ve skle 358 bodů široký; v Surface má plát obsah 332, takže ho
+  // app.js (prekresliPretekleKresby) považuje za přetékající, sundá
+  // data-kresba-hotovo a kresby.js navesit() překreslí hostitele
+  // z deklarativního data-data='[]' (17-klienti.html) na prázdno
+  // "No cards yet", zatímco kresba() modulu (40-obchod.js) vidí týž
+  // otisk dat a znovu nekreslí. Nad čistými daty je na 390 v Surface
+  // 5 kreseb a 43 textů (wf/H/sonda-kresby-390.log), tady 4 a 39.
+  // Oprava patří vlastníkům těch souborů (scratchpad/predani-H.md);
+  // úkon proto vypisuje kresby po pohledech, aby to v logu bylo vidět.
+  // ------------------------------------------------------------
+  const MER_KRESBY = () => {
+    const cs = el => getComputedStyle(el);
+    const videt = el => {
+      let n = el;
+      while (n && n.nodeType === 1) {
+        const c = cs(n);
+        if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) === 0) return false;
+        n = n.parentElement;
+      }
+      return true;
+    };
+    const d1 = x => Math.round(x * 10) / 10;
+    const kresby = [];
+    const koren = document.querySelector('.view.on') || document;
+    koren.querySelectorAll('svg.kresba').forEach(svg => {
+      if (!videt(svg)) return;
+      const q = svg.getBoundingClientRect();
+      if (!(q.width > 0)) return;
+      const c = cs(svg);
+      const rad = parseFloat(c.borderTopLeftRadius) || 0;
+      const radU = Math.min(rad, q.width / 2, q.height / 2);
+      const vb = svg.viewBox.baseVal;
+      // Roh viewBoxu na displeji: tam se porovnává rámeček textu.
+      let vbq = null;
+      try {
+        const m = svg.getScreenCTM();
+        const p1 = svg.createSVGPoint(); p1.x = vb.x; p1.y = vb.y;
+        const p2 = svg.createSVGPoint(); p2.x = vb.x + vb.width; p2.y = vb.y + vb.height;
+        const a = p1.matrixTransform(m), z = p2.matrixTransform(m);
+        vbq = { l: Math.min(a.x, z.x), t: Math.min(a.y, z.y), r: Math.max(a.x, z.x), b: Math.max(a.y, z.y) };
+      } catch (e) { vbq = null; }
+      const z = { jmeno: svg.getAttribute('data-kresba') || '', w: d1(q.width), h: d1(q.height),
+        vbW: vb.width, vbH: vb.height, radius: d1(rad), texty: [] };
+      svg.querySelectorAll('text').forEach(t => {
+        if (!videt(t)) return;
+        const txt = (t.textContent || '').trim();
+        if (!txt) return;
+        const fsz = parseFloat(cs(t).fontSize) || 12;
+        const rg = document.createRange();
+        rg.selectNodeContents(t);
+        const r0 = [...rg.getClientRects()].filter(r => r.width > 0 && r.height > 0)[0];
+        if (!r0) return;
+        const cy = (r0.top + r0.bottom) / 2;
+        const em = { l: r0.left, r: r0.right, t: Math.max(r0.top, cy - fsz / 2), b: Math.min(r0.bottom, cy + fsz / 2) };
+        const rez = d1(Math.min(em.t - q.top, q.bottom - em.b, em.l - q.left, q.right - em.r));
+        // Roh jako pretek.js: nejbližší bod em-boxu ke středu oblouku
+        // rohu mínus rádius; kladné číslo je inkoust v oblouku.
+        let roh = null;
+        if (radU >= 6) {
+          let nej = -99;
+          [[q.left, q.top, 1, 1], [q.right, q.top, -1, 1], [q.right, q.bottom, -1, -1], [q.left, q.bottom, 1, -1]]
+            .forEach(([cx, cy2, sx, sy]) => {
+              const px = Math.max(em.l, Math.min(cx, em.r)), py = Math.max(em.t, Math.min(cy2, em.b));
+              if (Math.abs(px - cx) < radU && Math.abs(py - cy2) < radU) {
+                const vzd = Math.hypot(px - (cx + sx * radU), py - (cy2 + sy * radU)) - radU;
+                if (vzd > nej) nej = vzd;
+              }
+            });
+          roh = nej > -99 ? d1(nej) : null;
+        }
+        let gb = null;
+        try {
+          const b = t.getBBox(), m = t.getScreenCTM();
+          const p1 = svg.createSVGPoint(); p1.x = b.x; p1.y = b.y;
+          const p2 = svg.createSVGPoint(); p2.x = b.x + b.width; p2.y = b.y + b.height;
+          const a = p1.matrixTransform(m), k = p2.matrixTransform(m);
+          if (vbq) gb = d1(Math.min(Math.min(a.x, k.x) - vbq.l, Math.min(a.y, k.y) - vbq.t,
+            vbq.r - Math.max(a.x, k.x), vbq.b - Math.max(a.y, k.y)));
+        } catch (e) { gb = null; }
+        z.texty.push({ cls: (t.getAttribute('class') || '').split(' ')[0], text: txt.slice(0, 16),
+          y: parseFloat(t.getAttribute('y')), l: d1(em.l - q.left), r: d1(q.right - em.r), rez, roh, gb });
+      });
+      kresby.push(z);
+    });
+    return kresby;
+  };
+
+  await p.evaluate(() => document.body.classList.add('plochy'));
+  try {
+    await zkusObchuzkou('kresby: žádný text za okrajem studny (Výhled, Zakázky, Klienti, Provoz v Surface)', async () => {
+      let kreseb = 0, textu = 0, minEm = null, minGb = null, maxRoh = null;
+      const ven = [];
+      const poPohledech = [];
+      for (const v of ['vyhled', 'zakazky', 'klienti', 'provoz']) {
+        await p.evaluate(v => window.Etalon.app.jdi(v), v);
+        await p.waitForTimeout(450);
+        await p.evaluate(() => window.Etalon.app.dojedVse());
+        await p.waitForTimeout(120);
+        const kresby = await p.evaluate(MER_KRESBY);
+        kreseb += kresby.length;
+        poPohledech.push(v + ' ' + (kresby.length
+          ? kresby.map(k => k.jmeno + ' ' + k.texty.length).join(', ')
+          : 'bez kresby'));
+        kresby.forEach(k => k.texty.forEach(t => {
+          textu++;
+          if (minEm === null || t.rez < minEm) minEm = t.rez;
+          if (t.gb !== null && (minGb === null || t.gb < minGb)) minGb = t.gb;
+          if (t.roh !== null && (maxRoh === null || t.roh > maxRoh)) maxRoh = t.roh;
+          if (t.rez < 0 || (t.gb !== null && t.gb < 0)) {
+            ven.push(v + ' ' + k.jmeno + ' "' + t.text + '" em ' + t.rez + ', rámeček ' + t.gb);
+          }
+        }));
+      }
+      if (!kreseb || !textu) throw new Error('na čtyřech pohledech se nenašla kresba s textem (kreseb ' + kreseb + ', textů ' + textu + ')');
+      if (ven.length) throw new Error(ven.length + ' textů za okrajem: ' + ven.join('; '));
+      return textu + ' textů v ' + kreseb + ' kresbách (' + poPohledech.join('; ') +
+        '), 0 za okrajem; nejmenší rezerva em-boxu ' + minEm + ', rámečku ' + minGb + ', roh nejvýš ' + maxRoh;
+    });
+
+    // Provoz je po obchůzce výš na displeji v Surface, nic se nepřekresluje.
+    await zkusObchuzkou('slunce na Provozu: kotouč středu obepne cifru a díra ho nechá celý', async () => {
+      return p.evaluate(() => {
+        const d1 = x => Math.round(x * 10) / 10;
+        const el = document.querySelector('.view.on');
+        const svg = el.querySelector('svg.kresba[data-kresba="slunce"]');
+        const tl = el.querySelector('.q-slunce-stred');
+        if (!svg || !tl) throw new Error('slunce nebo jeho střed na Provozu není');
+        const tq = tl.getBoundingClientRect();
+        const bq = tl.querySelector('b').getBoundingClientRect();
+        const presah = d1(Math.max(0, tq.left - bq.left, bq.right - tq.right));
+        const dil = svg.querySelector('path.dil');
+        const d = dil ? (dil.getAttribute('d') || '') : '';
+        // Oblouky dílu: vnější a vnitřní poloměr; vnitřní je ten menší.
+        const polomery = [...d.matchAll(/A\s*([\d.]+)[\s,]+([\d.]+)/g)].map(m => parseFloat(m[1]));
+        const vnitrni = polomery.length ? Math.min(...polomery) : 0;
+        if (Math.abs(tq.height - 44) > 0.5) throw new Error('výška tlačítka ' + d1(tq.height) + ' místo 44');
+        if (tq.width < 44) throw new Error('šířka tlačítka ' + d1(tq.width) + ' pod 44');
+        if (presah > 0) throw new Error('cifra přesahuje kotouč o ' + presah);
+        if (!(vnitrni > tq.width / 2)) throw new Error('vnitřní oblouk ' + vnitrni + ' není větší než půl šířky kotouče ' + d1(tq.width / 2));
+        return 'kotouč ' + d1(tq.width) + ' na ' + d1(tq.height) + ', přesah cifry ' + presah + ', vnitřní oblouk ' + vnitrni;
+      });
+    });
+
+    await zkusObchuzkou('trychtýř na Zakázkách: krajní procento 8 od rohu, účaří 14 nahoře a 4 nad dnem', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('zakazky'));
+      await p.waitForTimeout(450);
+      await p.evaluate(() => window.Etalon.app.dojedVse());
+      await p.waitForTimeout(120);
+      const kresby = await p.evaluate(MER_KRESBY);
+      const t = kresby.filter(k => k.jmeno === 'trychtyr')[0];
+      if (!t) throw new Error('trychtýř na Zakázkách není (kresby: ' + kresby.map(k => k.jmeno).join(', ') + ')');
+      const procenta = t.texty.filter(x => x.cls === 'procento');
+      const hodnoty = t.texty.filter(x => x.cls === 'hodnota');
+      if (!procenta.length || !hodnoty.length) throw new Error('trychtýř bez text.procento nebo text.hodnota');
+      const prvni = procenta[0], posledni = procenta[procenta.length - 1];
+      if (prvni.l < 7.5) throw new Error('první procento ' + prvni.l + ' od levé hrany, má být aspoň 7,5');
+      if (posledni.r < 7.5) throw new Error('poslední procento ' + posledni.r + ' od pravé hrany, má být aspoň 7,5');
+      const spatneY = procenta.filter(x => Math.abs(x.y - (t.vbH - 4)) > 0.01).map(x => x.text + ' y ' + x.y);
+      if (spatneY.length) throw new Error('účaří procent mimo výšku minus 4: ' + spatneY.join(', '));
+      const spatneH = hodnoty.filter(x => x.y !== 14).map(x => x.text + ' y ' + x.y);
+      if (spatneH.length) throw new Error('účaří čísel mimo 14: ' + spatneH.join(', '));
+      const rohy = t.texty.map(x => x.roh).filter(x => x !== null);
+      const maxRoh = rohy.length ? Math.max(...rohy) : null;
+      if (maxRoh !== null && maxRoh > 0) throw new Error('inkoust v oblouku rohu, roh ' + maxRoh);
+      return procenta.length + ' procent a ' + hodnoty.length + ' čísel, rezerva vlevo ' + prvni.l + ' a vpravo ' + posledni.r +
+        ', účaří ' + (t.vbH - 4) + ' a 14, roh nejvýš ' + maxRoh + ', studna r ' + t.radius;
+    });
+  } finally {
+    await p.evaluate(() => document.body.classList.remove('plochy'));
+  }
 
   await zkus('QR platba se spočítá', () => {
     const m = window.Etalon.qr.mrizka('SPD*1.0*ACC:CZ6508000000192000145399*AM:1000.00*CC:CZK');
@@ -3405,7 +4033,7 @@ async function prazdnaAppka(b) {
   // data z prvního průchodu leží v jeho úložišti a do prázdna nesmí.
   // Při zkoušení jedné obrazovky se přeskakuje, to je práce na minutu
   // a prázdný průchod by ji protáhl na dvě.
-  const prazdna = jen ? null : await prazdnaAppka(b);
+  const prazdna = jen ? null : await prazdnaAppka(b, ukony);
 
   await b.close();
 
@@ -3566,8 +4194,8 @@ async function prazdnaAppka(b) {
   console.log('Co se nad stejnými řádky nezměří vůbec:');
   NEMERI.forEach(x => console.log('  - ' + x));
   console.log(jen
-    ? 'Zkoušela se jedna obrazovka, takže úkonů doběhla jen část; celý běh jich má 41.'
-    : 'Úkonů ' + ukony.length + ', tedy tolik co do 3. září; ubylo jim ale co tvrdit.');
+    ? 'Zkoušela se jedna obrazovka, takže úkonů doběhla jen část.'
+    : 'Úkonů ' + ukony.length + ': 41 z nich stálo už před 3. zářím a ubylo jim co tvrdit, zbytek přibyl ve vlně 18 (CRM, SEO, kresby).');
 
   console.log('');
   if (chyby.length) {

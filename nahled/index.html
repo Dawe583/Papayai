@@ -6506,6 +6506,14 @@ body.plochy {
      vyjímají: kruh v kruhu je soustředný sám. Měří třída F v pretek.js. */
   --r-vnitrni: calc(var(--r-l) - 12px);
   --r-vnitrni-m: calc(var(--r-m) - 4px);
+  /* Kus v plátu s odsazením 16 (vlna 18, předání D2): 26 mínus 16, tedy
+     10. Odznak reflektoru (kokonut.css, .q-reflektor-odznak) si to zatím
+     počítá místně calc(var(--r-l) - var(--s2)), protože token pro 16
+     nebyl; brána pretek.js na něm hlásila klíč "q-reflektor-odznak r26
+     pad16 > r18" na sedmi pohledech a ve vzorníku, 16 klíčů Surface Den,
+     po přepočtu 0 (scratchpad/wf/D2/pretek-4.log:10). Kdo sází odsazení
+     16, bere tenhle token, ne výpočet u pravidla. */
+  --r-vnitrni-l: calc(var(--r-l) - 16px);
 }
 
 /* ===== NOC. Týž žebřík, jiný plast.

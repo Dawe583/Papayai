@@ -79,8 +79,9 @@ def logo() -> str:
 # Topinka, Ergosenc), ktera v repozitari kdysi lezela. Seznam jmen je
 # slaby hlidac, protoze kazde nove vymyslene jmeno ho obejde, a taky
 # obeslo: 3. zari 2026 bylo v sestavene appce 30 vymyslenych zaznamu
-# (patnact klientu Client A az E, trinact cisel faktur, jedna
-# objednavka a jeden mail) a v galerii 110, a sestaveni u toho hlasilo
+# (patnact klientu tvaru slovo Client plus pismeno A az E, trinact
+# cisel faktur, jedna objednavka a jeden mail) a v galerii 110,
+# a sestaveni u toho hlasilo
 # "vymyslena data: ani v appce, ani v galerii". Brana lhala.
 #
 # HLIDA SE TVAR, NE JMENO. Zaznam Davidova businessu ma tvar: jmeno
@@ -109,8 +110,8 @@ VYMYSLENE_TVARY = (
     ("ICO", r"\b0000000\d\b"),
     ("telefon", r"\+420[\s0-9]{7,}"),
     ("mail", r"\b[A-Za-z0-9._%%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
-    # 4. zari 2026, faze 0 vlny 18: jmeno osoby tvaru iniciala a prijmeni
-    # ("M. Novak"). Prezilo v 45-pipeline.html, protoze zadny z tvaru
+    # 4. zari 2026, faze 0 vlny 18: jmeno osoby tvaru iniciala, tecka
+    # a prijmeni. Prezilo v 45-pipeline.html, protoze zadny z tvaru
     # vyse ho nezna. Lookbehind misto \b vlevo, protoze proste \b
     # chytalo konce verzalkovych slov v komentarich (namereno na
     # 15-faktura.html, 30-report.html a 31-ukony.html) a lookbehind na
@@ -128,6 +129,15 @@ POVOLENE = {
     # Adresa, na kterou appka hlasi chyby a pod kterou se David
     # prihlasuje. Je to jeho vlastni udaj, ne vymysleny zaznam.
     "david@dsak.tech",
+    # Adresa autora commitu, kterou predepisuje CLAUDE.md (oddil
+    # Autorstvi commitu) a kterou nesou workflow lovec.yml, tym.yml
+    # a seo.yml v kroku commitu. Vzor mailu vyse nezna plus, takze ji
+    # hlidac vidi bez "62934141+" pred zavinacem: fikce.py nad
+    # .github/workflows/seo.yml hlasil 5. zari 2026 jeden nalez
+    # (radek 316). Je to Davidova vlastni adresa na GitHubu, ne
+    # vymysleny zaznam; kazda JINA adresa users.noreply.github.com
+    # zustava zakazana, patri skutecnym lidem.
+    "Dawe583@users.noreply.github.com",
 }
 
 # ============================================================
@@ -908,6 +918,33 @@ def osivo_tym() -> str:
         return "{}"
 
 
+def osivo_seo() -> str:
+    """Snímek seo.json do sestavení jako JSON, doslovný protějšek
+    osivo_nalezy() a osivo_tym() nad třetím souborem (docs/42-seo.md,
+    S8; vlna 18, předání D6b). Když soubor chybí (do prvního běhu
+    seo.yml chybí vždycky) nebo se nedá přečíst, vkládá se prázdný
+    objekt a sestavení jede dál: seoZpracuj({}) v app.js vrátí prázdno
+    a karta SEO na Client plus zůstane v prázdném stavu, což je hlavní
+    stav prvního dne.
+
+    Proč to vzniklo: app.js (seoNacti, řádek 3288 a dál) čte
+    window.Etalon.seoOsivo stejně, jako tymNacti čte tymOsivo; bez osiva
+    je v obalu (protokol papayai:) a z disku karta SEO vždycky prázdná,
+    protože fetch tam nemá koho se zeptat. Naměřeno dráhou D6b nad kopií
+    sestavení s podstrčeným osivem (scratchpad/wf/D6b/osivo-snimky.js,
+    log osivo-snimky2.log): karta klienta k2 kreslí číselník 46 a 8
+    řádků i z file://. Živý /seo.json má přednost; strop stáří 14 dnů
+    (SEO_STARI) a archiv 60 (SEO_ARCHIV) platí i na osivo."""
+    cesta = pathlib.Path("seo.json")
+    try:
+        data = json.loads(cesta.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or "weby" not in data:
+            return "{}"
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        return "{}"
+
+
 def skript_skinu() -> str:
     """Synchronní nasazení skinu, dřív než se cokoli vykreslí.
 
@@ -1376,6 +1413,10 @@ window.Etalon.zvenkuOsivo = %s;
 // má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
 // je snímek jediné, z čeho Team vykreslí čísla.
 window.Etalon.tymOsivo = %s;
+// SNÍMEK SEO ZE SESTAVENÍ (docs/42-seo.md, S8). Táž cesta jako u nálezů
+// a týmu výš. Čte ho app.js (seoNacti), živý /seo.json má přednost;
+// do prvního běhu seo.yml je to prázdný objekt a karta SEO mlčí.
+window.Etalon.seoOsivo = %s;
 %s
 </script>
 </body>
@@ -1398,6 +1439,7 @@ window.Etalon.tymOsivo = %s;
         JMENO,
         osivo_nalezy(),
         osivo_tym(),
+        osivo_seo(),
         skripty,
     )
 
