@@ -1,6 +1,6 @@
 {
   "verze": 2,
-  "vzniklo": "2026-09-04",
+  "vzniklo": "2026-09-05",
   "nalezy": [
     {
       "id": "8ca6fd00b73347999691d1adce5625a0",
@@ -9,6 +9,24 @@
       "castka": 1498530,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/8ca6fd00b73347999691d1adce5625a0",
+      "do": null
+    },
+    {
+      "id": "bd91d6e160b34ea888117221d34bf14a",
+      "nadpis": "Prodloužení pozáruční podpory aplikačních serverů",
+      "veta": "Zadavatel Český úřad zeměměřický a katastrální. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1498530,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/bd91d6e160b34ea888117221d34bf14a",
+      "do": null
+    },
+    {
+      "id": "3dbbba7840c54d8cad16ef0fbc2d79a6",
+      "nadpis": "Zajištění podpory a poskytování služeb softwarového řešení",
+      "veta": "Zadavatel Základní umělecká škola Boskovice, příspěvková organizace. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 260000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/3dbbba7840c54d8cad16ef0fbc2d79a6",
       "do": null
     },
     {
@@ -21,30 +39,12 @@
       "do": null
     },
     {
-      "id": "0a64672a1b244e08827350f744529c1e",
-      "nadpis": "Služby v oblasti výpočetní techniky",
-      "veta": "Zadavatel PAMÁTNÍK TEREZÍN. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 150000,
+      "id": "627a8444b5c847498489ec4bbc8825d2",
+      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
+      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1680000,
       "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/0a64672a1b244e08827350f744529c1e",
-      "do": null
-    },
-    {
-      "id": "6f25f3527869435bb9f1054ee73857d5",
-      "nadpis": "Dodávka forenzního softwaru",
-      "veta": "Zadavatel Krajské ředitelství policie Pardubického kraje. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 371500,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/6f25f3527869435bb9f1054ee73857d5",
-      "do": null
-    },
-    {
-      "id": "195ccae886554bd48a9a2255860a25f2",
-      "nadpis": "Poskytování služeb technické podpory, hostingu a rozvoje",
-      "veta": "Zadavatel Památník národního písemnictví. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 370704,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/195ccae886554bd48a9a2255860a25f2",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/627a8444b5c847498489ec4bbc8825d2",
       "do": null
     }
   ]
