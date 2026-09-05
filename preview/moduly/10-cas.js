@@ -1561,14 +1561,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var q = jmeno.trim().toLowerCase();
     var k = D.db.klienti.filter(function (x) { return x.jmeno.toLowerCase() === q; })[0];
     if (k) return k.id;
-    return D.zmen(function (d) {
-      var id = 'k' + Date.now().toString(36);
-      d.klienti.push({
-        id: id, jmeno: jmeno.trim(), ico: '', kontakt: '', odkud: 'ručně',
-        mesto: '', poznamka: '', prvni: D.den(D.dnes())
-      });
-      return id;
-    });
+    // Karta vzniká jedinou cestou, D.novyKlient() (vlna 18, C3). Do té
+    // doby tu vznikal třetí tvar karty: id 'k' + Date.now() bez náhodné
+    // části a záznam bez stavu, webu a štítků. grep klienti.push nad
+    // sestavením dával 4 místa, po přepojení 2, obě v data.js.
+    return D.novyKlient({ jmeno: jmeno.trim() });
   }
 
   /** Komu se nová zakázka přiřadí. Volič WHO na Nové zakázce nemá kam

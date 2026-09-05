@@ -65,6 +65,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app; }
+  // Deník kontaktů (42-denik.js) leží v pořadí modulů za tímhle souborem,
+  // tak se hledá při použití taky; sestavení bez něj je legitimní.
+  function DN() { return window.Etalon.denik || null; }
 
   // ============================================================
   // NÁŘADÍ
@@ -413,20 +416,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // ============================================================
   // ZÁPISY DO DAT
-  // data.js má úkony na zakázky, čas a peníze, na klienty, nabídky
-  // a sliby ne. Píšou se proto odsud, ale pořád jedinou povolenou cestou,
-  // tedy přes zmen(): ta uloží a řekne to obrazovkám.
+  // data.js má úkony na zakázky, čas, peníze a od vlny 18 i na karty
+  // klientů (D.novyKlient); na nabídky a sliby ne. Ty se píšou odsud,
+  // ale pořád jedinou povolenou cestou, tedy přes zmen(): ta uloží
+  // a řekne to obrazovkám.
   // ============================================================
 
+  /** Nová karta jde jedinou cestou, D.novyKlient() (vlna 18, C3). Do té
+      doby tu vznikal druhý tvar karty bez stavu, webu a štítků a
+      klienti.push stálo v sestavení na 4 místech; po přepojení na 2,
+      obě v data.js (novyKlient a prijmiNalez). Bez jména vrátí null. */
   function novyKlient(jmeno, odkud) {
-    return D.zmen(function (d) {
-      var id = noveId('k');
-      d.klienti.push({
-        id: id, jmeno: jmeno, ico: '', kontakt: '', odkud: odkud || 'ručně',
-        mesto: '', poznamka: '', prvni: D.den(D.dnes())
-      });
-      return id;
-    });
+    return D.novyKlient({ jmeno: jmeno, odkud: odkud });
   }
 
   function upravKlienta(id, pole, hodnota) {
@@ -500,14 +501,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return mapa;
   }
 
-  /** Co u mě klient utratil. Ze zaplacených faktur, ne z cen zakázek:
-      cena je dohoda, zaplaceno je fakt. */
-  function utratil(id) {
-    var jeho = jehoZakazky(id);
-    return D.db.platby.reduce(function (a, x) {
-      return (x.zaplaceno && jeho[x.zakazka]) ? a + x.castka : a;
-    }, 0);
-  }
+  /** Co u mě klient utratil: D.utratil() (vlna 18, C4), tedy zaplacené
+      faktury zakázek plus ruční faktury na klienta. Místní kopie do
+      vlny 18 ruční faktury neviděla, a dnesObvolat() v data.js počítá
+      teplo z téhož čísla, takže karta a fronta musí číst jedno místo. */
+  function utratil(id) { return D.utratil(id); }
 
   /** Jak platí. Otevřená faktura po splatnosti přebije všechno ostatní,
       protože to je stav, ne historie. Jinak rozhoduje průměrné zpoždění
@@ -542,62 +540,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { text: 'pays ' + D.dnu(prumer) + ' late', pozde: false, stav: 'varovani' };
   }
 
-  /** Poslední kontakt. Nikde se neukládá, skládá se ze stop, které po sobě
-      klient v datech nechal: posun fáze, faktura, nabídka, zápis z hovoru.
-      Zapsaná hodina bývala pátou stopou a odešla s evidencí hodin.
-      Vlastní pole by znamenalo další věc, kterou musím ručně udržovat,
-      a přesně na tom osobní nástroje umírají. */
-  function posledniKontakt(k) {
-    var jeho = jehoZakazky(k.id);
-    var kdy = k.prvni || '';
-    function novejsi(d) { if (d && d > kdy) kdy = d; }
+  /** Poslední kontakt: maximum jedné osy z data.js (D.posledniKontakt,
+      vlna 18, C4) přes řádky, které jsou styk s klientem, nikdy
+      z budoucnosti. Do vlny 18 se tu skládal z vlastní hromádky, která
+      neviděla aktivity deníku ani ruční faktury, takže zapsaný hovor
+      kartu neohřál; úkon "aktivita se zapíše a objeví se v ose
+      i v posledním kontaktu" v projdi.js to hlídá. */
+  function posledniKontakt(k) { return D.posledniKontakt(k.id); }
 
-    zakazkyKlienta(k.id).forEach(function (z) {
-      (z.historie || []).forEach(function (h) { novejsi(h.kdy); });
-    });
-    D.db.platby.forEach(function (x) {
-      if (!jeho[x.zakazka]) return;
-      novejsi(x.vystaveno);
-      novejsi(x.zaplaceno);
-    });
-    D.db.nabidky.forEach(function (n) {
-      if (n.klient !== k.id) return;
-      novejsi(n.odeslano);
-      novejsi(n.odpoved);
-    });
-    D.db.zapisy.forEach(function (w) {
-      if (jeho[w.vazba]) novejsi(D.den(new Date(w.cas)));
-    });
-    return kdy;
-  }
-
-  // Lhůta chladnutí ve dnech. Klient bez obratu má devadesát dní, ten,
-  // kdo mi vydělal nejvíc, třicet. Mezi tím se přechází plynule podle
-  // podílu na obratu, aby si stupnici nemusel nikdo nastavovat.
-  var LHUTA_KLID = 90;
-  var LHUTA_NEJ = 30;
-
+  /** Nejvyšší obrat mezi klienty, strop pro teplo. Počítá se jednou na
+      překreslení seznamu (poradiKaret), ne pro každou kartu zvlášť:
+      D.teplo() bez stropu si ho počítá samo a nad šesti kartami
+      zkušebních dat by to bylo šest průchodů platbami navíc. */
   function nejvyssiObrat() {
     return D.db.klienti.reduce(function (a, k) {
       return Math.max(a, utratil(k.id));
     }, 0);
   }
 
-  /** Teplo vztahu. Není to čas od kontaktu, je to čas od kontaktu proti
-      tomu, co si u mě klient nechal. Plný sloupec je čerstvý kontakt,
-      prázdný znamená ticho delší, než u tohohle klienta smí být. */
-  function teplota(k, strop) {
-    var kdy = posledniKontakt(k);
-    var dnu = kdy ? Math.max(0, dnuOd(kdy)) : 0;
-    var podil = strop > 0 ? Math.min(1, utratil(k.id) / strop) : 0;
-    var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
-    return {
-      kdy: kdy,
-      dnu: dnu,
-      lhuta: lhuta,
-      teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta))
-    };
-  }
+  /** Teplo vztahu: D.teplo() (vlna 18, C4 a C5), tedy čas od posledního
+      kontaktu proti tomu, co si u mě klient nechal, s lhůtou 90 dnů
+      bez obratu a 30 u nejlepšího. Lhůty i výpočet se přestěhovaly do
+      data.js, protože D.dnesObvolat() řadí studené karty podle téhož
+      čísla a dvě kopie by se rozešly; teplo karty před přepojením
+      a po něm je nad zkušebními daty stejné (hlášení D5). */
+  function teplota(k, strop) { return D.teplo(k.id, strop); }
 
   function popisTepla(t) {
     return 'Relationship warmth, last contact ' + D.predDny(t.dnu) +
@@ -640,39 +607,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nezmizí z dat, jen se na kartu nekreslí.
   var STOP_STROP = 5;
 
-  /** Stopy klienta na časovou osu (.q-osa). Nikde se neukládají, skládají
-      se z toho, co appka beztak vede: posun fáze, faktura, nabídka, zápis
-      z hovoru. Je to táž hromádka dat, ze které počítá posledniKontakt()
-      výš, jen se čte celá, ne jen její maximum. Vlastní tabulka historie
-      by znamenala další věc, kterou musím ručně udržovat. */
+  /** Stopy klienta na časovou osu (.q-osa): prvních STOP_STROP řádků
+      jedné osy z data.js (D.osaKlienta, vlna 18, C4), tedy téže
+      hromádky, ze které se počítá poslední kontakt výš. Osa nese i
+      kontaktní osoby s datem karty (druh osoba, protože osoba datum
+      nemá); na časovou osu nepatří, člověk není událost, a na kartě
+      stojí o kus níž v People. */
   function stopy(k) {
-    var jeho = jehoZakazky(k.id);
-    var out = [];
-    function pridej(kdy, co) { if (kdy && co) out.push({ kdy: kdy, co: co }); }
+    // Jen to, co se už stalo: osa nese i slib s termínem v budoucnu a
+    // řádek "What happened" mu psal "-1 days ago" (snímek
+    // wf/D5/snimky/klienti-data-tel-den-cely.png); co je před člověkem,
+    // říká Next step výš a poloha Today na Pending.
+    var dnesek = D.den(D.dnes());
+    return osaKlienta(k.id).filter(function (r) { return r.kdy <= dnesek; })
+      .slice(0, STOP_STROP);
+  }
 
-    zakazkyKlienta(k.id).forEach(function (z) {
-      (z.historie || []).forEach(function (h, i) {
-        // První řádek historie není posun, je to založení zakázky.
-        pridej(h.kdy, (i === 0 ? 'Job ' + (z.cislo || '') + ' created'
-                               : 'Phase ' + (D.FAZE[h.faze] || '') + ', ' + (z.cislo || '')));
+  /** Osa klienta anglicky a bez osob, jedno místo pro kartu na Clients
+      i Historii na Client plus. data.js píše do osy české klíče (druh
+      aktivity "Hovor: text", stav nabídky "Proposal přijatá"); do vlny
+      18 je tu překládala STAV_EN a s jednou osou by se do anglické karty
+      vrátila čeština. Překlad drží deník (42-denik.js, anglicky()),
+      bez něj řádky projdou tak, jak leží v datech. */
+  function osaKlienta(id) {
+    var dn = DN();
+    return D.osaKlienta(id).filter(function (r) { return r.druh !== 'osoba'; })
+      .map(function (r) {
+        if (!dn || typeof dn.anglicky !== 'function') return r;
+        var kopie = {};
+        Object.keys(r).forEach(function (kl) { kopie[kl] = r[kl]; });
+        kopie.co = dn.anglicky(r.co);
+        return kopie;
       });
-    });
-    D.db.platby.forEach(function (x) {
-      if (!jeho[x.zakazka]) return;
-      pridej(x.vystaveno, 'Invoice issued');
-      pridej(x.zaplaceno, 'Invoice paid');
-    });
-    D.db.nabidky.forEach(function (n) {
-      if (n.klient !== k.id) return;
-      pridej(n.odeslano, 'Proposal sent');
-      pridej(n.odpoved, 'Proposal ' + slovem(STAV_EN, n.stav));
-    });
-    D.db.zapisy.forEach(function (w) {
-      if (jeho[w.vazba]) pridej(D.den(new Date(w.cas)), 'Call note');
-    });
-
-    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
-    return out.slice(0, STOP_STROP);
   }
 
   /** Řádky osy. Nejnovější stopa je nahoře a jen ona nese tečku v akcentu,
@@ -887,7 +853,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     { klic: 'dluzi', jmeno: 'Overdue',
       sedi: function (x) { return plati(x.k.id).pozde; } },
     { klic: 'pece', jmeno: 'In care',
-      sedi: function (x, pece) { return !!pece[x.k.id]; } }
+      sedi: function (x, pece) { return !!pece[x.k.id]; } },
+    // Leady, vlna 18 (C6): karty se stavem lead, tedy poptávky přijaté
+    // na Radaru (D.prijmiNalez). Štítek se sází jen, když nějaký lead
+    // je; nad zkušebními daty projdi.js právě jeden (pátá karta).
+    { klic: 'lead', jmeno: 'Leads',
+      sedi: function (x) { return x.k.stav === 'lead'; } }
   ];
 
   var stavFiltr = {};
@@ -999,6 +970,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>' +
       '<span class="lbl mt3">What happened</span>' +
       osaKod(stopy(k)) +
+      // Diary a People kreslí deník (42-denik.js, vlna 18, C6); bez něj
+      // je karta taková, jaká byla do vlny 18.
+      (DN() ? DN().telo(k) : '') +
       '<div class="hstack between mt3">' +
       '<a class="kontaktni" data-akce="kontakt" data-id="' + esc(k.id) + '"' +
       (k.kontakt ? ' href="mailto:' + esc(k.kontakt) + '"' : '') + '>' +
@@ -1450,6 +1424,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.klienti = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        // DENÍK V KARTĚ (42-denik.js, vlna 18, C6). Formulář, volič druhu
+        // a odkazy na lidi leží uvnitř karty, která se ťuknutím zavírá;
+        // ťuknutí do nich vyřizuje deník a karta se pod prstem nezavře.
+        var dn = DN();
+        if (dn && e.target.closest && dn.obsluz(e)) return;
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
@@ -2716,8 +2695,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // PROČ TO JDE SLOUČIT. Slib a nabídka jsou tentýž tvar: věta,
   // protějšek, lhůta a jediná otázka "ozve se to samo, nebo to musím
-  // zvednout já". Volič má proto dvě polohy a pod ním stojí jeden seznam,
-  // jedno hlavní číslo a jedno tlačítko, které mění jen sloveso.
+  // zvednout já". Volič měl proto dvě polohy a od vlny 18 (C6) tři:
+  // Today je fronta hovorů z D.dnesObvolat(). Pod ním stojí jeden
+  // seznam, jedno hlavní číslo a jedno tlačítko, které mění jen sloveso.
   //
   // Poloha se drží v paměti modulu, ne v datech. Je to poloha ruky nad
   // deskou, ne vlastnost dat: po zavření appky se má obrazovka otevřít
@@ -3033,6 +3013,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Poloha Today (vlna 18, C6): koho dnes obvolat. Řádky, koše a oba
+      boky skládá deník (42-denik.js) z D.dnesObvolat(); tady se jen
+      sází hlava, štítek a seznam týmž nářadím jako u slibů. Nad
+      zkušebními daty projdi.js jsou to 4 řádky (3 po termínu, 1 dnes);
+      prázdný stav je hlavní stav a říká "Nothing to call today". Filtr
+      Já a Všichni i prstenec patří slibům a v téhle poloze mizí,
+      stejně jako u nabídek. */
+  function kresliDnes(el, kontext, kontext2) {
+    var dn = DN();
+    var d = dn ? dn.dnes() : {
+      radky: [], kose: { proslo: 0, dnes: 0, tyden: 0, pozdeji: 0 }, kontext: '', kontext2: ''
+    };
+    var kolik = d.radky.length;
+    hlava(el, 'To call', String(kolik), kolik === 1 ? 'client' : 'clients', false);
+    barvaStitku(p(el, 'znameniStav'), d.kose.proslo ? 'pozor' : (kolik ? 'varovani' : ''));
+    pis(el, 'znameni', d.kose.proslo
+      ? d.kose.proslo + ' overdue'
+      : (kolik ? kolik + ' due today' : 'nobody to call'));
+    kresliFiltr(el, 'sliby', false);
+    kresliPrstenecSlibu(el, [], false);
+    slozeni(kontext, d.kontext);
+    slozeni(kontext2, d.kontext2);
+    seznam(p(el, 'seznam'), d.radky, prazdno(
+      'Nothing to call today',
+      'Promises due, silent proposals and next steps line up here.',
+      'sliby', ASCII_KRABICE));
+  }
+
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -3150,6 +3158,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           'No proposals',
           'Log what you sent, watch how long it lies.',
           'nabidky', ASCII_OBALK));
+      } else if (poloha === 'dnes') {
+        kresliDnes(el, kontext, kontext2);
       } else {
         // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
         // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,
@@ -3247,20 +3257,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Fronta follow upu. Nabidka odeslana a bez odpovedi: po 7 dnech
-      pripomenout, po 14 zavolat, po 30 uzavrit. Vraci trojici kosiku. */
-  function crmFollowup() {
-    var kos = { sedm: [], ctrnact: [], tricet: [] };
-    D.db.nabidky.forEach(function (n) {
-      if (!n || n.stav !== 'odeslaná' || !n.odeslano || n.odpoved) return;
-      var dnu = Math.round((D.dnes() - D.zDne(n.odeslano)) / D.DEN);
-      var r = { nabidka: n, dnu: dnu };
-      if (dnu >= 30) kos.tricet.push(r);
-      else if (dnu >= 14) kos.ctrnact.push(r);
-      else if (dnu >= 7) kos.sedm.push(r);
-    });
-    return kos;
-  }
+  /** Fronta follow upu: D.followup() (vlna 18, C5). Nabidka odeslana
+      a bez odpovedi: po 7 dnech pripomenout, po 14 zavolat, po 30
+      uzavrit. Presunuto do data.js, aby Home a dnesObvolat() cetly
+      totez cislo; nad zkusebnimi daty projdi.js 3 nabidky, po jedne
+      na kos. */
+  function crmFollowup() { return D.followup(); }
 
   /** Datum dalsiho kontaktu u nabidky. Prazdno znamena bez fronty. */
   function crmNastavFollowup(id, datum) {
@@ -3312,6 +3314,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Zdroj zakazky. Referral, web a portal, zbytek je rucni zapis.
   // Provize patri doporuciteli a pocita se z ceny pri vyhre.
   var CRM_ZDROJE = ['referral', 'web', 'portal'];
+
+  /** Pocet zakazek po zdrojich, jeden pruchod zakazkami; zdroj mimo
+      vycet se nepocita nikam, protoze bok Source ma tri radky a
+      ctvrty "jinak" by byl cislo bez otazky. */
+  function crmZdroje() {
+    var out = {};
+    CRM_ZDROJE.forEach(function (z) { out[z] = 0; });
+    D.db.zakazky.forEach(function (z) {
+      if (z && out[z.zdroj] !== undefined) out[z.zdroj]++;
+    });
+    return out;
+  }
 
   function crmNastavZdroj(id, zdroj, doporucitel, provize) {
     if (zdroj && CRM_ZDROJE.indexOf(zdroj) < 0) return null;
@@ -3421,43 +3435,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return !!(k && k.gdpr);
   }
 
-  /** Historie klienta na jednom miste: zakazky, faktury, nabidky, sliby,
-      zapisy a osoby. Serazene od nejnovejsiho, nejvyse dvacet radku. */
+  /** Historie klienta na jednom miste: prvnich dvacet radku jedne osy
+      z data.js (D.osaKlienta, vlna 18, C4), tedy zakazky, faktury,
+      nabidky, sliby, zapisy, aktivity denika a ukoly; osoby stoji
+      o kus vys ve vlastnim seznamu, tak se na osu neberou. Do vlny 18
+      tu byla treti kopie skladani osy, ktera nevidela aktivity. */
   function kpHistorie(klientId) {
-    var out = [];
-    function pridej(kdy, co, kam, id) {
-      if (kdy && co) out.push({ kdy: kdy, co: co, kam: kam || '', id: id || '' });
-    }
-    var jeho = {};
-    (D.db.zakazky || []).forEach(function (z) {
-      if (!z || z.klient !== klientId) return;
-      jeho[z.id] = true;
-      (z.historie || []).forEach(function (h, i) {
-        pridej(h.kdy, (i === 0 ? 'Job created' : 'Phase ' + (D.FAZE[h.faze] || '')),
-               'zakazka', z.id);
-      });
-    });
-    (D.db.platby || []).forEach(function (x) {
-      if (!x || !jeho[x.zakazka]) return;
-      pridej(x.vystaveno, 'Invoice ' + (x.cislo || '') + ' issued', 'kasa', x.id);
-      pridej(x.zaplaceno, 'Invoice ' + (x.cislo || '') + ' paid', 'kasa', x.id);
-    });
-    (D.db.nabidky || []).forEach(function (n) {
-      if (!n || n.klient !== klientId) return;
-      pridej(n.odeslano, 'Proposal sent', 'sliby', n.id);
-      pridej(n.odpoved, 'Proposal ' + (window.Etalon.slovnik
-        ? window.Etalon.slovnik.stav(n.stav) : n.stav), 'sliby', n.id);
-    });
-    (D.db.sliby || []).forEach(function (s) {
-      if (!s || s.komu !== klientId) return;
-      pridej(s.termin, 'Promise: ' + String(s.text || '').slice(0, 60), 'sliby', s.id);
-    });
-    (D.db.zapisy || []).forEach(function (w) {
-      if (!w || !jeho[w.vazba]) return;
-      pridej(D.den(new Date(w.cas)), 'Call note', 'hromadka', w.id);
-    });
-    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
-    return out.slice(0, 20);
+    return osaKlienta(klientId).slice(0, 20);
   }
 
   window.Etalon.klientiPlus = {
@@ -3495,6 +3479,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'crmSedm', String(f.sedm.length));
       pis(el, 'crmCtrnact', String(f.ctrnact.length));
       pis(el, 'crmTricet', String(f.tricet.length));
+      // Zdroje zakazek (vlna 18, C6): pocet zakazek se zdrojem referral,
+      // web a portal ze z.zdroj (crmNastavZdroj vys). Hacky vznikly ve
+      // fazi 0 misto cisel, ktera nikdo nespocital; nad zkusebnimi daty
+      // projdi.js je to 0, 16, 0, protoze vsech 16 zakazek nese web.
+      var zdroje = crmZdroje();
+      pis(el, 'crmZdrojReferral', String(zdroje.referral));
+      pis(el, 'crmZdrojWeb', String(zdroje.web));
+      pis(el, 'crmZdrojPortal', String(zdroje.portal));
       var w = crmWinLoss();
       pis(el, 'crmVyhry', String(w.vyhry));
       pis(el, 'crmProhry', String(w.prohry));
@@ -3560,6 +3552,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
       pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');
       pis(el, 'kpGdpr', k ? (k.gdpr ? 'Consent on file' : 'No consent') : '');
+      // Soucty (vlna 18, C6): utraceno z D.utratil(), tedy zaplacene
+      // faktury a ne ceny zakazek, pocet zakazek a osob. Bez klienta
+      // nula, coz je i prazdny stav fragmentu.
+      pis(el, 'kpUtratil', k ? cislo(utratil(k.id)) : '0');
+      pis(el, 'kpZakazek', String(k ? zakazkyKlienta(k.id).length : 0));
+      pis(el, 'kpOsob', String(osoby.length));
       var h = p(el, 'kpHistorie');
       if (h) {
         var hk = (id ? kpHistorie(id) : []).slice(0, 10).map(function (r) {

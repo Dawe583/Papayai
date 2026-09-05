@@ -1242,7 +1242,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var slib = (D.db.sliby || []).filter(function (s) {
         return s.komu === k.id && !s.splneno && s.termin;
       }).sort(function (a, b) { return a.termin < b.termin ? -1 : 1; })[0];
-      return { jmeno: k.jmeno, termin: slib ? slib.termin : '' };
+      // Id jde s sebou kvůli tlačítku Convert (vlna 18, C6): bez něj by
+      // řádek fronty neměl na co ukázat a převod by se hledal jménem,
+      // které nad zkušebními daty projdi.js nesou všechny karty stejné.
+      return { id: k.id, jmeno: k.jmeno, termin: slib ? slib.termin : '' };
     }).sort(function (a, b) {
       if (!a.termin) return 1;
       if (!b.termin) return -1;
@@ -1250,17 +1253,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Fronta leadů do boku. Řádek s tlačítkem Convert kreslí deník
+      (42-denik.js, vlna 18, C6); sestavení bez něj kreslí řádek jen se
+      jménem a termínem, tedy tvar do vlny 18. Prázdno stojí v seznamu
+      jako hlavní stav (.list .prazdno), ne jako holý .pod pod prázdnou
+      deskou: nad prázdnou appkou je to jediné, co bok kreslí. */
   function kresliPoptavku(el) {
     var fronta = leady();
     var host = q(el, 'poptSeznam');
-    ukaz(el, 'poptPrazdno', fronta.length === 0);
     if (!host) return;
+    var dn = window.Etalon.denik;
     var kod = fronta.map(function (l) {
+      if (dn && typeof dn.radekLeada === 'function') return dn.radekLeada(l);
       return '<div class="row"><span class="k">' + esc(zkrat(l.jmeno)) + '</span>' +
         '<span class="v muted">' +
         esc(l.termin ? 'reply ' + D.zbyva(l.termin) : 'no date yet') +
         '</span></div>';
     }).join('');
+    if (!kod) {
+      kod = '<div class="prazdno"><b>No leads waiting</b>Write the next inquiry down here ' +
+        'and it will not get lost.</div>';
+    }
     if (host.dataset.slozeno !== kod) {
       host.innerHTML = kod;
       host.dataset.slozeno = kod;
@@ -1294,6 +1307,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (e.target.closest('[data-akce="poptUloz"]')) { ulozPoptavku(el); return; }
+        // Convert ve frontě leadů: stav mění deník přes D.prevedLeada(),
+        // který zapíše i aktivitu druhu stav; překreslení přijde od zmen().
+        var cv = e.target.closest('[data-akce="dnConvert"]');
+        if (cv) {
+          var dn = window.Etalon.denik;
+          if (dn && typeof dn.preved === 'function') dn.preved(cv.dataset.id);
+          return;
+        }
         var v = e.target.closest('[data-akce="poloha"]');
         if (v) {
           if (poloha === v.dataset.id) return;

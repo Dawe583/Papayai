@@ -28,7 +28,13 @@
        a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
        spadne na nulu a ČELO leží pod bokem (snímek vlny 16,
        pipeline-stul-den.png, táž mřížka na téže šířce). */
-    .s-klientplus .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* JEN V APPCE, NE V GALERII (vlna 18, předání DB). Bez předpony
+       body.app sedělo pravidlo i na rámeček galerie a přes popisek SLA
+       ležela hodnota z řádku osoby: brána check.js měřila kontrast
+       1,00:1 v Noci a 1,23:1 ve Dni (scratchpad/DBfin/check-1.log,
+       předání DB, oddíl 2). Táž předpona jako v 20-sliby.html; appka
+       se nemění ani o bod. */
+    body.app .view .screen.s-klientplus > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   /* Hvezdicky. Pet mist, sviti jen udelene, zbytek je obrys. */
   .s-klientplus .hvezdy { letter-spacing: 2px; }
@@ -98,6 +104,14 @@
           <div class="hstack mt2">
             <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
           </div>
+          <!-- SEO KLIENTA (vlna 18, C6 a S8). Jen slot: obsah kreslí
+               modul 41-seo.js dráhy D6b z /seo.json podle klient.web.
+               Bez souboru nebo bez webu zůstává tenhle prázdný stav, a
+               to je hlavní stav prvního dne, ne chyba. -->
+          <span class="lbl mt3">SEO</span>
+          <div class="list tight mt1" data-p="kpSeo">
+            <div class="prazdno"><b>No SEO reading yet</b>Add the client web; the next SEO run fills this in.</div>
+          </div>
         </div>
 
         <!-- DRUHY BOK. Soucty klienta na jednom miste. -->
@@ -107,8 +121,10 @@
             <!-- 4. ZARI 2026, FAZE 0 VLNY 18: soucty stavaly napevno (132 000,
                  4, 2) bez data-p, tedy cisla, ktera nikdo nespocital a ktera
                  by v appce zustala i u klienta bez jedine zakazky. Ted nesou
-                 nulu a hacek pro modul; renderer je prace drahy CRM
-                 obrazovek (docs/41-vlna18.md, C6). -->
+                 nulu a hacek. Od faze 2 (C6) je pise O.kontakty
+                 v 40-obchod.js: D.utratil() (zaplacene faktury, ne ceny
+                 zakazek), pocet zakazek klienta a pocet osob z kolekce
+                 kontakty; bez vybraneho klienta zustava nula. -->
             <div class="row"><span class="k">Spent</span><span class="v tab" data-p="kpUtratil">0</span></div>
             <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek">0</span></div>
             <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob">0</span></div>

@@ -87,15 +87,17 @@
      bod navíc; nad číslem by si vzal celou vlastní řádku. */
   .s-sliby .znameni { flex: none; margin-left: auto; min-width: 0; }
 
-  /* Karty jsou volič. Dvě tlačítka pod sebou na telefonu, vedle sebe
+  /* Karty jsou volič. Tři tlačítka pod sebou na telefonu, vedle sebe
      na desce; dotaz na kontejner se zeptá plochy, takže se rozsvítí
      jen v appce nad prahem, v galerii zůstane telefonní stoh. Jezdec
-     drážky tu nemá co říct, aktivní kartu nese obrys. */
+     drážky tu nemá co říct, aktivní kartu nese obrys. Třetí karta,
+     Today, přibyla ve vlně 18 (C6): na desce 858 bodů má každá 270
+     bodů bez mezer, tedy tolik, co dráha boku. */
   .s-sliby .karty { display: grid; grid-template-columns: 1fr; gap: var(--s2); padding: 0;
     background: none; }
   @container deska (min-width: 858px) {
     body.app .view > .screen > .stage .s-sliby .karty,
-    .s-sliby .karty { grid-template-columns: 1fr 1fr; }
+    .s-sliby .karty { grid-template-columns: repeat(3, 1fr); }
   }
   .s-sliby .karty .jezdec { display: none; }
   /* Přepisuji i to, co segment dědí z drážky: horní a dolní průhledný rám
@@ -479,11 +481,18 @@
           </div>
         </div>
 
-        <!-- Dvě karty vedle sebe, na telefonu pod sebou. Jsou to značky
+        <!-- Tři karty vedle sebe, na telefonu pod sebou. Jsou to značky
              voliče (data-akce a data-id nesou polohu), takže modul přepíná
              beze změny; kresliVolic() jim nahazuje .on a jezdec drážky
-             tu je schovaný, protože aktivní kartu hlásí obrys. -->
-        <div class="volic karty" data-rada="poloha" style="--segu:2"
+             tu je schovaný, protože aktivní kartu hlásí obrys.
+
+             TŘETÍ POLOHA TODAY (vlna 18, C6): koho dnes obvolat, tedy
+             D.dnesObvolat() z data.js seřazené do čtyř košů (po termínu,
+             dnes, tento týden, později; MaxHruby/Systems followUps(),
+             docs/41 oddíl 11.3). Kreslí window.Etalon.denik (42-denik.js)
+             přes O.sliby v 40-obchod.js; nad zkušebními daty projdi.js
+             jsou to 4 řádky, prázdný stav "Nothing to call today". -->
+        <div class="volic karty" data-rada="poloha" style="--segu:3"
              role="group" aria-label="What is pending">
           <i class="jezdec" aria-hidden="true"></i>
           <button class="seg karta on" type="button" data-akce="poloha" data-id="sliby"
@@ -496,13 +505,21 @@
             <span class="k-jmeno">Proposals</span>
             <span class="k-popis">What you sent and nobody answered yet.</span>
           </button>
+          <button class="seg karta" type="button" data-akce="poloha" data-id="dnes"
+                  aria-pressed="false">
+            <span class="k-jmeno">Today</span>
+            <span class="k-popis">Who to call, with the reason.</span>
+          </button>
         </div>
 
         <!-- Dnešek jako pás. Modul píše řádky s tím, co má být hotové do
              večera, a sem s nimi patří i řádek o Inboxu, který někam vede.
              Odškrtávací krabičky jsou v seznamu pod pásem. -->
+        <!-- Popisek pásu byl Today; od vlny 18 se tak jmenuje třetí karta
+             voliče, a dvě stejná slova nad sebou o dvou různých věcech
+             (sliby do večera proti frontě hovorů) by se pletla. -->
         <div>
-          <span class="lbl">Today</span>
+          <span class="lbl">Due today</span>
           <div class="pas mt1" data-p="dnesek">
             <div class="row">
               <span class="k">Invoice draft 002</span>

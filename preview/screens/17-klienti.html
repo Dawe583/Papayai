@@ -39,6 +39,13 @@
      z hovoru. Nikde se neukládá, skládá se z toho, co appka beztak vede,
      a je to táž hromádka dat, ze které se počítá poslední kontakt nad ní.
      Zvláštní pole by znamenalo další věc, kterou musím ručně udržovat.
+     Od vlny 18 je osa D.osaKlienta() z data.js (C4) a pod ní stojí
+     Diary (aktivity z D.aktivityKlienta() a formulář Log, tedy jediný
+     zápis, který z karty vede) a People (osoby s mailto: a tel:);
+     obojí kreslí window.Etalon.denik v moduly/42-denik.js. Prázdný
+     deník říká "No activity yet. Log the first call." a je to hlavní
+     stav karty. Filtr nad krabicí dostal čtvrtý štítek Leads
+     (karty se stavem lead, tedy poptávky přijaté na Radaru).
 
      Na desce si rozbalená karta bere obě dráhy, tedy 858 bodů. Tělo nese
      seznam zakázek, osu a řádky popisek vlevo, hodnota vpravo; ve sloupci
@@ -345,6 +352,17 @@
      odshora jako dřív, prázdno si vezme mezeru nad sebou i pod sebou.
      Nestojí to nic, jen se přerozdělí místo, které tam beztak bylo, a
      v úzké desce, kde žádné volné není, se obě mezery srazí na nulu. */
+  /* DENÍK A LIDÉ V ROZBALENÉ KARTĚ (vlna 18, C6; kreslí 42-denik.js
+     přes teloKarty() v 40-obchod.js). Druhý řádek levého sloupce
+     (další krok, role osoby) je blok, ne pokračování jména: v řádku
+     o 36 bodech by se lámal za jméno. Volič druhu je blok na šířku
+     karty a smí se zalomit: čtyři díly s výplní 16 a písmem T5 měří
+     dohromady 291 bodů proti 344 bodům obsahu karty na 402
+     (scratchpad/wf/D5/sonda-1.log, řádek volič druhu), takže na 402
+     i 375 stojí v jedné řadě a pod 320 by se bez zalomení přelily
+     přes hranu karty, což by brána pretek.js hlásila jako třídu B. */
+  .s-klienti [data-denik] .krok, .s-klienti [data-p="dnOsoby"] .krok { display: block; }
+  .s-klienti [data-denik] .q-volic { display: flex; flex-wrap: wrap; }
   .s-klienti [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-klienti [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 

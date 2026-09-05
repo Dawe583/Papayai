@@ -47,7 +47,13 @@
        spadne na nulu a ČELO leží pod bokem. Přesně to je vidět na
        snímku vlny 16 (pipeline-stul-den.png): nadpis Follow up queue
        zlomený po jednom slově a sloupec Win and loss přes něj. */
-    .s-pipeline .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* JEN V APPCE, NE V GALERII (vlna 18, předání DB). Bez předpony
+       body.app sedělo pravidlo i na rámeček galerie (body.skin-den,
+       okno 1240 bodů), kde se v rámečku 302 bodů kreslily tři sloupce:
+       čelo minmax(0, 1fr) spadlo na nulu a boky po 270 ležely přes něj
+       (scratchpad/DBfin/slot-skin-den-*.png). Táž předpona jako
+       v 20-sliby.html u .deska-bok.mt3; appka se nemění ani o bod. */
+    body.app .view .screen.s-pipeline > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   .s-pipeline .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
 </style>
@@ -133,7 +139,11 @@
         <div class="deska-bok">
           <!-- 4. ZARI 2026, FAZE 0 VLNY 18: zdroje nesly cisla bez hacku
                (2, 1, 1), tedy cisla, ktera nikdo nespocital. Ted nula a
-               data-p; renderer je prace drahy CRM obrazovek (docs/41, C6). -->
+               data-p. Od faze 2 (C6) je pise O.kanban v 40-obchod.js:
+               pocet zakazek se zdrojem referral, web a portal ze
+               z.zdroj (crmNastavZdroj tamtez); nad zkusebnimi daty
+               projdi.js je to 0, 16, 0, protoze vsech 16 zakazek nese
+               zdroj web. -->
           <span class="lbl">Source</span>
           <div class="list tight mt1">
             <div class="row"><span class="k">Referral</span><span class="v tab" data-p="crmZdrojReferral">0</span></div>

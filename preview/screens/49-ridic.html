@@ -89,7 +89,13 @@
        po jednom slově a sloupec Win and loss přes něj.
        Strop se proto ruší na tomhle jednom bloku; ostatní bloky jeviště
        (popisek, strip) si 564 nechávají, takže se míra sazby nemění. */
-    .s-ridic .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* JEN V APPCE, NE V GALERII (vlna 18, předání DB). Bez předpony
+       body.app sedělo pravidlo i na rámeček galerie a popisek Tasks
+       v boku ležel celý pod čipem stavu z centra upozornění: brána
+       check.js hlásila ZAKRYTO, 1,00:1 ve Dni i v Noci
+       (scratchpad/DBfin/check-1.log, předání DB, oddíl 2). Táž
+       předpona jako v 20-sliby.html; appka se nemění ani o bod. */
+    body.app .view .screen.s-ridic > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   /* Report. Predformatovany text, protoze Markdown se cte lip v kuse
      nez po radcich.
@@ -120,6 +126,14 @@
      max-width: 100% ho na telefonu drží uvnitř dráhy, kde próza strop
      nemá a nejdelší řádka Markdownu je delší než displej. */
   body.plochy .s-ridic .sk-plat { width: fit-content; max-width: 100%; }
+  /* STUDNA V PLÁTU BERE SOUSTŘEDNÝ RÁDIUS (vlna 18, K2). Plát má
+     --r-l 26 a po rámu plátu z D0 výplň 11 bodů, studna uvnitř nesla
+     --r-m 18: brána pretek.js hlásila F "ridic sk-plat txt r26 pad11
+     > r18", rezerva 3 body na 402, 768 i 1440 (scratchpad/h-pretek.log
+     řádek 34), a klíč s pad11 stál mimo rohatku. --r-vnitrni je 26
+     mínus 12, tedy 14; proti 26 mínus 11 je rozdíl 1 bod pod tolerancí
+     2. Sklo se nehne, pravidlo nese body.plochy. */
+  body.plochy .s-ridic .sk-plat > .txt.sk-studna { border-radius: var(--r-vnitrni); }
 </style>
 <div class="phone">
   <div class="screen s-ridic">
@@ -211,6 +225,16 @@ Alerts:
                předtím bok navždy 2. -->
           <div class="list tight mt1">
             <div class="row"><span class="k">Tasks</span><span class="v tab" data-p="rdUkolyBok">0</span></div>
+            <!-- HÁČKY rdSlibyBok A rdSchuzkyBok ZŮSTÁVAJÍ NA NULE (vlna 18,
+                 C6, dráha D5). Renderer téhle obrazovky je O.ridic
+                 v preview/moduly/99-provoz.js, který vlastní dráha D3, a
+                 druhý renderer na jeden pohled rám nezná (app.js
+                 vykresli(): jeden O[jmeno]). Čísla jsou hotová
+                 v window.Etalon.denik.slibyDnes() a schuzkyDnes()
+                 (42-denik.js); předání D5 nese pro 99-provoz.js dva řádky
+                 pis(). Nad zkušebními daty projdi.js jsou obě nula: sliby
+                 mají termín zítra nebo jsou splněné a jediná schůzka
+                 deníku má datum včera (wf/D5/sonda-6.log). -->
             <div class="row"><span class="k">Promises due</span><span class="v tab" data-p="rdSlibyBok">0</span></div>
             <div class="row"><span class="k">Meetings</span><span class="v tab" data-p="rdSchuzkyBok">0</span></div>
           </div>

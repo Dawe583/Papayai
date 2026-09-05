@@ -456,6 +456,10 @@
     text-overflow: ellipsis;
   }
   .s-radar [data-p="rdDuvody"] .v { display: block; color: var(--ink-3); }
+  /* Fronta leadů (vlna 18, C6): termín odpovědi pod jménem jako druhý
+     řádek, protože v boku o 270 bodech se jméno, termín a tlačítko
+     Convert (44 bodů výšky, cíl dotyku) na jeden řádek nevejdou. */
+  .s-radar [data-p="poptSeznam"] .k .kdy { display: block; }
 
   /* ===== DVĚ STATISTIKY V BOKU STOJÍ NA JEDNÉ SVISLICI =====
      .stats.divided v etalon.css:2888 přidává druhé dvojici padding-left
@@ -1028,9 +1032,17 @@ __|</pre>
         </div>
 
         <span class="lbl mt3">Leads waiting</span>
-        <div class="list tight mt1" data-p="poptSeznam"></div>
-        <!-- Prázdný stav fronty: věta, co udělat, ne prázdná deska. -->
-        <div class="pod mt1" data-p="poptPrazdno">No inquiry waiting. Write the next call down here and it will not get lost.</div>
+        <!-- PRÁZDNO STOJÍ V SEZNAMU (vlna 18, C6): fronta bez leadu je
+             hlavní stav a nese větu v .list .prazdno, ne holý .pod pod
+             prázdnou deskou (do vlny 18 tu stál data-p poptPrazdno).
+             Řádky s tlačítkem Convert kreslí window.Etalon.denik
+             (42-denik.js) přes kresliPoptavku() v 90-radar.js; Convert
+             volá D.prevedLeada(), který zapíše i aktivitu druhu stav.
+             Nad zkušebními daty projdi.js je ve frontě 1 lead (pátá
+             karta), po Convert 0. -->
+        <div class="list tight mt1" data-p="poptSeznam">
+          <div class="prazdno"><b>No leads waiting</b>Write the next inquiry down here and it will not get lost.</div>
+        </div>
       </div>
 
       <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich
