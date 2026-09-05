@@ -12,15 +12,6 @@
       "do": null
     },
     {
-      "id": "bd91d6e160b34ea888117221d34bf14a",
-      "nadpis": "Prodloužení pozáruční podpory aplikačních serverů",
-      "veta": "Zadavatel Český úřad zeměměřický a katastrální. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 1498530,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/bd91d6e160b34ea888117221d34bf14a",
-      "do": null
-    },
-    {
       "id": "3dbbba7840c54d8cad16ef0fbc2d79a6",
       "nadpis": "Zajištění podpory a poskytování služeb softwarového řešení",
       "veta": "Zadavatel Základní umělecká škola Boskovice, příspěvková organizace. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
@@ -30,12 +21,12 @@
       "do": null
     },
     {
-      "id": "627a8444b5c847498489ec4bbc8825d2",
-      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
-      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 1680000,
+      "id": "bd91d6e160b34ea888117221d34bf14a",
+      "nadpis": "Prodloužení pozáruční podpory aplikačních serverů",
+      "veta": "Zadavatel Český úřad zeměměřický a katastrální. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1498530,
       "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/627a8444b5c847498489ec4bbc8825d2",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/bd91d6e160b34ea888117221d34bf14a",
       "do": null
     },
     {
@@ -45,6 +36,15 @@
       "castka": 1680000,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae",
+      "do": null
+    },
+    {
+      "id": "627a8444b5c847498489ec4bbc8825d2",
+      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
+      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1680000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/627a8444b5c847498489ec4bbc8825d2",
       "do": null
     }
   ]
