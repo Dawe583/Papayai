@@ -52,8 +52,13 @@
        .plat, ne přímo na jevišti). Do 564 bodů se dva boky po 270
        a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
        spadne na nulu a ČELO leží pod bokem (snímek vlny 16,
-       pipeline-stul-den.png, táž mřížka na téže šířce). */
-    .s-cashflow .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+       pipeline-stul-den.png, táž mřížka na téže šířce).
+       Předpona body.app je tu kvůli galerii: ta má body bez třídy app
+       a okno 1240 bodů, takže media query sedí, a v rámečku 302 bodů se
+       tři sloupce kreslily přes sebe. check.js po opravě měření (vlna 18,
+       B2) našel přesně tohle jako 10 skutečných nálezů kontrastu v šesti
+       fragmentech; 20-sliby.html:399 má tutéž předponu od začátku. */
+    body.app .s-cashflow .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   /* Koncept upominky. Papir, ne hlaska: text se jeste da prepsat. */
   .s-cashflow .koncept { border: 1px dashed var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); margin-top: var(--s2); }
