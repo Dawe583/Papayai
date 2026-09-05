@@ -99,17 +99,10 @@
   .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
   .s-radar .hero-info { flex: 1; min-width: 0; }
 
-  /* Přístroj měří 124 bodů na telefonu a 208 na desce, aby vedle něj
-     zbyl prostor pro číslo. Souřadnice v modulu jsou v jednotkách
-     viewBox 132, takže na velikosti kresby nevisí: mění se jen to,
-     kolik bodů zabere celek. Do 20. srpna tu stálo 96, což byl kompromis
-     kvůli starému rozvržení; přestavba G3 dělá z kotouče hrdinu, takže
-     dostane místo zpátky. */
+  /* Stejný ciferník na telefonu i stole. Mění se dráha kolem něj,
+     ne velikost značek ani dosah prstu: kontrola shody dřív naměřila
+     124 proti 208 bodům. */
   .s-radar .instrument { position: relative; width: 124px; height: 124px; }
-  @container deska (min-width: 858px) {
-    body.app .view > .screen > .stage .s-radar .instrument,
-    .s-radar .instrument { width: 208px; height: 208px; }
-  }
   .s-radar .instrument svg { position: relative; width: 100%; height: 100%; }
 
   /* Světelná výseč. Kuželový přechod v tuši s krytím, kruhem oříznutý,
@@ -154,7 +147,7 @@
       Nový nález naskočí a dokmitá pružinou (viz naskoc() v modulu),
       pulz na krytí naskakuje jen jemně, takže se dvě mechaniky nestřetají:
       pulzí průhlednost, naskok transform. */
-  .s-radar .tecka {
+  .s-radar .instrument .tecka {
     fill: var(--ink);
     transform-box: fill-box;
     transform-origin: center;
@@ -168,7 +161,7 @@
   /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
      takže nemá být to nejhlasitější na ciferníku; pulz mu proto sjede
      níž, ale nikdy nezhasne. */
-  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
+  .s-radar .instrument .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
   @keyframes tep-prijate {
     0%, 100% { opacity: 0.9; }
     50% { opacity: 0.45; }
@@ -203,22 +196,12 @@
     box-shadow: inset 0 0 0 1.5px var(--ink-2);
     animation: none;
   }
-  /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález.
-
-     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
-     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
-     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
-     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
-     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
-     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
-     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
-     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
-     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
-     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
-     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
-     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
-     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+  /* METADATA A HVĚZDY MAJÍ KAŽDÉ VLASTNÍ ŘÁDEK. Proměnlivé zalomení
+     flexu měnilo ve skeu režimu výšku třetí karty z 115,8 px na 402
+     na 141,8 px na 1440, tedy o výšku hvězd 18 px a mezeru 8 px.
+     Stálé dvě řady zachovají anatomii karty na všech šířkách. Zdroj
+     dostane celou šířku a dlouhý text se zalomí, žádná část názvu
+     ani lhůty se neodstraňuje výpustkou.
 
      SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
      pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
@@ -237,33 +220,25 @@
      neví, tak začíná u hrany karty.
      Odsazení 18 vrací kartu na jednu svislici, tedy visící odrážku,
      jakou má seznam. Na 1440 tím padá osa 821,5 úplně (jiný inkoust na
-     ní nestojí) a z 17 os je 16. Šířku to řádce bere: na 1920 měla 251
-     bodů a bude mít 233, jenže tam se stejně už zalamuje (viz odstavec
-     výš, potřeba je 270,7), na 1440 zbývá 289 a na 402 304, tedy pořád
-     dost. */
+     ní nestojí) a z 17 os je 16. Zbývající šířku teď metadata využijí
+     celou a delší zdroj smí pokračovat na další textový řádek. */
   .s-radar .nalez .radek2 {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: var(--s1);
     margin-top: var(--s1);
     padding-left: 18px;
   }
-  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
-     space-between: po zalomení zůstane na druhé řádce jediný prvek
-     a space-between by ho posadil doleva, kdežto auto ho nechá pod
-     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
-     dělá obojí totéž. */
-  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
-  /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
-     výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
-     byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
-     dívá. */
+  /* Naléhavost zůstává pod částkou u pravého okraje, zdroj nad ní
+     využije celý řádek i při dlouhém názvu rejstříku. */
+  .s-radar .nalez .radek2 .q-hvezdy { justify-self: end; }
   .s-radar .nalez .radek2 .sub {
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: clip;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj. */
@@ -675,6 +650,54 @@
     body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > [data-p="prazdno"] {
       grid-row: span 3;
     }
+  }
+  /* Web je samostatna deska s jednim zvednutym prehledem. Tri trendy
+     maji vlastni jednotky, proto kliky a imprese nesdileji osu Y.
+     Mrizka meni jen pocet drah, povrchy a kresba drzi stejne rozmery. */
+  .s-radar [data-panel="web"].seo-dashboard {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4) var(--s3);
+    min-width: 0;
+    padding-bottom: var(--s3);
+  }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard { grid-column: 1 / -1; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard,
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { max-width: none; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { grid-column: auto; }
+  .s-radar .seo-dashboard h2, .s-radar .seo-dashboard h3 { margin: 0; }
+  .s-radar .seo-dashboard > *, .s-radar .seo-grafy > * { min-width: 0; }
+  .s-radar .seo-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .s-radar .seo-kpi > div { min-width: 0; display: grid; align-content: start; gap: var(--s1); }
+  .s-radar .seo-kpi .title { display: block; overflow-wrap: anywhere; }
+  .s-radar .seo-rank-hlava, .s-radar .seo-rank-cisla, .s-radar .seo-rank-pata {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); min-width: 0;
+  }
+  .s-radar .seo-rank-hlava > :first-child, .s-radar .seo-rank-pata > :first-child { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+  .s-radar .seo-rank { padding-block: var(--s2); border-bottom: 1px solid var(--rule); }
+  .s-radar .seo-rank:first-child { padding-top: 0; }
+  .s-radar .seo-rank-cisla { margin-top: var(--s1); }
+  .s-radar .seo-rank-pata { margin-top: var(--s1); }
+  .s-radar .seo-jiskra { display: inline-block; width: 120px; flex: 0 0 120px; }
+  .s-radar .seo-grafy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .s-radar .seo-audit-hlava { display: flex; align-items: center; gap: var(--s2); }
+  .s-radar .seo-audit-hlava .pod { display: block; }
+  .s-radar .seo-audit { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-audit > .pod { flex-basis: 100%; }
+  .s-radar .seo-audit button { min-height: 44px; }
+  .s-radar .seo-dotazy { overflow-x: auto; }
+  .s-radar .seo-dotaz { display: grid; grid-template-columns: minmax(100px, 1fr) 60px 92px 55px; gap: var(--s1); padding-block: var(--s1); border-bottom: 1px solid var(--rule); min-width: 331px; }
+  .s-radar .seo-dotaz > span { min-width: 0; overflow-wrap: anywhere; }
+  .s-radar .seo-dotaz > span:not(:first-child) { text-align: right; }
+  .s-radar .seo-dotaz-hlava { font-size: var(--t6); color: var(--ink-3); }
+  .s-radar .seo-dashboard .list .row { flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-dashboard .list .k { overflow-wrap: anywhere; min-width: 0; }
+  @container deska (min-width: 858px) {
+    .s-radar [data-panel="web"].seo-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > :is(.seo-prehled, .seo-trendy) { grid-column: 1 / -1; }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
+    .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
 <div class="phone">
@@ -1120,73 +1143,75 @@ dsak.tech</div>
            z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
            Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
            Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
-      <div data-panel="web" hidden>
+      <div data-panel="web" class="seo-dashboard" hidden>
+        <section class="q-karta seo-prehled" aria-label="Search performance overview">
+          <div class="q-karta-telo">
+            <div class="seo-rank-hlava">
+              <h2 class="title sm">Search performance</h2>
+              <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
+            </div>
+            <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
+            <div class="seo-kpi mt3">
+              <div><span class="lbl">Clicks</span><strong class="title tab" data-p="webKliky">No data</strong></div>
+              <div><span class="lbl">Impressions</span><strong class="title tab" data-p="webImprese">No data</strong></div>
+              <div><span class="lbl">Click-through rate</span><strong class="title tab" data-p="webCtr">n/a</strong></div>
+            </div>
+            <div class="seo-rank-pata mt2">
+              <span class="pod" data-p="webGscZdroj">Dates draws trends. Queries fills the table.</span>
+              <button class="q-btn plny akcent" type="button" data-akce="seoGsc">Import CSV</button>
+            </div>
+          </div>
+        </section>
 
-      <div class="head-line mt3">
-        <span class="q-chip mala pozor" data-p="webZdraviChip">Health 0</span>
-      </div>
+        <section class="seo-trendy" aria-label="Search performance trends">
+          <div class="seo-rank-hlava"><h2 class="title sm">Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
+          <div class="seo-grafy mt2">
+            <div><h3 class="lbl">Clicks</h3><div class="mt1" data-p="webKlikyGraf"></div></div>
+            <div><h3 class="lbl">Impressions</h3><div class="mt1" data-p="webImpreseGraf"></div></div>
+            <div><h3 class="lbl">Click-through rate</h3><div class="mt1" data-p="webCtrGraf"></div></div>
+          </div>
+        </section>
 
-      <div class="cil" data-p="webSlovaBlok">
-        <span class="lbl mt3">Rank tracker</span>
-        <div class="list tight mt1" data-p="webSlova">
-          <div class="row"><span class="k muted">No words tracked yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-akce="seoSlovo">Track a word</button>
-        </div>
-      </div>
+        <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
+          <h2 class="title sm">Rank tracker</h2>
+          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="mt2" data-p="webSlova"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
+        </section>
 
-      <div class="cil" data-p="webAuditBlok">
-        <span class="lbl mt3">Site audit</span>
-        <div class="hstack mt2">
-          <div class="hero tab" data-p="webZdravi">0</div>
-          <span class="lbl">health<br>out of 100</span>
-        </div>
-        <div class="hstack mt2" data-p="webAudit"></div>
-      </div>
+        <section class="seo-sekce" data-p="webAuditBlok">
+          <h2 class="title sm">Site audit</h2>
+          <div class="seo-audit-hlava mt2">
+            <div class="merak-host" data-p="webZdraviMerak"></div>
+            <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
+          </div>
+          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="seo-audit mt2" data-p="webAudit"></div>
+        </section>
 
-      <div class="cil" data-p="webLinkyBlok">
-        <span class="lbl mt3">Backlinks</span>
-        <div class="list tight mt1" data-p="webLinky">
-          <div class="row"><span class="k muted">No backlinks logged yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoLink">Log a backlink</button>
-        </div>
-      </div>
+        <section class="seo-sekce seo-siroka" data-p="webGscBlok">
+          <h2 class="title sm">Top queries</h2>
+          <div class="mt2" data-p="webGsc"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
+          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+        </section>
 
-      <div class="cil" data-p="webAiBlok">
-        <span class="lbl mt3">AI visibility</span>
-        <div class="list tight mt1" data-p="webAi">
-          <div class="row"><span class="k muted">No prompts tested yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoAi">Test a prompt</button>
-        </div>
-      </div>
+        <section class="seo-sekce" aria-label="Web inventory">
+          <h2 class="title sm">Web inventory</h2>
+          <div class="list tight mt2" data-p="webBok"></div>
+        </section>
 
-      <div class="cil" data-p="webGscBlok">
-        <span class="lbl mt3">Search console</span>
-        <div class="list tight mt1" data-p="webGsc">
-          <div class="row"><span class="k muted">No Search Console file yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoGsc">Import CSV</button>
-        </div>
-        <div class="pod mt1">A file from Search Console, exported as CSV. Read only, nothing leaves the device.</div>
-      </div>
+        <section class="seo-sekce" data-p="webLinkyBlok">
+          <h2 class="title sm">Backlinks</h2>
+          <div class="list tight mt2" data-p="webLinky"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoLink">Log a backlink</button>
+        </section>
 
-      <!-- BOK: ctyri cisla webu. Zdravi, slova, odkazy a prompty. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Web</span>
-        <div class="list tight" data-p="webBok">
-          <div class="row"><span class="k">Site health</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Words tracked</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Backlinks</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Prompts tested</span><span class="v tab">0</span></div>
-        </div>
-      </div>
-
+        <section class="seo-sekce" data-p="webAiBlok">
+          <h2 class="title sm">AI visibility</h2>
+          <div class="list tight mt2" data-p="webAi"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
+        </section>
       </div>
 
     </div>

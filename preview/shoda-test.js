@@ -1,0 +1,81 @@
+/* Regrese mereni shody: zadna provozni data, pouze docasny DOM.
+   Spusteni: PLAYWRIGHT_PATH=... node preview/shoda-test.js */
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 402, height: 200 } });
+    await page.evaluate(() => {
+      window.preference = { plochy: false };
+      window.Etalon = { data: { nastav: (k, v) => { window.preference[k] = v; } } };
+      document.body.className = 'app skin-den';
+    });
+    await page.evaluate(NASTAV_SKEU, false);
+    assert.deepEqual(await page.evaluate(() => [window.preference.plochy, document.body.className]),
+      [false, 'app skin-den'], 'Default preserves the glass fixture and existing classes');
+    await page.evaluate(NASTAV_SKEU, true);
+    assert.equal(await page.evaluate(() => window.preference.plochy), true, '--skeu sets the actual appearance preference');
+    assert.equal(await page.evaluate(() => document.body.className), 'app skin-den plochy', '--skeu enables the surface without replacing the skin');
+    const html = `<style>
+      html, body { margin:0; height:200px; overflow:hidden; }
+      .screen { height:200px; overflow:hidden; }
+      .stage { height:200px; overflow:auto; }
+      .spacer { height:400px; }
+      button { height:44px; }
+      .drawer { height:0; overflow:hidden; }
+      .layout { display:grid; grid-template-columns:repeat(2,1fr); }
+      .bars { display:flex; width:200px; }
+      .bar { width:20px; height:60px; }
+      .q-karta.deska-bok { width:120px; height:50px; }
+      [data-grid] { display:grid; grid-template-columns:repeat(2,12px); }
+      [data-grid] > i { width:12px; height:12px; }
+      .horiz { width:15px; overflow-x:auto; overflow-y:hidden; }
+      .horiz [data-grid] { width:28px; }
+      @media(min-width:900px) {
+        .layout { grid-template-columns:repeat(3,1fr); }
+        .hidden-wide { display:none; }
+        .bar { width:30px; }
+        .changed > i { width:16px; }
+        .q-karta.deska-bok { height:70px; }
+      }
+    </style><div class="view on"><div class="screen"><div class="stage">
+      <div class="layout"><button>A</button><button>B</button><button>C</button></div>
+      <div class="drawer"><button>Closed drawer</button></div>
+      <div class="deska-bok">Layout column</div><div class="q-karta deska-bok">Real card</div><div class="spacer"></div><button class="below">Below fold</button>
+      <button class="hidden-wide">Only on phone</button>
+      <div data-p="sloupce"><div class="graf-prazdno-box">No measurements</div></div>
+      <div class="sloupce"><div class="q-karta">Layout card</div></div>
+      <div class="q-osa-sloupec">Timeline step</div>
+      <div class="bars"><div class="bar"></div><div class="bar"></div></div>
+      <div class="changed" data-grid="data"><i></i><i></i></div>
+      <div class="horiz"><div data-grid="data"><i></i><i></i></div></div>
+      <div class="hidden-wide" data-grid="data"><i></i></div>
+      <svg class="mrizka" width="24" height="12"><rect width="12" height="12"/><rect x="12" width="12" height="12"/></svg>
+    </div></div></div>`;
+    await page.setContent(html);
+    const zmer = () => page.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK, datoveMrizky: DATOVE_MRIZKY });
+    const phone = await zmer();
+    assert.equal(phone.druhy['tlačítka'].pocet, 5, 'Below-fold button counts; closed drawer does not');
+    assert.equal(phone.druhy['sloupce grafu'].pocet, 2, 'Empty chart, layout and timeline are not bars');
+    assert.equal(phone.druhy['karty'].pocet, 2, 'Layout column is not a card, explicit q-karta still is');
+    assert.equal(Object.keys(phone.mrizky).length, 4, 'Explicit data grids only, including SVG');
+    assert.equal(phone.mrizky['div#1'].pocet, 2, 'Horizontal scroll does not hide a data cell from inventory');
+    await page.evaluate(() => { document.querySelector('.stage').scrollTop = 350; });
+    assert.deepEqual((await zmer()).druhy, phone.druhy, 'Inventory and shapes do not depend on scroll position');
+    await page.setViewportSize({ width: 1440, height: 200 });
+    const desktop = await zmer();
+    assert.equal(desktop.druhy['tlačítka'].pocet, 4, 'A component truly hidden at a breakpoint still changes the count');
+    assert.notEqual(phone.druhy['sloupce grafu'].vzorky['div.bar'].prvky[0].sir,
+      desktop.druhy['sloupce grafu'].vzorky['div.bar'].prvky[0].sir, 'Actual bar width regression is measured');
+    assert.notEqual(phone.mrizky['div.changed#1'].prvky[0].sir,
+      desktop.mrizky['div.changed#1'].prvky[0].sir, 'Actual data cell width regression is measured');
+    assert.equal(phone.druhy['karty'].vzorky['div.q-karta'].prvky[0].vys, 50, 'q-karta.deska-bok stays a measured card');
+    assert.equal(desktop.druhy['karty'].vzorky['div.q-karta'].prvky[0].vys, 70, 'Real card height change stays visible to the gate');
+    assert.equal(desktop.mrizky['div.hidden-wide#1'], undefined, 'Hidden data grid is absent, so count comparison reports it');
+    console.log('shoda-test: 15 assertions passed');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

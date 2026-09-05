@@ -1452,6 +1452,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // pozdeji zacaly protirecit, proto se berou z 72-github.js.
       var p = M.prahy(s.pocty);
       slozeni(q(el, 'ghRokMrizka'), M.svg(s, p));
+      if (window.Etalon.kresba) window.Etalon.kresba.pristupny(q(el, 'ghRokMrizka').querySelector('svg.mrizka'));
       var legenda = slozeni(q(el, 'ghRokLegenda'), M.legenda(p));
       if (legenda) legenda.classList.add('plochy');
       // Mrizka je sirsi nez draha a roluje se. Postavi se na konec,

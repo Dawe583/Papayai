@@ -53,30 +53,14 @@
     align-items: center;
   }
 
-  /* NA DESCE MŘÍŽKA BERE CELOU DRÁHU, VLNA 13.
-
-     Strop 560 bodů (pravidlo níž) rozešel kalendář sám se sebou:
-     naměřeno na 1440 v appce, mřížka stála 288 az 846 se středem 567,
-     ale hlavička, den i export dostaly celou dráhu ČELA, tedy 288 az
-     1021 se středem 654,7. Titulek August 2026 se tím středil o 87
-     bodů vedle dnů, ke kterým patří, a šipka dalšího měsíce stála na
-     999, tedy 153 bodů za pravým okrajem mřížky.
-
-     Srovnat to jde dvěma směry a rozhoduje app.css: ta na desce
-     nastavuje --sirka-bloku: none s měřeným odůvodněním, že blok bere
-     šířku dráhy, jinak by na 1440 zbylo 169 bodů dráhy prázdných.
-     Stáhnout ČELO na 560 by proti tomu šlo, tak se místo toho pouští
-     mřížka do dráhy: buňka je pružná (minmax(48px, 1fr)) a její obsah
-     je od začátku vlny 13 středěný, takže se v širší buňce nic
-     nerozjede, jen dostane vzduch.
-
-     Po zásahu má hlavička, mřížka, jména dnů, den i export tutéž
-     šířku 288 az 1021,3 a týž střed 654,7. Buňka měří 101 bodů místo
-     77, cíl dotyku 44 zůstává. Na telefonu se nemění nic: tam je
-     plocha 370 bodů, tedy užší než strop, a ten se neuplatňoval. */
-  @container deska (min-width: 858px) {
-    body.app .view > .screen.s-kalendar > .stage .kal-hlavicka,
-    body.app .view > .screen.s-kalendar > .stage .kal-dny { max-width: none; }
+  /* Vlna 17: sedm buněk 44 px a šest mezer 3 px zabere 326 px.
+     Původní pružná buňka měla 50,3 px na telefonu a 102,2 px na stole;
+     na 375 px přetékala. Pevná geometrie drží stejný dotykový cíl
+     i kresbu. Měsíc a šipky mají stejný střed jako mřížka. */
+  .s-kalendar .kal-hlava {
+    width: 326px;
+    max-width: 100%;
+    margin-inline: auto;
   }
 
   /* ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13.
@@ -151,13 +135,11 @@
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
-    /* VLNA 8: mřížka roste do šířky čela (minmax 48, ne pevné 48),
-       aby na 1920 neplavala malá v rohu; buňka si drží minimálně 48,
-       takže cíl dotyku nepadá. */
-    grid-template-columns: repeat(7, minmax(48px, 1fr));
+    grid-template-columns: repeat(7, 44px);
     gap: 3px;
-    width: 100%;
-    max-width: 560px;
+    width: 326px;
+    max-width: 100%;
+    margin-inline: auto;
   }
   /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
      pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji

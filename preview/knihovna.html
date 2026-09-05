@@ -213,7 +213,7 @@
 </style>
 </head>
 
-<body class="skin-den">
+<body class="skin-den plochy">
 
 <div class="pult">
 
@@ -230,6 +230,10 @@
       háčky <b>.je-najeti</b>, <b>.je-stisk</b> a <b>.je-zaostreno</b>. Nejsou
       to druhá pravidla: háček stojí na témže řádku jako pseudotřída, takže se
       nemá jak rozejít. Appka háčky nesází.</p>
+    <div class="rada" role="group" aria-label="Materiál součástek" style="margin-top: var(--s2)">
+      <button type="button" class="q-btn plny" data-pult-material="plochy" aria-pressed="true">Skeuomorfismus</button>
+      <button type="button" class="q-btn obrys" data-pult-material="sklo" aria-pressed="false">Sklo</button>
+    </div>
   </header>
 
   <!-- ================= TLAČÍTKO ================= -->
@@ -2228,7 +2232,7 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-nahrat" data-nahrat>
-          <input class="q-nahrat-vstup" type="file" multiple aria-label="Choose files">
+          <input class="q-nahrat-vstup" type="file" multiple accept="application/pdf,image/*,.pdf" data-max-bytes="10485760" aria-label="Choose files">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
           <span class="telo"><span class="nadpis">Drop files here or <button class="q-odkaz" type="button" data-nahrat-knoflik>browse</button></span><span class="popis" data-nahrat-popis>PDF or photo, up to 10 MB each.</span></span>
         </div>
@@ -3003,6 +3007,18 @@
      soubor, který skládá build.py do appky, ne kopie. -->
 <script src="soucastky.js"></script>
 <script>
+/* Materiál se přepíná pro oba skiny současně, stejně jako v aplikaci. */
+document.querySelectorAll('[data-pult-material]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    document.body.classList.toggle('plochy', button.getAttribute('data-pult-material') === 'plochy');
+    document.querySelectorAll('[data-pult-material]').forEach(function (other) {
+      var aktivni = other === button;
+      other.setAttribute('aria-pressed', aktivni ? 'true' : 'false');
+      other.classList.toggle('plny', aktivni);
+      other.classList.toggle('obrys', !aktivni);
+    });
+  });
+});
 /* Zrcadlení panelu do druhého skinu.
 
    PROČ SKRIPTEM A NE DVĚMA KUSY ZNAČKY. Pult má odpovědět na otázku

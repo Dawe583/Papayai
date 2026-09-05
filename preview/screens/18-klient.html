@@ -244,6 +244,14 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+  .s-klient .crm-kontakt-akce { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-klient [data-p="bokKontakt"] > .hstack { flex-wrap: wrap; }
+  .crm-email { display: grid; gap: var(--s2); min-width: 0; }
+  .crm-email .pod { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); overflow-wrap: anywhere; }
+  .crm-pole { display: grid; gap: var(--s1); min-width: 0; }
+  .crm-pole :is(input, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s1); font: inherit; font-size: var(--t5); line-height: 1.45; color: var(--ink); background: var(--plocha-1); }
+  .crm-pole textarea { resize: vertical; }
+  body.plochy .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -387,6 +395,10 @@
             <span class="adresa" data-p="adresa">pavel@example.cz</span>
           </a>
           <button class="q-btn plny akcent" data-akce="slib">Promise</button>
+        </div>
+        <div class="crm-kontakt-akce mt2">
+          <button class="q-btn obrys" type="button" data-akce="crmAktivita">Log activity</button>
+          <button class="q-btn obrys" type="button" data-akce="crmEmail">E-mail template</button>
         </div>
         <div class="hstack mt3">
           <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>

@@ -292,10 +292,15 @@
      na stole sest vedle sebe. */
   .hp-kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
   @media (min-width: 900px) {
-    .hp-kpi { grid-template-columns: repeat(6, 1fr); }
+    .hp-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .hp-kpi .stat { min-width: 0; }
-  .hp-kpi .stat .n { font-size: var(--t3); }
+  .hp-kpi .stat .n { font-size: var(--t3); line-height: var(--t3-lh); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hp-kpi .stat { border: 0; padding: var(--s2); gap: 0; font: inherit; text-align: left; color: var(--ink); }
+  .hp-kpi .stat .lbl { display: block; margin-top: var(--s1); }
+  .hp-kpi .stat:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+  .hp-kpi .stat:active { transform: translateY(1px); }
+  body.plochy .hp-kpi .stat:active { box-shadow: var(--sk-s) !important; }
 
   /* Alerty jsou hlasky pod sebou, tedy .q-alert. Rozestup je krok
      s1, protoze je to jedna skupina; hlaska si vlastni okraj nenese. */
@@ -342,6 +347,7 @@
            přerostla displej (viz značka o odešlé ryté větě dole), zisk,
            ne ztráta. -->
 
+      <div class="deska-celo">
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
            důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
@@ -433,32 +439,32 @@
            z techto klicu nesmi psat jiny modul (overeno grepem).
            Cisla v nich jsou navrhova pravda pro galerii, v appce je
            prepise 08-prehled.js ctenim z cizich modulu. -->
-      <span class="lbl mt3">Driver</span>
+      <span class="lbl mt3">At a glance</span>
       <div class="hp-kpi" data-motion="vstup">
-        <div class="stat">
+        <button type="button" class="stat q-kpi" data-go="vyhled">
           <span class="n" data-p="hpKpiRunway">188</span>
           <span class="lbl">Runway days</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
           <span class="n" data-p="hpKpiCash">48 000</span>
           <span class="lbl">Cash this month</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
           <span class="n" data-p="hpKpiOverdue">12 000</span>
           <span class="lbl">Overdue</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="sliby">
           <span class="n" data-p="hpKpiPipe">76 800</span>
-          <span class="lbl">Weighted pipe</span>
-        </div>
-        <div class="stat">
+          <span class="lbl">Weighted pipeline</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
           <span class="n" data-p="hpKpiUkoly">2</span>
           <span class="lbl">Tasks today</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
           <span class="n" data-p="hpKpiSmlouvy">1</span>
           <span class="lbl">Contracts ending</span>
-        </div>
+        </button>
       </div>
 
       <!-- ALERT CENTRUM, VLNA 1. Pravidla prevzata z O.ridic
@@ -582,6 +588,8 @@
            návrhová pravda pro galerii, v appce ho přepíše modul.
            ============================================================ -->
 
+      </div>
+      <div class="deska-boky">
       <!-- BOK 1: z čeho se skládá první číslo. Táž funkce D.penize(),
            ze které bere hlavní číslo Cash, jen jiná pole. -->
       <div class="deska-bok mt3" data-p="hpBokPenize" hidden>
@@ -629,7 +637,8 @@
            ke zkopirovani do mailu. Rozdelany stav: koncept, ktery se
            jeste da vzit s sebou, tlacitko ho da do schranky. Vzorem je
            report O.ridic (99-provoz.js), cteni, soubor se nemeni. -->
-      <span class="lbl mt3">Weekly report</span>
+      <section class="deska-bok">
+      <span class="lbl">Weekly report</span>
       <div class="txt hp-report mt1" data-p="hpReport"># Weekly report, 3 September 2026
 
 Runway: 188 days
@@ -645,6 +654,7 @@ Alerts:
       <div class="hstack mt2">
         <button class="q-btn obrys" type="button" data-akce="hpKopiruj">Copy text</button>
       </div>
+      </section>
 
 
       <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,
@@ -666,6 +676,7 @@ Alerts:
            vyprázdnilo a v appce by zbyl prázdný řádek; přesně to se
            stalo napoprvé. -->
 
+      </div>
     </div>
 
     <div class="dock"></div>

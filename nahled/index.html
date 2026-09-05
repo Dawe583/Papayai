@@ -6057,6 +6057,27 @@ body.plochy .datum {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
 }
+/* Vyplňovaný formulář je zapuštěný do stejné desky jako volič.
+   Řádková pole zůstávají rytou linkou; vlastní lůžko mají jen pole
+   s již přítomným vnitřním odsazením. Rozměry se proto nemění. */
+body.plochy .psaci:is(.plne, .obrys) {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+  border-color: var(--sk-hrana);
+}
+body.plochy :is(.psaci, .q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
+}
+/* Aktivní modul má vlastní sedlo i bez barvy. Stejný povrch funguje
+   pro úzký slot telefonu i textový řádek boční navigace. */
+body.plochy .dock .slot.on {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .dock .slot:active {
+  box-shadow: var(--sk-s) !important;
+}
 body.plochy .volic .jezdec {
   background-color: var(--panel-a);
   background-image: var(--sk-ovladac);
@@ -10398,6 +10419,15 @@ body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
    Popisek nahore, pole roste do 5 radku, pak roluje. Pocitadlo vpravo
    dole je vzdy videt. */
 .q-pole-auto { display: flex; flex-direction: column; gap: 4px; }
+/* Samostatný popisek textarea patří do toku. Absolutní popisek .q-pole
+   bez jeho obalu jinak skončí na souřadnici 14, 16.5 celé stránky. */
+.q-pole-auto > .q-pole-popisek {
+  position: static;
+  padding: 0;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  pointer-events: auto;
+}
 .q-pole-auto .q-pole-vstup { resize: none; overflow-y: auto; line-height: var(--t5-lh); }
 .q-pole-pocitadlo { align-self: flex-end; font-size: var(--t6); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
@@ -10503,7 +10533,8 @@ body.plochy :is(.q-banner, .q-callout, .q-kanban, .q-kpi, .q-rychla-akce button,
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
-body.plochy :is(.q-cislo, .q-stitky, .q-rozsah-draha::before,
+body.plochy .q-rozsah-draha::before,
+body.plochy :is(.q-cislo, .q-stitky,
   .q-kolotoc-snimek, .q-chat-bublina, .q-kostra.graf) {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
@@ -11921,7 +11952,7 @@ body.plochy .povel-deska::before { display: none; }
 /* ============================================================
    MŘÍŽKA PŘÍSPĚVKŮ
 
-   DVĚ OBRAZOVKY, JEDNA MŘÍŽKA. Kreslí ji GitHub i Home a je to táž
+   JEDNA MŘÍŽKA. Kreslí ji Home i GitHub vložený do Reportu a je to táž
    kresba z téhož modulu (window.Etalon.mrizka v 72-github.js), takže
    je i pravidlo jedno pro obě. Vyjmenovaný výběr je schválně, ne
    zástupný přes předponu: mřížka patří dvěma obrazovkám, ne každé,
@@ -11939,7 +11970,7 @@ body.plochy .povel-deska::before { display: none; }
    Modul mřížku po vykreslení posune na konec (72-github.js), protože
    poslední týdny jsou ta část roku, kvůli které se člověk dívá.
    ============================================================ */
-:is(.s-github, .s-prehled) .mrizka-host {
+:is(.s-github, .s-prehled, .s-report) .mrizka-host {
   overflow-x: auto;
   overflow-y: hidden;
   /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
@@ -11966,13 +11997,13 @@ body.plochy .povel-deska::before { display: none; }
   mask-image: linear-gradient(90deg, transparent 0, #000 12px,
                 #000 calc(100% - 12px), transparent 100%);
 }
-:is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
+:is(.s-github, .s-prehled, .s-report) .mrizka-host::-webkit-scrollbar { display: none; }
 
 /* SVG má rozměr v atributech width a height a jednotka viewBoxu se
-   rovná bodu. Pravidlo :is(.s-github, .s-prehled) .mrizka { width: 100% } z fragmentu
+   rovná bodu. Pravidlo :is(.s-github, .s-prehled, .s-report) .mrizka { width: 100% } z fragmentu
    by ten rozměr přebilo, tak se tady ruší; třída pevná ho přebíjí
    zpátky, viz značka .plochy v hlavičce. */
-:is(.s-github, .s-prehled) .mrizka.pevna {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna {
   display: block;
   width: auto;
   height: auto;
@@ -11983,7 +12014,7 @@ body.plochy .povel-deska::before { display: none; }
 /* Buňka. Vlasový obrys má i plná buňka: bez něj splyne nejsvětlejší
    stupeň s prázdným dnem (změřeno 1,11:1) a tuhle hranici má mřížka
    držet, i když se stupně samy liší jen barvou. */
-:is(.s-github, .s-prehled) .mrizka.pevna rect {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna rect {
   stroke: var(--rule-d);
   stroke-width: 1;
   fill: var(--mrizka-0);
@@ -11994,17 +12025,17 @@ body.plochy .povel-deska::before { display: none; }
      Stupeň nese barva, ne průhlednost. */
   fill-opacity: 1;
 }
-:is(.s-github, .s-prehled) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
 
 /* Popisky dnů a měsíců. Devět bodů je velikost z GitHubu a v soustavě
    1:1 je to rovnou velikost písma, ne jednotka viewBoxu, kterou by
    měřítko protáhlo. Nezmizí ani v úzké dráze: mřížka se nezužuje,
    tak není proč popisky vyhazovat. Fragment je schovává pod 320 body
    kontejneru (32-github.html:204), tohle pravidlo to ruší. */
-:is(.s-github, .s-prehled) .mrizka.pevna text {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna text {
   display: inline;
   fill: var(--ink-3);
   font-family: inherit;
@@ -12025,14 +12056,14 @@ body.plochy .povel-deska::before { display: none; }
    vzorky 67 bodů na telefonu a 115,5 v dráze ČELA, změřeno; rozestup je
    od téhle chvíle daný číslem a zbytek plochy zůstane vzduchem napravo,
    takže je legenda na obou zařízeních stejně široká. */
-:is(.s-github, .s-prehled) .legenda {
+:is(.s-github, .s-prehled, .s-report) .legenda {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
 }
-:is(.s-github, .s-prehled) .legenda .kus {
+:is(.s-github, .s-prehled, .s-report) .legenda .kus {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -12040,7 +12071,7 @@ body.plochy .povel-deska::before { display: none; }
 /* Popisek je rytá poznámka, jen bez kurzívy, kterou by prvek i zdědil,
    a bez lámání: hranice stupně je jedno číslo a zalomit ho v půlce
    znamená mít v legendě dvě čísla místo jednoho. */
-:is(.s-github, .s-prehled) .legenda i {
+:is(.s-github, .s-prehled, .s-report) .legenda i {
   font-style: normal;
   white-space: nowrap;
   font-size: var(--t6);
@@ -12050,7 +12081,14 @@ body.plochy .povel-deska::before { display: none; }
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
    jiné velikosti než věc, kterou popisuje, je popis něčeho jiného. */
-:is(.s-github, .s-prehled) .legenda .mrizka.pevna {
+/* Report používá i také jako 5px vzorek sloupce. Textové hranice
+   hustoty leží v .kus a musí dostat šířku vlastního čísla. */
+:is(.s-github, .s-prehled, .s-report) .legenda .kus > i {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+:is(.s-github, .s-prehled, .s-report) .legenda .mrizka.pevna {
   width: var(--mrizka-bunka);
   height: var(--mrizka-bunka);
   flex: none;
@@ -12487,23 +12525,57 @@ body.plochy .povel-deska::before { display: none; }
    nejsou stupnice, je to šraf. */
 .s-report .graf .bars.plochy { background-image: none; }
 
+/* ============================================================
+   OSA Y NAD PÁSEM SLOUPCŮ, vlna 17 fáze 2.
+
+   ECharts kreslí yAxis s popisky u splitLine; tady stojí popisky jako
+   pseudoprvek a span NAD pásem, protože uzel v pásu je pro shoda.js
+   sloupec grafu (hlavička, bod 2) a uzel za pásem jí posune děti.
+   Strop nese ::before pásu, vnitřní dílek span .graf-osa-vnitrni,
+   který kresba.js staví do OBALU .graf jako sourozence pásu. Sourozenec
+   pásu se do měření shody nedostane (ta počítá jen .bars > *) a ani
+   do toku pásu nezasahuje: obal je position: relative a span leží
+   v něm absolutně.
+
+   Texty píše kresba.js (popisOsy) do vlastností --graf-osa-stred
+   a --graf-osa-stred-vnitrni; bez nich se pseudoprvek nevyrobí vůbec
+   a span se nestaví. Vnitřní popisek stojí na výšce své linky
+   (--graf-osa-stred-vnitrni-posun, procenta plochy dat), ne na půlce:
+   osa jde po hezkých krocích a prostřední popsaný dílek bývá na 40
+   nebo 60 procentech.
+   ============================================================ */
 .graf .bars.plochy::before {
   content: var(--graf-osa-stred, none);
   position: absolute;
   left: 0;
-  bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  /* Z 9 na 11 bodů, hranové prohlášení vlny čitelnosti: 9 bodů písma
-     měří kapkách na iPhonu Air 402 bodů kapitálky bez dolních tahů
-     a je to poslední text v appce, který člověk musí číst nakloněný.
-     Jedenáct je nejnižší velikost, kterou brána projdi.js u textu
-     vedle kresby ještě naměřila nad 4,5:1 proti zemi v obou skinech.
-     Letter-spacing klesá z 0,1 na 0,08 em, ať stopa šířky nezradí
-     rytí, které písmo nedokáže. */
+  /* Strop leží na horní hraně plochy dat, tedy zaklad plus celá plocha
+     nad ním; + 2px ho posadí NAD linku, aby se číslo a rytina
+     nedotýkaly. */
+  bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) + 2px);
   font-size: 11px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
+  z-index: 2;
+}
+/* Vnitřní popisek osy. Span v obalu .graf, ne v pásu: ::before už
+   nese strop a druhý popis pseudoprvek neumí. Pozice jde počtem bodů
+   od spodní hrany plochy dat, tedy od základny nahoru, přes vlastnost
+   --graf-osa-stred-vnitrni-vyska, kterou píše kresba.js v bodech
+   (typicky 40 procent plochy dat, tedy 21,6 bodu při pas 74).
+   translateY(50 %) středí číslo na lince, kde stojí. */
+.graf .graf-osa-vnitrni {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--graf-zaklad) + var(--graf-osa-stred-vnitrni-vyska, 50%));
+  transform: translateY(50%);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* ============================================================
@@ -12524,6 +12596,13 @@ body.plochy .povel-deska::before { display: none; }
   line-height: 1.45;
   color: var(--ink-3);
 }
+/* Obal prázdného stavu s ilustrativní stopou, vlna 17 fáze 2. Kresba
+   z písma stojí nad větou a říká tutéž věc u každého typu kresby:
+   osa, na které nic nestojí. Jednotné prázdné stavy nahrazují dvanáct
+   nul, které by tvrdily, že se nuly změřily. */
+.graf-prazdno-box { text-align: left; }
+.graf-prazdno-box .ascii { margin: 0 0 var(--s1); }
+.graf-prazdno-box .graf-prazdno { margin: 0; }
 
 /* ============================================================
    ČÁRA, PLOCHA A JISKRA
@@ -12917,6 +12996,28 @@ body.plochy .graf .kresba {
 .kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
 .kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
 
+/* Hostitel měráku. Vlna 17 fáze 2: první nasazení, SEO zdraví na Web.
+   Devadesát bodů je dost na to, aby rysky a oblouk byly čitelné, a ještě
+   se vejde do řady vedle čísla (hstack na 402 má kolem 340 bodů).
+   Tah deset: o dva méně než u prstence, protože oblouk se čte i tenčí,
+   než kruh. */
+.merak-host {
+  --merak-vel: 90px;
+  --merak-tah: 10px;
+}
+
+/* Slot jiskry v řádku seznamu. Jiskra stojí vedle čísla pozice, jako
+   stála dřív ruční SVG: stejná šířka 60, stejná výška 20, jen kreslí
+   ji kresba.js a umí bublinu s datem a min, max a poslední hodnotu.
+   Vodorovně se zarovná na střed řádku, ať číslo pozice a jiskra stojí
+   na jedné lince. */
+.seo-jiskra {
+  display: inline-block;
+  vertical-align: middle;
+  --jiskra-sirka: 60px;
+  --jiskra-pas: 20px;
+}
+
 /* Histogram. Sloupce v tusi 2 se zaoblenim 2 body jen nahore,
    zvyrazneny sloupec plnou tusi. Popisky intervalu T6 v tusi 3. */
 .kresba.histogram .sloupec { fill: var(--ink-2); transition: opacity 0.2s var(--ease-out); }
@@ -12935,6 +13036,31 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+/* Klávesnice sdílí stejný ukazatel hodnot jako myš a dotyk. */
+:is(.kresba, .bars, .spark)[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.graf-cteni {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kresba .cil-vodic { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.graf-legenda .kus { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.graf-legenda .jmeno { overflow-wrap: anywhere; }
+.graf-legenda .vzorek { flex-shrink: 0; }
+.graf-legenda .carkovana.vzorek {
+  background: repeating-linear-gradient(to right, var(--ink-3) 0 4px, transparent 4px 7px);
+}
+.graf-bublina { overflow-wrap: anywhere; }
+.kresba .nulovy-prstenec { fill: none; stroke: var(--plocha-3); }
+.graf .bars.plochy::before, .graf .graf-osa-vnitrni { white-space: nowrap; }
 
 /* ============================================================
    Etalon, pohyb.
@@ -15028,7 +15154,7 @@ body.plochy::after { display: none; }
 
 </style>
 </head>
-<body class="skin-den">
+<body class="skin-den plochy">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
@@ -15050,6 +15176,7 @@ body.plochy::after { display: none; }
       <button class="lever" id="skin" aria-label="Toggle skin"></button>
       <span>Night</span>
     </div>
+    <button class="q-btn obrys" id="material" type="button" aria-pressed="true">Skeuomorphism</button>
   </header>
 
 <section class="sect">
@@ -15352,10 +15479,15 @@ body.plochy::after { display: none; }
      na stole sest vedle sebe. */
   .hp-kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
   @media (min-width: 900px) {
-    .hp-kpi { grid-template-columns: repeat(6, 1fr); }
+    .hp-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .hp-kpi .stat { min-width: 0; }
-  .hp-kpi .stat .n { font-size: var(--t3); }
+  .hp-kpi .stat .n { font-size: var(--t3); line-height: var(--t3-lh); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hp-kpi .stat { border: 0; padding: var(--s2); gap: 0; font: inherit; text-align: left; color: var(--ink); }
+  .hp-kpi .stat .lbl { display: block; margin-top: var(--s1); }
+  .hp-kpi .stat:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+  .hp-kpi .stat:active { transform: translateY(1px); }
+  body.plochy .hp-kpi .stat:active { box-shadow: var(--sk-s) !important; }
 
   /* Alerty jsou hlasky pod sebou, tedy .q-alert. Rozestup je krok
      s1, protoze je to jedna skupina; hlaska si vlastni okraj nenese. */
@@ -15402,6 +15534,7 @@ body.plochy::after { display: none; }
            přerostla displej (viz značka o odešlé ryté větě dole), zisk,
            ne ztráta. -->
 
+      <div class="deska-celo">
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
            důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
@@ -15493,32 +15626,32 @@ body.plochy::after { display: none; }
            z techto klicu nesmi psat jiny modul (overeno grepem).
            Cisla v nich jsou navrhova pravda pro galerii, v appce je
            prepise 08-prehled.js ctenim z cizich modulu. -->
-      <span class="lbl mt3">Driver</span>
+      <span class="lbl mt3">At a glance</span>
       <div class="hp-kpi" data-motion="vstup">
-        <div class="stat">
+        <button type="button" class="stat q-kpi" data-go="vyhled">
           <span class="n" data-p="hpKpiRunway">188</span>
           <span class="lbl">Runway days</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
           <span class="n" data-p="hpKpiCash">48 000</span>
           <span class="lbl">Cash this month</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
           <span class="n" data-p="hpKpiOverdue">12 000</span>
           <span class="lbl">Overdue</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="sliby">
           <span class="n" data-p="hpKpiPipe">76 800</span>
-          <span class="lbl">Weighted pipe</span>
-        </div>
-        <div class="stat">
+          <span class="lbl">Weighted pipeline</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
           <span class="n" data-p="hpKpiUkoly">2</span>
           <span class="lbl">Tasks today</span>
-        </div>
-        <div class="stat">
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
           <span class="n" data-p="hpKpiSmlouvy">1</span>
           <span class="lbl">Contracts ending</span>
-        </div>
+        </button>
       </div>
 
       <!-- ALERT CENTRUM, VLNA 1. Pravidla prevzata z O.ridic
@@ -15642,6 +15775,8 @@ body.plochy::after { display: none; }
            návrhová pravda pro galerii, v appce ho přepíše modul.
            ============================================================ -->
 
+      </div>
+      <div class="deska-boky">
       <!-- BOK 1: z čeho se skládá první číslo. Táž funkce D.penize(),
            ze které bere hlavní číslo Cash, jen jiná pole. -->
       <div class="deska-bok mt3" data-p="hpBokPenize" hidden>
@@ -15689,7 +15824,8 @@ body.plochy::after { display: none; }
            ke zkopirovani do mailu. Rozdelany stav: koncept, ktery se
            jeste da vzit s sebou, tlacitko ho da do schranky. Vzorem je
            report O.ridic (99-provoz.js), cteni, soubor se nemeni. -->
-      <span class="lbl mt3">Weekly report</span>
+      <section class="deska-bok">
+      <span class="lbl">Weekly report</span>
       <div class="txt hp-report mt1" data-p="hpReport"># Weekly report, 3 September 2026
 
 Runway: 188 days
@@ -15705,6 +15841,7 @@ Alerts:
       <div class="hstack mt2">
         <button class="q-btn obrys" type="button" data-akce="hpKopiruj">Copy text</button>
       </div>
+      </section>
 
 
       <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,
@@ -15726,6 +15863,7 @@ Alerts:
            vyprázdnilo a v appce by zbyl prázdný řádek; přesně to se
            stalo napoprvé. -->
 
+      </div>
     </div>
 
     <div class="dock">
@@ -15912,6 +16050,36 @@ Alerts:
   .s-kasa-rok .q-karta,
   .s-faktura .q-karta,
   .s-faktura .q-toast { flex: none; }
+
+  /* Čtyři boky ve společném rozvržení zarovnávají spodní hrany.
+     Daňovou kartu tím na 1440 px natáhly z 99,1 na 308,2 px. Skutečná
+     karta zůstává vysoká podle obsahu, i když sousední průhledný bok
+     vyplňuje celou řadu. Selektor odpovídá pravidlu rozvržení v app.css,
+     aby jeho :has() nepřebilo zarovnání této součástky. */
+  body.app .view > .screen.s-kasa > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok { align-self: start; }
+  /* Samotné min-height zachrání obsah karty, ale automatická řada
+     mřížky stále vyhradila DPH jen 36 px místo 95,4 nebo 112,8 px
+     podle zalomení. Výška podle obsahu předá mřížce skutečný rozměr,
+     takže následující bok už nepřekrývá pruh a jeho popisek. */
+  .s-kasa .q-karta.deska-bok { height: max-content; }
+
+  /* Ve trech drahach ma danova karta 99,1 px, zatimco sousedni naklady
+     308,2 px. Kdyz dan stala prvni, nechala v hlavni draze do volice
+     plateb 233,1 px prazdna. Druha draha ji necha v prirozene vysce,
+     prvni vyplni souvisejici seznam nakladu: mezera pod nim je 24 px.
+     Zbytek hlavni drahy zustava na dosavadnim maximu 193,6 px.
+     Meni se jen umisteni, nikoli vyska, odsazeni nebo povrch karty. */
+  @container deska (min-width: 858px) and (max-width: 1151px) {
+    body.app .view > .screen.s-kasa > .stage > .q-karta.deska-bok:has([data-p="danSklo"]) {
+      grid-column: 2;
+    }
+  }
+
+  /* Knihovni zahlavi pruhu ma 6 px, Cash drzi zebrik 8 px. Oprava
+     skutecne vysky DPH tu drive orezanou mezeru odhalila. */
+  .s-kasa .q-pruh-hlava { margin-bottom: var(--s1); }
+
 
   /* Karta, která je zároveň bokem, se na stole vysouvala ze své dráhy
      na obě strany o 16 bodů. Cash tu dvojici značek nese dvakrát, na
@@ -16672,8 +16840,8 @@ Alerts:
            ťukací řádky a doktrína chce, aby tabulátor šel hlava, ČELO,
            BOK. Na telefonu tím obojí dosedne na konec desky, kam patří:
            paušál je obchodní údaj a cesty jsou odbočky. -->
-      <div class="deska-bok" data-p="bokCesty">
-        <div class="mt3" data-p="pausalBlok">
+      <div class="deska-bok mt3" data-p="bokCesty">
+        <div data-p="pausalBlok">
           <div class="head-line zkrat">
             <span class="lbl">Retainers from care</span>
             <span class="lbl cislo" data-p="pausal">10,000 Kč a month</span>
@@ -17912,13 +18080,10 @@ Alerts:
          má z ní 44 bodů výšky rovnou v min-height.
      Víc jich tu není schválně. Vzorník je jinde, tohle je ponk.
 
-     KOSTRA ČEKÁ NA SVŮJ MODUL. Blok [data-p="nacitani"] je hotový tvar
-     čekání na data (.q-kostra plus .q-pruh neurcity) a leží tu s hidden,
-     tedy neukazuje se ani v appce, ani v galerii. Přepnout ho musí modul,
-     který seznam plní, tedy O.zakazky.kresli v preview/moduly/10-cas.js:
-     odkrýt před čtením, zakrýt po něm. Do té doby je to připravená
-     zásuvka, ne kresba. Kdyby tu ležel odkrytý, lhal by: appka čte
-     z místního úložiště a nečeká ani milisekundu.
+     Vlna 17 odstranila nepřipojenou kostru načítání. Přepínač záložky
+     ji kvůli data-tab odkrýval vedle hotového seznamu a animovaný pruh
+     přetékal až o 660 px. Načítání dat oznamuje společná synchronizace;
+     seznam kreslí aktuální data, ne současně falešné čekání.
 
      ZÁSUVKA JE GESTO PRO PRST na obou šířkách. Úchyt s rukojetí,
      vysunutí, a nad prahem dvou drah přesně totéž. Otvírá ji
@@ -17989,13 +18154,6 @@ Alerts:
      nepřepíná, je šum. Drážka bez segmentů by po sobě nechala prázdné
      lůžko vysoké 34 bodů. */
   .s-zakazky .volic:empty { display: none; }
-
-  /* Kostra čekání. Řádek má touž anatomii jako skutečný řádek zakázky,
-     tedy kolečko 32 bodů a dva pruhy textu vedle sebe, jinak by po
-     příchodu dat obsah poskočil. Rozestup 12 je odsazení .item shora
-     i zdola, takže tři kostry zaberou přesně tolik místa jako tři řádky. */
-  .s-zakazky .kostra-radek { display: flex; align-items: center; gap: var(--s2); padding: 12px 0; }
-  .s-zakazky .kostra-radek > div { flex: 1; min-width: 0; }
 
   /* ZÁSUVKA DOPLACENÝCH, TVAR PRO PRST. Táhne se za úchyt. Čelo zásuvky
      je jen rytá linka, protože zavřená zásuvka z ponku nevystupuje.
@@ -18318,35 +18476,6 @@ Alerts:
                 aria-pressed="true">Jobs</button>
         <button class="seg" type="button" data-akce="zalozka" data-id="tym"
                 aria-pressed="false">Team</button>
-      </div>
-
-      <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
-           a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
-           určitý by musel znát podíl a ten nikdo nemá.
-           Zakryté, dokud to modul neodkryje, viz hlavička. -->
-      <div class="mt3" data-p="nacitani" data-tab="seznam" hidden>
-        <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
-        <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 60%"></span>
-            <span class="q-kostra text" style="width: 40%"></span>
-          </div>
-        </div>
-        <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 70%"></span>
-            <span class="q-kostra text" style="width: 35%"></span>
-          </div>
-        </div>
-        <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 50%"></span>
-            <span class="q-kostra text" style="width: 45%"></span>
-          </div>
-        </div>
       </div>
 
       <!-- ČELO: jediný hlavní seznam obrazovky. Hustotu dvouúrovňového
@@ -19349,6 +19478,36 @@ Alerts:
   .s-faktura .q-karta,
   .s-faktura .q-toast { flex: none; }
 
+  /* Čtyři boky ve společném rozvržení zarovnávají spodní hrany.
+     Daňovou kartu tím na 1440 px natáhly z 99,1 na 308,2 px. Skutečná
+     karta zůstává vysoká podle obsahu, i když sousední průhledný bok
+     vyplňuje celou řadu. Selektor odpovídá pravidlu rozvržení v app.css,
+     aby jeho :has() nepřebilo zarovnání této součástky. */
+  body.app .view > .screen.s-kasa > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok { align-self: start; }
+  /* Samotné min-height zachrání obsah karty, ale automatická řada
+     mřížky stále vyhradila DPH jen 36 px místo 95,4 nebo 112,8 px
+     podle zalomení. Výška podle obsahu předá mřížce skutečný rozměr,
+     takže následující bok už nepřekrývá pruh a jeho popisek. */
+  .s-kasa .q-karta.deska-bok { height: max-content; }
+
+  /* Ve trech drahach ma danova karta 99,1 px, zatimco sousedni naklady
+     308,2 px. Kdyz dan stala prvni, nechala v hlavni draze do volice
+     plateb 233,1 px prazdna. Druha draha ji necha v prirozene vysce,
+     prvni vyplni souvisejici seznam nakladu: mezera pod nim je 24 px.
+     Zbytek hlavni drahy zustava na dosavadnim maximu 193,6 px.
+     Meni se jen umisteni, nikoli vyska, odsazeni nebo povrch karty. */
+  @container deska (min-width: 858px) and (max-width: 1151px) {
+    body.app .view > .screen.s-kasa > .stage > .q-karta.deska-bok:has([data-p="danSklo"]) {
+      grid-column: 2;
+    }
+  }
+
+  /* Knihovni zahlavi pruhu ma 6 px, Cash drzi zebrik 8 px. Oprava
+     skutecne vysky DPH tu drive orezanou mezeru odhalila. */
+  .s-kasa .q-pruh-hlava { margin-bottom: var(--s1); }
+
+
   /* Karta, která je zároveň bokem, se na stole vysouvala ze své dráhy
      na obě strany o 16 bodů. Cash tu dvojici značek nese dvakrát, na
      kartě limitu DPH a na kartě daně, a našlo se to tady; vada ale
@@ -20108,8 +20267,8 @@ Alerts:
            ťukací řádky a doktrína chce, aby tabulátor šel hlava, ČELO,
            BOK. Na telefonu tím obojí dosedne na konec desky, kam patří:
            paušál je obchodní údaj a cesty jsou odbočky. -->
-      <div class="deska-bok" data-p="bokCesty">
-        <div class="mt3" data-p="pausalBlok">
+      <div class="deska-bok mt3" data-p="bokCesty">
+        <div data-p="pausalBlok">
           <div class="head-line zkrat">
             <span class="lbl">Retainers from care</span>
             <span class="lbl cislo" data-p="pausal">10,000 Kč a month</span>
@@ -21695,7 +21854,10 @@ Alerts:
            naposled. Na 1920 je drah pět a tři boky pod krabicí by dvě
            nechaly stát prázdne (docs/23-vlna4-promakanost.md, rozhodnutí 5).
            Obsah píše O.klienti v moduly/40-obchod.js, tady leží návrhová
-           pravda pro galerii. -->
+           pravda pro galerii. SEGMENT DONUT na řádném slotu, vlna 17
+           fáze 2: donut segmentů stojí za součty a kreslí ho kresba.js
+           (prstenec); do vlny 17 vznikal hostitel v JS (docs/39, riziko
+           donutů). -->
       <div class="deska-bok mt3">
         <span class="lbl">Totals · book</span>
         <div class="list tight" data-p="clSoucty">
@@ -21703,6 +21865,7 @@ Alerts:
           <div class="row"><span class="k">Total paid</span><span class="v tab">150,000</span></div>
           <div class="row"><span class="k">Newest card</span><span class="v muted">Client E, today</span></div>
         </div>
+        <div class="donut" data-p="clSegmentDonut" role="img" aria-label="Clients by segment"></div>
       </div>
 
     </div>
@@ -21972,6 +22135,14 @@ Alerts:
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+  .s-klient .crm-kontakt-akce { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-klient [data-p="bokKontakt"] > .hstack { flex-wrap: wrap; }
+  .crm-email { display: grid; gap: var(--s2); min-width: 0; }
+  .crm-email .pod { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); overflow-wrap: anywhere; }
+  .crm-pole { display: grid; gap: var(--s1); min-width: 0; }
+  .crm-pole :is(input, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s1); font: inherit; font-size: var(--t5); line-height: 1.45; color: var(--ink); background: var(--plocha-1); }
+  .crm-pole textarea { resize: vertical; }
+  body.plochy .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -22116,6 +22287,10 @@ Alerts:
           </a>
           <button class="q-btn plny akcent" data-akce="slib">Promise</button>
         </div>
+        <div class="crm-kontakt-akce mt2">
+          <button class="q-btn obrys" type="button" data-akce="crmAktivita">Log activity</button>
+          <button class="q-btn obrys" type="button" data-akce="crmEmail">E-mail template</button>
+        </div>
         <div class="hstack mt3">
           <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>
         </div>
@@ -22254,15 +22429,48 @@ Alerts:
      Na úzkém displeji jeden sloupec, na stole tři vedle sebe. */
   .s-sales .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
   @media (min-width: 900px) {
-    .s-sales .kanban { grid-template-columns: repeat(3, 1fr); }
+    .s-sales .kanban { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Kanban potrebuje celou desku. Kdyz metriky zabraly bok prvniho
+       radku, odsouvaly samotne karty na 1440 az pod y=697 bodu. */
+    body.app .view .screen.s-sales > .stage > :is(.head-line, .rule, [data-rada="prodej"], .crm-navod, .kanban) { grid-column: 1 / -1; }
   }
   .s-sales .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
   .s-sales .sloupec .prazdno { margin-top: var(--s1); }
+  /* Karty maji na telefonu i stole stejne cile 44 bodu. Meni se jen
+     pocet sloupcu, nikoli material, pismo nebo velikost ovladani. */
+  .s-sales .kanban { align-items: start; min-width: 0; font-variant-numeric: tabular-nums; }
+  .s-sales .sloupec { min-width: 0; transition: box-shadow 180ms ease, background-color 180ms ease; }
+  .s-sales .crm-hlava { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); }
+  .s-sales .crm-hlava .lbl { min-width: 0; overflow-wrap: anywhere; }
+  .s-sales .crm-metriky { display: grid; gap: var(--s1); margin: var(--s2) 0; }
+  .s-sales .crm-metriky > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s1); }
+  .s-sales .crm-metriky dt { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
+  .s-sales .crm-metriky dd { margin: 0; font-size: var(--t6); line-height: 1.45; overflow-wrap: anywhere; }
+  .s-sales .crm-karty { display: grid; gap: var(--s2); }
+  .s-sales .crm-karta { min-width: 0; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); background: var(--plocha-1); padding: var(--s1); cursor: grab; transition: transform 180ms ease, box-shadow 180ms ease; }
+  .s-sales .crm-karta:active { cursor: grabbing; }
+  .s-sales .crm-otevrit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; padding: var(--s1); cursor: pointer; }
+  .s-sales .crm-otevrit strong { font-size: var(--t5); line-height: 1.45; font-weight: 600; }
+  .s-sales .crm-otevrit > * { max-width: 100%; overflow-wrap: anywhere; }
+  .s-sales .crm-karta-pata { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1); padding: var(--s1); font-size: var(--t6); line-height: 1.45; }
+  .s-sales .crm-karta-pata > * { min-width: 0; overflow-wrap: anywhere; }
+  .s-sales .crm-presun { width: 100%; min-height: 44px; justify-content: flex-start; }
+  .s-sales .crm-prazdno { padding: var(--s2) 0; }
+  .s-sales .crm-tazena { opacity: .55; transform: scale(.98); }
+  .s-sales .crm-cil { outline: 2px solid var(--ink); outline-offset: 2px; }
+  body.plochy .s-sales .sloupec { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+  body.plochy .s-sales .crm-karta { background-image: var(--sk-plocha); box-shadow: var(--sk-1) !important; }
+  body.plochy .s-sales .crm-karta:hover { box-shadow: var(--sk-2) !important; }
+  body.plochy .s-sales .crm-karta:active { box-shadow: var(--sk-s) !important; }
+
   .s-sales .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
 
   /* DONUT. Hostitel je kresba, velikost drží proměnné z grafy.css.
      Popisek pod ním je věta, ne štítek, tak nemá verzálky. */
   .s-sales .donut { display: flex; justify-content: center; margin-top: var(--s2); min-height: 96px; }
+  /* Prázdná kresba patří k levému okraji popisku. Středění prázdného
+     textu přidávalo na 1440 dvě osy bez dat; měřeno 9 proti 7. */
+  .s-sales .donut:has(.graf-prazdno-box) { justify-content: flex-start; }
   .s-sales .donut:empty::after {
     content: "Drawing waits for data.";
     align-self: center;
@@ -22438,6 +22646,7 @@ Alerts:
       <!-- PIPELINE. Kanban s vahou, lead sloupec první. Fáze s vahou
            a váženou částkou, leady jsou firmy, se kterými se ještě
            nemluví. Prázdný kanban není rozbitý kanban. -->
+      <p class="pod mt2 crm-navod" data-tab="pipeline">Drag a job to a phase, or use Change phase on its card.</p>
       <div class="kanban" data-p="crmKanban" data-tab="pipeline">
         <div class="sloupec">
           <span class="lbl">Leads</span>
@@ -22525,7 +22734,11 @@ Alerts:
       </div>
 
       <!-- ZDROJ A PROVIZE. Odkud zakázky chodí a komu se dluží podíl
-           z výhry. Zdroj je pole pro výpočet, ne popisek na kartě. -->
+           z výhry. Zdroj je pole pro výpočet, ne popisek na kartě.
+           ROI DONUT na řádném slotu, vlna 17 fáze 2: donut s vyhraným
+           objemem podle zdroje stojí za seznamem a kreslí ho kresba.js
+           (prstenec), prázdno říká sám. Až do vlny 17 vznikal hostitel
+           v JS uvnitř slotu zdrojů (docs/39, riziko donutů). -->
       <div class="deska-bok mt3" data-tab="pipeline">
         <span class="lbl">Source</span>
         <div class="list tight mt1" data-p="pipeZdroje">
@@ -22533,6 +22746,7 @@ Alerts:
           <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
         </div>
+        <div class="donut" data-p="pipeRoiDonut" role="img" aria-label="Won amount by source"></div>
         <span class="lbl mt3">Commission</span>
         <div class="list tight mt1" data-p="pipeProvize">
           <div class="row"><span class="k">M. Novak</span><span class="v tab">6,000</span></div>
@@ -22888,17 +23102,10 @@ Alerts:
   .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
   .s-radar .hero-info { flex: 1; min-width: 0; }
 
-  /* Přístroj měří 124 bodů na telefonu a 208 na desce, aby vedle něj
-     zbyl prostor pro číslo. Souřadnice v modulu jsou v jednotkách
-     viewBox 132, takže na velikosti kresby nevisí: mění se jen to,
-     kolik bodů zabere celek. Do 20. srpna tu stálo 96, což byl kompromis
-     kvůli starému rozvržení; přestavba G3 dělá z kotouče hrdinu, takže
-     dostane místo zpátky. */
+  /* Stejný ciferník na telefonu i stole. Mění se dráha kolem něj,
+     ne velikost značek ani dosah prstu: kontrola shody dřív naměřila
+     124 proti 208 bodům. */
   .s-radar .instrument { position: relative; width: 124px; height: 124px; }
-  @container deska (min-width: 858px) {
-    body.app .view > .screen > .stage .s-radar .instrument,
-    .s-radar .instrument { width: 208px; height: 208px; }
-  }
   .s-radar .instrument svg { position: relative; width: 100%; height: 100%; }
 
   /* Světelná výseč. Kuželový přechod v tuši s krytím, kruhem oříznutý,
@@ -22943,7 +23150,7 @@ Alerts:
       Nový nález naskočí a dokmitá pružinou (viz naskoc() v modulu),
       pulz na krytí naskakuje jen jemně, takže se dvě mechaniky nestřetají:
       pulzí průhlednost, naskok transform. */
-  .s-radar .tecka {
+  .s-radar .instrument .tecka {
     fill: var(--ink);
     transform-box: fill-box;
     transform-origin: center;
@@ -22957,7 +23164,7 @@ Alerts:
   /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
      takže nemá být to nejhlasitější na ciferníku; pulz mu proto sjede
      níž, ale nikdy nezhasne. */
-  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
+  .s-radar .instrument .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
   @keyframes tep-prijate {
     0%, 100% { opacity: 0.9; }
     50% { opacity: 0.45; }
@@ -22992,22 +23199,12 @@ Alerts:
     box-shadow: inset 0 0 0 1.5px var(--ink-2);
     animation: none;
   }
-  /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález.
-
-     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
-     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
-     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
-     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
-     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
-     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
-     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
-     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
-     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
-     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
-     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
-     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
-     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+  /* METADATA A HVĚZDY MAJÍ KAŽDÉ VLASTNÍ ŘÁDEK. Proměnlivé zalomení
+     flexu měnilo ve skeu režimu výšku třetí karty z 115,8 px na 402
+     na 141,8 px na 1440, tedy o výšku hvězd 18 px a mezeru 8 px.
+     Stálé dvě řady zachovají anatomii karty na všech šířkách. Zdroj
+     dostane celou šířku a dlouhý text se zalomí, žádná část názvu
+     ani lhůty se neodstraňuje výpustkou.
 
      SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
      pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
@@ -23026,33 +23223,25 @@ Alerts:
      neví, tak začíná u hrany karty.
      Odsazení 18 vrací kartu na jednu svislici, tedy visící odrážku,
      jakou má seznam. Na 1440 tím padá osa 821,5 úplně (jiný inkoust na
-     ní nestojí) a z 17 os je 16. Šířku to řádce bere: na 1920 měla 251
-     bodů a bude mít 233, jenže tam se stejně už zalamuje (viz odstavec
-     výš, potřeba je 270,7), na 1440 zbývá 289 a na 402 304, tedy pořád
-     dost. */
+     ní nestojí) a z 17 os je 16. Zbývající šířku teď metadata využijí
+     celou a delší zdroj smí pokračovat na další textový řádek. */
   .s-radar .nalez .radek2 {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: var(--s1);
     margin-top: var(--s1);
     padding-left: 18px;
   }
-  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
-     space-between: po zalomení zůstane na druhé řádce jediný prvek
-     a space-between by ho posadil doleva, kdežto auto ho nechá pod
-     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
-     dělá obojí totéž. */
-  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
-  /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
-     výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
-     byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
-     dívá. */
+  /* Naléhavost zůstává pod částkou u pravého okraje, zdroj nad ní
+     využije celý řádek i při dlouhém názvu rejstříku. */
+  .s-radar .nalez .radek2 .q-hvezdy { justify-self: end; }
   .s-radar .nalez .radek2 .sub {
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: clip;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj. */
@@ -23464,6 +23653,54 @@ Alerts:
     body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > [data-p="prazdno"] {
       grid-row: span 3;
     }
+  }
+  /* Web je samostatna deska s jednim zvednutym prehledem. Tri trendy
+     maji vlastni jednotky, proto kliky a imprese nesdileji osu Y.
+     Mrizka meni jen pocet drah, povrchy a kresba drzi stejne rozmery. */
+  .s-radar [data-panel="web"].seo-dashboard {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4) var(--s3);
+    min-width: 0;
+    padding-bottom: var(--s3);
+  }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard { grid-column: 1 / -1; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard,
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { max-width: none; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { grid-column: auto; }
+  .s-radar .seo-dashboard h2, .s-radar .seo-dashboard h3 { margin: 0; }
+  .s-radar .seo-dashboard > *, .s-radar .seo-grafy > * { min-width: 0; }
+  .s-radar .seo-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .s-radar .seo-kpi > div { min-width: 0; display: grid; align-content: start; gap: var(--s1); }
+  .s-radar .seo-kpi .title { display: block; overflow-wrap: anywhere; }
+  .s-radar .seo-rank-hlava, .s-radar .seo-rank-cisla, .s-radar .seo-rank-pata {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); min-width: 0;
+  }
+  .s-radar .seo-rank-hlava > :first-child, .s-radar .seo-rank-pata > :first-child { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+  .s-radar .seo-rank { padding-block: var(--s2); border-bottom: 1px solid var(--rule); }
+  .s-radar .seo-rank:first-child { padding-top: 0; }
+  .s-radar .seo-rank-cisla { margin-top: var(--s1); }
+  .s-radar .seo-rank-pata { margin-top: var(--s1); }
+  .s-radar .seo-jiskra { display: inline-block; width: 120px; flex: 0 0 120px; }
+  .s-radar .seo-grafy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .s-radar .seo-audit-hlava { display: flex; align-items: center; gap: var(--s2); }
+  .s-radar .seo-audit-hlava .pod { display: block; }
+  .s-radar .seo-audit { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-audit > .pod { flex-basis: 100%; }
+  .s-radar .seo-audit button { min-height: 44px; }
+  .s-radar .seo-dotazy { overflow-x: auto; }
+  .s-radar .seo-dotaz { display: grid; grid-template-columns: minmax(100px, 1fr) 60px 92px 55px; gap: var(--s1); padding-block: var(--s1); border-bottom: 1px solid var(--rule); min-width: 331px; }
+  .s-radar .seo-dotaz > span { min-width: 0; overflow-wrap: anywhere; }
+  .s-radar .seo-dotaz > span:not(:first-child) { text-align: right; }
+  .s-radar .seo-dotaz-hlava { font-size: var(--t6); color: var(--ink-3); }
+  .s-radar .seo-dashboard .list .row { flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-dashboard .list .k { overflow-wrap: anywhere; min-width: 0; }
+  @container deska (min-width: 858px) {
+    .s-radar [data-panel="web"].seo-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > :is(.seo-prehled, .seo-trendy) { grid-column: 1 / -1; }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
+    .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
 <div class="phone">
@@ -23909,73 +24146,75 @@ dsak.tech</div>
            z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
            Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
            Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
-      <div data-panel="web" hidden>
+      <div data-panel="web" class="seo-dashboard" hidden>
+        <section class="q-karta seo-prehled" aria-label="Search performance overview">
+          <div class="q-karta-telo">
+            <div class="seo-rank-hlava">
+              <h2 class="title sm">Search performance</h2>
+              <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
+            </div>
+            <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
+            <div class="seo-kpi mt3">
+              <div><span class="lbl">Clicks</span><strong class="title tab" data-p="webKliky">No data</strong></div>
+              <div><span class="lbl">Impressions</span><strong class="title tab" data-p="webImprese">No data</strong></div>
+              <div><span class="lbl">Click-through rate</span><strong class="title tab" data-p="webCtr">n/a</strong></div>
+            </div>
+            <div class="seo-rank-pata mt2">
+              <span class="pod" data-p="webGscZdroj">Dates draws trends. Queries fills the table.</span>
+              <button class="q-btn plny akcent" type="button" data-akce="seoGsc">Import CSV</button>
+            </div>
+          </div>
+        </section>
 
-      <div class="head-line mt3">
-        <span class="q-chip mala pozor" data-p="webZdraviChip">Health 0</span>
-      </div>
+        <section class="seo-trendy" aria-label="Search performance trends">
+          <div class="seo-rank-hlava"><h2 class="title sm">Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
+          <div class="seo-grafy mt2">
+            <div><h3 class="lbl">Clicks</h3><div class="mt1" data-p="webKlikyGraf"></div></div>
+            <div><h3 class="lbl">Impressions</h3><div class="mt1" data-p="webImpreseGraf"></div></div>
+            <div><h3 class="lbl">Click-through rate</h3><div class="mt1" data-p="webCtrGraf"></div></div>
+          </div>
+        </section>
 
-      <div class="cil" data-p="webSlovaBlok">
-        <span class="lbl mt3">Rank tracker</span>
-        <div class="list tight mt1" data-p="webSlova">
-          <div class="row"><span class="k muted">No words tracked yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-akce="seoSlovo">Track a word</button>
-        </div>
-      </div>
+        <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
+          <h2 class="title sm">Rank tracker</h2>
+          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="mt2" data-p="webSlova"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
+        </section>
 
-      <div class="cil" data-p="webAuditBlok">
-        <span class="lbl mt3">Site audit</span>
-        <div class="hstack mt2">
-          <div class="hero tab" data-p="webZdravi">0</div>
-          <span class="lbl">health<br>out of 100</span>
-        </div>
-        <div class="hstack mt2" data-p="webAudit"></div>
-      </div>
+        <section class="seo-sekce" data-p="webAuditBlok">
+          <h2 class="title sm">Site audit</h2>
+          <div class="seo-audit-hlava mt2">
+            <div class="merak-host" data-p="webZdraviMerak"></div>
+            <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
+          </div>
+          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="seo-audit mt2" data-p="webAudit"></div>
+        </section>
 
-      <div class="cil" data-p="webLinkyBlok">
-        <span class="lbl mt3">Backlinks</span>
-        <div class="list tight mt1" data-p="webLinky">
-          <div class="row"><span class="k muted">No backlinks logged yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoLink">Log a backlink</button>
-        </div>
-      </div>
+        <section class="seo-sekce seo-siroka" data-p="webGscBlok">
+          <h2 class="title sm">Top queries</h2>
+          <div class="mt2" data-p="webGsc"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
+          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+        </section>
 
-      <div class="cil" data-p="webAiBlok">
-        <span class="lbl mt3">AI visibility</span>
-        <div class="list tight mt1" data-p="webAi">
-          <div class="row"><span class="k muted">No prompts tested yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoAi">Test a prompt</button>
-        </div>
-      </div>
+        <section class="seo-sekce" aria-label="Web inventory">
+          <h2 class="title sm">Web inventory</h2>
+          <div class="list tight mt2" data-p="webBok"></div>
+        </section>
 
-      <div class="cil" data-p="webGscBlok">
-        <span class="lbl mt3">Search console</span>
-        <div class="list tight mt1" data-p="webGsc">
-          <div class="row"><span class="k muted">No Search Console file yet</span><span class="v"></span></div>
-        </div>
-        <div class="center mt2">
-          <button class="q-btn holy" type="button" data-akce="seoGsc">Import CSV</button>
-        </div>
-        <div class="pod mt1">A file from Search Console, exported as CSV. Read only, nothing leaves the device.</div>
-      </div>
+        <section class="seo-sekce" data-p="webLinkyBlok">
+          <h2 class="title sm">Backlinks</h2>
+          <div class="list tight mt2" data-p="webLinky"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoLink">Log a backlink</button>
+        </section>
 
-      <!-- BOK: ctyri cisla webu. Zdravi, slova, odkazy a prompty. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Web</span>
-        <div class="list tight" data-p="webBok">
-          <div class="row"><span class="k">Site health</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Words tracked</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Backlinks</span><span class="v tab">0</span></div>
-          <div class="row"><span class="k">Prompts tested</span><span class="v tab">0</span></div>
-        </div>
-      </div>
-
+        <section class="seo-sekce" data-p="webAiBlok">
+          <h2 class="title sm">AI visibility</h2>
+          <div class="list tight mt2" data-p="webAi"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
+        </section>
       </div>
 
     </div>
@@ -24054,30 +24293,14 @@ dsak.tech</div>
     align-items: center;
   }
 
-  /* NA DESCE MŘÍŽKA BERE CELOU DRÁHU, VLNA 13.
-
-     Strop 560 bodů (pravidlo níž) rozešel kalendář sám se sebou:
-     naměřeno na 1440 v appce, mřížka stála 288 az 846 se středem 567,
-     ale hlavička, den i export dostaly celou dráhu ČELA, tedy 288 az
-     1021 se středem 654,7. Titulek August 2026 se tím středil o 87
-     bodů vedle dnů, ke kterým patří, a šipka dalšího měsíce stála na
-     999, tedy 153 bodů za pravým okrajem mřížky.
-
-     Srovnat to jde dvěma směry a rozhoduje app.css: ta na desce
-     nastavuje --sirka-bloku: none s měřeným odůvodněním, že blok bere
-     šířku dráhy, jinak by na 1440 zbylo 169 bodů dráhy prázdných.
-     Stáhnout ČELO na 560 by proti tomu šlo, tak se místo toho pouští
-     mřížka do dráhy: buňka je pružná (minmax(48px, 1fr)) a její obsah
-     je od začátku vlny 13 středěný, takže se v širší buňce nic
-     nerozjede, jen dostane vzduch.
-
-     Po zásahu má hlavička, mřížka, jména dnů, den i export tutéž
-     šířku 288 az 1021,3 a týž střed 654,7. Buňka měří 101 bodů místo
-     77, cíl dotyku 44 zůstává. Na telefonu se nemění nic: tam je
-     plocha 370 bodů, tedy užší než strop, a ten se neuplatňoval. */
-  @container deska (min-width: 858px) {
-    body.app .view > .screen.s-kalendar > .stage .kal-hlavicka,
-    body.app .view > .screen.s-kalendar > .stage .kal-dny { max-width: none; }
+  /* Vlna 17: sedm buněk 44 px a šest mezer 3 px zabere 326 px.
+     Původní pružná buňka měla 50,3 px na telefonu a 102,2 px na stole;
+     na 375 px přetékala. Pevná geometrie drží stejný dotykový cíl
+     i kresbu. Měsíc a šipky mají stejný střed jako mřížka. */
+  .s-kalendar .kal-hlava {
+    width: 326px;
+    max-width: 100%;
+    margin-inline: auto;
   }
 
   /* ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13.
@@ -24152,13 +24375,11 @@ dsak.tech</div>
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
-    /* VLNA 8: mřížka roste do šířky čela (minmax 48, ne pevné 48),
-       aby na 1920 neplavala malá v rohu; buňka si drží minimálně 48,
-       takže cíl dotyku nepadá. */
-    grid-template-columns: repeat(7, minmax(48px, 1fr));
+    grid-template-columns: repeat(7, 44px);
     gap: 3px;
-    width: 100%;
-    max-width: 560px;
+    width: 326px;
+    max-width: 100%;
+    margin-inline: auto;
   }
   /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
      pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
@@ -30119,6 +30340,12 @@ INVOICES ISSUED
     lever.classList.toggle('on');
     document.body.classList.toggle('skin-noc');
     document.body.classList.toggle('skin-den');
+  });
+  var material = document.getElementById('material');
+  material.addEventListener('click', function () {
+    var skeu = document.body.classList.toggle('plochy');
+    material.setAttribute('aria-pressed', String(skeu));
+    material.textContent = skeu ? 'Skeuomorphism' : 'Liquid Glass';
   });
 </script>
 </body>

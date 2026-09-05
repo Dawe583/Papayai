@@ -50,8 +50,8 @@
       pořadí v seznamu je tedy pořadí přednosti, od nejužšího druhu
       (sloupec grafu) k nejširšímu (řádek seznamu).
 
-      Sedmý druh, buňka mřížky, se nepozná selektorem, ale rolí: je to
-      viditelné dítě prvku, který je mřížkou. S ostatními šesti se
+      Sedmý druh, buňka mřížky, nese explicitní datovou roli:
+      mapa hustoty, kalendář nebo role grid. CSS grid sám nestačí. S ostatními šesti se
       překrývá schválně, protože buňka je role, ne druh. Mřížka
       o samých tlačítkách by jinak neměla ani jednu buňku a její rozpad
       by brána propásla.
@@ -90,9 +90,9 @@
 
    CO SE LIŠIT SMÍ A BRÁNA TO NEHLÁSÍ
 
-     Počet drah rozvržení. Prvek, který je mřížkou jen na jedné šířce,
-     se z měření buněk vynechá: dvě dráhy proti jedné jsou dovolený
-     rozdíl a jeho buňky nemají s čím párovat.
+     Počet drah rozvržení. KPI, navigace a sloupce panelů nejsou
+     datové buňky. Datové mřížky se měří na obou šířkách i při jiném
+     CSS display; schovaná datová mřížka je rozdíl počtu.
 
      Šířka plochy. Šířka se porovnává jen u buněk mřížky a sloupců
      grafu, a i tam jen u těch, které NEVYPLŇUJÍ obsahovou šířku svého
@@ -254,6 +254,7 @@
 
    Použití:  python3 preview/build.py && node preview/shoda.js
              node preview/shoda.js --prisne     (tvrdá brána)
+             node preview/shoda.js --prisne --skeu (skeuomorfní plochy)
              node preview/shoda.js kasa         (jen jedna obrazovka)
              node preview/shoda.js kasa --prisne                      */
 
@@ -282,7 +283,15 @@ const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
 
 const argy = process.argv.slice(2);
 const PRISNE = argy.includes('--prisne');
+// Bez přepínače zůstává původní skleněný materiál z fixture projdi.js.
+const SKEU = argy.includes('--skeu');
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
+
+const NASTAV_SKEU = skeu => {
+  if (!skeu) return;
+  window.Etalon.data.nastav('plochy', true);
+  document.body.classList.add('plochy');
+};
 
 /* Druhy součástek. Pořadí je pořadí přednosti: prvek patří do prvního
    druhu, na který sedne, a víckrát se nepočítá. Proto stojí sloupec
@@ -299,23 +308,27 @@ const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
    seznam se jenom zkrátí.
 
    Co v seznamu NENÍ a proč: rytá čára .rule, mezera .mtN, obal .hstack
-   a další prvky rozvržení. Nejsou to součástky, jsou to vzduch a dráhy,
+   a další prvky rozvržení včetně průhledného .deska-bok. Nejsou to
+   součástky, jsou to vzduch a dráhy,
    a jejich počet se s šířkou měnit smí. */
 const DRUHY = [
-  ['sloupce grafu', '.bars > *, .sloupce > *, .graf .bar, .q-osa-sloupec, '
-    + '[data-p="sloupce"] > *, [data-p="okno"] > *'],
+  ['sloupce grafu', '.bars > .bar, .spark > i, .graf .bar, '
+    + 'svg.kresba.histogram .sloupec, [data-chart-bar]'],
   ['pole', 'input, textarea, select, [contenteditable="true"], .psaci, .field, '
     + '.pole, .q-pole-vstup, .q-vyber-vstup, .q-naseptavac, .q-zatrzitko, '
     + '.q-radio, .q-vypinac, .q-jezdec'],
   ['tlačítka', 'button, [role="button"], .pill, .btn, .lever, .packa, .seg, '
     + '.q-btn, .q-fab, .q-tab, .q-segment, .q-odkaz, .q-klavesa'],
   ['štítky', '.lbl, .tab, .chip, .stitek, .badge, .sig, .lamp, .q-chip, .q-odznak'],
-  ['karty', '.card, .obj, .instrument, .panel, .hero, .deska-bok, .well, .jar, '
+  ['karty', '.card, .obj, .instrument, .panel, .hero, .well, .jar, '
     + '.flap, .q-karta, .q-papir, .q-alert, .q-utrzek'],
   ['řádky seznamu', '.list > *, .row, .item, li, tr, [role="listitem"], '
     + '[role="row"], .q-seznam > *, .q-polozka, .q-nabidka-polozka']
 ];
-// Sedmý druh, který se nepozná selektorem, ale rolí. Viz hlavička, oddíl 1.
+// Datova mrizka ma vlastni semantiku. CSS grid sam urcuje jen rozvrzeni.
+const DATOVE_MRIZKY = 'svg.mrizka, svg.kresba.hustota, [role="grid"], '
+  + '[data-grid="data"], .q-kalendar-mrizka, .q-kalendar-tyden, .kal-dny';
+// Sedmý druh zachycuje buňky kalendáře, datové tabulky a mapy hustoty.
 const MRIZKA = 'buňky mřížky';
 // Druhy, u kterých se navíc porovnává velikost na bod. Viz oddíl 3.
 const NA_BOD = [MRIZKA, 'sloupce grafu'];
@@ -395,14 +408,17 @@ const ZMER = (vstup) => {
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return false;
     let m = el.parentElement;
-    while (m && m.nodeType === 1) {
+    // Ramec okna ani stage se nesmi vydavat za zavreny drawer.
+    // Uvnitr stage zustava skutecne orezani obsahu nadale zavazne.
+    while (m && m !== stage && m.nodeType === 1) {
       const s = getComputedStyle(m);
       const skryty = x => x === 'hidden' || x === 'clip';
       if (skryty(s.overflowX) || skryty(s.overflowY)) {
         const q = m.getBoundingClientRect();
         const w = Math.min(r.right, q.right) - Math.max(r.left, q.left);
         const h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
-        if (w <= 0.5 || h <= 0.5) return false;
+        if ((skryty(s.overflowX) && w <= 0.5) ||
+            (skryty(s.overflowY) && h <= 0.5)) return false;
       }
       m = m.parentElement;
     }
@@ -477,21 +493,24 @@ const ZMER = (vstup) => {
     }
   });
 
-  /* Mřížky. Klíč nese značku a pořadí mezi mřížkami téže značky, takže
-     se dvě mřížky na jedné obrazovce nespletou. Buňka je viditelné dítě
-     mřížky, ať je to cokoliv; překryv s ostatními druhy je záměrný. */
+  /* Rozvrzeni KPI nebo navigace neni datova mrizka. Kalendar, mapa
+     hustoty a explicitni role grid se meri nezavisle na CSS display,
+     takze zmena grid na block nevymaze mereni skutecnych bunek. */
   const mrizky = {};
   const poradi = {};
-  vsechny.forEach(el => {
-    const d = getComputedStyle(el).display;
-    if (d !== 'grid' && d !== 'inline-grid') return;
+  stage.querySelectorAll(vstup.datoveMrizky).forEach(el => {
     const p = znacka(el);
     poradi[p] = (poradi[p] || 0) + 1;
     const kl = p + '#' + poradi[p];
-    const deti = [...el.children].filter(videt);
+    // Poradi zustava stabilni i kdyz predchozi mrizka na jedne sirce zmizi.
+    if (!videt(el)) return;
+    let deti;
+    if (el.matches('svg')) deti = [...el.querySelectorAll('rect')];
+    else if (el.querySelector('[role="gridcell"]')) deti = [...el.querySelectorAll('[role="gridcell"]')];
+    else deti = [...el.children];
+    deti = deti.filter(videt);
     mrizky[kl] = {
       pocet: deti.length,
-      drahy: (getComputedStyle(el).gridTemplateColumns.match(/\S+/g) || []).length,
       prvky: deti.slice(0, vstup.vzorek).map(tvar)
     };
   });
@@ -549,7 +568,7 @@ function stejnyRadius(a, b) {
 
 const cislo = x => (Math.round(x * 10) / 10).toString();
 
-(async () => {
+if (require.main === module) (async () => {
   const zacatek = Date.now();
   const chyby = [];
   const b = await chromium.launch();
@@ -579,6 +598,7 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
   await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 })
     .catch(() => chyby.push('CHYBA: appka nenaběhla, window.Etalon.app chybí'));
   await p.waitForTimeout(600);
+  await p.evaluate(NASTAV_SKEU, SKEU);
 
   const nasazeno = await p.evaluate(() => ({
     zakazky: (window.Etalon.data.db.zakazky || []).length,
@@ -631,13 +651,17 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
     await p.setViewportSize({ width: zar.sirka, height: zar.vyska });
     await p.waitForTimeout(350);
     for (const [trida, jmenoSkinu] of SKINY) {
-      await p.evaluate(s => { document.body.className = 'app ' + s; }, trida);
+      await p.evaluate(s => {
+        document.body.classList.remove('skin-den', 'skin-noc');
+        document.body.classList.add('app', s);
+      }, trida);
       await p.waitForTimeout(250);
       for (const { v } of cile) {
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
+        if (SKEU) await p.evaluate(() => document.body.classList.add('plochy'));
         // Příchod obrazovky je animace a obdélníky i barvy během ní lžou.
         await p.waitForTimeout(USAZENI);
-        const m = await p.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK });
+        const m = await p.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK, datoveMrizky: DATOVE_MRIZKY });
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se na ' + zar.sirka + ' nevykreslila');
           continue;
@@ -682,9 +706,9 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
       const klice = [...new Set([...Object.keys(a.mrizky), ...Object.keys(c.mrizky)])];
       let bunekA = 0, bunekC = 0;
       klice.forEach(kl => {
-        if (!a.mrizky[kl] || !c.mrizky[kl]) { mrizekJinde++; return; }
-        bunekA += a.mrizky[kl].pocet;
-        bunekC += c.mrizky[kl].pocet;
+        if (!a.mrizky[kl] || !c.mrizky[kl]) mrizekJinde++;
+        bunekA += a.mrizky[kl] ? a.mrizky[kl].pocet : 0;
+        bunekC += c.mrizky[kl] ? c.mrizky[kl].pocet : 0;
       });
       if (bunekA !== bunekC) {
         poctyR.push({ skin: jmenoSkinu, nazev, druh: MRIZKA, x: bunekA, y: bunekC });
@@ -777,7 +801,8 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
   console.log('BRÁNA SHODY ZAŘÍZENÍ: ' + A.sirka + ' na ' + A.vyska + ' (' + A.jmeno +
     ') proti ' + B.sirka + ' na ' + B.vyska + ' (' + B.jmeno + ')');
   console.log('obrazovek: ' + cile.length + ', skiny: ' + SKINY.map(s => s[1]).join(' a ') +
-    ', režim: ' + (PRISNE ? 'přísný' : 'smířlivý'));
+    ', režim: ' + (PRISNE ? 'přísný' : 'smířlivý') +
+    ', materiál: ' + (SKEU ? 'skeu (plochy)' : 'sklo (fixture)'));
 
   console.log('\n===== 1. POČET SOUČÁSTEK =====');
   console.log('Kolik prvků každého druhu je vidět v ploše. Musí to být totéž číslo.');
@@ -878,3 +903,5 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
 
   process.exit(chyby.length || (PRISNE && rozdilu) ? 1 : 0);
 })();
+
+module.exports = { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU };

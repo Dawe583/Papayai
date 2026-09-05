@@ -13,7 +13,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie všech 40 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 20 obrazovek a 4 vysunutých ploch v rámečcích telefonu, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -21,6 +21,20 @@ Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 open index.html
 open nahled/index.html
 ```
+
+## Dokončení UI, 6. září 2026
+
+Hlavní dashboard má souvislý obsah a samostatný pravý sloupec, šest
+klikacích KPI a stejné ovladače na telefonu i monitoru. Sdílené grafy
+mají čitelné osy, legendy a tooltipy ovladatelné také klávesnicí; chybějící
+údaj zůstává chybějícím údajem. Kalendář drží pevné buňky 44 px.
+
+Sales zahrnuje přesun karet mezi fázemi tažením i tlačítkem, objem a stáří
+fází, aktivity klienta a editovatelné e-mailové šablony přes mailto. Radar
+Web zobrazuje časové řady GSC, dotazy, historii pozic a stav auditu.
+Import časové řady a import dotazů se navzájem nepřepisují.
+
+Rozsah a výsledky ověření drží [vlna 17](docs/40-vlna17.md).
 
 ## Jak si ji dát na plochu
 
@@ -30,8 +44,8 @@ Zadarmo a bez Xcode, obojí do minuty.
 **MacBook.** Otevřít v Safari, nabídka **Soubor a Přidat do Docku**.
 
 Obojí udělá skutečnou appku: vlastní ikonu, vlastní okno bez adresního
-řádku a offline provoz, protože `sw.js` si appku uloží při první
-návštěvě. Kdo chce na Macu doopravdy balíček v Aplikacích, spustí
+řádku. `sw.js` si uloží schránku aplikace při první návštěvě;
+provozní data potřebují síť a přihlášení k Supabase. Kdo chce na Macu doopravdy balíček v Aplikacích, spustí
 v Actions workflow **Obal**; postaví `.app` i nepodepsaný `.ipa` na
 macOS běžci, který je na veřejném repozitáři zadarmo. Celé to i s tím,
 co která cesta stojí a co nedá, drží `docs/31-bez-xcode.md`.
@@ -94,8 +108,10 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Clients, Proposals a Promises**, česky kartotéka, nabídky a sliby, hlídají,
   co leží bez odpovědi a co jsem komu slíbil do kdy.
 - **Settings**, česky nastavení, se uloží a projeví: zůstatek a odtok
-  přepočítají runway, vypnutý modul zmizí z nabídky i z lišty, plochý režim
-  zahodí stíny.
+  přepočítají runway, vypnutý modul zmizí z nabídky i z lišty.
+  Výchozí skeuomorfní vzhled používá zvednuté ovladače a zapuštěná pole,
+  ve dne bílý povrch a v noci grafitový. Liquid Glass zůstává alternativou.
+  Volba materiálu i Den/Noc se zachová při novém otevření na zařízení.
 - **Data ven a zpátky** jedním souborem JSON, plus čtečka exportu
   z Fakturoidu, aby se platby nepřepisovaly ručně.
 

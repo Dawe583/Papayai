@@ -241,7 +241,7 @@ window.Etalon = window.Etalon || {};
         fakturaDalsi: 0,
         skin: 'auto',
         zvuk: false,
-        plochy: false,
+        plochy: true,
         zamek: true,
         probuzeno: '',
         uvidel: false,
@@ -692,7 +692,7 @@ window.Etalon = window.Etalon || {};
   /* Klíče nastavení, které smí přežít na disku. Cokoli mimo tenhle
      seznam je obsah a na disk nesmí. Kdo sem přidá další jméno, ať
      nejdřív odpoví, jestli je to volba přístroje, nebo zadaná data. */
-  var ZARIZENI_KLICE = ['skin', 'uvidel'];
+  var ZARIZENI_KLICE = ['skin', 'plochy', 'uvidel'];
 
   function doZarizeni(data) {
     try {
@@ -4439,6 +4439,11 @@ window.Etalon = window.Etalon || {};
   }
 
   function posunFazi(id, smer) {
+    // Tah karty i výběr v detailu mají tutéž cestu. Neplatný směr
+    // nesmí zapsat NaN ani zlomkovou fázi do sdílených dat.
+    var puvodni = zakazka(id);
+    if (!puvodni || !Number.isInteger(smer) || !Number.isInteger(puvodni.faze) ||
+        puvodni.faze < 0 || puvodni.faze >= FAZE.length) return null;
     return zmen(function (d) {
       var z = d.zakazky.filter(function (x) { return x.id === id; })[0];
       if (!z) return null;

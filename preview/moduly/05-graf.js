@@ -88,6 +88,39 @@ window.Etalon = window.Etalon || {};
     return 10 * rad;
   }
 
+  /** Formátování čísla pro osu podle druhu řady (Kč, dny, procenta,
+      kusy). Vlna 17, fáze 2: osa bez jednotky je bezrozměrná a osa
+      s jednotkou u každého dílku je šum, takže jednotku nese jen
+      poslední dílek a ostatní jdou samotnými čísly. Kdo chce jinou
+      sazbu, ať pošle vlastní funkci přes parametr format kresby.
+      Zkrácení velkých čísel je z anatomie D3 (tickFormat), jen bez
+      cizího kódu: 1 200 000 se zkrátí na 1.2 M, aby se do pásu vešlo
+      víc dílků než jedna číslice s nulami. */
+  function formatOsy(druh) {
+    var jednotka = (druh === 'kc') ? ' Kč' : (druh === 'dny' ? ' d' : (druh === 'procenta' || druh === '%' ? '%' : ''));
+    return function (x, posledni) {
+      if (!(x > 0)) return '0';
+      var zkraceno = zkrat(x);
+      return zkraceno + (posledni ? jednotka : '');
+    };
+  }
+
+  /** Zkrácení čísla na osu: 1 200 000 dá 1.2 M, 25 000 dá 25k, 4 200
+      zůstane 4 200. Tečka, ne čárka, protože appka mluví anglicky
+      (docs/21-slovnik.md) a osa je číslice, ne věta. */
+  function zkrat(x) {
+    if (x > 0 && x < 10000 && x % 1) return String(Number(x.toPrecision(6)));
+    if (x >= 1000000) {
+      var m = Math.round(x / 100000) / 10;
+      return (m % 1 ? m.toFixed(1) : String(m)) + ' M';
+    }
+    if (x >= 10000) return Number((x / 1000).toFixed(1)) + 'k';
+    var d = D();
+    if (d && typeof d.cislo === 'function') return d.cislo(x);
+    return String(Math.round(x));
+  }
+  function D() { return window.Etalon.data || null; }
+
   /**
    * Strop stupnice pro řadu hodnot.
    *
@@ -198,8 +231,12 @@ window.Etalon = window.Etalon || {};
    *              už zformátovaný text. S ním umí kresba.js napsat k linkám
    *              i hodnoty, tedy osu s popisky. Kdo pás kreslí, ten strop
    *              zná; nikdo jiný ne.
+   * @param druh  druh řady pro formát osy ('kc', 'dny', 'kusy'). Vlna 17,
+   *              fáze 2: bez něj by osa nevěděla, jestli píše peníze,
+   *              dny nebo počty, a jednotka by byla hádanka. Nepovinný;
+   *              bez něj se jednotka nepíše vůbec.
    */
-  function osad(host, poctu, obal, strop) {
+  function osad(host, poctu, obal, strop, druh) {
     if (!host) return;
     host.classList.add('plochy');
     var kde = (obal === false) ? host
@@ -216,6 +253,9 @@ window.Etalon = window.Etalon || {};
     if (mera) {
       var s = String(mera);
       if (host.getAttribute('data-strop') !== s) host.setAttribute('data-strop', s);
+    }
+    if (druh && host.getAttribute('data-druh') !== druh) {
+      host.setAttribute('data-druh', druh);
     }
     // Osazení pásu z preview/kresba.js: prázdný stav a popisek osy. Volá
     // se odsud, protože osad() je jediné místo, kterým projde každé
@@ -243,68 +283,53 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // ANATOMIE Z RECHARTU
+  // ANATOMIE Z ECHARTU A D3
   //
-  // Zdroj: recharts 3.10.1, stažený přes npm pack do scratchpadu. Do
-  // repozitáře z něj nejde ani řádek a nejde ani jeho kód: Recharts je
-  // React a ten tady nebude (docs/20-upgrade.md, rozhodnutí 2). Přebírá
-  // se ANATOMIE, tedy z čeho se graf skládá a co která část slibuje.
-  //
-  // Recharts skládá graf ze samostatných dílů: CartesianGrid (tiché
-  // vodicí linky), XAxis a YAxis (osa s popisky), Tooltip (bublina
-  // s hodnotou), Legend, Area (plocha pod čárou), Line, Pie. Appka
-  // dneska nemá ani jeden z nich; má dvanáct sloupců, ryskua a titulek
-  // v atributu title, který se na telefonu neukáže nikdy.
-  //
-  // Tenhle soubor pořád NEKRESLÍ, to se nemění. Přibyla do něj jenom
-  // čísla, na kterých ta anatomie stojí: kde leží vodicí linka, kde
-  // leží bod čáry, jak se dělí kruh na díly a jak se z řady hodnot
-  // udělá stupeň hustoty. Kreslí preview/kresba.js.
+  // Zdroj: Apache ECharts 6 (splitNumber a hezké kroky osy) a D3
+  // (d3-scale ticks, formát popisků tickFormat). Do repozitáře z nich
+  // nejde ani řádek a nejde ani jejich kód: přebírá se ANATOMIE,
+  // tedy z čeho se graf skládá a co která část slibuje. Kreslí
+  // preview/kresba.js.
   // ============================================================
 
-  // Kolik dílků má mít osa. Recharts si v getNiceTickValues bere takový
-  // počet, aby dílek vyšel na kulaté číslo; tohle je totéž pravidlo,
-  // jen na třech možnostech a nad stropem, který už kulatý je (hezky()
-  // výš). Čtyři dílky jsou první volba, protože strop je skoro vždycky
-  // 1, 2, 5 nebo 10 krát mocnina desítky a čtvrtina z nich je zase
-  // kulatá; pětka je pro strop s mantisou 2,5.
-  var DILKU = [4, 5, 3];
-
-  /** Je tohle číslo kulaté, tedy 1, 2, 2,5, 5 nebo 10 krát mocnina
-      desítky? Podle toho se vybírá počet dílků osy. */
-  function hezkyDilek(x) {
-    if (!(x > 0) || !isFinite(x)) return false;
-    var rad = Math.pow(10, Math.floor(Math.log(x) / Math.LN10));
-    var podil = x / rad;
-    for (var i = 0; i < KROKY.length; i++) {
-      if (Math.abs(podil - KROKY[i]) < 1e-9) return true;
-    }
-    return Math.abs(podil - 10) < 1e-9;
-  }
-
   /**
-   * Dílky osy od nuly po strop.
+   * Dílky osy od nuly po strop, s hezkým krokem.
    *
-   * Vrací pole { hodnota, podil }, kde podil jsou procenta pásu odspoda,
-   * tedy táž jednotka, jakou píše pomer(). Nula i strop jsou v poli taky:
-   * kdo je kreslit nechce, ať je zahodí, ale spočítat se musí, jinak by
-   * si každá kresba dopočítávala krajní dílek sama a pokaždé jinak.
+   * Vlna 17, fáze 2: dílky už nejsou čtvrtiny stropu, ale násobky
+   * hezkého kroku (ECharts splitNumber, D3 tickStep, jen bez cizího
+   * kódu). Strop 150 000 dřív rozdělil na 37 500 a takový dílek se
+   * nedal přečíst ani spočítat v hlavě; teď jde osa po 25 000 a horní
+   * dílek, který by přesáhl strop, se vynechá, protože by lhal.
+   *
+   * Vrací pole { hodnota, podil, popis }, kde podil jsou procenta pásu
+   * odspoda (táž jednotka jako pomer()) a popis říká, jestli dílek
+   * nese číslo, tedy jestli se vejde do výšky pásu. Nula v poli je
+   * vždycky a popis nese, protože základna se čte taky.
    *
    * @param strop hodnota horní hrany pásu, obvykle ze stupnice()
-   * @param kroku kolik dílků vynutit. Nula nebo nic znamená vybrat sám.
+   * @param kroku kolik dílků vynutit. Nula nebo nic znamená vybrat sám
+   *             podle výšky pásu, protože pás výšky 24 bodů čtyři
+   *             popisky neunese (grafy.css je 11 bodů písma)
+   * @param pas  výška pásu v bodech, jen pro rozhodnutí kolik popisků
    */
-  function osa(strop, kroku) {
-    if (!(strop > 0)) return [];
-    var n = (kroku > 0) ? Math.round(kroku) : 0;
-    if (!n) {
-      for (var i = 0; i < DILKU.length; i++) {
-        if (hezkyDilek(strop / DILKU[i])) { n = DILKU[i]; break; }
-      }
-      if (!n) n = 4;
-    }
+  function osa(strop, kroku, pas) {
+    if (!(strop > 0) || !isFinite(strop)) return [];
+    var vyska = (typeof pas === 'number' && pas > 0) ? pas : 74;
+    var maxPopisku = Math.max(2, Math.min(5, Math.floor(vyska / 20) + 1));
+    var pozadovano = typeof kroku === 'number' && isFinite(kroku) && kroku > 0
+      ? Math.min(100, Math.floor(kroku)) : maxPopisku - 1;
+    var krok = hezky(strop / Math.max(1, pozadovano));
+    if (!(krok > 0)) krok = strop;
     var vse = [];
-    for (var j = 0; j <= n; j++) {
-      vse.push({ hodnota: strop * j / n, podil: j / n * 100 });
+    var pocet = Math.min(100, Math.floor(strop / krok + 1e-9));
+    var posledniPopis = -Infinity;
+    for (var i = 0; i <= pocet; i++) {
+      var hodnota = Number((i * krok).toPrecision(12));
+      var podil = Math.min(100, hodnota / strop * 100);
+      var pozice = podil / 100 * vyska;
+      var popis = i === 0 || pozice - posledniPopis >= 20;
+      if (popis) posledniPopis = pozice;
+      vse.push({ hodnota: hodnota, podil: podil, popis: popis });
     }
     return vse;
   }
@@ -456,8 +481,9 @@ window.Etalon = window.Etalon || {};
     pretekla: pretekla,
     osad: osad,
     krokPopisku: krokPopisku,
-    // Anatomie z Rechartu. Počítá se tady, kreslí se v preview/kresba.js.
+    // Anatomie z ECharts a D3. Počítá se tady, kreslí se v preview/kresba.js.
     osa: osa,
+    formatOsy: formatOsy,
     radaBodu: radaBodu,
     kruh: kruh,
     prazdno: prazdno,

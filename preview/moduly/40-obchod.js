@@ -556,6 +556,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.db.zapisy.forEach(function (w) {
       if (jeho[w.vazba]) novejsi(D.den(new Date(w.cas)));
     });
+    crmAktivity(k.id).forEach(function (w) { novejsi(D.den(new Date(w.cas))); });
+    (D.db.schuzky || []).forEach(function (x) {
+      if (x && x.klient === k.id && x.den <= D.den(D.dnes())) novejsi(x.den);
+    });
     return kdy;
   }
 
@@ -636,7 +640,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function stopy(k) {
     var jeho = jehoZakazky(k.id);
     var out = [];
-    function pridej(kdy, co) { if (kdy && co) out.push({ kdy: kdy, co: co }); }
+    function pridej(kdy, co, cas) {
+      if (kdy && co) out.push({ kdy: kdy, co: co, cas: cas || D.zDne(kdy).getTime() });
+    }
 
     zakazkyKlienta(k.id).forEach(function (z) {
       (z.historie || []).forEach(function (h, i) {
@@ -659,7 +665,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (jeho[w.vazba]) pridej(D.den(new Date(w.cas)), 'Call note');
     });
 
-    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
+    crmAktivity(k.id).forEach(function (w) { pridej(D.den(new Date(w.cas)), crmPopisAktivity(w), w.cas); });
+    (D.db.schuzky || []).forEach(function (x) {
+      if (x && x.klient === k.id && x.den <= D.den(D.dnes())) pridej(x.den, 'Meeting: ' + x.nazev);
+    });
+
+    out.sort(function (a, b) { return b.cas - a.cas; });
     return out.slice(0, STOP_STROP);
   }
 
@@ -1201,18 +1212,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
       slozeni(p(el, 'clPece'), bokPece());
-      // Donut segmentu za souctem ve vlastnim hostiteli. Obrazovka
-      // klientu zustava nedotcena, zadny novy slot.
-      var soucty = p(el, 'clSoucty');
-      if (soucty) {
-        var skod = bokSoucty(karty) +
-          '<div class="donut" data-segdonut="1" role="img"' +
-          ' aria-label="Clients by segment"></div>';
-        if (soucty.dataset.slozeno !== skod) {
-          soucty.innerHTML = skod;
-          soucty.dataset.slozeno = skod;
-        }
-      }
+      slozeni(p(el, 'clSoucty'), bokSoucty(karty));
+      // Donut segmentu na vlastnim slotu clSegmentDonut za soucty,
+      // vlna 17 faze 2. Zadny hostitel se tu uz nesklada z JS.
       kresliSegmentDonut(el, karty);
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
@@ -1498,6 +1500,105 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return kod;
   }
 
+  var CRM_AKTIVITY = { volani: 'Call', schuzka: 'Meeting', poznamka: 'Note', email: 'E-mail' };
+  var CRM_EMAILY = [
+    { id: 'followup', nazev: 'Připomenutí nabídky', predmet: '{{zakazka}}: další krok',
+      text: 'Dobrý den, {{klient}},\n\nnavazuji na naši nabídku k zakázce {{zakazka}}. Je prostor pro krátký hovor a domluvu dalšího kroku?\n\nDěkuji.' },
+    { id: 'predani', nazev: 'Předání zakázky', predmet: '{{zakazka}}: předání',
+      text: 'Dobrý den, {{klient}},\n\nrád bych s vámi domluvil předání zakázky {{zakazka}}. Dejte mi prosím vědět, který termín vám vyhovuje.\n\nDěkuji.' },
+    { id: 'ozvani', nazev: 'Navázání kontaktu', predmet: 'Další spolupráce',
+      text: 'Dobrý den, {{klient}},\n\nozývám se ohledně další spolupráce. Je něco, s čím vám mohu pomoci?\n\nPřeji hezký den.' }
+  ];
+
+  /** Aktivita je samostatny zapis s klientem, i kdyz zatim nema zakazku.
+      Dodatecna pole nese existujici JSON data v synchronizaci zapisu. */
+  function crmZapisAktivitu(klientId, typ, text) {
+    var k = D.klient(klientId), co = String(text || '').trim().slice(0, 2000);
+    if (!k || !CRM_AKTIVITY[typ] || !co) return null;
+    return D.zmen(function (d) {
+      var id = noveId('w');
+      d.zapisy.unshift({ id: id, text: co.split('\n')[0].slice(0, 46), prepis: co,
+        zdroj: 'text', vazba: null, navrh: null, zarazeno: true, cas: Date.now(),
+        kdo: D.ja(), klient: klientId, typAktivity: typ });
+      return id;
+    });
+  }
+
+  function crmAktivity(klientId) {
+    return (D.db.zapisy || []).filter(function (w) {
+      return w && w.klient === klientId && CRM_AKTIVITY[w.typAktivity];
+    }).sort(function (a, b) { return Number(b.cas) - Number(a.cas); });
+  }
+
+  function crmPopisAktivity(w) {
+    return (CRM_AKTIVITY[w.typAktivity] || 'Note') + ': ' + String(w.prepis || w.text || '').slice(0, 120);
+  }
+
+  function crmNovaAktivita(klientId) {
+    var a = A(), k = D.klient(klientId);
+    if (!a || !k) return;
+    a.vyber('Log activity, ' + esc(k.jmeno), Object.keys(CRM_AKTIVITY).map(function (typ) {
+      return { nadpis: CRM_AKTIVITY[typ], pod: 'Completed activity', typ: typ };
+    }), function (v) {
+      if (!v) return;
+      a.dialog(CRM_AKTIVITY[v.typ], 'What happened', function (text) {
+        if (!crmZapisAktivitu(klientId, v.typ, text)) { rekni('Write what happened first'); return; }
+        Z.cvak('cedule');
+        rekni('Activity saved');
+      });
+    });
+  }
+
+  function crmEmail(klientId, sablonaId, zakazkaId) {
+    var k = D.klient(klientId);
+    var s = CRM_EMAILY.filter(function (x) { return x.id === sablonaId; })[0];
+    var z = zakazkaId ? D.zakazka(zakazkaId) : null;
+    if (!k || !s || (z && z.klient !== klientId)) return null;
+    var hodnoty = { klient: k.jmeno || '', zakazka: z ? z.nazev : 'naše spolupráce' };
+    function vypln(text) {
+      return text.replace(/\{\{(klient|zakazka)\}\}/g, function (_, jm) { return hodnoty[jm]; });
+    }
+    return { komu: String(k.kontakt || '').trim(), predmet: vypln(s.predmet), text: vypln(s.text) };
+  }
+
+  function crmMailto(komu, predmet, text) {
+    return 'mailto:' + encodeURIComponent(komu) + '?subject=' + encodeURIComponent(predmet) + '&body=' + encodeURIComponent(text);
+  }
+
+  function crmEmailNahled(klientId, sablonaId, zakazkaId) {
+    var a = A(), email = crmEmail(klientId, sablonaId, zakazkaId);
+    if (!a || !email) return;
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email.komu)) {
+      rekni('Add a valid client e-mail first'); dopisKontakt(klientId); return;
+    }
+    var telo = a.plachta('E-mail preview', '<div class="crm-email">' +
+      '<p class="pod">To: ' + esc(email.komu) + '</p>' +
+      '<label class="crm-pole"><span class="lbl">Subject</span><input data-crm-subject maxlength="200" value="' + esc(email.predmet) + '"></label>' +
+      '<label class="crm-pole"><span class="lbl">Message</span><textarea data-crm-body rows="8" maxlength="4000">' + esc(email.text) + '</textarea></label>' +
+      '<a class="q-btn plny akcent" data-crm-mail href="' + esc(crmMailto(email.komu, email.predmet, email.text)) + '">Open in mail app</a>' +
+      '<p class="pod">Creates a draft in your mail app. Log an e-mail activity after you send it.</p></div>');
+    if (!telo) return;
+    telo.addEventListener('input', function () {
+      telo.querySelector('[data-crm-mail]').href = crmMailto(email.komu,
+        telo.querySelector('[data-crm-subject]').value, telo.querySelector('[data-crm-body]').value);
+    });
+  }
+
+  function crmVyberEmail(klientId) {
+    var a = A(), k = D.klient(klientId);
+    if (!a || !k) return;
+    a.vyber('E-mail template', CRM_EMAILY.map(function (s) {
+      return { nadpis: s.nazev, id: s.id };
+    }), function (v) {
+      if (!v) return;
+      var zakazky = zakazkyKlienta(klientId);
+      if (v.id === 'ozvani' || !zakazky.length) { crmEmailNahled(klientId, v.id, null); return; }
+      a.vyber('Choose job', zakazky.map(function (z) {
+        return { nadpis: esc(z.nazev), pod: esc(z.cislo || ''), id: z.id };
+      }), function (z) { if (z) crmEmailNahled(klientId, v.id, z.id); });
+    });
+  }
+
   O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1508,6 +1609,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (b.dataset.akce === 'slib') {
           var k = klientVDetailu();
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
+        }
+        if (b.dataset.akce === 'crmAktivita' || b.dataset.akce === 'crmEmail') {
+          var klient = klientVDetailu();
+          if (klient) {
+            if (b.dataset.akce === 'crmAktivita') crmNovaAktivita(klient.id);
+            else crmVyberEmail(klient.id);
+          }
+          return;
         }
         if (b.dataset.akce === 'smazKlienta') smazKlienta();
         // Souhlas GDPR se prepina z oddilu Agreements. Patri karte,
@@ -2530,17 +2639,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.FAZE.map(function (jm, faze) {
       var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze; })
         .map(function (z) {
-          // kFakturaci() je exportovana cesta: cena minus uz vystaveno,
-          // za fazovou branou predani. D.vystaveno v data.js je privatni
-          // a v window.Etalon.data nevyvedena, volani by padalo.
-          var zbyva = D.kFakturaci(z.id);
+          // Pipeline pocita dosud nevyfakturovanou cenu i pred predanim.
+          // kFakturaci ma jinou roli: povoluje vystaveni az za branou
+          // predani, a proto by predchozi faze chybne ukazovaly nulu.
+          var vystaveno = (D.db.platby || []).reduce(function (soucet, x) {
+            return x && x.zakazka === z.id && x.vystaveno
+              ? soucet + (Number(x.castka) || 0) : soucet;
+          }, 0);
+          var zbyva = Math.max(0, (Number(z.cena) || 0) - vystaveno);
           var vaha = (v[faze] && v[faze].vaha) || 0;
+          var historie = (z.historie || []).filter(function (h) {
+            return h && h.faze === faze && h.kdy;
+          });
+          var od = historie.length ? historie[historie.length - 1].kdy : '';
+          var dnu = od ? Math.max(0, Math.round((D.dnes() - D.zDne(od)) / D.DEN)) : null;
           return { zakazka: z, zbyva: zbyva, vaha: vaha,
-                   vazene: Math.round(zbyva * vaha) };
+                   dnu: dnu !== null && isFinite(dnu) ? dnu : null, vazene: Math.round(zbyva * vaha) };
         });
       var soucet = radky.reduce(function (a, r) { return a + r.vazene; }, 0);
       return { faze: faze, jmeno: jm, vaha: (v[faze] && v[faze].vaha) || 0,
-               radky: radky, vazene: soucet };
+               radky: radky, vazene: soucet,
+               objem: radky.reduce(function (a, r) { return a + (Number(r.zakazka.cena) || 0); }, 0) };
     });
   }
 
@@ -2681,6 +2800,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   window.Etalon.crm = {
     kanban: crmKanban,
+    presun: crmPresun,
+    aktivity: crmAktivity,
+    zapisAktivitu: crmZapisAktivitu,
+    email: crmEmail,
     sablony: function () { return CRM_SABLONY.slice(); },
     nabidkaZeSablony: crmNabidkaZeSablony,
     followup: crmFollowup,
@@ -2768,8 +2891,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zapisy a osoby. Serazene od nejnovejsiho, nejvyse dvacet radku. */
   function kpHistorie(klientId) {
     var out = [];
-    function pridej(kdy, co, kam, id) {
-      if (kdy && co) out.push({ kdy: kdy, co: co, kam: kam || '', id: id || '' });
+    function pridej(kdy, co, kam, id, cas) {
+      if (kdy && co) out.push({ kdy: kdy, co: co, kam: kam || '', id: id || '', cas: cas || D.zDne(kdy).getTime() });
     }
     var jeho = {};
     (D.db.zakazky || []).forEach(function (z) {
@@ -2799,7 +2922,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!w || !jeho[w.vazba]) return;
       pridej(D.den(new Date(w.cas)), 'Call note', 'hromadka', w.id);
     });
-    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
+    crmAktivity(klientId).forEach(function (w) {
+      pridej(D.den(new Date(w.cas)), crmPopisAktivity(w), 'klient', klientId, w.cas);
+    });
+    (D.db.schuzky || []).forEach(function (x) {
+      if (x && x.klient === klientId && x.den <= D.den(D.dnes()))
+        pridej(x.den, 'Meeting: ' + x.nazev, 'kalendar', x.id);
+    });
+    out.sort(function (a, b) { return b.cas - a.cas; });
     return out.slice(0, 20);
   }
 
@@ -2842,7 +2972,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var radky = leadySerazene.slice(0, KANBAN_STROP).map(function (k) {
       var odkud = String(k.odkud || k.mesto || '').trim();
       var pod = (odkud ? odkud + ', ' : '') + 'score ' + skoreKlienta(k);
-      return radek(esc(k.jmeno), '<span class="muted">' + esc(pod) + '</span>');
+      return '<button class="crm-otevrit" type="button" data-go="klient" data-id="' + esc(k.id) + '">' +
+        '<strong>' + esc(k.jmeno) + '</strong><span class="pod">' + esc(pod) + '</span></button>';
     }).join('');
     // Prázdno je stav: sloupec bez leadů není chyba, jen začátek
     // trychtýře. Přeplnění se sečte, sloupec zůstane sloupcem.
@@ -2857,20 +2988,52 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function sloupecFaze(s) {
-    var radky = s.radky.slice(0, KANBAN_STROP).map(function (r) {
-      return radek(esc(r.zakazka.cislo + ' ' + r.zakazka.nazev),
-        '<span class="tab">' + cislo(r.zbyva) + '</span>',
-        ' data-go="zakazka" data-id="' + esc(r.zakazka.id) + '"');
+    var zname = s.radky.filter(function (r) { return r.dnu !== null; });
+    var prumer = zname.length ? Math.round(zname.reduce(function (a, r) {
+      return a + r.dnu;
+    }, 0) / zname.length) : null;
+    var radky = s.radky.map(function (r) {
+      var z = r.zakazka;
+      return '<article class="crm-karta" draggable="true" data-crm-id="' + esc(z.id) + '">' +
+        '<button class="crm-otevrit" type="button" data-go="zakazka" data-id="' + esc(z.id) + '">' +
+        '<span class="lbl">' + esc(z.cislo || '') + '</span>' +
+        '<strong>' + esc(z.nazev || 'Untitled') + '</strong>' +
+        '<span class="pod">' + esc(D.jmenoKlienta(z.klient) || 'No client') + '</span></button>' +
+        '<div class="crm-karta-pata"><span class="tab">' + cislo(Number(z.cena) || 0) + ' Kč</span>' +
+        '<span class="pod">' + esc(r.dnu === null ? 'No phase date' : D.dnu(r.dnu)) + '</span></div>' +
+        '<button class="q-btn tichy crm-presun" type="button" data-akce="crmPresun" data-id="' + esc(z.id) +
+        '" aria-label="Change phase of ' + esc(z.nazev || z.cislo) + '">Change phase</button></article>';
     }).join('');
-    if (!s.radky.length) {
-      radky = radek('<span class="muted">Empty</span>', '');
-    } else if (s.radky.length > KANBAN_STROP) {
-      radky += radek('<span class="muted">' + (s.radky.length - KANBAN_STROP) +
-        ' more</span>', '');
-    }
-    return '<div class="sloupec"><span class="lbl">' + esc(s.jmeno) +
-      ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
-      '<div class="list tight mt1">' + radky + '</div></div>';
+    if (!s.radky.length) radky = '<div class="pod crm-prazdno">No jobs in this phase</div>';
+    return '<section class="sloupec" data-crm-faze="' + s.faze + '" aria-label="' + esc(s.jmeno) + '">' +
+      '<div class="crm-hlava"><span class="lbl">' + esc(s.jmeno) + '</span>' +
+      '<span class="q-chip mala">' + s.radky.length + '</span></div>' +
+      '<dl class="crm-metriky"><div><dt>Volume</dt><dd class="tab">' + cislo(s.objem) + ' Kč</dd></div>' +
+      '<div><dt>Weighted</dt><dd class="tab">' + cislo(s.vazene) + ' Kč</dd></div>' +
+      '<div><dt>Average stay</dt><dd>' + esc(prumer === null ? 'No history' : D.dnu(prumer)) + '</dd></div></dl>' +
+      '<div class="crm-karty">' + radky + '</div></section>';
+  }
+
+  /** Mys, dotyk i klavesnice konci jednim explicitnim posunem. Ulozeni
+      zustava v datech, fakturacni brana se presunem nijak neobchazi. */
+  function crmPresun(id, cil) {
+    var z = D.zakazka(id);
+    if (!z || !Number.isInteger(cil) || cil < 0 || cil >= D.FAZE.length || z.faze === cil) return false;
+    var nova = D.posunFazi(id, cil - z.faze);
+    if (!nova) { rekni('The phase could not be changed'); return false; }
+    Z.cvak('mechanika');
+    rekni('Moved to ' + nova);
+    return true;
+  }
+
+  function crmVyberFazi(id) {
+    var z = D.zakazka(id), a = A();
+    if (!z || !a) return;
+    a.vyber('Phase of ' + esc(z.nazev || z.cislo), D.FAZE.map(function (jm, i) {
+      return { nadpis: esc(velke(jm)), pod: i === z.faze ? 'Current phase' : '', faze: i };
+    }), function (v) {
+      if (v) crmPresun(id, v.faze);
+    });
   }
 
   // Fronta se vypíše celá, jen s rozumem. Nad dvanáct řádků se zbytek
@@ -2955,8 +3118,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Odkud zakázky chodí a co z toho vyhrálo. Zdroj je pole pro
       výpočet, ne popisek na kartě: krátký seznam schválně, po roce
       je z něj jediné číslo, které řekne, kam má smysl dávat energii.
-      Donut s vyhernim objemem kresli kresliRoiDonut do vlastniho
-      hostitele za seznamem. */
+      Donut s vyhernim objemem kresli kresliRoiDonut na vlastni slot
+      pipeRoiDonut ve fragmentu (vlna 17, fáze 2); donuty v CRM tedy
+      stoji na radnych slotech, ne v hostitelich vkladanych z JS
+      (docs/39, riziko 81 az 84). */
   function kodZdroju() {
     var roi = zdrojRoi();
     if (!roi.length) return radek('<span class="muted">No source tracked yet</span>', '');
@@ -2967,8 +3132,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (roi.length > 5) {
       kod += radek('<span class="muted">' + (roi.length - 5) + ' more sources</span>', '');
     }
-    return kod + '<div class="donut" data-roi="1" role="img"' +
-      ' aria-label="Won amount by source"></div>';
+    return kod;
   }
 
   function kodProvizi() {
@@ -3027,10 +3191,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.pipeline = {
     sestav: function (el) {
+      var tazena = null;
+      function uklidTahu() {
+        tazena = null;
+        el.querySelectorAll('.crm-tazena, .crm-cil').forEach(function (x) {
+          x.classList.remove('crm-tazena', 'crm-cil');
+        });
+      }
       el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-akce="sekvence"]');
+        var b = e.target.closest('[data-akce="sekvence"], [data-akce="crmPresun"]');
         if (!b) return;
-        zeptejSeNaSekvenci(b.dataset.id);
+        if (b.dataset.akce === 'crmPresun') crmVyberFazi(b.dataset.id);
+        else zeptejSeNaSekvenci(b.dataset.id);
+      });
+      el.addEventListener('dragstart', function (e) {
+        var karta = e.target.closest('[data-crm-id]');
+        if (!karta || !e.dataTransfer) return;
+        tazena = karta.dataset.crmId;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', tazena);
+        karta.classList.add('crm-tazena');
+      });
+      el.addEventListener('dragover', function (e) {
+        var cil = e.target.closest('[data-crm-faze]');
+        if (!tazena || !cil) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        el.querySelectorAll('.crm-cil').forEach(function (x) { x.classList.remove('crm-cil'); });
+        cil.classList.add('crm-cil');
+      });
+      el.addEventListener('dragleave', function (e) {
+        var cil = e.target.closest('[data-crm-faze]');
+        if (cil && (!e.relatedTarget || !cil.contains(e.relatedTarget))) cil.classList.remove('crm-cil');
+      });
+      el.addEventListener('drop', function (e) {
+        var cil = e.target.closest('[data-crm-faze]');
+        if (!tazena || !cil) return;
+        e.preventDefault();
+        var id = tazena, faze = Number(cil.dataset.crmFaze);
+        uklidTahu();
+        crmPresun(id, faze);
+      });
+      el.addEventListener('dragend', uklidTahu);
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') uklidTahu();
       });
     },
 
@@ -3128,26 +3332,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // zmena sablony bezici beh neprepise. Kroky generuji ukoly do
   // Operations s deadlinem od startu behu.
   var SEK_SABLONY = [
-    { id: 'jemna', nazev: 'Gentle',
+    { id: 'jemna', nazev: 'Jemná',
       kroky: [
-        { den: 1, text: 'Send a short check in' },
-        { den: 7, text: 'Share one useful link' },
-        { den: 14, text: 'Offer a call slot' },
-        { den: 30, text: 'Close the loop politely' }
+        { den: 1, text: 'Krátce se připomenout' },
+        { den: 7, text: 'Poslat užitečný odkaz' },
+        { den: 14, text: 'Nabídnout termín hovoru' },
+        { den: 30, text: 'Zdvořile uzavřít jednání' }
       ] },
-    { id: 'prime', nazev: 'Direct',
+    { id: 'prime', nazev: 'Přímá',
       kroky: [
-        { den: 1, text: 'Remind the proposal price' },
-        { den: 7, text: 'Call about the proposal' },
-        { den: 14, text: 'Offer a smaller scope' },
-        { den: 30, text: 'Archive the proposal' }
+        { den: 1, text: 'Připomenout cenu nabídky' },
+        { den: 7, text: 'Zavolat kvůli nabídce' },
+        { den: 14, text: 'Nabídnout menší rozsah' },
+        { den: 30, text: 'Uzavřít nabídku' }
       ] },
-    { id: 'tepla', nazev: 'Warm',
+    { id: 'tepla', nazev: 'Vřelá',
       kroky: [
-        { den: 1, text: 'Thank for the talk' },
-        { den: 7, text: 'Send the reference job' },
-        { den: 14, text: 'Invite to a visit' },
-        { den: 30, text: 'Ask for a decision date' }
+        { den: 1, text: 'Poděkovat za rozhovor' },
+        { den: 7, text: 'Poslat referenční zakázku' },
+        { den: 14, text: 'Pozvat na schůzku' },
+        { den: 30, text: 'Domluvit datum rozhodnutí' }
       ] }
   ];
 
@@ -3208,15 +3412,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zeptejSeNaSekvenci(klientId) {
     var a = A();
     var k = klientId ? D.klient(klientId) : null;
-    if (!a || !k) { rekni('Pick a client first'); return; }
-    a.vyber('Follow up plan, ' + esc(k.jmeno), SEK_SABLONY.map(function (s) {
-      return { nadpis: s.nazev, pod: '4 tasks, day 1 7 14 30', id: s.id };
+    if (!a || !k) { rekni('Nejdřív vyberte klienta'); return; }
+    a.vyber('Plán kontaktu, ' + esc(k.jmeno), SEK_SABLONY.map(function (s) {
+      return { nadpis: s.nazev, pod: '4 úkoly: den 1, 7, 14 a 30', id: s.id };
     }), function (v) {
       if (!v || !v.id) return;
       var id = spustSekvenci(klientId, v.id);
-      if (!id) { rekni('The plan would not start'); return; }
+      if (!id) { rekni('Plán se nepodařilo spustit'); return; }
       Z.cvak('cedule');
-      rekni('Plan started, 4 tasks in Operations');
+      rekni('Plán běží, 4 úkoly v Operations');
     });
   }
 
@@ -3265,19 +3469,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .sort(function (a, b) { return b.objem - a.objem; });
   }
 
-  /** Donut navratnosti zdroje. Hostitel vzniká v kodu zdroje níž,
-      takze obrazovka 20-sliby.html zustava nedotcena: zadny novy
-      slot, jen obsah stavajiciho. Kresli kresba.js (prstenec). */
+  /** Donut navratnosti zdroje. Vlna 17, faze 2: kresli na radny slot
+      pipeRoiDonut ve fragmentu 20-sliby.html, ktery stoji za seznamem
+      zdroju. Kresli kresba.js (prstenec) s legendou, prazdno rika sam.
+      Vyprazdneni slotu pred kresbou neni tady pro nic: prstenec ho
+      dela sam, ale psane_sloty v build.py pozna zapis jen z tohoto
+      souboru, takhle vie, ze slot je psany a ukazkovy obsah z nej
+      v sestaveni vyleti. */
   function kresliRoiDonut(el) {
-    var host = p(el, 'pipeZdroje');
-    host = host ? host.querySelector('[data-roi]') : null;
+    var host = p(el, 'pipeRoiDonut');
     var K = window.Etalon.kresba;
     if (!host || !K || !K.prstenec) return;
+    host.textContent = '';
     K.prstenec(host, {
       dily: zdrojRoi().filter(function (r) { return r.objem > 0; })
         .map(function (r) {
           return { jmeno: velke(r.zdroj), hodnota: r.objem };
         }),
+      format: function (x) { return kc(x); },
       popis: 'Won amount by source',
       stredPopis: 'won total',
       prazdno: 'No won deal with a source yet'
@@ -3286,10 +3495,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Segment donut (ERPNext market_segment). Kolik karet nese ktery
       segment, karty bez segmentu se nepocitaji, ty patri filtru All.
-      Hostitel vznika v kodu souctu, obrazovka zustava nedotcena. */
+      Vlna 17, faze 2: kresli na radny slot clSegmentDonut ve fragmentu
+      17-klienti.html, ktery stoji za soucty knihovny. Vyprazdneni
+      viz kresliRoiDonut vys. */
   function kresliSegmentDonut(el, karty) {
-    var host = p(el, 'clSoucty');
-    host = host ? host.querySelector('[data-segdonut]') : null;
+    var host = p(el, 'clSegmentDonut');
     var K = window.Etalon.kresba;
     if (!host || !K || !K.prstenec) return;
     var mapa = {};
@@ -3298,6 +3508,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!s) return;
       mapa[s] = (mapa[s] || 0) + 1;
     });
+    host.textContent = '';
     K.prstenec(host, {
       dily: Object.keys(mapa).sort().map(function (s) {
         return { jmeno: s, hodnota: mapa[s] };

@@ -6047,6 +6047,27 @@ body.plochy .datum {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
 }
+/* Vyplňovaný formulář je zapuštěný do stejné desky jako volič.
+   Řádková pole zůstávají rytou linkou; vlastní lůžko mají jen pole
+   s již přítomným vnitřním odsazením. Rozměry se proto nemění. */
+body.plochy .psaci:is(.plne, .obrys) {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+  border-color: var(--sk-hrana);
+}
+body.plochy :is(.psaci, .q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 2px;
+}
+/* Aktivní modul má vlastní sedlo i bez barvy. Stejný povrch funguje
+   pro úzký slot telefonu i textový řádek boční navigace. */
+body.plochy .dock .slot.on {
+  background-image: var(--sk-vryp-plocha);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .dock .slot:active {
+  box-shadow: var(--sk-s) !important;
+}
 body.plochy .volic .jezdec {
   background-color: var(--panel-a);
   background-image: var(--sk-ovladac);

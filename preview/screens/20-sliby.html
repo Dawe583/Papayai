@@ -51,15 +51,48 @@
      Na úzkém displeji jeden sloupec, na stole tři vedle sebe. */
   .s-sales .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
   @media (min-width: 900px) {
-    .s-sales .kanban { grid-template-columns: repeat(3, 1fr); }
+    .s-sales .kanban { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Kanban potrebuje celou desku. Kdyz metriky zabraly bok prvniho
+       radku, odsouvaly samotne karty na 1440 az pod y=697 bodu. */
+    body.app .view .screen.s-sales > .stage > :is(.head-line, .rule, [data-rada="prodej"], .crm-navod, .kanban) { grid-column: 1 / -1; }
   }
   .s-sales .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
   .s-sales .sloupec .prazdno { margin-top: var(--s1); }
+  /* Karty maji na telefonu i stole stejne cile 44 bodu. Meni se jen
+     pocet sloupcu, nikoli material, pismo nebo velikost ovladani. */
+  .s-sales .kanban { align-items: start; min-width: 0; font-variant-numeric: tabular-nums; }
+  .s-sales .sloupec { min-width: 0; transition: box-shadow 180ms ease, background-color 180ms ease; }
+  .s-sales .crm-hlava { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); }
+  .s-sales .crm-hlava .lbl { min-width: 0; overflow-wrap: anywhere; }
+  .s-sales .crm-metriky { display: grid; gap: var(--s1); margin: var(--s2) 0; }
+  .s-sales .crm-metriky > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s1); }
+  .s-sales .crm-metriky dt { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
+  .s-sales .crm-metriky dd { margin: 0; font-size: var(--t6); line-height: 1.45; overflow-wrap: anywhere; }
+  .s-sales .crm-karty { display: grid; gap: var(--s2); }
+  .s-sales .crm-karta { min-width: 0; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); background: var(--plocha-1); padding: var(--s1); cursor: grab; transition: transform 180ms ease, box-shadow 180ms ease; }
+  .s-sales .crm-karta:active { cursor: grabbing; }
+  .s-sales .crm-otevrit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; padding: var(--s1); cursor: pointer; }
+  .s-sales .crm-otevrit strong { font-size: var(--t5); line-height: 1.45; font-weight: 600; }
+  .s-sales .crm-otevrit > * { max-width: 100%; overflow-wrap: anywhere; }
+  .s-sales .crm-karta-pata { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1); padding: var(--s1); font-size: var(--t6); line-height: 1.45; }
+  .s-sales .crm-karta-pata > * { min-width: 0; overflow-wrap: anywhere; }
+  .s-sales .crm-presun { width: 100%; min-height: 44px; justify-content: flex-start; }
+  .s-sales .crm-prazdno { padding: var(--s2) 0; }
+  .s-sales .crm-tazena { opacity: .55; transform: scale(.98); }
+  .s-sales .crm-cil { outline: 2px solid var(--ink); outline-offset: 2px; }
+  body.plochy .s-sales .sloupec { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+  body.plochy .s-sales .crm-karta { background-image: var(--sk-plocha); box-shadow: var(--sk-1) !important; }
+  body.plochy .s-sales .crm-karta:hover { box-shadow: var(--sk-2) !important; }
+  body.plochy .s-sales .crm-karta:active { box-shadow: var(--sk-s) !important; }
+
   .s-sales .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
 
   /* DONUT. Hostitel je kresba, velikost drží proměnné z grafy.css.
      Popisek pod ním je věta, ne štítek, tak nemá verzálky. */
   .s-sales .donut { display: flex; justify-content: center; margin-top: var(--s2); min-height: 96px; }
+  /* Prázdná kresba patří k levému okraji popisku. Středění prázdného
+     textu přidávalo na 1440 dvě osy bez dat; měřeno 9 proti 7. */
+  .s-sales .donut:has(.graf-prazdno-box) { justify-content: flex-start; }
   .s-sales .donut:empty::after {
     content: "Drawing waits for data.";
     align-self: center;
@@ -235,6 +268,7 @@
       <!-- PIPELINE. Kanban s vahou, lead sloupec první. Fáze s vahou
            a váženou částkou, leady jsou firmy, se kterými se ještě
            nemluví. Prázdný kanban není rozbitý kanban. -->
+      <p class="pod mt2 crm-navod" data-tab="pipeline">Drag a job to a phase, or use Change phase on its card.</p>
       <div class="kanban" data-p="crmKanban" data-tab="pipeline">
         <div class="sloupec">
           <span class="lbl">Leads</span>
@@ -322,7 +356,11 @@
       </div>
 
       <!-- ZDROJ A PROVIZE. Odkud zakázky chodí a komu se dluží podíl
-           z výhry. Zdroj je pole pro výpočet, ne popisek na kartě. -->
+           z výhry. Zdroj je pole pro výpočet, ne popisek na kartě.
+           ROI DONUT na řádném slotu, vlna 17 fáze 2: donut s vyhraným
+           objemem podle zdroje stojí za seznamem a kreslí ho kresba.js
+           (prstenec), prázdno říká sám. Až do vlny 17 vznikal hostitel
+           v JS uvnitř slotu zdrojů (docs/39, riziko donutů). -->
       <div class="deska-bok mt3" data-tab="pipeline">
         <span class="lbl">Source</span>
         <div class="list tight mt1" data-p="pipeZdroje">
@@ -330,6 +368,7 @@
           <div class="row"><span class="k">Web</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Portal</span><span class="v tab">1</span></div>
         </div>
+        <div class="donut" data-p="pipeRoiDonut" role="img" aria-label="Won amount by source"></div>
         <span class="lbl mt3">Commission</span>
         <div class="list tight mt1" data-p="pipeProvize">
           <div class="row"><span class="k">M. Novak</span><span class="v tab">6,000</span></div>

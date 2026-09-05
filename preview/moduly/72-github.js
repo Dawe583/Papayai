@@ -527,6 +527,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var p = prahy(s.pocty);
     var host = q(el, 'mrizka');
     seznam(host, mrizkaSvg(s, p));
+    if (window.Etalon.kresba) window.Etalon.kresba.pristupny(host.querySelector('svg.mrizka'));
     // Mřížka je širší než dráha a roluje se (grafy.css). Postaví se na
     // KONEC, tedy na poslední týdny: rok se čte odzadu, protože otázka
     // zní jak se mi daří teď, ne jak se mi dařilo loni v září. Levý
