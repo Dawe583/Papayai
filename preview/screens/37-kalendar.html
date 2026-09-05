@@ -360,6 +360,23 @@
     background: var(--graf-stupen-3, var(--ink-2));
   }
 
+  /* Na 1194 px má legenda 240,66 px, obecná mřížka s nowrap však
+     držela minimum 297,97 px. V obou skinech tím stage měřila
+     scrollWidth 955 proti clientWidth 954. Kalendář má právě vzorek,
+     jméno a vysvětlení: oba textové sloupce se mohou zúžit a zalomit. */
+  .s-kalendar [data-p="kalLegenda"] .graf-legenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-kalendar [data-p="kalLegenda"] .graf-legenda .kus {
+    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.4fr);
+    min-width: 0;
+  }
+  .s-kalendar [data-p="kalLegenda"] .graf-legenda :is(.jmeno, .hodnota) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .s-kalendar .kal-kolik {
     /* Z 10 na 11 bodů, vlna čitelnosti: počet teček se čte palcem
        za pochodu a byl to poslední numerický text pod 11 body. */

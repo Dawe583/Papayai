@@ -141,11 +141,13 @@ window.Etalon = window.Etalon || {};
     // lead to klient"); ostatní druhy mají slovo druhu a za ním text.
     var co = a.druh === 'stav' ? '' : (DRUH_EN[a.druh] || 'Note');
     var text = a.druh === 'stav' ? stavAnglicky(a.text) : String(a.text || '').trim();
+    var dnes = D.den(D.dnes());
+    var stav = a.dalsiKdy ? (a.dalsiKdy < dnes ? 'Overdue' : a.dalsiKdy === dnes ? 'Today' : 'Upcoming') : 'Unscheduled';
     var krok = a.dalsiKrok || a.dalsiKdy
       ? 'Next: ' + (a.dalsiKrok || 'step') + (a.dalsiKdy ? ', ' + D.datumKratce(a.dalsiKdy) : '')
       : '';
     return radek(esc(co + (text ? (co ? ', ' : '') + text.slice(0, 80) : '')) +
-      (krok ? '<span class="krok muted">' + esc(krok) + '</span>' : ''),
+      (krok ? '<span class="krok muted">' + esc(stav + ' · ' + krok) + '</span>' : ''),
       '<span class="muted">' + esc(D.predDny(Math.max(0, dnuOd(a.kdy)))) + '</span>');
   }
 
@@ -164,6 +166,8 @@ window.Etalon = window.Etalon || {};
   function formularKod(k) {
     var id = esc(k.id);
     return '<div class="denik-zapis mt2" data-denik="' + id + '">' +
+      (!D.KOLEKCE_NAHORU || D.KOLEKCE_NAHORU.indexOf('aktivity') < 0
+        ? '<p class="q-alert varovani" role="note">Activity sync is not enabled. Entries in this diary are kept only in this open tab and will be lost on reload. Complete database migration 0012 and enable activity sync before using it for real notes.</p>' : '') +
       '<div class="q-volic" role="group" aria-label="Kind of contact" data-putovni="vodorovne">' +
       DRUHY.map(function (d, i) {
         return '<button class="q-volic-dil" type="button" data-akce="dnDruh" data-druh="' +
@@ -253,7 +257,10 @@ window.Etalon = window.Etalon || {};
     var den = Number(m[2]);
     var d = new Date(rok, mes - 1, den);
     if (d.getFullYear() !== rok || d.getMonth() !== mes - 1 || d.getDate() !== den) return null;
-    if (!m[3] && D.den(d) < dnesek) d = new Date(rok + 1, mes - 1, den);
+    if (!m[3] && D.den(d) < dnesek) {
+      d = new Date(rok + 1, mes - 1, den);
+      if (d.getMonth() !== mes - 1 || d.getDate() !== den) return null;
+    }
     return D.den(d);
   }
 
@@ -277,16 +284,28 @@ window.Etalon = window.Etalon || {};
       Z.cvak('chyba');
       return null;
     }
-    var id = D.novaAktivita({ klient: klientId, druh: druh, text: text, dalsiKrok: krok, dalsiKdy: kdy });
+    var id;
+    try {
+      id = D.novaAktivita({ klient: klientId, druh: druh, text: text, dalsiKrok: krok, dalsiKdy: kdy });
+    } catch (err) {
+      chyba(blok, 'The note could not be applied. Keep this tab open and check the connection in Settings.');
+      return null;
+    }
     if (!id) {
       chyba(blok, 'The note did not save. Try it again.');
       Z.cvak('chyba');
       return null;
     }
     chyba(blok, '');
+    // V detailu klienta se při psaní formulář nepřestavuje. Po úspěchu
+    // ho vyčistíme výslovně, jinak další Log zopakuje tentýž kontakt.
+    blok.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+    if (blok.contains(document.activeElement)) document.activeElement.blur();
+    if (A() && A().prekresli) A().prekresli();
     Z.cvak('cedule');
-    rekni('Logged ' + (DRUH_EN[druh] || 'note').toLowerCase() +
-      (kdy ? ', next step ' + D.zbyva(kdy) : ''));
+    var synchronizuje = D.KOLEKCE_NAHORU && D.KOLEKCE_NAHORU.indexOf('aktivity') >= 0;
+    rekni(synchronizuje ? 'Logged ' + (DRUH_EN[druh] || 'note').toLowerCase() +
+      (kdy ? ', next step ' + D.zbyva(kdy) : '') : 'Added in this tab only. Activity sync is not enabled; reload will lose this entry.');
     return id;
   }
 

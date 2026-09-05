@@ -2,8 +2,8 @@
    Papayai, SEO klienta na kartě Client plus. Vlna 18, docs/41-vlna18.md
    oddíl 3.3 S9, smlouva řetězu docs/42-seo.md.
 
-   Jediný slot: [data-p="kpSeo"] na 46-klient.html (.list.tight pod
-   popiskem SEO). Modul nic nepočítá a nikam nesahá: čtení dává
+   Slot [data-p="kpSeo"] na 46-klient.html a přehled rdSeo na Radaru.
+   Modul seskupuje uložené nálezy, neprovádí crawl: čtení dává
    window.Etalon.zvenku.seo() a seoProWeb(otisk) z app.js (čtečka S8),
    web klienta D.webKlienta() z data.js (dráha D4) a jediný zápis, který
    odsud vede, je klient.web z pole v prázdném stavu.
@@ -39,10 +39,9 @@
    plátu, takže brána pretek.js třída F měří jen pár plát a řádek;
    změřeno scratch kopií pretek.js nad kartou se čtením (hotovo-D6b.md).
 
-   TEXTY ROZHRANÍ ANGLICKY jako zbytek appky; věty nálezů přicházejí
-   z katalogu seo/kontroly/katalog.js česky a kreslí se tak, jak
-   přišly: katalog je jediná definice vět a druhá kopie v appce by se
-   s ním rozešla v den, kdy někdo přidá kontrolu.
+   TEXTY ROZHRANÍ ANGLICKY: kódy katalogu mají slovník níž, úplnost
+   proti katalogu a pravidlům driftu hlídá seo/ui-nasucho.js. Původní
+   soubor se nemění. Číselné dodatky se překládají odděleně po cestách.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -84,7 +83,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function radek(k, v) {
-    return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+    return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   }
 
   function prazdno(nadpis, veta) {
@@ -110,9 +109,137 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     technika: 'technical', obsah: 'content', stranka: 'on-page', schema: 'schema',
     rychlost: 'speed', ai: 'AI', obrazky: 'images'
   };
-  // Tři řádky nálezů (docs/41 S9): karta je přehled, ne audit; celý
-  // seznam třiceti nálezů patří do Reportu ve vlně 19.
+  // Tři skupiny v přehledu, celý dostupný vzorek v rozbaleném auditu.
   var NALEZU = 3;
+
+  var KONTROLY_EN = {
+    T01: ['Home page does not return HTTP 200', 'Fix the server so the home page returns HTTP 200.'],
+    T02: ['HTTP does not redirect to HTTPS', 'Set a 301 redirect from HTTP to HTTPS.'],
+    T03: ['robots.txt blocks the entire site', 'Review Disallow: / for * and Googlebot.'],
+    T04: ['Home page has noindex', 'Remove noindex if the home page should be indexed.'],
+    T05: ['Canonical points to another host or a loop', 'Set the canonical to the intended page URL.'],
+    T06: ['Redirect loop or more than two hops', 'Redirect directly to the final URL.'],
+    T07: ['Redirect takes two hops', 'Shorten the redirect chain to one hop.'],
+    S01: ['Title is missing', 'Add a descriptive title, typically 50 to 60 characters.'],
+    S02: ['Duplicate title', 'Give each page a distinct title.'],
+    S03: ['Meta description is missing', 'Add a description, typically 120 to 160 characters.'],
+    S04: ['Duplicate meta description', 'Give each page a distinct description.'],
+    S05: ['H1 is missing', 'Add a main H1 heading.'],
+    S06: ['Multiple H1 headings', 'Keep the main H1 and use H2 for subordinate headings.'],
+    S07: ['Title exceeds 60 characters', 'Review the title length; aim for 50 to 60 characters.'],
+    S08: ['Meta description exceeds 160 characters', 'Review the description; aim for 120 to 160 characters.'],
+    S09: ['Heading level is skipped', 'Use heading levels in sequence.'],
+    S10: ['Open Graph tags are missing', 'Add og:title, og:description and og:image.'],
+    S11: ['HTML language is missing', 'Add the lang attribute to the html element.'],
+    S12: ['Title is shorter than 30 characters', 'Review the title; aim for 50 to 60 characters.'],
+    S13: ['Meta description is shorter than 120 characters', 'Review the description; aim for 120 to 160 characters.'],
+    M01: ['Viewport metadata is missing', 'Add a viewport meta tag with width=device-width.'],
+    M02: ['Viewport restricts zoom', 'Remove user-scalable=no and restrictive maximum-scale.'],
+    X01: ['JSON-LD is not valid JSON', 'Fix the JSON-LD syntax.'],
+    X02: ['JSON-LD context is missing', 'Add the Schema.org @context.'],
+    X03: ['JSON-LD includes a type flagged as outdated', 'Review the flagged structured data types and their current support.'],
+    X04: ['No JSON-LD was found', 'Consider appropriate Organization or WebPage structured data.'],
+    X05: ['JSON-LD includes FAQPage', 'Check rich-result eligibility before relying on FAQPage.'],
+    I01: ['Internal link leads to an error', 'Fix or remove the broken link.'],
+    L01: ['hreflang does not reference this page', 'Add a self-referencing hreflang entry.'],
+    C01: ['HTML exceeds 2 MB', 'Reduce the HTML size and move embedded data out of the page.'],
+    P02: ['HTTP resources on an HTTPS page', 'Load scripts and images over HTTPS.'],
+    G01: ['Sitemap was not found', 'Publish a sitemap and reference it in robots.txt.'],
+    G02: ['Sitemap includes URLs returning errors', 'Remove or fix URLs returning 4xx or 5xx responses.'],
+    G03: ['Sitemap includes redirected URLs', 'Use the final URLs in the sitemap.'],
+    G04: ['Sitemap is not listed in robots.txt', 'Add a Sitemap entry to robots.txt.'],
+    G05: ['Sitemap includes priority or changefreq', 'Review whether these optional tags are needed.'],
+    O01: ['Image is missing alt text', 'Add appropriate alternative text for meaningful images.'],
+    O02: ['Image dimensions are missing', 'Set width and height to reduce layout shifts.'],
+    O03: ['Image is missing lazy loading', 'Use loading=lazy for suitable images below the first screen.'],
+    O04: ['Alt text is outside the 10 to 125 character check', 'Review the alternative text for clarity and relevance.'],
+    O05: ['Image is missing srcset', 'Provide responsive image sizes with srcset.'],
+    R02: ['Three or more blocking scripts in head', 'Use defer or async where appropriate.'],
+    H01: ['Strict-Transport-Security is missing', 'Configure HSTS on the server.'],
+    H02: ['X-Content-Type-Options is missing', 'Set X-Content-Type-Options to nosniff.'],
+    H03: ['X-Frame-Options is missing', 'Configure X-Frame-Options or CSP frame-ancestors.'],
+    H04: ['Referrer-Policy is missing', 'Configure Referrer-Policy.'],
+    U01: ['URL exceeds 100 characters or contains uppercase letters', 'Review URL length and casing.'],
+    A01: ['robots.txt blocks AI crawlers', 'Informational: review whether blocking these crawlers is intentional.'],
+    A02: ['llms.txt was not found', 'Consider an optional llms.txt file.']
+  };
+  var DRIFT_EN = {
+    1: 'JSON-LD was removed', 2: 'Canonical changed', 3: 'Canonical was removed',
+    4: 'noindex was added', 5: 'H1 was removed',
+    6: 'First H1 changed; the extent of the change is not measured',
+    7: 'Title was removed', 8: 'Page now returns an error', 9: 'Title changed',
+    10: 'Meta description changed', 13: 'Open Graph tags were removed',
+    14: 'JSON-LD changed', 15: 'JSON-LD was added', 16: 'H2 structure changed', 17: 'Page content changed'
+  };
+
+  function prelozNalez(n) {
+    var slovnik = KONTROLY_EN[n.kod] || ['Unrecognized audit check', 'Review the source audit for this check.'];
+    var text = slovnik[0], oprava = slovnik[1], detail = '';
+    if (n.kod === 'X04' && n.zavaznost === 'info') {
+      text = 'JSON-LD was not visible in the initial HTML';
+      oprava = 'Inspect the rendered page; JavaScript content was not assessed.';
+    }
+    var m = String(n.text || '').match(/\(([^()]*)\)$/);
+    if (m) {
+      var s = m[1];
+      if (/^\d+(?:x| znaků| adres| skoky| kB)?$/.test(s)) {
+        detail = s.replace(/x$/, ' occurrences').replace(/ znaků$/, ' characters')
+          .replace(/ adres$/, ' URLs').replace(/ skoky$/, ' hops');
+        if (/^\d+$/.test(s)) detail = 'Recorded value: ' + s;
+      } else if (/^stav \d+$/.test(s)) detail = s.replace('stav ', 'HTTP status ');
+      else if (s === 'bez odpovědi') detail = 'No response';
+      else if (s === 'cizí host') detail = 'Different host';
+      else if (s === 'smyčka') detail = n.kod === 'T05' ? 'Canonical loop' : 'Redirect loop';
+      else if (n.kod === 'X04') detail = 'Initial HTML only; JavaScript was not rendered';
+      else if ((n.kod === 'A01' || n.kod === 'X03') && /^[A-Za-z0-9 ,_-]+$/.test(s)) detail = s;
+      else detail = 'Additional evidence is available in the source audit.';
+    }
+    return { text: text, oprava: oprava, detail: detail };
+  }
+
+  /** OpenSEO IssuesView: závažnost, pak počet zasažených cest.
+      Dosah je jen z uložených nálezů, soubor má strop 30 řádků. */
+  function skupiny(nalezy) {
+    var mapa = Object.create(null);
+    (nalezy || []).forEach(function (n) {
+      var klic = n.zavaznost + ':' + n.kod;
+      var en = prelozNalez(n);
+      if (!mapa[klic]) mapa[klic] = { kod: n.kod, zavaznost: n.zavaznost,
+        text: en.text, oprava: en.oprava, cesty: [], pozorovani: [] };
+      if (n.cesta && mapa[klic].cesty.indexOf(n.cesta) < 0) mapa[klic].cesty.push(n.cesta);
+      var poz = (n.cesta || 'Path not recorded') + (en.detail ? ': ' + en.detail : '');
+      if (mapa[klic].pozorovani.indexOf(poz) < 0) mapa[klic].pozorovani.push(poz);
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) {
+      return ZAVAZNOSTI.indexOf(a.zavaznost) - ZAVAZNOSTI.indexOf(b.zavaznost) ||
+        b.cesty.length - a.cesty.length || a.kod.localeCompare(b.kod);
+    });
+  }
+
+  function rozbal(nadpis, telo, klic) {
+    return '<details data-seo-detail="' + esc(klic) + '"><summary class="row">' +
+      esc(nadpis) + '</summary>' + telo + '</details>';
+  }
+
+  function priorita(g, i) {
+    return radek('<span class="muted">' + (i + 1) + '. ' +
+      esc(ZAVAZNOST_EN[g.zavaznost]) + ' ' + esc(g.kod) + '</span> ' + esc(g.text) +
+      '<div class="pod">' + esc(g.oprava || 'Review this finding on the page.') + '</div>' +
+      '<div class="pod">' + g.cesty.length + ' recorded paths</div>', '') +
+      (g.pozorovani.length ? rozbal('Paths and observations', g.pozorovani.map(function (c) {
+        return radek(esc(c), '');
+      }).join(''), 'paths-' + g.zavaznost + '-' + g.kod) : '');
+  }
+
+  function nedostupne() {
+    if (window.navigator && window.navigator.onLine === false) {
+      return prazdno('Offline', 'Reconnect to load the saved SEO reading.');
+    }
+    // Čtečka nevystavuje HTTP chybu ani průběh. Prázdné kdy není důkaz,
+    // že běh nikdy neproběhl; nesmí se z něj odvodit zelený ani loading stav.
+    return prazdno('SEO reading unavailable',
+      'No readable snapshot is available. If this persists after reload, check the SEO run.');
+  }
 
   /** Nejvyšší závažnost v poli řádků, nebo prázdno. */
   function nejvyssi(seznam) {
@@ -168,14 +295,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // Jen překreslení karty, na kterou se právě dívám; když už
           // jsem jinde, otisk počká v paměti na příští kresli().
           var a = A();
-          if (a && a.aktualni === 'klient-plus') a.prekresli();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
         }, function () {
           otisky[host] = '';
           delete pocitam[host];
+          var a = A();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
         });
       } catch (e) {
         otisky[host] = '';
         delete pocitam[host];
+        return '';
       }
     }
     return null;
@@ -218,6 +348,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radky.push(radekBehu(kdy));
       return radky.join('');
     }
+    if (!w.stranek) {
+      return radek('No HTML pages assessed', '') + radekBehu(kdy);
+    }
 
     // Skóre vedle dne běhu, ke kterému patří. Klíč řádku nese jen den:
     // řádek je flex a hodnota s číselníkem (min-width 104) má flex-shrink
@@ -246,7 +379,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Srovnání s minulým během jen tehdy, když minulý běh je: při
     // prvním běhu není s čím srovnat a šipka bez srovnání by byla dojem.
-    if (w.minule) {
+    var maHistorii = w.minule && w.minule.vzniklo < kdy;
+    if (maHistorii) {
       var rozdil = w.skore - w.minule.skore;
       var zmena;
       if (rozdil === 0) zmena = 'same as ' + esc(w.minule.vzniklo);
@@ -255,39 +389,52 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radky.push(radek('Change', zmena));
     }
 
-    // Tři nejvážnější nálezy. Čtečka je seřadila od kritických, věta
-    // je z katalogu a cesta jen /… bez hostu, prázdná cesta se
-    // nekreslí. Cesta stojí v klíči za větou, ne ve sloupci hodnoty:
-    // třetí snímek (osivo-snimky.log, slot 402) měl cestu v .v a při
-    // dlouhé větě se sloupec zúžil tak, že se "/o-nas" lámalo na "/o-"
-    // a "nas"; v klíči teče cesta za větou a láme se jen tam, kde se
-    // nevejde celá.
-    if (w.nalezy.length) {
-      w.nalezy.slice(0, NALEZU).forEach(function (n) {
-        radky.push(radek(
-          '<span class="muted">' + esc(ZAVAZNOST_EN[n.zavaznost] || n.zavaznost) + ' ' + esc(n.kod) + '</span> ' + esc(n.text) +
-          (n.cesta ? ' <span class="muted">' + esc(n.cesta) + '</span>' : ''),
-          ''
-        ));
-      });
-      if (w.nalezy.length > NALEZU) {
-        radky.push(radek('<span class="muted">and ' + (w.nalezy.length - NALEZU) + ' more</span>', ''));
-      }
+    var priority = skupiny(w.nalezy);
+    if (priority.length) {
+      radky.push(radek('Fix first', '<span class="muted">severity, then recorded reach</span>'));
+      priority.slice(0, NALEZU).forEach(function (g, i) { radky.push(priorita(g, i)); });
+      if (priority.length > NALEZU) radky.push(rozbal('All remaining issue groups (' +
+        (priority.length - NALEZU) + ')', priority.slice(NALEZU).map(function (g, i) {
+          return priorita(g, i + NALEZU);
+        }).join(''), 'remaining'));
     } else {
-      radky.push(radek('No findings', ''));
+      radky.push(radek('No findings in the assessed sample', ''));
     }
+    radky.push(radek('<span class="muted">' + w.nalezy.length +
+      ' recorded findings. Up to 30 findings and 50 pages per snapshot; this is not a full-site guarantee.' +
+      (w.nalezy.length === 30 ? ' Finding limit reached; further issues may be omitted.' : '') + '</span>', ''));
+    radky.push(rozbal('Category scores and coverage', Object.keys(w.kategorie).map(function (k) {
+      var c = w.kategorie[k];
+      return radek(esc(KATEGORIE_EN[k] || k) + '<div class="pod">' +
+        (c.nahrada ? 'Heuristic estimate' : 'Rule checks on sampled pages') + '</div>', esc(c.skore) + '/100');
+    }).join(''), 'categories'));
 
     // Drift: počet a nejvyšší závažnost; první běh nemá s čím srovnat.
     var drift;
-    if (!w.minule) drift = '<span class="muted">first run</span>';
-    else if (!w.drift.length) drift = 'no change since ' + esc(w.minule.vzniklo);
+    if (!maHistorii) drift = '<span class="muted">no earlier comparable reading</span>';
+    else if (!w.drift.length) drift = 'no recorded changes since ' + esc(w.minule.vzniklo);
     else drift = w.drift.length + (w.drift.length === 1 ? ' change' : ' changes') +
       ', highest ' + esc(ZAVAZNOST_EN[nejvyssi(w.drift)] || '');
     radky.push(radek('Drift', drift));
+    if (maHistorii) {
+      var historie = radek(esc(w.minule.vzniklo), esc(w.minule.skore) + '/100') +
+        radek(esc(kdy), esc(w.skore) + '/100') + radek(
+          '<span class="muted">Two saved readings. Changes compare matching paths only; changed content is not automatically a regression.</span>', '');
+      historie += w.drift.map(function (d) {
+        return radek('<span class="muted">' + esc(ZAVAZNOST_EN[d.zavaznost]) + '</span> ' +
+          esc(DRIFT_EN[d.pravidlo] || 'Unrecognized recorded change') + '<div class="pod">' + esc(d.cesta) + '</div>', '');
+      }).join('');
+      if (w.drift.length === 20) historie += radek('Change limit reached: up to 20 changes are stored.', '');
+      radky.push(rozbal('History and changes', historie, 'history'));
+    }
+    radky.push(rozbal('OpenSEO capabilities', radek(
+      'Audit priorities use the saved Papayai reading. Keyword research, rank tracking, competitor data and backlinks are not connected.', '') +
+      radek('Those OpenSEO workflows need a configured provider and credentials. Speed, content and AI estimates here are not Lighthouse or AI visibility measurements.', '') +
+      radek('<a href="https://github.com/every-app/open-seo" target="_blank" rel="noopener noreferrer">OpenSEO source</a>', ''), 'capabilities'));
 
     // Posudek modelu je nepovinný a ve vlně 18 se nepíše; když přijde,
     // je po myčce čtečky a kreslí se jako věta.
-    if (w.posudek) radky.push(radek(esc(w.posudek), ''));
+    if (w.posudek) radky.push(radek('Additional free-text assessment is available in the source audit.', ''));
     return radky.join('');
   }
 
@@ -311,22 +458,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!k) return prazdno('No client selected', 'Open a client card to see its SEO reading.');
     var host = hostname(D.webKlienta(k.web));
     if (!host) {
-      return prazdno('No web on file', 'Add the client web; the weekly SEO run reads it.') + poleWebu();
+      return prazdno('No web on file', 'Add the client web to match saved audits. Saving it does not schedule a crawl.') + poleWebu();
     }
     var otisk = otiskWebu(host);
-    if (otisk === '') return prazdno('No SEO reading yet', 'Pairing the web needs a secure connection.');
+    if (otisk === '') return prazdno('Site matching unavailable', 'Matching needs browser cryptography on HTTPS or localhost.');
     var zv = ZV();
     var cteni = zv && zv.seo ? zv.seo() : { kdy: '', weby: [] };
-    if (otisk === null || !cteni.kdy) {
-      return prazdno('No SEO reading yet', 'The weekly SEO run fills this in.');
-    }
+    if (otisk === null) return prazdno('Matching saved audit', 'Calculating the site fingerprint.');
+    if (!cteni.kdy) return nedostupne();
     var w = zv.seoProWeb(otisk);
     if (!w) {
       var archiv = zv.seoMeze ? zv.seoMeze().archiv : 60;
       if (!cteni.weby.length && dnuOd(cteni.kdy) > archiv) {
         return prazdno('SEO reading is too old', 'The last run of ' + cteni.kdy + ' is over ' + archiv + ' days old.');
       }
-      return prazdno('Web not in the last SEO run', 'The run of ' + cteni.kdy + ' did not read this web.');
+      return prazdno('Web not in the last SEO run', 'No reading for this site in the run of ' +
+        cteni.kdy + '. The scheduled audit has a separate site list.');
     }
     return kartaWebu(w, cteni.kdy);
   }
@@ -338,9 +485,62 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!host) return;
     var kod = slozit(argument());
     if (host.dataset.slozeno !== kod) {
+      var otevrene = Array.from(host.querySelectorAll('details[open][data-seo-detail]')).map(function (d) {
+        return d.dataset.seoDetail;
+      });
       host.innerHTML = kod;
+      host.querySelectorAll('details[data-seo-detail]').forEach(function (d) {
+        d.open = otevrene.indexOf(d.dataset.seoDetail) >= 0;
+      });
       host.dataset.slozeno = kod;
     }
+  }
+
+  /** Radar čte jen weby již zapsaných klientů. Otisk neznámého webu
+      nemá jméno, proto se z veřejného snímku nevyrábí nová karta. */
+  function prehled() {
+    var klienti = (D.db.klienti || []).filter(function (k) { return D.webKlienta(k.web); });
+    if (!klienti.length) return prazdno('No client sites on file',
+      'Add a web address on a client card to match its saved audit.');
+    var zv = ZV();
+    var cteni = zv && zv.seo ? zv.seo() : { kdy: '', weby: [] };
+    if (!cteni.kdy) return nedostupne();
+    var meze = zv.seoMeze ? zv.seoMeze() : { strop: 14, archiv: 60 };
+    if (dnuOd(cteni.kdy) > meze.archiv) return prazdno('SEO reading is too old',
+      'The last saved run is ' + cteni.kdy + '. A new audit is needed.');
+    var radky = klienti.map(function (k) {
+      var otisk = otiskWebu(hostname(D.webKlienta(k.web)));
+      var w = otisk ? zv.seoProWeb(otisk) : null;
+      var popis = otisk === null ? 'Matching saved audit' : otisk === '' ? 'Site matching unavailable' : 'Not in the saved run';
+      var poradi = 6;
+      if (w) {
+        if (w.stav !== 'ok' || !w.stranek) {
+          popis = w.stav === 'zakazano' ? 'Reading blocked by robots.txt' :
+            w.stav === 'chybi' ? 'Site did not respond' : 'No HTML pages assessed';
+          poradi = -1;
+        } else {
+          var g = skupiny(w.nalezy);
+          poradi = g.length ? ZAVAZNOSTI.indexOf(g[0].zavaznost) : 5;
+          popis = g.length ? ZAVAZNOST_EN[g[0].zavaznost] + ': ' + g[0].text : 'No findings in the assessed sample';
+          popis += ' · score ' + w.skore + '/100';
+          if (w.minule && w.minule.vzniklo < cteni.kdy) {
+            var delta = w.skore - w.minule.skore;
+            popis += ' · ' + (delta > 0 ? '+' : '') + delta + ' since ' + w.minule.vzniklo;
+          }
+        }
+      }
+      return { id: k.id, jmeno: k.jmeno || 'Client', popis: popis, poradi: poradi };
+    }).sort(function (a, b) { return a.poradi - b.poradi || a.jmeno.localeCompare(b.jmeno); });
+    function karta(r) {
+      return radek('<button class="q-btn" type="button" data-akce="rdSeoKlient" data-id="' +
+        esc(r.id) + '">' + esc(r.jmeno) + '</button><div class="pod">' + esc(r.popis) + '</div>', '');
+    }
+    var kod = radekBehu(cteni.kdy) + radek('<span class="muted">' + klienti.length +
+      ' client sites. Unread audits first, then severity. Open a client for fixes and coverage.</span>', '');
+    kod += radky.slice(0, 5).map(karta).join('');
+    if (radky.length > 5) kod += rozbal('More client sites (' + (radky.length - 5) + ')',
+      radky.slice(5).map(karta).join(''), 'sites');
+    return kod;
   }
 
   /** Zápis webu z pole v prázdném stavu. Prověřuje D.webKlienta():
@@ -389,5 +589,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   if (puvodni && puvodni.tik) O['klient-plus'].tik = function (el) { puvodni.tik(el); };
 
   // Pro brány a snímkovače: složení karty bez dotyku obrazovky.
-  window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu };
+  window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu, prehled: prehled, skupiny: skupiny,
+    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN) };
 })();

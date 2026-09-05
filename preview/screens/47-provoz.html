@@ -28,7 +28,9 @@
        a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
        spadne na nulu a ČELO leží pod bokem (snímek vlny 16,
        pipeline-stul-den.png, táž mřížka na téže šířce). */
-    .s-provoz .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+    /* Galerie má okno desktopu, ale rámeček 302 px. Více drah patří
+       jen appce. Auto-fit nechá každému registru aspoň 270 px. */
+    body.app .s-provoz .plat { --sirka-bloku: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); align-items: start; }
   }
   /* Priorita. Cislo v krouzku, 1 je dnes, 3 je nekdy. */
   .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }

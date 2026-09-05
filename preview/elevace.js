@@ -175,6 +175,21 @@ const ELEVACE_SKEU_NOC = {
 /* Sloučený žebřík pro brány, které měří jeden vzhled. Viz odstavec
    ŽEBŘÍKY JSOU DVA výš. Klíče se nepřekrývají (sklo má číselné,
    skeuomorfismus textové), takže se nic nepřepíše. */
+// Vlna 19: nové recepty mají jednu pravdu v surface.css, ne dvě kopie.
+// Brána nadále porovnává každý prvek s konečnou množinou šesti stupňů.
+const surfaceCss = require('fs').readFileSync(require('path').join(__dirname, 'surface.css'), 'utf8');
+function surfaceZebrik(selector, zebrik, noc) {
+  const blok = surfaceCss.slice(surfaceCss.indexOf(selector)).split('}')[0];
+  ['1', '2', '3', '4', 'v', 's'].forEach(stupen => {
+    const recept = blok.match(new RegExp('--sk-' + stupen + ':\\s*([^;]+);'));
+    if (!recept) throw new Error('Chybí stupeň Surface: ' + stupen);
+    zebrik['sk' + stupen] = recept[1].trim();
+  });
+  zebrik.sk2sked = zebrik.sk2 + (noc ? ',inset 1px 0 0 rgba(0,0,0,0.45)' : ',inset 1px 0 0 rgba(17,24,39,0.14)');
+  zebrik.skvhrana = zebrik.skv + (noc ? ',inset 0 0 0 1px rgba(255,255,255,0.45)' : ',inset 0 0 0 1px rgba(17,24,39,0.62)');
+}
+surfaceZebrik('body.plochy {', ELEVACE_SKEU, false);
+surfaceZebrik('body.plochy.skin-noc {', ELEVACE_SKEU_NOC, true);
 const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU);
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK. Rohatka, ne cíl. Cíl je nula.

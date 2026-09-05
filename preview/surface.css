@@ -1,0 +1,191 @@
+/* Surface, vlna 19. Jedna soustava pro appku i galerii.
+   Taste (redesign): hierarchie, tabulární čísla, soustředné hrany.
+   Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
+   Stupně elevace z tohoto souboru čte také elevace.js. */
+body.plochy {
+  --sk-zem: #eeeeee;
+  --page: #eeeeee;
+  --sk-zem-lesk: linear-gradient(145deg, #f3f3f3, #e9e9e9);
+  --sk-plat: linear-gradient(145deg, #f4f4f4, #ebebeb);
+  --sk-plat-barva: #f0f0f0;
+  --sk-plocha: linear-gradient(145deg, #ffffff, #f9f9f9);
+  --sk-plocha-barva: #fcfcfc;
+  --sk-list: linear-gradient(180deg, #fdfdfd, #f6f6f6);
+  --sk-list-barva: #f9f9f9;
+  --sk-lic-plat: linear-gradient(to top, #f6f6f6, #fdfdfd);
+  --sk-ovladac: linear-gradient(145deg, #ffffff, #f4f4f4);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff, #ececec);
+  --sk-studna: linear-gradient(180deg, #e9e9e9, #f2f2f2);
+  --sk-studna-barva: #eeeeee;
+  --sk-vryp-plocha: linear-gradient(180deg, #ebebeb, #f7f7f7);
+  --sk-ram-plat-w: 1px;
+  --sk-ram-plat: linear-gradient(145deg, #ffffff, #dadada);
+  --sk-ram: linear-gradient(145deg, #ffffff, #d0d0d0);
+  --sk-ram-v: linear-gradient(145deg, #cacaca, #ffffff);
+  --panel-a: #fcfcfc;
+  --panel-b: #f3f3f3;
+  --plocha-1: #ffffff;
+  --plocha-2: #f4f4f4;
+  --plocha-3: #ededed;
+  --plocha-4: #e5e5e5;
+  --surf-a: #fcfcfc;
+  --surf-b: #f3f3f3;
+  --well-a: #eaeaea;
+  --well-b: #f4f4f4;
+  --ink: #242424;
+  --ink-2: #4b4b4b;
+  --ink-3: #5e5e5e;
+  --ink-3-surf: #5e5e5e;
+  --rule-d: rgba(36, 36, 36, 0.13);
+  --akcent: #373737;
+  --akcent-tuz: #ffffff;
+  --akcent-tmava: #252525;
+  --akcent-tich: #e6e6e6;
+  --akcent-tich-tuz: #373737;
+  /* Warning na vykresleném světlém štítku měřil jen 4,05:1.
+     Plná tmavší tuš ponechá rezervu i přes materiálový přechod. */
+  --varovani-tich-tuz: #68440c;
+  --sk-ryt-barva: transparent;
+  --sk-lis: none;
+  --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-2: 1px 2px 3px -1px rgba(28,28,28,0.16),3px 7px 16px -6px rgba(28,28,28,0.16),inset 0 1px 0 rgba(255,255,255,0.95);
+  --sk-3: 2px 3px 5px -2px rgba(28,28,28,0.14),5px 12px 24px -10px rgba(28,28,28,0.18),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-4: 2px 4px 8px -3px rgba(28,28,28,0.16),8px 20px 40px -14px rgba(28,28,28,0.24),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-v: inset 1px 2px 4px rgba(28,28,28,0.1),inset 0 1px 1px rgba(28,28,28,0.08),0 1px 0 rgba(255,255,255,0.85);
+  --sk-s: inset 1px 2px 4px rgba(28,28,28,0.16),inset 0 1px 1px rgba(28,28,28,0.12);
+}
+
+body.plochy.skin-noc {
+  --sk-zem: #1b1b1b;
+  --page: #1b1b1b;
+  --sk-zem-lesk: linear-gradient(145deg, #232323, #191919);
+  --sk-plat: linear-gradient(145deg, #2a2a2a, #222222);
+  --sk-plat-barva: #282828;
+  --sk-plocha: linear-gradient(145deg, #383838, #2f2f2f);
+  --sk-plocha-barva: #343434;
+  --sk-list: linear-gradient(180deg, #3b3b3b, #343434);
+  --sk-list-barva: #383838;
+  --sk-lic-plat: linear-gradient(to top, #343434, #3b3b3b);
+  --sk-ovladac: linear-gradient(145deg, #434343, #383838);
+  --sk-ovladac-najeti: linear-gradient(145deg, #505050, #424242);
+  --sk-studna: linear-gradient(180deg, #212121, #2b2b2b);
+  --sk-studna-barva: #272727;
+  --sk-vryp-plocha: linear-gradient(180deg, #212121, #303030);
+  --sk-ram-plat: linear-gradient(145deg, #525252, #1f1f1f);
+  --sk-ram: linear-gradient(145deg, #636363, #252525);
+  --sk-ram-v: linear-gradient(145deg, #181818, #4f4f4f);
+  --panel-a: #383838;
+  --panel-b: #2e2e2e;
+  --plocha-1: #3f3f3f;
+  --plocha-2: #353535;
+  --plocha-3: #2b2b2b;
+  --plocha-4: #222222;
+  --surf-a: #3c3c3c;
+  --surf-b: #303030;
+  --well-a: #242424;
+  --well-b: #303030;
+  --ink: #f5f5f5;
+  --ink-2: #dfdfdf;
+  --ink-3: #c7c7c7;
+  --ink-3-surf: #c7c7c7;
+  --rule-d: rgba(232,232,232,0.15);
+  --akcent: #d3d3d3;
+  --akcent-tuz: #202020;
+  --akcent-tmava: #eaeaea;
+  --akcent-tich: #464646;
+  --akcent-tich-tuz: #e1e1e1;
+  --varovani-tich-tuz: #fbdba7;
+  --sk-1: 1px 2px 3px -1px rgba(0,0,0,0.28),2px 5px 12px -5px rgba(0,0,0,0.22),inset 0 1px 0 rgba(255,255,255,0.08);
+  --sk-2: 1px 2px 3px -1px rgba(0,0,0,0.32),3px 7px 16px -6px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.1);
+  --sk-3: 2px 3px 5px -2px rgba(0,0,0,0.3),5px 12px 24px -10px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.08);
+  --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1);
+  --sk-v: inset 1px 2px 4px rgba(0,0,0,0.25),inset 0 1px 1px rgba(0,0,0,0.2),0 1px 0 rgba(255,255,255,0.06);
+  --sk-s: inset 1px 2px 4px rgba(0,0,0,0.32),inset 0 1px 1px rgba(0,0,0,0.22);
+}
+
+/* U detailního textu druhý světelný obrys snižoval čitelnost. */
+body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava,
+  .q-karta > h3, .q-karta > h4, .q-seznam-hlava, .pill, .q-btn,
+  .q-chip, .q-segment, .volic, .q-krok, .medallion, .q-cislo,
+  .stat .v, .kpi .v) {
+  text-shadow: none !important;
+}
+body.plochy :is(.lbl, .cap, .q-seznam-hlava, .q-karta-hlava) {
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+}
+body.plochy :is(.stat .v, .q-cislo, .kpi .v, td, .hodnota) {
+  font-variant-numeric: tabular-nums;
+}
+body.plochy :is(h1, h2, h3, .q-karta-nadpis) { text-wrap: balance; }
+body.plochy :is(p, .q-prazdno-text, .hint) { text-wrap: pretty; }
+body.plochy :is(.q-karta, .q-seznam, .sk-plat, .stats, .deska-bok) {
+  min-width: 0;
+}
+body.plochy :is(.q-seznam .k, .q-seznam .v, .q-karta p, .hint) {
+  overflow-wrap: anywhere;
+}
+body.plochy :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 3px;
+}
+/* Textové pole je zapuštěné; jeho text nevytváří další plát. */
+body.plochy .q-psaci-pole-vstup {
+  border-radius: 0;
+  box-shadow: none !important;
+}
+body.plochy .q-karta :is(.q-karta-hlava, .q-karta-pata) {
+  padding-inline: calc(12px - var(--plat-ram, 0px));
+}
+body.plochy .q-reflektor-odznak { border-radius: var(--r-vnitrni-l); }
+
+/* Neprůhledný rám se kreslí i pod výplní. Lesk s průhledností sám
+   nestačil: v Noci ztmavil plné tlačítko pod černou tuší. */
+body.plochy :is(.q-btn.plny.akcent, .q-fab:not(.uspech, .varovani, .pozor), .pill.solid) {
+  color: var(--akcent-tuz) !important;
+  background-image: linear-gradient(145deg, var(--akcent), var(--akcent-tmava)), var(--sk-ram) !important;
+  background-clip: padding-box, border-box !important;
+  text-shadow: none !important;
+}
+
+/* Přehled má jednu finanční hlavu. Oddělení veličin nese prostor
+   a jemná rýha; tři nezávislé vrhy mezi čísly nepřidávaly informaci. */
+body.plochy .s-prehled .stats.cisla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px;
+  background: var(--sk-plocha);
+  border: 1px solid var(--rule-d);
+  border-radius: var(--r-l);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-prehled .stats.cisla > .q-kpi {
+  min-width: 0;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-m);
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+body.plochy .s-prehled .stats.cisla > .q-kpi + .q-kpi {
+  border-left: 1px solid var(--rule-d);
+}
+body.plochy .q-kpi .popis {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+body.plochy .s-prehled .stats.cisla .cifra { font-size: 28px; }
+body.plochy .s-prehled .stats.cisla > .q-kpi:first-child .cifra { font-size: 40px; }
+@media (max-width: 599px) {
+  body.plochy .s-prehled .stats.cisla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.plochy .s-prehled .stats.cisla > .q-kpi:first-child { grid-column: 1 / -1; }
+  body.plochy .s-prehled .stats.cisla > .q-kpi:nth-child(2) { border-left: 0; }
+}
+@media (hover: hover) {
+  body.plochy .s-prehled .stats.cisla > .q-kpi:hover { background: var(--plocha-2); }
+}

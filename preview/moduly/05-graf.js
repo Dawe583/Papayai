@@ -212,7 +212,7 @@ window.Etalon = window.Etalon || {};
     // body, tedy "Po" měří kolem 11 bodů a 26 mu nechá vzduch.
     vlevo: 26,
     nahore: 20,
-    popisek: 9
+    popisek: 12
   };
 
   /**
@@ -333,8 +333,8 @@ window.Etalon = window.Etalon || {};
    * @param kroku kolik dílků vynutit. Nula nebo nic znamená vybrat sám.
    */
   function osa(strop, kroku, dno) {
-    if (!(strop > 0)) return [];
-    var n = (kroku > 0) ? Math.round(kroku) : 0;
+    if (!(strop > 0) || !isFinite(strop)) return [];
+    var n = (kroku > 0 && isFinite(kroku)) ? Math.max(1, Math.min(100, Math.round(kroku))) : 0;
     if (!n) {
       for (var i = 0; i < DILKU.length; i++) {
         if (hezkyDilek(strop / DILKU[i])) { n = DILKU[i]; break; }
@@ -343,12 +343,15 @@ window.Etalon = window.Etalon || {};
     }
     var d = (typeof dno === 'number' && isFinite(dno) && dno < 0) ? dno : 0;
     var krok = strop / n;
+    // Veřejná osa může dostat malé maximum a hluboké minimum i bez
+    // stupnice(). Rozsah -50000..1 dříve vytvářel 200005 značek.
+    if ((strop - d) / krok > 100) krok = hezky((strop - d) / n);
     // Pod nulou jdou dílky týmž krokem dolů až ke dnu (bklit grid.tsx
     // highlightRowValues: nula je zvýrazněná řada, ne kraj). Podíl se
     // měří od dna, takže y = vyska - podil je pořád táž rovnice.
     var rozsah = strop - d;
     var vse = [];
-    for (var j = Math.ceil(d / krok - 1e-9); j <= n; j++) {
+    for (var j = Math.ceil(d / krok - 1e-9); j <= Math.floor(strop / krok + 1e-9); j++) {
       var h = krok * j;
       vse.push({ hodnota: h, podil: (h - d) / rozsah * 100, nula: j === 0 });
     }
@@ -375,7 +378,10 @@ window.Etalon = window.Etalon || {};
     }
     if (a >= 1e6) return kus(a / 1e6, 'M');
     if (a >= 1e3) return kus(a / 1e3, 'k');
-    return z + String(Math.round(a));
+    // Zlomkové osy nesmějí číst 0, 0, 1, 1. Zachovej až tři
+    // významné číslice pod jednotkou a dvě desetiny nad ní.
+    if (a > 0 && a < 1) return z + String(Number(a.toPrecision(3)));
+    return z + String(Math.round(a * 100) / 100);
   }
 
   /**

@@ -355,6 +355,19 @@ async function main() {
   overit('věty nálezů nenesou slovo ze stránky',
     !navrhA.weby.some((x) => x.nalezy.some((n) => /Služba|Stránka|Přehled|Web\b/.test(n.text + n.oprava))));
 
+  // Strop výstupu nesmí schovat jiný kód pod opakováním jedné chyby.
+  const { nalez } = require('./kontroly/katalog');
+  const opakovane = Array.from({ length: 35 }, (_, i) => nalez('S01', '/stranky/' + i));
+  const fronta = opakovane.concat(nalez('S03', '/'), nalez('T01', '/'), nalez('S12', '/'));
+  const predVyberem = JSON.stringify(fronta);
+  const vyber = hodnoceni.vyberNalezy(fronta);
+  overit('priority: kritická první, oba vysoké kódy před opakováním',
+    vyber.length === 30 && vyber[0].kod === 'T01' && vyber[1].kod === 'S01' && vyber[2].kod === 'S03');
+  overit('priority: nízká nevytlačí vysokou a vstup se nezmění',
+    !vyber.some((n) => n.kod === 'S12') && JSON.stringify(fronta) === predVyberem);
+  overit('priority: stejné pořadí nezávisle na pořadí stránek',
+    JSON.stringify(vyber) === JSON.stringify(hodnoceni.vyberNalezy(fronta.slice().reverse())));
+
   // ============================================================
   // 4. Skóre: přesné číslo, dvakrát stejné.
   // ============================================================
@@ -417,6 +430,16 @@ async function main() {
     podleOtisku(navrhC, 'dobry.test').minule.vzniklo === '2026-08-31' && podleOtisku(navrhC, 'dobry.test').minule.skore === 100);
   overit('skóre se driftem nemění', podleOtisku(navrhC, 'spatny.test').skore === 46);
   overit('rozbitý minulý soubor je totéž co první běh', hodnoceni.minulySoubor(path.join(docasne, 'neni.json')) === null);
+  overit('historie: nedostupný minulý web není základ pro skóre',
+    hodnoceni.ohodnotWeb(w['dobry.test'], Object.assign({}, mDobry, { stav: 'chybi', stranek: 0 })).minule === null);
+  overit('historie: nynější nedostupný web nesrovnává nečtené stránky',
+    hodnoceni.ohodnotWeb(w['chybi.test'], mDobry).minule === null);
+  overit('historie: stejný den není předchozí měření',
+    hodnoceni.ohodnot(extraktA, navrhA).weby.every((x) => x.minule === null && !x.drift.length));
+  overit('historie: budoucí snímek není předchozí měření',
+    hodnoceni.ohodnot(extraktA, Object.assign({}, minule, { vzniklo: '2999-01-01' })).weby.every((x) => x.minule === null));
+
+  await require('./ui-nasucho').overUi({ navrh: navrhC, hosty: HOSTY, overit });
 
   // ============================================================
   // 6. Ověření a útok: nic se nezapíše.

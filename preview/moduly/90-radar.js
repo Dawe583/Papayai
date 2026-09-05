@@ -1286,6 +1286,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // znamenalo, že se vypnutím jednoho modulu rozbije druhý.
   function T() { return window.Etalon.terminovnik || null; }
 
+  function kresliSeoPrehled(el) {
+    var host = q(el, 'rdSeo');
+    var seo = window.Etalon.seoKarta;
+    if (!host || !seo || !seo.prehled) return;
+    var kod = seo.prehled();
+    if (host.dataset.slozeno !== kod) {
+      var detail = host.querySelector('details[open]');
+      host.innerHTML = kod;
+      if (detail && host.querySelector('details')) host.querySelector('details').open = true;
+      host.dataset.slozeno = kod;
+    }
+  }
+
   O.radar = {
 
     sestav: function (el) {
@@ -1293,6 +1306,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
         if (!e.target.closest) return;
+        var seoKlient = e.target.closest('[data-akce="rdSeoKlient"]');
+        if (seoKlient) {
+          var seoApp = A();
+          if (seoApp && D.klient(seoKlient.dataset.id)) seoApp.jdi('klient-plus', seoKlient.dataset.id);
+          return;
+        }
         // Štítek filtru. Zapnutý štítek se ťuknutím zruší, takže se
         // ke stavu All nemusí chodit oklikou; je to celé chování řady
         // a nový skript si nežádá.
@@ -1356,6 +1375,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'zvenkuInfo', zvenku);
       ukaz(el, 'bokZvenku', zvenku);
       ukaz(el, 'bokZvenku2', zvenku);
+      ukaz(el, 'bokSeo', zvenku);
       // Zápis poptávky patří k příležitostem zvenku, ne k povinnostem:
       // v poloze Termíny by formulář mluvil o něčem jiném, než co je
       // na obrazovce vidět.
@@ -1399,6 +1419,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var nalezene = serazene(s.nalezy);
 
       kresliPoptavku(el);
+      kresliSeoPrehled(el);
 
       // Filtr zužuje jen seznam karet. Čísla, ciferník, rozptyl i boky
       // dál mluví o celém radaru, protože přístroj s vypnutými kusy by

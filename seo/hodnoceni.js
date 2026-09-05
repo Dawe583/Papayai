@@ -31,13 +31,37 @@ const fs = require('fs');
 const path = require('path');
 const { SOUBORY, KOREN, nacti, uloz, konec, otiskTextu } = require('./spolecne');
 const { zkontroluj } = require('./kontroly');
-const { KATEGORIE, VAHY, NAHRADA } = require('./kontroly/katalog');
+const { KATEGORIE, VAHY, NAHRADA, ZAVAZNOSTI } = require('./kontroly/katalog');
 const { VERZE: VERZE_EXTRAKTU } = require('./sber');
 
 const PENALIZACE = { kriticka: 40, vysoka: 20, stredni: 8, nizka: 3, info: 0 };
 const NALEZU_NEJVIC = 30;
 const DRIFTU_NEJVIC = 20;
 const STOP_NEJVIC = 50;
+
+/** OpenSEO řadí skupiny podle závažnosti a dosahu. Ve veřejném souboru
+    máme jen 30 míst: v každé závažnosti vezmeme po jednom z každého
+    kódu, pak další kolo. 30 kopií S01 tak nevytlačí jediný S03.
+    Skóre se dál počítá z celého seznamu, schéma zůstává verze 1. */
+function vyberNalezy(nalezy, limit = NALEZU_NEJVIC) {
+  const ven = [];
+  for (const zavaznost of ZAVAZNOSTI) {
+    const skupiny = new Map();
+    for (const n of nalezy.filter((x) => x.zavaznost === zavaznost)) {
+      if (!skupiny.has(n.kod)) skupiny.set(n.kod, []);
+      skupiny.get(n.kod).push(n);
+    }
+    const rady = Array.from(skupiny.values()).map((rada) => rada.slice().sort((a, b) =>
+      a.cesta.localeCompare(b.cesta))).sort((a, b) => b.length - a.length || a[0].kod.localeCompare(b[0].kod));
+    for (let i = 0; rady.some((rada) => i < rada.length); i++) {
+      for (const rada of rady) {
+        if (ven.length >= limit) return ven;
+        if (rada[i]) ven.push(rada[i]);
+      }
+    }
+  }
+  return ven;
+}
 
 /** Skóre kategorií a celku z pole nálezů. */
 function skore(nalezy) {
@@ -134,15 +158,18 @@ function ohodnotWeb(web, minulyWeb) {
   const s = skore(nalezy);
   const posuzovane = (web.stranky || []).filter((st) => st.html);
   const stopy = posuzovane.slice(0, STOP_NEJVIC).map(stopa);
+  // Skóre 91 u nedostupného webu není srovnatelná základna pro historii.
+  const srovnatelny = web.stav === 'ok' && posuzovane.length > 0 && minulyWeb &&
+    minulyWeb.stav === 'ok' && minulyWeb.stranek > 0 ? minulyWeb : null;
   return {
     otisk: web.otisk,
     stav: web.stav,
     stranek: Math.min(posuzovane.length, 50),
     skore: s.celkem,
     kategorie: s.kategorie,
-    nalezy: nalezy.slice(0, NALEZU_NEJVIC),
-    drift: drift(stopy, minulyWeb ? minulyWeb.stopy : null).slice(0, DRIFTU_NEJVIC),
-    minule: minulyWeb ? { vzniklo: minulyWeb.vzniklo, skore: minulyWeb.skore } : null,
+    nalezy: vyberNalezy(nalezy),
+    drift: drift(stopy, srovnatelny ? srovnatelny.stopy : null).slice(0, DRIFTU_NEJVIC),
+    minule: srovnatelny ? { vzniklo: srovnatelny.vzniklo, skore: srovnatelny.skore } : null,
     stopy,
     /* Celkový počet nálezů se do souboru nevejde, ale do logu ano. */
     _nalezuCelkem: nalezy.length,
@@ -152,7 +179,9 @@ function ohodnotWeb(web, minulyWeb) {
 /** Celý návrh z extraktu a minulého souboru. */
 function ohodnot(extrakt, minule) {
   const minuleWeby = new Map();
-  if (minule) for (const w of minule.weby) minuleWeby.set(w.otisk, Object.assign({ vzniklo: minule.vzniklo }, w));
+  if (minule && minule.vzniklo < extrakt.vzniklo) {
+    for (const w of minule.weby) minuleWeby.set(w.otisk, Object.assign({}, w, { vzniklo: minule.vzniklo }));
+  }
   const weby = extrakt.weby.map((w) => {
     const hod = ohodnotWeb(w, minuleWeby.get(w.otisk) || null);
     const celkem = hod._nalezuCelkem;
@@ -181,4 +210,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { skore, stopa, drift, ohodnot, ohodnotWeb, minulySoubor, PENALIZACE, PRAVIDLA };
+module.exports = { skore, stopa, drift, ohodnot, ohodnotWeb, minulySoubor, vyberNalezy, PENALIZACE, PRAVIDLA };

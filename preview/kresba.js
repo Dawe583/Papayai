@@ -553,6 +553,10 @@ window.Etalon = window.Etalon || {};
      nedotkne. */
   function ozvi(svg) {
     if (!svg) return;
+    if (svg.querySelector('.cil')) {
+      svg.setAttribute('tabindex', '0');
+      svg.setAttribute('aria-description', 'Use arrow keys to read values, Home or End to jump, Escape to dismiss.');
+    }
     var stary = svg.getAttribute('aria-label') || '';
     var texty = svg.querySelectorAll('text.graf-cislo');
     var nova = [];
@@ -709,6 +713,21 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var bublina = null, popisEl = null, hodnotyEl = null, znackyEl = null;
+  var hlasGrafu = null;
+
+  // Jeden živý výstup pro vybraný bod. aria-label obrázku popisuje
+  // celek; dosud byla aktuální hodnota pro čtečku aria-hidden.
+  function oznamBod(text) {
+    if (!hlasGrafu) {
+      hlasGrafu = document.createElement('div');
+      hlasGrafu.className = 'graf-hlas';
+      hlasGrafu.setAttribute('role', 'status');
+      hlasGrafu.setAttribute('aria-live', 'polite');
+      hlasGrafu.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(hlasGrafu);
+    }
+    hlasGrafu.textContent = text;
+  }
   var mirim = null;     // { host, cil }
   var zajato = null;    // pás, který při dotyku drží ukazatel
   var ram = 0, posledni = null;
@@ -1127,6 +1146,7 @@ window.Etalon = window.Etalon || {};
     skryjKriz();
     skryjPilulku();
     if (bublina) bublina.classList.remove('je', 'preklop');
+    if (hlasGrafu) hlasGrafu.textContent = '';
   }
 
   /** Zavření se zpožděním 120 ms pro plošné kresby (bklit heatmap
@@ -1624,6 +1644,9 @@ window.Etalon = window.Etalon || {};
     // u osy se proto míří na horní hranu, u ostatních na střed.
     var y = (zpusob(host) === 'osa') ? r.top + 4 : r.top + r.height / 2;
     ukazBublinu(host, cil, text, r.left + r.width / 2, y);
+    var vse = cile(host);
+    oznamBod((vse.indexOf(cil) + 1) + ' / ' + vse.length + '. ' + text.replace(/\n/g, '. ') +
+      (cil.hasAttribute('data-id') ? '. Enter to open.' : ''));
   }
 
   /* ZACHYTÁVÁNÍ, NE PROBUBLÁVÁNÍ, a se zastavením cesty.
@@ -1670,6 +1693,13 @@ window.Etalon = window.Etalon || {};
     if (!vse.length) return;
     var i = (mirim && mirim.host === host) ? vse.indexOf(mirim.cil) : -1;
     var k = e.key;
+    if ((k === 'Enter' || k === ' ' || k === 'Spacebar') && i >= 0 &&
+        vse[i].hasAttribute('data-id')) {
+      e.preventDefault();
+      e.stopPropagation();
+      vse[i].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return;
+    }
     if (k === 'ArrowRight' || k === 'ArrowDown') i = (i < 0) ? 0 : Math.min(vse.length - 1, i + 1);
     else if (k === 'ArrowLeft' || k === 'ArrowUp') i = (i < 0) ? vse.length - 1 : Math.max(0, i - 1);
     else if (k === 'Home') i = 0;
@@ -1727,6 +1757,55 @@ window.Etalon = window.Etalon || {};
      passive nezná a nepotřebuje. */
   window.addEventListener('scroll', naRolovani, { capture: true, passive: true });
   window.addEventListener('blur', schovej);
+  window.addEventListener('resize', schovej);
+
+  // Stejná data, nový rozměr. Bklit scatter-chart.tsx měří kontejner
+  // odděleně od dat. WeakMap drží argumenty pouze v paměti; resize
+  // nesmí zkusit obnovit živý graf z chybějícího data-data (vlna 18).
+  var ziveKresby = new WeakMap();
+  var rozmerovac = typeof ResizeObserver === 'function' ? new ResizeObserver(function (zmeny) {
+    zmeny.forEach(function (zmena) {
+      var host = zmena.target, stav = ziveKresby.get(host);
+      if (!stav) return;
+      if (!host.isConnected) { rozmerovac.unobserve(host); return; }
+      var sirka = Math.round(zmena.contentRect.width);
+      if (sirka <= 0 || sirka === stav.sirka) return;
+      stav.sirka = sirka;
+      if (stav.ram) cancelAnimationFrame(stav.ram);
+      stav.ram = requestAnimationFrame(function () {
+        stav.ram = 0;
+        // Host mezitím mohl přejít na seznam nebo prázdný stav.
+        if (ziveKresby.get(host) === stav && host.isConnected &&
+            host.querySelector('svg.kresba') === stav.svg) obnovKresbu(host);
+      });
+    });
+  }) : null;
+
+  function obnovKresbu(host) {
+    var stav = ziveKresby.get(host);
+    if (!stav || host.querySelector('svg.kresba') !== stav.svg) return false;
+    var zaostren = stav.svg && document.activeElement === stav.svg;
+    if (mirim && host.contains(mirim.host)) schovej();
+    stav.svg = stav.fn.apply(null, stav.args);
+    if (stav.svg && stav.svg.matches && stav.svg.matches('svg.kresba')) {
+      stav.svg.classList.add('bez-prichodu');
+      if (zaostren) stav.svg.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function sledujKresbu(fn) {
+    return function (host) {
+      if (!host) return fn.apply(null, arguments);
+      var pred = ziveKresby.get(host);
+      if (pred && pred.ram) cancelAnimationFrame(pred.ram);
+      var args = [].slice.call(arguments);
+      var svg = fn.apply(null, args);
+      ziveKresby.set(host, { fn: fn, args: args, svg: svg, sirka: 0, ram: 0 });
+      if (rozmerovac) rozmerovac.observe(host);
+      return svg;
+    };
+  }
 
   // ============================================================
   // OSAZENÍ CIZÍHO PÁSU
@@ -4130,6 +4209,8 @@ window.Etalon = window.Etalon || {};
     // kdy ji musí zavřít někdo jiný: obrazovka, která odchází, plachta,
     // která se otevřela nad grafem.
     schovej: schovej,
+    sledujKresbu: sledujKresbu,
+    obnovKresbu: obnovKresbu,
     // Volá 05-graf.js z osad() při každém překreslení cizího pásu.
     osaz: osaz,
     // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek
@@ -4167,15 +4248,15 @@ window.Etalon = window.Etalon || {};
     stavCisel: stavCisel,
     neseCislo: neseCislo,
     // Kresba devíti typů, které appka neměla.
-    cara: cara,
-    plocha: plocha,
-    jiskra: jiskra,
-    prstenec: prstenec,
-    hustota: hustota,
-    skladane: skladane,
-    kobliha: kobliha,
-    merak: merak,
-    histogram: histogram,
+    cara: sledujKresbu(cara),
+    plocha: sledujKresbu(plocha),
+    jiskra: sledujKresbu(jiskra),
+    prstenec: sledujKresbu(prstenec),
+    hustota: sledujKresbu(hustota),
+    skladane: sledujKresbu(skladane),
+    kobliha: sledujKresbu(kobliha),
+    merak: sledujKresbu(merak),
+    histogram: sledujKresbu(histogram),
     legenda: legenda,
     prazdno: prazdno
   };

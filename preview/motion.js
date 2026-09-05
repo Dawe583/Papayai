@@ -97,6 +97,25 @@ window.Etalon = window.Etalon || {};
   // vrstva nulu, takže zpoždění prostě nevznikne a nic nečeká
   var stagger = proxy('stagger', function () { return 0; });
 
+  // Motion dokončí Promise před posledním zápisem renderovací fronty.
+  // Úklid v samotném .then proto znovu přepsal na opacity:1/transform.
+  // postRender běží až za tímto zápisem; token chrání novější animaci.
+  var uklidy = new WeakMap();
+  function uklidPo(el, behy) {
+    var token = {};
+    uklidy.set(el, token);
+    Promise.all(behy.filter(Boolean).map(function (b) { return b.finished || b; })).then(function () {
+      var uklid = function () {
+        if (uklidy.get(el) !== token) return;
+        el.style.opacity = '';
+        el.style.transform = '';
+        uklidy.delete(el);
+      };
+      if (M && M.frame && M.frame.postRender) M.frame.postRender(uklid);
+      else requestAnimationFrame(uklid);
+    })['catch'](function () {});
+  }
+
   // ============================================================
   // VSTUP DO VIEWPORTU
   //
@@ -144,19 +163,11 @@ window.Etalon = window.Etalon || {};
       },
       {
         duration: VSTUP_MS / 1000,   // Motion řídí v sekundách
-        easing: 'ease-out',
+        ease: 'easeOut',
         delay: (zpozdeni || 0) / 1000
       }
     );
-    if (vysledek && vysledek.finished) {
-      vysledek.finished.then(function () {
-        // Po dojetí se inline styly sundají, aby prvek nezávisel
-        // na vrstvě: modul ho může překreslit a nemá dědit
-        // polohu z animace.
-        el.style.opacity = '';
-        el.style.transform = '';
-      })['catch'](function () {});
-    }
+    if (vysledek) uklidPo(el, [vysledek]);
     return vysledek;
   }
 
@@ -212,7 +223,7 @@ window.Etalon = window.Etalon || {};
     return A(
       el,
       { transform: ['scale(1)', 'scale(' + ZVYRAZNIT_SCALE + ')', 'scale(1)'] },
-      { duration: ZVYRAZNIT_MS / 1000, easing: 'ease-out' }
+      { duration: ZVYRAZNIT_MS / 1000, ease: 'easeOut' }
     );
   }
 
@@ -320,7 +331,7 @@ window.Etalon = window.Etalon || {};
     }
     var vysledek = A(0, cil, {
       duration: CISLA_MS / 1000,
-      easing: 'ease-out',
+      ease: 'easeOut',
       onUpdate: function (v) {
         hodnota = v;
         uzel.nodeValue = prepis(uzel.nodeValue);
@@ -444,13 +455,8 @@ window.Etalon = window.Etalon || {};
       var beh = A(d, {
         opacity: [0, 1],
         transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)']
-      }, { duration: RADA_MS / 1000, easing: 'ease-out', delay: zpozdeni });
-      if (beh && beh.finished) {
-        beh.finished.then(function () {
-          d.style.opacity = '';
-          d.style.transform = '';
-        })['catch'](function () {});
-      }
+      }, { duration: RADA_MS / 1000, ease: 'easeOut', delay: zpozdeni });
+      if (beh) uklidPo(d, [beh]);
       posledni = beh;
     });
     return posledni;
@@ -510,17 +516,12 @@ window.Etalon = window.Etalon || {};
     // Krytí jede tweenem a ne pružinou: pružina překmitne a krytí
     // nad jedničkou nic neznamená, jen by na konci bliklo.
     var kryti = A(el, { opacity: [0, 1] },
-      { duration: rodina.ms / 1000, easing: 'ease-out' });
+      { duration: rodina.ms / 1000, ease: 'easeOut' });
     var posun = A(el,
       { transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)'] },
       { type: 'spring', stiffness: rodina.stiffness,
         damping: rodina.damping, mass: rodina.mass });
-    if (posun && posun.finished) {
-      posun.finished.then(function () {
-        el.style.opacity = '';
-        el.style.transform = '';
-      })['catch'](function () {});
-    }
+    if (posun || kryti) uklidPo(el, [posun, kryti]);
     return posun || kryti;
   }
 

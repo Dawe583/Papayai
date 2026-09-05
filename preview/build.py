@@ -1828,7 +1828,7 @@ def zkontroluj_zapsane(cesty) -> list:
 # přebít knihovnu i tabulku. Chybějící soubor slozeny_styl() přeskočí,
 # takže sestavení jede i v kole, kdy kokonut.css ještě nikdo nenapsal
 # (2. září dopoledne: soubor neexistuje, sestavení 0 chyb).
-VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css")
+VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css", "surface.css")
 
 
 def slozeny_styl() -> str:

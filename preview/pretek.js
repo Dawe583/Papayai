@@ -163,7 +163,9 @@ const VSECHNY_KOMBINACE = [
   ['app skin-noc', 'sklo Noc', 'sklo']
 ];
 const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
-  ? VSECHNY_KOMBINACE.slice(0, 1) : VSECHNY_KOMBINACE;
+  ? VSECHNY_KOMBINACE.slice(0, 1)
+  : process.env.PRETEK_KUZE === 'surface'
+    ? VSECHNY_KOMBINACE.slice(0, 2) : VSECHNY_KOMBINACE;
 
 /* Třicet pohledů, tentýž seznam jako sonda3, aby se čísla dala
    porovnat se základem. Pohled, kterému jdi() bez id vyhodí chybu,

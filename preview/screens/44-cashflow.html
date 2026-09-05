@@ -44,7 +44,9 @@
      842 pri liste od 784). Zmereno na skle, telefon 402 na 874. */
   .s-cashflow .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-cashflow .celo { min-width: 0; }
-  @media (min-width: 900px) {
+  /* Stejná hranice jako Pipeline: po navigaci zbývá při okně 1240
+     plocha 912 bodů; tři dráhy s mezerami potřebují nejméně 858. */
+  @media (min-width: 1240px) {
     /* STROP 564 SE NA DESCE SUNDÁVÁ, jinak se sloupce překryjí.
        app.css dává každému dítěti jeviště max-width: var(--sirka-bloku,
        var(--celo)), tedy 564 bodů, a --sirka-bloku vypíná jen mřížka

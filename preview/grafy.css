@@ -1544,7 +1544,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   transition-timing-function: var(--pruzina-dil);
 }
 .kresba .cil.bod.mirim { transform-box: view-box; transform-origin: 50% 50%; }
-.kresba .cil.bod.mirim .jadro { r: 7; }
+/* Velikost bodu nese data; při výběru se zvýrazní pouze obal. */
 
 /* SOUHRA S LEGENDOU oběma směry (bklit chart-legend-hover.tsx).
    Kus, na kterém stojí prst, zůstává plný, ostatní klesnou na 0,4;
@@ -3348,3 +3348,107 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
    proklad rozvržení nese, takže na ně tohle pravidlo nesahá.
    ============================================================ */
 .kresba text { line-height: 16px; }
+
+/* Surface: jeden mělký vryp pro kresbu, tuš a měřitelná hierarchie.
+   Inspirace: bklit grid, axis a series-point-marker (main, 5. 9. 2026).
+   Rodiny používají stejné tokeny, včetně HTML sloupců a legendy. */
+body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
+  --uspech: var(--ink-2);
+  --varovani: var(--ink-3);
+  --pozor: var(--ink);
+  --graf-rada-1: var(--ink);
+  --graf-rada-2: var(--ink-2);
+  --graf-rada-3: var(--ink-3);
+  --graf-rada-4: color-mix(in srgb, var(--ink) 46%, var(--sk-studna-barva));
+  --graf-rada-akcent: var(--akcent);
+  --graf-draha: color-mix(in srgb, var(--ink) 18%, var(--sk-studna-barva));
+  --graf-vodic: var(--rule-d);
+  --graf-lem: var(--sk-studna-barva);
+  --mrizka-0: var(--plocha-3);
+  --mrizka-1: var(--graf-rada-4);
+  --mrizka-2: color-mix(in srgb, var(--ink) 64%, var(--sk-studna-barva));
+  --mrizka-3: color-mix(in srgb, var(--ink) 82%, var(--sk-studna-barva));
+  --mrizka-4: var(--ink);
+}
+body.plochy .graf-host:not(.kresba-roluje) {
+  min-width: 0;
+  background: none;
+  box-shadow: none !important;
+}
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  background: var(--sk-studna-barva);
+  border-radius: var(--r-vnitrni);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
+body.plochy .kresba .sk-spad-a { stop-opacity: 0.22; }
+body.plochy .kresba text {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  fill: var(--ink);
+}
+body.plochy .kresba :is(text.popisek, text.osa-y, text.osa-x, text.dilek, text.stred-popis) {
+  font-size: var(--t6, 12px);
+  font-weight: 400;
+  fill: var(--ink-3);
+  stroke: none;
+}
+body.plochy .kresba text.graf-cislo:not(.osa-y):not(.osa-x) { font-weight: 600; }
+body.plochy .graf-host > .kresba :is(.vodic, .cas-vodic, .osa, .uroven) {
+  stroke: var(--graf-vodic);
+  stroke-width: 1;
+}
+body.plochy .graf-host > .kresba .zaklad { stroke: var(--graf-draha); }
+body.plochy .kresba .cara { stroke-width: 2; }
+body.plochy .kresba .r1.cara:not(.carkovana) {
+  stroke: var(--graf-rada-2);
+  stroke-dasharray: 5 3;
+  stroke-dashoffset: 0;
+  animation: graf-nabeh 0.24s var(--ease-out) both;
+}
+body.plochy .kresba.rozptyl .cil.bod.mirim .obal {
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 1;
+}
+body.plochy .kresba.rozptyl .cil.bod[data-id] { cursor: pointer; }
+body.plochy .kresba.rozptyl .cil.bod.pozor .obal { stroke-dasharray: 2 2; }
+body.plochy .kresba.rozptyl .cil.bod.varovani .obal { stroke-dasharray: 4 2; }
+body.plochy .graf-legenda { gap: 8px 16px; }
+body.plochy .graf-legenda .kus { min-width: 0; max-width: 100%; min-height: 28px; }
+body.plochy .graf-legenda i { white-space: normal; overflow-wrap: anywhere; color: var(--ink-3); }
+.graf-osa-popis { margin: 8px 0 0; font-size: var(--t6, 12px); line-height: 16px; color: var(--ink-3); }
+.graf-bublina {
+  max-width: min(300px, calc(100vw - 16px));
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+body.plochy .graf-bublina {
+  background: var(--sk-plocha);
+  border: 1px solid var(--graf-draha);
+  box-shadow: var(--sk-2) !important;
+}
+.graf-bublina .hodnoty > span { min-width: 0; }
+.graf-bublina .hodnoty em { min-width: 0; }
+.graf-bublina .hodnoty b { color: var(--ink); }
+.graf-hlas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body.plochy :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-legenda .kus):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+/* Resize mění geometrii, ne začátek časové řady. */
+.kresba.bez-prichodu, .kresba.bez-prichodu * { animation: none !important; }
+.kresba.bez-prichodu .cara { stroke-dashoffset: 0; }
+/* Základní pohyb přístroje drží dřívější explicitní zadání (docs/20).
+   Snížený pohyb nadstavbových dekorací dál řeší vrstva motion.js. */

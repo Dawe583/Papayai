@@ -228,7 +228,7 @@ def main():
           "appka otevírá odkazy ven na %d místech, obal má kam je poslat" % oken)
 
     # Soubory, o které si appka řekne adresou. Podat je umí jedině Zdroj
-    # z balíčku, a v balíčku je jen to, co tam dá pripravit.sh. Šest
+    # z balíčku, a v balíčku je jen to, co tam dá pripravit.sh. Sedm
     # známých adres se tam vědomě nedostane a u každé je napsané proč;
     # nová adresa je nález, protože by se na obrazovce projevila jako
     # tiché prázdno.
@@ -236,6 +236,7 @@ def main():
         "/sw.js": "service worker se na vlastním schématu neregistruje",
         "/nalezy.json": "mimo http se o něj appka nehlásí, Radar má osivo v sestavení",
         "/tym.json": "mimo http se o něj appka nehlásí, Team zůstává prázdný",
+        "/seo.json": "nactiSeo() mimo http končí před fetch, SEO přizná chybějící běh",
         "/manifest.webmanifest": "manifest čte prohlížeč, obal ne",
         "/icons/icon-180.png": "ikonu appky nese Assets.xcassets",
         "/icons/icon-192.png": "ikonu appky nese Assets.xcassets",

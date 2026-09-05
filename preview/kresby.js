@@ -334,9 +334,9 @@
       return isFinite(v) && v > 0 ? v : 0;
     }
     var sirka = (o.sirka > 0 ? o.sirka : 0) || cti('data-sirka') || sirkaZ || token('--graf-sirka', 240);
-    if (roztazitelna && !merenaShodou(host)) {
+    if (roztazitelna && !merenaShodou(host) && !(o.sirka > 0) && !cti('data-sirka')) {
       var drah = sirkaDrahy(host);
-      if (drah > sirka) sirka = drah;
+      if (drah > 0) sirka = drah;
     }
     return {
       sirka: sirka,
@@ -1985,7 +1985,10 @@
     data = data || {}; volby = volby || {};
     var body = Array.isArray(data.body) ? data.body : (Array.isArray(data) ? data : []);
     pripravHosta(host, 'rozptyl');
-    body = body.filter(function (b) { return b && isFinite(b.x) && isFinite(b.y); });
+    body = body.filter(function (b) {
+      return b && typeof b.x === 'number' && isFinite(b.x) &&
+        typeof b.y === 'number' && isFinite(b.y);
+    });
     if (!body.length) { prazdno(host, volby.prazdno); return null; }
 
     var g = G();
@@ -2001,16 +2004,19 @@
        s nejvyšší hodnotou i jeho dotykové pole (poloměr 12) leží
        celé uvnitř svg (střed na 13). Data na Klientech mají 63 bodů
        místo 76, svg zůstává 96. */
-    var okapNahore = (volby.osaY === false) ? 0 : 13;
+    var okapNahore = 13;
     function yPodilu(podil) {
       return okapNahore + (vyskaDat - okapNahore) * (1 - podil / 100);
     }
     var minX = Math.min.apply(null, body.map(function (b) { return b.x; }));
     var maxX = Math.max.apply(null, body.map(function (b) { return b.x; }));
-    if (maxX - minX < 1e-9) { maxX = minX + 1; }
+    if (maxX - minX < 1e-9) { minX -= 0.5; maxX += 0.5; }
+    var minY = Math.min.apply(null, body.map(function (b) { return b.y; }));
+    var maxY = Math.max.apply(null, body.map(function (b) { return b.y; }));
     var stropY = (volby.strop > 0) ? volby.strop
-      : (g ? g.stupnice(body.map(function (b) { return b.y; })).strop : Math.max.apply(null, body.map(function (b) { return b.y; })));
+      : (g ? g.stupnice(body.map(function (b) { return b.y; }), maxY).strop : maxY);
     if (!(stropY > 0)) stropY = 1;
+    var dnoY = minY < 0 ? (g ? g.stupnice([minY], 0, { bilance: true }).dno : minY) : 0;
     /* OKAP OSY PODLE NEJŠIRŠÍHO POPISKU, 5. září, dráha D1: "100k" má
        28 bodů, na 24 se nevešlo a vtěsnání ho dorazilo do levého
        horního rohu studny (roh 7,5 bodu za obloukem r 18, sonda
@@ -2019,7 +2025,7 @@
        plus 4 k dílku, nejméně 28. */
     if (volby.osaY !== false && g && K() && K().sirkaPopiskuOsy) {
       var nejsirsiOsa = K().sirkaPopiskuOsy(host, 'kresba rozptyl',
-        g.osa(stropY).map(function (d) { return g.cisloKratce(d.hodnota); }));
+        g.osa(stropY, 0, dnoY).map(function (d) { return g.cisloKratce(d.hodnota); }));
       okrajY = Math.max(okrajY, Math.ceil(nejsirsiOsa) + 12);
     }
     /* PRAVÝ KRAJ USTOUPÍ O POLOMĚR DOTYKOVÉHO POLE, 2. září, opravář
@@ -2031,7 +2037,7 @@
        tím o hodnotě nelže (stupnice x se jen zkrátí, body zůstávají
        ve stejném pořadí i poměru) a na dráze 370 to je 3,2 procenta
        šířky. */
-    var levy = okrajY, pravy = r.sirka - 12;
+    var levy = Math.max(12, okrajY), pravy = r.sirka - 12;
 
     var s = svgZaklad('rozptyl', r.sirka, r.vyska, volby.popis);
 
@@ -2040,12 +2046,14 @@
     // příspěvků a stojí u pravidla v grafy.css i s naměřeným kontrastem.
     var mrez = tvor('g', 'mrez');
     if (g) {
-      g.osa(stropY).forEach(function (d, i) {
+      var dilkyY = g.osa(stropY, 0, dnoY);
+      var krokY = Math.max(1, Math.ceil((dilkyY.length - 1) / Math.max(1, Math.floor((vyskaDat - okapNahore) / 24))));
+      dilkyY.forEach(function (d, i) {
         var y = yPodilu(d.podil);
         var l = tvor('line', i === 0 ? 'zaklad' : 'vodic');
         atr(l, { x1: des(levy), y1: des(y), x2: des(pravy), y2: des(y) });
         mrez.appendChild(l);
-        if (volby.osaY !== false && (i === 0 || i === 2 || i === 4)) {
+        if (volby.osaY !== false && (i % krokY === 0 || i === dilkyY.length - 1)) {
           var t = cislovka(tvor('text', 'osa-y'), 'osa');
           // Účaří nejméně 12, ne 7: přetah dvanáctibodového písma je 12
           // (rámeček 16, sonda D1); na sedmi sahal em-box brány 1,2 bodu
@@ -2061,7 +2069,7 @@
     var cileG = tvor('g', 'cile');
     body.forEach(function (b, i) {
       var x = levy + (b.x - minX) / (maxX - minX) * (pravy - levy);
-      var y = yPodilu(Math.max(0, Math.min(1, b.y / stropY)) * 100);
+      var y = yPodilu(Math.max(0, Math.min(1, (b.y - dnoY) / (stropY - dnoY))) * 100);
       var polomer = (b.r > 0) ? Math.max(3, Math.min(8, b.r)) : 5;
       var cil = tvor('g', 'cil bod' + (b.stav ? ' ' + b.stav : ''));
       /* DOTYKOVÉ POLE 24 BODŮ, 2. září, opravář dráhy kresby.
@@ -2111,6 +2119,18 @@
     });
     s.appendChild(cileG);
 
+    // Obě osy musí mít měřítko. Konce a střed se proředí podle
+    // skutečné šířky textu; tooltip dál nese přesné hodnoty bodů.
+    if (volby.osaX !== false && r.zaklad >= 16) {
+      [minX, (minX + maxX) / 2, maxX].forEach(function (v, i) {
+        var t = cislovka(tvor('text', 'osa-x'), 'osa');
+        atr(t, { x: des(levy + i / 2 * (pravy - levy)), y: r.vyska - 4,
+          'text-anchor': i === 0 ? 'start' : (i === 2 ? 'end' : 'middle') });
+        t.textContent = g ? g.cisloKratce(v) : cislo(v);
+        s.appendChild(t);
+      });
+    }
+
     // Klepnutí otevře nález. Událost, ne přímé volání: kresba nesmí
     // vědět, co je nález, a obrazovka nesmí vědět, jak se kreslí bod.
     s.addEventListener('click', function (e) {
@@ -2148,7 +2168,7 @@
       neseCislo(cilVrcholu);
       s.appendChild(tv);
     }
-    dokonci(s, null);
+    dokonci(s, 'text.osa-x', 12);
 
     if (volby.osaX) {
       var pop = document.createElement('p');
@@ -2406,6 +2426,7 @@
       var fn = API[jmeno];
       if (typeof fn !== 'function') continue;
       var syrova = host.getAttribute('data-data');
+      if (!syrova && K() && K().obnovKresbu && K().obnovKresbu(host)) continue;
       /* DRUHA POJISTKA K TEZE VADE. Hostitel bez data-data je bud
          hostitel modulu (data drzi modul v pameti), nebo kresba, ktera
          data necekala. Prvni pripad se nesmi prekreslit do prazdna,
@@ -2472,6 +2493,10 @@
     // nemusí sahat ještě pro K jenom kvůli jedné větě.
     prazdno: prazdno
   };
+
+  Object.keys(ZABALENI).forEach(function (jmeno) {
+    if (K() && K().sledujKresbu) API[jmeno] = K().sledujKresbu(API[jmeno]);
+  });
 
   window.Etalon.kresby = API;
 })();

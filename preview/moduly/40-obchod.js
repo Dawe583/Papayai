@@ -1457,6 +1457,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce === 'novy') { novaKarta(); return; }
+        if (akce === 'crmPipeline') { A().jdi('pipeline'); return; }
         if (akce === 'pausal') {
           // Řádek péče leží uvnitř karty, která se rozbaluje. Bez zastavení
           // by jedno ťuknutí otevřelo dialog a pod ním rozbalilo kartu.
@@ -1791,10 +1792,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        if (DN() && DN().obsluz(e)) return;
         var odkaz = e.target.closest('[data-p="mail"]');
         if (odkaz && !odkaz.getAttribute('href')) { e.preventDefault(); dopisKontakt(); return; }
         var b = e.target.closest('[data-akce]');
         if (!b) return;
+        if (b.dataset.akce === 'crmPipeline') { A().jdi('pipeline'); return; }
         if (b.dataset.akce === 'slib') {
           var k = klientVDetailu();
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
@@ -1911,6 +1914,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pavucinaProfilu(el, k);
       slozeni(p(el, 'clNote'), profilKlienta(k));
       kresliKontakt(el, k);
+      var denikHost = p(el, 'crmDenik');
+      if (DN() && denikHost && !denikHost.contains(document.activeElement)) slozeni(denikHost, DN().telo(k));
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
     }
@@ -3212,12 +3217,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Jen cteni z D.db a zapisy pres D.zmen().
   // ============================================================
 
-  /** Kanban: zakazky po fazich, u kazde vaha a vazena castka. Faze
-      predani a dal jsou hotove, do pipeline nepatri a zustanou prazdne. */
+  /** Stejné hranice jako D.pipeline(): fáze 0 až 5 včetně předání,
+      od zaplacení dál už zbývající práce do pipeline nepatří. */
   function crmKanban() {
     var v = D.konverze();
     return D.FAZE.map(function (jm, faze) {
-      var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze; })
+      var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze && faze < 6; })
         .map(function (z) {
           var zbyva = Math.max(0, (Number(z.cena) || 0) - D.vystaveno(z.id));
           var vaha = (v[faze] && v[faze].vaha) || 0;
@@ -3226,6 +3231,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         });
       var soucet = radky.reduce(function (a, r) { return a + r.vazene; }, 0);
       return { faze: faze, jmeno: jm, vaha: (v[faze] && v[faze].vaha) || 0,
+               vlastni: !!(v[faze] && v[faze].vlastni), vzorek: (v[faze] && v[faze].vzorek) || 0,
                radky: radky, vazene: soucet };
     });
   }
@@ -3242,7 +3248,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Nabidka ze sablony. Klient a cena jsou povinne, zbytek se dopise. */
   function crmNabidkaZeSablony(klientId, sablonaId, cena) {
     var s = CRM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
-    if (!s || !klientId) return null;
+    if (!s || !D.klient(klientId)) return null;
     var castka = Math.round(Number(cena));
     if (!isFinite(castka) || castka <= 0) return null;
     return D.zmen(function (d) {
@@ -3264,33 +3270,70 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       na kos. */
   function crmFollowup() { return D.followup(); }
 
-  /** Datum dalsiho kontaktu u nabidky. Prazdno znamena bez fronty. */
+  // Odoo 19 CRM: vážený výnos a fronta aktivit podle termínu.
+  // Přepis chování, žádný převzatý kód; zdroje a hranice v docs/44-crm-odoo.md.
+  // Ruční datum má přednost před věkem nabídky. Koše stáří D.followup()
+  // zůstávají samostatným měřením ticha, aby se nerozešly s Home.
+  function crmDen(datum) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) return false;
+    var d = D.zDne(datum);
+    return isFinite(d.getTime()) && D.den(d) === datum;
+  }
+
+  function crmDalsiKontakty() {
+    var dnes = D.den(D.dnes());
+    return D.db.nabidky.filter(function (n) {
+      return n && n.stav === 'odeslaná' && !n.odpoved;
+    }).map(function (n) {
+      var rucni = crmDen(n.followup);
+      var automaticky = crmDen(n.odeslano) ? D.zDne(n.odeslano) : null;
+      if (automaticky) automaticky.setDate(automaticky.getDate() + 7);
+      var kdy = rucni ? n.followup : (crmDen(n.odeslano)
+        ? D.den(automaticky) : '');
+      var stav = !kdy ? 'Unscheduled' : kdy < dnes ? 'Overdue' : kdy === dnes ? 'Today' : 'Upcoming';
+      return { nabidka: n, kdy: kdy, rucni: rucni, stav: stav };
+    }).sort(function (a, b) {
+      var poradi = { Overdue: 0, Today: 1, Unscheduled: 2, Upcoming: 3 };
+      return poradi[a.stav] - poradi[b.stav] || a.kdy.localeCompare(b.kdy) ||
+        String(a.nabidka.id).localeCompare(String(b.nabidka.id));
+    });
+  }
+
+  /** Prázdné datum vrací automatickou připomínku po sedmi dnech. */
   function crmNastavFollowup(id, datum) {
-    D.zmen(function (d) {
+    var n = nabidka(id);
+    if (!n || n.stav !== 'odeslaná' || n.odpoved || (datum !== '' && !crmDen(datum))) return null;
+    return D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n && n.id === id) {
-          n.followup = (/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) ? datum : '';
+          n.followup = datum;
         }
       });
+      return id;
     });
   }
 
   /** Duvod vyhry a prohry. Zapisuje se pri posunu stavu, ne zpetne:
       duvod po tydnu je vymysl, ne pamet. */
   function crmUkonciNabidku(id, vyhrana, duvod) {
-    D.zmen(function (d) {
+    var n = nabidka(id);
+    var text = String(duvod || '').trim().slice(0, 200);
+    if (!n || n.stav !== 'odeslaná' || n.odpoved || typeof vyhrana !== 'boolean' || (!vyhrana && !text)) return null;
+    return D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n.id !== id) return;
         n.stav = vyhrana ? 'přijatá' : 'odmítnutá';
         n.odpoved = D.den(D.dnes());
-        n.duvod = String(duvod || '').slice(0, 200);
+        n.duvod = text;
+        n.followup = '';
       });
+      return id;
     });
   }
 
   /** Prehled vyher a proher: pocet, objem a nejcastejsi duvody. */
   function crmWinLoss() {
-    var vyhry = [], prohry = [], duvody = {};
+    var vyhry = [], prohry = [], duvody = Object.create(null);
     D.db.nabidky.forEach(function (n) {
       if (!n) return;
       if (n.stav === 'přijatá') vyhry.push(n);
@@ -3362,6 +3405,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     sablony: function () { return CRM_SABLONY.slice(); },
     nabidkaZeSablony: crmNabidkaZeSablony,
     followup: crmFollowup,
+    dalsiKontakty: crmDalsiKontakty,
     nastavFollowup: crmNastavFollowup,
     ukonciNabidku: crmUkonciNabidku,
     winLoss: crmWinLoss,
@@ -3456,25 +3500,138 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Renderery pro obrazovky 45-pipeline a 46-klient. Sloty nesou
   // predpony crm a kp, takze se s nicim v sestaveni nepotkaji.
+  function crmStav(el) {
+    var s = window.Etalon.sklad;
+    var stav = s && s.stav ? s.stav() : null;
+    var text = !stav || !stav.vazany ? 'Connect your account in Settings to load and save CRM data.'
+      : s.potiz() ? 'CRM could not sync. Check the connection in Settings; keep this tab open.'
+      : stav.fronta ? 'Changes waiting to sync. Keep this tab open.'
+      : stav.bezi ? 'Syncing CRM data.' : '';
+    var host = pis(el, 'crmStav', text);
+    if (host) host.hidden = !text;
+  }
+
+  function crmChyba(el, text) {
+    var host = pis(el, 'crmChyba', text);
+    if (host) host.hidden = !text;
+  }
+
+  function crmPole(nazev, popis, vstup) {
+    return '<label class="crm-pole"><span>' + popis + '</span>' + vstup.replace('<input ', '<input name="' + nazev + '" ')
+      .replace('<select ', '<select name="' + nazev + '" ') + '</label>';
+  }
+
+  function crmRadekKontaktu(r) {
+    var n = r.nabidka;
+    return '<details class="crm-pripad"><summary>' + esc(D.jmenoKlienta(n.klient) || 'Unassigned proposal') +
+      ' <span class="tab">' + cislo(n.cena) + ' Kč</span><span class="muted">' +
+      esc(r.stav + (r.kdy ? ', ' + r.kdy : '') + (r.rucni ? ', planned' : ', automatic reminder')) +
+      '</span></summary><div class="crm-obsah"><form data-crm-form="followup" data-id="' + esc(n.id) + '">' +
+      crmPole('datum', 'Next contact date', '<input class="q-pole-vstup" type="date" value="' + esc(n.followup || '') + '">') +
+      '<p class="muted">Clear the date to use the reminder seven days after sending.</p>' +
+      '<button class="q-btn obrys" type="submit">Plan follow up</button></form>' +
+      '<form class="mt2" data-crm-form="outcome" data-id="' + esc(n.id) + '">' +
+      crmPole('vysledek', 'Reply', '<select class="q-pole-vstup"><option value="won">Accepted</option><option value="lost">Rejected</option></select>') +
+      crmPole('duvod', 'Reason (required for rejection)', '<input class="q-pole-vstup" maxlength="200">') +
+      '<button class="q-btn obrys" type="submit">Record reply</button></form>' +
+      '<button class="q-btn obrys mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
+      '</div></details>';
+  }
+
+  function crmKresliPrilezitosti(el, sloupce) {
+    var aktivni = sloupce.filter(function (s) { return s.faze < 6; });
+    var kod = aktivni.filter(function (s) { return s.radky.length; }).map(function (s) {
+      var puvod = s.faze >= 3 ? 'committed work' : s.vlastni ? 'from ' + s.vzorek + ' replies' : 'default estimate';
+      return '<details class="crm-pripad" open><summary>' + esc(velke(s.jmeno)) +
+        ' <span class="tab">' + s.radky.length + ' · ' + Math.round(s.vaha * 100) + '% · ' + cislo(s.vazene) +
+        ' Kč</span><span class="muted">' + esc(puvod) + '</span></summary><div class="crm-obsah">' +
+        s.radky.map(function (r) {
+          var z = r.zakazka;
+          return '<div class="crm-zakazka"><button type="button" class="q-btn obrys" data-crm-open="zakazka" data-id="' + esc(z.id) + '">' +
+            esc(z.nazev || z.cislo || 'Job') + '</button><p>' + esc(D.jmenoKlienta(z.klient) || 'No client') + '</p>' +
+            '<p class="tab">' + cislo(r.zbyva) + ' Kč unbilled · ' + cislo(r.vazene) + ' Kč weighted</p>' +
+            crmPole('faze', 'Stage', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
+              D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') +
+            '</div>';
+        }).join('') + '</div></details>';
+    }).join('');
+    slozeni(p(el, 'crmKanban'), kod || '<div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
+    pis(el, 'crmVazene', cislo(aktivni.reduce(function (a, s) { return a + s.vazene; }, 0)) + ' Kč');
+    pis(el, 'crmCelkem', cislo(aktivni.reduce(function (a, s) {
+      return a + s.radky.reduce(function (b, r) { return b + r.zbyva; }, 0);
+    }, 0)) + ' Kč');
+    var kontakty = crmDalsiKontakty();
+    // Rozpracovaný formulář přežije i překreslení vyvolané synchronizací.
+    var host = p(el, 'crmKontakty');
+    if (!host || !host.contains(document.activeElement)) {
+      slozeni(host, kontakty.map(crmRadekKontaktu).join('') ||
+        '<div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
+    }
+    var klienti = p(el, 'crmKlienti');
+    if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
+      '<option value="">Choose a client</option>' + D.db.klienti.filter(function (k) { return k && k.stav !== 'ztraceny'; }).map(function (k) {
+        return '<option value="' + esc(k.id) + '">' + esc(k.jmeno) + '</option>';
+      }).join(''));
+  }
+
   O.kanban = {
-    sestav: function () {},
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-crm-open]');
+        if (b && A()) A().jdi(b.dataset.crmOpen, b.dataset.id || undefined);
+      });
+      el.addEventListener('change', function (e) {
+        var select = e.target.closest('[data-crm-stage]');
+        if (!select) return;
+        var z = D.zakazka(select.dataset.crmStage), cil = Number(select.value);
+        try {
+          if (!z || !Number.isInteger(cil) || cil < 0 || cil > 5) throw new Error('stage');
+          if (cil !== z.faze && !D.posunFazi(z.id, cil - z.faze)) throw new Error('stage');
+          crmChyba(el, '');
+          crmStav(el);
+        } catch (err) {
+          if (z) select.value = String(z.faze);
+          crmChyba(el, 'The stage could not be changed. Check the job and try again.');
+        }
+      });
+      el.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-crm-form]');
+        if (!form) return;
+        e.preventDefault();
+        var result, pole = form.elements;
+        try {
+          if (form.dataset.crmForm === 'followup') {
+            result = crmNastavFollowup(form.dataset.id, pole.datum.value);
+          } else if (form.dataset.crmForm === 'outcome') {
+            if (pole.vysledek.value === 'lost' && !pole.duvod.value.trim()) {
+              crmChyba(el, 'Write the reason before recording a rejection.');
+              pole.duvod.focus();
+              return;
+            }
+            result = crmUkonciNabidku(form.dataset.id, pole.vysledek.value === 'won', pole.duvod.value);
+          } else if (form.dataset.crmForm === 'draft') {
+            result = crmNabidkaZeSablony(pole.klient.value, pole.sablona.value, pole.cena.value);
+          }
+          if (!result) {
+            crmChyba(el, 'Check the fields. The record may have changed; reopen it and try again.');
+            return;
+          }
+          if (document.activeElement && form.contains(document.activeElement)) document.activeElement.blur();
+          if (form.dataset.crmForm === 'draft') form.reset();
+          crmChyba(el, '');
+          projev();
+          crmStav(el);
+          rekni(form.dataset.crmForm === 'draft' ? 'Draft created. Open Pending to review and send it.' : 'CRM updated.');
+        } catch (err) {
+          crmChyba(el, 'CRM could not apply the change. Check the connection in Settings and retry; keep this tab open.');
+        }
+      });
+    },
 
     kresli: function (el) {
       var sloupce = crmKanban();
-      var host = p(el, 'crmKanban');
-      if (host) {
-        var kod = sloupce.filter(function (s) { return s.faze < 6; })
-          .map(function (s) {
-            return '<div class="row"><span class="k">' + esc(s.jmeno) +
-              ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
-              '<span class="v tab">' + cislo(s.vazene) + '</span></div>';
-          }).join('');
-        if (host.dataset.slozeno !== kod) {
-          host.innerHTML = kod ||
-            '<div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns.</div>';
-          host.dataset.slozeno = kod;
-        }
-      }
+      crmKresliPrilezitosti(el, sloupce);
+      crmStav(el);
       var f = crmFollowup();
       pis(el, 'crmSedm', String(f.sedm.length));
       pis(el, 'crmCtrnact', String(f.ctrnact.length));

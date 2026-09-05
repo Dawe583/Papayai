@@ -347,7 +347,11 @@
       var nej = 0;
       slova.forEach(function (s2) {
         slot.textContent = s2;
-        nej = Math.max(nej, slot.getBoundingClientRect().width);
+        // Slot je display:block, takže jeho box už může mít šířku
+        // okna, ne textu. Range změří samotný nerozlomený nápis.
+        var rozsah = document.createRange();
+        rozsah.selectNodeContents(slot);
+        nej = Math.max(nej, rozsah.getBoundingClientRect().width);
       });
       slot.textContent = puvodni;
       if (nej) { okno.style.setProperty('--stridac-w', Math.ceil(nej) + 'px'); return; }
@@ -356,6 +360,10 @@
       }
     }
     zmerOkno(0);
+    // Webfont může dorazit až za prvním nenulovým měřením.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (el.isConnected) zmerOkno(0); });
+    }
 
     var i = 0;
     slot.textContent = slova[0];

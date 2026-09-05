@@ -484,7 +484,9 @@
            kterým nikdo nestojí, se nesází, a když by zbyl jediný, blok
            se schová celý. Statický výpis je návrhová pravda pro
            galerii, v appce ho přepíše modul. -->
-      <div class="mt3" data-p="clFiltry">
+      <!-- Na 402 se odstup filtrů přičítá k mezeře toku: s mt3 bylo
+           mezi hlavou a filtry 48 bodů v obou skinech. Osmička vrací 32. -->
+      <div class="mt1" data-p="clFiltry">
         <div class="q-filtry" data-p="clFiltryRada" data-putovni="vodorovne"
              data-putovni-prvek=".q-chip.klik" aria-label="Filter the card box">
           <button class="q-chip klik" type="button" data-akce="stav" data-stav="chladne"
@@ -524,6 +526,7 @@
 
       <div class="center mt3 roste1">
         <button class="q-btn plny akcent" data-akce="novy">New client</button>
+        <button class="q-btn obrys" type="button" data-akce="crmPipeline">Pipeline</button>
       </div>
 
       <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená

@@ -1025,7 +1025,7 @@ async function githubNadDaty(b, chyby, ukony) {
         ' (T05, S01, S07, O01), cesty bez hostu, drift ' + r.driftu + ', webů ' + r.webu + ' z 10, skóre 140 na 100';
     });
 
-    await zkusTymSam('karta kpSeo nad klientem s webem kreslí číselník 46 a osm řádků', async () => {
+    await zkusTymSam('karta kpSeo kreslí skóre, priority s opravami, pokrytí a historii', async () => {
       await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k2'));
       await p.waitForTimeout(500);
       // Otisk webu počítá crypto.subtle asynchronně a modul po něm
@@ -1035,10 +1035,55 @@ async function githubNadDaty(b, chyby, ukony) {
       const k2 = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
         const c = el && el.querySelector('.q-cifernik .hodnota');
-        return { cifernik: c ? c.textContent : null, radku: el ? el.querySelectorAll('.row').length : 0 };
+        const priority = Array.from(el.querySelectorAll(':scope > .row')).filter((r) =>
+          /^\d+\. /.test(r.textContent)).map((r) => r.textContent);
+        const kategorie = el.querySelector('[data-seo-detail="categories"]');
+        const historie = el.querySelector('[data-seo-detail="history"]');
+        const zbytek = el.querySelector('[data-seo-detail="remaining"]');
+        return { cifernik: c ? c.textContent : null, priority,
+          opravy: ['Set the canonical to the intended page URL.',
+            'Add a descriptive title, typically 50 to 60 characters.',
+            'Add appropriate alternative text for meaningful images.'].every((text, i) => priority[i] && priority[i].includes(text)),
+          kategorie: Array.from(kategorie.querySelectorAll(':scope > div.row > .k')).map((k) => k.firstChild.textContent),
+          historie: historie.textContent, zbytek: zbytek.textContent, zavreno: !zbytek.open,
+          pokryti: el.textContent.includes('Up to 30 findings and 50 pages'),
+          provider: el.querySelector('[data-seo-detail="capabilities"]').textContent };
       });
-      if (!karta || k2.cifernik !== '46' || k2.radku !== 8) throw new Error('číselník ' + k2.cifernik + ', řádků ' + k2.radku);
-      return 'číselník 46, řádků 8 (Run, poznámka, Change, tři nálezy, and 1 more, Drift)';
+      if (!karta || k2.cifernik !== '46') throw new Error('číselník ' + k2.cifernik);
+      // O01 a S07 mají tutéž závažnost i jednu cestu. Stabilní poslední
+      // klíč je kód: O01 před S07, nikoli pořadí v syrovém souboru.
+      if (k2.priority.length !== 3 || !['T05', 'S01', 'O01'].every((kod, i) => k2.priority[i].includes(kod)) || !k2.opravy)
+        throw new Error('priority nebo opravy: ' + JSON.stringify(k2.priority));
+      if (JSON.stringify(k2.kategorie) !== JSON.stringify(['technical', 'content', 'on-page', 'schema', 'speed', 'AI', 'images']) ||
+          !k2.pokryti || !k2.provider.includes('are not connected'))
+        throw new Error('pokrytí nebo poskytovatel: ' + JSON.stringify({ kategorie: k2.kategorie, pokryti: k2.pokryti, provider: k2.provider }));
+      if (!k2.historie.includes('51/100') || !k2.historie.includes('46/100') || !k2.historie.includes('matching paths only'))
+        throw new Error('historie neukazuje obě měření a meze');
+      if (!k2.zavreno || !k2.zbytek.includes('S07') || !k2.zbytek.includes('Review the title length; aim for 50 to 60 characters.') || !k2.zbytek.includes('Recorded value: 78'))
+        throw new Error('zbývající skupina bez opravy nebo zaznamenané délky');
+      const detail = p.locator('.view[data-view="klient-plus"] [data-p="kpSeo"] [data-seo-detail="remaining"]');
+      await detail.locator(':scope > summary').click();
+      if (!await detail.evaluate((el) => el.open)) throw new Error('rozbalení auditu nefunguje');
+      await p.evaluate(() => window.Etalon.app.prekresli());
+      if (!await detail.evaluate((el) => el.open)) throw new Error('překreslení zavřelo audit');
+      await detail.locator(':scope > summary').click();
+      if (await detail.evaluate((el) => el.open)) throw new Error('sbalení auditu nefunguje');
+      return '46, priority T05/S01/O01 podle závažnosti a cest, další S07 s hodnotou 78, anglické opravy, rozbalení, 7 kategorií, historie 51 na 46';
+    });
+
+    await zkusTymSam('SEO přehled Radaru otevře audit existujícího klienta', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('radar'));
+      const veSkupine = await p.evaluate(() => {
+        const seo = document.querySelector('.view[data-view="radar"] [data-p="bokSeo"]');
+        return seo && seo.parentElement.dataset.p === 'bokZvenku' && !seo.classList.contains('deska-bok');
+      });
+      if (!veSkupine) throw new Error('SEO rozdělilo mřížku Radaru do další samostatné desky');
+      const tlacitko = p.locator('.view[data-view="radar"] [data-p="rdSeo"] [data-akce="rdSeoKlient"][data-id="k2"]');
+      await tlacitko.waitFor({ state: 'visible', timeout: 5000 });
+      await tlacitko.click();
+      const kam = await p.evaluate(() => ({ pohled: window.Etalon.app.aktualni, id: window.Etalon.app.arg }));
+      if (kam.pohled !== 'klient-plus' || kam.id !== 'k2') throw new Error('navigace ' + JSON.stringify(kam));
+      return 'Radar -> Client plus k2';
     });
 
     await zkusTymSam('karta kpSeo: klient bez webu nese prázdný stav s polem a pole uloží jen rozpoznaný web', async () => {
@@ -3541,7 +3586,23 @@ async function prazdnaAppka(b, ukony) {
     // jinak se nepozná, že se plní podle stáří nabídky.
     el = await na('pipeline');
     const C = window.Etalon.crm;
-    if (!radku(el, 'crmKanban')) throw new Error('Pipeline má prázdný kanban');
+    const otevreneZakazky = D.db.zakazky.filter(z => z && z.faze >= 0 && z.faze < 6);
+    const karty = el.querySelectorAll('[data-p="crmKanban"] .crm-zakazka');
+    if (!otevreneZakazky.length || karty.length !== otevreneZakazky.length) {
+      throw new Error('Pipeline kreslí ' + karty.length + ' zakázek místo ' + otevreneZakazky.length);
+    }
+    const vahy = D.konverze();
+    const vazene = otevreneZakazky.reduce((s, z) => s + Math.round(Math.max(0, z.cena - D.vystaveno(z.id)) * vahy[z.faze].vaha), 0);
+    if (text(el, 'crmVazene') !== D.cislo(vazene) + ' Kč') throw new Error('Pipeline nesedí vážený součet');
+    otevreneZakazky.forEach(z => {
+      const volic = Array.from(el.querySelectorAll('[data-crm-stage]')).find(x => x.dataset.crmStage === z.id);
+      if (!volic || Number(volic.value) !== z.faze) throw new Error('Pipeline nemá správný volič fáze pro ' + z.id);
+    });
+    const cekajici = D.db.nabidky.filter(n => n && n.stav === 'odeslaná' && !n.odpoved);
+    if (el.querySelectorAll('[data-crm-form="followup"]').length !== cekajici.length ||
+        el.querySelectorAll('[data-crm-form="outcome"]').length !== cekajici.length) {
+      throw new Error('Pipeline nemá pro každou čekající nabídku plán a zápis odpovědi');
+    }
     const f = C.followup();
     const kose = [['crmSedm', f.sedm], ['crmCtrnact', f.ctrnact], ['crmTricet', f.tricet]];
     kose.forEach(([klic, kos]) => {

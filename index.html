@@ -7109,7 +7109,6 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   transition-timing-function: var(--pruzina-dil);
 }
 .kresba .cil.bod.mirim { transform-box: view-box; transform-origin: 50% 50%; }
-.kresba .cil.bod.mirim .jadro { r: 7; }
 .graf-legenda.nekdo .kus:not(.je) { opacity: 0.4; }
 .graf-legenda .kus {
   transition-property: opacity;
@@ -7935,6 +7934,103 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
 .graf-host:has(> svg.kresba[data-cisla="zadna"])::after { color: var(--ink); }
 .kresba text.hodnota { font-size: var(--t5); }
 .kresba text { line-height: 16px; }
+body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
+  --uspech: var(--ink-2);
+  --varovani: var(--ink-3);
+  --pozor: var(--ink);
+  --graf-rada-1: var(--ink);
+  --graf-rada-2: var(--ink-2);
+  --graf-rada-3: var(--ink-3);
+  --graf-rada-4: color-mix(in srgb, var(--ink) 46%, var(--sk-studna-barva));
+  --graf-rada-akcent: var(--akcent);
+  --graf-draha: color-mix(in srgb, var(--ink) 18%, var(--sk-studna-barva));
+  --graf-vodic: var(--rule-d);
+  --graf-lem: var(--sk-studna-barva);
+  --mrizka-0: var(--plocha-3);
+  --mrizka-1: var(--graf-rada-4);
+  --mrizka-2: color-mix(in srgb, var(--ink) 64%, var(--sk-studna-barva));
+  --mrizka-3: color-mix(in srgb, var(--ink) 82%, var(--sk-studna-barva));
+  --mrizka-4: var(--ink);
+}
+body.plochy .graf-host:not(.kresba-roluje) {
+  min-width: 0;
+  background: none;
+  box-shadow: none !important;
+}
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+  background: var(--sk-studna-barva);
+  border-radius: var(--r-vnitrni);
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
+body.plochy .kresba .sk-spad-a { stop-opacity: 0.22; }
+body.plochy .kresba text {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  fill: var(--ink);
+}
+body.plochy .kresba :is(text.popisek, text.osa-y, text.osa-x, text.dilek, text.stred-popis) {
+  font-size: var(--t6, 12px);
+  font-weight: 400;
+  fill: var(--ink-3);
+  stroke: none;
+}
+body.plochy .kresba text.graf-cislo:not(.osa-y):not(.osa-x) { font-weight: 600; }
+body.plochy .graf-host > .kresba :is(.vodic, .cas-vodic, .osa, .uroven) {
+  stroke: var(--graf-vodic);
+  stroke-width: 1;
+}
+body.plochy .graf-host > .kresba .zaklad { stroke: var(--graf-draha); }
+body.plochy .kresba .cara { stroke-width: 2; }
+body.plochy .kresba .r1.cara:not(.carkovana) {
+  stroke: var(--graf-rada-2);
+  stroke-dasharray: 5 3;
+  stroke-dashoffset: 0;
+  animation: graf-nabeh 0.24s var(--ease-out) both;
+}
+body.plochy .kresba.rozptyl .cil.bod.mirim .obal {
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 1;
+}
+body.plochy .kresba.rozptyl .cil.bod[data-id] { cursor: pointer; }
+body.plochy .kresba.rozptyl .cil.bod.pozor .obal { stroke-dasharray: 2 2; }
+body.plochy .kresba.rozptyl .cil.bod.varovani .obal { stroke-dasharray: 4 2; }
+body.plochy .graf-legenda { gap: 8px 16px; }
+body.plochy .graf-legenda .kus { min-width: 0; max-width: 100%; min-height: 28px; }
+body.plochy .graf-legenda i { white-space: normal; overflow-wrap: anywhere; color: var(--ink-3); }
+.graf-osa-popis { margin: 8px 0 0; font-size: var(--t6, 12px); line-height: 16px; color: var(--ink-3); }
+.graf-bublina {
+  max-width: min(300px, calc(100vw - 16px));
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+body.plochy .graf-bublina {
+  background: var(--sk-plocha);
+  border: 1px solid var(--graf-draha);
+  box-shadow: var(--sk-2) !important;
+}
+.graf-bublina .hodnoty > span { min-width: 0; }
+.graf-bublina .hodnoty em { min-width: 0; }
+.graf-bublina .hodnoty b { color: var(--ink); }
+.graf-hlas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body.plochy :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-legenda .kus):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.kresba.bez-prichodu, .kresba.bez-prichodu * { animation: none !important; }
+.kresba.bez-prichodu .cara { stroke-dashoffset: 0; }
 .q-psaci-pole {
   display: block;
   border-radius: var(--r-l);
@@ -9346,6 +9442,181 @@ body.plochy .q-hlas::before {
   pointer-events: none;
 }
 body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
+body.plochy {
+  --sk-zem: #eeeeee;
+  --page: #eeeeee;
+  --sk-zem-lesk: linear-gradient(145deg, #f3f3f3, #e9e9e9);
+  --sk-plat: linear-gradient(145deg, #f4f4f4, #ebebeb);
+  --sk-plat-barva: #f0f0f0;
+  --sk-plocha: linear-gradient(145deg, #ffffff, #f9f9f9);
+  --sk-plocha-barva: #fcfcfc;
+  --sk-list: linear-gradient(180deg, #fdfdfd, #f6f6f6);
+  --sk-list-barva: #f9f9f9;
+  --sk-lic-plat: linear-gradient(to top, #f6f6f6, #fdfdfd);
+  --sk-ovladac: linear-gradient(145deg, #ffffff, #f4f4f4);
+  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff, #ececec);
+  --sk-studna: linear-gradient(180deg, #e9e9e9, #f2f2f2);
+  --sk-studna-barva: #eeeeee;
+  --sk-vryp-plocha: linear-gradient(180deg, #ebebeb, #f7f7f7);
+  --sk-ram-plat-w: 1px;
+  --sk-ram-plat: linear-gradient(145deg, #ffffff, #dadada);
+  --sk-ram: linear-gradient(145deg, #ffffff, #d0d0d0);
+  --sk-ram-v: linear-gradient(145deg, #cacaca, #ffffff);
+  --panel-a: #fcfcfc;
+  --panel-b: #f3f3f3;
+  --plocha-1: #ffffff;
+  --plocha-2: #f4f4f4;
+  --plocha-3: #ededed;
+  --plocha-4: #e5e5e5;
+  --surf-a: #fcfcfc;
+  --surf-b: #f3f3f3;
+  --well-a: #eaeaea;
+  --well-b: #f4f4f4;
+  --ink: #242424;
+  --ink-2: #4b4b4b;
+  --ink-3: #5e5e5e;
+  --ink-3-surf: #5e5e5e;
+  --rule-d: rgba(36, 36, 36, 0.13);
+  --akcent: #373737;
+  --akcent-tuz: #ffffff;
+  --akcent-tmava: #252525;
+  --akcent-tich: #e6e6e6;
+  --akcent-tich-tuz: #373737;
+--varovani-tich-tuz: #68440c;
+  --sk-ryt-barva: transparent;
+  --sk-lis: none;
+  --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-2: 1px 2px 3px -1px rgba(28,28,28,0.16),3px 7px 16px -6px rgba(28,28,28,0.16),inset 0 1px 0 rgba(255,255,255,0.95);
+  --sk-3: 2px 3px 5px -2px rgba(28,28,28,0.14),5px 12px 24px -10px rgba(28,28,28,0.18),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-4: 2px 4px 8px -3px rgba(28,28,28,0.16),8px 20px 40px -14px rgba(28,28,28,0.24),inset 0 1px 0 rgba(255,255,255,0.9);
+  --sk-v: inset 1px 2px 4px rgba(28,28,28,0.1),inset 0 1px 1px rgba(28,28,28,0.08),0 1px 0 rgba(255,255,255,0.85);
+  --sk-s: inset 1px 2px 4px rgba(28,28,28,0.16),inset 0 1px 1px rgba(28,28,28,0.12);
+}
+body.plochy.skin-noc {
+  --sk-zem: #1b1b1b;
+  --page: #1b1b1b;
+  --sk-zem-lesk: linear-gradient(145deg, #232323, #191919);
+  --sk-plat: linear-gradient(145deg, #2a2a2a, #222222);
+  --sk-plat-barva: #282828;
+  --sk-plocha: linear-gradient(145deg, #383838, #2f2f2f);
+  --sk-plocha-barva: #343434;
+  --sk-list: linear-gradient(180deg, #3b3b3b, #343434);
+  --sk-list-barva: #383838;
+  --sk-lic-plat: linear-gradient(to top, #343434, #3b3b3b);
+  --sk-ovladac: linear-gradient(145deg, #434343, #383838);
+  --sk-ovladac-najeti: linear-gradient(145deg, #505050, #424242);
+  --sk-studna: linear-gradient(180deg, #212121, #2b2b2b);
+  --sk-studna-barva: #272727;
+  --sk-vryp-plocha: linear-gradient(180deg, #212121, #303030);
+  --sk-ram-plat: linear-gradient(145deg, #525252, #1f1f1f);
+  --sk-ram: linear-gradient(145deg, #636363, #252525);
+  --sk-ram-v: linear-gradient(145deg, #181818, #4f4f4f);
+  --panel-a: #383838;
+  --panel-b: #2e2e2e;
+  --plocha-1: #3f3f3f;
+  --plocha-2: #353535;
+  --plocha-3: #2b2b2b;
+  --plocha-4: #222222;
+  --surf-a: #3c3c3c;
+  --surf-b: #303030;
+  --well-a: #242424;
+  --well-b: #303030;
+  --ink: #f5f5f5;
+  --ink-2: #dfdfdf;
+  --ink-3: #c7c7c7;
+  --ink-3-surf: #c7c7c7;
+  --rule-d: rgba(232,232,232,0.15);
+  --akcent: #d3d3d3;
+  --akcent-tuz: #202020;
+  --akcent-tmava: #eaeaea;
+  --akcent-tich: #464646;
+  --akcent-tich-tuz: #e1e1e1;
+  --varovani-tich-tuz: #fbdba7;
+  --sk-1: 1px 2px 3px -1px rgba(0,0,0,0.28),2px 5px 12px -5px rgba(0,0,0,0.22),inset 0 1px 0 rgba(255,255,255,0.08);
+  --sk-2: 1px 2px 3px -1px rgba(0,0,0,0.32),3px 7px 16px -6px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.1);
+  --sk-3: 2px 3px 5px -2px rgba(0,0,0,0.3),5px 12px 24px -10px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.08);
+  --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1);
+  --sk-v: inset 1px 2px 4px rgba(0,0,0,0.25),inset 0 1px 1px rgba(0,0,0,0.2),0 1px 0 rgba(255,255,255,0.06);
+  --sk-s: inset 1px 2px 4px rgba(0,0,0,0.32),inset 0 1px 1px rgba(0,0,0,0.22);
+}
+body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava,
+  .q-karta > h3, .q-karta > h4, .q-seznam-hlava, .pill, .q-btn,
+  .q-chip, .q-segment, .volic, .q-krok, .medallion, .q-cislo,
+  .stat .v, .kpi .v) {
+  text-shadow: none !important;
+}
+body.plochy :is(.lbl, .cap, .q-seznam-hlava, .q-karta-hlava) {
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+}
+body.plochy :is(.stat .v, .q-cislo, .kpi .v, td, .hodnota) {
+  font-variant-numeric: tabular-nums;
+}
+body.plochy :is(h1, h2, h3, .q-karta-nadpis) { text-wrap: balance; }
+body.plochy :is(p, .q-prazdno-text, .hint) { text-wrap: pretty; }
+body.plochy :is(.q-karta, .q-seznam, .sk-plat, .stats, .deska-bok) {
+  min-width: 0;
+}
+body.plochy :is(.q-seznam .k, .q-seznam .v, .q-karta p, .hint) {
+  overflow-wrap: anywhere;
+}
+body.plochy :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--akcent);
+  outline-offset: 3px;
+}
+body.plochy .q-psaci-pole-vstup {
+  border-radius: 0;
+  box-shadow: none !important;
+}
+body.plochy .q-karta :is(.q-karta-hlava, .q-karta-pata) {
+  padding-inline: calc(12px - var(--plat-ram, 0px));
+}
+body.plochy .q-reflektor-odznak { border-radius: var(--r-vnitrni-l); }
+body.plochy :is(.q-btn.plny.akcent, .q-fab:not(.uspech, .varovani, .pozor), .pill.solid) {
+  color: var(--akcent-tuz) !important;
+  background-image: linear-gradient(145deg, var(--akcent), var(--akcent-tmava)), var(--sk-ram) !important;
+  background-clip: padding-box, border-box !important;
+  text-shadow: none !important;
+}
+body.plochy .s-prehled .stats.cisla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px;
+  background: var(--sk-plocha);
+  border: 1px solid var(--rule-d);
+  border-radius: var(--r-l);
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy .s-prehled .stats.cisla > .q-kpi {
+  min-width: 0;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-m);
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+body.plochy .s-prehled .stats.cisla > .q-kpi + .q-kpi {
+  border-left: 1px solid var(--rule-d);
+}
+body.plochy .q-kpi .popis {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+body.plochy .s-prehled .stats.cisla .cifra { font-size: 28px; }
+body.plochy .s-prehled .stats.cisla > .q-kpi:first-child .cifra { font-size: 40px; }
+@media (max-width: 599px) {
+  body.plochy .s-prehled .stats.cisla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.plochy .s-prehled .stats.cisla > .q-kpi:first-child { grid-column: 1 / -1; }
+  body.plochy .s-prehled .stats.cisla > .q-kpi:nth-child(2) { border-left: 0; }
+}
+@media (hover: hover) {
+  body.plochy .s-prehled .stats.cisla > .q-kpi:hover { background: var(--plocha-2); }
+}
 
 
 :root {
@@ -12683,6 +12954,18 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     border-radius: 2px;
     background: var(--graf-stupen-3, var(--ink-2));
   }
+.s-kalendar [data-p="kalLegenda"] .graf-legenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-kalendar [data-p="kalLegenda"] .graf-legenda .kus {
+    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.4fr);
+    min-width: 0;
+  }
+  .s-kalendar [data-p="kalLegenda"] .graf-legenda :is(.jmeno, .hodnota) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 .s-kalendar .kal-kolik {
 font-size: 11px;
     line-height: 1;
@@ -13583,28 +13866,36 @@ grid-column: 1 / -1;
   body.plochy .s-cashflow .dph-volba { margin: var(--s2) 12px 12px; padding: 8px; }
 .s-cashflow .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-cashflow .celo { min-width: 0; }
-  @media (min-width: 900px) {
+@media (min-width: 1240px) {
 body.app .s-cashflow .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
 .s-cashflow .koncept { border: 1px dashed var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); margin-top: var(--s2); }
 .s-pipeline .kanban { margin-top: var(--s2); }
 .s-pipeline .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-pipeline .celo { min-width: 0; }
-  @media (min-width: 900px) {
+@media (min-width: 1240px) {
 body.app .view .screen.s-pipeline > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
   .s-pipeline .fronta-znacka { display: inline-block; min-width: 44px; text-align: center; }
+  .s-pipeline .crm-pripad { border-bottom: 1px solid var(--rule-d); }
+  .s-pipeline .crm-pripad summary { cursor: pointer; padding: var(--s2); min-height: 44px; overflow-wrap: anywhere; }
+  .s-pipeline .crm-pripad summary .muted { display: block; margin-top: var(--s1); }
+  .s-pipeline .crm-obsah { padding: 0 var(--s2) var(--s2); }
+  .s-pipeline .crm-zakazka + .crm-zakazka { margin-top: var(--s3); }
+  .s-pipeline .crm-pole { display: grid; gap: var(--s1); margin: var(--s2) 0; min-width: 0; }
+  .s-pipeline .crm-pole input, .s-pipeline .crm-pole select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
+  .s-pipeline .crm-obsah p, .s-pipeline .crm-obsah button { overflow-wrap: anywhere; white-space: normal; }
 .s-klientplus .osoba .role { display: block; }
 .s-klientplus .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-klientplus .celo { min-width: 0; }
-  @media (min-width: 900px) {
+@media (min-width: 1240px) {
 body.app .view .screen.s-klientplus > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
 .s-klientplus .hvezdy { letter-spacing: 2px; }
 .s-provoz .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-provoz .celo { min-width: 0; }
   @media (min-width: 900px) {
-.s-provoz .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
+body.app .s-provoz .plat { --sirka-bloku: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); align-items: start; }
   }
 .s-provoz .priorita { display: inline-block; min-width: 44px; text-align: center; }
 .s-provoz [data-p="smSeznam"] > .row > .k { flex: 1 1 auto; min-width: 0; }
@@ -13640,7 +13931,7 @@ body.plochy .s-ridic .kpi {
   }
 .s-ridic .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-ridic .celo { min-width: 0; }
-  @media (min-width: 900px) {
+@media (min-width: 1240px) {
 body.app .view .screen.s-ridic > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
 .s-ridic .report { white-space: pre-wrap; }
@@ -17198,7 +17489,9 @@ font-size: 8pt;
            kterým nikdo nestojí, se nesází, a když by zbyl jediný, blok
            se schová celý. Statický výpis je návrhová pravda pro
            galerii, v appce ho přepíše modul. -->
-      <div class="mt3" data-p="clFiltry">
+      <!-- Na 402 se odstup filtrů přičítá k mezeře toku: s mt3 bylo
+           mezi hlavou a filtry 48 bodů v obou skinech. Osmička vrací 32. -->
+      <div class="mt1" data-p="clFiltry">
         <div class="q-filtry" data-p="clFiltryRada" data-putovni="vodorovne"
              data-putovni-prvek=".q-chip.klik" aria-label="Filter the card box"></div>
         <div class="hstack mt2" data-p="clFiltryPata">
@@ -17211,6 +17504,7 @@ font-size: 8pt;
 
       <div class="center mt3 roste1">
         <button class="q-btn plny akcent" data-akce="novy">New client</button>
+        <button class="q-btn obrys" type="button" data-akce="crmPipeline">Pipeline</button>
       </div>
 
       <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
@@ -17456,6 +17750,11 @@ font-size: 8pt;
         <span class="lbl mt3">Jobs</span>
         <div class="list" data-p="zakazky"></div>
 
+        <!-- Deník patří do toku hlavního čtení. V boku Contact zvedal
+             řadu mřížky a na 1920 nechal před Profile díru 532,1 bodu.
+             Stejná funkce z mezery.js po přesunu naměřila 24 bodů. -->
+        <div data-p="crmDenik"></div>
+
       </div>
 
       <!-- BOK 1: co mezi námi ještě není dořešené. Tři fronty z tří
@@ -17493,6 +17792,7 @@ font-size: 8pt;
           </a>
           <button class="q-btn plny akcent" data-akce="slib">Promise</button>
         </div>
+        <button class="q-btn obrys mt2" type="button" data-akce="crmPipeline">Pipeline</button>
         <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
              modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
              Smazání karty je nevratné a ptalo se na to výběrem, tedy
@@ -18397,6 +18697,12 @@ __|</pre>
         <div class="mt3" data-p="bokZvenku2">
           <span class="lbl">Why these</span>
           <div class="list tight" data-p="rdDuvody"></div>
+        </div>
+        <!-- SEO sdílí bok Zvenku. Samostatná položka mřížky vytáhla
+             díru Radaru na 1920 z 8 na 296,5 px (mezery.js). -->
+        <div class="mt3" data-p="bokSeo">
+          <span class="lbl">Client site insights</span>
+          <div class="list tight mt1" data-p="rdSeo" aria-live="polite"></div>
         </div>
       </div>
 
@@ -23562,6 +23868,17 @@ __|</pre>
     <div class="stage">
 
       <span class="lbl mt3">Pipeline</span>
+      <p class="muted" data-p="crmStav" role="status"></p>
+      <p data-p="crmChyba" role="alert" hidden></p>
+      <div class="hstack mt2">
+        <button class="q-btn obrys" type="button" data-crm-open="zakazky">Jobs</button>
+        <button class="q-btn obrys" type="button" data-crm-open="nabidky">Pending proposals</button>
+      </div>
+      <div class="list tight mt2">
+        <div class="row"><span class="k">Unbilled open work</span><span class="v tab" data-p="crmCelkem"></span></div>
+        <div class="row"><span class="k">Weighted expected revenue</span><span class="v tab" data-p="crmVazene"></span></div>
+      </div>
+      <p class="muted mt2">Unbilled value times stage probability. Estimates before deposit; committed work after deposit. Invoices and recurring care are shown in Runway.</p>
 
       <!-- IDEALNI STAV. Faze s vahou a vazenou castkou.
            Řádky jsou psané tak, jak je skládá O.kanban.kresli()
@@ -23583,31 +23900,22 @@ __|</pre>
                fronty kresli modul 40-obchod.js do kanbanu; ukazkove radky
                tu nemely co delat, tak jsou pryc a zustava prazdno jako
                hlavni stav. -->
-          <span class="lbl">Follow up queue</span>
+          <span class="lbl">Next contacts</span>
+          <div class="list mt1" data-p="crmKontakty"></div>
+          <span class="lbl mt3">Unanswered proposal age</span>
           <div class="list tight mt1">
             <div class="row"><span class="k">Remind <span class="muted">7 days</span></span><span class="v tab fronta-znacka" data-p="crmSedm"></span></div>
             <div class="row"><span class="k">Call <span class="muted">14 days</span></span><span class="v tab fronta-znacka" data-p="crmCtrnact"></span></div>
             <div class="row"><span class="k">Close <span class="muted">30 days</span></span><span class="v tab fronta-znacka" data-p="crmTricet"></span></div>
           </div>
 
-          <!-- ROZDELAVANY STAV. Nabidka ze sablony, cena jeste chybi. -->
-          <span class="lbl mt3">Draft</span>
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Website <span class="muted">template, no price yet</span></span><span class="v"><span class="q-chip mala">Draft</span></span></div>
-          </div>
-          <span class="lbl mt3">Templates</span>
-          <div class="hstack mt1">
-            <button class="q-btn obrys" type="button">Website</button>
-            <button class="q-btn obrys" type="button">Agent</button>
-            <button class="q-btn obrys" type="button">Audit</button>
-          </div>
-
-          <!-- PRAZDNO. Prazdny kanban neni rozbity kanban. -->
-          <span class="lbl mt3">Empty</span>
-          <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
-               samo o sobě je to text bez povrchu. Seznam mu dá plát,
-               na jehož místě prázdno stojí. -->
-          <div class="list"><div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns. Log the first inquiry to start.</div></div>
+          <span class="lbl mt3">Draft a proposal</span>
+          <form data-crm-form="draft">
+            <label class="crm-pole"><span>Client</span><select class="q-pole-vstup" name="klient" data-p="crmKlienti" required></select></label>
+            <label class="crm-pole"><span>Template</span><select class="q-pole-vstup" name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label>
+            <label class="crm-pole"><span>Price, Kč</span><input class="q-pole-vstup" name="cena" type="number" min="1" step="1" required></label>
+            <button class="q-btn obrys" type="submit">Create draft</button>
+          </form>
         </div>
 
         <!-- PRVNI BOK. Vyhry, prohry a duvody. -->
@@ -33701,6 +34009,21 @@ var animate = proxy('animate');
   var scroll = proxy('scroll');
   var spring = proxy('spring');
 var stagger = proxy('stagger', function () { return 0; });
+var uklidy = new WeakMap();
+  function uklidPo(el, behy) {
+    var token = {};
+    uklidy.set(el, token);
+    Promise.all(behy.filter(Boolean).map(function (b) { return b.finished || b; })).then(function () {
+      var uklid = function () {
+        if (uklidy.get(el) !== token) return;
+        el.style.opacity = '';
+        el.style.transform = '';
+        uklidy.delete(el);
+      };
+      if (M && M.frame && M.frame.postRender) M.frame.postRender(uklid);
+      else requestAnimationFrame(uklid);
+    })['catch'](function () {});
+  }
 var VSTUP_MS = 300;
   var VSTUP_POSUN = 12;
   var VSTUP_ROZESTUP = 40;
@@ -33723,16 +34046,11 @@ el.style.opacity = '0';
       },
       {
         duration: VSTUP_MS / 1000,   
-        easing: 'ease-out',
+        ease: 'easeOut',
         delay: (zpozdeni || 0) / 1000
       }
     );
-    if (vysledek && vysledek.finished) {
-      vysledek.finished.then(function () {
-el.style.opacity = '';
-        el.style.transform = '';
-      })['catch'](function () {});
-    }
+    if (vysledek) uklidPo(el, [vysledek]);
     return vysledek;
   }
 function vstupPrvek(el) {
@@ -33762,7 +34080,7 @@ function zvyrazni(el) {
     return A(
       el,
       { transform: ['scale(1)', 'scale(' + ZVYRAZNIT_SCALE + ')', 'scale(1)'] },
-      { duration: ZVYRAZNIT_MS / 1000, easing: 'ease-out' }
+      { duration: ZVYRAZNIT_MS / 1000, ease: 'easeOut' }
     );
   }
 function nasadZvyrazneni() {
@@ -33818,7 +34136,7 @@ var hodnota = 0;
     }
     var vysledek = A(0, cil, {
       duration: CISLA_MS / 1000,
-      easing: 'ease-out',
+      ease: 'easeOut',
       onUpdate: function (v) {
         hodnota = v;
         uzel.nodeValue = prepis(uzel.nodeValue);
@@ -33893,13 +34211,8 @@ var rozvrh = stagger(krok / 1000, { from: 0, ease: 'easeOut' });
       var beh = A(d, {
         opacity: [0, 1],
         transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)']
-      }, { duration: RADA_MS / 1000, easing: 'ease-out', delay: zpozdeni });
-      if (beh && beh.finished) {
-        beh.finished.then(function () {
-          d.style.opacity = '';
-          d.style.transform = '';
-        })['catch'](function () {});
-      }
+      }, { duration: RADA_MS / 1000, ease: 'easeOut', delay: zpozdeni });
+      if (beh) uklidPo(d, [beh]);
       posledni = beh;
     });
     return posledni;
@@ -33931,17 +34244,12 @@ function pruzina(el, jmeno) {
     el.style.opacity = '0';
     el.style.transform = 'translateY(' + VSTUP_POSUN + 'px)';
 var kryti = A(el, { opacity: [0, 1] },
-      { duration: rodina.ms / 1000, easing: 'ease-out' });
+      { duration: rodina.ms / 1000, ease: 'easeOut' });
     var posun = A(el,
       { transform: ['translateY(' + VSTUP_POSUN + 'px)', 'translateY(0px)'] },
       { type: 'spring', stiffness: rodina.stiffness,
         damping: rodina.damping, mass: rodina.mass });
-    if (posun && posun.finished) {
-      posun.finished.then(function () {
-        el.style.opacity = '';
-        el.style.transform = '';
-      })['catch'](function () {});
-    }
+    if (posun || kryti) uklidPo(el, [posun, kryti]);
     return posun || kryti;
   }
 function pruzinaCekat(el) {
@@ -36503,7 +36811,9 @@ function zmerOkno(pokus) {
       var nej = 0;
       slova.forEach(function (s2) {
         slot.textContent = s2;
-        nej = Math.max(nej, slot.getBoundingClientRect().width);
+var rozsah = document.createRange();
+        rozsah.selectNodeContents(slot);
+        nej = Math.max(nej, rozsah.getBoundingClientRect().width);
       });
       slot.textContent = puvodni;
       if (nej) { okno.style.setProperty('--stridac-w', Math.ceil(nej) + 'px'); return; }
@@ -36512,6 +36822,9 @@ function zmerOkno(pokus) {
       }
     }
     zmerOkno(0);
+if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (el.isConnected) zmerOkno(0); });
+    }
 var i = 0;
     slot.textContent = slova[0];
     slot.classList.add('prichazi');
@@ -37337,6 +37650,10 @@ function sedi(vybrane) {
   }
 function ozvi(svg) {
     if (!svg) return;
+    if (svg.querySelector('.cil')) {
+      svg.setAttribute('tabindex', '0');
+      svg.setAttribute('aria-description', 'Use arrow keys to read values, Home or End to jump, Escape to dismiss.');
+    }
     var stary = svg.getAttribute('aria-label') || '';
     var texty = svg.querySelectorAll('text.graf-cislo');
     var nova = [];
@@ -37418,6 +37735,18 @@ function rozmer(host, o) {
     };
   }
 var bublina = null, popisEl = null, hodnotyEl = null, znackyEl = null;
+  var hlasGrafu = null;
+function oznamBod(text) {
+    if (!hlasGrafu) {
+      hlasGrafu = document.createElement('div');
+      hlasGrafu.className = 'graf-hlas';
+      hlasGrafu.setAttribute('role', 'status');
+      hlasGrafu.setAttribute('aria-live', 'polite');
+      hlasGrafu.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(hlasGrafu);
+    }
+    hlasGrafu.textContent = text;
+  }
   var mirim = null;     
   var zajato = null;    
   var ram = 0, posledni = null;
@@ -37687,6 +38016,7 @@ function schovej() {
     skryjKriz();
     skryjPilulku();
     if (bublina) bublina.classList.remove('je', 'preklop');
+    if (hlasGrafu) hlasGrafu.textContent = '';
   }
 function schovejPozdeji(host) {
     if (!host || zpusob(host) !== 'plocha') { schovej(); return; }
@@ -37996,6 +38326,9 @@ function ukazKlavesou(host, cil) {
     var r = cil.getBoundingClientRect();
 var y = (zpusob(host) === 'osa') ? r.top + 4 : r.top + r.height / 2;
     ukazBublinu(host, cil, text, r.left + r.width / 2, y);
+    var vse = cile(host);
+    oznamBod((vse.indexOf(cil) + 1) + ' / ' + vse.length + '. ' + text.replace(/\n/g, '. ') +
+      (cil.hasAttribute('data-id') ? '. Enter to open.' : ''));
   }
 document.addEventListener('keydown', function (e) {
     var kus = e.target && e.target.closest
@@ -38020,6 +38353,13 @@ if (!mirim) return;
     if (!vse.length) return;
     var i = (mirim && mirim.host === host) ? vse.indexOf(mirim.cil) : -1;
     var k = e.key;
+    if ((k === 'Enter' || k === ' ' || k === 'Spacebar') && i >= 0 &&
+        vse[i].hasAttribute('data-id')) {
+      e.preventDefault();
+      e.stopPropagation();
+      vse[i].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return;
+    }
     if (k === 'ArrowRight' || k === 'ArrowDown') i = (i < 0) ? 0 : Math.min(vse.length - 1, i + 1);
     else if (k === 'ArrowLeft' || k === 'ArrowUp') i = (i < 0) ? vse.length - 1 : Math.max(0, i - 1);
     else if (k === 'Home') i = 0;
@@ -38051,6 +38391,48 @@ var kdeBylCil = null;
   }
 window.addEventListener('scroll', naRolovani, { capture: true, passive: true });
   window.addEventListener('blur', schovej);
+  window.addEventListener('resize', schovej);
+var ziveKresby = new WeakMap();
+  var rozmerovac = typeof ResizeObserver === 'function' ? new ResizeObserver(function (zmeny) {
+    zmeny.forEach(function (zmena) {
+      var host = zmena.target, stav = ziveKresby.get(host);
+      if (!stav) return;
+      if (!host.isConnected) { rozmerovac.unobserve(host); return; }
+      var sirka = Math.round(zmena.contentRect.width);
+      if (sirka <= 0 || sirka === stav.sirka) return;
+      stav.sirka = sirka;
+      if (stav.ram) cancelAnimationFrame(stav.ram);
+      stav.ram = requestAnimationFrame(function () {
+        stav.ram = 0;
+if (ziveKresby.get(host) === stav && host.isConnected &&
+            host.querySelector('svg.kresba') === stav.svg) obnovKresbu(host);
+      });
+    });
+  }) : null;
+function obnovKresbu(host) {
+    var stav = ziveKresby.get(host);
+    if (!stav || host.querySelector('svg.kresba') !== stav.svg) return false;
+    var zaostren = stav.svg && document.activeElement === stav.svg;
+    if (mirim && host.contains(mirim.host)) schovej();
+    stav.svg = stav.fn.apply(null, stav.args);
+    if (stav.svg && stav.svg.matches && stav.svg.matches('svg.kresba')) {
+      stav.svg.classList.add('bez-prichodu');
+      if (zaostren) stav.svg.focus({ preventScroll: true });
+    }
+    return true;
+  }
+function sledujKresbu(fn) {
+    return function (host) {
+      if (!host) return fn.apply(null, arguments);
+      var pred = ziveKresby.get(host);
+      if (pred && pred.ram) cancelAnimationFrame(pred.ram);
+      var args = [].slice.call(arguments);
+      var svg = fn.apply(null, args);
+      ziveKresby.set(host, { fn: fn, args: args, svg: svg, sirka: 0, ram: 0 });
+      if (rozmerovac) rozmerovac.observe(host);
+      return svg;
+    };
+  }
 var fronta = [];
   var ramOsazeni = 0;
 function osaz(host, strop) {
@@ -39487,6 +39869,8 @@ dil.style.setProperty('--podil', podil);
   }
 window.Etalon.kresba = {
 schovej: schovej,
+    sledujKresbu: sledujKresbu,
+    obnovKresbu: obnovKresbu,
 osaz: osaz,
 usadPopisStredu: usadPopisStredu,
     usadStred: usadStred,
@@ -39504,15 +39888,15 @@ lem: lem,
     prored: prored,
     stavCisel: stavCisel,
     neseCislo: neseCislo,
-cara: cara,
-    plocha: plocha,
-    jiskra: jiskra,
-    prstenec: prstenec,
-    hustota: hustota,
-    skladane: skladane,
-    kobliha: kobliha,
-    merak: merak,
-    histogram: histogram,
+cara: sledujKresbu(cara),
+    plocha: sledujKresbu(plocha),
+    jiskra: sledujKresbu(jiskra),
+    prstenec: sledujKresbu(prstenec),
+    hustota: sledujKresbu(hustota),
+    skladane: sledujKresbu(skladane),
+    kobliha: sledujKresbu(kobliha),
+    merak: sledujKresbu(merak),
+    histogram: sledujKresbu(histogram),
     legenda: legenda,
     prazdno: prazdno
   };
@@ -39621,9 +40005,9 @@ function rozmer(host, o, sirkaZ, vyskaZ, roztazitelna) {
       return isFinite(v) && v > 0 ? v : 0;
     }
     var sirka = (o.sirka > 0 ? o.sirka : 0) || cti('data-sirka') || sirkaZ || token('--graf-sirka', 240);
-    if (roztazitelna && !merenaShodou(host)) {
+    if (roztazitelna && !merenaShodou(host) && !(o.sirka > 0) && !cti('data-sirka')) {
       var drah = sirkaDrahy(host);
-      if (drah > sirka) sirka = drah;
+      if (drah > 0) sirka = drah;
     }
     return {
       sirka: sirka,
@@ -40613,37 +40997,45 @@ function rozptyl(host, data, volby) {
     data = data || {}; volby = volby || {};
     var body = Array.isArray(data.body) ? data.body : (Array.isArray(data) ? data : []);
     pripravHosta(host, 'rozptyl');
-    body = body.filter(function (b) { return b && isFinite(b.x) && isFinite(b.y); });
+    body = body.filter(function (b) {
+      return b && typeof b.x === 'number' && isFinite(b.x) &&
+        typeof b.y === 'number' && isFinite(b.y);
+    });
     if (!body.length) { prazdno(host, volby.prazdno); return null; }
 var g = G();
 var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
     var okrajY = (volby.osaY === false) ? 8 : 28;
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
-var okapNahore = (volby.osaY === false) ? 0 : 13;
+var okapNahore = 13;
     function yPodilu(podil) {
       return okapNahore + (vyskaDat - okapNahore) * (1 - podil / 100);
     }
     var minX = Math.min.apply(null, body.map(function (b) { return b.x; }));
     var maxX = Math.max.apply(null, body.map(function (b) { return b.x; }));
-    if (maxX - minX < 1e-9) { maxX = minX + 1; }
+    if (maxX - minX < 1e-9) { minX -= 0.5; maxX += 0.5; }
+    var minY = Math.min.apply(null, body.map(function (b) { return b.y; }));
+    var maxY = Math.max.apply(null, body.map(function (b) { return b.y; }));
     var stropY = (volby.strop > 0) ? volby.strop
-      : (g ? g.stupnice(body.map(function (b) { return b.y; })).strop : Math.max.apply(null, body.map(function (b) { return b.y; })));
+      : (g ? g.stupnice(body.map(function (b) { return b.y; }), maxY).strop : maxY);
     if (!(stropY > 0)) stropY = 1;
+    var dnoY = minY < 0 ? (g ? g.stupnice([minY], 0, { bilance: true }).dno : minY) : 0;
 if (volby.osaY !== false && g && K() && K().sirkaPopiskuOsy) {
       var nejsirsiOsa = K().sirkaPopiskuOsy(host, 'kresba rozptyl',
-        g.osa(stropY).map(function (d) { return g.cisloKratce(d.hodnota); }));
+        g.osa(stropY, 0, dnoY).map(function (d) { return g.cisloKratce(d.hodnota); }));
       okrajY = Math.max(okrajY, Math.ceil(nejsirsiOsa) + 12);
     }
-var levy = okrajY, pravy = r.sirka - 12;
+var levy = Math.max(12, okrajY), pravy = r.sirka - 12;
 var s = svgZaklad('rozptyl', r.sirka, r.vyska, volby.popis);
 var mrez = tvor('g', 'mrez');
     if (g) {
-      g.osa(stropY).forEach(function (d, i) {
+      var dilkyY = g.osa(stropY, 0, dnoY);
+      var krokY = Math.max(1, Math.ceil((dilkyY.length - 1) / Math.max(1, Math.floor((vyskaDat - okapNahore) / 24))));
+      dilkyY.forEach(function (d, i) {
         var y = yPodilu(d.podil);
         var l = tvor('line', i === 0 ? 'zaklad' : 'vodic');
         atr(l, { x1: des(levy), y1: des(y), x2: des(pravy), y2: des(y) });
         mrez.appendChild(l);
-        if (volby.osaY !== false && (i === 0 || i === 2 || i === 4)) {
+        if (volby.osaY !== false && (i % krokY === 0 || i === dilkyY.length - 1)) {
           var t = cislovka(tvor('text', 'osa-y'), 'osa');
 atr(t, { x: des(okrajY - 4), y: des(Math.max(12, y - 1)), 'text-anchor': 'end' });
           t.textContent = g.cisloKratce(d.hodnota);
@@ -40655,7 +41047,7 @@ atr(t, { x: des(okrajY - 4), y: des(Math.max(12, y - 1)), 'text-anchor': 'end' }
 var cileG = tvor('g', 'cile');
     body.forEach(function (b, i) {
       var x = levy + (b.x - minX) / (maxX - minX) * (pravy - levy);
-      var y = yPodilu(Math.max(0, Math.min(1, b.y / stropY)) * 100);
+      var y = yPodilu(Math.max(0, Math.min(1, (b.y - dnoY) / (stropY - dnoY))) * 100);
       var polomer = (b.r > 0) ? Math.max(3, Math.min(8, b.r)) : 5;
       var cil = tvor('g', 'cil bod' + (b.stav ? ' ' + b.stav : ''));
 var pole = tvor('circle', 'cil-pole');
@@ -40684,6 +41076,15 @@ cil.style.animationDelay = kaskada(i, 18, 210) + 'ms';
       cileG.appendChild(cil);
     });
     s.appendChild(cileG);
+if (volby.osaX !== false && r.zaklad >= 16) {
+      [minX, (minX + maxX) / 2, maxX].forEach(function (v, i) {
+        var t = cislovka(tvor('text', 'osa-x'), 'osa');
+        atr(t, { x: des(levy + i / 2 * (pravy - levy)), y: r.vyska - 4,
+          'text-anchor': i === 0 ? 'start' : (i === 2 ? 'end' : 'middle') });
+        t.textContent = g ? g.cisloKratce(v) : cislo(v);
+        s.appendChild(t);
+      });
+    }
 s.addEventListener('click', function (e) {
       var cil = e.target && e.target.closest ? e.target.closest('.cil[data-id]') : null;
       if (!cil) return;
@@ -40709,7 +41110,7 @@ var vrchol = null;
       neseCislo(cilVrcholu);
       s.appendChild(tv);
     }
-    dokonci(s, null);
+    dokonci(s, 'text.osa-x', 12);
 if (volby.osaX) {
       var pop = document.createElement('p');
       pop.className = 'graf-osa-popis';
@@ -40878,6 +41279,7 @@ function navesit(koren) {
       var fn = API[jmeno];
       if (typeof fn !== 'function') continue;
       var syrova = host.getAttribute('data-data');
+      if (!syrova && K() && K().obnovKresbu && K().obnovKresbu(host)) continue;
 if (!syrova && ZABALENI[jmeno] !== null && host.querySelector('svg.kresba')) continue;
       var data = null;
       if (syrova) {
@@ -40922,6 +41324,9 @@ var API = {
 sirkaDrahy: sirkaDrahy,
 prazdno: prazdno
   };
+Object.keys(ZABALENI).forEach(function (jmeno) {
+    if (K() && K().sledujKresbu) API[jmeno] = K().sledujKresbu(API[jmeno]);
+  });
 window.Etalon.kresby = API;
 })();
 window.Etalon = window.Etalon || {};
@@ -42479,7 +42884,7 @@ var MRIZKA = {
     radius: 2,
 vlevo: 26,
     nahore: 20,
-    popisek: 9
+    popisek: 12
   };
 function osad(host, poctu, obal, strop) {
     if (!host) return;
@@ -42515,8 +42920,8 @@ function hezkyDilek(x) {
     return Math.abs(podil - 10) < 1e-9;
   }
 function osa(strop, kroku, dno) {
-    if (!(strop > 0)) return [];
-    var n = (kroku > 0) ? Math.round(kroku) : 0;
+    if (!(strop > 0) || !isFinite(strop)) return [];
+    var n = (kroku > 0 && isFinite(kroku)) ? Math.max(1, Math.min(100, Math.round(kroku))) : 0;
     if (!n) {
       for (var i = 0; i < DILKU.length; i++) {
         if (hezkyDilek(strop / DILKU[i])) { n = DILKU[i]; break; }
@@ -42525,9 +42930,10 @@ function osa(strop, kroku, dno) {
     }
     var d = (typeof dno === 'number' && isFinite(dno) && dno < 0) ? dno : 0;
     var krok = strop / n;
+if ((strop - d) / krok > 100) krok = hezky((strop - d) / n);
 var rozsah = strop - d;
     var vse = [];
-    for (var j = Math.ceil(d / krok - 1e-9); j <= n; j++) {
+    for (var j = Math.ceil(d / krok - 1e-9); j <= Math.floor(strop / krok + 1e-9); j++) {
       var h = krok * j;
       vse.push({ hodnota: h, podil: (h - d) / rozsah * 100, nula: j === 0 });
     }
@@ -42544,7 +42950,8 @@ function cisloKratce(x) {
     }
     if (a >= 1e6) return kus(a / 1e6, 'M');
     if (a >= 1e3) return kus(a / 1e3, 'k');
-    return z + String(Math.round(a));
+if (a > 0 && a < 1) return z + String(Number(a.toPrecision(3)));
+    return z + String(Math.round(a * 100) / 100);
   }
 function radaBodu(hodnoty, opt) {
     var o = opt || {};
@@ -48067,6 +48474,7 @@ if (akce === 'stav') {
           return;
         }
         if (akce === 'novy') { novaKarta(); return; }
+        if (akce === 'crmPipeline') { A().jdi('pipeline'); return; }
         if (akce === 'pausal') {
 e.stopPropagation();
           sjednejPausal(b.dataset.id);
@@ -48270,10 +48678,12 @@ sirka: 240, vyska: 120, legenda: false
 O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        if (DN() && DN().obsluz(e)) return;
         var odkaz = e.target.closest('[data-p="mail"]');
         if (odkaz && !odkaz.getAttribute('href')) { e.preventDefault(); dopisKontakt(); return; }
         var b = e.target.closest('[data-akce]');
         if (!b) return;
+        if (b.dataset.akce === 'crmPipeline') { A().jdi('pipeline'); return; }
         if (b.dataset.akce === 'slib') {
           var k = klientVDetailu();
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
@@ -48340,6 +48750,8 @@ slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       pavucinaProfilu(el, k);
       slozeni(p(el, 'clNote'), profilKlienta(k));
       kresliKontakt(el, k);
+      var denikHost = p(el, 'crmDenik');
+      if (DN() && denikHost && !denikHost.contains(document.activeElement)) slozeni(denikHost, DN().telo(k));
 priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
     }
   };
@@ -49129,7 +49541,7 @@ priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
 function crmKanban() {
     var v = D.konverze();
     return D.FAZE.map(function (jm, faze) {
-      var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze; })
+      var radky = D.db.zakazky.filter(function (z) { return z && z.faze === faze && faze < 6; })
         .map(function (z) {
           var zbyva = Math.max(0, (Number(z.cena) || 0) - D.vystaveno(z.id));
           var vaha = (v[faze] && v[faze].vaha) || 0;
@@ -49138,6 +49550,7 @@ function crmKanban() {
         });
       var soucet = radky.reduce(function (a, r) { return a + r.vazene; }, 0);
       return { faze: faze, jmeno: jm, vaha: (v[faze] && v[faze].vaha) || 0,
+               vlastni: !!(v[faze] && v[faze].vlastni), vzorek: (v[faze] && v[faze].vzorek) || 0,
                radky: radky, vazene: soucet };
     });
   }
@@ -49148,7 +49561,7 @@ var CRM_SABLONY = [
   ];
 function crmNabidkaZeSablony(klientId, sablonaId, cena) {
     var s = CRM_SABLONY.filter(function (x) { return x.id === sablonaId; })[0];
-    if (!s || !klientId) return null;
+    if (!s || !D.klient(klientId)) return null;
     var castka = Math.round(Number(cena));
     if (!isFinite(castka) || castka <= 0) return null;
     return D.zmen(function (d) {
@@ -49163,27 +49576,58 @@ function crmNabidkaZeSablony(klientId, sablonaId, cena) {
     });
   }
 function crmFollowup() { return D.followup(); }
+function crmDen(datum) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) return false;
+    var d = D.zDne(datum);
+    return isFinite(d.getTime()) && D.den(d) === datum;
+  }
+function crmDalsiKontakty() {
+    var dnes = D.den(D.dnes());
+    return D.db.nabidky.filter(function (n) {
+      return n && n.stav === 'odeslaná' && !n.odpoved;
+    }).map(function (n) {
+      var rucni = crmDen(n.followup);
+      var automaticky = crmDen(n.odeslano) ? D.zDne(n.odeslano) : null;
+      if (automaticky) automaticky.setDate(automaticky.getDate() + 7);
+      var kdy = rucni ? n.followup : (crmDen(n.odeslano)
+        ? D.den(automaticky) : '');
+      var stav = !kdy ? 'Unscheduled' : kdy < dnes ? 'Overdue' : kdy === dnes ? 'Today' : 'Upcoming';
+      return { nabidka: n, kdy: kdy, rucni: rucni, stav: stav };
+    }).sort(function (a, b) {
+      var poradi = { Overdue: 0, Today: 1, Unscheduled: 2, Upcoming: 3 };
+      return poradi[a.stav] - poradi[b.stav] || a.kdy.localeCompare(b.kdy) ||
+        String(a.nabidka.id).localeCompare(String(b.nabidka.id));
+    });
+  }
 function crmNastavFollowup(id, datum) {
-    D.zmen(function (d) {
+    var n = nabidka(id);
+    if (!n || n.stav !== 'odeslaná' || n.odpoved || (datum !== '' && !crmDen(datum))) return null;
+    return D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n && n.id === id) {
-          n.followup = (/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) ? datum : '';
+          n.followup = datum;
         }
       });
+      return id;
     });
   }
 function crmUkonciNabidku(id, vyhrana, duvod) {
-    D.zmen(function (d) {
+    var n = nabidka(id);
+    var text = String(duvod || '').trim().slice(0, 200);
+    if (!n || n.stav !== 'odeslaná' || n.odpoved || typeof vyhrana !== 'boolean' || (!vyhrana && !text)) return null;
+    return D.zmen(function (d) {
       d.nabidky.forEach(function (n) {
         if (n.id !== id) return;
         n.stav = vyhrana ? 'přijatá' : 'odmítnutá';
         n.odpoved = D.den(D.dnes());
-        n.duvod = String(duvod || '').slice(0, 200);
+        n.duvod = text;
+        n.followup = '';
       });
+      return id;
     });
   }
 function crmWinLoss() {
-    var vyhry = [], prohry = [], duvody = {};
+    var vyhry = [], prohry = [], duvody = Object.create(null);
     D.db.nabidky.forEach(function (n) {
       if (!n) return;
       if (n.stav === 'přijatá') vyhry.push(n);
@@ -49243,6 +49687,7 @@ window.Etalon.crm = {
     sablony: function () { return CRM_SABLONY.slice(); },
     nabidkaZeSablony: crmNabidkaZeSablony,
     followup: crmFollowup,
+    dalsiKontakty: crmDalsiKontakty,
     nastavFollowup: crmNastavFollowup,
     ukonciNabidku: crmUkonciNabidku,
     winLoss: crmWinLoss,
@@ -49311,24 +49756,131 @@ window.Etalon.klientiPlus = {
     prepnoutGdpr: kpPrepnoutGdpr,
     historie: kpHistorie
   };
+function crmStav(el) {
+    var s = window.Etalon.sklad;
+    var stav = s && s.stav ? s.stav() : null;
+    var text = !stav || !stav.vazany ? 'Connect your account in Settings to load and save CRM data.'
+      : s.potiz() ? 'CRM could not sync. Check the connection in Settings; keep this tab open.'
+      : stav.fronta ? 'Changes waiting to sync. Keep this tab open.'
+      : stav.bezi ? 'Syncing CRM data.' : '';
+    var host = pis(el, 'crmStav', text);
+    if (host) host.hidden = !text;
+  }
+function crmChyba(el, text) {
+    var host = pis(el, 'crmChyba', text);
+    if (host) host.hidden = !text;
+  }
+function crmPole(nazev, popis, vstup) {
+    return '<label class="crm-pole"><span>' + popis + '</span>' + vstup.replace('<input ', '<input name="' + nazev + '" ')
+      .replace('<select ', '<select name="' + nazev + '" ') + '</label>';
+  }
+function crmRadekKontaktu(r) {
+    var n = r.nabidka;
+    return '<details class="crm-pripad"><summary>' + esc(D.jmenoKlienta(n.klient) || 'Unassigned proposal') +
+      ' <span class="tab">' + cislo(n.cena) + ' Kč</span><span class="muted">' +
+      esc(r.stav + (r.kdy ? ', ' + r.kdy : '') + (r.rucni ? ', planned' : ', automatic reminder')) +
+      '</span></summary><div class="crm-obsah"><form data-crm-form="followup" data-id="' + esc(n.id) + '">' +
+      crmPole('datum', 'Next contact date', '<input class="q-pole-vstup" type="date" value="' + esc(n.followup || '') + '">') +
+      '<p class="muted">Clear the date to use the reminder seven days after sending.</p>' +
+      '<button class="q-btn obrys" type="submit">Plan follow up</button></form>' +
+      '<form class="mt2" data-crm-form="outcome" data-id="' + esc(n.id) + '">' +
+      crmPole('vysledek', 'Reply', '<select class="q-pole-vstup"><option value="won">Accepted</option><option value="lost">Rejected</option></select>') +
+      crmPole('duvod', 'Reason (required for rejection)', '<input class="q-pole-vstup" maxlength="200">') +
+      '<button class="q-btn obrys" type="submit">Record reply</button></form>' +
+      '<button class="q-btn obrys mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
+      '</div></details>';
+  }
+function crmKresliPrilezitosti(el, sloupce) {
+    var aktivni = sloupce.filter(function (s) { return s.faze < 6; });
+    var kod = aktivni.filter(function (s) { return s.radky.length; }).map(function (s) {
+      var puvod = s.faze >= 3 ? 'committed work' : s.vlastni ? 'from ' + s.vzorek + ' replies' : 'default estimate';
+      return '<details class="crm-pripad" open><summary>' + esc(velke(s.jmeno)) +
+        ' <span class="tab">' + s.radky.length + ' · ' + Math.round(s.vaha * 100) + '% · ' + cislo(s.vazene) +
+        ' Kč</span><span class="muted">' + esc(puvod) + '</span></summary><div class="crm-obsah">' +
+        s.radky.map(function (r) {
+          var z = r.zakazka;
+          return '<div class="crm-zakazka"><button type="button" class="q-btn obrys" data-crm-open="zakazka" data-id="' + esc(z.id) + '">' +
+            esc(z.nazev || z.cislo || 'Job') + '</button><p>' + esc(D.jmenoKlienta(z.klient) || 'No client') + '</p>' +
+            '<p class="tab">' + cislo(r.zbyva) + ' Kč unbilled · ' + cislo(r.vazene) + ' Kč weighted</p>' +
+            crmPole('faze', 'Stage', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
+              D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') +
+            '</div>';
+        }).join('') + '</div></details>';
+    }).join('');
+    slozeni(p(el, 'crmKanban'), kod || '<div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
+    pis(el, 'crmVazene', cislo(aktivni.reduce(function (a, s) { return a + s.vazene; }, 0)) + ' Kč');
+    pis(el, 'crmCelkem', cislo(aktivni.reduce(function (a, s) {
+      return a + s.radky.reduce(function (b, r) { return b + r.zbyva; }, 0);
+    }, 0)) + ' Kč');
+    var kontakty = crmDalsiKontakty();
+var host = p(el, 'crmKontakty');
+    if (!host || !host.contains(document.activeElement)) {
+      slozeni(host, kontakty.map(crmRadekKontaktu).join('') ||
+        '<div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
+    }
+    var klienti = p(el, 'crmKlienti');
+    if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
+      '<option value="">Choose a client</option>' + D.db.klienti.filter(function (k) { return k && k.stav !== 'ztraceny'; }).map(function (k) {
+        return '<option value="' + esc(k.id) + '">' + esc(k.jmeno) + '</option>';
+      }).join(''));
+  }
 O.kanban = {
-    sestav: function () {},
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-crm-open]');
+        if (b && A()) A().jdi(b.dataset.crmOpen, b.dataset.id || undefined);
+      });
+      el.addEventListener('change', function (e) {
+        var select = e.target.closest('[data-crm-stage]');
+        if (!select) return;
+        var z = D.zakazka(select.dataset.crmStage), cil = Number(select.value);
+        try {
+          if (!z || !Number.isInteger(cil) || cil < 0 || cil > 5) throw new Error('stage');
+          if (cil !== z.faze && !D.posunFazi(z.id, cil - z.faze)) throw new Error('stage');
+          crmChyba(el, '');
+          crmStav(el);
+        } catch (err) {
+          if (z) select.value = String(z.faze);
+          crmChyba(el, 'The stage could not be changed. Check the job and try again.');
+        }
+      });
+      el.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-crm-form]');
+        if (!form) return;
+        e.preventDefault();
+        var result, pole = form.elements;
+        try {
+          if (form.dataset.crmForm === 'followup') {
+            result = crmNastavFollowup(form.dataset.id, pole.datum.value);
+          } else if (form.dataset.crmForm === 'outcome') {
+            if (pole.vysledek.value === 'lost' && !pole.duvod.value.trim()) {
+              crmChyba(el, 'Write the reason before recording a rejection.');
+              pole.duvod.focus();
+              return;
+            }
+            result = crmUkonciNabidku(form.dataset.id, pole.vysledek.value === 'won', pole.duvod.value);
+          } else if (form.dataset.crmForm === 'draft') {
+            result = crmNabidkaZeSablony(pole.klient.value, pole.sablona.value, pole.cena.value);
+          }
+          if (!result) {
+            crmChyba(el, 'Check the fields. The record may have changed; reopen it and try again.');
+            return;
+          }
+          if (document.activeElement && form.contains(document.activeElement)) document.activeElement.blur();
+          if (form.dataset.crmForm === 'draft') form.reset();
+          crmChyba(el, '');
+          projev();
+          crmStav(el);
+          rekni(form.dataset.crmForm === 'draft' ? 'Draft created. Open Pending to review and send it.' : 'CRM updated.');
+        } catch (err) {
+          crmChyba(el, 'CRM could not apply the change. Check the connection in Settings and retry; keep this tab open.');
+        }
+      });
+    },
 kresli: function (el) {
       var sloupce = crmKanban();
-      var host = p(el, 'crmKanban');
-      if (host) {
-        var kod = sloupce.filter(function (s) { return s.faze < 6; })
-          .map(function (s) {
-            return '<div class="row"><span class="k">' + esc(s.jmeno) +
-              ' <span class="muted">x' + s.vaha.toFixed(2) + '</span></span>' +
-              '<span class="v tab">' + cislo(s.vazene) + '</span></div>';
-          }).join('');
-        if (host.dataset.slozeno !== kod) {
-          host.innerHTML = kod ||
-            '<div class="prazdno"><b>Empty pipeline</b>New jobs fill the columns.</div>';
-          host.dataset.slozeno = kod;
-        }
-      }
+      crmKresliPrilezitosti(el, sloupce);
+      crmStav(el);
       var f = crmFollowup();
       pis(el, 'crmSedm', String(f.sedm.length));
       pis(el, 'crmCtrnact', String(f.ctrnact.length));
@@ -49440,7 +49992,7 @@ function esc(s) {
       .replace(/"/g, '&quot;');
   }
 function radek(k, v) {
-    return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+    return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   }
 function prazdno(nadpis, veta) {
     return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
@@ -49457,6 +50009,125 @@ var ZAVAZNOSTI = ['kriticka', 'vysoka', 'stredni', 'nizka', 'info'];
     rychlost: 'speed', ai: 'AI', obrazky: 'images'
   };
 var NALEZU = 3;
+var KONTROLY_EN = {
+    T01: ['Home page does not return HTTP 200', 'Fix the server so the home page returns HTTP 200.'],
+    T02: ['HTTP does not redirect to HTTPS', 'Set a 301 redirect from HTTP to HTTPS.'],
+    T03: ['robots.txt blocks the entire site', 'Review Disallow: / for * and Googlebot.'],
+    T04: ['Home page has noindex', 'Remove noindex if the home page should be indexed.'],
+    T05: ['Canonical points to another host or a loop', 'Set the canonical to the intended page URL.'],
+    T06: ['Redirect loop or more than two hops', 'Redirect directly to the final URL.'],
+    T07: ['Redirect takes two hops', 'Shorten the redirect chain to one hop.'],
+    S01: ['Title is missing', 'Add a descriptive title, typically 50 to 60 characters.'],
+    S02: ['Duplicate title', 'Give each page a distinct title.'],
+    S03: ['Meta description is missing', 'Add a description, typically 120 to 160 characters.'],
+    S04: ['Duplicate meta description', 'Give each page a distinct description.'],
+    S05: ['H1 is missing', 'Add a main H1 heading.'],
+    S06: ['Multiple H1 headings', 'Keep the main H1 and use H2 for subordinate headings.'],
+    S07: ['Title exceeds 60 characters', 'Review the title length; aim for 50 to 60 characters.'],
+    S08: ['Meta description exceeds 160 characters', 'Review the description; aim for 120 to 160 characters.'],
+    S09: ['Heading level is skipped', 'Use heading levels in sequence.'],
+    S10: ['Open Graph tags are missing', 'Add og:title, og:description and og:image.'],
+    S11: ['HTML language is missing', 'Add the lang attribute to the html element.'],
+    S12: ['Title is shorter than 30 characters', 'Review the title; aim for 50 to 60 characters.'],
+    S13: ['Meta description is shorter than 120 characters', 'Review the description; aim for 120 to 160 characters.'],
+    M01: ['Viewport metadata is missing', 'Add a viewport meta tag with width=device-width.'],
+    M02: ['Viewport restricts zoom', 'Remove user-scalable=no and restrictive maximum-scale.'],
+    X01: ['JSON-LD is not valid JSON', 'Fix the JSON-LD syntax.'],
+    X02: ['JSON-LD context is missing', 'Add the Schema.org @context.'],
+    X03: ['JSON-LD includes a type flagged as outdated', 'Review the flagged structured data types and their current support.'],
+    X04: ['No JSON-LD was found', 'Consider appropriate Organization or WebPage structured data.'],
+    X05: ['JSON-LD includes FAQPage', 'Check rich-result eligibility before relying on FAQPage.'],
+    I01: ['Internal link leads to an error', 'Fix or remove the broken link.'],
+    L01: ['hreflang does not reference this page', 'Add a self-referencing hreflang entry.'],
+    C01: ['HTML exceeds 2 MB', 'Reduce the HTML size and move embedded data out of the page.'],
+    P02: ['HTTP resources on an HTTPS page', 'Load scripts and images over HTTPS.'],
+    G01: ['Sitemap was not found', 'Publish a sitemap and reference it in robots.txt.'],
+    G02: ['Sitemap includes URLs returning errors', 'Remove or fix URLs returning 4xx or 5xx responses.'],
+    G03: ['Sitemap includes redirected URLs', 'Use the final URLs in the sitemap.'],
+    G04: ['Sitemap is not listed in robots.txt', 'Add a Sitemap entry to robots.txt.'],
+    G05: ['Sitemap includes priority or changefreq', 'Review whether these optional tags are needed.'],
+    O01: ['Image is missing alt text', 'Add appropriate alternative text for meaningful images.'],
+    O02: ['Image dimensions are missing', 'Set width and height to reduce layout shifts.'],
+    O03: ['Image is missing lazy loading', 'Use loading=lazy for suitable images below the first screen.'],
+    O04: ['Alt text is outside the 10 to 125 character check', 'Review the alternative text for clarity and relevance.'],
+    O05: ['Image is missing srcset', 'Provide responsive image sizes with srcset.'],
+    R02: ['Three or more blocking scripts in head', 'Use defer or async where appropriate.'],
+    H01: ['Strict-Transport-Security is missing', 'Configure HSTS on the server.'],
+    H02: ['X-Content-Type-Options is missing', 'Set X-Content-Type-Options to nosniff.'],
+    H03: ['X-Frame-Options is missing', 'Configure X-Frame-Options or CSP frame-ancestors.'],
+    H04: ['Referrer-Policy is missing', 'Configure Referrer-Policy.'],
+    U01: ['URL exceeds 100 characters or contains uppercase letters', 'Review URL length and casing.'],
+    A01: ['robots.txt blocks AI crawlers', 'Informational: review whether blocking these crawlers is intentional.'],
+    A02: ['llms.txt was not found', 'Consider an optional llms.txt file.']
+  };
+  var DRIFT_EN = {
+    1: 'JSON-LD was removed', 2: 'Canonical changed', 3: 'Canonical was removed',
+    4: 'noindex was added', 5: 'H1 was removed',
+    6: 'First H1 changed; the extent of the change is not measured',
+    7: 'Title was removed', 8: 'Page now returns an error', 9: 'Title changed',
+    10: 'Meta description changed', 13: 'Open Graph tags were removed',
+    14: 'JSON-LD changed', 15: 'JSON-LD was added', 16: 'H2 structure changed', 17: 'Page content changed'
+  };
+function prelozNalez(n) {
+    var slovnik = KONTROLY_EN[n.kod] || ['Unrecognized audit check', 'Review the source audit for this check.'];
+    var text = slovnik[0], oprava = slovnik[1], detail = '';
+    if (n.kod === 'X04' && n.zavaznost === 'info') {
+      text = 'JSON-LD was not visible in the initial HTML';
+      oprava = 'Inspect the rendered page; JavaScript content was not assessed.';
+    }
+    var m = String(n.text || '').match(/\(([^()]*)\)$/);
+    if (m) {
+      var s = m[1];
+      if (/^\d+(?:x| znaků| adres| skoky| kB)?$/.test(s)) {
+        detail = s.replace(/x$/, ' occurrences').replace(/ znaků$/, ' characters')
+          .replace(/ adres$/, ' URLs').replace(/ skoky$/, ' hops');
+        if (/^\d+$/.test(s)) detail = 'Recorded value: ' + s;
+      } else if (/^stav \d+$/.test(s)) detail = s.replace('stav ', 'HTTP status ');
+      else if (s === 'bez odpovědi') detail = 'No response';
+      else if (s === 'cizí host') detail = 'Different host';
+      else if (s === 'smyčka') detail = n.kod === 'T05' ? 'Canonical loop' : 'Redirect loop';
+      else if (n.kod === 'X04') detail = 'Initial HTML only; JavaScript was not rendered';
+      else if ((n.kod === 'A01' || n.kod === 'X03') && /^[A-Za-z0-9 ,_-]+$/.test(s)) detail = s;
+      else detail = 'Additional evidence is available in the source audit.';
+    }
+    return { text: text, oprava: oprava, detail: detail };
+  }
+function skupiny(nalezy) {
+    var mapa = Object.create(null);
+    (nalezy || []).forEach(function (n) {
+      var klic = n.zavaznost + ':' + n.kod;
+      var en = prelozNalez(n);
+      if (!mapa[klic]) mapa[klic] = { kod: n.kod, zavaznost: n.zavaznost,
+        text: en.text, oprava: en.oprava, cesty: [], pozorovani: [] };
+      if (n.cesta && mapa[klic].cesty.indexOf(n.cesta) < 0) mapa[klic].cesty.push(n.cesta);
+      var poz = (n.cesta || 'Path not recorded') + (en.detail ? ': ' + en.detail : '');
+      if (mapa[klic].pozorovani.indexOf(poz) < 0) mapa[klic].pozorovani.push(poz);
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) {
+      return ZAVAZNOSTI.indexOf(a.zavaznost) - ZAVAZNOSTI.indexOf(b.zavaznost) ||
+        b.cesty.length - a.cesty.length || a.kod.localeCompare(b.kod);
+    });
+  }
+function rozbal(nadpis, telo, klic) {
+    return '<details data-seo-detail="' + esc(klic) + '"><summary class="row">' +
+      esc(nadpis) + '</summary>' + telo + '</details>';
+  }
+function priorita(g, i) {
+    return radek('<span class="muted">' + (i + 1) + '. ' +
+      esc(ZAVAZNOST_EN[g.zavaznost]) + ' ' + esc(g.kod) + '</span> ' + esc(g.text) +
+      '<div class="pod">' + esc(g.oprava || 'Review this finding on the page.') + '</div>' +
+      '<div class="pod">' + g.cesty.length + ' recorded paths</div>', '') +
+      (g.pozorovani.length ? rozbal('Paths and observations', g.pozorovani.map(function (c) {
+        return radek(esc(c), '');
+      }).join(''), 'paths-' + g.zavaznost + '-' + g.kod) : '');
+  }
+function nedostupne() {
+    if (window.navigator && window.navigator.onLine === false) {
+      return prazdno('Offline', 'Reconnect to load the saved SEO reading.');
+    }
+return prazdno('SEO reading unavailable',
+      'No readable snapshot is available. If this persists after reload, check the SEO run.');
+  }
 function nejvyssi(seznam) {
     var i = ZAVAZNOSTI.length;
     seznam.forEach(function (x) {
@@ -49488,14 +50159,17 @@ function otiskWebu(host) {
           otisky[host] = hex(buf);
           delete pocitam[host];
 var a = A();
-          if (a && a.aktualni === 'klient-plus') a.prekresli();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
         }, function () {
           otisky[host] = '';
           delete pocitam[host];
+          var a = A();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
         });
       } catch (e) {
         otisky[host] = '';
         delete pocitam[host];
+        return '';
       }
     }
     return null;
@@ -49524,6 +50198,9 @@ function kartaWebu(w, kdy) {
       radky.push(radekBehu(kdy));
       return radky.join('');
     }
+    if (!w.stranek) {
+      return radek('No HTML pages assessed', '') + radekBehu(kdy);
+    }
 radky.push(radek('Run ' + esc(kdy), cifernik('Score', w.skore)));
 var odhad = Object.keys(w.kategorie).filter(function (k) { return w.kategorie[k].nahrada; })
       .map(function (k) { return KATEGORIE_EN[k] || k; });
@@ -49534,7 +50211,8 @@ var odhad = Object.keys(w.kategorie).filter(function (k) { return w.kategorie[k]
     if (dnu > strop) pozn.push('stale, ' + dnu + ' days');
     if (odhad.length) pozn.push(odhad.join(', ') + ' estimated');
     radky.push(radek('<span class="muted">' + esc(pozn.join(', ')) + '</span>', ''));
-if (w.minule) {
+var maHistorii = w.minule && w.minule.vzniklo < kdy;
+    if (maHistorii) {
       var rozdil = w.skore - w.minule.skore;
       var zmena;
       if (rozdil === 0) zmena = 'same as ' + esc(w.minule.vzniklo);
@@ -49542,27 +50220,47 @@ if (w.minule) {
         (rozdil > 0 ? 'up ' : 'down ') + Math.abs(rozdil) + ' since ' + esc(w.minule.vzniklo);
       radky.push(radek('Change', zmena));
     }
-if (w.nalezy.length) {
-      w.nalezy.slice(0, NALEZU).forEach(function (n) {
-        radky.push(radek(
-          '<span class="muted">' + esc(ZAVAZNOST_EN[n.zavaznost] || n.zavaznost) + ' ' + esc(n.kod) + '</span> ' + esc(n.text) +
-          (n.cesta ? ' <span class="muted">' + esc(n.cesta) + '</span>' : ''),
-          ''
-        ));
-      });
-      if (w.nalezy.length > NALEZU) {
-        radky.push(radek('<span class="muted">and ' + (w.nalezy.length - NALEZU) + ' more</span>', ''));
-      }
+var priority = skupiny(w.nalezy);
+    if (priority.length) {
+      radky.push(radek('Fix first', '<span class="muted">severity, then recorded reach</span>'));
+      priority.slice(0, NALEZU).forEach(function (g, i) { radky.push(priorita(g, i)); });
+      if (priority.length > NALEZU) radky.push(rozbal('All remaining issue groups (' +
+        (priority.length - NALEZU) + ')', priority.slice(NALEZU).map(function (g, i) {
+          return priorita(g, i + NALEZU);
+        }).join(''), 'remaining'));
     } else {
-      radky.push(radek('No findings', ''));
+      radky.push(radek('No findings in the assessed sample', ''));
     }
+    radky.push(radek('<span class="muted">' + w.nalezy.length +
+      ' recorded findings. Up to 30 findings and 50 pages per snapshot; this is not a full-site guarantee.' +
+      (w.nalezy.length === 30 ? ' Finding limit reached; further issues may be omitted.' : '') + '</span>', ''));
+    radky.push(rozbal('Category scores and coverage', Object.keys(w.kategorie).map(function (k) {
+      var c = w.kategorie[k];
+      return radek(esc(KATEGORIE_EN[k] || k) + '<div class="pod">' +
+        (c.nahrada ? 'Heuristic estimate' : 'Rule checks on sampled pages') + '</div>', esc(c.skore) + '/100');
+    }).join(''), 'categories'));
 var drift;
-    if (!w.minule) drift = '<span class="muted">first run</span>';
-    else if (!w.drift.length) drift = 'no change since ' + esc(w.minule.vzniklo);
+    if (!maHistorii) drift = '<span class="muted">no earlier comparable reading</span>';
+    else if (!w.drift.length) drift = 'no recorded changes since ' + esc(w.minule.vzniklo);
     else drift = w.drift.length + (w.drift.length === 1 ? ' change' : ' changes') +
       ', highest ' + esc(ZAVAZNOST_EN[nejvyssi(w.drift)] || '');
     radky.push(radek('Drift', drift));
-if (w.posudek) radky.push(radek(esc(w.posudek), ''));
+    if (maHistorii) {
+      var historie = radek(esc(w.minule.vzniklo), esc(w.minule.skore) + '/100') +
+        radek(esc(kdy), esc(w.skore) + '/100') + radek(
+          '<span class="muted">Two saved readings. Changes compare matching paths only; changed content is not automatically a regression.</span>', '');
+      historie += w.drift.map(function (d) {
+        return radek('<span class="muted">' + esc(ZAVAZNOST_EN[d.zavaznost]) + '</span> ' +
+          esc(DRIFT_EN[d.pravidlo] || 'Unrecognized recorded change') + '<div class="pod">' + esc(d.cesta) + '</div>', '');
+      }).join('');
+      if (w.drift.length === 20) historie += radek('Change limit reached: up to 20 changes are stored.', '');
+      radky.push(rozbal('History and changes', historie, 'history'));
+    }
+    radky.push(rozbal('OpenSEO capabilities', radek(
+      'Audit priorities use the saved Papayai reading. Keyword research, rank tracking, competitor data and backlinks are not connected.', '') +
+      radek('Those OpenSEO workflows need a configured provider and credentials. Speed, content and AI estimates here are not Lighthouse or AI visibility measurements.', '') +
+      radek('<a href="https://github.com/every-app/open-seo" target="_blank" rel="noopener noreferrer">OpenSEO source</a>', ''), 'capabilities'));
+if (w.posudek) radky.push(radek('Additional free-text assessment is available in the source audit.', ''));
     return radky.join('');
   }
 function poleWebu() {
@@ -49576,22 +50274,22 @@ function slozit(id) {
     if (!k) return prazdno('No client selected', 'Open a client card to see its SEO reading.');
     var host = hostname(D.webKlienta(k.web));
     if (!host) {
-      return prazdno('No web on file', 'Add the client web; the weekly SEO run reads it.') + poleWebu();
+      return prazdno('No web on file', 'Add the client web to match saved audits. Saving it does not schedule a crawl.') + poleWebu();
     }
     var otisk = otiskWebu(host);
-    if (otisk === '') return prazdno('No SEO reading yet', 'Pairing the web needs a secure connection.');
+    if (otisk === '') return prazdno('Site matching unavailable', 'Matching needs browser cryptography on HTTPS or localhost.');
     var zv = ZV();
     var cteni = zv && zv.seo ? zv.seo() : { kdy: '', weby: [] };
-    if (otisk === null || !cteni.kdy) {
-      return prazdno('No SEO reading yet', 'The weekly SEO run fills this in.');
-    }
+    if (otisk === null) return prazdno('Matching saved audit', 'Calculating the site fingerprint.');
+    if (!cteni.kdy) return nedostupne();
     var w = zv.seoProWeb(otisk);
     if (!w) {
       var archiv = zv.seoMeze ? zv.seoMeze().archiv : 60;
       if (!cteni.weby.length && dnuOd(cteni.kdy) > archiv) {
         return prazdno('SEO reading is too old', 'The last run of ' + cteni.kdy + ' is over ' + archiv + ' days old.');
       }
-      return prazdno('Web not in the last SEO run', 'The run of ' + cteni.kdy + ' did not read this web.');
+      return prazdno('Web not in the last SEO run', 'No reading for this site in the run of ' +
+        cteni.kdy + '. The scheduled audit has a separate site list.');
     }
     return kartaWebu(w, cteni.kdy);
   }
@@ -49600,9 +50298,59 @@ function kresliSeo(el) {
 if (!host) return;
     var kod = slozit(argument());
     if (host.dataset.slozeno !== kod) {
+      var otevrene = Array.from(host.querySelectorAll('details[open][data-seo-detail]')).map(function (d) {
+        return d.dataset.seoDetail;
+      });
       host.innerHTML = kod;
+      host.querySelectorAll('details[data-seo-detail]').forEach(function (d) {
+        d.open = otevrene.indexOf(d.dataset.seoDetail) >= 0;
+      });
       host.dataset.slozeno = kod;
     }
+  }
+function prehled() {
+    var klienti = (D.db.klienti || []).filter(function (k) { return D.webKlienta(k.web); });
+    if (!klienti.length) return prazdno('No client sites on file',
+      'Add a web address on a client card to match its saved audit.');
+    var zv = ZV();
+    var cteni = zv && zv.seo ? zv.seo() : { kdy: '', weby: [] };
+    if (!cteni.kdy) return nedostupne();
+    var meze = zv.seoMeze ? zv.seoMeze() : { strop: 14, archiv: 60 };
+    if (dnuOd(cteni.kdy) > meze.archiv) return prazdno('SEO reading is too old',
+      'The last saved run is ' + cteni.kdy + '. A new audit is needed.');
+    var radky = klienti.map(function (k) {
+      var otisk = otiskWebu(hostname(D.webKlienta(k.web)));
+      var w = otisk ? zv.seoProWeb(otisk) : null;
+      var popis = otisk === null ? 'Matching saved audit' : otisk === '' ? 'Site matching unavailable' : 'Not in the saved run';
+      var poradi = 6;
+      if (w) {
+        if (w.stav !== 'ok' || !w.stranek) {
+          popis = w.stav === 'zakazano' ? 'Reading blocked by robots.txt' :
+            w.stav === 'chybi' ? 'Site did not respond' : 'No HTML pages assessed';
+          poradi = -1;
+        } else {
+          var g = skupiny(w.nalezy);
+          poradi = g.length ? ZAVAZNOSTI.indexOf(g[0].zavaznost) : 5;
+          popis = g.length ? ZAVAZNOST_EN[g[0].zavaznost] + ': ' + g[0].text : 'No findings in the assessed sample';
+          popis += ' · score ' + w.skore + '/100';
+          if (w.minule && w.minule.vzniklo < cteni.kdy) {
+            var delta = w.skore - w.minule.skore;
+            popis += ' · ' + (delta > 0 ? '+' : '') + delta + ' since ' + w.minule.vzniklo;
+          }
+        }
+      }
+      return { id: k.id, jmeno: k.jmeno || 'Client', popis: popis, poradi: poradi };
+    }).sort(function (a, b) { return a.poradi - b.poradi || a.jmeno.localeCompare(b.jmeno); });
+    function karta(r) {
+      return radek('<button class="q-btn" type="button" data-akce="rdSeoKlient" data-id="' +
+        esc(r.id) + '">' + esc(r.jmeno) + '</button><div class="pod">' + esc(r.popis) + '</div>', '');
+    }
+    var kod = radekBehu(cteni.kdy) + radek('<span class="muted">' + klienti.length +
+      ' client sites. Unread audits first, then severity. Open a client for fixes and coverage.</span>', '');
+    kod += radky.slice(0, 5).map(karta).join('');
+    if (radky.length > 5) kod += rozbal('More client sites (' + (radky.length - 5) + ')',
+      radky.slice(5).map(karta).join(''), 'sites');
+    return kod;
   }
 function ulozWeb(el, pole) {
     var id = argument();
@@ -49639,7 +50387,8 @@ var puvodni = O['klient-plus'] || null;
     }
   };
   if (puvodni && puvodni.tik) O['klient-plus'].tik = function (el) { puvodni.tik(el); };
-window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu };
+window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu, prehled: prehled, skupiny: skupiny,
+    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN) };
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -49696,11 +50445,13 @@ var DENIK_STROP = 5;
 function radekAktivity(a) {
 var co = a.druh === 'stav' ? '' : (DRUH_EN[a.druh] || 'Note');
     var text = a.druh === 'stav' ? stavAnglicky(a.text) : String(a.text || '').trim();
+    var dnes = D.den(D.dnes());
+    var stav = a.dalsiKdy ? (a.dalsiKdy < dnes ? 'Overdue' : a.dalsiKdy === dnes ? 'Today' : 'Upcoming') : 'Unscheduled';
     var krok = a.dalsiKrok || a.dalsiKdy
       ? 'Next: ' + (a.dalsiKrok || 'step') + (a.dalsiKdy ? ', ' + D.datumKratce(a.dalsiKdy) : '')
       : '';
     return radek(esc(co + (text ? (co ? ', ' : '') + text.slice(0, 80) : '')) +
-      (krok ? '<span class="krok muted">' + esc(krok) + '</span>' : ''),
+      (krok ? '<span class="krok muted">' + esc(stav + ' · ' + krok) + '</span>' : ''),
       '<span class="muted">' + esc(D.predDny(Math.max(0, dnuOd(a.kdy)))) + '</span>');
   }
 function pole(id, klic, popisek, navic) {
@@ -49712,6 +50463,8 @@ function pole(id, klic, popisek, navic) {
 function formularKod(k) {
     var id = esc(k.id);
     return '<div class="denik-zapis mt2" data-denik="' + id + '">' +
+      (!D.KOLEKCE_NAHORU || D.KOLEKCE_NAHORU.indexOf('aktivity') < 0
+        ? '<p class="q-alert varovani" role="note">Activity sync is not enabled. Entries in this diary are kept only in this open tab and will be lost on reload. Complete database migration 0012 and enable activity sync before using it for real notes.</p>' : '') +
       '<div class="q-volic" role="group" aria-label="Kind of contact" data-putovni="vodorovne">' +
       DRUHY.map(function (d, i) {
         return '<button class="q-volic-dil" type="button" data-akce="dnDruh" data-druh="' +
@@ -49780,7 +50533,10 @@ function ctiDen(s) {
     var den = Number(m[2]);
     var d = new Date(rok, mes - 1, den);
     if (d.getFullYear() !== rok || d.getMonth() !== mes - 1 || d.getDate() !== den) return null;
-    if (!m[3] && D.den(d) < dnesek) d = new Date(rok + 1, mes - 1, den);
+    if (!m[3] && D.den(d) < dnesek) {
+      d = new Date(rok + 1, mes - 1, den);
+      if (d.getMonth() !== mes - 1 || d.getDate() !== den) return null;
+    }
     return D.den(d);
   }
 function zapis(blok, klientId) {
@@ -49800,16 +50556,26 @@ function zapis(blok, klientId) {
       Z.cvak('chyba');
       return null;
     }
-    var id = D.novaAktivita({ klient: klientId, druh: druh, text: text, dalsiKrok: krok, dalsiKdy: kdy });
+    var id;
+    try {
+      id = D.novaAktivita({ klient: klientId, druh: druh, text: text, dalsiKrok: krok, dalsiKdy: kdy });
+    } catch (err) {
+      chyba(blok, 'The note could not be applied. Keep this tab open and check the connection in Settings.');
+      return null;
+    }
     if (!id) {
       chyba(blok, 'The note did not save. Try it again.');
       Z.cvak('chyba');
       return null;
     }
     chyba(blok, '');
+blok.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+    if (blok.contains(document.activeElement)) document.activeElement.blur();
+    if (A() && A().prekresli) A().prekresli();
     Z.cvak('cedule');
-    rekni('Logged ' + (DRUH_EN[druh] || 'note').toLowerCase() +
-      (kdy ? ', next step ' + D.zbyva(kdy) : ''));
+    var synchronizuje = D.KOLEKCE_NAHORU && D.KOLEKCE_NAHORU.indexOf('aktivity') >= 0;
+    rekni(synchronizuje ? 'Logged ' + (DRUH_EN[druh] || 'note').toLowerCase() +
+      (kdy ? ', next step ' + D.zbyva(kdy) : '') : 'Added in this tab only. Activity sync is not enabled; reload will lose this entry.');
     return id;
   }
 function obsluz(e) {
@@ -57868,10 +58634,28 @@ function kresliPoptavku(el) {
     }
   }
 function T() { return window.Etalon.terminovnik || null; }
+function kresliSeoPrehled(el) {
+    var host = q(el, 'rdSeo');
+    var seo = window.Etalon.seoKarta;
+    if (!host || !seo || !seo.prehled) return;
+    var kod = seo.prehled();
+    if (host.dataset.slozeno !== kod) {
+      var detail = host.querySelector('details[open]');
+      host.innerHTML = kod;
+      if (detail && host.querySelector('details')) host.querySelector('details').open = true;
+      host.dataset.slozeno = kod;
+    }
+  }
 O.radar = {
 sestav: function (el) {
 el.addEventListener('click', function (e) {
         if (!e.target.closest) return;
+        var seoKlient = e.target.closest('[data-akce="rdSeoKlient"]');
+        if (seoKlient) {
+          var seoApp = A();
+          if (seoApp && D.klient(seoKlient.dataset.id)) seoApp.jdi('klient-plus', seoKlient.dataset.id);
+          return;
+        }
 var f = e.target.closest('[data-akce="rdFiltr"]');
         if (f) {
           var novy = f.dataset.id || '';
@@ -57916,6 +58700,7 @@ kresli: function (el) {
 ukaz(el, 'zvenkuInfo', zvenku);
       ukaz(el, 'bokZvenku', zvenku);
       ukaz(el, 'bokZvenku2', zvenku);
+      ukaz(el, 'bokSeo', zvenku);
 ukaz(el, 'bokPoptavka', zvenku);
 if (!zvenku) ukaz(el, 'bokRozptyl', false);
       ukaz(el, 'bokTerminy', !zvenku);
@@ -57940,6 +58725,7 @@ if (T()) T().kresli(el);
 var s = stav();
       var nalezene = serazene(s.nalezy);
 kresliPoptavku(el);
+      kresliSeoPrehled(el);
 var filtr = el.dataset.rdFiltr || '';
       if (filtr && !nalezene.some(function (n) { return projdeFiltrem(n, filtr); })) {
         filtr = '';
