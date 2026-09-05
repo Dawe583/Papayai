@@ -368,17 +368,26 @@ window.Etalon = window.Etalon || {};
       if (t.getAttribute('data-vtesnat') === 'ne') continue;
       var cr = t.getBoundingClientRect();
       if (!(cr.width > 0)) continue;
-      /* REZERVA NAHOŘE A DOLE, ne po stranách. getBoundingClientRect
-         vrací nad textem EM RÁMEČEK, ne obtah písmen: dvanáctibodová
-         "2M" má rámeček 16 bodů vysoký, ale verzálka v něm měří 8,7
-         a nad ní zbývá 3,3 bodu prázdna (naměřeno 3. září na svislé
-         ose čáry). Posunout text o celý přesah rámečku by ho utlačilo
-         o ty tři body zbytečně a rozestup dvou sousedních popisků osy,
-         který je 22,5 bodu, by se propadl pod výšku rámečku. Po
-         stranách rezerva není: vodorovně rámeček na písmenech sedí. */
+      /* REZERVA NAHOŘE A DOLE JE PŮLKA ROZDÍLU RÁMEČKU A EM-BOXU, ne
+         po stranách. getBoundingClientRect vrací nad textem RÁMEČEK
+         PÍSMA (přetah nahoře plus dotah dole), ne obtah písmen:
+         dvanáctibodový text má rámeček 16 bodů (přetah 12, dotah 4),
+         čtrnáctibodový 18 (přetah 14, dotah 4); naměřeno 5. září
+         sondou scratchpad/wf/D1/sonda-kresby.js na Výhledu a Zakázkách
+         (pole bbH). Brána preview/pretek.js (řádky 300 až 301) měří
+         EM-BOX, tedy velikost písma kolem středu rámečku: u dvanácti
+         bodů začíná 2 body pod horní hranou rámečku a končí 2 body nad
+         dolní. Do 5. září tu stála rezerva 0,27 a 0,2 velikosti písma
+         (3,24 a 2,4 bodu) a právě rozdíl proti dvěma bodům hlásila
+         brána jako třídu B: "2M" na Výhledu a "100k" na Klientech po
+         1,2 bodu nad studnou (scratchpad/base0/pretek-base.txt).
+         Rezerva se proto bere z toho, co je na daném textu změřené:
+         (výška rámečku minus velikost písma na obrazovce) děleno
+         dvěma, u dvanácti i čtrnácti bodů 2. Po stranách rezerva
+         není: vodorovně rámeček na písmenech sedí. */
       var fs = parseFloat(getComputedStyle(t).fontSize);
       if (!isFinite(fs) || fs <= 0) fs = 12;
-      var rezervaN = fs * 0.27 * mer, rezervaD = fs * 0.2 * mer;
+      var rezervaN = Math.max(0, (cr.height - fs * mer) / 2), rezervaD = rezervaN;
       var dx = 0, dy = 0;
       if (cr.left < sr.left) dx = (sr.left - cr.left) / mer;
       else if (cr.right > sr.right) dx = -(cr.right - sr.right) / mer;
@@ -393,6 +402,40 @@ window.Etalon = window.Etalon || {};
         if (isFinite(y)) t.setAttribute('y', des(y + dy));
       }
     }
+  }
+
+  /* ŠÍŘKA NEJŠIRŠÍHO POPISKU OSY, ZMĚŘENÁ DŘÍV, NEŽ SE KRESBA ROZVRHNE,
+     5. září, dráha D1 vlny 18. Osa čáry i rozptylu měla okap 28 bodů
+     napevno a popisek zarovnaný na 24; zkrácené číslo je ale často
+     širší (na Výhledu 1440 "-1.5M" 32 bodů a "-500k" 33, na Klientech
+     "100k" 28, sonda scratchpad/wf/D1/sonda-kresby.js) a vtěsnání ho
+     pak dorazilo na levou hranu studny, u "100k" rovnou do jejího
+     rohu, 7,5 bodu za oblouk r 18. Šířku zná jedině prohlížeč, proto
+     se popisky sázejí do dočasného svg s touž třídou kresby (aby
+     platila táž sazba z grafy.css: --t6, tabulkové číslice, váha 500
+     z .graf-cislo) a měří se getComputedTextLength, tedy v jednotkách
+     viewBoxu bez ohledu na transformace. Nad odpojeným hostitelem
+     (vzorník staví kresbu dřív, než ji vloží) vrací nulu a osa zůstane
+     na výchozím okapu. */
+  function sirkaPopiskuOsy(host, trida, texty) {
+    if (!host || !host.isConnected || !texty || !texty.length) return 0;
+    var s = tvor('svg', trida);
+    atr(s, { width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': 'true' });
+    s.style.position = 'absolute';
+    s.style.visibility = 'hidden';
+    var nej = 0;
+    try {
+      host.appendChild(s);
+      texty.forEach(function (text) {
+        var t = cislovka(tvor('text', 'osa-y'), 'osa');
+        t.textContent = String(text);
+        s.appendChild(t);
+        var w = t.getComputedTextLength();
+        if (isFinite(w) && w > nej) nej = w;
+      });
+    } catch (chyba) { nej = 0; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+    return nej;
   }
 
   /* NAD ZNAČKU, A KDYŽ SE NAD NI NEVEJDE, DOVNITŘ POD JEJÍ HRANU.
@@ -2595,6 +2638,25 @@ window.Etalon = window.Etalon || {};
     // kresby podle toho, jestli osu má, a shoda.js měří šířku na bod.
     var okrajY = o.osaY ? 28 : 0;
     var vyskaDat = Math.max(8, r.pas - r.zaklad);
+    /* OKAP NAHOŘE 13 BODŮ, DO KTERÉHO SE DATA NEMAPUJÍ, 5. září, dráha
+       D1 vlny 18. Popisek osy stojí účařím 1 bod NAD svou linkou a
+       přetah dvanáctibodového písma je 12 (rámeček 16, sonda
+       scratchpad/wf/D1/sonda-kresby.js), takže horní linka stupnice
+       musí ležet nejméně 13 bodů pod hranou studny. Do 5. září ležela
+       na nule a popisek "2M" sahal em-boxem 1,2 bodu nad studnu
+       (pretek-base.txt); pouhé sražení účaří na 12 ho posadilo na
+       souseda, protože dílky na Výhledu jsou 22,5 bodu od sebe:
+       naměřeno 5. září po prvním kole opravy na 1440, "2M" na účaří 12
+       a "1.5M" na 21,5, tedy 0,8 bodu mezi verzálkami
+       (scratchpad/wf/D1/snimek-vyhled-1440.png před kolem 2). Strop
+       stupnice proto leží na okapu a dno na vyskaDat: Výhled tím má
+       167 bodů dat místo 180, svg zůstává 200 a shoda.js měří jeho
+       rozměr, ne data. Bez svislé osy okap není, dílek stojí uvnitř
+       pod linkou a nic nad ni nesahá. */
+    var okapNahore = o.osaY ? 13 : 0;
+    function yPodilu(podil) {
+      return okapNahore + (vyskaDat - okapNahore) * (1 - podil / 100);
+    }
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var popisky = Array.isArray(o.popisky) ? o.popisky : [];
     var pocet = rady[0].hodnoty.length;
@@ -2609,7 +2671,7 @@ window.Etalon = window.Etalon || {};
     var dno = jeBilance ? (st.dno || 0) : 0;
     var rozsah = strop - dno;
     function yHodnoty(v) {
-      return vyskaDat - Math.max(0, Math.min(1, (v - dno) / rozsah)) * vyskaDat;
+      return yPodilu(Math.max(0, Math.min(1, (v - dno) / rozsah)) * 100);
     }
     var yNuly = yHodnoty(0);
 
@@ -2653,6 +2715,25 @@ window.Etalon = window.Etalon || {};
     } catch (chyba) { odsazeni = 0; }
     if (odsazeni > 0) r.sirka = Math.max(160, r.sirka - odsazeni);
 
+    /* OKAP SVISLÉ OSY SE MĚŘÍ, NE HÁDÁ, 5. září, dráha D1 vlny 18.
+       Osa má 28 bodů a popisek je zarovnaný na 24, takže na text
+       zbývá 24 bodů; zkrácené číslo je ale často širší (na Výhledu
+       1440 "-1.5M" 32 bodů, "-500k" 33, sonda
+       scratchpad/wf/D1/sonda-kresby.js) a vtěsnání je dorazilo na
+       levou hranu studny (rezerva vlevo 0, "1.5M" 1,1 bodu v oblouku
+       rohu). Osa dostane šířku nejširšího popisku plus 8 bodů od
+       hrany (docs/material.md 7.1, řádek r 18) plus 4 body k dílku,
+       nejméně 28. ŠÍŘKA KRESBY SE NEMĚNÍ: volající posílá šířku bez
+       osy a s 28 počítá (60-vyhled.js sirka minus 28), takže co osa
+       potřebuje navíc, ubere se z dat, ne přidá ke kresbě; shoda.js
+       měří šířku na bod. */
+    if (o.osaY) {
+      var nejsirsiOsa = sirkaPopiskuOsy(host, 'kresba cara',
+        g.osa(strop, 0, dno).map(function (d) { return g.cisloKratce(d.hodnota); }));
+      var navicOsa = Math.max(0, Math.ceil(nejsirsiOsa) + 12 - okrajY);
+      if (navicOsa > 0) { okrajY += navicOsa; r.sirka = Math.max(160, r.sirka - navicOsa); }
+    }
+
     var krokX = (pocet > 1) ? r.sirka / (pocet - 1) : r.sirka;
     var sirkaCela = okrajY + r.sirka + obzor * krokX;
 
@@ -2675,7 +2756,7 @@ window.Etalon = window.Etalon || {};
       mrez.appendChild(vzorRastru(defs, o.rastr, okrajY, sirkaCela, vyskaDat));
     } else {
       dilky.forEach(function (d, i) {
-        var y = vyskaDat - d.podil / 100 * vyskaDat;
+        var y = yPodilu(d.podil);
         var l = tvor('line', d.nula && jeBilance ? 'nula' : (i === 0 ? 'zaklad' : 'vodic'));
         atr(l, { x1: okrajY, y1: des(y), x2: des(sirkaCela), y2: des(y) });
         mrez.appendChild(l);
@@ -2696,8 +2777,15 @@ window.Etalon = window.Etalon || {};
         : dilky;
       vybrane.forEach(function (d) {
         var t = tvor('text', 'osa-y');
+        /* ÚČAŘÍ NEJMÉNĚ 12, NE 7, 5. září, dráha D1. Přetah
+           dvanáctibodového písma měří 12 bodů (rámeček 16, dotah 4,
+           sonda scratchpad/wf/D1/sonda-kresby.js), takže při účaří 7
+           sahal rámeček 5 bodů nad studnu a em-box brány 1,2 bodu
+           (pretek-base.txt, "vyhled osa-y 2M", px1,2). Na dvanácti
+           končí rámeček na hraně a em-box 2 body pod ní; horní
+           popisek tím stojí o 5 bodů níž pod svou linkou než dřív. */
         atr(t, {
-          x: des(okrajY - 4), y: des(Math.max(7, vyskaDat - d.podil / 100 * vyskaDat - 1)),
+          x: des(okrajY - 4), y: des(Math.max(12, yPodilu(d.podil) - 1)),
           'text-anchor': 'end'
         });
         t.textContent = g.cisloKratce(d.hodnota);
@@ -2709,7 +2797,12 @@ window.Etalon = window.Etalon || {};
         var stred = Math.round((dilky.length - 1) / 2);
         if (i !== dilky.length - 1 && !(dilky.length > 2 && i === stred)) return;
         var t = tvor('text', 'dilek');
-        atr(t, { x: okrajY, y: des(Math.max(8, vyskaDat - d.podil / 100 * vyskaDat - 3)) });
+        // Dílek bez osy stál na x 0 a účaří 8, tedy v levém horním rohu
+        // studny; 8 vodorovně je odsazení pro r 18 (docs/material.md,
+        // 7.1) a 12 svisle přetah dvanáctibodového písma (viz osa výš).
+        // V appce dnes žádná čára bez svislé osy není (20-penize.js
+        // a 60-vyhled.js posílají osaY: true), takže nezměřeno v appce.
+        atr(t, { x: 8, y: des(Math.max(12, yPodilu(d.podil) - 3)) });
         t.textContent = format(d.hodnota);
         // Dílek leží NAD daty, ne vedle nich: bez lemu ho čára přejede.
         cislovka(t, 'uvnitr');
@@ -2737,17 +2830,20 @@ window.Etalon = window.Etalon || {};
       var mujStrop = (rada.osa === 'prava' && stropPravy > 0) ? stropPravy : strop;
       var mojeDno = (rada.osa === 'prava') ? 0 : dno;
       var body = g.radaBodu(rada.hodnoty, {
-        sirka: r.sirka, vyska: vyskaDat, strop: mujStrop, dno: mojeDno
+        sirka: r.sirka, vyska: vyskaDat - okapNahore, strop: mujStrop, dno: mojeDno
       });
-      // Osa posune body doprava o okraj svislé osy; hodnoty se nemění.
+      // Osa posune body doprava o okraj svislé osy a okap dolů o pásmo
+      // nad stupnicí; hodnoty se nemění.
       if (okrajY) body.forEach(function (b) { b.x += okrajY; });
+      if (okapNahore) body.forEach(function (b) { if (b.y !== null) b.y += okapNahore; });
       return body;
     });
     if (stropPravy > 0) {
       g.osa(stropPravy).forEach(function (d) {
         var t = tvor('text', 'osa-y prava');
+        // Týž přetah 12 jako u levé osy výš (rámeček 16, dotah 4).
         atr(t, {
-          x: des(okrajY + r.sirka), y: des(Math.max(7, vyskaDat - d.podil / 100 * vyskaDat - 1)),
+          x: des(okrajY + r.sirka), y: des(Math.max(12, yPodilu(d.podil) - 1)),
           'text-anchor': 'end'
         });
         t.textContent = g.cisloKratce(d.hodnota);
@@ -2763,7 +2859,7 @@ window.Etalon = window.Etalon || {};
       tela[0].forEach(function (b, i) {
         if (i % krokCasu !== 0 || i === 0 || i === pocet - 1 || !popisky[i]) return;
         var l = tvor('line', 'cas-vodic');
-        atr(l, { x1: des(b.x), y1: 0, x2: des(b.x), y2: des(vyskaDat) });
+        atr(l, { x1: des(b.x), y1: des(okapNahore), x2: des(b.x), y2: des(vyskaDat) });
         casova.appendChild(l);
       });
       if (casova.childNodes.length) s.appendChild(casova);
@@ -2897,7 +2993,10 @@ window.Etalon = window.Etalon || {};
         var x = b.x, kotva = 'middle';
         if (i === 0) { x = okrajY; kotva = 'start'; }
         if (i === pocet - 1 && !obzor) { x = sirkaCela; kotva = 'end'; }
-        atr(t, { x: des(x), y: r.pas - 3, 'text-anchor': kotva });
+        // Dotah dvanáctibodového písma jsou 4 body (sonda D1, 5. září):
+        // na pas minus 3 sahal rámeček bod pod dno studny (getBBox
+        // minus 1 na Výhledu) a ořez by ubral dotah písmene p v Sep.
+        atr(t, { x: des(x), y: r.pas - 4, 'text-anchor': kotva });
         t.textContent = popisky[i];
         s.appendChild(t);
       });
@@ -3564,7 +3663,11 @@ window.Etalon = window.Etalon || {};
         atr(l, { x1: des(sx), y1: 0, x2: des(sx), y2: des(vyska) });
         deliciG.appendChild(l);
         var qt = tvor('text', 'ctvrtleti-popisek');
-        atr(qt, { x: des(sx + 2), y: 8 });
+        // Účaří 12, ne 8: přetah dvanáctibodového písma je 12 (sonda
+        // D1, 5. září), na osmi ležel rámeček 4 body nad hranou a ořez
+        // svg (hustota má hidden) bral z verzálky 8,7 bodu vršek 0,7.
+        // V appce se hustota nekreslí, nezměřeno v appce.
+        atr(qt, { x: des(sx + 2), y: 12 });
         qt.textContent = 'Q' + (ctvrt + 1);
         deliciG.appendChild(qt);
       }
@@ -4056,6 +4159,7 @@ window.Etalon = window.Etalon || {};
     meritko: meritko,
     dnoPisma: dnoPisma,
     vtesnej: vtesnej,
+    sirkaPopiskuOsy: sirkaPopiskuOsy,
     usadNad: usadNad,
     ozvi: ozvi,
     koncoveCislo: koncoveCislo,

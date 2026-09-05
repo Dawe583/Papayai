@@ -758,7 +758,10 @@
         var x = i * krok + krok / 2, kotva = 'middle';
         if (i === 0) { x = 0; kotva = 'start'; }
         if (i === n - 1) { x = r.sirka; kotva = 'end'; }
-        atr(t, { x: des(x), y: des(r.vyska - 3), 'text-anchor': kotva });
+        // Dotah dvanáctibodového písma jsou 4 body (sonda D1, 5. září):
+        // na výška minus 3 sahal rámeček bod pod dno studny. V appce se
+        // složená kresba dnes nekreslí (Kasa rok), nezměřeno v appce.
+        atr(t, { x: des(x), y: des(r.vyska - 4), 'text-anchor': kotva });
         t.textContent = jmena[i];
         s.appendChild(t);
       });
@@ -821,6 +824,20 @@
     var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
     var n = faze.length;
     var mezera = 4;
+    /* ODSAZENÍ KRAJNÍCH POPISKŮ OD ROHU STUDNY 8 BODŮ, 5. září, dráha
+       D1. Procento stojí uprostřed segmentu a u prvního a posledního
+       segmentu tím vchází do oblouku rohu: na Zakázkách 1440 je segment
+       37,6 bodu, "100%" 30, takže text začínal 3,8 bodu od levé hrany
+       a v rohu r 18 ležel 4,9 bodu za obloukem (pretek-base.txt).
+       Brána hlásí roh, když (r minus dx)² plus (r minus dy)² přesáhne
+       (r plus 2)²: s em-boxem 2 body nad dnem (dy 2) vychází mez pro
+       r 18 přesně na dx 6, tedy odsazení 6 z docs/material.md 7.2
+       končí na hraně tolerance; 8 (mřížka pro r 18, tamtéž 7.1) dává
+       pro r 18 rezervu 1,1 bodu a pro studnu v plátu (r 14,
+       --r-vnitrni) leží celý em-box uvnitř oblouku. Posouvá se jen
+       popisek, který by do rohu vešel, ostatní zůstávají na středu. */
+    var OKAP_ROHU = 8;
+    var krajni = [];
     var segW = (r.sirka - (n - 1) * mezera) / n;
     var my = r.vyska / 2;
     var prvni = faze[0].hodnota || 1;
@@ -900,23 +917,32 @@
            nejširších fázích přitom obojí leželo na okraji haló.
            Lem to řeší tam, kde text na barvu opravdu dosedne, vtěsnání
            v dokonci() níž ho vrátí do kresby. */
-        /* ÚČAŘÍ NA JEDENÁCTI, ne na deseti. Číslo trychtýře leží ve
-           skupině, která při příchodu jede scaleX z nuly, takže ho
-           vtěsnání nezměří (nulová šířka) a poloha musí sedět rovnou.
-           Naměřeno 4. září: .kresba.trychtyr .hodnota má v grafy.css
-           var(--t6), tedy 13 bodů, a rámeček textu sahá 13,6 bodu nad
-           účaří; z desítky vycházel přesah 3,6 bodu nad hranu viewBoxu.
-           Na jedenácti je přesah 2,6, tedy uvnitř rezervy, kterou
-           vtěsnání drží (0,27 velikosti písma). */
+        /* ÚČAŘÍ NA ČTRNÁCTI NAHOŘE A ČTYŘI NAD DNEM DOLE, 5. září,
+           dráha D1 vlny 18. Číslo trychtýře leží ve skupině, která při
+           příchodu jede scaleX z nuly, takže ho vtěsnání nezměří
+           a poloha musí sedět rovnou. Naměřeno sondou
+           scratchpad/wf/D1/sonda-kresby.js na Zakázkách 402 až 1440:
+           číslo (--t5, 14 bodů) má rámeček 18 bodů, tedy přetah 14
+           a dotah 4, a při účaří 11 sahal rámeček 3 body nad studnu
+           a em-box brány 1 bod; procento (--t6, 12 bodů, rámeček 16,
+           dotah 4) při účaří výška minus 2 sahalo rámečkem 2 body pod
+           dno a em-boxem na dno, takže v rozích r 18 leželo 4,9 bodu
+           za obloukem (pretek-base.txt, "zakazky procento 100%"). Účaří
+           o přetah pod horní hranou a o dotah nad dolní nechá rámeček
+           přesně uvnitř a em-box 2 body od hrany. */
         var hod = cislovka(tvor('text', 'hodnota'), 'nad');
-        atr(hod, { x: des(segW / 2), y: 11, 'text-anchor': 'middle' });
+        atr(hod, { x: des(segW / 2), y: 14, 'text-anchor': 'middle' });
         hod.textContent = cislo(f.hodnota);
         seg.appendChild(hod);
         var pro = cislovka(tvor('text', 'procento'), 'pod');
-        atr(pro, { x: des(segW / 2), y: des(r.vyska - 2), 'text-anchor': 'middle' });
+        atr(pro, { x: des(segW / 2), y: des(r.vyska - 4), 'text-anchor': 'middle' });
         pro.textContent = Math.round(pomery[i] * 100) + '%';
         seg.appendChild(pro);
         neseCislo(seg);
+        if (i === 0 || i === n - 1) {
+          krajni.push({ text: hod, prvni: i === 0, posledni: i === n - 1 });
+          krajni.push({ text: pro, prvni: i === 0, posledni: i === n - 1 });
+        }
       }
       kresleni.appendChild(posun);
 
@@ -929,6 +955,19 @@
     s.appendChild(kresleni);
     s.appendChild(cileG);
     host.appendChild(s);
+    // Šířku textu ve skupině se scaleX z nuly zná getComputedTextLength
+    // (jednotky viewBoxu, transformace předků ji nemění); rámeček by
+    // vrátil nulu. Odsazení a jeho měření viz OKAP_ROHU výš.
+    krajni.forEach(function (k) {
+      var w = 0;
+      try { w = k.text.getComputedTextLength(); } catch (chyba) { w = 0; }
+      if (!(w > 0)) return;
+      var x = parseFloat(k.text.getAttribute('x'));
+      if (!isFinite(x)) return;
+      if (k.prvni) x = Math.max(x, OKAP_ROHU + w / 2);
+      if (k.posledni) x = Math.min(x, segW - OKAP_ROHU - w / 2);
+      k.text.setAttribute('x', des(x));
+    });
     // Proředit trychtýř nejde: číslo patří ke své fázi a fáze bez čísla
     // by lhala o tom, že tam nic není. Když se nevejde, nekreslí se
     // ani jedno (segW pod 24 body výš), takže je to všechno, nebo nic.
@@ -1166,7 +1205,13 @@
     if (!strom || (!strom.children && !(strom.value > 0))) { prazdno(host, volby.prazdno); return null; }
 
     var r = rozmer(host, volby, 120, 120);
-    var R = Math.min(r.sirka, r.vyska) / 2 - 12;
+    /* OKRAJ KOLEM PRSTENCŮ 8 BODŮ, NE 12, 5. září, dráha D1. Za
+       vnějším prstencem nic neleží (popisky dílů sedí na dílu, viz
+       níž), takže dvanáctka byla jen vzduch; osm je krok mřížky a dá
+       na 120 bodech R 52 místo 48, což potřebuje díra pro pilulku
+       středu (stropDiry níž): kotouč Provozu 49 plus 16 chce poloměr
+       35,5 a s R 48 by strop díry byl 32. */
+    var R = Math.min(r.sirka, r.vyska) / 2 - 8;
     /* DÍRA SE POČÍTÁ ZE ZMĚŘENÉHO ČÍSLA, NE Z PEVNÉ ŠESTNÁCTKY,
        3. září.
 
@@ -1240,14 +1285,44 @@
       podS.style.whiteSpace = 'nowrap';
       var sirkaCifry = cifraS.getBoundingClientRect().width;
       var sirkaPod = podS.getBoundingClientRect().width;
-      var stropDiry = Math.max(16, R - 20);
-      if (sirkaCifry > 0) {
-        r0 = Math.max(16, Math.min(stropDiry, sirkaCifry / 2 + 3));
+      /* KOTOUČ S POVRCHEM SE MĚŘÍ CELÝ, HOLÝ TEXT JEN CIFROU, 5. září,
+         dráha D1. V Surface je střed plastový kotouč (grafy.css
+         body.plochy .q-slunce-stred: --sk-ovladac a --sk-2), tedy
+         deska, a od 5. září pilulka o šířce textu plus 2 krát 8; ve
+         skle nemá pozadí ani stín a vidět je z něj jen číslo. Díra se
+         proto měří na to, co je vidět: na kotouč, když má povrch,
+         jinak na cifru, jak to bylo. Naměřeno sondou D1 na Provozu
+         402 až 1440 před opravou: kotouč 44 na 44 natvrdo, cifra
+         "94,982" 49 bodů, tedy 2,5 bodu inkoustu za kotoučem na každé
+         straně (pretek třída B, px2,5), díra 55. */
+      var stT = null;
+      try { stT = getComputedStyle(tlacit); } catch (chyba) { stT = null; }
+      var kotouc = !!stT && (stT.backgroundImage !== 'none' || (!!stT.boxShadow && stT.boxShadow !== 'none'));
+      var sirkaKotouce = kotouc ? tlacit.getBoundingClientRect().width : sirkaCifry;
+      var urovni = Math.max(1, Math.min(2, hloubka(koren)));
+      /* STROP DÍRY NECHÁVÁ NA ÚROVEŇ PRSTENCE 8 BODŮ, NE 10: s okrajem
+         8 (R výš) je na 120 bodech R 52 a strop 36; kotouč Provozu
+         (49 plus 16 = 65) chce poloměr 35,5, tedy se vejde se 3 body
+         vzduchu a na každou ze dvou úrovní zbývá 8,25 bodu. S deseti
+         na úroveň by strop byl 32 a kotouč by ležel 3,5 bodu přes
+         vnitřní prstenec. */
+      var stropDiry = Math.max(16, R - 8 * urovni);
+      if (sirkaKotouce > 0) {
+        r0 = Math.max(16, Math.min(stropDiry, sirkaKotouce / 2 + 3));
+      }
+      /* Kotouč, který se nevejde ani do stropu, se nejdřív zúží
+         o popisek: popisek je druhý řádek pilulky a bývá širší než
+         cifra ("per month" proti "94,982"); cifra se neubírá nikdy. */
+      if (kotouc && sirkaKotouce / 2 + 3 > stropDiry && sirkaPod > sirkaCifry && podS.parentNode) {
+        podS.remove();
+        sirkaPod = 0;
+        sirkaKotouce = tlacit.getBoundingClientRect().width;
+        r0 = Math.max(16, Math.min(stropDiry, sirkaKotouce / 2 + 3));
       }
       /* POPISEK, KTERÝ SE DO DÍRY NEVEJDE, ODEJDE, a je to tatáž
          doktrína, kterou drží usadPopisStredu v kresba.js: ubírají se
          PRVKY, ne body. Nejdřív se díra zkusí zvětšit az na strop
-         (R mínus 20, aby na každou úroveň prstenců zbylo deset bodů),
+         (R mínus 8 na úroveň prstenců, viz stropDiry výš),
          a teprve když se popisek nevejde ani tam, zmizí; jeho text
          zůstává v legendě pod kresbou a v drobečkách nad ní, tedy tam,
          kde se smí zalomit. Číslo se neubírá nikdy: je to jediné číslo,
@@ -1257,7 +1332,6 @@
         if (sirkaPod > 2 * r0 - 6) podS.remove();
       }
 
-      var urovni = Math.max(1, Math.min(2, hloubka(koren)));
       var tl = (R - r0) / urovni;
 
       var s = svgZaklad('slunce', r.sirka, r.vyska, volby.popis);
@@ -1920,12 +1994,34 @@
     var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
     var okrajY = (volby.osaY === false) ? 8 : 28;
     var vyskaDat = Math.max(8, r.vyska - r.zaklad);
+    /* OKAP NAHOŘE 13 BODŮ jako u čáry (kresba.js, cara): popisek osy
+       stojí účařím 1 bod nad linkou a přetah dvanáctibodového písma je
+       12, takže strop stupnice leží na 13 a dno na vyskaDat. Horní
+       popisek "100k" tím zůstává nad svou linkou jako ostatní, a bod
+       s nejvyšší hodnotou i jeho dotykové pole (poloměr 12) leží
+       celé uvnitř svg (střed na 13). Data na Klientech mají 63 bodů
+       místo 76, svg zůstává 96. */
+    var okapNahore = (volby.osaY === false) ? 0 : 13;
+    function yPodilu(podil) {
+      return okapNahore + (vyskaDat - okapNahore) * (1 - podil / 100);
+    }
     var minX = Math.min.apply(null, body.map(function (b) { return b.x; }));
     var maxX = Math.max.apply(null, body.map(function (b) { return b.x; }));
     if (maxX - minX < 1e-9) { maxX = minX + 1; }
     var stropY = (volby.strop > 0) ? volby.strop
       : (g ? g.stupnice(body.map(function (b) { return b.y; })).strop : Math.max.apply(null, body.map(function (b) { return b.y; })));
     if (!(stropY > 0)) stropY = 1;
+    /* OKAP OSY PODLE NEJŠIRŠÍHO POPISKU, 5. září, dráha D1: "100k" má
+       28 bodů, na 24 se nevešlo a vtěsnání ho dorazilo do levého
+       horního rohu studny (roh 7,5 bodu za obloukem r 18, sonda
+       scratchpad/wf/D1/sonda-kresby.js, Klienti 402 až 1440). Měří
+       kresba.js (sirkaPopiskuOsy), okap je šířka plus 8 od hrany
+       plus 4 k dílku, nejméně 28. */
+    if (volby.osaY !== false && g && K() && K().sirkaPopiskuOsy) {
+      var nejsirsiOsa = K().sirkaPopiskuOsy(host, 'kresba rozptyl',
+        g.osa(stropY).map(function (d) { return g.cisloKratce(d.hodnota); }));
+      okrajY = Math.max(okrajY, Math.ceil(nejsirsiOsa) + 12);
+    }
     /* PRAVÝ KRAJ USTOUPÍ O POLOMĚR DOTYKOVÉHO POLE, 2. září, opravář
        dráhy kresby. Bod s nejvyšším x ležel na x = šířka minus 10,
        takže jeho dotykové pole o poloměru 12 (cil-pole níž) přečnívalo
@@ -1945,13 +2041,16 @@
     var mrez = tvor('g', 'mrez');
     if (g) {
       g.osa(stropY).forEach(function (d, i) {
-        var y = vyskaDat - d.podil / 100 * vyskaDat;
+        var y = yPodilu(d.podil);
         var l = tvor('line', i === 0 ? 'zaklad' : 'vodic');
         atr(l, { x1: des(levy), y1: des(y), x2: des(pravy), y2: des(y) });
         mrez.appendChild(l);
         if (volby.osaY !== false && (i === 0 || i === 2 || i === 4)) {
           var t = cislovka(tvor('text', 'osa-y'), 'osa');
-          atr(t, { x: des(okrajY - 4), y: des(Math.max(7, y - 1)), 'text-anchor': 'end' });
+          // Účaří nejméně 12, ne 7: přetah dvanáctibodového písma je 12
+          // (rámeček 16, sonda D1); na sedmi sahal em-box brány 1,2 bodu
+          // nad studnu (pretek-base.txt, "klienti osa-y 100k").
+          atr(t, { x: des(okrajY - 4), y: des(Math.max(12, y - 1)), 'text-anchor': 'end' });
           t.textContent = g.cisloKratce(d.hodnota);
           mrez.appendChild(t);
         }
@@ -1962,7 +2061,7 @@
     var cileG = tvor('g', 'cile');
     body.forEach(function (b, i) {
       var x = levy + (b.x - minX) / (maxX - minX) * (pravy - levy);
-      var y = vyskaDat - Math.max(0, Math.min(1, b.y / stropY)) * vyskaDat;
+      var y = yPodilu(Math.max(0, Math.min(1, b.y / stropY)) * 100);
       var polomer = (b.r > 0) ? Math.max(3, Math.min(8, b.r)) : 5;
       var cil = tvor('g', 'cil bod' + (b.stav ? ' ' + b.stav : ''));
       /* DOTYKOVÉ POLE 24 BODŮ, 2. září, opravář dráhy kresby.

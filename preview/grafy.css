@@ -902,7 +902,14 @@ body.plochy .graf-prazdno {
    s krajní hodnotou se navíc konečně vykreslí celý, ne půlkou.
 
    Ostatní kresby si ořez nechávají: čára a plocha se u kraje
-   ořezávají schválně (maska, projekce) a mřížka roku roluje. */
+   ořezávají schválně (maska, projekce) a mřížka roku roluje.
+
+   OD 5. ZÁŘÍ (dráha D1) leží bod s nejvyšší hodnotou na y 13, ne na
+   nule: osa dostala pásmo okapu 13 bodů (kresby.js, rozptyl, komentář
+   OKAP NAHOŘE), takže pole o poloměru 12 končí bod pod horní hranou
+   a ořez by mu nic nevzal. Pravidlo zůstává pro rozptyl bez svislé osy
+   (volby.osaY false dává okap 0 a bod zpátky na hranu) a jako pojistka
+   cíle 24 na 24; v appce je dnes jen rozptyl Klientů s osou. */
 .kresba.rozptyl { overflow: visible; }
 .kresba-roluje {
   overflow-x: auto;
@@ -972,6 +979,11 @@ body.plochy .graf-prazdno {
      11 bylo pod ni. Vetsi pismo splni i to, co chtela vlna 15. */
   font-size: var(--t6);
   letter-spacing: 0.1em;
+  /* Tabulkové číslice jako osa (.osa-y níž): dílek je číslo stupnice
+     a skill dataviz žádá u dílků osy tabulkové číslice (marks and
+     anatomy, řádek 85). V appce dnes žádná čára bez svislé osy není,
+     takže nezměřeno v appce; šířka textu se změní jen uvnitř dat. */
+  font-variant-numeric: tabular-nums;
 }
 .kresba .popisek {
   fill: var(--ink-3);
@@ -1790,11 +1802,22 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   align-items: center;
   justify-content: center;
   gap: 1px;
-  width: 44px;
+  /* PILULKA, NE KOTOUČ 44 NA 44, 5. září, dráha D1 vlny 18. Šířka
+     natvrdo byla menší než číslo: na Provozu měří "94,982" na --t5
+     49 bodů, takže 2,5 bodu inkoustu leželo na každé straně za
+     kotoučem, který je v Surface deska (plast --sk-ovladac níž), a
+     brána pretek.js to hlásila jako třídu B (pretek-base.txt,
+     q-slunce-stred px2,5). Šířka jde za textem s odsazením 8 po
+     stranách (49 plus 16 = 65), výška a nejmenší šířka 44 drží cíl
+     dotyku; rádius 22 je půl výšky, tedy pilulka, kterou brána bere
+     jako kruh v kruhu. Díru slunce si podle kotouče spočítá
+     kresby.js (poloměr 35,5 na 120 bodech, strop 36). */
+  min-width: 44px;
+  width: auto;
   height: 44px;
-  padding: 0;
+  padding: 0 8px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 22px;
   background: none;
   color: var(--ink);
   font: inherit;
@@ -1817,6 +1840,14 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    Popisky přesahují 120bodovou kresbu nejvýš o 6,5 bodu (viz výpočet
    v hlavičce kresby.js, pavucina): overflow visible je nechá dojet,
    šířka svg v atributu zůstává 120 a shoda.js měří ji, ne přesah.
+   ZŮSTÁVÁ I PO 5. ZÁŘÍ, kdy studny kreseb o overflow visible přišly
+   (oddíl OKNO na konci souboru): popisky leží v odsazení 10 bodů
+   studny, tedy uvnitř jejího border boxu, a brána pretek.js na nich
+   nic nehlásí; ořez vnějšího svg se ale váže na obsahovou krabici,
+   ne na padding (hit-test scratchpad/wf/D1/orez-test.js, 5. září: bod
+   5 bodů v paddingu text nevrátil), takže by je hidden usekl. Brána
+   kresbu v appce dnes nevidí: na Klientovi je pod display none, na
+   Radaru se nekreslí (scratchpad/wf/D1/diag-kresby.js).
    ============================================================ */
 .kresba.pavucina { overflow: visible; }
 .kresba.pavucina .uroven { fill: none; stroke: var(--rule-d); stroke-width: 1; opacity: 0.6; }
@@ -2537,8 +2568,15 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
 /* Studna. Selektor je těžší než škrt box-shadow o pár řádků výš
    (body.plochy .graf .kresba, váha 0,3,1), proto tam kresba dál
    stojí ve výčtu a nemusí se přepisovat. */
+/* RÁDIUS STUDNY JE VNITŘNÍ, 5. září, dráha D1: studna leží v plátu
+   r 26 s výplní 12, takže soustředný rádius je 14 (--r-vnitrni,
+   docs/material.md 7.3), ne 18 (--r-m). Brána pretek.js hlásila
+   třídu F "kresba r26 pad12 > r18" na Klientech, Slibech, Výhledu
+   (dvakrát), Zakázkách a Boardu, 6 klíčů na stav (pretek-rohatka.json).
+   Menší oblouk zároveň míň ukusuje z rohu: hloubka 0,293 r je 4,1
+   místo 5,3. */
 body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
-  border-radius: var(--r-m);
+  border-radius: var(--r-vnitrni);
   background-color: var(--sk-studna-barva);
   background-image: var(--sk-studna);
   box-shadow: var(--sk-v) !important;
@@ -3106,45 +3144,48 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
 .kresba text.graf-cislo { font-weight: 500; }
 .kresba text[data-usazeni="uvnitr"] { stroke-width: 4px; }
 
-/* ===== 2. OKNO, KTERÉ ČÍSLO NEUSEKNE =====
+/* ===== 2. OKNO ČÍSLO NEUSEKNE, PROTOŽE ČÍSLO NEVYJDE Z OKNA =====
 
-   Popisky os leží u kraje kresby a část z nich přesahuje ven; svg má
-   ve výchozím stavu overflow hidden, takže se ořízly. Přesah je
-   naměřený a MALÝ: osm bodů vlevo, pět nahoře, dva dole (čísla
-   z hlavičky oddílu). Hostitel kresby má odsazení dvanáct bodů, tedy
-   se všechno, co přeteče, vejde na plát a nevyleze ani z karty.
+   Do 5. září tu stálo pravidlo overflow: visible pro studny kreseb
+   a věta, že číslo, které vyjde nad hranu okna, se čte jako stupnice
+   rytá do rámu. Je to opak Davidova zadání vlny 18 ("perfektně
+   čitelné", docs/41-vlna18.md, 3.2) a docs/material.md, oddíl 7.2:
+   žádný em-box čísla nevyjde z border boxu studny. Brána
+   preview/pretek.js před opravou (scratchpad/base0/pretek-base.txt):
+   třída B "2M" na Výhledu a "100k" na Klientech po 1,2 bodu nad
+   studnou, třída C "100%" a "14%" v trychtýři Zakázek 4,9 a 2,8 bodu
+   za obloukem rohu.
 
-   RÁM OKNA ZŮSTÁVÁ. Vypíná se ořez OBSAHU, ne pozadí: výplň studny,
-   rádius i vryp --sk-v se kreslí na krabici prvku a ty se nehnuly.
-   Číslo, které vyjde nad hranu okna, se tedy čte jako stupnice rytá
-   do rámu, ne jako rozbitá kresba.
+   OKAP JE UVNITŘ KRESBY, ne v rámu okna (kresba.js a kresby.js, dráha
+   D1): stupnice svislé osy začíná 13 bodů pod hranou, protože popisek
+   stojí účařím 1 bod nad svou linkou a přetah dvanáctibodového písma
+   je 12 (rámeček 16, dotah 4, naměřeno sondou
+   scratchpad/wf/D1/sonda-kresby.js); pouhé sražení horního popisku
+   na účaří 12 ho na Výhledu posadilo na souseda (dílky 22,5 bodu od
+   sebe, 0,8 bodu mezi verzálkami, snímek
+   scratchpad/wf/D1/snimek-vyhled-1440.png z prvního kola). Číslo
+   trychtýře stojí na účaří 14 (přetah čtrnáctibodového, rámeček 18),
+   dolní popisky o dotah 4 nad dnem, šířka osy je změřená z nejširšího
+   popisku plus 8 od hrany, krajní popisky trychtýře 8 od rohu. Rámeček
+   každého textu tím končí uvnitř viewBoxu a em-box 2 body od hrany,
+   takže výchozí ořez svg (overflow hidden) nemá co useknout
+   a pravidlo overflow: visible odsud odešlo.
+   NAMĚŘENO PO OPRAVĚ 5. září (scratchpad/wf/D1/sonda2.log, Surface Den,
+   402, 768 a 1440, oba stavy): 18 kreseb, u každého textu em-box
+   nejméně 2 body od hrany studny a rámeček nejméně 0 od viewBoxu,
+   0 kreseb s textem za okrajem, 0 s inkoustem v oblouku rohu; brána
+   pretek.js (scratchpad/wf/D1/pretek2.log): A 0, B 0, C 0.
 
-   PROČ SE POPISEK RADĚJI NEPOSUNE. Posunout osu o osm bodů doprava
-   by dnešní data spravilo, ale je to číslo z JEDNÉ sady dat: jiná
-   částka je jinak široká a delší popisek by se ořízl zas. Posun by
-   navíc dorazil popisek osy na štítek pásma, mezi kterými je dneska
-   osm bodů vzduchu (naměřeno na Runwayi 402: "0" končí na 24,
-   "Burn ..." začíná na 32). Skutečná náprava je okap, tedy aby si
-   kresba vlevo nechala místo, a ta patří do kresba.js.
-
-   NAMĚŘENO PO, a jsou to dvě opravy, ne jedna. Dráha kresby okap
-   mezitím zavedla, takže popisky svislé osy nepřetékají vlevo už
-   vůbec (bylo osm bodů, je nula). Zbytek přesahu drží tohle
-   pravidlo: na Runwayi 402 zbývají tři body nahoře u "2M" a bod
-   dole u měsíců, v trychtýři dva nahoře a dva dole, ve vzorníku
-   nejvíc čtyři body vpravo u cílové plochy trychtýře a tři nahoře
-   u mřížky rozptylu. Nic z toho nepřeleze dvanáctibodové odsazení
-   hostitele, tedy nic nevyleze z plátu ven. Změřeno obdélníkem
-   každého potomka kresby proti obdélníku svg, na všech kresbách
-   vzorníku i na Runwayi.
-
-   VÝČET JE TÝŽ JAKO U STUDNY o kus výš a schválně: co nemá rám,
-   nemá co přetékat. Budík a prstenec si drážku kreslí sami, jiskra
-   je vysoká čtyřicet bodů, hustota a mřížka roku rolují vodorovně
-   a kostra je stav načítání. */
-.graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
-  overflow: visible;
-}
+   DVĚ VÝJIMKY ZŮSTÁVAJÍ, obě změřené: rozptyl (oddíl ROZPTYL
+   NEOŘEZÁVÁ výš) kvůli dotykovému poli 24 bodů u bodu na horní hraně,
+   a pavučina (oddíl PAVUČINA) kvůli popiskům 6,5 bodu za viewBoxem;
+   ty leží v odsazení 10 bodů, které studna v Surface dostává, ale
+   ořez vnějšího svg se váže na obsahovou krabici, ne na padding
+   (hit-test elementsFromPoint, scratchpad/wf/D1/orez-test.js: bod
+   5 bodů v paddingu text nevrátil), takže overflow hidden by je
+   usekl. Budík a prstenec si drážku kreslí sami, jiskra je vysoká
+   čtyřicet bodů, hustota a mřížka roku rolují vodorovně a kostra je
+   stav načítání: nic z toho okno nepotřebuje. */
 
 /* ===== 3. HLOUBKA OKNA V SURFACE =====
 
