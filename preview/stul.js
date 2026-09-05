@@ -224,8 +224,107 @@ const { bezSite } = require('./sit');
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože ZMER běží
 // v prohlížeči a na proměnné z Node nedosáhne.
-const { ELEVACE, ZMER_ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE,
-        ZMER_POVRCH, porovnejPovrch } = require('./elevace');
+const { ELEVACE, ZMER_ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE } = require('./elevace');
+
+/* PÁROVÁNÍ POVRCHU PODLE data-p, NE PODLE POŘADÍ (vlna 18, B5, dráha DB).
+
+   ZMER_POVRCH v preview/elevace.js bere z každé součástky PRVNÍ výskyt
+   v kořeni. Na stole ale stojí před obsahem tlačítko boku
+   (.q-btn.obrys.bok-povel, zkratka klávesnice), které na telefonu není:
+   první "tlačítko" je na 1024 to tlačítko s rámem 2 body a písmem 14,
+   na 390 první tlačítko obsahu bez rámu s písmem 13. Změřeno 4. září
+   sondou nad sestavenou appkou (scratchpad/DB/probe-btn.js): Zakázky,
+   Kasa i Nastavení mají na 1024 první tlačítko bok-povel, na 390 to
+   samé tlačítko chybí. Z 996 rozdílů základu (scratchpad/base-stul.log)
+   bylo 880 rám a písmo tohohle jednoho tlačítka na 110 místech
+   (4 strany rámu krát 2 skiny krát 110, plus 70 velikostí písma) a 5
+   rám .obrys.pozor na Detailu zakázky, tedy zase posun pořadí.
+
+   Sonda fáze 0 (scratchpad/base0/stul-bez-boku.log) to tlačítko skryla
+   display: none a dostala 990: nedokázala nic, protože querySelector
+   skrytý prvek najde stejně; posun pořadí zůstal.
+
+   Tady se proto páruje jinak: každý výskyt součástky dostane klíč
+   z nejbližšího data-p předka (nebo vlastního) a z vlastního textu, a
+   telefon se porovnává se stolem klíč po klíči. Text je v klíči proto,
+   že tlačítko boku data-p nemá a se samotným data-p by v prázdném
+   klíči zase stálo první; text je na obou zařízeních týž, takže
+   spáruje tentýž prvek, ne tutéž pozici. Co existuje jen na jednom
+   zařízení (tlačítko boku, součástka jen na stole), se neporovnává a
+   nehlásí: rozvržení se lišit smí, povrch spárovaných prvků ne.
+   Uvnitř téhož klíče se páruje pořadím. Měří se tytéž vlastnosti
+   (POVRCH v elevace.js), přes ram() stejně jako tam.
+
+   NAMĚŘENO PO PŘEPISU, 4. září, nad zmrazenou kopií sestavení
+   (scratchpad/DB/stul-po.log): porovnání 268 660 (každý spárovaný
+   výskyt krát vlastnost, ne jen první výskyt), rozdílů 0, obchůzka
+   potkala všechny povinné součástky, 372 s. Před přepisem 43 700
+   porovnání a 996 rozdílů; cíl B5 byl pod 116. */
+const ZMER_POVRCH_PARY = (vstup) => {
+  const koren = document.querySelector(vstup.koren);
+  if (!koren) return null;
+  const pruhledna = c => c === 'transparent' ||
+    /rgba\([^)]*,\s*0\s*\)$/.test(String(c).trim());
+  const ram = (s, strana) => {
+    const w = parseFloat(s.getPropertyValue('border-' + strana + '-width')) || 0;
+    const styl = s.getPropertyValue('border-' + strana + '-style');
+    const barva = s.getPropertyValue('border-' + strana + '-color');
+    return (!w || styl === 'none' || pruhledna(barva))
+      ? 'žádný' : (w + 'px ' + styl + ' ' + barva);
+  };
+  const out = {};
+  vstup.komponenty.forEach(dvojice => {
+    const els = [...koren.querySelectorAll(dvojice[0])];
+    if (!els.length) return;
+    const mapa = {};
+    const poradi = {};
+    els.forEach(el => {
+      const nos = el.closest('[data-p]');
+      const zaklad = (nos ? nos.dataset.p : '') + '|' +
+        (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+      poradi[zaklad] = (poradi[zaklad] || 0) + 1;
+      const klic = zaklad + '#' + poradi[zaklad];
+      const s = getComputedStyle(el);
+      mapa[klic] = {
+        'velikost písma': s.fontSize,
+        'váha': s.fontWeight,
+        'prostrkání': s.letterSpacing,
+        'proklad': s.lineHeight,
+        'verzálky': s.textTransform,
+        'stín': s.boxShadow,
+        'rám nahoře': ram(s, 'top'),
+        'rám vlevo': ram(s, 'left'),
+        'rám dole': ram(s, 'bottom'),
+        'rám vpravo': ram(s, 'right')
+      };
+    });
+    out[dvojice[1]] = mapa;
+  });
+  return out;
+};
+
+/** Porovná dva sběry povrchu po klíčích. Běží v Node. Vrací nálezy
+    { pohled, jmeno, klic, vlastnost, telefon, stul } a počet porovnání
+    se počítá zvenku z průniku klíčů. */
+function porovnejPovrchPary(telefon, stul) {
+  const nalezy = [];
+  Object.keys(telefon).forEach(pohled => {
+    const a = telefon[pohled], b = stul[pohled];
+    if (!a || !b) return;
+    Object.keys(a).forEach(jmeno => {
+      if (!b[jmeno]) return;
+      Object.keys(a[jmeno]).forEach(klic => {
+        if (!b[jmeno][klic]) return;
+        Object.keys(a[jmeno][klic]).forEach(vlastnost => {
+          if (a[jmeno][klic][vlastnost] === b[jmeno][klic][vlastnost]) return;
+          nalezy.push({ pohled, jmeno, klic, vlastnost,
+            telefon: a[jmeno][klic][vlastnost], stul: b[jmeno][klic][vlastnost] });
+        });
+      });
+    });
+  });
+  return nalezy;
+}
 
 /* Kořen, tedy kde leží sestavená appka a galerie. Proměnná prostředí
    PAPAYAI_OUT ho přesměruje, stejně jako u preview/build.py. Vzniklo to
@@ -693,11 +792,12 @@ const ZMER = (vstup) => {
           { koren: '.view.on .screen', zebrik: ELEVACE }))[0]
           || { receptu: 0, mimoZebrik: 0, seznamMimo: [] };
         if (m) { m.elevaci = el.receptu; m.mimoZebrik = el.mimoZebrik; m.seznamMimo = el.seznamMimo; }
-        // Povrch se sbírá vedle rozvržení, ne místo něj. Měření bydlí
-        // v preview/elevace.js a do stránky se dostane jedině jako
-        // CELÁ funkce prvním argumentem p.evaluate: funkce se přes
-        // argument poslat nedá, Playwright do stránky posílá jen data.
-        const pv = await p.evaluate(ZMER_POVRCH,
+        // Povrch se sbírá vedle rozvržení, ne místo něj. Od vlny 18 se
+        // sbírá po klíčích data-p (ZMER_POVRCH_PARY výš), ne prvním
+        // výskytem jako ZMER_POVRCH v elevace.js; seznam vlastností je
+        // týž. Do stránky se dostane jedině jako CELÁ funkce prvním
+        // argumentem p.evaluate, Playwright do stránky posílá jen data.
+        const pv = await p.evaluate(ZMER_POVRCH_PARY,
           { koren: '.view.on .screen', komponenty: KOMPONENTY });
         if (pv) {
           povrchStul[jmenoSkinu] = povrchStul[jmenoSkinu] || {};
@@ -772,7 +872,7 @@ const ZMER = (vstup) => {
       // číst v klidu, ne devět bodů po cestě.
       await p.evaluate(() => window.Etalon.app.dojedVse());
       await p.waitForTimeout(60);
-      const pv = await p.evaluate(ZMER_POVRCH,
+      const pv = await p.evaluate(ZMER_POVRCH_PARY,
         { koren: '.view.on .screen', komponenty: KOMPONENTY });
       if (pv) {
         povrchTelefon[jmenoSkinu] = povrchTelefon[jmenoSkinu] || {};
@@ -874,15 +974,21 @@ const ZMER = (vstup) => {
           const [w, v] = klic.split('|');
           if (Number(w) === sirka) stul[v] = povrchStul[jmenoSkinu][klic];
         });
+        // Porovnání je spárovaný prvek krát vlastnost; co je jen na
+        // jednom zařízení, se nepočítá (viz ZMER_POVRCH_PARY).
         Object.keys(tel).forEach(v => {
           if (!stul[v]) return;
           Object.keys(tel[v]).forEach(jmeno => {
-            if (stul[v][jmeno]) porovnani += Object.keys(tel[v][jmeno]).length;
+            if (!stul[v][jmeno]) return;
+            Object.keys(tel[v][jmeno]).forEach(k => {
+              if (stul[v][jmeno][k]) porovnani += Object.keys(tel[v][jmeno][k]).length;
+            });
           });
         });
-        porovnejPovrch(tel, stul).forEach(n => {
+        porovnejPovrchPary(tel, stul).forEach(n => {
           povrchRozdilu++;
-          const klic = n.jmeno + ' ' + n.vlastnost + ': ' + n.telefon + '  |  ' + n.stul;
+          const klic = n.jmeno + ' ' + n.vlastnost + ': ' + n.telefon + '  |  ' + n.stul +
+            '  (' + n.klic + ')';
           podleVlastnosti[klic] = podleVlastnosti[klic] || [];
           podleVlastnosti[klic].push(n.pohled + ' na ' + sirka + ' ' + jmenoSkinu);
         });

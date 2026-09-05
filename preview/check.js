@@ -47,6 +47,24 @@
    .screen na obdélník .stage. Podrobnosti u každého zásahu na svém
    místě v kódu.
 
+   CO SE ZMĚNILO 5. ZÁŘÍ (vlna 18, B2: oprava měření, ne výjimky)
+
+   Pixelový kontrast dostal samotest políčka (výřez se skrytou a s
+   viditelnou tuší) a tři opravy měření, každá s číslem u svého místa
+   v kódu: políčko vzniká jen z obdélníku s glyfem (radkyGlyfu
+   v SBER_TEXTU), podklad se čte pod glyfy a vedle nich, ne v celém
+   řádkovém boxu (kontrastPodGlyfy), a políčko bez glyfu se ptá, co
+   leží navrchu (ZAKRYTO). Před tím: 263 políček na podkladu, z toho
+   77 vad měření, a 956 na řádcích se 2 vadami a 22 řádky pod laťkou
+   (scratchpad/h-check.log ze 5. září 01:40). Po tom: 166 políček na
+   podkladu a 934 na řádcích, vad měření 0, pod laťkou 10, a všech
+   deset jsou překryvy dvou boků v rámečku galerie na Driver overview,
+   Client plus a Operations (scratchpad/DBfin/check-1.log). Rozdíl
+   v počtech není ztráta: 97 políček na podkladu byly obdélníky mezer
+   bez písmene (77 hlášených jako vada a 20 prošlých s číslem
+   z podkladu vedle) a 22 na řádcích slupky pod 60 procent výšky
+   řádku. Vada měření jde do návratového kódu stejně jako nález.
+
    ROZPOČET VYVÝŠENÉ PLOCHY, KTERÝ TU STÁL DO 20. SRPNA
 
    Do 20. srpna tenhle soubor počítal sloupec vyvysRamec, tedy podíl
@@ -81,6 +99,7 @@
 
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
@@ -101,6 +120,9 @@ const root = process.env.PAPAYAI_OUT
   : path.resolve(__dirname, '..');
 const file = 'file://' + path.join(root, 'nahled/index.html');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
+// Výřezy k prohlédnutí (vlna 18, B2) se do OUT zapisují přímo, ne přes
+// Playwright, takže adresář musí existovat dřív.
+fs.mkdirSync(OUT, { recursive: true });
 
 /* Přiznané výjimky. Rámeček galerie je malé zařízení, 302 na 648 bodů
    plochy, a na tyhle tři obrazovky nestačí. Rolují se, stejně jako
@@ -673,6 +695,81 @@ const jasTuse = (tus, r, g, b) => {
     Number(m[2]) * a + b * (1 - a));
 };
 
+/* KONTRAST POD GLYFY, NE V CELÉM OBDÉLNÍKU ŘÁDKU. OPRAVA MĚŘENÍ
+   (vlna 18, B2, dokončení 5. září).
+
+   Do vlny 18 se nejtmavší a nejsvětlejší pixel hledaly v celém
+   obdélníku políčka, a obdélník je řádkový box, ne písmeno: sahá i tam,
+   kam žádný tah glyfu nevede. Kde do něj zasáhne cizí hrana, měří se
+   hrana místo podkladu. Naměřeno 5. září na odznacích Hlavní nabídky
+   ve Dni naplocho (scratchpad/DBfin/sonda-znak.js): šest stejných
+   odznaků, bílá číslice na modrém kotouči rgb(13, 71, 161), a brána
+   hlásila 1,19 az 4,45:1 podle toho, jak hluboko do antialiasovaného
+   okraje kotouče padl roh obdélníku (jas rohového pixelu 0,186 na
+   jednom odznaku a 0,348 na sousedním, liší se jen subpixelovým
+   posunem); pod číslicí je všude táž modrá.
+
+   Glyf je pixel, který se mezi snímkem se skrytou a s viditelnou tuší
+   liší, tedy i antialiasovaný lem tahu. Podklad jsou tytéž pixely
+   a jejich sousedé na jeden pixel snímku, čtené ze snímku se skrytou
+   tuší: to je to, co leží pod písmenem a těsně vedle něj, a proti tomu
+   oko čte. Množina pod glyfy je podmnožina obdélníku, takže nový poměr
+   není nikdy nižší než starý (oba členy minima rostou, když se krajní
+   pixel přiblíží tuši); proto se u řádků seznamu počítá jen tam, kde
+   obdélník padl pod laťku, a políčko nad laťkou druhý snímek
+   nepotřebuje. Nula rozdílných pixelů znamená, že v obdélníku není
+   glyf: buď ho zakrývá cizí prvek (ZAKRYTO níž, skutečný nález), nebo
+   měření míří vedle (vada měření). Vrací i poměr z celého obdélníku
+   (obdelnik), aby vada měření měla v logu číslo, které ji prozradilo,
+   a aby se u řádků dalo rozhodnout bez druhého snímku (s = null).
+
+   Po opravě (scratchpad/DBfin/check-1.log): odznaky mezi nálezy
+   nejsou, z 22 řádků pod laťkou zbylo 10 a všech deset jsou písma
+   přes sebe (ZAKRYTO, nebo cizí tuš pod glyfy, 1,00 a 1,23:1);
+   popisek na Cashflow, který měl v obdélníku 1,00 a 1,23:1, je nad
+   laťkou, protože cizí sloupec textu stojí vedle jeho glyfů, ne pod
+   nimi. Pět nejtěsnějších políček na podkladu se pohnulo nejvýš
+   o 0,05 (5,05 na 5,10:1). */
+const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
+  const w = bez.w, kan = bez.kan;
+  const glyf = new Uint8Array(bez.w * bez.h);
+  let glyfu = 0;
+  if (s && s.w === bez.w && s.h === bez.h && s.kan === bez.kan)
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const o = (y * w + x) * kan;
+        for (let i = 0; i < kan; i++)
+          if (bez.px[o + i] !== s.px[o + i]) { glyf[y * w + x] = 1; glyfu++; break; }
+      }
+  const kraje = jenPodGlyfy => {
+    let nejtmavsi = 2, nejsvetlejsi = -1;
+    let tm = [0, 0, 0], sv = [255, 255, 255];
+    const vezmi = (x, y) => {
+      const o = (y * w + x) * kan;
+      const L = jasKanalu(bez.px[o], bez.px[o + 1], bez.px[o + 2]);
+      if (L < nejtmavsi) { nejtmavsi = L; tm = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
+      if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
+    };
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        if (!jenPodGlyfy) { vezmi(x, y); continue; }
+        if (!glyf[y * w + x]) continue;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx >= x0 && yy >= y0 && xx < x1 && yy < y1) vezmi(xx, yy);
+          }
+      }
+    if (nejsvetlejsi < 0) return null;
+    // Tuš se skládá na každý z obou krajních pixelů zvlášť, protože
+    // text s krytím má na tmavém a na světlém podkladu jiný jas.
+    return Math.min(
+      pomerJasu(jasTuse(tus, tm[0], tm[1], tm[2]), nejtmavsi),
+      pomerJasu(jasTuse(tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
+  };
+  return { glyfu, obdelnik: kraje(false), pomer: glyfu ? kraje(true) : null };
+};
+
 /* Kde se text nesmí měřit proti tokenu. Sklo a povrch předmětu
    (--surf-a) i drážka (--well-a se stínem uvnitř) jsou jiný podklad než
    panel, a právě proti panelu je tuš 3 změřená. Přesně tahle past je
@@ -743,6 +840,41 @@ async function dojedPrichody(p) {
   });
 }
 
+/* DOJEZD PŘECHODŮ KŮŽE. OPRAVA MĚŘENÍ (vlna 18, B2), NE OZDOBA.
+
+   Přepnutí vzhledu (document.body.className) spouští na tokenech
+   barvy přechod 250 ms (transition: all), jenže v bezhlavém prohlížeči
+   se přechod nerozběhne přepnutím třídy, ale až prvním přepočtem stylů,
+   a ten tu do vlny 18 vyvolal až sběr textu sám. Čekání 350 ms po
+   přepnutí tak čekalo na nic: naměřeno 4. září sondou nad galerií
+   (scratchpad/DB/probe-report.js) po přepnutí z Noci na Den naplocho
+   a po 350 ms plus dojedVse: 1670 běžících přechodů s currentTime 0
+   z 250, tuš papíru Reportu podle getComputedStyle pořád
+   rgb(255, 255, 255) z Noci, a sběr pak zapsal tuš, jakou zrovna
+   stihl přechod: u papíru bílou, u voliče na Jobs bílou, u jiných
+   prvků rgba(1, 1, 1, 0.87) místo rgba(0, 0, 0, 0.87). Bílá tuš na
+   bílém papíře dala 1,05:1 na 82 řádcích a 1,04:1 na voliči, tedy
+   celých 83 z 91 řádků, které brána před vlnou 18 hlásila pod laťkou.
+   Nebyl to kontrast, byla to barva z předchozího průchodu.
+
+   Náprava: po přepnutí se styl přepočte hned (offsetHeight), přechody
+   tím vzniknou, jedním snímkem později se všechny CSS přechody dojedou
+   (finish) a druhým snímkem se dojetý stav vykreslí. Teprve pak se
+   čte barva i fotí. Totéž platí pro přepnutí .vybrano na řádcích:
+   vrstva stavu má také přechod a snímek uprostřed něj by měřil
+   poloviční krytí. */
+async function dojedPrechody(p) {
+  await p.evaluate(() => new Promise(resolve => {
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => {
+      document.getAnimations().forEach(a => {
+        try { if (a.constructor && a.constructor.name === 'CSSTransition') a.finish(); } catch (e) {}
+      });
+      requestAnimationFrame(() => resolve());
+    });
+  }));
+}
+
 const SBER_TEXTU = (podklady) => {
   const orezano = el => {
     const r = el.getBoundingClientRect();
@@ -773,6 +905,59 @@ const SBER_TEXTU = (podklady) => {
     return true;
   };
 
+  const tusPisma = s => {
+    const f = s.webkitTextFillColor;
+    return f && f !== 'currentcolor' ? f : s.color;
+  };
+  const krytiTuse = tus => {
+    const m = String(tus).match(/[\d.]+/g);
+    return m && m.length > 3 ? Number(m[3]) : 1;
+  };
+  /* OBDÉLNÍKY ŘÁDKŮ JEN TAM, KDE JE GLYF. OPRAVA MĚŘENÍ (vlna 18, B2,
+     dokončení 5. září). Range.getClientRects() nad obsahem nosiče vrací
+     v sazbě pre-wrap (papír Reportu, 30-report.html) zvlášť i kusy
+     textu bez jediného písmene: odsazení řádku dvěma mezerami (6,24
+     bodu na 14 bodech písma) a visící mezeru za měkkým zlomem (3,12
+     bodu). Oba projdou sítem "w < 2" níž a stanou se políčkem, ve
+     kterém není co měřit: výřez se skrytou i viditelnou tuší je
+     bajtově shodný. Naměřeno sondou nad sestavenou galerií
+     (scratchpad/DBfin/sonda-papir.js): 85 obdélníků na 808 znacích
+     papíru, z toho 44 bez glyfu; ve Dni jich sběr vzal 8 z 25 políček
+     papíru, ve Dni naplocho 29 z 82 (obojí krát dva, papír i jeho
+     nosič se měří zvlášť), a všech 77 vad měření, které brána hlásila
+     na papíru Reportu, byly právě tyhle obdélníky. Dalších 7 ve Dni
+     naplocho prošlo jako změřené, protože výřez visící mezery chytil
+     lem posledního písmene a snímky se lišily o pixel; v součtu čtyř
+     vzhledů jich tak prošlo 20. Po opravě má tabulka 166 políček a 0
+     vad měření (scratchpad/DBfin/check-1.log), tedy 263 minus 77
+     minus 20, a papír Reportu dává ve Dni 15 políček místo 25, ve Dni
+     naplocho 45 místo 82, samotest 0 shodných z 15 a z 45.
+
+     Obdélník se bere jen tehdy, když se s ním protíná obdélník
+     některého slova (běh znaků bez mezery) v témž nosiči. Pořadí
+     zbylých se zachová, takže index řádku (radek) platí stejně ve
+     sběru i v přepočtu před focením (OSVEZ_TEXTU níž, který má tutéž
+     funkci opsanou). */
+  const radkyGlyfu = nosic => {
+    const rg = document.createRange();
+    rg.selectNodeContents(nosic);
+    const slova = [];
+    const chodec = document.createTreeWalker(nosic, NodeFilter.SHOW_TEXT);
+    let uzel;
+    while ((uzel = chodec.nextNode())) {
+      const re = /\S+/g;
+      let m;
+      while ((m = re.exec(uzel.textContent))) {
+        const slovo = document.createRange();
+        slovo.setStart(uzel, m.index);
+        slovo.setEnd(uzel, m.index + m[0].length);
+        slova.push(...slovo.getClientRects());
+      }
+    }
+    return [...rg.getClientRects()].filter(q => slova.some(z =>
+      Math.min(q.right, z.right) - Math.max(q.left, z.left) > 0.5 &&
+      Math.min(q.bottom, z.bottom) - Math.max(q.top, z.top) > 0.5));
+  };
   const out = [];
   let poradi = 0;
   document.querySelectorAll('.phone-slot').forEach(slot => {
@@ -854,8 +1039,19 @@ const SBER_TEXTU = (podklady) => {
          podle WCAG velký text a platí pro něj 3:1, ne 4.5:1. Tuhle
          mírnější mez brána zatím neumí a je to vědomá díra; hlásí se
          radši nahlas, než aby se velké číslo měřilo proti cizí laťce. */
-      const px = parseFloat(s.fontSize);
+      /* Velikost i tuš se čtou z NOSIČE, ne z prvku podkladu: papír
+         Reportu (div.papir) má písmo 16 bodů a text v něm (div.text)
+         14, a brána do 5. září psala u řádků papíru "16px" (h-check.log
+         ze 5. září). Laťka 24 bodů se má ptát písma, které se kreslí. */
+      const sN = nosic === el ? s : getComputedStyle(nosic);
+      const px = parseFloat(sN.fontSize);
       if (px > 24) return;
+      /* TUŠ SE ČTE Z -webkit-text-fill-color, NE JEN Z color. Písmo
+         kreslí výplň, a když ji někdo nastaví zvlášť (přechodový nápis,
+         průhledná výplň pod rytinou), color říká něco jiného, než co je
+         na obrazovce. Krytí 0 znamená, že písmo se nekreslí vůbec: takové
+         políčko se neměří a hlásí se počtem, viz pruhledna níž. */
+      const tus = tusPisma(sN);
       const clip = orezano(el);
       let radky;
       if (pole) {
@@ -865,9 +1061,7 @@ const SBER_TEXTU = (podklady) => {
                    right: r.right - parseFloat(s.paddingRight),
                    top: stred - px * 0.62, bottom: stred + px * 0.62 }];
       } else {
-        const rg = document.createRange();
-        rg.selectNodeContents(nosic);
-        radky = [...rg.getClientRects()];
+        radky = radkyGlyfu(nosic);
       }
       let vzato = false;
       // Pořadové číslo prvku se musí znát UŽ TEĎ, protože políčko si ho
@@ -899,7 +1093,7 @@ const SBER_TEXTU = (podklady) => {
             (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''),
           text: text.slice(0, 20),
           px,
-          tus: s.color,
+          tus, pruhledna: krytiTuse(tus) === 0,
           x: x + window.scrollX, y: y + window.scrollY, w, h,
           mereno: mojeMereno, radek: iRadku, pole: !!pole
         });
@@ -975,9 +1169,26 @@ const OSVEZ_TEXTU = (k) => {
                top: stred - px * 0.62, bottom: stred + px * 0.62 }];
   } else {
     const nosic = el.querySelector(':scope > [data-mereno-nosic]') || el;
+    // Opis radkyGlyfu ze SBER_TEXTU (důvod a čísla tam): jen obdélníky
+    // s glyfem, v témž pořadí, jinak by index radek ukázal jinam.
     const rg = document.createRange();
     rg.selectNodeContents(nosic);
-    radky = [...rg.getClientRects()];
+    const slova = [];
+    const chodec = document.createTreeWalker(nosic, NodeFilter.SHOW_TEXT);
+    let uzel;
+    while ((uzel = chodec.nextNode())) {
+      const re = /\S+/g;
+      let m;
+      while ((m = re.exec(uzel.textContent))) {
+        const slovo = document.createRange();
+        slovo.setStart(uzel, m.index);
+        slovo.setEnd(uzel, m.index + m[0].length);
+        slova.push(...slovo.getClientRects());
+      }
+    }
+    radky = [...rg.getClientRects()].filter(q => slova.some(z =>
+      Math.min(q.right, z.right) - Math.max(q.left, z.left) > 0.5 &&
+      Math.min(q.bottom, z.bottom) - Math.max(q.top, z.top) > 0.5));
   }
   const q = radky[k.radek];
   if (!q) return null;
@@ -997,6 +1208,44 @@ const OSVEZ_TEXTU = (k) => {
   const r = Math.min(innerWidth, x + w), d = Math.min(innerHeight, y + h);
   if (r - l < 2 || d - t < 2) return null;
   return { x: l, y: t, w: r - l, h: d - t };
+};
+
+/* CO LEŽÍ NAVRCHU V MÍSTĚ POLÍČKA. Ptá se jen políčko, ve kterém
+   samotest nenašel jediný pixel glyfu (kontrastPodGlyfy), a odpovídá
+   na otázku proč: zakrývá li písmo cizí prvek, není to vada měření,
+   ale nález, a ten nejhorší možný, protože z textu není vidět nic.
+   Naměřeno 5. září (scratchpad/DBfin/sonda-radky.js): na Driver
+   overview leží přes popisek řádku v boku čip stavu z centra
+   upozornění (brána to hlásila jako vadu měření, 2 políčka, Den a
+   Noc), na Client plus přes popisek ujednání hodnota z řádku kontaktní
+   osoby, na Operations přes řádek úkolu částka smlouvy; v rámečku
+   galerie se tam dva boky kreslí přes sebe, levý sražený na jedno
+   písmeno na řádek (snímky scratchpad/DBfin/slot-skin-den-*.png).
+   Kde se písma překrývají jen zčásti, glyfy zůstanou a kontrast se
+   změří proti cizí tuši (7 políček na 1,00:1 v h-check.log
+   ze 5. září); tady se řeší jen úplné zakrytí.
+
+   Cizí je prvek, který není měřeným prvkem, jeho potomkem (nosič
+   textu, vnořená značka) ani předkem (řádek s vrstvou stavu na
+   pseudoprvku, plocha). Bod je střed políčka; kdo je mimo okno,
+   přiveze se oknem, ne vnitřním rolováním, aby se nehnulo nic, co je
+   sebrané. Vrací značku zakrývajícího prvku, nebo null. */
+const ZAKRYTO = (k) => {
+  const el = document.querySelector('[data-mereno="' + k.mereno + '"]');
+  if (!el) return null;
+  let vx = k.x, vy = k.y;
+  if (!k.vOkne) {
+    vx = k.x - window.scrollX; vy = k.y - window.scrollY;
+    if (vy < 0 || vy > innerHeight || vx < 0 || vx > innerWidth) {
+      window.scrollTo(Math.max(0, k.x - innerWidth / 2), Math.max(0, k.y - innerHeight / 2));
+      vx = k.x - window.scrollX; vy = k.y - window.scrollY;
+    }
+  }
+  const na = document.elementFromPoint(vx, vy);
+  if (!na || na === el || el.contains(na) || na.contains(el)) return null;
+  return na.tagName.toLowerCase() +
+    (typeof na.className === 'string' && na.className ? '.' + na.className.split(' ')[0] : '') +
+    ' ' + JSON.stringify((na.textContent || '').trim().slice(0, 12));
 };
 
 /* Přiznané výjimky kontrastu na řádku seznamu. Klíč je
@@ -1207,6 +1456,14 @@ const SBER_RADKU = () => {
     return true;
   };
 
+  const tusPisma = s => {
+    const f = s.webkitTextFillColor;
+    return f && f !== 'currentcolor' ? f : s.color;
+  };
+  const krytiTuse = tus => {
+    const m = String(tus).match(/[\d.]+/g);
+    return m && m.length > 3 ? Number(m[3]) : 1;
+  };
   const out = [];
   let poradi = 0;
   document.querySelectorAll('.phone-slot').forEach(slot => {
@@ -1245,20 +1502,49 @@ const SBER_RADKU = () => {
             const rg = document.createRange();
             rg.setStart(n, 0);
             rg.setEnd(n, n.textContent.length);
-            rects.push(...rg.getClientRects());
+            /* Jen obdélníky, ve kterých je glyf: kus textu bez písmene
+               (odsazení, visící mezera za zlomem) políčko není. Týž
+               postup a týž důvod jako radkyGlyfu v SBER_TEXTU. */
+            const slova = [];
+            const re = /\S+/g;
+            let m;
+            while ((m = re.exec(n.textContent))) {
+              const slovo = document.createRange();
+              slovo.setStart(n, m.index);
+              slovo.setEnd(n, m.index + m[0].length);
+              slova.push(...slovo.getClientRects());
+            }
+            rects.push(...[...rg.getClientRects()].filter(q => slova.some(z =>
+              Math.min(q.right, z.right) - Math.max(q.left, z.left) > 0.5 &&
+              Math.min(q.bottom, z.bottom) - Math.max(q.top, z.top) > 0.5)));
           });
         let vzato = false;
+        // Pořadové číslo si políčko odnáší kvůli ZAKRYTO, stejně jako v SBER_TEXTU.
+        const mojeMereno = poradi;
         rects.forEach(q => {
           const x = Math.max(q.left, clip.l, rr.l), y = Math.max(q.top, clip.t, rr.t);
           const w = Math.min(q.right, clip.r, rr.r) - x;
           const h = Math.min(q.bottom, clip.b, rr.b) - y;
           if (w < 2 || h < 2) return;
+          /* Slupka řádku useknutého hranou plochy se neměří, táž mez
+             60 procent jako v SBER_TEXTU. Naměřeno 5. září na Promises
+             (scratchpad/DBfin/sonda-radky.js): z řádku 31,2 bodu
+             vysokého zbylo nad dolní hranou plochy 13,3 bodu a z textu
+             hodnoty 3,9 bodu z 15,6, tedy 25 procent; brána z toho
+             hlásila 4,42:1 v Noci naplocho, změřeno z vršků písmen
+             a hrany. Slupek je 22 z 956 políček (4 ve Dni, 4 v Noci,
+             7 a 7 naplocho), obdélníků bez glyfu na řádcích 0; změřeno
+             scratchpad/DBfin/sonda-radky-pocet.js, počet v logu klesl
+             z 956 na 934. */
+          if (h < (q.bottom - q.top) * 0.6) return;
           vzato = true;
           policka.push({ znacka: el.tagName.toLowerCase() +
             (typeof el.className === 'string' && el.className
               ? '.' + el.className.split(' ')[0] : ''),
-            text: text.slice(0, 20), px, tus: s.color,
-            x: x + window.scrollX, y: y + window.scrollY, w, h });
+            text: text.slice(0, 20), px, tus: tusPisma(s),
+            pruhledna: krytiTuse(tusPisma(s)) === 0,
+            x: x + window.scrollX, y: y + window.scrollY, w, h,
+            mereno: mojeMereno });
         });
         if (vzato) el.dataset.mereno = String(poradi++);
       });
@@ -1504,44 +1790,81 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
     }, skin);
     await p.waitForTimeout(350);
+    await dojedPrechody(p);
     await dojedPrichody(p);
     const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
     // Barvu písma i rytinu je nutné sebrat naráz: rytina je text-shadow
     // a kreslila by se dál i pod průhledným písmem.
+    /* I POTOMKŮM. Pravidlo jen na [data-mereno] by nechalo tuš potomku
+       s vlastní barvou (span.k-popis v segmentu voliče má 0,6 proti 0,7
+       segmentu; sonda scratchpad/DBfin/sonda-tus.js napočítala 3 z 12
+       prvků na podkladu a 11 z 206 na řádcích s takovým potomkem).
+       Dnes je každý z nich měřený sám, takže vlastní data-mereno má
+       a rozdíl je nula; pravidlo tu stojí pro potomka, který by měřený
+       nebyl, protože jeho tuš by se pak měřila jako podklad.
+
+       RYTINA SE PŘI MĚŘENÍ MAŽE DÁL, a je to rozhodnutí, ne opomenutí.
+       Stín 1px 1px v ose 145 stupňů (docs/material.md) kreslí text,
+       ne plocha; při skryté tuši by zůstal na snímku sám a měřil by se
+       jako podklad, tedy stín proti tuši. Dráha D0 to změřila oběma
+       způsoby (scratchpad/D0/rytina.json, 20 párů, 3 pohledy, oba
+       skiny): rozdíl poměru se stínem a bez něj je nejvýš 0,11
+       (Noc, 4,87 proti 4,78) a ve Dni do 0,02 opačným směrem, žádný
+       pár tím laťku 4,5 nepřekročí ani nepodleze. Pod glyfy
+       (kontrastPodGlyfy) se ostatně stín počítá jako soused tahu. */
     const skryv = await p.addStyleTag({ content:
-      '[data-mereno], [data-mereno]::placeholder {' +
+      '[data-mereno], [data-mereno] *, [data-mereno]::placeholder {' +
       ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
       ' text-shadow: none !important; caret-color: transparent !important; }' });
     await p.waitForTimeout(200);
-    let zmizelo = 0;
+    let zmizelo = 0, pruhlednych = 0;
     for (const k of policka) {
+      if (k.pruhledna) { pruhlednych++; continue; }
       // Obdélník ze sběru je jen adresa prvku, ne místo na fotce: než
       // se fotí, prvek se přiveze do zřetele znovu a obdélník se
       // přepočítá. Viz OSVEZ_TEXTU výš.
       const cerstve = await p.evaluate(OSVEZ_TEXTU, k);
       if (!cerstve) { zmizelo++; continue; }
       k.x = cerstve.x; k.y = cerstve.y; k.w = cerstve.w; k.h = cerstve.h;
-      const snimek = await p.screenshot({
-        clip: { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) } });
+      const klip = { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) };
+      const snimek = await p.screenshot({ clip: klip });
+      /* SAMOTEST POLÍČKA (vlna 18, B2). Totéž místo se vyfotí ještě
+         jednou s viditelnou tuší. Pixely, které se mezi oběma snímky
+         liší, jsou glyfy, a jen pod nimi a vedle nich se měří podklad
+         (kontrastPodGlyfy). Když se neliší ani jeden, v políčku žádné
+         písmo není: buď ho zakrývá cizí prvek (ZAKRYTO, skutečný nález,
+         poměr jedna, protože z písma není vidět nic), nebo měření míří
+         vedle a hlásí se VADA MĚŘENÍ s adresou, ne kontrast. Přesně
+         tenhle podpis (9 políček na 1,00:1 v klidu i ve výběru) měla
+         brána před vlnou 18 a stejnou vadu (výřez mimo prvek) už jednou
+         opravoval OSVEZ_TEXTU. Cena: druhý snímek téhož klipu, malý
+         výřez okna. */
+      await skryv.evaluate(n => { n.disabled = true; });
+      const sTusi = await p.screenshot({ clip: klip });
+      await skryv.evaluate(n => { n.disabled = false; });
       const d = dekodujPng(snimek);
-      let nejtmavsi = 2, nejsvetlejsi = -1;
-      let tm = [0, 0, 0], sv = [255, 255, 255];
-      for (let i = 0; i < d.w * d.h; i++) {
-        const o = i * d.kan;
-        const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
-        if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
-        if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
+      const g = kontrastPodGlyfy(k.tus, d, dekodujPng(sTusi), 0, 0, d.w, d.h);
+      const zakryto = g.glyfu ? null : await p.evaluate(ZAKRYTO, { mereno: k.mereno,
+        x: klip.x + klip.width / 2, y: klip.y + klip.height / 2, vOkne: true });
+      const bezTuse = !g.glyfu && !zakryto;
+      const zaznam = { skin: skin.slice(5), ...k, bezTuse, zakryto,
+        nejhorsi: g.glyfu ? g.pomer : (zakryto ? 1 : g.obdelnik) };
+      /* Výřez pod 1,5:1 se ukládá k prohlédnutí: takové číslo je buď
+         vada měření, nebo text, který doopravdy není vidět, a obojí se
+         má posoudit okem, ne z tabulky. */
+      if (zaznam.nejhorsi < 1.5 || bezTuse) {
+        const f = path.join(OUT, 'vyrez-' + skin.replace(/\s+/g, '-').slice(5) + '-' +
+          (k.obrazovka + '-' + k.znacka + '-' + k.mereno + '-' + k.radek).replace(/[^\w.-]+/g, '_') + '.png');
+        fs.writeFileSync(f, sTusi);
+        zaznam.vyrez = f;
       }
-      // Tuš se skládá na každý z obou krajních pixelů zvlášť, protože
-      // text s krytím má na tmavém a na světlém podkladu jiný jas.
-      textNaPodkladu.push({ skin: skin.slice(5), ...k,
-        nejhorsi: Math.min(
-          pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
-          pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi)) });
+      textNaPodkladu.push(zaznam);
     }
     if (zmizelo) console.log('  ' + skin + ': ' + zmizelo +
       ' políček se před focením nedalo přepočítat (prvek zmizel nebo z řádku' +
       ' zbyla slupka pod 60 procenty výšky), neměří se');
+    if (pruhlednych) console.log('  ' + skin + ': ' + pruhlednych +
+      ' políček s tuší o krytí 0 (písmo se nekreslí), neměří se');
     await skryv.evaluate(n => n.remove());
   }
   await p.evaluate(() => {
@@ -1549,15 +1872,35 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
     document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
   });
 
-  const propadlo = textNaPodkladu.filter(t => t.nejhorsi < 4.5);
+  /* Vady měření zvlášť, skutečné nálezy zvlášť. Políčko bez tuše
+     (samotest výš) není kontrast a nesmí se s ním míchat: před vlnou 18
+     brána vypsala 91 řádků, z toho 82 byla jedna věta z papíru Reportu
+     opakovaná po řádcích, a nešlo z toho poznat, kolik nálezů je. */
+  const vadyMereni = textNaPodkladu.filter(t => t.bezTuse);
+  const zmereno = textNaPodkladu.filter(t => !t.bezTuse);
+  const propadlo = zmereno.filter(t => t.nejhorsi < 4.5);
   console.log('\nkontrast textu do 24 bodů na skle a v drážce, měřený na vykreslených pixelech:');
-  console.log('  políček ' + textNaPodkladu.length + ' na obou skinech, laťka 4.5:1');
-  const ukaz = (propadlo.length ? [...propadlo].sort((a, b) => a.nejhorsi - b.nejhorsi) : [...textNaPodkladu].sort((a, b) => a.nejhorsi - b.nejhorsi).slice(0, 5));
-  ukaz.forEach(t => console.log(
-    '  ' + t.nejhorsi.toFixed(2).padStart(6) + ':1  ' + t.skin.padEnd(4) + ' ' +
+  console.log('  políček ' + textNaPodkladu.length + ' na obou skinech, laťka 4.5:1' +
+    ', z toho vad měření ' + vadyMereni.length + ', změřených ' + zmereno.length);
+  const radekPolicka = t => '  ' + t.nejhorsi.toFixed(2).padStart(6) + ':1  ' + t.skin.padEnd(4) + ' ' +
     (t.px + 'px').padStart(7) + '  ' + t.obrazovka.padEnd(16) + ' ' +
-    t.podklad.padEnd(15) + ' ' + t.znacka.padEnd(16) + ' ' + JSON.stringify(t.text) +
-    (t.nejhorsi < 4.5 ? '   POD LAŤKOU' : '')));
+    t.podklad.padEnd(15) + ' ' + t.znacka.padEnd(16) + ' ' + JSON.stringify(t.text);
+  // Táž věta na témž podkladu se vypíše jednou s počtem, ne po řádcích.
+  const slouceno = (seznam, pripona) => {
+    const sk = {};
+    seznam.forEach(t => { const r = radekPolicka(t); sk[r] = sk[r] || []; sk[r].push(t); });
+    return Object.entries(sk).sort((a, b) => a[1][0].nejhorsi - b[1][0].nejhorsi)
+      .map(([r, ts]) => r + (ts.length > 1 ? '   (' + ts.length + ' políček)' : '') + pripona(ts[0]));
+  };
+  if (vadyMereni.length) {
+    console.log('  VADA MĚŘENÍ (' + vadyMereni.length + ' políček): výřez se skrytou i viditelnou' +
+      ' tuší je bajtově shodný, v políčku není písmo a nic ho nezakrývá; adresa a výřez:');
+    slouceno(vadyMereni, t => '   ' + t.vyrez).forEach(r => console.log(r));
+  }
+  const ukaz = propadlo.length ? slouceno(propadlo, t => '   POD LAŤKOU' +
+      (t.zakryto ? ', ZAKRYTO ' + t.zakryto : '') + (t.vyrez ? ' ' + t.vyrez : ''))
+    : slouceno([...zmereno].sort((a, b) => a.nejhorsi - b.nejhorsi).slice(0, 5), () => '');
+  ukaz.forEach(r => console.log(r));
   if (!propadlo.length) console.log('  nic pod laťkou, výš je pět nejtěsnějších');
   // Prázdný sběr by prošel tiše, a přesně tím brány pustily balík.
   // Volič, drážka data a papír reportu na obrazovkách jsou, tak se musí
@@ -1595,6 +1938,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      obsahem. Nula znamená, že zvýraznění pod písmeno nesahá. */
   const radkoveStavy = [['klid', false], ['vybráno', true]];
   const naRadku = {};
+  let pruhlednychNaRadku = 0;
   for (const skin of VZHLEDY) {
     for (const [jmenoStavu, zvyraznit] of radkoveStavy) {
       await p.evaluate(([s, zv]) => {
@@ -1622,10 +1966,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           .forEach(r => r.classList.toggle('vybrano', zv));
       }, [skin, zvyraznit]);
       await p.waitForTimeout(350);
+      await dojedPrechody(p);
       await dojedPrichody(p);
       const radky = await p.evaluate(SBER_RADKU);
       const skryv = await p.addStyleTag({ content:
-        '[data-mereno], [data-mereno]::placeholder {' +
+        '[data-mereno], [data-mereno] *, [data-mereno]::placeholder {' +
         ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
         ' text-shadow: none !important; caret-color: transparent !important; }' });
       await p.waitForTimeout(200);
@@ -1674,31 +2019,58 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
         // v bodech. Poměr se počítá z obrázku, ne z konstanty: kdo změní
         // měřítko okna, nesmí tím tiše posunout všechna políčka.
         const mer = d.w / Math.max(1, r.w);
-        r.policka.forEach(k => {
+        /* SAMOTEST POLÍČKA NA ŘÁDKU (vlna 18, B2), týž jako u políček na
+           podkladu výš, jen úsporněji: druhý snímek řádku s viditelnou
+           tuší se fotí až tehdy, když některé políčko řádku padne pod
+           laťku podle celého obdélníku. Poměr z obdélníku je dolní mez
+           poměru pod glyfy (kontrastPodGlyfy), takže políčko nad laťkou
+           druhý snímek nepotřebuje; políčko pod ní se přeměří pod glyfy
+           a bez jediného glyfu se zeptá ZAKRYTO. Fotit všech 346 řádků
+           dvakrát v osmi průchodech by přidalo zhruba 490 s (177 ms na
+           snímek, měřeno výš) a nic navíc by neřeklo. */
+        let dTus = null;
+        const sTusi = async () => {
+          if (dTus) return dTus;
+          await skryv.evaluate(n => { n.disabled = true; });
+          const sn = vys <= okno
+            ? await p.screenshot({ clip: { x: r.x, y: r.y - (await p.evaluate(() => window.scrollY)),
+                width: Math.max(1, r.w), height: vys } })
+            : await p.screenshot({ fullPage: true, clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: vys } });
+          await skryv.evaluate(n => { n.disabled = false; });
+          dTus = { png: sn, d: dekodujPng(sn) };
+          return dTus;
+        };
+        for (const k of r.policka) {
+          if (k.pruhledna) { pruhlednychNaRadku++; continue; }
           const x0 = Math.max(0, Math.round((k.x - r.x) * mer));
           const y0 = Math.max(0, Math.round((k.y - r.y) * mer));
           const x1 = Math.min(d.w, Math.round((k.x - r.x + k.w) * mer));
           const y1 = Math.min(d.h, Math.round((k.y - r.y + k.h) * mer));
-          let nejtmavsi = 2, nejsvetlejsi = -1;
-          let tm = [0, 0, 0], sv = [255, 255, 255];
-          for (let y = y0; y < y1; y++)
-            for (let x = x0; x < x1; x++) {
-              const o = (y * d.w + x) * d.kan;
-              const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
-              if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
-              if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
-            }
-          if (nejsvetlejsi < 0) return;
-          const pomer = Math.min(
-            pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
-            pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
+          let pomer = kontrastPodGlyfy(k.tus, d, null, x0, y0, x1, y1).obdelnik;
+          if (pomer === null) continue;
           const klic = skin + '|' + r.obrazovka + '|' + r.druh + '|' + k.znacka + '|' + k.text +
             '|' + Math.round(k.x) + ',' + Math.round(k.y);
           naRadku[klic] = naRadku[klic] || { skin: skin.slice(5), obrazovka: r.obrazovka,
             druh: r.druh, znacka: k.znacka, text: k.text, px: k.px,
-            zvyraznitelny: r.zvyraznitelny };
+            zvyraznitelny: r.zvyraznitelny, bezTuse: false, zakryto: null };
+          if (pomer < 4.5) {
+            const t = await sTusi();
+            const g = kontrastPodGlyfy(k.tus, d, t.d, x0, y0, x1, y1);
+            if (g.glyfu) pomer = g.pomer;
+            else {
+              const z = await p.evaluate(ZAKRYTO, { mereno: k.mereno, x: k.x + k.w / 2, y: k.y + k.h / 2 });
+              if (z) { naRadku[klic].zakryto = z; pomer = 1; } else naRadku[klic].bezTuse = true;
+            }
+            if (pomer < 1.5 || naRadku[klic].bezTuse) {
+              const f = path.join(OUT, 'vyrez-radek-' + skin.replace(/\s+/g, '-').slice(5) + '-' +
+                (r.obrazovka + '-' + k.znacka + '-' + jmenoStavu + '-' + Math.round(k.x) + '-' + Math.round(k.y))
+                  .replace(/[^\w.-]+/g, '_') + '.png');
+              fs.writeFileSync(f, t.png);
+              naRadku[klic].vyrez = f;
+            }
+          }
           naRadku[klic][jmenoStavu] = pomer;
-        });
+        }
       }
       await skryv.evaluate(n => n.remove());
     }
@@ -1713,7 +2085,10 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
     window.scrollTo(0, 0);
   });
 
-  const radkove = Object.values(naRadku).filter(t => t.klid != null && t['vybráno'] != null);
+  const radkoveVse = Object.values(naRadku).filter(t => t.klid != null && t['vybráno'] != null);
+  // Políčko bez tuše (samotest) je vada měření, ne kontrast; hlásí se zvlášť.
+  const radkoveVady = radkoveVse.filter(t => t.bezTuse);
+  const radkove = radkoveVse.filter(t => !t.bezTuse);
   // Zvýrazněný stav se hodnotí jen tam, kde do něj appka umí přijít.
   const podLatkou = t => t.klid < 4.5 || (t.zvyraznitelny && t['vybráno'] < 4.5);
   const klicVyjimky = t => t.skin + '|' + t.obrazovka + '|' + t.znacka + '|' + t.text;
@@ -1723,7 +2098,21 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const vyjimkyBezNalezu = Object.keys(VYJIMKY_KONTRAST)
     .filter(k => !radkoveVsechny.some(t => klicVyjimky(t) === k));
   console.log('\nkontrast textu na řádku seznamu, v klidu i ve zvýrazněném stavu:');
-  console.log('  políček ' + radkove.length + ' na obou skinech, laťka 4.5:1 v obou stavech');
+  console.log('  políček ' + radkoveVse.length + ' na obou skinech, laťka 4.5:1 v obou stavech' +
+    ', z toho vad měření ' + radkoveVady.length + ', změřených ' + radkove.length +
+    (pruhlednychNaRadku ? ', s tuší o krytí 0 vynecháno ' + pruhlednychNaRadku : ''));
+  if (radkoveVady.length) {
+    console.log('  VADA MĚŘENÍ (' + radkoveVady.length + ' políček): výřez se skrytou i viditelnou' +
+      ' tuší je bajtově shodný, v políčku není písmo a nic ho nezakrývá; adresa a výřez:');
+    const sk = {};
+    radkoveVady.forEach(t => {
+      const r = '    ' + t.skin.padEnd(10) + ' ' + t.obrazovka.padEnd(21) + ' ' + t.druh.padEnd(5) + ' ' +
+        t.znacka.padEnd(12) + ' ' + JSON.stringify(t.text) + '  klid ' + t.klid.toFixed(2) + ':1';
+      sk[r] = sk[r] || []; sk[r].push(t);
+    });
+    Object.entries(sk).forEach(([r, ts]) => console.log(r +
+      (ts.length > 1 ? '   (' + ts.length + ' políček)' : '') + '   ' + (ts[0].vyrez || '')));
+  }
   if (!radkove.length) {
     console.log('  POTÍŽ: měření nenašlo na řádcích ani jedno políčko textu');
   } else {
@@ -1738,14 +2127,20 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       (t.px + 'px').padStart(6) + '  ' + t.obrazovka.padEnd(21) + ' ' +
       t.druh.padEnd(5) + ' ' + t.znacka.padEnd(12) + ' ' + JSON.stringify(t.text) +
       (t.nejhorsi >= 4.5 ? ''
-        : (VYJIMKY_KONTRAST[klicVyjimky(t)] ? '   přiznaná výjimka' : '   POD LAŤKOU'));
+        : (VYJIMKY_KONTRAST[klicVyjimky(t)] ? '   přiznaná výjimka' : '   POD LAŤKOU')) +
+      (t.zakryto ? '   ZAKRYTO ' + t.zakryto : '');
     console.log('  z toho na řádcích, na které se dá ťuknout: ' +
       radkove.filter(t => t.zvyraznitelny).length);
     console.log('  pod laťkou už v klidu: ' + vKlidu.length +
       ', pod laťkou až po zvýraznění: ' + azPoZvyrazneni.length);
+    // Táž věta na téže obrazovce jednou s počtem, ne po políčkách.
     const ukaz = (radkovePropadlo.length ? [...radkovePropadlo] : [...radkove])
-      .sort((a, b) => a.nejhorsi - b.nejhorsi).slice(0, 8);
-    ukaz.forEach(t => console.log(radek(t)));
+      .sort((a, b) => a.nejhorsi - b.nejhorsi);
+    const skupiny = {};
+    ukaz.forEach(t => { const r = radek(t); skupiny[r] = skupiny[r] || []; skupiny[r].push(t); });
+    Object.entries(skupiny).slice(0, radkovePropadlo.length ? 40 : 8).forEach(([r, ts]) =>
+      console.log(r + (ts.length > 1 ? '   (' + ts.length + ' políček)' : '') +
+        (ts[0].vyrez && ts[0].nejhorsi < 4.5 ? '   ' + ts[0].vyrez : '')));
     if (!radkovePropadlo.length) console.log('  nic pod laťkou, výš je osm nejtěsnějších');
     /* Rozdíl mezi stavy NENÍ nula a nemá být: vrstva sice leží pod
        obsahem, tedy nebarví písmena, ale podklad POD písmeny barví, a
@@ -1772,6 +2167,10 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
         vyjimkyBezNalezu.join(' / '));
     }
   }
+  /* Vada měření jde do návratového kódu stejně jako nález: brána,
+     která měří vedle, není zelená. Počítá se ale zvlášť, aby bylo
+     v souhrnu vidět, co je kontrast a co je měření. */
+  const vadMereni = vadyMereni.length + radkoveVady.length;
   const kontrastPotizi = propadlo.length + chybi.length + radkovePropadlo.length +
     vyjimkyBezNalezu.length + (radkove.length ? 0 : 1);
 
@@ -1837,8 +2236,9 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
               ', rolujících se s výjimkou: ' + vyjimek +
               ', textu pod laťkou: ' + kontrastPotizi +
+              ', vad měření kontrastu: ' + vadMereni +
               ', mačkání textu: ' + mackani.length +
               ', receptů stínu mimo žebřík: ' + nadRamec + ' (není brána, viz hlavičku)');
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
-  process.exit(spatne || errs.length || kontrastPotizi || mackani.length ? 1 : 0);
+  process.exit(spatne || errs.length || kontrastPotizi || vadMereni || mackani.length ? 1 : 0);
 })();
