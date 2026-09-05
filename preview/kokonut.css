@@ -295,7 +295,16 @@ body.plochy .q-psaci-pole-vstup {
   border-color: transparent;
   background-color: var(--sk-studna-barva);
   background-image: var(--sk-studna);
-  border-radius: var(--r-m) var(--r-m) 0 0;
+  /* Soustřednost (vlna 18, K2): obal má pod body.plochy --r-l 26 a
+     odsazení 4, horní rohy studny tedy 22. POZOR, DNES TO NEPLATÍ:
+     etalon.css, pravidlo VSTUP JE VRYP (u řádku 7688, váha 0,8,2), dává
+     každé textarea pod body.plochy border-radius 12px a tenhle zápis
+     (0,2,1) prohrává; naměřeno sondou (scratchpad/wf/D2/sonda-0.log,
+     psaci: r 12) a pretek.js hlásí F "q-psaci-pole-vstup r26 pad4 >
+     r12". Oprava je na straně etalonu, tedy dráhy D0: .q-psaci-pole-vstup
+     do výjimky :not(:is(.q-pole-vstup, ...)); je v předání D2. Až tam
+     bude, platí tenhle rádius bez dalšího zásahu. */
+  border-radius: calc(var(--r-l) - 4px) calc(var(--r-l) - 4px) 0 0;
   box-shadow: var(--sk-v) !important;
 }
 /* Pata je spodní část TÉHOŽ plátu, ne druhá deska: vlastní výplň by
@@ -962,7 +971,15 @@ body.plochy .q-kolotoc-pas {
    žebřík. outline-offset -1 drží linku uvnitř, takže nezabere ani bod
    rozvržení. */
 body.plochy .q-kolotoc-kus > .q-karta {
-  border-radius: var(--r-m);
+  /* Vlna 18: kolotoč má pod body.plochy --r-l 26 a odsazení 12, takže
+     list v něm bere --r-vnitrni (14), ne --r-m (18); je to týž vzorec
+     jako u řádku výš, jen s tokeny Surface místo čísel skla. Karta
+     v kolotoči je list, ne plát, tak si ruší rám plátu z K7 (knihovna.css,
+     oddíl KARTA, PAPÍR, VIZITKA A TICHÉ HLÁŠENÍ JSOU PLÁT S RÁMEM):
+     --plat-ram na nulu a border pryč, plát v plátu se ruší. */
+  --plat-ram: 0px;
+  border: 0;
+  border-radius: var(--r-vnitrni);
   background-color: var(--sk-list-barva);
   background-image: var(--sk-list);
   outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
@@ -1216,8 +1233,21 @@ body.plochy .q-nahrani-ram {
 body.plochy .q-nahrani-plocha {
   background-color: var(--sk-studna-barva);
   background-image: var(--sk-studna);
+  /* Soustřednost (vlna 18, K2): rám má pod body.plochy --r-l 26
+     a odsazení 4, takže studna v něm má 22, ne --r-m 18; pretek.js
+     hlásil F "q-nahrani-plocha r26 pad4 > r18" (2 klíče ve vzorníku).
+     Ve skle sedí 16 mínus 4 na --r-m samo, viz hlavička rodiny. */
+  border-radius: calc(var(--r-l) - 4px);
   box-shadow: var(--sk-v) !important;
 }
+/* Tlačítko ve studně je pilulka: studna má 22 a odsazení 16, takže
+   soustředný roh tlačítka by byl 6, což není tvar tlačítka; pilulka
+   se z pravidla soustřednosti vyjímá (kruh v kruhu je soustředný sám,
+   docs/material.md, oddíl 7.3) a pretek.js ji nehlásí. Do vlny 18
+   držel klíč "q-nahrani-plocha q-btn r18 pad16 > r18" (2 klíče ve
+   vzorníku, scratchpad/base0/pretek-base.txt). Jen pod body.plochy,
+   ve skle tlačítko zůstává --r-m. */
+body.plochy .q-nahrani-plocha .q-btn { border-radius: var(--r-plny); }
 
 
 /* ============================================================
@@ -1397,7 +1427,13 @@ body.plochy .q-podobizna-volba-nahled:active {
    desce: měří 1,310 ve Dni a 1,725 v Noci (deset obrazovek ze deseti)
    a to se nesahá. Odtud :not(.q-karta). */
 body.plochy .q-ucet-spoust.q-karta {
-  background-image: var(--sk-plocha);
+  /* Vlna 18, K7: karta má v knihovna.css rám plátu jako druhou vrstvu
+     výplně; tohle pravidlo má vyšší váhu (0,3,1) a s jednou vrstvou by
+     rám z průhledného borderu smazalo. Píše se proto týž dvouvrstvý
+     zápis, aby spoušť v doku byla táž deska jako karta jinde. */
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
 }
 body.plochy .q-ucet-spoust:not(.q-karta) {
@@ -1638,6 +1674,12 @@ body.plochy .q-nastroje {
   box-shadow: var(--sk-v) !important;
 }
 body.plochy .q-nastroje-kus { box-shadow: none !important; }
+/* Soustřednost (vlna 18, K2): lišta nástrojů má --r-m 18 a odsazení 4,
+   takže kus i přepínač v ní berou --r-vnitrni-m (14), ne --r-m; je to
+   táž dvojice jako záložka v pásu (knihovna.css, oddíl Soustřednost
+   v drážce a v plátu). Sonda vlny 17 v inventáři D2 (oddíl 4.1) tenhle
+   pár vedla s odchylkou 4 body proti toleranci 2 v pretek.js. */
+body.plochy :is(.q-nastroje-kus, .q-nastroje-prepinac) { border-radius: var(--r-vnitrni-m); }
 body.plochy .q-nastroje-kus[aria-pressed="true"] {
   background-image: var(--sk-lesk-barva), none;
   background-color: var(--akcent);
@@ -1995,7 +2037,37 @@ body.plochy .q-zprava-odpoved {
 @media not all and (hover: hover) {
   .q-reflektor-dlazdice { transform: none; }
 }
-body.plochy .q-reflektor-dlazdice {
+/* DLAŽDICE JE PLÁT S RÁMEM (vlna 18, K7): týž zápis jako karta
+   v knihovna.css a .sk-plat v etalonu (scratchpad/tokeny-d0.md), rám
+   --sk-ram-plat jako druhá vrstva výplně pod průhledným borderem, ořez
+   padding-box a border-box, stín dál --sk-1, takže preview/elevace.js
+   nedostává nový recept. Naměřeno před zápisem sondou nad sestavením
+   (scratchpad/wf/D2/sonda-0.log, dlazdice): jedna vrstva, border 0,
+   clip border-box, tedy deska bez tloušťky.
+
+   Odsazení 16 (--s2) mínus rám, aby obsah stál na týchž 16 bodech od
+   hrany jako před rámem (* { box-sizing: border-box } v etalonu rám
+   odečítá z obsahu). :where() drží váhu 0,1,1, takže obrazovka, která
+   si dlaždici odsazuje sama, vyhraje dál.
+
+   DLAŽDICE PŘEKRESLENÁ NA ŘÁDEK SEZNAMU RÁM NEBERE: Úkony sází
+   .q-polozka.q-reflektor-dlazdice a Nabídka .mod.q-reflektor-dlazdice
+   a obě si plochu i stín ruší (31-ukony.html u řádku 217,
+   02-nabidka.html u řádku 523); průhledný border by jim přidal dva
+   body výšky a posunul obsah o bod, proto :not(). */
+body.plochy .q-reflektor-dlazdice:not(:is(.q-polozka, .mod)) {
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  background-color: var(--sk-plocha-barva);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--sk-1) !important;
+}
+body.plochy :where(.q-reflektor-dlazdice:not(:is(.q-polozka, .mod))) {
+  padding: calc(var(--s2) - var(--plat-ram, 0px));
+}
+body.plochy :is(.q-polozka, .mod).q-reflektor-dlazdice {
   background-color: var(--sk-plocha-barva);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
@@ -2020,10 +2092,21 @@ body.plochy .q-reflektor-dlazdice {
   }
 }
 body.plochy .q-reflektor-dlazdice:active { box-shadow: var(--sk-s) !important; }
+/* SOUSTŘEDNÝ ODZNAK (vlna 18, K2): dlaždice má pod body.plochy rádius
+   --r-l 26 a odsazení --s2 16, takže odznak v jejím rohu má mít 26
+   mínus 16, tedy 10, ne --r-m 18. Brána preview/pretek.js to hlásila
+   jako třídu F "q-reflektor-odznak r26 pad16 > r18" na sedmi pohledech
+   (Přehled, Inbox, Úkoly, Akce, Sync, oba LAutomation) a ve vzorníku,
+   celkem 16 klíčů v Surface Den (scratchpad/base0/pretek-base.txt).
+   Token pro odsazení 16 v etalonu není (--r-vnitrni je pro 12,
+   --r-vnitrni-m pro 4), proto se píše rozdíl tokenů; žádost o token
+   nese předání dráhy D2. Sklo si drží svých 12 v 16 (rozhodnutí
+   doktríny: sklo si soustřednost neřeší, etalon.css u --r-vnitrni). */
 body.plochy .q-reflektor-odznak {
   background-image: var(--sk-klavesa);
   background-color: var(--sk-klavesa-barva);
   outline: 0;
+  border-radius: calc(var(--r-l) - var(--s2));
   box-shadow: var(--sk-2) !important;
 }
 

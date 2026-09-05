@@ -294,9 +294,14 @@
     <div class="stage">
 
       <div class="title mt3">Components</div>
-      <div class="txt dim mt1">Sampler of 76 groups. Shapes from MUI, HeroUI, Radix,
-        shadcn/ui and Kokonut UI, colors from the tokens; ascii and liquid glass came
-        in with wave 4A, the Kokonut families with wave 15.</div>
+      <!-- Počet skupin je změřený, ne opsaný: sonda vlny 18 nad sestavením
+           (scratchpad/wf/D2/sonda-1.log, skupin) napočítala 82 přímých
+           .skupina ve vzorníku; věta do té doby říkala 76 a uiverse.io
+           mezi zdroji chyběl (audit původu, docs/41-vlna18.md, oddíl 10). -->
+      <div class="txt dim mt1">Sampler of 82 groups. Shapes from MUI, HeroUI, Radix,
+        shadcn/ui, Kokonut UI and uiverse.io, colors from the tokens; ascii and liquid
+        glass came in with wave 4A, the Kokonut families with wave 15, the plastic
+        control panel with wave 17.</div>
 
       <div class="rule bleed mt2"></div>
 
@@ -521,6 +526,51 @@
               <button class="q-btn plny akcent">Confirm</button>
             </div>
           </div>
+        </div>
+
+        <!-- ===== PLÁT S RÁMEM A STUDNA VSTUPU (vlna 18, K7 a K3) =====
+             Dvě ukázky hmoty kůže Surface: karta jako plát s rámem
+             (--sk-ram-plat jako druhá vrstva výplně pod průhledným
+             borderem, knihovna.css, oddíl KARTA, PAPÍR, VIZITKA A TICHÉ
+             HLÁŠENÍ JSOU PLÁT S RÁMEM) a vstupní pole jako studna (rám
+             dráhy --sk-ram-v a vryp --sk-v, knihovna.css, oddíl Vstupní
+             pole). Ve skle je karta jedna výplň a pole obrys, a to je
+             správně: rám a studna jsou hmota Surface, ne skla. Popisky
+             jsou zástupné (Label, Status), žádná data. Brána projdi.js
+             měří u první stisknutelné věci skupiny přechod při stisku;
+             tlačítko v patě i pole ho mají (q-btn.plny a q-pole-vstup
+             nesou transition v obou kůžích). -->
+        <div class="skupina">
+          <span class="lbl">Plate with frame</span>
+          <div class="q-karta mt1">
+            <div class="q-karta-hlava">
+              <span class="telo">
+                <span class="nadpis">Label</span>
+                <span class="podnadpis">Status</span>
+              </span>
+            </div>
+            <div class="q-karta-telo txt dim">In Surface the plate is a frame plus an inner face: a one point transparent border, the frame gradient clipped to the border box and the plate fill clipped to the padding box. No new shadow recipe.</div>
+            <div class="q-karta-pata vpravo">
+              <button class="q-btn plny">Label</button>
+            </div>
+          </div>
+          <div class="pod">Frame token --sk-ram-plat from etalon.css, one point wide; the content keeps its 12 points from the edge because the padding gives the frame back. Glass keeps a single fill.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Input well</span>
+          <div class="vzorek pod-sebou">
+            <div class="q-pole">
+              <input class="q-pole-vstup" id="q-studna-1" value="">
+              <label class="q-pole-popisek" for="q-studna-1">Label</label>
+              <div class="q-pole-napoveda">Hint under the well</div>
+            </div>
+            <div class="q-hledani">
+              <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+              <input class="vstup" type="search" placeholder="Search" aria-label="Search">
+            </div>
+          </div>
+          <div class="pod">In Surface the field is a well sunk into the plate: reversed frame --sk-ram-v, well fill and inset --sk-v; focus brings the accent line back. Glass keeps the outline.</div>
         </div>
 
         <div class="skupina">

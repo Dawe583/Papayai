@@ -3003,8 +3003,22 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    jinak než v appce. Hodnoty jsou doslova tytéž jako
    v knihovna.css:3347, takže se nic nového nezavádí, jen se to samé
    dostane i na třídu, kterou nasazuje prst. */
+/* VLNA 18, K8: STISK PŘEPÍNÁ I RÁM. Tenhle soubor stojí v sestavení
+   za knihovna.css (build.py, VRSTVY a pak pohyb.css) a tohle pravidlo
+   mělo touž váhu 0,4,1 jako stisk v knihovně, takže vyhrávalo a neslo
+   JEDNU vrstvu výplně: prst tím klávese i tlačítku smazal rám
+   z knihovna.css (oddíl A, dvě vrstvy s ořezem padding-box
+   a border-box). Naměřeno sondou nad sestavením před opravou
+   (scratchpad/wf/D2/sonda-0.log, akcentStiskTrida a klavesaStisk): po
+   nasazení třídy .stisk jedna vrstva --sk-ovladac-najeti, bez rámu.
+   Druhá vrstva je rám dráhy --sk-ram-v (nahoře tmavý, dole světlý),
+   protože zamáčknutý předmět je v tu chvíli zapuštěný, tak jako
+   sešlápnutá polovina kolébky (knihovna.css, oddíl C). Ořez vrstev
+   drží knihovna.css; barevné tlačítko si lesk přes barvu drží
+   pravidlem s váhou 0,5,1 tamtéž. Doby beze změny: --t-stisk 0,08 s
+   a posun o bod z pravidla výš. */
 body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
-  background-image: var(--sk-ovladac-najeti);
+  background-image: var(--sk-ovladac-najeti), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
 }
 

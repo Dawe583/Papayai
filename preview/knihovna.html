@@ -488,6 +488,60 @@
     </div>
   </section>
 
+  <!-- ================= PLÁT S RÁMEM A STUDNA VSTUPU (vlna 18) =================
+       Kůži Surface pult nepřepíná (viz oddíl OVLÁDACÍ PANEL Z PLASTU níž),
+       rám a studna jsou vidět s třídou plochy na body. Popisky jsou
+       zástupné, žádný záznam businessu: hlídač preview/fikce.py nad tímhle
+       souborem hlásí nulu a má hlásit nulu i po každé další skupině. -->
+  <section class="sada">
+    <span class="lbl">Plát s rámem</span>
+    <div class="pod">Vlna 18, K7. V kůži Surface je karta plát s rámem: průhledný border 1 bod,
+      rám --sk-ram-plat ořezaný na border-box, výplň --sk-plocha na padding-box a stín dál --sk-1,
+      takže brána elevace nedostane nový recept. Zápis drží etalon.css u .sk-plat a knihovna.css
+      u karty. Ve skle je karta jedna výplň.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-karta">
+          <div class="q-karta-hlava">
+            <span class="telo"><span class="nadpis">Popisek</span><span class="podnadpis">Stav</span></span>
+          </div>
+          <div class="q-karta-telo txt dim">Rám je druhá vrstva výplně, ne stín; obsah si o jeho šířku zmenší odsazení a stojí na týchž bodech od hrany.</div>
+          <div class="q-karta-pata vpravo">
+            <button class="q-btn plny">Popisek</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Studna vstupu</span>
+    <div class="pod">Vlna 18, K3 a K7. Pole v kůži Surface je studna zapuštěná do plátu: obrácený rám
+      --sk-ram-v jako druhá vrstva výplně, výplň vrypu a vryp --sk-v; zaostření a najetí vracejí
+      linku, protože jsou informace. Vyhledávací pole je táž studna jako pilulka. Ve skle obrys.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">klid</span>
+            <div class="q-pole">
+              <input class="q-pole-vstup" id="studna-klid">
+              <label class="q-pole-popisek" for="studna-klid">Popisek</label>
+              <div class="q-pole-napoveda">Nápověda pod studnou</div>
+            </div>
+          </div>
+          <div><span class="stav">hledání</span>
+            <div class="q-hledani">
+              <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+              <input class="vstup" type="search" placeholder="Hledat" aria-label="Hledat">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= HLÁŠENÍ ================= -->
   <section class="sada">
     <span class="lbl">Hlášení ve čtyřech závažnostech</span>
@@ -1180,7 +1234,7 @@
                 <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
                 <div class="q-osa-obsah">
                   <div class="cas">sloučeno 11. srpna</div>
-                  <div class="co"><a class="q-odkaz txt" href="#">PR 412, acme/web</a></div>
+                  <div class="co"><a class="q-odkaz txt" href="#">Pull request, repository</a></div>
                   <div class="sub">David, 2 posudky</div>
                 </div>
               </div>
@@ -1188,7 +1242,7 @@
                 <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
                 <div class="q-osa-obsah">
                   <div class="cas">otevřeno 8 dní</div>
-                  <div class="co"><a class="q-odkaz txt" href="#">PR 405, acme/web</a></div>
+                  <div class="co"><a class="q-odkaz txt" href="#">Pull request, repository</a></div>
                   <div class="sub">Max, posuzuje David</div>
                 </div>
               </div>
@@ -2576,7 +2630,7 @@
         <div class="rada sloupec">
           <div class="q-banner" role="status"><span class="znak">i</span><span class="telo">Trial ends in 3 days. <a href="#" class="q-odkaz">See plans</a></span><button class="q-btn holy mala" aria-label="Dismiss banner">Dismiss</button></div>
           <div class="q-banner varovani" role="status"><span class="znak">!</span><span class="telo">Sync paused, 12 changes wait.</span><button class="q-btn holy mala je-najeti" aria-label="Dismiss banner">Dismiss</button></div>
-          <div class="q-callout uspech" role="status"><span class="znak">+</span><span class="telo"><span class="q-alert-titulek">Invoice paid</span>12,400 Kc arrived this morning.</span></div>
+          <div class="q-callout uspech" role="status"><span class="znak">+</span><span class="telo"><span class="q-alert-titulek">Invoice paid</span>The amount arrived this morning.</span></div>
           <div class="q-callout pozor" role="alert"><span class="znak">&times;</span><span class="telo"><span class="q-alert-titulek">Payment failed</span>The card was declined. Update it to keep sync on.</span></div>
         </div>
       </div>
@@ -2624,9 +2678,9 @@
         <div class="q-kolotoc" data-kolotoc role="region" aria-roledescription="carousel" aria-label="Recent invoices">
           <div class="q-kolotoc-okno">
             <div class="q-kolotoc-pas">
-              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="1 of 3"><span class="nadpis">Invoice 081</span><span class="pod">12,400 Kc, paid</span></div>
-              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="2 of 3"><span class="nadpis">Invoice 082</span><span class="pod">8,150 Kc, sent</span></div>
-              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="3 of 3"><span class="nadpis">Invoice 083</span><span class="pod">21,900 Kc, draft</span></div>
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="1 of 3"><span class="nadpis">Option A</span><span class="pod">Status</span></div>
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="2 of 3"><span class="nadpis">Option B</span><span class="pod">Status</span></div>
+              <div class="q-kolotoc-snimek" role="group" aria-roledescription="slide" aria-label="3 of 3"><span class="nadpis">Option C</span><span class="pod">Status</span></div>
             </div>
           </div>
           <div class="q-kolotoc-lista">
@@ -2657,7 +2711,7 @@
         <div class="q-chat" role="list" aria-label="Messages with client">
           <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">The draft is ready, take a look.<span class="cas">09:41</span></span></div>
           <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Looks good. Send the invoice.<span class="cas">09:44 <i class="fajfky precteno" aria-label="Read">&check;&check;</i></span></span></div>
-          <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">12,400 Kc, due Friday.<span class="cas">09:44 <i class="fajfky" aria-label="Sent">&check;&check;</i></span></span></div>
+          <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Amount, due date.<span class="cas">09:44 <i class="fajfky" aria-label="Sent">&check;&check;</i></span></span></div>
           <div class="q-chat-radek cizi pise" role="listitem"><span class="q-chat-bublina" aria-label="Client is typing"><i></i><i></i><i></i></span></div>
         </div>
       </div>
@@ -2738,9 +2792,9 @@
             <th class="cislo">Status</th>
           </tr></thead>
           <tbody>
-            <tr><td>Invoice 081</td><td class="cislo">12,400 Kc</td><td class="cislo">Paid</td></tr>
-            <tr class="je-najeti"><td>Invoice 082</td><td class="cislo">8,150 Kc</td><td class="cislo">Sent</td></tr>
-            <tr aria-selected="true"><td>Invoice 083</td><td class="cislo">21,900 Kc</td><td class="cislo">Draft</td></tr>
+            <tr><td>Invoice</td><td class="cislo">0 Kc</td><td class="cislo">Paid</td></tr>
+            <tr class="je-najeti"><td>Invoice</td><td class="cislo">0 Kc</td><td class="cislo">Sent</td></tr>
+            <tr aria-selected="true"><td>Invoice</td><td class="cislo">0 Kc</td><td class="cislo">Draft</td></tr>
           </tbody>
         </table>
         <div class="tb-spodek"><span class="tb-souhrn" role="status">Showing 1 to 3 of 3</span>
@@ -2810,7 +2864,7 @@
           <span style="position: relative; display: inline-block;">
             <button class="q-btn obrys" type="button" aria-haspopup="menu" aria-expanded="true" tabindex="-1">Row actions</button>
             <div class="q-nabidka q-rozbal-plocha je-otevreno" role="menu" aria-label="Row actions">
-              <div class="q-nabidka-nadpis">Invoice 081</div>
+              <div class="q-nabidka-nadpis">Invoice</div>
               <button class="q-nabidka-polozka" role="menuitem" tabindex="-1"><span>Open</span><span class="zkratka">Enter</span></button>
               <button class="q-nabidka-polozka je-najeti" role="menuitem" tabindex="-1"><span>Duplicate</span><span class="zkratka">D</span></button>
               <hr class="q-delitko">
@@ -2899,11 +2953,11 @@
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
-        <div class="q-filtry" data-prepinac="vice" data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik" aria-label="Invoice filters">
+        <div class="q-filtry" data-prepinac="vice" data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik" aria-label="Filters">
           <button class="q-chip klik akcent" aria-pressed="true"><i class="tecka"></i>Unpaid</button>
           <button class="q-chip klik" aria-pressed="false">Overdue</button>
           <button class="q-chip klik je-najeti" aria-pressed="false">This month</button>
-          <button class="q-chip klik je-zaostreno" aria-pressed="true"><i class="tecka"></i>Over 10,000 Kc</button>
+          <button class="q-chip klik je-zaostreno" aria-pressed="true"><i class="tecka"></i>Above the limit</button>
         </div>
         <div class="rada" style="margin-top: var(--s2)">
           <button class="q-btn holy mala">Clear all</button>
@@ -2949,18 +3003,18 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="rada sloupec">
-          <div class="q-kanban" tabindex="0" aria-label="Invoice 081, high priority, due Friday">
+          <div class="q-kanban" tabindex="0" aria-label="Card, high priority, due date">
             <i class="prouzek pozor" aria-hidden="true"></i>
-            <span class="telo"><span class="nadpis">Invoice 081, north wall</span><span class="popis">Due Friday, 12,400 Kc</span></span>
+            <span class="telo"><span class="nadpis">Label</span><span class="popis">Due date, amount</span></span>
             <span class="pata"><span class="q-chip mala akcent">Plumbing</span><span class="q-avatar mala" role="img" aria-label="Jane Doe">JD</span></span>
           </div>
           <div class="q-kanban tahne" aria-hidden="true">
             <i class="prouzek varovani"></i>
             <span class="telo"><span class="nadpis">Dragging looks like this</span><span class="popis">Lifted, tilted, shadow under it.</span></span>
           </div>
-          <div class="q-kanban vybrany je-zaostreno" tabindex="0" aria-label="Invoice 082, selected">
+          <div class="q-kanban vybrany je-zaostreno" tabindex="0" aria-label="Card, selected">
             <i class="prouzek uspech" aria-hidden="true"></i>
-            <span class="telo"><span class="nadpis">Invoice 082, paid</span><span class="popis">8,150 Kc, closed</span></span>
+            <span class="telo"><span class="nadpis">Label, paid</span><span class="popis">Amount, closed</span></span>
           </div>
         </div>
       </div>
@@ -2981,13 +3035,13 @@
         <div class="rada">
           <div class="q-kpi" role="group" aria-label="Cash in, up 12 percent">
             <span class="popis">Cash in</span>
-            <span class="cifra">48,200 Kc</span>
+            <span class="cifra">0 Kc</span>
             <span class="zmena nahoru"><i aria-hidden="true">&uarr;</i>12% up</span>
             <svg class="jiskra" viewBox="0 0 120 28" aria-hidden="true"><path d="M2 22 L22 18 L42 20 L62 12 L82 14 L102 6 L118 8" /></svg>
           </div>
           <div class="q-kpi" role="group" aria-label="Overdue, down 4 percent">
             <span class="popis">Overdue</span>
-            <span class="cifra">6,300 Kc</span>
+            <span class="cifra">0 Kc</span>
             <span class="zmena dolu"><i aria-hidden="true">&darr;</i>4% down</span>
             <svg class="jiskra" viewBox="0 0 120 28" aria-hidden="true"><path d="M2 8 L22 12 L42 10 L62 16 L82 14 L102 20 L118 18" /></svg>
           </div>
@@ -3119,9 +3173,9 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-radio-skup" data-prepinac="jeden" data-putovni="svisle" data-putovni-prvek=".q-volba > button" role="radiogroup" aria-label="Plan">
-          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="true"><i class="znak"></i></button><span>Monthly<span class="popis">490 Kc/mo, cancel anytime</span></span></label>
-          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false"><i class="znak"></i></button><span>Yearly<span class="popis">4,900 Kc/yr, two months free</span></span></label>
-          <label class="q-volba"><button class="q-radio je-zaostreno" role="radio" aria-checked="false"><i class="znak"></i></button><span>Team<span class="popis">1,900 Kc/mo per seat</span></span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="true"><i class="znak"></i></button><span>Monthly<span class="popis">Price per month, cancel anytime</span></span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false"><i class="znak"></i></button><span>Yearly<span class="popis">Price per year, two months free</span></span></label>
+          <label class="q-volba"><button class="q-radio je-zaostreno" role="radio" aria-checked="false"><i class="znak"></i></button><span>Team<span class="popis">Price per seat</span></span></label>
           <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false" disabled><i class="znak"></i></button><span>Enterprise<span class="popis">Talk to us</span></span></label>
         </div>
       </div>
@@ -3261,11 +3315,11 @@
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-rozsah" data-rozsah data-min="0" data-max="50000" data-od="5000" data-do="20000">
-          <div class="q-rozsah-hodnoty"><span data-rozsah-od>5,000 Kc</span><span data-rozsah-do>20,000 Kc</span></div>
+          <div class="q-rozsah-hodnoty"><span data-rozsah-od>0 Kc</span><span data-rozsah-do>50,000 Kc</span></div>
           <div class="q-rozsah-draha">
             <i class="q-rozsah-vypln"></i>
-            <button class="q-jezdec-hlava" data-rozsah-palec="od" role="slider" aria-label="From" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="5000" aria-valuetext="5,000 Kc"></button>
-            <button class="q-jezdec-hlava" data-rozsah-palec="do" role="slider" aria-label="To" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="20000" aria-valuetext="20,000 Kc"></button>
+            <button class="q-jezdec-hlava" data-rozsah-palec="od" role="slider" aria-label="From" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" aria-valuetext="0 Kc"></button>
+            <button class="q-jezdec-hlava" data-rozsah-palec="do" role="slider" aria-label="To" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="50000" aria-valuetext="50,000 Kc"></button>
           </div>
         </div>
       </div>
@@ -3364,7 +3418,7 @@
             <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Create</span></div>
           </div>
           <div class="q-pruvodce-telo">
-            <div class="q-pole plove"><input class="q-pole-vstup je-zaostreno" id="pru-castka" value="12,400"><label class="q-pole-popisek" for="pru-castka">Amount (Kc)</label></div>
+            <div class="q-pole plove"><input class="q-pole-vstup je-zaostreno" id="pru-castka" value="0"><label class="q-pole-popisek" for="pru-castka">Amount (Kc)</label></div>
             <div class="q-pruh" role="progressbar" aria-label="Wizard progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"><i class="dil" style="--hodnota: 66%"></i></div>
           </div>
           <div class="q-pruvodce-pata"><button class="q-btn holy">Back</button><button class="q-btn plny akcent">Next</button></div>
@@ -3389,7 +3443,7 @@
         <div class="q-seznam">
           <div class="q-svih" data-svih>
             <span class="q-svih-akce"><button class="uspech">Archive</button><button class="pozor">Delete</button></span>
-            <button class="q-polozka klik q-svih-obsah"><span class="telo"><span>Invoice 081</span><span class="druhy">12,400 Kc, drag me left</span></span></button>
+            <button class="q-polozka klik q-svih-obsah"><span class="telo"><span>Label</span><span class="druhy">Amount, drag me left</span></span></button>
           </div>
           <div class="q-svih otevreno" aria-hidden="true">
             <span class="q-svih-akce"><button class="uspech" tabindex="-1">Archive</button><button class="pozor" tabindex="-1">Delete</button></span>
@@ -3517,7 +3571,7 @@
         <div class="rada sloupec">
           <div><span class="stav">kompaktni pro prehled</span>
             <div class="q-osa kompaktni" role="list" aria-label="Today">
-              <div class="q-osa-radek ted" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div><div class="q-osa-obsah"><div class="co">Paid 12,400 Kc <span class="cas">09:41</span></div></div></div>
+              <div class="q-osa-radek ted" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div><div class="q-osa-obsah"><div class="co">Paid <span class="cas">09:41</span></div></div></div>
               <div class="q-osa-radek" role="listitem"><div class="q-osa-sloupec"><i class="q-osa-bod"></i></div><div class="q-osa-obsah"><div class="co">Sent invoice 082 <span class="cas">08:15</span></div></div></div>
             </div>
           </div>
@@ -3548,7 +3602,7 @@
         <div class="rada"><button class="q-btn plny akcent" data-hlas-pridej>Show toast</button><span class="txt dim">Try three in a row, then swipe one away.</span></div>
         <div class="q-hlas-misto" style="height: 190px">
           <div class="q-hlas-stack" data-hlas-stack role="region" aria-label="Notifications">
-            <div class="q-toast q-hlas uspech" role="status"><span class="znak">+</span><span class="telo">Invoice 081 paid, 12,400 Kc.</span><button class="akce">Undo</button><button class="q-hlas-zavri" aria-label="Dismiss">&times;</button></div>
+            <div class="q-toast q-hlas uspech" role="status"><span class="znak">+</span><span class="telo">Invoice paid.</span><button class="akce">Undo</button><button class="q-hlas-zavri" aria-label="Dismiss">&times;</button></div>
             <div class="q-toast q-hlas" role="status"><span class="znak">i</span><span class="telo">Sync finished, 3 changes up.</span><button class="q-hlas-zavri" aria-label="Dismiss">&times;</button></div>
           </div>
         </div>
@@ -3597,7 +3651,7 @@
         <ul class="q-strom" data-strom role="tree" aria-label="Job files">
           <li role="treeitem" aria-expanded="true" aria-selected="false" tabindex="0"><span class="q-strom-radek"><i class="sipka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i><span>Contracts</span></span>
             <ul role="group">
-              <li role="treeitem" aria-selected="true" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Offer 081.pdf</span></span></li>
+              <li role="treeitem" aria-selected="true" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Document.pdf</span></span></li>
               <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Handover.doc</span></span></li>
             </ul>
           </li>
