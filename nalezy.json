@@ -30,21 +30,21 @@
       "do": null
     },
     {
-      "id": "45abd255577a4e7e8053d859c3138dae",
-      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
-      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
-      "castka": 1680000,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae",
-      "do": null
-    },
-    {
       "id": "627a8444b5c847498489ec4bbc8825d2",
       "nadpis": "Senior developer cloudového DWH/Solution Architekt",
       "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
       "castka": 1680000,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/627a8444b5c847498489ec4bbc8825d2",
+      "do": null
+    },
+    {
+      "id": "45abd255577a4e7e8053d859c3138dae",
+      "nadpis": "Senior developer cloudového DWH/Solution Architekt",
+      "veta": "Zadavatel ČEZ Prodej, a.s.. Nesetříděný nález ze sběru, posudek modelem neproběhl.",
+      "castka": 1680000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/45abd255577a4e7e8053d859c3138dae",
       "do": null
     }
   ]
