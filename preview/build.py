@@ -1355,7 +1355,7 @@ def sestav_appku(css: str) -> str:
     css = bez_komentaru_css(css)
     pohyb_css = bez_komentaru_css(cti("pohyb.css"))
     app_css = bez_komentaru_css(cti("app.css"))
-    styly_css = bez_komentaru_css("\n".join(styly))
+    styly_css = bez_komentaru_css("\n".join(styly) + "\n" + cti("surface.css") + "\n" + cti("chart-design.css"))
     print_css = bez_komentaru_css(cti("print.css"))
 
     return """<!doctype html>
@@ -1628,11 +1628,14 @@ SWATCHES = "".join(
 
 def sestav_galerii(css: str) -> str:
     kusy = []
+    styly_obrazovek = []
     for nadpis, popis, polozky in SEKCE:
         telo = []
         for stem in polozky:
             frag = nacti(stem)
             if frag:
+                styly_obrazovek.extend(re.findall(r"<style>(.*?)</style>", frag, flags=re.S))
+                frag = re.sub(r"<style>.*?</style>", "", frag, flags=re.S)
                 telo.append(
                     '<div class="phone-slot">\n<div class="ram">%s</div>\n'
                     '<p class="slot-cap">%s</p>\n</div>'
@@ -1724,7 +1727,8 @@ def sestav_galerii(css: str) -> str:
         (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
         if (PREVIEW / "pohyb.css").exists()
         else "",
-        GALERIE_CSS,
+        GALERIE_CSS + "\n" + "\n".join(line.rstrip() for style in styly_obrazovek for line in style.splitlines()) + "\n" + (PREVIEW / "surface.css").read_text(encoding="utf-8")
+        + "\n" + ((PREVIEW / "chart-design.css").read_text(encoding="utf-8") if (PREVIEW / "chart-design.css").exists() else ""),
         DEFS,
         JMENO,
         "\n\n".join(kusy),
@@ -1840,7 +1844,7 @@ def zkontroluj_zapsane(cesty) -> list:
 # přebít knihovnu i tabulku. Chybějící soubor slozeny_styl() přeskočí,
 # takže sestavení jede i v kole, kdy kokonut.css ještě nikdo nenapsal
 # (2. září dopoledne: soubor neexistuje, sestavení 0 chyb).
-VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css", "surface.css")
+VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css")
 
 
 def slozeny_styl() -> str:

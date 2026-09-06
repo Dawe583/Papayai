@@ -2359,6 +2359,18 @@
       "source_location": "L180"
     },
     {
+      "id": "lovec_mozek_radakeklici",
+      "label": "radaKeKlici()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "mozek.js",
+      "file_type": "code",
+      "norm_label": "radakeklici()",
+      "source_file": "lovec/mozek.js",
+      "source_location": "L592"
+    },
+    {
       "id": "lovec_mozek_radakneznamemumodelu",
       "label": "radaKNeznamemuModelu()",
       "_callable": true,
@@ -2513,6 +2525,42 @@
       "norm_label": "zkusmozek()",
       "source_file": "lovec/nasucho.js",
       "source_location": "L421"
+    },
+    {
+      "id": "lovec_pisar_navrhypronalez",
+      "label": "navrhyProNalez()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "mozek.js",
+      "file_type": "code",
+      "norm_label": "navrhypronalez()",
+      "source_file": "lovec/pisar.js",
+      "source_location": "L190"
+    },
+    {
+      "id": "lovec_pisar_pokritikuj",
+      "label": "pokritikuj()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "mozek.js",
+      "file_type": "code",
+      "norm_label": "pokritikuj()",
+      "source_file": "lovec/pisar.js",
+      "source_location": "L149"
+    },
+    {
+      "id": "lovec_pisar_textyzodpovedi",
+      "label": "textyZOdpovedi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "mozek.js",
+      "file_type": "code",
+      "norm_label": "textyzodpovedi()",
+      "source_file": "lovec/pisar.js",
+      "source_location": "L133"
     },
     {
       "id": "preview_shoda_cislo",
@@ -5621,6 +5669,270 @@
       "norm_label": "zasun()",
       "source_file": "preview/moduly/20-penize.js",
       "source_location": "L216"
+    },
+    {
+      "id": "preview_sync_bloky",
+      "label": "bloky()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "bloky()",
+      "source_file": "preview/sync.js",
+      "source_location": "L407"
+    },
+    {
+      "id": "preview_sync_d",
+      "label": "D()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "d()",
+      "source_file": "preview/sync.js",
+      "source_location": "L84"
+    },
+    {
+      "id": "preview_sync_hotovo",
+      "label": "hotovo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "hotovo()",
+      "source_file": "preview/sync.js",
+      "source_location": "L321"
+    },
+    {
+      "id": "preview_sync_kdytext",
+      "label": "kdyText()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "kdytext()",
+      "source_file": "preview/sync.js",
+      "source_location": "L357"
+    },
+    {
+      "id": "preview_sync_klik",
+      "label": "klik()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "klik()",
+      "source_file": "preview/sync.js",
+      "source_location": "L424"
+    },
+    {
+      "id": "preview_sync_kresli",
+      "label": "kresli()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "kresli()",
+      "source_file": "preview/sync.js",
+      "source_location": "L364"
+    },
+    {
+      "id": "preview_sync_kreslivse",
+      "label": "kresliVse()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "kreslivse()",
+      "source_file": "preview/sync.js",
+      "source_location": "L411"
+    },
+    {
+      "id": "preview_sync_pis",
+      "label": "pis()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "pis()",
+      "source_file": "preview/sync.js",
+      "source_location": "L345"
+    },
+    {
+      "id": "preview_sync_popis",
+      "label": "popis()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "popis()",
+      "source_file": "preview/sync.js",
+      "source_location": "L140"
+    },
+    {
+      "id": "preview_sync_prubehkonec",
+      "label": "prubehKonec()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "prubehkonec()",
+      "source_file": "preview/sync.js",
+      "source_location": "L220"
+    },
+    {
+      "id": "preview_sync_prubehkrok",
+      "label": "prubehKrok()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "prubehkrok()",
+      "source_file": "preview/sync.js",
+      "source_location": "L210"
+    },
+    {
+      "id": "preview_sync_prubehzacni",
+      "label": "prubehZacni()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "prubehzacni()",
+      "source_file": "preview/sync.js",
+      "source_location": "L186"
+    },
+    {
+      "id": "preview_sync_rozjed",
+      "label": "rozjed()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "rozjed()",
+      "source_file": "preview/sync.js",
+      "source_location": "L471"
+    },
+    {
+      "id": "preview_sync_s",
+      "label": "S()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "s()",
+      "source_file": "preview/sync.js",
+      "source_location": "L85"
+    },
+    {
+      "id": "preview_sync_spust",
+      "label": "spust()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "spust()",
+      "source_file": "preview/sync.js",
+      "source_location": "L482"
+    },
+    {
+      "id": "preview_sync_stav",
+      "label": "stav()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "stav()",
+      "source_file": "preview/sync.js",
+      "source_location": "L118"
+    },
+    {
+      "id": "preview_sync_ted",
+      "label": "ted()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "ted()",
+      "source_file": "preview/sync.js",
+      "source_location": "L240"
+    },
+    {
+      "id": "preview_sync_ted_konec",
+      "label": "konec()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "konec()",
+      "source_file": "preview/sync.js",
+      "source_location": "L266"
+    },
+    {
+      "id": "preview_sync_tik",
+      "label": "tik()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "tik()",
+      "source_file": "preview/sync.js",
+      "source_location": "L466"
+    },
+    {
+      "id": "preview_sync_ukaz",
+      "label": "ukaz()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "ukaz()",
+      "source_file": "preview/sync.js",
+      "source_location": "L350"
+    },
+    {
+      "id": "preview_sync_vidno",
+      "label": "vidno()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "vidno()",
+      "source_file": "preview/sync.js",
+      "source_location": "L431"
+    },
+    {
+      "id": "preview_sync_zastav",
+      "label": "zastav()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "zastav()",
+      "source_file": "preview/sync.js",
+      "source_location": "L476"
     },
     {
       "id": "preview_kresba_cislo",
@@ -17977,30 +18289,6 @@
       "source_location": "L37"
     },
     {
-      "id": "seo_hodnoceni_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 200,
-      "community_name": "seo/overit.js",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "seo/hodnoceni.js",
-      "source_location": "L196"
-    },
-    {
-      "id": "seo_hodnoceni_minulysoubor",
-      "label": "minulySoubor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 200,
-      "community_name": "seo/overit.js",
-      "file_type": "code",
-      "norm_label": "minulysoubor()",
-      "source_file": "seo/hodnoceni.js",
-      "source_location": "L142"
-    },
-    {
       "id": "seo_overit_main",
       "label": "main()",
       "_callable": true,
@@ -18119,6 +18407,30 @@
       "norm_label": "nacti()",
       "source_file": "seo/spolecne.js",
       "source_location": "L66"
+    },
+    {
+      "id": "seo_spolecne_spi",
+      "label": "spi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "spi()",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L84"
+    },
+    {
+      "id": "seo_spolecne_uloz",
+      "label": "uloz()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "uloz()",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L72"
     },
     {
       "id": "seo_zapis_main",
@@ -18275,28 +18587,28 @@
       "source_location": "L840"
     },
     {
-      "id": "preview_moduly_10_cas_kreslikroky",
-      "label": "kresliKroky()",
+      "id": "preview_moduly_10_cas_kreslivolickdo",
+      "label": "kresliVolicKdo()",
       "_callable": true,
       "_origin": "ast",
       "community": 207,
       "community_name": "p",
       "file_type": "code",
-      "norm_label": "kreslikroky()",
+      "norm_label": "kreslivolickdo()",
       "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1823"
+      "source_location": "L1735"
     },
     {
-      "id": "preview_moduly_10_cas_krokformulare",
-      "label": "krokFormulare()",
+      "id": "preview_moduly_10_cas_najdiklienta",
+      "label": "najdiKlienta()",
       "_callable": true,
       "_origin": "ast",
       "community": 207,
       "community_name": "p",
       "file_type": "code",
-      "norm_label": "krokformulare()",
+      "norm_label": "najdiklienta()",
       "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1780"
+      "source_location": "L1560"
     },
     {
       "id": "preview_moduly_10_cas_nasaddrzenismazani",
@@ -18309,6 +18621,18 @@
       "norm_label": "nasaddrzenismazani()",
       "source_file": "preview/moduly/10-cas.js",
       "source_location": "L1345"
+    },
+    {
+      "id": "preview_moduly_10_cas_odmitni",
+      "label": "odmitni()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 207,
+      "community_name": "p",
+      "file_type": "code",
+      "norm_label": "odmitni()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L230"
     },
     {
       "id": "preview_moduly_10_cas_oznackdo",
@@ -18407,16 +18731,40 @@
       "source_location": "L860"
     },
     {
-      "id": "preview_moduly_10_cas_sledkroku",
-      "label": "sledKroku()",
+      "id": "preview_moduly_10_cas_typzpole",
+      "label": "typZPole()",
       "_callable": true,
       "_origin": "ast",
       "community": 207,
       "community_name": "p",
       "file_type": "code",
-      "norm_label": "sledkroku()",
+      "norm_label": "typzpole()",
       "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1790"
+      "source_location": "L1540"
+    },
+    {
+      "id": "preview_moduly_10_cas_zalozzakazku",
+      "label": "zalozZakazku()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 207,
+      "community_name": "p",
+      "file_type": "code",
+      "norm_label": "zalozzakazku()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L1588"
+    },
+    {
+      "id": "preview_moduly_10_cas_zalozzakazku_pole",
+      "label": "pole()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 207,
+      "community_name": "p",
+      "file_type": "code",
+      "norm_label": "pole()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L1589"
     },
     {
       "id": "preview_moduly_10_cas_zasun",
@@ -18443,6 +18791,18 @@
       "source_location": "L1322"
     },
     {
+      "id": "preview_moduly_10_cas_zpole",
+      "label": "zPole()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 207,
+      "community_name": "p",
+      "file_type": "code",
+      "norm_label": "zpole()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L204"
+    },
+    {
       "id": "preview_moduly_60_vyhled_rozjedze",
       "label": "rozjedZe()",
       "_callable": true,
@@ -18455,28 +18815,16 @@
       "source_location": "L158"
     },
     {
-      "id": "preview_moduly_80_revize_seznam",
-      "label": "seznam()",
+      "id": "preview_moduly_95_outreach_prehodlist",
+      "label": "prehodList()",
       "_callable": true,
       "_origin": "ast",
       "community": 207,
       "community_name": "p",
       "file_type": "code",
-      "norm_label": "seznam()",
-      "source_file": "preview/moduly/80-revize.js",
-      "source_location": "L137"
-    },
-    {
-      "id": "preview_moduly_80_revize_zasun",
-      "label": "zasun()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 207,
-      "community_name": "p",
-      "file_type": "code",
-      "norm_label": "zasun()",
-      "source_file": "preview/moduly/80-revize.js",
-      "source_location": "L122"
+      "norm_label": "prehodlist()",
+      "source_file": "preview/moduly/95-outreach.js",
+      "source_location": "L180"
     },
     {
       "id": "preview_motion_motion_min_p_constructor",
@@ -18585,6 +18933,18 @@
       "norm_label": "vetaz()",
       "source_file": "lovec/bezmodelu.js",
       "source_location": "L99"
+    },
+    {
+      "id": "lovec_mozek_jecekani",
+      "label": "jeCekani()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "posud.js",
+      "file_type": "code",
+      "norm_label": "jecekani()",
+      "source_file": "lovec/mozek.js",
+      "source_location": "L908"
     },
     {
       "id": "lovec_posud_cislo",
@@ -21069,54 +21429,6 @@
       "source_location": "L3352"
     },
     {
-      "id": "lovec_spolecne_spi",
-      "label": "spi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "spi()",
-      "source_file": "lovec/spolecne.js",
-      "source_location": "L68"
-    },
-    {
-      "id": "lovec_zdroje_hlidac_seber",
-      "label": "seber()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "seber()",
-      "source_file": "lovec/zdroje/hlidac.js",
-      "source_location": "L92"
-    },
-    {
-      "id": "lovec_zdroje_hlidac_stahnistranu",
-      "label": "stahniStranu()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "stahnistranu()",
-      "source_file": "lovec/zdroje/hlidac.js",
-      "source_location": "L61"
-    },
-    {
-      "id": "lovec_zdroje_hlidac_vytahnizaznamy",
-      "label": "vytahniZaznamy()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "vytahnizaznamy()",
-      "source_file": "lovec/zdroje/hlidac.js",
-      "source_location": "L53"
-    },
-    {
       "id": "lovec_zdroje_nastroje_bezznacek",
       "label": "bezZnacek()",
       "_callable": true,
@@ -22545,18 +22857,6 @@
       "source_location": "L278"
     },
     {
-      "id": "seo_sber_zpracujtelo",
-      "label": "zpracujTelo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 230,
-      "community_name": "seo/sber.js",
-      "file_type": "code",
-      "norm_label": "zpracujtelo()",
-      "source_file": "seo/sber.js",
-      "source_location": "L416"
-    },
-    {
       "id": "seo_spolecne_den",
       "label": "den()",
       "_callable": true,
@@ -22567,30 +22867,6 @@
       "norm_label": "den()",
       "source_file": "seo/spolecne.js",
       "source_location": "L78"
-    },
-    {
-      "id": "seo_spolecne_spi",
-      "label": "spi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 230,
-      "community_name": "seo/sber.js",
-      "file_type": "code",
-      "norm_label": "spi()",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L84"
-    },
-    {
-      "id": "seo_spolecne_uloz",
-      "label": "uloz()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 230,
-      "community_name": "seo/sber.js",
-      "file_type": "code",
-      "norm_label": "uloz()",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L72"
     },
     {
       "id": "seo_spolecne_webyzprostredi",
@@ -22614,7 +22890,7 @@
       "file_type": "code",
       "norm_label": "kam_sestavit()",
       "source_file": "preview/build.py",
-      "source_location": "L1861"
+      "source_location": "L1865"
     },
     {
       "id": "preview_build_main",
@@ -22626,7 +22902,7 @@
       "file_type": "code",
       "norm_label": "main()",
       "source_file": "preview/build.py",
-      "source_location": "L1884"
+      "source_location": "L1888"
     },
     {
       "id": "preview_build_moduly_z_dat",
@@ -22650,7 +22926,7 @@
       "file_type": "code",
       "norm_label": "orazitkuj_obsluhu()",
       "source_file": "preview/build.py",
-      "source_location": "L1736"
+      "source_location": "L1740"
     },
     {
       "id": "preview_build_slozeny_styl",
@@ -22662,7 +22938,7 @@
       "file_type": "code",
       "norm_label": "slozeny_styl()",
       "source_file": "preview/build.py",
-      "source_location": "L1846"
+      "source_location": "L1850"
     },
     {
       "id": "preview_build_zkontroluj_nabidku",
@@ -22686,7 +22962,7 @@
       "file_type": "code",
       "norm_label": "zkontroluj_zapsane()",
       "source_file": "preview/build.py",
-      "source_location": "L1769"
+      "source_location": "L1773"
     },
     {
       "id": "preview_moduly_40_obchod_bodykartoteky",
@@ -23419,18 +23695,6 @@
       "norm_label": "zavriostatni()",
       "source_file": "preview/soucastky.js",
       "source_location": "L1472"
-    },
-    {
-      "id": "lovec_mozek_radakeklici",
-      "label": "radaKeKlici()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
-      "file_type": "code",
-      "norm_label": "radakeklici()",
-      "source_file": "lovec/mozek.js",
-      "source_location": "L592"
     },
     {
       "id": "preview_motion_motion_min_ke_attachtimeline",
@@ -24350,7 +24614,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "atributy()",
       "source_file": "seo/extrakt.js",
@@ -24362,7 +24626,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "cestaz()",
       "source_file": "seo/extrakt.js",
@@ -24374,7 +24638,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "cistytext()",
       "source_file": "seo/extrakt.js",
@@ -24386,7 +24650,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "extrakt()",
       "source_file": "seo/extrakt.js",
@@ -24398,7 +24662,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "odentituj()",
       "source_file": "seo/extrakt.js",
@@ -24410,23 +24674,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "znacky()",
       "source_file": "seo/extrakt.js",
       "source_location": "L56"
     },
     {
-      "id": "seo_spolecne_otisktextu",
-      "label": "otiskTextu()",
+      "id": "seo_sber_zpracujtelo",
+      "label": "zpracujTelo()",
       "_callable": true,
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
-      "norm_label": "otisktextu()",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L61"
+      "norm_label": "zpracujtelo()",
+      "source_file": "seo/sber.js",
+      "source_location": "L416"
     },
     {
       "id": "preview_moduly_20_penize_k",
@@ -28989,18 +29253,6 @@
       "source_location": "L667"
     },
     {
-      "id": "lovec_mozek_jecekani",
-      "label": "jeCekani()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "pisar.js",
-      "file_type": "code",
-      "norm_label": "jecekani()",
-      "source_file": "lovec/mozek.js",
-      "source_location": "L908"
-    },
-    {
       "id": "lovec_pisar_chybynavrhu",
       "label": "chybyNavrhu()",
       "_callable": true,
@@ -29049,18 +29301,6 @@
       "source_location": "L326"
     },
     {
-      "id": "lovec_pisar_navrhypronalez",
-      "label": "navrhyProNalez()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "pisar.js",
-      "file_type": "code",
-      "norm_label": "navrhypronalez()",
-      "source_file": "lovec/pisar.js",
-      "source_location": "L190"
-    },
-    {
       "id": "lovec_pisar_pis",
       "label": "pis()",
       "_callable": true,
@@ -29071,30 +29311,6 @@
       "norm_label": "pis()",
       "source_file": "lovec/pisar.js",
       "source_location": "L229"
-    },
-    {
-      "id": "lovec_pisar_pokritikuj",
-      "label": "pokritikuj()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "pisar.js",
-      "file_type": "code",
-      "norm_label": "pokritikuj()",
-      "source_file": "lovec/pisar.js",
-      "source_location": "L149"
-    },
-    {
-      "id": "lovec_pisar_textyzodpovedi",
-      "label": "textyZOdpovedi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "pisar.js",
-      "file_type": "code",
-      "norm_label": "textyzodpovedi()",
-      "source_file": "lovec/pisar.js",
-      "source_location": "L133"
     },
     {
       "id": "lovec_pisar_zastav",
@@ -30729,18 +30945,6 @@
       "source_location": "L240"
     },
     {
-      "id": "preview_moduly_10_cas_kreslivolickdo",
-      "label": "kresliVolicKdo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "kreslivolickdo()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1735"
-    },
-    {
       "id": "preview_moduly_10_cas_mistniukon",
       "label": "mistniUkon()",
       "_callable": true,
@@ -30751,30 +30955,6 @@
       "norm_label": "mistniukon()",
       "source_file": "preview/moduly/10-cas.js",
       "source_location": "L617"
-    },
-    {
-      "id": "preview_moduly_10_cas_najdiklienta",
-      "label": "najdiKlienta()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "najdiklienta()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1560"
-    },
-    {
-      "id": "preview_moduly_10_cas_odmitni",
-      "label": "odmitni()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "odmitni()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L230"
     },
     {
       "id": "preview_moduly_10_cas_opakujzakazku",
@@ -30789,6 +30969,54 @@
       "source_location": "L1080"
     },
     {
+      "id": "preview_moduly_10_cas_plochafazi",
+      "label": "plochaFazi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "plochafazi()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L884"
+    },
+    {
+      "id": "preview_moduly_10_cas_plochaseznamu",
+      "label": "plochaSeznamu()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "plochaseznamu()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L933"
+    },
+    {
+      "id": "preview_moduly_10_cas_plochaseznamu_nakresli",
+      "label": "nakresli()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "nakresli()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L942"
+    },
+    {
+      "id": "preview_moduly_10_cas_prazdno",
+      "label": "prazdno()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "prazdno()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L162"
+    },
+    {
       "id": "preview_moduly_10_cas_predlohaze",
       "label": "predlohaZe()",
       "_callable": true,
@@ -30801,6 +31029,30 @@
       "source_location": "L1066"
     },
     {
+      "id": "preview_moduly_10_cas_razitko",
+      "label": "razitko()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "razitko()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L141"
+    },
+    {
+      "id": "preview_moduly_10_cas_seznamzakazky",
+      "label": "seznamZakazky()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 332,
+      "community_name": "A",
+      "file_type": "code",
+      "norm_label": "seznamzakazky()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L797"
+    },
+    {
       "id": "preview_moduly_10_cas_smazzakazku",
       "label": "smazZakazku()",
       "_callable": true,
@@ -30811,18 +31063,6 @@
       "norm_label": "smazzakazku()",
       "source_file": "preview/moduly/10-cas.js",
       "source_location": "L978"
-    },
-    {
-      "id": "preview_moduly_10_cas_typzpole",
-      "label": "typZPole()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "typzpole()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1540"
     },
     {
       "id": "preview_moduly_10_cas_ulozpole",
@@ -30847,42 +31087,6 @@
       "norm_label": "zakazkavdetailu()",
       "source_file": "preview/moduly/10-cas.js",
       "source_location": "L773"
-    },
-    {
-      "id": "preview_moduly_10_cas_zalozzakazku",
-      "label": "zalozZakazku()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "zalozzakazku()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1588"
-    },
-    {
-      "id": "preview_moduly_10_cas_zalozzakazku_pole",
-      "label": "pole()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "pole()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L1589"
-    },
-    {
-      "id": "preview_moduly_10_cas_zpole",
-      "label": "zPole()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 332,
-      "community_name": "A",
-      "file_type": "code",
-      "norm_label": "zpole()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L204"
     },
     {
       "id": "preview_motion_motion_min_de",
@@ -31027,18 +31231,6 @@
       "norm_label": ".play()",
       "source_file": "preview/motion/motion.min.js",
       "source_location": "L1"
-    },
-    {
-      "id": "sw_uloz",
-      "label": "uloz()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 334,
-      "community_name": "sw.js",
-      "file_type": "code",
-      "norm_label": "uloz()",
-      "source_file": "sw.js",
-      "source_location": "L109"
     },
     {
       "id": "preview_moduly_20_penize_kreslipausalfaktury",
@@ -31677,6 +31869,18 @@
       "source_location": "L385"
     },
     {
+      "id": "preview_moduly_80_revize_seznam",
+      "label": "seznam()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "80-revize.js",
+      "file_type": "code",
+      "norm_label": "seznam()",
+      "source_file": "preview/moduly/80-revize.js",
+      "source_location": "L137"
+    },
+    {
       "id": "preview_moduly_80_revize_souhrn",
       "label": "souhrn()",
       "_callable": true,
@@ -31711,6 +31915,18 @@
       "norm_label": "ukaz()",
       "source_file": "preview/moduly/80-revize.js",
       "source_location": "L78"
+    },
+    {
+      "id": "preview_moduly_80_revize_zasun",
+      "label": "zasun()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "80-revize.js",
+      "file_type": "code",
+      "norm_label": "zasun()",
+      "source_file": "preview/moduly/80-revize.js",
+      "source_location": "L122"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_init",
@@ -32503,18 +32719,6 @@
       "norm_label": "pisnavrh()",
       "source_file": "preview/moduly/95-outreach.js",
       "source_location": "L474"
-    },
-    {
-      "id": "preview_moduly_95_outreach_prehodlist",
-      "label": "prehodList()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "95-outreach.js",
-      "file_type": "code",
-      "norm_label": "prehodlist()",
-      "source_file": "preview/moduly/95-outreach.js",
-      "source_location": "L180"
     },
     {
       "id": "preview_moduly_95_outreach_prepinac",
@@ -34767,6 +34971,30 @@
       "source_location": "L123"
     },
     {
+      "id": "seo_hodnoceni_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "hodnoceni.js",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "seo/hodnoceni.js",
+      "source_location": "L196"
+    },
+    {
+      "id": "seo_hodnoceni_minulysoubor",
+      "label": "minulySoubor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "hodnoceni.js",
+      "file_type": "code",
+      "norm_label": "minulysoubor()",
+      "source_file": "seo/hodnoceni.js",
+      "source_location": "L142"
+    },
+    {
       "id": "seo_hodnoceni_ohodnot",
       "label": "ohodnot()",
       "_callable": true,
@@ -34825,6 +35053,18 @@
       "norm_label": "vybernalezy()",
       "source_file": "seo/hodnoceni.js",
       "source_location": "L46"
+    },
+    {
+      "id": "seo_spolecne_otisktextu",
+      "label": "otiskTextu()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "hodnoceni.js",
+      "file_type": "code",
+      "norm_label": "otisktextu()",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L61"
     },
     {
       "id": "preview_pohyb_bezpohybu",
@@ -35331,6 +35571,18 @@
       "source_location": "L427"
     },
     {
+      "id": "preview_moduly_10_cas_kreslikroky",
+      "label": "kresliKroky()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "10-cas.js",
+      "file_type": "code",
+      "norm_label": "kreslikroky()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L1823"
+    },
+    {
       "id": "preview_moduly_10_cas_kreslipasek",
       "label": "kresliPasek()",
       "_callable": true,
@@ -35341,6 +35593,18 @@
       "norm_label": "kreslipasek()",
       "source_file": "preview/moduly/10-cas.js",
       "source_location": "L779"
+    },
+    {
+      "id": "preview_moduly_10_cas_krokformulare",
+      "label": "krokFormulare()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "10-cas.js",
+      "file_type": "code",
+      "norm_label": "krokformulare()",
+      "source_file": "preview/moduly/10-cas.js",
+      "source_location": "L1780"
     },
     {
       "id": "preview_moduly_10_cas_krokformulare_hodnota",
@@ -35427,42 +35691,6 @@
       "source_location": "L63"
     },
     {
-      "id": "preview_moduly_10_cas_plochafazi",
-      "label": "plochaFazi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "10-cas.js",
-      "file_type": "code",
-      "norm_label": "plochafazi()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L884"
-    },
-    {
-      "id": "preview_moduly_10_cas_plochaseznamu",
-      "label": "plochaSeznamu()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "10-cas.js",
-      "file_type": "code",
-      "norm_label": "plochaseznamu()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L933"
-    },
-    {
-      "id": "preview_moduly_10_cas_plochaseznamu_nakresli",
-      "label": "nakresli()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "10-cas.js",
-      "file_type": "code",
-      "norm_label": "nakresli()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L942"
-    },
-    {
       "id": "preview_moduly_10_cas_pobytyvefazich",
       "label": "pobytyVeFazich()",
       "_callable": true,
@@ -35523,18 +35751,6 @@
       "source_location": "L248"
     },
     {
-      "id": "preview_moduly_10_cas_prazdno",
-      "label": "prazdno()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "10-cas.js",
-      "file_type": "code",
-      "norm_label": "prazdno()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L162"
-    },
-    {
       "id": "preview_moduly_10_cas_radek",
       "label": "radek()",
       "_callable": true,
@@ -35547,28 +35763,16 @@
       "source_location": "L170"
     },
     {
-      "id": "preview_moduly_10_cas_razitko",
-      "label": "razitko()",
+      "id": "preview_moduly_10_cas_sledkroku",
+      "label": "sledKroku()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
       "community_name": "10-cas.js",
       "file_type": "code",
-      "norm_label": "razitko()",
+      "norm_label": "sledkroku()",
       "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L141"
-    },
-    {
-      "id": "preview_moduly_10_cas_seznamzakazky",
-      "label": "seznamZakazky()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "10-cas.js",
-      "file_type": "code",
-      "norm_label": "seznamzakazky()",
-      "source_file": "preview/moduly/10-cas.js",
-      "source_location": "L797"
+      "source_location": "L1790"
     },
     {
       "id": "preview_moduly_10_cas_slozeni",
@@ -36109,6 +36313,18 @@
       "norm_label": "zdrojradek()",
       "source_file": "preview/sablony.js",
       "source_location": "L200"
+    },
+    {
+      "id": "sw_uloz",
+      "label": "uloz()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "file_type": "code",
+      "norm_label": "uloz()",
+      "source_file": "sw.js",
+      "source_location": "L109"
     },
     {
       "id": "preview_kresba_cislovka",
@@ -38029,6 +38245,54 @@
       "norm_label": "den()",
       "source_file": "lovec/spolecne.js",
       "source_location": "L50"
+    },
+    {
+      "id": "lovec_spolecne_spi",
+      "label": "spi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "spi()",
+      "source_file": "lovec/spolecne.js",
+      "source_location": "L68"
+    },
+    {
+      "id": "lovec_zdroje_hlidac_seber",
+      "label": "seber()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "seber()",
+      "source_file": "lovec/zdroje/hlidac.js",
+      "source_location": "L92"
+    },
+    {
+      "id": "lovec_zdroje_hlidac_stahnistranu",
+      "label": "stahniStranu()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "stahnistranu()",
+      "source_file": "lovec/zdroje/hlidac.js",
+      "source_location": "L61"
+    },
+    {
+      "id": "lovec_zdroje_hlidac_vytahnizaznamy",
+      "label": "vytahniZaznamy()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "vytahnizaznamy()",
+      "source_file": "lovec/zdroje/hlidac.js",
+      "source_location": "L53"
     },
     {
       "id": "lovec_zdroje_nastroje_denztextu",
@@ -40151,270 +40415,6 @@
       "norm_label": "zkus()",
       "source_file": "preview/moduly/96-lautomation.js",
       "source_location": "L216"
-    },
-    {
-      "id": "preview_sync_bloky",
-      "label": "bloky()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "bloky()",
-      "source_file": "preview/sync.js",
-      "source_location": "L407"
-    },
-    {
-      "id": "preview_sync_d",
-      "label": "D()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "d()",
-      "source_file": "preview/sync.js",
-      "source_location": "L84"
-    },
-    {
-      "id": "preview_sync_hotovo",
-      "label": "hotovo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "hotovo()",
-      "source_file": "preview/sync.js",
-      "source_location": "L321"
-    },
-    {
-      "id": "preview_sync_kdytext",
-      "label": "kdyText()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "kdytext()",
-      "source_file": "preview/sync.js",
-      "source_location": "L357"
-    },
-    {
-      "id": "preview_sync_klik",
-      "label": "klik()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "klik()",
-      "source_file": "preview/sync.js",
-      "source_location": "L424"
-    },
-    {
-      "id": "preview_sync_kresli",
-      "label": "kresli()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "kresli()",
-      "source_file": "preview/sync.js",
-      "source_location": "L364"
-    },
-    {
-      "id": "preview_sync_kreslivse",
-      "label": "kresliVse()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "kreslivse()",
-      "source_file": "preview/sync.js",
-      "source_location": "L411"
-    },
-    {
-      "id": "preview_sync_pis",
-      "label": "pis()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "pis()",
-      "source_file": "preview/sync.js",
-      "source_location": "L345"
-    },
-    {
-      "id": "preview_sync_popis",
-      "label": "popis()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "popis()",
-      "source_file": "preview/sync.js",
-      "source_location": "L140"
-    },
-    {
-      "id": "preview_sync_prubehkonec",
-      "label": "prubehKonec()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "prubehkonec()",
-      "source_file": "preview/sync.js",
-      "source_location": "L220"
-    },
-    {
-      "id": "preview_sync_prubehkrok",
-      "label": "prubehKrok()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "prubehkrok()",
-      "source_file": "preview/sync.js",
-      "source_location": "L210"
-    },
-    {
-      "id": "preview_sync_prubehzacni",
-      "label": "prubehZacni()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "prubehzacni()",
-      "source_file": "preview/sync.js",
-      "source_location": "L186"
-    },
-    {
-      "id": "preview_sync_rozjed",
-      "label": "rozjed()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "rozjed()",
-      "source_file": "preview/sync.js",
-      "source_location": "L471"
-    },
-    {
-      "id": "preview_sync_s",
-      "label": "S()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "s()",
-      "source_file": "preview/sync.js",
-      "source_location": "L85"
-    },
-    {
-      "id": "preview_sync_spust",
-      "label": "spust()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "spust()",
-      "source_file": "preview/sync.js",
-      "source_location": "L482"
-    },
-    {
-      "id": "preview_sync_stav",
-      "label": "stav()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "stav()",
-      "source_file": "preview/sync.js",
-      "source_location": "L118"
-    },
-    {
-      "id": "preview_sync_ted",
-      "label": "ted()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "ted()",
-      "source_file": "preview/sync.js",
-      "source_location": "L240"
-    },
-    {
-      "id": "preview_sync_ted_konec",
-      "label": "konec()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "konec()",
-      "source_file": "preview/sync.js",
-      "source_location": "L266"
-    },
-    {
-      "id": "preview_sync_tik",
-      "label": "tik()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "tik()",
-      "source_file": "preview/sync.js",
-      "source_location": "L466"
-    },
-    {
-      "id": "preview_sync_ukaz",
-      "label": "ukaz()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "ukaz()",
-      "source_file": "preview/sync.js",
-      "source_location": "L350"
-    },
-    {
-      "id": "preview_sync_vidno",
-      "label": "vidno()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "vidno()",
-      "source_file": "preview/sync.js",
-      "source_location": "L431"
-    },
-    {
-      "id": "preview_sync_zastav",
-      "label": "zastav()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "zastav()",
-      "source_file": "preview/sync.js",
-      "source_location": "L476"
     },
     {
       "id": "preview_moduly_30_zapis_a",
@@ -47432,6 +47432,17 @@
       "source_location": "L54"
     },
     {
+      "id": "preview_sync",
+      "label": "sync.js",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "sync.js",
+      "file_type": "code",
+      "norm_label": "sync.js",
+      "source_file": "preview/sync.js",
+      "source_location": "L1"
+    },
+    {
       "id": "tym_schema_properties_souboru",
       "label": "souboru",
       "_origin": "ast",
@@ -51145,17 +51156,6 @@
       "source_location": "L578"
     },
     {
-      "id": "seo_kontroly_katalog_kontroly",
-      "label": "KONTROLY",
-      "_origin": "ast",
-      "community": 194,
-      "community_name": "seo/nasucho.js",
-      "file_type": "code",
-      "norm_label": "kontroly",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L39"
-    },
-    {
       "id": "seo_nasucho",
       "label": "seo/nasucho.js",
       "_origin": "ast",
@@ -52218,6 +52218,72 @@
       "source_location": "L26"
     },
     {
+      "id": "seo_spolecne",
+      "label": "seo/spolecne.js",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "seo/spolecne.js",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_spolecne_crypto",
+      "label": "crypto",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "crypto",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L13"
+    },
+    {
+      "id": "seo_spolecne_data",
+      "label": "DATA",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "data",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L16"
+    },
+    {
+      "id": "seo_spolecne_fs",
+      "label": "fs",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "fs",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L11"
+    },
+    {
+      "id": "seo_spolecne_koren",
+      "label": "KOREN",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "koren",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L15"
+    },
+    {
+      "id": "seo_spolecne_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L12"
+    },
+    {
       "id": "seo_spolecne_soubory",
       "label": "SOUBORY",
       "_origin": "ast",
@@ -52227,6 +52293,17 @@
       "norm_label": "soubory",
       "source_file": "seo/spolecne.js",
       "source_location": "L21"
+    },
+    {
+      "id": "seo_spolecne_vzorek",
+      "label": "VZOREK",
+      "_origin": "ast",
+      "community": 200,
+      "community_name": "seo/overit.js",
+      "file_type": "code",
+      "norm_label": "vzorek",
+      "source_file": "seo/spolecne.js",
+      "source_location": "L17"
     },
     {
       "id": "seo_zapis",
@@ -53101,7 +53178,7 @@
       "node_kind": "heading",
       "norm_label": "baseline pred vlnou, vsechno zmereno 4. zari",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L97"
+      "source_location": "L111"
     },
     {
       "id": "docs_40_vlna17_crm_a_web",
@@ -53113,7 +53190,7 @@
       "node_kind": "heading",
       "norm_label": "crm a web",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L133"
+      "source_location": "L147"
     },
     {
       "id": "docs_40_vlna17_dokon\u010den\u00ed_6_z\u00e1\u0159\u00ed_2026",
@@ -53125,7 +53202,7 @@
       "node_kind": "heading",
       "norm_label": "dokonceni 6. zari 2026",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L117"
+      "source_location": "L131"
     },
     {
       "id": "docs_40_vlna17_f\u00e1ze",
@@ -53137,7 +53214,7 @@
       "node_kind": "heading",
       "norm_label": "faze",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L65"
+      "source_location": "L79"
     },
     {
       "id": "docs_40_vlna17_grafy_a_spole\u010dn\u00e9_sou\u010d\u00e1stky",
@@ -53149,7 +53226,7 @@
       "node_kind": "heading",
       "norm_label": "grafy a spolecne soucastky",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L119"
+      "source_location": "L133"
     },
     {
       "id": "docs_40_vlna17_integra\u010dn\u00ed_ov\u011b\u0159en\u00ed_6_z\u00e1\u0159\u00ed_2026",
@@ -53173,7 +53250,7 @@
       "node_kind": "heading",
       "norm_label": "material a rozvrzeni",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L147"
+      "source_location": "L161"
     },
     {
       "id": "docs_40_vlna17_p\u0159esnost_bran",
@@ -53185,7 +53262,7 @@
       "node_kind": "heading",
       "norm_label": "presnost bran",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L160"
+      "source_location": "L174"
     },
     {
       "id": "docs_40_vlna17_p\u0159ijet\u00ed_zm\u011bn\u011bn\u00e9_kompozice",
@@ -53197,7 +53274,7 @@
       "node_kind": "heading",
       "norm_label": "prijeti zmenene kompozice",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L175"
+      "source_location": "L189"
     },
     {
       "id": "docs_40_vlna17_reference_v\u0161echno_open_source_z_githubu_nad_30_000_hv\u011bzd",
@@ -53209,7 +53286,7 @@
       "node_kind": "heading",
       "norm_label": "reference, vsechno open-source z githubu nad 30 000 hvezd",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L45"
+      "source_location": "L59"
     },
     {
       "id": "docs_40_vlna17_rozhodnut\u00ed_davida_padla_p\u0159i_pl\u00e1nov\u00e1n\u00ed",
@@ -53221,7 +53298,7 @@
       "node_kind": "heading",
       "norm_label": "rozhodnuti davida, padla pri planovani",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L25"
+      "source_location": "L39"
     },
     {
       "id": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
@@ -53245,7 +53322,7 @@
       "node_kind": "heading",
       "norm_label": "zadani",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L18"
+      "source_location": "L32"
     },
     {
       "id": "docs_40_vlna17_z\u00e1v\u011bre\u010dn\u00e9_ov\u011b\u0159en\u00ed",
@@ -53257,7 +53334,7 @@
       "node_kind": "heading",
       "norm_label": "zaverecne overeni",
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L210"
+      "source_location": "L224"
     },
     {
       "id": "docs_35_vlna13",
@@ -54129,28 +54206,6 @@
       "source_location": "L29"
     },
     {
-      "id": "lovec_zdroje_hlidac",
-      "label": "hlidac.js",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "hlidac.js",
-      "source_file": "lovec/zdroje/hlidac.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "lovec_zdroje_hlidac_spi",
-      "label": "{ spi }",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "rss.js",
-      "file_type": "code",
-      "norm_label": "{ spi }",
-      "source_file": "lovec/zdroje/hlidac.js",
-      "source_location": "L17"
-    },
-    {
       "id": "lovec_zdroje_rss",
       "label": "rss.js",
       "_origin": "ast",
@@ -54501,6 +54556,72 @@
       "norm_label": "{ zavaznosti, kody, kontroly, nalez }",
       "source_file": "seo/kontroly/index.js",
       "source_location": "L10"
+    },
+    {
+      "id": "seo_kontroly_katalog",
+      "label": "katalog.js",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "katalog.js",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "seo_kontroly_katalog_kategorie",
+      "label": "KATEGORIE",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "kategorie",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L22"
+    },
+    {
+      "id": "seo_kontroly_katalog_kontroly",
+      "label": "KONTROLY",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "kontroly",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L39"
+    },
+    {
+      "id": "seo_kontroly_katalog_nahrada",
+      "label": "NAHRADA",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "nahrada",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L33"
+    },
+    {
+      "id": "seo_kontroly_katalog_vahy",
+      "label": "VAHY",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "vahy",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L24"
+    },
+    {
+      "id": "seo_kontroly_katalog_zavaznosti",
+      "label": "ZAVAZNOSTI",
+      "_origin": "ast",
+      "community": 227,
+      "community_name": "index.js",
+      "file_type": "code",
+      "norm_label": "zavaznosti",
+      "source_file": "seo/kontroly/katalog.js",
+      "source_location": "L19"
     },
     {
       "id": "seo_kontroly_stranka",
@@ -54866,7 +54987,7 @@
       "source_location": "L28"
     },
     {
-      "id": "preview_build_rationale_1737",
+      "id": "preview_build_rationale_1741",
       "label": "Jm\u00e9no ke\u0161e servisn\u00ed obsluhy odvod\u00ed z obsahu appky. PRO\u010c TO VZNIKLO. Jm\u00e9no bylo\u2026",
       "_origin": "ast",
       "community": 231,
@@ -54874,10 +54995,10 @@
       "file_type": "rationale",
       "norm_label": "jmeno kese servisni obsluhy odvodi z obsahu appky. proc to vzniklo. jmeno bylo...",
       "source_file": "preview/build.py",
-      "source_location": "L1737"
+      "source_location": "L1741"
     },
     {
-      "id": "preview_build_rationale_1770",
+      "id": "preview_build_rationale_1774",
       "label": "Sestaven\u00ed nesm\u00ed kon\u010dit nulou nad souborem, kter\u00fd se ned\u00e1 spustit. PRO\u010c TO\u2026",
       "_origin": "ast",
       "community": 231,
@@ -54885,10 +55006,10 @@
       "file_type": "rationale",
       "norm_label": "sestaveni nesmi koncit nulou nad souborem, ktery se neda spustit. proc to...",
       "source_file": "preview/build.py",
-      "source_location": "L1770"
+      "source_location": "L1774"
     },
     {
-      "id": "preview_build_rationale_1847",
+      "id": "preview_build_rationale_1851",
       "label": "Spoj\u00ed vrstvy stylu do jednoho textu. Chyb\u011bj\u00edc\u00ed vrstva se p\u0159esko\u010d\u00ed, aby se dal\u2026",
       "_origin": "ast",
       "community": 231,
@@ -54896,10 +55017,10 @@
       "file_type": "rationale",
       "norm_label": "spoji vrstvy stylu do jednoho textu. chybejici vrstva se preskoci, aby se dal...",
       "source_file": "preview/build.py",
-      "source_location": "L1847"
+      "source_location": "L1851"
     },
     {
-      "id": "preview_build_rationale_1862",
+      "id": "preview_build_rationale_1866",
       "label": "Kam se zap\u00ed\u0161e sestaven\u00ed. Norm\u00e1ln\u011b ko\u0159en repozit\u00e1\u0159e, tedy /index.html a\u2026",
       "_origin": "ast",
       "community": 231,
@@ -54907,7 +55028,7 @@
       "file_type": "rationale",
       "norm_label": "kam se zapise sestaveni. normalne koren repozitare, tedy /index.html a...",
       "source_file": "preview/build.py",
-      "source_location": "L1862"
+      "source_location": "L1866"
     },
     {
       "id": "preview_build_rationale_483",
@@ -55655,7 +55776,7 @@
       "label": "extrakt.js",
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "extrakt.js",
       "source_file": "seo/extrakt.js",
@@ -55666,7 +55787,7 @@
       "label": "ENTITY",
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "entity",
       "source_file": "seo/extrakt.js",
@@ -55677,99 +55798,22 @@
       "label": "{ MEZE, otiskTextu }",
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "{ meze, otisktextu }",
       "source_file": "seo/extrakt.js",
       "source_location": "L21"
     },
     {
-      "id": "seo_spolecne",
-      "label": "seo/spolecne.js",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "seo/spolecne.js",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "seo_spolecne_crypto",
-      "label": "crypto",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "crypto",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L13"
-    },
-    {
-      "id": "seo_spolecne_data",
-      "label": "DATA",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "data",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L16"
-    },
-    {
-      "id": "seo_spolecne_fs",
-      "label": "fs",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "fs",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L11"
-    },
-    {
-      "id": "seo_spolecne_koren",
-      "label": "KOREN",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "koren",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L15"
-    },
-    {
       "id": "seo_spolecne_meze",
       "label": "MEZE",
       "_origin": "ast",
       "community": 242,
-      "community_name": "seo/spolecne.js",
+      "community_name": "extrakt.js",
       "file_type": "code",
       "norm_label": "meze",
       "source_file": "seo/spolecne.js",
       "source_location": "L34"
-    },
-    {
-      "id": "seo_spolecne_path",
-      "label": "path",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "path",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L12"
-    },
-    {
-      "id": "seo_spolecne_vzorek",
-      "label": "VZOREK",
-      "_origin": "ast",
-      "community": 242,
-      "community_name": "seo/spolecne.js",
-      "file_type": "code",
-      "norm_label": "vzorek",
-      "source_file": "seo/spolecne.js",
-      "source_location": "L17"
     },
     {
       "id": "docs_42_seo",
@@ -60600,37 +60644,64 @@
       "source_location": "L39"
     },
     {
-      "id": "sw",
-      "label": "sw.js",
+      "id": "docs_41_design_quiet",
+      "label": "41-design-quiet.md",
       "_origin": "ast",
       "community": 334,
-      "community_name": "sw.js",
-      "file_type": "code",
-      "norm_label": "sw.js",
-      "source_file": "sw.js",
+      "community_name": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "41-design-quiet.md",
+      "source_file": "docs/41-design-quiet.md",
       "source_location": "L1"
     },
     {
-      "id": "sw_zaklad",
-      "label": "ZAKLAD",
+      "id": "docs_41_design_quiet_kompozice_a_materi\u00e1l",
+      "label": "Kompozice a materi\u00e1l",
       "_origin": "ast",
       "community": 334,
-      "community_name": "sw.js",
-      "file_type": "code",
-      "norm_label": "zaklad",
-      "source_file": "sw.js",
-      "source_location": "L36"
+      "community_name": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "kompozice a material",
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L9"
     },
     {
-      "id": "sw_zvenku",
-      "label": "ZVENKU",
+      "id": "docs_41_design_quiet_referen\u010dn\u00ed_principy",
+      "label": "Referen\u010dn\u00ed principy",
       "_origin": "ast",
       "community": 334,
-      "community_name": "sw.js",
-      "file_type": "code",
-      "norm_label": "zvenku",
-      "source_file": "sw.js",
-      "source_location": "L81"
+      "community_name": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "referencni principy",
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L42"
+    },
+    {
+      "id": "docs_41_design_quiet_vizu\u00e1ln\u00ed_p\u0159estavba_6_z\u00e1\u0159\u00ed_2026",
+      "label": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "_origin": "ast",
+      "community": 334,
+      "community_name": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "vizualni prestavba, 6. zari 2026",
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "docs_41_design_quiet_zad\u00e1n\u00ed_a_rozsah",
+      "label": "Zad\u00e1n\u00ed a rozsah",
+      "_origin": "ast",
+      "community": 334,
+      "community_name": "Vizu\u00e1ln\u00ed p\u0159estavba, 6. z\u00e1\u0159\u00ed 2026",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "zadani a rozsah",
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L3"
     },
     {
       "id": "graphify_out_memory_query_20260905_234643_db673c9d_how_does_wave_17_crm_fit_the_newer_wave_18_screen",
@@ -60698,6 +60769,74 @@
       "node_kind": "heading",
       "norm_label": "source nodes",
       "source_file": "graphify-out/memory/query_20260905_234643_db673c9d_how_does_wave_17_crm_fit_the_newer_wave_18_screen.md",
+      "source_location": "L20"
+    },
+    {
+      "id": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a",
+      "label": "query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "_origin": "ast",
+      "community": 337,
+      "community_name": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "file_type": "document",
+      "frontmatter": {
+        "type": "query",
+        "date": "2026-09-06T14:01:47.817808+00:00",
+        "question": "How is the premium minimal visual layer composed and which Home slots are real?",
+        "contributor": "graphify",
+        "outcome": "useful",
+        "source_nodes": "[&quot;preview/build.py&quot;, &quot;preview/moduly/08-prehled.js&quot;]"
+      },
+      "node_kind": "page",
+      "norm_label": "query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_answer",
+      "label": "Answer",
+      "_origin": "ast",
+      "community": 337,
+      "community_name": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "answer",
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L12"
+    },
+    {
+      "id": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_outcome",
+      "label": "Outcome",
+      "_origin": "ast",
+      "community": 337,
+      "community_name": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "outcome",
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L16"
+    },
+    {
+      "id": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_q_how_is_the_premium_minimal_visual_layer_composed_and_which_home_slots_are_real",
+      "label": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "_origin": "ast",
+      "community": 337,
+      "community_name": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "q: how is the premium minimal visual layer composed and which home slots are real?",
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L10"
+    },
+    {
+      "id": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_source_nodes",
+      "label": "Source Nodes",
+      "_origin": "ast",
+      "community": 337,
+      "community_name": "Q: How is the premium minimal visual layer composed and which Home slots are real?",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "source nodes",
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
       "source_location": "L20"
     },
     {
@@ -61488,61 +61627,6 @@
       "source_location": "L33"
     },
     {
-      "id": "seo_kontroly_katalog",
-      "label": "katalog.js",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "hodnoceni.js",
-      "file_type": "code",
-      "norm_label": "katalog.js",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "seo_kontroly_katalog_kategorie",
-      "label": "KATEGORIE",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "hodnoceni.js",
-      "file_type": "code",
-      "norm_label": "kategorie",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L22"
-    },
-    {
-      "id": "seo_kontroly_katalog_nahrada",
-      "label": "NAHRADA",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "hodnoceni.js",
-      "file_type": "code",
-      "norm_label": "nahrada",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L33"
-    },
-    {
-      "id": "seo_kontroly_katalog_vahy",
-      "label": "VAHY",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "hodnoceni.js",
-      "file_type": "code",
-      "norm_label": "vahy",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L24"
-    },
-    {
-      "id": "seo_kontroly_katalog_zavaznosti",
-      "label": "ZAVAZNOSTI",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "hodnoceni.js",
-      "file_type": "code",
-      "norm_label": "zavaznosti",
-      "source_file": "seo/kontroly/katalog.js",
-      "source_location": "L19"
-    },
-    {
       "id": "preview_moduly_10_cas",
       "label": "10-cas.js",
       "_origin": "ast",
@@ -61574,6 +61658,39 @@
       "norm_label": "sablony.js",
       "source_file": "preview/sablony.js",
       "source_location": "L1"
+    },
+    {
+      "id": "sw",
+      "label": "sw.js",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "file_type": "code",
+      "norm_label": "sw.js",
+      "source_file": "sw.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "sw_zaklad",
+      "label": "ZAKLAD",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "file_type": "code",
+      "norm_label": "zaklad",
+      "source_file": "sw.js",
+      "source_location": "L36"
+    },
+    {
+      "id": "sw_zvenku",
+      "label": "ZVENKU",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "file_type": "code",
+      "norm_label": "zvenku",
+      "source_file": "sw.js",
+      "source_location": "L81"
     },
     {
       "id": "tym_spolecne",
@@ -62071,6 +62188,28 @@
       "source_location": "L63"
     },
     {
+      "id": "lovec_zdroje_hlidac",
+      "label": "hlidac.js",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "hlidac.js",
+      "source_file": "lovec/zdroje/hlidac.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "lovec_zdroje_hlidac_spi",
+      "label": "{ spi }",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "lovec/sber.js",
+      "file_type": "code",
+      "norm_label": "{ spi }",
+      "source_file": "lovec/zdroje/hlidac.js",
+      "source_location": "L17"
+    },
+    {
       "id": "lovec_zdroje_nastroje",
       "label": "nastroje.js",
       "_origin": "ast",
@@ -62398,17 +62537,6 @@
       "file_type": "code",
       "norm_label": "96-lautomation.js",
       "source_file": "preview/moduly/96-lautomation.js",
-      "source_location": "L1"
-    },
-    {
-      "id": "preview_sync",
-      "label": "sync.js",
-      "_origin": "ast",
-      "community": 68,
-      "community_name": "96-lautomation.js",
-      "file_type": "code",
-      "norm_label": "sync.js",
-      "source_file": "preview/sync.js",
       "source_location": "L1"
     },
     {
@@ -64489,186 +64617,6 @@
       "source_url": null
     },
     {
-      "id": "docs_13_prime_agent_nasucho_js",
-      "label": "lovec/nasucho.js, b\u011bh nasucho",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "lovec/nasucho.js, beh nasucho",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_sber_js",
-      "label": "lovec/sber.js, osobn\u00ed \u00fadaje pry\u010d u zdroje",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "lovec/sber.js, osobni udaje pryc u zdroje",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_15_rozdelovnik_reporty_github_zvenkutext",
-      "label": "zvenkuText, my\u010dka textu zvenku",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "zvenkutext, mycka textu zvenku",
-      "source_file": "docs/15-rozdelovnik-reporty-github.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_odpovidac_md",
-      "label": "lovec/ODPOVIDAC.md",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "lovec/odpovidac.md",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_cold_email_nikdy",
-      "label": "Cold e-mail: nikdy (\u00a7 7 z\u00e1kona 480/2004 Sb.)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "cold e-mail: nikdy (\u00a7 7 zakona 480/2004 sb.)",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_pravni_pasma",
-      "label": "Pr\u00e1vn\u00ed hranice, t\u0159i p\u00e1sma",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "pravni hranice, tri pasma",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_zamitnute_zdroje",
-      "label": "Zam\u00edtnut\u00e9 zdroje (Reddit, LinkedIn, Facebook, NEN, pracovn\u00ed port\u00e1ly)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "zamitnute zdroje (reddit, linkedin, facebook, nen, pracovni portaly)",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_12_smlouva_radar_outreach_kanaly_studeneho_kontaktu",
-      "label": "Kan\u00e1ly studen\u00e9ho kontaktu bez e-mailu",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "kanaly studeneho kontaktu bez e-mailu",
-      "source_file": "docs/12-smlouva-radar-outreach.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_modely_zdarma",
-      "label": "Modely zdarma na OpenRouteru, zam\u00edtnuto",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "modely zdarma na openrouteru, zamitnuto",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_openrouter",
-      "label": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "openrouter jako druha plnohodnotna cesta",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_planovana_session",
-      "label": "Pl\u00e1novan\u00e1 session jako model",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "planovana session jako model",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_predplatne_claude_max",
-      "label": "P\u0159edplatn\u00e9 Claude Max do CI nejde",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 13,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "predplatne claude max do ci nejde",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "readme_cash",
       "label": "Cash (pokladna)",
       "_origin": "semantic",
@@ -66454,6 +66402,21 @@
       "source_url": null
     },
     {
+      "id": "docs_13_prime_agent_nasucho_js",
+      "label": "lovec/nasucho.js, b\u011bh nasucho",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "lovec/nasucho.js, beh nasucho",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_13_prime_agent_podleschematu",
       "label": "podleSchematu() v overit.js",
       "_origin": "semantic",
@@ -66570,6 +66533,126 @@
       "file_type": "concept",
       "norm_label": "tym/schema.json",
       "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_odpovidac_md",
+      "label": "lovec/ODPOVIDAC.md",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "lovec/odpovidac.md",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_dvoumodelove_rozdeleni",
+      "label": "Dvoumodelov\u00e9 rozd\u011blen\u00ed Haiku a Opus",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "dvoumodelove rozdeleni haiku a opus",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_zamitnute_zdroje",
+      "label": "Zam\u00edtnut\u00e9 zdroje (Reddit, LinkedIn, Facebook, NEN, pracovn\u00ed port\u00e1ly)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "zamitnute zdroje (reddit, linkedin, facebook, nen, pracovni portaly)",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_doporucene_modely",
+      "label": "Doporu\u010den\u00e9 modely pro t\u0159\u00edd\u011bn\u00ed a \u00fasudek",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "doporucene modely pro trideni a usudek",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_modely_zdarma",
+      "label": "Modely zdarma na OpenRouteru, zam\u00edtnuto",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "modely zdarma na openrouteru, zamitnuto",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_openrouter",
+      "label": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "openrouter jako druha plnohodnotna cesta",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_planovana_session",
+      "label": "Pl\u00e1novan\u00e1 session jako model",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "planovana session jako model",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_predplatne_claude_max",
+      "label": "P\u0159edplatn\u00e9 Claude Max do CI nejde",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 238,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "predplatne claude max do ci nejde",
+      "source_file": "docs/13-prime-agent.md",
       "source_location": null,
       "source_url": null
     },
@@ -67336,51 +67419,6 @@
       "norm_label": "vnitrni rozpor produktizace",
       "source_file": "docs/06-penize.md",
       "source_location": "4. Varianta 2",
-      "source_url": null
-    },
-    {
-      "id": "docs_15_rozdelovnik_reporty_github_tym_json_zamrzne",
-      "label": "sw.js zamraz\u00ed tym.json",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 334,
-      "community_name": "sw.js",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "sw.js zamrazi tym.json",
-      "source_file": "docs/15-rozdelovnik-reporty-github.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_oprava_sw_js",
-      "label": "Oprava sw.js pro nalezy.json",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 334,
-      "community_name": "sw.js",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "oprava sw.js pro nalezy.json",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_poradi_praci",
-      "label": "Po\u0159ad\u00ed prac\u00ed Lovce a Revize",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 334,
-      "community_name": "sw.js",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "poradi praci lovce a revize",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
       "source_url": null
     },
     {
@@ -68239,36 +68277,6 @@
       "source_url": null
     },
     {
-      "id": "docs_09_agent_cenik_chybi",
-      "label": "Chyb\u011bj\u00edc\u00ed cen\u00edk (n\u00e1lez R13)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 53,
-      "community_name": "Smlouva modulu Revize",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "chybejici cenik (nalez r13)",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_nalezy_r1_r14",
-      "label": "\u010ctrn\u00e1ct pravidel n\u00e1lez\u016f R1 a\u017e R14",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 53,
-      "community_name": "Smlouva modulu Revize",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "ctrnact pravidel nalezu r1 az r14",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_10_smlouva_revize_hori",
       "label": "hori(), t\u0159i d\u016fvody k zazvon\u011bn\u00ed",
       "_origin": "semantic",
@@ -68449,6 +68457,21 @@
       "source_url": null
     },
     {
+      "id": "docs_15_rozdelovnik_reporty_github_tym_json_zamrzne",
+      "label": "sw.js zamraz\u00ed tym.json",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "sw.js zamrazi tym.json",
+      "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_10_smlouva_revize_smlouva_revize",
       "label": "Smlouva modulu Revize",
       "_origin": "semantic",
@@ -68489,6 +68512,36 @@
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "vlastni obrazovka revize",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_oprava_sw_js",
+      "label": "Oprava sw.js pro nalezy.json",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "oprava sw.js pro nalezy.json",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_poradi_praci",
+      "label": "Po\u0159ad\u00ed prac\u00ed Lovce a Revize",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "poradi praci lovce a revize",
       "source_file": "docs/09-agent.md",
       "source_location": null,
       "source_url": null
@@ -69964,21 +70017,6 @@
       "source_url": null
     },
     {
-      "id": "docs_09_agent_dvoumodelove_rozdeleni",
-      "label": "Dvoumodelov\u00e9 rozd\u011blen\u00ed Haiku a Opus",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 69,
-      "community_name": "Agent A, Lovec",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "dvoumodelove rozdeleni haiku a opus",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_09_agent_github_actions_schedule",
       "label": "GitHub Actions se schedule, t\u00fddn\u011b",
       "_origin": "semantic",
@@ -70024,21 +70062,6 @@
       "source_url": null
     },
     {
-      "id": "docs_13_prime_agent_doporucene_modely",
-      "label": "Doporu\u010den\u00e9 modely pro t\u0159\u00edd\u011bn\u00ed a \u00fasudek",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 69,
-      "community_name": "Agent A, Lovec",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "doporucene modely pro trideni a usudek",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_13_prime_agent_kadence_tydne",
       "label": "Kadence jednou t\u00fddn\u011b",
       "_origin": "semantic",
@@ -70080,6 +70103,36 @@
       "file_type": "rationale",
       "norm_label": "ztrata vynuceneho json schema",
       "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_cenik_chybi",
+      "label": "Chyb\u011bj\u00edc\u00ed cen\u00edk (n\u00e1lez R13)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 70,
+      "community_name": "Pole kdo, majitel u z\u00e1znam\u016f",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "chybejici cenik (nalez r13)",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_nalezy_r1_r14",
+      "label": "\u010ctrn\u00e1ct pravidel n\u00e1lez\u016f R1 a\u017e R14",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 70,
+      "community_name": "Pole kdo, majitel u z\u00e1znam\u016f",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "ctrnact pravidel nalezu r1 az r14",
+      "source_file": "docs/09-agent.md",
       "source_location": null,
       "source_url": null
     },
@@ -70924,6 +70977,21 @@
       "source_url": null
     },
     {
+      "id": "docs_13_prime_agent_sber_js",
+      "label": "lovec/sber.js, osobn\u00ed \u00fadaje pry\u010d u zdroje",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "lovec/sber.js, osobni udaje pryc u zdroje",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_15_rozdelovnik_reporty_github_deska_ukonu",
       "label": "Deska Actions, \u0161est \u00fakon\u016f",
       "_origin": "semantic",
@@ -71010,6 +71078,66 @@
       "file_type": "concept",
       "norm_label": "zamky na cteni tym.json (tym_*)",
       "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_15_rozdelovnik_reporty_github_zvenkutext",
+      "label": "zvenkuText, my\u010dka textu zvenku",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "zvenkutext, mycka textu zvenku",
+      "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_cold_email_nikdy",
+      "label": "Cold e-mail: nikdy (\u00a7 7 z\u00e1kona 480/2004 Sb.)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "cold e-mail: nikdy (\u00a7 7 zakona 480/2004 sb.)",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_pravni_pasma",
+      "label": "Pr\u00e1vn\u00ed hranice, t\u0159i p\u00e1sma",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "pravni hranice, tri pasma",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_12_smlouva_radar_outreach_kanaly_studeneho_kontaktu",
+      "label": "Kan\u00e1ly studen\u00e9ho kontaktu bez e-mailu",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "kanaly studeneho kontaktu bez e-mailu",
+      "source_file": "docs/12-smlouva-radar-outreach.md",
       "source_location": null,
       "source_url": null
     },
@@ -80561,7 +80689,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1885",
+      "source_location": "L1889",
       "weight": 1.0
     },
     {
@@ -80573,7 +80701,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1886",
+      "source_location": "L1890",
       "weight": 1.0
     },
     {
@@ -80585,7 +80713,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1889",
+      "source_location": "L1893",
       "weight": 1.0
     },
     {
@@ -80597,7 +80725,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1894",
+      "source_location": "L1898",
       "weight": 1.0
     },
     {
@@ -80609,7 +80737,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1896",
+      "source_location": "L1900",
       "weight": 1.0
     },
     {
@@ -80621,7 +80749,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1903",
+      "source_location": "L1907",
       "weight": 1.0
     },
     {
@@ -80633,7 +80761,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1916",
+      "source_location": "L1920",
       "weight": 1.0
     },
     {
@@ -80645,7 +80773,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1930",
+      "source_location": "L1934",
       "weight": 1.0
     },
     {
@@ -80657,7 +80785,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1939",
+      "source_location": "L1943",
       "weight": 1.0
     },
     {
@@ -80669,7 +80797,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1943",
+      "source_location": "L1947",
       "weight": 1.0
     },
     {
@@ -80933,7 +81061,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1634",
+      "source_location": "L1635",
       "weight": 1.0
     },
     {
@@ -80945,7 +81073,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1639",
+      "source_location": "L1642",
       "weight": 1.0
     },
     {
@@ -80957,7 +81085,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/build.py",
-      "source_location": "L1653",
+      "source_location": "L1656",
       "weight": 1.0
     },
     {
@@ -148175,7 +148303,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "preview/build.py",
-      "source_location": "L1861",
+      "source_location": "L1865",
       "weight": 1.0
     },
     {
@@ -151722,7 +151850,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L119",
+      "source_location": "L133",
       "weight": 1.0
     },
     {
@@ -151733,7 +151861,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L133",
+      "source_location": "L147",
       "weight": 1.0
     },
     {
@@ -151744,7 +151872,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L147",
+      "source_location": "L161",
       "weight": 1.0
     },
     {
@@ -151755,7 +151883,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L160",
+      "source_location": "L174",
       "weight": 1.0
     },
     {
@@ -151766,7 +151894,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L175",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
+      "target": "docs_40_vlna17_baseline_p\u0159ed_vlnou_v\u0161echno_zm\u011b\u0159eno_4_z\u00e1\u0159\u00ed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/40-vlna17.md",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
@@ -151777,18 +151916,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L117",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
-      "target": "docs_40_vlna17_zad\u00e1n\u00ed",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/40-vlna17.md",
-      "source_location": "L18",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -151799,7 +151927,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L210",
+      "source_location": "L224",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
+      "target": "docs_40_vlna17_zad\u00e1n\u00ed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/40-vlna17.md",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -151810,18 +151949,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L25",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
-      "target": "docs_40_vlna17_reference_v\u0161echno_open_source_z_githubu_nad_30_000_hv\u011bzd",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/40-vlna17.md",
-      "source_location": "L45",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -151837,24 +151965,68 @@
     },
     {
       "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
+      "target": "docs_40_vlna17_reference_v\u0161echno_open_source_z_githubu_nad_30_000_hv\u011bzd",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/40-vlna17.md",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
       "target": "docs_40_vlna17_f\u00e1ze",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/40-vlna17.md",
-      "source_location": "L65",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
-      "source": "docs_40_vlna17_vlna_17_plnohodnotn\u00e9_crm_a_seo_nov\u00e9_grafy_b\u00edl\u00fd_3d_skeuomorfismus_jako_v\u00fdchoz\u00ed",
-      "target": "docs_40_vlna17_baseline_p\u0159ed_vlnou_v\u0161echno_zm\u011b\u0159eno_4_z\u00e1\u0159\u00ed",
+      "source": "docs_41_design_quiet",
+      "target": "docs_41_design_quiet_vizu\u00e1ln\u00ed_p\u0159estavba_6_z\u00e1\u0159\u00ed_2026",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": "docs/40-vlna17.md",
-      "source_location": "L97",
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_41_design_quiet_vizu\u00e1ln\u00ed_p\u0159estavba_6_z\u00e1\u0159\u00ed_2026",
+      "target": "docs_41_design_quiet_zad\u00e1n\u00ed_a_rozsah",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_41_design_quiet_vizu\u00e1ln\u00ed_p\u0159estavba_6_z\u00e1\u0159\u00ed_2026",
+      "target": "docs_41_design_quiet_referen\u010dn\u00ed_principy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_41_design_quiet_vizu\u00e1ln\u00ed_p\u0159estavba_6_z\u00e1\u0159\u00ed_2026",
+      "target": "docs_41_design_quiet_kompozice_a_materi\u00e1l",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/41-design-quiet.md",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -152998,6 +153170,50 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "graphify-out/memory/query_20260905_234643_db673c9d_how_does_wave_17_crm_fit_the_newer_wave_18_screen.md",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a",
+      "target": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_q_how_is_the_premium_minimal_visual_layer_composed_and_which_home_slots_are_real",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_q_how_is_the_premium_minimal_visual_layer_composed_and_which_home_slots_are_real",
+      "target": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_answer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_q_how_is_the_premium_minimal_visual_layer_composed_and_which_home_slots_are_real",
+      "target": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_outcome",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_q_how_is_the_premium_minimal_visual_layer_composed_and_which_home_slots_are_real",
+      "target": "graphify_out_memory_query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a_source_nodes",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md",
       "source_location": "L20",
       "weight": 1.0
     },
@@ -159268,7 +159484,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1736",
+      "source_location": "L1740",
       "weight": 1.0
     },
     {
@@ -159279,7 +159495,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1769",
+      "source_location": "L1773",
       "weight": 1.0
     },
     {
@@ -159290,7 +159506,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1846",
+      "source_location": "L1850",
       "weight": 1.0
     },
     {
@@ -159301,7 +159517,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1861",
+      "source_location": "L1865",
       "weight": 1.0
     },
     {
@@ -159312,7 +159528,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1884",
+      "source_location": "L1888",
       "weight": 1.0
     },
     {
@@ -199367,47 +199583,47 @@
       "weight": 1.0
     },
     {
-      "source": "preview_build_rationale_1737",
+      "source": "preview_build_rationale_1741",
       "target": "preview_build_orazitkuj_obsluhu",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1737",
+      "source_location": "L1741",
       "weight": 1.0
     },
     {
-      "source": "preview_build_rationale_1770",
+      "source": "preview_build_rationale_1774",
       "target": "preview_build_zkontroluj_zapsane",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1770",
+      "source_location": "L1774",
       "weight": 1.0
     },
     {
-      "source": "preview_build_rationale_1847",
+      "source": "preview_build_rationale_1851",
       "target": "preview_build_slozeny_styl",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1847",
+      "source_location": "L1851",
       "weight": 1.0
     },
     {
-      "source": "preview_build_rationale_1862",
+      "source": "preview_build_rationale_1866",
       "target": "preview_build_kam_sestavit",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/build.py",
-      "source_location": "L1862",
+      "source_location": "L1866",
       "weight": 1.0
     },
     {
@@ -215342,5 +215558,5 @@
       "source_file": "README.md"
     }
   ],
-  "built_at_commit": "868c472ea2e5893a529786482c816425bc0603df"
+  "built_at_commit": "6c5abfd53fd174b87a073bd9cb1becfd55011ffc"
 }

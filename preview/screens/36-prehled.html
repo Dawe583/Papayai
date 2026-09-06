@@ -1,685 +1,131 @@
-<!-- Home, česky přehled. Obrazovka, která se otevře jako první a odpoví
-     na jedinou otázku: jak na tom jsem. Obsah sem píše
-     preview/moduly/08-prehled.js.
-
-     PANEL UŽ JEDNOU BYL A ZANIKL. Stará domovská obrazovka se jmenovala
-     Panel a zrušila se proto, že její hlavní číslo bylo TOTÉŽ číslo jako
-     hlavní číslo Cash, ze stejné funkce (D.penize() nad hotovo). Dvě
-     obrazovky pro jedno číslo jsou o jednu víc. Tahle obrazovka tu chybu
-     opakovat nesmí, a proto na ní hlavní číslo NENÍ: nese trojici čísel
-     ze tří různých modulů, mřížku roku a rozcestník na to, co visí.
-     Kdykoli se sem přidá čtvrté číslo, ať se nejdřív ověří, že ho žádná
-     jiná obrazovka nemá jako to svoje hlavní.
-
-     STRUČNĚ SEPSANÉ, tedy jeden řádek na jednu věc. Deska drží čtyři
-     bloky v pořadí, ve kterém se čtou:
-
-       1. datum a co hoří        kvůli čemu se dnes něco musí stát
-       2. tři čísla              peníze, runway, rozdělaná práce
-       3. mřížka příspěvků       rok práce na GitHubu, den po dni
-       4. rozcestník             kolik čeho visí a kudy se k tomu jde
-
-     Pátým blokem bývala rytá věta o tom, odkud čísla jsou. Odešla, když
-     se ukázalo, že o ni deska přerůstá displej; podrobnosti u značky,
-     kde stávala.
-
-     NA TELEFONU JEDNA DRÁHA, NA STOLE ČELO A TŘI BOKY. Do 21. srpna
-     deska schválně nenesla .deska-bok vůbec a na stole zůstávala
-     jednosloupcová. Bylo to poctivé, ale na 1920 to znamenalo 564 bodů
-     obsahu a tisíc bodů holého smaltu vpravo, tedy přesně to, co David
-     popsal jako "vsechno nahrnute doleva".
-
-     Přibyly tři postranní bloky a drží se přitom pravidlo, na kterém
-     shoda stojí: OBSAH JE NA OBOU ZAŘÍZENÍCH TÝŽ, liší se jen počet
-     drah. Na telefonu a na úzkém stole stojí boky pod ČELEM v jedné
-     dráze, na 1920 vedle něj ve sloupcích 3, 4 a 5. Počet drah
-     rozvržení je v oddílu "CO SE LIŠIT SMÍ" v preview/shoda.js; POČET
-     SOUČÁSTEK ne, a proto se žádný blok nesmí schovat jen proto, že je
-     displej úzký.
-
-     Schovat se smí z jiného důvodu: když v bloku nic není. Viz
-     PRÁZDNÝ STAV níž.
-
-     BRÁNA SHODY PŘESTO ŠEST ROZDÍLŮ HLÁSÍ a je to vada brány, ne
-     obrazovky. shoda.js ořezává proti každému předkovi s overflow
-     hidden, a tím je .screen, tedy rámeček displeje: co je na telefonu
-     pod ohybem, nezapočítá, kdežto na stole to leží vedle ČELA nad
-     ohybem a započítá to. Změřeno se zkušebními daty: na 402 napočítá
-     8 štítků, 2 karty a 4 řádky, na 1440 jich je 10, 4 a 11, a ten
-     rozdíl je přesně bok Runway a bok Next up. Hlavička shoda.js přitom
-     říká opak: "obsah pod ohybem plochy se ZÁMĚRNĚ neořezává, kdyby se
-     ořezával, brána by hlásila rozdíl počtu na každé delší obrazovce".
-     Oprava patří agentovi D1, který bránu vlastní; podrobnosti
-     v závěrečné zprávě C1.
-
-     MŘÍŽKA JE PŮJČENÁ, NE OPSANÁ. Kreslí ji window.Etalon.mrizka
-     z preview/moduly/72-github.js, tedy tentýž kód, který kreslí mřížku
-     na obrazovce GitHub. Prahy stupňů, rozteč buňky i popisky měsíců
-     jsou rozhodnutí, která už jednou padla; druhá kopie by se s první
-     dřív nebo později rozešla a nikdo by nevěděl, která z těch dvou
-     mřížek mluví pravdu. Styl je z téhož důvodu jeden, viz výběr
-     :is(.s-github, .s-prehled) v preview/grafy.css.
-
-     ZELENÁ JE TU JEDINÁ VÝJIMKA Z ÚSPORY BARVY. Zbytek desky je tuš na
-     ploše a barva se v appce objeví jen tam, kde něco znamená. V mřížce
-     barva znamená hustotu dne a je to stupnice, kterou má David v oku
-     z GitHubu; přebarvit ji do tuše by znamenalo, že se ta mřížka musí
-     louskat místo aby se přečetla. Hranice stupňů stojí pod ní číslem,
-     takže se dá přečíst i bez barvy.
-
-     PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji
-     nesvítí nic: čísla stojí na nulách, mřížka není (token k GitHubu
-     nikdo nezadal) a rozcestník řekne, že nic nevisí. Není to chyba
-     a nikde se to nehlásí červeně, je to výchozí poloha přístroje.
-
-     Platí to i pro tři postranní bloky: každý je schovaný, dokud v něm
-     není ani jedno nenulové číslo. Blok o čtyřech nulách není čtení,
-     jsou to čtyři nuly, a doktrína zakazuje zaplňovat desku výplní
-     (docs/03-design.md, oddíl Prázdno je stav). V prázdném přístroji
-     tedy Home vypadá přesně jako do 21. srpna. Ukazuje je 08-prehled.js,
-     každý na vlastním řádku podle vlastní podmínky. -->
+<!-- Home reads money and work from their owners in 08-prehled.js.
+     One financial lead, compact supporting readings and a continuous main
+     column replace the former grids of equal tiles. Context follows the main
+     reading on a phone; only the column count changes on a wider desk. -->
 <style>
-  /* Trojice čísel. Rozestup drží .stats z etalonu, tady se jen dovolí
-     zalomení: tři šestimístné částky vedle sebe se na 402 bodech
-     nesrovnají a useknuté číslo je horší než dva řádky.
-     NA DESCE PŘES CELOU ŠÍŘKU: trojice je hlava obrazovky, ne bok,
-     takže na 1920 nese všechny dráhy a čísla se rozestoupí, místo
-     aby se tlačila do jedné a vpravo zůstávala díra (měřeno na 1920:
-     čísla v dráze 1, Runway bok ve druhé, tři dráhy holé). */
-  .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
+  body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width: 100%; max-width: none; min-width: 0; flex: none; }
+  .s-prehled .hp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .s-prehled .hp-title { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
+  .s-prehled .hp-date { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .hp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 32px; }
+  .s-prehled .hp-main { display: flex; flex-direction: column; gap: 32px; min-width: 0; container: home-main / inline-size; }
+  .s-prehled .hp-context { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .s-prehled .hp-section,
+  .s-prehled .hp-context-section { min-width: 0; margin: 0; }
+  .s-prehled .hp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+  .s-prehled .hp-section-title { display: block; margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
+  .s-prehled .hp-context-section > .hp-section-title { margin-bottom: 12px; }
+  .s-prehled .hp-urgent { margin: 0; }
 
-  /* JEDNA OSA INKOUSTU MÍSTO DVOU O ČTYŘI BODY VEDLE SEBE.
-     Statistická karta nese do stran 12 bodů (etalon.css, oddíl VNITŘNÍ
-     ODSAZENÍ SKLA), kdežto řádek rozcestníku i výstražná deska 16, takže
-     text čísla začínal na x rovném 300 a text řádku na 304. Pravidlo 3
-     zadání (docs/29-appstore.md, oddíl 7.2) zakazuje dvojici os ve
-     vzdálenosti 0,5 az 4,0 bodu a tahle stála přesně na 4,0. Naměřeno
-     na sestavené appce se zkušebními daty: 300 proti 304 na 1440 i na
-     1920, na 402 táž dvojice jako 28 proti 32.
+  /* Paid is the lead. Runway and live work are a small pair on the same
+     reading plane, with no independent raised face for each statistic. */
+  .s-prehled .hp-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .s-prehled .hp-summary { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .s-prehled .hp-reading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .s-prehled .hp-reading-label { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .hp-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; max-width: 100%; min-width: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .s-prehled .hp-primary .hp-value { font-size: 48px; }
+  .s-prehled .hp-value .cifry { max-width: 100%; overflow-wrap: anywhere; }
+  .s-prehled .hp-value .mena { font-family: inherit; font-size: 16px; line-height: 1.4; letter-spacing: normal; color: var(--ink-3); }
+  .s-prehled .hp-reading .zmena { max-width: 100%; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+  .s-prehled .hp-reading .zmena i { margin-right: 4px; font-style: normal; }
+  .s-prehled .hp-reading .jiskra { position: static; width: 120px; max-width: 100%; height: 28px; margin-top: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .s-prehled .hp-reading .jiskra[hidden] { display: none; }
+  .s-prehled .hp-reading:hover .hp-reading-label { color: var(--ink); }
 
-     Šestnáctka srovná číslo i jeho popisek na tutéž osu, na které stojí
-     zbytek ČELA. Proximita se tím nezhoršuje, zlepšuje: mezera mezi
-     kartami roste ze 16 na 24, takže poměr vnější mezery k vnitřnímu
-     odsazení jde z 16 ku 12, tedy 1,3, na 24 ku 14, tedy 1,7, a je nad
-     laťkou 1,5 pro plochu bez nakreslené hranice. Cena je šířka karty:
-     na 402 klesne ze 113 na 107 bodů, tedy pořád nad min-width 96,
-     takže se trojice nezalomí. */
-  .s-prehled .cisla { column-gap: var(--s3); }
+  .s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .s-prehled .hp-shortcut { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 0; border: 1px solid var(--rule-d); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--plocha-1); font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; }
+  .s-prehled .hp-shortcut svg { flex: none; width: 18px; height: 18px; }
+  .s-prehled :is(.hp-reading, .hp-shortcut):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .s-prehled :is(.hp-reading, .hp-shortcut):active { transform: translateY(1px); }
 
-  /* KARTA JE OD VLNY 16 q-kpi A NESE SI PLOCHU SAMA, takže tři pravidla,
-     která tu do vlny 15 stála, odešla i s tím, co řešila:
+  /* The existing speed dial is a header menu. Its closed state needs 44 px,
+     instead of the former permanent 196 px empty rectangle after Waiting. */
+  .s-prehled .hp-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
+  .s-prehled .hp-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
+  .s-prehled .hp-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
+  .s-prehled .hp-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
+  .s-prehled .hp-create .q-rychla-akce svg { flex: none; }
 
-       min-width: 96px      rodina má vlastní 140 (knihovna.css:4153)
-       padding vlevo/vpravo rodina má vlastní 12 na všech stranách
-       background: none     rodina má vlastní --plocha-1, tedy není co
-                            vynulovávat ani vracet zpátky
-
-     Co tu ta pravidla řešila, byla deska bez vlastního povrchu: .stats
-     .stat si brala sklo z etalonu a tlačítko v ní si ho muselo přebít
-     zpátky. q-kpi je deska s povrchem, takže je ta smyčka pryč.
-
-     TROJICE SE NA 402 ZALOMÍ, a je to lepší než dřív. Rodina žádá 140
-     bodů na kartu, obsahová šířka telefonu je 290 a mezera 24, takže se
-     vedle sebe vejdou dvě a třetí spadne pod ně; useknuté šestimístné
-     číslo je horší než dva řádky (týž důvod, jaký měl flex-wrap už
-     předtím). Na stole stojí všechny tři vedle sebe. */
-  /* VODOROVNÉ ODSAZENÍ ODEŠLO VE VLNĚ 12. Šestnáctka tu byla proto, aby
-     číslo neleželo na zaoblené hraně skleněné karty a aby jeho svislice
-     sedla na zbytek ČELA; obojí platilo, dokud karta hranu měla. Od
-     rozdělení vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) statistika
-     žádnou hranu nekreslí, takže odsazení dělalo pravý opak: text
-     trojice stál na 32 bodech, kdežto všechny popisky desky na 16.
-     Naměřeno bránou kompozice na 402: dvanáct kusů inkoustu na ose 32.
-     S nulou sedí trojice na téže svislici jako zbytek obrazovky. */
-  @media (min-width: 900px) {
-    body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
-  }
-
-  /* ČELO JE JEDEN KUS (opravář, kolo 2; nález 12 kritiků). Poplach,
-     trojice čísel, cesty, mřížka roku a seznam Waiting byly samostatné
-     řady mřížky a každou z nich natáhl bok vedle ní: sonda 1440, díry
-     157 (poplach a trojice), 124 (cesty a rok), 125 (popisek a seznam);
-     1920 157 a 51. Obal přes čtyři řady (čtyři boky) drží ČELO
-     souvislé a boky se skládají do vlastní dráhy vedle něj. Trojice
-     čísel tím stojí v ČELE (733 na 1440, 622 na 1920), ne přes celou
-     desku; pravidlo .cisla výš zůstává pro obrazovku bez obalu
-     a v sestavě už nic nevybírá. Datum nad obalem zůstává první
-     popisek přes celou desku (app.css, .lbl:first-child). */
-  .s-prehled .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
-  @container deska (min-width: 858px) {
-    body.app .view > .screen.s-prehled > .stage > .celo-tok { grid-row: span 4; }
-  }
-
-  /* CO TU STÁLO DO DRUHÉ VLNY. Dlaždice byla ovladač 64 bodů vysoký
-     s ikonou 22 a verzálkovým popiskem T6 na dvě řádky, mezera --s3
-     kvůli proximitě (brána kompozice měřila 8,0 proti odsazení 17,0,
-     tedy poměr 0,5 proti laťce 1,0, po opravě 24 ku 17, tedy 1,41).
-     Mezera 24 zůstává, zbytek nahradila rodina q-reflektor níž. */
-  /* REFLEKTOROVÉ DLAŽDICE, druhá vlna (Kokonut UI spotlight-cards.tsx
-     2.0.0, přeneseno do preview/kokonut.css). Čtyři cesty byly do téhle
-     vlny ovladač s výplní --vrstva-plna a jedním verzálkovým slovem:
-     ikona 22, popisek T6 na dvě řádky, min-height 64. Rodina q-reflektor
-     jim dává odznak 40, nadpis T5, větu T6 a linku zdola, tedy tolik
-     obsahu, kolik se do 74,5 bodu šířky na 402 nevejde. Proto se mřížka
-     na telefonu láme na DVA sloupce a na stole zůstávají čtyři.
-     Naměřeno nad sestavenou appkou ve všech čtyřech vzhledech: dlaždice
-     173 na 143 bodů na 402, 167 na 143 na 390, 165 na 143 na 1440
-     a 138 na 143 na 1920, odznak všude 40 na 40 a vodorovné přetečení
-     plochy nula. Výška je na telefonu i na stole na bod stejná, mění se
-     jen počet sloupců, tedy doktrína drží: na stole je VÍC SLOUPCŮ,
-     ne větší součástky.
-
-     Náklon do 4 stupňů, svit akcentu v rohu a ztlumení sourozenců na
-     0,7 kreslí kokonut.css; tady zůstává jen mřížka a to, co si rodina
-     nenese, tedy nadpis a věta v span (h3 a p uvnitř button jsou
-     neplatné značky, a button tady být musí, protože cestu obsluhuje
-     rám přes data-go a klávesnicový stisk potřebuje zaostřitelný
-     prvek). */
-  /* VŠECHNY ČTYŘI DLAŽDICE STEJNĚ VYSOKÉ. Na telefonu stojí ve dvou
-     řadách a řada se sama srovná podle svého nejdelšího textu: brána
-     preview/shoda.js naměřila na 402 dlaždice 1 a 2 na 142,8 bodu
-     (věta "The list and what is on the bench" se láme na dvě řádky)
-     a dlaždice 3 a 4 na 125,4 (věta se vejde na jednu), kdežto na 1440
-     stojí všechny čtyři v jedné řadě a měří 142,8. Byl to rozdíl tvaru
-     mezi zařízeními, tedy přesně to, co doktrína zakazuje: povrch má
-     být týž, lišit se smí jen rozvržení. grid-auto-rows: 1fr srovná
-     obě řady na tu vyšší, takže dlaždice měří 142,8 na obou zařízeních
-     a cena je 17,4 bodu výšky desky na telefonu. */
-  .hp-cesty { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: var(--s3); margin-top: var(--s3); }
-  @container deska (min-width: 858px) {
-    .hp-cesty { grid-template-columns: repeat(4, 1fr); }
-  }
-  /* Dlaždice je button, tedy se mu sundává, co si prohlížeč přidává
-     sám; zbytek kresby (plocha, stín, rádius, náklon) nese rodina. */
-  .hp-cesta {
-    border: 0;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    align-items: flex-start;
-  }
-  /* Nadpis a věta místo h3 a p rodiny. Hodnoty jsou opsané z
-     .q-reflektor-dlazdice h3 a p v kokonut.css, aby se dvě podoby téže
-     dlaždice nemohly rozejít. */
-  .hp-cesta .nadpis {
-    font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500;
-    text-wrap: balance;
-  }
-  .hp-cesta .pod { color: var(--ink-3); text-wrap: pretty; }
-
-  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
-
-     Je to jediné místo na téhle desce, kde se telefon a stůl rozešly,
-     a brána shody to našla: tlačítko button.stat#1 měřilo na 402 bodech
-     59 bodů a na 1440 jich 44, protože se popisek "Runway bez zůstatku"
-     vešel v širší dráze na jednu řádku a v užší ne. Rozdíl nedělal
-     návrh, dělal ho zlom textu, a ten se se šířkou mění pořád: v lednu
-     je pod číslem "Hotovo, leden", v listopadu "Hotovo, listopad", a co
-     se vejde v jednom měsíci, se v druhém nevejde.
-
-     Zkracovat texty tak, aby se vešly, by tu vadu jen odsunulo k prvnímu
-     delšímu slovu. Místo na dvě řádky se proto drží pořád, ať je v něm
-     jedna, nebo dvě. Stojí to na stole jednu prázdnou řádku, tedy 17
-     bodů, a vrací za ně jistotu, že tlačítko měří na obou zařízeních
-     totéž bez ohledu na to, co v něm zrovna stojí.
-
-     Dvakrát řádkování T6. Bývalo to 2 krát var(--t6-lh), tedy 2 krát
-     16 bodů pevně; .lbl teď řádkuje na 1,45, ne na var(--t6-lh) (1,33),
-     viz etalon.css a D1 Brány v docs/20-upgrade.md, takže 2 krát 16
-     by druhou řádku uřízlo o 1,4 bodu a vada by se vrátila v obráceném
-     směru. 2 * 1.45em počítá z vlastního písma prvku (T6, 12 bodů),
-     takže sedí, ať se token t6-lh nebo řádkování .lbl ještě pohnou.
-     Kdyby popisek potřeboval třetí řádku, min-height ho nezastaví, jen
-     ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
-     a patří jinam. */
-  .s-prehled .cisla .q-kpi .popis { min-height: calc(2 * 1.45em); }
-
-  /* ŽEBŘÍK, PRAVIDLO 2, DRUHÉ ČTENÍ. Do vlny 15 visel popisek 6 bodů
-     POD číslem (.stats .stat .lbl v etalonu) a šestka na žebříku 8, 16,
-     24, 40, 48, 72 není; brána preview/kompozice.js to hlásila třikrát
-     na každé ze tří šířek. Rodina q-kpi staví popisek NAD číslo a dělí
-     je vlastní mezerou 2 body, tedy jedním krokem sazby, ne krokem
-     rozestupu: uvnitř jedné dlaždice se čte popisek a číslo jako jeden
-     kus, ne jako dvě věci pod sebou, a proto tu žádné odsazení navíc
-     není. Osmička by je od sebe naopak odtrhla. */
-
-  /* KARTA, NA KTEROU SE DÁ ŤUKNOUT. Je to celá dlaždice, ne jen ta
-     číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké 34.
-     Plochu, stín, rádius i vnitřní odsazení nese rodina q-kpi; tady se
-     sundává jen to, co si prohlížeč k tlačítku přidává sám.
-
-     CO TU STÁLO DO VLNY 15 a proč to odešlo: background: none a s ním
-     dva odstavce o tom, jestli si má tlačítko brát sklo z etalonu
-     zpátky, nebo ne. Byla to smyčka kolem toho, že .stats .stat dává
-     povrch nádobě a tlačítko uvnitř si ho musí přebít; q-kpi je deska
-     s vlastním povrchem, takže se nepřebíjí nic a řádek je pryč.
-     Zůstává background-color: transparent jedině proto, aby prohlížeč
-     nepodložil dlaždici svým šedým tlačítkovým pozadím pod plochou
-     rodiny. */
-  .s-prehled .cisla button.q-kpi {
-    border: 0;
-    background-color: transparent;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    min-height: 44px;
-    align-items: flex-start;
-  }
-
-  /* Změna se šipkou a slovem. Rodina jí dává barvu a velikost, tady se
-     drží jen odstup od čísla na kroku s1 a to, aby se šipka nelepila
-     na slovo. Barva je jediné místo v trojici, kde něco znamená: nahoru
-     je --uspech, dolů --pozor, a slovo ("up", "down") stojí vedle vždy,
-     takže barva nenese údaj sama (doktrína, Přístupnost). */
-  .s-prehled .cisla .q-kpi .zmena { margin-top: var(--s1); }
-  .s-prehled .cisla .q-kpi .zmena i { margin-right: 4px; font-style: normal; }
-  .s-prehled .cisla .q-kpi .zmena[hidden] { display: none; }
-  .s-prehled .cisla .q-kpi .jiskra[hidden] { display: none; }
-
-  /* PLÁT NA ŘADĚ SE V KŮŽI SURFACE RUŠÍ, PROTOŽE PLÁT MAJÍ TEĎ KARTY.
-     etalon.css:7150 dává .stats vlastní desku (--sk-plocha-barva,
-     --sk-plocha, --sk-1) a její děti .stat jsou v ní listy; od vlny 16
-     jsou dětmi q-kpi a ta je deska s vlastní plochou i stínem
-     (knihovna.css:4576). Deska v desce se ruší (smlouva vlny, oddíl 3,
-     zákaz 3), a ruší se ta VNĚJŠÍ: řada tří karet je rozvržení, ne
-     nábytek, kdežto karta je to, na co se ťuká a co musí mít hranu.
-
-     Ve skle se nemění nic: tam .stats povrch nikdy neměla, měly ho
-     jen její děti (etalon.css:918, body .stats .stat), a ty už dětmi
-     nejsou.
-
-     Stín nese !important a selektor začíná body.plochy, jak žádá
-     pohyb.css (.plochy * { box-shadow: none !important }). Nový recept
-     stínu tím nevzniká, jeden se ruší, takže se žebřík --sk-1 az --sk-4
-     ani rohatka elevace nehnou. */
-  body.plochy .s-prehled .cisla {
-    background-image: none;
-    background-color: transparent;
-    box-shadow: none !important;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  /* JISKRA V ŘÁDKU (q-jiskra-radek, knihovna.css:4286) vedle součtu
-     příspěvků za rok. Mřížka pod ní je mapa roku po dnech a odpovídá
-     na otázku KDY; jiskra je posledních dvanáct týdnů v jedné čáře
-     a odpovídá na otázku KAM TO JDE, tedy na to, co se z mřížky o 53
-     sloupcích očima nesečte. Rodina drží 120 na 18 bodů sama, tady se
-     jen srovná na účaří čísla vedle. */
-  .s-prehled .rok-hlava { display: flex; align-items: center; gap: var(--s1); }
-  .s-prehled .q-jiskra-radek[hidden] { display: none; }
-
-  /* Rám rychlé volby. Rodina staví akce absolutně vůči tomuhle bloku,
-     takže mu výšku musí dát obrazovka; 196 bodů je hlavní tlačítko 56
-     plus tři akce po 44 a mezery 12, tedy přesně tolik, kolik oblouk
-     v otevřeném stavu potřebuje, a ani bod navíc. Odstup nahoru je s4,
-     protože nad ním končí seznam Waiting a rychlá volba k němu nepatří.
-     Na stole je číslo totéž: mění se počet drah, ne velikost součástek. */
-  .s-prehled .hp-rychla { height: 196px; margin-top: var(--s4); }
-
-  /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
-     společné s obrazovkou GitHub. Tady se řeší jen to, co je na téhle
-     desce jinak: mřížka stojí pod rytým popiskem, ne pod hlavním
-     číslem, takže si nese vlastní odstup. */
-  .s-prehled .mrizka-host { margin-top: var(--s2); }
-
-  /* Rozcestník. Řádky jsou q-polozka v jednom q-seznam, stejně jako
-     na Actions, aby jim nájezd rozdal pořadí sám. Počet stojí vpravo
-     jako číslo, ne jako štítek: štítek by tvrdil, že je to stav, a ono
-     je to množství. */
-  .s-prehled .q-polozka .pocet {
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-2);
-  }
-
-  /* Řádek, na kterém nic nevisí. Ztlumí se na tón potlačeného textu
-     a místo počtu neřekne nic. Neztrácí se: řádek, který jednou zmizí,
-     se příště hledá, a rozcestník má být pořád stejný. Ztlumení dělá
-     barva, ne průhlednost, protože průhledností by ink-3 spadl pod
-     4,5:1 a to měří preview/check.js. */
+  .s-prehled .hp-waiting { margin: 0; }
+  .s-prehled .q-polozka .pocet { font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
+  .s-prehled .hp-empty { margin: 12px 0; font-size: 14px; line-height: 1.5; }
+  .s-prehled .hp-count { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .s-prehled .rok-hlava { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .s-prehled .mrizka-host { min-width: 0; margin-top: 16px; }
+  .s-prehled .hp-context :is(.row, .q-polozka) { min-width: 0; }
+  .s-prehled .hp-context .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
+  .s-prehled .hp-context .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row { display: flex; align-items: baseline; gap: 12px; }
+  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-prehled :is(.hp-main, .hp-context) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
 
-  /* KPI STRIP, VLNA 1 planu slouceni. Sest cisel z cizich modulu,
-     kazde cte sveho vlastnika a zadne tu nevznika: runway dny
-     z D.vyhled(), cash a po splatnosti z D.penize(), vazena pipeline
-     z D.vyhled(), ukoly z window.Etalon.ukoly a smlouvy
-     z window.Etalon.zazemi. Strip je rozcestnik, ne soucet, proto
-     zadne hlavni cislo. Mrizka jako u ridice: na uzkem dvakrat tri,
-     na stole sest vedle sebe. */
-  .hp-kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
-  @media (min-width: 900px) {
-    .hp-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @container home-main (min-width: 600px) {
+    .s-prehled .hp-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   }
-  .hp-kpi .stat { min-width: 0; }
-  .hp-kpi .stat .n { font-size: var(--t3); line-height: var(--t3-lh); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .hp-kpi .stat { border: 0; padding: var(--s2); gap: 0; font: inherit; text-align: left; color: var(--ink); }
-  .hp-kpi .stat .lbl { display: block; margin-top: var(--s1); }
-  .hp-kpi .stat:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
-  .hp-kpi .stat:active { transform: translateY(1px); }
-  body.plochy .hp-kpi .stat:active { box-shadow: var(--sk-s) !important; }
-  /* MŘÍŽKA PŘÍSPĚVKŮ DOSTÁVÁ V KŮŽI SURFACE PLÁT.
-
-     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
-     body.plochy, Den i Noc): blok [data-p="rok"] 370 na 198 bodů měl
-     pozadí rgba(0, 0, 0, 0), stín none a poměr hrany 1,000, tedy celý
-     rok příspěvků ležel holý na zemi. Smlouva materiálu to jmenuje
-     přímo: "Grafy, které nemají obal .graf (mřížka příspěvků na Home,
-     kolotoč), potřebují nejdřív plát, jinak nemají do čeho být
-     zapuštěné." Plát je krok jedna, studnu pod kresbu sází dráha grafů.
-
-     Odsazení 12 bodů: text i mřížka začínaly na hraně bloku (změřeno
-     vlevo 0 bodů), a oblouk --r-l 16 z .sk-plat by roh popisku uřízl.
-     Táž dávka, jakou si v Surface vzala statistika (etalon.css, oddíl
-     STATISTIKA DOSTÁVÁ PLÁT). Za body.plochy, takže sklo se nehne. */
-
-  /* Dlouhy nazev nesmi stlacit datum pod sirku nejdelsiho slova:
-     audit na 375 px meril 23 px pro text siroky 33 px. */
-  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    gap: 12px;
-  }
-  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k {
-    min-width: 0;
-    overflow-wrap: anywhere;
+  @media (min-width: 1100px) {
+    .s-prehled .hp-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
   }
 </style>
 <div class="phone">
   <div class="screen s-prehled">
     <i class="notch"></i>
-    <div class="statusbar">
-      <span>9:41</span>
-      <span class="sig"><i></i><i></i><i></i><i></i></span>
-    </div>
-
+    <div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="stage">
-
-      <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
-           protože je to táž otázka. -->
-      <span class="lbl mt3" data-p="datum">Monday August 4</span>
-
-      <!-- RYTÁ ČÁRA TU BYLA A NEKRESLILA NIC. Etalon (oddíl LINKA, KOLEM
-           KTERÉ UŽ JE VZDUCH) sráží čáře výšku na nulu a bere jí podklad
-           všude, kde má nad sebou i pod sebou aspoň s2; tady to platilo
-           v obou stavech desky, protože i skrytou výstražnou desku
-           přeskočí druhé rameno toho selektoru a za ní stojí trojice
-           čísel s mt2. Čára tedy nebyla vidět a zbyl po ní jen její
-           vlastní odstup: mezi datem a tím, co následuje, měřila brána
-           kompozice 32,0 bodu, tedy 16 nad neviditelnou čárou a 16 pod
-           ní, a 32 na žebříku 8, 16, 24, 40, 48, 72 není. Byl to čtvrtý
-           a poslední kus téhle obrazovky mimo žebřík.
-           Se čárou odešel i její odstup a zbylo čistých 16 bodů. Deska
-           se tím zkrátí o 16 bodů, což je na obrazovce, která už jednou
-           přerostla displej (viz značka o odešlé ryté větě dole), zisk,
-           ne ztráta. -->
-
-      <div class="deska-celo">
-      <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
-           a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
-           důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
-           faktura po splatnosti, spadlá služba. Nic jiného.
-
-           Prázdné a skryté i ve statickém opisu, a je to podmínka, ne
-           úklid: cokoli by tu stálo, projde do sestavené appky a bude
-           tam ležet jako poplach, který se nikdy nestal. -->
-      <!-- ČELO JAKO JEDEN KUS (opravář, kolo 2). Bloky ČELA byly na stole samostatné řady mřížky a řadu měří vyšší bok vedle ní; obal z nich dělá jeden kus přes tolik řad, kolik má obrazovka boků, jako na Hledání a Zápisu. Naměřené díry stojí u pravidla .celo-tok ve stylu výš. -->
-      <div class="celo-tok">
-      <div class="q-alert varovani mt2" data-p="hori" role="status" hidden>
+      <header class="hp-head">
+        <div><h1 class="hp-title">Home</h1><span class="hp-date" data-p="datum">Today</span></div>
+        <div class="q-rychla-misto hp-create">
+          <div class="q-rychla" data-rychla>
+            <button class="q-fab q-btn plny hp-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+            <span class="q-rychla-akce" hidden><button type="button" data-go="zapis" aria-label="New note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button></span>
+            <span class="q-rychla-akce" hidden><button type="button" data-go="kasa" aria-label="Cash"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/></svg><span>Cash</span></button></span>
+            <span class="q-rychla-akce" hidden><button type="button" data-go="nova" aria-label="New job"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/></svg><span>Job</span></button></span>
+          </div>
+        </div>
+      </header>
+      <div class="hp-layout">
+        <main class="hp-main">
+          <div class="q-alert varovani hp-urgent" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
           <span class="q-alert-titulek" data-p="horiTitulek"></span>
           <span data-p="horiText"></span>
         </span>
       </div>
+          <section class="hp-section" aria-label="Financial overview">
+            <div class="cisla hp-finance">
+              <button class="hp-reading hp-primary" type="button" data-go="kasa">
+          <span class="hp-reading-label" data-p="penizeJm">Paid this month</span>
 
-      <!-- TŘI ČÍSLA ZE TŘÍ MODULŮ. Ani jedno z nich není hlavní číslo
-           téhle obrazovky, každé je hlavní číslo někoho jiného a vede
-           tam ťuknutím. Pořadí je podle toho, jak často se na ně kouká:
-           peníze denně, runway týdně, práce průběžně. -->
-      <!-- Odstup 16, ne 24, a je to změřené, ne odhadnuté. Rezerva dvou
-           řádek na popisek (viz styl výš) přidala desce 17 bodů a brána
-           check.js hned nato hlásila přetečení plochy o 1 bod a vzduch
-           nad lištou 23 proti požadovaným 24. Osm bodů odsud spor uklidí
-           a nic za ně neplatí: nad trojicí čísel stojí výstražná deska,
-           a když nehoří nic, tak datum, a obojí je předěl samo o sobě.
-           Šestnáctka je zároveň krok žebříku, kdežto někdejší souběh
-           s rytou čárou nad ní dělal 32. -->
-      <div class="stats cisla mt2" data-motion="vstup">
-        <!-- TROJICE JE OD VLNY 16 RODINA q-kpi (knihovna.css:4149,
-             vzorník 86), ne holá .stats .stat.
-
-             CO CHYBĚLO. Číslo, popisek, a nic dalšího: nebylo vidět,
-             jestli je to nahoru nebo dolů, ani proti čemu. Kdo se ráno
-             podíval na "12 300 Kč zaplaceno", nevěděl, jestli je to
-             dobrý měsíc. Rodina nese popisek, číslo, ZMĚNU se šipkou
-             a slovem a jiskru; obojí poslední se kreslí jen tam, kde
-             je z čeho, viz 08-prehled.js.
-
-             OBAL ZŮSTÁVÁ .stats, DĚTI UŽ NEJSOU .stat, a je to
-             podmínka, ne kosmetika. .stats z etalonu dává řadě jen
-             rozestup a zalomení, kdežto .stats .stat dává KAŽDÉMU
-             dítěti sklo, rozostření, rám a vnitřní odsazení; rodina
-             q-kpi si přitom nese vlastní plochu i elevaci --e-1
-             (v kůži Surface --sk-1, knihovna.css:4492). Dvě plochy
-             na jednom prvku jsou deska v desce, a ta se ruší
-             (smlouva vlny, oddíl 3, zákaz 3). Tímhle zápisem má karta
-             právě jednu.
-
-             ČÍSLO SI NECHÁVÁ TŘÍDU .n VEDLE .cifra. P.spocti
-             (pohyb.js, HLAVNI_CISLA = ".hero, .stats .n, .q-karta
-             .cislo") počítá jen to, co tomu selektoru odpovídá, a bez
-             .n by tři hlavní čísla appky přestala protáčet odometr.
-             Sazbu drží .cifra z rodiny, protože .stats .stat .n už na
-             nic nesedí. -->
-        <button class="q-kpi" type="button" data-go="kasa">
-          <span class="popis" data-p="penizeJm">Paid this month</span>
-          <!-- MĚNA JE VLASTNÍ SPAN, DRUHÁ VLNA. Do téhle vlny psal modul
-               do čísla celý řetězec "12 300 Kč" jako jeden textový uzel
-               a P.spocti (pohyb.js) ho odmítl: ciselneListy bere jen
-               list bez dětí a mřížka POCET_ZAPIS na něm žádá jen
-               znaménko, číslice a tisícové oddělovače, takže Paid jako
-               jediné z trojice nepočítalo. Naměřeno nad sestavenou
-               appkou: P.spocti vracelo false, po rozdělení true a číslo
-               projelo z 5 316 na 12 300.
-
-               KLÍČ data-p ZŮSTÁVÁ NA CELÉM ČÍSLE, ne na číslicích.
-               Brána preview/projdi.js (úkon "Home opisuje čísla od
-               vlastníků") čte textContent slotu penize a porovnává ho
-               s D.cislo(zaplaceno) plus "Kč"; s klíčem na číslicích
-               samotných tam měna chybí a brána spadne. -->
-          <span class="cifra n" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
+          <span class="hp-value hero n" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
           <span class="zmena" data-p="penizeZmena" hidden></span>
-          <!-- Jiskra dvanácti měsíců z D.rok(). Kreslí se jen tehdy,
-               když se za rok aspoň jednou zaplatilo; rovná čára na nule
-               by tvrdila, že se měřilo, a měřit nebylo co. -->
+
           <svg class="jiskra" viewBox="0 0 120 28" data-p="penizeJiskra" aria-hidden="true" hidden></svg>
         </button>
-        <button class="q-kpi" type="button" data-go="vyhled">
-          <span class="popis" data-p="runwayJm">Runway</span>
-          <span class="cifra n" data-p="runway">0</span>
+              <div class="hp-summary"><button class="hp-reading hp-secondary" type="button" data-go="vyhled">
+          <span class="hp-reading-label" data-p="runwayJm">Runway</span>
+          <span class="hp-value hero n" data-p="runway">0</span>
           <span class="zmena" data-p="runwayZmena" hidden></span>
           <svg class="jiskra" viewBox="0 0 120 28" data-p="runwayJiskra" aria-hidden="true" hidden></svg>
         </button>
-        <button class="q-kpi" type="button" data-go="zakazky">
-          <span class="popis" data-p="praceJm">Jobs in progress</span>
-          <span class="cifra n" data-p="prace">0</span>
-          <!-- Práce nemá řadu v čase ani srovnání s minulým měsícem:
-               appka nezapisuje hodiny a počet živých zakázek se
-               nikam neukládá po dnech. Prázdná změna a prázdná jiskra
-               jsou proto správná odpověď, ne chybějící kus. -->
-        </button>
-      </div>
+                <button class="hp-reading hp-secondary" type="button" data-go="zakazky">
+          <span class="hp-reading-label" data-p="praceJm">Jobs in progress</span>
+          <span class="hp-value hero n" data-p="prace">0</span>
 
-      <!-- POŘADÍ: RYCHLÉ CESTY HNED POD ČÍSLY, VLNA 11. Komentář
-           u bloku říká "čtyři dlaždice pod trojicí čísel" od chvíle,
-           kdy vznikl, jenže blok stál až úplně dole, za mřížkou roku,
-           rozcestníkem a čtyřmi boky. Naměřeno na sestavené appce,
-           402 na 874: deska měří 1663 bodů, viditelných je 760,
-           takže rychlé cesty ležely 903 bodů pod ohybem a k úkonu,
-           který se dělá denně, se člověk musel prorolovat přes celou
-           obrazovku. Komentář tedy nelhal o záměru, lhal o stavu.
+        </button></div>
+            </div>
 
-           Nad ohybem tím stojí to, na co se člověk dívá (tři čísla)
-           a to, co dělá (čtyři cesty), a teprve pod ním to, co se
-           čte (rok, fronty, boky). Deska se nezkracuje ani o bod,
-           mění se pořadí. -->
-      <!-- RYCHLÉ CESTY. Čtyři dlaždice pod trojicí čísel: úkony, které
-           se dělají denně, na jednom ťuknutí, bez chodu do lišty nebo
-           nabídky. New invoice vede na Cash, kde čeká tlačítko New
-           invoice (20-penize.js); vlastní dialog tady by znamenal druhé
-           místo, kde se faktura zakládá. Dlaždice jsou button data-go,
-           tedy cestu obsluhuje rám sám, stejně jako rozcestník. -->
-      <div class="hp-cesty q-reflektor" data-p="hpCesty" data-reflektor data-naklon="4">
-        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="zakazky">
-          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
-          <span class="nadpis">Jobs</span>
-          <span class="pod">The list and what is on the bench</span>
-          <i class="q-reflektor-linka" aria-hidden="true"></i>
-        </button>
-        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="kasa">
-          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
-          <span class="nadpis">New invoice</span>
-          <span class="pod">Cash, ready to invoice</span>
-          <i class="q-reflektor-linka" aria-hidden="true"></i>
-        </button>
-        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="radar">
-          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg></span>
-          <span class="nadpis">Radar</span>
-          <span class="pod">Findings and deadlines</span>
-          <i class="q-reflektor-linka" aria-hidden="true"></i>
-        </button>
-        <button class="hp-cesta q-reflektor-dlazdice" type="button" data-go="zapis">
-          <span class="q-reflektor-odznak" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          <span class="nadpis">Capture</span>
-          <span class="pod">Say it, it lands in Inbox</span>
-          <i class="q-reflektor-linka" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <!-- KPI STRIP, VLNA 1 planu slouceni. Sest cisel, kazde odjinud,
-           kazde vede tam, odkud je. Pravidlo pro klice: psane_sloty
-           v build.py je jedna mnozina pres vsechny moduly, takze zadny
-           z techto klicu nesmi psat jiny modul (overeno grepem).
-           Cisla v nich jsou navrhova pravda pro galerii, v appce je
-           prepise 08-prehled.js ctenim z cizich modulu. -->
-      <span class="lbl mt3">At a glance</span>
-      <div class="hp-kpi" data-motion="vstup">
-        <button type="button" class="stat q-kpi" data-go="vyhled">
-          <span class="n" data-p="hpKpiRunway">0</span>
-          <span class="lbl">Runway days</span>
-        </button>
-        <button type="button" class="stat q-kpi" data-go="kasa">
-          <span class="n" data-p="hpKpiCash">0</span>
-          <span class="lbl">Cash this month</span>
-        </button>
-        <button type="button" class="stat q-kpi" data-go="kasa">
-          <span class="n" data-p="hpKpiOverdue">0</span>
-          <span class="lbl">Overdue</span>
-        </button>
-        <button type="button" class="stat q-kpi" data-go="sliby">
-          <span class="n" data-p="hpKpiPipe">0</span>
-          <span class="lbl">Weighted pipeline</span>
-        </button>
-        <button type="button" class="stat q-kpi" data-go="provoz">
-          <span class="n" data-p="hpKpiUkoly">0</span>
-          <span class="lbl">Tasks today</span>
-        </button>
-        <button type="button" class="stat q-kpi" data-go="provoz">
-          <span class="n" data-p="hpKpiSmlouvy">0</span>
-          <span class="lbl">Contracts ending</span>
-        </button>
-      </div>
-
-      <!-- ALERT CENTRUM, VLNA 1. Pravidla prevzata z O.ridic
-           (99-provoz.js): runway pod 60 dni, zaloha starsi 14 dni,
-           smlouva do 30 dni, nabidka ticho 7 a vice dni. Cteni, soubor
-           99-provoz.js se nemeni. Razeni od nejhorsiho: pozor prvni.
-           Prazdno je stav: kdyz nic nehori, rekne to veta, ne dira. -->
-      <span class="lbl mt3">Alerts</span>
-      <div class="hp-alerty mt1" data-p="hpAlerty"></div>
-      <div class="prazdno mt1" data-p="hpAlertyPrazdno" hidden>
-        <b>No alerts</b>
-        Nothing burns. A clear desk is a state, not a bug.
-      </div>
-
-      <!-- GRAFY, VLNA 1. Ctyri kresby pres kresba.js, vsechny ctenim
-           z techze zdroju jako strip: plosny cashflow na 12 mesicu,
-           cara prognozy zustatku, kobliha pipeline podle fazi a sloupce
-           po splatnosti. Prazdno kresli kresba sama vetou, preplneni
-           u sloupcu secte veta pod nimi. -->
-      <span class="lbl mt3">Cashflow, next 12 months</span>
-      <div class="hp-graf" data-p="hpGrafCash" role="img" aria-label="Twelve months ahead, expected income"></div>
-
-      <span class="lbl mt3">Runway forecast</span>
-      <div class="hp-graf" data-p="hpGrafRunway" role="img" aria-label="Twelve months ahead, balance forecast"></div>
-
-      <span class="lbl mt3">Pipeline by phase</span>
-      <div class="hp-graf" data-p="hpGrafPipe" role="img" aria-label="Weighted pipeline by phase"></div>
-
-      <span class="lbl mt3">Overdue</span>
-      <div class="hp-graf" data-p="hpGrafOverdue" role="img" aria-label="Invoices past due, oldest first"></div>
-      <div class="pod mt1" data-p="hpGrafOverdueVice" hidden>Plus more overdue, counted in Cash.</div>
-
-      <!-- MŘÍŽKA PŘÍSPĚVKŮ. Rok po dnech, sloupec je týden, řádek den
-           v týdnu, neděle nahoře, tedy stejně jako na profilu GitHubu.
-           Kreslí ji window.Etalon.mrizka, legendu taky: hranice stupňů
-           jsou skutečná čísla z prahů, ne slova Míň a Víc.
-
-           Celý blok je schovaný, dokud snímek není. Prázdná mřížka by
-           tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
-      <div class="sk-plat" data-p="rok" hidden>
-        <div class="hstack mt3 between">
-          <span class="lbl">Contributions this year</span>
-          <!-- JISKRA VEDLE ČÍSLA (q-jiskra-radek, knihovna.css:4286,
-               vzorník 97). Mřížka pod tím je mapa roku po dnech, tedy
-               odpověď na otázku KDY; z 53 sloupců se ale očima nesečte,
-               kam to jde. Jiskra je posledních dvanáct týdnů v jedné
-               čáře a je to týž snímek, ze kterého se kreslí mřížka, jen
-               posčítaný po týdnech: dvě čísla o jedné věci tím vzniknout
-               nemůžou. Tichá varianta se nepoužívá, je to jediná jiskra
-               na desce. Kreslí ji 08-prehled.js, prázdná se schová. -->
-          <span class="rok-hlava">
-            <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
-            <span class="lbl cislo" data-p="rokCelkem">0</span>
-          </span>
-        </div>
-        <div class="mrizka-host" data-p="mrizka"></div>
-        <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
-      </div>
-
-      <!-- Když snímek není. Věta místo mřížky, a je to cesta, ne
-           výčitka: nepřipojeno není chyba, je to výchozí poloha. -->
-      <div class="mt3" data-p="rokPrazdno" hidden>
-        <span class="lbl">Contributions this year</span>
-        <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
-          <span class="telo">
-            <span>Connect GitHub</span>
-            <span class="druhy">Your year, day by day</span>
-          </span>
-        </button>
-      </div>
-
-      <!-- ROZCESTNÍK NA TO, CO VISÍ. Není to opis nabídky: nabídka vede
-           na všech deset modulů, tenhle seznam jen na ta místa, kde
-           něco leží a čeká. Řádek, na kterém nic nevisí, zůstává stát
-           ztlumený, aby se rozcestník mezi dvěma otevřeními nepřeskládal. -->
-      <span class="lbl mt3">Waiting</span>
-      <!-- NIC NEVISÍ, DRUHÁ VLNA (Kokonut UI background-paths.tsx 1.0.0,
-           přeneseno do kokonut.js jako .q-prazdno-kresba). Čtyři řádky
-           rozcestníku zůstávají stát i na nulách, aby se seznam mezi
-           dvěma otevřeními nepřeskládal; nad nimi ale do téhle vlny nic
-           neříkalo, že je to úklid a ne nenačtená data. Kresba je
-           dvanáct sinusových cest v jednom tónu, kreslí se v bodech
-           (240 na 96) a je statická: smyčka bez sdělení se nezavádí
-           (vkus P1). Odkrývá ji 08-prehled.js, když jsou všechny čtyři
-           počty nula. -->
-      <div class="prazdno mt1" data-p="nicNevisi" hidden>
-        <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>
+          </section>
+          <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="hp-shortcut" type="button" data-go="zakazky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span>Jobs</span></button>
+            <button class="hp-shortcut" type="button" data-go="kasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg><span>Cash</span></button>
+            <button class="hp-shortcut" type="button" data-go="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg><span>Radar</span></button>
+            <button class="hp-shortcut" type="button" data-go="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Capture</span></button></nav>
+          <section class="hp-section">
+            <div class="hp-section-head"><h2 class="hp-section-title">Waiting</h2></div>
+            <div class="prazdno hp-empty" data-p="nicNevisi" hidden>
         <b>Nothing is waiting</b>
-      </div>
-      <div class="q-seznam mt1" data-p="seznam">
+      </div><div class="q-seznam hp-waiting" data-p="seznam">
 
         <button class="q-polozka klik" type="button" data-go="hromadka">
           <span class="telo">
@@ -697,16 +143,6 @@
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
 
-        <!-- KOHO DNES OBVOLAT (vlna 18, C6, dráha D3 přes předání D5 a D4).
-             Home jen opisuje počet od vlastníka: D.dnesObvolat() v data.js
-             slučuje po klientech prošlé sliby, nabídky bez odpovědi,
-             další kroky z deníku, úkoly s klientem a studené klienty
-             (docs/41-vlna18.md, C5). Cesta vede na Pending, kde má volič
-             polohu Today se seznamem samotným (C6). Nad zkušebními daty
-             brány je počet 4 (scratchpad/predani-D4.md), v prázdné appce 0
-             a věta říká "Nothing to call today."; řádek zůstává jako
-             ostatní, jen ztlumený, aby rozcestník byl mezi dvěma
-             otevřeními pořád stejný. -->
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Calls</span>
@@ -732,73 +168,41 @@
         </button>
 
       </div>
-      <!-- ============================================================
-           PLOVOUCÍ TLAČÍTKO A RYCHLÁ VOLBA
-           (q-rychla + q-fab, knihovna.css:4295 a etalon.css:7419,
-           značka data-rychla obsluhovaná v soucastky.js, vzorník 98)
-           ============================================================
-           CO TO ŘEŠÍ. Čtyři dlaždice výš jsou CESTY, tedy "ukaž mi";
-           tohle jsou ZALOŽENÍ, tedy "chci něco nového". Do vlny 16
-           neměla domovská obrazovka jediné tlačítko, kterým by se dalo
-           něco založit: zakázka se zakládá v Jobs, faktura v Cash,
-           zápis v Capture, a ke každému vedla cesta přes obrazovku
-           a druhé ťuknutí na ní. Rychlá volba je zkrátí na jedno gesto.
+          </section>
 
-           NEPLAVE, A JE TO MĚŘENÁ VOLBA, ne opomenutí. Rodina staví
-           akce absolutně vůči .q-rychla-misto, takže by opravdové
-           plování potřebovalo, aby souřadnicový rám nesla .screen;
-           app.css jí ale position: relative dává jenom v jednom
-           mediálním dotazu (app.css:249), takže by na ostatních šířkách
-           tlačítko odplulo k prvnímu positioned předkovi, a to je celý
-           rám appky. Blok proto stojí v toku na konci ČELA, tedy na
-           dosah palce dole, kde se rolování zastaví, a rám kolem něj má
-           výšku v bodech, jak to dělá i vzorník.
+          <div class="hp-section hp-contributions" data-p="rok" hidden>
+        <div class="hp-section-head">
+          <span class="hp-section-title">Contributions this year</span>
 
-           TŘI AKCE, NE PĚT. Oblouk se kreslí transformem a celý sled
-           tří akcí po 40 ms plus 200 ms příchodu dá 320 ms, tedy pod
-           stropem 0,45 s; pátá akce by ho přetáhla. Každá akce má
-           popisek vedle ikony, protože samotná ikona je hádanka, a
-           cestu obsluhuje rám přes data-go, stejně jako u dlaždic:
-           druhá pravda o tom, kam vede New job, tu nevzniká. -->
-      <div class="q-rychla-misto hp-rychla">
-        <div class="q-rychla" data-rychla>
-          <span class="q-rychla-akce" hidden>
-            <button type="button" data-go="zapis" aria-label="New note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
-            <span class="popis">Note</span>
+          <span class="rok-hlava">
+            <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
+            <span class="hp-count" data-p="rokCelkem">0</span>
           </span>
-          <span class="q-rychla-akce" hidden>
-            <button type="button" data-go="kasa" aria-label="New invoice"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/></svg></button>
-            <span class="popis">Invoice</span>
-          </span>
-          <span class="q-rychla-akce" hidden>
-            <button type="button" data-go="nova" aria-label="New job"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/></svg></button>
-            <span class="popis">Job</span>
-          </span>
-          <button class="q-fab stredni akcent" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
+        <div class="mrizka-host" data-p="mrizka"></div>
+        <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
+      </div><div class="hp-section hp-contributions" data-p="rokPrazdno" hidden>
+        <span class="hp-section-title">Contributions this year</span>
+        <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
+          <span class="telo">
+            <span>Connect GitHub</span>
+            <span class="druhy">Your year, day by day</span>
+          </span>
+        </button>
       </div>
+        </main>
+        <aside class="hp-context" aria-label="Today and financial context">
 
+          <div class="hp-context-section" data-p="hpBokNaRade" hidden>
+        <h2 class="hp-section-title">Next up</h2>
+        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
       </div>
-
-      <!-- ============================================================
-           TŘI BOKY, JEDEN NA KAŽDÉ ČÍSLO V ČELE
-           Kontext k tomu, co stojí vlevo: z čeho se hlavní číslo
-           skládá, co je pod ním a co je na řadě. Ne výplň.
-
-           Ve značkách stojí AŽ ZA ČELEM, aby tabulátor šel hlava,
-           ČELO, BOK; mřížka mění polohu, ne pořadí.
-
-           Každý blok je schovaný, dokud v něm není ani jedno nenulové
-           číslo. Ukazuje je 08-prehled.js. Zástupný obsah v nich je
-           návrhová pravda pro galerii, v appce ho přepíše modul.
-           ============================================================ -->
-
+          <div class="hp-context-section" data-p="hpBokTyden" hidden>
+        <h2 class="hp-section-title">This week</h2>
+        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
       </div>
-      <div class="deska-boky">
-      <!-- BOK 1: z čeho se skládá první číslo. Táž funkce D.penize(),
-           ze které bere hlavní číslo Cash, jen jiná pole. -->
-      <div class="deska-bok mt3" data-p="hpBokPenize" hidden>
-        <span class="lbl">Money</span>
+          <div class="hp-context-section" data-p="hpBokPenize" hidden>
+        <h2 class="hp-section-title">Money details</h2>
         <div class="list tight mt1">
           <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
           <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka">0 Kč</span></div>
@@ -806,12 +210,8 @@
           <div class="row"><span class="k">Ready to invoice</span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
         </div>
       </div>
-
-      <!-- BOK 2: z čeho se skládá druhé číslo. Všechno z jednoho
-           volání D.vyhled(), tedy z téže simulace, jakou kreslí
-           obrazovka Runway. -->
-      <div class="deska-bok mt3" data-p="hpBokRunway" hidden>
-        <span class="lbl">Runway</span>
+          <div class="hp-context-section" data-p="hpBokRunway" hidden>
+        <h2 class="hp-section-title">Runway details</h2>
         <div class="list tight mt1">
           <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek">0 Kč</span></div>
           <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok">0 Kč</span></div>
@@ -820,60 +220,9 @@
         </div>
       </div>
 
-      <!-- BOK 3: co je na řadě. Živé zakázky s termínem seřazené
-           v čase, nejvýš pět. Delší seznam je obrazovka Deadlines
-           a ta existuje. -->
-      <div class="deska-bok mt3" data-p="hpBokNaRade" hidden>
-        <span class="lbl">Next up</span>
-        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
-      </div>
-
-      <!-- BOK 4: tento týden z kalendáře. Táž vrstva událostí, kterou
-           kreslí obrazovka Calendar (D.udalostiVse, docs/25-vlna5-funkce.md),
-           jen vyfiltrovaná na sedm dní: domovská obrazovka odpovídá na
-           otázku "co mě tento týden čeká" bez chodu do kalendáře.
-           Prázdný týden je stav, ne chyba: blok se schová. -->
-      <div class="deska-bok mt3" data-p="hpBokTyden" hidden>
-        <span class="lbl">This week · EVENTS</span>
-        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
-      </div>
-
-      <!-- WEEKLY REPORT, VLNA 1. Markdown ze stripu a alertu vyse,
-           ke zkopirovani do mailu. Rozdelany stav: koncept, ktery se
-           jeste da vzit s sebou, tlacitko ho da do schranky. Vzorem je
-           report O.ridic (99-provoz.js), cteni, soubor se nemeni. -->
-      <section class="deska-bok">
-      <span class="lbl">Weekly report</span>
-      <div class="txt hp-report mt1" data-p="hpReport"></div>
-      <div class="hstack mt2">
-        <button class="q-btn obrys" type="button" data-akce="hpKopiruj">Copy text</button>
-      </div>
-      </section>
-
-
-      <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,
-           Runwaye a Jobs, mřížka z GitHubu". Stála sedmnáct bodů a
-           s odstupem čtyřicet jedna, a přesně o tolik deska přerůstala
-           displej: brána check.js hlásila přetečení plochy o 18 bodů
-           a vzduch nad lištou 6 bodů proti požadovaným 24. Domovská
-           obrazovka, na které se musí rolovat, aby se přehled dočetl
-           celý, není přehled.
-
-           Neztratilo se nic. Odkud které číslo je, říká popisek pod ním
-           a řádek, na který vede; že je mřížka z GitHubu, říká nadpis
-           nad ní i řádek GitHub pod ní.
-
-           Kdyby sem někdy patka přibyla zpátky, NESMÍ nést data-p="pata".
-           Klíče slotů jsou v build.py (psane_sloty) JEDNA MNOŽINA PŘES
-           VŠECHNY MODULY, ne množina na obrazovku, a klíč "pata" už
-           vlastníka má, píše do něj 72-github.js. Sestavení by větu
-           vyprázdnilo a v appce by zbyl prázdný řádek; přesně to se
-           stalo napoprvé. -->
-
+        </aside>
       </div>
     </div>
-
     <div class="dock"></div>
-
   </div>
 </div>

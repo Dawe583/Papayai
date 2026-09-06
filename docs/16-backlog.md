@@ -3,9 +3,10 @@
 ## Aktuální UI, 6. září 2026
 
 Přestavba grafů, CRM/SEO a výchozího skeuomorfního vzhledu je popsaná
-v `docs/40-vlna17.md`, včetně aktuálního ověření. Pro stav této práce
+v `docs/40-vlna17.md`; novější vizuální přestavbu a její ověření drží
+`docs/41-design-quiet.md`. Pro stav této práce
 platí tento novější dokument před historickými čísly níže. Aktuální
-sestavení má 20 obrazovek, 4 vysunuté plochy a 13 modulů v nabídce.
+sestavení má 40 obrazovek, 3 vysunuté plochy a 24 modulů v nabídce.
 Provozní data jsou výhradně v Supabase; místně se uchovává také volba
 materiálu `plochy` spolu se skinem a příznakem úvodu.
 

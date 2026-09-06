@@ -24,8 +24,10 @@ open nahled/index.html
 
 ## Integrace dosavadního UI, 6. září 2026
 
-Hlavní dashboard má souvislý obsah a samostatný pravý sloupec, šest
-klikacích KPI a sdílené ovladače pro telefon i monitor. Sdílené grafy
+Hlavní dashboard má finanční čelo, kompaktní údaje o runway a práci,
+souvislý seznam čekajících věcí a samostatný sloupec termínů.
+Vzhled používá neutrální čtecí plochu, grafitovou navigaci na desktopu
+a jemně vystouplé ovladače pro telefon i monitor. Sdílené grafy
 mají čitelné osy, legendy a tooltipy ovladatelné také klávesnicí; chybějící
 údaj zůstává chybějícím údajem. Kalendář drží pevné buňky 44 px.
 
@@ -34,7 +36,8 @@ fází, aktivity klienta a editovatelné e-mailové šablony přes mailto. Radar
 Web zobrazuje časové řady GSC, dotazy, historii pozic a stav auditu.
 Import časové řady a import dotazů se navzájem nepřepisují.
 
-Rozsah a výsledky ověření drží [vlna 17](docs/40-vlna17.md).
+Rozsah integrace drží [vlna 17](docs/40-vlna17.md), novou kompozici a aktuální
+vizuální ověření [design ze 6. září](docs/41-design-quiet.md).
 
 ## Jak si ji dát na plochu
 

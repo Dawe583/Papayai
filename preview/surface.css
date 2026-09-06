@@ -3,9 +3,9 @@
    Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
    Stupně elevace z tohoto souboru čte také elevace.js. */
 body.plochy {
-  --sk-zem: #eeeeee;
-  --page: #eeeeee;
-  --sk-zem-lesk: linear-gradient(145deg, #f3f3f3, #e9e9e9);
+  --sk-zem: #fafafa;
+  --page: #fafafa;
+  --sk-zem-lesk: linear-gradient(#fafafa, #fafafa);
   --sk-plat: linear-gradient(145deg, #f4f4f4, #ebebeb);
   --sk-plat-barva: #f0f0f0;
   --sk-plocha: linear-gradient(145deg, #ffffff, #f9f9f9);
@@ -15,33 +15,33 @@ body.plochy {
   --sk-lic-plat: linear-gradient(to top, #f6f6f6, #fdfdfd);
   --sk-ovladac: linear-gradient(145deg, #ffffff, #f4f4f4);
   --sk-ovladac-najeti: linear-gradient(145deg, #ffffff, #ececec);
-  --sk-studna: linear-gradient(180deg, #e9e9e9, #f2f2f2);
-  --sk-studna-barva: #eeeeee;
+  --sk-studna: linear-gradient(180deg, #f2f2f2, #f2f2f2);
+  --sk-studna-barva: #fafafa;
   --sk-vryp-plocha: linear-gradient(180deg, #ebebeb, #f7f7f7);
   --sk-ram-plat-w: 1px;
   --sk-ram-plat: linear-gradient(145deg, #ffffff, #dadada);
   --sk-ram: linear-gradient(145deg, #ffffff, #d0d0d0);
   --sk-ram-v: linear-gradient(145deg, #cacaca, #ffffff);
   --panel-a: #fcfcfc;
-  --panel-b: #f3f3f3;
+  --panel-b: #f5f5f5;
   --plocha-1: #ffffff;
   --plocha-2: #f4f4f4;
   --plocha-3: #ededed;
   --plocha-4: #e5e5e5;
   --surf-a: #fcfcfc;
-  --surf-b: #f3f3f3;
+  --surf-b: #f5f5f5;
   --well-a: #eaeaea;
   --well-b: #f4f4f4;
-  --ink: #242424;
-  --ink-2: #4b4b4b;
-  --ink-3: #5e5e5e;
-  --ink-3-surf: #5e5e5e;
+  --ink: #181818;
+  --ink-2: #484848;
+  --ink-3: #686868;
+  --ink-3-surf: #686868;
   --rule-d: rgba(36, 36, 36, 0.13);
-  --akcent: #373737;
+  --akcent: #242424;
   --akcent-tuz: #ffffff;
   --akcent-tmava: #252525;
   --akcent-tich: #e6e6e6;
-  --akcent-tich-tuz: #373737;
+  --akcent-tich-tuz: #242424;
   /* Warning na vykresleném světlém štítku měřil jen 4,05:1.
      Plná tmavší tuš ponechá rezervu i přes materiálový přechod. */
   --varovani-tich-tuz: #68440c;
@@ -56,17 +56,17 @@ body.plochy {
 }
 
 body.plochy.skin-noc {
-  --sk-zem: #1b1b1b;
-  --page: #1b1b1b;
-  --sk-zem-lesk: linear-gradient(145deg, #232323, #191919);
+  --sk-zem: #181818;
+  --page: #181818;
+  --sk-zem-lesk: linear-gradient(#181818, #181818);
   --sk-plat: linear-gradient(145deg, #2a2a2a, #222222);
   --sk-plat-barva: #282828;
-  --sk-plocha: linear-gradient(145deg, #383838, #2f2f2f);
-  --sk-plocha-barva: #343434;
-  --sk-list: linear-gradient(180deg, #3b3b3b, #343434);
-  --sk-list-barva: #383838;
-  --sk-lic-plat: linear-gradient(to top, #343434, #3b3b3b);
-  --sk-ovladac: linear-gradient(145deg, #434343, #383838);
+  --sk-plocha: linear-gradient(145deg, #292929, #2f2f2f);
+  --sk-plocha-barva: #242424;
+  --sk-list: linear-gradient(180deg, #2c2c2c, #242424);
+  --sk-list-barva: #292929;
+  --sk-lic-plat: linear-gradient(to top, #242424, #2c2c2c);
+  --sk-ovladac: linear-gradient(145deg, #434343, #292929);
   --sk-ovladac-najeti: linear-gradient(145deg, #505050, #424242);
   --sk-studna: linear-gradient(180deg, #212121, #2b2b2b);
   --sk-studna-barva: #272727;
@@ -74,7 +74,7 @@ body.plochy.skin-noc {
   --sk-ram-plat: linear-gradient(145deg, #525252, #1f1f1f);
   --sk-ram: linear-gradient(145deg, #636363, #252525);
   --sk-ram-v: linear-gradient(145deg, #181818, #4f4f4f);
-  --panel-a: #383838;
+  --panel-a: #292929;
   --panel-b: #2e2e2e;
   --plocha-1: #3f3f3f;
   --plocha-2: #353535;
@@ -82,7 +82,7 @@ body.plochy.skin-noc {
   --plocha-4: #222222;
   --surf-a: #3c3c3c;
   --surf-b: #303030;
-  --well-a: #242424;
+  --well-a: #181818;
   --well-b: #303030;
   --ink: #f5f5f5;
   --ink-2: #dfdfdf;
@@ -103,89 +103,301 @@ body.plochy.skin-noc {
   --sk-s: inset 1px 2px 4px rgba(0,0,0,0.32),inset 0 1px 1px rgba(0,0,0,0.22);
 }
 
-/* U detailního textu druhý světelný obrys snižoval čitelnost. */
-body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava,
-  .q-karta > h3, .q-karta > h4, .q-seznam-hlava, .pill, .q-btn,
-  .q-chip, .q-segment, .volic, .q-krok, .medallion, .q-cislo,
-  .stat .v, .kpi .v) {
-  text-shadow: none !important;
-}
-body.plochy :is(.lbl, .cap, .q-seznam-hlava, .q-karta-hlava) {
-  letter-spacing: 0;
-  text-transform: none;
+/* Quiet instrument. The shared finish is loaded after screen geometry.
+   Reading stays on paper; depth identifies controls and floating layers. */
+body.plochy {
+  --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-xl: 18px;
+  --material-plna: #fafafa;
+  --surface-line: #dddddd;
+  --surface-hover: #f0f0f0;
+  --surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --surface-display: "Space Grotesk", sans-serif;
+  --uspech: #303030; --uspech-tich: #ededed; --uspech-tich-tuz: #303030;
+  --varovani: #303030; --varovani-tich: #ededed; --varovani-tich-tuz: #303030;
+  --pozor: #181818; --pozor-tich: #e7e7e7; --pozor-tich-tuz: #181818;
+  font-family: var(--surface-sans);
+  font-size: 14px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-body.plochy :is(.stat .v, .q-cislo, .kpi .v, td, .hodnota) {
-  font-variant-numeric: tabular-nums;
+body.plochy.skin-noc {
+  --material-plna: #181818;
+  --surface-line: #3c3c3c;
+  --surface-hover: #292929;
+  --uspech: #e5e5e5; --uspech-tich: #303030; --uspech-tich-tuz: #eeeeee;
+  --varovani: #eeeeee; --varovani-tich: #303030; --varovani-tich-tuz: #eeeeee;
+  --pozor: #ffffff; --pozor-tich: #383838; --pozor-tich-tuz: #ffffff;
 }
-body.plochy :is(h1, h2, h3, .q-karta-nadpis) { text-wrap: balance; }
-body.plochy :is(p, .q-prazdno-text, .hint) { text-wrap: pretty; }
-body.plochy :is(.q-karta, .q-seznam, .sk-plat, .stats, .deska-bok) {
-  min-width: 0;
-}
-body.plochy :is(.q-seznam .k, .q-seznam .v, .q-karta p, .hint) {
-  overflow-wrap: anywhere;
-}
-body.plochy :is(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--akcent);
-  outline-offset: 3px;
-}
-/* Textové pole je zapuštěné; jeho text nevytváří další plát. */
-body.plochy .q-psaci-pole-vstup {
-  border-radius: 0;
+body.plochy .screen {
+  background: var(--page) !important;
   box-shadow: none !important;
 }
-body.plochy .q-karta :is(.q-karta-hlava, .q-karta-pata) {
-  padding-inline: calc(12px - var(--plat-ram, 0px));
-}
-body.plochy .q-reflektor-odznak { border-radius: var(--r-vnitrni-l); }
-
-/* Neprůhledný rám se kreslí i pod výplní. Lesk s průhledností sám
-   nestačil: v Noci ztmavil plné tlačítko pod černou tuší. */
-body.plochy :is(.q-btn.plny.akcent, .q-fab:not(.uspech, .varovani, .pozor), .pill.solid) {
-  color: var(--akcent-tuz) !important;
-  background-image: linear-gradient(145deg, var(--akcent), var(--akcent-tmava)), var(--sk-ram) !important;
-  background-clip: padding-box, border-box !important;
-  text-shadow: none !important;
-}
-
-/* Přehled má jednu finanční hlavu. Oddělení veličin nese prostor
-   a jemná rýha; tři nezávislé vrhy mezi čísly nepřidávaly informaci. */
-body.plochy .s-prehled .stats.cisla {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  padding: 8px;
-  background: var(--sk-plocha);
-  border: 1px solid var(--rule-d);
-  border-radius: var(--r-l);
-  box-shadow: var(--sk-1) !important;
-}
-body.plochy .s-prehled .stats.cisla > .q-kpi {
-  min-width: 0;
-  padding: 16px;
-  background: transparent;
-  border: 0;
-  border-radius: var(--r-m);
-  box-shadow: none !important;
-  overflow-wrap: anywhere;
-}
-body.plochy .s-prehled .stats.cisla > .q-kpi + .q-kpi {
-  border-left: 1px solid var(--rule-d);
-}
-body.plochy .q-kpi .popis {
+body.plochy .screen::before,
+body.plochy .screen::after { opacity: 0; pointer-events: none; }
+body.plochy :is(.q-zem-paprsky, .q-tecky) { display: none; }
+body.plochy :is(.lbl, .cap, .skupina, .q-skupina-hlava, .q-seznam-hlava,
+ .q-karta-hlava, .popis, .seg, .pill, .q-btn, .nm, .q-chip) {
   text-transform: none;
   letter-spacing: 0;
+}
+body.plochy :is(.lbl, .cap, .popis) {
+  font-family: var(--surface-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--ink-2);
-  line-height: 1.5;
 }
-body.plochy .s-prehled .stats.cisla .cifra { font-size: 28px; }
-body.plochy .s-prehled .stats.cisla > .q-kpi:first-child .cifra { font-size: 40px; }
-@media (max-width: 599px) {
-  body.plochy .s-prehled .stats.cisla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.plochy .s-prehled .stats.cisla > .q-kpi:first-child { grid-column: 1 / -1; }
-  body.plochy .s-prehled .stats.cisla > .q-kpi:nth-child(2) { border-left: 0; }
+body.plochy :is(.title, h1, h2, h3, .hero, .num, .stats .n, .cifra) {
+  font-family: var(--surface-display);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 }
+body.plochy :is(.title, h1) { font-weight: 500; letter-spacing: -.04em; }
+body.plochy :is(.txt, .pod, .sub, .k, .v, .q-polozka, input, select, textarea, button) {
+  font-family: var(--surface-sans);
+}
+body.plochy :is(.txt, .pod, .sub, p) { line-height: 1.55; }
+body.plochy :is(.lbl, .k, .v, .cap, .title, .hero, .num, .stat, .cifra,
+ .skupina, .q-karta, .q-seznam, .pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
+  text-shadow: none !important;
+}
+body.plochy :is(.q-karta, .q-seznam, .list, .stats, .deska-bok, .celo-tok) { min-width: 0; }
+body.plochy :is(.q-karta, .q-seznam, .deska-bok) :is(.k, .v, p) { overflow-wrap: anywhere; }
+
+/* Lists form a reading surface, with one boundary between records. */
+body.plochy.plochy :is(.list, .q-seznam, .q-harmonika, .q-kpi, .stats .stat,
+ .deska-bok:not(.q-karta), .hp-cesta, .q-reflektor-dlazdice) {
+  background: transparent !important;
+  border-color: transparent;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+body.plochy.plochy :is(.list, .q-seznam)::before,
+body.plochy.plochy :is(.list, .q-seznam)::after { display: none; }
+body.plochy.plochy :is(.list, .q-seznam) { padding-inline: 0; }
+body.plochy.plochy .list > .row {
+  gap: 16px;
+  border-radius: 0;
+  padding-inline: 0;
+  background: transparent;
+  box-shadow: none !important;
+}
+body.plochy.plochy .list > .row + .row,
+body.plochy.plochy .q-seznam > .q-polozka + .q-polozka { border-top: 1px solid var(--rule-d); }
+body.plochy.plochy .list .row > .v { flex-shrink: 0; min-width: 0; max-width: 58%; }
+body.plochy.plochy .list .row > .k { min-width: 0; }
+body.plochy.plochy .q-polozka { border-radius: 6px; box-shadow: none !important; }
+body.plochy.plochy .q-polozka .druhy { color: var(--ink-3); font-size: 12px; line-height: 1.5; }
+body.plochy.plochy :is(.stats .stat, .q-kpi) { align-self: start; }
+body.plochy .stats .stat .n { font-size: 28px; font-weight: 500; line-height: 1.25; }
+body.plochy .stats .stat .lbl { margin-top: 6px; }
+body.plochy .deska-bok { padding: 0; }
+body.plochy .deska-bok > .lbl:first-child { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+body.plochy.plochy .q-karta {
+  border: 1px solid var(--surface-line);
+  background: var(--sk-plocha);
+  box-shadow: none !important;
+  border-radius: 12px;
+}
+body.plochy .q-karta :is(.q-karta-hlava, .q-karta-pata) { padding-inline: 16px; }
+body.plochy.plochy :is(.q-karta .list, .q-karta .q-seznam, .q-karta .q-karta) {
+  background: transparent !important; box-shadow: none !important;
+}
+body.plochy.plochy :is(.q-chip, .pocet) {
+  background: var(--surface-hover);
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none !important;
+  outline: none;
+  color: var(--ink-2);
+}
+body.plochy.plochy .q-alert {
+  border-radius: 8px;
+  border: 1px solid var(--surface-line);
+  border-left: 3px solid var(--ink);
+  background: var(--surface-hover);
+  color: var(--ink);
+  box-shadow: none !important;
+}
+body.plochy .q-alert .znak { color: var(--ink); }
+
+/* A short upper-left highlight gives the controls a tactile edge. */
+body.plochy.plochy :is(.q-btn, .pill) {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 8px;
+  min-height: 40px;
+  background: var(--sk-ovladac);
+  border: 1px solid var(--surface-line);
+  box-shadow: 0 1px 2px #00000012, inset 0 1px 0 #ffffff40 !important;
+  color: var(--ink);
+}
+body.plochy.plochy :is(.q-btn.plny, .q-btn.akcent, .pill.solid, .q-fab) {
+  color: var(--akcent-tuz) !important;
+  background-image: linear-gradient(150deg, var(--akcent), var(--akcent-tmava)) !important;
+  background-clip: border-box !important;
+  border-color: var(--akcent);
+}
+body.plochy.plochy :is(.q-btn.tichy, .q-btn.text, .pill.ghost) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+body.plochy.plochy :is(.seg, .q-segmenty, .volic) {
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: var(--sk-v) !important;
+}
+body.plochy.plochy .seg { font-size: 12px; }
+body.plochy.plochy :is(.q-pole-vstup, .groove, .q-select, .q-hledani) {
+  border-radius: 8px;
+  background: var(--sk-vryp-plocha);
+  border: 1px solid var(--surface-line);
+  box-shadow: inset 0 1px 2px #0000000c !important;
+  color: var(--ink);
+}
+body.plochy.plochy .q-pole-popisek { font-family: var(--surface-sans); }
+body.plochy.plochy .q-pole-napoveda { font-family: var(--surface-sans); color: var(--ink-3); }
+body.plochy.plochy .q-psaci-pole-vstup { border-radius: 0; box-shadow: none !important; }
+body.plochy :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 3px;
+}
+body.plochy.plochy :is(.q-btn, .pill):active { transform: translateY(1px); box-shadow: var(--sk-s) !important; }
 @media (hover: hover) {
-  body.plochy .s-prehled .stats.cisla > .q-kpi:hover { background: var(--plocha-2); }
+  body.plochy.plochy :is(.list > .row[data-go], .q-polozka.klik, .q-btn.tichy, .pill.ghost):hover {
+    background: var(--surface-hover);
+  }
 }
+
+/* Tables and editors share the same calm reading rhythm. */
+body.plochy.plochy :is(.q-tabulka, .tabulka) {
+  background: transparent;
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+body.plochy.plochy :is(.q-tabulka, .tabulka) :is(th, td) {
+  padding-block: 12px;
+  border-color: var(--rule-d);
+  font-family: var(--surface-sans);
+  line-height: 1.45;
+}
+body.plochy.plochy :is(.q-tabulka, .tabulka) th { background: var(--surface-hover); font-weight: 500; text-transform: none; }
+body.plochy .prazdno { padding-block: 24px; color: var(--ink-3); }
+body.plochy .prazdno b { color: var(--ink); font-weight: 500; }
+body.plochy .q-harmonika-hlava { font-family: var(--surface-sans); font-size: 14px; font-weight: 500; }
+body.plochy .q-harmonika-polozka + .q-harmonika-polozka { border-top: 1px solid var(--rule-d); }
+body.plochy .s-report .papir { background: var(--sk-plocha); border: 1px solid var(--surface-line); box-shadow: none !important; }
+body.plochy.plochy .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
+body.plochy .q-reflektor-linka { display: none; }
+
+/* The rail is a separate piece of graphite, the document remains light. */
+@media (min-width: 900px) {
+  body.app.plochy { --bok-sirka: 224px; --stul-l: 40px; --stul-r: 40px; }
+  body.app.plochy .view > .screen > .dock {
+    --ink: #f5f5f5; --ink-2: #d2d2d2; --ink-3: #acacac;
+    --akcent: #ffffff; --akcent-tuz: #181818; --akcent-tich: #343434;
+    --sk-ovladac: linear-gradient(#303030,#292929);
+    --surface-line: #424242; --surface-hover: #323232;
+    border-radius: 0;
+    inset: 0 auto 0 0;
+    width: var(--bok-sirka);
+    height: 100%;
+    background: #202020 !important;
+    box-shadow: none !important;
+    border: 0;
+    border-right: 1px solid #141414;
+    padding: 24px 14px 16px;
+    color: var(--ink);
+  }
+  body.app.plochy .dock::before, body.app.plochy .dock::after { display: none; }
+  body.app.plochy .dock .bok-znak { padding-left: 12px; margin-bottom: 24px; font-size: 21px; letter-spacing: -.035em; text-transform: none; }
+  body.app.plochy .dock .bok-p {
+    height: 34px; min-height: 34px; padding: 0 12px; gap: 10px; border-radius: 7px;
+    background: transparent; box-shadow: none !important;
+  }
+  body.app.plochy .dock .bok-p .nm { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); text-transform: none; }
+  body.app.plochy .dock .bok-p svg { width: 17px; height: 17px; }
+  body.app.plochy .dock .bok-p.on { background: #383838; }
+  body.app.plochy .dock .bok-p.on .nm { color: #ffffff; font-weight: 500; }
+  body.app.plochy .dock .bok-p::after { display: none; }
+  body.app.plochy .dock .bok-p:hover { background: #2c2c2c; }
+  body.app.plochy .dock .bok-povel { padding-left: 12px; }
+  body.app.plochy .dock .q-ucet-spoust.q-karta { background: #292929 !important; border-color: #424242; }
+  body.app.plochy .view > .screen > .stage { padding-top: 32px; }
+}
+@media (max-width: 899px) {
+  body.app.plochy .view > .screen > .dock {
+    border: 1px solid var(--surface-line);
+    border-radius: 18px;
+    background: var(--sk-plocha) !important;
+    box-shadow: 0 3px 16px #00000012 !important;
+  }
+  body.app.plochy .dock .slot .nm { font-size: 11px; letter-spacing: 0; text-transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.plochy *, body.plochy *::before, body.plochy *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* Reading labels do not need a second raised frame above their rows. */
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent;
+}
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::before,
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::after { display: none !important; }
+body.plochy.plochy :is(.lbl, .head-line) { padding-inline: 0; }
+body.plochy.plochy .flaps { gap: 0; }
+body.plochy.plochy .flaps .flap {
+  min-width: 0; padding: 0; font-size: 40px; line-height: 1.2;
+  background: transparent !important; border: 0; box-shadow: none !important;
+  color: var(--ink); font-family: var(--surface-display); font-style: normal;
+}
+body.plochy.plochy .flaps .flap.gap { min-width: 10px; }
+body.plochy.plochy .flap::before, body.plochy.plochy .flap::after { display: none !important; }
+@media (min-width: 900px) {
+  body.app.plochy .view > .screen > .dock { margin: 0; }
+  body.app.plochy .dock .bok-p.on { outline: none; border-color: transparent; }
+}
+
+/* The page name is a heading; section names stay quiet. Both widths
+   use 30px so navigation does not change the component hierarchy. */
+body.plochy.plochy .screen:is(.s-klienti, .s-zakazky, .s-hromadka, .s-nabidky, .s-terminy, .s-radar, .s-nastaveni) .stage > .head-line:first-child > .lbl {
+  font: 500 30px/1.2 var(--surface-display);
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+body.plochy.plochy .stats {
+  background: transparent !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+body.plochy.plochy .stats::before, body.plochy.plochy .stats::after { display: none !important; }
+body.plochy.plochy .q-segment {
+  border-radius: 6px; box-shadow: none !important;
+  background: transparent;
+}
+body.plochy.plochy .q-segmenty-jezdec {
+  border-radius: 6px; box-shadow: 0 1px 3px #00000018 !important;
+  background: var(--sk-plocha);
+}
+
+body.plochy { --sk-1: none; }
+body.plochy.plochy .screen .stage :is(.lbl, .head-line) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Swipe commands are controls, not full-height copies of their row. */
+body.plochy .s-terminy .q-svih-akce { align-items: center; gap: 4px; }
+body.plochy .s-terminy .q-svih-akce button { height: 44px; min-height: 44px; border-radius: 8px; }
+body.app .view .screen.s-ukony > .stage > .lbl.pata { align-self: start !important; }
+body.plochy .s-nabidka .row i.znak { color: var(--ink) !important; }
+body.plochy .s-report .stats .n { line-height: 1.4; }

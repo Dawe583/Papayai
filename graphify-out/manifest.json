@@ -186,9 +186,9 @@
     "semantic_hash": "f7152c3f6a08a5c1661c013b8b5debda"
   },
   "nalezy.json": {
-    "mtime": 1788650697.0779295,
-    "seen": 1788651550.9947982,
-    "ast_hash": "5af519aa52ba5c8f7f41d410d626ae51",
+    "mtime": 1788701200.247591,
+    "seen": 1788703418.826707,
+    "ast_hash": "4a5ab1e1c07898a4800e2f33959d1cb5",
     "semantic_hash": ""
   },
   "preview/app.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "preview/build.py": {
-    "mtime": 1788650699.1493924,
-    "seen": 1788651550.9948,
-    "ast_hash": "b6dc10c38474c15945a7a22cd505e9ad",
+    "mtime": 1788702865.6630578,
+    "seen": 1788703418.826709,
+    "ast_hash": "44044ed640a73a2b7adcc3adede77198",
     "semantic_hash": ""
   },
   "preview/check.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1788652850.7145095,
-    "seen": 1788652890.470363,
-    "ast_hash": "119516c7d9b319a0eaa824050fb2e59f",
+    "mtime": 1788703378.067142,
+    "seen": 1788703418.826775,
+    "ast_hash": "042007fb874c7c6666151747cb36b52b",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1788652598.5998707,
-    "seen": 1788652740.3349388,
-    "ast_hash": "1bf7ccbc71521c794a9fec34f65b71e3",
+    "mtime": 1788702756.34276,
+    "seen": 1788703418.8267891,
+    "ast_hash": "4537ff152bc87e00254e1501830ba49b",
     "semantic_hash": ""
   },
   "docs/01-koncept.md": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "docs/16-backlog.md": {
-    "mtime": 1788650699.1118686,
-    "seen": 1788651550.995132,
-    "ast_hash": "bbc4fbd75d7d97b0ee5eb6dfbb4c70c8",
+    "mtime": 1788702756.3433242,
+    "seen": 1788703418.8268,
+    "ast_hash": "beeb890f542dc51f27eb47c17dc9de40",
     "semantic_hash": ""
   },
   "docs/17-navod.md": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "preview/screens/09-kasa.html": {
-    "mtime": 1788652220.9062338,
-    "seen": 1788652740.3350499,
-    "ast_hash": "bab183b054bd063cd7e11d4f85896750",
+    "mtime": 1788703277.0837424,
+    "seen": 1788703418.8268301,
+    "ast_hash": "b8aa8f05143feaab695c8c8bc5a5349d",
     "semantic_hash": ""
   },
   "preview/screens/10-zapis.html": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "preview/screens/20-sliby.html": {
-    "mtime": 1788650940.4323437,
-    "seen": 1788651550.9952588,
-    "ast_hash": "652a4f45c635011dc9ef46cf5f26d7ea",
+    "mtime": 1788702998.3885727,
+    "seen": 1788703418.8268359,
+    "ast_hash": "3ac8fad8788133a8e2b3220b641fe8fd",
     "semantic_hash": ""
   },
   "preview/screens/21-uvod.html": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "preview/screens/36-prehled.html": {
-    "mtime": 1788652162.7289627,
-    "seen": 1788652740.335095,
-    "ast_hash": "f1ed86f254a1259dec850f955aaadc9e",
+    "mtime": 1788703021.9214306,
+    "seen": 1788703418.826846,
+    "ast_hash": "67cdd74ad8861227c0cee5d7ced79872",
     "semantic_hash": ""
   },
   "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/papayai-128x128@1x.png": {
@@ -1686,15 +1686,27 @@
     "semantic_hash": ""
   },
   "docs/40-vlna17.md": {
-    "mtime": 1788652317.0279298,
-    "seen": 1788652740.335011,
-    "ast_hash": "fa9e6eed56b68d513e7e1707cd12eb5b",
+    "mtime": 1788702756.342526,
+    "seen": 1788703418.826814,
+    "ast_hash": "f8609f59f8d7f6a97efa5993f49191cd",
     "semantic_hash": ""
   },
   "graphify-out/memory/query_20260905_234643_db673c9d_how_does_wave_17_crm_fit_the_newer_wave_18_screen.md": {
     "mtime": 1788652003.763082,
     "seen": 1788652740.335024,
     "ast_hash": "02b42c8d1d5735e28f128baf5014547a",
+    "semantic_hash": ""
+  },
+  "docs/41-design-quiet.md": {
+    "mtime": 1788703147.0803397,
+    "seen": 1788703418.826815,
+    "ast_hash": "2669d3fa966fba3a1c2ae70c42851ec3",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260906_140147_43e1811c_how_is_the_premium_minimal_visual_layer_composed_a.md": {
+    "mtime": 1788703307.8185627,
+    "seen": 1788703418.826821,
+    "ast_hash": "2ad9e7a5b96a1bd2c090a86de52643f4",
     "semantic_hash": ""
   }
 }

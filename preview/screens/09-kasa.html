@@ -785,6 +785,52 @@
     content: "QR payment"; font-size: var(--t6); line-height: var(--t6-lh);
     font-weight: 500; letter-spacing: var(--t6-ls); text-transform: uppercase; color: #6b6b6b;
   }
+
+  /* Cash se skládá ze souhrnu a dvou nezávislých sloupců seznamů.
+     Dřívější společné řady měly pod krátkým počítadlem 194 px prázdna,
+     protože jejich výšku určoval vysoký bok. Obsah uvnitř sloupců teď
+     navazuje po 32 px bez závislosti na výšce sousední sekce. */
+  body.app .view > .screen.s-kasa > .stage.cash-stage {
+    display: flex; flex-direction: column; gap: 32px;
+    width: 100%; max-width: none;
+  }
+  body.app .view > .screen.s-kasa > .stage.cash-stage > * { width: 100%; max-width: none; }
+  .s-kasa .cash-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .s-kasa .cash-title { margin: 0 0 6px; font: 600 30px/1.2 var(--surface-sans, system-ui); letter-spacing: -.03em; color: var(--ink); }
+  .s-kasa .cash-date { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+  .s-kasa .cash-toolbar .hstack { flex-wrap: wrap; gap: 12px; }
+  .s-kasa .cash-summary {
+    display: grid; gap: 24px; min-width: 0; padding: 24px;
+    background: var(--sk-plocha, var(--page)); border: 1px solid var(--rule-d);
+    border-radius: 16px; box-shadow: var(--sk-1);
+  }
+  .s-kasa .cash-balance { min-width: 0; justify-content: center; }
+  .s-kasa .cash-balance > .deska-hlava { margin-top: 0; }
+  .s-kasa .cash-balance .horici { margin-top: 24px; }
+  .s-kasa .cash-breakdown, .s-kasa .cash-breakdown-inner { min-width: 0; }
+  .s-kasa .cash-breakdown-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 16px; }
+  .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 20px; }
+  /* Vedle prstence zbývá na telefonu 183 px. Jméno proto čte samostatný
+     řádek a částka s procentem další; slova se netrhají mezi čísly. */
+  .s-kasa .cash-breakdown .graf-legenda[data-tvar="svisle"] .kus { grid-template-columns: 10px minmax(0, 1fr) max-content; }
+  .s-kasa .cash-breakdown .graf-legenda .jmeno { grid-column: 2 / -1; text-align: left; }
+  .s-kasa .cash-breakdown .graf-legenda .hodnota { grid-column: 2; text-align: left; }
+  .s-kasa .cash-breakdown-body > .rozpad { margin-top: 0; min-width: 0; }
+  .s-kasa .cash-breakdown-body > .prazdno { grid-column: 1 / -1; }
+  .s-kasa .cash-columns, .s-kasa .cash-ledger, .s-kasa .cash-reserves { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .s-kasa :is(.cash-ledger, .cash-reserves) > * { margin-top: 0; min-width: 0; align-self: stretch; }
+  .s-kasa :is(.cash-ledger, .cash-reserves) > * + * { padding-top: 24px; border-top: 1px solid var(--rule-d); }
+  .s-kasa .cash-vat > .q-karta-telo { padding: 0; }
+  .s-kasa .cash-reserves .q-preklop { width: 100%; }
+  @container deska (min-width: 858px) {
+    .s-kasa .cash-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; padding: 32px; }
+    .s-kasa .cash-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(288px, 1fr); align-items: start; gap: 40px; }
+    .s-kasa .cash-reserves { border-left: 1px solid var(--rule-d); padding-left: 32px; }
+  }
+  @media (max-width: 430px) {
+    .s-kasa .cash-summary { padding: 20px; }
+  }
+
 </style>
 <div class="phone">
   <div class="screen s-kasa" data-slot="kasa">
@@ -794,44 +840,8 @@
       <span class="sig"><i></i><i></i><i></i><i></i></span>
     </div>
 
-    <div class="stage">
-
-      <!-- Stavový mikropopisek stojí NAD oběma drahami, protože odpovídá
-           na otázku "kdy jsem" a ta platí pro obě naráz. Vybírá ho to, že
-           za ním teprve přijde hlava s hlavním číslem (app.css). -->
-      <!-- ČELO JAKO JEDEN KUS. Bloky ČELA (datum, volič období s New
-           invoice, počítadlo a řádek slibu) byly na stole samostatné
-           řady mřížky vedle deseti boků a mezi nimi zůstávala díra
-           194 bodů; naměřená čísla stojí u pravidla .celo-tok ve stylu
-           výš. Rozpad plateb zůstává BOKEM vedle počítadla, protože
-           app.css má bok jako JEDEN sloupec. -->
-      <div class="celo-tok">
-      <span class="lbl mt3" data-p="datum">Monday, August 4</span>
-
-      <!-- PŘEPÍNAČ OBDOBÍ. Hlavní číslo Cash byla vždycky jedna hodnota za
-           jedno období, tedy hotovo za tenhle měsíc, a druhé období, obrat
-           za kalendářní rok, leželo jen jako jmenovatel pod pruhem DPH.
-           Segmenty (MUI ToggleButtonGroup) z toho dělají jednu otázku se
-           dvěma odpověďmi na tomtéž místě.
-
-           PROČ SEGMENTY A NE ZÁLOŽKY. Záložky přepínají PLOCHU, tedy jiný
-           obsah pod nimi; tady se nemění obsah, mění se období jednoho
-           čísla. Knihovna na to má .q-segmenty a doktrína to říká i jménem
-           (vybraný segment nese --vybrano, ne akcent: je to volba pohledu,
-           ne potvrzení).
-
-           Obal je tu proto, že .q-segmenty je inline-flex a na stole je
-           .stage mřížka: mřížka blokuje potomky (inline-flex se změní na
-           flex) a skupina by se roztáhla přes celou dráhu. V obyčejném
-           divu zůstane široká jako svá dvě tlačítka na obou zařízeních,
-           tedy stejně, a to je celé, co po ní brána shody chce. -->
-      <!-- Nová faktura vedle přepínače období, vlna 6. Ruční faktura je
-           úkon, ne pohled, takže nese plné akcentní tlačítko; segmenty
-           vedle jsou volba pohledu a ty akcent nenosí. Druhé stejné
-           tlačítko stojí v plachtě Invoice draft (15-faktura.html),
-           protože do ruční faktury se člověk dostane z obou cest,
-           kterými k penězům chodí. -->
-      <div class="mt2">
+    <div class="stage cash-stage">
+<header class="cash-header"><div><h1 class="cash-title">Cash</h1><span class="cash-date" data-p="datum">Monday, August 4</span></div><div class="cash-toolbar">
         <div class="hstack">
           <!-- JEZDEC POD SEGMENTY, vlna 15 (Kokonut UI morphic-navbar.tsx
                1.0.0 a smooth-tab.tsx 1.0.0). Do téhle vlny nesl vybraný
@@ -849,9 +859,8 @@
           </div>
           <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura">New invoice</button>
         </div>
-      </div>
-
-      <div class="pair mt3 deska-hlava">
+      </div></header>
+<section class="cash-summary" aria-label="Cash overview"><div class="celo-tok cash-balance"><div class="pair mt3 deska-hlava">
         <span class="lbl" data-p="mesic">Done, August</span>
         <div class="hstack">
           <div class="flaps" data-p="hotovo">
@@ -865,69 +874,19 @@
           <span class="lbl">Kč</span>
         </div>
       </div>
-
-      <!-- TREND POD POČÍTADLEM, vlna 16 (.q-jiskra-radek, vzorník 97).
-
-           Počítadlo říká, kolik přišlo TENHLE měsíc. Jestli je to hodně
-           nebo málo, se z jednoho čísla poznat nedá; dvanáct měsíců
-           zpátky to řekne sklonem, a do vlny 16 ležela ta dvanáctka jen
-           na vysunuté ploše Year, tedy o jedno ťuknutí dál.
-
-           Jiskra je popisek řádku, ne graf: 120 na 18 bodů, bez osy,
-           bez popisků a bez interakce, takže vedle čísla nezabere řádek
-           navíc. Kreslí ji modul z D.rok(), tedy z týchž dat jako roční
-           graf. Rovný rok se nekreslí a řádek zmizí celý (jiskraRok
-           v 20-penize.js): čára bez sklonu netvrdí nic. -->
-      <div class="pair mt2" data-p="jiskraRok" hidden>
+<div class="pair mt2" data-p="jiskraRok" hidden>
         <span class="lbl">Last twelve months</span>
         <span data-p="jiskraRokKresba"></span>
       </div>
-
-      <!-- TADY STÁVALA RYTÁ ČÁRA PŘES OBĚ DRÁHY a odešla 20. srpna.
-           Dělila počítadlo s rozpadem od zbytku desky, jenže rozpad má od
-           téhle chvíle vlastní kartu a hranici kreslí ta. Doktrína dělí
-           v pořadí mezera, linka, plocha (docs/03-design.md, Dělicí
-           linky), tedy jedním prostředkem, ne třemi naráz.
-
-           Je to zároveň polovina těch 89 bodů, o které se deska musela
-           zkrátit, aby se spodní ryté cesty vešly na telefon nad ohyb;
-           druhou polovinou je hlava karty rozpadu, viz komentář výš. -->
-
-      <!-- Kontrolka z Panelu. Drží jednu věc, tu nejstarší, a když nehoří
-           nic, zhasne a řádek to napíše. Prázdná kontrolka je stav, ne
-           chyba: znamená uklizeno.
-
-           Je to řádek seznamu, ne dvojice ve vodorovném stohu, a je to
-           oprava změřené vady: na Panelu to byl .hstack o výšce 20 bodů,
-           přitom se do něj ťukalo a vedl na obrazovku toho, co hoří.
-           Jednoúrovňový řádek má 44 bodů, tedy přesně minimální cíl
-           dotyku z doktríny, a s ním i vrstvu stavu pod textem. -->
-      <div class="list horici mt2">
+<div class="list horici mt2">
         <div class="row" data-p="horiRadek">
           <span class="k">
             <i class="lamp" data-p="lampa"></i>
             <span data-p="hori">Invoice 002 overdue</span>
           </span>
         </div>
-      </div>
-      </div>
-      <!-- Konec ČELA. Rozpad plateb stojí ve značkách AŽ ZA řádkem
-           slibu, ne před ním: řádek slibu je poslední kus ČELA a musí
-           ležet uvnitř .celo-tok, jinak by na stole založil vlastní
-           řadu mřížky a díra, kvůli které obal vznikl, by se vrátila
-           o kus níž. Na telefonu tím rozpad klesl o jednu 44bodovou
-           řádku pod počítadlo; na stole se nezměnilo nic, protože
-           tam ho mřížka staví do dráhy BOKU vedle počítadla bez ohledu
-           na pořadí ve značkách. -->
-
-      <!-- BOK, první díl. Stojí ve značkách hned za hlavou schválně,
-           i když doktrína chce pořadí hlava, ČELO, BOK: v tomhle kusu
-           není jediný prvek, na který jde zaostřit, takže tabulátor
-           z hlavičky do kontextu skočit nemůže. Na telefonu, kde je
-           dráha jedna, tím rozpad zůstává hned pod počítadlem, ke
-           kterému patří, a to je jediný důvod, proč tu stojí. Ťukací
-           řádky jsou až v druhém dílu boku, a ten je poslední. -->
-      <div class="deska-bok" data-p="bokRozpad" data-motion="vstup">
+      </div></div>
+<div class="cash-breakdown" data-p="bokRozpad" data-motion="vstup">
         <!-- KARTA MÍSTO HOLÉ SKUPINY. Rozpad je jedna skupina se čtyřmi
              řádky a v BOKU stojí vedle počítadla, ke kterému patří. Karta
              (MUI Card na elevaci 1) jí dává hranici, kterou předtím nesla
@@ -948,8 +907,8 @@
              na štítku a nikde jinde na desce: úspěch zeleně, pozor
              červeně, varování žlutě, k faktuře bez barvy, protože to není
              stav, ale fáze. Slovo zůstává, takže se to čte i bez barev. -->
-        <div class="q-karta mt3">
-          <div class="q-karta-telo">
+        <div class="cash-breakdown-inner">
+          <div class="cash-breakdown-body">
             <!-- PRSTENEC NAD ROZPADEM, vlna 15 (bklit
                  packages/ui/src/charts/donut-chart.tsx a
                  pie-active-shape.tsx, @bklitui/ui 0.0.0; K.prstenec
@@ -1016,33 +975,141 @@
             </div>
           </div>
         </div>
+      </div></section>
+<div class="cash-columns"><div class="cash-ledger"><div class="deska-bok mt3" data-p="bokVsePlatby">
+        <div class="head-line zkrat">
+          <span class="lbl">All &middot; invoices</span>
+          <span class="lbl cislo" data-p="vsePlatbyPocet">2</span>
+        </div>
+        <!-- STOH POSLEDNÍCH ČTYŘ FAKTUR, vlna 15 (Kokonut UI
+             card-stack.tsx 1.1.0).
+
+             PROČ NAD SEZNAMEM. Bok vypisuje VŠECHNY faktury a je
+             nezkrácený schválně (viz komentář výš), takže na návrhových
+             datech měří na 402 přes 300 bodů a první čtyři řádky, tedy
+             ty, kvůli kterým se sem obvykle chodí, se v něm ztratí.
+             Stoh je vytáhne dopředu: složený zabere výšku jedné karty
+             (změřeno 96 bodů plus 12 na přesah), ťuknutím se rozloží.
+
+             ROZLOŽENÍ SE PŘESKLÁDÁ, POČET NE. Na ploše pod 480 body
+             svisle s překryvem 40, nad ní do stran (karta 240, překryv
+             180). Karet jsou čtyři v obou případech, takže shoda.js
+             napočítá na telefonu i na stole totéž; mění se rozvržení,
+             ne tvar ani počet. Řádky dopisuje modul. -->
+        <button class="q-stoh mt2" type="button" aria-expanded="false" data-stoh
+                data-p="vsePlatbyStoh" hidden aria-label="Last four invoices, tap to spread"></button>
+        <div class="list tight mt2" data-p="vsePlatby">
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 002" data-akce="vyberPlatbu" data-id="p1"><i class="znak"></i></button>
+            <span class="k">Invoice 002<span class="muted"> &middot; paid &middot; Jul 28</span></span>
+            <span class="v tab">15,000</span>
+          </div>
+          <div class="row vyber">
+            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
+                    aria-label="Select invoice 003" data-akce="vyberPlatbu" data-id="p2"><i class="znak"></i></button>
+            <span class="k">Invoice 003<span class="muted"> &middot; unpaid &middot; Sep 2</span></span>
+            <span class="v tab">30,000</span>
+          </div>
+        </div>
+        <!-- STRÁNKOVÁNÍ, vlna 16 (.q-strankovani, vzorník 22).
+
+             Seznam je nezkrácený schválně (viz komentář výš) a na
+             padesáti fakturách je to tři obrazovky rolování v boku,
+             který má být kontextem, ne obsahem. Stránka je řez, ne
+             filtr: součet nad seznamem, stoh i výběr ke smazání pracují
+             dál s celým seznamem, mění se jen kolik řádků je vidět,
+             takže zaškrtnutá faktura zůstane zaškrtnutá i po
+             přestránkování.
+
+             Lišta i souhrnná věta se schovají, dokud je stránka jediná:
+             stránkování nad jednou stránkou je ovladač, který nic
+             neovládá. Obojí dopisuje modul. -->
+        <div class="head-line zkrat mt2" data-p="vsePlatbyStrankovani" hidden>
+          <span class="lbl" data-p="vsePlatbySouhrn" role="status"></span>
+          <div class="q-strankovani" data-p="vsePlatbyStrany"></div>
+        </div>
+
+        <div class="vyber-akce mt2">
+          <button class="q-btn tichy mala" type="button" data-akce="vybratVse"
+                  data-p="vybratVse">Select all</button>
+          <button class="q-btn obrys pozor mala" type="button" data-akce="smazVybrane"
+                  data-p="smazVybrane" hidden>Delete 1 invoice</button>
+        </div>
+        <div class="pod mt2">Deleting an invoice removes it from the database, so it
+          disappears for the whole team, not just on this device.</div>
       </div>
+<div class="deska-bok mt3" data-p="bokPosledni">
+        <span class="lbl">Last · payments</span>
+        <!-- PŘEVOD PO ZAÚČTOVÁNÍ, vlna 15 (Kokonut UI
+             currency-transfer.tsx 1.0.0).
 
-      <!-- LIMIT DPH JE POMĚR, TAK HO KRESLÍ PRUHOVÝ UKAZATEL.
-           .q-pruh je MUI LinearProgress z knihovny, čtyři body výšky.
-           Hodnota v hlavičce ukazatele není obrat, ale KOLIK ZBÝVÁ:
-           obrat sám odpoví na otázku "kolik jsem letos vyfakturoval",
-           kdežto otázka, kvůli které se na limit člověk dívá, zní "kolik
-           ještě smím". Absolutní poměr zůstává pod pruhem větou, takže
-           se nic neztratilo, jen se prohodilo pořadí důležitosti.
+             PROČ. Odškrtnutí Paid v boku lhůt měnilo tři čísla na desce
+             naráz (klapky, rozpad, poslední platby) a nikde neřeklo, co
+             se právě stalo: peníze ze zakázky dorazily na účet. Převod
+             to ukáže jako úkon se dvěma bloky, From zakázka a částka, To
+             účet a číslo faktury, a prstencem, který se po zaúčtování
+             otočí do fajfky (pathLength 0,4 s). Bloky jsou studny
+             (--sk-v), ne karty, takže v boku nevzniká karta v kartě (V3).
 
-           Ukazatel s hodnotou hlásí čtečce roli progressbar a trojici
-           hodnot, ne roli img: do 19. srpna nesla dráha role img
-           a odečítač z ní přečetl jen popis.
+             V klidu je schovaný. Kreslí ho modul po D.zaplat a sám ho po
+             čtyřech vteřinách sundá, stejně jako oznámení na Podkladu. -->
+        <div class="q-prevod mt2" data-p="platbaPrevod" data-prevod data-stav="bezi" hidden>
+          <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+            <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+          </div>
+          <h3 class="q-prevod-titulek">Posting the payment</h3>
+          <span class="q-prevod-id"></span>
+          <div class="q-prevod-bloky">
+            <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+            <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+          </div>
+          <span class="q-prevod-kurz" data-p="platbaPrevodPod">The money is on the account now.</span>
+        </div>
+        <div class="list tight mt2" data-p="posledniPlatby">
+          <div class="row"><span class="k">Invoice 002<span class="muted"> · Jul 28</span></span><span class="v tab">15,000</span></div>
+          <div class="row"><span class="k">Invoice 001<span class="muted"> · Jun 30</span></span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+<div class="deska-bok mt3" data-p="bokKlienti">
+        <span class="lbl">Paid · by client</span>
+        <!-- SLUNCE NAD ŘÁDKY, vlna 15 (bklit
+             packages/ui/src/charts/sunburst-chart.tsx, @bklitui/ui 0.0.0,
+             d3-shape, MIT; K2.slunce).
 
-           Barvu díl bere jen ve dvou případech a v obou něco znamená:
-           nad limitem .pozor. Do té doby zůstává akcentní, protože
-           nevyčerpaný limit není stav, o kterém by se mělo mluvit
-           barvou. -->
-      <!-- KARTA LIMITU DPH STOJÍ NA DRÁZE BOKU od 22. srpna. Do téhle
-           chvíle byla plnohodnotným dílem ČELA (mřížka jí dávala dva
-           sloupce), takže na 1920 vedle ní ležely tři prázdné dráhy
-           a spodní půlka desky byla holá (docs/23-vlna4-promakanost.md,
-           rozhodnutí 5). Značka .deska-bok ji posadí do jediné dráhy,
-           stejně jako rozpad vedle počítadla; obsah se nezmenšil, dráha
-           na 1920 měří 299 bodů proti 270 z doktríny. Na telefonu se nic
-           nemění, tam je dráha jedna a karta stojí pod kontrolkou. -->
-      <div class="q-karta mt3 deska-bok">
+             PROČ DVĚ ÚROVNĚ. Řádky pod sluncem sdružují platby po
+             KLIENTOVI, protože dvě zakázky jednoho klienta jsou jeden
+             zdroj peněz. Tím se ale ztratí, která zakázka to byla, a to
+             je přesně otázka, která přijde druhá. Slunce nese obojí:
+             vnitřní prstenec klienty, vnější zakázky, a ťuknutím se
+             vrtá dovnitř (0,375 s --ease), střed je tlačítko návratu.
+
+             120 na 120 bodů z data-sirka, tedy stejně na 402 i na 1440.
+             Popisek se kreslí jen na dílech širších než 24 bodů, takže
+             se jména nepřekrývají; celý rozpis stojí v řádcích pod ním. -->
+        <div class="center mt2" data-p="klientiSlunce" data-sirka="120" data-vyska="120"></div>
+        <div class="list tight mt2" data-p="klientiRozpad"></div>
+        <!-- Prázdno tohoto boku. V appce se bok bez placené faktury schová
+             celý (ukaz bokKlienti v 20-penize.js), v galerii stojí věta,
+             protože sama hlavička bez řádků nic neříká. -->
+        <div class="pod mt2">No payment is split by client yet.</div>
+      </div>
+<div class="deska-bok mt3" data-p="bokKfakturaci">
+        <div class="head-line zkrat">
+          <span class="lbl">Uninvoiced · by client</span>
+          <span class="lbl cislo" data-p="kfakturaciSoucet">30,000 Kč</span>
+        </div>
+        <div class="list tight mt2" data-p="kfakturaciRozpad"></div>
+        <!-- Prázdno tohoto boku, ze stejného důvodu jako u rozpadu výš. -->
+        <div class="pod mt2">No uninvoiced work is split by client yet.</div>
+      </div></div><aside class="cash-reserves" aria-label="Upcoming payments and reserves"><div class="deska-bok mt3" data-p="bokLhuty">
+        <span class="lbl">Coming · due dates</span>
+        <div class="list tight mt2" data-p="lhuty">
+          <div class="row"><span class="k">Invoice 003<span class="muted"> · Sep 2</span></span><span class="v muted">in 14 days</span></div>
+        </div>
+        <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
+      </div>
+<div class="cash-vat">
         <div class="q-karta-telo">
           <div class="q-pruh-hlava">
             <span>VAT, this year</span>
@@ -1100,35 +1167,7 @@
           </div>
         </div>
       </div>
-
-      <!-- Daň a provoz jsou druhá skupina na desce, tak mají druhou kartu.
-           Sklenice uvnitř zůstává vlastní kresba a má pro to důvod
-           napsaný nahoře ve stylu: je to nádoba se dvěma hladinami
-           z různého materiálu, ne ukazatel postupu, a ani MUI, ani HeroUI
-           takovou součástku nemají. Pruh by z dvojice udělal jedno číslo.
-           Táž značka .deska-bok jako u karty limitu: na dráhu ČELA už se
-           nevejde, když má deska na 1920 pět drah a každá má mít obsah. -->
-      <!-- KARTA DANĚ SE PŘEKLÁPÍ, vlna 15 (Kokonut UI card-flip.tsx 1.0.0).
-
-           PROČ. Karta nesla čtyři údaje na jedné straně: sklenici, jméno
-           režimu, částku a větu "Fixed amount, operating cost 7,000 Kč",
-           ve které stály slepené dva různé údaje. Změřeno na 402 v dráze
-           BOKU 270: věta se lámala do dvou řádek po 12 bodech a karta
-           měřila 99,1 bodu. Překlop nechá vpředu jediné číslo, kvůli
-           kterému se na kartu člověk dívá (9 984 Kč), a rozpis dá na
-           rub: pevná částka, provozní náklad, sazba, tedy tři řádky
-           s vlastním sloupcem hodnot místo jedné slepené věty.
-
-           OTÁČÍ SE ŤUKNUTÍM, NE NAJETÍM: na telefonu najetí není a půl
-           appky by rub nikdy nevidělo. Rotace 375 ms --ease, perspective
-           2000 drží kokonut.css; řádky rubu přijíždějí po 32 ms
-           (--i sází kokonut.js).
-
-           BEZ .q-karta NAVÍC. Obě strany překlopu už kartou jsou
-           (kokonut.css .q-preklop-predek a -zadek nesou --sk-1 s vlasovou
-           linkou), takže obal .q-karta by byl karta v kartě, což vkus
-           zakazuje (V3). Zbývá holá dráha .deska-bok. -->
-      <div class="mt3 deska-bok">
+<div class="mt3 deska-bok">
         <button class="q-preklop" type="button" aria-pressed="false" data-preklop
                 aria-label="Tax and operating cost, tap to turn the card">
           <span class="q-preklop-telo">
@@ -1167,26 +1206,7 @@
           </span>
         </button>
       </div>
-
-      <!-- BOK, TŘETÍ DÍL: provozní náklady. Přibyl 21. srpna a je to
-            poslední chybějící dráha z pěti: na 1920 měla Cash čelo a dva
-            boky, tedy čtyři dráhy z pěti, a pátá zůstávala prázdná.
-
-            Není to výplň. Provoz je jedna ze tří položek odtoku, a je to
-            ta jediná, se kterou se dá hnout hned: daň je daná režimem
-            a osobní odběr je rozhodnutí o životě, kdežto předplatné se
-            dá zrušit. Do téhle chvíle stál provoz v appce jen jako součet
-            v jedné větě pod sklenicí daně ("Pevná částka, provoz 7 000 Kč")
-            a rozepsaný nebyl nikde. Řádky dopisuje modul z db.naklady.
-
-            OD VLNY 6 JE BLOK ŽIVÝ (docs/26-vlna6.md, G2). Výdaj se zapíše
-            dialogem Add expense, řádek se maže křížkem po potvrzení
-            a měsíční opakování nese štítek monthly. Blok proto nezmizí
-            ani nad prázdnotou: místo seznamu stojí věta No expenses yet.
-            a tlačítko, protože prázdno je tady výzva k zápisu, ne
-            nevyplněné nastavení. Součet v hlavě jde dál do provozu
-            ve sklenici daně výš, nic se nepočítá podruhé. -->
-      <div class="deska-bok mt3" data-p="bokNaklady">
+<div class="deska-bok mt3" data-p="bokNaklady">
         <div class="head-line zkrat">
           <span class="lbl">Costs a month</span>
           <span class="lbl cislo" data-p="nakladySoucet">7,000 Kč</span>
@@ -1213,12 +1233,7 @@
         <div class="pod mt2" data-p="nakladyPod">Operating cost is the one part of
           the burn that can be cancelled.</div>
       </div>
-
-      <!-- BOK, druhý díl. Ve značkách poslední, protože tady leží tři
-           ťukací řádky a doktrína chce, aby tabulátor šel hlava, ČELO,
-           BOK. Na telefonu tím obojí dosedne na konec desky, kam patří:
-           paušál je obchodní údaj a cesty jsou odbočky. -->
-      <div class="deska-bok mt3" data-p="bokCesty">
+<div class="deska-bok mt3" data-p="bokCesty">
         <div data-p="pausalBlok">
           <div class="head-line zkrat">
             <span class="lbl">Retainers from care</span>
@@ -1284,191 +1299,8 @@
             <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
         </div>
-      </div>
-
-      <!-- BOK, čtvrtý díl: hotovo za měsíc rozepsané po klientech.
-           Přibyl s dokrýtím desky na 1920 (docs/23-vlna4-promakanost.md,
-           rozhodnutí 5) a je to kontext hlavního čísla, ne druhé číslo:
-           klapky říkají KOLIK přišlo, tenhle bok OD KOHO. Měsíc nesený
-           jedním klientem je jiné riziko než měsíc roztříštěný mezi pět.
-           Řádky dopisuje modul; bez placené faktury v tomto měsíci bok
-           zmizí celý, protože prázdná skupina je výplň, ne údaj. -->
-      <div class="deska-bok mt3" data-p="bokKlienti">
-        <span class="lbl">Paid · by client</span>
-        <!-- SLUNCE NAD ŘÁDKY, vlna 15 (bklit
-             packages/ui/src/charts/sunburst-chart.tsx, @bklitui/ui 0.0.0,
-             d3-shape, MIT; K2.slunce).
-
-             PROČ DVĚ ÚROVNĚ. Řádky pod sluncem sdružují platby po
-             KLIENTOVI, protože dvě zakázky jednoho klienta jsou jeden
-             zdroj peněz. Tím se ale ztratí, která zakázka to byla, a to
-             je přesně otázka, která přijde druhá. Slunce nese obojí:
-             vnitřní prstenec klienty, vnější zakázky, a ťuknutím se
-             vrtá dovnitř (0,375 s --ease), střed je tlačítko návratu.
-
-             120 na 120 bodů z data-sirka, tedy stejně na 402 i na 1440.
-             Popisek se kreslí jen na dílech širších než 24 bodů, takže
-             se jména nepřekrývají; celý rozpis stojí v řádcích pod ním. -->
-        <div class="center mt2" data-p="klientiSlunce" data-sirka="120" data-vyska="120"></div>
-        <div class="list tight mt2" data-p="klientiRozpad"></div>
-        <!-- Prázdno tohoto boku. V appce se bok bez placené faktury schová
-             celý (ukaz bokKlienti v 20-penize.js), v galerii stojí věta,
-             protože sama hlavička bez řádků nic neříká. -->
-        <div class="pod mt2">No payment is split by client yet.</div>
-      </div>
-
-      <!-- BOK: nevystavená práce po klientech. Doplňek k rozpadu placeného
-           výš: tam stojí peníze, které dorazily, tady práce sjednaná
-           a ještě bez dokladu, tedy to, co jde na Podklad k faktuře.
-           Součet v hlavičce je týž člen rozpadu To invoice, jen rozepsaný
-           po lidech. Řádky dopisuje modul; bez zakázky za předáním bok
-           zmizí celý. -->
-      <div class="deska-bok mt3" data-p="bokKfakturaci">
-        <div class="head-line zkrat">
-          <span class="lbl">Uninvoiced · by client</span>
-          <span class="lbl cislo" data-p="kfakturaciSoucet">30,000 Kč</span>
-        </div>
-        <div class="list tight mt2" data-p="kfakturaciRozpad"></div>
-        <!-- Prázdno tohoto boku, ze stejného důvodu jako u rozpadu výš. -->
-        <div class="pod mt2">No uninvoiced work is split by client yet.</div>
-      </div>
-
-      <!-- BOK, pátý díl: poslední platby bez ohledu na měsíc. Domovská
-           obrazovka odpovídá za pět vteřin na otázku "jak na tom jsem"
-           a k té patří i odpověď "funguje to", tedy co dorazilo
-           naposledy a kdy. Datum stojí vedle jména potlačený, částka
-           vpravo, stejně jako ve všech řádcích appky. -->
-      <div class="deska-bok mt3" data-p="bokPosledni">
-        <span class="lbl">Last · payments</span>
-        <!-- PŘEVOD PO ZAÚČTOVÁNÍ, vlna 15 (Kokonut UI
-             currency-transfer.tsx 1.0.0).
-
-             PROČ. Odškrtnutí Paid v boku lhůt měnilo tři čísla na desce
-             naráz (klapky, rozpad, poslední platby) a nikde neřeklo, co
-             se právě stalo: peníze ze zakázky dorazily na účet. Převod
-             to ukáže jako úkon se dvěma bloky, From zakázka a částka, To
-             účet a číslo faktury, a prstencem, který se po zaúčtování
-             otočí do fajfky (pathLength 0,4 s). Bloky jsou studny
-             (--sk-v), ne karty, takže v boku nevzniká karta v kartě (V3).
-
-             V klidu je schovaný. Kreslí ho modul po D.zaplat a sám ho po
-             čtyřech vteřinách sundá, stejně jako oznámení na Podkladu. -->
-        <div class="q-prevod mt2" data-p="platbaPrevod" data-prevod data-stav="bezi" hidden>
-          <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
-            <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
-          </div>
-          <h3 class="q-prevod-titulek">Posting the payment</h3>
-          <span class="q-prevod-id"></span>
-          <div class="q-prevod-bloky">
-            <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
-            <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
-          </div>
-          <span class="q-prevod-kurz" data-p="platbaPrevodPod">The money is on the account now.</span>
-        </div>
-        <div class="list tight mt2" data-p="posledniPlatby">
-          <div class="row"><span class="k">Invoice 002<span class="muted"> · Jul 28</span></span><span class="v tab">15,000</span></div>
-          <div class="row"><span class="k">Invoice 001<span class="muted"> · Jun 30</span></span><span class="v tab">20,000</span></div>
-        </div>
-      </div>
-
-      <!-- BOK, šestý díl: lhůty faktur, tedy co se blíží. Vystavené
-           a nezaplacené faktury podle splatnosti; ta nejstarší z nich je
-           ta, která za chvíli začne hořet v kontrolce nad tím. Řádek
-           neřídí nic, jen dá pár dní navrch: upomínku posílá člověk,
-           ne appka. Bez čekající faktury se bok nezobrazí vůbec. -->
-      <div class="deska-bok mt3" data-p="bokLhuty">
-        <span class="lbl">Coming · due dates</span>
-        <div class="list tight mt2" data-p="lhuty">
-          <div class="row"><span class="k">Invoice 003<span class="muted"> · Sep 2</span></span><span class="v muted">in 14 days</span></div>
-        </div>
-        <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
-      </div>
-
-      <!-- BOK, sedmý díl: VŠECHNY FAKTURY A HROMADNÉ MAZÁNÍ, 31. srpna.
-           David si řekl, ať z appky zmizí jedenáct plateb, které nezadal.
-           Do téhle chvíle nešla platba smazat vůbec, ani po jedné, a
-           nešlo je ani všechny najít: bok Last payments ukazuje pět
-           zaplacených, bok Coming due dates pět vystavených, Podklad
-           jednu po zakázce. Tenhle bok proto vypisuje seznam ÚPLNÝ
-           a nezkrácený, protože kdo hledá záznam, který v datech být
-           nemá, ho musí najít; strop s tlačítkem "ukázat zbytek" by
-           schoval přesně to, kvůli čemu se sem chodí.
-
-           Řádek nese zaškrtávátko, jméno se stavem a datem a částku.
-           Vybrané se mažou jedním úkonem přes dialog, protože jedenáct
-           potvrzení po sobě nikdo nečte a nevratný úkon se nesmí dělat
-           bez otázky.
-
-           VĚTA POD SEZNAMEM JE POVINNÁ. Platba je řádek v databázi,
-           takže smazání zmizí celému týmu, ne jen tady. Kdyby to
-           obrazovka neřekla, četl by se úkon jako úklid vlastního
-           displeje. Řádky i popisky tlačítek dopisuje modul; bez jediné
-           faktury bok zmizí celý. -->
-      <div class="deska-bok mt3" data-p="bokVsePlatby">
-        <div class="head-line zkrat">
-          <span class="lbl">All &middot; invoices</span>
-          <span class="lbl cislo" data-p="vsePlatbyPocet">2</span>
-        </div>
-        <!-- STOH POSLEDNÍCH ČTYŘ FAKTUR, vlna 15 (Kokonut UI
-             card-stack.tsx 1.1.0).
-
-             PROČ NAD SEZNAMEM. Bok vypisuje VŠECHNY faktury a je
-             nezkrácený schválně (viz komentář výš), takže na návrhových
-             datech měří na 402 přes 300 bodů a první čtyři řádky, tedy
-             ty, kvůli kterým se sem obvykle chodí, se v něm ztratí.
-             Stoh je vytáhne dopředu: složený zabere výšku jedné karty
-             (změřeno 96 bodů plus 12 na přesah), ťuknutím se rozloží.
-
-             ROZLOŽENÍ SE PŘESKLÁDÁ, POČET NE. Na ploše pod 480 body
-             svisle s překryvem 40, nad ní do stran (karta 240, překryv
-             180). Karet jsou čtyři v obou případech, takže shoda.js
-             napočítá na telefonu i na stole totéž; mění se rozvržení,
-             ne tvar ani počet. Řádky dopisuje modul. -->
-        <button class="q-stoh mt2" type="button" aria-expanded="false" data-stoh
-                data-p="vsePlatbyStoh" hidden aria-label="Last four invoices, tap to spread"></button>
-        <div class="list tight mt2" data-p="vsePlatby">
-          <div class="row vyber">
-            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                    aria-label="Select invoice 002" data-akce="vyberPlatbu" data-id="p1"><i class="znak"></i></button>
-            <span class="k">Invoice 002<span class="muted"> &middot; paid &middot; Jul 28</span></span>
-            <span class="v tab">15,000</span>
-          </div>
-          <div class="row vyber">
-            <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                    aria-label="Select invoice 003" data-akce="vyberPlatbu" data-id="p2"><i class="znak"></i></button>
-            <span class="k">Invoice 003<span class="muted"> &middot; unpaid &middot; Sep 2</span></span>
-            <span class="v tab">30,000</span>
-          </div>
-        </div>
-        <!-- STRÁNKOVÁNÍ, vlna 16 (.q-strankovani, vzorník 22).
-
-             Seznam je nezkrácený schválně (viz komentář výš) a na
-             padesáti fakturách je to tři obrazovky rolování v boku,
-             který má být kontextem, ne obsahem. Stránka je řez, ne
-             filtr: součet nad seznamem, stoh i výběr ke smazání pracují
-             dál s celým seznamem, mění se jen kolik řádků je vidět,
-             takže zaškrtnutá faktura zůstane zaškrtnutá i po
-             přestránkování.
-
-             Lišta i souhrnná věta se schovají, dokud je stránka jediná:
-             stránkování nad jednou stránkou je ovladač, který nic
-             neovládá. Obojí dopisuje modul. -->
-        <div class="head-line zkrat mt2" data-p="vsePlatbyStrankovani" hidden>
-          <span class="lbl" data-p="vsePlatbySouhrn" role="status"></span>
-          <div class="q-strankovani" data-p="vsePlatbyStrany"></div>
-        </div>
-
-        <div class="vyber-akce mt2">
-          <button class="q-btn tichy mala" type="button" data-akce="vybratVse"
-                  data-p="vybratVse">Select all</button>
-          <button class="q-btn obrys pozor mala" type="button" data-akce="smazVybrane"
-                  data-p="smazVybrane" hidden>Delete 1 invoice</button>
-        </div>
-        <div class="pod mt2">Deleting an invoice removes it from the database, so it
-          disappears for the whole team, not just on this device.</div>
-      </div>
-
-    </div>
+      </div></aside></div>
+</div>
 
     <div class="dock" data-slot="kasa"></div>
 
