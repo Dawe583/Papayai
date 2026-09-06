@@ -341,6 +341,24 @@
      4,5:1 a to měří preview/check.js. */
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
 
+  /* KPI STRIP, VLNA 1 planu slouceni. Sest cisel z cizich modulu,
+     kazde cte sveho vlastnika a zadne tu nevznika: runway dny
+     z D.vyhled(), cash a po splatnosti z D.penize(), vazena pipeline
+     z D.vyhled(), ukoly z window.Etalon.ukoly a smlouvy
+     z window.Etalon.zazemi. Strip je rozcestnik, ne soucet, proto
+     zadne hlavni cislo. Mrizka jako u ridice: na uzkem dvakrat tri,
+     na stole sest vedle sebe. */
+  .hp-kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 900px) {
+    .hp-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .hp-kpi .stat { min-width: 0; }
+  .hp-kpi .stat .n { font-size: var(--t3); line-height: var(--t3-lh); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hp-kpi .stat { border: 0; padding: var(--s2); gap: 0; font: inherit; text-align: left; color: var(--ink); }
+  .hp-kpi .stat .lbl { display: block; margin-top: var(--s1); }
+  .hp-kpi .stat:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+  .hp-kpi .stat:active { transform: translateY(1px); }
+  body.plochy .hp-kpi .stat:active { box-shadow: var(--sk-s) !important; }
   /* MŘÍŽKA PŘÍSPĚVKŮ DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -356,6 +374,17 @@
      Táž dávka, jakou si v Surface vzala statistika (etalon.css, oddíl
      STATISTIKA DOSTÁVÁ PLÁT). Za body.plochy, takže sklo se nehne. */
 
+  /* Dlouhy nazev nesmi stlacit datum pod sirku nejdelsiho slova:
+     audit na 375 px meril 23 px pro text siroky 33 px. */
+  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 12px;
+  }
+  .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 </style>
 <div class="phone">
   <div class="screen s-prehled">
@@ -386,6 +415,7 @@
            přerostla displej (viz značka o odešlé ryté větě dole), zisk,
            ne ztráta. -->
 
+      <div class="deska-celo">
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
            důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
@@ -527,6 +557,70 @@
           <i class="q-reflektor-linka" aria-hidden="true"></i>
         </button>
       </div>
+
+      <!-- KPI STRIP, VLNA 1 planu slouceni. Sest cisel, kazde odjinud,
+           kazde vede tam, odkud je. Pravidlo pro klice: psane_sloty
+           v build.py je jedna mnozina pres vsechny moduly, takze zadny
+           z techto klicu nesmi psat jiny modul (overeno grepem).
+           Cisla v nich jsou navrhova pravda pro galerii, v appce je
+           prepise 08-prehled.js ctenim z cizich modulu. -->
+      <span class="lbl mt3">At a glance</span>
+      <div class="hp-kpi" data-motion="vstup">
+        <button type="button" class="stat q-kpi" data-go="vyhled">
+          <span class="n" data-p="hpKpiRunway">0</span>
+          <span class="lbl">Runway days</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
+          <span class="n" data-p="hpKpiCash">0</span>
+          <span class="lbl">Cash this month</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="kasa">
+          <span class="n" data-p="hpKpiOverdue">0</span>
+          <span class="lbl">Overdue</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="sliby">
+          <span class="n" data-p="hpKpiPipe">0</span>
+          <span class="lbl">Weighted pipeline</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
+          <span class="n" data-p="hpKpiUkoly">0</span>
+          <span class="lbl">Tasks today</span>
+        </button>
+        <button type="button" class="stat q-kpi" data-go="provoz">
+          <span class="n" data-p="hpKpiSmlouvy">0</span>
+          <span class="lbl">Contracts ending</span>
+        </button>
+      </div>
+
+      <!-- ALERT CENTRUM, VLNA 1. Pravidla prevzata z O.ridic
+           (99-provoz.js): runway pod 60 dni, zaloha starsi 14 dni,
+           smlouva do 30 dni, nabidka ticho 7 a vice dni. Cteni, soubor
+           99-provoz.js se nemeni. Razeni od nejhorsiho: pozor prvni.
+           Prazdno je stav: kdyz nic nehori, rekne to veta, ne dira. -->
+      <span class="lbl mt3">Alerts</span>
+      <div class="hp-alerty mt1" data-p="hpAlerty"></div>
+      <div class="prazdno mt1" data-p="hpAlertyPrazdno" hidden>
+        <b>No alerts</b>
+        Nothing burns. A clear desk is a state, not a bug.
+      </div>
+
+      <!-- GRAFY, VLNA 1. Ctyri kresby pres kresba.js, vsechny ctenim
+           z techze zdroju jako strip: plosny cashflow na 12 mesicu,
+           cara prognozy zustatku, kobliha pipeline podle fazi a sloupce
+           po splatnosti. Prazdno kresli kresba sama vetou, preplneni
+           u sloupcu secte veta pod nimi. -->
+      <span class="lbl mt3">Cashflow, next 12 months</span>
+      <div class="hp-graf" data-p="hpGrafCash" role="img" aria-label="Twelve months ahead, expected income"></div>
+
+      <span class="lbl mt3">Runway forecast</span>
+      <div class="hp-graf" data-p="hpGrafRunway" role="img" aria-label="Twelve months ahead, balance forecast"></div>
+
+      <span class="lbl mt3">Pipeline by phase</span>
+      <div class="hp-graf" data-p="hpGrafPipe" role="img" aria-label="Weighted pipeline by phase"></div>
+
+      <span class="lbl mt3">Overdue</span>
+      <div class="hp-graf" data-p="hpGrafOverdue" role="img" aria-label="Invoices past due, oldest first"></div>
+      <div class="pod mt1" data-p="hpGrafOverdueVice" hidden>Plus more overdue, counted in Cash.</div>
 
       <!-- MŘÍŽKA PŘÍSPĚVKŮ. Rok po dnech, sloupec je týden, řádek den
            v týdnu, neděle nahoře, tedy stejně jako na profilu GitHubu.
@@ -699,6 +793,8 @@
            návrhová pravda pro galerii, v appce ho přepíše modul.
            ============================================================ -->
 
+      </div>
+      <div class="deska-boky">
       <!-- BOK 1: z čeho se skládá první číslo. Táž funkce D.penize(),
            ze které bere hlavní číslo Cash, jen jiná pole. -->
       <div class="deska-bok mt3" data-p="hpBokPenize" hidden>
@@ -742,6 +838,18 @@
         <div class="list tight mt1" data-p="hpTydenSeznam"></div>
       </div>
 
+      <!-- WEEKLY REPORT, VLNA 1. Markdown ze stripu a alertu vyse,
+           ke zkopirovani do mailu. Rozdelany stav: koncept, ktery se
+           jeste da vzit s sebou, tlacitko ho da do schranky. Vzorem je
+           report O.ridic (99-provoz.js), cteni, soubor se nemeni. -->
+      <section class="deska-bok">
+      <span class="lbl">Weekly report</span>
+      <div class="txt hp-report mt1" data-p="hpReport"></div>
+      <div class="hstack mt2">
+        <button class="q-btn obrys" type="button" data-akce="hpKopiruj">Copy text</button>
+      </div>
+      </section>
+
 
       <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,
            Runwaye a Jobs, mřížka z GitHubu". Stála sedmnáct bodů a
@@ -762,6 +870,7 @@
            vyprázdnilo a v appce by zbyl prázdný řádek; přesně to se
            stalo napoprvé. -->
 
+      </div>
     </div>
 
     <div class="dock"></div>

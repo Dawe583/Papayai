@@ -2274,12 +2274,12 @@ window.Etalon = window.Etalon || {};
     // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
     // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
     // i pro návrat pod systém.
+    document.body.classList.toggle('plochy', n.plochy !== false);
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {
       meta.setAttribute('content',
-        document.body.classList.contains('skin-noc') ? '#0b0b0b' : '#ececec');
+        getComputedStyle(document.body).getPropertyValue('--page').trim());
     }
-    document.body.classList.toggle('plochy', !!n.plochy);
     Z.nastavZvuk(n.zvuk);
     if (n.svetlo !== false) P.svetlo(true);
   }

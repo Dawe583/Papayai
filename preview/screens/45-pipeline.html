@@ -8,25 +8,41 @@
      preplneni ve fronte follow upu a rozdelany stav u sablony nabidky.
      NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
 <style>
-  /* Kanban. Faze je radek: vaha stoji u jmena, vazena castka vpravo.
+  /* Skutecne faze maji vlastni drop cil vcetne prazdnych. Na telefonu
+     je jedna draha, na stole se meni jen jejich pocet, nikoli ovladace. */
+  .s-pipeline .kanban { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: 1fr; }
+  @media (min-width: 1100px) {
+    body.app .view .screen.s-pipeline > .stage > .kanban { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .s-pipeline .sloupec { border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s2); }
+  .s-pipeline .sloupec .prazdno { margin-top: var(--s1); }
+  /* Karty maji na telefonu i stole stejne cile 44 bodu. Meni se jen
+     pocet sloupcu, nikoli material, pismo nebo velikost ovladani. */
+  .s-pipeline .kanban { align-items: start; min-width: 0; font-variant-numeric: tabular-nums; }
+  .s-pipeline .sloupec { min-width: 0; transition: box-shadow 180ms ease, background-color 180ms ease; }
+  .s-pipeline .crm-hlava { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); }
+  .s-pipeline .crm-hlava .lbl { min-width: 0; overflow-wrap: anywhere; }
+  .s-pipeline .crm-metriky { display: grid; gap: var(--s1); margin: var(--s2) 0; }
+  .s-pipeline .crm-metriky > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s1); }
+  .s-pipeline .crm-metriky dt { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
+  .s-pipeline .crm-metriky dd { margin: 0; font-size: var(--t6); line-height: 1.45; overflow-wrap: anywhere; }
+  .s-pipeline .crm-karty { display: grid; gap: var(--s2); }
+  .s-pipeline .crm-karta { min-width: 0; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); background: var(--plocha-1); padding: var(--s1); cursor: grab; transition: transform 180ms ease, box-shadow 180ms ease; }
+  .s-pipeline .crm-karta:active { cursor: grabbing; }
+  .s-pipeline .crm-otevrit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; padding: var(--s1); cursor: pointer; }
+  .s-pipeline .crm-otevrit strong { font-size: var(--t5); line-height: 1.45; font-weight: 600; }
+  .s-pipeline .crm-otevrit > * { max-width: 100%; overflow-wrap: anywhere; }
+  .s-pipeline .crm-karta-pata { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1); padding: var(--s1); font-size: var(--t6); line-height: 1.45; }
+  .s-pipeline .crm-karta-pata > * { min-width: 0; overflow-wrap: anywhere; }
+  .s-pipeline .crm-presun { width: 100%; min-height: 44px; justify-content: flex-start; }
+  .s-pipeline .crm-prazdno { padding: var(--s2) 0; }
+  .s-pipeline .crm-tazena { opacity: .55; transform: scale(.98); }
+  .s-pipeline .crm-cil { outline: 2px solid var(--ink); outline-offset: 2px; }
+  body.plochy .s-pipeline .sloupec { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+  body.plochy .s-pipeline .crm-karta { background-image: var(--sk-plocha); box-shadow: var(--sk-1) !important; }
+  body.plochy .s-pipeline .crm-karta:hover { box-shadow: var(--sk-2) !important; }
+  body.plochy .s-pipeline .crm-karta:active { box-shadow: var(--sk-s) !important; }
 
-     BYLA TO MŘÍŽKA O TŘECH SLOUPCÍCH A LHALA. Renderer O.kanban
-     (preview/moduly/40-obchod.js, kresli()) přepisuje obsah slotu
-     crmKanban na PLOCHÝ SEZNAM řádků, jeden na fázi, šest fází.
-     Napsané sloupce .sloupec tedy v appce nikdy nikdo neviděl; viděla
-     je jenom galerie, která fragment kreslí bez dat. Mřížka o třech
-     sloupcích pak ty řádky rozházela do tří sloupců vedle sebe a na
-     1440 se text lámal po jednom slově (snímek vlny 16,
-     pipeline-stul-den.png: "proposal x0.40" a "19,200" přes sebe).
-
-     Značka se proto srovnala s tím, co appka opravdu vykreslí, a je
-     to seznam, tak se jmenuje .list: hloubku, odsazení řádků, dělicí
-     linku i prázdný stav má od etalonu zadarmo a naměřených 1,000 přes
-     hranu (sonda preview/_desky.js, čtyři výskyty) je tím pryč bez
-     jediného nového pravidla. Řádky .kanban byly zároveň největší kus
-     holého obsahu na obrazovce: 21 913 bodů čtverečních klíčů
-     a 9 505 hodnot leželo přímo na zemi, tedy 50,3 procenta obsahu. */
-  .s-pipeline .kanban { margin-top: var(--s2); }
   /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
      z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
      position fixed, inset 0, z-index 45). Vaha 0,2,0 tady sice prebila
@@ -96,7 +112,8 @@
            potlačeně, vpravo vážená částka. Šest fází z D.FAZE, tedy
            tytéž, které appka vykreslí; galerie tím ukazuje totéž co
            appka. -->
-      <div class="list tight kanban" data-p="crmKanban">
+      <p class="pod mt2">Drag a job to a phase, or use Change phase on its card.</p>
+      <div class="kanban" data-p="crmKanban">
         <div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>
       </div>
 

@@ -358,6 +358,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var p = m.prahy(s.pocty);
     seznam(q(el, 'mrizka'), m.svg(s, p));
+    if (window.Etalon.kresba) window.Etalon.kresba.pristupny(q(el, 'mrizka').querySelector('svg.mrizka'));
     seznam(q(el, 'legenda'), m.legenda(p));
     pis(el, 'rokCelkem', D.cislo(s.celkem || 0));
 

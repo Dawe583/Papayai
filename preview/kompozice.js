@@ -404,6 +404,18 @@ const HUST_DOLE = 12, HUST_NAHORE = 55;
    Pole je čtrnáct čísel v tomhle pořadí:
    prox zebr osy tem cifr pism prkl r4 dot hust rad stin okr dira
    Bere se horší ze dvou běhů a horší ze dvou skinů. */
+/* Vlna 17, 6. září: pouze nezávisle přezkoumané změny povrchu.
+   Home stin 0 -> 1: šest nových klikacích KPI používá jediný recept e-1.
+   Radar 1920 hust 11,1 -> 9,5: ciferník 208 -> 124 px podle shody;
+   (208² - 124²) / (1920 * 900) je přesně 1,614 procentního bodu.
+   Návrat velikosti 208 v izolovaném browseru vrátil 11,1. Ostatní
+   hodnoty mění jen následující nezávislé porovnání se stejným fixture.
+   git archive HEAD proti aktuálnímu buildu: Radar 7/7 a Cash1920 18/18,
+   jejich rohatky 5 a 16 byly zastaralé. Home1440 13 -> 16: nové prázdné
+   grafy x71, legenda/měsíc x202, zalomení reportu x1108,5. Sales1440
+   má 7 os proti starým 5 díky legendě donutu; nejprve se opravilo
+   středění prázdných grafů (9 -> 7). Report zlepšený 8/9 -> 7/8
+   se nepřepisuje. Přesná měření a postup jsou v docs/40-vlna17.md. */
 const ROHATKA = {
   "uvod": [[null, 1, 5, 1, 100, 5, 7, 2, 0, 26.4, 2, 1, 0, 24], [null, 1, 4, 1, 100, 5, 7, 2, 0, 8.1, 2, 1, 0, 24], [null, 1, 4, 1, 100, 5, 7, 2, 0, 6.1, 2, 1, 0, 24]],
   "prehled": [[2.7, 0, 9, 1, 100, 6, 6, 3, 0, 26.6, 1, 0, 0, 24], [2.7, 0, 10, 1, 100, 6, 6, 3, 0, 14.1, 1, 0, 16, 156.6], [2.7, 1, 12, 0, 100, 6, 6, 3, 0, 10.6, 1, 0, 16, 156.6]],

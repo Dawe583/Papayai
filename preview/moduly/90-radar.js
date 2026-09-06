@@ -964,7 +964,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     na('outreach', function () {
       Z.cvak('guma');
       a.zavriPlochu();
-      a.jdi('outreach', 'nalez:' + n.id);
+      poloha = 'osloveni';
+      a.jdi('radar', 'nalez:' + n.id);
     });
 
     na('schovej', function () {
@@ -989,6 +990,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // venku, protože to je jediná věc v appce, která se mění bez mého
   // přičinění.
   var poloha = 'zvenku';
+
+  /** Kořen panelu Osloveni. Když ve značce není, kreslí se nad celým
+      kořenem, ať se nic neztratí. */
+  function korenOsloveni(el) {
+    return el.querySelector('[data-panel="osloveni"]') || el;
+  }
+
+  function ukazOsloveni(el, stav) {
+    var x = el.querySelector('[data-panel="osloveni"]');
+    if (x) x.hidden = !stav;
+  }
 
   /** Jezdec voliče. Poloha se do značek nepíše slovem, přehazuje se třídou
       a dvěma atributy stavu. Kdyby ji nesl zápis, přepnutí by slova
@@ -1280,6 +1292,651 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
+  // WEB, vlna 16 (docs/39-vlna16.md)
+  //
+  // SEO tracker jako ctvrtá poloha Radaru (zdroj chovani open-seo:
+  // keywords, rank tracking, audit, backlinks, brand lookup,
+  // prompt explorer a search performance). Pet bloku: rank tracker
+  // (slovo, pozice, cil a historie s jiskrou), audit checklist
+  // (7 polozek, zdravi 0 az 100), denik zpetnych odkazu, AI
+  // viditelnost a GSC import z CSV. Zadny scraping v appce, zadny
+  // klic v prohlizeci: vsechno je rucni evidence a import souboru.
+  // Kolekce seoData je jeden objekt v D.db, serverovou tabulku
+  // stavi migrace 0010. Starsi data ji nemaji, tak se cte obrannne.
+  // ============================================================
+
+  var SEO_SLOVA_STROP = 20;
+  var SEO_LINKY_STROP = 50;
+  var SEO_AI_STROP = 30;
+  var SEO_GSC_STROP = 200;
+  var SEO_HISTORIE_STROP = 30;
+
+  // Sedm kontrol auditu. Klice ceske nejsou, audit je nova vec a od
+  // zacatku mluvi anglicky. Poradi je poradi na obrazovce.
+  var SEO_AUDIT = [
+    { id: 'titulky', nazev: 'Titles' },
+    { id: 'meta', nazev: 'Meta descriptions' },
+    { id: 'og', nazev: 'Open Graph' },
+    { id: 'schema', nazev: 'Schema markup' },
+    { id: 'rychlost', nazev: 'Speed' },
+    { id: 'odkazy', nazev: 'Internal links' },
+    { id: 'mobil', nazev: 'Mobile' }
+  ];
+
+  var SEO_TYPY_LINKU = ['editorial', 'guest', 'directory', 'other'];
+  var SEO_STAVY_LINKU = ['live', 'pending', 'lost'];
+
+  function seoData() {
+    var s = D.db.seoData;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) {
+      return { slova: [], audit: {}, linky: [], ai: [], gsc: [],
+               gscDen: '', gscCas: [], gscCasDen: '' };
+    }
+    return {
+      slova: Array.isArray(s.slova) ? s.slova : [],
+      audit: (s.audit && typeof s.audit === 'object') ? s.audit : {},
+      linky: Array.isArray(s.linky) ? s.linky : [],
+      ai: Array.isArray(s.ai) ? s.ai : [],
+      gsc: Array.isArray(s.gsc) ? s.gsc : [],
+      gscDen: String(s.gscDen || ''),
+      gscCas: Array.isArray(s.gscCas) ? s.gscCas : [],
+      gscCasDen: String(s.gscCasDen || '')
+    };
+  }
+
+  function ulozSeo(co) {
+    D.zmen(function (d) {
+      var s = d.seoData;
+      if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+      if (!Array.isArray(s.slova)) s.slova = [];
+      if (!s.audit || typeof s.audit !== 'object') s.audit = {};
+      if (!Array.isArray(s.linky)) s.linky = [];
+      if (!Array.isArray(s.ai)) s.ai = [];
+      if (!Array.isArray(s.gsc)) s.gsc = [];
+      co(s);
+      d.seoData = s;
+    });
+  }
+
+  function seoNoveId(pismeno) {
+    return pismeno + Date.now().toString(36) +
+      Math.floor(Math.random() * 900 + 100);
+  }
+
+  /** Slovo do trackeru. Stejne slovo se nezdvoji, pripise se novy
+      bod historie a cil se prepise. Pozice je cislo 1 a dal. */
+  function seoPridejSlovo(slovo, pozice, cil) {
+    var w = String(slovo || '').trim().slice(0, 80).toLowerCase();
+    var pos = Math.round(Number(pozice));
+    var gol = Math.round(Number(cil));
+    if (!w || !isFinite(pos) || pos < 1) return null;
+    if (!isFinite(gol) || gol < 1) gol = 3;
+    var dnes = D.den(D.dnes());
+    ulozSeo(function (s) {
+      var radek = null;
+      s.slova.forEach(function (x) { if (x && x.slovo === w) radek = x; });
+      if (!radek) {
+        radek = { id: seoNoveId('w'), slovo: w, pozice: pos,
+                  cil: gol, historie: [] };
+        s.slova.push(radek);
+      }
+      radek.pozice = pos;
+      radek.cil = gol;
+      radek.den = dnes;
+      radek.historie = Array.isArray(radek.historie) ? radek.historie : [];
+      var posledni = radek.historie[radek.historie.length - 1];
+      if (!posledni || posledni.den !== dnes || posledni.pozice !== pos) {
+        radek.historie.push({ den: dnes, pozice: pos });
+      }
+      if (radek.historie.length > SEO_HISTORIE_STROP) {
+        radek.historie = radek.historie.slice(-SEO_HISTORIE_STROP);
+      }
+    });
+    return w;
+  }
+
+  function seoSmazSlovo(id) {
+    if (!id) return;
+    ulozSeo(function (s) {
+      s.slova = s.slova.filter(function (x) { return x && x.id !== id; });
+    });
+  }
+
+  /** Zdravi 0 az 100: podil splnenych kontrol ze sedmi. */
+  function seoZdravi(audit) {
+    var hotovo = 0;
+    SEO_AUDIT.forEach(function (k) { if (audit && audit[k.id]) hotovo++; });
+    return Math.round(hotovo / SEO_AUDIT.length * 100);
+  }
+
+  function seoPreklopAudit(id) {
+    if (!id) return;
+    ulozSeo(function (s) { s.audit[id] = !s.audit[id]; });
+  }
+
+  function seoPridejLink(url, anchor, typ, stav) {
+    var u = String(url || '').trim().slice(0, 200);
+    if (!/^https?:\/\//i.test(u)) return null;
+    if (SEO_TYPY_LINKU.indexOf(typ) < 0) typ = 'other';
+    if (SEO_STAVY_LINKU.indexOf(stav) < 0) stav = 'pending';
+    var z = { id: seoNoveId('l'), url: u,
+      anchor: String(anchor || '').trim().slice(0, 80),
+      typ: typ, stav: stav, den: D.den(D.dnes()) };
+    ulozSeo(function (s) { s.linky.unshift(z); });
+    return z.id;
+  }
+
+  function seoSmazLink(id) {
+    if (!id) return;
+    ulozSeo(function (s) {
+      s.linky = s.linky.filter(function (x) { return x && x.id !== id; });
+    });
+  }
+
+  /** AI viditelnost: dotaz, jestli model cituje nas, a jestli cituje
+      rivala. Oboji rucni evidence z prompt exploreru, appka se nikam
+      nepta. */
+  function seoPridejAi(dotaz, my, rival, rivalCitovan) {
+    var o = String(dotaz || '').trim().slice(0, 120);
+    if (!o) return null;
+    var z = { id: seoNoveId('a'), dotaz: o, my: !!my,
+      rival: String(rival || '').trim().slice(0, 80),
+      rivalCitovan: !!rivalCitovan, den: D.den(D.dnes()) };
+    ulozSeo(function (s) { s.ai.unshift(z); });
+    return z.id;
+  }
+
+  function seoSmazAi(id) {
+    if (!id) return;
+    ulozSeo(function (s) {
+      s.ai = s.ai.filter(function (x) { return x && x.id !== id; });
+    });
+  }
+
+  /** GSC uchovava dve oddelene tabulky: dotazy a dny. Soucet dotazu
+      neni soucet celeho webu (GSC cast dotazu anonymizuje), proto se
+      nikdy nespojuji do jedne rady. Datum importu neni datum mereni. */
+  function seoParseGsc(text) {
+    var raw = String(text || '').replace(/^\uFEFF/, '');
+    var prvni = raw.split(/\r?\n/)[0] || '';
+    var del = prvni.indexOf('\t') >= 0 ? '\t' : (prvni.indexOf(';') >= 0 ? ';' : ',');
+    var tabulka = [], radek = [], bunka = '', citace = false;
+    // Delic i konec radku uvnitr uvozovek je obsah, ne novy sloupec.
+    for (var n = 0; n <= raw.length; n++) {
+      var znak = raw[n];
+      if (znak === '"') {
+        if (citace && raw[n + 1] === '"') { bunka += '"'; n++; }
+        else citace = !citace;
+      } else if ((znak === del || znak === '\n' || znak === undefined) && !citace) {
+        radek.push(bunka.trim()); bunka = '';
+        if (znak !== del) {
+          if (radek.some(Boolean)) tabulka.push(radek);
+          radek = [];
+        }
+      } else if (znak !== '\r') bunka += znak || '';
+    }
+    if (citace) return { radky: [], preskoceno: 1, chyba: 'Unclosed CSV quote' };
+    if (!tabulka.length) return { radky: [], preskoceno: 0 };
+    function normal(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    var hlava = tabulka[0].map(normal);
+    function sloupec(jmena) { return hlava.findIndex(function (h) { return jmena.indexOf(h) >= 0; }); }
+    var den = sloupec(['date', 'datum', 'day', 'den']);
+    var dotaz = sloupec(['query', 'queries', 'dotaz', 'dotazy', 'top queries', 'nejcastejsi dotazy', 'nejpopularnejsi dotazy']);
+    var klik = sloupec(['clicks', 'click', 'prokliky', 'kliky', 'kliknuti']);
+    var imprese = sloupec(['impressions', 'imprese', 'zobrazeni']);
+    var pozice = sloupec(['position', 'pozice', 'avg. position', 'average position', 'prumerna pozice']);
+    var maHlavu = den >= 0 || dotaz >= 0 || klik >= 0 || imprese >= 0;
+    // Stare soubory bez hlavicky si zachovavaji puvodni poradi.
+    if (!maHlavu) { dotaz = 0; imprese = 1; klik = 2; pozice = 3; }
+    if ((den < 0 && dotaz < 0) || klik < 0 || imprese < 0) {
+      return { radky: [], preskoceno: tabulka.length - 1, chyba: 'Use the Dates or Queries export with clicks and impressions.' };
+    }
+    function cislo(b) {
+      var t = String(b == null ? '' : b).trim().replace(/[\s\u00a0]/g, '');
+      if (!t) return null;
+      if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+      else t = t.replace(',', '.');
+      var v = Number(t);
+      return isFinite(v) && v >= 0 ? v : null;
+    }
+    var ven = [], preskoceno = 0, orezano = 0, druh = den >= 0 ? 'dny' : 'dotazy';
+    var limit = druh === 'dny' ? 550 : SEO_GSC_STROP;
+    for (var i = maHlavu ? 1 : 0; i < tabulka.length; i++) {
+      var b = tabulka[i], c = cislo(b[klik]), imp = cislo(b[imprese]);
+      var key = String(b[den >= 0 ? den : dotaz] || '').trim();
+      var datum = den >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(key + 'T12:00:00Z') : null;
+      if (!key || c === null || imp === null || c > imp || (den >= 0 && (!datum || !isFinite(datum.getTime()) || datum.toISOString().slice(0, 10) !== key))) { preskoceno++; continue; }
+      if (ven.length >= limit) { orezano++; continue; }
+      var r = { prokliky: Math.round(c), zobrazeni: Math.round(imp), pozice: cislo(b[pozice]) };
+      if (den >= 0) r.den = key;
+      else r.dotaz = key.slice(0, 120);
+      ven.push(r);
+    }
+    if (den >= 0) {
+      // Opakovany den neni druhe mereni; posledni radek ho nahradi.
+      var dny = {};
+      ven.forEach(function (r) { dny[r.den] = r; });
+      ven = Object.keys(dny).sort().map(function (d) { return dny[d]; });
+    }
+    return { radky: ven, druh: druh, preskoceno: preskoceno, orezano: orezano };
+  }
+
+  function seoUlozGsc(vysledek) {
+    var dnes = D.den(D.dnes());
+    ulozSeo(function (s) {
+      if (vysledek.druh === 'dny') { s.gscCas = vysledek.radky; s.gscCasDen = dnes; }
+      else { s.gsc = vysledek.radky; s.gscDen = dnes; }
+    });
+  }
+
+  /** Jiskra historie pres kresba.jiskra, vlna 17 faze 2. Drive byla
+      rucni SVG polyline tady; ted jede sdilenou kresbou, ktera umi
+      min, max, posledni hodnotu a bublinu s datem, tedy radek rika
+      sve tri cisla i bez najeti. Pozice se invertuje, protoze u ranku
+      je nize lepsi: jiskra roste nahoru, takze lepsi pozice musi byt
+      vyssi, tedy z pozice se odvodi MAX + 1 minus pozice. */
+  function seoJiskryDo(host, slova) {
+    var K = window.Etalon.kresba;
+    if (!host || !K || typeof K.jiskra !== 'function') return;
+    [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j, i) {
+      var w = slova.find(function (x) { return String(x.id) === j.getAttribute('data-seo-id'); });
+      if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return;
+      var max = Math.max(1, Number(w.cil) || 3);
+      w.historie.forEach(function (h) {
+        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
+      });
+      // Invertovana rada: pozice 1 je nejvyssi bod jiskry. Strop je
+      // max + 1, aby pozice 1 nesla po same hrane tahu.
+      var hodnoty = w.historie.map(function (h) {
+        return (h && isFinite(h.pozice)) ? (max + 1 - h.pozice) : null;
+      });
+      var popisky = w.historie.map(function (h) {
+        return (h && h.den) ? D.datumKratce(h.den) : '';
+      });
+      K.jiskra(j, {
+        hodnoty: hodnoty,
+        popisky: popisky,
+        sirka: 120,
+        pas: 32,
+        cil: max + 1 - (Number(w.cil) || 3),
+        cilPopis: 'Goal rank ' + (Number(w.cil) || 3),
+        strop: max,
+        format: function (x) {
+          // Zpet na puvodni pozici: jiskra drzi invertovanou osu, ale
+          // bublina mlci o aritmetice a rika pozici.
+          return 'position ' + Math.round(max + 1 - x);
+        },
+        popis: 'Rank history, lower is better',
+        jednotka: ''
+      });
+    });
+  }
+
+  function seoRadekSlova(w) {
+    var cil = Number(w.cil) || 3;
+    var historie = Array.isArray(w.historie) ? w.historie.filter(function (h) { return h && Number(h.pozice) > 0; }) : [];
+    var zmena = historie.length > 1 ? Number(historie[historie.length - 2].pozice) - Number(w.pozice) : null;
+    var trend = zmena === null ? 'First measurement' : (zmena > 0 ? 'Up ' + zmena : zmena < 0 ? 'Down ' + Math.abs(zmena) : 'Unchanged');
+    return '<div class="seo-rank"><div class="seo-rank-hlava"><span class="txt">' + esc(w.slovo) + '</span>' +
+      '<span class="q-chip mala' + (w.pozice <= cil ? ' uspech' : '') + '">' +
+      (w.pozice <= cil ? 'Goal reached' : 'Goal ' + cil) + '</span></div>' +
+      '<div class="seo-rank-cisla"><strong class="title tab">' + esc(String(w.pozice)) + '</strong>' +
+      '<span class="pod">' + esc(trend) + '</span>' +
+      (historie.length > 1 ? '<span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
+      '<div class="seo-rank-pata"><span class="pod">' + esc(w.den ? D.datumKratce(w.den) : 'No measurement date') + '</span>' +
+      '<button class="q-btn tichy" type="button" data-akce="seoZmerSlovo" data-id="' + esc(w.id) + '">Update rank</button>' +
+      '<button class="q-btn tichy" type="button" data-akce="seoSmazSlovo" data-id="' + esc(w.id) + '" aria-label="Delete ' + esc(w.slovo) + '">Delete</button></div></div>';
+  }
+
+  function seoKlik(akce, tlacitko, el) {
+    var a = A();
+    function hotovo(veta) {
+      Z.cvak('cedule');
+      rekni(veta);
+      if (a) a.prekresli();
+    }
+    if (akce === 'seoSlovo') {
+      if (!a) return;
+      a.dialog('Track a word', 'Keyword in lower case', function (text) {
+        var w = String(text || '').trim().slice(0, 80);
+        if (!w) { rekni('A keyword needs a word'); return; }
+        a.dialog('Position and goal', 'Two numbers with a space', function (cisla) {
+          var m = String(cisla || '').split(/\s+/).map(Number);
+          var id = seoPridejSlovo(w, m[0], m[1]);
+          if (!id) { rekni('Position must be a number'); return; }
+          hotovo('Word tracked');
+        });
+      });
+      return;
+    }
+    if (akce === 'seoZmerSlovo') {
+      var word = seoData().slova.find(function (w) { return w.id === tlacitko.dataset.id; });
+      if (!a || !word) return;
+      a.dialog('Update ' + word.slovo, 'Position and goal, separated by a space', function (text) {
+        var m = String(text || '').trim().split(/\s+/).map(Number);
+        if (!seoPridejSlovo(word.slovo, m[0], m[1] || word.cil)) { rekni('Position must be a positive number'); return; }
+        hotovo('Rank updated');
+      });
+      return;
+    }
+    if (akce === 'seoSmazSlovo') {
+      seoSmazSlovo(tlacitko.dataset.id);
+      Z.cvak('guma');
+      if (a) a.prekresli();
+      return;
+    }
+    if (akce === 'seoAudit') {
+      seoPreklopAudit(tlacitko.dataset.id);
+      Z.cvak('kov');
+      if (a) a.prekresli();
+      return;
+    }
+    if (akce === 'seoLink') {
+      if (!a) return;
+      a.dialog('Backlink URL', 'Full address with https', function (text) {
+        var u = String(text || '').trim();
+        if (!/^https?:\/\//i.test(u)) { rekni('An address starts with https'); return; }
+        a.dialog('Anchor text', 'Words that carry the link', function (anchor) {
+          var id = seoPridejLink(u, anchor, 'editorial', 'pending');
+          if (!id) { rekni('The link would not save'); return; }
+          hotovo('Backlink logged');
+        });
+      });
+      return;
+    }
+    if (akce === 'seoSmazLink') {
+      seoSmazLink(tlacitko.dataset.id);
+      Z.cvak('guma');
+      if (a) a.prekresli();
+      return;
+    }
+    if (akce === 'seoAi') {
+      if (!a) return;
+      a.dialog('AI prompt', 'Question you asked the model', function (text) {
+        var o = String(text || '').trim().slice(0, 120);
+        if (!o) { rekni('A prompt needs words'); return; }
+        a.vyber('Did it cite us', [
+          { nadpis: 'Yes, cited', my: true },
+          { nadpis: 'No, missed', my: false }
+        ], function (v) {
+          if (!v) return;
+          seoPridejAi(o, v.my, '', false);
+          hotovo(v.my ? 'Cited, logged' : 'Missed, logged');
+        });
+      });
+      return;
+    }
+    if (akce === 'seoSmazAi') {
+      seoSmazAi(tlacitko.dataset.id);
+      Z.cvak('guma');
+      if (a) a.prekresli();
+      return;
+    }
+    // GSC import jde stejnou cestou jako Fakturoid v 50-system.js:
+    // vyber souboru, FileReader, parser, ulozit. Soubor se nejmenuje,
+    // cte se obsah.
+    if (akce === 'seoGsc') {
+      if (!window.FileReader) { rekni('The file would not open'); return; }
+      var pole = document.createElement('input');
+      pole.type = 'file';
+      pole.accept = '.csv,text/csv';
+      pole.onchange = function () {
+        var soubor = pole.files && pole.files[0];
+        if (!soubor) return;
+        if (soubor.size > 5 * 1024 * 1024) { rekni('Use a CSV smaller than 5 MB'); return; }
+        var ctecka = new FileReader();
+        ctecka.onerror = function () {
+          Z.cvak('chyba');
+          rekni('The file would not read');
+        };
+        ctecka.onload = function () {
+          try {
+            var vysledek = seoParseGsc(String(ctecka.result));
+            if (!vysledek.radky.length) {
+              rekni(vysledek.chyba || 'No valid rows in the file');
+              return;
+            }
+            seoUlozGsc(vysledek);
+            Z.cvak('cedule');
+            rekni(vysledek.radky.length + (vysledek.druh === 'dny' ? ' days imported' : ' queries imported') +
+              (vysledek.preskoceno ? ', ' + vysledek.preskoceno + ' invalid rows skipped' : '') +
+              (vysledek.orezano ? ', ' + vysledek.orezano + ' rows beyond the import limit' : ''));
+            if (a) a.prekresli();
+          } catch (e) {
+            Z.cvak('chyba');
+            rekni('The file would not parse');
+          }
+        };
+        ctecka.readAsText(soubor);
+      };
+      pole.click();
+      return;
+    }
+  }
+
+  function seoCislo(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  function seoProcenta(n) { return Number(n).toFixed(1) + '%'; }
+
+  function seoDashboard(el, s) {
+    var dny = s.gscCas.filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(r.den); }).slice().sort(function (a, b) { return a.den.localeCompare(b.den); });
+    var zdroj = dny.length ? dny : s.gsc;
+    var kliky = zdroj.reduce(function (n, r) { return n + (Number(r.prokliky) || 0); }, 0);
+    var imprese = zdroj.reduce(function (n, r) { return n + (Number(r.zobrazeni) || 0); }, 0);
+    var pokryti = dny.length ? D.datumKratce(dny[0].den) + ' to ' + D.datumKratce(dny[dny.length - 1].den) : 'Imported queries only';
+    pis(el, 'webKliky', zdroj.length ? seoCislo(kliky) : 'No data');
+    pis(el, 'webImprese', zdroj.length ? seoCislo(imprese) : 'No data');
+    pis(el, 'webCtr', imprese > 0 ? seoProcenta(kliky / imprese * 100) : 'n/a');
+    pis(el, 'webObdobi', zdroj.length ? pokryti : 'Import a Search Console CSV to start.');
+    pis(el, 'webGscZdroj', dny.length ? dny.length + ' measured days. Latest import ' + D.datumKratce(s.gscCasDen || dny[dny.length - 1].den) + '.' :
+      s.gsc.length ? 'Query totals can exclude anonymised searches. Import Dates for site totals and trends.' : 'Dates draws trends. Queries fills the table. Importing one keeps the other.');
+    var K = window.Etalon.kresba;
+    if (!K || !K.cara) return;
+    // Poslednich 30 kalendarnich dni ma na obou displejich stejny krok.
+    // Chybejici den je dira, nikdy nula ani spojnice pres chybejici data.
+    var rada = [], mapa = {};
+    dny.forEach(function (r) { mapa[r.den] = r; });
+    if (dny.length) {
+      var posledni = new Date(dny[dny.length - 1].den + 'T12:00:00Z');
+      for (var i = 29; i >= 0; i--) {
+        var datum = new Date(posledni); datum.setUTCDate(datum.getUTCDate() - i);
+        var den = datum.toISOString().slice(0, 10);
+        if (den >= dny[0].den) rada.push(mapa[den] || { den: den, prokliky: null, zobrazeni: null });
+      }
+    }
+    var popisky = rada.map(function (r) { return D.datumKratce(r.den); });
+    var sig = JSON.stringify(rada);
+    [
+      { slot: 'webKlikyGraf', pole: 'prokliky', jmeno: 'Clicks', format: seoCislo },
+      { slot: 'webImpreseGraf', pole: 'zobrazeni', jmeno: 'Impressions', format: seoCislo },
+      { slot: 'webCtrGraf', pole: 'ctr', jmeno: 'CTR', format: seoProcenta }
+    ].forEach(function (m) {
+      var host = q(el, m.slot);
+      if (!host || host.dataset.sig === sig) return;
+      host.dataset.sig = sig;
+      K.cara(host, {
+        rady: [{ jmeno: m.jmeno, hodnoty: rada.map(function (r) { return m.pole === 'ctr' ? (r.zobrazeni > 0 ? r.prokliky / r.zobrazeni * 100 : null) : r[m.pole]; }), plocha: true }],
+        popisky: popisky, format: m.format, legenda: false,
+        popis: m.jmeno + ', up to 30 days ending with the last imported date',
+        prazdno: dny.length ? 'No measured values in this period.' : 'Import the Dates CSV to draw this trend.'
+      });
+    });
+  }
+
+  /** Cela poloha Web. Kazdy blok ma tri stavy: prazdno (zacatek),
+      rozdelano (audit castecne, rank bez cile se nepise, cil je
+      povinny) a preplneni (nad strop se zbytek secte do archivu). */
+  function kresliWeb(el) {
+    var s = seoData();
+    var zdravi = seoZdravi(s.audit);
+
+    pis(el, 'webZdravi', String(zdravi));
+    pis(el, 'webZdraviChip', 'Health ' + zdravi);
+    var chip = q(el, 'webZdraviChip');
+    if (chip) {
+      chip.classList.remove('uspech', 'varovani', 'pozor');
+      chip.classList.add(zdravi >= 80 ? 'uspech' : (zdravi >= 40 ? 'varovani' : 'pozor'));
+    }
+
+    // Merak zdravi, vlna 17 faze 2. Cislo vedle rika presne, oblouk
+    // rika okamzite; merak z kresba.js. Kresli se jen kdyz kresba
+    // existuje, cislo zustava vzdy: deska se o kresbu nesmi oprit.
+    var merakHost = q(el, 'webZdraviMerak');
+    var K = window.Etalon.kresba;
+    if (merakHost && K && typeof K.merak === 'function') {
+      var sig = String(zdravi);
+      if (merakHost.dataset.sig !== sig) {
+        merakHost.dataset.sig = sig;
+        K.merak(merakHost, {
+          hodnota: zdravi,
+          max: 100,
+          jmeno: 'Site health',
+          format: function (x) { return String(Math.round(x)); },
+          popis: 'Site health out of 100',
+          stredPopis: 'of 100'
+        });
+      }
+    }
+
+    var slova = q(el, 'webSlova');
+    if (slova) {
+      var kodSlov = s.slova.length
+        ? s.slova.slice(0, SEO_SLOVA_STROP).map(seoRadekSlova).join('')
+        : '<div class="row"><span class="k muted">No words tracked yet</span>' +
+          '<span class="v"></span></div>';
+      if (s.slova.length > SEO_SLOVA_STROP) {
+        kodSlov += '<div class="row"><span class="k muted">' +
+          (s.slova.length - SEO_SLOVA_STROP) + ' more in archive</span>' +
+          '<span class="v"></span></div>';
+      }
+      if (slova.dataset.slozeno !== kodSlov) {
+        slova.innerHTML = kodSlov;
+        slova.dataset.slozeno = kodSlov;
+        // Jiskry se kresli az po slozeni: kresba.jiskra potrebuje
+        // hostitele v DOM, aby z nej precetla tokeny, a seznam muze
+        // pri kazdem prekresleni vymenit cely radek.
+        seoJiskryDo(slova, s.slova.slice(0, SEO_SLOVA_STROP));
+      }
+    }
+
+    var audit = q(el, 'webAudit');
+    if (audit) {
+      var hotovych = 0;
+      var kodAuditu = SEO_AUDIT.map(function (k) {
+        var on = !!(s.audit && s.audit[k.id]);
+        if (on) hotovych++;
+        return '<button class="q-chip mala' + (on ? ' uspech' : '') +
+          '" aria-pressed="' + on + '" type="button" data-akce="seoAudit" data-id="' + k.id + '">' +
+          esc(k.nazev) + '</button>';
+      }).join(' ');
+      kodAuditu += '<div class="pod mt1">' +
+        (hotovych === SEO_AUDIT.length ? 'All checks pass.'
+          : hotovych + ' of ' + SEO_AUDIT.length + ' checks pass.') + '</div>';
+      if (audit.dataset.slozeno !== kodAuditu) {
+        audit.innerHTML = kodAuditu;
+        audit.dataset.slozeno = kodAuditu;
+      }
+    }
+
+    var linky = q(el, 'webLinky');
+    if (linky) {
+      var kodLinku = s.linky.length
+        ? s.linky.slice(0, SEO_LINKY_STROP).map(function (l) {
+          var kam = String(l.url || '').replace(/^https?:\/\//i, '').slice(0, 40);
+          return '<div class="row"><span class="k">' + esc(kam) +
+            ' <span class="muted">' + esc(l.anchor || l.typ) + '</span></span>' +
+            '<span class="v"><span class="q-chip mala' +
+            (l.stav === 'live' ? ' uspech' : (l.stav === 'lost' ? ' pozor' : '')) +
+            '">' + esc(l.stav) + '</span>' +
+            ' <button class="q-btn tichy" type="button" data-akce="seoSmazLink"' +
+            ' data-id="' + esc(l.id) + '">Delete</button></span></div>';
+        }).join('')
+        : '<div class="row"><span class="k muted">No backlinks logged yet</span>' +
+          '<span class="v"></span></div>';
+      if (s.linky.length > SEO_LINKY_STROP) {
+        kodLinku += '<div class="row"><span class="k muted">' +
+          (s.linky.length - SEO_LINKY_STROP) + ' more in archive</span>' +
+          '<span class="v"></span></div>';
+      }
+      if (linky.dataset.slozeno !== kodLinku) {
+        linky.innerHTML = kodLinku;
+        linky.dataset.slozeno = kodLinku;
+      }
+    }
+
+    var ai = q(el, 'webAi');
+    if (ai) {
+      var kodAi = s.ai.length
+        ? s.ai.slice(0, SEO_AI_STROP).map(function (r) {
+          return '<div class="row"><span class="k">' +
+            esc(String(r.dotaz).slice(0, 40)) + '</span>' +
+            '<span class="v"><span class="q-chip mala' + (r.my ? ' uspech' : ' pozor') +
+            '">' + (r.my ? 'Cited' : 'Missed') + '</span>' +
+            ' <button class="q-btn tichy" type="button" data-akce="seoSmazAi"' +
+            ' data-id="' + esc(r.id) + '">Delete</button></span></div>';
+        }).join('')
+        : '<div class="row"><span class="k muted">No prompts tested yet</span>' +
+          '<span class="v"></span></div>';
+      if (s.ai.length > SEO_AI_STROP) {
+        kodAi += '<div class="row"><span class="k muted">' +
+          (s.ai.length - SEO_AI_STROP) + ' more in archive</span>' +
+          '<span class="v"></span></div>';
+      }
+      if (ai.dataset.slozeno !== kodAi) {
+        ai.innerHTML = kodAi;
+        ai.dataset.slozeno = kodAi;
+      }
+    }
+
+    var gsc = q(el, 'webGsc');
+    if (gsc) {
+      var top = s.gsc.slice().sort(function (a, b) { return b.prokliky - a.prokliky || b.zobrazeni - a.zobrazeni; });
+      var kodGsc = top.length
+        ? '<div class="seo-dotazy" role="table" aria-label="Top queries by clicks"><div class="seo-dotaz seo-dotaz-hlava" role="row"><span role="columnheader">Query</span><span role="columnheader">Clicks</span><span role="columnheader">Impressions</span><span role="columnheader">CTR</span></div>' +
+          top.slice(0, 10).map(function (r) {
+            return '<div class="seo-dotaz" role="row"><span role="cell">' + esc(r.dotaz) + '</span>' +
+              '<span class="tab" role="cell">' + seoCislo(r.prokliky) + '</span><span class="tab" role="cell">' + seoCislo(r.zobrazeni) + '</span>' +
+              '<span class="tab" role="cell">' + (r.zobrazeni > 0 ? seoProcenta(r.prokliky / r.zobrazeni * 100) : 'n/a') + '</span></div>';
+          }).join('') + '</div><div class="pod mt1">Top ' + Math.min(10, top.length) + ' of ' + top.length + ' imported queries' +
+          (s.gscDen ? '. Imported ' + esc(D.datumKratce(s.gscDen)) : '') + '.</div>'
+        : '<div class="pod mt1">Import the Queries CSV to see the searches bringing people to your site.</div>';
+      if (gsc.dataset.slozeno !== kodGsc) { gsc.innerHTML = kodGsc; gsc.dataset.slozeno = kodGsc; }
+    }
+    seoDashboard(el, s);
+
+    var bok = q(el, 'webBok');
+    if (bok) {
+      var kodBoku =
+        '<div class="row"><span class="k">Site health</span>' +
+        '<span class="v tab">' + zdravi + '</span></div>' +
+        '<div class="row"><span class="k">Words tracked</span>' +
+        '<span class="v tab">' + s.slova.length + '</span></div>' +
+        '<div class="row"><span class="k">Backlinks</span>' +
+        '<span class="v tab">' + s.linky.length + '</span></div>' +
+        '<div class="row"><span class="k">Prompts tested</span>' +
+        '<span class="v tab">' + s.ai.length + '</span></div>';
+      if (bok.dataset.slozeno !== kodBoku) {
+        bok.innerHTML = kodBoku;
+        bok.dataset.slozeno = kodBoku;
+      }
+    }
+  }
+
+  function ukazWeb(el, stav) {
+    var x = el.querySelector('[data-panel="web"]');
+    if (x) x.hidden = !stav;
+  }
+
+  window.Etalon.seo = {
+    data: seoData,
+    pridejSlovo: seoPridejSlovo,
+    smazSlovo: seoSmazSlovo,
+    zdravi: function () { return seoZdravi(seoData().audit); },
+    preklopAudit: seoPreklopAudit,
+    pridejLink: seoPridejLink,
+    pridejAi: seoPridejAi,
+    parseGsc: seoParseGsc
+  };
+
   // Termínovník kreslí vlastní modul, tenhle mu jen půjčí plochu. Bere se
   // až za běhu: moduly se skládají v pořadí souborů a 70-terminy.js sice
   // leží dřív, ale spoléhat na pořadí sestavení kvůli jednomu volání by
@@ -1353,7 +2010,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Karta má naměřeno 338 na 115,8 bodu a je jich tolik co nálezů,
         // takže se ťuknutím nedá minout ani jeden.
         if (t) detail(t.getAttribute('data-id'));
+        var sw = e.target.closest('[data-akce^="seo"]');
+        if (sw) seoKlik(sw.dataset.akce, sw, el);
       });
+
+      var kor = korenOsloveni(el);
+      if (kor && O.outreach && O.outreach.sestav && !kor.dataset.osloveniSestaveno) {
+        kor.dataset.osloveniSestaveno = '1';
+        O.outreach.sestav(kor);
+      }
 
       // Ťuknutí do bodu rozptylu vede do téhož detailu jako karta:
       // kresba vystřelí 'q-bod' s detail {id} (kresby.js rozptyl) a id
@@ -1368,6 +2033,58 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       kresliVolic(el);
       var zvenku = poloha === 'zvenku';
+      var oslov = poloha === 'osloveni';
+      var web = poloha === 'web';
+      // Neznama poloha ze stare pameti padne na zvenku, protoze to je
+      // jedina vec v appce, ktera se meni bez meho pricinni.
+      if (!zvenku && !oslov && !web && poloha !== 'terminy') {
+        poloha = 'zvenku';
+        zvenku = true;
+      }
+      ukazOsloveni(el, oslov);
+      ukazWeb(el, web);
+      ['bokPoptavka', 'bokSeo', 'filtryBlok', 'bokRozptyl'].forEach(function (k) { ukaz(el, k, zvenku); });
+      if (web) {
+        // Ctvrta poloha volice: radarove bloky se schovaji a panel
+        // kresli funkce kresliWeb vys. Jmeno polohy drzi hlava.
+        ukaz(el, 'hlavaZvenku', false);
+        ukaz(el, 'zvenkuInfo', false);
+        ukaz(el, 'hlavaTerminy', false);
+        ukaz(el, 'nalezy', false);
+        ukaz(el, 'prazdno', false);
+        ukaz(el, 'schovane', false);
+        ukaz(el, 'stare', false);
+        ukaz(el, 'seznam', false);
+        ukaz(el, 'bokZvenku', false);
+        ukaz(el, 'bokZvenku2', false);
+        ukaz(el, 'bokTerminy', false);
+        ukaz(el, 'bokTerminy2', false);
+        pis(el, 'nazev', 'Web');
+        pis(el, 'pocetNalezu', '');
+        kresliWeb(el);
+        return;
+      }
+      if (oslov) {
+        // Treti poloha volice: radarove bloky se schovaji a panel
+        // kresli modul osloveni. Jmeno polohy drzi hlava obrazovky.
+        ukaz(el, 'hlavaZvenku', false);
+        ukaz(el, 'zvenkuInfo', false);
+        ukaz(el, 'hlavaTerminy', false);
+        ukaz(el, 'nalezy', false);
+        ukaz(el, 'prazdno', false);
+        ukaz(el, 'schovane', false);
+        ukaz(el, 'stare', false);
+        ukaz(el, 'seznam', false);
+        ukaz(el, 'bokZvenku', false);
+        ukaz(el, 'bokZvenku2', false);
+        ukaz(el, 'bokTerminy', false);
+        ukaz(el, 'bokTerminy2', false);
+        pis(el, 'nazev', 'Outreach');
+        pis(el, 'pocetNalezu', '');
+        if (O.outreach && O.outreach.kresli) O.outreach.kresli(korenOsloveni(el));
+        return;
+      }
+
       ukaz(el, 'hlavaZvenku', zvenku);
       ukaz(el, 'hlavaTerminy', !zvenku);
       // Hlavní číslo nálezů vedle kotouče patří jen Zvenku; v Termínech

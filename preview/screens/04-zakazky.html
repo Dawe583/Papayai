@@ -64,13 +64,10 @@
          má z ní 44 bodů výšky rovnou v min-height.
      Víc jich tu není schválně. Vzorník je jinde, tohle je ponk.
 
-     KOSTRA ČEKÁ NA SVŮJ MODUL. Blok [data-p="nacitani"] je hotový tvar
-     čekání na data (.q-kostra plus .q-pruh neurcity) a leží tu s hidden,
-     tedy neukazuje se ani v appce, ani v galerii. Přepnout ho musí modul,
-     který seznam plní, tedy O.zakazky.kresli v preview/moduly/10-cas.js:
-     odkrýt před čtením, zakrýt po něm. Do té doby je to připravená
-     zásuvka, ne kresba. Kdyby tu ležel odkrytý, lhal by: appka čte
-     z místního úložiště a nečeká ani milisekundu.
+     Vlna 17 odstranila nepřipojenou kostru načítání. Přepínač záložky
+     ji kvůli data-tab odkrýval vedle hotového seznamu a animovaný pruh
+     přetékal až o 660 px. Načítání dat oznamuje společná synchronizace;
+     seznam kreslí aktuální data, ne současně falešné čekání.
 
      ZÁSUVKA JE GESTO PRO PRST na obou šířkách. Úchyt s rukojetí,
      vysunutí, a nad prahem dvou drah přesně totéž. Otvírá ji
@@ -167,13 +164,6 @@
      nepřepíná, je šum. Drážka bez segmentů by po sobě nechala prázdné
      lůžko vysoké 34 bodů. */
   .s-zakazky .volic:empty { display: none; }
-
-  /* Kostra čekání. Řádek má touž anatomii jako skutečný řádek zakázky,
-     tedy kolečko 32 bodů a dva pruhy textu vedle sebe, jinak by po
-     příchodu dat obsah poskočil. Rozestup 12 je odsazení .item shora
-     i zdola, takže tři kostry zaberou přesně tolik místa jako tři řádky. */
-  .s-zakazky .kostra-radek { display: flex; align-items: center; gap: var(--s2); padding: 12px 0; }
-  .s-zakazky .kostra-radek > div { flex: 1; min-width: 0; }
 
   /* ZÁSUVKA DOPLACENÝCH, TVAR PRO PRST. Táhne se za úchyt. Čelo zásuvky
      je jen rytá linka, protože zavřená zásuvka z ponku nevystupuje.

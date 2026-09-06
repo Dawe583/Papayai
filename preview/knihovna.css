@@ -4696,6 +4696,15 @@ body.plochy .q-svih-obsah {
    Popisek nahore, pole roste do 5 radku, pak roluje. Pocitadlo vpravo
    dole je vzdy videt. */
 .q-pole-auto { display: flex; flex-direction: column; gap: 4px; }
+/* Samostatný popisek textarea patří do toku. Absolutní popisek .q-pole
+   bez jeho obalu jinak skončí na souřadnici 14, 16.5 celé stránky. */
+.q-pole-auto > .q-pole-popisek {
+  position: static;
+  padding: 0;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  pointer-events: auto;
+}
 .q-pole-auto .q-pole-vstup { resize: none; overflow-y: auto; line-height: var(--t5-lh); }
 .q-pole-pocitadlo { align-self: flex-end; font-size: var(--t6); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
@@ -4801,7 +4810,8 @@ body.plochy :is(.q-banner, .q-callout, .q-kanban, .q-kpi, .q-rychla-akce button,
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
-body.plochy :is(.q-cislo, .q-stitky, .q-rozsah-draha::before,
+body.plochy .q-rozsah-draha::before,
+body.plochy :is(.q-cislo, .q-stitky,
   .q-kolotoc-snimek, .q-chat-bublina, .q-kostra.graf) {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;

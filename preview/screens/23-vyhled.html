@@ -105,6 +105,15 @@
      vážené šrafovaným obrysem, odtok vodorovnou linkou. Značka je kresba
      grafu, tedy věc, na kterou systém token nemá. */
   .s-vyhled .stats .stat .lbl { display: flex; align-items: center; gap: 5px; }
+  /* Rozpad odtoku má pět až šest částek. Pět sloupců na 375 px
+     nechalo číslu jen 51 px, přestože 40,000 potřebuje 68,4 px.
+     Skupina proto skládá celé statistiky do dalších řad; písmo ani
+     obsah se nemění. Modul 144 px unese číslo i popisek s odsazením. */
+  .s-vyhled .stats:has([data-p="rwProvoz"]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+    gap: var(--s2);
+  }
   .s-vyhled .stats .stat .lbl i {
     width: 6px; height: 8px; flex: none; border-radius: 1px; background: var(--ink-2);
   }

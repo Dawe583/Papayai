@@ -1,5 +1,15 @@
 # Backlog: co zbývá udělat
 
+## Aktuální UI, 6. září 2026
+
+Přestavba grafů, CRM/SEO a výchozího skeuomorfního vzhledu je popsaná
+v `docs/40-vlna17.md`, včetně aktuálního ověření. Pro stav této práce
+platí tento novější dokument před historickými čísly níže. Aktuální
+sestavení má 20 obrazovek, 4 vysunuté plochy a 13 modulů v nabídce.
+Provozní data jsou výhradně v Supabase; místně se uchovává také volba
+materiálu `plochy` spolu se skinem a příznakem úvodu.
+
+
 ## Kde přestavba stojí. Základ ze 16. srpna, přeměřeno 26. srpna
 
 **ČTI TOHLE PRVNÍ.** Tenhle dokument byl do 26. srpna datovaný 16.
@@ -832,7 +842,9 @@ na `main`"; od vlny 18 to neplatí.
 | `node preview/check.js` | nula problémových obrazovek, nula textu pod kontrastní laťkou |
 | `node preview/projdi.js` | nula k opravě, nula chyb v konzoli, prázdná appka bez potíží |
 | `node preview/stul.js` | nula vodorovných přetečení a nula rozdílů povrchu telefon proti stolu |
-| `node preview/shoda.js` | shoda kresby na 402 a na 1440; tvrdou laťku zapne `--prisne` |
+| `node preview/shoda.js --prisne` a `node preview/shoda.js --prisne --skeu` | přísná shoda kresby na 402 a 1440 pro sklo i výchozí skeuomorfismus |
+| `node preview/skeu-test.js` | všechny pohledy na 375/402/1440/1920 v Den/Noc, dlouhý obsah, přetečení a chyby konzole |
+| `node preview/grafy-test.js`, `soucastky-test.js`, `vzhled-test.js`, `shoda-test.js` ve složce preview | regrese kresby, klávesnice, součástek, uložené preference a přesnosti měření |
 | `node lovec/nasucho.js` | Lovec nasucho |
 | `node tym/nasucho.js` | Tým nasucho |
 | `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |

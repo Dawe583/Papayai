@@ -955,6 +955,10 @@ def skript_skinu() -> str:
     Tokeny Noci se do žádného @media v etalon.css nekopírují, to by byla
     druhá pravda o barvách; tady se jen dřív nasadí táž třída.
 
+    Čte pouze přístrojový klíč s volbou skinu a materiálu. Provozní
+    data se od vlny 13 na disk neukládají. Chybějící volba znamená
+    skeuomorfismus, explicitní false ponechá Liquid Glass.
+
     Klíč úložiště se vytahuje ze zdroje data.js regexem, stejně jako to
     dělá projdi.js, aby řetězec nežil dvakrát. Když ho regex nenajde,
     sestavení spadne nahlas: tichý špatný klíč by znamenal záblesk pro
@@ -973,13 +977,14 @@ def skript_skinu() -> str:
     return """<script>
 (function () {
   try {
-    var s = null;
-    try { s = JSON.parse(localStorage.getItem('%s')).nastaveni.skin; } catch (e) { s = null; }
+    var n = {};
+    try { n = JSON.parse(localStorage.getItem('%s-zarizeni')) || {}; } catch (e) {}
+    var s = n.skin;
     if (s !== 'skin-den' && s !== 'skin-noc') {
       s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'skin-noc' : 'skin-den';
     }
-    document.body.className = 'app ' + s;
+    document.body.className = 'app ' + s + (n.plochy === false ? '' : ' plochy');
   } catch (e) {}
 })();
 </script>""" % klic.group(1)
@@ -1388,7 +1393,7 @@ def sestav_appku(css: str) -> str:
 %s
 </style>
 </head>
-<body class="app skin-den">
+<body class="app skin-den plochy">
 %s
 %s
 %s
@@ -1662,7 +1667,7 @@ def sestav_galerii(css: str) -> str:
 %s
 </style>
 </head>
-<body class="skin-den">
+<body class="skin-den plochy">
 %s
 <div class="wrap">
   <header class="head">
@@ -1676,6 +1681,7 @@ def sestav_galerii(css: str) -> str:
       <button class="lever" id="skin" aria-label="Toggle skin"></button>
       <span>Night</span>
     </div>
+    <button class="q-btn obrys" id="material" type="button" aria-pressed="true">Skeuomorphism</button>
   </header>
 
 %s
@@ -1702,6 +1708,12 @@ def sestav_galerii(css: str) -> str:
     lever.classList.toggle('on');
     document.body.classList.toggle('skin-noc');
     document.body.classList.toggle('skin-den');
+  });
+  var material = document.getElementById('material');
+  material.addEventListener('click', function () {
+    var skeu = document.body.classList.toggle('plochy');
+    material.setAttribute('aria-pressed', String(skeu));
+    material.textContent = skeu ? 'Skeuomorphism' : 'Liquid Glass';
   });
 </script>
 </body>

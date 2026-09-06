@@ -99,17 +99,10 @@
   .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
   .s-radar .hero-info { flex: 1; min-width: 0; }
 
-  /* Přístroj měří 124 bodů na telefonu a 208 na desce, aby vedle něj
-     zbyl prostor pro číslo. Souřadnice v modulu jsou v jednotkách
-     viewBox 132, takže na velikosti kresby nevisí: mění se jen to,
-     kolik bodů zabere celek. Do 20. srpna tu stálo 96, což byl kompromis
-     kvůli starému rozvržení; přestavba G3 dělá z kotouče hrdinu, takže
-     dostane místo zpátky. */
+  /* Stejný ciferník na telefonu i stole. Mění se dráha kolem něj,
+     ne velikost značek ani dosah prstu: kontrola shody dřív naměřila
+     124 proti 208 bodům. */
   .s-radar .instrument { position: relative; width: 124px; height: 124px; }
-  @container deska (min-width: 858px) {
-    body.app .view > .screen > .stage .s-radar .instrument,
-    .s-radar .instrument { width: 208px; height: 208px; }
-  }
   .s-radar .instrument svg { position: relative; width: 100%; height: 100%; }
 
   /* Světelná výseč. Kuželový přechod v tuši s krytím, kruhem oříznutý,
@@ -154,7 +147,7 @@
       Nový nález naskočí a dokmitá pružinou (viz naskoc() v modulu),
       pulz na krytí naskakuje jen jemně, takže se dvě mechaniky nestřetají:
       pulzí průhlednost, naskok transform. */
-  .s-radar .tecka {
+  .s-radar .instrument .tecka {
     fill: var(--ink);
     transform-box: fill-box;
     transform-origin: center;
@@ -168,7 +161,7 @@
   /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
      takže nemá být to nejhlasitější na ciferníku; pulz mu proto sjede
      níž, ale nikdy nezhasne. */
-  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
+  .s-radar .instrument .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
   @keyframes tep-prijate {
     0%, 100% { opacity: 0.9; }
     50% { opacity: 0.45; }
@@ -203,22 +196,12 @@
     box-shadow: inset 0 0 0 1.5px var(--ink-2);
     animation: none;
   }
-  /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález.
-
-     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
-     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
-     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
-     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
-     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
-     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
-     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
-     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
-     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
-     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
-     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
-     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
-     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+  /* METADATA A HVĚZDY MAJÍ KAŽDÉ VLASTNÍ ŘÁDEK. Proměnlivé zalomení
+     flexu měnilo ve skeu režimu výšku třetí karty z 115,8 px na 402
+     na 141,8 px na 1440, tedy o výšku hvězd 18 px a mezeru 8 px.
+     Stálé dvě řady zachovají anatomii karty na všech šířkách. Zdroj
+     dostane celou šířku a dlouhý text se zalomí, žádná část názvu
+     ani lhůty se neodstraňuje výpustkou.
 
      SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
      pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
@@ -237,33 +220,25 @@
      neví, tak začíná u hrany karty.
      Odsazení 18 vrací kartu na jednu svislici, tedy visící odrážku,
      jakou má seznam. Na 1440 tím padá osa 821,5 úplně (jiný inkoust na
-     ní nestojí) a z 17 os je 16. Šířku to řádce bere: na 1920 měla 251
-     bodů a bude mít 233, jenže tam se stejně už zalamuje (viz odstavec
-     výš, potřeba je 270,7), na 1440 zbývá 289 a na 402 304, tedy pořád
-     dost. */
+     ní nestojí) a z 17 os je 16. Zbývající šířku teď metadata využijí
+     celou a delší zdroj smí pokračovat na další textový řádek. */
   .s-radar .nalez .radek2 {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: var(--s1);
     margin-top: var(--s1);
     padding-left: 18px;
   }
-  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
-     space-between: po zalomení zůstane na druhé řádce jediný prvek
-     a space-between by ho posadil doleva, kdežto auto ho nechá pod
-     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
-     dělá obojí totéž. */
-  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
-  /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
-     výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
-     byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
-     dívá. */
+  /* Naléhavost zůstává pod částkou u pravého okraje, zdroj nad ní
+     využije celý řádek i při dlouhém názvu rejstříku. */
+  .s-radar .nalez .radek2 .q-hvezdy { justify-self: end; }
   .s-radar .nalez .radek2 .sub {
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: clip;
   }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj.
@@ -558,6 +533,200 @@
       grid-row: span 3;
     }
   }
+  /* Panely poloh. Outreach je treti poloha volice a jeho bloky lezi
+     v panelu, ktery se v rozvrzeni neprojevi. Skryty panel zmizi cely. */
+  .s-radar [data-panel] { display: contents; }
+  .s-radar [data-panel][hidden] { display: none; }
+
+  /* KAPELA Z PANELU OSLOVENI, presunuta z 27-outreach.html. Jen pravidla
+     povrchu, rozvrzeni drah drzi preview/app.css. Hlavicka panelu nese
+     jen stitek teploty, jmeno polohy drzi hlava obrazovky. */
+
+  /* Obsazeny stav je sloupec. Spodni mezera drzi vzduch nad listou. */
+  .s-radar .cil {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  /* Jmeno protejsku. Dva radky jsou strop: delsi nazev firmy sezere pas
+     s textem, kvuli kteremu se sem chodi. Treti radek se proto ustrihne,
+     cele jmeno zustava v titulku. */
+  .s-radar .kdo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Schody osloveni. Spojka mezi stupni se smi smrsti az na svych 12
+     bodu, jmeno stupne ma od knihovny vypustku, takze se rada na 290
+     bodu vejde i s nejdelsim jmenem. */
+  .s-radar .q-kroky { width: 100%; }
+
+  /* Prepinac kanalu a varianty. Popisek s teckou, ne rada tlacitek.
+     Aktivni volba ma plnou tus a pod sebou tecku, stejne jako zapnuty
+     slot v liste: jedno znameni pro jednu vec v cele appce. */
+  .s-radar .prep {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .s-radar .prep span {
+    position: relative;
+    padding: 7px 2px 10px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    font-weight: 500;
+    letter-spacing: var(--t6-ls);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-3);
+  }
+  .s-radar .prep span.on { color: var(--ink); }
+  .s-radar .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Pas s textem. Roluje se sam v sobe, aby se kvuli delce navrhu
+     nehybal zbytek obrazovky. Strop je v bodech, ne v pruznosti.
+     Lista prohlizece je pryc, protoze do panelu nepatri, a ze text
+     pokracuje, se pozna useknutym radkem u spodni linky. */
+  .s-radar .navrh {
+    max-height: 340px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .s-radar .navrh::-webkit-scrollbar { display: none; }
+
+  /* Predmet. Popisek nad textem, ne pole, a oddeluje ho vlasova linka,
+     protoze do zpravy nepatri. */
+  .s-radar .navrh .predmet {
+    font-size: var(--t6);
+    line-height: 1.4;
+    color: var(--ink-3);
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: var(--w-s) solid var(--rule-d);
+    overflow-wrap: anywhere;
+  }
+
+  /* Samotny navrh. Odradkovani ze sablony se musi zachovat, jinak se
+     z osnovy hovoru stane jeden odstavec. Pismo je o kousek mensi nez
+     bezny text appky: je to koncept ke zkopirovani, ne obsah k dlouhemu
+     cteni, a kazdy usetreny radek je jeden radek navic videt. */
+  .s-radar .navrh .telo {
+    font-size: var(--t5);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Oznameni o zkopirovani. Lezi NAD spodni skupinou, ne v ni: kdyby
+     stalo v toku, vysunulo by pri kazdem zkopirovani tlacitko o 48 bodu
+     niz a palec by ho hledal. Proto je spodni skupina souradnicovy ram
+     a oznameni v nem visi osm bodu nad linkou. */
+  .s-radar .konec { position: relative; }
+  .s-radar .konec .q-toast {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 5;
+  }
+
+  /* Prazdno si vezme volne misto a svuj text v nem vystredi, takze stoji
+     uprostred desky, ne zarazene pod hlavickou. Rozcesti roste stejne,
+     jen svuj obsah nestredi: je to seznam a ten se cte odshora. */
+  .s-radar [data-panel="osloveni"] [data-p="prazdno"] {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s-radar [data-p="vyber"] { flex-grow: 1; }
+
+  /* Seznam cilu. Polozka si necha vodorovne odsazeni z knihovny, text
+     v ni zacina o tech 16 bodu dal nez popisek nad seznamem. Je to
+     sazba seznamu, na ktery se tuka, ne chyba zarovnani. */
+  .s-radar .q-polozka .jmeno { overflow-wrap: anywhere; }
+  .s-radar .q-polozka .druhy { overflow-wrap: anywhere; }
+
+  /* Radek v boku. Popisek vlevo, hodnota vpravo, a delsi hodnota se
+     zalomi uvnitr sveho sloupce, ne pres popisek. */
+  .s-radar [data-panel="osloveni"] .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-radar [data-panel="osloveni"] .deska-bok .list .v { flex: none; text-align: right; }
+
+  /* Hlavni cteni panelu si bere tri rady, aby boky staly pod sebou.
+     Cislo je pocet boku panelu, kdyby ctvrty pribyl, patri sem ctyrka.
+     Plati pro vsechny tri polohy CELA, protoze boky pod nimi stoji
+     porad stejne. */
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > .head-line { grid-column: 1 / -1; }
+    body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > .cil,
+    body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > [data-p="vyber"],
+    body.app .view .screen.s-radar > .stage > [data-panel="osloveni"] > [data-p="prazdno"] {
+      grid-row: span 3;
+    }
+  }
+  /* Web je samostatna deska s jednim zvednutym prehledem. Tri trendy
+     maji vlastni jednotky, proto kliky a imprese nesdileji osu Y.
+     Mrizka meni jen pocet drah, povrchy a kresba drzi stejne rozmery. */
+  .s-radar [data-panel="web"].seo-dashboard {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4) var(--s3);
+    min-width: 0;
+    padding-bottom: var(--s3);
+  }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard { grid-column: 1 / -1; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard,
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { max-width: none; }
+  body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > * { grid-column: auto; }
+  .s-radar .seo-dashboard h2, .s-radar .seo-dashboard h3 { margin: 0; }
+  .s-radar .seo-dashboard > *, .s-radar .seo-grafy > * { min-width: 0; }
+  .s-radar .seo-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .s-radar .seo-kpi > div { min-width: 0; display: grid; align-content: start; gap: var(--s1); }
+  .s-radar .seo-kpi .title { display: block; overflow-wrap: anywhere; }
+  .s-radar .seo-rank-hlava, .s-radar .seo-rank-cisla, .s-radar .seo-rank-pata {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); min-width: 0;
+  }
+  .s-radar .seo-rank-hlava > :first-child, .s-radar .seo-rank-pata > :first-child { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+  .s-radar .seo-rank { padding-block: var(--s2); border-bottom: 1px solid var(--rule); }
+  .s-radar .seo-rank:first-child { padding-top: 0; }
+  .s-radar .seo-rank-cisla { margin-top: var(--s1); }
+  .s-radar .seo-rank-pata { margin-top: var(--s1); }
+  .s-radar .seo-jiskra { display: inline-block; width: 120px; flex: 0 0 120px; }
+  .s-radar .seo-grafy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .s-radar .seo-audit-hlava { display: flex; align-items: center; gap: var(--s2); }
+  .s-radar .seo-audit-hlava .pod { display: block; }
+  .s-radar .seo-audit { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-audit > .pod { flex-basis: 100%; }
+  .s-radar .seo-audit button { min-height: 44px; }
+  .s-radar .seo-dotazy { overflow-x: auto; }
+  .s-radar .seo-dotaz { display: grid; grid-template-columns: minmax(100px, 1fr) 60px 92px 55px; gap: var(--s1); padding-block: var(--s1); border-bottom: 1px solid var(--rule); min-width: 331px; }
+  .s-radar .seo-dotaz > span { min-width: 0; overflow-wrap: anywhere; }
+  .s-radar .seo-dotaz > span:not(:first-child) { text-align: right; }
+  .s-radar .seo-dotaz-hlava { font-size: var(--t6); color: var(--ink-3); }
+  .s-radar .seo-dashboard .list .row { flex-wrap: wrap; gap: var(--s1); }
+  .s-radar .seo-dashboard .list .k { overflow-wrap: anywhere; min-width: 0; }
+  @container deska (min-width: 858px) {
+    .s-radar [data-panel="web"].seo-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > :is(.seo-prehled, .seo-trendy) { grid-column: 1 / -1; }
+    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
+    .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -706,6 +875,10 @@
                       aria-pressed="true">Outside</button>
               <button class="q-segment" type="button" data-akce="poloha" data-id="terminy"
                       aria-pressed="false">Deadlines</button>
+              <button class="q-segment" type="button" data-akce="poloha" data-id="osloveni"
+                      aria-pressed="false">Outreach</button>
+              <button class="q-segment" type="button" data-akce="poloha" data-id="web"
+                      aria-pressed="false">Web</button>
             </div>
           </div>
 
@@ -1076,6 +1249,223 @@ __|</pre>
         <div class="pod mt1" data-p="dalsi">Next in 16 months.</div>
         <span class="lbl mt3">Outside</span>
         <div class="pod mt1" data-p="rdVenku">2 findings, Hunter ran 3 days ago.</div>
+      </div>
+
+      <!-- PANEL OSLOVENI. Obsah presunuty z 27-outreach.html, kresli ho
+           95-outreach.js nad korenem panelu, tenhle modul mu jen prepina
+           viditelnost. Jmeno polohy drzi hlava obrazovky, takze tu stoji
+           jen stitek teploty. Text v pasu je dopis pro ceskeho klienta,
+           tedy obsah, ne rozhrani, a zustava cesky. -->
+      <div data-panel="osloveni" hidden>
+
+      <div class="head-line mt3">
+        <span class="q-chip mala varovani" data-p="teplota">Cold contact</span>
+      </div>
+
+      <div class="cil" data-p="cil">
+
+        <div class="title sm kdo mt2" data-p="jmeno">Agenda automation, authority A</div>
+        <div class="txt dim mt1" data-p="odkud">Radar, Automation</div>
+
+        <div class="q-kroky mt2" data-p="kroky">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Draft</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Copy</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Follow-up</span></div>
+        </div>
+
+        <div class="prep mt2" data-p="kanaly">
+          <span data-akce="kanal" data-id="formular" class="on">Form</span>
+          <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
+          <span data-akce="kanal" data-id="telefon">Phone</span>
+        </div>
+
+        <!-- Veta, kvuli ktere v rade nahore chybi jeden kanal. Stoji hned
+             pod ni, protoze jinde by vysvetlovala neco, co neni videt. -->
+        <div class="pod mt1" data-p="pravo">
+          No e-mail without consent. Act 480/2004 Sb.
+        </div>
+
+        <div class="prep mt2" data-p="varianty">
+          <span data-akce="varianta" data-id="kratka">Short</span>
+          <span data-akce="varianta" data-id="konkretni" class="on">Specific</span>
+          <span data-akce="varianta" data-id="navazani">Follow-up</span>
+        </div>
+
+        <div class="rule bleed mt1"></div>
+
+        <div class="navrh mt2" data-p="navrh" data-lenis-prevent>
+          <div class="predmet" data-akce="predmet" data-p="predmet"
+               title="Tap to copy the subject">Subject: Automatizace procesů</div>
+          <div class="telo" data-p="text">Dobrý den,
+
+jsem David Sak, vývojář na volné noze z Plzně.
+Moje práce: automatizace procesů.
+
+Podle toho, co je veřejně dostupné, jde o tohle:
+Zakázka malého rozsahu na propojení spisové služby s formuláři, termín podání za tři týdny.
+Jestli to čtu špatně, tím spíš má smysl si zavolat.
+
+Zdroj: https://www.hlidacstatu.cz/
+
+Jak to dělám:
+1. Půl hodiny hovoru na zadání. Zdarma.
+2. Krátké shrnutí toho, co jsem pochopil, ať se to dá opravit dřív, než začnu.
+3. Teprve pak rozsah a cena. Žádné vícepráce bez schválení.
+
+Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.
+
+David Sak
+dsak.tech</div>
+        </div>
+
+        <div class="konec">
+          <div class="q-toast" data-p="toast" role="status">Copied. You send it.</div>
+          <div class="rule bleed"></div>
+          <div class="center mt2">
+            <button class="q-btn plny akcent" data-akce="kopiruj">Copy</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bez zadaneho protejsku. Neni to chyba, je to rozcesti: obrazovka
+           se da otevrit i z rejstriku, kde nikdo nic nevybral. -->
+      <div data-p="vyber" hidden>
+        <span class="lbl mt3">Who to write to</span>
+        <div class="q-seznam" data-p="seznam"></div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Znacka modulu, tata kresba jako v nabidce a liste. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        <!-- Kresba z pisma: obalka s otevrenou klapkou a znamkou.
+             Prazdno tady znamena "neni komu napsat", tedy obalka bez
+             adresy; kresba to rekne driv nez veta pod ni. -->
+        <pre class="ascii mt2" aria-hidden="true"> _
+  /<em>o</em>
+ |__|
+ |__|</pre>
+        <b>Nobody to write to</b>
+        Radar found nothing and there is no client card to start from.
+      </div>
+
+      <!-- BOK 1: s kym mluvim. Fakta, ne vety: odkud protejsek je, jakou
+           praci z toho sablona odhadla, a u nalezu i za kolik a do kdy.
+           Odhad se pise rovnou, protoze stoji na klicovych slovech
+           a splest se muze; kdo ho vidi, pozna chybu driv, nez odesle. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Contact</span>
+        <div class="list tight" data-p="otFakta">
+          <div class="row"><span class="k">Source</span><span class="v">Radar</span></div>
+          <div class="row"><span class="k">Service</span><span class="v">Automation</span></div>
+          <div class="row"><span class="k">Amount</span><span class="v tab">200 000 Kč</span></div>
+          <div class="row"><span class="k">Deadline</span><span class="v">Aug 28</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: cim se smi psat. Odpovida na otazku, kterou veta pod
+           radou kanalu otevira, tedy proc jich neni vic. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Channels</span>
+        <div class="list tight" data-p="otKanaly">
+          <div class="row"><span class="k">Form</span><span class="v">open</span></div>
+          <div class="row"><span class="k">LinkedIn</span><span class="v">open</span></div>
+          <div class="row"><span class="k">Phone</span><span class="v">script</span></div>
+          <div class="row"><span class="k">E-mail</span><span class="v muted">needs consent</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: co prijde po zkopirovani. Appka neodesila, takze je to
+           jedine misto, kde se da rict, kdo to udela a kdy. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Next</span>
+        <div class="list tight" data-p="otDalsi">
+          <div class="row"><span class="k">1 Copy</span><span class="v muted">done here</span></div>
+          <div class="row"><span class="k">2 Send</span><span class="v muted">your account</span></div>
+          <div class="row"><span class="k">3 Follow up</span><span class="v muted">in 7 days</span></div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- PANEL WEB. Ctvrta poloha volice, SEO tracker (vlna 16,
+           docs/39-vlna16.md, zdroj chovani open-seo). Pet bloku: rank
+           tracker se jiskrou historie, audit checklist se zdravim 0 az
+           100, denik zpetnych odkazu, AI viditelnost a GSC import
+           z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
+           Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
+           Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
+      <div data-panel="web" class="seo-dashboard" hidden>
+        <section class="q-karta seo-prehled" aria-label="Search performance overview">
+          <div class="q-karta-telo">
+            <div class="seo-rank-hlava">
+              <h2 class="title sm">Search performance</h2>
+              <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
+            </div>
+            <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
+            <div class="seo-kpi mt3">
+              <div><span class="lbl">Clicks</span><strong class="title tab" data-p="webKliky">No data</strong></div>
+              <div><span class="lbl">Impressions</span><strong class="title tab" data-p="webImprese">No data</strong></div>
+              <div><span class="lbl">Click-through rate</span><strong class="title tab" data-p="webCtr">n/a</strong></div>
+            </div>
+            <div class="seo-rank-pata mt2">
+              <span class="pod" data-p="webGscZdroj">Dates draws trends. Queries fills the table.</span>
+              <button class="q-btn plny akcent" type="button" data-akce="seoGsc">Import CSV</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="seo-trendy" aria-label="Search performance trends">
+          <div class="seo-rank-hlava"><h2 class="title sm">Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
+          <div class="seo-grafy mt2">
+            <div><h3 class="lbl">Clicks</h3><div class="mt1" data-p="webKlikyGraf"></div></div>
+            <div><h3 class="lbl">Impressions</h3><div class="mt1" data-p="webImpreseGraf"></div></div>
+            <div><h3 class="lbl">Click-through rate</h3><div class="mt1" data-p="webCtrGraf"></div></div>
+          </div>
+        </section>
+
+        <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
+          <h2 class="title sm">Rank tracker</h2>
+          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="mt2" data-p="webSlova"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
+        </section>
+
+        <section class="seo-sekce" data-p="webAuditBlok">
+          <h2 class="title sm">Site audit</h2>
+          <div class="seo-audit-hlava mt2">
+            <div class="merak-host" data-p="webZdraviMerak"></div>
+            <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
+          </div>
+          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="seo-audit mt2" data-p="webAudit"></div>
+        </section>
+
+        <section class="seo-sekce seo-siroka" data-p="webGscBlok">
+          <h2 class="title sm">Top queries</h2>
+          <div class="mt2" data-p="webGsc"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
+          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+        </section>
+
+        <section class="seo-sekce" aria-label="Web inventory">
+          <h2 class="title sm">Web inventory</h2>
+          <div class="list tight mt2" data-p="webBok"></div>
+        </section>
+
+        <section class="seo-sekce" data-p="webLinkyBlok">
+          <h2 class="title sm">Backlinks</h2>
+          <div class="list tight mt2" data-p="webLinky"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoLink">Log a backlink</button>
+        </section>
+
+        <section class="seo-sekce" data-p="webAiBlok">
+          <h2 class="title sm">AI visibility</h2>
+          <div class="list tight mt2" data-p="webAi"></div>
+          <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
+        </section>
       </div>
 
     </div>

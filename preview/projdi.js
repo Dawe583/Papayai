@@ -3587,16 +3587,38 @@ async function prazdnaAppka(b, ukony) {
     el = await na('pipeline');
     const C = window.Etalon.crm;
     const otevreneZakazky = D.db.zakazky.filter(z => z && z.faze >= 0 && z.faze < 6);
-    const karty = el.querySelectorAll('[data-p="crmKanban"] .crm-zakazka');
+    // Karta kanbanu nese stabilni id zakazky. Stary .crm-zakazka byl
+    // obal formulare pred sloucenim a nad 13 skutecnymi kartami vracel 0.
+    // Pocet nestaci: dve kopie stejne karty by mohly nahradit chybejici.
+    const karty = Array.from(el.querySelectorAll('[data-p="crmKanban"] .crm-karta[data-crm-id]'));
     if (!otevreneZakazky.length || karty.length !== otevreneZakazky.length) {
       throw new Error('Pipeline kreslí ' + karty.length + ' zakázek místo ' + otevreneZakazky.length);
     }
+    const cekanaId = otevreneZakazky.map(z => z.id).sort();
+    const kreslenaId = karty.map(k => k.dataset.crmId).sort();
+    if (JSON.stringify(kreslenaId) !== JSON.stringify(cekanaId)) {
+      throw new Error('Pipeline kreslí jiná nebo duplicitní id zakázek');
+    }
+    karty.forEach(karta => {
+      const z = otevreneZakazky.find(z => z.id === karta.dataset.crmId);
+      const faze = karta.closest('[data-crm-faze]');
+      const r = karta.getBoundingClientRect();
+      if (!r.width || !r.height || karta.closest('[hidden]') || getComputedStyle(karta).visibility !== 'visible') {
+        throw new Error('Pipeline skrývá kartu ' + z.id);
+      }
+      if (!faze || Number(faze.dataset.crmFaze) !== z.faze) {
+        throw new Error('Pipeline kreslí kartu ' + z.id + ' v nesprávné fázi');
+      }
+      const odkaz = karta.querySelector('[data-crm-open="zakazka"]');
+      if (!odkaz || odkaz.dataset.id !== z.id) throw new Error('Pipeline karta neotevírá zakázku ' + z.id);
+    });
     const vahy = D.konverze();
     const vazene = otevreneZakazky.reduce((s, z) => s + Math.round(Math.max(0, z.cena - D.vystaveno(z.id)) * vahy[z.faze].vaha), 0);
     if (text(el, 'crmVazene') !== D.cislo(vazene) + ' Kč') throw new Error('Pipeline nesedí vážený součet');
     otevreneZakazky.forEach(z => {
-      const volic = Array.from(el.querySelectorAll('[data-crm-stage]')).find(x => x.dataset.crmStage === z.id);
-      if (!volic || Number(volic.value) !== z.faze) throw new Error('Pipeline nemá správný volič fáze pro ' + z.id);
+      const karta = karty.find(x => x.dataset.crmId === z.id);
+      const volic = karta.querySelector('[data-crm-stage]');
+      if (!volic || volic.dataset.crmStage !== z.id || Number(volic.value) !== z.faze) throw new Error('Pipeline nemá správný volič fáze pro ' + z.id);
     });
     const cekajici = D.db.nabidky.filter(n => n && n.stav === 'odeslaná' && !n.odpoved);
     if (el.querySelectorAll('[data-crm-form="followup"]').length !== cekajici.length ||
@@ -3614,7 +3636,7 @@ async function prazdnaAppka(b, ukony) {
     });
     if (!radku(el, 'crmDuvody')) throw new Error('Pipeline nemá jediný důvod prohry');
     if (!radku(el, 'crmProvize')) throw new Error('Pipeline nemá jedinou provizi');
-    zprava.push('Pipeline koše ' + kose.map(([, k]) => k.length).join('/'));
+    zprava.push('Pipeline ' + karty.length + ' karet, koše ' + kose.map(([, k]) => k.length).join('/'));
 
     // KLIENT PLUS. Osoby, SLA a historie jednoho klienta. Bere se ten,
     // který osoby má: bez argumentu by prázdno bylo správně a nezkusilo

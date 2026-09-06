@@ -208,7 +208,7 @@
 /* ============================================================
    MŘÍŽKA PŘÍSPĚVKŮ
 
-   DVĚ OBRAZOVKY, JEDNA MŘÍŽKA. Kreslí ji GitHub i Home a je to táž
+   JEDNA MŘÍŽKA. Kreslí ji Home i GitHub vložený do Reportu a je to táž
    kresba z téhož modulu (window.Etalon.mrizka v 72-github.js), takže
    je i pravidlo jedno pro obě. Vyjmenovaný výběr je schválně, ne
    zástupný přes předponu: mřížka patří dvěma obrazovkám, ne každé,
@@ -226,7 +226,7 @@
    Modul mřížku po vykreslení posune na konec (72-github.js), protože
    poslední týdny jsou ta část roku, kvůli které se člověk dívá.
    ============================================================ */
-:is(.s-github, .s-prehled) .mrizka-host {
+:is(.s-github, .s-prehled, .s-report) .mrizka-host {
   overflow-x: auto;
   overflow-y: hidden;
   /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
@@ -253,13 +253,13 @@
   mask-image: linear-gradient(90deg, transparent 0, #000 12px,
                 #000 calc(100% - 12px), transparent 100%);
 }
-:is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
+:is(.s-github, .s-prehled, .s-report) .mrizka-host::-webkit-scrollbar { display: none; }
 
 /* SVG má rozměr v atributech width a height a jednotka viewBoxu se
-   rovná bodu. Pravidlo :is(.s-github, .s-prehled) .mrizka { width: 100% } z fragmentu
+   rovná bodu. Pravidlo :is(.s-github, .s-prehled, .s-report) .mrizka { width: 100% } z fragmentu
    by ten rozměr přebilo, tak se tady ruší; třída pevná ho přebíjí
    zpátky, viz značka .plochy v hlavičce. */
-:is(.s-github, .s-prehled) .mrizka.pevna {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna {
   display: block;
   width: auto;
   height: auto;
@@ -270,7 +270,7 @@
 /* Buňka. Vlasový obrys má i plná buňka: bez něj splyne nejsvětlejší
    stupeň s prázdným dnem (změřeno 1,11:1) a tuhle hranici má mřížka
    držet, i když se stupně samy liší jen barvou. */
-:is(.s-github, .s-prehled) .mrizka.pevna rect {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna rect {
   stroke: var(--rule-d);
   stroke-width: 1;
   fill: var(--mrizka-0);
@@ -281,10 +281,10 @@
      Stupeň nese barva, ne průhlednost. */
   fill-opacity: 1;
 }
-:is(.s-github, .s-prehled) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
-:is(.s-github, .s-prehled) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
 
 /* Popisky dnů a měsíců. Velikost drží --mrizka-popisek, a to je od
    vlny hloubky DVANÁCT bodů, ne devět, jak tvrdil komentář do
@@ -294,7 +294,7 @@
    mřížka se nezužuje, tak není proč popisky vyhazovat. Fragment je
    schovává pod 320 body kontejneru (32-github.html:204), tohle
    pravidlo to ruší. */
-:is(.s-github, .s-prehled) .mrizka.pevna text {
+:is(.s-github, .s-prehled, .s-report) .mrizka.pevna text {
   display: inline;
   fill: var(--ink-3);
   font-family: inherit;
@@ -315,14 +315,14 @@
    vzorky 67 bodů na telefonu a 115,5 v dráze ČELA, změřeno; rozestup je
    od téhle chvíle daný číslem a zbytek plochy zůstane vzduchem napravo,
    takže je legenda na obou zařízeních stejně široká. */
-:is(.s-github, .s-prehled) .legenda {
+:is(.s-github, .s-prehled, .s-report) .legenda {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
 }
-:is(.s-github, .s-prehled) .legenda .kus {
+:is(.s-github, .s-prehled, .s-report) .legenda .kus {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -330,7 +330,7 @@
 /* Popisek je rytá poznámka, jen bez kurzívy, kterou by prvek i zdědil,
    a bez lámání: hranice stupně je jedno číslo a zalomit ho v půlce
    znamená mít v legendě dvě čísla místo jednoho. */
-:is(.s-github, .s-prehled) .legenda i {
+:is(.s-github, .s-prehled, .s-report) .legenda i {
   font-style: normal;
   white-space: nowrap;
   font-size: var(--t6);
@@ -340,7 +340,14 @@
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
    jiné velikosti než věc, kterou popisuje, je popis něčeho jiného. */
-:is(.s-github, .s-prehled) .legenda .mrizka.pevna {
+/* Report používá i také jako 5px vzorek sloupce. Textové hranice
+   hustoty leží v .kus a musí dostat šířku vlastního čísla. */
+:is(.s-github, .s-prehled, .s-report) .legenda .kus > i {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+:is(.s-github, .s-prehled, .s-report) .legenda .mrizka.pevna {
   width: var(--mrizka-bunka);
   height: var(--mrizka-bunka);
   flex: none;
@@ -811,20 +818,57 @@
    nejsou stupnice, je to šraf. */
 .s-report .graf .bars.plochy { background-image: none; }
 
+/* ============================================================
+   OSA Y NAD PÁSEM SLOUPCŮ, vlna 17 fáze 2.
+
+   ECharts kreslí yAxis s popisky u splitLine; tady stojí popisky jako
+   pseudoprvek a span NAD pásem, protože uzel v pásu je pro shoda.js
+   sloupec grafu (hlavička, bod 2) a uzel za pásem jí posune děti.
+   Strop nese ::before pásu, vnitřní dílek span .graf-osa-vnitrni,
+   který kresba.js staví do OBALU .graf jako sourozence pásu. Sourozenec
+   pásu se do měření shody nedostane (ta počítá jen .bars > *) a ani
+   do toku pásu nezasahuje: obal je position: relative a span leží
+   v něm absolutně.
+
+   Texty píše kresba.js (popisOsy) do vlastností --graf-osa-stred
+   a --graf-osa-stred-vnitrni; bez nich se pseudoprvek nevyrobí vůbec
+   a span se nestaví. Vnitřní popisek stojí na výšce své linky
+   (--graf-osa-stred-vnitrni-posun, procenta plochy dat), ne na půlce:
+   osa jde po hezkých krocích a prostřední popsaný dílek bývá na 40
+   nebo 60 procentech.
+   ============================================================ */
 .graf .bars.plochy::before {
   content: var(--graf-osa-stred, none);
   position: absolute;
   left: 0;
-  bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
-  /* SLOUCENI VLN: vlna 15 tu mela natvrdo 11px (z 9), vlna hloubky
-     var(--t6). Zustava --t6, tedy 12 bodu: doktrina ma dolni mez sazby
-     na dvanacti (docs/03-design.md, stupnice T1 az T6) a natvrdo psane
-     11 bylo pod ni. Vetsi pismo splni i to, co chtela vlna 15. */
+  /* Strop leží na horní hraně plochy dat, tedy zaklad plus celá plocha
+     nad ním; + 2px ho posadí NAD linku, aby se číslo a rytina
+     nedotýkaly. */
+  bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) + 2px);
   font-size: var(--t6);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   pointer-events: none;
+  z-index: 2;
+}
+/* Vnitřní popisek osy. Span v obalu .graf, ne v pásu: ::before už
+   nese strop a druhý popis pseudoprvek neumí. Pozice jde počtem bodů
+   od spodní hrany plochy dat, tedy od základny nahoru, přes vlastnost
+   --graf-osa-stred-vnitrni-vyska, kterou píše kresba.js v bodech
+   (typicky 40 procent plochy dat, tedy 21,6 bodu při pas 74).
+   translateY(50 %) středí číslo na lince, kde stojí. */
+.graf .graf-osa-vnitrni {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--graf-zaklad) + var(--graf-osa-stred-vnitrni-vyska, 50%));
+  transform: translateY(50%);
+  font-size: var(--t6);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* ============================================================
@@ -874,6 +918,15 @@ body.plochy .graf-prazdno {
      důvodu jako výška výš. */
   text-wrap: pretty;
 }
+/* Obal prázdného stavu s ilustrativní stopou, vlna 17 fáze 2. Kresba
+   z písma stojí nad větou a říká tutéž věc u každého typu kresby:
+   osa, na které nic nestojí. Jednotné prázdné stavy nahrazují dvanáct
+   nul, které by tvrdily, že se nuly změřily. */
+.graf-prazdno-box { text-align: left; }
+.graf-prazdno-box .ascii { margin: 0 0 var(--s1); }
+.graf-prazdno-box .graf-prazdno { margin: 0; }
+body.plochy .graf-prazdno-box .graf-prazdno { min-height: 0; }
+body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
 
 /* ============================================================
    ČÁRA, PLOCHA A JISKRA
@@ -2993,6 +3046,28 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 .kresba.merak .ryska { stroke: var(--ink-3); stroke-width: 1; }
 .kresba.merak .cil.mirim .hodnota { opacity: 0.72; }
 
+/* Hostitel měráku. Vlna 17 fáze 2: první nasazení, SEO zdraví na Web.
+   Devadesát bodů je dost na to, aby rysky a oblouk byly čitelné, a ještě
+   se vejde do řady vedle čísla (hstack na 402 má kolem 340 bodů).
+   Tah deset: o dva méně než u prstence, protože oblouk se čte i tenčí,
+   než kruh. */
+.merak-host {
+  --merak-vel: 90px;
+  --merak-tah: 10px;
+}
+
+/* Slot jiskry v řádku seznamu. Jiskra stojí vedle čísla pozice, jako
+   stála dřív ruční SVG: stejná šířka 60, stejná výška 20, jen kreslí
+   ji kresba.js a umí bublinu s datem a min, max a poslední hodnotu.
+   Vodorovně se zarovná na střed řádku, ať číslo pozice a jiskra stojí
+   na jedné lince. */
+.seo-jiskra {
+  display: inline-block;
+  vertical-align: middle;
+  --jiskra-sirka: 60px;
+  --jiskra-pas: 20px;
+}
+
 /* Histogram. Sloupce v tusi 2 se zaoblenim 2 body jen nahore,
    zvyrazneny sloupec plnou tusi. Popisky intervalu T6 v tusi 3. */
 .kresba.histogram .sloupec { fill: var(--ink-2); transition: opacity 0.2s var(--ease-out); }
@@ -3452,3 +3527,13 @@ body.plochy :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-legenda .kus):focus
 .kresba.bez-prichodu .cara { stroke-dashoffset: 0; }
 /* Základní pohyb přístroje drží dřívější explicitní zadání (docs/20).
    Snížený pohyb nadstavbových dekorací dál řeší vrstva motion.js. */
+.kresba .cil-vodic { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.graf-legenda .kus { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.graf-legenda .jmeno { overflow-wrap: anywhere; }
+.graf-legenda .vzorek { flex-shrink: 0; }
+.graf-legenda .carkovana.vzorek {
+  background: repeating-linear-gradient(to right, var(--ink-3) 0 4px, transparent 4px 7px);
+}
+.graf-bublina { overflow-wrap: anywhere; }
+.kresba .nulovy-prstenec { fill: none; stroke: var(--plocha-3); }
+.graf .bars.plochy::before, .graf .graf-osa-vnitrni { white-space: nowrap; }

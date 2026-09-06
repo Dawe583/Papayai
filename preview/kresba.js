@@ -553,10 +553,7 @@ window.Etalon = window.Etalon || {};
      nedotkne. */
   function ozvi(svg) {
     if (!svg) return;
-    if (svg.querySelector('.cil')) {
-      svg.setAttribute('tabindex', '0');
-      svg.setAttribute('aria-description', 'Use arrow keys to read values, Home or End to jump, Escape to dismiss.');
-    }
+    if (svg.querySelector('.cil')) pristupny(svg);
     var stary = svg.getAttribute('aria-label') || '';
     var texty = svg.querySelectorAll('text.graf-cislo');
     var nova = [];
@@ -1223,12 +1220,16 @@ window.Etalon = window.Etalon || {};
       host.classList.add('mirim-nekdo');
       var st = stupenBunky(cil);
       if (st >= 0) host.classList.add('stupen-' + st);
-      mirim = { host: host, cil: cil };
+      mirim = { host: host, cil: cil, text: text };
       var r0 = cil.getBoundingClientRect();
       kdeBylCil = { top: r0.top, left: r0.left };
       napln(text, cil.getAttribute('data-tecky'), cil.getAttribute('data-znacky'));
       zvyrazniLegendu(host, cil);
       if (typeof host.__mirim === 'function') { try { host.__mirim(cil); } catch (e) { /* kresba bez háčku */ } }
+    }
+    if (mirim.text !== text) {
+      napln(text, cil.getAttribute('data-tecky'), cil.getAttribute('data-znacky'));
+      mirim.text = text;
     }
     var znovu = !bublina.classList.contains('je');
     umisti(x, y);
@@ -1415,6 +1416,12 @@ window.Etalon = window.Etalon || {};
    * ho podmíněně, takže mu to nic nestojí) a tohle ho zase sebere.
    */
   function textCile(host, cil) {
+    // Modul při obnově přepisuje title, stará bublina nesmí přežít nová data.
+    var aktualni = cil.getAttribute('title');
+    if (aktualni) {
+      cil.setAttribute('data-bublina', aktualni);
+      cil.removeAttribute('title');
+    }
     var t = cil.getAttribute('data-bublina');
     if (!t) {
       var titulek = cil.getAttribute('title');
@@ -1606,6 +1613,19 @@ window.Etalon = window.Etalon || {};
     if (e.pointerType !== 'mouse') { schovej(); return; }
     var host = hostUdalosti(e);
     if (!host || !mirim || mirim.host !== host) schovej();
+  }
+
+  // Jeden tabulátor na kresbu. Nadřazený obrázek nesmí skrýt její ovladač.
+  function pristupny(host) {
+    if (!host) return;
+    var obal = host.parentElement && host.parentElement.closest('.graf-host[role="img"]');
+    if (obal) obal.setAttribute('role', 'group');
+    host.setAttribute('role', 'group');
+    host.setAttribute('aria-roledescription', 'chart');
+    if (!host.closest('.q-okno')) {
+      host.setAttribute('tabindex', '0');
+      host.setAttribute('aria-description', 'Use arrow keys to read values, Home or End to jump, Escape to dismiss.');
+    }
   }
 
   /* ============================================================
@@ -1834,6 +1854,7 @@ window.Etalon = window.Etalon || {};
 
   function osaz(host, strop) {
     if (!host) return;
+    pristupny(host);
     if (typeof strop === 'number' && isFinite(strop) && strop > 0) {
       popisOsy(host, strop);
     }
@@ -1842,51 +1863,147 @@ window.Etalon = window.Etalon || {};
     // Až za snímek: osad() se volá dřív, než modul rozdá sloupcům třídy,
     // takže by se prázdno četlo z minulého překreslení.
     //
-    // DÁVKA JE ROZDĚLENÁ NA ZÁPIS, ČTENÍ A ZÁPIS, a to je celá oprava
-    // z 30. srpna. Do té doby dělal dopln() u každého pásu obojí naráz:
-    // přepsal třídy a text cifry a hned na to si vyžádal její rámeček.
-    // Prohlížeč musí před každým takovým čtením dopočítat rozvržení,
-    // takže osm pásů v jedné dávce stálo osm přepočtů místo jednoho.
-    // Změřeno na sestavené appce v Chromiu přes Performance.LayoutCount,
-    // osm pásů po dvanácti sloupcích v jedné dávce: 10 přepočtů před,
-    // 3 po. Počet měření (getBoundingClientRect) se nezměnil, je jich
-    // pořád 16; změnilo se, kolik práce každé z nich vyvolá.
+    // DÁVKA JE ROZDĚLENÁ NA ZÁPIS a pak měření se zápisem. Do 30. srpna
+    // dělal dopln() u každého pásu obojí naráz: přepsal třídy a text
+    // cifry a hned na to si vyžádal její rámeček. Prohlížeč musí před
+    // každým takovým čtením dopočítat rozvržení, takže osm pásů
+    // v jedné dávce stálo osm přepočtů místo jednoho. Změřeno na
+    // sestavené appce v Chromiu přes Performance.LayoutCount, osm pásů
+    // po dvanácti sloupcích v jedné dávce: 10 přepočtů před, 3 po.
+    // Počty měření (getBoundingClientRect) se nezměnily; změnilo se,
+    // kolik práce každé z nich vyvolá.
+    //
+    // Od vlny 17 fáze 2 píše dopln() při osmi sloupcích a míň cifru
+    // nad každým sloupcem a ty se měří s mezizápisem: sousední cifra
+    // je v cizích překážkách a musí být už doražená, aby druhá uhýbala
+    // tam, kde skutečně stojí. Cifry leží mimo tok (grafy.css), takže
+    // zápis posunu rozvržení nehne a jediné, co se tomu vrátilo, je
+    // pár přepočtů navíc u velkých pásů s plnou řadou cifer.
     ramOsazeni = requestAnimationFrame(function () {
       ramOsazeni = 0;
       var vse = fronta.slice();
       fronta.length = 0;
-      // 1. ZÁPIS. Třídy, uzly a texty všech pásů naráz.
+      // 1. ZÁPIS. Třídy, uzly a texty všech pásů naráz. konCifra dává
+      // od vlny 17 fáze 2 pole: při osmi sloupcích a míň stojí cifra
+      // nad každým, ať se měří a usazuje celá najednou.
       var kUsazeni = [];
       vse.forEach(function (pas) {
-        var span = dopln(pas);
-        if (span) kUsazeni.push({ pas: pas, span: span });
+        var cifry = dopln(pas);
+        if (cifry) {
+          [].slice.call(cifry).forEach(function (span) {
+            kUsazeni.push({ pas: pas, span: span });
+          });
+        }
       });
-      // 2. ČTENÍ. Teprve teď se měří, tedy jednou pro celou dávku.
+      // 2. ČTENÍ A ZÁPIS SMÍCHANÉ, jen u cifry nad všemi sloupci.
+      // Rozdělení dávky na zápis, čtení a zápis z 30. srpna platilo
+      // pro jednu cifru na pás: ta visí mimo tok, takže její posun
+      // rozvržení nikdy nezmění, a měřilo se tedy klidně naráz. U pole
+      // cifry nad osmi sloupci se ale sousedé počítají do překážek
+      // a sousedova cifra musí být už doražená, aby druhá uhýbala
+      // tam, kam skutečně stojí, ne tam, kde stála neposunutá. Cifry
+      // jsou pořád mimo tok, takže pořád nerozhodí rozvržení žádného
+      // pásu, jen jedna měření mají o dřívější zápis víc.
       for (var i = 0; i < kUsazeni.length; i++) {
-        kUsazeni[i].posun = zmerCifru(kUsazeni[i].pas, kUsazeni[i].span);
-      }
-      // 3. ZÁPIS. Posun nebo odchod cifry, která se nevejde. Cifra leží
-      // mimo tok (grafy.css), takže tenhle zápis rozvržení sousedních
-      // pásů nehne a nemá co znovu zašpinit.
-      for (var j = 0; j < kUsazeni.length; j++) {
-        posunCifru(kUsazeni[j].span, kUsazeni[j].posun);
+        posunCifru(kUsazeni[i].span, zmerCifru(kUsazeni[i].pas, kUsazeni[i].span));
       }
     });
   }
 
-  /** Prostřední dílek osy jako text. Píše se do vlastnosti, ne do uzlu:
-      pravidlo v grafy.css si ho vezme přes content: var(...) a bez ní se
-      pseudoprvek vůbec nevyrobí. Uzel v pásu by se počítal jako sloupec
-      grafu, viz hlavička, bod 2. */
+  /** Popisky hodnot na ose Y nad pásem sloupců, vlna 17 fáze 2.
+   *
+   * Pás kreslí modul obrazovky a kresba mu nesahá dovnitř (hlavička,
+   * bod 2), takže strop stojí jako pseudoprvek ::before a vnitřní dílek
+   * jako span v OBALU .graf, tedy sourozenec pásu: shoda.js počítá
+   * jen .bars > * a sourozence pásu nevidí. Vodicí linky kreslí
+   * grafy.css podkladem; tady se jen řekne, jaká čísla k nim patří.
+   *
+   * Jednotku nese jen strop, ne každý dílek: čtyřikrát Kč za sebou je
+   * rytmus, ne informace, a strop je to jediné číslo, u kterého se
+   * jednotka skutečně čte.
+   */
   function popisOsy(host, strop) {
     var g = G();
+    var pas = vyskaPasu(host);
+    var zaklad = vyskaZakladu(host);
     var dilky = g ? g.osa(strop) : [];
-    if (dilky.length < 3) return;
-    var stred = dilky[Math.round((dilky.length - 1) / 2)];
-    var text = '"' + cislo(stred.hodnota) + '"';
-    if (host.style.getPropertyValue('--graf-osa-stred') !== text) {
-      host.style.setProperty('--graf-osa-stred', text);
+    if (dilky.length < 2) return;
+    var druh = host.getAttribute('data-druh') || '';
+    var format = g.formatOsy ? g.formatOsy(druh) : cislo;
+
+    // Střed: první popsaný dílek mezi nulou a stropem. Když osa má
+    // popisky jen na nule a stropu (pás 24 bodů), stredIdx zůstane -1
+    // a vnitřní span se nezobrazí; kreslit nad pásem jedno číslo,
+    // které říká jen nulu, nemá smysl, základna to řekne sama.
+    var stredIdx = -1;
+    for (var i = 1; i < dilky.length - 1; i++) {
+      if (dilky[i].podil / 100 * (pas - zaklad) >= 20 &&
+          (1 - dilky[i].podil / 100) * (pas - zaklad) >= 20) { stredIdx = i; break; }
     }
+
+    // Strop jde do vlastnosti, kterou čte ::before přes content.
+    var sStrop = '"' + format(strop, true) + '"';
+    // Linky i popisky používají stejnou stupnici; čtvrtiny by u 90k lhaly.
+    if (host.classList.contains('bars') && !host.closest('.s-report')) {
+      var linky = dilky.filter(function (d) { return d.podil > 0 && d.podil < 100; });
+      host.style.backgroundImage = linky.map(function () { return 'linear-gradient(var(--graf-vodic), var(--graf-vodic))'; }).join(', ') || 'none';
+      host.style.backgroundPosition = linky.map(function (d) { return '0 ' + ((1 - d.podil / 100) * (pas - zaklad)).toFixed(1) + 'px'; }).join(', ');
+    }
+    if (host.style.getPropertyValue('--graf-osa-stred') !== sStrop) {
+      host.style.setProperty('--graf-osa-stred', sStrop);
+    }
+
+    // Vnitřní dílek jako span v obalu. Pseudoprvek ::before už nese
+    // strop a druhý popis neumí; span v pásu by se počítal jako sloupec
+    // (shoda.js, .bars > *), takže zbývá sourozenec pásu v obalu,
+    // tedy místo, kde leží .strop i .ref.
+    var obal = host.closest ? (host.closest('.graf') || host.parentElement) : null;
+    if (!obal || obal === host) return;
+    var span = obal.querySelector('.graf-osa-vnitrni');
+    if (stredIdx < 1) {
+      if (span) span.parentNode.removeChild(span);
+      return;
+    }
+    if (!span) {
+      span = document.createElement('span');
+      span.className = 'graf-osa-vnitrni';
+      // Na konec obalu: strop a ryska stojí v pořadí za pásem a nový
+      // uzel patří za ně, aby nic nepředsadil.
+      obal.appendChild(span);
+    }
+    var sVnitrni = format(dilky[stredIdx].hodnota, false);
+    if (span.textContent !== sVnitrni) span.textContent = sVnitrni;
+    // Výška v bodech od základny, měřeno na střed písma linky: osa
+    // 50 000 s krokem 20 000 má prostřední popsaný dílek na 40
+    // procentech plochy dat, tedy při pas 74 a zaklad 20 je to 21,6
+    // bodu nad základnou. CSS si přičte vlastní zaklad a středí.
+    var vyskaPx = (dilky[stredIdx].podil / 100 * (pas - zaklad)).toFixed(1) + 'px';
+    if (span.style.getPropertyValue('--graf-osa-stred-vnitrni-vyska') !== vyskaPx) {
+      span.style.setProperty('--graf-osa-stred-vnitrni-vyska', vyskaPx);
+    }
+  }
+
+  /** Výška pásu v bodech. Pás ji nese ve vlastnosti --graf-pas, kterou
+      píše grafy.css; číst ji z computed style je jediné poctivé řešení,
+      protože modul žádné číslo neposílá a kresba si rozměry brát smí
+      jen z tokenů (hlavička, bod 1). */
+  function vyskaPasu(host) {
+    var st = getComputedStyle(host);
+    var v = parseFloat(st.getPropertyValue('--graf-pas'));
+    if (isFinite(v) && v > 0) return v;
+    // Pás, který token nemá (GitHub okno mimo .graf obal), se ptá své
+    // skutečné výšky. To není dotaz na šířku okna: výška pásu je věc
+    // dat, ne plochy.
+    var r = host.getBoundingClientRect();
+    return (r.height > 0) ? r.height : 74;
+  }
+
+  /** Poloha základny pásu v bodech, z tokenu --graf-zaklad. Spark ji
+      nemá a základna stojí na nule; Report ji má 12, Cash 20. */
+  function vyskaZakladu(host) {
+    var st = getComputedStyle(host);
+    var v = parseFloat(st.getPropertyValue('--graf-zaklad'));
+    return (isFinite(v) && v >= 0) ? v : 0;
   }
 
   /**
@@ -1895,6 +2012,13 @@ window.Etalon = window.Etalon || {};
    * jedno konkrétní číslo a tím je vrchol roku. Sloupce kreslí moduly,
    * kresba do nich jen doplňuje, takže tohle běží v osaz(), kterým
    * projde každé překreslení každého pásu v appce.
+   *
+   * Vlna 17, fáze 2: při osmi sloupcích a míň dostane cifru KAŽDÝ
+   * sloupec, ne jen vítěz (ECharts label, D3 bar annotation). Pás
+   * šestadvaceti týdnů má na pozici 26,4 bodu a tam se vedle sebe
+   * dvě čísla nesvedou, takže nad osmi sloupci se vrací staré pravidlo,
+   * tedy maximum a poslední. Poslední v pořadí zůstává: je to dnešek,
+   * tedy ta hodnota, kvůli které se na graf většinou kouká.
    *
    * Výška se čte z INLINE stylů, ne z měření: díly rostou přechodem
    * (pohyb.css) a měřené výšky by závodily s animací, takže nejvyšší
@@ -1924,9 +2048,12 @@ window.Etalon = window.Etalon || {};
   function konCifra(pas, bezDat) {
     if (!pas.classList.contains('bars')) return null;
 
+    var deti = [].slice.call(pas.children);
+    var vsichni = deti.length > 0 && deti.length <= 8;
+
     var vitez = null, nejVyska = 0;
     if (!bezDat) {
-      [].slice.call(pas.children).forEach(function (sloupec) {
+      deti.forEach(function (sloupec) {
         // Dvojdílné sloupce se sčítají: oba díly jdou proti témuž stropu,
         // takže součet je ta hodnota, kterou stupnice měří.
         var vyska = 0;
@@ -1944,13 +2071,26 @@ window.Etalon = window.Etalon || {};
       if (vlastni && vlastni.textContent) vitez = null;
     }
 
-    var hodnota = '';
-    if (vitez) {
-      var t = vitez.title || '';
-      var carka = t.indexOf(', ');
-      hodnota = carka < 0 ? '' : t.slice(carka + 2);
-      if (hodnota.indexOf(', ') >= 0 || !/\d/.test(hodnota)) hodnota = '';
-      if (!hodnota) vitez = null;
+    // CIFRA NAD KAŽDÝM SLOUPCEM při osmi a míň. Hodnota stojí v titulku
+    // za poslední čárkou; titulek s víc číslicovými segmenty (min na
+    // GitHubu) se nepíše, protože volba by hádala. Kdo má vlastní .cif,
+    // ji použije a druhou nedostane: dvě čísla na jednom sloupci jsou
+    // horší než jedno.
+    var merit = [];
+    if (vsichni && !bezDat) {
+      deti.forEach(function (sloupec) {
+        var hodnota = hodnotaTitulku(sloupec);
+        var vlastniCif = sloupec.querySelector('.cif');
+        if (!hodnota || (vlastniCif && vlastniCif.textContent)) return;
+        merit.push({ sloupec: sloupec, hodnota: hodnota });
+      });
+      // Vítěz mezi nimi nedostane druhou cifru, dostává svou z této
+      // dávky; kon-cifra samostatná by stála na stejném místě.
+      if (vitez && merit.length) {
+        for (var m = 0; m < merit.length; m++) {
+          if (merit[m].sloupec === vitez) { vitez = null; break; }
+        }
+      }
     }
 
     // Cizí cifry pryč, vítězova zůstává i s uzlem. Přestavět uzel
@@ -1959,28 +2099,56 @@ window.Etalon = window.Etalon || {};
     var stara = pas.querySelectorAll('.bar > .kon-cifra');
     for (var s = 0; s < stara.length; s++) {
       if (!vitez || stara[s].parentNode !== vitez) {
-        stara[s].parentNode.removeChild(stara[s]);
+        if (stara[s].parentNode) stara[s].parentNode.removeChild(stara[s]);
       }
     }
-    if (!vitez) return null;
 
-    var span = vitez.querySelector('.kon-cifra');
+    var span = null;
+    if (vitez) {
+      span = umistiKonCifru(vitez, hodnotaTitulku(vitez));
+    }
+    // Dávka cifry nad všemi sloupci. Měří se taky v osaz(), tedy
+    // celá najednou, protože jinak by si čísla stála navzájem v cestě
+    // a nepřišlo by se na to, dokud by se pás nezměřil.
+    var davka = [];
+    merit.forEach(function (zadost) {
+      var jeden = umistiKonCifru(zadost.sloupec, zadost.hodnota);
+      if (jeden) davka.push(jeden);
+    });
+    if (span) davka.push(span);
+    return davka.length ? davka : null;
+  }
+
+  /** Hodnota z titulku sloupce. Titulek je "jméno, hodnota" a píše se
+      jen tehdy, když za poslední čárkou stojí jediný segment s číslicí;
+      tam, kde jich je víc (week of Jul 12, 3 commits, mine 2), by volba
+      hádala a graf, který hádá, raději mlčí. */
+  function hodnotaTitulku(sloupec) {
+    var t = sloupec.title || '';
+    var carka = t.indexOf(', ');
+    if (carka < 0) return '';
+    var hodnota = t.slice(carka + 2);
+    if (hodnota.indexOf(', ') >= 0 || !/\d/.test(hodnota)) return '';
+    return hodnota;
+  }
+
+  /** Postaví nebo vrátí cifru nad sloupcem a zapíše do ní hodnotu.
+      Vrací uzel nebo null, když sloupec žádnou hodnotu nemá. */
+  function umistiKonCifru(sloupec, hodnota) {
+    if (!hodnota) return null;
+    var span = sloupec.querySelector('.kon-cifra');
     if (!span) {
       span = document.createElement('span');
       span.className = 'kon-cifra';
       // Až na konec sloupce: moduly sahají na děti indexem (duo, pop),
       // uzel vložený dopředu by jim posunul pořadí.
-      vitez.appendChild(span);
+      sloupec.appendChild(span);
     }
     if (span.textContent !== hodnota) span.textContent = hodnota;
     // Starý posun musí pryč, jinak by se za chvíli měřila cifra už
     // jednou doražená a posuny by se sčítaly, dokud by cifra neodešla
-    // z opačné strany. Patří k zápisu, tedy sem, ne k měření: mezi
-    // vynulováním a měřením smí projít zápis jiného pásu, mezi měřením
-    // a zápisem už ne.
+    // z opačné strany. Patří k zápisu, tedy sem, ne k měření.
     span.style.removeProperty('--posun');
-    // Změří a usadí se až v dávce v osaz(), viz hlavička tam. Vrací se
-    // proto uzel, ne hotový výsledek.
     return span;
   }
 
@@ -2024,8 +2192,11 @@ window.Etalon = window.Etalon || {};
     }
 
     var cizi = [];
-    [].slice.call(pas.querySelectorAll('.bar > .cif')).forEach(function (c) {
-      if (!c.textContent) return;
+    // Překážkou je vlastní .cif modulu i kon-cifra sousedního sloupce:
+    // od vlny 17 fáze 2 stojí cifra nad každým z osmi sloupců a míň,
+    // takže se sousedé potkávají i tam, kde dřív stála jen jedna.
+    [].slice.call(pas.querySelectorAll('.bar > .cif, .bar > .kon-cifra')).forEach(function (c) {
+      if (!c.textContent || c === span) return;
       var rc = c.getBoundingClientRect();
       if (rc.width) cizi.push(rc);
     });
@@ -2073,14 +2244,14 @@ window.Etalon = window.Etalon || {};
       return d.classList && d.classList.contains('pusto');
     });
     pas.classList.toggle('bez-dat', bezDat);
-    var span = konCifra(pas, bezDat);
+    var cifry = konCifra(pas, bezDat);
     var rodic = pas.parentElement;
-    if (!rodic) return span;
+    if (!rodic) return cifry;
     var veta = null;
     for (var i = 0; i < rodic.children.length; i++) {
       if (rodic.children[i].classList.contains('graf-prazdno')) { veta = rodic.children[i]; break; }
     }
-    if (!bezDat) { if (veta) veta.parentNode.removeChild(veta); return span; }
+    if (!bezDat) { if (veta) veta.parentNode.removeChild(veta); return cifry; }
     var text = pas.getAttribute('data-prazdno') || 'Nothing to show yet';
     if (!veta) {
       veta = document.createElement('p');
@@ -2090,7 +2261,7 @@ window.Etalon = window.Etalon || {};
       rodic.appendChild(veta);
     }
     if (veta.textContent !== text) veta.textContent = text;
-    return span;
+    return cifry;
   }
 
   // ============================================================
@@ -2110,7 +2281,15 @@ window.Etalon = window.Etalon || {};
   /** Prázdný stav. Není to nula: řada samých nul se kreslí stopami na
       základně (05-graf.js, STOPA), kdežto tohle je stav "nemám co
       kreslit". Graf o dvanácti nulách by tvrdil, že se dvanáct nul
-      změřilo, a to je nepravda o datech, ne o kresbě. */
+      změřilo, a to je nepravda o datech, ne o kresbě.
+
+      Vlna 17, fáze 2: věta dostává ILUSTRATIVNÍ STOPU, tedy dvě
+      tři vodorovné ryty jako nedokončenou osu. Jednotný tvar pro
+      všechny kresby (ECharts empty state, jen v naší řeči rytin):
+      stejná značka říká tutéž věc u čáry, prstence i pásu, takže
+      prázdno není hádanka, kterou kresba zrovna kreslí. Kresba je
+      z písma jako ASCII_SCHODY v 40-obchod.js, ale kratší, protože
+      věta pod ní nese smysl, kresba jen tvar. */
   function prazdno(host, text) {
     // Hostitel se VYPRÁZDNÍ, teprve pak se hláška postaví. Naměřeno na
     // Runway na 402: čtyři návštěvy obrazovky bez znovunačtení daly
@@ -2122,10 +2301,22 @@ window.Etalon = window.Etalon || {};
     // grafem o 42,8 bodu na každou návštěvu.
     if (!host) return null;
     host.textContent = '';
+    var box = document.createElement('div');
+    box.className = 'graf-prazdno-box';
+    var stopa = document.createElement('pre');
+    stopa.className = 'ascii';
+    stopa.setAttribute('aria-hidden', 'true');
+    // Dvě patky a jedna vodorovná rýha: osa, na které nic nestojí.
+    // <em> je jediná věc kresby, co smí mít plnou tuš (etalon.css).
+    // Piše se innerHTML, ale z vlastní konstanty: nic od uživatele
+    // ani z dat sem nepřijde.
+    stopa.innerHTML = '  |<em>__</em>\n  |\n__|';
+    box.appendChild(stopa);
     var p = document.createElement('p');
     p.className = 'graf-prazdno';
     p.textContent = text || 'Nothing to show yet';
-    host.appendChild(p);
+    box.appendChild(p);
+    host.appendChild(box);
     return p;
   }
 
@@ -2737,6 +2928,9 @@ window.Etalon = window.Etalon || {};
       return okapNahore + (vyskaDat - okapNahore) * (1 - podil / 100);
     }
     var format = (typeof o.format === 'function') ? o.format : cislo;
+    var druh = host.getAttribute('data-druh') || o.druh || '';
+    var formatOsyRadku = (druh && g.formatOsy)
+      ? g.formatOsy(druh) : function (x) { return g.cisloKratce(x); };
     var popisky = Array.isArray(o.popisky) ? o.popisky : [];
     var pocet = rady[0].hodnoty.length;
 
@@ -2808,7 +3002,7 @@ window.Etalon = window.Etalon || {};
        měří šířku na bod. */
     if (o.osaY) {
       var nejsirsiOsa = sirkaPopiskuOsy(host, 'kresba cara',
-        g.osa(strop, 0, dno).map(function (d) { return g.cisloKratce(d.hodnota); }));
+        g.osa(strop, 0, dno).map(function (d) { return formatOsyRadku(d.hodnota, d.hodnota === strop); }));
       var navicOsa = Math.max(0, Math.ceil(nejsirsiOsa) + 12 - okrajY);
       if (navicOsa > 0) { okrajY += navicOsa; r.sirka = Math.max(160, r.sirka - navicOsa); }
     }
@@ -2867,7 +3061,7 @@ window.Etalon = window.Etalon || {};
           x: des(okrajY - 4), y: des(Math.max(12, yPodilu(d.podil) - 1)),
           'text-anchor': 'end'
         });
-        t.textContent = g.cisloKratce(d.hodnota);
+        t.textContent = formatOsyRadku(d.hodnota, d.hodnota === strop);
         cislovka(t, 'osa');
         mrez.appendChild(t);
       });
@@ -2882,7 +3076,7 @@ window.Etalon = window.Etalon || {};
         // V appce dnes žádná čára bez svislé osy není (20-penize.js
         // a 60-vyhled.js posílají osaY: true), takže nezměřeno v appce.
         atr(t, { x: 8, y: des(Math.max(12, yPodilu(d.podil) - 3)) });
-        t.textContent = format(d.hodnota);
+        t.textContent = druh ? formatOsyRadku(d.hodnota, d.hodnota === strop) : format(d.hodnota);
         // Dílek leží NAD daty, ne vedle nich: bez lemu ho čára přejede.
         cislovka(t, 'uvnitr');
         mrez.appendChild(t);
@@ -3147,7 +3341,7 @@ window.Etalon = window.Etalon || {};
     // 11. LEGENDA. Jen když je řad víc než jedna.
     if (rady.length > 1 && o.legenda !== false) {
       var leg = legenda(rady.map(function (rada, k) {
-        return { jmeno: rada.jmeno, trida: 'r' + k + (rada.tuz ? ' ' + rada.tuz : ''), index: k };
+        return { jmeno: rada.jmeno, trida: 'r' + k + (rada.tuz ? ' ' + rada.tuz : '') + (rada.carkovana ? ' carkovana' : ''), index: k };
       }), { tvar: o.tvarLegendy });
       leg.__kresba = s;
       host.appendChild(leg);
@@ -3247,7 +3441,8 @@ window.Etalon = window.Etalon || {};
     }
     var sirka = o.sirka > 0 ? o.sirka : t('--jiskra-sirka', 120);
     var vyska = o.pas > 0 ? o.pas : t('--jiskra-pas', 18);
-    var strop = (o.strop > 0) ? o.strop : g.stupnice(hodnoty).strop;
+    var cil = typeof o.cil === 'number' && isFinite(o.cil) && o.cil >= 0 ? o.cil : null;
+    var strop = (o.strop > 0) ? o.strop : g.stupnice(hodnoty, cil).strop;
     var format = (typeof o.format === 'function') ? o.format : cislo;
     // Čára se kreslí uvnitř tahu, ne na hraně: bod na nule by měl
     // půlku tahu pod plochou a usekl by se.
@@ -3265,6 +3460,12 @@ window.Etalon = window.Etalon || {};
       viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img'
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
+    if (cil !== null && cil <= strop) {
+      var voditko = tvor('line', 'cil-vodic');
+      var cy = okraj + (1 - cil / strop) * Math.max(2, vyska - okraj * 2);
+      atr(voditko, { x1: 0, y1: des(cy), x2: sirka, y2: des(cy), 'aria-hidden': 'true' });
+      s.appendChild(voditko);
+    }
     var p = prechod('rada r0');
     s.appendChild(p.defs);
     var pl = tvor('path', 'rada r0 vypln');
@@ -3323,7 +3524,8 @@ window.Etalon = window.Etalon || {};
       var popis = (o.popisky && o.popisky[i]) ? o.popisky[i] : '';
       var hodnota = (b.hodnota === null) ? '' : format(b.hodnota) +
         (o.jednotka ? ' ' + o.jednotka : '');
-      g1.setAttribute('data-bublina', popis ? popis + '\n' + hodnota : hodnota);
+      g1.setAttribute('data-bublina', (popis ? popis + '\n' + hodnota : hodnota) +
+        (cil !== null && o.cilPopis ? '\n' + o.cilPopis : ''));
       cileG.appendChild(g1);
     });
 
@@ -3343,6 +3545,7 @@ window.Etalon = window.Etalon || {};
     } else {
       stavCisel(s, 'zadna');
     }
+    pristupny(s);
     return s;
   }
 
@@ -3439,11 +3642,11 @@ window.Etalon = window.Etalon || {};
     if (!host) return null;
     o = o || {};
     var g = G();
-    var dily = (o.dily || []).filter(function (d) { return d && isFinite(d.hodnota); });
+    var dily = (o.dily || []).filter(function (d) { return d && typeof d.hodnota === 'number' && isFinite(d.hodnota) && d.hodnota >= 0; });
     host.textContent = '';
     host.classList.add('graf-host');
     var hodnoty = dily.map(function (d) { return d.hodnota; });
-    if (!g || g.prazdno(hodnoty) || !hodnoty.some(function (x) { return x > 0; })) {
+    if (!g || g.prazdno(hodnoty)) {
       prazdno(host, o.prazdno);
       return null;
     }
@@ -3539,6 +3742,14 @@ window.Etalon = window.Etalon || {};
         c.setAttribute('stroke-dasharray', des(k.delka) + ' ' + des(obvod));
       });
     });
+    if (!soucet) {
+      var nulovy = atr(tvor('circle', 'nulovy-prstenec cil'), {
+        cx: stred, cy: stred, r: des(polomer), 'stroke-width': tah,
+        'data-od': 0, 'data-do': 1,
+        'data-bublina': (o.popis || 'Total') + '\n' + format(0)
+      });
+      kolo.appendChild(nulovy);
+    }
     /* TĚLO PRSTENCE: týž kruh potažený světelným spádem, tedy bílá
        shora a břidlice zdola přes celou tloušťku tahu. Prstenec tím
        přestane být čárkou po kružnici a začne být obroučkou. Hranice
@@ -3761,6 +3972,7 @@ window.Etalon = window.Etalon || {};
        a aria-label. Stav se hlásí, aby ho dráha grafy.css našla
        i tady. */
     stavCisel(s, 'zadna');
+    pristupny(s);
     return s;
   }
 
@@ -3867,7 +4079,7 @@ window.Etalon = window.Etalon || {};
       s.appendChild(celkovy);
       if (popisky[i]) {
         var t2 = tvor('text', 'popisek');
-        atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
+        atr(t2, { x: des(i === 0 ? x : (i === sloupce.length - 1 ? x + sirka : x + sirka / 2)), y: pas - 4, 'text-anchor': i === 0 ? 'start' : (i === sloupce.length - 1 ? 'end' : 'middle') });
         t2.textContent = popisky[i];
         s.appendChild(t2);
       }
@@ -3928,11 +4140,11 @@ window.Etalon = window.Etalon || {};
     if (!host) return null;
     o = o || {};
     var g = G();
-    var hodnota = Number(o.hodnota);
+    var hodnota = o.hodnota === null || o.hodnota === '' || o.hodnota === undefined ? NaN : Number(o.hodnota);
     host.textContent = '';
     host.classList.add('graf-host');
     if (!g || !isFinite(hodnota)) { prazdno(host, o.prazdno); return null; }
-    var max = (Number(o.max) > 0) ? Number(o.max) : 100;
+    var max = (isFinite(Number(o.max)) && Number(o.max) > 0) ? Number(o.max) : 100;
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var podil = Math.min(1, Math.max(0, hodnota / max));
 
@@ -3961,10 +4173,14 @@ window.Etalon = window.Etalon || {};
     s.appendChild(draha);
 
     var skupina = tvor('g', 'cil');
+    var zasah = tvor('rect', 'cil-pole');
+    atr(zasah, { x: 0, y: 0, width: vel, height: vel / 2 + tah, fill: 'transparent' });
+    skupina.appendChild(zasah);
     if (podil > 0) {
       var a1 = Math.PI - podil * Math.PI;
       var k1 = bod(a1);
-      var velky = podil > 0.5 ? 1 : 0;
+      // Měřák pokrývá pouze půlkruh, jeho díl nikdy nepřesáhne 180 stupňů.
+      var velky = 0;
       var oblouk = tvor('path', 'hodnota');
       atr(oblouk, { d: 'M ' + zac[0] + ' ' + zac[1] + ' A ' + r + ' ' + r + ' 0 ' + velky + ' 1 ' + k1[0] + ' ' + k1[1] });
       skupina.appendChild(oblouk);
@@ -4025,7 +4241,9 @@ window.Etalon = window.Etalon || {};
     var pasma = Array.isArray(o.pasma) ? o.pasma : [];
     host.textContent = '';
     host.classList.add('graf-host');
-    var pocty = pasma.map(function (p) { return Number(p.pocet) || 0; });
+    var pocty = pasma.map(function (p) {
+      return p && typeof p.pocet === 'number' && isFinite(p.pocet) && p.pocet >= 0 ? p.pocet : null;
+    });
     if (!g || !pasma.length || g.prazdno(pocty)) { prazdno(host, o.prazdno); return null; }
 
     var st = getComputedStyle(host);
@@ -4038,9 +4256,11 @@ window.Etalon = window.Etalon || {};
     var pas = t('--hist-pas', 110);
     var zaklad = t('--hist-zaklad', 18);
     var vyskaDat = Math.max(8, pas - zaklad);
-    var strop = g.stupnice(pocty).strop;
+    var strop = g.stupnice(pocty, Math.max.apply(null, pocty)).strop;
     var format = (typeof o.format === 'function') ? o.format : cislo;
-    var sirkaVse = pasma.length * sirka + (pasma.length - 1) * mezera;
+    var vlevo = 32;
+    var sirkaVse = vlevo + pasma.length * sirka + (pasma.length - 1) * mezera;
+    host.classList.add('kresba-roluje');
 
     var s = tvor('svg', 'kresba histogram');
     atr(s, {
@@ -4049,9 +4269,24 @@ window.Etalon = window.Etalon || {};
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
 
+    var mrez = tvor('g', 'mrez');
+    var posledniY = Infinity;
+    g.osa(strop).forEach(function (d) {
+      if (d.hodnota % 1) return;
+      var y = des(vyskaDat * (1 - d.podil / 100));
+      mrez.appendChild(atr(tvor('line', 'vodic'), { x1: vlevo, y1: y, x2: sirkaVse, y2: y }));
+      if (posledniY - y >= 20) {
+        posledniY = y;
+        var pop = atr(tvor('text', 'dilek'), { x: vlevo - 5, y: Math.max(12, y + 3), 'text-anchor': 'end' });
+        pop.textContent = cislo(d.hodnota);
+        mrez.appendChild(pop);
+      }
+    });
+    s.appendChild(mrez);
     pasma.forEach(function (p, i) {
-      var x = i * (sirka + mezera);
-      var h = strop > 0 ? ((Number(p.pocet) || 0) / strop) * vyskaDat : 0;
+      if (!p) return;
+      var x = vlevo + i * (sirka + mezera);
+      var h = pocty[i] !== null ? pocty[i] / strop * vyskaDat : 0;
       var skupina = tvor('g', 'cil');
       var r = tvor('rect', 'sloupec');
       atr(r, {
@@ -4063,7 +4298,8 @@ window.Etalon = window.Etalon || {};
       atr(hit, { x: des(x), y: 0, width: sirka, height: pas - zaklad });
       skupina.appendChild(hit);
       skupina.setAttribute('data-x', des(x + sirka / 2));
-      skupina.setAttribute('data-bublina', (p.popis || '') + '\n' + format(Number(p.pocet) || 0));
+      skupina.setAttribute('data-bublina', (p.popis || '') + '\n' +
+        (pocty[i] === null ? 'No data' : format(pocty[i])));
       s.appendChild(skupina);
       // POČET NAD SLOUPCEM, 3. září. Histogram říká, kolikrát se
       // hodnota stala, a to číslo do téhle chvíle bylo jen v bublině.
@@ -4082,12 +4318,12 @@ window.Etalon = window.Etalon || {};
         x: des(x + sirka / 2), y: des(pas - zaklad - h - 5),
         'data-vrsek': des(pas - zaklad - h), 'text-anchor': 'middle'
       });
-      poc.textContent = format(Number(p.pocet) || 0);
+      poc.textContent = pocty[i] === null ? "" : format(pocty[i]);
       neseCislo(skupina);
       s.appendChild(poc);
       if (p.popis) {
         var t2 = tvor('text', 'popisek');
-        atr(t2, { x: des(x + sirka / 2), y: pas - 4, 'text-anchor': 'middle' });
+        atr(t2, { x: des(i === 0 ? x : (i === pasma.length - 1 ? x + sirka : x + sirka / 2)), y: pas - 4, 'text-anchor': i === 0 ? 'start' : (i === pasma.length - 1 ? 'end' : 'middle') });
         t2.textContent = p.popis;
         s.appendChild(t2);
       }
@@ -4166,12 +4402,13 @@ window.Etalon = window.Etalon || {};
       }
       var vzorek = document.createElement('i');
       vzorek.className = 'vzorek ' + (p.trida || '');
+      vzorek.setAttribute('aria-hidden', 'true');
       kus.appendChild(vzorek);
       var jm = document.createElement('i');
       jm.className = 'jmeno';
       jm.textContent = p.jmeno || '';
       kus.appendChild(jm);
-      if (p.hodnota) {
+      if (p.hodnota !== undefined && p.hodnota !== null && p.hodnota !== '') {
         var h = document.createElement('i');
         h.className = 'hodnota';
         h.textContent = p.hodnota;
@@ -4211,6 +4448,8 @@ window.Etalon = window.Etalon || {};
     schovej: schovej,
     sledujKresbu: sledujKresbu,
     obnovKresbu: obnovKresbu,
+    // Externí SVG mřížky používá stejnou klávesnici jako vlastní kresby.
+    pristupny: pristupny,
     // Volá 05-graf.js z osad() při každém překreslení cizího pásu.
     osaz: osaz,
     // Vystavuje se pro kresby.js: prstence tam mají tentýž popisek

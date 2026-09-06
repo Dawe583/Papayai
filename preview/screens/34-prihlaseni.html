@@ -74,6 +74,13 @@
      není místo, ze kterého se odchází bokem. -->
 <style>
   .s-prihlaseni [hidden] { display: none !important; }
+  /* Krátká věta patří 8 px pod nadpis. Sousední marginy se slévají:
+     samotných 12 nebo 8 px na větě ponechalo 16 px z .title. Ve skeu
+     pak obsah končil na 572,8 px a s pevnou patou 24 px vyšel scroll
+     597 proti stage 594. Obě strany mezery používají tentýž token;
+     ověřeno v obou materiálech a skinech: stageOver 0, rezerva 24 px. */
+  .s-prihlaseni [data-p="prihNikdo"] > .title { margin-bottom: var(--s1); }
+  .s-prihlaseni [data-p="prihVeta"] { margin-top: var(--s1); }
 
   /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Táž záplata
      jako v 33-pripojeni.html a ze stejného důvodu: popisek u šipky

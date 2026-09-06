@@ -278,6 +278,36 @@
      jako v seznamu; tabular-nums je drží na svislici (vkus T3). */
   .s-kasa .q-preklop-radek .tab { font-variant-numeric: tabular-nums; }
 
+  /* Čtyři boky ve společném rozvržení zarovnávají spodní hrany.
+     Daňovou kartu tím na 1440 px natáhly z 99,1 na 308,2 px. Skutečná
+     karta zůstává vysoká podle obsahu, i když sousední průhledný bok
+     vyplňuje celou řadu. Selektor odpovídá pravidlu rozvržení v app.css,
+     aby jeho :has() nepřebilo zarovnání této součástky. */
+  body.app .view > .screen.s-kasa > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+    > .q-karta.deska-bok { align-self: start; }
+  /* Samotné min-height zachrání obsah karty, ale automatická řada
+     mřížky stále vyhradila DPH jen 36 px místo 95,4 nebo 112,8 px
+     podle zalomení. Výška podle obsahu předá mřížce skutečný rozměr,
+     takže následující bok už nepřekrývá pruh a jeho popisek. */
+  .s-kasa .q-karta.deska-bok { height: max-content; }
+
+  /* Ve trech drahach ma danova karta 99,1 px, zatimco sousedni naklady
+     308,2 px. Kdyz dan stala prvni, nechala v hlavni draze do volice
+     plateb 233,1 px prazdna. Druha draha ji necha v prirozene vysce,
+     prvni vyplni souvisejici seznam nakladu: mezera pod nim je 24 px.
+     Zbytek hlavni drahy zustava na dosavadnim maximu 193,6 px.
+     Meni se jen umisteni, nikoli vyska, odsazeni nebo povrch karty. */
+  @container deska (min-width: 858px) and (max-width: 1151px) {
+    body.app .view > .screen.s-kasa > .stage > .q-karta.deska-bok:has([data-p="danSklo"]) {
+      grid-column: 2;
+    }
+  }
+
+  /* Knihovni zahlavi pruhu ma 6 px, Cash drzi zebrik 8 px. Oprava
+     skutecne vysky DPH tu drive orezanou mezeru odhalila. */
+  .s-kasa .q-pruh-hlava { margin-bottom: var(--s1); }
+
+
   /* Karta, která je zároveň bokem, se na stole vysouvala ze své dráhy
      na obě strany o 16 bodů. Cash tu dvojici značek nese dvakrát, na
      kartě limitu DPH a na kartě daně, a našlo se to tady; vada ale
@@ -445,7 +475,10 @@
     align-items: center; gap: var(--s2); padding-left: var(--s2);
   }
   .s-kasa .row.vyber .k { min-width: 0; overflow: hidden; }
-  .s-kasa .row.vyber .v { flex: none; white-space: nowrap; }
+  /* Částka má přednost před pružným sloupcem názvu faktury. Sdílený
+     skeu řádek jí na 375 px přidělil 31,2 až 32 px, ale 10,000 měří
+     46,9 px. Číslo se nesmršťuje, název dál používá zbývající šířku. */
+  body.app .s-kasa .row.vyber > .v { flex: none; min-width: max-content; white-space: nowrap; }
 
   /* ZAŠKRTÁVÁTKO U FAKTURY JE KRABICE 44 BODŮ S KRESBOU 20 UVNITŘ.
 
@@ -1185,8 +1218,8 @@
            ťukací řádky a doktrína chce, aby tabulátor šel hlava, ČELO,
            BOK. Na telefonu tím obojí dosedne na konec desky, kam patří:
            paušál je obchodní údaj a cesty jsou odbočky. -->
-      <div class="deska-bok" data-p="bokCesty">
-        <div class="mt3" data-p="pausalBlok">
+      <div class="deska-bok mt3" data-p="bokCesty">
+        <div data-p="pausalBlok">
           <div class="head-line zkrat">
             <span class="lbl">Retainers from care</span>
             <span class="lbl cislo" data-p="pausal">10,000 Kč a month</span>

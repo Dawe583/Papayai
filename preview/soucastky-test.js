@@ -1,0 +1,104 @@
+/* Regrese společných komponent nad skutečným pultem, bez sestavení.
+   PLAYWRIGHT_PATH=/cesta/playwright node preview/soucastky-test.js */
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('file://' + path.join(__dirname, 'knihovna.html'));
+    assert.equal(await page.locator('body').evaluate(e => e.classList.contains('plochy')), true);
+    assert.ok(await page.locator('.panel.skin-noc').count() > 0);
+    const track = await page.locator('.q-rozsah-draha').first().evaluate(e => getComputedStyle(e, '::before').boxShadow);
+    assert.notEqual(track, 'none');
+    assert.equal(await page.locator('.q-pole-auto > label').first().evaluate(e => {
+      const label=e.getBoundingClientRect(), host=e.parentElement.getBoundingClientRect();
+      return label.top >= host.top && label.bottom <= host.bottom;
+    }), true, 'Textarea label stays beside its field');
+    await page.locator('[data-pult-material="sklo"]').click();
+    assert.equal(await page.locator('body').evaluate(e => e.classList.contains('plochy')), false);
+    assert.equal(await page.locator('[data-pult-material="sklo"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-pult-material="plochy"]').click();
+    const numbers = await page.evaluate(() => {
+      const S = Etalon.soucastky;
+      function field(attrs, value) {
+        const h = document.createElement('div');
+        for (const [k,v] of Object.entries(attrs)) h.setAttribute(k,v);
+        h.innerHTML = '<button data-cislo-menis>-</button><input><button data-cislo-vic>+</button>';
+        h.querySelector('input').value = value;
+        document.body.appendChild(h); S.cisloKrok(h); return h;
+      }
+      const a = field({}, '3'); a.querySelector('[data-cislo-vic]').click();
+      const b = field({'data-min':'-0.5','data-max':'1','data-krok':'0.1'}, '-0.5');
+      let changes = 0; b.addEventListener('change', () => changes++);
+      for (let i=0;i<8;i++) b.querySelector('[data-cislo-vic]').click();
+      const decimal = b.querySelector('input').value;
+      b.querySelector('input').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+      const result = { normal: a.querySelector('input').value, decimal, changes, end: b.querySelector('input').value, upperDisabled: b.querySelector('[data-cislo-vic]').disabled };
+      a.remove(); b.remove(); return result;
+    });
+    assert.equal(numbers.normal, '4');
+    assert.equal(numbers.decimal, '0.3');
+    assert.equal(numbers.end, '1');
+    assert.equal(numbers.upperDisabled, true);
+    assert.equal(numbers.changes, 9);
+    const range = await page.evaluate(() => {
+      const h = document.createElement('div');
+      h.setAttribute('data-min','-1'); h.setAttribute('data-max','1');
+      h.setAttribute('data-od','0'); h.setAttribute('data-do','0'); h.setAttribute('data-krok','0.1');
+      h.innerHTML='<div class="q-rozsah-draha" style="width:200px"><button data-rozsah-palec="od"></button><button data-rozsah-palec="do"></button><i class="q-rozsah-vypln"></i></div>';
+      document.body.appendChild(h); Etalon.soucastky.rozsah(h);
+      const [a,b]=h.querySelectorAll('button'), initial=[a.getAttribute('aria-valuenow'),b.getAttribute('aria-valuenow')];
+      for(let i=0;i<3;i++) b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+      const decimal=b.getAttribute('aria-valuenow'), label=b.getAttribute('aria-valuetext');
+      a.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+      const bounded=a.getAttribute('aria-valuenow'); h.remove();
+      const equal=document.createElement('div'); equal.setAttribute('data-min','0'); equal.setAttribute('data-max','0');
+      equal.innerHTML='<div class="q-rozsah-draha"><button data-rozsah-palec="od"></button><button data-rozsah-palec="do"></button></div>';
+      document.body.appendChild(equal); Etalon.soucastky.rozsah(equal);
+      const zero=[...equal.querySelectorAll('button')].every(b=>b.style.left==='0%'&&b.getAttribute('aria-valuenow')==='0');equal.remove();
+      return {initial,decimal,label,bounded,zero};
+    });
+    assert.deepEqual(range.initial,['0','0']);
+    assert.equal(range.decimal,'0.3');
+    assert.equal(range.label,'0.3 Kc');
+    assert.equal(range.bounded,'0.3');
+    assert.equal(range.zero,true);
+    const upload = await page.evaluate(() => {
+      const h = document.querySelector('[data-nahrat]'), input = h.querySelector('input');
+      let changes = 0; h.addEventListener('change', () => changes++);
+      function drop(files) { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); h.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt})); }
+      drop([new File(['pdf'], 'doc.pdf', {type:'application/pdf'})]);
+      const first = { name:input.files[0].name,changes };
+      drop([new File(['bad'], 'script.js', {type:'text/javascript'})]);
+      const reject = { changes, name:input.files[0].name, invalid:input.getAttribute('aria-invalid') };
+      input.multiple = false;
+      drop([new File(['a'],'one.pdf',{type:'application/pdf'}),new File(['b'],'two.pdf',{type:'application/pdf'})]);
+      const multiple = { count:input.files.length,changes };
+      input.disabled = true;
+      drop([new File(['b'],'blocked.pdf',{type:'application/pdf'})]);
+      return { first,reject,multiple,disabledName:input.files[0].name,changes };
+    });
+    assert.deepEqual(upload.first, {name:'doc.pdf',changes:1});
+    assert.deepEqual(upload.reject, {name:'doc.pdf',changes:1,invalid:'true'});
+    assert.deepEqual(upload.multiple, {count:1,changes:1});
+    assert.equal(upload.disabledName, 'doc.pdf');
+    const swatches = page.locator('[data-barva]').first().locator('[role="radio"]');
+    await swatches.nth(0).click();
+    await swatches.nth(1).evaluate(e => e.setAttribute('aria-disabled','true'));
+    await swatches.nth(1).evaluate(e => e.click());
+    assert.equal(await swatches.nth(1).getAttribute('aria-checked'), 'false');
+    await swatches.nth(0).focus(); await page.keyboard.press('ArrowRight');
+    assert.equal(await swatches.nth(2).getAttribute('aria-checked'), 'true');
+    for (const width of [402,1440]) {
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    }
+    assert.deepEqual(errors, []);
+    console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, oba materiály/skiny, 402/1440 prošly.');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

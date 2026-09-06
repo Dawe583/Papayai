@@ -81,16 +81,21 @@ function zkrat(text) {
 
 // Klíče druhů jsou české (datové), na displeji je mapa anglická.
 // Pořadí je zároveň pořadím teček v poli dne a řádků legendy.
+// Schuzka je ERPNext appointment. Od vlny 17 ji nese D.udalostiVse()
+// z data.js (sesberUdalosti), takze tady uz se nic neprimichava:
+// kdo by kolekci schuzek pridal jeste jednou, uvidi kazdou schuzku
+// dvakrat, v mrizce i v boku.
 var DRUH = {
   'zakazka': 'Job phase',
   'faktura': 'Invoice due',
   'slib': 'Promise',
   'nalez': 'Radar finding',
+  'schuzka': 'Meeting',
   'ukol': 'Task deadline',
   'smlouva': 'Contract ends',
   'moje': 'My own deadline'
 };
-var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'ukol', 'smlouva', 'moje'];
+var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'schuzka', 'ukol', 'smlouva', 'moje'];
 
 // Krátký význam tečky pro legendu. Jediné místo s větou o značení,
 // aby se mřížka a legenda nerozešly.
@@ -99,6 +104,7 @@ var VYZNAM = {
   'faktura': 'payment due on an invoice',
   'slib': 'day a promise is due',
   'nalez': 'closes of a Radar finding',
+  'schuzka': 'agreed meeting',
   'ukol': 'day a task is due',
   'smlouva': 'day a contract runs out',
   'moje': 'my own tax or insurance date'
@@ -425,9 +431,26 @@ function kresliDen(el, udalostiMesice) {
 
   if (!vybranyDen) { slozeni(host, ''); return; }
   var u = udalostiMesice.filter(function (x) { return x.den === vybranyDen; });
-  slozeni(host, u.length
-    ? u.map(radekDne).join('')
-    : '<div class="kal-veta">Nothing planned.</div>');
+  // Schuzky nesou mazaci chip, ostatni radky vedou tam, kde vec bydli.
+  var bezne = u.filter(function (x) { return x.druh !== 'schuzka'; });
+  var schuzky = u.filter(function (x) { return x.druh === 'schuzka'; });
+  var kod = bezne.map(radekDne).join('') + schuzky.map(radekSchuzky).join('');
+  if (!kod) kod = '<div class="kal-veta">Nothing planned.</div>';
+  // Novou schuzku jde zapsat primo u dne, zadny formular. Den je vybrany,
+  // takze se nepta kdy, jen s kym a o cem.
+  kod += '<div class="center mt2"><button class="q-btn holy" type="button"' +
+    ' data-akce="pridejSchuzku">Plan a meeting</button></div>';
+  slozeni(host, kod);
+}
+
+/** Radek schuzky. Vede nikam, protoze schuzka bydli tady: misto
+    odkazu nese mazaci chip. */
+function radekSchuzky(u) {
+  return '<div class="q-polozka"><span class="telo">' +
+    '<span class="nazev">' + esc(u.nadpis) + '</span>' +
+    '<span class="druhy">Meeting' + (u.pod ? ' \u00b7 ' + esc(u.pod) : '') + '</span>' +
+    '</span><span class="akce"><button class="q-btn tichy" type="button"' +
+    ' data-akce="smazSchuzku" data-id="' + esc(u.id) + '">Delete</button></span></div>';
 }
 
 // ============================================================
@@ -708,6 +731,15 @@ O.kalendar = {
           return;
         }
         if (akce === 'ics') { stahniIcs(); return; }
+        // Schuzka k vybranemu dni. Bez vybraneho dne se nepta, protoze
+        // tlacitko stoji v panelu dne a den je tim dan.
+        if (akce === 'pridejSchuzku') { zeptejSeNaSchuzku(); return; }
+        if (akce === 'smazSchuzku') {
+          smazSchuzku(b.dataset.id);
+          Z.cvak('guma');
+          O.kalendar.kresli(el);
+          return;
+        }
       }
       // Ťuknutí na den. Rozbalí seznam dne pod mřížkou, žádný dialog:
       // den je část stránky. Druhé ťuknutí na týž den ho složí zpět.
@@ -757,6 +789,119 @@ O.kalendar = {
     slozeni(p(el, 'kalTyden'), bokTydne());
     legendaKresbou(p(el, 'kalLegenda'));
   }
+};
+
+// ============================================================
+// SCHUZKY, vlna 16 (docs/39-vlna16.md), datová páteř vlny 17
+//
+// ERPNext appointment: s kym, kdy a kde. Tvar udalosti je tytez
+// zavazny tvar jako v data.js (den, druh, nadpis, pod, kam, id),
+// takze je mrizka kresli bez jedine zmeny. Od vlny 17 jde kolekce
+// schuzky nahoru do tabulky z migrace 0010, takze zapis pres D.zmen()
+// a frontu drzi data.js sama. PAST: udalosti schuzky uz sesberUdalosti()
+// v data.js znaji, takze tady zadne primichavani nestoji. Kdo by ho
+// vratil, uvidi kazdou schuzku dvakrat, v mrizce, v seznamu dne
+// i v obou bocich.
+// ============================================================
+
+function schuzkySeznam() {
+  return ((D.db.schuzky) || []).slice().sort(function (a, b) {
+    return String(a.den || '') < String(b.den || '') ? -1 : 1;
+  });
+}
+
+/** Udalosti vsech schuzek. Cte se z D.udalostiVse(), ne z kolekce:
+    to je od vlny 17 jediny zdroj pravdy o tvaru udalosti a jine
+    cteni by se s nim rozeslo. */function vsechnySchuzky() {
+  return D.udalostiVse().filter(function (u) {
+    return u.druh === 'schuzka';
+  });
+}
+
+/** Schuzka s klientem a volitelnym casem. Cas je objekt { od } s prostym
+    retezcem ("9:00"), zadna casova zona: schuzka vznika z rozhovoru
+    a clovek rika cas slovy, stacit ma den a zacatek. Prazdny cas je
+    null, ne prazdny retezec, at se pri synchronizaci neposila hluchata. */
+function pridejSchuzku(den, nazev, kde, klient, cas) {
+  var co = String(nazev || '').trim().slice(0, 80);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(den || '') || !co) return null;
+  var od = cas && cas.od ? String(cas.od) : '';
+  var z = {
+    id: 'h' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100),
+    den: den, nazev: co, kde: String(kde || '').trim().slice(0, 80),
+    klient: klient || null,
+    cas: od ? { od: od, do: cas.do || null } : null
+  };
+  D.zmen(function (d) { (d.schuzky = d.schuzky || []).unshift(z); });
+  return z.id;
+}
+
+function smazSchuzku(id) {
+  if (!id) return false;
+  var bylo = false;
+  D.zmen(function (d) {
+    var pred = (d.schuzky || []).length;
+    d.schuzky = (d.schuzky || []).filter(function (s) { return s && s.id !== id; });
+    bylo = d.schuzky.length < pred;
+  });
+  return bylo;
+}
+
+/** Normalizace casu z ruky. "9:05", "09:00" i "9.00" jdou na tvar H:MM,
+    cokoli jineho je null: schuzka bez casu je platna a vymyslet cas
+    by bylo horsi, nez se zeptat jeste jednou. */
+function cistyCas(text) {
+  var m = /^\s*(\d{1,2})[.:](\d{2})\s*$/.exec(String(text || ''));
+  if (!m) return null;
+  var h = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if (h < 0 || h > 23 || mm < 0 || mm > 59) return null;
+  return h + ':' + String(mm).padStart(2, '0');
+}
+
+/** Nova schuzka k vybranemu dni ve trech krocich: kdo a co, kde, kdy.
+    Klient je volitelny (prvni volba je bez nej), misto i cas jsou
+    poznamka, ne podminka. Prazdne odpovedi se neukladaji jako prazdne
+    retezce, pole vypadnou zcela. */
+function zeptejSeNaSchuzku() {
+  var a = A();
+  if (!a || !vybranyDen) { rekni('Tap a day first'); return; }
+  var den = vybranyDen;
+  var nazevSchuzky = '';
+  var klientId = null;
+  var misto = '';
+  var casSchuzky = null;
+  var cil = function () {
+    pridejSchuzku(den, nazevSchuzky, misto, klientId,
+      casSchuzky ? { od: casSchuzky } : null);
+    Z.cvak('cedule');
+    rekni('Meeting planned, ' + D.datumKratce(den));
+  };
+  a.vyber('Who and what', [{ nadpis: 'No client', pod: 'just a name', id: '' }]
+    .concat((D.db.klienti || []).map(function (k) {
+      return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
+    })), function (v) {
+    klientId = (v && v.id) || null;
+    a.dialog('Meeting, ' + D.datumKratce(den), 'Name the meeting', function (text) {
+      nazevSchuzky = String(text || '').trim().slice(0, 80);
+      if (!nazevSchuzky) { rekni('A meeting needs a name'); return; }
+      a.dialog('Where', 'Place or call link', function (kde) {
+        misto = String(kde || '').trim().slice(0, 80);
+        a.dialog('Time', 'From, like 9:00', function (text) {
+          var cas = cistyCas(text);
+          if (text && !cas) { rekni('Time needs a clock format, like 9:00'); return; }
+          casSchuzky = cas;
+          cil();
+        });
+      });
+    });
+  });
+}
+
+window.Etalon.schuzky = {
+  seznam: schuzkySeznam,
+  pridej: pridejSchuzku,
+  smaz: smazSchuzku,
+  udalosti: vsechnySchuzky
 };
 
 // ============================================================

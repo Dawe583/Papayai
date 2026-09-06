@@ -2854,3 +2854,38 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) > :first-child {
   margin-top: 0;
 }
+/* Souvislé čelo a nezávislý bok. Každý má vlastní svislý tok:
+   vysoký seznam vpravo tak neodsune další ovladač vlevo o celý řádek.
+   Stejné pořadí DOM drží telefon i klávesnice. */
+.deska-celo, .deska-boky { min-width: 0; }
+.deska-boky { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s3); }
+.deska-boky > .deska-bok { margin-top: 0; }
+@media (min-width: 900px) {
+  body.app .view > .screen > .stage:has(> .deska-celo) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+    column-gap: var(--s3);
+    align-items: start;
+    align-content: start;
+  }
+  body.app .view > .screen > .stage > .deska-celo {
+    grid-column: 1;
+    max-width: none;
+  }
+  body.app .view > .screen > .stage > .deska-boky {
+    grid-column: 2;
+    max-width: none;
+    margin-top: var(--s2);
+  }
+  body.app .view > .screen > .stage:has(> .deska-celo) > .lbl:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Skutečná karta se nenechá natáhnout podle sousedního boku. Cash
+   měl na stole VAT 36 px (oříznutý obsah) a daň 308 px místo 95/99 px.
+   Průhledné bokové kontejnery dál smějí vyplnit svou dráhu. */
+body.app .view > .screen > .stage > .q-karta.deska-bok {
+  align-self: start;
+  min-height: min-content;
+}

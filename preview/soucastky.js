@@ -1696,29 +1696,50 @@ window.Etalon = window.Etalon || {};
     var menis = el.querySelector('[data-cislo-menis]');
     var vic = el.querySelector('[data-cislo-vic]');
     if (!vstup) return;
-    var min = Number(el.getAttribute('data-min'));
-    var max = Number(el.getAttribute('data-max'));
-    var krok = Number(el.getAttribute('data-krok')) || 1;
-    if (!isFinite(min)) min = 0;
-    if (!isFinite(max)) max = 100;
-    function dej(v) {
-      v = Math.round(Number(v) || 0);
-      if (v < min) v = min;
-      if (v > max) v = max;
+    function mez(jmeno, nativni, zaloha) {
+      var raw = el.getAttribute(jmeno);
+      if (raw === null || raw.trim() === '') raw = vstup.getAttribute(nativni);
+      return raw !== null && raw.trim() !== '' && isFinite(Number(raw)) ? Number(raw) : zaloha;
+    }
+    var min = mez('data-min', 'min', 0);
+    var max = Math.max(min, mez('data-max', 'max', 100));
+    var krok = mez('data-krok', 'step', 1);
+    if (!(krok > 0)) krok = 1;
+    function desetiny(n) {
+      var casti = String(n).toLowerCase().split('e');
+      return Math.max(0, (casti[0].split('.')[1] || '').length - Number(casti[1] || 0));
+    }
+    var presnost = Math.min(12, Math.max(desetiny(min), desetiny(max), desetiny(krok)));
+    vstup.setAttribute('role', 'spinbutton');
+    vstup.setAttribute('aria-valuemin', String(min));
+    vstup.setAttribute('aria-valuemax', String(max));
+    function vypnuto() { return vstup.matches(':disabled') || vstup.readOnly; }
+    function dej(v, oznam) {
+      var pred = vstup.value;
+      v = isFinite(Number(v)) ? Number(v) : min;
+      v = Math.min(max, Math.max(min, v));
+      // Zaokrouhlení na krok od dolní meze a odstranění chyb 0.1 + 0.2.
+      if (v !== min && v !== max) v = min + Math.round((v - min) / krok) * krok;
+      v = Number(Math.min(max, Math.max(min, v)).toFixed(presnost));
       vstup.value = String(v);
       vstup.setAttribute('aria-valuenow', String(v));
-      if (menis) menis.disabled = v <= min;
-      if (vic) vic.disabled = v >= max;
+      if (menis) menis.disabled = vypnuto() || v <= min;
+      if (vic) vic.disabled = vypnuto() || v >= max;
+      if (oznam && pred !== vstup.value) {
+        vstup.dispatchEvent(new Event('input', { bubbles: true }));
+        vstup.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
     function ted() { return Number(vstup.value) || 0; }
-    if (menis) menis.addEventListener('click', function () { dej(ted() - krok); });
-    if (vic) vic.addEventListener('click', function () { dej(ted() + krok); });
+    if (menis) menis.addEventListener('click', function () { if (!vypnuto()) dej(ted() - krok, true); });
+    if (vic) vic.addEventListener('click', function () { if (!vypnuto()) dej(ted() + krok, true); });
     vstup.addEventListener('change', function () { dej(ted()); });
     vstup.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowUp') { dej(ted() + krok); e.preventDefault(); }
-      else if (e.key === 'ArrowDown') { dej(ted() - krok); e.preventDefault(); }
-      else if (e.key === 'Home') { dej(min); e.preventDefault(); }
-      else if (e.key === 'End') { dej(max); e.preventDefault(); }
+      if (vypnuto()) return;
+      if (e.key === 'ArrowUp') { dej(ted() + krok, true); e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { dej(ted() - krok, true); e.preventDefault(); }
+      else if (e.key === 'Home') { dej(min, true); e.preventDefault(); }
+      else if (e.key === 'End') { dej(max, true); e.preventDefault(); }
     });
     dej(ted());
   }
@@ -1921,33 +1942,36 @@ window.Etalon = window.Etalon || {};
   /* BARVA. Radiogroup ze vzorku: sipky vyberaji, klavesa bere volbu
      s sebou (radio chovani, ne toggle). Jeden krok Tabu. */
   function barva(el) {
-    var vzorky = [].slice.call(el.querySelectorAll('[role="radio"]'));
-    if (!vzorky.length) return;
+    function vzorky() { return [].slice.call(el.querySelectorAll('[role="radio"]')); }
+    function povolene() {
+      return vzorky().filter(function (s) { return !s.matches(':disabled') && s.getAttribute('aria-disabled') !== 'true'; });
+    }
     function vyber(s, zaostrit) {
-      vzorky.forEach(function (x) {
+      if (s && povolene().indexOf(s) < 0) return;
+      vzorky().forEach(function (x) {
         x.setAttribute('aria-checked', x === s ? 'true' : 'false');
         x.tabIndex = x === s ? 0 : -1;
       });
-      if (zaostrit) s.focus();
+      if (s && zaostrit) s.focus();
     }
-    vzorky.forEach(function (s) {
-      s.addEventListener('click', function () { vyber(s, false); });
+    el.addEventListener('click', function (e) {
+      var s = e.target.closest('[role="radio"]');
+      if (s && el.contains(s)) vyber(s, false);
     });
     el.addEventListener('keydown', function (e) {
-      var i = vzorky.indexOf(document.activeElement);
-      if (i < 0) return;
+      var vse = povolene();
+      if (!vse.length) return;
+      var i = vse.indexOf(document.activeElement);
       var cil = null;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') cil = vzorky[(i + 1) % vzorky.length];
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') cil = vzorky[(i - 1 + vzorky.length) % vzorky.length];
-      else if (e.key === 'Home') cil = vzorky[0];
-      else if (e.key === 'End') cil = vzorky[vzorky.length - 1];
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') cil = vse[(i + 1) % vse.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') cil = vse[(Math.max(0, i) - 1 + vse.length) % vse.length];
+      else if (e.key === 'Home') cil = vse[0];
+      else if (e.key === 'End') cil = vse[vse.length - 1];
       if (cil) { vyber(cil, true); e.preventDefault(); }
     });
-    var vybrany = null;
-    vzorky.forEach(function (s) {
-      if (s.getAttribute('aria-checked') === 'true') vybrany = s;
-    });
-    vyber(vybrany || vzorky[0], false);
+    var dostupne = povolene();
+    var vybrany = dostupne.filter(function (s) { return s.getAttribute('aria-checked') === 'true'; })[0];
+    vyber(vybrany || dostupne[0] || null, false);
   }
 
   /* NAHRANI. Dropzona: tah zvyrazni, pusteni vypise, tlacitko otevre
@@ -1958,19 +1982,42 @@ window.Etalon = window.Etalon || {};
     var popis = el.querySelector('[data-nahrat-popis]');
     if (!vstup) return;
     var vychozi = popis ? popis.textContent : '';
-    function hlas(text) { if (popis) popis.textContent = text; }
-    function soubory(s) {
-      if (!s || !s.length) return;
-      hlas(s.length === 1 ? s[0].name : s.length + ' files ready.');
+    if (popis) { popis.setAttribute('role', 'status'); popis.setAttribute('aria-live', 'polite'); }
+    function hlas(text, chyba) {
+      if (popis) popis.textContent = text;
+      el.classList.toggle('chyba', !!chyba);
+      vstup.setAttribute('aria-invalid', chyba ? 'true' : 'false');
+    }
+    function chybaSouboru(files) {
+      if (!vstup.multiple && files.length > 1) return 'Choose one file at a time.';
+      var prijima = (vstup.getAttribute('accept') || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var limit = Number(vstup.getAttribute('data-max-bytes')) || 0;
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (prijima.length && !prijima.some(function (typ) {
+          if (typ.charAt(0) === '.') return f.name.toLowerCase().slice(-typ.length) === typ;
+          if (typ.slice(-2) === '/*') return f.type.toLowerCase().indexOf(typ.slice(0, -1)) === 0;
+          return f.type.toLowerCase() === typ;
+        })) return f.name + ': this file type is not accepted.';
+        if (limit > 0 && f.size > limit) return f.name + ': maximum size is ' + Math.round(limit / 1024 / 1024) + ' MB.';
+      }
+      return '';
+    }
+    function soubory() {
+      var files = vstup.files;
+      var chyba = chybaSouboru(files);
+      if (chyba) { vstup.value = ''; hlas(chyba, true); return; }
+      hlas(!files.length ? vychozi : (files.length === 1 ? files[0].name : files.length + ' files ready.'), false);
     }
     if (knoflik) knoflik.addEventListener('click', function (e) {
       e.stopPropagation();
-      vstup.click();
+      if (!vstup.matches(':disabled')) vstup.click();
     });
-    vstup.addEventListener('change', function () { soubory(vstup.files); });
+    vstup.addEventListener('change', soubory);
     var tahy = 0;
     el.addEventListener('dragenter', function (e) {
       e.preventDefault();
+      if (vstup.matches(':disabled')) return;
       tahy++;
       el.classList.add('tahne');
     });
@@ -1983,15 +2030,27 @@ window.Etalon = window.Etalon || {};
       e.preventDefault();
       tahy = 0;
       el.classList.remove('tahne');
-      if (e.dataTransfer) soubory(e.dataTransfer.files);
+      if (vstup.matches(':disabled') || !e.dataTransfer || !e.dataTransfer.files.length) return;
+      var files = e.dataTransfer.files;
+      var chyba = chybaSouboru(files);
+      if (chyba) { hlas(chyba, true); return; }
+      var prenos = new DataTransfer();
+      [].slice.call(files).forEach(function (f) { prenos.items.add(f); });
+      vstup.files = prenos.files;
+      vstup.dispatchEvent(new Event('input', { bubbles: true }));
+      vstup.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
 
   /* ROZSAH. Radix Slider 1.3.11 se dvema palci: sipky, Home/End,
      palce se neprekroci, hodnoty v Kc. Tah prstem po draze. */
   function rozsah(el) {
-    var min = Number(el.getAttribute('data-min')) || 0;
-    var max = Number(el.getAttribute('data-max')) || 100;
+    function atribut(jmeno, zaloha) {
+      var raw = el.getAttribute(jmeno);
+      return raw !== null && raw.trim() !== '' && isFinite(Number(raw)) ? Number(raw) : zaloha;
+    }
+    var min = atribut('data-min', 0);
+    var max = Math.max(min, atribut('data-max', 100));
     var od = el.querySelector('[data-rozsah-palec="od"]');
     var dozen = el.querySelector('[data-rozsah-palec="do"]');
     var vypln = el.querySelector('.q-rozsah-vypln');
@@ -1999,27 +2058,42 @@ window.Etalon = window.Etalon || {};
     var tOd = el.querySelector('[data-rozsah-od]');
     var tDo = el.querySelector('[data-rozsah-do]');
     if (!od || !dozen || !draha) return;
-    var krok = Math.max(1, Math.round((max - min) / 100));
-    var stav = {
-      od: Number(el.getAttribute('data-od')) || min,
-      do: Number(el.getAttribute('data-do')) || max
-    };
+    var rozpeti = max - min;
+    var vychoziKrok = rozpeti > 100 ? Math.max(1, Math.round(rozpeti / 100)) : (rozpeti / 100 || 1);
+    var krok = atribut('data-krok', vychoziKrok);
+    if (!(krok > 0)) krok = vychoziKrok;
+    function desetiny(n) {
+      var casti = String(n).toLowerCase().split('e');
+      return Math.max(0, (casti[0].split('.')[1] || '').length - Number(casti[1] || 0));
+    }
+    var presnost = Math.min(12, Math.max(desetiny(min), desetiny(max), desetiny(krok)));
+    function srovnej(v) {
+      v = Math.min(max, Math.max(min, v));
+      if (v !== min && v !== max) v = min + Math.round((v - min) / krok) * krok;
+      return Number(Math.min(max, Math.max(min, v)).toFixed(presnost));
+    }
+    function text(v) { return v.toLocaleString('en-US', { maximumFractionDigits: presnost }) + ' Kc'; }
+    var stav = { od: srovnej(atribut('data-od', min)), do: srovnej(atribut('data-do', max)) };
     function prekresli() {
       if (stav.od > stav.do) { var p = stav.od; stav.od = stav.do; stav.do = p; }
-      var f = function (v) { return ((v - min) / (max - min)) * 100; };
+      var f = function (v) { return rozpeti > 0 ? ((v - min) / rozpeti) * 100 : 0; };
       od.style.left = f(stav.od) + '%';
       dozen.style.left = f(stav.do) + '%';
       if (vypln) { vypln.style.left = f(stav.od) + '%'; vypln.style.width = (f(stav.do) - f(stav.od)) + '%'; }
-      [[od, stav.od, 'From'], [dozen, stav.do, 'To']].forEach(function (t) {
-        t[0].setAttribute('aria-valuenow', String(Math.round(t[1])));
-        t[0].setAttribute('aria-valuetext', tisice(t[1]) + ' Kc');
-        t[0].setAttribute('aria-label', t[2] + ', ' + tisice(t[1]) + ' Kc');
+      [[od, stav.od, 'From', min, stav.do], [dozen, stav.do, 'To', stav.od, max]].forEach(function (t) {
+        t[0].setAttribute('aria-valuenow', String(t[1]));
+        t[0].setAttribute('aria-valuemin', String(t[3]));
+        t[0].setAttribute('aria-valuemax', String(t[4]));
+        t[0].setAttribute('aria-valuetext', text(t[1]));
+        t[0].setAttribute('aria-label', t[2] + ', ' + text(t[1]));
       });
-      if (tOd) tOd.textContent = tisice(stav.od) + ' Kc';
-      if (tDo) tDo.textContent = tisice(stav.do) + ' Kc';
+      if (tOd) tOd.textContent = text(stav.od);
+      if (tDo) tDo.textContent = text(stav.do);
     }
     function palec(p, jmeno) {
+      function vypnuto() { return !rozpeti || p.matches(':disabled') || p.getAttribute('aria-disabled') === 'true'; }
       p.addEventListener('keydown', function (e) {
+        if (vypnuto()) return;
         var v = stav[jmeno];
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v -= krok;
         else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v += krok;
@@ -2029,17 +2103,20 @@ window.Etalon = window.Etalon || {};
         else if (e.key === 'PageUp') v += krok * 10;
         else return;
         e.preventDefault();
+        v = srovnej(v);
         if (jmeno === 'od') stav.od = Math.min(Math.max(v, min), stav.do);
         else stav.do = Math.max(Math.min(v, max), stav.od);
         prekresli();
       });
       p.addEventListener('pointerdown', function (e) {
+        if (vypnuto() || (e.pointerType === 'mouse' && e.button !== 0)) return;
         e.preventDefault();
         try { p.setPointerCapture(e.pointerId); } catch (chyba) { /* starsi prohlizec */ }
         function tah(e2) {
           var r = draha.getBoundingClientRect();
+          if (!(r.width > 0)) return;
           var f = (e2.clientX - r.left) / r.width;
-          var v = min + f * (max - min);
+          var v = srovnej(min + f * rozpeti);
           if (jmeno === 'od') stav.od = Math.min(Math.max(v, min), stav.do);
           else stav.do = Math.max(Math.min(v, max), stav.od);
           prekresli();
@@ -2047,9 +2124,13 @@ window.Etalon = window.Etalon || {};
         function pust() {
           p.removeEventListener('pointermove', tah);
           p.removeEventListener('pointerup', pust);
+          p.removeEventListener('pointercancel', pust);
+          p.removeEventListener('lostpointercapture', pust);
         }
         p.addEventListener('pointermove', tah);
         p.addEventListener('pointerup', pust);
+        p.addEventListener('pointercancel', pust);
+        p.addEventListener('lostpointercapture', pust);
       });
     }
     palec(od, 'od');
