@@ -812,174 +812,45 @@
   function trychtyr(host, data, volby) {
     if (!host) return null;
     data = data || {}; volby = volby || {};
-    var faze = Array.isArray(data.faze) ? data.faze : (Array.isArray(data) ? data : []);
+    var faze = (Array.isArray(data.faze) ? data.faze : (Array.isArray(data) ? data : []))
+      .filter(function (f) { return f && isFinite(f.hodnota); });
     pripravHosta(host, 'trychtyr');
-    faze = faze.filter(function (f) { return f && isFinite(f.hodnota); });
     if (!faze.length || !faze.some(function (f) { return f.hodnota > 0; })) {
       prazdno(host, volby.prazdno); return null;
     }
-
-    // Trychtýř je pás, roste na dráhu: naměřeno 240 v 733 na Výhledu
-    // 1440 (493 bodů prázdna) a 240 v 370 na 402 (130 prázdna).
+    // Stage values are not necessarily decreasing. Independent horizontal
+    // bars share a zero and a maximum; no clipped percentage of stage one.
     var r = rozmer(host, volby, sirkaDrahy(host) || 240, 96, true);
-    var n = faze.length;
-    var mezera = 4;
-    /* ODSAZENÍ KRAJNÍCH POPISKŮ OD ROHU STUDNY 8 BODŮ, 5. září, dráha
-       D1. Procento stojí uprostřed segmentu a u prvního a posledního
-       segmentu tím vchází do oblouku rohu: na Zakázkách 1440 je segment
-       37,6 bodu, "100%" 30, takže text začínal 3,8 bodu od levé hrany
-       a v rohu r 18 ležel 4,9 bodu za obloukem (pretek-base.txt).
-       Brána hlásí roh, když (r minus dx)² plus (r minus dy)² přesáhne
-       (r plus 2)²: s em-boxem 2 body nad dnem (dy 2) vychází mez pro
-       r 18 přesně na dx 6, tedy odsazení 6 z docs/material.md 7.2
-       končí na hraně tolerance; 8 (mřížka pro r 18, tamtéž 7.1) dává
-       pro r 18 rezervu 1,1 bodu a pro studnu v plátu (r 14,
-       --r-vnitrni) leží celý em-box uvnitř oblouku. Posouvá se jen
-       popisek, který by do rohu vešel, ostatní zůstávají na středu. */
-    var OKAP_ROHU = 8;
-    var krajni = [];
-    var segW = (r.sirka - (n - 1) * mezera) / n;
-    var my = r.vyska / 2;
-    var prvni = faze[0].hodnota || 1;
-    var pomery = faze.map(function (f) { return Math.max(0, Math.min(1, f.hodnota / prvni)); });
-
-    var s = svgZaklad('trychtyr', r.sirka, r.vyska, volby.popis);
-    var kresleni = tvor('g', 'segmenty');
-    var cileG = tvor('g', 'cile');
-
+    var row = 52, inset = 8, max = Math.max.apply(null, faze.map(function (f) { return Math.max(0, f.hodnota); }));
+    var s = svgZaklad('trychtyr', r.sirka, faze.length * row, volby.popis);
+    s.classList.add('faze-pruhy');
+    var marks = tvor('g', 'segmenty'), targets = tvor('g', 'cile');
     faze.forEach(function (f, i) {
-      var zac = pomery[i];
-      var kon = (i + 1 < n) ? pomery[i + 1] : pomery[i] * 0.92;
-      var gx = i * (segW + mezera);
-      // DVĚ SKUPINY NAD SEBOU, ne jedna. Vnější drží posun, vnitřní
-      // příchod: CSS animace zapisuje transform a přebila by atribut
-      // transform na témž uzlu, takže by se všech osm fází vykreslilo
-      // na sobě v nule (změřeno na vzorníku 2. září: osm segmentů
-      // stálo na x 40 místo 0, 26,5, 53, 79,5 az 212).
-      var posun = tvor('g', 'segment-posun');
-      atr(posun, { transform: 'translate(' + des(gx) + ' 0)' });
-      var seg = tvor('g', 'segment');
-      posun.appendChild(seg);
-      // Příchod scaleX 0 na 1 od levé hrany, po 40 ms na fázi: osm
-      // fází dojede za 280 + 270 ms pružiny karty. bklit má 0,12 s na
-      // fázi, tedy 0,96 s na osm, což je přes strop 0,45 s na sled.
-      seg.style.animationDelay = kaskada(i, 40, 280) + 'ms';
-      seg.setAttribute('data-index', i);
-
-      for (var l = 0; l < 3; l++) {
-        var mer = 1 - (l / 3) * 0.35;
-        var h0 = zac * r.vyska * 0.44 * mer;
-        var h1 = kon * r.vyska * 0.44 * mer;
-        var cx = 0.55 * segW;
-        var p = tvor('path', 'halo h' + l);
-        atr(p, {
-          d: 'M0 ' + des(my - h0) +
-            ' C' + des(cx) + ' ' + des(my - h0) + ' ' + des(segW - cx) + ' ' + des(my - h1) + ' ' + des(segW) + ' ' + des(my - h1) +
-            ' L' + des(segW) + ' ' + des(my + h1) +
-            ' C' + des(segW - cx) + ' ' + des(my + h1) + ' ' + des(cx) + ' ' + des(my + h0) + ' 0 ' + des(my + h0) + ' Z'
-        });
-        seg.appendChild(p);
-      }
-
-      /* TĚLO SEGMENTU, vlna HLOUBKA. Trychtýř byl do téhle chvíle tři
-         průhledné haló nad sebou, tedy plochá skvrna: na dně studny
-         se z ní ztratil i ten stupňovaný okraj. Twin tvar vnějšího
-         haló se světelným spádem (bílá shora, břidlice zdola) mu dá
-         objem, aniž by se pohnul jediný bod jeho hranice, takže
-         z trychtýře jde pořád číst týž podíl. Spád je bezbarvý, takže
-         najetý segment si nechá akcent. */
-      var idSpad = spadTela(s);
-      if (idSpad) {
-        var h0 = pomery[i] * r.vyska * 0.44;
-        var h1kon = kon * r.vyska * 0.44;
-        var cxT = 0.55 * segW;
-        var telo = tvor('path', 'sk-telo');
-        atr(telo, {
-          d: 'M0 ' + des(my - h0) +
-            ' C' + des(cxT) + ' ' + des(my - h0) + ' ' + des(segW - cxT) + ' ' + des(my - h1kon) + ' ' + des(segW) + ' ' + des(my - h1kon) +
-            ' L' + des(segW) + ' ' + des(my + h1kon) +
-            ' C' + des(segW - cxT) + ' ' + des(my + h1kon) + ' ' + des(cxT) + ' ' + des(my + h0) + ' 0 ' + des(my + h0) + ' Z',
-          fill: 'url(#' + idSpad + ')'
-        });
-        seg.appendChild(telo);
-      }
-
-      // Číslo nad segmentem a procento pod ním, obojí plnou tuší mimo
-      // haló. Popisek se vynechá na segmentu užším než 24 bodů: text
-      // 12 bodů má v nejkratší podobě ("100 %") kolem 30 bodů a užší
-      // slot by ho ořízl bez výpustky (vkus T8).
-      if (segW >= 24) {
-        /* ČÍSLO A PROCENTO S LEMEM, 3. září. Do téhle chvíle stála obě
-           čísla holou tuší a spoléhala na to, že se s haló segmentu
-           minou. Naměřeno na Zakázkách 402: číslo mělo rámeček na
-           y mínus 2, tedy dva body nad horní hranou viewBoxu, procento
-           na 82 az 98 proti výšce 96, tedy dva body pod dnem; na
-           nejširších fázích přitom obojí leželo na okraji haló.
-           Lem to řeší tam, kde text na barvu opravdu dosedne, vtěsnání
-           v dokonci() níž ho vrátí do kresby. */
-        /* ÚČAŘÍ NA ČTRNÁCTI NAHOŘE A ČTYŘI NAD DNEM DOLE, 5. září,
-           dráha D1 vlny 18. Číslo trychtýře leží ve skupině, která při
-           příchodu jede scaleX z nuly, takže ho vtěsnání nezměří
-           a poloha musí sedět rovnou. Naměřeno sondou
-           scratchpad/wf/D1/sonda-kresby.js na Zakázkách 402 až 1440:
-           číslo (--t5, 14 bodů) má rámeček 18 bodů, tedy přetah 14
-           a dotah 4, a při účaří 11 sahal rámeček 3 body nad studnu
-           a em-box brány 1 bod; procento (--t6, 12 bodů, rámeček 16,
-           dotah 4) při účaří výška minus 2 sahalo rámečkem 2 body pod
-           dno a em-boxem na dno, takže v rozích r 18 leželo 4,9 bodu
-           za obloukem (pretek-base.txt, "zakazky procento 100%"). Účaří
-           o přetah pod horní hranou a o dotah nad dolní nechá rámeček
-           přesně uvnitř a em-box 2 body od hrany. */
-        var hod = cislovka(tvor('text', 'hodnota'), 'nad');
-        atr(hod, { x: des(segW / 2), y: 14, 'text-anchor': 'middle' });
-        hod.textContent = cislo(f.hodnota);
-        seg.appendChild(hod);
-        var pro = cislovka(tvor('text', 'procento'), 'pod');
-        atr(pro, { x: des(segW / 2), y: des(r.vyska - 4), 'text-anchor': 'middle' });
-        pro.textContent = Math.round(pomery[i] * 100) + '%';
-        seg.appendChild(pro);
-        neseCislo(seg);
-        if (i === 0 || i === n - 1) {
-          krajni.push({ text: hod, prvni: i === 0, posledni: i === n - 1 });
-          krajni.push({ text: pro, prvni: i === 0, posledni: i === n - 1 });
-        }
-      }
-      kresleni.appendChild(posun);
-
-      cileG.appendChild(cilOsy(gx, segW + mezera, r.vyska,
-        (f.jmeno || '') + '\n' + cislo(f.hodnota) + (volby.jednotka ? ' ' + volby.jednotka : '') +
-        ' · ' + Math.round(pomery[i] * 100) + '%' + (f.popis ? '\n' + f.popis : ''),
-        { 'data-index': i }));
+      var group = atr(tvor('g', 'segment-posun'), { transform: 'translate(0 ' + (i * row) + ')' });
+      var seg = atr(tvor('g', 'segment'), { 'data-index': i });
+      var name = atr(tvor('text', 'faze-jmeno'), { x: inset, y: 17 });
+      name.textContent = f.jmeno || '';
+      var value = atr(tvor('text', 'faze-hodnota'), { x: r.sirka - inset, y: 17, 'text-anchor': 'end' });
+      value.textContent = cislo(f.hodnota);
+      seg.appendChild(name); seg.appendChild(value);
+      seg.appendChild(atr(tvor('rect', 'faze-draha'), { x: inset, y: 28, width: r.sirka - 2 * inset, height: 10, rx: 5 }));
+      seg.appendChild(atr(tvor('rect', 'faze-hmota'), { x: inset, y: 28, width: des(Math.max(0, f.hodnota) / max * (r.sirka - 2 * inset)), height: 10, rx: 5 }));
+      group.appendChild(seg); marks.appendChild(group);
+      targets.appendChild(atr(tvor('rect', 'cil'), { x: 0, y: i * row, width: r.sirka, height: row,
+        'data-index': i, 'data-bublina': (f.jmeno || '') + '\n' + cislo(f.hodnota) +
+          (volby.jednotka ? ' ' + volby.jednotka : '') + (f.popis ? '\n' + f.popis : '') }));
     });
-
-    s.appendChild(kresleni);
-    s.appendChild(cileG);
-    host.appendChild(s);
-    // Šířku textu ve skupině se scaleX z nuly zná getComputedTextLength
-    // (jednotky viewBoxu, transformace předků ji nemění); rámeček by
-    // vrátil nulu. Odsazení a jeho měření viz OKAP_ROHU výš.
-    krajni.forEach(function (k) {
-      var w = 0;
-      try { w = k.text.getComputedTextLength(); } catch (chyba) { w = 0; }
-      if (!(w > 0)) return;
-      var x = parseFloat(k.text.getAttribute('x'));
-      if (!isFinite(x)) return;
-      if (k.prvni) x = Math.max(x, OKAP_ROHU + w / 2);
-      if (k.posledni) x = Math.min(x, segW - OKAP_ROHU - w / 2);
-      k.text.setAttribute('x', des(x));
+    s.appendChild(marks); s.appendChild(targets); host.appendChild(s);
+    // Long labels keep their full accessible name in the target. Reserve
+    // actual measured value width, then shorten only the plotted label.
+    s.querySelectorAll('.segment').forEach(function (seg) {
+      var name = seg.querySelector('.faze-jmeno'), value = seg.querySelector('.faze-hodnota');
+      var full = name.textContent, room = Math.max(24, r.sirka - 32 - value.getComputedTextLength());
+      while (name.getComputedTextLength() > room && full.length > 1) {
+        full = full.slice(0, -1); name.textContent = full + '…';
+      }
     });
-    // Proředit trychtýř nejde: číslo patří ke své fázi a fáze bez čísla
-    // by lhala o tom, že tam nic není. Když se nevejde, nekreslí se
-    // ani jedno (segW pod 24 body výš), takže je to všechno, nebo nic.
     dokonci(s, null);
-
-    // Legenda jmen pod kresbou: na segmentu 26 bodů se jméno fáze
-    // nakreslit nedá a bez jmen je trychtýř tvar bez popisu.
-    if (volby.legenda !== false) {
-      host.appendChild(legendaKusu(faze.map(function (f, i) {
-        return { jmeno: f.jmeno, hodnota: cislo(f.hodnota), trida: 'r0', index: i };
-      }), { tvar: volby.tvarLegendy || 'vodorovne' }, s));
-    }
     return s;
   }
 

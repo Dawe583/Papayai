@@ -2542,29 +2542,27 @@ async function prazdnaAppka(b, ukony) {
       });
     });
 
-    await zkusObchuzkou('trychtýř na Zakázkách: krajní procento 8 od rohu, účaří 14 nahoře a 4 nad dnem', async () => {
+    await zkusObchuzkou('fáze na Zakázkách: jména, hodnoty a samostatné čitelné řádky', async () => {
       await p.evaluate(() => window.Etalon.app.jdi('zakazky'));
       await p.waitForTimeout(450);
       await p.evaluate(() => window.Etalon.app.dojedVse());
       await p.waitForTimeout(120);
-      const kresby = await p.evaluate(MER_KRESBY);
-      const t = kresby.filter(k => k.jmeno === 'trychtyr')[0];
-      if (!t) throw new Error('trychtýř na Zakázkách není (kresby: ' + kresby.map(k => k.jmeno).join(', ') + ')');
-      const procenta = t.texty.filter(x => x.cls === 'procento');
-      const hodnoty = t.texty.filter(x => x.cls === 'hodnota');
-      if (!procenta.length || !hodnoty.length) throw new Error('trychtýř bez text.procento nebo text.hodnota');
-      const prvni = procenta[0], posledni = procenta[procenta.length - 1];
-      if (prvni.l < 7.5) throw new Error('první procento ' + prvni.l + ' od levé hrany, má být aspoň 7,5');
-      if (posledni.r < 7.5) throw new Error('poslední procento ' + posledni.r + ' od pravé hrany, má být aspoň 7,5');
-      const spatneY = procenta.filter(x => Math.abs(x.y - (t.vbH - 4)) > 0.01).map(x => x.text + ' y ' + x.y);
-      if (spatneY.length) throw new Error('účaří procent mimo výšku minus 4: ' + spatneY.join(', '));
-      const spatneH = hodnoty.filter(x => x.y !== 14).map(x => x.text + ' y ' + x.y);
-      if (spatneH.length) throw new Error('účaří čísel mimo 14: ' + spatneH.join(', '));
-      const rohy = t.texty.map(x => x.roh).filter(x => x !== null);
-      const maxRoh = rohy.length ? Math.max(...rohy) : null;
-      if (maxRoh !== null && maxRoh > 0) throw new Error('inkoust v oblouku rohu, roh ' + maxRoh);
-      return procenta.length + ' procent a ' + hodnoty.length + ' čísel, rezerva vlevo ' + prvni.l + ' a vpravo ' + posledni.r +
-        ', účaří ' + (t.vbH - 4) + ' a 14, roh nejvýš ' + maxRoh + ', studna r ' + t.radius;
+      return p.evaluate(() => {
+        const svg = document.querySelector('.view.on svg.faze-pruhy');
+        if (!svg) throw new Error('Stage chart is missing');
+        const rows = [...svg.querySelectorAll('.segment')];
+        const targets = [...svg.querySelectorAll('.cil')];
+        if (rows.length !== Etalon.data.FAZE.length || targets.length !== rows.length) throw new Error('A stage or target is missing');
+        rows.forEach((row, i) => {
+          const name = row.querySelector('.faze-jmeno'), value = row.querySelector('.faze-hodnota');
+          if (!name.textContent || !value.textContent) throw new Error('Stage label is empty');
+          const n = name.getBoundingClientRect(), v = value.getBoundingClientRect(), frame = svg.getBoundingClientRect();
+          if (n.right > v.left - 3 || n.left < frame.left || v.right > frame.right) throw new Error('Stage text overlaps or escapes its plot');
+          if (!(targets[i].getAttribute('data-bublina') || '').includes(value.textContent)) throw new Error('Tooltip and plotted value disagree');
+          if (i && targets[i].getBoundingClientRect().top < targets[i - 1].getBoundingClientRect().bottom - 1) throw new Error('Stage hit targets overlap');
+        });
+        return rows.length + ' named stages, separate pointer targets and matching values';
+      });
     });
   } finally {
     await p.evaluate(() => document.body.classList.remove('plochy'));

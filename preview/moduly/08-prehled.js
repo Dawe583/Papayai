@@ -317,6 +317,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // by tvrdila, že se měřilo a nic nevyšlo.
     var neco = castky.some(function (c) { return c > 0; });
     kresliJiskruKpi(el, 'penizeJiskra', neco ? castky : []);
+    var history = q(el, 'hpHistorie'), charts = window.Etalon.kresba;
+    if (history && charts) {
+      if (!neco) {
+        charts.prazdno(history, 'Paid invoices will build your income history here.');
+      } else {
+        charts.cara(history, {
+          vyplnit: true, pas: 256, zaklad: 26,
+          rady: [{ jmeno: 'Paid', hodnoty: castky, plocha: true, konec: true }],
+          popisky: mesice.map(function (m) { return m.popisek || ''; }),
+          osaY: true, format: kc, popis: 'Paid income over the last twelve months'
+        });
+      }
+    }
+
     kresliZmenu(el, 'penizeZmena',
       castky[castky.length - 1], castky[castky.length - 2], 'on last month');
 

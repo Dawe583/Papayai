@@ -1263,6 +1263,7 @@ window.Etalon = window.Etalon || {};
     if (druh === 'slunce' || druh === 'prstence') return 'kruhy';
     if (druh === 'rozptyl' || druh === 'pavucina') return 'bod';
     if (druh === 'tok') return 'tah';
+    if (host.classList.contains('faze-pruhy')) return 'plocha';
     if (host.classList.contains('prstenec')) return 'kruh';
     if (host.classList.contains('mrizka') || host.classList.contains('hustota')) return 'plocha';
     return 'osa';
@@ -2303,14 +2304,11 @@ window.Etalon = window.Etalon || {};
     host.textContent = '';
     var box = document.createElement('div');
     box.className = 'graf-prazdno-box';
-    var stopa = document.createElement('pre');
-    stopa.className = 'ascii';
-    stopa.setAttribute('aria-hidden', 'true');
-    // Dvě patky a jedna vodorovná rýha: osa, na které nic nestojí.
-    // <em> je jediná věc kresby, co smí mít plnou tuš (etalon.css).
-    // Piše se innerHTML, ale z vlastní konstanty: nic od uživatele
-    // ani z dat sem nepřijde.
-    stopa.innerHTML = '  |<em>__</em>\n  |\n__|';
+    var stopa = atr(tvor('svg', 'graf-prazdno-ikona'), { width: 48, height: 40, viewBox: '0 0 48 40', 'aria-hidden': 'true' });
+    stopa.appendChild(atr(tvor('path'), { d: 'M5 4V35H44', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }));
+    [12, 22].forEach(function (y) {
+      stopa.appendChild(atr(tvor('path'), { d: 'M10 ' + y + 'H44', fill: 'none', stroke: 'currentColor', 'stroke-dasharray': '2 4', opacity: .4 }));
+    });
     box.appendChild(stopa);
     var p = document.createElement('p');
     p.className = 'graf-prazdno';
@@ -2871,7 +2869,7 @@ window.Etalon = window.Etalon || {};
     var vsechny = [];
     rady.forEach(function (r) { vsechny = vsechny.concat(r.hodnoty); });
 
-    host.classList.add('graf-host');
+    host.classList.add('graf-host', 'graf-instrument');
     // Body předchozí kresby se musí přečíst DŘÍV, než se hostitel
     // vyprázdní: tween z nich vychází a po textContent = '' už nejsou.
     var stareTela = host.__telaBodu || null;
@@ -2903,6 +2901,10 @@ window.Etalon = window.Etalon || {};
     }
 
     var r = rozmer(host, o);
+    if (o.vyplnit) r.sirka = Math.max(160, host.clientWidth - (o.osaY ? 28 : 0));
+    // A full plot has 256px of vertical reading room on both devices.
+    // Sparklines keep their compact geometry; data and scales are unchanged.
+    if (r.pas >= 120) r.pas = Math.max(256, r.pas);
     // SVISLÁ OSA jde DOVNITŘ šířky, ne ven (bklit y-axis.tsx, okraj
     // 28 bodů). Rozšířit kresbu o osu by znamenalo dvě různě široké
     // kresby podle toho, jestli osu má, a shoda.js měří šířku na bod.
@@ -3193,7 +3195,7 @@ window.Etalon = window.Etalon || {};
         // barvou doktrína zakazuje, ale --pozor už v appce nese Overdue
         // a Delete a chybějící peníze jsou tentýž stav.
         usekyBilance(body, yNuly).forEach(function (usek) {
-          var c = tvor('path', trida + ' cara' + (usek.zaporny ? ' zaporny' : ''));
+          var c = tvor('path', trida + ' cara' + (usek.zaporny ? ' zaporny' : '') + (rada.carkovana ? ' carkovana' : ''));
           atr(c, { d: cestaLomena2(usek.body) });
           dataG.appendChild(c);
         });
@@ -3214,6 +3216,15 @@ window.Etalon = window.Etalon || {};
         atr(c2, { d: dCary });
         dataG.appendChild(c2);
       }
+      // Samples remain at their exact mapped positions. A point is not
+      // interpolated data: only finite supplied observations receive one.
+      body.forEach(function (bod, index) {
+        if (bod.y === null || !isFinite(bod.y) || index === body.length - 1) return;
+        if (body.length > 24 && index % Math.ceil(body.length / 12)) return;
+        var sample = tvor('circle', trida + ' vzorek');
+        atr(sample, { cx: des(bod.x), cy: des(bod.y), r: 2.5, 'aria-hidden': 'true' });
+        dataG.appendChild(sample);
+      });
       // KONCOVÝ PRSTENEC (bklit line-series-terminal-marker.tsx): dutý
       // kroužek na posledním bodě říká, kde měření končí a kde by
       // začínala projekce. Plná tečka by vypadala jako další hodnota.
@@ -3674,7 +3685,10 @@ window.Etalon = window.Etalon || {};
     var velikost = o.velikost > 0 ? o.velikost
       : Math.min(lano || t('--kolac-prstenec', 96), t('--kolac-max', 168));
     var tah = o.tah > 0 ? o.tah : t('--kolac-prstenec-tah', 12);
-    var polomer = (velikost - tah) / 2;
+    // Reserve a calibrated outer scale without enlarging the SVG box.
+    // Tick marks denote percent of the complete circle, never extra data.
+    var okrajDialu = velikost >= 90 ? 10 : 4;
+    var polomer = (velikost - tah) / 2 - okrajDialu;
     var obvod = 2 * Math.PI * polomer;
     // Mezera patří mezi díly, ne kolem nich: jeden díl je celý kruh
     // a díra by v něm byla díra v datech, kterou nikdo nezměřil.
@@ -3696,6 +3710,18 @@ window.Etalon = window.Etalon || {};
 
     // Otočení o čtvrt kruhu: díly začínají nahoře, ne vpravo. Kdo čte
     // podíl, čte ho od dvanácti hodin.
+    var kalibrace = tvor('g', 'dial-kalibrace');
+    for (var tick = 0; tick < 50; tick++) {
+      var angle = tick / 50 * Math.PI * 2 - Math.PI / 2;
+      var outer = velikost / 2 - 1;
+      var inner = outer - (tick % 5 === 0 ? 5 : 2.5);
+      kalibrace.appendChild(atr(tvor('line', tick % 5 === 0 ? 'hlavni' : ''), {
+        x1: des(stred + Math.cos(angle) * inner), y1: des(stred + Math.sin(angle) * inner),
+        x2: des(stred + Math.cos(angle) * outer), y2: des(stred + Math.sin(angle) * outer)
+      }));
+    }
+    s.appendChild(kalibrace);
+    s.appendChild(atr(tvor('circle', 'dial-stred'), { cx: stred, cy: stred, r: Math.max(1, polomer - tah / 2 - 4) }));
     var kolo = tvor('g', 'kolo');
     atr(kolo, { transform: 'rotate(-90 ' + stred + ' ' + stred + ')' });
 
@@ -3794,7 +3820,7 @@ window.Etalon = window.Etalon || {};
     }
     host.appendChild(s);
     usadStred(s, stred);
-    usadPopisStredu(s, velikost - 2 * tah);
+    usadPopisStredu(s, velikost - 2 * tah - 2 * okrajDialu);
     dnoPisma(s);
     vtesnej(s);
     stavCisel(s, 'vsechna');

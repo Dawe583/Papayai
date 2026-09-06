@@ -17,6 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.evaluate(() => { window.Etalon = {}; });
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresba.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'kresby.js') });
+    await page.addStyleTag({ path: path.join(__dirname, 'chart-design.css') });
     const data = await page.evaluate(() => {
       const K = Etalon.kresba, G = Etalon.graf, q = id => document.getElementById(id);
       q('line').setAttribute('role', 'img');
@@ -45,6 +47,49 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(data.zeroLegend, /0/);
     assert.equal(data.fractional, '0.5%');
     assert.equal(data.nonFiniteAxis, 0);
+    const stages = await page.evaluate(() => {
+      const h = document.createElement('div'); h.id = 'stage-bars'; h.style.width = '320px'; document.body.appendChild(h);
+      Etalon.kresby.trychtyr(h, { faze: [
+        { jmeno: 'First', hodnota: 10 }, { jmeno: 'Larger', hodnota: 40 }, { jmeno: 'Zero', hodnota: 0 }
+      ] }, { sirka: 300, popis: 'Stage amounts' });
+      return { widths: [...h.querySelectorAll('.faze-hmota')].map(e => +e.getAttribute('width')),
+        labels: [...h.querySelectorAll('.faze-hodnota')].map(e => e.textContent),
+        targets: h.querySelectorAll('.cil').length };
+    });
+    assert.equal(stages.widths[1] / stages.widths[0], 4, 'Later larger stage must not be clipped to first-stage size');
+    assert.equal(stages.widths[2], 0, 'Zero stage has no filled value');
+    assert.deepEqual(stages.labels, ['10', '40', '0']);
+    assert.equal(stages.targets, 3);
+    await page.locator('#stage-bars').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(100);
+    const stageTarget = await page.locator('#stage-bars .cil').nth(1).boundingBox();
+    await page.mouse.move(stageTarget.x + stageTarget.width / 2, stageTarget.y + stageTarget.height / 2);
+    await page.waitForTimeout(120);
+    assert.match(await page.locator('.graf-bublina').textContent(), /Larger.*40/s, 'Pointer selects the correct horizontal row');
+    await page.locator('#stage-bars svg').focus();
+    await page.keyboard.press('End');
+    assert.match(await page.locator('.graf-hlas').textContent(), /Zero.*0/s, 'Keyboard reaches the final zero-valued stage');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.getElementById('stage-bars').remove());
+    await page.evaluate(() => {
+      const h = document.createElement('div'); h.id = 'responsive-history'; h.style.width = '320px'; document.body.appendChild(h);
+      Etalon.kresba.cara(h, { vyplnit: true, pas: 256, osaY: true,
+        rady: [{ jmeno: 'Paid', hodnoty: [0, 20, 10], plocha: true }], popisky: ['One', 'Two', 'Three'] });
+    });
+    await page.waitForTimeout(100);
+    await page.evaluate(() => document.getElementById('responsive-history').style.width = '240px');
+    await page.waitForFunction(() => {
+      const h = document.getElementById('responsive-history'), svg = h.querySelector('svg');
+      return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right - 10;
+    });
+    assert.equal(await page.locator('#responsive-history svg').getAttribute('height'), '256');
+    await page.evaluate(() => {
+      const h = document.getElementById('responsive-history'); Etalon.kresba.prazdno(h, 'No history');
+      if (h.querySelector('svg.kresba')) throw new Error('Empty state retained a stale plotted history');
+      h.remove();
+    });
+
+
     const zeroRing = await page.evaluate(() => {
       const h = document.createElement('div'); document.body.appendChild(h);
       const svg = Etalon.kresba.prstenec(h, { dily: [{ jmeno: 'Clicks', hodnota: 0 }] });
@@ -101,6 +146,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(await page.locator('.graf-hlas').textContent(), /Goal rank 1/);
     const mobile = await page.locator('#line svg').boundingBox();
     await page.setViewportSize({ width: 1440, height: 1000 });
+    // ResizeObserver obnovuje SVG; měření musí počkat na dokončenou kresbu.
+    await page.waitForFunction(() => { const s = document.querySelector('#line svg'); return s && s.getBoundingClientRect().width > 0; });
     const desktop = await page.locator('#line svg').boundingBox();
     assert.equal(mobile.width, desktop.width);
     assert.equal(mobile.height, desktop.height);

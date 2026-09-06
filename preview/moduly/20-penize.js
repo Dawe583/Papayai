@@ -401,25 +401,10 @@ window.Etalon = window.Etalon || {};
     host.dataset.prstenec = klic;
     if (!dily.length) { host.textContent = ''; return; }
     k.prstenec(host, {
-      sirka: 96, vyska: 96,
-      /* PRŮMĚR 96 NAPEVNO, 2. září, opravář dráhy obchod.
-
-         kresba.js bere prstenci průměr z dráhy se stropem
-         --kolac-max 168, takže tenhle prstenec vyrostl z 96 na 168
-         (dráha boku 346 na 402, 330,7 na 1440, 275,2 na 1920, všude
-         nad stropem). Bok rozpadu je ale PRVNÍ blok bokové dráhy
-         a jeho výška určuje výšku první řady desky, tedy i díru pod
-         ČELEM: naměřeno branou mezer na sestavené appce, bok 484,2
-         bodu a díra na Cash 260,4 na 1440 i na 1920 proti 193,6 ve
-         snímku, tedy zhoršení o 66,8 bodu. Se 72 body zpátky měří
-         bok 412,2 a díra 188,4, tedy o 5,2 pod snímkem.
-
-         Prázdno v dráze, kvůli kterému prstenec rostl, tady mezitím
-         zaplnila legenda pod ním (svislá, se jmény, částkami,
-         procenty a pruhy): kresba už v dráze nestojí sama. Průměr se
-         proto píše volbou velikost, ne tokenem, aby platil na obou
-         zařízeních stejně a shoda.js měřila tutéž kresbu. */
-      velikost: 96,
+      sirka: 148, vyska: 148,
+      /* Pevných 148 px nechává prostor kalibraci a zachovává stejný
+         průměr i čitelnost hodnot na telefonu a na desktopu. */
+      velikost: 148,
       dily: dily,
       // LEGENDA SVISLE, S PRUHY A PROCENTY (bklit legend.tsx,
       // legend-progress.tsx). Vodorovná řada čtyř jmen se v dráze BOKU
