@@ -11705,6 +11705,150 @@ body.skin-noc {
   --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
   --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
 }
+.lg-loading {
+  display: block;
+  min-height: 16px;
+  border-radius: var(--lg-radius-sm);
+  border: 1px solid var(--lg-glass-border);
+  background-color: var(--lg-glass-fill);
+  background-image: linear-gradient(100deg, transparent 30%, var(--lg-glass-highlight) 50%, transparent 70%);
+  background-size: 200% 100%;
+  color: transparent;
+  pointer-events: none;
+  animation: lg-loading-sheen var(--lg-duration-slow) var(--lg-easing-standard) infinite;
+}
+@keyframes lg-loading-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-2xl) var(--lg-space-xl);
+  text-align: center;
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px dashed var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-xl);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-left: 3px solid var(--lg-error);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error .lg-btn {
+  margin-top: var(--lg-space-md);
+}
+.lg-safe {
+  padding-top: var(--lg-safe-top);
+  padding-right: var(--lg-safe-right);
+  padding-bottom: var(--lg-safe-bottom);
+  padding-left: var(--lg-safe-left);
+}
+.lg-card {
+  display: block;
+  padding: var(--lg-space-xl);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+  box-shadow: var(--lg-shadow-md);
+  backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+  -webkit-backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+}
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--lg-space-lg);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill-elevated);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow-sm);
+  cursor: pointer;
+  transition: background-color var(--lg-duration-fast) var(--lg-easing-standard), border-color var(--lg-duration-fast) var(--lg-easing-standard), box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
+}
+.lg-btn-primary {
+  min-height: 44px;
+  font-weight: 700;
+  border-color: var(--lg-focus);
+  box-shadow: var(--lg-shadow-md);
+}
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-sm);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-full);
+}
+.lg-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+}
+.lg-input::placeholder {
+  color: var(--lg-text-tertiary);
+}
+.lg-loading:focus-visible,
+.lg-empty:focus-visible,
+.lg-error:focus-visible,
+.lg-safe:focus-visible,
+.lg-card:focus-visible,
+.lg-btn:focus-visible,
+.lg-btn-primary:focus-visible,
+.lg-chip:focus-visible,
+.lg-input:focus-visible {
+  outline: 2px solid var(--lg-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-loading,
+  .lg-empty,
+  .lg-error,
+  .lg-safe,
+  .lg-card,
+  .lg-btn,
+  .lg-btn-primary,
+  .lg-chip,
+  .lg-input {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 .s-uvod [hidden] { display: none !important; }
 .s-uvod .uvitani .znak {
     display: block;
@@ -63138,6 +63282,9 @@ function O() { return window.Etalon.obrazovky || {}; }
   function MODULY() { return D.MODULY; }
 var STUL = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 function naStole() { return !!(STUL && STUL.matches); }
+function snizenyPohyb() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 if (STUL && STUL.addEventListener) {
     STUL.addEventListener('change', function () {
 if (aktualni) prekresli();
@@ -63318,7 +63465,8 @@ var maDosed = jeVSeznamu(aktivniSlot);
           '<div class="bok">' +
           '<span class="bok-znak lbl">' + (window.Etalon.jmeno || 'Etalon') + '</span>' +
           '<nav class="slots" aria-label="Modules">' +
-          zapnute.map(function (m, i) {
+          sloty.map(function (kam, i) {
+            var m = modulPodle(kam) || zapnute[0];
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
           '</nav>' +
@@ -63603,15 +63751,20 @@ var kotouc = 0;
 cil.classList.remove('odchazi', 'odchazi-zpet');
     cil.classList.add('on');
     cil.classList.toggle('zpet', dozadu);
-    if (kotouc) otocPrstenec(kotouc);
+    var klid = snizenyPohyb();
+    if (kotouc && !klid) otocPrstenec(kotouc);
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
 vstupKdy = Date.now();
     vstupDorovnano = false;
     vykresli(jmeno);
     slotyKresli();
-P.prechod(stary, cil, dozadu);
+if (klid) {
+      if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
+    } else {
+      P.prechod(stary, cil, dozadu);
 stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
+    }
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
 Plynule.zapni(cil);
@@ -63676,7 +63829,7 @@ function prekresli() {
     var pohled = pohledy[aktualni];
     if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
       vstupDorovnano = true;
-      P.najezd(pohled);
+      if (!snizenyPohyb()) P.najezd(pohled);
 if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(pohled);
     }
 hranyPohledu(pohled);
@@ -63807,6 +63960,79 @@ P.lamely(seznam);
       hotovo(polozky[Number(r.dataset.i)]);
     });
   }
+function paletaMaPovel() {
+    return !!(window.Etalon.povel && typeof window.Etalon.povel.otevri === 'function');
+  }
+function otevriLehkouPaletu() {
+    var telo = plachta('Command',
+      '<input class="psaci" type="text" aria-label="Command" placeholder="Search or jump to">' +
+      '<div class="list"></div>');
+    if (!telo) { jdi('hledani'); return; }
+    var pole = telo.querySelector('input');
+    var seznam = telo.querySelector('.list');
+    function kresliSeznam(dotaz) {
+      var q = (dotaz || '').toLowerCase();
+      var cile = MODULY().filter(function (m) {
+        if (!q) return true;
+        return (m.jm + ' ' + m.kam).toLowerCase().indexOf(q) >= 0;
+      });
+      if (!cile.length) {
+        seznam.innerHTML = '<div class="txt muted mt2">No matches</div>';
+        return;
+      }
+      seznam.innerHTML = cile.map(function (m) {
+        return '<div class="row" role="button" tabindex="0" data-kam="' +
+          m.kam + '"><span class="k">' + m.jm + '</span></div>';
+      }).join('');
+      dosah(seznam);
+    }
+    kresliSeznam('');
+    if (pole) {
+      pole.addEventListener('input', function () { kresliSeznam(pole.value); });
+      pole.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var prvni = seznam.querySelector('[data-kam]');
+          if (prvni) {
+            var kam = prvni.getAttribute('data-kam');
+            zavriPlochu();
+            jdi(kam);
+          }
+        }
+      });
+      setTimeout(function () { try { pole.focus(); } catch (err) {} }, 0);
+    }
+    seznam.addEventListener('click', function (e) {
+      var r = e.target.closest ? e.target.closest('[data-kam]') : null;
+      if (!r) return;
+      var kam2 = r.getAttribute('data-kam');
+      Z.cvak('guma');
+      zavriPlochu();
+      jdi(kam2);
+    });
+  }
+function otevriPaletu() {
+    if (paletaMaPovel()) {
+      try { window.Etalon.povel.otevri(); } catch (e) { otevriLehkouPaletu(); }
+      return;
+    }
+    if (plocha && plocha.classList.contains('on')) return;
+    otevriLehkouPaletu();
+  }
+document.addEventListener('keydown', function (e) {
+    var jeK = String(e.key || '').toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey;
+    if (!jeK) return;
+    if (paletaMaPovel()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    otevriPaletu();
+  }, true);
+document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-povel]') : null;
+    if (!t) return;
+    if (paletaMaPovel()) return;
+    e.preventDefault();
+    otevriPaletu();
+  });
 var nahravani = null;
 var PRAH_TAH = 22;
   var PRAH_STRED = 18;
@@ -64992,6 +65218,7 @@ window.Etalon.app = {
     vyber: vyber,
     plachta: plachta,
     zavriPlochu: zavriPlochu,
+    paleta: otevriPaletu,
     skin: skin,
     nastavRezimy: nastavRezimy,
     prekresli: prekresli,

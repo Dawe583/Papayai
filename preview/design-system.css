@@ -131,3 +131,168 @@ body.skin-noc {
 
 /* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
    patri ke kresbe a stupnicim, ne k plose, tak se zavedou az s ni. */
+
+/* Stavova primitiva. Proc: nacitani, prazdno a chyba musi vypadat stejne
+   ve dne i v noci, proto berou jen lg- tokeny. Prazdny stav nenese zadny
+   text ani cislo, ramec plni az appka svymi daty. Chyba drzi misto pro
+   tlacitko Opakovat, ktere je obyceny .lg-btn uvnitr. */
+.lg-loading {
+  display: block;
+  min-height: 16px;
+  border-radius: var(--lg-radius-sm);
+  border: 1px solid var(--lg-glass-border);
+  background-color: var(--lg-glass-fill);
+  background-image: linear-gradient(100deg, transparent 30%, var(--lg-glass-highlight) 50%, transparent 70%);
+  background-size: 200% 100%;
+  color: transparent;
+  pointer-events: none;
+  animation: lg-loading-sheen var(--lg-duration-slow) var(--lg-easing-standard) infinite;
+}
+@keyframes lg-loading-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-2xl) var(--lg-space-xl);
+  text-align: center;
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px dashed var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-xl);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-left: 3px solid var(--lg-error);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error .lg-btn {
+  margin-top: var(--lg-space-md);
+}
+
+/* Bezpecne okraje. Proc: obsah nesmi skoncit pod vyrezem displeje, token
+   uz drzi env() i zalohu 0px, trida ho jen rozlozi do paddingu. */
+.lg-safe {
+  padding-top: var(--lg-safe-top);
+  padding-right: var(--lg-safe-right);
+  padding-bottom: var(--lg-safe-bottom);
+  padding-left: var(--lg-safe-left);
+}
+
+/* Zakladni komponenty. Proc: karta, tlacitko, stitek a pole stoji na
+   stejnych lg- tokenech jako stavy, takze den i noc funguji bez nove
+   barvy. Tlacitko a pole maji nejmensi cil 44px, aby sel trefit prstem
+   i klavesnici. Zadny JS, jen tridy, obrazovky je zatim nepouzivaji. */
+.lg-card {
+  display: block;
+  padding: var(--lg-space-xl);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+  box-shadow: var(--lg-shadow-md);
+  backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+  -webkit-backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+}
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--lg-space-lg);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill-elevated);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow-sm);
+  cursor: pointer;
+  transition: background-color var(--lg-duration-fast) var(--lg-easing-standard), border-color var(--lg-duration-fast) var(--lg-easing-standard), box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
+}
+.lg-btn-primary {
+  min-height: 44px;
+  font-weight: 700;
+  border-color: var(--lg-focus);
+  box-shadow: var(--lg-shadow-md);
+}
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-sm);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-full);
+}
+.lg-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+}
+.lg-input::placeholder {
+  color: var(--lg-text-tertiary);
+}
+
+/* Focus. Proc: ovladani z klavesnice musi byt videt, krouzek ma aspon
+   2px a barvu bere z lg- tokenu, takze plati ve dne i v noci. Plati jen
+   pro lg- tridy, takze stavajici obrazovky nemeni. */
+.lg-loading:focus-visible,
+.lg-empty:focus-visible,
+.lg-error:focus-visible,
+.lg-safe:focus-visible,
+.lg-card:focus-visible,
+.lg-btn:focus-visible,
+.lg-btn-primary:focus-visible,
+.lg-chip:focus-visible,
+.lg-input:focus-visible {
+  outline: 2px solid var(--lg-focus);
+  outline-offset: 2px;
+}
+
+/* Snizeny pohyb. Proc: schvalne az na konci, aby kaskada prebila vsechny
+   lg- animace a prechody vyse vcetne skeleton trpytu. Vztahuje se jen na
+   lg- tridy, zbytek appky nechava byt. */
+@media (prefers-reduced-motion: reduce) {
+  .lg-loading,
+  .lg-empty,
+  .lg-error,
+  .lg-safe,
+  .lg-card,
+  .lg-btn,
+  .lg-btn-primary,
+  .lg-chip,
+  .lg-input {
+    animation: none !important;
+    transition: none !important;
+  }
+}

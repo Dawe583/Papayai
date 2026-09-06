@@ -141,6 +141,13 @@ window.Etalon = window.Etalon || {};
 
   function naStole() { return !!(STUL && STUL.matches); }
 
+  // Snížený pohyb: při prefers-reduced-motion žádné přechody tras,
+  // žádný prstenec, žádný sdílený prvek. D8 přepsalo starší doktrínu
+  // pohybu všude. Krátké a klidné jinak: přechod drží P.prechod.
+  function snizenyPohyb() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   if (STUL && STUL.addEventListener) {
     STUL.addEventListener('change', function () {
       // Překreslí se i obsah, ne jen lišta. Věty o gestech se na stole
@@ -211,12 +218,11 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // LIŠTA A POSTRANNÍ SEZNAM
   //
-  // Jedna značka, dvě podoby. Na telefonu je to lišta dole: čtyři sloty
-  // a medailon, protože palec dosáhne na čtyři cíle a víc se do šířky
-  // displeje nevejde. Na stole je to svislý seznam VŠECH zapnutých
-  // modulů u levého okraje, pojmenovaných, pořád viditelných, protože
-  // na monitoru je místo a schovávat na něm rozcestník pod knoflík je
-  // ztráta, ne úspora.
+  // Jedna značka, dvě podoby, stejný obsah. Na telefonu je to lišta dole:
+  // čtyři sloty a medailon, protože palec dosáhne na čtyři cíle a víc se
+  // do šířky displeje nevejde. Na stole je to svislý seznam TÝCHŽ čtyř
+  // slotů u levého okraje, pojmenovaných, pořád viditelných. Stejné cíle
+  // ve stejném pořadí, žádná jiná sada destinací.
   //
   // Položka si v obou podobách nechává třídu slot. Na ní visí dosednutí
   // (slotyPrepni), kolík, stisk i najetí z etalon.css, a nic z toho se
@@ -481,16 +487,18 @@ window.Etalon = window.Etalon || {};
 
       if (stul) {
         // Zastávku tabulátoru dostane dosednutý modul. Když na téhle
-        // obrazovce žádný nedosedl, tedy na Panelu, v nabídce a na
+        // obrazovce žádný nedosedl, tedy mimo čtyři sloty, v nabídce a na
         // rejstříku, vezme ji první v seznamu: seznam bez zastávky by
-        // se klávesnicí nedal otevřít vůbec.
+        // se klávesnicí nedal otevřít vůbec. Seznam nese TYTÉŽ čtyři sloty
+        // jako telefon, ve stejném pořadí, žádnou jinou sadu.
         var maDosed = jeVSeznamu(aktivniSlot);
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
           '<span class="bok-znak lbl">' + (window.Etalon.jmeno || 'Etalon') + '</span>' +
           '<nav class="slots" aria-label="Modules">' +
-          zapnute.map(function (m, i) {
+          sloty.map(function (kam, i) {
+            var m = modulPodle(kam) || zapnute[0];
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
           '</nav>' +
@@ -1079,7 +1087,8 @@ window.Etalon = window.Etalon || {};
     cil.classList.remove('odchazi', 'odchazi-zpet');
     cil.classList.add('on');
     cil.classList.toggle('zpet', dozadu);
-    if (kotouc) otocPrstenec(kotouc);
+    var klid = snizenyPohyb();
+    if (kotouc && !klid) otocPrstenec(kotouc);
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
 
@@ -1089,11 +1098,16 @@ window.Etalon = window.Etalon || {};
     slotyKresli();
     // Odchod staré karty, příchod nové a rozjezd obsahu po lamelách.
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
-    // ní: kdyby zmizel dřív, neměl by odchod co animovat.
-    P.prechod(stary, cil, dozadu);
-    // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
-    // místo titulku detailu (motion.dev layoutId, Motion 12.23).
-    stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
+    // ní: kdyby zmizel dřív, neměl by odchod co animovat. Při sníženém
+    // pohybu žádný přechod: stará karta zmizí hned a nová stojí.
+    if (klid) {
+      if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
+    } else {
+      P.prechod(stary, cil, dozadu);
+      // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
+      // místo titulku detailu (motion.dev layoutId, Motion 12.23).
+      stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
+    }
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
     // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
@@ -1204,7 +1218,7 @@ window.Etalon = window.Etalon || {};
     var pohled = pohledy[aktualni];
     if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
       vstupDorovnano = true;
-      P.najezd(pohled);
+      if (!snizenyPohyb()) P.najezd(pohled);
       // Nájezd právě nasadil .ceka pod ohyb; smyčky pod ním mají stát,
       // dokud se k nim nedoroluje (motion.dev inView, Motion 12.23).
       if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(pohled);
@@ -1423,6 +1437,103 @@ window.Etalon = window.Etalon || {};
       hotovo(polozky[Number(r.dataset.i)]);
     });
   }
+
+  // ============================================================
+  // LEHKÁ PALETA
+  //
+  // Plná paleta žije v povel.js a umí skóre, četnost i akce. Když v
+  // sestavení chybí, rám musí pořád umět základ: prosté pole nad
+  // existujícím hledáním, seznam cílů z MODULY, Escape zavírá a focus
+  // se vrací. Proto lehký dialog v rámu, bez nové obrazovky.
+  //
+  // Otevírá se Ctrl+K i Cmd+K a tlačítkem hledat (data-povel). Hledání
+  // zůstává cílem pro lomítko a gesto, paleta je zkratka pro klávesnici
+  // a tlačítko. Zavření i návrat focusu nese plachta: otevření si
+  // pamatuje plochaOdkud a zavriPlochu ho vrátí, Escape desku zavírá
+  // v obsluze kláves níž.
+  // ============================================================
+
+  function paletaMaPovel() {
+    return !!(window.Etalon.povel && typeof window.Etalon.povel.otevri === 'function');
+  }
+
+  function otevriLehkouPaletu() {
+    var telo = plachta('Command',
+      '<input class="psaci" type="text" aria-label="Command" placeholder="Search or jump to">' +
+      '<div class="list"></div>');
+    if (!telo) { jdi('hledani'); return; }
+    var pole = telo.querySelector('input');
+    var seznam = telo.querySelector('.list');
+    function kresliSeznam(dotaz) {
+      var q = (dotaz || '').toLowerCase();
+      var cile = MODULY().filter(function (m) {
+        if (!q) return true;
+        return (m.jm + ' ' + m.kam).toLowerCase().indexOf(q) >= 0;
+      });
+      if (!cile.length) {
+        seznam.innerHTML = '<div class="txt muted mt2">No matches</div>';
+        return;
+      }
+      seznam.innerHTML = cile.map(function (m) {
+        return '<div class="row" role="button" tabindex="0" data-kam="' +
+          m.kam + '"><span class="k">' + m.jm + '</span></div>';
+      }).join('');
+      dosah(seznam);
+    }
+    kresliSeznam('');
+    if (pole) {
+      pole.addEventListener('input', function () { kresliSeznam(pole.value); });
+      pole.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var prvni = seznam.querySelector('[data-kam]');
+          if (prvni) {
+            var kam = prvni.getAttribute('data-kam');
+            zavriPlochu();
+            jdi(kam);
+          }
+        }
+      });
+      setTimeout(function () { try { pole.focus(); } catch (err) {} }, 0);
+    }
+    seznam.addEventListener('click', function (e) {
+      var r = e.target.closest ? e.target.closest('[data-kam]') : null;
+      if (!r) return;
+      var kam2 = r.getAttribute('data-kam');
+      Z.cvak('guma');
+      zavriPlochu();
+      jdi(kam2);
+    });
+  }
+
+  function otevriPaletu() {
+    if (paletaMaPovel()) {
+      try { window.Etalon.povel.otevri(); } catch (e) { otevriLehkouPaletu(); }
+      return;
+    }
+    if (plocha && plocha.classList.contains('on')) return;
+    otevriLehkouPaletu();
+  }
+
+  // Ctrl+K i Cmd+K jen jako záloha bez povel.js. S povel.js se nehlásí
+  // nic: jeho posluchač v zachycovací fázi paletu otevře sám a dvojí
+  // otevření by jen znovu označilo pole.
+  document.addEventListener('keydown', function (e) {
+    var jeK = String(e.key || '').toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey;
+    if (!jeK) return;
+    if (paletaMaPovel()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    otevriPaletu();
+  }, true);
+
+  // Tlačítko hledat (data-povel) jen jako záloha bez povel.js.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-povel]') : null;
+    if (!t) return;
+    if (paletaMaPovel()) return;
+    e.preventDefault();
+    otevriPaletu();
+  });
 
   // ============================================================
   // MEDAILON
@@ -3671,6 +3782,7 @@ window.Etalon = window.Etalon || {};
     vyber: vyber,
     plachta: plachta,
     zavriPlochu: zavriPlochu,
+    paleta: otevriPaletu,
     skin: skin,
     nastavRezimy: nastavRezimy,
     prekresli: prekresli,
