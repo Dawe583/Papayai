@@ -11617,7 +11617,95 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
 }
 
 
-  .s-uvod [hidden] { display: none !important; }
+:root, body.skin-den {
+--lg-glass-fill: rgba(255, 255, 255, 0.6);
+  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.78);
+  --lg-glass-border: rgba(0, 0, 0, 0.08);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.55);
+  --lg-scrim: rgba(0, 0, 0, 0.32);
+--lg-text-primary: rgba(0, 0, 0, 0.87);
+  --lg-text-secondary: rgba(0, 0, 0, 0.6);
+  --lg-text-tertiary: rgba(0, 0, 0, 0.38);
+--lg-focus: #1565c0;
+  --lg-success: #0e793c;
+  --lg-warning: #936316;
+  --lg-error: #a2003c;
+--lg-blur-sm: 8px;
+  --lg-blur-md: 16px;
+  --lg-blur-lg: 24px;
+  --lg-blur-xl: 40px;
+  --lg-saturate-soft: 140%;
+  --lg-saturate-standard: 160%;
+  --lg-saturate-strong: 180%;
+--lg-radius-xs: 8px;
+  --lg-radius-sm: 12px;
+  --lg-radius-md: 16px;
+  --lg-radius-lg: 24px;
+  --lg-radius-xl: 32px;
+  --lg-radius-full: 999px;
+--lg-space-xs: 4px;
+  --lg-space-sm: 8px;
+  --lg-space-md: 12px;
+  --lg-space-lg: 16px;
+  --lg-space-xl: 24px;
+  --lg-space-2xl: 32px;
+  --lg-space-3xl: 48px;
+--lg-font-size-xs: 11px;
+  --lg-font-size-sm: 13px;
+  --lg-font-size-md: 15px;
+  --lg-font-size-lg: 20px;
+  --lg-font-size-xl: 28px;
+  --lg-font-size-hero: 34px;
+  --lg-line-tight: 1.15;
+  --lg-line-base: 1.4;
+  --lg-line-loose: 1.6;
+  --lg-numerals: tabular-nums;
+--lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.1);
+  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.12), 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+--lg-duration-instant: 80ms;
+  --lg-duration-fast: 150ms;
+  --lg-duration-base: 250ms;
+  --lg-duration-slow: 400ms;
+  --lg-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --lg-easing-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+--lg-safe-top: env(safe-area-inset-top, 0px);
+  --lg-safe-right: env(safe-area-inset-right, 0px);
+  --lg-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lg-safe-left: env(safe-area-inset-left, 0px);
+--lg-z-content: 1;
+  --lg-z-sticky: 10;
+  --lg-z-dock: 20;
+  --lg-z-sheet: 40;
+  --lg-z-overlay: 50;
+  --lg-z-dialog: 60;
+  --lg-z-toast: 70;
+  --lg-z-lock: 100;
+}
+body.skin-noc {
+  --lg-glass-fill: rgba(28, 28, 30, 0.6);
+  --lg-glass-fill-elevated: rgba(28, 28, 30, 0.72);
+  --lg-glass-border: rgba(255, 255, 255, 0.12);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.08);
+  --lg-scrim: rgba(0, 0, 0, 0.55);
+--lg-text-primary: #ffffff;
+  --lg-text-secondary: rgba(255, 255, 255, 0.7);
+  --lg-text-tertiary: rgba(255, 255, 255, 0.45);
+--lg-focus: #bbdefb;
+  --lg-success: #a2e9c1;
+  --lg-warning: #fbdba7;
+  --lg-error: #faa0bf;
+--lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+}
+.s-uvod [hidden] { display: none !important; }
 .s-uvod .uvitani .znak {
     display: block;
     flex: none;

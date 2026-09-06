@@ -25545,6 +25545,140 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 .swatches i { flex: 1 0 auto; }
 @media (max-width: 700px) { .wrap { padding: 44px 16px 80px; } .phones { gap: 48px 0; } }
 
+/* Liquid Glass tokeny, slovnik bez ucinku. Proc: soubor zatim cte jen
+   build.py a zadne pravidlo tokeny s predponou lg- necte, tak se zadna
+   obrazovka nezmeni. Predpona lg- patri jen nove vrstve a se stavajicimi
+   tokeny se nepotka. Svetly vzhled je vychozi, Noc ho prebiji pres
+   body.skin-noc, coz je trida, kterou prepinani skinu v appce pouziva. */
+
+:root, body.skin-den {
+  /* Sklo. Proc: sklo stoji na polopruhledne plose a rozostreni pod ni,
+     plna barva by byla textura. Zvysena vypln patri tomu, co lezi nad
+     obsahem a drzi text. */
+  --lg-glass-fill: rgba(255, 255, 255, 0.6);
+  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.78);
+  --lg-glass-border: rgba(0, 0, 0, 0.08);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.55);
+  --lg-scrim: rgba(0, 0, 0, 0.32);
+
+  /* Text. Proc: tri stupne staci na hierarchii, vice by svedlo k separetnim
+     barvam na kazde obrazovce. */
+  --lg-text-primary: rgba(0, 0, 0, 0.87);
+  --lg-text-secondary: rgba(0, 0, 0, 0.6);
+  --lg-text-tertiary: rgba(0, 0, 0, 0.38);
+
+  /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
+     vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
+  --lg-focus: #1565c0;
+  --lg-success: #0e793c;
+  --lg-warning: #936316;
+  --lg-error: #a2003c;
+
+  /* Rozostreni a sytost. Proc: rozostreni z podkladu udela plochu misto
+     kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
+  --lg-blur-sm: 8px;
+  --lg-blur-md: 16px;
+  --lg-blur-lg: 24px;
+  --lg-blur-xl: 40px;
+  --lg-saturate-soft: 140%;
+  --lg-saturate-standard: 160%;
+  --lg-saturate-strong: 180%;
+
+  /* Radius. Proc: jeden zebrik drzi soustredne hrany, kdyz je karta v karte. */
+  --lg-radius-xs: 8px;
+  --lg-radius-sm: 12px;
+  --lg-radius-md: 16px;
+  --lg-radius-lg: 24px;
+  --lg-radius-xl: 32px;
+  --lg-radius-full: 999px;
+
+  /* Mezery. Proc: sdileny krok drzi vzduch misto hromadeni ploch. */
+  --lg-space-xs: 4px;
+  --lg-space-sm: 8px;
+  --lg-space-md: 12px;
+  --lg-space-lg: 16px;
+  --lg-space-xl: 24px;
+  --lg-space-2xl: 32px;
+  --lg-space-3xl: 48px;
+
+  /* Pismo. Proc: malo velikosti nese hierarchii vahou a mistem, ne poctem
+     rezu. Metriky chteji tabularni cislice, aby se nesypal sloupec. */
+  --lg-font-size-xs: 11px;
+  --lg-font-size-sm: 13px;
+  --lg-font-size-md: 15px;
+  --lg-font-size-lg: 20px;
+  --lg-font-size-xl: 28px;
+  --lg-font-size-hero: 34px;
+  --lg-line-tight: 1.15;
+  --lg-line-base: 1.4;
+  --lg-line-loose: 1.6;
+  --lg-numerals: tabular-nums;
+
+  /* Stin a elevace. Proc: hloubku nese jen stin pod plochou, zadny prechod
+     na plose. Tri stupne staci na zvyseni, ponor a dialog. */
+  --lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.1);
+  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.12), 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+
+  /* Pohyb. Proc: kratke casy a jedna krivka drzi klid, odchod je kratsi
+     nez prichod. Snizeny pohyb se resi u nasazeni, ne v tokenu. */
+  --lg-duration-instant: 80ms;
+  --lg-duration-fast: 150ms;
+  --lg-duration-base: 250ms;
+  --lg-duration-slow: 400ms;
+  --lg-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --lg-easing-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Bezpecne okraje. Proc: token drzi systemovou hodnotu i se zalohou,
+     aby vrstva pod vyrezem displeje nikdy neskoncila. */
+  --lg-safe-top: env(safe-area-inset-top, 0px);
+  --lg-safe-right: env(safe-area-inset-right, 0px);
+  --lg-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lg-safe-left: env(safe-area-inset-left, 0px);
+
+  /* Vrstvy. Proc: mapa poradi patri do tokenu, aby se dialog nikdy
+     nepropadl pod plachtu a hlaseni vzdy zustalo navrchu. */
+  --lg-z-content: 1;
+  --lg-z-sticky: 10;
+  --lg-z-dock: 20;
+  --lg-z-sheet: 40;
+  --lg-z-overlay: 50;
+  --lg-z-dialog: 60;
+  --lg-z-toast: 70;
+  --lg-z-lock: 100;
+}
+
+/* Noc. Proc: prebiji se jen barvy a stiny, geometrie zustava spolecna. */
+body.skin-noc {
+  --lg-glass-fill: rgba(28, 28, 30, 0.6);
+  --lg-glass-fill-elevated: rgba(28, 28, 30, 0.72);
+  --lg-glass-border: rgba(255, 255, 255, 0.12);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.08);
+  --lg-scrim: rgba(0, 0, 0, 0.55);
+
+  --lg-text-primary: #ffffff;
+  --lg-text-secondary: rgba(255, 255, 255, 0.7);
+  --lg-text-tertiary: rgba(255, 255, 255, 0.45);
+
+  --lg-focus: #bbdefb;
+  --lg-success: #a2e9c1;
+  --lg-warning: #fbdba7;
+  --lg-error: #faa0bf;
+
+  --lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
+   patri ke kresbe a stupnicim, ne k plose, tak se zavedou az s ni. */
+
 
   body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width: 100%; max-width: none; min-width: 0; flex: none; }
   .s-prehled .hp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }

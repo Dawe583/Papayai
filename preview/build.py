@@ -1355,7 +1355,7 @@ def sestav_appku(css: str) -> str:
     css = bez_komentaru_css(css)
     pohyb_css = bez_komentaru_css(cti("pohyb.css"))
     app_css = bez_komentaru_css(cti("app.css"))
-    styly_css = bez_komentaru_css("\n".join(styly) + "\n" + cti("surface.css") + "\n" + cti("chart-design.css"))
+    styly_css = bez_komentaru_css(cti("design-system.css") + "\n" + "\n".join(styly) + "\n" + cti("surface.css") + "\n" + cti("chart-design.css"))
     print_css = bez_komentaru_css(cti("print.css"))
 
     return """<!doctype html>
@@ -1727,7 +1727,7 @@ def sestav_galerii(css: str) -> str:
         (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
         if (PREVIEW / "pohyb.css").exists()
         else "",
-        GALERIE_CSS + "\n" + "\n".join(line.rstrip() for style in styly_obrazovek for line in style.splitlines()) + "\n" + (PREVIEW / "surface.css").read_text(encoding="utf-8")
+        GALERIE_CSS + "\n" + (PREVIEW / "design-system.css").read_text(encoding="utf-8") + "\n" + "\n".join(line.rstrip() for style in styly_obrazovek for line in style.splitlines()) + "\n" + (PREVIEW / "surface.css").read_text(encoding="utf-8")
         + "\n" + ((PREVIEW / "chart-design.css").read_text(encoding="utf-8") if (PREVIEW / "chart-design.css").exists() else ""),
         DEFS,
         JMENO,
