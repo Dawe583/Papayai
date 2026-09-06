@@ -699,6 +699,8 @@
   .s-radar .seo-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
   .s-radar .seo-kpi > div { min-width: 0; display: grid; align-content: start; gap: var(--s1); }
   .s-radar .seo-kpi .title { display: block; overflow-wrap: anywhere; }
+  .s-radar .title.sm { display: flex; align-items: center; }
+  .s-radar .title.sm > svg { flex: none; width: 16px; height: 16px; margin-right: 8px; color: var(--ink-2); stroke-width: 1.6; }
   .s-radar .seo-rank-hlava, .s-radar .seo-rank-cisla, .s-radar .seo-rank-pata {
     display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); min-width: 0;
   }
@@ -1401,7 +1403,7 @@ dsak.tech</div>
         <section class="q-karta seo-prehled" aria-label="Search performance overview">
           <div class="q-karta-telo">
             <div class="seo-rank-hlava">
-              <h2 class="title sm">Search performance</h2>
+              <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search performance</h2>
               <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
             </div>
             <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
@@ -1418,7 +1420,7 @@ dsak.tech</div>
         </section>
 
         <section class="seo-trendy" aria-label="Search performance trends">
-          <div class="seo-rank-hlava"><h2 class="title sm">Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
+          <div class="seo-rank-hlava"><h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
           <div class="seo-grafy mt2">
             <div><h3 class="lbl">Clicks</h3><div class="mt1" data-p="webKlikyGraf"></div></div>
             <div><h3 class="lbl">Impressions</h3><div class="mt1" data-p="webImpreseGraf"></div></div>
@@ -1427,14 +1429,14 @@ dsak.tech</div>
         </section>
 
         <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
-          <h2 class="title sm">Rank tracker</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Rank tracker</h2>
           <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
           <div class="mt2" data-p="webSlova"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
         </section>
 
         <section class="seo-sekce" data-p="webAuditBlok">
-          <h2 class="title sm">Site audit</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site audit</h2>
           <div class="seo-audit-hlava mt2">
             <div class="merak-host" data-p="webZdraviMerak"></div>
             <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
@@ -1444,25 +1446,25 @@ dsak.tech</div>
         </section>
 
         <section class="seo-sekce seo-siroka" data-p="webGscBlok">
-          <h2 class="title sm">Top queries</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Top queries</h2>
           <div class="mt2" data-p="webGsc"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
           <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
         </section>
 
         <section class="seo-sekce" aria-label="Web inventory">
-          <h2 class="title sm">Web inventory</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>Web inventory</h2>
           <div class="list tight mt2" data-p="webBok"></div>
         </section>
 
         <section class="seo-sekce" data-p="webLinkyBlok">
-          <h2 class="title sm">Backlinks</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Backlinks</h2>
           <div class="list tight mt2" data-p="webLinky"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoLink">Log a backlink</button>
         </section>
 
         <section class="seo-sekce" data-p="webAiBlok">
-          <h2 class="title sm">AI visibility</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>AI visibility</h2>
           <div class="list tight mt2" data-p="webAi"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
         </section>

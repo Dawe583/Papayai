@@ -25557,6 +25557,13 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-prehled .hp-context-section { min-width: 0; margin: 0; }
   .s-prehled .hp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
   .s-prehled .hp-section-title { display: block; margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
+  /* Section-head icon: a 16 px reading mark before the title, same weight
+     as the title itself, in ink-2 so it never shouts over the words. */
+  .s-prehled :is(.hp-section-title, .hp-history-head h2) > svg {
+    flex: none; width: 16px; height: 16px; margin-right: 8px;
+    vertical-align: -3px; color: var(--ink-2);
+    stroke-width: 1.6;
+  }
   .s-prehled .hp-context-section > .hp-section-title { margin-bottom: 12px; }
   .s-prehled .hp-urgent { margin: 0; }
 
@@ -25569,7 +25576,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-prehled .hp-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; max-width: 100%; min-width: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .hp-primary .hp-value { font-size: 48px; }
   .s-prehled .hp-value .cifry { max-width: 100%; overflow-wrap: anywhere; }
-  .s-prehled .hp-value .mena { font-family: inherit; font-size: 16px; line-height: 1.4; letter-spacing: normal; color: var(--ink-3); }
+  .s-prehled .hp-value .mena { font-family: inherit; font-size: 16px; line-height: 1.4; letter-spacing: normal; color: var(--ink-3); white-space: nowrap; }
   .s-prehled .hp-reading .zmena { max-width: 100%; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
   .s-prehled .hp-reading .zmena i { margin-right: 4px; font-style: normal; }
   .s-prehled .hp-reading .jiskra { position: static; width: 120px; max-width: 100%; height: 28px; margin-top: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -25606,6 +25613,12 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
   @container home-main (min-width: 600px) {
     .s-prehled .hp-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  }
+  /* Gallery frames (stage about 246 px) are narrower than any phone.
+     Below 320 px the pair stacks, so labels and values never collide.
+     Live phones keep two columns. Composition only, surface untouched. */
+  @container home-main (max-width: 320px) {
+    .s-prehled .hp-summary { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 1100px) {
     .s-prehled .hp-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
@@ -30764,6 +30777,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-radar .seo-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
   .s-radar .seo-kpi > div { min-width: 0; display: grid; align-content: start; gap: var(--s1); }
   .s-radar .seo-kpi .title { display: block; overflow-wrap: anywhere; }
+  .s-radar .title.sm { display: flex; align-items: center; }
+  .s-radar .title.sm > svg { flex: none; width: 16px; height: 16px; margin-right: 8px; color: var(--ink-2); stroke-width: 1.6; }
   .s-radar .seo-rank-hlava, .s-radar .seo-rank-cisla, .s-radar .seo-rank-pata {
     display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); min-width: 0;
   }
@@ -31832,6 +31847,10 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     font-weight: 500;
     color: var(--ink);
   }
+  /* Ikona oddílu: 16 bodů tuše 2, stojí před titulkem jako rytá značka
+     dokumentu (táž značka, kterou nese lišta, jen menší). */
+  .s-report .dok-titulek { display: flex; align-items: center; gap: 8px; }
+  .s-report .dok-titulek > svg { flex: none; width: 16px; height: 16px; color: var(--ink-2); stroke-width: 1.6; }
   .s-report .dok-oddil > .dok-titulek + * { margin-top: var(--s1); }
 
   /* Sekce Copy text je jediný poddajný kus těla: papír si vezme, co
@@ -35051,7 +35070,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
           </section>
           <section class="hp-history" aria-label="Paid income history">
-            <div class="hp-history-head"><h2>Income history</h2><span>Last 12 months</span></div>
+            <div class="hp-history-head"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Income history</h2><span>Last 12 months</span></div>
             <div data-p="hpHistorie" class="hp-history-plot"></div>
           </section>
           <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="hp-shortcut" type="button" data-go="zakazky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span>Jobs</span></button>
@@ -35059,7 +35078,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
             <button class="hp-shortcut" type="button" data-go="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg><span>Radar</span></button>
             <button class="hp-shortcut" type="button" data-go="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Capture</span></button></nav>
           <section class="hp-section">
-            <div class="hp-section-head"><h2 class="hp-section-title">Waiting</h2></div>
+            <div class="hp-section-head"><h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting</h2></div>
             <div class="prazdno hp-empty" data-p="nicNevisi" hidden>
         <b>Nothing is waiting</b>
       </div><div class="q-seznam hp-waiting" data-p="seznam">
@@ -35109,7 +35128,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
           <div class="hp-section hp-contributions" data-p="rok" hidden>
         <div class="hp-section-head">
-          <span class="hp-section-title">Contributions this year</span>
+          <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
 
           <span class="rok-hlava">
             <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
@@ -35119,7 +35138,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         <div class="mrizka-host" data-p="mrizka"></div>
         <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
       </div><div class="hp-section hp-contributions" data-p="rokPrazdno" hidden>
-        <span class="hp-section-title">Contributions this year</span>
+        <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
         <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
           <span class="telo">
             <span>Connect GitHub</span>
@@ -35131,15 +35150,15 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         <aside class="hp-context" aria-label="Today and financial context">
 
           <div class="hp-context-section" data-p="hpBokNaRade" hidden>
-        <h2 class="hp-section-title">Next up</h2>
+        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 13h2l1-2h2l1 2h2"/></svg>Next up</h2>
         <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
       </div>
           <div class="hp-context-section" data-p="hpBokTyden" hidden>
-        <h2 class="hp-section-title">This week</h2>
+        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>This week</h2>
         <div class="list tight mt1" data-p="hpTydenSeznam"></div>
       </div>
           <div class="hp-context-section" data-p="hpBokPenize" hidden>
-        <h2 class="hp-section-title">Money details</h2>
+        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money details</h2>
         <div class="list tight mt1">
           <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
           <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka">0 Kč</span></div>
@@ -35148,7 +35167,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         </div>
       </div>
           <div class="hp-context-section" data-p="hpBokRunway" hidden>
-        <h2 class="hp-section-title">Runway details</h2>
+        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Runway details</h2>
         <div class="list tight mt1">
           <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek">0 Kč</span></div>
           <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok">0 Kč</span></div>
@@ -42413,7 +42432,7 @@ dsak.tech</div>
         <section class="q-karta seo-prehled" aria-label="Search performance overview">
           <div class="q-karta-telo">
             <div class="seo-rank-hlava">
-              <h2 class="title sm">Search performance</h2>
+              <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search performance</h2>
               <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
             </div>
             <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
@@ -42430,7 +42449,7 @@ dsak.tech</div>
         </section>
 
         <section class="seo-trendy" aria-label="Search performance trends">
-          <div class="seo-rank-hlava"><h2 class="title sm">Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
+          <div class="seo-rank-hlava"><h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Search trends</h2><span class="pod">Last 30 calendar days in the file</span></div>
           <div class="seo-grafy mt2">
             <div><h3 class="lbl">Clicks</h3><div class="mt1" data-p="webKlikyGraf"></div></div>
             <div><h3 class="lbl">Impressions</h3><div class="mt1" data-p="webImpreseGraf"></div></div>
@@ -42439,14 +42458,14 @@ dsak.tech</div>
         </section>
 
         <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
-          <h2 class="title sm">Rank tracker</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Rank tracker</h2>
           <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
           <div class="mt2" data-p="webSlova"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
         </section>
 
         <section class="seo-sekce" data-p="webAuditBlok">
-          <h2 class="title sm">Site audit</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site audit</h2>
           <div class="seo-audit-hlava mt2">
             <div class="merak-host" data-p="webZdraviMerak"></div>
             <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
@@ -42456,25 +42475,25 @@ dsak.tech</div>
         </section>
 
         <section class="seo-sekce seo-siroka" data-p="webGscBlok">
-          <h2 class="title sm">Top queries</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Top queries</h2>
           <div class="mt2" data-p="webGsc"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
           <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
         </section>
 
         <section class="seo-sekce" aria-label="Web inventory">
-          <h2 class="title sm">Web inventory</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>Web inventory</h2>
           <div class="list tight mt2" data-p="webBok"></div>
         </section>
 
         <section class="seo-sekce" data-p="webLinkyBlok">
-          <h2 class="title sm">Backlinks</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Backlinks</h2>
           <div class="list tight mt2" data-p="webLinky"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoLink">Log a backlink</button>
         </section>
 
         <section class="seo-sekce" data-p="webAiBlok">
-          <h2 class="title sm">AI visibility</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>AI visibility</h2>
           <div class="list tight mt2" data-p="webAi"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
         </section>
@@ -44975,7 +44994,7 @@ dsak.tech</textarea>
               Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
         <section id="rep-git" class="dok-oddil mt3" data-p="git">
-          <h2 class="dok-titulek">Summary</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Summary</h2>
           <!-- SUMMARY JAKO PŘEKLÁPĚCÍ KARTA (Kokonut UI card-flip.tsx
                1.0.0, rodina q-preklop z preview/kokonut.css).
 
@@ -45051,7 +45070,7 @@ dsak.tech</textarea>
              nic nestalo, je lež, a report bez jediné faktury a bez
              obratu o penězích nemá co říct. -->
         <section id="rep-penize" class="dok-oddil mt3" data-p="penizeBlok">
-          <h2 class="dok-titulek">Money</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money</h2>
           <div class="list tight mt1" data-p="penizeSeznam">
             <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
             <div class="row"><span class="k">Paid</span><span class="v tab">30,000 Kč</span></div>
@@ -45082,7 +45101,7 @@ dsak.tech</textarea>
               Bez souboru zvenku se celý oddíl schová: prázdná tabulka
               s hlavičkou je nábytek bez obsahu. -->
         <section id="rep-lide" class="dok-oddil mt3" data-p="lideBlok">
-          <h2 class="dok-titulek">People</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6"/><path d="M17.5 14.4A6.5 6.5 0 0 1 21.5 20"/></svg>People</h2>
           <div class="lide-rada mt1">
             <div class="tabulka lide-tabulka" data-p="lide">
               <div class="tb" data-rezim="seznam">
@@ -45132,7 +45151,7 @@ dsak.tech</textarea>
              a mikropopisek to nese.
              Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
         <section id="rep-pr" class="dok-oddil mt3" data-p="prBlok">
-          <h2 class="dok-titulek">Merged PRs</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9"/><path d="M18 16.5a4.5 4.5 0 0 0-4.5-4.5H6"/></svg>Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam">
             <div class="row"><span class="k">Aug 8, PR #412, acme/web, David <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
             <div class="row"><span class="k">Aug 6, PR #398, acme/api, Max <span class="q-chip mala obrys">merged it alone</span></span><span class="v tab">+420 / -60</span></div>
@@ -45147,7 +45166,7 @@ dsak.tech</textarea>
              Když GitHub řádky teprve počítá, místo čísel i pruhů stojí
              věta: nula, která nic neříká, se jako číslo nevypisuje nikdy. -->
         <section id="rep-objem" class="dok-oddil mt3" data-p="objemBlok">
-          <h2 class="dok-titulek">Volume</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Volume</h2>
           <div class="objem-pruhy mt1" data-p="objemPruhy">
             <div class="legenda lbl">
               <span class="cast"><i class="vz vz-pri"></i>added</span>
@@ -45173,7 +45192,7 @@ dsak.tech</textarea>
              Linka je uvnitř obalu, aby odešla s grafem, kdyby okno bylo
              prázdné. -->
         <section id="rep-github" class="dok-oddil mt3" data-p="githubBlok">
-          <h2 class="dok-titulek">GitHub</h2>
+          <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5"/><path d="M14 21v-3.5a2.6 2.6 0 0 0-.7-2 8.5 8.5 0 0 0 2.2-4c.3-1.3.2-2.6-.2-3.8a3.6 3.6 0 0 0-.2-3.8s-1.2-.4-4 1.4a12 12 0 0 0-7 0C3.3 3.5 2.1 3.9 2.1 3.9a3.6 3.6 0 0 0-.2 3.8 7.6 7.6 0 0 0 2 7.5c-.5.5-.7 1.3-.7 2V21"/></svg>GitHub</h2>
 
           <!-- SBALITELNÝ DETAIL (q-sbaleni plus data-sbaleni, vlna 16,
                položka 25 auditu). Oddíl GitHub je nejdelší podrobnost
@@ -45233,7 +45252,7 @@ dsak.tech</textarea>
              v dokumentu vlastními oddíly. -->
         <section class="dok-oddil sekce-kopie mt3">
           <div class="kopie-hlava">
-            <h2 class="dok-titulek">Copy text</h2>
+            <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy text</h2>
             <!-- Jiskry na Copy (motion.dev/docs/animate, šest teček
                  akcentu z pevných úhlů, 375 ms; obsluhuje je pohyb.js
                  delegací na .q-btn.jiskry, třída je jen značka).
