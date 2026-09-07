@@ -11873,7 +11873,7 @@ position: relative;
 .s-uvod .pole + .pole { margin-top: var(--s2); }
 body.app .view > .screen.s-prehled > .stage > :is(.cc-hlava, .cc-mrizka) { width: 100%; max-width: none; min-width: 0; flex: none; }
   .s-prehled .cc-hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  .s-prehled .cc-titulek { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
+  .s-prehled .cc-titulek { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.35; font-weight: 600; letter-spacing: -.04em; }
   .s-prehled .cc-datum { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
   .s-prehled .cc-mrizka { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lg-space-xl); margin-top: var(--lg-space-2xl); }
   .s-prehled .cc-main { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; container: home-main / inline-size; }
@@ -63705,10 +63705,12 @@ el.addEventListener('change', function (e) {
         var a = A();
         if (a) a.prekresli();
       });
-var kor = korenOsloveni(el);
+if (el && typeof el.querySelector === 'function') {
+      var kor = korenOsloveni(el);
       if (kor && O.outreach && O.outreach.sestav && !kor.dataset.osloveniSestaveno) {
         kor.dataset.osloveniSestaveno = '1';
         O.outreach.sestav(kor);
+      }
       }
 el.addEventListener('q-bod', function (e) {
         var id = e.detail && e.detail.id;
