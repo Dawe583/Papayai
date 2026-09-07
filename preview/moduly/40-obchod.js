@@ -355,7 +355,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       dřív než věta. */
   function prazdno(nadpis, veta, kam, kresba) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
       (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
@@ -2642,9 +2642,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function polozkaSlibu(s, tym) {
     var st = stavSlibu(s);
     var komu = s.komu ? D.jmenoKlienta(s.komu) : '';
+    var zivych = s.komu ? D.db.zakazky.filter(function (z) {
+      return z && z.klient === s.komu && z.faze < 6;
+    }).length : 0;
+    var vazba = zivych ? ' · ' + zivych + (zivych === 1 ? ' live job' : ' live jobs') : '';
     var pod = tym
-      ? (komu ? esc(komu) + ', ' : '') + znackaMajitele(s)
-      : (komu ? esc(komu) : '');
+      ? (komu ? esc(komu + vazba) + ', ' : '') + znackaMajitele(s)
+      : (komu ? esc(komu + vazba) : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
     // data-popis-prava je nápis vrstvy pod řádkem při přejezdu prstem
@@ -3214,6 +3218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Zítřek a přehled stavů stojí v obou polohách: sliby běží dál,
       // i když se zrovna dívám na nabídky.
       slozeni(p(el, 'kontext3'), kontextZitra());
+      slozeni(p(el, 'workVazby'), kodWorkVazeb());
 
       if (jeNabidka) {
         var poradi = poradiNabidek();
@@ -3293,6 +3298,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
+
+  /* WORK VAZBY. Sliby patri k praci pres klienta: kolik otevrenych slibu,
+     kolik zive prace a kolik slibu ma u klienta aspon jednu zivou zakazku.
+     Jen cteni z dat, zadna nova vazba. Chipy nese lg. */
+  function kodWorkVazeb() {
+    var otevrene = D.db.sliby.filter(function (s) { return s && !s.splneno; });
+    var zive = D.db.zakazky.filter(function (z) { return z && z.faze < 6; });
+    var klientiSeZivou = {};
+    zive.forEach(function (z) { if (z.klient) klientiSeZivou[z.klient] = true; });
+    var vazanych = otevrene.filter(function (s) {
+      return s.komu && klientiSeZivou[s.komu];
+    }).length;
+    return '<span class="lg-chip">' + otevrene.length +
+      (otevrene.length === 1 ? ' open promise' : ' open promises') + '</span>' +
+      '<span class="lg-chip">' + zive.length +
+      (zive.length === 1 ? ' live job' : ' live jobs') + '</span>' +
+      '<span class="lg-chip">' + vazanych + ' tied to jobs</span>';
+  }
 
   // ============================================================
   // CRM, BUSINESS vlna 13

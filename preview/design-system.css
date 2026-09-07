@@ -67,14 +67,16 @@
   --lg-line-loose: 1.6;
   --lg-numerals: tabular-nums;
 
-  /* Stin a elevace. Proc: hloubku nese jen stin pod plochou, zadny prechod
-     na plose. Tri stupne staci na zvyseni, ponor a dialog. */
-  --lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.1);
-  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 24px -8px rgba(0, 0, 0, 0.16);
-  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.12), 0 20px 48px -12px rgba(0, 0, 0, 0.22);
-  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
-  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+  /* Stin a elevace. Proc: stiny jsou doslovne recepty zebriku ELEVACE_SKLO
+     z preview/elevace.js (MUI 1, 4, 8), ne vlastni. Brana porovnava presne
+     retezce, takze vlastni recept by pridal dva nove a zvedl rohatku
+     STROP_MIMO. Sklo nese blur a prusvitnost, stin jen drzi uroven. */
+  --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 
   /* Pohyb. Proc: kratke casy a jedna krivka drzi klid, odchod je kratsi
      nez prichod. Snizeny pohyb se resi u nasazeni, ne v tokenu. */
@@ -121,12 +123,14 @@ body.skin-noc {
   --lg-warning: #fbdba7;
   --lg-error: #faa0bf;
 
-  --lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
-  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.55);
-  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+  /* Noc: stiny zustavaji stejne recepty zebriku jako ve dne, zebrik pro
+     sklo nema nocni sadu a presny retezec je podminka shody v brane. */
+  --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
 /* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat

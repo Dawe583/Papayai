@@ -269,6 +269,17 @@
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
+  /* LG WORKSPACE. Proc: seznam, vlastnik, stav, priorita, termin,
+      klient a blokery patri k sobe jako jeden pracovni prostor.
+      Rada se lame, zadna sirka neni pevna, na 402 nic nepretece.
+      Chipy jsou jen stitky, pocitadla dopisuje modul. */
+  .s-zakazky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazky .lg-card { margin-top: var(--lg-space-xl); }
+  .s-zakazky .lg-card .lg-btn { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row .lg-chip { min-height: 32px; }
+</style>
+<style>
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -305,6 +316,21 @@
       </div>
 
       <div class="rule bleed mt3"></div>
+
+      <div class="lg-card lg-safe" data-p="workKarta">
+        <span class="lbl">Work workspace</span>
+        <div class="lg-row" data-p="workStavy" role="status">
+          <span class="lg-chip">Planned</span>
+          <span class="lg-chip">Active</span>
+          <span class="lg-chip">Blocked</span>
+          <span class="lg-chip">Delivered</span>
+          <span class="lg-chip">Archived</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
@@ -418,7 +444,7 @@
              nabídku o položku kratší, ne položku, která nic neudělá.
              Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
              první den; řádky sem patří jen ty, které David zapsal. -->
-          <div class="prazdno"><b>No jobs yet</b>The first inquiry you log
+          <div class="prazdno lg-empty"><b>No jobs yet</b>The first inquiry you log
             starts the list and the phases fill in from there.</div>
         </div>
       </div>
@@ -597,7 +623,7 @@
              obrazovku: je to jediná věc, kterou se z ponku dá založit
              práce. -->
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-go="nova">New job</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
         </div>
 
         <div class="drawer mt3" data-p="zasuvka">

@@ -1523,6 +1523,106 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
 
   // ============================================================
+  // LG PROVOZNI POHLED
+  //
+  // Tri oddily pod pristupem: prehled, aktivita a stav dat. Cte se ze
+  // souboru z Actions a ze snimku, nic se neuklada a nic se nehadá.
+  // Kdo je filtr na displeji, pritomnost se nemeri. Cisla se ukazuji
+  // jen se stanim, prazdno nese .lg-empty a stav .lg-chip. Oddily jsou
+  // ke cteni, zadne nove cile dotyku tim nevznikaji.
+  // ============================================================
+
+  function lgPrehledHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No GitHub snapshot</div>';
+    var kod = '';
+    var lide = Array.isArray(t.lide) ? t.lide : [];
+    if (lide.length) {
+      kod += '<div class="lg-card">' + lide.slice(0, 8).map(function (c) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno(c.gh)) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(c.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Commits in the file window. Roles are not in the file.</span></div>';
+    }
+    var aktivni = (Array.isArray(t.repa) ? t.repa : []).filter(function (r) {
+      return r && r.stav !== 'chybi' && (r.commitu || 0) > 0;
+    });
+    if (aktivni.length) {
+      kod += '<div class="lg-card">' + aktivni.slice(0, 6).map(function (r) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(r.repo) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(r.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Active repositories in the file window.</span></div>';
+    }
+    return kod || '<div class="lg-empty">No GitHub snapshot</div>';
+  }
+
+  function lgAktivitaHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No activity yet</div>';
+    var polozky = [];
+    (t.sloucene || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: x.kdy || '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') });
+    });
+    (t.pr || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    (t.issues || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return '<div class="lg-empty">No activity yet</div>';
+    return '<div class="lg-card">' + vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('') +
+      '<span class="lg-sub">Queues with links stay above.</span></div>';
+  }
+
+  function lgStaleSlovo(st) {
+    if (st < 0) return 'missing';
+    if (st <= 1) return 'fresh';
+    return st <= 4 ? 'ageing' : 'stale';
+  }
+
+  function lgStaleHtml(t, s) {
+    var maTym = !!(t && t.kdy);
+    var maSnimek = !!s;
+    if (!maTym && !maSnimek) {
+      return '<div class="lg-chipy"><span class="lg-chip">No connection state</span></div>';
+    }
+    var kod = '<div class="lg-chipy">';
+    if (maTym) {
+      var st = stariDnu(t.kdy);
+      var kdy = '';
+      try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('Team file ' + lgStaleSlovo(st) + kdy) + '</span>';
+    }
+    if (maSnimek) {
+      var st2 = -1;
+      try { st2 = stariDnu(s.kdy); } catch (e) {}
+      var kdy2 = '';
+      try { kdy2 = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('My year ' + lgStaleSlovo(st2) + kdy2) + '</span>';
+    }
+    kod += '</div>';
+    return kod + '<span class="lg-sub">Rows above carry the same age. No presence is tracked.</span>';
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -1631,6 +1731,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliRepa(el, t);
       kresliFronty(el, t);
       pis(el, 'pata', pataVeta());
+      seznam(q(el, 'lgPrehled'), lgPrehledHtml(t));
+      seznam(q(el, 'lgAktivita'), lgAktivitaHtml(t));
+      seznam(q(el, 'lgStale'), lgStaleHtml(t, s));
     },
 
     tik: function () {}

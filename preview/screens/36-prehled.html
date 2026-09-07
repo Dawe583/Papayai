@@ -1,35 +1,45 @@
-<!-- Home reads money and work from their owners in 08-prehled.js.
-     One financial lead, compact supporting readings and a continuous main
-     column replace the former grids of equal tiles. Context follows the main
-     reading on a phone; only the column count changes on a wider desk. -->
+<!-- Home is the Command Center. Money and work numbers are owned by
+     their screens (08-prehled.js reads D.penize, D.vyhled, D.zive) and
+     this fragment only frames them: one number, one owner, one period
+     chip. Empty states are .lg-empty, never blank space and never
+     invented rows. List slots stay empty here on purpose: build.py
+     empties written slots for the app and the module fills them. -->
 <style>
-  body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width: 100%; max-width: none; min-width: 0; flex: none; }
-  .s-prehled .hp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  .s-prehled .hp-title { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
-  .s-prehled .hp-date { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
-  .s-prehled .hp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 32px; }
-  .s-prehled .hp-main { display: flex; flex-direction: column; gap: 32px; min-width: 0; container: home-main / inline-size; }
-  .s-prehled .hp-context { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-  .s-prehled .hp-section,
-  .s-prehled .hp-context-section { min-width: 0; margin: 0; }
+  body.app .view > .screen.s-prehled > .stage > :is(.cc-hlava, .cc-mrizka) { width: 100%; max-width: none; min-width: 0; flex: none; }
+  .s-prehled .cc-hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .s-prehled .cc-titulek { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
+  .s-prehled .cc-datum { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-mrizka { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lg-space-xl); margin-top: var(--lg-space-2xl); }
+  .s-prehled .cc-main { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; container: home-main / inline-size; }
+  .s-prehled .cc-side { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; }
+  .s-prehled .cc-sekce { min-width: 0; margin: 0; }
+  .s-prehled .cc-nadpis { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .s-prehled .cc-nadpis h2 { margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
+  .s-prehled .cc-podnadpis { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
   .s-prehled .hp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
   .s-prehled .hp-section-title { display: block; margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
-  /* Section-head icon: a 16 px reading mark before the title, same weight
-     as the title itself, in ink-2 so it never shouts over the words. */
-  .s-prehled :is(.hp-section-title, .hp-history-head h2) > svg {
-    flex: none; width: 16px; height: 16px; margin-right: 8px;
-    vertical-align: -3px; color: var(--ink-2);
-    stroke-width: 1.6;
-  }
-  .s-prehled .hp-context-section > .hp-section-title { margin-bottom: 12px; }
-  .s-prehled .hp-urgent { margin: 0; }
+  .s-prehled .hp-contributions { min-width: 0; margin: 16px 0 0; }
+  .s-prehled .cc-pod { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-veta { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-urgent { margin: 0 0 12px; }
+  .s-prehled .cc-seznam { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 12px 0 0; padding: 0; }
+  .s-prehled .cc-seznam:empty { display: none; }
+  .s-prehled button.cc-radek { display: flex; align-items: baseline; gap: 12px; width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--lg-glass-border); border-radius: var(--lg-radius-sm); padding: 10px 12px; background: var(--lg-glass-fill); color: var(--lg-text-primary); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; }
+  .s-prehled button.cc-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .v { flex: none; max-width: 55%; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); text-align: right; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .lg-chip { flex: none; font-variant-numeric: tabular-nums; }
+  .s-prehled button.cc-radek.cc-nula { opacity: .55; }
+  .s-prehled button.cc-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-prehled button.cc-radek:active { transform: translateY(1px); }
+  .s-prehled .cc-sekce .lg-empty { margin-top: 12px; }
 
   /* Paid is the lead. Runway and live work are a small pair on the same
      reading plane, with no independent raised face for each statistic. */
-  .s-prehled .hp-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .s-prehled .cc-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .s-prehled .hp-summary { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .s-prehled .hp-reading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .s-prehled .hp-reading-label { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-obdobi { margin-top: 2px; }
   .s-prehled .hp-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; max-width: 100%; min-width: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .hp-primary .hp-value { font-size: 48px; }
   .s-prehled .hp-value .cifry { max-width: 100%; overflow-wrap: anywhere; }
@@ -40,36 +50,35 @@
   .s-prehled .hp-reading .jiskra[hidden] { display: none; }
   .s-prehled .hp-reading:hover .hp-reading-label { color: var(--ink); }
 
-  .s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .s-prehled .hp-shortcut { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 0; border: 1px solid var(--rule-d); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--plocha-1); font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; }
-  .s-prehled .hp-shortcut svg { flex: none; width: 18px; height: 18px; }
+  .s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):active { transform: translateY(1px); }
 
   /* The existing speed dial is a header menu. Its closed state needs 44 px,
      instead of the former permanent 196 px empty rectangle after Waiting. */
-  .s-prehled .hp-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
-  .s-prehled .hp-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
-  .s-prehled .hp-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce svg { flex: none; }
+  .s-prehled .cc-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
+  .s-prehled .cc-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
+  .s-prehled .cc-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce svg { flex: none; }
 
-  .s-prehled .hp-waiting { margin: 0; }
+  .s-prehled .hp-waiting { margin: 12px 0 0; }
   .s-prehled .q-polozka .pocet { font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
   .s-prehled .hp-empty { margin: 12px 0; font-size: 14px; line-height: 1.5; }
   .s-prehled .hp-count { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
   .s-prehled .rok-hlava { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .s-prehled .mrizka-host { min-width: 0; margin-top: 16px; }
-  .s-prehled .hp-context :is(.row, .q-polozka) { min-width: 0; }
-  .s-prehled .hp-context .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
-  .s-prehled .hp-context .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-sekce :is(.row, .q-polozka) { min-width: 0; }
+  .s-prehled .cc-sekce .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
+  .s-prehled .cc-sekce .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-hint { color: var(--lg-text-tertiary); font-size: 12px; white-space: nowrap; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row { display: flex; align-items: baseline; gap: 12px; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k { min-width: 0; overflow-wrap: anywhere; }
-  .s-prehled :is(.hp-main, .hp-context) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled :is(.cc-main, .cc-side) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
 
   @container home-main (min-width: 600px) {
-    .s-prehled .hp-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .s-prehled .cc-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   }
   /* Gallery frames (stage about 246 px) are narrower than any phone.
      Below 320 px the pair stacks, so labels and values never collide.
@@ -78,7 +87,7 @@
     .s-prehled .hp-summary { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 1100px) {
-    .s-prehled .hp-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
+    .s-prehled .cc-mrizka { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
   }
 </style>
 <div class="phone">
@@ -86,64 +95,71 @@
     <i class="notch"></i>
     <div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="stage">
-      <header class="hp-head">
-        <div><h1 class="hp-title">Home</h1><span class="hp-date" data-p="datum">Today</span></div>
-        <div class="q-rychla-misto hp-create">
+      <header class="cc-hlava">
+        <div><h1 class="cc-titulek">Command Center</h1><span class="cc-datum" data-p="datum">Today</span></div>
+        <div class="q-rychla-misto cc-create">
           <div class="q-rychla" data-rychla>
-            <button class="q-fab q-btn plny hp-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+            <button class="q-fab q-btn plny cc-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
             <span class="q-rychla-akce" hidden><button type="button" data-go="zapis" aria-label="New note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="kasa" aria-label="Cash"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/></svg><span>Cash</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="nova" aria-label="New job"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/></svg><span>Job</span></button></span>
           </div>
         </div>
       </header>
-      <div class="hp-layout">
-        <main class="hp-main">
-          <div class="q-alert varovani hp-urgent" data-p="hori" role="status" hidden>
+      <div class="cc-mrizka">
+        <main class="cc-main">
+          <section class="lg-card cc-sekce" aria-label="Needs attention today">
+            <div class="cc-nadpis"><h2>Needs attention</h2><span class="lg-chip">today</span></div>
+            <div class="q-alert varovani cc-urgent" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
           <span class="q-alert-titulek" data-p="horiTitulek"></span>
           <span data-p="horiText"></span>
         </span>
       </div>
-          <section class="hp-section" aria-label="Financial overview">
-            <div class="cisla hp-finance">
+            <div class="cc-seznam" data-p="ccVolatSeznam"></div>
+            <div class="lg-empty" data-p="ccPozornostPrazdno" hidden>
+        <b>Nothing needs attention today</b>
+        <span>No overdue invoices, no promises due, nobody to call.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money and work">
+            <div class="cc-nadpis"><h2>Money and work</h2><span class="lg-chip">live data</span></div>
+            <div class="cisla cc-finance">
               <button class="hp-reading hp-primary" type="button" data-go="kasa">
           <span class="hp-reading-label" data-p="penizeJm">Paid this month</span>
-
+          <span class="lg-chip cc-obdobi">Cash, this month</span>
           <span class="hp-value hero n" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
           <span class="zmena" data-p="penizeZmena" hidden></span>
-
           <svg class="jiskra" viewBox="0 0 120 28" data-p="penizeJiskra" aria-hidden="true" hidden></svg>
         </button>
               <div class="hp-summary"><button class="hp-reading hp-secondary" type="button" data-go="vyhled">
           <span class="hp-reading-label" data-p="runwayJm">Runway</span>
+          <span class="lg-chip cc-obdobi">Runway, 12 month outlook</span>
           <span class="hp-value hero n" data-p="runway">0</span>
           <span class="zmena" data-p="runwayZmena" hidden></span>
           <svg class="jiskra" viewBox="0 0 120 28" data-p="runwayJiskra" aria-hidden="true" hidden></svg>
         </button>
                 <button class="hp-reading hp-secondary" type="button" data-go="zakazky">
           <span class="hp-reading-label" data-p="praceJm">Jobs in progress</span>
+          <span class="lg-chip cc-obdobi">Jobs, right now</span>
           <span class="hp-value hero n" data-p="prace">0</span>
-
         </button></div>
             </div>
-
-          </section>
-          <section class="hp-history" aria-label="Paid income history">
-            <div class="hp-history-head"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Income history</h2><span>Last 12 months</span></div>
+            <div class="hp-history" aria-label="Paid income history">
+            <div class="hp-history-head"><h2>Income history</h2><span>Last 12 months</span></div>
             <div data-p="hpHistorie" class="hp-history-plot"></div>
+          </div>
+            <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="lg-btn hp-shortcut" type="button" data-go="zakazky"><span>Jobs</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="kasa"><span>Cash</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="radar"><span>Radar</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="zapis"><span>Capture</span></button></nav>
           </section>
-          <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="hp-shortcut" type="button" data-go="zakazky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span>Jobs</span></button>
-            <button class="hp-shortcut" type="button" data-go="kasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg><span>Cash</span></button>
-            <button class="hp-shortcut" type="button" data-go="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg><span>Radar</span></button>
-            <button class="hp-shortcut" type="button" data-go="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Capture</span></button></nav>
-          <section class="hp-section">
-            <div class="hp-section-head"><h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting</h2></div>
+          <section class="lg-card cc-sekce" aria-label="Active work and blockers">
+            <div class="cc-nadpis"><h2>Active work and blockers</h2><span class="lg-chip">right now</span></div>
             <div class="prazdno hp-empty" data-p="nicNevisi" hidden>
         <b>Nothing is waiting</b>
       </div><div class="q-seznam hp-waiting" data-p="seznam">
-
         <button class="q-polozka klik" type="button" data-go="hromadka">
           <span class="telo">
             <span>Inbox</span>
@@ -151,7 +167,6 @@
           </span>
           <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Pending</span>
@@ -159,7 +174,6 @@
           </span>
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Calls</span>
@@ -167,7 +181,6 @@
           </span>
           <span class="akce"><span class="pocet" data-p="volat">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="radar">
           <span class="telo">
             <span>Radar</span>
@@ -175,7 +188,6 @@
           </span>
           <span class="akce"><span class="pocet" data-p="radar">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="github">
           <span class="telo">
             <span>GitHub</span>
@@ -183,14 +195,78 @@
           </span>
           <span class="akce"><span class="pocet" data-p="github">0</span></span>
         </button>
-
+      </div>
+            <div data-p="hpBokNaRade">
+        <div class="cc-nadpis" style="margin-top: 16px"><span class="cc-podnadpis">Next up</span><span class="lg-chip">live jobs by deadline</span></div>
+        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+        <div class="lg-empty" data-p="ccRadePrazdno" hidden>
+          <b>No upcoming deadlines</b>
+          <span>Live jobs carry no due dates right now.</span>
+        </div>
       </div>
           </section>
-
-          <div class="hp-section hp-contributions" data-p="rok" hidden>
+          <section class="lg-card cc-sekce" aria-label="Calendar">
+            <div class="cc-nadpis"><h2>Calendar</h2><span class="lg-chip">next 7 days</span></div>
+            <div data-p="hpBokTyden">
+        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
+        <div class="lg-empty" data-p="ccTydenPrazdno" hidden>
+          <b>Nothing in the next 7 days</b>
+          <span>No jobs, invoices, promises or meetings on the calendar.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Lead movement">
+            <div class="cc-nadpis"><h2>Lead movement</h2><span class="lg-chip">sent, no reply</span></div>
+            <p class="cc-veta" data-p="ccWin">No answered proposals yet.</p>
+            <p class="cc-pod">Win rate over answered proposals, all recorded.</p>
+            <div class="cc-seznam">
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f7"><span class="k">Silent 7 to 13 days</span><span class="lg-chip" data-p="ccF7">0</span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f14"><span class="k">Silent 14 to 29 days</span><span class="lg-chip" data-p="ccF14">0</span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f30"><span class="k">Silent 30 days or more</span><span class="lg-chip" data-p="ccF30">0</span></button>
+            </div>
+            <div class="lg-empty" data-p="ccLeadPrazdno" hidden>
+        <b>No proposals awaiting reply</b>
+        <span>Sent proposals with no answer will queue here by age.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money details">
+            <div class="cc-nadpis"><h2>Money details</h2><span class="lg-chip">Cash</span></div>
+            <div data-p="hpBokPenize">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Invoiced <span class="cc-hint">this month</span></span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
+          <div class="row"><span class="k">Awaiting payment <span class="cc-hint">open now</span></span><span class="v" data-p="bpCeka">0 Kč</span></div>
+          <div class="row"><span class="k">Overdue <span class="cc-hint">open now</span></span><span class="v" data-p="bpPoSplatnosti">0 Kč</span></div>
+          <div class="row"><span class="k">Ready to invoice <span class="cc-hint">open now</span></span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
+        </div>
+        <div class="lg-empty" data-p="ccPenezPrazdno" hidden>
+          <b>No invoices yet</b>
+          <span>Issued and paid invoices will break down here.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Runway details">
+            <div class="cc-nadpis"><h2>Runway details</h2><span class="lg-chip">12 month outlook</span></div>
+            <div data-p="hpBokRunway">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Balance <span class="cc-hint">right now</span></span><span class="v" data-p="brZustatek">0 Kč</span></div>
+          <div class="row"><span class="k">Monthly burn <span class="cc-hint">monthly</span></span><span class="v" data-p="brOdtok">0 Kč</span></div>
+          <div class="row"><span class="k">Committed <span class="cc-hint">outlook</span></span><span class="v" data-p="brJiste">0 Kč</span></div>
+          <div class="row"><span class="k">Weighted <span class="cc-hint">outlook</span></span><span class="v" data-p="brVazene">0 Kč</span></div>
+        </div>
+        <div class="lg-empty" data-p="ccRunwayPrazdno" hidden>
+          <b>No outlook yet</b>
+          <span>Set a balance in Settings to start the outlook.</span>
+        </div>
+      </div>
+          </section>
+        </main>
+        <aside class="cc-side" aria-label="Team and recent activity">
+          <section class="lg-card cc-sekce" aria-label="Team status">
+            <div class="cc-nadpis"><h2>Team</h2><span class="lg-chip">team file</span></div>
+            <p class="cc-veta" data-p="ccTymVeta">No team file yet.</p>
+            <div class="hp-section hp-contributions" data-p="rok" hidden>
         <div class="hp-section-head">
-          <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
-
+          <span class="hp-section-title">Contributions this year</span>
           <span class="rok-hlava">
             <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
             <span class="hp-count" data-p="rokCelkem">0</span>
@@ -199,7 +275,6 @@
         <div class="mrizka-host" data-p="mrizka"></div>
         <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
       </div><div class="hp-section hp-contributions" data-p="rokPrazdno" hidden>
-        <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
         <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
           <span class="telo">
             <span>Connect GitHub</span>
@@ -207,36 +282,15 @@
           </span>
         </button>
       </div>
-        </main>
-        <aside class="hp-context" aria-label="Today and financial context">
-
-          <div class="hp-context-section" data-p="hpBokNaRade" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 13h2l1-2h2l1 2h2"/></svg>Next up</h2>
-        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Last activity">
+            <div class="cc-nadpis"><h2>Last activity</h2><span class="lg-chip">latest first</span></div>
+            <div class="cc-seznam" data-p="ccAktivitaSeznam"></div>
+            <div class="lg-empty" data-p="ccAktivitaPrazdno" hidden>
+        <b>Nothing recorded yet</b>
+        <span>Notes, invoices, proposals and calls will land here.</span>
       </div>
-          <div class="hp-context-section" data-p="hpBokTyden" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>This week</h2>
-        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokPenize" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
-          <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka">0 Kč</span></div>
-          <div class="row"><span class="k">Overdue</span><span class="v" data-p="bpPoSplatnosti">0 Kč</span></div>
-          <div class="row"><span class="k">Ready to invoice</span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
-        </div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokRunway" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Runway details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek">0 Kč</span></div>
-          <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok">0 Kč</span></div>
-          <div class="row"><span class="k">Committed</span><span class="v" data-p="brJiste">0 Kč</span></div>
-          <div class="row"><span class="k">Weighted</span><span class="v" data-p="brVazene">0 Kč</span></div>
-        </div>
-      </div>
-
+          </section>
         </aside>
       </div>
     </div>

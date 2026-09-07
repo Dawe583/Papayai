@@ -79,6 +79,13 @@
     border-top: var(--w-s) solid var(--rule-d);
   }
 
+  /* LG INBOX. Zachytit prvni, tridit pozdeji: stav, vazby a cesty v jedne
+     karte. Rada se lame, na 402 nic nepretece. Prazdny stav nese lg-empty,
+     kterou plni modul pravdivym textem. Destruktivni akce se vzdy potvrzuje
+     a vraci pres Undo. */
+  .s-hromadka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .lg-card { margin-top: var(--lg-space-xl); }
+
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
      min-width: 0 už z knihovny, tady se doplňuje jen zalomení slova,
@@ -224,6 +231,20 @@
         <button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni"
                 aria-selected="false">Everyone</button>
       </span>
+
+      <div class="lg-card">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="inboxMost" role="status">
+          <span class="lg-chip">Capture first</span>
+          <span class="lg-chip">Sort later</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="zapis">Capture</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+        </div>
+      </div>
 
       <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
            pod ní nestojí žádná čára: nejdřív mezera, pak linka, teprve
@@ -374,7 +395,7 @@
            sem chodí třídit. -->
       <div class="dvojice">
         <div class="center mt3">
-          <button class="q-btn obrys" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
@@ -384,7 +405,7 @@
             <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
@@ -402,7 +423,7 @@
                Je to jediné ťuknutí v appce, po kterém zmizí celý obsah
                obrazovky, tak si zaslouží, aby bylo poznat, že se stalo
                něco velkého. -->
-          <button class="q-btn plny akcent jiskry" type="button" data-akce="potvrdit">Confirm all</button>
+          <button class="q-btn plny akcent jiskry lg-btn lg-btn-primary" type="button" data-akce="potvrdit">Confirm all</button>
         </div>
       </div>
 

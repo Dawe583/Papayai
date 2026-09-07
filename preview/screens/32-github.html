@@ -457,16 +457,41 @@
 
   /* MŮJ ROK DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
-     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
-     blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
-     stín none, žádný natřený potomek, tedy hero i celá mřížka roku
-     ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
-     přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
-     do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
+      NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+      blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
+      stín none, žádný natřený potomek, tedy hero i celá mřížka roku
+      ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
+      přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
+      do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
 
-     Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
-     (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
-     dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+      Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
+      (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
+      dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+</style>
+<style>
+  /* LG PROVOZNI POHLED. Prehled tymu, aktivita s aktorem a casem a stav
+     dat. Prosty obal bez plochy, plocha az v .lg-card uvnitr slotu,
+     prazdno primo ve slotu. Radky bez radiusu, stitky pilulky, tlacitka
+     v prostem obalu. Sirka se nepise, text se lame. Cisla GitHub se
+     ukazuji jen se stanim souboru, bez nej by vypadala cerstve vzdycky.
+     Pritomnost se nemeri a zadny text ji nenaznacuje. */
+  .s-github .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-github .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-github .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-github .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-github .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-github .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-github .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-github .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-github .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  .s-github .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-github > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -1070,6 +1095,27 @@
              o dráhu vedle. -->
         <div class="pod mt3" data-p="pata">Collected by Actions, once a day.</div>
 
+      </div>
+
+      <!-- LG PROVOZNI POHLED. Prehled, aktivita a stav dat. Obsah pisi
+           sloty zive ze souboru z Actions a ze snimku. Kdo je filtr na
+           displeji, pritomnost se nemeri. Cisla bez stari se neukazuji. -->
+      <div class="lg-blok">
+        <h2>Team overview</h2>
+        <p class="lg-pod">Accounts from the file, names matched from Settings. Roles are not in the file, only accounts.</p>
+        <div data-p="lgPrehled"><div class="lg-empty">No GitHub snapshot</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Pull requests and issues with actor and time, from the same file.</p>
+        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Data state</h2>
+        <p class="lg-pod">How fresh the connection is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStale"><div class="lg-empty">No connection state</div></div>
       </div>
 
     </div>

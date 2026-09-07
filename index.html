@@ -11660,12 +11660,12 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
   --lg-line-base: 1.4;
   --lg-line-loose: 1.6;
   --lg-numerals: tabular-nums;
---lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.1);
-  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 24px -8px rgba(0, 0, 0, 0.16);
-  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.12), 0 20px 48px -12px rgba(0, 0, 0, 0.22);
-  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
-  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.22);
+--lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 --lg-duration-instant: 80ms;
   --lg-duration-fast: 150ms;
   --lg-duration-base: 250ms;
@@ -11698,12 +11698,12 @@ body.skin-noc {
   --lg-success: #a2e9c1;
   --lg-warning: #fbdba7;
   --lg-error: #faa0bf;
---lg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
-  --lg-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-  --lg-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.55);
-  --lg-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --lg-elevation-2: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-  --lg-elevation-3: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+--lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 .lg-loading {
   display: block;
@@ -11871,28 +11871,38 @@ position: relative;
   .s-uvod .uvitani .txt { max-width: 30ch; }
 .s-uvod .q-kroky { width: 100%; }
 .s-uvod .pole + .pole { margin-top: var(--s2); }
-body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width: 100%; max-width: none; min-width: 0; flex: none; }
-  .s-prehled .hp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  .s-prehled .hp-title { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
-  .s-prehled .hp-date { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
-  .s-prehled .hp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 32px; }
-  .s-prehled .hp-main { display: flex; flex-direction: column; gap: 32px; min-width: 0; container: home-main / inline-size; }
-  .s-prehled .hp-context { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-  .s-prehled .hp-section,
-  .s-prehled .hp-context-section { min-width: 0; margin: 0; }
+body.app .view > .screen.s-prehled > .stage > :is(.cc-hlava, .cc-mrizka) { width: 100%; max-width: none; min-width: 0; flex: none; }
+  .s-prehled .cc-hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .s-prehled .cc-titulek { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
+  .s-prehled .cc-datum { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-mrizka { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lg-space-xl); margin-top: var(--lg-space-2xl); }
+  .s-prehled .cc-main { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; container: home-main / inline-size; }
+  .s-prehled .cc-side { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; }
+  .s-prehled .cc-sekce { min-width: 0; margin: 0; }
+  .s-prehled .cc-nadpis { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .s-prehled .cc-nadpis h2 { margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
+  .s-prehled .cc-podnadpis { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
   .s-prehled .hp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
   .s-prehled .hp-section-title { display: block; margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
-.s-prehled :is(.hp-section-title, .hp-history-head h2) > svg {
-    flex: none; width: 16px; height: 16px; margin-right: 8px;
-    vertical-align: -3px; color: var(--ink-2);
-    stroke-width: 1.6;
-  }
-  .s-prehled .hp-context-section > .hp-section-title { margin-bottom: 12px; }
-  .s-prehled .hp-urgent { margin: 0; }
-.s-prehled .hp-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .s-prehled .hp-contributions { min-width: 0; margin: 16px 0 0; }
+  .s-prehled .cc-pod { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-veta { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-urgent { margin: 0 0 12px; }
+  .s-prehled .cc-seznam { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 12px 0 0; padding: 0; }
+  .s-prehled .cc-seznam:empty { display: none; }
+  .s-prehled button.cc-radek { display: flex; align-items: baseline; gap: 12px; width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--lg-glass-border); border-radius: var(--lg-radius-sm); padding: 10px 12px; background: var(--lg-glass-fill); color: var(--lg-text-primary); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; }
+  .s-prehled button.cc-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .v { flex: none; max-width: 55%; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); text-align: right; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .lg-chip { flex: none; font-variant-numeric: tabular-nums; }
+  .s-prehled button.cc-radek.cc-nula { opacity: .55; }
+  .s-prehled button.cc-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-prehled button.cc-radek:active { transform: translateY(1px); }
+  .s-prehled .cc-sekce .lg-empty { margin-top: 12px; }
+.s-prehled .cc-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .s-prehled .hp-summary { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .s-prehled .hp-reading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .s-prehled .hp-reading-label { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-obdobi { margin-top: 2px; }
   .s-prehled .hp-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; max-width: 100%; min-width: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .hp-primary .hp-value { font-size: 48px; }
   .s-prehled .hp-value .cifry { max-width: 100%; overflow-wrap: anywhere; }
@@ -11902,37 +11912,36 @@ body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width:
   .s-prehled .hp-reading .jiskra { position: static; width: 120px; max-width: 100%; height: 28px; margin-top: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .s-prehled .hp-reading .jiskra[hidden] { display: none; }
   .s-prehled .hp-reading:hover .hp-reading-label { color: var(--ink); }
-.s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .s-prehled .hp-shortcut { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 0; border: 1px solid var(--rule-d); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--plocha-1); font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; }
-  .s-prehled .hp-shortcut svg { flex: none; width: 18px; height: 18px; }
+.s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):active { transform: translateY(1px); }
-.s-prehled .hp-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
-  .s-prehled .hp-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
-  .s-prehled .hp-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce svg { flex: none; }
-.s-prehled .hp-waiting { margin: 0; }
+.s-prehled .cc-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
+  .s-prehled .cc-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
+  .s-prehled .cc-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce svg { flex: none; }
+.s-prehled .hp-waiting { margin: 12px 0 0; }
   .s-prehled .q-polozka .pocet { font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
   .s-prehled .hp-empty { margin: 12px 0; font-size: 14px; line-height: 1.5; }
   .s-prehled .hp-count { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
   .s-prehled .rok-hlava { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .s-prehled .mrizka-host { min-width: 0; margin-top: 16px; }
-  .s-prehled .hp-context :is(.row, .q-polozka) { min-width: 0; }
-  .s-prehled .hp-context .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
-  .s-prehled .hp-context .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-sekce :is(.row, .q-polozka) { min-width: 0; }
+  .s-prehled .cc-sekce .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
+  .s-prehled .cc-sekce .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-hint { color: var(--lg-text-tertiary); font-size: 12px; white-space: nowrap; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row { display: flex; align-items: baseline; gap: 12px; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k { min-width: 0; overflow-wrap: anywhere; }
-  .s-prehled :is(.hp-main, .hp-context) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled :is(.cc-main, .cc-side) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
 @container home-main (min-width: 600px) {
-    .s-prehled .hp-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .s-prehled .cc-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   }
 @container home-main (max-width: 320px) {
     .s-prehled .hp-summary { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 1100px) {
-    .s-prehled .hp-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
+    .s-prehled .cc-mrizka { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
   }
 .s-nabidka [hidden] { display: none !important; }
 .s-nabidka .stage > .celo-tok > div:has(> [data-p="uprava"][hidden]) { display: none; }
@@ -12134,6 +12143,11 @@ padding: var(--s2) 0;
 @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
+.s-zakazky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazky .lg-card { margin-top: var(--lg-space-xl); }
+  .s-zakazky .lg-card .lg-btn { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row .lg-chip { min-height: 32px; }
 .s-zakazka .list .v { display: flex; justify-content: flex-end; }
 .s-zakazka .q-btn:hover { border-radius: var(--r-m); }
   .s-zakazka .q-chip:hover { border-radius: var(--r-plny); }
@@ -12172,6 +12186,8 @@ min-height: 44px;
 .s-zakazka .back { min-height: 44px; }
 .s-zakazka .pair > .hstack.between { align-items: center; }
 .s-zakazka .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+.s-zakazka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazka .lg-card { margin-top: var(--lg-space-xl); }
 .s-nova .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-nova .deska-bok .list .v { flex: none; text-align: right; }
 .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
@@ -12189,6 +12205,8 @@ min-height: 44px;
   }
 .s-nova .back { min-height: 44px; }
 .s-nova .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+.s-nova .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-nova .lg-card { margin-top: var(--lg-space-xl); }
 .s-nova .nz-poznamka { position: relative; }
 .s-nova .q-psaci-pole-napis {
     margin-left: auto;
@@ -12512,6 +12530,8 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
     .s-kasa .cash-summary { padding: 20px; }
   }
 .s-zapis .stage { padding-bottom: var(--s5); }
+.s-zapis .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zapis .lg-card { margin-top: var(--lg-space-xl); }
 .s-zapis .mid { display: flex; justify-content: center; }
 .s-zapis .pair > .q-chip + * { margin-top: var(--s1); }
 .s-zapis .q-hlas { justify-content: space-between; }
@@ -12548,6 +12568,8 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
 .s-hromadka .q-seznam > .q-svih + .q-svih > .q-svih-obsah {
     border-top: var(--w-s) solid var(--rule-d);
   }
+.s-hromadka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .lg-card { margin-top: var(--lg-space-xl); }
 .s-hromadka .q-polozka .telo,
   .s-hromadka .q-karta-telo,
   .s-hromadka .q-karta-hlava .podnadpis { overflow-wrap: anywhere; }
@@ -12952,6 +12974,8 @@ gap: var(--s1);
     margin-left: auto;
   }
   .s-sliby .hlava-prstenec:empty { display: none; }
+.s-sliby .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-sliby .lg-card { margin-top: var(--lg-space-xl); }
 .s-radar .skupina {
     margin: 0 calc(var(--pad-x) * -1);
     padding-left: var(--pad-x);
@@ -13734,6 +13758,22 @@ flex: 0 1 auto;
     padding: 0;
     border: 0;
   }
+.s-board .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-board .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-board .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-board .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-board .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-board .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-board .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-board .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-board .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-board .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-board .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-board > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 .s-report [hidden] { display: none !important; }
 .s-report .stage { overflow-x: clip; }
 .s-report .telo { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -13926,6 +13966,22 @@ body.plochy .view > .screen.s-report > .stage > [data-p="telo"],
     box-shadow: none !important;
   }
 .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice.je-najeti { background: var(--dotek); }
+.s-ukony .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-ukony .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-ukony .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-ukony .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-ukony .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-ukony .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-ukony .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-ukony .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-ukony .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-ukony .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-ukony .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-ukony .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-ukony .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-ukony > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 .s-github [hidden] { display: none !important; }
 .s-github .prep { display: flex; align-items: flex-start; gap: var(--s2); }
   .s-github .prep span {
@@ -14031,6 +14087,23 @@ body.app .view > .screen.s-github > .stage > .q-menu-lista { grid-column: 1 / -1
 @container deska (min-width: 858px) {
     body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
   }
+.s-github .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-github .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-github .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-github .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-github .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-github .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-github .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-github .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-github .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  .s-github .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-github > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 .s-pripojeni [hidden] { display: none !important; }
 .s-pripojeni .back { font-family: inherit; }
 .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
@@ -14062,6 +14135,22 @@ body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
     height: 6px;
     border-radius: 50%;
     background: var(--ink);
+  }
+.s-pripojeni .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-pripojeni .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-pripojeni .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-pripojeni .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-pripojeni .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-pripojeni .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-pripojeni .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-pripojeni .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-pripojeni .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-pripojeni > .stage > .lg-blok { grid-column: 1 / -1; }
   }
 .s-prihlaseni [hidden] { display: none !important; }
 .s-prihlaseni [data-p="prihNikdo"] > .title { margin-bottom: var(--s1); }
@@ -15623,64 +15712,71 @@ font-size: 8pt;
 <div class="screen s-prehled">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
     <div class="stage">
-      <header class="hp-head">
-        <div><h1 class="hp-title">Home</h1><span class="hp-date" data-p="datum"></span></div>
-        <div class="q-rychla-misto hp-create">
+      <header class="cc-hlava">
+        <div><h1 class="cc-titulek">Command Center</h1><span class="cc-datum" data-p="datum"></span></div>
+        <div class="q-rychla-misto cc-create">
           <div class="q-rychla" data-rychla>
-            <button class="q-fab q-btn plny hp-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+            <button class="q-fab q-btn plny cc-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
             <span class="q-rychla-akce" hidden><button type="button" data-go="zapis" aria-label="New note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="kasa" aria-label="Cash"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/></svg><span>Cash</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="nova" aria-label="New job"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/></svg><span>Job</span></button></span>
           </div>
         </div>
       </header>
-      <div class="hp-layout">
-        <main class="hp-main">
-          <div class="q-alert varovani hp-urgent" data-p="hori" role="status" hidden>
+      <div class="cc-mrizka">
+        <main class="cc-main">
+          <section class="lg-card cc-sekce" aria-label="Needs attention today">
+            <div class="cc-nadpis"><h2>Needs attention</h2><span class="lg-chip">today</span></div>
+            <div class="q-alert varovani cc-urgent" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
           <span class="q-alert-titulek" data-p="horiTitulek"></span>
           <span data-p="horiText"></span>
         </span>
       </div>
-          <section class="hp-section" aria-label="Financial overview">
-            <div class="cisla hp-finance">
+            <div class="cc-seznam" data-p="ccVolatSeznam"></div>
+            <div class="lg-empty" data-p="ccPozornostPrazdno" hidden>
+        <b>Nothing needs attention today</b>
+        <span>No overdue invoices, no promises due, nobody to call.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money and work">
+            <div class="cc-nadpis"><h2>Money and work</h2><span class="lg-chip">live data</span></div>
+            <div class="cisla cc-finance">
               <button class="hp-reading hp-primary" type="button" data-go="kasa">
           <span class="hp-reading-label" data-p="penizeJm"></span>
-
+          <span class="lg-chip cc-obdobi">Cash, this month</span>
           <span class="hp-value hero n" data-p="penize"></span>
           <span class="zmena" data-p="penizeZmena" hidden></span>
-
           <svg class="jiskra" viewBox="0 0 120 28" data-p="penizeJiskra" aria-hidden="true" hidden></svg>
         </button>
               <div class="hp-summary"><button class="hp-reading hp-secondary" type="button" data-go="vyhled">
           <span class="hp-reading-label" data-p="runwayJm"></span>
+          <span class="lg-chip cc-obdobi">Runway, 12 month outlook</span>
           <span class="hp-value hero n" data-p="runway"></span>
           <span class="zmena" data-p="runwayZmena" hidden></span>
           <svg class="jiskra" viewBox="0 0 120 28" data-p="runwayJiskra" aria-hidden="true" hidden></svg>
         </button>
                 <button class="hp-reading hp-secondary" type="button" data-go="zakazky">
           <span class="hp-reading-label" data-p="praceJm"></span>
+          <span class="lg-chip cc-obdobi">Jobs, right now</span>
           <span class="hp-value hero n" data-p="prace"></span>
-
         </button></div>
             </div>
-
-          </section>
-          <section class="hp-history" aria-label="Paid income history">
-            <div class="hp-history-head"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Income history</h2><span>Last 12 months</span></div>
+            <div class="hp-history" aria-label="Paid income history">
+            <div class="hp-history-head"><h2>Income history</h2><span>Last 12 months</span></div>
             <div data-p="hpHistorie" class="hp-history-plot"></div>
+          </div>
+            <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="lg-btn hp-shortcut" type="button" data-go="zakazky"><span>Jobs</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="kasa"><span>Cash</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="radar"><span>Radar</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="zapis"><span>Capture</span></button></nav>
           </section>
-          <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="hp-shortcut" type="button" data-go="zakazky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span>Jobs</span></button>
-            <button class="hp-shortcut" type="button" data-go="kasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg><span>Cash</span></button>
-            <button class="hp-shortcut" type="button" data-go="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg><span>Radar</span></button>
-            <button class="hp-shortcut" type="button" data-go="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Capture</span></button></nav>
-          <section class="hp-section">
-            <div class="hp-section-head"><h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting</h2></div>
+          <section class="lg-card cc-sekce" aria-label="Active work and blockers">
+            <div class="cc-nadpis"><h2>Active work and blockers</h2><span class="lg-chip">right now</span></div>
             <div class="prazdno hp-empty" data-p="nicNevisi" hidden>
         <b>Nothing is waiting</b>
       </div><div class="q-seznam hp-waiting" data-p="seznam">
-
         <button class="q-polozka klik" type="button" data-go="hromadka">
           <span class="telo">
             <span>Inbox</span>
@@ -15688,7 +15784,6 @@ font-size: 8pt;
           </span>
           <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Pending</span>
@@ -15696,7 +15791,6 @@ font-size: 8pt;
           </span>
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Calls</span>
@@ -15704,7 +15798,6 @@ font-size: 8pt;
           </span>
           <span class="akce"><span class="pocet" data-p="volat">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="radar">
           <span class="telo">
             <span>Radar</span>
@@ -15712,7 +15805,6 @@ font-size: 8pt;
           </span>
           <span class="akce"><span class="pocet" data-p="radar">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="github">
           <span class="telo">
             <span>GitHub</span>
@@ -15720,14 +15812,78 @@ font-size: 8pt;
           </span>
           <span class="akce"><span class="pocet" data-p="github">0</span></span>
         </button>
-
+      </div>
+            <div data-p="hpBokNaRade">
+        <div class="cc-nadpis" style="margin-top: 16px"><span class="cc-podnadpis">Next up</span><span class="lg-chip">live jobs by deadline</span></div>
+        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+        <div class="lg-empty" data-p="ccRadePrazdno" hidden>
+          <b>No upcoming deadlines</b>
+          <span>Live jobs carry no due dates right now.</span>
+        </div>
       </div>
           </section>
-
-          <div class="hp-section hp-contributions" data-p="rok" hidden>
+          <section class="lg-card cc-sekce" aria-label="Calendar">
+            <div class="cc-nadpis"><h2>Calendar</h2><span class="lg-chip">next 7 days</span></div>
+            <div data-p="hpBokTyden">
+        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
+        <div class="lg-empty" data-p="ccTydenPrazdno" hidden>
+          <b>Nothing in the next 7 days</b>
+          <span>No jobs, invoices, promises or meetings on the calendar.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Lead movement">
+            <div class="cc-nadpis"><h2>Lead movement</h2><span class="lg-chip">sent, no reply</span></div>
+            <p class="cc-veta" data-p="ccWin"></p>
+            <p class="cc-pod">Win rate over answered proposals, all recorded.</p>
+            <div class="cc-seznam">
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f7"><span class="k">Silent 7 to 13 days</span><span class="lg-chip" data-p="ccF7"></span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f14"><span class="k">Silent 14 to 29 days</span><span class="lg-chip" data-p="ccF14"></span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f30"><span class="k">Silent 30 days or more</span><span class="lg-chip" data-p="ccF30"></span></button>
+            </div>
+            <div class="lg-empty" data-p="ccLeadPrazdno" hidden>
+        <b>No proposals awaiting reply</b>
+        <span>Sent proposals with no answer will queue here by age.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money details">
+            <div class="cc-nadpis"><h2>Money details</h2><span class="lg-chip">Cash</span></div>
+            <div data-p="hpBokPenize">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Invoiced <span class="cc-hint">this month</span></span><span class="v" data-p="bpFakturovano"></span></div>
+          <div class="row"><span class="k">Awaiting payment <span class="cc-hint">open now</span></span><span class="v" data-p="bpCeka"></span></div>
+          <div class="row"><span class="k">Overdue <span class="cc-hint">open now</span></span><span class="v" data-p="bpPoSplatnosti"></span></div>
+          <div class="row"><span class="k">Ready to invoice <span class="cc-hint">open now</span></span><span class="v" data-p="bpKVystaveni"></span></div>
+        </div>
+        <div class="lg-empty" data-p="ccPenezPrazdno" hidden>
+          <b>No invoices yet</b>
+          <span>Issued and paid invoices will break down here.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Runway details">
+            <div class="cc-nadpis"><h2>Runway details</h2><span class="lg-chip">12 month outlook</span></div>
+            <div data-p="hpBokRunway">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Balance <span class="cc-hint">right now</span></span><span class="v" data-p="brZustatek"></span></div>
+          <div class="row"><span class="k">Monthly burn <span class="cc-hint">monthly</span></span><span class="v" data-p="brOdtok"></span></div>
+          <div class="row"><span class="k">Committed <span class="cc-hint">outlook</span></span><span class="v" data-p="brJiste"></span></div>
+          <div class="row"><span class="k">Weighted <span class="cc-hint">outlook</span></span><span class="v" data-p="brVazene"></span></div>
+        </div>
+        <div class="lg-empty" data-p="ccRunwayPrazdno" hidden>
+          <b>No outlook yet</b>
+          <span>Set a balance in Settings to start the outlook.</span>
+        </div>
+      </div>
+          </section>
+        </main>
+        <aside class="cc-side" aria-label="Team and recent activity">
+          <section class="lg-card cc-sekce" aria-label="Team status">
+            <div class="cc-nadpis"><h2>Team</h2><span class="lg-chip">team file</span></div>
+            <p class="cc-veta" data-p="ccTymVeta"></p>
+            <div class="hp-section hp-contributions" data-p="rok" hidden>
         <div class="hp-section-head">
-          <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
-
+          <span class="hp-section-title">Contributions this year</span>
           <span class="rok-hlava">
             <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
             <span class="hp-count" data-p="rokCelkem"></span>
@@ -15736,7 +15892,6 @@ font-size: 8pt;
         <div class="mrizka-host" data-p="mrizka"></div>
         <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
       </div><div class="hp-section hp-contributions" data-p="rokPrazdno" hidden>
-        <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
         <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
           <span class="telo">
             <span>Connect GitHub</span>
@@ -15744,36 +15899,15 @@ font-size: 8pt;
           </span>
         </button>
       </div>
-        </main>
-        <aside class="hp-context" aria-label="Today and financial context">
-
-          <div class="hp-context-section" data-p="hpBokNaRade" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 13h2l1-2h2l1 2h2"/></svg>Next up</h2>
-        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Last activity">
+            <div class="cc-nadpis"><h2>Last activity</h2><span class="lg-chip">latest first</span></div>
+            <div class="cc-seznam" data-p="ccAktivitaSeznam"></div>
+            <div class="lg-empty" data-p="ccAktivitaPrazdno" hidden>
+        <b>Nothing recorded yet</b>
+        <span>Notes, invoices, proposals and calls will land here.</span>
       </div>
-          <div class="hp-context-section" data-p="hpBokTyden" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>This week</h2>
-        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokPenize" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano"></span></div>
-          <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka"></span></div>
-          <div class="row"><span class="k">Overdue</span><span class="v" data-p="bpPoSplatnosti"></span></div>
-          <div class="row"><span class="k">Ready to invoice</span><span class="v" data-p="bpKVystaveni"></span></div>
-        </div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokRunway" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Runway details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek"></span></div>
-          <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok"></span></div>
-          <div class="row"><span class="k">Committed</span><span class="v" data-p="brJiste"></span></div>
-          <div class="row"><span class="k">Weighted</span><span class="v" data-p="brVazene"></span></div>
-        </div>
-      </div>
-
+          </section>
         </aside>
       </div>
     </div>
@@ -15960,6 +16094,15 @@ font-size: 8pt;
       </div>
 
       <div class="rule bleed mt3"></div>
+
+      <div class="lg-card lg-safe" data-p="workKarta">
+        <span class="lbl">Work workspace</span>
+        <div class="lg-row" data-p="workStavy" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
@@ -16216,7 +16359,7 @@ font-size: 8pt;
              obrazovku: je to jediná věc, kterou se z ponku dá založit
              práce. -->
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-go="nova">New job</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
         </div>
 
         <div class="drawer mt3" data-p="zasuvka">
@@ -16263,7 +16406,7 @@ font-size: 8pt;
       <!-- Smazaná zakázka je chyba adresy, ne prázdno. Hlášení přijíždí
            zdola samo, animaci má .q-alert v preview/pohyb.css. -->
       <div data-p="chybi" hidden>
-        <div class="q-alert pozor mt3" role="alert">
+        <div class="q-alert pozor mt3 lg-error" role="alert">
           <span class="znak" aria-hidden="true">&times;</span>
           <span class="telo">
             <span class="q-alert-titulek">No such job</span>
@@ -16309,6 +16452,17 @@ font-size: 8pt;
                  kterou nese .najezd na .stage, a to stačí. -->
             <button class="q-chip mala klik" type="button"
                     data-akce="checklist" data-p="seznam"></button>
+          </div>
+
+          <div class="lg-card" data-p="workSouhrnKarta">
+            <span class="lbl">Work summary</span>
+            <div class="lg-row" data-p="workSouhrn" role="status"></div>
+            <div class="lg-row" data-p="workBlokery" role="status"></div>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+              <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+              <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+            </div>
           </div>
           <!-- POLE, KTERÉ ROSTE S TEXTEM (q-pole-auto, knihovna.css:4370,
                vzorník 105; chování v preview/soucastky.js pod značkou
@@ -16361,7 +16515,7 @@ font-size: 8pt;
                předměty": sklopná krytka nad spínačem → Dialog). Druhá
                akce na obrazovce je obrysová; barvu pozoru nese jen tam,
                kde patří. -->
-          <button class="q-btn obrys pozor" type="button" data-akce="smaz">Delete</button>
+          <button class="q-btn obrys pozor lg-btn" type="button" data-akce="smaz">Delete</button>
           <!-- OPAKOVANÁ ZAKÁZKA. Druhá zakázka pro téhož klienta je skoro
                vždycky ta první znovu, a do dneška se celá opisovala rukou
                na Novou zakázku: čtyři pole a dva voliče. Ťuk otevře
@@ -16377,12 +16531,12 @@ font-size: 8pt;
                Button color=inherit), takže se nic nekreslí znovu.
                Výška 44 bodů drží min-height jako u obou sousedů, takže
                všechna tři tlačítka stojí na téže hraně. -->
-          <button class="q-btn tichy" type="button" data-akce="opakuj">Repeat</button>
+          <button class="q-btn tichy lg-btn" type="button" data-akce="opakuj">Repeat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Výšku 44 bodů má obě tlačítka z min-height knihovny,
                takže v řádce stojí na téže hraně; čtyřiačtyřicet je
                zároveň spodní mez cíle dotyku z doktríny. -->
-          <button class="q-btn plny akcent" type="button" data-akce="fakturovat">Invoice</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="fakturovat">Invoice</button>
         </div>
 
       </div>
@@ -16516,6 +16670,15 @@ font-size: 8pt;
       </div>
 
       <div class="rule bleed mt3"></div>
+
+      <div class="lg-card" data-p="novaWorkKarta">
+        <span class="lbl">Work workspace, creation mode</span>
+        <div class="lg-row" data-p="novaWork" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
 
       <!-- OPSÁNO ODJINUD. Formulář se dá otevřít předvyplněný ze tří
            míst: tlačítkem Repeat na detailu zakázky (05-zakazka.html),
@@ -16699,7 +16862,7 @@ font-size: 8pt;
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" type="button" data-akce="zaloz">Create</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="zaloz">Create</button>
       </div>
 
       <!-- BOK 1: můj vlastní ceník ze Settings. Nula znamená nevyplněno,
@@ -17749,14 +17912,25 @@ font-size: 8pt;
           <textarea class="q-psaci-pole-vstup" placeholder="Type it instead" aria-label="Write a note"></textarea>
           <div class="q-psaci-pole-pata">
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
 
         <div class="txt muted center mt3" data-p="napoveda"></div>
 
         <div class="center mt3" data-p="zpatky" hidden>
-          <button class="q-btn obrys" data-back>Back</button>
+          <button class="q-btn obrys lg-btn" data-back>Back</button>
+        </div>
+      </div>
+
+      <div class="lg-card deska-bok mt3">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="zapisMost" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="hromadka">Open Inbox</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
         </div>
       </div>
 
@@ -17766,11 +17940,11 @@ font-size: 8pt;
            sestavením jako psané sloty a v ostré appce začínají prázdné.
            Mezera nad první dráhou boků je táž jako mezi ostatními bloky
            plochy, proto mt3. -->
-      <div class="deska-bok mt3" data-p="zapisDnes"></div>
+      <div class="deska-bok mt3 lg-card" data-p="zapisDnes"></div>
 
-      <div class="deska-bok mt3" data-p="zapisPosledni"></div>
+      <div class="deska-bok mt3 lg-card" data-p="zapisPosledni"></div>
 
-      <div class="deska-bok mt3" data-p="zapisSyntax"></div>
+      <div class="deska-bok mt3 lg-card" data-p="zapisSyntax"></div>
 
     </div>
 
@@ -17807,6 +17981,17 @@ font-size: 8pt;
            transformem; bez pohyb.js jezdec prostě skočí a záložky
            fungují dál. -->
       <span class="q-tabs podtrzene filtr mt3" data-p="filtr" data-jezdec></span>
+
+      <div class="lg-card">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="inboxMost" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="zapis">Capture</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+        </div>
+      </div>
 
       <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
            pod ní nestojí žádná čára: nejdřív mezera, pak linka, teprve
@@ -17891,7 +18076,7 @@ font-size: 8pt;
            sem chodí třídit. -->
       <div class="dvojice">
         <div class="center mt3">
-          <button class="q-btn obrys" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
@@ -17901,7 +18086,7 @@ font-size: 8pt;
             <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
@@ -17919,7 +18104,7 @@ font-size: 8pt;
                Je to jediné ťuknutí v appce, po kterém zmizí celý obsah
                obrazovky, tak si zaslouží, aby bylo poznat, že se stalo
                něco velkého. -->
-          <button class="q-btn plny akcent jiskry" type="button" data-akce="potvrdit">Confirm all</button>
+          <button class="q-btn plny akcent jiskry lg-btn lg-btn-primary" type="button" data-akce="potvrdit">Confirm all</button>
         </div>
       </div>
 
@@ -18701,6 +18886,16 @@ font-size: 8pt;
 
       </div>
 
+      <div class="lg-card" data-p="workVazbyKarta">
+        <span class="lbl">Work links</span>
+        <div class="lg-row" data-p="workVazby" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        </div>
+      </div>
+
       <!-- Seznam podle voliče. Sliby mají zaškrtátko s odskokem, nabídka
            se posouvá stavem dál; obojí kreslí moduly/40-obchod.js. -->
       <div class="q-seznam mt3" data-p="seznam" data-napovedy></div>
@@ -18724,7 +18919,7 @@ font-size: 8pt;
       <div class="deska-bok mt3" data-p="kontext3"></div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce"></span></button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy"><span data-p="akce"></span></button>
       </div>
 
     </div>
@@ -21234,6 +21429,35 @@ __|</pre>
 
       <div class="deska-bok" data-p="spolecne" data-motion="vstup"></div>
 
+      <!-- LG PROVOZNI POHLED. Ctvery oddil pod rozdelovnikem: kdo tu je,
+           co hori, co prijde a co se stalo. Nadpisy a vety jsou konstrukce,
+           obsah pisi sloty zive z dat. Kdo je filtr na displeji, ne pristup,
+           pritomnost se nemeri a zadny text ji nenaznacuje. Sdilena cisla
+           nesou stari souboru, bez nej by vypadala cerstve vzdycky. -->
+      <div class="lg-blok">
+        <h2>Members</h2>
+        <p class="lg-pod">Who owns what in this database. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgClenove"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Blockers</h2>
+        <p class="lg-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Upcoming</h2>
+        <p class="lg-pod">Next deadlines from owned work in this database.</p>
+        <div data-p="lgTerminy"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"></div>
+      </div>
+
     </div>
 
     <div class="dock">
@@ -21891,6 +22115,33 @@ __|</pre>
            čtení a bez něj je ťuknutí na Report sázka. -->
       <div class="deska-bok mt3" data-p="ukonyTyden"></div>
 
+      <!-- LG PROVOZNI POHLED. Kdo jedna, co hori, co prijde a co se
+           stalo. Obsah pisi sloty zive z dat, nadpisy a vety jsou
+           konstrukce. Kdo je filtr na displeji, pritomnost se nemeri. -->
+      <div class="lg-blok">
+        <h2>Acting as</h2>
+        <p class="lg-pod">Who acts from this device. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgKdo"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Blockers</h2>
+        <p class="lg-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Upcoming</h2>
+        <p class="lg-pod">Next deadlines from jobs, promises and invoices in this database.</p>
+        <div data-p="lgTerminy"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"></div>
+      </div>
+
       <span class="lbl mt3 pata deska-bok">Drag the papaya down to go back</span>
 
     </div>
@@ -22401,6 +22652,27 @@ __|</pre>
 
       </div>
 
+      <!-- LG PROVOZNI POHLED. Prehled, aktivita a stav dat. Obsah pisi
+           sloty zive ze souboru z Actions a ze snimku. Kdo je filtr na
+           displeji, pritomnost se nemeri. Cisla bez stari se neukazuji. -->
+      <div class="lg-blok">
+        <h2>Team overview</h2>
+        <p class="lg-pod">Accounts from the file, names matched from Settings. Roles are not in the file, only accounts.</p>
+        <div data-p="lgPrehled"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Pull requests and issues with actor and time, from the same file.</p>
+        <div data-p="lgAktivita"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Data state</h2>
+        <p class="lg-pod">How fresh the connection is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStale"></div>
+      </div>
+
     </div>
 
     <div class="dock">
@@ -22723,6 +22995,21 @@ __|</pre>
         <span class="lbl mt4">Who is connected</span>
         <div class="list tight" data-p="kdoSeznam"></div>
         <div class="pod mt1">Who sits at the device is switched in Settings.</div>
+      </div>
+
+      <!-- LG PROVOZNI POHLED. Clenove se stavem a stav dat. Obsah pisi
+           sloty zive z trezoru a ze snimku. Token se nikdy nevypisuje
+           a nikdy nejde do zalohy, account ano, token ne. -->
+      <div class="lg-blok">
+        <h2>Members</h2>
+        <p class="lg-pod">Who is connected from this device. Sign in is per person, the token stays on this device.</p>
+        <div data-p="lgClenove"></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Data state</h2>
+        <p class="lg-pod">How fresh the snapshot is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStav"></div>
       </div>
 
     </div>
@@ -44250,6 +44537,20 @@ function pisCastku(el, klic, hodnota) {
     if (cifry.textContent !== castka) cifry.textContent = castka;
   }
 function kc(n) { return D.cislo(n) + ' Kč'; }
+var KAM_OK = {
+    zakazky: 1, kasa: 1, vyhled: 1, klienti: 1, hromadka: 1,
+    kalendar: 1, sliby: 1, nabidky: 1, pipeline: 1, radar: 1,
+    github: 1, zapis: 1, provoz: 1, terminy: 1, nastaveni: 1
+  };
+  var KAM_PREKLAD = {
+    klient: 'klienti', 'klient-plus': 'klienti',
+    zakazka: 'zakazky', faktura: 'kasa'
+  };
+  function kamKam(kam, zaloha) {
+    var k = KAM_PREKLAD[kam] || kam;
+    return KAM_OK[k] ? k : zaloha;
+  }
+function dva(n) { return (n < 10 ? '0' : '') + n; }
 function cesta(hodnoty, sirka, vyska) {
     if (!hodnoty || hodnoty.length < 2) return '';
     var min = Math.min.apply(null, hodnoty);
@@ -44319,6 +44620,22 @@ var v = el.querySelector('[data-p="hori"]');
       v.setAttribute('role', 'status');
       v.removeAttribute('tabindex');
     }
+  }
+function kresliPozornost(el) {
+    var h = [];
+    try { h = D.hori() || []; } catch (e) { h = []; }
+    var volani = [];
+    try { volani = (D.dnesObvolat ? D.dnesObvolat() : []) || []; } catch (e) { volani = []; }
+    var kod = volani.slice(0, 5).map(function (r) {
+      var prvni = (r.duvody && r.duvody[0] && r.duvody[0].proc) || '';
+      var vice = (r.duvody && r.duvody.length > 1)
+        ? ' (+' + (r.duvody.length - 1) + ' more)' : '';
+      return '<button class="cc-radek" type="button" data-go="' + kamKam(r.kam, 'sliby') + '">' +
+        '<span class="k">' + esc(r.jmeno) + '</span>' +
+        '<span class="v">' + esc(prvni + vice) + '</span></button>';
+    }).join('');
+    seznam(q(el, 'ccVolatSeznam'), kod);
+    ukaz(el, 'ccPozornostPrazdno', h.length === 0 && volani.length === 0);
   }
 function kresliCisla(el) {
     var p = D.penize();
@@ -44417,26 +44734,110 @@ pis(el, 'githubDruhy', !t.kdy ? 'Team activity, no file yet'
         : (pr === 1 ? 'Pull request waiting for review'
           : 'Pull requests waiting for review')));
   }
+function kresliLeady(el) {
+    var f = { sedm: [], ctrnact: [], tricet: [] };
+    try { f = D.followup() || f; } catch (e) {}
+    var s7 = (f.sedm || []).length;
+    var s14 = (f.ctrnact || []).length;
+    var s30 = (f.tricet || []).length;
+    pis(el, 'ccF7', D.cislo(s7));
+    pis(el, 'ccF14', D.cislo(s14));
+    pis(el, 'ccF30', D.cislo(s30));
+    [['f7', s7], ['f14', s14], ['f30', s30]].forEach(function (par) {
+      var radek = el.querySelector('[data-radek="' + par[0] + '"]');
+      if (radek) radek.classList.toggle('cc-nula', !par[1]);
+    });
+    ukaz(el, 'ccLeadPrazdno', (s7 + s14 + s30) === 0);
+    var k = null;
+    try { k = (D.konverze() || [])[2] || null; } catch (e) { k = null; }
+    if (k && k.vlastni) {
+      pis(el, 'ccWin', 'Win rate ' + Math.round(k.vaha * 100) + '%, ' +
+        D.cislo(k.vzorek) + ' answered');
+    } else if (k && k.duvod) {
+      pis(el, 'ccWin', k.duvod);
+    } else {
+      pis(el, 'ccWin', 'No answered proposals yet.');
+    }
+  }
+function kresliTymVeta(el) {
+    var t = tym();
+    if (!t.kdy) {
+      pis(el, 'ccTymVeta', 'No team file yet.');
+      return;
+    }
+    var lidi = (t.lide || []).length;
+    pis(el, 'ccTymVeta', D.kusy(lidi, 'member') + ' in team file dated ' +
+      D.datumKratce(t.kdy));
+  }
+function kresliAktivita(el) {
+    var db = D.db, out = [];
+    function pridej(denTxt, casTxt, text, kam) {
+      if (!denTxt || !text) return;
+      out.push({
+        klic: String(denTxt) + ' ' + String(casTxt || ''),
+        denTxt: denTxt, text: text, kam: kam
+      });
+    }
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || !w.cas) return;
+      var d = new Date(w.cas);
+      if (isNaN(d.getTime())) return;
+      var text = String(w.text || w.prepis || '').trim().slice(0, 60) || 'Note';
+      pridej(D.den(d), dva(d.getHours()) + ':' + dva(d.getMinutes()),
+        'Note: ' + text, 'hromadka');
+    });
+    (db.platby || []).forEach(function (p) {
+      if (!p) return;
+      var jmeno = ('Invoice ' + (p.cislo || '')).trim();
+      if (p.vystaveno) pridej(p.vystaveno, '', jmeno + ' issued', 'kasa');
+      if (p.zaplaceno) pridej(p.zaplaceno, '', jmeno + ' paid', 'kasa');
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n) return;
+      if (n.odeslano) pridej(n.odeslano, '', 'Proposal sent', 'nabidky');
+      if (n.odpoved) pridej(n.odpoved, '', 'Proposal ' + String(n.stav || ''), 'nabidky');
+    });
+    (db.aktivity || []).forEach(function (a) {
+      if (!a || !a.kdy) return;
+      var druh = String(a.druh || '');
+      druh = druh.charAt(0).toUpperCase() + druh.slice(1);
+      var text = String(a.text || '').trim().slice(0, 60);
+      pridej(a.kdy, a.cas || '',
+        (druh + (text ? ': ' + text : '')).slice(0, 80) || 'Activity', 'klienti');
+    });
+    out.sort(function (a, b) { return a.klic < b.klic ? 1 : (a.klic > b.klic ? -1 : 0); });
+    var top = out.slice(0, 5);
+    seznam(q(el, 'ccAktivitaSeznam'), top.map(function (r) {
+      return '<button class="cc-radek" type="button" data-go="' + r.kam + '">' +
+        '<span class="k">' + esc(r.text) + '</span>' +
+        '<span class="v">' + esc(D.datumKratce(r.denTxt)) + '</span></button>';
+    }).join(''));
+    ukaz(el, 'ccAktivitaPrazdno', top.length === 0);
+  }
 function kresliBokPenez(el) {
     var p = D.penize();
     var neco = !!(p.fakturovano || p.ceka || p.poSplatnosti || p.nefakturovano);
-    ukaz(el, 'hpBokPenize', neco);
-    if (!neco) return;
-    pis(el, 'bpFakturovano', kc(p.fakturovano));
-    pis(el, 'bpCeka', kc(p.ceka));
-    pis(el, 'bpPoSplatnosti', kc(p.poSplatnosti));
-    pis(el, 'bpKVystaveni', kc(p.nefakturovano));
+    pis(el, 'bpFakturovano', kc(p.fakturovano || 0));
+    pis(el, 'bpCeka', kc(p.ceka || 0));
+    pis(el, 'bpPoSplatnosti', kc(p.poSplatnosti || 0));
+    pis(el, 'bpKVystaveni', kc(p.nefakturovano || 0));
+    var obal = q(el, 'hpBokPenize');
+    var list = obal ? obal.querySelector('.list') : null;
+    if (list) list.hidden = !neco;
+    ukaz(el, 'ccPenezPrazdno', !neco);
   }
 function kresliBokRunway(el) {
     var v = D.vyhled() || {};
 var odtok = (v.odtok && typeof v.odtok === 'object') ? v.odtok.celkem : 0;
     var neco = !!(v.maZustatek || odtok || v.jisteCelkem || v.vazeneCelkem);
-    ukaz(el, 'hpBokRunway', neco);
-    if (!neco) return;
     pis(el, 'brZustatek', v.maZustatek ? kc(D.db.nastaveni.zustatek) : 'Not set');
-    pis(el, 'brOdtok', kc(odtok));
-    pis(el, 'brJiste', kc(v.jisteCelkem));
-    pis(el, 'brVazene', kc(v.vazeneCelkem));
+    pis(el, 'brOdtok', kc(odtok || 0));
+    pis(el, 'brJiste', kc(v.jisteCelkem || 0));
+    pis(el, 'brVazene', kc(v.vazeneCelkem || 0));
+    var obal = q(el, 'hpBokRunway');
+    var list = obal ? obal.querySelector('.list') : null;
+    if (list) list.hidden = !neco;
+    ukaz(el, 'ccRunwayPrazdno', !neco);
   }
 function terminy() {
     return D.zive()
@@ -44446,12 +44847,11 @@ function terminy() {
   }
 function kresliBokTerminu(el) {
     var t = terminy();
-    ukaz(el, 'hpBokNaRade', t.length > 0);
-    if (!t.length) return;
     seznam(q(el, 'hpNaRadeSeznam'), t.map(function (z) {
       return '<div class="row"><span class="k">' + esc(z.nazev) + '</span>' +
         '<span class="v muted">' + esc(D.zbyva(z.termin)) + '</span></div>';
     }).join(''));
+    ukaz(el, 'ccRadePrazdno', t.length === 0);
   }
 function kresliBokTyden(el) {
     var dnes = D.den(D.dnes());
@@ -44460,12 +44860,11 @@ function kresliBokTyden(el) {
     var tyden = vse.filter(function (u) {
       return u && u.den >= dnes && u.den <= mez;
     }).slice(0, 5);
-    ukaz(el, 'hpBokTyden', tyden.length > 0);
-    if (!tyden.length) return;
     seznam(q(el, 'hpTydenSeznam'), tyden.map(function (u) {
       return '<div class="row"><span class="k">' + esc(u.nadpis) + '</span>' +
         '<span class="v muted">' + esc(D.datumKratce(u.den)) + '</span></div>';
     }).join(''));
+    ukaz(el, 'ccTydenPrazdno', tyden.length === 0);
   }
 O.prehled = {
 sestav: function () {
@@ -44474,6 +44873,7 @@ kresli: function (el) {
       var datum = pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
 if (datum) P.slova(datum);
       kresliHori(el);
+      kresliPozornost(el);
       kresliCisla(el);
       kresliRok(el);
       kresliSeznam(el);
@@ -44481,6 +44881,9 @@ if (datum) P.slova(datum);
       kresliBokRunway(el);
       kresliBokTerminu(el);
       kresliBokTyden(el);
+      kresliLeady(el);
+      kresliTymVeta(el);
+      kresliAktivita(el);
 if (!window.Promise) return;
       Promise.resolve().then(function () {
         var plocha = el.querySelector('.stage') || el;
@@ -44580,7 +44983,7 @@ function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function cislo(n) { return D.cislo(n || 0); }
 function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
@@ -44634,10 +45037,86 @@ function polozkaZakazky(z) {
     var tridy = 'item' + (z.faze === 7 || z.faze === 0 ? ' muted' : '');
     return '<div class="' + tridy + '" data-go="zakazka" data-id="' + esc(z.id) + '" data-kontext>' +
 '<div><div class="txt k">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
-      '<div class="sub">' + esc(pod) + '</div></div>' +
+      '<div class="sub">' + esc(pod) + '</div>' +
+      '<div class="lg-row">' + lgChipsZakazky(z) + '</div></div>' +
 (z.cena && z.faze < 6 ? '<span class="side txt tab">' + cislo(z.cena) + '</span>' : '') +
       mistniNabidka(z) +
       '</div>';
+  }
+function jePoTerminu(z) {
+    return !!(z && z.termin && z.termin < D.den(D.dnes()));
+  }
+  function stavPrace(z) {
+    if (!z) return { klic: 'archiv', label: 'Archived' };
+    if (z.faze === 6 || z.faze === 7) return { klic: 'archiv', label: 'Archived' };
+    if (jePoTerminu(z)) return { klic: 'blokovano', label: 'Blocked' };
+    if (z.faze <= 2) return { klic: 'plan', label: 'Planned' };
+    if (z.faze <= 4) return { klic: 'aktivni', label: 'Active' };
+    return { klic: 'dodano', label: 'Delivered' };
+  }
+  function prioritaPrace(z) {
+    if (!z || !z.termin) return 'Normal';
+    if (jePoTerminu(z)) return 'High';
+    var dnu = Math.round((D.zDne(z.termin) - D.dnes()) / D.DEN);
+    if (dnu <= 7) return 'Soon';
+    return 'Normal';
+  }
+  function otevreneSlibyKlienta(klientId) {
+    if (!klientId) return 0;
+    return D.db.sliby.filter(function (s) {
+      return s && !s.splneno && s.komu === klientId;
+    }).length;
+  }
+  function blokeryPrace(z) {
+    var out = [];
+    if (!z) return out;
+    if (jePoTerminu(z)) out.push('Past deadline');
+    if (!z.termin && z.faze < 5) out.push('No deadline');
+    var n = otevreneSlibyKlienta(z.klient);
+    if (n) out.push(n + (n === 1 ? ' open promise' : ' open promises'));
+    return out;
+  }
+  function lgChip(t) { return '<span class="lg-chip">' + esc(t) + '</span>'; }
+  function lgChipsZakazky(z) {
+    var st = stavPrace(z);
+    var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
+    var klient = D.jmenoKlienta(z.klient) || 'No client';
+    var termin = z.termin ? D.zbyva(z.termin) : 'No deadline';
+    var kod = lgChip(st.label) + lgChip(vlastnik) +
+      lgChip(prioritaPrace(z)) + lgChip(termin) + lgChip(klient);
+    blokeryPrace(z).forEach(function (b) { kod += lgChip(b); });
+    return kod;
+  }
+  function kodWorkStavu() {
+    var pocty = { Planned: 0, Active: 0, Blocked: 0, Delivered: 0, Archived: 0 };
+    D.db.zakazky.forEach(function (z) {
+      var st = stavPrace(z);
+      if (st.label === 'Planned') pocty.Planned++;
+      else if (st.label === 'Active') pocty.Active++;
+      else if (st.label === 'Blocked') pocty.Blocked++;
+      else if (st.label === 'Delivered') pocty.Delivered++;
+      else pocty.Archived++;
+    });
+    return Object.keys(pocty).map(function (k) {
+      return lgChip(k + ' ' + pocty[k]);
+    }).join('');
+  }
+  function kresliWorkStavy(el) {
+    slozeni(p(el, 'workStavy'), kodWorkStavu());
+  }
+  function kodWorkSouhrnu(z) {
+    var st = stavPrace(z);
+    var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
+    var klient = D.jmenoKlienta(z.klient) || 'No client';
+    var termin = z.termin ? (z.termin + ', ' + D.zbyva(z.termin)) : 'No deadline';
+    return lgChip('Owner ' + vlastnik) + lgChip(st.label) +
+      lgChip('Priority ' + prioritaPrace(z)) + lgChip(termin) +
+      lgChip('Client ' + klient);
+  }
+  function kodWorkBlokeru(z) {
+    var b = blokeryPrace(z);
+    if (!b.length) return lgChip('No blockers');
+    return b.map(lgChip).join('');
   }
 function mistniNabidka(z) {
     var dal = z.faze + 1 < D.FAZE.length
@@ -44877,6 +45356,7 @@ var naPonku = zive.concat(pece);
 var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
 pisTise(el, 'soucet', cislo(soucet));
       kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
+      kresliWorkStavy(el);
 seznam(p(el, 'seznam'), vybrane.map(function (z) {
         return { klic: z.id, kod: polozkaZakazky(z) };
       }), zuzeno
@@ -45311,6 +45791,8 @@ slozeni(p(el, 'jbTempo'), bokTempa(z));
       slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
       kresliKdo(el, z);
+      slozeni(p(el, 'workSouhrn'), kodWorkSouhrnu(z));
+      slozeni(p(el, 'workBlokery'), kodWorkBlokeru(z));
 var potvrzeni = el.querySelector('[data-p="potvrzeni"]');
       if (potvrzeni) potvrzeni.hidden = true;
     }
@@ -45570,8 +46052,25 @@ kresliVolicKdo(el, novaKdo === null ? D.ja() : novaKdo);
       slozeni(p(el, 'nzCenik'), bokCeniku());
       slozeni(p(el, 'nzPosledni'), bokPoslednich());
       slozeni(p(el, 'nzPonk'), bokPonku());
+      slozeni(p(el, 'novaWork'), kodNovaWork(el));
     }
   };
+function kodNovaWork(el) {
+    var kdo = novaKdo === null ? D.ja() : novaKdo;
+    var vlastnik = D.jmenoCloveka(kdo) || 'Anyone';
+    var pole = el ? el.querySelector('[data-pole="termin"]') : null;
+    var termin = pole ? String(pole.value || '') : '';
+    var priorita = 'Normal';
+    if (termin) {
+      if (termin < D.den(D.dnes())) priorita = 'High';
+      else {
+        var dnu = Math.round((D.zDne(termin) - D.dnes()) / D.DEN);
+        if (dnu <= 7) priorita = 'Soon';
+      }
+    }
+    return lgChip('Owner ' + vlastnik) + lgChip('Planned') +
+      lgChip('Priority ' + priorita);
+  }
 if (window.Etalon.povel && window.Etalon.povel.pridejZdroj) {
     window.Etalon.povel.pridejZdroj(function () {
       if (!D || !D.db || !D.db.zakazky) return [];
@@ -47878,7 +48377,7 @@ var KRESBA_ZAPISU =
     '|_-_|\n' +
     ' /_/';
 function prazdno(nadpis, veta, kam) {
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
@@ -48126,6 +48625,7 @@ objev(el, 'psaniRukou', !bezi);
 slozeni(p(el, 'zapisDnes'), kodZapisuDnes());
     slozeni(p(el, 'zapisPosledni'), kodPoslednich());
     slozeni(p(el, 'zapisSyntax'), kodSyntaxe());
+    slozeni(p(el, 'zapisMost'), kodMostu(D.nezarazene()));
   }
 function kodZapisuDnes() {
     var zacatek = D.dnes().getTime();
@@ -48144,7 +48644,7 @@ function kodPoslednich() {
     }).slice(0, 4);
     if (!posledni.length) {
       return '<span class="lbl">LAST · NOTES</span>' +
-        '<div class="pod mt1">Nothing captured yet.</div>';
+        '<div class="lg-empty mt1">Nothing captured yet.</div>';
     }
     return '<span class="lbl">LAST · NOTES</span>' +
       '<div class="list tight mt1">' + posledni.map(function (w) {
@@ -48382,16 +48882,27 @@ function svihUklid(el, id) {
     var w = zapisPodle(id);
     if (!w) return;
 var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno }];
-    Z.cvak('kov');
-    D.zmen(function (d) {
-      d.zapisy.forEach(function (x) {
-        if (x.id !== w.id) return;
-        x.zarazeno = true;
-        x.vazba = null;
+    var a = A();
+    function proved() {
+      Z.cvak('kov');
+      D.zmen(function (d) {
+        d.zapisy.forEach(function (x) {
+          if (x.id !== w.id) return;
+          x.zarazeno = true;
+          x.vazba = null;
+        });
       });
-    });
-    vratit = stav;
+      vratit = stav;
 oznam(el, 'Cleared from Inbox, no job');
+    }
+if (!a || typeof a.vyber !== 'function') { proved(); return; }
+    a.vyber('Clear this note?', [
+      { nadpis: 'Clear', pod: 'leaves the pile without a job', clear: true },
+      { nadpis: 'Keep', pod: 'stays in Inbox' }
+    ], function (v) {
+      if (v && v.clear) proved();
+      else rekni('Stays in Inbox');
+    });
   }
 function potvrdVse(el) {
 var ceka = D.podleFiltru('hromadka', D.nezarazene());
@@ -48401,15 +48912,34 @@ var ceka = D.podleFiltru('hromadka', D.nezarazene());
     var stav = ceka.map(function (w) {
       return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno };
     });
-    Z.cvak('cedule');
-    smet(el, function () {
-      var n = D.zaradVse(ids);
-      vratit = stav;
+    function proved() {
+      Z.cvak('cedule');
+      smet(el, function () {
+        var n = D.zaradVse(ids);
+        vratit = stav;
 var veta = slepych
-        ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
-        : 'Filed ' + D.kusy(n, 'note');
+          ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
+          : 'Filed ' + D.kusy(n, 'note');
 oznam(el, veta);
+      });
+    }
+var a = A();
+    if (!a || typeof a.vyber !== 'function') { proved(); return; }
+    a.vyber('File ' + D.kusy(ceka.length, 'note') + '?', [
+      { nadpis: 'File all', pod: slepych ? slepych + ' of them without a job' : 'by the guess', file: true },
+      { nadpis: 'Keep', pod: 'stays in Inbox' }
+    ], function (v) {
+      if (v && v.file) proved();
+      else rekni('Stays in Inbox');
     });
+  }
+function kodMostu(ceka) {
+    var sGuessem = ceka.filter(function (w) { return !!w.navrh; }).length;
+    return '<span class="lg-chip">Capture first</span>' +
+      '<span class="lg-chip">Sort later</span>' +
+      '<span class="lg-chip">' + ceka.length +
+      (ceka.length === 1 ? ' waiting' : ' waiting') + '</span>' +
+      '<span class="lg-chip">' + sGuessem + ' with a guess</span>';
   }
 function psatRukou(el) {
     var pole = el && el.querySelector('[data-psaci-pole]');
@@ -48466,7 +48996,7 @@ function kodZdroju(ceka) {
         ? '<div class="list tight mt1">' + poradi.map(function (d) {
             return radekBoku(velke(d), String(poc[d]));
           }).join('') + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 function kodCilu(ceka) {
     var poc = {};
@@ -48475,16 +49005,21 @@ function kodCilu(ceka) {
     ceka.forEach(function (w) {
       var z = w.navrh ? D.zakazka(w.navrh) : null;
       if (!z) { bez++; return; }
-      var jm = stitek(z);
-      if (poc[jm] === undefined) { poc[jm] = 0; poradi.push(jm); }
-      poc[jm]++;
+      if (poc[z.id] === undefined) { poc[z.id] = 0; poradi.push(z.id); }
+      poc[z.id]++;
     });
-    var radky = poradi.map(function (jm) { return radekBoku(jm, String(poc[jm])); }).join('');
+    var radky = poradi.map(function (id) {
+      var z = D.zakazka(id);
+      var jm = z ? stitek(z) : 'Job';
+      return '<div class="row" data-go="zakazka" data-id="' + esc(id) + '">' +
+        '<span class="k">' + esc(jm) + '</span>' +
+        '<span class="v tab">' + poc[id] + '</span></div>';
+    }).join('');
     if (bez) radky += radekBoku('Without a job', String(bez));
     return '<span class="lbl">Where it lands</span>' +
       (radky
         ? '<div class="list tight mt1">' + radky + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 function kodLidi(ceka) {
     var poc = {};
@@ -48499,7 +49034,7 @@ function kodLidi(ceka) {
         ? '<div class="list tight mt1">' + poradi.map(function (jm) {
             return radekBoku(jm, String(poc[jm]));
           }).join('') + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 function kresliOtevreny(el) {
     var a = A();
@@ -48583,6 +49118,7 @@ objev(el, 'potvrdit', ceka.length > 0);
 slozeni(p(el, 'hromadkaZdroje'), kodZdroju(ceka));
       slozeni(p(el, 'hromadkaCile'), kodCilu(ceka));
       slozeni(p(el, 'hromadkaLide'), kodLidi(ceka));
+      slozeni(p(el, 'inboxMost'), kodMostu(ceka));
 kresliOtevreny(el);
     }
   };
@@ -48964,7 +49500,7 @@ var ASCII_SCHODY =
     '|____|\n';
 function prazdno(nadpis, veta, kam, kresba) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
       (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
@@ -50341,9 +50877,13 @@ function znackaMajitele(s) {
 function polozkaSlibu(s, tym) {
     var st = stavSlibu(s);
     var komu = s.komu ? D.jmenoKlienta(s.komu) : '';
+    var zivych = s.komu ? D.db.zakazky.filter(function (z) {
+      return z && z.klient === s.komu && z.faze < 6;
+    }).length : 0;
+    var vazba = zivych ? ' · ' + zivych + (zivych === 1 ? ' live job' : ' live jobs') : '';
     var pod = tym
-      ? (komu ? esc(komu) + ', ' : '') + znackaMajitele(s)
-      : (komu ? esc(komu) : '');
+      ? (komu ? esc(komu + vazba) + ', ' : '') + znackaMajitele(s)
+      : (komu ? esc(komu + vazba) : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
 return '<div class="q-svih" data-svih>' +
@@ -50706,6 +51246,7 @@ var jeNabidka = poloha === 'nabidky';
       var kontext2 = p(el, 'kontext2');
       pis(el, 'akce', jeNabidka ? 'Log a proposal' : 'Promise');
 slozeni(p(el, 'kontext3'), kontextZitra());
+      slozeni(p(el, 'workVazby'), kodWorkVazeb());
 if (jeNabidka) {
         var poradi = poradiNabidek();
         var ceka = 0, mlcici = 0, nejdele = 0;
@@ -50756,6 +51297,20 @@ kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
 priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
+function kodWorkVazeb() {
+    var otevrene = D.db.sliby.filter(function (s) { return s && !s.splneno; });
+    var zive = D.db.zakazky.filter(function (z) { return z && z.faze < 6; });
+    var klientiSeZivou = {};
+    zive.forEach(function (z) { if (z.klient) klientiSeZivou[z.klient] = true; });
+    var vazanych = otevrene.filter(function (s) {
+      return s.komu && klientiSeZivou[s.komu];
+    }).length;
+    return '<span class="lg-chip">' + otevrene.length +
+      (otevrene.length === 1 ? ' open promise' : ' open promises') + '</span>' +
+      '<span class="lg-chip">' + zive.length +
+      (zive.length === 1 ? ' live job' : ' live jobs') + '</span>' +
+      '<span class="lg-chip">' + vazanych + ' tied to jobs</span>';
+  }
 function crmKanban() {
     var v = D.konverze();
     return D.FAZE.map(function (jm, faze) {
@@ -54816,6 +55371,174 @@ host.addEventListener('click', function (e) {
     }, true);
 host.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
+function lgRole(id) {
+    var out = '';
+    try {
+      D.lide().forEach(function (c) { if (c && c.id === id && c.role) out = String(c.role); });
+    } catch (e) {}
+    return out;
+  }
+function lgVlastnik(kdo) {
+    if (!kdo) return 'Unassigned';
+    try { return D.jmenoCloveka(kdo) || 'Unassigned'; } catch (e) { return 'Unassigned'; }
+  }
+function lgNazev(x) {
+    if (!x) return 'Untitled';
+    return (x.cislo ? x.cislo + ' ' : '') + (x.nazev || 'Untitled');
+  }
+function lgStari(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    try {
+      var den = 24 * 60 * 60 * 1000;
+      var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+      return rozdil < 0 ? 0 : rozdil;
+    } catch (e) { return -1; }
+  }
+function lgSdilenyChip() {
+    var t = tymZvenku();
+    if (!t) return '<div class="lg-chipy"><span class="lg-chip">Shared data missing</span></div>';
+    var st = lgStari(t.kdy);
+    var slovo = st < 0 ? 'Shared data missing'
+      : (st <= 1 ? 'Shared data fresh' : (st <= 4 ? 'Shared data ageing' : 'Shared data stale'));
+    var kdy = '';
+    try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+    return '<div class="lg-chipy"><span class="lg-chip">' + esc(slovo + kdy) + '</span></div>';
+  }
+function lgClenoveHtml(r) {
+    var clenove = (r && r.lide) || [];
+    if (!clenove.length) return '<div class="lg-empty">No members yet</div>';
+    var zivych = 0;
+    try { zivych = D.zive().length; } catch (e) { zivych = 0; }
+    var kod = '<div class="lg-card"><div class="lg-chipy">' +
+      '<span class="lg-chip">' + esc(D.kusy(zivych, 'active job')) + '</span>' +
+      '<span class="lg-chip">' + esc(D.kusy(r.kolik, 'work item')) + '</span>' +
+      '</div></div>';
+    clenove.forEach(function (s) {
+      var role = lgRole(s.id);
+      var focus = radkyKarty(s)[0] || null;
+      var stav = (focus && r.nazvyStavu && r.nazvyStavu[focus.stav]) || (focus && focus.stav) || '';
+      kod += '<div class="lg-card">' +
+        '<div class="lg-radek"><span class="lg-jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
+        '<span class="lg-vedle">' + esc(D.kusy(s.kolik, 'work item')) + '</span></div>' +
+        '<span class="lg-sub">' + esc(role ? 'Role: ' + role : 'Role not set') + '</span>' +
+        '<span class="lg-sub">' + esc(focus ? 'Focus: ' + lgNazev(focus) + (stav ? ', ' + stav : '') : 'Focus: no open work') + '</span>' +
+        '</div>';
+    });
+    if (r.nepriradeno && r.nepriradeno.kolik > 0) {
+      var f = radkyKarty(r.nepriradeno)[0] || null;
+      kod += '<div class="lg-card">' +
+        '<div class="lg-radek"><span class="lg-jmeno">Unassigned</span>' +
+        '<span class="lg-vedle">' + esc(D.kusy(r.nepriradeno.kolik, 'work item')) + '</span></div>' +
+        '<span class="lg-sub">' + esc(f ? 'Focus: ' + lgNazev(f) : 'Focus: no open work') + '</span>' +
+        '</div>';
+    }
+    return kod;
+  }
+function lgBlokeryHtml(r) {
+    var radky = ((r && r.radky) || []).filter(function (x) { return x && x.stav === 'hori'; });
+    if (!radky.length) return '<div class="lg-empty">No blockers</div>';
+    var ukaz = radky.slice(0, 6);
+    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
+        '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
+    }).join('') +
+      (radky.length > ukaz.length
+        ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="zakazky">Open Jobs</button></div></div>';
+    return kod;
+  }
+function lgTerminyHtml(r) {
+    var radky = ((r && r.radky) || []).filter(function (x) { return x && x.termin; })
+      .sort(function (a, b) { return a.termin < b.termin ? -1 : (a.termin > b.termin ? 1 : 0); });
+    if (!radky.length) return '<div class="lg-empty">No upcoming deadlines</div>';
+    var ukaz = radky.slice(0, 5);
+    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
+        '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
+    }).join('') +
+      (radky.length > ukaz.length
+        ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="kalendar">Open Calendar</button></div></div>';
+    return kod;
+  }
+function lgAktivitaHtml() {
+    var polozky = [];
+    var dnes = '';
+    var od = '';
+    try {
+      dnes = D.den(D.dnes());
+      od = D.den(new Date(D.zDne(dnes).getTime() - 29 * 86400000));
+    } catch (e) {}
+    try {
+      var rep = D.report(od || '0000-00-00', dnes || '9999-99-99', '');
+      (rep.faze || []).forEach(function (f) {
+        var vlastnik = 'Unassigned';
+        try { var z = D.zakazka(f.id); if (z) vlastnik = lgVlastnik(z.kdo); } catch (e) {}
+        polozky.push({
+          kdy: f.kdy || '', herec: vlastnik,
+          text: 'moved ' + ((f.cislo ? f.cislo + ' ' : '') + (f.nazev || 'Untitled')) + ' to ' + (f.faze || ''),
+          odhad: false
+        });
+      });
+      var vse = [];
+      try { vse = (D.db && D.db.sliby) || []; } catch (e) { vse = []; }
+      (rep.sliby || []).forEach(function (s) {
+        var vlastnik2 = 'Unassigned';
+        for (var i = 0; i < vse.length; i++) {
+          if (vse[i] && vse[i].id === s.id) { vlastnik2 = lgVlastnik(vse[i].kdo); break; }
+        }
+        polozky.push({
+          kdy: s.kdy || '', herec: vlastnik2,
+          text: 'kept promise ' + (s.text || 'promise'), odhad: !!s.odhad
+        });
+      });
+    } catch (e) {}
+    var chip = lgSdilenyChip();
+    try {
+      var t = tymZvenku();
+      if (t) {
+        (t.sloucene || []).forEach(function (x) {
+          if (!x) return;
+          var jm = '';
+          try { var clo = D.clovekPodleGh(x.kdo); jm = clo ? clo.jm : (x.kdo || ''); } catch (e) { jm = x.kdo || ''; }
+          polozky.push({ kdy: x.kdy || '', herec: jm || 'Unknown account',
+            text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request'), odhad: false });
+        });
+        (t.pr || []).forEach(function (x) {
+          if (!x) return;
+          var jm2 = '';
+          try { var c2 = D.clovekPodleGh(x.kdo); jm2 = c2 ? c2.jm : (x.kdo || ''); } catch (e) { jm2 = x.kdo || ''; }
+          polozky.push({ kdy: '', herec: jm2 || 'Unknown account',
+            text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+              (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+        });
+        (t.issues || []).forEach(function (x) {
+          if (!x) return;
+          var jm3 = '';
+          try { var c3 = D.clovekPodleGh(x.kdo); jm3 = c3 ? c3.jm : (x.kdo || ''); } catch (e) { jm3 = x.kdo || ''; }
+          polozky.push({ kdy: '', herec: jm3 || 'Unknown account',
+            text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+              (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+        });
+      }
+    } catch (e) {}
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return chip + '<div class="lg-empty">No activity yet</div>';
+    var radky = vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      if (x.odhad && cas) cas += ' estimated';
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('');
+    return '<div class="lg-card">' + chip + radky +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="github">Open GitHub</button></div></div>';
+  }
 function kresliZatez(el, r, sl) {
     var host = p(el, 'zatez');
     if (!host) return;
@@ -54897,6 +55620,10 @@ slozeni(p(el, 'napoveda'), r.kolik
         : '');
       slozeni(p(el, 'boardStavy'), poStavech(r, sl));
       slozeni(p(el, 'spolecne'), spolecne());
+      slozeni(p(el, 'lgClenove'), lgClenoveHtml(r));
+      slozeni(p(el, 'lgBlokery'), lgBlokeryHtml(r));
+      slozeni(p(el, 'lgTerminy'), lgTerminyHtml(r));
+      slozeni(p(el, 'lgAktivita'), lgAktivitaHtml());
 priPrichodu(el, function () {
         P.lamely(el.querySelector('[data-p="tabulka"] .sloupce'));
       });
@@ -56133,6 +56860,92 @@ svg: mrizkaSvg,
 legenda: legendaHtml,
 serie: serie
   };
+function lgPrehledHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No GitHub snapshot</div>';
+    var kod = '';
+    var lide = Array.isArray(t.lide) ? t.lide : [];
+    if (lide.length) {
+      kod += '<div class="lg-card">' + lide.slice(0, 8).map(function (c) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno(c.gh)) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(c.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Commits in the file window. Roles are not in the file.</span></div>';
+    }
+    var aktivni = (Array.isArray(t.repa) ? t.repa : []).filter(function (r) {
+      return r && r.stav !== 'chybi' && (r.commitu || 0) > 0;
+    });
+    if (aktivni.length) {
+      kod += '<div class="lg-card">' + aktivni.slice(0, 6).map(function (r) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(r.repo) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(r.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Active repositories in the file window.</span></div>';
+    }
+    return kod || '<div class="lg-empty">No GitHub snapshot</div>';
+  }
+function lgAktivitaHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No activity yet</div>';
+    var polozky = [];
+    (t.sloucene || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: x.kdy || '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') });
+    });
+    (t.pr || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    (t.issues || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return '<div class="lg-empty">No activity yet</div>';
+    return '<div class="lg-card">' + vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('') +
+      '<span class="lg-sub">Queues with links stay above.</span></div>';
+  }
+function lgStaleSlovo(st) {
+    if (st < 0) return 'missing';
+    if (st <= 1) return 'fresh';
+    return st <= 4 ? 'ageing' : 'stale';
+  }
+function lgStaleHtml(t, s) {
+    var maTym = !!(t && t.kdy);
+    var maSnimek = !!s;
+    if (!maTym && !maSnimek) {
+      return '<div class="lg-chipy"><span class="lg-chip">No connection state</span></div>';
+    }
+    var kod = '<div class="lg-chipy">';
+    if (maTym) {
+      var st = stariDnu(t.kdy);
+      var kdy = '';
+      try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('Team file ' + lgStaleSlovo(st) + kdy) + '</span>';
+    }
+    if (maSnimek) {
+      var st2 = -1;
+      try { st2 = stariDnu(s.kdy); } catch (e) {}
+      var kdy2 = '';
+      try { kdy2 = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('My year ' + lgStaleSlovo(st2) + kdy2) + '</span>';
+    }
+    kod += '</div>';
+    return kod + '<span class="lg-sub">Rows above carry the same age. No presence is tracked.</span>';
+  }
 O.github = {
 sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -56182,6 +56995,9 @@ var pocita = pocitane(t);
       kresliRepa(el, t);
       kresliFronty(el, t);
       pis(el, 'pata', pataVeta());
+      seznam(q(el, 'lgPrehled'), lgPrehledHtml(t));
+      seznam(q(el, 'lgAktivita'), lgAktivitaHtml(t));
+      seznam(q(el, 'lgStale'), lgStaleHtml(t, s));
     },
 tik: function () {}
   };
@@ -56354,6 +57170,52 @@ function seznamLidi(g) {
         '</span></div>';
     }).join('');
   }
+function lgStari(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    try {
+      var den = 24 * 60 * 60 * 1000;
+      var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+      return rozdil < 0 ? 0 : rozdil;
+    } catch (e) { return -1; }
+  }
+function lgClenoveHtml(g) {
+    if (!g) return '<div class="lg-empty">Connecting is not in this build</div>';
+    var lide = [];
+    try { lide = D.lide(); } catch (e) {}
+    if (!lide.length) return '<div class="lg-empty">No members yet</div>';
+    var ja = '';
+    try { ja = D.ja(); } catch (e) {}
+    return '<div class="lg-card">' + lide.map(function (c) {
+      var pripojen = false;
+      var ucet = '';
+      try { pripojen = g.pripojen(c.id); ucet = g.ucet(c.id) || ''; } catch (e) {}
+      var stav = pripojen ? (ucet || 'connected') : 'not connected';
+      var jmeno = '';
+      try { jmeno = D.jmenoCloveka(c.id) || String(c.id); } catch (e) { jmeno = String(c.id); }
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno + (c.id === ja ? ', you' : '')) + '</span>' +
+        '<span class="lg-vedle">' + esc(stav) + '</span></div>';
+    }).join('') +
+      '<span class="lg-sub">Sign in is per person. The token never leaves this device.</span></div>';
+  }
+function lgStavHtml(g, pripojen, s) {
+    if (!g) return '<div class="lg-chipy"><span class="lg-chip">Connecting is not in this build</span></div>';
+    if (!pripojen) {
+      return '<div class="lg-chipy"><span class="lg-chip">Not connected</span></div>' +
+        '<span class="lg-sub">GitHub numbers will not load. The token never leaves this device.</span>';
+    }
+    if (!s) {
+      return '<div class="lg-chipy"><span class="lg-chip">Connected, nothing downloaded</span></div>' +
+        '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+    }
+    var st = lgStari(s.kdy);
+    var slovo = st < 0 ? 'Snapshot missing'
+      : (st <= 1 ? 'Snapshot fresh' : (st <= 14 ? 'Snapshot ageing' : 'Snapshot stale'));
+    var kdy = '';
+    try { kdy = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
+    return '<div class="lg-chipy"><span class="lg-chip">Connected</span>' +
+      '<span class="lg-chip">' + esc(slovo + kdy) + '</span></div>' +
+      '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+  }
 function aktivnichDnu(s) {
     if (!s || !Array.isArray(s.pocty)) return 0;
     var n = 0;
@@ -56369,6 +57231,8 @@ ukaz(el, 'odpojeno', !pripojen);
     ukaz(el, 'pripojeno', pripojen);
 ukaz(el, 'kdoBlok', !!g);
     if (g) slozeni(p(el, 'kdoSeznam'), seznamLidi(g));
+    slozeni(p(el, 'lgClenove'), lgClenoveHtml(g));
+    slozeni(p(el, 'lgStav'), lgStavHtml(g, pripojen, s));
 if (!g) {
       pis(el, 'stav', 'Connecting is not in this build');
       zavaznost(el, 'stavBox', 'pozor');
@@ -58602,6 +59466,161 @@ var s = u.stav();
     if (!s.lze) { odmitni(radek, s.pod); return; }
     u.udelej(radek);
   }
+function lgVlastnik(kdo) {
+    if (!kdo) return 'Unassigned';
+    try { return D.jmenoCloveka(kdo) || 'Unassigned'; } catch (e) { return 'Unassigned'; }
+  }
+function lgNazevPrace(x) {
+    if (!x) return 'Untitled';
+    return (x.cislo ? x.cislo + ' ' : '') + (x.nazev || 'Untitled');
+  }
+function lgStari(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    try {
+      var den = 24 * 60 * 60 * 1000;
+      var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+      return rozdil < 0 ? 0 : rozdil;
+    } catch (e) { return -1; }
+  }
+function lgSdilenyChip() {
+    var t = tym();
+    var ma = t && ((t.lide && t.lide.length) || t.kdy);
+    if (!ma) return '<div class="lg-chipy"><span class="lg-chip">Shared data missing</span></div>';
+    var st = lgStari(t.kdy);
+    var slovo = st < 0 ? 'Shared data missing'
+      : (st <= 1 ? 'Shared data fresh' : (st <= 4 ? 'Shared data ageing' : 'Shared data stale'));
+    var kdy = '';
+    try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+    return '<div class="lg-chipy"><span class="lg-chip">' + esc(slovo + kdy) + '</span></div>';
+  }
+function lgKdoHtml() {
+    var id = '';
+    try { id = D.ja(); } catch (e) {}
+    var jm = lgVlastnik(id);
+    var vlastnich = 0;
+    var ukolu = 0;
+    try {
+      var r = D.rozdelovnik();
+      (r.lide || []).forEach(function (s) { if (s && s.id === id) vlastnich = s.kolik; });
+    } catch (e) {}
+    try {
+      ukolu = ziveUkoly().filter(function (u) { return u && u.kdo === id; }).length;
+    } catch (e) {}
+    return '<div class="lg-card">' +
+      '<div class="lg-radek"><span class="lg-jmeno">' + esc(jm) + '</span>' +
+      '<span class="lg-vedle">' + esc(D.kusy(vlastnich, 'work item')) + '</span></div>' +
+      '<span class="lg-sub">' + esc(D.kusy(ukolu, 'own task')) + '</span>' +
+      '<span class="lg-sub">Who is a display filter, not access control.</span>' +
+      '</div>';
+  }
+function lgBlokeryHtml() {
+    var radky = [];
+    try {
+      radky = (D.rozdelovnik().radky || []).filter(function (x) { return x && x.stav === 'hori'; });
+    } catch (e) { radky = []; }
+    if (!radky.length) return '<div class="lg-empty">No blockers</div>';
+    var ukaz = radky.slice(0, 6);
+    return '<div class="lg-card">' + ukaz.map(function (x) {
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazevPrace(x)) + '</span>' +
+        '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
+    }).join('') +
+      (radky.length > ukaz.length
+        ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="zakazky">Open Jobs</button></div></div>';
+  }
+function lgTerminyHtml() {
+    var ven = [];
+    try {
+      var dnes = D.den(D.dnes());
+      ven = D.udalostiVse().filter(function (u) { return u && u.den >= dnes; }).slice(0, 5);
+    } catch (e) { ven = []; }
+    if (!ven.length) return '<div class="lg-empty">No upcoming deadlines</div>';
+    var radky = ven.map(function (u) {
+      var kdo = '';
+      try {
+        if (u.kam === 'zakazka' && u.id) { var z = D.zakazka(u.id); kdo = z ? lgVlastnik(z.kdo) : ''; }
+        else if (u.kam === 'sliby' && u.id) {
+          var vse = (D.db && D.db.sliby) || [];
+          for (var i = 0; i < vse.length; i++) {
+            if (vse[i] && vse[i].id === u.id) { kdo = lgVlastnik(vse[i].kdo); break; }
+          }
+        }
+      } catch (e) {}
+      var cas = '';
+      try { cas = u.den ? D.datumKratce(u.den) : ''; } catch (e) {}
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(String(u.nadpis || 'Untitled') + (kdo ? ', ' + kdo : '')) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('');
+    return '<div class="lg-card">' + radky +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="kalendar">Open Calendar</button></div></div>';
+  }
+function lgAktivitaHtml() {
+    var polozky = [];
+    try {
+      var dnes = D.den(D.dnes());
+      var od = D.den(new Date(D.zDne(dnes).getTime() - 29 * 86400000));
+      var rep = D.report(od, dnes, '');
+      (rep.faze || []).forEach(function (f) {
+        var vlastnik = 'Unassigned';
+        try { var z = D.zakazka(f.id); if (z) vlastnik = lgVlastnik(z.kdo); } catch (e) {}
+        polozky.push({ kdy: f.kdy || '', herec: vlastnik,
+          text: 'moved ' + ((f.cislo ? f.cislo + ' ' : '') + (f.nazev || 'Untitled')) + ' to ' + (f.faze || ''), odhad: false });
+      });
+      var vse = [];
+      try { vse = (D.db && D.db.sliby) || []; } catch (e) {}
+      (rep.sliby || []).forEach(function (s) {
+        var vlastnik2 = 'Unassigned';
+        for (var i = 0; i < vse.length; i++) {
+          if (vse[i] && vse[i].id === s.id) { vlastnik2 = lgVlastnik(vse[i].kdo); break; }
+        }
+        polozky.push({ kdy: s.kdy || '', herec: vlastnik2,
+          text: 'kept promise ' + (s.text || 'promise'), odhad: !!s.odhad });
+      });
+    } catch (e) {}
+    var chip = lgSdilenyChip();
+    try {
+      var t = tym();
+      (t.sloucene || []).forEach(function (x) {
+        if (!x) return;
+        var jm = '';
+        try { var clo = D.clovekPodleGh(x.kdo); jm = clo ? clo.jm : (x.kdo || ''); } catch (e) { jm = x.kdo || ''; }
+        polozky.push({ kdy: x.kdy || '', herec: jm || 'Unknown account',
+          text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request'), odhad: false });
+      });
+      (t.pr || []).forEach(function (x) {
+        if (!x) return;
+        var jm2 = '';
+        try { var c2 = D.clovekPodleGh(x.kdo); jm2 = c2 ? c2.jm : (x.kdo || ''); } catch (e) { jm2 = x.kdo || ''; }
+        polozky.push({ kdy: '', herec: jm2 || 'Unknown account',
+          text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+            (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+      });
+      (t.issues || []).forEach(function (x) {
+        if (!x) return;
+        var jm3 = '';
+        try { var c3 = D.clovekPodleGh(x.kdo); jm3 = c3 ? c3.jm : (x.kdo || ''); } catch (e) { jm3 = x.kdo || ''; }
+        polozky.push({ kdy: '', herec: jm3 || 'Unknown account',
+          text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+            (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+      });
+    } catch (e) {}
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return chip + '<div class="lg-empty">No activity yet</div>';
+    var radky = vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      if (x.odhad && cas) cas += ' estimated';
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('');
+    return '<div class="lg-card">' + chip + radky +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="github">Open GitHub</button></div></div>';
+  }
 O.ukony = {
 sestav: function (el) {
 deska = el;
@@ -58641,6 +59660,10 @@ kresliUkoly(el);
 slozeni(q(el, 'ukonyInbox'), kodInboxu());
       slozeni(q(el, 'ukonyFaktury'), kodFaktur());
       slozeni(q(el, 'ukonyTyden'), kodTydne());
+slozeni(q(el, 'lgKdo'), lgKdoHtml());
+      slozeni(q(el, 'lgBlokery'), lgBlokeryHtml());
+      slozeni(q(el, 'lgTerminy'), lgTerminyHtml());
+      slozeni(q(el, 'lgAktivita'), lgAktivitaHtml());
 priPrichodu(el, function () {
         var seznam = el.querySelector('.q-seznam');
         P.lamely(seznam);
