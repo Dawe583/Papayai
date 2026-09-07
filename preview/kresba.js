@@ -59,10 +59,11 @@
    celém grafu (state/touchEventsMiddleware.js); zajetí ukazatele je
    totéž řečené jedním voláním.
 
-   POHYB JE U KAŽDÉHO GRAFU a nemá výjimku, ani jednu. Sloupec naroste
-   (drží pohyb.css), čára se nakreslí, plocha vystoupá, prstenec se
-   dotočí, buňka hustoty naskočí. Žádné prefers-reduced-motion, platí
-   zadání "na uplne vsech zarizenich bez zadnych vyjimek".
+    POHYB JE U KAŽDÉHO GRAFU, ALE SNIZENY POHYB HO VYPINA. Sloupec naroste
+    (drží pohyb.css), čára se nakreslí, plocha vystoupá, prstenec se
+    dotočí, buňka hustoty naskočí. Pri prefers-reduced-motion kresba dosedne
+    hned bez kaskady a tweenu (D8 a sjednocena vrstva 05-graf.js bezPohybu).
+    Stara veta bez vyjimky tim konci.
 
    VLNA 5A, POLOŽKA D3 (docs/24-vlna5-design.md). Přibylo čtyři věci,
    všechny jako volba nebo vrstva, žádná jako nový rozměr:
@@ -180,6 +181,51 @@ window.Etalon = window.Etalon || {};
   function G() { return window.Etalon.graf || null; }
   function D() { return window.Etalon.data || null; }
   function P() { return window.Etalon.pohyb || null; }
+
+  /* Snizeny pohyb pro grafy. Vrstva 05-graf.js drzi bezPohybu() jako jedno
+     pravidlo pro celou appku, tady se jen vola. Kdyz vrstva chybi, zepta se
+     primo systemu. Pri true kresba dosedne hned: zadna kaskada, zadny tween,
+     zadny valec pilulky, zadne preklopeni bubliny. Plati D8. */
+  function snizenyPohyb() {
+    var g = G();
+    if (g && typeof g.bezPohybu === 'function') {
+      try { return !!g.bezPohybu(); } catch (chyba) { return false; }
+    }
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba2) {}
+    return false;
+  }
+
+  /* Jednotna vrstva pro kazdou kresbu odsud. Doplni pristupny popis
+     s jednotkou a obdobim a cerstvosti, postavi datovou tabulku kdyz prisla,
+     a tim plni pravidlo ze tooltip nikdy neni jedina cesta k hodnote.
+     Bublina a kriz a cile zustavaji jak byly, tabulka a aria-label je
+     druha cesta. null se tu nemeni, radaBodu z nej dela diru v care. */
+  function pouzijVrstvu(host, svg, o) {
+    var g = G();
+    if (!g || !host) return svg;
+    var v = o || {};
+    try {
+      if (typeof g.popis === 'function' && (v.popis || v.titulek || v.jednotka || v.obdobi || v.cerstvost)) {
+        var nosic = svg || host;
+        g.popis(nosic, {
+          titulek: v.popis || v.titulek || (svg ? svg.getAttribute('aria-label') : host.getAttribute('aria-label')),
+          souhrn: v.souhrn,
+          jednotka: v.jednotka,
+          mena: v.mena,
+          obdobi: v.obdobi,
+          cerstvost: v.cerstvost
+        });
+      }
+      if (typeof g.tabulka === 'function' && Array.isArray(v.tabulka) && v.tabulka.length) {
+        g.tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+      }
+    } catch (chyba) {}
+    return svg;
+  }
 
   // Blednutí popisků osy kolem pilulky (bklit x-axis.tsx: tickerHalfWidth
   // 50, fadeBuffer 20). Popisek do 50 bodů od kříže zmizí, mezi 50 a 70
@@ -893,7 +939,7 @@ window.Etalon = window.Etalon || {};
     // stranu a když ho přejede, přeskočí na druhou. Bez animace by
     // skok o šířku bubliny vypadal jako chyba.
     var strana = (lx + r.width / 2 < x - 1) ? -1 : (lx + r.width / 2 > x + 1 ? 1 : 0);
-    if (strana && stranaBubliny && strana !== stranaBubliny && bublina.classList.contains('je')) {
+    if (!snizenyPohyb() && strana && stranaBubliny && strana !== stranaBubliny && bublina.classList.contains('je')) {
       bublina.classList.remove('preklop');
       void bublina.offsetWidth;
       bublina.classList.add('preklop');
@@ -995,7 +1041,7 @@ window.Etalon = window.Etalon || {};
     var novy = document.createElement('span');
     novy.className = 'kus';
     novy.textContent = text;
-    if (!stary || !pilulka.classList.contains('je') || !valec.animate) {
+    if (!stary || !pilulka.classList.contains('je') || !valec.animate || snizenyPohyb()) {
       valec.textContent = '';
       valec.appendChild(novy);
       return;
@@ -2800,8 +2846,10 @@ window.Etalon = window.Etalon || {};
         if (skupina[0].id) el.setAttribute('data-id', String(skupina[0].id));
       }
       // Zpoždění 40 ms na značku se stropem 200: pět značek dojede
-      // za 200 + 270 ms pružiny karty, tedy pod 0,45 s.
-      el.style.animationDelay = Math.min(200, Object.keys(podleIndexu).indexOf(klic) * 40) + 'ms';
+      // za 200 + 270 ms pružiny karty, tedy pod 0,45 s. Pri snizenem
+      // pohybu se nekaskaduje a znacka dosedne hned.
+      el.style.animationDelay = snizenyPohyb() ? '0ms' :
+        Math.min(200, Object.keys(podleIndexu).indexOf(klic) * 40) + 'ms';
       var linka = document.createElement('i');
       linka.className = 'znacka-linka';
       linka.style.left = des(body[i].x) + 'px';
@@ -3372,6 +3420,7 @@ window.Etalon = window.Etalon || {};
       tweenCest(s, stareTela, tela, rady, jeBilance, yNuly);
     }
     host.__telaBodu = tela;
+    pouzijVrstvu(host, s, o);
     return s;
   }
 
@@ -3385,6 +3434,7 @@ window.Etalon = window.Etalon || {};
   function tweenCest(svg, stara, nova, rady, jeBilance, yNuly) {
     var cesty = svg.querySelectorAll('path.cara');
     if (!cesty.length) return;
+    if (snizenyPohyb()) return;
     svg.classList.add('bez-prichodu');
     var start = 0;
     var DOBA = 375;
@@ -3557,6 +3607,7 @@ window.Etalon = window.Etalon || {};
       stavCisel(s, 'zadna');
     }
     pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 
@@ -3750,8 +3801,8 @@ window.Etalon = window.Etalon || {};
       // Zpoždění sledu je stropované: dílů může být víc než pět a bez
       // stropu by poslední dotočl ve druhé vteřině. Šedesát milisekund
       // kaskády plus 360 ms dotočení (grafy.css) = 420 ms, přesně strop
-      // doktríny z pohyb.css.
-      c.style.transitionDelay = Math.min(i * 30, 60) + 'ms';
+      // doktríny z pohyb.css. Pri snizenem pohybu se necaka.
+      c.style.transitionDelay = snizenyPohyb() ? '0ms' : Math.min(i * 30, 60) + 'ms';
       c.setAttribute('data-od', des(k.posun / obvod * 1000) / 1000);
       c.setAttribute('data-do', des((k.posun + k.delka) / obvod * 1000) / 1000);
       c.setAttribute('data-bublina', (d.jmeno || '') + '\n' +
@@ -3857,6 +3908,8 @@ window.Etalon = window.Etalon || {};
       legendaEl.__kresba = s;
       host.appendChild(legendaEl);
     }
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 
@@ -3946,7 +3999,8 @@ window.Etalon = window.Etalon || {};
       // z pohyb.css): rok o 53 týdnech dá 52 kroků po 4 ms = 208 ms,
       // k tomu 180 ms náběh buňky z grafy.css, dohromady pod 420 ms.
       // Dřív stropovalo zpoždění na 600 ms a rok se plnil dvě vteřiny.
-      c.style.animationDelay = Math.min(210, sloupec * 4) + 'ms';
+      // Pri snizenem pohybu se nekaskaduje.
+      c.style.animationDelay = snizenyPohyb() ? '0ms' : Math.min(210, sloupec * 4) + 'ms';
       var popis = '';
       if (zacatek && !isNaN(zacatek.getTime()) && d.datumKratce) {
         popis = d.datumKratce(iso(new Date(zacatek.getTime() + i * 86400000)));
@@ -3999,6 +4053,7 @@ window.Etalon = window.Etalon || {};
        i tady. */
     stavCisel(s, 'zadna');
     pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 
@@ -4120,6 +4175,7 @@ window.Etalon = window.Etalon || {};
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
+    pouzijVrstvu(host, s, o);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
         return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
@@ -4246,6 +4302,8 @@ window.Etalon = window.Etalon || {};
     vtesnej(s);
     stavCisel(s, 'vsechna');
     ozvi(s);
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 
@@ -4361,6 +4419,8 @@ window.Etalon = window.Etalon || {};
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 

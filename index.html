@@ -39239,6 +39239,40 @@ var HOSTITELE = '.bars, .spark, .kresba, .mrizka.pevna';
 function G() { return window.Etalon.graf || null; }
   function D() { return window.Etalon.data || null; }
   function P() { return window.Etalon.pohyb || null; }
+function snizenyPohyb() {
+    var g = G();
+    if (g && typeof g.bezPohybu === 'function') {
+      try { return !!g.bezPohybu(); } catch (chyba) { return false; }
+    }
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba2) {}
+    return false;
+  }
+function pouzijVrstvu(host, svg, o) {
+    var g = G();
+    if (!g || !host) return svg;
+    var v = o || {};
+    try {
+      if (typeof g.popis === 'function' && (v.popis || v.titulek || v.jednotka || v.obdobi || v.cerstvost)) {
+        var nosic = svg || host;
+        g.popis(nosic, {
+          titulek: v.popis || v.titulek || (svg ? svg.getAttribute('aria-label') : host.getAttribute('aria-label')),
+          souhrn: v.souhrn,
+          jednotka: v.jednotka,
+          mena: v.mena,
+          obdobi: v.obdobi,
+          cerstvost: v.cerstvost
+        });
+      }
+      if (typeof g.tabulka === 'function' && Array.isArray(v.tabulka) && v.tabulka.length) {
+        g.tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+      }
+    } catch (chyba) {}
+    return svg;
+  }
 var BLEDNUTI_OD = 50, BLEDNUTI_DO = 70;
 var POLOMER_BODU = 24;
 function cislo(x) {
@@ -39594,7 +39628,7 @@ var nad = hr.top - r.height - ODSTUP;
       ly = Math.max(OKRAJ, window.innerHeight - OKRAJ - r.height);
     }
 var strana = (lx + r.width / 2 < x - 1) ? -1 : (lx + r.width / 2 > x + 1 ? 1 : 0);
-    if (strana && stranaBubliny && strana !== stranaBubliny && bublina.classList.contains('je')) {
+    if (!snizenyPohyb() && strana && stranaBubliny && strana !== stranaBubliny && bublina.classList.contains('je')) {
       bublina.classList.remove('preklop');
       void bublina.offsetWidth;
       bublina.classList.add('preklop');
@@ -39655,7 +39689,7 @@ function otocValec(valec, text) {
     var novy = document.createElement('span');
     novy.className = 'kus';
     novy.textContent = text;
-    if (!stary || !pilulka.classList.contains('je') || !valec.animate) {
+    if (!stary || !pilulka.classList.contains('je') || !valec.animate || snizenyPohyb()) {
       valec.textContent = '';
       valec.appendChild(novy);
       return;
@@ -40741,7 +40775,8 @@ el.style.top = des(Math.max(0, vyskaDat - 30)) + 'px';
         el.setAttribute('data-go', skupina[0].kam);
         if (skupina[0].id) el.setAttribute('data-id', String(skupina[0].id));
       }
-el.style.animationDelay = Math.min(200, Object.keys(podleIndexu).indexOf(klic) * 40) + 'ms';
+el.style.animationDelay = snizenyPohyb() ? '0ms' :
+        Math.min(200, Object.keys(podleIndexu).indexOf(klic) * 40) + 'ms';
       var linka = document.createElement('i');
       linka.className = 'znacka-linka';
       linka.style.left = des(body[i].x) + 'px';
@@ -41066,11 +41101,13 @@ if (o.tween && stareTela && stareTela.length === tela.length &&
       tweenCest(s, stareTela, tela, rady, jeBilance, yNuly);
     }
     host.__telaBodu = tela;
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function tweenCest(svg, stara, nova, rady, jeBilance, yNuly) {
     var cesty = svg.querySelectorAll('path.cara');
     if (!cesty.length) return;
+    if (snizenyPohyb()) return;
     svg.classList.add('bez-prichodu');
     var start = 0;
     var DOBA = 375;
@@ -41207,6 +41244,7 @@ if (idxKon >= 0 && body[idxKon].hodnota !== null && o.cislo !== false) {
       stavCisel(s, 'zadna');
     }
     pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function usadStred(svg, stredY) {
@@ -41314,7 +41352,7 @@ kusy.forEach(function (k, i) {
         'stroke-dasharray': '0 ' + des(obvod),
         'stroke-dashoffset': des(-k.posun)
       });
-c.style.transitionDelay = Math.min(i * 30, 60) + 'ms';
+c.style.transitionDelay = snizenyPohyb() ? '0ms' : Math.min(i * 30, 60) + 'ms';
       c.setAttribute('data-od', des(k.posun / obvod * 1000) / 1000);
       c.setAttribute('data-do', des((k.posun + k.delka) / obvod * 1000) / 1000);
       c.setAttribute('data-bublina', (d.jmeno || '') + '\n' +
@@ -41386,6 +41424,8 @@ if (o.legenda !== false) {
 legendaEl.__kresba = s;
       host.appendChild(legendaEl);
     }
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function hustota(host, o) {
@@ -41433,7 +41473,7 @@ var tahHrany = 0.5;
         height: M.bunka - 2 * tahHrany,
         rx: M.radius
       });
-c.style.animationDelay = Math.min(210, sloupec * 4) + 'ms';
+c.style.animationDelay = snizenyPohyb() ? '0ms' : Math.min(210, sloupec * 4) + 'ms';
       var popis = '';
       if (zacatek && !isNaN(zacatek.getTime()) && d.datumKratce) {
         popis = d.datumKratce(iso(new Date(zacatek.getTime() + i * 86400000)));
@@ -41469,6 +41509,7 @@ atr(qt, { x: des(sx + 2), y: 12 });
     dnoPisma(s);
 stavCisel(s, 'zadna');
     pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function skladane(host, o) {
@@ -41550,6 +41591,7 @@ var celkovy = cislovka(tvor('text', 'hodnota'), 'nad');
 prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
+    pouzijVrstvu(host, s, o);
     if (Array.isArray(o.legenda) && o.legenda.length) {
       host.appendChild(legenda(o.legenda.map(function (jmeno, k) {
         return { jmeno: jmeno, trida: 'd' + ((k + 1) % 4) };
@@ -41640,6 +41682,8 @@ usadStred(s, cy - tah);
     vtesnej(s);
     stavCisel(s, 'vsechna');
     ozvi(s);
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function histogram(host, o) {
@@ -41728,6 +41772,8 @@ var poc = cislovka(tvor('text', 'hodnota'), 'nad');
     prored(s.querySelectorAll('text.popisek'), 6);
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
+    pristupny(s);
+    pouzijVrstvu(host, s, o);
     return s;
   }
 function legenda(polozky, volby) {
@@ -41831,6 +41877,38 @@ function G() { return window.Etalon.graf || null; }
   function K() { return window.Etalon.kresba || null; }
   function P() { return window.Etalon.pohyb || null; }
   function D() { return window.Etalon.data || null; }
+function snizenyPohyb() {
+    var g = G();
+    if (g && typeof g.bezPohybu === 'function') {
+      try { return !!g.bezPohybu(); } catch (chyba) { return false; }
+    }
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba2) {}
+    return false;
+  }
+function pouzijVrstvu(host, svg, volby) {
+    var g = G();
+    if (!g || !host) return svg;
+    var v = volby || {};
+    try {
+      if (typeof g.popis === 'function' && (v.popis || v.jednotka || v.obdobi || v.cerstvost)) {
+        g.popis(svg || host, {
+          titulek: v.popis || (svg ? svg.getAttribute('aria-label') : null),
+          jednotka: v.jednotka,
+          mena: v.mena,
+          obdobi: v.obdobi,
+          cerstvost: v.cerstvost
+        });
+      }
+      if (typeof g.tabulka === 'function' && Array.isArray(v.tabulka) && v.tabulka.length) {
+        g.tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+      }
+    } catch (chyba) {}
+    return svg;
+  }
 var SVG = 'http://www.w3.org/2000/svg';
 function tvor(jmeno, trida) {
     var el = document.createElementNS(SVG, jmeno);
@@ -41870,7 +41948,7 @@ function neseCislo(znacka) {
     if (znacka) znacka.setAttribute('data-nese-cislo', '1');
     return znacka;
   }
-function dokonci(svg, vybery, vzduch) {
+function dokonci(svg, vybery, vzduch, host, volby) {
     var k = K();
     if (!svg || !k) return;
     if (k.dnoPisma) k.dnoPisma(svg);
@@ -41885,6 +41963,7 @@ function dokonci(svg, vybery, vzduch) {
     }
     if (k.stavCisel) k.stavCisel(svg, stav);
 if (k.ozvi) k.ozvi(svg);
+if (host && volby) pouzijVrstvu(host, svg, volby);
   }
 function cislo(x) {
     var d = D();
@@ -42004,6 +42083,7 @@ function cestaLomena(body) {
     }).join(' ');
   }
 function kaskada(i, krok, strop) {
+    if (snizenyPohyb()) return 0;
     return Math.min(typeof strop === 'number' ? strop : 210, i * krok);
   }
 function kostky(host, data, volby) {
@@ -42013,10 +42093,12 @@ function kostky(host, data, volby) {
     var tydny = Array.isArray(data.tydny) ? data.tydny
       : (Array.isArray(data) ? data : []);
     pripravHosta(host, 'kostky');
-    var hodnoty = tydny.map(function (t) {
-      return (t && typeof t.hodnota === 'number') ? t.hodnota : Number(t) || 0;
+var hodnoty = tydny.map(function (t) {
+      if (t && typeof t.hodnota === 'number' && isFinite(t.hodnota)) return t.hodnota;
+      if (typeof t === 'number' && isFinite(t)) return t;
+      return null;
     });
-    if (!g || !hodnoty.length) { prazdno(host, volby.prazdno); return null; }
+    if (!g || !hodnoty.length || g.prazdno(hodnoty)) { prazdno(host, volby.prazdno); return null; }
 var M = g.MRIZKA;
     var r = rozmer(host, volby, 0, 0);
     var pas = volby.pas > 0 ? volby.pas : r.vyska;
@@ -42032,7 +42114,7 @@ var s = svgZaklad('kostky', sirka, pas, volby.popis);
 hodnoty.forEach(function (h, i) {
       var x = i * M.roztec;
       var kusu = (h > 0) ? Math.max(1, Math.min(kapacita, Math.round(h / strop * kapacita))) : 0;
-      var stupen = g.stupenHustoty(h, prahy);
+      var stupen = (h === null) ? 0 : g.stupenHustoty(h, prahy);
 var vyskaDrazky = vyskaPole - kusu * M.roztec;
       if (vyskaDrazky > 0.5) {
         var dr = tvor('rect', 'drazka');
@@ -42055,8 +42137,10 @@ k.style.animationDelay = kaskada(j, 24, 210) + 'ms';
 var jednotka = volby.jednotka || 'commit';
       var popis = (tydny[i] && tydny[i].jmeno) ? tydny[i].jmeno
         : ((tydny[i] && tydny[i].od && D() && D().datumKratce) ? D().datumKratce(tydny[i].od) : '');
-      cileG.appendChild(cilOsy(x - M.mezera / 2, M.roztec, pas,
-        (popis ? popis + '\n' : '') + cislo(h) + ' ' + jednotka + (h === 1 ? '' : 's'),
+      var textBubliny = (h === null)
+        ? ((popis ? popis + '\n' : '') + 'no data')
+        : ((popis ? popis + '\n' : '') + cislo(h) + ' ' + jednotka + (h === 1 ? '' : 's'));
+      cileG.appendChild(cilOsy(x - M.mezera / 2, M.roztec, pas, textBubliny,
         { 'data-index': i }));
     });
 var iMax = 0, iKon = hodnoty.length - 1;
@@ -42077,8 +42161,9 @@ var iMax = 0, iKon = hodnoty.length - 1;
 s.appendChild(kresleni);
     s.appendChild(cileG);
     host.appendChild(s);
-    dokonci(s, 'text.hodnota', 4);
+    dokonci(s, 'text.hodnota', 4, host, volby);
 if (sirka > 320) host.classList.add('kresba-roluje');
+    pouzijVrstvu(host, s, volby);
     return s;
   }
 function slozena(host, data, volby) {
@@ -42205,7 +42290,7 @@ var cileG = tvor('g', 'cile');
     });
     s.appendChild(cileG);
     host.appendChild(s);
-dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]]);
+dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]], 0, host, volby);
     return s;
   }
 function trychtyr(host, data, volby) {
@@ -42245,7 +42330,7 @@ s.querySelectorAll('.segment').forEach(function (seg) {
         full = full.slice(0, -1); name.textContent = full + '…';
       }
     });
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     return s;
   }
 function budik(host, data, volby) {
@@ -42296,7 +42381,7 @@ var mer = K() && K().meritko ? K().meritko(s) : 1;
         atr(cifraB, { x: des(Math.min(r.sirka - 4, hranice + 4)), 'text-anchor': 'start' });
       }
       neseCislo(zoubky);
-      dokonci(s, null);
+      dokonci(s, null, 0, host, volby);
       return s;
     }
 r = rozmer(host, volby, 120, 96);
@@ -42342,7 +42427,7 @@ if (stred && stred.popisek) {
     host.appendChild(s);
 if (K() && K().usadStred) K().usadStred(s, sy);
     neseCislo(zoubkyG);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     return s;
   }
 function legendaKusu(polozky, volby, svg) {
@@ -42625,7 +42710,7 @@ var cil = tvor('g', 'cil');
     s.appendChild(radyG);
     s.appendChild(cileG);
     host.appendChild(s);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
 if (rady.length > 1 && volby.legenda !== false) {
       host.appendChild(legendaKusu(rady.map(function (rada, k) {
         return { jmeno: rada.jmeno, trida: 'r' + k, index: k };
@@ -42712,7 +42797,7 @@ s.__mirim = function (cil) {
     s.addEventListener('pointerleave', function () { if (s.__mirim) s.__mirim(null); });
 host.appendChild(s);
 if (K() && K().usadStred) K().usadStred(s, sy);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     if (volby.legenda !== false) {
       host.appendChild(legendaKusu(rady.map(function (d, i) {
         return {
@@ -42849,7 +42934,7 @@ radek.appendChild(document.createTextNode(' '));
     });
     s.appendChild(uzlyG);
     host.appendChild(s);
-dokonci(s, null);
+dokonci(s, null, 0, host, volby);
 host.appendChild(popisky);
     return s;
   }
@@ -42971,7 +43056,7 @@ var vrchol = null;
       neseCislo(cilVrcholu);
       s.appendChild(tv);
     }
-    dokonci(s, 'text.osa-x', 12);
+    dokonci(s, 'text.osa-x', 12, host, volby);
 if (volby.osaX) {
       var pop = document.createElement('p');
       pop.className = 'graf-osa-popis';
@@ -43117,7 +43202,7 @@ function hotovo(el) {
     return new Promise(function (splneno) {
       if (!el) { splneno(); return; }
       el.classList.add('hotovo');
-      var doba = 450;
+      var doba = snizenyPohyb() ? 0 : 450;
       setTimeout(function () {
         el.classList.remove('q-kostra', 'graf', 'hotovo');
         el.removeAttribute('data-kostra-graf');
@@ -44921,6 +45006,238 @@ function stupenHustoty(hodnota, prahy) {
     for (var i = p.length - 1; i >= 0; i--) if (hodnota >= p[i]) return i + 1;
     return 1;
   }
+function bezPohybu() {
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba) {}
+    return false;
+  }
+function jeCislo(x) {
+    return typeof x === 'number' && isFinite(x);
+  }
+function normalizuj(hodnoty) {
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    return pole.map(function (x) { return jeCislo(x) ? x : null; });
+  }
+function rozhodniStav(o) {
+    var v = o || {};
+    if (v.chyba) return 'error';
+    if (v.nacita) return 'loading';
+    if (prazdno(v.hodnoty)) return 'empty';
+    if (v.zastarale) return 'stale';
+    return 'data';
+  }
+function popis(nosic, o) {
+    if (!nosic || !nosic.setAttribute) return '';
+    var v = o || {};
+    var casti = [];
+    if (v.titulek) casti.push(String(v.titulek));
+    if (v.souhrn) casti.push(String(v.souhrn));
+    var viditelne = [];
+    if (v.jednotka) viditelne.push('Units ' + String(v.jednotka));
+    if (v.mena) viditelne.push(String(v.mena));
+    if (v.obdobi) viditelne.push('Period ' + String(v.obdobi));
+    if (v.cerstvost) viditelne.push(String(v.cerstvost));
+    if (viditelne.length) casti.push(viditelne.join(', '));
+    var text = casti.join('. ');
+    if (v.jednotka && nosic.getAttribute('data-jednotka') !== String(v.jednotka)) {
+      nosic.setAttribute('data-jednotka', String(v.jednotka));
+    }
+    if (v.obdobi && nosic.getAttribute('data-obdobi') !== String(v.obdobi)) {
+      nosic.setAttribute('data-obdobi', String(v.obdobi));
+    }
+    if (v.cerstvost && nosic.getAttribute('data-cerstvost') !== String(v.cerstvost)) {
+      nosic.setAttribute('data-cerstvost', String(v.cerstvost));
+    }
+    if (text && nosic.getAttribute('aria-label') !== text) {
+      nosic.setAttribute('aria-label', text);
+    }
+    var jeSvg = nosic.tagName && String(nosic.tagName).toLowerCase() === 'svg';
+    if (jeSvg) {
+      if (nosic.getAttribute('role') !== 'img') nosic.setAttribute('role', 'img');
+      if (!nosic.hasAttribute('tabindex')) nosic.setAttribute('tabindex', '0');
+    }
+    return text;
+  }
+function tabulka(host, radky, o) {
+    if (!host || !host.parentNode) return null;
+    var v = o || {};
+    var pole = Array.isArray(radky) ? radky : [];
+    var rodic = host.parentNode;
+    var stary = null;
+    var sour = host.nextSibling;
+    while (sour) {
+      if (sour.nodeType === 1 && sour.classList &&
+          sour.classList.contains('graf-tabulka')) { stary = sour; break; }
+      sour = sour.nextSibling;
+    }
+    if (!pole.length) {
+      if (stary && stary.parentNode) stary.parentNode.removeChild(stary);
+      return null;
+    }
+    var podpis = pole.map(function (r) {
+      if (r && typeof r === 'object' && !Array.isArray(r)) {
+        return String(r.popis || '') + '=' + String(r.hodnota === undefined ? '' : r.hodnota);
+      }
+      if (Array.isArray(r)) return String(r[0]) + '=' + String(r[1]);
+      return String(r);
+    }).join('|');
+    if (stary && stary.getAttribute('data-sig') === podpis) return stary;
+    var det = document.createElement('details');
+    det.className = 'graf-tabulka';
+    det.setAttribute('data-sig', podpis);
+    var sou = document.createElement('summary');
+    sou.textContent = v.nadpis || 'Data';
+    det.appendChild(sou);
+    var tab = document.createElement('table');
+    if (v.nadpis) {
+      var cap = document.createElement('caption');
+      cap.textContent = String(v.nadpis);
+      tab.appendChild(cap);
+    }
+    var telo = document.createElement('tbody');
+    pole.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      var td = document.createElement('td');
+      if (r && typeof r === 'object' && !Array.isArray(r)) {
+        th.textContent = String(r.popis || '');
+        td.textContent = String(r.hodnota === undefined || r.hodnota === null ? '' : r.hodnota);
+      } else if (Array.isArray(r)) {
+        th.textContent = String(r[0]);
+        td.textContent = String(r[1] === undefined || r[1] === null ? '' : r[1]);
+      } else {
+        th.textContent = String(r);
+        td.textContent = '';
+      }
+      tr.appendChild(th);
+      tr.appendChild(td);
+      telo.appendChild(tr);
+    });
+    tab.appendChild(telo);
+    det.appendChild(tab);
+    if (stary && stary.parentNode) rodic.replaceChild(det, stary);
+    else rodic.insertBefore(det, host.nextSibling);
+    return det;
+  }
+function stav(host, stavJmeno, text, o) {
+    if (!host || !host.parentNode) return null;
+    var v = o || {};
+    var rodic = host.parentNode;
+    function najdi(trida) {
+      var n = host.nextSibling;
+      while (n) {
+        if (n.nodeType === 1 && n.classList && n.classList.contains('graf-stav') &&
+            (!trida || n.classList.contains(trida))) return n;
+        n = n.nextSibling;
+      }
+      return null;
+    }
+    function uklid(krome) {
+      var n = host.nextSibling;
+      var dalsi = null;
+      while (n) {
+        dalsi = n.nextSibling;
+        if (n.nodeType === 1 && n.classList && n.classList.contains('graf-stav')) {
+          if (!krome || !n.classList.contains(krome)) n.parentNode.removeChild(n);
+        }
+        n = dalsi;
+      }
+    }
+    if (!stavJmeno || stavJmeno === 'data') {
+      uklid('graf-zastarale');
+      host.removeAttribute('aria-busy');
+      return null;
+    }
+    if (stavJmeno === 'stale') {
+      var s = najdi('graf-zastarale');
+      var veta = text || 'Older data, still shown.';
+      if (!s) {
+        s = document.createElement('p');
+        s.className = 'graf-stav graf-zastarale';
+        s.setAttribute('role', 'note');
+        rodic.insertBefore(s, host.nextSibling);
+      }
+      if (s.textContent !== veta) s.textContent = veta;
+      host.removeAttribute('aria-busy');
+      return s;
+    }
+    var trida = stavJmeno === 'loading' ? 'lg-loading' :
+      (stavJmeno === 'error' ? 'lg-error' : 'lg-empty');
+    var role = stavJmeno === 'loading' ? 'status' :
+      (stavJmeno === 'error' ? 'alert' : 'status');
+    var uzel = najdi('graf-' + stavJmeno);
+    if (!uzel) {
+      uklid();
+      uzel = document.createElement(stavJmeno === 'empty' ? 'p' : 'div');
+      uzel.className = 'graf-stav graf-' + stavJmeno + ' ' + trida;
+      uzel.setAttribute('role', role);
+      rodic.insertBefore(uzel, host.nextSibling);
+    }
+    var veta2 = text || (stavJmeno === 'loading' ? 'Loading chart.' :
+      (stavJmeno === 'error' ? 'Chart did not load.' : 'Nothing to show yet.'));
+    var prvekTextu = uzel.querySelector ? uzel.querySelector('.graf-stav-text') : null;
+    if (!prvekTextu && (uzel.childElementCount === 0)) {
+      if (uzel.textContent !== veta2) uzel.textContent = veta2;
+    } else if (!prvekTextu) {
+      var t = document.createElement('span');
+      t.className = 'graf-stav-text';
+      t.textContent = veta2;
+      uzel.insertBefore(t, uzel.firstChild);
+    } else if (prvekTextu.textContent !== veta2) {
+      prvekTextu.textContent = veta2;
+    }
+    if (stavJmeno === 'error' && typeof v.opakuj === 'function' && !uzel.querySelector('.lg-btn')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lg-btn';
+      b.textContent = 'Retry';
+      b.addEventListener('click', function () { v.opakuj(); });
+      uzel.appendChild(b);
+    }
+    if (stavJmeno === 'loading') host.setAttribute('aria-busy', 'true');
+    else host.removeAttribute('aria-busy');
+    return uzel;
+  }
+function mobilniPlan(pocet, sirkaPopisku, sirkaKresby) {
+    var sirka = sirkaKresby > 0 ? sirkaKresby : 240;
+    var krok = krokPopisku(pocet, sirkaPopisku);
+    var vejde = Math.max(1, Math.floor(sirka / (sirkaPopisku || 45)));
+    return { krok: krok, roluj: pocet > vejde, vejde: vejde };
+  }
+function stitek(hodnota, jednotka) {
+    if (!jeCislo(hodnota)) return '';
+    var d = null;
+    try { d = window.Etalon.data || null; } catch (chyba2) { d = null; }
+    var cis = (d && typeof d.cislo === 'function') ? d.cislo(hodnota) : String(hodnota);
+    return jednotka ? cis + ' ' + String(jednotka) : cis;
+  }
+function priprav(host, o) {
+    var v = o || {};
+    var stavJmeno = rozhodniStav(v);
+    stav(host, stavJmeno,
+      v.stavText || (stavJmeno === 'empty' ? (v.prazdno || 'Nothing to show yet.') : undefined),
+      { opakuj: v.opakuj });
+    if (stavJmeno === 'loading' || stavJmeno === 'error') {
+      tabulka(host, []);
+      return stavJmeno;
+    }
+    if (stavJmeno === 'empty') {
+      if (v.titulek || v.souhrn || v.jednotka || v.obdobi || v.cerstvost) {
+        popis(host, v);
+      }
+      tabulka(host, []);
+      return stavJmeno;
+    }
+    popis(host, v);
+    if (Array.isArray(v.tabulka) && v.tabulka.length) {
+      tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+    }
+    return stavJmeno;
+  }
 window.Etalon.graf = {
     stupnice: stupnice,
     pomer: pomer,
@@ -44937,7 +45254,17 @@ osa: osa,
     stupenHustoty: stupenHustoty,
     MIN_DIL: MIN_DIL,
     STOPA: STOPA,
-    MRIZKA: MRIZKA
+    MRIZKA: MRIZKA,
+bezPohybu: bezPohybu,
+    jeCislo: jeCislo,
+    normalizuj: normalizuj,
+    rozhodniStav: rozhodniStav,
+    popis: popis,
+    tabulka: tabulka,
+    stav: stav,
+    mobilniPlan: mobilniPlan,
+    stitek: stitek,
+    priprav: priprav
   };
 })();
 window.Etalon = window.Etalon || {};
@@ -46752,6 +47079,10 @@ tvarLegendy: 'svisle', pruhy: true, procenta: true,
       format: function (x) { return kc(x); },
       popis: 'Money known about, ' + kc(soucet) +
         ', split into paid, to invoice, overdue and waiting',
+      jednotka: 'Kc',
+      obdobi: obdobi === 'rok' ? 'calendar year' : 'month',
+      tabulka: dily.map(function (d) { return { popis: d.jmeno, hodnota: kc(d.hodnota) }; }),
+      nadpisTabulky: 'Money split',
       prazdno: 'Nothing to split yet'
     });
     zamkniKresbu(host);
@@ -46786,6 +47117,8 @@ function kresliKlientiSlunce(el, m) {
     k2.slunce(host, { strom: { name: 'Paid', children: deti } }, {
       sirka: 120, vyska: 120,
       popis: 'Paid this month by client and job, tap a slice to drill in',
+      jednotka: 'Kc',
+      obdobi: 'month',
       format: function (x) { return kc(x); }
     });
     zamkniKresbu(host);
@@ -47094,7 +47427,8 @@ var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0) +
           cislo: o.prekrocen ? 'over' : D.cislo(o.zbyva),
           popisek: o.prekrocen ? 'over the threshold' : 'Kč left'
         }
-      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent) });
+      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent),
+        jednotka: 'Kc', obdobi: 'calendar year' });
       zamkniKresbu(host);
     }
 var pasek = q(el, 'dphPasek');
@@ -47494,6 +47828,12 @@ rastr: document.body.classList.contains('plochy') ? 'tecky' : null,
         format: function (x) { return kc(x); },
         popis: 'Cumulative balance since January, income minus burn of ' +
           kc(od.celkem) + ' a month',
+        jednotka: 'Kc',
+        obdobi: 'since January',
+        tabulka: mesice.map(function (m, i) {
+          return { popis: D.MESICE_3[m.mesic.getMonth()], hodnota: kc(bilance[i]) };
+        }),
+        nadpisTabulky: 'Balance by month',
         prazdno: 'Nothing to add up yet'
       });
       zamkniKresbu(host);
@@ -47513,6 +47853,8 @@ k2.slozena(host, {
         format: function (x) { return kc(x); },
         popis: 'Twelve months back, income in bars, rolling three month ' +
           'average as a line, burn of ' + kc(od.celkem) + ' a month as an area',
+        jednotka: 'Kc',
+        obdobi: 'twelve months',
         prazdno: 'Nothing to show yet'
       });
       zamkniKresbu(host);
@@ -54972,24 +55314,31 @@ maska: true,
       format: function (x) { return kc(x); },
       popis: 'Twelve months ahead, balance forecast, burn ' + kc(odtok) + ' a month' +
         (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn'),
+      jednotka: 'Kc',
+      obdobi: 'twelve months',
+      tabulka: popisky.map(function (jmeno, i) {
+        return { popis: jmeno, hodnota: kc(jiste[i]) + ' / ' + kc(vazene[i]) };
+      }),
+      nadpisTabulky: 'Balance by month',
       prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
     });
 host.setAttribute('data-kresba-hotovo', '1');
   }
 function stropBilance(hodnoty, mez) {
+    var g = window.Etalon.graf;
+    if (g && typeof g.stupnice === 'function') {
+      try {
+        var st = g.stupnice(hodnoty, mez, { bilance: true });
+        if (st && st.strop > 0) return st.strop;
+      } catch (chyba) {}
+    }
     var max = 0, min = 0;
-    hodnoty.forEach(function (x) {
+    (hodnoty || []).forEach(function (x) {
       if (!isFinite(x)) return;
       if (x > max) max = x;
       if (x < min) min = x;
     });
-    var hrubo = Math.max(max, Math.abs(min), mez || 0, 1);
-var g = window.Etalon.graf;
-    if (g && typeof g.stupnice === 'function') {
-      var st = g.stupnice([hrubo]);
-      if (st && st.strop > 0) return st.strop;
-    }
-    return hrubo;
+    return Math.max(max, Math.abs(min), mez || 0, 1);
   }
 function indexMesice(mesice, den) {
     if (!den) return -1;
@@ -55909,7 +56258,19 @@ var denBlok = p(el, 'denSeznam');
     if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = !jeMrizka;
     var agendaBlok = p(el, 'agendaBlok');
     if (agendaBlok) agendaBlok.hidden = !jeAgenda;
-if (jeMrizka) slozeni(mrizkaHost, mrizka(u));
+if (jeMrizka) {
+      slozeni(mrizkaHost, mrizka(u));
+try {
+        var gg = window.Etalon.graf;
+        if (gg && typeof gg.popis === 'function' && mrizkaHost) {
+          gg.popis(mrizkaHost, {
+            titulek: 'Calendar, ' + D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear(),
+            jednotka: 'events',
+            obdobi: D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear()
+          });
+        }
+      } catch (chyba) {}
+    }
     if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
     if (jeMrizka) kresliDen(el, u);
     if (jeAgenda) {
@@ -57361,20 +57722,28 @@ function kvantil(serazene, p) {
     return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
   }
 function prahy(pocty) {
+    var g = G();
+    if (g && typeof g.hustotaPrahy === 'function') {
+      try { return g.hustotaPrahy(pocty); } catch (chyba) {}
+    }
     var kladne = pocty.filter(function (x) {
       return typeof x === 'number' && isFinite(x) && x > 0;
     }).sort(function (a, b) { return a - b; });
     if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
-var p = [1,
+    var p = [1,
       Math.ceil(kvantil(kladne, 0.25)),
       Math.ceil(kvantil(kladne, 0.5)),
       Math.ceil(kvantil(kladne, 0.75))];
-for (var i = 1; i < p.length; i++) {
+    for (var i = 1; i < p.length; i++) {
       if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
     }
     return p;
   }
 function stupen(n, p) {
+    var g = G();
+    if (g && typeof g.stupenHustoty === 'function') {
+      try { return g.stupenHustoty(n, p); } catch (chyba2) {}
+    }
     if (!(n > 0)) return 0;
     for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
     return 1;
@@ -57708,7 +58077,27 @@ var s = G().stupnice(hodnotyTydnu(t.tydny, rezim));
 var popis = rezim === 'radky'
       ? 'Team lines per week, added below, removed above'
       : 'Team commits per week, last week in full ink';
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+try {
+      var gg = G();
+      if (gg && typeof gg.popis === 'function') {
+        gg.popis(host, {
+          titulek: popis,
+          jednotka: rezim === 'radky' ? 'lines' : 'commits',
+          obdobi: oknoVeta(t),
+          cerstvost: t.kdy ? 'Snapshot ' + D.datumKratce(t.kdy) : ''
+        });
+      }
+      if (gg && typeof gg.tabulka === 'function') {
+        gg.tabulka(host, t.tydny.map(function (x) {
+          return { popis: D.datumKratce(x.od),
+            hodnota: rezim === 'radky'
+              ? (D.cislo(x.pridano) + ' added, ' + D.cislo(x.ubrano) + ' removed')
+              : D.kusy(x.commitu, 'commit') };
+        }), { nadpis: 'Team by week' });
+      }
+    } catch (chyba) {
+      if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    }
 var maPocita = rezim === 'radky' && pocita.length > 0;
     ukaz(el, 'vetaPocita', maPocita);
     if (maPocita) {
@@ -59163,7 +59552,20 @@ var titulek = 'week of ' + D.datumKratce(x.od) + ', ' +
 var popis = 'Weeks of the file window, each with GitHub commits as an outline' +
       (sJa ? ', the filled part of the outline is the commits of the person at the device' : '') +
       ', full ink on labels of weeks the report period crosses';
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+try {
+      var gg = G;
+      if (gg && typeof gg.popis === 'function') {
+        gg.popis(host, { titulek: popis, jednotka: 'commits',
+          obdobi: r && r.od && r.do ? (D.datumKratce(r.od) + ' to ' + D.datumKratce(r.do)) : '' });
+      }
+      if (gg && typeof gg.tabulka === 'function') {
+        gg.tabulka(host, tydny.map(function (x) {
+          return { popis: 'Week of ' + D.datumKratce(x.od), hodnota: D.kusy(x.commitu, 'commit') };
+        }), { nadpis: 'Weeks' });
+      }
+    } catch (chyba) {
+      if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    }
 ukaz(el, 'oknoVeta', !protnuto);
     if (!protnuto) {
       pis(el, 'oknoVeta', 'The report period does not meet the file window ' +
@@ -59883,6 +60285,11 @@ var sig = hodnoty.join(',') + '|' + (kdoId ? 'ja' : 'vse');
       popis: 'Commits by week of the GitHub window' +
         ((sJa && kdoId) ? ', mine only' : ''),
       jednotka: 'commits',
+      obdobi: 'file window',
+      tabulka: tydny.map(function (x, i) {
+        return { popis: D.datumKratce(x.od), hodnota: D.kusy(hodnoty[i] || 0, 'commit') };
+      }),
+      nadpisTabulky: 'Commits by week',
       prazdno: 'No commits in the file window'
     });
   }
@@ -59929,7 +60336,12 @@ var sig = hodnoty.join(',') + '|' + (kdoId ? 'ja' : 'vse');
       tvarLegendy: 'svisle',
       pruhy: true,
       procenta: true,
-      popis: 'Share of commits by person over the file window'
+      popis: 'Share of commits by person over the file window',
+      obdobi: 'file window',
+      tabulka: dv.map(function (x) {
+        return { popis: x.jm, hodnota: D.kusy(x.commitu || 0, 'commit') };
+      }),
+      nadpisTabulky: 'Commits by person'
     });
   }
 /** Značky jednoho pruhu objemu. Šířky jsou procenta největší
@@ -61334,7 +61746,14 @@ function kresliBudik(el, v) {
     }, {
       sirka: 120, vyska: 96,
       popis: 'Runway after the scenario, ' +
-        (t === null ? 'over a year' : tydnu(t)) + ' out of twelve months'
+        (t === null ? 'over a year' : tydnu(t)) + ' out of twelve months',
+      jednotka: 'weeks',
+      obdobi: 'twelve months',
+      tabulka: [
+        { popis: 'Before', hodnota: v.pred.tydnu === null ? 'over a year' : tydnu(v.pred.tydnu) },
+        { popis: 'After', hodnota: v.po.tydnu === null ? 'over a year' : tydnu(v.po.tydnu) }
+      ],
+      nadpisTabulky: 'Runway before and after'
     });
 host.setAttribute('data-kresba-hotovo', '1');
   }
@@ -61812,7 +62231,13 @@ if (!K2 || !K2.rozptyl || body.length < 2) {
     K2.rozptyl(host, { body: body }, {
       osaX: 'Days to the deadline',
       osaY: 'Money',
-      popis: 'Findings by value and days to the deadline'
+      popis: 'Findings by value and days to the deadline',
+      jednotka: 'Kc',
+      obdobi: 'to the deadline',
+      tabulka: body.map(function (b) {
+        return { popis: b.nadpis || 'Finding', hodnota: D.cislo(b.y) + ' Kc, ' + b.x + ' days' };
+      }),
+      nadpisTabulky: 'Findings'
     });
 host.setAttribute('data-kresba-hotovo', '1');
   }
@@ -61973,6 +62398,11 @@ function kresliSkore(telo, n) {
 sirka: 260,
       vyska: 170,
       popis: 'Score of the finding on ' + osy.length + ' axes, 0 to 100',
+      jednotka: 'points',
+      tabulka: osy.map(function (osa, i) {
+        return { popis: osa, hodnota: String(hodnoty[i]) + ' points' };
+      }),
+      nadpisTabulky: 'Score by axis',
       legenda: false
     });
     host.setAttribute('data-kresba-hotovo', '1');
@@ -62741,9 +63171,9 @@ var rada = [], mapa = {};
     var popisky = rada.map(function (r) { return D.datumKratce(r.den); });
     var sig = JSON.stringify(rada);
     [
-      { slot: 'webKlikyGraf', pole: 'prokliky', jmeno: 'Clicks', format: seoCislo },
-      { slot: 'webImpreseGraf', pole: 'zobrazeni', jmeno: 'Impressions', format: seoCislo },
-      { slot: 'webCtrGraf', pole: 'ctr', jmeno: 'CTR', format: seoProcenta }
+      { slot: 'webKlikyGraf', pole: 'prokliky', jmeno: 'Clicks', format: seoCislo, jednotka: 'clicks' },
+      { slot: 'webImpreseGraf', pole: 'zobrazeni', jmeno: 'Impressions', format: seoCislo, jednotka: 'impressions' },
+      { slot: 'webCtrGraf', pole: 'ctr', jmeno: 'CTR', format: seoProcenta, jednotka: '%' }
     ].forEach(function (m) {
       var host = q(el, m.slot);
       if (!host || host.dataset.sig === sig) return;
@@ -62752,6 +63182,8 @@ var rada = [], mapa = {};
         rady: [{ jmeno: m.jmeno, hodnoty: rada.map(function (r) { return m.pole === 'ctr' ? (r.zobrazeni > 0 ? r.prokliky / r.zobrazeni * 100 : null) : r[m.pole]; }), plocha: true }],
         popisky: popisky, format: m.format, legenda: false,
         popis: m.jmeno + ', up to 30 days ending with the last imported date',
+        jednotka: m.jednotka,
+        obdobi: dny.length ? (D.datumKratce(dny[0].den) + ' to ' + D.datumKratce(dny[dny.length - 1].den)) : '',
         prazdno: dny.length ? 'No measured values in this period.' : 'Import the Dates CSV to draw this trend.'
       });
     });

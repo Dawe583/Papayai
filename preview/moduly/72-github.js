@@ -290,39 +290,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
   }
 
-  /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
-      Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
-      den se čtyřiceti commity jinak posadil všechny ostatní dny do
-      prvního stupně a z celého roku byla jednolitá světlá plocha.
-      Čtvrtiny rozdělení naopak drží ve všech čtyřech stupních zhruba
-      stejně dnů, takže je v mřížce vidět tvar roku.
-
-      Krátká řada kvantily neunese, tak dostane pevné hranice: pod
-      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
+  /** Hranice a stupen pres sjednocenou vrstvu 05-graf.js. Mistni kvantil
+      zustava jako zaloha bez vrstvy, pocita se pres ni. Mrizka drzi
+      pevnych 11 bodu z MRIZKA, na tom se nic nemeni. */
   function prahy(pocty) {
+    var g = G();
+    if (g && typeof g.hustotaPrahy === 'function') {
+      try { return g.hustotaPrahy(pocty); } catch (chyba) {}
+    }
     var kladne = pocty.filter(function (x) {
       return typeof x === 'number' && isFinite(x) && x > 0;
     }).sort(function (a, b) { return a - b; });
     if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
-    // První stupeň začíná vždycky na jedničce: den s jedním commitem
-    // není prázdný den a nesmí spadnout pod stupnici.
     var p = [1,
       Math.ceil(kvantil(kladne, 0.25)),
       Math.ceil(kvantil(kladne, 0.5)),
       Math.ceil(kvantil(kladne, 0.75))];
-    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
-    // commitu), rozestoupí se po jedničce, jinak by dva stupně
-    // znamenaly totéž a jeden z nich by v legendě lhal.
     for (var i = 1; i < p.length; i++) {
       if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
     }
     return p;
   }
 
-  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
-      z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. */
+  /** Stupeň sytosti buňky pres vrstvu. Nula je vlastni stupen. */
   function stupen(n, p) {
+    var g = G();
+    if (g && typeof g.stupenHustoty === 'function') {
+      try { return g.stupenHustoty(n, p); } catch (chyba2) {}
+    }
     if (!(n > 0)) return 0;
     for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
     return 1;
@@ -958,7 +953,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var popis = rezim === 'radky'
       ? 'Team lines per week, added below, removed above'
       : 'Team commits per week, last week in full ink';
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    /* Jednotna vrstva: viditelne jednotky a obdobi a cerstvost, tabulka jako
+       druha cesta k hodnote vedle tooltipu. Flex v .bars se nemeni. */
+    try {
+      var gg = G();
+      if (gg && typeof gg.popis === 'function') {
+        gg.popis(host, {
+          titulek: popis,
+          jednotka: rezim === 'radky' ? 'lines' : 'commits',
+          obdobi: oknoVeta(t),
+          cerstvost: t.kdy ? 'Snapshot ' + D.datumKratce(t.kdy) : ''
+        });
+      }
+      if (gg && typeof gg.tabulka === 'function') {
+        gg.tabulka(host, t.tydny.map(function (x) {
+          return { popis: D.datumKratce(x.od),
+            hodnota: rezim === 'radky'
+              ? (D.cislo(x.pridano) + ' added, ' + D.cislo(x.ubrano) + ' removed')
+              : D.kusy(x.commitu, 'commit') };
+        }), { nadpis: 'Team by week' });
+      }
+    } catch (chyba) {
+      if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    }
 
     // CO TU STÁLO DO 21. SRPNA a proč to odešlo: věta "Počítají se jen
     // řádky z výchozí větve, takže práce na dosud nesloučené větvi má

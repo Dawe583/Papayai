@@ -507,7 +507,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     K2.rozptyl(host, { body: body }, {
       osaX: 'Days to the deadline',
       osaY: 'Money',
-      popis: 'Findings by value and days to the deadline'
+      popis: 'Findings by value and days to the deadline',
+      jednotka: 'Kc',
+      obdobi: 'to the deadline',
+      tabulka: body.map(function (b) {
+        return { popis: b.nadpis || 'Finding', hodnota: D.cislo(b.y) + ' Kc, ' + b.x + ' days' };
+      }),
+      nadpisTabulky: 'Findings'
     });
     // Pojistka proti druhému průchodu kresby.navesit(), viz kresliSkore()
     // níž: bez ní by se hotová kresba přepsala prázdným stavem. Naměřeno
@@ -875,6 +881,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       sirka: 260,
       vyska: 170,
       popis: 'Score of the finding on ' + osy.length + ' axes, 0 to 100',
+      jednotka: 'points',
+      tabulka: osy.map(function (osa, i) {
+        return { popis: osa, hodnota: String(hodnoty[i]) + ' points' };
+      }),
+      nadpisTabulky: 'Score by axis',
       legenda: false
     });
     host.setAttribute('data-kresba-hotovo', '1');
@@ -1900,9 +1911,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var popisky = rada.map(function (r) { return D.datumKratce(r.den); });
     var sig = JSON.stringify(rada);
     [
-      { slot: 'webKlikyGraf', pole: 'prokliky', jmeno: 'Clicks', format: seoCislo },
-      { slot: 'webImpreseGraf', pole: 'zobrazeni', jmeno: 'Impressions', format: seoCislo },
-      { slot: 'webCtrGraf', pole: 'ctr', jmeno: 'CTR', format: seoProcenta }
+      { slot: 'webKlikyGraf', pole: 'prokliky', jmeno: 'Clicks', format: seoCislo, jednotka: 'clicks' },
+      { slot: 'webImpreseGraf', pole: 'zobrazeni', jmeno: 'Impressions', format: seoCislo, jednotka: 'impressions' },
+      { slot: 'webCtrGraf', pole: 'ctr', jmeno: 'CTR', format: seoProcenta, jednotka: '%' }
     ].forEach(function (m) {
       var host = q(el, m.slot);
       if (!host || host.dataset.sig === sig) return;
@@ -1911,6 +1922,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         rady: [{ jmeno: m.jmeno, hodnoty: rada.map(function (r) { return m.pole === 'ctr' ? (r.zobrazeni > 0 ? r.prokliky / r.zobrazeni * 100 : null) : r[m.pole]; }), plocha: true }],
         popisky: popisky, format: m.format, legenda: false,
         popis: m.jmeno + ', up to 30 days ending with the last imported date',
+        jednotka: m.jednotka,
+        obdobi: dny.length ? (D.datumKratce(dny[0].den) + ' to ' + D.datumKratce(dny[dny.length - 1].den)) : '',
         prazdno: dny.length ? 'No measured values in this period.' : 'Import the Dates CSV to draw this trend.'
       });
     });

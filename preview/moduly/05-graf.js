@@ -554,6 +554,316 @@ window.Etalon = window.Etalon || {};
     return 1;
   }
 
+  // ============================================================
+  // SJEDNOCENA VRSTVA GRAFU
+  //
+  // Jedno API pro vsechny kresby v appce. Pocitani zustava vys,
+  // kresleni zustava v preview/kresba.js a preview/kresby.js, moduly
+  // obrazovek jen volaji priprav() a kreslicim funkcim predavaji hotova
+  // cisla z D.penize, D.odtok, D.simulace, D.vyhled, D.pipeline a
+  // D.obrat. Kresba si data nedopocte, modul si osu nespocita, oboji
+  // jde pres Etalon.graf.
+  //
+  // Pravidla, ktera vrstva drzi na jednom miste:
+  //   responzivita bez zkresleni vyznamu, mobil citelne znacky v pevnych
+  //   bodech, vnitrni posuv nebo mene bodu, nikdy mikroskopicke popisky,
+  //   pristupny titulek a souhrn a datova tabulka a focus a popis pro
+  //   odectac, tooltip pro mys a klavesnici a dotyk, ale nikdy jedina
+  //   cesta k hodnote, viditelne jednotky a mena a obdobi a cerstvost,
+  //   null zustava null, stavy nacitani a prazdno a chyba a zastarale,
+  //   snizeny pohyb vypina animace grafu.
+  // Mrizka prispevku drzi pevnych 11 bodu (MRIZKA.bunka), sirka sloupcu
+  // .bars se tu neresi a flex v .bars zustava, protoze volba mezi mene
+  // mesici a vnitrnim pasem ceka na Davida (docs/42-design-upgrade.md).
+  // Stiny jdou jen pres lg- tokeny z design-system.css, zadny vlastni
+  // box-shadow, jinak padne rohatka STROP_MIMO.
+  // ============================================================
+
+  /** Snizeny pohyb. Vraci true, kdyz si system zada klid. Vsechny animace
+      grafu (kaskada, tween, preklopeni bubliny, valec pilulky) se pak
+      preskakuji a kresba dosedne hned. Plati i D8 z docs/rebuild. */
+  function bezPohybu() {
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba) {}
+    return false;
+  }
+
+  /** Je to kreslitelne cislo. Jen konecne cislo, nic jineho. null, nedefinovano,
+      NaN a nekonecno nejsou cisla a zustavaji dirou, ne nulou. */
+  function jeCislo(x) {
+    return typeof x === 'number' && isFinite(x);
+  }
+
+  /** Normalizace rady bez ztraty vyznamu. Konecna cisla prochazeji, vse
+      ostatni se meni na null. null tak zustava null a nekresli se jako
+      nula bez pravidla: radaBodu z null dela diru v care, pomer z null
+      dava nula dil a modul pak kresli stopu, ne hodnotu. */
+  function normalizuj(hodnoty) {
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    return pole.map(function (x) { return jeCislo(x) ? x : null; });
+  }
+
+  /** Jeden stav pro kazdy graf. Chyba ma prednost pred nacitanim, nacitani
+      pred prazdnem, prazdno pred zastaralym. Prazdno znamena zadne konecne
+      cislo v rade. Zastarale nese data a jen k nim prida stitek. */
+  function rozhodniStav(o) {
+    var v = o || {};
+    if (v.chyba) return 'error';
+    if (v.nacita) return 'loading';
+    if (prazdno(v.hodnoty)) return 'empty';
+    if (v.zastarale) return 'stale';
+    return 'data';
+  }
+
+  /** Pristupny popis nosice. Titulek je povinny, souhrn volitelny, jednotka
+      a mena a obdobi a cerstvost se pisou viditelne do atributu a do popisu,
+      aby jednotka nestala jen v bublime. Svg dostane role img a tabindex,
+      protoze kresba je jeden cil Tabu a sipky uvnitr obsluhuje kresba.js.
+      Pasy .bars si roli drzi z pristupny() v kresba.js, tady se jim jen
+      doplni popis. Vraci slozeny popis. */
+  function popis(nosic, o) {
+    if (!nosic || !nosic.setAttribute) return '';
+    var v = o || {};
+    var casti = [];
+    if (v.titulek) casti.push(String(v.titulek));
+    if (v.souhrn) casti.push(String(v.souhrn));
+    var viditelne = [];
+    if (v.jednotka) viditelne.push('Units ' + String(v.jednotka));
+    if (v.mena) viditelne.push(String(v.mena));
+    if (v.obdobi) viditelne.push('Period ' + String(v.obdobi));
+    if (v.cerstvost) viditelne.push(String(v.cerstvost));
+    if (viditelne.length) casti.push(viditelne.join(', '));
+    var text = casti.join('. ');
+    if (v.jednotka && nosic.getAttribute('data-jednotka') !== String(v.jednotka)) {
+      nosic.setAttribute('data-jednotka', String(v.jednotka));
+    }
+    if (v.obdobi && nosic.getAttribute('data-obdobi') !== String(v.obdobi)) {
+      nosic.setAttribute('data-obdobi', String(v.obdobi));
+    }
+    if (v.cerstvost && nosic.getAttribute('data-cerstvost') !== String(v.cerstvost)) {
+      nosic.setAttribute('data-cerstvost', String(v.cerstvost));
+    }
+    if (text && nosic.getAttribute('aria-label') !== text) {
+      nosic.setAttribute('aria-label', text);
+    }
+    var jeSvg = nosic.tagName && String(nosic.tagName).toLowerCase() === 'svg';
+    if (jeSvg) {
+      if (nosic.getAttribute('role') !== 'img') nosic.setAttribute('role', 'img');
+      if (!nosic.hasAttribute('tabindex')) nosic.setAttribute('tabindex', '0');
+    }
+    return text;
+  }
+
+  /** Datova tabulka vedle grafu. Tooltip umi mys a klavesnici a dotyk, ale
+      nikdy neni jedina cesta k hodnote: tabulka nese tytze hodnoty jako
+      kresba, pro odectac i pro tisk. Radky jsou pole objektu { popis, hodnota }
+      nebo dvojic [popis, hodnota] nebo retezcu. Pise se jen z predanych radku,
+      nic se nevymysli. Lezi ZA hostitelem, nikdy v pasu .bars, aby shoda.js
+      nepocitala radek tabulky jako sloupec grafu. Pri stejnem podpisu se
+      neprekresluje. */
+  function tabulka(host, radky, o) {
+    if (!host || !host.parentNode) return null;
+    var v = o || {};
+    var pole = Array.isArray(radky) ? radky : [];
+    var rodic = host.parentNode;
+    var stary = null;
+    var sour = host.nextSibling;
+    while (sour) {
+      if (sour.nodeType === 1 && sour.classList &&
+          sour.classList.contains('graf-tabulka')) { stary = sour; break; }
+      sour = sour.nextSibling;
+    }
+    if (!pole.length) {
+      if (stary && stary.parentNode) stary.parentNode.removeChild(stary);
+      return null;
+    }
+    var podpis = pole.map(function (r) {
+      if (r && typeof r === 'object' && !Array.isArray(r)) {
+        return String(r.popis || '') + '=' + String(r.hodnota === undefined ? '' : r.hodnota);
+      }
+      if (Array.isArray(r)) return String(r[0]) + '=' + String(r[1]);
+      return String(r);
+    }).join('|');
+    if (stary && stary.getAttribute('data-sig') === podpis) return stary;
+    var det = document.createElement('details');
+    det.className = 'graf-tabulka';
+    det.setAttribute('data-sig', podpis);
+    var sou = document.createElement('summary');
+    sou.textContent = v.nadpis || 'Data';
+    det.appendChild(sou);
+    var tab = document.createElement('table');
+    if (v.nadpis) {
+      var cap = document.createElement('caption');
+      cap.textContent = String(v.nadpis);
+      tab.appendChild(cap);
+    }
+    var telo = document.createElement('tbody');
+    pole.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      var td = document.createElement('td');
+      if (r && typeof r === 'object' && !Array.isArray(r)) {
+        th.textContent = String(r.popis || '');
+        td.textContent = String(r.hodnota === undefined || r.hodnota === null ? '' : r.hodnota);
+      } else if (Array.isArray(r)) {
+        th.textContent = String(r[0]);
+        td.textContent = String(r[1] === undefined || r[1] === null ? '' : r[1]);
+      } else {
+        th.textContent = String(r);
+        td.textContent = '';
+      }
+      tr.appendChild(th);
+      tr.appendChild(td);
+      telo.appendChild(tr);
+    });
+    tab.appendChild(telo);
+    det.appendChild(tab);
+    if (stary && stary.parentNode) rodic.replaceChild(det, stary);
+    else rodic.insertBefore(det, host.nextSibling);
+    return det;
+  }
+
+  /** Stav grafu. loading a empty a error a stale. Kresli se tridami lg- ze
+      design-system.css (.lg-loading, .lg-empty, .lg-error), ktere nesou jen
+      lg- tokeny, a vlastnim graf-stav bez stinu. Uzel lezi ZA hostitelem, ne
+      v nem, aby .bars drzel jen sloupce. Pri data se stavove uzly pro loading
+      a empty a error odeberou, stale zustava jako stitek u dat. */
+  function stav(host, stavJmeno, text, o) {
+    if (!host || !host.parentNode) return null;
+    var v = o || {};
+    var rodic = host.parentNode;
+    function najdi(trida) {
+      var n = host.nextSibling;
+      while (n) {
+        if (n.nodeType === 1 && n.classList && n.classList.contains('graf-stav') &&
+            (!trida || n.classList.contains(trida))) return n;
+        n = n.nextSibling;
+      }
+      return null;
+    }
+    function uklid(krome) {
+      var n = host.nextSibling;
+      var dalsi = null;
+      while (n) {
+        dalsi = n.nextSibling;
+        if (n.nodeType === 1 && n.classList && n.classList.contains('graf-stav')) {
+          if (!krome || !n.classList.contains(krome)) n.parentNode.removeChild(n);
+        }
+        n = dalsi;
+      }
+    }
+    if (!stavJmeno || stavJmeno === 'data') {
+      uklid('graf-zastarale');
+      host.removeAttribute('aria-busy');
+      return null;
+    }
+    if (stavJmeno === 'stale') {
+      var s = najdi('graf-zastarale');
+      var veta = text || 'Older data, still shown.';
+      if (!s) {
+        s = document.createElement('p');
+        s.className = 'graf-stav graf-zastarale';
+        s.setAttribute('role', 'note');
+        rodic.insertBefore(s, host.nextSibling);
+      }
+      if (s.textContent !== veta) s.textContent = veta;
+      host.removeAttribute('aria-busy');
+      return s;
+    }
+    var trida = stavJmeno === 'loading' ? 'lg-loading' :
+      (stavJmeno === 'error' ? 'lg-error' : 'lg-empty');
+    var role = stavJmeno === 'loading' ? 'status' :
+      (stavJmeno === 'error' ? 'alert' : 'status');
+    var uzel = najdi('graf-' + stavJmeno);
+    if (!uzel) {
+      uklid();
+      uzel = document.createElement(stavJmeno === 'empty' ? 'p' : 'div');
+      uzel.className = 'graf-stav graf-' + stavJmeno + ' ' + trida;
+      uzel.setAttribute('role', role);
+      rodic.insertBefore(uzel, host.nextSibling);
+    }
+    var veta2 = text || (stavJmeno === 'loading' ? 'Loading chart.' :
+      (stavJmeno === 'error' ? 'Chart did not load.' : 'Nothing to show yet.'));
+    var prvekTextu = uzel.querySelector ? uzel.querySelector('.graf-stav-text') : null;
+    if (!prvekTextu && (uzel.childElementCount === 0)) {
+      if (uzel.textContent !== veta2) uzel.textContent = veta2;
+    } else if (!prvekTextu) {
+      var t = document.createElement('span');
+      t.className = 'graf-stav-text';
+      t.textContent = veta2;
+      uzel.insertBefore(t, uzel.firstChild);
+    } else if (prvekTextu.textContent !== veta2) {
+      prvekTextu.textContent = veta2;
+    }
+    if (stavJmeno === 'error' && typeof v.opakuj === 'function' && !uzel.querySelector('.lg-btn')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lg-btn';
+      b.textContent = 'Retry';
+      b.addEventListener('click', function () { v.opakuj(); });
+      uzel.appendChild(b);
+    }
+    if (stavJmeno === 'loading') host.setAttribute('aria-busy', 'true');
+    else host.removeAttribute('aria-busy');
+    return uzel;
+  }
+
+  /** Mobilni plan. Kolik popisku se vejde, se pocita ze sirky kresby a sirky
+      popisku, ne z poctu. Vraci { krok, roluj }. Krok jde pres krokPopisku,
+      takze znacky zustavaji citelne a nikdy mikroskopicke: mensi pismo nez
+      12 bodu hlida dnoPisma v kresba.js. Kdyz se rada do sirky nevejde,
+      roluj je true a modul prida vnitrni posuv, mrizka drzi 11 bodu a .bars
+      si sirku nepocita z plochy. Mene bodu je rozhodnuti modulu, ne vrstvy. */
+  function mobilniPlan(pocet, sirkaPopisku, sirkaKresby) {
+    var sirka = sirkaKresby > 0 ? sirkaKresby : 240;
+    var krok = krokPopisku(pocet, sirkaPopisku);
+    var vejde = Math.max(1, Math.floor(sirka / (sirkaPopisku || 45)));
+    return { krok: krok, roluj: pocet > vejde, vejde: vejde };
+  }
+
+  /** Stitek s viditelnou jednotkou. Hodnota jde pres D.cislo, kdyz je, jinak
+      holym retezcem. null a prazdno vraci prazdny retezec, nikdy nulu. */
+  function stitek(hodnota, jednotka) {
+    if (!jeCislo(hodnota)) return '';
+    var d = null;
+    try { d = window.Etalon.data || null; } catch (chyba2) { d = null; }
+    var cis = (d && typeof d.cislo === 'function') ? d.cislo(hodnota) : String(hodnota);
+    return jednotka ? cis + ' ' + String(jednotka) : cis;
+  }
+
+  /** Jedno API vrstvy. Pripravi hostitele: rozhodne stav, postavi stavovy
+      uzel, zapise pristupny popis a kdyz prisla tabulka, postavi ji. Vraci
+      stavove slovo loading, empty, error, stale nebo data. Modul pak kresli
+      jen pri data a stale, pri ostatnich necha hostitele stat. Cte hotova
+      cisla z datove vrstvy, nic nepocita. */
+  function priprav(host, o) {
+    var v = o || {};
+    var stavJmeno = rozhodniStav(v);
+    stav(host, stavJmeno,
+      v.stavText || (stavJmeno === 'empty' ? (v.prazdno || 'Nothing to show yet.') : undefined),
+      { opakuj: v.opakuj });
+    if (stavJmeno === 'loading' || stavJmeno === 'error') {
+      tabulka(host, []);
+      return stavJmeno;
+    }
+    if (stavJmeno === 'empty') {
+      if (v.titulek || v.souhrn || v.jednotka || v.obdobi || v.cerstvost) {
+        popis(host, v);
+      }
+      tabulka(host, []);
+      return stavJmeno;
+    }
+    popis(host, v);
+    if (Array.isArray(v.tabulka) && v.tabulka.length) {
+      tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+    }
+    return stavJmeno;
+  }
+
   window.Etalon.graf = {
     stupnice: stupnice,
     pomer: pomer,
@@ -571,6 +881,17 @@ window.Etalon = window.Etalon || {};
     stupenHustoty: stupenHustoty,
     MIN_DIL: MIN_DIL,
     STOPA: STOPA,
-    MRIZKA: MRIZKA
+    MRIZKA: MRIZKA,
+    // Sjednocena vrstva, jedno API pro vsechny grafy.
+    bezPohybu: bezPohybu,
+    jeCislo: jeCislo,
+    normalizuj: normalizuj,
+    rozhodniStav: rozhodniStav,
+    popis: popis,
+    tabulka: tabulka,
+    stav: stav,
+    mobilniPlan: mobilniPlan,
+    stitek: stitek,
+    priprav: priprav
   };
 })();

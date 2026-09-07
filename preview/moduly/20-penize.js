@@ -418,6 +418,10 @@ window.Etalon = window.Etalon || {};
       format: function (x) { return kc(x); },
       popis: 'Money known about, ' + kc(soucet) +
         ', split into paid, to invoice, overdue and waiting',
+      jednotka: 'Kc',
+      obdobi: obdobi === 'rok' ? 'calendar year' : 'month',
+      tabulka: dily.map(function (d) { return { popis: d.jmeno, hodnota: kc(d.hodnota) }; }),
+      nadpisTabulky: 'Money split',
       prazdno: 'Nothing to split yet'
     });
     zamkniKresbu(host);
@@ -461,6 +465,8 @@ window.Etalon = window.Etalon || {};
     k2.slunce(host, { strom: { name: 'Paid', children: deti } }, {
       sirka: 120, vyska: 120,
       popis: 'Paid this month by client and job, tap a slice to drill in',
+      jednotka: 'Kc',
+      obdobi: 'month',
       format: function (x) { return kc(x); }
     });
     zamkniKresbu(host);
@@ -1027,7 +1033,8 @@ window.Etalon = window.Etalon || {};
           cislo: o.prekrocen ? 'over' : D.cislo(o.zbyva),
           popisek: o.prekrocen ? 'over the threshold' : 'Kč left'
         }
-      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent) });
+      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent),
+        jednotka: 'Kc', obdobi: 'calendar year' });
       zamkniKresbu(host);
     }
 
@@ -1822,6 +1829,12 @@ window.Etalon = window.Etalon || {};
         format: function (x) { return kc(x); },
         popis: 'Cumulative balance since January, income minus burn of ' +
           kc(od.celkem) + ' a month',
+        jednotka: 'Kc',
+        obdobi: 'since January',
+        tabulka: mesice.map(function (m, i) {
+          return { popis: D.MESICE_3[m.mesic.getMonth()], hodnota: kc(bilance[i]) };
+        }),
+        nadpisTabulky: 'Balance by month',
         prazdno: 'Nothing to add up yet'
       });
       zamkniKresbu(host);
@@ -1845,6 +1858,8 @@ window.Etalon = window.Etalon || {};
         format: function (x) { return kc(x); },
         popis: 'Twelve months back, income in bars, rolling three month ' +
           'average as a line, burn of ' + kc(od.celkem) + ' a month as an area',
+        jednotka: 'Kc',
+        obdobi: 'twelve months',
         prazdno: 'Nothing to show yet'
       });
       zamkniKresbu(host);

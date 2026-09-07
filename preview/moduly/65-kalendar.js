@@ -1074,7 +1074,22 @@ O.kalendar = {
     var agendaBlok = p(el, 'agendaBlok');
     if (agendaBlok) agendaBlok.hidden = !jeAgenda;
 
-    if (jeMrizka) slozeni(mrizkaHost, mrizka(u));
+    if (jeMrizka) {
+      slozeni(mrizkaHost, mrizka(u));
+      /* Jednotna vrstva: obdobi a jednotky viditelne, den pod mrizkou je
+         druha cesta k hodnote vedle bunek. Mrizka drzi pevne body, zadny
+         prepocet. */
+      try {
+        var gg = window.Etalon.graf;
+        if (gg && typeof gg.popis === 'function' && mrizkaHost) {
+          gg.popis(mrizkaHost, {
+            titulek: 'Calendar, ' + D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear(),
+            jednotka: 'events',
+            obdobi: D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear()
+          });
+        }
+      } catch (chyba) {}
+    }
     if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
     if (jeMrizka) kresliDen(el, u);
     if (jeAgenda) {
