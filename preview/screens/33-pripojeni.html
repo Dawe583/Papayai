@@ -187,25 +187,25 @@
 </style>
 <style>
   /* LG PROVOZNI POHLED. Clenove a stav dat. Prosty obal bez plochy,
-     plocha az v .lg-card uvnitr slotu, prazdno primo ve slotu. Radky bez
+     plocha az v .neu-card uvnitr slotu, prazdno primo ve slotu. Radky bez
      radiusu, stitky pilulky. Token se tu nikdy nevypisuje, ani zkraceny,
      pole zustava password a po ulozeni se maze. Sirka se nepise, text
      se lame. */
-  .s-pripojeni .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
-  .s-pripojeni .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
-  .s-pripojeni .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
-  .s-pripojeni .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
-  .s-pripojeni .lg-blok .lg-card { margin-top: var(--lg-space-md); }
-  .s-pripojeni .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
-  .s-pripojeni .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
-  .s-pripojeni .lg-radek:first-child { border-top: 0; padding-top: 0; }
-  .s-pripojeni .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-pripojeni .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
-  .s-pripojeni .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-pripojeni .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
-  .s-pripojeni .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  .s-pripojeni .neu-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-pripojeni .neu-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--neu-ink); overflow-wrap: anywhere; }
+  .s-pripojeni .neu-blok > p.neu-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--neu-ink); overflow-wrap: anywhere; }
+  .s-pripojeni .neu-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-pripojeni .neu-blok .neu-card { margin-top: var(--lg-space-md); }
+  .s-pripojeni .neu-blok [data-p] > .neu-card:first-child { margin-top: 0; }
+  .s-pripojeni .neu-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--neu-ink-3); }
+  .s-pripojeni .neu-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-pripojeni .neu-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--neu-ink); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .neu-radek .neu-vedle { flex: none; color: var(--neu-ink); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-pripojeni .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--neu-ink); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .neu-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-pripojeni .neu-blok [data-p] > .neu-chipy:first-child { margin-top: 0; }
   @container deska (min-width: 858px) {
-    body.app .view .screen.s-pripojeni > .stage > .lg-blok { grid-column: 1 / -1; }
+    body.app .view .screen.s-pripojeni > .stage > .neu-blok { grid-column: 1 / -1; }
   }
 </style>
 
@@ -522,16 +522,16 @@
       <!-- LG PROVOZNI POHLED. Clenove se stavem a stav dat. Obsah pisi
            sloty zive z trezoru a ze snimku. Token se nikdy nevypisuje
            a nikdy nejde do zalohy, account ano, token ne. -->
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Members</h2>
-        <p class="lg-pod">Who is connected from this device. Sign in is per person, the token stays on this device.</p>
-        <div data-p="lgClenove"><div class="lg-empty">No members yet</div></div>
+        <p class="neu-pod">Who is connected from this device. Sign in is per person, the token stays on this device.</p>
+        <div data-p="lgClenove"><div class="neu-card-well">No members yet</div></div>
       </div>
 
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Data state</h2>
-        <p class="lg-pod">How fresh the snapshot is. Stale rows say so instead of looking fresh.</p>
-        <div data-p="lgStav"><div class="lg-empty">No connection state</div></div>
+        <p class="neu-pod">How fresh the snapshot is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStav"><div class="neu-card-well">No connection state</div></div>
       </div>
 
     </div>

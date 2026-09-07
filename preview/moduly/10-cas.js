@@ -161,8 +161,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       takže je to týž aparát jako v nabídce a liště. */
   function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno lg-empty">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+    return '<div class="prazdno neu-card-well">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
@@ -291,7 +291,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // přibývá jen text-wrap: pretty v Surface (vkus T2).
       '<div><div class="txt k">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
       '<div class="sub">' + esc(pod) + '</div>' +
-      '<div class="lg-row">' + lgChipsZakazky(z) + '</div></div>' +
+      '<div class="neu-rady">' + neuChipsZakazky(z) + '</div></div>' +
       // Cena se píše jen u toho, co na stole opravdu leží. Péče je
       // doplacená a poptávka ještě není zakázka, tam by číslo lhalo.
       (z.cena && z.faze < 6 ? '<span class="side txt tab">' + cislo(z.cena) + '</span>' : '') +
@@ -337,15 +337,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (n) out.push(n + (n === 1 ? ' open promise' : ' open promises'));
     return out;
   }
-  function lgChip(t) { return '<span class="lg-chip">' + esc(t) + '</span>'; }
-  function lgChipsZakazky(z) {
+  function neuChip(t) { return '<span class="neu-chip">' + esc(t) + '</span>'; }
+  function neuChipsZakazky(z) {
     var st = stavPrace(z);
     var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
     var klient = D.jmenoKlienta(z.klient) || 'No client';
     var termin = z.termin ? D.zbyva(z.termin) : 'No deadline';
-    var kod = lgChip(st.label) + lgChip(vlastnik) +
-      lgChip(prioritaPrace(z)) + lgChip(termin) + lgChip(klient);
-    blokeryPrace(z).forEach(function (b) { kod += lgChip(b); });
+    var kod = neuChip(st.label) + neuChip(vlastnik) +
+      neuChip(prioritaPrace(z)) + neuChip(termin) + neuChip(klient);
+    blokeryPrace(z).forEach(function (b) { kod += neuChip(b); });
     return kod;
   }
   function kodWorkStavu() {
@@ -359,7 +359,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       else pocty.Archived++;
     });
     return Object.keys(pocty).map(function (k) {
-      return lgChip(k + ' ' + pocty[k]);
+      return neuChip(k + ' ' + pocty[k]);
     }).join('');
   }
   function kresliWorkStavy(el) {
@@ -370,14 +370,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
     var klient = D.jmenoKlienta(z.klient) || 'No client';
     var termin = z.termin ? (z.termin + ', ' + D.zbyva(z.termin)) : 'No deadline';
-    return lgChip('Owner ' + vlastnik) + lgChip(st.label) +
-      lgChip('Priority ' + prioritaPrace(z)) + lgChip(termin) +
-      lgChip('Client ' + klient);
+    return neuChip('Owner ' + vlastnik) + neuChip(st.label) +
+      neuChip('Priority ' + prioritaPrace(z)) + neuChip(termin) +
+      neuChip('Client ' + klient);
   }
   function kodWorkBlokeru(z) {
     var b = blokeryPrace(z);
-    if (!b.length) return lgChip('No blockers');
-    return b.map(lgChip).join('');
+    if (!b.length) return neuChip('No blockers');
+    return b.map(neuChip).join('');
   }
 
   /* MÍSTNÍ NABÍDKA NA ŘÁDKU ZAKÁZKY (q-kontext, knihovna.css:4038;
@@ -2045,8 +2045,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (dnu <= 7) priorita = 'Soon';
       }
     }
-    return lgChip('Owner ' + vlastnik) + lgChip('Planned') +
-      lgChip('Priority ' + priorita);
+    return neuChip('Owner ' + vlastnik) + neuChip('Planned') +
+      neuChip('Priority ' + priorita);
   }
 
   // ============================================================

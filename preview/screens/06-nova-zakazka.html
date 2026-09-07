@@ -244,8 +244,8 @@
   /* LG WORKSPACE. Nova zakazka je rezim vytvoreni tehoz prostoru:
      vlastnik, stav Planned, priorita z terminu, klient a termin.
      Rada se lame, na 402 nic nepretece. */
-  .s-nova .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-nova .lg-card { margin-top: var(--lg-space-xl); }
+  .s-nova .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-nova .neu-card { margin-top: var(--lg-space-xl); }
 </style>
 <style>
   /* NABÍDKA VOLIČE LIDÍ v patě psacího pole. Vrstva 1200 je táž, jakou
@@ -307,16 +307,16 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="lg-card" data-p="novaWorkKarta">
+      <div class="neu-card" data-p="novaWorkKarta">
         <span class="lbl">Work workspace, creation mode</span>
-        <div class="lg-row" data-p="novaWork" role="status">
-          <span class="lg-chip">Owner</span>
-          <span class="lg-chip">Planned</span>
-          <span class="lg-chip">Priority from deadline</span>
+        <div class="neu-rady" data-p="novaWork" role="status">
+          <span class="neu-chip">Owner</span>
+          <span class="neu-chip">Planned</span>
+          <span class="neu-chip">Priority from deadline</span>
         </div>
-        <div class="lg-row">
-          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
-          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        <div class="neu-rady">
+          <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
         </div>
       </div>
 
@@ -502,7 +502,7 @@
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="zaloz">Create</button>
+        <button class="q-btn plny akcent neu-btn neu-btn-primary" type="button" data-akce="zaloz">Create</button>
       </div>
 
       <!-- BOK 1: můj vlastní ceník ze Settings. Nula znamená nevyplněno,

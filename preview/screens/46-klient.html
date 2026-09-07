@@ -42,18 +42,18 @@
   .s-klientplus .hvezdy { letter-spacing: 2px; }
   /* LG CRM PROSTOR. Proc: profil, zakazky, denik, fronta a audit patri
      k sobe jako jeden prostor klienta. Rada se lame, dlouha adresa
-     puvodu se zalomi, na 402 nic nepretece. Stin berou .lg- tridy samy,
+     puvodu se zalomi, na 402 nic nepretece. Stin berou .neu- tridy samy,
      tady zadny box-shadow neni. */
-  .s-klientplus .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-klientplus .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
-  .s-klientplus .lg-card .lg-row { margin-top: var(--lg-space-sm); }
-  .s-klientplus .lg-card .list { margin-top: var(--lg-space-sm); }
-  .s-klientplus .lg-card .list .k { min-width: 0; overflow-wrap: anywhere; }
-  .s-klientplus .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
-  .s-klientplus .lg-card a { overflow-wrap: anywhere; }
-  .s-klientplus .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-klientplus .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klientplus .neu-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .neu-card .neu-rady { margin-top: var(--lg-space-sm); }
+  .s-klientplus .neu-card .list { margin-top: var(--lg-space-sm); }
+  .s-klientplus .neu-card .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .neu-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .neu-card a { overflow-wrap: anywhere; }
+  .s-klientplus .neu-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   /* Skryty prevodovy box nesmi ukazat flex. Znacka hidden nema proti
-     .lg-row vlastni vahu, bez tohohle radku by Convert svitil i u karet,
+     .neu-rady vlastni vahu, bez tohohle radku by Convert svitil i u karet,
      ktere uz klientem jsou. Totez resi 18-klient.html hned v hlave. */
   .s-klientplus [hidden] { display: none !important; }
 </style>
@@ -81,15 +81,15 @@
                v moduly/40-obchod.js (profilCrmKod); prevodovy box je
                videt jen u leadu a pta se na duvod, nic se neprevadi
                potichu. -->
-          <div class="lg-card" data-p="kpProfilKarta">
+          <div class="neu-card" data-p="kpProfilKarta">
             <span class="lbl">Profile</span>
             <div class="list tight" data-p="kpProfil"></div>
-            <div class="lg-row">
-              <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+            <div class="neu-rady">
+              <button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button>
             </div>
-            <div class="lg-row" data-p="kpPrevod" hidden>
-              <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
-              <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+            <div class="neu-rady" data-p="kpPrevod" hidden>
+              <button class="neu-btn neu-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+              <button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button>
             </div>
             <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
           </div>
@@ -97,15 +97,15 @@
           <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
           <span class="lbl mt3">Contact persons</span>
           <div class="list tight mt1" data-p="kpOsoby">
-            <div class="lg-empty"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
+            <div class="neu-card-well"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
           </div>
 
           <!-- VAZANE ZAKAZKY. Cte je O.kontakty z techze dat jako stary
                detail; prazdno je hlavni stav prvniho dne. -->
-          <div class="lg-card" data-p="kpZakazkyKarta">
+          <div class="neu-card" data-p="kpZakazkyKarta">
             <span class="lbl">Jobs</span>
             <div data-p="kpZakazky">
-              <div class="lg-empty"><b>No jobs yet</b>Start one in Jobs and link it to this client.</div>
+              <div class="neu-card-well"><b>No jobs yet</b>Start one in Jobs and link it to this client.</div>
             </div>
           </div>
 
@@ -113,34 +113,34 @@
                (42-denik.js); bez nej zustane prazdno, ne chyba. -->
           <span class="lbl mt3">Diary</span>
           <div class="mt1" data-p="kpDenik">
-            <div class="lg-empty"><b>No notes yet</b>Log the first call and it stays here.</div>
+            <div class="neu-card-well"><b>No notes yet</b>Log the first call and it stays here.</div>
           </div>
 
           <!-- FRONTA. Co u klienta hori: sliby, nabidky bez odpovedi
                a dalsi kroky z D.dnesObvolat(). -->
-          <div class="lg-card" data-p="kpFrontaKarta">
+          <div class="neu-card" data-p="kpFrontaKarta">
             <span class="lbl">Follow-ups</span>
             <div data-p="kpFronta">
-              <div class="lg-empty"><b>Nothing to chase</b>No promise, proposal or next step waits for this client.</div>
+              <div class="neu-card-well"><b>Nothing to chase</b>No promise, proposal or next step waits for this client.</div>
             </div>
           </div>
 
           <!-- AUDIT. Prevod leadu je explicitni akt s duvodem, kazdy
                radek je jeden zapis z D.prevedLeada(). -->
-          <div class="lg-card" data-p="kpAuditKarta">
+          <div class="neu-card" data-p="kpAuditKarta">
             <span class="lbl">Audit trail</span>
             <div data-p="kpAudit">
-              <div class="lg-empty"><b>No conversions yet</b>Every lead to client move is written here with its reason.</div>
+              <div class="neu-card-well"><b>No conversions yet</b>Every lead to client move is written here with its reason.</div>
             </div>
           </div>
 
           <!-- CRM PROSTOR. Cesty zpet do kartoteky, pipeline a nabidek. -->
-          <div class="lg-card" data-p="kpProstor">
+          <div class="neu-card" data-p="kpProstor">
             <span class="lbl">CRM space</span>
-            <div class="lg-row">
-              <button class="lg-btn" type="button" data-go="klienti">Clients</button>
-              <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
-              <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+            <div class="neu-rady">
+              <button class="neu-btn" type="button" data-go="klienti">Clients</button>
+              <button class="neu-btn" type="button" data-go="pipeline">Pipeline</button>
+              <button class="neu-btn" type="button" data-go="nabidky">Proposals</button>
             </div>
           </div>
 
@@ -148,7 +148,7 @@
                radku se zbytek neda do archivu, ne na kartu. -->
           <span class="lbl mt3">History</span>
           <div class="list tight mt1" data-p="kpHistorie">
-            <div class="lg-empty"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>
+            <div class="neu-card-well"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>
           </div>
 
           <!-- PRAZDNO. Karta bez osob neni chyba, jen zacatek. -->
@@ -158,7 +158,7 @@
                preview/_desky.js na Client plus: 1,000 přes hranu
                a 14 934 bodů čtverečních textu přímo na zemi, tedy
                největší jednotlivý kus holého obsahu obrazovky. -->
-          <div class="list"><div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
+          <div class="list"><div class="prazdno neu-card-well"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
         </div>
 
         <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->
@@ -171,7 +171,7 @@
           </div>
           <!-- ROZDELAVANY STAV. Hodnoceni zapsane, ale nepotvrzene. -->
           <div class="hstack mt2">
-            <button class="q-btn obrys lg-btn" type="button" data-akce="kpGdpr">Toggle consent</button>
+            <button class="q-btn obrys neu-btn" type="button" data-akce="kpGdpr">Toggle consent</button>
           </div>
           <!-- SEO KLIENTA (vlna 18, C6 a S8). Jen slot: obsah kreslí
                modul 41-seo.js dráhy D6b z /seo.json podle klient.web.
@@ -179,7 +179,7 @@
                to je hlavní stav prvního dne, ne chyba. -->
           <span class="lbl mt3">SEO</span>
           <div class="list tight mt1" data-p="kpSeo">
-            <div class="prazdno lg-empty"><b>No SEO reading yet</b>Add the client web; the next SEO run fills this in.</div>
+            <div class="prazdno neu-card-well"><b>No SEO reading yet</b>Add the client web; the next SEO run fills this in.</div>
           </div>
         </div>
 
@@ -198,9 +198,9 @@
             <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek">0</span></div>
             <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob">0</span></div>
           </div>
-          <div class="lg-row">
-            <button class="lg-btn" type="button" data-go="klienti">Clients</button>
-            <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+          <div class="neu-rady">
+            <button class="neu-btn" type="button" data-go="klienti">Clients</button>
+            <button class="neu-btn" type="button" data-go="pipeline">Pipeline</button>
           </div>
         </div>
       </div>

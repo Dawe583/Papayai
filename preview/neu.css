@@ -1,0 +1,256 @@
+/* Neu, zakladni vrstva. Proc: D10 drzi neumorphism jako jediny jazyk,
+   takze zaklad, stiny a prvni prvky patri do vlastni vrstvy preview/neu.css
+   a nic jineho se kvuli nim nemeni. Zadna cizi knihovna, jen vanilla CSS.
+   Svetlo chodi vzdy shora zleva: svetly stin lezi nahore vlevo, tmavy
+   dole vpravo. Stin nikdy nenese vyznam sam, kazdy stav nese i atribut
+   nebo text. Nove tridy zatim nic nepouziva, takze se meni jen pozadi
+   .screen. Typografie zustava ze systemu, zavadi se jen vaha popisku. */
+
+/* Tokeny, den. Proc: zaklad #e2e6ec navazuje na dosavadni pole #e2e5ea,
+   takze zmena je jen o odebrani prechodu. Povrch je schvalne stejny jako
+   pozadi, hloubku delaji jen dva stiny. Tmavy stin drzi 13 procent, tedy
+   pasmo 10 az 15 z receptu. Text pise vzdy nejtmavsim inkoustem: na
+   podkladu drzi 13.33 ku 1, druhy stupen 7.66 ku 1, takze lata 4.5 ku 1
+   plati s rezervou. Focus drzi 4.59 ku 1. */
+:root, body.skin-den {
+  --neu-bg: #e2e6ec;
+  --neu-povrch: #e2e6ec;
+  --neu-stin-tmavy: rgba(0, 0, 0, 0.13);
+  --neu-stin-svetly: rgba(255, 255, 255, 0.9);
+  --neu-radius-s: 12px;
+  --neu-radius-m: 16px;
+  --neu-radius-l: 20px;
+  --neu-radius-plny: 999px;
+  --neu-ink: rgba(0, 0, 0, 0.87);
+  --neu-ink-2: rgba(0, 0, 0, 0.7);
+  --neu-ink-3: rgba(0, 0, 0, 0.62);
+  --neu-radius: var(--neu-radius-m);
+  --neu-focus: #1565c0;
+}
+
+/* Tokeny, noc. Proc: noc neni obraceny den, ale zvlast ladeny odstin.
+   Bily text na nem drzi 13.27 ku 1 a focus 9.45 ku 1. Tmavy stin je
+   silnejsi, protoze 13 procent by na tmavem podkladu nebylo videt,
+   a svetly drzi jen 8 procent, aby svetlo zustalo shora zleva. Radiusy
+   a role inkoustu zustavaji stejne jako ve dne. */
+body.skin-noc {
+  --neu-bg: #2b3038;
+  --neu-povrch: #2b3038;
+  --neu-stin-tmavy: rgba(0, 0, 0, 0.5);
+  --neu-stin-svetly: rgba(255, 255, 255, 0.08);
+  --neu-ink: #ffffff;
+  --neu-ink-2: rgba(255, 255, 255, 0.7);
+  --neu-ink-3: rgba(255, 255, 255, 0.62);
+  --neu-radius: var(--neu-radius-m);
+  --neu-focus: #bbdefb;
+}
+
+/* Plne pozadi obrazovky. Proc: neu vyzaduje plnou barvu, zadny prechod.
+   Svetelne pole z design-system.css tim pro .screen konci, body se necha.
+   Vyber je stejny jako v design-system.css, takze pozdejsi vrstva vyhraje
+   v appce, a v galerii drzi .ram nad surface.css. */
+body.app.skin-den .view .screen,
+body.skin-den .ram .screen {
+  background: var(--neu-bg) !important;
+  background-image: none !important;
+}
+body.app.skin-noc .view .screen,
+body.skin-noc .ram .screen {
+  background: var(--neu-bg) !important;
+  background-image: none !important;
+}
+
+/* Karta vystoupla a prolis. Proc: obe lezi na stejne barve jako pozadi
+   a hloubku delaji jen dva stiny, zadna tvrda hranice. Karta stoupa ven,
+   prolis pada dovnitr. Text bere nejtmavsi inkoust, takze kontrast drzi
+   v obou skinech. */
+.neu-card {
+  display: block;
+  padding: 16px;
+  color: var(--neu-ink);
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-m);
+  box-shadow: 6px 6px 14px var(--neu-stin-tmavy), -6px -6px 14px var(--neu-stin-svetly);
+}
+.neu-card-well {
+  display: block;
+  padding: 16px;
+  color: var(--neu-ink);
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-m);
+  box-shadow: inset 6px 6px 14px var(--neu-stin-tmavy), inset -6px -6px 14px var(--neu-stin-svetly);
+}
+
+/* Tlacitko. Proc: vystouple jako karta, stejna barva jako pozadi, zadna
+   hranice. Cil ma nejmensich 44px, popisek je tucny. Zamacknuti je inset
+   plus stav v aria-pressed, takze vyznam nenese stin sam. Focus z
+   klavesnice kresli vzdy 2px krouzek. Ikona bez textu musi nest
+   aria-label, protoze stin ucel nepopise. */
+.neu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: var(--lg-font-size-md, 15px);
+  line-height: var(--lg-line-base, 1.4);
+  font-weight: 700;
+  color: var(--neu-ink);
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-m);
+  box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly);
+  cursor: pointer;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+.neu-btn svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.neu-btn:active,
+.neu-btn[aria-pressed="true"] {
+  box-shadow: inset 5px 5px 12px var(--neu-stin-tmavy), inset -5px -5px 12px var(--neu-stin-svetly);
+}
+.neu-btn:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+.neu-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Primarni akce. Proc: je plna cerna, ne neu, aby sla poznat i bez stinu.
+   Bily text na cerne drzi 21 ku 1 v obou skinech. V noci nese hranu
+   popisek a focus, protoze cerna na tmavem podkladu ma jen 1.58 ku 1. */
+.neu-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: var(--lg-font-size-md, 15px);
+  line-height: var(--lg-line-base, 1.4);
+  font-weight: 700;
+  color: #ffffff;
+  background: #000000;
+  border: 0;
+  border-radius: var(--neu-radius-m);
+  box-shadow: none;
+  cursor: pointer;
+}
+.neu-btn-primary:active {
+  background: #1a1a1a;
+}
+.neu-btn-primary:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* Pole. Proc: vstup je prolis, ne ramecek, takze zadna hranice. Pri focus
+   zustava inset a prida se 2px krouzek. Zastupny text bere druhy inkoust,
+   ve dne drzi 7.66 ku 1. Cil ma nejmensich 44px. */
+.neu-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: var(--lg-font-size-md, 15px);
+  line-height: var(--lg-line-base, 1.4);
+  font-weight: 700;
+  color: var(--neu-ink);
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-s);
+  box-shadow: inset 4px 4px 10px var(--neu-stin-tmavy), inset -4px -4px 10px var(--neu-stin-svetly);
+}
+.neu-input::placeholder {
+  color: var(--neu-ink-2);
+  opacity: 1;
+}
+.neu-input:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* Stitek. Proc: mala vystoupla pilulka na stejne barve jako pozadi.
+   Klikaci verze drzi cil 44px, stav nese text nebo aria-pressed,
+   ne stin sam. */
+.neu-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: var(--lg-font-size-sm, 13px);
+  line-height: var(--lg-line-base, 1.4);
+  font-weight: 700;
+  color: var(--neu-ink);
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-plny);
+  box-shadow: 3px 3px 8px var(--neu-stin-tmavy), -3px -3px 8px var(--neu-stin-svetly);
+}
+button.neu-chip,
+a.neu-chip {
+  min-height: 44px;
+}
+.neu-chip:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* Prepinac. Proc: draha je prolis a jezdec vystoupily knoflik, oba na
+   stejne barve jako pozadi. Stav nese aria-checked a poloha jezdce,
+   stin sam nic nerika. Rozmer 68 na 44 je zaroven cil, takze se trefi
+   prstem. Prepinac potrebuje pristupny popisek. */
+.neu-toggle {
+  position: relative;
+  display: inline-block;
+  width: 68px;
+  height: 44px;
+  padding: 0;
+  background: var(--neu-povrch);
+  border: 0;
+  border-radius: var(--neu-radius-plny);
+  box-shadow: inset 4px 4px 10px var(--neu-stin-tmavy), inset -4px -4px 10px var(--neu-stin-svetly);
+  cursor: pointer;
+}
+.neu-toggle::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--neu-povrch);
+  box-shadow: 3px 3px 8px var(--neu-stin-tmavy), -3px -3px 8px var(--neu-stin-svetly);
+  transition: transform 150ms ease;
+}
+.neu-toggle[aria-checked="true"]::after {
+  transform: translateX(24px);
+}
+.neu-toggle:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* Snizeny pohyb. Proc: prechod stinu a jezdce se vypina, stav zustava
+   citelny z atributu a polohy. Plati jen pro neu tridy. */
+@media (prefers-reduced-motion: reduce) {
+  .neu-btn,
+  .neu-toggle::after {
+    transition: none;
+  }
+}

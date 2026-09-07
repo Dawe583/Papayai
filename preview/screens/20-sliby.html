@@ -427,8 +427,8 @@
 
   /* LG WORKSPACE. Sliby patri k praci: vlastnik, klient, termin a vazba
      na zakazku v jedne karte. Rada se lame, na 402 nic nepretece. */
-  .s-sliby .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-sliby .lg-card { margin-top: var(--lg-space-xl); }
+  .s-sliby .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-sliby .neu-card { margin-top: var(--lg-space-xl); }
 </style>
 <div class="phone">
   <div class="screen s-sliby">
@@ -539,16 +539,16 @@
 
       </div>
 
-      <div class="lg-card" data-p="workVazbyKarta">
+      <div class="neu-card" data-p="workVazbyKarta">
         <span class="lbl">Work links</span>
-        <div class="lg-row" data-p="workVazby" role="status">
-          <span class="lg-chip">Jobs</span>
-          <span class="lg-chip">Promises</span>
+        <div class="neu-rady" data-p="workVazby" role="status">
+          <span class="neu-chip">Jobs</span>
+          <span class="neu-chip">Promises</span>
         </div>
-        <div class="lg-row">
-          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
-          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
-          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        <div class="neu-rady">
+          <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="neu-btn" type="button" data-go="klienti">Clients</button>
         </div>
       </div>
 
@@ -662,7 +662,7 @@
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy"><span data-p="akce">Promise</span></button>
+        <button class="q-btn plny akcent neu-btn neu-btn-primary" data-akce="novy"><span data-p="akce">Promise</span></button>
       </div>
 
     </div>

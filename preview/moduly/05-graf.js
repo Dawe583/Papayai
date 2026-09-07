@@ -728,7 +728,7 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Stav grafu. loading a empty a error a stale. Kresli se tridami lg- ze
-      design-system.css (.lg-loading, .lg-empty, .lg-error), ktere nesou jen
+      design-system.css (.neu-card-well, .neu-card-well, .neu-card-well), ktere nesou jen
       lg- tokeny, a vlastnim graf-stav bez stinu. Uzel lezi ZA hostitelem, ne
       v nem, aby .bars drzel jen sloupce. Pri data se stavove uzly pro loading
       a empty a error odeberou, stale zustava jako stitek u dat. */
@@ -774,8 +774,8 @@ window.Etalon = window.Etalon || {};
       host.removeAttribute('aria-busy');
       return s;
     }
-    var trida = stavJmeno === 'loading' ? 'lg-loading' :
-      (stavJmeno === 'error' ? 'lg-error' : 'lg-empty');
+    var trida = stavJmeno === 'loading' ? 'neu-card-well' :
+      (stavJmeno === 'error' ? 'neu-card-well' : 'neu-card-well');
     var role = stavJmeno === 'loading' ? 'status' :
       (stavJmeno === 'error' ? 'alert' : 'status');
     var uzel = najdi('graf-' + stavJmeno);
@@ -799,10 +799,10 @@ window.Etalon = window.Etalon || {};
     } else if (prvekTextu.textContent !== veta2) {
       prvekTextu.textContent = veta2;
     }
-    if (stavJmeno === 'error' && typeof v.opakuj === 'function' && !uzel.querySelector('.lg-btn')) {
+    if (stavJmeno === 'error' && typeof v.opakuj === 'function' && !uzel.querySelector('.neu-btn')) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'lg-btn';
+      b.className = 'neu-btn';
       b.textContent = 'Retry';
       b.addEventListener('click', function () { v.opakuj(); });
       uzel.appendChild(b);

@@ -34,8 +34,10 @@ body.plochy {
   --well-b: #f4f4f4;
   --ink: #181818;
   --ink-2: #484848;
-  --ink-3: #686868;
-  --ink-3-surf: #686868;
+  /* 12px popisky na neu pozadi #e2e6ec: #686868 merilo 4.45:1, tedy tesne
+     pod latkou 4.5:1. #616161 meri 4.9:1, hierarchie proti ink-2 zustava. */
+  --ink-3: #616161;
+  --ink-3-surf: #616161;
   --rule-d: rgba(36, 36, 36, 0.13);
   --akcent: #242424;
   --akcent-tuz: #ffffff;

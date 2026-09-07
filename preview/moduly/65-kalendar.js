@@ -644,9 +644,9 @@ function radekAgendy(u) {
   var znacka = '<span class="plan-znacka"><i class="kal-tecka t-' +
     esc(u.druh) + '" aria-hidden="true"></i></span>';
   var bok = u.den
-    ? '<span class="plan-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
-      '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
-    : '<span class="plan-bok"><span class="lg-chip">no date</span></span>';
+    ? '<span class="plan-bok"><span class="neu-chip">' + esc(D.datumKratce(u.den)) +
+      '</span><span class="neu-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+    : '<span class="plan-bok"><span class="neu-chip">no date</span></span>';
   var telo = '<span class="plan-telo"><span class="plan-nazev">' + esc(u.nadpis) +
     '</span><span class="plan-pod">' + esc(pod) + '</span></span>';
   if (u.druh === 'schuzka') {
@@ -688,7 +688,7 @@ function kresliAgendu(el, vse) {
       l.map(radekAgendy).join('');
   });
   if (!kod) {
-    kod = '<div class="lg-empty"><b>Nothing here</b>' +
+    kod = '<div class="neu-card-well"><b>Nothing here</b>' +
       '<span>Widen the range or clear the filters to see more.</span></div>';
   }
   slozeni(host, kod);
@@ -813,7 +813,7 @@ function legenda() {
     frame. */
 function seznamMesice(u) {
   if (!u.length) {
-    return '<div class="lg-empty"><b>Nothing this month</b>' +
+    return '<div class="neu-card-well"><b>Nothing this month</b>' +
       '<span>Deadlines, meetings and promises show up here as they are made.</span></div>';
   }
   var kod = '';

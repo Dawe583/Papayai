@@ -273,11 +273,11 @@
       klient a blokery patri k sobe jako jeden pracovni prostor.
       Rada se lame, zadna sirka neni pevna, na 402 nic nepretece.
       Chipy jsou jen stitky, pocitadla dopisuje modul. */
-  .s-zakazky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-zakazky .lg-card { margin-top: var(--lg-space-xl); }
-  .s-zakazky .lg-card .lg-btn { margin-top: var(--lg-space-sm); }
-  .s-zakazky .item .lg-row { margin-top: var(--lg-space-sm); }
-  .s-zakazky .item .lg-row .lg-chip { min-height: 32px; }
+  .s-zakazky .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazky .neu-card { margin-top: var(--lg-space-xl); }
+  .s-zakazky .neu-card .neu-btn { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .neu-rady { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .neu-rady .neu-chip { min-height: 32px; }
 </style>
 <style>
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
@@ -317,18 +317,18 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="lg-card lg-safe" data-p="workKarta">
+      <div class="neu-card " data-p="workKarta">
         <span class="lbl">Work workspace</span>
-        <div class="lg-row" data-p="workStavy" role="status">
-          <span class="lg-chip">Planned</span>
-          <span class="lg-chip">Active</span>
-          <span class="lg-chip">Blocked</span>
-          <span class="lg-chip">Delivered</span>
-          <span class="lg-chip">Archived</span>
+        <div class="neu-rady" data-p="workStavy" role="status">
+          <span class="neu-chip">Planned</span>
+          <span class="neu-chip">Active</span>
+          <span class="neu-chip">Blocked</span>
+          <span class="neu-chip">Delivered</span>
+          <span class="neu-chip">Archived</span>
         </div>
-        <div class="lg-row">
-          <button class="lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
-          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        <div class="neu-rady">
+          <button class="neu-btn neu-btn-primary" type="button" data-go="nova">New job</button>
+          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
         </div>
       </div>
 
@@ -444,7 +444,7 @@
              nabídku o položku kratší, ne položku, která nic neudělá.
              Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
              první den; řádky sem patří jen ty, které David zapsal. -->
-          <div class="prazdno lg-empty"><b>No jobs yet</b>The first inquiry you log
+          <div class="prazdno neu-card-well"><b>No jobs yet</b>The first inquiry you log
             starts the list and the phases fill in from there.</div>
         </div>
       </div>
@@ -623,7 +623,7 @@
              obrazovku: je to jediná věc, kterou se z ponku dá založit
              práce. -->
         <div class="center mt3">
-          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
+          <button class="q-btn plny akcent neu-btn neu-btn-primary" type="button" data-go="nova">New job</button>
         </div>
 
         <div class="drawer mt3" data-p="zasuvka">

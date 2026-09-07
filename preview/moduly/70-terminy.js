@@ -765,9 +765,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
       esc(u.druh) + '" aria-hidden="true"></i></span>';
     var bok = u.den
-      ? '<span class="tm-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
-        '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
-      : '<span class="tm-bok"><span class="lg-chip">no date</span></span>';
+      ? '<span class="tm-bok"><span class="neu-chip">' + esc(D.datumKratce(u.den)) +
+        '</span><span class="neu-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+      : '<span class="tm-bok"><span class="neu-chip">no date</span></span>';
     var telo = '<span class="tm-telo"><span class="tm-nazev">' + esc(u.nadpis) +
       '</span><span class="tm-pod">' + esc(u.pod || '') + '</span></span>';
     if (u.druh === 'ukol') {
@@ -805,7 +805,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         l.map(radekDated).join('');
     });
     if (!kod) {
-      kod = '<div class="lg-empty"><b>Nothing here</b>' +
+      kod = '<div class="neu-card-well"><b>Nothing here</b>' +
         '<span>Widen the range to see more.</span></div>';
     }
     slozeni(host, kod);

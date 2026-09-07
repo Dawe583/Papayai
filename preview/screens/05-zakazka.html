@@ -256,8 +256,8 @@
 
   /* LG WORKSPACE. Jednotny prehled: vlastnik, stav, priorita, termin,
      klient a blokery v jedne karte. Rada se lame, na 402 nic nepretece. */
-  .s-zakazka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-zakazka .lg-card { margin-top: var(--lg-space-xl); }
+  .s-zakazka .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazka .neu-card { margin-top: var(--lg-space-xl); }
 </style>
 <div class="phone">
   <div class="screen s-zakazka" data-slot="zakazky">
@@ -277,7 +277,7 @@
       <!-- Smazaná zakázka je chyba adresy, ne prázdno. Hlášení přijíždí
            zdola samo, animaci má .q-alert v preview/pohyb.css. -->
       <div data-p="chybi" hidden>
-        <div class="q-alert pozor mt3 lg-error" role="alert">
+        <div class="q-alert pozor mt3 neu-card-well" role="alert">
           <span class="znak" aria-hidden="true">&times;</span>
           <span class="telo">
             <span class="q-alert-titulek">No such job</span>
@@ -325,22 +325,22 @@
                     data-akce="checklist" data-p="seznam">Checklist 3 of 5</button>
           </div>
 
-          <div class="lg-card" data-p="workSouhrnKarta">
+          <div class="neu-card" data-p="workSouhrnKarta">
             <span class="lbl">Work summary</span>
-            <div class="lg-row" data-p="workSouhrn" role="status">
-              <span class="lg-chip">Owner</span>
-              <span class="lg-chip">Status</span>
-              <span class="lg-chip">Priority</span>
-              <span class="lg-chip">Deadline</span>
-              <span class="lg-chip">Client</span>
+            <div class="neu-rady" data-p="workSouhrn" role="status">
+              <span class="neu-chip">Owner</span>
+              <span class="neu-chip">Status</span>
+              <span class="neu-chip">Priority</span>
+              <span class="neu-chip">Deadline</span>
+              <span class="neu-chip">Client</span>
             </div>
-            <div class="lg-row" data-p="workBlokery" role="status">
-              <span class="lg-chip">No blockers</span>
+            <div class="neu-rady" data-p="workBlokery" role="status">
+              <span class="neu-chip">No blockers</span>
             </div>
-            <div class="lg-row">
-              <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
-              <button class="lg-btn" type="button" data-go="sliby">Promises</button>
-              <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+            <div class="neu-rady">
+              <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
+              <button class="neu-btn" type="button" data-go="sliby">Promises</button>
+              <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
             </div>
           </div>
           <!-- POLE, KTERÉ ROSTE S TEXTEM (q-pole-auto, knihovna.css:4370,
@@ -394,7 +394,7 @@
                předměty": sklopná krytka nad spínačem → Dialog). Druhá
                akce na obrazovce je obrysová; barvu pozoru nese jen tam,
                kde patří. -->
-          <button class="q-btn obrys pozor lg-btn" type="button" data-akce="smaz">Delete</button>
+          <button class="q-btn obrys pozor neu-btn" type="button" data-akce="smaz">Delete</button>
           <!-- OPAKOVANÁ ZAKÁZKA. Druhá zakázka pro téhož klienta je skoro
                vždycky ta první znovu, a do dneška se celá opisovala rukou
                na Novou zakázku: čtyři pole a dva voliče. Ťuk otevře
@@ -410,12 +410,12 @@
                Button color=inherit), takže se nic nekreslí znovu.
                Výška 44 bodů drží min-height jako u obou sousedů, takže
                všechna tři tlačítka stojí na téže hraně. -->
-          <button class="q-btn tichy lg-btn" type="button" data-akce="opakuj">Repeat</button>
+          <button class="q-btn tichy neu-btn" type="button" data-akce="opakuj">Repeat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Výšku 44 bodů má obě tlačítka z min-height knihovny,
                takže v řádce stojí na téže hraně; čtyřiačtyřicet je
                zároveň spodní mez cíle dotyku z doktríny. -->
-          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="fakturovat">Invoice</button>
+          <button class="q-btn plny akcent neu-btn neu-btn-primary" type="button" data-akce="fakturovat">Invoice</button>
         </div>
 
       </div>

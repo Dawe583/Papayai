@@ -2194,11 +2194,19 @@ window.Etalon = window.Etalon || {};
   // Pořadí je pořadí v hlavní nabídce.
   //
   // Ikona je rytina, tedy jedna linka bez vlastní hloubky. Celá sada leží
-  // na jedné mřížce: živá plocha 3,5 až 20,5 z 24, tah 1.5, zakulacené
+  // na jedné mřížce: živá plocha 4 až 20 z 24, tah 1.5, zakulacené
   // konce i rohy. Dřív byla každá ikona nakreslená zvlášť a bylo to vidět,
   // jedna přetékala přes okraj, druhá se krčila uprostřed. Optický objem
   // je vyrovnaný, ne matematický: kruhové značky jsou o kousek větší než
   // hranaté, jinak by vedle nich vypadaly menší.
+  //
+  // D10 NEUMORPHISM 7. zari 2026: nova minimalisticka sada pro neumorphism.
+  // Vlastni kresba, zadne cizi knihovny. Tah 1.5, zakulacene konce, mrizka
+  // 24, svetlo shora zleva. Kazda znacka jen path a circle, zadny text
+  // a zadny rect, aby sada drzela jednu rodinu. Tvary jsou schvalne hole:
+  // dum bez dveri, schranka bez vnitrni cary, zalozka bez znacky, kalendar
+  // bez tecek, automatizace jen kriz misto hvezdy. Kdo prida modul, kresli
+  // stejnou linkou, neprinasi cizi tvar.
   // ============================================================
 
   // Zobrazovaná jména jsou anglická podle mapy v docs/11-pojmenovani.md.
@@ -2230,49 +2238,49 @@ window.Etalon = window.Etalon || {};
     // si někdy vlastní hlavní číslo pořídila, ať se nejdřív ověří, že
     // ho žádná jiná obrazovka nemá jako to svoje.
     { jm: 'Home', kam: 'prehled',
-      ico: '<path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v11h13v-11"/><path d="M9.5 20.5v-6h5v6"/>' },
+      ico: '<path d="M4 11L12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>' },
     { jm: 'Cash', kam: 'kasa',
-      ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
+      ico: '<path d="M4 7.5h16v11H4z"/><circle cx="12" cy="13" r="2.5"/>' },
     // Runway sedí v liště na místě, kde býval Čas. Důvod je v
     // 08-cim-nahradit-cas.md: výkyvy příjmů jsou hlavní bolest,
     // odpracované hodiny jsou podklad, ne otázka, na kterou se denně kouká.
     // Jméno je rovnou to číslo, na které se člověk na obrazovce dívá.
     { jm: 'Runway', kam: 'vyhled',
-      ico: '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>' },
+      ico: '<path d="M4 20h16"/><path d="M5 16L10 11l3.5 3.5L19 8"/>' },
     { jm: 'Jobs', kam: 'zakazky',
-      ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
+      ico: '<path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/>' },
     // Inbox, dřív Capture. Obrazovka je pořád hromádka nezařazených věcí,
     // jen se jmenuje podle toho, co na ní stojí, ne podle úkonu, kterým
     // se plní: zápis hlasem se otvírá podržením medailonu a rozcestník
     // vede na místa, ne na úkony. Značka je proto vanička, ne mikrofon.
     { jm: 'Inbox', kam: 'hromadka',
-      ico: '<path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/>' },
+      ico: '<path d="M4 13v7h16v-7"/><path d="M4 13l2.5-8h11L20 13"/>' },
     // Search Inbox pohltil sazbou (jedna rodina, jedno rozvržení), značku
     // ale má dál: nalezené věci jsou místo, a drážka hledání se podle
     // kroku 18 nikam nestěhuje.
     { jm: 'Search', kam: 'hledani',
-      ico: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>' },
+      ico: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.5 14.5L20 20"/>' },
     { jm: 'Clients', kam: 'klienti',
-      ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
+      ico: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>' },
     // Pending, dřív Promises. Jedna obrazovka o dvou polohách voliče:
     // co jsem slíbil já a co leží u klienta bez odpovědi, plus Dnešek,
     // který zůstal po zaniklém Panelu. Tři otázky téhož druhu, tedy
     // co visí ve vzduchu.
     { jm: 'Pending', kam: 'sliby',
-      ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
+      ico: '<path d="M6 4h12v16l-6-3.5L6 20z"/>' },
     // Radar pohltil Deadlines i Outreach: volič má dvě polohy, Zvenku
     // jsou nálezy Lovce a Termíny je termínovník povinností, který sem
     // kreslí 70-terminy.js na půjčené ploše. Návrh oslovení se otevírá
     // z nálezu (90-radar.js:587), takže vlastní značku nepotřebuje.
     // Dvě značky na tutéž obrazovku by lhaly o tom, kolik je v appce míst.
     { jm: 'Radar', kam: 'radar',
-      ico: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/>' },
+      ico: '<circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.2"/>' },
     // Kalendar (docs/25-vlna5-funkce.md). Ne nová data, ale jeden pohled
     // na data, která už appka má: fáze a termíny zakázek, lhůty faktur,
     // sliby a nálezy Radaru. Značka je list papíru se dvěma tečkami
     // dnů, geometrie Lucide (tah 2 body, mřížka 24).
     { jm: 'Calendar', kam: 'kalendar',
-      ico: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.1"/><circle cx="13" cy="14" r="1.1"/>' },
+      ico: '<path d="M4 5.5h16V20H4z"/><path d="M4 10h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/>' },
     // ŠEST MÍST BUSINESS VLNY. Do vlny 16 visela mimo tenhle seznam
     // a do appky se dalo dostat jedině řádkem holých tlačítek pod
     // mřížkou nabídky, tedy stejnou cestou jako Zásady soukromí. Nešla
@@ -2292,17 +2300,17 @@ window.Etalon = window.Etalon || {};
     // kanbanu, Client plus člověk s plusem, Operations podložka se
     // seznamem, Documents pořadač.
     { jm: 'Driver overview', kam: 'ridic',
-      ico: '<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M3.5 18h17"/><path d="M12 18l4.5-5.5"/><circle cx="12" cy="18" r="1.4"/>' },
+      ico: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-5"/>' },
     { jm: 'Cashflow', kam: 'cashflow',
-      ico: '<path d="M4 8.5h13"/><path d="M14 5.5l3 3-3 3"/><path d="M20 15.5H7"/><path d="M10 12.5l-3 3 3 3"/>' },
+      ico: '<path d="M4 9h11"/><path d="M12.5 6.5L15 9l-2.5 2.5"/><path d="M20 15H9"/><path d="M11.5 12.5L9 15l2.5 2.5"/>' },
     { jm: 'Pipeline', kam: 'pipeline',
-      ico: '<rect x="3.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="9.75" y="4.5" width="4.5" height="11" rx="1.5"/><rect x="16" y="4.5" width="4.5" height="7" rx="1.5"/>' },
+      ico: '<path d="M4 20h16"/><path d="M7 20v-9"/><path d="M12 20V6"/><path d="M17 20v-5"/>' },
     { jm: 'Client plus', kam: 'klient-plus',
-      ico: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 20.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18.5 4.5v6M15.5 7.5h6"/>' },
+      ico: '<circle cx="10" cy="8" r="3.5"/><path d="M4 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M18 5v6M15 8h6"/>' },
     { jm: 'Operations', kam: 'provoz',
-      ico: '<path d="M9 3.5h6v3H9z"/><path d="M15 5h3.5v15.5h-13V5H9"/><path d="M9 10.5h6M9 14h6M9 17.5h4"/>' },
+      ico: '<path d="M6 5h12v15H6z"/><path d="M9 3.5h6v3H9z"/><path d="M9 12h6"/>' },
     { jm: 'Documents', kam: 'dokumenty',
-      ico: '<path d="M3.5 6.5h6l2 2.5h9v11h-17z"/><path d="M7 14.5h9"/>' },
+      ico: '<path d="M4 7h5.5L12 9.5H20V20H4z"/>' },
     // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
     // položka 12), a proč to nejsou zaniklé funkce:
     //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
@@ -2324,33 +2332,33 @@ window.Etalon = window.Etalon || {};
     // vlastní otázka. David to řekl přímo: "do těch modulů přidej
     // GitHub". Report zůstává tam, kde byl, jen mu GitHub nepatří.
     { jm: 'GitHub', kam: 'github',
-      ico: '<circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/>' },
+      ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8"/><path d="M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Report', kam: 'report',
-      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
+      ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
     // LAutomation, docs/27-vlna8.md, oddíl 5. Dvě značky pro cizí
     // pipeline na LinkedIn: Leads je fronta firem k oslovení, Sends
     // nese to, co z ní dnes odešlo. Čte se RESTem jen pro čtení a
     // připojení stojí v Settings, takže do dat appky nic z toho nepatří.
     // Geometrie Lucide (tah 1.5 body, mřížka 24) jako u značek výš.
     { jm: 'Leads', kam: 'automation-leads',
-      ico: '<circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/>' },
+      ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5"/><path d="M17.5 17v4M15.5 19h4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
-      ico: '<path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/>' },
+      ico: '<path d="M20 4L10 14"/><path d="M20 4l-5.5 16-3.5-6-6-3.5z"/>' },
     // Tri znacky vlny dodelani mainu (docs/28-main-dodelani.md).
     // Accounts a Replies ctou tytez cizi tabulky jako Leads a Sends,
     // porad jen pro cteni. Automation je prehled nad vsemi ctyrmi
     // a nad pravidly, ktera bezi nad vlastnimi daty appky.
     // Geometrie Lucide (tah 1.5 body, mrizka 24) jako u znacek vys.
     { jm: 'Accounts', kam: 'automation-accounts',
-      ico: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/>' },
+      ico: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 5 8-5"/>' },
     { jm: 'Replies', kam: 'automation-replies',
-      ico: '<path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/>' },
+      ico: '<path d="M9 11L4.5 15.5 9 20"/><path d="M4.5 15.5H14a5.5 5.5 0 0 0 5.5-5.5V5.5"/>' },
     { jm: 'Automation', kam: 'automation',
-      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/>' },
+      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
     // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',
-      ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
+      ico: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>' }
   ];
 
   // ============================================================

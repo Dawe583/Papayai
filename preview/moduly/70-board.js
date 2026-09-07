@@ -620,8 +620,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Vsechno se cte z toho, co uz v pristupnych datech lezi, nic se
   // neuklada a nic se nehadá. Kdo je filtr na displeji, ne pristup,
   // pritomnost se nemeri, takze zadny text nesmi znit jako pritomnost.
-  // Sdilena cisla nesou stari souboru. Prazdno nese .lg-empty, stav
-  // nese .lg-chip, akce nese .lg-btn s cilem 44. Karta v karte tu neni:
+  // Sdilena cisla nesou stari souboru. Prazdno nese .neu-card-well, stav
+  // nese .neu-chip, akce nese .neu-btn s cilem 44. Karta v karte tu neni:
   // slot drzi bud karty, nebo jedno prazdno.
   // ============================================================
 
@@ -654,29 +654,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function lgSdilenyChip() {
     var t = tymZvenku();
-    if (!t) return '<div class="lg-chipy"><span class="lg-chip">Shared data missing</span></div>';
+    if (!t) return '<div class="lg-chipy"><span class="neu-chip">Shared data missing</span></div>';
     var st = lgStari(t.kdy);
     var slovo = st < 0 ? 'Shared data missing'
       : (st <= 1 ? 'Shared data fresh' : (st <= 4 ? 'Shared data ageing' : 'Shared data stale'));
     var kdy = '';
     try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
-    return '<div class="lg-chipy"><span class="lg-chip">' + esc(slovo + kdy) + '</span></div>';
+    return '<div class="lg-chipy"><span class="neu-chip">' + esc(slovo + kdy) + '</span></div>';
   }
 
   function lgClenoveHtml(r) {
     var clenove = (r && r.lide) || [];
-    if (!clenove.length) return '<div class="lg-empty">No members yet</div>';
+    if (!clenove.length) return '<div class="neu-card-well">No members yet</div>';
     var zivych = 0;
     try { zivych = D.zive().length; } catch (e) { zivych = 0; }
-    var kod = '<div class="lg-card"><div class="lg-chipy">' +
-      '<span class="lg-chip">' + esc(D.kusy(zivych, 'active job')) + '</span>' +
-      '<span class="lg-chip">' + esc(D.kusy(r.kolik, 'work item')) + '</span>' +
+    var kod = '<div class="neu-card"><div class="lg-chipy">' +
+      '<span class="neu-chip">' + esc(D.kusy(zivych, 'active job')) + '</span>' +
+      '<span class="neu-chip">' + esc(D.kusy(r.kolik, 'work item')) + '</span>' +
       '</div></div>';
     clenove.forEach(function (s) {
       var role = lgRole(s.id);
       var focus = radkyKarty(s)[0] || null;
       var stav = (focus && r.nazvyStavu && r.nazvyStavu[focus.stav]) || (focus && focus.stav) || '';
-      kod += '<div class="lg-card">' +
+      kod += '<div class="neu-card">' +
         '<div class="lg-radek"><span class="lg-jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
         '<span class="lg-vedle">' + esc(D.kusy(s.kolik, 'work item')) + '</span></div>' +
         '<span class="lg-sub">' + esc(role ? 'Role: ' + role : 'Role not set') + '</span>' +
@@ -685,7 +685,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     if (r.nepriradeno && r.nepriradeno.kolik > 0) {
       var f = radkyKarty(r.nepriradeno)[0] || null;
-      kod += '<div class="lg-card">' +
+      kod += '<div class="neu-card">' +
         '<div class="lg-radek"><span class="lg-jmeno">Unassigned</span>' +
         '<span class="lg-vedle">' + esc(D.kusy(r.nepriradeno.kolik, 'work item')) + '</span></div>' +
         '<span class="lg-sub">' + esc(f ? 'Focus: ' + lgNazev(f) : 'Focus: no open work') + '</span>' +
@@ -696,30 +696,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function lgBlokeryHtml(r) {
     var radky = ((r && r.radky) || []).filter(function (x) { return x && x.stav === 'hori'; });
-    if (!radky.length) return '<div class="lg-empty">No blockers</div>';
+    if (!radky.length) return '<div class="neu-card-well">No blockers</div>';
     var ukaz = radky.slice(0, 6);
-    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+    var kod = '<div class="neu-card">' + ukaz.map(function (x) {
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
         '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
     }).join('') +
       (radky.length > ukaz.length
         ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
-      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="zakazky">Open Jobs</button></div></div>';
+      '<div class="lg-akce"><button class="neu-btn" type="button" data-go="zakazky">Open Jobs</button></div></div>';
     return kod;
   }
 
   function lgTerminyHtml(r) {
     var radky = ((r && r.radky) || []).filter(function (x) { return x && x.termin; })
       .sort(function (a, b) { return a.termin < b.termin ? -1 : (a.termin > b.termin ? 1 : 0); });
-    if (!radky.length) return '<div class="lg-empty">No upcoming deadlines</div>';
+    if (!radky.length) return '<div class="neu-card-well">No upcoming deadlines</div>';
     var ukaz = radky.slice(0, 5);
-    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+    var kod = '<div class="neu-card">' + ukaz.map(function (x) {
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
         '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
     }).join('') +
       (radky.length > ukaz.length
         ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
-      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="kalendar">Open Calendar</button></div></div>';
+      '<div class="lg-akce"><button class="neu-btn" type="button" data-go="kalendar">Open Calendar</button></div></div>';
     return kod;
   }
 
@@ -790,7 +790,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return 0;
     });
     var vybrane = polozky.slice(0, 8);
-    if (!vybrane.length) return chip + '<div class="lg-empty">No activity yet</div>';
+    if (!vybrane.length) return chip + '<div class="neu-card-well">No activity yet</div>';
     var radky = vybrane.map(function (x) {
       var cas = '';
       try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
@@ -798,8 +798,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
         (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
     }).join('');
-    return '<div class="lg-card">' + chip + radky +
-      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="github">Open GitHub</button></div></div>';
+    return '<div class="neu-card">' + chip + radky +
+      '<div class="lg-akce"><button class="neu-btn" type="button" data-go="github">Open GitHub</button></div></div>';
   }
 
   // ============================================================

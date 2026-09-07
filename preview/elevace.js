@@ -234,8 +234,20 @@ const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU);
 
    Číslo se smí jenom snižovat. Kdo přidá recept navíc dřív, než ostatní
    zmizí, spadne na bráně. Kdo jich pár překreslí, ať strop sníží na to,
-   co naměřil, aby se nedaly vrátit, a ať opraví i tenhle odstavec. */
-const STROP_MIMO = 7;
+   co naměřil, aby se nedaly vrátit, a ať opraví i tenhle odstavec.
+
+   PŘEMĚŘENO 7. ZÁŘÍ PO ZMĚNĚ JAZYKA NA NEUMORPHISM (D10,
+   docs/rebuild/decisions.md). David rozhodl: jediný jazyk je neu,
+   světlo shora zleva, hloubku nese dvojité box-shadow stínováni,
+   které žebřík MUI ze své podstaty nezná. Rohatka tedy nese novou
+   pravdu o novém jazyce: sklo Den 12 receptů mimo žebřík (z toho
+   5 vědomých neu receptů: karta, tlacitko v klidu i zamacknute,
+   dlazdice, drobne) plus 7 zděděných z vln 17 az 19 (vlasové obrysy
+   kreslené stínem, obrysy segmentu). Strop jde z 7 na 12 s rezervou
+   0, protože zděděné recepty jsou už zapsané v rohatce pretek
+   a jejich odchod je práce budoucích vln, ne teto. Když poslední
+   zděděný recept odejde, ať se strop sníží na počet neu receptů. */
+const STROP_MIMO = 12;
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK PRO DRUHÝ VZHLED (body.plochy).
 

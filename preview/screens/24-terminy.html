@@ -321,8 +321,8 @@
      my own tax dates. Same sources as the calendar agenda, read live
      through D.udalostiVse(), kalendarPlus and D.mojeTerminy(), never
      stored twice. Range chips narrow to overdue, today or upcoming
-     without opening the grid. Empty states are .lg-empty, shadows
-     come only from lg- primitives: no box-shadow stands here. */
+     without opening the grid. Empty states are .neu-card-well, shadows
+     come only from neu- primitives: no box-shadow stands here. */
   .s-terminy .tm-chips {
     display: flex;
     flex-wrap: wrap;
@@ -337,24 +337,24 @@
     padding: 0 var(--lg-space-lg);
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
-    color: var(--lg-text-secondary);
-    background: var(--lg-glass-fill);
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-full);
+    color: var(--neu-ink);
+    background: var(--neu-povrch);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: 999px;
     cursor: pointer;
   }
   .s-terminy .tm-chip[aria-pressed="true"] {
-    color: var(--lg-text-primary);
-    background: var(--lg-glass-fill-elevated);
-    border-color: var(--lg-focus);
+    color: var(--neu-ink);
+    background: var(--neu-povrch);
+    border-color: var(--neu-focus);
   }
-  .s-terminy .tm-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-chip:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-terminy .tm-skupina {
     margin: var(--lg-space-xl) 0 var(--lg-space-sm);
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
     font-weight: 600;
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
   }
   .s-terminy .tm-skupina:first-child { margin-top: 0; }
   .s-terminy .tm-radek {
@@ -367,10 +367,10 @@
     min-height: 44px;
     margin: 0;
     padding: 10px var(--lg-space-md);
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-sm);
-    background: var(--lg-glass-fill);
-    color: var(--lg-text-primary);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: var(--neu-radius);
+    background: var(--neu-povrch);
+    color: var(--neu-ink);
     font: inherit;
     font-size: var(--lg-font-size-md);
     line-height: var(--lg-line-base);
@@ -378,7 +378,7 @@
   }
   .s-terminy button.tm-radek { cursor: pointer; }
   .s-terminy .tm-radek + .tm-radek { margin-top: var(--lg-space-sm); }
-  .s-terminy .tm-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-radek:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-terminy .tm-znacka {
     flex: none;
     width: 16px;
@@ -410,7 +410,7 @@
     display: block;
     min-width: 0;
     overflow-wrap: anywhere;
-    color: var(--lg-text-primary);
+    color: var(--neu-ink);
   }
   .s-terminy .tm-pod {
     display: block;
@@ -418,7 +418,7 @@
     margin-top: 2px;
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
     overflow-wrap: anywhere;
   }
   .s-terminy .tm-bok {
@@ -429,7 +429,7 @@
     gap: 4px;
     max-width: 40%;
   }
-  .s-terminy .tm-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-terminy .tm-bok .neu-chip { max-width: 100%; overflow-wrap: anywhere; }
   .s-terminy .tm-ukon {
     flex: none;
     align-self: center;
@@ -437,16 +437,16 @@
     padding: 0 var(--lg-space-md);
     font: inherit;
     font-size: var(--lg-font-size-sm);
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
     background: none;
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-sm);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: var(--neu-radius);
     cursor: pointer;
   }
-  .s-terminy .tm-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-ukon:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-terminy .tm-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-terminy [data-p="dlSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
-  .s-terminy .head-line .lg-btn { flex: none; }
+  .s-terminy [data-p="dlSeznam"] .neu-card-well { margin-top: var(--lg-space-sm); }
+  .s-terminy .head-line .neu-btn { flex: none; }
 </style>
 <div class="phone">
   <div class="screen s-terminy">
@@ -460,7 +460,7 @@
 
       <div class="head-line mt3">
         <span class="lbl">Deadlines</span>
-        <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+        <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
       </div>
 
       <div class="hstack mt3 deska-hlava">
@@ -545,14 +545,14 @@
           <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="vse" aria-pressed="true">All</button>
         </div>
         <div class="mt2" data-p="dlSeznam">
-          <div class="lg-empty">
+          <div class="neu-card-well">
             <b>No dated deadlines</b>
             <span>Invoices, tasks and contract endings land here with their day.</span>
           </div>
         </div>
         <div class="tm-tvorba mt2">
-          <button class="lg-btn" type="button" data-akce="novyUkol">Add a task</button>
-          <button class="lg-btn" type="button" data-go="kalendar">Open calendar</button>
+          <button class="neu-btn" type="button" data-akce="novyUkol">Add a task</button>
+          <button class="neu-btn" type="button" data-go="kalendar">Open calendar</button>
         </div>
       </div>
 

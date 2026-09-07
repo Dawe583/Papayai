@@ -732,36 +732,36 @@
 </style>
 <style>
   /* LG PRACOVNI PROSTOR WEBU. Prosty obal bez plochy, plocha az
-     v .lg-card uvnitr slotu, prazdno primo ve slotu pres .lg-empty.
-     Zadny vlastni stin, jen lg- tokeny z design-system.css. Sirka se
+     v .neu-card uvnitr slotu, prazdno primo ve slotu pres .neu-card-well.
+     Zadny vlastni stin, jen neu- tokeny z neu.css. Sirka se
      nepise, text se lame. Vsechny cile drzi 44 px. Na 402 jeden
      sloupec, na desce tri drahy jako zbytek panelu. */
-  .s-radar .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; }
-  .s-radar .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
-  .s-radar .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
-  .s-radar .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
-  .s-radar .lg-blok .lg-card { margin-top: var(--lg-space-md); }
-  .s-radar .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
-  .s-radar .lg-blok [data-p] > .lg-empty:first-child { margin-top: 0; }
-  .s-radar .lg-radek { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
-  .s-radar .lg-radek:first-child { border-top: 0; padding-top: 0; }
-  .s-radar .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-radar .lg-radek .lg-vedle { flex: none; max-width: 45%; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); text-align: right; overflow-wrap: anywhere; }
-  .s-radar .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-radar .lg-popis { display: block; margin: 0 0 var(--lg-space-sm); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-radar .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-radar .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
-  .s-radar .lg-akce .lg-btn { min-height: 44px; }
-  .s-radar .lg-radek .lg-vedle .lg-btn { min-height: 44px; }
-  .s-radar [data-panel="web"] .lg-blok .lg-input { min-height: 44px; box-sizing: border-box; max-width: 100%; }
+  .s-radar .neu-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-radar .neu-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--neu-ink); overflow-wrap: anywhere; }
+  .s-radar .neu-blok > p.neu-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--neu-ink); overflow-wrap: anywhere; }
+  .s-radar .neu-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-radar .neu-blok .neu-card { margin-top: var(--lg-space-md); }
+  .s-radar .neu-blok [data-p] > .neu-card:first-child { margin-top: 0; }
+  .s-radar .neu-blok [data-p] > .neu-card-well:first-child { margin-top: 0; }
+  .s-radar .neu-radek { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--neu-ink-3); }
+  .s-radar .neu-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-radar .neu-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--neu-ink); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .neu-radek .neu-vedle { flex: none; max-width: 45%; color: var(--neu-ink); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); text-align: right; overflow-wrap: anywhere; }
+  .s-radar .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--neu-ink); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-popis { display: block; margin: 0 0 var(--lg-space-sm); color: var(--neu-ink); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .neu-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-radar .neu-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-radar .neu-akce .neu-btn { min-height: 44px; }
+  .s-radar .neu-radek .neu-vedle .neu-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .neu-blok .neu-input { min-height: 44px; box-sizing: border-box; max-width: 100%; }
   .s-radar [data-panel="web"] .seo-sekce .q-btn { min-height: 44px; }
-  .s-radar [data-panel="web"] .lg-blok .lg-card { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-  .s-radar [data-panel="web"] .lg-blok .lg-empty { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="web"] .neu-blok .neu-card { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="web"] .neu-blok .neu-card-well { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .s-radar [data-panel="osloveni"] .prep span,
   .s-radar [data-panel="osloveni"] .cil .prep span { display: inline-flex; align-items: center; min-height: 44px; }
   @container deska (min-width: 858px) {
-    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-blok { grid-column: auto; }
-    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-siroka { grid-column: span 2; }
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .neu-blok { grid-column: auto; }
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .neu-siroka { grid-column: span 2; }
   }
 </style>
 <div class="phone">
@@ -1513,35 +1513,35 @@ dsak.tech</div>
              Obsah pisi sloty zive z ulozeneho behu a z rucni evidence.
              Merena, importovana, spocitana data a doporuceni stoji
              oddelene. Zadny dotaz ven, zadny klic. -->
-        <div class="lg-blok lg-siroka">
+        <div class="neu-blok neu-siroka">
           <h2>Site</h2>
-          <p class="lg-pod">Measured audit reads the saved run for the selected site. Manual lists stay shared.</p>
-          <div data-p="lgProjekt"><div class="lg-empty"><b>No sites to select</b><span>Add a web address on a client card.</span></div></div>
+          <p class="neu-pod">Measured audit reads the saved run for the selected site. Manual lists stay shared.</p>
+          <div data-p="lgProjekt"><div class="neu-card-well"><b>No sites to select</b><span>Add a web address on a client card.</span></div></div>
         </div>
 
-        <div class="lg-blok lg-siroka">
+        <div class="neu-blok neu-siroka">
           <h2>Technical audit</h2>
-          <p class="lg-pod">Measured checks with severity and fix, plus history on matching paths. No score for a missed read.</p>
-          <div data-p="lgAudit"><div class="lg-empty"><b>No saved audit</b><span>Select a site with a saved reading.</span></div></div>
+          <p class="neu-pod">Measured checks with severity and fix, plus history on matching paths. No score for a missed read.</p>
+          <div data-p="lgAudit"><div class="neu-card-well"><b>No saved audit</b><span>Select a site with a saved reading.</span></div></div>
         </div>
 
-        <div class="lg-blok">
+        <div class="neu-blok">
           <h2>Page inventory</h2>
-          <p class="lg-pod">Manual list of watched pages. Not a crawl.</p>
-          <div data-p="lgStranky"><div class="lg-empty"><b>No pages in inventory</b><span>Log the pages you watch.</span></div></div>
-          <div class="lg-akce"><button class="lg-btn" type="button" data-akce="seoStranka">Log a page</button></div>
+          <p class="neu-pod">Manual list of watched pages. Not a crawl.</p>
+          <div data-p="lgStranky"><div class="neu-card-well"><b>No pages in inventory</b><span>Log the pages you watch.</span></div></div>
+          <div class="neu-akce"><button class="neu-btn" type="button" data-akce="seoStranka">Log a page</button></div>
         </div>
 
-        <div class="lg-blok">
+        <div class="neu-blok">
           <h2>On page checklist</h2>
-          <p class="lg-pod">Manual verification per page pattern. Computed progress, not a scan.</p>
-          <div data-p="lgOnpage"><div class="lg-empty"><b>Checklist is empty</b><span>Tick what you verified.</span></div></div>
+          <p class="neu-pod">Manual verification per page pattern. Computed progress, not a scan.</p>
+          <div data-p="lgOnpage"><div class="neu-card-well"><b>Checklist is empty</b><span>Tick what you verified.</span></div></div>
         </div>
 
-        <div class="lg-blok lg-siroka">
+        <div class="neu-blok neu-siroka">
           <h2>Connections and quotas</h2>
-          <p class="lg-pod">Provider state with errors and quotas. Rank providers need a server adapter.</p>
-          <div data-p="lgPoskytovatele"><div class="lg-empty"><b>No connection state</b><span>Open this workspace online to read the saved run.</span></div></div>
+          <p class="neu-pod">Provider state with errors and quotas. Rank providers need a server adapter.</p>
+          <div data-p="lgPoskytovatele"><div class="neu-card-well"><b>No connection state</b><span>Open this workspace online to read the saved run.</span></div></div>
         </div>
       </div>
 

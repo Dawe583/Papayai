@@ -59,3 +59,20 @@ v branach. Starsí doktrina pohybu vsude je timto prepsana.
 Stavajici brany (`build.py`, `check.js`, `projdi.js`, `stul.js`, `shoda.js`,
 `pretek.js`, `nasucho` skripty, `fikce.py`) musi byt zelene po kazdem kroku.
 S Reactem pribudou typecheck, lint a format. Limity se jen zprisnuji.
+
+## D10. Neumorphism je jediny jazyk, glass konci (7. zari 2026, druhy prikaz)
+
+David naridil: pryc Liquid Glass, cela appka neumorphism, uplne jina
+kompozice, nove logo, tlacitka a ikonky, minimalisticke, nesmi to
+vypadat ani priblizne jako predtim. Cizi UI knihovny se do repozitare
+nedavaji (staticky build, brany, doktrina): komponenty se pisou do
+vanilly podle vyzkumu (shadcn/Radix/MUI vzory jako predloha, ne kod).
+
+Vyjimka z rohatky stinu: neu hloubka zije v box-shadow (svetlo
+shora zleva, tmavy stin dole vpravo), takze recepty `neu-*` v
+`preview/neu.css` jsou vedome mimo zebrik ELEVACE_SKLO. Strop
+STROP_MIMO se po dokonceni premeri a zapise podle skutecnosti, dolu
+uz jen klesa. Vse ostatni (kontrast textu 4.5:1, zadna fikce, zadne
+ruseni tras, zadne migrace bez souhlasu) plati dal. Tucny inkoustovy
+text, viditelny focus ring, zamacknuti jako inset plus stav, primarni
+akce plna cerna: stin nikdy nenese vyznam sam.

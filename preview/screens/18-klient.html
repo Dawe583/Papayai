@@ -269,13 +269,13 @@
   /* LG SJEDNOCENI SE 46. Proc: stary detail zustava trasou, ale profil,
      stav, zdroj, stitky, teplota, dalsi krok a follow-up ukazuje stejne
      jako novy. Rada se lame, dlouha adresa puvodu se zalomi, na 402 nic
-     nepretece. Stin berou .lg- tridy samy, tady zadny box-shadow neni. */
-  .s-klient .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-klient .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
-  .s-klient .lg-card .lg-row { margin-top: var(--lg-space-sm); }
-  .s-klient .lg-card .list { margin-top: var(--lg-space-sm); }
-  .s-klient .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
-  .s-klient .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+     nepretece. Stin berou .neu- tridy samy, tady zadny box-shadow neni. */
+  .s-klient .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klient .neu-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .neu-card .neu-rady { margin-top: var(--lg-space-sm); }
+  .s-klient .neu-card .list { margin-top: var(--lg-space-sm); }
+  .s-klient .neu-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .neu-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -309,7 +309,7 @@
       </button>
 
       <div data-p="chybi" hidden>
-        <div class="prazdno lg-empty">
+        <div class="prazdno neu-card-well">
           <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           <b>No such card</b>
@@ -407,15 +407,15 @@
              stitky, teplota, dalsi krok a follow-up. Obsah pise O.klient
              v moduly/40-obchod.js (profilCrmKod); prevodovy box je videt
              jen u leadu a pta se na duvod, nic se neprevadi potichu. -->
-        <div class="lg-card" data-p="crmProfilKarta">
+        <div class="neu-card" data-p="crmProfilKarta">
           <span class="lbl">Profile</span>
           <div class="list tight" data-p="crmProfil"></div>
-          <div class="lg-row">
-            <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+          <div class="neu-rady">
+            <button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button>
           </div>
-          <div class="lg-row" data-p="crmPrevod" hidden>
-            <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
-            <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+          <div class="neu-rady" data-p="crmPrevod" hidden>
+            <button class="neu-btn neu-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+            <button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button>
           </div>
           <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
         </div>
@@ -488,13 +488,13 @@
             <span class="lbl">Write</span>
             <span class="adresa" data-p="adresa">Add a contact</span>
           </a>
-          <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="slib">Promise</button>
+          <button class="q-btn plny akcent neu-btn neu-btn-primary" data-akce="slib">Promise</button>
         </div>
         <div class="crm-kontakt-akce mt2">
-          <button class="q-btn obrys lg-btn" type="button" data-akce="crmAktivita">Log activity</button>
-          <button class="q-btn obrys lg-btn" type="button" data-akce="crmEmail">E-mail template</button>
+          <button class="q-btn obrys neu-btn" type="button" data-akce="crmAktivita">Log activity</button>
+          <button class="q-btn obrys neu-btn" type="button" data-akce="crmEmail">E-mail template</button>
         </div>
-        <button class="q-btn obrys lg-btn mt2" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn obrys neu-btn mt2" type="button" data-akce="crmPipeline">Pipeline</button>
         <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
              modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
              Smazání karty je nevratné a ptalo se na to výběrem, tedy

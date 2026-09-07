@@ -120,7 +120,10 @@ VYMYSLENE_TVARY = (
     # znackou, uvozovkou nebo na zacatku radku; tam se meri, v proze ne.
     # Namereno 4. zari nad screens, moduly, css, js i docs: jediny nalez
     # byl 45-pipeline.html:137, ten pravy.
-    ("jmeno osoby s inicialou", r"(?:(?<=>)|(?<=\")|(?<=')|(?<=\n)|^)[A-Z]\. ?[A-Z][a-z\u00e0-\u017f]{2,}\b"),
+    (
+        "jmeno osoby s inicialou",
+        r"(?:(?<=>)|(?<=\")|(?<=')|(?<=\n)|^)[A-Z]\. ?[A-Z][a-z\u00e0-\u017f]{2,}\b",
+    ),
 )
 
 # Jmenovite povolene vyjimky. Kazda musi rict, PROC neni vymysleny
@@ -414,9 +417,16 @@ SLOTY = [
 
 
 def slot(kam, jmeno, ikona, aktivni, prochozi):
-    tridy = "slot on" if kam == aktivni else "slot"
+    # NEU LISTA: slot je neu tlacitko, aktivni je prolis.
+    # Trida slot zustava kvuli mechanice v app.js a etalon.css.
+    # Pocet a cile se nemeni, aria-current a popisky zustavaji.
+    # Prolis nese aria-pressed, stin kresli neu.css z var(--neu-*).
+    tridy = "slot neu-btn on" if kam == aktivni else "slot neu-btn"
     atr = ' data-go="%s"' % kam if prochozi else ""
-    aria = ' aria-current="page"' if kam == aktivni else ""
+    if kam == aktivni:
+        aria = ' aria-current="page" aria-pressed="true"'
+    else:
+        aria = ""
     return (
         '<button%s class="%s"%s>'
         '<svg width="20" height="20" viewBox="0 0 24 24">%s</svg>'
@@ -439,12 +449,20 @@ def dock(aktivni: str, prochozi: bool) -> str:
     pecky; neměla vrstvu záře pod prstem ani lem čočky; a sloty stály
     v <div>, ne v <nav>, takže odečítač na telefonu o hlavní navigaci
     appky nevěděl, ačkoli na stole ji jako navigaci hlásila.
+
+    NEU LISTA: deska je mekka vystoupla plocha neu-card, sloty jsou
+    neu-btn s ikonkou a popiskem, aktivni slot je prolis pres
+    aria-pressed a medailon je velke tactile tlacitko neu-btn.
+    Pocet slotu a cile se nemeni, aria-current a popisky zustavaji.
+    Stin kresli jen neu.css z var(--neu-*), nic jineho stin nenese.
     """
     kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
     # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
     # Musí být stejný jako ten, který si lišta překresluje v app.js.
+    # NEU: medailon je velke tactile tlacitko, tridy medailon a zari
+    # zustavaji kvuli gestum a prstenci v app.js.
     medailon = (
-        '<button%s class="medallion zari" '
+        '<button%s class="medallion zari neu-btn" '
         'aria-label="Main menu, arrow up for actions">'
         '<i class="zar"></i><i class="lem"></i><i class="ring"></i>'
         '<i class="face"><i class="pecka"></i><i class="pecka"></i>'
@@ -452,7 +470,7 @@ def dock(aktivni: str, prochozi: bool) -> str:
         "</button>" % (" data-medailon" if prochozi else "")
     )
     return (
-        '<div class="dock"%s>\n'
+        '<div class="dock neu-card"%s>\n'
         '      <i class="zar"></i>\n'
         '      <i class="dock-rule"></i>\n'
         '      <nav class="slots" aria-label="Modules">\n        %s\n'
@@ -1056,7 +1074,7 @@ def zkontroluj_syntaxi(skript: str) -> None:
     # build.py se ani nenacte. FileNotFoundError je potomek OSError,
     # takze druhe jmeno chyta zbytek pripadu, kdy node na stroji je,
     # ale spustit se neda (prava, rozbity symlink).
-    except (FileNotFoundError, OSError):
+    except FileNotFoundError, OSError:
         print("syntaxe sestavení: node nenalezen, kontrola přeskočena")
         return
     if hotovo.returncode != 0:
@@ -1355,7 +1373,17 @@ def sestav_appku(css: str) -> str:
     css = bez_komentaru_css(css)
     pohyb_css = bez_komentaru_css(cti("pohyb.css"))
     app_css = bez_komentaru_css(cti("app.css"))
-    styly_css = bez_komentaru_css(cti("design-system.css") + "\n" + "\n".join(styly) + "\n" + cti("surface.css") + "\n" + cti("chart-design.css"))
+    styly_css = bez_komentaru_css(
+        cti("design-system.css")
+        + "\n"
+        + cti("neu.css")
+        + "\n"
+        + "\n".join(styly)
+        + "\n"
+        + cti("surface.css")
+        + "\n"
+        + cti("chart-design.css")
+    )
     print_css = bez_komentaru_css(cti("print.css"))
 
     return """<!doctype html>
@@ -1454,6 +1482,17 @@ window.Etalon.seoOsivo = %s;
 # ============================================================
 
 GALERIE_CSS = """
+/* POHYB V GALERII NEJDE. Fragmenty nesou tridu prijel z appky, ale
+   galerie je staticky nahled: pohyb.js tu nebezi, takze animace
+   q-vyrostl zustava viset v both a pri mereni kontrastu (check.js,
+   400 ms po nacteni) stihne jen cast prichodu, kde je odznak jeste
+   pruhledny. Naměřeno: i.znak \"2\" v Main menu 1.99:1 v klidu,
+   po vypnuti animace plnych 15.5:1. Vypina se jen animace, ne stav. */
+.phone-slot .prijel,
+.phone-slot i.znak {
+  animation: none !important;
+  opacity: 1 !important;
+}
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
 /* Značka v hlavičce galerie. display: block tady drží celé pravidlo:
@@ -1634,7 +1673,9 @@ def sestav_galerii(css: str) -> str:
         for stem in polozky:
             frag = nacti(stem)
             if frag:
-                styly_obrazovek.extend(re.findall(r"<style>(.*?)</style>", frag, flags=re.S))
+                styly_obrazovek.extend(
+                    re.findall(r"<style>(.*?)</style>", frag, flags=re.S)
+                )
                 frag = re.sub(r"<style>.*?</style>", "", frag, flags=re.S)
                 telo.append(
                     '<div class="phone-slot">\n<div class="ram">%s</div>\n'
@@ -1727,8 +1768,23 @@ def sestav_galerii(css: str) -> str:
         (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
         if (PREVIEW / "pohyb.css").exists()
         else "",
-        GALERIE_CSS + "\n" + (PREVIEW / "design-system.css").read_text(encoding="utf-8") + "\n" + "\n".join(line.rstrip() for style in styly_obrazovek for line in style.splitlines()) + "\n" + (PREVIEW / "surface.css").read_text(encoding="utf-8")
-        + "\n" + ((PREVIEW / "chart-design.css").read_text(encoding="utf-8") if (PREVIEW / "chart-design.css").exists() else ""),
+        GALERIE_CSS
+        + "\n"
+        + (PREVIEW / "design-system.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "neu.css").read_text(encoding="utf-8")
+        + "\n"
+        + "\n".join(
+            line.rstrip() for style in styly_obrazovek for line in style.splitlines()
+        )
+        + "\n"
+        + (PREVIEW / "surface.css").read_text(encoding="utf-8")
+        + "\n"
+        + (
+            (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
+            if (PREVIEW / "chart-design.css").exists()
+            else ""
+        ),
         DEFS,
         JMENO,
         "\n\n".join(kusy),
@@ -1812,7 +1868,7 @@ def zkontroluj_zapsane(cesty) -> list:
             hotovo = subprocess.run(
                 ["node", "--check", str(sw)], capture_output=True, text=True
             )
-        except (OSError, ValueError):
+        except OSError, ValueError:
             print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
         else:
             if hotovo.returncode != 0:
@@ -1844,7 +1900,14 @@ def zkontroluj_zapsane(cesty) -> list:
 # přebít knihovnu i tabulku. Chybějící soubor slozeny_styl() přeskočí,
 # takže sestavení jede i v kole, kdy kokonut.css ještě nikdo nenapsal
 # (2. září dopoledne: soubor neexistuje, sestavení 0 chyb).
-VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css", "kokonut.css")
+VRSTVY = (
+    "etalon.css",
+    "knihovna.css",
+    "tabulka.css",
+    "povel.css",
+    "grafy.css",
+    "kokonut.css",
+)
 
 
 def slozeny_styl() -> str:
@@ -1978,8 +2041,9 @@ def main() -> int:
                 nalezene.append("%s %r" % (druh, m.group()))
         if nalezene:
             jedinecne = sorted(set(nalezene))
-            print("POZOR, v %s jsou vymyšlená data, %d výskytů:"
-                  % (jmeno, len(nalezene)))
+            print(
+                "POZOR, v %s jsou vymyšlená data, %d výskytů:" % (jmeno, len(nalezene))
+            )
             for r in jedinecne[:20]:
                 print("  " + r)
             if len(jedinecne) > 20:

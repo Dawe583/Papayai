@@ -290,8 +290,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** LG PROVOZNI POHLED. Clenove se stavem a stav dat. Cte se z trezoru
       a ze snimku, nic se neuklada. Token se nikdy nevypisuje, ani
-      zkraceny, a nikdy nejde do databaze. Prazdno nese .lg-empty a stav
-      .lg-chip. Slot drzi bud kartu, nebo prazdno se stavem. */
+      zkraceny, a nikdy nejde do databaze. Prazdno nese .neu-card-well a stav
+      .neu-chip. Slot drzi bud kartu, nebo prazdno se stavem. */
   function lgStari(kdy) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
     try {
@@ -302,13 +302,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function lgClenoveHtml(g) {
-    if (!g) return '<div class="lg-empty">Connecting is not in this build</div>';
+    if (!g) return '<div class="neu-card-well">Connecting is not in this build</div>';
     var lide = [];
     try { lide = D.lide(); } catch (e) {}
-    if (!lide.length) return '<div class="lg-empty">No members yet</div>';
+    if (!lide.length) return '<div class="neu-card-well">No members yet</div>';
     var ja = '';
     try { ja = D.ja(); } catch (e) {}
-    return '<div class="lg-card">' + lide.map(function (c) {
+    return '<div class="neu-card">' + lide.map(function (c) {
       var pripojen = false;
       var ucet = '';
       try { pripojen = g.pripojen(c.id); ucet = g.ucet(c.id) || ''; } catch (e) {}
@@ -322,13 +322,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function lgStavHtml(g, pripojen, s) {
-    if (!g) return '<div class="lg-chipy"><span class="lg-chip">Connecting is not in this build</span></div>';
+    if (!g) return '<div class="lg-chipy"><span class="neu-chip">Connecting is not in this build</span></div>';
     if (!pripojen) {
-      return '<div class="lg-chipy"><span class="lg-chip">Not connected</span></div>' +
+      return '<div class="lg-chipy"><span class="neu-chip">Not connected</span></div>' +
         '<span class="lg-sub">GitHub numbers will not load. The token never leaves this device.</span>';
     }
     if (!s) {
-      return '<div class="lg-chipy"><span class="lg-chip">Connected, nothing downloaded</span></div>' +
+      return '<div class="lg-chipy"><span class="neu-chip">Connected, nothing downloaded</span></div>' +
         '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
     }
     var st = lgStari(s.kdy);
@@ -336,8 +336,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : (st <= 1 ? 'Snapshot fresh' : (st <= 14 ? 'Snapshot ageing' : 'Snapshot stale'));
     var kdy = '';
     try { kdy = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
-    return '<div class="lg-chipy"><span class="lg-chip">Connected</span>' +
-      '<span class="lg-chip">' + esc(slovo + kdy) + '</span></div>' +
+    return '<div class="lg-chipy"><span class="neu-chip">Connected</span>' +
+      '<span class="neu-chip">' + esc(slovo + kdy) + '</span></div>' +
       '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
   }
 

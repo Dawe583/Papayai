@@ -185,6 +185,14 @@
     padding-top: 6px;
     padding-bottom: 6px;
   }
+
+  /* LOGO PAPAYAI, D10 neumorphism. Minimalisticky textovy wordmark,
+     geometricky bezpatkovy, inline SVG, zadne soubory s fonty. Barvu
+     nese currentColor z --ink, takze kontrast plati tam, kde plati
+     pro text. Jedna komponenta na dvou mistech: hlavicka menu a
+     prihlaseni. */
+  .s-prihlaseni .logo-radek { display: flex; align-items: center; min-height: 26px; }
+  .s-prihlaseni .logo-wordmark { width: 112px; height: 26px; color: var(--ink); }
 </style>
 
 <style>
@@ -238,8 +246,22 @@
            V Surface jsou tečky dvojice rýh (--sk-ryha-tmava nad
            --sk-ryha-svetla) s krytím 0,25, tedy ryté zrno, ne inkoust. -->
       <div data-p="prihNikdo" class="tecky-host"
-           data-tecky-vynech=".title, .txt, .q-pole, .q-btn, .q-seznam, .q-alert, .list, .lbl, .prubeh">
+           data-tecky-vynech=".title, .txt, .q-pole, .q-btn, .q-seznam, .q-alert, .list, .lbl, .prubeh, .logo-radek, .logo-wordmark">
         <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
+
+        <!-- LOGO PAPAYAI, D10 neumorphism. Minimalisticky textovy wordmark
+             jako komponenta: geometricky bezpatkovy, inline SVG, zadne
+             soubory s fonty. Stejna komponenta stoji v hlavicce menu.
+             V seznamu vynechanych je schvalne: teckam pod pismenem by
+             check.js cetl tmavsi bod pod textem.
+
+             LOGO ZTĚŽUJE STŘÍDAČ SLOV (nahradilo ho). Wordmark nahrazuje
+             nadpis, takze stridac, ktery tu rikal totez slovo
+             Papayai, by byl druha kopie jednoho sdeleni; karta
+             s nim pretekala ramecek galerie o 36 bodu. -->
+        <div class="logo-radek mt2">
+          <svg class="logo-wordmark" width="112" height="26" viewBox="0 0 112 26" role="img" aria-label="Papayai"><text x="0" y="19" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="0.3" fill="currentColor">Papayai</text></svg>
+        </div>
 
         <!-- STŘÍDAČ SLOV, druhá vlna (Kokonut UI dynamic-text.tsx 1.0.0,
              přeneseno do kokonut.css a kokonut.js jako q-stridac).
@@ -249,13 +271,7 @@
              (P1: smyčka bez sdělení se nezavádí), 900 ms na slovo.
              Okno má pevnou šířku podle nejdelšího slova, aby nadpisem
              nehýbalo (vkus H3). -->
-        <div class="title mt2">
-          <span class="q-stridac" data-stridac='["invoices","keeps promises","counts runway","Papayai"]' data-interval="900">
-            <i class="q-stridac-tecka" aria-hidden="true"></i>
-            <span class="q-stridac-okno"><span class="q-stridac-slovo">Papayai</span></span>
-          </span>
-        </div>
-        <div class="txt dim mt2" data-p="prihVeta">Sign in with an e-mail or a nickname.</div>
+        <div class="txt dim mt1" data-p="prihVeta">Sign in with an e-mail or a nickname.</div>
 
         <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
              se měřila jako obsah drážky a v systémové šedé propadne

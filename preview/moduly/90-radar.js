@@ -2101,7 +2101,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // s historii, inventar stranek, on page checklist a stav
   // pripojeni s kvotami. Merena, importovana, spocitana data
   // a doporuceni se nikde nemichaji do jednoho cisla.
-  // Prazdno nese .lg-empty. Zadny externi dotaz, zadny klic.
+  // Prazdno nese .neu-card-well. Zadny externi dotaz, zadny klic.
   // ============================================================
 
   function lgKlientiSWebem() {
@@ -2166,7 +2166,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function lgProjektHtml(el) {
     var seznam = lgKlientiSWebem();
     if (!seznam.length) {
-      return '<div class="lg-empty"><b>No sites to select</b>' +
+      return '<div class="neu-card-well"><b>No sites to select</b>' +
         '<span>Add a web address on a client card. The selector lists client sites only.</span></div>';
     }
     var vybrany = lgVybranyWeb(el);
@@ -2177,7 +2177,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         esc(jmeno) + '</option>';
     }).join('');
     return '<label class="lg-popis" for="lg-projekt">Site</label>' +
-      '<select class="lg-input" id="lg-projekt" data-p="lgProjektVyber">' + volby + '</select>' +
+      '<select class="neu-input" id="lg-projekt" data-p="lgProjektVyber">' + volby + '</select>' +
       '<span class="lg-sub">Measured audit below reads the saved run for this site. ' +
       'Manual lists stay shared for the whole workspace.</span>';
   }
@@ -2186,38 +2186,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var seoKarta = window.Etalon.seoKarta;
     var k = lgVybranyWeb(el);
     if (!k) {
-      return '<div class="lg-empty"><b>No site selected</b>' +
+      return '<div class="neu-card-well"><b>No site selected</b>' +
         '<span>Select a client site to read its saved audit.</span></div>';
     }
     var cteni = lgCteni();
     if (!cteni.kdy) {
       if (window.navigator && window.navigator.onLine === false) {
-        return '<div class="lg-empty"><b>Offline</b>' +
+        return '<div class="neu-card-well"><b>Offline</b>' +
           '<span>Reconnect to load the saved SEO reading.</span></div>';
       }
-      return '<div class="lg-empty"><b>No saved audit</b>' +
+      return '<div class="neu-card-well"><b>No saved audit</b>' +
         '<span>The scheduled run has not delivered seo.json yet. Manual lists below still work.</span></div>';
     }
     var w = lgWebProKlienta(k);
     if (!w) {
-      return '<div class="lg-empty"><b>Site not in the saved run</b>' +
+      return '<div class="neu-card-well"><b>Site not in the saved run</b>' +
         '<span>No reading for ' + esc(k.jmeno || 'this site') + ' in the run of ' +
         esc(cteni.kdy) + '. The scheduled audit keeps its own site list.</span></div>';
     }
     if (w.stav === 'chybi') {
-      return '<div class="lg-empty"><b>Measured: site did not respond</b>' +
+      return '<div class="neu-card-well"><b>Measured: site did not respond</b>' +
         '<span>Run ' + esc(cteni.kdy) + '. No score is shown for a missed read.</span></div>';
     }
     if (w.stav === 'zakazano') {
-      return '<div class="lg-empty"><b>Measured: robots.txt forbids reading</b>' +
+      return '<div class="neu-card-well"><b>Measured: robots.txt forbids reading</b>' +
         '<span>Run ' + esc(cteni.kdy) + '. No score is shown for a blocked read.</span></div>';
     }
     if (!w.stranek) {
-      return '<div class="lg-empty"><b>Measured: no HTML pages assessed</b>' +
+      return '<div class="neu-card-well"><b>Measured: no HTML pages assessed</b>' +
         '<span>Run ' + esc(cteni.kdy) + '. Zero pages is not a passed audit.</span></div>';
     }
     if (!seoKarta || !seoKarta.skupiny || !seoKarta.prelozNalez) {
-      return '<div class="lg-empty"><b>Audit reader is not ready</b>' +
+      return '<div class="neu-card-well"><b>Audit reader is not ready</b>' +
         '<span>Reload and open this site again.</span></div>';
     }
     var skupiny = seoKarta.skupiny(w.nalezy || []);
@@ -2278,25 +2278,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (w.kategorie[klic] && w.kategorie[klic].nahrada) odhad.push(klic);
       });
     } catch (e) {}
-    return '<div class="lg-card">' + kod +
+    return '<div class="neu-card">' + kod +
       '<span class="lg-sub">Measured data from the saved run. Up to 30 findings and 50 pages per snapshot.</span></div>' +
-      '<div class="lg-card">' + hist +
+      '<div class="neu-card">' + hist +
       '<span class="lg-sub">History compares matching paths only. Changed content is not a regression by itself.' +
       (odhad.length ? ' Estimated categories: ' + esc(odhad.join(', ')) + '.' : '') + '</span></div>' +
-      '<div class="lg-akce"><button class="lg-btn" type="button" data-akce="lgOtevriKlienta" data-id="' +
+      '<div class="lg-akce"><button class="neu-btn" type="button" data-akce="lgOtevriKlienta" data-id="' +
       esc(k.id) + '">Open client audit</button></div>';
   }
 
   function lgStrankyHtml(s) {
     if (!s.stranky.length) {
-      return '<div class="lg-empty"><b>No pages in inventory</b>' +
+      return '<div class="neu-card-well"><b>No pages in inventory</b>' +
         '<span>Log the pages you watch. Manual inventory, not a crawl.</span></div>';
     }
-    return '<div class="lg-card">' + s.stranky.slice(0, SEO_STRANKY_STROP).map(function (p) {
+    return '<div class="neu-card">' + s.stranky.slice(0, SEO_STRANKY_STROP).map(function (p) {
       var adresa = String(p.url || '').replace(/^https?:\/\//i, '').slice(0, 60);
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(adresa || 'Page') +
         (p.poznamka ? '<span class="lg-sub">Manual note: ' + esc(p.poznamka) + '</span>' : '') +
-        '</span><span class="lg-vedle"><button class="lg-btn" type="button" data-akce="seoSmazStranka"' +
+        '</span><span class="lg-vedle"><button class="neu-btn" type="button" data-akce="seoSmazStranka"' +
         ' data-id="' + esc(p.id) + '" aria-label="Delete ' + esc(adresa) + '">Delete</button></span></div>';
     }).join('') +
       '<span class="lg-sub">Manual inventory ' + s.stranky.length + ' of ' +
@@ -2308,11 +2308,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kod = SEO_ONPAGE.map(function (k) {
       var on = !!(s.onpage && s.onpage[k.id]);
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(k.nazev) + '</span>' +
-        '<span class="lg-vedle"><button class="lg-btn" type="button" data-akce="seoOnpage"' +
+        '<span class="lg-vedle"><button class="neu-btn" type="button" data-akce="seoOnpage"' +
         ' data-id="' + esc(k.id) + '" aria-pressed="' + on + '">' +
         (on ? 'Done' : 'Open') + '</button></span></div>';
     }).join('');
-    return '<div class="lg-card">' + kod +
+    return '<div class="neu-card">' + kod +
       '<span class="lg-sub">Manual on page checklist ' + hotovo + ' of ' +
       SEO_ONPAGE.length + ', computed. Not a scan, tick what you verified.</span></div>';
   }
@@ -2331,29 +2331,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var offline = !!(window.navigator && window.navigator.onLine === false);
     var kod = '<div class="lg-chipy">';
     if (!cteni.kdy) {
-      kod += '<span class="lg-chip">SEO snapshot: no saved run, error</span>';
+      kod += '<span class="neu-chip">SEO snapshot: no saved run, error</span>';
     } else if (stariDnu > meze.archiv) {
-      kod += '<span class="lg-chip">SEO snapshot: stale, ' + esc(String(stariDnu)) +
+      kod += '<span class="neu-chip">SEO snapshot: stale, ' + esc(String(stariDnu)) +
         ' days, needs a new run</span>';
     } else if (stariDnu > meze.strop) {
-      kod += '<span class="lg-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured, stale</span>';
+      kod += '<span class="neu-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured, stale</span>';
     } else {
-      kod += '<span class="lg-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured</span>';
+      kod += '<span class="neu-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured</span>';
     }
     kod += offline
-      ? '<span class="lg-chip">Connection: offline, error</span>'
-      : '<span class="lg-chip">Connection: online</span>';
+      ? '<span class="neu-chip">Connection: offline, error</span>'
+      : '<span class="neu-chip">Connection: online</span>';
     if (s.gscCas.length || s.gsc.length) {
       var kdyImport = s.gscCasDen || s.gscDen;
-      kod += '<span class="lg-chip">Search Console CSV: ' +
+      kod += '<span class="neu-chip">Search Console CSV: ' +
         esc(String(s.gscCas.length)) + ' days, ' + esc(String(s.gsc.length)) +
         ' queries, imported' + (kdyImport ? ', ' + esc(kdyImport) : '') + '</span>';
     } else {
-      kod += '<span class="lg-chip">Search Console CSV: not imported</span>';
+      kod += '<span class="neu-chip">Search Console CSV: not imported</span>';
     }
-    kod += '<span class="lg-chip">DataForSEO: not connected, quota unknown</span>';
-    kod += '<span class="lg-chip">Lighthouse: not connected, quota unknown</span>';
-    kod += '<span class="lg-chip">AI visibility: ' + esc(String(s.ai.length)) +
+    kod += '<span class="neu-chip">DataForSEO: not connected, quota unknown</span>';
+    kod += '<span class="neu-chip">Lighthouse: not connected, quota unknown</span>';
+    kod += '<span class="neu-chip">AI visibility: ' + esc(String(s.ai.length)) +
       ' manual prompts</span>';
     kod += '</div>';
     kod += '<span class="lg-sub">Provider state with errors and quotas. ' +

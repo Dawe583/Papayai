@@ -455,10 +455,12 @@
 
   /* Zkosení. Průhledné, takže 53 stínů, které je čtou, nekreslí nic. */
 
-  /* Tuš. MUI light.text, viz hlavičku. */
+  /* Tuš. MUI light.text, viz hlavičku. Ink-3 slouží i pro 12px popisky
+     na neu pozadí #e2e6ec; 0.6 měřilo 4.45:1, tedy těsně pod latkou 4.5:1,
+     proto 0.64 (naměřeno 4.78:1, still vedlejší, ne stavová barva). */
   --ink: rgba(0, 0, 0, 0.87);
   --ink-2: rgba(0, 0, 0, 0.7);
-  --ink-3: rgba(0, 0, 0, 0.6);
+  --ink-3: rgba(0, 0, 0, 0.64);
   --ink-vyp: rgba(0, 0, 0, 0.38);
   --ink-volic: rgba(0, 0, 0, 0.7);
   --ink-3-surf: rgba(0, 0, 0, 0.6);

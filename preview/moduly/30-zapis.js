@@ -218,7 +218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ' /_/';
 
   function prazdno(nadpis, veta, kam) {
-    return '<div class="prazdno lg-empty">' +
+    return '<div class="prazdno neu-card-well">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
@@ -695,7 +695,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).slice(0, 4);
     if (!posledni.length) {
       return '<span class="lbl">LAST · NOTES</span>' +
-        '<div class="lg-empty mt1">Nothing captured yet.</div>';
+        '<div class="neu-card-well mt1">Nothing captured yet.</div>';
     }
     return '<span class="lbl">LAST · NOTES</span>' +
       '<div class="list tight mt1">' + posledni.map(function (w) {
@@ -1214,11 +1214,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      a kam to spadne. Jen cteni z dat, zadna nova vazba. Chipy nese lg. */
   function kodMostu(ceka) {
     var sGuessem = ceka.filter(function (w) { return !!w.navrh; }).length;
-    return '<span class="lg-chip">Capture first</span>' +
-      '<span class="lg-chip">Sort later</span>' +
-      '<span class="lg-chip">' + ceka.length +
+    return '<span class="neu-chip">Capture first</span>' +
+      '<span class="neu-chip">Sort later</span>' +
+      '<span class="neu-chip">' + ceka.length +
       (ceka.length === 1 ? ' waiting' : ' waiting') + '</span>' +
-      '<span class="lg-chip">' + sGuessem + ' with a guess</span>';
+      '<span class="neu-chip">' + sGuessem + ' with a guess</span>';
   }
 
   /** Psaní rukou. Od druhé vlny se píše rovnou na desce do
@@ -1296,7 +1296,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? '<div class="list tight mt1">' + poradi.map(function (d) {
             return radekBoku(velke(d), String(poc[d]));
           }).join('') + '</div>'
-        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
+        : '<div class="neu-card-well mt1">Nothing in the pile.</div>');
   }
 
   /** Kam hromádka spadne, do BOKU. Potvrdit vše je jedno ťuknutí a po
@@ -1323,7 +1323,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<span class="lbl">Where it lands</span>' +
       (radky
         ? '<div class="list tight mt1">' + radky + '</div>'
-        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
+        : '<div class="neu-card-well mt1">Nothing in the pile.</div>');
   }
 
   /** Kdo hromádku nasbíral, do BOKU. Podobizna u řádku je jedno písmeno
@@ -1342,7 +1342,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? '<div class="list tight mt1">' + poradi.map(function (jm) {
             return radekBoku(jm, String(poc[jm]));
           }).join('') + '</div>'
-        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
+        : '<div class="neu-card-well mt1">Nothing in the pile.</div>');
   }
 
   /** Otevřený zápis. Z hledání se do Inboxu chodí s konkrétním

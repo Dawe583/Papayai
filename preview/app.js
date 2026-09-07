@@ -273,6 +273,18 @@ window.Etalon = window.Etalon || {};
       a každý je vlastní zastávka, tak jak to bylo. */
   function slotZnacka(kam, m, on, stul, prvni) {
     var tab = stul ? ' tabindex="' + (on || prvni ? '0' : '-1') + '"' : '';
+    // NEU LISTA na telefonu: slot je neu tlacitko, aktivni je prolis.
+    // Trida slot zustava kvuli mechanice a etalon.css. Pocet a cile
+    // se nemeni, aria-current a popisky zustavaji. Prolis nese
+    // aria-pressed, stin kresli neu.css z var(--neu-*). Na stole se
+    // znacka nemeni, seznam zustava jak byl.
+    if (!stul) {
+      return '<button data-go="' + kam + '" class="slot neu-btn' +
+        (on ? ' on' : '') + '"' +
+        (on ? ' aria-current="page" aria-pressed="true"' : '') + '>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+        '<span class="nm">' + m.jm + '</span></button>';
+    }
     return '<button data-go="' + kam + '" class="slot' + (stul ? ' bok-p' : '') +
       (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + tab + '>' +
       '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
@@ -485,6 +497,12 @@ window.Etalon = window.Etalon || {};
         (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
       var novy;
 
+      // NEU LISTA: deska je mekka vystoupla plocha. Trida neu-card kresli
+      // povrch z var(--neu-*), zadny jiny stin se nepridava. Na stole se
+      // deska nemeni, sidebar zustava jak byl.
+      if (!stul) dock.classList.add('neu-card');
+      else dock.classList.remove('neu-card');
+
       if (stul) {
         // Zastávku tabulátoru dostane dosednutý modul. Když na téhle
         // obrazovce žádný nedosedl, tedy mimo čtyři sloty, v nabídce a na
@@ -534,7 +552,7 @@ window.Etalon = window.Etalon || {};
           // Nabídka je vlastní pohled, takže na to stačí selektor
           // .view[data-view="nabidka"] v etalon.css a značka zůstává
           // pro všechny obrazovky táž.
-          '<button class="medallion zari" data-medailon' +
+           '<button class="medallion zari neu-btn" data-medailon' +
           ' aria-label="Main menu, arrow up for actions">' +
           '<i class="zar"></i><i class="lem"></i><i class="ring"></i>' +
           '<i class="face">' + PECKY + '</i></button>';

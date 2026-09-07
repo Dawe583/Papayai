@@ -355,8 +355,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       dřív než věta. */
   function prazdno(nadpis, veta, kam, kresba) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno lg-empty">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+    return '<div class="prazdno neu-card-well">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
       (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
@@ -3329,11 +3329,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var vazanych = otevrene.filter(function (s) {
       return s.komu && klientiSeZivou[s.komu];
     }).length;
-    return '<span class="lg-chip">' + otevrene.length +
+    return '<span class="neu-chip">' + otevrene.length +
       (otevrene.length === 1 ? ' open promise' : ' open promises') + '</span>' +
-      '<span class="lg-chip">' + zive.length +
+      '<span class="neu-chip">' + zive.length +
       (zive.length === 1 ? ' live job' : ' live jobs') + '</span>' +
-      '<span class="lg-chip">' + vazanych + ' tied to jobs</span>';
+      '<span class="neu-chip">' + vazanych + ' tied to jobs</span>';
   }
 
   // ============================================================
@@ -3667,12 +3667,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</span></summary><div class="crm-obsah"><form data-crm-form="followup" data-id="' + esc(n.id) + '">' +
       crmPole('datum', 'Next contact date', '<input class="q-pole-vstup" type="date" value="' + esc(n.followup || '') + '">') +
       '<p class="muted">Clear the date to use the reminder seven days after sending.</p>' +
-      '<button class="q-btn obrys lg-btn" type="submit">Plan follow up</button></form>' +
+      '<button class="q-btn obrys neu-btn" type="submit">Plan follow up</button></form>' +
       '<form class="mt2" data-crm-form="outcome" data-id="' + esc(n.id) + '">' +
       crmPole('vysledek', 'Reply', '<select class="q-pole-vstup"><option value="won">Accepted</option><option value="lost">Rejected</option></select>') +
       crmPole('duvod', 'Reason (required for rejection)', '<input class="q-pole-vstup" maxlength="200">') +
-      '<button class="q-btn obrys lg-btn" type="submit">Record reply</button></form>' +
-      '<button class="q-btn obrys lg-btn mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
+      '<button class="q-btn obrys neu-btn" type="submit">Record reply</button></form>' +
+      '<button class="q-btn obrys neu-btn mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
       '</div></details>';
   }
 
@@ -3694,7 +3694,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         crmPole('faze', 'Change phase', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
           D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') + '</article>';
     }).join('');
-    if (!s.radky.length) radky = '<div class="pod crm-prazdno lg-empty">No jobs in this phase</div>';
+    if (!s.radky.length) radky = '<div class="pod crm-prazdno neu-card-well">No jobs in this phase</div>';
     return '<section class="sloupec" data-crm-faze="' + s.faze + '" aria-label="' + esc(s.jmeno) + '">' +
       '<div class="crm-hlava"><span class="lbl">' + esc(s.jmeno) + '</span>' +
       '<span class="q-chip mala">' + s.radky.length + '</span></div>' +
@@ -3721,7 +3721,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kanban = p(el, 'crmKanban');
     var aktivniPole = document.activeElement;
     var fazeFocus = kanban && kanban.contains(aktivniPole) && aktivniPole.dataset.crmStage;
-    slozeni(kanban, kod || '<div class="prazdno lg-empty"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
+    slozeni(kanban, kod || '<div class="prazdno neu-card-well"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
     // Zmena faze prekresli karty. Klavesnice zustava na stejnem volici,
     // aby dalsi sipka neskoncila na dokumentu po vymene jeho uzlu.
     if (fazeFocus && !kanban.contains(document.activeElement)) {
@@ -3740,7 +3740,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var host = p(el, 'crmKontakty');
     if (!host || !host.contains(document.activeElement)) {
       slozeni(host, kontakty.map(crmRadekKontaktu).join('') ||
-        '<div class="prazdno lg-empty"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
+        '<div class="prazdno neu-card-well"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
     }
     var klienti = p(el, 'crmKlienti');
     if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
@@ -3940,7 +3940,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }).join('');
         if (host.dataset.slozeno !== kod) {
           host.innerHTML = kod ||
-            '<div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone.</div>';
+            '<div class="prazdno neu-card-well"><b>No contact persons</b>Add who picks up the phone.</div>';
           host.dataset.slozeno = kod;
         }
       }
@@ -3967,7 +3967,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }).join('');
         if (h.dataset.slozeno !== hk) {
           h.innerHTML = hk ||
-            '<div class="lg-empty"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>';
+            '<div class="neu-card-well"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>';
           h.dataset.slozeno = hk;
         }
       }
@@ -4022,8 +4022,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // leadu s duvodem. Nic se nepocita podruhe: vsechno cte D.funkce,
   // ktere uz v data.js jsou (teplo, dnesObvolat, followup,
   // aktivityKlienta, prevedLeada, kontextOsloveni). Stin nenese
-  // zadne nove pravidlo: karty, tlacitka a chipy berou .lg-card,
-  // .lg-btn a .lg-chip z design-system.css.
+  // zadne nove pravidlo: karty, tlacitka a chipy berou .neu-card,
+  // .neu-btn a .neu-chip z design-system.css.
   // ============================================================
 
   /** Stav karty anglicky. Klice drzi data.js (STAVY_KLIENTA),
@@ -4123,7 +4123,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var zaznam = null;
     D.dnesObvolat().forEach(function (r) { if (r && r.klient === id) zaznam = r; });
     if (!zaznam || !zaznam.duvody.length) {
-      return '<div class="lg-empty"><b>Nothing to chase</b>' +
+      return '<div class="neu-card-well"><b>Nothing to chase</b>' +
         'No promise, proposal or next step waits for this client.</div>';
     }
     return '<div class="list tight">' + zaznam.duvody.slice(0, 5).map(function (d) {
@@ -4139,7 +4139,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var dn = DN();
     var stavy = D.aktivityKlienta(id).filter(function (a) { return a && a.druh === 'stav'; });
     if (!stavy.length) {
-      return '<div class="lg-empty"><b>No conversions yet</b>' +
+      return '<div class="neu-card-well"><b>No conversions yet</b>' +
         'Every lead to client move is written here with its reason.</div>';
     }
     return '<div class="list tight">' + stavy.map(function (a) {
@@ -4156,7 +4156,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zakazkyProfilKod(k) {
     var jeho = radkyZakazek(k);
     if (!jeho.length) {
-      return '<div class="lg-empty"><b>No jobs yet</b>' +
+      return '<div class="neu-card-well"><b>No jobs yet</b>' +
         'Start one in Jobs and link it to this client.</div>';
     }
     return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
@@ -4169,7 +4169,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var f = D.followup();
     var kolik = D.dnesObvolat().length;
     function chip(text, n) {
-      return '<span class="lg-chip">' + esc(text + ' ' + n) + '</span>';
+      return '<span class="neu-chip">' + esc(text + ' ' + n) + '</span>';
     }
     return chip('Remind 7 days', f.sedm.length) +
       chip('Call 14 days', f.ctrnact.length) +
@@ -4181,7 +4181,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       cteni jako kanban pod nimi; cislo je pocet zakazek ve fazi. */
   function fazeChipsKod() {
     return crmKanban().filter(function (s) { return s.faze < 6; }).map(function (s) {
-      return '<span class="lg-chip">' + esc(velke(s.jmeno) + ' ' + s.radky.length) + '</span>';
+      return '<span class="neu-chip">' + esc(velke(s.jmeno) + ' ' + s.radky.length) + '</span>';
     }).join('');
   }
 

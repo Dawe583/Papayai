@@ -86,10 +86,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   }
 
-  // Prazdno nese .lg-empty pro sklo a .prazdno pro stare selektory.
+  // Prazdno nese .neu-card-well pro sklo a .prazdno pro stare selektory.
   // Oboji, aby brany cteni nasly stav a sklo melo tvar.
   function prazdno(nadpis, veta) {
-    return '<div class="prazdno lg-empty"><b>' + esc(nadpis) + '</b><span>' + esc(veta) + '</span></div>';
+    return '<div class="prazdno neu-card-well"><b>' + esc(nadpis) + '</b><span>' + esc(veta) + '</span></div>';
   }
 
   function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }

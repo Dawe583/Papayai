@@ -440,11 +440,11 @@
      k sobe jako jeden prostor. Rada se lame, zadna sirka neni pevna,
      na 402 nic nepretece. Chipy fronty pocita modul z D.followup()
      a D.dnesObvolat(), fragment nese jen oznaceni kosu. Stin berou
-     .lg-card, .lg-btn a .lg-chip samy, tady zadny box-shadow neni. */
-  .s-klienti .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-klienti .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
-  .s-klienti .lg-card .lg-row { margin-top: var(--lg-space-sm); }
-  .s-klienti .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+     .neu-card, .neu-btn a .neu-chip samy, tady zadny box-shadow neni. */
+  .s-klienti .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klienti .neu-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .neu-card .neu-rady { margin-top: var(--lg-space-sm); }
+  .s-klienti .neu-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -515,17 +515,17 @@
            a cesty do pipeline, nabidek a slibu. Cisla v chipech pise
            O.klienti v moduly/40-obchod.js z D.followup() a D.dnesObvolat(),
            takze se s pipeline nerozejdou; trasy zustavaji jmenem. -->
-      <div class="lg-card" data-p="crmProstor">
+      <div class="neu-card" data-p="crmProstor">
         <span class="lbl">CRM space</span>
-        <div class="lg-row" data-p="crmFronta" role="status">
-          <span class="lg-chip">Remind 7 days</span>
-          <span class="lg-chip">Call 14 days</span>
-          <span class="lg-chip">Close 30 days</span>
+        <div class="neu-rady" data-p="crmFronta" role="status">
+          <span class="neu-chip">Remind 7 days</span>
+          <span class="neu-chip">Call 14 days</span>
+          <span class="neu-chip">Close 30 days</span>
         </div>
-        <div class="lg-row">
-          <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
-          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
-          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        <div class="neu-rady">
+          <button class="neu-btn" type="button" data-go="pipeline">Pipeline</button>
+          <button class="neu-btn" type="button" data-go="nabidky">Proposals</button>
+          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
         </div>
       </div>
 
@@ -546,14 +546,14 @@
              první den; karty sem patří jen ty, které David zapsal.
              Prázdno se v krabici svisle vystředí, viz .prazdno:only-child
              v hlavičce téhle obrazovky. -->
-        <div class="prazdno lg-empty"><b>No clients yet</b>The first card is created
+        <div class="prazdno neu-card-well"><b>No clients yet</b>The first card is created
           with the client of your first job.</div>
 
       </div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy">New client</button>
-        <button class="q-btn obrys lg-btn" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn plny akcent neu-btn neu-btn-primary" data-akce="novy">New client</button>
+        <button class="q-btn obrys neu-btn" type="button" data-akce="crmPipeline">Pipeline</button>
       </div>
 
       <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
@@ -589,7 +589,7 @@
       <div class="deska-bok mt3">
         <span class="lbl">Attention</span>
         <div class="list tight" data-p="clPozor">
-          <div class="prazdno lg-empty"><b>Nobody is going quiet</b>Cards appear here once
+          <div class="prazdno neu-card-well"><b>Nobody is going quiet</b>Cards appear here once
             one of them stops answering.</div>
         </div>
       </div>
@@ -599,7 +599,7 @@
       <div class="deska-bok mt3">
         <span class="lbl">Revenue</span>
         <div class="list tight" data-p="clObrat">
-          <div class="prazdno lg-empty"><b>No revenue yet</b>A client shows up here with
+          <div class="prazdno neu-card-well"><b>No revenue yet</b>A client shows up here with
             the first invoice they pay.</div>
         </div>
       </div>
@@ -650,7 +650,7 @@
             </button>
           </header>
           <div class="q-kolotoc-pas" data-p="clPece">
-            <div class="prazdno lg-empty"><b>Nobody is in care</b>A client moved to the
+            <div class="prazdno neu-card-well"><b>Nobody is in care</b>A client moved to the
               care phase becomes a card in this strip.</div>
           </div>
         </section>

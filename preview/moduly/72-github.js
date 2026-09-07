@@ -1545,16 +1545,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Tri oddily pod pristupem: prehled, aktivita a stav dat. Cte se ze
   // souboru z Actions a ze snimku, nic se neuklada a nic se nehadá.
   // Kdo je filtr na displeji, pritomnost se nemeri. Cisla se ukazuji
-  // jen se stanim, prazdno nese .lg-empty a stav .lg-chip. Oddily jsou
+  // jen se stanim, prazdno nese .neu-card-well a stav .neu-chip. Oddily jsou
   // ke cteni, zadne nove cile dotyku tim nevznikaji.
   // ============================================================
 
   function lgPrehledHtml(t) {
-    if (!t || !t.kdy) return '<div class="lg-empty">No GitHub snapshot</div>';
+    if (!t || !t.kdy) return '<div class="neu-card-well">No GitHub snapshot</div>';
     var kod = '';
     var lide = Array.isArray(t.lide) ? t.lide : [];
     if (lide.length) {
-      kod += '<div class="lg-card">' + lide.slice(0, 8).map(function (c) {
+      kod += '<div class="neu-card">' + lide.slice(0, 8).map(function (c) {
         return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno(c.gh)) + '</span>' +
           '<span class="lg-vedle">' + esc(D.cislo(c.commitu || 0)) + '</span></div>';
       }).join('') +
@@ -1564,17 +1564,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return r && r.stav !== 'chybi' && (r.commitu || 0) > 0;
     });
     if (aktivni.length) {
-      kod += '<div class="lg-card">' + aktivni.slice(0, 6).map(function (r) {
+      kod += '<div class="neu-card">' + aktivni.slice(0, 6).map(function (r) {
         return '<div class="lg-radek"><span class="lg-jmeno">' + esc(r.repo) + '</span>' +
           '<span class="lg-vedle">' + esc(D.cislo(r.commitu || 0)) + '</span></div>';
       }).join('') +
         '<span class="lg-sub">Active repositories in the file window.</span></div>';
     }
-    return kod || '<div class="lg-empty">No GitHub snapshot</div>';
+    return kod || '<div class="neu-card-well">No GitHub snapshot</div>';
   }
 
   function lgAktivitaHtml(t) {
-    if (!t || !t.kdy) return '<div class="lg-empty">No activity yet</div>';
+    if (!t || !t.kdy) return '<div class="neu-card-well">No activity yet</div>';
     var polozky = [];
     (t.sloucene || []).forEach(function (x) {
       if (!x) return;
@@ -1599,8 +1599,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return 0;
     });
     var vybrane = polozky.slice(0, 8);
-    if (!vybrane.length) return '<div class="lg-empty">No activity yet</div>';
-    return '<div class="lg-card">' + vybrane.map(function (x) {
+    if (!vybrane.length) return '<div class="neu-card-well">No activity yet</div>';
+    return '<div class="neu-card">' + vybrane.map(function (x) {
       var cas = '';
       try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
@@ -1619,21 +1619,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var maTym = !!(t && t.kdy);
     var maSnimek = !!s;
     if (!maTym && !maSnimek) {
-      return '<div class="lg-chipy"><span class="lg-chip">No connection state</span></div>';
+      return '<div class="lg-chipy"><span class="neu-chip">No connection state</span></div>';
     }
     var kod = '<div class="lg-chipy">';
     if (maTym) {
       var st = stariDnu(t.kdy);
       var kdy = '';
       try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
-      kod += '<span class="lg-chip">' + esc('Team file ' + lgStaleSlovo(st) + kdy) + '</span>';
+      kod += '<span class="neu-chip">' + esc('Team file ' + lgStaleSlovo(st) + kdy) + '</span>';
     }
     if (maSnimek) {
       var st2 = -1;
       try { st2 = stariDnu(s.kdy); } catch (e) {}
       var kdy2 = '';
       try { kdy2 = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
-      kod += '<span class="lg-chip">' + esc('My year ' + lgStaleSlovo(st2) + kdy2) + '</span>';
+      kod += '<span class="neu-chip">' + esc('My year ' + lgStaleSlovo(st2) + kdy2) + '</span>';
     }
     kod += '</div>';
     return kod + '<span class="lg-sub">Rows above carry the same age. No presence is tracked.</span>';

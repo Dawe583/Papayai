@@ -223,26 +223,27 @@
   .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice.je-najeti { background: var(--dotek); }
 </style>
 <style>
-  /* LG PROVOZNI POHLED. Oddily pod ukony: kdo jedna, co hori, co prijde
-     a co se stalo. Stejny rezim jako na boardu: prosty obal bez plochy,
-     plocha az v .lg-card uvnitr slotu, prazdno primo ve slotu. Radky bez
-     radiusu, stitky pilulky, tlacitka v prostem obalu. Sirka se nepise,
-     text se lame, cil drzi .lg-btn na 44. */
-  .s-ukony .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
-  .s-ukony .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
-  .s-ukony .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
-  .s-ukony .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
-  .s-ukony .lg-blok .lg-card { margin-top: var(--lg-space-md); }
-  .s-ukony .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
-  .s-ukony .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
-  .s-ukony .lg-radek:first-child { border-top: 0; padding-top: 0; }
-  .s-ukony .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-ukony .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
-  .s-ukony .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
-  .s-ukony .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
-  .s-ukony .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  /* NEU PROVOZNI POHLED. Oddily pod ukony: kdo jedna, co hori, co prijde
+      a co se stalo. Stejny rezim jako na boardu: prosty obal bez plochy,
+      plocha az v .neu-card uvnitr slotu, prazdno primo ve slotu jako
+      .neu-card-well. Radky bez radiusu, stitky pilulky, tlacitka
+      v prostem obalu. Sirka se nepise, text se lame, cil drzi .neu-btn
+      na 44. */
+  .s-ukony .neu-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--s3); }
+  .s-ukony .neu-blok > h2 { margin: 0 0 var(--s1); font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink); overflow-wrap: anywhere; }
+  .s-ukony .neu-blok > p.neu-pod { margin: 0 0 var(--s2); font-size: var(--t6); line-height: 1.4; color: var(--ink-3); overflow-wrap: anywhere; }
+  .s-ukony .neu-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-ukony .neu-blok .neu-card { margin-top: var(--s2); }
+  .s-ukony .neu-blok [data-p] > .neu-card:first-child { margin-top: 0; }
+  .s-ukony .neu-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); min-width: 0; padding: var(--s1) 0; border-top: 1px solid var(--neu-stin-tmavy); }
+  .s-ukony .neu-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-ukony .neu-radek .neu-jmeno { flex: 1 1 auto; min-width: 0; color: var(--ink); font-size: var(--t5); line-height: var(--t5-lh); overflow-wrap: anywhere; }
+  .s-ukony .neu-radek .neu-vedle { flex: none; color: var(--ink-3); font-size: var(--t6); line-height: var(--t6-lh); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .s-ukony .neu-sub { display: block; margin-top: var(--s1); color: var(--ink-3); font-size: var(--t6); line-height: var(--t6-lh); overflow-wrap: anywhere; }
+  .s-ukony .neu-chipy { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+  .s-ukony .neu-akce { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
   @container deska (min-width: 858px) {
-    body.app .view .screen.s-ukony > .stage > .lg-blok { grid-column: 1 / -1; }
+    body.app .view .screen.s-ukony > .stage > .neu-blok { grid-column: 1 / -1; }
   }
 </style>
 <div class="phone">
@@ -467,31 +468,31 @@
         </div>
       </div>
 
-      <!-- LG PROVOZNI POHLED. Kdo jedna, co hori, co prijde a co se
+      <!-- NEU PROVOZNI POHLED. Kdo jedna, co hori, co prijde a co se
            stalo. Obsah pisi sloty zive z dat, nadpisy a vety jsou
            konstrukce. Kdo je filtr na displeji, pritomnost se nemeri. -->
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Acting as</h2>
-        <p class="lg-pod">Who acts from this device. Who is a display filter, not access control. No presence is tracked.</p>
-        <div data-p="lgKdo"><div class="lg-empty">No member selected</div></div>
+        <p class="neu-pod">Who acts from this device. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgKdo"><div class="neu-card-well">No member selected</div></div>
       </div>
 
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Blockers</h2>
-        <p class="lg-pod">Urgent jobs and promises from this database.</p>
-        <div data-p="lgBlokery"><div class="lg-empty">No blockers</div></div>
+        <p class="neu-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"><div class="neu-card-well">No blockers</div></div>
       </div>
 
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Upcoming</h2>
-        <p class="lg-pod">Next deadlines from jobs, promises and invoices in this database.</p>
-        <div data-p="lgTerminy"><div class="lg-empty">No upcoming deadlines</div></div>
+        <p class="neu-pod">Next deadlines from jobs, promises and invoices in this database.</p>
+        <div data-p="lgTerminy"><div class="neu-card-well">No upcoming deadlines</div></div>
       </div>
 
-      <div class="lg-blok">
+      <div class="neu-blok">
         <h2>Activity</h2>
-        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
-        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
+        <p class="neu-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"><div class="neu-card-well">No activity yet</div></div>
       </div>
 
       <span class="lbl mt3 pata deska-bok">Drag the papaya down to go back</span>

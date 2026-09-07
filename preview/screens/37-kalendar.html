@@ -76,7 +76,7 @@
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
   .s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
   .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
-  .s-kalendar .kal-sipka:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .kal-sipka:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
 
   /* View toolbar takes the full head width and splits it evenly:
      four views are four equal choices. Each segment lands on 44px
@@ -116,7 +116,7 @@
   /* Today is a ring around the number, not a frame around the cell.
      A full cell frame would draw one big rounded square among bare
      numbers. The ring is a border, never a shadow: shadows outside
-     lg- tokens trip the STROP_MIMO ratchet. */
+     neu- tokens keep the STROP_MIMO ratchet honest. */
   .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
   .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
@@ -131,7 +131,7 @@
     background: var(--akcent);
     color: var(--akcent-tuz);
   }
-  .s-kalendar .kal-dny .q-den:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 1px; }
+  .s-kalendar .kal-dny .q-den:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 1px; }
 
   /* Weekday header centers like the digits below it. */
   .s-kalendar .kal-hlavicka > span {
@@ -174,7 +174,7 @@
     flex: none;
   }
   /* Ring: invoice and dated deadline. Border instead of the old inset
-     shadow, which has no standing outside lg- tokens. */
+     shadow, which has no standing outside neu- tokens. */
   .s-kalendar .kal-tecka.t-faktura {
     background: none;
     border: 1px solid var(--ink-3);
@@ -271,18 +271,18 @@
     padding: 0 var(--lg-space-lg);
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
-    color: var(--lg-text-secondary);
-    background: var(--lg-glass-fill);
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-full);
+    color: var(--neu-ink);
+    background: var(--neu-povrch);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: 999px;
     cursor: pointer;
   }
   .s-kalendar .plan-chip[aria-pressed="true"] {
-    color: var(--lg-text-primary);
-    background: var(--lg-glass-fill-elevated);
-    border-color: var(--lg-focus);
+    color: var(--neu-ink);
+    background: var(--neu-povrch);
+    border-color: var(--neu-focus);
   }
-  .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-filtry {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -291,7 +291,7 @@
   }
   .s-kalendar .plan-pole { display: block; min-width: 0; }
   .s-kalendar .plan-pole .lbl { display: block; margin-bottom: 4px; }
-  .s-kalendar .plan-pole .lg-input { max-width: 100%; }
+  .s-kalendar .plan-pole .neu-input { max-width: 100%; }
   .s-kalendar .plan-radek {
     display: flex;
     align-items: flex-start;
@@ -302,10 +302,10 @@
     min-height: 44px;
     margin: 0;
     padding: 10px var(--lg-space-md);
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-sm);
-    background: var(--lg-glass-fill);
-    color: var(--lg-text-primary);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: var(--neu-radius);
+    background: var(--neu-povrch);
+    color: var(--neu-ink);
     font: inherit;
     font-size: var(--lg-font-size-md);
     line-height: var(--lg-line-base);
@@ -314,7 +314,7 @@
   button.s-kalendar.plan-radek,
   .s-kalendar button.plan-radek { cursor: pointer; }
   .s-kalendar .plan-radek + .plan-radek { margin-top: var(--lg-space-sm); }
-  .s-kalendar .plan-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-radek:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-znacka {
     flex: none;
     width: 16px;
@@ -328,7 +328,7 @@
     display: block;
     min-width: 0;
     overflow-wrap: anywhere;
-    color: var(--lg-text-primary);
+    color: var(--neu-ink);
   }
   .s-kalendar .plan-pod {
     display: block;
@@ -336,7 +336,7 @@
     margin-top: 2px;
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
     overflow-wrap: anywhere;
   }
   .s-kalendar .plan-bok {
@@ -347,7 +347,7 @@
     gap: 4px;
     max-width: 40%;
   }
-  .s-kalendar .plan-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-kalendar .plan-bok .neu-chip { max-width: 100%; overflow-wrap: anywhere; }
   .s-kalendar .plan-ukon {
     flex: none;
     align-self: center;
@@ -355,23 +355,23 @@
     padding: 0 var(--lg-space-md);
     font: inherit;
     font-size: var(--lg-font-size-sm);
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
     background: none;
-    border: 1px solid var(--lg-glass-border);
-    border-radius: var(--lg-radius-sm);
+    border: 1px solid var(--neu-ink-3);
+    border-radius: var(--neu-radius);
     cursor: pointer;
   }
-  .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
   .s-kalendar .plan-skupina {
     margin: var(--lg-space-xl) 0 var(--lg-space-sm);
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
     font-weight: 600;
-    color: var(--lg-text-secondary);
+    color: var(--neu-ink);
   }
   .s-kalendar .plan-skupina:first-child { margin-top: 0; }
-  .s-kalendar [data-p="agendaSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
+  .s-kalendar [data-p="agendaSeznam"] .neu-card-well { margin-top: var(--lg-space-sm); }
 </style>
 <div class="phone">
   <div class="screen s-kalendar" data-slot="kalendar">
@@ -449,17 +449,17 @@
             <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
           </div>
           <div class="plan-filtry mt1">
-            <label class="plan-pole"><span class="lbl">Client</span><select class="lg-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
-            <label class="plan-pole"><span class="lbl">Project</span><select class="lg-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
-            <label class="plan-pole"><span class="lbl">Person</span><select class="lg-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+            <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+            <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+            <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
           </div>
           <div class="plan-tvorba mt2">
-            <button class="lg-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
-            <button class="lg-btn" type="button" data-akce="pridejUkol">Add a task</button>
-            <button class="lg-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+            <button class="neu-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
+            <button class="neu-btn" type="button" data-akce="pridejUkol">Add a task</button>
+            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
           </div>
           <div class="mt2" data-p="agendaSeznam">
-            <div class="lg-empty">
+            <div class="neu-card-well">
               <b>Nothing planned</b>
               <span>Deadlines, meetings, follow-ups and tasks land here with their day.</span>
             </div>
@@ -525,7 +525,7 @@
         <div class="mt3" data-p="kalSeznamBlok" hidden>
           <span class="lbl">Month · Events</span>
           <div class="q-seznam mt1" data-p="kalSeznam">
-            <div class="lg-empty">
+            <div class="neu-card-well">
               <b>Nothing this month</b>
               <span>Deadlines, meetings and promises show up here as they are made.</span>
             </div>
@@ -540,7 +540,7 @@
           <span class="lbl">Day · Events</span>
           <div class="pod mt1 muted" data-p="denPod">Tap a day in the grid.</div>
           <div class="q-seznam mt1" data-p="denSeznam">
-            <div class="lg-empty">
+            <div class="neu-card-well">
               <b>No day picked</b>
               <span>Tap a day in the grid to see what it carries.</span>
             </div>
@@ -551,8 +551,8 @@
              all-day VEVENTs, UID built from the kind and the source row
              id, so re-exporting never duplicates a phone entry. -->
         <div class="center mt3">
-          <button class="lg-btn" type="button" data-akce="dnes">Today</button>
-          <button class="lg-btn" type="button" data-akce="ics">Download .ics</button>
+          <button class="neu-btn" type="button" data-akce="dnes">Today</button>
+          <button class="neu-btn" type="button" data-akce="ics">Download .ics</button>
         </div>
       </div>
 
@@ -561,7 +561,7 @@
       <div class="deska-bok mt4" data-p="bokPripravy">
         <span class="lbl">Upcoming · Next five</span>
         <div class="list tight mt2" data-p="kalPripravy">
-          <div class="lg-empty">
+          <div class="neu-card-well">
             <b>Nothing planned ahead</b>
             <span>The nearest five events line up here.</span>
           </div>
@@ -572,7 +572,7 @@
       <div class="deska-bok mt3">
         <span class="lbl">This week · Counts</span>
         <div class="list tight mt2" data-p="kalTyden">
-          <div class="lg-empty">
+          <div class="neu-card-well">
             <b>Nothing this week</b>
             <span>Event counts by kind line up here.</span>
           </div>
