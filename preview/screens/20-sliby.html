@@ -424,6 +424,11 @@
     margin-left: auto;
   }
   .s-sliby .hlava-prstenec:empty { display: none; }
+
+  /* LG WORKSPACE. Sliby patri k praci: vlastnik, klient, termin a vazba
+     na zakazku v jedne karte. Rada se lame, na 402 nic nepretece. */
+  .s-sliby .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-sliby .lg-card { margin-top: var(--lg-space-xl); }
 </style>
 <div class="phone">
   <div class="screen s-sliby">
@@ -532,6 +537,19 @@
           </div>
         </div>
 
+      </div>
+
+      <div class="lg-card" data-p="workVazbyKarta">
+        <span class="lbl">Work links</span>
+        <div class="lg-row" data-p="workVazby" role="status">
+          <span class="lg-chip">Jobs</span>
+          <span class="lg-chip">Promises</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        </div>
       </div>
 
       <!-- Seznam podle voliče. Sliby mají zaškrtátko s odskokem, nabídka
@@ -644,7 +662,7 @@
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Promise</span></button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy"><span data-p="akce">Promise</span></button>
       </div>
 
     </div>

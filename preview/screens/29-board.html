@@ -230,6 +230,32 @@
      vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
      Za body.plochy, tedy ve skle se nezmění nic. */
 </style>
+<style>
+  /* LG PROVOZNI POHLED. Nove oddily pod rozdelovnikem: clenove, blokery,
+     terminy a aktivita. Stoji na lg tokenech, zadne stare tokeny tu nejsou,
+     aby den i noc drzelo sklo samo. Obal je prosty blok bez plochy a bez
+     stinu, takze pretek tridy F nema co merit. Plochu nese az .lg-card
+     uvnitr slotu, prazdno nese .lg-empty primo ve slotu, nikdy karta
+     v karte. Radky nemaji radius, stitky jsou pilulky a tlacitka lezi
+     v prostem obalu, takze primy potomek karty nikdy nenese radius pres
+     4 mimo pilulku. Sirka se nepise, blok plni rodice, text se lame. */
+  .s-board .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-board .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-board .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-board .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-board .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-board .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-board .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-board .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-board .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-board .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-board .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-board > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
+</style>
 <div class="phone">
   <div class="screen s-board">
     <i class="notch"></i>
@@ -427,6 +453,35 @@
           </div>
         </div>
         <span class="lbl mt2">Same for the whole team, unlike the cards</span>
+      </div>
+
+      <!-- LG PROVOZNI POHLED. Ctvery oddil pod rozdelovnikem: kdo tu je,
+           co hori, co prijde a co se stalo. Nadpisy a vety jsou konstrukce,
+           obsah pisi sloty zive z dat. Kdo je filtr na displeji, ne pristup,
+           pritomnost se nemeri a zadny text ji nenaznacuje. Sdilena cisla
+           nesou stari souboru, bez nej by vypadala cerstve vzdycky. -->
+      <div class="lg-blok">
+        <h2>Members</h2>
+        <p class="lg-pod">Who owns what in this database. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgClenove"><div class="lg-empty">No members yet</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Blockers</h2>
+        <p class="lg-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"><div class="lg-empty">No blockers</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Upcoming</h2>
+        <p class="lg-pod">Next deadlines from owned work in this database.</p>
+        <div data-p="lgTerminy"><div class="lg-empty">No upcoming deadlines</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
       </div>
 
     </div>

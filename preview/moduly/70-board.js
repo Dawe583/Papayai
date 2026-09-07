@@ -614,6 +614,195 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // LG PROVOZNI POHLED
+  //
+  // Ctvery oddil pod kartami: clenove, blokery, terminy a aktivita.
+  // Vsechno se cte z toho, co uz v pristupnych datech lezi, nic se
+  // neuklada a nic se nehadá. Kdo je filtr na displeji, ne pristup,
+  // pritomnost se nemeri, takze zadny text nesmi znit jako pritomnost.
+  // Sdilena cisla nesou stari souboru. Prazdno nese .lg-empty, stav
+  // nese .lg-chip, akce nese .lg-btn s cilem 44. Karta v karte tu neni:
+  // slot drzi bud karty, nebo jedno prazdno.
+  // ============================================================
+
+  function lgRole(id) {
+    var out = '';
+    try {
+      D.lide().forEach(function (c) { if (c && c.id === id && c.role) out = String(c.role); });
+    } catch (e) {}
+    return out;
+  }
+
+  function lgVlastnik(kdo) {
+    if (!kdo) return 'Unassigned';
+    try { return D.jmenoCloveka(kdo) || 'Unassigned'; } catch (e) { return 'Unassigned'; }
+  }
+
+  function lgNazev(x) {
+    if (!x) return 'Untitled';
+    return (x.cislo ? x.cislo + ' ' : '') + (x.nazev || 'Untitled');
+  }
+
+  function lgStari(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    try {
+      var den = 24 * 60 * 60 * 1000;
+      var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+      return rozdil < 0 ? 0 : rozdil;
+    } catch (e) { return -1; }
+  }
+
+  function lgSdilenyChip() {
+    var t = tymZvenku();
+    if (!t) return '<div class="lg-chipy"><span class="lg-chip">Shared data missing</span></div>';
+    var st = lgStari(t.kdy);
+    var slovo = st < 0 ? 'Shared data missing'
+      : (st <= 1 ? 'Shared data fresh' : (st <= 4 ? 'Shared data ageing' : 'Shared data stale'));
+    var kdy = '';
+    try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+    return '<div class="lg-chipy"><span class="lg-chip">' + esc(slovo + kdy) + '</span></div>';
+  }
+
+  function lgClenoveHtml(r) {
+    var clenove = (r && r.lide) || [];
+    if (!clenove.length) return '<div class="lg-empty">No members yet</div>';
+    var zivych = 0;
+    try { zivych = D.zive().length; } catch (e) { zivych = 0; }
+    var kod = '<div class="lg-card"><div class="lg-chipy">' +
+      '<span class="lg-chip">' + esc(D.kusy(zivych, 'active job')) + '</span>' +
+      '<span class="lg-chip">' + esc(D.kusy(r.kolik, 'work item')) + '</span>' +
+      '</div></div>';
+    clenove.forEach(function (s) {
+      var role = lgRole(s.id);
+      var focus = radkyKarty(s)[0] || null;
+      var stav = (focus && r.nazvyStavu && r.nazvyStavu[focus.stav]) || (focus && focus.stav) || '';
+      kod += '<div class="lg-card">' +
+        '<div class="lg-radek"><span class="lg-jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
+        '<span class="lg-vedle">' + esc(D.kusy(s.kolik, 'work item')) + '</span></div>' +
+        '<span class="lg-sub">' + esc(role ? 'Role: ' + role : 'Role not set') + '</span>' +
+        '<span class="lg-sub">' + esc(focus ? 'Focus: ' + lgNazev(focus) + (stav ? ', ' + stav : '') : 'Focus: no open work') + '</span>' +
+        '</div>';
+    });
+    if (r.nepriradeno && r.nepriradeno.kolik > 0) {
+      var f = radkyKarty(r.nepriradeno)[0] || null;
+      kod += '<div class="lg-card">' +
+        '<div class="lg-radek"><span class="lg-jmeno">Unassigned</span>' +
+        '<span class="lg-vedle">' + esc(D.kusy(r.nepriradeno.kolik, 'work item')) + '</span></div>' +
+        '<span class="lg-sub">' + esc(f ? 'Focus: ' + lgNazev(f) : 'Focus: no open work') + '</span>' +
+        '</div>';
+    }
+    return kod;
+  }
+
+  function lgBlokeryHtml(r) {
+    var radky = ((r && r.radky) || []).filter(function (x) { return x && x.stav === 'hori'; });
+    if (!radky.length) return '<div class="lg-empty">No blockers</div>';
+    var ukaz = radky.slice(0, 6);
+    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
+        '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
+    }).join('') +
+      (radky.length > ukaz.length
+        ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="zakazky">Open Jobs</button></div></div>';
+    return kod;
+  }
+
+  function lgTerminyHtml(r) {
+    var radky = ((r && r.radky) || []).filter(function (x) { return x && x.termin; })
+      .sort(function (a, b) { return a.termin < b.termin ? -1 : (a.termin > b.termin ? 1 : 0); });
+    if (!radky.length) return '<div class="lg-empty">No upcoming deadlines</div>';
+    var ukaz = radky.slice(0, 5);
+    var kod = '<div class="lg-card">' + ukaz.map(function (x) {
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(lgNazev(x)) + '</span>' +
+        '<span class="lg-vedle">' + esc(lgVlastnik(x.kdo) + (x.kdy ? ', ' + x.kdy : '')) + '</span></div>';
+    }).join('') +
+      (radky.length > ukaz.length
+        ? '<span class="lg-sub">' + esc('Showing ' + ukaz.length + ' of ' + radky.length) + '</span>' : '') +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="kalendar">Open Calendar</button></div></div>';
+    return kod;
+  }
+
+  function lgAktivitaHtml() {
+    var polozky = [];
+    var dnes = '';
+    var od = '';
+    try {
+      dnes = D.den(D.dnes());
+      od = D.den(new Date(D.zDne(dnes).getTime() - 29 * 86400000));
+    } catch (e) {}
+    try {
+      var rep = D.report(od || '0000-00-00', dnes || '9999-99-99', '');
+      (rep.faze || []).forEach(function (f) {
+        var vlastnik = 'Unassigned';
+        try { var z = D.zakazka(f.id); if (z) vlastnik = lgVlastnik(z.kdo); } catch (e) {}
+        polozky.push({
+          kdy: f.kdy || '', herec: vlastnik,
+          text: 'moved ' + ((f.cislo ? f.cislo + ' ' : '') + (f.nazev || 'Untitled')) + ' to ' + (f.faze || ''),
+          odhad: false
+        });
+      });
+      var vse = [];
+      try { vse = (D.db && D.db.sliby) || []; } catch (e) { vse = []; }
+      (rep.sliby || []).forEach(function (s) {
+        var vlastnik2 = 'Unassigned';
+        for (var i = 0; i < vse.length; i++) {
+          if (vse[i] && vse[i].id === s.id) { vlastnik2 = lgVlastnik(vse[i].kdo); break; }
+        }
+        polozky.push({
+          kdy: s.kdy || '', herec: vlastnik2,
+          text: 'kept promise ' + (s.text || 'promise'), odhad: !!s.odhad
+        });
+      });
+    } catch (e) {}
+    var chip = lgSdilenyChip();
+    try {
+      var t = tymZvenku();
+      if (t) {
+        (t.sloucene || []).forEach(function (x) {
+          if (!x) return;
+          var jm = '';
+          try { var clo = D.clovekPodleGh(x.kdo); jm = clo ? clo.jm : (x.kdo || ''); } catch (e) { jm = x.kdo || ''; }
+          polozky.push({ kdy: x.kdy || '', herec: jm || 'Unknown account',
+            text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request'), odhad: false });
+        });
+        (t.pr || []).forEach(function (x) {
+          if (!x) return;
+          var jm2 = '';
+          try { var c2 = D.clovekPodleGh(x.kdo); jm2 = c2 ? c2.jm : (x.kdo || ''); } catch (e) { jm2 = x.kdo || ''; }
+          polozky.push({ kdy: '', herec: jm2 || 'Unknown account',
+            text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+              (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+        });
+        (t.issues || []).forEach(function (x) {
+          if (!x) return;
+          var jm3 = '';
+          try { var c3 = D.clovekPodleGh(x.kdo); jm3 = c3 ? c3.jm : (x.kdo || ''); } catch (e) { jm3 = x.kdo || ''; }
+          polozky.push({ kdy: '', herec: jm3 || 'Unknown account',
+            text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+              (x.dnu ? ', open ' + D.dnu(x.dnu) : ''), odhad: false });
+        });
+      }
+    } catch (e) {}
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return chip + '<div class="lg-empty">No activity yet</div>';
+    var radky = vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      if (x.odhad && cas) cas += ' estimated';
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('');
+    return '<div class="lg-card">' + chip + radky +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-go="github">Open GitHub</button></div></div>';
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -764,6 +953,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '');
       slozeni(p(el, 'boardStavy'), poStavech(r, sl));
       slozeni(p(el, 'spolecne'), spolecne());
+      slozeni(p(el, 'lgClenove'), lgClenoveHtml(r));
+      slozeni(p(el, 'lgBlokery'), lgBlokeryHtml(r));
+      slozeni(p(el, 'lgTerminy'), lgTerminyHtml(r));
+      slozeni(p(el, 'lgAktivita'), lgAktivitaHtml());
 
       // Karty dosednou po jedné, ale jen při vstupu na obrazovku. Při
       // aktualizaci se hýbe řádek, kterého se úkon týkal, ne celá deska.

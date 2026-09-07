@@ -630,7 +630,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var popis = 'Weeks of the file window, each with GitHub commits as an outline' +
       (sJa ? ', the filled part of the outline is the commits of the person at the device' : '') +
       ', full ink on labels of weeks the report period crosses';
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    /* Jednotna vrstva: jednotky a obdobi a tabulka jako druha cesta vedle
+       tooltipu. Flex v .bars se nemeni. */
+    try {
+      var gg = G;
+      if (gg && typeof gg.popis === 'function') {
+        gg.popis(host, { titulek: popis, jednotka: 'commits',
+          obdobi: r && r.od && r.do ? (D.datumKratce(r.od) + ' to ' + D.datumKratce(r.do)) : '' });
+      }
+      if (gg && typeof gg.tabulka === 'function') {
+        gg.tabulka(host, tydny.map(function (x) {
+          return { popis: 'Week of ' + D.datumKratce(x.od), hodnota: D.kusy(x.commitu, 'commit') };
+        }), { nadpis: 'Weeks' });
+      }
+    } catch (chyba) {
+      if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    }
 
     ukaz(el, 'oknoVeta', !protnuto);
     if (!protnuto) {
@@ -1553,6 +1568,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       popis: 'Commits by week of the GitHub window' +
         ((sJa && kdoId) ? ', mine only' : ''),
       jednotka: 'commits',
+      obdobi: 'file window',
+      tabulka: tydny.map(function (x, i) {
+        return { popis: D.datumKratce(x.od), hodnota: D.kusy(hodnoty[i] || 0, 'commit') };
+      }),
+      nadpisTabulky: 'Commits by week',
       prazdno: 'No commits in the file window'
     });
   }
@@ -1600,7 +1620,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       tvarLegendy: 'svisle',
       pruhy: true,
       procenta: true,
-      popis: 'Share of commits by person over the file window'
+      popis: 'Share of commits by person over the file window',
+      obdobi: 'file window',
+      tabulka: dv.map(function (x) {
+        return { popis: x.jm, hodnota: D.kusy(x.commitu || 0, 'commit') };
+      }),
+      nadpisTabulky: 'Commits by person'
     });
   }
 

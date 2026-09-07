@@ -1,59 +1,58 @@
 // ============================================================
-// KALENDAR (vlna 5B, docs/25-vlna5-funkce.md, oddíl F1).
-// Jeden pohled na to, co přichází, z dat, která už appka má:
-// fáze a termíny zakázek (db.zakazky), lhůty faktur (db.platby),
-// sliby (db.sliby) a nálezy Radaru (window.Etalon.zvenku). Všechno
-// počítá D.udalosti() a D.udalostiVse() v data.js, tady se jen kreslí.
-// Od vlny 16 k tomu přibývají deadliny úkolů a konce smluv: skládá je
-// kalendarPlus na konci souboru a spojuje vseUdalosti() níž (mezera M13).
+// KALENDAR as planning surface (Liquid Glass rebuild).
+// One surface for everything with a day. Agenda is the default view
+// on mobile, month and week grids and the month list stay where they
+// make sense, tapping a day opens its detail under the grid.
 //
-// Mřížka měsíce, seznam dne pod mřížkou, export .ics přes Blob
-// (táž cesta jako záloha v 50-system.js) a tři boky na desce.
-// Žádná nová perzistence: co tu leží, je pohled, ne záznam. Jediný
-// zápis, který odsud vede, vznikl 2. září s tažením: nesplněný slib se
-// přetáhne z řádku dne na jinou buňku mřížky a přepíše se mu pole
-// termin (oddíl PŘESUN SLIBU TAŽENÍM). Je to změna existujícího
-// záznamu jedinou povolenou cestou, tedy D.zmen, ne nová hromada dat.
+// Everything is read live from shared sources, never stored twice:
+// job milestones, invoice dues, promises, radar closings and meetings
+// come through D.udalostiVse(), task deadlines and contract endings
+// through kalendarPlus below, my own tax and insurance dates through
+// D.mojeTerminy(), statutory obligations through D.terminovnik() and
+// proposal follow ups through D.followup(). One source never grows
+// a second record next to itself here.
+//
+// Writing goes through existing doors only: meetings through
+// Etalon.schuzky, tasks through Etalon.ukoly, a dragged promise moves
+// through D.zmen on its own slib record. Editing otherwise lives on
+// the owning screen behind data-go links.
 // ============================================================
 (function () {
 'use strict';
 
-// Registrace musí stát na window.Etalon.obrazovky, tam ji hledá rám.
-// Skeleton ji zakládal přímo na window.Etalon a obrazovka proto
-// nekreslila nic; týž vzor jako v ostatních modulech.
 window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 var O = window.Etalon.obrazovky;
 var D = window.Etalon.data;
 
-// Pohyb a zvuk jsou volitelné vrstvy sestavení, obrazovka se o ně
-// nesmí opřít. Náhrady končí ve stejném stavu, jen okamžitě.
+// Motion and sound are optional build layers, the screen must not lean
+// on them. Fallbacks end in the same state, only at once.
 var P = window.Etalon.pohyb || {
   zmena: function (el, t) { if (el) el.textContent = t; },
   lamely: function () {}
 };
 var Z = window.Etalon.zvuk || { cvak: function () {} };
 
-// Rám se skládá až za moduly, takže se hledá při každém použití.
+// The frame assembles after the modules, so it is looked up on use.
 function A() { return window.Etalon.app; }
 
 function rekni(text) { var a = A(); if (a) a.rekni(text); }
 
 // ============================================================
-// NÁŘADÍ
+// TOOLS
 // ============================================================
 
 function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
 
-/** Zápis textu jen při změně. Kresli běží při každé změně dat a
-    zbytečný zápis rozhýbe přechody i stisk pod prstem. */
+/** Text write on change only. Kresli runs on every data change and a
+    needless write would restart transitions and the press state. */
 function pis(el, klic, text) {
   var x = p(el, klic);
   if (x && x.textContent !== text) x.textContent = text;
   return x;
 }
 
-/** Zapíše obsah, jen když se opravdu změnil. Týž důvod jako u pis(),
-    jen pro skládané bloky, které modul drží jako celek. */
+/** Content write on change only. Same reason as pis(), for composed
+    blocks the module owns as a whole. */
 function slozeni(host, kod) {
   if (!host || host.dataset.slozeno === kod) return host;
   host.innerHTML = kod;
@@ -61,7 +60,7 @@ function slozeni(host, kod) {
   return host;
 }
 
-/** Jména a názvy píše uživatel, do značek nesmí nic syrového. */
+/** Names and titles are typed by people, nothing raw goes to markup. */
 function esc(s) {
   return String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -70,8 +69,8 @@ function esc(s) {
 
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-// Delší jméno se v boku ustřihne. Zalomené na dva řádky by z řádku
-// udělalo odstavec a bok přerostl seznam, ke kterému patří.
+// A long name is cut in the rail. Wrapped to two lines it would turn
+// the row into a paragraph and the rail would outgrow its list.
 var JMENO_STROP = 24;
 
 function zkrat(text) {
@@ -79,26 +78,28 @@ function zkrat(text) {
   return t.length > JMENO_STROP ? t.slice(0, JMENO_STROP - 1).trim() + '\u2026' : t;
 }
 
-// Klíče druhů jsou české (datové), na displeji je mapa anglická.
-// Pořadí je zároveň pořadím teček v poli dne a řádků legendy.
-// Schuzka je ERPNext appointment. Od vlny 17 ji nese D.udalostiVse()
-// z data.js (sesberUdalosti), takze tady uz se nic neprimichava:
-// kdo by kolekci schuzek pridal jeste jednou, uvidi kazdou schuzku
-// dvakrat, v mrizce i v boku.
+// Kind keys are Czech (data), the display map is English. The order is
+// also the order of marks in a day cell and of legend rows. Meeting is
+// an ERPNext appointment and arrives through D.udalostiVse() from
+// data.js (sesberUdalosti): whoever mixed the meeting collection in a
+// second time would see every meeting twice, in the grid and in rails.
 var DRUH = {
-  'zakazka': 'Job phase',
-  'faktura': 'Invoice due',
-  'slib': 'Promise',
-  'nalez': 'Radar finding',
+  'zakazka': 'Job milestone',
+  'faktura': 'Deadline',
+  'slib': 'Follow-up',
+  'nalez': 'Milestone',
   'schuzka': 'Meeting',
-  'ukol': 'Task deadline',
-  'smlouva': 'Contract ends',
-  'moje': 'My own deadline'
+  'ukol': 'Task',
+  'smlouva': 'Deadline',
+  'moje': 'My own deadline',
+  'povinnost': 'Obligation',
+  'followup': 'Follow-up'
 };
-var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'schuzka', 'ukol', 'smlouva', 'moje'];
+var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'schuzka', 'ukol',
+  'smlouva', 'moje', 'povinnost', 'followup'];
 
-// Krátký význam tečky pro legendu. Jediné místo s větou o značení,
-// aby se mřížka a legenda nerozešly.
+// Short meaning of a mark for the legend. The single place with a
+// sentence about marking, so grid and legend cannot drift apart.
 var VYZNAM = {
   'zakazka': 'deadline of a job',
   'faktura': 'payment due on an invoice',
@@ -107,12 +108,49 @@ var VYZNAM = {
   'schuzka': 'agreed meeting',
   'ukol': 'day a task is due',
   'smlouva': 'day a contract runs out',
-  'moje': 'my own tax or insurance date'
+  'moje': 'my own tax or insurance date',
+  'povinnost': 'statutory duty from Deadlines',
+  'followup': 'sent offer with no reply'
 };
 
-// Stav modulu: zobrazovaný měsíc (první den jako Datum) a rozbalený
-// den (řetězec YYYY-MM-DD). Obojí žije jen na obrazovce, nic se
-// neukládá: kalendář si pamatuje polohu do odchodu ze view.
+// ============================================================
+// PLANNING KINDS AND FILTERS
+//
+// Five planning kinds over the ten event kinds above. A milestone is a
+// date the work moves towards (job phase, radar closing), a deadline
+// is a date money or law moves towards (invoice, contract, my own
+// tax, statutory duty), a meeting is agreed time, a follow-up is an
+// open word (promise, unanswered proposal), a task is my own work item.
+var TYP = {
+  'deadline': ['faktura', 'smlouva', 'moje', 'povinnost'],
+  'meeting': ['schuzka'],
+  'followup': ['slib', 'followup'],
+  'task': ['ukol'],
+  'milestone': ['zakazka', 'nalez']
+};
+var TYPJMENO = {
+  'deadline': 'Deadline',
+  'meeting': 'Meeting',
+  'followup': 'Follow-up',
+  'task': 'Task',
+  'milestone': 'Milestone'
+};
+
+function typDruhu(druh) {
+  var k;
+  for (k in TYP) {
+    if (TYP[k].indexOf(druh) >= 0) return k;
+  }
+  return '';
+}
+
+// Filter state lives on the screen only, nothing is stored: it is the
+// position of a hand above the surface, not a property of the data.
+var filtry = { typ: 'vse', klient: '', zakazka: '', clovek: '' };
+var rozsah = 'vse';
+
+// Module state: shown month (first day as Date) and expanded day
+// (YYYY-MM-DD string). Both live on the screen only.
 var mesic = null;
 var vybranyDen = '';
 
@@ -126,37 +164,89 @@ function posunMesic(kolik) {
 }
 
 /* ============================================================
-   VŠECHNY UDÁLOSTI, VČETNĚ ÚKOLŮ A SMLUV (mezera M13)
+   ALL DATED ITEMS, INCLUDING DUTIES AND NUDGES
 
-   D.udalosti() a D.udalostiVse() znají čtyři zdroje: zakázky, faktury,
-   sliby a nálezy Radaru. Deadline úkolu a konec smlouvy mezi nimi
-   nejsou, přitom obojí v datech leží (db.ukoly, db.smlouvy) a obojí má
-   den, kvůli kterému se kalendář otevírá. Skládá je kalendarPlus na
-   konci tohohle souboru, jenže do vlny 16 ho nevolal nikdo: bylo to
-   napsané a odpojené, tedy mrtvý kód.
+   D.udalosti() and D.udalostiVse() know job, invoice, promise, radar
+   and meeting sources. Statutory obligations (D.terminovnik) and
+   proposal follow ups (D.followup) are missing between them, yet both
+   have a day the planner opens for. They join here, read only, in the
+   same binding event shape as data.js (den, druh, nadpis, pod, kam,
+   id), so grid, agenda, rails and the .ics export draw them with no
+   further change.
 
-   Tyhle dvě funkce jsou to napojení a jediné, co dělají, je spojení
-   dvou seznamů. Tvar události je týž závazný tvar jako v data.js
-   (den, druh, nadpis, pod, kam, id), takže mřížka, seznam dne, boky
-   i vývoz .ics kreslí nové druhy bez jediné další změny; přibyly jen
-   dva klíče v DRUH, VYZNAM a PORADI výš a dva tvary tečky ve stylu
-   obrazovky.
-
-   ŘADÍ SE PODLE DNE, PROTOŽE SE SLÉVAJÍ DVA UŽ SEŘAZENÉ SEZNAMY.
-   Řetězec YYYY-MM-DD se dá porovnávat přímo, stejně jako to dělá
-   sesberUdalosti() v data.js.
-
-   Nový zápis odsud nevede žádný: obojí je jen čtení z D.db.
+   Follow up day is derived, not stored: a proposal sent 7, 14 or 30
+   days ago asks for a nudge today, so its agenda day is odeslano plus
+   the bucket. Recomputed on every draw, never written anywhere.
    ============================================================ */
+function povinnostUdalosti() {
+  if (typeof D.terminovnik !== 'function') return [];
+  return D.terminovnik().map(function (x) {
+    return {
+      den: x.kdy, druh: 'povinnost',
+      nadpis: String(x.co || '').slice(0, 80),
+      pod: 'Statutory, ' + String(x.koho || ''),
+      kam: 'terminy', id: x.kdy
+    };
+  });
+}
+
+function akceNabidky(n, dnu) {
+  var od = D.zDne(n.odeslano);
+  return D.den(new Date(od.getFullYear(), od.getMonth(), od.getDate() + dnu));
+}
+
+function followupUdalosti() {
+  if (typeof D.followup !== 'function') return [];
+  var ven = [];
+  var kos;
+  try { kos = D.followup(); } catch (e) { return []; }
+  [['sedm', 7], ['ctrnact', 14], ['tricet', 30]].forEach(function (par) {
+    (kos[par[0]] || []).forEach(function (r) {
+      var n = r && r.nabidka;
+      if (!n || !n.odeslano) return;
+      ven.push({
+        den: akceNabidky(n, par[1]), druh: 'followup',
+        nadpis: 'Follow up, ' + String(D.jmenoKlienta(n.klient) || 'proposal').slice(0, 60),
+        pod: 'Sent ' + r.dnu + ' days ago, no reply',
+        kam: 'nabidky', id: n.id
+      });
+    });
+  });
+  return ven;
+}
+
+function agendaVse() {
+  var ven = vseUdalosti().concat(povinnostUdalosti(), followupUdalosti());
+  return ven.sort(function (a, b) {
+    return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+  });
+}
+
+/* Tasks without a date never reach the grid: there is no day to draw
+   them on. They still belong to the agenda, in their own group at the
+   end. Read through Etalon.ukoly, the same door as everywhere else. */
+function ukolyBezData() {
+  var U = window.Etalon.ukoly;
+  if (!U || typeof U.seznam !== 'function') return [];
+  return U.seznam().filter(function (u) { return u && !u.deadline; })
+    .map(function (u) {
+      return {
+        den: '', druh: 'ukol',
+        nadpis: String(u.text || '').slice(0, 80),
+        pod: 'Priority ' + u.priorita,
+        kam: 'provoz', id: u.id
+      };
+    });
+}
+
 function vseUdalosti() {
   var plus = window.Etalon.kalendarPlus;
   var ven = (D.udalostiVse() || []).slice();
   if (plus && typeof plus.vse === 'function') ven = ven.concat(plus.vse());
-  // VLASTNÍ DAŇOVÉ A POJISTNÉ TERMÍNY, vlna 16. Datová vrstva je vrací
-  // hotové v mojeTerminy(dnu) a už ve tvaru události, tedy den, druh,
-  // nadpis, pod, kam a id. Nepočítají se tady: zálohy, přiznání a lhůty
-  // patří do jednoho místa a to místo je data.js, ne kalendář.
-  // Rok dopředu je táž mez, jakou má výhled a termínovník.
+  // Own tax and insurance dates, wave 16. The data layer returns them
+  // ready in mojeTerminy(days) in event shape already. They are not
+  // computed here: advances and returns belong to one place, data.js.
+  // A year ahead is the same horizon as the outlook and the duty table.
   if (typeof D.mojeTerminy === 'function') ven = ven.concat(D.mojeTerminy(365));
   return ven.sort(function (a, b) {
     return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
@@ -165,32 +255,98 @@ function vseUdalosti() {
 
 function udalostiMesice(m) {
   var m0 = m || prvniMesic(D.dnes());
-  return vseUdalosti().filter(function (u) {
+  return agendaVse().filter(function (u) {
     return D.stejnyMesic(D.zDne(u.den), m0);
   });
 }
 
+/* ============================================================
+   RELATION RESOLVE FOR FILTERS
+
+   Events carry kam and id, not relations. Filtering by client,
+   project or person resolves the source record live on every draw,
+   through the same doors as the owning screens. No cache, no second
+   table: a cache would age and rewrite what a hand just wrote.
+
+   Person is the work owner (ukol.kdo, slib.kdo). Everything without
+   an owner passes the person filter: in a solo tool all of it is
+   mine unless assigned, and hiding ownerless rows under a name would
+   hide meetings and invoices that simply have no owner field.
+   ============================================================ */
+function najdiV(kolekce, id) {
+  var l = D.db[kolekce] || [];
+  for (var i = 0; i < l.length; i++) {
+    if (l[i] && l[i].id === id) return l[i];
+  }
+  return null;
+}
+
+function zdrojUdalosti(u) {
+  var ven = { klient: '', zakazka: '', clovek: '' };
+  if (!u) return ven;
+  var z;
+  if (u.druh === 'ukol') {
+    z = najdiV('ukoly', u.id);
+    if (z) { ven.klient = z.klient || ''; ven.zakazka = z.zakazka || ''; ven.clovek = z.kdo || ''; }
+  } else if (u.druh === 'slib') {
+    z = najdiV('sliby', u.id);
+    if (z) { ven.klient = z.komu || ''; ven.clovek = z.kdo || ''; }
+  } else if (u.druh === 'schuzka') {
+    z = najdiV('schuzky', u.id);
+    if (z) ven.klient = z.klient || '';
+  } else if (u.druh === 'followup') {
+    z = najdiV('nabidky', u.id);
+    if (z) ven.klient = z.klient || '';
+  } else if (u.kam === 'zakazka') {
+    z = D.zakazka(u.id);
+    if (z) { ven.zakazka = z.id || ''; ven.klient = z.klient || ''; }
+  } else if (u.druh === 'faktura') {
+    z = najdiV('platby', u.id);
+    if (z) {
+      if (z.zakazka) {
+        var zk = D.zakazka(z.zakazka);
+        if (zk) { ven.zakazka = zk.id || ''; ven.klient = zk.klient || ''; }
+      } else ven.klient = z.klient || '';
+    }
+  }
+  return ven;
+}
+
+function projdeFiltrem(u) {
+  if (filtry.typ !== 'vse' && TYP[filtry.typ].indexOf(u.druh) < 0) return false;
+  // Type follow-up shows open words only: a kept promise is a filed
+  // paper, not a plan.
+  if (u.druh === 'slib') {
+    var s = najdiV('sliby', u.id);
+    if (s && s.splneno) return false;
+  }
+  var z = zdrojUdalosti(u);
+  if (filtry.klient && z.klient !== filtry.klient) return false;
+  if (filtry.zakazka && z.zakazka !== filtry.zakazka) return false;
+  if (filtry.clovek && z.clovek && z.clovek !== filtry.clovek) return false;
+  return true;
+}
+
 // ============================================================
-// POHLED: MĚSÍC, TÝDEN, SEZNAM
+// VIEW: AGENDA, MONTH, WEEK, LIST
 //
-// Tři pohledy na tatáž data, ne tři obrazovky. Poloha je stav modulu,
-// ne dat: je to poloha ruky nad kalendářem, ne vlastnost měsíce,
-// a po zavření appky se má kalendář otevřít v měsíci.
+// Four views of the same days, not four screens. The position is
+// module state, not data: it is where a hand stands above the
+// planner, and after closing the app the planner opens in agenda.
 //
-// Lištu obsluhuje kokonut.js (rodina q-nastroje, Kokonut UI
-// toolbar.tsx 1.0.0) a vystřeluje událost q-nastroj; modul ji
-// poslouchá a překresluje. Nic si nekreslí sám: přepnutí kusu,
-// aria-pressed i FLIP sousedů patří rodině.
+// The toolbar is served by kokonut.js (q-nastroje family) firing a
+// q-nastroj event; the module listens and redraws. Switching
+// segments, aria-pressed and neighbour FLIP belong to the family.
 // ============================================================
 
-var pohled = 'mesic';
+var pohled = 'agenda';
 
 // ============================================================
-// MŘÍŽKA
+// GRID
 // ============================================================
 
-/** Tečky druhů pod číslem dne. Maximálně tři tečky podle druhů, které
-    ten den jsou, a když je událostí víc, číslo počtu vedle nich. */
+/** Kind marks under a day number. At most three marks by kind, and a
+    count next to them when the day carries more. */
 function tecky(u) {
   var druhy = [];
   u.forEach(function (x) {
@@ -204,8 +360,8 @@ function tecky(u) {
   return kod + '</span>';
 }
 
-/** Šest týdnů, vždycky. Stálá výška mřížky neposkakuje mezi měsíci
-    a dny mimo měsíc jdou tlumené, takže přebytek neškodí. */
+/** Six weeks, always. A steady grid height never jumps between months
+    and days outside the month go dimmed, so the surplus never harms. */
 function mrizka(udalosti) {
   var podle = {};
   udalosti.forEach(function (u) {
@@ -214,19 +370,16 @@ function mrizka(udalosti) {
   });
 
   var hlavicka = '<div class="q-kalendar-tyden kal-hlavicka">';
-  // Hlavička jde pondělím až nedlí, tedy stejným řezem, jaký má
-  // D.pondeli(); indexy 1 az 0 tabulky DNY_2.
+  // Header runs Monday to Sunday, the same cut as D.pondeli();
+  // indexes 1 to 0 of the DNY_2 table.
   for (var i = 1; i <= 7; i++) {
     hlavicka += '<span>' + D.DNY_2[i % 7] + '</span>';
   }
   hlavicka += '</div>';
 
-  // POHLED TÝDEN KRESLÍ TÝŽ TVAR, JEN KRATŠÍ. Začátek se posune na
-  // pondělí týdne, ve kterém stojí vybraný den (nebo dnešek), a kreslí
-  // se sedm polí místo dvaačtyřiceti. Hlavička dnů, buňka i tečky
-  // zůstávají na bod stejné, takže se povrch součástky nemění, jen se
-  // jí ubere řad (03-design.md: telefon a stůl mají shodný povrch,
-  // a totéž platí pro dva pohledy na jednu mřížku).
+  // WEEK draws the same shape, only shorter. Start moves to Monday of
+  // the week holding the picked day (or today), seven cells instead of
+  // forty two. Header, cell and marks stay identical, only rows leave.
   var dnesek = D.den(D.dnes());
   var zacatek = D.pondeli(pohled === 'tyden' ? D.zDne(vybranyDen || dnesek) : mesic);
   var poli = (pohled === 'tyden') ? 7 : 42;
@@ -234,33 +387,24 @@ function mrizka(udalosti) {
   for (var j = 0; j < poli; j++) {
     var d = D.posun(zacatek, j);
     var s = D.den(d);
-    // V pohledu Týden se den sousedního měsíce kreslí jako plný den:
-    // týden přes přelom měsíce má sedm dnů, ne tři a čtyři tlumené,
-    // a jeho události patří k témuž týdnu.
+    // In the Week view a neighbouring month day draws as a full day:
+    // a week across a month break has seven days, not three dimmed
+    // ones, and its events belong to the same week.
     if (d.getMonth() !== mesic.getMonth() && pohled !== 'tyden') {
-      // Den sousedního měsíce: vidět, ale tlumený a bez akce, protože
-      // jeho události patří jinému listu, který si člověk otočí.
+      // Neighbouring month day: visible but dimmed and without action,
+      // because its events belong to another sheet to turn to.
       kod += '<span class="q-den mimo"><span class="kal-cislo">' +
         d.getDate() + '</span></span>';
       continue;
     }
     var u = podle[s] || [];
-    /* HUSTOTA JAKO SYTOST BUŇKY (bklit heatmap-cells.tsx,
-       heatmap-colors.ts, @bklitui/ui 0.0.0; stupeň počítá
-       G.stupenHustoty v moduly/05-graf.js, barvy drží grafy.css).
-
-       Do 2. září nesl den JEN tečky druhů, tedy nejvýš tři, a čtvrtou
-       událost hlásilo číslo vedle nich. Z mřížky proto nešlo přečíst,
-       kde se v měsíci práce hromadí: den se třemi a den s deseti
-       událostmi vypadaly skoro stejně. Sytost nese POČET, tečky dál
-       DRUH; jsou to dvě různé věci na téže buňce, tak zůstávají obě.
-
-       Prahy jsou pevné (HUSTOTA_PEVNE v 05-graf.js), ne z dat: v měsíci
-       s jedinou událostí by dopočítané prahy udělaly z jedničky
-       nejsytější stupeň, tedy z klidného měsíce zelenou stěnu.
-
-       Za stráží: bez 05-graf.js zůstane buňka bez třídy, tedy dnešní
-       podoba. */
+    /* Density as cell saturation. Level comes from G.stupenHustoty in
+       moduly/05-graf.js, colours live in grafy.css. Saturation carries
+       COUNT, marks carry KIND; two different things on one cell, so
+       both stay. Thresholds are fixed, not computed from data: in a
+       month with a single event computed thresholds would paint a one
+       as the deepest level. Behind a guard: without 05-graf.js the
+       cell stays classless, the shape of today. */
     var G = window.Etalon.graf;
     var stupen = (G && G.stupenHustoty) ? G.stupenHustoty(u.length) : 0;
     kod += '<button type="button" class="q-den kal-den' +
@@ -276,12 +420,12 @@ function mrizka(udalosti) {
 }
 
 // ============================================================
-// DEN POD MŘÍŽKOU
+// DAY UNDER THE GRID
 // ============================================================
 
-/** Nesplněný slib. Jen u něj je den vlastnost záznamu, kterou smí
-    přepsat ruka; termín zakázky, splatnost faktury i lhůta nálezu jsou
-    počítané odjinud a tažením by se nezměnily, jen zalhaly. */
+/** Unkept promise. Only for it is the day a property a hand may
+    rewrite; a job date, an invoice due and a finding deadline compute
+    from elsewhere and dragging would change nothing but the truth. */
 function tazitelnySlib(u) {
   if (u.druh !== 'slib' || !D.db || !D.db.sliby) return false;
   var s = D.db.sliby.filter(function (x) { return x.id === u.id; })[0];
@@ -291,12 +435,12 @@ function tazitelnySlib(u) {
 function radekDne(u) {
   var pod = DRUH[u.druh] || u.druh;
   if (u.pod) pod += ' \u00b7 ' + u.pod;
-  /* ÚCHOP TAHU NESE ŘÁDEK SLIBU, ne každá událost (viz oddíl PŘESUN
-     SLIBU TAŽENÍM níž). touch-action stojí ve stylu prvku, ne v CSS
-     obrazovky: 37-kalendar.html patří jiné dráze a prohlížeč čte
-     touch-action při ZAČÁTKU dotyku, takže dopsat ho až za běhu
-     (v zacniTahSlibu) je pozdě a první tah po dotyku by se propadl
-     do rolování plochy. */
+  /* The drag handle rides on the promise row, not on every event (see
+     PROMISE MOVE BY DRAG below). touch-action stands inline, not in
+     screen CSS: 37-kalendar.html belongs to another lane and the
+     browser reads touch-action at touch START, so writing it at run
+     time (in zacniTahSlibu) is late and the first drag after touch
+     would fall through to page scroll. */
   var tah = tazitelnySlib(u)
     ? ' data-tahat="' + esc(u.den) + '" style="touch-action:none"' : '';
   return '<button type="button" class="q-polozka klik" data-go="' +
@@ -308,32 +452,13 @@ function radekDne(u) {
 }
 
 // ============================================================
-// PŘESUN SLIBU TAŽENÍM (motion.dev/docs/react-reorder, Motion 12.23:
-// Reorder.Group s dragControls jako úchopem; P.tahni v pohyb.js)
+// PROMISE MOVE BY DRAG
 //
-// Buňky mřížky nesly data-sloupec od druhé vlny, ale nikdo je nečetl:
-// P.tahni měla v celém repozitáři jediného volajícího (rozdělovník,
-// moduly/70-board.js), takže značka slibovala gesto, které neexistuje.
-// Buď měla odejít, nebo ožít. Ožila u toho jediného druhu události,
-// u kterého má den vlastníka: u nesplněného slibu.
-//
-// PROČ ZROVNA TADY. Slib se dneska přesouvá jedinou cestou, a to tak,
-// že se založí znovu s jinou lhůtou (moduly/40-obchod.js, novySlib);
-// v kalendáři, kde je vidět, který den je plný a který prázdný, je
-// přetažení o den vedle kratší cesta k témuž zápisu. Nic nového se
-// neukládá, mění se pole termin existujícího záznamu, a jde to jedinou
-// povolenou cestou, tedy D.zmen (data.js). Hlavička souboru tím
-// zůstává v platnosti: kalendář dál nezakládá vlastní perzistenci.
-//
-// DRŽENÍ 420 ms A ZRUŠENÍ PO 10 BODECH, tedy stejné prahy jako na
-// rozdělovníku: ťuknutí musí dál otevírat slib a rolování prstem přes
-// seznam nesmí tah spustit. Kliknutí za držením se polyká v zachytávací
-// fázi, jinak by se za přesunem hned otevřela obrazovka Promises.
-//
-// PO ZÁPISU SE ZAHAZUJÍ OTISKY OBOU HOSTITELŮ. slozeni() píše jen
-// tehdy, když se kód liší od data-slozeno, a tažení řádek fyzicky
-// přendá do buňky mřížky, aniž by se kód změnil. Bez zahození otisku
-// by kalendář po překreslení nechal řádek viset v buňce dne.
+// A grid cell carries data-sloupec since the second wave, but nobody
+// read it: P.tahni had a single caller in the whole repo. It came
+// alive for the one event kind where the day has an owner: the
+// unkept promise. Dragging it to the next cell rewrites the termin
+// field of an existing record through the single allowed door, D.zmen.
 // ============================================================
 
 var DRZENI = 420;
@@ -411,7 +536,7 @@ function navazTahSlibu(el) {
     e.stopPropagation();
   }, true);
 
-  // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
+  // Holding on a touch display would call the system menu instead.
   el.addEventListener('contextmenu', function (e) {
     if (e.target.closest && e.target.closest('[data-tahat]')) e.preventDefault();
   });
@@ -421,7 +546,8 @@ function kresliDen(el, udalostiMesice) {
   var host = p(el, 'denSeznam');
   if (!host) return;
 
-  // Nadpis sekce: den slovy, nebo věta o tom, že se ještě nevybralo.
+  // Section title: the day in words, or the sentence that nothing
+  // was picked yet.
   if (vybranyDen) {
     var d = D.zDne(vybranyDen);
     pis(el, 'denPod', D.DNY[d.getDay()] + ' \u00b7 ' + D.datumKratce(vybranyDen));
@@ -431,20 +557,27 @@ function kresliDen(el, udalostiMesice) {
 
   if (!vybranyDen) { slozeni(host, ''); return; }
   var u = udalostiMesice.filter(function (x) { return x.den === vybranyDen; });
-  // Schuzky nesou mazaci chip, ostatni radky vedou tam, kde vec bydli.
-  var bezne = u.filter(function (x) { return x.druh !== 'schuzka'; });
+  // Meetings carry a delete chip, other rows lead where the thing
+  // lives. Tasks carry a done switch: the day is where their date
+  // shows, so the day is where they get checked off.
+  var bezne = u.filter(function (x) { return x.druh !== 'schuzka' && x.druh !== 'ukol'; });
   var schuzky = u.filter(function (x) { return x.druh === 'schuzka'; });
-  var kod = bezne.map(radekDne).join('') + schuzky.map(radekSchuzky).join('');
+  var ukoly = u.filter(function (x) { return x.druh === 'ukol'; });
+  var kod = bezne.map(radekDne).join('') +
+    schuzky.map(radekSchuzky).join('') + ukoly.map(radekUkoluDne).join('');
   if (!kod) kod = '<div class="kal-veta">Nothing planned.</div>';
-  // Novou schuzku jde zapsat primo u dne, zadny formular. Den je vybrany,
-  // takze se nepta kdy, jen s kym a o cem.
+  // A new meeting or task goes straight to the picked day, no form.
+  // The day is picked, so nobody asks when any more, only with whom
+  // and about what.
   kod += '<div class="center mt2"><button class="q-btn holy" type="button"' +
-    ' data-akce="pridejSchuzku">Plan a meeting</button></div>';
+    ' data-akce="pridejSchuzku">Plan a meeting</button> ' +
+    '<button class="q-btn holy" type="button"' +
+    ' data-akce="pridejUkol">Add a task</button></div>';
   slozeni(host, kod);
 }
 
-/** Radek schuzky. Vede nikam, protoze schuzka bydli tady: misto
-    odkazu nese mazaci chip. */
+/** Meeting row. Leads nowhere, because the meeting lives here:
+    instead of a link it carries a delete chip. */
 function radekSchuzky(u) {
   return '<div class="q-polozka"><span class="telo">' +
     '<span class="nazev">' + esc(u.nadpis) + '</span>' +
@@ -453,11 +586,166 @@ function radekSchuzky(u) {
     ' data-akce="smazSchuzku" data-id="' + esc(u.id) + '">Delete</button></span></div>';
 }
 
+/** Task row for the day detail. Leads to Operations behind data-go,
+    the check lives on the row: the day shows the date, so the day is
+    where it gets checked off. */
+function radekUkoluDne(u) {
+  return '<div class="q-polozka"><button class="q-zatrzitko" type="button"' +
+    ' role="checkbox" aria-checked="false" aria-label="Done"' +
+    ' data-akce="splnUkol" data-id="' + esc(u.id) + '"><i class="znak"></i></button>' +
+    '<span class="telo">' +
+    '<span class="nazev">' + esc(u.nadpis) + '</span>' +
+    '<span class="druhy">Task' + (u.pod ? ' \u00b7 ' + esc(u.pod) : '') + '</span>' +
+    '</span><span class="akce"><button class="q-btn tichy" type="button"' +
+    ' data-go="provoz" data-id="' + esc(u.id) + '">Open</button></span></div>';
+}
+
 // ============================================================
-// BOKY NA DESCE
+// AGENDA
+//
+// The default view: everything dated in one chronological list,
+// grouped by Overdue, Today, Next 7 days and Later, plus dateless
+// tasks at the end. Range chips narrow to one group without opening
+// the grid, type chips narrow to a planning kind, selects narrow to
+// a client, a project or a person. Every row leads to its owner or
+// carries its own switch; nothing is edited into a copy.
 // ============================================================
 
-// Malá kresba do prázdného boku. Stejná řeč jako mřížka, jen menší.
+var SKUPINY = [
+  ['poSplatnosti', 'Overdue'],
+  ['dnes', 'Today'],
+  ['dalsi', 'Next 7 days'],
+  ['pozdeji', 'Later'],
+  ['bezData', 'Without date']
+];
+
+function skupinaDne(den, dnes) {
+  if (den < dnes) return 'poSplatnosti';
+  if (den === dnes) return 'dnes';
+  var tyden = D.den(D.posun(D.zDne(dnes), 7));
+  if (den <= tyden) return 'dalsi';
+  return 'pozdeji';
+}
+
+function jmenoSkupiny(klic) {
+  for (var i = 0; i < SKUPINY.length; i++) {
+    if (SKUPINY[i][0] === klic) return SKUPINY[i][1];
+  }
+  return klic;
+}
+
+/** One agenda row. Plain kinds are a single button to their owner.
+    Meetings and tasks carry their own switch, so they are a div: a
+    button inside a button is invalid markup and the press would fire
+    both doors at once. */
+function radekAgendy(u) {
+  var typ = typDruhu(u.druh);
+  var pod = (TYPJMENO[typ] || DRUH[u.druh] || u.druh) + (u.pod ? ' \u00b7 ' + u.pod : '');
+  var znacka = '<span class="plan-znacka"><i class="kal-tecka t-' +
+    esc(u.druh) + '" aria-hidden="true"></i></span>';
+  var bok = u.den
+    ? '<span class="plan-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
+      '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+    : '<span class="plan-bok"><span class="lg-chip">no date</span></span>';
+  var telo = '<span class="plan-telo"><span class="plan-nazev">' + esc(u.nadpis) +
+    '</span><span class="plan-pod">' + esc(pod) + '</span></span>';
+  if (u.druh === 'schuzka') {
+    return '<div class="plan-radek">' + znacka + telo + bok +
+      '<button class="plan-ukon" type="button" data-akce="smazSchuzku"' +
+      ' data-id="' + esc(u.id) + '">Delete</button></div>';
+  }
+  if (u.druh === 'ukol') {
+    return '<div class="plan-radek">' + znacka + telo + bok +
+      '<button class="plan-ukon" type="button" data-go="provoz"' +
+      ' data-id="' + esc(u.id) + '">Open</button>' +
+      '<button class="plan-ukon" type="button" data-akce="splnUkol"' +
+      ' data-id="' + esc(u.id) + '">Done</button></div>';
+  }
+  return '<button type="button" class="plan-radek" data-go="' +
+    esc(u.kam) + '" data-id="' + esc(u.id) + '">' + znacka + telo + bok + '</button>';
+}
+
+function kresliAgendu(el, vse) {
+  var host = p(el, 'agendaSeznam');
+  if (!host) return;
+  var dnes = D.den(D.dnes());
+  var kos = {};
+  vse.filter(projdeFiltrem).forEach(function (u) {
+    var g = skupinaDne(u.den, dnes);
+    (kos[g] = kos[g] || []).push(u);
+  });
+  if (rozsah === 'vse') {
+    ukolyBezData().filter(projdeFiltrem).forEach(function (u) {
+      (kos.bezData = kos.bezData || []).push(u);
+    });
+  }
+  var kod = '';
+  SKUPINY.forEach(function (par) {
+    if (rozsah !== 'vse' && par[0] !== rozsah) return;
+    var l = kos[par[0]] || [];
+    if (!l.length) return;
+    kod += '<div class="plan-skupina">' + esc(par[1]) + '</div>' +
+      l.map(radekAgendy).join('');
+  });
+  if (!kod) {
+    kod = '<div class="lg-empty"><b>Nothing here</b>' +
+      '<span>Widen the range or clear the filters to see more.</span></div>';
+  }
+  slozeni(host, kod);
+}
+
+/** Filter chips follow the state, selects refill from live data. The
+    refill keeps its fingerprint: rebuilding options on every draw
+    would drop focus from the select a hand just touched. */
+function naplnSelect(el, klic, volby, hodnota, vseText) {
+  var s = p(el, klic);
+  if (!s) return;
+  var otisk = volby.map(function (v) { return v.id; }).join('|') + '##' + hodnota;
+  if (s.dataset.otisk === otisk) return;
+  s.dataset.otisk = otisk;
+  var kod = '<option value="">' + esc(vseText) + '</option>' + volby.map(function (v) {
+    return '<option value="' + esc(v.id) + '"' +
+      (v.id === hodnota ? ' selected' : '') + '>' + esc(v.jm) + '</option>';
+  }).join('');
+  s.innerHTML = kod;
+}
+
+function kresliFiltry(el) {
+  var host;
+  host = p(el, 'agendaRozsah');
+  if (host) {
+    [].forEach.call(host.querySelectorAll('[data-akce="rozsah"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.rozsah === rozsah ? 'true' : 'false');
+    });
+  }
+  host = p(el, 'filtrTyp');
+  if (host) {
+    [].forEach.call(host.querySelectorAll('[data-akce="typ"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.typ === filtry.typ ? 'true' : 'false');
+    });
+  }
+  var klienti = (D.db.klienti || []).slice().sort(function (a, b) {
+    return String(a.jmeno || '') < String(b.jmeno || '') ? -1 : 1;
+  }).map(function (k) { return { id: k.id, jm: String(k.jmeno || '').slice(0, 40) }; });
+  naplnSelect(el, 'filtrKlient', klienti, filtry.klient, 'All clients');
+  var projekty = (D.db.zakazky || []).filter(function (z) { return z && z.faze < 6; })
+    .map(function (z) {
+      var jm = (z.cislo ? z.cislo + ' ' : '') + String(z.nazev || '').slice(0, 32);
+      return { id: z.id, jm: jm };
+    });
+  naplnSelect(el, 'filtrZakazka', projekty, filtry.zakazka, 'All projects');
+  var lide = [];
+  try {
+    lide = (D.lide() || []).map(function (c) { return { id: c.id, jm: String(c.jm || '').slice(0, 40) }; });
+  } catch (e) { lide = []; }
+  naplnSelect(el, 'filtrClovek', lide, filtry.clovek, 'Everyone');
+}
+
+// ============================================================
+// RAILS ON THE DESK
+// ============================================================
+
+// Small drawing for an empty rail. Same language as the grid, smaller.
 var ASCII_BOK =
   ' __ __ __\n' +
   '|__|__|__|\n' +
@@ -468,11 +756,11 @@ function bokPrazdno(veta) {
     '<div class="kal-veta mt2">' + esc(veta) + '</div>';
 }
 
-/** Upcoming · Next five. Nejbližších pět událostí ze všech měsíců,
-    tedy odpověď na otázku "co mě čeká dřív než cokoliv jiného". */
+/** Upcoming, next five. Nearest five dated items across all months,
+    the answer to what comes before anything else. */
 function bokPripravy() {
   var hranice = D.den(D.dnes());
-  var dalsi = vseUdalosti().filter(function (u) {
+  var dalsi = agendaVse().filter(function (u) {
     return u.den >= hranice;
   }).slice(0, 5);
   if (!dalsi.length) return bokPrazdno('Nothing planned ahead.');
@@ -485,15 +773,15 @@ function bokPripravy() {
   }).join('');
 }
 
-/** This week · Counts. Počty podle druhů za běžný týden, pondělí až
-    neděle, stejný řez, jaký má D.obdobi('tyden'). */
+/** This week, counts. Counts by kind for the running week, Monday to
+    Sunday, the same cut as D.obdobi('tyden'). */
 function bokTydne() {
   var od = D.pondeli(D.dnes());
   var doDne = D.den(D.posun(od, 6));
   var hranice = D.den(od);
   var pocty = {};
   var celkem = 0;
-  vseUdalosti().forEach(function (u) {
+  agendaVse().forEach(function (u) {
     if (u.den < hranice || u.den > doDne) return;
     pocty[u.druh] = (pocty[u.druh] || 0) + 1;
     celkem++;
@@ -506,56 +794,27 @@ function bokTydne() {
     }).join('');
 }
 
-/** Legend · Marks. Co která tečka znamená. Čte se z téže mapy, ze
-    které kreslí mřížka, takže se nemají kdy rozejít. */
+/** Legend, marks. What each mark means, read from the same map the
+    grid draws from, so the two never drift apart. */
 function legenda() {
-  return PORADI.map(function (k) {
-    return '<div class="row"><span class="k"><i class="kal-tecka t-' + k +
-      '" aria-hidden="true"></i>' + esc(DRUH[k]) +
+  var kod = PORADI.map(function (k) {
+    return '<div class="row"><span class="k">' + esc(DRUH[k]) +
+      '<i class="kal-tecka t-' + k + '" aria-hidden="true"></i>' +
       '</span><span class="v muted">' + esc(VYZNAM[k]) + '</span></div>';
   }).join('');
+  return kod + '<div class="row"><span class="k">Busy day' +
+    '<i class="kal-tecka t-hustota" aria-hidden="true"></i>' +
+    '</span><span class="v muted">three or more events</span></div>';
 }
 
-/* LEGENDA PĚTI VZORKŮ (bklit legend.tsx, legend-context.tsx,
-   @bklitui/ui 0.0.0; K.legenda v preview/kresba.js, tvar svisle).
-
-   Do 2. září to byly čtyři řádky "tečka, jméno druhu, věta". Chyběl
-   pátý vzorek, a byl to ten nejdůležitější: sytost buňky, kterou od
-   téhle vlny nese hustota. Legenda kresby ho umí ukázat jako vzorek
-   se stupněm (data-stupen), tedy tímtéž kusem barvy, jaký leží
-   v mřížce; věta o významu jde do hodnoty vedle jména.
-
-   Tvar svisle, ne vodorovně: v dráze BOKU o 270 bodech by se pět jmen
-   s větami vedle sebe zalomilo do šesti řádků a přestalo být řadou.
-
-   Bez kresba.js zůstanou čtyři řádky, tedy dnešní podoba. */
-function legendaKresbou(host) {
-  var K = window.Etalon.kresba;
-  if (!host) return;
-  if (!K || !K.legenda) { slozeni(host, legenda()); return; }
-  if (host.dataset.legenda === '5') return;
-  host.dataset.legenda = '5';
-  delete host.dataset.slozeno;
-  host.textContent = '';
-  var kusy = PORADI.map(function (k, i) {
-    return { jmeno: DRUH[k], hodnota: VYZNAM[k], trida: 'kal-' + k, index: i };
-  });
-  // Pátý vzorek je sytost buňky, ne druh: stupeň 3 je ten, na kterém
-  // se hustota ve mřížce pozná nejdřív (grafy.css, oddíl HUSTOTA
-  // V KALENDÁŘI: stupeň 3 #12a150 proti tuši 5,60:1).
-  kusy.push({ jmeno: 'Busy day', hodnota: 'three or more events',
-    trida: 'kal-hustota', stupen: 3, index: 4 });
-  host.appendChild(K.legenda(kusy, { tvar: 'svisle' }));
-}
-
-/** Celý měsíc po řádcích, tedy pohled List. Události jdou v pořadí
-    dne a uvnitř dne v pořadí, v jakém je vrací D.udalosti(); datum
-    stojí jako předěl, protože jinak by se seznam nedal číst bez
-    mřížky nad ním. Prázdný měsíc řekne větu, ne prázdný rám. */
+/** Whole month row by row, the List view. Events run in day order; the
+    date stands as a divider, otherwise the list cannot be read without
+    the grid above it. An empty month says a sentence, not an empty
+    frame. */
 function seznamMesice(u) {
   if (!u.length) {
-    return '<div class="prazdno"><b>Nothing this month</b>' +
-      'Deadlines, invoices and promises show up here as they are made.</div>';
+    return '<div class="lg-empty"><b>Nothing this month</b>' +
+      '<span>Deadlines, meetings and promises show up here as they are made.</span></div>';
   }
   var kod = '';
   var posledni = '';
@@ -575,8 +834,8 @@ function seznamMesice(u) {
 // EXPORT .ICS
 // ============================================================
 
-// RFC 5545: v textu se musí osamostatnit zpětné lomítko, středník,
-// čárka a konec řádku, jinak se hodnota rozpadne na kusy.
+// RFC 5545: backslash, semicolon, comma and line end must be escaped
+// in text, otherwise the value falls apart into pieces.
 function icsText(s) {
   return String(s === null || s === undefined ? '' : s)
     .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
@@ -599,10 +858,9 @@ function razitko() {
     String(t.getUTCSeconds()).padStart(2, '0') + 'Z';
 }
 
-/** Celodenní událost. UID je deterministické (druh-id), takže opakovaný
-    export téhož měsíce dá telefonnímu kalendáři tentýž klíč a události
-    se nepouplakují. DTEND bere následující den, jak celodenní události
-    iCal počítá. */
+/** All-day event. UID is deterministic (kind-id), so re-exporting the
+    same month hands the phone calendar the same key and events never
+    pile up. DTEND takes the next day, the way iCal counts all-day. */
 function vevent(u) {
   var od = D.zDne(u.den);
   return [
@@ -616,8 +874,8 @@ function vevent(u) {
   ];
 }
 
-/** Stažení souboru. Tatáž cesta jako záloha v 50-system.js: Blob,
-    odkaz s download a odvolání adresy po čtyřech vteřinách. */
+/** File download. Same path as the backup in 50-system.js: Blob, link
+    with download, address revoked after four seconds. */
 function stahni(text, jmeno, mime) {
   try {
     var odkaz = document.createElement('a');
@@ -648,17 +906,17 @@ function stahniIcs() {
 }
 
 // ============================================================
-// OBRAZOVKA
+// SCREEN
 // ============================================================
 
 O.kalendar = {
 
   sestav: function (el) {
-    /* LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina q-nastroje
-       v preview/kokonut.css). Modul jen poslouchá; přepnutí kusu,
-       aria-pressed i FLIP sousedů obsluhuje kokonut.js. Posluchač sedí
-       na obrazovce, ne na liště: událost bublá a obrazovka se skládá
-       jednou, kdežto lištu by bylo nutné hledat při každém sestavení. */
+    /* View toolbar (Kokonut UI toolbar, q-nastroje family). The module
+       only listens; switching segments, aria-pressed and neighbour
+       FLIP are served by kokonut.js. The listener sits on the screen,
+       not on the toolbar: the event bubbles and the screen assembles
+       once, while the toolbar would have to be found on every build. */
     el.addEventListener('q-nastroj', function (e) {
       var jm = e.detail && e.detail.nastroj;
       if (!jm || jm === pohled) return;
@@ -667,13 +925,9 @@ O.kalendar = {
       O.kalendar.kresli(el);
     });
 
-    /* ZTLUMENÍ OSTATNÍCH DNŮ PŘI NAJETÍ (bklit heatmap-cells.tsx,
-       @bklitui/ui 0.0.0, souhra mirim; CSS .kal-dny.mirim-nekdo
-       v grafy.css s krytím 0,45). Jen s myší: na dotyku prst na buňce
-       leží a ztlumit pod ním zbytek mřížky by znamenalo zhasnout obraz
-       při každém ťuknutí. Číslo 0,45 je z grafy.css naměřené: při 0,3
-       klesne rozdíl stupňů 1 a 4 ze 6,83:1 na 1,58:1, při 0,45 zůstává
-       2,06:1, tedy stupně se od sebe pořád poznají. */
+    /* Dimming other days on hover. Mouse only: on touch the finger
+       lies on the cell and dimming the rest would black out the
+       picture on every tap. */
     if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
       el.addEventListener('pointerover', function (e) {
         if (e.pointerType === 'touch') return;
@@ -700,12 +954,22 @@ O.kalendar = {
       });
     }
 
-    // Tah slibu se věší na obrazovku, ne na seznam dne: seznam se při
-    // každém překreslení skládá znovu (slozeni přepisuje innerHTML)
-    // a posluchač na něm by odešel s ním. Kliknutí za držením polyká
-    // navazTahSlibu v zachytávací fázi, takže doběhne dřív než posluchač
-    // ťuknutí níž i než obsluha data-go v rámu.
+    // Promise drag hangs on the screen, not on the day list: the list
+    // recomposes on every redraw (slozeni rewrites innerHTML) and a
+    // listener on it would leave with it.
     navazTahSlibu(el);
+
+    // Filter selects write state and redraw. Change, not click: the
+    // value is final on close, not on every key.
+    el.addEventListener('change', function (e) {
+      var s = e.target.closest ? e.target.closest('select[data-p]') : null;
+      if (!s) return;
+      if (s.dataset.p === 'filtrKlient') filtry.klient = s.value || '';
+      else if (s.dataset.p === 'filtrZakazka') filtry.zakazka = s.value || '';
+      else if (s.dataset.p === 'filtrClovek') filtry.clovek = s.value || '';
+      else return;
+      O.kalendar.kresli(el);
+    });
 
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-akce]');
@@ -731,9 +995,37 @@ O.kalendar = {
           return;
         }
         if (akce === 'ics') { stahniIcs(); return; }
-        // Schuzka k vybranemu dni. Bez vybraneho dne se nepta, protoze
-        // tlacitko stoji v panelu dne a den je tim dan.
+        if (akce === 'rozsah') {
+          rozsah = b.dataset.rozsah || 'vse';
+          Z.cvak('tik');
+          O.kalendar.kresli(el);
+          return;
+        }
+        if (akce === 'typ') {
+          filtry.typ = b.dataset.typ || 'vse';
+          Z.cvak('tik');
+          O.kalendar.kresli(el);
+          return;
+        }
+        if (akce === 'filtrZrusit') {
+          filtry = { typ: 'vse', klient: '', zakazka: '', clovek: '' };
+          rozsah = 'vse';
+          Z.cvak('guma');
+          O.kalendar.kresli(el);
+          return;
+        }
+        // Meeting at the picked day. Without a picked day today holds:
+        // the create buttons stand in the agenda, where no day is
+        // picked by tapping.
         if (akce === 'pridejSchuzku') { zeptejSeNaSchuzku(); return; }
+        if (akce === 'pridejUkol') { zeptejSeNaUkol(); return; }
+        if (akce === 'splnUkol') {
+          var U = window.Etalon.ukoly;
+          if (U && typeof U.spln === 'function') U.spln(b.dataset.id);
+          Z.cvak('kov');
+          O.kalendar.kresli(el);
+          return;
+        }
         if (akce === 'smazSchuzku') {
           smazSchuzku(b.dataset.id);
           Z.cvak('guma');
@@ -741,8 +1033,8 @@ O.kalendar = {
           return;
         }
       }
-      // Ťuknutí na den. Rozbalí seznam dne pod mřížkou, žádný dialog:
-      // den je část stránky. Druhé ťuknutí na týž den ho složí zpět.
+      // Tap on a day. Expands the day list under the grid, no dialog:
+      // the day is part of the page. Tapping the same day folds back.
       var den = e.target.closest('[data-den]');
       if (den && !den.disabled) {
         vybranyDen = vybranyDen === den.dataset.den ? '' : den.dataset.den;
@@ -759,49 +1051,68 @@ O.kalendar = {
     pis(el, 'mesic', D.MESICE[mesic.getMonth()]);
     pis(el, 'rok', String(mesic.getFullYear()));
 
-    var u = udalostiMesice(mesic);
+    var vse = agendaVse();
+    var u = vse.filter(function (x) {
+      return D.stejnyMesic(D.zDne(x.den), mesic);
+    });
 
-    // Prázdný měsíc není prázdná mřížka: kresba a věta řeknou víc než
-    // padesát tlumených čísel.
-    // MŘÍŽKA VŽDY, i nad prázdným měsícem (vlna 8): kalendář bez čísel
-    // dnů není kalendář, je to obrázek. Prázdno řekne věta POD mřížkou,
-    // kde dřív stála ASCII náhrada.
-    // Tři pohledy, jedna data. Mřížka a seznam měsíce se přepínají
-    // atributem hidden, ne přepsáním značek: přepnutí zpátky by jinak
-    // pokaždé znovu přehrálo příchod dvaačtyřiceti buněk.
+    // One view at a time, the rest hides with the hidden attribute,
+    // not by rewriting markup: switching back would otherwise replay
+    // the arrival of every cell.
+    var jeAgenda = pohled === 'agenda';
     var jeSeznam = pohled === 'seznam';
+    var jeMrizka = pohled === 'mesic' || pohled === 'tyden';
     var mrizkaHost = p(el, 'mrizka');
-    if (mrizkaHost) mrizkaHost.hidden = jeSeznam;
+    if (mrizkaHost) mrizkaHost.hidden = !jeMrizka;
     var seznamBlok = p(el, 'kalSeznamBlok');
     if (seznamBlok) seznamBlok.hidden = !jeSeznam;
-    // Den pod mřížkou patří mřížce: v pohledu List je celý měsíc
-    // vypsaný po řádcích a jeden vybraný den pod ním by byl týž
-    // seznam podruhé.
+    // The day under the grid belongs to the grid: in Agenda and List
+    // the days already stand in their own lists, and one picked day
+    // under them would be the same list twice.
     var denBlok = p(el, 'denSeznam');
-    if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = jeSeznam;
+    if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = !jeMrizka;
+    var agendaBlok = p(el, 'agendaBlok');
+    if (agendaBlok) agendaBlok.hidden = !jeAgenda;
 
+    if (jeMrizka) {
+      slozeni(mrizkaHost, mrizka(u));
+      /* Jednotna vrstva: obdobi a jednotky viditelne, den pod mrizkou je
+         druha cesta k hodnote vedle bunek. Mrizka drzi pevne body, zadny
+         prepocet. */
+      try {
+        var gg = window.Etalon.graf;
+        if (gg && typeof gg.popis === 'function' && mrizkaHost) {
+          gg.popis(mrizkaHost, {
+            titulek: 'Calendar, ' + D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear(),
+            jednotka: 'events',
+            obdobi: D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear()
+          });
+        }
+      } catch (chyba) {}
+    }
     if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
-    else slozeni(mrizkaHost, mrizka(u));
-
-    kresliDen(el, u);
+    if (jeMrizka) kresliDen(el, u);
+    if (jeAgenda) {
+      kresliFiltry(el);
+      kresliAgendu(el, vse);
+    }
 
     slozeni(p(el, 'kalPripravy'), bokPripravy());
     slozeni(p(el, 'kalTyden'), bokTydne());
-    legendaKresbou(p(el, 'kalLegenda'));
+    slozeni(p(el, 'kalLegenda'), legenda());
   }
 };
 
 // ============================================================
-// SCHUZKY, vlna 16 (docs/39-vlna16.md), datová páteř vlny 17
+// MEETINGS
 //
-// ERPNext appointment: s kym, kdy a kde. Tvar udalosti je tytez
-// zavazny tvar jako v data.js (den, druh, nadpis, pod, kam, id),
-// takze je mrizka kresli bez jedine zmeny. Od vlny 17 jde kolekce
-// schuzky nahoru do tabulky z migrace 0010, takze zapis pres D.zmen()
-// a frontu drzi data.js sama. PAST: udalosti schuzky uz sesberUdalosti()
-// v data.js znaji, takze tady zadne primichavani nestoji. Kdo by ho
-// vratil, uvidi kazdou schuzku dvakrat, v mrizce, v seznamu dne
-// i v obou bocich.
+// ERPNext appointment: with whom, when and where. Event shape is the
+// same binding shape as data.js, so the grid draws it with no change.
+// The collection goes up to the table from migration 0010, so writes
+// go through D.zmen() and data.js itself holds the queue. TRAP:
+// sesberUdalosti() in data.js already knows meeting events, so no
+// mixing stands here. Whoever returned it would see every meeting
+// twice, in the grid, the agenda and both rails.
 // ============================================================
 
 function schuzkySeznam() {
@@ -810,18 +1121,20 @@ function schuzkySeznam() {
   });
 }
 
-/** Udalosti vsech schuzek. Cte se z D.udalostiVse(), ne z kolekce:
-    to je od vlny 17 jediny zdroj pravdy o tvaru udalosti a jine
-    cteni by se s nim rozeslo. */function vsechnySchuzky() {
+/** All meeting events. Read from D.udalostiVse(), not from the
+    collection: since wave 17 that is the single source of truth about
+    event shape and any other reading would drift from it. */
+function vsechnySchuzky() {
   return D.udalostiVse().filter(function (u) {
     return u.druh === 'schuzka';
   });
 }
 
-/** Schuzka s klientem a volitelnym casem. Cas je objekt { od } s prostym
-    retezcem ("9:00"), zadna casova zona: schuzka vznika z rozhovoru
-    a clovek rika cas slovy, stacit ma den a zacatek. Prazdny cas je
-    null, ne prazdny retezec, at se pri synchronizaci neposila hluchata. */
+/** Meeting with a client and an optional time. Time is an { od }
+    object with a plain string ("9:00"), no time zone: a meeting is
+    born from talk and people say time in words, a day and a start is
+    enough. Empty time is null, not an empty string, so no hollow data
+    travels on sync. */
 function pridejSchuzku(den, nazev, kde, klient, cas) {
   var co = String(nazev || '').trim().slice(0, 80);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(den || '') || !co) return null;
@@ -847,9 +1160,9 @@ function smazSchuzku(id) {
   return bylo;
 }
 
-/** Normalizace casu z ruky. "9:05", "09:00" i "9.00" jdou na tvar H:MM,
-    cokoli jineho je null: schuzka bez casu je platna a vymyslet cas
-    by bylo horsi, nez se zeptat jeste jednou. */
+/** Hand time cleanup. "9:05", "09:00" and "9.00" go to H:MM shape,
+    anything else is null: a meeting without time is valid and making
+    time up would be worse than asking once more. */
 function cistyCas(text) {
   var m = /^\s*(\d{1,2})[.:](\d{2})\s*$/.exec(String(text || ''));
   if (!m) return null;
@@ -858,16 +1171,17 @@ function cistyCas(text) {
   return h + ':' + String(mm).padStart(2, '0');
 }
 
-/** Nova schuzka k vybranemu dni ve trech krocich: kdo a co, kde, kdy.
-    Klient je volitelny (prvni volba je bez nej), misto i cas jsou
-    poznamka, ne podminka. Prazdne odpovedi se neukladaji jako prazdne
-    retezce, pole vypadnou zcela. */
+/** New meeting at the picked day in three steps: who and what, where,
+    when. Client is optional (first choice is none), place and time
+    are a note, not a condition. Empty answers never store as empty
+    strings, the fields drop out entirely. Without a picked day today
+    holds: the create buttons stand in the agenda. */
 function zeptejSeNaSchuzku() {
   var a = A();
-  if (!a || !vybranyDen) { rekni('Tap a day first'); return; }
-  var den = vybranyDen;
+  if (!a) return;
+  var den = vybranyDen || D.den(D.dnes());
   var nazevSchuzky = '';
-  var klientId = null;
+  var klientId = filtry.klient || null;
   var misto = '';
   var casSchuzky = null;
   var cil = function () {
@@ -880,7 +1194,7 @@ function zeptejSeNaSchuzku() {
     .concat((D.db.klienti || []).map(function (k) {
       return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
     })), function (v) {
-    klientId = (v && v.id) || null;
+    klientId = (v && v.id) || filtry.klient || null;
     a.dialog('Meeting, ' + D.datumKratce(den), 'Name the meeting', function (text) {
       nazevSchuzky = String(text || '').trim().slice(0, 80);
       if (!nazevSchuzky) { rekni('A meeting needs a name'); return; }
@@ -897,6 +1211,33 @@ function zeptejSeNaSchuzku() {
   });
 }
 
+/** New task at the picked day in two steps: what, then priority. The
+    day defaults to the picked day, falling back to today; client and
+    project defaults come from the active filters, so narrowing first
+    files the task where it belongs. Writing goes through Etalon.ukoly,
+    the same door as everywhere else. */
+function zeptejSeNaUkol() {
+  var a = A();
+  if (!a) return;
+  var U = window.Etalon.ukoly;
+  if (!U || typeof U.pridej !== 'function') { rekni('Tasks are not ready'); return; }
+  var den = vybranyDen || D.den(D.dnes());
+  a.dialog('Task, ' + D.datumKratce(den), 'What needs doing', function (text) {
+    var t = String(text || '').trim().slice(0, 200);
+    if (!t) { rekni('A task needs a name'); return; }
+    a.vyber('Priority', [
+      { nadpis: 'Today', pod: 'do it first', pr: 1 },
+      { nadpis: 'This week', pod: 'do it soon', pr: 2 },
+      { nadpis: 'Someday', pod: 'no rush', pr: 3 }
+    ], function (v) {
+      U.pridej(t, (v && v.pr) || 2, den,
+        { zakazka: filtry.zakazka || null, klient: filtry.klient || null });
+      Z.cvak('cedule');
+      rekni('Task added, ' + D.datumKratce(den));
+    });
+  });
+}
+
 window.Etalon.schuzky = {
   seznam: schuzkySeznam,
   pridej: pridejSchuzku,
@@ -905,15 +1246,15 @@ window.Etalon.schuzky = {
 };
 
 // ============================================================
-// KALENDAR PLUS, BUSINESS vlna 13
+// KALENDAR PLUS
 //
-// Udalosti, ktere D.udalostiVse() nezna: deadliny ukolu a pripominky
-// smluv 30 dni pred koncem. Tvar udalosti je tyz zavazny tvar jako
-// v data.js (den, druh, nadpis, pod, kam, id), takze je mrizka kresli
-// bez jedine zmeny. Jen cteni z D.db, zadny zapis.
+// Events D.udalostiVse() never knew: task deadlines and contract
+// reminders 30 days before the end. Event shape is the same binding
+// shape as data.js, so the grid draws them with no change. Read only
+// from D.db, no writes.
 // ============================================================
 
-/** Deadliny zivych ukolu jako udalosti. Hotove se nevraceji. */
+/** Deadlines of live tasks as events. Done ones never return. */
 function kpUkolyUdalosti() {
   return (D.db.ukoly || []).filter(function (u) {
     return u && !u.hotovo && u.deadline;
@@ -927,8 +1268,9 @@ function kpUkolyUdalosti() {
   });
 }
 
-/** Pripominky smluv: kazda smlouva s datem konce hlasi 30 dni predem.
-    Upozorneni patri do kalendare, ne do smlouvy samotne. */
+/** Contract reminders: every contract with an end date reports 30
+    days ahead. The warning belongs to the planner, not to the
+    contract itself. */
 function kpSmlouvyUdalosti() {
   var dnes = D.den(D.dnes());
   var hranice = D.den(D.posun(D.dnes(), 30));
@@ -944,8 +1286,8 @@ function kpSmlouvyUdalosti() {
   });
 }
 
-/** Vse nove najednou, serazene po dnech. Kdo chce cely kalendar,
-    spoji to s D.udalostiVse() a seradi podle den. */
+/** Everything new at once, sorted by day. Whoever wants the whole
+    planner joins it with D.udalostiVse() and sorts by den. */
 function kpVse() {
   return kpUkolyUdalosti().concat(kpSmlouvyUdalosti()).sort(function (a, b) {
     return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);

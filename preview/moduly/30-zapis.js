@@ -218,7 +218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ' /_/';
 
   function prazdno(nadpis, veta, kam) {
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
@@ -659,6 +659,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slozeni(p(el, 'zapisDnes'), kodZapisuDnes());
     slozeni(p(el, 'zapisPosledni'), kodPoslednich());
     slozeni(p(el, 'zapisSyntax'), kodSyntaxe());
+    slozeni(p(el, 'zapisMost'), kodMostu(D.nezarazene()));
   }
 
   // ============================================================
@@ -694,7 +695,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).slice(0, 4);
     if (!posledni.length) {
       return '<span class="lbl">LAST · NOTES</span>' +
-        '<div class="pod mt1">Nothing captured yet.</div>';
+        '<div class="lg-empty mt1">Nothing captured yet.</div>';
     }
     return '<span class="lbl">LAST · NOTES</span>' +
       '<div class="list tight mt1">' + posledni.map(function (w) {
@@ -1139,19 +1140,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Stav před úkonem se schová dřív, než se zapíše: Undo vrací
     // přesně to, co bylo, ne to, co si modul pamatuje ze zobrazení.
     var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno }];
-    Z.cvak('kov');
-    D.zmen(function (d) {
-      d.zapisy.forEach(function (x) {
-        if (x.id !== w.id) return;
-        x.zarazeno = true;
-        x.vazba = null;
+    var a = A();
+    function proved() {
+      Z.cvak('kov');
+      D.zmen(function (d) {
+        d.zapisy.forEach(function (x) {
+          if (x.id !== w.id) return;
+          x.zarazeno = true;
+          x.vazba = null;
+        });
       });
+      vratit = stav;
+      // Oznámení mluví za sebe, hláška rámu (rekni) se nevolá: obojí je
+      // živá oblast a odečítač by tutéž větu přečetl dvakrát. Týž důvod
+      // jako u Confirm all níž.
+      oznam(el, 'Cleared from Inbox, no job');
+    }
+    // Uklid je destruktivni: zapis zmizi z hromadky. Proto se predem
+    // potvrzuje vyberem, Undo v oznameni zustava jako druha zachrana.
+    if (!a || typeof a.vyber !== 'function') { proved(); return; }
+    a.vyber('Clear this note?', [
+      { nadpis: 'Clear', pod: 'leaves the pile without a job', clear: true },
+      { nadpis: 'Keep', pod: 'stays in Inbox' }
+    ], function (v) {
+      if (v && v.clear) proved();
+      else rekni('Stays in Inbox');
     });
-    vratit = stav;
-    // Oznámení mluví za sebe, hláška rámu (rekni) se nevolá: obojí je
-    // živá oblast a odečítač by tutéž větu přečetl dvakrát. Týž důvod
-    // jako u Confirm all níž.
-    oznam(el, 'Cleared from Inbox, no job');
   }
 
   function potvrdVse(el) {
@@ -1165,22 +1179,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var stav = ceka.map(function (w) {
       return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno };
     });
-    Z.cvak('cedule');
-    smet(el, function () {
-      var n = D.zaradVse(ids);
-      vratit = stav;
-      // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
-      // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
-      var veta = slepych
-        ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
-        : 'Filed ' + D.kusy(n, 'note');
-      // Oznámení mluví za sebe. Hláška rámu (rekni) se tu nevolá
-      // schválně: obojí je živá oblast, takže by odečítač přečetl tutéž
-      // větu dvakrát, a hláška rámu leží nad lištou, takže by se táž
-      // věta i dvakrát vykreslila. Naměřeno na 402 na 874: dvě stejné
-      // cedule pod sebou, jedna s tlačítkem Zpět a jedna bez něj.
-      oznam(el, veta);
+    function proved() {
+      Z.cvak('cedule');
+      smet(el, function () {
+        var n = D.zaradVse(ids);
+        vratit = stav;
+        // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
+        // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
+        var veta = slepych
+          ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
+          : 'Filed ' + D.kusy(n, 'note');
+        // Oznámení mluví za sebe. Hláška rámu (rekni) se tu nevolá
+        // schválně: obojí je živá oblast, takže by odečítač přečetl tutéž
+        // větu dvakrát, a hláška rámu leží nad lištou, takže by se táž
+        // věta i dvakrát vykreslila. Naměřeno na 402 na 874: dvě stejné
+        // cedule pod sebou, jedna s tlačítkem Zpět a jedna bez něj.
+        oznam(el, veta);
+      });
+    }
+    // Confirm all vyprazdni celou hromadku, tak se predem potvrzuje.
+    // Undo v oznameni pak vraci presne ten stav, co byl.
+    var a = A();
+    if (!a || typeof a.vyber !== 'function') { proved(); return; }
+    a.vyber('File ' + D.kusy(ceka.length, 'note') + '?', [
+      { nadpis: 'File all', pod: slepych ? slepych + ' of them without a job' : 'by the guess', file: true },
+      { nadpis: 'Keep', pod: 'stays in Inbox' }
+    ], function (v) {
+      if (v && v.file) proved();
+      else rekni('Stays in Inbox');
     });
+  }
+
+  /* INBOX MOST. Zachytit prvni, tridit pozdeji: kolik ceka, kolik ma odhad
+     a kam to spadne. Jen cteni z dat, zadna nova vazba. Chipy nese lg. */
+  function kodMostu(ceka) {
+    var sGuessem = ceka.filter(function (w) { return !!w.navrh; }).length;
+    return '<span class="lg-chip">Capture first</span>' +
+      '<span class="lg-chip">Sort later</span>' +
+      '<span class="lg-chip">' + ceka.length +
+      (ceka.length === 1 ? ' waiting' : ' waiting') + '</span>' +
+      '<span class="lg-chip">' + sGuessem + ' with a guess</span>';
   }
 
   /** Psaní rukou. Od druhé vlny se píše rovnou na desce do
@@ -1258,7 +1296,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? '<div class="list tight mt1">' + poradi.map(function (d) {
             return radekBoku(velke(d), String(poc[d]));
           }).join('') + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 
   /** Kam hromádka spadne, do BOKU. Potvrdit vše je jedno ťuknutí a po
@@ -1271,16 +1309,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ceka.forEach(function (w) {
       var z = w.navrh ? D.zakazka(w.navrh) : null;
       if (!z) { bez++; return; }
-      var jm = stitek(z);
-      if (poc[jm] === undefined) { poc[jm] = 0; poradi.push(jm); }
-      poc[jm]++;
+      if (poc[z.id] === undefined) { poc[z.id] = 0; poradi.push(z.id); }
+      poc[z.id]++;
     });
-    var radky = poradi.map(function (jm) { return radekBoku(jm, String(poc[jm])); }).join('');
+    var radky = poradi.map(function (id) {
+      var z = D.zakazka(id);
+      var jm = z ? stitek(z) : 'Job';
+      return '<div class="row" data-go="zakazka" data-id="' + esc(id) + '">' +
+        '<span class="k">' + esc(jm) + '</span>' +
+        '<span class="v tab">' + poc[id] + '</span></div>';
+    }).join('');
     if (bez) radky += radekBoku('Without a job', String(bez));
     return '<span class="lbl">Where it lands</span>' +
       (radky
         ? '<div class="list tight mt1">' + radky + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 
   /** Kdo hromádku nasbíral, do BOKU. Podobizna u řádku je jedno písmeno
@@ -1299,7 +1342,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? '<div class="list tight mt1">' + poradi.map(function (jm) {
             return radekBoku(jm, String(poc[jm]));
           }).join('') + '</div>'
-        : '<div class="pod mt1">Nothing in the pile.</div>');
+        : '<div class="lg-empty mt1">Nothing in the pile.</div>');
   }
 
   /** Otevřený zápis. Z hledání se do Inboxu chodí s konkrétním
@@ -1464,6 +1507,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'hromadkaZdroje'), kodZdroju(ceka));
       slozeni(p(el, 'hromadkaCile'), kodCilu(ceka));
       slozeni(p(el, 'hromadkaLide'), kodLidi(ceka));
+      slozeni(p(el, 'inboxMost'), kodMostu(ceka));
 
       kresliOtevreny(el);
     }

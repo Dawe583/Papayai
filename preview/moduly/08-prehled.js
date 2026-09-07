@@ -1,28 +1,35 @@
 /* ============================================================
-   Papayai, Home.
+   Papayai, Home as Command Center.
 
-   Domovská obrazovka. Značky drží preview/screens/36-prehled.html,
-   tenhle soubor do nich píše čísla.
+   Domovska obrazovka. Znacky drzi preview/screens/36-prehled.html,
+   tenhle soubor do nich pise cisla.
 
-   CO TENHLE MODUL NEPOČÍTÁ. Nic. Ani jedno číslo na téhle desce
-   nevzniká tady: peníze počítá D.penize(), runway D.vyhled(), práci
-   D.zive(), Inbox D.nezarazene(), nálezy D.radarStav() a mřížku roku
-   kreslí window.Etalon.mrizka z 72-github.js. Home je čtečka, ne
-   počítadlo, a je to jediné pravidlo, které tuhle obrazovku drží
-   při životě: v okamžiku, kdy si tady někdo spočítá vlastní číslo,
-   začne přístroj o téže věci tvrdit dvě věci naráz. Přesně na tohle
-   umřel Panel.
+   CO TENHLE MODUL NEPOCITA. Nic. Ani jedno cislo na teto desce
+   nevznika tady: penize pocita D.penize(), runway D.vyhled() (uvnitr
+   D.odtok() a D.simulace()), praci D.zive(), Inbox D.nezarazene(),
+   nalezy D.radarStav(), frontu follow upu D.followup(), vahu nabidek
+   D.konverze(), frontu volani D.dnesObvolat(), kalendar D.udalostiVse()
+   a mrizku roku kresli window.Etalon.mrizka z 72-github.js. Home je
+   ctecka, ne pocitadlo, a je to jedine pravidlo, ktere tuhle obrazovku
+   drzi pri zivote: v okamziku, kdy si tady nekdo spocita vlastni cislo,
+   zacne pristroj o teze veci tvrdit dve veci naraz. Presne na tohle
+   umrel Panel.
 
-   PROČ SE TŘI ČÍSLA BEROU ZE TŘÍ MODULŮ A NE Z JEDNOHO SOUHRNU.
-   Souhrn by byl čtvrté místo, kde ta čísla bydlí. Volání funkcí, které
-   už mají svého vlastníka, stojí jeden průchod polem a dá se od
-   vlastníka odečíst pohledem, kdežto souhrn by se musel držet v souladu
-   ručně.
+   PROC SE CISLA BEROU Z MODULU A NE ZE SOUHRNU. Souhrn by byl ctvrte
+   misto, kde ta cisla bydli. Volani funkci, ktere uz maji sveho
+   vlastnika, stoji jeden pruchod polem a da se od vlastnika odecist
+   pohledem, kdeZto souhrn by se musel drzet v souladu rucne.
 
-   PRÁZDNÝ STAV JE HLAVNÍ STAV. Nula není chyba a nikde se nehlásí
-   červeně. Jediná barva na desce je poplach v hlášení nahoře, a to je
-   schované, dokud D.hori() nic nevrátí, plus zelená v mřížce, kde barva
-   znamená hustotu dne.
+   SERAZENI NENI POCITANI. Seznamy bloku Next up, This week, Calls a
+   Last activity radi hotove radky v case a rezi je na pet. Otazka
+   "co je driv" a "co je nejnovejsi" ma na domovske obrazovce co delat,
+   protoze kvuli ni se sem clovek diva rano. Nova velicina tim
+   nevznika zadna, stejne jako u puvodniho Next up.
+
+   PRAZDNO JE STAV. Nula neni chyba a nikde se nehlasi cervene. Kazdy
+   blok ma vetu v .lg-empty misto prazdneho mista; jedina barva na
+   desce je poplach v hlaseni nahore, a to je schovane, dokud D.hori()
+   nic nevrati, plus zelena v mrizce, kde barva znamena hustotu dne.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -34,8 +41,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
-  // Pohyb je volitelný stejně jako všude jinde: sestavení bez pohyb.js
-  // je legitimní a náhrady končí ve stejném stavu, jen okamžitě.
+  // Pohyb je volitelny stejne jako vsude jinde: sestaveni bez pohyb.js
+  // je legitimni a nahrady konci ve stejnem stavu, jen okamzite.
   var P = window.Etalon.pohyb || {
     lamely: function () {},
     prijel: function () {},
@@ -43,14 +50,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     slova: function () {}
   };
 
-  /** Mřížka příspěvků. Bydlí v 72-github.js a moduly se skládají
-      v pořadí jmen, takže se na ni nesmí sáhnout dřív než při kreslení.
-      Sestavení bez toho modulu je legitimní: deska pak umí všechno
-      kromě mřížky a řekne to větou místo pádu. */
+  /** Mrizka prispevku. Bydli v 72-github.js a moduly se skladaji
+      v poradi jmen, takze se na ni nesmi sahnout driv nez pri kresleni.
+      Sestaveni bez toho modulu je legitimni: deska pak umi vsechno
+      krome mrizky a rekne to vetou misto padu. */
   function M() { return window.Etalon.mrizka || null; }
 
-  /** Činnost z GitHubu. Čtenář bydlí v app.js, který se skládá až za
-      moduly. Chybějící soubor není chyba, je to prázdno. */
+  /** Cinnost z GitHubu. Ctenar bydli v app.js, ktery se sklada az za
+      moduly. Chybejici soubor neni chyba, je to prazdno. */
   function tym() {
     var z = window.Etalon.zvenku;
     if (z && typeof z.tym === 'function') return z.tym();
@@ -58,13 +65,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // NÁŘADÍ
+  // NARADI
   // ============================================================
 
   function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
 
-  /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při
-      každé změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
+  /** Zapis textu jen tehdy, kdyz se opravdu lisi. Kresli() bezi pri
+      kazde zmene dat a zbytecny zapis by shodil vyber textu pod prstem. */
   function pis(el, klic, text) {
     var x = q(el, klic);
     if (x && x.textContent !== text) x.textContent = text;
@@ -77,23 +84,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Vnitřek prvku jedním řetězcem, a jen když se liší. */
+  /** Vnitrek prvku jednim retezcem, a jen kdyz se lisi. */
   function seznam(x, kod) {
     if (x && x.innerHTML !== kod) x.innerHTML = kod;
   }
 
-  /** Jméno zakázky psal člověk a jde do innerHTML, takže projde
-      myčkou. Mřížka roku ji nepotřebuje (skládá se ze samých čísel
-      a z pevného seznamu měsíců), seznam termínů ano. */
+  /** Jmeno zakazky psal clovek a jde do innerHTML, takze projde
+      myckou. Mrizka roku ji nepotrebuje (sklada se ze samych cisel
+      a z pevneho seznamu mesicu), seznam terminu ano. */
   function esc(x) {
     return String(x === null || x === undefined ? '' : x)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /** Počet do řádku rozcestníku. Nula se píše nulou, ne pomlčkou ani
-      prázdnem: prázdné místo vypadá jako nenačtený řádek, kdežto nula
-      je odpověď. Řádek se zároveň ztlumí, ať je na první pohled vidět,
+  /** Pocet do radku rozcestniku. Nula se pise nulou, ne pomlckou ani
+      prazdnem: prazdne misto vypada jako nenacteny radek, kdeZto nula
+      je odpoved. Radek se zaroven ztlumi, at je na prvni pohled videt,
       kde se nic nestalo. */
   function pocet(el, klic, n) {
     var x = pis(el, klic, D.cislo(n));
@@ -101,14 +108,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (radek) radek.classList.toggle('prazdny', !n);
   }
 
-  /** Runway v TÝDNECH, tedy v téže jednotce, jakou má obrazovka Runway.
-      Dny by byly druhá jednotka pro touž věc a člověk by pak na dvou
-      obrazovkách viděl dvě různá čísla o jednom runwayi.
+  /** Runway v TYDNECH, tedy v teze jednotce, jakou ma obrazovka Runway.
+      Dny by byly druha jednotka pro touz vec a clovek by pak na dvou
+      obrazovkach videl dve ruzna cisla o jednom runwayi.
 
-      Dvě polohy jsou schválně slovem, ne číslem. Bez zadaného zůstatku
-      se runway spočítat nedá a nula by lhala, že jsou peníze došlé;
-      nad dvanáct měsíců simulace nevidí a vymyšlené číslo by bylo
-      horší než přiznání. Obojí dělá i obrazovka Runway sama. */
+      Dve polohy jsou schvalne slovem, ne cislem. Bez zadaneho zustatku
+      se runway spocitat neda a nula by lhala, ze jsou penize dosle;
+      nad dvanact mesicu simulace nevidi a vymyslene cislo by bylo
+      horsi nez priznani. Oboji dela i obrazovka Runway sama. */
   function runway(v) {
     if (!v || !v.maZustatek) return { n: 'Unknown', jm: 'Runway needs a balance' };
     if (v.runwayTydnu === null || v.runwayTydnu === undefined) {
@@ -118,24 +125,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { n: D.cislo(t), jm: (t === 1 ? 'week' : 'weeks') + ' of runway' };
   }
 
-  /** Částka do hlavního čísla, rozdělená na číslice a měnu.
+  /** Castka do hlavniho cisla, rozdelena na cislice a menu.
 
-      DVA SOUROZENCI, NE JEDEN TEXTOVÝ UZEL. P.spocti (pohyb.js) počítá
-      hlavní čísla (.hero, .stats .n, .q-karta .cislo) jedině tehdy,
-      když pod nimi leží PRÁVĚ JEDEN číselný list bez dětí; "12 300 Kč"
-      jím není a Paid jako jediné z trojice nepočítalo. S číslicemi
-      a měnou vedle sebe najde ciselneListy jediný číselný list
-      a naměřeno nad sestavenou appkou: P.spocti vrátí true a číslo
+      DVA SOUROZENCI, NE JEDEN TEXTOVY UZEL. P.spocti (pohyb.js) pocita
+      hlavni cisla (.hero, .stats .n, .q-karta .cislo) jedine tehdy,
+      kdyz pod nimi lezi PRAVE JEDEN ciselny list bez deti; "12 300 Kc"
+      jim neni a Paid jako jedine z trojice nepocitalo. S cislicemi
+      a menou vedle sebe najde ciselneListy jediny ciselny list
+      a namereno nad sestavenou appkou: P.spocti vrati true a cislo
       projede z 5 316 na 12 300 za 300 ms.
 
-      STRUKTURA SE STAVÍ TADY, ne jen ve značce. build.py vyprazdňuje
-      sloty, do kterých modul píše (psane_sloty), takže se ve
-      vysestavené appce z <span data-p="penize"> stane prázdný obal
-      a spany z fragmentu jsou pryč; kdyby se čekalo na ně, měl by
-      člověk na Home číslo bez měny. Slot i s měnou přitom musí zůstat
-      slotem: brána projdi.js (úkon "Home opisuje čísla od vlastníků")
-      čte jeho textContent a porovnává ho s D.cislo(zaplaceno) plus
-      "Kč". */
+      STRUKTURA SE STAVI TADY, ne jen ve znacce. build.py vyprazdnuje
+      sloty, do kterych modul pise (psane_sloty), takze se ve
+      vysestavene appce z <span data-p="penize"> stane prazdny obal
+      a spany z fragmentu jsou pryc; kdyby se cekalo na ne, mel by
+      clovek na Home cislo bez meny. Slot i s menou pritom musi zustat
+      slotem: brana projdi.js (ukon "Home opisuje cisla od vlastniku")
+      cte jeho textContent a porovnava ho s D.cislo(zaplaceno) plus
+      "Kc". */
   function pisCastku(el, klic, hodnota) {
     var slot = q(el, klic);
     if (!slot) return;
@@ -154,34 +161,57 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (cifry.textContent !== castka) cifry.textContent = castka;
   }
 
-  /** Částka do tichého čísla. Měna zůstává Kč, anglicky je tvar čísla,
-      ne peníze samotné (docs/21-slovnik.md, oddíl Formáty). */
+  /** Castka do ticheho cisla. Mena zustava podle docs/21-slovnik.md
+      neprelozena, anglicky je jen tvar cisla, ne penize samotne. */
   function kc(n) { return D.cislo(n) + ' Kč'; }
 
+  /** Cil tuknuti na existujici pohled. Nektere radky nesou cil, ktery
+      bez id neotevre nic (klient, zakazka, faktura): ty se prelozi na
+      seznam, kde clovek radek najde. Neznamy cil se nepousti nikam,
+      protoze mrtvy radek je horsi nez veta; brana projdi.js ("Home
+      opisuje cisla") totiz kontroluje, ze kazde data-go vede na
+      existujici pohled. */
+  var KAM_OK = {
+    zakazky: 1, kasa: 1, vyhled: 1, klienti: 1, hromadka: 1,
+    kalendar: 1, sliby: 1, nabidky: 1, pipeline: 1, radar: 1,
+    github: 1, zapis: 1, provoz: 1, terminy: 1, nastaveni: 1
+  };
+  var KAM_PREKLAD = {
+    klient: 'klienti', 'klient-plus': 'klienti',
+    zakazka: 'zakazky', faktura: 'kasa'
+  };
+  function kamKam(kam, zaloha) {
+    var k = KAM_PREKLAD[kam] || kam;
+    return KAM_OK[k] ? k : zaloha;
+  }
+
+  /** Dvoucifra pro cas pod datem. */
+  function dva(n) { return (n < 10 ? '0' : '') + n; }
+
   // ============================================================
-  // JISKRA A ZMĚNA (q-kpi a q-jiskra-radek, knihovna.css:4149 a :4286)
+  // JISKRA A ZMENA (q-kpi a q-jiskra-radek, knihovna.css:4149 a :4286)
   //
-  // HOME POŘÁD NIC NEPOČÍTÁ, a tenhle oddíl to neruší. Řady, ze kterých
-  // se jiskry kreslí, mají svého vlastníka: měsíční tržby jsou D.rok(),
-  // výhled zůstatku D.vyhled().mesice a příspěvky za rok snímek
-  // z 72-github.js. Tady se z hotové řady dělá jenom CESTA, tedy převod
-  // čísel na body v boxu, a procentní změna mezi dvěma sousedními
-  // hodnotami té řady. Nová veličina nevzniká ani jedna.
+  // HOME PORAD NIC NEPOCITA, a tenhle oddil to nerusi. Rady, ze kterych
+  // se jiskry kresli, maji sveho vlastnika: mesicni trzby jsou D.rok(),
+  // vyhled zustatku D.vyhled().mesice a prispevky za rok snimek
+  // z 72-github.js. Tady se z hotove rady dela jenom CESTA, tedy prevod
+  // cisel na body v boxu, a procentni zmena mezi dvema sousednimi
+  // hodnotami te rady. Nova velicina nevznika ani jedna.
   //
-  // PROČ JE PŘEVOD TADY A NE V kresba.js. kresba.js kreslí jiskru jako
-  // vlastní rodinu (svg.kresba.jiskra) se svou stupnicí, popisky
-  // a prázdnem; rodina q-jiskra-radek je oproti tomu holá cesta v boxu
-  // 120 na 18 a nic dalšího neumí ani mít nemá. Deset řádků převodu je
-  // levnější než třetí druh jiskry v appce.
+  // PROC JE PREVOD TADY A NE V kresba.js. kresba.js kresli jiskru jako
+  // vlastni rodinu (svg.kresba.jiskra) se svou stupnici, popisky
+  // a prazdnem; rodina q-jiskra-radek je oproti tomu hola cesta v boxu
+  // 120 na 18 a nic dalsiho neumi ani mit nema. Deset radku prevodu je
+  // levnejsi nez treti druh jiskry v appce.
   // ============================================================
 
-  /** Cesta jednou čarou přes celou šířku boxu. Řada kratší než dva
-      body žádnou cestu nemá: jeden bod není trend, je to číslo, které
-      už stojí vedle. Rovná řada dostane vodorovnou čáru v polovině
-      výšky, protože nula rozpětí by jinak dělila nulou.
+  /** Cesta jednou carou pres celou sirku boxu. Rada kratsi nez dva
+      body zadnou cestu nema: jeden bod neni trend, je to cislo, ktere
+      uz stoji vedle. Rovna rada dostane vodorovnou caru v polovine
+      vysky, protoze nula rozpeti by jinak delila nulou.
 
-      Okraj 2 body nahoře i dole je půlka tahu: bod na dně by měl
-      polovinu čáry pod plochou a usekl by se. */
+      Okraj 2 body nahore i dole je pulka tahu: bod na dne by mel
+      polovinu cary pod plochou a usekl by se. */
   function cesta(hodnoty, sirka, vyska) {
     if (!hodnoty || hodnoty.length < 2) return '';
     var min = Math.min.apply(null, hodnoty);
@@ -197,9 +227,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join(' ');
   }
 
-  /** Jiskra v řádku: cesta plus koncová tečka. Rodina q-jiskra-radek
-      má 120 na 18 bodů a obojí kreslí plnou tuší. Prázdná řada schová
-      celý prvek; jiskra bez dat je nábytek. */
+  /** Jiskra v radku: cesta plus koncova tecka. Rodina q-jiskra-radek
+      ma 120 na 18 bodu a oboji kresli plnou tusi. Prazdna rada schova
+      cely prvek; jiskra bez dat je nabytek. */
   function kresliJiskruRadku(el, klic, hodnoty) {
     var x = q(el, klic);
     if (!x) return;
@@ -212,8 +242,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x.innerHTML !== kod) x.innerHTML = kod;
   }
 
-  /** Jiskra uvnitř dlaždice KPI: box 120 na 28, jen cesta, bez tečky.
-      Tak ji kreslí i vzorník, sekce 86. */
+  /** Jiskra uvnitr dlazdice KPI: box 120 na 28, jen cesta, bez tecky.
+      Tak ji kresli i vzornik, sekce 86. */
   function kresliJiskruKpi(el, klic, hodnoty) {
     var x = q(el, klic);
     if (!x) return;
@@ -224,13 +254,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x.innerHTML !== kod) x.innerHTML = kod;
   }
 
-  /** Změna mezi dvěma posledními hodnotami řady, se šipkou a slovem.
-      Barva sama nic nenese: slovo up nebo down stojí vedle vždycky.
+  /** Zmena mezi dvema poslednimi hodnotami rady, se sipkou a slovem.
+      Barva sama nic nenese: slovo up nebo down stoji vedle vzdycky.
 
-      Z NULY SE PROCENTO NEPOČÍTÁ. Když byl minulý měsíc nulový,
-      procentní změna je nekonečno a "up 12 000 %" není odpověď; v tu
-      chvíli se řekne, že srovnání není. Stejně tak se změna nekreslí
-      vůbec, když jsou obě hodnoty stejné: nula procent není zpráva. */
+      Z NULY SE PROCENTO NEPOCITA. Kdyz byl minuly mesic nulovy,
+      procentni zmena je nekonecno a "up 12 000 %" neni odpoved; v tu
+      chvili se rekne, ze srovnani neni. Stejne tak se zmena nekresli
+      vubec, kdyz jsou obe hodnoty stejne: nula procent neni zprava. */
   function kresliZmenu(el, klic, ted, drive, jmenoObdobi) {
     var x = q(el, klic);
     if (!x) return;
@@ -253,13 +283,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // BLOKY DESKY
   // ============================================================
 
-  /** Co hoří. D.hori() vrací tři důvody, kvůli kterým smí appka
-      zazvonit; víc jich být nemá a Home si žádný nepřidává.
+  /** Co hori. D.hori() vraci tri duvody, kvuli kterym smi appka
+      zazvonit; vic jich byt nema a Home si zadny nepridava.
 
-      Vypisuje se první a počet zbylých, ne celý seznam. Deska má být
-      stručná a hořící věci mají vlastní obrazovky, na které se z nich
-      ťukne; seznam pěti poplachů na domovské obrazovce je hromádka,
-      ne přehled. */
+      Vypisuje se prvni a pocet zbylych, ne cely seznam. Deska ma byt
+      strucna a horici veci maji vlastni obrazovky, na ktere se z nich
+      tukne; seznam peti poplachu na domovske obrazovce je hromadka,
+      ne prehled. */
   function kresliHori(el) {
     var h = [];
     try { h = D.hori() || []; } catch (e) { h = []; }
@@ -268,18 +298,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'horiTitulek', D.kusy(h.length, 'urgent thing'));
     pis(el, 'horiText', h[0].text);
 
-    // NA VÝSTRAHU SE DÁ ŤUKNOUT, VLNA 11. Každý důvod, který D.hori()
-    // vrací, s sebou nese cíl cesty (kam: 'kasa' u faktury po
-    // splatnosti, kam: 'zakazky' u slibu do 24 hodin), a do téhle vlny
-    // ho nikdo nepoužil: deska napsala větu "Invoice 007 past due" a
-    // jediná cesta k té faktuře vedla přes lištu a dva další kroky.
-    // Byla to jediná věc na Home, která mluvila o něčem naléhavém a
-    // nikam nevedla, kdežto tři čísla nad ní vedou všechna.
+    // NA VYSTRAHU SE DA TUKNOUT, VLNA 11. Kazdy duvod, ktery D.hori()
+    // vraci, s sebou nese cil cesty (kam: 'kasa' u faktury po
+    // splatnosti, kam: 'zakazky' u slibu do 24 hodin), a do tehle vlny
+    // ho nikdo nepouzil: deska napsala vetu "Invoice 007 past due" a
+    // jedina cesta k te fakture vedla pres listu a dva dalsi kroky.
+    // Byla to jedina vec na Home, ktera mluvila o necem nalehavem a
+    // nikam nevedla, kdeZto tri cisla nad ni vedou vsechna.
     //
-    // Klíč data-go čte obsluha rámu (app.js), takže se tím nezavádí
-    // nová cesta, jen se dopisuje ta, kterou má zbytek obrazovky.
-    // Když cíl chybí, atribut se sundá a deska zůstane jen zprávou;
-    // tlačítko, které nikam nevede, je horší než věta.
+    // Klic data-go cte obsluha ramu (app.js), takze se tim nezavadi
+    // nova cesta, jen se dopisuje ta, kterou ma zbytek obrazovky.
+    // Kdyz cil chybi, atribut se sunda a deska zustane jen zpravou;
+    // tlacitko, ktere nikam nevede, je horsi nez veta.
     var v = el.querySelector('[data-p="hori"]');
     if (!v) return;
     if (h[0].kam) {
@@ -293,28 +323,51 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
-  /** Tři čísla ze tří modulů. Měsíc se anglicky píše velkým písmenem
-      vždycky, takže tu žádné toLowerCase() není: bylo to české pravidlo
-      (docs/21-slovnik.md, oddíl Formáty). */
+  /** Koho dnes obvolat, jmenem. Pocet drzi radek Calls v rozcestniku
+      (slot volat, vlastnik D.dnesObvolat()); tady stoji KDO, tedy prvnich
+      pet radku teze fronty serazenych stejne. Cislo se tu neopakuje:
+      pocet je v rozcestniku, jmena jsou tady. Prazdna veta patri az
+      celemu bloku Pozornost: kdyz nehori nic a nikdo neceka na zavolani,
+      rekne to jedna veta za oboji, ne dve vety o tomteZ. */
+  function kresliPozornost(el) {
+    var h = [];
+    try { h = D.hori() || []; } catch (e) { h = []; }
+    var volani = [];
+    try { volani = (D.dnesObvolat ? D.dnesObvolat() : []) || []; } catch (e) { volani = []; }
+    var kod = volani.slice(0, 5).map(function (r) {
+      var prvni = (r.duvody && r.duvody[0] && r.duvody[0].proc) || '';
+      var vice = (r.duvody && r.duvody.length > 1)
+        ? ' (+' + (r.duvody.length - 1) + ' more)' : '';
+      return '<button class="cc-radek" type="button" data-go="' + kamKam(r.kam, 'sliby') + '">' +
+        '<span class="k">' + esc(r.jmeno) + '</span>' +
+        '<span class="v">' + esc(prvni + vice) + '</span></button>';
+    }).join('');
+    seznam(q(el, 'ccVolatSeznam'), kod);
+    ukaz(el, 'ccPozornostPrazdno', h.length === 0 && volani.length === 0);
+  }
+
+  /** Tri cisla ze tri modulu. Mesic se anglicky pise velkym pismenem
+      vzdycky, takze tu zadne toLowerCase() neni: bylo to ceske pravidlo
+      (docs/21-slovnik.md, oddil Formaty). */
   function kresliCisla(el) {
     var p = D.penize();
-    // Číslice a měna jsou dva sourozenci uvnitř slotu penize, ne jeden
-    // textový uzel: P.spocti hledá číselný LIST bez dětí a "12 300 Kč"
-    // jím není, kdežto "12 300" ano. Slot i s měnou zůstává tam, kde
-    // byl, protože ho čte brána projdi.js; důvod s čísly u značky
-    // v 36-prehled.html. Bez těch sourozenců (starý fragment, cizí
-    // sestavení) se píše celý řetězec jako dřív.
+    // Cislice a mena jsou dva sourozenci uvnitr slotu penize, ne jeden
+    // textovy uzel: P.spocti hleda ciselny LIST bez deti a "12 300 Kc"
+    // jim neni, kdeZto "12 300" ano. Slot i s menou zustava tam, kde
+    // byl, protoze ho cte brana projdi.js; duvod s cisly u znacky
+    // v 36-prehled.html. Bez tech sourozencu (stary fragment, cizi
+    // sestaveni) se pise cely retezec jako driv.
     pisCastku(el, 'penize', p.zaplaceno);
     pis(el, 'penizeJm', 'Paid, ' + D.MESICE_1[D.dnes().getMonth()]);
 
-    // Dvanáct měsíců zaplaceného, od vlastníka (D.rok()). Jiskra i změna
-    // z nich čtou touž řadu, takže nemůžou tvrdit každá něco jiného.
-    // Poslední prvek je tenhle měsíc, předposlední minulý.
+    // Dvanact mesicu zaplaceneho, od vlastnika (D.rok()). Jiskra i zmena
+    // z nich ctou touz radu, takze nemuzou tvrdit kazda neco jineho.
+    // Posledni prvek je tenhle mesic, predposledni minuly.
     var mesice = [];
     try { mesice = D.rok() || []; } catch (e) { mesice = []; }
     var castky = mesice.map(function (m) { return m.castka || 0; });
-    // Rok samých nul není trend, je to prázdná appka: rovná čára na dně
-    // by tvrdila, že se měřilo a nic nevyšlo.
+    // Rok samych nul neni trend, je to prazdna appka: rovna cara na dne
+    // by tvrdila, ze se merilo a nic nevyslo.
     var neco = castky.some(function (c) { return c > 0; });
     kresliJiskruKpi(el, 'penizeJiskra', neco ? castky : []);
     var history = q(el, 'hpHistorie'), charts = window.Etalon.kresba;
@@ -338,17 +391,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var r = runway(v);
     pis(el, 'runway', r.n);
     pis(el, 'runwayJm', r.jm);
-    // Jiskra runwaye je SIMULOVANÝ ZŮSTATEK po měsících, tedy táž
-    // řada, kterou kreslí obrazovka Runway. Bez zadaného zůstatku je
-    // v ní null a simulace o penězích nic netvrdí, tak se nekreslí nic.
+    // Jiskra runwaye je SIMULOVANY ZUSTATEK po mesicich, tedy taZ
+    // rada, kterou kresli obrazovka Runway. Bez zadaneho zustatku je
+    // v ni null a simulace o penezich nic netvrdi, tak se nekresli nic.
     var zustatky = (v && v.maZustatek && v.mesice)
       ? v.mesice.map(function (m) { return m.zustatek; })
         .filter(function (x) { return typeof x === 'number'; })
       : [];
     kresliJiskruKpi(el, 'runwayJiskra', zustatky);
-    // Změna runwaye je pokles zůstatku za první měsíc výhledu proti
-    // dnešku, tedy jediné srovnání dvou čísel, které v té řadě je.
-    // Runway sám v týdnech se s ničím nesrovnává: minulý týden si
+    // Zmena runwaye je pokles zustatku za prvni mesic vyhledu proti
+    // dnesku, tedy jedine srovnani dvou cisel, ktere v te rade je.
+    // Runway sam v tydnech se s nicim nesrovnava: minuly tyden si
     // appka nikam nezapisuje.
     kresliZmenu(el, 'runwayZmena',
       zustatky.length ? zustatky[0] : NaN,
@@ -360,9 +413,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'praceJm', (z === 1 ? 'Job' : 'Jobs') + ' in progress');
   }
 
-  /** Mřížka roku. Buď je snímek, nebo není; třetí možnost neexistuje
-      a prázdná mřížka se nekreslí, protože by tvrdila, že se celý rok
-      nic nedělo, kdežto se jenom neví. */
+  /** Mrizka roku. Bud je snimek, nebo neni; treti moznost neexistuje
+      a prazdna mrizka se nekresli, protoze by tvrdila, ze se cely rok
+      nic nedelo, kdeZto se jenom nevi. */
   function kresliRok(el) {
     var m = M();
     var s = m ? m.snimek() : null;
@@ -376,12 +429,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam(q(el, 'legenda'), m.legenda(p));
     pis(el, 'rokCelkem', D.cislo(s.celkem || 0));
 
-    // JISKRA POSLEDNÍCH DVANÁCTI TÝDNŮ vedle součtu. Mřížka pod ní je
-    // mapa roku po dnech a odpovídá na otázku KDY; z 53 sloupců se ale
-    // očima nesečte, kam to jde. Řada se skládá z TÝCHŽ denních počtů,
-    // ze kterých se kreslí mřížka, jen po sedmi: druhá pravda o roce
-    // tím vzniknout nemůže. Dvanáct týdnů je čtvrtina roku, tedy
-    // období, za které se práce dá porovnat s tím, co člověk pamatuje.
+    // JISKRA POSLEDNICH DVANACTI TYDNU vedle souctu.
+    // Mrizka pod ni je mapa roku po dnech a odpovida na otazku KDY;
+    // z 53 sloupcu se ale ocima nesecte, kam to jde. Rada se sklada
+    // z TYCHZ dennich poctu, ze kterych se kresli mrizka, jen po sedmi:
+    // druha pravda o roce tim vzniknout nemuze. Dvanact tydnu je
+    // ctvrtina roku, tedy obdobi, za ktere se prace da porovnat s tim,
+    // co clovek pamatuje.
     var dny = Array.isArray(s.pocty) ? s.pocty : [];
     var tydny = [];
     for (var i = Math.max(0, dny.length - 84); i + 6 < dny.length; i += 7) {
@@ -392,9 +446,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresliJiskruRadku(el, 'rokJiskra',
       tydny.some(function (t) { return t > 0; }) ? tydny : []);
 
-    // Mřížka se po vykreslení posune na konec. Poslední týdny jsou ta
-    // část roku, kvůli které se člověk dívá, a rok o 53 týdnech měří
-    // 765 bodů, takže se do žádné dráhy nevejde celý. Stejný postup
+    // Mrizka se po vykresleni posune na konec. Posledni tydny jsou ta
+    // cast roku, kvuli ktere se clovek diva, a rok o 53 tydnech meri
+    // 765 bodu, takze se do zadne drahy nevejde cely. Stejny postup
     // jako na obrazovce GitHub.
     var host = q(el, 'mrizka');
     if (host && host.scrollWidth > host.clientWidth) {
@@ -402,16 +456,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
-  /** Rozcestník na to, co visí. */
+  /** Rozcestnik na to, co visi. */
   function kresliSeznam(el) {
     var celkem = 0;
     pocet(el, 'inbox', D.nezarazene().length);
     celkem += D.nezarazene().length;
 
-    // Pending drží dvě věci naráz, protože je drží i obrazovka Pending:
-    // nesplněné sliby a nabídky, na které klient neodpověděl. Nabídka
-    // je odpovězená tehdy, když je přijatá nebo odmítnutá; cokoli
-    // jiného pořád visí, ať se ten stav jmenuje jakkoli.
+    // Pending drzi dve veci naraz, protoze je drzi i obrazovka Pending:
+    // nesplnene sliby a nabidky, na ktere klient neodpovedel. Nabidka
+    // je odpovezena tehdy, kdyz je prijata nebo odmitnuta; cokoli
+    // jineho porad visi, at se ten stav jmenuje jakkoli.
     var sliby = D.db.sliby.filter(function (s) { return !s.splneno; }).length;
     var nabidky = D.db.nabidky.filter(function (n) {
       return n.stav !== 'přijatá' && n.stav !== 'odmítnutá';
@@ -419,11 +473,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pocet(el, 'sliby', sliby + nabidky);
     celkem += sliby + nabidky;
 
-    // Koho dnes obvolat (vlna 18, C6): jen opis délky D.dnesObvolat(),
-    // nic se tu nepočítá podruhé. Nad zkušebními daty brány 4 (předání
-    // D4: k1 dva důvody, k2 a k3 nabídka bez odpovědi, k4 úkol), v
-    // prázdné appce 0. Věta se řídí počtem jako u GitHubu níž, aby
-    // množné číslo nad jedničkou netvrdilo opak čísla vedle sebe.
+    // Koho dnes obvolat (vlna 18, C6): jen opis delky D.dnesObvolat(),
+    // nic se tu nepocita podruhe. Nad zkusebnimi daty brany 4 (predani
+    // D4: k1 dva duvody, k2 a k3 nabidka bez odpovedi, k4 ukol), v
+    // prazdne appce 0. Veta se ridi poctem jako u GitHubu niz, aby
+    // mnozne cislo nad jednickou netvrdilo opak cisla vedle sebe.
     var volat = 0;
     try { volat = (D.dnesObvolat ? D.dnesObvolat() : []).length; } catch (e) {}
     pocet(el, 'volat', volat);
@@ -431,111 +485,197 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'volatDruhy', volat === 0 ? 'Nothing to call today.'
       : (volat === 1 ? 'Client to call today' : 'Clients to call today'));
 
-    // Radar: nálezy, o kterých se ještě nerozhodlo. Přijaté už rozhodnutí
-    // mají a schované se nepočítají vůbec, ty už někdo odmítl.
+    // Radar: nalezy, o kterych se jeste nerozhodlo. Prijate uz rozhodnuti
+    // maji a schovane se nepocitaji vubec, ty uz nekdo odmitl.
     var r = { pocet: 0, prijatych: 0 };
     try { r = D.radarStav() || r; } catch (e) {}
     var nalezu = Math.max(0, (r.pocet || 0) - (r.prijatych || 0));
     pocet(el, 'radar', nalezu);
     celkem += nalezu;
 
-    // GitHub: otevřené pull requesty z týmového souboru. Není to celá
-    // činnost týmu, je to ta její část, která na někoho čeká, a přesně
-    // to se ptá nadpis oddílu.
+    // GitHub: otevrene pull requesty z tymoveho souboru. Neni to cela
+    // cinnost tymu, je to ta jeji cast, ktera na nekoho ceka, a presne
+    // to se pta nadpis oddilu.
     var t = tym();
     var pr = (t.pr || []).length;
     pocet(el, 'github', pr);
     celkem += pr;
-    // Kresba prázdného stavu nad čtyřmi nulami. Řádky zůstávají stát
-    // (viz komentář u pocet()), kresba jen říká, že je to úklid a ne
-    // nenačtená data. Kreslí ji kokonut.js po navesit() z app.js.
+    // Kresba prazdneho stavu nad ctyrmi nulami. Radky zustavaji stat
+    // (viz komentar u pocet()), kresba jen rika, ze je to uklid a ne
+    // nenactena data. Kresli ji kokonut.js po navesit() z app.js.
     ukaz(el, 'nicNevisi', celkem === 0);
-    // Věta se řídí počtem, ne jen tím, jestli soubor je. Množné číslo
-    // nad nulou ("Pull requests waiting for review" u nuly) tvrdí opak
-    // toho, co říká číslo vedle něj.
+    // Veta se ridi poctem, ne jen tim, jestli soubor je. Mnozne cislo
+    // nad nulou ("Pull requests waiting for review" u nuly) tvrdi opak
+    // toho, co rika cislo vedle nej.
     pis(el, 'githubDruhy', !t.kdy ? 'Team activity, no file yet'
       : (pr === 0 ? 'Queue is empty'
         : (pr === 1 ? 'Pull request waiting for review'
           : 'Pull requests waiting for review')));
   }
 
+  /** Pohyb leadu: fronta follow upu a mira uspesnosti. Fronta cte tri
+      kose z D.followup() (odeslana nabidka bez odpovedi, 7, 14 a 30 dni
+      ticha); vahu uspechu vraci D.konverze() a plati, az kdyz je za ni
+      aspon pet zodpovezenych nabidek, do te doby mluvi duvod, ne cislo.
+      Oboji ma jineho vlastnika nez radek Pending v rozcestniku (ten
+      pocita vsechno, co visi), takze se tu zadne KPI neopakuje: tady
+      stoji stari cekani a mira, tam stoji soucet. */
+  function kresliLeady(el) {
+    var f = { sedm: [], ctrnact: [], tricet: [] };
+    try { f = D.followup() || f; } catch (e) {}
+    var s7 = (f.sedm || []).length;
+    var s14 = (f.ctrnact || []).length;
+    var s30 = (f.tricet || []).length;
+    pis(el, 'ccF7', D.cislo(s7));
+    pis(el, 'ccF14', D.cislo(s14));
+    pis(el, 'ccF30', D.cislo(s30));
+    [['f7', s7], ['f14', s14], ['f30', s30]].forEach(function (par) {
+      var radek = el.querySelector('[data-radek="' + par[0] + '"]');
+      if (radek) radek.classList.toggle('cc-nula', !par[1]);
+    });
+    ukaz(el, 'ccLeadPrazdno', (s7 + s14 + s30) === 0);
+    var k = null;
+    try { k = (D.konverze() || [])[2] || null; } catch (e) { k = null; }
+    if (k && k.vlastni) {
+      pis(el, 'ccWin', 'Win rate ' + Math.round(k.vaha * 100) + '%, ' +
+        D.cislo(k.vzorek) + ' answered');
+    } else if (k && k.duvod) {
+      pis(el, 'ccWin', k.duvod);
+    } else {
+      pis(el, 'ccWin', 'No answered proposals yet.');
+    }
+  }
+
+  /** Stav tymu jednou vetou. Pocet otevrenych pull requestu patri radku
+      GitHub v rozcestniku a tady se neopakuje; tady stoji jen to, odkud
+      veta je: kolik lidi soubor nese a ke kteremu dni. Bez souboru je
+      veta prazdnem, ne nulou. */
+  function kresliTymVeta(el) {
+    var t = tym();
+    if (!t.kdy) {
+      pis(el, 'ccTymVeta', 'No team file yet.');
+      return;
+    }
+    var lidi = (t.lide || []).length;
+    pis(el, 'ccTymVeta', D.kusy(lidi, 'member') + ' in team file dated ' +
+      D.datumKratce(t.kdy));
+  }
+
+  /** Posledni aktivita pres vsechno, nejnovejsi prvni. Radek je
+      { den, text, kam }: zapisy podle casu, platby podle vystaveni a
+      zaplaceni, nabidky podle odeslani a odpovedi, aktivity podle dne.
+      Bez data se radek nekresli: vymyslet datum by bylo horsi nez
+      mlcet, stejny duvod jako u nalezu bez lhuity v kalendari. Strop
+      pet radku je tyZ jako u Next up a This week: domovska obrazovka
+      ma rict, co se stalo naposled, ne vsechno. */
+  function kresliAktivita(el) {
+    var db = D.db, out = [];
+    function pridej(denTxt, casTxt, text, kam) {
+      if (!denTxt || !text) return;
+      out.push({
+        klic: String(denTxt) + ' ' + String(casTxt || ''),
+        denTxt: denTxt, text: text, kam: kam
+      });
+    }
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || !w.cas) return;
+      var d = new Date(w.cas);
+      if (isNaN(d.getTime())) return;
+      var text = String(w.text || w.prepis || '').trim().slice(0, 60) || 'Note';
+      pridej(D.den(d), dva(d.getHours()) + ':' + dva(d.getMinutes()),
+        'Note: ' + text, 'hromadka');
+    });
+    (db.platby || []).forEach(function (p) {
+      if (!p) return;
+      var jmeno = ('Invoice ' + (p.cislo || '')).trim();
+      if (p.vystaveno) pridej(p.vystaveno, '', jmeno + ' issued', 'kasa');
+      if (p.zaplaceno) pridej(p.zaplaceno, '', jmeno + ' paid', 'kasa');
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n) return;
+      if (n.odeslano) pridej(n.odeslano, '', 'Proposal sent', 'nabidky');
+      if (n.odpoved) pridej(n.odpoved, '', 'Proposal ' + String(n.stav || ''), 'nabidky');
+    });
+    (db.aktivity || []).forEach(function (a) {
+      if (!a || !a.kdy) return;
+      var druh = String(a.druh || '');
+      druh = druh.charAt(0).toUpperCase() + druh.slice(1);
+      var text = String(a.text || '').trim().slice(0, 60);
+      pridej(a.kdy, a.cas || '',
+        (druh + (text ? ': ' + text : '')).slice(0, 80) || 'Activity', 'klienti');
+    });
+    out.sort(function (a, b) { return a.klic < b.klic ? 1 : (a.klic > b.klic ? -1 : 0); });
+    var top = out.slice(0, 5);
+    seznam(q(el, 'ccAktivitaSeznam'), top.map(function (r) {
+      return '<button class="cc-radek" type="button" data-go="' + r.kam + '">' +
+        '<span class="k">' + esc(r.text) + '</span>' +
+        '<span class="v">' + esc(D.datumKratce(r.denTxt)) + '</span></button>';
+    }).join(''));
+    ukaz(el, 'ccAktivitaPrazdno', top.length === 0);
+  }
+
   // ============================================================
   // BOKY
   //
-  // Kontext ke třem číslům v ČELE, jeden bok na jedno číslo. Stolní
-  // plocha je od 21. srpna modulární sloupec 270 (docs/20-upgrade.md,
-  // rozhodnutí 1): ČELO bere dva sloupce a každý .deska-bok jeden,
-  // takže na 1920 zaplní pět sloupců jedině tři boky.
+  // Kontext ke trem cislum v CELE, jeden blok na jedno cislo. Na sirsi
+  // plose stoji boky vedle sebe v druhem sloupci, na telefonu pod sebou,
+  // tedy tyZ obsah v jinem poradi drah.
   //
-  // NA TELEFONU JE DRÁHA POŘÁD JEDNA. Boky tam stojí pod sebou, tedy
-  // týž obsah v jiném pořadí drah. Schovat je na telefonu se NESMÍ:
-  // lišit se smí počet drah rozvržení, ne počet součástek, a to druhé
-  // brána shody hlásí.
+  // HOME PORAD NIC NEPOCITA. Kazde cislo v blocich ma sveho vlastnika:
+  // penize D.penize(), vyhled D.vyhled(), terminy jsou zive zakazky
+  // s terminem serazene v case. Kdyby si Home spocitala vlastni cislo,
+  // zacne pristroj o teze veci tvrdit dve veci naraz; presne na tohle
+  // umrel Panel.
   //
-  // ČÍM TO DNESKA PLATÍ A ČÍM NE. Obsah je na obou zařízeních týž,
-  // ale preview/shoda.js ho na telefonu celý nevidí: ořezává proti
-  // každému předkovi s overflow hidden a tím je .screen, tedy rámeček
-  // displeje. Co je na telefonu pod ohybem, brána nezapočítá, kdežto
-  // na stole to leží vedle ČELA nad ohybem a započítá to. Změřeno na
-  // téhle obrazovce se zkušebními daty: na 402 napočítá 8 štítků,
-  // 2 karty a 4 řádky, na 1440 jich je 10, 4 a 11, a ten rozdíl je
-  // přesně bok Runway a bok Next up. Hlavička shoda.js přitom říká
-  // opak ("obsah pod ohybem plochy se ZÁMĚRNĚ neořezává"), takže je to
-  // vada brány, ne obrazovky; oprava patří agentovi D1 a je v závěrečné
-  // zprávě. Do té doby má Home v bráně šest rozdílů počtu.
-  //
-  // HOME POŘÁD NIC NEPOČÍTÁ. Každé číslo v bocích má svého vlastníka:
-  // peníze D.penize(), výhled D.vyhled(), termíny jsou živé zakázky
-  // s termínem seřazené v čase. Kdyby si Home spočítala vlastní číslo,
-  // začne přístroj o téže věci tvrdit dvě věci naráz; přesně na tohle
-  // umřel Panel.
-  //
-  // PRÁZDNÝ BLOK SE NEKRESLÍ. Čtyři nuly pod sebou nejsou čtení, jsou
-  // to čtyři nuly, a doktrína zakazuje zaplňovat desku výplní
-  // (docs/03-design.md, oddíl Prázdno je stav). V čerstvě
-  // nainstalovaném přístroji tedy Home vypadá přesně jako do 21. srpna,
-  // tedy jedna dráha a nic navíc.
+  // PRAZDNO JE VETA, NE MEZERA. Blok se nekresli prazdny a neschovava
+  // se: kdyz v nem nic neni, rekne to .lg-empty. V cerstve
+  // nainstalovanem pristroji je tak na prvni pohled videt, co tu bude,
+  // az data prijdou, a ne dira v desce.
   // ============================================================
 
-  /** Rozpad peněz. Táž funkce, ze které bere hlavní číslo Cash, jen
-      jiná pole: co je vystavené, co čeká na zaplacení, co je po
-      splatnosti a co se dá vystavit hned. */
+  /** Rozpad penez. TaZ funkce, ze ktere bere hlavni cislo Cash, jen
+      jina pole: co je vystavene, co ceka na zaplaceni, co je po
+      splatnosti a co se da vystavit hned. */
   function kresliBokPenez(el) {
     var p = D.penize();
     var neco = !!(p.fakturovano || p.ceka || p.poSplatnosti || p.nefakturovano);
-    ukaz(el, 'hpBokPenize', neco);
-    if (!neco) return;
-    pis(el, 'bpFakturovano', kc(p.fakturovano));
-    pis(el, 'bpCeka', kc(p.ceka));
-    pis(el, 'bpPoSplatnosti', kc(p.poSplatnosti));
-    pis(el, 'bpKVystaveni', kc(p.nefakturovano));
+    pis(el, 'bpFakturovano', kc(p.fakturovano || 0));
+    pis(el, 'bpCeka', kc(p.ceka || 0));
+    pis(el, 'bpPoSplatnosti', kc(p.poSplatnosti || 0));
+    pis(el, 'bpKVystaveni', kc(p.nefakturovano || 0));
+    var obal = q(el, 'hpBokPenize');
+    var list = obal ? obal.querySelector('.list') : null;
+    if (list) list.hidden = !neco;
+    ukaz(el, 'ccPenezPrazdno', !neco);
   }
 
-  /** Z čeho se runway skládá: zůstatek, měsíční odtok, jistý příjem
-      a vážená pipeline. Všechno z jednoho volání D.vyhled(), tedy
-      z téže simulace, jakou kreslí obrazovka Runway. */
+  /** Z ceho se runway sklada: zustatek, mesicni odtok, jisty prijem
+      a vazena pipeline. Vsechno z jednoho volani D.vyhled(), tedy
+      z teze simulace, jakou kresli obrazovka Runway. */
   function kresliBokRunway(el) {
     var v = D.vyhled() || {};
-    // Odtok je objekt (provoz, odběr, daň, celkem), ne číslo: bere se
-    // z něj celkem, tedy to, co obrazovka Runway kreslí jako měsíční
-    // odtok. Sečíst díly znovu tady by byla druhá pravda o téže věci.
+    // Odtok je objekt (provoz, odber, dan, celkem), ne cislo: bere se
+    // z nej celkem, tedy to, co obrazovka Runway kresli jako mesicni
+    // odtok. Secist dily znovu tady by byla druha pravda o teze veci.
     var odtok = (v.odtok && typeof v.odtok === 'object') ? v.odtok.celkem : 0;
     var neco = !!(v.maZustatek || odtok || v.jisteCelkem || v.vazeneCelkem);
-    ukaz(el, 'hpBokRunway', neco);
-    if (!neco) return;
     pis(el, 'brZustatek', v.maZustatek ? kc(D.db.nastaveni.zustatek) : 'Not set');
-    pis(el, 'brOdtok', kc(odtok));
-    pis(el, 'brJiste', kc(v.jisteCelkem));
-    pis(el, 'brVazene', kc(v.vazeneCelkem));
+    pis(el, 'brOdtok', kc(odtok || 0));
+    pis(el, 'brJiste', kc(v.jisteCelkem || 0));
+    pis(el, 'brVazene', kc(v.vazeneCelkem || 0));
+    var obal = q(el, 'hpBokRunway');
+    var list = obal ? obal.querySelector('.list') : null;
+    if (list) list.hidden = !neco;
+    ukaz(el, 'ccRunwayPrazdno', !neco);
   }
 
-  /** Nejbližší termíny živých zakázek. Není to počítání, je to řazení
-      v čase nad tím, co vrací D.zive(): otázka "co je dřív" má na
-      domovské obrazovce co dělat, protože kvůli ní se sem člověk
-      dívá ráno.
+  /** Nejblizsi terminy zivych zakazek. Neni to pocitani, je to razeni
+      v case nad tim, co vraci D.zive(): otazka "co je driv" ma na
+      domovske obrazovce co delat, protoze kvuli ni se sem clovek
+      diva rano.
 
-      Pět řádků je strop. Delší seznam je obrazovka Deadlines a ta
-      existuje; domovská obrazovka má říct, co je na řadě, ne všechno. */
+      Pet radku je strop. Delsi seznam je obrazovka Deadlines a ta
+      existuje; domovska obrazovka ma rict, co je na rade, ne vsechno. */
   function terminy() {
     return D.zive()
       .filter(function (z) { return !!z.termin; })
@@ -545,21 +685,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliBokTerminu(el) {
     var t = terminy();
-    ukaz(el, 'hpBokNaRade', t.length > 0);
-    if (!t.length) return;
     seznam(q(el, 'hpNaRadeSeznam'), t.map(function (z) {
       return '<div class="row"><span class="k">' + esc(z.nazev) + '</span>' +
         '<span class="v muted">' + esc(D.zbyva(z.termin)) + '</span></div>';
     }).join(''));
+    ukaz(el, 'ccRadePrazdno', t.length === 0);
   }
 
-  /** Tento týden z kalendáře. Táž vrstva událostí, kterou kreslí
-      obrazovka Calendar (D.udalostiVse), vyfiltrovaná na sedm dní
-      od dneška. Home je čtečka, ne počítadlo: tady se nic nepřičítá,
-      jen se řadí v čase a omezuje na pět řádků, stejný strop jako
-      u Next up. Prázdný týden schovává celý blok.
-      Data jsou řetězce YYYY-MM-DD (D.den vrací řetězec, ne Datum),
-      takže se porovnávají přímo, bez posunu o časové pásmo. */
+  /** Tento tyden z kalendare. TaZ vrstva udalosti, kterou kresli
+      obrazovka Calendar (D.udalostiVse), vyfiltrovana na sedm dni
+      od dneska. Home je ctecka, ne pocitadlo: tady se nic nepricita,
+      jen se radi v case a omezuje na pet radku, stejny strop jako
+      u Next up. Prazdny tyden rika vetu misto diry.
+      Data jsou retezce YYYY-MM-DD (D.den vraci retezec, ne Datum),
+      takze se porovnavaji primo, bez posunu o casove pasmo. */
   function kresliBokTyden(el) {
     var dnes = D.den(D.dnes());
     var mez = D.den(new Date(D.dnes().getTime() + 7 * 24 * 3600 * 1000));
@@ -567,12 +706,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var tyden = vse.filter(function (u) {
       return u && u.den >= dnes && u.den <= mez;
     }).slice(0, 5);
-    ukaz(el, 'hpBokTyden', tyden.length > 0);
-    if (!tyden.length) return;
     seznam(q(el, 'hpTydenSeznam'), tyden.map(function (u) {
       return '<div class="row"><span class="k">' + esc(u.nadpis) + '</span>' +
         '<span class="v muted">' + esc(D.datumKratce(u.den)) + '</span></div>';
     }).join(''));
+    ukaz(el, 'ccTydenPrazdno', tyden.length === 0);
   }
 
   // ============================================================
@@ -582,22 +720,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.prehled = {
 
     sestav: function () {
-      // Žádný posluchač. Všechno ťukací na téhle desce je [data-go],
-      // tedy cesta na jinou obrazovku, a ty obsluhuje rám sám (app.js,
-      // oddíl Dosah klávesnice a rozcestník). Vlastní obsluha kliknutí
-      // by tu byla druhá pravda o tom, co ťuknutí dělá.
+      // Zadny posluchac. Vsechno tukaci na teto desce je [data-go],
+      // tedy cesta na jinou obrazovku, a ty obsluhuje ram sam (app.js,
+      // oddil Dosah klavesnice a rozcestnik). Vlastni obsluha kliknuti
+      // by tu byla druha pravda o tom, co tuknuti dela.
     },
 
     kresli: function (el) {
       var datum = pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
       // Datum po slovech (motion.dev/docs/stagger, Motion 12.23).
-      // P.slova si drží dataset.slova s posledním textem, takže při
-      // vteřinovém tiku nedělá nic; přepíše se jedině po půlnoci nebo
-      // po vstupu na obrazovku. Nejvýš čtyři slova krát 32 ms plus
-      // 225 = 353 ms, pod stropem 420. Delší než řádka a půl se
-      // přeskočí, o to se stará sama.
+      // P.slova si drzi dataset.slova s poslednim textem, takze pri
+      // vterinovem tiku nedela nic; prepise se jedine po pulnoci nebo
+      // po vstupu na obrazovku. Nejvyz ctyri slova krat 32 ms plus
+      // 225 = 353 ms, pod stropem 420. Delsi nez radka a pul se
+      // preskoci, o to se stara sama.
       if (datum) P.slova(datum);
       kresliHori(el);
+      kresliPozornost(el);
       kresliCisla(el);
       kresliRok(el);
       kresliSeznam(el);
@@ -605,34 +744,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliBokRunway(el);
       kresliBokTerminu(el);
       kresliBokTyden(el);
+      kresliLeady(el);
+      kresliTymVeta(el);
+      kresliAktivita(el);
 
-      // Dosednutí po jednom, ale jen při vstupu na obrazovku. Řádky
-      // stojí v jednom q-seznam, takže by pro nájezd plochy byly jeden
-      // prvek a přijely by naráz; lamely dělají totéž o patro níž.
-      // Čísla nahoře přijedou po sobě zleva doprava, tedy v pořadí,
-      // ve kterém se čtou.
+      // Dosednuti po jednom, ale jen pri vstupu na obrazovku. Radky
+      // stoji v jednom q-seznam, takze by pro najezd plochy byly jeden
+      // prvek a prijely by naraz; lamely delaji toteZ o patro niz.
+      // Cisla nahore prijedou po sobe zleva doprava, tedy v poradi,
+      // ve kterem se ctou.
       if (!window.Promise) return;
       Promise.resolve().then(function () {
         var plocha = el.querySelector('.stage') || el;
         if (!plocha.classList.contains('najezd')) return;
-        // Lamely, ne příchod součástek: trojice čísel ani řádky
-        // rozcestníku nejsou součástky z knihovny, jsou to přímé děti
-        // své plochy, a přesně na to lamely jsou. Hlášení o tom, co
-        // hoří, je naopak q-alert, tedy součástka, a to si vezme
-        // příchod nad celou deskou.
-        // TROJICE ČÍSEL PŘIJÍŽDÍ OD STŘEDU, druhá vlna
+        // Lamely, ne prichod soucastek: trojice cisel ani radky
+        // rozcestniku nejsou soucastky z knihovny, jsou to prime deti
+        // sve plochy, a presne na to lamely jsou. Hlaseni o tom, co
+        // hori, je naopak q-alert, tedy soucastka, a to si vezme
+        // prichod nad celou deskou.
+        // TROJICE CISEL PRIJIZDI OD STREDU, druha vlna
         // (motion.dev/docs/stagger, Motion 12.23: stagger(krok, {from:
-        // "center", startDelay, ease})). Do téhle vlny to byly lamely
-        // zleva doprava, tedy 0, 1, 2, a Runway uprostřed přijel jako
-        // druhý; od středu je pořadí 1, 0, 1, takže první dosedne to
-        // číslo, kvůli kterému se sem ráno kouká. easeOut nechá řadu
-        // začít hustě: 0 a 1 místo 0 a 1 při dvou krocích je totéž,
-        // rozdíl je vidět od tří kroků výš, a je tu kvůli jednotnosti
-        // se zbytkem druhé vlny.
+        // "center", startDelay, ease})). Do tehle vlny to byly lamely
+        // zleva doprava, tedy 0, 1, 2, a Runway uprostred prijel jako
+        // druhy; od stredu je poradi 1, 0, 1, takze prvni dosedne to
+        // cislo, kvuli kteremu se sem rano kouka. easeOut necha radu
+        // zacit huste: 0 a 1 misto 0 a 1 pri dvou krocich je toteZ,
+        // rozdil je videt od tri kroku vyz, a je tu kvuli jednotnosti
+        // se zbytkem druhe vlny.
         //
-        // START 1, KDYŽ HOŘÍ. Nad trojicí stojí výstražná deska
-        // (q-alert.varovani) a ta si bere příchod jako součástka; bez
-        // posunu by čísla přijela zároveň s ní a poplach by se ztratil
+        // START 1, KDYZ HORI. Nad trojici stoji vystrazna deska
+        // (q-alert.varovani) a ta si bere prichod jako soucastka; bez
+        // posunu by cisla prijela zaroven s ni a poplach by se ztratil
         // v pohybu pod sebou. Jeden krok je 32 ms (--t-radek), tedy
         // celkem 1 + 1 = 2 kroky, 64 ms, hluboko pod stropem 420.
         var cisla = el.querySelector('.cisla');
@@ -647,18 +789,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     },
 
-    /** Vteřinový tik rámu. Home ho do vlny 11 neměla, a byla to jediná
-        obrazovka s datem, které se nikdy nepřepsalo: kdo nechal appku
-        otevřenou přes půlnoc, viděl ráno včerejšek, a stejně tak
-        zamrzly relativní časy ve výstraze ("due in 3 hours") i počty
-        čekajících věcí, když je mezitím přepsala synchronizace z jiného
-        přístroje.
-
-        Přepisují se JEN texty, které na čase stojí, ne celá deska.
-        Překreslit všechno každou vteřinu by znamenalo přepočítat
-        peníze, runway, rok i čtyři boky, tedy nejdražší výpočet
-        v appce šedesátkrát za minutu. Datum a výstraha jsou dva zápisy
-        do textu a nestojí nic. */
+    /** Vterinovy tik ramu. Datum a vystraha se prepisuji, nic vic:
+        prekreslit celou desku kazdou vterinu by znamenalo prepocitat
+        penize, runway, rok i boky, tedy nejdrazsi vypocet v appce
+        sedesatkrat za minutu. Seznam volani v bloku Pozornost se
+        prekresluje s deskou, ne s tikem, takze o pulnoci ho prinese
+        dalsi kresli; vterina na nem nic nemeni. */
     tik: function (el) {
       if (!el) return;
       pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));

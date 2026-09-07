@@ -64,9 +64,8 @@
      rozostření (drop-shadow   místo svitu širší podkladový tah, místo
        12, blur 1.5 a 2)       rozostření krytí; blur jen 4 body na
                                malém prvku při odchodu kostry
-     prefers-reduced-motion    doktrína ho vědomě nezavádí (David
-                               14. srpna, backlog 7); vkus P6 se s ní
-                               hádá, platí doktrína
+      prefers-reduced-motion    snizeny pohyb vypina animace grafu (D8,
+                                sjednocena vrstva 05-graf.js bezPohybu)
      doby 500 az 1600 ms       strop 0,45 s na sled (doktrína)
 
    API. Všechny kresby mají týž tvar:
@@ -102,6 +101,46 @@
   function K() { return window.Etalon.kresba || null; }
   function P() { return window.Etalon.pohyb || null; }
   function D() { return window.Etalon.data || null; }
+
+  /* Snizeny pohyb pro grafy. Jedno pravidlo drzi 05-graf.js bezPohybu,
+     tady se jen vola. Pri true kaskada vraci nulu a prechod hotovo
+     dosedne hned. */
+  function snizenyPohyb() {
+    var g = G();
+    if (g && typeof g.bezPohybu === 'function') {
+      try { return !!g.bezPohybu(); } catch (chyba) { return false; }
+    }
+    try {
+      if (window.matchMedia) {
+        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (chyba2) {}
+    return false;
+  }
+
+  /* Jednotna vrstva pro kresby odsud. Doplni popis s jednotkou a obdobim
+     a cerstvosti a postavi tabulku kdyz prisla, takze tooltip neni jedina
+     cesta k hodnote. Volaji ji vsechny kresby pred navratem. */
+  function pouzijVrstvu(host, svg, volby) {
+    var g = G();
+    if (!g || !host) return svg;
+    var v = volby || {};
+    try {
+      if (typeof g.popis === 'function' && (v.popis || v.jednotka || v.obdobi || v.cerstvost)) {
+        g.popis(svg || host, {
+          titulek: v.popis || (svg ? svg.getAttribute('aria-label') : null),
+          jednotka: v.jednotka,
+          mena: v.mena,
+          obdobi: v.obdobi,
+          cerstvost: v.cerstvost
+        });
+      }
+      if (typeof g.tabulka === 'function' && Array.isArray(v.tabulka) && v.tabulka.length) {
+        g.tabulka(host, v.tabulka, { nadpis: v.nadpisTabulky || 'Data' });
+      }
+    } catch (chyba) {}
+    return svg;
+  }
 
   var SVG = 'http://www.w3.org/2000/svg';
 
@@ -182,7 +221,7 @@
      Prořeďovat se dá víc řad naráz: vybery je buď jeden selektor,
      nebo pole dvojic [selektor, vzduch]. Časová osa a řada hodnot jsou
      dvě řady a jedna se smí proředit, aniž by se druhá dotkla. */
-  function dokonci(svg, vybery, vzduch) {
+  function dokonci(svg, vybery, vzduch, host, volby) {
     var k = K();
     if (!svg || !k) return;
     if (k.dnoPisma) k.dnoPisma(svg);
@@ -200,6 +239,10 @@
     // img své potomky skryje; ozvi() do něj doplní čísla, která popis
     // volajícího ještě nenese (důvod a meze u ozvi v kresba.js).
     if (k.ozvi) k.ozvi(svg);
+    /* Jednotna vrstva az na konci, nad zmerenou kresbou. Tabulka a popis
+       s jednotkou a obdobim a cerstvosti patri ke kresbe, ale nesmi hybat
+       s merenim popisku, tak stoji az za proredenim. */
+    if (host && volby) pouzijVrstvu(host, svg, volby);
   }
 
   /** Číslo do bubliny. Formát drží data.js (mezery po tisících podle
@@ -454,8 +497,10 @@
 
   /** Zpoždění kaskády se STROPUJE, ne roste. Doktrína drží 0,45 s na
       celý sled (pohyb.css --t-drzeni 420 ms je nejdelší doba v appce);
-      bez stropu by dvanáctý sloupec startoval ve druhé vteřině. */
+      bez stropu by dvanáctý sloupec startoval ve druhé vteřině.
+      Pri snizenem pohybu se nekaskaduje a vse dosedne hned. */
   function kaskada(i, krok, strop) {
+    if (snizenyPohyb()) return 0;
     return Math.min(typeof strop === 'number' ? strop : 210, i * krok);
   }
 
@@ -482,10 +527,15 @@
     var tydny = Array.isArray(data.tydny) ? data.tydny
       : (Array.isArray(data) ? data : []);
     pripravHosta(host, 'kostky');
+    /* null zustava null. Konecne cislo prochazi, 0 zustava 0, vse ostatni
+       je dira, ne nula: prazdno() pak pozna prazdny rok a bublina nereklamu
+       namerene nuly tam, kde se nemerilo. */
     var hodnoty = tydny.map(function (t) {
-      return (t && typeof t.hodnota === 'number') ? t.hodnota : Number(t) || 0;
+      if (t && typeof t.hodnota === 'number' && isFinite(t.hodnota)) return t.hodnota;
+      if (typeof t === 'number' && isFinite(t)) return t;
+      return null;
     });
-    if (!g || !hodnoty.length) { prazdno(host, volby.prazdno); return null; }
+    if (!g || !hodnoty.length || g.prazdno(hodnoty)) { prazdno(host, volby.prazdno); return null; }
 
     var M = g.MRIZKA;
     var r = rozmer(host, volby, 0, 0);
@@ -506,7 +556,7 @@
     hodnoty.forEach(function (h, i) {
       var x = i * M.roztec;
       var kusu = (h > 0) ? Math.max(1, Math.min(kapacita, Math.round(h / strop * kapacita))) : 0;
-      var stupen = g.stupenHustoty(h, prahy);
+      var stupen = (h === null) ? 0 : g.stupenHustoty(h, prahy);
 
       // DRÁŽKA nad sloupcem (bklit BarColumnTrack): prázdné místo do
       // stropu je tichý vzor, ne díra. V Surface je to vryp v desce
@@ -538,8 +588,10 @@
       var jednotka = volby.jednotka || 'commit';
       var popis = (tydny[i] && tydny[i].jmeno) ? tydny[i].jmeno
         : ((tydny[i] && tydny[i].od && D() && D().datumKratce) ? D().datumKratce(tydny[i].od) : '');
-      cileG.appendChild(cilOsy(x - M.mezera / 2, M.roztec, pas,
-        (popis ? popis + '\n' : '') + cislo(h) + ' ' + jednotka + (h === 1 ? '' : 's'),
+      var textBubliny = (h === null)
+        ? ((popis ? popis + '\n' : '') + 'no data')
+        : ((popis ? popis + '\n' : '') + cislo(h) + ' ' + jednotka + (h === 1 ? '' : 's'));
+      cileG.appendChild(cilOsy(x - M.mezera / 2, M.roztec, pas, textBubliny,
         { 'data-index': i }));
     });
 
@@ -571,11 +623,12 @@
     s.appendChild(kresleni);
     s.appendChild(cileG);
     host.appendChild(s);
-    dokonci(s, 'text.hodnota', 4);
+    dokonci(s, 'text.hodnota', 4, host, volby);
     // Rok o 53 týdnech měří 739 bodů a do žádné dráhy se nevejde
     // (telefon 370, ČELO stolu 564): roluje se, nezmenšuje. Zmenšit
     // znamená mít dvě různě velké buňky podle toho, kdo se dívá.
     if (sirka > 320) host.classList.add('kresba-roluje');
+    pouzijVrstvu(host, s, volby);
     return s;
   }
 
@@ -788,7 +841,7 @@
     // Popisky pod osou a čísla nad sloupci jsou dvě řady a prořeďují se
     // zvlášť: měsíc bez čísla pořád říká, kdy to bylo. Obojí jde přes
     // dokonci(), aby se prořeďovalo az nad vtěsnanými popisky.
-    dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]]);
+    dokonci(s, [['text.popisek', 6], ['text.hodnota', 4]], 0, host, volby);
     return s;
   }
 
@@ -850,7 +903,7 @@
         full = full.slice(0, -1); name.textContent = full + '…';
       }
     });
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     return s;
   }
 
@@ -950,7 +1003,7 @@
         atr(cifraB, { x: des(Math.min(r.sirka - 4, hranice + 4)), 'text-anchor': 'start' });
       }
       neseCislo(zoubky);
-      dokonci(s, null);
+      dokonci(s, null, 0, host, volby);
       return s;
     }
 
@@ -1018,7 +1071,7 @@
     // rozestup dvou řádků počítá ze skutečných velikostí písma.
     if (K() && K().usadStred) K().usadStred(s, sy);
     neseCislo(zoubkyG);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     return s;
   }
 
@@ -1490,7 +1543,7 @@
     s.appendChild(radyG);
     s.appendChild(cileG);
     host.appendChild(s);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
 
     if (rady.length > 1 && volby.legenda !== false) {
       host.appendChild(legendaKusu(rady.map(function (rada, k) {
@@ -1637,7 +1690,7 @@
        nejbližší místo, kde čísla mohou stát vedle sebe, a nese je
        i s podíly a pruhy. */
     if (K() && K().usadStred) K().usadStred(s, sy);
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     if (volby.legenda !== false) {
       host.appendChild(legendaKusu(rady.map(function (d, i) {
         return {
@@ -1830,7 +1883,7 @@
     host.appendChild(s);
     // Čísla toku leží v HTML vrstvě popisků níž, ne v svg; stav se
     // hlásí stejně, aby ho dráha grafy.css našla i tady.
-    dokonci(s, null);
+    dokonci(s, null, 0, host, volby);
     // Popisky LEŽÍ MIMO SVG: uvnitř 240 bodů na ně místo není (bklit
     // je kreslí do svg širokého 720) a v pásu by je shoda.js počítala
     // jako sloupce grafu.
@@ -2039,7 +2092,7 @@
       neseCislo(cilVrcholu);
       s.appendChild(tv);
     }
-    dokonci(s, 'text.osa-x', 12);
+    dokonci(s, 'text.osa-x', 12, host, volby);
 
     if (volby.osaX) {
       var pop = document.createElement('p');
@@ -2257,7 +2310,7 @@
     return new Promise(function (splneno) {
       if (!el) { splneno(); return; }
       el.classList.add('hotovo');
-      var doba = 450;
+      var doba = snizenyPohyb() ? 0 : 450;
       setTimeout(function () {
         el.classList.remove('q-kostra', 'graf', 'hotovo');
         el.removeAttribute('data-kostra-graf');

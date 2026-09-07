@@ -355,7 +355,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       dřív než věta. */
   function prazdno(nadpis, veta, kam, kresba) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
       (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
@@ -1526,6 +1526,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
+      slozeni(p(el, 'crmFronta'), frontaChipsKod());
       kolotocPece(el);
       rozptylSouctu(el, karty);
       kresliSegmentDonut(el, karty);
@@ -1877,6 +1878,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         if (b.dataset.akce === 'crmPipeline') { A().jdi('pipeline'); return; }
+        if (b.dataset.akce === 'crmPreved') {
+          var kp = klientVDetailu();
+          if (kp) prevedLeadUi(kp.id, 'klient');
+          return;
+        }
+        if (b.dataset.akce === 'crmZtratit') {
+          var kz = klientVDetailu();
+          if (kz) prevedLeadUi(kz.id, 'ztraceny');
+          return;
+        }
+        if (b.dataset.akce === 'crmStitky') {
+          var ks = klientVDetailu();
+          if (ks) upravStitky(ks.id);
+          return;
+        }
         if (b.dataset.akce === 'crmAktivita' || b.dataset.akce === 'crmEmail') {
           var klient = klientVDetailu();
           if (klient) {
@@ -1998,6 +2014,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
+      slozeni(p(el, 'crmProfil'), profilCrmKod(k));
+      kresliPrevod(el, 'crmPrevod', k);
       pavucinaProfilu(el, k);
       slozeni(p(el, 'clNote'), profilKlienta(k));
       kresliKontakt(el, k);
@@ -2565,6 +2583,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliVzorek(el);
       kresliStavy(el, poradi);
       kresliBilanci(el);
+      slozeni(p(el, 'crmFronta'), frontaChipsKod());
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -2642,9 +2661,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function polozkaSlibu(s, tym) {
     var st = stavSlibu(s);
     var komu = s.komu ? D.jmenoKlienta(s.komu) : '';
+    var zivych = s.komu ? D.db.zakazky.filter(function (z) {
+      return z && z.klient === s.komu && z.faze < 6;
+    }).length : 0;
+    var vazba = zivych ? ' · ' + zivych + (zivych === 1 ? ' live job' : ' live jobs') : '';
     var pod = tym
-      ? (komu ? esc(komu) + ', ' : '') + znackaMajitele(s)
-      : (komu ? esc(komu) : '');
+      ? (komu ? esc(komu + vazba) + ', ' : '') + znackaMajitele(s)
+      : (komu ? esc(komu + vazba) : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
     // data-popis-prava je nápis vrstvy pod řádkem při přejezdu prstem
@@ -3214,6 +3237,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Zítřek a přehled stavů stojí v obou polohách: sliby běží dál,
       // i když se zrovna dívám na nabídky.
       slozeni(p(el, 'kontext3'), kontextZitra());
+      slozeni(p(el, 'workVazby'), kodWorkVazeb());
 
       if (jeNabidka) {
         var poradi = poradiNabidek();
@@ -3293,6 +3317,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
+
+  /* WORK VAZBY. Sliby patri k praci pres klienta: kolik otevrenych slibu,
+     kolik zive prace a kolik slibu ma u klienta aspon jednu zivou zakazku.
+     Jen cteni z dat, zadna nova vazba. Chipy nese lg. */
+  function kodWorkVazeb() {
+    var otevrene = D.db.sliby.filter(function (s) { return s && !s.splneno; });
+    var zive = D.db.zakazky.filter(function (z) { return z && z.faze < 6; });
+    var klientiSeZivou = {};
+    zive.forEach(function (z) { if (z.klient) klientiSeZivou[z.klient] = true; });
+    var vazanych = otevrene.filter(function (s) {
+      return s.komu && klientiSeZivou[s.komu];
+    }).length;
+    return '<span class="lg-chip">' + otevrene.length +
+      (otevrene.length === 1 ? ' open promise' : ' open promises') + '</span>' +
+      '<span class="lg-chip">' + zive.length +
+      (zive.length === 1 ? ' live job' : ' live jobs') + '</span>' +
+      '<span class="lg-chip">' + vazanych + ' tied to jobs</span>';
+  }
 
   // ============================================================
   // CRM, BUSINESS vlna 13
@@ -3625,12 +3667,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</span></summary><div class="crm-obsah"><form data-crm-form="followup" data-id="' + esc(n.id) + '">' +
       crmPole('datum', 'Next contact date', '<input class="q-pole-vstup" type="date" value="' + esc(n.followup || '') + '">') +
       '<p class="muted">Clear the date to use the reminder seven days after sending.</p>' +
-      '<button class="q-btn obrys" type="submit">Plan follow up</button></form>' +
+      '<button class="q-btn obrys lg-btn" type="submit">Plan follow up</button></form>' +
       '<form class="mt2" data-crm-form="outcome" data-id="' + esc(n.id) + '">' +
       crmPole('vysledek', 'Reply', '<select class="q-pole-vstup"><option value="won">Accepted</option><option value="lost">Rejected</option></select>') +
       crmPole('duvod', 'Reason (required for rejection)', '<input class="q-pole-vstup" maxlength="200">') +
-      '<button class="q-btn obrys" type="submit">Record reply</button></form>' +
-      '<button class="q-btn obrys mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
+      '<button class="q-btn obrys lg-btn" type="submit">Record reply</button></form>' +
+      '<button class="q-btn obrys lg-btn mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
       '</div></details>';
   }
 
@@ -3652,7 +3694,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         crmPole('faze', 'Change phase', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
           D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') + '</article>';
     }).join('');
-    if (!s.radky.length) radky = '<div class="pod crm-prazdno">No jobs in this phase</div>';
+    if (!s.radky.length) radky = '<div class="pod crm-prazdno lg-empty">No jobs in this phase</div>';
     return '<section class="sloupec" data-crm-faze="' + s.faze + '" aria-label="' + esc(s.jmeno) + '">' +
       '<div class="crm-hlava"><span class="lbl">' + esc(s.jmeno) + '</span>' +
       '<span class="q-chip mala">' + s.radky.length + '</span></div>' +
@@ -3679,7 +3721,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kanban = p(el, 'crmKanban');
     var aktivniPole = document.activeElement;
     var fazeFocus = kanban && kanban.contains(aktivniPole) && aktivniPole.dataset.crmStage;
-    slozeni(kanban, kod || '<div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
+    slozeni(kanban, kod || '<div class="prazdno lg-empty"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
     // Zmena faze prekresli karty. Klavesnice zustava na stejnem volici,
     // aby dalsi sipka neskoncila na dokumentu po vymene jeho uzlu.
     if (fazeFocus && !kanban.contains(document.activeElement)) {
@@ -3698,7 +3740,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var host = p(el, 'crmKontakty');
     if (!host || !host.contains(document.activeElement)) {
       slozeni(host, kontakty.map(crmRadekKontaktu).join('') ||
-        '<div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
+        '<div class="prazdno lg-empty"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
     }
     var klienti = p(el, 'crmKlienti');
     if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
@@ -3809,6 +3851,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var sloupce = crmKanban();
       crmKresliPrilezitosti(el, sloupce);
+      slozeni(p(el, 'crmFazeChips'), fazeChipsKod());
       crmStav(el);
       var f = crmFollowup();
       pis(el, 'crmSedm', String(f.sedm.length));
@@ -3851,8 +3894,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.kontakty = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        // Denik (42-denik.js) si svuj formular a volic obsluhuje sam;
+        // bez toho by tuknuti do nej padlo na akce profilu.
+        if (DN() && DN().obsluz(e)) return;
         var b = e.target.closest('[data-akce]');
         if (!b) return;
+        if (b.dataset.akce === 'crmPreved') {
+          var kp = argument() ? D.klient(argument()) : null;
+          if (kp) prevedLeadUi(kp.id, 'klient');
+          return;
+        }
+        if (b.dataset.akce === 'crmZtratit') {
+          var kz = argument() ? D.klient(argument()) : null;
+          if (kz) prevedLeadUi(kz.id, 'ztraceny');
+          return;
+        }
+        if (b.dataset.akce === 'crmStitky') {
+          var ks = argument() ? D.klient(argument()) : null;
+          if (ks) upravStitky(ks.id);
+          return;
+        }
         if (b.dataset.akce === 'kpSmaz') {
           kpSmazKontakt(b.dataset.id);
           Z.cvak('guma');
@@ -3879,11 +3940,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }).join('');
         if (host.dataset.slozeno !== kod) {
           host.innerHTML = kod ||
-            '<div class="prazdno"><b>No contact persons</b>Add who picks up the phone.</div>';
+            '<div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone.</div>';
           host.dataset.slozeno = kod;
         }
       }
       var k = id ? D.klient(id) : null;
+      if (k) {
+        pis(el, 'kpJmeno', k.jmeno);
+        pis(el, 'kpOdkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
+          (k.mesto ? ', ' + k.mesto : ''));
+        pis(el, 'kpZnak', iniciala(k.jmeno));
+      }
       pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
       pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');
       pis(el, 'kpGdpr', k ? (k.gdpr ? 'Consent on file' : 'No consent') : '');
@@ -3899,9 +3966,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
         }).join('');
         if (h.dataset.slozeno !== hk) {
-          h.innerHTML = hk || radek('<span class="muted">Nothing yet</span>', '');
+          h.innerHTML = hk ||
+            '<div class="lg-empty"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>';
           h.dataset.slozeno = hk;
         }
+      }
+      // CRM prostor: profil, vazane zakazky, denik, fronta a audit.
+      // Slot chybi jen ve starsim fragmentu; slozeni prazdno snese.
+      slozeni(p(el, 'kpProfil'), k ? profilCrmKod(k) : '');
+      kresliPrevod(el, 'kpPrevod', k);
+      slozeni(p(el, 'kpZakazky'), k ? zakazkyProfilKod(k) : '');
+      slozeni(p(el, 'kpFronta'), id ? frontaKlientaKod(id) : '');
+      slozeni(p(el, 'kpAudit'), id ? auditKod(id) : '');
+      var kpDenik = p(el, 'kpDenik');
+      if (DN() && kpDenik && k && !kpDenik.contains(document.activeElement)) {
+        slozeni(kpDenik, DN().telo(k));
       }
     }
   };
@@ -3931,5 +4010,226 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // domenskym jmenem (kanban, kontakty), appka ho hleda pod jmenem
   // pohledu (pipeline, klient-plus). Alias je odkaz, ne kopie.
   O['pipeline'] = O.kanban;
+
+  // ============================================================
+  // CRM PROSTOR, LG REBUILD
+  //
+  // Pet ploch tvori jeden souvisly prostor: klienti (17), klient
+  // (18, stary detail), nabidky (19), pipeline (45) a klient-plus
+  // (46, novy detail). Kazda si drzi svuj renderer, svou trasu
+  // i sve sloty; spolecne je jen tohle naradi: profil karty,
+  // fronta pro klienta, chipy fazi a fronty pro prostor a prevod
+  // leadu s duvodem. Nic se nepocita podruhe: vsechno cte D.funkce,
+  // ktere uz v data.js jsou (teplo, dnesObvolat, followup,
+  // aktivityKlienta, prevedLeada, kontextOsloveni). Stin nenese
+  // zadne nove pravidlo: karty, tlacitka a chipy berou .lg-card,
+  // .lg-btn a .lg-chip z design-system.css.
+  // ============================================================
+
+  /** Stav karty anglicky. Klice drzi data.js (STAVY_KLIENTA),
+      preklada se az to, co jde na displej, stejne jako STAV_EN vys. */
+  function stavKartyEn(stav) {
+    var s = String(stav || 'klient');
+    if (s === 'lead') return 'Lead';
+    if (s === 'klient') return 'Client';
+    if (s === 'ztraceny') return 'Lost';
+    return s;
+  }
+
+  /** Teplota jednou vetou. Bez kontaktu se netvrdi sto procent:
+      teplo() vrati dnu 0 i tam, kde se nestalo nic, a "100 %" by
+      u nove karty lhalo o vztahu, ktery jeste neni. */
+  function teplotaText(id) {
+    var t = D.teplo(id);
+    if (!t.kdy) return 'No contact recorded yet';
+    return Math.round(t.teplo * 100) + ' %, ' + D.predDny(t.dnu) +
+      ', limit ' + D.dnu(t.lhuta);
+  }
+
+  /** Nejblizsi follow-up klienta. Kandidati jsou otevrene sliby,
+      odeslane nabidky bez odpovedi (rucni datum, jinak pripominka
+      sedm dni po odeslani, viz crmDalsiKontakty) a dalsiKdy
+      z deniku. Bere se nejmensi datum; co je po terminu, zustane
+      prvni, protoze prave to hori. */
+  function nextFollowup(id) {
+    var out = [];
+    D.db.sliby.forEach(function (s) {
+      if (s && !s.splneno && s.komu === id &&
+          /^\d{4}-\d{2}-\d{2}$/.test(s.termin || '')) {
+        out.push({ kdy: s.termin, proc: 'Promise: ' + veta(s.text, 40) });
+      }
+    });
+    crmDalsiKontakty().forEach(function (r) {
+      if (r.nabidka && r.nabidka.klient === id && r.kdy) {
+        out.push({ kdy: r.kdy, proc: 'Proposal reply' });
+      }
+    });
+    D.aktivityKlienta(id).forEach(function (a) {
+      if (a && /^\d{4}-\d{2}-\d{2}$/.test(a.dalsiKdy || '')) {
+        out.push({ kdy: a.dalsiKdy,
+          proc: a.dalsiKrok ? 'Next step: ' + veta(a.dalsiKrok, 40) : 'Next step due' });
+      }
+    });
+    out.sort(function (a, b) { return a.kdy < b.kdy ? -1 : 1; });
+    return out.length ? out[0] : null;
+  }
+
+  /** Profil karty pro oba detaily (18 i 46). Zdroj, stitky, stav,
+      teplota, dalsi krok a follow-up na jednom miste; provenance
+      importu je zdroj plus adresa puvodu plus den zalozeni.
+      Rucne psana karta zdroj nema a prazdno znamena "ne z Radaru",
+      ne chybu (migrace 3 v data.js). Karta patri firme, ne cloveku
+      (S_MAJITELEM v data.js), takze radek Owner rika Shared card
+      a Last touch jmenuje autora posledniho zapisu. */
+  function profilCrmKod(k) {
+    var tagy = (Array.isArray(k.stitky) ? k.stitky : []).filter(function (t) { return !!t; });
+    var acts = D.aktivityKlienta(k.id);
+    var last = acts.length ? acts[0] : null;
+    var nf = nextFollowup(k.id);
+    var zdroj = String(k.zdroj || '');
+    var cx = null;
+    if (typeof D.kontextOsloveni === 'function') {
+      try { cx = D.kontextOsloveni({ klient: k.id }); } catch (e) { cx = null; }
+    }
+    var puvod = k.zdrojUrl
+      ? '<a href="' + esc(k.zdrojUrl) + '" target="_blank" rel="noopener">' +
+        esc(k.zdrojUrl) + '</a>'
+      : '<span class="muted">not recorded</span>';
+    return radek('Status', '<span class="tab">' + esc(stavKartyEn(k.stav)) + '</span>') +
+      radek('Source', esc(zdroj || 'manual entry') +
+        (cx ? ' <span class="muted">' + (cx.teply ? 'warm' : 'cold') + '</span>' : '')) +
+      radek('Origin', puvod) +
+      radek('Since', k.prvni
+        ? '<span class="tab">' + esc(D.datumKratce(k.prvni)) + '</span>'
+        : '<span class="muted">unknown</span>') +
+      radek('Tags', tagy.length
+        ? esc(tagy.join(', '))
+        : '<span class="muted">No tags yet</span>') +
+      radek('Owner', '<span class="muted">Shared card</span>') +
+      radek('Last touch', last
+        ? esc(D.jmenoCloveka(last.kdo) + ', ' + (last.kdy || ''))
+        : '<span class="muted">No entries yet</span>') +
+      radek('Warmth', '<span class="tab">' + esc(teplotaText(k.id)) + '</span>') +
+      radek('Next step', esc(dalsiKrok(k))) +
+      radek('Follow-up', nf
+        ? '<span class="tab">' + esc(nf.kdy) + '</span> ' + esc(nf.proc)
+        : '<span class="muted">No follow-up planned</span>');
+  }
+
+  /** Fronta klienta: duvody z D.dnesObvolat() pro tuhle kartu.
+      Globalni fronta je na pipeline a v kartoteci; tady jen to,
+      co se tyka jednoho cloveka. */
+  function frontaKlientaKod(id) {
+    var zaznam = null;
+    D.dnesObvolat().forEach(function (r) { if (r && r.klient === id) zaznam = r; });
+    if (!zaznam || !zaznam.duvody.length) {
+      return '<div class="lg-empty"><b>Nothing to chase</b>' +
+        'No promise, proposal or next step waits for this client.</div>';
+    }
+    return '<div class="list tight">' + zaznam.duvody.slice(0, 5).map(function (d) {
+      return radek(esc(veta(d.proc, 48)),
+        '<span class="muted">' + esc(d.kdy || '') + '</span>');
+    }).join('') + '</div>';
+  }
+
+  /** Auditni stopa prevodu. Aktivity druhu stav pise jedine
+      D.prevedLeada(), rucne ve volici deniku nejsou; kazdy radek
+      je jeden explicitni akt s duvodem, zadna ticha konverze. */
+  function auditKod(id) {
+    var dn = DN();
+    var stavy = D.aktivityKlienta(id).filter(function (a) { return a && a.druh === 'stav'; });
+    if (!stavy.length) {
+      return '<div class="lg-empty"><b>No conversions yet</b>' +
+        'Every lead to client move is written here with its reason.</div>';
+    }
+    return '<div class="list tight">' + stavy.map(function (a) {
+      var co = (dn && typeof dn.anglicky === 'function')
+        ? dn.anglicky('Stav: ' + a.text) : String(a.text || '');
+      var kdo = a.kdo ? ', ' + D.jmenoCloveka(a.kdo) : '';
+      return radek(esc(co), '<span class="muted">' + esc((a.kdy || '') + kdo) + '</span>');
+    }).join('') + '</div>';
+  }
+
+  /** Vazane zakazky na profilu (46). Totez cteni jako seznam
+      na starem detailu (radkyZakazek), jen bez klicu pro pohyb:
+      profil se nepresouva, jen vypisuje. */
+  function zakazkyProfilKod(k) {
+    var jeho = radkyZakazek(k);
+    if (!jeho.length) {
+      return '<div class="lg-empty"><b>No jobs yet</b>' +
+        'Start one in Jobs and link it to this client.</div>';
+    }
+    return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
+  }
+
+  /** Chipy fronty pro cely prostor (klienti, nabidky). Tri kose
+      z D.followup() plus dnesek z D.dnesObvolat(); cisla pocita
+      data.js, tady se jen ctou, takze se s pipeline nerozejdou. */
+  function frontaChipsKod() {
+    var f = D.followup();
+    var kolik = D.dnesObvolat().length;
+    function chip(text, n) {
+      return '<span class="lg-chip">' + esc(text + ' ' + n) + '</span>';
+    }
+    return chip('Remind 7 days', f.sedm.length) +
+      chip('Call 14 days', f.ctrnact.length) +
+      chip('Close 30 days', f.tricet.length) +
+      chip('To call', kolik);
+  }
+
+  /** Chipy fazi pro pipeline. Sest fazi z crmKanban(), tedy totez
+      cteni jako kanban pod nimi; cislo je pocet zakazek ve fazi. */
+  function fazeChipsKod() {
+    return crmKanban().filter(function (s) { return s.faze < 6; }).map(function (s) {
+      return '<span class="lg-chip">' + esc(velke(s.jmeno) + ' ' + s.radky.length) + '</span>';
+    }).join('');
+  }
+
+  /** Prevod leadu jako explicitni akt. Duvod je povinny: prevod
+      bez duvodu by byla ticha konverze a na ose by stal radek
+      bez vety. Prazdny navrat z D.prevedLeada() znamena, ze stav
+      uz plati a neni co zapisovat. */
+  function prevedLeadUi(id, stav) {
+    var k = D.klient(id);
+    var a = A();
+    if (!k || !a) return;
+    var cil = stav === 'ztraceny' ? 'Lost' : 'Client';
+    a.dialog('Convert to ' + cil, 'Why, one sentence stays on the audit trail', function (text) {
+      var duvod = veta(text, 200).trim();
+      if (!duvod) { rekni('Write why, a conversion without a reason stays silent'); return; }
+      var zapsano = D.prevedLeada(id, stav, duvod);
+      if (!zapsano) { rekni('This card is already ' + cil.toLowerCase()); return; }
+      Z.cvak('cedule');
+      rekni(k.jmeno + ' is now ' + cil.toLowerCase());
+    });
+  }
+
+  /** Stitky karty. Carka je oddelovac jako ve tvaru karty
+      (stitkyKlienta v data.js); prazdny zapis stitky maze. */
+  function upravStitky(id) {
+    var k = D.klient(id);
+    var a = A();
+    if (!k || !a) return;
+    var ted = (Array.isArray(k.stitky) ? k.stitky : []).join(', ');
+    a.dialog('Tags', ted || 'Comma separated, empty clears them', function (text) {
+      var out = [];
+      String(text || '').split(',').forEach(function (t) {
+        var w = t.trim().slice(0, 30);
+        if (w && out.indexOf(w) < 0) out.push(w);
+      });
+      upravKlienta(id, 'stitky', out);
+      Z.cvak('kov');
+      rekni(out.length ? 'Tags saved' : 'Tags cleared');
+    });
+  }
+
+  /** Prevodovy box: jen lead ma co prevadet. Ostatni stavy
+      ukazuji jen radek Status v profilu; box by byla nabidka
+      k necemu, co neni. */
+  function kresliPrevod(el, klic, k) {
+    var box = p(el, klic);
+    if (box) box.hidden = !k || (k.stav || 'klient') !== 'lead';
+  }
+
   O['klient-plus'] = O.kontakty;
 })();

@@ -290,39 +290,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
   }
 
-  /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
-      Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
-      den se čtyřiceti commity jinak posadil všechny ostatní dny do
-      prvního stupně a z celého roku byla jednolitá světlá plocha.
-      Čtvrtiny rozdělení naopak drží ve všech čtyřech stupních zhruba
-      stejně dnů, takže je v mřížce vidět tvar roku.
-
-      Krátká řada kvantily neunese, tak dostane pevné hranice: pod
-      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
+  /** Hranice a stupen pres sjednocenou vrstvu 05-graf.js. Mistni kvantil
+      zustava jako zaloha bez vrstvy, pocita se pres ni. Mrizka drzi
+      pevnych 11 bodu z MRIZKA, na tom se nic nemeni. */
   function prahy(pocty) {
+    var g = G();
+    if (g && typeof g.hustotaPrahy === 'function') {
+      try { return g.hustotaPrahy(pocty); } catch (chyba) {}
+    }
     var kladne = pocty.filter(function (x) {
       return typeof x === 'number' && isFinite(x) && x > 0;
     }).sort(function (a, b) { return a - b; });
     if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
-    // První stupeň začíná vždycky na jedničce: den s jedním commitem
-    // není prázdný den a nesmí spadnout pod stupnici.
     var p = [1,
       Math.ceil(kvantil(kladne, 0.25)),
       Math.ceil(kvantil(kladne, 0.5)),
       Math.ceil(kvantil(kladne, 0.75))];
-    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
-    // commitu), rozestoupí se po jedničce, jinak by dva stupně
-    // znamenaly totéž a jeden z nich by v legendě lhal.
     for (var i = 1; i < p.length; i++) {
       if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
     }
     return p;
   }
 
-  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
-      z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. */
+  /** Stupeň sytosti buňky pres vrstvu. Nula je vlastni stupen. */
   function stupen(n, p) {
+    var g = G();
+    if (g && typeof g.stupenHustoty === 'function') {
+      try { return g.stupenHustoty(n, p); } catch (chyba2) {}
+    }
     if (!(n > 0)) return 0;
     for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
     return 1;
@@ -958,7 +953,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var popis = rezim === 'radky'
       ? 'Team lines per week, added below, removed above'
       : 'Team commits per week, last week in full ink';
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    /* Jednotna vrstva: viditelne jednotky a obdobi a cerstvost, tabulka jako
+       druha cesta k hodnote vedle tooltipu. Flex v .bars se nemeni. */
+    try {
+      var gg = G();
+      if (gg && typeof gg.popis === 'function') {
+        gg.popis(host, {
+          titulek: popis,
+          jednotka: rezim === 'radky' ? 'lines' : 'commits',
+          obdobi: oknoVeta(t),
+          cerstvost: t.kdy ? 'Snapshot ' + D.datumKratce(t.kdy) : ''
+        });
+      }
+      if (gg && typeof gg.tabulka === 'function') {
+        gg.tabulka(host, t.tydny.map(function (x) {
+          return { popis: D.datumKratce(x.od),
+            hodnota: rezim === 'radky'
+              ? (D.cislo(x.pridano) + ' added, ' + D.cislo(x.ubrano) + ' removed')
+              : D.kusy(x.commitu, 'commit') };
+        }), { nadpis: 'Team by week' });
+      }
+    } catch (chyba) {
+      if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    }
 
     // CO TU STÁLO DO 21. SRPNA a proč to odešlo: věta "Počítají se jen
     // řádky z výchozí větve, takže práce na dosud nesloučené větvi má
@@ -1523,6 +1540,106 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
 
   // ============================================================
+  // LG PROVOZNI POHLED
+  //
+  // Tri oddily pod pristupem: prehled, aktivita a stav dat. Cte se ze
+  // souboru z Actions a ze snimku, nic se neuklada a nic se nehadá.
+  // Kdo je filtr na displeji, pritomnost se nemeri. Cisla se ukazuji
+  // jen se stanim, prazdno nese .lg-empty a stav .lg-chip. Oddily jsou
+  // ke cteni, zadne nove cile dotyku tim nevznikaji.
+  // ============================================================
+
+  function lgPrehledHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No GitHub snapshot</div>';
+    var kod = '';
+    var lide = Array.isArray(t.lide) ? t.lide : [];
+    if (lide.length) {
+      kod += '<div class="lg-card">' + lide.slice(0, 8).map(function (c) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno(c.gh)) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(c.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Commits in the file window. Roles are not in the file.</span></div>';
+    }
+    var aktivni = (Array.isArray(t.repa) ? t.repa : []).filter(function (r) {
+      return r && r.stav !== 'chybi' && (r.commitu || 0) > 0;
+    });
+    if (aktivni.length) {
+      kod += '<div class="lg-card">' + aktivni.slice(0, 6).map(function (r) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc(r.repo) + '</span>' +
+          '<span class="lg-vedle">' + esc(D.cislo(r.commitu || 0)) + '</span></div>';
+      }).join('') +
+        '<span class="lg-sub">Active repositories in the file window.</span></div>';
+    }
+    return kod || '<div class="lg-empty">No GitHub snapshot</div>';
+  }
+
+  function lgAktivitaHtml(t) {
+    if (!t || !t.kdy) return '<div class="lg-empty">No activity yet</div>';
+    var polozky = [];
+    (t.sloucene || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: x.kdy || '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'merged ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') });
+    });
+    (t.pr || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'open ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'pull request') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    (t.issues || []).forEach(function (x) {
+      if (!x) return;
+      polozky.push({ kdy: '', herec: jmeno(x.kdo) || 'Unknown account',
+        text: 'issue ' + (x.repo ? x.repo + ' ' : '') + (x.nadpis || 'issue') +
+          (x.dnu ? ', open ' + D.dnu(x.dnu) : '') });
+    });
+    polozky.sort(function (a, b) {
+      if (!!a.kdy !== !!b.kdy) return a.kdy ? -1 : 1;
+      if (a.kdy !== b.kdy) return a.kdy < b.kdy ? 1 : -1;
+      return 0;
+    });
+    var vybrane = polozky.slice(0, 8);
+    if (!vybrane.length) return '<div class="lg-empty">No activity yet</div>';
+    return '<div class="lg-card">' + vybrane.map(function (x) {
+      var cas = '';
+      try { cas = x.kdy ? D.datumKratce(x.kdy) : ''; } catch (e) {}
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(x.herec + ': ' + x.text) + '</span>' +
+        (cas ? '<span class="lg-vedle">' + esc(cas) + '</span>' : '') + '</div>';
+    }).join('') +
+      '<span class="lg-sub">Queues with links stay above.</span></div>';
+  }
+
+  function lgStaleSlovo(st) {
+    if (st < 0) return 'missing';
+    if (st <= 1) return 'fresh';
+    return st <= 4 ? 'ageing' : 'stale';
+  }
+
+  function lgStaleHtml(t, s) {
+    var maTym = !!(t && t.kdy);
+    var maSnimek = !!s;
+    if (!maTym && !maSnimek) {
+      return '<div class="lg-chipy"><span class="lg-chip">No connection state</span></div>';
+    }
+    var kod = '<div class="lg-chipy">';
+    if (maTym) {
+      var st = stariDnu(t.kdy);
+      var kdy = '';
+      try { kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('Team file ' + lgStaleSlovo(st) + kdy) + '</span>';
+    }
+    if (maSnimek) {
+      var st2 = -1;
+      try { st2 = stariDnu(s.kdy); } catch (e) {}
+      var kdy2 = '';
+      try { kdy2 = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
+      kod += '<span class="lg-chip">' + esc('My year ' + lgStaleSlovo(st2) + kdy2) + '</span>';
+    }
+    kod += '</div>';
+    return kod + '<span class="lg-sub">Rows above carry the same age. No presence is tracked.</span>';
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -1631,6 +1748,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliRepa(el, t);
       kresliFronty(el, t);
       pis(el, 'pata', pataVeta());
+      seznam(q(el, 'lgPrehled'), lgPrehledHtml(t));
+      seznam(q(el, 'lgAktivita'), lgAktivitaHtml(t));
+      seznam(q(el, 'lgStale'), lgStaleHtml(t, s));
     },
 
     tik: function () {}

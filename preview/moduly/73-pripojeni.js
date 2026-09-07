@@ -288,6 +288,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  /** LG PROVOZNI POHLED. Clenove se stavem a stav dat. Cte se z trezoru
+      a ze snimku, nic se neuklada. Token se nikdy nevypisuje, ani
+      zkraceny, a nikdy nejde do databaze. Prazdno nese .lg-empty a stav
+      .lg-chip. Slot drzi bud kartu, nebo prazdno se stavem. */
+  function lgStari(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    try {
+      var den = 24 * 60 * 60 * 1000;
+      var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+      return rozdil < 0 ? 0 : rozdil;
+    } catch (e) { return -1; }
+  }
+
+  function lgClenoveHtml(g) {
+    if (!g) return '<div class="lg-empty">Connecting is not in this build</div>';
+    var lide = [];
+    try { lide = D.lide(); } catch (e) {}
+    if (!lide.length) return '<div class="lg-empty">No members yet</div>';
+    var ja = '';
+    try { ja = D.ja(); } catch (e) {}
+    return '<div class="lg-card">' + lide.map(function (c) {
+      var pripojen = false;
+      var ucet = '';
+      try { pripojen = g.pripojen(c.id); ucet = g.ucet(c.id) || ''; } catch (e) {}
+      var stav = pripojen ? (ucet || 'connected') : 'not connected';
+      var jmeno = '';
+      try { jmeno = D.jmenoCloveka(c.id) || String(c.id); } catch (e) { jmeno = String(c.id); }
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno + (c.id === ja ? ', you' : '')) + '</span>' +
+        '<span class="lg-vedle">' + esc(stav) + '</span></div>';
+    }).join('') +
+      '<span class="lg-sub">Sign in is per person. The token never leaves this device.</span></div>';
+  }
+
+  function lgStavHtml(g, pripojen, s) {
+    if (!g) return '<div class="lg-chipy"><span class="lg-chip">Connecting is not in this build</span></div>';
+    if (!pripojen) {
+      return '<div class="lg-chipy"><span class="lg-chip">Not connected</span></div>' +
+        '<span class="lg-sub">GitHub numbers will not load. The token never leaves this device.</span>';
+    }
+    if (!s) {
+      return '<div class="lg-chipy"><span class="lg-chip">Connected, nothing downloaded</span></div>' +
+        '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+    }
+    var st = lgStari(s.kdy);
+    var slovo = st < 0 ? 'Snapshot missing'
+      : (st <= 1 ? 'Snapshot fresh' : (st <= 14 ? 'Snapshot ageing' : 'Snapshot stale'));
+    var kdy = '';
+    try { kdy = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
+    return '<div class="lg-chipy"><span class="lg-chip">Connected</span>' +
+      '<span class="lg-chip">' + esc(slovo + kdy) + '</span></div>' +
+      '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+  }
+
   /** Kolik dnů v roce se aspoň jednou něco stalo. Počítá se z pole
       pocty, ne z uloženého čísla: odvozené číslo se nikdy neukládá,
       aby si dvě místa v appce nemohla protiřečit. */
@@ -311,6 +364,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // už se připojil, a ta platí v obou stavech.
     ukaz(el, 'kdoBlok', !!g);
     if (g) slozeni(p(el, 'kdoSeznam'), seznamLidi(g));
+    slozeni(p(el, 'lgClenove'), lgClenoveHtml(g));
+    slozeni(p(el, 'lgStav'), lgStavHtml(g, pripojen, s));
 
     if (!g) {
       pis(el, 'stav', 'Connecting is not in this build');

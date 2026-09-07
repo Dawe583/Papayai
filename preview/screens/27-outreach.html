@@ -362,6 +362,20 @@
       grid-row: span 3;
     }
   }
+
+  /* Cile 44 px a zadny pretek na 402. Prep je popisek s teckou, bez
+     vysky by mel jen vysku pismene. Tlacitka v poli a v patce drzi
+     nejmensi cil prstu. Sirka se nepise, text se lame. Zadny vlastni
+     stin, jen tokeny vzhledu. */
+  .s-outreach .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  .s-outreach .q-btn { min-height: 44px; }
+  .s-outreach .q-psaci-pole-odeslat { min-height: 44px; }
+  .s-outreach .cil,
+  .s-outreach .deska-bok,
+  .s-outreach .q-polozka { box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-outreach .kdo,
+  .s-outreach .q-polozka .jmeno,
+  .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 </style>
 <div class="phone">
   <div class="screen s-outreach" data-slot="outreach">

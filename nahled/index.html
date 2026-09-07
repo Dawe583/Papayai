@@ -25545,34 +25545,345 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 .swatches i { flex: 1 0 auto; }
 @media (max-width: 700px) { .wrap { padding: 44px 16px 80px; } .phones { gap: 48px 0; } }
 
+/* Liquid Glass tokeny, slovnik bez ucinku. Proc: soubor zatim cte jen
+   build.py a zadne pravidlo tokeny s predponou lg- necte, tak se zadna
+   obrazovka nezmeni. Predpona lg- patri jen nove vrstve a se stavajicimi
+   tokeny se nepotka. Svetly vzhled je vychozi, Noc ho prebiji pres
+   body.skin-noc, coz je trida, kterou prepinani skinu v appce pouziva. */
 
-  body.app .view > .screen.s-prehled > .stage > :is(.hp-head, .hp-layout) { width: 100%; max-width: none; min-width: 0; flex: none; }
-  .s-prehled .hp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  .s-prehled .hp-title { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; }
-  .s-prehled .hp-date { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
-  .s-prehled .hp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 32px; }
-  .s-prehled .hp-main { display: flex; flex-direction: column; gap: 32px; min-width: 0; container: home-main / inline-size; }
-  .s-prehled .hp-context { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-  .s-prehled .hp-section,
-  .s-prehled .hp-context-section { min-width: 0; margin: 0; }
+:root, body.skin-den {
+  /* Sklo. Proc: sklo stoji na polopruhledne plose a rozostreni pod ni,
+     plna barva by byla textura. Zvysena vypln patri tomu, co lezi nad
+     obsahem a drzi text. */
+  --lg-glass-fill: rgba(255, 255, 255, 0.6);
+  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.78);
+  --lg-glass-border: rgba(0, 0, 0, 0.08);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.55);
+  --lg-scrim: rgba(0, 0, 0, 0.32);
+
+  /* Text. Proc: tri stupne staci na hierarchii, vice by svedlo k separetnim
+     barvam na kazde obrazovce. */
+  --lg-text-primary: rgba(0, 0, 0, 0.87);
+  --lg-text-secondary: rgba(0, 0, 0, 0.6);
+  --lg-text-tertiary: rgba(0, 0, 0, 0.38);
+
+  /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
+     vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
+  --lg-focus: #1565c0;
+  --lg-success: #0e793c;
+  --lg-warning: #936316;
+  --lg-error: #a2003c;
+
+  /* Rozostreni a sytost. Proc: rozostreni z podkladu udela plochu misto
+     kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
+  --lg-blur-sm: 8px;
+  --lg-blur-md: 16px;
+  --lg-blur-lg: 24px;
+  --lg-blur-xl: 40px;
+  --lg-saturate-soft: 140%;
+  --lg-saturate-standard: 160%;
+  --lg-saturate-strong: 180%;
+
+  /* Radius. Proc: jeden zebrik drzi soustredne hrany, kdyz je karta v karte. */
+  --lg-radius-xs: 8px;
+  --lg-radius-sm: 12px;
+  --lg-radius-md: 16px;
+  --lg-radius-lg: 24px;
+  --lg-radius-xl: 32px;
+  --lg-radius-full: 999px;
+
+  /* Mezery. Proc: sdileny krok drzi vzduch misto hromadeni ploch. */
+  --lg-space-xs: 4px;
+  --lg-space-sm: 8px;
+  --lg-space-md: 12px;
+  --lg-space-lg: 16px;
+  --lg-space-xl: 24px;
+  --lg-space-2xl: 32px;
+  --lg-space-3xl: 48px;
+
+  /* Pismo. Proc: malo velikosti nese hierarchii vahou a mistem, ne poctem
+     rezu. Metriky chteji tabularni cislice, aby se nesypal sloupec. */
+  --lg-font-size-xs: 11px;
+  --lg-font-size-sm: 13px;
+  --lg-font-size-md: 15px;
+  --lg-font-size-lg: 20px;
+  --lg-font-size-xl: 28px;
+  --lg-font-size-hero: 34px;
+  --lg-line-tight: 1.15;
+  --lg-line-base: 1.4;
+  --lg-line-loose: 1.6;
+  --lg-numerals: tabular-nums;
+
+  /* Stin a elevace. Proc: stiny jsou doslovne recepty zebriku ELEVACE_SKLO
+     z preview/elevace.js (MUI 1, 4, 8), ne vlastni. Brana porovnava presne
+     retezce, takze vlastni recept by pridal dva nove a zvedl rohatku
+     STROP_MIMO. Sklo nese blur a prusvitnost, stin jen drzi uroven. */
+  --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+
+  /* Pohyb. Proc: kratke casy a jedna krivka drzi klid, odchod je kratsi
+     nez prichod. Snizeny pohyb se resi u nasazeni, ne v tokenu. */
+  --lg-duration-instant: 80ms;
+  --lg-duration-fast: 150ms;
+  --lg-duration-base: 250ms;
+  --lg-duration-slow: 400ms;
+  --lg-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --lg-easing-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Bezpecne okraje. Proc: token drzi systemovou hodnotu i se zalohou,
+     aby vrstva pod vyrezem displeje nikdy neskoncila. */
+  --lg-safe-top: env(safe-area-inset-top, 0px);
+  --lg-safe-right: env(safe-area-inset-right, 0px);
+  --lg-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lg-safe-left: env(safe-area-inset-left, 0px);
+
+  /* Vrstvy. Proc: mapa poradi patri do tokenu, aby se dialog nikdy
+     nepropadl pod plachtu a hlaseni vzdy zustalo navrchu. */
+  --lg-z-content: 1;
+  --lg-z-sticky: 10;
+  --lg-z-dock: 20;
+  --lg-z-sheet: 40;
+  --lg-z-overlay: 50;
+  --lg-z-dialog: 60;
+  --lg-z-toast: 70;
+  --lg-z-lock: 100;
+}
+
+/* Noc. Proc: prebiji se jen barvy a stiny, geometrie zustava spolecna. */
+body.skin-noc {
+  --lg-glass-fill: rgba(28, 28, 30, 0.6);
+  --lg-glass-fill-elevated: rgba(28, 28, 30, 0.72);
+  --lg-glass-border: rgba(255, 255, 255, 0.12);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.08);
+  --lg-scrim: rgba(0, 0, 0, 0.55);
+
+  --lg-text-primary: #ffffff;
+  --lg-text-secondary: rgba(255, 255, 255, 0.7);
+  --lg-text-tertiary: rgba(255, 255, 255, 0.45);
+
+  --lg-focus: #bbdefb;
+  --lg-success: #a2e9c1;
+  --lg-warning: #fbdba7;
+  --lg-error: #faa0bf;
+
+  /* Noc: stiny zustavaji stejne recepty zebriku jako ve dne, zebrik pro
+     sklo nema nocni sadu a presny retezec je podminka shody v brane. */
+  --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
+  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+/* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
+   patri ke kresbe a stupnicim, ne k plose, tak se zavedou az s ni. */
+
+/* Stavova primitiva. Proc: nacitani, prazdno a chyba musi vypadat stejne
+   ve dne i v noci, proto berou jen lg- tokeny. Prazdny stav nenese zadny
+   text ani cislo, ramec plni az appka svymi daty. Chyba drzi misto pro
+   tlacitko Opakovat, ktere je obyceny .lg-btn uvnitr. */
+.lg-loading {
+  display: block;
+  min-height: 16px;
+  border-radius: var(--lg-radius-sm);
+  border: 1px solid var(--lg-glass-border);
+  background-color: var(--lg-glass-fill);
+  background-image: linear-gradient(100deg, transparent 30%, var(--lg-glass-highlight) 50%, transparent 70%);
+  background-size: 200% 100%;
+  color: transparent;
+  pointer-events: none;
+  animation: lg-loading-sheen var(--lg-duration-slow) var(--lg-easing-standard) infinite;
+}
+@keyframes lg-loading-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-2xl) var(--lg-space-xl);
+  text-align: center;
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px dashed var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lg-space-sm);
+  padding: var(--lg-space-xl);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-left: 3px solid var(--lg-error);
+  border-radius: var(--lg-radius-md);
+}
+.lg-error .lg-btn {
+  margin-top: var(--lg-space-md);
+}
+
+/* Bezpecne okraje. Proc: obsah nesmi skoncit pod vyrezem displeje, token
+   uz drzi env() i zalohu 0px, trida ho jen rozlozi do paddingu. */
+.lg-safe {
+  padding-top: var(--lg-safe-top);
+  padding-right: var(--lg-safe-right);
+  padding-bottom: var(--lg-safe-bottom);
+  padding-left: var(--lg-safe-left);
+}
+
+/* Zakladni komponenty. Proc: karta, tlacitko, stitek a pole stoji na
+   stejnych lg- tokenech jako stavy, takze den i noc funguji bez nove
+   barvy. Tlacitko a pole maji nejmensi cil 44px, aby sel trefit prstem
+   i klavesnici. Zadny JS, jen tridy, obrazovky je zatim nepouzivaji. */
+.lg-card {
+  display: block;
+  padding: var(--lg-space-xl);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-md);
+  box-shadow: var(--lg-shadow-md);
+  backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+  -webkit-backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+}
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--lg-space-lg);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill-elevated);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow-sm);
+  cursor: pointer;
+  transition: background-color var(--lg-duration-fast) var(--lg-easing-standard), border-color var(--lg-duration-fast) var(--lg-easing-standard), box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
+}
+.lg-btn-primary {
+  min-height: 44px;
+  font-weight: 700;
+  border-color: var(--lg-focus);
+  box-shadow: var(--lg-shadow-md);
+}
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-sm);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-secondary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-full);
+}
+.lg-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--lg-space-md);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  color: var(--lg-text-primary);
+  background: var(--lg-glass-fill);
+  border: 1px solid var(--lg-glass-border);
+  border-radius: var(--lg-radius-sm);
+}
+.lg-input::placeholder {
+  color: var(--lg-text-tertiary);
+}
+
+/* Focus. Proc: ovladani z klavesnice musi byt videt, krouzek ma aspon
+   2px a barvu bere z lg- tokenu, takze plati ve dne i v noci. Plati jen
+   pro lg- tridy, takze stavajici obrazovky nemeni. */
+.lg-loading:focus-visible,
+.lg-empty:focus-visible,
+.lg-error:focus-visible,
+.lg-safe:focus-visible,
+.lg-card:focus-visible,
+.lg-btn:focus-visible,
+.lg-btn-primary:focus-visible,
+.lg-chip:focus-visible,
+.lg-input:focus-visible {
+  outline: 2px solid var(--lg-focus);
+  outline-offset: 2px;
+}
+
+/* Snizeny pohyb. Proc: schvalne az na konci, aby kaskada prebila vsechny
+   lg- animace a prechody vyse vcetne skeleton trpytu. Vztahuje se jen na
+   lg- tridy, zbytek appky nechava byt. */
+@media (prefers-reduced-motion: reduce) {
+  .lg-loading,
+  .lg-empty,
+  .lg-error,
+  .lg-safe,
+  .lg-card,
+  .lg-btn,
+  .lg-btn-primary,
+  .lg-chip,
+  .lg-input {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+  body.app .view > .screen.s-prehled > .stage > :is(.cc-hlava, .cc-mrizka) { width: 100%; max-width: none; min-width: 0; flex: none; }
+  .s-prehled .cc-hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .s-prehled .cc-titulek { margin: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.35; font-weight: 600; letter-spacing: -.04em; }
+  .s-prehled .cc-datum { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-mrizka { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lg-space-xl); margin-top: var(--lg-space-2xl); }
+  .s-prehled .cc-main { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; container: home-main / inline-size; }
+  .s-prehled .cc-side { display: flex; flex-direction: column; gap: var(--lg-space-xl); min-width: 0; }
+  .s-prehled .cc-sekce { min-width: 0; margin: 0; }
+  .s-prehled .cc-nadpis { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .s-prehled .cc-nadpis h2 { margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
+  .s-prehled .cc-podnadpis { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--lg-text-primary); }
   .s-prehled .hp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
   .s-prehled .hp-section-title { display: block; margin: 0; font: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
-  /* Section-head icon: a 16 px reading mark before the title, same weight
-     as the title itself, in ink-2 so it never shouts over the words. */
-  .s-prehled :is(.hp-section-title, .hp-history-head h2) > svg {
-    flex: none; width: 16px; height: 16px; margin-right: 8px;
-    vertical-align: -3px; color: var(--ink-2);
-    stroke-width: 1.6;
-  }
-  .s-prehled .hp-context-section > .hp-section-title { margin-bottom: 12px; }
-  .s-prehled .hp-urgent { margin: 0; }
+  .s-prehled .hp-contributions { min-width: 0; margin: 16px 0 0; }
+  .s-prehled .cc-pod { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-veta { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--lg-text-secondary); }
+  .s-prehled .cc-urgent { margin: 0 0 12px; }
+  .s-prehled .cc-seznam { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 12px 0 0; padding: 0; }
+  .s-prehled .cc-seznam:empty { display: none; }
+  .s-prehled button.cc-radek { display: flex; align-items: baseline; gap: 12px; width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--lg-glass-border); border-radius: var(--lg-radius-sm); padding: 10px 12px; background: var(--lg-glass-fill); color: var(--lg-text-primary); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; }
+  .s-prehled button.cc-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .v { flex: none; max-width: 55%; font-size: 12px; line-height: 1.5; color: var(--lg-text-secondary); text-align: right; overflow-wrap: anywhere; }
+  .s-prehled button.cc-radek .lg-chip { flex: none; font-variant-numeric: tabular-nums; }
+  .s-prehled button.cc-radek.cc-nula { opacity: .55; }
+  .s-prehled button.cc-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-prehled button.cc-radek:active { transform: translateY(1px); }
+  .s-prehled .cc-sekce .lg-empty { margin-top: 12px; }
 
   /* Paid is the lead. Runway and live work are a small pair on the same
      reading plane, with no independent raised face for each statistic. */
-  .s-prehled .hp-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .s-prehled .cc-finance { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .s-prehled .hp-summary { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .s-prehled .hp-reading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .s-prehled .hp-reading-label { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled .cc-obdobi { margin-top: 2px; }
   .s-prehled .hp-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; max-width: 100%; min-width: 0; font-family: var(--font-display, "Space Grotesk", sans-serif); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .hp-primary .hp-value { font-size: 48px; }
   .s-prehled .hp-value .cifry { max-width: 100%; overflow-wrap: anywhere; }
@@ -25583,36 +25894,35 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-prehled .hp-reading .jiskra[hidden] { display: none; }
   .s-prehled .hp-reading:hover .hp-reading-label { color: var(--ink); }
 
-  .s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .s-prehled .hp-shortcut { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 0; border: 1px solid var(--rule-d); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--plocha-1); font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; }
-  .s-prehled .hp-shortcut svg { flex: none; width: 18px; height: 18px; }
+  .s-prehled .hp-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   .s-prehled :is(.hp-reading, .hp-shortcut):active { transform: translateY(1px); }
 
   /* The existing speed dial is a header menu. Its closed state needs 44 px,
      instead of the former permanent 196 px empty rectangle after Waiting. */
-  .s-prehled .hp-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
-  .s-prehled .hp-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
-  .s-prehled .hp-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
-  .s-prehled .hp-create .q-rychla-akce svg { flex: none; }
+  .s-prehled .cc-create { position: relative; flex: none; width: 88px; height: 44px; z-index: 4; }
+  .s-prehled .cc-create .q-rychla { top: 0; bottom: auto; right: 0; gap: 8px; }
+  .s-prehled .cc-create-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 88px; min-width: 88px; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce button { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 164px; height: 44px; border: 1px solid var(--rule-d); border-radius: 8px; padding: 0 12px; background: var(--plocha-1); font: inherit; font-size: 14px; }
+  .s-prehled .cc-create .q-rychla-akce svg { flex: none; }
 
-  .s-prehled .hp-waiting { margin: 0; }
+  .s-prehled .hp-waiting { margin: 12px 0 0; }
   .s-prehled .q-polozka .pocet { font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
   .s-prehled .hp-empty { margin: 12px 0; font-size: 14px; line-height: 1.5; }
   .s-prehled .hp-count { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
   .s-prehled .rok-hlava { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .s-prehled .mrizka-host { min-width: 0; margin-top: 16px; }
-  .s-prehled .hp-context :is(.row, .q-polozka) { min-width: 0; }
-  .s-prehled .hp-context .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
-  .s-prehled .hp-context .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-sekce :is(.row, .q-polozka) { min-width: 0; }
+  .s-prehled .cc-sekce .list .row > .v { flex: 0 0 auto; width: auto; max-width: 58%; white-space: nowrap; }
+  .s-prehled .cc-sekce .list .row > .k { flex: 1; min-width: 0; }
+  .s-prehled .cc-hint { color: var(--lg-text-tertiary); font-size: 12px; white-space: nowrap; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .row { display: flex; align-items: baseline; gap: 12px; }
   .s-prehled :is([data-p="hpNaRadeSeznam"], [data-p="hpTydenSeznam"]) .k { min-width: 0; overflow-wrap: anywhere; }
-  .s-prehled :is(.hp-main, .hp-context) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  .s-prehled :is(.cc-main, .cc-side) .pod { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
 
   @container home-main (min-width: 600px) {
-    .s-prehled .hp-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .s-prehled .cc-finance { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   }
   /* Gallery frames (stage about 246 px) are narrower than any phone.
      Below 320 px the pair stacks, so labels and values never collide.
@@ -25621,7 +25931,7 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     .s-prehled .hp-summary { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 1100px) {
-    .s-prehled .hp-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
+    .s-prehled .cc-mrizka { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px; }
   }
 
   /* Prázdno a skryté sekce. Systém tuhle ruční značku nemá, protože ji do
@@ -27156,6 +27466,16 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
+  /* LG WORKSPACE. Proc: seznam, vlastnik, stav, priorita, termin,
+      klient a blokery patri k sobe jako jeden pracovni prostor.
+      Rada se lame, zadna sirka neni pevna, na 402 nic nepretece.
+      Chipy jsou jen stitky, pocitadla dopisuje modul. */
+  .s-zakazky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazky .lg-card { margin-top: var(--lg-space-xl); }
+  .s-zakazky .lg-card .lg-btn { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row { margin-top: var(--lg-space-sm); }
+  .s-zakazky .item .lg-row .lg-chip { min-height: 32px; }
+
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -27350,6 +27670,11 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      řádek bez následku. */
   .s-zakazka .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 
+  /* LG WORKSPACE. Jednotny prehled: vlastnik, stav, priorita, termin,
+     klient a blokery v jedne karte. Rada se lame, na 402 nic nepretece. */
+  .s-zakazka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zakazka .lg-card { margin-top: var(--lg-space-xl); }
+
   /* Řádek v boku. Popisek vlevo, hodnota vpravo, dlouhé jméno se zalomí
      uvnitř svého sloupce a hodnota si drží svůj. */
   .s-nova .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
@@ -27495,6 +27820,12 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-nova .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* LG WORKSPACE. Nova zakazka je rezim vytvoreni tehoz prostoru:
+     vlastnik, stav Planned, priorita z terminu, klient a termin.
+     Rada se lame, na 402 nic nepretece. */
+  .s-nova .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-nova .lg-card { margin-top: var(--lg-space-xl); }
 
   /* NABÍDKA VOLIČE LIDÍ v patě psacího pole. Vrstva 1200 je táž, jakou
      nese vzorník knihovny a nabídka Exportu na Reportu; zavírání řeší
@@ -28250,64 +28581,154 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     color: var(--ink);
   }
 
-  /* ============================================================
-     HLAVIČKA MĚSÍCE, VLNA 13
+  /* DATED DEADLINES, Liquid Glass rebuild. The obligations table above
+     is duties without a fixed weekday rhythm; this section is every
+     dated deadline in one list: invoices, tasks, contracts ending and
+     my own tax dates. Same sources as the calendar agenda, read live
+     through D.udalostiVse(), kalendarPlus and D.mojeTerminy(), never
+     stored twice. Range chips narrow to overdue, today or upcoming
+     without opening the grid. Empty states are .lg-empty, shadows
+     come only from lg- primitives: no box-shadow stands here. */
+  .s-terminy .tm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lg-space-sm);
+  }
+  .s-terminy .tm-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--lg-space-lg);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    background: var(--lg-glass-fill);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-full);
+    cursor: pointer;
+  }
+  .s-terminy .tm-chip[aria-pressed="true"] {
+    color: var(--lg-text-primary);
+    background: var(--lg-glass-fill-elevated);
+    border-color: var(--lg-focus);
+  }
+  .s-terminy .tm-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-skupina {
+    margin: var(--lg-space-xl) 0 var(--lg-space-sm);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    font-weight: 600;
+    color: var(--lg-text-secondary);
+  }
+  .s-terminy .tm-skupina:first-child { margin-top: 0; }
+  .s-terminy .tm-radek {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--lg-space-md);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-glass-fill);
+    color: var(--lg-text-primary);
+    font: inherit;
+    font-size: var(--lg-font-size-md);
+    line-height: var(--lg-line-base);
+    text-align: left;
+  }
+  .s-terminy button.tm-radek { cursor: pointer; }
+  .s-terminy .tm-radek + .tm-radek { margin-top: var(--lg-space-sm); }
+  .s-terminy .tm-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-znacka {
+    flex: none;
+    width: 16px;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Mark shapes speak the calendar language: ring is an invoice or
+     any dated deadline, flat bar a task, thin bar a contract ending,
+     triangle my own tax or insurance date. Borders and clips, never
+     shadows. */
+  .s-terminy .tm-tecka {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    border: 0;
+    flex: none;
+  }
+  .s-terminy .tm-tecka.t-faktura { background: none; border: 1px solid var(--ink-3); }
+  .s-terminy .tm-tecka.t-ukol { border-radius: 1px; height: 2px; }
+  .s-terminy .tm-tecka.t-smlouva { border-radius: 1px; width: 2px; }
+  .s-terminy .tm-tecka.t-moje { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .s-terminy .tm-telo { flex: 1 1 auto; min-width: 0; }
+  .s-terminy .tm-nazev {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--lg-text-primary);
+  }
+  .s-terminy .tm-pod {
+    display: block;
+    min-width: 0;
+    margin-top: 2px;
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .s-terminy .tm-bok {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 40%;
+  }
+  .s-terminy .tm-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-terminy .tm-ukon {
+    flex: none;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 var(--lg-space-md);
+    font: inherit;
+    font-size: var(--lg-font-size-sm);
+    color: var(--lg-text-secondary);
+    background: none;
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    cursor: pointer;
+  }
+  .s-terminy .tm-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-terminy [data-p="dlSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
+  .s-terminy .head-line .lg-btn { flex: none; }
 
-     DAVIDOVO ZADÁNÍ z 31. srpna: "chci jeste daleko vice vylepsit
-     Kalendar ..., aby byl perfektne zarovnany a vse bylo hezky na
-     stredu". Do téhle vlny tu stálo pravidlo z vlny 8 s komentářem
-     "Nic neplave uprostřed ničeho": měsíc a rok vlevo, šipky u nich,
-     Today vpravo. Bylo to rozhodnutí a teď se ruší, protože si David
-     vyžádal opak; nezahazuje se tím měření, jen se mění záměr.
-
-     CO BYLO ŠPATNĚ NA DISPLEJI, ne v záměru. Titulek byl .title se
-     dvěma řádky, takže "August" a "2026" stály pod sebou a celá
-     hlavička měřila 96 bodů místo jedné řádky. Šipky byly .q-btn.tichy,
-     tedy vyplněné obdélníky 44 na 44 s vlastní plochou, a Today
-     u pravé hrany, takže v řádce stály tři různě vysoké kusy a nic
-     nesedělo na společné ose. Naměřeno na 402 na 874.
-
-     TEĎ: šipky jsou dvě stejná kolečka na krajích, titulek jedna řádka
-     mezi nimi a středí se tím, že mu obě šipky berou stejnou šířku.
-     Today odešlo dolů k tlačítku exportu, protože obojí je úkon nad
-     kalendářem, ne součást jeho hlavičky.
-     ============================================================ */
+  /* Month header: two 44px round steppers with the title centered
+     between them. Both steppers take the same width, so the title
+     centers itself against the grid below. */
   .s-kalendar .kal-hlava {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
-  }
-
-  /* Vlna 17: sedm buněk 44 px a šest mezer 3 px zabere 326 px.
-     Původní pružná buňka měla 50,3 px na telefonu a 102,2 px na stole;
-     na 375 px přetékala. Pevná geometrie drží stejný dotykový cíl
-     i kresbu. Měsíc a šipky mají stejný střed jako mřížka. */
-  .s-kalendar .kal-hlava {
     width: 326px;
     max-width: 100%;
     margin-inline: auto;
   }
 
-  /* ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13.
-
-     DAVIDOVO ZADÁNÍ: "chci jeste daleko vice vylepsit Kalendar, aby byl
-     perfektne zarovnany a vse bylo hezky na strede". Na telefonu už
-     seděl, na desce ne: hlavička, mřížka, den a export stály každý ve
-     vlastní řadě mřížky desky a vedle nich tři boky, které jsou dohromady
-     vyšší. Přebytek výšky rozdala mřížka do řad ČELA, takže mezi měsícem
-     a prvním dnem zela díra.
-
-     Naměřeno bránou preview/mezery.js, skin Den:
-
-       šířka   díra před   díra po   hustota před   po
-       402      40,0        40,0       12,4 %       12,4 %
-       1440    315,8         ?          6,6 %        ?
-       1920    315,8         ?          5,6 %        ?
-
-     Rozpětí je tři řady, tedy tolik, kolik má obrazovka boků (nejbližší
-     události, běžný týden, legenda teček). Je to týž prostředek, jakým
-     vlna 13 srovnala Runway, Data, Připojení, Zápis a Hledání; dotaz je
-     na kontejner desky, ne na okno, protože o dráhách rozhoduje deska. */
+  /* The head and the grid below are one reading on desktop: the head
+     spans the side rails instead of leaving a gap above the first day.
+     Same container query as Runway and its peers use. */
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-kalendar > .stage > .celo-tok { grid-row: span 3; }
   }
@@ -28322,8 +28743,8 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     color: var(--ink);
   }
   .s-kalendar .kal-rok { color: var(--ink-3); }
-  /* Šipka je kolečko o dotykovém cíli, ne vyplněné tlačítko: hlavička
-     nese jediné plné čtení, a to je jméno měsíce. */
+  /* The stepper is a touch circle, not a filled button: the header
+     carries one reading, the month name. */
   .s-kalendar .kal-sipka {
     width: 44px;
     height: 44px;
@@ -28335,28 +28756,29 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     color: var(--ink-2);
     border-radius: 50%;
     cursor: pointer;
-    transition: background-color var(--t-stav, 0.15s) var(--ease),
-                color var(--t-stav, 0.15s) var(--ease);
   }
-  /* Kresba je táž jako u .back v knihovně: tah 1,6 bodu, žádná výplň,
-     barva z prvku. Bez tohohle by šipka byla černá plocha, protože
-     výchozí fill svg je černá a stroke žádný. */
+  /* The drawing matches .back in the library: 1.6pt stroke, no fill,
+     current color. Without it the arrow would be a black area,
+     because the default svg fill is black with no stroke. */
   .s-kalendar .kal-sipka svg {
     stroke: currentColor;
     stroke-width: 1.6;
     fill: none;
-    transition: transform var(--t-stav, 0.15s) var(--ease);
   }
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
-  /* Stisk posune šipku tam, kam ukazuje, stejně jako u .back. Měsíc se
-     tím pod prstem rozjede na tu stranu, na kterou se listuje. */
   .s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
   .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
-  .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
+  .s-kalendar .kal-sipka:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
 
-  /* Mřížka: pevné sloupce 48 bodů, jako má knihovna své 36. Pevná
-     místo počítaná ze šířky obalu, aby měl kalendář na stole i na
-     telefonu týž tvar buňky (docs/knihovna, oddíl Kalendář). */
+  /* View toolbar takes the full head width and splits it evenly:
+     four views are four equal choices. Each segment lands on 44px
+     through the q-nastroje family. */
+  .s-kalendar .kal-nastroje { width: 100%; }
+  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; min-width: 0; }
+
+  /* Grid: fixed 44px columns, seven of them with 3px gaps take 326px.
+     Fixed instead of fluid so the phone and the desk draw the same
+     cell and nothing overflows at 402. */
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
@@ -28366,130 +28788,67 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     max-width: 100%;
     margin-inline: auto;
   }
-  /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
-     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
-     na Kalendáři hlásila jako hodnotu mimo. Vnitřní mezery mřížky
-     (gap: 3px) se nechávají: mřížka je tabulka a rozestup buněk je
-     její sazba, ne mezera mezi bloky. */
   .s-kalendar .kal-dny { margin-top: var(--s1); }
 
-  /* ============================================================
-     BUŇKA DNE: OBSAH NA STŘED, A PŘESTO JEDNA OSA, VLNA 13
-
-     VLNA 9 SROVNALA OBSAH BUŇKY DOLEVA a měla k tomu důvod, který
-     platí dál: středěná číslice dělá ze sloupce dvě osy místo jedné,
-     protože dvojciferný den má inkoust široký 14 bodů a jednociferný 7,
-     takže se při středění rozejdou o 3,5 bodu. To je přesně pásmo,
-     které pravidlo 3 zadání zakazuje (0,5 az 4,0), a brána kompozice
-     jich tehdy napočítala deset na 402, sedm na 1440 a šest na 1920.
-
-     DAVID SI 31. SRPNA VYŽÁDAL STŘED. Vyhovět a nevrátit deset
-     téměř-os jde jedním způsobem: číslice dostane PEVNÉ POLE 28 na 28
-     bodů. Písmo už tabulkové číslice má (font-variant-numeric níž),
-     takže dvě číslice měří vždycky totéž bez ohledu na to, jaké jsou;
-     v pevném poli má tedy "7" i "27" stejně široký rámeček a oba se
-     vystředí na tutéž osu. Rozdíl mezi sloupci je nula, stejně jako
-     po vlně 9, jen je obsah uprostřed. Pole je zároveň to kolečko,
-     kterým se kreslí dnešek a vybraný den, viz .kal-cislo níž.
-
-     Odsazení --kal-vlevo tím zaniká: buňka středí, nemá se od čeho
-     odsazovat. Zůstalo jako nula, aby se pravidlo dneška pod ním
-     nemuselo přepisovat.
-     ============================================================ */
-  .s-kalendar { --kal-vlevo: 0px; }
-
-  /* Buňka dne. Číslo nahoře, tečky pod ním, obojí na střed. Výška 44
-     bodů drží cíl dotyku na celém poli, ne jen na čísle. */
+  /* Day cell. Number on top, marks below, both centered. Fixed 44px
+     on both axes: the touch target and the drawing are one thing. */
   .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
+    min-height: 44px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     padding: 0;
-    min-height: 52px;
   }
-  /* DNEŠEK JE KOLEČKO KOLEM ČÍSLA, NE RÁMEČEK KOLEM BUŇKY. Knihovna
-     kreslí dnešek rámem přes celou buňku (.q-den.dnes), a buňka měří
-     52 na 52 bodů, takže z toho byl na mřížce jeden velký zaoblený
-     čtverec mezi samými holými čísly: naměřeno na 402 buňka 52 na 52
-     proti číslici 14 na 12. Kolečko o 28 bodech kolem číslice čte
-     stejně jako na iOS a rytmus mřížky nechá být.
-
-     Rám buňky se ruší, jinak by kreslily obě značky naráz. */
+  .s-kalendar .kal-dny .q-den.mimo { border: 0; background: none; }
+  /* Today is a ring around the number, not a frame around the cell.
+     A full cell frame would draw one big rounded square among bare
+     numbers. The ring is a border, never a shadow: shadows outside
+     lg- tokens trip the STROP_MIMO ratchet. */
   .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
-  /* 2. září, opravář: linka --ink-3, ne --ink-2. Prstenec dneška a
-     obrys tečky faktury níž nesly 0,7 tuše a byly to dva vlastní
-     recepty stínu (vnější a vnitřní 0,7), zatímco jezdec voliče a vaz
-     výhledu nesou touž vlasovou linku v 0,6 (--ink-3): projdi.js
-     v Noci počítal 8 různých receptů mimo žebřík proti stropu 7 a
-     ten osmý (rám nabídky v Noci) leží v knihovna.css. Sloučením na
-     --ink-3 odchází z appky dva recepty (Den 7 na 5, Noc 8 na 6).
-     Kontrast linky: 0,6 černé na bílé 4,0:1, v Noci 0,55 bílé na
-     #2a2d33 6,7:1, laťka 3:1 (WCAG 1.4.11) drží. */
   .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
-  /* Vybraný den je plné kolečko v akcentu, tedy táž velikost a týž tvar
-     jako dnešek, jen vyplněný: dvě různé značky pro dva různé stavy na
-     jedné mřížce se musí lišit výplní, ne tvarem. Knihovna barví celou
-     buňku, což by na středěné mřížce udělalo obarvený obdélník. */
+  /* The picked day is the same ring filled with the accent: two marks
+     for two states on one grid must differ by fill, not by shape. */
   .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
   .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
     border-radius: 50%;
+    border: 1px solid transparent;
     background: var(--akcent);
     color: var(--akcent-tuz);
-    box-shadow: none;
   }
+  .s-kalendar .kal-dny .q-den:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 1px; }
 
-  /* Hlavička týdne se středí stejně jako číslice pod ní. */
+  /* Weekday header centers like the digits below it. */
   .s-kalendar .kal-hlavicka > span {
     justify-items: center;
     text-align: center;
     padding-left: 0;
   }
 
-  /* Číslo dne stojí v pevném poli 28 na 28 bodů, VŽDYCKY, ne jen když
-     je dnešek nebo vybraný den. Dvě věci tím sedí naráz:
-
-     1. STŘED. Bez pevného pole se jednociferné a dvojciferné dny
-        vystředí na osy vzdálené 3,5 bodu a pravidlo 3 to počítá jako
-        téměř-osy, tedy přesně ten nález, který vlna 9 z kalendáře
-        odstraňovala. S pevným polem je rozdíl mezi sloupci nula.
-     2. PROKLAD. Kolečko dneška a vybraného dne mělo vlastní výšku
-        a s ní i vlastní proklad 28 bodů, zatímco ostatní čísla měla
-        proklad z písma: dvě hodnoty tam, kde stačí jedna. Naměřeno
-        bránou kompozice, pravidlo 5: prokladů 7 proti 6 v rohatce.
-        Jedno pole pro všechny dny vrací číslo zpátky na 6 a kolečku
-        zbude jen tvar a barva, tedy to, co ho odlišuje.
-
-     Písmo má tabulkové číslice, takže dvě číslice měří vždycky totéž
-     a v poli 28 bodů se vystředí bez ohledu na to, jaké jsou. */
+  /* The digit always sits in a fixed 28px field, so one and two digit
+     days center on the same axis and the today ring never changes the
+     line box. Tabular figures keep every pair equally wide. */
   .s-kalendar .kal-cislo {
     font-size: var(--t6);
     font-variant-numeric: tabular-nums;
     color: inherit;
     display: inline-block;
+    box-sizing: border-box;
     width: 28px;
     height: 28px;
-    line-height: 28px;
+    line-height: 26px;
     text-align: center;
+    border: 1px solid transparent;
   }
 
-  /* Řada teček pod číslem. Maximálně tři tvary a vedle nich číslo
-     počtu, když je událostí víc než třetina. */
-  /* Lišta pohledů stojí pod hlavičkou přes celou šířku ČELA a její
-     kusy se o ni dělí rovným dílem: tři pohledy jsou rovnocenné volby,
-     ne jedna hlavní a dvě vedlejší. Na 402 vychází na kus 118 bodů,
-     tedy ikona 20, mezera 6 a popisek do 60 bodů, což je i nejdelší
-     z těch tří slov (Month 45). */
-  .s-kalendar .kal-nastroje { width: 100%; }
-  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; }
-
+  /* Marks row under the digit. At most three shapes, then a count. */
   .s-kalendar .kal-tecky {
     display: inline-flex;
     align-items: center;
@@ -28498,95 +28857,56 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   }
   .s-kalendar .kal-tecka {
     display: inline-block;
+    box-sizing: border-box;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--ink-2);
+    border: 0;
     flex: none;
   }
+  /* Ring: invoice and dated deadline. Border instead of the old inset
+     shadow, which has no standing outside lg- tokens. */
   .s-kalendar .kal-tecka.t-faktura {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
-  /* DVA NOVÉ DRUHY, VLNA 16 (mezera M13). Deadline úkolu a konec
-     smlouvy chodí od téhle vlny do mřížky spolu se čtyřmi původními
-     druhy (vseUdalosti v 65-kalendar.js). Kalendář nerozlišuje druhy
-     BARVOU, ale TVAREM, protože barvu nerozezná každý a doktrína má
-     jeden akcent; tvary jsou tedy dva zbylé, které se na pěti bodech
-     ještě dají rozeznat: ležatá čárka a svislá.
-     Rozměr zůstává 5 na 5 bodů jako u ostatních teček, mění se jen
-     ta strana, která se sráží, takže řádka teček pod číslem dne má
-     dál stejnou výšku a mřížka se nepřepočítá. */
+  /* Meeting: hollow square. Reads against the filled promise square
+     and the filled radar diamond at five points. */
+  .s-kalendar .kal-tecka.t-schuzka {
+    background: none;
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+  }
+  /* Task deadline: flat bar. Contract ending: thin bar. Both keep the
+     5px footprint so the marks row never recomputes. */
   .s-kalendar .kal-tecka.t-ukol { border-radius: 1px; height: 2px; }
   .s-kalendar .kal-tecka.t-smlouva { border-radius: 1px; width: 2px; }
-  /* SEDMÝ DRUH: MOJE VLASTNÍ LHŮTA (záloha na daň, pojistné, přiznání
-     k DPH). Vrací je D.mojeTerminy() z datové vrstvy, tedy hotové a na
-     jednom místě.
-
-     TROJÚHELNÍK, NE PRSTENEC. Prstenec by se kreslil box-shadow a ten
-     v kůži Surface nemá platnost: pohyb.css má
-     .plochy * { box-shadow: none !important }, takže by značka byla
-     v jedné kůži vidět a ve druhé ne, a obcházet to novým receptem
-     stínu smlouva vlny zakazuje. Ořez je čistý tvar, platí v obou
-     kůžích stejně a na pěti bodech se od kolečka, kroužku, čtverečku
-     i kosočtverce pozná. Rozměr zůstává 5 na 5, takže se řádka teček
-     pod číslem dne nepřepočítá. */
+  /* My own deadline (tax advance, insurance, VAT return): triangle.
+     Clip, not shadow: the flat skin zeroes every box-shadow, so a
+     shadow mark would show in one skin and vanish in the other. */
   .s-kalendar .kal-tecka.t-moje {
     border-radius: 0;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
-  /* VZORKY LEGENDY MAJÍ TÝŽ TVAR JAKO ZNAMÉNKA V MŘÍŽCE (K.legenda
-     z preview/kresba.js kreslí obecný vzorek 12 na 3 body, tedy
-     proužek pro čáru grafu). Kalendář nerozlišuje druhy barvou, ale
-     TVAREM: kolečko, kroužek, čtvereček a kosočtverec (viz .kal-tecka
-     výš), takže by proužek legendy popisoval čtyřikrát totéž. Pravidlo
-     jen přepíše rozměr a tvar vzorku, sazbu a souhru legendy nechává
-     na kresbě.
-
-     Pátý vzorek je sytost buňky, tedy 11 bodů čtverce v barvě stupně 3,
-     na stejné míře jako buňka mřížky příspěvků (--graf-stupen-3, na něm
-     tuš 5,60:1, grafy.css oddíl HUSTOTA V KALENDÁŘI). */
-  .s-kalendar .graf-legenda .vzorek {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--ink-2);
-  }
-  .s-kalendar .graf-legenda .vzorek.kal-faktura {
+  /* Statutory obligation from the obligations table: hollow diamond.
+     Hollow against the filled radar diamond, angled against the
+     hollow meeting square. */
+  .s-kalendar .kal-tecka.t-povinnost {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+    transform: rotate(45deg);
   }
-  .s-kalendar .graf-legenda .vzorek.kal-slib { border-radius: 1px; }
-  .s-kalendar .graf-legenda .vzorek.kal-nalez { border-radius: 1px; transform: rotate(45deg); }
-  .s-kalendar .graf-legenda .vzorek.kal-hustota {
-    width: 11px;
-    height: 11px;
-    border-radius: 2px;
-    background: var(--graf-stupen-3, var(--ink-2));
+  /* Proposal follow up: hollow dot. Hollow against the filled job
+     dot, round against every angled mark. */
+  .s-kalendar .kal-tecka.t-followup {
+    background: none;
+    border: 1px solid var(--ink-2);
   }
-
-  /* Na 1194 px má legenda 240,66 px, obecná mřížka s nowrap však
-     držela minimum 297,97 px. V obou skinech tím stage měřila
-     scrollWidth 955 proti clientWidth 954. Kalendář má právě vzorek,
-     jméno a vysvětlení: oba textové sloupce se mohou zúžit a zalomit. */
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda .kus {
-    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.4fr);
-    min-width: 0;
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda :is(.jmeno, .hodnota) {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   .s-kalendar .kal-kolik {
-    /* Z 10 na 11 bodů, vlna čitelnosti: počet teček se čte palcem
-       za pochodu a byl to poslední numerický text pod 11 body. */
     font-size: 11px;
     line-height: 1;
     font-weight: 400;
@@ -28595,34 +28915,28 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     margin-left: 1px;
   }
 
-  /* Tečka v legendě stojí v textu řádku, ne v mřížce, a stojí ZA
-     popiskem. Před popiskem odsouvala text o 11 bodů (tečka 5 a mezera
-     6) a bok tím dostal druhou osu jen kvůli legendě: naměřeno na 1440
-     osa 821,5 pro nadpis boku i pro řádky Upcoming a This week, ale
-     832,5 pro čtyři řádky legendy. Za popiskem čtou všechny řádky boku
-     z jedné osy a tečka je pořád u svého jména. */
-  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  /* Legend reads the same shapes as the grid. The mark sits after its
+     name so every side rail row reads from one axis. */
   .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
   .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  /* Busy day sample: density swatch, same size as the contribution
+     grid cells. Background color, no shadow. */
+  .s-kalendar .kal-tecka.t-hustota {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--graf-stupen-3, var(--ink-2));
+  }
 
-  /* Datum v řádku Upcoming jde pod jméno, ne za něj. Za jménem začínalo
-     tam, kam ho posunula šířka jména, takže dvě jména stejné šířky
-     z něj udělala osu navíc: naměřeno na 1440 osa 907,5 ("· Sep 10"
-     a "· Oct 11") a 971,5, na 1920 osa 796,5, na 402 osy 102,0 a 177,0.
-     Pod jménem čte datum z osy boku. Ťukací cíl řádku tím zároveň
-     vyroste z 36,3 bodu nad laťku 44, viz pravidlo 6 níž. */
+  /* Upcoming rows: the date goes under the name, not after it. After
+     the name it started wherever the name width pushed it, which made
+     one extra axis per name width. Under the name it reads from the
+     rail axis, and the row grows past the 44px touch bar on its own. */
   .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
-
-  /* PRAVIDLO 6, DOTYK. Řádek Upcoming je ťukací cíl, nese data-go, a
-     měřil 36,3 bodu na výšku, tedy pod laťkou 44, kterou žádá doktrína
-     (03-design.md, Přístupnost bod 9) i preview/projdi.js. Takové řádky
-     byly čtyři na 402 i na 1440 a dva na 1920, a byly to jediné cíle
-     Kalendáře pod laťkou: pole dne měří 48 na 52 a výjimku podle WCAG
-     2.2 SC 2.5.8 nepotřebuje. 44 je dolní mez, ne rozměr, text si výšku
-     bere dál sám. */
   .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 
-  /* Prázdný měsíc. Kresba je tuš 3 z etalonu (.ascii), věta taky. */
+  /* Empty month drawing. Ink 3 from the etalon, same as the sentence. */
   .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }
   .s-kalendar .kal-veta {
     margin-top: var(--u);
@@ -28631,8 +28945,133 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     color: var(--ink-3);
   }
 
+  /* AGENDA. The default view on mobile: one chronological surface with
+     range, type and relation filters above it. Everything wraps, so
+     402 never overflows: rows are minmax(0, 1fr), names break anywhere,
+     the right column keeps its width and never pushes the row out. */
+  .s-kalendar .plan-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lg-space-sm);
+  }
+  .s-kalendar .plan-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--lg-space-lg);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    background: var(--lg-glass-fill);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-full);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-chip[aria-pressed="true"] {
+    color: var(--lg-text-primary);
+    background: var(--lg-glass-fill-elevated);
+    border-color: var(--lg-focus);
+  }
+  .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-filtry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lg-space-sm);
+    min-width: 0;
+  }
+  .s-kalendar .plan-pole { display: block; min-width: 0; }
+  .s-kalendar .plan-pole .lbl { display: block; margin-bottom: 4px; }
+  .s-kalendar .plan-pole .lg-input { max-width: 100%; }
+  .s-kalendar .plan-radek {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--lg-space-md);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-glass-fill);
+    color: var(--lg-text-primary);
+    font: inherit;
+    font-size: var(--lg-font-size-md);
+    line-height: var(--lg-line-base);
+    text-align: left;
+  }
+  button.s-kalendar.plan-radek,
+  .s-kalendar button.plan-radek { cursor: pointer; }
+  .s-kalendar .plan-radek + .plan-radek { margin-top: var(--lg-space-sm); }
+  .s-kalendar .plan-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-znacka {
+    flex: none;
+    width: 16px;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s-kalendar .plan-telo { flex: 1 1 auto; min-width: 0; }
+  .s-kalendar .plan-nazev {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--lg-text-primary);
+  }
+  .s-kalendar .plan-pod {
+    display: block;
+    min-width: 0;
+    margin-top: 2px;
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .s-kalendar .plan-bok {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 40%;
+  }
+  .s-kalendar .plan-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-kalendar .plan-ukon {
+    flex: none;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 var(--lg-space-md);
+    font: inherit;
+    font-size: var(--lg-font-size-sm);
+    color: var(--lg-text-secondary);
+    background: none;
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-kalendar .plan-skupina {
+    margin: var(--lg-space-xl) 0 var(--lg-space-sm);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    font-weight: 600;
+    color: var(--lg-text-secondary);
+  }
+  .s-kalendar .plan-skupina:first-child { margin-top: 0; }
+  .s-kalendar [data-p="agendaSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
+
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
+
+  /* LG INBOX. Zachytit prvni, tridit pozdeji: stav a cesty v jedne karte.
+     Rada se lame, na 402 nic nepretece, tlacitka drzi 44 bodu z lg-btn. */
+  .s-zapis .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zapis .lg-card { margin-top: var(--lg-space-xl); }
 
   /* Vystředění medailonu, systém má .center jen pro text. */
   .s-zapis .mid { display: flex; justify-content: center; }
@@ -28809,6 +29248,13 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-hromadka .q-seznam > .q-svih + .q-svih > .q-svih-obsah {
     border-top: var(--w-s) solid var(--rule-d);
   }
+
+  /* LG INBOX. Zachytit prvni, tridit pozdeji: stav, vazby a cesty v jedne
+     karte. Rada se lame, na 402 nic nepretece. Prazdny stav nese lg-empty,
+     kterou plni modul pravdivym textem. Destruktivni akce se vzdy potvrzuje
+     a vraci pres Undo. */
+  .s-hromadka .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .lg-card { margin-top: var(--lg-space-xl); }
 
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
@@ -29428,6 +29874,15 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     text-transform: uppercase;
     color: var(--ink-3);
   }
+  /* LG CRM PROSTOR. Proc: kartoteka, pipeline, nabidky a profil patri
+     k sobe jako jeden prostor. Rada se lame, zadna sirka neni pevna,
+     na 402 nic nepretece. Chipy fronty pocita modul z D.followup()
+     a D.dnesObvolat(), fragment nese jen oznaceni kosu. Stin berou
+     .lg-card, .lg-btn a .lg-chip samy, tady zadny box-shadow neni. */
+  .s-klienti .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klienti .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klienti .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -29664,6 +30119,16 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .crm-email .crm-pole :is(input, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s1); font: inherit; font-size: var(--t5); line-height: 1.45; color: var(--ink); background: var(--plocha-1); }
   .crm-email .crm-pole textarea { resize: vertical; }
   body.plochy .crm-email .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+  /* LG SJEDNOCENI SE 46. Proc: stary detail zustava trasou, ale profil,
+     stav, zdroj, stitky, teplota, dalsi krok a follow-up ukazuje stejne
+     jako novy. Rada se lame, dlouha adresa puvodu se zalomi, na 402 nic
+     nepretece. Stin berou .lg- tridy samy, tady zadny box-shadow neni. */
+  .s-klient .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klient .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klient .lg-card .list { margin-top: var(--lg-space-sm); }
+  .s-klient .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   /* KRESBA BEZ OBALU .graf DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
@@ -29809,6 +30274,14 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      --mezera-drah v app.css a margin-top by jim jen rozházel horní
      hranu. Proto se tam vrací na --s3. */
   .s-nabidky .deska-bok.mt3 { margin-top: var(--s4); }
+  /* LG CRM PROSTOR. Proc: nabidky patri k pipeline a ke klientum, karta
+     nese frontu follow-upu a cesty tam. Chipy pocita modul, fragment jen
+     oznaceni kosu. Rada se lame, na 402 nic nepretece, stin berou .lg-
+     tridy samy, tady zadny box-shadow neni. */
+  .s-nabidky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-nabidky .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-nabidky .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-nabidky .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   @media (min-width: 900px) {
     body.app .view .screen.s-nabidky > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
   }
@@ -30165,6 +30638,11 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     margin-left: auto;
   }
   .s-sliby .hlava-prstenec:empty { display: none; }
+
+  /* LG WORKSPACE. Sliby patri k praci: vlastnik, klient, termin a vazba
+     na zakazku v jedne karte. Rada se lame, na 402 nic nepretece. */
+  .s-sliby .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-sliby .lg-card { margin-top: var(--lg-space-xl); }
 
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-radar [hidden] { display: none !important; }
@@ -30808,6 +31286,39 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
     .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
+  /* LG PRACOVNI PROSTOR WEBU. Prosty obal bez plochy, plocha az
+     v .lg-card uvnitr slotu, prazdno primo ve slotu pres .lg-empty.
+     Zadny vlastni stin, jen lg- tokeny z design-system.css. Sirka se
+     nepise, text se lame. Vsechny cile drzi 44 px. Na 402 jeden
+     sloupec, na desce tri drahy jako zbytek panelu. */
+  .s-radar .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-radar .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-radar .lg-blok [data-p] > .lg-empty:first-child { margin-top: 0; }
+  .s-radar .lg-radek { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-radar .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-radar .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-radek .lg-vedle { flex: none; max-width: 45%; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); text-align: right; overflow-wrap: anywhere; }
+  .s-radar .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-popis { display: block; margin: 0 0 var(--lg-space-sm); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-radar .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-radar .lg-akce .lg-btn { min-height: 44px; }
+  .s-radar .lg-radek .lg-vedle .lg-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-input { min-height: 44px; box-sizing: border-box; max-width: 100%; }
+  .s-radar [data-panel="web"] .seo-sekce .q-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-card { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="web"] .lg-blok .lg-empty { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="osloveni"] .prep span,
+  .s-radar [data-panel="osloveni"] .cil .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-blok { grid-column: auto; }
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-siroka { grid-column: span 2; }
+  }
+
   .s-outreach [hidden] { display: none !important; }
 
   /* Obsazený stav je sloupec. Spodní mezera drží vzduch nad lištou.
@@ -31089,6 +31600,20 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
       grid-row: span 3;
     }
   }
+
+  /* Cile 44 px a zadny pretek na 402. Prep je popisek s teckou, bez
+     vysky by mel jen vysku pismene. Tlacitka v poli a v patce drzi
+     nejmensi cil prstu. Sirka se nepise, text se lame. Zadny vlastni
+     stin, jen tokeny vzhledu. */
+  .s-outreach .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  .s-outreach .q-btn { min-height: 44px; }
+  .s-outreach .q-psaci-pole-odeslat { min-height: 44px; }
+  .s-outreach .cil,
+  .s-outreach .deska-bok,
+  .s-outreach .q-polozka { box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-outreach .kdo,
+  .s-outreach .q-polozka .jmeno,
+  .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 
   .s-auto [hidden] { display: none !important; }
 
@@ -31785,6 +32310,31 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      vzala statistika (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT).
      Za body.plochy, tedy ve skle se nezmění nic. */
 
+  /* LG PROVOZNI POHLED. Nove oddily pod rozdelovnikem: clenove, blokery,
+     terminy a aktivita. Stoji na lg tokenech, zadne stare tokeny tu nejsou,
+     aby den i noc drzelo sklo samo. Obal je prosty blok bez plochy a bez
+     stinu, takze pretek tridy F nema co merit. Plochu nese az .lg-card
+     uvnitr slotu, prazdno nese .lg-empty primo ve slotu, nikdy karta
+     v karte. Radky nemaji radius, stitky jsou pilulky a tlacitka lezi
+     v prostem obalu, takze primy potomek karty nikdy nenese radius pres
+     4 mimo pilulku. Sirka se nepise, blok plni rodice, text se lame. */
+  .s-board .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-board .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-board .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-board .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-board .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-board .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-board .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-board .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-board .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-board .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-board .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-board .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-board > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
+
   .s-report [hidden] { display: none !important; }
 
   /* Stage na Reportu neroluje VPŘEMO. Rytá čára přes celou desku sahá
@@ -32345,6 +32895,28 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
      s plochou a bez něj by najetí na řádek nedělalo nic než svit. */
   .s-ukony .q-seznam .q-polozka.q-reflektor-dlazdice.je-najeti { background: var(--dotek); }
 
+  /* LG PROVOZNI POHLED. Oddily pod ukony: kdo jedna, co hori, co prijde
+     a co se stalo. Stejny rezim jako na boardu: prosty obal bez plochy,
+     plocha az v .lg-card uvnitr slotu, prazdno primo ve slotu. Radky bez
+     radiusu, stitky pilulky, tlacitka v prostem obalu. Sirka se nepise,
+     text se lame, cil drzi .lg-btn na 44. */
+  .s-ukony .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-ukony .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-ukony .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-ukony .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-ukony .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-ukony .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-ukony .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-ukony .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-ukony .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-ukony .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-ukony .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-ukony .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-ukony .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-ukony > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
+
   .s-github [hidden] { display: none !important; }
 
   /* Přepínač Commity a Řádky. Rytina do desky, ne tlačítka: aktivní volba
@@ -32706,16 +33278,40 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
   /* MŮJ ROK DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
-     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
-     blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
-     stín none, žádný natřený potomek, tedy hero i celá mřížka roku
-     ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
-     přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
-     do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
+      NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
+      blok [data-p="mujRok"] 370 na 334 bodů, pozadí rgba(0, 0, 0, 0),
+      stín none, žádný natřený potomek, tedy hero i celá mřížka roku
+      ležely holé na zemi. Smlouva materiálu jmenuje mřížku příspěvků
+      přímo mezi kresbami, které "potřebují nejdřív plát, jinak nemají
+      do čeho být zapuštěné"; studnu pod kresbu sází dráha grafů.
 
-     Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
-     (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
-     dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+      Odsazení 12 bodů, protože hero i mřížka začínaly na hraně bloku
+      (změřeno vlevo 0) a oblouk --r-l 16 ze .sk-plat by je uřízl. Táž
+      dávka jako u statistiky v etalonu. Za body.plochy: sklo se nehne. */
+
+  /* LG PROVOZNI POHLED. Prehled tymu, aktivita s aktorem a casem a stav
+     dat. Prosty obal bez plochy, plocha az v .lg-card uvnitr slotu,
+     prazdno primo ve slotu. Radky bez radiusu, stitky pilulky, tlacitka
+     v prostem obalu. Sirka se nepise, text se lame. Cisla GitHub se
+     ukazuji jen se stanim souboru, bez nej by vypadala cerstve vzdycky.
+     Pritomnost se nemeri a zadny text ji nenaznacuje. */
+  .s-github .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-github .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-github .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-github .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-github .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-github .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-github .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-github .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-github .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-github .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-github .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  .s-github .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-github > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 
   .s-pripojeni [hidden] { display: none !important; }
 
@@ -32837,18 +33433,40 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 
   /* VĚTA V BOKU DOSTÁVÁ V KŮŽI SURFACE PLÁT.
 
-     NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
-     body.plochy, Den i Noc): bok What leaves the device 370 na 114
-     bodů, pozadí rgba(0, 0, 0, 0), stín none, žádný natřený potomek,
-     poměr hrany 1,000. Bok Where the numbers land hned pod ním plochu
-     má, protože v něm stojí seznam. Slib o tom, co odchází z přístroje,
-     nemá být ten jediný text na obrazovce bez desky pod sebou.
+      NAMĚŘENO sondou drahy obrazovky (402 na 874 i 1440 na 900,
+      body.plochy, Den i Noc): bok What leaves the device 370 na 114
+      bodů, pozadí rgba(0, 0, 0, 0), stín none, žádný natřený potomek,
+      poměr hrany 1,000. Bok Where the numbers land hned pod ním plochu
+      má, protože v něm stojí seznam. Slib o tom, co odchází z přístroje,
+      nemá být ten jediný text na obrazovce bez desky pod sebou.
 
-     PLÁT DOSTÁVÁ VĚTA, NE BOK: bok je dráha rozvržení bez vlastní
-     plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA), popisek zůstává
-     nad deskou. Odsazení 12 bodů, text začínal na hraně (změřeno
-     vlevo 0 i vpravo 0), oblouk --r-l 16 by ho uřízl. Za body.plochy,
-     sklo se nehne. */
+      PLÁT DOSTÁVÁ VĚTA, NE BOK: bok je dráha rozvržení bez vlastní
+      plochy (app.css, oddíl BOK JE SLOUPEC, NE KARTA), popisek zůstává
+      nad deskou. Odsazení 12 bodů, text začínal na hraně (změřeno
+      vlevo 0 i vpravo 0), oblouk --r-l 16 by ho uřízl. Za body.plochy,
+      sklo se nehne. */
+
+  /* LG PROVOZNI POHLED. Clenove a stav dat. Prosty obal bez plochy,
+     plocha az v .lg-card uvnitr slotu, prazdno primo ve slotu. Radky bez
+     radiusu, stitky pilulky. Token se tu nikdy nevypisuje, ani zkraceny,
+     pole zustava password a po ulozeni se maze. Sirka se nepise, text
+     se lame. */
+  .s-pripojeni .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; margin-top: var(--lg-space-xl); }
+  .s-pripojeni .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-pripojeni .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-pripojeni .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-pripojeni .lg-radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-pripojeni .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-pripojeni .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-radek .lg-vedle { flex: none; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); white-space: nowrap; }
+  .s-pripojeni .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-pripojeni .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-pripojeni .lg-blok [data-p] > .lg-chipy:first-child { margin-top: 0; }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-pripojeni > .stage > .lg-blok { grid-column: 1 / -1; }
+  }
 
   .s-prihlaseni [hidden] { display: none !important; }
   /* Krátká věta patří 8 px pod nadpis. Sousední marginy se slévají:
@@ -33863,6 +34481,15 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   .s-pipeline .crm-obsah { padding: 0 var(--s2) var(--s2); }
   .s-pipeline .crm-zakazka + .crm-zakazka { margin-top: var(--s3); }
   .s-pipeline .crm-pole { display: grid; gap: var(--s1); margin: var(--s2) 0; min-width: 0; }
+  /* LG CRM PROSTOR. Proc: faze patri nad kanban jako jedna rada chipu
+     s pocty a cesty ke klientum a nabidkam vedle nich. Cisla pise
+     O.kanban v moduly/40-obchod.js z crmKanban(), fragment jen jmena
+     fazi. Rada se lame, na 402 nic nepretece, stin berou .lg- tridy
+     samy, tady zadny box-shadow neni. */
+  .s-pipeline .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-pipeline .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-pipeline .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-pipeline .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .s-pipeline .crm-pole input, .s-pipeline .crm-pole select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
   .s-pipeline .crm-obsah p, .s-pipeline .crm-obsah button { overflow-wrap: anywhere; white-space: normal; }
 
@@ -33899,6 +34526,22 @@ body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
   }
   /* Hvezdicky. Pet mist, sviti jen udelene, zbytek je obrys. */
   .s-klientplus .hvezdy { letter-spacing: 2px; }
+  /* LG CRM PROSTOR. Proc: profil, zakazky, denik, fronta a audit patri
+     k sobe jako jeden prostor klienta. Rada se lame, dlouha adresa
+     puvodu se zalomi, na 402 nic nepretece. Stin berou .lg- tridy samy,
+     tady zadny box-shadow neni. */
+  .s-klientplus .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klientplus .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klientplus .lg-card .list { margin-top: var(--lg-space-sm); }
+  .s-klientplus .lg-card .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card a { overflow-wrap: anywhere; }
+  .s-klientplus .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  /* Skryty prevodovy box nesmi ukazat flex. Znacka hidden nema proti
+     .lg-row vlastni vahu, bez tohohle radku by Convert svitil i u karet,
+     ktere uz klientem jsou. Totez resi 18-klient.html hned v hlave. */
+  .s-klientplus [hidden] { display: none !important; }
 
   /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
      z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
@@ -35015,74 +35658,83 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Home reads money and work from their owners in 08-prehled.js.
-     One financial lead, compact supporting readings and a continuous main
-     column replace the former grids of equal tiles. Context follows the main
-     reading on a phone; only the column count changes on a wider desk. -->
+<div class="ram"><!-- Home is the Command Center. Money and work numbers are owned by
+     their screens (08-prehled.js reads D.penize, D.vyhled, D.zive) and
+     this fragment only frames them: one number, one owner, one period
+     chip. Empty states are .lg-empty, never blank space and never
+     invented rows. List slots stay empty here on purpose: build.py
+     empties written slots for the app and the module fills them. -->
 
 <div class="phone">
   <div class="screen s-prehled">
     <i class="notch"></i>
     <div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="stage">
-      <header class="hp-head">
-        <div><h1 class="hp-title">Home</h1><span class="hp-date" data-p="datum">Today</span></div>
-        <div class="q-rychla-misto hp-create">
+      <header class="cc-hlava">
+        <div><h1 class="cc-titulek">Command Center</h1><span class="cc-datum" data-p="datum">Today</span></div>
+        <div class="q-rychla-misto cc-create">
           <div class="q-rychla" data-rychla>
-            <button class="q-fab q-btn plny hp-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+            <button class="q-fab q-btn plny cc-create-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Start something new" data-napoveda="Start something new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
             <span class="q-rychla-akce" hidden><button type="button" data-go="zapis" aria-label="New note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="kasa" aria-label="Cash"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/></svg><span>Cash</span></button></span>
             <span class="q-rychla-akce" hidden><button type="button" data-go="nova" aria-label="New job"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/></svg><span>Job</span></button></span>
           </div>
         </div>
       </header>
-      <div class="hp-layout">
-        <main class="hp-main">
-          <div class="q-alert varovani hp-urgent" data-p="hori" role="status" hidden>
+      <div class="cc-mrizka">
+        <main class="cc-main">
+          <section class="lg-card cc-sekce" aria-label="Needs attention today">
+            <div class="cc-nadpis"><h2>Needs attention</h2><span class="lg-chip">today</span></div>
+            <div class="q-alert varovani cc-urgent" data-p="hori" role="status" hidden>
         <span class="znak" aria-hidden="true">!</span>
         <span class="telo">
           <span class="q-alert-titulek" data-p="horiTitulek"></span>
           <span data-p="horiText"></span>
         </span>
       </div>
-          <section class="hp-section" aria-label="Financial overview">
-            <div class="cisla hp-finance">
+            <div class="cc-seznam" data-p="ccVolatSeznam"></div>
+            <div class="lg-empty" data-p="ccPozornostPrazdno" hidden>
+        <b>Nothing needs attention today</b>
+        <span>No overdue invoices, no promises due, nobody to call.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money and work">
+            <div class="cc-nadpis"><h2>Money and work</h2><span class="lg-chip">live data</span></div>
+            <div class="cisla cc-finance">
               <button class="hp-reading hp-primary" type="button" data-go="kasa">
           <span class="hp-reading-label" data-p="penizeJm">Paid this month</span>
-
+          <span class="lg-chip cc-obdobi">Cash, this month</span>
           <span class="hp-value hero n" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
           <span class="zmena" data-p="penizeZmena" hidden></span>
-
           <svg class="jiskra" viewBox="0 0 120 28" data-p="penizeJiskra" aria-hidden="true" hidden></svg>
         </button>
               <div class="hp-summary"><button class="hp-reading hp-secondary" type="button" data-go="vyhled">
           <span class="hp-reading-label" data-p="runwayJm">Runway</span>
+          <span class="lg-chip cc-obdobi">Runway, 12 month outlook</span>
           <span class="hp-value hero n" data-p="runway">0</span>
           <span class="zmena" data-p="runwayZmena" hidden></span>
           <svg class="jiskra" viewBox="0 0 120 28" data-p="runwayJiskra" aria-hidden="true" hidden></svg>
         </button>
                 <button class="hp-reading hp-secondary" type="button" data-go="zakazky">
           <span class="hp-reading-label" data-p="praceJm">Jobs in progress</span>
+          <span class="lg-chip cc-obdobi">Jobs, right now</span>
           <span class="hp-value hero n" data-p="prace">0</span>
-
         </button></div>
             </div>
-
-          </section>
-          <section class="hp-history" aria-label="Paid income history">
-            <div class="hp-history-head"><h2><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Income history</h2><span>Last 12 months</span></div>
+            <div class="hp-history" aria-label="Paid income history">
+            <div class="hp-history-head"><h2>Income history</h2><span>Last 12 months</span></div>
             <div data-p="hpHistorie" class="hp-history-plot"></div>
+          </div>
+            <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="lg-btn hp-shortcut" type="button" data-go="zakazky"><span>Jobs</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="kasa"><span>Cash</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="radar"><span>Radar</span></button>
+            <button class="lg-btn hp-shortcut" type="button" data-go="zapis"><span>Capture</span></button></nav>
           </section>
-          <nav class="hp-shortcuts" data-p="hpCesty" aria-label="Quick actions"><button class="hp-shortcut" type="button" data-go="zakazky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span>Jobs</span></button>
-            <button class="hp-shortcut" type="button" data-go="kasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg><span>Cash</span></button>
-            <button class="hp-shortcut" type="button" data-go="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg><span>Radar</span></button>
-            <button class="hp-shortcut" type="button" data-go="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Capture</span></button></nav>
-          <section class="hp-section">
-            <div class="hp-section-head"><h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting</h2></div>
+          <section class="lg-card cc-sekce" aria-label="Active work and blockers">
+            <div class="cc-nadpis"><h2>Active work and blockers</h2><span class="lg-chip">right now</span></div>
             <div class="prazdno hp-empty" data-p="nicNevisi" hidden>
         <b>Nothing is waiting</b>
       </div><div class="q-seznam hp-waiting" data-p="seznam">
-
         <button class="q-polozka klik" type="button" data-go="hromadka">
           <span class="telo">
             <span>Inbox</span>
@@ -35090,7 +35742,6 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
           <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Pending</span>
@@ -35098,7 +35749,6 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Calls</span>
@@ -35106,7 +35756,6 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
           <span class="akce"><span class="pocet" data-p="volat">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="radar">
           <span class="telo">
             <span>Radar</span>
@@ -35114,7 +35763,6 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
           <span class="akce"><span class="pocet" data-p="radar">0</span></span>
         </button>
-
         <button class="q-polozka klik" type="button" data-go="github">
           <span class="telo">
             <span>GitHub</span>
@@ -35122,14 +35770,78 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
           <span class="akce"><span class="pocet" data-p="github">0</span></span>
         </button>
-
+      </div>
+            <div data-p="hpBokNaRade">
+        <div class="cc-nadpis" style="margin-top: 16px"><span class="cc-podnadpis">Next up</span><span class="lg-chip">live jobs by deadline</span></div>
+        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+        <div class="lg-empty" data-p="ccRadePrazdno" hidden>
+          <b>No upcoming deadlines</b>
+          <span>Live jobs carry no due dates right now.</span>
+        </div>
       </div>
           </section>
-
-          <div class="hp-section hp-contributions" data-p="rok" hidden>
+          <section class="lg-card cc-sekce" aria-label="Calendar">
+            <div class="cc-nadpis"><h2>Calendar</h2><span class="lg-chip">next 7 days</span></div>
+            <div data-p="hpBokTyden">
+        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
+        <div class="lg-empty" data-p="ccTydenPrazdno" hidden>
+          <b>Nothing in the next 7 days</b>
+          <span>No jobs, invoices, promises or meetings on the calendar.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Lead movement">
+            <div class="cc-nadpis"><h2>Lead movement</h2><span class="lg-chip">sent, no reply</span></div>
+            <p class="cc-veta" data-p="ccWin">No answered proposals yet.</p>
+            <p class="cc-pod">Win rate over answered proposals, all recorded.</p>
+            <div class="cc-seznam">
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f7"><span class="k">Silent 7 to 13 days</span><span class="lg-chip" data-p="ccF7">0</span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f14"><span class="k">Silent 14 to 29 days</span><span class="lg-chip" data-p="ccF14">0</span></button>
+              <button class="cc-radek" type="button" data-go="nabidky" data-radek="f30"><span class="k">Silent 30 days or more</span><span class="lg-chip" data-p="ccF30">0</span></button>
+            </div>
+            <div class="lg-empty" data-p="ccLeadPrazdno" hidden>
+        <b>No proposals awaiting reply</b>
+        <span>Sent proposals with no answer will queue here by age.</span>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Money details">
+            <div class="cc-nadpis"><h2>Money details</h2><span class="lg-chip">Cash</span></div>
+            <div data-p="hpBokPenize">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Invoiced <span class="cc-hint">this month</span></span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
+          <div class="row"><span class="k">Awaiting payment <span class="cc-hint">open now</span></span><span class="v" data-p="bpCeka">0 Kč</span></div>
+          <div class="row"><span class="k">Overdue <span class="cc-hint">open now</span></span><span class="v" data-p="bpPoSplatnosti">0 Kč</span></div>
+          <div class="row"><span class="k">Ready to invoice <span class="cc-hint">open now</span></span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
+        </div>
+        <div class="lg-empty" data-p="ccPenezPrazdno" hidden>
+          <b>No invoices yet</b>
+          <span>Issued and paid invoices will break down here.</span>
+        </div>
+      </div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Runway details">
+            <div class="cc-nadpis"><h2>Runway details</h2><span class="lg-chip">12 month outlook</span></div>
+            <div data-p="hpBokRunway">
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Balance <span class="cc-hint">right now</span></span><span class="v" data-p="brZustatek">0 Kč</span></div>
+          <div class="row"><span class="k">Monthly burn <span class="cc-hint">monthly</span></span><span class="v" data-p="brOdtok">0 Kč</span></div>
+          <div class="row"><span class="k">Committed <span class="cc-hint">outlook</span></span><span class="v" data-p="brJiste">0 Kč</span></div>
+          <div class="row"><span class="k">Weighted <span class="cc-hint">outlook</span></span><span class="v" data-p="brVazene">0 Kč</span></div>
+        </div>
+        <div class="lg-empty" data-p="ccRunwayPrazdno" hidden>
+          <b>No outlook yet</b>
+          <span>Set a balance in Settings to start the outlook.</span>
+        </div>
+      </div>
+          </section>
+        </main>
+        <aside class="cc-side" aria-label="Team and recent activity">
+          <section class="lg-card cc-sekce" aria-label="Team status">
+            <div class="cc-nadpis"><h2>Team</h2><span class="lg-chip">team file</span></div>
+            <p class="cc-veta" data-p="ccTymVeta">No team file yet.</p>
+            <div class="hp-section hp-contributions" data-p="rok" hidden>
         <div class="hp-section-head">
-          <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
-
+          <span class="hp-section-title">Contributions this year</span>
           <span class="rok-hlava">
             <svg class="q-jiskra-radek" viewBox="0 0 120 18" data-p="rokJiskra" role="img" aria-label="Contributions over the last twelve weeks" hidden></svg>
             <span class="hp-count" data-p="rokCelkem">0</span>
@@ -35138,7 +35850,6 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         <div class="mrizka-host" data-p="mrizka"></div>
         <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
       </div><div class="hp-section hp-contributions" data-p="rokPrazdno" hidden>
-        <span class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Contributions this year</span>
         <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
           <span class="telo">
             <span>Connect GitHub</span>
@@ -35146,36 +35857,15 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </span>
         </button>
       </div>
-        </main>
-        <aside class="hp-context" aria-label="Today and financial context">
-
-          <div class="hp-context-section" data-p="hpBokNaRade" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 13h2l1-2h2l1 2h2"/></svg>Next up</h2>
-        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
+          </section>
+          <section class="lg-card cc-sekce" aria-label="Last activity">
+            <div class="cc-nadpis"><h2>Last activity</h2><span class="lg-chip">latest first</span></div>
+            <div class="cc-seznam" data-p="ccAktivitaSeznam"></div>
+            <div class="lg-empty" data-p="ccAktivitaPrazdno" hidden>
+        <b>Nothing recorded yet</b>
+        <span>Notes, invoices, proposals and calls will land here.</span>
       </div>
-          <div class="hp-context-section" data-p="hpBokTyden" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>This week</h2>
-        <div class="list tight mt1" data-p="hpTydenSeznam"></div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokPenize" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
-          <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka">0 Kč</span></div>
-          <div class="row"><span class="k">Overdue</span><span class="v" data-p="bpPoSplatnosti">0 Kč</span></div>
-          <div class="row"><span class="k">Ready to invoice</span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
-        </div>
-      </div>
-          <div class="hp-context-section" data-p="hpBokRunway" hidden>
-        <h2 class="hp-section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Runway details</h2>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek">0 Kč</span></div>
-          <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok">0 Kč</span></div>
-          <div class="row"><span class="k">Committed</span><span class="v" data-p="brJiste">0 Kč</span></div>
-          <div class="row"><span class="k">Weighted</span><span class="v" data-p="brVazene">0 Kč</span></div>
-        </div>
-      </div>
-
+          </section>
         </aside>
       </div>
     </div>
@@ -36389,6 +37079,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
      Statický výpis je jen ukázka, v appce ho kreslí data. -->
 
+
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
     <i class="notch"></i>
@@ -36408,6 +37099,21 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       </div>
 
       <div class="rule bleed mt3"></div>
+
+      <div class="lg-card lg-safe" data-p="workKarta">
+        <span class="lbl">Work workspace</span>
+        <div class="lg-row" data-p="workStavy" role="status">
+          <span class="lg-chip">Planned</span>
+          <span class="lg-chip">Active</span>
+          <span class="lg-chip">Blocked</span>
+          <span class="lg-chip">Delivered</span>
+          <span class="lg-chip">Archived</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
@@ -36521,7 +37227,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
              nabídku o položku kratší, ne položku, která nic neudělá.
              Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
              první den; řádky sem patří jen ty, které David zapsal. -->
-          <div class="prazdno"><b>No jobs yet</b>The first inquiry you log
+          <div class="prazdno lg-empty"><b>No jobs yet</b>The first inquiry you log
             starts the list and the phases fill in from there.</div>
         </div>
       </div>
@@ -36700,7 +37406,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
              obrazovku: je to jediná věc, kterou se z ponku dá založit
              práce. -->
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-go="nova">New job</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-go="nova">New job</button>
         </div>
 
         <div class="drawer mt3" data-p="zasuvka">
@@ -36838,7 +37544,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       <!-- Smazaná zakázka je chyba adresy, ne prázdno. Hlášení přijíždí
            zdola samo, animaci má .q-alert v preview/pohyb.css. -->
       <div data-p="chybi" hidden>
-        <div class="q-alert pozor mt3" role="alert">
+        <div class="q-alert pozor mt3 lg-error" role="alert">
           <span class="znak" aria-hidden="true">&times;</span>
           <span class="telo">
             <span class="q-alert-titulek">No such job</span>
@@ -36884,6 +37590,25 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
                  kterou nese .najezd na .stage, a to stačí. -->
             <button class="q-chip mala klik" type="button"
                     data-akce="checklist" data-p="seznam">Checklist 3 of 5</button>
+          </div>
+
+          <div class="lg-card" data-p="workSouhrnKarta">
+            <span class="lbl">Work summary</span>
+            <div class="lg-row" data-p="workSouhrn" role="status">
+              <span class="lg-chip">Owner</span>
+              <span class="lg-chip">Status</span>
+              <span class="lg-chip">Priority</span>
+              <span class="lg-chip">Deadline</span>
+              <span class="lg-chip">Client</span>
+            </div>
+            <div class="lg-row" data-p="workBlokery" role="status">
+              <span class="lg-chip">No blockers</span>
+            </div>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+              <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+              <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+            </div>
           </div>
           <!-- POLE, KTERÉ ROSTE S TEXTEM (q-pole-auto, knihovna.css:4370,
                vzorník 105; chování v preview/soucastky.js pod značkou
@@ -36936,7 +37661,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
                předměty": sklopná krytka nad spínačem → Dialog). Druhá
                akce na obrazovce je obrysová; barvu pozoru nese jen tam,
                kde patří. -->
-          <button class="q-btn obrys pozor" type="button" data-akce="smaz">Delete</button>
+          <button class="q-btn obrys pozor lg-btn" type="button" data-akce="smaz">Delete</button>
           <!-- OPAKOVANÁ ZAKÁZKA. Druhá zakázka pro téhož klienta je skoro
                vždycky ta první znovu, a do dneška se celá opisovala rukou
                na Novou zakázku: čtyři pole a dva voliče. Ťuk otevře
@@ -36952,12 +37677,12 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
                Button color=inherit), takže se nic nekreslí znovu.
                Výška 44 bodů drží min-height jako u obou sousedů, takže
                všechna tři tlačítka stojí na téže hraně. -->
-          <button class="q-btn tichy" type="button" data-akce="opakuj">Repeat</button>
+          <button class="q-btn tichy lg-btn" type="button" data-akce="opakuj">Repeat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Výšku 44 bodů má obě tlačítka z min-height knihovny,
                takže v řádce stojí na téže hraně; čtyřiačtyřicet je
                zároveň spodní mez cíle dotyku z doktríny. -->
-          <button class="q-btn plny akcent" type="button" data-akce="fakturovat">Invoice</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="fakturovat">Invoice</button>
         </div>
 
       </div>
@@ -37212,6 +37937,19 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
       <div class="rule bleed mt3"></div>
 
+      <div class="lg-card" data-p="novaWorkKarta">
+        <span class="lbl">Work workspace, creation mode</span>
+        <div class="lg-row" data-p="novaWork" role="status">
+          <span class="lg-chip">Owner</span>
+          <span class="lg-chip">Planned</span>
+          <span class="lg-chip">Priority from deadline</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
+
       <!-- OPSÁNO ODJINUD. Formulář se dá otevřít předvyplněný ze tří
            míst: tlačítkem Repeat na detailu zakázky (05-zakazka.html),
            povelem Repeat v paletě (Cmd K) a volbou Start the job na
@@ -37394,7 +38132,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" type="button" data-akce="zaloz">Create</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" type="button" data-akce="zaloz">Create</button>
       </div>
 
       <!-- BOK 1: můj vlastní ceník ze Settings. Nula znamená nevyplněno,
@@ -39275,6 +40013,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
 
 
+
 <div class="phone">
   <div class="screen s-terminy">
     <i class="notch"></i>
@@ -39287,6 +40026,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
       <div class="head-line mt3">
         <span class="lbl">Deadlines</span>
+        <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
       </div>
 
       <div class="hstack mt3 deska-hlava">
@@ -39354,6 +40094,31 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         <div class="list tight mt2" data-p="dlDozor">
           <div class="row"><span class="k">ČTÚ</span><span class="v tab">3</span></div>
           <div class="row"><span class="k">ČOI</span><span class="v tab">1</span></div>
+        </div>
+      </div>
+
+      <!-- DATED DEADLINES. Every dated deadline in one list: invoices,
+           tasks, contracts ending and my own tax dates. Same sources
+           as the calendar agenda, drawn by O.terminy in
+           moduly/70-terminy.js. The obligations table above stays the
+           hero: duties come first, dates second. -->
+      <div class="deska-bok mt3" data-p="dlDatedBlok">
+        <span class="lbl">Dated · Deadlines with a day</span>
+        <div class="tm-chips mt2" data-p="dlRozsah" role="group" aria-label="Range">
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="vse" aria-pressed="true">All</button>
+        </div>
+        <div class="mt2" data-p="dlSeznam">
+          <div class="lg-empty">
+            <b>No dated deadlines</b>
+            <span>Invoices, tasks and contract endings land here with their day.</span>
+          </div>
+        </div>
+        <div class="tm-tvorba mt2">
+          <button class="lg-btn" type="button" data-akce="novyUkol">Add a task</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Open calendar</button>
         </div>
       </div>
 
@@ -39434,32 +40199,29 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- KALENDAR (vlna 5B, docs/25-vlna5-funkce.md, oddíl F1).
-     Jeden pohled na to, co přichází, z dat, která už appka má:
-     fáze a termíny zakázek, lhůty faktur, sliby a nálezy Radaru.
-     Nic se tady nepočítá a nic nového se neukládá, všechno dává
-     D.udalosti() v data.js a modul 65-kalendar.js jen kreslí.
+<div class="ram"><!-- KALENDAR as planning surface (Liquid Glass rebuild).
+     One surface for everything with a day: agenda first on mobile,
+     month, week and list where they make sense, day detail under the
+     grid after tapping a day. All rows read shared sources live:
+     D.udalostiVse() plus kalendarPlus and D.mojeTerminy() through
+     vseUdalosti() below, obligations through D.terminovnik() and
+     proposal follow ups through D.followup(). Nothing is stored here,
+     so one source never grows a second record next to itself.
+     Writing goes through existing doors only: meetings through
+     Etalon.schuzky, tasks through Etalon.ukoly, promise moves through
+     D.zmen on the slib record, obligations become promises in
+     70-terminy.js. Deep links (data-go) lead to the owning screen,
+     where editing lives.
 
-     Stavba: mřížka měsíce, pod ní sekce dne (rozbaluje se ťuknutím
-     na pole, žádný dialog), tlačítko exportu .ics a tři boky pro desku
-     na 1920 (Upcoming, This week, Legend). Prázdný měsíc kresbí ASCII
-     mřížku a jednu větu, v mřížce i v bocích.
+     MARKS ARE SHAPES, NOT COLORS. The app is black and white with one
+     accent, so kinds differ by shape: filled dot is a job milestone,
+     ring an invoice or any dated deadline, filled square a promise to
+     follow through, diamond a Radar closing, hollow square a meeting,
+     flat bar a task, thin bar a contract ending, triangle my own tax
+     or insurance date, hollow diamond a statutory obligation. The
+     legend reads the same map as the grid, so the two cannot drift.
 
-     MŘÍŽKA POUŽÍVÁ RODINU q-kalendar Z KNIHOVNY (shadcn Calendar,
-     kolega D4): hlavička je .q-kalendar-tyden, pole je .q-den s
-     .dnes a .mimo a s neviditelným cílem dotyku ::after přes 44 bodů.
-     Co knihovna nedá, stojí tady ve stylech níž: buňka se rozšiřuje
-     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, číslo dne
-     stojí u levé hrany buňky (viz pravidlo 3 níž) a pod ním přibývá
-     řada teček podle druhů událostí.
-
-     TEČKY JSOU TVARY, NE BARVY. Appka je černobílá, tak se druhy
-     od sebe poznají tvarem: plný puntík je fáze zakázky, prázdný
-     kroužek lhůta faktury, čtvereček slib a kosodélník nález Radaru.
-     Legenda v boku čte týž seznam, takže se mřížka a legenda nemají
-     kdy rozejít.
-
-     TEXTY ANGLICKY, KOMENTÁŘE ČESKY, podle docs/21-slovnik.md. -->
+     TEXTS ARE ENGLISH, COMMENTS CZECH, per docs/21-slovnik.md. -->
 
 <div class="phone">
   <div class="screen s-kalendar" data-slot="kalendar">
@@ -39471,23 +40233,11 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
     <div class="stage">
 
-      <!-- ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13. Hlavička, měsíční mřížka,
-           den pod ní a export jsou jedno čtení a na desce se tak
-           i chovají; rozpětí řad drží pravidlo .celo-tok ve stylu výš. -->
       <div class="celo-tok">
-        <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
-             středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
-             tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
-             u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
-             obrátila podle zadání: název doprostřed, ovládání po stranách,
-             Today dolů k .ics, kam patří, protože obojí je úkon nad
-             zobrazeným měsícem, ne jeho jméno.
-
-             ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
-             v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
-             jako menší a větší, ne jako předchozí a další. Zbytek appky
-             kreslí šipky cestou path v svg (.back v etalon.css), takže
-             i tady, a jsou pak stejně silné jako všechny ostatní. -->
+        <!-- Header is a 44 / 1fr / 44 grid: stepper, centered month
+             with year, stepper. Stepper icons are svg paths, never
+             typed brackets: the typeface would draw them as less and
+             greater signs, not as previous and next. -->
         <div class="kal-hlava">
           <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -39498,29 +40248,21 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </button>
         </div>
 
-        <!-- LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina
-             q-nastroje v preview/kokonut.css).
-
-             Tři pohledy na tentýž měsíc, ne tři obrazovky: Month je
-             mřížka šesti týdnů, Week jen ten týden, ve kterém stojí
-             vybraný den (nebo dnešek), List je celý měsíc po řádcích
-             bez mřížky. Kalendář na telefonu 402 měl do 2. září mřížku
-             vysokou 264 bodů a pod ní seznam dne; kdo hledal jeden
-             konkrétní termín, rolovat musel tak jako tak, protože
-             mřížka sama termíny nejmenuje. List je odpověď na tuhle
-             otázku a Week na tu druhou, tedy "co mě čeká teď".
-
-             POPISEK VYBRANÉHO KUSU STOJÍ VŽDYCKY V DOM (rodina ho drží
-             ve slotu pevné šířky), takže se sousedé při přepnutí
-             neposunou o bod (vkus H3); FLIP jezdce obsluhuje kokonut.js
-             přes P.presun za stráží.
-
-             Přepínač zámku se sem nedává: kalendář nic nezamyká
-             a vypínač bez následku je ozdoba (vkus P1). -->
+        <!-- View toolbar (Kokonut UI toolbar family, q-nastroje). Four
+             views of the same days, not four screens: Agenda is the
+             chronological list and the default on mobile, Month is the
+             six week grid, Week is the week of the picked day, List is
+             the month row by row. The module only listens for q-nastroj;
+             switching segments, aria-pressed and the slider belong to
+             the family. -->
         <div class="q-nastroje kal-nastroje mt2" role="toolbar"
              aria-label="Calendar view" data-p="kalPohledy"
              data-nastroje data-putovni="vodorovne">
-          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="mesic">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="agenda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+            <span class="q-nastroje-popisek">Agenda</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="mesic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg>
             <span class="q-nastroje-popisek">Month</span>
           </button>
@@ -39534,10 +40276,51 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </button>
         </div>
 
-        <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
-             níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
-             července v první řadě; appka ji přepíše z dat. -->
-        <div class="mt3" data-p="mrizka">
+        <!-- AGENDA. The planning surface itself: range without opening
+             the grid (overdue, today, upcoming), type filter with its
+             own visual word per kind, relation filters for client,
+             project and person, and creation next to the list. The
+             module fills the list and the selects; static content below
+             is only the gallery shape. -->
+        <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
+          <span class="lbl">Agenda</span>
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
+          </div>
+          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+          </div>
+          <div class="plan-filtry mt1">
+            <label class="plan-pole"><span class="lbl">Client</span><select class="lg-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+            <label class="plan-pole"><span class="lbl">Project</span><select class="lg-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+            <label class="plan-pole"><span class="lbl">Person</span><select class="lg-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+          </div>
+          <div class="plan-tvorba mt2">
+            <button class="lg-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
+            <button class="lg-btn" type="button" data-akce="pridejUkol">Add a task</button>
+            <button class="lg-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </div>
+          <div class="mt2" data-p="agendaSeznam">
+            <div class="lg-empty">
+              <b>Nothing planned</b>
+              <span>Deadlines, meetings, follow-ups and tasks land here with their day.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Month and week grid: weekday header and day cells are drawn
+             by the module. The sample below is August 2026, starting on
+             a Saturday, so five July days open the first row; the app
+             overwrites it from live data. -->
+        <div class="mt3" data-p="mrizka" hidden>
           <div class="q-kalendar-tyden kal-hlavicka">
             <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
           </div>
@@ -39566,7 +40349,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
             <button class="q-den kal-den" type="button" data-den="2026-08-17"><span class="kal-cislo">17</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-18"><span class="kal-cislo">18</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-19"><span class="kal-cislo">19</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-20"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-slib"></i><b class="kal-kolik">5</b></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-20"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-schuzka"></i><b class="kal-kolik">5</b></span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-21"><span class="kal-cislo">21</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-22"><span class="kal-cislo">22</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-23"><span class="kal-cislo">23</span></button>
@@ -39587,76 +40370,79 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </div>
         </div>
 
-        <!-- SEZNAM CELÉHO MĚSÍCE, tedy pohled List. Stojí ve značkách
-             pod mřížkou a je zakrytý, dokud lišta nepřepne: je to táž
-             data jako v mřížce, jen po řádcích. Kreslí O.kalendar
-             v moduly/65-kalendar.js. -->
+        <!-- Whole month row by row, the List view. Same events as the
+             grid, drawn by O.kalendar in moduly/65-kalendar.js. -->
         <div class="mt3" data-p="kalSeznamBlok" hidden>
           <span class="lbl">Month · Events</span>
-          <div class="q-seznam mt1" data-p="kalSeznam"></div>
-        </div>
-
-        <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:
-             den je část stránky. Položky vedou tam, kde daná věc bydlí
-             (Job detail, Invoice draft, Promises, Radar), stejným
-             mechanikem data-go jako rozcestník. -->
-        <div class="mt4">
-          <span class="lbl">Day · Events</span>
-          <div class="pod mt1 muted" data-p="denPod">Friday · Aug 14</div>
-          <div class="q-seznam mt1" data-p="denSeznam">
-            <button class="q-polozka klik" type="button" data-go="faktura" data-id="p1">
-              <span class="telo">
-                <span class="nazev">Invoice 003</span>
-                <span class="druhy">Invoice due · 24,000 Kč</span>
-              </span>
-            </button>
-            <button class="q-polozka klik" type="button" data-go="sliby" data-id="s1">
-              <span class="telo">
-                <span class="nazev">Send the revised proposal</span>
-                <span class="druhy">Promise · open</span>
-              </span>
-            </button>
+          <div class="q-seznam mt1" data-p="kalSeznam">
+            <div class="lg-empty">
+              <b>Nothing this month</b>
+              <span>Deadlines, meetings and promises show up here as they are made.</span>
+            </div>
           </div>
         </div>
 
-        <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
-             celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
+        <!-- Day under the grid. Opens by tapping a cell, no dialog: the
+             day is part of the page. Rows lead where each thing lives
+             (job detail, invoice draft, promises, radar) through the
+             same data-go mechanic as the crossroads. -->
+        <div class="mt4">
+          <span class="lbl">Day · Events</span>
+          <div class="pod mt1 muted" data-p="denPod">Tap a day in the grid.</div>
+          <div class="q-seznam mt1" data-p="denSeznam">
+            <div class="lg-empty">
+              <b>No day picked</b>
+              <span>Tap a day in the grid to see what it carries.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export to the phone calendar. The whole visible month as
+             all-day VEVENTs, UID built from the kind and the source row
+             id, so re-exporting never duplicates a phone entry. -->
         <div class="center mt3">
-          <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-          <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
+          <button class="lg-btn" type="button" data-akce="dnes">Today</button>
+          <button class="lg-btn" type="button" data-akce="ics">Download .ics</button>
         </div>
       </div>
 
-      <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
-           vlastní dráha, na telefonu sekce pod exportem. -->
+      <!-- Rail 1: nearest five events across all months. Own lane on
+           the desk, a section under the export on the phone. -->
       <div class="deska-bok mt4" data-p="bokPripravy">
         <span class="lbl">Upcoming · Next five</span>
         <div class="list tight mt2" data-p="kalPripravy">
-          <div class="row" data-go="zakazka" data-id="z1"><span class="k">Website redesign<span class="muted"> · Aug 20</span></span><span class="v muted">in 5 days</span></div>
-          <div class="row" data-go="radar"><span class="k">Database migration<span class="muted"> · Sep 2</span></span><span class="v muted">in 13 days</span></div>
+          <div class="lg-empty">
+            <b>Nothing planned ahead</b>
+            <span>The nearest five events line up here.</span>
+          </div>
         </div>
       </div>
 
-      <!-- BOK 2: běžný týden podle druhů. -->
+      <!-- Rail 2: current week by kind. -->
       <div class="deska-bok mt3">
         <span class="lbl">This week · Counts</span>
         <div class="list tight mt2" data-p="kalTyden">
-          <div class="row"><span class="k">Job phase</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">Promise</span><span class="v tab">2</span></div>
+          <div class="lg-empty">
+            <b>Nothing this week</b>
+            <span>Event counts by kind line up here.</span>
+          </div>
         </div>
       </div>
 
-      <!-- BOK 3: legenda teček. Čte tuž mapu jako mřížka. -->
+      <!-- Rail 3: mark legend. Reads the same map as the grid. -->
       <div class="deska-bok mt3">
         <span class="lbl">Legend · Marks</span>
         <div class="list tight mt2" data-p="kalLegenda">
-          <div class="row"><span class="k"><i class="kal-tecka t-zakazka"></i>Job phase</span><span class="v muted">deadline of a job</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-faktura"></i>Invoice due</span><span class="v muted">payment due on an invoice</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-slib"></i>Promise</span><span class="v muted">day a promise is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-nalez"></i>Radar finding</span><span class="v muted">closes of a Radar finding</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-ukol"></i>Task deadline</span><span class="v muted">day a task is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-smlouva"></i>Contract ends</span><span class="v muted">day a contract runs out</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-moje"></i>My own deadline</span><span class="v muted">my own tax or insurance date</span></div>
+          <div class="row"><span class="k">Job milestone<i class="kal-tecka t-zakazka" aria-hidden="true"></i></span><span class="v muted">deadline of a job</span></div>
+          <div class="row"><span class="k">Deadline<i class="kal-tecka t-faktura" aria-hidden="true"></i></span><span class="v muted">payment due on an invoice</span></div>
+          <div class="row"><span class="k">Follow-up<i class="kal-tecka t-slib" aria-hidden="true"></i></span><span class="v muted">day a promise is due</span></div>
+          <div class="row"><span class="k">Milestone<i class="kal-tecka t-nalez" aria-hidden="true"></i></span><span class="v muted">closes of a Radar finding</span></div>
+          <div class="row"><span class="k">Meeting<i class="kal-tecka t-schuzka" aria-hidden="true"></i></span><span class="v muted">agreed meeting</span></div>
+          <div class="row"><span class="k">Task<i class="kal-tecka t-ukol" aria-hidden="true"></i></span><span class="v muted">day a task is due</span></div>
+          <div class="row"><span class="k">Contract ends<i class="kal-tecka t-smlouva" aria-hidden="true"></i></span><span class="v muted">day a contract runs out</span></div>
+          <div class="row"><span class="k">My own deadline<i class="kal-tecka t-moje" aria-hidden="true"></i></span><span class="v muted">my own tax or insurance date</span></div>
+          <div class="row"><span class="k">Obligation<i class="kal-tecka t-povinnost" aria-hidden="true"></i></span><span class="v muted">statutory duty from Deadlines</span></div>
+          <div class="row"><span class="k">Proposal nudge<i class="kal-tecka t-followup" aria-hidden="true"></i></span><span class="v muted">sent offer with no reply</span></div>
         </div>
       </div>
 
@@ -39877,14 +40663,28 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           <textarea class="q-psaci-pole-vstup" placeholder="Type it instead" aria-label="Write a note"></textarea>
           <div class="q-psaci-pole-pata">
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
 
         <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>
 
         <div class="center mt3" data-p="zpatky" hidden>
-          <button class="q-btn obrys" data-back>Back</button>
+          <button class="q-btn obrys lg-btn" data-back>Back</button>
+        </div>
+      </div>
+
+      <div class="lg-card deska-bok mt3">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="zapisMost" role="status">
+          <span class="lg-chip">Capture first</span>
+          <span class="lg-chip">Sort later</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="hromadka">Open Inbox</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
         </div>
       </div>
 
@@ -39894,7 +40694,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
            sestavením jako psané sloty a v ostré appce začínají prázdné.
            Mezera nad první dráhou boků je táž jako mezi ostatními bloky
            plochy, proto mt3. -->
-      <div class="deska-bok mt3" data-p="zapisDnes">
+      <div class="deska-bok mt3 lg-card" data-p="zapisDnes">
         <span class="lbl">TODAY · CAPTURED</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">Captured</span><span class="v tab">3</span></div>
@@ -39903,7 +40703,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         </div>
       </div>
 
-      <div class="deska-bok mt3" data-p="zapisPosledni">
+      <div class="deska-bok mt3 lg-card" data-p="zapisPosledni">
         <span class="lbl">LAST · NOTES</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">add lead scoring to the pipeline</span><span class="v muted">2 h ago</span></div>
@@ -39912,7 +40712,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         </div>
       </div>
 
-      <div class="deska-bok mt3" data-p="zapisSyntax">
+      <div class="deska-bok mt3 lg-card" data-p="zapisSyntax">
         <span class="lbl">SYNTAX · QUICK NOTE</span>
         <div class="pod mt1">Name a client or a job in the text and the note
           files itself. Anything else waits in Inbox.</div>
@@ -40036,6 +40836,20 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         <button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni"
                 aria-selected="false">Everyone</button>
       </span>
+
+      <div class="lg-card">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="inboxMost" role="status">
+          <span class="lg-chip">Capture first</span>
+          <span class="lg-chip">Sort later</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="zapis">Capture</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+        </div>
+      </div>
 
       <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
            pod ní nestojí žádná čára: nejdřív mezera, pak linka, teprve
@@ -40186,7 +41000,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
            sem chodí třídit. -->
       <div class="dvojice">
         <div class="center mt3">
-          <button class="q-btn obrys" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
@@ -40196,7 +41010,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
             <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
@@ -40214,7 +41028,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
                Je to jediné ťuknutí v appce, po kterém zmizí celý obsah
                obrazovky, tak si zaslouží, aby bylo poznat, že se stalo
                něco velkého. -->
-          <button class="q-btn plny akcent jiskry" type="button" data-akce="potvrdit">Confirm all</button>
+          <button class="q-btn plny akcent jiskry lg-btn lg-btn-primary" type="button" data-akce="potvrdit">Confirm all</button>
         </div>
       </div>
 
@@ -40637,6 +41451,24 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
         </div>
       </div>
 
+      <!-- LG CRM PROSTOR. Jedna karta pro cely obchod: fronta follow-upu
+           a cesty do pipeline, nabidek a slibu. Cisla v chipech pise
+           O.klienti v moduly/40-obchod.js z D.followup() a D.dnesObvolat(),
+           takze se s pipeline nerozejdou; trasy zustavaji jmenem. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">CRM space</span>
+        <div class="lg-row" data-p="crmFronta" role="status">
+          <span class="lg-chip">Remind 7 days</span>
+          <span class="lg-chip">Call 14 days</span>
+          <span class="lg-chip">Close 30 days</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
+
       <div class="mt1 roste2" data-p="seznam">
 
         <!-- VIZITKU POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník
@@ -40654,14 +41486,14 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
              první den; karty sem patří jen ty, které David zapsal.
              Prázdno se v krabici svisle vystředí, viz .prazdno:only-child
              v hlavičce téhle obrazovky. -->
-        <div class="prazdno"><b>No clients yet</b>The first card is created
+        <div class="prazdno lg-empty"><b>No clients yet</b>The first card is created
           with the client of your first job.</div>
 
       </div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="novy">New client</button>
-        <button class="q-btn obrys" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy">New client</button>
+        <button class="q-btn obrys lg-btn" type="button" data-akce="crmPipeline">Pipeline</button>
       </div>
 
       <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
@@ -40697,7 +41529,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       <div class="deska-bok mt3">
         <span class="lbl">Attention</span>
         <div class="list tight" data-p="clPozor">
-          <div class="prazdno"><b>Nobody is going quiet</b>Cards appear here once
+          <div class="prazdno lg-empty"><b>Nobody is going quiet</b>Cards appear here once
             one of them stops answering.</div>
         </div>
       </div>
@@ -40707,7 +41539,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       <div class="deska-bok mt3">
         <span class="lbl">Revenue</span>
         <div class="list tight" data-p="clObrat">
-          <div class="prazdno"><b>No revenue yet</b>A client shows up here with
+          <div class="prazdno lg-empty"><b>No revenue yet</b>A client shows up here with
             the first invoice they pay.</div>
         </div>
       </div>
@@ -40758,7 +41590,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
             </button>
           </header>
           <div class="q-kolotoc-pas" data-p="clPece">
-            <div class="prazdno"><b>Nobody is in care</b>A client moved to the
+            <div class="prazdno lg-empty"><b>Nobody is in care</b>A client moved to the
               care phase becomes a card in this strip.</div>
           </div>
         </section>
@@ -40889,7 +41721,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       </button>
 
       <div data-p="chybi" hidden>
-        <div class="prazdno">
+        <div class="prazdno lg-empty">
           <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           <b>No such card</b>
@@ -40983,6 +41815,23 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
           </div>
         </div>
 
+        <!-- LG PROFIL. Sjednoceni se 46-klient: stav, zdroj a provenance,
+             stitky, teplota, dalsi krok a follow-up. Obsah pise O.klient
+             v moduly/40-obchod.js (profilCrmKod); prevodovy box je videt
+             jen u leadu a pta se na duvod, nic se neprevadi potichu. -->
+        <div class="lg-card" data-p="crmProfilKarta">
+          <span class="lbl">Profile</span>
+          <div class="list tight" data-p="crmProfil"></div>
+          <div class="lg-row">
+            <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+          </div>
+          <div class="lg-row" data-p="crmPrevod" hidden>
+            <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+            <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+          </div>
+          <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
+        </div>
+
         <!-- Deník patří do toku hlavního čtení. V boku Contact zvedal
              řadu mřížky a na 1920 nechal před Profile díru 532,1 bodu.
              Stejná funkce z mezery.js po přesunu naměřila 24 bodů. -->
@@ -41051,13 +41900,13 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
             <span class="lbl">Write</span>
             <span class="adresa" data-p="adresa">Add a contact</span>
           </a>
-          <button class="q-btn plny akcent" data-akce="slib">Promise</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="slib">Promise</button>
         </div>
         <div class="crm-kontakt-akce mt2">
-          <button class="q-btn obrys" type="button" data-akce="crmAktivita">Log activity</button>
-          <button class="q-btn obrys" type="button" data-akce="crmEmail">E-mail template</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="crmAktivita">Log activity</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="crmEmail">E-mail template</button>
         </div>
-        <button class="q-btn obrys mt2" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn obrys lg-btn mt2" type="button" data-akce="crmPipeline">Pipeline</button>
         <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
              modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
              Smazání karty je nevratné a ptalo se na to výběrem, tedy
@@ -41220,6 +42069,22 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
       <div class="rule bleed mt3"></div>
 
+      <!-- LG CRM PROSTOR. Fronta follow-upu a cesty do pipeline a ke
+           klientum. Cisla v chipech pise O.nabidky v moduly/40-obchod.js
+           z D.followup() a D.dnesObvolat(), trasy zustavaji jmenem. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">CRM space</span>
+        <div class="lg-row" data-p="crmFronta" role="status">
+          <span class="lg-chip">Remind 7 days</span>
+          <span class="lg-chip">Call 14 days</span>
+          <span class="lg-chip">Close 30 days</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        </div>
+      </div>
+
       <!-- STOH POSLEDNÍCH ČTYŘ NABÍDEK (Kokonut UI card-stack.tsx
            1.1.0, rodina q-stoh v preview/kokonut.css).
 
@@ -41256,13 +42121,13 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
       <div class="q-seznam roste2" data-p="seznam">
 
-        <div class="prazdno"><b>No proposals yet</b>Log the first one and it
+        <div class="prazdno lg-empty"><b>No proposals yet</b>Log the first one and it
           waits here until the client decides.</div>
 
       </div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="nova">Log a proposal</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="nova">Log a proposal</button>
       </div>
 
       <!-- BOK 1: jak to dopadá. Úspěšnost se počítá jen z nabídek, které
@@ -41535,6 +42400,19 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
 
       </div>
 
+      <div class="lg-card" data-p="workVazbyKarta">
+        <span class="lbl">Work links</span>
+        <div class="lg-row" data-p="workVazby" role="status">
+          <span class="lg-chip">Jobs</span>
+          <span class="lg-chip">Promises</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="zakazky">All jobs</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        </div>
+      </div>
+
       <!-- Seznam podle voliče. Sliby mají zaškrtátko s odskokem, nabídka
            se posouvá stavem dál; obojí kreslí moduly/40-obchod.js. -->
       <div class="q-seznam mt3" data-p="seznam" data-napovedy>
@@ -41645,7 +42523,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Promise</span></button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy"><span data-p="akce">Promise</span></button>
       </div>
 
     </div>
@@ -41758,6 +42636,7 @@ body .kresba.budik .zoubek { stroke: none; rx: 1px; }
      sloty.
 
      V appce čísla i tečky přepíše kresli(). -->
+
 
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -42421,19 +43300,24 @@ dsak.tech</div>
 
       </div>
 
-      <!-- PANEL WEB. Ctvrta poloha volice, SEO tracker (vlna 16,
-           docs/39-vlna16.md, zdroj chovani open-seo). Pet bloku: rank
-           tracker se jiskrou historie, audit checklist se zdravim 0 az
-           100, denik zpetnych odkazu, AI viditelnost a GSC import
-           z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
-           Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
-           Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
+      <!-- PANEL WEB. Ctvrta poloha volice, SEO workspace. Stare oddily
+           zustavaji se svymi sloty: rank tracker s rucnimi merenimi
+           a zamerem, checklist rucni evidence bez skore webu, denik
+           zpetnych odkazu, AI viditelnost a GSC import z CSV, ktery
+           radky pripojuje. Pod nimi stoji LG pracovni prostor: vyber
+           webu, mereny audit vybraneho webu s historii, inventar
+           stranek, on page checklist a stav pripojeni s kvotami.
+           Merena, importovana, spocitana data a doporuceni se michaji
+           nikde do jednoho cisla. Zadny scraping, zadny klic, zadny
+           dotaz ven: rucni evidence a import souboru. Kolekce seoData
+           je jeden objekt, kresli ho 90-radar.js. Navrhova pravda je
+           zacatek: zadne slovo, zadny odkaz, zadny web. -->
       <div data-panel="web" class="seo-dashboard" hidden>
         <section class="q-karta seo-prehled" aria-label="Search performance overview">
           <div class="q-karta-telo">
             <div class="seo-rank-hlava">
               <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search performance</h2>
-              <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
+              <span class="q-chip mala" data-p="webZdraviChip">Checklist 0 of 7, manual</span>
             </div>
             <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
             <div class="seo-kpi mt3">
@@ -42459,18 +43343,18 @@ dsak.tech</div>
 
         <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Rank tracker</h2>
-          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="pod mt1">Manual rank entries with intent. Lower is better. The dotted line marks your goal, when set.</div>
           <div class="mt2" data-p="webSlova"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
         </section>
 
         <section class="seo-sekce" data-p="webAuditBlok">
-          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site audit</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site checklist</h2>
           <div class="seo-audit-hlava mt2">
             <div class="merak-host" data-p="webZdraviMerak"></div>
-            <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
+            <div><strong class="title tab" data-p="webZdravi">0 of 7</strong><span class="pod">manual, computed</span></div>
           </div>
-          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="pod mt1">Your manual checklist, not an automated scan and not a site score.</div>
           <div class="seo-audit mt2" data-p="webAudit"></div>
         </section>
 
@@ -42478,7 +43362,7 @@ dsak.tech</div>
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Top queries</h2>
           <div class="mt2" data-p="webGsc"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
-          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+          <div class="pod mt1">Import Dates and Queries exports separately. Each import adds rows, it never replaces the other table. Totals are computed from the import.</div>
         </section>
 
         <section class="seo-sekce" aria-label="Web inventory">
@@ -42497,6 +43381,42 @@ dsak.tech</div>
           <div class="list tight mt2" data-p="webAi"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
         </section>
+
+        <!-- LG PRACOVNI PROSTOR. Vyber webu, mereny audit s historii,
+             inventar stranek, on page checklist a stav pripojeni.
+             Obsah pisi sloty zive z ulozeneho behu a z rucni evidence.
+             Merena, importovana, spocitana data a doporuceni stoji
+             oddelene. Zadny dotaz ven, zadny klic. -->
+        <div class="lg-blok lg-siroka">
+          <h2>Site</h2>
+          <p class="lg-pod">Measured audit reads the saved run for the selected site. Manual lists stay shared.</p>
+          <div data-p="lgProjekt"><div class="lg-empty"><b>No sites to select</b><span>Add a web address on a client card.</span></div></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Technical audit</h2>
+          <p class="lg-pod">Measured checks with severity and fix, plus history on matching paths. No score for a missed read.</p>
+          <div data-p="lgAudit"><div class="lg-empty"><b>No saved audit</b><span>Select a site with a saved reading.</span></div></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>Page inventory</h2>
+          <p class="lg-pod">Manual list of watched pages. Not a crawl.</p>
+          <div data-p="lgStranky"><div class="lg-empty"><b>No pages in inventory</b><span>Log the pages you watch.</span></div></div>
+          <div class="lg-akce"><button class="lg-btn" type="button" data-akce="seoStranka">Log a page</button></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>On page checklist</h2>
+          <p class="lg-pod">Manual verification per page pattern. Computed progress, not a scan.</p>
+          <div data-p="lgOnpage"><div class="lg-empty"><b>Checklist is empty</b><span>Tick what you verified.</span></div></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Connections and quotas</h2>
+          <p class="lg-pod">Provider state with errors and quotas. Rank providers need a server adapter.</p>
+          <div data-p="lgPoskytovatele"><div class="lg-empty"><b>No connection state</b><span>Open this workspace online to read the saved run.</span></div></div>
+        </div>
       </div>
 
     </div>
@@ -44565,6 +45485,7 @@ dsak.tech</textarea>
      modul a karet je tolik, kolik je lidí plus jedna. -->
 
 
+
 <div class="phone">
   <div class="screen s-board">
     <i class="notch"></i>
@@ -44762,6 +45683,35 @@ dsak.tech</textarea>
           </div>
         </div>
         <span class="lbl mt2">Same for the whole team, unlike the cards</span>
+      </div>
+
+      <!-- LG PROVOZNI POHLED. Ctvery oddil pod rozdelovnikem: kdo tu je,
+           co hori, co prijde a co se stalo. Nadpisy a vety jsou konstrukce,
+           obsah pisi sloty zive z dat. Kdo je filtr na displeji, ne pristup,
+           pritomnost se nemeri a zadny text ji nenaznacuje. Sdilena cisla
+           nesou stari souboru, bez nej by vypadala cerstve vzdycky. -->
+      <div class="lg-blok">
+        <h2>Members</h2>
+        <p class="lg-pod">Who owns what in this database. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgClenove"><div class="lg-empty">No members yet</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Blockers</h2>
+        <p class="lg-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"><div class="lg-empty">No blockers</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Upcoming</h2>
+        <p class="lg-pod">Next deadlines from owned work in this database.</p>
+        <div data-p="lgTerminy"><div class="lg-empty">No upcoming deadlines</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
       </div>
 
     </div>
@@ -45538,6 +46488,7 @@ INVOICES ISSUED
      modul, ve dvou řádcích, které se nikdy nemění, stojí text natvrdo. -->
 
 
+
 <div class="phone">
   <div class="screen s-ukony">
     <i class="notch"></i>
@@ -45760,6 +46711,33 @@ INVOICES ISSUED
         </div>
       </div>
 
+      <!-- LG PROVOZNI POHLED. Kdo jedna, co hori, co prijde a co se
+           stalo. Obsah pisi sloty zive z dat, nadpisy a vety jsou
+           konstrukce. Kdo je filtr na displeji, pritomnost se nemeri. -->
+      <div class="lg-blok">
+        <h2>Acting as</h2>
+        <p class="lg-pod">Who acts from this device. Who is a display filter, not access control. No presence is tracked.</p>
+        <div data-p="lgKdo"><div class="lg-empty">No member selected</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Blockers</h2>
+        <p class="lg-pod">Urgent jobs and promises from this database.</p>
+        <div data-p="lgBlokery"><div class="lg-empty">No blockers</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Upcoming</h2>
+        <p class="lg-pod">Next deadlines from jobs, promises and invoices in this database.</p>
+        <div data-p="lgTerminy"><div class="lg-empty">No upcoming deadlines</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Latest moves with actor and time. Shared rows carry file age.</p>
+        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
+      </div>
+
       <span class="lbl mt3 pata deska-bok">Drag the papaya down to go back</span>
 
     </div>
@@ -45880,6 +46858,7 @@ INVOICES ISSUED
      Ukázka je návrhová pravda pro galerii, schválně malá: tři lidé,
      tři repozitáře ve třech stavech, pět týdnů. V appce ji přepíše
      modul. -->
+
 
 <div class="phone">
   <div class="screen s-github">
@@ -46485,6 +47464,27 @@ INVOICES ISSUED
 
       </div>
 
+      <!-- LG PROVOZNI POHLED. Prehled, aktivita a stav dat. Obsah pisi
+           sloty zive ze souboru z Actions a ze snimku. Kdo je filtr na
+           displeji, pritomnost se nemeri. Cisla bez stari se neukazuji. -->
+      <div class="lg-blok">
+        <h2>Team overview</h2>
+        <p class="lg-pod">Accounts from the file, names matched from Settings. Roles are not in the file, only accounts.</p>
+        <div data-p="lgPrehled"><div class="lg-empty">No GitHub snapshot</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Activity</h2>
+        <p class="lg-pod">Pull requests and issues with actor and time, from the same file.</p>
+        <div data-p="lgAktivita"><div class="lg-empty">No activity yet</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Data state</h2>
+        <p class="lg-pod">How fresh the connection is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStale"><div class="lg-empty">No connection state</div></div>
+      </div>
+
     </div>
 
     <div class="dock">
@@ -46559,6 +47559,7 @@ INVOICES ISSUED
      dlouhé kroky a falešné procento by lhalo přesněji než věta; neurčitý
      pruh říká přesně to, co se ví, tedy že se pracuje. Věta pod ním
      říká, na čem. -->
+
 
 
 <div class="phone">
@@ -46869,6 +47870,21 @@ INVOICES ISSUED
         <span class="lbl mt4">Who is connected</span>
         <div class="list tight" data-p="kdoSeznam"></div>
         <div class="pod mt1">Who sits at the device is switched in Settings.</div>
+      </div>
+
+      <!-- LG PROVOZNI POHLED. Clenove se stavem a stav dat. Obsah pisi
+           sloty zive z trezoru a ze snimku. Token se nikdy nevypisuje
+           a nikdy nejde do zalohy, account ano, token ne. -->
+      <div class="lg-blok">
+        <h2>Members</h2>
+        <p class="lg-pod">Who is connected from this device. Sign in is per person, the token stays on this device.</p>
+        <div data-p="lgClenove"><div class="lg-empty">No members yet</div></div>
+      </div>
+
+      <div class="lg-blok">
+        <h2>Data state</h2>
+        <p class="lg-pod">How fresh the snapshot is. Stale rows say so instead of looking fresh.</p>
+        <div data-p="lgStav"><div class="lg-empty">No connection state</div></div>
       </div>
 
     </div>
@@ -49782,8 +50798,27 @@ Alerts:
       <p class="muted" data-p="crmStav" role="status">Connect your account in Settings to load and save CRM data.</p>
       <p data-p="crmChyba" role="alert" hidden></p>
       <div class="hstack mt2">
-        <button class="q-btn obrys" type="button" data-crm-open="zakazky">Jobs</button>
-        <button class="q-btn obrys" type="button" data-crm-open="nabidky">Pending proposals</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="zakazky">Jobs</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="nabidky">Pending proposals</button>
+      </div>
+
+      <!-- LG CRM PROSTOR. Faze s pocty a cesty ke klientum a nabidkam.
+           Pocty v chipech pise O.kanban z crmKanban(), tedy z téhož
+           cteni jako kanban pod nimi. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">Sales stages</span>
+        <div class="lg-row" data-p="crmFazeChips" role="status">
+          <span class="lg-chip">Inquiry</span>
+          <span class="lg-chip">Call</span>
+          <span class="lg-chip">Proposal</span>
+          <span class="lg-chip">Deposit</span>
+          <span class="lg-chip">Build</span>
+          <span class="lg-chip">Handover</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+        </div>
       </div>
       <div class="list tight mt2">
         <div class="row"><span class="k">Unbilled open work</span><span class="v tab" data-p="crmCelkem">0 Kč</span></div>
@@ -49799,7 +50834,7 @@ Alerts:
            appka. -->
       <p class="pod mt2">Drag a job to a phase, or use Change phase on its card.</p>
       <div class="kanban" data-p="crmKanban">
-        <div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>
+        <div class="prazdno lg-empty"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>
       </div>
 
       <div class="plat">
@@ -49816,7 +50851,7 @@ Alerts:
                hlavni stav. -->
           <span class="lbl">Next contacts</span>
           <div class="list mt1" data-p="crmKontakty">
-            <div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>
+            <div class="prazdno lg-empty"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>
           </div>
           <span class="lbl mt3">Unanswered proposal age</span>
           <div class="list tight mt1">
@@ -49830,7 +50865,7 @@ Alerts:
             <label class="crm-pole"><span>Client</span><select class="q-pole-vstup" name="klient" data-p="crmKlienti" required><option value="">Choose a client</option></select></label>
             <label class="crm-pole"><span>Template</span><select class="q-pole-vstup" name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label>
             <label class="crm-pole"><span>Price, Kč</span><input class="q-pole-vstup" name="cena" type="number" min="1" step="1" required></label>
-            <button class="q-btn obrys" type="submit">Create draft</button>
+            <button class="q-btn obrys lg-btn" type="submit">Create draft</button>
           </form>
         </div>
 
@@ -49913,35 +50948,86 @@ Alerts:
 
       <span class="lbl mt3">Client</span>
       <div class="q-osoba mt2">
-        <span class="q-avatar">N</span>
-        <span class="telo"><span class="jmeno">Name</span>
-        <span class="popis">Unknown source</span></span>
+        <span class="q-avatar" data-p="kpZnak">N</span>
+        <span class="telo"><span class="jmeno" data-p="kpJmeno">Name</span>
+        <span class="popis" data-p="kpOdkud">Unknown source</span></span>
       </div>
 
       <div class="plat">
         <div class="celo">
+          <!-- LG PROFIL. Stav, zdroj a provenance, stitky, teplota, dalsi
+               krok a follow-up na jednom miste. Obsah pise O.kontakty
+               v moduly/40-obchod.js (profilCrmKod); prevodovy box je
+               videt jen u leadu a pta se na duvod, nic se neprevadi
+               potichu. -->
+          <div class="lg-card" data-p="kpProfilKarta">
+            <span class="lbl">Profile</span>
+            <div class="list tight" data-p="kpProfil"></div>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+            </div>
+            <div class="lg-row" data-p="kpPrevod" hidden>
+              <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+              <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+            </div>
+            <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
+          </div>
+
           <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
-          <span class="lbl">Contact persons</span>
+          <span class="lbl mt3">Contact persons</span>
           <div class="list tight mt1" data-p="kpOsoby">
-            <div class="row osoba"><span class="k">Name<span class="role muted">Role, e-mail</span></span><span class="v tab">Phone</span></div>
-            <div class="row osoba"><span class="k">Name<span class="role muted">Role</span></span><span class="v">E-mail</span></div>
+            <div class="lg-empty"><b>No contact persons</b>Add who picks up the phone on the client side.</div>
+          </div>
+
+          <!-- VAZANE ZAKAZKY. Cte je O.kontakty z techze dat jako stary
+               detail; prazdno je hlavni stav prvniho dne. -->
+          <div class="lg-card" data-p="kpZakazkyKarta">
+            <span class="lbl">Jobs</span>
+            <div data-p="kpZakazky">
+              <div class="lg-empty"><b>No jobs yet</b>Start one in Jobs and link it to this client.</div>
+            </div>
+          </div>
+
+          <!-- DENIK. Poznamky, hovory, schuzky a maily pise denik
+               (42-denik.js); bez nej zustane prazdno, ne chyba. -->
+          <span class="lbl mt3">Diary</span>
+          <div class="mt1" data-p="kpDenik">
+            <div class="lg-empty"><b>No notes yet</b>Log the first call and it stays here.</div>
+          </div>
+
+          <!-- FRONTA. Co u klienta hori: sliby, nabidky bez odpovedi
+               a dalsi kroky z D.dnesObvolat(). -->
+          <div class="lg-card" data-p="kpFrontaKarta">
+            <span class="lbl">Follow-ups</span>
+            <div data-p="kpFronta">
+              <div class="lg-empty"><b>Nothing to chase</b>No promise, proposal or next step waits for this client.</div>
+            </div>
+          </div>
+
+          <!-- AUDIT. Prevod leadu je explicitni akt s duvodem, kazdy
+               radek je jeden zapis z D.prevedLeada(). -->
+          <div class="lg-card" data-p="kpAuditKarta">
+            <span class="lbl">Audit trail</span>
+            <div data-p="kpAudit">
+              <div class="lg-empty"><b>No conversions yet</b>Every lead to client move is written here with its reason.</div>
+            </div>
+          </div>
+
+          <!-- CRM PROSTOR. Cesty zpet do kartoteky, pipeline a nabidek. -->
+          <div class="lg-card" data-p="kpProstor">
+            <span class="lbl">CRM space</span>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+              <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+              <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+            </div>
           </div>
 
           <!-- PREPLNENI. Historie vseho, od nejnovejsiho, nad dvacet
                radku se zbytek neda do archivu, ne na kartu. -->
           <span class="lbl mt3">History</span>
           <div class="list tight mt1" data-p="kpHistorie">
-            <div class="row"><span class="k">Proposal sent <span class="muted">2026-08-25</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Job created <span class="muted">2026-08-20</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Call note <span class="muted">2026-08-18</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Promise: send prices <span class="muted">2026-08-15</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Phase call <span class="muted">2026-08-12</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Job created <span class="muted">2026-07-30</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Invoice paid <span class="muted">2026-07-28</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Invoice issued <span class="muted">2026-07-14</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Proposal accepted <span class="muted">2026-07-10</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Proposal sent <span class="muted">2026-07-02</span></span><span class="v"></span></div>
-            <div class="row"><span class="k"><span class="muted">14 more in archive</span></span><span class="v"></span></div>
+            <div class="lg-empty"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>
           </div>
 
           <!-- PRAZDNO. Karta bez osob neni chyba, jen zacatek. -->
@@ -49951,20 +51037,20 @@ Alerts:
                preview/_desky.js na Client plus: 1,000 přes hranu
                a 14 934 bodů čtverečních textu přímo na zemi, tedy
                největší jednotlivý kus holého obsahu obrazovky. -->
-          <div class="list"><div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
+          <div class="list"><div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
         </div>
 
         <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->
         <div class="deska-bok">
           <span class="lbl">Agreements</span>
           <div class="list tight mt1">
-            <div class="row"><span class="k">SLA</span><span class="v" data-p="kpSla">Reply in 24 h</span></div>
-            <div class="row"><span class="k">Rating</span><span class="v hvezdy" data-p="kpHodnoceni">*****</span></div>
-            <div class="row"><span class="k">GDPR</span><span class="v" data-p="kpGdpr">Consent on file</span></div>
+            <div class="row"><span class="k">SLA</span><span class="v" data-p="kpSla">Not set</span></div>
+            <div class="row"><span class="k">Rating</span><span class="v hvezdy" data-p="kpHodnoceni">Not rated</span></div>
+            <div class="row"><span class="k">GDPR</span><span class="v" data-p="kpGdpr">Not set</span></div>
           </div>
           <!-- ROZDELAVANY STAV. Hodnoceni zapsane, ale nepotvrzene. -->
           <div class="hstack mt2">
-            <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
+            <button class="q-btn obrys lg-btn" type="button" data-akce="kpGdpr">Toggle consent</button>
           </div>
           <!-- SEO KLIENTA (vlna 18, C6 a S8). Jen slot: obsah kreslí
                modul 41-seo.js dráhy D6b z /seo.json podle klient.web.
@@ -49972,7 +51058,7 @@ Alerts:
                to je hlavní stav prvního dne, ne chyba. -->
           <span class="lbl mt3">SEO</span>
           <div class="list tight mt1" data-p="kpSeo">
-            <div class="prazdno"><b>No SEO reading yet</b>Add the client web; the next SEO run fills this in.</div>
+            <div class="prazdno lg-empty"><b>No SEO reading yet</b>Add the client web; the next SEO run fills this in.</div>
           </div>
         </div>
 
@@ -49990,6 +51076,10 @@ Alerts:
             <div class="row"><span class="k">Spent</span><span class="v tab" data-p="kpUtratil">0</span></div>
             <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek">0</span></div>
             <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob">0</span></div>
+          </div>
+          <div class="lg-row">
+            <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+            <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
           </div>
         </div>
       </div>

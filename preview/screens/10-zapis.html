@@ -53,6 +53,11 @@
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
 
+  /* LG INBOX. Zachytit prvni, tridit pozdeji: stav a cesty v jedne karte.
+     Rada se lame, na 402 nic nepretece, tlacitka drzi 44 bodu z lg-btn. */
+  .s-zapis .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-zapis .lg-card { margin-top: var(--lg-space-xl); }
+
   /* Vystředění medailonu, systém má .center jen pro text. */
   .s-zapis .mid { display: flex; justify-content: center; }
 
@@ -350,14 +355,28 @@
           <textarea class="q-psaci-pole-vstup" placeholder="Type it instead" aria-label="Write a note"></textarea>
           <div class="q-psaci-pole-pata">
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
-            <button class="q-psaci-pole-odeslat q-btn plny akcent mala" type="button" disabled>Send</button>
+            <button class="q-psaci-pole-odeslat q-btn plny akcent mala lg-btn" type="button" disabled>Send</button>
           </div>
         </div>
 
         <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>
 
         <div class="center mt3" data-p="zpatky" hidden>
-          <button class="q-btn obrys" data-back>Back</button>
+          <button class="q-btn obrys lg-btn" data-back>Back</button>
+        </div>
+      </div>
+
+      <div class="lg-card deska-bok mt3">
+        <span class="lbl">Inbox workspace</span>
+        <div class="lg-row" data-p="zapisMost" role="status">
+          <span class="lg-chip">Capture first</span>
+          <span class="lg-chip">Sort later</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn lg-btn-primary" type="button" data-go="hromadka">Open Inbox</button>
+          <button class="lg-btn" type="button" data-go="zakazky">Jobs</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
         </div>
       </div>
 
@@ -367,7 +386,7 @@
            sestavením jako psané sloty a v ostré appce začínají prázdné.
            Mezera nad první dráhou boků je táž jako mezi ostatními bloky
            plochy, proto mt3. -->
-      <div class="deska-bok mt3" data-p="zapisDnes">
+      <div class="deska-bok mt3 lg-card" data-p="zapisDnes">
         <span class="lbl">TODAY · CAPTURED</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">Captured</span><span class="v tab">3</span></div>
@@ -376,7 +395,7 @@
         </div>
       </div>
 
-      <div class="deska-bok mt3" data-p="zapisPosledni">
+      <div class="deska-bok mt3 lg-card" data-p="zapisPosledni">
         <span class="lbl">LAST · NOTES</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">add lead scoring to the pipeline</span><span class="v muted">2 h ago</span></div>
@@ -385,7 +404,7 @@
         </div>
       </div>
 
-      <div class="deska-bok mt3" data-p="zapisSyntax">
+      <div class="deska-bok mt3 lg-card" data-p="zapisSyntax">
         <span class="lbl">SYNTAX · QUICK NOTE</span>
         <div class="pod mt1">Name a client or a job in the text and the note
           files itself. Anything else waits in Inbox.</div>

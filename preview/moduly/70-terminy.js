@@ -685,6 +685,161 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // DATED DEADLINES, Liquid Glass rebuild
+  //
+  // The obligations table above is duties; this section is every dated
+  // deadline in one list: invoice dues through D.udalostiVse(), task
+  // deadlines and contract endings through Etalon.kalendarPlus, my own
+  // tax and insurance dates through D.mojeTerminy(). Same sources as
+  // the calendar agenda in 65-kalendar.js, read live, never stored
+  // twice. Range chips narrow to overdue, today or upcoming without
+  // opening the grid. A task is created here and checked off here;
+  // anything deeper lives behind data-go on its owning screen.
+  // ============================================================
+
+  var dlRozsah = 'vse';
+
+  var DL_SKUPINY = [
+    ['poSplatnosti', 'Overdue'],
+    ['dnes', 'Today'],
+    ['dalsi', 'Next 7 days'],
+    ['pozdeji', 'Later'],
+    ['bezData', 'Without date']
+  ];
+
+  function dlSkupinaDne(den, dnes) {
+    if (den < dnes) return 'poSplatnosti';
+    if (den === dnes) return 'dnes';
+    var tyden = D.den(D.posun(D.zDne(dnes), 7));
+    if (den <= tyden) return 'dalsi';
+    return 'pozdeji';
+  }
+
+  /** Dated deadlines from shared readers only. Invoices ride the
+      udalostiVse() shape (den, druh, nadpis, pod, kam, id), tasks and
+      contracts ride kalendarPlus, my own dates ride mojeTerminy. */
+  function dlDated() {
+    var ven = [];
+    try {
+      ven = ven.concat((D.udalostiVse() || []).filter(function (u) {
+        return u && u.druh === 'faktura';
+      }));
+    } catch (e) {}
+    var plus = window.Etalon.kalendarPlus;
+    if (plus) {
+      if (typeof plus.ukolyUdalosti === 'function') {
+        try { ven = ven.concat(plus.ukolyUdalosti()); } catch (e) {}
+      }
+      if (typeof plus.smlouvyUdalosti === 'function') {
+        try { ven = ven.concat(plus.smlouvyUdalosti()); } catch (e) {}
+      }
+    }
+    if (typeof D.mojeTerminy === 'function') {
+      try { ven = ven.concat(D.mojeTerminy(365)); } catch (e) {}
+    }
+    return ven.sort(function (a, b) {
+      return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+    });
+  }
+
+  /** Dateless tasks close the list, same as in the calendar agenda.
+      Read through Etalon.ukoly, the same door as everywhere else. */
+  function dlBezData() {
+    return ukSeznam().filter(function (u) { return u && !u.deadline; })
+      .map(function (u) {
+        return {
+          den: '', druh: 'ukol',
+          nadpis: String(u.text || '').slice(0, 80),
+          pod: 'Priority ' + u.priorita,
+          kam: 'provoz', id: u.id
+        };
+      });
+  }
+
+  /** One dated row. Plain kinds are a single button to their owner.
+      Tasks carry their own switches, so they are a div: a button
+      inside a button is invalid markup. Contracts open in Operations,
+      where they live: the terminy link they arrive with would only
+      redraw this same screen. */
+  function radekDated(u) {
+    var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
+      esc(u.druh) + '" aria-hidden="true"></i></span>';
+    var bok = u.den
+      ? '<span class="tm-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
+        '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+      : '<span class="tm-bok"><span class="lg-chip">no date</span></span>';
+    var telo = '<span class="tm-telo"><span class="tm-nazev">' + esc(u.nadpis) +
+      '</span><span class="tm-pod">' + esc(u.pod || '') + '</span></span>';
+    if (u.druh === 'ukol') {
+      return '<div class="tm-radek">' + znacka + telo + bok +
+        '<button class="tm-ukon" type="button" data-go="provoz"' +
+        ' data-id="' + esc(u.id) + '">Open</button>' +
+        '<button class="tm-ukon" type="button" data-akce="splnUkol"' +
+        ' data-id="' + esc(u.id) + '">Done</button></div>';
+    }
+    var kam = u.druh === 'smlouva' ? 'provoz' : u.kam;
+    return '<button type="button" class="tm-radek" data-go="' +
+      esc(kam) + '" data-id="' + esc(u.id) + '">' + znacka + telo + bok + '</button>';
+  }
+
+  function kresliDated(el) {
+    var host = p(el, 'dlSeznam');
+    if (!host) return;
+    var dnes = D.den(D.dnes());
+    var kos = {};
+    dlDated().forEach(function (u) {
+      var g = dlSkupinaDne(u.den, dnes);
+      (kos[g] = kos[g] || []).push(u);
+    });
+    if (dlRozsah === 'vse') {
+      dlBezData().forEach(function (u) {
+        (kos.bezData = kos.bezData || []).push(u);
+      });
+    }
+    var kod = '';
+    DL_SKUPINY.forEach(function (par) {
+      if (dlRozsah !== 'vse' && par[0] !== dlRozsah) return;
+      var l = kos[par[0]] || [];
+      if (!l.length) return;
+      kod += '<div class="tm-skupina">' + esc(par[1]) + '</div>' +
+        l.map(radekDated).join('');
+    });
+    if (!kod) {
+      kod = '<div class="lg-empty"><b>Nothing here</b>' +
+        '<span>Widen the range to see more.</span></div>';
+    }
+    slozeni(host, kod);
+    var prepinac = p(el, 'dlRozsah');
+    if (prepinac) {
+      [].forEach.call(prepinac.querySelectorAll('[data-akce="dlRozsah"]'), function (b) {
+        b.setAttribute('aria-pressed', b.dataset.rozsah === dlRozsah ? 'true' : 'false');
+      });
+    }
+  }
+
+  /** New task from Deadlines in two steps: what, then priority. No
+      date is asked: a duty table files work first and dates it later,
+      and dateless tasks stand in their own group at the end, not in
+      a made up day. Writing goes through ukPridej below. */
+  function zeptejSeNaUkolDl() {
+    var a = A();
+    if (!a) return;
+    a.dialog('Task', 'What needs doing', function (text) {
+      var t = String(text || '').trim().slice(0, 200);
+      if (!t) { rekni('A task needs a name'); return; }
+      a.vyber('Priority', [
+        { nadpis: 'Today', pod: 'do it first', pr: 1 },
+        { nadpis: 'This week', pod: 'do it soon', pr: 2 },
+        { nadpis: 'Someday', pod: 'no rush', pr: 3 }
+      ], function (v) {
+        ukPridej(t, (v && v.pr) || 2, '', {});
+        Z.cvak('cedule');
+        rekni('Task added');
+      });
+    });
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -694,6 +849,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
+        // Dated range chips and task switches belong to the dated
+        // section below; they stand outside rows, so closest finds
+        // them first and the row never opens behind them.
+        var t = e.target.closest('[data-akce="dlRozsah"], [data-akce="novyUkol"], [data-akce="splnUkol"]');
+        if (t) {
+          if (t.dataset.akce === 'dlRozsah') {
+            dlRozsah = t.dataset.rozsah || 'vse';
+            Z.cvak('tik');
+            kresliDated(el);
+          } else if (t.dataset.akce === 'novyUkol') {
+            zeptejSeNaUkolDl();
+          } else {
+            ukSpln(t.dataset.id);
+            Z.cvak('kov');
+            kresliDated(el);
+          }
+          return;
+        }
         // ÚKONY ODKRYTÉ SVIHEM MAJÍ PŘEDNOST PŘED ŘÁDKEM, vlna 16.
         // Leží pod ním, takže ťuknutí do nich nesmí zároveň otevřít
         // plachtu; closest je najde první a otevri se pak nevolá.
@@ -739,6 +912,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       kresliDoPlochy(el);
+      // Dated deadlines stand on the Deadlines screen only: Radar
+      // borrows kresliDoPlochy above for its own surface and must not
+      // inherit a planning section with it.
+      kresliDated(el);
       // Povinnosti dosednou po řádcích, ale jen při vstupu na obrazovku.
       // Při aktualizaci se přepíše jen to, co se změnilo, a seznam se
       // pod rukama nerozsype.

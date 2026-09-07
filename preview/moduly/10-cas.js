@@ -161,7 +161,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       takže je to týž aparát jako v nabídce a liště. */
   function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
+    return '<div class="prazdno lg-empty">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
@@ -290,12 +290,94 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Sazbu nemění: .list > .row .k na .item nesahá (etalon.css:2361),
       // přibývá jen text-wrap: pretty v Surface (vkus T2).
       '<div><div class="txt k">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
-      '<div class="sub">' + esc(pod) + '</div></div>' +
+      '<div class="sub">' + esc(pod) + '</div>' +
+      '<div class="lg-row">' + lgChipsZakazky(z) + '</div></div>' +
       // Cena se píše jen u toho, co na stole opravdu leží. Péče je
       // doplacená a poptávka ještě není zakázka, tam by číslo lhalo.
       (z.cena && z.faze < 6 ? '<span class="side txt tab">' + cislo(z.cena) + '</span>' : '') +
       mistniNabidka(z) +
       '</div>';
+  }
+
+  /* WORKSPACE: jeden radek nese vlastnika, stav, prioritu, termin,
+     klienta a blokery. Nic se neuklada, vse je odvozene ze stavajicich
+     dat: stav z faze a terminu, priorita z blizkosti terminu, blokery
+     z prosleho terminu a z otevrenych slibu téhož klienta. Zadny time
+     tracking, ten v datech neni a nevymysli se. */
+  function jePoTerminu(z) {
+    return !!(z && z.termin && z.termin < D.den(D.dnes()));
+  }
+  function stavPrace(z) {
+    if (!z) return { klic: 'archiv', label: 'Archived' };
+    if (z.faze === 6 || z.faze === 7) return { klic: 'archiv', label: 'Archived' };
+    if (jePoTerminu(z)) return { klic: 'blokovano', label: 'Blocked' };
+    if (z.faze <= 2) return { klic: 'plan', label: 'Planned' };
+    if (z.faze <= 4) return { klic: 'aktivni', label: 'Active' };
+    return { klic: 'dodano', label: 'Delivered' };
+  }
+  function prioritaPrace(z) {
+    if (!z || !z.termin) return 'Normal';
+    if (jePoTerminu(z)) return 'High';
+    var dnu = Math.round((D.zDne(z.termin) - D.dnes()) / D.DEN);
+    if (dnu <= 7) return 'Soon';
+    return 'Normal';
+  }
+  function otevreneSlibyKlienta(klientId) {
+    if (!klientId) return 0;
+    return D.db.sliby.filter(function (s) {
+      return s && !s.splneno && s.komu === klientId;
+    }).length;
+  }
+  function blokeryPrace(z) {
+    var out = [];
+    if (!z) return out;
+    if (jePoTerminu(z)) out.push('Past deadline');
+    if (!z.termin && z.faze < 5) out.push('No deadline');
+    var n = otevreneSlibyKlienta(z.klient);
+    if (n) out.push(n + (n === 1 ? ' open promise' : ' open promises'));
+    return out;
+  }
+  function lgChip(t) { return '<span class="lg-chip">' + esc(t) + '</span>'; }
+  function lgChipsZakazky(z) {
+    var st = stavPrace(z);
+    var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
+    var klient = D.jmenoKlienta(z.klient) || 'No client';
+    var termin = z.termin ? D.zbyva(z.termin) : 'No deadline';
+    var kod = lgChip(st.label) + lgChip(vlastnik) +
+      lgChip(prioritaPrace(z)) + lgChip(termin) + lgChip(klient);
+    blokeryPrace(z).forEach(function (b) { kod += lgChip(b); });
+    return kod;
+  }
+  function kodWorkStavu() {
+    var pocty = { Planned: 0, Active: 0, Blocked: 0, Delivered: 0, Archived: 0 };
+    D.db.zakazky.forEach(function (z) {
+      var st = stavPrace(z);
+      if (st.label === 'Planned') pocty.Planned++;
+      else if (st.label === 'Active') pocty.Active++;
+      else if (st.label === 'Blocked') pocty.Blocked++;
+      else if (st.label === 'Delivered') pocty.Delivered++;
+      else pocty.Archived++;
+    });
+    return Object.keys(pocty).map(function (k) {
+      return lgChip(k + ' ' + pocty[k]);
+    }).join('');
+  }
+  function kresliWorkStavy(el) {
+    slozeni(p(el, 'workStavy'), kodWorkStavu());
+  }
+  function kodWorkSouhrnu(z) {
+    var st = stavPrace(z);
+    var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
+    var klient = D.jmenoKlienta(z.klient) || 'No client';
+    var termin = z.termin ? (z.termin + ', ' + D.zbyva(z.termin)) : 'No deadline';
+    return lgChip('Owner ' + vlastnik) + lgChip(st.label) +
+      lgChip('Priority ' + prioritaPrace(z)) + lgChip(termin) +
+      lgChip('Client ' + klient);
+  }
+  function kodWorkBlokeru(z) {
+    var b = blokeryPrace(z);
+    if (!b.length) return lgChip('No blockers');
+    return b.map(lgChip).join('');
   }
 
   /* MÍSTNÍ NABÍDKA NA ŘÁDKU ZAKÁZKY (q-kontext, knihovna.css:4038;
@@ -726,6 +808,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a válce odometru se točily i na písmenech.
       pisTise(el, 'soucet', cislo(soucet));
       kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
+      kresliWorkStavy(el);
 
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
@@ -1470,6 +1553,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
       kresliKdo(el, z);
+      slozeni(p(el, 'workSouhrn'), kodWorkSouhrnu(z));
+      slozeni(p(el, 'workBlokery'), kodWorkBlokeru(z));
 
       // Potvrzení smazání se při každém vstupu zavře. Otevřený dialog
       // je rozdělaný úkon, ne stav zakázky.
@@ -1940,8 +2025,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'nzCenik'), bokCeniku());
       slozeni(p(el, 'nzPosledni'), bokPoslednich());
       slozeni(p(el, 'nzPonk'), bokPonku());
+      slozeni(p(el, 'novaWork'), kodNovaWork(el));
     }
   };
+
+  /* Nova zakazka je rezim vytvoreni tehoz workspace: vlastnik z volice,
+     stav vzdy Planned, priorita z prave psaneho terminu. Zadna nova data,
+     jen jina rec o tom, co ve formulari stoji. */
+  function kodNovaWork(el) {
+    var kdo = novaKdo === null ? D.ja() : novaKdo;
+    var vlastnik = D.jmenoCloveka(kdo) || 'Anyone';
+    var pole = el ? el.querySelector('[data-pole="termin"]') : null;
+    var termin = pole ? String(pole.value || '') : '';
+    var priorita = 'Normal';
+    if (termin) {
+      if (termin < D.den(D.dnes())) priorita = 'High';
+      else {
+        var dnu = Math.round((D.zDne(termin) - D.dnes()) / D.DEN);
+        if (dnu <= 7) priorita = 'Soon';
+      }
+    }
+    return lgChip('Owner ' + vlastnik) + lgChip('Planned') +
+      lgChip('Priority ' + priorita);
+  }
 
   // ============================================================
   // OPAKOVÁNÍ Z PALETY POVELŮ

@@ -555,6 +555,12 @@ window.Etalon = window.Etalon || {};
       format: function (x) { return kc(x); },
       popis: 'Twelve months ahead, balance forecast, burn ' + kc(odtok) + ' a month' +
         (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn'),
+      jednotka: 'Kc',
+      obdobi: 'twelve months',
+      tabulka: popisky.map(function (jmeno, i) {
+        return { popis: jmeno, hodnota: kc(jiste[i]) + ' / ' + kc(vazene[i]) };
+      }),
+      nadpisTabulky: 'Balance by month',
       prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
     });
     // Zámek proti deklarativnímu překreslení z K2.navesit: hostitel
@@ -564,29 +570,24 @@ window.Etalon = window.Etalon || {};
     host.setAttribute('data-kresba-hotovo', '1');
   }
 
-  /** Strop stupnice pro řadu, která smí pod nulu. Viz komentář
-      u volání K.cara: bez něj spadne strop na 1 a osa nakreslí sto
-      tisíc dílků. Vrací číslo téhož řádu jako nejhlubší dno. */
+  /** Strop stupnice pro radu, ktera smi pod nulu. Pocita ho sjednocena
+      vrstva 05-graf.js stupnice s volbou bilance, zadny vlastni vypocet.
+      Bez ni spadne strop na 1 a osa nakresli sto tisic dilku. */
   function stropBilance(hodnoty, mez) {
+    var g = window.Etalon.graf;
+    if (g && typeof g.stupnice === 'function') {
+      try {
+        var st = g.stupnice(hodnoty, mez, { bilance: true });
+        if (st && st.strop > 0) return st.strop;
+      } catch (chyba) {}
+    }
     var max = 0, min = 0;
-    hodnoty.forEach(function (x) {
+    (hodnoty || []).forEach(function (x) {
       if (!isFinite(x)) return;
       if (x > max) max = x;
       if (x < min) min = x;
     });
-    var hrubo = Math.max(max, Math.abs(min), mez || 0, 1);
-    // Číslo se zaokrouhlí NA HEZKÝ KROK toutéž funkcí, jakou stupnici
-    // dělá zbytek appky (05-graf.js stupnice), jinak by osa dělila
-    // hrubým číslem: naměřeno na 402 se stropem 271 808 Kč popsala osa
-    // dílky 67 952, 135 904 a 203 856, tedy "68k, 136k, 204k", což jsou
-    // čísla, která na stupnici nikdo nehledá. Po zaokrouhlení na
-    // 300 000 jsou dílky 75k, 150k a 225k.
-    var g = window.Etalon.graf;
-    if (g && typeof g.stupnice === 'function') {
-      var st = g.stupnice([hrubo]);
-      if (st && st.strop > 0) return st.strop;
-    }
-    return hrubo;
+    return Math.max(max, Math.abs(min), mez || 0, 1);
   }
 
   /** Do kterého měsíce předpovědi datum spadne. Vrací index, nebo -1,

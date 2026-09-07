@@ -506,7 +506,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }, {
       sirka: 120, vyska: 96,
       popis: 'Runway after the scenario, ' +
-        (t === null ? 'over a year' : tydnu(t)) + ' out of twelve months'
+        (t === null ? 'over a year' : tydnu(t)) + ' out of twelve months',
+      jednotka: 'weeks',
+      obdobi: 'twelve months',
+      tabulka: [
+        { popis: 'Before', hodnota: v.pred.tydnu === null ? 'over a year' : tydnu(v.pred.tydnu) },
+        { popis: 'After', hodnota: v.po.tydnu === null ? 'over a year' : tydnu(v.po.tydnu) }
+      ],
+      nadpisTabulky: 'Runway before and after'
     });
     // Zámek proti deklarativnímu překreslení z K2.navesit (app.js volá
     // navesit po každém vykreslení a hostitel má data-kresba, ale žádná
