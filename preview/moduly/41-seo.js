@@ -86,8 +86,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   }
 
+  // Prazdno nese .lg-empty pro sklo a .prazdno pro stare selektory.
+  // Oboji, aby brany cteni nasly stav a sklo melo tvar.
   function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+    return '<div class="prazdno lg-empty"><b>' + esc(nadpis) + '</b><span>' + esc(veta) + '</span></div>';
   }
 
   function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
@@ -589,6 +591,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   if (puvodni && puvodni.tik) O['klient-plus'].tik = function (el) { puvodni.tik(el); };
 
   // Pro brány a snímkovače: složení karty bez dotyku obrazovky.
+  // zavaznostEn a driftText slouzi LG workspace v 90-radar.js, aby
+  // anglicke slovo zavaznosti a text zmeny mel jeden zdroj a dva
+  // moduly si neodporovaly. Pridana pole kontrakt nebouraji.
   window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu, prehled: prehled, skupiny: skupiny,
-    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN) };
+    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN),
+    zavaznostEn: ZAVAZNOST_EN, driftText: DRIFT_EN };
 })();

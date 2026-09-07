@@ -80,6 +80,15 @@
   .s-pipeline .crm-obsah { padding: 0 var(--s2) var(--s2); }
   .s-pipeline .crm-zakazka + .crm-zakazka { margin-top: var(--s3); }
   .s-pipeline .crm-pole { display: grid; gap: var(--s1); margin: var(--s2) 0; min-width: 0; }
+  /* LG CRM PROSTOR. Proc: faze patri nad kanban jako jedna rada chipu
+     s pocty a cesty ke klientum a nabidkam vedle nich. Cisla pise
+     O.kanban v moduly/40-obchod.js z crmKanban(), fragment jen jmena
+     fazi. Rada se lame, na 402 nic nepretece, stin berou .lg- tridy
+     samy, tady zadny box-shadow neni. */
+  .s-pipeline .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-pipeline .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-pipeline .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-pipeline .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .s-pipeline .crm-pole input, .s-pipeline .crm-pole select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
   .s-pipeline .crm-obsah p, .s-pipeline .crm-obsah button { overflow-wrap: anywhere; white-space: normal; }
 </style>
@@ -97,8 +106,27 @@
       <p class="muted" data-p="crmStav" role="status">Connect your account in Settings to load and save CRM data.</p>
       <p data-p="crmChyba" role="alert" hidden></p>
       <div class="hstack mt2">
-        <button class="q-btn obrys" type="button" data-crm-open="zakazky">Jobs</button>
-        <button class="q-btn obrys" type="button" data-crm-open="nabidky">Pending proposals</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="zakazky">Jobs</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="nabidky">Pending proposals</button>
+      </div>
+
+      <!-- LG CRM PROSTOR. Faze s pocty a cesty ke klientum a nabidkam.
+           Pocty v chipech pise O.kanban z crmKanban(), tedy z téhož
+           cteni jako kanban pod nimi. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">Sales stages</span>
+        <div class="lg-row" data-p="crmFazeChips" role="status">
+          <span class="lg-chip">Inquiry</span>
+          <span class="lg-chip">Call</span>
+          <span class="lg-chip">Proposal</span>
+          <span class="lg-chip">Deposit</span>
+          <span class="lg-chip">Build</span>
+          <span class="lg-chip">Handover</span>
+        </div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+        </div>
       </div>
       <div class="list tight mt2">
         <div class="row"><span class="k">Unbilled open work</span><span class="v tab" data-p="crmCelkem">0 Kč</span></div>
@@ -114,7 +142,7 @@
            appka. -->
       <p class="pod mt2">Drag a job to a phase, or use Change phase on its card.</p>
       <div class="kanban" data-p="crmKanban">
-        <div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>
+        <div class="prazdno lg-empty"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>
       </div>
 
       <div class="plat">
@@ -131,7 +159,7 @@
                hlavni stav. -->
           <span class="lbl">Next contacts</span>
           <div class="list mt1" data-p="crmKontakty">
-            <div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>
+            <div class="prazdno lg-empty"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>
           </div>
           <span class="lbl mt3">Unanswered proposal age</span>
           <div class="list tight mt1">
@@ -145,7 +173,7 @@
             <label class="crm-pole"><span>Client</span><select class="q-pole-vstup" name="klient" data-p="crmKlienti" required><option value="">Choose a client</option></select></label>
             <label class="crm-pole"><span>Template</span><select class="q-pole-vstup" name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label>
             <label class="crm-pole"><span>Price, Kč</span><input class="q-pole-vstup" name="cena" type="number" min="1" step="1" required></label>
-            <button class="q-btn obrys" type="submit">Create draft</button>
+            <button class="q-btn obrys lg-btn" type="submit">Create draft</button>
           </form>
         </div>
 

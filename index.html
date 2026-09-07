@@ -12716,6 +12716,10 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
     text-transform: uppercase;
     color: var(--ink-3);
   }
+.s-klienti .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klienti .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klienti .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .s-klient [hidden] { display: none !important; }
 .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
 @media (min-width: 900px) {
@@ -12784,6 +12788,12 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
   .crm-email .crm-pole :is(input, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s1); font: inherit; font-size: var(--t5); line-height: 1.45; color: var(--ink); background: var(--plocha-1); }
   .crm-email .crm-pole textarea { resize: vertical; }
   body.plochy .crm-email .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+.s-klient .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klient .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klient .lg-card .list { margin-top: var(--lg-space-sm); }
+  .s-klient .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .s-nabidky .ticho { flex: none; margin-left: auto; min-width: 0; }
 .s-nabidky .q-polozka .jmeno {
     max-width: 100%;
@@ -12819,6 +12829,10 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
   .s-nabidky [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 .s-nabidky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-nabidky .deska-bok.mt3 { margin-top: var(--s4); }
+.s-nabidky .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-nabidky .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-nabidky .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-nabidky .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   @media (min-width: 900px) {
     body.app .view .screen.s-nabidky > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
   }
@@ -13052,12 +13066,130 @@ max-width: var(--mera-text);
     background: var(--plocha-3);
     color: var(--ink);
   }
+.s-terminy .tm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lg-space-sm);
+  }
+  .s-terminy .tm-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--lg-space-lg);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    background: var(--lg-glass-fill);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-full);
+    cursor: pointer;
+  }
+  .s-terminy .tm-chip[aria-pressed="true"] {
+    color: var(--lg-text-primary);
+    background: var(--lg-glass-fill-elevated);
+    border-color: var(--lg-focus);
+  }
+  .s-terminy .tm-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-skupina {
+    margin: var(--lg-space-xl) 0 var(--lg-space-sm);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    font-weight: 600;
+    color: var(--lg-text-secondary);
+  }
+  .s-terminy .tm-skupina:first-child { margin-top: 0; }
+  .s-terminy .tm-radek {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--lg-space-md);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-glass-fill);
+    color: var(--lg-text-primary);
+    font: inherit;
+    font-size: var(--lg-font-size-md);
+    line-height: var(--lg-line-base);
+    text-align: left;
+  }
+  .s-terminy button.tm-radek { cursor: pointer; }
+  .s-terminy .tm-radek + .tm-radek { margin-top: var(--lg-space-sm); }
+  .s-terminy .tm-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-znacka {
+    flex: none;
+    width: 16px;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+.s-terminy .tm-tecka {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    border: 0;
+    flex: none;
+  }
+  .s-terminy .tm-tecka.t-faktura { background: none; border: 1px solid var(--ink-3); }
+  .s-terminy .tm-tecka.t-ukol { border-radius: 1px; height: 2px; }
+  .s-terminy .tm-tecka.t-smlouva { border-radius: 1px; width: 2px; }
+  .s-terminy .tm-tecka.t-moje { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .s-terminy .tm-telo { flex: 1 1 auto; min-width: 0; }
+  .s-terminy .tm-nazev {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--lg-text-primary);
+  }
+  .s-terminy .tm-pod {
+    display: block;
+    min-width: 0;
+    margin-top: 2px;
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .s-terminy .tm-bok {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 40%;
+  }
+  .s-terminy .tm-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-terminy .tm-ukon {
+    flex: none;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 var(--lg-space-md);
+    font: inherit;
+    font-size: var(--lg-font-size-sm);
+    color: var(--lg-text-secondary);
+    background: none;
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    cursor: pointer;
+  }
+  .s-terminy .tm-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-terminy .tm-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-terminy [data-p="dlSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
+  .s-terminy .head-line .lg-btn { flex: none; }
 .s-kalendar .kal-hlava {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
-  }
-.s-kalendar .kal-hlava {
     width: 326px;
     max-width: 100%;
     margin-inline: auto;
@@ -13087,19 +13219,18 @@ max-width: var(--mera-text);
     color: var(--ink-2);
     border-radius: 50%;
     cursor: pointer;
-    transition: background-color var(--t-stav, 0.15s) var(--ease),
-                color var(--t-stav, 0.15s) var(--ease);
   }
 .s-kalendar .kal-sipka svg {
     stroke: currentColor;
     stroke-width: 1.6;
     fill: none;
-    transition: transform var(--t-stav, 0.15s) var(--ease);
   }
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
-.s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
+  .s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
   .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
-  .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
+  .s-kalendar .kal-sipka:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+.s-kalendar .kal-nastroje { width: 100%; }
+  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; min-width: 0; }
 .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
@@ -13109,32 +13240,33 @@ max-width: var(--mera-text);
     max-width: 100%;
     margin-inline: auto;
   }
-.s-kalendar .kal-dny { margin-top: var(--s1); }
-.s-kalendar { --kal-vlevo: 0px; }
+  .s-kalendar .kal-dny { margin-top: var(--s1); }
 .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
+    min-height: 44px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     padding: 0;
-    min-height: 52px;
   }
+  .s-kalendar .kal-dny .q-den.mimo { border: 0; background: none; }
 .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
-.s-kalendar .kal-dny .q-den.dnes .kal-cislo {
+  .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
 .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
   .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
     border-radius: 50%;
+    border: 1px solid transparent;
     background: var(--akcent);
     color: var(--akcent-tuz);
-    box-shadow: none;
   }
+  .s-kalendar .kal-dny .q-den:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 1px; }
 .s-kalendar .kal-hlavicka > span {
     justify-items: center;
     text-align: center;
@@ -13145,13 +13277,13 @@ max-width: var(--mera-text);
     font-variant-numeric: tabular-nums;
     color: inherit;
     display: inline-block;
+    box-sizing: border-box;
     width: 28px;
     height: 28px;
-    line-height: 28px;
+    line-height: 26px;
     text-align: center;
+    border: 1px solid transparent;
   }
-.s-kalendar .kal-nastroje { width: 100%; }
-  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; }
 .s-kalendar .kal-tecky {
     display: inline-flex;
     align-items: center;
@@ -13160,67 +13292,60 @@ max-width: var(--mera-text);
   }
   .s-kalendar .kal-tecka {
     display: inline-block;
+    box-sizing: border-box;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--ink-2);
+    border: 0;
     flex: none;
   }
-  .s-kalendar .kal-tecka.t-faktura {
+.s-kalendar .kal-tecka.t-faktura {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
+.s-kalendar .kal-tecka.t-schuzka {
+    background: none;
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+  }
 .s-kalendar .kal-tecka.t-ukol { border-radius: 1px; height: 2px; }
   .s-kalendar .kal-tecka.t-smlouva { border-radius: 1px; width: 2px; }
 .s-kalendar .kal-tecka.t-moje {
     border-radius: 0;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
-.s-kalendar .graf-legenda .vzorek {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--ink-2);
-  }
-  .s-kalendar .graf-legenda .vzorek.kal-faktura {
+.s-kalendar .kal-tecka.t-povinnost {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+    transform: rotate(45deg);
   }
-  .s-kalendar .graf-legenda .vzorek.kal-slib { border-radius: 1px; }
-  .s-kalendar .graf-legenda .vzorek.kal-nalez { border-radius: 1px; transform: rotate(45deg); }
-  .s-kalendar .graf-legenda .vzorek.kal-hustota {
-    width: 11px;
-    height: 11px;
-    border-radius: 2px;
-    background: var(--graf-stupen-3, var(--ink-2));
+.s-kalendar .kal-tecka.t-followup {
+    background: none;
+    border: 1px solid var(--ink-2);
   }
-.s-kalendar [data-p="kalLegenda"] .graf-legenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda .kus {
-    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.4fr);
-    min-width: 0;
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda :is(.jmeno, .hodnota) {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-.s-kalendar .kal-kolik {
-font-size: 11px;
+  .s-kalendar .kal-kolik {
+    font-size: 11px;
     line-height: 1;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     color: var(--ink-3);
     margin-left: 1px;
   }
-.s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
-  .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
+.s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
   .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+.s-kalendar .kal-tecka.t-hustota {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--graf-stupen-3, var(--ink-2));
+  }
 .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
-.s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
+  .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }
   .s-kalendar .kal-veta {
     margin-top: var(--u);
@@ -13228,6 +13353,121 @@ font-size: 11px;
     line-height: 1.45;
     color: var(--ink-3);
   }
+.s-kalendar .plan-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lg-space-sm);
+  }
+  .s-kalendar .plan-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--lg-space-lg);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    background: var(--lg-glass-fill);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-full);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-chip[aria-pressed="true"] {
+    color: var(--lg-text-primary);
+    background: var(--lg-glass-fill-elevated);
+    border-color: var(--lg-focus);
+  }
+  .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-filtry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lg-space-sm);
+    min-width: 0;
+  }
+  .s-kalendar .plan-pole { display: block; min-width: 0; }
+  .s-kalendar .plan-pole .lbl { display: block; margin-bottom: 4px; }
+  .s-kalendar .plan-pole .lg-input { max-width: 100%; }
+  .s-kalendar .plan-radek {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--lg-space-md);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-glass-fill);
+    color: var(--lg-text-primary);
+    font: inherit;
+    font-size: var(--lg-font-size-md);
+    line-height: var(--lg-line-base);
+    text-align: left;
+  }
+  button.s-kalendar.plan-radek,
+  .s-kalendar button.plan-radek { cursor: pointer; }
+  .s-kalendar .plan-radek + .plan-radek { margin-top: var(--lg-space-sm); }
+  .s-kalendar .plan-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-znacka {
+    flex: none;
+    width: 16px;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s-kalendar .plan-telo { flex: 1 1 auto; min-width: 0; }
+  .s-kalendar .plan-nazev {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--lg-text-primary);
+  }
+  .s-kalendar .plan-pod {
+    display: block;
+    min-width: 0;
+    margin-top: 2px;
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .s-kalendar .plan-bok {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 40%;
+  }
+  .s-kalendar .plan-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-kalendar .plan-ukon {
+    flex: none;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 var(--lg-space-md);
+    font: inherit;
+    font-size: var(--lg-font-size-sm);
+    color: var(--lg-text-secondary);
+    background: none;
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-kalendar .plan-skupina {
+    margin: var(--lg-space-xl) 0 var(--lg-space-sm);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    font-weight: 600;
+    color: var(--lg-text-secondary);
+  }
+  .s-kalendar .plan-skupina:first-child { margin-top: 0; }
+  .s-kalendar [data-p="agendaSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
 .s-radar [hidden] { display: none !important; }
 .s-radar .rada-top { display: flex; align-items: center; gap: var(--s3); }
   .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
@@ -13515,6 +13755,33 @@ font-size: 11px;
     body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
     .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+.s-radar .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-radar .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-radar .lg-blok [data-p] > .lg-empty:first-child { margin-top: 0; }
+  .s-radar .lg-radek { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-radar .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-radar .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-radek .lg-vedle { flex: none; max-width: 45%; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); text-align: right; overflow-wrap: anywhere; }
+  .s-radar .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-popis { display: block; margin: 0 0 var(--lg-space-sm); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-radar .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-radar .lg-akce .lg-btn { min-height: 44px; }
+  .s-radar .lg-radek .lg-vedle .lg-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-input { min-height: 44px; box-sizing: border-box; max-width: 100%; }
+  .s-radar [data-panel="web"] .seo-sekce .q-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-card { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="web"] .lg-blok .lg-empty { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="osloveni"] .prep span,
+  .s-radar [data-panel="osloveni"] .cil .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-blok { grid-column: auto; }
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-siroka { grid-column: span 2; }
+  }
 .s-outreach [hidden] { display: none !important; }
 .s-outreach .cil {
     display: flex;
@@ -13624,6 +13891,15 @@ body.app .view .screen.s-outreach > .stage > .cil,
       grid-row: span 3;
     }
   }
+.s-outreach .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  .s-outreach .q-btn { min-height: 44px; }
+  .s-outreach .q-psaci-pole-odeslat { min-height: 44px; }
+  .s-outreach .cil,
+  .s-outreach .deska-bok,
+  .s-outreach .q-polozka { box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-outreach .kdo,
+  .s-outreach .q-polozka .jmeno,
+  .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 .s-leads [hidden] { display: none !important; }
 .s-leads .q-kostra.radek { height: 44px; margin-bottom: 4px; }
 .s-leads .prep { display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -14359,6 +14635,10 @@ body.app .view .screen.s-pipeline > .stage > .plat { --sirka-bloku: none; grid-t
   .s-pipeline .crm-obsah { padding: 0 var(--s2) var(--s2); }
   .s-pipeline .crm-zakazka + .crm-zakazka { margin-top: var(--s3); }
   .s-pipeline .crm-pole { display: grid; gap: var(--s1); margin: var(--s2) 0; min-width: 0; }
+.s-pipeline .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-pipeline .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-pipeline .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-pipeline .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .s-pipeline .crm-pole input, .s-pipeline .crm-pole select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
   .s-pipeline .crm-obsah p, .s-pipeline .crm-obsah button { overflow-wrap: anywhere; white-space: normal; }
 .s-klientplus .osoba .role { display: block; }
@@ -14368,6 +14648,15 @@ body.app .view .screen.s-pipeline > .stage > .plat { --sirka-bloku: none; grid-t
 body.app .view .screen.s-klientplus > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
   }
 .s-klientplus .hvezdy { letter-spacing: 2px; }
+.s-klientplus .lg-row { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-klientplus .lg-card { margin-top: var(--lg-space-xl); min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card .lg-row { margin-top: var(--lg-space-sm); }
+  .s-klientplus .lg-card .list { margin-top: var(--lg-space-sm); }
+  .s-klientplus .lg-card .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card .list .v { min-width: 0; overflow-wrap: anywhere; }
+  .s-klientplus .lg-card a { overflow-wrap: anywhere; }
+  .s-klientplus .lg-chip { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.s-klientplus [hidden] { display: none !important; }
 .s-provoz .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
   .s-provoz .celo { min-width: 0; }
   @media (min-width: 900px) {
@@ -18294,11 +18583,25 @@ font-size: 8pt;
         </div>
       </div>
 
+      <!-- LG CRM PROSTOR. Jedna karta pro cely obchod: fronta follow-upu
+           a cesty do pipeline, nabidek a slibu. Cisla v chipech pise
+           O.klienti v moduly/40-obchod.js z D.followup() a D.dnesObvolat(),
+           takze se s pipeline nerozejdou; trasy zustavaji jmenem. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">CRM space</span>
+        <div class="lg-row" data-p="crmFronta" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+          <button class="lg-btn" type="button" data-go="sliby">Promises</button>
+        </div>
+      </div>
+
       <div class="mt1 roste2" data-p="seznam"></div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="novy">New client</button>
-        <button class="q-btn obrys" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="novy">New client</button>
+        <button class="q-btn obrys lg-btn" type="button" data-akce="crmPipeline">Pipeline</button>
       </div>
 
       <!-- BOK 1: komu volat kvůli penězům. Faktura vystavená, nezaplacená
@@ -18459,7 +18762,7 @@ font-size: 8pt;
       </button>
 
       <div data-p="chybi" hidden>
-        <div class="prazdno">
+        <div class="prazdno lg-empty">
           <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           <b>No such card</b>
@@ -18548,6 +18851,23 @@ font-size: 8pt;
         <span class="lbl mt3">Jobs</span>
         <div class="list" data-p="zakazky"></div>
 
+        <!-- LG PROFIL. Sjednoceni se 46-klient: stav, zdroj a provenance,
+             stitky, teplota, dalsi krok a follow-up. Obsah pise O.klient
+             v moduly/40-obchod.js (profilCrmKod); prevodovy box je videt
+             jen u leadu a pta se na duvod, nic se neprevadi potichu. -->
+        <div class="lg-card" data-p="crmProfilKarta">
+          <span class="lbl">Profile</span>
+          <div class="list tight" data-p="crmProfil"></div>
+          <div class="lg-row">
+            <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+          </div>
+          <div class="lg-row" data-p="crmPrevod" hidden>
+            <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+            <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+          </div>
+          <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
+        </div>
+
         <!-- Deník patří do toku hlavního čtení. V boku Contact zvedal
              řadu mřížky a na 1920 nechal před Profile díru 532,1 bodu.
              Stejná funkce z mezery.js po přesunu naměřila 24 bodů. -->
@@ -18588,13 +18908,13 @@ font-size: 8pt;
             <span class="lbl">Write</span>
             <span class="adresa" data-p="adresa"></span>
           </a>
-          <button class="q-btn plny akcent" data-akce="slib">Promise</button>
+          <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="slib">Promise</button>
         </div>
         <div class="crm-kontakt-akce mt2">
-          <button class="q-btn obrys" type="button" data-akce="crmAktivita">Log activity</button>
-          <button class="q-btn obrys" type="button" data-akce="crmEmail">E-mail template</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="crmAktivita">Log activity</button>
+          <button class="q-btn obrys lg-btn" type="button" data-akce="crmEmail">E-mail template</button>
         </div>
-        <button class="q-btn obrys mt2" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn obrys lg-btn mt2" type="button" data-akce="crmPipeline">Pipeline</button>
         <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
              modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
              Smazání karty je nevratné a ptalo se na to výběrem, tedy
@@ -18679,6 +18999,18 @@ font-size: 8pt;
 
       <div class="rule bleed mt3"></div>
 
+      <!-- LG CRM PROSTOR. Fronta follow-upu a cesty do pipeline a ke
+           klientum. Cisla v chipech pise O.nabidky v moduly/40-obchod.js
+           z D.followup() a D.dnesObvolat(), trasy zustavaji jmenem. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">CRM space</span>
+        <div class="lg-row" data-p="crmFronta" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+        </div>
+      </div>
+
       <!-- STOH POSLEDNÍCH ČTYŘ NABÍDEK (Kokonut UI card-stack.tsx
            1.1.0, rodina q-stoh v preview/kokonut.css).
 
@@ -18716,7 +19048,7 @@ font-size: 8pt;
       <div class="q-seznam roste2" data-p="seznam"></div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="nova">Log a proposal</button>
+        <button class="q-btn plny akcent lg-btn lg-btn-primary" data-akce="nova">Log a proposal</button>
       </div>
 
       <!-- BOK 1: jak to dopadá. Úspěšnost se počítá jen z nabídek, které
@@ -18948,6 +19280,7 @@ font-size: 8pt;
 
       <div class="head-line mt3">
         <span class="lbl">Deadlines</span>
+        <button class="lg-btn" type="button" data-go="kalendar">Calendar</button>
       </div>
 
       <div class="hstack mt3 deska-hlava">
@@ -19015,6 +19348,26 @@ font-size: 8pt;
         <div class="list tight mt2" data-p="dlDozor"></div>
       </div>
 
+      <!-- DATED DEADLINES. Every dated deadline in one list: invoices,
+           tasks, contracts ending and my own tax dates. Same sources
+           as the calendar agenda, drawn by O.terminy in
+           moduly/70-terminy.js. The obligations table above stays the
+           hero: duties come first, dates second. -->
+      <div class="deska-bok mt3" data-p="dlDatedBlok">
+        <span class="lbl">Dated · Deadlines with a day</span>
+        <div class="tm-chips mt2" data-p="dlRozsah" role="group" aria-label="Range">
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
+          <button class="tm-chip" type="button" data-akce="dlRozsah" data-rozsah="vse" aria-pressed="true">All</button>
+        </div>
+        <div class="mt2" data-p="dlSeznam"></div>
+        <div class="tm-tvorba mt2">
+          <button class="lg-btn" type="button" data-akce="novyUkol">Add a task</button>
+          <button class="lg-btn" type="button" data-go="kalendar">Open calendar</button>
+        </div>
+      </div>
+
       <div data-p="seznam" class="q-seznam"></div>
 
     </div>
@@ -19041,23 +19394,11 @@ font-size: 8pt;
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
     <div class="stage">
 
-      <!-- ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13. Hlavička, měsíční mřížka,
-           den pod ní a export jsou jedno čtení a na desce se tak
-           i chovají; rozpětí řad drží pravidlo .celo-tok ve stylu výš. -->
       <div class="celo-tok">
-        <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
-             středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
-             tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
-             u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
-             obrátila podle zadání: název doprostřed, ovládání po stranách,
-             Today dolů k .ics, kam patří, protože obojí je úkon nad
-             zobrazeným měsícem, ne jeho jméno.
-
-             ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
-             v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
-             jako menší a větší, ne jako předchozí a další. Zbytek appky
-             kreslí šipky cestou path v svg (.back v etalon.css), takže
-             i tady, a jsou pak stejně silné jako všechny ostatní. -->
+        <!-- Header is a 44 / 1fr / 44 grid: stepper, centered month
+             with year, stepper. Stepper icons are svg paths, never
+             typed brackets: the typeface would draw them as less and
+             greater signs, not as previous and next. -->
         <div class="kal-hlava">
           <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -19068,29 +19409,21 @@ font-size: 8pt;
           </button>
         </div>
 
-        <!-- LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina
-             q-nastroje v preview/kokonut.css).
-
-             Tři pohledy na tentýž měsíc, ne tři obrazovky: Month je
-             mřížka šesti týdnů, Week jen ten týden, ve kterém stojí
-             vybraný den (nebo dnešek), List je celý měsíc po řádcích
-             bez mřížky. Kalendář na telefonu 402 měl do 2. září mřížku
-             vysokou 264 bodů a pod ní seznam dne; kdo hledal jeden
-             konkrétní termín, rolovat musel tak jako tak, protože
-             mřížka sama termíny nejmenuje. List je odpověď na tuhle
-             otázku a Week na tu druhou, tedy "co mě čeká teď".
-
-             POPISEK VYBRANÉHO KUSU STOJÍ VŽDYCKY V DOM (rodina ho drží
-             ve slotu pevné šířky), takže se sousedé při přepnutí
-             neposunou o bod (vkus H3); FLIP jezdce obsluhuje kokonut.js
-             přes P.presun za stráží.
-
-             Přepínač zámku se sem nedává: kalendář nic nezamyká
-             a vypínač bez následku je ozdoba (vkus P1). -->
+        <!-- View toolbar (Kokonut UI toolbar family, q-nastroje). Four
+             views of the same days, not four screens: Agenda is the
+             chronological list and the default on mobile, Month is the
+             six week grid, Week is the week of the picked day, List is
+             the month row by row. The module only listens for q-nastroj;
+             switching segments, aria-pressed and the slider belong to
+             the family. -->
         <div class="q-nastroje kal-nastroje mt2" role="toolbar"
              aria-label="Calendar view" data-p="kalPohledy"
              data-nastroje data-putovni="vodorovne">
-          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="mesic">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="agenda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+            <span class="q-nastroje-popisek">Agenda</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="mesic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg>
             <span class="q-nastroje-popisek">Month</span>
           </button>
@@ -19104,63 +19437,90 @@ font-size: 8pt;
           </button>
         </div>
 
-        <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
-             níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
-             července v první řadě; appka ji přepíše z dat. -->
-        <div class="mt3" data-p="mrizka"></div>
+        <!-- AGENDA. The planning surface itself: range without opening
+             the grid (overdue, today, upcoming), type filter with its
+             own visual word per kind, relation filters for client,
+             project and person, and creation next to the list. The
+             module fills the list and the selects; static content below
+             is only the gallery shape. -->
+        <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
+          <span class="lbl">Agenda</span>
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
+          </div>
+          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+          </div>
+          <div class="plan-filtry mt1">
+            <label class="plan-pole"><span class="lbl">Client</span><select class="lg-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+            <label class="plan-pole"><span class="lbl">Project</span><select class="lg-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+            <label class="plan-pole"><span class="lbl">Person</span><select class="lg-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+          </div>
+          <div class="plan-tvorba mt2">
+            <button class="lg-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
+            <button class="lg-btn" type="button" data-akce="pridejUkol">Add a task</button>
+            <button class="lg-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </div>
+          <div class="mt2" data-p="agendaSeznam"></div>
+        </section>
 
-        <!-- SEZNAM CELÉHO MĚSÍCE, tedy pohled List. Stojí ve značkách
-             pod mřížkou a je zakrytý, dokud lišta nepřepne: je to táž
-             data jako v mřížce, jen po řádcích. Kreslí O.kalendar
-             v moduly/65-kalendar.js. -->
+        <!-- Month and week grid: weekday header and day cells are drawn
+             by the module. The sample below is August 2026, starting on
+             a Saturday, so five July days open the first row; the app
+             overwrites it from live data. -->
+        <div class="mt3" data-p="mrizka" hidden></div>
+
+        <!-- Whole month row by row, the List view. Same events as the
+             grid, drawn by O.kalendar in moduly/65-kalendar.js. -->
         <div class="mt3" data-p="kalSeznamBlok" hidden>
           <span class="lbl">Month · Events</span>
           <div class="q-seznam mt1" data-p="kalSeznam"></div>
         </div>
 
-        <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:
-             den je část stránky. Položky vedou tam, kde daná věc bydlí
-             (Job detail, Invoice draft, Promises, Radar), stejným
-             mechanikem data-go jako rozcestník. -->
+        <!-- Day under the grid. Opens by tapping a cell, no dialog: the
+             day is part of the page. Rows lead where each thing lives
+             (job detail, invoice draft, promises, radar) through the
+             same data-go mechanic as the crossroads. -->
         <div class="mt4">
           <span class="lbl">Day · Events</span>
           <div class="pod mt1 muted" data-p="denPod"></div>
           <div class="q-seznam mt1" data-p="denSeznam"></div>
         </div>
 
-        <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
-             celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
+        <!-- Export to the phone calendar. The whole visible month as
+             all-day VEVENTs, UID built from the kind and the source row
+             id, so re-exporting never duplicates a phone entry. -->
         <div class="center mt3">
-          <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-          <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
+          <button class="lg-btn" type="button" data-akce="dnes">Today</button>
+          <button class="lg-btn" type="button" data-akce="ics">Download .ics</button>
         </div>
       </div>
 
-      <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
-           vlastní dráha, na telefonu sekce pod exportem. -->
+      <!-- Rail 1: nearest five events across all months. Own lane on
+           the desk, a section under the export on the phone. -->
       <div class="deska-bok mt4" data-p="bokPripravy">
         <span class="lbl">Upcoming · Next five</span>
         <div class="list tight mt2" data-p="kalPripravy"></div>
       </div>
 
-      <!-- BOK 2: běžný týden podle druhů. -->
+      <!-- Rail 2: current week by kind. -->
       <div class="deska-bok mt3">
         <span class="lbl">This week · Counts</span>
         <div class="list tight mt2" data-p="kalTyden"></div>
       </div>
 
-      <!-- BOK 3: legenda teček. Čte tuž mapu jako mřížka. -->
+      <!-- Rail 3: mark legend. Reads the same map as the grid. -->
       <div class="deska-bok mt3">
         <span class="lbl">Legend · Marks</span>
-        <div class="list tight mt2" data-p="kalLegenda">
-          <div class="row"><span class="k"><i class="kal-tecka t-zakazka"></i>Job phase</span><span class="v muted">deadline of a job</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-faktura"></i>Invoice due</span><span class="v muted">payment due on an invoice</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-slib"></i>Promise</span><span class="v muted">day a promise is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-nalez"></i>Radar finding</span><span class="v muted">closes of a Radar finding</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-ukol"></i>Task deadline</span><span class="v muted">day a task is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-smlouva"></i>Contract ends</span><span class="v muted">day a contract runs out</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-moje"></i>My own deadline</span><span class="v muted">my own tax or insurance date</span></div>
-        </div>
+        <div class="list tight mt2" data-p="kalLegenda"></div>
       </div>
 
     </div>
@@ -19723,13 +20083,18 @@ __|</pre>
 
       </div>
 
-      <!-- PANEL WEB. Ctvrta poloha volice, SEO tracker (vlna 16,
-           docs/39-vlna16.md, zdroj chovani open-seo). Pet bloku: rank
-           tracker se jiskrou historie, audit checklist se zdravim 0 az
-           100, denik zpetnych odkazu, AI viditelnost a GSC import
-           z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
-           Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
-           Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
+      <!-- PANEL WEB. Ctvrta poloha volice, SEO workspace. Stare oddily
+           zustavaji se svymi sloty: rank tracker s rucnimi merenimi
+           a zamerem, checklist rucni evidence bez skore webu, denik
+           zpetnych odkazu, AI viditelnost a GSC import z CSV, ktery
+           radky pripojuje. Pod nimi stoji LG pracovni prostor: vyber
+           webu, mereny audit vybraneho webu s historii, inventar
+           stranek, on page checklist a stav pripojeni s kvotami.
+           Merena, importovana, spocitana data a doporuceni se michaji
+           nikde do jednoho cisla. Zadny scraping, zadny klic, zadny
+           dotaz ven: rucni evidence a import souboru. Kolekce seoData
+           je jeden objekt, kresli ho 90-radar.js. Navrhova pravda je
+           zacatek: zadne slovo, zadny odkaz, zadny web. -->
       <div data-panel="web" class="seo-dashboard" hidden>
         <section class="q-karta seo-prehled" aria-label="Search performance overview">
           <div class="q-karta-telo">
@@ -19761,18 +20126,18 @@ __|</pre>
 
         <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Rank tracker</h2>
-          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="pod mt1">Manual rank entries with intent. Lower is better. The dotted line marks your goal, when set.</div>
           <div class="mt2" data-p="webSlova"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
         </section>
 
         <section class="seo-sekce" data-p="webAuditBlok">
-          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site audit</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site checklist</h2>
           <div class="seo-audit-hlava mt2">
             <div class="merak-host" data-p="webZdraviMerak"></div>
-            <div><strong class="title tab" data-p="webZdravi"></strong><span class="pod">of 100</span></div>
+            <div><strong class="title tab" data-p="webZdravi"></strong><span class="pod">manual, computed</span></div>
           </div>
-          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="pod mt1">Your manual checklist, not an automated scan and not a site score.</div>
           <div class="seo-audit mt2" data-p="webAudit"></div>
         </section>
 
@@ -19780,7 +20145,7 @@ __|</pre>
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Top queries</h2>
           <div class="mt2" data-p="webGsc"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
-          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+          <div class="pod mt1">Import Dates and Queries exports separately. Each import adds rows, it never replaces the other table. Totals are computed from the import.</div>
         </section>
 
         <section class="seo-sekce" aria-label="Web inventory">
@@ -19799,6 +20164,42 @@ __|</pre>
           <div class="list tight mt2" data-p="webAi"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
         </section>
+
+        <!-- LG PRACOVNI PROSTOR. Vyber webu, mereny audit s historii,
+             inventar stranek, on page checklist a stav pripojeni.
+             Obsah pisi sloty zive z ulozeneho behu a z rucni evidence.
+             Merena, importovana, spocitana data a doporuceni stoji
+             oddelene. Zadny dotaz ven, zadny klic. -->
+        <div class="lg-blok lg-siroka">
+          <h2>Site</h2>
+          <p class="lg-pod">Measured audit reads the saved run for the selected site. Manual lists stay shared.</p>
+          <div data-p="lgProjekt"></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Technical audit</h2>
+          <p class="lg-pod">Measured checks with severity and fix, plus history on matching paths. No score for a missed read.</p>
+          <div data-p="lgAudit"></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>Page inventory</h2>
+          <p class="lg-pod">Manual list of watched pages. Not a crawl.</p>
+          <div data-p="lgStranky"></div>
+          <div class="lg-akce"><button class="lg-btn" type="button" data-akce="seoStranka">Log a page</button></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>On page checklist</h2>
+          <p class="lg-pod">Manual verification per page pattern. Computed progress, not a scan.</p>
+          <div data-p="lgOnpage"></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Connections and quotas</h2>
+          <p class="lg-pod">Provider state with errors and quotas. Rank providers need a server adapter.</p>
+          <div data-p="lgPoskytovatele"></div>
+        </div>
       </div>
 
     </div>
@@ -24953,8 +25354,20 @@ __|</pre>
       <p class="muted" data-p="crmStav" role="status"></p>
       <p data-p="crmChyba" role="alert" hidden></p>
       <div class="hstack mt2">
-        <button class="q-btn obrys" type="button" data-crm-open="zakazky">Jobs</button>
-        <button class="q-btn obrys" type="button" data-crm-open="nabidky">Pending proposals</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="zakazky">Jobs</button>
+        <button class="q-btn obrys lg-btn" type="button" data-crm-open="nabidky">Pending proposals</button>
+      </div>
+
+      <!-- LG CRM PROSTOR. Faze s pocty a cesty ke klientum a nabidkam.
+           Pocty v chipech pise O.kanban z crmKanban(), tedy z téhož
+           cteni jako kanban pod nimi. -->
+      <div class="lg-card" data-p="crmProstor">
+        <span class="lbl">Sales stages</span>
+        <div class="lg-row" data-p="crmFazeChips" role="status"></div>
+        <div class="lg-row">
+          <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+          <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+        </div>
       </div>
       <div class="list tight mt2">
         <div class="row"><span class="k">Unbilled open work</span><span class="v tab" data-p="crmCelkem"></span></div>
@@ -24997,7 +25410,7 @@ __|</pre>
             <label class="crm-pole"><span>Client</span><select class="q-pole-vstup" name="klient" data-p="crmKlienti" required></select></label>
             <label class="crm-pole"><span>Template</span><select class="q-pole-vstup" name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label>
             <label class="crm-pole"><span>Price, Kč</span><input class="q-pole-vstup" name="cena" type="number" min="1" step="1" required></label>
-            <button class="q-btn obrys" type="submit">Create draft</button>
+            <button class="q-btn obrys lg-btn" type="submit">Create draft</button>
           </form>
         </div>
 
@@ -25057,16 +25470,70 @@ __|</pre>
 
       <span class="lbl mt3">Client</span>
       <div class="q-osoba mt2">
-        <span class="q-avatar">N</span>
-        <span class="telo"><span class="jmeno">Name</span>
-        <span class="popis">Unknown source</span></span>
+        <span class="q-avatar" data-p="kpZnak"></span>
+        <span class="telo"><span class="jmeno" data-p="kpJmeno"></span>
+        <span class="popis" data-p="kpOdkud"></span></span>
       </div>
 
       <div class="plat">
         <div class="celo">
+          <!-- LG PROFIL. Stav, zdroj a provenance, stitky, teplota, dalsi
+               krok a follow-up na jednom miste. Obsah pise O.kontakty
+               v moduly/40-obchod.js (profilCrmKod); prevodovy box je
+               videt jen u leadu a pta se na duvod, nic se neprevadi
+               potichu. -->
+          <div class="lg-card" data-p="kpProfilKarta">
+            <span class="lbl">Profile</span>
+            <div class="list tight" data-p="kpProfil"></div>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-akce="crmStitky">Edit tags</button>
+            </div>
+            <div class="lg-row" data-p="kpPrevod" hidden>
+              <button class="lg-btn lg-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
+              <button class="lg-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+            </div>
+            <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
+          </div>
+
           <!-- IDEALNI STAV. Kontaktni osoby s roli a kontaktem. -->
-          <span class="lbl">Contact persons</span>
+          <span class="lbl mt3">Contact persons</span>
           <div class="list tight mt1" data-p="kpOsoby"></div>
+
+          <!-- VAZANE ZAKAZKY. Cte je O.kontakty z techze dat jako stary
+               detail; prazdno je hlavni stav prvniho dne. -->
+          <div class="lg-card" data-p="kpZakazkyKarta">
+            <span class="lbl">Jobs</span>
+            <div data-p="kpZakazky"></div>
+          </div>
+
+          <!-- DENIK. Poznamky, hovory, schuzky a maily pise denik
+               (42-denik.js); bez nej zustane prazdno, ne chyba. -->
+          <span class="lbl mt3">Diary</span>
+          <div class="mt1" data-p="kpDenik"></div>
+
+          <!-- FRONTA. Co u klienta hori: sliby, nabidky bez odpovedi
+               a dalsi kroky z D.dnesObvolat(). -->
+          <div class="lg-card" data-p="kpFrontaKarta">
+            <span class="lbl">Follow-ups</span>
+            <div data-p="kpFronta"></div>
+          </div>
+
+          <!-- AUDIT. Prevod leadu je explicitni akt s duvodem, kazdy
+               radek je jeden zapis z D.prevedLeada(). -->
+          <div class="lg-card" data-p="kpAuditKarta">
+            <span class="lbl">Audit trail</span>
+            <div data-p="kpAudit"></div>
+          </div>
+
+          <!-- CRM PROSTOR. Cesty zpet do kartoteky, pipeline a nabidek. -->
+          <div class="lg-card" data-p="kpProstor">
+            <span class="lbl">CRM space</span>
+            <div class="lg-row">
+              <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+              <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
+              <button class="lg-btn" type="button" data-go="nabidky">Proposals</button>
+            </div>
+          </div>
 
           <!-- PREPLNENI. Historie vseho, od nejnovejsiho, nad dvacet
                radku se zbytek neda do archivu, ne na kartu. -->
@@ -25080,7 +25547,7 @@ __|</pre>
                preview/_desky.js na Client plus: 1,000 přes hranu
                a 14 934 bodů čtverečních textu přímo na zemi, tedy
                největší jednotlivý kus holého obsahu obrazovky. -->
-          <div class="list"><div class="prazdno"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
+          <div class="list"><div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone on the client side.</div></div>
         </div>
 
         <!-- PRVNI BOK. SLA, hodnoceni a GDPR. -->
@@ -25093,7 +25560,7 @@ __|</pre>
           </div>
           <!-- ROZDELAVANY STAV. Hodnoceni zapsane, ale nepotvrzene. -->
           <div class="hstack mt2">
-            <button class="q-btn obrys" type="button" data-akce="kpGdpr">Toggle consent</button>
+            <button class="q-btn obrys lg-btn" type="button" data-akce="kpGdpr">Toggle consent</button>
           </div>
           <!-- SEO KLIENTA (vlna 18, C6 a S8). Jen slot: obsah kreslí
                modul 41-seo.js dráhy D6b z /seo.json podle klient.web.
@@ -25117,6 +25584,10 @@ __|</pre>
             <div class="row"><span class="k">Spent</span><span class="v tab" data-p="kpUtratil"></span></div>
             <div class="row"><span class="k">Jobs</span><span class="v tab" data-p="kpZakazek"></span></div>
             <div class="row"><span class="k">Persons</span><span class="v tab" data-p="kpOsob"></span></div>
+          </div>
+          <div class="lg-row">
+            <button class="lg-btn" type="button" data-go="klienti">Clients</button>
+            <button class="lg-btn" type="button" data-go="pipeline">Pipeline</button>
           </div>
         </div>
       </div>
@@ -50195,6 +50666,7 @@ seznam(p(el, 'seznam'), vybrane.map(function (x) {
 slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
+      slozeni(p(el, 'crmFronta'), frontaChipsKod());
       kolotocPece(el);
       rozptylSouctu(el, karty);
       kresliSegmentDonut(el, karty);
@@ -50430,6 +50902,21 @@ O.klient = {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         if (b.dataset.akce === 'crmPipeline') { A().jdi('pipeline'); return; }
+        if (b.dataset.akce === 'crmPreved') {
+          var kp = klientVDetailu();
+          if (kp) prevedLeadUi(kp.id, 'klient');
+          return;
+        }
+        if (b.dataset.akce === 'crmZtratit') {
+          var kz = klientVDetailu();
+          if (kz) prevedLeadUi(kz.id, 'ztraceny');
+          return;
+        }
+        if (b.dataset.akce === 'crmStitky') {
+          var ks = klientVDetailu();
+          if (ks) upravStitky(ks.id);
+          return;
+        }
         if (b.dataset.akce === 'crmAktivita' || b.dataset.akce === 'crmEmail') {
           var klient = klientVDetailu();
           if (klient) {
@@ -50501,6 +50988,8 @@ pis(el, 'krok', dalsiKrok(k));
         prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', ASCII_SCHODY));
 slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
+      slozeni(p(el, 'crmProfil'), profilCrmKod(k));
+      kresliPrevod(el, 'crmPrevod', k);
       pavucinaProfilu(el, k);
       slozeni(p(el, 'clNote'), profilKlienta(k));
       kresliKontakt(el, k);
@@ -50842,6 +51331,7 @@ pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'none');
       kresliVzorek(el);
       kresliStavy(el, poradi);
       kresliBilanci(el);
+      slozeni(p(el, 'crmFronta'), frontaChipsKod());
 priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
@@ -51564,12 +52054,12 @@ function crmRadekKontaktu(r) {
       '</span></summary><div class="crm-obsah"><form data-crm-form="followup" data-id="' + esc(n.id) + '">' +
       crmPole('datum', 'Next contact date', '<input class="q-pole-vstup" type="date" value="' + esc(n.followup || '') + '">') +
       '<p class="muted">Clear the date to use the reminder seven days after sending.</p>' +
-      '<button class="q-btn obrys" type="submit">Plan follow up</button></form>' +
+      '<button class="q-btn obrys lg-btn" type="submit">Plan follow up</button></form>' +
       '<form class="mt2" data-crm-form="outcome" data-id="' + esc(n.id) + '">' +
       crmPole('vysledek', 'Reply', '<select class="q-pole-vstup"><option value="won">Accepted</option><option value="lost">Rejected</option></select>') +
       crmPole('duvod', 'Reason (required for rejection)', '<input class="q-pole-vstup" maxlength="200">') +
-      '<button class="q-btn obrys" type="submit">Record reply</button></form>' +
-      '<button class="q-btn obrys mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
+      '<button class="q-btn obrys lg-btn" type="submit">Record reply</button></form>' +
+      '<button class="q-btn obrys lg-btn mt2" type="button" data-crm-open="klient" data-id="' + esc(n.klient || '') + '">Client diary</button>' +
       '</div></details>';
   }
 function sloupecFaze(s) {
@@ -51590,7 +52080,7 @@ function sloupecFaze(s) {
         crmPole('faze', 'Change phase', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
           D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') + '</article>';
     }).join('');
-    if (!s.radky.length) radky = '<div class="pod crm-prazdno">No jobs in this phase</div>';
+    if (!s.radky.length) radky = '<div class="pod crm-prazdno lg-empty">No jobs in this phase</div>';
     return '<section class="sloupec" data-crm-faze="' + s.faze + '" aria-label="' + esc(s.jmeno) + '">' +
       '<div class="crm-hlava"><span class="lbl">' + esc(s.jmeno) + '</span>' +
       '<span class="q-chip mala">' + s.radky.length + '</span></div>' +
@@ -51615,7 +52105,7 @@ function crmKresliPrilezitosti(el, sloupce) {
     var kanban = p(el, 'crmKanban');
     var aktivniPole = document.activeElement;
     var fazeFocus = kanban && kanban.contains(aktivniPole) && aktivniPole.dataset.crmStage;
-    slozeni(kanban, kod || '<div class="prazdno"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
+    slozeni(kanban, kod || '<div class="prazdno lg-empty"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
 if (fazeFocus && !kanban.contains(document.activeElement)) {
       Array.prototype.some.call(kanban.querySelectorAll('[data-crm-stage]'), function (pole) {
         if (pole.dataset.crmStage !== fazeFocus) return false;
@@ -51631,7 +52121,7 @@ if (fazeFocus && !kanban.contains(document.activeElement)) {
 var host = p(el, 'crmKontakty');
     if (!host || !host.contains(document.activeElement)) {
       slozeni(host, kontakty.map(crmRadekKontaktu).join('') ||
-        '<div class="prazdno"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
+        '<div class="prazdno lg-empty"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
     }
     var klienti = p(el, 'crmKlienti');
     if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
@@ -51740,6 +52230,7 @@ O.kanban = {
 kresli: function (el) {
       var sloupce = crmKanban();
       crmKresliPrilezitosti(el, sloupce);
+      slozeni(p(el, 'crmFazeChips'), fazeChipsKod());
       crmStav(el);
       var f = crmFollowup();
       pis(el, 'crmSedm', String(f.sedm.length));
@@ -51777,8 +52268,24 @@ var zdroje = crmZdroje();
 O.kontakty = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+if (DN() && DN().obsluz(e)) return;
         var b = e.target.closest('[data-akce]');
         if (!b) return;
+        if (b.dataset.akce === 'crmPreved') {
+          var kp = argument() ? D.klient(argument()) : null;
+          if (kp) prevedLeadUi(kp.id, 'klient');
+          return;
+        }
+        if (b.dataset.akce === 'crmZtratit') {
+          var kz = argument() ? D.klient(argument()) : null;
+          if (kz) prevedLeadUi(kz.id, 'ztraceny');
+          return;
+        }
+        if (b.dataset.akce === 'crmStitky') {
+          var ks = argument() ? D.klient(argument()) : null;
+          if (ks) upravStitky(ks.id);
+          return;
+        }
         if (b.dataset.akce === 'kpSmaz') {
           kpSmazKontakt(b.dataset.id);
           Z.cvak('guma');
@@ -51804,11 +52311,17 @@ kresli: function (el) {
         }).join('');
         if (host.dataset.slozeno !== kod) {
           host.innerHTML = kod ||
-            '<div class="prazdno"><b>No contact persons</b>Add who picks up the phone.</div>';
+            '<div class="prazdno lg-empty"><b>No contact persons</b>Add who picks up the phone.</div>';
           host.dataset.slozeno = kod;
         }
       }
       var k = id ? D.klient(id) : null;
+      if (k) {
+        pis(el, 'kpJmeno', k.jmeno);
+        pis(el, 'kpOdkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
+          (k.mesto ? ', ' + k.mesto : ''));
+        pis(el, 'kpZnak', iniciala(k.jmeno));
+      }
       pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
       pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');
       pis(el, 'kpGdpr', k ? (k.gdpr ? 'Consent on file' : 'No consent') : '');
@@ -51821,9 +52334,19 @@ pis(el, 'kpUtratil', k ? cislo(utratil(k.id)) : '0');
           return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
         }).join('');
         if (h.dataset.slozeno !== hk) {
-          h.innerHTML = hk || radek('<span class="muted">Nothing yet</span>', '');
+          h.innerHTML = hk ||
+            '<div class="lg-empty"><b>Nothing yet</b>Calls, proposals and jobs line up here.</div>';
           h.dataset.slozeno = hk;
         }
+      }
+slozeni(p(el, 'kpProfil'), k ? profilCrmKod(k) : '');
+      kresliPrevod(el, 'kpPrevod', k);
+      slozeni(p(el, 'kpZakazky'), k ? zakazkyProfilKod(k) : '');
+      slozeni(p(el, 'kpFronta'), id ? frontaKlientaKod(id) : '');
+      slozeni(p(el, 'kpAudit'), id ? auditKod(id) : '');
+      var kpDenik = p(el, 'kpDenik');
+      if (DN() && kpDenik && k && !kpDenik.contains(document.activeElement)) {
+        slozeni(kpDenik, DN().telo(k));
       }
     }
   };
@@ -51848,7 +52371,160 @@ function kresliSegmentDonut(el, karty) {
     });
   }
 O['pipeline'] = O.kanban;
-  O['klient-plus'] = O.kontakty;
+function stavKartyEn(stav) {
+    var s = String(stav || 'klient');
+    if (s === 'lead') return 'Lead';
+    if (s === 'klient') return 'Client';
+    if (s === 'ztraceny') return 'Lost';
+    return s;
+  }
+function teplotaText(id) {
+    var t = D.teplo(id);
+    if (!t.kdy) return 'No contact recorded yet';
+    return Math.round(t.teplo * 100) + ' %, ' + D.predDny(t.dnu) +
+      ', limit ' + D.dnu(t.lhuta);
+  }
+function nextFollowup(id) {
+    var out = [];
+    D.db.sliby.forEach(function (s) {
+      if (s && !s.splneno && s.komu === id &&
+          /^\d{4}-\d{2}-\d{2}$/.test(s.termin || '')) {
+        out.push({ kdy: s.termin, proc: 'Promise: ' + veta(s.text, 40) });
+      }
+    });
+    crmDalsiKontakty().forEach(function (r) {
+      if (r.nabidka && r.nabidka.klient === id && r.kdy) {
+        out.push({ kdy: r.kdy, proc: 'Proposal reply' });
+      }
+    });
+    D.aktivityKlienta(id).forEach(function (a) {
+      if (a && /^\d{4}-\d{2}-\d{2}$/.test(a.dalsiKdy || '')) {
+        out.push({ kdy: a.dalsiKdy,
+          proc: a.dalsiKrok ? 'Next step: ' + veta(a.dalsiKrok, 40) : 'Next step due' });
+      }
+    });
+    out.sort(function (a, b) { return a.kdy < b.kdy ? -1 : 1; });
+    return out.length ? out[0] : null;
+  }
+function profilCrmKod(k) {
+    var tagy = (Array.isArray(k.stitky) ? k.stitky : []).filter(function (t) { return !!t; });
+    var acts = D.aktivityKlienta(k.id);
+    var last = acts.length ? acts[0] : null;
+    var nf = nextFollowup(k.id);
+    var zdroj = String(k.zdroj || '');
+    var cx = null;
+    if (typeof D.kontextOsloveni === 'function') {
+      try { cx = D.kontextOsloveni({ klient: k.id }); } catch (e) { cx = null; }
+    }
+    var puvod = k.zdrojUrl
+      ? '<a href="' + esc(k.zdrojUrl) + '" target="_blank" rel="noopener">' +
+        esc(k.zdrojUrl) + '</a>'
+      : '<span class="muted">not recorded</span>';
+    return radek('Status', '<span class="tab">' + esc(stavKartyEn(k.stav)) + '</span>') +
+      radek('Source', esc(zdroj || 'manual entry') +
+        (cx ? ' <span class="muted">' + (cx.teply ? 'warm' : 'cold') + '</span>' : '')) +
+      radek('Origin', puvod) +
+      radek('Since', k.prvni
+        ? '<span class="tab">' + esc(D.datumKratce(k.prvni)) + '</span>'
+        : '<span class="muted">unknown</span>') +
+      radek('Tags', tagy.length
+        ? esc(tagy.join(', '))
+        : '<span class="muted">No tags yet</span>') +
+      radek('Owner', '<span class="muted">Shared card</span>') +
+      radek('Last touch', last
+        ? esc(D.jmenoCloveka(last.kdo) + ', ' + (last.kdy || ''))
+        : '<span class="muted">No entries yet</span>') +
+      radek('Warmth', '<span class="tab">' + esc(teplotaText(k.id)) + '</span>') +
+      radek('Next step', esc(dalsiKrok(k))) +
+      radek('Follow-up', nf
+        ? '<span class="tab">' + esc(nf.kdy) + '</span> ' + esc(nf.proc)
+        : '<span class="muted">No follow-up planned</span>');
+  }
+function frontaKlientaKod(id) {
+    var zaznam = null;
+    D.dnesObvolat().forEach(function (r) { if (r && r.klient === id) zaznam = r; });
+    if (!zaznam || !zaznam.duvody.length) {
+      return '<div class="lg-empty"><b>Nothing to chase</b>' +
+        'No promise, proposal or next step waits for this client.</div>';
+    }
+    return '<div class="list tight">' + zaznam.duvody.slice(0, 5).map(function (d) {
+      return radek(esc(veta(d.proc, 48)),
+        '<span class="muted">' + esc(d.kdy || '') + '</span>');
+    }).join('') + '</div>';
+  }
+function auditKod(id) {
+    var dn = DN();
+    var stavy = D.aktivityKlienta(id).filter(function (a) { return a && a.druh === 'stav'; });
+    if (!stavy.length) {
+      return '<div class="lg-empty"><b>No conversions yet</b>' +
+        'Every lead to client move is written here with its reason.</div>';
+    }
+    return '<div class="list tight">' + stavy.map(function (a) {
+      var co = (dn && typeof dn.anglicky === 'function')
+        ? dn.anglicky('Stav: ' + a.text) : String(a.text || '');
+      var kdo = a.kdo ? ', ' + D.jmenoCloveka(a.kdo) : '';
+      return radek(esc(co), '<span class="muted">' + esc((a.kdy || '') + kdo) + '</span>');
+    }).join('') + '</div>';
+  }
+function zakazkyProfilKod(k) {
+    var jeho = radkyZakazek(k);
+    if (!jeho.length) {
+      return '<div class="lg-empty"><b>No jobs yet</b>' +
+        'Start one in Jobs and link it to this client.</div>';
+    }
+    return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
+  }
+function frontaChipsKod() {
+    var f = D.followup();
+    var kolik = D.dnesObvolat().length;
+    function chip(text, n) {
+      return '<span class="lg-chip">' + esc(text + ' ' + n) + '</span>';
+    }
+    return chip('Remind 7 days', f.sedm.length) +
+      chip('Call 14 days', f.ctrnact.length) +
+      chip('Close 30 days', f.tricet.length) +
+      chip('To call', kolik);
+  }
+function fazeChipsKod() {
+    return crmKanban().filter(function (s) { return s.faze < 6; }).map(function (s) {
+      return '<span class="lg-chip">' + esc(velke(s.jmeno) + ' ' + s.radky.length) + '</span>';
+    }).join('');
+  }
+function prevedLeadUi(id, stav) {
+    var k = D.klient(id);
+    var a = A();
+    if (!k || !a) return;
+    var cil = stav === 'ztraceny' ? 'Lost' : 'Client';
+    a.dialog('Convert to ' + cil, 'Why, one sentence stays on the audit trail', function (text) {
+      var duvod = veta(text, 200).trim();
+      if (!duvod) { rekni('Write why, a conversion without a reason stays silent'); return; }
+      var zapsano = D.prevedLeada(id, stav, duvod);
+      if (!zapsano) { rekni('This card is already ' + cil.toLowerCase()); return; }
+      Z.cvak('cedule');
+      rekni(k.jmeno + ' is now ' + cil.toLowerCase());
+    });
+  }
+function upravStitky(id) {
+    var k = D.klient(id);
+    var a = A();
+    if (!k || !a) return;
+    var ted = (Array.isArray(k.stitky) ? k.stitky : []).join(', ');
+    a.dialog('Tags', ted || 'Comma separated, empty clears them', function (text) {
+      var out = [];
+      String(text || '').split(',').forEach(function (t) {
+        var w = t.trim().slice(0, 30);
+        if (w && out.indexOf(w) < 0) out.push(w);
+      });
+      upravKlienta(id, 'stitky', out);
+      Z.cvak('kov');
+      rekni(out.length ? 'Tags saved' : 'Tags cleared');
+    });
+  }
+function kresliPrevod(el, klic, k) {
+    var box = p(el, klic);
+    if (box) box.hidden = !k || (k.stav || 'klient') !== 'lead';
+  }
+O['klient-plus'] = O.kontakty;
 })();
 window.Etalon = window.Etalon || {};
 window.Etalon.obrazovky = window.Etalon.obrazovky || {};
@@ -51875,7 +52551,7 @@ function radek(k, v) {
     return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   }
 function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+    return '<div class="prazdno lg-empty"><b>' + esc(nadpis) + '</b><span>' + esc(veta) + '</span></div>';
   }
 function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
 function dnuOd(datum) {
@@ -52268,7 +52944,8 @@ var puvodni = O['klient-plus'] || null;
   };
   if (puvodni && puvodni.tik) O['klient-plus'].tik = function (el) { puvodni.tik(el); };
 window.Etalon.seoKarta = { slozit: slozit, otiskWebu: otiskWebu, prehled: prehled, skupiny: skupiny,
-    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN) };
+    prelozNalez: prelozNalez, kodyEn: Object.keys(KONTROLY_EN), driftEn: Object.keys(DRIFT_EN),
+    zavaznostEn: ZAVAZNOST_EN, driftText: DRIFT_EN };
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -54507,16 +55184,19 @@ function zkrat(text) {
   return t.length > JMENO_STROP ? t.slice(0, JMENO_STROP - 1).trim() + '\u2026' : t;
 }
 var DRUH = {
-  'zakazka': 'Job phase',
-  'faktura': 'Invoice due',
-  'slib': 'Promise',
-  'nalez': 'Radar finding',
+  'zakazka': 'Job milestone',
+  'faktura': 'Deadline',
+  'slib': 'Follow-up',
+  'nalez': 'Milestone',
   'schuzka': 'Meeting',
-  'ukol': 'Task deadline',
-  'smlouva': 'Contract ends',
-  'moje': 'My own deadline'
+  'ukol': 'Task',
+  'smlouva': 'Deadline',
+  'moje': 'My own deadline',
+  'povinnost': 'Obligation',
+  'followup': 'Follow-up'
 };
-var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'schuzka', 'ukol', 'smlouva', 'moje'];
+var PORADI = ['zakazka', 'faktura', 'slib', 'nalez', 'schuzka', 'ukol',
+  'smlouva', 'moje', 'povinnost', 'followup'];
 var VYZNAM = {
   'zakazka': 'deadline of a job',
   'faktura': 'payment due on an invoice',
@@ -54525,8 +55205,33 @@ var VYZNAM = {
   'schuzka': 'agreed meeting',
   'ukol': 'day a task is due',
   'smlouva': 'day a contract runs out',
-  'moje': 'my own tax or insurance date'
+  'moje': 'my own tax or insurance date',
+  'povinnost': 'statutory duty from Deadlines',
+  'followup': 'sent offer with no reply'
 };
+var TYP = {
+  'deadline': ['faktura', 'smlouva', 'moje', 'povinnost'],
+  'meeting': ['schuzka'],
+  'followup': ['slib', 'followup'],
+  'task': ['ukol'],
+  'milestone': ['zakazka', 'nalez']
+};
+var TYPJMENO = {
+  'deadline': 'Deadline',
+  'meeting': 'Meeting',
+  'followup': 'Follow-up',
+  'task': 'Task',
+  'milestone': 'Milestone'
+};
+function typDruhu(druh) {
+  var k;
+  for (k in TYP) {
+    if (TYP[k].indexOf(druh) >= 0) return k;
+  }
+  return '';
+}
+var filtry = { typ: 'vse', klient: '', zakazka: '', clovek: '' };
+var rozsah = 'vse';
 var mesic = null;
 var vybranyDen = '';
 function prvniMesic(d) {
@@ -54535,6 +55240,59 @@ function prvniMesic(d) {
 function posunMesic(kolik) {
   if (!mesic) mesic = prvniMesic(D.dnes());
   mesic = new Date(mesic.getFullYear(), mesic.getMonth() + kolik, 1);
+}
+function povinnostUdalosti() {
+  if (typeof D.terminovnik !== 'function') return [];
+  return D.terminovnik().map(function (x) {
+    return {
+      den: x.kdy, druh: 'povinnost',
+      nadpis: String(x.co || '').slice(0, 80),
+      pod: 'Statutory, ' + String(x.koho || ''),
+      kam: 'terminy', id: x.kdy
+    };
+  });
+}
+function akceNabidky(n, dnu) {
+  var od = D.zDne(n.odeslano);
+  return D.den(new Date(od.getFullYear(), od.getMonth(), od.getDate() + dnu));
+}
+function followupUdalosti() {
+  if (typeof D.followup !== 'function') return [];
+  var ven = [];
+  var kos;
+  try { kos = D.followup(); } catch (e) { return []; }
+  [['sedm', 7], ['ctrnact', 14], ['tricet', 30]].forEach(function (par) {
+    (kos[par[0]] || []).forEach(function (r) {
+      var n = r && r.nabidka;
+      if (!n || !n.odeslano) return;
+      ven.push({
+        den: akceNabidky(n, par[1]), druh: 'followup',
+        nadpis: 'Follow up, ' + String(D.jmenoKlienta(n.klient) || 'proposal').slice(0, 60),
+        pod: 'Sent ' + r.dnu + ' days ago, no reply',
+        kam: 'nabidky', id: n.id
+      });
+    });
+  });
+  return ven;
+}
+function agendaVse() {
+  var ven = vseUdalosti().concat(povinnostUdalosti(), followupUdalosti());
+  return ven.sort(function (a, b) {
+    return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+  });
+}
+function ukolyBezData() {
+  var U = window.Etalon.ukoly;
+  if (!U || typeof U.seznam !== 'function') return [];
+  return U.seznam().filter(function (u) { return u && !u.deadline; })
+    .map(function (u) {
+      return {
+        den: '', druh: 'ukol',
+        nadpis: String(u.text || '').slice(0, 80),
+        pod: 'Priority ' + u.priorita,
+        kam: 'provoz', id: u.id
+      };
+    });
 }
 function vseUdalosti() {
   var plus = window.Etalon.kalendarPlus;
@@ -54547,11 +55305,60 @@ if (typeof D.mojeTerminy === 'function') ven = ven.concat(D.mojeTerminy(365));
 }
 function udalostiMesice(m) {
   var m0 = m || prvniMesic(D.dnes());
-  return vseUdalosti().filter(function (u) {
+  return agendaVse().filter(function (u) {
     return D.stejnyMesic(D.zDne(u.den), m0);
   });
 }
-var pohled = 'mesic';
+function najdiV(kolekce, id) {
+  var l = D.db[kolekce] || [];
+  for (var i = 0; i < l.length; i++) {
+    if (l[i] && l[i].id === id) return l[i];
+  }
+  return null;
+}
+function zdrojUdalosti(u) {
+  var ven = { klient: '', zakazka: '', clovek: '' };
+  if (!u) return ven;
+  var z;
+  if (u.druh === 'ukol') {
+    z = najdiV('ukoly', u.id);
+    if (z) { ven.klient = z.klient || ''; ven.zakazka = z.zakazka || ''; ven.clovek = z.kdo || ''; }
+  } else if (u.druh === 'slib') {
+    z = najdiV('sliby', u.id);
+    if (z) { ven.klient = z.komu || ''; ven.clovek = z.kdo || ''; }
+  } else if (u.druh === 'schuzka') {
+    z = najdiV('schuzky', u.id);
+    if (z) ven.klient = z.klient || '';
+  } else if (u.druh === 'followup') {
+    z = najdiV('nabidky', u.id);
+    if (z) ven.klient = z.klient || '';
+  } else if (u.kam === 'zakazka') {
+    z = D.zakazka(u.id);
+    if (z) { ven.zakazka = z.id || ''; ven.klient = z.klient || ''; }
+  } else if (u.druh === 'faktura') {
+    z = najdiV('platby', u.id);
+    if (z) {
+      if (z.zakazka) {
+        var zk = D.zakazka(z.zakazka);
+        if (zk) { ven.zakazka = zk.id || ''; ven.klient = zk.klient || ''; }
+      } else ven.klient = z.klient || '';
+    }
+  }
+  return ven;
+}
+function projdeFiltrem(u) {
+  if (filtry.typ !== 'vse' && TYP[filtry.typ].indexOf(u.druh) < 0) return false;
+if (u.druh === 'slib') {
+    var s = najdiV('sliby', u.id);
+    if (s && s.splneno) return false;
+  }
+  var z = zdrojUdalosti(u);
+  if (filtry.klient && z.klient !== filtry.klient) return false;
+  if (filtry.zakazka && z.zakazka !== filtry.zakazka) return false;
+  if (filtry.clovek && z.clovek && z.clovek !== filtry.clovek) return false;
+  return true;
+}
+var pohled = 'agenda';
 function tecky(u) {
   var druhy = [];
   u.forEach(function (x) {
@@ -54700,12 +55507,16 @@ if (vybranyDen) {
   }
 if (!vybranyDen) { slozeni(host, ''); return; }
   var u = udalostiMesice.filter(function (x) { return x.den === vybranyDen; });
-var bezne = u.filter(function (x) { return x.druh !== 'schuzka'; });
+var bezne = u.filter(function (x) { return x.druh !== 'schuzka' && x.druh !== 'ukol'; });
   var schuzky = u.filter(function (x) { return x.druh === 'schuzka'; });
-  var kod = bezne.map(radekDne).join('') + schuzky.map(radekSchuzky).join('');
+  var ukoly = u.filter(function (x) { return x.druh === 'ukol'; });
+  var kod = bezne.map(radekDne).join('') +
+    schuzky.map(radekSchuzky).join('') + ukoly.map(radekUkoluDne).join('');
   if (!kod) kod = '<div class="kal-veta">Nothing planned.</div>';
 kod += '<div class="center mt2"><button class="q-btn holy" type="button"' +
-    ' data-akce="pridejSchuzku">Plan a meeting</button></div>';
+    ' data-akce="pridejSchuzku">Plan a meeting</button> ' +
+    '<button class="q-btn holy" type="button"' +
+    ' data-akce="pridejUkol">Add a task</button></div>';
   slozeni(host, kod);
 }
 function radekSchuzky(u) {
@@ -54714,6 +55525,132 @@ function radekSchuzky(u) {
     '<span class="druhy">Meeting' + (u.pod ? ' \u00b7 ' + esc(u.pod) : '') + '</span>' +
     '</span><span class="akce"><button class="q-btn tichy" type="button"' +
     ' data-akce="smazSchuzku" data-id="' + esc(u.id) + '">Delete</button></span></div>';
+}
+function radekUkoluDne(u) {
+  return '<div class="q-polozka"><button class="q-zatrzitko" type="button"' +
+    ' role="checkbox" aria-checked="false" aria-label="Done"' +
+    ' data-akce="splnUkol" data-id="' + esc(u.id) + '"><i class="znak"></i></button>' +
+    '<span class="telo">' +
+    '<span class="nazev">' + esc(u.nadpis) + '</span>' +
+    '<span class="druhy">Task' + (u.pod ? ' \u00b7 ' + esc(u.pod) : '') + '</span>' +
+    '</span><span class="akce"><button class="q-btn tichy" type="button"' +
+    ' data-go="provoz" data-id="' + esc(u.id) + '">Open</button></span></div>';
+}
+var SKUPINY = [
+  ['poSplatnosti', 'Overdue'],
+  ['dnes', 'Today'],
+  ['dalsi', 'Next 7 days'],
+  ['pozdeji', 'Later'],
+  ['bezData', 'Without date']
+];
+function skupinaDne(den, dnes) {
+  if (den < dnes) return 'poSplatnosti';
+  if (den === dnes) return 'dnes';
+  var tyden = D.den(D.posun(D.zDne(dnes), 7));
+  if (den <= tyden) return 'dalsi';
+  return 'pozdeji';
+}
+function jmenoSkupiny(klic) {
+  for (var i = 0; i < SKUPINY.length; i++) {
+    if (SKUPINY[i][0] === klic) return SKUPINY[i][1];
+  }
+  return klic;
+}
+function radekAgendy(u) {
+  var typ = typDruhu(u.druh);
+  var pod = (TYPJMENO[typ] || DRUH[u.druh] || u.druh) + (u.pod ? ' \u00b7 ' + u.pod : '');
+  var znacka = '<span class="plan-znacka"><i class="kal-tecka t-' +
+    esc(u.druh) + '" aria-hidden="true"></i></span>';
+  var bok = u.den
+    ? '<span class="plan-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
+      '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+    : '<span class="plan-bok"><span class="lg-chip">no date</span></span>';
+  var telo = '<span class="plan-telo"><span class="plan-nazev">' + esc(u.nadpis) +
+    '</span><span class="plan-pod">' + esc(pod) + '</span></span>';
+  if (u.druh === 'schuzka') {
+    return '<div class="plan-radek">' + znacka + telo + bok +
+      '<button class="plan-ukon" type="button" data-akce="smazSchuzku"' +
+      ' data-id="' + esc(u.id) + '">Delete</button></div>';
+  }
+  if (u.druh === 'ukol') {
+    return '<div class="plan-radek">' + znacka + telo + bok +
+      '<button class="plan-ukon" type="button" data-go="provoz"' +
+      ' data-id="' + esc(u.id) + '">Open</button>' +
+      '<button class="plan-ukon" type="button" data-akce="splnUkol"' +
+      ' data-id="' + esc(u.id) + '">Done</button></div>';
+  }
+  return '<button type="button" class="plan-radek" data-go="' +
+    esc(u.kam) + '" data-id="' + esc(u.id) + '">' + znacka + telo + bok + '</button>';
+}
+function kresliAgendu(el, vse) {
+  var host = p(el, 'agendaSeznam');
+  if (!host) return;
+  var dnes = D.den(D.dnes());
+  var kos = {};
+  vse.filter(projdeFiltrem).forEach(function (u) {
+    var g = skupinaDne(u.den, dnes);
+    (kos[g] = kos[g] || []).push(u);
+  });
+  if (rozsah === 'vse') {
+    ukolyBezData().filter(projdeFiltrem).forEach(function (u) {
+      (kos.bezData = kos.bezData || []).push(u);
+    });
+  }
+  var kod = '';
+  SKUPINY.forEach(function (par) {
+    if (rozsah !== 'vse' && par[0] !== rozsah) return;
+    var l = kos[par[0]] || [];
+    if (!l.length) return;
+    kod += '<div class="plan-skupina">' + esc(par[1]) + '</div>' +
+      l.map(radekAgendy).join('');
+  });
+  if (!kod) {
+    kod = '<div class="lg-empty"><b>Nothing here</b>' +
+      '<span>Widen the range or clear the filters to see more.</span></div>';
+  }
+  slozeni(host, kod);
+}
+function naplnSelect(el, klic, volby, hodnota, vseText) {
+  var s = p(el, klic);
+  if (!s) return;
+  var otisk = volby.map(function (v) { return v.id; }).join('|') + '##' + hodnota;
+  if (s.dataset.otisk === otisk) return;
+  s.dataset.otisk = otisk;
+  var kod = '<option value="">' + esc(vseText) + '</option>' + volby.map(function (v) {
+    return '<option value="' + esc(v.id) + '"' +
+      (v.id === hodnota ? ' selected' : '') + '>' + esc(v.jm) + '</option>';
+  }).join('');
+  s.innerHTML = kod;
+}
+function kresliFiltry(el) {
+  var host;
+  host = p(el, 'agendaRozsah');
+  if (host) {
+    [].forEach.call(host.querySelectorAll('[data-akce="rozsah"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.rozsah === rozsah ? 'true' : 'false');
+    });
+  }
+  host = p(el, 'filtrTyp');
+  if (host) {
+    [].forEach.call(host.querySelectorAll('[data-akce="typ"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.typ === filtry.typ ? 'true' : 'false');
+    });
+  }
+  var klienti = (D.db.klienti || []).slice().sort(function (a, b) {
+    return String(a.jmeno || '') < String(b.jmeno || '') ? -1 : 1;
+  }).map(function (k) { return { id: k.id, jm: String(k.jmeno || '').slice(0, 40) }; });
+  naplnSelect(el, 'filtrKlient', klienti, filtry.klient, 'All clients');
+  var projekty = (D.db.zakazky || []).filter(function (z) { return z && z.faze < 6; })
+    .map(function (z) {
+      var jm = (z.cislo ? z.cislo + ' ' : '') + String(z.nazev || '').slice(0, 32);
+      return { id: z.id, jm: jm };
+    });
+  naplnSelect(el, 'filtrZakazka', projekty, filtry.zakazka, 'All projects');
+  var lide = [];
+  try {
+    lide = (D.lide() || []).map(function (c) { return { id: c.id, jm: String(c.jm || '').slice(0, 40) }; });
+  } catch (e) { lide = []; }
+  naplnSelect(el, 'filtrClovek', lide, filtry.clovek, 'Everyone');
 }
 var ASCII_BOK =
   ' __ __ __\n' +
@@ -54725,7 +55662,7 @@ function bokPrazdno(veta) {
 }
 function bokPripravy() {
   var hranice = D.den(D.dnes());
-  var dalsi = vseUdalosti().filter(function (u) {
+  var dalsi = agendaVse().filter(function (u) {
     return u.den >= hranice;
   }).slice(0, 5);
   if (!dalsi.length) return bokPrazdno('Nothing planned ahead.');
@@ -54743,7 +55680,7 @@ function bokTydne() {
   var hranice = D.den(od);
   var pocty = {};
   var celkem = 0;
-  vseUdalosti().forEach(function (u) {
+  agendaVse().forEach(function (u) {
     if (u.den < hranice || u.den > doDne) return;
     pocty[u.druh] = (pocty[u.druh] || 0) + 1;
     celkem++;
@@ -54756,31 +55693,19 @@ function bokTydne() {
     }).join('');
 }
 function legenda() {
-  return PORADI.map(function (k) {
-    return '<div class="row"><span class="k"><i class="kal-tecka t-' + k +
-      '" aria-hidden="true"></i>' + esc(DRUH[k]) +
+  var kod = PORADI.map(function (k) {
+    return '<div class="row"><span class="k">' + esc(DRUH[k]) +
+      '<i class="kal-tecka t-' + k + '" aria-hidden="true"></i>' +
       '</span><span class="v muted">' + esc(VYZNAM[k]) + '</span></div>';
   }).join('');
-}
-function legendaKresbou(host) {
-  var K = window.Etalon.kresba;
-  if (!host) return;
-  if (!K || !K.legenda) { slozeni(host, legenda()); return; }
-  if (host.dataset.legenda === '5') return;
-  host.dataset.legenda = '5';
-  delete host.dataset.slozeno;
-  host.textContent = '';
-  var kusy = PORADI.map(function (k, i) {
-    return { jmeno: DRUH[k], hodnota: VYZNAM[k], trida: 'kal-' + k, index: i };
-  });
-kusy.push({ jmeno: 'Busy day', hodnota: 'three or more events',
-    trida: 'kal-hustota', stupen: 3, index: 4 });
-  host.appendChild(K.legenda(kusy, { tvar: 'svisle' }));
+  return kod + '<div class="row"><span class="k">Busy day' +
+    '<i class="kal-tecka t-hustota" aria-hidden="true"></i>' +
+    '</span><span class="v muted">three or more events</span></div>';
 }
 function seznamMesice(u) {
   if (!u.length) {
-    return '<div class="prazdno"><b>Nothing this month</b>' +
-      'Deadlines, invoices and promises show up here as they are made.</div>';
+    return '<div class="lg-empty"><b>Nothing this month</b>' +
+      '<span>Deadlines, meetings and promises show up here as they are made.</span></div>';
   }
   var kod = '';
   var posledni = '';
@@ -54888,6 +55813,15 @@ if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
       });
     }
 navazTahSlibu(el);
+el.addEventListener('change', function (e) {
+      var s = e.target.closest ? e.target.closest('select[data-p]') : null;
+      if (!s) return;
+      if (s.dataset.p === 'filtrKlient') filtry.klient = s.value || '';
+      else if (s.dataset.p === 'filtrZakazka') filtry.zakazka = s.value || '';
+      else if (s.dataset.p === 'filtrClovek') filtry.clovek = s.value || '';
+      else return;
+      O.kalendar.kresli(el);
+    });
 el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-akce]');
       if (b) {
@@ -54912,7 +55846,34 @@ el.addEventListener('click', function (e) {
           return;
         }
         if (akce === 'ics') { stahniIcs(); return; }
+        if (akce === 'rozsah') {
+          rozsah = b.dataset.rozsah || 'vse';
+          Z.cvak('tik');
+          O.kalendar.kresli(el);
+          return;
+        }
+        if (akce === 'typ') {
+          filtry.typ = b.dataset.typ || 'vse';
+          Z.cvak('tik');
+          O.kalendar.kresli(el);
+          return;
+        }
+        if (akce === 'filtrZrusit') {
+          filtry = { typ: 'vse', klient: '', zakazka: '', clovek: '' };
+          rozsah = 'vse';
+          Z.cvak('guma');
+          O.kalendar.kresli(el);
+          return;
+        }
 if (akce === 'pridejSchuzku') { zeptejSeNaSchuzku(); return; }
+        if (akce === 'pridejUkol') { zeptejSeNaUkol(); return; }
+        if (akce === 'splnUkol') {
+          var U = window.Etalon.ukoly;
+          if (U && typeof U.spln === 'function') U.spln(b.dataset.id);
+          Z.cvak('kov');
+          O.kalendar.kresli(el);
+          return;
+        }
         if (akce === 'smazSchuzku') {
           smazSchuzku(b.dataset.id);
           Z.cvak('guma');
@@ -54933,20 +55894,31 @@ kresli: function (el) {
     if (!mesic) mesic = prvniMesic(D.dnes());
 pis(el, 'mesic', D.MESICE[mesic.getMonth()]);
     pis(el, 'rok', String(mesic.getFullYear()));
-var u = udalostiMesice(mesic);
-var jeSeznam = pohled === 'seznam';
+var vse = agendaVse();
+    var u = vse.filter(function (x) {
+      return D.stejnyMesic(D.zDne(x.den), mesic);
+    });
+var jeAgenda = pohled === 'agenda';
+    var jeSeznam = pohled === 'seznam';
+    var jeMrizka = pohled === 'mesic' || pohled === 'tyden';
     var mrizkaHost = p(el, 'mrizka');
-    if (mrizkaHost) mrizkaHost.hidden = jeSeznam;
+    if (mrizkaHost) mrizkaHost.hidden = !jeMrizka;
     var seznamBlok = p(el, 'kalSeznamBlok');
     if (seznamBlok) seznamBlok.hidden = !jeSeznam;
 var denBlok = p(el, 'denSeznam');
-    if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = jeSeznam;
-if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
-    else slozeni(mrizkaHost, mrizka(u));
-kresliDen(el, u);
+    if (denBlok && denBlok.parentElement) denBlok.parentElement.hidden = !jeMrizka;
+    var agendaBlok = p(el, 'agendaBlok');
+    if (agendaBlok) agendaBlok.hidden = !jeAgenda;
+if (jeMrizka) slozeni(mrizkaHost, mrizka(u));
+    if (jeSeznam) slozeni(p(el, 'kalSeznam'), seznamMesice(u));
+    if (jeMrizka) kresliDen(el, u);
+    if (jeAgenda) {
+      kresliFiltry(el);
+      kresliAgendu(el, vse);
+    }
 slozeni(p(el, 'kalPripravy'), bokPripravy());
     slozeni(p(el, 'kalTyden'), bokTydne());
-    legendaKresbou(p(el, 'kalLegenda'));
+    slozeni(p(el, 'kalLegenda'), legenda());
   }
 };
 function schuzkySeznam() {
@@ -54991,10 +55963,10 @@ function cistyCas(text) {
 }
 function zeptejSeNaSchuzku() {
   var a = A();
-  if (!a || !vybranyDen) { rekni('Tap a day first'); return; }
-  var den = vybranyDen;
+  if (!a) return;
+  var den = vybranyDen || D.den(D.dnes());
   var nazevSchuzky = '';
-  var klientId = null;
+  var klientId = filtry.klient || null;
   var misto = '';
   var casSchuzky = null;
   var cil = function () {
@@ -55007,7 +55979,7 @@ function zeptejSeNaSchuzku() {
     .concat((D.db.klienti || []).map(function (k) {
       return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
     })), function (v) {
-    klientId = (v && v.id) || null;
+    klientId = (v && v.id) || filtry.klient || null;
     a.dialog('Meeting, ' + D.datumKratce(den), 'Name the meeting', function (text) {
       nazevSchuzky = String(text || '').trim().slice(0, 80);
       if (!nazevSchuzky) { rekni('A meeting needs a name'); return; }
@@ -55020,6 +55992,27 @@ function zeptejSeNaSchuzku() {
           cil();
         });
       });
+    });
+  });
+}
+function zeptejSeNaUkol() {
+  var a = A();
+  if (!a) return;
+  var U = window.Etalon.ukoly;
+  if (!U || typeof U.pridej !== 'function') { rekni('Tasks are not ready'); return; }
+  var den = vybranyDen || D.den(D.dnes());
+  a.dialog('Task, ' + D.datumKratce(den), 'What needs doing', function (text) {
+    var t = String(text || '').trim().slice(0, 200);
+    if (!t) { rekni('A task needs a name'); return; }
+    a.vyber('Priority', [
+      { nadpis: 'Today', pod: 'do it first', pr: 1 },
+      { nadpis: 'This week', pod: 'do it soon', pr: 2 },
+      { nadpis: 'Someday', pod: 'no rush', pr: 3 }
+    ], function (v) {
+      U.pridej(t, (v && v.pr) || 2, den,
+        { zakazka: filtry.zakazka || null, klient: filtry.klient || null });
+      Z.cvak('cedule');
+      rekni('Task added, ' + D.datumKratce(den));
     });
   });
 }
@@ -55981,9 +56974,144 @@ if (typeof P.zamitni === 'function') P.zamitni(potvrd);
     });
 prekresli();
   }
+var dlRozsah = 'vse';
+var DL_SKUPINY = [
+    ['poSplatnosti', 'Overdue'],
+    ['dnes', 'Today'],
+    ['dalsi', 'Next 7 days'],
+    ['pozdeji', 'Later'],
+    ['bezData', 'Without date']
+  ];
+function dlSkupinaDne(den, dnes) {
+    if (den < dnes) return 'poSplatnosti';
+    if (den === dnes) return 'dnes';
+    var tyden = D.den(D.posun(D.zDne(dnes), 7));
+    if (den <= tyden) return 'dalsi';
+    return 'pozdeji';
+  }
+function dlDated() {
+    var ven = [];
+    try {
+      ven = ven.concat((D.udalostiVse() || []).filter(function (u) {
+        return u && u.druh === 'faktura';
+      }));
+    } catch (e) {}
+    var plus = window.Etalon.kalendarPlus;
+    if (plus) {
+      if (typeof plus.ukolyUdalosti === 'function') {
+        try { ven = ven.concat(plus.ukolyUdalosti()); } catch (e) {}
+      }
+      if (typeof plus.smlouvyUdalosti === 'function') {
+        try { ven = ven.concat(plus.smlouvyUdalosti()); } catch (e) {}
+      }
+    }
+    if (typeof D.mojeTerminy === 'function') {
+      try { ven = ven.concat(D.mojeTerminy(365)); } catch (e) {}
+    }
+    return ven.sort(function (a, b) {
+      return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+    });
+  }
+function dlBezData() {
+    return ukSeznam().filter(function (u) { return u && !u.deadline; })
+      .map(function (u) {
+        return {
+          den: '', druh: 'ukol',
+          nadpis: String(u.text || '').slice(0, 80),
+          pod: 'Priority ' + u.priorita,
+          kam: 'provoz', id: u.id
+        };
+      });
+  }
+function radekDated(u) {
+    var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
+      esc(u.druh) + '" aria-hidden="true"></i></span>';
+    var bok = u.den
+      ? '<span class="tm-bok"><span class="lg-chip">' + esc(D.datumKratce(u.den)) +
+        '</span><span class="lg-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
+      : '<span class="tm-bok"><span class="lg-chip">no date</span></span>';
+    var telo = '<span class="tm-telo"><span class="tm-nazev">' + esc(u.nadpis) +
+      '</span><span class="tm-pod">' + esc(u.pod || '') + '</span></span>';
+    if (u.druh === 'ukol') {
+      return '<div class="tm-radek">' + znacka + telo + bok +
+        '<button class="tm-ukon" type="button" data-go="provoz"' +
+        ' data-id="' + esc(u.id) + '">Open</button>' +
+        '<button class="tm-ukon" type="button" data-akce="splnUkol"' +
+        ' data-id="' + esc(u.id) + '">Done</button></div>';
+    }
+    var kam = u.druh === 'smlouva' ? 'provoz' : u.kam;
+    return '<button type="button" class="tm-radek" data-go="' +
+      esc(kam) + '" data-id="' + esc(u.id) + '">' + znacka + telo + bok + '</button>';
+  }
+function kresliDated(el) {
+    var host = p(el, 'dlSeznam');
+    if (!host) return;
+    var dnes = D.den(D.dnes());
+    var kos = {};
+    dlDated().forEach(function (u) {
+      var g = dlSkupinaDne(u.den, dnes);
+      (kos[g] = kos[g] || []).push(u);
+    });
+    if (dlRozsah === 'vse') {
+      dlBezData().forEach(function (u) {
+        (kos.bezData = kos.bezData || []).push(u);
+      });
+    }
+    var kod = '';
+    DL_SKUPINY.forEach(function (par) {
+      if (dlRozsah !== 'vse' && par[0] !== dlRozsah) return;
+      var l = kos[par[0]] || [];
+      if (!l.length) return;
+      kod += '<div class="tm-skupina">' + esc(par[1]) + '</div>' +
+        l.map(radekDated).join('');
+    });
+    if (!kod) {
+      kod = '<div class="lg-empty"><b>Nothing here</b>' +
+        '<span>Widen the range to see more.</span></div>';
+    }
+    slozeni(host, kod);
+    var prepinac = p(el, 'dlRozsah');
+    if (prepinac) {
+      [].forEach.call(prepinac.querySelectorAll('[data-akce="dlRozsah"]'), function (b) {
+        b.setAttribute('aria-pressed', b.dataset.rozsah === dlRozsah ? 'true' : 'false');
+      });
+    }
+  }
+function zeptejSeNaUkolDl() {
+    var a = A();
+    if (!a) return;
+    a.dialog('Task', 'What needs doing', function (text) {
+      var t = String(text || '').trim().slice(0, 200);
+      if (!t) { rekni('A task needs a name'); return; }
+      a.vyber('Priority', [
+        { nadpis: 'Today', pod: 'do it first', pr: 1 },
+        { nadpis: 'This week', pod: 'do it soon', pr: 2 },
+        { nadpis: 'Someday', pod: 'no rush', pr: 3 }
+      ], function (v) {
+        ukPridej(t, (v && v.pr) || 2, '', {});
+        Z.cvak('cedule');
+        rekni('Task added');
+      });
+    });
+  }
 O.terminy = {
 sestav: function (el) {
 el.addEventListener('click', function (e) {
+var t = e.target.closest('[data-akce="dlRozsah"], [data-akce="novyUkol"], [data-akce="splnUkol"]');
+        if (t) {
+          if (t.dataset.akce === 'dlRozsah') {
+            dlRozsah = t.dataset.rozsah || 'vse';
+            Z.cvak('tik');
+            kresliDated(el);
+          } else if (t.dataset.akce === 'novyUkol') {
+            zeptejSeNaUkolDl();
+          } else {
+            ukSpln(t.dataset.id);
+            Z.cvak('kov');
+            kresliDated(el);
+          }
+          return;
+        }
 var u = e.target.closest('[data-akce="slib"], [data-akce="naSliby"]');
         if (u) {
           var obal = u.closest('.q-svih');
@@ -56015,6 +57143,7 @@ var hostSeznam = p(el, 'seznam');
     },
 kresli: function (el) {
       kresliDoPlochy(el);
+kresliDated(el);
 priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
@@ -61095,6 +62224,16 @@ var SEO_SLOVA_STROP = 20;
   var SEO_AI_STROP = 30;
   var SEO_GSC_STROP = 200;
   var SEO_HISTORIE_STROP = 30;
+  var SEO_STRANKY_STROP = 50;
+var SEO_ZAMERY = ['informational', 'transactional', 'navigational', 'commercial'];
+var SEO_ONPAGE = [
+    { id: 'op-title', nazev: 'Title fits the page' },
+    { id: 'op-meta', nazev: 'Meta description fits the page' },
+    { id: 'op-h1', nazev: 'One H1 per page' },
+    { id: 'op-alt', nazev: 'Images carry alt text' },
+    { id: 'op-kanon', nazev: 'Canonical points to itself' },
+    { id: 'op-mobil', nazev: 'Readable on a phone' }
+  ];
 var SEO_AUDIT = [
     { id: 'titulky', nazev: 'Titles' },
     { id: 'meta', nazev: 'Meta descriptions' },
@@ -61110,7 +62249,8 @@ function seoData() {
     var s = D.db.seoData;
     if (!s || typeof s !== 'object' || Array.isArray(s)) {
       return { slova: [], audit: {}, linky: [], ai: [], gsc: [],
-               gscDen: '', gscCas: [], gscCasDen: '' };
+               gscDen: '', gscCas: [], gscCasDen: '',
+               stranky: [], onpage: {} };
     }
     return {
       slova: Array.isArray(s.slova) ? s.slova : [],
@@ -61120,7 +62260,9 @@ function seoData() {
       gsc: Array.isArray(s.gsc) ? s.gsc : [],
       gscDen: String(s.gscDen || ''),
       gscCas: Array.isArray(s.gscCas) ? s.gscCas : [],
-      gscCasDen: String(s.gscCasDen || '')
+      gscCasDen: String(s.gscCasDen || ''),
+      stranky: Array.isArray(s.stranky) ? s.stranky : [],
+      onpage: (s.onpage && typeof s.onpage === 'object') ? s.onpage : {}
     };
   }
 function ulozSeo(co) {
@@ -61132,6 +62274,8 @@ function ulozSeo(co) {
       if (!Array.isArray(s.linky)) s.linky = [];
       if (!Array.isArray(s.ai)) s.ai = [];
       if (!Array.isArray(s.gsc)) s.gsc = [];
+      if (!Array.isArray(s.stranky)) s.stranky = [];
+      if (!s.onpage || typeof s.onpage !== 'object') s.onpage = {};
       co(s);
       d.seoData = s;
     });
@@ -61140,23 +62284,34 @@ function seoNoveId(pismeno) {
     return pismeno + Date.now().toString(36) +
       Math.floor(Math.random() * 900 + 100);
   }
-function seoPridejSlovo(slovo, pozice, cil) {
+function seoPridejSlovo(slovo, pozice, cil, zamer) {
     var w = String(slovo || '').trim().slice(0, 80).toLowerCase();
     var pos = Math.round(Number(pozice));
     var gol = Math.round(Number(cil));
+    var zam = SEO_ZAMERY.indexOf(String(zamer || '').trim().toLowerCase()) >= 0
+      ? String(zamer).trim().toLowerCase() : '';
     if (!w || !isFinite(pos) || pos < 1) return null;
-    if (!isFinite(gol) || gol < 1) gol = 3;
     var dnes = D.den(D.dnes());
+    var staryCil = 0;
+    try {
+      var vse = seoData().slova || [];
+      vse.forEach(function (x) { if (x && x.slovo === w) staryCil = Number(x.cil) || 0; });
+    } catch (e) {}
+    if (!isFinite(gol) || gol < 1) {
+      if (staryCil >= 1) gol = staryCil;
+      else return null;
+    }
     ulozSeo(function (s) {
       var radek = null;
       s.slova.forEach(function (x) { if (x && x.slovo === w) radek = x; });
       if (!radek) {
         radek = { id: seoNoveId('w'), slovo: w, pozice: pos,
-                  cil: gol, historie: [] };
+                  cil: gol, zamer: zam, historie: [] };
         s.slova.push(radek);
       }
       radek.pozice = pos;
       radek.cil = gol;
+      if (zam) radek.zamer = zam;
       radek.den = dnes;
       radek.historie = Array.isArray(radek.historie) ? radek.historie : [];
       var posledni = radek.historie[radek.historie.length - 1];
@@ -61179,6 +62334,47 @@ function seoZdravi(audit) {
     var hotovo = 0;
     SEO_AUDIT.forEach(function (k) { if (audit && audit[k.id]) hotovo++; });
     return Math.round(hotovo / SEO_AUDIT.length * 100);
+  }
+function seoKontrolHotovo(audit) {
+    var hotovo = 0;
+    SEO_AUDIT.forEach(function (k) { if (audit && audit[k.id]) hotovo++; });
+    return hotovo;
+  }
+function seoNastavZamer(id, zamer) {
+    if (!id) return;
+    var zam = SEO_ZAMERY.indexOf(String(zamer || '').trim().toLowerCase()) >= 0
+      ? String(zamer).trim().toLowerCase() : '';
+    ulozSeo(function (s) {
+      s.slova.forEach(function (x) { if (x && x.id === id) x.zamer = zam; });
+    });
+  }
+function seoPridejStranku(adresa, poznamka) {
+    var u = String(adresa || '').trim().slice(0, 200);
+    if (!u) return null;
+    if (!/^(\/|https?:\/\/)/.test(u)) return null;
+    var z = { id: seoNoveId('p'), url: u,
+      poznamka: String(poznamka || '').trim().slice(0, 120),
+      den: D.den(D.dnes()) };
+    ulozSeo(function (s) {
+      s.stranky.unshift(z);
+      if (s.stranky.length > SEO_STRANKY_STROP) s.stranky.length = SEO_STRANKY_STROP;
+    });
+    return z.id;
+  }
+function seoSmazStranku(id) {
+    if (!id) return;
+    ulozSeo(function (s) {
+      s.stranky = s.stranky.filter(function (x) { return x && x.id !== id; });
+    });
+  }
+function seoPreklopOnpage(id) {
+    if (!id) return;
+    ulozSeo(function (s) { s.onpage[id] = !s.onpage[id]; });
+  }
+function seoOnpageHotovo(onpage) {
+    var hotovo = 0;
+    SEO_ONPAGE.forEach(function (k) { if (onpage && onpage[k.id]) hotovo++; });
+    return hotovo;
   }
 function seoPreklopAudit(id) {
     if (!id) return;
@@ -61280,8 +62476,24 @@ var dny = {};
 function seoUlozGsc(vysledek) {
     var dnes = D.den(D.dnes());
     ulozSeo(function (s) {
-      if (vysledek.druh === 'dny') { s.gscCas = vysledek.radky; s.gscCasDen = dnes; }
-      else { s.gsc = vysledek.radky; s.gscDen = dnes; }
+      if (vysledek.druh === 'dny') {
+        var mapa = {};
+        (s.gscCas || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
+        (vysledek.radky || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
+        var dny = Object.keys(mapa).sort().map(function (d) { return mapa[d]; });
+        if (dny.length > 550) dny = dny.slice(-550);
+        s.gscCas = dny;
+        s.gscCasDen = dnes;
+      } else {
+        var dotazy = {};
+        (s.gsc || []).forEach(function (r) { if (r && r.dotaz) dotazy[r.dotaz] = r; });
+        (vysledek.radky || []).forEach(function (r) { if (r && r.dotaz) dotazy[r.dotaz] = r; });
+        var ven = Object.keys(dotazy).map(function (k) { return dotazy[k]; });
+        ven.sort(function (a, b) { return (b.prokliky - a.prokliky) || (b.zobrazeni - a.zobrazeni); });
+        if (ven.length > SEO_GSC_STROP) ven.length = SEO_GSC_STROP;
+        s.gsc = ven;
+        s.gscDen = dnes;
+      }
     });
   }
 function seoJiskryDo(host, slova) {
@@ -61290,7 +62502,11 @@ function seoJiskryDo(host, slova) {
     [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j, i) {
       var w = slova.find(function (x) { return String(x.id) === j.getAttribute('data-seo-id'); });
       if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return;
-      var max = Math.max(1, Number(w.cil) || 3);
+var max = 1;
+      w.historie.forEach(function (h) {
+        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
+      });
+      if (isFinite(Number(w.cil)) && Number(w.cil) > max) max = Number(w.cil);
       w.historie.forEach(function (h) {
         if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
       });
@@ -61300,13 +62516,14 @@ var hodnoty = w.historie.map(function (h) {
       var popisky = w.historie.map(function (h) {
         return (h && h.den) ? D.datumKratce(h.den) : '';
       });
+      var maCilJ = isFinite(Number(w.cil)) && Number(w.cil) >= 1;
       K.jiskra(j, {
         hodnoty: hodnoty,
         popisky: popisky,
         sirka: 120,
         pas: 32,
-        cil: max + 1 - (Number(w.cil) || 3),
-        cilPopis: 'Goal rank ' + (Number(w.cil) || 3),
+        cil: maCilJ ? max + 1 - Number(w.cil) : null,
+        cilPopis: maCilJ ? 'Goal rank ' + Number(w.cil) : 'No goal set',
         strop: max,
         format: function (x) {
 return 'position ' + Math.round(max + 1 - x);
@@ -61317,18 +62534,23 @@ return 'position ' + Math.round(max + 1 - x);
     });
   }
 function seoRadekSlova(w) {
-    var cil = Number(w.cil) || 3;
+    var cil = Number(w.cil) || 0;
+    var maCil = cil >= 1;
     var historie = Array.isArray(w.historie) ? w.historie.filter(function (h) { return h && Number(h.pozice) > 0; }) : [];
     var zmena = historie.length > 1 ? Number(historie[historie.length - 2].pozice) - Number(w.pozice) : null;
-    var trend = zmena === null ? 'First measurement' : (zmena > 0 ? 'Up ' + zmena : zmena < 0 ? 'Down ' + Math.abs(zmena) : 'Unchanged');
+var trend = zmena === null ? 'First manual measurement' : (zmena > 0 ? 'Up ' + zmena + ', computed' : zmena < 0 ? 'Down ' + Math.abs(zmena) + ', computed' : 'Unchanged, computed');
+    var zamer = SEO_ZAMERY.indexOf(String(w.zamer || '').toLowerCase()) >= 0 ? String(w.zamer).toLowerCase() : '';
     return '<div class="seo-rank"><div class="seo-rank-hlava"><span class="txt">' + esc(w.slovo) + '</span>' +
-      '<span class="q-chip mala' + (w.pozice <= cil ? ' uspech' : '') + '">' +
-      (w.pozice <= cil ? 'Goal reached' : 'Goal ' + cil) + '</span></div>' +
+      (maCil ? '<span class="q-chip mala' + (w.pozice <= cil ? ' uspech' : '') + '">' +
+      (w.pozice <= cil ? 'Goal reached' : 'Goal ' + cil) + '</span>'
+        : '<span class="q-chip mala">No goal yet</span>') + '</div>' +
       '<div class="seo-rank-cisla"><strong class="title tab">' + esc(String(w.pozice)) + '</strong>' +
       '<span class="pod">' + esc(trend) + '</span>' +
       (historie.length > 1 ? '<span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
-      '<div class="seo-rank-pata"><span class="pod">' + esc(w.den ? D.datumKratce(w.den) : 'No measurement date') + '</span>' +
+      '<div class="seo-rank-pata"><span class="pod">' + esc(w.den ? 'Manual entry ' + D.datumKratce(w.den) : 'No measurement date') +
+      (zamer ? ' · intent ' + esc(zamer) : ' · intent not set') + '</span>' +
       '<button class="q-btn tichy" type="button" data-akce="seoZmerSlovo" data-id="' + esc(w.id) + '">Update rank</button>' +
+      '<button class="q-btn tichy" type="button" data-akce="seoZamer" data-id="' + esc(w.id) + '">Intent</button>' +
       '<button class="q-btn tichy" type="button" data-akce="seoSmazSlovo" data-id="' + esc(w.id) + '" aria-label="Delete ' + esc(w.slovo) + '">Delete</button></div></div>';
   }
 function seoKlik(akce, tlacitko, el) {
@@ -61343,12 +62565,24 @@ function seoKlik(akce, tlacitko, el) {
       a.dialog('Track a word', 'Keyword in lower case', function (text) {
         var w = String(text || '').trim().slice(0, 80);
         if (!w) { rekni('A keyword needs a word'); return; }
-        a.dialog('Position and goal', 'Two numbers with a space', function (cisla) {
+        a.dialog('Position and goal', 'Two numbers with a space, goal is required', function (cisla) {
           var m = String(cisla || '').split(/\s+/).map(Number);
           var id = seoPridejSlovo(w, m[0], m[1]);
-          if (!id) { rekni('Position must be a number'); return; }
-          hotovo('Word tracked');
+          if (!id) { rekni('Position and goal must be numbers, goal is required'); return; }
+          hotovo('Word tracked, manual entry');
         });
+      });
+      return;
+    }
+    if (akce === 'seoZamer') {
+      var wz = seoData().slova.find(function (w) { return w.id === tlacitko.dataset.id; });
+      if (!a || !wz) return;
+      a.vyber('Search intent for ' + wz.slovo, SEO_ZAMERY.map(function (z) {
+        return { nadpis: z, zamer: z };
+      }).concat([{ nadpis: 'Not set', zamer: '' }]), function (v) {
+        if (!v) return;
+        seoNastavZamer(wz.id, v.zamer);
+        hotovo(v.zamer ? 'Intent ' + v.zamer : 'Intent cleared');
       });
       return;
     }
@@ -61452,21 +62686,46 @@ if (akce === 'seoGsc') {
       pole.click();
       return;
     }
+    if (akce === 'seoStranka') {
+      if (!a) return;
+      a.dialog('Page address', 'Path with / or full https address', function (text) {
+        var u = String(text || '').trim().slice(0, 200);
+        if (!/^(\/|https?:\/\/)/.test(u)) { rekni('A page starts with / or https'); return; }
+        a.dialog('Note', 'What this page should do', function (poznamka) {
+          var id = seoPridejStranku(u, poznamka);
+          if (!id) { rekni('The page would not save'); return; }
+          hotovo('Page logged, manual inventory');
+        });
+      });
+      return;
+    }
+    if (akce === 'seoSmazStranka') {
+      seoSmazStranku(tlacitko.dataset.id);
+      Z.cvak('guma');
+      if (a) a.prekresli();
+      return;
+    }
+    if (akce === 'seoOnpage') {
+      seoPreklopOnpage(tlacitko.dataset.id);
+      Z.cvak('kov');
+      if (a) a.prekresli();
+      return;
+    }
   }
 function seoCislo(n) { return Number(n || 0).toLocaleString('en-GB'); }
   function seoProcenta(n) { return Number(n).toFixed(1) + '%'; }
 function seoDashboard(el, s) {
     var dny = s.gscCas.filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(r.den); }).slice().sort(function (a, b) { return a.den.localeCompare(b.den); });
     var zdroj = dny.length ? dny : s.gsc;
-    var kliky = zdroj.reduce(function (n, r) { return n + (Number(r.prokliky) || 0); }, 0);
+var kliky = zdroj.reduce(function (n, r) { return n + (Number(r.prokliky) || 0); }, 0);
     var imprese = zdroj.reduce(function (n, r) { return n + (Number(r.zobrazeni) || 0); }, 0);
-    var pokryti = dny.length ? D.datumKratce(dny[0].den) + ' to ' + D.datumKratce(dny[dny.length - 1].den) : 'Imported queries only';
+    var pokryti = dny.length ? 'Measured ' + D.datumKratce(dny[0].den) + ' to ' + D.datumKratce(dny[dny.length - 1].den) + ', computed total' : 'Imported queries only, computed total';
     pis(el, 'webKliky', zdroj.length ? seoCislo(kliky) : 'No data');
     pis(el, 'webImprese', zdroj.length ? seoCislo(imprese) : 'No data');
-    pis(el, 'webCtr', imprese > 0 ? seoProcenta(kliky / imprese * 100) : 'n/a');
-    pis(el, 'webObdobi', zdroj.length ? pokryti : 'Import a Search Console CSV to start.');
-    pis(el, 'webGscZdroj', dny.length ? dny.length + ' measured days. Latest import ' + D.datumKratce(s.gscCasDen || dny[dny.length - 1].den) + '.' :
-      s.gsc.length ? 'Query totals can exclude anonymised searches. Import Dates for site totals and trends.' : 'Dates draws trends. Queries fills the table. Importing one keeps the other.');
+    pis(el, 'webCtr', imprese > 0 ? seoProcenta(kliky / imprese * 100) + ', computed' : 'n/a');
+    pis(el, 'webObdobi', zdroj.length ? pokryti : 'Import a Search Console CSV to start. Nothing is measured here.');
+    pis(el, 'webGscZdroj', dny.length ? dny.length + ' imported days with measured values. Latest import ' + D.datumKratce(s.gscCasDen || dny[dny.length - 1].den) + '. Import adds rows, it never replaces the other table.' :
+      s.gsc.length ? 'Imported queries can exclude anonymised searches. Import Dates for site totals and trends. Import adds rows.' : 'Dates draws trends. Queries fills the table. Each import adds rows, importing one keeps the other.');
     var K = window.Etalon.kresba;
     if (!K || !K.cara) return;
 var rada = [], mapa = {};
@@ -61500,12 +62759,13 @@ var rada = [], mapa = {};
 function kresliWeb(el) {
     var s = seoData();
     var zdravi = seoZdravi(s.audit);
-pis(el, 'webZdravi', String(zdravi));
-    pis(el, 'webZdraviChip', 'Health ' + zdravi);
+    var hotovoAudit = seoKontrolHotovo(s.audit);
+pis(el, 'webZdravi', hotovoAudit + ' of ' + SEO_AUDIT.length);
+    pis(el, 'webZdraviChip', 'Checklist ' + hotovoAudit + ' of ' + SEO_AUDIT.length + ', manual');
     var chip = q(el, 'webZdraviChip');
     if (chip) {
       chip.classList.remove('uspech', 'varovani', 'pozor');
-      chip.classList.add(zdravi >= 80 ? 'uspech' : (zdravi >= 40 ? 'varovani' : 'pozor'));
+      if (hotovoAudit === SEO_AUDIT.length) chip.classList.add('uspech');
     }
 var merakHost = q(el, 'webZdraviMerak');
     var K = window.Etalon.kresba;
@@ -61516,10 +62776,10 @@ var merakHost = q(el, 'webZdraviMerak');
         K.merak(merakHost, {
           hodnota: zdravi,
           max: 100,
-          jmeno: 'Site health',
+          jmeno: 'Manual checklist progress',
           format: function (x) { return String(Math.round(x)); },
-          popis: 'Site health out of 100',
-          stredPopis: 'of 100'
+          popis: 'Manual checklist progress, computed from ticked items',
+          stredPopis: 'percent'
         });
       }
     }
@@ -61624,18 +62884,301 @@ var gsc = q(el, 'webGsc');
 var bok = q(el, 'webBok');
     if (bok) {
       var kodBoku =
-        '<div class="row"><span class="k">Site health</span>' +
-        '<span class="v tab">' + zdravi + '</span></div>' +
+        '<div class="row"><span class="k">Manual checklist</span>' +
+        '<span class="v tab">' + hotovoAudit + ' of ' + SEO_AUDIT.length + ', computed</span></div>' +
         '<div class="row"><span class="k">Words tracked</span>' +
-        '<span class="v tab">' + s.slova.length + '</span></div>' +
+        '<span class="v tab">' + s.slova.length + ' of ' + SEO_SLOVA_STROP + ', manual</span></div>' +
+        '<div class="row"><span class="k">Pages in inventory</span>' +
+        '<span class="v tab">' + s.stranky.length + ' of ' + SEO_STRANKY_STROP + ', manual</span></div>' +
         '<div class="row"><span class="k">Backlinks</span>' +
-        '<span class="v tab">' + s.linky.length + '</span></div>' +
+        '<span class="v tab">' + s.linky.length + ', manual</span></div>' +
         '<div class="row"><span class="k">Prompts tested</span>' +
-        '<span class="v tab">' + s.ai.length + '</span></div>';
+        '<span class="v tab">' + s.ai.length + ', manual</span></div>';
       if (bok.dataset.slozeno !== kodBoku) {
         bok.innerHTML = kodBoku;
         bok.dataset.slozeno = kodBoku;
       }
+    }
+    kresliWebLg(el, s);
+  }
+function lgKlientiSWebem() {
+    return (D.db.klienti || []).filter(function (k) { return D.webKlienta(k.web); });
+  }
+function lgVybranyWeb(el) {
+    var id = el.dataset.lgProjekt || '';
+    var seznam = lgKlientiSWebem();
+    var najity = null;
+    seznam.forEach(function (k) { if (k.id === id) najity = k; });
+    if (najity) return najity;
+    return seznam.length ? seznam[0] : null;
+  }
+function lgStariSlovo(kdy) {
+    if (!kdy) return 'no saved run';
+    try {
+      var dnu = Math.round((D.dnes() - D.zDne(kdy)) / D.DEN);
+      return 'run ' + kdy + ', ' + D.dnu(Math.max(0, dnu));
+    } catch (e) { return 'run ' + kdy; }
+  }
+function lgCteni() {
+    var zv = window.Etalon.zvenku;
+    if (!zv || typeof zv.seo !== 'function') return { kdy: '', weby: [] };
+    try { return zv.seo() || { kdy: '', weby: [] }; }
+    catch (e) { return { kdy: '', weby: [] }; }
+  }
+function lgWebProKlienta(k) {
+    var zv = window.Etalon.zvenku;
+    if (!k || !zv || typeof zv.seoProWeb !== 'function') return null;
+    try {
+      var host = String(D.webKlienta(k.web) || '').toLowerCase()
+        .replace(/^https:\/\//, '').replace(/\.+$/, '');
+      if (!host || !window.Etalon.seoKarta) return null;
+      var otisk = window.Etalon.seoKarta.otiskWebu(host);
+      if (!otisk) return null;
+      return zv.seoProWeb(otisk);
+    } catch (e) { return null; }
+  }
+var LG_ZAVAZNOST_EN = { kriticka: 'critical', vysoka: 'high',
+    stredni: 'medium', nizka: 'low', info: 'info' };
+function lgZavaznostEn(klic) {
+    var mapa = (window.Etalon.seoKarta && window.Etalon.seoKarta.zavaznostEn) || LG_ZAVAZNOST_EN;
+    return mapa[klic] || String(klic || '');
+  }
+function lgDriftText(pravidlo) {
+    var mapa = window.Etalon.seoKarta && window.Etalon.seoKarta.driftText;
+    if (mapa && mapa[String(pravidlo)]) return mapa[String(pravidlo)];
+    if (mapa && mapa[Number(pravidlo)]) return mapa[Number(pravidlo)];
+    return 'Recorded change, rule ' + String(pravidlo);
+  }
+function lgProjektHtml(el) {
+    var seznam = lgKlientiSWebem();
+    if (!seznam.length) {
+      return '<div class="lg-empty"><b>No sites to select</b>' +
+        '<span>Add a web address on a client card. The selector lists client sites only.</span></div>';
+    }
+    var vybrany = lgVybranyWeb(el);
+    var volby = seznam.map(function (k) {
+      var jmeno = k.jmeno || 'Client';
+      return '<option value="' + esc(k.id) + '"' +
+        (vybrany && vybrany.id === k.id ? ' selected' : '') + '>' +
+        esc(jmeno) + '</option>';
+    }).join('');
+    return '<label class="lg-popis" for="lg-projekt">Site</label>' +
+      '<select class="lg-input" id="lg-projekt" data-p="lgProjektVyber">' + volby + '</select>' +
+      '<span class="lg-sub">Measured audit below reads the saved run for this site. ' +
+      'Manual lists stay shared for the whole workspace.</span>';
+  }
+function lgAuditHtml(el) {
+    var seoKarta = window.Etalon.seoKarta;
+    var k = lgVybranyWeb(el);
+    if (!k) {
+      return '<div class="lg-empty"><b>No site selected</b>' +
+        '<span>Select a client site to read its saved audit.</span></div>';
+    }
+    var cteni = lgCteni();
+    if (!cteni.kdy) {
+      if (window.navigator && window.navigator.onLine === false) {
+        return '<div class="lg-empty"><b>Offline</b>' +
+          '<span>Reconnect to load the saved SEO reading.</span></div>';
+      }
+      return '<div class="lg-empty"><b>No saved audit</b>' +
+        '<span>The scheduled run has not delivered seo.json yet. Manual lists below still work.</span></div>';
+    }
+    var w = lgWebProKlienta(k);
+    if (!w) {
+      return '<div class="lg-empty"><b>Site not in the saved run</b>' +
+        '<span>No reading for ' + esc(k.jmeno || 'this site') + ' in the run of ' +
+        esc(cteni.kdy) + '. The scheduled audit keeps its own site list.</span></div>';
+    }
+    if (w.stav === 'chybi') {
+      return '<div class="lg-empty"><b>Measured: site did not respond</b>' +
+        '<span>Run ' + esc(cteni.kdy) + '. No score is shown for a missed read.</span></div>';
+    }
+    if (w.stav === 'zakazano') {
+      return '<div class="lg-empty"><b>Measured: robots.txt forbids reading</b>' +
+        '<span>Run ' + esc(cteni.kdy) + '. No score is shown for a blocked read.</span></div>';
+    }
+    if (!w.stranek) {
+      return '<div class="lg-empty"><b>Measured: no HTML pages assessed</b>' +
+        '<span>Run ' + esc(cteni.kdy) + '. Zero pages is not a passed audit.</span></div>';
+    }
+    if (!seoKarta || !seoKarta.skupiny || !seoKarta.prelozNalez) {
+      return '<div class="lg-empty"><b>Audit reader is not ready</b>' +
+        '<span>Reload and open this site again.</span></div>';
+    }
+    var skupiny = seoKarta.skupiny(w.nalezy || []);
+    var kod = '<div class="lg-radek"><span class="lg-jmeno">Measured pages</span>' +
+      '<span class="lg-vedle">' + esc(String(w.stranek)) + ' of up to 50</span></div>' +
+      '<div class="lg-radek"><span class="lg-jmeno">Measured run</span>' +
+      '<span class="lg-vedle">' + esc(lgStariSlovo(cteni.kdy)) + '</span></div>';
+    if (!skupiny.length) {
+      kod += '<div class="lg-radek"><span class="lg-jmeno">Measured findings</span>' +
+        '<span class="lg-vedle">none in the assessed sample</span></div>';
+    } else {
+      kod += skupiny.slice(0, 5).map(function (g, i) {
+        return '<div class="lg-radek"><span class="lg-jmeno">' + esc((i + 1) + '. ' + g.kod + ', ' + g.text) +
+          '<span class="lg-sub">Measured severity ' + esc(lgZavaznostEn(g.zavaznost)) + ' · ' +
+          esc(String(g.cesty.length)) + ' recorded paths · Recommendation: ' +
+          esc(g.oprava || 'Review this finding on the page.') + '</span></span></div>';
+      }).join('');
+      if (skupiny.length > 5) {
+        kod += '<div class="lg-radek"><span class="lg-jmeno">More measured groups</span>' +
+          '<span class="lg-vedle">' + esc(String(skupiny.length - 5)) + '</span></div>';
+      }
+    }
+    var hist = '';
+    if (w.minule && w.minule.vzniklo < cteni.kdy) {
+      var delta = Number(w.skore) - Number(w.minule.skore);
+      hist = '<div class="lg-radek"><span class="lg-jmeno">History, computed from measured scores</span>' +
+        '<span class="lg-vedle">' + esc(String(w.minule.skore)) + ' to ' +
+        esc(String(w.skore)) + (delta > 0 ? ', up ' : delta < 0 ? ', down ' : ', same ') +
+        esc(String(Math.abs(delta))) + '</span></div>' +
+        '<div class="lg-radek"><span class="lg-jmeno">Compared runs, measured</span>' +
+        '<span class="lg-vedle">' + esc(String(w.minule.vzniklo)) + ' and ' +
+        esc(String(cteni.kdy)) + '</span></div>';
+      var drift = Array.isArray(w.drift) ? w.drift : [];
+      if (drift.length) {
+        hist += '<div class="lg-radek"><span class="lg-jmeno">Recorded changes, measured</span>' +
+          '<span class="lg-vedle">' + esc(String(drift.length)) +
+          (drift.length === 20 ? ' of up to 20' : '') + '</span></div>';
+        hist += drift.slice(0, 5).map(function (d, i) {
+          return '<div class="lg-radek"><span class="lg-jmeno">' + esc((i + 1) + '. ' + lgDriftText(d.pravidlo)) +
+            '<span class="lg-sub">Measured severity ' + esc(lgZavaznostEn(d.zavaznost)) +
+            ' · ' + esc(String(d.cesta || 'Path not recorded')) + '</span></span></div>';
+        }).join('');
+        if (drift.length > 5) {
+          hist += '<div class="lg-radek"><span class="lg-jmeno">More recorded changes</span>' +
+            '<span class="lg-vedle">' + esc(String(drift.length - 5)) + '</span></div>';
+        }
+      } else {
+        hist += '<div class="lg-radek"><span class="lg-jmeno">Recorded changes</span>' +
+          '<span class="lg-vedle">none on matching paths</span></div>';
+      }
+    } else {
+      hist = '<div class="lg-radek"><span class="lg-jmeno">History</span>' +
+        '<span class="lg-vedle">first comparable reading</span></div>';
+    }
+    var odhad = [];
+    try {
+      Object.keys(w.kategorie || {}).forEach(function (klic) {
+        if (w.kategorie[klic] && w.kategorie[klic].nahrada) odhad.push(klic);
+      });
+    } catch (e) {}
+    return '<div class="lg-card">' + kod +
+      '<span class="lg-sub">Measured data from the saved run. Up to 30 findings and 50 pages per snapshot.</span></div>' +
+      '<div class="lg-card">' + hist +
+      '<span class="lg-sub">History compares matching paths only. Changed content is not a regression by itself.' +
+      (odhad.length ? ' Estimated categories: ' + esc(odhad.join(', ')) + '.' : '') + '</span></div>' +
+      '<div class="lg-akce"><button class="lg-btn" type="button" data-akce="lgOtevriKlienta" data-id="' +
+      esc(k.id) + '">Open client audit</button></div>';
+  }
+function lgStrankyHtml(s) {
+    if (!s.stranky.length) {
+      return '<div class="lg-empty"><b>No pages in inventory</b>' +
+        '<span>Log the pages you watch. Manual inventory, not a crawl.</span></div>';
+    }
+    return '<div class="lg-card">' + s.stranky.slice(0, SEO_STRANKY_STROP).map(function (p) {
+      var adresa = String(p.url || '').replace(/^https?:\/\//i, '').slice(0, 60);
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(adresa || 'Page') +
+        (p.poznamka ? '<span class="lg-sub">Manual note: ' + esc(p.poznamka) + '</span>' : '') +
+        '</span><span class="lg-vedle"><button class="lg-btn" type="button" data-akce="seoSmazStranka"' +
+        ' data-id="' + esc(p.id) + '" aria-label="Delete ' + esc(adresa) + '">Delete</button></span></div>';
+    }).join('') +
+      '<span class="lg-sub">Manual inventory ' + s.stranky.length + ' of ' +
+      SEO_STRANKY_STROP + ', computed count.</span></div>';
+  }
+function lgOnpageHtml(s) {
+    var hotovo = seoOnpageHotovo(s.onpage);
+    var kod = SEO_ONPAGE.map(function (k) {
+      var on = !!(s.onpage && s.onpage[k.id]);
+      return '<div class="lg-radek"><span class="lg-jmeno">' + esc(k.nazev) + '</span>' +
+        '<span class="lg-vedle"><button class="lg-btn" type="button" data-akce="seoOnpage"' +
+        ' data-id="' + esc(k.id) + '" aria-pressed="' + on + '">' +
+        (on ? 'Done' : 'Open') + '</button></span></div>';
+    }).join('');
+    return '<div class="lg-card">' + kod +
+      '<span class="lg-sub">Manual on page checklist ' + hotovo + ' of ' +
+      SEO_ONPAGE.length + ', computed. Not a scan, tick what you verified.</span></div>';
+  }
+function lgPoskytovateleHtml(el, s) {
+    var cteni = lgCteni();
+    var zv = window.Etalon.zvenku;
+    var meze = { strop: 14, archiv: 60 };
+    try {
+      if (zv && zv.seoMeze) meze = zv.seoMeze() || meze;
+    } catch (e) {}
+    var stariDnu = -1;
+    try {
+      if (cteni.kdy) stariDnu = Math.round((D.dnes() - D.zDne(cteni.kdy)) / D.DEN);
+    } catch (e) {}
+    var offline = !!(window.navigator && window.navigator.onLine === false);
+    var kod = '<div class="lg-chipy">';
+    if (!cteni.kdy) {
+      kod += '<span class="lg-chip">SEO snapshot: no saved run, error</span>';
+    } else if (stariDnu > meze.archiv) {
+      kod += '<span class="lg-chip">SEO snapshot: stale, ' + esc(String(stariDnu)) +
+        ' days, needs a new run</span>';
+    } else if (stariDnu > meze.strop) {
+      kod += '<span class="lg-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured, stale</span>';
+    } else {
+      kod += '<span class="lg-chip">SEO snapshot: ' + esc(lgStariSlovo(cteni.kdy)) + ', measured</span>';
+    }
+    kod += offline
+      ? '<span class="lg-chip">Connection: offline, error</span>'
+      : '<span class="lg-chip">Connection: online</span>';
+    if (s.gscCas.length || s.gsc.length) {
+      var kdyImport = s.gscCasDen || s.gscDen;
+      kod += '<span class="lg-chip">Search Console CSV: ' +
+        esc(String(s.gscCas.length)) + ' days, ' + esc(String(s.gsc.length)) +
+        ' queries, imported' + (kdyImport ? ', ' + esc(kdyImport) : '') + '</span>';
+    } else {
+      kod += '<span class="lg-chip">Search Console CSV: not imported</span>';
+    }
+    kod += '<span class="lg-chip">DataForSEO: not connected, quota unknown</span>';
+    kod += '<span class="lg-chip">Lighthouse: not connected, quota unknown</span>';
+    kod += '<span class="lg-chip">AI visibility: ' + esc(String(s.ai.length)) +
+      ' manual prompts</span>';
+    kod += '</div>';
+    kod += '<span class="lg-sub">Provider state with errors and quotas. ' +
+      'Errors: ' + (offline ? 'offline, saved reading only. ' : 'none recorded locally. ') +
+      (cteni.kdy
+        ? 'Saved run ' + esc(cteni.kdy) + ', measured, ' +
+          (stariDnu > meze.archiv ? 'too old, error. ' : stariDnu > meze.strop ? 'stale. ' : 'fresh. ')
+        : 'No saved run, error. ') +
+      'Quotas, computed usage: ' +
+      'words ' + s.slova.length + ' of ' + SEO_SLOVA_STROP +
+      ', backlinks ' + s.linky.length + ' of ' + SEO_LINKY_STROP +
+      ', prompts ' + s.ai.length + ' of ' + SEO_AI_STROP +
+      ', queries ' + s.gsc.length + ' of ' + SEO_GSC_STROP +
+      ', pages ' + s.stranky.length + ' of ' + SEO_STRANKY_STROP + '. ' +
+      'Rank and speed providers need a server adapter and credentials. ' +
+      'Adding a key alone enables nothing.</span>';
+    return kod;
+  }
+function kresliWebLg(el, s) {
+    var host = q(el, 'lgProjekt');
+    if (host) {
+      var kod = lgProjektHtml(el);
+      if (host.dataset.slozeno !== kod) { host.innerHTML = kod; host.dataset.slozeno = kod; }
+    }
+    var audit = q(el, 'lgAudit');
+    if (audit) {
+      var kodAuditu = lgAuditHtml(el);
+      if (audit.dataset.slozeno !== kodAuditu) { audit.innerHTML = kodAuditu; audit.dataset.slozeno = kodAuditu; }
+    }
+    var stranky = q(el, 'lgStranky');
+    if (stranky) {
+      var kodStranek = lgStrankyHtml(s);
+      if (stranky.dataset.slozeno !== kodStranek) { stranky.innerHTML = kodStranek; stranky.dataset.slozeno = kodStranek; }
+    }
+    var onpage = q(el, 'lgOnpage');
+    if (onpage) {
+      var kodOnpage = lgOnpageHtml(s);
+      if (onpage.dataset.slozeno !== kodOnpage) { onpage.innerHTML = kodOnpage; onpage.dataset.slozeno = kodOnpage; }
+    }
+    var posk = q(el, 'lgPoskytovatele');
+    if (posk) {
+      var kodPosk = lgPoskytovateleHtml(el, s);
+      if (posk.dataset.slozeno !== kodPosk) { posk.innerHTML = kodPosk; posk.dataset.slozeno = kodPosk; }
     }
   }
 function ukazWeb(el, stav) {
@@ -61647,10 +63190,18 @@ window.Etalon.seo = {
     pridejSlovo: seoPridejSlovo,
     smazSlovo: seoSmazSlovo,
     zdravi: function () { return seoZdravi(seoData().audit); },
+    kontrolHotovo: function () { return seoKontrolHotovo(seoData().audit); },
     preklopAudit: seoPreklopAudit,
     pridejLink: seoPridejLink,
     pridejAi: seoPridejAi,
-    parseGsc: seoParseGsc
+    parseGsc: seoParseGsc,
+    nastavZamer: seoNastavZamer,
+    pridejStranku: seoPridejStranku,
+    smazStranku: seoSmazStranku,
+    preklopOnpage: seoPreklopOnpage,
+    onpageHotovo: function () { return seoOnpageHotovo(seoData().onpage); },
+    zamery: SEO_ZAMERY.slice(),
+    onpageSeznam: SEO_ONPAGE.slice()
   };
 function T() { return window.Etalon.terminovnik || null; }
 function kresliSeoPrehled(el) {
@@ -61705,8 +63256,22 @@ var r = e.target.closest('[data-akce="otevri"]');
         if (r && T()) { T().otevri(r.dataset.kdy); return; }
         var t = e.target.closest('[data-akce="nalez"]');
 if (t) detail(t.getAttribute('data-id'));
+        var lgKlient = e.target.closest('[data-akce="lgOtevriKlienta"]');
+        if (lgKlient) {
+          var lgApp = A();
+          if (lgApp && D.klient(lgKlient.dataset.id)) lgApp.jdi('klient-plus', lgKlient.dataset.id);
+          return;
+        }
         var sw = e.target.closest('[data-akce^="seo"]');
         if (sw) seoKlik(sw.dataset.akce, sw, el);
+      });
+el.addEventListener('change', function (e) {
+        var vyber = e.target.closest ? e.target.closest('[data-p="lgProjektVyber"]') : null;
+        if (!vyber) return;
+        el.dataset.lgProjekt = vyber.value || '';
+        Z.cvak('kov');
+        var a = A();
+        if (a) a.prekresli();
       });
 var kor = korenOsloveni(el);
       if (kor && O.outreach && O.outreach.sestav && !kor.dataset.osloveniSestaveno) {

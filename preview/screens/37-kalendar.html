@@ -1,88 +1,42 @@
-<!-- KALENDAR (vlna 5B, docs/25-vlna5-funkce.md, oddíl F1).
-     Jeden pohled na to, co přichází, z dat, která už appka má:
-     fáze a termíny zakázek, lhůty faktur, sliby a nálezy Radaru.
-     Nic se tady nepočítá a nic nového se neukládá, všechno dává
-     D.udalosti() v data.js a modul 65-kalendar.js jen kreslí.
+<!-- KALENDAR as planning surface (Liquid Glass rebuild).
+     One surface for everything with a day: agenda first on mobile,
+     month, week and list where they make sense, day detail under the
+     grid after tapping a day. All rows read shared sources live:
+     D.udalostiVse() plus kalendarPlus and D.mojeTerminy() through
+     vseUdalosti() below, obligations through D.terminovnik() and
+     proposal follow ups through D.followup(). Nothing is stored here,
+     so one source never grows a second record next to itself.
+     Writing goes through existing doors only: meetings through
+     Etalon.schuzky, tasks through Etalon.ukoly, promise moves through
+     D.zmen on the slib record, obligations become promises in
+     70-terminy.js. Deep links (data-go) lead to the owning screen,
+     where editing lives.
 
-     Stavba: mřížka měsíce, pod ní sekce dne (rozbaluje se ťuknutím
-     na pole, žádný dialog), tlačítko exportu .ics a tři boky pro desku
-     na 1920 (Upcoming, This week, Legend). Prázdný měsíc kresbí ASCII
-     mřížku a jednu větu, v mřížce i v bocích.
+     MARKS ARE SHAPES, NOT COLORS. The app is black and white with one
+     accent, so kinds differ by shape: filled dot is a job milestone,
+     ring an invoice or any dated deadline, filled square a promise to
+     follow through, diamond a Radar closing, hollow square a meeting,
+     flat bar a task, thin bar a contract ending, triangle my own tax
+     or insurance date, hollow diamond a statutory obligation. The
+     legend reads the same map as the grid, so the two cannot drift.
 
-     MŘÍŽKA POUŽÍVÁ RODINU q-kalendar Z KNIHOVNY (shadcn Calendar,
-     kolega D4): hlavička je .q-kalendar-tyden, pole je .q-den s
-     .dnes a .mimo a s neviditelným cílem dotyku ::after přes 44 bodů.
-     Co knihovna nedá, stojí tady ve stylech níž: buňka se rozšiřuje
-     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, číslo dne
-     stojí u levé hrany buňky (viz pravidlo 3 níž) a pod ním přibývá
-     řada teček podle druhů událostí.
-
-     TEČKY JSOU TVARY, NE BARVY. Appka je černobílá, tak se druhy
-     od sebe poznají tvarem: plný puntík je fáze zakázky, prázdný
-     kroužek lhůta faktury, čtvereček slib a kosodélník nález Radaru.
-     Legenda v boku čte týž seznam, takže se mřížka a legenda nemají
-     kdy rozejít.
-
-     TEXTY ANGLICKY, KOMENTÁŘE ČESKY, podle docs/21-slovnik.md. -->
+     TEXTS ARE ENGLISH, COMMENTS CZECH, per docs/21-slovnik.md. -->
 <style>
-  /* ============================================================
-     HLAVIČKA MĚSÍCE, VLNA 13
-
-     DAVIDOVO ZADÁNÍ z 31. srpna: "chci jeste daleko vice vylepsit
-     Kalendar ..., aby byl perfektne zarovnany a vse bylo hezky na
-     stredu". Do téhle vlny tu stálo pravidlo z vlny 8 s komentářem
-     "Nic neplave uprostřed ničeho": měsíc a rok vlevo, šipky u nich,
-     Today vpravo. Bylo to rozhodnutí a teď se ruší, protože si David
-     vyžádal opak; nezahazuje se tím měření, jen se mění záměr.
-
-     CO BYLO ŠPATNĚ NA DISPLEJI, ne v záměru. Titulek byl .title se
-     dvěma řádky, takže "August" a "2026" stály pod sebou a celá
-     hlavička měřila 96 bodů místo jedné řádky. Šipky byly .q-btn.tichy,
-     tedy vyplněné obdélníky 44 na 44 s vlastní plochou, a Today
-     u pravé hrany, takže v řádce stály tři různě vysoké kusy a nic
-     nesedělo na společné ose. Naměřeno na 402 na 874.
-
-     TEĎ: šipky jsou dvě stejná kolečka na krajích, titulek jedna řádka
-     mezi nimi a středí se tím, že mu obě šipky berou stejnou šířku.
-     Today odešlo dolů k tlačítku exportu, protože obojí je úkon nad
-     kalendářem, ne součást jeho hlavičky.
-     ============================================================ */
+  /* Month header: two 44px round steppers with the title centered
+     between them. Both steppers take the same width, so the title
+     centers itself against the grid below. */
   .s-kalendar .kal-hlava {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
-  }
-
-  /* Vlna 17: sedm buněk 44 px a šest mezer 3 px zabere 326 px.
-     Původní pružná buňka měla 50,3 px na telefonu a 102,2 px na stole;
-     na 375 px přetékala. Pevná geometrie drží stejný dotykový cíl
-     i kresbu. Měsíc a šipky mají stejný střed jako mřížka. */
-  .s-kalendar .kal-hlava {
     width: 326px;
     max-width: 100%;
     margin-inline: auto;
   }
 
-  /* ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13.
-
-     DAVIDOVO ZADÁNÍ: "chci jeste daleko vice vylepsit Kalendar, aby byl
-     perfektne zarovnany a vse bylo hezky na strede". Na telefonu už
-     seděl, na desce ne: hlavička, mřížka, den a export stály každý ve
-     vlastní řadě mřížky desky a vedle nich tři boky, které jsou dohromady
-     vyšší. Přebytek výšky rozdala mřížka do řad ČELA, takže mezi měsícem
-     a prvním dnem zela díra.
-
-     Naměřeno bránou preview/mezery.js, skin Den:
-
-       šířka   díra před   díra po   hustota před   po
-       402      40,0        40,0       12,4 %       12,4 %
-       1440    315,8         ?          6,6 %        ?
-       1920    315,8         ?          5,6 %        ?
-
-     Rozpětí je tři řady, tedy tolik, kolik má obrazovka boků (nejbližší
-     události, běžný týden, legenda teček). Je to týž prostředek, jakým
-     vlna 13 srovnala Runway, Data, Připojení, Zápis a Hledání; dotaz je
-     na kontejner desky, ne na okno, protože o dráhách rozhoduje deska. */
+  /* The head and the grid below are one reading on desktop: the head
+     spans the side rails instead of leaving a gap above the first day.
+     Same container query as Runway and its peers use. */
   @container deska (min-width: 858px) {
     body.app .view > .screen.s-kalendar > .stage > .celo-tok { grid-row: span 3; }
   }
@@ -97,8 +51,8 @@
     color: var(--ink);
   }
   .s-kalendar .kal-rok { color: var(--ink-3); }
-  /* Šipka je kolečko o dotykovém cíli, ne vyplněné tlačítko: hlavička
-     nese jediné plné čtení, a to je jméno měsíce. */
+  /* The stepper is a touch circle, not a filled button: the header
+     carries one reading, the month name. */
   .s-kalendar .kal-sipka {
     width: 44px;
     height: 44px;
@@ -110,28 +64,29 @@
     color: var(--ink-2);
     border-radius: 50%;
     cursor: pointer;
-    transition: background-color var(--t-stav, 0.15s) var(--ease),
-                color var(--t-stav, 0.15s) var(--ease);
   }
-  /* Kresba je táž jako u .back v knihovně: tah 1,6 bodu, žádná výplň,
-     barva z prvku. Bez tohohle by šipka byla černá plocha, protože
-     výchozí fill svg je černá a stroke žádný. */
+  /* The drawing matches .back in the library: 1.6pt stroke, no fill,
+     current color. Without it the arrow would be a black area,
+     because the default svg fill is black with no stroke. */
   .s-kalendar .kal-sipka svg {
     stroke: currentColor;
     stroke-width: 1.6;
     fill: none;
-    transition: transform var(--t-stav, 0.15s) var(--ease);
   }
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
-  /* Stisk posune šipku tam, kam ukazuje, stejně jako u .back. Měsíc se
-     tím pod prstem rozjede na tu stranu, na kterou se listuje. */
   .s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
   .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
-  .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
+  .s-kalendar .kal-sipka:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
 
-  /* Mřížka: pevné sloupce 48 bodů, jako má knihovna své 36. Pevná
-     místo počítaná ze šířky obalu, aby měl kalendář na stole i na
-     telefonu týž tvar buňky (docs/knihovna, oddíl Kalendář). */
+  /* View toolbar takes the full head width and splits it evenly:
+     four views are four equal choices. Each segment lands on 44px
+     through the q-nastroje family. */
+  .s-kalendar .kal-nastroje { width: 100%; }
+  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; min-width: 0; }
+
+  /* Grid: fixed 44px columns, seven of them with 3px gaps take 326px.
+     Fixed instead of fluid so the phone and the desk draw the same
+     cell and nothing overflows at 402. */
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
@@ -141,130 +96,67 @@
     max-width: 100%;
     margin-inline: auto;
   }
-  /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
-     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
-     na Kalendáři hlásila jako hodnotu mimo. Vnitřní mezery mřížky
-     (gap: 3px) se nechávají: mřížka je tabulka a rozestup buněk je
-     její sazba, ne mezera mezi bloky. */
   .s-kalendar .kal-dny { margin-top: var(--s1); }
 
-  /* ============================================================
-     BUŇKA DNE: OBSAH NA STŘED, A PŘESTO JEDNA OSA, VLNA 13
-
-     VLNA 9 SROVNALA OBSAH BUŇKY DOLEVA a měla k tomu důvod, který
-     platí dál: středěná číslice dělá ze sloupce dvě osy místo jedné,
-     protože dvojciferný den má inkoust široký 14 bodů a jednociferný 7,
-     takže se při středění rozejdou o 3,5 bodu. To je přesně pásmo,
-     které pravidlo 3 zadání zakazuje (0,5 az 4,0), a brána kompozice
-     jich tehdy napočítala deset na 402, sedm na 1440 a šest na 1920.
-
-     DAVID SI 31. SRPNA VYŽÁDAL STŘED. Vyhovět a nevrátit deset
-     téměř-os jde jedním způsobem: číslice dostane PEVNÉ POLE 28 na 28
-     bodů. Písmo už tabulkové číslice má (font-variant-numeric níž),
-     takže dvě číslice měří vždycky totéž bez ohledu na to, jaké jsou;
-     v pevném poli má tedy "7" i "27" stejně široký rámeček a oba se
-     vystředí na tutéž osu. Rozdíl mezi sloupci je nula, stejně jako
-     po vlně 9, jen je obsah uprostřed. Pole je zároveň to kolečko,
-     kterým se kreslí dnešek a vybraný den, viz .kal-cislo níž.
-
-     Odsazení --kal-vlevo tím zaniká: buňka středí, nemá se od čeho
-     odsazovat. Zůstalo jako nula, aby se pravidlo dneška pod ním
-     nemuselo přepisovat.
-     ============================================================ */
-  .s-kalendar { --kal-vlevo: 0px; }
-
-  /* Buňka dne. Číslo nahoře, tečky pod ním, obojí na střed. Výška 44
-     bodů drží cíl dotyku na celém poli, ne jen na čísle. */
+  /* Day cell. Number on top, marks below, both centered. Fixed 44px
+     on both axes: the touch target and the drawing are one thing. */
   .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
+    min-height: 44px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     padding: 0;
-    min-height: 52px;
   }
-  /* DNEŠEK JE KOLEČKO KOLEM ČÍSLA, NE RÁMEČEK KOLEM BUŇKY. Knihovna
-     kreslí dnešek rámem přes celou buňku (.q-den.dnes), a buňka měří
-     52 na 52 bodů, takže z toho byl na mřížce jeden velký zaoblený
-     čtverec mezi samými holými čísly: naměřeno na 402 buňka 52 na 52
-     proti číslici 14 na 12. Kolečko o 28 bodech kolem číslice čte
-     stejně jako na iOS a rytmus mřížky nechá být.
-
-     Rám buňky se ruší, jinak by kreslily obě značky naráz. */
+  .s-kalendar .kal-dny .q-den.mimo { border: 0; background: none; }
+  /* Today is a ring around the number, not a frame around the cell.
+     A full cell frame would draw one big rounded square among bare
+     numbers. The ring is a border, never a shadow: shadows outside
+     lg- tokens trip the STROP_MIMO ratchet. */
   .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
-  /* 2. září, opravář: linka --ink-3, ne --ink-2. Prstenec dneška a
-     obrys tečky faktury níž nesly 0,7 tuše a byly to dva vlastní
-     recepty stínu (vnější a vnitřní 0,7), zatímco jezdec voliče a vaz
-     výhledu nesou touž vlasovou linku v 0,6 (--ink-3): projdi.js
-     v Noci počítal 8 různých receptů mimo žebřík proti stropu 7 a
-     ten osmý (rám nabídky v Noci) leží v knihovna.css. Sloučením na
-     --ink-3 odchází z appky dva recepty (Den 7 na 5, Noc 8 na 6).
-     Kontrast linky: 0,6 černé na bílé 4,0:1, v Noci 0,55 bílé na
-     #2a2d33 6,7:1, laťka 3:1 (WCAG 1.4.11) drží. */
   .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
-  /* Vybraný den je plné kolečko v akcentu, tedy táž velikost a týž tvar
-     jako dnešek, jen vyplněný: dvě různé značky pro dva různé stavy na
-     jedné mřížce se musí lišit výplní, ne tvarem. Knihovna barví celou
-     buňku, což by na středěné mřížce udělalo obarvený obdélník. */
+  /* The picked day is the same ring filled with the accent: two marks
+     for two states on one grid must differ by fill, not by shape. */
   .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
   .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
     border-radius: 50%;
+    border: 1px solid transparent;
     background: var(--akcent);
     color: var(--akcent-tuz);
-    box-shadow: none;
   }
+  .s-kalendar .kal-dny .q-den:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 1px; }
 
-  /* Hlavička týdne se středí stejně jako číslice pod ní. */
+  /* Weekday header centers like the digits below it. */
   .s-kalendar .kal-hlavicka > span {
     justify-items: center;
     text-align: center;
     padding-left: 0;
   }
 
-  /* Číslo dne stojí v pevném poli 28 na 28 bodů, VŽDYCKY, ne jen když
-     je dnešek nebo vybraný den. Dvě věci tím sedí naráz:
-
-     1. STŘED. Bez pevného pole se jednociferné a dvojciferné dny
-        vystředí na osy vzdálené 3,5 bodu a pravidlo 3 to počítá jako
-        téměř-osy, tedy přesně ten nález, který vlna 9 z kalendáře
-        odstraňovala. S pevným polem je rozdíl mezi sloupci nula.
-     2. PROKLAD. Kolečko dneška a vybraného dne mělo vlastní výšku
-        a s ní i vlastní proklad 28 bodů, zatímco ostatní čísla měla
-        proklad z písma: dvě hodnoty tam, kde stačí jedna. Naměřeno
-        bránou kompozice, pravidlo 5: prokladů 7 proti 6 v rohatce.
-        Jedno pole pro všechny dny vrací číslo zpátky na 6 a kolečku
-        zbude jen tvar a barva, tedy to, co ho odlišuje.
-
-     Písmo má tabulkové číslice, takže dvě číslice měří vždycky totéž
-     a v poli 28 bodů se vystředí bez ohledu na to, jaké jsou. */
+  /* The digit always sits in a fixed 28px field, so one and two digit
+     days center on the same axis and the today ring never changes the
+     line box. Tabular figures keep every pair equally wide. */
   .s-kalendar .kal-cislo {
     font-size: var(--t6);
     font-variant-numeric: tabular-nums;
     color: inherit;
     display: inline-block;
+    box-sizing: border-box;
     width: 28px;
     height: 28px;
-    line-height: 28px;
+    line-height: 26px;
     text-align: center;
+    border: 1px solid transparent;
   }
 
-  /* Řada teček pod číslem. Maximálně tři tvary a vedle nich číslo
-     počtu, když je událostí víc než třetina. */
-  /* Lišta pohledů stojí pod hlavičkou přes celou šířku ČELA a její
-     kusy se o ni dělí rovným dílem: tři pohledy jsou rovnocenné volby,
-     ne jedna hlavní a dvě vedlejší. Na 402 vychází na kus 118 bodů,
-     tedy ikona 20, mezera 6 a popisek do 60 bodů, což je i nejdelší
-     z těch tří slov (Month 45). */
-  .s-kalendar .kal-nastroje { width: 100%; }
-  .s-kalendar .kal-nastroje > * { flex: 1; justify-content: center; }
-
+  /* Marks row under the digit. At most three shapes, then a count. */
   .s-kalendar .kal-tecky {
     display: inline-flex;
     align-items: center;
@@ -273,95 +165,56 @@
   }
   .s-kalendar .kal-tecka {
     display: inline-block;
+    box-sizing: border-box;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--ink-2);
+    border: 0;
     flex: none;
   }
+  /* Ring: invoice and dated deadline. Border instead of the old inset
+     shadow, which has no standing outside lg- tokens. */
   .s-kalendar .kal-tecka.t-faktura {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-3);
   }
   .s-kalendar .kal-tecka.t-slib { border-radius: 1px; }
   .s-kalendar .kal-tecka.t-nalez { border-radius: 1px; transform: rotate(45deg); }
-  /* DVA NOVÉ DRUHY, VLNA 16 (mezera M13). Deadline úkolu a konec
-     smlouvy chodí od téhle vlny do mřížky spolu se čtyřmi původními
-     druhy (vseUdalosti v 65-kalendar.js). Kalendář nerozlišuje druhy
-     BARVOU, ale TVAREM, protože barvu nerozezná každý a doktrína má
-     jeden akcent; tvary jsou tedy dva zbylé, které se na pěti bodech
-     ještě dají rozeznat: ležatá čárka a svislá.
-     Rozměr zůstává 5 na 5 bodů jako u ostatních teček, mění se jen
-     ta strana, která se sráží, takže řádka teček pod číslem dne má
-     dál stejnou výšku a mřížka se nepřepočítá. */
+  /* Meeting: hollow square. Reads against the filled promise square
+     and the filled radar diamond at five points. */
+  .s-kalendar .kal-tecka.t-schuzka {
+    background: none;
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+  }
+  /* Task deadline: flat bar. Contract ending: thin bar. Both keep the
+     5px footprint so the marks row never recomputes. */
   .s-kalendar .kal-tecka.t-ukol { border-radius: 1px; height: 2px; }
   .s-kalendar .kal-tecka.t-smlouva { border-radius: 1px; width: 2px; }
-  /* SEDMÝ DRUH: MOJE VLASTNÍ LHŮTA (záloha na daň, pojistné, přiznání
-     k DPH). Vrací je D.mojeTerminy() z datové vrstvy, tedy hotové a na
-     jednom místě.
-
-     TROJÚHELNÍK, NE PRSTENEC. Prstenec by se kreslil box-shadow a ten
-     v kůži Surface nemá platnost: pohyb.css má
-     .plochy * { box-shadow: none !important }, takže by značka byla
-     v jedné kůži vidět a ve druhé ne, a obcházet to novým receptem
-     stínu smlouva vlny zakazuje. Ořez je čistý tvar, platí v obou
-     kůžích stejně a na pěti bodech se od kolečka, kroužku, čtverečku
-     i kosočtverce pozná. Rozměr zůstává 5 na 5, takže se řádka teček
-     pod číslem dne nepřepočítá. */
+  /* My own deadline (tax advance, insurance, VAT return): triangle.
+     Clip, not shadow: the flat skin zeroes every box-shadow, so a
+     shadow mark would show in one skin and vanish in the other. */
   .s-kalendar .kal-tecka.t-moje {
     border-radius: 0;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
-  /* VZORKY LEGENDY MAJÍ TÝŽ TVAR JAKO ZNAMÉNKA V MŘÍŽCE (K.legenda
-     z preview/kresba.js kreslí obecný vzorek 12 na 3 body, tedy
-     proužek pro čáru grafu). Kalendář nerozlišuje druhy barvou, ale
-     TVAREM: kolečko, kroužek, čtvereček a kosočtverec (viz .kal-tecka
-     výš), takže by proužek legendy popisoval čtyřikrát totéž. Pravidlo
-     jen přepíše rozměr a tvar vzorku, sazbu a souhru legendy nechává
-     na kresbě.
-
-     Pátý vzorek je sytost buňky, tedy 11 bodů čtverce v barvě stupně 3,
-     na stejné míře jako buňka mřížky příspěvků (--graf-stupen-3, na něm
-     tuš 5,60:1, grafy.css oddíl HUSTOTA V KALENDÁŘI). */
-  .s-kalendar .graf-legenda .vzorek {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--ink-2);
-  }
-  .s-kalendar .graf-legenda .vzorek.kal-faktura {
+  /* Statutory obligation from the obligations table: hollow diamond.
+     Hollow against the filled radar diamond, angled against the
+     hollow meeting square. */
+  .s-kalendar .kal-tecka.t-povinnost {
     background: none;
-    box-shadow: inset 0 0 0 var(--w-s) var(--ink-3);
+    border: 1px solid var(--ink-2);
+    border-radius: 1px;
+    transform: rotate(45deg);
   }
-  .s-kalendar .graf-legenda .vzorek.kal-slib { border-radius: 1px; }
-  .s-kalendar .graf-legenda .vzorek.kal-nalez { border-radius: 1px; transform: rotate(45deg); }
-  .s-kalendar .graf-legenda .vzorek.kal-hustota {
-    width: 11px;
-    height: 11px;
-    border-radius: 2px;
-    background: var(--graf-stupen-3, var(--ink-2));
+  /* Proposal follow up: hollow dot. Hollow against the filled job
+     dot, round against every angled mark. */
+  .s-kalendar .kal-tecka.t-followup {
+    background: none;
+    border: 1px solid var(--ink-2);
   }
-
-  /* Na 1194 px má legenda 240,66 px, obecná mřížka s nowrap však
-     držela minimum 297,97 px. V obou skinech tím stage měřila
-     scrollWidth 955 proti clientWidth 954. Kalendář má právě vzorek,
-     jméno a vysvětlení: oba textové sloupce se mohou zúžit a zalomit. */
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda .kus {
-    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.4fr);
-    min-width: 0;
-  }
-  .s-kalendar [data-p="kalLegenda"] .graf-legenda :is(.jmeno, .hodnota) {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   .s-kalendar .kal-kolik {
-    /* Z 10 na 11 bodů, vlna čitelnosti: počet teček se čte palcem
-       za pochodu a byl to poslední numerický text pod 11 body. */
     font-size: 11px;
     line-height: 1;
     font-weight: 400;
@@ -370,34 +223,28 @@
     margin-left: 1px;
   }
 
-  /* Tečka v legendě stojí v textu řádku, ne v mřížce, a stojí ZA
-     popiskem. Před popiskem odsouvala text o 11 bodů (tečka 5 a mezera
-     6) a bok tím dostal druhou osu jen kvůli legendě: naměřeno na 1440
-     osa 821,5 pro nadpis boku i pro řádky Upcoming a This week, ale
-     832,5 pro čtyři řádky legendy. Za popiskem čtou všechny řádky boku
-     z jedné osy a tečka je pořád u svého jména. */
-  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  /* Legend reads the same shapes as the grid. The mark sits after its
+     name so every side rail row reads from one axis. */
   .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
   .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  /* Busy day sample: density swatch, same size as the contribution
+     grid cells. Background color, no shadow. */
+  .s-kalendar .kal-tecka.t-hustota {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--graf-stupen-3, var(--ink-2));
+  }
 
-  /* Datum v řádku Upcoming jde pod jméno, ne za něj. Za jménem začínalo
-     tam, kam ho posunula šířka jména, takže dvě jména stejné šířky
-     z něj udělala osu navíc: naměřeno na 1440 osa 907,5 ("· Sep 10"
-     a "· Oct 11") a 971,5, na 1920 osa 796,5, na 402 osy 102,0 a 177,0.
-     Pod jménem čte datum z osy boku. Ťukací cíl řádku tím zároveň
-     vyroste z 36,3 bodu nad laťku 44, viz pravidlo 6 níž. */
+  /* Upcoming rows: the date goes under the name, not after it. After
+     the name it started wherever the name width pushed it, which made
+     one extra axis per name width. Under the name it reads from the
+     rail axis, and the row grows past the 44px touch bar on its own. */
   .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
-
-  /* PRAVIDLO 6, DOTYK. Řádek Upcoming je ťukací cíl, nese data-go, a
-     měřil 36,3 bodu na výšku, tedy pod laťkou 44, kterou žádá doktrína
-     (03-design.md, Přístupnost bod 9) i preview/projdi.js. Takové řádky
-     byly čtyři na 402 i na 1440 a dva na 1920, a byly to jediné cíle
-     Kalendáře pod laťkou: pole dne měří 48 na 52 a výjimku podle WCAG
-     2.2 SC 2.5.8 nepotřebuje. 44 je dolní mez, ne rozměr, text si výšku
-     bere dál sám. */
   .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 
-  /* Prázdný měsíc. Kresba je tuš 3 z etalonu (.ascii), věta taky. */
+  /* Empty month drawing. Ink 3 from the etalon, same as the sentence. */
   .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }
   .s-kalendar .kal-veta {
     margin-top: var(--u);
@@ -405,6 +252,126 @@
     line-height: 1.45;
     color: var(--ink-3);
   }
+
+  /* AGENDA. The default view on mobile: one chronological surface with
+     range, type and relation filters above it. Everything wraps, so
+     402 never overflows: rows are minmax(0, 1fr), names break anywhere,
+     the right column keeps its width and never pushes the row out. */
+  .s-kalendar .plan-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lg-space-sm);
+  }
+  .s-kalendar .plan-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--lg-space-lg);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    background: var(--lg-glass-fill);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-full);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-chip[aria-pressed="true"] {
+    color: var(--lg-text-primary);
+    background: var(--lg-glass-fill-elevated);
+    border-color: var(--lg-focus);
+  }
+  .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-filtry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lg-space-sm);
+    min-width: 0;
+  }
+  .s-kalendar .plan-pole { display: block; min-width: 0; }
+  .s-kalendar .plan-pole .lbl { display: block; margin-bottom: 4px; }
+  .s-kalendar .plan-pole .lg-input { max-width: 100%; }
+  .s-kalendar .plan-radek {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--lg-space-md);
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-glass-fill);
+    color: var(--lg-text-primary);
+    font: inherit;
+    font-size: var(--lg-font-size-md);
+    line-height: var(--lg-line-base);
+    text-align: left;
+  }
+  button.s-kalendar.plan-radek,
+  .s-kalendar button.plan-radek { cursor: pointer; }
+  .s-kalendar .plan-radek + .plan-radek { margin-top: var(--lg-space-sm); }
+  .s-kalendar .plan-radek:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-znacka {
+    flex: none;
+    width: 16px;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s-kalendar .plan-telo { flex: 1 1 auto; min-width: 0; }
+  .s-kalendar .plan-nazev {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--lg-text-primary);
+  }
+  .s-kalendar .plan-pod {
+    display: block;
+    min-width: 0;
+    margin-top: 2px;
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    color: var(--lg-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .s-kalendar .plan-bok {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 40%;
+  }
+  .s-kalendar .plan-bok .lg-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .s-kalendar .plan-ukon {
+    flex: none;
+    align-self: center;
+    min-height: 44px;
+    padding: 0 var(--lg-space-md);
+    font: inherit;
+    font-size: var(--lg-font-size-sm);
+    color: var(--lg-text-secondary);
+    background: none;
+    border: 1px solid var(--lg-glass-border);
+    border-radius: var(--lg-radius-sm);
+    cursor: pointer;
+  }
+  .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+  .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-kalendar .plan-skupina {
+    margin: var(--lg-space-xl) 0 var(--lg-space-sm);
+    font-size: var(--lg-font-size-sm);
+    line-height: var(--lg-line-base);
+    font-weight: 600;
+    color: var(--lg-text-secondary);
+  }
+  .s-kalendar .plan-skupina:first-child { margin-top: 0; }
+  .s-kalendar [data-p="agendaSeznam"] .lg-empty { margin-top: var(--lg-space-sm); }
 </style>
 <div class="phone">
   <div class="screen s-kalendar" data-slot="kalendar">
@@ -416,23 +383,11 @@
 
     <div class="stage">
 
-      <!-- ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13. Hlavička, měsíční mřížka,
-           den pod ní a export jsou jedno čtení a na desce se tak
-           i chovají; rozpětí řad drží pravidlo .celo-tok ve stylu výš. -->
       <div class="celo-tok">
-        <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
-             středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
-             tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
-             u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
-             obrátila podle zadání: název doprostřed, ovládání po stranách,
-             Today dolů k .ics, kam patří, protože obojí je úkon nad
-             zobrazeným měsícem, ne jeho jméno.
-
-             ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
-             v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
-             jako menší a větší, ne jako předchozí a další. Zbytek appky
-             kreslí šipky cestou path v svg (.back v etalon.css), takže
-             i tady, a jsou pak stejně silné jako všechny ostatní. -->
+        <!-- Header is a 44 / 1fr / 44 grid: stepper, centered month
+             with year, stepper. Stepper icons are svg paths, never
+             typed brackets: the typeface would draw them as less and
+             greater signs, not as previous and next. -->
         <div class="kal-hlava">
           <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -443,29 +398,21 @@
           </button>
         </div>
 
-        <!-- LIŠTA POHLEDŮ (Kokonut UI toolbar.tsx 1.0.0, rodina
-             q-nastroje v preview/kokonut.css).
-
-             Tři pohledy na tentýž měsíc, ne tři obrazovky: Month je
-             mřížka šesti týdnů, Week jen ten týden, ve kterém stojí
-             vybraný den (nebo dnešek), List je celý měsíc po řádcích
-             bez mřížky. Kalendář na telefonu 402 měl do 2. září mřížku
-             vysokou 264 bodů a pod ní seznam dne; kdo hledal jeden
-             konkrétní termín, rolovat musel tak jako tak, protože
-             mřížka sama termíny nejmenuje. List je odpověď na tuhle
-             otázku a Week na tu druhou, tedy "co mě čeká teď".
-
-             POPISEK VYBRANÉHO KUSU STOJÍ VŽDYCKY V DOM (rodina ho drží
-             ve slotu pevné šířky), takže se sousedé při přepnutí
-             neposunou o bod (vkus H3); FLIP jezdce obsluhuje kokonut.js
-             přes P.presun za stráží.
-
-             Přepínač zámku se sem nedává: kalendář nic nezamyká
-             a vypínač bez následku je ozdoba (vkus P1). -->
+        <!-- View toolbar (Kokonut UI toolbar family, q-nastroje). Four
+             views of the same days, not four screens: Agenda is the
+             chronological list and the default on mobile, Month is the
+             six week grid, Week is the week of the picked day, List is
+             the month row by row. The module only listens for q-nastroj;
+             switching segments, aria-pressed and the slider belong to
+             the family. -->
         <div class="q-nastroje kal-nastroje mt2" role="toolbar"
              aria-label="Calendar view" data-p="kalPohledy"
              data-nastroje data-putovni="vodorovne">
-          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="mesic">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="agenda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+            <span class="q-nastroje-popisek">Agenda</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="mesic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg>
             <span class="q-nastroje-popisek">Month</span>
           </button>
@@ -479,10 +426,51 @@
           </button>
         </div>
 
-        <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
-             níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
-             července v první řadě; appka ji přepíše z dat. -->
-        <div class="mt3" data-p="mrizka">
+        <!-- AGENDA. The planning surface itself: range without opening
+             the grid (overdue, today, upcoming), type filter with its
+             own visual word per kind, relation filters for client,
+             project and person, and creation next to the list. The
+             module fills the list and the selects; static content below
+             is only the gallery shape. -->
+        <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
+          <span class="lbl">Agenda</span>
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
+            <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
+          </div>
+          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+          </div>
+          <div class="plan-filtry mt1">
+            <label class="plan-pole"><span class="lbl">Client</span><select class="lg-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+            <label class="plan-pole"><span class="lbl">Project</span><select class="lg-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+            <label class="plan-pole"><span class="lbl">Person</span><select class="lg-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+          </div>
+          <div class="plan-tvorba mt2">
+            <button class="lg-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
+            <button class="lg-btn" type="button" data-akce="pridejUkol">Add a task</button>
+            <button class="lg-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </div>
+          <div class="mt2" data-p="agendaSeznam">
+            <div class="lg-empty">
+              <b>Nothing planned</b>
+              <span>Deadlines, meetings, follow-ups and tasks land here with their day.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Month and week grid: weekday header and day cells are drawn
+             by the module. The sample below is August 2026, starting on
+             a Saturday, so five July days open the first row; the app
+             overwrites it from live data. -->
+        <div class="mt3" data-p="mrizka" hidden>
           <div class="q-kalendar-tyden kal-hlavicka">
             <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
           </div>
@@ -511,7 +499,7 @@
             <button class="q-den kal-den" type="button" data-den="2026-08-17"><span class="kal-cislo">17</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-18"><span class="kal-cislo">18</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-19"><span class="kal-cislo">19</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-20"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-slib"></i><b class="kal-kolik">5</b></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-20"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-schuzka"></i><b class="kal-kolik">5</b></span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-21"><span class="kal-cislo">21</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-22"><span class="kal-cislo">22</span></button>
             <button class="q-den kal-den" type="button" data-den="2026-08-23"><span class="kal-cislo">23</span></button>
@@ -532,76 +520,79 @@
           </div>
         </div>
 
-        <!-- SEZNAM CELÉHO MĚSÍCE, tedy pohled List. Stojí ve značkách
-             pod mřížkou a je zakrytý, dokud lišta nepřepne: je to táž
-             data jako v mřížce, jen po řádcích. Kreslí O.kalendar
-             v moduly/65-kalendar.js. -->
+        <!-- Whole month row by row, the List view. Same events as the
+             grid, drawn by O.kalendar in moduly/65-kalendar.js. -->
         <div class="mt3" data-p="kalSeznamBlok" hidden>
           <span class="lbl">Month · Events</span>
-          <div class="q-seznam mt1" data-p="kalSeznam"></div>
-        </div>
-
-        <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:
-             den je část stránky. Položky vedou tam, kde daná věc bydlí
-             (Job detail, Invoice draft, Promises, Radar), stejným
-             mechanikem data-go jako rozcestník. -->
-        <div class="mt4">
-          <span class="lbl">Day · Events</span>
-          <div class="pod mt1 muted" data-p="denPod">Friday · Aug 14</div>
-          <div class="q-seznam mt1" data-p="denSeznam">
-            <button class="q-polozka klik" type="button" data-go="faktura" data-id="p1">
-              <span class="telo">
-                <span class="nazev">Invoice 003</span>
-                <span class="druhy">Invoice due · 24,000 Kč</span>
-              </span>
-            </button>
-            <button class="q-polozka klik" type="button" data-go="sliby" data-id="s1">
-              <span class="telo">
-                <span class="nazev">Send the revised proposal</span>
-                <span class="druhy">Promise · open</span>
-              </span>
-            </button>
+          <div class="q-seznam mt1" data-p="kalSeznam">
+            <div class="lg-empty">
+              <b>Nothing this month</b>
+              <span>Deadlines, meetings and promises show up here as they are made.</span>
+            </div>
           </div>
         </div>
 
-        <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
-             celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
+        <!-- Day under the grid. Opens by tapping a cell, no dialog: the
+             day is part of the page. Rows lead where each thing lives
+             (job detail, invoice draft, promises, radar) through the
+             same data-go mechanic as the crossroads. -->
+        <div class="mt4">
+          <span class="lbl">Day · Events</span>
+          <div class="pod mt1 muted" data-p="denPod">Tap a day in the grid.</div>
+          <div class="q-seznam mt1" data-p="denSeznam">
+            <div class="lg-empty">
+              <b>No day picked</b>
+              <span>Tap a day in the grid to see what it carries.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export to the phone calendar. The whole visible month as
+             all-day VEVENTs, UID built from the kind and the source row
+             id, so re-exporting never duplicates a phone entry. -->
         <div class="center mt3">
-          <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-          <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
+          <button class="lg-btn" type="button" data-akce="dnes">Today</button>
+          <button class="lg-btn" type="button" data-akce="ics">Download .ics</button>
         </div>
       </div>
 
-      <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
-           vlastní dráha, na telefonu sekce pod exportem. -->
+      <!-- Rail 1: nearest five events across all months. Own lane on
+           the desk, a section under the export on the phone. -->
       <div class="deska-bok mt4" data-p="bokPripravy">
         <span class="lbl">Upcoming · Next five</span>
         <div class="list tight mt2" data-p="kalPripravy">
-          <div class="row" data-go="zakazka" data-id="z1"><span class="k">Website redesign<span class="muted"> · Aug 20</span></span><span class="v muted">in 5 days</span></div>
-          <div class="row" data-go="radar"><span class="k">Database migration<span class="muted"> · Sep 2</span></span><span class="v muted">in 13 days</span></div>
+          <div class="lg-empty">
+            <b>Nothing planned ahead</b>
+            <span>The nearest five events line up here.</span>
+          </div>
         </div>
       </div>
 
-      <!-- BOK 2: běžný týden podle druhů. -->
+      <!-- Rail 2: current week by kind. -->
       <div class="deska-bok mt3">
         <span class="lbl">This week · Counts</span>
         <div class="list tight mt2" data-p="kalTyden">
-          <div class="row"><span class="k">Job phase</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">Promise</span><span class="v tab">2</span></div>
+          <div class="lg-empty">
+            <b>Nothing this week</b>
+            <span>Event counts by kind line up here.</span>
+          </div>
         </div>
       </div>
 
-      <!-- BOK 3: legenda teček. Čte tuž mapu jako mřížka. -->
+      <!-- Rail 3: mark legend. Reads the same map as the grid. -->
       <div class="deska-bok mt3">
         <span class="lbl">Legend · Marks</span>
         <div class="list tight mt2" data-p="kalLegenda">
-          <div class="row"><span class="k"><i class="kal-tecka t-zakazka"></i>Job phase</span><span class="v muted">deadline of a job</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-faktura"></i>Invoice due</span><span class="v muted">payment due on an invoice</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-slib"></i>Promise</span><span class="v muted">day a promise is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-nalez"></i>Radar finding</span><span class="v muted">closes of a Radar finding</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-ukol"></i>Task deadline</span><span class="v muted">day a task is due</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-smlouva"></i>Contract ends</span><span class="v muted">day a contract runs out</span></div>
-          <div class="row"><span class="k"><i class="kal-tecka t-moje"></i>My own deadline</span><span class="v muted">my own tax or insurance date</span></div>
+          <div class="row"><span class="k">Job milestone<i class="kal-tecka t-zakazka" aria-hidden="true"></i></span><span class="v muted">deadline of a job</span></div>
+          <div class="row"><span class="k">Deadline<i class="kal-tecka t-faktura" aria-hidden="true"></i></span><span class="v muted">payment due on an invoice</span></div>
+          <div class="row"><span class="k">Follow-up<i class="kal-tecka t-slib" aria-hidden="true"></i></span><span class="v muted">day a promise is due</span></div>
+          <div class="row"><span class="k">Milestone<i class="kal-tecka t-nalez" aria-hidden="true"></i></span><span class="v muted">closes of a Radar finding</span></div>
+          <div class="row"><span class="k">Meeting<i class="kal-tecka t-schuzka" aria-hidden="true"></i></span><span class="v muted">agreed meeting</span></div>
+          <div class="row"><span class="k">Task<i class="kal-tecka t-ukol" aria-hidden="true"></i></span><span class="v muted">day a task is due</span></div>
+          <div class="row"><span class="k">Contract ends<i class="kal-tecka t-smlouva" aria-hidden="true"></i></span><span class="v muted">day a contract runs out</span></div>
+          <div class="row"><span class="k">My own deadline<i class="kal-tecka t-moje" aria-hidden="true"></i></span><span class="v muted">my own tax or insurance date</span></div>
+          <div class="row"><span class="k">Obligation<i class="kal-tecka t-povinnost" aria-hidden="true"></i></span><span class="v muted">statutory duty from Deadlines</span></div>
+          <div class="row"><span class="k">Proposal nudge<i class="kal-tecka t-followup" aria-hidden="true"></i></span><span class="v muted">sent offer with no reply</span></div>
         </div>
       </div>
 

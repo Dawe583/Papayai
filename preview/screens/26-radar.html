@@ -730,6 +730,40 @@
     .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
+<style>
+  /* LG PRACOVNI PROSTOR WEBU. Prosty obal bez plochy, plocha az
+     v .lg-card uvnitr slotu, prazdno primo ve slotu pres .lg-empty.
+     Zadny vlastni stin, jen lg- tokeny z design-system.css. Sirka se
+     nepise, text se lame. Vsechny cile drzi 44 px. Na 402 jeden
+     sloupec, na desce tri drahy jako zbytek panelu. */
+  .s-radar .lg-blok { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok > h2 { margin: 0 0 var(--lg-space-sm); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); color: var(--lg-text-primary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok > p.lg-pod { margin: 0 0 var(--lg-space-md); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); color: var(--lg-text-secondary); overflow-wrap: anywhere; }
+  .s-radar .lg-blok [data-p] { display: block; min-width: 0; max-width: 100%; }
+  .s-radar .lg-blok .lg-card { margin-top: var(--lg-space-md); }
+  .s-radar .lg-blok [data-p] > .lg-card:first-child { margin-top: 0; }
+  .s-radar .lg-blok [data-p] > .lg-empty:first-child { margin-top: 0; }
+  .s-radar .lg-radek { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lg-space-md); min-width: 0; padding: var(--lg-space-sm) 0; border-top: 1px solid var(--lg-glass-border); }
+  .s-radar .lg-radek:first-child { border-top: 0; padding-top: 0; }
+  .s-radar .lg-radek .lg-jmeno { flex: 1 1 auto; min-width: 0; color: var(--lg-text-primary); font-size: var(--lg-font-size-md); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-radek .lg-vedle { flex: none; max-width: 45%; color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); font-variant-numeric: var(--lg-numerals); text-align: right; overflow-wrap: anywhere; }
+  .s-radar .lg-sub { display: block; margin-top: var(--lg-space-xs); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-popis { display: block; margin: 0 0 var(--lg-space-sm); color: var(--lg-text-secondary); font-size: var(--lg-font-size-sm); line-height: var(--lg-line-base); overflow-wrap: anywhere; }
+  .s-radar .lg-chipy { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-radar .lg-akce { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); margin-top: var(--lg-space-md); }
+  .s-radar .lg-akce .lg-btn { min-height: 44px; }
+  .s-radar .lg-radek .lg-vedle .lg-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-input { min-height: 44px; box-sizing: border-box; max-width: 100%; }
+  .s-radar [data-panel="web"] .seo-sekce .q-btn { min-height: 44px; }
+  .s-radar [data-panel="web"] .lg-blok .lg-card { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="web"] .lg-blok .lg-empty { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .s-radar [data-panel="osloveni"] .prep span,
+  .s-radar [data-panel="osloveni"] .cil .prep span { display: inline-flex; align-items: center; min-height: 44px; }
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-blok { grid-column: auto; }
+    body.app .view .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .lg-siroka { grid-column: span 2; }
+  }
+</style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
     <i class="notch"></i>
@@ -1392,19 +1426,24 @@ dsak.tech</div>
 
       </div>
 
-      <!-- PANEL WEB. Ctvrta poloha volice, SEO tracker (vlna 16,
-           docs/39-vlna16.md, zdroj chovani open-seo). Pet bloku: rank
-           tracker se jiskrou historie, audit checklist se zdravim 0 az
-           100, denik zpetnych odkazu, AI viditelnost a GSC import
-           z CSV. Zadny scraping, zadny klic: rucni evidence a soubor.
-           Kolekce seoData je jeden objekt, kresli ho 90-radar.js.
-           Navrhova pravda je zacatek: zadne slovo, zadny odkaz. -->
+      <!-- PANEL WEB. Ctvrta poloha volice, SEO workspace. Stare oddily
+           zustavaji se svymi sloty: rank tracker s rucnimi merenimi
+           a zamerem, checklist rucni evidence bez skore webu, denik
+           zpetnych odkazu, AI viditelnost a GSC import z CSV, ktery
+           radky pripojuje. Pod nimi stoji LG pracovni prostor: vyber
+           webu, mereny audit vybraneho webu s historii, inventar
+           stranek, on page checklist a stav pripojeni s kvotami.
+           Merena, importovana, spocitana data a doporuceni se michaji
+           nikde do jednoho cisla. Zadny scraping, zadny klic, zadny
+           dotaz ven: rucni evidence a import souboru. Kolekce seoData
+           je jeden objekt, kresli ho 90-radar.js. Navrhova pravda je
+           zacatek: zadne slovo, zadny odkaz, zadny web. -->
       <div data-panel="web" class="seo-dashboard" hidden>
         <section class="q-karta seo-prehled" aria-label="Search performance overview">
           <div class="q-karta-telo">
             <div class="seo-rank-hlava">
               <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search performance</h2>
-              <span class="q-chip mala" data-p="webZdraviChip">Health 0</span>
+              <span class="q-chip mala" data-p="webZdraviChip">Checklist 0 of 7, manual</span>
             </div>
             <div class="pod mt1" data-p="webObdobi">Import a Search Console CSV to start.</div>
             <div class="seo-kpi mt3">
@@ -1430,18 +1469,18 @@ dsak.tech</div>
 
         <section class="seo-sekce seo-siroka" data-p="webSlovaBlok">
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Rank tracker</h2>
-          <div class="pod mt1">Lower is better. The dotted line marks your goal.</div>
+          <div class="pod mt1">Manual rank entries with intent. Lower is better. The dotted line marks your goal, when set.</div>
           <div class="mt2" data-p="webSlova"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoSlovo">Track a word</button>
         </section>
 
         <section class="seo-sekce" data-p="webAuditBlok">
-          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site audit</h2>
+          <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>Site checklist</h2>
           <div class="seo-audit-hlava mt2">
             <div class="merak-host" data-p="webZdraviMerak"></div>
-            <div><strong class="title tab" data-p="webZdravi">0</strong><span class="pod">of 100</span></div>
+            <div><strong class="title tab" data-p="webZdravi">0 of 7</strong><span class="pod">manual, computed</span></div>
           </div>
-          <div class="pod mt1">Your checklist, not an automated scan.</div>
+          <div class="pod mt1">Your manual checklist, not an automated scan and not a site score.</div>
           <div class="seo-audit mt2" data-p="webAudit"></div>
         </section>
 
@@ -1449,7 +1488,7 @@ dsak.tech</div>
           <h2 class="title sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Top queries</h2>
           <div class="mt2" data-p="webGsc"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoGsc">Import CSV</button>
-          <div class="pod mt1">Import Dates and Queries exports separately. Data syncs with your account.</div>
+          <div class="pod mt1">Import Dates and Queries exports separately. Each import adds rows, it never replaces the other table. Totals are computed from the import.</div>
         </section>
 
         <section class="seo-sekce" aria-label="Web inventory">
@@ -1468,6 +1507,42 @@ dsak.tech</div>
           <div class="list tight mt2" data-p="webAi"></div>
           <button class="q-btn holy mt2" type="button" data-akce="seoAi">Test a prompt</button>
         </section>
+
+        <!-- LG PRACOVNI PROSTOR. Vyber webu, mereny audit s historii,
+             inventar stranek, on page checklist a stav pripojeni.
+             Obsah pisi sloty zive z ulozeneho behu a z rucni evidence.
+             Merena, importovana, spocitana data a doporuceni stoji
+             oddelene. Zadny dotaz ven, zadny klic. -->
+        <div class="lg-blok lg-siroka">
+          <h2>Site</h2>
+          <p class="lg-pod">Measured audit reads the saved run for the selected site. Manual lists stay shared.</p>
+          <div data-p="lgProjekt"><div class="lg-empty"><b>No sites to select</b><span>Add a web address on a client card.</span></div></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Technical audit</h2>
+          <p class="lg-pod">Measured checks with severity and fix, plus history on matching paths. No score for a missed read.</p>
+          <div data-p="lgAudit"><div class="lg-empty"><b>No saved audit</b><span>Select a site with a saved reading.</span></div></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>Page inventory</h2>
+          <p class="lg-pod">Manual list of watched pages. Not a crawl.</p>
+          <div data-p="lgStranky"><div class="lg-empty"><b>No pages in inventory</b><span>Log the pages you watch.</span></div></div>
+          <div class="lg-akce"><button class="lg-btn" type="button" data-akce="seoStranka">Log a page</button></div>
+        </div>
+
+        <div class="lg-blok">
+          <h2>On page checklist</h2>
+          <p class="lg-pod">Manual verification per page pattern. Computed progress, not a scan.</p>
+          <div data-p="lgOnpage"><div class="lg-empty"><b>Checklist is empty</b><span>Tick what you verified.</span></div></div>
+        </div>
+
+        <div class="lg-blok lg-siroka">
+          <h2>Connections and quotas</h2>
+          <p class="lg-pod">Provider state with errors and quotas. Rank providers need a server adapter.</p>
+          <div data-p="lgPoskytovatele"><div class="lg-empty"><b>No connection state</b><span>Open this workspace online to read the saved run.</span></div></div>
+        </div>
       </div>
 
     </div>
