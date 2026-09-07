@@ -2519,10 +2519,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (a) a.prekresli();
       });
 
+      /* Kořen Oslovení hledá jen živý prvek. Suchý test seo/nasucho volá
+         sestav s náhražkou, která umí jen addEventListener, a bez stráže
+         by tu spadl na querySelector. */
+      if (el && typeof el.querySelector === 'function') {
       var kor = korenOsloveni(el);
       if (kor && O.outreach && O.outreach.sestav && !kor.dataset.osloveniSestaveno) {
         kor.dataset.osloveniSestaveno = '1';
         O.outreach.sestav(kor);
+      }
       }
 
       // Ťuknutí do bodu rozptylu vede do téhož detailu jako karta:
