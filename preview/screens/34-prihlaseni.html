@@ -1,7 +1,7 @@
 <!-- Přihlášení k Supabase, položka 7 z docs/16-backlog.md. Síť a trezor
      obsluhuje preview/ucet.js, obsah sem píše preview/moduly/74-ucet.js.
 
-     E-mail nebo přezdívka a heslo, ne magic link a ne OAuth. Proti obojímu
+     E-mail a heslo, ne magic link a ne OAuth. Proti obojímu
      mluví totéž: appka je nainstalovaná PWA a přesměrování z ní skončí
      v systémovém prohlížeči, tedy mimo appku, ve které člověk před chvílí
      stál. Je to rozhodnutí z backlogu, ne návrh téhle obrazovky.
@@ -255,7 +255,7 @@
             <span class="q-stridac-okno"><span class="q-stridac-slovo">Papayai</span></span>
           </span>
         </div>
-        <div class="txt dim mt2" data-p="prihVeta">Sign in with an e-mail or a nickname.</div>
+        <div class="txt dim mt2" data-p="prihVeta">Sign in with your e-mail.</div>
 
         <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
              se měřila jako obsah drážky a v systémové šedé propadne
@@ -268,11 +268,11 @@
              kterou iOS nabídne klíčenku, a username je i pro přezdívku
              ten správný popis. -->
         <div class="q-pole mt2">
-          <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
+          <input class="q-pole-vstup" id="prih-mail" type="email" inputmode="email" enterkeyhint="next"
                  autocomplete="username" autocapitalize="off" spellcheck="false"
                  data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
-          <label class="q-pole-popisek" for="prih-mail">E-mail or nickname</label>
-          <div class="q-pole-napoveda" id="prih-mail-pod">A nickname is enough, no at sign needed.</div>
+          <label class="q-pole-popisek" for="prih-mail">E-mail</label>
+          <div class="q-pole-napoveda" id="prih-mail-pod">Use the complete e-mail address for this account.</div>
         </div>
 
         <div class="q-pole mt2">
