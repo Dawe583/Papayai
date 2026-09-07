@@ -240,10 +240,10 @@ window.Etalon = window.Etalon || {};
   var VETY = {
     // Jedna věta na tři různé konce (neznámá adresa, neznámá přezdívka,
     // špatné heslo) je záměr, ne lenost. Viz hlavička, bod 6.
-    invalid_credentials: 'E-mail nebo přezdívka nesedí, nebo nesedí heslo.',
+    invalid_credentials: 'E-mail nesedí, nebo nesedí heslo.',
     email_not_confirmed: 'Účet ještě není potvrzený. Klikni na odkaz ' +
       'v potvrzovacím mailu a pak se přihlas.',
-    validation_failed: 'Vyplň e-mail nebo přezdívku a k tomu heslo.',
+    validation_failed: 'Vyplň celý e-mail a heslo.',
     user_banned: 'Tenhle účet je zablokovaný.',
     signup_disabled: 'Nové účty se tady nezakládají.',
     over_request_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.',
@@ -483,76 +483,22 @@ window.Etalon = window.Etalon || {};
     }, chybaSite);
   }
 
-  /** Přezdívka na adresu, přes funkci v databázi (migrace 0002,
-      public.mail_pro_prezdivku). Vrací adresu, nebo prázdno pro neznámou
-      přezdívku; odmítne se JEDINĚ tehdy, když se na server nedá dosáhnout.
-
-      ARGUMENT SE JMENUJE prezdivka, NE p, a stálo to jedno měření.
-      PostgREST páruje klíče v těle na POJMENOVANÉ argumenty funkce,
-      takže na jménu záleží. Zadání psalo p, kdežto migrace, kterou
-      David na ostrém projektu doopravdy spustil, deklaruje
-      public.mail_pro_prezdivku(prezdivka text)
-      (supabase/migrations/0002_prihlaseni.sql:91). Změřeno 19. srpna
-      zvenku, veřejným klíčem:
-        {"p":"david"}          404, PGRST202, funkce se nenašla
-        {"prezdivka":"david"}  200, "david@dsak.tech"
-        {"prezdivka":"  DaViD "}  200, "david@dsak.tech"
-        {"prezdivka":"neznamy-nikdo"}  200, null
-      MALÁ PÍSMENA DĚLÁ DATABÁZE, NE TENHLE SOUBOR. Funkce má v těle
-      lower(btrim(prezdivka)), takže velikost písmen řeší ona a tady se
-      na ni nesahá: dvě pravidla na jednu věc se rozejdou při první
-      přezdívce, kterou někdo napíše jinak, než jak si to představoval
-      autor toho druhého. Bílé místo se ořezává na obou stranách, ale
-      je to totéž ořezání dvakrát (btrim je idempotentní) a v prihlas()
-      musí být tak jako tak, protože stejný vstup smí být i adresa.
-
-      Odpověď je holá skalární hodnota, tedy JSON řetězec nebo null,
-      ne objekt. Proto ta zkouška na typeof: prázdný objekt, který vrací
-      telo() z neparsovatelné odpovědi, se tím chová jako neznámá
-      přezdívka, a to je ta bezpečnější ze dvou možností. */
-  function mailProPrezdivku(prezdivka) {
-    var nedosah = 'Na server se nedá dosáhnout, přihlas se e-mailem.';
-    return posli('/rest/v1/rpc/mail_pro_prezdivku', { prezdivka: prezdivka })
-      .then(function (o) {
-        return telo(o).then(function (d) {
-          if (!o.ok) throw chyba(nedosah, true);
-          return typeof d === 'string' ? d : '';
-        });
-      }, function () { throw chyba(nedosah, true); });
-  }
-
-  /** Přihlášení e-mailem nebo přezdívkou a heslem.
-
-      Splní se { mail, uid }, odmítne se chybou, jejíž .message JE hotová
-      česká věta. Záměrně tu není závora na navigator.onLine: o dotaz si
-      člověk řekl tlačítkem, takže má dostat větu, ne ticho.
-
-      ZAVINÁČ ROZHODUJE. Vstup se zavináčem je adresa a nic se
-      nepřepočítává; vstup bez zavináče je přezdívka a jde do databáze
-      pro překlad. Je to jediné pravidlo, které jde napsat bez seznamu
-      povolených jmen v appce, a mýlí se jen na adrese bez zavináče,
-      která adresa není.
-
-      Vstup se ořízne o bílé místo, heslo NE. Mezera může být jeho
-      součástí a tiché ořezání hesla je vada, kterou nikdo nenajde. */
+  /** Přihlášení pouze e-mailem a heslem. Přezdívkový překlad byl odstraněn,
+      protože anonymní RPC vracel e-mail a umožňoval enumeraci účtů. */
   function prihlas(kdoSe, heslo) {
     var vstup = String(kdoSe == null ? '' : kdoSe).trim();
     var tajne = String(heslo == null ? '' : heslo);
     if (!vstup || !tajne) {
       return Promise.reject(chyba(VETY.validation_failed, true, 'validation_failed'));
     }
+    if (vstup.indexOf('@') < 1 || vstup.indexOf('@') === vstup.length - 1) {
+      return Promise.reject(chyba('Použij celou e-mailovou adresu.', true, 'validation_failed'));
+    }
     if (!poSiti()) {
       return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
         'Zkontroluj připojení.', true));
     }
-    if (vstup.indexOf('@') >= 0) return heslem(vstup, tajne);
-    return mailProPrezdivku(vstup).then(function (adresa) {
-      // Neznámá přezdívka končí TOUŽ větou jako špatné heslo. Viz
-      // hlavička, bod 6: rozdíl mezi nimi je návod, jak si přes
-      // přihlašovací pole vypsat jména lidí ve firmě.
-      if (!adresa) throw chyba(VETY.invalid_credentials, true, 'invalid_credentials');
-      return heslem(adresa, tajne);
-    });
+    return heslem(vstup, tajne);
   }
 
   var obnovaBezi = false;
@@ -668,13 +614,13 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   // Jméno funkce v databázi je SMLOUVA s migrací, ne návrh téhle vrstvy.
-  // Volá se BEZ argumentů schválně: mailProPrezdivku stálo jedno měření
+  // Volá se BEZ argumentů schválně: historický nickname RPC stálo jedno měření
   // právě na tom, že se klíč v těle páruje na pojmenovaný argument
   // funkce, a argument, který není, se nemá jak rozejít.
   var RPC_SMAZANI = '/rest/v1/rpc/smaz_ucet';
 
   // Komu chodí žádost, když ji server neumí vyřídit sám, a do kdy se
-  // vyřídí. Adresa v repozitáři už je, stojí v měření u mailProPrezdivku,
+  // vyřídí. Adresa v repozitáři už je, stojí v měření u historický nickname RPC,
   // takže se jí nic nového neodkrývá. Třicet dnů je lhůta, kterou appka
   // slibuje ČLOVĚKU; drží ji David, ne kód, a proto je to jedno číslo na
   // jednom místě a ne věta opsaná do tří obrazovek.
