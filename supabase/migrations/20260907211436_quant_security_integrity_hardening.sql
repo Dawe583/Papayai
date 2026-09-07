@@ -51,10 +51,17 @@ comment on function public.je_nas() is
 -- ---------------------------------------------------------------------------
 
 alter function public.dotkni_se() set search_path = pg_catalog;
-revoke all on function public.dotkni_se() from public, anon, authenticated;
+-- Trigger execution privileges are intentionally retained: DML is issued by
+-- the authenticated app role and the trigger must run under that role.
 
-revoke all on function public.zaloz_profil() from public, anon, authenticated;
-revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+-- These routines are invoked by database/auth event triggers, not by the
+-- client. Their API execution is removed only where it cannot affect the
+-- trigger invocation path; the event-trigger contract itself is retained.
+revoke execute on function public.rls_auto_enable() from anon, authenticated;
+revoke execute on function public.zaloz_profil() from anon, authenticated;
+revoke execute on function public.rls_auto_enable() from public;
+revoke execute on function public.zaloz_profil() from public;
+
 
 -- Nickname-to-email lookup is no longer part of the client login flow. Keep
 -- the old function for backward compatibility of the schema, but make it
