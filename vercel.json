@@ -3,6 +3,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/linetapp", "destination": "/linetapp/index.html" },
     { "source": "/linetapp/:path*", "destination": "/linetapp/index.html" }
   ],
   "headers": [
