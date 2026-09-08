@@ -1,0 +1,307 @@
+/* Premium interaction layer. It changes finish and response, not layout or data. */
+:root {
+  --fx-instant: 80ms;
+  --fx-fast: 150ms;
+  --fx-base: 250ms;
+  --fx-slow: 400ms;
+  --fx-ease: cubic-bezier(.2, 0, 0, 1);
+  --fx-ease-out: cubic-bezier(0, 0, .2, 1);
+  --fx-spring: cubic-bezier(.22, 1.18, .36, 1);
+  --fx-press-scale: .975;
+  --fx-hover-y: -2px;
+  --fx-focus: #245879;
+  --fx-focus-soft: rgba(36, 88, 121, .2);
+  --fx-focus-ring: 0 0 0 5px var(--fx-focus-soft);
+  --fx-hairline: rgba(44, 58, 72, .17);
+  --fx-highlight: rgba(255, 255, 255, .68);
+  --fx-sheen: rgba(255, 255, 255, .32);
+  --fx-shadow-soft: rgba(45, 59, 74, .18);
+}
+body.skin-noc {
+  --fx-focus: #bdddf5;
+  --fx-focus-soft: rgba(189, 221, 245, .2);
+  --fx-hairline: rgba(225, 236, 247, .15);
+  --fx-highlight: rgba(225, 239, 251, .16);
+  --fx-sheen: rgba(225, 239, 251, .1);
+  --fx-shadow-soft: rgba(0, 0, 0, .32);
+}
+
+html.ui-premium {
+  color-scheme: light;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html.ui-premium:has(body.skin-noc) { color-scheme: dark; }
+html.ui-premium body {
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  letter-spacing: -.012em;
+}
+html.ui-premium :is(h1, h2, h3, .title, .big, .pr-title, .q-hodnota) {
+  text-wrap: balance;
+  letter-spacing: -.032em;
+  line-height: 1.08;
+}
+html.ui-premium :is(p, .sub, .lbl, .hint, .q-popis) {
+  text-wrap: pretty;
+}
+html.ui-premium :is(.num, .big, .odo, .value, .amount, [data-motion="cisla"]) {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* The app remains a single physical console. Polish is directional and quiet. */
+body.plochy .screen {
+  background-color: var(--neu-bg) !important;
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--neu-bg) 88%, white), var(--neu-bg) 48%, color-mix(in srgb, var(--neu-bg) 94%, black)) !important;
+}
+body.plochy.skin-noc .screen {
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--neu-bg) 94%, white), var(--neu-bg) 48%, color-mix(in srgb, var(--neu-bg) 88%, black)) !important;
+}
+body.plochy :is(.head-line, .q-hlavicka, .pr-head) {
+  border-bottom-color: var(--fx-hairline);
+}
+body.plochy :is(.head-line, .q-hlavicka) :is(h1, h2, .title) {
+  color: var(--neu-ink);
+  font-weight: 650;
+}
+
+/* Controls keep a minimum target and gain one consistent tactile language. */
+html.ui-premium :is(button, a, summary, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--fx-focus) !important;
+  outline-offset: 3px;
+}
+html.ui-premium body.plochy :is(button, a, summary, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  box-shadow: var(--fx-focus-ring) !important;
+}
+html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateZ(0);
+  transform-origin: 50% 50%;
+  transition-property: transform, color, background-color, border-color, opacity, filter;
+  transition-duration: var(--fx-fast);
+  transition-timing-function: var(--fx-ease);
+}
+html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka).fx-pressed {
+  transform: translate3d(0, 2px, 0) scale(var(--fx-press-scale)) !important;
+  filter: brightness(.97) saturate(.92);
+  transition-duration: var(--fx-instant);
+}
+html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka).fx-activated {
+  animation: fx-confirm var(--fx-base) var(--fx-spring) both;
+}
+html.ui-premium .fx-wave-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+html.ui-premium .fx-wave {
+  position: absolute;
+  left: var(--fx-wave-x, 50%);
+  top: var(--fx-wave-y, 50%);
+  z-index: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: .2;
+  transform: scale(0);
+  animation: fx-wave 300ms var(--fx-ease-out) both;
+}
+@keyframes fx-wave {
+  0% { opacity: .2; transform: scale(0); }
+  70% { opacity: .08; }
+  100% { opacity: 0; transform: scale(18); }
+}
+@keyframes fx-confirm {
+  0% { transform: translateZ(0) scale(.98); }
+  52% { transform: translateZ(0) scale(1.025); }
+  100% { transform: translateZ(0) scale(1); }
+}
+
+/* Cards and rows move as whole objects. Surface depth never interpolates. */
+html.ui-premium :is(.q-karta, .neu-card, .lg-card, .stat, .item, .row, .q-polozka, .pr-card, .deska-bok) {
+  transform: translateZ(0);
+  transition: transform var(--fx-base) var(--fx-ease), filter var(--fx-fast) var(--fx-ease), border-color var(--fx-fast) var(--fx-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.ui-premium[data-fx="full"] :is(.q-karta, .neu-card, .lg-card, .stat, .item, .q-polozka, .pr-card)[data-fx-interactive]:hover {
+    transform: translate3d(0, var(--fx-hover-y), 0);
+    filter: brightness(1.025) saturate(1.02);
+  }
+  html.ui-premium[data-fx="full"] :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn):hover {
+    filter: brightness(1.045) saturate(1.02);
+  }
+}
+@media (pointer: coarse) {
+  :root { --fx-press-scale: .965; }
+  html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Desktop has console chrome, never the simulated phone OS chrome. */
+  .phone > .screen > :is(.notch, .statusbar) {
+    display: none !important;
+  }
+}
+
+/* Entrance is short, capped and opacity/transform only. */
+html.ui-premium .fx-reveal {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.992);
+}
+html.ui-premium .fx-reveal.fx-seen {
+  animation: fx-reveal var(--fx-base) var(--fx-ease-out) both;
+  animation-delay: min(var(--fx-order, 0) * 28ms, 112ms);
+}
+html.ui-premium[data-fx="safe"] .fx-reveal.fx-seen {
+  animation-duration: var(--fx-fast);
+  animation-delay: 0ms;
+}
+@keyframes fx-reveal {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Fine status feedback: focus, busy state, updates and validation. */
+html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-input) {
+  caret-color: var(--fx-focus);
+  transition: border-color var(--fx-fast) var(--fx-ease), outline-color var(--fx-fast) var(--fx-ease), background-color var(--fx-fast) var(--fx-ease);
+}
+html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-input):focus {
+  border-color: var(--fx-focus) !important;
+}
+html.ui-premium :is([aria-busy="true"], .nahrava, .hleda) {
+  animation: fx-breathe var(--fx-slow) var(--fx-ease) infinite alternate;
+}
+@keyframes fx-breathe {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+html.ui-premium .fx-updated {
+  animation: fx-updated var(--fx-base) var(--fx-ease-out) both;
+}
+@keyframes fx-updated {
+  from { filter: brightness(1.14); transform: translate3d(0, -1px, 0); }
+  to { filter: none; transform: translate3d(0, 0, 0); }
+}
+html.ui-premium :is(.chyba, [aria-invalid="true"]) {
+  animation: fx-invalid var(--fx-base) var(--fx-ease) both;
+}
+@keyframes fx-invalid {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(-3px, 0, 0); }
+  68% { transform: translate3d(3px, 0, 0); }
+}
+
+/* Charts reveal from their baseline without changing measured geometry. */
+html.ui-premium .fx-chart :is(.bar, rect, path, .q-pruh-vypln, .fill) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+html.ui-premium .fx-chart.fx-seen :is(.bar, rect, .q-pruh-vypln, .fill) {
+  animation: fx-chart-in var(--fx-slow) var(--fx-ease-out) both;
+}
+html.ui-premium .fx-chart.fx-seen path {
+  animation: fx-line-in var(--fx-slow) var(--fx-ease-out) both;
+}
+@keyframes fx-chart-in {
+  from { opacity: .24; transform: scaleY(.04); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+@keyframes fx-line-in {
+  from { opacity: .18; }
+  to { opacity: 1; }
+}
+
+/* Dock is the main physical control surface. */
+body.plochy .dock {
+  border: 1px solid var(--fx-hairline);
+  border-top-color: var(--fx-highlight);
+  transition: transform var(--fx-base) var(--fx-ease), border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
+}
+body.plochy .dock .slot.on,
+body.plochy .dock .slot[aria-current="page"] {
+  filter: brightness(.94) saturate(.9);
+}
+body.plochy .dock .slot :is(svg, .ico) {
+  transition: transform var(--fx-base) var(--fx-spring), opacity var(--fx-fast) var(--fx-ease);
+}
+body.plochy .dock .slot.on :is(svg, .ico),
+body.plochy .dock .slot[aria-current="page"] :is(svg, .ico) {
+  transform: translate3d(0, -1px, 0) scale(1.06);
+}
+
+/* Sheets and dialogs preserve depth even without glass support. */
+html.ui-premium :is(.sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
+  transform-origin: 50% 100%;
+}
+html.ui-premium :is(.sheet.on, .q-dialog, .q-nabidka, .povel-deska).fx-seen {
+  animation: fx-sheet-in 300ms var(--fx-spring) both;
+}
+@keyframes fx-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html.ui-premium body:not(.plochy) :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html.ui-premium :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
+    background-color: var(--neu-povrch) !important;
+  }
+}
+@supports not (color: color-mix(in srgb, black, white)) {
+  body.plochy .screen { background-image: var(--neu-face) !important; }
+}
+
+/* Idle work is paused in background tabs. No permanent JavaScript timer exists. */
+html.ui-premium.fx-paused *,
+html.ui-premium.fx-paused *::before,
+html.ui-premium.fx-paused *::after {
+  animation-play-state: paused !important;
+}
+html.ui-premium[data-fx="safe"] :is(.fx-chart.fx-seen rect, .fx-chart.fx-seen path, [aria-busy="true"], .nahrava, .hleda) {
+  animation-duration: var(--fx-fast);
+  animation-iteration-count: 1;
+}
+
+/* System requests change intensity, never the final state or tactile response. */
+@media (prefers-reduced-motion: reduce) {
+  html.ui-premium { --fx-instant: .01ms; --fx-fast: .01ms; --fx-base: .01ms; --fx-slow: .01ms; --fx-hover-y: 0px; }
+  html.ui-premium *, html.ui-premium *::before, html.ui-premium *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+@media (prefers-contrast: more) {
+  html.ui-premium { --fx-hairline: currentColor; --fx-focus-soft: transparent; }
+  html.ui-premium :is(button, input, textarea, select, summary, [role="button"]) { border-width: 2px; }
+}
+@media (forced-colors: active) {
+  html.ui-premium *, html.ui-premium *::before, html.ui-premium *::after {
+    filter: none !important;
+    background-image: none !important;
+  }
+  html.ui-premium :is(button, input, textarea, select, summary, [role="button"], .dock, .q-karta, .neu-card) {
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+  }
+  html.ui-premium :is(button, input, textarea, select, summary, [role="button"]):focus-visible {
+    outline: 3px solid Highlight !important;
+  }
+}

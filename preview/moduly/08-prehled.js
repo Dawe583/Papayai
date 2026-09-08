@@ -241,8 +241,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam(q(el, 'prAgendaSeznam'), tyden.map(function (u) {
       return '<button class="pr-agenda-radek" type="button" data-go="' +
         kamKam(u.kam, 'kalendar') + '">' +
+        '<span class="pr-ikona mala" aria-hidden="true"><svg viewBox="0 0 24 24">' +
+        '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></span>' +
         '<span class="k">' + esc(u.nadpis) + '</span>' +
-        '<span class="v">' + esc(D.datumKratce(u.den)) + '</span></button>';
+        '<span class="v">' + esc(D.datumKratce(u.den)) + '</span>' +
+        '<span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24">' +
+        '<path d="M9 5l7 7-7 7"/></svg></span></button>';
     }).join(''));
     ukaz(el, 'prAgendaPrazdno', tyden.length === 0);
   }

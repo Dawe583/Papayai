@@ -1075,7 +1075,7 @@ def zkontroluj_syntaxi(skript: str) -> None:
     # build.py se ani nenacte. FileNotFoundError je potomek OSError,
     # takze druhe jmeno chyta zbytek pripadu, kdy node na stroji je,
     # ale spustit se neda (prava, rozbity symlink).
-    except FileNotFoundError, OSError:
+    except (FileNotFoundError, OSError):
         print("syntaxe sestavení: node nenalezen, kontrola přeskočena")
         return
     if hotovo.returncode != 0:
@@ -1339,6 +1339,10 @@ def sestav_appku(css: str) -> str:
                 # všude tady: Etalon.motion pak vznikne bez knihovny
                 # (hotovo:false) a appka běží dál.
                 "motion.js",
+                # premium.js sits above the existing motion contract. It only
+                # decorates rendered controls and keeps safe fallbacks when
+                # newer observers or precise pointers are unavailable.
+                "premium.js",
                 "qr.js",
                 "sablony.js",
                 "soucastky.js",
@@ -1390,6 +1394,10 @@ def sestav_appku(css: str) -> str:
         + cti("chart-design.css")
         + "\n"
         + cti("crm-console.css")
+        + "\n"
+        # The premium layer is last on purpose: it unifies finish and tactile
+        # response without changing the measured layout of individual screens.
+        + cti("premium.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -1864,7 +1872,7 @@ def zkontroluj_zapsane(cesty) -> list:
             hotovo = subprocess.run(
                 ["node", "--check", str(sw)], capture_output=True, text=True
             )
-        except OSError, ValueError:
+        except (OSError, ValueError):
             print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
         else:
             if hotovo.returncode != 0:
