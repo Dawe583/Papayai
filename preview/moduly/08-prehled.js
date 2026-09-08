@@ -1,30 +1,6 @@
-/* ============================================================
-   Papayai, Home jako klidny pristroj.
-
-   Proc nova skladba: D10 chce neumorphism a ZCELA JINOU kompozici nez dnesek,
-   takze tu nejsou zadne sekce Needs attention ani Money and work ani Active work.
-   Poradi je klidne: hlavicka s datem a jednim CTA, velka neu hero karta,
-   mrizka ctyr dlazdic, jedna agenda a jedna veta tymu.
-
-   Proc zadne sklo: povrch a stiny patri vrstve preview/neu.css, zadne
-   lg tridy se tu nepouzivaji. Stin nikdy nenese vyznam sam, kazdy stav
-   nese i text nebo atribut.
-
-   CO TENHLE MODUL NEPOCITA. Nic. Kazde cislo ma vlastnika: penize pocita
-   D.penize(), vyhled D.vyhled(), praci D.zive(), Inbox D.nezarazene(),
-   frontu volani D.dnesObvolat(), nalezy D.radarStav(), kalendar
-   D.udalostiVse() a vetu tymu cita tymovy soubor z app.js. Home je
-   ctecka, ne pocitadlo. Kdyby si spocital vlastni cislo, zacne pristroj
-   o teze veci tvrdit dve veci naraz.
-
-   SERAZENI NENI POCITANI. Agenda radi hotove udalosti v case a reze je
-   na pet. Otazka co je driv ma na domovske obrazovce co delat, protoze
-   kvuli ni se sem clovek diva rano. Nova velicina tim nevznika zadna.
-
-   PRAZDNO JE VETA. Nula se pise nulou a prazdny seznam rekne vetu misto
-   diry. V cerstve nainstalovanem pristroji je tak videt, co tu bude,
-   az data prijdou.
-   ============================================================ */
+/* Home cte hotova cisla vlastniku: D.penize(), D.rok(), D.vyhled(),
+   D.dnesObvolat() a D.udalostiVse(). Grafy, agenda a rychle cesty
+   sdileji jejich data. Bez zustatku se predpoved nekresli. */
 
 window.Etalon = window.Etalon || {};
 window.Etalon.obrazovky = window.Etalon.obrazovky || {};
@@ -158,6 +134,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var z = D.zive().length;
     pis(el, 'prace', D.cislo(z));
     pis(el, 'praceJm', (z === 1 ? 'Job' : 'Jobs') + ' in progress');
+    kresliGrafy(el, v);
+  }
+
+  /* Grafy prebiraji hotove mesice z Cash a Runway. Nulovy sloupec nema
+     minimalni vysku, chybejici zustatek nema vymyslenou krivku.
+     Presne hodnoty jsou dostupne pres nativni details i bez hoveru. */
+  function hodnoty(radky, klic) {
+    return '<details class="pr-values"><summary>Exact values</summary><dl>' + radky.map(function (r) {
+      return '<div><dt>' + esc(r.nazev) + ' ' + r.mesic.getFullYear() + '</dt><dd>' +
+        esc(D.cislo(r[klic])) + ' Kč</dd></div>';
+    }).join('') + '</dl></details>';
+  }
+
+  function kresliGrafy(el, v) {
+    var prijmy = D.rok().slice(-6);
+    var max = Math.max.apply(null, [1].concat(prijmy.map(function (r) { return Math.abs(r.castka); })));
+    var maPrijmy = prijmy.some(function (r) { return r.castka !== 0; });
+    seznam(q(el, 'prRevenueChart'), '<div class="pr-bars" role="img" aria-label="Paid income by month. Exact values below.">' +
+      prijmy.map(function (r) {
+        return '<div class="pr-bar-column"><div class="pr-bar-track"><i style="height:' +
+          (Math.abs(r.castka) / max * 100).toFixed(2) + '%"' + (r.castka < 0 ? ' class="negative"' : '') +
+          '></i></div><span>' + esc(r.popisek) + '</span></div>';
+      }).join('') + '</div>' + (!maPrijmy ? '<p class="pr-chart-note">No paid invoices in these months.</p>' : '') + (prijmy.some(function (r) { return r.castka < 0; }) ? '<p class="pr-chart-note">Hatched bars show negative income.</p>' : '') + hodnoty(prijmy, 'castka'));
+    var radky = v.mesice.slice(0, 6);
+    if (!v.maZustatek) {
+      seznam(q(el, 'prForecastChart'), '<div class="pr-chart-empty"><svg class="pr-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg><p>Add your balance to see the forecast.</p><a class="pr-text-link" href="#nastaveni" data-go="nastaveni">Set balance</a></div>');
+      return;
+    }
+    var cisla = radky.map(function (r) { return r.zustatek; });
+    var lo = Math.min.apply(null, [0].concat(cisla));
+    var hi = Math.max.apply(null, [1].concat(cisla));
+    function y(n) { return (100 - (n - lo) / (hi - lo) * 88).toFixed(2); }
+    var body = cisla.map(function (n, i) { return (8 + i * 64) + ',' + y(n); });
+    var zero = y(0);
+    seznam(q(el, 'prForecastChart'), '<svg class="pr-line-chart" viewBox="0 0 336 112" preserveAspectRatio="none" role="img" aria-label="Projected account balance for six months. Exact values below.">' +
+      '<path class="pr-chart-grid" d="M8 ' + zero + 'H328"/>' +
+      '<path class="pr-chart-area" d="M8 ' + zero + ' L' + body.join(' L') + ' L328 ' + zero + 'Z"/>' +
+      '<polyline class="pr-chart-line" pathLength="1" points="' + body.join(' ') + '"/>' +
+      '</svg><div class="pr-chart-axis">' + radky.map(function (r) { return '<span>' + esc(r.popisek) + '</span>'; }).join('') +
+      '</div>' + hodnoty(radky, 'zustatek'));
   }
 
   /* Mrizka dlazdic. Kazdy pocet ma vlastnika a jen se opisuje.
@@ -209,6 +225,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var dnes = D.den(D.dnes());
     var mez = D.den(new Date(D.dnes().getTime() + 7 * 24 * 3600 * 1000));
     var vse = (D.udalostiVse && D.udalostiVse()) || [];
+    var d0 = D.dnes();
+    seznam(q(el, 'prWeek'), Array.from({ length: 7 }, function (_, i) {
+      var d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
+      var den = D.den(d);
+      var n = vse.filter(function (u) { return u.den === den; }).length;
+      return '<a href="#kalendar" data-go="kalendar" class="pr-day' + (i === 0 ? ' today' : '') +
+        '" aria-label="' + esc(D.datum(den)) + ', ' + n + ' events"' + (i === 0 ? ' aria-current="date"' : '') +
+        '><span>' + esc(D.DNY[d.getDay()].slice(0, 2)) + '</span><b>' + d.getDate() + '</b><i' +
+        (n ? ' class="has-events"' : '') + '></i></a>';
+    }).join(''));
     var tyden = vse.filter(function (u) {
       return u && u.den >= dnes && u.den <= mez;
     }).slice(0, 5);
@@ -274,8 +300,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliAgenda(el);
       kresliTymVeta(el);
       kresliRok(el);
-      /* Proc bez pohybu: pristroj ma byt klidny a zustat citelny
-         i pri snizenem pohybu. Zadny prvek sem neprijizdi. */
+      /* Neu CSS animuje grafy jen pri prechodu nebo zmene dat.
+         Sekundovy tik je neprekresluje; reduced motion vse vypina. */
     },
 
     /* Vterinovy tik ramu. Prepise se jen datum: prekreslit celou

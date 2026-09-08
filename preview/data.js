@@ -5470,10 +5470,20 @@ window.Etalon = window.Etalon || {};
       pridej(s.komu, 'promise', 'Promise due ' + s.termin + ': ' + String(s.text || '').slice(0, 60),
              'sliby', s.id, s.termin);
     });
-    var f = followup();
-    [].concat(f.tricet, f.ctrnact, f.sedm).forEach(function (r) {
-      pridej(r.nabidka.klient, 'proposal', 'Proposal sent ' + r.dnu + ' days ago, no reply',
-             'nabidky', r.nabidka.id, r.nabidka.odeslano);
+    // Rucne naplanovany kontakt ma prednost i na Home a Pending.
+    // Kose followup() dale meri stari ticha; nejsou dnesni plan hovoru.
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || n.stav !== 'odeslaná' || n.odpoved) return;
+      var rucni = /^\d{4}-\d{2}-\d{2}$/.test(n.followup || '') &&
+        isFinite(zDne(n.followup).getTime()) && den(zDne(n.followup)) === n.followup;
+      if (rucni) {
+        if (n.followup <= d0) pridej(n.klient, 'proposal', 'Next contact due ' + n.followup,
+          'pipeline', n.id, n.followup);
+        return;
+      }
+      var dnu = n.odeslano ? Math.round((dnes() - zDne(n.odeslano)) / DEN) : NaN;
+      if (dnu >= 7) pridej(n.klient, 'proposal', 'Proposal sent ' + dnu + ' days ago, no reply',
+        'nabidky', n.id, n.odeslano);
     });
     (db.aktivity || []).forEach(function (a) {
       if (!a || !a.dalsiKdy || a.dalsiKdy > d0) return;

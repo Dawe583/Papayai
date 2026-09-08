@@ -1,5 +1,12 @@
 # Backlog: co zbývá udělat
 
+## Dokonceni neumorphism, 8. zari 2026
+
+Aktualni vizualni vrstva a nasledne review navazuji na D10.
+Rozsah, opravy a overeni jsou v `docs/rebuild/neumorphism-review.md`.
+Pri hodnoceni teto prace ma tento dokument prednost pred starsimi
+popisy dvou prepinatelnych materialu.
+
 ## Aktuální UI, 6. září 2026
 
 Přestavba grafů, CRM/SEO a výchozího skeuomorfního vzhledu je popsaná

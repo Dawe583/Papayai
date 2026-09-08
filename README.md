@@ -1,5 +1,9 @@
 # Papayai
 
+Aktualni vzhled od 8. zari 2026 je jednotny neumorphism ve dne i v noci.
+Dokonceni a nalezy review drzi [neumorphism-review](docs/rebuild/neumorphism-review.md).
+Starší popisy prepinani Liquid Glass a Surface nize jsou historicke.
+
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
 na prodej, není to tým, není to účetnictví. Je to panel, na který se podívám

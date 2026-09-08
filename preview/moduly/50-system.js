@@ -853,18 +853,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Nejdřív se zvuk pustí, teprve pak cvakne. Kdyby to bylo obráceně,
       // páčka, která zvuk zapíná, by jako jediná zůstala němá.
       Z.nastavZvuk(!byl);
-    } else if (klic === 'plochy') {
-      // byl je poloha přepínače, tedy stav SKLA; do dat se ukládá
-      // TAŽ poloha, protože klíč plochy nese obrácený význam
-      // (true = sklo vypnuté), viz stavPacky. Přehození se musí
-      // projevit hned: oba vzhledy čte třída na body.
-      D.nastav('plochy', byl);
-      if (a) a.nastavRezimy();
-      // Přepnutí vzhledu se musí říct nahlas. Skeuomorfismus je celý
-      // druhý materiál a ne vypnuté sklo, takže věta "Liquid glass
-      // off" by o půlce rozsahu mlčela; hláska proto jmenuje vzhled,
-      // který je od téhle chvíle nasazený.
-      rekni(byl ? 'Skeuomorphic surface' : 'Liquid glass surface');
     } else {
       D.nastav(klic, !byl);
       if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
@@ -1580,12 +1568,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
-    // Přepínač povrchu má dvě polohy a obě jsou hotový vzhled, ne
-    // zapnutá a vypnutá ozdoba. Poloha sama to neunese: kolébka umí
-    // říct jen ano a ne, kdežto tady je otázka KTERÝ ZE DVOU. Popisek
-    // proto jmenuje ten, který je zrovna nasazený, stejnou cestou jako
-    // popisek skinu o dva řádky výš.
-    pis(el, 'povrchPopis', stavPacky('plochy') ? 'liquid glass' : 'skeuomorphic');
+    // D10: material je jednotny, uz se neprepinaji dva systemy.
+    pis(el, 'povrchPopis', 'Neumorphism');
     kresliLidi(el);
 
     // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,

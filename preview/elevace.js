@@ -247,7 +247,9 @@ const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU);
    0, protože zděděné recepty jsou už zapsané v rohatce pretek
    a jejich odchod je práce budoucích vln, ne teto. Když poslední
    zděděný recept odejde, ať se strop sníží na počet neu receptů. */
-const STROP_MIMO = 12;
+// D10 dokonceni, 8. zari: projdi nad sestavenim 2f1e8225f637 zmerilo
+// 11 receptu mimo puvodni zebrik. Limit se snizuje z 12 podle rohatky.
+const STROP_MIMO = 11;
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK PRO DRUHÝ VZHLED (body.plochy).
 

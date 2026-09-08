@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 const { bezSite } = require('./sit');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 const key = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8').match(/var KLIC = '([^']+)'/)[1];
 (async () => {
   const browser = await chromium.launch();
@@ -33,7 +33,7 @@ const key = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8').match(/var 
         await page.reload();
         await page.waitForFunction(() => window.Etalon?.app);
         await page.waitForSelector('#start', { state: 'detached' });
-        assert.equal(await page.evaluate(() => document.body.classList.contains('plochy')), flat);
+        assert.equal(await page.evaluate(() => document.body.classList.contains('plochy')), true);
         const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k + '-zarizeni')), key);
         assert.deepEqual(Object.keys(stored).sort(), ['plochy', 'skin', 'uvidel']);
         assert.equal(stored.plochy, flat);
@@ -59,7 +59,7 @@ const key = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8').match(/var 
       assert.equal(guard.valid, 'call');
       assert.deepEqual(errors, []);
       await context.close();
-      console.log('OK: ' + colorScheme + ', výchozí skeu, obě uložené volby, metadata, jen vzhled na disku, validace fází');
+      console.log('OK: ' + colorScheme + ', neumorphism i pro obě staré uložené volby, metadata, jen vzhled na disku, validace fází');
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -2113,6 +2113,31 @@ async function prazdnaAppka(b, ukony) {
     return kam.length + ' cest ven, ' + nulove.length + ' ztlumených řádků';
   });
 
+  await zkus('Home grafy sdileji hodnoty Cash a Runway a nezamlci chybejici zustatek', () => {
+    const D = window.Etalon.data;
+    const el = document.querySelector('.view[data-view="prehled"]');
+    const kresli = () => window.Etalon.obrazovky.prehled.kresli(el);
+    kresli();
+    const prijmy = D.rok().slice(-6);
+    const hodnoty = [...el.querySelectorAll('[data-p="prRevenueChart"] dd')].map(x => x.textContent);
+    if (JSON.stringify(hodnoty) !== JSON.stringify(prijmy.map(r => D.cislo(r.castka) + ' Kč'))) return false;
+    if (el.querySelectorAll('.pr-bar-column').length !== 6 || el.querySelectorAll('.pr-day').length !== 7) return false;
+    const pred = D.db.nastaveni.zustatek;
+    try {
+      D.db.nastaveni.zustatek = null;
+      kresli();
+      if (el.querySelector('.pr-line-chart') || !el.querySelector('.pr-chart-empty')) return false;
+      D.db.nastaveni.zustatek = D.db.platby.find(p => p.castka > 0).castka;
+      kresli();
+      const body = el.querySelector('.pr-chart-line');
+      if (!body || body.getAttribute('pathLength') !== '1' || /NaN|Infinity/.test(body.getAttribute('points'))) return false;
+      const vyhled = D.vyhled().mesice.slice(0, 6);
+      const hodnotyV = [...el.querySelectorAll('[data-p="prForecastChart"] dd')].map(x => x.textContent);
+      if (JSON.stringify(hodnotyV) !== JSON.stringify(vyhled.map(r => D.cislo(r.zustatek) + ' Kč'))) return false;
+      return '6 prijmovych mesicu, 6 projekci, 7 dni; neznamy zustatek nema krivku';
+    } finally { D.db.nastaveni.zustatek = pred; kresli(); }
+  });
+
   await zkus('nová zakázka vznikne a dostane číslo', () => {
     const D = window.Etalon.data;
     // Jméno i cena jsou strukturální stejně jako ve vyrobData(): pole se
@@ -2190,6 +2215,29 @@ async function prazdnaAppka(b, ukony) {
     if (prvni.klient !== 'k1' || prvni.duvody.length !== 2) return false;
     if (r.some(x => !x.duvod || !x.kam)) return false;
     return r.length + ' karty, ve frontě follow upu ' + veFronte;
+  });
+
+  await zkus('naplanovany kontakt ridi dnesni frontu i pred sedmym dnem', () => {
+    const D = window.Etalon.data;
+    const n = D.db.nabidky.find(n => n.stav === 'odeslaná' && !n.odpoved);
+    if (!n) throw new Error('Chybi nabidka z vyrobData');
+    const puvodni = { followup: n.followup, odeslano: n.odeslano, stav: n.stav };
+    const duvod = () => D.dnesObvolat().flatMap(k => k.duvody)
+      .filter(d => d.duvod === 'proposal' && d.id === n.id);
+    try {
+      n.followup = D.den(D.posun(D.dnes(), 2));
+      if (duvod().length) throw new Error('Odlozeny kontakt zustal v dnesni fronte');
+      n.odeslano = D.den(D.dnes());
+      n.followup = n.odeslano;
+      if (duvod().length !== 1) throw new Error('Dnesni rucni kontakt chybi nebo je dvakrat');
+      n.stav = 'přijatá';
+      if (duvod().length) throw new Error('Uzavrena nabidka zustala ve fronte');
+      n.stav = puvodni.stav;
+      n.followup = '2026-02-30';
+      n.odeslano = puvodni.odeslano;
+      if (duvod().length !== 1) throw new Error('Neplatne datum zrusilo automatickou pripominku');
+      return 'budouci, dnesni, uzavreny a neplatny termin';
+    } finally { Object.assign(n, puvodni); }
   });
 
   await zkus('migrace 16 doplní výchozí hodnoty a druhý průchod nic nemění', () => {

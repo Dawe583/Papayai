@@ -76,3 +76,17 @@ uz jen klesa. Vse ostatni (kontrast textu 4.5:1, zadna fikce, zadne
 ruseni tras, zadne migrace bez souhlasu) plati dal. Tucny inkoustovy
 text, viditelny focus ring, zamacknuti jako inset plus stav, primarni
 akce plna cerna: stin nikdy nenese vyznam sam.
+
+## D11: Pracovni plocha podle doplneneho zadani, 8. zari 2026
+
+Uzivatel chce mensi stredove menu, rozlozeni inspirovane Whopem,
+vice ikon a datovych grafu, vzdusne boxy a minimalisticky celek.
+Neumorfni material z D10 zustava. Home ma dvojici prijmy a vyhled,
+ctyri denni fronty, vizualni tyden a pracovni odkazy. Bocni navigace
+ma dalsi prime cesty k businessu a znacku pro navrat na Home.
+Mobilni menu ma zasah 44px a podstatne mensi vnitrni znak.
+
+Grafy prebiraji skutecna data vlastniku Cash a Runway. Prazdne stavy
+nevyrabeji aktivitu. Animace odpovidaji ukonu nebo vykresleni grafu,
+nemaji nekonecnou smycku a respektuji reduced motion. Podrobnosti
+zmen a overeni: [neumorphism-review.md](neumorphism-review.md).

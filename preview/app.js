@@ -513,13 +513,23 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<span class="bok-znak lbl">' + (window.Etalon.jmeno || 'Etalon') + '</span>' +
+          '<a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview">' + (window.Etalon.jmeno || 'Etalon') + '</a>' +
           '<nav class="slots" aria-label="Modules">' +
           sloty.map(function (kam, i) {
             var m = modulPodle(kam) || zapnute[0];
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
           '</nav>' +
+          '<nav class="bok-workspace" aria-label="Business">' +
+          ['klienti', 'pipeline', 'sliby', 'kalendar'].filter(function (kam) {
+            return sloty.indexOf(kam) < 0 && zapnute.some(function (m) { return m.kam === kam; });
+          }).map(function (kam) {
+            var m = modulPodle(kam);
+            var on = pohled && pohled.dataset.view === kam;
+            return '<a class="workspace-link" href="#' + kam + '" data-go="' + kam + '"' +
+              (on ? ' aria-current="page"' : '') + '><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + m.ico +
+              '</svg><span>' + m.jm + '</span></a>';
+          }).join('') + '</nav>' +
           '<i class="rule bok-rule"></i>' +
           '<div class="bok-pata">' + bokPata(aktivniSlot, pohled ? pohled.dataset.view : '') + '</div>' +
           '</div>';
@@ -2403,7 +2413,8 @@ window.Etalon = window.Etalon || {};
     // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
     // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
     // i pro návrat pod systém.
-    document.body.classList.toggle('plochy', n.plochy !== false);
+    // D10: jeden material i pro drive ulozenou volbu skla.
+    document.body.classList.add('plochy');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {
       meta.setAttribute('content',

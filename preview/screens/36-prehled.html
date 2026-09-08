@@ -1,13 +1,4 @@
-<!-- Home je klidny pristroj, ne rozcestnik se sekcemi.
-     Proc nova kompozice: D10 chce neumorphism a ZCELA JINOU skladbu nez dnesek,
-     takze tu nejsou zadne bloky Needs attention ani Money and work ani Active work.
-     Poradi shora dolu: kompaktni hlavicka s datem a jednim CTA, velka neu hero
-     karta s hlavnim cislem, mrizka ctyr tactile dlazdic, jedna agenda a jedna veta tymu.
-     Proc neu: hloubku delaji jen dva stiny z preview/neu.css, zadne sklo a zadne
-     lg tridy. Cisla patri vlastnikum a modul je jen opisuje, viz 08-prehled.js.
-     Prazdno je vzdy veta, nikdy prazdne misto a nikdy vymysleny radek.
-     Slot se zanorenym slotem drzi konstrukci, takze ho build.py nevyprazdnuje.
-     Galerie proto nese strukturalni nuly a nazvy poli, ne zaznamy businessu. -->
+<!-- Osobni pracovni plocha: prijmy a vyhled vlevo, agenda vpravo. Grafy jen z D.rok() a D.vyhled(). -->
 <style>
   /* Proc vlastni styl: neu tokeny living in preview/neu.css, tady jen skladba.
      Vsechno ma min-width 0 a max-width 100 procent, takze se na 402 nic nepreleje.
@@ -95,14 +86,19 @@
     <div class="stage">
       <div class="pr-obal">
         <header class="pr-hlava">
-          <div class="pr-hlava-text"><h1 class="pr-titulek">Prehled</h1><span class="pr-datum" data-p="datum">Today</span></div>
-          <button class="neu-btn-primary pr-cta" type="button" data-go="zapis"><span>Zapsat</span></button>
+          <div class="pr-hlava-text"><h1 class="pr-titulek">Overview</h1><span class="pr-datum" data-p="datum">Today</span></div>
+          <button class="neu-btn-primary pr-cta" type="button" data-go="zapis"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
         </header>
-        <section class="neu-card pr-hero" aria-label="Stav penez a prace">
+        <section class="neu-card pr-hero" aria-label="Money and work">
           <button class="pr-hero-hlavni" type="button" data-go="kasa">
-            <span class="pr-hero-popis" data-p="penizeJm">Paid this month</span>
+            <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4zM4 7V4h13v3M15 12h5v4h-5z"/></svg><span class="pr-hero-popis" data-p="penizeJm">Paid this month</span></span>
             <span class="pr-hero-cislo" data-p="penize"><span class="cifry">0</span><span class="mena"> Kč</span></span>
           </button>
+          <div class="pr-chart" data-p="prRevenueChart"><p class="pr-prazdno">Your paid invoices build this chart.</p></div>
+          <div class="pr-chart-footer"><span>Last 6 months</span><a class="pr-text-link" href="#kasa" data-go="kasa">Open cash</a></div>
+        </section>
+        <section class="neu-card pr-outlook" aria-label="Runway forecast">
+          <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg><span>Looking ahead</span></span><span class="pod">6 months</span></div>
           <div class="pr-hero-vedlejsi">
             <button class="pr-hero-mensi" type="button" data-go="vyhled">
               <span class="pr-hero-popis" data-p="runwayJm">Runway</span>
@@ -113,32 +109,34 @@
               <span class="pr-hero-hodnota" data-p="prace">0</span>
             </button>
           </div>
+          <div class="pr-chart" data-p="prForecastChart"><p class="pr-prazdno">Add your balance to see your runway.</p></div>
+          <div class="pr-chart-footer"><span>Projected balance</span><a class="pr-text-link" href="#vyhled" data-go="vyhled">Open runway</a></div>
         </section>
         <div class="q-seznam pr-mrizka">
           <button class="q-polozka pr-dlazdice" type="button" data-go="hromadka">
             <span class="telo">
-              <span>Inbox</span>
+              <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></svg><span>Inbox</span></span>
               <span class="druhy">Notes with no home</span>
             </span>
             <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
-              <span>Pending</span>
+              <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Pending</span></span>
               <span class="druhy">Waiting for an answer</span>
             </span>
             <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
-              <span>Calls</span>
+              <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3H4v5c0 7 5 12 12 12h4v-4l-5-2-2 3-6-6 3-2z"/></svg><span>Calls</span></span>
               <span class="druhy" data-p="volatDruhy">Nothing to call today.</span>
             </span>
             <span class="akce"><span class="pocet" data-p="volat">0</span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="radar">
             <span class="telo">
-              <span>Radar</span>
+              <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 8-8"/></svg><span>Radar</span></span>
               <span class="druhy">Findings and deadlines</span>
             </span>
             <span class="akce"><span class="pocet" data-p="radar">0</span></span>
@@ -146,24 +144,27 @@
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>
         <section class="neu-card pr-agenda" aria-label="Nejblizsi program">
-          <div class="pr-agenda-hlava"><span class="nazev">Plan</span><span class="pod">Next 7 days</span></div>
+          <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3"/></svg><span>Your week</span></span><span class="pod">Next 7 days</span></div>
+          <div class="pr-week" data-p="prWeek"></div>
           <div data-p="prAgendaSeznam"></div>
           <p class="pr-prazdno" data-p="prAgendaPrazdno" hidden><b>Nothing in the next 7 days</b><span>No jobs, invoices, promises or meetings on the calendar.</span></p>
+        </section>
+        <section class="neu-card pr-tym" aria-label="Tym">
+          <span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18m-11 0v3h4v-3"/></svg><span>Workspace</span></span>
+          <p class="pr-tym-veta" data-p="ccTymVeta">No team file yet.</p>
+          <div class="pr-quicklinks"><a class="pr-text-link" href="#zakazky" data-go="zakazky">Jobs</a><a class="pr-text-link" href="#klienti" data-go="klienti">Clients</a><a class="pr-text-link" href="#pipeline" data-go="pipeline">Proposals</a></div>
         </section>
         <!-- MRIZKA ROKU. Kresli ji window.Etalon.mrizka z 72-github.js,
              tady jen bydli. Bez snimku stoji misto ni cesta k pripojeni,
              protoze prazdna mrizka by tvrdila, ze se cely rok nic
              nedelo, kdyz se jen nevi. -->
         <section class="neu-card pr-rok" data-p="rok" aria-label="Prispevky za rok" hidden>
-          <div class="pr-agenda-hlava"><span class="nazev">Contributions</span><span class="pod" data-p="rokCelkem">0</span></div>
+          <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg><span>Contributions</span></span><span class="pod" data-p="rokCelkem">0</span></div>
           <div class="mrizka-host" data-p="mrizka"></div>
           <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
         </section>
         <p class="pr-prazdno" data-p="rokPrazdno" hidden><b>GitHub not connected</b><span>Your year, day by day, appears here after connecting.</span></p>
-        <section class="neu-card pr-tym" aria-label="Tym">
-          <span class="nazev">Team</span>
-          <p class="pr-tym-veta" data-p="ccTymVeta">No team file yet.</p>
-        </section>
+
       </div>
     </div>
     <div class="dock"></div>

@@ -170,11 +170,20 @@ const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
 /* Třicet pohledů, tentýž seznam jako sonda3, aby se čísla dala
    porovnat se základem. Pohled, kterému jdi() bez id vyhodí chybu,
    se přeskočí a napíše se to. */
-const POHLEDY = ['prehled', 'zakazky', 'kasa', 'vyhled', 'klienti', 'report',
+const VSECHNY_POHLEDY = ['prehled', 'zakazky', 'kasa', 'vyhled', 'klienti', 'report',
   'radar', 'terminy', 'inbox', 'nastaveni', 'provoz', 'cashflow', 'pipeline',
   'klient', 'dokumenty', 'ridic', 'kalendar', 'automation', 'soukromi', 'sliby',
   'ukoly', 'github', 'board', 'akce', 'knihovna', 'hledani', 'nabidky', 'sync',
   'lautomation-leads', 'lautomation-sends'];
+
+// Cileny dobeh po oprave: bez argumentu zustava plna matice.
+// Castecny beh nikdy nesmi prepsat spolecnou rohatku.
+const vybrane = [...new Set(process.argv.slice(2))];
+if (vybrane.some(v => !VSECHNY_POHLEDY.includes(v)) || (vybrane.length && ZNOVU)) {
+  throw new Error('Neznamy pohled nebo pokus prepsat rohatku castecnym behem');
+}
+const POHLEDY = vybrane.length ? vybrane : VSECHNY_POHLEDY;
+
 
 /* Pojmenované výjimky. Klíč je obrazovka|třída|text, hodnota věta
    s důvodem a číslem. Výjimka bez nálezu je nález (mrtvá výjimka kryje
@@ -552,9 +561,9 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + n.t;
   // Mrtvé výjimky
   const zive = new Set();
   Object.values(podle).forEach(k => Object.keys(k.vyjimky).forEach(v => zive.add(v)));
-  Object.keys(VYJIMKY_PRETEK).forEach(k => { if (!zive.has(k)) potize.push('mrtvá výjimka (bez nálezu, k smazání): ' + k); });
+  Object.keys(VYJIMKY_PRETEK).filter(k => POHLEDY.includes(k.split('|')[0])).forEach(k => { if (!zive.has(k)) potize.push('mrtvá výjimka (bez nálezu, k smazání): ' + k); });
   if (zive.size) console.log('\npřiznané výjimky (' + zive.size + '), viz VYJIMKY_PRETEK: ' + [...zive].join(' / '));
-  if (!reelCelkem) potize.push('mrtvá strukturální výjimka: brána nepotkala žádný text v .odo .d .col');
+  if (!reelCelkem && !vybrane.length) potize.push('mrtvá strukturální výjimka: brána nepotkala žádný text v .odo .d .col');
   else console.log('reel počítadla .odo .d .col, vyňatý z třídy A podle selektoru: ' + reelCelkem + ' textů');
   const rozb = Object.values(rozbaleni).reduce((a, r) => ({ h: a.h + r.h, k: a.k + r.k, vol: a.vol + r.vol }), { h: 0, k: 0, vol: 0 });
   console.log('rozbaleno na jeden průchod třiceti pohledů: harmonik ' + rozb.h +
