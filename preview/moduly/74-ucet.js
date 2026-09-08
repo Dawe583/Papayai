@@ -2,7 +2,7 @@
    Etalon, Přihlášení. Položka 7 z docs/16-backlog.md.
 
    Síť a trezor dělá preview/ucet.js, tenhle soubor je obrazovka nad ním:
-   sebere e-mail nebo přezdívku a heslo, pošle je, a řekne větou, co se
+   sebere e-mail a heslo, pošle je, a řekne větou, co se
    stalo. Znamení je preview/screens/34-prihlaseni.html.
 
    ČTYŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
@@ -232,7 +232,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Adresa, na kterou se má mail poslat. Bere se z pole, protože jinde
-      není: nepřihlášená appka o člověku neví nic. Přezdívka nestačí
+      není: nepřihlášená appka o člověku neví nic. Celá e-mailová adresa je povinná
       a obrazovka to řekne rovnou, místo aby ji poslala serveru, který
       by na ni odpověděl mlčenlivým 200 jako na každou neznámou adresu. */
   function adresaZPole(el) {
@@ -254,7 +254,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
     if (adresa.indexOf('@') < 0) {
-      hlas(el, 'prihChyba', 'Write the whole e-mail, a nickname is not enough for this.');
+      hlas(el, 'prihChyba', 'Write the whole e-mail, a complete e-mail address is required.');
       return;
     }
 
@@ -413,7 +413,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var vstup = m ? m.value : '';
     var tajne = h ? h.value : '';
     if (!String(vstup).trim() || !String(tajne)) {
-      hlas(el, 'prihChyba', 'Fill in an e-mail or a nickname and a password.');
+      hlas(el, 'prihChyba', 'Fill in an e-mail and a password.');
       return;
     }
 
@@ -665,7 +665,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
         'Sign in again, the data in the database stayed.');
     } else {
-      pis(el, 'prihVeta', 'Sign in with an e-mail or a nickname.');
+      pis(el, 'prihVeta', 'Sign in with an e-mail.');
     }
   }
 

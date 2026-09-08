@@ -719,6 +719,7 @@ window.Etalon = window.Etalon || {};
       pausalnidan: cislo(n.pausalniDan),
       rezerva: cislo(n.rezerva),
       limitdph: cislo(n.limitDPH),
+      limitdphihnedcastka: cislo(n.limitDPHihned),
       // Sloupec dphplatce stoji ve firme od migrace 0009 a do teto vlny
       // ho nikdo nevyplnil, protoze prepinac rezimu DPH byl jen na
       // displeji. Od vlny 16 se z nej pocita odvod i runway, takze musi
@@ -757,7 +758,11 @@ window.Etalon = window.Etalon || {};
     dej('pausalniDan', cislo(r.pausalnidan));
     dej('rezerva', cislo(r.rezerva));
     dej('limitDPH', cislo(r.limitdph));
-    dej('limitDPHihned', cislo(data.limitDPHihned));
+    if (r.limitdphihnedcastka !== undefined && r.limitdphihnedcastka !== null) {
+      dej('limitDPHihned', cislo(r.limitdphihnedcastka));
+    } else {
+      dej('limitDPHihned', cislo(data.limitDPHihned));
+    }
     // Rezim DPH ma vlastni sloupec, sazba a obdobi jsou v data.
     // undefined znamena "server o tom nic nerika", a to se nesmi
     // prepsat na false: prepinac by se pri kazdem stazeni sam vypnul.
