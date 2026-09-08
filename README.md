@@ -1,8 +1,12 @@
 # Papayai
 
-Aktualni vzhled od 8. zari 2026 je jednotny neumorphism ve dne i v noci.
-Dokonceni a nalezy review drzi [neumorphism-review](docs/rebuild/neumorphism-review.md).
-Starší popisy prepinani Liquid Glass a Surface nize jsou historicke.
+Aktualni prestavba z 8. zari 2026 nahrazuje bocni navigaci horni konzoli
+s presne 15 moduly. Stribrny a grafitovy 3D material, nezavisle obsahove
+sloupce, CRM a samostatne SEO studio popisuje
+[Console design](docs/rebuild/console-design.md).
+Stav overeni integraci drzi navazujici predavaci protokoly v `docs/rebuild/`.
+Starsi review neumorphismu a popisy Liquid Glass, Surface i bocniho layoutu
+nize jsou historicke; nejsou potvrzenim dokonceni teto prestavby.
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
@@ -17,7 +21,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie 40 obrazovek a 3 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 41 obrazovek a 3 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 

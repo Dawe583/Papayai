@@ -439,7 +439,10 @@ window.Etalon = window.Etalon || {};
     // v --pozor.
     v.mesice.forEach(function (m) {
       bj += m.jiste - odtok;
-      bv += m.vazene - odtok;
+      // Weighted outlook includes committed income plus probabilistic
+      // pipeline, matching data.simulace(). Excluding committed income
+      // previously made the optimistic line lower even with no pipeline.
+      bv += m.jiste + m.vazene - odtok;
       jiste.push(Math.round(bj));
       vazene.push(Math.round(bv));
       popisky.push(D.MESICE_3[m.mesic.getMonth()]);
@@ -509,8 +512,8 @@ window.Etalon = window.Etalon || {};
       // takže kresba na 402 vycházela 398 bodů do dráhy široké 370
       // a čára s popiskem minus 271 808 Kč utíkala za pravou hranu
       // (snímek vyhled-tel402-den). Odečtení okraje ji vrací na 370.
-      sirka: Math.max(292, Math.round(host.clientWidth || 960) - 28),
-      pas: 200,
+      vyplnit: true,
+      pas: 320,
       // STROP SE POSÍLÁ RUČNĚ, A JE TO OBCHÁZENÍ ZMĚŘENÉ VADY V OSE.
       //
       // stupnice() bere strop z 95. percentilu hodnot: když je celá
@@ -529,13 +532,13 @@ window.Etalon = window.Etalon || {};
         // JISTÁ ŘADA: plocha, bilance pod nulu a dutý prstenec na
         // posledním bodě (bklit line-series-terminal-marker.tsx), tedy
         // značka "odsud dál se neměřilo".
-        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true,
+        { jmeno: 'Committed balance', hodnoty: jiste, plocha: true, hladko: false,
           bilance: true, konec: true },
         // VÁŽENÁ ŘADA JE ODHAD, NE MĚŘENÍ, tak nese ŠRAFY místo přechodu
         // (bklit PatternArea): materiál to říká dřív, než se přečte
         // legenda. Čárkování zůstává, obojí mluví o téže nejistotě.
-        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true,
-          bilance: true, vzor: 'srafy' }
+        { jmeno: 'Weighted outlook', hodnoty: vazene, carkovana: true, hladko: false,
+          bilance: true, plocha: true, vzor: 'srafy' }
       ],
       popisky: popisky,
       // SVISLÁ OSA V KORUNÁCH (bklit y-axis.tsx). Bez ní se z grafu

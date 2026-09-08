@@ -475,7 +475,7 @@ window.Etalon = window.Etalon || {};
       return [nalez({
         id: 'ZALOHA', pravidlo: 'ZALOHA', druh: 'riziko',
         nadpis: 'No backup',
-        veta: 'This device holds the only copy of the data',
+        veta: 'No manual export recorded. Your working data is stored in Supabase.',
         castka: 0, dnu: 0, nalehave: true, kam: 'data',
         rozpad: [radek('Last backup', 'never')]
       })];
@@ -506,13 +506,13 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var SEZNAM = [
-    { klic: 'R5', nazev: 'To invoice', kam: 'Radar',
+    { klic: 'R5', nazev: 'To invoice', kam: 'kasa',
       popis: 'Handed over with a price nobody invoiced', fn: kVyfakturovani },
-    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'Pending',
+    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'nabidky',
       popis: 'Sent and no answer for over a week', fn: tichoNaNabidce },
-    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'Home',
+    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'vyhled',
       popis: 'Less than two months of runway', fn: runwayPodHranou },
-    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'Data',
+    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'data',
       popis: 'Last backup over two weeks ago', fn: zalohaStara }
   ];
 

@@ -170,7 +170,7 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 # přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
 OBRAZOVKY = [
     ("21-uvod", "uvod", "First run"),
-    ("36-prehled", "prehled", "Home"),
+    ("36-prehled", "prehled", "Overview"),
     ("02-nabidka", "nabidka", "Main menu"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Job detail"),
@@ -189,6 +189,7 @@ OBRAZOVKY = [
     # registrace zaklada predem jako prazdny skeleton, aby agent vlny 5B
     # nemusel sahat do build.py (vlastnictvi souboru, docs/22-agenti.md).
     ("37-kalendar", "kalendar", "Calendar"),
+    ("50-seo", "seo", "SEO"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
     # LAutomation, viz docs/27-vlna8.md, oddíl 5. Dva moduly nad cizí
@@ -1348,6 +1349,8 @@ def sestav_appku(css: str) -> str:
                 # if (window.Etalon.kokonut), takže prázdný soubor nic
                 # nepoloží. Vlna 15, 2. září.
                 "kokonut.js",
+                "vendor/floating-ui/core-1.8.0.umd.min.js",
+                "vendor/floating-ui/dom-1.8.0.umd.min.js",
                 "kresba.js",
                 # kresby.js hned za kresba.js: 17 kreseb z bklit
                 # (Etalon.kresby, K2) si od kresba.js bere bublinu,
@@ -1380,9 +1383,13 @@ def sestav_appku(css: str) -> str:
         + "\n"
         + cti("surface.css")
         + "\n"
+        + cti("neu.css")
+        + "\n"
+        + cti("console.css")
+        + "\n"
         + cti("chart-design.css")
         + "\n"
-        + cti("neu.css")
+        + cti("crm-console.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -1770,13 +1777,10 @@ def sestav_galerii(css: str) -> str:
         + "\n"
         + (PREVIEW / "surface.css").read_text(encoding="utf-8")
         + "\n"
-        + (
-            (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
-            if (PREVIEW / "chart-design.css").exists()
-            else ""
-        )
-        + "\n"
-        + (PREVIEW / "neu.css").read_text(encoding="utf-8"),
+        + (PREVIEW / "neu.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),

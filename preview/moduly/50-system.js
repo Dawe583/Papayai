@@ -3,7 +3,7 @@
 
    Čtyři obrazovky, které nejsou modul, ale to, v čem moduly sedí:
 
-     nabidka     rozcestník po modulech a jejich zapínání
+     nabidka     patnact trvalych cest do pracovnich modulu
      nastaveni   Settings, páčky a hodnoty, které se uloží a projeví
      uvod        první spuštění, gesto medailonu a stav účtu
      data        záloha, export, import a vyčištění
@@ -16,9 +16,8 @@
    1. Nastavení se ukládá v okamžiku přehození, ne tlačítkem Uložit.
       Páčka drží polohu sama. Kdyby se ukládala zvlášť, měl by přístroj
       dvě pravdy: jednu na obrazovce a druhou uvnitř.
-   2. Co appka nabídne, to musí umět udělat. Vypnutý modul zmizí
-      z nabídky, ale lišta má pořád čtyři sloty, takže se poslední
-      zapnutý modul vypnout nedá.
+   2. Nabidka drzi vsech patnact pracovnich modulu. Stare preference
+      vypnutych modulu uz zadnou z techto cest neschovavaji.
    3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
       zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
       žádná, protože se pozná až za týden.
@@ -199,7 +198,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // dvě místa na tutéž akci by se rozešla.
   // ============================================================
 
-  function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
+  function zapnuty(m) { return true; }
 
   function zapnuteModuly() { return D.MODULY.filter(zapnuty); }
 
@@ -457,7 +456,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Bez jediného zapnutého modulu se nabídka otevře rovnou v úpravě.
     // Jinak by na desce nebylo nic, čeho se chytit, a cesta zpátky
     // by vedla jen přes vymazání dat.
-    var edit = upravy || !zap.length;
+    var edit = false;
     var videt = edit ? D.MODULY : zap;
 
     slozeni(p(el, 'mods'), videt.map(function (m) {
@@ -483,8 +482,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'napoveda', edit
       ? 'A tap switches the module on and off.'
       : 'Hold a row to switch modules on and off.');
-    ukaz(el, 'napoveda', !!zap.length &&
-      (edit || D.db.nastaveni.naselUpravy !== true));
+    ukaz(el, 'napoveda', false);
     // Páčka Den a Noc vedle nápovědy. Stejná jediná cesta stavu jako
     // v Settings: čte stavPacky, píše prehodPacku a skinPodleSystemu,
     // takže se popisky obou míst nemají jak rozjet. Kreslí se při
@@ -513,7 +511,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
-    ukaz(el, 'uprava', !edit);
+    ukaz(el, 'uprava', false);
 
     // BOK nabídky. Kreslí se i v úpravě: obsazení lišty se úpravou mění
     // (vypnutý modul ze slotu vypadne) a fronty se nemění vůbec.
@@ -548,186 +546,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.nabidka = {
     sestav: function (el) {
-      var mrizka = p(el, 'mods');
-      var casovac = null;
-      var drzeno = false;
-      var klavesa = false;
-      var x0 = 0, y0 = 0;
-
-      // PRŮBĚH PODRŽENÍ, vlna 11. Do téhle vlny se na řádku nedělo po
-      // celých 420 ms nic a pak se najednou přepnula celá obrazovka,
-      // ačkoli medailon průběh držení kreslí od začátku
-      // (pohyb.css, .medallion.drzi::before). Byla to jediná dvě
-      // podržení v appce a každé se chovalo jinak. Třída .drzi na řádku
-      // pouští naplnění dráhy zleva doprava; kresbu drží styl
-      // rozcestníku (02-nabidka.html, oddíl PRŮBĚH PODRŽENÍ).
-      //
-      // DRŽÍ SE JEN JEDEN ŘÁDEK. Odkaz se pamatuje, aby se třída sundala
-      // z toho, na kterém opravdu je: hledání přes celý dokument by po
-      // překreslení mřížky sáhlo do prázdna a naplněná dráha by na
-      // starém řádku zůstala viset.
-      var drzenyRadek = null;
-
-      function pust() {
-        clearTimeout(casovac);
-        if (drzenyRadek) { drzenyRadek.classList.remove('drzi'); drzenyRadek = null; }
-      }
-
-      function zacniUpravy(kam) {
-        upravy = true;
-        // naselUpravy se tu nezapisuje. Vstup do úpravy může být omyl
-        // (dlouhý dotyk při rolování) a nápověda gesta smí zhasnout až
-        // po prvním skutečném přepnutí modulu, viz prepniModul.
-        Z.cvak('mechanika');
-        kresliNabidku(el);
-        // Překreslení zahodilo značku, na které stál fokus. Klávesnici se
-        // musí vrátit na tutéž značku, teď už jako přepínač, jinak fokus
-        // spadne na tělo stránky a keyup nedoletí.
-        var m = kam ? modulPodle(kam) : null;
-        var novy = m && mrizka.querySelector('[data-jm="' + m.jm + '"]');
-        if (novy) novy.focus();
-      }
-
-      if (mrizka) {
-        mrizka.addEventListener('pointerdown', function (e) {
-          // Nový stisk vždycky zruší minulé podržení. Když se mřížka
-          // překreslila ještě pod prstem, kliknutí za podržením nemusí
-          // vůbec přijít a příznak by jinak zůstal viset a snědl by
-          // první opravdové ťuknutí.
-          drzeno = false;
-          pust();
-          var radek = e.target.closest('.mod');
-          if (!radek || upravy) return;
-          drzenyRadek = radek;
-          radek.classList.add('drzi');
-          x0 = e.clientX;
-          y0 = e.clientY;
-          // Podržení končí puštěním a to přijde ještě jako kliknutí,
-          // tak se před vstupem do úpravy zvedne příznak drzeno.
-          casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(null);
-          }, DRZENI);
-        });
-
-        // Rolování prstem po nabídce není podržení. Deset bodů je práh,
-        // pod kterým se ruka jen chvěje.
-        mrizka.addEventListener('pointermove', function (e) {
-          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) pust();
-        });
-        mrizka.addEventListener('pointerup', pust);
-        mrizka.addEventListener('pointercancel', pust);
-
-        // Podržení končí puštěním, a to prohlížeč pošle ještě jako kliknutí.
-        // Kdyby prošlo dál, otevřelo by modul, který se právě vypínal.
-        mrizka.addEventListener('click', function (e) {
-          if (!drzeno) return;
-          drzeno = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }, true);
-
-        // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
-        mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-        // Klávesová obdoba podržení. Enter i mezerník by značku nativně
-        // ťukly hned (Enter dokonce opakovaně, dokud se drží), takže se
-        // obojí zadrží a krátký stisk se dohraje až na keyup. Čerstvý
-        // stisk v úpravě se nezadržuje: značky jsou přepínače a nativní
-        // klik je přesně to, co mají dělat. Jeho auto-repeat ale ano,
-        // viz níž.
-        mrizka.addEventListener('keydown', function (e) {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          // Držení trvá až do keyup, i když mezitím začala úprava. Enter
-          // klika na každý auto-repeat keydownu, takže repeat, který by
-          // prošel, by nativním klikem vypnul modul, na kterém se zrovna
-          // drží. Dokud tedy visí klavesa, zadržuje se všechno; nový
-          // stisk bez repeat při visícím příznaku znamená ztracený keyup,
-          // tak se příznak srovná a stisk se vezme jako čerstvý.
-          if (klavesa) {
-            e.preventDefault();
-            if (e.repeat) return;
-            klavesa = false;
-            pust();
-          }
-          // V úpravě projde jen první stisk, auto-repeat se zadržuje
-          // i tady: Enter klika na KAŽDÉ opakování keydownu, takže
-          // držený Enter by modul pod fokusem mnohokrát za sekundu
-          // zapínal a vypínal, pokaždé s překreslením mřížky, obnovou
-          // fokusu a kovovým cvaknutím.
-          if (upravy) {
-            if (e.repeat) e.preventDefault();
-            return;
-          }
-          var b = e.target.closest('.mod');
-          if (!b) return;
-          e.preventDefault();
-          if (e.repeat) return;
-          klavesa = true;
-          drzeno = false;
-          pust();
-          var kam = b.dataset.go;
-          casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(kam);
-          }, DRZENI);
-        });
-
-        mrizka.addEventListener('keyup', function (e) {
-          if (!klavesa) return;
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          klavesa = false;
-          pust();
-          // Puštění po vstupu do úpravy není ťuknutí, jinak by se modul,
-          // na kterém se drželo, hned přepnul.
-          if (drzeno) { drzeno = false; return; }
-          var b = e.target.closest('.mod');
-          if (b) b.click();
-        });
-      }
-
-      // Úprava končí, jakmile prst sáhne jinam než na značku. Chová se to
-      // jako víko, které spadne, když ho člověk pustí a jde dělat něco
-      // jiného. Odchyt je v zachytávací fázi, tedy dřív, než rám odejde
-      // na jinou obrazovku.
-      document.addEventListener('click', function (e) {
-        // Kliknutí, které vzniklo z podržení, se nepočítá: úprava zrovna
-        // začala a hned by zase skončila.
-        if (!upravy || drzeno || e.target.closest('.mod')) return;
-        konecUprav(el);
-      }, true);
-
+      // Fifteen permanent destinations use native button activation.
+      // Holding a module must never enter the removed hidden editing mode.
+      upravy = false;
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prepni') {
-          prepniModul(b.dataset.jm, b);
-          // Přepnutí překreslilo mřížku a přepínač pod fokusem zanikl.
-          // Fokus se musí vrátit na tutéž značku, jinak by se klávesnicí
-          // po každém jednom přepnutí tabulátorovalo znovu od začátku
-          // obrazovky. Stejný vzor jako v zacniUpravy.
-          var novy = mrizka && mrizka.querySelector('[data-jm="' + b.dataset.jm + '"]');
-          if (novy) novy.focus();
-          return;
-        }
-        if (b.dataset.akce === 'uprava') {
-          // Klik bez měřené délky, pro čtečky a spínačové ovládání.
-          zacniUpravy(null);
-          // Tlačítko se vstupem do úpravy schovalo, tak fokus přejde na
-          // první přepínač v mřížce, ať je odkud pokračovat.
-          var prvni = mrizka && mrizka.querySelector('.mod');
-          if (prvni) prvni.focus();
-          return;
-        }
-        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); return; }
-        // Páčka skinu a její popisek. Delegují na tytéž funkce jako
-        // v Settings; překreslení přijde samo, zápis jde přes D.nastav
-        // a na té visí prekresli() rámu.
         if (b.dataset.akce === 'packa') { prehodPacku(b); return; }
         if (b.dataset.akce === 'auto') skinPodleSystemu();
       });
-
-      // Dlouhé podržení páčky = zpátky pod systém, viz navazDrzeniSkinu.
       navazDrzeniSkinu(el);
     },
 

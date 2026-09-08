@@ -60,12 +60,11 @@
    zvlášť. Naměřeno sondou R před vznikem brány: Nastavení rozbaleno
    A 0, B 0, C 0, E 0 na 402 i 1440 (8 harmonik, těla 185 až 615 bodů).
 
-   KOMBINACE A LAŤKY. V dráze (PRETEK_KUZE=plochy) jen Surface Den; bez
-   proměnné čtyři kombinace: Surface Den, Surface Noc, sklo Den, sklo
-   Noc. Laťky: A, B, D a E nula v Surface Den i Noc mimo pojmenované
-   výjimky ve VYJIMKY_PRETEK; C nula v Surface; ve skle jen rohatka
-   (rádiusy 8/12/16 a jiné výplně jsou otázka pro Davida, docs/41,
-   otázka 4). Rohatka preview/pretek-rohatka.json drží počet unikátních
+   KOMBINACE A LAŤKY. V dráze (PRETEK_KUZE=plochy) jen Surface Den;
+   jinak oba skutečné vzhledy nové konzole, Surface Den a Surface Noc.
+   Stará volba skla už v appce nemění materiál. Laťky A, B, C, D a E
+   zůstávají nula mimo pojmenované výjimky ve VYJIMKY_PRETEK.
+   Rohatka preview/pretek-rohatka.json drží počet unikátních
    klíčů na třídu, obrazovku a kombinaci a seznam klíčů; přepisuje se
    jen s PRETEK_ZNOVU=1; brána padá při růstu počtu nebo při klíči, který
    v rohatce není. Mrtvá výjimka je nález jako v check.js.
@@ -158,23 +157,20 @@ const SIRKY = (process.env.PRETEK_SIRKY || '402,768,1440').split(',')
 /* Kombinace kůže a vzhledu. Jméno se používá i jako klíč rohatky. */
 const VSECHNY_KOMBINACE = [
   ['app skin-den plochy', 'Surface Den', 'plochy'],
-  ['app skin-noc plochy', 'Surface Noc', 'plochy'],
-  ['app skin-den', 'sklo Den', 'sklo'],
-  ['app skin-noc', 'sklo Noc', 'sklo']
+  ['app skin-noc plochy', 'Surface Noc', 'plochy']
 ];
 const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
   ? VSECHNY_KOMBINACE.slice(0, 1)
-  : process.env.PRETEK_KUZE === 'surface'
-    ? VSECHNY_KOMBINACE.slice(0, 2) : VSECHNY_KOMBINACE;
+  : VSECHNY_KOMBINACE;
 
 /* Třicet pohledů, tentýž seznam jako sonda3, aby se čísla dala
    porovnat se základem. Pohled, kterému jdi() bez id vyhodí chybu,
    se přeskočí a napíše se to. */
 const VSECHNY_POHLEDY = ['prehled', 'zakazky', 'kasa', 'vyhled', 'klienti', 'report',
-  'radar', 'terminy', 'inbox', 'nastaveni', 'provoz', 'cashflow', 'pipeline',
+  'radar', 'terminy', 'hromadka', 'nastaveni', 'provoz', 'cashflow', 'pipeline',
   'klient', 'dokumenty', 'ridic', 'kalendar', 'automation', 'soukromi', 'sliby',
-  'ukoly', 'github', 'board', 'akce', 'knihovna', 'hledani', 'nabidky', 'sync',
-  'lautomation-leads', 'lautomation-sends'];
+  'ukony', 'github', 'board', 'knihovna', 'hledani', 'nabidky', 'pripojeni',
+  'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'seo'];
 
 // Cileny dobeh po oprave: bez argumentu zustava plna matice.
 // Castecny beh nikdy nesmi prepsat spolecnou rohatku.
@@ -238,6 +234,14 @@ const MER = (ctx) => {
   const jeKostra = el => /(^|\s)(screen|stage|view|celo-tok|deska-bok|app|dock|statusbar)(\s|$)/.test(kl(el))
     || el === document.body || el === document.documentElement;
   const videt = el => {
+    // Native closed details retain Range rectangles in Chromium but paint no body.
+    // Keep the summary measurable; expand the body in the second pass below.
+    for (let d = el.parentElement; d; d = d.parentElement) {
+      if (d.tagName === 'DETAILS' && !d.open) {
+        const summary = d.querySelector(':scope > summary');
+        if (!summary || !(summary === el || summary.contains(el))) return false;
+      }
+    }
     let n = el;
     while (n && n.nodeType === 1) {
       const c = cs(n);
@@ -399,6 +403,7 @@ const MER = (ctx) => {
 const ROZBAL = () => {
   const on = document.querySelector('.view.on'); if (!on) return { h: 0, k: 0, vol: 0 };
   let h = 0, k = 0, vol = 0;
+  on.querySelectorAll('details:not([open])').forEach(x => { x.open = true; h++; });
   on.querySelectorAll('.q-harmonika:not(.otevrena)').forEach(x => { x.classList.add('otevrena'); h++; });
   on.querySelectorAll('.q-harmonika-hlava[aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'true'));
   const hl = on.querySelector('.q-karta-hlava'); if (hl) { hl.click(); k++; }
@@ -471,7 +476,7 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + n.t;
       await p.waitForTimeout(250);
       for (const pohled of POHLEDY) {
         let ok = true;
-        try { ok = await p.evaluate(v => { try { window.Etalon.app.jdi(v); return true; } catch (e) { return false; } }, pohled); }
+        try { ok = await p.evaluate(v => { try { window.Etalon.app.jdi(v); return document.querySelector('.view.on')?.dataset.view === v; } catch (e) { return false; } }, pohled); }
         catch (e) { ok = false; }
         if (!ok) { preskoceno.add(pohled); continue; }
         await p.waitForTimeout(450);

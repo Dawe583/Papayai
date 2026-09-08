@@ -1,0 +1,96 @@
+/* Wide working consoles: a raised chassis with inset records and mechanical keys.
+   Surface tokens keep the same material and light direction at every width. */
+/* Hit rectangles keep four spare pixels for neighbouring pseudo-element edges.
+   The touch gate measured 41/42px inside the old 44px boxes in flat mode. */
+body.app .s-klienti .q-btn, body.app .s-klienti .q-polozka { min-height: 48px; }
+/* Gallery frames can be 302px inside a 1240px viewport. Query the chassis
+   content width, retaining deska for the app's existing shared queries. */
+body.plochy .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: 28px; width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
+body.plochy .crm-shell > * { width: 100%; max-width: none !important; min-width: 0; margin: 0; box-sizing: border-box; }
+body.plochy .crm-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 8px 0 16px; }
+body.plochy .crm-heading h1 { font-size: clamp(32px, 3.5vw, 54px); letter-spacing: -0.045em; line-height: 1.4; margin: 0 0 12px; font-weight: 650; }
+body.plochy .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
+body.plochy .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+body.plochy .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: 28px; }
+body.plochy .crm-rail { display: grid; gap: 24px; min-width: 0; align-content: start; }
+body.plochy .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--sk-hrana, rgba(127,127,127,.2)); overflow-wrap: anywhere; }
+/* The inset keeps its 18px corner. Its chassis adds the real padding:
+   46 = 28 + 18 on desktop, 40 = 22 + 18 on the phone. */
+body.plochy .crm-panel:has(> .crm-inset) { --crm-inset-radius: 18px; border-radius: calc(var(--crm-panel-padding) + var(--crm-inset-radius)); }
+body.plochy .crm-panel h2 { font-size: 20px; letter-spacing: -0.025em; font-weight: 650; margin: 0 0 22px; line-height: 28px; }
+body.plochy .crm-panel h3 { font-size: 14px; margin: 24px 0 12px; line-height: 20px; }
+body.plochy .crm-panel p { line-height: 1.65; font-size: 13px; }
+body.plochy .crm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+body.plochy .crm-section-head h2 { margin-bottom: 0; }
+body.plochy .crm-section-head h2 span { font-size: 14px; padding-left: 12px; }
+body.plochy .crm-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-l,26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; padding: 28px 12px; }
+body.plochy .crm-metrics > div { display: grid; align-content: start; gap: 12px; padding: 0 24px; min-width: 0; }
+body.plochy .crm-metrics > div + div { border-left: 1px solid var(--sk-hrana,rgba(127,127,127,.25)); }
+body.plochy .crm-metrics strong { font-size: clamp(26px,2.7vw,40px); font-weight: 600; line-height: 1.4; letter-spacing: -.04em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+body.plochy .crm-metrics .crm-readable { font-size: 23px; line-height: 32px; }
+body.plochy .crm-metrics span, body.plochy .crm-metrics small { font-size: 13px; line-height: 1.45; letter-spacing: normal; }
+body.plochy .crm-metrics strong > span { font-size: inherit; }
+body.plochy .crm-client-grid { display: grid !important; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 20px; padding-top: 24px; align-items: start; }
+body.plochy .crm-client-grid > .karta { margin: 0 !important; min-width: 0; width: auto; align-self: start; height: auto; }
+body.plochy .crm-client-grid > .karta.otevrena { grid-column: 1 / -1; }
+body.plochy .crm-client-grid .q-karta-hlava { display: flex; gap: 14px; padding: 20px; align-items: center; }
+body.plochy .crm-client-grid .q-osoba { min-width: 0; flex: 1; }
+body.plochy .crm-client-grid .jmeno { overflow-wrap: anywhere; }
+body.plochy .crm-client-grid .karta-pruh { margin: 0 20px 20px; }
+body.plochy .crm-client-grid .telo-karty { padding: 20px; }
+body.plochy .crm-card-actions { padding: 20px; }
+body.plochy .crm-shell .q-seznam { margin-top: 24px; }
+body.plochy .crm-shell .q-polozka { min-height: 76px; padding: 20px 16px; gap: 16px; }
+body.plochy .crm-shell .q-polozka .telo { min-width: 0; flex: 1; }
+body.plochy .crm-shell .q-polozka .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+body.plochy .crm-shell .row { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 14px 0; }
+body.plochy .crm-shell .row > * { min-width: 0; overflow-wrap: anywhere; }
+body.plochy .crm-shell .prazdno { display: flex; flex-direction: column; align-items: start; gap: 12px; padding: 24px; min-height: 100px; line-height: 1.6; grid-column: 1 / -1; width: auto; max-width: none; box-sizing: border-box; }
+body.plochy .crm-shell [data-p="crmFronta"], body.plochy .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
+body.plochy .crm-shell .neu-chip { display: inline-flex; align-items: center; padding: 8px 12px; line-height: 1.5; border-radius: var(--r-s,12px); background: var(--sk-list); }
+body.plochy .crm-shell [data-p="crmFronta"] .neu-chip { width: 100%; justify-content: space-between; box-sizing: border-box; }
+body.plochy .crm-shell .prazdno pre { display: none; }
+body.plochy .crm-form, body.plochy .crm-shell .crm-obsah form { display: grid; gap: 16px; }
+body.plochy .crm-form label, body.plochy .crm-search, body.plochy .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
+body.plochy .crm-shell input, body.plochy .crm-shell select, body.plochy .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--sk-hrana,rgba(127,127,127,.24)); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
+body.plochy .crm-shell .neu-btn { min-height: 44px; padding: 12px 18px; }
+body.plochy .crm-shell button[aria-pressed="true"] { background: var(--sk-studna); box-shadow: var(--sk-v) !important; }
+body.plochy .crm-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+body.plochy .crm-shell [hidden] { display: none !important; }
+body.plochy .crm-three { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; align-items: start; }
+body.plochy .crm-kanban { display: grid; grid-template-columns: repeat(6,minmax(220px,1fr)); gap: 16px; overflow-x: auto; padding: 4px 4px 24px; align-items: start; }
+body.plochy .crm-kanban .sloupec { min-width: 0; padding: 16px; border-radius: var(--r-m,18px); background: var(--sk-studna); box-shadow: var(--sk-v) !important; }
+body.plochy .crm-kanban .crm-karta { margin-top: 18px; padding: 16px; border-radius: var(--r-s,12px); background: var(--sk-list); }
+body.plochy .crm-kanban .crm-otevrit { display: grid; gap: 8px; text-align: left; width: 100%; border: 0; background: transparent; color: inherit; padding: 0; }
+body.plochy .crm-kanban .crm-karta-pata { display: grid; gap: 8px; margin-top: 20px; font-size: 13px; }
+body.plochy .crm-kanban .crm-cil { outline: 2px solid currentColor; outline-offset: -3px; }
+body.plochy .crm-kanban .crm-tazena { opacity: .55; }
+body.plochy .crm-disclosure, body.plochy .crm-pripad { margin-top: 20px; }
+body.plochy .crm-contact-edit { margin-bottom: 20px; }
+body.plochy .crm-contact-edit summary { cursor: pointer; padding: 12px 0; min-height: 44px; box-sizing: border-box; }
+body.plochy .crm-contact-edit > .neu-btn { margin-top: 16px; }
+body.plochy .crm-shell [data-p="kpOsoby"] .v { display: grid; gap: 8px; }
+body.plochy .crm-disclosure > summary, body.plochy .crm-pripad > summary { cursor: pointer; padding: 14px 0; font-weight: 600; line-height: 1.6; }
+body.plochy .crm-pripad > summary span { display: block; }
+body.plochy .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
+body.plochy .crm-table-wrap { overflow-x: auto; }
+body.plochy .crm-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
+body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 12px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body.plochy .crm-table th { font-weight: 600; }
+body.plochy .crm-table td { overflow-wrap: anywhere; }
+body.plochy .seo-trend { min-height: 280px; }
+@container crm (max-width: 1100px) {
+  body.plochy .crm-workspace { grid-template-columns: minmax(0,1fr); }
+  body.plochy .crm-workspace > aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.plochy .crm-three { grid-template-columns: minmax(0,1fr); }
+}
+@container crm (max-width: 650px) {
+  body.plochy .crm-panel { --crm-panel-padding: 22px; }
+  body.plochy .crm-metrics { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 24px; }
+  body.plochy .crm-metrics > div { padding: 0; }
+  body.plochy .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); padding-top: 22px; }
+  body.plochy .crm-workspace > aside { grid-template-columns: minmax(0,1fr); }
+  body.plochy .crm-toolbar { gap: 10px; }
+  body.plochy .crm-shell .row { flex-wrap: wrap; }
+  body.plochy .crm-search { width: 100%; }
+}

@@ -532,7 +532,7 @@
            mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
            (75-report.js:143, píše jen když prvek je). -->
       <div class="head-line mt3">
-        <span class="lbl">Report</span>
+        <span class="lbl">Reports</span>
         <!-- NABÍDKA EXPORTU (q-menu-lista a q-menu-plocha, vlna 16,
              položka 19 auditu; Radix Menubar 1.2.17 a DropdownMenu
              2.1.24 přes preview/soucastky.js, značka data-menu-lista).
@@ -938,9 +938,13 @@ INVOICES ISSUED
 | ____ |
 | __   |
 |______|</pre>
-        <b>Nothing happened</b>
+        <b>No activity in this period</b>
         <span data-p="prazdnoVeta">Last week holds no phase move, no kept promise
         and no invoice issued. Try a longer period, or move a job one phase on.</span>
+        <div class="center mt3">
+          <button class="q-btn" type="button" data-go="github">Connect or refresh GitHub</button>
+          <button class="q-btn obrys" type="button" data-go="zakazky">Open jobs</button>
+        </div>
       </div>
 
       <!-- BOK. Kontext k tomu, co stojí v ČELE: čím se report ořezává.
@@ -950,6 +954,10 @@ INVOICES ISSUED
            Já: podíl JÁ uvnitř sloupce commitů má co ukázat teprve tehdy,
            když je v přístroji víc lidí. -->
       <div class="deska-bok mt2">
+
+        <span class="lbl">Report scope</span>
+        <p class="pod">Choose a period, review the document, then export. GitHub figures identify their own source window.</p>
+        <p class="pod" data-p="reportSource" role="status"></p>
 
         <!-- Poloha jezdce se dosazuje proměnnými --tab-x a --tab-w, ne
              přepsáním značek: přepsat pás naslepo by shodilo zaostření
@@ -976,9 +984,9 @@ INVOICES ISSUED
              style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px">
           <i class="q-tabs-ukazatel" aria-hidden="true"></i>
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="tyden"
-                  aria-selected="true">Week</button>
+                  aria-selected="true">Last week</button>
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="mesic"
-                  aria-selected="false">Month</button>
+                  aria-selected="false">Last month</button>
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="odFaktury"
                   aria-selected="false">From invoice</button>
         </div>
@@ -1038,10 +1046,10 @@ INVOICES ISSUED
       <div class="deska-bok mt2" data-p="reportObsah">
         <span class="lbl">In the report</span>
         <div class="list tight mt1">
-          <div class="row"><span class="k">Phase moves</span><span class="v tab">2</span></div>
-          <div class="row"><span class="k">Promises kept</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">Invoices issued</span><span class="v tab">1</span></div>
-          <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
+          <div class="row"><span class="k">Phase moves</span><span class="v tab">0</span></div>
+          <div class="row"><span class="k">Promises kept</span><span class="v tab">0</span></div>
+          <div class="row"><span class="k">Invoices issued</span><span class="v tab">0</span></div>
+          <div class="row"><span class="k">Invoiced</span><span class="v tab">0 Kč</span></div>
         </div>
       </div>
 

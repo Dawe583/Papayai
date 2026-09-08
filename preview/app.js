@@ -478,9 +478,7 @@ window.Etalon = window.Etalon || {};
 
   function slotyKresli() {
     var n = D.db.nastaveni;
-    var zapnute = MODULY().filter(function (x) {
-      return n.vypnute.indexOf(x.jm) < 0;
-    });
+    var zapnute = MODULY();
     if (!zapnute.length) return;
     var stul = naStole();
 
@@ -493,8 +491,7 @@ window.Etalon = window.Etalon || {};
 
     document.querySelectorAll('.dock').forEach(function (dock) {
       var pohled = dock.closest ? dock.closest('.view') : null;
-      var aktivniSlot = dock.dataset.slot ||
-        (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
+      var aktivniSlot = (pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : dock.dataset.slot) || '';
       var novy;
 
       // NEU LISTA: deska je mekka vystoupla plocha. Trida neu-card kresli
@@ -513,25 +510,16 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview">' + (window.Etalon.jmeno || 'Etalon') + '</a>' +
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true">p.</span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-tools">' + radekPovelu() +
+          '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
+          '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
+          radekUctu(pohled ? pohled.dataset.view : '') + '</div></div>' +
           '<nav class="slots" aria-label="Modules">' +
-          sloty.map(function (kam, i) {
-            var m = modulPodle(kam) || zapnute[0];
+          zapnute.map(function (m, i) {
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
           '</nav>' +
-          '<nav class="bok-workspace" aria-label="Business">' +
-          ['klienti', 'pipeline', 'sliby', 'kalendar'].filter(function (kam) {
-            return sloty.indexOf(kam) < 0 && zapnute.some(function (m) { return m.kam === kam; });
-          }).map(function (kam) {
-            var m = modulPodle(kam);
-            var on = pohled && pohled.dataset.view === kam;
-            return '<a class="workspace-link" href="#' + kam + '" data-go="' + kam + '"' +
-              (on ? ' aria-current="page"' : '') + '><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + m.ico +
-              '</svg><span>' + m.jm + '</span></a>';
-          }).join('') + '</nav>' +
-          '<i class="rule bok-rule"></i>' +
-          '<div class="bok-pata">' + bokPata(aktivniSlot, pohled ? pohled.dataset.view : '') + '</div>' +
           '</div>';
       } else {
         novy =
@@ -1198,6 +1186,7 @@ window.Etalon = window.Etalon || {};
       if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
       if (o.kresli) o.kresli(el);
       if (o.tik) o.tik(el);
+      konzoleRozloz(el, jmeno);
       // Modul právě přepsal obsah, takže se role a tabulátor dopisují
       // znovu. Bez toho by se čerstvě vykreslený seznam klávesnicí
       // přeskočil, viz oddíl Dosah klávesnice.
@@ -1210,6 +1199,23 @@ window.Etalon = window.Etalon || {};
       rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
+  }
+
+  /* Independent main and context flows avoid the old shared grid rows:
+     a tall audit panel no longer pushes the next chart section downward. */
+  function konzoleRozloz(el, jmeno) {
+    var stage = el.querySelector('.screen > .stage');
+    if (!stage || stage.dataset.consoleLayout || stage.classList.contains('crm-shell') || jmeno === 'prehled') return;
+    var bocni = Array.prototype.filter.call(stage.children, function (x) { return x.classList.contains('deska-bok') || x.classList.contains('deska-boky'); });
+    if (!bocni.length) return;
+    var obal = document.createElement('div'); obal.className = 'console-layout';
+    var hlavni = document.createElement('div'); hlavni.className = 'console-main';
+    var vedle = document.createElement('aside'); vedle.className = 'console-aside'; vedle.setAttribute('aria-label', 'Context and actions');
+    Array.prototype.slice.call(stage.children).forEach(function (x) {
+      (bocni.indexOf(x) >= 0 ? vedle : hlavni).appendChild(x);
+    });
+    obal.appendChild(hlavni); obal.appendChild(vedle); stage.appendChild(obal);
+    stage.dataset.consoleLayout = 'true';
   }
 
   /** Rodiny součástek, které se navěšují samy (vlna 15). Obrazovka sází
@@ -1917,8 +1923,8 @@ window.Etalon = window.Etalon || {};
     if (i < 0) return;
 
     var kam = -1;
-    if (e.key === 'ArrowDown') kam = (i + 1) % vse.length;
-    else if (e.key === 'ArrowUp') kam = (i - 1 + vse.length) % vse.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') kam = (i + 1) % vse.length;
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') kam = (i - 1 + vse.length) % vse.length;
     else if (e.key === 'Home') kam = 0;
     else if (e.key === 'End') kam = vse.length - 1;
     if (kam < 0) return;
@@ -1930,9 +1936,7 @@ window.Etalon = window.Etalon || {};
 
   /** Skok mezi moduly po zubech, bez otevírání nabídky. */
   function skoc(smer) {
-    var zapnute = MODULY().filter(function (x) {
-      return D.db.nastaveni.vypnute.indexOf(x.jm) < 0;
-    }).map(function (x) { return x.kam; });
+    var zapnute = MODULY().map(function (x) { return x.kam; });
     if (!zapnute.length) return;
     var i = zapnute.indexOf(aktualni);
     if (i < 0) i = 0;

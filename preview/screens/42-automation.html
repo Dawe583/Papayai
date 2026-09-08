@@ -184,6 +184,13 @@
      hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
      (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
   body.plochy .s-auto .sk-plat { padding: var(--s2); }
+  .s-auto .aut-workflow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); text-align: left; }
+  .s-auto .aut-workflow .q-btn { display: flex; align-items: flex-start; flex-direction: column; gap: var(--s1); padding: var(--s2); min-width: 0; white-space: normal; }
+  .s-auto .aut-workflow strong { font-size: var(--t2); font-variant-numeric: tabular-nums; }
+  .s-auto .aut-rules { padding: var(--s2); border-radius: var(--r-l); }
+  .s-auto .aut-rules h2 { margin: 0; font-size: var(--t2); line-height: 1.35; }
+  .s-auto .aut-rules .q-reflektor { margin-top: var(--s3); }
+  body.plochy .s-auto .aut-rules { background: var(--sk-plocha); box-shadow: var(--sk-1) !important; }
 </style>
 
 <div class="phone">
@@ -197,8 +204,9 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Automation</span>
-        <span class="q-chip mala uspech" data-p="autChip"><i class="tecka"></i><span data-p="autChipText">Connected</span></span>
+        <span class="lbl">Automations</span>
+        <button class="q-btn obrys mala" type="button" data-akce="autRefresh">Refresh</button>
+        <span class="q-chip mala" data-p="autChip"><i class="tecka"></i><span data-p="autChipText">Not connected</span></span>
       </div>
 
       <!-- Čtyři čísla ze čtyř modulů, dvě řady po dvou. Do jedné řady
@@ -209,40 +217,8 @@
            text zůstalo 7,65 bodu, kdežto popisek "Sent today" měří
            61,62. Dvě řady po dvou je navíc tvar, kterým už čtyři čísla
            nese Radar, Proposals i Deadlines. -->
-      <div data-p="autCisla">
-        <div class="stats divided mt2">
-          <div class="stat">
-            <div class="n tab" data-p="autNFronta">137</div>
-            <span class="lbl">In queue</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="autNDnes">12</div>
-            <span class="lbl">Sent today</span>
-          </div>
-        </div>
-        <div class="stats divided mt2">
-          <div class="stat">
-            <div class="n tab" data-p="autNSchranky">3</div>
-            <span class="lbl">Mailboxes</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="autNKOku">4</div>
-            <span class="lbl">To review</span>
-          </div>
-        </div>
-
-        <!-- TŘI PRSTENCE (bklit packages/ui/src/charts/radial-chart.tsx,
-             @bklitui/ui 0.0.0, motion 12.27; kreslí K2.prstence
-             z preview/kresby.js, 96 na 96 bodů, tah 8, mezera 4).
-             Čtyři čísla nad tím jsou čtyři absolutní hodnoty a žádná
-             z nich neřekne, jestli je den u konce: 12 odeslaných je
-             hodně proti stropu 15 a málo proti stropu 300. Prstenec
-             kreslí právě ten poměr, tedy dnešek proti stropu, frontu
-             proti nejdelší dnešní frontě a schránky proti počtu schránek.
-             Střed nese součet. Rozměr je z tokenů, ne z obalu (shoda.js
-             měří na bod). Kreslí ho skript téhle obrazovky za stráží;
-             bez kresby zůstane host prázdný a čísla nad ním platí dál. -->
-        <div class="mt2 center" data-p="autPrstence"></div>
+      <div data-p="autCisla" hidden>
+        <div class="mt2" data-p="autPrstence"></div>
       </div>
 
       <!-- VĚTA O DNEŠKU JE OD VLNY 16 PÁS (q-banner, knihovna.css:3972,
@@ -260,10 +236,11 @@
            a v neutrálním sdělení působí jako porucha; "12 went out
            today" není ani chyba, ani varování. Chyba čtení má vlastní
            q-alert.pozor o kus níž a ta zůstává, kde byla. -->
-      <div class="q-banner mt2" data-p="autVetaBox" role="status">
+      <div class="q-banner mt2" data-p="autVetaBox" role="status" hidden>
         <span class="znak" aria-hidden="true">i</span>
-        <span class="telo" data-p="autVeta">Yes, 12 went out today and 137 wait in the queue.</span>
+        <span class="telo" data-p="autVeta"></span>
       </div>
+      <p class="pod" data-p="autChecked" aria-live="polite"></p>
 
       <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
            neurčitý tvar, procenta by lhala přesněji než prázdno. -->
@@ -286,16 +263,16 @@
 
       <!-- Bez spojení. Táž kresba zásuvky jako u Leads a Sends, protože
            je to týž stav a dvě kresby pro jednu věc by lhaly. -->
-      <div class="prazdno sk-plat" data-p="autPrazdno" hidden>
+      <div class="prazdno sk-plat" data-p="autPrazdno">
         <pre class="ascii mt2" aria-hidden="true"> _____
 |     |
 | o o |
 |_____|
    ||
    ||</pre>
-        <b>Connect LAutomation in Settings</b>
-        <span>Paste the project URL and the anon key there, then come back.
-          Rules below work without it.</span>
+        <b>Connect your outreach workspace</b>
+        <span>Connect LAutomation in Settings to see live leads, deliveries and replies.
+          Your business checks below already use Papayai data.</span>
         <div class="center mt3">
           <button class="q-btn plny akcent" type="button" data-go="nastaveni">Open Settings</button>
         </div>
@@ -337,8 +314,9 @@
       <!-- BOK 2: nálezy pravidel. Naše data, ne jejich, takže se kreslí
            i bez připojení. Řádek vede tam, kde se s nálezem dá něco
            udělat. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Rules</span>
+      <div class="aut-rules mt3">
+        <h2>Needs your attention</h2>
+        <p class="pod">Checks run when this workspace opens or your data changes. Open a finding to resolve it.</p>
         <!-- NÁLEZY JAKO q-reflektor (Kokonut UI card-spotlight, rodina
              z preview/kokonut.css) s data-naklon="0". Nález pravidla je
              dlaždice s cílem, ne řádek výčtu: každý vede jinam a ťuká se
@@ -352,18 +330,7 @@
              sdělení se škrtá). Táž volba jako na Úkonech.
              Řádky sem píše skript obrazovky níž. -->
         <div class="q-reflektor svisle mt1" data-reflektor data-naklon="0"
-             data-p="autPravidla">
-          <div class="q-reflektor-dlazdice">
-            <h3>Ready to invoice</h3>
-            <p>a handed over job with a price and no invoice</p>
-            <i class="q-reflektor-linka" aria-hidden="true"></i>
-          </div>
-          <div class="q-reflektor-dlazdice">
-            <h3>Silent proposal</h3>
-            <p>no answer for more than seven days</p>
-            <i class="q-reflektor-linka" aria-hidden="true"></i>
-          </div>
-        </div>
+             data-p="autPravidla" aria-live="polite"></div>
       </div>
 
       <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky se
@@ -372,14 +339,14 @@
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-akce="autApp">
+          <button class="q-polozka klik" type="button" data-go="nastaveni">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>Connection settings</span>
+              <span class="druhy">manage the outreach data source</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">This workspace reads your outreach activity. It never sends a message automatically.</div>
       </div>
 
     </div>
@@ -462,26 +429,30 @@
              {status: 404}  tabulka není
              {sit: true}    na projekt se nedá dosáhnout */
         function pocet(s, cesta) {
+          var controller = new AbortController();
+          var timeout = setTimeout(function () { controller.abort(); }, 20000);
           return window.fetch(s.url + cesta, {
+            signal: controller.signal, cache: 'no-store', redirect: 'error',
             headers: {
               apikey: s.key,
               Authorization: 'Bearer ' + s.key,
               Prefer: 'count=exact'
             }
           }).then(function (r) {
+            clearTimeout(timeout);
             if (r.status === 404) throw { status: 404 };
             if (r.status === 401 || r.status === 403) throw { status: r.status };
-            if (r.status >= 400) return null;
+            if (r.status === 400) return null;
+            if (r.status >= 400) throw { status: r.status };
             var rozsah = r.headers && r.headers.get ? (r.headers.get('content-range') || '') : '';
             var za = rozsah.split('/')[1];
             var n = parseInt(za, 10);
             if (isFinite(n)) return n;
             // Bez hlavičky zbývá délka těla. Je to nejvýš limit dotazu,
             // tedy horší odpověď, ne žádná.
-            return r.json().then(function (j) {
-              return Array.isArray(j) ? j.length : 0;
-            }, function () { return 0; });
+            return null;
           }, function () {
+            clearTimeout(timeout);
             throw { sit: true };
           });
         }
@@ -492,10 +463,11 @@
         function nula(e) {
           if (e && e.sit) throw e;
           if (e && (e.status === 401 || e.status === 403)) throw e;
-          return 0;
+          if (e && e.status === 404) return null;
+          throw e;
         }
 
-        function nebo0(n) { return typeof n === 'number' ? n : 0; }
+        function nebo0(n) { return typeof n === 'number' ? n : null; }
 
         /* Fronta: leady mimo uzavřený stav. Starší schéma sloupec stage
            nemá, tak se pak počítají všechny. */
@@ -556,9 +528,9 @@
             p.kdy = Date.now();
             return v;
           }, function (e) {
-            // Neúspěšné čtení se nepamatuje: příště se to zkusí znovu,
-            // třeba už jen proto, že člověk mezitím opravil klíč.
-            if (pamet === p) pamet = null;
+            // Chyba se pamatuje do Refresh nebo změny připojení:
+            // zápis do CRM nemá opakovat čtyři neúspěšné dotazy.
+            p.kdy = Date.now();
             throw e;
           });
           pamet = p;
@@ -686,26 +658,26 @@
         function kresliPrstence(el, p) {
           var host = q(el, 'autPrstence');
           if (!host) return;
-          var K2 = window.Etalon.kresby;
-          if (!K2 || !K2.prstence) { host.textContent = ''; return; }
-          var max = Math.max(1, p.fronta, p.dnes, p.schranky, p.kOku);
-          var sig = [p.fronta, p.dnes, p.schranky, p.kOku].join(',');
-          if (host.dataset.sig === sig) return;
-          host.dataset.sig = sig;
-          K2.prstence(host, {
-            rady: [
-              { jmeno: 'Sent today', hodnota: p.dnes, max: max },
-              { jmeno: 'In queue', hodnota: p.fronta, max: max },
-              { jmeno: 'To review', hodnota: p.kOku, max: max }
-            ],
-            popis: 'Today, the queue and what waits for an eye, against the busiest of them'
-          });
+          // Absolutní počty nejsou kapacity. Poměr vůči největšímu
+          // číslu by vypadal jako průběh, ale žádný průběh neměří.
+          var kroky = [
+            ['automation-leads', 'Lead queue', p.fronta],
+            ['automation-sends', 'Sent today', p.dnes],
+            ['automation-accounts', 'Accounts', p.schranky],
+            ['automation-replies', 'Review replies', p.kOku]
+          ];
+          slozeni(host, '<div class="aut-workflow">' + kroky.map(function (x) {
+            return '<button class="q-btn" type="button" data-go="' + x[0] + '">' +
+              '<span>' + x[1] + '</span><strong>' + (x[2] === null ? 'N/A' : cislo(x[2])) +
+              '</strong><span class="pod">Open workspace</span></button>';
+          }).join('') + '</div>');
         }
 
         /* ---------- VĚTA O DNEŠKU ----------
            Otázka zní "jede to dnes", ne "kolik toho je", takže odpověď
            začíná ano nebo ne a číslo je až za ním. */
         function vetaDneska(p) {
+          if (p.dnes === null || p.fronta === null) return 'Some counts are unavailable in this source. Open a module for details.';
           if (p.dnes > 0) {
             return 'Yes, ' + cislo(p.dnes) + ' went out today and ' +
               cislo(p.fronta) + ' wait in the queue.';
@@ -717,10 +689,11 @@
         }
 
         function kresliCisla(el, p) {
-          pis(el, 'autNFronta', cislo(p.fronta));
-          pis(el, 'autNDnes', cislo(p.dnes));
-          pis(el, 'autNSchranky', cislo(p.schranky));
-          pis(el, 'autNKOku', cislo(p.kOku));
+          function hodnota(n) { return n === null ? 'N/A' : cislo(n); }
+          pis(el, 'autNFronta', hodnota(p.fronta));
+          pis(el, 'autNDnes', hodnota(p.dnes));
+          pis(el, 'autNSchranky', hodnota(p.schranky));
+          pis(el, 'autNKOku', hodnota(p.kOku));
           pis(el, 'autVeta', vetaDneska(p));
           ukaz(el, 'autCisla', true);
           ukaz(el, 'autVetaBox', true);
@@ -754,13 +727,15 @@
           kresliPravidla(el);
 
           var s = spojeni();
-          chip(el, !!s);
+          chip(el, false);
+          if (s) pis(el, 'autChipText', 'Checking');
 
           var zdroj = s ? s.url + '|' + s.key : '';
           if (zdroj !== poslednizdroj) {
             poslednizdroj = zdroj;
             posledni = null;
             pamet = null;
+            pis(el, 'autChecked', '');
           }
 
           if (!s) {
@@ -787,11 +762,15 @@
           cti(s).then(function (p) {
             if (el.dataset.tah !== tah) return;
             posledni = p;
+            chip(el, true);
+            pis(el, 'autChecked', 'Checked ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
             ukaz(el, 'autNacti', false);
             kresliCisla(el, p);
           }, function (e) {
             if (el.dataset.tah !== tah) return;
             posledni = null;
+            chip(el, false);
+            pis(el, 'autChipText', 'Connection error');
             ukaz(el, 'autNacti', false);
             ukaz(el, 'autCisla', false);
             ukaz(el, 'autVetaBox', false);
@@ -806,12 +785,9 @@
           sestav: function (el) {
             el.addEventListener('click', function (e) {
               var t = e.target.closest('[data-akce]');
-              if (!t || t.dataset.akce !== 'autApp') return;
-              var s = spojeni();
-              if (!s) { rekni('Connect LAutomation in Settings.'); return; }
-              // Adresa se doplní o /app, tedy o tu stranu pipeline, kde
-              // se dávky odklepávají. Odesílání zůstává tam.
-              window.open(s.url + '/app', '_blank', 'noopener');
+              if (!t || t.dataset.akce !== 'autRefresh') return;
+              pamet = null;
+              kresli(el);
             });
           },
 

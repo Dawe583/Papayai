@@ -613,7 +613,7 @@ async function odkliz(p, jakySkin) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    document.body.className = 'app ' + s;
+    document.body.className = 'app plochy ' + s;
   }, jakySkin);
   await p.waitForTimeout(300);
 }
@@ -1215,13 +1215,18 @@ async function githubNadDaty(b, chyby, ukony) {
       const q = k => el.querySelector('[data-p="' + k + '"]');
       if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return '!Můj rok je schovaný nebo svítí výzva k připojení';
 
-      const s = window.Etalon.data.db.github;
+      const puvodni = window.Etalon.data.db.github;
+      const posledni = puvodni.pocty.slice(-365);
+      const orez = Math.max(0, puvodni.pocty.length - 365);
+      const ocekavaneOd = new Date(new Date(puvodni.od + 'T00:00:00Z').getTime() + orez * 86400000).toISOString().slice(0, 10);
+      const s = window.Etalon.mrizka.snimek();
+      if (s.pocty.length !== 365 || s.od !== ocekavaneOd || JSON.stringify(s.pocty) !== JSON.stringify(posledni)) return '!365-day window includes data outside its range';
       // Hero je součet z pole pocty, ne uložené číslo: kdyby se ta dvě
       // čísla rozešla, obrazovka by lhala o vlastní práci.
       const soucet = s.pocty.reduce((a, b) => a + b, 0);
       if (q('rokCelkem').dataset.odo !== String(soucet)) return '!hero má ' + q('rokCelkem').dataset.odo + ', součet pole je ' + soucet;
       // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
+      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions over 365 recorded days') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
 
       const svg = q('mrizka').querySelector('svg.mrizka');
       if (!svg) return '!mřížka nemá svg';
@@ -1229,6 +1234,9 @@ async function githubNadDaty(b, chyby, ukony) {
       // posunul celý rastr a mřížka by ukazovala jiné dny než data.
       const bunky = svg.querySelectorAll('rect');
       if (bunky.length !== s.pocty.length) return '!buněk ' + bunky.length + ', dnů v poli ' + s.pocty.length;
+      const ocekavaneDo = new Date(new Date(s.od + 'T00:00:00Z').getTime() + 364 * 86400000).toISOString().slice(0, 10);
+      if (!bunky[0].getAttribute('data-bublina').startsWith(ocekavaneOd + '\n') || !bunky[364].getAttribute('data-bublina').startsWith(ocekavaneDo + '\n')) return '!calendar boundary dates do not match its data';
+      if (q('rokDnyTabulka').children.length !== 365) return '!daily table does not contain exactly 365 recorded days';
       // Nula je vlastní stupeň, ne nejsvětlejší z ostatních.
       const nula = [...bunky].filter(r => r.classList.contains('u0')).length;
       const prazdnych = s.pocty.filter(n => n === 0).length;
@@ -1298,7 +1306,7 @@ async function githubNadDaty(b, chyby, ukony) {
         if (radku.size !== 1) return false;
 
         // Součet nad polem, ne uložené číslo.
-        const s = window.Etalon.data.db.github;
+        const s = window.Etalon.mrizka.snimek();
         const soucet = s.pocty.reduce((x, y) => x + y, 0);
         if (q(dom, 'rokCelkem').textContent.replace(/\s/g, '') !== String(soucet)) return false;
 
@@ -2628,12 +2636,13 @@ async function prazdnaAppka(b, ukony) {
     return D.db.zakazky.length === pred ? pred + ' zakázek' : false;
   });
 
-  await zkus('vypnutý modul zmizí z nabídky', () => {
+  await zkus('hlavni nabidka ma presne 15 trvalych modulu', () => {
     const D = window.Etalon.data;
-    D.prepniModul('Promises');
-    const skryto = D.db.nastaveni.vypnute.indexOf('Promises') >= 0;
-    D.prepniModul('Promises');
-    return skryto;
+    const wanted = ['prehled','zakazky','vyhled','kasa','hromadka','klienti','pipeline','nabidky','sliby','kalendar','seo','github','report','automation','nastaveni'];
+    window.Etalon.app.jdi('nabidka');
+    const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
+    if (actual.length !== 15 || wanted.some(k => !actual.includes(k))) throw new Error('15 permanent routes mismatch: ' + actual.join(','));
+    return '15 visible unique modules including SEO, GitHub, Reports and Automations';
   });
 
   // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
@@ -3023,7 +3032,7 @@ async function prazdnaAppka(b, ukony) {
         });
       }
     } finally {
-      await p.evaluate(x => { document.body.className = 'app ' + x; }, skin);
+      await p.evaluate(x => { document.body.className = 'app plochy ' + x; }, skin);
       await p.waitForTimeout(200);
     }
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
@@ -3064,14 +3073,10 @@ async function prazdnaAppka(b, ukony) {
     ['.knob', 'knoflík'],
     ['.pill', 'pilulka'],
     ['.medallion', 'medailon'],
-    // HOTOVO na nabídce. Není to předmět, je to popisek s cílem ťuknutí
-    // kolem sebe, a přesně proto tu musí být: jediná cesta z úpravy
-    // nabídky vede přes něj a jeho cíl sahá patnáct bodů pod řádek
-    // hlavičky, tedy do vzduchu, o který se dá přetahovat. Přetáhla se
-    // o něj páčka skinu a ťuknutí nad spodní hranou HOTOVO přehazovalo
-    // skin místo ukončení úpravy. Obchůzka kvůli tomuhle cíli chodí
-    // i do úpravy, viz obejdi().
-    ['[data-akce="hotovo"]', 'tlačítko Hotovo'],
+    // The canonical completion control is the visible promise checkbox.
+    // Its 20px visual square owns a measured 44px pointer target.
+    // Historical proposal editing no longer supplies a required Done action.
+    ['.s-sliby button.q-zatrzitko[data-akce="splnit"][role="checkbox"]', 'splneni slibu'],
     // Součástky knihovny. Do 20. srpna tu nebyla ani jedna, takže se
     // cíl dotyku u tlačítka, štítku, vypínače, zaškrtávátka, jezdce ani
     // položky seznamu neměřil vůbec. Knihovna je sice kreslí s dolní
@@ -3093,9 +3098,16 @@ async function prazdnaAppka(b, ukony) {
   // rozcestníku stojí přesně tam, kde stávala páčka, a jeho cíl dotyku
   // je stejně křehký, protože ho dělá pseudoprvek přesahující kresbu.
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
-    'vypínač', 'tlačítko Hotovo'];
+    'vypínač', 'splneni slibu'];
 
   const DOTYKOVE_MERENI = async (seznam) => {
+    // Prior interaction tests can leave Promises on Today or assigned to
+    // someone else. Measure its real visible completion action, not a stale tab.
+    if (window.Etalon.app.aktualni === 'sliby') {
+      const root = document.querySelector('.view[data-view="sliby"]');
+      root.querySelector('[data-akce="poloha"][data-id="sliby"]')?.click();
+      root.querySelector('[data-akce="kdo"][data-kdo="vsichni"]')?.click();
+    }
     // Měří se až PO usazení vstupních animací. Příjezd po lamelách jede
     // na transformu a transform z prvku dělá stacking kontext: dokud
     // běží, kreslí pozdější sourozenec nad tím dřívějším, i když v klidu
@@ -3695,12 +3707,45 @@ async function prazdnaAppka(b, ukony) {
       throw new Error('klient-plus kreslí ' + radku(el, 'kpOsoby') + ' osob, klient jich má ' +
         KP.kontakty(sOsobami.id).length);
     }
-    if (text(el, 'kpSla') !== sOsobami.sla) {
-      throw new Error('klient-plus píše SLA ' + text(el, 'kpSla'));
+    const agreement = el.querySelector('[data-agreement-form]');
+    const slaInput = el.querySelector('[data-p="kpSlaInput"]');
+    const ratingInput = el.querySelector('[data-p="kpRatingInput"]');
+    if (!agreement || !slaInput || slaInput.value !== sOsobami.sla || !ratingInput) {
+      throw new Error('klient-plus nema formular s ulozenym SLA a hodnocenim');
     }
+    // One save must persist both fields, even though D.zmen redraws
+    // synchronously. Restore the original rating after proving the form.
+    const originalRating = sOsobami.hodnoceni || 0;
+    const nextRating = originalRating === 5 ? 4 : 5;
+    ratingInput.value = String(nextRating);
+    agreement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    if (D.klient(sOsobami.id).hodnoceni !== nextRating || D.klient(sOsobami.id).sla !== sOsobami.sla) {
+      throw new Error('jedno ulozeni dohody neuchovalo SLA i nove hodnoceni');
+    }
+    KP.nastavHodnoceni(sOsobami.id, originalRating);
+    if (!el.querySelector('[data-contact-form] [name="jmeno"][required]')) throw new Error('chybi formular kontaktni osoby');
     if (!radku(el, 'kpHistorie')) throw new Error('klient-plus má prázdnou historii');
     zprava.push('klient-plus ' + radku(el, 'kpOsoby') + ' osoby a ' +
       radku(el, 'kpHistorie') + ' řádků historie');
+
+    el = await na('seo');
+    const SEO = window.Etalon.seo;
+    const tabs = ['performance', 'audits', 'keywords', 'content', 'links', 'ai'];
+    for (const tab of tabs) {
+      const control = el.querySelector('[data-seo-tab="' + tab + '"]');
+      if (!control) throw new Error('SEO studio nema zalozku ' + tab);
+      control.click();
+      const pane = el.querySelector('[data-seo-pane="' + tab + '"]');
+      if (!pane || pane.hidden || control.getAttribute('aria-pressed') !== 'true') throw new Error('SEO zalozka se neotevrela: ' + tab);
+    }
+    for (const kind of ['keyword', 'page', 'link', 'ai']) {
+      if (!el.querySelector('[data-seo-form="' + kind + '"] button[type="submit"]')) throw new Error('SEO nema zapis pro ' + kind);
+    }
+    for (const method of ['parseGsc', 'ulozGsc', 'pridejSlovo', 'smazSlovo', 'pridejStranku', 'smazStranku', 'pridejLink', 'smazLink', 'pridejAi', 'smazAi']) {
+      if (typeof SEO[method] !== 'function') throw new Error('SEO persistence API chybi: ' + method);
+    }
+    el.querySelector('[data-seo-tab="performance"]').click();
+    zprava.push('SEO 6 zalozek, 4 zapisove formulare, GSC import a sdilene persistence API');
 
     // PROVOZ. Čtyři dílčí renderery na jedné desce: smlouvy, majetek,
     // úkoly a kilometrovník. Každý má vlastní slot a chybějící blok

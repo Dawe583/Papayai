@@ -283,8 +283,8 @@ const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
 
 const argy = process.argv.slice(2);
 const PRISNE = argy.includes('--prisne');
-// Bez přepínače zůstává původní skleněný materiál z fixture projdi.js.
-const SKEU = argy.includes('--skeu');
+// Console is now the only shipped material. Keep --skeu CLI compatible.
+const SKEU = true;
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
 
 const NASTAV_SKEU = skeu => {

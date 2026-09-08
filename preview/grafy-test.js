@@ -16,6 +16,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
     await page.evaluate(() => { window.Etalon = {}; });
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/core-1.8.0.umd.min.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/dom-1.8.0.umd.min.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresba.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresby.js') });
     await page.addStyleTag({ path: path.join(__dirname, 'chart-design.css') });
@@ -83,6 +85,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
       return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right - 10;
     });
     assert.equal(await page.locator('#responsive-history svg').getAttribute('height'), '256');
+    const heights = await page.evaluate(() => {
+      const h = document.getElementById('responsive-history');
+      const options = { rady: [{ jmeno: 'Series', hodnoty: [1, 2, 3] }], popisky: ['One', 'Two', 'Three'] };
+      const explicit = Etalon.kresba.cara(h, { ...options, pas: 320 }).getAttribute('height');
+      h.style.setProperty('--graf-pas', '144px');
+      const implicit = Etalon.kresba.cara(h, options).getAttribute('height');
+      const compact = Etalon.kresba.cara(h, { ...options, pas: 96 }).getAttribute('height');
+      return { explicit, implicit, compact };
+    });
+    assert.deepEqual(heights, { explicit: '320', implicit: '320', compact: '96' }, 'Explicit plot geometry and implicit full-plot minimum are separate contracts');
     await page.evaluate(() => {
       const h = document.getElementById('responsive-history'); Etalon.kresba.prazdno(h, 'No history');
       if (h.querySelector('svg.kresba')) throw new Error('Empty state retained a stale plotted history');
@@ -130,6 +142,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(await page.locator('.graf-hlas').textContent(), /2026-09-02.*7 commits/);
     await page.evaluate(() => document.querySelector('#external-grid').remove());
     await page.locator('#line svg').focus();
+    await page.locator('#line svg').scrollIntoViewIfNeeded();
+    const lineBounds = await page.locator('#line svg').boundingBox();
+    for (let i = 0; i < 250; i++) await page.mouse.move(
+      lineBounds.x + lineBounds.width * ((i % 3) + .5) / 3,
+      lineBounds.y + lineBounds.height / 2);
+    const monthPill = await page.evaluate(() => {
+      return { spans: [...document.querySelectorAll('.graf-pilulka .valec')].map(x => x.querySelectorAll('.kus').length),
+        liveRegions: document.querySelectorAll('.graf-hlas').length,
+        floating: typeof window.FloatingUIDOM?.computePosition };
+    });
+    assert(monthPill.spans.length > 0 && monthPill.spans.every(n => n === 1), '250 pointer moves must leave one persistent month span per axis-pill part');
+    assert.equal(monthPill.liveRegions, 1, 'Chart interaction must reuse one accessible live region');
+    assert.equal(monthPill.floating, 'function', 'Load the real vendored Floating UI implementation');
+    await page.waitForFunction(() => !!document.querySelector('.graf-bublina')?.dataset.placement);
     await page.keyboard.press('Home');
     await page.keyboard.press('ArrowRight');
     assert.match(await page.locator('.graf-hlas').textContent(), /Sep 2.*Clicks 20/);

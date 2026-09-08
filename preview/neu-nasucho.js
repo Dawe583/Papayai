@@ -1,11 +1,13 @@
-/* Neumorphism D10: skutecna kaskada, ulozeny stary material, oba skiny,
-   hidden a klavesnicovy focus. Zadna provozni data, vsechny site zavrene. */
+/* Console rebuild: exact 3D recipes, fifteen destinations, full-width
+   desktop workspace, both skins, keyboard focus and reduced motion.
+   No operational data is created; all network requests are blocked. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 const { bezSite } = require('./sit');
+const { ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC } = require('./elevace');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -20,6 +22,10 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     }, key);
     await page.goto('file://' + path.join(root, 'index.html'));
     await page.waitForFunction(() => window.Etalon && Etalon.app);
+    await page.waitForTimeout(500);
+    // Open the cosmetic cover through its handler so keyboard inert state also clears.
+    await page.evaluate(() => document.getElementById('zamek')?.click());
+    await page.waitForFunction(() => !document.getElementById('zamek')?.classList.contains('on'));
     assert(await page.evaluate(() => document.body.classList.contains('plochy')), 'Stara volba skla nesmi vratit druhy material');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
     let measured = 0;
@@ -28,7 +34,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       for (const skin of ['den', 'noc']) {
         await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
-        assert.equal(views.length, 40);
+        assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {
           await page.evaluate(view => Etalon.app.jdi(view), view);
           const result = await page.evaluate(() => {
@@ -37,27 +43,53 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
             return {
               view: view.dataset.view, color: s.backgroundColor, image: s.backgroundImage,
               hidden: [...view.querySelectorAll('[hidden]')].filter(x => getComputedStyle(x).display !== 'none').length,
-              blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length
+              blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length,
+              raisedHeaders: [...view.querySelectorAll('.head-line')].filter(x => getComputedStyle(x).boxShadow !== 'none').length
             };
           });
           assert.equal(result.view, view);
-          assert.equal(result.color, skin === 'den' ? 'rgb(226, 230, 236)' : 'rgb(43, 48, 56)', view);
+          assert.equal(result.color, skin === 'den' ? 'rgb(217, 222, 228)' : 'rgb(38, 45, 54)', view);
           assert.equal(result.image, 'none', view);
           assert.equal(result.hidden, 0, view + ': hidden');
           assert.equal(result.blur, 0, view + ': blur');
+          assert.equal(result.raisedHeaders, 0, view + ': headings must not become nested raised objects');
           measured++;
         }
         await page.evaluate(() => Etalon.app.jdi('prehled'));
+        const layout = await page.evaluate(() => {
+          const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
+          const dock = document.querySelector('.view.on .dock').getBoundingClientRect();
+          return { stageWidth: stage.width, stageX: stage.x, dockX: dock.x, dockY: dock.y, dockWidth: dock.width,
+            navigation: [...document.querySelectorAll('.view.on .dock .slots [data-go]')].map(x => x.dataset.go) };
+        });
+        assert(Math.abs(layout.stageWidth - width) <= 1 && Math.abs(layout.stageX) <= 1, 'Workspace must use the viewport, without the former left rail');
+        if (width === 1440) {
+          assert.equal(layout.navigation.length, 15, 'Desktop navigation must expose exactly fifteen modules');
+          assert.equal(new Set(layout.navigation).size, 15, 'Navigation destinations must be unique');
+          assert(layout.navigation.includes('github') && layout.navigation.includes('seo'), 'GitHub and SEO must be direct destinations');
+          assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 16); assert.equal(layout.dockWidth, width - 48);
+        }
         if (width === 402) {
           const menu = page.locator('.view.on [data-medailon]');
           const box = await menu.boundingBox();
-          assert.equal(box.width, 44, 'Menu musi mit 44px cil');
-          assert.equal(box.height, 44);
-          const face = await menu.locator('.face').boundingBox();
-          assert(face.width <= 20 && face.height <= 20, 'Znacka menu musi zustat mala');
-          assert(Math.abs(face.x + face.width / 2 - box.x - box.width / 2) < 1, 'Znacka neni vystredena');
+          assert.equal(box.width, 52, 'Console module launcher must retain its 52px touch target');
+          assert.equal(box.height, 52);
+          assert.equal(await menu.locator('.face').evaluate(x => getComputedStyle(x, '::after').content), '"+"', 'The module launcher must keep its visible plus symbol');
+          const slots = await page.locator('.view.on .dock .slots .slot').evaluateAll(xs => xs.map(x => {
+            const b = x.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            return { width: b.width, height: b.height, left: b.left, right: b.right, clickable: x === hit || x.contains(hit) };
+          }));
+          assert.equal(slots.length, 4, 'Mobile quick routes must flank the module launcher');
+          assert(slots.every(x => x.width >= 44 && x.height >= 44 && x.left >= 0 && x.right <= width && x.clickable), 'Every mobile quick route must fit, retain its target and receive pointer hits');
           await menu.click();
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka');
+          assert.equal(await page.locator('.view.on .mods > .mod').count(), 15, 'Mobile menu must expose all fifteen modules');
+          const held = page.locator('.view.on .mods > .mod[data-go="prehled"]');
+          await held.hover();
+          await page.mouse.down();
+          await page.waitForTimeout(600);
+          await page.mouse.up();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'prehled', 'Holding a module must activate it normally, not enter the removed edit mode');
           await page.evaluate(() => Etalon.app.jdi('prehled'));
         }
         const values = page.locator('.view.on .pr-values').first();
@@ -71,16 +103,55 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nastaveni', 'Zadani zustatku musi vest do Settings');
         await page.evaluate(() => Etalon.app.jdi('prehled'));
         const card = page.locator('.view.on .pr-hero');
-        assert.match(await card.evaluate(x => getComputedStyle(x).boxShadow), /-5px -5px/, 'Karta nema horni svetlo');
+        const recipes = skin === 'den' ? ELEVACE_CONSOLE : ELEVACE_CONSOLE_NOC;
+        const material = await page.evaluate(recipes => {
+          const probe = document.createElement('div'); document.body.appendChild(probe);
+          const expected = {};
+          for (const [key, recipe] of Object.entries(recipes)) {
+            probe.style.setProperty('box-shadow', recipe, 'important');
+            expected[key] = getComputedStyle(probe).boxShadow;
+          }
+          probe.remove();
+          const read = selector => { const x = document.querySelector('.view.on ' + selector), s = getComputedStyle(x); return { shadow: s.boxShadow, image: s.backgroundImage }; };
+          return { expected, raised: read('.pr-hero'), well: read('.pr-bars'), key: read('.pr-cta'), chassis: read('.dock') };
+        }, recipes);
+        assert.equal(material.raised.shadow, material.expected.consoleOut, 'Raised financial instrument must have the exact four-layer recipe');
+        assert.equal(material.well.shadow, material.expected.consoleIn, 'Inset revenue plot must have its inner depth plus edge');
+        assert.equal(material.key.shadow, material.expected.consoleKey, 'Primary control must have the exact raised-key recipe');
+        assert.equal(material.chassis.shadow, material.expected.consoleFloat, 'Console chassis must have the floating recipe');
+        assert.match(material.raised.image, /^linear-gradient\(145deg,/, 'Instrument face must carry directional light');
+        assert.match(material.well.image, /^linear-gradient\(145deg,/, 'Recess must carry directional light');
         const capture = page.locator('.view.on .pr-cta');
         await page.keyboard.press('Tab');
         await capture.focus();
         assert.equal(await capture.evaluate(x => getComputedStyle(x).outlineStyle), 'solid');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).transitionDuration), '0s');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), 'rgb(255, 255, 255)');
+        // surface.css preserves a .01ms completion event under reduced motion.
+        assert(await capture.evaluate(x => getComputedStyle(x).transitionDuration.split(',').every(n => parseFloat(n) <= .00001)), 'Reduced motion must be immediate, at most .01ms');
+        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(255, 255, 255)' : 'rgb(24, 34, 45)');
+        const contrast = await capture.evaluate(x => {
+          const s = getComputedStyle(x);
+          const rgb = text => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+          const lum = c => c.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+          const ink = lum(rgb(s.color));
+          return (s.backgroundImage.match(/rgb\([^)]*\)/g) || []).map(c => { const face = lum(rgb(c)); return (Math.max(ink, face) + .05) / (Math.min(ink, face) + .05); });
+        });
+        assert(contrast.length >= 2 && contrast.every(n => n >= 4.5), 'Primary text must meet 4.5:1 against every gradient stop');
+        const days = page.locator('.view.on .pr-week .pr-day');
+        assert.equal(await days.count(), 7, 'The weekly agenda must keep all seven days');
+        for (const day of await days.all()) {
+          await day.scrollIntoViewIfNeeded();
+          const b = await day.boundingBox();
+          assert(b.width >= 44 && b.height >= 44, 'Agenda day must retain its own 44px target in the horizontal scroller');
+        }
+        await days.last().click();
+        assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'kalendar', 'Agenda day must open the real calendar');
+        await page.evaluate(() => Etalon.app.jdi('prehled'));
+        await page.evaluate(() => { document.activeElement?.blur(); document.querySelector('.view.on .stage').scrollTop = 0; });
+        await page.screenshot({ path: '/tmp/papayai-console-' + width + '-' + skin + '.png' });
+        console.log(width + 'px ' + skin + ': 41 views, navigation, material and contrast passed');
       }
     }
     assert.deepEqual(errors, []);
-    console.log('Neumorphism: ' + measured + ' obrazovek a sirky, stary material, hidden, focus a snizeny pohyb prosly.');
+    console.log('Console: ' + measured + ' view/skin/width combinations; exact 3D recipes, 15 modules, full-width layout, contrast, hidden, focus and reduced motion passed.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

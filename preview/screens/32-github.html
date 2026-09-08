@@ -566,11 +566,11 @@
            obrazovka otevírá. Hero týmu níž se proto zmenší na .hero.sm,
            jakmile je tenhle blok vidět.
            ============================================================ -->
-      <div class="mt3 sk-plat" data-p="mujRok" hidden>
+      <div class="mt3" data-p="mujRok" hidden>
 
         <div class="hstack">
           <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
-          <span class="lbl" data-p="rokJednotka" aria-hidden="true">contributions this year</span>
+          <span class="lbl" data-p="rokJednotka" aria-hidden="true">contributions / recorded days</span>
           <!-- JISKRA POSLEDNÍCH DVANÁCTI TÝDNŮ (q-jiskra-radek,
                knihovna.css:4286, vzorník 97). Mřížka pod ní je mapa
                roku po dnech, tedy odpověď na otázku KDY; z 53 sloupců
@@ -587,7 +587,15 @@
              v tym.json. Kreslí ji modul do tohohle hostitele; je to
              jediná kresba na obrazovce, která má vlastní stupnici,
              takže si legendu nese s sebou. -->
+        <div class="contribution-toolbar">
+          <h2>Contribution calendar</h2>
+          <span class="contribution-window" data-p="rokObdobi"></span>
+        </div>
         <div class="mrizka-host mt3" data-p="mrizka"></div>
+        <div class="contribution-detail">
+          <strong data-p="rokDetail"></strong>
+          <span data-p="rokNejDen"></span>
+        </div>
 
         <!-- Legenda. Popisky jsou skutečné hranice stupňů z prahů, které
              modul spočítal pro mřížku nad ní: slovo Víc neřeklo, jestli
@@ -606,6 +614,12 @@
              se, že jsou, by byla lež o vlastní práci. Viz hlavičku
              preview/gh.js, oddíl o dvou cestách. -->
         <div class="pod mt1" data-p="rokZdroj">Contribution calendar, snapshot August 14.</div>
+        <details class="contribution-data">
+          <summary>Daily contribution data</summary>
+          <div class="contribution-days">
+            <table><caption>Recorded activity by day</caption><thead><tr><th scope="col">Date</th><th scope="col">Count</th></tr></thead><tbody data-p="rokDnyTabulka"></tbody></table>
+          </div>
+        </details>
 
         <!-- Aktualizace je hlavní akce obrazovky a hlavní akce patří do
              ČELA, ne do BOKU (zonová doktrína). Vede do zásuvky Připojení

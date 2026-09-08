@@ -197,9 +197,10 @@ const VYJIMKY = {
   // 390 i 375 bodech skutečné přetečení přes 500 bodů i beze změny,
   // protože domovská obrazovka roluje se zakázkami odjakživa (Roluje se
   // na: ..., viz preview/projdi.js), 4 body navíc se v tom ztratí.
-  'Home': 'trojice čísel dostala pevnou rezervu dvou řádek popisku po '
-    + 'opravě mačkání (D1 Brány); rezerva vyrostla o 2,8 bodu, v appce '
-    + 'to nic nemění, protože Home už předtím rolovala přes 500 bodů',
+  'Overview': 'přejmenovaný Home zůstává rolovací pracovní přehled; nová '
+    + 'konzole nese šestiměsíční graf, výhled, týdenní agendu a roční '
+    + 'contributions pod sebou. Naměřeno v galerii 1628 bodů pod ohybem; '
+    + 'živá appka prošla 375/402/1440/1920 bez vodorovného přetečení',
 
   // PŘEPOČÍTÁNO PO DÁVCE 4, kdy Settings podle mapy sloučení pohltil Data
   // a zálohu i Připojení. Přetečení bylo 240 bodů se čtyřmi šuplíky
@@ -810,7 +811,8 @@ const PODKLADY = [
    kontrast) se NEROZŠIŘUJE ze stejného důvodu, pro který vznikl tenhle
    komentář: čte tokeny, ne pixely, takže by na druhém vzhledu jenom
    lhal. */
-const VZHLEDY = ['skin-den', 'skin-noc', 'skin-den plochy', 'skin-noc plochy'];
+// Both shipped console skins; the removed glass mode is not a product state.
+const VZHLEDY = ['skin-den plochy', 'skin-noc plochy'];
 
 /* Sběr políček textu do 24 bodů, který na panelu neleží. Vrací je
    v souřadnicích stránky, aby se daly vyfotit.
@@ -1644,7 +1646,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const den = await p.evaluate(zmer);
   const denE = await p.evaluate(ZMER_ELEVACE,
     { koren: '.phone-slot .screen', zebrik: ELEVACE });
-  await p.evaluate(() => { document.body.className = 'skin-noc'; });
+  await p.evaluate(() => { document.body.className = 'skin-noc plochy'; });
   await p.waitForTimeout(400);
   const noc = await p.evaluate(zmer);
   const nocE = await p.evaluate(ZMER_ELEVACE,
@@ -1746,7 +1748,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       return { panel: [v('--panel-a'), v('--panel-b')], ink: [v('--ink'), v('--ink-2'), v('--ink-3')] };
     };
     const puvodni = document.body.className;
-    const skiny = { Den: cti('skin-den'), Noc: cti('skin-noc') };
+    const skiny = { Den: cti('skin-den plochy'), Noc: cti('skin-noc plochy') };
     document.body.className = puvodni;
     const out = [];
     for (const [jm, s] of Object.entries(skiny))
@@ -2182,7 +2184,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      vodorovné výplně z obou stran (DVANÁCT, NE ŠESTNÁCT), a užší řádek
      může zalomit text, který se v tenčím skle vešel na jeden řádek. */
   let mackaniVse = [];
-  for (const trida of ['skin-den', 'skin-den plochy']) {
+  for (const trida of ['skin-den plochy']) {
     await p.evaluate(t => { document.body.className = t; }, trida);
     await p.waitForTimeout(300);
     const dilci = await p.evaluate(SBER_MACKANI);
@@ -2215,7 +2217,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
 
   // Snímky po sekcích, ať se dá výsledek prohlédnout po částech.
   const shots = [];
-  for (const skin of ['skin-den', 'skin-noc']) {
+  for (const skin of VZHLEDY) {
     await p.evaluate(s => { document.body.className = s; }, skin);
     await p.waitForTimeout(350);
     const sekce = await p.$$('.sect');

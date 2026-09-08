@@ -590,6 +590,175 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
   if (puvodni && puvodni.tik) O['klient-plus'].tik = function (el) { puvodni.tik(el); };
 
+  // SEO studio shares the existing persistence API with Radar. Audit projects
+  // remain client-specific; manual records and CSV imports are workspace-wide.
+  function studioApi() { return window.Etalon.seo || null; }
+  function studioPut(el, key, html) {
+    var host = p(el, key);
+    if (host && host.dataset.studioHtml !== html) {
+      var opened = Array.from(host.querySelectorAll('details[open][data-seo-detail]')).map(function(d) { return d.dataset.seoDetail; });
+      host.innerHTML = html;
+      host.querySelectorAll('details[data-seo-detail]').forEach(function(d) { d.open = opened.indexOf(d.dataset.seoDetail) >= 0; });
+      host.dataset.studioHtml = html;
+    }
+  }
+  function studioText(el, key, text) { var host = p(el, key); if (host) host.textContent = text; }
+  function studioError(el, text) {
+    studioText(el, 'seoError', text);
+    var host = p(el, 'seoError'); if (host) host.hidden = !text;
+  }
+  function studioNumber(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  function studioTable(headers, rows, empty) {
+    if (!rows.length) return prazdno('No records yet', empty);
+    return '<div class="crm-table-wrap"><table class="crm-table"><thead><tr>' +
+      headers.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' + rows.map(function (row) { return '<tr>' + row.map(function (c) {
+        return '<td>' + c + '</td>';
+      }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function studioRemove(kind, id) {
+    return '<button class="neu-btn" type="button" data-seo-remove="' + kind + '" data-id="' + esc(id) + '">Remove</button>';
+  }
+  function studioSync(el) {
+    var s = window.Etalon.sklad;
+    var status = s && typeof s.stav === 'function' ? s.stav() : {};
+    var msg = !s || !s.vazany || !s.vazany() ? 'Connect your account in Settings to load and save SEO records.' :
+      s.potiz && s.potiz() ? 'SEO changes could not sync. Check the connection in Settings and keep this tab open.' :
+      status.fronta ? 'Changes waiting to sync. Keep this tab open.' : status.bezi ? 'Syncing SEO records.' : '';
+    studioText(el, 'seoNotice', [msg, el.dataset.seoImportNotice || ''].filter(Boolean).join(' '));
+  }
+  function studioDraw(el) {
+    var api = studioApi();
+    if (!api) { studioError(el, 'SEO tools are unavailable. Reload the application.'); return; }
+    var s = api.data(), tab = el.dataset.seoTab || 'performance';
+    el.querySelectorAll('[data-seo-pane]').forEach(function (x) { x.hidden = x.dataset.seoPane !== tab; });
+    el.querySelectorAll('[data-seo-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.seoTab === tab)); });
+    studioSync(el);
+    var days = s.gscCas.filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(r.den); }).slice().sort(function (a,b) { return a.den.localeCompare(b.den); });
+    var period = Number(el.dataset.seoPeriod || 30);
+    var last = days.length ? days[days.length - 1].den : '';
+    var from = last ? new Date(last + 'T12:00:00Z') : null;
+    if (from) from.setUTCDate(from.getUTCDate() - period + 1);
+    var start = from ? from.toISOString().slice(0,10) : '';
+    days = days.filter(function (r) { return r.den >= start; });
+    var source = days.length ? days : s.gsc;
+    var clicks = source.reduce(function (n,r) { return n + Number(r.prokliky || 0); },0);
+    var impressions = source.reduce(function (n,r) { return n + Number(r.zobrazeni || 0); },0);
+    studioText(el, 'seoClicks', source.length ? studioNumber(clicks) : 'No data');
+    studioText(el, 'seoImpressions', source.length ? studioNumber(impressions) : 'No data');
+    studioText(el, 'seoCtr', impressions > 0 ? (clicks / impressions * 100).toFixed(2) + '%' : 'No data');
+    studioText(el, 'seoCoverage', days.length ? days[0].den + ' to ' + last + ': ' + days.length + ' measured days. Totals computed from the selected period.' :
+      s.gsc.length ? 'Totals from imported queries only. Import Dates for complete daily site totals and a trend.' : 'Import a Search Console Dates or Queries export to start.');
+    var chart = p(el, 'seoTrend'), K = window.Etalon.kresba;
+    if (tab === 'performance' && chart && K && K.cara) {
+      var metric = el.dataset.seoMetric || 'prokliky';
+      var name = metric === 'ctr' ? 'Click-through rate' : metric === 'zobrazeni' ? 'Impressions' : 'Clicks';
+      var byDay = {};
+      days.forEach(function (r) { byDay[r.den] = r; });
+      var series = [], labels = [];
+      if (days.length) {
+        var date = new Date(days[0].den + 'T12:00:00Z');
+        for (var i = 0; i < period && date.toISOString().slice(0,10) <= last; i++) {
+          var key = date.toISOString().slice(0,10), row = byDay[key];
+          labels.push(key);
+          series.push(!row ? null : metric === 'ctr' ? (row.zobrazeni > 0 ? row.prokliky / row.zobrazeni * 100 : null) : Number(row[metric]));
+          date.setUTCDate(date.getUTCDate()+1);
+        }
+      }
+      var sig = metric + JSON.stringify([labels,series]);
+      if (chart.dataset.studioChart !== sig) {
+        K.cara(chart,{ rady:[{jmeno:name,hodnoty:series,plocha:true}],popisky:labels,legenda:false,
+          format:metric === 'ctr' ? function(n) { return Number(n).toFixed(2)+'%'; } : studioNumber,
+          popis:name+' from Search Console daily export',prazdno:'Import the Dates CSV to draw a measured trend.',jednotka:metric==='ctr'?'%':name.toLowerCase() });
+        chart.dataset.studioChart = sig;
+      }
+    }
+    var query = el.dataset.seoQuery || '';
+    var queries = s.gsc.filter(function (r) { return String(r.dotaz).toLowerCase().indexOf(query)>=0; }).slice().sort(function(a,b){return b.prokliky-a.prokliky;});
+    studioPut(el,'seoQueries',studioTable(['Query','Clicks','Impressions','CTR','Position'], queries.map(function(r) {
+      return [esc(r.dotaz),studioNumber(r.prokliky),studioNumber(r.zobrazeni),r.zobrazeni>0?(r.prokliky/r.zobrazeni*100).toFixed(2)+'%':'n/a',r.pozice==null?'n/a':esc(r.pozice)];
+    }),'Import the Queries export to see the searches that brought visitors.'));
+    if (s.gsc.length && !queries.length) studioPut(el,'seoQueries',prazdno('No matching queries','Change or clear the query filter to see the imported searches.'));
+    var clients = (D.db.klienti || []).filter(function(k){return D.webKlienta(k.web);});
+    var select = el.querySelector('[data-seo-project]');
+    var options = '<option value="">Choose a client site</option>'+clients.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(k.jmeno)+' / '+esc(D.webKlienta(k.web))+'</option>';}).join('');
+    if(select && select.dataset.options!==options){select.innerHTML=options;select.dataset.options=options;}
+    var selected=el.dataset.seoProject || (clients[0] && clients[0].id) || '';
+    if(!clients.some(function(k){return k.id===selected;})) selected='';
+    if(select) select.value=selected;
+    studioPut(el,'seoAudit',selected?slozit(selected):prazdno('No client websites yet','Add a website to a client record to match its saved audit.'));
+    studioPut(el,'seoProjects',clients.map(function(k){return '<div class="row"><button class="neu-btn" type="button" data-seo-select="'+esc(k.id)+'">'+esc(k.jmeno)+'</button><button class="neu-btn" type="button" data-go="klient-plus" data-id="'+esc(k.id)+'">Client</button></div>';}).join('') || prazdno('No sites on file','Manage client websites in Relationships.'));
+    studioPut(el,'seoKeywords',studioTable(['Keyword','Position','Target','Intent','Recorded','Actions'],s.slova.map(function(w){
+      return [esc(w.slovo),esc(w.pozice),esc(w.cil),esc(w.zamer||'Not set'),esc(w.den||''),'<button class="neu-btn" type="button" data-seo-edit-keyword="'+esc(w.id)+'">Update</button> '+studioRemove('keyword',w.id)];
+    }),'Record your first measured keyword position.'));
+    studioPut(el,'seoPages',studioTable(['Page','Content note','Recorded','Actions'],s.stranky.map(function(r){return [esc(r.url),esc(r.poznamka),esc(r.den),studioRemove('page',r.id)];}),'Add a page path and the next content task.'));
+    studioPut(el,'seoChecklist',api.onpageSeznam.map(function(r){return '<div class="row"><span>'+esc(r.nazev)+'</span><button class="neu-btn" type="button" data-seo-check="'+esc(r.id)+'" aria-pressed="'+!!s.onpage[r.id]+'">'+(s.onpage[r.id]?'Reviewed':'Mark reviewed')+'</button></div>';}).join(''));
+    studioPut(el,'seoLinks',studioTable(['Source','Anchor','Type','Status','Actions'],s.linky.map(function(r){return [esc(r.url),esc(r.anchor),esc(r.typ),esc(r.stav),studioRemove('link',r.id)];}),'Record a verified backlink or an outreach prospect.'));
+    studioPut(el,'seoAi',studioTable(['Prompt','Your site','Competitor','Recorded','Actions'],s.ai.map(function(r){return [esc(r.dotaz),r.my?'Cited':'Not cited',esc(r.rival || 'Not recorded')+(r.rival?' / '+(r.rivalCitovan?'cited':'not cited'):''),esc(r.den),studioRemove('ai',r.id)];}),'Run a prompt test and record what was cited.'));
+  }
+  O.seo = {
+    sestav: function(el) {
+      el.addEventListener('click',function(e){
+        var button=e.target.closest('button'); if(!button)return;
+        var api=studioApi();
+        if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');return;}
+        try {
+        if(button.hasAttribute('data-seo-import')){el.querySelector('[data-seo-file]').click();return;}
+        if(button.dataset.seoTab){el.dataset.seoTab=button.dataset.seoTab;studioDraw(el);return;}
+        if(button.dataset.seoSelect){el.dataset.seoProject=button.dataset.seoSelect;studioDraw(el);return;}
+        if(button.dataset.seoCheck){api.preklopOnpage(button.dataset.seoCheck);studioError(el,'');studioDraw(el);return;}
+        if(button.dataset.seoEditKeyword){
+          var word=api.data().slova.find(function(w){return w.id===button.dataset.seoEditKeyword;});
+          var form=el.querySelector('[data-seo-form="keyword"]');
+          if(word&&form){['slovo','pozice','cil','zamer'].forEach(function(k){form.elements[k].value=word[k]||'';});form.elements.pozice.focus();}
+          else studioError(el,'This keyword no longer exists. Refresh the register and choose another record.');
+          return;
+        }
+        if(button.dataset.seoRemove){
+          var methods={keyword:'smazSlovo',page:'smazStranku',link:'smazLink',ai:'smazAi'};
+          var method=methods[button.dataset.seoRemove];
+          if(typeof api[method]!=='function'){studioError(el,'This action is unavailable. Reload the application.');return;}
+          api[method](button.dataset.id); studioError(el,'');studioDraw(el);
+        }
+        } catch(err) { studioError(el,'Could not apply the change. Check the connection and retry.'); }
+      });
+      el.addEventListener('input',function(e){
+        if(e.target.matches('[data-seo-query]')){el.dataset.seoQuery=e.target.value.toLowerCase();studioDraw(el);}
+      });
+      el.addEventListener('change',function(e){
+        if(e.target.matches('[data-seo-project]'))el.dataset.seoProject=e.target.value;
+        if(e.target.matches('[data-seo-metric]'))el.dataset.seoMetric=e.target.value;
+        if(e.target.matches('[data-seo-period]'))el.dataset.seoPeriod=e.target.value;
+        if(!e.target.matches('[data-seo-file]')){studioDraw(el);return;}
+        var file=e.target.files && e.target.files[0]; if(!file)return;
+        if(file.size>10000000){studioError(el,'Choose a CSV smaller than 10 MB.');return;}
+        var api=studioApi();
+        if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');e.target.value='';return;}
+        file.text().then(function(text){
+          var parsed=api.parseGsc(text);
+          if(parsed.chyba || !parsed.radky.length) throw new Error(parsed.chyba || 'No valid rows found in this export.');
+          if(typeof api.ulozGsc!=='function')throw new Error('The import service is unavailable. Reload the application.');
+          api.ulozGsc(parsed);
+          el.dataset.seoImportNotice=parsed.radky.length+' '+(parsed.druh==='dny'?'daily':'query')+' rows imported. '+(parsed.preskoceno||0)+' invalid rows skipped. '+(parsed.orezano||0)+' rows exceeded the import limit.';
+          studioError(el,'');studioDraw(el);e.target.value='';
+        }).catch(function(err){studioError(el,String(err.message||'Import failed. Check the CSV and retry.'));e.target.value='';});
+      });
+      el.addEventListener('submit',function(e){
+        var form=e.target.closest('[data-seo-form]');if(!form)return;e.preventDefault();
+        var f=form.elements,api=studioApi(),result;
+        try {
+          if(form.dataset.seoForm==='keyword')result=api.pridejSlovo(f.slovo.value,f.pozice.value,f.cil.value,f.zamer.value);
+          if(form.dataset.seoForm==='page')result=api.pridejStranku(f.url.value,f.poznamka.value);
+          if(form.dataset.seoForm==='link')result=api.pridejLink(f.url.value,f.anchor.value,f.typ.value,f.stav.value);
+          if(form.dataset.seoForm==='ai')result=api.pridejAi(f.dotaz.value,f.my.value==='yes',f.rival.value,f.rivalCitovan.value==='yes');
+          if(!result)throw new Error('Check the required fields and use a valid URL or position.');
+          form.reset();delete el.dataset.seoImportNotice;studioError(el,'');studioDraw(el);rekni('SEO record updated');
+        }catch(err){studioError(el,String(err.message||'Could not save. Check the connection and retry.'));}
+      });
+    },
+    kresli: studioDraw
+  };
+
   // Pro brány a snímkovače: složení karty bez dotyku obrazovky.
   // zavaznostEn a driftText slouzi LG workspace v 90-radar.js, aby
   // anglicke slovo zavaznosti a text zmeny mel jeden zdroj a dva

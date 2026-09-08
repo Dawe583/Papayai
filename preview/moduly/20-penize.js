@@ -1812,9 +1812,9 @@ window.Etalon = window.Etalon || {};
           popisek: 'This month is not closed' });
       }
       k.cara(host, {
-        sirka: 330, pas: 140,
+        vyplnit: true, pas: 320,
         rady: [{ jmeno: 'Balance since January', hodnoty: bilance,
-                 plocha: true, hladko: true, bilance: true, konec: true }],
+                 plocha: true, hladko: false, bilance: true, konec: true }],
         popisky: popisky,
         osaY: true,
         maska: true,
@@ -1853,7 +1853,7 @@ window.Etalon = window.Etalon || {};
           };
         })
       }, {
-        sirka: 330, vyska: 140,
+        vyska: 300,
         jmena: { prijem: 'Income', prumer: 'Rolling average', odtok: 'Burn' },
         format: function (x) { return kc(x); },
         popis: 'Twelve months back, income in bars, rolling three month ' +
