@@ -276,8 +276,19 @@
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Odesílání zůstává uvnitř
-           LAutomation, tady se jen čte. -->
+      <!-- BOK 3: moje fronta (F3, větev automatizace-linkedin). Místní
+           úlohy z db.li_jobs: co jsem zařadil já nebo dávka, se stavem
+           a zrušením. Píše ji 96-lautomation.js vždycky, i prázdnou:
+           prázdný bok schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My queue</span>
+        <div class="q-seznam mt2" data-p="mujFronta"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Odesílání zůstává uvnitř
+           LAutomation, tady se jen čte. Druhý řádek je výjimka pro
+           místní model: dávka je zápis fronty k nám, strop hlídá
+           databáze a pomocník. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
@@ -285,6 +296,12 @@
             <span class="telo">
               <span>Open LAutomation</span>
               <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="davka">
+            <span class="telo">
+              <span>Prepare batch from new ones</span>
+              <span class="druhy">invites for new leads, up to the daily estimate</span>
             </span>
           </button>
         </div>

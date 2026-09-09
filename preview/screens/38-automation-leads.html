@@ -234,9 +234,21 @@
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
+      <!-- BOK 3: moji leadové (F3, větev automatizace-linkedin). Místní
+           model z db.li_leads: převzatá fronta, se kterou se pracuje
+           tady (řadit do fronty, poznámky, vyřazení), ne v cizím
+           projektu. Píše ho 96-lautomation.js vždycky, i prázdný:
+           prázdný bok schová pravidlo :has() ve stylech výš, takže
+           bez převzatých leadů se rozvržení nehne. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My leads</span>
+        <div class="q-seznam mt1" data-p="mujSeznam"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
            se odklepávají v jejich appce, proto sem patří odkaz, ne
-           tlačítko Odeslat. -->
+           tlačítko Odeslat. Druhý řádek je výjimka pro místní model:
+           převzetí fronty je zápis k nám, ne k nim. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
@@ -244,6 +256,12 @@
             <span class="telo">
               <span>Open LAutomation</span>
               <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="prevezmi">
+            <span class="telo">
+              <span>Take queue into my leads</span>
+              <span class="druhy">saves visible leads here, skips duplicates</span>
             </span>
           </button>
         </div>

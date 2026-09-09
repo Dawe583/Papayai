@@ -1,5 +1,15 @@
 # Automatizace: backend zrcadla a jeho cteni v appce
 
+STAV VETVE (doplneno za behu): rozhodnuti se zmenila. Plati jedna
+databaze (Papaiyai, tabulky li_* z migraci 0015 az 0017), zadne role
+(jen je_nas()), zadny e-mail kanal, frontend zustava vzhledove stejny
+a pribyvaji jen tlacitka. Zrcadlo agregatu z oddilu "Beh" nize zustava
+jako nouzova cesta pro cteni, dokud se migrace 0015 az 0017 nespusti;
+prehled Automation umi cist snimek i zive pocty. Sklad sync pripravuje
+F2 (VERZE 18, SLOUPCE_NAHORU), zapojeni do KOLEKCE_NAHORU prijde az po
+spusteni SQL. F3 pridava mistni praci a tlacitka do 96-lautomation.js
+a obrazovek 38 az 41.
+
 Vetev `automatizace-linkedin`. Zrcadlo LinkedIn pipeline do vlastni
 databaze a cteni jeho snimku v prehledu Automation. Nic se nepushuje
 do mainu bez Davidova pokynu.

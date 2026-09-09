@@ -45377,9 +45377,21 @@ dsak.tech</textarea>
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
+      <!-- BOK 3: moji leadové (F3, větev automatizace-linkedin). Místní
+           model z db.li_leads: převzatá fronta, se kterou se pracuje
+           tady (řadit do fronty, poznámky, vyřazení), ne v cizím
+           projektu. Píše ho 96-lautomation.js vždycky, i prázdný:
+           prázdný bok schová pravidlo :has() ve stylech výš, takže
+           bez převzatých leadů se rozvržení nehne. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My leads</span>
+        <div class="q-seznam mt1" data-p="mujSeznam"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
            se odklepávají v jejich appce, proto sem patří odkaz, ne
-           tlačítko Odeslat. -->
+           tlačítko Odeslat. Druhý řádek je výjimka pro místní model:
+           převzetí fronty je zápis k nám, ne k nim. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
@@ -45387,6 +45399,12 @@ dsak.tech</textarea>
             <span class="telo">
               <span>Open LAutomation</span>
               <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="prevezmi">
+            <span class="telo">
+              <span>Take queue into my leads</span>
+              <span class="druhy">saves visible leads here, skips duplicates</span>
             </span>
           </button>
         </div>
@@ -45591,8 +45609,19 @@ dsak.tech</textarea>
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Odesílání zůstává uvnitř
-           LAutomation, tady se jen čte. -->
+      <!-- BOK 3: moje fronta (F3, větev automatizace-linkedin). Místní
+           úlohy z db.li_jobs: co jsem zařadil já nebo dávka, se stavem
+           a zrušením. Píše ji 96-lautomation.js vždycky, i prázdnou:
+           prázdný bok schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My queue</span>
+        <div class="q-seznam mt2" data-p="mujFronta"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Odesílání zůstává uvnitř
+           LAutomation, tady se jen čte. Druhý řádek je výjimka pro
+           místní model: dávka je zápis fronty k nám, strop hlídá
+           databáze a pomocník. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
@@ -45600,6 +45629,12 @@ dsak.tech</textarea>
             <span class="telo">
               <span>Open LAutomation</span>
               <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="davka">
+            <span class="telo">
+              <span>Prepare batch from new ones</span>
+              <span class="druhy">invites for new leads, up to the daily estimate</span>
             </span>
           </button>
         </div>
@@ -45879,9 +45914,19 @@ dsak.tech</textarea>
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Schránky se zapínají, vypínají
-           a stropy se mění v jejich appce; tady se jen čte, proto sem
-           patří odkaz, ne přepínač. -->
+      <!-- BOK 3: moje schránky (F3, větev automatizace-linkedin). Místní
+           účty z db.li_accounts s přepínači Autopilot a Active a tepem
+           pomocníka. Píše je 96-lautomation.js vždycky, i prázdné:
+           prázdný bok schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My mailboxes</span>
+        <div class="q-seznam mt2" data-p="mujUcty"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Schránky se zapínají, vypínají
+            a stropy se mění v jejich appce; tady se jen čte, proto sem
+            patří odkaz, ne přepínač. Místní přepínače v boku výš patří
+            našim účtům, ne jejich. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
@@ -46122,8 +46167,18 @@ dsak.tech</textarea>
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Odpovídat se chodí do LAutomation,
-           tady se jen čte. -->
+      <!-- BOK 3: moje odpovědi (F3, větev automatizace-linkedin). Místní
+           koncepty ke schválení a odpovědi k okouknutí z db.li_leads.
+           Píše je 96-lautomation.js vždycky, i prázdné: prázdný bok
+           schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">My replies</span>
+        <div class="q-seznam mt1" data-p="mujOdpovedi"></div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Odpovídat se chodí do LAutomation,
+           tady se jen čte. Tlačítka v boku výš patří našim konceptům
+           a naší triage, ne jejich odesílání. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">

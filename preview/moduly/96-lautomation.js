@@ -530,6 +530,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var s = spojeni();
     kresliChip(el, !!s);
+    // Místní sekce se kreslí vždycky a hned: místní model je
+    // synchronní, takže na síť nečeká v žádné větvi níž.
+    kresliMujSeznam(el);
 
     if (!s) {
       slozeni(q(el, 'filtry'), '');
@@ -591,6 +594,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'app') {
           otevriApp(spojeni());
         }
+
+        if (obsluzMistni(el, t)) return;
       });
     },
 
@@ -868,6 +873,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var s = spojeni();
     kresliChip(el, !!s);
+    // Místní fronta se kreslí vždycky a hned, síť na ni nečeká.
+    kresliMujFronta(el);
 
     if (!s) {
       slozeni(q(el, 'seznam'), '');
@@ -916,6 +923,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var t = e.target.closest('[data-akce]');
         if (!t) return;
         if (t.dataset.akce === 'app') otevriApp(spojeni());
+        if (obsluzMistni(el, t)) return;
       });
     },
 
@@ -1355,6 +1363,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var s = spojeni();
     accChip(el, !!s);
+    // Místní schránky hned, tep doběhne asynchronně a překreslí je.
+    kresliMujUcty(el);
+    ctiTep().then(function (tep) {
+      if (el.dataset.tah !== tah) return;
+      posledniTep = tep;
+      kresliMujUcty(el);
+    });
 
     if (!s) {
       slozeni(q(el, 'accSeznam'), '');
@@ -1408,6 +1423,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var t = e.target.closest('[data-akce]');
         if (!t) return;
         if (t.dataset.akce === 'app') otevriApp(spojeni());
+        if (obsluzMistni(el, t)) return;
       });
     },
 
@@ -1639,6 +1655,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var s = spojeni();
     kresliChip(el, !!s);
+    // Místní odpovědi a koncepty hned, síť na ně nečeká.
+    kresliMujOdpovedi(el);
 
     if (!s) {
       slozeni(q(el, 'repSeznam'), '');
@@ -1692,11 +1710,658 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var t = e.target.closest('[data-akce]');
         if (!t) return;
         if (t.dataset.akce === 'app') otevriApp(spojeni());
+        if (obsluzMistni(el, t)) return;
       });
     },
 
     kresli: kresliOdpovedi
   };
+
+  // ============================================================
+  // MÍSTNÍ LI MODEL (F3, větev automatizace-linkedin)
+  //
+  // db.li_* existují od VERZE 18 jako prázdná pole. Všechny zápisy
+  // jdou přes D.zmen(), takže platí hned v přístroji; do fronty se
+  // dostanou samy, až se kolekce zapojí do KOLEKCE_NAHORU
+  // (srovnejStin porovnává jen je). Do té doby je to lokální práce,
+  // která nikam nevolá a nic nerozbíjí: sklad o li_* neví a síť se
+  // kvůli nim neptá. Id staví liId() ve tvaru data.js:5943.
+  //
+  // PRAVIDLO DVOU PISATELŮ (0015 hlavička). Časové značky akcí,
+  // heartbeat a pokusy píše jen pomocník: čtou se přímým dotazem do
+  // paměti modulu (ctiTep níž), nikdy do dat, takže je upload nemůže
+  // přepsat starou kopií. Sdílené stage a status mapují oba; po
+  // každém odeslání běží stažení, takže okno závodu je vteřinové.
+  //
+  // NOVÉ KLÍČE data-p (mujSeznam, mujFronta, mujUcty, mujOdpovedi) se
+  // píšou VŽDYCKY, i jako prázdný řetězec: prázdný bok schová pravidlo
+  // :has() ve stylech obrazovek, takže prázdný model nemění rozvržení
+  // a brány měří totéž co dosud.
+  // ============================================================
+
+  function liDb() { return (D && D.db) || null; }
+
+  function liArr(kolekce) {
+    var db = liDb();
+    var p = db ? db[kolekce] : null;
+    return Array.isArray(p) ? p : [];
+  }
+
+  function liId(prefix) {
+    return String(prefix) + Date.now().toString(36) +
+      Math.floor(Math.random() * 900 + 100);
+  }
+
+  function liNorm(s) {
+    return String(s || '').trim().toLowerCase();
+  }
+
+  function liJa() {
+    var db = liDb();
+    var n = db ? db.nastaveni : null;
+    return (n && n.ja) || 'david';
+  }
+
+  /* Převzetí viditelné cizí fronty do místního modelu. Duplicity se
+     poznají podle profilu (normalizovaná adresa), ne podle jména:
+     dvě firmy se mohou jmenovat stejně, jeden profil patří jednomu
+     člověku. První účet vznikne sám jako 'moje': bez schránky by
+     nešlo nic zařadit a zakládat schránku formulářem je práce pro
+     vlnu správy účtů, ne pro převzetí. */
+  function prevezmiFrontu() {
+    var externi = Array.isArray(posledniLeady) ? posledniLeady : [];
+    if (!externi.length) {
+      rekni('Nothing to take over, the queue is empty.');
+      return;
+    }
+    var vysledek = D.zmen(function (db) {
+      if (!Array.isArray(db.li_companies)) db.li_companies = [];
+      if (!Array.isArray(db.li_leads)) db.li_leads = [];
+      if (!Array.isArray(db.li_accounts)) db.li_accounts = [];
+      var firmy = db.li_companies, lide = db.li_leads, ucty = db.li_accounts;
+      var hotovo = { firem: 0, lidi: 0, preskoceno: 0 };
+      var profily = {};
+      lide.forEach(function (l) {
+        var u = liNorm(l && l.linkedin_url);
+        if (u) profily[u] = true;
+      });
+      var ucet = null;
+      ucty.forEach(function (u) { if (u && u.id && !ucet) ucet = u; });
+      if (!ucet) {
+        ucet = { id: 'moje', label: 'My mailbox', active: true, autopilot: false };
+        ucty.push(ucet);
+      }
+      externi.forEach(function (x) {
+        if (!x || typeof x !== 'object') return;
+        var profil = liNorm(x.linkedin_url);
+        if (profil && profily[profil]) { hotovo.preskoceno++; return; }
+        var firma = (x.company && typeof x.company === 'object') ? x.company : null;
+        var nazev = (firma && firma.name) || x.full_name || '';
+        if (!liNorm(nazev)) { hotovo.preskoceno++; return; }
+        var radek = null;
+        var norma = liNorm(nazev);
+        for (var i = 0; i < firmy.length; i++) {
+          if (firmy[i] && liNorm(firmy[i].name) === norma) { radek = firmy[i]; break; }
+        }
+        if (!radek) {
+          radek = {
+            id: liId('lc'), name: nazev, name_norm: norma, country: 'CZ',
+            segment: (firma && firma.segment) || 'admin', target: null,
+            ico: '', nace: '', region: '', city: '',
+            job_title: (firma && firma.job_title) || '',
+            job_url: (firma && firma.job_url) || '',
+            job_salary_min: 0, job_posted: null, score: 0,
+            excluded: false, excluded_why: ''
+          };
+          firmy.push(radek);
+          hotovo.firem++;
+        }
+        if (profil) profily[profil] = true;
+        lide.push({
+          id: liId('ll'), company_id: radek.id,
+          full_name: x.full_name || '', title: x.title || '',
+          linkedin_url: x.linkedin_url || '', xray_url: x.xray_url || '',
+          stage: x.stage || 'NEW', variant: 'A', account: ucet.id,
+          opener: '', opener_status: 'draft',
+          reply_needs_review: false, profile_needs_review: !x.linkedin_url,
+          meeting_at: null, won_at: null, note: ''
+        });
+        hotovo.lidi++;
+      });
+      return hotovo;
+    });
+    Z.cvak('tik');
+    rekni('Took over ' + D.cislo(vysledek.lidi) + ' leads from ' +
+      D.cislo(vysledek.firem) + ' firms, ' +
+      D.cislo(vysledek.preskoceno) + ' skipped as duplicates.');
+  }
+
+  /* Jeden místní lead najít a přepsat. Vrací větu pro rekni(). */
+  function mistniUprav(id, fn, hlaska) {
+    var ok = D.zmen(function (db) {
+      var lide = Array.isArray(db.li_leads) ? db.li_leads : [];
+      for (var i = 0; i < lide.length; i++) {
+        if (lide[i] && lide[i].id === id) { fn(lide[i], db); return true; }
+      }
+      return false;
+    });
+    if (ok) {
+      Z.cvak('tik');
+      if (hlaska) rekni(hlaska);
+    } else {
+      rekni('That lead is not here anymore.');
+    }
+  }
+
+  function mistniFirma(db, lead) {
+    var firmy = (db && Array.isArray(db.li_companies)) ? db.li_companies : [];
+    for (var i = 0; i < firmy.length; i++) {
+      if (firmy[i] && firmy[i].id === (lead && lead.company_id)) return firmy[i];
+    }
+    return null;
+  }
+
+  /* Vyřazení s důvodem: lead se zavře a firma se označí, aby ji příští
+     hledání nehledalo a nevyřazovalo znovu. */
+  function vyradMistniho(id, duvod) {
+    mistniUprav(id, function (x, db) {
+      x.stage = 'CLOSED';
+      var f = mistniFirma(db, x);
+      if (f) {
+        f.excluded = true;
+        if (duvod) f.excluded_why = String(duvod).slice(0, 140);
+      }
+    }, 'Excluded. The firm will be skipped by the next hunt.');
+  }
+
+  /* Zařazení do fronty s místní pojistkou proti dvojkliku. Stejnou
+     pojistku drží databáze unikátním indexem, takže dvojité odeslání
+     nehrozí ani po zapojení sync: fronta smí přetékat, strop hlídá
+     databáze a pomocník. */
+  function zaradDoFronty(account, kind, leadIds, text) {
+    var ja = liJa();
+    var vysledek = D.zmen(function (db) {
+      if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
+      var hotovo = { pridano: 0, preskoceno: 0 };
+      leadIds.forEach(function (lid) {
+        var dupl = db.li_jobs.some(function (j) {
+          return j && j.account === account && j.kind === kind && j.lead_id === lid &&
+            (j.status === 'pending' || j.status === 'running');
+        });
+        if (dupl) { hotovo.preskoceno++; return; }
+        var uloha = {
+          id: liId('lj'), account: account, kind: kind, lead_id: lid,
+          payload: {}, status: 'pending', attempts: 0, last_error: '',
+          requested_by: ja
+        };
+        if (text) uloha.payload = { text: String(text).slice(0, 2000) };
+        db.li_jobs.push(uloha);
+        hotovo.pridano++;
+      });
+      return hotovo;
+    });
+    Z.cvak('tik');
+    rekni('Queued ' + D.cislo(vysledek.pridano) + ', ' +
+      D.cislo(vysledek.preskoceno) + ' already waiting.');
+  }
+
+  /* Dávka z nových: místní leady ve stavu NEW s profilem, po účtech
+     podle segmentu firmy, každý do odhadu stropu 15 minus čekající.
+     Skutečný strop drží databáze a pomocník; fronta smí přetékat. */
+  function pripravDavku() {
+    var vysledek = D.zmen(function (db) {
+      if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
+      var ucty = (Array.isArray(db.li_accounts) ? db.li_accounts : [])
+        .filter(function (u) { return u && u.id && u.active !== false; });
+      if (!ucty.length) return { pridano: 0, preskoceno: 0, bezUctu: true };
+      var hotovo = { pridano: 0, preskoceno: 0, bezUctu: false };
+      var lide = Array.isArray(db.li_leads) ? db.li_leads : [];
+      lide.forEach(function (x) {
+        if (!x || x.stage !== 'NEW' || !x.linkedin_url || x.profile_needs_review) return;
+        var firma = mistniFirma(db, x);
+        var ucet = null;
+        if (firma) {
+          ucty.forEach(function (u) {
+            if (ucet) return;
+            var segmenty = Array.isArray(u.segments) ? u.segments : [];
+            if (!segmenty.length || segmenty.indexOf(firma.segment) >= 0) ucet = u;
+          });
+        }
+        if (!ucet) ucet = ucty[0];
+        var ceka = 0;
+        db.li_jobs.forEach(function (j) {
+          if (j && j.account === ucet.id && j.kind === 'invite' &&
+            (j.status === 'pending' || j.status === 'running')) ceka++;
+        });
+        if (ceka >= LIMITY_VYCHOZI.invite) { hotovo.preskoceno++; return; }
+        var dupl = db.li_jobs.some(function (j) {
+          return j && j.account === ucet.id && j.kind === 'invite' && j.lead_id === x.id &&
+            (j.status === 'pending' || j.status === 'running');
+        });
+        if (dupl) { hotovo.preskoceno++; return; }
+        db.li_jobs.push({
+          id: liId('lj'), account: ucet.id, kind: 'invite', lead_id: x.id,
+          payload: {}, status: 'pending', attempts: 0, last_error: '',
+          requested_by: liJa()
+        });
+        hotovo.pridano++;
+      });
+      return hotovo;
+    });
+    Z.cvak('tik');
+    if (vysledek.bezUctu) {
+      rekni('No mailbox yet. Take over the queue first.');
+      return;
+    }
+    rekni('Batch ready: ' + D.cislo(vysledek.pridano) + ' invites queued, ' +
+      D.cislo(vysledek.preskoceno) + ' skipped.');
+  }
+
+  function prepniUcet(id, pole) {
+    var ok = D.zmen(function (db) {
+      var ucty = Array.isArray(db.li_accounts) ? db.li_accounts : [];
+      for (var i = 0; i < ucty.length; i++) {
+        if (ucty[i] && ucty[i].id === id && (pole === 'autopilot' || pole === 'active')) {
+          ucty[i][pole] = !ucty[i][pole];
+          return ucty[i][pole];
+        }
+      }
+      return null;
+    });
+    if (ok === null || ok === false) {
+      if (ok === null) rekni('That mailbox is not here anymore.');
+      return;
+    }
+    Z.cvak('tik');
+    rekni(pole === 'autopilot'
+      ? (ok ? 'Autopilot on. The helper takes the queue itself.' : 'Autopilot off. Only manual batches go out.')
+      : (ok ? 'Mailbox active.' : 'Mailbox paused.'));
+  }
+
+  /* ---------- TEP POMOCNÍKA (paměť modulu, ne data) ----------
+     worker_seen_at píše jen pomocník a není ve SLOUPCE_NAHORU, takže
+     se čte přímým dotazem na vlastní projekt přes Etalon.ucet.
+     Bez relace a bez tabulky (404) je odpověď null, ne chyba: brány
+     měří bez přihlášení a konzole musí zůstat čistá. Paměť na minutu. */
+  var TEP_STOJI = 60000;
+  var tepPamet = null;
+  var posledniTep = null;
+
+  function ctiTep() {
+    var u = window.Etalon.ucet || null;
+    if (!u || !u.adresa || !u.token) return Promise.resolve(null);
+    var url, token;
+    try {
+      url = u.adresa();
+      token = u.token();
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+    if (!url || !token) return Promise.resolve(null);
+    if (tepPamet && Date.now() - tepPamet.kdy < TEP_STOJI) return tepPamet.slib;
+    var p = { kdy: Date.now(), slib: null };
+    p.slib = window.fetch(url + '/rest/v1/li_accounts?select=id,worker_seen_at,worker_status&active=eq.true', {
+      headers: { apikey: u.klic(), Authorization: 'Bearer ' + token }
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (j) {
+        return Array.isArray(j) ? j : null;
+      }, function () { return null; });
+    }, function () { return null; }).then(function (radky) {
+      if (radky) p.kdy = Date.now();
+      else if (tepPamet === p) tepPamet = null;
+      return radky;
+    });
+    tepPamet = p;
+    return p.slib;
+  }
+
+  function vetaTepe(radky) {
+    if (!radky) return '';
+    if (!radky.length) return 'Helper has no mailbox to watch.';
+    var zije = 0, mrtvo = 0, naposledy = '';
+    radky.forEach(function (r) {
+      var kdy = String((r && r.worker_seen_at) || '').slice(0, 16);
+      if (!kdy) { mrtvo++; return; }
+      if (!naposledy || kdy > naposledy) naposledy = kdy;
+      var stari = Date.now() - new Date(r.worker_seen_at).getTime();
+      if (isFinite(stari) && stari < 10 * 60000) zije++;
+      else mrtvo++;
+    });
+    if (zije && !mrtvo) return 'Helper is running' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
+    if (!zije && mrtvo) return 'Helper is quiet' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
+    return 'Helper is partly running, last seen ' + (naposledy || 'never') + '.';
+  }
+
+  /* ---------- ŘÁDKY MÍSTNÍCH SEKCÍ ----------
+     Všechno přes esc(): jména firem a poznámky píše člověk, ne my.
+     Akční štítky jsou rodina q-chip klik jako filtry výš: stejný
+     vzhled, stejná výška, stejné chování. */
+  function cipAkce(akce, id, text, zapnuto) {
+    return '<button class="q-chip klik' + (zapnuto ? ' akcent' : '') + '" type="button"' +
+      ' data-akce="' + akce + '" data-id="' + esc(id) + '"' +
+      ' aria-pressed="' + (zapnuto ? 'true' : 'false') + '">' + esc(text) + '</button>';
+  }
+
+  function radekMistniho(x, dnu) {
+    var jmeno = (dnu && dnu.name) || x.full_name || 'Unnamed';
+    var pod = [];
+    if (x.full_name && dnu && dnu.name) pod.push(x.full_name);
+    if (x.note) pod.push(x.note);
+    var akce = '';
+    if (x.profile_needs_review) {
+      akce = cipAkce('mujPotvrdProfil', x.id, 'Confirm profile', false) +
+        cipAkce('mujSpatnyProfil', x.id, 'Wrong profile', false);
+    } else {
+      akce = cipAkce('mujZaradit', x.id, 'Queue', false) +
+        cipAkce('mujOdpoved', x.id, 'Replied', false) +
+        cipAkce('mujPoznamka', x.id, 'Note', false) +
+        cipAkce('mujVyloucit', x.id, 'Exclude', false);
+    }
+    return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
+      '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
+      (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
+      '</span><span class="akce"><span class="q-chip mala">' +
+      esc(stavJmeno(x.stage)) + '</span>' + akce + '</span></div>';
+  }
+
+  function jmenoMistniho(id) {
+    var nalezeno = '';
+    liArr('li_leads').forEach(function (x) {
+      if (x && x.id === id) {
+        var f = null, firmy = liArr('li_companies');
+        for (var i = 0; i < firmy.length; i++) {
+          if (firmy[i] && firmy[i].id === x.company_id) { f = firmy[i]; break; }
+        }
+        nalezeno = (f && f.name) || x.full_name || 'Unnamed';
+      }
+    });
+    return nalezeno;
+  }
+
+  function druhUlohy(kind) {
+    if (kind === 'invite') return 'Invite';
+    if (kind === 'message') return 'Message';
+    if (kind === 'resolve') return 'Resolve';
+    return 'Sync';
+  }
+
+  function radekUlohy(j) {
+    var akce = (j.status === 'pending')
+      ? cipAkce('mujZrusit', j.id, 'Cancel', false) : '';
+    return '<div class="q-polozka" data-radek="li_jobs:' + esc(j.id) + '">' +
+      '<span class="telo"><span class="jmeno">' + esc(druhUlohy(j.kind)) + '</span>' +
+      '<span class="druhy">' + esc(jmenoMistniho(j.lead_id)) +
+      (j.requested_by ? ', ' + esc(j.requested_by) : '') +
+      (j.last_error ? ', ' + esc(String(j.last_error).slice(0, 60)) : '') +
+      '</span></span><span class="akce"><span class="q-chip mala">' +
+      esc(j.status) + '</span>' + akce + '</span></div>';
+  }
+
+  function radekUctuMistniho(u, ceka) {
+    return '<div class="q-polozka" data-radek="li_accounts:' + esc(u.id) + '">' +
+      '<span class="telo"><span class="jmeno">' + esc(u.label || u.id) + '</span>' +
+      '<span class="druhy">' + D.cislo(ceka) + ' waiting in queue</span>' +
+      '</span><span class="akce">' +
+      cipAkce('mujAutopilot', u.id, 'Autopilot', !!u.autopilot) +
+      cipAkce('mujAktivni', u.id, 'Active', u.active !== false) +
+      '</span></div>';
+  }
+
+  /* ---------- KRESLENÍ MÍSTNÍCH SEKCÍ ----------
+     Každá píše svůj klíč VŽDYCKY, i prázdný: prázdný bok schová
+     pravidlo :has() ve stylech a rozvržení se nehne. */
+  function kresliMujSeznam(el) {
+    var lide = liArr('li_leads').filter(function (x) {
+      return x && x.id && x.stage !== 'CLOSED';
+    });
+    var firmy = {};
+    liArr('li_companies').forEach(function (f) {
+      if (f && f.id) firmy[f.id] = f;
+    });
+    slozeni(q(el, 'mujSeznam'), lide.length
+      ? lide.slice(0, 50).map(function (x) {
+          return radekMistniho(x, firmy[x.company_id] || null);
+        }).join('') +
+        (lide.length > 50
+          ? '<div class="pod mt1">Showing 50 of ' + D.cislo(lide.length) + '.</div>'
+          : '')
+      : '');
+    obnovEditor(el);
+  }
+
+  function kresliMujFronta(el) {
+    var ulohy = liArr('li_jobs').filter(function (j) {
+      return j && (j.status === 'pending' || j.status === 'running');
+    });
+    slozeni(q(el, 'mujFronta'), ulohy.length
+      ? ulohy.slice(0, 30).map(radekUlohy).join('')
+      : '');
+    obnovEditor(el);
+  }
+
+  function kresliMujUcty(el) {
+    var ucty = liArr('li_accounts');
+    var ulohy = liArr('li_jobs');
+    var veta = posledniTep ? vetaTepe(posledniTep) : '';
+    slozeni(q(el, 'mujUcty'), ucty.length
+      ? (veta ? '<div class="pod">' + esc(veta) + '</div>' : '') +
+        ucty.map(function (u) {
+          var ceka = 0;
+          ulohy.forEach(function (j) {
+            if (j && j.account === u.id &&
+              (j.status === 'pending' || j.status === 'running')) ceka++;
+          });
+          return radekUctuMistniho(u, ceka);
+        }).join('')
+      : '');
+    obnovEditor(el);
+  }
+
+  function kresliMujOdpovedi(el) {
+    var lide = liArr('li_leads');
+    var koncepty = lide.filter(function (x) {
+      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+    });
+    var odpovedi = lide.filter(function (x) {
+      return x && x.reply_needs_review && x.stage !== 'CLOSED';
+    });
+    var kod = '';
+    if (koncepty.length) {
+      kod += koncepty.slice(0, 20).map(function (x) {
+        var f = null, firmy = liArr('li_companies');
+        for (var i = 0; i < firmy.length; i++) {
+          if (firmy[i] && firmy[i].id === x.company_id) { f = firmy[i]; break; }
+        }
+        var jmeno = (f && f.name) || x.full_name || 'Unnamed';
+        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
+          '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
+          '<span class="druhy">' + esc(String(x.opener).slice(0, 90)) + '</span>' +
+          '</span><span class="akce">' +
+          cipAkce('mujSchvalit', x.id, 'Approve', false) +
+          cipAkce('mujUpravit', x.id, 'Edit', false) +
+          cipAkce('mujZamitnout', x.id, 'Reject', false) +
+          '</span></div>';
+      }).join('');
+    }
+    if (odpovedi.length) {
+      kod += odpovedi.slice(0, 20).map(function (x) {
+        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
+          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
+          '<span class="druhy">needs review</span></span>' +
+          '<span class="akce">' +
+          cipAkce('mujPotvrdOdpoved', x.id, 'Confirm', false) +
+          cipAkce('mujZamitniOdpoved', x.id, 'Reject', false) +
+          cipAkce('mujSchuzka', x.id, 'Meeting', false) +
+          cipAkce('mujOdpovedet', x.id, 'Answer', false) +
+          '</span></div>';
+      }).join('');
+    }
+    slozeni(q(el, 'mujOdpovedi'), kod);
+    obnovEditor(el);
+  }
+
+  /* ---------- ŘÁDKOVÝ EDITOR ----------
+     Poznámka, text openeru, důvod vyřazení a text odpovědi se píšou
+     do řádku, ne do dialogu: dialog by zakryl seznam, ze kterého se
+     vychází. Rozepsaný text drží koncept v paměti modulu, takže ho
+     překreslení z cizí změny nesmaže: po překreslení se otevřený
+     editor postaví znovu i s konceptem. Uložení i zrušení končí
+     překreslením (uložení datovou změnou, zrušení prázdnou). */
+  var otevrenyEditor = null;
+
+  function otevriEditor(el, id, pole, titulek, hodnota) {
+    otevrenyEditor = { id: id, pole: pole, koncept: hodnota || '' };
+    var radek = el ? el.querySelector('[data-radek="li_leads:' + id + '"]') : null;
+    if (!radek) { otevrenyEditor = null; return; }
+    radek.innerHTML =
+      '<span class="telo"><span class="jmeno">' + esc(titulek) + '</span>' +
+      '<textarea class="psaci mt1" rows="3">' + esc(hodnota || '') + '</textarea></span>' +
+      '<span class="akce"><button class="q-btn plny akcent" type="button"' +
+      ' data-akce="editorUloz">Save</button> ' +
+      '<button class="q-btn tichy" type="button" data-akce="editorZrus">Cancel</button></span>';
+    var vstup = radek.querySelector('textarea');
+    if (vstup) {
+      vstup.focus();
+      vstup.addEventListener('input', function () {
+        if (otevrenyEditor) otevrenyEditor.koncept = vstup.value;
+      });
+    }
+  }
+
+  function obnovEditor(el) {
+    if (!otevrenyEditor) return;
+    var radek = el ? el.querySelector('[data-radek="li_leads:' + otevrenyEditor.id + '"]') : null;
+    if (!radek || radek.querySelector('textarea')) return;
+    var titulek = otevrenyEditor.pole === 'note' ? 'Note'
+      : (otevrenyEditor.pole === 'opener' ? 'Opener text'
+      : (otevrenyEditor.pole === 'duvod' ? 'Why exclude' : 'Answer text'));
+    var puvodni = liNajdi('li_leads', otevrenyEditor.id) || {};
+    var hodnota = otevrenyEditor.koncept ||
+      (otevrenyEditor.pole === 'note' ? puvodni.note : puvodni.opener) || '';
+    otevriEditor(el, otevrenyEditor.id, otevrenyEditor.pole, titulek, hodnota);
+  }
+
+  function ulozEditor(el) {
+    if (!otevrenyEditor) return false;
+    var radek = el ? el.querySelector('[data-radek="li_leads:' + otevrenyEditor.id + '"]') : null;
+    var vstup = radek ? radek.querySelector('textarea') : null;
+    var text = vstup ? String(vstup.value).slice(0, 2000) : otevrenyEditor.koncept;
+    var ed = otevrenyEditor;
+    otevrenyEditor = null;
+    if (ed.pole === 'note') {
+      mistniUprav(ed.id, function (x) { x.note = text; }, 'Note saved.');
+    } else if (ed.pole === 'opener') {
+      mistniUprav(ed.id, function (x) { x.opener = text; }, 'Opener saved as draft.');
+    } else if (ed.pole === 'duvod') {
+      vyradMistniho(ed.id, text);
+    } else if (ed.pole === 'odpoved') {
+      var lead = liNajdi('li_leads', ed.id);
+      if (lead && lead.account) zaradDoFronty(lead.account, 'message', [ed.id], text);
+      else rekni('That lead has no mailbox.');
+    }
+    return true;
+  }
+
+  /* Jedna obsluha místních akcí pro všechny čtyři obrazovky. Vrací
+     true, když akci vzala, jinak false a volající jede dál. */
+  function obsluzMistni(el, t) {
+    var akce = t.dataset.akce || '';
+    var id = t.dataset.id || '';
+    if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
+    if (akce === 'davka') { pripravDavku(); return true; }
+    if (akce === 'editorUloz') { ulozEditor(el); return true; }
+    if (akce === 'editorZrus') {
+      otevrenyEditor = null;
+      D.zmen(function () {});
+      return true;
+    }
+    if (!id) return false;
+    if (akce === 'mujZaradit') {
+      var lead = liNajdi('li_leads', id);
+      if (lead && lead.account) zaradDoFronty(lead.account, 'invite', [id]);
+      else rekni('That lead has no mailbox.');
+      return true;
+    }
+    if (akce === 'mujOdpoved') {
+      mistniUprav(id, function (x) { x.reply_needs_review = true; }, 'Marked. It waits in Replies.');
+      return true;
+    }
+    if (akce === 'mujPoznamka') {
+      var l1 = liNajdi('li_leads', id);
+      otevriEditor(el, id, 'note', 'Note', (l1 && l1.note) || '');
+      return true;
+    }
+    if (akce === 'mujVyloucit') {
+      otevriEditor(el, id, 'duvod', 'Why exclude', '');
+      return true;
+    }
+    if (akce === 'mujPotvrdProfil') {
+      mistniUprav(id, function (x) { x.profile_needs_review = false; }, 'Profile confirmed.');
+      return true;
+    }
+    if (akce === 'mujSpatnyProfil') {
+      mistniUprav(id, function (x) {
+        x.profile_needs_review = false;
+        x.stage = 'CLOSED';
+        x.linkedin_url = '';
+      }, 'Wrong profile, lead closed.');
+      return true;
+    }
+    if (akce === 'mujSchvalit') {
+      mistniUprav(id, function (x) { x.opener_status = 'approved'; }, 'Opener approved.');
+      return true;
+    }
+    if (akce === 'mujUpravit') {
+      var l2 = liNajdi('li_leads', id);
+      otevriEditor(el, id, 'opener', 'Opener text', (l2 && l2.opener) || '');
+      return true;
+    }
+    if (akce === 'mujZamitnout') {
+      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      return true;
+    }
+    if (akce === 'mujPotvrdOdpoved') {
+      mistniUprav(id, function (x) {
+        x.reply_needs_review = false;
+        x.stage = 'REPLIED';
+      }, 'Reply confirmed.');
+      return true;
+    }
+    if (akce === 'mujZamitniOdpoved') {
+      mistniUprav(id, function (x) { x.reply_needs_review = false; }, 'Not an answer.');
+      return true;
+    }
+    if (akce === 'mujSchuzka') {
+      mistniUprav(id, function (x) {
+        x.reply_needs_review = false;
+        x.meeting_at = new Date().toISOString();
+      }, 'Meeting saved.');
+      return true;
+    }
+    if (akce === 'mujOdpovedet') {
+      otevriEditor(el, id, 'odpoved', 'Answer text', '');
+      return true;
+    }
+    if (akce === 'mujZrusit') {
+      var ok = D.zmen(function (db) {
+        var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
+        for (var i = 0; i < ulohy.length; i++) {
+          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'pending') {
+            ulohy[i].status = 'cancelled';
+            return true;
+          }
+        }
+        return false;
+      });
+      if (ok) { Z.cvak('tik'); rekni('Job cancelled.'); }
+      else rekni('That job is already running.');
+      return true;
+    }
+    if (akce === 'mujAutopilot') { prepniUcet(id, 'autopilot'); return true; }
+    if (akce === 'mujAktivni') { prepniUcet(id, 'active'); return true; }
+    return false;
+  }
 
   // Změna připojení ve Settings platí okamžitě: staré odpovědi se
   // zapomenou, ať další kreslení neukazuje cizí projekt.
@@ -1704,6 +2369,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var s = spojeni();
     if (!s) {
       zapomen('');
+      tepPamet = null;
+      posledniTep = null;
       posledniLeady = [];
       posledniPosilani = null;
       posledniUcty = null;
