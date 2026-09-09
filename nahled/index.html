@@ -44704,6 +44704,133 @@ dsak.tech</textarea>
           return { url: url, key: key };
         }
 
+        /* ---------- SNIMEK Z VLASTNI DATABAZE ----------
+           Treti zdroj poctu: kdyz v Settings neni pripojeni k cizimu
+           projektu, sahne si prehled pro posledni snimek zrcadla do
+           vlastni tabulky automation_snimek (migrace 0014, slozka
+           automatizace/). Cte se pres Etalon.ucet, tedy stejnou cestou
+           jako vsechna vlastni data: bez prihlaseni RLS nic nevrati
+           a plati stav Nepripojeno, takze se modul bez relace na sit
+           vubec nepta. Snimek starsi sedmi dni se zahodi, stejne jako
+           u tymu (TYM_STARI v preview/app.js): stary snimek vypada
+           stejne jako cerstvy a tvrdit z nej dnesek by byla lez.
+           Ctou se pocty, ne radky. Jmena zustavaji v jejich /app. */
+        var SNIMEK_STARI = 7;
+        var MESICE_KRATKE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var pametSnimek = null;
+
+        function Uc() { return window.Etalon.ucet || null; }
+
+        /* Cislo ze snimku. Strop ma svuj duvod: pokazeny beh venku
+           nesmi na displej psat miliony. */
+        function cisloSnimku(x, strop) {
+          var n = Math.round(Number(x));
+          if (!isFinite(n) || n < 0) return 0;
+          return Math.min(n, strop);
+        }
+
+        function denSnimku(x) {
+          if (typeof x !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x)) return '';
+          var d = new Date(x + 'T00:00:00Z');
+          if (isNaN(d.getTime())) return '';
+          return d.toISOString().slice(0, 10) === x ? x : '';
+        }
+
+        function stariDnu(den) {
+          var d = D();
+          var dnes = d && d.den && d.dnes ? d.den(d.dnes()) : null;
+          if (!dnes || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dnes)) {
+            var t = new Date();
+            dnes = t.getFullYear() + '-' +
+              String(t.getMonth() + 1).padStart(2, '0') + '-' +
+              String(t.getDate()).padStart(2, '0');
+          }
+          var a = new Date(den + 'T00:00:00Z').getTime();
+          var b = new Date(dnes + 'T00:00:00Z').getTime();
+          if (!isFinite(a) || !isFinite(b)) return 999;
+          return Math.round((b - a) / 86400000);
+        }
+
+        function kratekDen(den) {
+          var m = parseInt(den.slice(5, 7), 10);
+          var d = parseInt(den.slice(8, 10), 10);
+          if (!isFinite(m) || m < 1 || m > 12 || !isFinite(d)) return den;
+          return MESICE_KRATKE[m - 1] + ' ' + d;
+        }
+
+        /* Snimek na ctyri cisla prehledu. Vraci {p, kdy}, nebo null,
+           kdyz se z toho kreslit neda: spatny tvar, neznama verze,
+           stary snimek. Nula neni duvod k null: prazdna fronta je stav,
+           ne porucha. */
+        function zeSnimku(sn) {
+          if (!sn || typeof sn !== 'object') return null;
+          if (sn.verze !== 1) return null;
+          var kdy = denSnimku(sn.vzniklo);
+          if (!kdy || stariDnu(kdy) > SNIMEK_STARI) return null;
+          var f = sn.fronta && typeof sn.fronta === 'object' ? sn.fronta : null;
+          var s = sn.dnes && typeof sn.dnes === 'object' ? sn.dnes : null;
+          var k = sn.kOku && typeof sn.kOku === 'object' ? sn.kOku : null;
+          if (!f || !s || !k) return null;
+          var schranky = Array.isArray(sn.schranky) ? sn.schranky : null;
+          if (!schranky) return null;
+          return {
+            p: {
+              fronta: cisloSnimku(f.celkem, 999999),
+              dnes: cisloSnimku(s.pozvanky, 99999) + cisloSnimku(s.zpravy, 99999),
+              schranky: cisloSnimku(schranky.length, 50),
+              kOku: cisloSnimku(k.ceka, 99999)
+            },
+            kdy: kdy
+          };
+        }
+
+        /* Posledni snimek z vlastni tabulky. Jediny dotaz, jeden radek.
+           Pamet na minutu, stejna lhuta jako u zivych poctu: kresli()
+           bezi pri kazde zmene dat a dotaz na kazde prekresleni by byl
+           dotaz zbytecne. Nepamatuje se neuspech: priste se to zkusi
+           znovu, treba uz prihlaseny. */
+        function ctiSnimek() {
+          var u = Uc();
+          if (!u || !u.adresa || !u.token) return Promise.resolve(null);
+          var url, token;
+          try {
+            url = u.adresa();
+            token = u.token();
+          } catch (e) {
+            return Promise.resolve(null);
+          }
+          if (!url || !token) return Promise.resolve(null);
+          if (pametSnimek && Date.now() - pametSnimek.kdy < STOJI) {
+            return pametSnimek.slib;
+          }
+          var p = { kdy: Date.now(), slib: null };
+          p.slib = window.fetch(url + '/rest/v1/automation_snimek?select=snimek,vzniklo&order=vzniklo.desc&limit=1', {
+            headers: { apikey: u.klic(), Authorization: 'Bearer ' + token }
+          }).then(function (r) {
+            if (!r.ok) return null;
+            return r.json().then(function (j) {
+              if (!Array.isArray(j) || !j.length) return null;
+              return zeSnimku(j[0] && j[0].snimek);
+            }, function () { return null; });
+          }, function () { return null; }).then(function (sn) {
+            if (sn) p.kdy = Date.now();
+            else if (pametSnimek === p) pametSnimek = null;
+            return sn;
+          });
+          pametSnimek = p;
+          return p.slib;
+        }
+
+        function chipSnimek(el) {
+          var c = q(el, 'autChip');
+          if (c) {
+            c.classList.remove('uspech');
+            c.classList.add('varovani');
+          }
+          pis(el, 'autChipText', 'Snapshot');
+        }
+
         /* ---------- POČTY ----------
            Jeden dotaz, jedno číslo. Vrací:
              číslo   spočítalo se
@@ -45014,11 +45141,37 @@ dsak.tech</textarea>
           }
 
           if (!s) {
+            ukaz(el, 'autPrazdno', false);
+            ukaz(el, 'autChybaBox', false);
+            // Bez ziveho pripojeni se jde podivat na snimek z vlastni
+            // tabulky. Kostra misto cisel, at obsah po docteni neposkoci;
+            // kdyz snimek neni, kresli se stav Nepripojeno jako dosud.
             ukaz(el, 'autCisla', false);
             ukaz(el, 'autVetaBox', false);
-            ukaz(el, 'autNacti', false);
-            ukaz(el, 'autChybaBox', false);
-            ukaz(el, 'autPrazdno', true);
+            ukaz(el, 'autNacti', true);
+            ctiSnimek().then(function (sn) {
+              if (el.dataset.tah !== tah) return;
+              ukaz(el, 'autNacti', false);
+              if (!sn) {
+                posledni = null;
+                ukaz(el, 'autCisla', false);
+                ukaz(el, 'autVetaBox', false);
+                ukaz(el, 'autChybaBox', false);
+                ukaz(el, 'autPrazdno', true);
+                return;
+              }
+              posledni = sn.p;
+              kresliCisla(el, sn.p);
+              pis(el, 'autVeta', vetaDneska(sn.p) + ' Snapshot from ' + kratekDen(sn.kdy) + '.');
+              chipSnimek(el);
+            }, function () {
+              if (el.dataset.tah !== tah) return;
+              ukaz(el, 'autNacti', false);
+              ukaz(el, 'autCisla', false);
+              ukaz(el, 'autVetaBox', false);
+              ukaz(el, 'autChybaBox', false);
+              ukaz(el, 'autPrazdno', true);
+            });
             return;
           }
 

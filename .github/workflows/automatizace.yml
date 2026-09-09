@@ -1,0 +1,141 @@
+# Automatizace, zrcadlo LinkedIn pipeline do vlastni databaze.
+# Navrh je v automatizace/README.md, smlouva v automatizace/schema.json.
+#
+# Tri prace, tri ruzna opravneni. To je cely smysl tohohle souboru
+# a je to ten samy postup, ktery v repozitari rok funguje u Lovce
+# a u Tymu.
+#
+#   sber     cte cizi REST       drzi LAUTOMATION_*   bez prava zapisu
+#   nasucho  projede retez       zadny token          bez prava zapisu
+#   zapis    overi a zapise      drzi AUTOMATION_*    jen cteni
+#
+# Proces, ktery cte cizi data, neni proces, ktery zapisuje do nasi
+# databaze. Mezi pracemi se predava jen soubor pres artefakt a posledni
+# prace ho pusti do tabulky, teprve kdyz projde schematem.
+#
+# DO REPOZITARE SE NECOMMITUJE NIC. Snimek je radek za beh a hodinovy
+# beh by vyrobil tisice commitu rocne. Proto zapis nema pravo zapisu
+# a appka cte tabulku primo pres PostgREST pod vlastni RLS.
+#
+# Tajny klic patri jen do prostredi jednoho jedineho kroku, ne do cele
+# prace, at se s nim nepotka checkout ani upload. V artefaktu lezi jen
+# agregaty bez osobnich udaju (schema.json), zadna tajemstvi.
+
+name: Automatizace
+
+on:
+  # HODINOVY ROZVRH JE VYPNUTY. Zapne ho David, az uvidi, ze v tabulce
+  # automation_snimek radky pribyvaji. Prepsat vypnuty rozvrh nalezem
+  # brany se nedela.
+  #
+  # Beh po push tu neni a nebude: snimek za hodinu se za hodinu nemeni
+  # a kazdy beh by jinak vyrabel hluk bez obsahu.
+  #
+  # schedule:
+  #   - cron: '17 * * * *'
+  #
+  workflow_dispatch:
+
+# Vychozi stav je nic. Kazda prace si prida jen to, bez ceho se neobejde.
+permissions: {}
+
+# Dva behy najednou by si sahly na tutez tabulku. Cekat je levnejsi nez
+# resit zavod a hodinovy beh na to ma casu dost.
+concurrency:
+  group: automatizace
+  cancel-in-progress: false
+
+jobs:
+  sber:
+    name: Sber stavu cizi pipeline
+    runs-on: ubuntu-latest
+    # Par dotazu na pocty, zadne seznamy. Nizsi desitky vterin, kdyz cizi
+    # projekt spi, minuty. Deset minut je strop pro den, kdy sit zlobi.
+    timeout-minutes: 10
+    # Cteni staci. Zapis tahle prace mit nesmi, viz hlavicka.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Token se nesmi nechat lezet v .git/config procesu, ktery za
+          # chvili precte, co lezi v cizi databazi. Tady se nic nepushuje,
+          # tak at tam vubec neni.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Obe promenne jdou do prostredi jednoho jedineho kroku, ne do cele
+      # prace, at se s nimi nepotka checkout ani upload. Bez nich se skript
+      # na sit nesahne a skonci nulou, takze nic nerozbije.
+      - name: Precti stav a sloz navrh
+        env:
+          LAUTOMATION_URL: ${{ secrets.LAUTOMATION_URL }}
+          LAUTOMATION_KEY: ${{ secrets.LAUTOMATION_KEY }}
+        run: node automatizace/sber.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: automatizace-navrh
+          path: automatizace/data/navrh.json
+          # Je to souhrn bez osobnich udaju, ale lezet vecne nemusi.
+          retention-days: 3
+
+  nasucho:
+    name: Zkouska nasucho
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Bez site, bez tokenu, jen checkout. Kdyby se zamek v overeni jednou
+    # rozbil, at se to pozna driv, nez se neco zapise.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Projed retez na ulozenem vzorku
+        run: node automatizace/nasucho.js
+
+  zapis:
+    name: Overeni a zapis snimku
+    needs: [sber, nasucho]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Jen cteni repozitare. Do repozitare se necommituje nic, snimek jde
+    # do databaze, takze pravo zapisu tahle prace nema a nepotrebuje.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: automatizace-navrh
+          path: automatizace/data
+
+      # Overeni je samostatny krok, i kdyz si ho zapis.js dela znovu.
+      # Kdyz spadne tenhle, je z behu hned videt, ze vinu nese navrh,
+      # a ne zapis.
+      - name: Overit navrh proti schematu
+        run: node automatizace/overit.js automatizace/data/navrh.json
+
+      # Tajny klic patri jen do prostredi tohohle kroku. Skript bez nej
+      # overi navrh a skonci nulou, takze prazdne tajemstvi beh nepoloz.
+      - name: Zapsat snimek do databaze
+        env:
+          AUTOMATION_SUPABASE_URL: ${{ secrets.AUTOMATION_SUPABASE_URL }}
+          AUTOMATION_SUPABASE_KLIC: ${{ secrets.AUTOMATION_SUPABASE_KLIC }}
+        run: node automatizace/zapis.js automatizace/data/navrh.json

@@ -1,0 +1,5 @@
+# Mezikrok mezi dvema pracemi. Do repozitare nepatri, patri sem jen
+# proto, aby si ho prace mely kam predat. Do databaze se zapisuje
+# tabulka automation_snimek, a ta v repozitari byt nema ani byt nemuze.
+# Vzor je tym/.gitignore.
+data/

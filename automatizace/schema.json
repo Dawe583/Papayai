@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Snimek LinkedIn automatizace, agregaty bez osobnich udaju",
+  "description": "Smlouva o tvaru radku v public.automation_snimek. Jen pocty, stropy a prezdivky schranek. Zadna jmena lidi, zadne e-maily, zadne adresy profilu, zadne nazvy firem. Overuje automatizace/overit.js PRED zapisem.",
+  "type": "object",
+  "required": ["verze", "vzniklo", "fronta", "dnes", "schranky", "kOku", "ulohy"],
+  "additionalProperties": false,
+  "properties": {
+    "verze": {
+      "type": "integer",
+      "const": 1,
+      "description": "Verze tvaru. Neznama verze se v appce zahodi, nehada se."
+    },
+    "vzniklo": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Den sberu YYYY-MM-DD. Stari snimku se pocita z nej."
+    },
+    "fronta": {
+      "type": "object",
+      "required": ["celkem", "podleStavu"],
+      "additionalProperties": false,
+      "properties": {
+        "celkem": { "type": "integer", "minimum": 0, "maximum": 999999 },
+        "podleStavu": {
+          "type": "object",
+          "description": "Pocet leadu podle stavu cesty. Klice jen z vyctu STAVY v 96-lautomation.js.",
+          "propertyNames": { "enum": ["NEW", "INVITED", "ACCEPTED", "MSG1", "MSG2", "MSG3", "REPLIED", "CLOSED"] },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 999999 }
+        }
+      }
+    },
+    "dnes": {
+      "type": "object",
+      "required": ["den", "pozvanky", "stropPozvanky", "zpravy", "stropZpravy"],
+      "additionalProperties": false,
+      "properties": {
+        "den": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Den, za ktery cisla plati. Ma sedet se vzniklo."
+        },
+        "pozvanky": { "type": "integer", "minimum": 0, "maximum": 99999 },
+        "stropPozvanky": { "type": "integer", "minimum": 0, "maximum": 99999 },
+        "zpravy": { "type": "integer", "minimum": 0, "maximum": 99999 },
+        "stropZpravy": { "type": "integer", "minimum": 0, "maximum": 99999 }
+      }
+    },
+    "schranky": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "Jedna polozka za odesilaci schranku. Klic je prezdivka, ne e-mail.",
+      "items": {
+        "type": "object",
+        "required": ["klic", "dnes", "strop", "chyby7d"],
+        "additionalProperties": false,
+        "properties": {
+          "klic": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Prezdivka schranky malymi pismeny bez casti za zavinacem. Stejne pocita klicUctu() v 96-lautomation.js. E-mail sem nepatri."
+          },
+          "dnes": { "type": "integer", "minimum": 0, "maximum": 99999 },
+          "strop": { "type": "integer", "minimum": 0, "maximum": 99999 },
+          "chyby7d": { "type": "integer", "minimum": 0, "maximum": 99999 },
+          "posledniChyba": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "Den posledni chyby, nebo null, kdyz schranka nechybovala."
+          }
+        }
+      }
+    },
+    "kOku": {
+      "type": "object",
+      "required": ["ceka", "koncepty"],
+      "additionalProperties": false,
+      "properties": {
+        "ceka": { "type": "integer", "minimum": 0, "maximum": 99999 },
+        "koncepty": { "type": "integer", "minimum": 0, "maximum": 99999 }
+      }
+    },
+    "ulohy": {
+      "type": "object",
+      "required": ["ceka"],
+      "additionalProperties": false,
+      "properties": {
+        "ceka": { "type": "integer", "minimum": 0, "maximum": 99999 }
+      }
+    }
+  }
+}
