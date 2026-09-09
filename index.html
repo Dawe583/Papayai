@@ -29113,7 +29113,7 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 var KLIC = 'etalon-data';
-var VERZE = 17;
+var VERZE = 18;
 var DEN = 86400000;
 function dnes() {
     var d = new Date();
@@ -29234,7 +29234,12 @@ kontakty: [],
       cesty: [],
       predplatne: [],
       objednavky: [],
-aktivity: []
+aktivity: [],
+li_accounts: [],
+      li_targets: [],
+      li_companies: [],
+      li_leads: [],
+      li_jobs: []
     };
   }
 var JA = 'david';
@@ -29673,6 +29678,12 @@ if (smazano) {
         if (n && n.kampan === undefined) n.kampan = '';
       });
       return x;
+    },
+18: function (x) {
+      ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
+        if (!Array.isArray(x[k])) x[k] = [];
+      });
+      return x;
     }
   };
 function vymetOsivo() {
@@ -29815,6 +29826,40 @@ aktivity: [
       { s: 'dalsikrok', p: 'dalsiKrok', t: 'text' },
       { s: 'dalsikdy', p: 'dalsiKdy', t: 'den' },
       { s: 'zapis', t: 'odkaz' }, { s: 'kdo', t: 'text' }
+    ],
+li_accounts: [
+      { s: 'label', t: 'text' }, { s: 'active', t: 'ano' },
+      { s: 'autopilot', t: 'ano' }
+    ],
+    li_targets: [
+      { s: 'label', t: 'text' }, { s: 'segment', t: 'text' },
+      { s: 'pain', t: 'text' }, { s: 'active', t: 'ano' }
+    ],
+    li_companies: [
+      { s: 'name', t: 'text' }, { s: 'name_norm', t: 'text' },
+      { s: 'country', t: 'text' }, { s: 'segment', t: 'text' },
+      { s: 'target', t: 'odkaz' }, { s: 'ico', t: 'text' },
+      { s: 'nace', t: 'text' }, { s: 'region', t: 'text' },
+      { s: 'city', t: 'text' }, { s: 'job_title', t: 'text' },
+      { s: 'job_url', t: 'text' }, { s: 'job_salary_min', t: 'cislo' },
+      { s: 'job_posted', t: 'den' }, { s: 'score', t: 'cislo' },
+      { s: 'excluded', t: 'ano' }, { s: 'excluded_why', t: 'text' }
+    ],
+    li_leads: [
+      { s: 'company_id', t: 'odkaz' }, { s: 'full_name', t: 'text' },
+      { s: 'title', t: 'text' }, { s: 'linkedin_url', t: 'text' },
+      { s: 'xray_url', t: 'text' }, { s: 'stage', t: 'text' },
+      { s: 'variant', t: 'text' }, { s: 'account', t: 'odkaz' },
+      { s: 'opener', t: 'text' }, { s: 'opener_status', t: 'text' },
+      { s: 'reply_needs_review', t: 'ano' },
+      { s: 'profile_needs_review', t: 'ano' },
+      { s: 'meeting_at', t: 'den' }, { s: 'won_at', t: 'den' },
+      { s: 'note', t: 'text' }
+    ],
+    li_jobs: [
+      { s: 'account', t: 'odkaz' }, { s: 'kind', t: 'text' },
+      { s: 'lead_id', t: 'odkaz' }, { s: 'status', t: 'text' },
+      { s: 'requested_by', t: 'text' }
     ]
   };
 var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',

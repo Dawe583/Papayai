@@ -79,7 +79,11 @@ window.Etalon = window.Etalon || {};
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
   // 17 slučuje kompatibilní pole schůzek a kampaní z druhé větve.
-  var VERZE = 17;
+  // 18 je LinkedIn automatizace, větev automatizace-linkedin: pět
+  // prázdných kolekcí li_* (účty, cíle, firmy, lidé, fronta). Nic se
+  // nemaže, doplňují se jen výchozí hodnoty. Do KOLEKCE_NAHORU jdou až
+  // samostatným commitem po spuštění migrací 0015 až 0017 Davidem.
+  var VERZE = 18;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -338,7 +342,19 @@ window.Etalon = window.Etalon || {};
       // CRM vlna 18. Deník kontaktů, prázdný: řádek vzniká jedině tím,
       // že si ho člověk zapíše. Do KOLEKCE_NAHORU jde až samostatným
       // commitem po spuštění migrace 0012, viz tam.
-      aktivity: []
+      aktivity: [],
+      // LinkedIn automatizace, větev automatizace-linkedin. Pět prázdných
+      // kolekcí nad tabulkami li_* z migrací 0015 až 0017: účty, cíle
+      // hledání, firmy, lidé a fronta úloh pro pomocníka. Řádek vzniká
+      // jedině sběrem, založením nebo frontou, nikdy osivem.
+      // Do KOLEKCE_NAHORU jdou až samostatným commitem po spuštění SQL
+      // Davidem, viz aktivity výš: sklad by se jinak ptal na tabulky,
+      // které nejsou, a položil by celé stahování.
+      li_accounts: [],
+      li_targets: [],
+      li_companies: [],
+      li_leads: [],
+      li_jobs: []
     };
   }
 
@@ -1436,6 +1452,16 @@ window.Etalon = window.Etalon || {};
         if (n && n.kampan === undefined) n.kampan = '';
       });
       return x;
+    },
+
+    // 18: LinkedIn automatizace. Pět nových kolekcí, všechny prázdné:
+    // řádek vzniká jedině sběrem, založením nebo frontou. Krok jen
+    // doplňuje, co chybí, a ničeho hotového se nedotýká.
+    18: function (x) {
+      ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
+        if (!Array.isArray(x[k])) x[k] = [];
+      });
+      return x;
     }
   };
 
@@ -1781,6 +1807,52 @@ window.Etalon = window.Etalon || {};
       { s: 'dalsikrok', p: 'dalsiKrok', t: 'text' },
       { s: 'dalsikdy', p: 'dalsiKdy', t: 'den' },
       { s: 'zapis', t: 'odkaz' }, { s: 'kdo', t: 'text' }
+    ],
+    // LinkedIn automatizace, větev automatizace-linkedin, tabulky li_*
+    // z migrací 0015 až 0017. Mapují se jen skaláry, které píše appka:
+    // pole (segments, keywords, regions, nace_prefixes, countries)
+    // a payload fronty cestují v data jsonb samy, stroj je tam dá
+    // i vezme bez jediného řádku navíc. Sloupečky, které píše jen
+    // pomocník (časové značky akcí, worker_seen_at, worker_status,
+    // attempts, last_error, started_at, finished_at), tu SCHVÁLNĚ
+    // NEJSOU: stroj posílá celé řádky a appka by mu je přepsala starou
+    // kopií. Čtou se přímým dotazem v modulu, nikdy skladem, viz
+    // hlavička migrace 0015. Sdílené sloupce (stage, status) mapují
+    // oba: po každém odeslání běží stažení, takže okno závodu je
+    // vteřinové a F5 ho pomocník ještě zúží opravou při čtení.
+    li_accounts: [
+      { s: 'label', t: 'text' }, { s: 'active', t: 'ano' },
+      { s: 'autopilot', t: 'ano' }
+    ],
+    li_targets: [
+      { s: 'label', t: 'text' }, { s: 'segment', t: 'text' },
+      { s: 'pain', t: 'text' }, { s: 'active', t: 'ano' }
+    ],
+    li_companies: [
+      { s: 'name', t: 'text' }, { s: 'name_norm', t: 'text' },
+      { s: 'country', t: 'text' }, { s: 'segment', t: 'text' },
+      { s: 'target', t: 'odkaz' }, { s: 'ico', t: 'text' },
+      { s: 'nace', t: 'text' }, { s: 'region', t: 'text' },
+      { s: 'city', t: 'text' }, { s: 'job_title', t: 'text' },
+      { s: 'job_url', t: 'text' }, { s: 'job_salary_min', t: 'cislo' },
+      { s: 'job_posted', t: 'den' }, { s: 'score', t: 'cislo' },
+      { s: 'excluded', t: 'ano' }, { s: 'excluded_why', t: 'text' }
+    ],
+    li_leads: [
+      { s: 'company_id', t: 'odkaz' }, { s: 'full_name', t: 'text' },
+      { s: 'title', t: 'text' }, { s: 'linkedin_url', t: 'text' },
+      { s: 'xray_url', t: 'text' }, { s: 'stage', t: 'text' },
+      { s: 'variant', t: 'text' }, { s: 'account', t: 'odkaz' },
+      { s: 'opener', t: 'text' }, { s: 'opener_status', t: 'text' },
+      { s: 'reply_needs_review', t: 'ano' },
+      { s: 'profile_needs_review', t: 'ano' },
+      { s: 'meeting_at', t: 'den' }, { s: 'won_at', t: 'den' },
+      { s: 'note', t: 'text' }
+    ],
+    li_jobs: [
+      { s: 'account', t: 'odkaz' }, { s: 'kind', t: 'text' },
+      { s: 'lead_id', t: 'odkaz' }, { s: 'status', t: 'text' },
+      { s: 'requested_by', t: 'text' }
     ]
   };
 
