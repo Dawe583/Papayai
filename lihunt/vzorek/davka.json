@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Vzorkova firma s.r.o.",
+    "nameNorm": "vzorkova firma",
+    "zeme": "CZ",
+    "segment": "admin",
+    "ico": "99999999",
+    "nace": "47.11",
+    "region": "",
+    "jobTitle": "",
+    "jobUrl": "",
+    "jobSalaryMin": 0,
+    "jobPosted": null,
+    "score": 0,
+    "excluded": false,
+    "excludedWhy": "",
+    "lide": []
+  }
+]

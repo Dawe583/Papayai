@@ -21677,7 +21677,21 @@ __|</pre>
         </div>
       </div>
 
-      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky se
+      <!-- BOK 3: autopilot (F4, větev automatizace-linkedin). Tři
+           nezávislé přepínače: hledání, pozvánky, zprávy. Všechny
+           defaultně vypnuté, zapíná je člověk. Čtvrtý řádek je ruční
+           brzda: když stojí, neodejde nic. Píše je skript obrazovky
+           níž přímo do li_settings; bez relace se bok schová celý
+           (pravidlo :has() ve stylech výš), takže bez přihlášení se
+           rozvržení nehne. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Autopilot</span>
+        <div class="q-filtry mt1" data-p="autPilot" data-prepinac="vice"
+             aria-label="Autopilot switches"></div>
+        <div class="pod mt1" data-p="autPilotStop" hidden>Stopped. Nothing goes out.</div>
+      </div>
+
+      <!-- BOK 4: cesta do pipeline. Moduly umí jen číst; dávky se
            odklepávají v jejich appce, proto sem patří odkaz, ne
            tlačítko Odeslat. -->
       <div class="deska-bok mt3">
@@ -22186,6 +22200,126 @@ __|</pre>
           pis(el, 'autChipText', pripojeno ? 'Connected' : 'Not connected');
         }
 
+        /* ---------- AUTOPILOT (F4) ----------
+           Tři přepínače z li_settings čtené přímo přes Etalon.ucet.
+           Bez relace je odpověď prázdno a bok se schová celý: klíč
+           autPilot se píše vždycky, i prázdný. Zápis je přímý PATCH
+           pod relací (li_settings se nesynchronizuje, mění je člověk
+           a je to vzácná operace, ne fronta). Paměť na minutu.
+           Pravidlo dvaceti čistých schválení u zpráv nevynucuje
+           obrazovka, ale pomocník (F5): ten vidí historii, tahle
+           věta by tu lhala. */
+        var PILOTY = [
+          { id: 'autopilot_hunt', jm: 'Hunting' },
+          { id: 'autopilot_invite', jm: 'Invites' },
+          { id: 'autopilot_message', jm: 'Messages' }
+        ];
+        var pametPilot = null;
+        var posledniPilot = null;
+
+        function zapomenPilot() { pametPilot = null; }
+
+        function ctiPilot() {
+          var u = Uc();
+          if (!u || !u.adresa || !u.token) return Promise.resolve(null);
+          var url, token;
+          try {
+            url = u.adresa();
+            token = u.token();
+          } catch (e) {
+            return Promise.resolve(null);
+          }
+          if (!url || !token) return Promise.resolve(null);
+          if (pametPilot && Date.now() - pametPilot.kdy < STOJI) {
+            return pametPilot.slib;
+          }
+          var p = { kdy: Date.now(), slib: null };
+          p.slib = window.fetch(url + '/rest/v1/li_settings?select=key,value&key=like.autopilot*', {
+            headers: { apikey: u.klic(), Authorization: 'Bearer ' + token }
+          }).then(function (r) {
+            if (!r.ok) return null;
+            return r.json().then(function (j) {
+              return Array.isArray(j) ? j : null;
+            }, function () { return null; });
+          }, function () { return null; }).then(function (radky) {
+            if (radky) p.kdy = Date.now();
+            else if (pametPilot === p) pametPilot = null;
+            return radky;
+          });
+          pametPilot = p;
+          return p.slib;
+        }
+
+        function pilotStav(radky, id) {
+          if (!radky) return null;
+          for (var i = 0; i < radky.length; i++) {
+            if (radky[i] && radky[i].key === id) return radky[i].value === true;
+          }
+          return false;
+        }
+
+        function kresliPilot(el) {
+          var host = q(el, 'autPilot');
+          if (!host) return;
+          if (!posledniPilot) {
+            slozeni(host, '');
+            ukaz(el, 'autPilotStop', false);
+            return;
+          }
+          var stop = pilotStav(posledniPilot, 'autopilot_stop') === true;
+          slozeni(host, PILOTY.map(function (p) {
+            var zap = pilotStav(posledniPilot, p.id) === true && !stop;
+            return '<button class="q-chip klik' + (zap ? ' akcent' : '') + '" type="button"' +
+              ' data-akce="pilot" data-id="' + esc(p.id) + '"' +
+              ' aria-pressed="' + (zap ? 'true' : 'false') + '"' +
+              (stop ? ' disabled' : '') + '>' +
+              (zap ? '<i class="tecka"></i>' : '') + esc(p.jm) + '</button>';
+          }).join(''));
+          ukaz(el, 'autPilotStop', stop);
+        }
+
+        function ulozPilot(el, id) {
+          var u = Uc();
+          if (!u || !u.adresa || !u.token) {
+            rekni('Sign in first. Switches need an account.');
+            return;
+          }
+          var url, token;
+          try {
+            url = u.adresa();
+            token = u.token();
+          } catch (e) {
+            rekni('Sign in first. Switches need an account.');
+            return;
+          }
+          var ted = pilotStav(posledniPilot, id) === true;
+          window.fetch(url + '/rest/v1/li_settings?key=eq.' + encodeURIComponent(id), {
+            method: 'PATCH',
+            headers: {
+              apikey: u.klic(),
+              Authorization: 'Bearer ' + token,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify({ value: !ted })
+          }).then(function (r) {
+            if (!r.ok) throw { status: r.status };
+            zapomenPilot();
+            return ctiPilot();
+          }).then(function (radky) {
+            posledniPilot = radky;
+            kresliPilot(el);
+            ZvukCvak();
+          }, function () {
+            rekni('Could not save. Check the network.');
+          });
+        }
+
+        function ZvukCvak() {
+          var z = window.Etalon.zvuk;
+          if (z && z.cvak) z.cvak('tik');
+        }
+
         /* Poslední známá odpověď. Díky ní se při překreslení nekreslí
            kostra znovu, jen když se čte poprvé. */
         var posledni = null;
@@ -22202,6 +22336,15 @@ __|</pre>
           // Pravidla jsou naše data a na LAutomation nestojí, tak se
           // kreslí první a vždycky.
           kresliPravidla(el);
+
+          // Autopilot je naše tabulka a na cizí projekt nečeká.
+          // Paměť drží minutu, příchozí odpověď překreslí jen svůj bok.
+          kresliPilot(el);
+          ctiPilot().then(function (radky) {
+            if (el.dataset.tah !== tah) return;
+            posledniPilot = radky;
+            kresliPilot(el);
+          });
 
           var s = spojeni();
           chip(el, !!s);
@@ -22282,7 +22425,13 @@ __|</pre>
           sestav: function (el) {
             el.addEventListener('click', function (e) {
               var t = e.target.closest('[data-akce]');
-              if (!t || t.dataset.akce !== 'autApp') return;
+              if (!t) return;
+              if (t.dataset.akce === 'pilot' && t.dataset.id) {
+                if (t.disabled) return;
+                ulozPilot(el, t.dataset.id);
+                return;
+              }
+              if (t.dataset.akce !== 'autApp') return;
               var s = spojeni();
               if (!s) { rekni('Connect LAutomation in Settings.'); return; }
               // Adresa se doplní o /app, tedy o tu stranu pipeline, kde

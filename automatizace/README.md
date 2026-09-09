@@ -8,7 +8,8 @@ jako nouzova cesta pro cteni, dokud se migrace 0015 az 0017 nespusti;
 prehled Automation umi cist snimek i zive pocty. Sklad sync pripravuje
 F2 (VERZE 18, SLOUPCE_NAHORU), zapojeni do KOLEKCE_NAHORU prijde az po
 spusteni SQL. F3 pridava mistni praci a tlacitka do 96-lautomation.js
-a obrazovek 38 az 41.
+a obrazovek 38 az 41. F4 pridava tydenni lov (lihunt/), prepinace
+autonomie do li_settings (migrace 0018) a bok Autopilot do prehledu.
 
 Vetev `automatizace-linkedin`. Zrcadlo LinkedIn pipeline do vlastni
 databaze a cteni jeho snimku v prehledu Automation. Nic se nepushuje

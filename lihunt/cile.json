@@ -1,0 +1,46 @@
+{
+  "verze": 1,
+  "tydenniLimit": 60,
+  "serperLimit": 500,
+  "cile": [
+    {
+      "id": "admin-cz",
+      "label": "Firmy nabirajici administrativu (CZ)",
+      "segment": "admin",
+      "zeme": "CZ",
+      "jobs_cz_rubriky": ["administrativni-pracovnik", "referent", "asistentka", "fakturant", "ucetni"],
+      "profesia_rubriky": [],
+      "pozitivni": ["administrativ", "referent", "backoffice", "fakturant", "asistent", "ucetni", "evidence"],
+      "negativni": ["obchodnik", "prodejce", "konzultant", "call centr", "recep"],
+      "kraje": ["jihomoravsky", "olomoucky", "zlinsky", "moravskoslezsky"],
+      "nace": ["47", "46"],
+      "aktivni": true
+    },
+    {
+      "id": "sales-cz",
+      "label": "Firmy nabirajici obchodniky (CZ)",
+      "segment": "sales",
+      "zeme": "CZ",
+      "jobs_cz_rubriky": ["obchodni-zastupce", "business-development-manager", "account-manager"],
+      "profesia_rubriky": [],
+      "pozitivni": ["obchodni zastupce", "business development", "account manager", "akvizice"],
+      "negativni": ["brigada", "staz", "recep"],
+      "kraje": [],
+      "nace": [],
+      "aktivni": true
+    },
+    {
+      "id": "admin-sk",
+      "label": "Firmy nabirajici administrativu (SK)",
+      "segment": "admin",
+      "zeme": "SK",
+      "jobs_cz_rubriky": [],
+      "profesia_rubriky": ["administrativny-pracovnik-administrativna-pracovnicka-referent-referentka", "asistent-asistentka"],
+      "pozitivni": ["administrativ", "referent", "asistent", "fakturant"],
+      "negativni": ["obchodnik", "predajca", "recep"],
+      "kraje": [],
+      "nace": ["47", "46"],
+      "aktivni": false
+    }
+  ]
+}

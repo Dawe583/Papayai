@@ -1,0 +1,137 @@
+# Lov hledani: tydenni beh, ktery plni frontu novymi firmami.
+# Navrh je v lihunt/README.md, cile v lihunt/cile.json.
+#
+# Tri prace, tri ruzna opravneni. To je cely smysl tohohle souboru
+# a je to ten samy postup, ktery v repozitari rok funguje u Lovce
+# a u Tymu.
+#
+#   sber     cte verejne zdroje   zaden tajny klic   bez prava zapisu
+#   nasucho  projede retez        zadny token        bez prava zapisu
+#   zapis    overi a zapise       drzi HUNT_*        jen cteni
+#
+# Proces, ktery cte cizi stranky, neni proces, ktery zapisuje do nasi
+# databaze. Mezi pracemi se predava jen soubor pres artefakt a posledni
+# prace ho pusti do tabulek, teprve kdyz projde schematem.
+#
+# DO REPOZITARE SE NECOMMITUJE NIC. Davka jde do databaze, takze zapis
+# nema pravo zapisu a nepotrebuje ho. Serper a Places klice patri jen
+# do prostredi kroku sberu, service klic jen do prostredi kroku zapisu.
+
+name: Lov hledani
+
+on:
+  # NEDĚLNÍ ROZVRH JE VYPNUTÝ. Zapne ho David, až uvidí, že první ruční
+  # běhy nosí firmy a repozitář je přitom ticho. Neděle večer proto, aby
+  # v pondělí ráno bylo koho oslovit; pracovní počítač bývá o víkendu
+  # vypnutý a čerstvý inzerát platí jen dokud je čerstvý.
+  #
+  # Beh po push tu neni a nebude: seznam za hodinu nezestarne a kazdy
+  # beh by jinak vyrabel hluk bez obsahu.
+  #
+  # schedule:
+  #   - cron: '35 17 * * 0'
+  #
+  workflow_dispatch:
+
+# Vychozi stav je nic. Kazda prace si prida jen to, bez ceho se neobejde.
+permissions: {}
+
+# Dva behy najednou by zapisovaly tutez frontu. Cekat je levnejsi nez
+# resit zavod a tydenni beh na to ma casu dost.
+concurrency:
+  group: lihunt
+  cancel-in-progress: false
+
+jobs:
+  sber:
+    name: Sber inzeratu a registru
+    runs-on: ubuntu-latest
+    # Tri portaly seriove s prodlevami, ARES po firme, Serper po
+    # statutarech. Bezne minuty, strop pro den, kdy sit zlobi.
+    timeout-minutes: 30
+    # Cteni staci. Zapis tahle prace mit nesmi, viz hlavicka.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Token se nesmi nechat lezet v .git/config procesu, ktery za
+          # chvili precte, co napsal nekdo cizi. Tady se nic nepushuje,
+          # tak at tam vubec neni.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Klice jdou do prostredi jednoho jedineho kroku, ne do cele prace.
+      # Bez nich se jede jen z verejnych zdroju a beh tim nepadne.
+      - name: Sesbirej a sloz davku
+        env:
+          SERPER_KEY: ${{ secrets.SERPER_KEY }}
+          PLACES_KEY: ${{ secrets.PLACES_KEY }}
+        run: node lihunt/sber.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lihunt-davka
+          path: lihunt/data/davka.json
+          # Je to seznam firem z verejnych zdroju, ale lezet vecne nemusi.
+          retention-days: 3
+
+  nasucho:
+    name: Zkouska nasucho
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Bez site, bez tokenu, jen checkout. Kdyby se zamek v overeni jednou
+    # rozbil, at se to pozna driv, nez se neco zapise.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Projed retez na ulozenych strankach
+        run: node lihunt/nasucho.js
+
+  zapis:
+    name: Overeni a zapis davky
+    needs: [sber, nasucho]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Jen cteni repozitare. Davka jde do databaze, takze pravo zapisu
+    # tahle prace nema a nepotrebuje.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lihunt-davka
+          path: lihunt/data
+
+      # Overeni je samostatny krok, i kdyz si ho zapis.js dela znovu.
+      # Kdyz spadne tenhle, je z behu hned videt, ze vinu nese davka,
+      # a ne zapis.
+      - name: Overit davku proti pravidlum
+        run: node lihunt/overit.js lihunt/data/davka.json
+
+      # Tajny klic patri jen do prostredi tohohle kroku. Skript bez nej
+      # overi davku a skonci nulou, takze prazdne tajemstvi beh nepoloz.
+      - name: Zapsat firmy a lidi do databaze
+        env:
+          HUNT_SUPABASE_URL: ${{ secrets.HUNT_SUPABASE_URL }}
+          HUNT_SUPABASE_KLIC: ${{ secrets.HUNT_SUPABASE_KLIC }}
+        run: node lihunt/zapis.js lihunt/data/davka.json
