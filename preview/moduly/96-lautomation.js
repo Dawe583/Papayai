@@ -1880,6 +1880,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      databáze a pomocník. */
   function zaradDoFronty(account, kind, leadIds, text) {
     var ja = liJa();
+    var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var hotovo = { pridano: 0, preskoceno: 0 };
@@ -1892,7 +1893,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var uloha = {
           id: liId('lj'), account: account, kind: kind, lead_id: lid,
           payload: {}, status: 'pending', attempts: 0, last_error: '',
-          requested_by: ja
+          requested_by: ja, kdy: den
         };
         if (text) uloha.payload = { text: String(text).slice(0, 2000) };
         db.li_jobs.push(uloha);
@@ -1909,6 +1910,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      podle segmentu firmy, každý do odhadu stropu 15 minus čekající.
      Skutečný strop drží databáze a pomocník; fronta smí přetékat. */
   function pripravDavku() {
+    var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var ucty = (Array.isArray(db.li_accounts) ? db.li_accounts : [])
@@ -1942,7 +1944,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         db.li_jobs.push({
           id: liId('lj'), account: ucet.id, kind: 'invite', lead_id: x.id,
           payload: {}, status: 'pending', attempts: 0, last_error: '',
-          requested_by: liJa()
+          requested_by: liJa(), kdy: den
         });
         hotovo.pridano++;
       });

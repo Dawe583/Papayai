@@ -21691,7 +21691,17 @@ __|</pre>
         <div class="pod mt1" data-p="autPilotStop" hidden>Stopped. Nothing goes out.</div>
       </div>
 
-      <!-- BOK 4: cesta do pipeline. Moduly umí jen číst; dávky se
+      <!-- BOK 4: odezva (F6, větev automatizace-linkedin). Segment krát
+           varianta: kolik se oslovilo, odepsalo a domluvilo schůzek.
+           Počítá 97-pravidla.js čistě z místních dat, kreslí se tu.
+           Pod hranicí vzorku se procento nepíše. Prázdný model = prázdný
+           klíč a bok schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Response</span>
+        <div class="list tight mt1" data-p="autOdezva"></div>
+      </div>
+
+      <!-- BOK 5: cesta do pipeline. Moduly umí jen číst; dávky se
            odklepávají v jejich appce, proto sem patří odkaz, ne
            tlačítko Odeslat. -->
       <div class="deska-bok mt3">
@@ -22336,6 +22346,44 @@ __|</pre>
           // Pravidla jsou naše data a na LAutomation nestojí, tak se
           // kreslí první a vždycky.
           kresliPravidla(el);
+
+          // Odezva ze stejného místa: čistý výpočet 97-pravidla.js nad
+          // místním modelem. Modul tu ještě nemusí být (psal ho jiný
+          // agent ve stejné vlně jako obrazovku) a volat ho napřímo by
+          // znamenalo padat na jeho tvary: přijímá se cokoli rozumého
+          // a nic se nevynucuje, stejně jako u nálezů výš.
+          (function kresliOdezvu() {
+            var host = q(el, 'autOdezva');
+            if (!host) return;
+            var P = window.Etalon.pravidla;
+            var odezva = null;
+            if (P) {
+              try {
+                if (typeof P.odezva === 'function') {
+                  odezva = P.odezva(P.kontext ? P.kontext() : undefined);
+                } else if (P.odezva && Array.isArray(P.odezva.radky)) {
+                  odezva = P.odezva;
+                }
+              } catch (e) {
+                odezva = null;
+              }
+            }
+            if (!odezva || !Array.isArray(odezva.radky) || !odezva.radky.length) {
+              slozeni(host, '');
+              return;
+            }
+            slozeni(host, odezva.radky.map(function (r) {
+              var jmeno = String((r && r.segment) || '') + ' ' + String((r && r.varianta) || '');
+              var cisla;
+              if (r && r.maloDat) {
+                cisla = 'too little data';
+              } else {
+                cisla = cislo(r.osloveno) + ' / ' + cislo(r.odpovedi) + ' / ' + cislo(r.schuzky);
+              }
+              return '<div class="row"><span class="k">' + esc(jmeno.trim() || 'Queue') +
+                '</span><span class="v tab">' + esc(cisla) + '</span></div>';
+            }).join(''));
+          })();
 
           // Autopilot je naše tabulka a na cizí projekt nečeká.
           // Paměť drží minutu, příchozí odpověď překreslí jen svůj bok.
@@ -66010,6 +66058,7 @@ function vyradMistniho(id, duvod) {
   }
 function zaradDoFronty(account, kind, leadIds, text) {
     var ja = liJa();
+    var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var hotovo = { pridano: 0, preskoceno: 0 };
@@ -66022,7 +66071,7 @@ function zaradDoFronty(account, kind, leadIds, text) {
         var uloha = {
           id: liId('lj'), account: account, kind: kind, lead_id: lid,
           payload: {}, status: 'pending', attempts: 0, last_error: '',
-          requested_by: ja
+          requested_by: ja, kdy: den
         };
         if (text) uloha.payload = { text: String(text).slice(0, 2000) };
         db.li_jobs.push(uloha);
@@ -66035,6 +66084,7 @@ function zaradDoFronty(account, kind, leadIds, text) {
       D.cislo(vysledek.preskoceno) + ' already waiting.');
   }
 function pripravDavku() {
+    var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var ucty = (Array.isArray(db.li_accounts) ? db.li_accounts : [])
@@ -66068,7 +66118,7 @@ function pripravDavku() {
         db.li_jobs.push({
           id: liId('lj'), account: ucet.id, kind: 'invite', lead_id: x.id,
           payload: {}, status: 'pending', attempts: 0, last_error: '',
-          requested_by: liJa()
+          requested_by: liJa(), kdy: den
         });
         hotovo.pridano++;
       });
@@ -66471,7 +66521,11 @@ fakturaCastka: 5000,
 tichoDnu: 7,
 tichoPoplach: 14,
 runwayTydnu: 9,
-zalohaDnu: 14
+zalohaDnu: 14,
+frontaDnu: 3,
+    odpovediKusy: 3,
+    konceptyKusy: 5,
+odezvaVzorek: 20
   };
 function pole(x) { return Array.isArray(x) ? x : []; }
 function zDne(s) {
@@ -66538,12 +66592,18 @@ return {
       platby: pole(db.platby),
       nabidky: pole(db.nabidky),
       klienti: pole(db.klienti),
+liUcty: pole(db.li_accounts),
+      liFirmy: pole(db.li_companies),
+      liLide: pole(db.li_leads),
+      liUlohy: pole(db.li_jobs),
       vyhled: vyhled || null,
 predano: (D && D.FAZE) ? D.FAZE.indexOf('handover') : 5,
       zalohaKdy: v.zalohaKdy !== undefined ? v.zalohaKdy : kdyZaloha(db),
 vypnuta: pole(v.vypnuta || n.vypnutaPravidla),
 maData: pole(db.zakazky).length > 0 || pole(db.nabidky).length > 0 ||
               pole(db.klienti).length > 0,
+maLi: pole(db.li_leads).length > 0 || pole(db.li_jobs).length > 0 ||
+            pole(db.li_accounts).length > 0,
       fmt: {
         cislo: (D && D.cislo) || FMT.cislo,
         kusy: (D && D.kusy) || FMT.kusy
@@ -66675,6 +66735,108 @@ function zalohaStara(k) {
       ]
     })];
   }
+function frontaStoji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var stoji = k.liUlohy.filter(function (j) {
+      return j && (j.status === 'pending' || j.status === 'running') &&
+        j.kdy && stari(String(j.kdy).slice(0, 10), k.dnes) >= PRAH.frontaDnu;
+    });
+    if (!stoji.length) return out;
+    var nejstarsi = 0;
+    stoji.forEach(function (j) {
+      var s = stari(String(j.kdy).slice(0, 10), k.dnes);
+      if (s > nejstarsi) nejstarsi = s;
+    });
+    out.push(nalez({
+      id: 'LI-FRONTA', pravidlo: 'LI-FRONTA', druh: 'riziko',
+      nadpis: 'Queue is stuck',
+      veta: k.fmt.kusy(stoji.length, 'job') + ' waiting over ' + dnu(k, nejstarsi),
+      castka: 0, dnu: nejstarsi, nalehave: nejstarsi >= PRAH.frontaDnu * 2,
+      kam: 'automation-sends',
+      rozpad: [
+        radek('Waiting', k.fmt.kusy(stoji.length, 'job')),
+        radek('Longest wait', dnu(k, nejstarsi)),
+        radek('Line', dnu(k, PRAH.frontaDnu))
+      ]
+    }));
+    return out;
+  }
+function odpovediCekaji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var ceka = k.liLide.filter(function (x) {
+      return x && x.reply_needs_review && x.stage !== 'CLOSED';
+    });
+    if (ceka.length < PRAH.odpovediKusy) return out;
+    out.push(nalez({
+      id: 'LI-ODPOVEDI', pravidlo: 'LI-ODPOVEDI', druh: 'posun',
+      nadpis: 'Replies wait for an eye',
+      veta: k.fmt.kusy(ceka.length, 'reply') + ' needs a decision',
+      castka: 0, dnu: 0, kam: 'automation-replies',
+      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'reply'))]
+    }));
+    return out;
+  }
+function konceptyCekaji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var koncepty = k.liLide.filter(function (x) {
+      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+    });
+    if (koncepty.length < PRAH.konceptyKusy) return out;
+    out.push(nalez({
+      id: 'LI-KONCEPTY', pravidlo: 'LI-KONCEPTY', druh: 'posun',
+      nadpis: 'Openers wait for approval',
+      veta: k.fmt.kusy(koncepty.length, 'draft') + ' written, none approved',
+      castka: 0, dnu: 0, kam: 'automation-replies',
+      rozpad: [radek('Drafts', k.fmt.kusy(koncepty.length, 'draft'))]
+    }));
+    return out;
+  }
+function profilyKPotvrzeni(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var ceka = k.liLide.filter(function (x) {
+      return x && x.profile_needs_review && x.stage !== 'CLOSED';
+    });
+    if (!ceka.length) return out;
+    out.push(nalez({
+      id: 'LI-PROFILY', pravidlo: 'LI-PROFILY', druh: 'posun',
+      nadpis: 'Profiles wait for confirmation',
+      veta: k.fmt.kusy(ceka.length, 'profile') + ' matched by name only',
+      castka: 0, dnu: 0, kam: 'automation-leads',
+      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'profile'))]
+    }));
+    return out;
+  }
+function odezva(k) {
+    var firmy = {};
+    k.liFirmy.forEach(function (f) {
+      if (f && f.id) firmy[f.id] = f;
+    });
+    var mapa = {};
+    k.liLide.forEach(function (x) {
+      if (!x || x.stage === 'CLOSED') return;
+      var f = firmy[x.company_id] || null;
+      var segment = (f && f.segment) || 'admin';
+      var varianta = x.variant || 'A';
+      var klic = segment + '|' + varianta;
+      if (!mapa[klic]) {
+        mapa[klic] = { segment: segment, varianta: varianta, osloveno: 0, odpovedi: 0, schuzky: 0 };
+      }
+      var r = mapa[klic];
+      if (x.stage && x.stage !== 'NEW') r.osloveno++;
+      if (x.stage === 'REPLIED') r.odpovedi++;
+      if (x.meeting_at) r.schuzky++;
+    });
+    var radky = Object.keys(mapa).sort().map(function (kl) {
+      var r = mapa[kl];
+      r.maloDat = r.osloveno < PRAH.odezvaVzorek;
+      return r;
+    });
+    return { radky: radky, hranice: PRAH.odezvaVzorek };
+  }
 var SEZNAM = [
     { klic: 'R5', nazev: 'To invoice', kam: 'Radar',
       popis: 'Handed over with a price nobody invoiced', fn: kVyfakturovani },
@@ -66683,7 +66845,15 @@ var SEZNAM = [
     { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'Home',
       popis: 'Less than two months of runway', fn: runwayPodHranou },
     { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'Data',
-      popis: 'Last backup over two weeks ago', fn: zalohaStara }
+      popis: 'Last backup over two weeks ago', fn: zalohaStara },
+    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'Automation',
+      popis: 'A queued job waits over three days', fn: frontaStoji },
+    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'Automation',
+      popis: 'Answers wait for triage', fn: odpovediCekaji },
+    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'Automation',
+      popis: 'Written drafts nobody approved', fn: konceptyCekaji },
+    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'Automation',
+      popis: 'Profiles matched by name only', fn: profilyKPotvrzeni }
   ];
 function nalezy(k) {
     var kk = k || kontext();
@@ -66714,7 +66884,12 @@ window.Etalon.pravidla = {
 kVyfakturovani: kVyfakturovani,
     tichoNaNabidce: tichoNaNabidce,
     runwayPodHranou: runwayPodHranou,
-    zalohaStara: zalohaStara
+    zalohaStara: zalohaStara,
+    frontaStoji: frontaStoji,
+    odpovediCekaji: odpovediCekaji,
+    konceptyCekaji: konceptyCekaji,
+    profilyKPotvrzeni: profilyKPotvrzeni,
+    odezva: odezva
   };
 })();
 window.Etalon = window.Etalon || {};

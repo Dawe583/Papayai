@@ -123,7 +123,19 @@ window.Etalon = window.Etalon || {};
     // ZALOHA. Čtrnáct dní ze zadání. Je to zároveň obecná lhůta
     // kusového nálezu v Revizi (data.js:2519, PRAH.kusovyDnu), takže
     // se appka neučí třetí číslo na touž otázku "jak dlouho je dlouho".
-    zalohaDnu: 14
+    zalohaDnu: 14,
+
+    // LINKEDIN (F6, větev automatizace-linkedin). Fronta stojí, když
+    // čekající úloha leží přes tři dny: pomocník bere každou minutu,
+    // takže třetí den bez pohybu znamená, že neběží, nebo úloha padá.
+    // Odpovědi a koncepty se nehlídají lhůtou, ale tlakem: tři čekající
+    // odpovědi a pět neschválených konceptů jsou fronta na oko, ne čas.
+    frontaDnu: 3,
+    odpovediKusy: 3,
+    konceptyKusy: 5,
+    // Odezva se měří až od dvaceti oslovených, jinak je to náhoda, ne
+    // číslo. Stejná hranice jako min_sample_for_rate v li_settings.
+    odezvaVzorek: 20
   };
 
   // ============================================================
@@ -253,6 +265,13 @@ window.Etalon = window.Etalon || {};
       platby: pole(db.platby),
       nabidky: pole(db.nabidky),
       klienti: pole(db.klienti),
+      // LinkedIn model (F6). Jména drží tabulky, ne appka: liUcty jsou
+      // schránky, liFirmy firmy, liLide lidé, liUlohy fronta. Prázdný
+      // místní model mlčí stejně jako prázdná appka (maLi níž).
+      liUcty: pole(db.li_accounts),
+      liFirmy: pole(db.li_companies),
+      liLide: pole(db.li_leads),
+      liUlohy: pole(db.li_jobs),
       vyhled: vyhled || null,
       // Fáze předání je pořadové číslo v seznamu fází a to číslo se
       // nesmí opsat: pořadí drží data.js a přesune se s ním celá appka.
@@ -268,6 +287,10 @@ window.Etalon = window.Etalon || {};
       // výplní.
       maData: pole(db.zakazky).length > 0 || pole(db.nabidky).length > 0 ||
               pole(db.klienti).length > 0,
+      // Prázdný místní model mlčí ze stejného důvodu: bez převzaté
+      // fronty není co hlídat a pravidla by psala o cizí prázdnotě.
+      maLi: pole(db.li_leads).length > 0 || pole(db.li_jobs).length > 0 ||
+            pole(db.li_accounts).length > 0,
       fmt: {
         cislo: (D && D.cislo) || FMT.cislo,
         kusy: (D && D.kusy) || FMT.kusy
@@ -497,6 +520,144 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // PRAVIDLA 5 až 8: LINKEDIN (F6, větev automatizace-linkedin)
+  //
+  // Hlídají místní model nad vlastními daty, žádná síť. Nálezy vedou
+  // na pohledy automation-*, které v appce jsou. Id drží předponu LI-,
+  // aby se dala pravidla vypnout a odložené nálezy se neprobudily pod
+  // cizím jménem (táž smlouva jako u R5 výš).
+  //
+  // Co se vědomě NEHLÍDÁ a proč: strop (potřebuje dnešní akce, ty žijí
+  // jen v databázi a čte je obrazovka Sends), tep pomocníka (není
+  // v datech, kreslí ho Accounts přímým dotazem) a běh lovu (nemá
+  // v datech stopu, stav nese přepínač v přehledu).
+  // ============================================================
+
+  /** Čekající úloha starší než práh. Pomocník bere frontu každou
+      minutu, takže třetí den bez pohybu znamená, že neběží, nebo
+      úloha padá. Jeden nález za celou frontu, ne za úlohu: deset
+      hlášek o téže závadě je hluk, ne informace. */
+  function frontaStoji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var stoji = k.liUlohy.filter(function (j) {
+      return j && (j.status === 'pending' || j.status === 'running') &&
+        j.kdy && stari(String(j.kdy).slice(0, 10), k.dnes) >= PRAH.frontaDnu;
+    });
+    if (!stoji.length) return out;
+    var nejstarsi = 0;
+    stoji.forEach(function (j) {
+      var s = stari(String(j.kdy).slice(0, 10), k.dnes);
+      if (s > nejstarsi) nejstarsi = s;
+    });
+    out.push(nalez({
+      id: 'LI-FRONTA', pravidlo: 'LI-FRONTA', druh: 'riziko',
+      nadpis: 'Queue is stuck',
+      veta: k.fmt.kusy(stoji.length, 'job') + ' waiting over ' + dnu(k, nejstarsi),
+      castka: 0, dnu: nejstarsi, nalehave: nejstarsi >= PRAH.frontaDnu * 2,
+      kam: 'automation-sends',
+      rozpad: [
+        radek('Waiting', k.fmt.kusy(stoji.length, 'job')),
+        radek('Longest wait', dnu(k, nejstarsi)),
+        radek('Line', dnu(k, PRAH.frontaDnu))
+      ]
+    }));
+    return out;
+  }
+
+  /** Odpovědi čekající na oko. Tlak, ne lhůta: tři čekající znamenají
+      frontu na triage bez ohledu na to, kdy přišly. */
+  function odpovediCekaji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var ceka = k.liLide.filter(function (x) {
+      return x && x.reply_needs_review && x.stage !== 'CLOSED';
+    });
+    if (ceka.length < PRAH.odpovediKusy) return out;
+    out.push(nalez({
+      id: 'LI-ODPOVEDI', pravidlo: 'LI-ODPOVEDI', druh: 'posun',
+      nadpis: 'Replies wait for an eye',
+      veta: k.fmt.kusy(ceka.length, 'reply') + ' needs a decision',
+      castka: 0, dnu: 0, kam: 'automation-replies',
+      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'reply'))]
+    }));
+    return out;
+  }
+
+  /** Koncepty openerů ke schválení. Napsaný a neschválený koncept je
+      práce, která leží: bez schválení zpráva neodejde. */
+  function konceptyCekaji(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var koncepty = k.liLide.filter(function (x) {
+      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+    });
+    if (koncepty.length < PRAH.konceptyKusy) return out;
+    out.push(nalez({
+      id: 'LI-KONCEPTY', pravidlo: 'LI-KONCEPTY', druh: 'posun',
+      nadpis: 'Openers wait for approval',
+      veta: k.fmt.kusy(koncepty.length, 'draft') + ' written, none approved',
+      castka: 0, dnu: 0, kam: 'automation-replies',
+      rozpad: [radek('Drafts', k.fmt.kusy(koncepty.length, 'draft'))]
+    }));
+    return out;
+  }
+
+  /** Profily k potvrzení. Dohledaný profil, u kterého sedí jen jméno,
+      se nesmí oslovit bez oka: špatně přiřazený profil je horší než
+      žádný. Stačí jeden, proto práh není. */
+  function profilyKPotvrzeni(k) {
+    var out = [];
+    if (!k.maLi) return out;
+    var ceka = k.liLide.filter(function (x) {
+      return x && x.profile_needs_review && x.stage !== 'CLOSED';
+    });
+    if (!ceka.length) return out;
+    out.push(nalez({
+      id: 'LI-PROFILY', pravidlo: 'LI-PROFILY', druh: 'posun',
+      nadpis: 'Profiles wait for confirmation',
+      veta: k.fmt.kusy(ceka.length, 'profile') + ' matched by name only',
+      castka: 0, dnu: 0, kam: 'automation-leads',
+      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'profile'))]
+    }));
+    return out;
+  }
+
+  /* ---------- ODEZVA: segment krát varianta ----------
+     Kolik se oslovilo, kolik odepsalo a kolik domluvilo schůzku,
+     po segmentech a variantách zpráv. Oslovený je ten, kdo je za NEW:
+     pozvánka odešla. Pod hranicí vzorku se procento nepíše, píše se
+     "málo dat": pět oslovených a jedna odpověď není konverze, je to
+     náhoda. Vrací data ke kreslení, ne nález. */
+  function odezva(k) {
+    var firmy = {};
+    k.liFirmy.forEach(function (f) {
+      if (f && f.id) firmy[f.id] = f;
+    });
+    var mapa = {};
+    k.liLide.forEach(function (x) {
+      if (!x || x.stage === 'CLOSED') return;
+      var f = firmy[x.company_id] || null;
+      var segment = (f && f.segment) || 'admin';
+      var varianta = x.variant || 'A';
+      var klic = segment + '|' + varianta;
+      if (!mapa[klic]) {
+        mapa[klic] = { segment: segment, varianta: varianta, osloveno: 0, odpovedi: 0, schuzky: 0 };
+      }
+      var r = mapa[klic];
+      if (x.stage && x.stage !== 'NEW') r.osloveno++;
+      if (x.stage === 'REPLIED') r.odpovedi++;
+      if (x.meeting_at) r.schuzky++;
+    });
+    var radky = Object.keys(mapa).sort().map(function (kl) {
+      var r = mapa[kl];
+      r.maloDat = r.osloveno < PRAH.odezvaVzorek;
+      return r;
+    });
+    return { radky: radky, hranice: PRAH.odezvaVzorek };
+  }
+
+  // ============================================================
   // REJSTŘÍK
   //
   // Aby se pravidla dala vypsat a vypnout, musí být na jednom seznamu.
@@ -513,7 +674,15 @@ window.Etalon = window.Etalon || {};
     { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'Home',
       popis: 'Less than two months of runway', fn: runwayPodHranou },
     { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'Data',
-      popis: 'Last backup over two weeks ago', fn: zalohaStara }
+      popis: 'Last backup over two weeks ago', fn: zalohaStara },
+    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'Automation',
+      popis: 'A queued job waits over three days', fn: frontaStoji },
+    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'Automation',
+      popis: 'Answers wait for triage', fn: odpovediCekaji },
+    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'Automation',
+      popis: 'Written drafts nobody approved', fn: konceptyCekaji },
+    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'Automation',
+      popis: 'Profiles matched by name only', fn: profilyKPotvrzeni }
   ];
 
   /** Všechny nálezy zapnutých pravidel. Pořadí je pořadí seznamu, ne
@@ -559,6 +728,11 @@ window.Etalon = window.Etalon || {};
     kVyfakturovani: kVyfakturovani,
     tichoNaNabidce: tichoNaNabidce,
     runwayPodHranou: runwayPodHranou,
-    zalohaStara: zalohaStara
+    zalohaStara: zalohaStara,
+    frontaStoji: frontaStoji,
+    odpovediCekaji: odpovediCekaji,
+    konceptyCekaji: konceptyCekaji,
+    profilyKPotvrzeni: profilyKPotvrzeni,
+    odezva: odezva
   };
 })();

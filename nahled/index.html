@@ -44618,7 +44618,17 @@ dsak.tech</textarea>
         <div class="pod mt1" data-p="autPilotStop" hidden>Stopped. Nothing goes out.</div>
       </div>
 
-      <!-- BOK 4: cesta do pipeline. Moduly umí jen číst; dávky se
+      <!-- BOK 4: odezva (F6, větev automatizace-linkedin). Segment krát
+           varianta: kolik se oslovilo, odepsalo a domluvilo schůzek.
+           Počítá 97-pravidla.js čistě z místních dat, kreslí se tu.
+           Pod hranicí vzorku se procento nepíše. Prázdný model = prázdný
+           klíč a bok schová pravidlo :has() ve stylech výš. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Response</span>
+        <div class="list tight mt1" data-p="autOdezva"></div>
+      </div>
+
+      <!-- BOK 5: cesta do pipeline. Moduly umí jen číst; dávky se
            odklepávají v jejich appce, proto sem patří odkaz, ne
            tlačítko Odeslat. -->
       <div class="deska-bok mt3">
@@ -45263,6 +45273,44 @@ dsak.tech</textarea>
           // Pravidla jsou naše data a na LAutomation nestojí, tak se
           // kreslí první a vždycky.
           kresliPravidla(el);
+
+          // Odezva ze stejného místa: čistý výpočet 97-pravidla.js nad
+          // místním modelem. Modul tu ještě nemusí být (psal ho jiný
+          // agent ve stejné vlně jako obrazovku) a volat ho napřímo by
+          // znamenalo padat na jeho tvary: přijímá se cokoli rozumého
+          // a nic se nevynucuje, stejně jako u nálezů výš.
+          (function kresliOdezvu() {
+            var host = q(el, 'autOdezva');
+            if (!host) return;
+            var P = window.Etalon.pravidla;
+            var odezva = null;
+            if (P) {
+              try {
+                if (typeof P.odezva === 'function') {
+                  odezva = P.odezva(P.kontext ? P.kontext() : undefined);
+                } else if (P.odezva && Array.isArray(P.odezva.radky)) {
+                  odezva = P.odezva;
+                }
+              } catch (e) {
+                odezva = null;
+              }
+            }
+            if (!odezva || !Array.isArray(odezva.radky) || !odezva.radky.length) {
+              slozeni(host, '');
+              return;
+            }
+            slozeni(host, odezva.radky.map(function (r) {
+              var jmeno = String((r && r.segment) || '') + ' ' + String((r && r.varianta) || '');
+              var cisla;
+              if (r && r.maloDat) {
+                cisla = 'too little data';
+              } else {
+                cisla = cislo(r.osloveno) + ' / ' + cislo(r.odpovedi) + ' / ' + cislo(r.schuzky);
+              }
+              return '<div class="row"><span class="k">' + esc(jmeno.trim() || 'Queue') +
+                '</span><span class="v tab">' + esc(cisla) + '</span></div>';
+            }).join(''));
+          })();
 
           // Autopilot je naše tabulka a na cizí projekt nečeká.
           // Paměť drží minutu, příchozí odpověď překreslí jen svůj bok.
