@@ -1,0 +1,59 @@
+# Pomocnik: ruce na domacim pocitaci
+
+Jediné, co v celé automatizaci sahá na LinkedIn. Běží na počítači
+vlastníka účtu (stejná IP, stejné zařízení, stejná session jako ruční
+používání). Appka zapisuje intenty do fronty, pomocník je vyzvedává.
+Bez běžícího pomocníka se neodešle nic a appka to poctivě ukazuje.
+
+## Co tu je
+
+| Soubor | Co to je |
+| --- | --- |
+| `smycka.js` | Hlavní smyčka: fronta každou minutu, údržba každé 3 hodiny na účet. |
+| `klient.js` | REST nad vlastní databází, přihlášení člena týmu, token v `profil/`. |
+| `rozpocet.js` | Rytmus a pracovní doba (prodlevy 40 až 180 s, pauza po 5 akcích). |
+| `fronta.js` | Pravidla fronty + pravidlo 20 čistých schválení u zpráv. |
+| `oprava.js` | Oprava stavu cesty při čtení (fakt z akcí proti názoru ve stage). |
+| `prohlizec.js` | Jediné místo s LinkedInem. Nanečisto vždy, živě až po portu doma. |
+| `zaznam.js` | Deník na stdout i do `denik.log` s rotací. |
+| `nasucho.js` | Zkouška logiky bez sítě (`node pomocnik/nasucho.js`, 28 kontrol). |
+
+## Instalace na domácím počítači (jednou)
+
+1. Node 22 (LTS). Žádný `npm install`: běh nemá závislosti.
+2. Zkopírovat sem složku `pomocnik/` (stačí soubory `.js`, nic víc).
+3. První přihlášení k databázi:
+   ```
+   POMOCNIK_URL=https://xxx.supabase.co POMOCNIK_KLIC=verejny-klic ^
+     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/smycka.js
+   ```
+   Heslo se použije jednou; dál se vozí refresh token ze složky
+   `profil/`. (Na Windows končí víceřádkový příkaz stříškou, ne lomítkem.)
+4. Zkouška logiky: `node pomocnik/nasucho.js` (musí dát 28 z 28).
+5. První den běží **nanečisto** (bez `--live`): všechno spočítá, zapíše
+   a ukáže v deníku, na LinkedIn nesáhne.
+6. Živé klikání: `npm i playwright` + `npx playwright install chromium`,
+   portovat kliky podle `prohlizec.js` a ověřit ručně první tři akce.
+   Pak teprve `node pomocnik/smycka.js --live`.
+7. Přihlášení k LinkedInu: vlastník sám v profilu prohlížeče, který si
+   pomocník založí ve složce `profil/prohlizec/`. Heslo se nikam nepíše.
+
+## Ostrý provoz
+
+- Autopilot se zapíná v appce (přehled Automation, bok Autopilot),
+  ne tady. Bez něj jdou ven jen ručně zařazené úlohy.
+- Zprávy v autopilotu chtějí navíc aspoň 20 schválených openerů u účtu.
+- Checkpoint (ověření účtu) = klid 24 hodin + věta do appky. Zkoušet to
+  dál by byla cesta k omezení účtu.
+- Ruční brzda je v appce (`autopilot_stop`): když stojí, funkce
+  `li_claim_job` nevrátí nic, ani plné frontě.
+- Strop hlídá databáze triggerem. Když akci odmítne, účet pro dnešek
+  končí a zkusí to zítra.
+- Token jde kdykoli zneplatnit v Supabase (Authentication → Users).
+  Složka `profil/` patří na tenhle počítač a do gitu nesmí.
+
+## Co pomocník nikdy nedělá
+
+Nesahá na cizí účty (bere jen frontu přiřazenou relaci), negeneruje
+texty (schvaluje je člověk), neskóruje lidi, neposílá e-maily,
+neobchází checkpoint a neběží v cloudu.

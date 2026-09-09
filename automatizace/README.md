@@ -10,6 +10,9 @@ F2 (VERZE 18, SLOUPCE_NAHORU), zapojeni do KOLEKCE_NAHORU prijde az po
 spusteni SQL. F3 pridava mistni praci a tlacitka do 96-lautomation.js
 a obrazovek 38 az 41. F4 pridava tydenni lov (lihunt/), prepinace
 autonomie do li_settings (migrace 0018) a bok Autopilot do prehledu.
+F5 pridava pomocnika (pomocnik/, claim RPC v migraci 0019): smycka,
+rozpocet, pravidlo 20 cistych, oprava stavu, heartbeat. Zive klikani
+se dokonci na domacim stroji podle portovaci mapy v prohlizec.js.
 
 Vetev `automatizace-linkedin`. Zrcadlo LinkedIn pipeline do vlastni
 databaze a cteni jeho snimku v prehledu Automation. Nic se nepushuje
