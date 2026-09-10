@@ -4217,6 +4217,7 @@ transition: background var(--t-stav) var(--ease-out);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--ink-3) transparent;
@@ -11891,7 +11892,7 @@ position: relative;
 .s-uvod .q-kroky { width: 100%; }
 .s-uvod .pole + .pole { margin-top: var(--s2); }
 body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width: none; min-width: 0; flex: none; }
-  .s-prehled .pr-obal { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.s-prehled .pr-obal { position: relative; inset-inline-start: 1.25px; display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .s-prehled .pr-hlava { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; }
   .s-prehled .pr-hlava-text { flex: 1 1 auto; min-width: 0; }
   .s-prehled .pr-titulek { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--neu-ink); overflow-wrap: anywhere; }
@@ -11899,23 +11900,18 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   .s-prehled .pr-hlava-akce { display: flex; align-items: center; gap: 8px; flex: none; }
   .s-prehled .pr-logo { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: var(--neu-radius-m); background: transparent; color: var(--neu-ink); cursor: pointer; }
   .s-prehled .pr-logo-obr { width: 32px; height: 32px; background: var(--logo-svg) center / contain no-repeat; transition: transform 260ms var(--pruzina-prepinac, var(--ease)); }
-  .s-prehled .pr-logo:hover .pr-logo-obr { transform: scale(1.08) rotate(3deg); }
-  .s-prehled .pr-cta { flex: none; }
+.s-prehled .pr-cta { flex: none; }
 .s-prehled .pr-hero { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
   .s-prehled .pr-hero-hlavni { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 4px 0; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; transition: transform 180ms var(--ease); }
-  .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
-  .s-prehled .pr-hero-popis { font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
+.s-prehled .pr-hero-popis { font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; max-width: 100%; min-width: 0; margin: 0; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo .cifry { max-width: 100%; overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo .mena { font-size: 16px; line-height: 1.4; font-weight: 400; color: var(--neu-ink-2); white-space: nowrap; }
   .s-prehled .pr-hero-vedlejsi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; width: 100%; min-width: 0; box-sizing: border-box; }
   .s-prehled .pr-hero-mensi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 8px; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; transition: background-color 150ms var(--ease), transform 180ms var(--ease); }
-  .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
-  .s-prehled .pr-hero-hodnota { max-width: 100%; font-size: 22px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.s-prehled .pr-hero-hodnota { max-width: 100%; font-size: 22px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .s-prehled .pr-mrizka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; box-sizing: border-box; }
-  .s-prehled .pr-dlazdice { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; min-height: 76px; border: 0; border-radius: var(--neu-radius-m); padding: 12px; background: var(--neu-povrch); color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly); box-sizing: border-box; transition: transform 180ms var(--ease), opacity 150ms var(--ease), box-shadow 150ms var(--ease); }
-  .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
-  .s-prehled .pr-dlazdice:hover { transform: translateY(-2px); }
+  .s-prehled .pr-dlazdice { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; min-height: 76px; border: 0; border-radius: var(--neu-radius-m); padding: 12px; background: var(--neu-povrch); color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly); box-sizing: border-box; transition: transform 180ms var(--ease), opacity 150ms var(--ease); }
   .s-prehled .pr-dlazdice:active { box-shadow: inset 5px 5px 12px var(--neu-stin-tmavy), inset -5px -5px 12px var(--neu-stin-svetly); }
   .s-prehled .pr-dlazdice .telo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .s-prehled .pr-dlazdice .telo > span:first-child { font-size: 15px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
@@ -11929,8 +11925,7 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   .s-prehled .pr-agenda-hlava .nazev { font-size: 15px; line-height: 1.4; font-weight: 700; }
   .s-prehled .pr-agenda-hlava .pod { font-size: 12px; line-height: 1.5; color: var(--neu-ink-2); }
   .s-prehled .pr-agenda-radek { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 20px; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 48px; border: 0; border-radius: 12px; padding: 8px; background: transparent; color: var(--neu-ink); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; box-sizing: border-box; transition: background-color 150ms var(--ease); }
-  .s-prehled .pr-agenda-radek:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); }
-  .s-prehled .pr-agenda-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.s-prehled .pr-agenda-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .s-prehled .pr-agenda-radek .v { flex: none; max-width: 45%; font-size: 12px; line-height: 1.5; color: var(--neu-ink-2); text-align: right; overflow-wrap: anywhere; }
   .s-prehled .pr-tym { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .s-prehled .pr-rok .mrizka-host { container-type: inline-size; min-width: 0; }
@@ -11945,11 +11940,19 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   .s-prehled .pr-tym-veta { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-prazdno { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-prazdno b { display: block; color: var(--neu-ink); }
-  .s-prehled .pr-ikona { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; color: var(--neu-ink); background: color-mix(in srgb, var(--neu-ink) 7%, transparent); }
+  .s-prehled .pr-ikona { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--neu-radius-s); color: var(--neu-ink); background: color-mix(in srgb, var(--neu-ink) 7%, transparent); }
   .s-prehled .pr-ikona svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .s-prehled .pr-smer { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--neu-ink-3); transition: transform 180ms var(--ease), color 150ms var(--ease); }
   .s-prehled .pr-smer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .s-prehled :is(.pr-dlazdice, .pr-agenda-radek):hover .pr-smer { color: var(--neu-ink); transform: translateX(2px); }
+  @media (hover: hover) and (pointer: fine) {
+    .s-prehled .pr-logo:hover .pr-logo-obr { transform: scale(1.08) rotate(3deg); }
+    .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
+    .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
+    .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
+    .s-prehled .pr-dlazdice:hover { transform: translateY(-2px); }
+    .s-prehled .pr-agenda-radek:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); }
+    .s-prehled :is(.pr-dlazdice, .pr-agenda-radek):hover .pr-smer { color: var(--neu-ink); transform: translateX(2px); }
+  }
 .s-prehled button:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-prehled button:active { transform: translateY(1px); }
   @media (prefers-reduced-motion: reduce) {
@@ -11960,9 +11963,10 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   }
   @media (max-width: 520px) {
     .s-prehled .pr-cta span { display: none; }
-    .s-prehled .pr-cta { width: 44px; padding: 0; }
-    .s-prehled .pr-logo { width: 44px; height: 44px; min-width: 44px; }
-    .s-prehled .pr-logo-obr { width: 30px; height: 30px; }
+    .s-prehled .pr-cta { width: 48px; padding: 0; }
+  }
+  @media (min-width: 1024px) {
+    .s-prehled .pr-obal { inset-inline-start: 1.75px; }
   }
 .s-zakazky .item > div { min-width: 0; flex: 1; }
   .s-zakazky .item .txt,
@@ -14832,6 +14836,12 @@ body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:2
 body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
+@media (prefers-contrast: more) {
+  body.plochy .neu-btn,
+  body.plochy .neu-btn-primary { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-input { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+}
 body.app.plochy { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
 body.app.plochy .view > .screen { padding:0 !important; background:var(--neu-bg) !important; }
 body.app.plochy .view > .screen > .stage {
@@ -15282,20 +15292,11 @@ body.plochy .seo-trend { min-height: 280px; }
   --fx-press-scale: .975;
   --fx-hover-y: -2px;
   --fx-focus: #245879;
-  --fx-focus-soft: rgba(36, 88, 121, .2);
-  --fx-focus-ring: 0 0 0 5px var(--fx-focus-soft);
   --fx-hairline: rgba(44, 58, 72, .17);
-  --fx-highlight: rgba(255, 255, 255, .68);
-  --fx-sheen: rgba(255, 255, 255, .32);
-  --fx-shadow-soft: rgba(45, 59, 74, .18);
 }
 body.skin-noc {
   --fx-focus: #bdddf5;
-  --fx-focus-soft: rgba(189, 221, 245, .2);
   --fx-hairline: rgba(225, 236, 247, .15);
-  --fx-highlight: rgba(225, 239, 251, .16);
-  --fx-sheen: rgba(225, 239, 251, .1);
-  --fx-shadow-soft: rgba(0, 0, 0, .32);
 }
 html.ui-premium {
   color-scheme: light;
@@ -15304,30 +15305,7 @@ html.ui-premium {
   -moz-osx-font-smoothing: grayscale;
 }
 html.ui-premium:has(body.skin-noc) { color-scheme: dark; }
-html.ui-premium body {
-  font-optical-sizing: auto;
-  font-synthesis: none;
-  letter-spacing: -.012em;
-}
-html.ui-premium :is(h1, h2, h3, .title, .big, .pr-title, .q-hodnota) {
-  text-wrap: balance;
-  letter-spacing: -.032em;
-  line-height: 1.08;
-}
-html.ui-premium :is(p, .sub, .lbl, .hint, .q-popis) {
-  text-wrap: pretty;
-}
-html.ui-premium :is(.num, .big, .odo, .value, .amount, [data-motion="cisla"]) {
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1;
-}
-body.plochy .screen {
-  background-color: var(--neu-bg) !important;
-  background-image: linear-gradient(145deg, color-mix(in srgb, var(--neu-bg) 88%, white), var(--neu-bg) 48%, color-mix(in srgb, var(--neu-bg) 94%, black)) !important;
-}
-body.plochy.skin-noc .screen {
-  background-image: linear-gradient(145deg, color-mix(in srgb, var(--neu-bg) 94%, white), var(--neu-bg) 48%, color-mix(in srgb, var(--neu-bg) 88%, black)) !important;
-}
+html.ui-premium body.skin-noc { color-scheme: dark; }
 body.plochy :is(.head-line, .q-hlavicka, .pr-head) {
   border-bottom-color: var(--fx-hairline);
 }
@@ -15339,25 +15317,9 @@ html.ui-premium :is(button, a, summary, input, textarea, select, [role="button"]
   outline: 2px solid var(--fx-focus) !important;
   outline-offset: 3px;
 }
-html.ui-premium body.plochy :is(button, a, summary, input, textarea, select, [role="button"], [tabindex]):focus-visible {
-  box-shadow: var(--fx-focus-ring) !important;
-}
-html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka) {
+html.ui-premium :is(button, a, summary, [role="button"]) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transform: translateZ(0);
-  transform-origin: 50% 50%;
-  transition-property: transform, color, background-color, border-color, opacity, filter;
-  transition-duration: var(--fx-fast);
-  transition-timing-function: var(--fx-ease);
-}
-html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka).fx-pressed {
-  transform: translate3d(0, 2px, 0) scale(var(--fx-press-scale)) !important;
-  filter: brightness(.97) saturate(.92);
-  transition-duration: var(--fx-instant);
-}
-html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn, .q-polozka).fx-activated {
-  animation: fx-confirm var(--fx-base) var(--fx-spring) both;
 }
 html.ui-premium .fx-wave-host {
   position: relative;
@@ -15384,51 +15346,31 @@ html.ui-premium .fx-wave {
   70% { opacity: .08; }
   100% { opacity: 0; transform: scale(18); }
 }
-@keyframes fx-confirm {
-  0% { transform: translateZ(0) scale(.98); }
-  52% { transform: translateZ(0) scale(1.025); }
-  100% { transform: translateZ(0) scale(1); }
-}
-html.ui-premium :is(.q-karta, .neu-card, .lg-card, .stat, .item, .row, .q-polozka, .pr-card, .deska-bok) {
-  transform: translateZ(0);
-  transition: transform var(--fx-base) var(--fx-ease), filter var(--fx-fast) var(--fx-ease), border-color var(--fx-fast) var(--fx-ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  html.ui-premium[data-fx="full"] :is(.q-karta, .neu-card, .lg-card, .stat, .item, .q-polozka, .pr-card)[data-fx-interactive]:hover {
-    transform: translate3d(0, var(--fx-hover-y), 0);
-    filter: brightness(1.025) saturate(1.02);
-  }
-  html.ui-premium[data-fx="full"] :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn):hover {
-    filter: brightness(1.045) saturate(1.02);
-  }
-}
 @media (pointer: coarse) {
-  :root { --fx-press-scale: .965; }
-  html.ui-premium :is(button, [role="button"], summary, .slot, .mod, .pill, .q-btn, .neu-btn, .lg-btn) {
-    min-width: 44px;
-    min-height: 44px;
-  }
+  html.ui-premium .fx-wave { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 }
-@media (min-width: 1024px) {
-.phone > .screen > :is(.notch, .statusbar) {
+body.app .datum :is(.rucne, .klic) {
+  height: 48px;
+  min-height: 48px;
+  margin-block: -13px -9px;
+}
+body.app .datum .klic {
+  width: 48px;
+  min-width: 48px;
+}
+body.app .view > .screen > .notch {
+  display: none !important;
+}
+@media (max-width: 1023px) {
+  body.app .view > .screen > .statusbar {
     display: none !important;
   }
 }
-html.ui-premium .fx-reveal {
-  opacity: 0;
-  transform: translate3d(0, 10px, 0) scale(.992);
-}
-html.ui-premium .fx-reveal.fx-seen {
-  animation: fx-reveal var(--fx-base) var(--fx-ease-out) both;
-  animation-delay: min(var(--fx-order, 0) * 28ms, 112ms);
-}
-html.ui-premium[data-fx="safe"] .fx-reveal.fx-seen {
-  animation-duration: var(--fx-fast);
-  animation-delay: 0ms;
-}
-@keyframes fx-reveal {
-  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@media (min-width: 1024px) {
+  body.app .view > .screen > .statusbar {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-input) {
   caret-color: var(--fx-focus);
@@ -15437,71 +15379,15 @@ html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-inpu
 html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-input):focus {
   border-color: var(--fx-focus) !important;
 }
-html.ui-premium :is([aria-busy="true"], .nahrava, .hleda) {
-  animation: fx-breathe var(--fx-slow) var(--fx-ease) infinite alternate;
-}
-@keyframes fx-breathe {
-  from { opacity: .72; }
-  to { opacity: 1; }
-}
-html.ui-premium .fx-updated {
-  animation: fx-updated var(--fx-base) var(--fx-ease-out) both;
-}
-@keyframes fx-updated {
-  from { filter: brightness(1.14); transform: translate3d(0, -1px, 0); }
-  to { filter: none; transform: translate3d(0, 0, 0); }
-}
-html.ui-premium :is(.chyba, [aria-invalid="true"]) {
-  animation: fx-invalid var(--fx-base) var(--fx-ease) both;
-}
-@keyframes fx-invalid {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  30% { transform: translate3d(-3px, 0, 0); }
-  68% { transform: translate3d(3px, 0, 0); }
-}
-html.ui-premium .fx-chart :is(.bar, rect, path, .q-pruh-vypln, .fill) {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-html.ui-premium .fx-chart.fx-seen :is(.bar, rect, .q-pruh-vypln, .fill) {
-  animation: fx-chart-in var(--fx-slow) var(--fx-ease-out) both;
-}
-html.ui-premium .fx-chart.fx-seen path {
-  animation: fx-line-in var(--fx-slow) var(--fx-ease-out) both;
-}
-@keyframes fx-chart-in {
-  from { opacity: .24; transform: scaleY(.04); }
-  to { opacity: 1; transform: scaleY(1); }
-}
-@keyframes fx-line-in {
-  from { opacity: .18; }
-  to { opacity: 1; }
-}
 body.plochy .dock {
   border: 1px solid var(--fx-hairline);
-  border-top-color: var(--fx-highlight);
-  transition: transform var(--fx-base) var(--fx-ease), border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
+  transition: border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
 }
-body.plochy .dock .slot.on,
-body.plochy .dock .slot[aria-current="page"] {
-  filter: brightness(.94) saturate(.9);
-}
-body.plochy .dock .slot :is(svg, .ico) {
-  transition: transform var(--fx-base) var(--fx-spring), opacity var(--fx-fast) var(--fx-ease);
-}
-body.plochy .dock .slot.on :is(svg, .ico),
-body.plochy .dock .slot[aria-current="page"] :is(svg, .ico) {
-  transform: translate3d(0, -1px, 0) scale(1.06);
-}
-html.ui-premium :is(.sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
-  transform-origin: 50% 100%;
-}
-html.ui-premium :is(.sheet.on, .q-dialog, .q-nabidka, .povel-deska).fx-seen {
-  animation: fx-sheet-in 300ms var(--fx-spring) both;
-}
-@keyframes fx-sheet-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+body.app.plochy .view > .screen > .dock .slots .slot.on,
+body.app.plochy .view > .screen > .dock .slots .slot[aria-current="page"] {
+  background: linear-gradient(145deg, var(--neu-key-top), var(--neu-key-bottom)) !important;
+  color: var(--neu-key-ink) !important;
+  box-shadow: var(--neu-key) !important;
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   html.ui-premium body:not(.plochy) :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
@@ -15514,17 +15400,10 @@ html.ui-premium :is(.sheet.on, .q-dialog, .q-nabidka, .povel-deska).fx-seen {
     background-color: var(--neu-povrch) !important;
   }
 }
-@supports not (color: color-mix(in srgb, black, white)) {
-  body.plochy .screen { background-image: var(--neu-face) !important; }
-}
 html.ui-premium.fx-paused *,
 html.ui-premium.fx-paused *::before,
 html.ui-premium.fx-paused *::after {
   animation-play-state: paused !important;
-}
-html.ui-premium[data-fx="safe"] :is(.fx-chart.fx-seen rect, .fx-chart.fx-seen path, [aria-busy="true"], .nahrava, .hleda) {
-  animation-duration: var(--fx-fast);
-  animation-iteration-count: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   html.ui-premium { --fx-instant: .01ms; --fx-fast: .01ms; --fx-base: .01ms; --fx-slow: .01ms; --fx-hover-y: 0px; }
@@ -15538,7 +15417,7 @@ html.ui-premium[data-fx="safe"] :is(.fx-chart.fx-seen rect, .fx-chart.fx-seen pa
   }
 }
 @media (prefers-contrast: more) {
-  html.ui-premium { --fx-hairline: currentColor; --fx-focus-soft: transparent; }
+  html.ui-premium { --fx-hairline: currentColor; }
   html.ui-premium :is(button, input, textarea, select, summary, [role="button"]) { border-width: 2px; }
 }
 @media (forced-colors: active) {
@@ -16912,7 +16791,7 @@ font-size: 8pt;
           <div class="q-cislo mt1" data-cislo data-min="0" data-max="999" data-krok="5"
                data-napovedy>
             <button type="button" data-cislo-menis aria-label="Five less"
-                    data-napoveda="Five less">&minus;</button>
+                    data-napoveda="Five less">-</button>
             <input class="tab" id="nz-odhad" data-pole="odhad"
                    inputmode="numeric" role="spinbutton" aria-label="Estimate"
                    aria-valuemin="0" aria-valuemax="999" aria-valuenow="60">
@@ -21037,7 +20916,7 @@ __|</pre>
                  do vlny 16 dvě tlačítka jen s ikonou a ani jedno
                  bublinu nemělo. Bublinu staví skript z téhle značky,
                  statický span uvnitř tlačítka je jenom tvar vzorníku. -->
-            <button class="q-btn obrys ikona" type="button" data-krok="-1" aria-label="Fewer people" data-napoveda="Show one person less">&minus;</button>
+            <button class="q-btn obrys ikona" type="button" data-krok="-1" aria-label="Fewer people" data-napoveda="Show one person less">-</button>
             <output class="q-tym-volic-pocet" aria-live="polite">2</output>
             <span class="q-tym-volic-jednotka">people</span>
             <button class="q-btn obrys ikona" type="button" data-krok="1" aria-label="More people" data-napoveda="Show one person more">+</button>
@@ -21238,7 +21117,7 @@ __|</pre>
            celý, ne jen jeho text: prázdný .lbl by v řádce dál držel
            mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
            (75-report.js:143, píše jen když prvek je). -->
-      <div class="head-line mt3">
+      <div class="head-line mt2">
         <span class="lbl">Reports</span>
         <!-- NABÍDKA EXPORTU (q-menu-lista a q-menu-plocha, vlna 16,
              položka 19 auditu; Radix Menubar 1.2.17 a DropdownMenu
@@ -21287,10 +21166,17 @@ __|</pre>
            desku, tedy přes obě dráhy i oba okraje. Uvnitř těla by to byl
            pahýl přes ČELO: změřeno na 1920, končila 1004 bodů před pravou
            hranou obsahu. -->
-      <div class="rule bleed mt1"></div>
+      <div class="rule bleed"></div>
 
-      <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku. -->
-      <div class="telo mt2" data-p="telo">
+      <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku.
+           VZDUCH MEZI ODÍLY JE 16, NE 24, od vlny 19: kompozice.js
+           naměřila hustotu Reportu na 1440 spadlou z 11,4 na 10,0
+           procent a na 1920 z 8,6 na 7,5, tedy pod rohatku o víc než
+           tolerance 0,5. Svislé mezery hlavičky i oddílů sjely na
+           nejbližší nižší příčku žebříku (mt2) a tím vtáhly do prvního
+           okna o sedmdesát bodů víc dokumentu; všechna čísla mezera
+           zůstávají na žebříku 8/16/24/40/48/72. -->
+      <div class="telo mt1" data-p="telo">
 
         <!-- OBÁLKA dokumentu (vlna 6, G5). Značka REPORT · PERIOD
              strojácky, pod ní období VELKÝM číslem stupnice, kdo a den
@@ -21302,7 +21188,7 @@ __|</pre>
           <div class="dok-obdobi mt1" data-p="dokObdobi"></div>
           <div class="dok-kdo mt1" data-p="dokKdo"></div>
           <div class="pod" data-p="dokGenerovano"></div>
-          <div class="rule mt2"></div>
+          <div class="rule mt1"></div>
         </header>
 
         <!-- SUMMARY. Hlavní čísla jako .stats z etalonu, dvě řady po dvou:
@@ -21317,7 +21203,7 @@ __|</pre>
               commity to jsou.
               Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
-        <section id="rep-git" class="dok-oddil mt3" data-p="git">
+        <section id="rep-git" class="dok-oddil mt2" data-p="git">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Summary</h2>
           <!-- SUMMARY JAKO PŘEKLÁPĚCÍ KARTA (Kokonut UI card-flip.tsx
                1.0.0, rodina q-preklop z preview/kokonut.css).
@@ -21380,7 +21266,7 @@ __|</pre>
              Prázdný oddíl se schová celý: nula, která předstírá, že se
              nic nestalo, je lež, a report bez jediné faktury a bez
              obratu o penězích nemá co říct. -->
-        <section id="rep-penize" class="dok-oddil mt3" data-p="penizeBlok">
+        <section id="rep-penize" class="dok-oddil mt2" data-p="penizeBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money</h2>
           <div class="list tight mt1" data-p="penizeSeznam"></div>
           <div class="pod mt1" data-p="penizePod"></div>
@@ -21402,7 +21288,7 @@ __|</pre>
               seznam, přesný tvar předepisuje tabulka.js, oddíl GALERIE.
               Bez souboru zvenku se celý oddíl schová: prázdná tabulka
               s hlavičkou je nábytek bez obsahu. -->
-        <section id="rep-lide" class="dok-oddil mt3" data-p="lideBlok">
+        <section id="rep-lide" class="dok-oddil mt2" data-p="lideBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6"/><path d="M17.5 14.4A6.5 6.5 0 0 1 21.5 20"/></svg>People</h2>
           <div class="lide-rada mt1">
             <div class="tabulka lide-tabulka" data-p="lide"></div>
@@ -21422,7 +21308,7 @@ __|</pre>
              requestu včetně větve, tedy jiné číslo než řádky u člověka,
              a mikropopisek to nese.
              Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
-        <section id="rep-pr" class="dok-oddil mt3" data-p="prBlok">
+        <section id="rep-pr" class="dok-oddil mt2" data-p="prBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9"/><path d="M18 16.5a4.5 4.5 0 0 0-4.5-4.5H6"/></svg>Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam"></div>
         </section>
@@ -21434,7 +21320,7 @@ __|</pre>
              z tym/README.md) a říká to mikropopisek pod seznamem.
              Když GitHub řádky teprve počítá, místo čísel i pruhů stojí
              věta: nula, která nic neříká, se jako číslo nevypisuje nikdy. -->
-        <section id="rep-objem" class="dok-oddil mt3" data-p="objemBlok">
+        <section id="rep-objem" class="dok-oddil mt2" data-p="objemBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Volume</h2>
           <div class="objem-pruhy mt1" data-p="objemPruhy"></div>
           <div class="list tight mt2" data-p="objemSeznam"></div>
@@ -21449,7 +21335,7 @@ __|</pre>
              období reportu (pravidlo 5 z tym/README.md).
              Linka je uvnitř obalu, aby odešla s grafem, kdyby okno bylo
              prázdné. -->
-        <section id="rep-github" class="dok-oddil mt3" data-p="githubBlok">
+        <section id="rep-github" class="dok-oddil mt2" data-p="githubBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5"/><path d="M14 21v-3.5a2.6 2.6 0 0 0-.7-2 8.5 8.5 0 0 0 2.2-4c.3-1.3.2-2.6-.2-3.8a3.6 3.6 0 0 0-.2-3.8s-1.2-.4-4 1.4a12 12 0 0 0-7 0C3.3 3.5 2.1 3.9 2.1 3.9a3.6 3.6 0 0 0-.2 3.8 7.6 7.6 0 0 0 2 7.5c-.5.5-.7 1.3-.7 2V21"/></svg>GitHub</h2>
 
           <!-- SBALITELNÝ DETAIL (q-sbaleni plus data-sbaleni, vlna 16,
@@ -21500,7 +21386,7 @@ __|</pre>
              (bod 9) a měří ho preview/projdi.js. Do tisku se oddíl
              nedostane (print.css ho schová), protože jeho text je už
              v dokumentu vlastními oddíly. -->
-        <section class="dok-oddil sekce-kopie mt3">
+        <section class="dok-oddil sekce-kopie mt2">
           <div class="kopie-hlava">
             <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy text</h2>
             <!-- Jiskry na Copy (motion.dev/docs/animate, šest teček
@@ -26473,6 +26359,55 @@ __|</pre>
           <div class="pod">The plate button is three parts after Buttons/marcelodolza_fat-zebra-11: cast shadow, gradient rim and a face with the gradient turned around. The hint opens from a button, so Tab reaches it.</div>
         </div>
       </div>
+
+
+        <!-- ===== Konzola (vlna 19) ===== -->
+        <!-- VZORNIK KONZOLE, vlna 19. Pult, klavesy a jezdec prihly s
+             prestavbou z 8. zari (docs/rebuild/console-design.md); vzornik
+             je dosud neznal, ackoli console.css pro .phone-slot .dock uz
+             vidi telefonni poddani listu (siti 1fr 1fr 64px 1fr 1fr,
+             rozbaleny panel .hole 64 bodu). Staticke vzorky: galerie
+             app.js nespousti, data-go zustavaji mrtve atruby a nic
+             se nikam nedostane. -->
+
+        <div class="skupina">
+          <span class="lbl">Console buttons</span>
+          <div class="vzorek">
+            <button class="neu-btn" type="button">All jobs</button>
+            <button class="neu-btn neu-btn-primary" type="button">New job</button>
+            <button class="q-btn console-capture" type="button">+ Capture</button>
+          </div>
+          <div class="pod">Neumorphic keys from neu.css: raised face, key gradient for the primary, inset press. The same recipes that neu-nasucho.js measures on every screen.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Console tabs with a traveller</span>
+          <div class="vzorek">
+            <div class="q-tabs" data-jezdec data-rada="obdobi" role="tablist" aria-label="Report period"
+                 style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px">
+              <i class="q-tabs-ukazatel" aria-hidden="true"></i>
+              <button class="q-tab" type="button" role="tab" aria-selected="true">Last week</button>
+              <button class="q-tab" type="button" role="tab" aria-selected="false">Last month</button>
+              <button class="q-tab" type="button" role="tab" aria-selected="false">From invoice</button>
+            </div>
+          </div>
+          <div class="pod">The traveller sits in the band, not on the tab: its position rides in --tab-x and --tab-w on the strip, so keyboard focus never lands on a moved element. Data attribute data-jezdec marks it for soucastky.js; here, without the script, it stays put.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Document map</span>
+          <div class="vzorek">
+            <nav class="q-obsah" aria-label="Sections of the report">
+              <a href="#rep-git" class="q-obsah-odkaz" aria-current="true">Summary</a>
+              <a href="#rep-penize" class="q-obsah-odkaz">Money</a>
+              <a href="#rep-lide" class="q-obsah-odkaz">People</a>
+              <a href="#rep-pr" class="q-obsah-odkaz">Merged PRs</a>
+              <a href="#rep-objem" class="q-obsah-odkaz">Volume</a>
+              <a href="#rep-github" class="q-obsah-odkaz">GitHub</a>
+            </nav>
+          </div>
+          <div class="pod">The map lists only sections that really render. A map of one item is not a map, it is a heading written twice, so 75-report.js hides the whole card when fewer than two sections have content.</div>
+        </div>
 
       <!-- LAVICE. Tři plochy, které se doopravdy otevřou. Chování jim
            dává preview/soucastky.js podle značek data-otevre a
@@ -35202,17 +35137,7 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 var root = document.documentElement;
-  var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
-  var cancelRaf = window.cancelAnimationFrame || clearTimeout;
-  var controlSelector = 'button,a,summary,input,textarea,select,[role="button"],[tabindex],.slot,.mod,.pill,.q-btn,.neu-btn,.lg-btn,.q-polozka';
-  var revealSelector = '.q-karta,.neu-card,.lg-card,.stat,.item,.list > .row,.q-polozka,.pr-card,.deska-bok,.stats';
-  var chartSelector = '.bars,.chart,.graf,.kresba,.pr-bars,.q-graf,svg[role="img"]';
-  var interactiveCardSelector = '.q-karta[data-go],.neu-card[data-go],.lg-card[data-go],.item[data-go],.q-polozka,.pr-card[data-go]';
-  var decorated = typeof WeakSet === 'function' ? new WeakSet() : null;
-  var observed = typeof WeakSet === 'function' ? new WeakSet() : null;
-  var observer = null;
-  var pointerFrame = 0;
-  var pointerTarget = null;
+  var controlSelector = 'button,a,summary,[role="button"],.slot,.mod,.pill,.q-btn,.neu-btn,.lg-btn';
 function media(query) {
     try { return !!(window.matchMedia && window.matchMedia(query).matches); }
     catch (error) { return false; }
@@ -35244,57 +35169,6 @@ function closest(node, selector) {
     }
     return null;
   }
-function each(rootNode, selector, fn) {
-    if (!rootNode) return;
-    if (rootNode.matches && rootNode.matches(selector)) fn(rootNode);
-    if (!rootNode.querySelectorAll) return;
-    var nodes = rootNode.querySelectorAll(selector);
-    for (var i = 0; i < nodes.length; i++) fn(nodes[i], i);
-  }
-function isVisible(el) {
-    if (!el || !el.isConnected) return false;
-    var box = el.getBoundingClientRect();
-    return box.width > 0 && box.height > 0;
-  }
-function reveal(el, order) {
-    if (!el || (decorated && decorated.has(el))) return;
-    if (decorated) decorated.add(el);
-    el.classList.add('fx-reveal');
-    el.style.setProperty('--fx-order', String(Math.min(order || 0, 4)));
-    if (observer) {
-      if (!observed || !observed.has(el)) {
-        if (observed) observed.add(el);
-        observer.observe(el);
-      }
-    } else {
-      el.classList.add('fx-seen');
-    }
-  }
-function chart(el) {
-    if (!el) return;
-    el.classList.add('fx-chart');
-    reveal(el, 0);
-  }
-function decorate(container) {
-    var order = 0;
-    each(container || document, revealSelector, function (el) {
-      reveal(el, order++ % 5);
-      if (el.matches && el.matches(interactiveCardSelector)) el.setAttribute('data-fx-interactive', '');
-    });
-    each(container || document, chartSelector, chart);
-  }
-function seen(entries) {
-    for (var i = 0; i < entries.length; i++) {
-      if (!entries[i].isIntersecting) continue;
-      var el = entries[i].target;
-      el.classList.add('fx-seen');
-      observer.unobserve(el);
-    }
-  }
-function press(el) {
-    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-    el.classList.add('fx-pressed');
-  }
 function wave(el, event) {
     if (!el || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) return;
     var box = el.getBoundingClientRect();
@@ -35310,62 +35184,19 @@ function wave(el, event) {
     el.appendChild(mark);
     setTimeout(function () {
       if (mark.parentNode) mark.parentNode.removeChild(mark);
+      if (!el.querySelector('.fx-wave')) el.classList.remove('fx-wave-host');
     }, 340);
   }
-function release(el, confirm) {
-    if (!el) return;
-    el.classList.remove('fx-pressed');
-    if (!confirm) return;
-    el.classList.remove('fx-activated');
-    void el.offsetWidth;
-    el.classList.add('fx-activated');
-    setTimeout(function () { el.classList.remove('fx-activated'); }, 260);
-  }
 function pointerDown(event) {
+    if (closest(event.target, '.q-polozka,[data-prejezd],[data-swipe]')) return;
     var el = closest(event.target, controlSelector);
-    if (!el) return;
-    pointerTarget = el;
-    press(el);
-    wave(el, event);
-  }
-function pointerUp(event) {
-    var el = pointerTarget || closest(event.target, controlSelector);
-    pointerTarget = null;
-    release(el, event.type !== 'pointercancel' && event.type !== 'touchcancel');
+    if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') wave(el, event);
   }
 function keyboardDown(event) {
     if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+    if (closest(event.target, '.q-polozka,[data-prejezd],[data-swipe]')) return;
     var el = closest(event.target, controlSelector);
-    if (!el || el.classList.contains('fx-pressed')) return;
-    press(el);
-    wave(el, null);
-  }
-function keyboardUp(event) {
-    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-    release(closest(event.target, controlSelector), true);
-  }
-function pointerMove(event) {
-    if (root.dataset.fx !== 'full') return;
-    var card = closest(event.target, interactiveCardSelector);
-    if (!card) return;
-    var x = event.clientX;
-    var y = event.clientY;
-    if (pointerFrame) cancelRaf(pointerFrame);
-    pointerFrame = raf(function () {
-      pointerFrame = 0;
-      if (!isVisible(card)) return;
-      var box = card.getBoundingClientRect();
-      card.style.setProperty('--fx-x', (((x - box.left) / box.width) * 100).toFixed(1) + '%');
-      card.style.setProperty('--fx-y', (((y - box.top) / box.height) * 100).toFixed(1) + '%');
-    });
-  }
-function inputChanged(event) {
-    var el = event.target;
-    if (!el || !el.matches || !el.matches('input,textarea,select')) return;
-    el.classList.remove('fx-updated');
-    void el.offsetWidth;
-    el.classList.add('fx-updated');
-    setTimeout(function () { el.classList.remove('fx-updated'); }, 260);
+    if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') wave(el, null);
   }
 function visibility() {
     root.classList.toggle('fx-paused', document.hidden);
@@ -35373,40 +35204,18 @@ function visibility() {
 function obnovit() {
     root.classList.add('ui-premium');
     root.dataset.fx = trida(schopnosti());
-    decorate(document);
     return root.dataset.fx;
   }
 root.classList.add('ui-premium');
   root.dataset.fx = trida(schopnosti());
-if (window.IntersectionObserver) {
-    observer = new IntersectionObserver(seen, { root: null, rootMargin: '24px 0px', threshold: .04 });
-  }
 if (window.PointerEvent) {
     document.addEventListener('pointerdown', pointerDown, true);
-    window.addEventListener('pointerup', pointerUp, true);
-    window.addEventListener('pointercancel', pointerUp, true);
-    document.addEventListener('pointermove', pointerMove, { passive: true, capture: true });
   } else {
     document.addEventListener('mousedown', pointerDown, true);
-    window.addEventListener('mouseup', pointerUp, true);
     document.addEventListener('touchstart', pointerDown, { passive: true, capture: true });
-    window.addEventListener('touchend', pointerUp, true);
-    window.addEventListener('touchcancel', pointerUp, true);
   }
   document.addEventListener('keydown', keyboardDown, true);
-  document.addEventListener('keyup', keyboardUp, true);
-  document.addEventListener('change', inputChanged, true);
   document.addEventListener('visibilitychange', visibility, true);
-if (window.MutationObserver) {
-    new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        var nodes = mutations[i].addedNodes;
-        for (var j = 0; j < nodes.length; j++) {
-          if (nodes[j].nodeType === 1) decorate(nodes[j]);
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
 if (window.matchMedia) {
     var queries = ['(prefers-reduced-motion: reduce)', '(hover: hover) and (pointer: fine)'];
     for (var q = 0; q < queries.length; q++) {
@@ -35417,15 +35226,12 @@ if (window.matchMedia) {
   }
   var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (connection && connection.addEventListener) connection.addEventListener('change', obnovit);
-decorate(document);
-  visibility();
+visibility();
 window.Etalon.premium = {
     trida: trida,
     schopnosti: schopnosti,
     obnovit: obnovit,
-    decorate: decorate,
-    press: press,
-    release: release
+    wave: wave
   };
 })();
 window.Etalon = window.Etalon || {};
@@ -54003,7 +53809,7 @@ function vseKolekce() {
   }
 var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 function zbytekDb() {
     var hlava = '<span class="lbl">In the data</span>';
     if (!vseKolekce()) {
@@ -57601,7 +57407,7 @@ function pocitane(t) {
   }
 var SIPKA_STROMU =
     '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
-    ' fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 function detailRepa(r) {
     var pary = [
       ['Lines added', r.pridano],

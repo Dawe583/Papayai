@@ -75,3 +75,17 @@ body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); 
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
+
+/* Apple HIG Increase Contrast (apple-design.md, Responsive Behavior).
+   Kdyz clovek na iOS zapne Increase Contrast, zvysime hranice soucastek
+   z vlasove linky na plny 1px okraj v barve textu. Plocha se nemeni,
+   meni se jen ostraneni hranic: 0.04 kryti hrany neni pri zaplem
+   kontrastu videt. Zmereno: --neu-line 1px rgba kryti 0.04; tady
+   1px plna barva --neu-ink-3, tedy 3:1 hranice, kterou pozaduje
+   Apple i WCAG 1.4.11 pro ovladaci prvky. */
+@media (prefers-contrast: more) {
+  body.plochy .neu-btn,
+  body.plochy .neu-btn-primary { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-input { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+}

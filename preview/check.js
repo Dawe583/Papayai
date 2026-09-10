@@ -608,7 +608,25 @@ const VYJIMKY = {
     + 'guideline 5.1.1(i): co jde do Supabase, co zůstává v přístroji '
     + 'a jak požádat o smazání; v rámečku galerie přetéká 3724 bodů, '
     + 'v appce je vodorovné přetečení nula a plocha roluje, obsah 3396 '
-    + 'bodů proti oknu 747 na 402 na 874'
+    + 'bodů proti oknu 747 na 402 na 874',
+
+  // VZORNIK SOUCASTEK, obrazovka 35-knihovna. Katalog, ne pracovni
+  // obrazovka: 86 skupin vzorku od Accordion po Vertical air stoji
+  // pod sebou a kazda ukazuje vsechny varianty soucastky, proto je
+  // obsah vysoky a v radku galerie 648 bodu pretece o 828. Vzornik
+  // je jedina obrazovka, jejimz smyslem je prehled soucastek, ne
+  // prace s jednou zakazkou; zkracovat ho znameno skryt soucastky,
+  // tedy presne to, co ma ukazat. V appce se vzornik roluje
+  // (.q-posuv, momentum), vodorovne pretece nula. Konzolove skupiny
+  // z 19. vlny (tlacitka, zalozky s jezdcem, mapa dokumentu) se do
+  // radku vejdou; cely pult se do radku nevejde a proto se do vzorniku
+  // nedava vubec, protoze ho galerie sama kresli v 41 ramich pres
+  // rozbal_listu.
+  'Component library': 'katalog soucastek, 86 skupin vsech variant '
+    + 'pod sebou; v radku galerie pretece 828 bodu, v appce se '
+    + 'rolovanim (.q-posuv) dostane za kazdou skupinu, vodorovne '
+    + 'preteceni nula; zkratit ho znamelo by skryt soucastky, '
+    + 'jedinou vec, kterou ma vzornik ukazat',
 };
 
 /* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se

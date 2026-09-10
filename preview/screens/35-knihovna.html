@@ -1703,6 +1703,55 @@ __|</pre>
         </div>
       </div>
 
+
+        <!-- ===== Konzola (vlna 19) ===== -->
+        <!-- VZORNIK KONZOLE, vlna 19. Pult, klavesy a jezdec prihly s
+             prestavbou z 8. zari (docs/rebuild/console-design.md); vzornik
+             je dosud neznal, ackoli console.css pro .phone-slot .dock uz
+             vidi telefonni poddani listu (siti 1fr 1fr 64px 1fr 1fr,
+             rozbaleny panel .hole 64 bodu). Staticke vzorky: galerie
+             app.js nespousti, data-go zustavaji mrtve atruby a nic
+             se nikam nedostane. -->
+
+        <div class="skupina">
+          <span class="lbl">Console buttons</span>
+          <div class="vzorek">
+            <button class="neu-btn" type="button">All jobs</button>
+            <button class="neu-btn neu-btn-primary" type="button">New job</button>
+            <button class="q-btn console-capture" type="button">+ Capture</button>
+          </div>
+          <div class="pod">Neumorphic keys from neu.css: raised face, key gradient for the primary, inset press. The same recipes that neu-nasucho.js measures on every screen.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Console tabs with a traveller</span>
+          <div class="vzorek">
+            <div class="q-tabs" data-jezdec data-rada="obdobi" role="tablist" aria-label="Report period"
+                 style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px">
+              <i class="q-tabs-ukazatel" aria-hidden="true"></i>
+              <button class="q-tab" type="button" role="tab" aria-selected="true">Last week</button>
+              <button class="q-tab" type="button" role="tab" aria-selected="false">Last month</button>
+              <button class="q-tab" type="button" role="tab" aria-selected="false">From invoice</button>
+            </div>
+          </div>
+          <div class="pod">The traveller sits in the band, not on the tab: its position rides in --tab-x and --tab-w on the strip, so keyboard focus never lands on a moved element. Data attribute data-jezdec marks it for soucastky.js; here, without the script, it stays put.</div>
+        </div>
+
+        <div class="skupina">
+          <span class="lbl">Document map</span>
+          <div class="vzorek">
+            <nav class="q-obsah" aria-label="Sections of the report">
+              <a href="#rep-git" class="q-obsah-odkaz" aria-current="true">Summary</a>
+              <a href="#rep-penize" class="q-obsah-odkaz">Money</a>
+              <a href="#rep-lide" class="q-obsah-odkaz">People</a>
+              <a href="#rep-pr" class="q-obsah-odkaz">Merged PRs</a>
+              <a href="#rep-objem" class="q-obsah-odkaz">Volume</a>
+              <a href="#rep-github" class="q-obsah-odkaz">GitHub</a>
+            </nav>
+          </div>
+          <div class="pod">The map lists only sections that really render. A map of one item is not a map, it is a heading written twice, so 75-report.js hides the whole card when fewer than two sections have content.</div>
+        </div>
+
       <!-- LAVICE. Tři plochy, které se doopravdy otevřou. Chování jim
            dává preview/soucastky.js podle značek data-otevre a
            data-vrstva; když skript neběží (galerie náhledu ho nemá),

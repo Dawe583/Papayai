@@ -2885,6 +2885,11 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* iOS momentum: bez prefixu koluje plocha na iPhonu po ukončení
+     dotyku hned, s nim dojede jako nativni scroller. Safari 26+
+     chova momentum same od sebe, prefix zustava pro starsi WebKity
+     na iPadu; Apple HIG to u rolujicich ploch v appce ceka. */
+  -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--ink-3) transparent;

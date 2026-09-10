@@ -2025,10 +2025,23 @@ def main() -> int:
     zakazane = [
         chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)
     ]
+    # Entity jsou druhá cesta, kterou se zakázaný glyf dostane do výstupu:
+    # v zdroji je ASCII, v okně U+2212. Naměřeno 10. 9. 2026 na &minus;
+    # v 29-board.html a jinde; brána tehdy mlčela, protože četla jen znaky.
+    zakazane_entity = [
+        "&minus;", "&ndash;", "&mdash;", "&horbar;", "&hyphen;",
+        "&#8210;", "&#8211;", "&#8212;", "&#8213;", "&#8214;", "&#8215;",
+        "&#x2010;", "&#x2011;", "&#x2012;", "&#x2013;", "&#x2014;",
+        "&#x2015;", "&#x2212;", "&#8722;",
+    ]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):
         p = [c for c in zakazane if c in obsah]
         if p:
             print("POZOR, v %s jsou pomlčky: %r" % (jmeno, p))
+            return 1
+        e = [ent for ent in zakazane_entity if ent in obsah]
+        if e:
+            print("POZOR, v %s jsou entity zakázaných pomlček: %r" % (jmeno, e))
             return 1
 
     # Jedno pravidlo pro obojí: vymyšlená data nesmí být nikde. Dřív se

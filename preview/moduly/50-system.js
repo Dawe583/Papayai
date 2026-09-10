@@ -1811,7 +1811,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 
   /* CO V PŘÍSTROJI LEŽÍ, TŘETÍ BOK. Komentář ve fragmentu (22-data.html)
      slibuje tři sloupce vedle ČELA odjakživa: kolik toho leží, odkud se

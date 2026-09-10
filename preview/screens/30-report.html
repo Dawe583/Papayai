@@ -531,7 +531,7 @@
            celý, ne jen jeho text: prázdný .lbl by v řádce dál držel
            mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
            (75-report.js:143, píše jen když prvek je). -->
-      <div class="head-line mt3">
+      <div class="head-line mt2">
         <span class="lbl">Reports</span>
         <!-- NABÍDKA EXPORTU (q-menu-lista a q-menu-plocha, vlna 16,
              položka 19 auditu; Radix Menubar 1.2.17 a DropdownMenu
@@ -580,10 +580,17 @@
            desku, tedy přes obě dráhy i oba okraje. Uvnitř těla by to byl
            pahýl přes ČELO: změřeno na 1920, končila 1004 bodů před pravou
            hranou obsahu. -->
-      <div class="rule bleed mt1"></div>
+      <div class="rule bleed"></div>
 
-      <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku. -->
-      <div class="telo mt2" data-p="telo">
+      <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku.
+           VZDUCH MEZI ODÍLY JE 16, NE 24, od vlny 19: kompozice.js
+           naměřila hustotu Reportu na 1440 spadlou z 11,4 na 10,0
+           procent a na 1920 z 8,6 na 7,5, tedy pod rohatku o víc než
+           tolerance 0,5. Svislé mezery hlavičky i oddílů sjely na
+           nejbližší nižší příčku žebříku (mt2) a tím vtáhly do prvního
+           okna o sedmdesát bodů víc dokumentu; všechna čísla mezera
+           zůstávají na žebříku 8/16/24/40/48/72. -->
+      <div class="telo mt1" data-p="telo">
 
         <!-- OBÁLKA dokumentu (vlna 6, G5). Značka REPORT · PERIOD
              strojácky, pod ní období VELKÝM číslem stupnice, kdo a den
@@ -595,7 +602,7 @@
           <div class="dok-obdobi mt1" data-p="dokObdobi">Aug 17 to 23, 2026</div>
           <div class="dok-kdo mt1" data-p="dokKdo">Everyone</div>
           <div class="pod" data-p="dokGenerovano">Generated August 23, 2026</div>
-          <div class="rule mt2"></div>
+          <div class="rule mt1"></div>
         </header>
 
         <!-- SUMMARY. Hlavní čísla jako .stats z etalonu, dvě řady po dvou:
@@ -610,7 +617,7 @@
               commity to jsou.
               Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
               že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
-        <section id="rep-git" class="dok-oddil mt3" data-p="git">
+        <section id="rep-git" class="dok-oddil mt2" data-p="git">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Summary</h2>
           <!-- SUMMARY JAKO PŘEKLÁPĚCÍ KARTA (Kokonut UI card-flip.tsx
                1.0.0, rodina q-preklop z preview/kokonut.css).
@@ -686,7 +693,7 @@
              Prázdný oddíl se schová celý: nula, která předstírá, že se
              nic nestalo, je lež, a report bez jediné faktury a bez
              obratu o penězích nemá co říct. -->
-        <section id="rep-penize" class="dok-oddil mt3" data-p="penizeBlok">
+        <section id="rep-penize" class="dok-oddil mt2" data-p="penizeBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>Money</h2>
           <div class="list tight mt1" data-p="penizeSeznam">
             <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
@@ -717,7 +724,7 @@
               seznam, přesný tvar předepisuje tabulka.js, oddíl GALERIE.
               Bez souboru zvenku se celý oddíl schová: prázdná tabulka
               s hlavičkou je nábytek bez obsahu. -->
-        <section id="rep-lide" class="dok-oddil mt3" data-p="lideBlok">
+        <section id="rep-lide" class="dok-oddil mt2" data-p="lideBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6"/><path d="M17.5 14.4A6.5 6.5 0 0 1 21.5 20"/></svg>People</h2>
           <div class="lide-rada mt1">
             <div class="tabulka lide-tabulka" data-p="lide">
@@ -767,7 +774,7 @@
              requestu včetně větve, tedy jiné číslo než řádky u člověka,
              a mikropopisek to nese.
              Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
-        <section id="rep-pr" class="dok-oddil mt3" data-p="prBlok">
+        <section id="rep-pr" class="dok-oddil mt2" data-p="prBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9"/><path d="M18 16.5a4.5 4.5 0 0 0-4.5-4.5H6"/></svg>Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam">
             <div class="row"><span class="k">Aug 8, PR #412, acme/web, David <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
@@ -782,7 +789,7 @@
              z tym/README.md) a říká to mikropopisek pod seznamem.
              Když GitHub řádky teprve počítá, místo čísel i pruhů stojí
              věta: nula, která nic neříká, se jako číslo nevypisuje nikdy. -->
-        <section id="rep-objem" class="dok-oddil mt3" data-p="objemBlok">
+        <section id="rep-objem" class="dok-oddil mt2" data-p="objemBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Volume</h2>
           <div class="objem-pruhy mt1" data-p="objemPruhy">
             <div class="legenda lbl">
@@ -808,7 +815,7 @@
              období reportu (pravidlo 5 z tym/README.md).
              Linka je uvnitř obalu, aby odešla s grafem, kdyby okno bylo
              prázdné. -->
-        <section id="rep-github" class="dok-oddil mt3" data-p="githubBlok">
+        <section id="rep-github" class="dok-oddil mt2" data-p="githubBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5"/><path d="M14 21v-3.5a2.6 2.6 0 0 0-.7-2 8.5 8.5 0 0 0 2.2-4c.3-1.3.2-2.6-.2-3.8a3.6 3.6 0 0 0-.2-3.8s-1.2-.4-4 1.4a12 12 0 0 0-7 0C3.3 3.5 2.1 3.9 2.1 3.9a3.6 3.6 0 0 0-.2 3.8 7.6 7.6 0 0 0 2 7.5c-.5.5-.7 1.3-.7 2V21"/></svg>GitHub</h2>
 
           <!-- SBALITELNÝ DETAIL (q-sbaleni plus data-sbaleni, vlna 16,
@@ -867,7 +874,7 @@
              (bod 9) a měří ho preview/projdi.js. Do tisku se oddíl
              nedostane (print.css ho schová), protože jeho text je už
              v dokumentu vlastními oddíly. -->
-        <section class="dok-oddil sekce-kopie mt3">
+        <section class="dok-oddil sekce-kopie mt2">
           <div class="kopie-hlava">
             <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy text</h2>
             <!-- Jiskry na Copy (motion.dev/docs/animate, šest teček

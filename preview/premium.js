@@ -5,17 +5,7 @@ window.Etalon = window.Etalon || {};
   'use strict';
 
   var root = document.documentElement;
-  var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
-  var cancelRaf = window.cancelAnimationFrame || clearTimeout;
-  var controlSelector = 'button,a,summary,input,textarea,select,[role="button"],[tabindex],.slot,.mod,.pill,.q-btn,.neu-btn,.lg-btn,.q-polozka';
-  var revealSelector = '.q-karta,.neu-card,.lg-card,.stat,.item,.list > .row,.q-polozka,.pr-card,.deska-bok,.stats';
-  var chartSelector = '.bars,.chart,.graf,.kresba,.pr-bars,.q-graf,svg[role="img"]';
-  var interactiveCardSelector = '.q-karta[data-go],.neu-card[data-go],.lg-card[data-go],.item[data-go],.q-polozka,.pr-card[data-go]';
-  var decorated = typeof WeakSet === 'function' ? new WeakSet() : null;
-  var observed = typeof WeakSet === 'function' ? new WeakSet() : null;
-  var observer = null;
-  var pointerFrame = 0;
-  var pointerTarget = null;
+  var controlSelector = 'button,a,summary,[role="button"],.slot,.mod,.pill,.q-btn,.neu-btn,.lg-btn';
 
   function media(query) {
     try { return !!(window.matchMedia && window.matchMedia(query).matches); }
@@ -53,63 +43,6 @@ window.Etalon = window.Etalon || {};
     return null;
   }
 
-  function each(rootNode, selector, fn) {
-    if (!rootNode) return;
-    if (rootNode.matches && rootNode.matches(selector)) fn(rootNode);
-    if (!rootNode.querySelectorAll) return;
-    var nodes = rootNode.querySelectorAll(selector);
-    for (var i = 0; i < nodes.length; i++) fn(nodes[i], i);
-  }
-
-  function isVisible(el) {
-    if (!el || !el.isConnected) return false;
-    var box = el.getBoundingClientRect();
-    return box.width > 0 && box.height > 0;
-  }
-
-  function reveal(el, order) {
-    if (!el || (decorated && decorated.has(el))) return;
-    if (decorated) decorated.add(el);
-    el.classList.add('fx-reveal');
-    el.style.setProperty('--fx-order', String(Math.min(order || 0, 4)));
-    if (observer) {
-      if (!observed || !observed.has(el)) {
-        if (observed) observed.add(el);
-        observer.observe(el);
-      }
-    } else {
-      el.classList.add('fx-seen');
-    }
-  }
-
-  function chart(el) {
-    if (!el) return;
-    el.classList.add('fx-chart');
-    reveal(el, 0);
-  }
-
-  function decorate(container) {
-    var order = 0;
-    each(container || document, revealSelector, function (el) {
-      reveal(el, order++ % 5);
-      if (el.matches && el.matches(interactiveCardSelector)) el.setAttribute('data-fx-interactive', '');
-    });
-    each(container || document, chartSelector, chart);
-  }
-
-  function seen(entries) {
-    for (var i = 0; i < entries.length; i++) {
-      if (!entries[i].isIntersecting) continue;
-      var el = entries[i].target;
-      el.classList.add('fx-seen');
-      observer.unobserve(el);
-    }
-  }
-
-  function press(el) {
-    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-    el.classList.add('fx-pressed');
-  }
 
   function wave(el, event) {
     if (!el || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) return;
@@ -126,69 +59,21 @@ window.Etalon = window.Etalon || {};
     el.appendChild(mark);
     setTimeout(function () {
       if (mark.parentNode) mark.parentNode.removeChild(mark);
+      if (!el.querySelector('.fx-wave')) el.classList.remove('fx-wave-host');
     }, 340);
   }
 
-  function release(el, confirm) {
-    if (!el) return;
-    el.classList.remove('fx-pressed');
-    if (!confirm) return;
-    el.classList.remove('fx-activated');
-    void el.offsetWidth;
-    el.classList.add('fx-activated');
-    setTimeout(function () { el.classList.remove('fx-activated'); }, 260);
-  }
-
   function pointerDown(event) {
+    if (closest(event.target, '.q-polozka,[data-prejezd],[data-swipe]')) return;
     var el = closest(event.target, controlSelector);
-    if (!el) return;
-    pointerTarget = el;
-    press(el);
-    wave(el, event);
-  }
-
-  function pointerUp(event) {
-    var el = pointerTarget || closest(event.target, controlSelector);
-    pointerTarget = null;
-    release(el, event.type !== 'pointercancel' && event.type !== 'touchcancel');
+    if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') wave(el, event);
   }
 
   function keyboardDown(event) {
     if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+    if (closest(event.target, '.q-polozka,[data-prejezd],[data-swipe]')) return;
     var el = closest(event.target, controlSelector);
-    if (!el || el.classList.contains('fx-pressed')) return;
-    press(el);
-    wave(el, null);
-  }
-
-  function keyboardUp(event) {
-    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
-    release(closest(event.target, controlSelector), true);
-  }
-
-  function pointerMove(event) {
-    if (root.dataset.fx !== 'full') return;
-    var card = closest(event.target, interactiveCardSelector);
-    if (!card) return;
-    var x = event.clientX;
-    var y = event.clientY;
-    if (pointerFrame) cancelRaf(pointerFrame);
-    pointerFrame = raf(function () {
-      pointerFrame = 0;
-      if (!isVisible(card)) return;
-      var box = card.getBoundingClientRect();
-      card.style.setProperty('--fx-x', (((x - box.left) / box.width) * 100).toFixed(1) + '%');
-      card.style.setProperty('--fx-y', (((y - box.top) / box.height) * 100).toFixed(1) + '%');
-    });
-  }
-
-  function inputChanged(event) {
-    var el = event.target;
-    if (!el || !el.matches || !el.matches('input,textarea,select')) return;
-    el.classList.remove('fx-updated');
-    void el.offsetWidth;
-    el.classList.add('fx-updated');
-    setTimeout(function () { el.classList.remove('fx-updated'); }, 260);
+    if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') wave(el, null);
   }
 
   function visibility() {
@@ -198,44 +83,20 @@ window.Etalon = window.Etalon || {};
   function obnovit() {
     root.classList.add('ui-premium');
     root.dataset.fx = trida(schopnosti());
-    decorate(document);
     return root.dataset.fx;
   }
 
   root.classList.add('ui-premium');
   root.dataset.fx = trida(schopnosti());
 
-  if (window.IntersectionObserver) {
-    observer = new IntersectionObserver(seen, { root: null, rootMargin: '24px 0px', threshold: .04 });
-  }
-
   if (window.PointerEvent) {
     document.addEventListener('pointerdown', pointerDown, true);
-    window.addEventListener('pointerup', pointerUp, true);
-    window.addEventListener('pointercancel', pointerUp, true);
-    document.addEventListener('pointermove', pointerMove, { passive: true, capture: true });
   } else {
     document.addEventListener('mousedown', pointerDown, true);
-    window.addEventListener('mouseup', pointerUp, true);
     document.addEventListener('touchstart', pointerDown, { passive: true, capture: true });
-    window.addEventListener('touchend', pointerUp, true);
-    window.addEventListener('touchcancel', pointerUp, true);
   }
   document.addEventListener('keydown', keyboardDown, true);
-  document.addEventListener('keyup', keyboardUp, true);
-  document.addEventListener('change', inputChanged, true);
   document.addEventListener('visibilitychange', visibility, true);
-
-  if (window.MutationObserver) {
-    new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        var nodes = mutations[i].addedNodes;
-        for (var j = 0; j < nodes.length; j++) {
-          if (nodes[j].nodeType === 1) decorate(nodes[j]);
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
 
   if (window.matchMedia) {
     var queries = ['(prefers-reduced-motion: reduce)', '(hover: hover) and (pointer: fine)'];
@@ -248,15 +109,12 @@ window.Etalon = window.Etalon || {};
   var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (connection && connection.addEventListener) connection.addEventListener('change', obnovit);
 
-  decorate(document);
   visibility();
 
   window.Etalon.premium = {
     trida: trida,
     schopnosti: schopnosti,
     obnovit: obnovit,
-    decorate: decorate,
-    press: press,
-    release: release
+    wave: wave
   };
 })();
