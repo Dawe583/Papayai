@@ -5274,6 +5274,65 @@ window.Etalon = window.Etalon || {};
     }, 0);
   }
 
+  /** Souhrny pro dlouhou kartotéku jedním průchodem daty. Veřejné funkce
+      utratil(), posledniKontakt() a teplo() zůstávají zdrojem pravdy pro
+      detail jedné karty; seznam si ale nesmí pro každého klienta znovu
+      procházet všechny zakázky, platby a stopy. Výsledek zachovává i
+      neobvyklý případ, kdy faktura ukazuje na zakázku jednoho klienta a
+      zároveň nese přímé id jiného: původní osa ji započítá oběma. */
+  function souhrnyKlientu() {
+    var podleId = {};
+    var zakazkaKlienta = {};
+    var dnesniDen = den(dnes());
+    function ma(id) { return id && podleId[id]; }
+    function pridejKontakt(id, kdy) {
+      if (!ma(id) || !kdy || kdy > dnesniDen) return;
+      if (kdy > podleId[id].kdy) podleId[id].kdy = kdy;
+    }
+    function proKlienty(x, majitelZakazky, fn) {
+      var ids = {};
+      if (ma(majitelZakazky)) ids[majitelZakazky] = true;
+      if (x && ma(x.klient)) ids[x.klient] = true;
+      Object.keys(ids).forEach(fn);
+    }
+    (db.klienti || []).forEach(function (k) {
+      if (k) podleId[k.id] = { kdy: '', obrat: 0 };
+    });
+    (db.zakazky || []).forEach(function (z) {
+      if (!z || !ma(z.klient)) return;
+      zakazkaKlienta[z.id] = z.klient;
+      (z.historie || []).forEach(function (h) { if (h) pridejKontakt(z.klient, h.kdy); });
+    });
+    (db.klienti || []).forEach(function (k) { if (k) pridejKontakt(k.id, k.prvni); });
+    (db.platby || []).forEach(function (x) {
+      if (!x) return;
+      proKlienty(x, zakazkaKlienta[x.zakazka], function (id) {
+        pridejKontakt(id, x.vystaveno);
+        pridejKontakt(id, x.zaplaceno);
+        if (x.zaplaceno) podleId[id].obrat += Number(x.castka) || 0;
+      });
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || !ma(n.klient)) return;
+      pridejKontakt(n.klient, n.odeslano);
+      pridejKontakt(n.klient, n.odpoved);
+    });
+    var zapsane = {};
+    (db.aktivity || []).forEach(function (a) {
+      if (!a) return;
+      if (a.zapis) zapsane[a.zapis] = true;
+      if (KONTAKTNI_DRUHY[a.druh]) pridejKontakt(a.klient, a.kdy);
+    });
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || zapsane[w.id]) return;
+      var majitel = zakazkaKlienta[w.vazba];
+      if (majitel) pridejKontakt(majitel, den(new Date(w.cas)));
+    });
+    var strop = 0;
+    Object.keys(podleId).forEach(function (id) { strop = Math.max(strop, podleId[id].obrat); });
+    return { podleId: podleId, strop: strop };
+  }
+
   // Lhůta chladnutí ve dnech. Klient bez obratu má devadesát dní, ten,
   // kdo mi vydělal nejvíc, třicet; mezi tím plynule podle podílu na
   // obratu. Do vlny 18 stálo v 40-obchod.js, stěhuje se sem, protože
@@ -5292,12 +5351,15 @@ window.Etalon = window.Etalon || {};
       klient nechal. { kdy, dnu, lhuta, teplo }, teplo 1 je čerstvý
       kontakt, 0 ticho delší, než u tohohle klienta smí být. strop je
       nejvyšší obrat mezi klienty; kdo ho nemá po ruce, nechá ho
-      spočítat, ale kdo kreslí seznam, ať si ho spočítá jednou. */
-  function teplo(id, strop) {
-    var kdy = posledniKontakt(id);
+      spočítat. Dlouhý seznam předá souhrny z jednoho průchodu, detail
+      jedné karty dál používá tutéž veřejnou funkci bez nich. */
+  function teplo(id, strop, souhrny) {
+    var hotovy = souhrny && souhrny.podleId && souhrny.podleId[id];
+    var kdy = hotovy ? hotovy.kdy : posledniKontakt(id);
     var dnu = kdy ? Math.max(0, Math.round((dnes() - zDne(kdy)) / DEN)) : 0;
-    var s = strop === undefined ? nejvyssiObrat() : strop;
-    var podil = s > 0 ? Math.min(1, utratil(id) / s) : 0;
+    var s = souhrny ? souhrny.strop : (strop === undefined ? nejvyssiObrat() : strop);
+    var obrat = hotovy ? hotovy.obrat : utratil(id);
+    var podil = s > 0 ? Math.min(1, obrat / s) : 0;
     var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
     return { kdy: kdy, dnu: dnu, lhuta: lhuta, teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta)) };
   }
@@ -6363,7 +6425,8 @@ window.Etalon = window.Etalon || {};
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
-    utratil: utratil, teplo: teplo, followup: followup, dnesObvolat: dnesObvolat,
+    utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
+    followup: followup, dnesObvolat: dnesObvolat,
 
     novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,

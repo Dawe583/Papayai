@@ -29,8 +29,8 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     assert(await page.evaluate(() => document.body.classList.contains('plochy')), 'Stara volba skla nesmi vratit druhy material');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
     let measured = 0;
-    for (const width of [402, 1440]) {
-      await page.setViewportSize({ width, height: width === 402 ? 874 : 900 });
+    for (const width of [402, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
       for (const skin of ['den', 'noc']) {
         await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
@@ -40,11 +40,23 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
           const result = await page.evaluate(() => {
             const view = document.querySelector('.view.on');
             const s = getComputedStyle(view.querySelector('.screen'));
+            const dataTables = [...view.querySelectorAll('table.q-tabulka, table.crm-table')];
+            const owners = dataTables.map(t =>
+              t.classList.contains('crm-table') ? t.closest('.crm-table-wrap') :
+              (t.classList.contains('tb-mrizka') ? t.closest('.tb-okno') : t));
+            const frames = [...new Set(owners.filter(Boolean))];
             return {
               view: view.dataset.view, color: s.backgroundColor, image: s.backgroundImage,
               hidden: [...view.querySelectorAll('[hidden]')].filter(x => getComputedStyle(x).display !== 'none').length,
               blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length,
-              raisedHeaders: [...view.querySelectorAll('.head-line')].filter(x => getComputedStyle(x).boxShadow !== 'none').length
+              raisedHeaders: [...view.querySelectorAll('.head-line')].filter(x => getComputedStyle(x).boxShadow !== 'none').length,
+              tableFrames: owners.every(Boolean) && frames.every(x => {
+                const c = getComputedStyle(x);
+                return parseFloat(c.borderTopWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
+                  parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 && c.boxShadow !== 'none';
+              }),
+              tableBottoms: dataTables.every(t => [...t.querySelectorAll('tbody tr:last-child > td')]
+                .every(td => parseFloat(getComputedStyle(td).borderBottomWidth) === 0))
             };
           });
           assert.equal(result.view, view);
@@ -53,21 +65,43 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
           assert.equal(result.hidden, 0, view + ': hidden');
           assert.equal(result.blur, 0, view + ': blur');
           assert.equal(result.raisedHeaders, 0, view + ': headings must not become nested raised objects');
+          assert(result.tableFrames, view + ': every data table must have one complete raised perimeter');
+          assert(result.tableBottoms, view + ': the last row must not paint a second bottom edge');
           measured++;
         }
         await page.evaluate(() => Etalon.app.jdi('prehled'));
         const layout = await page.evaluate(() => {
           const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
           const dock = document.querySelector('.view.on .dock').getBoundingClientRect();
-          return { stageWidth: stage.width, stageX: stage.x, dockX: dock.x, dockY: dock.y, dockWidth: dock.width,
+          return { stageWidth: stage.width, stageX: stage.x, stagePaddingTop: parseFloat(getComputedStyle(document.querySelector('.view.on .stage')).paddingTop), dockX: dock.x, dockY: dock.y, dockWidth: dock.width, dockHeight: dock.height,
             navigation: [...document.querySelectorAll('.view.on .dock .slots [data-go]')].map(x => x.dataset.go) };
         });
         assert(Math.abs(layout.stageWidth - width) <= 1 && Math.abs(layout.stageX) <= 1, 'Workspace must use the viewport, without the former left rail');
+        if (width === 1024) {
+          assert(layout.dockHeight <= 161, 'Intermediate desktop navigation must stay compact');
+          assert(layout.stagePaddingTop <= 192, 'Intermediate desktop content must begin within one quarter of the viewport');
+          for (const crmView of ['klienti', 'nabidky', 'sliby', 'pipeline', 'klient-plus']) {
+            await page.evaluate(view => Etalon.app.jdi(view), crmView);
+            const crmStage = await page.locator('.view.on .stage.crm-shell').boundingBox();
+            assert(crmStage && Math.abs(crmStage.x) <= 1 && Math.abs(crmStage.width - width) <= 1,
+              crmView + ': simulated phone status bar must not shift the desktop workspace');
+          }
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
+        }
         if (width === 1440) {
           assert.equal(layout.navigation.length, 15, 'Desktop navigation must expose exactly fifteen modules');
           assert.equal(new Set(layout.navigation).size, 15, 'Navigation destinations must be unique');
           assert(layout.navigation.includes('github') && layout.navigation.includes('seo'), 'GitHub and SEO must be direct destinations');
           assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 16); assert.equal(layout.dockWidth, width - 48);
+          const brand = await page.locator('.view.on .console-emblem').evaluate(el => ({
+            text: el.textContent.trim(), image: getComputedStyle(el).backgroundImage
+          }));
+          assert.equal(brand.text, '', 'Desktop brand must not fall back to the old p. monogram');
+          assert.notEqual(brand.image, 'none', 'Desktop brand must use the Papayai fruit mark');
+          assert.equal(await page.locator('.view.on .console-tools .console-emblem').count(), 0,
+            'The Papayai fruit mark belongs to the upper-left brand, not beside Capture');
+          assert.equal(await page.locator('.view.on .pr-logo').count(), 0,
+            'Overview must not duplicate the Papayai fruit mark beside Capture');
         }
         if (width === 402) {
           const menu = page.locator('.view.on [data-medailon]');
@@ -167,7 +201,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         assert.equal(await capture.evaluate(x => getComputedStyle(x).outlineStyle), 'solid');
         // surface.css preserves a .01ms completion event under reduced motion.
         assert(await capture.evaluate(x => getComputedStyle(x).transitionDuration.split(',').every(n => parseFloat(n) <= .00001)), 'Reduced motion must be immediate, at most .01ms');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(255, 255, 255)' : 'rgb(20, 32, 43)');
+        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(29, 40, 52)' : 'rgb(20, 32, 43)');
         const contrast = await capture.evaluate(x => {
           const s = getComputedStyle(x);
           const rgb = text => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);

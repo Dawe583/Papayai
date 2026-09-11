@@ -73,11 +73,14 @@ body.plochy .crm-shell [data-p="kpOsoby"] .v { display: grid; gap: 8px; }
 body.plochy .crm-disclosure > summary, body.plochy .crm-pripad > summary { cursor: pointer; padding: 14px 0; font-weight: 600; line-height: 1.6; }
 body.plochy .crm-pripad > summary span { display: block; }
 body.plochy .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
-body.plochy .crm-table-wrap { overflow-x: auto; }
-body.plochy .crm-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
-body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 12px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
-body.plochy .crm-table th { font-weight: 600; }
+body.plochy .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
+body.plochy .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
+body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body.plochy .crm-table tbody tr:last-child td { border-bottom: 0; }
+body.plochy .crm-table th { font-weight: 600; background: var(--sk-studna); }
 body.plochy .crm-table td { overflow-wrap: anywhere; }
+body.plochy .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
+body.plochy .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
 body.plochy .seo-trend { min-height: 280px; }
 @container crm (max-width: 1100px) {
   body.plochy .crm-workspace { grid-template-columns: minmax(0,1fr); }

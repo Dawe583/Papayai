@@ -491,7 +491,7 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true">p.</span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true"></span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +

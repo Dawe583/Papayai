@@ -107,6 +107,16 @@
     height: 420px;
     max-height: none;
   }
+  /* Na stole není knihovna telefon v prázdném poli. Ponechává stejný
+     scrollovací přístroj, ale využije pracovní šířku a výšku okna; galerie
+     i telefon dál drží měřených 370 × 420 bodů. */
+  @media (min-width: 900px) {
+    .view .s-knihovna .vzornik {
+      width: 100%;
+      min-height: 420px;
+      height: min(620px, calc(100dvh - 260px));
+    }
+  }
 
   /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
      zkušební stůl, ne další oddíl vzorníku.

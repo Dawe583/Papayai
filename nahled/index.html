@@ -14901,9 +14901,10 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
      linka jen tam, kde     spodní linka poslední řádky nedělí nic, jen
      dělí                   uzavírá, tak není. Zebra taky ne: řádky dělí
                             linka, dvě znamení pro jednu věc.
-     obsah nese sám sebe    krajní buňka nemá odsazení do strany, takže
-                            sloupec začíná tam, kde začíná text kolem
-                            tabulky, a kolem tabulky není žádný rám.
+     obsah drží plný rám     jedna souvislá hrana uzavírá celou datovou
+                            plochu a mělký vrh ji zvedá nad podklad. Sloupce
+                            dál nedostávají svislé čáry; strukturu nesou osy
+                            textu a vodorovné dělení řádků.
      číslo vpravo           a v tabular-nums, aby číslice stály pod
                             sebou. Kdo srovnává čísla, srovnává řády.
 
@@ -14955,16 +14956,23 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
   font-weight: 400;
 }
 
-/* Krajní buňka bez odsazení do strany. Tabulka pak začíná i končí
-   přesně tam, kde okolní text, a nepotřebuje kolem sebe rám, aby bylo
-   poznat, kde je. */
+/* Okno drží jediný souvislý rám pro stolní mřížku i mobilní seznam.
+   Hloubka je pod klávesou a nad listem: tabulka je nástroj, ne další plát. */
+body.plochy .tb .tb-okno {
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  background-clip:padding-box;
+}
+/* Krajní buňky mají stejné vnitřní odsazení jako zbytek mřížky, takže text
+   nezačíná přímo na novém obvodovém rámu. */
 .tb .tb-mrizka th:first-child,
-.tb .tb-mrizka td:first-child { padding-left: 0; }
+.tb .tb-mrizka td:first-child { padding-left: var(--s2); }
 .tb .tb-mrizka th:last-child,
-.tb .tb-mrizka td:last-child { padding-right: 0; }
+.tb .tb-mrizka td:last-child { padding-right: var(--s2); }
 
-/* Poslední linka nedělí nic. Uzavírat tabulku čárou je rám kolem
-   materiálu a doktrína ho ruší (docs/20-upgrade.md, rozhodnutí 3). */
+/* Spodní linku poslední řádky nahrazuje souvislá obvodová hrana okna. */
 .tb .tb-mrizka tbody tr:last-child > td { border-bottom: 0; }
 
 /* Prázdný stav není nula řádků, je to věta. Stojí uprostřed a tiše,
@@ -15033,8 +15041,8 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
   cursor: pointer;
   transition: color var(--t-stav, 0.15s) var(--ease-out, ease);
 }
-.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
-.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
+.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: var(--s2); }
+.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: var(--s2); }
 /* ČÍSELNÝ SLOUPEC MÁ JEDNU PRAVOU OSU A STOJÍ NA NÍ I POPISEK.
    Šipka řazení je v DOM za popiskem, takže s justify-content: flex-end
    dosedla na pravou hranu ona a popisek zůstal o svou šířku vlevo.
@@ -15143,7 +15151,7 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
    a preview/shoda.js by hlásila rozdíl počtu.
    ============================================================ */
 .tb .tb-seznam > .q-polozka,
-.tb .tb-okno > .tb-hlavicka { padding-left: 0; padding-right: 0; }
+.tb .tb-okno > .tb-hlavicka { padding-left: var(--s2); padding-right: var(--s2); }
 
 /* Lišta řazení stojí PŘED seznamem, ne v něm (viz tabulka.js): role
    list smí obsahovat jenom listitem. Selektor ji proto hledá jako
@@ -25953,8 +25961,6 @@ body.app.skin-noc .view .screen {
   .s-prehled .pr-titulek { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--neu-ink); overflow-wrap: anywhere; }
   .s-prehled .pr-datum { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-hlava-akce { display: flex; align-items: center; gap: 8px; flex: none; }
-  .s-prehled .pr-logo { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: var(--neu-radius-m); background: transparent; color: var(--neu-ink); cursor: pointer; }
-  .s-prehled .pr-logo-obr { width: 32px; height: 32px; background: var(--logo-svg) center / contain no-repeat; transition: transform 260ms var(--pruzina-prepinac, var(--ease)); }
 
   .s-prehled .pr-cta { flex: none; }
   /* Hero je jedna velka neu karta. Proc jedna: hlavni cislo ma byt jeden
@@ -26022,7 +26028,6 @@ body.app.skin-noc .view .screen {
   .s-prehled .pr-smer { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--neu-ink-3); transition: transform 180ms var(--ease), color 150ms var(--ease); }
   .s-prehled .pr-smer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) and (pointer: fine) {
-    .s-prehled .pr-logo:hover .pr-logo-obr { transform: scale(1.08) rotate(3deg); }
     .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
     .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
     .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
@@ -33202,6 +33207,16 @@ body.app.skin-noc .view .screen {
     height: 420px;
     max-height: none;
   }
+  /* Na stole není knihovna telefon v prázdném poli. Ponechává stejný
+     scrollovací přístroj, ale využije pracovní šířku a výšku okna; galerie
+     i telefon dál drží měřených 370 × 420 bodů. */
+  @media (min-width: 900px) {
+    .view .s-knihovna .vzornik {
+      width: 100%;
+      min-height: 420px;
+      height: min(620px, calc(100dvh - 260px));
+    }
+  }
 
   /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
      zkušební stůl, ne další oddíl vzorníku.
@@ -33788,6 +33803,7 @@ body.plochy .s-report .stats .n { line-height: 1.4; }
   --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
   --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
 body.skin-noc {
@@ -33795,6 +33811,7 @@ body.skin-noc {
   --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
   --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
   --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
   --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
@@ -33849,6 +33866,13 @@ body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.l
   background:linear-gradient(145deg,var(--neu-key-top),var(--neu-key-bottom)) !important;
   color:var(--neu-key-ink) !important; box-shadow:var(--neu-key) !important;
 }
+/* Day controls stay clearly actionable without becoming black holes. The
+   stronger edge and raised key shadow preserve hierarchy on the pale chassis. */
+body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+  background:linear-gradient(145deg,var(--neu-top),var(--neu-bottom)) !important;
+  color:var(--neu-ink) !important;
+  border:1px solid var(--neu-selected-border);
+}
 body.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) { background:transparent !important; box-shadow:none !important; }
 body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
 body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
@@ -33860,6 +33884,32 @@ body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:in
 body.plochy .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--neu-face); box-shadow:var(--neu-key) !important; transform:translateX(4px); }
 body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
+/* Every data table has one complete physical perimeter. The frame belongs to
+   the table itself, not to each cell: column separators would add visual
+   noise, while the raised edge makes the whole record set legible against
+   the chassis in both skins. */
+body.plochy table.q-tabulka:not(.tb-mrizka) {
+  border-collapse:separate;
+  border-spacing:0;
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
+}
+/* tabulka.js delegates the single perimeter to .tb-okno. Neutralize the
+   earlier generic q-tabulka frame so the nested table cannot draw a second. */
+body.plochy table.q-tabulka.tb-mrizka {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none !important;
+}
+body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studna); }
+/* Separators sit on the top of every visible row after the first. Hidden
+   template/action rows can therefore never leave a doubled bottom edge. */
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
@@ -33932,10 +33982,17 @@ body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
 body.app.plochy .view > .screen > .dock { --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg); background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink); }
 body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
+body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
-body.plochy .dock :is(.slot.on,.medallion) { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
+  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important;
+  color:var(--neu-focus) !important;
+  box-shadow:var(--neu-in) !important;
+  outline:1px solid var(--neu-selected-border);
+  outline-offset:-2px;
+}
+body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
 body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
@@ -34036,6 +34093,8 @@ body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
 body.plochy.skin-noc .s-leads .row .k { color:#fff !important; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body.plochy .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
 body.plochy .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
 /* Gallery frames are phones even when the containing browser is desktop-sized. */
@@ -34056,7 +34115,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:12px; overflow:visible; }
   .console-toolbar { display:flex; align-items:center; justify-content:space-between; gap:24px; height:44px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
-  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background:var(--neu-face); box-shadow:var(--neu-in) !important; font-size:30px; font-weight:650; }
+  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:11px; line-height:16px; font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; gap:12px; align-items:center; }
   body.app.plochy .dock .bok-povel { width:200px; margin:0; min-height:40px; }
@@ -34067,11 +34126,17 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; width:100%; height:66px; min-height:66px; margin:0; padding:8px 3px; border:0; border-radius:14px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:16px; letter-spacing:0; overflow:visible; white-space:normal; text-align:center; font-weight:550; }
-  body.app.plochy .dock .slots .bok-p.on { color:var(--neu-ink); background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+  body.app.plochy .dock .slots .bok-p.on,
+  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; box-shadow:var(--neu-in) !important; outline:1px solid var(--neu-selected-border); outline-offset:-2px; }
   body.app.plochy .dock .slots .bok-p::after { display:none; }
-  body.app.plochy .dock .slots .bok-p:hover { background:var(--sk-studna) !important; }
+  body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:204px 40px 48px !important; height:100dvh; scroll-padding-block:204px 48px; }
+  /* Stable gutters on both sides keep every CRM panel centered while a
+     native scrollbar is present. The 24px padding plus the 16px gutter
+     preserves the same 40px optical margin as the other workspaces. */
+  body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:24px !important; scrollbar-gutter:stable both-edges; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
+  body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(280px, .36fr); gap:28px; max-width:1800px; margin:auto; }
   .console-main { --console-pad:32px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
@@ -34083,10 +34148,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-nabidka .mods { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
-  body.app.plochy .view > .screen > .dock { height:218px; }
+  body.app.plochy .view > .screen > .dock { height:160px; padding:8px 14px; }
+  body.app.plochy .dock .bok { gap:6px; }
+  body.app.plochy .dock .console-toolbar { min-height:42px; height:42px; }
   body.app.plochy .dock .slots { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
-  body.app.plochy .dock .slots .bok-p { height:60px; min-height:60px; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:254px !important; scroll-padding-top:254px; }
+  body.app.plochy .dock .slots .bok-p { height:44px; min-height:44px; gap:3px; padding:3px; }
+  body.app.plochy .dock .slots .bok-p svg { width:17px; height:17px; }
+  body.app.plochy .dock .slots .bok-p .nm { font-size:10px; line-height:13px; }
+  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:192px !important; scroll-padding-top:192px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:150px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }
@@ -34195,6 +34264,10 @@ body:is(.plochy,.skin-den,.skin-noc) .s-github .mrizka-host {
 body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
   background: transparent !important; box-shadow: none !important; border-color: transparent !important;
 }
+/* Annual Cash measures its plot before the instrument padding is attached.
+   Preserve the fixed desktop geometry, but let the SVG shrink inside the
+   post-wrap content box instead of losing its final five pixels on iPhone. */
+body .s-kasa-rok [data-p="sloupce"].graf-host > svg.kresba { max-width:100%; height:auto; }
 body .graf-instrument > svg.kresba { border-radius: 0 !important; }
 body :is(.kresba,.mrizka.pevna,.bars,.spark) { text-shadow: none !important; }
 body:is(.plochy,.skin-den,.skin-noc) :is(.kresba,.mrizka.pevna) text {
@@ -34383,11 +34456,14 @@ body.plochy .crm-shell [data-p="kpOsoby"] .v { display: grid; gap: 8px; }
 body.plochy .crm-disclosure > summary, body.plochy .crm-pripad > summary { cursor: pointer; padding: 14px 0; font-weight: 600; line-height: 1.6; }
 body.plochy .crm-pripad > summary span { display: block; }
 body.plochy .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
-body.plochy .crm-table-wrap { overflow-x: auto; }
-body.plochy .crm-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
-body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 12px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
-body.plochy .crm-table th { font-weight: 600; }
+body.plochy .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
+body.plochy .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
+body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body.plochy .crm-table tbody tr:last-child td { border-bottom: 0; }
+body.plochy .crm-table th { font-weight: 600; background: var(--sk-studna); }
 body.plochy .crm-table td { overflow-wrap: anywhere; }
+body.plochy .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
+body.plochy .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
 body.plochy .seo-trend { min-height: 280px; }
 @container crm (max-width: 1100px) {
   body.plochy .crm-workspace { grid-template-columns: minmax(0,1fr); }
@@ -34450,7 +34526,6 @@ body.plochy .seo-trend { min-height: 280px; }
           <div class="pr-hlava-text"><h1 class="pr-titulek">Overview</h1><span class="pr-datum" data-p="datum">Today</span></div>
           <div class="pr-hlava-akce">
             <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
-            <button class="pr-logo" type="button" data-go="nabidka" aria-label="Open Papayai menu"><span class="pr-logo-obr" aria-hidden="true"></span></button>
           </div>
         </header>
         <section class="neu-card pr-hero" aria-label="Money and work">
@@ -39540,7 +39615,7 @@ body.plochy .seo-trend { min-height: 280px; }
 <div class="phones">
 <div class="phone-slot">
 <div class="ram"><!-- Console workspace, real records supplied by the existing renderer. -->
-<div class="phone"><div class="screen s-klienti"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet">0</span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or tag"></label></div><div data-p="clFiltry"><div class="q-filtry" data-p="clFiltryRada"></div><div data-p="clFiltryPata"><button class="neu-btn" type="button" data-akce="stavVse">Clear filters</button><span data-p="clFiltryStav"></span></div></div><div class="crm-client-grid" data-p="seznam"><div class="prazdno"><b>No clients yet</b>Add your first client to begin.</div></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Contact queue</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Needs attention</h2><div data-p="clPozor"></div></section><section class="crm-panel"><h2>Overdue invoices</h2><div data-p="clPoLhute"></div></section><section class="crm-panel"><h2>Revenue by client</h2><div data-p="clObrat"></div></section><section class="crm-panel"><h2>Client workspace</h2><p>Open a client for contacts, agreements, notes, work and site audits.</p><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="nabidky">Proposals</button><button class="neu-btn" type="button" data-go="seo">SEO studio</button></div></section></aside></div></div><div class="dock neu-card">
+<div class="phone"><div class="screen s-klienti"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet">0</span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or tag"></label></div><div data-p="clFiltry"><div class="q-filtry" data-p="clFiltryRada"></div><div data-p="clFiltryPata"><button class="neu-btn" type="button" data-akce="stavVse">Clear filters</button><span data-p="clFiltryStav"></span></div></div><div class="crm-client-grid" data-p="seznam"><div class="prazdno"><b>No clients yet</b>Add your first client to begin.</div></div><div class="crm-load-more" data-p="clVice" hidden><span data-p="clViceStav"></span><button class="neu-btn" type="button" data-akce="viceKlientu">Load 30 more</button></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Contact queue</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Needs attention</h2><div data-p="clPozor"></div></section><section class="crm-panel"><h2>Overdue invoices</h2><div data-p="clPoLhute"></div></section><section class="crm-panel"><h2>Revenue by client</h2><div data-p="clObrat"></div></section><section class="crm-panel"><h2>Client workspace</h2><p>Open a client for contacts, agreements, notes, work and site audits.</p><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="nabidky">Proposals</button><button class="neu-btn" type="button" data-go="seo">SEO studio</button></div></section></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">

@@ -392,6 +392,19 @@ jako list v desce), `.list`, `.q-seznam`, `.q-harmonika`, `.mods`,
 `.q-alert`), kokonut (dlaždice) a kostra (`app.css`, hlava skupiny)
 berou tokeny odsud ve fázi 2 (K7, K8).
 
+**Datová tabulka má celý obvod a jediného vlastníka rámu.** Samostatná
+`.q-tabulka` rámuje sama sebe; tabulka sestavená přes `tabulka.js` ho
+předává `.tb-okno` a CRM tabulka `.crm-table-wrap`. Vnitřní sloupce
+zůstávají bez svislých čar. Hrana používá `--neu-table-border` a hloubka
+existující `--neu-out`, takže je tabulka proti pozadí čitelná, ale do
+žebříku nepřidává šestý recept stínu.
+
+**Vybraný stav je stisknutý, ne začerněný.** V Dni i Noci používá
+`--neu-selected` nad lícem, zapuštění `--neu-in` a vnitřní obrys
+`--neu-selected-border`. Text a ikona nesou `--neu-focus`; samotná barva
+není jediným znamením stavu. Tmavá klávesa zůstává vyhrazena skutečné
+primární akci, a i ta má ve světlém skinu čistý světlý líc s plným rámem.
+
 ---
 
 ## 9. Textura

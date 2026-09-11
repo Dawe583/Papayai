@@ -4,6 +4,7 @@
   --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
   --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
 body.skin-noc {
@@ -11,6 +12,7 @@ body.skin-noc {
   --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
   --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
   --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
   --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
@@ -65,6 +67,13 @@ body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.l
   background:linear-gradient(145deg,var(--neu-key-top),var(--neu-key-bottom)) !important;
   color:var(--neu-key-ink) !important; box-shadow:var(--neu-key) !important;
 }
+/* Day controls stay clearly actionable without becoming black holes. The
+   stronger edge and raised key shadow preserve hierarchy on the pale chassis. */
+body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+  background:linear-gradient(145deg,var(--neu-top),var(--neu-bottom)) !important;
+  color:var(--neu-ink) !important;
+  border:1px solid var(--neu-selected-border);
+}
 body.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) { background:transparent !important; box-shadow:none !important; }
 body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
 body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
@@ -76,6 +85,32 @@ body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:in
 body.plochy .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--neu-face); box-shadow:var(--neu-key) !important; transform:translateX(4px); }
 body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
+/* Every data table has one complete physical perimeter. The frame belongs to
+   the table itself, not to each cell: column separators would add visual
+   noise, while the raised edge makes the whole record set legible against
+   the chassis in both skins. */
+body.plochy table.q-tabulka:not(.tb-mrizka) {
+  border-collapse:separate;
+  border-spacing:0;
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
+}
+/* tabulka.js delegates the single perimeter to .tb-okno. Neutralize the
+   earlier generic q-tabulka frame so the nested table cannot draw a second. */
+body.plochy table.q-tabulka.tb-mrizka {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none !important;
+}
+body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studna); }
+/* Separators sit on the top of every visible row after the first. Hidden
+   template/action rows can therefore never leave a doubled bottom edge. */
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }

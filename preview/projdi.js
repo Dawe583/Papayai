@@ -275,10 +275,11 @@ function vyrobData(vstup) {
     // shodila rozvržení, stojí tahle a všude stejná.
     var CASTKA = 10000;
 
-    // Klienti. Šest stejných řádků: seznam Klientů je nejdelší svislá
-    // dráha v appce a pod šesti řádky se na něm nedá měřit rytmus.
+    // Klienti. Běžný průchod drží šest stejných řádků; výkonová větev
+    // téhož průchodu si výslovně vyžádá tisíc a ověří dávkování DOM.
     var klienti = [];
-    for (var i = 1; i <= 6; i++) {
+    var pocetKlientu = Number(vstup.klientu) || 6;
+    for (var i = 1; i <= pocetKlientu; i++) {
       klienti.push({
         id: 'k' + i, jmeno: 'Klient', ico: '', kontakt: '',
         odkud: 'web', mesto: 'Město', prvni: dne(-30 * i),
@@ -478,6 +479,29 @@ function vyrobData(vstup) {
         zapis: '', kdo: ''
       });
     });
+    // Výkonová větev propojí každý další řádek se stejně tvarovanou
+    // zakázkou, platbou a aktivitou. Není v nich rozptyl business hodnot;
+    // jen zamezí falešně lehkému benchmarku prázdných karet.
+    for (var vk = 7; vk <= pocetKlientu; vk++) {
+      var vz = {
+        id: 'zv' + vk, cislo: '', klient: 'k' + vk, nazev: 'Zakázka',
+        typ: 'Web', faze: 6, cena: CASTKA, zaloha: 0, termin: dne(7),
+        zdroj: 'web', doporucitel: '', provize: 0, vyhra: 'cena', odhad: 0,
+        dalsiKrok: '', odkazy: [], pausal: 0, checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-60) }, { faze: 6, kdy: dne(-7) }]
+      };
+      zakazky.push(vz);
+      platby.push({
+        id: 'pv' + vk, zakazka: vz.id, cislo: '', castka: CASTKA,
+        druh: 'doplatek', vystaveno: dne(-20), splatnost: dne(-6),
+        zaplaceno: dne(-10), upominka: 0, dph: 0
+      });
+      aktivity.push({
+        id: 'av' + vk, klient: 'k' + vk, zakazka: vz.id, kontakt: null,
+        druh: 'hovor', smer: 'dovnitr', kdy: dne(-1), cas: '09:00',
+        text: 'Aktivita', dalsiKrok: '', dalsiKdy: '', zapis: '', kdo: ''
+      });
+    }
 
     // Kilometrovník. Dvě jízdy se datují dneškem a prvním dnem měsíce,
     // ne přes dne() se záporným číslem: csMesic() sčítá jenom tenhle
@@ -593,7 +617,7 @@ function vyrobData(vstup) {
 }
 
 /** Zkušební data do stránky, dřív než se vykreslí první obrazovka. */
-async function nasadZkusebni(p, chyby) {
+async function nasadZkusebni(p, chyby, klientu) {
   if (!KLIC) {
     chyby.push('CHYBA: klíč úložiště se v data.js nenašel, data se nemají kam nasadit');
     return;
@@ -602,7 +626,7 @@ async function nasadZkusebni(p, chyby) {
     chyby.push('CHYBA: číslo verze se v data.js nenašlo, nad daty by se pustila migrace');
     return;
   }
-  await p.addInitScript(vyrobData, { klic: KLIC, verze: VERZE });
+  await p.addInitScript(vyrobData, { klic: KLIC, verze: VERZE, klientu: klientu || 6 });
 }
 
 /** Úvod a zámek jsou při prvním spuštění přes celou obrazovku a stojí
@@ -616,6 +640,56 @@ async function odkliz(p, jakySkin) {
     document.body.className = 'app plochy ' + s;
   }, jakySkin);
   await p.waitForTimeout(300);
+}
+
+/** Kartotéka se zkouší i v měřítku, které by bez dávkování vytvořilo tisíc
+    těžkých karet. Data pořád vznikají jen ve vyrobData() a s oknem zmizí. */
+async function klientiPoDavkach(b, chyby, ukony) {
+  const p = await okno(b, chyby);
+  try {
+    await nasadZkusebni(p, chyby, 1000);
+    await p.goto(ADRESA);
+    await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 });
+    await odkliz(p, 'skin-den');
+    const prvni = await p.evaluate(() => {
+      const D = window.Etalon.data;
+      const souhrny = D.souhrnyKlientu();
+      const vzorek = D.db.klienti.slice(0, 6).concat(D.db.klienti.slice(-1));
+      const shoda = vzorek.every(k => {
+        const s = souhrny.podleId[k.id];
+        return !!s && s.obrat === D.utratil(k.id) && s.kdy === D.posledniKontakt(k.id);
+      });
+      const zacatek = performance.now();
+      window.Etalon.app.jdi('klienti');
+      const ms = performance.now() - zacatek;
+      const view = document.querySelector('.view.on');
+      return {
+        ms: ms,
+        shoda: shoda,
+        karet: view.querySelectorAll('.crm-client-grid > .karta').length,
+        stav: view.querySelector('[data-p="clViceStav"]')?.textContent || '',
+        tlacitko: !view.querySelector('[data-p="clVice"]')?.hidden
+      };
+    });
+    if (!prvni.shoda) throw new Error('dávkový souhrn se rozešel s veřejnými výpočty klienta');
+    if (prvni.karet !== 30 || !prvni.tlacitko || prvni.stav !== 'Showing 30 of 1000 clients') {
+      throw new Error('první dávka ' + JSON.stringify(prvni));
+    }
+    if (prvni.ms > 500) throw new Error('první dávka trvala ' + prvni.ms.toFixed(1) + ' ms');
+    await p.click('.view.on [data-akce="viceKlientu"]');
+    const druha = await p.evaluate(() => ({
+      karet: document.querySelectorAll('.view.on .crm-client-grid > .karta').length,
+      stav: document.querySelector('.view.on [data-p="clViceStav"]')?.textContent || ''
+    }));
+    if (druha.karet !== 60 || druha.stav !== 'Showing 60 of 1000 clients') {
+      throw new Error('druhá dávka ' + JSON.stringify(druha));
+    }
+    ukony.push('  ✓ Clients: 1000 záznamů vykreslí 30 karet za ' + prvni.ms.toFixed(1) + ' ms, Load more pak 60');
+  } catch (e) {
+    chyby.push('CHYBA: Clients po dávkách: ' + e.message);
+  } finally {
+    await p.close();
+  }
 }
 
 /** Pohledy tak, jak je zná sestavená appka. Čte se to z DOM, ne ze
@@ -4204,6 +4278,10 @@ async function prazdnaAppka(b, ukony) {
   await p.waitForTimeout(320);
 
   await p.close();
+
+  // Tisíc klientů má vlastní krátké okno: hlavní průchod dál používá šest
+  // strukturálních řádků, takže jeho layoutová měření zůstávají srovnatelná.
+  if (!jen || jen === 'klienti') await klientiPoDavkach(b, chyby, ukony);
 
   // Činnost z GitHubu nad daty, ve vlastním okně a přes vlastní http
   // server: file:// soubor zvenku nečte. Při zkoušení jedné obrazovky

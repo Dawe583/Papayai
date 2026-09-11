@@ -113,12 +113,6 @@ body.plochy .dock {
   border: 1px solid var(--fx-hairline);
   transition: border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
 }
-body.app.plochy .view > .screen > .dock .slots .slot.on,
-body.app.plochy .view > .screen > .dock .slots .slot[aria-current="page"] {
-  background: linear-gradient(145deg, var(--neu-key-top), var(--neu-key-bottom)) !important;
-  color: var(--neu-key-ink) !important;
-  box-shadow: var(--neu-key) !important;
-}
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   html.ui-premium body:not(.plochy) :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {

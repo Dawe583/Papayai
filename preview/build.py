@@ -615,8 +615,12 @@ def paprsky(stem: str) -> str:
 
 def propoj(stem: str, frag: str) -> str:
     """Z fragmentu galerie udělá obrazovku appky."""
-    t = frag.replace('<i class="notch"></i>\n', "")
-    t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*\n', "\n", t, flags=re.S)
+    # Starší fragmenty jsou víceřádkové, pět CRM fragmentů je záměrně
+    # zhuštěných do jediné řádky. Odstranění falešné telefonní lišty proto
+    # nesmí záviset na zalomení zdroje: neviditelný flexový statusbar by na
+    # stole rezervoval 48 px a odsunul celou pracovní plochu doprava.
+    t = re.sub(r'\s*<i class="notch"></i>\s*', "\n", frag)
+    t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*', "\n", t, flags=re.S)
     # Plátno paprsků jako první dítě .screen, jen v appce (viz paprsky).
     t = re.sub(
         r'(<div class="screen[^"]*"[^>]*>)',
@@ -1232,6 +1236,8 @@ def sestav_appku(css: str) -> str:
         if not frag:
             continue
         styl, obrazovka = vyrez_obrazovku(propoj(stem, bez_ukazky(frag, psane)))
+        if re.search(r'class="(?:[^"]*\s)?(?:statusbar|notch)(?:\s[^"]*)?"', obrazovka):
+            raise ValueError(f"{stem}: app output still contains a simulated phone status element")
         if styl.strip():
             styly.append(styl.strip())
         pohledy.append(

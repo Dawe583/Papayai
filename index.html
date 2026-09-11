@@ -5963,10 +5963,17 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
   color: var(--ink-3);
   font-weight: 400;
 }
+body.plochy .tb .tb-okno {
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  background-clip:padding-box;
+}
 .tb .tb-mrizka th:first-child,
-.tb .tb-mrizka td:first-child { padding-left: 0; }
+.tb .tb-mrizka td:first-child { padding-left: var(--s2); }
 .tb .tb-mrizka th:last-child,
-.tb .tb-mrizka td:last-child { padding-right: 0; }
+.tb .tb-mrizka td:last-child { padding-right: var(--s2); }
 .tb .tb-mrizka tbody tr:last-child > td { border-bottom: 0; }
 .tb .tb-prazdno > td,
 .tb .tb-prazdno > .telo {
@@ -6004,8 +6011,8 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
   cursor: pointer;
   transition: color var(--t-stav, 0.15s) var(--ease-out, ease);
 }
-.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
-.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
+.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: var(--s2); }
+.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: var(--s2); }
 .tb .tb-mrizka th.cislo .tb-hlava {
   flex-direction: row-reverse;
   justify-content: flex-start;
@@ -6045,7 +6052,7 @@ body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
 .tb .tb-radit.je-razeno .sip { opacity: 1; }
 .tb .tb-radit[data-smer="desc"] .sip { transform: rotate(180deg); }
 .tb .tb-seznam > .q-polozka,
-.tb .tb-okno > .tb-hlavicka { padding-left: 0; padding-right: 0; }
+.tb .tb-okno > .tb-hlavicka { padding-left: var(--s2); padding-right: var(--s2); }
 .tb .tb-okno > .tb-hlavicka {
   position: sticky;
   top: 0;
@@ -11925,8 +11932,6 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   .s-prehled .pr-titulek { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--neu-ink); overflow-wrap: anywhere; }
   .s-prehled .pr-datum { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-hlava-akce { display: flex; align-items: center; gap: 8px; flex: none; }
-  .s-prehled .pr-logo { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: var(--neu-radius-m); background: transparent; color: var(--neu-ink); cursor: pointer; }
-  .s-prehled .pr-logo-obr { width: 32px; height: 32px; background: var(--logo-svg) center / contain no-repeat; transition: transform 260ms var(--pruzina-prepinac, var(--ease)); }
 .s-prehled .pr-cta { flex: none; }
 .s-prehled .pr-hero { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
   .s-prehled .pr-hero-hlavni { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 4px 0; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; transition: transform 180ms var(--ease); }
@@ -11972,7 +11977,6 @@ body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width:
   .s-prehled .pr-smer { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--neu-ink-3); transition: transform 180ms var(--ease), color 150ms var(--ease); }
   .s-prehled .pr-smer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) and (pointer: fine) {
-    .s-prehled .pr-logo:hover .pr-logo-obr { transform: scale(1.08) rotate(3deg); }
     .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
     .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
     .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
@@ -14271,6 +14275,13 @@ body.plochy .s-ridic .sk-plat > .txt.sk-studna { border-radius: var(--r-vnitrni)
     height: 420px;
     max-height: none;
   }
+@media (min-width: 900px) {
+    .view .s-knihovna .vzornik {
+      width: 100%;
+      min-height: 420px;
+      height: min(620px, calc(100dvh - 260px));
+    }
+  }
 .s-knihovna .lavice { flex: none; margin-top: var(--s4); padding-top: var(--s2); }
 .s-knihovna .lavice .pod { margin-top: var(--s1); }
 .s-knihovna .kotva { position: relative; display: inline-block; }
@@ -14795,6 +14806,7 @@ body.plochy .s-report .stats .n { line-height: 1.4; }
   --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
   --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
 body.skin-noc {
@@ -14802,6 +14814,7 @@ body.skin-noc {
   --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
   --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
   --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
   --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
@@ -14852,6 +14865,11 @@ body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.l
   background:linear-gradient(145deg,var(--neu-key-top),var(--neu-key-bottom)) !important;
   color:var(--neu-key-ink) !important; box-shadow:var(--neu-key) !important;
 }
+body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+  background:linear-gradient(145deg,var(--neu-top),var(--neu-bottom)) !important;
+  color:var(--neu-ink) !important;
+  border:1px solid var(--neu-selected-border);
+}
 body.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) { background:transparent !important; box-shadow:none !important; }
 body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
 body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
@@ -14863,6 +14881,24 @@ body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:in
 body.plochy .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--neu-face); box-shadow:var(--neu-key) !important; transform:translateX(4px); }
 body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
+body.plochy table.q-tabulka:not(.tb-mrizka) {
+  border-collapse:separate;
+  border-spacing:0;
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
+}
+body.plochy table.q-tabulka.tb-mrizka {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none !important;
+}
+body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studna); }
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
 @media (prefers-contrast: more) {
@@ -14917,10 +14953,17 @@ body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
 body.app.plochy .view > .screen > .dock { --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg); background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink); }
 body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
+body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
-body.plochy .dock :is(.slot.on,.medallion) { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
+  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important;
+  color:var(--neu-focus) !important;
+  box-shadow:var(--neu-in) !important;
+  outline:1px solid var(--neu-selected-border);
+  outline-offset:-2px;
+}
+body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
 body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
@@ -15016,6 +15059,8 @@ body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
 body.plochy.skin-noc .s-leads .row .k { color:#fff !important; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body.plochy .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
 body.plochy .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
 body.plochy .phone-slot .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; }
@@ -15035,7 +15080,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:12px; overflow:visible; }
   .console-toolbar { display:flex; align-items:center; justify-content:space-between; gap:24px; height:44px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
-  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background:var(--neu-face); box-shadow:var(--neu-in) !important; font-size:30px; font-weight:650; }
+  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:11px; line-height:16px; font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; gap:12px; align-items:center; }
   body.app.plochy .dock .bok-povel { width:200px; margin:0; min-height:40px; }
@@ -15046,11 +15091,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; width:100%; height:66px; min-height:66px; margin:0; padding:8px 3px; border:0; border-radius:14px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:16px; letter-spacing:0; overflow:visible; white-space:normal; text-align:center; font-weight:550; }
-  body.app.plochy .dock .slots .bok-p.on { color:var(--neu-ink); background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+  body.app.plochy .dock .slots .bok-p.on,
+  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; box-shadow:var(--neu-in) !important; outline:1px solid var(--neu-selected-border); outline-offset:-2px; }
   body.app.plochy .dock .slots .bok-p::after { display:none; }
-  body.app.plochy .dock .slots .bok-p:hover { background:var(--sk-studna) !important; }
+  body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:204px 40px 48px !important; height:100dvh; scroll-padding-block:204px 48px; }
+body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:24px !important; scrollbar-gutter:stable both-edges; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
+  body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(280px, .36fr); gap:28px; max-width:1800px; margin:auto; }
   .console-main { --console-pad:32px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
@@ -15062,10 +15110,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-nabidka .mods { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
-  body.app.plochy .view > .screen > .dock { height:218px; }
+  body.app.plochy .view > .screen > .dock { height:160px; padding:8px 14px; }
+  body.app.plochy .dock .bok { gap:6px; }
+  body.app.plochy .dock .console-toolbar { min-height:42px; height:42px; }
   body.app.plochy .dock .slots { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
-  body.app.plochy .dock .slots .bok-p { height:60px; min-height:60px; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:254px !important; scroll-padding-top:254px; }
+  body.app.plochy .dock .slots .bok-p { height:44px; min-height:44px; gap:3px; padding:3px; }
+  body.app.plochy .dock .slots .bok-p svg { width:17px; height:17px; }
+  body.app.plochy .dock .slots .bok-p .nm { font-size:10px; line-height:13px; }
+  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:192px !important; scroll-padding-top:192px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:150px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }
@@ -15166,6 +15218,7 @@ body:is(.plochy,.skin-den,.skin-noc) .s-github .mrizka-host {
 body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
   background: transparent !important; box-shadow: none !important; border-color: transparent !important;
 }
+body .s-kasa-rok [data-p="sloupce"].graf-host > svg.kresba { max-width:100%; height:auto; }
 body .graf-instrument > svg.kresba { border-radius: 0 !important; }
 body :is(.kresba,.mrizka.pevna,.bars,.spark) { text-shadow: none !important; }
 body:is(.plochy,.skin-den,.skin-noc) :is(.kresba,.mrizka.pevna) text {
@@ -15343,11 +15396,14 @@ body.plochy .crm-shell [data-p="kpOsoby"] .v { display: grid; gap: 8px; }
 body.plochy .crm-disclosure > summary, body.plochy .crm-pripad > summary { cursor: pointer; padding: 14px 0; font-weight: 600; line-height: 1.6; }
 body.plochy .crm-pripad > summary span { display: block; }
 body.plochy .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
-body.plochy .crm-table-wrap { overflow-x: auto; }
-body.plochy .crm-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
-body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 12px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
-body.plochy .crm-table th { font-weight: 600; }
+body.plochy .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
+body.plochy .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
+body.plochy .crm-table th, body.plochy .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body.plochy .crm-table tbody tr:last-child td { border-bottom: 0; }
+body.plochy .crm-table th { font-weight: 600; background: var(--sk-studna); }
 body.plochy .crm-table td { overflow-wrap: anywhere; }
+body.plochy .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
+body.plochy .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
 body.plochy .seo-trend { min-height: 280px; }
 @container crm (max-width: 1100px) {
   body.plochy .crm-workspace { grid-template-columns: minmax(0,1fr); }
@@ -15465,12 +15521,6 @@ html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-inpu
 body.plochy .dock {
   border: 1px solid var(--fx-hairline);
   transition: border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
-}
-body.app.plochy .view > .screen > .dock .slots .slot.on,
-body.app.plochy .view > .screen > .dock .slots .slot[aria-current="page"] {
-  background: linear-gradient(145deg, var(--neu-key-top), var(--neu-key-bottom)) !important;
-  color: var(--neu-key-ink) !important;
-  box-shadow: var(--neu-key) !important;
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   html.ui-premium body:not(.plochy) :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
@@ -15765,7 +15815,7 @@ font-size: 8pt;
 <div class="view" data-view="uvod" data-nazev="First run">
 <div class="screen s-uvod">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- UVÍTÁNÍ, druhá vlna. Dvě rodiny z Kokonut UI:
 
@@ -15977,13 +16027,12 @@ font-size: 8pt;
 <div class="view" data-view="prehled" data-nazev="Overview">
 <div class="screen s-prehled">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
       <div class="pr-obal">
         <header class="pr-hlava">
           <div class="pr-hlava-text"><h1 class="pr-titulek">Overview</h1><span class="pr-datum" data-p="datum"></span></div>
           <div class="pr-hlava-akce">
             <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
-            <button class="pr-logo" type="button" data-go="nabidka" aria-label="Open Papayai menu"><span class="pr-logo-obr" aria-hidden="true"></span></button>
           </div>
         </header>
         <section class="neu-card pr-hero" aria-label="Money and work">
@@ -16083,7 +16132,7 @@ font-size: 8pt;
 <div class="view" data-view="nabidka" data-nazev="Main menu">
 <div class="screen s-nabidka">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
       <div class="celo-tok">
         <div class="nabHlava"><h1 class="lbl">Your workspace</h1><button class="q-btn" data-akce="packa" data-klic="tma" role="switch" aria-checked="false">Day / Night</button></div>
         <p class="pod">15 places. Voice capture is a separate tool.</p>
@@ -16113,7 +16162,7 @@ font-size: 8pt;
 <div class="view" data-view="zakazky" data-nazev="Jobs">
 <div class="screen s-zakazky" data-slot="zakazky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- HLAVA OBRAZOVKY. Popisek a pod ním hlavní číslo, tedy táž
            anatomie jako na Cash. Drží nad ohybem vždycky: je to první
@@ -16426,7 +16475,7 @@ font-size: 8pt;
 <div class="view" data-view="zakazka" data-nazev="Job detail">
 <div class="screen s-zakazka" data-slot="zakazky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -16680,7 +16729,7 @@ font-size: 8pt;
 <div class="view" data-view="nova" data-nazev="New job">
 <div class="screen s-nova" data-slot="zakazky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -16939,7 +16988,7 @@ font-size: 8pt;
 <div class="view" data-view="vyhled" data-nazev="Runway">
 <div class="screen s-vyhled" data-slot="vyhled">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- CELÉ ČELO JAKO JEDEN KUS. Hlava, legenda, graf, hláška,
            hlavička seznamu, seznam a jeho prázdno jsou jeden souvislý
@@ -17337,7 +17386,7 @@ font-size: 8pt;
 <div class="view" data-view="kasa" data-nazev="Cash">
 <div class="screen s-kasa" data-slot="kasa">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage cash-stage">
+<div class="stage cash-stage">
 <header class="cash-header"><div><h1 class="cash-title">Cash</h1><span class="cash-date" data-p="datum"></span></div><div class="cash-toolbar">
         <div class="hstack">
           <!-- JEZDEC POD SEGMENTY, vlna 15 (Kokonut UI morphic-navbar.tsx
@@ -17815,7 +17864,7 @@ font-size: 8pt;
 <div class="view" data-view="zapis" data-nazev="Capture, recording">
 <div class="screen s-zapis">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- ČELO JAKO JEDEN KUS. Stav, čas, vlna, přepis, medailon
            a nápověda jsou jeden souvislý sloupec; naměřené díry,
@@ -17985,7 +18034,7 @@ font-size: 8pt;
 <div class="view" data-view="hromadka" data-nazev="Inbox">
 <div class="screen s-hromadka" data-slot="hromadka">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- HLAVA OBRAZOVKY: název a v jeho rohu počet. Odznak sedí v rohu
            obalu, ne vedle něj, takže obalem je popisek sám. -->
@@ -18175,7 +18224,7 @@ font-size: 8pt;
 <div class="view" data-view="hledani" data-nazev="Search">
 <div class="screen s-hledani">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- ČELO JAKO JEDEN KUS. Pole a nálezy pod ním jsou jeden
            souvislý sloupec čtení; naměřené díry, které tím na stole
@@ -18290,7 +18339,8 @@ font-size: 8pt;
 
 <div class="view" data-view="klienti" data-nazev="Clients">
 <div class="screen s-klienti">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet"></span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or tag"></label></div><div data-p="clFiltry"><div class="q-filtry" data-p="clFiltryRada"></div><div data-p="clFiltryPata"><button class="neu-btn" type="button" data-akce="stavVse">Clear filters</button><span data-p="clFiltryStav"></span></div></div><div class="crm-client-grid" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Contact queue</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Needs attention</h2><div data-p="clPozor"></div></section><section class="crm-panel"><h2>Overdue invoices</h2><div data-p="clPoLhute"></div></section><section class="crm-panel"><h2>Revenue by client</h2><div data-p="clObrat"></div></section><section class="crm-panel"><h2>Client workspace</h2><p>Open a client for contacts, agreements, notes, work and site audits.</p><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="nabidky">Proposals</button><button class="neu-btn" type="button" data-go="seo">SEO studio</button></div></section></aside></div></div><div class="dock neu-card">
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet"></span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or tag"></label></div><div data-p="clFiltry"><div class="q-filtry" data-p="clFiltryRada"></div><div data-p="clFiltryPata"><button class="neu-btn" type="button" data-akce="stavVse">Clear filters</button><span data-p="clFiltryStav"></span></div></div><div class="crm-client-grid" data-p="seznam"></div><div class="crm-load-more" data-p="clVice" hidden><span data-p="clViceStav"></span><button class="neu-btn" type="button" data-akce="viceKlientu">Load 30 more</button></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Contact queue</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Needs attention</h2><div data-p="clPozor"></div></section><section class="crm-panel"><h2>Overdue invoices</h2><div data-p="clPoLhute"></div></section><section class="crm-panel"><h2>Revenue by client</h2><div data-p="clObrat"></div></section><section class="crm-panel"><h2>Client workspace</h2><p>Open a client for contacts, agreements, notes, work and site audits.</p><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="nabidky">Proposals</button><button class="neu-btn" type="button" data-go="seo">SEO studio</button></div></section></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -18308,7 +18358,7 @@ font-size: 8pt;
 <div class="view" data-view="klient" data-nazev="Client detail">
 <div class="screen s-klient">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -18539,7 +18589,8 @@ font-size: 8pt;
 
 <div class="view" data-view="nabidky" data-nazev="Proposals">
 <div class="screen s-nabidky">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></aside></div></div><div class="dock neu-card">
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -18556,7 +18607,8 @@ font-size: 8pt;
 
 <div class="view" data-view="sliby" data-nazev="Promises">
 <div class="screen s-sliby">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Promises</h1><p>Make commitments visible and close the loop.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="kalendar">Calendar</button><button class="neu-btn" type="button" data-akce="novy">New promise</button></div></header><div class="crm-metrics"><div><span data-p="hlavaPopis"></span><strong data-p="hlava"><span data-p="hlavaCislo"></span> <small data-p="hlavaJednotka"></small></strong></div><div><span>Attention</span><strong class="crm-readable" data-p="znameni"></strong></div><div><span>Connected work</span><div data-p="workVazby"></div></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Commitment queue</h2><div data-p="filtr"></div></div><div class="crm-toolbar" data-rada="poloha"><button class="neu-btn" type="button" data-akce="poloha" data-id="sliby">All promises</button><button class="neu-btn" type="button" data-akce="poloha" data-id="dnes">Due today</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Due dates</h2><div data-p="kontext"></div></section><section class="crm-panel"><h2>Completed</h2><div data-p="kontext2"></div></section><section class="crm-panel"><h2>Coming next</h2><div data-p="kontext3"></div></section></aside></div></div><div class="dock neu-card">
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Promises</h1><p>Make commitments visible and close the loop.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="kalendar">Calendar</button><button class="neu-btn" type="button" data-akce="novy">New promise</button></div></header><div class="crm-metrics"><div><span data-p="hlavaPopis"></span><strong data-p="hlava"><span data-p="hlavaCislo"></span> <small data-p="hlavaJednotka"></small></strong></div><div><span>Attention</span><strong class="crm-readable" data-p="znameni"></strong></div><div><span>Connected work</span><div data-p="workVazby"></div></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Commitment queue</h2><div data-p="filtr"></div></div><div class="crm-toolbar" data-rada="poloha"><button class="neu-btn" type="button" data-akce="poloha" data-id="sliby">All promises</button><button class="neu-btn" type="button" data-akce="poloha" data-id="dnes">Due today</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Due dates</h2><div data-p="kontext"></div></section><section class="crm-panel"><h2>Completed</h2><div data-p="kontext2"></div></section><section class="crm-panel"><h2>Coming next</h2><div data-p="kontext3"></div></section></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -18574,7 +18626,7 @@ font-size: 8pt;
 <div class="view" data-view="terminy" data-nazev="Deadlines">
 <div class="screen s-terminy">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Deadlines</span>
@@ -18690,7 +18742,7 @@ font-size: 8pt;
 <div class="view" data-view="kalendar" data-nazev="Calendar">
 <div class="screen s-kalendar" data-slot="kalendar">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="celo-tok">
         <!-- Header is a 44 / 1fr / 44 grid: stepper, centered month
@@ -18842,7 +18894,7 @@ font-size: 8pt;
 
 <div class="view" data-view="seo" data-nazev="SEO">
 <div class="screen s-seo">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i>
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
 <div class="stage crm-shell">
   <header class="crm-heading"><div><h1>SEO studio</h1><p>Search performance, site health and the work that moves them.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-seo-import>Import Search Console</button><button class="neu-btn" type="button" data-go="radar">Opportunity radar</button></div></header>
   <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" data-seo-file hidden>
@@ -18876,7 +18928,7 @@ font-size: 8pt;
 <div class="view" data-view="radar" data-nazev="Radar">
 <div class="screen s-radar" data-slot="radar">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl" data-p="nazev"></span>
@@ -19555,7 +19607,7 @@ __|</pre>
 <div class="view" data-view="outreach" data-nazev="Outreach">
 <div class="screen s-outreach" data-slot="outreach">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Outreach</span>
@@ -19710,7 +19762,7 @@ __|</pre>
 <div class="view" data-view="automation-leads" data-nazev="Leads">
 <div class="screen s-leads">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Leads</span>
@@ -19856,7 +19908,7 @@ __|</pre>
 <div class="view" data-view="automation-sends" data-nazev="Sends">
 <div class="screen s-sends">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Sends</span>
@@ -20019,7 +20071,7 @@ __|</pre>
 <div class="view" data-view="automation-accounts" data-nazev="Accounts">
 <div class="screen s-accounts">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Accounts</span>
@@ -20197,7 +20249,7 @@ __|</pre>
 <div class="view" data-view="automation-replies" data-nazev="Replies">
 <div class="screen s-replies">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Replies</span>
@@ -20348,7 +20400,7 @@ __|</pre>
 <div class="view" data-view="automation" data-nazev="Automation">
 <div class="screen s-auto">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Automations</span>
@@ -20961,7 +21013,7 @@ __|</pre>
 <div class="view" data-view="board" data-nazev="Board">
 <div class="screen s-board">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="head-line mt3">
         <span class="lbl">Roster</span>
@@ -21181,7 +21233,7 @@ __|</pre>
 <div class="view" data-view="report" data-nazev="Report">
 <div class="screen s-report">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- Hlavička obrazovky stojí nad oběma drahami: je to stavový řádek,
            tedy kde jsem, plus jediné nové ovládání, Export. Samotnou
@@ -21667,7 +21719,7 @@ __|</pre>
 <div class="view" data-view="ukony" data-nazev="Actions">
 <div class="screen s-ukony">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <span class="lbl mt3">Actions</span>
       <div class="rule bleed mt2"></div>
@@ -21882,7 +21934,7 @@ __|</pre>
 <div class="view" data-view="github" data-nazev="GitHub">
 <div class="screen s-github">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- Okno souboru stojí napsané u čísel, ne v tooltipu: období
            souboru není období reportu, pravidlo 5 z tym/README.md.
@@ -22425,7 +22477,7 @@ __|</pre>
 <div class="view" data-view="pripojeni" data-nazev="GitHub connection">
 <div class="screen s-pripojeni">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- Hlavička je jeden řádek. Stav připojení v ní do 20. srpna
            stával jako rytý popisek vpravo; přestěhoval se o řádek níž do
@@ -22764,7 +22816,7 @@ __|</pre>
 <div class="view" data-view="prihlaseni" data-nazev="Sign in">
 <div class="screen s-prihlaseni">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden data-kryti="0.14"></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- Šipka zpátky je skrytá ve znamení a modul ji odkrývá. Dokud
            přihlášení není povinná brána (viz BRANA v app.js), chodí se
@@ -23140,7 +23192,7 @@ __|</pre>
 <div class="view" data-view="data" data-nazev="Data and backup">
 <div class="screen s-data">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- Hlavička je jeden řádek, ne dva. Šipka zpátky s názvem obrazovky
            vlevo, odkdy jsou data vpravo. Je to i to, co žádá Apple HIG:
@@ -23450,7 +23502,7 @@ __|</pre>
 <div class="view" data-view="nastaveni" data-nazev="Settings">
 <div class="screen s-nastaveni">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- PRUH O NEPŘIHLÁŠENÉM STAVU (q-banner, vlna 16, položka 23
            auditu). Od vlny 13 je jediná trvalá kopie dat databáze, takže
@@ -24200,7 +24252,7 @@ __|</pre>
 <div class="view" data-view="soukromi" data-nazev="Privacy policy">
 <div class="screen s-soukromi">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <!-- PRŮBĚH ČTENÍ, druhá vlna (motion.dev/docs/scroll, Motion
            12.23: scroll() jako ScrollTimeline, tady rovnou v CSS přes
@@ -24567,7 +24619,7 @@ __|</pre>
 <div class="view" data-view="cashflow" data-nazev="Cashflow">
 <div class="screen s-cashflow">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <span class="lbl mt3">Cashflow</span>
       <div class="stats cisla mt2">
@@ -24669,7 +24721,8 @@ __|</pre>
 
 <div class="view" data-view="pipeline" data-nazev="Pipeline">
 <div class="screen s-pipeline">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Sales pipeline</h1><p>From the first conversation to a finished handover.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">Clients</button><button class="neu-btn" type="button" data-go="nova">New opportunity</button></div></header><p data-p="crmStav" role="status"></p><p data-p="crmChyba" role="alert" hidden></p><div class="crm-metrics"><div><span>Unbilled open work</span><strong data-p="crmCelkem"></strong></div><div><span>Weighted expected revenue</span><strong data-p="crmVazene"></strong></div><div><span>Decisions</span><strong><span data-p="crmVyhry"></span> won / <span data-p="crmProhry"></span> lost</strong></div></div><section class="crm-panel crm-board"><div class="crm-section-head"><h2>Opportunity board</h2><p>Drag cards, or choose a phase on each card.</p></div><div class="kanban crm-kanban" data-p="crmKanban"></div><p>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p></section><div class="crm-three"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmKontakty"></div><div class="crm-toolbar"><span>7 days: <b data-p="crmSedm"></b></span><span>14 days: <b data-p="crmCtrnact"></b></span><span>30 days: <b data-p="crmTricet"></b></span></div></section><section class="crm-panel"><h2>Create a proposal draft</h2><form data-crm-form="draft" class="crm-form"><label>Client<select name="klient" data-p="crmKlienti" required></select></label><label>Scope template<select name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label><label>Price, Kč<input name="cena" type="number" min="1" step="1" required></label><button class="neu-btn" type="submit">Create draft</button></form></section><section class="crm-panel"><h2>Sales intelligence</h2><h3>Decline reasons</h3><div data-p="crmDuvody"></div><h3>Lead sources</h3><div class="row"><span>Referral</span><b data-p="crmZdrojReferral"></b></div><div class="row"><span>Web</span><b data-p="crmZdrojWeb"></b></div><div class="row"><span>Portal</span><b data-p="crmZdrojPortal"></b></div><h3>Commission</h3><div data-p="crmProvize"></div></section></div></div><div class="dock neu-card">
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Sales pipeline</h1><p>From the first conversation to a finished handover.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">Clients</button><button class="neu-btn" type="button" data-go="nova">New opportunity</button></div></header><p data-p="crmStav" role="status"></p><p data-p="crmChyba" role="alert" hidden></p><div class="crm-metrics"><div><span>Unbilled open work</span><strong data-p="crmCelkem"></strong></div><div><span>Weighted expected revenue</span><strong data-p="crmVazene"></strong></div><div><span>Decisions</span><strong><span data-p="crmVyhry"></span> won / <span data-p="crmProhry"></span> lost</strong></div></div><section class="crm-panel crm-board"><div class="crm-section-head"><h2>Opportunity board</h2><p>Drag cards, or choose a phase on each card.</p></div><div class="kanban crm-kanban" data-p="crmKanban"></div><p>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p></section><div class="crm-three"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmKontakty"></div><div class="crm-toolbar"><span>7 days: <b data-p="crmSedm"></b></span><span>14 days: <b data-p="crmCtrnact"></b></span><span>30 days: <b data-p="crmTricet"></b></span></div></section><section class="crm-panel"><h2>Create a proposal draft</h2><form data-crm-form="draft" class="crm-form"><label>Client<select name="klient" data-p="crmKlienti" required></select></label><label>Scope template<select name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label><label>Price, Kč<input name="cena" type="number" min="1" step="1" required></label><button class="neu-btn" type="submit">Create draft</button></form></section><section class="crm-panel"><h2>Sales intelligence</h2><h3>Decline reasons</h3><div data-p="crmDuvody"></div><h3>Lead sources</h3><div class="row"><span>Referral</span><b data-p="crmZdrojReferral"></b></div><div class="row"><span>Web</span><b data-p="crmZdrojWeb"></b></div><div class="row"><span>Portal</span><b data-p="crmZdrojPortal"></b></div><h3>Commission</h3><div data-p="crmProvize"></div></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -24686,7 +24739,8 @@ __|</pre>
 
 <div class="view" data-view="klient-plus" data-nazev="Client plus">
 <div class="screen s-klientplus">
-    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1><span data-p="kpJmeno"></span></h1><p><span data-p="kpOdkud"></span></p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">All clients</button><button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button></div></header><div class="crm-metrics"><div><span>Paid invoices</span><strong data-p="kpUtratil"></strong><small>Kč collected</small></div><div><span>Jobs</span><strong data-p="kpZakazek"></strong></div><div><span>People</span><strong data-p="kpOsob"></strong></div></div><div class="crm-workspace"><div class="crm-rail"><section class="crm-panel"><h2>Relationship profile</h2><div data-p="kpProfil"></div><div class="crm-toolbar" data-p="kpPrevod" hidden><button class="neu-btn" type="button" data-akce="crmPreved">Convert to client</button><button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button></div></section><section class="crm-panel"><h2>Contact persons</h2><div data-p="kpOsoby"></div><details class="crm-disclosure"><summary>Add a contact person</summary><form data-contact-form class="crm-form"><label>Name<input name="jmeno" maxlength="80" required></label><label>Role<input name="role" maxlength="80"></label><label>Email<input name="mail" type="email" maxlength="120"></label><label>Phone<input name="tel" type="tel" maxlength="40"></label><button class="neu-btn" type="submit">Save contact</button></form></details></section><section class="crm-panel"><h2>Conversation log</h2><div data-p="kpDenik"></div></section><section class="crm-panel"><h2>Active work</h2><div data-p="kpZakazky"></div></section><section class="crm-panel"><h2>Relationship timeline</h2><div data-p="kpHistorie"></div></section></div><aside class="crm-rail"><section class="crm-panel"><h2>Service agreement</h2><form data-agreement-form class="crm-form"><label>Service level<input name="sla" maxlength="120" data-p="kpSlaInput"></label><label>Relationship rating<select name="hodnoceni" data-p="kpRatingInput"><option value="0">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label><button class="neu-btn" type="submit">Save agreement</button></form><p data-p="kpGdpr"></p><button class="neu-btn" type="button" data-akce="kpGdpr">Update consent</button></section><section class="crm-panel"><h2>Next steps</h2><div data-p="kpFronta"></div></section><section class="crm-panel"><h2>Site audit</h2><div data-p="kpSeo"></div></section><section class="crm-panel"><h2>Conversion audit</h2><div data-p="kpAudit"></div></section><p data-p="crmChyba" role="alert" hidden></p><p data-p="crmStav" role="status"></p></aside></div></div><div class="dock neu-card">
+    <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1><span data-p="kpJmeno"></span></h1><p><span data-p="kpOdkud"></span></p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">All clients</button><button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button></div></header><div class="crm-metrics"><div><span>Paid invoices</span><strong data-p="kpUtratil"></strong><small>Kč collected</small></div><div><span>Jobs</span><strong data-p="kpZakazek"></strong></div><div><span>People</span><strong data-p="kpOsob"></strong></div></div><div class="crm-workspace"><div class="crm-rail"><section class="crm-panel"><h2>Relationship profile</h2><div data-p="kpProfil"></div><div class="crm-toolbar" data-p="kpPrevod" hidden><button class="neu-btn" type="button" data-akce="crmPreved">Convert to client</button><button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button></div></section><section class="crm-panel"><h2>Contact persons</h2><div data-p="kpOsoby"></div><details class="crm-disclosure"><summary>Add a contact person</summary><form data-contact-form class="crm-form"><label>Name<input name="jmeno" maxlength="80" required></label><label>Role<input name="role" maxlength="80"></label><label>Email<input name="mail" type="email" maxlength="120"></label><label>Phone<input name="tel" type="tel" maxlength="40"></label><button class="neu-btn" type="submit">Save contact</button></form></details></section><section class="crm-panel"><h2>Conversation log</h2><div data-p="kpDenik"></div></section><section class="crm-panel"><h2>Active work</h2><div data-p="kpZakazky"></div></section><section class="crm-panel"><h2>Relationship timeline</h2><div data-p="kpHistorie"></div></section></div><aside class="crm-rail"><section class="crm-panel"><h2>Service agreement</h2><form data-agreement-form class="crm-form"><label>Service level<input name="sla" maxlength="120" data-p="kpSlaInput"></label><label>Relationship rating<select name="hodnoceni" data-p="kpRatingInput"><option value="0">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label><button class="neu-btn" type="submit">Save agreement</button></form><p data-p="kpGdpr"></p><button class="neu-btn" type="button" data-akce="kpGdpr">Update consent</button></section><section class="crm-panel"><h2>Next steps</h2><div data-p="kpFronta"></div></section><section class="crm-panel"><h2>Site audit</h2><div data-p="kpSeo"></div></section><section class="crm-panel"><h2>Conversion audit</h2><div data-p="kpAudit"></div></section><p data-p="crmChyba" role="alert" hidden></p><p data-p="crmStav" role="status"></p></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -24704,7 +24758,7 @@ __|</pre>
 <div class="view" data-view="provoz" data-nazev="Operations">
 <div class="screen s-provoz">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <span class="lbl mt3">Operations</span>
       <div class="stats cisla mt2">
@@ -24813,7 +24867,7 @@ __|</pre>
 <div class="view" data-view="dokumenty" data-nazev="Documents">
 <div class="screen s-dokumenty">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <span class="lbl mt3">Documents</span>
       <div class="stats cisla mt2">
@@ -24918,7 +24972,7 @@ __|</pre>
 <div class="view" data-view="ridic" data-nazev="Driver overview">
 <div class="screen s-ridic">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <span class="lbl mt3">Driver overview</span>
 
@@ -25031,7 +25085,7 @@ __|</pre>
 <div class="view" data-view="knihovna" data-nazev="Component library">
 <div class="screen s-knihovna">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-    <div class="stage">
+<div class="stage">
 
       <div class="title mt3">Components</div>
       <!-- Počet skupin je změřený, ne opsaný: sonda vlny 18 nad sestavením
@@ -30377,17 +30431,71 @@ function utratil(id) {
       return a + (Number(x.castka) || 0);
     }, 0);
   }
+function souhrnyKlientu() {
+    var podleId = {};
+    var zakazkaKlienta = {};
+    var dnesniDen = den(dnes());
+    function ma(id) { return id && podleId[id]; }
+    function pridejKontakt(id, kdy) {
+      if (!ma(id) || !kdy || kdy > dnesniDen) return;
+      if (kdy > podleId[id].kdy) podleId[id].kdy = kdy;
+    }
+    function proKlienty(x, majitelZakazky, fn) {
+      var ids = {};
+      if (ma(majitelZakazky)) ids[majitelZakazky] = true;
+      if (x && ma(x.klient)) ids[x.klient] = true;
+      Object.keys(ids).forEach(fn);
+    }
+    (db.klienti || []).forEach(function (k) {
+      if (k) podleId[k.id] = { kdy: '', obrat: 0 };
+    });
+    (db.zakazky || []).forEach(function (z) {
+      if (!z || !ma(z.klient)) return;
+      zakazkaKlienta[z.id] = z.klient;
+      (z.historie || []).forEach(function (h) { if (h) pridejKontakt(z.klient, h.kdy); });
+    });
+    (db.klienti || []).forEach(function (k) { if (k) pridejKontakt(k.id, k.prvni); });
+    (db.platby || []).forEach(function (x) {
+      if (!x) return;
+      proKlienty(x, zakazkaKlienta[x.zakazka], function (id) {
+        pridejKontakt(id, x.vystaveno);
+        pridejKontakt(id, x.zaplaceno);
+        if (x.zaplaceno) podleId[id].obrat += Number(x.castka) || 0;
+      });
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || !ma(n.klient)) return;
+      pridejKontakt(n.klient, n.odeslano);
+      pridejKontakt(n.klient, n.odpoved);
+    });
+    var zapsane = {};
+    (db.aktivity || []).forEach(function (a) {
+      if (!a) return;
+      if (a.zapis) zapsane[a.zapis] = true;
+      if (KONTAKTNI_DRUHY[a.druh]) pridejKontakt(a.klient, a.kdy);
+    });
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || zapsane[w.id]) return;
+      var majitel = zakazkaKlienta[w.vazba];
+      if (majitel) pridejKontakt(majitel, den(new Date(w.cas)));
+    });
+    var strop = 0;
+    Object.keys(podleId).forEach(function (id) { strop = Math.max(strop, podleId[id].obrat); });
+    return { podleId: podleId, strop: strop };
+  }
 var LHUTA_KLID = 90;
   var LHUTA_NEJ = 30;
 var TEPLO_STUDENY = 0.25;
 function nejvyssiObrat() {
     return db.klienti.reduce(function (a, k) { return k ? Math.max(a, utratil(k.id)) : a; }, 0);
   }
-function teplo(id, strop) {
-    var kdy = posledniKontakt(id);
+function teplo(id, strop, souhrny) {
+    var hotovy = souhrny && souhrny.podleId && souhrny.podleId[id];
+    var kdy = hotovy ? hotovy.kdy : posledniKontakt(id);
     var dnu = kdy ? Math.max(0, Math.round((dnes() - zDne(kdy)) / DEN)) : 0;
-    var s = strop === undefined ? nejvyssiObrat() : strop;
-    var podil = s > 0 ? Math.min(1, utratil(id) / s) : 0;
+    var s = souhrny ? souhrny.strop : (strop === undefined ? nejvyssiObrat() : strop);
+    var obrat = hotovy ? hotovy.obrat : utratil(id);
+    var podil = s > 0 ? Math.min(1, obrat / s) : 0;
     var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
     return { kdy: kdy, dnu: dnu, lhuta: lhuta, teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta)) };
   }
@@ -31012,7 +31120,8 @@ STAVY_KLIENTA: STAVY_KLIENTA, DRUHY_AKTIVITY: DRUHY_AKTIVITY,
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
-    utratil: utratil, teplo: teplo, followup: followup, dnesObvolat: dnesObvolat,
+    utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
+    followup: followup, dnesObvolat: dnesObvolat,
 novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,
 smazZapisy: smazZapisy,
@@ -49507,7 +49616,7 @@ function nejvyssiObrat() {
       return Math.max(a, utratil(k.id));
     }, 0);
   }
-function teplota(k, strop) { return D.teplo(k.id, strop); }
+function teplota(k, strop, souhrny) { return D.teplo(k.id, strop, souhrny); }
 function popisTepla(t) {
     return 'Relationship warmth, last contact ' + D.predDny(t.dnu) +
       ', limit ' + D.dnu(t.lhuta);
@@ -49724,15 +49833,20 @@ function kresliStavoveFiltry(el, karty, pece) {
     if (stav) stav.textContent = kolik ? D.kusy(kolik, 'filter') + ' on.' : '';
   }
 function poradiKaret() {
-    var strop = nejvyssiObrat();
+    var souhrny = D.souhrnyKlientu();
+    var strop = souhrny.strop;
     return D.db.klienti.map(function (k) {
-      return { k: k, t: teplota(k, strop), obrat: utratil(k.id) };
+      var hotovy = souhrny.podleId[k.id] || { obrat: 0 };
+      return { k: k, t: teplota(k, strop, souhrny), obrat: hotovy.obrat };
     }).sort(function (a, b) {
       if (a.t.teplo !== b.t.teplo) return a.t.teplo - b.t.teplo;
       return b.obrat - a.obrat;
     });
   }
 var rozbalena = null;
+var KLIENTU_DAVKA = 30;
+  var klientuViditelnych = KLIENTU_DAVKA;
+function resetujDavkuKlientu() { klientuViditelnych = KLIENTU_DAVKA; }
 function teloKarty(k) {
     var utraceno = cislo(utratil(k.id));
     var uzke = utraceno.replace(/[^0-9]/g, '').length >= 7 ? ' uzke' : '';
@@ -50017,6 +50131,7 @@ O.klienti = {
       el.addEventListener('input', function (e) {
         if (!e.target.matches('[data-crm-search]')) return;
         el.dataset.crmSearch = e.target.value.trim().toLowerCase();
+        resetujDavkuKlientu();
         O.klienti.kresli(el);
       });
       el.addEventListener('click', function (e) {
@@ -50033,14 +50148,22 @@ if (akce.indexOf('mistni') === 0) {
 if (akce === 'stav') {
           var klic = b.dataset.stav;
           if (stavFiltr[klic]) delete stavFiltr[klic]; else stavFiltr[klic] = true;
+          resetujDavkuKlientu();
           Z.cvak('kov');
           prerovnejKartoteku(el);
           return;
         }
         if (akce === 'stavVse') {
           stavFiltr = {};
+          resetujDavkuKlientu();
           Z.cvak('guma');
           prerovnejKartoteku(el);
+          return;
+        }
+        if (akce === 'viceKlientu') {
+          klientuViditelnych += KLIENTU_DAVKA;
+          Z.cvak('guma');
+          O.klienti.kresli(el);
           return;
         }
         if (akce === 'novy') { novaKarta(); return; }
@@ -50079,7 +50202,15 @@ kresliStavoveFiltry(el, karty, pece);
         return [x.k.jmeno, x.k.mail, x.k.tel, x.k.web, x.k.stitky, x.k.mesto].join(' ').toLowerCase().indexOf(dotaz) >= 0;
       });
       var zuzeno = vybrane.length !== karty.length;
-seznam(p(el, 'seznam'), vybrane.map(function (x) {
+      var zobrazene = vybrane.slice(0, klientuViditelnych);
+if (rozbalena && !zobrazene.some(function (x) { return x.k.id === rozbalena; })) {
+        var otevrena = vybrane.find(function (x) { return x.k.id === rozbalena; });
+        if (otevrena) {
+          if (zobrazene.length >= klientuViditelnych) zobrazene.pop();
+          zobrazene.unshift(otevrena);
+        }
+      }
+      seznam(p(el, 'seznam'), zobrazene.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
       }), zuzeno
         ? prazdno('Nobody matches',
@@ -50089,6 +50220,12 @@ seznam(p(el, 'seznam'), vybrane.map(function (x) {
             'No clients yet',
             'A card appears with the first job. You can add one here too.',
             'klienti', ASCII_SCHODY));
+var vice = p(el, 'clVice');
+      var zbyva = Math.max(0, vybrane.length - zobrazene.length);
+      if (vice) vice.hidden = zbyva === 0;
+      pis(el, 'clViceStav', zbyva
+        ? 'Showing ' + zobrazene.length + ' of ' + vybrane.length + ' clients'
+        : '');
 slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
@@ -65811,7 +65948,7 @@ var maDosed = jeVSeznamu(aktivniSlot);
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true">p.</span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true"></span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +

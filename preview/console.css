@@ -52,10 +52,17 @@ body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
 body.app.plochy .view > .screen > .dock { --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg); background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink); }
 body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
+body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
-body.plochy .dock :is(.slot.on,.medallion) { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
+  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important;
+  color:var(--neu-focus) !important;
+  box-shadow:var(--neu-in) !important;
+  outline:1px solid var(--neu-selected-border);
+  outline-offset:-2px;
+}
+body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
 body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
@@ -156,6 +163,8 @@ body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
 body.plochy.skin-noc .s-leads .row .k { color:#fff !important; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
+body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body.plochy .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
 body.plochy .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
 /* Gallery frames are phones even when the containing browser is desktop-sized. */
@@ -176,7 +185,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:12px; overflow:visible; }
   .console-toolbar { display:flex; align-items:center; justify-content:space-between; gap:24px; height:44px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
-  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background:var(--neu-face); box-shadow:var(--neu-in) !important; font-size:30px; font-weight:650; }
+  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:11px; line-height:16px; font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; gap:12px; align-items:center; }
   body.app.plochy .dock .bok-povel { width:200px; margin:0; min-height:40px; }
@@ -187,11 +196,17 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; width:100%; height:66px; min-height:66px; margin:0; padding:8px 3px; border:0; border-radius:14px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:16px; letter-spacing:0; overflow:visible; white-space:normal; text-align:center; font-weight:550; }
-  body.app.plochy .dock .slots .bok-p.on { color:var(--neu-ink); background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+  body.app.plochy .dock .slots .bok-p.on,
+  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; box-shadow:var(--neu-in) !important; outline:1px solid var(--neu-selected-border); outline-offset:-2px; }
   body.app.plochy .dock .slots .bok-p::after { display:none; }
-  body.app.plochy .dock .slots .bok-p:hover { background:var(--sk-studna) !important; }
+  body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:204px 40px 48px !important; height:100dvh; scroll-padding-block:204px 48px; }
+  /* Stable gutters on both sides keep every CRM panel centered while a
+     native scrollbar is present. The 24px padding plus the 16px gutter
+     preserves the same 40px optical margin as the other workspaces. */
+  body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:24px !important; scrollbar-gutter:stable both-edges; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
+  body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(280px, .36fr); gap:28px; max-width:1800px; margin:auto; }
   .console-main { --console-pad:32px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
@@ -203,10 +218,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-nabidka .mods { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
-  body.app.plochy .view > .screen > .dock { height:218px; }
+  body.app.plochy .view > .screen > .dock { height:160px; padding:8px 14px; }
+  body.app.plochy .dock .bok { gap:6px; }
+  body.app.plochy .dock .console-toolbar { min-height:42px; height:42px; }
   body.app.plochy .dock .slots { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
-  body.app.plochy .dock .slots .bok-p { height:60px; min-height:60px; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:254px !important; scroll-padding-top:254px; }
+  body.app.plochy .dock .slots .bok-p { height:44px; min-height:44px; gap:3px; padding:3px; }
+  body.app.plochy .dock .slots .bok-p svg { width:17px; height:17px; }
+  body.app.plochy .dock .slots .bok-p .nm { font-size:10px; line-height:13px; }
+  body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:192px !important; scroll-padding-top:192px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:150px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }

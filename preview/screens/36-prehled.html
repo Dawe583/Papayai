@@ -17,8 +17,6 @@
   .s-prehled .pr-titulek { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--neu-ink); overflow-wrap: anywhere; }
   .s-prehled .pr-datum { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-hlava-akce { display: flex; align-items: center; gap: 8px; flex: none; }
-  .s-prehled .pr-logo { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: var(--neu-radius-m); background: transparent; color: var(--neu-ink); cursor: pointer; }
-  .s-prehled .pr-logo-obr { width: 32px; height: 32px; background: var(--logo-svg) center / contain no-repeat; transition: transform 260ms var(--pruzina-prepinac, var(--ease)); }
 
   .s-prehled .pr-cta { flex: none; }
   /* Hero je jedna velka neu karta. Proc jedna: hlavni cislo ma byt jeden
@@ -86,7 +84,6 @@
   .s-prehled .pr-smer { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--neu-ink-3); transition: transform 180ms var(--ease), color 150ms var(--ease); }
   .s-prehled .pr-smer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) and (pointer: fine) {
-    .s-prehled .pr-logo:hover .pr-logo-obr { transform: scale(1.08) rotate(3deg); }
     .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
     .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
     .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
@@ -122,7 +119,6 @@
           <div class="pr-hlava-text"><h1 class="pr-titulek">Overview</h1><span class="pr-datum" data-p="datum">Today</span></div>
           <div class="pr-hlava-akce">
             <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
-            <button class="pr-logo" type="button" data-go="nabidka" aria-label="Open Papayai menu"><span class="pr-logo-obr" aria-hidden="true"></span></button>
           </div>
         </header>
         <section class="neu-card pr-hero" aria-label="Money and work">

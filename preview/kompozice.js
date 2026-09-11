@@ -1130,12 +1130,27 @@ const ZMER = async (vstup) => {
   /* PRAVIDLO 6, DOTYK. Pod 44 bodů smí být cíl jen tehdy, když má aspoň
      24 na 24 a jeho střed je od středu každého jiného cíle aspoň 24 bodů
      daleko (WCAG 2.2 AA, kritérium 2.5.8). Výjimka se tedy nezapisuje
-     ručně, ona se měří. */
-  const cile = vidne.filter(z => z.klik && (z.r - z.l) > 0.5 && (z.b - z.t) > 0.5);
+     ručně, ona se měří. Rozměr bere fyzický border box i klikací
+     pseudoprvek, kterým lehké textové ovladače rozšiřují hit area bez
+     nafouknutí řádku; ořezání hranou viewportu cíl nezmenšuje. */
+  const cile = vidne.filter(z => z.klik && z.el && z.el.isConnected);
+  function rozmerCile(el) {
+    const r = el.getBoundingClientRect();
+    let w = r.width, h = r.height;
+    ['::before', '::after'].forEach(pseudo => {
+      const s = getComputedStyle(el, pseudo);
+      if (s.display === 'none' || s.visibility === 'hidden' || s.pointerEvents === 'none' || s.content === 'none') return;
+      const pw = parseFloat(s.width), ph = parseFloat(s.height);
+      if (isFinite(pw)) w = Math.max(w, pw);
+      if (isFinite(ph)) h = Math.max(h, ph);
+    });
+    return { w: w, h: h };
+  }
   let dotykPod = 0;
   const dotykKde = [];
   cile.forEach(z => {
-    const w = z.r - z.l, h = z.b - z.t;
+    const fyzicky = rozmerCile(z.el);
+    const w = fyzicky.w, h = fyzicky.h;
     if (w >= 43.5 && h >= 43.5) return;
     let ok = w >= 23.5 && h >= 23.5;
     if (ok) {
@@ -1185,7 +1200,22 @@ const ZMER = async (vstup) => {
   }
 
   const okrajL = inkL < 1e8 ? inkL - padL : null;
-  const okrajP = inkR > -1e8 ? (padL + obsahW) - inkR : null;
+  /* Nativní posuvník a jeho scrollovací plocha jsou viditelným pravým
+     okrajem pracovního okna, ne prázdnem za inkoustem. Přímý roler přes
+     celou obsahovou šířku proto může nést pravou osu sám; jinak Knihovna
+     na stole hlásí 15,6 px falešného okraje jen kvůli dráze posuvníku. */
+  const stageRect = stage.getBoundingClientRect();
+  let pravaHranaRoleru = -1e9;
+  [...stage.children].forEach(el => {
+    if (!videt(el)) return;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (!/^(auto|scroll|overlay)$/.test(s.overflowY) || el.scrollHeight <= el.clientHeight + 1) return;
+    const cilR = stageRect.left + stage.clientWidth - padR;
+    if (Math.abs(r.right - cilR) > 1) return;
+    pravaHranaRoleru = Math.max(pravaHranaRoleru, r.right - stageRect.left);
+  });
+  const inkRProOkraj = Math.max(inkR, pravaHranaRoleru);
+  const okrajP = inkRProOkraj > -1e8 ? (padL + obsahW) - inkRProOkraj : null;
   const okraj = (okrajL === null || okrajP === null) ? 0 : Math.abs(okrajL - okrajP);
 
   const mimo4 = [...proklady.keys()].filter(v => Math.abs(v - Math.round(v / 4) * 4) > 0.5);

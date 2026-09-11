@@ -149,19 +149,11 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     const hiddenContent = await desktop.locator('.view.on .fx-reveal').evaluateAll(elements =>
       elements.filter(el => getComputedStyle(el).opacity === '0').length);
     assert.equal(hiddenContent, 0, 'Motion may enhance content but must never be required to see it');
-    const desktopChrome = await desktop.locator('.view.on .statusbar').evaluate(el => {
-      const style = getComputedStyle(el);
-      return {
-        display: style.display,
-        visibility: style.visibility,
-        pointerEvents: style.pointerEvents,
-        height: el.getBoundingClientRect().height
-      };
-    });
-    assert.notEqual(desktopChrome.display, 'none', 'Desktop status-bar space must remain stable');
-    assert.equal(desktopChrome.visibility, 'hidden', 'Phone status bar must not leak into desktop chrome');
-    assert.equal(desktopChrome.pointerEvents, 'none', 'Hidden desktop phone chrome must not intercept input');
-    assert(desktopChrome.height > 0, 'Hidden desktop phone chrome must preserve layout geometry');
+    assert.equal(await desktop.locator('.view.on .statusbar, .view.on .notch').count(), 0,
+      'Generated desktop app must not retain simulated phone chrome');
+    const desktopStage = await desktop.locator('.view.on .stage.crm-shell').boundingBox();
+    assert(desktopStage && Math.abs(desktopStage.x) <= 1 && Math.abs(desktopStage.width - 1440) <= 1,
+      'CRM workspace must span the desktop without an invisible status-bar offset');
     await desktop.evaluate(() => Etalon.app.jdi('prehled'));
     await desktop.waitForTimeout(16);
     const desktopNavState = await desktop.locator('.view.on .dock').evaluate(dock => {
@@ -170,29 +162,29 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       const a = getComputedStyle(active);
       const i = getComputedStyle(inactive);
       const probe = document.createElement('i');
-      probe.style.cssText = 'position:fixed;visibility:hidden;background:var(--neu-key-top)';
+      probe.style.cssText = 'position:fixed;visibility:hidden;background:var(--neu-povrch)';
       document.body.appendChild(probe);
-      const keyTop = getComputedStyle(probe).backgroundColor;
-      probe.style.background = 'var(--neu-key-bottom)';
-      const keyBottom = getComputedStyle(probe).backgroundColor;
+      const selectedTop = getComputedStyle(probe).backgroundColor;
+      probe.style.background = 'var(--neu-bottom)';
+      const selectedBottom = getComputedStyle(probe).backgroundColor;
       probe.remove();
       return {
         activeColor: a.color,
         inactiveColor: i.color,
         activeBackground: a.backgroundImage,
         inactiveBackground: i.backgroundImage,
-        keyTop,
-        keyBottom
+        selectedTop,
+        selectedBottom
       };
     });
     assert.notEqual(desktopNavState.activeColor, desktopNavState.inactiveColor,
       'Selected desktop navigation needs a distinct foreground token');
     assert.notEqual(desktopNavState.activeBackground, desktopNavState.inactiveBackground,
-      'Selected desktop navigation needs the same distinct key face as mobile');
-    assert(desktopNavState.activeBackground.includes(desktopNavState.keyTop),
-      'Selected desktop navigation must use --neu-key-top');
-    assert(desktopNavState.activeBackground.includes(desktopNavState.keyBottom),
-      'Selected desktop navigation must use --neu-key-bottom');
+      'Selected desktop navigation needs a distinct pressed face');
+    assert(desktopNavState.activeBackground.includes(desktopNavState.selectedTop),
+      'Selected desktop navigation must use the light Surface top');
+    assert(desktopNavState.activeBackground.includes(desktopNavState.selectedBottom),
+      'Selected desktop navigation must use the light Surface bottom');
     await desktop.close();
 
     const mobileLarge = await browser.newPage({ viewport: { width: 480, height: 900 } });
@@ -201,8 +193,8 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     await mobileLarge.waitForFunction(() => window.Etalon && Etalon.app && Etalon.premium);
     await mobileLarge.evaluate(() => document.getElementById('zamek')?.click());
     await mobileLarge.evaluate(() => Etalon.app.jdi('klienti'));
-    const mobileStatus = await mobileLarge.locator('.view.on .statusbar').evaluate(el => getComputedStyle(el).display);
-    assert.equal(mobileStatus, 'none', 'The PWA must use the real mobile safe area, not simulated OS chrome');
+    assert.equal(await mobileLarge.locator('.view.on .statusbar, .view.on .notch').count(), 0,
+      'The PWA must use the real mobile safe area, not simulated OS chrome');
     await mobileLarge.close();
 
     const tablet = await browser.newPage({ viewport: { width: 820, height: 1180 } });

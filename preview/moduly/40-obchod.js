@@ -548,10 +548,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       i v posledním kontaktu" v projdi.js to hlídá. */
   function posledniKontakt(k) { return D.posledniKontakt(k.id); }
 
-  /** Nejvyšší obrat mezi klienty, strop pro teplo. Počítá se jednou na
-      překreslení seznamu (poradiKaret), ne pro každou kartu zvlášť:
-      D.teplo() bez stropu si ho počítá samo a nad šesti kartami
-      zkušebních dat by to bylo šest průchodů platbami navíc. */
+  /** Nejvyšší obrat mezi klienty, strop pro teplo v detailu jedné karty.
+      Kartotéka používá D.souhrnyKlientu(), protože nad stovkami karet
+      musí obrat i poslední kontakt vzniknout jedním průchodem. */
   function nejvyssiObrat() {
     return D.db.klienti.reduce(function (a, k) {
       return Math.max(a, utratil(k.id));
@@ -564,7 +563,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       data.js, protože D.dnesObvolat() řadí studené karty podle téhož
       čísla a dvě kopie by se rozešly; teplo karty před přepojením
       a po něm je nad zkušebními daty stejné (hlášení D5). */
-  function teplota(k, strop) { return D.teplo(k.id, strop); }
+  function teplota(k, strop, souhrny) { return D.teplo(k.id, strop, souhrny); }
 
   function popisTepla(t) {
     return 'Relationship warmth, last contact ' + D.predDny(t.dnu) +
@@ -913,9 +912,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nejvíc, tedy nejchladnější karta. Při stejném chladu rozhoduje obrat:
       u toho, kdo mi vydělal víc, je ticho dražší. */
   function poradiKaret() {
-    var strop = nejvyssiObrat();
+    var souhrny = D.souhrnyKlientu();
+    var strop = souhrny.strop;
     return D.db.klienti.map(function (k) {
-      return { k: k, t: teplota(k, strop), obrat: utratil(k.id) };
+      var hotovy = souhrny.podleId[k.id] || { obrat: 0 };
+      return { k: k, t: teplota(k, strop, souhrny), obrat: hotovy.obrat };
     }).sort(function (a, b) {
       if (a.t.teplo !== b.t.teplo) return a.t.teplo - b.t.teplo;
       return b.obrat - a.obrat;
@@ -928,6 +929,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // navíc přibylo jako desáté pole, které nemá co dělat v záloze ani ve
   // frontě na server.
   var rozbalena = null;
+
+  // Kartotéka může mít stovky vztahů. Výpočty a filtry dál pracují nad celou
+  // sadou, ale DOM dostává po třiceti kartách; právě počet těžkých karet,
+  // vizitek a místních nabídek způsoboval největší prodlevu obrazovky.
+  var KLIENTU_DAVKA = 30;
+  var klientuViditelnych = KLIENTU_DAVKA;
+
+  function resetujDavkuKlientu() { klientuViditelnych = KLIENTU_DAVKA; }
 
   /** Tělo rozbalené karty, .q-karta-telo z knihovny. Pořadí je přenesené
       z bývalého Detailu klienta: dvě čísla, jak platí, další krok, zakázky,
@@ -1427,6 +1436,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('input', function (e) {
         if (!e.target.matches('[data-crm-search]')) return;
         el.dataset.crmSearch = e.target.value.trim().toLowerCase();
+        resetujDavkuKlientu();
         O.klienti.kresli(el);
       });
       el.addEventListener('click', function (e) {
@@ -1452,14 +1462,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'stav') {
           var klic = b.dataset.stav;
           if (stavFiltr[klic]) delete stavFiltr[klic]; else stavFiltr[klic] = true;
+          resetujDavkuKlientu();
           Z.cvak('kov');
           prerovnejKartoteku(el);
           return;
         }
         if (akce === 'stavVse') {
           stavFiltr = {};
+          resetujDavkuKlientu();
           Z.cvak('guma');
           prerovnejKartoteku(el);
+          return;
+        }
+        if (akce === 'viceKlientu') {
+          klientuViditelnych += KLIENTU_DAVKA;
+          Z.cvak('guma');
+          O.klienti.kresli(el);
           return;
         }
         if (akce === 'novy') { novaKarta(); return; }
@@ -1519,10 +1537,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return [x.k.jmeno, x.k.mail, x.k.tel, x.k.web, x.k.stitky, x.k.mesto].join(' ').toLowerCase().indexOf(dotaz) >= 0;
       });
       var zuzeno = vybrane.length !== karty.length;
-      // Prázdno mluví o tom, PROČ je prázdno. Zúžená krabice bez karet
-      // není prázdná kartotéka, je to zapnutý štítek, a věta na to musí
-      // umět ukázat, jinak vypadá jako ztracené karty.
-      seznam(p(el, 'seznam'), vybrane.map(function (x) {
+      var zobrazene = vybrane.slice(0, klientuViditelnych);
+      // Nově založená nebo právě otevřená karta musí zůstat na očích, i když
+      // ji pořadí podle tepla posadí za první dávku. Pořád kreslíme nejvýš 30,
+      // pouze poslední kus dávky dočasně nahradí karta, se kterou se pracuje.
+      if (rozbalena && !zobrazene.some(function (x) { return x.k.id === rozbalena; })) {
+        var otevrena = vybrane.find(function (x) { return x.k.id === rozbalena; });
+        if (otevrena) {
+          if (zobrazene.length >= klientuViditelnych) zobrazene.pop();
+          zobrazene.unshift(otevrena);
+        }
+      }
+      seznam(p(el, 'seznam'), zobrazene.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
       }), zuzeno
         ? prazdno('Nobody matches',
@@ -1532,6 +1558,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             'No clients yet',
             'A card appears with the first job. You can add one here too.',
             'klienti', ASCII_SCHODY));
+
+      var vice = p(el, 'clVice');
+      var zbyva = Math.max(0, vybrane.length - zobrazene.length);
+      if (vice) vice.hidden = zbyva === 0;
+      pis(el, 'clViceStav', zbyva
+        ? 'Showing ' + zobrazene.length + ' of ' + vybrane.length + ' clients'
+        : '');
 
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
