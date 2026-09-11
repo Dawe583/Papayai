@@ -1,4 +1,23 @@
-# iOS, balíček EtalonUI
+# iOS a macOS
+
+Hotový obal aplikace je v `ios/Papayai/`. Sdílené schéma staví nativní
+macOS appku i nepodepsanou iOS appku. Workflow `.github/workflows/obal.yml`
+odevzdává dvě cesty:
+
+- `Papayai-mac.dmg`, instalační obraz s ad hoc podepsanou `Papayai.app`
+- `Papayai-ios.ipa`, nepodepsaný balíček pro pozdější lokální podpis
+
+Kontroly repozitáře:
+
+```sh
+python3 ios/Papayai/nasucho.py
+python3 ios/Papayai/store.py
+```
+
+Podrobnosti k obalu a ručnímu buildu jsou v `ios/Papayai/README.md`.
+Cloudové vydání, Team ID a certifikáty se do repozitáře nepřidávají.
+
+## EtalonUI
 
 Základ návrhového systému pro appku Etalon, přeložený z hotového CSS do SwiftUI.
 

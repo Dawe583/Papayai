@@ -30,7 +30,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
     let measured = 0;
     for (const width of [402, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: width === 402 ? 874 : 900 });
       for (const skin of ['den', 'noc']) {
         await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
@@ -48,7 +48,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
             };
           });
           assert.equal(result.view, view);
-          assert.equal(result.color, skin === 'den' ? 'rgb(217, 222, 228)' : 'rgb(38, 45, 54)', view);
+          assert.equal(result.color, skin === 'den' ? 'rgb(213, 219, 226)' : 'rgb(32, 40, 50)', view);
           assert.equal(result.image, 'none', view);
           assert.equal(result.hidden, 0, view + ': hidden');
           assert.equal(result.blur, 0, view + ': blur');
@@ -74,16 +74,56 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
           const box = await menu.boundingBox();
           assert.equal(box.width, 52, 'Console module launcher must retain its 52px touch target');
           assert.equal(box.height, 52);
-          assert.equal(await menu.locator('.face').evaluate(x => getComputedStyle(x, '::after').content), '"+"', 'The module launcher must keep its visible plus symbol');
+          const plus = await menu.evaluate(el => {
+            const nodes = [el, ...el.querySelectorAll('*')];
+            return nodes.flatMap(node => [node.textContent, getComputedStyle(node, '::before').content, getComputedStyle(node, '::after').content]).join(' ');
+          });
+          assert(!plus.includes('+'), 'The workspace launcher must not expose the old plus sign');
+          assert.equal(await menu.locator('.menu-znak').count(), 1, 'The launcher must use the four-field workspace mark');
           const slots = await page.locator('.view.on .dock .slots .slot').evaluateAll(xs => xs.map(x => {
             const b = x.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
             return { width: b.width, height: b.height, left: b.left, right: b.right, clickable: x === hit || x.contains(hit) };
           }));
           assert.equal(slots.length, 4, 'Mobile quick routes must flank the module launcher');
           assert(slots.every(x => x.width >= 44 && x.height >= 44 && x.left >= 0 && x.right <= width && x.clickable), 'Every mobile quick route must fit, retain its target and receive pointer hits');
-          await menu.click();
+          const response = await menu.evaluate(async el => {
+            const t = performance.now();
+            el.click();
+            const sync = performance.now() - t;
+            const frame = await new Promise(resolve => requestAnimationFrame(() => resolve(performance.now() - t)));
+            const durations = [...document.querySelectorAll('.view.on .stage')].flatMap(x => x.getAnimations({ subtree: true })).map(x => x.effect && x.effect.getTiming().duration).filter(Number.isFinite);
+            return { sync, frame, max: durations.length ? Math.max(...durations) : 0 };
+          });
+          assert(response.sync < 50, 'Launcher handler must not block the first response: ' + JSON.stringify(response));
+          assert(response.frame < 80, 'Launcher must paint within five frames: ' + JSON.stringify(response));
+          assert(response.max <= 300, 'Menu arrival must settle within 300 ms: ' + JSON.stringify(response));
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka');
-          assert.equal(await page.locator('.view.on .mods > .mod').count(), 15, 'Mobile menu must expose all fifteen modules');
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
+          await page.waitForTimeout(240);
+          await menu.hover();
+          await page.mouse.down();
+          await page.waitForTimeout(600);
+          await page.mouse.up();
+          await page.waitForTimeout(50);
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka', 'Holding or tapping the launcher may only open the workspace menu');
+          assert.equal(await page.locator('.view.on .mods > .mod:not([data-menu-utility])').count(), 15, 'Mobile menu must retain all fifteen destinations');
+          assert.equal(await page.locator('.view.on .mods > .mod[data-menu-utility][data-go="zapis"]').count(), 1, 'Voice capture must be one explicit menu utility');
+          const centered = await page.locator('.view.on .console-main').evaluate(x => {
+            const b = x.getBoundingClientRect();
+            return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+          });
+          assert(Math.abs(centered.x - 201) <= 1, 'Mobile workspace menu must be horizontally centered');
+          assert(Math.abs(centered.y - 437) <= 24, 'Mobile workspace menu must be visually centered in the phone viewport: ' + JSON.stringify(centered));
+          await page.locator('.view.on [data-menu-utility][data-go="zapis"]').click();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'zapis', 'Voice utility must open Capture without using the launcher');
+          assert.equal(await page.locator('.view.on [data-hlas-toggle]').count(), 1, 'Capture must expose its own recording control');
+          const voiceControl = page.locator('.view.on [data-hlas-toggle]');
+          await voiceControl.click();
+          assert(await voiceControl.evaluate(x => x.classList.contains('nahrava') && x.getAttribute('aria-pressed') === 'true'), 'Capture control must start recording on its own click');
+          await page.waitForTimeout(1100);
+          await voiceControl.click();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'hromadka', 'Second Capture click must stop and save the note');
+          await page.evaluate(() => Etalon.app.jdi('nabidka'));
           const held = page.locator('.view.on .mods > .mod[data-go="prehled"]');
           await held.hover();
           await page.mouse.down();
@@ -105,7 +145,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         const card = page.locator('.view.on .pr-hero');
         const recipes = skin === 'den' ? ELEVACE_CONSOLE : ELEVACE_CONSOLE_NOC;
         const material = await page.evaluate(recipes => {
-          const probe = document.createElement('div'); document.body.appendChild(probe);
+          const probe = document.createElement('div'); probe.style.transition = 'none'; document.body.appendChild(probe);
           const expected = {};
           for (const [key, recipe] of Object.entries(recipes)) {
             probe.style.setProperty('box-shadow', recipe, 'important');
@@ -127,7 +167,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         assert.equal(await capture.evaluate(x => getComputedStyle(x).outlineStyle), 'solid');
         // surface.css preserves a .01ms completion event under reduced motion.
         assert(await capture.evaluate(x => getComputedStyle(x).transitionDuration.split(',').every(n => parseFloat(n) <= .00001)), 'Reduced motion must be immediate, at most .01ms');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(255, 255, 255)' : 'rgb(24, 34, 45)');
+        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(255, 255, 255)' : 'rgb(20, 32, 43)');
         const contrast = await capture.evaluate(x => {
           const s = getComputedStyle(x);
           const rgb = text => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);

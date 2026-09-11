@@ -8400,6 +8400,22 @@ body.plochy a.q-odkaz:not(.tichy) {
   text-underline-offset: 3px;
 }
 
+/* SOUHRN DETAILU VLASTNI 44 BODU PRO PRST. Kresba muze zustat jednim
+   radkem, proto se neroztahuje sazba ani mezery. Neviditelny cil lezi
+   pres celou sirku souhrnu a jeho vysku overuje projdi.js bod po bodu. */
+body.plochy details > summary {
+  position: relative;
+}
+body.plochy details > summary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+
 /* NAJETÍ NA TLAČÍTKA KNIHOVNY (nález 15, střední; vkus H1, jen pod
    hover: hover a pointer: fine). knihovna.css dává lesk najetí
    (--sk-ovladac-najeti) jen třídě .je-najeti, kterou nasazuje skript

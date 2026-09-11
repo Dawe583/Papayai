@@ -12,7 +12,7 @@ z nich fungují dneska a nepotřebují od nikoho nic. Třetí je pro případ,
 | | co dostaneš | co to stojí | jak dlouho vydrží |
 | --- | --- | --- | --- |
 | 1. Web app | ikona na ploše, appka přes celou obrazovku, offline | nula, dvě klepnutí | napořád |
-| 2. Balíček pro Mac | .app v Aplikacích, ikona v Docku | nula, jedno kliknutí v Actions | napořád |
+| 2. Balíček pro Mac | .dmg s .app pro Aplikace | nula, jedno kliknutí v Actions | napořád |
 | 3. Balíček pro telefon | .ipa vedle App Store | nula, ale Apple ID a podpis | 7 dní, pak obnovit |
 
 Doporučení je cesta 1 na obojí a cesta 2 navrch, pokud chceš appku na
@@ -92,7 +92,7 @@ V repozitáři je na to `.github/workflows/obal.yml`. Postup:
 2. **Run workflow**, větev `main`, potvrdit.
 3. Počkat, je to zhruba deset minut.
 4. Dole na stránce běhu jsou dva artefakty. Stáhnout **Papayai-mac**.
-5. Rozbalit, `Papayai.app` přetáhnout do Aplikací.
+5. Rozbalit artefakt, otevřít `Papayai-mac.dmg` a `Papayai.app` přetáhnout na odkaz `Applications`.
 6. **První spuštění pravým tlačítkem a Otevřít**, ne dvojklikem.
 
 Artefakt z Actions ale vydrží **90 dní** a stáhne ho jen přihlášený.
@@ -113,7 +113,7 @@ zápisem si do sebe nemá pouštět cizí kód.**
 Tahle druhá práce je jediná část souboru, která **ještě neběžela**.
 První, ta stavějící, běžela dvakrát, viz čísla níž.
 
-Ten šestý krok je jediné místo, kde to zadrhne, a je dobré vědět proč.
+Ten šestý krok je jediné místo, kde to může zadrhnout, a je dobré vědět proč.
 Balíček je podepsaný nastojato, tedy sám sebou, ne certifikátem od Applu.
 Na tomhle Macu se spustí, ale protože přišel ze sítě, má na sobě značku
 karantény a Gatekeeper na dvojklik odpoví, že appka je z neověřeného
@@ -138,7 +138,7 @@ Workflow běžel 27. srpna dvakrát a obojí prošlo napoprvé.
 | build pro Mac | 43 s | 48 s |
 | build pro telefon | 19 s | 60 s |
 | celý běh | 79 s | 125 s |
-| `Papayai-mac.zip` | 1 423 983 B | odevzdán |
+| tehdejší `Papayai-mac.zip` | 1 423 983 B | odevzdán |
 | `Papayai-ios.ipa` | 1 439 705 B | odevzdán |
 
 Druhý běh je ten, který něco dokazuje. V prvním se podpis jen VYPSAL
@@ -147,6 +147,12 @@ zelený a nespustil by se až na stole. Druhý běh podpis ověřuje tvrdě,
 `codesign --verify --strict` a `grep -q 'Signature=adhoc'`, a k tomu
 kontroluje, že `Contents/Resources/Web/index.html` v balíčku doopravdy
 je. Krok "Zabalit Mac" prošel, takže obojí sedí.
+
+Současný workflow místo tehdejšího ZIP vyrábí `Papayai-mac.dmg`. Obraz
+po vytvoření ověří příkazem `hdiutil verify`, připojí jen ke čtení a znovu
+zkontroluje appku, podpis i přibalený `Web/index.html`. Historická čísla
+výš proto dokazují Xcode build a podpis, ne nový krok DMG; ten se definitivně
+ověří prvním během workflow po nahrání změny na GitHub.
 
 Deset minut z prvního odhadu tady nikdo nepotřeboval. Ani dvě.
 
@@ -158,6 +164,8 @@ repozitáře certifikát a Team ID Davidova účtu a repozitář je veřejný.
 
 Nepodepsaný `.ipa` je přesně to, co chtějí nástroje na boční instalaci.
 Podepíšou ho tvým Apple ID až v telefonu:
+
+Po rozbalení artefaktu je instalační soubor přímo `Papayai-ios.ipa`.
 
 - **SideStore**, fork AltStore, po jednorázovém spárování už nepotřebuje
   počítač a podepisuje si sám v telefonu. V roce 2026 je to ta cesta,

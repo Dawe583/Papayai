@@ -44,7 +44,7 @@ const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const { KOREN, DATA, SOUBORY, nacti, uloz, den, posun, zDne, denZUtc } = require('./spolecne');
+const { KOREN, DATA, SOUBORY, nacti, uloz, posun, zDne, denZUtc } = require('./spolecne');
 const { klient } = require('./github');
 const {
   sber, nedele, STROP_LIDI, STROP_PR, STROP_ISSUES, STROP_SLOUCENYCH, RADKU_STROP,
@@ -331,7 +331,7 @@ function clovekNavic(navrh, i) {
 
 async function main() {
   const dnes = new Date();
-  const d = (dnu) => den(posun(dnes, dnu));
+  const d = (dnu) => denZUtc(posun(dnes, dnu).getTime());
 
   // Kořenový tym.json se během zkoušky nesmí ani vytvořit, ani změnit.
   // Zapisuje se do tym/data přes TYM_CIL a tohle je důkaz, že se to
@@ -349,7 +349,22 @@ async function main() {
   uloz(NAVRH_POCTIVY, navrh);
 
   overit('verze je 1, tedy ta, kterou appka umí', navrh.verze === 1, String(navrh.verze));
-  overit('vzniklo je dnešek', navrh.vzniklo === den(dnes), navrh.vzniklo);
+  overit('vzniklo je dnešek', navrh.vzniklo === denZUtc(dnes.getTime()), navrh.vzniklo);
+  // V Praze je v 01:20 uz dalsi mistni den, GitHub ale stale posila
+  // predchozi UTC den. Tahle pevna nocni sonda drzi opravu i pres den.
+  const puvodniPasmo = process.env.TZ;
+  let nocniNavrh;
+  try {
+    process.env.TZ = 'Europe/Prague';
+    const noc = new Date('2026-09-10T23:20:00Z');
+    const nocniSit = podstrcenaSit(noc, { prazdno: true });
+    nocniNavrh = await sber({ klient: nasuchoKlient(nocniSit), dnes: noc, repa: vzory.REPO });
+  } finally {
+    if (puvodniPasmo === undefined) delete process.env.TZ;
+    else process.env.TZ = puvodniPasmo;
+  }
+  overit('noc mezi místním a UTC dnem zůstane na dni GitHubu',
+    nocniNavrh && nocniNavrh.vzniklo === '2026-09-10', nocniNavrh && nocniNavrh.vzniklo);
   overit('okno začíná nedělí, ať jsou týdny celé',
     navrh.od === nedele(navrh.od), navrh.od);
   overit('okno je delší než zadaných 30 dní právě o posun na neděli',

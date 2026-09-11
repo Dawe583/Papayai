@@ -117,11 +117,11 @@ body.app :is(button, summary, [role="button"], .slot, .medallion, .mod,
    pásu), a ta patří do app.js, viz žádost ve výsledku. */
 body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
 
-/* Medailon si bere dotek celý: drží se, otáčí se jím a táhne se z něj
-   nahoru i dolů, takže z gesta nesmí být rolování. app.js totéž
-   nasazuje přímo na prvek, tady to je proto, aby to platilo od prvního
-   vykreslení a nezáleželo to na pořadí skriptů. */
-.app .medallion { touch-action: none; }
+/* Kruhové ovladače jsou teď čisté tap targets. touch-action: manipulation
+   dovolí prohlížeči potvrdit stisk bez čekání na dvojité klepnutí a přitom
+   zachová rolování obrazovky; žádný medailon už nenese skryté tažení nebo
+   dlouhý stisk. */
+.app .medallion { touch-action: manipulation; }
 
 /* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
 .view { position: fixed; inset: 0; display: none; }

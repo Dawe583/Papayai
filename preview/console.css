@@ -57,10 +57,16 @@ body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
 body.plochy .dock :is(.slot.on,.medallion) { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; }
+body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
-body.plochy .dock .medallion .face::after { content:'+'; font-size:26px; font-style:normal; color:var(--neu-ink); }
 body.plochy .dock .medallion .pecka { display:none; }
+body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
+body.plochy .dock .medallion .menu-znak rect { fill:currentColor; stroke:none; transform-box:fill-box; transform-origin:center; }
+body.plochy .dock .medallion[aria-expanded=true] .menu-znak { transform:rotate(45deg) scale(.9); }
+body.plochy .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
+body.plochy .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
+body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] .hlas-znak { stroke-width:2.1; }
 body.plochy .dock :is(.dock-rule,.zar,.well-round) { display:none; }
 /* Overview mixes a financial instrument, a compact outlook and an agenda.
    A single continuous contribution panel gets the whole width. */
@@ -118,14 +124,34 @@ body.plochy .s-prehled .pr-dlazdice .druhy { font-size:12px; color:var(--neu-ink
 body.plochy .s-prehled .pr-rok, body.plochy .s-prehled [data-p=rokPrazdno] { grid-column:1/-1; }
 body.plochy .s-prehled [data-p=rokPrazdno] { margin:0; padding:24px 28px; border-radius:22px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .s-prehled .pr-klid { grid-column:1/-1; margin:0; }
-body.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+body.plochy .s-uvod .q-podobizna-volba-nahled { border-radius:12px !important; }
+body.plochy .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:100%; margin-inline:auto; }
+body.plochy .s-nabidka .console-main { --console-pad:8px; }
+body.plochy .s-nabidka .console-aside { display:none; }
+body.plochy .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+body.plochy .s-nabidka .nabHlava .q-btn { min-width:44px; padding-inline:0; justify-content:flex-end; transform:none; }
+body.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:16px; }
 body.plochy .s-nabidka .stage { container-type:inline-size; container-name:deska menu; }
 body.plochy .s-nabidka .mod { min-width:0; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
-body.plochy .s-nabidka .mod .q-polozka { width:100%; min-height:108px; flex-direction:column; justify-content:center; gap:12px; padding:16px 4px; border-radius:18px; background:var(--neu-face); box-shadow:var(--neu-key) !important; }
-body.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:13px; line-height:20px; letter-spacing:0; text-align:center; }
-body.plochy .s-nabidka .mod .znak { margin:0; }
+body.plochy .s-nabidka .najezd .mods > .mod { will-change:transform,opacity; backface-visibility:hidden; }
+body.plochy .s-nabidka .mod .q-polozka { width:100%; min-height:86px; flex-direction:column; justify-content:center; gap:6px; padding:9px 3px; border-radius:12px; background:var(--neu-face); box-shadow:var(--neu-key) !important; }
+body.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:15px; line-height:20px; letter-spacing:0; text-align:center; }
+body.plochy.skin-noc .s-nabidka .mod .lbl { color:#fff !important; }
+body.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 42px; min-width:42px; height:42px; }
+body.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; box-sizing:border-box; }
+body.plochy .s-nabidka .mod[data-go="runway"] .znak svg { transform:scale(.7); transform-origin:center; }
+/* Ikony modulů jsou ve zdrojových fragmentech černé kresby. V nočním
+   materiálu se převrátí jako celek, takže se nezmění jejich anatomie,
+   ale nezmizí v tmavém čele. */
+body.plochy.skin-noc .s-nabidka .mod .znak svg { filter:invert(1) brightness(1.12); }
+body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg { filter:none; color:#fff; stroke:#fff; }
+body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg path { stroke:currentColor !important; }
 body.plochy .s-nabidka .mod .q-reflektor-linka { display:none; }
-body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:36px; }
+body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
+body.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
+body.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; display:flex !important; align-items:center; flex-direction:row; justify-content:center !important; gap:8px; }
+body.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
+body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
 @container menu (max-width:320px) { body.plochy .s-nabidka .mods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
@@ -199,4 +225,39 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   .pr-day { min-height:68px; }
   body.plochy .s-prehled .pr-dlazdice { padding:14px; }
 }
-@media (prefers-reduced-motion:reduce) { .console-layout *, .console-toolbar * { transition:none !important; } }
+
+/* The phone menu is one centered instrument, not a page of loose tiles.
+   Its optical center is the space above the persistent dock. At short
+   heights the same area scrolls instead of clipping a destination. */
+@media (max-width:899px) {
+  body.app.plochy .view.s-nabidka > .screen > .stage { padding:18px 20px 54px !important; overflow-y:hidden; }
+  body.app.plochy .s-nabidka .console-layout {
+    width:min(100%,560px); min-height:calc(100dvh - 72px); margin-inline:auto;
+    align-content:center;
+  }
+  body.app.plochy .s-nabidka .console-main { --console-pad:8px; outline:1px solid color-mix(in srgb,var(--neu-edge) 72%,transparent); outline-offset:-1px; }
+  body.app.plochy .s-nabidka .console-aside { display:none; }
+  body.app.plochy .s-nabidka .nabHlava { align-items:center; gap:12px; }
+  body.app.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
+  body.app.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; margin-top:16px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:86px; padding:9px 3px; gap:6px; border-radius:12px; }
+  body.app.plochy .s-nabidka .mod .lbl { font-size:15px; line-height:20px; }
+  body.app.plochy .s-nabidka .mod .znak { flex-basis:42px; min-width:42px; height:42px; }
+  body.app.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; }
+  body.app.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
+  body.app.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; flex-direction:row; justify-content:center; gap:8px; }
+  body.app.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
+  body.app.plochy .s-nabidka [data-menu-utility] .telo { flex:none; width:auto; }
+}
+@media (max-width:359px) {
+  body.app.plochy .s-nabidka .console-main { --console-pad:14px; }
+  body.app.plochy .s-nabidka .mods { gap:8px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:68px; }
+}
+@media (max-height:720px) and (max-width:899px) {
+  body.app.plochy .s-nabidka .stage { overflow-y:auto; }
+  body.app.plochy .s-nabidka .console-layout { min-height:0; align-content:start; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .console-layout *, .console-toolbar *, .menu-znak { transition:none !important; }
+}

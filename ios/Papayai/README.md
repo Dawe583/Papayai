@@ -1,4 +1,4 @@
-# Papayai pro Mac, obal kolem sestavené appky
+# Papayai pro iOS a macOS, obal kolem sestavené appky
 
 Tenhle projekt nedělá nic než to, že podá hotový `index.html` do WKWebView
 a přibalí ho do aplikace. Žádná logika, žádné vlastní obrazovky. Kdo chce
@@ -14,8 +14,9 @@ Nejrychlejší cesta k appce na ploše přes tenhle projekt nevede. Na
 telefonu i na Macu stačí otevřít appku v Safari a přidat ji na plochu,
 respektive do Docku. Kdo chce doopravdy balíček, spustí v GitHub Actions
 workflow **Obal**: macOS běžec je Mac s Xcode a na veřejném repozitáři
-je zadarmo, takže postaví `.app` i nepodepsaný `.ipa` a nechá je ke
-stažení. Celé to drží `docs/31-bez-xcode.md`.
+je zadarmo, takže postaví `Papayai-mac.dmg` s podepsanou `.app` i
+nepodepsaný `Papayai-ios.ipa` a nechá je ke stažení. Celé to drží
+`docs/31-bez-xcode.md`.
 
 Zbytek tohohle souboru je pro případ, že Xcode po ruce je.
 

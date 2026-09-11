@@ -72,7 +72,7 @@
 const fs = require('fs');
 
 const {
-  SOUBORY, nacti, uloz, den, denZApi, denZUtc, posun, rozdilDnu, zDne, konec,
+  SOUBORY, nacti, uloz, denZApi, denZUtc, posun, rozdilDnu, zDne, konec,
 } = require('./spolecne');
 const { klient, repoJmeno } = require('./github');
 
@@ -1042,7 +1042,9 @@ function hlaskaOPravu(repo, e) {
 async function sber(volby) {
   const v = volby || {};
   const dnes = v.dnes || new Date();
-  const dnesek = den(dnes);
+  // GitHub vraci vsechny udalosti v UTC. Mezi 00:00 a 02:00 CEST se
+  // mistni den lisi o jeden a nasucho pak melo sest falesnych nalezu.
+  const dnesek = denZUtc(dnes.getTime());
 
   // Okno. Zadaný počet dní se posune na neděli, aby byly týdny celé
   // a součet týdnů dal součet za okno. Strop je tvrdý: delší okno by
@@ -1050,7 +1052,7 @@ async function sber(volby) {
   // Kratší okno než týden nedává smysl: týden je nejmenší kus, po kterém
   // se to v souboru rozpadá, a jeden neúplný týden není trend.
   const zadanoDnu = Math.max(7, cislo(v.dnu || process.env.TYM_DNU || DNU, DNU_STROP) || DNU);
-  const odDne = nedele(den(posun(dnes, -zadanoDnu)));
+  const odDne = nedele(denZUtc(posun(dnes, -zadanoDnu).getTime()));
   const dnuOkna = rozdilDnu(odDne, dnesek) + 1;
   const okno = { od: odDne, dnesek, dnu: dnuOkna, tydny: tydnyOkna(odDne, dnesek) };
 

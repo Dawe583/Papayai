@@ -318,13 +318,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // jako u medailonu, aby mělo držení v celé appce jednu délku.
   var DRZENI = 420;
 
+  var HLASOVY_MODUL = {
+    jm: 'Voice capture', kam: 'zapis', staly: true, utility: true,
+    ico: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
+      '<path d="M16 6.5v11"/><path d="M20.5 10v4"/></g>'
+  };
+
   function znackaModulu(m, edit) {
-    var vyp = !zapnuty(m);
+    var vyp = m.staly ? false : !zapnuty(m);
     var pocet = edit ? 0 : ceka(m.kam);
     var atr = edit
       ? ' data-akce="prepni" data-jm="' + esc(m.jm) + '"' +
         ' role="switch" aria-checked="' + (vyp ? 'false' : 'true') + '"'
-      : ' data-go="' + esc(m.kam) + '"';
+      : ' data-go="' + esc(m.kam) + '"' + (m.utility ? ' data-menu-utility' : '');
     // Řádek seznamu s ikonou, ne rytá značka v mřížce: doktrína
     // (docs/03-design.md, "Co se stalo se starými předměty") to u modulu
     // v nabídce žádá jmenovitě. Kresbu nese .q-polozka z knihovny,
@@ -428,7 +435,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function reflektorMrizky(el, videt) {
+  function reflektorMrizky(el, videt, prestavena) {
     var mods = p(el, 'mods');
     if (!mods) return;
     var deti = [].slice.call(mods.children);
@@ -445,7 +452,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (typeof P.stagger === 'function') P.stagger(deti, odkud, 17, 'easeOut');
 
     var K = window.Etalon.kokonut;
-    if (K && typeof K.navesit === 'function') {
+    // Posluchače reflektoru věšíme znovu jen po skutečné přestavbě
+    // mřížky. Při obyčejném návratu do nabídky zůstaly stejné uzly i
+    // listener a opakované navesit() jen blokovalo první snímek.
+    if (K && typeof K.navesit === 'function' && (prestavena || !mods.dataset.k1reflektor)) {
       delete mods.dataset.k1reflektor;
       K.navesit(mods);
     }
@@ -457,12 +467,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Jinak by na desce nebylo nic, čeho se chytit, a cesta zpátky
     // by vedla jen přes vymazání dat.
     var edit = false;
-    var videt = edit ? D.MODULY : zap;
+    // Voice capture je samostatny modul rozcestniku. Otevre Capture,
+    // ale mikrofon nezapina; nahravani zacina az ovladacem uvnitr modulu.
+    var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
 
-    slozeni(p(el, 'mods'), videt.map(function (m) {
+    var mods = p(el, 'mods');
+    var kod = videt.map(function (m) {
       return znackaModulu(m, edit);
-    }).join(''));
-    reflektorMrizky(el, videt);
+    }).join('');
+    var prestavena = !!mods && mods.dataset.slozeno !== kod;
+    slozeni(mods, kod);
+    reflektorMrizky(el, videt, prestavena);
 
     // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
     // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má

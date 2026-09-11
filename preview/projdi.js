@@ -2640,9 +2640,11 @@ async function prazdnaAppka(b, ukony) {
     const D = window.Etalon.data;
     const wanted = ['prehled','zakazky','vyhled','kasa','hromadka','klienti','pipeline','nabidky','sliby','kalendar','seo','github','report','automation','nastaveni'];
     window.Etalon.app.jdi('nabidka');
-    const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
+    const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]:not([data-menu-utility])')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
+    const voice = document.querySelector('.view.on .mods [data-menu-utility][data-go="zapis"]');
     if (actual.length !== 15 || wanted.some(k => !actual.includes(k))) throw new Error('15 permanent routes mismatch: ' + actual.join(','));
-    return '15 visible unique modules including SEO, GitHub, Reports and Automations';
+    if (!voice || voice.getBoundingClientRect().width <= 0) throw new Error('voice capture utility is missing');
+    return '15 visible unique modules plus the separate Voice capture utility';
   });
 
   // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
@@ -3091,14 +3093,19 @@ async function prazdnaAppka(b, ukony) {
     ['.q-polozka', 'položka seznamu'],
     ['.q-tab', 'záložka'],
     ['.q-strana', 'stránka stránkování'],
-    ['.q-chip .smaz', 'křížek štítku']
+    ['.q-chip .smaz', 'křížek štítku'],
+    ['.q-vizitka-spoust', 'spoušť vizitky'],
+    ['.q-tabulka-razeni', 'řazení tabulky'],
+    ['details > summary', 'souhrn detailu'],
+    ['.q-odkaz', 'textový odkaz']
   ];
   // Páčka odsud odešla se stejným zdůvodněním jako z PLOCHE_POVINNE výš,
   // a na její místo nastoupil vypínač z knihovny: v Settings i na
   // rozcestníku stojí přesně tam, kde stávala páčka, a jeho cíl dotyku
   // je stejně křehký, protože ho dělá pseudoprvek přesahující kresbu.
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
-    'vypínač', 'splneni slibu'];
+    'vypínač', 'splneni slibu', 'spoušť vizitky', 'řazení tabulky',
+    'souhrn detailu', 'textový odkaz'];
 
   const DOTYKOVE_MERENI = async (seznam) => {
     // Prior interaction tests can leave Promises on Today or assigned to

@@ -520,7 +520,7 @@ MIMO = ("/.git/", "__pycache__", "/graphify-out/cache/",
 SNIMEK = re.compile(r"^graphify-out/\d{4}-\d\d-\d\d/")
 
 BINARNI = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2",
-           ".ttf", ".otf", ".pdf", ".zip", ".mp4", ".mov"}
+           ".ttf", ".otf", ".pdf", ".zip", ".dmg", ".ipa", ".mp4", ".mov"}
 
 
 def tajemstvi():

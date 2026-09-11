@@ -2386,6 +2386,29 @@
    z okolí, třeba akce v patě karty. */
 .q-odkaz.podtrzeny { text-decoration: underline; text-underline-offset: 2px; }
 
+/* TEXTOVE OVLADACE MAJI 44BODOVY CIL, I KDYZ KRESBA ZUSTAVA DROBNÁ.
+   Odkaz, spoust vizitky a razeni v hlavicce maji byt vizualne lehke,
+   proto se jejich radek nenafukuje. Pseudoprvek roztahne jen plochu,
+   kterou vlastni prst. max() zaroven nikdy neoreze delsi text. */
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni) {
+  position: relative;
+}
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--dotyk));
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+/* Board uklada kratka jmena na pulpixel. Presne 44 CSS bodu pak pri
+   diskretnim mereni vlastni jen 43 celych bodu, proto ma spoust malou
+   rezervu na obou hranach. Kresba ani roztec radku se nemeni. */
+.q-vizitka-spoust::after {
+  height: calc(var(--dotyk) + 2px);
+}
+
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
    výchozí; na telefonu se to hodí, protože lišta nahoře nese jen značku

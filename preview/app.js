@@ -28,38 +28,19 @@ window.Etalon = window.Etalon || {};
   var D = window.Etalon.data;
 
   // ============================================================
-  // ZNAČKA MEDAILONU: TŘI PECKY
+  // SPOUSTEC PRACOVNIHO MENU
   //
-  // DAVIDOVO ZADÁNÍ Z 30. SRPNA, doslova: "v tom menu na mobilu
-  // potrebuju jak je to logo uprostred necim nahradit jinym co do
-  // tohoto designu bude sedet co nejvice". Do téhle vlny nesl medailon
-  // celou papáju ze zavaděče na tušovém kotouči, tedy obrázek na
-  // tlačítku, a bylo to jediné místo v liště, kde nebylo sklo:
-  // neprůhledný černý kotouč uprostřed skleněné desky.
-  //
-  // CO JE MÍSTO NÍ. Tři pecky z papáji, tedy ta část značky, která je
-  // v ní jediná geometrická, srovnané do svislice jako v plodu. Jsou
-  // to tři prvky, ne jeden obrázek, protože se v nabídce PŘEKLÁPĚJÍ:
-  // krajní dvě se protáhnou do dvou příček a zkříží, prostřední
-  // zmizí, takže je z pecek křížek, tedy "zavři". Apple to na Liquid
-  // Glass popisuje jako morphing: "glass dynamically morphs between
-  // the controls of each context" (WWDC 2025, 219), tedy ne prolnutí
-  // dvou obrázků, ale jeden tvar, který se přestaví.
-  //
-  // ZNAČKA APPKY TÍM NEMIZÍ. Celá barevná papája zůstává tam, kde je
-  // appka představuje: na zavaděči, na zámku a jako ikona na ploše
-  // telefonu (build.py, logo() a START). V liště, kde stojí pořád a
-  // je 28 bodů velká, nese příslušnost stejná barva, ne obkreslený
-  // plod, který se v téhle velikosti stejně slil do oranžové skvrny.
-  //
-  // ŽÁDNÁ SVG ID, ŽÁDNÁ KOLIZE. Předchozí kopie značky nesla tři
-  // přechody s pevnými id a appka drží jednatřicet lišt naráz, takže
-  // se url(#papaya-flesh) v celém dokumentu odkazovalo na první kopii;
-  // když ta ležela ve schránce s display:none, Chromium jí neuměl
-  // spočítat ohraničující box a přechod prohlásil za neplatný pro
-  // všechny. Řešilo se to číslováním kopií. Pecky žádné id nemají:
-  // barvu jim dává CSS z tokenů, takže ta celá třída chyb zaniká.
-  var PECKY = '<i class="pecka"></i><i class="pecka"></i><i class="pecka"></i>';
+  // Prostredni tlacitko neni nova polozka ani zkratka pro zapis. Je to
+  // jediny spoustec mapy pracovist. Ctverice zaoblenych poli opakuje
+  // geometrii rozcestniku a zustava citelna v 24 bodech bez textu,
+  // obrazku nebo cizi barvy. Zadne SVG id, tedy zadne kolize mezi
+  // kopiemi docku ve vsech pohledech.
+  // ============================================================
+  var SPINAC_MENU = '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="4" y="4" width="6" height="6" rx="2"/>' +
+    '<rect x="14" y="4" width="6" height="6" rx="2"/>' +
+    '<rect x="4" y="14" width="6" height="6" rx="2"/>' +
+    '<rect x="14" y="14" width="6" height="6" rx="2"/></svg>';
 
   // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
   // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
@@ -550,10 +531,10 @@ window.Etalon = window.Etalon || {};
           // Nabídka je vlastní pohled, takže na to stačí selektor
           // .view[data-view="nabidka"] v etalon.css a značka zůstává
           // pro všechny obrazovky táž.
-           '<button class="medallion zari neu-btn" data-medailon' +
-          ' aria-label="Main menu, arrow up for actions">' +
-          '<i class="zar"></i><i class="lem"></i><i class="ring"></i>' +
-          '<i class="face">' + PECKY + '</i></button>';
+          '<button class="medallion menu-spoustec neu-btn" data-medailon' +
+          ' aria-label="Open workspace menu" aria-haspopup="true"' +
+          ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
+          '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }
 
       if (dock.dataset.hotovo !== novy) {
@@ -1193,6 +1174,7 @@ window.Etalon = window.Etalon || {};
       dosah(el);
       stulTexty(el, jmeno);
       navesRodiny(el);
+      navazHlasovyModul(el.querySelector('[data-hlas-toggle]'));
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
@@ -1570,245 +1552,32 @@ window.Etalon = window.Etalon || {};
   });
 
   // ============================================================
-  // MEDAILON
-  // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
-  // dvojité ťuknutí přepne mezi posledními dvěma moduly, tažení nahoru
-  // otevře úkony a tažení dolů zavírá.
+  // SPOUSTEC PRACOVNIHO MENU
   //
-  // Medailon má dvě tváře, viz docs/15-rozdelovnik-reporty-github.md:
-  // ťuknutí vede na místa, tedy na rozcestník modulů, tažení nahoru na
-  // úkony, tedy na to, co se dá udělat. Šestnáct míst a šest úkonů se
-  // do jedné nabídky nevejde a seznam, který se musí louskat, není
-  // zkratka.
-  //
-  // Podržení neskáče, roste. Medailon se po celou dobu prahu zamačkává
-  // (třída drzi v pohyb.css, doba --t-drzeni sedí na těch 420 ms níž),
-  // takže je vidět, jak se zápis plní, a kdo pustí dřív, ví, že ho
-  // nespustil. Když se práh naplní, západka cvakne přes klidovou polohu.
+  // Jedno tlacitko ma jeden slib: tuknuti, Enter i mezernik oteviraji
+  // mapu pracovist. Mikrofon, otaceni, tahani ani dvojity stisk na nem
+  // nejsou; hlasovy zapis ma vlastni modul a vlastni ovladac.
   // ============================================================
 
   var nahravani = null;
 
-  // Tažení. Svislá dráha od místa stisku, po které se z pohybu stane
-  // úkon. Změřeno na sestavené appce, ne odhadem: medailon má 60 bodů,
-  // tedy 30 na poloměr, a prohlížeč pouští ťuknutí i po posunu asi
-  // deseti bodů. Práh 22 bodů leží mezi tím: víc, než je rozklepaný
-  // palec při ťuknutí, a míň, než je poloměr, takže prst nemusí
-  // z medailonu sjet, aby gesto prošlo.
-  //
-  // Otáčení má práh na úhlu, ne na dráze, a při poloměru r se naplní
-  // dráhou 1,26 * r. Ve středu je proto úhel šum: pět bodů pohybu tam
-  // znamená čtvrt otáčky. Uvnitř PRAH_STRED se úhel nesčítá vůbec,
-  // takže se otáčí okrajem, jako se otáčí knoflíkem. Tím se ty dva
-  // prahy nepotkají: na okraji (r = 18) potřebuje zub 23 bodů a tah 22,
-  // dál od středu je ten rozdíl větší, takže rovný tah nahoru vyhraje
-  // vždycky a obloukem se pořád otáčí.
-  var PRAH_TAH = 22;
-  var PRAH_STRED = 18;
-
   function navazMedailon(m) {
     if (!m || m.dataset.navazano) return;
     m.dataset.navazano = '1';
-    // Dotek si bere medailon celý. Bez toho by svislý tah na telefonu
-    // sebral prohlížeč na rolování a gesto by se napůl ztrácelo.
-    m.style.touchAction = 'none';
 
-    var casovac = null;
-    var drzeno = false;
-    var uhelOd = null;
-    var otoceno = 0;
-    var posledniTuk = 0;
-    var x0 = 0, y0 = 0;
-    var tazeno = false;
-    var zub = false;
-
-    function stred() {
-      var r = m.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }
-
-    /** Co udělá tažení. Nahoru otevře úkony, dolů zavírá. Vrací úkon
-        k provedení, nebo nic, když není co dělat.
-
-        Nahoru je druhá tvář medailonu: ťuknutí otevře nabídku míst,
-        tažení nahoru nabídku úkonů, viz docs/15.
-
-        Dolů zavírá to, co medailon otevřel, a každá z těch dvou desek
-        se zavírá po svém. Nabídka přesně tak, jak ji zavírá ťuknutí,
-        protože tažení dolů je jeho druhá půlka, ne nová cesta. Úkony
-        zpátky tam, odkud se otevřely: tah nahoru jde odkudkoli, i
-        z detailu, a vracet se z něj na poslední modul by znamenalo,
-        že gesto tam a zpátky skončí jinde, než začalo.
-
-        Z modulu není co zavírat, tam tažení dolů neudělá nic. Zpátky se
-        z modulu chodí lištou, a to je jiné gesto. */
-    function tahUdela(smer) {
-      if (smer < 0) return function () { jdi('ukony'); };
-      if (aktualni === 'ukony') return zpet;
-      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || DOMOV); };
-      return null;
-    }
-
-    function tah(smer) {
-      tazeno = true;
-      clearTimeout(casovac);
-      var udelej = tahUdela(smer);
-      // Západka cvakne jen tehdy, když se něco stalo. Cvaknutí do
-      // prázdna by tvrdilo, že appka udělala úkon, který neudělala.
-      pust(!!udelej);
-      if (!udelej) return;
-      Z.cvak('medailon');
-      udelej();
-    }
-
-    /** Zamáčknutí pod prstem. Cvakne jen tehdy, když se práh naplnil,
-        protože západka, která nepřeskočila, nemá co cvaknout. */
-    function pust(naplnilo) {
-      m.classList.remove('drzi');
-      if (!naplnilo) return;
-      m.classList.remove('cvaklo');
-      void m.offsetWidth;
-      m.classList.add('cvaklo');
-      clearTimeout(m.__cvak);
-      m.__cvak = setTimeout(function () { m.classList.remove('cvaklo'); }, 240);
-    }
-
-    m.addEventListener('pointerdown', function (e) {
-      drzeno = false;
-      tazeno = false;
-      zub = false;
-      var s = stred();
-      uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
-      x0 = e.clientX;
-      y0 = e.clientY;
-      otoceno = 0;
-      clearTimeout(casovac);
-      m.classList.add('drzi');
-      casovac = setTimeout(function () {
-        drzeno = true;
-        pust(true);
-        Z.cvak('medailon');
-        spustZapis();
-      }, 420);
-      try { m.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-
-    m.addEventListener('pointermove', function (e) {
-      if (uhelOd === null || drzeno || tazeno) return;
-      var s = stred();
-      var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
-      var d = uhel - uhelOd;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      // Úhel se přepisuje pokaždé, i když se zrovna nesčítá. Kdyby se
-      // držel starý, první krok po opuštění středu by byl skok o všechno,
-      // co se mezitím nasbíralo.
-      uhelOd = uhel;
-
-      // Tažení. Rozhoduje svislá dráha od místa stisku a to, že je
-      // svislá: šikmý tah je začátek oblouku, tedy otáčení. Jakmile
-      // jednou přeskočil zub, je gesto otáčení až do puštění a tah se
-      // už nechytá, aby dojezd ruky nahoru neotevřel úkony.
-      var dx = e.clientX - x0;
-      var dy = e.clientY - y0;
-      if (!zub && Math.abs(dy) >= PRAH_TAH && Math.abs(dy) >= 2 * Math.abs(dx)) {
-        tah(dy < 0 ? -1 : 1);
-        return;
-      }
-
-      // Blízko středu se úhel nesčítá, viz PRAH_STRED výš.
-      var rx = e.clientX - s.x;
-      var ry = e.clientY - s.y;
-      if (rx * rx + ry * ry < PRAH_STRED * PRAH_STRED) return;
-
-      otoceno += d;
-      // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
-      if (Math.abs(otoceno) >= Math.PI * 0.4) {
-        zub = true;
-        clearTimeout(casovac);
-        // Ruka se rozjela po kruhu, takže tohle není držení. Zamáčknutí
-        // padá, jinak by se medailon při otáčení pořád scvrkával.
-        pust(false);
-        skoc(otoceno > 0 ? 1 : -1);
-        otoceno = 0;
-      }
-    });
-
-    function konec() {
-      clearTimeout(casovac);
-      uhelOd = null;
-      pust(false);
-      if (drzeno) { drzeno = false; ukonciZapis(); return true; }
-      return false;
-    }
-
-    m.addEventListener('pointerup', function (e) {
-      var bylDrzeny = konec();
-      // Tažení už svoje odvedlo při překročení prahu. Puštění po něm
-      // není ťuknutí, jinak by tah nahoru otevřel úkony a hned na to
-      // nabídku přes ně. Totéž platí po přeskočeném zubu: otáčení se
-      // po každém zubu nuluje, takže se ruka, která zastavila přesně na
-      // něm, počítala jako ťuknutí a ke skoku o modul přidala nabídku.
-      if (bylDrzeny || tazeno || zub || Math.abs(otoceno) > 0.25) return;
-      e.preventDefault();
-      var ted = Date.now();
-      if (ted - posledniTuk < 320 && predchoziModul) {
-        posledniTuk = 0;
-        Z.cvak('kov');
-        jdi(predchoziModul);
-        return;
-      }
-      posledniTuk = ted;
+    function prepniNabidku() {
       Z.cvak('medailon');
       jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
-    });
-
-    m.addEventListener('pointercancel', konec);
-    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-    // Medailon z klávesnice. Celý je postavený na ukazovátku, tedy na
-    // pointerdown a pointerup, a ta klávesnice nikdy neposílá, takže na
-    // stole byl medailon zaostřitelný, ale mrtvý: Enter neudělal nic
-    // a nabídka se klávesnicí otevřít nedala vůbec.
-    //
-    // Dostane stisk, tedy nabídku, a šipky nahoru a dolů, tedy tažení.
-    // Podržení, otáčení a dvojité ťuknutí jsou gesta ruky a náhradu na
-    // klávesnici nemají, ale ani ji nepotřebují: zápis i skok mezi
-    // moduly vedou i jinudy, zápis přes slot v liště a skok šipkami
-    // vlevo a vpravo.
-    //
-    // Úkony jsou jiný případ a šipku mít musí. V nabídce schválně
-    // nejsou, takže tažení je jediná cesta, a gesto, které se nedá
-    // udělat klávesnicí, by na stole obrazovku zavřelo úplně.
-    // Šipky nahoru a dolů jinde v appce rolují plochu, tady je bere
-    // zaostřený medailon, tedy jen když na něm stojí kurzor.
-    //
-    // Po přepnutí se zaostří medailon té nové obrazovky. Každá karta má
-    // vlastní lištu, stará se schová a prohlížeč z ní zaostření sundá na
-    // tělo stránky. Kdo přišel klávesnicí, by tím ztratil místo, kde
-    // stál, a k medailonu by se musel vracet tabulátorem přes celou
-    // lištu. Ruky se to netýká, tohle je jen v obsluze kláves.
-    function zaostriMedailon() {
       var cil = pohledy[aktualni];
       var novy = cil ? cil.querySelector('.dock .medallion') : null;
       if (novy) { try { novy.focus(); } catch (err) {} }
     }
 
+    m.addEventListener('click', prepniNabidku);
     m.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        var udelej = tahUdela(e.key === 'ArrowUp' ? -1 : 1);
-        if (!udelej) return;
-        e.preventDefault();
-        Z.cvak('medailon');
-        udelej();
-        zaostriMedailon();
-        return;
-      }
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
-      Z.cvak('medailon');
-      jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
-      zaostriMedailon();
+      prepniNabidku();
     });
   }
 
@@ -1831,6 +1600,22 @@ window.Etalon = window.Etalon || {};
   // stisku a krátký stisk ukládá ukonciZapis sám, ten pod vteřinu otevře
   // psaní místo prázdné nahrávky.
   // ============================================================
+
+  function navazHlasovyModul(b) {
+    if (!b || b.dataset.hlasNavazano) return;
+    b.dataset.hlasNavazano = '1';
+    b.addEventListener('click', function () {
+      if (nahravani) {
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', 'Start voice capture');
+        ukonciZapis();
+        return;
+      }
+      b.setAttribute('aria-pressed', 'true');
+      b.setAttribute('aria-label', 'Stop and save voice capture');
+      spustZapis();
+    });
+  }
 
   function navazNahravani(b) {
     if (!b || b.dataset.navazano) return;
@@ -1951,12 +1736,13 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // CAPTURE
-  // Podržím medailon, mluvím, pustím. Uloží se do Inboxu.
+  // Hlasovy modul se spousti vlastnim ovladacem. Prvni tuknuti nahravani
+  // zapne, druhe ho ukonci a ulozi; launcher pracovist mikrofon neovlada.
   // ============================================================
 
   function spustZapis() {
-    if (aktualni === 'zapis' || !pohledy.zapis) return;
-    jdi('zapis');
+    if (!pohledy.zapis || nahravani) return;
+    if (aktualni !== 'zapis') jdi('zapis');
     var el = pohledy.zapis;
     var med = el.querySelector('.medallion');
     if (med) med.classList.add('nahrava');
@@ -3677,6 +3463,17 @@ window.Etalon = window.Etalon || {};
 
   var start = document.getElementById('start');
 
+  /** Připraví skrytou nabídku až ve volném čase. První stisk launcheru
+      pak nemusí v témže snímku skládat SVG značky a věšet reflektory. */
+  function naplanujNabidku() {
+    function priprav() {
+      if (aktualni === 'nabidka' || !pohledy.nabidka) return;
+      vykresli('nabidka');
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(priprav, { timeout: 1200 });
+    else setTimeout(priprav, 240);
+  }
+
   function spust() {
     nastavRezimy();
     sitStav();
@@ -3698,6 +3495,7 @@ window.Etalon = window.Etalon || {};
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
+    naplanujNabidku();
 
     // Zamčená appka se odemyká medailonem, takže do ní klávesnice
     // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí

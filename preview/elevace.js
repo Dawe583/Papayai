@@ -194,14 +194,15 @@ surfaceZebrik('body.plochy.skin-noc {', ELEVACE_SKEU_NOC, true);
    Four exact structural recipes use one upper-left light, with separate
    measured day/night colours. No generic multi-shadow exemption exists. */
 function consoleZebrik(noc) {
-  const dark = noc ? 'rgba(6,11,18,.62)' : 'rgba(78,95,115,.32)';
-  const light = noc ? 'rgba(130,151,174,.17)' : 'rgba(255,255,255,.92)';
-  const edge = noc ? 'rgba(215,230,247,.16)' : 'rgba(255,255,255,.88)';
+  const dark = noc ? 'rgba(2,7,13,.7)' : 'rgba(63,79,98,.36)';
+  const light = noc ? 'rgba(126,150,175,.2)' : 'rgba(255,255,255,.98)';
+  const edge = noc ? 'rgba(223,236,249,.2)' : 'rgba(255,255,255,.96)';
+  const mix = (pct) => noc ? ({ 46:'rgba(2,7,13,.322)', 30:'rgba(2,7,13,.21)', 65:'rgba(2,7,13,.455)', 54:'rgba(2,7,13,.378)' })[pct] : ({ 46:'rgba(63,79,98,.166)', 30:'rgba(63,79,98,.108)', 65:'rgba(63,79,98,.234)', 54:'rgba(63,79,98,.194)' })[pct];
   const out = {
-    consoleOut: `9px 9px 20px ${dark},-7px -7px 18px ${light},inset 1px 1px 1px ${edge},inset -1px -1px 1px ${dark}`,
-    consoleIn: `inset 5px 5px 11px ${dark},inset -3px -3px 8px ${light},1px 1px 1px ${edge}`,
-    consoleFloat: `16px 20px 40px ${dark},-8px -8px 22px ${light},inset 1px 1px 1px ${edge}`,
-    consoleKey: `3px 4px 4px ${dark},6px 8px 14px ${dark},-3px -3px 8px ${light},inset 1px 1px 1px ${edge}`,
+    consoleOut: `7px 9px 20px ${dark},-5px -6px 15px ${light},inset 1px 1px 1px ${edge},inset -1px -1px 1px ${dark}`,
+    consoleIn: `inset 6px 7px 14px ${dark},inset -4px -5px 10px ${light},inset 1px 1px 2px ${mix(46)}`,
+    consoleFloat: `14px 18px 38px ${dark},-8px -10px 24px ${light},3px 4px 8px ${mix(30)},inset 1px 1px 1px ${edge}`,
+    consoleKey: `2px 3px 4px ${mix(65)},6px 8px 14px ${dark},-3px -4px 9px ${light},inset 1px 1px 1px ${edge},inset -1px -1px 1px ${mix(54)}`,
     chartWell: noc ? 'inset 6px 6px 16px rgba(0,0,0,.52),inset -2px -2px 5px rgba(147,171,192,.15)' : 'inset 5px 5px 12px rgba(38,53,67,.23),inset -3px -3px 8px rgba(255,255,255,.78)',
     chartFloat: noc ? '10px 14px 30px rgba(0,0,0,.5),inset 1px 1px 0 rgba(196,215,228,.16)' : '8px 12px 24px rgba(23,36,48,.24),inset 1px 1px 0 rgba(255,255,255,.8)',
     chartBevel: noc ? 'inset 1px 1px 0 rgba(204,221,234,.22),inset -1px -1px 0 rgba(0,0,0,.55)' : 'inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(23,36,48,.3)'

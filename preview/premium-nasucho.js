@@ -18,7 +18,23 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
   try {
     const css = fs.readFileSync(path.join(__dirname, 'premium.css'), 'utf8');
     const js = fs.readFileSync(path.join(__dirname, 'premium.js'), 'utf8');
+    const etalon = fs.readFileSync(path.join(__dirname, 'etalon.css'), 'utf8');
+    const appCss = fs.readFileSync(path.join(__dirname, 'app.css'), 'utf8');
+    const neu = fs.readFileSync(path.join(__dirname, 'neu.css'), 'utf8');
+    const apple = fs.readFileSync(path.join(__dirname, '../docs/apple-design.md'), 'utf8');
     const home = fs.readFileSync(path.join(__dirname, 'screens/36-prehled.html'), 'utf8');
+    assert.match(apple, /VoltAgent\/awesome-design-md\/blob\/main\/design-md\/apple\/DESIGN\.md/,
+      'The Apple contract must name the exact public source instead of an implied local file');
+    assert.match(etalon, /--t1-ls:\s*-0\.00833em/,
+      'Display type must retain the documented tight tracking');
+    assert.match(etalon, /--t4:\s*1rem/,
+      'Papayai keeps its documented 16px body override instead of silently drifting to the Apple web scale');
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      assert.match(appCss, new RegExp('env\\(safe-area-inset-' + side + ', 0px\\)'),
+        'The installed PWA must account for the ' + side + ' safe area');
+    }
+    assert.match(neu, /:active\s*\{[^}]*transform:translateY\(2px\)[^}]*box-shadow:var\(--neu-in\)/s,
+      'The console must keep an immediate physical press response');
     assert.match(css, /@supports not .*backdrop-filter/s, 'A solid fallback must exist without backdrop-filter');
     assert(!/:hover/.test(css) || /@media \(hover: hover\).*pointer: fine/s.test(css),
       'Any premium hover effect must be limited to precise pointers');
@@ -71,6 +87,12 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       const control = page.locator('.view.on button:not([hidden]), .view.on [role="button"]:not([hidden])').first();
       await control.focus();
       assert.equal(await control.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+      const target = await control.evaluate(el => el.getBoundingClientRect().toJSON());
+      assert(target.width >= 44 && target.height >= 44,
+        'The primary mobile control must keep the Apple 44px minimum target');
+      const headingTracking = await page.locator('.view.on h1').first().evaluate(el =>
+        parseFloat(getComputedStyle(el).letterSpacing));
+      assert(headingTracking < 0, 'The main heading must retain tight display tracking');
       const before = await control.evaluate(el => ({
         transform: getComputedStyle(el).transform,
         box: el.getBoundingClientRect().toJSON()

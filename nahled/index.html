@@ -8410,6 +8410,22 @@ body.plochy a.q-odkaz:not(.tichy) {
   text-underline-offset: 3px;
 }
 
+/* SOUHRN DETAILU VLASTNI 44 BODU PRO PRST. Kresba muze zustat jednim
+   radkem, proto se neroztahuje sazba ani mezery. Neviditelny cil lezi
+   pres celou sirku souhrnu a jeho vysku overuje projdi.js bod po bodu. */
+body.plochy details > summary {
+  position: relative;
+}
+body.plochy details > summary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+
 /* NAJETÍ NA TLAČÍTKA KNIHOVNY (nález 15, střední; vkus H1, jen pod
    hover: hover a pointer: fine). knihovna.css dává lesk najetí
    (--sk-ovladac-najeti) jen třídě .je-najeti, kterou nasazuje skript
@@ -11184,6 +11200,29 @@ body.plochy :is(.stat .v, .q-cislo, .kpi .v) {
    variantu; jen pro najetí se hodí odkaz, který stojí sám a je poznat
    z okolí, třeba akce v patě karty. */
 .q-odkaz.podtrzeny { text-decoration: underline; text-underline-offset: 2px; }
+
+/* TEXTOVE OVLADACE MAJI 44BODOVY CIL, I KDYZ KRESBA ZUSTAVA DROBNÁ.
+   Odkaz, spoust vizitky a razeni v hlavicce maji byt vizualne lehke,
+   proto se jejich radek nenafukuje. Pseudoprvek roztahne jen plochu,
+   kterou vlastni prst. max() zaroven nikdy neoreze delsi text. */
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni) {
+  position: relative;
+}
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--dotyk));
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+/* Board uklada kratka jmena na pulpixel. Presne 44 CSS bodu pak pri
+   diskretnim mereni vlastni jen 43 celych bodu, proto ma spoust malou
+   rezervu na obou hranach. Kresba ani roztec radku se nemeni. */
+.q-vizitka-spoust::after {
+  height: calc(var(--dotyk) + 2px);
+}
 
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
@@ -22047,21 +22086,20 @@ body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
   --press: cubic-bezier(0.4, 0, 0.2, 1);
 
   --t-stisk: 0.08s;
-  --t-navrat: 0.25s;
-  --t-prichod: 0.225s;
+  --t-navrat: 0.20s;
+  --t-prichod: 0.195s;
   /* --t-vysun 0.42s tu bylo do 19. srpna a je pryč. Držela ho jediná
      věc, vysouvací plocha .sheet, a ta si dobu bere ze systému
      (--t-plocha-in a --t-plocha-out v etalon.css). Token, který nikdo
      nepoužívá, se v tomhle souboru nenechává: pak se jednou nasadí na
      něco jiného jen proto, že tu je. */
 
-  /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
-     větší se protáhne přes rozpočet 420 ms. */
-  --t-radek: 32ms;
-  /* Dojezd jedné lamely. Čtyři kroky po 32 ms a k tomu 0.28 s dojezdu
-     je 0.408 s, tedy pod stropem 420 ms. Strop na počet kroků drží
-     pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
-  --t-lamela: 0.28s;
+  /* Rozestup mezi lamelami při příchodu. Dvacet milisekund drží sled
+     čitelný, ale odpověď už nepůsobí jako čekání na další obrazovku. */
+  --t-radek: 20ms;
+  /* Jedna lamela dojede za 0.2 s; se čtyřmi kroky končí celý sled za
+     0.28 s. Pohyb má stále hmotu, ale nepřesahuje běžný reakční práh. */
+  --t-lamela: 0.20s;
   /* Dojezd hodnoty. Sloupec grafu, hladina nádrže, pruh postupu: čísla,
      která se čtou z délky. PRUŽINA SEM NESMÍ, a je to pravidlo, ne
      vkus: pružina překmitne, a překmit na sloupci znamená, že sloupec
@@ -22295,11 +22333,10 @@ body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
    se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
    dopočítá CSS.
 
-   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš čtyři kroky,
-   dojezd 0.28 s. Dohromady 0.408 s i pro dvacet řádků, protože strop na
+   Rozpočet, spočítaný a ne odhadnutý: krok 20 ms, nejvýš čtyři kroky,
+   dojezd 0.20 s. Dohromady 0.28 s i pro dvacet řádků, protože strop na
    počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
-   Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
-   atrakce, ne mechanika.
+   Bez stropu by dlouhý seznam reagoval jako prezentace, ne jako nástroj.
 
    PĚT KROKŮ TU BYLO DO 21. SRPNA A SLED VYCHÁZEL NA 0.44 S. Doktrína
    té doby měla strop 0.45 s, takže se vešel; nový strop je 420 ms a
@@ -22322,11 +22359,12 @@ body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
    animace držela svůj poslední snímek, neměl stisk značky v nabídce
    kam sednout a prst nedostal odpověď.
 
-   Změřeno na sestavené appce, ne odhadnuto: po přechodu na Nabídku
-   trvalo 527 ms, než ťuknutí do značky modulu vůbec něco změnilo,
-   ačkoliv samotná animace dojela ve 370 ms. Zbytek byla výplň, kterou
-   pak sundal úklid v pohyb.js. S backwards drží animace styl jen
-   dokud opravdu jede, a klidový stav si po ní vezme prvek sám. Výplň
+   Původní měření na sestavené appce ukázalo po přechodu do Nabídky
+   527 ms do první reakce značky. Současný tok nevynucuje layout při
+   prvním nájezdu, používá 0.28s sled a stejné uzly/reflektory znovu
+   nevěší; automatická sonda v září naměřila první snímek do 18 ms.
+   Backwards drží styl jen po skutečnou dobu animace a klidový stav si
+   po ní vezme prvek sám. Výplň
    dopředu si nechávají jen animace, které nekončí v klidovém stavu,
    tedy odchod obrazovky, úbytek řádku a dohasnutí kontrolky.
    ============================================================ */
@@ -33746,24 +33784,28 @@ body.plochy .s-report .stats .n { line-height: 1.4; }
 
 /* Console material. One light, three physical roles: chassis, instrument and key. */
 :root, body.skin-den {
-  --neu-bg:#d9dee4; --neu-povrch:#e5e9ee; --neu-top:#f5f7fa; --neu-bottom:#d4dbe2; --neu-well:#cdd5de;
-  --neu-ink:#202a36; --neu-ink-2:#445365; --neu-ink-3:#526174;
-  --neu-edge:rgba(255,255,255,.88); --neu-stin-tmavy:rgba(78,95,115,.32); --neu-stin-svetly:rgba(255,255,255,.92);
-  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#495663; --neu-key-bottom:#26323f;
+  --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
+  --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
 body.skin-noc {
-  --neu-bg:#262d36; --neu-povrch:#343e49; --neu-top:#45515d; --neu-bottom:#2b343e; --neu-well:#202832;
-  --neu-ink:#f0f4f8; --neu-ink-2:#c3cfdb; --neu-ink-3:#aebfce;
-  --neu-edge:rgba(215,230,247,.16); --neu-stin-tmavy:rgba(6,11,18,.62); --neu-stin-svetly:rgba(130,151,174,.17);
-  --neu-focus:#bdddf5; --neu-key-ink:#18222d; --neu-key-top:#e9f0f7; --neu-key-bottom:#abbccb;
+  --neu-bg:#202832; --neu-povrch:#303a45; --neu-top:#3e4b58; --neu-bottom:#252e38; --neu-well:#18212b;
+  --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
+  --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
+  --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:22px; --neu-radius-l:32px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
-  --neu-out:9px 9px 20px var(--neu-stin-tmavy),-7px -7px 18px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
-  --neu-in:inset 5px 5px 11px var(--neu-stin-tmavy),inset -3px -3px 8px var(--neu-stin-svetly),1px 1px 1px var(--neu-edge);
-  --neu-float:16px 20px 40px var(--neu-stin-tmavy),-8px -8px 22px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  --neu-key:3px 4px 4px var(--neu-stin-tmavy),6px 8px 14px var(--neu-stin-tmavy),-3px -3px 8px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  --neu-face:linear-gradient(145deg,var(--neu-top),var(--neu-povrch) 48%,var(--neu-bottom));
+  /* Depth is hierarchical, not uniformly large: instruments sit above the
+     ground, controls sit above instruments, and only the dock floats. */
+  --neu-out:7px 9px 20px var(--neu-stin-tmavy),-5px -6px 15px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
+  --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
+  --neu-float:14px 18px 38px var(--neu-stin-tmavy),-8px -10px 24px var(--neu-stin-svetly),3px 4px 8px var(--neu-stin-30),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:2px 3px 4px var(--neu-stin-65),6px 8px 14px var(--neu-stin-tmavy),-3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-54);
+  --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
   --surf-a:var(--neu-povrch); --surf-b:var(--neu-bottom); --well-a:var(--neu-well); --well-b:var(--neu-bg);
@@ -33895,10 +33937,16 @@ body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
 body.plochy .dock :is(.slot.on,.medallion) { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; }
+body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
-body.plochy .dock .medallion .face::after { content:'+'; font-size:26px; font-style:normal; color:var(--neu-ink); }
 body.plochy .dock .medallion .pecka { display:none; }
+body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
+body.plochy .dock .medallion .menu-znak rect { fill:currentColor; stroke:none; transform-box:fill-box; transform-origin:center; }
+body.plochy .dock .medallion[aria-expanded=true] .menu-znak { transform:rotate(45deg) scale(.9); }
+body.plochy .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
+body.plochy .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
+body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] .hlas-znak { stroke-width:2.1; }
 body.plochy .dock :is(.dock-rule,.zar,.well-round) { display:none; }
 /* Overview mixes a financial instrument, a compact outlook and an agenda.
    A single continuous contribution panel gets the whole width. */
@@ -33956,14 +34004,34 @@ body.plochy .s-prehled .pr-dlazdice .druhy { font-size:12px; color:var(--neu-ink
 body.plochy .s-prehled .pr-rok, body.plochy .s-prehled [data-p=rokPrazdno] { grid-column:1/-1; }
 body.plochy .s-prehled [data-p=rokPrazdno] { margin:0; padding:24px 28px; border-radius:22px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .s-prehled .pr-klid { grid-column:1/-1; margin:0; }
-body.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+body.plochy .s-uvod .q-podobizna-volba-nahled { border-radius:12px !important; }
+body.plochy .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:100%; margin-inline:auto; }
+body.plochy .s-nabidka .console-main { --console-pad:8px; }
+body.plochy .s-nabidka .console-aside { display:none; }
+body.plochy .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+body.plochy .s-nabidka .nabHlava .q-btn { min-width:44px; padding-inline:0; justify-content:flex-end; transform:none; }
+body.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:16px; }
 body.plochy .s-nabidka .stage { container-type:inline-size; container-name:deska menu; }
 body.plochy .s-nabidka .mod { min-width:0; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
-body.plochy .s-nabidka .mod .q-polozka { width:100%; min-height:108px; flex-direction:column; justify-content:center; gap:12px; padding:16px 4px; border-radius:18px; background:var(--neu-face); box-shadow:var(--neu-key) !important; }
-body.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:13px; line-height:20px; letter-spacing:0; text-align:center; }
-body.plochy .s-nabidka .mod .znak { margin:0; }
+body.plochy .s-nabidka .najezd .mods > .mod { will-change:transform,opacity; backface-visibility:hidden; }
+body.plochy .s-nabidka .mod .q-polozka { width:100%; min-height:86px; flex-direction:column; justify-content:center; gap:6px; padding:9px 3px; border-radius:12px; background:var(--neu-face); box-shadow:var(--neu-key) !important; }
+body.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:15px; line-height:20px; letter-spacing:0; text-align:center; }
+body.plochy.skin-noc .s-nabidka .mod .lbl { color:#fff !important; }
+body.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 42px; min-width:42px; height:42px; }
+body.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; box-sizing:border-box; }
+body.plochy .s-nabidka .mod[data-go="runway"] .znak svg { transform:scale(.7); transform-origin:center; }
+/* Ikony modulů jsou ve zdrojových fragmentech černé kresby. V nočním
+   materiálu se převrátí jako celek, takže se nezmění jejich anatomie,
+   ale nezmizí v tmavém čele. */
+body.plochy.skin-noc .s-nabidka .mod .znak svg { filter:invert(1) brightness(1.12); }
+body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg { filter:none; color:#fff; stroke:#fff; }
+body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg path { stroke:currentColor !important; }
 body.plochy .s-nabidka .mod .q-reflektor-linka { display:none; }
-body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:36px; }
+body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
+body.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
+body.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; display:flex !important; align-items:center; flex-direction:row; justify-content:center !important; gap:8px; }
+body.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
+body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
 @container menu (max-width:320px) { body.plochy .s-nabidka .mods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
@@ -34037,7 +34105,42 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   .pr-day { min-height:68px; }
   body.plochy .s-prehled .pr-dlazdice { padding:14px; }
 }
-@media (prefers-reduced-motion:reduce) { .console-layout *, .console-toolbar * { transition:none !important; } }
+
+/* The phone menu is one centered instrument, not a page of loose tiles.
+   Its optical center is the space above the persistent dock. At short
+   heights the same area scrolls instead of clipping a destination. */
+@media (max-width:899px) {
+  body.app.plochy .view.s-nabidka > .screen > .stage { padding:18px 20px 54px !important; overflow-y:hidden; }
+  body.app.plochy .s-nabidka .console-layout {
+    width:min(100%,560px); min-height:calc(100dvh - 72px); margin-inline:auto;
+    align-content:center;
+  }
+  body.app.plochy .s-nabidka .console-main { --console-pad:8px; outline:1px solid color-mix(in srgb,var(--neu-edge) 72%,transparent); outline-offset:-1px; }
+  body.app.plochy .s-nabidka .console-aside { display:none; }
+  body.app.plochy .s-nabidka .nabHlava { align-items:center; gap:12px; }
+  body.app.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
+  body.app.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; margin-top:16px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:86px; padding:9px 3px; gap:6px; border-radius:12px; }
+  body.app.plochy .s-nabidka .mod .lbl { font-size:15px; line-height:20px; }
+  body.app.plochy .s-nabidka .mod .znak { flex-basis:42px; min-width:42px; height:42px; }
+  body.app.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; }
+  body.app.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
+  body.app.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; flex-direction:row; justify-content:center; gap:8px; }
+  body.app.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
+  body.app.plochy .s-nabidka [data-menu-utility] .telo { flex:none; width:auto; }
+}
+@media (max-width:359px) {
+  body.app.plochy .s-nabidka .console-main { --console-pad:14px; }
+  body.app.plochy .s-nabidka .mods { gap:8px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:68px; }
+}
+@media (max-height:720px) and (max-width:899px) {
+  body.app.plochy .s-nabidka .stage { overflow-y:auto; }
+  body.app.plochy .s-nabidka .console-layout { min-height:0; align-content:start; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .console-layout *, .console-toolbar *, .menu-znak { transition:none !important; }
+}
 
 /* Console instruments: depth belongs to the frame. Plot geometry and
    numeric scales keep their literal meaning on every screen. */
@@ -34439,7 +34542,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
   </div>
 </div></div>
@@ -35034,7 +35137,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -35050,7 +35153,7 @@ body.plochy .seo-trend { min-height: 280px; }
     <div class="stage">
       <div class="celo-tok">
         <div class="nabHlava"><h1 class="lbl">Your workspace</h1><button class="q-btn" data-akce="packa" data-klic="tma" role="switch" aria-checked="false">Day / Night</button></div>
-        <p class="pod">15 places. One connected working day.</p>
+        <p class="pod">15 places. Voice capture is a separate tool.</p>
         <div data-p="hlavicka" hidden></div><div data-p="napoveda" hidden></div><div data-p="prazdno" hidden></div>
         <div class="mods mt3" data-p="mods">
         <button class="mod" data-go="prehled"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 11L12 4l8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="telo"><span class="lbl">Overview</span></span></span></button>
@@ -35068,9 +35171,10 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="mod" data-go="report"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/></svg></span><span class="telo"><span class="lbl">Reports</span></span></span></button>
         <button class="mod" data-go="automation"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/></svg></span><span class="telo"><span class="lbl">Automations</span></span></span></button>
         <button class="mod" data-go="nastaveni"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/></svg></span><span class="telo"><span class="lbl">Settings</span></span></span></button>
+        <button class="mod" data-menu-utility data-go="zapis"><span class="q-polozka klik zari"><i class="zar"></i><span class="znak"><span class="q-odznak"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/><path d="M16 6.5v11"/><path d="M20.5 10v4"/></svg></span></span><span class="telo"><span class="lbl">Voice capture</span></span><i class="q-reflektor-linka" aria-hidden="true"></i></span></button>
       </div>
       </div>
-      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="zapis">Capture</button><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button></div><p class="pod mt2">All modules stay available. Set your four mobile shortcuts in Settings.</p></aside>
+      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button></div><p class="pod mt2">Voice capture now lives in the workspace grid. Set your four mobile shortcuts in Settings.</p></aside>
       <aside class="deska-bok" data-p="nabidkaFronty"></aside>
       <aside class="deska-bok" data-p="nabidkaLista"></aside>
     </div>
@@ -35085,7 +35189,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
   </div>
 </div></div>
@@ -35546,7 +35650,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -35909,7 +36013,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -36286,7 +36390,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -36707,7 +36811,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -37142,7 +37246,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -37668,7 +37772,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -38047,7 +38151,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -38292,7 +38396,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -38568,7 +38672,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -38749,11 +38853,11 @@ body.plochy .seo-trend { min-height: 280px; }
                ním to říká jen v klidovém stavu. aria-label mluví
                k odečítači, bublina k oku. Bublinu staví skript
                z téhle značky, nic se do značek nesází. -->
-          <button class="medallion static nahrava" aria-label="Recording a note"
-                  data-napoveda="Hold it and talk, let go when you are done">
+          <button class="medallion static hlas-spoustec" aria-label="Start voice capture"
+                  aria-pressed="false" data-hlas-toggle
+                  data-napoveda="Tap to start, tap again to save">
             <i class="lem"></i>
-            <i class="ring"></i>
-            <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>
+            <i class="face"><svg class="hlas-znak" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/><path d="M16 6.5v11"/><path d="M20.5 10v4"/></svg></i>
           </button>
         </div>
 
@@ -38776,7 +38880,7 @@ body.plochy .seo-trend { min-height: 280px; }
           </div>
         </div>
 
-        <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>
+        <div class="txt muted center mt3" data-p="napoveda">Tap again and it saves</div>
 
         <div class="center mt3" data-p="zpatky" hidden>
           <button class="q-btn obrys neu-btn" data-back>Back</button>
@@ -39183,7 +39287,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -39419,7 +39523,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -39447,7 +39551,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div></div></div></div>
 <p class="slot-cap">Clients</p>
 </div>
@@ -39769,7 +39873,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -39789,7 +39893,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div></div></div></div>
 <p class="slot-cap">Proposals</p>
 </div>
@@ -39806,7 +39910,7 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div></div></div></div>
 <p class="slot-cap">Promises</p>
 </div>
@@ -40696,7 +40800,7 @@ dsak.tech</div>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -40984,7 +41088,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -41269,7 +41373,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
     <script>
@@ -41898,7 +42002,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -42111,7 +42215,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -42400,7 +42504,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -42642,7 +42746,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -42960,7 +43064,7 @@ dsak.tech</textarea>
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -43660,7 +43764,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -44001,7 +44105,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -44760,7 +44864,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -45162,7 +45266,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -45669,11 +45773,10 @@ INVOICES ISSUED
      řádky seznamu se tím proměnily ve dvě pole a obrazovka o tři řádky
      narostla; je to výměna za to, že je u každého čísla napsané, k čemu je.
 
-     Gesta stojí v seznamu jako položky s klávesou vedle: vlevo úkon,
-     vpravo zkratka na klávesnici, když medailon není po ruce. Zkratky
-     nejsou vymyšlené, drží je app.js (oddíl KLÁVESNICE): M nabídka,
-     A úkony, lomítko Search, šipky vlevo a vpravo modul vedle.
-     Nic se nepředvádí animací, protože gesto se stejně naučí až rukou.
+     Ovládání stojí v seznamu jako položky s klávesou vedle. Prostřední
+     značka už nemá skrytá gesta: M i ťuknutí otevírají Menu, A otevírá
+     Actions a lomítko Search. Voice capture je viditelná dlaždice Menu.
+     Nic se nepředvádí animací, protože cesty jsou teď přímo pojmenované.
      Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
      pod prázdnou deskou by jen slibovaly obsah, který ještě není. -->
 
@@ -45741,28 +45844,28 @@ INVOICES ISSUED
         </div>
       </div>
 
-      <span class="lbl mt3">The papaya in the dock</span>
+      <span class="lbl mt3">The workspace control</span>
       <div class="q-seznam">
         <div class="q-polozka">
           <span class="telo">
-            <span>Press</span>
-            <span class="druhy">Menu</span>
+            <span>Tap the four-field mark</span>
+            <span class="druhy">Workspace menu</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Swipe up</span>
-            <span class="druhy">Actions</span>
+            <span>Voice capture</span>
+            <span class="druhy">Its own tile in Menu</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
+          <span class="akce"><span class="q-chip mala">Menu</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Rotate</span>
-            <span class="druhy">Next module</span>
+            <span>Open Actions</span>
+            <span class="druhy">From Menu or keyboard</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">&larr;</kbd> <kbd class="q-klavesa">&rarr;</kbd></span>
+          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
@@ -46340,7 +46443,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -47265,7 +47368,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -47722,7 +47825,7 @@ INVOICES ISSUED
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -47879,7 +47982,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -48018,7 +48121,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -48038,7 +48141,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div></div></div></div>
 <p class="slot-cap">Pipeline</p>
 </div>
@@ -48055,7 +48158,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div></div></div></div>
 <p class="slot-cap">Client plus</p>
 </div>
@@ -48201,7 +48304,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>
@@ -48324,7 +48427,7 @@ Alerts:
         <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </nav>
       <i class="well-round"></i>
-      <button class="medallion zari neu-btn" aria-label="Main menu, arrow up for actions"><i class="zar"></i><i class="lem"></i><i class="ring"></i><i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i></button>
+      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
 
   </div>

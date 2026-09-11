@@ -1,23 +1,27 @@
 /* Console material. One light, three physical roles: chassis, instrument and key. */
 :root, body.skin-den {
-  --neu-bg:#d9dee4; --neu-povrch:#e5e9ee; --neu-top:#f5f7fa; --neu-bottom:#d4dbe2; --neu-well:#cdd5de;
-  --neu-ink:#202a36; --neu-ink-2:#445365; --neu-ink-3:#526174;
-  --neu-edge:rgba(255,255,255,.88); --neu-stin-tmavy:rgba(78,95,115,.32); --neu-stin-svetly:rgba(255,255,255,.92);
-  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#495663; --neu-key-bottom:#26323f;
+  --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
+  --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
 body.skin-noc {
-  --neu-bg:#262d36; --neu-povrch:#343e49; --neu-top:#45515d; --neu-bottom:#2b343e; --neu-well:#202832;
-  --neu-ink:#f0f4f8; --neu-ink-2:#c3cfdb; --neu-ink-3:#aebfce;
-  --neu-edge:rgba(215,230,247,.16); --neu-stin-tmavy:rgba(6,11,18,.62); --neu-stin-svetly:rgba(130,151,174,.17);
-  --neu-focus:#bdddf5; --neu-key-ink:#18222d; --neu-key-top:#e9f0f7; --neu-key-bottom:#abbccb;
+  --neu-bg:#202832; --neu-povrch:#303a45; --neu-top:#3e4b58; --neu-bottom:#252e38; --neu-well:#18212b;
+  --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
+  --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
+  --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:22px; --neu-radius-l:32px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
-  --neu-out:9px 9px 20px var(--neu-stin-tmavy),-7px -7px 18px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
-  --neu-in:inset 5px 5px 11px var(--neu-stin-tmavy),inset -3px -3px 8px var(--neu-stin-svetly),1px 1px 1px var(--neu-edge);
-  --neu-float:16px 20px 40px var(--neu-stin-tmavy),-8px -8px 22px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  --neu-key:3px 4px 4px var(--neu-stin-tmavy),6px 8px 14px var(--neu-stin-tmavy),-3px -3px 8px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  --neu-face:linear-gradient(145deg,var(--neu-top),var(--neu-povrch) 48%,var(--neu-bottom));
+  /* Depth is hierarchical, not uniformly large: instruments sit above the
+     ground, controls sit above instruments, and only the dock floats. */
+  --neu-out:7px 9px 20px var(--neu-stin-tmavy),-5px -6px 15px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
+  --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
+  --neu-float:14px 18px 38px var(--neu-stin-tmavy),-8px -10px 24px var(--neu-stin-svetly),3px 4px 8px var(--neu-stin-30),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:2px 3px 4px var(--neu-stin-65),6px 8px 14px var(--neu-stin-tmavy),-3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-54);
+  --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
   --surf-a:var(--neu-povrch); --surf-b:var(--neu-bottom); --well-a:var(--neu-well); --well-b:var(--neu-bg);

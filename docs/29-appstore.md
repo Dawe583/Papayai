@@ -246,3 +246,19 @@ Web-app zůstává. Je to týž `index.html`, obal ho jen obaluje. Po celé vln�
 musí `python3 preview/build.py` projít, appka se musí otevřít v prohlížeči
 a service worker musí dál kešovat. **Nic z App Store příprav nesmí sáhnout
 na to, jak appka běží na webu.**
+
+## 10. Balíčky před cloudovým odesláním
+
+Repozitář umí z jednoho sdíleného schématu postavit oba instalační soubory
+ve workflow `.github/workflows/obal.yml`:
+
+- `Papayai-mac.dmg` obsahuje ad hoc podepsanou `Papayai.app`, odkaz do
+  `/Applications` a přibalený `Contents/Resources/Web/index.html`.
+- `Papayai-ios.ipa` obsahuje `Payload/Papayai.app/Web/index.html` a zůstává
+  nepodepsaná. Certifikát, provisioning profil ani Team ID se do veřejného
+  repozitáře ani do tohoto buildu nepřidávají.
+
+Workflow DMG po vytvoření ověří, připojí jen ke čtení a znovu zkontroluje
+podpis i obsah. IPA se sestaví s `CODE_SIGNING_ALLOWED=NO` a podepíše se až
+lokálně přes Xcode, SideStore, AltStore nebo Sideloadly. Cloudové odeslání
+do App Store Connect zůstává samostatný pozdější krok s účtem vlastníka.

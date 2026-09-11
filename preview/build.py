@@ -463,12 +463,15 @@ def dock(aktivni: str, prochozi: bool) -> str:
     # NEU: medailon je velke tactile tlacitko, tridy medailon a zari
     # zustavaji kvuli gestum a prstenci v app.js.
     medailon = (
-        '<button%s class="medallion zari neu-btn" '
-        'aria-label="Main menu, arrow up for actions">'
-        '<i class="zar"></i><i class="lem"></i><i class="ring"></i>'
-        '<i class="face"><i class="pecka"></i><i class="pecka"></i>'
-        '<i class="pecka"></i></i>'
-        "</button>" % (" data-medailon" if prochozi else "")
+        '<button%s class="medallion menu-spoustec neu-btn" '
+        'aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false">'
+        '<i class="lem"></i><i class="face">'
+        '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'
+        '<rect x="4" y="4" width="6" height="6" rx="2"/>'
+        '<rect x="14" y="4" width="6" height="6" rx="2"/>'
+        '<rect x="4" y="14" width="6" height="6" rx="2"/>'
+        '<rect x="14" y="14" width="6" height="6" rx="2"/>'
+        '</svg></i></button>' % (" data-medailon" if prochozi else "")
     )
     return (
         '<div class="dock neu-card"%s>\n'

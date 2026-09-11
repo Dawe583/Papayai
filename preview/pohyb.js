@@ -567,13 +567,13 @@ window.Etalon = window.Etalon || {};
   // z 0.45 s na 420 ms a sled lamel na pěti krocích vycházel na 0.44 s,
   // sloupce na 0.43 s a fázový pásek na 0.46 s. Sráží se to na počtu
   // kroků, ne na době jednoho prvku: pátý krok je stejně poslední, který
-  // se čeká, kdežto zkrácený dojezd by byl vidět na každém řádku zvlášť.
-  // Nově 0.408 s, 0.404 s a 0.392 s, viz audit na konci pohyb.css.
+  // Lamely končí po 0.28 s; knihovní rozjezdy mají vlastní delší dojezd,
+  // proto společný úklid drží strop 520 ms a animaci nikdy neutne.
   var NAJEZD_STROP = 4;
   var ROZJEZD_STROP = 4;   // řady vedle sebe, krok 26 a 28 ms, viz pohyb.css
-  // Nejdelší sled příchodu: součástka knihovny, tedy 4 kroky po 32 ms
-  // a 0.34 s dojezdu, dohromady 468 ms. Lamely jsou kratší (408 ms).
-  var PRICHOD_HOTOV = 520;   // 468 ms sledu a 52 ms rezervy
+  // Nejdelší z knihovních sledů zůstává 468 ms; rezerva slouží jen
+  // bezpečnému úklidu třídy a neblokuje dotek ani další přechod.
+  var PRICHOD_HOTOV = 520;
 
   /** Sundá spouštěcí třídu, jakmile příchod dojede.
 
@@ -591,8 +591,12 @@ window.Etalon = window.Etalon || {};
 
   function rozjezd(korenec, vyber) {
     korenec.querySelectorAll(vyber).forEach(function (skupina) {
+      var znovu = skupina.classList.contains('rozjezd');
       skupina.classList.remove('rozjezd');
-      void skupina.offsetWidth;
+      // Přepočet je drahý a je potřeba jen při skutečném restartu běžící
+      // animace. První příchod a návrat po úklidu jedou bez synchronního
+      // layoutu, takže stisk dostane odpověď v témže snímku.
+      if (znovu) void skupina.offsetWidth;
       stagger(skupina.children, 0, ROZJEZD_STROP);
       skupina.classList.add('rozjezd');
       uklidPo(skupina, 'rozjezd');
@@ -613,8 +617,10 @@ window.Etalon = window.Etalon || {};
       pojedou od něj ven. */
   function lamely(plocha, odkud) {
     if (!plocha) return;
+    var znovu = plocha.classList.contains('lamely');
     plocha.classList.remove('lamely');
-    void plocha.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+    // Jen restart běžící animace vyžaduje přepočet.
+    if (znovu) void plocha.offsetWidth;
     stagger(plocha.children, odkud);
     plocha.classList.add('lamely');
     uklidPo(plocha, 'lamely');
@@ -807,8 +813,10 @@ window.Etalon = window.Etalon || {};
     var kusy = plocha.querySelectorAll(vyber || PRICHOZI);
     stagger(kusy, odkud);
     [].forEach.call(kusy, function (k) {
+      var znovu = k.classList.contains('prijel');
       k.classList.remove('prijel');
-      void k.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+      // Běžný první příchod synchronní layout nepotřebuje.
+      if (znovu) void k.offsetWidth;
       k.classList.add('prijel');
       uklidPo(k, 'prijel');
     });
@@ -817,8 +825,12 @@ window.Etalon = window.Etalon || {};
   function najezd(korenec) {
     if (!korenec) return;
     var plocha = korenec.querySelector('.stage') || korenec;
+    var znovu = plocha.classList.contains('najezd');
     plocha.classList.remove('najezd');
-    void plocha.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+    // getBoundingClientRect/offsetWidth celé obrazovky blokovalo hlavní
+    // vlákno právě mezi stiskem a prvním snímkem. Vynucuje se jen tehdy,
+    // když se opravdu restartuje ještě běžící nájezd.
+    if (znovu) void plocha.offsetWidth;
 
     var poradi = 0;
     [].forEach.call(plocha.children, function (d) {
@@ -869,16 +881,10 @@ window.Etalon = window.Etalon || {};
   // znovu a animace se restartuje nebo utne.
   // ============================================================
 
-  // BÝVALO 340, ZE DNE PŘED 21. SRPNEM. --t-prichod v pohyb.css tehdy
-  // neslo 340 ms (dobu pružiny plachty); od 21. srpna nese 225 ms
-  // (MUI enteringScreen, docs/03-design.md řádek 680) a --t-prichod
-  // řídí i .view.odchazi > .screen (pohyb.css, "animation: odchod
-  // var(--t-prichod)..."). Konstanta se při té změně nepřepsala, takže
-  // časovač čekal o 115 ms déle, než animace doopravdy běžela: odjíždějící
-  // pohled dojel a stál neviditelný (opacity 0, pointer-events none) ještě
-  // 115 ms navíc, než ho tenhle časovač smazal z kresby. Neviditelně, ale
-  // zbytečně, a komentář tvrdil hodnotu, kterou soubor už dávno nenesl.
-  var ODCHOD = 225;   // musí sedět na --t-prichod v pohyb.css
+  // Přechod obrazovky má 195 ms: dost na čitelný mechanický posun a pod
+  // prahem, kdy po stisku vzniká pocit čekání. Časovač musí sedět na
+  // --t-prichod v pohyb.css; rezerva níž uklidí vrstvu po posledním snímku.
+  var ODCHOD = 195;
 
   function prechod(stary, novy, zpet) {
     if (stary && stary !== novy) {
@@ -887,13 +893,14 @@ window.Etalon = window.Etalon || {};
       // třídu on nechal, kreslil by se přes novou obrazovku dál a jeho
       // příchod, který je na on navázaný, by přebil tenhle odchod.
       stary.classList.remove('on', 'zpet');
+      var znovu = stary.classList.contains('odchazi') || stary.classList.contains('odchazi-zpet');
       stary.classList.remove('odchazi', 'odchazi-zpet');
       // Prvky, které na staré obrazovce čekaly pod ohybem, čekat
       // přestanou: pozorovatel by jinak držel pohled, který už není
       // vidět, a při návratu ho najezd() stejně nasadí znovu.
       [].forEach.call(stary.querySelectorAll('.stage'), zrusCekani);
       if (!bezPohybu()) {
-        void stary.offsetWidth;
+        if (znovu) void stary.offsetWidth;
         stary.classList.add(zpet ? 'odchazi-zpet' : 'odchazi');
         stary.__odchod = setTimeout(function () {
           stary.classList.remove('odchazi', 'odchazi-zpet');
