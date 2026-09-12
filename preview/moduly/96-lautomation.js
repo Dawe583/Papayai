@@ -2056,6 +2056,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         cipAkce('mujSpatnyProfil', x.id, 'Wrong profile', false);
     } else {
       akce = cipAkce('mujZaradit', x.id, 'Queue', false) +
+        cipAkce('mujPrijal', x.id, 'Accepted', false) +
         cipAkce('mujOdpoved', x.id, 'Replied', false) +
         cipAkce('mujPoznamka', x.id, 'Note', false) +
         cipAkce('mujVyloucit', x.id, 'Exclude', false);
@@ -2090,7 +2091,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function radekUlohy(j) {
     var akce = (j.status === 'pending')
-      ? cipAkce('mujZrusit', j.id, 'Cancel', false) : '';
+      ? cipAkce('mujZrusit', j.id, 'Cancel', false)
+      : ((j.status === 'failed')
+        ? cipAkce('mujVratit', j.id, 'Retry', false) : '');
     return '<div class="q-polozka" data-radek="li_jobs:' + esc(j.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(druhUlohy(j.kind)) + '</span>' +
       '<span class="druhy">' + esc(jmenoMistniho(j.lead_id)) +
@@ -2134,7 +2137,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliMujFronta(el) {
     var ulohy = liArr('li_jobs').filter(function (j) {
-      return j && (j.status === 'pending' || j.status === 'running');
+      return j && (j.status === 'pending' || j.status === 'running' || j.status === 'failed');
     });
     slozeni(q(el, 'mujFronta'), ulohy.length
       ? ulohy.slice(0, 30).map(radekUlohy).join('')
@@ -2162,13 +2165,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliMujOdpovedi(el) {
     var lide = liArr('li_leads');
+    var ulohy = liArr('li_jobs');
     var koncepty = lide.filter(function (x) {
       return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+    });
+    var odeslane = {};
+    ulohy.forEach(function (j) {
+      if (j && j.kind === 'message' && j.lead_id &&
+        (j.status === 'done' || j.status === 'pending' || j.status === 'running')) {
+        odeslane[j.lead_id] = true;
+      }
+    });
+    var schvalene = lide.filter(function (x) {
+      return x && x.opener_status === 'approved' && x.opener &&
+        x.stage !== 'CLOSED' && x.stage !== 'REPLIED' && !odeslane[x.id];
     });
     var odpovedi = lide.filter(function (x) {
       return x && x.reply_needs_review && x.stage !== 'CLOSED';
     });
     var kod = '';
+    if (schvalene.length) {
+      kod += schvalene.slice(0, 20).map(function (x) {
+        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
+          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
+          '<span class="druhy">approved opener, not sent yet</span></span>' +
+          '<span class="akce">' +
+          cipAkce('mujOdeslat', x.id, 'Send', false) +
+          '</span></div>';
+      }).join('');
+    }
     if (koncepty.length) {
       kod += koncepty.slice(0, 20).map(function (x) {
         var f = null, firmy = liArr('li_companies');
@@ -2289,6 +2314,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       mistniUprav(id, function (x) { x.reply_needs_review = true; }, 'Marked. It waits in Replies.');
       return true;
     }
+    if (akce === 'mujPrijal') {
+      mistniUprav(id, function (x) {
+        if (x.stage !== 'CLOSED' && x.stage !== 'REPLIED') x.stage = 'ACCEPTED';
+      }, 'Marked as accepted.');
+      return true;
+    }
     if (akce === 'mujPoznamka') {
       var l1 = liNajdi('li_leads', id);
       otevriEditor(el, id, 'note', 'Note', (l1 && l1.note) || '');
@@ -2299,6 +2330,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (akce === 'mujPotvrdProfil') {
+      /* Duplicita ve chvili potvrzeni: dva radky bez profilu projdou,
+         ale stejny profil podruhe zapsat nejde (unikat v databazi by
+         to odmitl az pri sync). Kdo to zkusi, dozvi se to hned. */
+      var lead = liNajdi('li_leads', id);
+      var profil = lead ? liNorm(lead.linkedin_url) : '';
+      var dupl = false;
+      if (profil) {
+        liArr('li_leads').forEach(function (x) {
+          if (x && x.id !== id && liNorm(x.linkedin_url) === profil) dupl = true;
+        });
+      }
+      if (dupl) {
+        rekni('That profile is already here under another lead.');
+        return true;
+      }
       mistniUprav(id, function (x) { x.profile_needs_review = false; }, 'Profile confirmed.');
       return true;
     }
@@ -2321,6 +2367,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (akce === 'mujZamitnout') {
       mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      return true;
+    }
+    if (akce === 'mujOdeslat') {
+      var kOdeslani = liNajdi('li_leads', id);
+      if (!kOdeslani || kOdeslani.opener_status !== 'approved' || !kOdeslani.opener) {
+        rekni('Only an approved opener goes out.');
+        return true;
+      }
+      if (!kOdeslani.account) {
+        rekni('That lead has no mailbox.');
+        return true;
+      }
+      zaradDoFronty(kOdeslani.account, 'message', [id], kOdeslani.opener);
       return true;
     }
     if (akce === 'mujPotvrdOdpoved') {
@@ -2358,6 +2417,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
       if (ok) { Z.cvak('tik'); rekni('Job cancelled.'); }
       else rekni('That job is already running.');
+      return true;
+    }
+    if (akce === 'mujVratit') {
+      var ok2 = D.zmen(function (db) {
+        var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
+        for (var i = 0; i < ulohy.length; i++) {
+          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'failed') {
+            ulohy[i].status = 'pending';
+            ulohy[i].last_error = '';
+            return true;
+          }
+        }
+        return false;
+      });
+      if (ok2) { Z.cvak('tik'); rekni('Job is back in the queue.'); }
+      else rekni('That job cannot go back.');
       return true;
     }
     if (akce === 'mujAutopilot') { prepniUcet(id, 'autopilot'); return true; }

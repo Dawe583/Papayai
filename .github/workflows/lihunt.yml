@@ -75,8 +75,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: lihunt-davka
-          path: lihunt/data/davka.json
-          # Je to seznam firem z verejnych zdroju, ale lezet vecne nemusi.
+          path: lihunt/data/
+          # Davka plus spotreba placenych zdroju. Souhrn bez osobnich
+          # udaju, ale lezet vecne nemusi.
           retention-days: 3
 
   nasucho:

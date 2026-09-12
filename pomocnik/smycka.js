@@ -27,7 +27,7 @@
 const path = require('path');
 const { Klient } = require('./klient');
 const { smiSe, cekaniPred, pracovniDoba } = require('./rozpocet');
-const { smiUloha, seradFrontu, cistychSchvaleni } = require('./fronta');
+const { smiUloha, seradFrontu, cistychSchvaleni, uklidRozhodni } = require('./fronta');
 const { opravStage } = require('./oprava');
 const { Prohlizec, Checkpoint } = require('./prohlizec');
 const { zaloguj } = require('./zaznam');
@@ -89,6 +89,7 @@ async function hlavni() {
       });
       prep.stop = mapa.autopilot_stop === true;
       prep.autopilotZprav = mapa.autopilot_message === true;
+      prep.autopilotPozvanky = mapa.autopilot_invite === true;
       return mapa;
     } catch (e) {
       return null;
@@ -106,12 +107,21 @@ async function hlavni() {
   async function udelejUlohu(ucet, uloha, poradi) {
     /* Lead vcetne firmy jednim dotazem (PostgREST vnori pres klic). */
     const leady = await klient.cti('li_leads',
-      '?select=id,full_name,linkedin_url,stage,variant,account,opener,company_id' +
-      '&id=eq.' + encodeURIComponent(uloha.lead_id));
+      '?select=id,full_name,linkedin_url,stage,variant,account,opener,opener_status&' +
+      'id=eq.' + encodeURIComponent(uloha.lead_id));
     const lead = (Array.isArray(leady) && leady[0]) || null;
     if (!lead) {
       await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(uloha.id),
         { status: 'failed', last_error: 'lead zmizel', finished_at: new Date().toISOString() });
+      return;
+    }
+    /* Straz stavu: triage je rychlejsi nez fronta. Kdo mezitim
+       odepsal nebo byl vyrazen, toho uz nic nechodi: uloha se rusi,
+       ne odesila. */
+    if (lead.stage === 'REPLIED' || lead.stage === 'CLOSED') {
+      await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(uloha.id),
+        { status: 'cancelled', last_error: 'lead je ' + lead.stage, finished_at: new Date().toISOString() });
+      zaloguj(ucet + ': uloha zrusena, lead je ' + lead.stage);
       return;
     }
     /* Oprava stavu pri cteni: fakt z li_actions proti nazoru ve stage. */
@@ -139,8 +149,17 @@ async function hlavni() {
         { status: 'done', finished_at: new Date().toISOString() });
       zaloguj(ucet + ': ' + (vysledek.nahled || 'pozvanka odeslana'));
     } else if (uloha.kind === 'message') {
-      const text = (uloha.payload && uloha.payload.text) || lead.opener || '';
-      if (!text) throw new Error('zprava bez textu');
+      /* Straz openeru: bez textu od cloveka jde ven jen schvaleny
+         opener. Neschvaleny koncept v autopilotu zustane lezet a
+         uloha padne s duvodem, neodejde nikdy potichu. */
+      let text = (uloha.payload && uloha.payload.text) || '';
+      if (!text && lead.opener_status === 'approved') text = lead.opener || '';
+      if (!text) {
+        await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(uloha.id),
+          { status: 'failed', last_error: 'opener neschvalen', finished_at: new Date().toISOString() });
+        zaloguj(ucet + ': zprava bez schvaleneho textu, uloha padla');
+        return;
+      }
       await klient.vloz('li_actions', [{
         lead_id: lead.id, kind: 'message', account: ucet, detail: 'fronta ' + uloha.id, dry_run: !zivi
       }]);
@@ -154,6 +173,122 @@ async function hlavni() {
       await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(uloha.id),
         { status: 'done', finished_at: new Date().toISOString() });
       zaloguj(ucet + ': uloha ' + uloha.kind + ' odskrtnuta');
+    }
+  }
+
+  /* Nahled fronty pro suchy rezim: precte cekajici, zaloguje, co by
+     prislo na radu, a na nic nesahne. Fronta zustane plna na ostry den:
+     suchy beh nic nespotrebuje, ani ulohu, ani stage, ani pokus. */
+  async function nahledFronty(ucet) {
+    let ulohy = [];
+    try {
+      ulohy = await klient.cti('li_jobs',
+        '?select=id,kind,lead_id&account=eq.' + encodeURIComponent(ucet) +
+        '&status=eq.pending&order=created_at.asc&limit=20');
+    } catch (e) {
+      zaloguj(ucet + ': fronta se nedala precist');
+      return;
+    }
+    if (!ulohy.length) {
+      zaloguj(ucet + ': fronta prazdna, neslo by nic');
+      return;
+    }
+    zaloguj(ucet + ': neslo by ' + ulohy.length + ' uloh, prvni ' +
+      ulohy[0].kind + ' na ' + (ulohy[0].lead_id || 'neznamy lead'));
+  }
+
+  /* Samozakladani: autopilot si objednava pozvanky sam do rozpoctu.
+     Bere nove leady s profilem sveho uctu (nebo bez uctu se shodnym
+     segmentem, ty si privlastni), nejstarsi prvni. Unikat v databazi
+     jisti dvojklik i zavod s rucni davkou: druhy zapis stejne trojice
+     neprojde a tady se preskoci potichu. */
+  async function samoobsluha(ucet, rozpocet) {
+    if (rozpocet <= 0) return;
+    let ceka = 0;
+    try {
+      const fronta = await klient.cti('li_jobs',
+        '?select=id&account=eq.' + encodeURIComponent(ucet) +
+        '&kind=eq.invite&status=in.(pending,running)&limit=100');
+      ceka = Array.isArray(fronta) ? fronta.length : 0;
+    } catch (e) {
+      return;
+    }
+    let misto = Math.min(rozpocet - ceka, 10);
+    if (misto <= 0) return;
+    let lide = [];
+    try {
+      lide = await klient.cti('li_leads',
+        '?select=id,account,stage,linkedin_url,profile_needs_review,company_id' +
+        '&stage=eq.NEW&order=id.asc&limit=100');
+    } catch (e) {
+      return;
+    }
+    let firmy = [];
+    try {
+      firmy = await klient.cti('li_companies', '?select=id,segment&limit=2000');
+    } catch (e) { firmy = []; }
+    const segment = {};
+    (Array.isArray(firmy) ? firmy : []).forEach(function (f) {
+      if (f && f.id) segment[f.id] = f.segment || 'admin';
+    });
+    let segmentyUctu = null;
+    try {
+      const ucty = await klient.cti('li_accounts',
+        '?select=segments&id=eq.' + encodeURIComponent(ucet));
+      segmentyUctu = (ucty[0] && ucty[0].segments) || null;
+    } catch (e) { segmentyUctu = null; }
+    let pridano = 0;
+    for (const lead of (Array.isArray(lide) ? lide : [])) {
+      if (misto <= 0) break;
+      if (!lead || !lead.id || !lead.linkedin_url || lead.profile_needs_review) continue;
+      if (lead.account && lead.account !== ucet) continue;
+      if (Array.isArray(segmentyUctu) && segmentyUctu.length &&
+          segmentyUctu.indexOf(segment[lead.company_id] || 'admin') < 0) continue;
+      try {
+        if (!lead.account) {
+          await klient.oprav('li_leads', '?id=eq.' + encodeURIComponent(lead.id), { account: ucet });
+        }
+        await klient.vloz('li_jobs', [{
+          id: 'lj' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100),
+          account: ucet, kind: 'invite', lead_id: lead.id,
+          payload: {}, status: 'pending', requested_by: ''
+        }]);
+        pridano++;
+        misto--;
+      } catch (e) {
+        /* Unikat nebo zavod s rucni davkou: preskocit a jet dal. */
+      }
+    }
+    if (pridano) zaloguj(ucet + ': autopilot zaradil ' + pridano + ' pozvanek');
+  }
+
+  /* Metar uvislych behu: running starsi 15 minut zpet do pending,
+     po tretim pokusu do failed. Bez nej by chciplej pomocnik nechal
+     ulohu viset naporad a lead by se nikdy neozval. */
+  async function uklidBehu() {
+    let ulohy = [];
+    try {
+      ulohy = await klient.cti('li_jobs',
+        '?select=id,attempts,started_at&status=eq.running&limit=100');
+    } catch (e) {
+      return;
+    }
+    for (const u of (Array.isArray(ulohy) ? ulohy : [])) {
+      if (!u || !u.id) continue;
+      const zacatek = u.started_at ? new Date(u.started_at).getTime() : 0;
+      const verdikt = uklidRozhodni(u.attempts, zacatek, Date.now());
+      if (!verdikt) continue;
+      try {
+        if (verdikt === 'failed') {
+          await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(u.id),
+            { status: 'failed', last_error: 'zaseknuto za behu', finished_at: new Date().toISOString() });
+          zaloguj('metar: uloha ' + u.id + ' padla jako zaseknuta');
+        } else {
+          await klient.oprav('li_jobs', '?id=eq.' + encodeURIComponent(u.id),
+            { status: 'pending', started_at: null });
+          zaloguj('metar: uloha ' + u.id + ' zpet ve fronte');
+        }
+      } catch (e) { /* priste */ }
     }
   }
 
@@ -174,6 +309,16 @@ async function hlavni() {
     if (prep.stop) {
       zaloguj('rucni brzda, dnes se nesaha na nic');
       return;
+    }
+    /* Suchy rezim: nahled a dost. Zadne brani, zadne zapisy. */
+    if (!zivi) {
+      await nahledFronty(ucet.id);
+      await ozviSe(ucet.id, 'ok, rezim nahled');
+      return;
+    }
+    /* Samozakladani autopilota: pozvanky si bere sam do rozpoctu. */
+    if (prep.autopilotPozvanky && ucet.autopilot === true) {
+      await samoobsluha(ucet.id, rozpocet);
     }
     /* Cista schvaleni pro pravidlo zprav: leady uctu jednim dotazem. */
     let cistych = 0;
@@ -247,6 +392,7 @@ async function hlavni() {
 
   for (;;) {
     try {
+      await uklidBehu();
       const seznam = await ucty();
       for (const ucet of seznam) {
         await koloUctu(ucet);

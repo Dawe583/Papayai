@@ -44,6 +44,11 @@ const LIMIT_STRANEK = 3;
 const CERSTVOST_DNU = 14;
 const SHODA_MIN = 0.82;
 const SERPER_MESICNE = 500;
+/* Stropy na beh, ne na mesic: mesicni stopu Serperu hlida soucet
+   v li_search_usage (pise ho zapis), behly strop chrani jeden beh
+   pred utekem. 4 behy po 120 je 480, tedy pod mesicnich 500. */
+const SERPER_NA_BEH = 120;
+const PLACES_NA_BEH = 40;
 
 /* Vahy skore, opsane z lauotomation/score.py. Smysl je jediny:
    rozhodnout poradi, protoze tydenni strop je ~100 pozvanek. */
@@ -616,7 +621,9 @@ async function main() {
   }
 
   const davka = [];
-  let serperZbyva = SERPER_MESICNE;
+  let serperZbyva = SERPER_NA_BEH;
+  let serperCelkem = 0;
+  let placesZbyva = PLACES_NA_BEH;
   const varovani = [];
 
   for (const cil of aktivni) {
@@ -686,9 +693,11 @@ async function main() {
       await cekej(nahodne(PRODLEVA_VYPIS_MIN, PRODLEVA_VYPIS_MAX));
     }
 
-    /* Google Places, jen kdyz cil ma dotaz a je klic. */
-    if (cil.places && cil.places.dotaz && placesKey) {
+    /* Google Places, jen kdyz cil ma dotaz a je klic. Bez vlastniho
+       stropu na beh by jeden stihavy cil vycerpal rozpocet za vsechny. */
+    if (cil.places && cil.places.dotaz && placesKey && placesZbyva > 0) {
       const odp = await placesHledej(placesKey, cil.places.dotaz);
+      placesZbyva--;
       const mista = (odp && odp.places) || [];
       mista.forEach(function (m) {
         const jmeno = text(((m && m.displayName) || {}).text);
@@ -733,6 +742,7 @@ async function main() {
           const dotaz = cele + ' ' + inz.firma + ' site:linkedin.com/in';
           const odp = await serperHledej(serperKey, dotaz, serperZbyva);
           serperZbyva--;
+          serperCelkem++;
           nalez.xray = 'https://www.google.com/search?q=' + encodeURIComponent(dotaz);
           const vyber = odp ? serperVyber(dotaz, odp, cele, inz.firma) : null;
           if (vyber && vyber.sediJmeno && vyber.sediFirma) {
@@ -760,7 +770,12 @@ async function main() {
   const cil = path.join(koren, 'data', 'davka.json');
   fs.mkdirSync(path.dirname(cil), { recursive: true });
   fs.writeFileSync(cil, JSON.stringify(davka, null, 2) + '\n');
-  console.log('SBER hotovo: ' + davka.length + ' firem -> ' + cil);
+  /* Spotreba placenych zdroju pro zapis: mesicni stopu hlida soucet
+     v li_search_usage, tenhle soubor je vstup pro nej. */
+  const mesic = denISO(new Date()).slice(0, 7);
+  fs.writeFileSync(path.join(koren, 'data', 'spotreba.json'),
+    JSON.stringify({ mesic: mesic, serper: serperCelkem }, null, 2) + '\n');
+  console.log('SBER hotovo: ' + davka.length + ' firem, serper dotazu ' + serperCelkem + ' -> ' + cil);
 }
 
 if (require.main === module) main();

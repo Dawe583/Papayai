@@ -165,6 +165,21 @@ async function main() {
     console.log('ZAPIS vlozeni selhalo, koncim kodem 1.');
     process.exit(1);
   }
+  /* Spotreba Serperu do li_search_usage: mesicni strop se hlida souctem,
+     ne odhadem. Jeden radek za dotaz, ucet prazdny (spolecny lov). */
+  try {
+    const spotreba = JSON.parse(fs.readFileSync(
+      path.join(path.dirname(zdroj), 'spotreba.json'), 'utf8'));
+    const pocet = Math.max(0, Math.min(1000, Math.round(Number(spotreba.serper) || 0)));
+    if (pocet > 0 && spotreba.mesic) {
+      const radky = [];
+      for (let i = 0; i < pocet; i++) {
+        radky.push({ source: 'serper', month: String(spotreba.mesic) });
+      }
+      await vloz(url, key, 'li_search_usage', radky);
+      console.log('ZAPIS spotreba: serper ' + pocet + ' za ' + spotreba.mesic + '.');
+    }
+  } catch (e) { /* bez spotreby se davka stejne zapsala */ }
   console.log('ZAPIS hotovo: firem ' + noveFirmy.length + ', lidi ' + noviLide.length + '.');
 }
 

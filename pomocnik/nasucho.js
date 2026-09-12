@@ -101,6 +101,14 @@ function main() {
   kontrola('zprava zveda', oprava.opravStage({ stage: 'ACCEPTED' },
     [{ kind: 'message', dry_run: false }]) === 'MSG1');
 
+  /* 8. Metar uvislych behu. */
+  const ted = Date.now();
+  const uklid = fronta.uklidRozhodni;
+  kontrola('cerstvy bezi', uklid(1, ted - 60000, ted) === null);
+  kontrola('stary zpet', uklid(1, ted - 20 * 60000, ted) === 'pending');
+  kontrola('po tretim pad', uklid(3, ted - 20 * 60000, ted) === 'failed');
+  kontrola('bez data zpet', uklid(0, 0, ted) === 'pending');
+
   /* 8. Denik pise radek s casem (do docasneho umisteni se netestuje
      zapis na disk: denik nesmi polozit beh, to staci vedet ze cteni). */
   kontrola('zaznam existuje', typeof require('./zaznam').zaloguj === 'function');

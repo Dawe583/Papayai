@@ -48,7 +48,22 @@ function seradFrontu(ulohy) {
   });
 }
 
+/* Rozhodnuti metare: behici uloha starsi 15 minut zpet do fronty,
+   po tretim pokusu padla. Vraci 'pending', 'failed', nebo null
+   (nechat bezet). Ciste, zkousi nasucho. */
+const METAR_PO_MINUTACH = 15;
+const METAR_POKUSU = 3;
+
+function uklidRozhodni(pokusy, zacatekMs, tedMs) {
+  if (!isFinite(zacatekMs) || zacatekMs <= 0) return 'pending';
+  if (tedMs - zacatekMs < METAR_PO_MINUTACH * 60000) return null;
+  if ((pokusy || 0) >= METAR_POKUSU) return 'failed';
+  return 'pending';
+}
+
 module.exports = {
   MIN_CISTYCH: MIN_CISTYCH,
-  cistychSchvaleni: cistychSchvaleni, smiUloha: smiUloha, seradFrontu: seradFrontu
+  METAR_PO_MINUTACH: METAR_PO_MINUTACH, METAR_POKUSU: METAR_POKUSU,
+  cistychSchvaleni: cistychSchvaleni, smiUloha: smiUloha, seradFrontu: seradFrontu,
+  uklidRozhodni: uklidRozhodni
 };

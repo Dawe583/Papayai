@@ -98,6 +98,8 @@ function main() {
   kontrola('davka jedna firma', davka.length === 1);
   kontrola('davka projde', over(davka) === null);
   kontrola('prazdna neprojde', over([]) !== null);
+  const duplicitni = davka.concat([Object.assign({}, davka[0])]);
+  kontrola('duplicita neprojde', over(duplicitni) !== null);
   kontrola('adresa neprojde', over([Object.assign({}, davka[0], {
     lide: [{ jmeno: 'X', funkce: '', linkedinUrl: '', xrayUrl: '', adresa: 'Nekde' }]
   })]) !== null);
