@@ -1785,11 +1785,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var u = liNorm(l && l.linkedin_url);
         if (u) profily[u] = true;
       });
-      var ucet = null;
-      ucty.forEach(function (u) { if (u && u.id && !ucet) ucet = u; });
-      if (!ucet) {
-        ucet = { id: 'moje', label: 'My mailbox', active: true, autopilot: false };
-        ucty.push(ucet);
+      /* Rozdeleni mezi schranky: kazdy lead jde aktivnimu uctu se shodnym
+         segmentem, ktery ma nejmene leadu. Tri lide, tri fronty, zadna
+         duplicita: unikat v databazi to jisti i po zapojeni sync. */
+      var aktivni = ucty.filter(function (u) { return u && u.id && u.active !== false; });
+      if (!aktivni.length) {
+        var prvni = { id: 'moje', label: 'My mailbox', active: true, autopilot: false };
+        ucty.push(prvni);
+        aktivni.push(prvni);
+      }
+      function vyberUcet(segment) {
+        var kandidati = aktivni.filter(function (u) {
+          var segmenty = Array.isArray(u.segments) ? u.segments : [];
+          return !segmenty.length || segmenty.indexOf(segment) >= 0;
+        });
+        if (!kandidati.length) kandidati = aktivni;
+        var vitez = kandidati[0], nejmene = Infinity;
+        kandidati.forEach(function (u) {
+          var pocet = 0;
+          lide.forEach(function (l) { if (l && l.account === u.id) pocet++; });
+          if (pocet < nejmene) { nejmene = pocet; vitez = u; }
+        });
+        return vitez;
       }
       externi.forEach(function (x) {
         if (!x || typeof x !== 'object') return;
@@ -1821,7 +1838,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           id: liId('ll'), company_id: radek.id,
           full_name: x.full_name || '', title: x.title || '',
           linkedin_url: x.linkedin_url || '', xray_url: x.xray_url || '',
-          stage: x.stage || 'NEW', variant: 'A', account: ucet.id,
+          stage: x.stage || 'NEW', variant: 'A',
+          account: vyberUcet(radek.segment).id,
           opener: '', opener_status: 'draft',
           reply_needs_review: false, profile_needs_review: !x.linkedin_url,
           meeting_at: null, won_at: null, note: ''
@@ -1877,7 +1895,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /* Zařazení do fronty s místní pojistkou proti dvojkliku. Stejnou
      pojistku drží databáze unikátním indexem, takže dvojité odeslání
      nehrozí ani po zapojení sync: fronta smí přetékat, strop hlídá
-     databáze a pomocník. */
+     databáze a pomocník.
+     Návrh, ne rovnou pending: člověk každou zprávu zkontroluje a pak
+     klikne Odeslat (mujPoslat). Pomocník bere jen pending. */
   function zaradDoFronty(account, kind, leadIds, text) {
     var ja = liJa();
     var den = D.den(D.dnes());
@@ -1887,12 +1907,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       leadIds.forEach(function (lid) {
         var dupl = db.li_jobs.some(function (j) {
           return j && j.account === account && j.kind === kind && j.lead_id === lid &&
-            (j.status === 'pending' || j.status === 'running');
+            (j.status === 'navrh' || j.status === 'pending' || j.status === 'running');
         });
         if (dupl) { hotovo.preskoceno++; return; }
         var uloha = {
           id: liId('lj'), account: account, kind: kind, lead_id: lid,
-          payload: {}, status: 'pending', attempts: 0, last_error: '',
+          payload: {}, status: 'navrh', attempts: 0, last_error: '',
           requested_by: ja, kdy: den
         };
         if (text) uloha.payload = { text: String(text).slice(0, 2000) };
@@ -1902,8 +1922,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return hotovo;
     });
     Z.cvak('tik');
-    rekni('Queued ' + D.cislo(vysledek.pridano) + ', ' +
-      D.cislo(vysledek.preskoceno) + ' already waiting.');
+    rekni('Queued ' + D.cislo(vysledek.pridano) + ' as drafts, ' +
+      D.cislo(vysledek.preskoceno) + ' already waiting. Send each with Send.');
   }
 
   /* Dávka z nových: místní leady ve stavu NEW s profilem, po účtech
@@ -1933,17 +1953,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var ceka = 0;
         db.li_jobs.forEach(function (j) {
           if (j && j.account === ucet.id && j.kind === 'invite' &&
-            (j.status === 'pending' || j.status === 'running')) ceka++;
+            (j.status === 'navrh' || j.status === 'pending' || j.status === 'running')) ceka++;
         });
         if (ceka >= LIMITY_VYCHOZI.invite) { hotovo.preskoceno++; return; }
         var dupl = db.li_jobs.some(function (j) {
           return j && j.account === ucet.id && j.kind === 'invite' && j.lead_id === x.id &&
-            (j.status === 'pending' || j.status === 'running');
+            (j.status === 'navrh' || j.status === 'pending' || j.status === 'running');
         });
         if (dupl) { hotovo.preskoceno++; return; }
         db.li_jobs.push({
           id: liId('lj'), account: ucet.id, kind: 'invite', lead_id: x.id,
-          payload: {}, status: 'pending', attempts: 0, last_error: '',
+          payload: {}, status: 'navrh', attempts: 0, last_error: '',
           requested_by: liJa(), kdy: den
         });
         hotovo.pridano++;
@@ -2090,10 +2110,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function radekUlohy(j) {
-    var akce = (j.status === 'pending')
-      ? cipAkce('mujZrusit', j.id, 'Cancel', false)
-      : ((j.status === 'failed')
-        ? cipAkce('mujVratit', j.id, 'Retry', false) : '');
+    var akce = (j.status === 'navrh')
+      ? cipAkce('mujPoslat', j.id, 'Send', false) +
+        cipAkce('mujZrusit', j.id, 'Cancel', false)
+      : ((j.status === 'pending')
+        ? cipAkce('mujZrusit', j.id, 'Cancel', false)
+        : ((j.status === 'failed')
+          ? cipAkce('mujVratit', j.id, 'Retry', false) : ''));
     return '<div class="q-polozka" data-radek="li_jobs:' + esc(j.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(druhUlohy(j.kind)) + '</span>' +
       '<span class="druhy">' + esc(jmenoMistniho(j.lead_id)) +
@@ -2104,12 +2127,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function radekUctuMistniho(u, ceka) {
+    var podpis = (u.data && u.data.podpis) || '';
     return '<div class="q-polozka" data-radek="li_accounts:' + esc(u.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(u.label || u.id) + '</span>' +
       '<span class="druhy">' + D.cislo(ceka) + ' waiting in queue</span>' +
       '</span><span class="akce">' +
       cipAkce('mujAutopilot', u.id, 'Autopilot', !!u.autopilot) +
       cipAkce('mujAktivni', u.id, 'Active', u.active !== false) +
+      cipAkce('mujPodpis', u.id, 'Signature', !!podpis) +
       '</span></div>';
   }
 
@@ -2137,7 +2162,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliMujFronta(el) {
     var ulohy = liArr('li_jobs').filter(function (j) {
-      return j && (j.status === 'pending' || j.status === 'running' || j.status === 'failed');
+      return j && (j.status === 'navrh' || j.status === 'pending' ||
+        j.status === 'running' || j.status === 'failed');
     });
     slozeni(q(el, 'mujFronta'), ulohy.length
       ? ulohy.slice(0, 30).map(radekUlohy).join('')
@@ -2237,9 +2263,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      překreslením (uložení datovou změnou, zrušení prázdnou). */
   var otevrenyEditor = null;
 
-  function otevriEditor(el, id, pole, titulek, hodnota) {
-    otevrenyEditor = { id: id, pole: pole, koncept: hodnota || '' };
-    var radek = el ? el.querySelector('[data-radek="li_leads:' + id + '"]') : null;
+  function otevriEditor(el, kolekce, id, pole, titulek, hodnota) {
+    otevrenyEditor = { kolekce: kolekce, id: id, pole: pole, koncept: hodnota || '' };
+    var radek = el ? el.querySelector('[data-radek="' + kolekce + ':' + id + '"]') : null;
     if (!radek) { otevrenyEditor = null; return; }
     radek.innerHTML =
       '<span class="telo"><span class="jmeno">' + esc(titulek) + '</span>' +
@@ -2258,20 +2284,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function obnovEditor(el) {
     if (!otevrenyEditor) return;
-    var radek = el ? el.querySelector('[data-radek="li_leads:' + otevrenyEditor.id + '"]') : null;
+    var kolekce = otevrenyEditor.kolekce || 'li_leads';
+    var radek = el ? el.querySelector('[data-radek="' + kolekce + ':' + otevrenyEditor.id + '"]') : null;
     if (!radek || radek.querySelector('textarea')) return;
     var titulek = otevrenyEditor.pole === 'note' ? 'Note'
       : (otevrenyEditor.pole === 'opener' ? 'Opener text'
-      : (otevrenyEditor.pole === 'duvod' ? 'Why exclude' : 'Answer text'));
-    var puvodni = liNajdi('li_leads', otevrenyEditor.id) || {};
-    var hodnota = otevrenyEditor.koncept ||
-      (otevrenyEditor.pole === 'note' ? puvodni.note : puvodni.opener) || '';
-    otevriEditor(el, otevrenyEditor.id, otevrenyEditor.pole, titulek, hodnota);
+      : (otevrenyEditor.pole === 'duvod' ? 'Why exclude'
+      : (otevrenyEditor.pole === 'podpis' ? 'Signature' : 'Answer text')));
+    var puvodni = liNajdi(kolekce, otevrenyEditor.id) || {};
+    var hodnota = otevrenyEditor.koncept;
+    if (!hodnota) {
+      if (otevrenyEditor.pole === 'note') hodnota = puvodni.note;
+      else if (otevrenyEditor.pole === 'opener') hodnota = puvodni.opener;
+      else if (otevrenyEditor.pole === 'podpis' && puvodni.data) hodnota = puvodni.data.podpis;
+      hodnota = hodnota || '';
+    }
+    otevriEditor(el, kolekce, otevrenyEditor.id, otevrenyEditor.pole, titulek, hodnota);
   }
 
   function ulozEditor(el) {
     if (!otevrenyEditor) return false;
-    var radek = el ? el.querySelector('[data-radek="li_leads:' + otevrenyEditor.id + '"]') : null;
+    var kolekce = otevrenyEditor.kolekce || 'li_leads';
+    var radek = el ? el.querySelector('[data-radek="' + kolekce + ':' + otevrenyEditor.id + '"]') : null;
     var vstup = radek ? radek.querySelector('textarea') : null;
     var text = vstup ? String(vstup.value).slice(0, 2000) : otevrenyEditor.koncept;
     var ed = otevrenyEditor;
@@ -2282,12 +2316,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       mistniUprav(ed.id, function (x) { x.opener = text; }, 'Opener saved as draft.');
     } else if (ed.pole === 'duvod') {
       vyradMistniho(ed.id, text);
+    } else if (ed.pole === 'podpis') {
+      var okPodpis = D.zmen(function (db) {
+        var ucty = Array.isArray(db.li_accounts) ? db.li_accounts : [];
+        for (var i = 0; i < ucty.length; i++) {
+          if (ucty[i] && ucty[i].id === ed.id) {
+            ucty[i].data = (ucty[i].data && typeof ucty[i].data === 'object') ? ucty[i].data : {};
+            ucty[i].data.podpis = String(text).slice(0, 280);
+            return true;
+          }
+        }
+        return false;
+      });
+      if (okPodpis) { Z.cvak('tik'); rekni('Signature saved.'); }
+      else rekni('That mailbox is not here anymore.');
     } else if (ed.pole === 'odpoved') {
       var lead = liNajdi('li_leads', ed.id);
-      if (lead && lead.account) zaradDoFronty(lead.account, 'message', [ed.id], text);
+      if (lead && lead.account) {
+        var podpisA = podpisMistniho(lead.account);
+        if (!podpisA) {
+          rekni('Set the mailbox signature first.');
+          return true;
+        }
+        zaradDoFronty(lead.account, 'message', [ed.id], text + '\n\n' + podpisA);
+      }
       else rekni('That lead has no mailbox.');
     }
     return true;
+  }
+
+  /* Podpis schranky pro paticku zprav. Kazdy si nastavi svuj
+     (chip Signature u schranky), bez nej se nefrontuje: zprava bez
+     podpisu je nedodelana prace. */
+  function podpisMistniho(accountId) {
+    var u = liNajdi('li_accounts', accountId);
+    return (u && u.data && u.data.podpis) || '';
   }
 
   /* Jedna obsluha místních akcí pro všechny čtyři obrazovky. Vrací
@@ -2322,11 +2385,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (akce === 'mujPoznamka') {
       var l1 = liNajdi('li_leads', id);
-      otevriEditor(el, id, 'note', 'Note', (l1 && l1.note) || '');
+      otevriEditor(el, 'li_leads', id, 'note', 'Note', (l1 && l1.note) || '');
       return true;
     }
     if (akce === 'mujVyloucit') {
-      otevriEditor(el, id, 'duvod', 'Why exclude', '');
+      otevriEditor(el, 'li_leads', id, 'duvod', 'Why exclude', '');
       return true;
     }
     if (akce === 'mujPotvrdProfil') {
@@ -2357,12 +2420,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (akce === 'mujSchvalit') {
-      mistniUprav(id, function (x) { x.opener_status = 'approved'; }, 'Opener approved.');
+      /* Kdo schvalil, kdy a co: audit zustava v zaznamu (data sloupec),
+         takze se da dohledat, ci oko text videlo. Bez roli je to
+         cestne prohlaseni pristroje, ne dukaz. */
+      mistniUprav(id, function (x) {
+        x.opener_status = 'approved';
+        x.data = (x.data && typeof x.data === 'object') ? x.data : {};
+        x.data.schvalil = { kdo: liJa(), kdy: D.den(D.dnes()) };
+      }, 'Opener approved.');
       return true;
     }
     if (akce === 'mujUpravit') {
       var l2 = liNajdi('li_leads', id);
-      otevriEditor(el, id, 'opener', 'Opener text', (l2 && l2.opener) || '');
+      otevriEditor(el, 'li_leads', id, 'opener', 'Opener text', (l2 && l2.opener) || '');
       return true;
     }
     if (akce === 'mujZamitnout') {
@@ -2379,7 +2449,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         rekni('That lead has no mailbox.');
         return true;
       }
-      zaradDoFronty(kOdeslani.account, 'message', [id], kOdeslani.opener);
+      var podpisO = podpisMistniho(kOdeslani.account);
+      if (!podpisO) {
+        rekni('Set the mailbox signature first.');
+        return true;
+      }
+      zaradDoFronty(kOdeslani.account, 'message', [id],
+        String(kOdeslani.opener) + '\n\n' + podpisO);
       return true;
     }
     if (akce === 'mujPotvrdOdpoved') {
@@ -2401,14 +2477,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (akce === 'mujOdpovedet') {
-      otevriEditor(el, id, 'odpoved', 'Answer text', '');
+      otevriEditor(el, 'li_leads', id, 'odpoved', 'Answer text', '');
       return true;
     }
     if (akce === 'mujZrusit') {
       var ok = D.zmen(function (db) {
         var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
         for (var i = 0; i < ulohy.length; i++) {
-          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'pending') {
+          if (ulohy[i] && ulohy[i].id === id &&
+            (ulohy[i].status === 'navrh' || ulohy[i].status === 'pending')) {
             ulohy[i].status = 'cancelled';
             return true;
           }
@@ -2417,6 +2494,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
       if (ok) { Z.cvak('tik'); rekni('Job cancelled.'); }
       else rekni('That job is already running.');
+      return true;
+    }
+    /* Rucni brana Odeslat: navrh jde do pending, teprve pak ho smi
+       vzit pomocnik. Klik je vedome rozhodnuti cloveka ke konkretni
+       zprave, ne prepinac. */
+    if (akce === 'mujPoslat') {
+      var okPoslat = D.zmen(function (db) {
+        var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
+        for (var i = 0; i < ulohy.length; i++) {
+          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'navrh') {
+            ulohy[i].status = 'pending';
+            return true;
+          }
+        }
+        return false;
+      });
+      if (okPoslat) { Z.cvak('tik'); rekni('Sent to the queue. The helper takes it.'); }
+      else rekni('That draft is gone.');
       return true;
     }
     if (akce === 'mujVratit') {
@@ -2437,6 +2532,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (akce === 'mujAutopilot') { prepniUcet(id, 'autopilot'); return true; }
     if (akce === 'mujAktivni') { prepniUcet(id, 'active'); return true; }
+    if (akce === 'mujPodpis') {
+      var ucet = liNajdi('li_accounts', id);
+      var stavPodpis = (ucet && ucet.data && ucet.data.podpis) || '';
+      otevriEditor(el, 'li_accounts', id, 'podpis', 'Signature', stavPodpis);
+      return true;
+    }
     return false;
   }
 

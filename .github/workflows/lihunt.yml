@@ -5,7 +5,8 @@
 # a je to ten samy postup, ktery v repozitari rok funguje u Lovce
 # a u Tymu.
 #
-#   sber     cte verejne zdroje   zaden tajny klic   bez prava zapisu
+#   kontrola  secte rozpocty      drzi HUNT_*        jen cteni
+#   sber     cte verejne zdroje   zaden tajny klic   bez prava zapisu (bezi az po kontrole)
 #   audit    meri weby firem      jen Serper         bez prava zapisu
 #   nasucho  projede retez        zadny token        bez prava zapisu
 #   zapis    overi a zapise       drzi HUNT_*        jen cteni
@@ -44,8 +45,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  kontrola:
+    name: Kontrola rozpoctu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Jen cteni dvou souctu. Kdyz je strop pryc, beh konci drive, nez
+    # sber utratí korunu. Bez tajemstvi projde: kontrolovat neni co.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Secti spotrebu a porovnej se stropy
+        env:
+          HUNT_SUPABASE_URL: ${{ secrets.HUNT_SUPABASE_URL }}
+          HUNT_SUPABASE_KLIC: ${{ secrets.HUNT_SUPABASE_KLIC }}
+        run: node lihunt/kontrola.js
+
   sber:
-    name: Sber inzeratu a registru
+    name: Sber firem a registru
+    needs: [kontrola]
     runs-on: ubuntu-latest
     # Tri portaly seriove s prodlevami, ARES po firme, Serper po
     # statutarech. Bezne minuty, strop pro den, kdy sit zlobi.

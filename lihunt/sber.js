@@ -44,11 +44,13 @@ const LIMIT_STRANEK = 3;
 const CERSTVOST_DNU = 14;
 const SHODA_MIN = 0.82;
 const SERPER_MESICNE = 500;
-/* Stropy na beh, ne na mesic: mesicni stopu Serperu hlida soucet
+/* Stropy na beh z cile.json, ne z hlavy: mesicni stopu hlida soucet
    v li_search_usage (pise ho zapis), behly strop chrani jeden beh
    pred utekem. 4 behy po 120 je 480, tedy pod mesicnich 500. */
-const SERPER_NA_BEH = 120;
-const PLACES_NA_BEH = 40;
+function strop(cile, klic, vychozi) {
+  const n = Math.round(Number(cile[klic]));
+  return isFinite(n) && n > 0 ? n : vychozi;
+}
 
 /* Vahy skore, opsane z lauotomation/score.py. Smysl je jediny:
    rozhodnout poradi, protoze tydenni strop je ~100 pozvanek. */
@@ -623,15 +625,21 @@ async function main() {
   }
 
   const davka = [];
+  const SERPER_NA_BEH = strop(cile, 'serperNaBeh', 120);
+  const PLACES_NA_BEH = strop(cile, 'placesNaBeh', 40);
   let serperZbyva = SERPER_NA_BEH;
   let serperCelkem = 0;
   let placesZbyva = PLACES_NA_BEH;
+  let placesCelkem = 0;
   const varovani = [];
 
   for (const cil of aktivni) {
-    /* Inzeraty ze vsech rubrik cile, seriove s prodlevou. */
+    /* Zdroje firem. Inzeraty jdou kolem dokola vypinacem v cile.json
+       (rozhodnuti: lov jede pres Places, registry a LinkedIn, zadne
+       portaly). Vypnute zdroje se ani nestahnou, ani nezapoctou. */
     const inzeraty = [];
     const videneOdkazy = {};
+    if (cile.inzeraty !== false) {
     const zdroje = [];
     (cil.jobs_cz_rubriky || []).forEach(function (r) {
       zdroje.push({ portal: 'jobs.cz', rubrika: r, zeme: 'CZ' });
@@ -694,12 +702,18 @@ async function main() {
       });
       await cekej(nahodne(PRODLEVA_VYPIS_MIN, PRODLEVA_VYPIS_MAX));
     }
+    } /* konec vetve inzeraty: pri vypnuti se nejde ani na jeden portal */
 
-    /* Google Places, jen kdyz cil ma dotaz a je klic. Bez vlastniho
-       stropu na beh by jeden stihavy cil vycerpal rozpocet za vsechny. */
-    if (cil.places && cil.places.dotaz && placesKey && placesZbyva > 0) {
-      const odp = await placesHledej(placesKey, cil.places.dotaz);
+    /* Google Places: dotazy cile, kazdy zvlast. Bez vlastniho stropu
+       na beh by jeden stihavy cil vycerpal rozpocet za vsechny. */
+    const dotazyPlaces = (cil.places && cil.places.dotazy) ||
+      ((cil.places && cil.places.dotaz) ? [cil.places.dotaz] : []);
+    for (const dotazPlaces of dotazyPlaces) {
+      if (!placesKey || placesZbyva <= 0) break;
+      if (inzeraty.length >= cile.tydenniLimit) break;
+      const odp = await placesHledej(placesKey, dotazPlaces);
       placesZbyva--;
+      placesCelkem++;
       const mista = (odp && odp.places) || [];
       mista.forEach(function (m) {
         const jmeno = text(((m && m.displayName) || {}).text);
@@ -711,6 +725,7 @@ async function main() {
           mzda: '', zverejneno: '', zdroj: 'places'
         });
       });
+      await cekej(nahodne(PRODLEVA_VYPIS_MIN, PRODLEVA_VYPIS_MAX));
     }
 
     /* Obohaceni, skore, profily: firma po firme, seriove. */
@@ -755,7 +770,8 @@ async function main() {
         }
         lide.push(nalez);
       }
-      nalezy.push({ firma: inz.firma, inzerat: inzerat, obohaceni: obohaceni, skore: vysledek, lide: lide });
+      nalezy.push({ firma: inz.firma, inzerat: inzerat, obohaceni: obohaceni, skore: vysledek, lide: lide,
+        web: (inz.zdroj === 'places' && /^https?:\/\//i.test(inz.odkaz)) ? inz.odkaz.split('?')[0] : '' });
     }
 
     const firmyCile = slozDavku(cil, nalezy.filter(function (n) {
@@ -776,8 +792,9 @@ async function main() {
      v li_search_usage, tenhle soubor je vstup pro nej. */
   const mesic = denISO(new Date()).slice(0, 7);
   fs.writeFileSync(path.join(koren, 'data', 'spotreba.json'),
-    JSON.stringify({ mesic: mesic, serper: serperCelkem }, null, 2) + '\n');
-  console.log('SBER hotovo: ' + davka.length + ' firem, serper dotazu ' + serperCelkem + ' -> ' + cil);
+    JSON.stringify({ mesic: mesic, serper: serperCelkem, places: placesCelkem }, null, 2) + '\n');
+  console.log('SBER hotovo: ' + davka.length + ' firem, serper dotazu ' + serperCelkem +
+    ', places dotazu ' + placesCelkem + ' -> ' + cil);
 }
 
 if (require.main === module) main();

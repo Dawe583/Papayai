@@ -1,15 +1,20 @@
 {
   "verze": 1,
+  "inzeraty": false,
   "tydenniLimit": 60,
-  "serperLimit": 500,
+  "serperNaBeh": 120,
+  "serperMesicne": 500,
+  "placesNaBeh": 40,
+  "placesMesicne": 200,
   "cile": [
     {
       "id": "admin-cz",
-      "label": "Firmy nabirajici administrativu (CZ)",
+      "label": "Firmy s administrativou (CZ)",
       "segment": "admin",
       "zeme": "CZ",
-      "jobs_cz_rubriky": ["administrativni-pracovnik", "referent", "asistentka", "fakturant", "ucetni"],
-      "profesia_rubriky": [],
+      "places": {
+        "dotazy": ["velkoobchod Jihomoravsky kraj", "vyrobni firma Olomoucky kraj", "logistika Moravskoslezsky kraj"]
+      },
       "pozitivni": ["administrativ", "referent", "backoffice", "fakturant", "asistent", "ucetni", "evidence"],
       "negativni": ["obchodnik", "prodejce", "konzultant", "call centr", "recep"],
       "kraje": ["jihomoravsky", "olomoucky", "zlinsky", "moravskoslezsky"],
@@ -18,11 +23,12 @@
     },
     {
       "id": "sales-cz",
-      "label": "Firmy nabirajici obchodniky (CZ)",
+      "label": "Firmy s obchodnim tymem (CZ)",
       "segment": "sales",
       "zeme": "CZ",
-      "jobs_cz_rubriky": ["obchodni-zastupce", "business-development-manager", "account-manager"],
-      "profesia_rubriky": [],
+      "places": {
+        "dotazy": ["velkoobchod Praha", "developerska firma Brno", "e-shop Ostrava"]
+      },
       "pozitivni": ["obchodni zastupce", "business development", "account manager", "akvizice"],
       "negativni": ["brigada", "staz", "recep"],
       "kraje": [],
@@ -31,11 +37,12 @@
     },
     {
       "id": "admin-sk",
-      "label": "Firmy nabirajici administrativu (SK)",
+      "label": "Firmy s administrativou (SK)",
       "segment": "admin",
       "zeme": "SK",
-      "jobs_cz_rubriky": [],
-      "profesia_rubriky": ["administrativny-pracovnik-administrativna-pracovnicka-referent-referentka", "asistent-asistentka"],
+      "places": {
+        "dotazy": ["velkoobchod Bratislavsky kraj"]
+      },
       "pozitivni": ["administrativ", "referent", "asistent", "fakturant"],
       "negativni": ["obchodnik", "predajca", "recep"],
       "kraje": [],
