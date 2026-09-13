@@ -26,8 +26,9 @@ jmeno i firma; jen jmeno znamena vlajecku K potvrzeni; nic jineho nic.
 | --- | --- |
 | `cile.json` | Cile hledani (rubriky opsane z lauotomation/segments.py). Verze 1. |
 | `sber.js` | Krok 1: sběr, registry, skore, profily, davka do `data/`. |
+| `audit.js` | Krok 2: audit webu firem (viewport, titulek, kontakt, rychlost a dalsi), nalezy k firme. Bez nalezu se weby zprava neposila. |
 | `overit.js` | Overeni davky: tvar, URL, zadne osobni udaje navic. |
-| `zapis.js` | Krok 3: deduplikace a zapis do `li_companies` a `li_leads`. |
+| `zapis.js` | Krok 3: deduplikace a zapis do `li_companies` a `li_leads` (web a audit do `data` sloupce). |
 | `nasucho.js` | Zkouska retezu bez site (`node lihunt/nasucho.js`). |
 | `vzorek/` | Ulozene stranky a odpovedi pro nasucho. Zadna realna data. |
 | `data/` | Mezikrok mezi pracemi, do repozitare nepatri. |

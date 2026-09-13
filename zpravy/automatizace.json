@@ -1,0 +1,32 @@
+{
+  "id": "automatizace",
+  "nazev": "Automatizace rutin",
+  "stav": "schvaleno",
+  "pro_koho_ne": ["firmy bez opakovane agendy", "pod 5 lidi"],
+  "vzorek": "Jedna jednoducha vec zautomatizovana zdarma (strop: prace do cca 4 hodin). Clovek si vybere, co ho pali nejvic.",
+  "msg1": {
+    "sablona": "Dobrý den, [OSLOVENI],\n\nvšiml jsem si, že [FIRMA_POPIS]. [PAIN_VETA].\n\nNapadlo mě, že bychom Vám mohli jednu jednoduchou věc zautomatizovat zdarma, abyste viděli, jak se s tím pracuje. Třeba [PRIKLADY_AGEND]. Vyberete si, co Vás pálí nejvíc.\n\nKlidně Vám nejdřív ukážu na vaší agendě, co by šlo automatizovat a kolik času by to ušetřilo.\n\nMělo by to pro Vás využití?\n\n[PODPIS]",
+    "priklad": "Dobrý den, vážená paní Procházková,\n\nvšiml jsem si, že ve velkoobchodu s 25 lidmi pořád spousta věcí visí na ruční práci a na stole jednatelky.\n\nNapadlo mě, že bychom Vám mohli jednu jednoduchou věc zautomatizovat zdarma, abyste viděli, jak se s tím pracuje. Třeba přepisování objednávek, reporting nebo evidenci. Vyberete si, co Vás pálí nejvíc.\n\nKlidně Vám nejdřív ukážu na vaší agendě, co by šlo automatizovat a kolik času by to ušetřilo.\n\nMělo by to pro Vás využití?\n\nDavid",
+    "sloty": ["OSLOVENI", "FIRMA_POPIS", "PAIN_VETA", "PRIKLADY_AGEND", "PODPIS"]
+  },
+  "msg2": {
+    "sablona": "Dobrý den, [OSLOVENI],\n\njen se připomínám s tou automatizací zdarma. Většinou se ukáže, že největší kus času žere přepisování mezi dvěma systémy. To bývá hotové za pár hodin a pak už to běží samo.\n\nMám Vám napsat, co bychom u vás vzali jako první?\n\n[PODPIS]",
+    "priklad": "Dobrý den, paní Procházková,\n\njen se připomínám s tou automatizací zdarma. Většinou se ukáže, že největší kus času žere přepisování mezi dvěma systémy. To bývá hotové za pár hodin a pak už to běží samo.\n\nMám Vám napsat, co bychom u vás vzali jako první?\n\nDavid",
+    "sloty": ["OSLOVENI", "PODPIS"],
+    "kdy": "po 4 dnech bez odpovedi"
+  },
+  "msg3": {
+    "sablona": "Dobrý den, [OSLOVENI],\n\nchápu, že teď není prostor. Nechám to být. Kdyby se agenda ozvala, víte, kde mě najdete.\n\n[PODPIS]",
+    "priklad": "Dobrý den, paní Procházková,\n\nchápu, že teď není prostor. Nechám to být. Kdyby se agenda ozvala, víte, kde mě najdete.\n\nDavid",
+    "sloty": ["OSLOVENI", "PODPIS"],
+    "kdy": "po 7 dnech bez odpovedi, pak stop"
+  },
+  "pravidla": [
+    "vykání množné číslo (rodově neutrální): nikdy viděl, viděla, mohl, mohla, chtěl, chtěla",
+    "žádné pomlčky: ani spojovník, ani en a em dash (kontroluje validátor)",
+    "žádná systémová slova: řádky, sloty, mechanika, priorita oslovení",
+    "žádné superlativy: nejlepší, revoluční, zaručeně",
+    "končí přesně otázkou: Mělo by to pro Vás využití? (msg1)",
+    "OSLOVENI v 5. pádě, nejisté jméno znamená jen Dobrý den,"
+  ]
+}

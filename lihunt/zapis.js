@@ -131,13 +131,19 @@ async function main() {
     if (zname.firmy[klic]) return;
     const id = liId('lc');
     mapaFirem[klic] = id;
+    /* Web a audit cestuji v data: strojni prevodnik je tam da i vezme
+       bez jedineho radku navic a primy REST je vidi cele. */
+    const data = {};
+    if (f.website) data.website = f.website;
+    if (Array.isArray(f.audit) && f.audit.length) data.audit = f.audit;
     noveFirmy.push({
       id: id, name: f.name, name_norm: f.nameNorm, country: f.zeme,
       segment: f.segment, ico: f.ico || '', nace: f.nace || '',
       region: f.region || '', job_title: f.jobTitle || '',
       job_url: f.jobUrl || '', job_salary_min: f.jobSalaryMin || 0,
       job_posted: f.jobPosted || null, score: f.score || 0,
-      excluded: !!f.excluded, excluded_why: f.excludedWhy || ''
+      excluded: !!f.excluded, excluded_why: f.excludedWhy || '',
+      data: data
     });
   });
   const noviLide = [];

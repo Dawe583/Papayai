@@ -58,9 +58,18 @@ function pocet(x, strop) {
 
 function firma(f) {
   if (!f || typeof f !== 'object' || Array.isArray(f)) return 'firma neni objekt';
-  const klice = Object.keys(f).sort().join(',');
-  const cekano = 'excluded,excludedWhy,ico,jobPosted,jobSalaryMin,jobTitle,jobUrl,lide,nace,name,nameNorm,region,score,segment,zeme';
-  if (klice !== cekano) return 'spatne klice firmy: ' + klice;
+  /* Auditni klice (website, audit) dopisuje az krok auditu: sber bez
+     nej je platna davka taky. Kontroluje se mnozina, ne presny retez. */
+  const povolene = ['audit', 'excluded', 'excludedWhy', 'ico', 'jobPosted',
+    'jobSalaryMin', 'jobTitle', 'jobUrl', 'lide', 'nace', 'name', 'nameNorm',
+    'region', 'score', 'segment', 'website', 'zeme'];
+  const povinne = ['excluded', 'lide', 'name', 'nameNorm', 'score', 'segment', 'zeme'];
+  for (const k of Object.keys(f)) {
+    if (povolene.indexOf(k) < 0) return 'neznamy klic firmy: ' + k;
+  }
+  for (const k of povinne) {
+    if (f[k] === undefined) return 'chybi klic firmy: ' + k;
+  }
   if (typeof f.name !== 'string' || !f.name.trim()) return 'firma bez jmena';
   if (typeof f.nameNorm !== 'string' || !f.nameNorm) return 'firma bez normy jmena';
   if (POVOLENE_ZEME.indexOf(f.zeme) < 0) return 'spatna zeme: ' + f.zeme;
@@ -72,6 +81,20 @@ function firma(f) {
   }
   if (!pocet(f.score, 1000)) return 'spatne skore';
   if (typeof f.excluded !== 'boolean') return 'spatny priznak vyrazeni';
+  if (f.website !== undefined && f.website !== '' && !jeUrl(f.website)) {
+    return 'spatna adresa webu';
+  }
+  if (f.audit !== undefined) {
+    if (!Array.isArray(f.audit)) return 'audit neni pole';
+    if (f.audit.length > 20) return 'nalezu pres 20';
+    for (let i = 0; i < f.audit.length; i++) {
+      const n = f.audit[i];
+      if (!n || typeof n !== 'object') return 'nalez ' + i + ' neni objekt';
+      if (typeof n.kod !== 'string' || !n.kod) return 'nalez ' + i + ' bez kodu';
+      if (typeof n.veta !== 'string' || !n.veta) return 'nalez ' + i + ' bez vety';
+      if (!pocet(n.zavaznost, 3) || n.zavaznost < 1) return 'nalez ' + i + ' mimo 1 az 3';
+    }
+  }
   if (!Array.isArray(f.lide)) return 'lide nejsou pole';
   if (f.lide.length > MAX_LIDI_FIRMA) return 'lidi je pres ' + MAX_LIDI_FIRMA;
   for (let i = 0; i < f.lide.length; i++) {

@@ -591,6 +591,8 @@ function slozDavku(cil, nalezy) {
       score: n.skore.body || 0,
       excluded: !!n.skore.vyrazeno,
       excludedWhy: n.skore.proc || '',
+      website: n.web || '',
+      audit: n.audit || [],
       lide: (n.lide || []).slice(0, 5).map(function (c) {
         return {
           jmeno: c.jmeno || '',

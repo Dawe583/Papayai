@@ -100,6 +100,25 @@ function main() {
   kontrola('prazdna neprojde', over([]) !== null);
   const duplicitni = davka.concat([Object.assign({}, davka[0])]);
   kontrola('duplicita neprojde', over(duplicitni) !== null);
+  kontrola('audit klice projdou', over([Object.assign({}, davka[0], {
+    website: 'https://vzorkova-firma.cz', audit: [{ kod: 'kontakt', veta: 'x', zavaznost: 3 }]
+  })]) === null);
+  kontrola('spatny audit neprojde', over([Object.assign({}, davka[0], {
+    audit: [{ kod: '', veta: 'x', zavaznost: 9 }]
+  })]) !== null);
+
+  /* 6. Audit webu nad ulozenou strankou. */
+  const audit = require('./audit');
+  const stranka = vzorek('web.html');
+  const nalezy = audit.zkontroluj(stranka, { ttfb: 300, htmlKb: 12, spatneOdkazy: 1, smiseny: false });
+  const kody = nalezy.map(function (n) { return n.kod; });
+  ['viewport', 'title-dlouhy', 'popisek', 'alt', 'lang', 'kontakt', 'favicon', 'stari', 'odkazy', 'h1-dvakrat'].forEach(function (kod) {
+    kontrola('audit najde ' + kod, kody.indexOf(kod) >= 0);
+  });
+  kontrola('audit prvni nejvaznejsi', nalezy.length > 0 && nalezy[0].zavaznost === 3);
+  kontrola('prvni strana sedi', audit.prvniStrana('Vzorkova firma s.r.o.', 'https://vzorkova-firma.cz/kontakt') === true);
+  kontrola('cizi domena ne', audit.prvniStrana('Vzorkova firma s.r.o.', 'https://cizi-domena.cz/') === false);
+  kontrola('titulek', audit.titulek(stranka).indexOf('Vzorkova') < 0 && audit.titulek(stranka).length > 60);
   kontrola('adresa neprojde', over([Object.assign({}, davka[0], {
     lide: [{ jmeno: 'X', funkce: '', linkedinUrl: '', xrayUrl: '', adresa: 'Nekde' }]
   })]) !== null);

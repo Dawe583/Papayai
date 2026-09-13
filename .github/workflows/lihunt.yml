@@ -6,6 +6,7 @@
 # a u Tymu.
 #
 #   sber     cte verejne zdroje   zaden tajny klic   bez prava zapisu
+#   audit    meri weby firem      jen Serper         bez prava zapisu
 #   nasucho  projede retez        zadny token        bez prava zapisu
 #   zapis    overi a zapise       drzi HUNT_*        jen cteni
 #
@@ -80,6 +81,42 @@ jobs:
           # udaju, ale lezet vecne nemusi.
           retention-days: 3
 
+  audit:
+    name: Audit webu firem
+    needs: [sber]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Cte verejne weby, zadny tajny klic krome Serperu na dohledani
+    # adres. Bez prava zapisu.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lihunt-davka
+          path: lihunt/data
+
+      # Serper tu hleda jen adresy oficialnich webu, ne profily.
+      # Bez nej se audituji jen firmy se znamou adresou.
+      - name: Zmer weby a dopis nalezy
+        env:
+          SERPER_KEY: ${{ secrets.SERPER_KEY }}
+        run: node lihunt/audit.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lihunt-davka-audit
+          path: lihunt/data/
+          retention-days: 3
+
   nasucho:
     name: Zkouska nasucho
     runs-on: ubuntu-latest
@@ -102,7 +139,7 @@ jobs:
 
   zapis:
     name: Overeni a zapis davky
-    needs: [sber, nasucho]
+    needs: [sber, nasucho, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Jen cteni repozitare. Davka jde do databaze, takze pravo zapisu
@@ -120,7 +157,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: lihunt-davka
+          name: lihunt-davka-audit
           path: lihunt/data
 
       # Overeni je samostatny krok, i kdyz si ho zapis.js dela znovu.
