@@ -51,6 +51,24 @@ body:is(.plochy,.skin-den,.skin-noc) .s-github .mrizka-host {
 body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
   background: transparent !important; box-shadow: none !important; border-color: transparent !important;
 }
+/* Circular readouts are instruments in their own right. Their calibrated ring
+   supplies all needed depth; a rounded square or inset card around the SVG is
+   decorative duplication and reads as generated UI chrome. */
+body.app.plochy.plochy .graf-host:has(svg.kresba.prstenec),
+body.app.plochy.plochy .center.graf-host {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body.app.plochy.plochy .graf-host > svg.kresba.prstenec {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
 /* Annual Cash measures its plot before the instrument padding is attached.
    Preserve the fixed desktop geometry, but let the SVG shrink inside the
    post-wrap content box instead of losing its final five pixels on iPhone. */

@@ -330,6 +330,11 @@
   .s-vyhled .nalezy .q-alert .druhy { display: block; }
   .s-vyhled .nalezy .q-alert .castka { margin-left: auto; flex: none; padding: 8px 0; font-variant-numeric: tabular-nums; }
 
+  /* Forecast sentence wraps on the phone but not on the desk. Keep the
+     status instrument at the measured two-line height on both devices so
+     the same component does not collapse from 70 to 50 points at 1440. */
+  .s-vyhled [data-p="diraStav"] { min-height: 70px; }
+
   /* ===== ROZBALOVACÍ ODDÍL =====
      Most mezi .ven a .otevrena, přesně jako v 13-nastaveni.html: otevřený
      blok značí app.js třídou ven (na téže značce stojí i vypnutí obsahu

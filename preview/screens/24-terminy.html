@@ -97,10 +97,10 @@
      (--plat-ram dědí z .q-seznam, etalon 7284), takže text nadpisu
      stojí na svislici textu řádků: na 402 obojí 28. Šířka nadpisu
      je pak přesně padding-box plátu a při rolování zakrývá řádky,
-     ne rám. Váha 0,8,3 přebíjí stolní nulu výš (0,7,3), která
-     nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
+     ne rám. Obrazovkově specifický selektor přebíjí obecnou stolní nulu,
+     která nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
      12 jako řádky. Sklo se nehne, selektor nese body.plochy. */
-  body.app.plochy .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+  body.app.plochy .view > .screen.s-terminy .q-seznam > .skupina {
     margin-inline: 0;
     padding-left: calc(12px - var(--plat-ram, 0px));
     padding-right: calc(12px - var(--plat-ram, 0px));
@@ -114,7 +114,7 @@
      stojí obojí na 288 a podklad nadpisu má přesně šířku řádků, pod
      které se při rolování zasouvá, tedy to, co app.css chtěla. */
   @media (min-width: 900px) {
-    body.app .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+    body.app .view > .screen.s-terminy .q-seznam > .skupina {
       padding-left: 0;
       padding-right: 0;
     }

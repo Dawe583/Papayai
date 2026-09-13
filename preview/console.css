@@ -50,7 +50,17 @@ body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; p
 }
 body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:15px; line-height:24px; }
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
-body.app.plochy .view > .screen > .dock { --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg); background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink); }
+body.app.plochy .view > .screen > .dock {
+  --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3);
+  --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg);
+  /* surface.css still declares graphite variables on the retired side rail.
+     The desktop console is a light/dark material deck, so descendants must
+     inherit its face instead of the obsolete black control plastic. */
+  --sk-ovladac:var(--neu-face); --sk-ovladac-najeti:var(--neu-face);
+  --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
+  --surface-hover:var(--neu-top);
+  background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink);
+}
 body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
 body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
@@ -106,8 +116,18 @@ body.plochy .s-prehled .pr-hero-hodnota { font-size:28px; line-height:36px; }
 .pr-chart-axis { display:flex; justify-content:space-between; font-size:11px; color:var(--neu-ink-2); }
 .pr-values { font-size:12px; }
 .pr-values summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-ink-2); }
-.pr-values summary::before { content:'+'; margin-right:8px; }
-.pr-values[open] summary::before { content:'-'; }
+.pr-values summary::before {
+  content:'';
+  width:8px;
+  height:8px;
+  margin-right:10px;
+  border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;
+  border-radius:1px;
+  transform:rotate(-45deg);
+  transition:transform 150ms cubic-bezier(.22,1,.36,1);
+}
+.pr-values[open] summary::before { transform:rotate(45deg); }
 .pr-values dl { margin:0; }
 .pr-values dl > div { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--surface-line); }
 .pr-values dd { margin:0; font-variant-numeric:tabular-nums; }

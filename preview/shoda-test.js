@@ -35,6 +35,9 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
       [data-grid] > i { width:12px; height:12px; }
       .horiz { width:15px; overflow-x:auto; overflow-y:hidden; }
       .horiz [data-grid] { width:28px; }
+      .carousel { display:flex; width:120px; overflow-x:auto; }
+      .carousel .q-karta { flex:0 0 120px; height:40px; }
+      .paint { background-color:red; background-image:linear-gradient(blue,blue); }
       @media(min-width:900px) {
         .layout { grid-template-columns:repeat(3,1fr); }
         .hidden-wide { display:none; }
@@ -46,6 +49,8 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
       <div class="layout"><button>A</button><button>B</button><button>C</button></div>
       <div class="drawer"><button>Closed drawer</button></div>
       <div class="deska-bok">Layout column</div><div class="q-karta deska-bok">Real card</div><div class="spacer"></div><button class="below">Below fold</button>
+      <div class="carousel"><div class="carousel-on q-karta">Visible card</div><div class="carousel-off q-karta">Scrolled card</div></div>
+      <button class="paint">Painted button</button>
       <button class="hidden-wide">Only on phone</button>
       <div data-p="sloupce"><div class="graf-prazdno-box">No measurements</div></div>
       <div class="sloupce"><div class="q-karta">Layout card</div></div>
@@ -59,16 +64,19 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
     await page.setContent(html);
     const zmer = () => page.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK, datoveMrizky: DATOVE_MRIZKY });
     const phone = await zmer();
-    assert.equal(phone.druhy['tlačítka'].pocet, 5, 'Below-fold button counts; closed drawer does not');
+    assert.equal(phone.druhy['tlačítka'].pocet, 6, 'Below-fold button counts; closed drawer does not');
     assert.equal(phone.druhy['sloupce grafu'].pocet, 2, 'Empty chart, layout and timeline are not bars');
-    assert.equal(phone.druhy['karty'].pocet, 2, 'Layout column is not a card, explicit q-karta still is');
+    assert.equal(phone.druhy['karty'].pocet, 4, 'Layout column is not a card; explicit and horizontally scrollable cards remain in inventory');
+    assert.ok(phone.druhy['karty'].vzorky['div.carousel-on'], 'Card inside the horizontal viewport stays in inventory');
+    assert.ok(phone.druhy['karty'].vzorky['div.carousel-off'], 'Card beyond a horizontal scroller stays in inventory');
+    assert.match(phone.druhy['tlačítka'].vzorky['button.paint'].prvky[0].poz, /^linear-gradient/, 'Visible gradient is measured instead of its hidden background-color fallback');
     assert.equal(Object.keys(phone.mrizky).length, 4, 'Explicit data grids only, including SVG');
     assert.equal(phone.mrizky['div#1'].pocet, 2, 'Horizontal scroll does not hide a data cell from inventory');
     await page.evaluate(() => { document.querySelector('.stage').scrollTop = 350; });
     assert.deepEqual((await zmer()).druhy, phone.druhy, 'Inventory and shapes do not depend on scroll position');
     await page.setViewportSize({ width: 1440, height: 200 });
     const desktop = await zmer();
-    assert.equal(desktop.druhy['tlačítka'].pocet, 4, 'A component truly hidden at a breakpoint still changes the count');
+    assert.equal(desktop.druhy['tlačítka'].pocet, 5, 'A component truly hidden at a breakpoint still changes the count');
     assert.notEqual(phone.druhy['sloupce grafu'].vzorky['div.bar'].prvky[0].sir,
       desktop.druhy['sloupce grafu'].vzorky['div.bar'].prvky[0].sir, 'Actual bar width regression is measured');
     assert.notEqual(phone.mrizky['div.changed#1'].prvky[0].sir,
@@ -76,6 +84,6 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
     assert.equal(phone.druhy['karty'].vzorky['div.q-karta'].prvky[0].vys, 50, 'q-karta.deska-bok stays a measured card');
     assert.equal(desktop.druhy['karty'].vzorky['div.q-karta'].prvky[0].vys, 70, 'Real card height change stays visible to the gate');
     assert.equal(desktop.mrizky['div.hidden-wide#1'], undefined, 'Hidden data grid is absent, so count comparison reports it');
-    console.log('shoda-test: 15 assertions passed');
+    console.log('shoda-test: 18 assertions passed');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

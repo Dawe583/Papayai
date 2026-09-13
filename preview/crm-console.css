@@ -13,7 +13,7 @@ body.plochy .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body.plochy .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 body.plochy .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: 28px; }
 body.plochy .crm-rail { display: grid; gap: 24px; min-width: 0; align-content: start; }
-body.plochy .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--sk-hrana, rgba(127,127,127,.2)); overflow-wrap: anywhere; }
+body.plochy .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--neu-table-border); overflow-wrap: anywhere; }
 /* The inset keeps its 18px corner. Its chassis adds the real padding:
    46 = 28 + 18 on desktop, 40 = 22 + 18 on the phone. */
 body.plochy .crm-panel:has(> .crm-inset) { --crm-inset-radius: 18px; border-radius: calc(var(--crm-panel-padding) + var(--crm-inset-radius)); }
@@ -40,6 +40,7 @@ body.plochy .crm-client-grid .karta-pruh { margin: 0 20px 20px; }
 body.plochy .crm-client-grid .telo-karty { padding: 20px; }
 body.plochy .crm-card-actions { padding: 20px; }
 body.plochy .crm-shell .q-seznam { margin-top: 24px; }
+body.plochy .crm-panel > :is(.list,.q-seznam) { border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; }
 body.plochy .crm-shell .q-polozka { min-height: 76px; padding: 20px 16px; gap: 16px; }
 body.plochy .crm-shell .q-polozka .telo { min-width: 0; flex: 1; }
 body.plochy .crm-shell .q-polozka .meta { display: flex; flex-wrap: wrap; gap: 8px; }

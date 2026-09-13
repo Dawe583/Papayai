@@ -220,17 +220,19 @@ window.Etalon = window.Etalon || {};
     if (!el || !el.style) return null;
     var A = M && typeof M.animate === 'function' ? M.animate : null;
     if (!A || bezPohybu()) return null;
-    return A(
+    var vysledek = A(
       el,
       { transform: ['scale(1)', 'scale(' + ZVYRAZNIT_SCALE + ')', 'scale(1)'] },
       { duration: ZVYRAZNIT_MS / 1000, ease: 'easeOut' }
     );
+    if (vysledek) uklidPo(el, [vysledek]);
+    return vysledek;
   }
 
   function nasadZvyrazneni() {
     // pointerdown pokrývá stisk prstem i myší, mouseover najetí.
-    // Stisk na klávesnici se neděje na prvku, ten pohyb klávesám
-    // nedluží: zaostřovací obrys dělá svou práci sám.
+    // Stisk na klávesnici se děje v pohyb.js, který drží skutečný
+    // ovladač a jeho stav; tady se jen spouští značená dekorace.
     ['pointerdown', 'mouseover'].forEach(function (udalost) {
       document.addEventListener(udalost, function (e) {
         var el = e.target && e.target.closest ?

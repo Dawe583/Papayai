@@ -3905,19 +3905,15 @@ window.Etalon = window.Etalon || {};
 
     // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
     // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
-    // jednou cestou; P.odometr se volá za stráží, bez pohyb.js se
-    // číslo jen přepíše.
+    // jednou cestou. HTML odometr sem záměrně nesmí: staví <span> a <i>,
+    // které nejsou platnými potomky SVG <text> a prohlížeč pak nechá střed
+    // prázdný. Přímý textContent drží hodnotu čitelnou po celý hover.
     if (o.stred !== false && cifra) {
       var puvodni = cifra.textContent;
       s.__mirim = function (cil) {
         var idx = cil ? parseInt(cil.getAttribute('data-index'), 10) : -1;
         var novy = (idx >= 0 && dily[idx]) ? format(dily[idx].hodnota) : puvodni;
-        if (cifra.textContent === novy) return;
-        var p = P();
-        if (p && p.odometr) {
-          try { p.odometr(cifra, novy); return; } catch (chyba) { /* bez odometru */ }
-        }
-        cifra.textContent = novy;
+        if (cifra.textContent !== novy || cifra.childElementCount) cifra.textContent = novy;
       };
       s.addEventListener('pointerleave', function () { if (s.__mirim) s.__mirim(null); });
     }

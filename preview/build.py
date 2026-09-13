@@ -1348,6 +1348,10 @@ def sestav_appku(css: str) -> str:
                 # všude tady: Etalon.motion pak vznikne bez knihovny
                 # (hotovo:false) a appka běží dál.
                 "motion.js",
+                # Jednotná sada lokálních SVG značek z Lucide nahrazuje
+                # typografické +, -, x a sponku i v obsahu vloženém později.
+                # Stojí před moduly; MutationObserver pak pokryje jejich render.
+                "ikony.js",
                 # premium.js sits above the existing motion contract. It only
                 # decorates rendered controls and keeps safe fallbacks when
                 # newer observers or precise pointers are unavailable.
@@ -1763,6 +1767,9 @@ def sestav_galerii(css: str) -> str:
   window.Etalon = window.Etalon || {};
 </script>
 <script>
+%s
+</script>
+<script>
   document.addEventListener('click', function (e) {
     var u = e.target.closest('.drawer > .uchop');
     if (u) u.parentNode.classList.toggle('ven');
@@ -1802,6 +1809,7 @@ def sestav_galerii(css: str) -> str:
         JMENO,
         "\n\n".join(kusy),
         POZNAMKY,
+        (PREVIEW / "ikony.js").read_text(encoding="utf-8"),
     )
 
 

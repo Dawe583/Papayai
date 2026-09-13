@@ -18800,7 +18800,7 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
    (dvakrát), Zakázkách a Boardu, 6 klíčů na stav (pretek-rohatka.json).
    Menší oblouk zároveň míň ukusuje z rohu: hloubka 0,293 r je 4,1
    místo 5,3. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   border-radius: var(--r-vnitrni);
   background-color: var(--sk-studna-barva);
   background-image: var(--sk-studna);
@@ -19020,6 +19020,12 @@ body.plochy .kresba.prstenec .drazka {
   fill: none;
   stroke: var(--graf-draha);
 }
+/* The light-catching coat is decorative and sits above every data segment.
+   When a segment is inspected it must recede instead of becoming the most
+   opaque circle in the stack. Keeping neighbouring segments at 72% preserves
+   the whole distribution while the selected segment still lifts physically. */
+body.plochy .kresba.prstenec.mirim-nekdo .sk-telo { opacity: 0.28; }
+body.plochy .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
 
 /* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE
@@ -19460,7 +19466,7 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
    NENÍ TO BOX-SHADOW. Je to vrstva výplně nad tokenem --sk-studna
    v témže background-image, takže žebřík elevace zůstává netknutý
    a preview/elevace.js nemá co počítat. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background-image:
     radial-gradient(118% 118% at 46% 40%,
       rgba(17, 24, 39, 0) 56%,
@@ -19622,7 +19628,7 @@ body.plochy .graf-host:not(.kresba-roluje) {
   background: none;
   box-shadow: none !important;
 }
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background: var(--sk-studna-barva);
   border-radius: var(--r-vnitrni);
   box-shadow: var(--sk-v) !important;
@@ -20612,7 +20618,7 @@ body.plochy .q-stoh-obraz {
 .q-kolotoc-pas {
   display: flex;
   gap: var(--s2);
-  max-width: min(calc(240px * 2 + var(--s2)), 100%);
+  max-width: min(calc(480px + var(--s2)), 100%);
   margin: var(--s1) -16px 0;
   padding: 16px;
   overflow-x: auto;
@@ -27590,6 +27596,11 @@ body.app.skin-noc .view .screen {
   .s-vyhled .nalezy .q-alert .druhy { display: block; }
   .s-vyhled .nalezy .q-alert .castka { margin-left: auto; flex: none; padding: 8px 0; font-variant-numeric: tabular-nums; }
 
+  /* Forecast sentence wraps on the phone but not on the desk. Keep the
+     status instrument at the measured two-line height on both devices so
+     the same component does not collapse from 70 to 50 points at 1440. */
+  .s-vyhled [data-p="diraStav"] { min-height: 70px; }
+
   /* ===== ROZBALOVACÍ ODDÍL =====
      Most mezi .ven a .otevrena, přesně jako v 13-nastaveni.html: otevřený
      blok značí app.js třídou ven (na téže značce stojí i vypnutí obsahu
@@ -27881,10 +27892,10 @@ body.app.skin-noc .view .screen {
      (--plat-ram dědí z .q-seznam, etalon 7284), takže text nadpisu
      stojí na svislici textu řádků: na 402 obojí 28. Šířka nadpisu
      je pak přesně padding-box plátu a při rolování zakrývá řádky,
-     ne rám. Váha 0,8,3 přebíjí stolní nulu výš (0,7,3), která
-     nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
+     ne rám. Obrazovkově specifický selektor přebíjí obecnou stolní nulu,
+     která nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
      12 jako řádky. Sklo se nehne, selektor nese body.plochy. */
-  body.app.plochy .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+  body.app.plochy .view > .screen.s-terminy .q-seznam > .skupina {
     margin-inline: 0;
     padding-left: calc(12px - var(--plat-ram, 0px));
     padding-right: calc(12px - var(--plat-ram, 0px));
@@ -27898,7 +27909,7 @@ body.app.skin-noc .view .screen {
      stojí obojí na 288 a podklad nadpisu má přesně šířku řádků, pod
      které se při rolování zasouvá, tedy to, co app.css chtěla. */
   @media (min-width: 900px) {
-    body.app .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+    body.app .view > .screen.s-terminy .q-seznam > .skupina {
       padding-left: 0;
       padding-right: 0;
     }
@@ -32318,6 +32329,11 @@ body.app.skin-noc .view .screen {
      i bez modulu Peníze a dialog by ležel přes obrazovku napořád. */
   .s-data [hidden] { display: none !important; }
 
+  /* The backup status wraps to two lines at 402. Reserve that measured
+     70-point instrument height on the desk as well, instead of letting the
+     same state collapse to 50 points when the sentence fits on one line. */
+  .s-data [data-p="zalohaStav"] { min-height: 70px; }
+
   /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Popisek
      u šipky zpátky proto celou dobu stál systémovým bezpatkovým, ne
      přibaleným písmem appky. Patří to opravit v etalon.css u .back,
@@ -33848,6 +33864,46 @@ body.plochy :is(.neu-card,.lg-card,.q-karta,.sk-plat) {
   background:var(--neu-face) !important; color:var(--neu-ink); border:0;
   border-radius:var(--neu-radius-m); box-shadow:var(--neu-out) !important;
 }
+/* Only live record owners get instrument material. Layout wrappers remain
+   transparent; the listed side panel owns its child list's perimeter. */
+body.app.plochy .view > .screen :is(
+  .q-seznam.prejezdovy,
+  :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam)),
+  .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
+) {
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list) !important;
+  background-clip:padding-box;
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
+}
+body.app.plochy .view > .screen :is(
+  .q-seznam.prejezdovy,
+  :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam))
+) > :is(.row,.q-polozka),
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+  padding-inline:max(16px,var(--s2));
+  border-radius:0;
+}
+/* The outer data panel above is the single perimeter owner. */
+body.app.plochy .view > .screen :is(
+  .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
+) > :is(.list,.q-seznam) {
+  border:0;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+/* Structural tracks never draw a second plate around an already materialized
+   direct child. The child owns the radius and depth. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.sk-plat,.stats,.center,.volic,.cesta):not([hidden])):not(:has(> :is(.list,.q-seznam):not(:empty))) {
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+}
 .neu-card,.neu-card-well { padding:24px; min-width:0; box-sizing:border-box; }
 body.plochy :is(.neu-card,.q-karta) .q-karta { box-shadow:none !important; background:transparent !important; }
 body.plochy :is(.neu-card-well,.neu-input,.lg-input,.q-pole-vstup,.groove,.q-select,.q-hledani,.q-segmenty,.volic) {
@@ -33860,7 +33916,38 @@ body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
   min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
   font:inherit; font-size:14px; line-height:20px; font-weight:600; border:0; border-radius:var(--neu-radius-s);
   background:var(--neu-face) !important; color:var(--neu-ink); box-shadow:var(--neu-key) !important; cursor:pointer;
-  transition:transform 140ms ease,color 140ms ease;
+  transition:transform 140ms ease;
+}
+/* A hover fill is paint inside a physical face, never a rectangular layer
+   laid over rounded plastic. Keep each family rounded and clip every state to
+   that same silhouette; pills/chips retain their capsule geometry. */
+body.plochy.plochy :is(.q-btn,.neu-btn,.neu-btn-primary,.slot) {
+  border-radius:var(--neu-radius-s);
+  background-clip:padding-box !important;
+}
+body.plochy.plochy :is(.pill,.q-chip) {
+  border-radius:999px;
+  background-clip:padding-box !important;
+}
+/* Menu hover plates are concentric with their actual parent: the regular
+   menu keeps four pixels of inset, while the flush result well keeps none. */
+body.plochy.plochy .q-nabidka > .q-nabidka-polozka {
+  border-radius:18px;
+  background-clip:padding-box !important;
+}
+body.plochy.plochy .nalezy > .q-nabidka-polozka { border-radius:22px; }
+body.plochy .ui-ikona {
+  display:block;
+  width:18px;
+  height:18px;
+  flex:none;
+  color:inherit;
+  stroke:currentColor;
+  vector-effect:non-scaling-stroke;
+}
+body.plochy :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zavri,.q-chip .smaz) .ui-ikona {
+  width:16px;
+  height:16px;
 }
 body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
   background:linear-gradient(145deg,var(--neu-key-top),var(--neu-key-bottom)) !important;
@@ -33873,11 +33960,41 @@ body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-p
   color:var(--neu-ink) !important;
   border:1px solid var(--neu-selected-border);
 }
-body.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) { background:transparent !important; box-shadow:none !important; }
+/* Quiet/text variants keep their visual face on a pseudo-element. The button
+   itself stays geometrically transparent, so tight native groups remain one
+   composed instrument instead of becoming a row of unrelated cards. */
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) {
+  position:relative;
+  isolation:isolate;
+  background:transparent !important;
+  border:0;
+  box-shadow:none !important;
+}
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border:1px solid var(--neu-selected-border);
+  border-radius:inherit;
+  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face);
+  box-shadow:var(--neu-key) !important;
+}
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):active::before {
+  box-shadow:var(--neu-in) !important;
+}
 body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
 body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
 body.plochy :is(.povel-deska,.q-dialog,.q-plachta,.sheet,.q-nabidka) { background:var(--neu-face) !important; color:var(--neu-ink); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
 body.plochy :is(.q-pole-vstup,.neu-input,.lg-input)::placeholder { color:var(--neu-ink-3); opacity:1; }
+/* Text selection in the light command field is a focused inset state, not the
+   global black ink reversal. It remains visibly selected without turning the
+   search box into a dark slab. */
+body.skin-den.plochy.plochy .povel-vstup::selection {
+  background:color-mix(in srgb,var(--neu-focus) 30%,var(--neu-bg));
+  color:var(--neu-ink);
+}
 body.plochy :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
 body.plochy [hidden] { display:none !important; }
 body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
@@ -33980,7 +34097,17 @@ body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; p
 }
 body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:15px; line-height:24px; }
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
-body.app.plochy .view > .screen > .dock { --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg); background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink); }
+body.app.plochy .view > .screen > .dock {
+  --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3);
+  --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg);
+  /* surface.css still declares graphite variables on the retired side rail.
+     The desktop console is a light/dark material deck, so descendants must
+     inherit its face instead of the obsolete black control plastic. */
+  --sk-ovladac:var(--neu-face); --sk-ovladac-najeti:var(--neu-face);
+  --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
+  --surface-hover:var(--neu-top);
+  background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink);
+}
 body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
 body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
@@ -34036,8 +34163,18 @@ body.plochy .s-prehled .pr-hero-hodnota { font-size:28px; line-height:36px; }
 .pr-chart-axis { display:flex; justify-content:space-between; font-size:11px; color:var(--neu-ink-2); }
 .pr-values { font-size:12px; }
 .pr-values summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-ink-2); }
-.pr-values summary::before { content:'+'; margin-right:8px; }
-.pr-values[open] summary::before { content:'-'; }
+.pr-values summary::before {
+  content:'';
+  width:8px;
+  height:8px;
+  margin-right:10px;
+  border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;
+  border-radius:1px;
+  transform:rotate(-45deg);
+  transition:transform 150ms cubic-bezier(.22,1,.36,1);
+}
+.pr-values[open] summary::before { transform:rotate(45deg); }
 .pr-values dl { margin:0; }
 .pr-values dl > div { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--surface-line); }
 .pr-values dd { margin:0; font-variant-numeric:tabular-nums; }
@@ -34264,6 +34401,24 @@ body:is(.plochy,.skin-den,.skin-noc) .s-github .mrizka-host {
 body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
   background: transparent !important; box-shadow: none !important; border-color: transparent !important;
 }
+/* Circular readouts are instruments in their own right. Their calibrated ring
+   supplies all needed depth; a rounded square or inset card around the SVG is
+   decorative duplication and reads as generated UI chrome. */
+body.app.plochy.plochy .graf-host:has(svg.kresba.prstenec),
+body.app.plochy.plochy .center.graf-host {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body.app.plochy.plochy .graf-host > svg.kresba.prstenec {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
 /* Annual Cash measures its plot before the instrument padding is attached.
    Preserve the fixed desktop geometry, but let the SVG shrink inside the
    post-wrap content box instead of losing its final five pixels on iPhone. */
@@ -34396,7 +34551,7 @@ body.plochy .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body.plochy .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 body.plochy .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: 28px; }
 body.plochy .crm-rail { display: grid; gap: 24px; min-width: 0; align-content: start; }
-body.plochy .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--sk-hrana, rgba(127,127,127,.2)); overflow-wrap: anywhere; }
+body.plochy .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--neu-table-border); overflow-wrap: anywhere; }
 /* The inset keeps its 18px corner. Its chassis adds the real padding:
    46 = 28 + 18 on desktop, 40 = 22 + 18 on the phone. */
 body.plochy .crm-panel:has(> .crm-inset) { --crm-inset-radius: 18px; border-radius: calc(var(--crm-panel-padding) + var(--crm-inset-radius)); }
@@ -34423,6 +34578,7 @@ body.plochy .crm-client-grid .karta-pruh { margin: 0 20px 20px; }
 body.plochy .crm-client-grid .telo-karty { padding: 20px; }
 body.plochy .crm-card-actions { padding: 20px; }
 body.plochy .crm-shell .q-seznam { margin-top: 24px; }
+body.plochy .crm-panel > :is(.list,.q-seznam) { border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; }
 body.plochy .crm-shell .q-polozka { min-height: 76px; padding: 20px 16px; gap: 16px; }
 body.plochy .crm-shell .q-polozka .telo { min-width: 0; flex: 1; }
 body.plochy .crm-shell .q-polozka .meta { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -50256,6 +50412,102 @@ __|</pre>
   // ukazují svůj tvar z fragmentů v preview/screens a nic za nimi
   // nepočítá.
   window.Etalon = window.Etalon || {};
+</script>
+<script>
+/* Consistent local UI symbols derived from Lucide's 24px outline grammar.
+   Only the five paths used by glyph-only Papayai controls ship; no icon font,
+   CDN or runtime package. */
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  var CESTY = {
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    'trash-2': '<path d="M3 6h18M19 6l-1 14H6L5 6M8 6V4h8v2M10 11v5M14 11v5"/>',
+    paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'
+  };
+
+  var VYBER = [
+    '[data-cislo-menis]', '[data-cislo-vic]', '[data-krok="-1"]', '[data-krok="1"]',
+    '.q-hlas-zavri', '.q-chip .smaz',
+    'button[aria-label="Close"]', 'button[aria-label="Dismiss"]',
+    'button[aria-label="Zavřít"]',
+    '.q-psaci-pole-sponka > span[aria-hidden="true"]',
+    'button[aria-label="Delete expense"]'
+  ].join(',');
+
+  function svg(jmeno) {
+    var obal = document.createElement('span');
+    obal.innerHTML = '<svg class="ui-ikona" data-ikona="' + jmeno +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"' +
+      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      CESTY[jmeno] + '</svg>';
+    return obal.firstChild;
+  }
+
+  function jmeno(el) {
+    if (el.matches('[data-cislo-menis],[data-krok="-1"]')) return 'minus';
+    if (el.matches('[data-cislo-vic],[data-krok="1"]')) return 'plus';
+    if (el.matches('button[aria-label="Delete expense"]')) return 'trash-2';
+    if (el.matches('.q-psaci-pole-sponka > span')) return 'paperclip';
+    if (el.matches('.q-hlas-zavri,.q-chip .smaz')) return 'x';
+    if (el.matches('button[aria-label="Close"],button[aria-label="Dismiss"],button[aria-label="Zavřít"]') &&
+        /^[x×]$/i.test(el.textContent.trim())) return 'x';
+    return null;
+  }
+
+  function nahrad(el) {
+    if (!el || el.querySelector(':scope > svg.ui-ikona')) return;
+    var druh = jmeno(el);
+    if (!druh || !CESTY[druh]) return;
+    el.textContent = '';
+    el.appendChild(svg(druh));
+  }
+
+  function projdi(koren) {
+    if (!koren) return;
+    if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
+    if (!koren.querySelectorAll) return;
+    var vse = koren.querySelectorAll(VYBER);
+    for (var i = 0; i < vse.length; i++) nahrad(vse[i]);
+  }
+
+  if (window.MutationObserver) {
+    var cekaji = new Set();
+    var naplanovano = false;
+    function splachni() {
+      naplanovano = false;
+      var koreny = Array.from(cekaji);
+      var mnozina = new Set(koreny);
+      cekaji.clear();
+      for (var i = 0; i < koreny.length; i++) {
+        var koren = koreny[i];
+        if (!koren.isConnected) continue;
+        var rodic = koren.parentElement;
+        while (rodic && !mnozina.has(rodic)) rodic = rodic.parentElement;
+        if (!rodic) projdi(koren);
+      }
+    }
+    new MutationObserver(function (zmeny) {
+      for (var i = 0; i < zmeny.length; i++) {
+        var uzly = zmeny[i].addedNodes;
+        for (var j = 0; j < uzly.length; j++) if (uzly[j].nodeType === 1) cekaji.add(uzly[j]);
+      }
+      if (cekaji.size && !naplanovano) {
+        naplanovano = true;
+        queueMicrotask(splachni);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { projdi(document); });
+  else projdi(document);
+
+  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg };
+})();
+
 </script>
 <script>
   document.addEventListener('click', function (e) {

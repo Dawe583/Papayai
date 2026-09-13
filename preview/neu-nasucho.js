@@ -9,6 +9,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
 const { bezSite } = require('./sit');
 const { ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC } = require('./elevace');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
+const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const errors = [];
@@ -28,6 +29,128 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     await page.waitForFunction(() => !document.getElementById('zamek')?.classList.contains('on'));
     assert(await page.evaluate(() => document.body.classList.contains('plochy')), 'Stara volba skla nesmi vratit druhy material');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
+    if (tableSurfacesOnly) {
+      // Exercise the three owned source sheets without rebuilding shared output.
+      // Appending them is deliberate: every production selector below starts at
+      // body.plochy and therefore still has to beat the existing Surface rules.
+      for (const name of ['tabulka.css', 'neu.css', 'crm-console.css']) {
+        await page.addStyleTag({ content: fs.readFileSync(path.join(__dirname, name), 'utf8') });
+      }
+      const examples = {
+        kasa: ['.list.horici', '.deska-bok:has(> .list.cesty)'],
+        klienti: ['.crm-panel.crm-primary'],
+        nabidky: ['.crm-panel.crm-primary'],
+        sliby: ['.crm-panel.crm-primary'],
+        terminy: ['.q-seznam.prejezdovy'],
+        automatizace: ['.q-seznam.pr-mrizka'],
+        knihovna: ['.skupina > .q-seznam.mt1', 'table.q-tabulka.mt1']
+      };
+      const measurements = [];
+      for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        for (const skin of ['den', 'noc']) {
+          await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
+          for (const [view, selectors] of Object.entries(examples)) {
+            await page.evaluate(view => Etalon.app.jdi(view), view);
+            for (const selector of selectors) {
+              const measured = await page.locator('.view.on ' + selector).first().evaluate((owner, selector) => {
+                const rgba = value => {
+                  const match = value.match(/rgba?\(([^)]+)\)/);
+                  if (!match) return null;
+                  const parts = match[1].split(/[, ]+/).filter(Boolean).map(Number);
+                  return [parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : 1];
+                };
+                const alpha = value => rgba(value)?.[3] ?? 1;
+                const visiblePaint = style => style.backgroundImage !== 'none' || alpha(style.backgroundColor) > 0;
+                const paintKey = style => style.backgroundImage !== 'none' ? style.backgroundImage : style.backgroundColor;
+                const localPaint = element => {
+                  for (let node = element; node; node = node.parentElement) {
+                    const style = getComputedStyle(node);
+                    if (visiblePaint(style)) return paintKey(style);
+                  }
+                  return '';
+                };
+                const style = getComputedStyle(owner);
+                const parentPaint = localPaint(owner.parentElement);
+                const borderWidths = ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(style['border' + side + 'Width']));
+                const borderColors = ['Top', 'Right', 'Bottom', 'Left'].map(side => style['border' + side + 'Color']);
+                const rows = [...owner.querySelectorAll(':scope > .row, :scope > .q-polozka, :scope > .tb-seznam > .q-polozka, tbody > tr:not([hidden])')];
+                const rowPart = row => row?.querySelector(':scope > th, :scope > td') || row;
+                const second = rows[1] && getComputedStyle(rowPart(rows[1]));
+                const first = rows[0] && getComputedStyle(rowPart(rows[0]));
+                const last = rows.at(-1) && getComputedStyle(rowPart(rows.at(-1)));
+                const header = owner.querySelector('thead th, :scope > .tb-hlavicka');
+                const headerStyle = header && getComputedStyle(header);
+                const nested = [...owner.querySelectorAll('table.q-tabulka, table.crm-table, .tb-okno, .crm-table-wrap, .list, .q-seznam')]
+                  .filter(node => node !== owner && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0)
+                  .map(node => {
+                    const nestedStyle = getComputedStyle(node);
+                    return {
+                      selector: node.tagName.toLowerCase() + '.' + [...node.classList].join('.'),
+                      framed: ['Top', 'Right', 'Bottom', 'Left'].every(side =>
+                        parseFloat(nestedStyle['border' + side + 'Width']) >= 1 && alpha(nestedStyle['border' + side + 'Color']) > 0)
+                    };
+                  });
+                return {
+                  selector,
+                  face: paintKey(style), parentFace: parentPaint,
+                  faceOpaque: visiblePaint(style) && !/rgba\([^)]*,\s*0(?:\.0+)?\)/.test(paintKey(style)),
+                  faceDiffers: paintKey(style) !== parentPaint,
+                  borderWidths, borderColors,
+                  borderOpaque: borderColors.every(color => alpha(color) > 0),
+                  radius: parseFloat(style.borderRadius), overflow: style.overflow,
+                  ownerInset: Math.min(...['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(style['padding' + side]) || 0)),
+                  shadow: style.boxShadow,
+                  rowCount: rows.length,
+                  separator: !second || parseFloat(second.borderTopWidth) >= 1 || parseFloat(first.borderBottomWidth) >= 1,
+                  headerSeparated: !headerStyle || paintKey(headerStyle) !== paintKey(style) || parseFloat(headerStyle.borderBottomWidth) >= 1 || headerStyle.boxShadow !== 'none',
+                  breath: first ? Math.min(parseFloat(first.paddingLeft), parseFloat(first.paddingRight)) : 16,
+                  lastBottom: last ? parseFloat(last.borderBottomWidth) : 0,
+                  nested
+                };
+              }, selector);
+              const label = width + 'px ' + skin + ' ' + view + ' ' + selector;
+              assert(measured.faceOpaque && measured.faceDiffers, label + ': instrument face must be opaque and differ from its local ground');
+              assert(measured.borderWidths.every(n => n >= 1) && measured.borderOpaque, label + ': owner needs a nontransparent four-edge perimeter');
+              assert(measured.radius >= 18, label + ': data owner radius must be at least 18px');
+              assert(measured.ownerInset >= 1 || measured.overflow !== 'visible', label + ': edge-to-edge rows must clip to the rounded owner');
+              assert.notEqual(measured.shadow, 'none', label + ': data owner needs short physical depth');
+              assert(measured.separator, label + ': visible rows need a separator');
+              assert(measured.headerSeparated, label + ': table header needs tonal or ruled separation');
+              assert(measured.breath >= 16, label + ': data needs at least 16px horizontal breath');
+              assert.equal(measured.lastBottom, 0, label + ': the perimeter, not a duplicate row edge, must close the last row');
+              assert(!measured.nested.some(node => node.framed), label + ': nested data markup must not draw a duplicate four-edge frame: ' + JSON.stringify(measured.nested));
+              measurements.push({ width, skin, view, ...measured });
+            }
+          }
+          await page.evaluate(() => {
+            Etalon.app.jdi('kasa');
+            Etalon.kresba.prstenec(document.querySelector('.view.on [data-p="rozpadPrstenec"]'), {
+              dily: [{ jmeno: 'Paid', hodnota: 20 }, { jmeno: 'To invoice', hodnota: 80 }],
+              format: String, stred: '100'
+            });
+          });
+          const chart = await page.locator('.view.on [data-p="rozpadPrstenec"]').evaluate(owner => {
+            const read = element => { const s = getComputedStyle(element); return {
+              border: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(s['border' + side + 'Width'])),
+              background: s.backgroundColor, image: s.backgroundImage, radius: parseFloat(s.borderRadius), shadow: s.boxShadow
+            }; };
+            const svg = owner.querySelector('svg.kresba.prstenec');
+            return { owner: read(owner), svg: svg ? read(svg) : null };
+          });
+          assert(chart.svg, skin + ' donut test must exercise the rendered SVG');
+          for (const [part, style] of Object.entries(chart)) {
+            if (!style) continue;
+            assert(style.border.every(n => n === 0) && style.background === 'rgba(0, 0, 0, 0)' &&
+              style.image === 'none' && style.radius === 0 && style.shadow === 'none', skin + ' donut ' + part + ' must remain unframed');
+          }
+        }
+      }
+      console.log('TABLE_SURFACE_MEASUREMENTS=' + JSON.stringify(measurements));
+      console.log('Table surfaces: ' + measurements.length + ' real owner/skin/viewport checks passed.');
+      assert.deepEqual(errors, []);
+      return;
+    }
     let measured = 0;
     for (const width of [402, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
@@ -53,10 +176,40 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
               tableFrames: owners.every(Boolean) && frames.every(x => {
                 const c = getComputedStyle(x);
                 return parseFloat(c.borderTopWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
-                  parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 && c.boxShadow !== 'none';
+                  parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 &&
+                  parseFloat(c.outlineWidth) >= 1 && c.backgroundImage.startsWith('linear-gradient') &&
+                  c.boxShadow !== 'none';
               }),
               tableBottoms: dataTables.every(t => [...t.querySelectorAll('tbody tr:last-child > td')]
-                .every(td => parseFloat(getComputedStyle(td).borderBottomWidth) === 0))
+                .every(td => parseFloat(getComputedStyle(td).borderBottomWidth) === 0)),
+              panelFrames: [...view.querySelectorAll('.deska-bok:has(> :is(.list,.q-seznam):not(:empty))')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const face = getComputedStyle(x);
+                return parseFloat(face.borderTopWidth) >= 1 && parseFloat(face.borderRightWidth) >= 1 &&
+                  parseFloat(face.borderBottomWidth) >= 1 && parseFloat(face.borderLeftWidth) >= 1 &&
+                  parseFloat(face.borderRadius) >= 18 && face.boxShadow !== 'none' &&
+                  (face.backgroundImage !== 'none' || face.backgroundColor !== 'rgba(0, 0, 0, 0)');
+              }),
+              buttonDepth: [...view.querySelectorAll('.q-btn,.pill,.neu-btn,.neu-btn-primary')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const c = getComputedStyle(x);
+                if (x.matches('.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost')) {
+                  const face = getComputedStyle(x, '::before');
+                  return face.boxShadow !== 'none' && face.backgroundImage !== 'none';
+                }
+                return c.boxShadow !== 'none' && c.backgroundImage !== 'none';
+              }),
+              hoverShapes: [...view.querySelectorAll('.q-btn,.pill,.neu-btn,.neu-btn-primary,.slot,.q-chip,.q-nabidka-polozka')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const c = getComputedStyle(x);
+                return parseFloat(c.borderRadius) >= 8;
+              })
             };
           });
           assert.equal(result.view, view);
@@ -67,6 +220,9 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
           assert.equal(result.raisedHeaders, 0, view + ': headings must not become nested raised objects');
           assert(result.tableFrames, view + ': every data table must have one complete raised perimeter');
           assert(result.tableBottoms, view + ': the last row must not paint a second bottom edge');
+          assert(result.panelFrames, view + ': every visible side data panel must have four edges, corners and physical depth');
+          assert(result.buttonDepth, view + ': every visible button control must retain a material face and physical depth');
+          assert(result.hoverShapes, view + ': hoverable controls must clip their highlight to a rounded face');
           measured++;
         }
         await page.evaluate(() => Etalon.app.jdi('prehled'));
@@ -102,6 +258,57 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
             'The Papayai fruit mark belongs to the upper-left brand, not beside Capture');
           assert.equal(await page.locator('.view.on .pr-logo').count(), 0,
             'Overview must not duplicate the Papayai fruit mark beside Capture');
+          const detailMarker = await page.locator('.view.on .pr-values summary').first().evaluate(el => {
+            const c = getComputedStyle(el, '::before');
+            return { content: c.content, width: parseFloat(c.width), transform: c.transform };
+          });
+          assert(!/[+\-]/.test(detailMarker.content) && detailMarker.width >= 7 && detailMarker.transform !== 'none',
+            'Overview details use a drawn chevron, not an ASCII plus or minus');
+          const commandKey = await page.locator('.view.on .bok-povel .q-klavesa').evaluate(el => {
+            const c = getComputedStyle(el);
+            return { image: c.backgroundImage, shadow: c.boxShadow, face: c.getPropertyValue('--sk-ovladac').trim() };
+          });
+          assert(!/rgb\(48, 48, 48\)|rgb\(41, 41, 41\)/.test(commandKey.image),
+            'The light Command key must not inherit the retired black rail material');
+          assert.notEqual(commandKey.shadow, 'none', 'The Command shortcut must read as a physical key');
+          if (skin === 'den') {
+            await page.locator('.view.on [data-povel]').click();
+            const commandSelection = await page.locator('.povel-vstup').evaluate(el => {
+              const c = getComputedStyle(el, '::selection');
+              return { background: c.backgroundColor, color: c.color };
+            });
+            assert(!/rgb\(25, 36, 45\)|rgb\(0, 0, 0\)/.test(commandSelection.background),
+              'Selecting text in the light Command search must not black out the field');
+            assert(commandSelection.color.match(/\d+/g).slice(0, 3).every(v => Number(v) < 100),
+              'Selected Command search text must retain dark light-skin ink');
+            await page.keyboard.press('Escape');
+          }
+          await page.evaluate(() => {
+            Etalon.app.jdi('kasa');
+            const host = document.querySelector('.view.on [data-p="rozpadPrstenec"]');
+            Etalon.kresba.prstenec(host, {
+              dily: [{ jmeno: 'Paid', hodnota: 20 }, { jmeno: 'To invoice', hodnota: 80 }],
+              format: String, stred: '100'
+            });
+          });
+          const donutHost = await page.locator('.view.on [data-p="rozpadPrstenec"]').evaluate(el => {
+            const c = getComputedStyle(el), svg = el.querySelector('svg.kresba.prstenec'), s = getComputedStyle(svg);
+            return { border: [c.borderTopWidth, c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth],
+              shadow: c.boxShadow, background: c.backgroundColor, padding: c.padding, radius: c.borderRadius,
+              svg: { border: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth],
+                shadow: s.boxShadow, background: s.backgroundColor, padding: s.padding, radius: s.borderRadius } };
+          });
+          assert.deepEqual(donutHost.border, ['0px', '0px', '0px', '0px'], 'The Cash donut host must remain unboxed');
+          assert.equal(donutHost.shadow, 'none', 'The Cash donut host must not acquire a card shadow');
+          assert.equal(donutHost.background, 'rgba(0, 0, 0, 0)', 'The Cash donut host must remain on the parent surface');
+          assert.equal(donutHost.padding, '0px', 'The Cash donut host must not create a padded square');
+          assert.equal(parseFloat(donutHost.radius), 0, 'The Cash donut host must not draw rounded card corners');
+          assert.deepEqual(donutHost.svg.border, ['0px', '0px', '0px', '0px'], 'The donut SVG must have no frame');
+          assert.equal(donutHost.svg.shadow, 'none', 'The donut SVG must have no inset card shadow');
+          assert.equal(donutHost.svg.background, 'rgba(0, 0, 0, 0)', 'The donut SVG must remain transparent');
+          assert.equal(donutHost.svg.padding, '0px', 'The donut SVG must not create a padded square');
+          assert.equal(parseFloat(donutHost.svg.radius), 0, 'The donut SVG must not draw rounded card corners');
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
         }
         if (width === 402) {
           const menu = page.locator('.view.on [data-medailon]');

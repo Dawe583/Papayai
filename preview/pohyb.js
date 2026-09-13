@@ -1402,7 +1402,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function hlidejStisk(e) {
-    if (!stisknuty || stiskX === -1e6) return;
+    if (!stisknuty || stiskX === -1e6 || e.pointerType === 'mouse') return;
     if (Math.abs(e.clientX - stiskX) > PRAH_ROLOVANI ||
         Math.abs(e.clientY - stiskY) > PRAH_ROLOVANI) pustStisk(true);
   }

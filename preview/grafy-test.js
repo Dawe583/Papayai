@@ -18,6 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/core-1.8.0.umd.min.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/dom-1.8.0.umd.min.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'pohyb.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresba.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresby.js') });
     await page.addStyleTag({ path: path.join(__dirname, 'chart-design.css') });
@@ -109,6 +110,61 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
       h.remove(); return result;
     });
     assert.equal(zeroRing, true, 'Zero shares are measured zeros, not missing data');
+
+    /* Regression: the material highlight is decoration, not a data series.
+       On hover it must never overpower the donut segments and turn the chart
+       into one pale ring. The chart itself remains unframed. */
+    await page.evaluate(() => {
+      const h = document.createElement('div');
+      h.id = 'hover-ring';
+      h.setAttribute('data-sirka', '120');
+      h.setAttribute('data-vyska', '120');
+      document.body.appendChild(h);
+      Etalon.kresba.prstenec(h, { dily: [
+        { jmeno: 'Paid', hodnota: 60, tuz: 'd0' },
+        { jmeno: 'Waiting', hodnota: 25, tuz: 'd1' },
+        { jmeno: 'Overdue', hodnota: 15, tuz: 'd2' }
+      ], stred: '100%', stredPopis: 'Total' });
+    });
+    await page.locator('#hover-ring').scrollIntoViewIfNeeded();
+    const hoverPoint = await page.locator('#hover-ring .dil.d1').evaluate(el => {
+      const svg = el.ownerSVGElement, box = svg.getBoundingClientRect();
+      const from = Number(el.dataset.od), to = Number(el.dataset.do);
+      const angle = ((from + to) / 2) * Math.PI * 2 - Math.PI / 2;
+      const radius = box.width * .36;
+      return { x: box.x + box.width / 2 + Math.cos(angle) * radius,
+        y: box.y + box.height / 2 + Math.sin(angle) * radius };
+    });
+    await page.mouse.move(hoverPoint.x, hoverPoint.y);
+    await page.waitForFunction(() => {
+      const active = document.querySelector('#hover-ring .dil.mirim');
+      return active && Number(getComputedStyle(active).opacity) > .99;
+    });
+    const hoverRing = await page.locator('#hover-ring').evaluate(host => {
+      const svg = host.querySelector('svg'), active = svg.querySelector('.dil.mirim');
+      const neighbours = [...svg.querySelectorAll('.dil:not(.mirim)')];
+      const material = svg.querySelector('.sk-telo');
+      const centre = svg.querySelector('.stred-cifra');
+      const hs = getComputedStyle(host);
+      return {
+        active: active && active.classList.contains('d1') && Number(getComputedStyle(active).opacity),
+        neighbours: neighbours.map(el => Number(getComputedStyle(el).opacity)),
+        material: Number(getComputedStyle(material).opacity),
+        centre: { text: centre.textContent, children: centre.childElementCount },
+        frame: [hs.borderTopWidth, hs.borderRightWidth, hs.borderBottomWidth, hs.borderLeftWidth],
+        shadow: hs.boxShadow,
+        background: hs.backgroundColor
+      };
+    });
+    assert.equal(hoverRing.active, 1, 'The hovered donut segment must stay fully legible');
+    assert(hoverRing.neighbours.every(value => value >= .7), 'Neighbouring donut data must remain visible during hover');
+    assert(hoverRing.material <= .45, 'The decorative ring highlight must not overpower the data during hover');
+    assert.deepEqual(hoverRing.centre, { text: '25', children: 0 },
+      'The SVG centre value must remain renderable when hover changes it');
+    assert.deepEqual(hoverRing.frame, ['0px', '0px', '0px', '0px'], 'The donut must not gain its own box or frame');
+    assert.equal(hoverRing.shadow, 'none', 'The donut must not gain a card shadow');
+    await page.evaluate(() => document.getElementById('hover-ring').remove());
+
     const reportGrid = await page.evaluate(() => {
       const h = document.createElement('div'); h.className = 's-report';
       h.innerHTML = '<div class="mrizka-host"><svg class="mrizka pevna" width="765" height="110"><text x="750" y="10">Sep</text></svg></div>';

@@ -55,6 +55,11 @@
      i bez modulu Peníze a dialog by ležel přes obrazovku napořád. */
   .s-data [hidden] { display: none !important; }
 
+  /* The backup status wraps to two lines at 402. Reserve that measured
+     70-point instrument height on the desk as well, instead of letting the
+     same state collapse to 50 points when the sentence fits on one line. */
+  .s-data [data-p="zalohaStav"] { min-height: 70px; }
+
   /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Popisek
      u šipky zpátky proto celou dobu stál systémovým bezpatkovým, ne
      přibaleným písmem appky. Patří to opravit v etalon.css u .back,
