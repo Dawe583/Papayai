@@ -1,0 +1,6 @@
+# Keep reviews focused on the source of generated artifacts.
+/index.html linguist-generated=true
+/nahled/index.html linguist-generated=true
+/graphify-out/graph.json linguist-generated=true
+/graphify-out/manifest.json linguist-generated=true
+/graphify-out/GRAPH_REPORT.md linguist-generated=true

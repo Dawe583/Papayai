@@ -140,7 +140,9 @@ const { bezSite } = require('./sit');
     await page.mouse.move(hoverPoint.x, hoverPoint.y);
     await page.waitForFunction(() => {
       const active = document.querySelector('#hover-ring .dil.mirim');
-      return active && Number(getComputedStyle(active).opacity) > .99;
+      // The old .99 wait released at .997799 during the CSS transition,
+      // before the unchanged exact-opacity assertion could be evaluated.
+      return active && Number(getComputedStyle(active).opacity) === 1;
     });
     const hoverRing = await page.locator('#hover-ring').evaluate(host => {
       const svg = host.querySelector('svg'), active = svg.querySelector('.dil.mirim');
@@ -228,11 +230,18 @@ const { bezSite } = require('./sit');
     await page.locator('#spark svg').focus();
     await page.keyboard.press('Home');
     assert.match(await page.locator('.graf-hlas').textContent(), /Goal rank 1/);
-    const mobile = await page.locator('#line svg').boundingBox();
+    // Read dimensions in one browser task: ResizeObserver can replace the SVG
+    // between Playwright resolving an element and asking for its bounding box.
+    const dimensions = () => {
+      const svg = document.querySelector('#line svg');
+      const rect = svg?.getBoundingClientRect();
+      return rect?.width > 0 ? { width: rect.width, height: rect.height } : false;
+    };
+    const mobile = await (await page.waitForFunction(dimensions)).jsonValue();
     await page.setViewportSize({ width: 1440, height: 1000 });
     // ResizeObserver obnovuje SVG; měření musí počkat na dokončenou kresbu.
     await page.waitForFunction(() => { const s = document.querySelector('#line svg'); return s && s.getBoundingClientRect().width > 0; });
-    const desktop = await page.locator('#line svg').boundingBox();
+    const desktop = await (await page.waitForFunction(dimensions)).jsonValue();
     assert.equal(mobile.width, desktop.width);
     assert.equal(mobile.height, desktop.height);
     await page.evaluate(() => Etalon.kresba.merak(document.querySelector('#gauge'), { hodnota: 0, max: 100 }));
