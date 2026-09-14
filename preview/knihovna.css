@@ -6054,13 +6054,10 @@ body.plochy .q-drazka > .dil {
      tlačítka */
   background-clip: padding-box, padding-box, border-box;
 }
-/* Rytina a lisování. Token drží etalon.css (oddíl RYTÉ PÍSMO NA
-   PLASTU), tady se jen dosazuje na role, které v něm ještě nejsou:
-   slovo na palci přepínače, znak kolébky, popisek číselníku a nápis
-   voliče jsou popisky na plastu, hodnota číselníku je velké číslo,
-   tedy lisování. !important je nutnost, pohyb.css maže i text-shadow. */
+/* Malé popisky potřebují jeden čitelný obrys, ne druhou rytou hranu.
+   Lisování zůstává jen na velké hodnotě číselníku. */
 body.plochy :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
   .q-cifernik .popis, .q-plotna, .q-napoveda .znak) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }

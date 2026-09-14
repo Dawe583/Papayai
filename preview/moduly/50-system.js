@@ -352,7 +352,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
       '<span class="q-polozka klik zari"><i class="zar"></i>' +
       '<span class="znak"><span class="q-odznak">' +
-      '<svg width="24" height="24" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + m.ico + '</svg>' +
       (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
       '</span></span>' +
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +

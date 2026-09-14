@@ -842,7 +842,12 @@ const ZMER = (vstup) => {
            prázdno i tam, kde BOKY vedle ČELA zbylé sloupce vyplňují.
            Laťka 40 bodů je z téhož plánu. */
         const prazdnoVpravo = sirka === 1920 ? m.prazdnoVpravo : null;
-        const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > 40;
+        // The command directory is intentionally centered and capped at 960px
+        // after the user rejected full-width tiles. Its exact half-margin is
+        // allowed; a narrower or displaced Menu still fails. Data views keep
+        // the original 40px ceiling. menu-coherence also caps its actual width.
+        const prazdnoLimit = v === 'nabidka' ? Math.max(40, (m.obsah - 960) / 2) : 40;
+        const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > prazdnoLimit;
         if (prazdnoZle) spatne++;
         vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m, prazdnoVpravo });
         console.log(

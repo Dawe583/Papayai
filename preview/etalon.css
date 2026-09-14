@@ -8771,10 +8771,12 @@ body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
    ============================================================ */
 body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
                 .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  /* Wave 48: one-pixel embossing doubled thin glyphs. Depth belongs to
+     the control surface, never to the text used to operate it. */
+  text-shadow: none !important;
 }
 body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 /* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
    pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
@@ -8790,7 +8792,7 @@ body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
 body.plochy :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
                 .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
                 .q-segment.je-tady, .medallion) {
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
+  text-shadow: none !important;
 }
 /* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
    největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by

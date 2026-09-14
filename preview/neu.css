@@ -16,13 +16,13 @@ body.skin-noc {
   --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
-  --neu-radius-s:12px; --neu-radius-m:22px; --neu-radius-l:32px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
+  --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
      ground, controls sit above instruments, and only the dock floats. */
-  --neu-out:7px 9px 20px var(--neu-stin-tmavy),-5px -6px 15px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
+  --neu-out:3px 4px 10px var(--neu-stin-65),-2px -2px 7px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
-  --neu-float:14px 18px 38px var(--neu-stin-tmavy),-8px -10px 24px var(--neu-stin-svetly),3px 4px 8px var(--neu-stin-30),inset 1px 1px 1px var(--neu-edge);
-  --neu-key:2px 3px 4px var(--neu-stin-65),6px 8px 14px var(--neu-stin-tmavy),-3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-54);
+  --neu-float:6px 8px 18px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:1px 2px 3px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
@@ -41,7 +41,7 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
   --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
   --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
-  --r-s:12px; --r-m:22px; --r-l:32px;
+  --r-s:12px; --r-m:18px; --r-l:28px;
   background:var(--neu-bg) !important; color:var(--neu-ink);
 }
 body.plochy .screen { background:var(--neu-bg) !important; color:var(--neu-ink); }
@@ -66,10 +66,27 @@ body.app.plochy .view > .screen :is(
 body.app.plochy .view > .screen :is(
   .q-seznam.prejezdovy,
   :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam))
-) > :is(.row,.q-polozka),
-body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+) > :is(.row,.q-polozka) {
   padding-inline:max(16px,var(--s2));
   border-radius:0;
+}
+/* Grid-nested panels need the same inset as direct console-aside panels;
+   otherwise their text touches the frame even though the owner is raised. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) {
+  padding:24px;
+}
+/* The side-panel owner already supplies the inset. Adding row padding again
+   shifts its values 16px off the heading axis (Job detail: 13px imbalance). */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+  padding-inline:0;
+  border-radius:0;
+}
+/* Insets on framed side panels are content, not a second raised owner.
+   With an 18px outer radius and 24px inset their concentric radius is zero. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.stats,.q-callout) {
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
 }
 /* The outer data panel above is the single perimeter owner. */
 body.app.plochy .view > .screen :is(
@@ -117,7 +134,7 @@ body.plochy.plochy :is(.pill,.q-chip) {
 /* Menu hover plates are concentric with their actual parent: the regular
    menu keeps four pixels of inset, while the flush result well keeps none. */
 body.plochy.plochy .q-nabidka > .q-nabidka-polozka {
-  border-radius:18px;
+  border-radius:calc(var(--neu-radius-m) - 4px);
   background-clip:padding-box !important;
 }
 body.plochy.plochy .nalezy > .q-nabidka-polozka { border-radius:22px; }
@@ -212,6 +229,17 @@ body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studn
    template/action rows can therefore never leave a doubled bottom edge. */
 body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
 body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
+/* The generic owner rules above must not restart a rounded box under a real
+   data heading. app.css gives that heading the top face; this rule leaves the
+   list or table responsible only for the two sides and the bottom. */
+body.app.plochy .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q-seznam,.q-harmonika,
+  .mods,.stats,.q-callout,.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.tb-okno,.drawer,.dock,.sheet,.q-dialog,.material) *)
+  + :is(.list,.q-seznam,table.q-tabulka:not(.tb-mrizka)) {
+  margin-top:0;
+  border-top:0;
+  border-top-left-radius:0;
+  border-top-right-radius:0;
+}
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }

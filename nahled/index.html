@@ -8781,10 +8781,12 @@ body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
    ============================================================ */
 body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
                 .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  /* Wave 48: one-pixel embossing doubled thin glyphs. Depth belongs to
+     the control surface, never to the text used to operate it. */
+  text-shadow: none !important;
 }
 body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 /* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
    pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
@@ -8800,7 +8802,7 @@ body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
 body.plochy :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
                 .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
                 .q-segment.je-tady, .medallion) {
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
+  text-shadow: none !important;
 }
 /* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
    největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by
@@ -14869,14 +14871,11 @@ body.plochy .q-drazka > .dil {
      tlačítka */
   background-clip: padding-box, padding-box, border-box;
 }
-/* Rytina a lisování. Token drží etalon.css (oddíl RYTÉ PÍSMO NA
-   PLASTU), tady se jen dosazuje na role, které v něm ještě nejsou:
-   slovo na palci přepínače, znak kolébky, popisek číselníku a nápis
-   voliče jsou popisky na plastu, hodnota číselníku je velké číslo,
-   tedy lisování. !important je nutnost, pohyb.css maže i text-shadow. */
+/* Malé popisky potřebují jeden čitelný obrys, ne druhou rytou hranu.
+   Lisování zůstává jen na velké hodnotě číselníku. */
 body.plochy :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
   .q-cifernik .popis, .q-plotna, .q-napoveda .znak) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
 
@@ -31282,7 +31281,9 @@ body.app.skin-noc .view .screen {
      kterém jedou i linky papíru, takže rolují spolu s textem. */
   .s-report .papir .text {
     font-size: var(--t5); line-height: var(--t5-lh);
-    font-variant-numeric: tabular-nums; white-space: pre-wrap; overflow-wrap: anywhere;
+    /* Preserve copied report spacing without hanging trailing blanks outside
+       the paper on narrow phones (375px report regression). */
+    font-variant-numeric: tabular-nums; white-space: break-spaces; overflow-wrap: anywhere;
     background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 19px, var(--rule-d) 19px 20px);
   }
 
@@ -33756,15 +33757,17 @@ body.plochy .q-reflektor-linka { display: none; }
   }
 }
 
-/* Reading labels do not need a second raised frame above their rows. */
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava) {
+/* Reading labels do not need a second raised frame above their rows. A label
+   directly followed by data is different: app.css joins those two siblings
+   into one instrument, so clearing its face would leave a frameless top. */
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;
   border-color: transparent;
 }
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::before,
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::after { display: none !important; }
-body.plochy.plochy :is(.lbl, .head-line) { padding-inline: 0; }
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::before,
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::after { display: none !important; }
+body.plochy.plochy :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: 0; }
 body.plochy.plochy .flaps { gap: 0; }
 body.plochy.plochy .flaps .flap {
   min-width: 0; padding: 0; font-size: 40px; line-height: 1.2;
@@ -33801,10 +33804,23 @@ body.plochy.plochy .q-segmenty-jezdec {
 }
 
 body.plochy { --sk-1: none; }
-body.plochy.plochy .screen .stage :is(.lbl, .head-line) {
+body.plochy.plochy .screen .stage :is(.lbl, .head-line):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;
 }
+/* A framed parent remains the only owner even when its local label happens to
+   precede a list. The joined-sibling treatment is reserved for bare ground. */
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line) {
+  padding-inline:0;
+  border-color:transparent;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line)::before,
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line)::after { display:none !important; }
 
 /* Swipe commands are controls, not full-height copies of their row. */
 body.plochy .s-terminy .q-svih-akce { align-items: center; gap: 4px; }
@@ -33831,13 +33847,13 @@ body.skin-noc {
   --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
 body.skin-den.skin-den, body.skin-noc.skin-noc {
-  --neu-radius-s:12px; --neu-radius-m:22px; --neu-radius-l:32px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
+  --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
      ground, controls sit above instruments, and only the dock floats. */
-  --neu-out:7px 9px 20px var(--neu-stin-tmavy),-5px -6px 15px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-tmavy);
+  --neu-out:3px 4px 10px var(--neu-stin-65),-2px -2px 7px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
-  --neu-float:14px 18px 38px var(--neu-stin-tmavy),-8px -10px 24px var(--neu-stin-svetly),3px 4px 8px var(--neu-stin-30),inset 1px 1px 1px var(--neu-edge);
-  --neu-key:2px 3px 4px var(--neu-stin-65),6px 8px 14px var(--neu-stin-tmavy),-3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-54);
+  --neu-float:6px 8px 18px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:1px 2px 3px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
@@ -33856,7 +33872,7 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
   --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
   --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
-  --r-s:12px; --r-m:22px; --r-l:32px;
+  --r-s:12px; --r-m:18px; --r-l:28px;
   background:var(--neu-bg) !important; color:var(--neu-ink);
 }
 body.plochy .screen { background:var(--neu-bg) !important; color:var(--neu-ink); }
@@ -33881,10 +33897,27 @@ body.app.plochy .view > .screen :is(
 body.app.plochy .view > .screen :is(
   .q-seznam.prejezdovy,
   :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam))
-) > :is(.row,.q-polozka),
-body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+) > :is(.row,.q-polozka) {
   padding-inline:max(16px,var(--s2));
   border-radius:0;
+}
+/* Grid-nested panels need the same inset as direct console-aside panels;
+   otherwise their text touches the frame even though the owner is raised. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) {
+  padding:24px;
+}
+/* The side-panel owner already supplies the inset. Adding row padding again
+   shifts its values 16px off the heading axis (Job detail: 13px imbalance). */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+  padding-inline:0;
+  border-radius:0;
+}
+/* Insets on framed side panels are content, not a second raised owner.
+   With an 18px outer radius and 24px inset their concentric radius is zero. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.stats,.q-callout) {
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
 }
 /* The outer data panel above is the single perimeter owner. */
 body.app.plochy .view > .screen :is(
@@ -33932,7 +33965,7 @@ body.plochy.plochy :is(.pill,.q-chip) {
 /* Menu hover plates are concentric with their actual parent: the regular
    menu keeps four pixels of inset, while the flush result well keeps none. */
 body.plochy.plochy .q-nabidka > .q-nabidka-polozka {
-  border-radius:18px;
+  border-radius:calc(var(--neu-radius-m) - 4px);
   background-clip:padding-box !important;
 }
 body.plochy.plochy .nalezy > .q-nabidka-polozka { border-radius:22px; }
@@ -34027,6 +34060,17 @@ body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studn
    template/action rows can therefore never leave a doubled bottom edge. */
 body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
 body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
+/* The generic owner rules above must not restart a rounded box under a real
+   data heading. app.css gives that heading the top face; this rule leaves the
+   list or table responsible only for the two sides and the bottom. */
+body.app.plochy .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q-seznam,.q-harmonika,
+  .mods,.stats,.q-callout,.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.tb-okno,.drawer,.dock,.sheet,.q-dialog,.material) *)
+  + :is(.list,.q-seznam,table.q-tabulka:not(.tb-mrizka)) {
+  margin-top:0;
+  border-top:0;
+  border-top-left-radius:0;
+  border-top-right-radius:0;
+}
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
 body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 @media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
@@ -34060,9 +34104,9 @@ body.app.plochy .view > .screen > .stage > * { max-width:none; min-width:0; }
 .console-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; align-items:start; }
 .console-main { --console-pad:24px; min-width:0; padding:var(--console-pad); border-radius:calc(var(--console-pad) + var(--neu-radius-m)); background:var(--neu-face); box-shadow:var(--neu-out) !important; }
 .console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat) { border-radius:var(--neu-radius-m) !important; }
-/* Legacy group headers resolve --sk-1 through a high-specificity :has rule.
-   A heading is now ink on its parent instrument, not another raised object. */
-body.app.plochy .view > .screen .head-line { --sk-1:none; background:transparent !important; box-shadow:none !important; }
+/* Standalone headings are ink on their parent instrument. app.css keeps the
+   face only when a heading is the top half of an attached data instrument. */
+body.app.plochy .view > .screen .head-line:not(:has(+ :is(.list,.q-seznam,.q-harmonika,.mods,.stats,.q-callout,.q-tabulka,.prazdno,.q-polozka))) { --sk-1:none; background:transparent !important; box-shadow:none !important; }
 body.plochy :is(.q-kolebka,.q-psaci-pole) { border-radius:16px !important; }
 body.plochy :is(.q-tym-volic-ovladani,.dph-volba) { border-radius:20px !important; }
 body.plochy .q-nahrani-plocha { border-radius:24px !important; }
@@ -34073,7 +34117,7 @@ body.app.plochy .volic .seg { margin:0; border:0; min-height:44px; padding:8px 6
    The 48px rows keep their expanded 44px targets separate. */
 body.app.plochy .s-nastaveni .row.packa { min-height:48px; align-items:center; }
 body.plochy .s-ridic .kpi { border-radius:24px !important; }
-body.plochy .s-ridic .sk-plat:has(> .txt) { border-radius:32px !important; padding:12px; }
+body.plochy .s-ridic .sk-plat:has(> .txt) { border-radius:28px !important; padding:12px; }
 body.app.plochy .crm-inset > .graf-prazdno-box { border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
 .console-main > * { max-width:100%; }
 .console-main > :first-child { margin-top:0; }
@@ -34199,33 +34243,32 @@ body.plochy .s-prehled .pr-rok, body.plochy .s-prehled [data-p=rokPrazdno] { gri
 body.plochy .s-prehled [data-p=rokPrazdno] { margin:0; padding:24px 28px; border-radius:22px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 body.plochy .s-prehled .pr-klid { grid-column:1/-1; margin:0; }
 body.plochy .s-uvod .q-podobizna-volba-nahled { border-radius:12px !important; }
-body.plochy .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:100%; margin-inline:auto; }
-body.plochy .s-nabidka .console-main { --console-pad:8px; }
+body.plochy .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:min(100%,960px); max-width:960px; margin-inline:auto; }
+body.plochy .s-nabidka .console-main { --console-pad:0px; background:transparent !important; box-shadow:none !important; border:0; outline:0; }
 body.plochy .s-nabidka .console-aside { display:none; }
 body.plochy .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 body.plochy .s-nabidka .nabHlava .q-btn { min-width:44px; padding-inline:0; justify-content:flex-end; transform:none; }
-body.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:16px; }
+body.app.plochy .s-nabidka .mods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 20px; margin:20px 0 0; padding:0; border:0; border-radius:0; background:transparent !important; box-shadow:none !important; overflow:visible; }
 body.plochy .s-nabidka .stage { container-type:inline-size; container-name:deska menu; }
 body.plochy .s-nabidka .mod { min-width:0; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
 body.plochy .s-nabidka .najezd .mods > .mod { will-change:transform,opacity; backface-visibility:hidden; }
-body.plochy .s-nabidka .mod .q-polozka { width:100%; min-height:86px; flex-direction:column; justify-content:center; gap:6px; padding:9px 3px; border-radius:12px; background:var(--neu-face); box-shadow:var(--neu-key) !important; }
-body.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:15px; line-height:20px; letter-spacing:0; text-align:center; }
-body.plochy.skin-noc .s-nabidka .mod .lbl { color:#fff !important; }
-body.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 42px; min-width:42px; height:42px; }
-body.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; box-sizing:border-box; }
-body.plochy .s-nabidka .mod[data-go="runway"] .znak svg { transform:scale(.7); transform-origin:center; }
-/* Ikony modulů jsou ve zdrojových fragmentech černé kresby. V nočním
-   materiálu se převrátí jako celek, takže se nezmění jejich anatomie,
-   ale nezmizí v tmavém čele. */
-body.plochy.skin-noc .s-nabidka .mod .znak svg { filter:invert(1) brightness(1.12); }
-body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg { filter:none; color:#fff; stroke:#fff; }
-body.plochy.skin-noc .s-nabidka [data-menu-utility] .znak svg path { stroke:currentColor !important; }
+/* The button owns press movement; its inner row must not move a second time. */
+body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:48px; min-height:48px; flex-direction:row; justify-content:flex-start; gap:12px; padding:8px 10px; border:0; border-radius:8px; background:transparent !important; box-shadow:none !important; translate:none !important; }
+body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--neu-selected) !important; }
+body.app.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; text-align:left; text-shadow:none !important; }
+body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
+body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
+/* Module paths are outlines, not filled artwork. currentColor is already
+   theme-aware; inverting it made night icons dark and erased open paths. */
+body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:var(--neu-ink); filter:none; transform:none; }
+body.plochy.plochy .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
+body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:10px; line-height:16px; padding:0 3px; }
 body.plochy .s-nabidka .mod .q-reflektor-linka { display:none; }
 body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
 body.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
-body.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; display:flex !important; align-items:center; flex-direction:row; justify-content:center !important; gap:8px; }
+body.app.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:48px; display:flex !important; align-items:center; flex-direction:row; justify-content:flex-start; gap:12px; }
 body.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
-body.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
+body.plochy .s-nabidka .nabHlava > .lbl { font-size:22px; line-height:30px; }
 @container menu (max-width:320px) { body.plochy .s-nabidka .mods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
@@ -34248,8 +34291,8 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .medallion:is(:active,.stisk) { box-shadow:var(--neu-in) !important; }
 }
 @media (min-width:900px) {
-  body.app.plochy .view > .screen > .dock { position:fixed; top:16px; left:24px; right:24px; bottom:auto; width:auto; height:156px; padding:14px 18px; border-radius:28px; overflow:visible; z-index:30; box-sizing:border-box; }
-  body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:12px; overflow:visible; }
+  body.app.plochy .view > .screen > .dock { position:fixed; top:12px; left:24px; right:24px; bottom:auto; width:auto; height:124px; padding:10px 18px; border-radius:18px; overflow:visible; z-index:30; box-sizing:border-box; }
+  body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:8px; overflow:visible; }
   .console-toolbar { display:flex; align-items:center; justify-content:space-between; gap:24px; height:44px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
   .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
@@ -34260,14 +34303,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .q-ucet-spoust { min-height:42px; padding:5px 12px; }
   body.app.plochy .dock .q-ucet-nabidka { top:calc(100% + 12px); bottom:auto; }
   body.app.plochy .dock .slots { display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); align-items:stretch; gap:8px; width:100%; padding:0; overflow:visible; }
-  body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:column; justify-content:center; gap:8px; min-width:0; width:100%; height:66px; min-height:66px; margin:0; padding:8px 3px; border:0; border-radius:14px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
+  body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; width:100%; height:52px; min-height:52px; margin:0; padding:4px 3px; border:0; border-radius:8px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:16px; letter-spacing:0; overflow:visible; white-space:normal; text-align:center; font-weight:550; }
   body.app.plochy .dock .slots .bok-p.on,
   body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; box-shadow:var(--neu-in) !important; outline:1px solid var(--neu-selected-border); outline-offset:-2px; }
   body.app.plochy .dock .slots .bok-p::after { display:none; }
   body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:204px 40px 48px !important; height:100dvh; scroll-padding-block:204px 48px; }
+  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:160px 40px 32px !important; height:100dvh; scroll-padding-block:160px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a
      native scrollbar is present. The 24px padding plus the 16px gutter
      preserves the same 40px optical margin as the other workspaces. */
@@ -34275,14 +34318,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(280px, .36fr); gap:28px; max-width:1800px; margin:auto; }
-  .console-main { --console-pad:32px; }
+  .console-main { --console-pad:24px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
   body.plochy .s-prehled .pr-hero { grid-column:1/3; grid-row:2; }
   body.plochy .s-prehled .pr-outlook { grid-column:3; grid-row:2; }
   body.plochy .s-prehled .pr-mrizka { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); }
   body.plochy .s-prehled .pr-agenda { grid-column:1/3; }
   body.plochy .s-prehled .pr-tym { grid-column:3; }
-  body.plochy .s-nabidka .mods { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  body.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
   body.app.plochy .view > .screen > .dock { height:160px; padding:8px 14px; }
@@ -34312,33 +34355,29 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-prehled .pr-dlazdice { padding:14px; }
 }
 
-/* The phone menu is one centered instrument, not a page of loose tiles.
-   Its optical center is the space above the persistent dock. At short
-   heights the same area scrolls instead of clipping a destination. */
+/* The mobile menu is a two-column directory. Keep the entire directory
+   above the dock at 360x740, without shrinking accessible hit targets. */
 @media (max-width:899px) {
-  body.app.plochy .view.s-nabidka > .screen > .stage { padding:18px 20px 54px !important; overflow-y:hidden; }
+  body.app.plochy .view.s-nabidka > .screen > .stage { padding:24px 20px 110px !important; overflow-y:auto; }
   body.app.plochy .s-nabidka .console-layout {
-    width:min(100%,560px); min-height:calc(100dvh - 72px); margin-inline:auto;
-    align-content:center;
+    width:min(100%,560px); min-height:0; margin-inline:auto;
+    align-content:start;
   }
-  body.app.plochy .s-nabidka .console-main { --console-pad:8px; outline:1px solid color-mix(in srgb,var(--neu-edge) 72%,transparent); outline-offset:-1px; }
+  body.app.plochy .s-nabidka .console-main { --console-pad:0px; outline:0; }
   body.app.plochy .s-nabidka .console-aside { display:none; }
   body.app.plochy .s-nabidka .nabHlava { align-items:center; gap:12px; }
-  body.app.plochy .s-nabidka .nabHlava > .lbl { font-size:28px; line-height:38px; }
-  body.app.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; margin-top:16px; }
-  body.app.plochy .s-nabidka .mod .q-polozka { min-height:86px; padding:9px 3px; gap:6px; border-radius:12px; }
-  body.app.plochy .s-nabidka .mod .lbl { font-size:15px; line-height:20px; }
-  body.app.plochy .s-nabidka .mod .znak { flex-basis:42px; min-width:42px; height:42px; }
-  body.app.plochy .s-nabidka .mod .znak svg { width:42px; height:42px; padding:6px; }
+  body.app.plochy .s-nabidka .nabHlava > .lbl { font-size:22px; line-height:30px; }
+  body.app.plochy .s-nabidka .mods { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:2px 8px; margin-top:16px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:48px; height:48px; padding:8px 4px; gap:10px; }
   body.app.plochy .s-nabidka [data-menu-utility] { grid-column:1/-1; }
-  body.app.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:86px; flex-direction:row; justify-content:center; gap:8px; }
+  body.app.plochy .s-nabidka [data-menu-utility] .q-polozka { min-height:48px; flex-direction:row; justify-content:flex-start; gap:10px; }
   body.app.plochy .s-nabidka [data-menu-utility] .znak { flex:none; }
   body.app.plochy .s-nabidka [data-menu-utility] .telo { flex:none; width:auto; }
 }
 @media (max-width:359px) {
-  body.app.plochy .s-nabidka .console-main { --console-pad:14px; }
+  body.app.plochy .s-nabidka .console-main { --console-pad:0px; }
   body.app.plochy .s-nabidka .mods { gap:8px; }
-  body.app.plochy .s-nabidka .mod .q-polozka { min-height:68px; }
+  body.app.plochy .s-nabidka .mod .q-polozka { min-height:48px; }
 }
 @media (max-height:720px) and (max-width:899px) {
   body.app.plochy .s-nabidka .stage { overflow-y:auto; }
@@ -48620,9 +48659,7 @@ Alerts:
         <div class="deska-bok">
           <span class="lbl">Orders</span>
           <div class="list tight mt1" data-p="dkObjednavky"></div>
-          <!-- Prazdny stav boku. Radky pise O.dokumenty; dokud zadna
-               objednavka neni, stoji tu veta, ne vymysleny doklad. -->
-          <div class="list"><div class="prazdno"><b>No orders yet</b>The order number range starts with the first one you issue.</div></div>
+
           <div class="hstack mt2">
             <button class="q-btn obrys" type="button">New order</button>
           </div>

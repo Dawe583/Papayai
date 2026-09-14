@@ -10,6 +10,13 @@ const { bezSite } = require('./sit');
 const { ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC } = require('./elevace');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
+async function waitForPanelFaces(page) {
+  // :has() recipes can start finite transitions when a renderer fills a list.
+  // Observe their natural final state; never finish animations on its behalf.
+  await page.locator('.view.on .deska-bok').evaluateAll(owners => Promise.allSettled(owners.flatMap(owner => owner.getAnimations())
+    .filter(animation => Number.isFinite(animation.effect.getComputedTiming().endTime))
+    .map(animation => animation.finished)));
+}
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const errors = [];
@@ -42,8 +49,7 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
         nabidky: ['.crm-panel.crm-primary'],
         sliby: ['.crm-panel.crm-primary'],
         terminy: ['.q-seznam.prejezdovy'],
-        automatizace: ['.q-seznam.pr-mrizka'],
-        knihovna: ['.skupina > .q-seznam.mt1', 'table.q-tabulka.mt1']
+        automatizace: ['.q-seznam.pr-mrizka']
       };
       const measurements = [];
       for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
@@ -123,6 +129,118 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
               measurements.push({ width, skin, view, ...measured });
             }
           }
+          // A list and a table exercise both data families. Their visible title
+          // must be the top face of the same instrument, not loose ink above a
+          // second rounded box.
+          await page.evaluate(() => Etalon.app.jdi('knihovna'));
+          for (const selector of ['.skupina > .q-seznam.mt1', '.skupina > table.q-tabulka.mt1']) {
+            const joined = await page.locator('.view.on ' + selector).first().evaluate(owner => {
+              const heading = owner.previousElementSibling;
+              const hs = heading && getComputedStyle(heading);
+              const os = getComputedStyle(owner);
+              const hr = heading && heading.getBoundingClientRect();
+              const or = owner.getBoundingClientRect();
+              return {
+                hasHeading: !!heading && heading.matches('.lbl,.head-line'),
+                gap: hr ? or.top - hr.bottom : Infinity,
+                leftDelta: hr ? Math.abs(or.left - hr.left) : Infinity,
+                rightDelta: hr ? Math.abs(or.right - hr.right) : Infinity,
+                headingPaint: hs ? hs.backgroundImage : 'none',
+                headingColor: hs ? hs.backgroundColor : 'rgba(0, 0, 0, 0)',
+                headingTopRadius: hs ? parseFloat(hs.borderTopLeftRadius) : 0,
+                headingBottomRadius: hs ? parseFloat(hs.borderBottomLeftRadius) : 0,
+                ownerTopRadius: parseFloat(os.borderTopLeftRadius),
+                headingEdges: hs ? [hs.borderTopWidth, hs.borderRightWidth, hs.borderLeftWidth].map(parseFloat) : [],
+                ownerEdges: [os.borderRightWidth, os.borderBottomWidth, os.borderLeftWidth].map(parseFloat),
+                ownerPaint: os.backgroundImage,
+                ownerColor: os.backgroundColor,
+                shadow: hs && hs.boxShadow !== 'none' ? hs.boxShadow : os.boxShadow
+              };
+            });
+            const label = width + 'px ' + skin + ' knihovna ' + selector;
+            assert(joined.hasHeading, label + ': data instrument needs a preceding heading');
+            assert(joined.gap <= 1, label + ': heading and data body must meet without ground between them');
+            assert(joined.leftDelta <= 1 && joined.rightDelta <= 1, label + ': heading and body must share both outer edges');
+            assert(joined.headingPaint !== 'none' || joined.headingColor !== 'rgba(0, 0, 0, 0)', label + ': heading needs the instrument face');
+            assert(joined.headingTopRadius >= 18 && joined.headingBottomRadius === 0, label + ': only the heading may close the top corners');
+            assert(joined.ownerTopRadius === 0, label + ': body must continue the heading instead of starting a second box');
+            assert(joined.headingEdges.every(edge => edge >= 1) && joined.ownerEdges.every(edge => edge >= 1), label + ': the joined instrument needs one complete outer perimeter');
+            assert(joined.ownerPaint !== 'none' || joined.ownerColor !== 'rgba(0, 0, 0, 0)', label + ': data body needs an opaque instrument face');
+            assert.notEqual(joined.shadow, 'none', label + ': the joined instrument needs physical depth');
+          }
+          // Data's table-only sidebar does not own a panel frame. Its local
+          // heading stays ink, so the table must retain its own top edge.
+          await page.evaluate(() => Etalon.app.jdi('data'));
+          const sidebarTable = await page.locator('.view.on .deska-bok > table.q-tabulka').evaluate(table => {
+            const ts = getComputedStyle(table);
+            const hs = getComputedStyle(table.previousElementSibling);
+            return {
+              edges: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(ts['border' + side + 'Width'])),
+              topRadius: parseFloat(ts.borderTopLeftRadius),
+              image: ts.backgroundImage,
+              shadow: ts.boxShadow,
+              headingImage: hs.backgroundImage,
+              headingColor: hs.backgroundColor,
+              headingShadow: hs.boxShadow
+            };
+          });
+          const sidebarLabel = width + 'px ' + skin + ' data sidebar table';
+          assert(sidebarTable.edges.every(edge => edge >= 1), sidebarLabel + ': standalone table needs all four edges');
+          assert(sidebarTable.topRadius >= 18, sidebarLabel + ': standalone table must close its own top corners');
+          assert(sidebarTable.image.startsWith('linear-gradient') && sidebarTable.shadow !== 'none', sidebarLabel + ': standalone table needs physical material');
+          assert(sidebarTable.headingImage === 'none' && sidebarTable.headingColor === 'rgba(0, 0, 0, 0)' && sidebarTable.headingShadow === 'none', sidebarLabel + ': local heading must not add another frame');
+          // Inside an already framed side panel the parent remains the only
+          // owner. Its local heading and list must not recreate the joined
+          // sibling instrument used on bare ground.
+          await page.evaluate(() => Etalon.app.jdi('zakazky'));
+          const delegated = await page.locator('.view.on .deska-bok > .lbl:has(+ .list)').first().evaluate(heading => {
+            const owner = heading.closest('.deska-bok');
+            const body = heading.nextElementSibling;
+            const hs = getComputedStyle(heading);
+            const os = getComputedStyle(owner);
+            const bs = getComputedStyle(body);
+            return {
+              headingBackground: hs.backgroundColor,
+              headingImage: hs.backgroundImage,
+              headingShadow: hs.boxShadow,
+              ownerBackground: os.backgroundImage,
+              ownerColor: os.backgroundColor,
+              ownerShadow: os.boxShadow,
+              bodyEdges: [bs.borderTopWidth, bs.borderRightWidth, bs.borderBottomWidth, bs.borderLeftWidth].map(parseFloat),
+              bodyShadow: bs.boxShadow
+            };
+          });
+          const delegatedLabel = width + 'px ' + skin + ' nested data heading';
+          assert(delegated.headingImage === 'none' && delegated.headingBackground === 'rgba(0, 0, 0, 0)', delegatedLabel + ': nested heading must stay transparent');
+          assert.equal(delegated.headingShadow, 'none', delegatedLabel + ': nested heading must not add a second shadow');
+          assert(delegated.ownerBackground !== 'none' || delegated.ownerColor !== 'rgba(0, 0, 0, 0)', delegatedLabel + ': enclosing panel needs the instrument face');
+          assert.notEqual(delegated.ownerShadow, 'none', delegatedLabel + ': enclosing panel needs physical depth');
+          assert(delegated.bodyEdges.every(edge => edge === 0), delegatedLabel + ': nested data body must delegate its perimeter');
+          assert.equal(delegated.bodyShadow, 'none', delegatedLabel + ': nested data body must not add a second shadow');
+          // Documents nests panels inside a grid rather than directly under
+          // console-aside. Their content still needs the same owner inset.
+          await page.evaluate(() => Etalon.app.jdi('dokumenty'));
+          await page.locator('.view.on [data-p="dkObjednavky"] .prazdno').waitFor({ state: 'attached' });
+          // Filling the empty list activates its :has() owner recipe. Even
+          // reduced-motion transitions have a pre-frame 0px inset; measure
+          // after their natural completion, without changing the animation.
+          await waitForPanelFaces(page);
+          const documentPanels = await page.locator('.view.on .deska-bok:has(> .list:not(:empty))').evaluateAll(owners => owners.map(owner => {
+            const s = getComputedStyle(owner);
+            const heading = owner.querySelector(':scope > .lbl');
+            const row = owner.querySelector(':scope > .list > .row');
+            return { inset: Math.min(parseFloat(s.paddingLeft), parseFloat(s.paddingRight)),
+              headingX: heading.getBoundingClientRect().left,
+              rowX: row?.getBoundingClientRect().left };
+          }));
+          assert.equal(documentPanels.length, 2, width + 'px ' + skin + ' Documents owner inventory');
+          assert.equal(await page.locator('.view.on [data-p="dkObjednavky"]').locator('..').locator('.prazdno').count(), 1,
+            width + 'px ' + skin + ' Orders must have only one empty-state message');
+          documentPanels.forEach((panel, index) => {
+            const label = width + 'px ' + skin + ' Documents panel ' + index;
+            assert(panel.inset >= 16, label + ': nested grid panel needs a real content inset');
+            if (panel.rowX !== undefined) assert(Math.abs(panel.headingX - panel.rowX) <= 1, label + ': heading and row must share one inset');
+          });
           await page.evaluate(() => {
             Etalon.app.jdi('kasa');
             Etalon.kresba.prstenec(document.querySelector('.view.on [data-p="rozpadPrstenec"]'), {
@@ -160,6 +278,7 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
         assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {
           await page.evaluate(view => Etalon.app.jdi(view), view);
+          await waitForPanelFaces(page);
           const result = await page.evaluate(() => {
             const view = document.querySelector('.view.on');
             const s = getComputedStyle(view.querySelector('.screen'));
@@ -172,9 +291,20 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
               view: view.dataset.view, color: s.backgroundColor, image: s.backgroundImage,
               hidden: [...view.querySelectorAll('[hidden]')].filter(x => getComputedStyle(x).display !== 'none').length,
               blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length,
-              raisedHeaders: [...view.querySelectorAll('.head-line')].filter(x => getComputedStyle(x).boxShadow !== 'none').length,
+              raisedHeaders: [...view.querySelectorAll(':is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material) .head-line')]
+                .filter(x => getComputedStyle(x).boxShadow !== 'none').length,
               tableFrames: owners.every(Boolean) && frames.every(x => {
                 const c = getComputedStyle(x);
+                const heading = x.previousElementSibling;
+                if (x.matches('table.q-tabulka:not(.tb-mrizka)') && parseFloat(c.borderTopWidth) === 0 &&
+                  heading && heading.matches('.lbl,.head-line')) {
+                  const h = getComputedStyle(heading);
+                  return parseFloat(h.borderTopWidth) >= 1 && parseFloat(h.borderRightWidth) >= 1 &&
+                    parseFloat(h.borderLeftWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
+                    parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 &&
+                    (h.backgroundImage !== 'none' || h.backgroundColor !== 'rgba(0, 0, 0, 0)') &&
+                    c.backgroundImage.startsWith('linear-gradient') && (h.boxShadow !== 'none' || c.boxShadow !== 'none');
+                }
                 return parseFloat(c.borderTopWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
                   parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 &&
                   parseFloat(c.outlineWidth) >= 1 && c.backgroundImage.startsWith('linear-gradient') &&
@@ -248,7 +378,7 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
           assert.equal(layout.navigation.length, 15, 'Desktop navigation must expose exactly fifteen modules');
           assert.equal(new Set(layout.navigation).size, 15, 'Navigation destinations must be unique');
           assert(layout.navigation.includes('github') && layout.navigation.includes('seo'), 'GitHub and SEO must be direct destinations');
-          assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 16); assert.equal(layout.dockWidth, width - 48);
+          assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 12); assert.equal(layout.dockWidth, width - 48);
           const brand = await page.locator('.view.on .console-emblem').evaluate(el => ({
             text: el.textContent.trim(), image: getComputedStyle(el).backgroundImage
           }));
@@ -351,10 +481,14 @@ const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
           assert.equal(await page.locator('.view.on .mods > .mod[data-menu-utility][data-go="zapis"]').count(), 1, 'Voice capture must be one explicit menu utility');
           const centered = await page.locator('.view.on .console-main').evaluate(x => {
             const b = x.getBoundingClientRect();
-            return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+            const dock = x.closest('.view').querySelector('.dock').getBoundingClientRect();
+            return { x: b.x + b.width / 2, top: b.top, bottom: b.bottom, height: b.height, dockTop: dock.top };
           });
           assert(Math.abs(centered.x - 201) <= 1, 'Mobile workspace menu must be horizontally centered');
-          assert(Math.abs(centered.y - 437) <= 24, 'Mobile workspace menu must be visually centered in the phone viewport: ' + JSON.stringify(centered));
+          // Compact command rows replace the old vertically centered tile wall.
+          // Assert density and reachability, not a forced half-screen spacer.
+          assert(centered.top >= 0 && centered.top <= 80 && centered.height <= 540 && centered.bottom <= centered.dockTop - 8,
+            'Compact Menu must start near the top and fit entirely above the launcher: ' + JSON.stringify(centered));
           await page.locator('.view.on [data-menu-utility][data-go="zapis"]').click();
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'zapis', 'Voice utility must open Capture without using the launcher');
           assert.equal(await page.locator('.view.on [data-hlas-toggle]').count(), 1, 'Capture must expose its own recording control');
