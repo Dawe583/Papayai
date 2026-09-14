@@ -30,6 +30,10 @@ Gallery, component and collector groups pass in the immutable CI run above.
 The local desktop layout gate covers 41 screens, five widths and two skins:
 410 measurements, zero problems and zero phone/desktop surface differences.
 Both strict geometry modes also pass locally.
+The CI desktop layout gate likewise passes all 410 measurements. However, both
+CI strict geometry modes report Calendar row heights of 81.4px on phone versus
+68px on desktop (two rows in each skin). This cross-environment discrepancy is
+unresolved; it is not counted as a passing gate or proven to be inherited.
 
 The CI walkthrough passes all 65 actions, 27 screen checks and its empty-app
 checks. Its first batch of 30 out of 1,000 clients takes 542 ms, exceeding the
@@ -44,6 +48,17 @@ reproduces the spacing-utilization failures in Deadlines, SEO, Leads, Sends,
 Accounts, Replies, Automation, Pipeline and Client plus. A new empty SEO metadata
 paragraph initially added a 28px gap; hiding the empty paragraph corrected that
 regression without changing any stored thresholds.
+The unchanged-main composition comparison reproduces the other local failures.
+It also exposed a new line-height in the optional SEO period disclosure; the
+follow-up reuses the existing 28px panel rhythm. `node preview/kompozice.js seo`
+then passes all three widths with no ratchet regressions. Final `npm test`
+passes again after this CSS change and rebuild.
+
+The completed CI surface group passes overflow but fails spacing and composition.
+Its failure list differs from Windows, including Component library spacing and
+several density measurements. Those additional Linux differences have not been
+baseline-proven and remain unresolved. The earlier CI run predates the final SEO
+line-height correction; the pushed follow-up triggers a fresh run.
 
 Local collector failures are platform-specific: a Unix fake executable in the
 lead collector and an executable-bit assertion in the native packaging check.
