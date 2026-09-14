@@ -306,8 +306,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1789426739.706126,
-    "ast_hash": "5ad8da2088d562a591c9d5b97ff6912b",
+    "mtime": 1789427866.267964,
+    "ast_hash": "010c2d27091e60336a09a994f702ad5b",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -1763,6 +1763,16 @@
   "tym/data/nasucho-utok.json": {
     "mtime": 1789426686.6171434,
     "ast_hash": "4fd39c92786a9f9f83095178f01a4737",
+    "semantic_hash": ""
+  },
+  "docs/rebuild/reliability-validation.md": {
+    "mtime": 1789427627.2672887,
+    "ast_hash": "d8746224bb90547b9fca7ff74855e0e2",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260914_230937_how_are_loading__pending_writes__job_conflicts_and.md": {
+    "mtime": 1789427377.7018352,
+    "ast_hash": "9c4629b212fbb979f98f8395bd089583",
     "semantic_hash": ""
   }
 }
