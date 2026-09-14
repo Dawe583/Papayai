@@ -161,22 +161,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // SPOJENÍ A DOTAZY
   // ============================================================
 
-  /** Připojení. Dva stavy, a oba se poznají z jednoho místa:
-
-        v Settings obojí   připojeno, čte se odtamtud
-        cokoli jiného      null, tedy stav Nepřipojeno
-
+  /** Připojení. Tři stavy:
+  
+        lokální data jsou dostupná   lokální režim, čte se z li_* tabulek
+        v Settings obojí        externí LAutomation, čte se odtamtud
+        cokoli jiného           null, tedy stav Nepřipojeno
+  
       Prázdno i půlka připojení znamenají totéž a je to schválně: půlka
       se nemá odkud doplnit a doplňovat ji z vestavěného by byla past,
       člověk přepíše URL na jiný projekt, klíč nechá nevyplněný a appka
       by mu bez hlesnutí četla z projektu, o kterém si myslí, že ho
       opustil.
-
+  
       null tady je závora na síť, ne jen jiný obrázek: každá ze čtyř
       kresli funkcí se ptá nejdřív spojeni() a při null nakreslí prázdný
       stav a VRÁTÍ SE, tedy neodešle ani jeden dotaz. Výchozí instalace
       je proto po síti úplně tichá. */
   function spojeni() {
+    /* Nejdřív zkusíme lokální data */
+    var db = D.db;
+    if (db && db.li_leads && db.li_leads.length > 0) {
+      return { lokalni: true };
+    }
     var l = D.db.nastaveni.lautomation;
     var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
     var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';

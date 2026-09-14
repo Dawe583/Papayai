@@ -5,18 +5,18 @@
   "pro_koho_ne": ["firmy bez webu a bez digitalni stopy"],
   "vzorek": "Ukazka noveho webu zdarma na vlastnich textech. Nalez do zpravy plni automaticky audit, rucni prochazeni neni.",
   "msg1": {
-    "sablona": "Dobrý den, [OSLOVENI],\n\nprošel jsem si vaše stránky a všiml jsem si [NALEZ]. Kdo na to narazí z mobilu, většinou to vzdá a jde jinam.\n\nNapadlo mě, že bychom Vám mohli připravit ukázku nového webu zdarma. Uvidíte na vlastních textech, jak by to mohlo vypadat a prodávat.\n\nMělo by to pro Vás využití?\n\n[PODPIS]",
+    "sablona": "[OSLOVENI],\n\nprošel jsem si vaše stránky a všiml jsem si [NALEZ]. Kdo na to narazí z mobilu, většinou to vzdá a jde jinam.\n\nNapadlo mě, že bychom Vám mohli připravit ukázku nového webu zdarma. Uvidíte na vlastních textech, jak by to mohlo vypadat a prodávat.\n\nMělo by to pro Vás využití?\n\n[PODPIS]",
     "priklad": "Dobrý den, vážená paní Procházková,\n\nprošel jsem si vaše stránky a všiml jsem si, že se menu na mobilu rozpadá. Kdo na to narazí z mobilu, většinou to vzdá a jde jinam.\n\nNapadlo mě, že bychom Vám mohli připravit ukázku nového webu zdarma. Uvidíte na vlastních textech, jak by to mohlo vypadat a prodávat.\n\nMělo by to pro Vás využití?\n\nDavid",
     "sloty": ["OSLOVENI", "NALEZ", "PODPIS"]
   },
   "msg2": {
-    "sablona": "Dobrý den, [OSLOVENI],\n\njen se připomínám s ukázkou webu. Stačí mi adresa stránek a pošlu Vám, jak by to mohlo vypadat.\n\nMám se na to podívat?\n\n[PODPIS]",
+    "sablona": "[OSLOVENI],\n\njen se připomínám s ukázkou webu. Stačí mi adresa stránek a pošlu Vám, jak by to mohlo vypadat.\n\nMám se na to podívat?\n\n[PODPIS]",
     "priklad": "Dobrý den, paní Procházková,\n\njen se připomínám s ukázkou webu. Stačí mi adresa stránek a pošlu Vám, jak by to mohlo vypadat.\n\nMám se na to podívat?\n\nDavid",
     "sloty": ["OSLOVENI", "PODPIS"],
     "kdy": "po 4 dnech bez odpovedi"
   },
   "msg3": {
-    "sablona": "Dobrý den, [OSLOVENI],\n\nchápu, že teď není prostor. Nechám to být. Kdyby web přestal prodávat, víte, kde mě najdete.\n\n[PODPIS]",
+    "sablona": "[OSLOVENI],\n\nchápu, že teď není prostor. Nechám to být. Kdyby web přestal prodávat, víte, kde mě najdete.\n\n[PODPIS]",
     "priklad": "Dobrý den, paní Procházková,\n\nchápu, že teď není prostor. Nechám to být. Kdyby web přestal prodávat, víte, kde mě najdete.\n\nDavid",
     "sloty": ["OSLOVENI", "PODPIS"],
     "kdy": "po 7 dnech bez odpovedi, pak stop"
