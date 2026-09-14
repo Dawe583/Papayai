@@ -530,6 +530,9 @@ window.Etalon = window.Etalon || {};
       { refresh_token: r.obnova }
     ).then(function (o) {
       return telo(o).then(function (d) {
+        // Odpoved stare obnovy nesmi obnovit relaci po potvrzenem odhlaseni.
+        var current = relace();
+        if (!current || current.obnova !== r.obnova) return 'ticho';
         if (o.ok && ulozRelaci(d)) return 'ok';
         if (o.status === 400 || o.status === 401 || o.status === 403) {
           smaz();
@@ -557,8 +560,17 @@ window.Etalon = window.Etalon || {};
       s mrtvou sítí. Výsledek dotazu se ignoruje úplně, včetně toho, že
       neplatný token vrátí 403: na téhle odpovědi nic nestojí. */
   function odhlas() {
+    var guard = window.Etalon.reliability;
+    return (guard ? guard.predOdhlasenim() : Promise.resolve(true)).then(function (ok) {
+      return ok ? odhlasPotvrzene() : false;
+    });
+  }
+
+  function odhlasPotvrzene() {
     var stary = token();
     smaz();
+    if (window.Etalon.sklad && window.Etalon.sklad.reset) window.Etalon.sklad.reset();
+    if (window.Etalon.data && window.Etalon.data.odpoj) window.Etalon.data.odpoj();
     duvodStavu = '';
     if (!stary || !poSiti() || navigator.onLine === false) {
       return Promise.resolve(true);

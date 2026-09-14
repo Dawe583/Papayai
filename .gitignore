@@ -53,3 +53,7 @@ preview/_*.js
 preview/_*.html
 preview/_*.py
 
+
+node_modules/
+test-results/
+supabase/.temp/

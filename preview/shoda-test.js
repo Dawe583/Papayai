@@ -2,13 +2,15 @@
    Spusteni: PLAYWRIGHT_PATH=... node preview/shoda-test.js */
 'use strict';
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { bezSite } = require('./sit');
 const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
 
 (async () => {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 402, height: 200 } });
+    await bezSite(page);
     await page.evaluate(() => {
       window.preference = { plochy: false };
       window.Etalon = { data: { nastav: (k, v) => { window.preference[k] = v; } } };

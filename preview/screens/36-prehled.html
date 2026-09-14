@@ -110,7 +110,7 @@
   }
 </style>
 <div class="phone">
-  <div class="screen s-prehled">
+  <div class="screen s-prehled" data-load-state="loading">
     <i class="notch"></i>
     <div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="stage">
@@ -121,6 +121,12 @@
             <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
           </div>
         </header>
+        <section class="pr-data-state" aria-label="Data connection" hidden>
+          <h2 data-pr-state-title>Loading your workspace</h2>
+          <p data-pr-state-text>Business totals appear after the database responds.</p>
+          <button class="neu-btn-primary" type="button" data-go="prihlaseni" data-pr-signin>Sign in</button>
+          <button class="neu-btn" type="button" data-pr-retry hidden>Retry loading</button>
+        </section>
         <section class="neu-card pr-hero" aria-label="Money and work">
           <button class="pr-hero-hlavni" type="button" data-go="kasa">
             <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4zM4 7V4h13v3M15 12h5v4h-5z"/></svg><span class="pr-hero-popis" data-p="penizeJm">Paid this month</span></span>

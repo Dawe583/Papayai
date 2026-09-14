@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 (async function () {
   const browser = await chromium.launch({ headless: true });

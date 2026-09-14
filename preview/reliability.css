@@ -1,0 +1,14 @@
+.reliability-status { position: fixed; z-index: 110; inset: auto 12px 78px; margin-inline: auto; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--neu-povrch, #eee); color: var(--ink, #111); font-size: 13px; line-height: 1.5; }
+.reliability-status[hidden], .reliability-status [hidden], .pr-data-state[hidden] { display: none !important; }
+.reliability-status[data-save-state="saved"] { padding: 4px 8px; font-size: 12px; }
+.reliability-status[data-save-state="saved"] button { display: none; }
+body[data-save-pending="true"] .view > .screen > .stage { padding-bottom: 190px !important; }
+.reliability-dialog { width: min(580px, calc(100% - 32px)); box-sizing: border-box; padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--neu-povrch, #eee); color: var(--ink, #111); max-height: 85vh; overflow: auto; }
+.reliability-dialog::backdrop { background: #0008; }
+.reliability-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.reliability-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-data-state { grid-column: 1 / -1; padding: 20px 0; }
+.pr-data-state p { line-height: 1.5; }
+body.app .s-seo [data-p="seoSource"]:empty { display: none; }
+body.app .s-prehled[data-load-state]:not([data-load-state="loaded"]) .pr-obal > :not(.pr-hlava):not(.pr-data-state) { display: none !important; }
+body.app .s-prehled[data-load-state]:not([data-load-state="loaded"]) .pr-hlava-akce { display: none; }

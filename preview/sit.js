@@ -33,9 +33,11 @@
 
 /** Zavře stránce cestu ven. Volá se HNED po newPage a před goto:
     obsluha nasazená po načtení by první vlnu dotazů nechala projít. */
-async function bezSite(p) {
+async function bezSite(p, options = {}) {
   await p.route(/^https?:\/\//i, function (route) {
     const u = route.request().url();
+    // Projdi serves controlled fixtures on loopback; no public host is allowed.
+    if (options.local && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(u).hostname)) return route.continue();
     if (/\/(rest|auth)\/v1\//.test(u)) {
       return route.fulfill({
         status: 200,

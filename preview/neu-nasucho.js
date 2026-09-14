@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const { bezSite } = require('./sit');
 const { ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC } = require('./elevace');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));

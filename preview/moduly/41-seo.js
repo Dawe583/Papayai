@@ -630,7 +630,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function studioDraw(el) {
     var api = studioApi();
     if (!api) { studioError(el, 'SEO tools are unavailable. Reload the application.'); return; }
+    var siteSelect = el.querySelector('[data-seo-site]');
+    var sites = api.sites();
+    var siteOptions = '<option value="">Legacy workspace imports (unassigned)</option>' + sites.map(function(site) {
+      return '<option value="' + esc(site.key) + '">' + esc(site.name + ' / ' + site.site) + '</option>';
+    }).join('');
+    if (siteSelect && siteSelect.dataset.options !== siteOptions) { siteSelect.innerHTML = siteOptions; siteSelect.dataset.options = siteOptions; }
+    if (siteSelect) siteSelect.value = api.selectedSite();
+    var assign = el.querySelector('[data-seo-assign]');
+    if (assign) { assign.hidden = !api.hasLegacy(); assign.disabled = !api.selectedSite(); }
     var s = api.data(), tab = el.dataset.seoTab || 'performance';
+    studioText(el, 'seoSource', Object.keys(s.imports || {}).map(function(kind) {
+      var m = s.imports[kind]; return 'Latest ' + (kind === 'dny' ? 'Dates' : kind === 'dotazy' ? 'Queries' : 'legacy') + ' import, ' + m.source + ': ' + (m.from && m.to ? m.from + ' to ' + m.to : 'period not recorded');
+    }).join('. '));
     el.querySelectorAll('[data-seo-pane]').forEach(function (x) { x.hidden = x.dataset.seoPane !== tab; });
     el.querySelectorAll('[data-seo-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.seoTab === tab)); });
     studioSync(el);
@@ -703,7 +715,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var api=studioApi();
         if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');return;}
         try {
-        if(button.hasAttribute('data-seo-import')){el.querySelector('[data-seo-file]').click();return;}
+        if(button.hasAttribute('data-seo-import')){
+          if(!api.selectedSite()){studioError(el,'Choose a client site before importing.');el.querySelector('[data-seo-site]').focus();return;}
+          el.querySelector('[data-seo-file]').click();return;
+        }
+        if(button.hasAttribute('data-seo-assign')){
+          if (!api.selectedSite()) { studioError(el,'Choose an empty client site to assign legacy imports.'); return; }
+          if (!window.confirm('Assign all unassigned legacy Search Console imports to this site?')) return;
+          try { api.assignLegacy(api.selectedSite()); studioError(el,''); studioDraw(el); }
+          catch(err) { studioError(el,err.message); }
+          return;
+        }
         if(button.dataset.seoTab){el.dataset.seoTab=button.dataset.seoTab;studioDraw(el);return;}
         if(button.dataset.seoSelect){el.dataset.seoProject=button.dataset.seoSelect;studioDraw(el);return;}
         if(button.dataset.seoCheck){api.preklopOnpage(button.dataset.seoCheck);studioError(el,'');studioDraw(el);return;}
@@ -726,6 +748,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if(e.target.matches('[data-seo-query]')){el.dataset.seoQuery=e.target.value.toLowerCase();studioDraw(el);}
       });
       el.addEventListener('change',function(e){
+        if(e.target.matches('[data-seo-site]')){studioApi().selectSite(e.target.value);delete el.dataset.seoImportNotice;}
         if(e.target.matches('[data-seo-project]'))el.dataset.seoProject=e.target.value;
         if(e.target.matches('[data-seo-metric]'))el.dataset.seoMetric=e.target.value;
         if(e.target.matches('[data-seo-period]'))el.dataset.seoPeriod=e.target.value;
@@ -734,11 +757,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if(file.size>10000000){studioError(el,'Choose a CSV smaller than 10 MB.');return;}
         var api=studioApi();
         if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');e.target.value='';return;}
+        var importSite = api.selectedSite();
+        var metadata = {source:file.name,from:el.querySelector('[data-seo-from]').value,to:el.querySelector('[data-seo-to]').value};
+        if (!importSite) { studioError(el,'Choose a client site before importing.'); e.target.value=''; return; }
+        if (!!metadata.from !== !!metadata.to || (metadata.from && metadata.to < metadata.from)) { studioError(el,'Enter a complete date range in chronological order, or leave both dates empty.'); e.target.value=''; return; }
         file.text().then(function(text){
           var parsed=api.parseGsc(text);
           if(parsed.chyba || !parsed.radky.length) throw new Error(parsed.chyba || 'No valid rows found in this export.');
           if(typeof api.ulozGsc!=='function')throw new Error('The import service is unavailable. Reload the application.');
-          api.ulozGsc(parsed);
+          api.ulozGsc(parsed, importSite, metadata);
           el.dataset.seoImportNotice=parsed.radky.length+' '+(parsed.druh==='dny'?'daily':'query')+' rows imported. '+(parsed.preskoceno||0)+' invalid rows skipped. '+(parsed.orezano||0)+' rows exceeded the import limit.';
           studioError(el,'');studioDraw(el);e.target.value='';
         }).catch(function(err){studioError(el,String(err.message||'Import failed. Check the CSV and retry.'));e.target.value='';});

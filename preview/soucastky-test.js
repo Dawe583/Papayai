@@ -3,11 +3,13 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { bezSite } = require('./sit');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+    await bezSite(page);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('file://' + path.join(__dirname, 'knihovna.html'));

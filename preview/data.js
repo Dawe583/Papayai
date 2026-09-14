@@ -1914,7 +1914,7 @@ window.Etalon = window.Etalon || {};
       přesně ty položky, které mu prošly, ne jejich počet: mezitím mohl
       někdo zapsat další změnu a smazat frontu celou by znamenalo ji
       ztratit. */
-  function frontaUber(polozky) {
+  function frontaUber(polozky, potvrzene) {
     if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
     var pryc = {};
     polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = x; });
@@ -1932,7 +1932,7 @@ window.Etalon = window.Etalon || {};
     // frontu zahazuje, ne odesílá (sklad.js:1292), a tenhle součet ji
     // připíše k odeslaným. Je to jedna volba, jednou, a druhá strana
     // rozdělení, tedy počítat jen ruční kola, by lhala pokaždé.
-    pricti('nahoru', pred - db._fronta.length);
+    if (potvrzene !== false) pricti('nahoru', pred - db._fronta.length);
     uloz();
   }
 
@@ -2155,6 +2155,13 @@ window.Etalon = window.Etalon || {};
 
   /** Prázdný stav. Podle doktríny je prázdno stav, ne chyba, takže se
       musí dát vyzkoušet: nula zakázek, nula klientů, nula plateb. */
+  function odpoj() {
+    var preferences = zeZarizeni() || {};
+    db = osivo();
+    ZARIZENI_KLICE.forEach(function (k) { if (preferences[k] !== undefined) db.nastaveni[k] = preferences[k]; });
+    zmen(null, true);
+  }
+
   function vycisti() {
     var byloSklad = db && db._sklad;
     db = osivo();
@@ -6447,7 +6454,7 @@ window.Etalon = window.Etalon || {};
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 
-    zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
+    zmen: zmen, pri: pri, odpoj: odpoj, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
 
     // Doběhl pripoj()? Ptá se na to preview/sklad.js, aby první stažení

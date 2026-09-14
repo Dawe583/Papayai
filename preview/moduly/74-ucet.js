@@ -530,8 +530,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!u) return;
     bezi = true;
     Z.cvak('mechanika');
-    u.odhlas().then(function () {
+    u.odhlas().then(function (ok) {
       bezi = false;
+      if (!ok) return;
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
       // Nabídka patří k přihlášení, takže s ním odchází. Nechat ji viset

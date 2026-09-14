@@ -368,7 +368,8 @@ window.Etalon = window.Etalon || {};
     var u = window.Etalon.ucet;
     var mam = !!(u && u.mam && u.mam());
     var kdo = (mam && u.kdo) ? u.kdo() : {};
-    var jmeno = (D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    var jmeno = (mam && D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    if (!mam) jmeno = 'Account';
     if (!jmeno) jmeno = 'Me';
     var mail = mam ? (kdo.mail || 'account without an address') : 'Not signed in';
     var id = 'ucet-nabidka-' + (pohled || 'x');
@@ -411,8 +412,9 @@ window.Etalon = window.Etalon || {};
     if (odhlasujiZBoku || !u || !u.mam || !u.mam()) return;
     odhlasujiZBoku = true;
     Z.cvak('mechanika');
-    Promise.resolve(u.odhlas()).then(function () {
+    Promise.resolve(u.odhlas()).then(function (ok) {
       odhlasujiZBoku = false;
+      if (!ok) return;
       rekni('Signed out, the sign in is deleted');
       window.Etalon.app.poOdhlaseni();
     }, function () { odhlasujiZBoku = false; });
@@ -1035,7 +1037,9 @@ window.Etalon = window.Etalon || {};
      existující pohled omylem. */
   window.Etalon.plochy = window.Etalon.plochy || {};
 
+  var poPrihlaseniKam = null;
   function jdi(jmeno, id, zpet) {
+    if (jmeno === 'prihlaseni' && aktualni !== 'prihlaseni') poPrihlaseniKam = { kam: aktualni || DOMOV, id: arg };
     var plocha = window.Etalon.plochy[jmeno];
     if (plocha && !pohledy[jmeno]) { plocha(id); return; }
     var cil = pohledy[jmeno];
@@ -3623,7 +3627,8 @@ window.Etalon = window.Etalon || {};
     // a při odhlášení vrátí na bránu.
     poPrihlaseni: function () {
       prekresli();
-      if (BRANA) jdi(DOMOV);
+      if (poPrihlaseniKam) { var returnTo = poPrihlaseniKam; poPrihlaseniKam = null; jdi(returnTo.kam, returnTo.id); }
+      else if (BRANA) jdi(DOMOV);
     },
     poOdhlaseni: function () {
       prekresli();

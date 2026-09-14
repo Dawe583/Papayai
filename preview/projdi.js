@@ -63,7 +63,8 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { bezSite } = require('./sit');
 // Žebřík elevace a soustava povrchu jsou v repozitáři jednou a sdílejí
 // je čtyři brány, viz preview/elevace.js (nahradil preview/vyvysene.js
 // při změně doktríny 20. srpna). Do stránky se posílá argumentem,
@@ -146,8 +147,10 @@ async function okno(b, chyby) {
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     hasTouch: true,
-    isMobile: true
+    isMobile: true,
+    serviceWorkers: 'block'
   });
+  await bezSite(p, { local: true });
 
   p.on('pageerror', e => chyby.push('CHYBA: ' + e.message));
   p.on('console', m => {
@@ -253,6 +256,15 @@ async function okno(b, chyby) {
     jako text, takže by na cokoli mimo sebe nedosáhla. */
 function vyrobData(vstup) {
   window.__osivo = null;
+  // Fixture represents an already loaded workspace. Signed-out/loading/error
+  // states are covered separately by reliability-browser.cjs through HTTP.
+  document.addEventListener('DOMContentLoaded', function () {
+    var E = window.Etalon;
+    if (E && E.reliability) E.reliability.stav = function () {
+      return { data: 'loaded', save: 'idle', pending: 0, busy: false, error: '' };
+    };
+    if (E && E.app) E.app.prekresli();
+  });
   try {
     localStorage.setItem(vstup.klic, JSON.stringify(data(vstup.verze)));
   } catch (e) {
@@ -1803,23 +1815,15 @@ async function prazdnaAppka(b, ukony) {
     }
   }
 
-  await zkusPrazdno('prázdná appka: Home píše 0 k obvolání, větu Nothing to call today. a řádek je ztlumený', async () => {
+  await zkusPrazdno('signed-out Overview offers sign-in and withholds business totals', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('prehled'));
     await p.waitForTimeout(300);
     return p.evaluate(() => {
-      const D = window.Etalon.data;
       const el = document.querySelector('.view[data-view="prehled"]');
-      const q = k => el.querySelector('[data-p="' + k + '"]');
-      const n = D.dnesObvolat().length;
-      const slot = q('volat');
-      const radek = slot.closest('.q-polozka');
-      const veta = q('volatDruhy').textContent;
-      if (n !== 0) throw new Error('D.dnesObvolat() v prázdné appce dává ' + n);
-      if (slot.textContent !== '0') throw new Error('slot volat píše ' + slot.textContent);
-      if (veta !== 'Nothing to call today.') throw new Error('věta zní "' + veta + '"');
-      if (!radek.classList.contains('prazdny')) throw new Error('řádek nemá třídu prazdny');
-      if (radek.dataset.go !== 'sliby') throw new Error('řádek vede na ' + radek.dataset.go);
-      return '0, "Nothing to call today.", řádek .prazdny vede na sliby';
+      if (el.querySelector('.s-prehled').dataset.loadState !== 'signed-out') throw new Error('Expected signed-out data state');
+      if (el.querySelector('[data-pr-signin]').hidden) throw new Error('Sign-in action is hidden');
+      if (getComputedStyle(el.querySelector('.pr-hero')).display !== 'none') throw new Error('Unavailable business totals are visible');
+      return 'Sign-in action visible; business totals withheld until a successful download';
     });
   });
 

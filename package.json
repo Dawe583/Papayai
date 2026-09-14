@@ -1,0 +1,16 @@
+{
+  "name": "papayai-development",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node scripts/test.cjs",
+    "test:unit": "node preview/sklad-nasucho.js && node preview/reliability-nasucho.js && node preview/jobs-db-test.cjs && node preview/seo-sites-nasucho.js",
+    "test:browser": "node preview/reliability-browser.cjs",
+    "test:gates": "node scripts/test.cjs --gates"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "playwright": "1.63.0"
+  }
+}

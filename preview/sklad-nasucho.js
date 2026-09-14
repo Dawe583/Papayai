@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function prostredi() {
+function prostredi(options = {}) {
   const tables = new Map();
   const calls = [];
   let beforePost = null;
@@ -21,6 +21,10 @@ function prostredi() {
       const url = new URL(raw);
       const table = url.pathname.split('/').pop();
       calls.push({ table, method: options.method, url });
+      if (requestHook) {
+        const response = await requestHook(url, options);
+        if (response) return response;
+      }
       let rows = tables.get(table) || [];
       if (options.method === 'POST') {
         const body = JSON.parse(options.body);
@@ -47,6 +51,7 @@ function prostredi() {
       } });
     }
   };
+  let requestHook = options.request;
   ctx.window.Etalon.ucet = {
     mam: () => true, token: () => 'token', klic: () => 'key',
     adresa: () => 'https://database.invalid', kdo: () => ({ uid: '' })
@@ -55,11 +60,13 @@ function prostredi() {
   for (const file of ['data.js', 'sklad.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), ctx);
   const D = ctx.window.Etalon.data;
   D.skladZapis(new Date(0).toISOString(), '');
-  return { D, S: ctx.window.Etalon.sklad, tables, calls,
+  return { D, S: ctx.window.Etalon.sklad, tables, calls, ctx,
+    request: fn => { requestHook = fn; },
     intercept: fn => { beforePost = fn; }, fail: value => { failPage = value; } };
 }
 
-(async () => {
+module.exports = { prostredi };
+if (require.main === module) (async () => {
   const { D, S, tables, intercept } = prostredi();
   assert.equal(D.MODULY.length, 15);
   assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 15);

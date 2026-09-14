@@ -310,3 +310,7 @@ a Dynamic Island, widgety, Siri a zkratky, Face ID (zámek je tu krytka
 odemykaná medailonem), Watch, hlídání na pozadí, sync přes iCloud a shadery
 na zrno a broušený kov. Přepis hlasu web umí, ale jen tam, kde prohlížeč
 má rozpoznávání řeči; jinak se uloží délka nahrávky a text se dopíše.
+
+## Reliability development
+
+Loading states, save protection, versioned Jobs writes, site-scoped Search Console imports, test setup and coordinated migration rollout are documented in [docs/rebuild/reliability.md](docs/rebuild/reliability.md).

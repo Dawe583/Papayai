@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 const menu = '.view[data-view="nabidka"]';

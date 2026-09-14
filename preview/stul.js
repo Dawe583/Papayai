@@ -218,7 +218,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const { bezSite } = require('./sit');
 // Žebřík elevace je v repozitáři jednou a sdílejí ho brány, viz
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny

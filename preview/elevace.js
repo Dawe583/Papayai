@@ -689,7 +689,7 @@ module.exports = {
 async function brana() {
   const path = require('path');
   const { chromium } = require(process.env.PLAYWRIGHT_PATH ||
-    '/opt/node22/lib/node_modules/playwright');
+    'playwright');
   const { bezSite } = require('./sit');
 
   const koren = process.env.PAPAYAI_OUT

@@ -128,7 +128,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH ||
-  '/opt/node22/lib/node_modules/playwright');
+  'playwright');
 const { bezSite } = require('./sit');
 
 const root = process.env.PAPAYAI_OUT

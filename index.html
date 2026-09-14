@@ -15576,6 +15576,20 @@ body.plochy .seo-trend { min-height: 280px; }
   body.plochy .crm-shell .row { flex-wrap: wrap; }
   body.plochy .crm-search { width: 100%; }
 }
+.reliability-status { position: fixed; z-index: 110; inset: auto 12px 78px; margin-inline: auto; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--neu-povrch, #eee); color: var(--ink, #111); font-size: 13px; line-height: 1.5; }
+.reliability-status[hidden], .reliability-status [hidden], .pr-data-state[hidden] { display: none !important; }
+.reliability-status[data-save-state="saved"] { padding: 4px 8px; font-size: 12px; }
+.reliability-status[data-save-state="saved"] button { display: none; }
+body[data-save-pending="true"] .view > .screen > .stage { padding-bottom: 190px !important; }
+.reliability-dialog { width: min(580px, calc(100% - 32px)); box-sizing: border-box; padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--neu-povrch, #eee); color: var(--ink, #111); max-height: 85vh; overflow: auto; }
+.reliability-dialog::backdrop { background: #0008; }
+.reliability-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.reliability-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-data-state { grid-column: 1 / -1; padding: 20px 0; }
+.pr-data-state p { line-height: 1.5; }
+body.app .s-seo [data-p="seoSource"]:empty { display: none; }
+body.app .s-prehled[data-load-state]:not([data-load-state="loaded"]) .pr-obal > :not(.pr-hlava):not(.pr-data-state) { display: none !important; }
+body.app .s-prehled[data-load-state]:not([data-load-state="loaded"]) .pr-hlava-akce { display: none; }
 :root {
   --fx-instant: 80ms;
   --fx-fast: 150ms;
@@ -16181,7 +16195,7 @@ font-size: 8pt;
 </div>
 
 <div class="view" data-view="prehled" data-nazev="Overview">
-<div class="screen s-prehled">
+<div class="screen s-prehled" data-load-state="loading">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
 <div class="stage">
       <div class="pr-obal">
@@ -16191,6 +16205,12 @@ font-size: 8pt;
             <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
           </div>
         </header>
+        <section class="pr-data-state" aria-label="Data connection" hidden>
+          <h2 data-pr-state-title>Loading your workspace</h2>
+          <p data-pr-state-text>Business totals appear after the database responds.</p>
+          <button class="neu-btn-primary" type="button" data-go="prihlaseni" data-pr-signin>Sign in</button>
+          <button class="neu-btn" type="button" data-pr-retry hidden>Retry loading</button>
+        </section>
         <section class="neu-card pr-hero" aria-label="Money and work">
           <button class="pr-hero-hlavni" type="button" data-go="kasa">
             <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4zM4 7V4h13v3M15 12h5v4h-5z"/></svg><span class="pr-hero-popis" data-p="penizeJm"></span></span>
@@ -19054,11 +19074,13 @@ font-size: 8pt;
 <div class="stage crm-shell">
   <header class="crm-heading"><div><h1>SEO studio</h1><p>Search performance, site health and the work that moves them.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-seo-import>Import Search Console</button><button class="neu-btn" type="button" data-go="radar">Opportunity radar</button></div></header>
   <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" data-seo-file hidden>
+  <div class="crm-toolbar"><label class="crm-search">Search Console site<select data-seo-site><option value="">Legacy workspace imports (unassigned)</option></select></label><details><summary>Query export period (optional)</summary><div class="crm-toolbar"><label class="crm-search">From<input type="date" data-seo-from></label><label class="crm-search">To<input type="date" data-seo-to></label></div></details><button class="neu-btn" type="button" data-seo-assign hidden>Assign legacy imports to selected site</button></div>
+  <p data-p="seoSource"></p>
   <p data-p="seoNotice" role="status"></p><p data-p="seoError" role="alert" hidden></p>
   <nav class="crm-toolbar" aria-label="SEO workspace"><button class="neu-btn" type="button" data-seo-tab="performance" aria-pressed="true">Performance</button><button class="neu-btn" type="button" data-seo-tab="audits" aria-pressed="false">Client audits</button><button class="neu-btn" type="button" data-seo-tab="keywords" aria-pressed="false">Keywords</button><button class="neu-btn" type="button" data-seo-tab="content" aria-pressed="false">Content</button><button class="neu-btn" type="button" data-seo-tab="links" aria-pressed="false">Backlinks</button><button class="neu-btn" type="button" data-seo-tab="ai" aria-pressed="false">AI visibility</button></nav>
   <div data-seo-pane="performance" class="crm-rail">
     <div class="crm-metrics"><div><span>Search clicks</span><strong data-p="seoClicks">No data</strong></div><div><span>Impressions</span><strong data-p="seoImpressions">No data</strong></div><div><span>Click-through rate</span><strong data-p="seoCtr">No data</strong></div></div>
-    <section class="crm-panel"><div class="crm-section-head"><h2>Search performance</h2><div class="crm-toolbar"><label class="crm-search">Metric<select data-seo-metric><option value="prokliky">Clicks</option><option value="zobrazeni">Impressions</option><option value="ctr">Click-through rate</option></select></label><label class="crm-search">Period<select data-seo-period><option value="30">Last 30 imported days</option><option value="90">Last 90 imported days</option><option value="550">All imported days</option></select></label></div></div><p data-p="seoCoverage"></p><div class="crm-inset seo-trend" data-p="seoTrend"></div><p>Imports belong to this workspace. Queries may exclude anonymised searches; use the Dates export for daily site totals. Missing dates stay missing.</p></section>
+    <section class="crm-panel"><div class="crm-section-head"><h2>Search performance</h2><div class="crm-toolbar"><label class="crm-search">Metric<select data-seo-metric><option value="prokliky">Clicks</option><option value="zobrazeni">Impressions</option><option value="ctr">Click-through rate</option></select></label><label class="crm-search">Period<select data-seo-period><option value="30">Last 30 imported days</option><option value="90">Last 90 imported days</option><option value="550">All imported days</option></select></label></div></div><p data-p="seoCoverage"></p><div class="crm-inset seo-trend" data-p="seoTrend"></div><p>Dates and Queries belong to the selected client site. Reimport replaces matching dates or queries in that site and keeps the other table. Legacy imports remain unassigned until you assign them. Queries may exclude anonymised searches; use the Dates export for daily site totals. Missing dates stay missing.</p></section>
     <section class="crm-panel"><div class="crm-section-head"><h2>Search queries</h2><label class="crm-search">Filter queries<input type="search" data-seo-query placeholder="Search imported queries"></label></div><div data-p="seoQueries"></div></section>
   </div>
   <div data-seo-pane="audits" class="crm-workspace" hidden><section class="crm-panel"><div class="crm-section-head"><h2>Client site audit</h2><label class="crm-search">Client website<select data-seo-project><option value="">Choose a client site</option></select></label></div><div data-p="seoAudit"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Websites on file</h2><div data-p="seoProjects"></div><button class="neu-btn" type="button" data-go="klienti">Manage clients and websites</button></section><section class="crm-panel"><h2>Reading the audit</h2><p>Findings come from the saved audit run. Site, run date, sample coverage, severity and suggested fixes are shown together. A saved web address alone does not schedule a crawl.</p></section></aside></div>
@@ -28655,7 +28677,7 @@ var dalsi = { kolekce: kolekce, id: id };
     if (nove) novy.nove = true;
     f.push(novy);
   }
-function frontaUber(polozky) {
+function frontaUber(polozky, potvrzene) {
     if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
     var pryc = {};
     polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = x; });
@@ -28663,7 +28685,7 @@ function frontaUber(polozky) {
     db._fronta = db._fronta.filter(function (x) {
       return !(x && pryc[x.kolekce + '/' + x.id] === x);
     });
-pricti('nahoru', pred - db._fronta.length);
+if (potvrzene !== false) pricti('nahoru', pred - db._fronta.length);
     uloz();
   }
 function kolikJinak() {
@@ -28776,6 +28798,12 @@ function znovu() {
     var byloSklad = db && db._sklad;
     db = (window.Etalon.ukazka ? window.Etalon.ukazka() : osivo());
     skladPrenes(byloSklad);
+    zmen(null, true);
+  }
+function odpoj() {
+    var preferences = zeZarizeni() || {};
+    db = osivo();
+    ZARIZENI_KLICE.forEach(function (k) { if (preferences[k] !== undefined) db.nastaveni[k] = preferences[k]; });
     zmen(null, true);
   }
 function vycisti() {
@@ -31287,7 +31315,7 @@ vazbaUkolu: vazbaUkolu,
     smazPlatby: smazPlatby,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
-zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
+zmen: zmen, pri: pri, odpoj: odpoj, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
 usazeno: function () { return pripojeno; },
     export: export_, import: import_,
@@ -31924,6 +31952,8 @@ function obnov() {
       { refresh_token: r.obnova }
     ).then(function (o) {
       return telo(o).then(function (d) {
+var current = relace();
+        if (!current || current.obnova !== r.obnova) return 'ticho';
         if (o.ok && ulozRelaci(d)) return 'ok';
         if (o.status === 400 || o.status === 401 || o.status === 403) {
           smaz();
@@ -31940,8 +31970,16 @@ return 'ticho';
     });
   }
 function odhlas() {
+    var guard = window.Etalon.reliability;
+    return (guard ? guard.predOdhlasenim() : Promise.resolve(true)).then(function (ok) {
+      return ok ? odhlasPotvrzene() : false;
+    });
+  }
+function odhlasPotvrzene() {
     var stary = token();
     smaz();
+    if (window.Etalon.sklad && window.Etalon.sklad.reset) window.Etalon.sklad.reset();
+    if (window.Etalon.data && window.Etalon.data.odpoj) window.Etalon.data.odpoj();
     duvodStavu = '';
     if (!stary || !poSiti() || navigator.onLine === false) {
       return Promise.resolve(true);
@@ -32628,8 +32666,9 @@ function chybaSite(e) {
     return x;
   }
 function dotaz(zpusob, cesta, telo, navic) {
+    var generation = sessionGeneration;
     var u = U();
-    if (!u) return Promise.reject(chybaSite(null));
+    if (!u || !u.token()) return Promise.reject(chybaSite(null));
     var hlavy = {
       apikey: u.klic(),
       Authorization: 'Bearer ' + u.token(),
@@ -32651,6 +32690,7 @@ return fetch(u.adresa() + cesta, volba).then(function (o) {
       return o.text().then(function (syrove) {
         var t = null;
         try { t = syrove ? JSON.parse(syrove) : null; } catch (e) { t = null; }
+        if (generation !== sessionGeneration) throw chybaSite(null);
         return { stav: o.status, ok: o.ok, telo: t, hlavicky: o.headers };
       });
     }, function (e) {
@@ -32693,7 +32733,10 @@ function vetaZeStavu(o, co) {
 var bezi = false;
   var posledniStazeni = 0;
   var posledniPotiz = '';
-function potiz() { return posledniPotiz; }
+var nacteno = false;
+  var sessionGeneration = 0;
+  var jobRevisions = Object.create(null), jobAttempts = Object.create(null), jobConflicts = Object.create(null);
+  function potiz() { return posledniPotiz; }
 function radkyPro(kolekce, polozky) {
     var d = D();
     var prevod = PREVOD[kolekce];
@@ -32710,7 +32753,64 @@ function radkyPro(kolekce, polozky) {
     });
     return { radky: radky, hotove: hotove };
   }
+function mutationId() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      var r = Math.floor(Math.random() * 16); return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+function posliJobs(items) {
+    var confirmed = [], d = D();
+    return poRade(items, function (p) {
+      if (jobConflicts[p.id]) throw new Error('Review the changed Job before saving it.');
+      var attempt = jobAttempts[p.id];
+      if (!attempt) {
+        var local = (d.db.zakazky || []).find(function(z) { return z.id === p.id; });
+        if (!local && !p.smazano) throw new Error('The Job is missing. Review the pending edit.');
+        attempt = { queue: p, row: p.smazano ? {id:p.id,smazano:true} : PREVOD.zakazky.nahoru(local),
+          expected: jobRevisions[p.id] || 0, mutation: mutationId() };
+        jobAttempts[p.id] = attempt;
+      }
+      return sPodpisem('POST', '/rest/v1/rpc/save_job', {
+        p_row: attempt.row, p_expected: attempt.expected, p_mutation: attempt.mutation
+      }).then(function (o) {
+        if (!o.ok) throw pojmenuj(o, 'Job');
+        var result = o.telo;
+        if (!result || result.status !== 'saved') {
+          if (result && result.status === 'conflict') {
+            jobConflicts[p.id] = { id:p.id, server:result.row, attempted:attempt.row };
+            throw new Error('This Job changed on another device. Review the conflict.');
+          }
+          throw new Error('The server did not confirm the Job. Keep this tab open and retry.');
+        }
+        if (!result.row || !Number.isSafeInteger(Number(result.row.revize)) || Number(result.row.revize) < 1) {
+          throw new Error('The server returned an invalid Job revision.');
+        }
+        jobRevisions[p.id] = Number(result.row.revize);
+        delete jobAttempts[p.id];
+        confirmed.push(attempt.queue);
+        return true;
+      });
+    }).then(function () { return confirmed; }, function (e) { e.poslane = confirmed; throw e; });
+  }
+  function resolveJobConflict(id, keepLocal, queue, reviewed) {
+    var conflict = jobConflicts[id], d = D();
+    var current = d.fronta().find(function(p) { return p.kolekce === 'zakazky' && p.id === id; });
+    if (!conflict || (reviewed && reviewed !== conflict) || !current || current !== queue) return false;
+    jobRevisions[id] = conflict.server ? Number(conflict.server.revize) || 0 : 0;
+    delete jobAttempts[id]; delete jobConflicts[id];
+    if (!keepLocal) {
+      d.frontaUber([current], false);
+      d.zmen(function(db) {
+        db.zakazky = db.zakazky.filter(function(r) { return r.id !== id; });
+        if (conflict.server && !conflict.server.smazano) db.zakazky.push(PREVOD.zakazky.dolu(conflict.server));
+      }, true);
+    }
+    posledniPotiz = '';
+    return true;
+  }
 function posliKolekci(kolekce, polozky) {
+    if (kolekce === 'zakazky') return posliJobs(polozky);
     var zive = polozky.filter(function (p) { return !p.smazano; });
     var mrtve = polozky.filter(function (p) { return !!p.smazano; });
     var pripravene = radkyPro(kolekce, zive);
@@ -32827,6 +32927,7 @@ if (!(e && e.sit)) veta = veta || (e && e.message) || '';
     }).then(function () {
       return { poslano: poslano, zbylo: d.fronta().length, veta: '' };
     }, function (e) {
+      if (e && e.sit) veta = 'Connection unavailable. Changes are waiting to save.';
       posledniPotiz = veta;
 if (veta && window.console) {
         console.error('sklad: fronta se nedoposlala, zbývá ' + d.fronta().length +
@@ -32876,6 +32977,7 @@ d.zmen(function (db) {
         radky.forEach(function (r) {
           if (!r || !r.id) return;
           if (ceka[kolekce + '/' + r.id]) return;
+          if (kolekce === 'zakazky') jobRevisions[r.id] = Number(r.revize) || 0;
           pocet++;
           if (r.smazano) {
 if (kde[r.id] !== undefined) mazat[r.id] = true;
@@ -32951,6 +33053,8 @@ return poRade(tabulky, function (t) {
       uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, znacka));
       posledniStazeni = Date.now();
+      nacteno = true;
+      posledniPotiz = '';
       return { stazeno: pocet, veta: '' };
     }, function (e) {
       if (!(e && e.sit)) {
@@ -32958,6 +33062,7 @@ return poRade(tabulky, function (t) {
         posledniPotiz = veta;
         if (window.console) console.error('sklad: stažení se nepovedlo. ' + veta, e && e.telo);
       }
+      if (e && e.sit) { veta = 'Connection unavailable. Retry when connected.'; posledniPotiz = veta; }
       return { stazeno: 0, veta: veta };
     });
   }
@@ -33055,6 +33160,7 @@ return poRade(poradi, function (kolekce) {
       var vse = (Array.isArray(d.db[kolekce]) ? d.db[kolekce] : [])
         .filter(function (z) { return z && z.id; });
       if (!vse.length) return Promise.resolve(true);
+      if (kolekce === 'zakazky') return posliJobs(vse.map(function(z) { return { kolekce: 'zakazky', id: z.id }; })).then(function(rows) { poslano += rows.length; });
       var davky = naDavky(vse.map(function (z) { return PREVOD[kolekce].nahoru(z); }));
       return poRade(davky, function (davka) {
         return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
@@ -33103,6 +33209,10 @@ return poRade(tabulky, function (t) {
         d.KOLEKCE_NAHORU.forEach(function (kolekce) {
           var radky = (sklizen[kolekce] || []).filter(function (r) { return r && !r.smazano; });
           db[kolekce] = radky.map(function (r) { return PREVOD[kolekce].dolu(r); });
+          if (kolekce === 'zakazky') {
+            jobRevisions = Object.create(null); jobAttempts = Object.create(null); jobConflicts = Object.create(null);
+            (sklizen.zakazky || []).forEach(function(r) { if (r && r.id) jobRevisions[r.id] = Number(r.revize) || 0; });
+          }
           pocet += radky.length;
         });
         if (sklizen.firma && sklizen.firma.length) firmaDolu(db, sklizen.firma[0]);
@@ -33119,6 +33229,8 @@ d.frontaUber(d.fronta().slice());
 uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, ''));
       posledniStazeni = Date.now();
+      nacteno = true;
+      posledniPotiz = '';
       return { stazeno: pocet, veta: '' };
     }, function (e) {
       return { stazeno: 0,
@@ -33178,13 +33290,18 @@ setInterval(tik, TIK);
 setTimeout(tik, 600);
 window.Etalon.sklad = {
 vazany: vazany, poSiti: poSiti, potiz: potiz,
+    conflicts: function () { return Object.keys(jobConflicts).map(function(id) { return jobConflicts[id]; }); },
+    resolveConflict: resolveJobConflict,
+    reviewConflicts: function () { if (window.Etalon.reviewJobs) window.Etalon.reviewJobs(); },
+    reset: function () { sessionGeneration++; nacteno = false; posledniPotiz = ''; jobRevisions = Object.create(null); jobAttempts = Object.create(null); jobConflicts = Object.create(null); },
     stav: function () {
       var d = D();
       return {
         vazany: vazany(),
         fronta: d ? d.fronta().length : 0,
         kdy: d ? d.skladStav().kdy : '',
-        bezi: bezi
+        bezi: bezi,
+        nacteno: nacteno
       };
     },
 odesli: odesli, stahni: stahni, srovnej: srovnej,
@@ -33440,6 +33557,138 @@ window.Etalon.sync = {
     ted: ted,
     kresli: kresli,
     kresliVse: kresliVse
+  };
+}());
+(function () {
+  'use strict';
+  var E = window.Etalon;
+  function stav() {
+    var s = E.sklad, d = E.data;
+    var x = s && s.stav ? s.stav() : {};
+    var pending = d ? d.fronta().length : 0;
+    var signed = !!(s && s.vazany());
+    var offline = navigator.onLine === false || !!(s && !s.poSiti());
+    var error = (s && s.potiz()) || '';
+    var data = !signed ? 'signed-out' : x.nacteno ? 'loaded' :
+      offline || error ? 'unavailable' : 'loading';
+    var save = pending ? !signed || offline ? 'waiting' : error ? 'failed' : 'saving' :
+      x.nacteno && signed ? 'saved' : 'idle';
+    return { data: data, save: save, pending: pending, busy: !!x.bezi, error: error };
+  }
+  function odchod(e) {
+    if (!stav().pending) return;
+    e.preventDefault();
+    e.returnValue = '';
+  }
+  function retry() {
+    if (E.sklad && !E.sklad.stav().nacteno) return E.sklad.stahni(true);
+    return E.sync ? E.sync.ted() : Promise.resolve();
+  }
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  var bar, label, retryButton, previousData;
+  function kresli() {
+    if (!bar) return;
+    var x = stav();
+    if (bar.hidden !== (x.save === 'idle')) bar.hidden = x.save === 'idle';
+    if (bar.dataset.saveState !== x.save) bar.dataset.saveState = x.save;
+    var pendingText = String(x.pending > 0);
+    if (document.body.dataset.savePending !== pendingText) document.body.dataset.savePending = pendingText;
+    var labels = { saved: 'Saved to server', saving: 'Saving changes', waiting: 'Changes waiting for connection', failed: 'Changes could not be saved' };
+    text(label, (labels[x.save] || '') + (x.pending ? ' (' + x.pending + '). Keep this tab open.' : ''));
+    if (retryButton.hidden !== !x.pending) retryButton.hidden = !x.pending;
+    if (retryButton.disabled !== x.busy) retryButton.disabled = x.busy;
+    if (previousData !== x.data) {
+      previousData = x.data;
+      if (E.app && E.app.prekresli) E.app.prekresli();
+    }
+  }
+  var signout;
+  function predOdhlasenim() {
+    if (!stav().pending) return Promise.resolve(true);
+    if (signout) return signout;
+    signout = new Promise(function (resolve) {
+      var dialog = document.createElement('dialog');
+      dialog.className = 'reliability-dialog';
+      dialog.setAttribute('aria-labelledby', 'pending-title');
+      dialog.innerHTML = '<h2 id="pending-title">Changes are not saved yet</h2><p>Keep this tab open to save them. Discarding removes unsent work from this device.</p><p role="status"></p><div class="reliability-actions"><button type="button" class="neu-btn" data-wait>Keep working</button><button type="button" class="neu-btn" data-retry>Retry saving</button><button type="button" class="neu-btn" data-discard>Discard and sign out</button></div>';
+      var focus = document.activeElement;
+      function done(ok) { dialog.close(); dialog.remove(); signout = null; if (focus && focus.isConnected) focus.focus(); resolve(ok); }
+      dialog.addEventListener('cancel', function (e) { e.preventDefault(); done(false); });
+      dialog.querySelector('[data-wait]').onclick = function () { done(false); };
+      dialog.querySelector('[data-discard]').onclick = function () { done(true); };
+      dialog.querySelector('[data-retry]').onclick = function () {
+        var button = this; button.disabled = true;
+        retry().then(function () {
+          button.disabled = false;
+          if (!stav().pending) done(true);
+          else text(dialog.querySelector('[role="status"]'), 'Changes are still waiting. Keep working or retry when connected.');
+        });
+      };
+      document.body.appendChild(dialog); dialog.showModal();
+      dialog.querySelector('[data-wait]').focus();
+    });
+    return signout;
+  }
+  function spust() {
+    if (!document.body.classList.contains('app')) return;
+    bar = document.createElement('aside');
+    bar.className = 'reliability-status';
+    bar.setAttribute('aria-label', 'Save status');
+    bar.innerHTML = '<span role="status" aria-live="polite"></span><button type="button" class="neu-btn">Retry</button><button type="button" class="neu-btn" data-go="nastaveni">Details</button><button type="button" class="neu-btn" data-conflicts hidden>Review Jobs conflicts</button>';
+    label = bar.querySelector('span'); retryButton = bar.querySelector('button');
+    retryButton.onclick = retry;
+    bar.querySelector('[data-conflicts]').onclick = function () { if (E.sklad.reviewConflicts) E.sklad.reviewConflicts(); };
+    document.body.appendChild(bar);
+    E.data.pri(kresli);
+    window.addEventListener('online', kresli); window.addEventListener('offline', kresli);
+    setInterval(function () {
+      if (document.hidden) return;
+      kresli();
+      var button = bar.querySelector('[data-conflicts]');
+      var hide = !(E.sklad.conflicts && E.sklad.conflicts().length);
+      if (button.hidden !== hide) button.hidden = hide;
+    }, 500);
+    kresli();
+  }
+  E.reliability = { stav: stav, predOdhlasenim: predOdhlasenim, odchod: odchod, retry: retry };
+  window.addEventListener('beforeunload', odchod);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spust);
+  else spust();
+}());
+(function () {
+  'use strict';
+  var E = window.Etalon;
+  E.reviewJobs = function () {
+    if (document.querySelector('[data-job-conflict-dialog]')) return;
+    var s = E.sklad, items = s.conflicts();
+    if (!items.length) return;
+    var conflict = items[0], id = conflict.id;
+    var local = E.data.db.zakazky.find(function (r) { return r.id === id; });
+    var pending = E.data.fronta().find(function (p) { return p.kolekce === 'zakazky' && p.id === id; });
+    var snapshot = JSON.stringify(local || null);
+    var dialog = document.createElement('dialog');
+    dialog.className = 'reliability-dialog'; dialog.dataset.jobConflictDialog = '';
+    dialog.setAttribute('aria-labelledby','job-conflict-title');
+    dialog.innerHTML = '<h2 id="job-conflict-title">Review a changed Job</h2><p>Another device changed this Job. Your unsent edit is still in memory.</p><h3>Your current edit</h3><pre data-local></pre><h3>Latest server version</h3><pre data-server></pre><p role="status"></p><div class="reliability-actions"><button type="button" class="neu-btn" data-close>Keep for later</button><button type="button" class="neu-btn" data-server-choice>Use server version</button><button type="button" class="neu-btn" data-local-choice>Resubmit my edit</button></div>';
+    dialog.querySelector('[data-local]').textContent = pending && pending.smazano ? 'Delete this Job' : JSON.stringify(local, null, 2);
+    dialog.querySelector('[data-server]').textContent = !conflict.server ? 'No server record' : conflict.server.smazano ? 'Deleted on another device' : JSON.stringify(conflict.server, null, 2);
+    var focus = document.activeElement;
+    function close() { dialog.close(); dialog.remove(); if (focus && focus.isConnected) focus.focus(); }
+    dialog.querySelector('[data-close]').onclick = close;
+    dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    function choose(keep) {
+      var now = E.data.db.zakazky.find(function (r) { return r.id === id; });
+      if (JSON.stringify(now || null) !== snapshot || !s.resolveConflict(id, keep, pending, conflict)) {
+        dialog.querySelector('[role="status"]').textContent = 'The Job changed while this review was open. Close and review it again.';
+        return;
+      }
+      close();
+      if (keep) E.reliability.retry();
+      if (E.app) E.app.prekresli();
+    }
+    dialog.querySelector('[data-local-choice]').onclick = function () { choose(true); };
+    dialog.querySelector('[data-server-choice]').onclick = function () { choose(false); };
+    document.body.appendChild(dialog); dialog.showModal(); dialog.querySelector('[data-close]').focus();
   };
 }());
 window.Etalon = window.Etalon || {};
@@ -45102,11 +45351,30 @@ function kresliRok(el) {
       host.scrollLeft = host.scrollWidth;
     }
   }
+function stavDat(el) {
+    var reliability = window.Etalon.reliability;
+    if (!reliability) return true;
+    var state = reliability.stav().data;
+    var screen = el.matches('.s-prehled') ? el : el.querySelector('.s-prehled');
+    if (screen) screen.dataset.loadState = state;
+    var block = el.querySelector('.pr-data-state');
+    if (!block) return state === 'loaded';
+    block.hidden = state === 'loaded';
+    var title = block.querySelector('[data-pr-state-title]');
+    var message = block.querySelector('[data-pr-state-text]');
+    title.textContent = state === 'signed-out' ? 'Sign in to your workspace' : state === 'unavailable' ? 'Your data is unavailable' : 'Loading your workspace';
+    message.textContent = state === 'signed-out' ? 'Connect your account to see your jobs, money and upcoming work.' : state === 'unavailable' ? 'The database could not be reached. Retry to load your business totals.' : 'Business totals appear after the database responds.';
+    block.querySelector('[data-pr-signin]').hidden = state !== 'signed-out';
+    block.querySelector('[data-pr-retry]').hidden = state !== 'unavailable';
+    block.querySelector('[data-pr-retry]').onclick = reliability.retry;
+    return state === 'loaded';
+  }
 O.prehled = {
 sestav: function () {
 },
 kresli: function (el) {
       pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
+      if (!stavDat(el)) return;
       kresliCisla(el);
       kresliSeznam(el);
       kresliAgenda(el);
@@ -52868,7 +53136,19 @@ function studioApi() { return window.Etalon.seo || null; }
   function studioDraw(el) {
     var api = studioApi();
     if (!api) { studioError(el, 'SEO tools are unavailable. Reload the application.'); return; }
+    var siteSelect = el.querySelector('[data-seo-site]');
+    var sites = api.sites();
+    var siteOptions = '<option value="">Legacy workspace imports (unassigned)</option>' + sites.map(function(site) {
+      return '<option value="' + esc(site.key) + '">' + esc(site.name + ' / ' + site.site) + '</option>';
+    }).join('');
+    if (siteSelect && siteSelect.dataset.options !== siteOptions) { siteSelect.innerHTML = siteOptions; siteSelect.dataset.options = siteOptions; }
+    if (siteSelect) siteSelect.value = api.selectedSite();
+    var assign = el.querySelector('[data-seo-assign]');
+    if (assign) { assign.hidden = !api.hasLegacy(); assign.disabled = !api.selectedSite(); }
     var s = api.data(), tab = el.dataset.seoTab || 'performance';
+    studioText(el, 'seoSource', Object.keys(s.imports || {}).map(function(kind) {
+      var m = s.imports[kind]; return 'Latest ' + (kind === 'dny' ? 'Dates' : kind === 'dotazy' ? 'Queries' : 'legacy') + ' import, ' + m.source + ': ' + (m.from && m.to ? m.from + ' to ' + m.to : 'period not recorded');
+    }).join('. '));
     el.querySelectorAll('[data-seo-pane]').forEach(function (x) { x.hidden = x.dataset.seoPane !== tab; });
     el.querySelectorAll('[data-seo-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.seoTab === tab)); });
     studioSync(el);
@@ -52941,7 +53221,17 @@ function studioApi() { return window.Etalon.seo || null; }
         var api=studioApi();
         if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');return;}
         try {
-        if(button.hasAttribute('data-seo-import')){el.querySelector('[data-seo-file]').click();return;}
+        if(button.hasAttribute('data-seo-import')){
+          if(!api.selectedSite()){studioError(el,'Choose a client site before importing.');el.querySelector('[data-seo-site]').focus();return;}
+          el.querySelector('[data-seo-file]').click();return;
+        }
+        if(button.hasAttribute('data-seo-assign')){
+          if (!api.selectedSite()) { studioError(el,'Choose an empty client site to assign legacy imports.'); return; }
+          if (!window.confirm('Assign all unassigned legacy Search Console imports to this site?')) return;
+          try { api.assignLegacy(api.selectedSite()); studioError(el,''); studioDraw(el); }
+          catch(err) { studioError(el,err.message); }
+          return;
+        }
         if(button.dataset.seoTab){el.dataset.seoTab=button.dataset.seoTab;studioDraw(el);return;}
         if(button.dataset.seoSelect){el.dataset.seoProject=button.dataset.seoSelect;studioDraw(el);return;}
         if(button.dataset.seoCheck){api.preklopOnpage(button.dataset.seoCheck);studioError(el,'');studioDraw(el);return;}
@@ -52964,6 +53254,7 @@ function studioApi() { return window.Etalon.seo || null; }
         if(e.target.matches('[data-seo-query]')){el.dataset.seoQuery=e.target.value.toLowerCase();studioDraw(el);}
       });
       el.addEventListener('change',function(e){
+        if(e.target.matches('[data-seo-site]')){studioApi().selectSite(e.target.value);delete el.dataset.seoImportNotice;}
         if(e.target.matches('[data-seo-project]'))el.dataset.seoProject=e.target.value;
         if(e.target.matches('[data-seo-metric]'))el.dataset.seoMetric=e.target.value;
         if(e.target.matches('[data-seo-period]'))el.dataset.seoPeriod=e.target.value;
@@ -52972,11 +53263,15 @@ function studioApi() { return window.Etalon.seo || null; }
         if(file.size>10000000){studioError(el,'Choose a CSV smaller than 10 MB.');return;}
         var api=studioApi();
         if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');e.target.value='';return;}
+        var importSite = api.selectedSite();
+        var metadata = {source:file.name,from:el.querySelector('[data-seo-from]').value,to:el.querySelector('[data-seo-to]').value};
+        if (!importSite) { studioError(el,'Choose a client site before importing.'); e.target.value=''; return; }
+        if (!!metadata.from !== !!metadata.to || (metadata.from && metadata.to < metadata.from)) { studioError(el,'Enter a complete date range in chronological order, or leave both dates empty.'); e.target.value=''; return; }
         file.text().then(function(text){
           var parsed=api.parseGsc(text);
           if(parsed.chyba || !parsed.radky.length) throw new Error(parsed.chyba || 'No valid rows found in this export.');
           if(typeof api.ulozGsc!=='function')throw new Error('The import service is unavailable. Reload the application.');
-          api.ulozGsc(parsed);
+          api.ulozGsc(parsed, importSite, metadata);
           el.dataset.seoImportNotice=parsed.radky.length+' '+(parsed.druh==='dny'?'daily':'query')+' rows imported. '+(parsed.preskoceno||0)+' invalid rows skipped. '+(parsed.orezano||0)+' rows exceeded the import limit.';
           studioError(el,'');studioDraw(el);e.target.value='';
         }).catch(function(err){studioError(el,String(err.message||'Import failed. Check the CSV and retry.'));e.target.value='';});
@@ -58769,8 +59064,9 @@ function odhlasSe(el) {
     if (!u) return;
     bezi = true;
     Z.cvak('mechanika');
-    u.odhlas().then(function () {
+    u.odhlas().then(function (ok) {
       bezi = false;
+      if (!ok) return;
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
 nabidka = null;
@@ -62349,22 +62645,57 @@ var SEO_AUDIT = [
   ];
 var SEO_TYPY_LINKU = ['editorial', 'guest', 'directory', 'other'];
   var SEO_STAVY_LINKU = ['live', 'pending', 'lost'];
-function seoData() {
+var seoSite = '';
+  function seoSites() {
+    var sites = Object.create(null), saved = D.db.seoData && D.db.seoData.gscSites || {};
+    Object.keys(saved).forEach(function(key) {
+      var row = saved[key];
+      if (row && row.site) sites[key] = { key:key, client:row.client || '', site:row.site, name:row.name || row.site };
+    });
+    (D.db.klienti || []).forEach(function(client) {
+      var web = D.webKlienta(client.web);
+      if (!web) return;
+      var key = JSON.stringify([client.id, web]);
+      sites[key] = { key:key, client:client.id, site:web, name:client.jmeno || web };
+    });
+    return Object.keys(sites).map(function(k) { return sites[k]; });
+  }
+  function seoChooseSite(key) {
+    if (key && !seoSites().some(function(s) { return s.key === key; })) throw new Error('Choose an existing client site.');
+    seoSite = key || '';
+  }
+  function seoAssignLegacy(key) {
+    var site = seoSites().find(function(s) { return s.key === key; });
+    if (!site) throw new Error('Choose a client site first.');
+    ulozSeo(function(s) {
+      if (!s.gscSites || typeof s.gscSites !== 'object') s.gscSites = {};
+      var dest = s.gscSites[key];
+      if (dest && ((dest.gsc || []).length || (dest.gscCas || []).length)) throw new Error('This site already has imports. Choose an empty site to assign legacy records.');
+      s.gscSites[key] = { client:site.client, site:site.site, name:site.name,
+        gsc:s.gsc || [], gscCas:s.gscCas || [], gscDen:s.gscDen || '', gscCasDen:s.gscCasDen || '',
+        imports:{ legacy:{source:'Legacy workspace imports',from:'',to:'',assigned:D.den(D.dnes())} } };
+      s.gsc = []; s.gscCas = []; s.gscDen = ''; s.gscCasDen = '';
+    });
+  }
+  function seoData() {
     var s = D.db.seoData;
     if (!s || typeof s !== 'object' || Array.isArray(s)) {
       return { slova: [], audit: {}, linky: [], ai: [], gsc: [],
                gscDen: '', gscCas: [], gscCasDen: '',
                stranky: [], onpage: {} };
     }
+    var scoped = seoSite ? (s.gscSites || {})[seoSite] || {} : s;
     return {
+      imports: scoped.imports || {},
+      site: seoSite,
       slova: Array.isArray(s.slova) ? s.slova : [],
       audit: (s.audit && typeof s.audit === 'object') ? s.audit : {},
       linky: Array.isArray(s.linky) ? s.linky : [],
       ai: Array.isArray(s.ai) ? s.ai : [],
-      gsc: Array.isArray(s.gsc) ? s.gsc : [],
-      gscDen: String(s.gscDen || ''),
-      gscCas: Array.isArray(s.gscCas) ? s.gscCas : [],
-      gscCasDen: String(s.gscCasDen || ''),
+      gsc: Array.isArray(scoped.gsc) ? scoped.gsc : [],
+      gscDen: String(scoped.gscDen || ''),
+      gscCas: Array.isArray(scoped.gscCas) ? scoped.gscCas : [],
+      gscCasDen: String(scoped.gscCasDen || ''),
       stranky: Array.isArray(s.stranky) ? s.stranky : [],
       onpage: (s.onpage && typeof s.onpage === 'object') ? s.onpage : {}
     };
@@ -62577,10 +62908,21 @@ var dny = {};
     }
     return { radky: ven, druh: druh, preskoceno: preskoceno, orezano: orezano };
   }
-function seoUlozGsc(vysledek) {
+function seoUlozGsc(vysledek, siteKey, metadata) {
+    var key = siteKey === undefined ? seoSite : siteKey;
+    var site = seoSites().find(function(s) { return s.key === key; });
+    if (!site) throw new Error('Choose a client site in SEO studio before importing.');
+    if (!vysledek || ['dny','dotazy'].indexOf(vysledek.druh) < 0 || !Array.isArray(vysledek.radky) || !vysledek.radky.length) throw new Error('No valid import rows.');
     var dnes = D.den(D.dnes());
-    ulozSeo(function (s) {
-      if (vysledek.druh === 'dny') {
+    ulozSeo(function (root) {
+      if (!root.gscSites || typeof root.gscSites !== 'object' || Array.isArray(root.gscSites)) root.gscSites = {};
+      var s = root.gscSites[key] || { client:site.client,site:site.site,name:site.name,gsc:[],gscCas:[] };
+      root.gscSites[key] = s;
+      s.imports = s.imports || {};
+      var dates = vysledek.druh === 'dny' ? vysledek.radky.map(function(r) { return r.den; }).sort() : [];
+      s.imports[vysledek.druh] = { source:String(metadata && metadata.source || 'Search Console CSV').slice(0,255),
+        from:dates[0] || String(metadata && metadata.from || ''), to:dates[dates.length-1] || String(metadata && metadata.to || ''), imported:dnes };
+if (vysledek.druh === 'dny') {
         var mapa = {};
         (s.gscCas || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
         (vysledek.radky || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
@@ -62754,6 +63096,8 @@ function seoKlik(akce, tlacitko, el) {
       return;
     }
 if (akce === 'seoGsc') {
+      var importSite = seoSite;
+      if (!importSite) { rekni('Choose a client site in SEO studio before importing.'); return; }
       if (!window.FileReader) { rekni('The file would not open'); return; }
       var pole = document.createElement('input');
       pole.type = 'file';
@@ -62774,7 +63118,7 @@ if (akce === 'seoGsc') {
               rekni(vysledek.chyba || 'No valid rows in the file');
               return;
             }
-            seoUlozGsc(vysledek);
+            seoUlozGsc(vysledek, importSite, {source:soubor.name});
             Z.cvak('cedule');
             rekni(vysledek.radky.length + (vysledek.druh === 'dny' ? ' days imported' : ' queries imported') +
               (vysledek.preskoceno ? ', ' + vysledek.preskoceno + ' invalid rows skipped' : '') +
@@ -63293,6 +63637,8 @@ function ukazWeb(el, stav) {
   }
 window.Etalon.seo = {
     data: seoData,
+    hasLegacy: function() { var s = D.db.seoData || {}; return !!((s.gsc || []).length || (s.gscCas || []).length); },
+    sites: seoSites, selectSite: seoChooseSite, selectedSite: function() { return seoSite; }, assignLegacy: seoAssignLegacy,
     pridejSlovo: seoPridejSlovo,
     smazSlovo: seoSmazSlovo,
     zdravi: function () { return seoZdravi(seoData().audit); },
@@ -66093,7 +66439,8 @@ function radekUctu(pohled) {
     var u = window.Etalon.ucet;
     var mam = !!(u && u.mam && u.mam());
     var kdo = (mam && u.kdo) ? u.kdo() : {};
-    var jmeno = (D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    var jmeno = (mam && D.jmenoCloveka && D.ja) ? D.jmenoCloveka(D.ja()) : '';
+    if (!mam) jmeno = 'Account';
     if (!jmeno) jmeno = 'Me';
     var mail = mam ? (kdo.mail || 'account without an address') : 'Not signed in';
     var id = 'ucet-nabidka-' + (pohled || 'x');
@@ -66125,8 +66472,9 @@ var odhlasujiZBoku = false;
     if (odhlasujiZBoku || !u || !u.mam || !u.mam()) return;
     odhlasujiZBoku = true;
     Z.cvak('mechanika');
-    Promise.resolve(u.odhlas()).then(function () {
+    Promise.resolve(u.odhlas()).then(function (ok) {
       odhlasujiZBoku = false;
+      if (!ok) return;
       rekni('Signed out, the sign in is deleted');
       window.Etalon.app.poOdhlaseni();
     }, function () { odhlasujiZBoku = false; });
@@ -66439,7 +66787,9 @@ var VSTUP_OKNO = 520;
   var vstupKdy = 0;
   var vstupDorovnano = true;
 window.Etalon.plochy = window.Etalon.plochy || {};
-function jdi(jmeno, id, zpet) {
+var poPrihlaseniKam = null;
+  function jdi(jmeno, id, zpet) {
+    if (jmeno === 'prihlaseni' && aktualni !== 'prihlaseni') poPrihlaseniKam = { kam: aktualni || DOMOV, id: arg };
     var plocha = window.Etalon.plochy[jmeno];
     if (plocha && !pohledy[jmeno]) { plocha(id); return; }
     var cil = pohledy[jmeno];
@@ -67865,7 +68215,8 @@ window.Etalon.app = {
     odemkni: odemkni,
 poPrihlaseni: function () {
       prekresli();
-      if (BRANA) jdi(DOMOV);
+      if (poPrihlaseniKam) { var returnTo = poPrihlaseniKam; poPrihlaseniKam = null; jdi(returnTo.kam, returnTo.id); }
+      else if (BRANA) jdi(DOMOV);
     },
     poOdhlaseni: function () {
       prekresli();

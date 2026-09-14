@@ -1351,6 +1351,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var SEO_TYPY_LINKU = ['editorial', 'guest', 'directory', 'other'];
   var SEO_STAVY_LINKU = ['live', 'pending', 'lost'];
 
+  var seoSite = '';
+  function seoSites() {
+    var sites = Object.create(null), saved = D.db.seoData && D.db.seoData.gscSites || {};
+    Object.keys(saved).forEach(function(key) {
+      var row = saved[key];
+      if (row && row.site) sites[key] = { key:key, client:row.client || '', site:row.site, name:row.name || row.site };
+    });
+    (D.db.klienti || []).forEach(function(client) {
+      var web = D.webKlienta(client.web);
+      if (!web) return;
+      var key = JSON.stringify([client.id, web]);
+      sites[key] = { key:key, client:client.id, site:web, name:client.jmeno || web };
+    });
+    return Object.keys(sites).map(function(k) { return sites[k]; });
+  }
+  function seoChooseSite(key) {
+    if (key && !seoSites().some(function(s) { return s.key === key; })) throw new Error('Choose an existing client site.');
+    seoSite = key || '';
+  }
+  function seoAssignLegacy(key) {
+    var site = seoSites().find(function(s) { return s.key === key; });
+    if (!site) throw new Error('Choose a client site first.');
+    ulozSeo(function(s) {
+      if (!s.gscSites || typeof s.gscSites !== 'object') s.gscSites = {};
+      var dest = s.gscSites[key];
+      if (dest && ((dest.gsc || []).length || (dest.gscCas || []).length)) throw new Error('This site already has imports. Choose an empty site to assign legacy records.');
+      s.gscSites[key] = { client:site.client, site:site.site, name:site.name,
+        gsc:s.gsc || [], gscCas:s.gscCas || [], gscDen:s.gscDen || '', gscCasDen:s.gscCasDen || '',
+        imports:{ legacy:{source:'Legacy workspace imports',from:'',to:'',assigned:D.den(D.dnes())} } };
+      s.gsc = []; s.gscCas = []; s.gscDen = ''; s.gscCasDen = '';
+    });
+  }
   function seoData() {
     var s = D.db.seoData;
     if (!s || typeof s !== 'object' || Array.isArray(s)) {
@@ -1358,15 +1390,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                gscDen: '', gscCas: [], gscCasDen: '',
                stranky: [], onpage: {} };
     }
+    var scoped = seoSite ? (s.gscSites || {})[seoSite] || {} : s;
     return {
+      imports: scoped.imports || {},
+      site: seoSite,
       slova: Array.isArray(s.slova) ? s.slova : [],
       audit: (s.audit && typeof s.audit === 'object') ? s.audit : {},
       linky: Array.isArray(s.linky) ? s.linky : [],
       ai: Array.isArray(s.ai) ? s.ai : [],
-      gsc: Array.isArray(s.gsc) ? s.gsc : [],
-      gscDen: String(s.gscDen || ''),
-      gscCas: Array.isArray(s.gscCas) ? s.gscCas : [],
-      gscCasDen: String(s.gscCasDen || ''),
+      gsc: Array.isArray(scoped.gsc) ? scoped.gsc : [],
+      gscDen: String(scoped.gscDen || ''),
+      gscCas: Array.isArray(scoped.gscCas) ? scoped.gscCas : [],
+      gscCasDen: String(scoped.gscCasDen || ''),
       stranky: Array.isArray(s.stranky) ? s.stranky : [],
       onpage: (s.onpage && typeof s.onpage === 'object') ? s.onpage : {}
     };
@@ -1620,9 +1655,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // mereni. Prepsani by tise smazalo praci. Stejny den i stejny dotaz
   // se prepise novym radkem, ostatni zustanou. Druha tabulka se
   // nechape vubec. Strop se hlida po spojeni.
-  function seoUlozGsc(vysledek) {
+  function seoUlozGsc(vysledek, siteKey, metadata) {
+    var key = siteKey === undefined ? seoSite : siteKey;
+    var site = seoSites().find(function(s) { return s.key === key; });
+    if (!site) throw new Error('Choose a client site in SEO studio before importing.');
+    if (!vysledek || ['dny','dotazy'].indexOf(vysledek.druh) < 0 || !Array.isArray(vysledek.radky) || !vysledek.radky.length) throw new Error('No valid import rows.');
     var dnes = D.den(D.dnes());
-    ulozSeo(function (s) {
+    ulozSeo(function (root) {
+      if (!root.gscSites || typeof root.gscSites !== 'object' || Array.isArray(root.gscSites)) root.gscSites = {};
+      var s = root.gscSites[key] || { client:site.client,site:site.site,name:site.name,gsc:[],gscCas:[] };
+      root.gscSites[key] = s;
+      s.imports = s.imports || {};
+      var dates = vysledek.druh === 'dny' ? vysledek.radky.map(function(r) { return r.den; }).sort() : [];
+      s.imports[vysledek.druh] = { source:String(metadata && metadata.source || 'Search Console CSV').slice(0,255),
+        from:dates[0] || String(metadata && metadata.from || ''), to:dates[dates.length-1] || String(metadata && metadata.to || ''), imported:dnes };
+
       if (vysledek.druh === 'dny') {
         var mapa = {};
         (s.gscCas || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
@@ -1815,6 +1862,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // vyber souboru, FileReader, parser, ulozit. Soubor se nejmenuje,
     // cte se obsah.
     if (akce === 'seoGsc') {
+      var importSite = seoSite;
+      if (!importSite) { rekni('Choose a client site in SEO studio before importing.'); return; }
       if (!window.FileReader) { rekni('The file would not open'); return; }
       var pole = document.createElement('input');
       pole.type = 'file';
@@ -1835,7 +1884,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
               rekni(vysledek.chyba || 'No valid rows in the file');
               return;
             }
-            seoUlozGsc(vysledek);
+            seoUlozGsc(vysledek, importSite, {source:soubor.name});
             Z.cvak('cedule');
             rekni(vysledek.radky.length + (vysledek.druh === 'dny' ? ' days imported' : ' queries imported') +
               (vysledek.preskoceno ? ', ' + vysledek.preskoceno + ' invalid rows skipped' : '') +
@@ -2408,6 +2457,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   window.Etalon.seo = {
     data: seoData,
+    hasLegacy: function() { var s = D.db.seoData || {}; return !!((s.gsc || []).length || (s.gscCas || []).length); },
+    sites: seoSites, selectSite: seoChooseSite, selectedSite: function() { return seoSite; }, assignLegacy: seoAssignLegacy,
     pridejSlovo: seoPridejSlovo,
     smazSlovo: seoSmazSlovo,
     zdravi: function () { return seoZdravi(seoData().audit); },

@@ -889,8 +889,9 @@ window.Etalon = window.Etalon || {};
       "server mě odmítl" drží celé chování bez signálu, stejně jako
       v ucet.js. */
   function dotaz(zpusob, cesta, telo, navic) {
+    var generation = sessionGeneration;
     var u = U();
-    if (!u) return Promise.reject(chybaSite(null));
+    if (!u || !u.token()) return Promise.reject(chybaSite(null));
     var hlavy = {
       apikey: u.klic(),
       Authorization: 'Bearer ' + u.token(),
@@ -914,6 +915,7 @@ window.Etalon = window.Etalon || {};
       return o.text().then(function (syrove) {
         var t = null;
         try { t = syrove ? JSON.parse(syrove) : null; } catch (e) { t = null; }
+        if (generation !== sessionGeneration) throw chybaSite(null);
         return { stav: o.status, ok: o.ok, telo: t, hlavicky: o.headers };
       });
     }, function (e) {
@@ -975,6 +977,9 @@ window.Etalon = window.Etalon || {};
   var posledniStazeni = 0;
   var posledniPotiz = '';
 
+  var nacteno = false;
+  var sessionGeneration = 0;
+  var jobRevisions = Object.create(null), jobAttempts = Object.create(null), jobConflicts = Object.create(null);
   function potiz() { return posledniPotiz; }
 
   /** Řádky pro položky fronty jedné kolekce. Vrací { radky, hotove },
@@ -1000,7 +1005,67 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Odeslání jedné kolekce: nejdřív zápisy, pak náhrobky. */
+  function mutationId() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      var r = Math.floor(Math.random() * 16); return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+  // Kazdy pokus drzi telo i totoznost polozky. Pri ztrate odpovedi se
+  // nejdriv potvrdi tento pokus; editace vznikla behem HTTP zustava ve fronte.
+  function posliJobs(items) {
+    var confirmed = [], d = D();
+    return poRade(items, function (p) {
+      if (jobConflicts[p.id]) throw new Error('Review the changed Job before saving it.');
+      var attempt = jobAttempts[p.id];
+      if (!attempt) {
+        var local = (d.db.zakazky || []).find(function(z) { return z.id === p.id; });
+        if (!local && !p.smazano) throw new Error('The Job is missing. Review the pending edit.');
+        attempt = { queue: p, row: p.smazano ? {id:p.id,smazano:true} : PREVOD.zakazky.nahoru(local),
+          expected: jobRevisions[p.id] || 0, mutation: mutationId() };
+        jobAttempts[p.id] = attempt;
+      }
+      return sPodpisem('POST', '/rest/v1/rpc/save_job', {
+        p_row: attempt.row, p_expected: attempt.expected, p_mutation: attempt.mutation
+      }).then(function (o) {
+        if (!o.ok) throw pojmenuj(o, 'Job');
+        var result = o.telo;
+        if (!result || result.status !== 'saved') {
+          if (result && result.status === 'conflict') {
+            jobConflicts[p.id] = { id:p.id, server:result.row, attempted:attempt.row };
+            throw new Error('This Job changed on another device. Review the conflict.');
+          }
+          throw new Error('The server did not confirm the Job. Keep this tab open and retry.');
+        }
+        if (!result.row || !Number.isSafeInteger(Number(result.row.revize)) || Number(result.row.revize) < 1) {
+          throw new Error('The server returned an invalid Job revision.');
+        }
+        jobRevisions[p.id] = Number(result.row.revize);
+        delete jobAttempts[p.id];
+        confirmed.push(attempt.queue);
+        return true;
+      });
+    }).then(function () { return confirmed; }, function (e) { e.poslane = confirmed; throw e; });
+  }
+  function resolveJobConflict(id, keepLocal, queue, reviewed) {
+    var conflict = jobConflicts[id], d = D();
+    var current = d.fronta().find(function(p) { return p.kolekce === 'zakazky' && p.id === id; });
+    if (!conflict || (reviewed && reviewed !== conflict) || !current || current !== queue) return false;
+    jobRevisions[id] = conflict.server ? Number(conflict.server.revize) || 0 : 0;
+    delete jobAttempts[id]; delete jobConflicts[id];
+    if (!keepLocal) {
+      d.frontaUber([current], false);
+      d.zmen(function(db) {
+        db.zakazky = db.zakazky.filter(function(r) { return r.id !== id; });
+        if (conflict.server && !conflict.server.smazano) db.zakazky.push(PREVOD.zakazky.dolu(conflict.server));
+      }, true);
+    }
+    posledniPotiz = '';
+    return true;
+  }
+
   function posliKolekci(kolekce, polozky) {
+    if (kolekce === 'zakazky') return posliJobs(polozky);
     var zive = polozky.filter(function (p) { return !p.smazano; });
     var mrtve = polozky.filter(function (p) { return !!p.smazano; });
     var pripravene = radkyPro(kolekce, zive);
@@ -1165,6 +1230,7 @@ window.Etalon = window.Etalon || {};
     }).then(function () {
       return { poslano: poslano, zbylo: d.fronta().length, veta: '' };
     }, function (e) {
+      if (e && e.sit) veta = 'Connection unavailable. Changes are waiting to save.';
       posledniPotiz = veta;
       // Odmítnutí serveru se vypisuje do konzole. Na displej nejde,
       // protože synchronizace je tichá a hláška uprostřed práce by
@@ -1247,6 +1313,7 @@ window.Etalon = window.Etalon || {};
         radky.forEach(function (r) {
           if (!r || !r.id) return;
           if (ceka[kolekce + '/' + r.id]) return;
+          if (kolekce === 'zakazky') jobRevisions[r.id] = Number(r.revize) || 0;
           pocet++;
           if (r.smazano) {
             // Měkké mazání v databázi, tvrdé v přístroji. Je to vědomé:
@@ -1373,6 +1440,8 @@ window.Etalon = window.Etalon || {};
       uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, znacka));
       posledniStazeni = Date.now();
+      nacteno = true;
+      posledniPotiz = '';
       return { stazeno: pocet, veta: '' };
     }, function (e) {
       if (!(e && e.sit)) {
@@ -1380,6 +1449,7 @@ window.Etalon = window.Etalon || {};
         posledniPotiz = veta;
         if (window.console) console.error('sklad: stažení se nepovedlo. ' + veta, e && e.telo);
       }
+      if (e && e.sit) { veta = 'Connection unavailable. Retry when connected.'; posledniPotiz = veta; }
       return { stazeno: 0, veta: veta };
     });
   }
@@ -1522,6 +1592,7 @@ window.Etalon = window.Etalon || {};
       var vse = (Array.isArray(d.db[kolekce]) ? d.db[kolekce] : [])
         .filter(function (z) { return z && z.id; });
       if (!vse.length) return Promise.resolve(true);
+      if (kolekce === 'zakazky') return posliJobs(vse.map(function(z) { return { kolekce: 'zakazky', id: z.id }; })).then(function(rows) { poslano += rows.length; });
       var davky = naDavky(vse.map(function (z) { return PREVOD[kolekce].nahoru(z); }));
       return poRade(davky, function (davka) {
         return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
@@ -1593,6 +1664,10 @@ window.Etalon = window.Etalon || {};
         d.KOLEKCE_NAHORU.forEach(function (kolekce) {
           var radky = (sklizen[kolekce] || []).filter(function (r) { return r && !r.smazano; });
           db[kolekce] = radky.map(function (r) { return PREVOD[kolekce].dolu(r); });
+          if (kolekce === 'zakazky') {
+            jobRevisions = Object.create(null); jobAttempts = Object.create(null); jobConflicts = Object.create(null);
+            (sklizen.zakazky || []).forEach(function(r) { if (r && r.id) jobRevisions[r.id] = Number(r.revize) || 0; });
+          }
           pocet += radky.length;
         });
         if (sklizen.firma && sklizen.firma.length) firmaDolu(db, sklizen.firma[0]);
@@ -1615,6 +1690,8 @@ window.Etalon = window.Etalon || {};
       uklidOsivo(d);
       d.skladZapis(new Date().toISOString(), nejvyssi(sklizen, ''));
       posledniStazeni = Date.now();
+      nacteno = true;
+      posledniPotiz = '';
       return { stazeno: pocet, veta: '' };
     }, function (e) {
       return { stazeno: 0,
@@ -1747,13 +1824,18 @@ window.Etalon = window.Etalon || {};
   window.Etalon.sklad = {
     // stav
     vazany: vazany, poSiti: poSiti, potiz: potiz,
+    conflicts: function () { return Object.keys(jobConflicts).map(function(id) { return jobConflicts[id]; }); },
+    resolveConflict: resolveJobConflict,
+    reviewConflicts: function () { if (window.Etalon.reviewJobs) window.Etalon.reviewJobs(); },
+    reset: function () { sessionGeneration++; nacteno = false; posledniPotiz = ''; jobRevisions = Object.create(null); jobAttempts = Object.create(null); jobConflicts = Object.create(null); },
     stav: function () {
       var d = D();
       return {
         vazany: vazany(),
         fronta: d ? d.fronta().length : 0,
         kdy: d ? d.skladStav().kdy : '',
-        bezi: bezi
+        bezi: bezi,
+        nacteno: nacteno
       };
     },
     // fronta

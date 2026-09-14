@@ -1337,6 +1337,8 @@ def sestav_appku(css: str) -> str:
                 # zůstane napořád skrytý (naměřeno: výskytů Etalon.sync
                 # v index.html 0, výška bloku 0 bodů).
                 "sync.js",
+                "reliability.js",
+                "jobs-conflicts.js",
                 "zvuk.js",
                 "pohyb.js",
                 # motion.js je nářadí vedle pohyb.js: překládá značky
@@ -1407,6 +1409,7 @@ def sestav_appku(css: str) -> str:
         + cti("chart-design.css")
         + "\n"
         + cti("crm-console.css")
+        + cti("reliability.css")
         + "\n"
         # The premium layer is last on purpose: it unifies finish and tactile
         # response without changing the measured layout of individual screens.

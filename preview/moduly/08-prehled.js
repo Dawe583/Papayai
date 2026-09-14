@@ -288,6 +288,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
+  function stavDat(el) {
+    var reliability = window.Etalon.reliability;
+    if (!reliability) return true;
+    var state = reliability.stav().data;
+    var screen = el.matches('.s-prehled') ? el : el.querySelector('.s-prehled');
+    if (screen) screen.dataset.loadState = state;
+    var block = el.querySelector('.pr-data-state');
+    if (!block) return state === 'loaded';
+    block.hidden = state === 'loaded';
+    var title = block.querySelector('[data-pr-state-title]');
+    var message = block.querySelector('[data-pr-state-text]');
+    title.textContent = state === 'signed-out' ? 'Sign in to your workspace' : state === 'unavailable' ? 'Your data is unavailable' : 'Loading your workspace';
+    message.textContent = state === 'signed-out' ? 'Connect your account to see your jobs, money and upcoming work.' : state === 'unavailable' ? 'The database could not be reached. Retry to load your business totals.' : 'Business totals appear after the database responds.';
+    block.querySelector('[data-pr-signin]').hidden = state !== 'signed-out';
+    block.querySelector('[data-pr-retry]').hidden = state !== 'unavailable';
+    block.querySelector('[data-pr-retry]').onclick = reliability.retry;
+    return state === 'loaded';
+  }
+
   O.prehled = {
 
     sestav: function () {
@@ -299,6 +318,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       pis(el, 'datum', D.DNY[D.dnes().getDay()] + ' ' + D.datum(D.den(D.dnes())));
+      if (!stavDat(el)) return;
       kresliCisla(el);
       kresliSeznam(el);
       kresliAgenda(el);
