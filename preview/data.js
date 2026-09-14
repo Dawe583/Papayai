@@ -83,7 +83,7 @@ window.Etalon = window.Etalon || {};
   // prázdných kolekcí li_* (účty, cíle, firmy, lidé, fronta). Nic se
   // nemaže, doplňují se jen výchozí hodnoty. Do KOLEKCE_NAHORU jdou až
   // samostatným commitem po spuštění migrací 0015 až 0017 Davidem.
-  var VERZE = 18;
+  var VERZE = 19;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -1462,6 +1462,17 @@ window.Etalon = window.Etalon || {};
         if (!Array.isArray(x[k])) x[k] = [];
       });
       return x;
+    },
+
+    /* 19: LinkedIn automatizace, větev automatizace-linkedin. Pět nových
+        kolekcí, všechny prázdné: řádek vzniká jedině sběrem, založením
+        nebo frontou. Krok jen doplňuje, co chybí, a ničeho hotového se
+        nedotýká. */
+    19: function (x) {
+      ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
+        if (!Array.isArray(x[k])) x[k] = [];
+      });
+      return x;
     }
   };
 
@@ -1717,7 +1728,11 @@ window.Etalon = window.Etalon || {};
                         // kontakty jdou až za klienty kvůli cizímu klíči
                         // kontakty.klient, zbytek na ničem nevisí.
                         'kontakty', 'smlouvy', 'majetek', 'ukoly',
-                        'cesty', 'predplatne', 'objednavky', 'schuzky', 'sekvence'];
+                        'cesty', 'predplatne', 'objednavky', 'schuzky', 'sekvence',
+                        // LinkedIn automatizace, větev automatizace-linkedin, tabulky li_*
+                        // z migrací 0015 až 0017. Jdou nahoru i dolu, překlad
+                        // strojí sklad, nic se nehazí.
+                        'li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'];
   // 'aktivity' TU SCHVÁLNĚ NEJSOU. Tabulka vzniká migrací 0012 a tu
   // spouští David rukou; dokud neběží, šel by každý zápis do fronty
   // a fronta by rostla bez odeslání, přesně jako ve vlně 15. Pořadí je
