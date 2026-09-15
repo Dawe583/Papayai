@@ -35,6 +35,15 @@ const root = path.join(__dirname, '..');
             main: rect(main), dock: rect(dock),
             headingShadow: getComputedStyle(view.querySelector('.nabHlava > .lbl')).textShadow,
             gridShadow: getComputedStyle(mods).boxShadow,
+            launcher: (() => {
+              const icon = dock.querySelector('.menu-znak');
+              return icon ? { paths: icon.querySelectorAll('path').length, rects: icon.querySelectorAll('rect').length } : null;
+            })(),
+            currentRows: [...mods.querySelectorAll(':scope > .mod.je-aktualni')].map(button => button.dataset.go),
+            desktopDockItems: [...dock.querySelectorAll('.slots > .bok-p')].map(button => {
+              const svg = button.querySelector('svg');
+              return { font: parseFloat(getComputedStyle(button.querySelector('.nm')).fontSize), icon: rect(svg) };
+            }),
             rows: [...mods.querySelectorAll(':scope > .mod')].map(button => {
               const row = button.querySelector('.q-polozka');
               const svg = row.querySelector('svg');
@@ -51,9 +60,18 @@ const root = path.join(__dirname, '..');
         assert.equal(data.rows.length, 16, tag + ': all routes and Voice capture');
         assert.equal(data.gridShadow, 'none', tag + ': menu grid must be layout, not a second box');
         assert.equal(data.headingShadow, 'none', tag + ': heading must not have an embossed duplicate');
+        if (width < 900) {
+          assert.equal(data.launcher.rects, 0, tag + ': launcher must not use the generic four-tile mark');
+          assert.equal(data.launcher.paths, 3, tag + ': launcher uses three precise menu strokes');
+        }
+        assert.equal(data.currentRows.length, 1, tag + ': current workspace has one quiet marker');
         assert(data.main.width <= 961, tag + ': menu must not stretch across a wide monitor');
         assert(!data.overflow, tag + ': no document overflow');
         if (width >= 1280) assert(data.dock.height <= 125, tag + ': desktop chrome must stay compact');
+        if (width === 1024) {
+          assert(data.desktopDockItems.every(item => item.font >= 11), tag + ': intermediate navigation labels stay legible');
+          assert(data.desktopDockItems.every(item => item.icon.width >= 20 && item.icon.height >= 20), tag + ': intermediate navigation icons stay legible');
+        }
         for (const row of data.rows) {
           assert(row.rect.height >= 44 && row.rect.height <= 60 && row.rect.width >= 44, tag + '/' + row.route + ': compact accessible row');
           assert.equal(row.shadow, 'none', tag + '/' + row.route + ': no permanent raised tile');

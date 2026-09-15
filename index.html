@@ -15102,9 +15102,8 @@ body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !imp
 body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
 body.plochy .dock .medallion .pecka { display:none; }
-body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
-body.plochy .dock .medallion .menu-znak rect { fill:currentColor; stroke:none; transform-box:fill-box; transform-origin:center; }
-body.plochy .dock .medallion[aria-expanded=true] .menu-znak { transform:rotate(45deg) scale(.9); }
+body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
+body.plochy .dock .medallion .menu-znak path:nth-child(2) { stroke-width:1.35; }
 body.plochy .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
 body.plochy .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
 body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
@@ -15186,7 +15185,11 @@ body.plochy .s-nabidka .mod { min-width:0; appearance:none; padding:0; border:0;
 body.plochy .s-nabidka .najezd .mods > .mod { will-change:transform,opacity; backface-visibility:hidden; }
 body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:48px; min-height:48px; flex-direction:row; justify-content:flex-start; gap:12px; padding:8px 10px; border:0; border-radius:8px; background:transparent !important; box-shadow:none !important; translate:none !important; }
 body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--neu-selected) !important; }
+body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { position:relative; color:var(--neu-focus); }
+body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka::before { content:''; position:absolute; left:0; top:15px; width:2px; height:18px; border-radius:999px; background:currentColor; }
 body.app.plochy .s-nabidka .mod .lbl { color:var(--neu-ink) !important; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; text-align:left; text-shadow:none !important; }
+body.app.plochy .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
+body.app.plochy .s-nabidka .najezd .mods > .mod { animation:none; will-change:auto; }
 body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
 body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:var(--neu-ink); filter:none; transform:none; }
@@ -15258,8 +15261,8 @@ body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline
   body.app.plochy .dock .console-toolbar { min-height:42px; height:42px; }
   body.app.plochy .dock .slots { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
   body.app.plochy .dock .slots .bok-p { height:44px; min-height:44px; gap:3px; padding:3px; }
-  body.app.plochy .dock .slots .bok-p svg { width:17px; height:17px; }
-  body.app.plochy .dock .slots .bok-p .nm { font-size:10px; line-height:13px; }
+  body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; }
+  body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:14px; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding-top:192px !important; scroll-padding-top:192px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:150px; }
@@ -16030,7 +16033,7 @@ font-size: 8pt;
       <div class="q-seznam">
         <div class="q-polozka">
           <span class="telo">
-            <span>Tap the four-field mark</span>
+            <span>Tap the centered menu key</span>
             <span class="druhy">Workspace menu</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
@@ -65955,10 +65958,9 @@ window.Etalon = window.Etalon || {};
   'use strict';
 var D = window.Etalon.data;
 var SPINAC_MENU = '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<rect x="4" y="4" width="6" height="6" rx="2"/>' +
-    '<rect x="14" y="4" width="6" height="6" rx="2"/>' +
-    '<rect x="4" y="14" width="6" height="6" rx="2"/>' +
-    '<rect x="14" y="14" width="6" height="6" rx="2"/></svg>';
+    '<path d="M5 7.5h14"/>' +
+    '<path d="M5 12h10"/>' +
+    '<path d="M5 16.5h14"/></svg>';
 var TICHO = { cvak: function () {}, nastavZvuk: function () {} };
   var STUJ = {
     odometr: function (el, t) { if (el) el.textContent = t; },
@@ -66158,6 +66160,23 @@ radekUctu(pohled);
 (p.kam === null && !p.skin ? radekPovelu() : '');
     }).join('');
   }
+function oznacMenuPredchozi() {
+    var menu = pohledy.nabidka;
+    if (!menu) return;
+    var radky = menu.querySelectorAll('.mods > .mod[data-go]');
+    radky.forEach(function (radek) {
+      radek.classList.remove('je-aktualni');
+      radek.removeAttribute('data-menu-current');
+      radek.removeAttribute('aria-label');
+    });
+    var aktualniRadek = predchoziModul && menu.querySelector('.mods > .mod[data-go="' + predchoziModul + '"]');
+    if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods > .mod[data-go="' + DOMOV + '"]');
+    if (!aktualniRadek) return;
+    aktualniRadek.classList.add('je-aktualni');
+    aktualniRadek.setAttribute('data-menu-current', 'true');
+    var popisek = aktualniRadek.querySelector('.lbl');
+    aktualniRadek.setAttribute('aria-label', (popisek ? popisek.textContent : 'Workspace') + ', current workspace');
+  }
 function slotyKresli() {
     var n = D.db.nastaveni;
     var zapnute = MODULY();
@@ -66206,7 +66225,7 @@ var maDosed = jeVSeznamu(aktivniSlot);
           '</nav>' +
           '<i class="well-round"></i>' +
 '<button class="medallion menu-spoustec neu-btn" data-medailon' +
-          ' aria-label="Open workspace menu" aria-haspopup="true"' +
+          ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
           ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
           '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }
@@ -66477,6 +66496,7 @@ vstupKdy = Date.now();
     vstupDorovnano = false;
     vykresli(jmeno);
     slotyKresli();
+    if (jmeno === 'nabidka') oznacMenuPredchozi();
 if (klid) {
       if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
     } else {
@@ -66933,7 +66953,7 @@ function dosah(koren) {
     kryty(koren);
   }
 var klavesnice = false;
-  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, Escape: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
 document.addEventListener('keydown', function (e) {
     if (KLAVESY[e.key]) klavesnice = true;
   }, true);
@@ -66949,7 +66969,12 @@ function prvniOstre(pohled) {
   }
 function usadZaostreni(cil, dozadu, zPohledu, zArg) {
     var kam = null;
-    if (dozadu && zPohledu && zArg) {
+if (dozadu && zPohledu === 'nabidka') {
+      kam = cil.querySelector('.menu-spoustec') ||
+        (predchoziModul && cil.querySelector('.dock [data-go="' + predchoziModul + '"]'));
+      if (kam && kam.offsetParent === null) kam = null;
+    }
+    if (!kam && dozadu && zPohledu && zArg) {
       try {
         kam = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
       } catch (e) { kam = null; }

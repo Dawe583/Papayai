@@ -450,7 +450,7 @@ async function waitForPanelFaces(page) {
             return nodes.flatMap(node => [node.textContent, getComputedStyle(node, '::before').content, getComputedStyle(node, '::after').content]).join(' ');
           });
           assert(!plus.includes('+'), 'The workspace launcher must not expose the old plus sign');
-          assert.equal(await menu.locator('.menu-znak').count(), 1, 'The launcher must use the four-field workspace mark');
+          assert.equal(await menu.locator('.menu-znak').count(), 1, 'The launcher must expose one workspace menu mark');
           const slots = await page.locator('.view.on .dock .slots .slot').evaluateAll(xs => xs.map(x => {
             const b = x.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
             return { width: b.width, height: b.height, left: b.left, right: b.right, clickable: x === hit || x.contains(hit) };

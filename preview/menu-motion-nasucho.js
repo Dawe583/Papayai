@@ -93,8 +93,24 @@ async function point(page, locator) {
           });
           settled(await snapshot(page), 'nabidka', tag + '/entry');
           const observed = timeline.some(f => f.t >= 50 && f.elements.some(e => !restingTransform(e.transform) || Number(e.opacity) < .99));
+          const rowMotion = timeline.some(f => f.t >= 50 && f.elements.some(e => /(^|\s)mod(\s|$)/.test(e.cls) && (!restingTransform(e.transform) || Number(e.opacity) < .99)));
           check(reducedMotion === 'reduce' || observed, tag + '/normal-motion-present', timeline);
+          check(!rowMotion, tag + '/menu-rows-do-not-redraw', timeline.filter(f => f.t >= 50 && f.elements.some(e => /(^|\s)mod(\s|$)/.test(e.cls) && (!restingTransform(e.transform) || Number(e.opacity) < .99))));
           check(reducedMotion !== 'reduce' || !observed, tag + '/reduced-motion-settled-by-50ms', timeline.filter(f => f.t >= 50 && f.elements.some(e => !restingTransform(e.transform) || Number(e.opacity) < .99)));
+          if (width < 900) {
+            const launcher = page.locator(menu + ' .menu-spoustec');
+            check(await launcher.getAttribute('aria-expanded') === 'true', tag + '/launcher-expanded', await snapshot(page));
+            check(await launcher.getAttribute('aria-label') === 'Close workspace menu', tag + '/launcher-close-label', await snapshot(page));
+          }
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(650);
+          const escapeFocus = await page.evaluate(() => ({ route: document.querySelector('.view.on')?.dataset.view,
+            launcher: document.activeElement?.matches('.menu-spoustec'),
+            module: document.activeElement?.dataset.go,
+            tag: document.activeElement?.tagName }));
+          check(escapeFocus.route === 'prehled', tag + '/escape-route', escapeFocus);
+          check(width < 900 ? escapeFocus.launcher : escapeFocus.module === 'prehled', tag + '/escape-focus-return', escapeFocus);
+          await go(page, 'nabidka');
           const routes = await page.locator(menu + ' .mods > .mod').evaluateAll(els => els.map(el => el.dataset.go));
           check(routes.length === 16 && new Set(routes).size === routes.length, tag + '/route-inventory', routes);
           const row = page.locator(menu + ' .mods > .mod').first();

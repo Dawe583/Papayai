@@ -30,17 +30,15 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // SPOUSTEC PRACOVNIHO MENU
   //
-  // Prostredni tlacitko neni nova polozka ani zkratka pro zapis. Je to
-  // jediny spoustec mapy pracovist. Ctverice zaoblenych poli opakuje
-  // geometrii rozcestniku a zustava citelna v 24 bodech bez textu,
-  // obrazku nebo cizi barvy. Zadne SVG id, tedy zadne kolize mezi
-  // kopiemi docku ve vsech pohledech.
+  // Prostredni tlacitko otevre jen mapu pracovist. Tri presne tahy jsou
+  // citelnejsi nez puvodni ctyri dlazdice a neopakuji samotnou mrizku
+  // nabidky. Kratsi prostredni tah drzi znacku vlastni, ale stale ji lze
+  // okamzite precist jako Menu. Bez SVG id, tedy bez kolizi mezi docky.
   // ============================================================
   var SPINAC_MENU = '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<rect x="4" y="4" width="6" height="6" rx="2"/>' +
-    '<rect x="14" y="4" width="6" height="6" rx="2"/>' +
-    '<rect x="4" y="14" width="6" height="6" rx="2"/>' +
-    '<rect x="14" y="14" width="6" height="6" rx="2"/></svg>';
+    '<path d="M5 7.5h14"/>' +
+    '<path d="M5 12h10"/>' +
+    '<path d="M5 16.5h14"/></svg>';
 
   // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
   // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
@@ -457,6 +455,27 @@ window.Etalon = window.Etalon || {};
     }).join('');
   }
 
+  /** Menu si pamatuje posledni pracovni prostor jedinou tichou linkou.
+      Neni to dalsi karta ani druha navigace. Pri otevreni se zmeni jen
+      trida jednoho radku, takze se kvuli orientaci neprekresli cela mrizka. */
+  function oznacMenuPredchozi() {
+    var menu = pohledy.nabidka;
+    if (!menu) return;
+    var radky = menu.querySelectorAll('.mods > .mod[data-go]');
+    radky.forEach(function (radek) {
+      radek.classList.remove('je-aktualni');
+      radek.removeAttribute('data-menu-current');
+      radek.removeAttribute('aria-label');
+    });
+    var aktualniRadek = predchoziModul && menu.querySelector('.mods > .mod[data-go="' + predchoziModul + '"]');
+    if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods > .mod[data-go="' + DOMOV + '"]');
+    if (!aktualniRadek) return;
+    aktualniRadek.classList.add('je-aktualni');
+    aktualniRadek.setAttribute('data-menu-current', 'true');
+    var popisek = aktualniRadek.querySelector('.lbl');
+    aktualniRadek.setAttribute('aria-label', (popisek ? popisek.textContent : 'Workspace') + ', current workspace');
+  }
+
   function slotyKresli() {
     var n = D.db.nastaveni;
     var zapnute = MODULY();
@@ -532,7 +551,7 @@ window.Etalon = window.Etalon || {};
           // .view[data-view="nabidka"] v etalon.css a značka zůstává
           // pro všechny obrazovky táž.
           '<button class="medallion menu-spoustec neu-btn" data-medailon' +
-          ' aria-label="Open workspace menu" aria-haspopup="true"' +
+          ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
           ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
           '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }
@@ -1093,6 +1112,7 @@ window.Etalon = window.Etalon || {};
     vstupDorovnano = false;
     vykresli(jmeno);
     slotyKresli();
+    if (jmeno === 'nabidka') oznacMenuPredchozi();
     // Odchod staré karty, příchod nové a rozjezd obsahu po lamelách.
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
     // ní: kdyby zmizel dřív, neměl by odchod co animovat. Při sníženém
@@ -1847,7 +1867,7 @@ window.Etalon = window.Etalon || {};
   // obrazovky přesazuje jen tomu, kdo chodí klávesnicí. Myši by skok
   // zaostření odrolovával seznam pod rukou a nikdo by nevěděl proč.
   var klavesnice = false;
-  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, Escape: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
 
   document.addEventListener('keydown', function (e) {
     if (KLAVESY[e.key]) klavesnice = true;
@@ -1874,7 +1894,14 @@ window.Etalon = window.Etalon || {};
       posadí na první prvek obsahu, tedy na detailu na tlačítko zpět. */
   function usadZaostreni(cil, dozadu, zPohledu, zArg) {
     var kam = null;
-    if (dozadu && zPohledu && zArg) {
+    // Escape z Menu vraci fokus na ovladac, ktery stejnou cestu otevira.
+    // Na telefonu je to launcher, na stole radek posledniho modulu.
+    if (dozadu && zPohledu === 'nabidka') {
+      kam = cil.querySelector('.menu-spoustec') ||
+        (predchoziModul && cil.querySelector('.dock [data-go="' + predchoziModul + '"]'));
+      if (kam && kam.offsetParent === null) kam = null;
+    }
+    if (!kam && dozadu && zPohledu && zArg) {
       try {
         kam = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
       } catch (e) { kam = null; }
