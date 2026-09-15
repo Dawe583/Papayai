@@ -342,15 +342,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // v úpravě štítek vedle jména. Do 20. srpna to byla dvě malá čísla
     // u pravého horního rohu značky, tedy vlastní kresba tam, kde
     // knihovna součástku má.
-    // ZÁŘ POD PRSTEM, vlna 11. Prázdná značka, kterou rozsvěcí pohyb.js
-    // (nasvit) v místě dotyku; recept drží etalon.css, oddíl SKLO,
-    // DRUHÁ ÚROVEŇ. Apple to na Liquid Glass popisuje doslova: "the
-    // material illuminates from within, the glow starts directly
-    // beneath the finger" (WWDC 2025, 219). Do vlny 11 nemělo ťuknutí
-    // do řádku nabídky jiný následek než pokles krytí o pětinu.
-    // Statický opis pro galerii ji nese taky, viz 02-nabidka.html.
+    // Odezvu dotyku vlastní společná třída klik. Menu proto nepřidává
+    // vlastní zář ani transformaci, které by při volbě pohnuly řádkem.
     return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
-      '<span class="q-polozka klik zari"><i class="zar"></i>' +
+      '<span class="q-polozka klik">' +
       '<span class="znak"><span class="q-odznak">' +
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + m.ico + '</svg>' +
       (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
@@ -358,16 +353,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
       (edit ? '<span class="akce"><span class="q-chip mala prijel' +
         (vyp ? '' : ' uspech') + '">' + (vyp ? 'Off' : 'On') + '</span></span>' : '') +
-      // Linka zdola z rodiny q-reflektor (druhá vlna). Ve statickém
-      // opisu 02-nabidka.html stojí táž značka, aby galerie a appka
-      // ukazovaly jednu dlaždici, ne dvě.
-      '<i class="q-reflektor-linka" aria-hidden="true"></i>' +
       '</span></button>';
   }
 
   /** Obsazení lišty do BOKU nabídky. Nabídka je mapa míst; lišta jsou
       čtyři z nich, na které se dá sáhnout bez ní. Které to jsou, se
-      z mřížky značek přečíst nedá, protože ta je řadí podle modulů,
+      ze seznamu přečíst nedá, protože ten je řadí podle modulů,
       ne podle slotů. */
   function kodListy() {
     return '<span class="lbl">In the dock</span>' +
@@ -397,68 +388,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '<div class="pod mt1">Nothing is waiting.</div>');
   }
 
-  /* REFLEKTOR A ŘAZENÝ PŘÍCHOD MŘÍŽKY MODULŮ, druhá vlna.
+  // Menu má tři čitelné skupiny na jedné ploše. Skupina mění jen
+  // informační hierarchii, ne pořadí ani dostupnost cílů.
+  var MENU_SKUPINY = [
+    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
+    { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
+    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'report', 'automation', 'nastaveni'] }
+  ];
 
-     Kokonut UI spotlight-cards.tsx 2.0.0 (svit, linka, náklon) přes
-     preview/kokonut.css a kokonut.js; motion.dev/docs/stagger, Motion
-     12.23 (from: index) přes P.stagger.
-
-     TŘÍDU DLAŽDICE NELZE NAPSAT DO ZNAČKY. build.py hledá ve statickém
-     opisu doslova <button class="mod" data-go="...">, jinak se nabídka
-     galerie a nabídka appky nedají porovnat; s druhou třídou v atributu
-     by výraz nenašel ani jeden z osmnácti modulů. Třída se proto
-     dosazuje tady, po vykreslení.
-
-     NAVĚŠENÍ SE MUSÍ NATÁHNOUT ZNOVU. kokonut.js si na obalu drží
-     příznak k1reflektor a posluchače věší na dlaždice, které v tu chvíli
-     existují; kresliNabidku ale mřížku přepisuje celou (innerHTML) při
-     každé změně dat, takže by po prvním překreslení nezůstal ani jeden.
-     Příznak se proto sundá a navesit() se pustí na obal znovu.
-
-     ODKUD SE MŘÍŽKA ROZJEDE. Z modulu, ze kterého se sem právě přišlo
-     (app.js, predchoziModul). Krok 18 ms a strop 17 kroků, tedy týchž
-     306 ms jako u žebříku nth-child ve fragmentu, jen se pořadí počítá
-     od jedné dlaždice, ne od levého horního rohu. Když se přišlo
-     odjinud než z modulu, zdroj je nula a mřížka se rozjede jako dřív. */
-  /* Pohled, ze kterého se do nabídky přišlo. app.js si ho drží
-     v predchoziModul, ale ven ho nevystrkuje (Etalon.app má arg,
-     aktualni a brana, nic víc), a app.js patří v téhle vlně jinému
-     staviteli. Čte se proto z adresy: jdi() zapisuje location.hash
-     (app.js:1050) při každém přechodu, takže poslední hash, který není
-     nabidka, JE ten modul. Bez window.addEventListener zůstane null
-     a mřížka se rozjede od levého horního rohu jako dřív. */
-  var predchoziPohled = null;
-  if (window.addEventListener) {
-    window.addEventListener('hashchange', function () {
-      var ted = (location.hash || '').replace('#', '').split(':')[0];
-      if (ted && ted !== 'nabidka') predchoziPohled = ted;
-    });
-  }
-
-  function reflektorMrizky(el, videt, prestavena) {
-    var mods = p(el, 'mods');
-    if (!mods) return;
-    var deti = [].slice.call(mods.children);
-    deti.forEach(function (m) { m.classList.add('q-reflektor-dlazdice'); });
-
-    var odkud = 0;
-    var kam = predchoziPohled;
-    if (kam) {
-      for (var i = 0; i < videt.length; i++) {
-        if (videt[i].kam === kam) { odkud = i; break; }
-      }
-    }
-    mods.setAttribute('data-odkud', String(odkud));
-    if (typeof P.stagger === 'function') P.stagger(deti, odkud, 17, 'easeOut');
-
-    var K = window.Etalon.kokonut;
-    // Posluchače reflektoru věšíme znovu jen po skutečné přestavbě
-    // mřížky. Při obyčejném návratu do nabídky zůstaly stejné uzly i
-    // listener a opakované navesit() jen blokovalo první snímek.
-    if (K && typeof K.navesit === 'function' && (prestavena || !mods.dataset.k1reflektor)) {
-      delete mods.dataset.k1reflektor;
-      K.navesit(mods);
-    }
+  function seskupMenu(videt, edit) {
+    var podle = {};
+    videt.forEach(function (m) { podle[m.kam] = m; });
+    return MENU_SKUPINY.map(function (skupina) {
+      var radky = skupina.cile.map(function (kam) {
+        return podle[kam] ? znackaModulu(podle[kam], edit) : '';
+      }).join('');
+      if (!radky) return '';
+      var id = 'menu-skupina-' + skupina.id;
+      return '<section class="menu-skupina" data-menu-group="' + skupina.id + '" aria-labelledby="' + id + '">' +
+        '<h2 id="' + id + '" class="menu-skupina-nazev">' + skupina.nazev + '</h2>' +
+        '<div class="menu-radky">' + radky + '</div></section>';
+    }).join('') + '<i class="menu-vyber" aria-hidden="true"></i>';
   }
 
   function kresliNabidku(el) {
@@ -472,12 +422,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
 
     var mods = p(el, 'mods');
-    var kod = videt.map(function (m) {
-      return znackaModulu(m, edit);
-    }).join('');
-    var prestavena = !!mods && mods.dataset.slozeno !== kod;
+    var kod = seskupMenu(videt, edit);
     slozeni(mods, kod);
-    reflektorMrizky(el, videt, prestavena);
 
     // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
     // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má

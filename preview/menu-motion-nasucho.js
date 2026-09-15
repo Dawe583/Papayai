@@ -81,10 +81,12 @@ async function point(page, locator) {
             const frames = [], start = performance.now();
             while (performance.now() - start < 850) {
               const view = document.querySelector('.view[data-view="nabidka"]');
-              const els = [view, view.querySelector('.stage'), view.querySelector('.console-main'), ...view.querySelectorAll('.mods > .mod')].filter(Boolean);
+              const els = [view, view.querySelector('.stage'), view.querySelector('.console-main'), ...view.querySelectorAll('.mods .mod')].filter(Boolean);
               frames.push({ t: Math.round(performance.now() - start), elements: els.map(el => {
                 const s = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
                 return { cls: el.className, opacity: s.opacity, transform: s.transform, translate: s.translate,
+                  rect: { x: r.x, y: r.y, width: r.width, height: r.height }, animator: el.dataset.animator || '',
                   animations: el.getAnimations().map(a => ({ name: a.animationName || a.transitionProperty || 'WAAPI', state: a.playState })) };
               }) });
               await new Promise(requestAnimationFrame);
@@ -111,10 +113,29 @@ async function point(page, locator) {
           check(escapeFocus.route === 'prehled', tag + '/escape-route', escapeFocus);
           check(width < 900 ? escapeFocus.launcher : escapeFocus.module === 'prehled', tag + '/escape-focus-return', escapeFocus);
           await go(page, 'nabidka');
-          const routes = await page.locator(menu + ' .mods > .mod').evaluateAll(els => els.map(el => el.dataset.go));
+          const routes = await page.locator(menu + ' .mods .mod').evaluateAll(els => els.map(el => el.dataset.go));
           check(routes.length === 16 && new Set(routes).size === routes.length, tag + '/route-inventory', routes);
-          const row = page.locator(menu + ' .mods > .mod').first();
+          const row = page.locator(menu + ' .mods .mod').first();
           const face = row.locator('.q-polozka');
+          const engines = await page.evaluate(() => ({
+            panel: document.querySelector('.view.on .console-main')?.dataset.animator,
+            indicator: document.querySelector('.view.on .menu-vyber')?.dataset.animator
+          }));
+          check(reducedMotion === 'reduce' || engines.panel === 'motion', tag + '/motion-panel-runtime', engines);
+          check(reducedMotion === 'reduce' || engines.indicator === 'animejs', tag + '/anime-indicator-runtime', engines);
+          const redrawnSelection = await page.evaluate(async () => {
+            const mods = document.querySelector('.view.on .mods');
+            delete mods.dataset.slozeno;
+            Etalon.app.prekresli();
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            const current = document.querySelector('.view.on .mod.je-aktualni');
+            const indicator = document.querySelector('.view.on .menu-vyber');
+            const a = current?.getBoundingClientRect(), b = indicator?.getBoundingClientRect();
+            return { current: current?.dataset.go, aria: current?.getAttribute('aria-current'),
+              aligned: !!a && !!b && ['x', 'y', 'width', 'height'].every(key => Math.abs(a[key] - b[key]) <= 1) };
+          });
+          check(!!redrawnSelection.current && redrawnSelection.aria === 'location' && redrawnSelection.aligned,
+            tag + '/selection-survives-live-redraw', redrawnSelection);
           await page.mouse.move(1, 1);
           const idle = await face.evaluate(el => ({ transform: getComputedStyle(el).transform, background: getComputedStyle(el).backgroundColor }));
           await point(page, row);
@@ -133,10 +154,23 @@ async function point(page, locator) {
           settled(released, 'nabidka', tag + '/drag-out');
           const reset = await face.evaluate(el => ({ transform: getComputedStyle(el).transform, background: getComputedStyle(el).backgroundColor }));
           check(JSON.stringify(reset) === JSON.stringify(idle), tag + '/hover-reset', { idle, reset });
+          await go(page, 'nabidka');
+          await page.locator(menu + ' .mods [data-go="' + routes[0] + '"]').click();
+          const quietExit = await page.evaluate(() => {
+            const oldMenu = document.querySelector('.view[data-view="nabidka"]');
+            const dock = document.querySelector('.view.on .dock');
+            return { active: [...document.querySelectorAll('.view.on')].map(x => x.dataset.view),
+              oldClasses: oldMenu.className,
+              oldAnimations: oldMenu.getAnimations({ subtree: true }).length,
+              dockAnimations: dock ? [...dock.querySelectorAll('.slot')].reduce((n, slot) => n + slot.getAnimations({ subtree: true }).length, 0) : 0 };
+          });
+          check(quietExit.active.length === 1 && quietExit.active[0] === routes[0], tag + '/quiet-exit-route', quietExit);
+          check(!/odchazi/.test(quietExit.oldClasses) && quietExit.oldAnimations === 0, tag + '/menu-does-not-slide-on-choice', quietExit);
+          check(quietExit.dockAnimations === 0, tag + '/dock-does-not-shift-on-choice', quietExit);
           const navigated = [];
           for (const route of routes) {
             await go(page, 'nabidka');
-            await page.locator(menu + ' .mods > [data-go="' + route + '"]').click();
+            await page.locator(menu + ' .mods [data-go="' + route + '"]').click();
             await page.mouse.move(1, 1);
             await page.waitForTimeout(650);
             settled(await snapshot(page), route, tag + '/pointer/' + route);
@@ -151,7 +185,7 @@ async function point(page, locator) {
           const keyboard = [];
           for (const [i, route] of routes.entries()) {
             await go(page, 'nabidka');
-            const target = page.locator(menu + ' .mods > [data-go="' + route + '"]');
+            const target = page.locator(menu + ' .mods [data-go="' + route + '"]');
             await target.focus();
             check(await target.evaluate(el => getComputedStyle(el).outlineStyle === 'solid'), tag + '/focus-ring/' + route, await snapshot(page));
             await page.keyboard.press(i % 2 ? 'Space' : 'Enter');
@@ -177,7 +211,7 @@ async function point(page, locator) {
           });
           for (const route of routes.slice(0, 8)) {
             await go(page, 'nabidka', 25);
-            await point(page, page.locator(menu + ' .mods > [data-go="' + route + '"]'));
+            await point(page, page.locator(menu + ' .mods [data-go="' + route + '"]'));
             await page.mouse.down();
             await page.mouse.up();
             await page.waitForTimeout(25);

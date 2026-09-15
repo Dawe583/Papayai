@@ -477,18 +477,27 @@ async function waitForPanelFaces(page) {
           await page.mouse.up();
           await page.waitForTimeout(50);
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka', 'Holding or tapping the launcher may only open the workspace menu');
-          assert.equal(await page.locator('.view.on .mods > .mod:not([data-menu-utility])').count(), 15, 'Mobile menu must retain all fifteen destinations');
-          assert.equal(await page.locator('.view.on .mods > .mod[data-menu-utility][data-go="zapis"]').count(), 1, 'Voice capture must be one explicit menu utility');
+          assert.equal(await page.locator('.view.on .mods .mod:not([data-menu-utility])').count(), 15, 'Mobile menu must retain all fifteen destinations');
+          assert.equal(await page.locator('.view.on .mods .mod[data-menu-utility][data-go="zapis"]').count(), 1, 'Voice capture must be one explicit menu utility');
           const centered = await page.locator('.view.on .console-main').evaluate(x => {
             const b = x.getBoundingClientRect();
-            const dock = x.closest('.view').querySelector('.dock').getBoundingClientRect();
-            return { x: b.x + b.width / 2, top: b.top, bottom: b.bottom, height: b.height, dockTop: dock.top };
+            const view = x.closest('.view');
+            const stage = view.querySelector('.stage');
+            const dock = view.querySelector('.dock').getBoundingClientRect();
+            return { x: b.x + b.width / 2, top: b.top, height: b.height, dockTop: dock.top,
+              scrollHeight: stage.scrollHeight, clientHeight: stage.clientHeight };
           });
           assert(Math.abs(centered.x - 201) <= 1, 'Mobile workspace menu must be horizontally centered');
-          // Compact command rows replace the old vertically centered tile wall.
-          // Assert density and reachability, not a forced half-screen spacer.
-          assert(centered.top >= 0 && centered.top <= 80 && centered.height <= 540 && centered.bottom <= centered.dockTop - 8,
-            'Compact Menu must start near the top and fit entirely above the launcher: ' + JSON.stringify(centered));
+          assert(centered.top >= 0 && centered.top <= 80 && centered.scrollHeight > centered.clientHeight,
+            'Grouped Menu must start near the top and scroll inside its stage: ' + JSON.stringify(centered));
+          const finalClearance = await page.locator('.view.on .stage').evaluate(stage => {
+            stage.scrollTop = stage.scrollHeight;
+            const view = stage.closest('.view');
+            const last = view.querySelector('[data-menu-utility]').getBoundingClientRect();
+            const dock = view.querySelector('.dock').getBoundingClientRect();
+            return dock.top - last.bottom;
+          });
+          assert(finalClearance >= 8, 'The final Menu row must clear the fixed dock after scrolling: ' + finalClearance);
           await page.locator('.view.on [data-menu-utility][data-go="zapis"]').click();
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'zapis', 'Voice utility must open Capture without using the launcher');
           assert.equal(await page.locator('.view.on [data-hlas-toggle]').count(), 1, 'Capture must expose its own recording control');
@@ -499,7 +508,7 @@ async function waitForPanelFaces(page) {
           await voiceControl.click();
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'hromadka', 'Second Capture click must stop and save the note');
           await page.evaluate(() => Etalon.app.jdi('nabidka'));
-          const held = page.locator('.view.on .mods > .mod[data-go="prehled"]');
+          const held = page.locator('.view.on .mods .mod[data-go="prehled"]');
           await held.hover();
           await page.mouse.down();
           await page.waitForTimeout(600);

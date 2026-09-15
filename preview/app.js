@@ -455,25 +455,101 @@ window.Etalon = window.Etalon || {};
     }).join('');
   }
 
-  /** Menu si pamatuje posledni pracovni prostor jedinou tichou linkou.
-      Neni to dalsi karta ani druha navigace. Pri otevreni se zmeni jen
-      trida jednoho radku, takze se kvuli orientaci neprekresli cela mrizka. */
-  function oznacMenuPredchozi() {
+  var menuRozmerHlidac = null;
+  var menuRozmerObal = null;
+  var menuRozmerSirka = 0;
+
+  /** Jediný výběrový povrch Menu. Řádek nese jen význam a přístupnost,
+      zatímco hloubku kreslí jeden samostatný indikátor pod ním. */
+  function oznacMenuPredchozi(bezEfektu) {
     var menu = pohledy.nabidka;
     if (!menu) return;
-    var radky = menu.querySelectorAll('.mods > .mod[data-go]');
+    var radky = menu.querySelectorAll('.mods .mod[data-go]');
     radky.forEach(function (radek) {
       radek.classList.remove('je-aktualni');
       radek.removeAttribute('data-menu-current');
+      radek.removeAttribute('aria-current');
       radek.removeAttribute('aria-label');
     });
-    var aktualniRadek = predchoziModul && menu.querySelector('.mods > .mod[data-go="' + predchoziModul + '"]');
-    if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods > .mod[data-go="' + DOMOV + '"]');
-    if (!aktualniRadek) return;
+    var aktualniRadek = predchoziModul && menu.querySelector('.mods .mod[data-go="' + predchoziModul + '"]');
+    if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods .mod[data-go="' + DOMOV + '"]');
+    var obal = menu.querySelector('.mods');
+    var vyber = obal && obal.querySelector(':scope > .menu-vyber');
+    if (!aktualniRadek || !vyber) return;
+    if (window.ResizeObserver && menuRozmerObal !== obal) {
+      if (menuRozmerHlidac) menuRozmerHlidac.disconnect();
+      menuRozmerObal = obal;
+      menuRozmerSirka = obal.getBoundingClientRect().width;
+      menuRozmerHlidac = new ResizeObserver(function () {
+        var sirka = obal.getBoundingClientRect().width;
+        if (Math.abs(sirka - menuRozmerSirka) < 0.5) return;
+        menuRozmerSirka = sirka;
+        if (aktualni === 'nabidka') oznacMenuPredchozi(true);
+      });
+      menuRozmerHlidac.observe(obal);
+    }
+    var A = window.anime;
+    if (bezEfektu && A && typeof A.remove === 'function') A.remove(vyber);
+
     aktualniRadek.classList.add('je-aktualni');
     aktualniRadek.setAttribute('data-menu-current', 'true');
+    aktualniRadek.setAttribute('aria-current', 'location');
     var popisek = aktualniRadek.querySelector('.lbl');
     aktualniRadek.setAttribute('aria-label', (popisek ? popisek.textContent : 'Workspace') + ', current workspace');
+
+    var r = aktualniRadek.getBoundingClientRect();
+    var o = obal.getBoundingClientRect();
+    vyber.style.left = (r.left - o.left) + 'px';
+    vyber.style.top = (r.top - o.top) + 'px';
+    vyber.style.width = r.width + 'px';
+    vyber.style.height = r.height + 'px';
+    vyber.style.opacity = '1';
+    vyber.style.transform = '';
+    if (bezEfektu) return;
+
+    if (snizenyPohyb() || !A || typeof A.animate !== 'function') {
+      vyber.removeAttribute('data-animator');
+      return;
+    }
+    if (typeof A.remove === 'function') A.remove(vyber);
+    vyber.dataset.animator = 'animejs';
+    A.animate(vyber, {
+      opacity: [0.35, 1],
+      scaleX: [0.96, 1],
+      duration: 180,
+      ease: 'out(3)',
+      onComplete: function () { vyber.style.transform = ''; }
+    });
+  }
+
+  var menuPrechodBeh = null;
+  var menuPrechodPrvek = null;
+  var menuPrechodCas = null;
+  var menuRozmerSnimek = null;
+
+  /** Přechod přes Menu nikdy nemění polohu. Motion řídí jen krátké krytí
+      cílové plochy; globální posun obrazovek a slotů se pro tuto cestu
+      vypíná. */
+  function menuPrechod(cil, jeMenu) {
+    if (!cil) return;
+    cil.classList.add('menu-bez-posunu');
+    clearTimeout(menuPrechodCas);
+    menuPrechodCas = setTimeout(function () { cil.classList.remove('menu-bez-posunu'); }, 240);
+    var prvek = jeMenu ? cil.querySelector('.console-main') : cil.querySelector('.stage');
+    var M = window.Etalon.motion;
+    if (!prvek || snizenyPohyb() || !M || !M.hotovo || typeof M.animate !== 'function') {
+      if (prvek) { prvek.style.opacity = ''; prvek.removeAttribute('data-animator'); }
+      return;
+    }
+    if (menuPrechodBeh && typeof menuPrechodBeh.stop === 'function') menuPrechodBeh.stop();
+    if (menuPrechodPrvek && menuPrechodPrvek !== prvek) menuPrechodPrvek.style.opacity = '';
+    menuPrechodPrvek = prvek;
+    prvek.dataset.animator = 'motion';
+    prvek.style.opacity = '0.72';
+    menuPrechodBeh = M.animate(prvek, { opacity: [0.72, 1] }, { duration: 0.195, ease: 'easeOut' });
+    if (menuPrechodBeh && menuPrechodBeh.finished) {
+      menuPrechodBeh.finished.then(function () { prvek.style.opacity = ''; })['catch'](function () {});
+    }
   }
 
   function slotyKresli() {
@@ -950,6 +1026,12 @@ window.Etalon = window.Etalon || {};
   // kolik obsahu pod hranou zůstalo.
   window.addEventListener('resize', function () {
     if (aktualni) hranyPohledu(pohledy[aktualni]);
+    if (aktualni === 'nabidka') {
+      cancelAnimationFrame(menuRozmerSnimek);
+      menuRozmerSnimek = requestAnimationFrame(function () {
+        menuRozmerSnimek = requestAnimationFrame(function () { oznacMenuPredchozi(true); });
+      });
+    }
     prekresliPretekleKresby();
   });
 
@@ -1085,6 +1167,7 @@ window.Etalon = window.Etalon || {};
     arg = (id === undefined || id === null) ? null : id;
 
     var stary = aktualni ? pohledy[aktualni] : null;
+    var meniMenu = jmeno === 'nabidka' || (stary && stary.dataset.view === 'nabidka');
     var dozadu = !!zpet || hloubka(jmeno) < hloubka(aktualni);
 
     // Kotouč se otočí na nabídku a zpátky. Sedí to i na cestu, která
@@ -1109,7 +1192,8 @@ window.Etalon = window.Etalon || {};
     aktualni = jmeno;
 
     vstupKdy = Date.now();
-    vstupDorovnano = false;
+    // Přes Menu se obsah neusazuje po lamelách. Klik mění místo, ne celý obraz.
+    vstupDorovnano = !!meniMenu;
     vykresli(jmeno);
     slotyKresli();
     if (jmeno === 'nabidka') oznacMenuPredchozi();
@@ -1117,15 +1201,17 @@ window.Etalon = window.Etalon || {};
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
     // ní: kdyby zmizel dřív, neměl by odchod co animovat. Při sníženém
     // pohybu žádný přechod: stará karta zmizí hned a nová stojí.
-    if (klid) {
+    if (klid || meniMenu) {
       if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
+      if (meniMenu) menuPrechod(cil, jmeno === 'nabidka');
     } else {
       P.prechod(stary, cil, dozadu);
       // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
       // místo titulku detailu (motion.dev layoutId, Motion 12.23).
       stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
     }
-    slotyPrepni(cil, stary);
+    if (meniMenu) bokZastavka(cil.querySelector('.dock'));
+    else slotyPrepni(cil, stary);
     hranyPohledu(cil);
     // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
     // vynulované ploše a stará zemře i s případnou setrvačností.
@@ -1195,6 +1281,7 @@ window.Etalon = window.Etalon || {};
       stulTexty(el, jmeno);
       navesRodiny(el);
       navazHlasovyModul(el.querySelector('[data-hlas-toggle]'));
+      if (jmeno === 'nabidka' && aktualni === 'nabidka') oznacMenuPredchozi(true);
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');

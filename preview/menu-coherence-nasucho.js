@@ -8,6 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
 const { bezSite } = require('./sit.js');
 const root = path.join(__dirname, '..');
 (async () => {
+  assert(fs.readFileSync(path.join(__dirname, 'anime', 'anime.umd.min.js'), 'utf8').includes('@version v4.5.0'), 'Vendored Anime.js must remain version 4.5.0');
   const browser = await chromium.launch({ headless: true });
   const results = [];
   const errors = [];
@@ -33,18 +34,24 @@ const root = path.join(__dirname, '..');
           const rect = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom }; };
           return {
             main: rect(main), dock: rect(dock),
-            headingShadow: getComputedStyle(view.querySelector('.nabHlava > .lbl')).textShadow,
+            headingShadow: getComputedStyle(view.querySelector('.nabHlava .lbl')).textShadow,
             gridShadow: getComputedStyle(mods).boxShadow,
             launcher: (() => {
               const icon = dock.querySelector('.menu-znak');
               return icon ? { paths: icon.querySelectorAll('path').length, rects: icon.querySelectorAll('rect').length } : null;
             })(),
-            currentRows: [...mods.querySelectorAll(':scope > .mod.je-aktualni')].map(button => button.dataset.go),
+            groups: [...mods.querySelectorAll(':scope > .menu-skupina')].map(group => group.dataset.menuGroup),
+            indicator: (() => { const el = mods.querySelector(':scope > .menu-vyber'); return el ? { rect: rect(el), shadow: getComputedStyle(el).boxShadow, opacity: getComputedStyle(el).opacity } : null; })(),
+            currentRows: [...mods.querySelectorAll('.mod.je-aktualni')].map(button => ({ route: button.dataset.go, rect: rect(button),
+              background: getComputedStyle(button.querySelector('.q-polozka')).backgroundColor,
+              shadow: getComputedStyle(button.querySelector('.q-polozka')).boxShadow,
+              before: getComputedStyle(button.querySelector('.q-polozka'), '::before').content })),
+            libraries: { anime: typeof window.anime?.animate === 'function', motion: !!window.Etalon?.motion?.hotovo },
             desktopDockItems: [...dock.querySelectorAll('.slots > .bok-p')].map(button => {
               const svg = button.querySelector('svg');
               return { font: parseFloat(getComputedStyle(button.querySelector('.nm')).fontSize), icon: rect(svg) };
             }),
-            rows: [...mods.querySelectorAll(':scope > .mod')].map(button => {
+            rows: [...mods.querySelectorAll('.mod')].map(button => {
               const row = button.querySelector('.q-polozka');
               const svg = row.querySelector('svg');
               const ss = getComputedStyle(svg);
@@ -58,14 +65,24 @@ const root = path.join(__dirname, '..');
         });
         const tag = width + '/' + skin;
         assert.equal(data.rows.length, 16, tag + ': all routes and Voice capture');
-        assert.equal(data.gridShadow, 'none', tag + ': menu grid must be layout, not a second box');
+        assert.notEqual(data.gridShadow, 'none', tag + ': menu destinations share one neumorphic surface');
         assert.equal(data.headingShadow, 'none', tag + ': heading must not have an embossed duplicate');
         if (width < 900) {
           assert.equal(data.launcher.rects, 0, tag + ': launcher must not use the generic four-tile mark');
           assert.equal(data.launcher.paths, 3, tag + ': launcher uses three precise menu strokes');
         }
-        assert.equal(data.currentRows.length, 1, tag + ': current workspace has one quiet marker');
-        assert(data.main.width <= 961, tag + ': menu must not stretch across a wide monitor');
+        assert.deepEqual(data.groups, ['focus', 'work', 'system'], tag + ': menu has three clear groups');
+        assert(data.libraries.anime, tag + ': Anime.js is loaded locally');
+        assert(data.libraries.motion, tag + ': Motion integration is available');
+        assert(data.indicator && data.indicator.shadow !== 'none', tag + ': one neumorphic selection indicator exists');
+        assert.equal(data.currentRows.length, 1, tag + ': exactly one row owns selection semantics');
+        assert.equal(data.currentRows[0].shadow, 'none', tag + ': selected row does not draw a second shadow');
+        assert.equal(data.currentRows[0].before, 'none', tag + ': selected row does not draw a duplicate line');
+        for (const key of ['x', 'y', 'width', 'height']) {
+          assert(Math.abs(data.indicator.rect[key] - data.currentRows[0].rect[key]) <= 1,
+            tag + ': selection indicator must match its row on ' + key + ': ' + JSON.stringify({ indicator: data.indicator.rect, row: data.currentRows[0].rect }));
+        }
+        assert(data.main.width <= 1080, tag + ': menu must not stretch across a wide monitor');
         assert(!data.overflow, tag + ': no document overflow');
         if (width >= 1280) assert(data.dock.height <= 125, tag + ': desktop chrome must stay compact');
         if (width === 1024) {
@@ -81,7 +98,34 @@ const root = path.join(__dirname, '..');
           assert.equal(row.filter, 'none', tag + '/' + row.route + ': no inversion of currentColor');
           assert(row.paths.length > 0 && row.paths.every(p => p.stroke !== 'none' && p.fill === 'none'), tag + '/' + row.route + ': all paths must have visible strokes');
         }
-        if (width < 900) assert(data.main.bottom <= data.dock.y - 8, tag + ': all menu items must fit above dock');
+        if (width < 900) {
+          const clearance = await page.evaluate(() => {
+            const view = document.querySelector('.view.on');
+            const stage = view.querySelector('.stage');
+            stage.scrollTop = stage.scrollHeight;
+            const last = view.querySelector('.mods [data-menu-utility]').getBoundingClientRect();
+            const dock = view.querySelector('.dock').getBoundingClientRect();
+            return { lastBottom: last.bottom, dockTop: dock.top };
+          });
+          assert(clearance.lastBottom <= clearance.dockTop - 8, tag + ': final menu row clears the dock after scrolling');
+          await page.evaluate(() => { document.querySelector('.view.on .stage').scrollTop = 0; });
+        }
+        if (width === 1440 && skin === 'den') {
+          await page.setViewportSize({ width: 800, height });
+          await page.waitForTimeout(40);
+          const resized = await page.evaluate(() => {
+            const row = document.querySelector('.view.on .mod.je-aktualni').getBoundingClientRect();
+            const indicator = document.querySelector('.view.on .menu-vyber').getBoundingClientRect();
+            return { row: { x: row.x, y: row.y, width: row.width, height: row.height },
+              indicator: { x: indicator.x, y: indicator.y, width: indicator.width, height: indicator.height } };
+          });
+          for (const key of ['x', 'y', 'width', 'height']) {
+            assert(Math.abs(resized.indicator[key] - resized.row[key]) <= 1,
+              tag + ': selection indicator follows a live breakpoint resize on ' + key + ': ' + JSON.stringify(resized));
+          }
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(40);
+        }
         if (process.env.PAPAYAI_MENU_SHOTS) {
           fs.mkdirSync(process.env.PAPAYAI_MENU_SHOTS, { recursive: true });
           await page.evaluate(() => document.activeElement?.blur());
@@ -89,7 +133,7 @@ const root = path.join(__dirname, '..');
           await page.screenshot({ path: path.join(process.env.PAPAYAI_MENU_SHOTS, width + '-' + skin + '.png') });
         }
         for (const row of data.rows) {
-          await page.locator('.view.on .mods > [data-go="' + row.route + '"]').click();
+          await page.locator('.view.on .mods [data-go="' + row.route + '"]').click();
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), row.route, tag + ': route ' + row.route);
           await page.evaluate(() => Etalon.app.jdi('nabidka'));
         }
