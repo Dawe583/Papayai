@@ -65,7 +65,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var O = window.Etalon.obrazovky;
 
   // ============================================================
-  // PŘIPOJENÍ JE VÝHRADNĚ Z NASTAVENÍ
+  // LOKÁLNÍ MODUL: require na začátku pro server-side / build-time
+  // ============================================================
+  var Lokalni = (typeof require === 'function') ? require('./96-lautomation-local') : null;
+  var Renderer = (typeof require === 'function') ? require('../zpravy/render') : null;
+
+  // ============================================================
+  // PŘIPOJENÍ: Tři stavy – lokální, externí, žádné
   //
   // 27. srpna se sem vestavěla adresa cizího projektu a jeho publishable
   // klíč, aby se nemuselo nic vyplňovat. 30. srpna to jde ven a připojení
@@ -393,7 +399,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       klíče, jenže ta vazba nemusí být vidět (RLS jejich projektu, nebo
       starší schéma), takže na 400 zkusí modul totéž bez firmy a řádky
       pak stojí jen na tom, co lead sám nese. */
+  function nactiLeadyLokalne(s) {
+    if (!spojeni().lokalni) return Promise.resolve([]);
+    const leady = s.db.li_leads || [];
+    const firmy = s.db.li_companies || [];
+    const mapaFirem = {};
+    (s.db.li_companies || []).forEach(function (f) {
+      if (f && f.id) mapaFirem[f.id] = f;
+    });
+    return Promise.resolve(
+      (s.db.li_leads || [])
+        .filter(function (l) { return l && l.id; })
+        .map(function (l) {
+          const firma = l.company_id ? mapaFirem[l.company_id] : null;
+          return {
+            id: l.id,
+            full_name: l.full_name || '',
+            title: l.title || '',
+            stage: l.stage || 'NEW',
+            linkedin_url: l.linkedin_url || '',
+            xray_url: l.xray_url || '',
+            created_at: l.created_at || '',
+            company_id: l.company_id || '',
+            company: firma ? {
+              name: firma.name || '',
+              segment: firma.segment || '',
+              job_url: firma.job_url || '',
+              job_title: firma.job_title || ''
+            } : null
+          };
+        })
+        .sort(function (a, b) { return (b.id || 0) - (a.id || 0); })
+        .slice(0, 50)
+    );
+  }
+
   function nactiLeady(s) {
+    if (spojeni().lokalni) return nactiLeadyLokalne(s);
     var vyber = encodeURIComponent('id,full_name,title,stage,linkedin_url,xray_url,created_at');
     var sFirmou = '/rest/v1/leads?select=' + vyber +
       encodeURIComponent(',company:companies(name,segment,job_url,job_title)') +
@@ -401,19 +443,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var bezFirmy = '/rest/v1/leads?select=' + vyber +
       '&order=id.desc&limit=50';
     return dotaz(s, sFirmou).then(function (res) {
-      // pole() bere ODPOVĚĎ, ne slib. Do 30. srpna tu stálo
-      // pole(dotaz(s, bezFirmy)), tedy pole() dostalo Promise: status
-      // na něm je undefined, takže neprošel ani prahem 400, a
-      // Array.isArray(slib.json) je nepravda, takže se vrátilo prázdné
-      // pole. Náhradní dotaz se tím pádem opravdu odeslal, jen se jeho
-      // odpověď zahodila a obrazovka nakreslila "No leads yet".
-      // Změřeno proti falešnému projektu, kde vazba leads na companies
-      // není vidět (400 na dotaz s firmou, dva řádky na dotaz bez ní):
-      // oba dotazy odešly před opravou i po ní, řádků se ale vykreslilo
-      // 0 před a 2 po a prázdný stav "No leads yet" před opravou svítil,
-      // po opravě ne. Číslo 50 tu chvíli stálo jako "po opravě 50 řádků";
-      // to je limit dotazu, ne naměřený počet, a v komentáři nemá co
-      // dělat.
       if (res.status === 400) return dotaz(s, bezFirmy).then(pole);
       return pole(res);
     });
@@ -570,6 +599,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'prazdno', false);
+      
+      // Use renderer to render the lead messages
+      var kontext = {
+        balicekId: 'leads',
+        leady: posledniLeady,
+        firma: s.db.li_companies,
+        s: s,
+        osloveni: 'Dobrý den,',
+        firmaPopis: 've vaší firmě',
+        painVeta: 'pořád spousta věcí visí na ruční práci',
+        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        pozorovaniSit: 'v agenda',
+        situaceZakaznika: 'ruční práce',
+        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        nalez: '',
+        ucetId: 'default',
+        db: s.db
+      };
+      
+      if (Renderer && Renderer.renderBalicek) {
+        var rendered = Renderer.renderBalicek('leadgen', kontext, s.db);
+        if (!rendered.chyba) {
+          // Render the main message
+          slozeni(q(el, 'seznam'), rendered.msg1);
+          // Render sidebar sections
+          kresliMujSeznam(el);
+        }
+      }
+      
       vykresliLeady(el, posledniLeady);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -915,6 +975,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       posledniPosilani = p;
       ukaz(el, 'nacti', false);
       ukaz(el, 'prazdno', false);
+      
+      // Use renderer to render the sends messages
+      var kontext = {
+        balicekId: 'automatizace',
+        p: posledniPosilani,
+        s: s,
+        osloveni: 'Dobrý den,',
+        firmaPopis: 've vaší firmě',
+        painVeta: 'pořád spousta věcí visí na ruční práci',
+        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        pozorovaniSit: 'v agenda',
+        situaceZakaznika: 'ruční práce',
+        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        nalez: '',
+        ucetId: 'default',
+        db: s.db
+      };
+      
+      if (Renderer && Renderer.renderBalicek) {
+        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
+        if (!rendered.chyba) {
+          // Render the main message
+          slozeni(q(el, 'seznam'), rendered.msg1);
+          // Render sidebar sections
+          kresliMujFronta(el);
+        }
+      }
+      
       vykresliPosilani(el, p);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -1411,6 +1501,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'accPrazdno', false);
+      
+      // Use renderer to render the accounts messages
+      var kontext = {
+        balicekId: 'automatizace',
+        ucty: u.ucty,
+        s: s,
+        osloveni: 'Dobrý den,',
+        firmaPopis: 've vaší firmě',
+        painVeta: 'pořád spousta věcí visí na ruční práci',
+        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        pozorovaniSit: 'v agenda',
+        situaceZakaznika: 'ruční práce',
+        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        nalez: '',
+        ucetId: 'default',
+        db: s.db
+      };
+      
+      if (Renderer && Renderer.renderBalicek) {
+        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
+        if (!rendered.chyba) {
+          // Render the main message
+          slozeni(q(el, 'accSeznam'), rendered.msg1);
+          // Render sidebar sections
+          kresliMujUcty(el);
+        }
+      }
+      
       vykresliUcty(el, u);
     }, function (e) {
       // Čísla hrdiny se při chybě nenulují. Nula by tvrdila, že dnes
@@ -1702,6 +1822,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'prazdno', false);
+      
+      // Use renderer to render the replies messages
+      var kontext = {
+        balicekId: 'agenti',
+        lide: o.seznam,
+        firma: s.db.li_companies,
+        s: s,
+        osloveni: 'Dobrý den,',
+        firmaPopis: 've vaší firmě',
+        painVeta: 'pořád spousta věcí visí na ruční práci',
+        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        pozorovaniSit: 'v agenda',
+        situaceZakaznika: 'ruční práce',
+        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
+        firmaNazev: 'Vaše firma',
+        nalez: '',
+        ucetId: 'default',
+        db: s.db
+      };
+      
+      if (Renderer && Renderer.renderBalicek) {
+        var rendered = Renderer.renderBalicek('agenti', kontext, s.db);
+        if (!rendered.chyba) {
+          // Render the main message
+          slozeni(q(el, 'repSeznam'), rendered.msg1);
+          // Render sidebar sections
+          kresliMujOdpovedi(el);
+        }
+      }
+      
       vykresliOdpovedi(el, o);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
