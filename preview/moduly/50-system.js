@@ -984,7 +984,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
     // Připojení k LAutomation. Textové hodnoty, ne čísla, takže míří
     // svou cestou dřív, než se pole ptá na meze čísel.
-    if (klic === 'lauUrl' || klic === 'lauKey') { ulozLau(el, pole, klic); return; }
+    if (klic === 'lauUrl' || klic === 'lauKey' || klic === 'lauPodpis') { ulozLau(el, pole, klic); return; }
     var mez = POLE[klic];
     if (!mez) return;
     // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
@@ -1318,10 +1318,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var l = lauSpojeni();
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
+    var podpis = String(l.podpis || '').trim();
     var stav = (!url && !key) ? 'built in'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
+    doPole(el, 'lauKey', l.key || '');
+    doPole(el, 'lauPodpis', l.podpis || '');
     pis(el, 'lauPopis', 'Automation connection, ' + stav);
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;

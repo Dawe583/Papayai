@@ -2596,6 +2596,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
       return true;
     }
+    if (akce === 'mujPripravitAgenta') {
+      var lead = liNajdi('li_leads', id);
+      if (!lead || !lead.linkedin_url) {
+        rekni('That lead has no LinkedIn profile.');
+        return true;
+      }
+      // Open the agent preparation screen or trigger agent creation
+      var agentUrl = 'https://app.lautomation.io/agent/new?linkedin=' + encodeURIComponent(lead.linkedin_url);
+      window.open(agentUrl, '_blank', 'noopener,noreferrer');
+      rekni('Opening agent setup for ' + (lead.full_name || lead.title || 'this lead') + '.');
+      return true;
+    }
+    if (akce === 'mujZamitnout') {
+      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      return true;
+    }
     if (akce === 'mujOdeslat') {
       var kOdeslani = liNajdi('li_leads', id);
       if (!kOdeslani || kOdeslani.opener_status !== 'approved' || !kOdeslani.opener) {

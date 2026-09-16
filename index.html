@@ -21467,6 +21467,19 @@ __|</pre>
         <div class="q-seznam mt1" data-p="mujOdpovedi"></div>
       </div>
 
+      <!-- BOK 4: Připravit agenta -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Agent</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="mujPripravitAgenta">
+            <span class="telo">
+              <span>Připravit agenta</span>
+              <span class="druhy">natrénovaný na vašich stránkách, demo na našem odkazu</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
       <!-- BOK 4: cesta do pipeline. Odpovídat se chodí do LAutomation,
            tady se jen čte. Tlačítka v boku výš patří našim konceptům
            a naší triage, ne jejich odesílání. -->
@@ -25594,6 +25607,13 @@ __|</pre>
             </div>
             <div class="center mt2">
               <button class="q-btn plny akcent" type="button" data-akce="lauTest">Test connection</button>
+            </div>
+            <div class="q-pole mt2">
+              <input class="q-pole-vstup" id="lau-podpis" type="text" inputmode="text"
+                     autocomplete="off" autocapitalize="off" spellcheck="false"
+                     data-pole="lauPodpis" aria-describedby="lau-podpis-pod">
+              <label class="q-pole-popisek" for="lau-podpis">Signature</label>
+              <div class="q-pole-napoveda" id="lau-podpis-pod">Signature appended to messages sent via LinkedIn automation.</div>
             </div>
             <!-- Výsledek testu. Prázdné hlášení nechce řádek, proto je
                  schované i tady; píše ho 50-system.js po každém testu
@@ -54756,7 +54776,7 @@ function ulozHodnotu(el, pole) {
     if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
-if (klic === 'lauUrl' || klic === 'lauKey') { ulozLau(el, pole, klic); return; }
+if (klic === 'lauUrl' || klic === 'lauKey' || klic === 'lauPodpis') { ulozLau(el, pole, klic); return; }
     var mez = POLE[klic];
     if (!mez) return;
 if (klic === 'zustatek' && !String(pole.value).trim()) {
@@ -54925,10 +54945,13 @@ function kresliLau(el) {
     var l = lauSpojeni();
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
+    var podpis = String(l.podpis || '').trim();
     var stav = (!url && !key) ? 'built in'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
+    doPole(el, 'lauKey', l.key || '');
+    doPole(el, 'lauPodpis', l.podpis || '');
     pis(el, 'lauPopis', 'Automation connection, ' + stav);
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;
@@ -66852,6 +66875,21 @@ mistniUprav(id, function (x) {
     if (akce === 'mujUpravit') {
       var l2 = liNajdi('li_leads', id);
       otevriEditor(el, 'li_leads', id, 'opener', 'Opener text', (l2 && l2.opener) || '');
+      return true;
+    }
+    if (akce === 'mujZamitnout') {
+      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      return true;
+    }
+    if (akce === 'mujPripravitAgenta') {
+      var lead = liNajdi('li_leads', id);
+      if (!lead || !lead.linkedin_url) {
+        rekni('That lead has no LinkedIn profile.');
+        return true;
+      }
+var agentUrl = 'https://app.lautomation.io/agent/new?linkedin=' + encodeURIComponent(lead.linkedin_url);
+      window.open(agentUrl, '_blank', 'noopener,noreferrer');
+      rekni('Opening agent setup for ' + (lead.full_name || lead.title || 'this lead') + '.');
       return true;
     }
     if (akce === 'mujZamitnout') {

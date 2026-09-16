@@ -1053,6 +1053,13 @@
             <div class="center mt2">
               <button class="q-btn plny akcent" type="button" data-akce="lauTest">Test connection</button>
             </div>
+            <div class="q-pole mt2">
+              <input class="q-pole-vstup" id="lau-podpis" type="text" inputmode="text"
+                     autocomplete="off" autocapitalize="off" spellcheck="false"
+                     data-pole="lauPodpis" aria-describedby="lau-podpis-pod">
+              <label class="q-pole-popisek" for="lau-podpis">Signature</label>
+              <div class="q-pole-napoveda" id="lau-podpis-pod">Signature appended to messages sent via LinkedIn automation.</div>
+            </div>
             <!-- Výsledek testu. Prázdné hlášení nechce řádek, proto je
                  schované i tady; píše ho 50-system.js po každém testu
                  a kresliLau ho při překreslení uklidí. -->
