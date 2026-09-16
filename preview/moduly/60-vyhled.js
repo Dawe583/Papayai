@@ -618,13 +618,21 @@ window.Etalon = window.Etalon || {};
     if (v.maZustatek && v.prvniDira) {
       text = D.MESICE[v.prvniDira.mesic.getMonth()] + ' is short by ' +
         kc(v.prvniDira.chybi) + '.';
+      // Prvni mesic pod carou vcetne vah pipeline. Cisla patri tomu
+      // mesici, ne celku: vaha se cte tam, kde penize dojdou.
+      var di = indexMesice(v.mesice, v.prvniDira.mesic);
+      if (di >= 0) {
+        text += ' Committed ' + kc(v.mesice[di].jiste) +
+          ', weighted ' + kc(v.mesice[di].vazene) + '.';
+      }
       hori = true;
     } else if (v.maZustatek) {
       text = 'No gap within a year, the balance stays above zero.';
       hori = false;
     } else if (pod >= 0) {
       var m = v.mesice[pod];
-      text = m.nazev + ': income falls short of burn by ' + kc(m.odtok - m.prijem) + '.';
+      text = m.nazev + ': income falls short of burn by ' + kc(m.odtok - m.prijem) +
+        '. Committed ' + kc(m.jiste) + ', weighted ' + kc(m.vazene) + '.';
       hori = true;
     } else {
       text = 'Every month covers the burn. The gap needs an account balance.';

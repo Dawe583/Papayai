@@ -2718,9 +2718,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return z && z.klient === s.komu && z.faze < 6;
     }).length : 0;
     var vazba = zivych ? ' · ' + zivych + (zivych === 1 ? ' live job' : ' live jobs') : '';
-    var pod = tym
-      ? (komu ? esc(komu + vazba) + ', ' : '') + znackaMajitele(s)
-      : (komu ? esc(komu + vazba) : '');
+    // Kazdy slib ukazuje vlastnika, termin a vazbu na zakazku. Co chybi,
+    // to se dopise slovem, ne prepise v datech: chybejici vlastnik je
+    // 'nobody' s prirazenim, chybejici vazba je 'No linked job', chybejici
+    // termin uz nese stitek 'no deadline' ze stavSlibu(). Slib z radaru
+    // (data.js, prijme) vlastnika v datech nema, proto tu musi byt videt.
+    var majitel = (tym || !s.kdo) ? znackaMajitele(s) : '';
+    var prace = komu ? esc(komu + vazba) : 'No linked job';
+    var pod = prace + (majitel ? ', ' + majitel : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
     // data-popis-prava je nápis vrstvy pod řádkem při přejezdu prstem
