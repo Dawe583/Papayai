@@ -1106,7 +1106,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var l = lauSpojeni();
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
-    var stav = (!url && !key) ? 'built in'
+    var stav = (!url && !key) ? 'local rules on'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');

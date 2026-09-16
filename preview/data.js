@@ -79,7 +79,7 @@ window.Etalon = window.Etalon || {};
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
   // 17 slučuje kompatibilní pole schůzek a kampaní z druhé větve.
-  var VERZE = 17;
+  var VERZE = 18;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -255,7 +255,10 @@ window.Etalon = window.Etalon || {};
         svetlo: true,
         mikrofon: false,
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
-        vypnute: []
+        vypnute: [],
+        vypnutaPravidla: [],
+        zalohaKdy: '',
+        lautomation: null
       },
       klienti: [],
       zakazky: [],
@@ -1435,6 +1438,13 @@ window.Etalon = window.Etalon || {};
       (Array.isArray(x.nabidky) ? x.nabidky : []).forEach(function (n) {
         if (n && n.kampan === undefined) n.kampan = '';
       });
+      return x;
+    },
+    18: function (x) {
+      x.nastaveni = objekt(x.nastaveni);
+      if (x.nastaveni.vypnutaPravidla === undefined) x.nastaveni.vypnutaPravidla = [];
+      if (x.nastaveni.zalohaKdy === undefined) x.nastaveni.zalohaKdy = '';
+      if (x.nastaveni.lautomation === undefined) x.nastaveni.lautomation = null;
       return x;
     }
   };

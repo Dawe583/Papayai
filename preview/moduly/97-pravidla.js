@@ -262,6 +262,7 @@ window.Etalon = window.Etalon || {};
       // čte jako prázdné pole; jakmile pro něj vznikne přepínač,
       // pravidla už poslouchají a tady se nemění nic.
       vypnuta: pole(v.vypnuta || n.vypnutaPravidla),
+      jeZapnuto: function (klic) { return pole(v.vypnuta || n.vypnutaPravidla).indexOf(klic) < 0; },
       // Prázdný přístroj mlčí. Nález v appce, do které nikdo nic
       // nenapsal, není nález, je to uvítací hláška, a doktrína
       // (03-design.md, Prázdno je stav) zakazuje zaplňovat prázdno
