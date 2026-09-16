@@ -47488,6 +47488,48 @@ INVOICES ISSUED
               itself stays inside LAutomation.</div>
           </div>
         </div>
+
+      <!-- ============================================================
+           PRAVIDLA, blok prepinacu
+           Ctverice z 97-pravidla.js (R5, TICHO, RUNWAY, ZALOHA). Vypnute
+           klice lezi v nastaveni.vypnutaPravidla, prazdne pole znamena
+           vse zapnuto. Prepinac drzi polohu sam a uklada se hned, stejne
+           jako ostatni prepinace na teto obrazovce. Seznam pravidel se
+           tady neopisuje, popisky musi sedet s SEZNAM v 97-pravidla.js.
+           ============================================================ -->
+      <div class="drawer q-harmonika" id="nast-pravidla">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-pravidla-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M5 7.5h14"/></svg>
+          <span class="nm" id="nast-pravidla-nm" data-p="pravidlaPopis">Rules, all on</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-pravidla-obsah" role="region" aria-labelledby="nast-pravidla-nm">
+          <div class="vnitrek">
+          <div class="list tight">
+            <div class="row packa">
+              <span class="k">To invoice</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="R5" aria-label="To invoice"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Silent proposal</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="TICHO" aria-label="Silent proposal"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Runway under the line</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="RUNWAY" aria-label="Runway under the line"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Backup is old</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="ZALOHA" aria-label="Backup is old"></button>
+            </div>
+          </div>
+          <div class="txt dim mt1">Switched off rules stay silent everywhere.</div>
+          </div>
+        </div>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920

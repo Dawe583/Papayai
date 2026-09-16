@@ -1042,6 +1042,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // PRAVIDLA
+  //
+  // Ctverice z 97-pravidla.js (R5, TICHO, RUNWAY, ZALOHA). Vypnute klice
+  // lezi v nastaveni.vypnutaPravidla, prazdne pole znamena vse zapnuto.
+  // Stav cte helper jeZapnuto z kontextu pravidel, takze se logika
+  // nedvoji: kdyz se zmeni vypnuta v 97-pravidla.js, plati to i tady.
+  // Uklada se hned pri prehozeni, stejne jako ostatni prepinace.
+  // ============================================================
+
+  function pravidlaVypnuta() {
+    var n = D.db ? D.db.nastaveni : null;
+    var v = n ? n.vypnutaPravidla : null;
+    return Array.isArray(v) ? v : [];
+  }
+
+  function pravidloZapnuto(klic) {
+    var PR = window.Etalon.pravidla;
+    if (PR && typeof PR.kontext === 'function') {
+      try { return PR.kontext().jeZapnuto(klic); } catch (e) {}
+    }
+    return pravidlaVypnuta().indexOf(klic) < 0;
+  }
+
+  function prehodPravidlo(klic) {
+    var vypnuta = pravidlaVypnuta().slice();
+    var i = vypnuta.indexOf(klic);
+    if (i >= 0) vypnuta.splice(i, 1);
+    else vypnuta.push(klic);
+    D.nastav('vypnutaPravidla', vypnuta);
+    Z.cvak('kov');
+    rekni(pravidloZapnuto(klic) ? klic + ' on' : klic + ' off');
+    projev();
+  }
+
+  function kresliPravidla(el) {
+    el.querySelectorAll('[data-akce="pravidlo"]').forEach(function (b) {
+      b.setAttribute('aria-checked', pravidloZapnuto(b.dataset.klic) ? 'true' : 'false');
+    });
+    var vypnuta = pravidlaVypnuta();
+    var zapnuto = 4 - vypnuta.length;
+    if (zapnuto < 0) zapnuto = 0;
+    if (zapnuto > 4) zapnuto = 4;
+    pis(el, 'pravidlaPopis', zapnuto === 4 ? 'Rules, all on'
+      : (zapnuto === 0 ? 'Rules, all off' : 'Rules, ' + zapnuto + ' on'));
+  }
+
+  // ============================================================
   // AUTOMATION CONNECTION
   //
   // Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
@@ -1400,6 +1447,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Připojení k LAutomation. Pole se přepisují jen tehdy, když pod
     // nimi nestojí ruka, viz doPole; hláška po testu se tady maže.
     kresliLau(el);
+    kresliPravidla(el);
 
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
@@ -1432,6 +1480,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
+        if (akce === 'pravidlo') { prehodPravidlo(b.dataset.klic); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
