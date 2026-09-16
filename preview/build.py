@@ -1288,16 +1288,8 @@ def sestav_appku(css: str) -> str:
         for r in cti("lenis/lenis.min.js").splitlines()
         if not r.startswith("//# sourceMappingURL")
     )
-    # Anime.js 4.5.0 je lokální UMD bundle pro jediný mikroefekt výběru
-    # v Menu. Stojí před Motionem a rámem, aby window.anime existovalo bez
-    # sítě; když soubor chybí, Menu zůstane bez efektu plně funkční.
-    anime = "\n".join(
-        r
-        for r in cti("anime/anime.umd.min.js").splitlines()
-        if not r.startswith("//# sourceMappingURL")
-    )
     # Motion (motion.dev) je přibalený stejně jako Lenis v preview/motion/
-    # (viz tamní README.md). Jde hned za Lenis a Anime.js, aby window.Motion
+    # (viz tamní README.md). Jde hned za Lenis, aby window.Motion
     # existoval, než se po něm sáhne integrační vrstva motion.js níže: ta bez
     # něho vrací hotovo:false a appka běží dál, takže prázdný soubor je jako
     # u Lenis dovolený stav a sestavení projde. Odkaz na mapu se odřezává
@@ -1310,7 +1302,7 @@ def sestav_appku(css: str) -> str:
     )
     moduly, _ = moduly_soubory()
     skripty = "\n".join(
-        [lenis, anime, motion]
+        [lenis, motion]
         +
         # ucet.js je nářadí vedle gh.js: síť a trezor, žádná kresba.
         # Musí stát před moduly, protože 74-ucet.js se na window.Etalon.ucet

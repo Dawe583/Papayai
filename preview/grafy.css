@@ -3457,9 +3457,9 @@ body.plochy .graf-host:not(.kresba-roluje) {
   box-shadow: none !important;
 }
 body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
-  background: var(--sk-studna-barva);
-  border-radius: var(--r-vnitrni);
-  box-shadow: var(--sk-v) !important;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none !important;
 }
 body.plochy .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
 body.plochy .kresba .sk-spad-a { stop-opacity: 0.22; }

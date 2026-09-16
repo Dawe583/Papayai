@@ -455,13 +455,8 @@ window.Etalon = window.Etalon || {};
     }).join('');
   }
 
-  var menuRozmerHlidac = null;
-  var menuRozmerObal = null;
-  var menuRozmerSirka = 0;
-
-  /** Jediný výběrový povrch Menu. Řádek nese jen význam a přístupnost,
-      zatímco hloubku kreslí jeden samostatný indikátor pod ním. */
-  function oznacMenuPredchozi(bezEfektu) {
+  /** Aktivní cíl nese význam i jediný plochý povrch přímo na řádku. */
+  function oznacMenuPredchozi() {
     var menu = pohledy.nabidka;
     if (!menu) return;
     var radky = menu.querySelectorAll('.mods .mod[data-go]');
@@ -473,59 +468,17 @@ window.Etalon = window.Etalon || {};
     });
     var aktualniRadek = predchoziModul && menu.querySelector('.mods .mod[data-go="' + predchoziModul + '"]');
     if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods .mod[data-go="' + DOMOV + '"]');
-    var obal = menu.querySelector('.mods');
-    var vyber = obal && obal.querySelector(':scope > .menu-vyber');
-    if (!aktualniRadek || !vyber) return;
-    if (window.ResizeObserver && menuRozmerObal !== obal) {
-      if (menuRozmerHlidac) menuRozmerHlidac.disconnect();
-      menuRozmerObal = obal;
-      menuRozmerSirka = obal.getBoundingClientRect().width;
-      menuRozmerHlidac = new ResizeObserver(function () {
-        var sirka = obal.getBoundingClientRect().width;
-        if (Math.abs(sirka - menuRozmerSirka) < 0.5) return;
-        menuRozmerSirka = sirka;
-        if (aktualni === 'nabidka') oznacMenuPredchozi(true);
-      });
-      menuRozmerHlidac.observe(obal);
-    }
-    var A = window.anime;
-    if (bezEfektu && A && typeof A.remove === 'function') A.remove(vyber);
-
+    if (!aktualniRadek) return;
     aktualniRadek.classList.add('je-aktualni');
     aktualniRadek.setAttribute('data-menu-current', 'true');
     aktualniRadek.setAttribute('aria-current', 'location');
     var popisek = aktualniRadek.querySelector('.lbl');
     aktualniRadek.setAttribute('aria-label', (popisek ? popisek.textContent : 'Workspace') + ', current workspace');
-
-    var r = aktualniRadek.getBoundingClientRect();
-    var o = obal.getBoundingClientRect();
-    vyber.style.left = (r.left - o.left) + 'px';
-    vyber.style.top = (r.top - o.top) + 'px';
-    vyber.style.width = r.width + 'px';
-    vyber.style.height = r.height + 'px';
-    vyber.style.opacity = '1';
-    vyber.style.transform = '';
-    if (bezEfektu) return;
-
-    if (snizenyPohyb() || !A || typeof A.animate !== 'function') {
-      vyber.removeAttribute('data-animator');
-      return;
-    }
-    if (typeof A.remove === 'function') A.remove(vyber);
-    vyber.dataset.animator = 'animejs';
-    A.animate(vyber, {
-      opacity: [0.35, 1],
-      scaleX: [0.96, 1],
-      duration: 180,
-      ease: 'out(3)',
-      onComplete: function () { vyber.style.transform = ''; }
-    });
   }
 
   var menuPrechodBeh = null;
   var menuPrechodPrvek = null;
   var menuPrechodCas = null;
-  var menuRozmerSnimek = null;
 
   /** Přechod přes Menu nikdy nemění polohu. Motion řídí jen krátké krytí
       cílové plochy; globální posun obrazovek a slotů se pro tuto cestu
@@ -1026,12 +979,6 @@ window.Etalon = window.Etalon || {};
   // kolik obsahu pod hranou zůstalo.
   window.addEventListener('resize', function () {
     if (aktualni) hranyPohledu(pohledy[aktualni]);
-    if (aktualni === 'nabidka') {
-      cancelAnimationFrame(menuRozmerSnimek);
-      menuRozmerSnimek = requestAnimationFrame(function () {
-        menuRozmerSnimek = requestAnimationFrame(function () { oznacMenuPredchozi(true); });
-      });
-    }
     prekresliPretekleKresby();
   });
 
@@ -1281,7 +1228,7 @@ window.Etalon = window.Etalon || {};
       stulTexty(el, jmeno);
       navesRodiny(el);
       navazHlasovyModul(el.querySelector('[data-hlas-toggle]'));
-      if (jmeno === 'nabidka' && aktualni === 'nabidka') oznacMenuPredchozi(true);
+      if (jmeno === 'nabidka' && aktualni === 'nabidka') oznacMenuPredchozi();
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');

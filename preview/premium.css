@@ -133,6 +133,45 @@ html.ui-premium.fx-paused *::after {
 }
 
 /* System requests change intensity, never the final state or tactile response. */
+
+/* Count figures are typography, never small white badges. */
+body.app.plochy.plochy .pocet {
+  border:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+/* Tables are reading surfaces, not cards. Numbers keep alignment and row
+   separators, while the shared outer light frame disappears everywhere. */
+body.app.plochy.plochy :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-table-wrap) {
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) :is(thead,th),
+body.app.plochy.plochy :is(.lbl,.head-line):has(+ table.q-tabulka) {
+  border-color:transparent !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka) {
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::before,
+html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::after {
+  display:none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.ui-premium { --fx-instant: .01ms; --fx-fast: .01ms; --fx-base: .01ms; --fx-slow: .01ms; --fx-hover-y: 0px; }
   html.ui-premium *, html.ui-premium *::before, html.ui-premium *::after {

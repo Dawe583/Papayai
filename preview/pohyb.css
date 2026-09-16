@@ -1915,9 +1915,8 @@ body.plochy::after { display: none; }
    transform 250 ms --ease-inout, tedy symetrická křivka bez dosednutí.
    Naměřeno na sestavené appce, obrazovka knihovna, kůže plochy:
    .q-vypinac transition-property "background-color", 0.25 s, a ::before
-   totéž s transform. Teď je to táž pružina jako u kolíku slotu v liště
-   (etalon.css, .dock .slot::before): 260 ms s překmitem 4,5 procenta,
-   protože obojí je hmota, která zapadá do dorazu. Barva dráhy jde za
+   totéž s transform. Teď používá 260 ms s překmitem 4,5 procenta,
+   protože je to hmota, která zapadá do dorazu. Barva dráhy jde za
    --t-stav: stav se rozsvítí, nedojíždí.
 
    Táž pružina, ne nová --sk-pruzina. vkus.md P5 dovoluje jednu novou
@@ -3342,22 +3341,6 @@ body.plochy .volic .seg {
   transition-duration: 50ms, var(--t-pruzina-karta);
   transition-timing-function: var(--ease-out, ease), var(--pruzina-karta);
 }
-body.plochy .dock .bok-p.on {
-  background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
-}
-body.plochy .dock .bok-p::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
-              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
-  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
-}
-body.plochy .dock .bok-p.on::before,
-body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
   /* Najetí na nedosednutý řádek: tón z app.css (--dotek) zůstává,
      tady se jen srovnává doba na --t-stav, protože stav se rozsvítí,

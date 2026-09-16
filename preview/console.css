@@ -66,12 +66,12 @@ body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
 body.plochy .dock .slot { color:var(--neu-ink); }
 body.plochy .dock .slot .nm { color:inherit; }
 body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
-  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important;
+  background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important;
   color:var(--neu-focus) !important;
-  box-shadow:var(--neu-in) !important;
-  outline:1px solid var(--neu-selected-border);
-  outline-offset:-2px;
+  box-shadow:none !important;
+  outline:0 !important;
 }
+body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
 body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
@@ -168,7 +168,7 @@ body.plochy .s-nabidka .menu-radky { position:relative; z-index:1; display:flex;
 body.plochy .s-nabidka .mod { position:relative; z-index:1; min-width:0; width:100%; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
 body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:52px; min-height:52px; flex-direction:row; justify-content:flex-start; gap:14px; padding:8px 12px; border:0; border-radius:14px; background:transparent !important; box-shadow:none !important; translate:none !important; transform:none !important; }
 body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:color-mix(in srgb,var(--neu-selected) 55%,transparent) !important; }
-body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); background:transparent !important; box-shadow:none !important; }
+body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; box-shadow:none !important; }
 body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
 body.app.plochy .s-nabidka .mod .lbl { color:inherit !important; font-size:14px; line-height:20px; font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
 body.app.plochy .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
@@ -178,7 +178,6 @@ body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:
 body.plochy.plochy .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
 body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:10px; line-height:16px; padding:0 3px; }
 body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
-body.plochy .s-nabidka .menu-vyber { position:absolute; z-index:0; display:block; height:52px; border-radius:14px; pointer-events:none; background:var(--neu-selected); box-shadow:var(--neu-in) !important; opacity:1; transform-origin:center; }
 body.app.plochy .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
 body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
@@ -197,9 +196,8 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .hole { display:block; width:64px; min-width:64px; }
   body.app.plochy .dock .slots .slot { display:grid; min-width:0; width:100%; padding:5px 0; min-height:48px; gap:6px; }
   body.app.plochy .dock .slots .slot .nm { min-width:0; max-width:100%; }
-  /* One selected state only: the inset face. No outline and no mechanical pin. */
-  body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; color:var(--neu-focus) !important; box-shadow:var(--neu-in) !important; outline:0 !important; }
-  body.app.plochy .dock .slots .slot::after { display:none !important; }
+  /* One selected state only: a flat grey full tile. */
+  body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; outline:0 !important; }
   body.app.plochy .dock .medallion { z-index:3; padding:0; left:50%; top:50%; border-radius:50% !important; transform:translate(-50%,-50%) !important; translate:0 0 !important; }
   body.app.plochy .dock .medallion:is(:active,.stisk) { box-shadow:var(--neu-in) !important; }
 }
@@ -220,8 +218,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:11px; line-height:16px; letter-spacing:0; overflow:visible; white-space:normal; text-align:center; font-weight:550; }
   body.app.plochy .dock .slots .bok-p.on,
-  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face) !important; box-shadow:var(--neu-in) !important; outline:1px solid var(--neu-selected-border); outline-offset:-2px; }
-  body.app.plochy .dock .slots .bok-p::after { display:none; }
+  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; outline:0 !important; }
   body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:160px 40px 32px !important; height:100dvh; scroll-padding-block:160px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a

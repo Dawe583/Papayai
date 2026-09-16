@@ -505,7 +505,7 @@ window.Etalon = window.Etalon || {};
     // Šířka se MĚŘÍ z hostitele, ne se natahuje procenty: kresba si ji
     // vezme v bodech v okamžiku kreslení (rozmer čte --graf-sirka s
     // defaultem 240, což je míra malého grafu, ne předpovědi přes celou
-    // desku). Pás 200 bodů, aby dvanáct měsíců mělo kde dýchat.
+    // desku). Výšku řídí responzivní --graf-pas z chart-design.css.
     K.cara(host, {
       // ŠÍŘKA MÍNUS OKRAJ OSY. Svislá osa si bere 28 bodů a kresba.js
       // je PŘIČÍTÁ k šířce (sirkaCela = okrajY + sirka), ne odečítá,
@@ -513,7 +513,7 @@ window.Etalon = window.Etalon || {};
       // a čára s popiskem minus 271 808 Kč utíkala za pravou hranu
       // (snímek vyhled-tel402-den). Odečtení okraje ji vrací na 370.
       vyplnit: true,
-      pas: 320,
+      kompaktni: true,
       // STROP SE POSÍLÁ RUČNĚ, A JE TO OBCHÁZENÍ ZMĚŘENÉ VADY V OSE.
       //
       // stupnice() bere strop z 95. percentilu hodnot: když je celá

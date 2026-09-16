@@ -25,8 +25,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     const data = await page.evaluate(() => {
       const K = Etalon.kresba, G = Etalon.graf, q = id => document.getElementById(id);
       q('line').setAttribute('role', 'img');
+      q('line').style.setProperty('--graf-pas', '256px');
       q('line').setAttribute('aria-label', 'Clicks chart');
-      K.cara(q('line'), { rady: [{ jmeno: 'Clicks', hodnoty: [0, 20, 10] }], popisky: ['Sep 1', 'Sep 2', 'Sep 3'], zaklad: 20, popis: 'Clicks over time' });
+      K.cara(q('line'), { kompaktni: true, rady: [{ jmeno: 'Clicks', hodnoty: [0, 20, 10], plocha: true }], popisky: ['Sep 1', 'Sep 2', 'Sep 3'], zaklad: 20, popis: 'Clicks over time' });
       K.jiskra(q('spark'), { hodnoty: [2, 5, 8], cil: 9, cilPopis: 'Goal rank 1' });
       K.merak(q('gauge'), { hodnota: 75, max: 100, popis: 'Health' });
       K.histogram(q('hist'), { pasma: Array.from({ length: 25 }, (_, i) => ({ popis: 'Band ' + i, pocet: i === 24 ? 1000 : 1 })) });
@@ -50,6 +51,34 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(data.zeroLegend, /0/);
     assert.equal(data.fractional, '0.5%');
     assert.equal(data.nonFiniteAxis, 0);
+    const finish = await page.locator('#line').evaluate(host => {
+      const face = getComputedStyle(host), svgFace = getComputedStyle(host.querySelector('svg')), guide = host.querySelector('.vodic');
+      const label = host.querySelector('text.kon-cifra');
+      const point = host.querySelector('.vzorek');
+      return { background: face.backgroundColor, image: face.backgroundImage, shadow: face.boxShadow, svgShadow: svgFace.boxShadow, svgBackground: svgFace.backgroundColor,
+        borders: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(face['border' + side + 'Width'])),
+        dots: host.querySelectorAll('.rastr-tecka').length, guides: host.querySelectorAll('.vodic').length,
+        guideDash: guide ? getComputedStyle(guide).strokeDasharray : '',
+        label: label ? { text: label.textContent, stroke: getComputedStyle(label).strokeWidth } : null,
+        pointOpacity: point ? getComputedStyle(point).opacity : null, height: host.querySelector('svg').getAttribute('height') };
+    });
+    assert.equal(finish.height, '256', 'Compact primary chart honors its responsive height token');
+    assert.equal(finish.background, 'rgba(0, 0, 0, 0)', 'Shared line chart must use the parent surface');
+    assert.equal(finish.image, 'none', 'Shared line chart must not paint an inner card');
+    assert.equal(finish.shadow, 'none', 'Shared line chart must not paint an inset well');
+    assert.equal(finish.svgShadow, 'none', 'Shared line SVG must not paint an inset well');
+    assert.equal(finish.svgBackground, 'rgba(0, 0, 0, 0)', 'Shared line SVG stays open to the parent surface');
+    assert(finish.borders.every(value => value === 0), 'Shared line chart must not paint a perimeter');
+    assert.equal(finish.dots, 0, 'Shared line chart must not use dotted wallpaper');
+    assert(finish.guides > 0 && ['none', ''].includes(finish.guideDash), 'Shared line chart uses quiet solid guides');
+    assert(finish.label && finish.label.text === '10' && parseFloat(finish.label.stroke) === 0,
+      'Shared line chart prints one clean direct end value');
+    assert.equal(finish.pointOpacity, '0', 'Intermediate samples stay available to interaction without visual clutter');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedDurations = await page.locator('#line').evaluate(host =>
+      host.getAnimations({ subtree: true }).map(animation => animation.effect && animation.effect.getTiming().duration).filter(Number.isFinite));
+    assert(reducedDurations.every(duration => duration <= 0.01), 'Reduced motion keeps chart data settled');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     const stages = await page.evaluate(() => {
       const h = document.createElement('div'); h.id = 'stage-bars'; h.style.width = '320px'; document.body.appendChild(h);
       Etalon.kresby.trychtyr(h, { faze: [
@@ -83,7 +112,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.evaluate(() => document.getElementById('responsive-history').style.width = '240px');
     await page.waitForFunction(() => {
       const h = document.getElementById('responsive-history'), svg = h.querySelector('svg');
-      return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right - 10;
+      return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right + 1;
     });
     assert.equal(await page.locator('#responsive-history svg').getAttribute('height'), '256');
     const heights = await page.evaluate(() => {

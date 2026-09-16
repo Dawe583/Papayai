@@ -325,7 +325,6 @@ body.plochy .q-reflektor-linka { display: none; }
   body.app.plochy .dock .bok-p svg { width: 17px; height: 17px; }
   body.app.plochy .dock .bok-p.on { background: #383838; }
   body.app.plochy .dock .bok-p.on .nm { color: #ffffff; font-weight: 500; }
-  body.app.plochy .dock .bok-p::after { display: none; }
   body.app.plochy .dock .bok-p:hover { background: #2c2c2c; }
   body.app.plochy .dock .bok-povel { padding-left: 12px; }
   body.app.plochy .dock .q-ucet-spoust.q-karta { background: #292929 !important; border-color: #424242; }

@@ -8,7 +8,6 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
 const { bezSite } = require('./sit.js');
 const root = path.join(__dirname, '..');
 (async () => {
-  assert(fs.readFileSync(path.join(__dirname, 'anime', 'anime.umd.min.js'), 'utf8').includes('@version v4.5.0'), 'Vendored Anime.js must remain version 4.5.0');
   const browser = await chromium.launch({ headless: true });
   const results = [];
   const errors = [];
@@ -41,11 +40,12 @@ const root = path.join(__dirname, '..');
               return icon ? { paths: icon.querySelectorAll('path').length, rects: icon.querySelectorAll('rect').length } : null;
             })(),
             groups: [...mods.querySelectorAll(':scope > .menu-skupina')].map(group => group.dataset.menuGroup),
-            indicator: (() => { const el = mods.querySelector(':scope > .menu-vyber'); return el ? { rect: rect(el), shadow: getComputedStyle(el).boxShadow, opacity: getComputedStyle(el).opacity } : null; })(),
-            currentRows: [...mods.querySelectorAll('.mod.je-aktualni')].map(button => ({ route: button.dataset.go, rect: rect(button),
-              background: getComputedStyle(button.querySelector('.q-polozka')).backgroundColor,
-              shadow: getComputedStyle(button.querySelector('.q-polozka')).boxShadow,
-              before: getComputedStyle(button.querySelector('.q-polozka'), '::before').content })),
+            indicators: mods.querySelectorAll(':scope > .menu-vyber').length,
+            currentRows: [...mods.querySelectorAll('.mod.je-aktualni')].map(button => { const face = button.querySelector('.q-polozka'); return { route: button.dataset.go, rect: rect(button), faceRect: rect(face),
+              background: getComputedStyle(face).backgroundColor,
+              shadow: getComputedStyle(face).boxShadow,
+              radius: parseFloat(getComputedStyle(face).borderRadius),
+              before: getComputedStyle(face, '::before').content }; }),
             libraries: { anime: typeof window.anime?.animate === 'function', motion: !!window.Etalon?.motion?.hotovo },
             desktopDockItems: [...dock.querySelectorAll('.slots > .bok-p')].map(button => {
               const svg = button.querySelector('svg');
@@ -72,15 +72,17 @@ const root = path.join(__dirname, '..');
           assert.equal(data.launcher.paths, 3, tag + ': launcher uses three precise menu strokes');
         }
         assert.deepEqual(data.groups, ['focus', 'work', 'system'], tag + ': menu has three clear groups');
-        assert(data.libraries.anime, tag + ': Anime.js is loaded locally');
+        assert(!data.libraries.anime, tag + ': the removed selection oval must not keep Anime.js loaded');
         assert(data.libraries.motion, tag + ': Motion integration is available');
-        assert(data.indicator && data.indicator.shadow !== 'none', tag + ': one neumorphic selection indicator exists');
+        assert.equal(data.indicators, 0, tag + ': the separate oval selection indicator is removed');
         assert.equal(data.currentRows.length, 1, tag + ': exactly one row owns selection semantics');
-        assert.equal(data.currentRows[0].shadow, 'none', tag + ': selected row does not draw a second shadow');
+        assert.notEqual(data.currentRows[0].background, 'rgba(0, 0, 0, 0)', tag + ': the whole selected row has one grey face');
+        assert.equal(data.currentRows[0].shadow, 'none', tag + ': selected row remains flat, without an inset oval');
         assert.equal(data.currentRows[0].before, 'none', tag + ': selected row does not draw a duplicate line');
+        assert(data.currentRows[0].radius <= 12, tag + ': selected row reads as a field, not a pill');
         for (const key of ['x', 'y', 'width', 'height']) {
-          assert(Math.abs(data.indicator.rect[key] - data.currentRows[0].rect[key]) <= 1,
-            tag + ': selection indicator must match its row on ' + key + ': ' + JSON.stringify({ indicator: data.indicator.rect, row: data.currentRows[0].rect }));
+          assert(Math.abs(data.currentRows[0].faceRect[key] - data.currentRows[0].rect[key]) <= 1,
+            tag + ': selected face must fill its row on ' + key + ': ' + JSON.stringify(data.currentRows[0]));
         }
         assert(data.main.width <= 1080, tag + ': menu must not stretch across a wide monitor');
         assert(!data.overflow, tag + ': no document overflow');
@@ -109,22 +111,6 @@ const root = path.join(__dirname, '..');
           });
           assert(clearance.lastBottom <= clearance.dockTop - 8, tag + ': final menu row clears the dock after scrolling');
           await page.evaluate(() => { document.querySelector('.view.on .stage').scrollTop = 0; });
-        }
-        if (width === 1440 && skin === 'den') {
-          await page.setViewportSize({ width: 800, height });
-          await page.waitForTimeout(40);
-          const resized = await page.evaluate(() => {
-            const row = document.querySelector('.view.on .mod.je-aktualni').getBoundingClientRect();
-            const indicator = document.querySelector('.view.on .menu-vyber').getBoundingClientRect();
-            return { row: { x: row.x, y: row.y, width: row.width, height: row.height },
-              indicator: { x: indicator.x, y: indicator.y, width: indicator.width, height: indicator.height } };
-          });
-          for (const key of ['x', 'y', 'width', 'height']) {
-            assert(Math.abs(resized.indicator[key] - resized.row[key]) <= 1,
-              tag + ': selection indicator follows a live breakpoint resize on ' + key + ': ' + JSON.stringify(resized));
-          }
-          await page.setViewportSize({ width, height });
-          await page.waitForTimeout(40);
         }
         if (process.env.PAPAYAI_MENU_SHOTS) {
           fs.mkdirSync(process.env.PAPAYAI_MENU_SHOTS, { recursive: true });

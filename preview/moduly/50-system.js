@@ -408,7 +408,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return '<section class="menu-skupina" data-menu-group="' + skupina.id + '" aria-labelledby="' + id + '">' +
         '<h2 id="' + id + '" class="menu-skupina-nazev">' + skupina.nazev + '</h2>' +
         '<div class="menu-radky">' + radky + '</div></section>';
-    }).join('') + '<i class="menu-vyber" aria-hidden="true"></i>';
+    }).join('');
   }
 
   function kresliNabidku(el) {

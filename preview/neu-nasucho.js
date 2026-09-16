@@ -293,25 +293,32 @@ async function waitForPanelFaces(page) {
               blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length,
               raisedHeaders: [...view.querySelectorAll(':is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material) .head-line')]
                 .filter(x => getComputedStyle(x).boxShadow !== 'none').length,
-              tableFrames: owners.every(Boolean) && frames.every(x => {
-                const c = getComputedStyle(x);
+              tableSurfaces: owners.every(Boolean) && frames.every(x => {
+                const flat = element => {
+                  const c = getComputedStyle(element);
+                  return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                    c.boxShadow === 'none' && parseFloat(c.borderTopWidth) === 0 &&
+                    parseFloat(c.borderRightWidth) === 0 && parseFloat(c.borderBottomWidth) === 0 &&
+                    parseFloat(c.borderLeftWidth) === 0 && (c.outlineStyle === 'none' || parseFloat(c.outlineWidth) === 0);
+                };
                 const heading = x.previousElementSibling;
-                if (x.matches('table.q-tabulka:not(.tb-mrizka)') && parseFloat(c.borderTopWidth) === 0 &&
-                  heading && heading.matches('.lbl,.head-line')) {
-                  const h = getComputedStyle(heading);
-                  return parseFloat(h.borderTopWidth) >= 1 && parseFloat(h.borderRightWidth) >= 1 &&
-                    parseFloat(h.borderLeftWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
-                    parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 &&
-                    (h.backgroundImage !== 'none' || h.backgroundColor !== 'rgba(0, 0, 0, 0)') &&
-                    c.backgroundImage.startsWith('linear-gradient') && (h.boxShadow !== 'none' || c.boxShadow !== 'none');
-                }
-                return parseFloat(c.borderTopWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 &&
-                  parseFloat(c.borderBottomWidth) >= 1 && parseFloat(c.borderLeftWidth) >= 1 &&
-                  parseFloat(c.outlineWidth) >= 1 && c.backgroundImage.startsWith('linear-gradient') &&
-                  c.boxShadow !== 'none';
+                return flat(x) && (!heading || !heading.matches('.lbl,.head-line') || flat(heading));
               }),
               tableBottoms: dataTables.every(t => [...t.querySelectorAll('tbody tr:last-child > td')]
                 .every(td => parseFloat(getComputedStyle(td).borderBottomWidth) === 0)),
+              numberFaces: [...view.querySelectorAll('.pocet')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const c = getComputedStyle(x);
+                return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                  c.boxShadow === 'none' && parseFloat(c.borderTopWidth) === 0;
+              }),
+              dockSelection: [...view.querySelectorAll('.dock .slot.on,.dock .slot[aria-current="page"]')].every(x => {
+                const c = getComputedStyle(x), before = getComputedStyle(x, '::before');
+                return c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                  c.boxShadow === 'none' && before.content === 'none';
+              }),
               panelFrames: [...view.querySelectorAll('.deska-bok:has(> :is(.list,.q-seznam):not(:empty))')].filter(x => {
                 const b = x.getBoundingClientRect(), c = getComputedStyle(x);
                 return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
@@ -324,7 +331,8 @@ async function waitForPanelFaces(page) {
               }),
               buttonDepth: [...view.querySelectorAll('.q-btn,.pill,.neu-btn,.neu-btn-primary')].filter(x => {
                 const b = x.getBoundingClientRect(), c = getComputedStyle(x);
-                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' &&
+                  !x.matches('.dock .slot.on,.dock .slot[aria-current="page"]');
               }).every(x => {
                 const c = getComputedStyle(x);
                 if (x.matches('.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost')) {
@@ -348,8 +356,10 @@ async function waitForPanelFaces(page) {
           assert.equal(result.hidden, 0, view + ': hidden');
           assert.equal(result.blur, 0, view + ': blur');
           assert.equal(result.raisedHeaders, 0, view + ': headings must not become nested raised objects');
-          assert(result.tableFrames, view + ': every data table must have one complete raised perimeter');
+          assert(result.tableSurfaces, view + ': table numbers must sit on the page without a raised light perimeter');
           assert(result.tableBottoms, view + ': the last row must not paint a second bottom edge');
+          assert(result.numberFaces, view + ': count numbers must not paint a light badge or frame');
+          assert(result.dockSelection, view + ': active navigation must be one flat full tile without a pseudo-element');
           assert(result.panelFrames, view + ': every visible side data panel must have four edges, corners and physical depth');
           assert(result.buttonDepth, view + ': every visible button control must retain a material face and physical depth');
           assert(result.hoverShapes, view + ': hoverable controls must clip their highlight to a rounded face');

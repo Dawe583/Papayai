@@ -2963,8 +2963,8 @@ window.Etalon = window.Etalon || {};
     var r = rozmer(host, o);
     if (o.vyplnit) r.sirka = Math.max(160, host.clientWidth - (o.osaY ? 28 : 0));
     // Implicit full plots get 320px of reading room. Explicit positive pas
-    // remains an API contract for compact embeds; primary screens request 320.
-    if (!(o.pas > 0) && r.pas >= 120) r.pas = Math.max(320, r.pas);
+    // remains authoritative; kompaktni reads the responsive CSS token.
+    if (!(o.pas > 0) && !o.kompaktni && r.pas >= 120) r.pas = Math.max(320, r.pas);
     // SVISLÁ OSA jde DOVNITŘ šířky, ne ven (bklit y-axis.tsx, okraj
     // 28 bodů). Rozšířit kresbu o osu by znamenalo dvě různě široké
     // kresby podle toho, jestli osu má, a shoda.js měří šířku na bod.
@@ -3087,7 +3087,7 @@ window.Etalon = window.Etalon || {};
     //    Background se vylučují: dvě stupnice pod sebou jsou tapeta).
     var dilky = g.osa(strop, 0, dno);
     var mrez = tvor('g', 'mrez');
-    var rastr = o.rastr === false ? null : (o.rastr || (r.pas >= 120 ? 'tecky' : null));
+    var rastr = o.rastr === false ? null : (o.rastr || null);
     if (rastr) {
       mrez.appendChild(vzorRastru(defs, rastr, okrajY, sirkaCela, vyskaDat));
       // PatternBackground replaces auxiliary gridlines, never the meaningful
@@ -3098,7 +3098,10 @@ window.Etalon = window.Etalon || {};
         mrez.appendChild(nulaRastru);
       }
     } else {
-      dilky.forEach(function (d, i) {
+      var vodiciDilky = dilky.length > 3
+        ? [dilky[0], dilky[Math.round((dilky.length - 1) / 2)], dilky[dilky.length - 1]]
+        : dilky;
+      vodiciDilky.forEach(function (d, i) {
         var y = yPodilu(d.podil);
         var l = tvor('line', d.nula && jeBilance ? 'nula' : (i === 0 ? 'zaklad' : 'vodic'));
         atr(l, { x1: okrajY, y1: des(y), x2: des(sirkaCela), y2: des(y) });
@@ -3117,7 +3120,10 @@ window.Etalon = window.Etalon || {};
       var hustaOsa = vyskaDat < 120 && dilky.length > 3;
       var vybrane = hustaOsa
         ? [dilky[0], dilky[Math.round((dilky.length - 1) / 2)], dilky[dilky.length - 1]]
-        : dilky;
+        : (dilky.length > 5
+          ? [dilky[0], dilky[Math.round((dilky.length - 1) / 4)], dilky[Math.round((dilky.length - 1) / 2)],
+            dilky[Math.round((dilky.length - 1) * 3 / 4)], dilky[dilky.length - 1]]
+          : dilky);
       vybrane.forEach(function (d) {
         var t = tvor('text', 'osa-y');
         /* ÚČAŘÍ NEJMÉNĚ 12, NE 7, 5. září, dráha D1. Přetah

@@ -916,18 +916,6 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     text-overflow: ellipsis;
   }
 
-  /* Kolík dosednutého modulu. Ve svislém seznamu by pod řádkem stál mezi
-     dvěma sousedy a nebylo by poznat, ke kterému patří, tak se přesune
-     nalevo od značky, tedy na začátek řádku. Poloha jde přes left a
-     margin, ne přes transform, protože transform nese pružinu, kterou
-     kolík zapadá. */
-  .app .dock .bok-p::after {
-    top: 50%;
-    bottom: auto;
-    left: 9px;
-    margin-top: -1.5px;
-  }
-
   /* Pata seznamu, tedy tři gesta medailonu vypsaná slovy. Odděluje ji
      linka, protože pod ní nejsou místa, ale úkony, a to je jiný druh
      věci. */

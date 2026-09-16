@@ -75,6 +75,17 @@ async function point(page, locator) {
           await page.goto('file://' + path.join(root, 'index.html'), { waitUntil: 'domcontentloaded' });
           await page.waitForFunction(() => window.Etalon?.app && Etalon.premium);
           await page.evaluate(() => document.getElementById('zamek')?.click());
+          await go(page, 'vyhled');
+          const dockSelection = await page.evaluate(() => {
+            const active = document.querySelector('.view.on .dock .slot.on');
+            const style = active && getComputedStyle(active);
+            const before = active && getComputedStyle(active, '::before');
+            return { found: !!active, background: style?.backgroundColor, image: style?.backgroundImage,
+              shadow: style?.boxShadow, before: before?.content };
+          });
+          check(dockSelection.found && dockSelection.background !== 'rgba(0, 0, 0, 0)' &&
+            dockSelection.image === 'none' && dockSelection.shadow === 'none' && dockSelection.before === 'none',
+            tag + '/dock-selection-is-one-flat-full-tile', dockSelection);
           await go(page, 'prehled');
           const timeline = await page.evaluate(async () => {
             Etalon.app.jdi('nabidka');
@@ -119,22 +130,23 @@ async function point(page, locator) {
           const face = row.locator('.q-polozka');
           const engines = await page.evaluate(() => ({
             panel: document.querySelector('.view.on .console-main')?.dataset.animator,
-            indicator: document.querySelector('.view.on .menu-vyber')?.dataset.animator
+            indicators: document.querySelectorAll('.view.on .menu-vyber').length
           }));
           check(reducedMotion === 'reduce' || engines.panel === 'motion', tag + '/motion-panel-runtime', engines);
-          check(reducedMotion === 'reduce' || engines.indicator === 'animejs', tag + '/anime-indicator-runtime', engines);
+          check(engines.indicators === 0, tag + '/no-separate-selection-indicator', engines);
           const redrawnSelection = await page.evaluate(async () => {
             const mods = document.querySelector('.view.on .mods');
             delete mods.dataset.slozeno;
             Etalon.app.prekresli();
             await new Promise(resolve => requestAnimationFrame(resolve));
             const current = document.querySelector('.view.on .mod.je-aktualni');
-            const indicator = document.querySelector('.view.on .menu-vyber');
-            const a = current?.getBoundingClientRect(), b = indicator?.getBoundingClientRect();
+            const face = current?.querySelector('.q-polozka');
+            const style = face && getComputedStyle(face);
             return { current: current?.dataset.go, aria: current?.getAttribute('aria-current'),
-              aligned: !!a && !!b && ['x', 'y', 'width', 'height'].every(key => Math.abs(a[key] - b[key]) <= 1) };
+              background: style?.backgroundColor, shadow: style?.boxShadow };
           });
-          check(!!redrawnSelection.current && redrawnSelection.aria === 'location' && redrawnSelection.aligned,
+          check(!!redrawnSelection.current && redrawnSelection.aria === 'location' &&
+            redrawnSelection.background !== 'rgba(0, 0, 0, 0)' && redrawnSelection.shadow === 'none',
             tag + '/selection-survives-live-redraw', redrawnSelection);
           await page.mouse.move(1, 1);
           const idle = await face.evaluate(el => ({ transform: getComputedStyle(el).transform, background: getComputedStyle(el).backgroundColor }));
