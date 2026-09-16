@@ -1693,6 +1693,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Poradi slov podle zhorseni. Propad prvni, pak bez trendu a stejne,
+      zlepseni posledni. Nizsi pozice je lepsi, takze zaporna zmena je propad. */
+  function seoZmenaSlova(w) {
+    var h = Array.isArray(w.historie) ? w.historie.filter(function (x) { return x && Number(x.pozice) > 0; }) : [];
+    return h.length > 1 ? Number(h[h.length - 2].pozice) - Number(w.pozice) : null;
+  }
+  function seoPoradiZhorseni(a, b) {
+    var za = seoZmenaSlova(a), zb = seoZmenaSlova(b);
+    var ra = za === null ? 0 : (za < 0 ? za - 1000000 : za);
+    var rb = zb === null ? 0 : (zb < 0 ? zb - 1000000 : zb);
+    return ra - rb;
+  }
   function seoRadekSlova(w) {
     var cil = Number(w.cil) || 0;
     var maCil = cil >= 1;
@@ -1967,8 +1979,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var slova = q(el, 'webSlova');
     if (slova) {
-      var kodSlov = s.slova.length
-        ? s.slova.slice(0, SEO_SLOVA_STROP).map(seoRadekSlova).join('')
+      var razena = s.slova.slice().sort(seoPoradiZhorseni);
+      var kodSlov = razena.length
+        ? razena.slice(0, SEO_SLOVA_STROP).map(seoRadekSlova).join('')
         : '<div class="row"><span class="k muted">No words tracked yet</span>' +
           '<span class="v"></span></div>';
       if (s.slova.length > SEO_SLOVA_STROP) {
@@ -1982,7 +1995,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Jiskry se kresli az po slozeni: kresba.jiskra potrebuje
         // hostitele v DOM, aby z nej precetla tokeny, a seznam muze
         // pri kazdem prekresleni vymenit cely radek.
-        seoJiskryDo(slova, s.slova.slice(0, SEO_SLOVA_STROP));
+        seoJiskryDo(slova, razena.slice(0, SEO_SLOVA_STROP));
       }
     }
 

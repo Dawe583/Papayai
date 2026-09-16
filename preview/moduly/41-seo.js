@@ -679,6 +679,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return [esc(r.dotaz),studioNumber(r.prokliky),studioNumber(r.zobrazeni),r.zobrazeni>0?(r.prokliky/r.zobrazeni*100).toFixed(2)+'%':'n/a',r.pozice==null?'n/a':esc(r.pozice)];
     }),'Import the Queries export to see the searches that brought visitors.'));
     if (s.gsc.length && !queries.length) studioPut(el,'seoQueries',prazdno('No matching queries','Change or clear the query filter to see the imported searches.'));
+    var fronta = s.gsc.filter(function (r) { return r && Number(r.prokliky || 0) === 0 && Number(r.zobrazeni || 0) > 0; })
+      .sort(function (a, b) { return Number(b.zobrazeni || 0) - Number(a.zobrazeni || 0); }).slice(0, 5);
+    studioPut(el, 'seoFronta', fronta.length ? studioTable(['Query', 'Impressions', 'Position'],
+      fronta.map(function (r) { return [esc(r.dotaz), studioNumber(r.zobrazeni), r.pozice == null ? 'n/a' : esc(r.pozice)]; }),
+      'No clickless queries in the import.') : prazdno('No content queue', 'Import the Queries export. Queries with views but no clicks land here.'));
     var clients = (D.db.klienti || []).filter(function(k){return D.webKlienta(k.web);});
     var select = el.querySelector('[data-seo-project]');
     var options = '<option value="">Choose a client site</option>'+clients.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(k.jmeno)+' / '+esc(D.webKlienta(k.web))+'</option>';}).join('');

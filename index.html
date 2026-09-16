@@ -19048,6 +19048,7 @@ font-size: 8pt;
     <div class="crm-metrics"><div><span>Search clicks</span><strong data-p="seoClicks">No data</strong></div><div><span>Impressions</span><strong data-p="seoImpressions">No data</strong></div><div><span>Click-through rate</span><strong data-p="seoCtr">No data</strong></div></div>
     <section class="crm-panel"><div class="crm-section-head"><h2>Search performance</h2><div class="crm-toolbar"><label class="crm-search">Metric<select data-seo-metric><option value="prokliky">Clicks</option><option value="zobrazeni">Impressions</option><option value="ctr">Click-through rate</option></select></label><label class="crm-search">Period<select data-seo-period><option value="30">Last 30 imported days</option><option value="90">Last 90 imported days</option><option value="550">All imported days</option></select></label></div></div><p data-p="seoCoverage"></p><div class="crm-inset seo-trend" data-p="seoTrend"></div><p>Imports belong to this workspace. Queries may exclude anonymised searches; use the Dates export for daily site totals. Missing dates stay missing.</p></section>
     <section class="crm-panel"><div class="crm-section-head"><h2>Search queries</h2><label class="crm-search">Filter queries<input type="search" data-seo-query placeholder="Search imported queries"></label></div><div data-p="seoQueries"></div></section>
+    <section class="crm-panel"><div class="crm-section-head"><h2>Content queue</h2></div><p>Imported queries with views but no clicks, most seen first. A page answering them can turn views into visits.</p><div data-p="seoFronta"></div></section>
   </div>
   <div data-seo-pane="audits" class="crm-workspace" hidden><section class="crm-panel"><div class="crm-section-head"><h2>Client site audit</h2><label class="crm-search">Client website<select data-seo-project><option value="">Choose a client site</option></select></label></div><div data-p="seoAudit"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Websites on file</h2><div data-p="seoProjects"></div><button class="neu-btn" type="button" data-go="klienti">Manage clients and websites</button></section><section class="crm-panel"><h2>Reading the audit</h2><p>Findings come from the saved audit run. Site, run date, sample coverage, severity and suggested fixes are shown together. A saved web address alone does not schedule a crawl.</p></section></aside></div>
   <div data-seo-pane="keywords" class="crm-workspace" hidden><section class="crm-panel"><h2>Keyword register</h2><p>Manually recorded positions with their own measurement dates. Lower position is better.</p><div data-p="seoKeywords"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Record a position</h2><form class="crm-form" data-seo-form="keyword"><label>Keyword<input name="slovo" maxlength="80" required></label><label>Measured position<input name="pozice" type="number" min="1" step="1" required></label><label>Target position<input name="cil" type="number" min="1" step="1" required></label><label>Search intent<select name="zamer"><option value="">Not specified</option><option value="informational">Informational</option><option value="transactional">Transactional</option><option value="navigational">Navigational</option><option value="commercial">Commercial</option></select></label><button class="neu-btn" type="submit">Save measurement</button></form><p>Recording an existing keyword updates its position and keeps its history.</p></section></aside></div>
@@ -52977,6 +52978,11 @@ function studioApi() { return window.Etalon.seo || null; }
       return [esc(r.dotaz),studioNumber(r.prokliky),studioNumber(r.zobrazeni),r.zobrazeni>0?(r.prokliky/r.zobrazeni*100).toFixed(2)+'%':'n/a',r.pozice==null?'n/a':esc(r.pozice)];
     }),'Import the Queries export to see the searches that brought visitors.'));
     if (s.gsc.length && !queries.length) studioPut(el,'seoQueries',prazdno('No matching queries','Change or clear the query filter to see the imported searches.'));
+    var fronta = s.gsc.filter(function (r) { return r && Number(r.prokliky || 0) === 0 && Number(r.zobrazeni || 0) > 0; })
+      .sort(function (a, b) { return Number(b.zobrazeni || 0) - Number(a.zobrazeni || 0); }).slice(0, 5);
+    studioPut(el, 'seoFronta', fronta.length ? studioTable(['Query', 'Impressions', 'Position'],
+      fronta.map(function (r) { return [esc(r.dotaz), studioNumber(r.zobrazeni), r.pozice == null ? 'n/a' : esc(r.pozice)]; }),
+      'No clickless queries in the import.') : prazdno('No content queue', 'Import the Queries export. Queries with views but no clicks land here.'));
     var clients = (D.db.klienti || []).filter(function(k){return D.webKlienta(k.web);});
     var select = el.querySelector('[data-seo-project]');
     var options = '<option value="">Choose a client site</option>'+clients.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(k.jmeno)+' / '+esc(D.webKlienta(k.web))+'</option>';}).join('');
@@ -62725,7 +62731,17 @@ return 'position ' + Math.round(max + 1 - x);
       });
     });
   }
-function seoRadekSlova(w) {
+function seoZmenaSlova(w) {
+    var h = Array.isArray(w.historie) ? w.historie.filter(function (x) { return x && Number(x.pozice) > 0; }) : [];
+    return h.length > 1 ? Number(h[h.length - 2].pozice) - Number(w.pozice) : null;
+  }
+  function seoPoradiZhorseni(a, b) {
+    var za = seoZmenaSlova(a), zb = seoZmenaSlova(b);
+    var ra = za === null ? 0 : (za < 0 ? za - 1000000 : za);
+    var rb = zb === null ? 0 : (zb < 0 ? zb - 1000000 : zb);
+    return ra - rb;
+  }
+  function seoRadekSlova(w) {
     var cil = Number(w.cil) || 0;
     var maCil = cil >= 1;
     var historie = Array.isArray(w.historie) ? w.historie.filter(function (h) { return h && Number(h.pozice) > 0; }) : [];
@@ -62979,8 +62995,9 @@ var merakHost = q(el, 'webZdraviMerak');
     }
 var slova = q(el, 'webSlova');
     if (slova) {
-      var kodSlov = s.slova.length
-        ? s.slova.slice(0, SEO_SLOVA_STROP).map(seoRadekSlova).join('')
+      var razena = s.slova.slice().sort(seoPoradiZhorseni);
+      var kodSlov = razena.length
+        ? razena.slice(0, SEO_SLOVA_STROP).map(seoRadekSlova).join('')
         : '<div class="row"><span class="k muted">No words tracked yet</span>' +
           '<span class="v"></span></div>';
       if (s.slova.length > SEO_SLOVA_STROP) {
@@ -62991,7 +63008,7 @@ var slova = q(el, 'webSlova');
       if (slova.dataset.slozeno !== kodSlov) {
         slova.innerHTML = kodSlov;
         slova.dataset.slozeno = kodSlov;
-seoJiskryDo(slova, s.slova.slice(0, SEO_SLOVA_STROP));
+seoJiskryDo(slova, razena.slice(0, SEO_SLOVA_STROP));
       }
     }
 var audit = q(el, 'webAudit');
