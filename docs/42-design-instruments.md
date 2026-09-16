@@ -1,4 +1,4 @@
-# Grafy jako přístrojová plocha — 6. září 2026
+# Grafy jako přístrojová plocha - 6. září 2026
 
 Tato iterace nahrazuje zdrženlivou grafovou vrstvu z dokumentu 41.
 Primární časové grafy mají grafitovou plochu, výšku kresby alespoň

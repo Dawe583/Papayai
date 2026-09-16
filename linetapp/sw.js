@@ -1,10 +1,10 @@
 /**
- * LINET Workspace — minimal service worker
+ * LINET Workspace - minimal service worker
  *
  * Cache: linet-ws-v1 (bump on shell changes).
  * Strategy: network-first for /api/, cache-first for assets, shell fallback for navigations.
  * Note: persistent storage (navigator.storage.persist) is requested separately
- * in the app bootstrap (src/app/AppProvider.tsx). Offline is best-effort —
+ * in the app bootstrap (src/app/AppProvider.tsx). Offline is best-effort -
  * the Cache API is not guaranteed durable without a persistent-storage grant.
  */
 
@@ -12,7 +12,7 @@ const CACHE_NAME = "linet-ws-v1";
 const BASE = "/linetapp";
 const SHELL_URLS = [`${BASE}/`, `${BASE}/index.html`, `${BASE}/manifest.webmanifest`];
 
-// Install — precache shell. skipWaiting so new SW activates immediately.
+// Install - precache shell. skipWaiting so new SW activates immediately.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -22,7 +22,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate — clean old caches, claim clients immediately.
+// Activate - clean old caches, claim clients immediately.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
@@ -33,7 +33,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch — network-first for /api/, cache-first for same-origin assets,
+// Fetch - network-first for /api/, cache-first for same-origin assets,
 // navigation fallback to cached shell when offline.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -61,7 +61,7 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const cached = await caches.match(req);
           if (cached) return cached;
-          // No cached API response — return 503-like response.
+          // No cached API response - return 503-like response.
           return new Response(JSON.stringify({ error: "offline" }), {
             status: 503,
             headers: { "Content-Type": "application/json" },
@@ -86,7 +86,7 @@ self.addEventListener("fetch", (event) => {
         if (shell) return shell;
         const root = await caches.match(`${BASE}/`);
         if (root) return root;
-        return new Response("Offline — workspace shell not cached yet.", {
+        return new Response("Offline - workspace shell not cached yet.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
@@ -109,7 +109,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(async () => {
-          // Asset fetch failed and nothing cached — propagate failure.
+          // Asset fetch failed and nothing cached - propagate failure.
           // For manifest specifically, try cached copy one more time.
           if (url.pathname.endsWith(".webmanifest")) {
             const m = await caches.match(`${BASE}/manifest.webmanifest`);

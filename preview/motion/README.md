@@ -14,7 +14,7 @@ Původ, připnuto a ověřeno:
   `sha512-WNZoK6xiF+kkTqkZ5K7FDDh6A8BG4i5Hc7KXtW8gtTxkpJFds+hIOrDaQGKjQj/AE/i4hJqAaUHEqp/Qo02y6Q==`
 - `motion.min.js` je soubor `dist/motion.js` z toho archivu s jedinou
   úpravou: em pomlčka v textu varování knihovny ("Sequence segments
-  can't repeat — ignoring repeat option") je přepsaná na dvojicí
+  can't repeat - ignoring repeat option") je přepsaná na dvojicí
   spojovníků, protože brána v build.py zakazuje pomlčky v sestavení
   a knihovna ji tam vozí jednu. Jde o řetězec hlášky, chování se
   nezměnilo ani písmeno. Jinak nezměněný, minifikovaný UMD; bez
