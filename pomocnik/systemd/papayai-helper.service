@@ -1,0 +1,21 @@
+[Unit]
+Description=Papayai LinkedIn Helper
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+User=david
+WorkingDirectory=/home/david/pomocnik
+ExecStart=/usr/bin/node smycka.js --live
+Environment=NODE_ENV=production
+Environment=HUNT_SUPABASE_URL=https://bsjsrzrdryrltjoobqdv.supabase.co
+Environment=HUNT_SUPABASE_KLIC=${HUNT_SUPABASE_KLIC}
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=papayai-helper
+
+[Install]
+WantedBy=multi-user.target
