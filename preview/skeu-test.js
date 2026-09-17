@@ -59,6 +59,12 @@ function measure() {
     (el.dataset.p ? '[data-p=' + el.dataset.p + ']' : ''));
   function visible(el) {
     if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden], [aria-hidden="true"]')) return false;
+    // Native closed details can retain text Range geometry. Only their first
+    // direct summary is rendered; an open-details scenario measures the body.
+    for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) {
+      const summary = [...d.children].find(x => x.tagName === 'SUMMARY');
+      if (!summary || (el !== summary && !summary.contains(el))) return false;
+    }
     const rect = el.getBoundingClientRect();
     for (let x = el.parentElement; x && x !== stage; x = x.parentElement) {
       const css = getComputedStyle(x), clip = x.getBoundingClientRect();
@@ -138,8 +144,9 @@ function measure() {
     [...stage.querySelectorAll('[data-p="seznam"] [data-id]')].some(visible);
   const staleLoading = loadedJobs ? [...stage.querySelectorAll('[data-p="nacitani"], .q-kostra, .q-pruh.neurcity')]
     .filter(visible).map(label) : [];
+  const detailsBodyElements = [...stage.querySelectorAll('details > :not(summary), details > :not(summary) *')].filter(visible).length;
   return { staleLoading, documentOverflow: round(documentOverflow), stageOverflow: round(stageOverflow), stageScrollOverflow: round(stageScrollOverflow), stageBleeds, elementOverflow, textOverflow,
-    clipped, textNodes, widestText: round(widestText), scrollAreas, controlCount: controls.length,
+    clipped, textNodes, detailsBodyElements, widestText: round(widestText), scrollAreas, controlCount: controls.length,
     controlsBelow44: controls.filter(c => c.width < 43.5 || c.height < 43.5), controlsBelow24: controls.filter(c => c.width < 23.5 || c.height < 23.5),
     bodyClasses: document.body.className, stageWidth: round(stageRect.width) };
 }
@@ -178,12 +185,13 @@ function measure() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
+  let current = 'boot';
+  fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ summary: { status: 'running', buildHash }, errors, results }, null, 2));
   try {
     const page = await browser.newPage({ viewport: { width: widths[0], height: 900 }, deviceScaleFactor: 1 });
     await bezSite(page);
     // Jedina povolena sitova cesta je tento testovaci server.
     await page.route(origin + '/**', route => route.continue());
-    let current = 'boot';
     page.on('pageerror', e => errors.push({ at: current, message: e.message }));
     page.on('console', m => { if (m.type() === 'error') errors.push({ at: current, message: m.text(), location: m.location() }); });
     await page.addInitScript(fixture(), { klic, verze });
@@ -193,7 +201,7 @@ function measure() {
       if (window.__osivo) throw new Error(window.__osivo);
       if (!Etalon.data.db.zakazky.length) throw new Error('Fixture se nenasadila');
       Etalon.data.nastav('uvidel', true);
-      document.getElementById('zamek')?.classList.remove('on');
+      document.getElementById('zamek')?.click();
     });
     await page.waitForFunction(() => window.Etalon.zvenku && Etalon.zvenku.seo().weby.length > 0, null, { timeout: 15000 });
     assert(seoRequests > 0, 'SEO fixture neprosla serverem');
@@ -211,9 +219,27 @@ function measure() {
         const stage = document.querySelector('.view.on .stage');
         if (stage) stage.scrollTop = 0;
       }, [view, args[view] || null, skin]);
+      await page.evaluate(() => Etalon.app.dojedVse());
+      if (view === 'vyhled') {
+        const detailCount = await page.locator('.view.on details').count();
+        assert(detailCount > 0, 'Runway must retain its native data details');
+        await page.locator('.view.on details').evaluateAll((xs, open) => xs.forEach(x => { x.open = open; }), variant === 'open-details');
+        assert.strictEqual(await page.locator('.view.on details[open]').count(), variant === 'open-details' ? detailCount : 0);
+      }
       if (view === 'nastaveni') {
         const selector = variant === 'expanded' ? '[aria-expanded="false"]' : '[aria-expanded="true"]';
-        for (const header of await page.locator('.view.on .q-harmonika-hlava' + selector).elementHandles()) await header.click();
+        const headers = page.locator('.view.on .q-harmonika-hlava' + selector);
+        const count = await headers.count();
+        for (let i = 0; i < count; i++) {
+          // Rendering an accordion can replace its siblings. Resolve a fresh
+          // locator after every transition instead of keeping ElementHandles.
+          await page.evaluate(() => Etalon.app.dojedVse());
+          const header = headers.first();
+          await header.scrollIntoViewIfNeeded();
+          await header.click();
+          await page.evaluate(() => Etalon.app.dojedVse());
+          await page.waitForFunction(([selector, expected]) => document.querySelectorAll('.view.on .q-harmonika-hlava' + selector).length === expected, [selector, count - i - 1]);
+        }
         await page.evaluate(() => { document.querySelector('.view.on .stage').scrollTop = 0; });
       }
       if (variant === 'web') await page.locator('.view.on [data-akce="poloha"][data-id="web"]').click();
@@ -224,6 +250,10 @@ function measure() {
       assert(!measurements.error, current + ': ' + measurements.error);
       assert(measurements.bodyClasses.includes('plochy'), 'Hlavni vzhled se behem auditu vypnul');
       assert(measurements.bodyClasses.includes(skin), 'Pozadovany skin se behem auditu zmenil');
+      if (view === 'vyhled') {
+        if (variant === 'open-details') assert(measurements.detailsBodyElements > 0, 'Expanded Runway body must actually enter the measurement');
+        else assert.strictEqual(measurements.detailsBodyElements, 0, 'Closed Runway details must not contribute hidden body geometry');
+      }
       const row = { view, variant: variant || 'default', width, skin, ...measurements };
       results.push(row);
       const failures = measurements.documentOverflow > 1 || measurements.stageOverflow > 1 || measurements.elementOverflow.length || measurements.textOverflow.length || measurements.staleLoading.length;
@@ -238,6 +268,7 @@ function measure() {
       await page.setViewportSize({ width, height: 900 });
       for (const skin of skins) {
         for (const view of views) await check(view, width, skin);
+        await check('vyhled', width, skin, 'open-details');
         await check('radar', width, skin, 'web');
         await check('nastaveni', width, skin, 'expanded');
       }
@@ -256,12 +287,16 @@ function measure() {
     }
     const failed = results.filter(r => r.error || r.documentOverflow > 1 || r.stageOverflow > 1 || r.elementOverflow.length || r.textOverflow.length || r.staleLoading.length);
     assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'index.html'))).digest('hex'), buildHash, 'Build se behem auditu zmenil, vysledek by michal dve verze');
-    const expectedMeasurements = widths.length * skins.length * (expectedViews.length + 2) + 2 * skins.length;
+    const expectedMeasurements = widths.length * skins.length * (expectedViews.length + 3) + 2 * skins.length;
     assert.strictEqual(results.length, expectedMeasurements, 'Audit neprovedl vsechny obrazovky a varianty');
     const summary = { buildHash, seoRequests, inventory: expectedViews, views: views.length, measurements: results.length, failures: failed.length, consoleErrors: errors.length,
       controlsBelow44: results.reduce((n, r) => n + r.controlsBelow44.length, 0), controlsBelow24: results.reduce((n, r) => n + r.controlsBelow24.length, 0) };
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ summary, errors, results }, null, 2));
     console.log(JSON.stringify(summary));
     if (failed.length || errors.length) process.exitCode = 1;
+  } catch (error) {
+    errors.push({ at: current, message: error.message });
+    fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ summary: { status: 'interrupted', buildHash, measurements: results.length, consoleErrors: errors.length }, errors, results }, null, 2));
+    throw error;
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -332,11 +332,11 @@
                ním to říká jen v klidovém stavu. aria-label mluví
                k odečítači, bublina k oku. Bublinu staví skript
                z téhle značky, nic se do značek nesází. -->
-          <button class="medallion static nahrava" aria-label="Recording a note"
-                  data-napoveda="Hold it and talk, let go when you are done">
+          <button class="medallion static hlas-spoustec" aria-label="Start voice capture"
+                  aria-pressed="false" data-hlas-toggle
+                  data-napoveda="Tap to start, tap again to save">
             <i class="lem"></i>
-            <i class="ring"></i>
-            <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>
+            <i class="face"><svg class="hlas-znak" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/><path d="M16 6.5v11"/><path d="M20.5 10v4"/></svg></i>
           </button>
         </div>
 
@@ -359,7 +359,7 @@
           </div>
         </div>
 
-        <div class="txt muted center mt3" data-p="napoveda">Let go and it saves</div>
+        <div class="txt muted center mt3" data-p="napoveda">Tap again and it saves</div>
 
         <div class="center mt3" data-p="zpatky" hidden>
           <button class="q-btn obrys neu-btn" data-back>Back</button>

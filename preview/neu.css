@@ -1,643 +1,259 @@
-/* Neumorphism, D10. Jedina materialova vrstva pro appku a galerii.
-   Navazuje na rozpracovane tokeny ze 7. zari; adapter na konci pokryva
-   existujici komponenty vsech obrazovek bez zmen jejich datovych slotu.
-   Svetlo shora zleva, stav vzdy take textem nebo pristupnym atributem.
-   Soubor se sklada az za styly obrazovek, Surface a grafu. */
-
-/* Tokeny, den. Proc: zaklad #e2e6ec navazuje na dosavadni pole #e2e5ea,
-   takze zmena je jen o odebrani prechodu. Povrch je schvalne stejny jako
-   pozadi, hloubku delaji jen dva stiny. Tmavy stin drzi 13 procent, tedy
-   pasmo 10 az 15 z receptu. Text pise vzdy nejtmavsim inkoustem: na
-   podkladu drzi 13.33 ku 1, druhy stupen 7.66 ku 1, takze lata 4.5 ku 1
-   plati s rezervou. Focus drzi 4.59 ku 1. */
+/* Console material. One light, three physical roles: chassis, instrument and key. */
 :root, body.skin-den {
-  --neu-bg: #e2e6ec;
-  --neu-povrch: #e2e6ec;
-  --neu-stin-tmavy: rgba(0, 0, 0, 0.13);
-  --neu-stin-svetly: rgba(255, 255, 255, 0.9);
-  --neu-radius-s: 12px;
-  --neu-radius-m: 16px;
-  --neu-radius-l: 20px;
-  --neu-radius-plny: 999px;
-  --neu-ink: rgba(0, 0, 0, 0.87);
-  --neu-ink-2: rgba(0, 0, 0, 0.7);
-  --neu-ink-3: rgba(0, 0, 0, 0.62);
-  --neu-radius: var(--neu-radius-m);
-  --neu-focus: #1565c0;
+  --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
+  --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
+  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
+  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
 }
-
-/* Tokeny, noc. Proc: noc neni obraceny den, ale zvlast ladeny odstin.
-   Bily text na nem drzi 13.27 ku 1 a focus 9.45 ku 1. Tmavy stin je
-   silnejsi, protoze 13 procent by na tmavem podkladu nebylo videt,
-   a svetly drzi jen 8 procent, aby svetlo zustalo shora zleva. Radiusy
-   a role inkoustu zustavaji stejne jako ve dne. */
 body.skin-noc {
-  --neu-bg: #2b3038;
-  --neu-povrch: #2b3038;
-  --neu-stin-tmavy: rgba(0, 0, 0, 0.5);
-  --neu-stin-svetly: rgba(255, 255, 255, 0.08);
-  --neu-ink: #ffffff;
-  --neu-ink-2: rgba(255, 255, 255, 0.7);
-  --neu-ink-3: rgba(255, 255, 255, 0.62);
-  --neu-radius: var(--neu-radius-m);
-  --neu-focus: #bbdefb;
+  --neu-bg:#202832; --neu-povrch:#303a45; --neu-top:#3e4b58; --neu-bottom:#252e38; --neu-well:#18212b;
+  --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
+  --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
+  --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
+  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
+  --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
 }
-
-/* Plne pozadi obrazovky. Proc: neu vyzaduje plnou barvu, zadny prechod.
-   Svetelne pole z design-system.css tim pro .screen konci, body se necha.
-   Vyber je stejny jako v design-system.css, takze pozdejsi vrstva vyhraje
-   v appce, a v galerii drzi .ram nad surface.css. */
-body.app.skin-den .view .screen,
-body.skin-den .ram .screen {
-  background: var(--neu-bg) !important;
-  background-image: none !important;
-}
-body.app.skin-noc .view .screen,
-body.skin-noc .ram .screen {
-  background: var(--neu-bg) !important;
-  background-image: none !important;
-}
-
-/* Karta vystoupla a prolis. Proc: obe lezi na stejne barve jako pozadi
-   a hloubku delaji jen dva stiny, zadna tvrda hranice. Karta stoupa ven,
-   prolis pada dovnitr. Text bere nejtmavsi inkoust, takze kontrast drzi
-   v obou skinech. */
-.neu-card {
-  display: block;
-  padding: 16px;
-  color: var(--neu-ink);
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-m);
-  box-shadow: 6px 6px 14px var(--neu-stin-tmavy), -6px -6px 14px var(--neu-stin-svetly);
-}
-.neu-card-well {
-  display: block;
-  padding: 16px;
-  color: var(--neu-ink);
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-m);
-  box-shadow: inset 6px 6px 14px var(--neu-stin-tmavy), inset -6px -6px 14px var(--neu-stin-svetly);
-}
-
-/* Tlacitko. Proc: vystouple jako karta, stejna barva jako pozadi, zadna
-   hranice. Cil ma nejmensich 44px, popisek je tucny. Zamacknuti je inset
-   plus stav v aria-pressed, takze vyznam nenese stin sam. Focus z
-   klavesnice kresli vzdy 2px krouzek. Ikona bez textu musi nest
-   aria-label, protoze stin ucel nepopise. */
-.neu-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 18px;
-  font-family: inherit;
-  font-size: var(--lg-font-size-md, 15px);
-  line-height: var(--lg-line-base, 1.4);
-  font-weight: 700;
-  color: var(--neu-ink);
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-m);
-  box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly);
-  cursor: pointer;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
-}
-.neu-btn svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-.neu-btn:active,
-.neu-btn[aria-pressed="true"] {
-  box-shadow: inset 5px 5px 12px var(--neu-stin-tmavy), inset -5px -5px 12px var(--neu-stin-svetly);
-}
-.neu-btn:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
-}
-.neu-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* Primarni akce. Proc: je plna cerna, ne neu, aby sla poznat i bez stinu.
-   Bily text na cerne drzi 21 ku 1 v obou skinech. V noci nese hranu
-   popisek a focus, protoze cerna na tmavem podkladu ma jen 1.58 ku 1. */
-.neu-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 18px;
-  font-family: inherit;
-  font-size: var(--lg-font-size-md, 15px);
-  line-height: var(--lg-line-base, 1.4);
-  font-weight: 700;
-  color: #ffffff;
-  background: #000000;
-  border: 0;
-  border-radius: var(--neu-radius-m);
-  box-shadow: none;
-  cursor: pointer;
-}
-.neu-btn-primary:active {
-  background: #1a1a1a;
-}
-.neu-btn-primary:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
-}
-
-/* Pole. Proc: vstup je prolis, ne ramecek, takze zadna hranice. Pri focus
-   zustava inset a prida se 2px krouzek. Zastupny text bere druhy inkoust,
-   ve dne drzi 7.66 ku 1. Cil ma nejmensich 44px. */
-.neu-input {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: var(--lg-font-size-md, 15px);
-  line-height: var(--lg-line-base, 1.4);
-  font-weight: 700;
-  color: var(--neu-ink);
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-s);
-  box-shadow: inset 4px 4px 10px var(--neu-stin-tmavy), inset -4px -4px 10px var(--neu-stin-svetly);
-}
-.neu-input::placeholder {
-  color: var(--neu-ink-2);
-  opacity: 1;
-}
-.neu-input:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
-}
-
-/* Stitek. Proc: mala vystoupla pilulka na stejne barve jako pozadi.
-   Klikaci verze drzi cil 44px, stav nese text nebo aria-pressed,
-   ne stin sam. */
-.neu-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: var(--lg-font-size-sm, 13px);
-  line-height: var(--lg-line-base, 1.4);
-  font-weight: 700;
-  color: var(--neu-ink);
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-plny);
-  box-shadow: 3px 3px 8px var(--neu-stin-tmavy), -3px -3px 8px var(--neu-stin-svetly);
-}
-button.neu-chip,
-a.neu-chip {
-  min-height: 44px;
-}
-.neu-chip:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
-}
-
-/* Prepinac. Proc: draha je prolis a jezdec vystoupily knoflik, oba na
-   stejne barve jako pozadi. Stav nese aria-checked a poloha jezdce,
-   stin sam nic nerika. Rozmer 68 na 44 je zaroven cil, takze se trefi
-   prstem. Prepinac potrebuje pristupny popisek. */
-.neu-toggle {
-  position: relative;
-  display: inline-block;
-  width: 68px;
-  height: 44px;
-  padding: 0;
-  background: var(--neu-povrch);
-  border: 0;
-  border-radius: var(--neu-radius-plny);
-  box-shadow: inset 4px 4px 10px var(--neu-stin-tmavy), inset -4px -4px 10px var(--neu-stin-svetly);
-  cursor: pointer;
-}
-.neu-toggle::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--neu-povrch);
-  box-shadow: 3px 3px 8px var(--neu-stin-tmavy), -3px -3px 8px var(--neu-stin-svetly);
-  transition: transform 150ms ease;
-}
-.neu-toggle[aria-checked="true"]::after {
-  transform: translateX(24px);
-}
-.neu-toggle:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
-}
-
-/* Snizeny pohyb. Proc: prechod stinu a jezdce se vypina, stav zustava
-   citelny z atributu a polohy. Plati jen pro neu tridy. */
-@media (prefers-reduced-motion: reduce) {
-  .neu-btn,
-  .neu-toggle::after {
-    transition: none;
-  }
-}
-
-/* D10, dokonceni. Tato vrstva se sklada POSLEDNI v appce i galerii.
-   Stare nazvy tokenu jsou adapter existujicich 40 obrazovek; ulozena
-   volba plochy uz nemeni material. Hloubka ma tri sdilene recepty. */
 body.skin-den.skin-den, body.skin-noc.skin-noc {
-  --neu-out: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly);
-  --neu-in: inset 4px 4px 10px var(--neu-stin-tmavy), inset -4px -4px 10px var(--neu-stin-svetly);
-  --neu-float: 10px 10px 24px var(--neu-stin-tmavy), -10px -10px 24px var(--neu-stin-svetly);
-  --page: var(--neu-bg);
-  --ink: var(--neu-ink); --ink-2: var(--neu-ink-2); --ink-3: var(--neu-ink-3);
-  --ink-3-surf: var(--neu-ink-3);
-  --panel-a: var(--neu-bg); --panel-b: var(--neu-bg);
-  --surf-a: var(--neu-bg); --surf-b: var(--neu-bg);
-  --well-a: var(--neu-bg); --well-b: var(--neu-bg);
-  --plocha-1: var(--neu-bg); --plocha-2: var(--neu-bg);
-  --plocha-3: var(--neu-bg); --plocha-4: var(--neu-bg);
-  --material-plna: var(--neu-bg);
-  --sk-zem: var(--neu-bg);
-  --sk-zem-lesk: linear-gradient(var(--neu-bg), var(--neu-bg));
-  --sk-plat: linear-gradient(var(--neu-bg), var(--neu-bg));
-  --sk-plocha: var(--sk-plat); --sk-list: var(--sk-plat);
-  --sk-lic-plat: var(--sk-plat); --sk-ovladac: var(--sk-plat);
-  --sk-ovladac-najeti: var(--sk-plat); --sk-studna: var(--sk-plat);
-  --sk-vryp-plocha: var(--sk-plat); --sk-klavesa: var(--sk-plat);
-  --sk-plat-barva: var(--neu-bg); --sk-plocha-barva: var(--neu-bg);
-  --sk-list-barva: var(--neu-bg); --sk-studna-barva: var(--neu-bg);
-  --sk-ram: var(--sk-plat); --sk-ram-v: var(--sk-plat); --sk-ram-plat: var(--sk-plat);
-  --sk-1: var(--neu-out); --sk-2: var(--neu-out);
-  --sk-3: var(--neu-float); --sk-4: var(--neu-float);
-  --sk-v: var(--neu-in); --sk-s: var(--neu-in);
-  --sk-ryt-barva: transparent; --sk-lis: none;
-  --akcent: #000; --akcent-tmava: #000; --akcent-tuz: #fff;
-  --lg-glass-fill: var(--neu-bg); --lg-glass-fill-elevated: var(--neu-bg);
-  --lg-text-primary: var(--neu-ink); --lg-text-secondary: var(--neu-ink-2);
-  --lg-text-tertiary: var(--neu-ink-3);
-  --lg-shadow-sm: var(--neu-out); --lg-shadow-md: var(--neu-out); --lg-shadow-lg: var(--neu-float);
-  --lg-blur-sm: 0px; --lg-blur-md: 0px; --lg-blur-lg: 0px; --lg-blur-xl: 0px;
-  --surface-hover: color-mix(in srgb, var(--neu-bg) 94%, var(--neu-ink));
-  --surface-line: color-mix(in srgb, var(--neu-bg) 80%, var(--neu-ink));
-  background: var(--neu-bg) !important;
-  color: var(--neu-ink);
+  --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
+  /* Depth is hierarchical, not uniformly large: instruments sit above the
+     ground, controls sit above instruments, and only the dock floats. */
+  --neu-out:3px 4px 10px var(--neu-stin-65),-2px -2px 7px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
+  --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
+  --neu-float:6px 8px 18px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:1px 2px 3px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
+  --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
+  --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
+  --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
+  --surf-a:var(--neu-povrch); --surf-b:var(--neu-bottom); --well-a:var(--neu-well); --well-b:var(--neu-bg);
+  --plocha-1:var(--neu-povrch); --plocha-2:var(--neu-povrch); --plocha-3:var(--neu-povrch); --plocha-4:var(--neu-povrch); --material-plna:var(--neu-povrch);
+  --sk-zem:var(--neu-bg); --sk-zem-lesk:var(--neu-face); --sk-plat:var(--neu-face); --sk-plocha:var(--neu-face);
+  --sk-list:linear-gradient(var(--neu-povrch),var(--neu-povrch)); --sk-lic-plat:var(--neu-face);
+  --sk-ovladac:var(--neu-face); --sk-ovladac-najeti:var(--neu-face); --sk-studna:linear-gradient(145deg,var(--neu-well),var(--neu-bg));
+  --sk-vryp-plocha:var(--sk-studna); --sk-klavesa:var(--neu-face);
+  --sk-plat-barva:var(--neu-povrch); --sk-plocha-barva:var(--neu-povrch); --sk-list-barva:var(--neu-povrch); --sk-studna-barva:var(--neu-well);
+  --sk-ram:var(--neu-face); --sk-ram-v:var(--sk-studna); --sk-ram-plat:var(--neu-face);
+  --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
+  --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
+  --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
+  --lg-glass-fill:var(--neu-povrch); --lg-glass-fill-elevated:var(--neu-top);
+  --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
+  --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
+  --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
+  --r-s:12px; --r-m:18px; --r-l:28px;
+  background:var(--neu-bg) !important; color:var(--neu-ink);
 }
-/* Nepruhledne plochy nepotrebuji blur. Vyrazeni filtru nebere grafum
-   jejich datove gradienty ani masky. Text nema druhy svetelny obrys. */
-body:is(.skin-den, .skin-noc) *,
-body:is(.skin-den, .skin-noc) *::before,
-body:is(.skin-den, .skin-noc) *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  text-shadow: none !important;
+body.plochy .screen { background:var(--neu-bg) !important; color:var(--neu-ink); }
+body.plochy :is(.neu-card,.lg-card,.q-karta,.sk-plat) {
+  background:var(--neu-face) !important; color:var(--neu-ink); border:0;
+  border-radius:var(--neu-radius-m); box-shadow:var(--neu-out) !important;
 }
-body.skin-den.skin-den .screen, body.skin-noc.skin-noc .screen {
-  background: var(--neu-bg) !important;
+/* Only live record owners get instrument material. Layout wrappers remain
+   transparent; the listed side panel owns its child list's perimeter. */
+body.app.plochy .view > .screen :is(
+  .q-seznam.prejezdovy,
+  :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam)),
+  .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
+) {
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list) !important;
+  background-clip:padding-box;
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
 }
-body.skin-den.skin-den :is(.neu-card, .lg-card, .q-karta, .pr-dlazdice),
-body.skin-noc.skin-noc :is(.neu-card, .lg-card, .q-karta, .pr-dlazdice) {
-  background: var(--neu-povrch) !important;
-  border: 0;
-  border-radius: var(--neu-radius-m);
-  box-shadow: var(--neu-out) !important;
-  color: var(--neu-ink);
+body.app.plochy .view > .screen :is(
+  .q-seznam.prejezdovy,
+  :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam))
+) > :is(.row,.q-polozka) {
+  padding-inline:max(16px,var(--s2));
+  border-radius:0;
 }
-body:is(.skin-den, .skin-noc) :is(.neu-card, .q-karta) .q-karta {
-  box-shadow: none !important;
+/* Grid-nested panels need the same inset as direct console-aside panels;
+   otherwise their text touches the frame even though the owner is raised. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) {
+  padding:24px;
 }
-body.skin-den.skin-den :is(.neu-card-well, .neu-input, .lg-input, .q-pole-vstup, .groove, .q-select, .q-hledani, .seg, .q-segmenty, .volic),
-body.skin-noc.skin-noc :is(.neu-card-well, .neu-input, .lg-input, .q-pole-vstup, .groove, .q-select, .q-hledani, .seg, .q-segmenty, .volic) {
-  background: var(--neu-povrch) !important;
-  color: var(--neu-ink);
-  border-color: transparent;
-  border-radius: var(--neu-radius-s);
-  box-shadow: var(--neu-in) !important;
+/* The side-panel owner already supplies the inset. Adding row padding again
+   shifts its values 16px off the heading axis (Job detail: 13px imbalance). */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+  padding-inline:0;
+  border-radius:0;
 }
-body.skin-den.skin-den :is(.neu-btn, .lg-btn, .q-btn, .pill),
-body.skin-noc.skin-noc :is(.neu-btn, .lg-btn, .q-btn, .pill) {
-  min-height: 44px;
-  font-weight: 650;
-  border-radius: var(--neu-radius-s);
-  border-color: transparent;
-  background: var(--neu-povrch) !important;
-  color: var(--neu-ink);
-  box-shadow: var(--neu-out) !important;
-  transition: color 150ms ease, background-color 150ms ease, transform 120ms ease;
+/* Insets on framed side panels are content, not a second raised owner.
+   With an 18px outer radius and 24px inset their concentric radius is zero. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.stats,.q-callout) {
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
 }
-body.skin-den.skin-den :is(.q-btn.plny, .q-btn.akcent, .pill.solid, .neu-btn-primary, .lg-btn-primary, .q-fab),
-body.skin-noc.skin-noc :is(.q-btn.plny, .q-btn.akcent, .pill.solid, .neu-btn-primary, .lg-btn-primary, .q-fab) {
-  background: linear-gradient(#000, #000) !important;
-  background-clip: border-box !important;
-  color: #fff !important;
-  box-shadow: none !important;
-  min-height: 44px;
-  border-radius: var(--neu-radius-s);
+/* The outer data panel above is the single perimeter owner. */
+body.app.plochy .view > .screen :is(
+  .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
+) > :is(.list,.q-seznam) {
+  border:0;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
 }
-body.skin-den.skin-den :is(.q-btn.tichy, .q-btn.text, .pill.ghost),
-body.skin-noc.skin-noc :is(.q-btn.tichy, .q-btn.text, .pill.ghost) {
-  background: transparent !important;
-  box-shadow: none !important;
+/* Structural tracks never draw a second plate around an already materialized
+   direct child. The child owns the radius and depth. */
+body.app.plochy .view > .screen .deska-bok:has(> :is(.sk-plat,.stats,.center,.volic,.cesta):not([hidden])):not(:has(> :is(.list,.q-seznam):not(:empty))) {
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
 }
-body.skin-den.skin-den :is(.neu-btn, .q-btn:not(.plny):not(.akcent), .pill:not(.solid), .pr-dlazdice):active,
-body.skin-noc.skin-noc :is(.neu-btn, .q-btn:not(.plny):not(.akcent), .pill:not(.solid), .pr-dlazdice):active,
-body:is(.skin-den, .skin-noc) .neu-btn[aria-pressed="true"] {
-  box-shadow: var(--neu-in) !important;
+.neu-card,.neu-card-well { padding:24px; min-width:0; box-sizing:border-box; }
+body.plochy :is(.neu-card,.q-karta) .q-karta { box-shadow:none !important; background:transparent !important; }
+body.plochy :is(.neu-card-well,.neu-input,.lg-input,.q-pole-vstup,.groove,.q-select,.q-hledani,.q-segmenty,.volic) {
+  background:var(--sk-studna) !important; color:var(--neu-ink); border:1px solid transparent;
+  border-radius:var(--neu-radius-s); box-shadow:var(--neu-in) !important;
 }
-body.skin-den.skin-den :is(.q-segment.je-tady, .q-segmenty-jezdec),
-body.skin-noc.skin-noc :is(.q-segment.je-tady, .q-segmenty-jezdec) {
-  background: var(--neu-bg);
-  color: var(--neu-ink);
-  box-shadow: var(--neu-out) !important;
-  font-weight: 700;
-  border-radius: 8px;
+/* Match the legacy Surface selector's specificity so its 40px button
+   cannot defeat the console's actual 44px minimum and 20px text rhythm. */
+body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
+  min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
+  font:inherit; font-size:14px; line-height:20px; font-weight:600; border:0; border-radius:var(--neu-radius-s);
+  background:var(--neu-face) !important; color:var(--neu-ink); box-shadow:var(--neu-key) !important; cursor:pointer;
+  transition:transform 140ms ease;
 }
-body.skin-den.skin-den :is(.povel-deska, .q-dialog, .q-plachta, .sheet, .q-nabidka),
-body.skin-noc.skin-noc :is(.povel-deska, .q-dialog, .q-plachta, .sheet, .q-nabidka) {
-  background: var(--neu-bg) !important;
-  color: var(--neu-ink);
-  border-radius: var(--neu-radius-l);
-  box-shadow: var(--neu-float) !important;
+/* A hover fill is paint inside a physical face, never a rectangular layer
+   laid over rounded plastic. Keep each family rounded and clip every state to
+   that same silhouette; pills/chips retain their capsule geometry. */
+body.plochy.plochy :is(.q-btn,.neu-btn,.neu-btn-primary,.slot) {
+  border-radius:var(--neu-radius-s);
+  background-clip:padding-box !important;
 }
-body:is(.skin-den, .skin-noc) :is(.q-pole-vstup, .neu-input, .lg-input)::placeholder {
-  color: var(--neu-ink-3); opacity: 1;
+body.plochy.plochy :is(.pill,.q-chip) {
+  border-radius:999px;
+  background-clip:padding-box !important;
 }
-body:is(.skin-den, .skin-noc) :is(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--neu-focus) !important;
-  outline-offset: 3px;
+/* Menu hover plates are concentric with their actual parent: the regular
+   menu keeps four pixels of inset, while the flush result well keeps none. */
+body.plochy.plochy .q-nabidka > .q-nabidka-polozka {
+  border-radius:calc(var(--neu-radius-m) - 4px);
+  background-clip:padding-box !important;
 }
-/* Home: prazdny pocet zustava citelny a aktivni. Nulovy pocet nesmi
-   ztlumit cely ovladac na polovinu kontrastu. */
-body.skin-den.skin-den .pr-dlazdice, body.skin-noc.skin-noc .pr-dlazdice {
-  opacity: 1; border: 0 !important;
+body.plochy.plochy .nalezy > .q-nabidka-polozka { border-radius:22px; }
+body.plochy .ui-ikona {
+  display:block;
+  width:18px;
+  height:18px;
+  flex:none;
+  color:inherit;
+  stroke:currentColor;
+  vector-effect:non-scaling-stroke;
 }
-body:is(.skin-den, .skin-noc) .pr-hero { padding: 24px; }
-body:is(.skin-den, .skin-noc) .pr-hero-cislo { font-size: clamp(36px, 4vw, 56px); line-height: 1.25; }
-body:is(.skin-den, .skin-noc) .pr-hero-vedlejsi { gap: 20px; }
-body:is(.skin-den, .skin-noc) .pr-hero-mensi { padding-left: 0; }
-body:is(.skin-den, .skin-noc) .pr-mrizka { gap: 16px; }
-/* Lista i bocni navigace maji stejny material jako pracovni plocha.
-   Aktivni polozku vedle prolisu oznacuje tucny text a aria-current. */
-body.app:is(.skin-den, .skin-noc) .view > .screen > .dock,
-body:is(.skin-den, .skin-noc) .ram .dock {
-  --ink: var(--neu-ink); --ink-2: var(--neu-ink-2); --ink-3: var(--neu-ink-3);
-  --akcent: #000; --akcent-tuz: #fff;
-  background: var(--neu-bg) !important;
-  color: var(--neu-ink);
-  border: 0;
-  box-shadow: var(--neu-out) !important;
+body.plochy :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zavri,.q-chip .smaz) .ui-ikona {
+  width:16px;
+  height:16px;
 }
-body.app:is(.skin-den, .skin-noc) .dock :is(.bok-p, .bok-povel),
-body:is(.skin-den, .skin-noc) .dock .slot {
-  color: var(--neu-ink);
-  border-radius: var(--neu-radius-s);
-  background: transparent !important;
-  box-shadow: none !important;
+body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+  background:linear-gradient(145deg,var(--neu-key-top),var(--neu-key-bottom)) !important;
+  color:var(--neu-key-ink) !important; box-shadow:var(--neu-key) !important;
 }
-body.app:is(.skin-den, .skin-noc) .dock .bok-p.on,
-body:is(.skin-den, .skin-noc) .dock .slot.on {
-  background: var(--neu-bg) !important;
-  box-shadow: var(--neu-in) !important;
+/* Day controls stay clearly actionable without becoming black holes. The
+   stronger edge and raised key shadow preserve hierarchy on the pale chassis. */
+body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+  background:linear-gradient(145deg,var(--neu-top),var(--neu-bottom)) !important;
+  color:var(--neu-ink) !important;
+  border:1px solid var(--neu-selected-border);
 }
-body.app:is(.skin-den, .skin-noc) .dock .bok-p .nm,
-body:is(.skin-den, .skin-noc) .dock .slot .nm { color: var(--neu-ink-2); }
-body.app:is(.skin-den, .skin-noc) .dock .bok-p.on .nm,
-body:is(.skin-den, .skin-noc) .dock .slot.on .nm { color: var(--neu-ink); font-weight: 750; }
-body.app:is(.skin-den, .skin-noc) .dock .q-ucet-spoust.q-karta {
-  background: var(--neu-bg) !important; border: 0;
+/* Quiet/text variants keep their visual face on a pseudo-element. The button
+   itself stays geometrically transparent, so tight native groups remain one
+   composed instrument instead of becoming a row of unrelated cards. */
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) {
+  position:relative;
+  isolation:isolate;
+  background:transparent !important;
+  border:0;
+  box-shadow:none !important;
 }
-body:is(.skin-den, .skin-noc) .dock .medallion {
-  background: var(--neu-bg) !important;
-  box-shadow: var(--neu-out) !important;
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border:1px solid var(--neu-selected-border);
+  border-radius:inherit;
+  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face);
+  box-shadow:var(--neu-key) !important;
 }
-body:is(.skin-den, .skin-noc) .dock .medallion :is(.ring, .lem, .zare, .face) {
-  background: transparent !important; box-shadow: none !important;
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):active::before {
+  box-shadow:var(--neu-in) !important;
 }
-@media (min-width: 900px) {
-  body.app:is(.skin-den, .skin-noc) .view > .screen > .dock {
-    border-radius: 0 20px 20px 0;
-    padding: 24px 16px 16px;
-  }
-  body.app:is(.skin-den, .skin-noc) .dock .bok-p {
-    min-height: 44px; height: 44px; margin-block: 2px;
-  }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-obal {
-    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px;
-  }
-  body:is(.skin-den, .skin-noc) .pr-hlava { grid-column: 1 / -1; }
-  body:is(.skin-den, .skin-noc) .pr-hero { align-self: stretch; }
-  body:is(.skin-den, .skin-noc) .pr-agenda { grid-column: 1 / -1; }
+body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
+body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
+body.plochy :is(.povel-deska,.q-dialog,.q-plachta,.sheet,.q-nabidka) { background:var(--neu-face) !important; color:var(--neu-ink); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
+body.plochy :is(.q-pole-vstup,.neu-input,.lg-input)::placeholder { color:var(--neu-ink-3); opacity:1; }
+/* Text selection in the light command field is a focused inset state, not the
+   global black ink reversal. It remains visibly selected without turning the
+   search box into a dark slab. */
+body.skin-den.plochy.plochy .povel-vstup::selection {
+  background:color-mix(in srgb,var(--neu-focus) 30%,var(--neu-bg));
+  color:var(--neu-ink);
 }
-@media (prefers-reduced-motion: reduce) {
-  body:is(.skin-den, .skin-noc) *, body:is(.skin-den, .skin-noc) *::before,
-  body:is(.skin-den, .skin-noc) *::after { animation: none !important; transition: none !important; }
+body.plochy :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
+body.plochy [hidden] { display:none !important; }
+body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
+body.plochy .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
+body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--neu-face); box-shadow:var(--neu-key) !important; transform:translateX(4px); }
+body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
+/* Every data table has one complete physical perimeter. The frame belongs to
+   the table itself, not to each cell: column separators would add visual
+   noise, while the raised edge makes the whole record set legible against
+   the chassis in both skins. */
+body.plochy table.q-tabulka:not(.tb-mrizka) {
+  border-collapse:separate;
+  border-spacing:0;
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  overflow:hidden;
 }
+/* tabulka.js delegates the single perimeter to .tb-okno. Neutralize the
+   earlier generic q-tabulka frame so the nested table cannot draw a second. */
+body.plochy table.q-tabulka.tb-mrizka {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none !important;
+}
+body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--sk-studna); }
+/* Separators sit on the top of every visible row after the first. Hidden
+   template/action rows can therefore never leave a doubled bottom edge. */
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
+body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--rule-d); }
+/* The generic owner rules above must not restart a rounded box under a real
+   data heading. app.css gives that heading the top face; this rule leaves the
+   list or table responsible only for the two sides and the bottom. */
+body.app.plochy .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q-seznam,.q-harmonika,
+  .mods,.stats,.q-callout,.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.tb-okno,.drawer,.dock,.sheet,.q-dialog,.material) *)
+  + :is(.list,.q-seznam,table.q-tabulka:not(.tb-mrizka)) {
+  margin-top:0;
+  border-top:0;
+  border-top-left-radius:0;
+  border-top-right-radius:0;
+}
+/* The date groove keeps a crisp 3:1+ boundary in both materials. */
+body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+@media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
 
-/* Primitiva s display:block nesmi zrusit stav rendereru hidden.
-   Nativni [hidden] ma mensi specificitu nez .neu-card. */
-body:is(.skin-den, .skin-noc) [hidden] { display: none !important; }
-body:is(.skin-den, .skin-noc) .q-klavesa {
-  color: var(--neu-ink) !important;
-  background: var(--neu-bg) !important;
-  box-shadow: var(--neu-in) !important;
+/* Apple HIG Increase Contrast (apple-design.md, Responsive Behavior).
+   Kdyz clovek na iOS zapne Increase Contrast, zvysime hranice soucastek
+   z vlasove linky na plny 1px okraj v barve textu. Plocha se nemeni,
+   meni se jen ostraneni hranic: 0.04 kryti hrany neni pri zaplem
+   kontrastu videt. Zmereno: --neu-line 1px rgba kryti 0.04; tady
+   1px plna barva --neu-ink-3, tedy 3:1 hranice, kterou pozaduje
+   Apple i WCAG 1.4.11 pro ovladaci prvky. */
+@media (prefers-contrast: more) {
+  body.plochy .neu-btn,
+  body.plochy .neu-btn-primary { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-input { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
+  body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 }
-/* Galerie Sign in presahovala o 10px po sjednoceni cilu na 44px.
-   Setri se mezera nad znackou, nikoli cil tlacitka nebo velikost textu. */
-body:is(.skin-den, .skin-noc) .s-prihlaseni .logo-radek { margin-top: 0; }
-body:is(.skin-den, .skin-noc) .pr-rok { grid-column: 1 / -1; }
-body:is(.skin-den, .skin-noc) .pr-prazdno[data-p="rokPrazdno"] {
-  padding: 16px 0; align-self: start;
-}
-
-/* Nazvy oddilu jsou sazba na panelu, nikoli dalsi vystouply predmet. */
-body.skin-den.skin-den .screen .stage :is(.lbl, .head-line),
-body.skin-noc.skin-noc .screen .stage :is(.lbl, .head-line) {
-  background: transparent !important; box-shadow: none !important;
-}
-body:is(.skin-den, .skin-noc) .dock::before,
-body:is(.skin-den, .skin-noc) .dock::after { display: none !important; }
-
-/* Shoda zmerila 12 rozdilu: desktop natahoval dlazdice do vysky
-   sousedniho souhrnu a jeho cislo rostlo z 36 na 56px. Preklada se
-   rozvrh, nikoli velikost ovladace. Druha metrika se nenatahuje podle
-   zalomeneho popisku prvni metriky. */
-body:is(.skin-den, .skin-noc) .pr-hero-cislo { font-size: 44px; }
-body:is(.skin-den, .skin-noc) .pr-hero-mensi { align-self: start; }
-body:is(.skin-den, .skin-noc) .pr-mrizka { align-content: start; }
-body:is(.skin-den, .skin-noc) .pr-dlazdice { min-height: 96px; }
-
-/* Panel ridici cely seznam patri nad obe drahy. Sousedni vysoky bok
-   jinak odsouval Jobs o 336px, Inbox o 33px a Pending o 69px. */
-@media (min-width: 900px) {
-  body.app .view .screen:is(.s-zakazky, .s-hromadka, .s-klienti, .s-sliby) > .stage > .neu-card,
-  body.app .view .screen.s-klienti > .stage > [data-p="clFiltry"] { grid-column: 1 / -1; }
-}
-/* Jedna sazba ovladacu omezuje nahodne velikosti a proklady z kombinace
-   puvodnich a novych trid. 13/20 drzi i kontrastni latku maleho textu. */
-body.skin-den.skin-den :is(.neu-btn, .q-btn, .pill),
-body.skin-noc.skin-noc :is(.neu-btn, .q-btn, .pill) {
-  font-size: 13px; line-height: 20px;
-}
-
-/* Soustredne rohy podle brany F: vnitrni radius = vnejsi minus
-   odsazeni. Stare ovladace nesly radius i uvnitr pruhledneho obalu;
-   po zavedeni neu stinu se z nesouladu stal viditelny roh v rohu. */
-body:is(.skin-den, .skin-noc) .pr-hero-hlavni { border-radius: 0; }
-body.skin-den.skin-den .q-segmenty :is(.q-segment, .q-segmenty-jezdec),
-body.skin-noc.skin-noc .q-segmenty :is(.q-segment, .q-segmenty-jezdec) { border-radius: 12px; }
-body.skin-den.skin-den .volic > .seg,
-body.skin-noc.skin-noc .volic > .seg { border-radius: 9px; }
-body:is(.skin-den, .skin-noc) .kpi > .stat { border-radius: 2px; }
-body:is(.skin-den, .skin-noc) :is(.q-tym-volic-ovladani, .dph-volba) { border-radius: 20px; }
-body:is(.skin-den, .skin-noc) .q-tym-volic-pocet { border-radius: 12px; }
-body:is(.skin-den, .skin-noc) .q-nabidka > .q-nabidka-polozka { border-radius: 16px; }
-body.skin-den.skin-den .q-karta > .q-polozka,
-body.skin-noc.skin-noc .q-karta > .q-polozka { border-radius: 16px; }
-body:is(.skin-den, .skin-noc) .q-btn > .q-klavesa,
-body:is(.skin-den, .skin-noc) .q-reflektor-dlazdice > .q-reflektor-odznak,
-body:is(.skin-den, .skin-noc) .q-utrzek > .q-utrzek-kopie,
-body:is(.skin-den, .skin-noc) .q-prevod-blok > .q-prevod-znak { border-radius: 0; }
-body.skin-den.skin-den .q-nahrani-plocha > .q-btn,
-body.skin-noc.skin-noc .q-nahrani-plocha > .q-btn { border-radius: 0; }
-body:is(.skin-den, .skin-noc) .ram .dock { border-radius: 28px; }
-@media (max-width: 899px) {
-  body.app:is(.skin-den, .skin-noc) .view > .screen > .dock { border-radius: 28px; }
-}
-/* Driver mel vlastni silnejsi selektor; stin rodice r14 s paddingem12
-   potrebuje r2. Starsi testovaci rezim Pending ma volic bez paddingu. */
-body.skin-den.skin-den .s-ridic .kpi > .stat,
-body.skin-noc.skin-noc .s-ridic .kpi > .stat { border-radius: 2px; }
-body.skin-den.skin-den:not(.plochy) .s-sliby .volic > .seg,
-body.skin-noc.skin-noc:not(.plochy) .s-sliby .volic > .seg { border-radius: 12px; }
-
-/* Pracovni plocha, revize podle zadani z 8. zari. Znacka ma 20px,
-   ovladac 44px: mensi vizualni vaha bez zmenseni zasahu prstem. */
-body:is(.skin-den, .skin-noc) .dock .medallion {
-  width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px;
-  top: 50% !important; transform: translate(-50%, -50%) !important; padding: 0; border-radius: 50%;
-}
-body:is(.skin-den, .skin-noc) .dock .medallion .face {
-  position: absolute !important; margin: 0 !important; width: 20px !important; height: 20px !important; inset: 50% auto auto 50% !important;
-  transform: translate(-50%, -50%) scale(.7) !important;
-}
-body:is(.skin-den, .skin-noc) .dock .medallion :is(.ring, .lem),
-body:is(.skin-den, .skin-noc) .dock .well-round { display: none !important; }
-body:is(.skin-den, .skin-noc) .dock .hole { width: 48px; }
-
-/* Jasne oddelene role: navigace je ticha, grafy lezi na jedne desce,
-   denni fronty jsou mensi hmatove plochy. */
-.pr-icon { flex: none; display: inline-block; vertical-align: middle; color: inherit; }
-.pr-caption { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.pr-caption > span { min-width: 0; overflow-wrap: anywhere; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-obal { gap: 24px; align-items: stretch; }
-body:is(.skin-den, .skin-noc) .s-prehled :is(.pr-hero, .pr-outlook, .pr-agenda, .pr-tym) { padding: 20px; border-radius: 20px; min-width: 0; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-mrizka { gap: 16px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-dlazdice { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; min-height: 128px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-dlazdice .pocet { font-size: 28px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-dlazdice.prazdny { opacity: 1; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-dlazdice.prazdny .pocet { color: var(--neu-ink-3); }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-hero-vedlejsi { margin-top: 12px; gap: 16px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-hero-mensi { padding: 0; border-radius: 0; }
-.pr-chart { margin-top: 24px; min-width: 0; }
-.pr-bars { display: flex; align-items: stretch; gap: 16px; width: 100%; }
-.pr-bar-column { flex: 1; min-width: 0; text-align: center; }
-.pr-bar-column > span, .pr-chart-axis, .pr-chart-footer, .pr-chart-note { font-size: 12px; line-height: 20px; color: var(--neu-ink-2); }
-.pr-bar-track { height: 100px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--neu-ink-3); }
-.pr-bar-track > i { display: block; width: 100%; background: var(--neu-ink); border-radius: 4px 4px 0 0; transform-origin: bottom; }
-.pr-bar-track > i.negative { background: repeating-linear-gradient(135deg, var(--neu-ink) 0 2px, transparent 2px 5px); }
-.pr-line-chart { width: 100%; height: 112px; display: block; overflow: visible; }
-.pr-chart-line { fill: none; stroke: var(--neu-ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.pr-chart-area { fill: var(--neu-ink); opacity: .06; }
-.pr-chart-grid { fill: none; stroke: var(--neu-ink-3); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
-.pr-chart-axis { display: flex; justify-content: space-between; }
-.pr-chart-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; }
-.pr-text-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--neu-ink); font-size: 13px; line-height: 20px; font-weight: 600; text-decoration: none; text-underline-offset: 4px; }
-.pr-text-link:hover { text-decoration: underline; }
-.pr-values { font-size: 12px; line-height: 20px; color: var(--neu-ink-2); margin-top: 8px; }
-.pr-values summary { cursor: pointer; min-height: 44px; align-content: center; width: fit-content; }
-.pr-values dl { margin: 0; }
-.pr-values dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding-block: 6px; }
-.pr-values dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--neu-ink); }
-.pr-chart-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 112px; color: var(--neu-ink-2); }
-.pr-chart-empty p { flex: 1; min-width: 140px; margin: 0; font-size: 14px; line-height: 22px; }
-.pr-chart-empty .pr-text-link { flex-basis: 100%; }
-.pr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-block: 20px; }
-.pr-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; min-width: 0; min-height: 44px; color: var(--neu-ink-2); text-decoration: none; border-radius: 0; font-size: 12px; line-height: 20px; }
-.pr-day b { font-size: 16px; color: var(--neu-ink); font-weight: 600; }
-.pr-day.today { background: var(--neu-ink); color: var(--neu-bg); }
-.pr-day.today b { color: inherit; }
-.pr-day i { width: 3px; height: 3px; border-radius: 50%; }
-.pr-day .has-events { background: currentColor; }
-.pr-quicklinks { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-agenda-radek { padding: 12px 0; border-radius: 0; border-top: 1px solid var(--rule-d); }
-@media (min-width: 900px) {
-  body.app:is(.skin-den, .skin-noc) .view > .screen > .dock {
-    background: var(--neu-bg) !important; box-shadow: none !important; border-radius: 0;
-    border-right: 1px solid var(--rule-d); padding: 32px 20px 20px;
-  }
-  body.app:is(.skin-den, .skin-noc) .dock .bok-znak { margin-bottom: 32px; font-size: 18px; padding-left: 12px; }
-  body.app:is(.skin-den, .skin-noc) .dock .bok-p { gap: 12px; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-obal {
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); grid-auto-flow: row; align-content: start;
-  }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-hlava { grid-column: 1 / -1; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-hero { grid-column: 1; grid-row: 2; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-outlook { grid-column: 2; grid-row: 2; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-mrizka { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-klid { grid-column: 1 / -1; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-agenda { grid-column: 1; align-self: start; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-tym { grid-column: 2; align-self: start; }
-  body:is(.skin-den, .skin-noc) .s-prehled .pr-rok { grid-column: 1 / -1; }
-  body:is(.skin-den, .skin-noc) .s-prehled [data-p="rokPrazdno"] { grid-column: 1 / -1; padding: 0; }
-}
-/* Pohyb odpovida ukonu: prechod pohledu, vykresleni grafu, otevirani
-   hodnot a odezva ikon. Zadna nekonecna animace v pracovni plose. */
-@media (prefers-reduced-motion: no-preference) {
-  body.app .view.on .pr-bar-track > i { animation: pr-bar-in 420ms cubic-bezier(.2,.7,.2,1) both; }
-  body.app .view.on .pr-chart-line { stroke-dasharray: 1; animation: pr-line-in 600ms ease-out both; }
-  body.app .view.on .pr-values[open] dl { animation: pr-detail-in 160ms ease-out; }
-  body:is(.skin-den, .skin-noc) :is(.pr-icon, .slot svg, .bok-p svg) { transition: transform 180ms ease; }
-  body:is(.skin-den, .skin-noc) :is(.pr-dlazdice, .neu-btn, .q-btn, .pr-day) { transition: box-shadow 180ms ease, background-color 180ms ease, transform 180ms ease; }
-  body:is(.skin-den, .skin-noc) :is(.pr-dlazdice, .neu-btn-primary):active .pr-icon { transform: scale(.9); }
-  @media (hover: hover) {
-    body:is(.skin-den, .skin-noc) :is(.pr-dlazdice, .slot, .bok-p):hover svg { transform: translateY(-2px); }
-  }
-}
-@keyframes pr-bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes pr-line-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes pr-detail-in { from { opacity: 0; } to { opacity: 1; } }
-
-body:is(.skin-den, .skin-noc) .dock .medallion .pecka { background: var(--neu-ink); }
-@media (min-width: 900px) {
-  body.app:is(.skin-den, .skin-noc) .dock .bok-znak { text-decoration: none; min-height: 44px; display: flex; align-items: center; margin-bottom: 20px; }
-  body.app:is(.skin-den, .skin-noc) .dock .slots { flex: none; }
-  .bok-workspace { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule-d); padding-top: 16px; margin-top: 16px; margin-bottom: auto; }
-  .workspace-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-size: 13px; line-height: 20px; color: var(--neu-ink-2); }
-  .workspace-link svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .workspace-link[aria-current="page"] { color: var(--neu-ink); box-shadow: var(--neu-in); font-weight: 700; }
-  .workspace-link:hover { color: var(--neu-ink); }
-}
-/* Zavrene details nesmi nabizet obdelniky skrytych hodnot mereni textu. */
-.pr-values:not([open]) dl { display: none; }
-/* Sest velikosti pisma a proklady v rastru 4px drzi nove grafy,
-   cisla i navigacni dlazdice ve stejnem typografickem systemu. */
-body:is(.skin-den, .skin-noc) .s-prehled :is(.pr-hero, .pr-outlook, .pr-agenda, .pr-tym) { padding: 24px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-mrizka { gap: 24px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-titulek { font-size: 24px; line-height: 28px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-hero-cislo { font-size: 44px; line-height: 48px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-hero-hodnota { font-size: 24px; line-height: 28px; }
-body:is(.skin-den, .skin-noc) .s-prehled .pr-dlazdice .pocet { font-size: 28px; line-height: 32px; background: none; padding: 0; border-radius: 0; box-shadow: none; }
-body:is(.skin-den, .skin-noc) .s-prehled :is(.pr-hero-cislo .mena, .nazev, .pr-day b, .pr-dlazdice .telo > span:first-child) { font-size: 16px; line-height: 24px; }
-body:is(.skin-den, .skin-noc) .s-prehled :is(.pr-cta, .pr-text-link, .pr-datum, .pr-hero-popis, .pr-prazdno, .pr-klid, .pr-tym-veta, .pr-agenda-radek, .pr-chart-empty p) { font-size: 14px; line-height: 20px; }
-body:is(.skin-den, .skin-noc) .s-prehled :is(.pod, .druhy, .pr-values, .pr-values summary, .pr-agenda-radek .v, .pr-chart-note) { font-size: 12px; line-height: 20px; }

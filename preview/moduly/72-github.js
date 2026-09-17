@@ -255,6 +255,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
     if (!Array.isArray(s.pocty) || !s.pocty.length) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.od || ''))) return null;
+    // Legacy snapshots can include leading days outside the new 365-day
+    // window. Crop the reading copy only; never mutate the stored record.
+    if (s.pocty.length > 365) {
+      var vynechano = s.pocty.length - 365;
+      var zacatek = new Date(s.od + 'T00:00:00Z');
+      if (isNaN(zacatek.getTime())) return null;
+      var okno = Object.assign({}, s);
+      okno.pocty = s.pocty.slice(vynechano);
+      okno.od = new Date(zacatek.getTime() + vynechano * 86400000).toISOString().slice(0, 10);
+      okno.dnu = 365;
+      okno.celkem = okno.pocty.reduce(function (a, n) { return a + (typeof n === 'number' && isFinite(n) ? n : 0); }, 0);
+      return okno;
+    }
     return s;
   }
 
@@ -349,12 +362,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       a bez obrysu by dva stupně splynuly. Kresba se odsadí o půl
       tahu, takže vnější hrana tahu leží přesně na rastru a mřížka
       drží rozteč, ať je buňka plná nebo prázdná. */
-  function bunka(u, x, y) {
+  function bunka(u, x, y, popis, index) {
     var tah = 0.5;
     var hrana = MRIZKA_BUNKA - 2 * tah;
     return '<rect class="u' + u + '" x="' + (x + tah) + '" y="' + (y + tah) +
       '" width="' + hrana + '" height="' + hrana +
-      '" rx="' + MRIZKA_RADIUS + '"/>';
+      '" rx="' + MRIZKA_RADIUS + '"' + (popis ? ' data-bublina="' + esc(popis) +
+      '" aria-label="' + esc(popis.replace(/\n/g, ', ')) + '" data-index="' + index + '"' : '') + '/>';
   }
 
   /** Legenda mřížky. Vzorek je stejně velká buňka jako v mřížce nad ním
@@ -381,11 +395,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       den ještě nebyl. */
   function mrizkaSvg(s, p) {
     var pocty = s.pocty;
+    var zacatek = new Date(s.od + 'T00:00:00Z');
+    if (isNaN(zacatek.getTime())) return '';
+    var posunDne = zacatek.getUTCDay();
     // Kolik týdnů se doopravdy kreslí. Napevno 53 nechalo při kratší
     // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
     // 73 % šířky bílých a mřížka tvrdila, že se tři čtvrtiny roku
     // nedělo nic, přitom ty dny v souboru vůbec nejsou.
-    var tydnu = Math.min(MRIZKA_MAX, Math.ceil(pocty.length / 7)) || 1;
+    var tydnu = Math.min(MRIZKA_MAX, Math.ceil((pocty.length + posunDne) / 7)) || 1;
     var sirka = MRIZKA_VLEVO + tydnu * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var kod = '';
@@ -398,16 +415,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '">' + jm + '</text>';
     });
 
-    var zacatek = D.zDne(s.od);
     var poslednyPopisek = -99;
 
     for (var i = 0; i < pocty.length; i++) {
-      var sloupec = Math.floor(i / 7);
-      var radek = i % 7;
+      var sloupec = Math.floor((i + posunDne) / 7);
+      var radek = (i + posunDne) % 7;
       if (sloupec >= tydnu) break;
       var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
       var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
-      kod += bunka(stupen(pocty[i], p), x, y);
+      var d = new Date(zacatek.getTime() + i * 86400000);
+      var datum = d.toISOString().slice(0, 10);
+      var maHodnotu = typeof pocty[i] === 'number' && isFinite(pocty[i]) && pocty[i] >= 0;
+      var popisDne = datum + '\n' + (maHodnotu
+        ? D.kusy(pocty[i], s.zdroj === 'kalendar' ? 'contribution' : 'commit')
+        : 'No data for this day');
+      kod += bunka(maHodnotu ? stupen(pocty[i], p) : -1, x, y, popisDne, i);
 
       // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne
       // neděli, která ten sloupec otevírá. Neděle leží před prvním
@@ -415,9 +437,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // týden, ve kterém ten měsíc ještě nebyl. Dva popisky blíž než
       // tři sloupce od sebe by se dotkly, tak se druhý vynechá:
       // mřížka má být čitelná, ne úplná.
-      var d = new Date(zacatek.getTime() + i * 86400000);
-      if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
-        var znacka = D.MESICE_3[d.getMonth()];
+      if ((i === 0 || d.getUTCDate() === 1) && sloupec - poslednyPopisek >= 3) {
+        var znacka = D.MESICE_3[d.getUTCMonth()];
         // Šířka značky v bodech: znak zabere při devítibodovém písmu
         // kolem 5,6 bodu, zkratka měsíce má tři znaky. Popisek se smí
         // posunout doleva nejvýš o půl sloupce, tedy do mezery mezi
@@ -473,7 +494,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var jednotka = s.zdroj === 'kalendar'
       ? D.kusy(celkem, 'contribution')
       : D.kusy(celkem, 'commit');
-    return 'Year by day, ' + jednotka +
+    return 'Contribution calendar, ' + s.pocty.length + ' recorded days, ' + jednotka +
       ', longest streak ' + D.dnu(serie(s.pocty)) + '.';
   }
 
@@ -603,8 +624,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var h = q(el, 'rokCelkem');
     if (h) h.setAttribute('aria-label',
       (kalendar ? D.kusy(celkem, 'contribution') : D.kusy(celkem, 'commit'))
-      + ' this year');
-    pis(el, 'rokJednotka', (kalendar ? 'contributions' : 'commits') + ' this year');
+      + ' over ' + s.pocty.length + ' recorded days');
+    pis(el, 'rokJednotka', (s.neuplne ? 'known ' : '') + (kalendar ? 'contributions' : 'commits') + ' / ' + s.pocty.length + ' days');
+    var posledniDen = new Date(new Date(s.od + 'T00:00:00Z').getTime() + (s.pocty.length - 1) * 86400000).toISOString().slice(0, 10);
+    pis(el, 'rokObdobi', s.od + ' to ' + posledniDen);
+    var nejIndex = s.pocty.indexOf(nejvic(s.pocty));
+    var nejDatum = new Date(new Date(s.od + 'T00:00:00Z').getTime() + Math.max(0, nejIndex) * 86400000).toISOString().slice(0, 10);
+    pis(el, 'rokDetail', aktivnich(s.pocty) + ' active days · longest streak ' + serie(s.pocty) + ' days');
+    pis(el, 'rokNejDen', nejvic(s.pocty) > 0 ? 'Most active: ' + nejDatum : 'No activity recorded in this window');
+    var tabulkaDnu = s.pocty.map(function (n, i) {
+      var datumDne = new Date(new Date(s.od + 'T00:00:00Z').getTime() + i * 86400000).toISOString().slice(0, 10);
+      return '<tr><th scope="row">' + datumDne + '</th><td>' +
+        (typeof n === 'number' && isFinite(n) && n >= 0 ? D.cislo(n) : 'Not available') + '</td></tr>';
+    }).reverse().join('');
+    seznam(q(el, 'rokDnyTabulka'), tabulkaDnu);
 
     // Hranice stupňů se počítají jednou a kreslí dvakrát, do mřížky
     // i do legendy. Dvě sady prahů o téže mřížce by si dřív nebo
@@ -632,7 +665,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // kalendář příspěvků a spočítané commity NEJSOU totéž číslo a věta,
     // která to rozlišuje, není opis čísla vedle sebe, je to jediné
     // místo, kde se ten rozdíl dá přečíst. Viz hlavičku preview/gh.js.
-    pis(el, 'rokZdroj', kalendar
+    pis(el, 'rokZdroj', s.neuplne
+      ? 'Partial commit import. Counts are a lower bound; outlined days have no reliable count. Retry in Connections. Snapshot ' + D.datum(s.kdy) + '.'
+      : kalendar
       ? 'Contribution calendar, snapshot ' + D.datum(s.kdy) + '.'
       : 'Counted from reachable repositories, not the profile total. Snapshot '
         + D.datum(s.kdy) + '.');
@@ -1263,7 +1298,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       řádku už nejsou a commity v tom stavu platí. */
   var SIPKA_STROMU =
     '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
-    ' fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 
   /** Čísla, která se do řádku nevešla, jako děti uzlu. Vypisují se jen
       ta nenulová: nula u sloučených PR znamená "žádný se nesloučil"

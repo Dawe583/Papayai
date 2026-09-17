@@ -354,7 +354,8 @@ const SIRKY = [
   { sirka: 1440, vyska: 900, jmeno: 'notebook' },
   { sirka: 1920, vyska: 900, jmeno: 'monitor' }
 ];
-const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
+// Measure the shipped console, not the removed glass-only shell.
+const SKINY = [['skin-den plochy', 'Den'], ['skin-noc plochy', 'Noc']];
 
 const argy = process.argv.slice(2);
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
@@ -405,46 +406,47 @@ const HUST_DOLE = 12, HUST_NAHORE = 55;
    prox zebr osy tem cifr pism prkl r4 dot hust rad stin okr dira
    Bere se horší ze dvou běhů a horší ze dvou skinů. */
 const ROHATKA = {
-  "uvod": [[0.8,1,7,1,100,6,7,2,0,28.6,2,3,0,24],[0.8,1,7,1,100,6,7,2,0,9.2,2,3,0,0],[0.8,1,7,1,100,6,7,2,0,6.9,2,3,0,0]],
-  "prehled": [[1, 7, 6, 0, 100, 6, 7, 2, 0, 13.1, 4, 1, 16, 24], [1, 7, 0, 0, 100, 6, 7, 2, 0, 7.6, 4, 1, 16, 24], [1, 7, 0, 0, 100, 6, 7, 2, 0, 5.7, 4, 1, 16, 24]],
-  "nabidka": [[null,0,4,0,100,4,5,2,0,13.6,4,3,0,24],[null,1,5,0,100,4,5,2,0,6.1,4,3,16,0],[null,0,7,0,100,4,5,2,0,4.6,4,3,22,0]],
-  "zakazky": [[1,0,15,3,100,5,8,2,0,18,4,4,0,48],[1,1,16,1,100,5,8,2,0,17.8,4,4,15.7,48],[1,0,17,1,100,5,8,2,0,12.8,4,4,51.3,48]],
-  "zakazka": [[0.6,1,4,0,80,3,6,3,0,19.7,3,3,0,48],[0.6,3,4,0,80,3,6,3,0,9.8,3,3,16,302],[0.6,1,6,0,80,3,6,3,0,7.3,3,3,16,302]],
-  "nova": [[0.6,1,7,2,100,5,7,2,0,35.6,5,3,0,48],[0.6,1,7,1,100,5,7,2,0,13.5,5,3,16,186.3],[0.6,1,9,1,100,5,7,2,0,11.5,5,3,16,142.3]],
-  "vyhled": [[null,5,16,4,100,7,10,4,0,45.8,4,2,0,24],[null,4,15,1,100,7,10,4,0,24.3,4,2,16,0],[null,4,17,1,100,7,10,4,0,17.5,4,2,16,0]],
-  "kasa": [[null,5,13,1,100,9,9,3,0,17.1,5,4,0,32],[1,4,1,0,100,9,9,3,0,10.6,5,4,0,32],[1,4,1,0,100,9,9,3,0,7.9,5,4,0,32]],
-  "zapis": [[0.6,0,4,0,100,4,6,2,0,16.3,5,3,0,24],[0.6,0,6,0,100,4,6,2,0,8,5,3,16,0],[0.6,0,7,0,100,4,6,2,0,5.8,5,3,16,0]],
-  "hromadka": [[0.6,0,7,0,100,3,5,2,0,10.9,4,2,0,24],[0.6,0,6,0,100,3,5,2,0,4.2,4,2,16,24],[0.6,0,9,0,100,3,5,2,0,3.2,4,2,16,24]],
-  "hledani": [[null,0,4,0,100,4,5,1,0,17.9,3,2,0,24],[null,0,5,0,100,4,5,1,0,10,3,2,16,0],[null,0,7,0,100,4,5,1,0,7.2,3,2,45.2,0]],
-  "klienti": [[0.6,1,11,1,100,5,7,2,0,10.6,4,2,0,32],[0.6,1,6,0,100,5,7,2,0,6.4,4,2,0,32],[0.6,1,7,0,100,5,7,2,0,6.4,4,2,0,32]],
-  "klient": [[0.6,0,14,3,100,5,5,1,0,13,3,4,0,24],[0.6,0,16,3,100,5,5,1,0,6.2,3,4,16,24],[0.6,0,16,2,100,5,5,1,0,6.1,3,4,34,24]],
-  "nabidky": [[0.6,1,7,0,100,6,7,2,0,16.1,3,3,0,48],[0.6,1,6,0,100,6,7,2,0,7.2,3,3,16,165.4],[0.6,1,8,0,100,6,7,2,0,5.4,3,3,16,165.4]],
-  "sliby": [[0.6,2,11,1,100,7,8,3,0,13.6,5,4,0,40],[0.6,2,9,0,100,7,8,3,0,7.1,5,4,16,40],[0.6,2,12,0,100,7,8,3,0,6,5,4,16,40]],
-  "terminy": [[0.6,3,15,3,100,6,9,4,0,11.3,3,2,0,24],[0.6,3,16,1,100,6,9,4,0,11.2,3,2,16,151],[0.4,3,19,3,100,6,9,4,0,3.3,3,2,16,165.4]],
-  "kalendar": [[0.3,2,18,6,100,5,6,3,0,31.1,5,3,0,40],[0.3,2,22,8,100,5,6,3,0,15.8,5,3,16,0],[0.3,2,24,6,100,5,6,3,0,14.3,5,3,16,0]],
-  "radar": [[1,0,9,2,100,7,8,3,0,26.2,3,3,0,40],[1,0,11,0,100,7,8,3,0,20.9,3,3,0,24],[1,0,11,0,100,7,8,3,0,15.3,3,3,0,8]],
-  "outreach": [[null,0,3,0,100,2,3,1,0,19.1,0,0,0,24],[null,0,4,0,100,2,3,1,0,6.7,0,0,16,0],[null,0,6,0,100,2,3,1,0,5,0,0,16,0]],
-  "automation-leads": [[null,2,1,0,100,3,3,1,0,10.4,1,0,8,32],[null,0,2,0,100,3,3,1,0,3.6,1,0,8,24],[null,0,2,0,100,3,3,1,0,2.7,1,0,8,24]],
-  "automation-sends": [[null,1,3,0,100,4,3,1,0,12,1,0,8,40],[null,0,4,0,100,4,3,1,0,4.1,1,0,8,24],[null,0,4,0,100,4,3,1,0,3.1,1,0,8,24]],
-  "automation-accounts": [[null,1,3,0,100,4,3,1,0,15.9,1,0,8,40],[null,1,4,0,100,4,3,1,0,5.1,1,0,8,24],[null,1,4,0,100,4,3,1,0,3.8,1,0,8,24]],
-  "automation-replies": [[null,1,3,0,100,4,3,1,0,12.1,1,0,0.5,40],[null,0,4,0,100,4,3,1,0,4.1,1,0,8,24],[null,0,4,0,100,4,3,1,0,3.1,1,0,8,24]],
-  "automation": [[0.5,1,1,0,100,3,3,1,0,17.1,2,1,8,24],[0.5,1,2,0,100,3,3,1,0,6.8,2,1,8,24],[0.5,1,3,0,100,3,3,1,0,5.5,2,1,8,24]],
-  "board": [[0.7,3,15,1,100,6,9,3,3,14.8,3,3,0,24],[0.7,2,16,1,100,6,9,3,4,6.7,3,3,0,24],[0.7,2,18,1,100,6,9,3,4,5,3,3,0,24]],
-  "report": [[1.8,0,4,0,100,6,6,1,0,19.6,2,3,0,24],[1.8,0,5,0,100,6,6,1,0,6.5,2,3,14,24],[1.8,0,6,0,100,6,6,1,0,4.9,2,3,14,24]],
-  "ukony": [[null,1,9,1,100,5,8,3,0,11.1,3,3,0,24],[null,2,11,1,100,5,8,3,0,6.3,3,3,32,0],[null,1,13,1,100,5,8,3,0,6.2,3,3,32,0]],
-  "github": [[null,0,2,0,100,5,7,3,0,21.5,1,1,0,48],[null,0,3,0,100,5,7,3,0,11.8,1,1,16,342.4],[null,1,5,0,100,5,7,3,0,9,1,1,16,24]],
-  "pripojeni": [[null,3,5,0,100,7,10,4,0,27,3,4,0,40],[null,3,5,0,100,7,10,4,0,14.2,3,4,16,197.3],[null,3,7,0,100,7,10,4,0,11.3,3,4,16,24]],
-  "prihlaseni": [[null,1,4,1,100,5,5,2,0,20.6,2,1,0,0],[null,1,4,1,100,5,5,2,0,6.3,2,1,0,0],[null,1,4,1,100,5,5,2,0,4.7,2,1,0,0]],
-  "data": [[7.3,2,6,1,100,6,6,3,0,13.6,3,2,0,40],[null,3,6,0,100,6,6,3,0,7.5,3,2,8,0],[10.8,1,6,0,100,6,6,3,0,5.6,3,2,8,0]],
-  "nastaveni": [[null,0,7,0,100,4,6,3,1,21.8,1,2,0,24],[null,0,8,0,100,4,6,3,1,7.7,1,2,16,123.4],[null,0,8,0,100,4,6,3,1,6.7,1,2,50.8,24]],
-  "soukromi": [[5.8,0,4,0,100,3,6,2,0,26.1,2,1,0,40],[5.8,2,5,0,100,3,6,2,0,8.1,2,1,16,40],[5.8,2,4,0,100,3,6,2,0,6.2,2,1,16,40]],
-  "cashflow": [[null,0,3,0,100,4,2,1,0,20.1,1,1,0,24],[null,0,3,0,100,4,2,1,0,8,1,1,16,24],[null,0,3,0,100,4,2,1,0,6,1,1,16,24]],
-  "pipeline": [[0.6,2,3,0,100,4,6,2,0,23.1,3,3,0,24],[0.6,0,2,0,100,4,6,2,0,11.5,3,3,16,24],[0.6,0,2,0,100,4,6,2,0,8.9,3,3,16,24]],
-  "klient-plus": [[0.6,0,0,0,100,4,3,1,0,9.8,3,2,0,24],[0.6,0,0,0,100,4,3,1,0,5.3,3,2,16,24],[0.6,0,0,0,100,4,3,1,0,4,3,2,16,24]],
-  "provoz": [[null,2,3,0,100,4,5,3,0,20.1,1,0,0,24],[null,2,3,0,100,4,5,3,0,11.2,1,0,16,24],[null,2,3,0,100,4,5,3,0,8.4,1,0,16,24]],
-  "dokumenty": [[1.8,0,3,0,100,4,3,1,0,19.7,2,1,0,24],[1.8,0,3,0,100,4,3,1,0,9.6,2,1,61.5,24],[1.8,0,3,0,100,4,3,1,0,8.5,2,1,61.5,24]],
-  "ridic": [[null,0,0,0,100,4,4,2,0,26.9,2,1,0,24],[null,0,0,0,100,4,4,2,0,12.3,2,1,43.6,24],[null,0,0,0,100,4,4,2,0,9.2,2,1,43.9,24]],
-  "knihovna": [[1.2,0,3,0,100,4,3,1,0,27.1,1,1,6.8,40],[1.2,0,3,0,100,4,3,1,0,7.4,1,1,6.9,40],[1.2,0,3,0,100,4,3,1,0,5.5,1,1,6.9,40]],
+  "uvod": [[0.8, 1, 8, 2, 100, 5, 9, 4, 0, 26.2, 4, 4, 0, 0], [0.8, 1, 7, 2, 100, 5, 9, 4, 0, 10.1, 4, 4, 0, 0], [0.8, 1, 7, 2, 100, 5, 9, 4, 0, 7.5, 4, 4, 0, 0]],
+  "prehled": [[1, 6, 0, 0, 100, 9, 11, 8, 0, 15, 5, 3, 17, 28], [0.9, 7, 0, 0, 100, 9, 12, 8, 0, 8.9, 5, 3, 16, 28], [0.9, 7, 0, 0, 100, 9, 12, 8, 0, 6.9, 5, 3, 16, 28]],
+  "nabidka": [[0.8, 4, 1, 0, 100, 5, 3, 0, 0, 10.6, 3, 3, 90.9, 0], [null, 2, 1, 0, 100, 5, 3, 0, 0, 5.1, 3, 3, 215.5, 0], [null, 2, 1, 0, 100, 5, 3, 0, 0, 3.8, 3, 3, 215.5, 0]],
+  "zakazky": [[0.6, 1, 17, 4, 100, 4, 11, 5, 0, 15.6, 6, 3, 12, 48], [0.6, 1, 16, 0, 100, 4, 11, 5, 0, 15.7, 6, 3, 24.4, 48], [0.6, 1, 16, 0, 100, 4, 11, 5, 0, 14.1, 6, 3, 24.3, 48]],
+  "zakazka": [[0.6, 2, 7, 2, 80, 2, 5, 2, 0, 17.3, 5, 4, 0, 28], [0.6, 1, 5, 0, 80, 2, 5, 2, 0, 10.9, 5, 4, 1, 24], [0.6, 1, 5, 0, 80, 2, 5, 2, 0, 9.6, 5, 4, 1, 24]],
+  "nova": [[0.6, 2, 11, 3, 100, 3, 8, 3, 0, 30, 6, 4, 0, 48], [0.6, 1, 6, 0, 100, 3, 8, 3, 0, 18.9, 6, 4, 1, 48], [0.6, 1, 6, 0, 100, 3, 8, 3, 0, 18, 6, 4, 1, 48]],
+  "vyhled": [[6.3, 5, 21, 11, 100, 6, 11, 8, 0, 35.4, 8, 4, 0, 28], [6.3, 4, 18, 3, 100, 6, 11, 8, 0, 26.8, 8, 4, 0, 24], [6.3, 4, 18, 3, 100, 6, 11, 8, 0, 26.2, 8, 4, 0, 24]],
+  "kasa": [[0.9, 7, 13, 0, 100, 7, 9, 3, 0, 17.3, 7, 3, 0, 0], [0.9, 5, 1, 0, 100, 7, 9, 3, 0, 9.3, 7, 3, 0, 0], [0.9, 5, 1, 0, 100, 7, 9, 3, 0, 7, 7, 3, 0, 0]],
+  "zapis": [[0.6, 1, 5, 1, 100, 3, 6, 3, 0, 15, 5, 3, 0, 28], [0.6, 0, 5, 1, 100, 3, 6, 3, 0, 5.9, 5, 3, 0.9, 24], [0.6, 0, 5, 1, 100, 3, 6, 3, 0, 4.5, 5, 3, 0.9, 24]],
+  "hromadka": [[0.6, 1, 8, 0, 100, 2, 5, 3, 0, 9.9, 5, 2, 3, 28], [0.6, 0, 6, 0, 100, 2, 5, 3, 0, 4.9, 5, 2, 1, 24], [0.6, 0, 6, 0, 100, 2, 5, 3, 0, 3.7, 5, 2, 1, 24]],
+  "hledani": [[1, 1, 7, 1, 100, 3, 7, 4, 0, 15.7, 6, 3, 22, 28], [1, 0, 7, 1, 100, 3, 7, 4, 0, 10.2, 6, 3, 1, 24], [1, 0, 7, 1, 100, 3, 7, 4, 0, 8.9, 6, 3, 1, 24]],
+  "klienti": [[0.8, 4, 2, 0, 100, 6, 9, 5, 0, 15.4, 3, 3, 23, 28], [0.8, 3, 1, 0, 100, 6, 9, 5, 0, 9.6, 3, 3, 18, 28], [0.8, 3, 1, 0, 100, 6, 9, 4, 0, 7.4, 3, 3, 18, 28]],
+  "klient": [[0.6, 2, 19, 9, 100, 4, 8, 4, 0, 11.2, 7, 4, 0, 28], [0.6, 1, 18, 6, 100, 4, 8, 4, 0, 7.6, 7, 4, 1, 24], [0.6, 1, 18, 6, 100, 4, 8, 4, 0, 6.2, 7, 4, 1, 24]],
+  "nabidky": [[0.8, 3, 5, 1, 100, 6, 11, 7, 0, 12.3, 4, 3, 23, 28], [0.8, 3, 4, 0, 100, 6, 11, 7, 0, 8.4, 4, 3, 18, 28], [0.8, 3, 4, 0, 100, 6, 11, 6, 0, 6.4, 4, 3, 18, 28]],
+  "sliby": [[0.8, 4, 6, 1, 100, 8, 12, 7, 0, 12.4, 5, 3, 24, 28], [0.8, 4, 6, 1, 100, 8, 12, 6, 0, 7.7, 5, 3, 18, 28], [0.8, 4, 6, 1, 100, 8, 12, 6, 0, 5.9, 5, 3, 18, 28]],
+  "terminy": [[0.6, 6, 16, 3, 100, 6, 11, 7, 0, 26.9, 7, 3, 17.5, 28], [0.6, 5, 19, 3, 100, 6, 11, 7, 0, 12.2, 7, 3, 15.9, 24], [0.6, 5, 18, 3, 100, 6, 11, 7, 0, 9.4, 7, 3, 1, 24]],
+  "kalendar": [[0.3, 3, 21, 4, 100, 5, 5, 3, 0, 23.7, 7, 3, 0, 28], [0.3, 2, 20, 2, 100, 5, 5, 3, 0, 17.7, 7, 3, 1, 24], [0.3, 2, 19, 2, 100, 5, 5, 3, 0, 16, 7, 3, 1, 24]],
+  "seo": [[0.8, 5, 2, 0, 100, 5, 9, 5, 0, 14.9, 4, 4, 6.4, 28], [0.8, 2, 1, 0, 100, 5, 9, 6, 0, 10.1, 4, 4, 18, 28], [0.8, 2, 1, 0, 100, 5, 9, 4, 0, 7.7, 4, 4, 18, 28]],
+  "radar": [[0.9, 3, 13, 3, 100, 6, 11, 6, 0, 19.4, 8, 4, 22, 28], [0.9, 2, 15, 3, 100, 6, 11, 6, 0, 8.4, 8, 4, 1, 24], [0.9, 2, 14, 2, 100, 6, 11, 6, 0, 6.5, 8, 4, 1, 24]],
+  "outreach": [[1, 1, 4, 0, 100, 2, 4, 2, 0, 15.4, 3, 1, 3, 28], [1, 0, 4, 0, 100, 2, 4, 2, 0, 6.9, 3, 1, 1, 24], [1, 0, 4, 0, 100, 2, 4, 2, 0, 5.2, 3, 1, 1, 24]],
+  "automation-leads": [[null, 2, 2, 0, 100, 2, 6, 4, 0, 10, 4, 2, 8, 28], [null, 0, 2, 0, 100, 2, 6, 4, 0, 4.3, 4, 2, 18.3, 24], [null, 0, 2, 0, 100, 2, 6, 4, 0, 3.2, 4, 2, 145.3, 24]],
+  "automation-sends": [[1.4, 3, 5, 0, 100, 3, 7, 5, 0, 11.7, 5, 2, 17, 28], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 4.7, 5, 2, 6.3, 24], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 3.5, 5, 2, 133.3, 24]],
+  "automation-accounts": [[1.4, 3, 5, 0, 100, 3, 7, 5, 0, 14.6, 5, 2, 17, 28], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 5.6, 5, 2, 6.3, 24], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 4.2, 5, 2, 133.3, 24]],
+  "automation-replies": [[1.4, 3, 5, 0, 100, 3, 7, 5, 0, 11.7, 5, 2, 17, 28], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 4.7, 5, 2, 3.7, 24], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 3.5, 5, 2, 130.8, 24]],
+  "automation": [[0.5, 2, 3, 1, 100, 3, 7, 5, 0, 20.2, 4, 2, 8, 28], [0.5, 1, 3, 1, 100, 3, 7, 5, 0, 9, 4, 2, 5.9, 24], [0.5, 1, 3, 1, 100, 3, 7, 5, 0, 6.7, 4, 2, 31.9, 24]],
+  "board": [[0.7, 5, 18, 2, 100, 5, 8, 4, 0, 14.5, 8, 3, 22, 28], [0.7, 4, 18, 1, 100, 5, 8, 4, 0, 6.6, 8, 3, 6.1, 24], [0.7, 4, 16, 0, 100, 5, 8, 4, 0, 4.9, 8, 3, 1, 24]],
+  "report": [[1, 1, 6, 2, 100, 5, 7, 3, 0, 28.5, 4, 3, 3, 28], [1, 0, 6, 1, 100, 5, 7, 3, 0, 10.9, 4, 3, 1, 24], [1, 0, 6, 1, 100, 5, 7, 3, 0, 8.2, 4, 3, 1, 24]],
+  "ukony": [[1, 2, 12, 1, 100, 4, 9, 5, 0, 12.6, 4, 3, 0, 28], [1, 1, 12, 0, 100, 4, 9, 5, 0, 6.4, 4, 3, 1, 24], [1, 1, 12, 0, 100, 4, 9, 5, 0, 4.8, 4, 3, 1, 24]],
+  "github": [[1, 3, 5, 1, 100, 6, 10, 6, 0, 26.8, 5, 3, 13, 28], [1, 2, 5, 0, 100, 6, 10, 6, 0, 14.5, 5, 3, 1, 24], [1, 2, 5, 0, 100, 6, 10, 6, 0, 10.9, 5, 3, 1, 24]],
+  "pripojeni": [[1, 4, 10, 2, 100, 7, 11, 6, 0, 24.9, 5, 3, 22, 28], [1, 3, 8, 0, 100, 7, 11, 6, 0, 15.1, 5, 3, 1, 24], [1, 3, 8, 0, 100, 7, 11, 6, 0, 12.6, 5, 3, 1, 24]],
+  "prihlaseni": [[null, 1, 4, 1, 100, 4, 7, 4, 0, 19.6, 4, 3, 0, 16], [null, 1, 4, 1, 100, 4, 7, 4, 0, 8, 4, 3, 0, 16], [null, 1, 4, 1, 100, 4, 7, 4, 0, 6, 4, 3, 0, 16]],
+  "data": [[6.5, 2, 9, 2, 100, 5, 10, 6, 0, 12.7, 8, 3, 21.2, 28], [null, 1, 8, 0, 100, 5, 10, 6, 0, 7.2, 8, 3, 12.2, 24], [null, 1, 8, 0, 100, 5, 10, 6, 0, 5.4, 8, 3, 8, 24]],
+  "nastaveni": [[0.7, 1, 9, 0, 100, 4, 8, 5, 0, 17.3, 4, 3, 3, 28], [0.7, 0, 9, 0, 100, 4, 8, 5, 0, 7.8, 4, 3, 1, 24], [0.7, 0, 9, 0, 100, 4, 8, 5, 0, 5.9, 4, 3, 1, 24]],
+  "soukromi": [[3.6, 1, 7, 1, 100, 3, 5, 3, 0, 35.2, 3, 1, 3, 28], [3.6, 0, 7, 0, 100, 3, 5, 3, 0, 15.2, 3, 1, 1, 0], [3.6, 0, 6, 0, 100, 3, 5, 3, 0, 11.9, 3, 1, 1, 0]],
+  "cashflow": [[1, 0, 3, 0, 100, 3, 5, 4, 0, 17.9, 5, 3, 0.3, 24], [1, 0, 3, 0, 100, 3, 5, 4, 0, 7.9, 5, 3, 25, 24], [1, 0, 3, 0, 100, 3, 5, 4, 0, 5.9, 5, 3, 25, 24]],
+  "pipeline": [[0.8, 6, 2, 0, 84, 7, 14, 9, 0, 17.9, 5, 4, 3.1, 28], [0.8, 6, 2, 0, 73.3, 7, 14, 9, 0, 13.5, 5, 4, 18, 28], [0.8, 6, 2, 0, 73.3, 7, 14, 8, 0, 10.3, 5, 4, 18, 28]],
+  "klient-plus": [[0.8, 5, 1, 0, 100, 7, 12, 7, 0, 9.2, 4, 4, 3.1, 28], [0.8, 4, 1, 0, 100, 7, 12, 8, 0, 8.3, 4, 4, 2.1, 28], [0.8, 4, 1, 0, 100, 7, 12, 6, 0, 7, 4, 4, 18, 28]],
+  "provoz": [[1, 2, 3, 0, 100, 3, 5, 3, 0, 17, 3, 2, 0, 24], [1, 2, 3, 0, 100, 3, 5, 3, 0, 8.8, 3, 2, 0, 24], [1, 2, 3, 0, 100, 3, 5, 3, 0, 6.6, 3, 2, 0, 24]],
+  "dokumenty": [[1, 0, 3, 0, 100, 3, 5, 3, 0, 16.9, 4, 3, 17, 24], [1, 0, 3, 0, 100, 3, 5, 3, 0, 9.2, 4, 3, 60.2, 24], [1, 0, 3, 0, 100, 3, 5, 3, 0, 8.2, 4, 3, 60.2, 24]],
+  "ridic": [[1, 0, 0, 0, 100, 3, 6, 4, 0, 19.2, 6, 3, 25, 24], [1, 0, 0, 0, 100, 3, 6, 4, 0, 8.4, 6, 3, 40.6, 24], [1, 0, 0, 0, 100, 3, 6, 4, 0, 6.3, 6, 3, 40.6, 24]],
+  "knihovna": [[1.2, 0, 5, 1, 100, 3, 6, 3, 0, 26.7, 3, 2, 0, 40], [1.2, 1, 6, 2, 100, 3, 6, 3, 0, 7.2, 3, 2, 0, 40], [1.2, 1, 6, 2, 100, 3, 6, 3, 0, 5.4, 3, 2, 0, 40]],
 };
 /* ==== ROHATKA, KONEC ==== */
 
@@ -495,7 +497,7 @@ const ZMER = async (vstup) => {
      a příchod obrazovky má vlastní dojezd. Čeká se na čtyři snímky, ve
      kterých se nehnul scrollTop ani geometrie přímých dětí plochy. */
   const podpisGeometrie = () => {
-    const d = [...stage.children];
+    const d = [...stage.children, ...stage.querySelectorAll(':scope > .console-layout > .console-main > *, :scope > .console-layout > .console-aside > *')];
     return d.length + '|' + d.map(e => {
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
@@ -796,7 +798,9 @@ const ZMER = async (vstup) => {
            všude, tedy pravidlo přestalo měřit cokoliv. V téhle appce má
            děti vedle sebe skoro každý řádek seznamu (ikona a text), takže
            to vyřazení sní celou obrazovku. */
-        const rodicMrizka = rod === stage ? false
+        // Console and CRM workspace grids are structural column layouts, not a
+        // data grid. Real nested grids and tables must still suppress axes.
+        const rodicMrizka = rod === stage || (rod && rod.matches('.console-layout, .crm-workspace')) ? false
           : !!(zr && (zr.mrizka || /grid|table/.test(zr.display)));
         z.mrizka = rodicMrizka || /^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/.test(el.tagName);
         zaznamy.set(el, z);
@@ -827,9 +831,14 @@ const ZMER = async (vstup) => {
         // odsazení plochy, aby se rádiusy Reportu na 402 "zhoršily"
         // z 2 na 3, aniž by se v CSS hnul jediný řádek.
         const vw = vlastni.width, vh = vlastni.height;
-        const nej = Math.max(...(z.radius.match(/[\d.]+/g) || ['0']).map(Number));
-        const jmeno = nej >= Math.min(vw, vh) / 2 - 0.5 ? 'pilulka' : z.radius;
-        radiusy.set(jmeno, (radiusy.get(jmeno) || 0) + 1);
+        // Count radius sizes, not the shorthand's corner arrangement. A joined
+        // table body with "0px 0px 18px 18px" uses the same 18px family as its
+        // standalone sibling. Mixed nonzero sizes still count separately.
+        const hodnoty = new Set((z.radius.match(/[\d.]+/g) || []).map(Number).filter(r => r > 0));
+        for (const r of hodnoty) {
+          const jmeno = r >= Math.min(vw, vh) / 2 - 0.5 ? 'pilulka' : r + 'px';
+          radiusy.set(jmeno, (radiusy.get(jmeno) || 0) + 1);
+        }
       }
       if (z.stin) stiny.set(z.stin, (stiny.get(z.stin) || 0) + 1);
     }
@@ -1126,12 +1135,27 @@ const ZMER = async (vstup) => {
   /* PRAVIDLO 6, DOTYK. Pod 44 bodů smí být cíl jen tehdy, když má aspoň
      24 na 24 a jeho střed je od středu každého jiného cíle aspoň 24 bodů
      daleko (WCAG 2.2 AA, kritérium 2.5.8). Výjimka se tedy nezapisuje
-     ručně, ona se měří. */
-  const cile = vidne.filter(z => z.klik && (z.r - z.l) > 0.5 && (z.b - z.t) > 0.5);
+     ručně, ona se měří. Rozměr bere fyzický border box i klikací
+     pseudoprvek, kterým lehké textové ovladače rozšiřují hit area bez
+     nafouknutí řádku; ořezání hranou viewportu cíl nezmenšuje. */
+  const cile = vidne.filter(z => z.klik && z.el && z.el.isConnected);
+  function rozmerCile(el) {
+    const r = el.getBoundingClientRect();
+    let w = r.width, h = r.height;
+    ['::before', '::after'].forEach(pseudo => {
+      const s = getComputedStyle(el, pseudo);
+      if (s.display === 'none' || s.visibility === 'hidden' || s.pointerEvents === 'none' || s.content === 'none') return;
+      const pw = parseFloat(s.width), ph = parseFloat(s.height);
+      if (isFinite(pw)) w = Math.max(w, pw);
+      if (isFinite(ph)) h = Math.max(h, ph);
+    });
+    return { w: w, h: h };
+  }
   let dotykPod = 0;
   const dotykKde = [];
   cile.forEach(z => {
-    const w = z.r - z.l, h = z.b - z.t;
+    const fyzicky = rozmerCile(z.el);
+    const w = fyzicky.w, h = fyzicky.h;
     if (w >= 43.5 && h >= 43.5) return;
     let ok = w >= 23.5 && h >= 23.5;
     if (ok) {
@@ -1156,10 +1180,17 @@ const ZMER = async (vstup) => {
      není. Táž definice jako v preview/mezery.js: to je brána, která díru
      ratchetuje, tady je jen druhá půlka pravidla 10 vedle okrajů. */
   const primi = bloky.filter(z => z.el.parentElement === stage);
-  const drahaZdroj = primi.length >= 2 ? primi : bloky.filter(z => z.el.parentElement &&
+  const staryZdroj = primi.length >= 2 ? primi : bloky.filter(z => z.el.parentElement &&
     z.el.parentElement.parentElement === stage);
+  const konzole = stage.querySelector(':scope > .console-layout');
+  // Measure the main flow and context flow independently. The outer pair
+  // also measures their gap when the console stacks on smaller screens.
+  const drahy = konzole
+    ? [konzole, ...konzole.children].map(rod => bloky.filter(z => z.el.parentElement === rod))
+    : [staryZdroj];
   let dira = 0, diraKde = null;
-  if (drahaZdroj.length >= 2) {
+  for (const drahaZdroj of drahy) {
+    if (drahaZdroj.length < 2) continue;
     const minL = Math.min(...drahaZdroj.map(z => z.l));
     const draha = drahaZdroj.filter(z => z.l - minL <= 2).sort((a, b) => a.t - b.t);
     let dno = draha.length ? draha[0].b : 0;
@@ -1174,7 +1205,22 @@ const ZMER = async (vstup) => {
   }
 
   const okrajL = inkL < 1e8 ? inkL - padL : null;
-  const okrajP = inkR > -1e8 ? (padL + obsahW) - inkR : null;
+  /* Nativní posuvník a jeho scrollovací plocha jsou viditelným pravým
+     okrajem pracovního okna, ne prázdnem za inkoustem. Přímý roler přes
+     celou obsahovou šířku proto může nést pravou osu sám; jinak Knihovna
+     na stole hlásí 15,6 px falešného okraje jen kvůli dráze posuvníku. */
+  const stageRect = stage.getBoundingClientRect();
+  let pravaHranaRoleru = -1e9;
+  [...stage.children].forEach(el => {
+    if (!videt(el)) return;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (!/^(auto|scroll|overlay)$/.test(s.overflowY) || el.scrollHeight <= el.clientHeight + 1) return;
+    const cilR = stageRect.left + stage.clientWidth - padR;
+    if (Math.abs(r.right - cilR) > 1) return;
+    pravaHranaRoleru = Math.max(pravaHranaRoleru, r.right - stageRect.left);
+  });
+  const inkRProOkraj = Math.max(inkR, pravaHranaRoleru);
+  const okrajP = inkRProOkraj > -1e8 ? (padL + obsahW) - inkRProOkraj : null;
   const okraj = (okrajL === null || okrajP === null) ? 0 : Math.abs(okrajL - okrajP);
 
   const mimo4 = [...proklady.keys()].filter(v => Math.abs(v - Math.round(v / 4) * 4) > 0.5);
@@ -1289,6 +1335,16 @@ async function nacti(p, trida) {
     if (z) z.classList.remove('on');
     document.body.className = 'app ' + s;
   }, trida);
+  // This gate measures settled layout, not reveal motion. A waiting .ceka
+  // card carries a static 9px translate even when getAnimations() is empty:
+  // accumulating its pre/post-reveal boxes produced a false 33px Radar gap
+  // instead of the actual 24px margin. Real motion is covered separately by
+  // menu-motion-nasucho.js and motion-nasucho.js, without these overrides.
+  await p.addStyleTag({ content: `
+    * { animation:none !important; transition:none !important; }
+    :is(.stage,.celo-tok) > .ceka > *,
+    .ceka:not(:is(.stage,.celo-tok) > *) { translate:none !important; }
+  ` });
 }
 
 async function pruchod(p, cile, ARG, chyby, zebrikElevace) {
@@ -1463,7 +1519,8 @@ function zapisRohatku(data, cile) {
     const D = window.Etalon.data;
     return {
       zakazka: (D.zive()[0] || D.db.zakazky[0] || {}).id || null,
-      klient: (D.db.klienti[0] || {}).id || null
+      klient: (D.db.klienti[0] || {}).id || null,
+      'klient-plus': (D.db.klienti[0] || {}).id || null
     };
   });
 

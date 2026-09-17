@@ -898,7 +898,7 @@ body.plochy .q-stoh-obraz {
 .q-kolotoc-pas {
   display: flex;
   gap: var(--s2);
-  max-width: min(calc(240px * 2 + var(--s2)), 100%);
+  max-width: min(calc(480px + var(--s2)), 100%);
   margin: var(--s1) -16px 0;
   padding: 16px;
   overflow-x: auto;

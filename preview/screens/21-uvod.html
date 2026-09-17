@@ -29,11 +29,10 @@
      řádky seznamu se tím proměnily ve dvě pole a obrazovka o tři řádky
      narostla; je to výměna za to, že je u každého čísla napsané, k čemu je.
 
-     Gesta stojí v seznamu jako položky s klávesou vedle: vlevo úkon,
-     vpravo zkratka na klávesnici, když medailon není po ruce. Zkratky
-     nejsou vymyšlené, drží je app.js (oddíl KLÁVESNICE): M nabídka,
-     A úkony, lomítko Search, šipky vlevo a vpravo modul vedle.
-     Nic se nepředvádí animací, protože gesto se stejně naučí až rukou.
+     Ovládání stojí v seznamu jako položky s klávesou vedle. Prostřední
+     značka už nemá skrytá gesta: M i ťuknutí otevírají Menu, A otevírá
+     Actions a lomítko Search. Voice capture je viditelný řádek Menu.
+     Nic se nepředvádí animací, protože cesty jsou teď přímo pojmenované.
      Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
      pod prázdnou deskou by jen slibovaly obsah, který ještě není. -->
 <style>
@@ -179,28 +178,28 @@
         </div>
       </div>
 
-      <span class="lbl mt3">The papaya in the dock</span>
+      <span class="lbl mt3">The workspace control</span>
       <div class="q-seznam">
         <div class="q-polozka">
           <span class="telo">
-            <span>Press</span>
-            <span class="druhy">Menu</span>
+            <span>Tap the centered menu key</span>
+            <span class="druhy">Workspace menu</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Swipe up</span>
-            <span class="druhy">Actions</span>
+            <span>Voice capture</span>
+            <span class="druhy">Its own row in Menu</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
+          <span class="akce"><span class="q-chip mala">Menu</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Rotate</span>
-            <span class="druhy">Next module</span>
+            <span>Open Actions</span>
+            <span class="druhy">From Menu or keyboard</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">&larr;</kbd> <kbd class="q-klavesa">&rarr;</kbd></span>
+          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">

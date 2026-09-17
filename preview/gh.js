@@ -317,9 +317,16 @@ window.Etalon = window.Etalon || {};
         t.contributionDays.forEach(function (c) {
           if (!c) return;
           var dd = den(c.date);
-          if (dd) mapa[dd] = cislo(c.contributionCount, 9999);
+          if (dd && typeof c.contributionCount === 'number' && isFinite(c.contributionCount) && c.contributionCount >= 0) {
+            mapa[dd] = cislo(c.contributionCount, 9999);
+          }
         });
       });
+      // Missing days are not zero activity. Use the explicitly labelled
+      // REST fallback if GraphQL did not return the complete requested window.
+      for (var t = zDne(odDne); t <= zDne(doDne); t += DEN_MS) {
+        if (!Object.prototype.hasOwnProperty.call(mapa, naDen(new Date(t)))) return null;
+      }
       return { mapa: mapa, celkem: cislo(k.totalContributions, POCET_MAX) };
     }).catch(function (e) {
       // Token bez práva na profil je 401 nebo 403. To není konec
@@ -405,20 +412,23 @@ window.Etalon = window.Etalon || {};
       jinak, viz hlavička souboru. */
   function commityPoDnech(tok, repo, gh, odDne) {
     var mapa = {};
+    var uspesnaStranka = false;
     function stranka(i) {
-      if (i > COMMITY_STRAN) return Promise.resolve(mapa);
+      if (i > COMMITY_STRAN) return Promise.resolve({ mapa: mapa, uplne: false, dostupne: uspesnaStranka });
       return dotaz('/repos/' + repo + '/commits?author=' + encodeURIComponent(gh) +
         '&since=' + odDne + 'T00:00:00Z&per_page=100&page=' + i, tok)
         .then(function (o) {
-          var d = Array.isArray(o.data) ? o.data : [];
+          if (!Array.isArray(o.data)) return { mapa: mapa, uplne: false, dostupne: uspesnaStranka };
+          var d = o.data;
+          uspesnaStranka = true;
           d.forEach(function (c) {
             var dd = '';
             if (c && c.commit && c.commit.author) dd = den(c.commit.author.date);
             if (dd) mapa[dd] = (mapa[dd] || 0) + 1;
           });
-          return d.length === 100 ? stranka(i + 1) : mapa;
+          return d.length === 100 ? stranka(i + 1) : { mapa: mapa, uplne: true, dostupne: true };
         })
-        .catch(function () { return mapa; });
+        .catch(function () { return { mapa: mapa, uplne: false, dostupne: uspesnaStranka }; });
     }
     return stranka(1);
   }
@@ -438,38 +448,18 @@ window.Etalon = window.Etalon || {};
     return Date.UTC(Number(c[0]), Number(c[1]) - 1, Number(c[2]));
   }
 
-  /** Okno mřížky. Je to KALENDÁŘNÍ ROK, tedy od prvního ledna po
-      dnešek, a začíná nedělí před ním, aby sloupec byl týden a řádek
-      den v týdnu jako na profilu GitHubu. Neděle je začátek týdne
-      i v tym.json, takže si přístroj v jedné appce neprotiřečí.
-
-      DO 28. SRPNA TU BYLO KLOUZAVÝCH 365 DNÍ a byla to vada. Obrazovka
-      u čísla píše "this year", ale okno končilo dneškem a začínalo
-      o rok zpátky, takže každý den vypadl jeden starý den zepředu.
-      Číslo tím při každém dalším importu KLESALO, i když se mezitím
-      pracovalo: kdo měl silný loňský podzim a klidnější léto, viděl
-      místo růstu propad. Přesně tak to David nahlásil.
-
-      Kalendářní rok klesat nemůže. Popisek a okno si tím přestaly
-      protiřečit a číslo sedí na to, co ukazuje GitHub, když se na
-      profilu přepne na letošní rok. */
+  // Console rebuild: exactly 365 days ending today. Both the request
+  // and headline use this rolling window; the renderer offsets the
+  // first weekday without inventing zero-valued leading days.
   function okno() {
     var dnes = new Date();
     var doDne = Date.UTC(dnes.getFullYear(), dnes.getMonth(), dnes.getDate());
-    var zacatek = Date.UTC(dnes.getFullYear(), 0, 1);
-    var d = new Date(zacatek);
-    zacatek -= d.getUTCDay() * DEN_MS;   // zpátky na neděli
-    // Dvě data, ne jedno. Mřížka začíná nedělí, aby sloupec byl týden,
-    // ale SOUČET se musí ptát na rok, ne na neděli před ním: kdyby se
-    // do dotazu poslalo od, sečetly by se do čísla popsaného "this
-    // year" i poslední dny prosince (letos šest, 1. ledna je čtvrtek).
-    // Dny před Novým rokem v mřížce zůstanou prázdné a je to správně:
-    // do letoška nepatří.
+    var zacatek = doDne - 364 * DEN_MS;
     return {
       od: naDen(new Date(zacatek)),
-      odRoku: naDen(new Date(Date.UTC(dnes.getFullYear(), 0, 1))),
+      odRoku: naDen(new Date(zacatek)),
       doDne: naDen(new Date(doDne)),
-      dnu: Math.round((doDne - zacatek) / DEN_MS) + 1
+      dnu: 365
     };
   }
 
@@ -574,11 +564,20 @@ window.Etalon = window.Etalon || {};
               return commityPoDnech(tok, r.repo, vysledek.gh, o.odRoku);
             }).then(function (mapy) {
               var spolu = {};
-              mapy.forEach(function (m) {
+              if (vybrane.length && !mapy.some(function (m) { return m.dostupne; })) {
+                throw chyba('Contribution data could not be loaded. Check GitHub access and retry.');
+              }
+              var neuplne = mapy.some(function (m) { return !m.uplne; }) || sVybranymi.length < vybrane.length;
+              mapy.forEach(function (vysledekMapy) {
+                var m = vysledekMapy.mapa;
                 Object.keys(m).forEach(function (d) { spolu[d] = (spolu[d] || 0) + m[d]; });
               });
               vysledek.zdroj = 'commity';
+              vysledek.neuplne = neuplne;
               vysledek.pocty = rada(spolu, o);
+              if (neuplne) {
+                vysledek.pocty = vysledek.pocty.map(function (n) { return n > 0 ? n : null; });
+              }
               vysledek.celkem = vysledek.pocty.reduce(function (a, b) { return a + b; }, 0);
               return vysledek;
             });

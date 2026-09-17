@@ -283,8 +283,8 @@ const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
 
 const argy = process.argv.slice(2);
 const PRISNE = argy.includes('--prisne');
-// Bez přepínače zůstává původní skleněný materiál z fixture projdi.js.
-const SKEU = argy.includes('--skeu');
+// Console is now the only shipped material. Keep --skeu CLI compatible.
+const SKEU = true;
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
 
 const NASTAV_SKEU = skeu => {
@@ -391,12 +391,11 @@ const ZMER = (vstup) => {
       ? '.' + el.className.trim().split(/\s+/)[0] : '');
 
   /* Vidět znamená vykreslené. Ořezání proti rolovacímu předkovi se
-     ZÁMĚRNĚ nepočítá: obsah pod ohybem plochy je na telefonu delší než
-     na stole a kdyby se ořezával, brána by hlásila rozdíl počtu na
-     každé delší obrazovce, ačkoliv jsou součástky na obou tytéž, jen
-     jinak vysoko. Ořezává se proto jen proti předkovi s overflow
-     hidden nebo clip, tedy proti zavřené zásuvce, která obsah opravdu
-     schovává. */
+     ZÁMĚRNĚ nepočítá: obsah pod ohybem plochy nebo uvnitř vodorovného
+     scrolleru je na telefonu delší než na stole, ale součástky jsou tytéž.
+     Ořezává se jen proti předkovi s overflow hidden nebo clip. Jakmile
+     obsah vlastní vodorovný scroller, vnější layoutový ořez už jeho
+     inventář nesmí zkrátit; svislý ořez zavřené zásuvky platí dál. */
   const videt = el => {
     let n = el;
     while (n && n.nodeType === 1) {
@@ -408,17 +407,21 @@ const ZMER = (vstup) => {
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return false;
     let m = el.parentElement;
+    let veVodorovnemScrolleru = false;
     // Ramec okna ani stage se nesmi vydavat za zavreny drawer.
     // Uvnitr stage zustava skutecne orezani obsahu nadale zavazne.
     while (m && m !== stage && m.nodeType === 1) {
       const s = getComputedStyle(m);
       const skryty = x => x === 'hidden' || x === 'clip';
-      if (skryty(s.overflowX) || skryty(s.overflowY)) {
+      const rolovaciX = x => x === 'auto' || x === 'scroll';
+      if (rolovaciX(s.overflowX)) veVodorovnemScrolleru = true;
+      const orezejX = skryty(s.overflowX) && !veVodorovnemScrolleru;
+      const orezejY = skryty(s.overflowY);
+      if (orezejX || orezejY) {
         const q = m.getBoundingClientRect();
         const w = Math.min(r.right, q.right) - Math.max(r.left, q.left);
         const h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
-        if ((skryty(s.overflowX) && w <= 0.5) ||
-            (skryty(s.overflowY) && h <= 0.5)) return false;
+        if ((orezejX && w <= 0.5) || (orezejY && h <= 0.5)) return false;
       }
       m = m.parentElement;
     }
@@ -459,7 +462,10 @@ const ZMER = (vstup) => {
       sir: Math.round(r.width * 10) / 10,
       rad: [s.borderTopLeftRadius, s.borderTopRightRadius,
         s.borderBottomRightRadius, s.borderBottomLeftRadius].join('/'),
-      poz: s.backgroundColor,
+      /* Gradients are the visible Surface face. backgroundColor is only the
+         fallback beneath it and can still be transitioning after a skin flip,
+         so comparing that hidden layer reports a false device mismatch. */
+      poz: s.backgroundImage !== 'none' ? s.backgroundImage : s.backgroundColor,
       pop: s.color,
       radku: radku(el),
       plna

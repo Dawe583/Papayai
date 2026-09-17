@@ -28,38 +28,17 @@ window.Etalon = window.Etalon || {};
   var D = window.Etalon.data;
 
   // ============================================================
-  // ZNAČKA MEDAILONU: TŘI PECKY
+  // SPOUSTEC PRACOVNIHO MENU
   //
-  // DAVIDOVO ZADÁNÍ Z 30. SRPNA, doslova: "v tom menu na mobilu
-  // potrebuju jak je to logo uprostred necim nahradit jinym co do
-  // tohoto designu bude sedet co nejvice". Do téhle vlny nesl medailon
-  // celou papáju ze zavaděče na tušovém kotouči, tedy obrázek na
-  // tlačítku, a bylo to jediné místo v liště, kde nebylo sklo:
-  // neprůhledný černý kotouč uprostřed skleněné desky.
-  //
-  // CO JE MÍSTO NÍ. Tři pecky z papáji, tedy ta část značky, která je
-  // v ní jediná geometrická, srovnané do svislice jako v plodu. Jsou
-  // to tři prvky, ne jeden obrázek, protože se v nabídce PŘEKLÁPĚJÍ:
-  // krajní dvě se protáhnou do dvou příček a zkříží, prostřední
-  // zmizí, takže je z pecek křížek, tedy "zavři". Apple to na Liquid
-  // Glass popisuje jako morphing: "glass dynamically morphs between
-  // the controls of each context" (WWDC 2025, 219), tedy ne prolnutí
-  // dvou obrázků, ale jeden tvar, který se přestaví.
-  //
-  // ZNAČKA APPKY TÍM NEMIZÍ. Celá barevná papája zůstává tam, kde je
-  // appka představuje: na zavaděči, na zámku a jako ikona na ploše
-  // telefonu (build.py, logo() a START). V liště, kde stojí pořád a
-  // je 28 bodů velká, nese příslušnost stejná barva, ne obkreslený
-  // plod, který se v téhle velikosti stejně slil do oranžové skvrny.
-  //
-  // ŽÁDNÁ SVG ID, ŽÁDNÁ KOLIZE. Předchozí kopie značky nesla tři
-  // přechody s pevnými id a appka drží jednatřicet lišt naráz, takže
-  // se url(#papaya-flesh) v celém dokumentu odkazovalo na první kopii;
-  // když ta ležela ve schránce s display:none, Chromium jí neuměl
-  // spočítat ohraničující box a přechod prohlásil za neplatný pro
-  // všechny. Řešilo se to číslováním kopií. Pecky žádné id nemají:
-  // barvu jim dává CSS z tokenů, takže ta celá třída chyb zaniká.
-  var PECKY = '<i class="pecka"></i><i class="pecka"></i><i class="pecka"></i>';
+  // Prostredni tlacitko otevre jen mapu pracovist. Tri presne tahy jsou
+  // citelnejsi nez puvodni ctyri dlazdice a neopakuji samotnou mrizku
+  // nabidky. Kratsi prostredni tah drzi znacku vlastni, ale stale ji lze
+  // okamzite precist jako Menu. Bez SVG id, tedy bez kolizi mezi docky.
+  // ============================================================
+  var SPINAC_MENU = '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M5 7.5h14"/>' +
+    '<path d="M5 12h10"/>' +
+    '<path d="M5 16.5h14"/></svg>';
 
   // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
   // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
@@ -476,11 +455,59 @@ window.Etalon = window.Etalon || {};
     }).join('');
   }
 
+  /** Aktivní cíl nese význam i jediný plochý povrch přímo na řádku. */
+  function oznacMenuPredchozi() {
+    var menu = pohledy.nabidka;
+    if (!menu) return;
+    var radky = menu.querySelectorAll('.mods .mod[data-go]');
+    radky.forEach(function (radek) {
+      radek.classList.remove('je-aktualni');
+      radek.removeAttribute('data-menu-current');
+      radek.removeAttribute('aria-current');
+      radek.removeAttribute('aria-label');
+    });
+    var aktualniRadek = predchoziModul && menu.querySelector('.mods .mod[data-go="' + predchoziModul + '"]');
+    if (!aktualniRadek) aktualniRadek = menu.querySelector('.mods .mod[data-go="' + DOMOV + '"]');
+    if (!aktualniRadek) return;
+    aktualniRadek.classList.add('je-aktualni');
+    aktualniRadek.setAttribute('data-menu-current', 'true');
+    aktualniRadek.setAttribute('aria-current', 'location');
+    var popisek = aktualniRadek.querySelector('.lbl');
+    aktualniRadek.setAttribute('aria-label', (popisek ? popisek.textContent : 'Workspace') + ', current workspace');
+  }
+
+  var menuPrechodBeh = null;
+  var menuPrechodPrvek = null;
+  var menuPrechodCas = null;
+
+  /** Přechod přes Menu nikdy nemění polohu. Motion řídí jen krátké krytí
+      cílové plochy; globální posun obrazovek a slotů se pro tuto cestu
+      vypíná. */
+  function menuPrechod(cil, jeMenu) {
+    if (!cil) return;
+    cil.classList.add('menu-bez-posunu');
+    clearTimeout(menuPrechodCas);
+    menuPrechodCas = setTimeout(function () { cil.classList.remove('menu-bez-posunu'); }, 240);
+    var prvek = jeMenu ? cil.querySelector('.console-main') : cil.querySelector('.stage');
+    var M = window.Etalon.motion;
+    if (!prvek || snizenyPohyb() || !M || !M.hotovo || typeof M.animate !== 'function') {
+      if (prvek) { prvek.style.opacity = ''; prvek.removeAttribute('data-animator'); }
+      return;
+    }
+    if (menuPrechodBeh && typeof menuPrechodBeh.stop === 'function') menuPrechodBeh.stop();
+    if (menuPrechodPrvek && menuPrechodPrvek !== prvek) menuPrechodPrvek.style.opacity = '';
+    menuPrechodPrvek = prvek;
+    prvek.dataset.animator = 'motion';
+    prvek.style.opacity = '0.72';
+    menuPrechodBeh = M.animate(prvek, { opacity: [0.72, 1] }, { duration: 0.195, ease: 'easeOut' });
+    if (menuPrechodBeh && menuPrechodBeh.finished) {
+      menuPrechodBeh.finished.then(function () { prvek.style.opacity = ''; })['catch'](function () {});
+    }
+  }
+
   function slotyKresli() {
     var n = D.db.nastaveni;
-    var zapnute = MODULY().filter(function (x) {
-      return n.vypnute.indexOf(x.jm) < 0;
-    });
+    var zapnute = MODULY();
     if (!zapnute.length) return;
     var stul = naStole();
 
@@ -493,8 +520,7 @@ window.Etalon = window.Etalon || {};
 
     document.querySelectorAll('.dock').forEach(function (dock) {
       var pohled = dock.closest ? dock.closest('.view') : null;
-      var aktivniSlot = dock.dataset.slot ||
-        (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
+      var aktivniSlot = (pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : dock.dataset.slot) || '';
       var novy;
 
       // NEU LISTA: deska je mekka vystoupla plocha. Trida neu-card kresli
@@ -513,25 +539,16 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview">' + (window.Etalon.jmeno || 'Etalon') + '</a>' +
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true"></span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-tools">' + radekPovelu() +
+          '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
+          '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
+          radekUctu(pohled ? pohled.dataset.view : '') + '</div></div>' +
           '<nav class="slots" aria-label="Modules">' +
-          sloty.map(function (kam, i) {
-            var m = modulPodle(kam) || zapnute[0];
+          zapnute.map(function (m, i) {
             return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
           }).join('') +
           '</nav>' +
-          '<nav class="bok-workspace" aria-label="Business">' +
-          ['klienti', 'pipeline', 'sliby', 'kalendar'].filter(function (kam) {
-            return sloty.indexOf(kam) < 0 && zapnute.some(function (m) { return m.kam === kam; });
-          }).map(function (kam) {
-            var m = modulPodle(kam);
-            var on = pohled && pohled.dataset.view === kam;
-            return '<a class="workspace-link" href="#' + kam + '" data-go="' + kam + '"' +
-              (on ? ' aria-current="page"' : '') + '><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + m.ico +
-              '</svg><span>' + m.jm + '</span></a>';
-          }).join('') + '</nav>' +
-          '<i class="rule bok-rule"></i>' +
-          '<div class="bok-pata">' + bokPata(aktivniSlot, pohled ? pohled.dataset.view : '') + '</div>' +
           '</div>';
       } else {
         novy =
@@ -562,10 +579,10 @@ window.Etalon = window.Etalon || {};
           // Nabídka je vlastní pohled, takže na to stačí selektor
           // .view[data-view="nabidka"] v etalon.css a značka zůstává
           // pro všechny obrazovky táž.
-           '<button class="medallion zari neu-btn" data-medailon' +
-          ' aria-label="Main menu, arrow up for actions">' +
-          '<i class="zar"></i><i class="lem"></i><i class="ring"></i>' +
-          '<i class="face">' + PECKY + '</i></button>';
+          '<button class="medallion menu-spoustec neu-btn" data-medailon' +
+          ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
+          ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
+          '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }
 
       if (dock.dataset.hotovo !== novy) {
@@ -1097,6 +1114,7 @@ window.Etalon = window.Etalon || {};
     arg = (id === undefined || id === null) ? null : id;
 
     var stary = aktualni ? pohledy[aktualni] : null;
+    var meniMenu = jmeno === 'nabidka' || (stary && stary.dataset.view === 'nabidka');
     var dozadu = !!zpet || hloubka(jmeno) < hloubka(aktualni);
 
     // Kotouč se otočí na nabídku a zpátky. Sedí to i na cestu, která
@@ -1121,22 +1139,26 @@ window.Etalon = window.Etalon || {};
     aktualni = jmeno;
 
     vstupKdy = Date.now();
-    vstupDorovnano = false;
+    // Přes Menu se obsah neusazuje po lamelách. Klik mění místo, ne celý obraz.
+    vstupDorovnano = !!meniMenu;
     vykresli(jmeno);
     slotyKresli();
+    if (jmeno === 'nabidka') oznacMenuPredchozi();
     // Odchod staré karty, příchod nové a rozjezd obsahu po lamelách.
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
     // ní: kdyby zmizel dřív, neměl by odchod co animovat. Při sníženém
     // pohybu žádný přechod: stará karta zmizí hned a nová stojí.
-    if (klid) {
+    if (klid || meniMenu) {
       if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
+      if (meniMenu) menuPrechod(cil, jmeno === 'nabidka');
     } else {
       P.prechod(stary, cil, dozadu);
       // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
       // místo titulku detailu (motion.dev layoutId, Motion 12.23).
       stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
     }
-    slotyPrepni(cil, stary);
+    if (meniMenu) bokZastavka(cil.querySelector('.dock'));
+    else slotyPrepni(cil, stary);
     hranyPohledu(cil);
     // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
     // vynulované ploše a stará zemře i s případnou setrvačností.
@@ -1198,18 +1220,38 @@ window.Etalon = window.Etalon || {};
       if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
       if (o.kresli) o.kresli(el);
       if (o.tik) o.tik(el);
+      konzoleRozloz(el, jmeno);
       // Modul právě přepsal obsah, takže se role a tabulátor dopisují
       // znovu. Bez toho by se čerstvě vykreslený seznam klávesnicí
       // přeskočil, viz oddíl Dosah klávesnice.
       dosah(el);
       stulTexty(el, jmeno);
       navesRodiny(el);
+      navazHlasovyModul(el.querySelector('[data-hlas-toggle]'));
+      if (jmeno === 'nabidka' && aktualni === 'nabidka') oznacMenuPredchozi();
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
       rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
+  }
+
+  /* Independent main and context flows avoid the old shared grid rows:
+     a tall audit panel no longer pushes the next chart section downward. */
+  function konzoleRozloz(el, jmeno) {
+    var stage = el.querySelector('.screen > .stage');
+    if (!stage || stage.dataset.consoleLayout || stage.classList.contains('crm-shell') || jmeno === 'prehled') return;
+    var bocni = Array.prototype.filter.call(stage.children, function (x) { return x.classList.contains('deska-bok') || x.classList.contains('deska-boky'); });
+    if (!bocni.length) return;
+    var obal = document.createElement('div'); obal.className = 'console-layout';
+    var hlavni = document.createElement('div'); hlavni.className = 'console-main';
+    var vedle = document.createElement('aside'); vedle.className = 'console-aside'; vedle.setAttribute('aria-label', 'Context and actions');
+    Array.prototype.slice.call(stage.children).forEach(function (x) {
+      (bocni.indexOf(x) >= 0 ? vedle : hlavni).appendChild(x);
+    });
+    obal.appendChild(hlavni); obal.appendChild(vedle); stage.appendChild(obal);
+    stage.dataset.consoleLayout = 'true';
   }
 
   /** Rodiny součástek, které se navěšují samy (vlna 15). Obrazovka sází
@@ -1564,245 +1606,32 @@ window.Etalon = window.Etalon || {};
   });
 
   // ============================================================
-  // MEDAILON
-  // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
-  // dvojité ťuknutí přepne mezi posledními dvěma moduly, tažení nahoru
-  // otevře úkony a tažení dolů zavírá.
+  // SPOUSTEC PRACOVNIHO MENU
   //
-  // Medailon má dvě tváře, viz docs/15-rozdelovnik-reporty-github.md:
-  // ťuknutí vede na místa, tedy na rozcestník modulů, tažení nahoru na
-  // úkony, tedy na to, co se dá udělat. Šestnáct míst a šest úkonů se
-  // do jedné nabídky nevejde a seznam, který se musí louskat, není
-  // zkratka.
-  //
-  // Podržení neskáče, roste. Medailon se po celou dobu prahu zamačkává
-  // (třída drzi v pohyb.css, doba --t-drzeni sedí na těch 420 ms níž),
-  // takže je vidět, jak se zápis plní, a kdo pustí dřív, ví, že ho
-  // nespustil. Když se práh naplní, západka cvakne přes klidovou polohu.
+  // Jedno tlacitko ma jeden slib: tuknuti, Enter i mezernik oteviraji
+  // mapu pracovist. Mikrofon, otaceni, tahani ani dvojity stisk na nem
+  // nejsou; hlasovy zapis ma vlastni modul a vlastni ovladac.
   // ============================================================
 
   var nahravani = null;
 
-  // Tažení. Svislá dráha od místa stisku, po které se z pohybu stane
-  // úkon. Změřeno na sestavené appce, ne odhadem: medailon má 60 bodů,
-  // tedy 30 na poloměr, a prohlížeč pouští ťuknutí i po posunu asi
-  // deseti bodů. Práh 22 bodů leží mezi tím: víc, než je rozklepaný
-  // palec při ťuknutí, a míň, než je poloměr, takže prst nemusí
-  // z medailonu sjet, aby gesto prošlo.
-  //
-  // Otáčení má práh na úhlu, ne na dráze, a při poloměru r se naplní
-  // dráhou 1,26 * r. Ve středu je proto úhel šum: pět bodů pohybu tam
-  // znamená čtvrt otáčky. Uvnitř PRAH_STRED se úhel nesčítá vůbec,
-  // takže se otáčí okrajem, jako se otáčí knoflíkem. Tím se ty dva
-  // prahy nepotkají: na okraji (r = 18) potřebuje zub 23 bodů a tah 22,
-  // dál od středu je ten rozdíl větší, takže rovný tah nahoru vyhraje
-  // vždycky a obloukem se pořád otáčí.
-  var PRAH_TAH = 22;
-  var PRAH_STRED = 18;
-
   function navazMedailon(m) {
     if (!m || m.dataset.navazano) return;
     m.dataset.navazano = '1';
-    // Dotek si bere medailon celý. Bez toho by svislý tah na telefonu
-    // sebral prohlížeč na rolování a gesto by se napůl ztrácelo.
-    m.style.touchAction = 'none';
 
-    var casovac = null;
-    var drzeno = false;
-    var uhelOd = null;
-    var otoceno = 0;
-    var posledniTuk = 0;
-    var x0 = 0, y0 = 0;
-    var tazeno = false;
-    var zub = false;
-
-    function stred() {
-      var r = m.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }
-
-    /** Co udělá tažení. Nahoru otevře úkony, dolů zavírá. Vrací úkon
-        k provedení, nebo nic, když není co dělat.
-
-        Nahoru je druhá tvář medailonu: ťuknutí otevře nabídku míst,
-        tažení nahoru nabídku úkonů, viz docs/15.
-
-        Dolů zavírá to, co medailon otevřel, a každá z těch dvou desek
-        se zavírá po svém. Nabídka přesně tak, jak ji zavírá ťuknutí,
-        protože tažení dolů je jeho druhá půlka, ne nová cesta. Úkony
-        zpátky tam, odkud se otevřely: tah nahoru jde odkudkoli, i
-        z detailu, a vracet se z něj na poslední modul by znamenalo,
-        že gesto tam a zpátky skončí jinde, než začalo.
-
-        Z modulu není co zavírat, tam tažení dolů neudělá nic. Zpátky se
-        z modulu chodí lištou, a to je jiné gesto. */
-    function tahUdela(smer) {
-      if (smer < 0) return function () { jdi('ukony'); };
-      if (aktualni === 'ukony') return zpet;
-      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || DOMOV); };
-      return null;
-    }
-
-    function tah(smer) {
-      tazeno = true;
-      clearTimeout(casovac);
-      var udelej = tahUdela(smer);
-      // Západka cvakne jen tehdy, když se něco stalo. Cvaknutí do
-      // prázdna by tvrdilo, že appka udělala úkon, který neudělala.
-      pust(!!udelej);
-      if (!udelej) return;
-      Z.cvak('medailon');
-      udelej();
-    }
-
-    /** Zamáčknutí pod prstem. Cvakne jen tehdy, když se práh naplnil,
-        protože západka, která nepřeskočila, nemá co cvaknout. */
-    function pust(naplnilo) {
-      m.classList.remove('drzi');
-      if (!naplnilo) return;
-      m.classList.remove('cvaklo');
-      void m.offsetWidth;
-      m.classList.add('cvaklo');
-      clearTimeout(m.__cvak);
-      m.__cvak = setTimeout(function () { m.classList.remove('cvaklo'); }, 240);
-    }
-
-    m.addEventListener('pointerdown', function (e) {
-      drzeno = false;
-      tazeno = false;
-      zub = false;
-      var s = stred();
-      uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
-      x0 = e.clientX;
-      y0 = e.clientY;
-      otoceno = 0;
-      clearTimeout(casovac);
-      m.classList.add('drzi');
-      casovac = setTimeout(function () {
-        drzeno = true;
-        pust(true);
-        Z.cvak('medailon');
-        spustZapis();
-      }, 420);
-      try { m.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-
-    m.addEventListener('pointermove', function (e) {
-      if (uhelOd === null || drzeno || tazeno) return;
-      var s = stred();
-      var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
-      var d = uhel - uhelOd;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      // Úhel se přepisuje pokaždé, i když se zrovna nesčítá. Kdyby se
-      // držel starý, první krok po opuštění středu by byl skok o všechno,
-      // co se mezitím nasbíralo.
-      uhelOd = uhel;
-
-      // Tažení. Rozhoduje svislá dráha od místa stisku a to, že je
-      // svislá: šikmý tah je začátek oblouku, tedy otáčení. Jakmile
-      // jednou přeskočil zub, je gesto otáčení až do puštění a tah se
-      // už nechytá, aby dojezd ruky nahoru neotevřel úkony.
-      var dx = e.clientX - x0;
-      var dy = e.clientY - y0;
-      if (!zub && Math.abs(dy) >= PRAH_TAH && Math.abs(dy) >= 2 * Math.abs(dx)) {
-        tah(dy < 0 ? -1 : 1);
-        return;
-      }
-
-      // Blízko středu se úhel nesčítá, viz PRAH_STRED výš.
-      var rx = e.clientX - s.x;
-      var ry = e.clientY - s.y;
-      if (rx * rx + ry * ry < PRAH_STRED * PRAH_STRED) return;
-
-      otoceno += d;
-      // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
-      if (Math.abs(otoceno) >= Math.PI * 0.4) {
-        zub = true;
-        clearTimeout(casovac);
-        // Ruka se rozjela po kruhu, takže tohle není držení. Zamáčknutí
-        // padá, jinak by se medailon při otáčení pořád scvrkával.
-        pust(false);
-        skoc(otoceno > 0 ? 1 : -1);
-        otoceno = 0;
-      }
-    });
-
-    function konec() {
-      clearTimeout(casovac);
-      uhelOd = null;
-      pust(false);
-      if (drzeno) { drzeno = false; ukonciZapis(); return true; }
-      return false;
-    }
-
-    m.addEventListener('pointerup', function (e) {
-      var bylDrzeny = konec();
-      // Tažení už svoje odvedlo při překročení prahu. Puštění po něm
-      // není ťuknutí, jinak by tah nahoru otevřel úkony a hned na to
-      // nabídku přes ně. Totéž platí po přeskočeném zubu: otáčení se
-      // po každém zubu nuluje, takže se ruka, která zastavila přesně na
-      // něm, počítala jako ťuknutí a ke skoku o modul přidala nabídku.
-      if (bylDrzeny || tazeno || zub || Math.abs(otoceno) > 0.25) return;
-      e.preventDefault();
-      var ted = Date.now();
-      if (ted - posledniTuk < 320 && predchoziModul) {
-        posledniTuk = 0;
-        Z.cvak('kov');
-        jdi(predchoziModul);
-        return;
-      }
-      posledniTuk = ted;
+    function prepniNabidku() {
       Z.cvak('medailon');
       jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
-    });
-
-    m.addEventListener('pointercancel', konec);
-    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-    // Medailon z klávesnice. Celý je postavený na ukazovátku, tedy na
-    // pointerdown a pointerup, a ta klávesnice nikdy neposílá, takže na
-    // stole byl medailon zaostřitelný, ale mrtvý: Enter neudělal nic
-    // a nabídka se klávesnicí otevřít nedala vůbec.
-    //
-    // Dostane stisk, tedy nabídku, a šipky nahoru a dolů, tedy tažení.
-    // Podržení, otáčení a dvojité ťuknutí jsou gesta ruky a náhradu na
-    // klávesnici nemají, ale ani ji nepotřebují: zápis i skok mezi
-    // moduly vedou i jinudy, zápis přes slot v liště a skok šipkami
-    // vlevo a vpravo.
-    //
-    // Úkony jsou jiný případ a šipku mít musí. V nabídce schválně
-    // nejsou, takže tažení je jediná cesta, a gesto, které se nedá
-    // udělat klávesnicí, by na stole obrazovku zavřelo úplně.
-    // Šipky nahoru a dolů jinde v appce rolují plochu, tady je bere
-    // zaostřený medailon, tedy jen když na něm stojí kurzor.
-    //
-    // Po přepnutí se zaostří medailon té nové obrazovky. Každá karta má
-    // vlastní lištu, stará se schová a prohlížeč z ní zaostření sundá na
-    // tělo stránky. Kdo přišel klávesnicí, by tím ztratil místo, kde
-    // stál, a k medailonu by se musel vracet tabulátorem přes celou
-    // lištu. Ruky se to netýká, tohle je jen v obsluze kláves.
-    function zaostriMedailon() {
       var cil = pohledy[aktualni];
       var novy = cil ? cil.querySelector('.dock .medallion') : null;
       if (novy) { try { novy.focus(); } catch (err) {} }
     }
 
+    m.addEventListener('click', prepniNabidku);
     m.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        var udelej = tahUdela(e.key === 'ArrowUp' ? -1 : 1);
-        if (!udelej) return;
-        e.preventDefault();
-        Z.cvak('medailon');
-        udelej();
-        zaostriMedailon();
-        return;
-      }
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
-      Z.cvak('medailon');
-      jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
-      zaostriMedailon();
+      prepniNabidku();
     });
   }
 
@@ -1825,6 +1654,22 @@ window.Etalon = window.Etalon || {};
   // stisku a krátký stisk ukládá ukonciZapis sám, ten pod vteřinu otevře
   // psaní místo prázdné nahrávky.
   // ============================================================
+
+  function navazHlasovyModul(b) {
+    if (!b || b.dataset.hlasNavazano) return;
+    b.dataset.hlasNavazano = '1';
+    b.addEventListener('click', function () {
+      if (nahravani) {
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', 'Start voice capture');
+        ukonciZapis();
+        return;
+      }
+      b.setAttribute('aria-pressed', 'true');
+      b.setAttribute('aria-label', 'Stop and save voice capture');
+      spustZapis();
+    });
+  }
 
   function navazNahravani(b) {
     if (!b || b.dataset.navazano) return;
@@ -1917,8 +1762,8 @@ window.Etalon = window.Etalon || {};
     if (i < 0) return;
 
     var kam = -1;
-    if (e.key === 'ArrowDown') kam = (i + 1) % vse.length;
-    else if (e.key === 'ArrowUp') kam = (i - 1 + vse.length) % vse.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') kam = (i + 1) % vse.length;
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') kam = (i - 1 + vse.length) % vse.length;
     else if (e.key === 'Home') kam = 0;
     else if (e.key === 'End') kam = vse.length - 1;
     if (kam < 0) return;
@@ -1930,9 +1775,7 @@ window.Etalon = window.Etalon || {};
 
   /** Skok mezi moduly po zubech, bez otevírání nabídky. */
   function skoc(smer) {
-    var zapnute = MODULY().filter(function (x) {
-      return D.db.nastaveni.vypnute.indexOf(x.jm) < 0;
-    }).map(function (x) { return x.kam; });
+    var zapnute = MODULY().map(function (x) { return x.kam; });
     if (!zapnute.length) return;
     var i = zapnute.indexOf(aktualni);
     if (i < 0) i = 0;
@@ -1947,12 +1790,13 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // CAPTURE
-  // Podržím medailon, mluvím, pustím. Uloží se do Inboxu.
+  // Hlasovy modul se spousti vlastnim ovladacem. Prvni tuknuti nahravani
+  // zapne, druhe ho ukonci a ulozi; launcher pracovist mikrofon neovlada.
   // ============================================================
 
   function spustZapis() {
-    if (aktualni === 'zapis' || !pohledy.zapis) return;
-    jdi('zapis');
+    if (!pohledy.zapis || nahravani) return;
+    if (aktualni !== 'zapis') jdi('zapis');
     var el = pohledy.zapis;
     var med = el.querySelector('.medallion');
     if (med) med.classList.add('nahrava');
@@ -2057,7 +1901,7 @@ window.Etalon = window.Etalon || {};
   // obrazovky přesazuje jen tomu, kdo chodí klávesnicí. Myši by skok
   // zaostření odrolovával seznam pod rukou a nikdo by nevěděl proč.
   var klavesnice = false;
-  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, Escape: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
 
   document.addEventListener('keydown', function (e) {
     if (KLAVESY[e.key]) klavesnice = true;
@@ -2084,7 +1928,14 @@ window.Etalon = window.Etalon || {};
       posadí na první prvek obsahu, tedy na detailu na tlačítko zpět. */
   function usadZaostreni(cil, dozadu, zPohledu, zArg) {
     var kam = null;
-    if (dozadu && zPohledu && zArg) {
+    // Escape z Menu vraci fokus na ovladac, ktery stejnou cestu otevira.
+    // Na telefonu je to launcher, na stole radek posledniho modulu.
+    if (dozadu && zPohledu === 'nabidka') {
+      kam = cil.querySelector('.menu-spoustec') ||
+        (predchoziModul && cil.querySelector('.dock [data-go="' + predchoziModul + '"]'));
+      if (kam && kam.offsetParent === null) kam = null;
+    }
+    if (!kam && dozadu && zPohledu && zArg) {
       try {
         kam = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
       } catch (e) { kam = null; }
@@ -3673,6 +3524,17 @@ window.Etalon = window.Etalon || {};
 
   var start = document.getElementById('start');
 
+  /** Připraví skrytou nabídku až ve volném čase. První stisk launcheru
+      pak nemusí v témže snímku skládat SVG značky a věšet reflektory. */
+  function naplanujNabidku() {
+    function priprav() {
+      if (aktualni === 'nabidka' || !pohledy.nabidka) return;
+      vykresli('nabidka');
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(priprav, { timeout: 1200 });
+    else setTimeout(priprav, 240);
+  }
+
   function spust() {
     nastavRezimy();
     sitStav();
@@ -3694,6 +3556,7 @@ window.Etalon = window.Etalon || {};
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
+    naplanujNabidku();
 
     // Zamčená appka se odemyká medailonem, takže do ní klávesnice
     // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí

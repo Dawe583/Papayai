@@ -190,7 +190,37 @@ function surfaceZebrik(selector, zebrik, noc) {
 }
 surfaceZebrik('body.plochy {', ELEVACE_SKEU, false);
 surfaceZebrik('body.plochy.skin-noc {', ELEVACE_SKEU_NOC, true);
-const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU);
+/* Console contract, explicitly approved by the 8 September rebuild.
+   Four exact structural recipes use one upper-left light, with separate
+   measured day/night colours. No generic multi-shadow exemption exists. */
+function consoleZebrik(noc) {
+  const dark = noc ? 'rgba(2,7,13,.7)' : 'rgba(63,79,98,.36)';
+  const light = noc ? 'rgba(126,150,175,.2)' : 'rgba(255,255,255,.98)';
+  const edge = noc ? 'rgba(223,236,249,.2)' : 'rgba(255,255,255,.96)';
+  const mix = (pct) => noc ? ({ 46:'rgba(2,7,13,.322)', 30:'rgba(2,7,13,.21)', 65:'rgba(2,7,13,.455)', 54:'rgba(2,7,13,.378)' })[pct] : ({ 46:'rgba(63,79,98,.166)', 30:'rgba(63,79,98,.108)', 65:'rgba(63,79,98,.234)', 54:'rgba(63,79,98,.194)' })[pct];
+  const out = {
+    consoleOut: `3px 4px 10px ${mix(65)},-2px -2px 7px ${light},inset 1px 1px 1px ${edge},inset -1px -1px 1px ${mix(30)}`,
+    consoleIn: `inset 6px 7px 14px ${dark},inset -4px -5px 10px ${light},inset 1px 1px 2px ${mix(46)}`,
+    consoleFloat: `6px 8px 18px ${mix(65)},-3px -4px 10px ${light},inset 1px 1px 1px ${edge}`,
+    consoleKey: `1px 2px 3px ${mix(65)},3px 4px 7px ${mix(46)},-1px -2px 4px ${light},inset 1px 1px 1px ${edge},inset -1px -1px 1px ${mix(30)}`,
+    chartWell: noc ? 'inset 6px 6px 16px rgba(0,0,0,.52),inset -2px -2px 5px rgba(147,171,192,.15)' : 'inset 5px 5px 12px rgba(38,53,67,.23),inset -3px -3px 8px rgba(255,255,255,.78)',
+    chartFloat: noc ? '10px 14px 30px rgba(0,0,0,.5),inset 1px 1px 0 rgba(196,215,228,.16)' : '8px 12px 24px rgba(23,36,48,.24),inset 1px 1px 0 rgba(255,255,255,.8)',
+    chartBevel: noc ? 'inset 1px 1px 0 rgba(204,221,234,.22),inset -1px -1px 0 rgba(0,0,0,.55)' : 'inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(23,36,48,.3)'
+  };
+  // Existing grouped-key separator and switch-outline semantics retain
+  // their one-pixel boundary on top of the new structural recipe.
+  out.consoleGroupedKey = out.consoleKey + (noc ? ',inset 1px 0 0 rgba(0,0,0,.45)' : ',inset 1px 0 0 rgba(17,24,39,.14)');
+  out.consoleSwitch = out.consoleIn + (noc ? ',inset 0 0 0 1px rgba(255,255,255,.45)' : ',inset 0 0 0 1px rgba(17,24,39,.62)');
+  // Existing attention state in etalon.css composes its precise ring with the new well.
+  out.consoleFocus = (noc ? '0 0 0 3px rgba(144,202,249,.25),' : '0 0 0 3px rgba(13,71,161,.25),') + out.consoleIn;
+  return out;
+}
+const ELEVACE_CONSOLE = consoleZebrik(false);
+const ELEVACE_CONSOLE_NOC = consoleZebrik(true);
+Object.assign(ELEVACE_SKEU, ELEVACE_CONSOLE);
+Object.assign(ELEVACE_SKEU_NOC, ELEVACE_CONSOLE_NOC);
+const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU,
+  Object.fromEntries(Object.entries(ELEVACE_CONSOLE_NOC).map(([k, v]) => [k + 'Noc', v])));
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK. Rohatka, ne cíl. Cíl je nula.
 
@@ -621,7 +651,7 @@ function porovnejPovrch(telefon, stul) {
 }
 
 module.exports = {
-  ELEVACE, ELEVACE_SKLO, ELEVACE_SKEU, ELEVACE_SKEU_NOC,
+  ELEVACE, ELEVACE_SKLO, ELEVACE_SKEU, ELEVACE_SKEU_NOC, ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC,
   STROP_MIMO, STROP_MIMO_SKEU, STROP_MIMO_SKLO_APPKA, ZMER_ELEVACE,
   POVRCH, KOMPONENTY, KOMPONENTY_POVINNE, ZMER_POVRCH, porovnejPovrch
 };
@@ -671,10 +701,8 @@ async function brana() {
      v Noci může lišit (karta si ve skle bere obrys místo stínu) a
      recept, který nastane jen v jednom skinu, je pořád recept. */
   const REZIMY = [
-    { jmeno: 'sklo', trida: 'app skin-den', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
-    { jmeno: 'sklo, Noc', trida: 'app skin-noc', zebrik: ELEVACE_SKLO, strop: STROP_MIMO_SKLO_APPKA },
-    { jmeno: 'skeuomorfismus', trida: 'app skin-den plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU },
-    { jmeno: 'skeuomorfismus, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU_NOC, strop: STROP_MIMO_SKEU }
+    { jmeno: 'console, Den', trida: 'app skin-den plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU },
+    { jmeno: 'console, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU_NOC, strop: STROP_MIMO_SKEU }
   ];
 
   const b = await chromium.launch();

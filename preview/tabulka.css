@@ -17,9 +17,10 @@
      linka jen tam, kde     spodní linka poslední řádky nedělí nic, jen
      dělí                   uzavírá, tak není. Zebra taky ne: řádky dělí
                             linka, dvě znamení pro jednu věc.
-     obsah nese sám sebe    krajní buňka nemá odsazení do strany, takže
-                            sloupec začíná tam, kde začíná text kolem
-                            tabulky, a kolem tabulky není žádný rám.
+     obsah drží plný rám     jedna souvislá hrana uzavírá celou datovou
+                            plochu a mělký vrh ji zvedá nad podklad. Sloupce
+                            dál nedostávají svislé čáry; strukturu nesou osy
+                            textu a vodorovné dělení řádků.
      číslo vpravo           a v tabular-nums, aby číslice stály pod
                             sebou. Kdo srovnává čísla, srovnává řády.
 
@@ -71,16 +72,23 @@
   font-weight: 400;
 }
 
-/* Krajní buňka bez odsazení do strany. Tabulka pak začíná i končí
-   přesně tam, kde okolní text, a nepotřebuje kolem sebe rám, aby bylo
-   poznat, kde je. */
+/* Okno drží jediný souvislý rám pro stolní mřížku i mobilní seznam.
+   Hloubka je pod klávesou a nad listem: tabulka je nástroj, ne další plát. */
+body.plochy .tb .tb-okno {
+  border:1px solid var(--neu-table-border);
+  border-radius:var(--neu-radius-m);
+  background:var(--sk-list);
+  box-shadow:var(--neu-out) !important;
+  background-clip:padding-box;
+}
+/* Krajní buňky mají stejné vnitřní odsazení jako zbytek mřížky, takže text
+   nezačíná přímo na novém obvodovém rámu. */
 .tb .tb-mrizka th:first-child,
-.tb .tb-mrizka td:first-child { padding-left: 0; }
+.tb .tb-mrizka td:first-child { padding-left: var(--s2); }
 .tb .tb-mrizka th:last-child,
-.tb .tb-mrizka td:last-child { padding-right: 0; }
+.tb .tb-mrizka td:last-child { padding-right: var(--s2); }
 
-/* Poslední linka nedělí nic. Uzavírat tabulku čárou je rám kolem
-   materiálu a doktrína ho ruší (docs/20-upgrade.md, rozhodnutí 3). */
+/* Spodní linku poslední řádky nahrazuje souvislá obvodová hrana okna. */
 .tb .tb-mrizka tbody tr:last-child > td { border-bottom: 0; }
 
 /* Prázdný stav není nula řádků, je to věta. Stojí uprostřed a tiše,
@@ -149,8 +157,8 @@
   cursor: pointer;
   transition: color var(--t-stav, 0.15s) var(--ease-out, ease);
 }
-.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
-.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
+.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: var(--s2); }
+.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: var(--s2); }
 /* ČÍSELNÝ SLOUPEC MÁ JEDNU PRAVOU OSU A STOJÍ NA NÍ I POPISEK.
    Šipka řazení je v DOM za popiskem, takže s justify-content: flex-end
    dosedla na pravou hranu ona a popisek zůstal o svou šířku vlevo.
@@ -259,7 +267,7 @@
    a preview/shoda.js by hlásila rozdíl počtu.
    ============================================================ */
 .tb .tb-seznam > .q-polozka,
-.tb .tb-okno > .tb-hlavicka { padding-left: 0; padding-right: 0; }
+.tb .tb-okno > .tb-hlavicka { padding-left: var(--s2); padding-right: var(--s2); }
 
 /* Lišta řazení stojí PŘED seznamem, ne v něm (viz tabulka.js): role
    list smí obsahovat jenom listitem. Selektor ji proto hledá jako

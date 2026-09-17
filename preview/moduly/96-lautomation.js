@@ -202,15 +202,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       důvodem zkusit to znovu a kdy chybou. Síťová vada je výjimka
       hned, ta se opravovat nedá. */
   function dotaz(s, path) {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 20000);
     return window.fetch(s.url + path, {
-      headers: { apikey: s.key, Authorization: 'Bearer ' + s.key }
+      headers: { apikey: s.key, Authorization: 'Bearer ' + s.key },
+      signal: controller.signal, cache: 'no-store', redirect: 'error'
     }).then(function (r) {
       // Tělo se čte vždycky, protože i chyba PostgRESTu nese JSON
       // s důvodem. Kdyby tělo nebylo JSON, přijde null a hláška bude
       // mluvit podle stavového kódu.
       return r.json().catch(function () { return null; })
-        .then(function (json) { return { status: r.status, json: json }; });
+        .then(function (json) { clearTimeout(timeout); return { status: r.status, json: json }; });
     }, function () {
+      clearTimeout(timeout);
       throw { sit: true };
     });
   }
@@ -219,7 +223,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       databázi, což je platný stav. */
   function pole(res) {
     if (!res || res.status >= 400) throw res || { status: 0 };
-    return Array.isArray(res.json) ? res.json : [];
+    if (!Array.isArray(res.json)) throw { status: res.status };
+    return res.json;
   }
 
   /** Totéž, ale pro dotazy, kde chybějící sloupec nebo tabulka znamená
@@ -227,9 +232,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ta říká, že tabulka není vůbec, a to se muset říct. */
   function zkus(s, path) {
     return dotaz(s, path).then(function (res) {
-      if (res.status === 404) throw res;
-      if (res.status >= 400) return [];
-      return Array.isArray(res.json) ? res.json : [];
+      if (res.status === 400) return [];
+      return pole(res);
     });
   }
 
@@ -279,7 +283,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Věta o chybě. Jedna funkce pro oba moduly, aby se stejná porucha
       nehlásila dvěma způsoby. */
   function vetaChyby(e) {
-    if (e && e.odpojeno) return 'Connect LAutomation in Settings.';
+    if (e && e.odpojeno) return 'Local rules on. Connect LAutomation in Settings for live queue.';
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
     if (s === 404) return 'Table not found in LAutomation';
@@ -314,7 +318,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       c.classList.toggle('uspech', pripojeno);
       c.classList.toggle('varovani', !pripojeno);
     }
-    pis(el, 'lauChipText', pripojeno ? 'Connected' : 'Not connected');
+    pis(el, 'lauChipText', pripojeno ? 'Connected' : 'Local rules on');
   }
 
   /** Prázdný stav. Bez spojení vede ven tlačítko do Settings; se
@@ -364,7 +368,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       /app, takže člověk dostane tu stranu pipeline, kde se odklepávají
       dávky, ne jen API. */
   function otevriApp(spojeniObjekt) {
-    if (!spojeniObjekt) { rekni('Connect LAutomation in Settings.'); return; }
+    if (!spojeniObjekt) { rekni('Local rules on. Connect LAutomation in Settings for live queue.'); return; }
+    // URL databáze není adresa aplikace. /app na Supabase končí 404.
+    if (/\.supabase\.co$/i.test(new URL(spojeniObjekt.url).hostname)) {
+      rekni('This is the database connection. Open the LAutomation application from its own address.');
+      return;
+    }
     window.open(spojeniObjekt.url + '/app', '_blank', 'noopener');
   }
 
@@ -1408,7 +1417,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       c.classList.toggle('uspech', pripojeno);
       c.classList.toggle('varovani', !pripojeno);
     }
-    pis(el, 'accChipText', pripojeno ? 'Connected' : 'Not connected');
+    pis(el, 'accChipText', pripojeno ? 'Connected' : 'Local rules on');
   }
 
   function accChybu(el, e) {

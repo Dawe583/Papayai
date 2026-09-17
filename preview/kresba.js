@@ -884,7 +884,9 @@ window.Etalon = window.Etalon || {};
    * překlopí se dolů. Vodorovně se jen drží uvnitř okna o OKRAJ:
    * raději posunuté než přetéct (Recharts, getTooltipTranslateXY).
    */
+  var polohaBubliny = 0;
   function umisti(x, y) {
+    var poradi = ++polohaBubliny;
     var r = bublina.getBoundingClientRect();
     /* KRUH SE NEZAKRÝVÁ VLASTNÍ BUBLINOU, 2. září, opravář dráhy
        kresby (nález N12).
@@ -921,6 +923,25 @@ window.Etalon = window.Etalon || {};
       // obstará tentýž kód níž, tady se nekopíruje.
       var nad = hr.top - r.height - ODSTUP;
       y = (nad >= OKRAJ) ? hr.top : hr.bottom + r.height + ODSTUP * 2;
+    }
+    // Floating UI DOM 1.8.0 positions the shared tooltip against the
+    // viewport. A sequence guard discards stale pointer calculations.
+    var floating = window.FloatingUIDOM;
+    if (floating && typeof floating.computePosition === 'function') {
+      var reference = hostKruhu || {
+        getBoundingClientRect: function () {
+          return { x: x, y: y, top: y, bottom: y, left: x, right: x, width: 0, height: 0 };
+        }
+      };
+      floating.computePosition(reference, bublina, {
+        strategy: 'fixed', placement: 'top',
+        middleware: [floating.offset(ODSTUP), floating.flip({ padding: OKRAJ }),
+          floating.shift({ padding: OKRAJ, crossAxis: true })]
+      }).then(function (pozice) {
+        if (poradi !== polohaBubliny || !bublina) return;
+        bublina.style.transform = 'translate(' + Math.round(pozice.x) + 'px, ' + Math.round(pozice.y) + 'px)';
+        bublina.dataset.placement = pozice.placement;
+      }).catch(function () {});
     }
     var lx = x - r.width / 2;
     if (lx + r.width > window.innerWidth - OKRAJ) {
@@ -1036,25 +1057,16 @@ window.Etalon = window.Etalon || {};
   }
 
   function otocValec(valec, text) {
-    var stary = valec.firstElementChild;
-    if (stary && stary.textContent === text) return;
-    var novy = document.createElement('span');
-    novy.className = 'kus';
-    novy.textContent = text;
-    if (!stary || !pilulka.classList.contains('je') || !valec.animate || snizenyPohyb()) {
-      valec.textContent = '';
-      valec.appendChild(novy);
-      return;
+    // Pointer updates can arrive faster than the 250ms transition.
+    // One persistent node bounds DOM size even after thousands of moves.
+    var kus = valec.firstElementChild;
+    if (!kus) {
+      kus = document.createElement('span');
+      kus.className = 'kus';
+      valec.appendChild(kus);
     }
-    valec.appendChild(novy);
-    // Dva kusy nad sebou, válec sjede o výšku jednoho. Po dojetí zůstane
-    // jen nový a posun se vynuluje; kdo animate neumí, dostal výměnu výš.
-    var a = valec.animate(
-      [{ transform: 'translateY(0)' }, { transform: 'translateY(-22px)' }],
-      { duration: 250, easing: 'cubic-bezier(0.24, 1.26, 0.4, 1)', fill: 'none' });
-    a.onfinish = function () {
-      if (stary.parentNode === valec) valec.removeChild(stary);
-    };
+    while (valec.children.length > 1) valec.removeChild(valec.lastElementChild);
+    if (kus.textContent !== text) kus.textContent = text;
   }
 
   function aktualizujPilulku(host, cil, x, hr) {
@@ -2950,9 +2962,9 @@ window.Etalon = window.Etalon || {};
 
     var r = rozmer(host, o);
     if (o.vyplnit) r.sirka = Math.max(160, host.clientWidth - (o.osaY ? 28 : 0));
-    // A full plot has 256px of vertical reading room on both devices.
-    // Sparklines keep their compact geometry; data and scales are unchanged.
-    if (r.pas >= 120) r.pas = Math.max(256, r.pas);
+    // Implicit full plots get 320px of reading room. Explicit positive pas
+    // remains authoritative; kompaktni reads the responsive CSS token.
+    if (!(o.pas > 0) && !o.kompaktni && r.pas >= 120) r.pas = Math.max(320, r.pas);
     // SVISLÁ OSA jde DOVNITŘ šířky, ne ven (bklit y-axis.tsx, okraj
     // 28 bodů). Rozšířit kresbu o osu by znamenalo dvě různě široké
     // kresby podle toho, jestli osu má, a shoda.js měří šířku na bod.
@@ -3075,10 +3087,21 @@ window.Etalon = window.Etalon || {};
     //    Background se vylučují: dvě stupnice pod sebou jsou tapeta).
     var dilky = g.osa(strop, 0, dno);
     var mrez = tvor('g', 'mrez');
-    if (o.rastr) {
-      mrez.appendChild(vzorRastru(defs, o.rastr, okrajY, sirkaCela, vyskaDat));
+    var rastr = o.rastr === false ? null : (o.rastr || null);
+    if (rastr) {
+      mrez.appendChild(vzorRastru(defs, rastr, okrajY, sirkaCela, vyskaDat));
+      // PatternBackground replaces auxiliary gridlines, never the meaningful
+      // zero baseline. Signed balances still visibly cross their true zero.
+      if (jeBilance) {
+        var nulaRastru = tvor('line', 'nula');
+        atr(nulaRastru, { x1: okrajY, y1: des(yNuly), x2: des(sirkaCela), y2: des(yNuly) });
+        mrez.appendChild(nulaRastru);
+      }
     } else {
-      dilky.forEach(function (d, i) {
+      var vodiciDilky = dilky.length > 3
+        ? [dilky[0], dilky[Math.round((dilky.length - 1) / 2)], dilky[dilky.length - 1]]
+        : dilky;
+      vodiciDilky.forEach(function (d, i) {
         var y = yPodilu(d.podil);
         var l = tvor('line', d.nula && jeBilance ? 'nula' : (i === 0 ? 'zaklad' : 'vodic'));
         atr(l, { x1: okrajY, y1: des(y), x2: des(sirkaCela), y2: des(y) });
@@ -3097,7 +3120,10 @@ window.Etalon = window.Etalon || {};
       var hustaOsa = vyskaDat < 120 && dilky.length > 3;
       var vybrane = hustaOsa
         ? [dilky[0], dilky[Math.round((dilky.length - 1) / 2)], dilky[dilky.length - 1]]
-        : dilky;
+        : (dilky.length > 5
+          ? [dilky[0], dilky[Math.round((dilky.length - 1) / 4)], dilky[Math.round((dilky.length - 1) / 2)],
+            dilky[Math.round((dilky.length - 1) * 3 / 4)], dilky[dilky.length - 1]]
+          : dilky);
       vybrane.forEach(function (d) {
         var t = tvor('text', 'osa-y');
         /* ÚČAŘÍ NEJMÉNĚ 12, NE 7, 5. září, dráha D1. Přetah
@@ -3177,7 +3203,7 @@ window.Etalon = window.Etalon || {};
 
     // 4. ČASOVÁ OSA ZA DATY, tiché svislé linky na popsaných dnech.
     var krokCasu = popisky.length ? g.krokPopisku(pocet, 45) : 0;
-    if (krokCasu && pocet > 2 && !o.rastr) {
+    if (krokCasu && pocet > 2 && !rastr) {
       var casova = tvor('g', 'casova');
       tela[0].forEach(function (b, i) {
         if (i % krokCasu !== 0 || i === 0 || i === pocet - 1 || !popisky[i]) return;
@@ -3269,8 +3295,11 @@ window.Etalon = window.Etalon || {};
       body.forEach(function (bod, index) {
         if (bod.y === null || !isFinite(bod.y) || index === body.length - 1) return;
         if (body.length > 24 && index % Math.ceil(body.length / 12)) return;
+        var halo = tvor('circle', trida + ' vzorek-halo');
+        atr(halo, { cx: des(bod.x), cy: des(bod.y), r: 6, 'aria-hidden': 'true' });
+        dataG.appendChild(halo);
         var sample = tvor('circle', trida + ' vzorek');
-        atr(sample, { cx: des(bod.x), cy: des(bod.y), r: 2.5, 'aria-hidden': 'true' });
+        atr(sample, { cx: des(bod.x), cy: des(bod.y), r: 3, 'aria-hidden': 'true' });
         dataG.appendChild(sample);
       });
       // KONCOVÝ PRSTENEC (bklit line-series-terminal-marker.tsx): dutý
@@ -3280,6 +3309,9 @@ window.Etalon = window.Etalon || {};
         var posl = null;
         body.forEach(function (b) { if (b.y !== null) posl = b; });
         if (posl) {
+          var koncovyHalo = tvor('circle', trida + ' vzorek-halo');
+          atr(koncovyHalo, { cx: des(posl.x), cy: des(posl.y), r: 8.5, 'aria-hidden': 'true' });
+          dataG.appendChild(koncovyHalo);
           var kruh = tvor('circle', trida + ' konec-rady');
           atr(kruh, { cx: des(posl.x), cy: des(posl.y), r: 5 });
           dataG.appendChild(kruh);
@@ -3879,19 +3911,15 @@ window.Etalon = window.Etalon || {};
 
     // STŘED ČTE NAJETÝ DÍL (bklit pie-center.tsx). Háček volá kresba.js
     // z ukazBublinu i ze zvyrazni, takže myš, dotyk i legenda jdou
-    // jednou cestou; P.odometr se volá za stráží, bez pohyb.js se
-    // číslo jen přepíše.
+    // jednou cestou. HTML odometr sem záměrně nesmí: staví <span> a <i>,
+    // které nejsou platnými potomky SVG <text> a prohlížeč pak nechá střed
+    // prázdný. Přímý textContent drží hodnotu čitelnou po celý hover.
     if (o.stred !== false && cifra) {
       var puvodni = cifra.textContent;
       s.__mirim = function (cil) {
         var idx = cil ? parseInt(cil.getAttribute('data-index'), 10) : -1;
         var novy = (idx >= 0 && dily[idx]) ? format(dily[idx].hodnota) : puvodni;
-        if (cifra.textContent === novy) return;
-        var p = P();
-        if (p && p.odometr) {
-          try { p.odometr(cifra, novy); return; } catch (chyba) { /* bez odometru */ }
-        }
-        cifra.textContent = novy;
+        if (cifra.textContent !== novy || cifra.childElementCount) cifra.textContent = novy;
       };
       s.addEventListener('pointerleave', function () { if (s.__mirim) s.__mirim(null); });
     }

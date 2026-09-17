@@ -1,4 +1,4 @@
-# OpenCode master prompt — Papayai complete Liquid Glass rebuild
+# OpenCode master prompt - Papayai complete Liquid Glass rebuild
 
 ## Role and mission
 
@@ -10,7 +10,7 @@ Do not blindly rewrite the repository. First understand it, preserve valuable wo
 
 Source repositories:
 
-- Target product: `https://github.com/Dawe583/dsakapp` — Papayai
+- Target product: `https://github.com/Dawe583/dsakapp` - Papayai
 - Functional reference for CRM, SEO, calendar, team, dashboard, Supabase, and edge functions: `https://github.com/Dawe583/Synx/`
 - Only Synx data to import: **lead records only**. Do not import Synx projects, orders, invoices, tasks, contacts as separate entities, organizations, analytics, automations, chat, or any other Synx dataset unless a field is embedded inside a lead record and is needed to preserve that lead.
 
@@ -232,7 +232,7 @@ One settings area for:
 - permissions, audit log, and privacy;
 - feature/module visibility only if it does not hide critical navigation.
 
-## Chart rebuild — complete replacement
+## Chart rebuild - complete replacement
 
 Create a dedicated chart layer with one API and shared interaction rules. Rebuild all existing charts from their domain data contracts. Do not duplicate chart calculations in JSX.
 
@@ -275,45 +275,45 @@ Default recommendation to validate rather than blindly assume:
 
 Perform a current audit of at least these tools, reading official documentation and official GitHub repositories. Record the result in `docs/rebuild/ui-research.md` with current version/date, license, maintenance signal, accessibility, bundle/performance implications, mobile behavior, SSR/Vite compatibility, and exact role in Papayai.
 
-1. **shadcn/ui** — owned, copy/customize component architecture; use as a foundation where appropriate.
+1. **shadcn/ui** - owned, copy/customize component architecture; use as a foundation where appropriate.
    - https://ui.shadcn.com/
    - https://github.com/shadcn-ui/ui
-2. **Radix UI** — accessible React primitives; use only if it is the chosen primitive layer for components that need it.
+2. **Radix UI** - accessible React primitives; use only if it is the chosen primitive layer for components that need it.
    - https://www.radix-ui.com/primitives
    - https://github.com/radix-ui/primitives
-3. **Base UI** — unstyled accessible components from the MUI/Floating UI/Radix lineage; compare directly with Radix before choosing.
+3. **Base UI** - unstyled accessible components from the MUI/Floating UI/Radix lineage; compare directly with Radix before choosing.
    - https://base-ui.com/
    - https://github.com/mui/base-ui
-4. **HeroUI** — React/Tailwind component system with React Aria foundations; evaluate for useful patterns, but do not create a competing theme stack.
+4. **HeroUI** - React/Tailwind component system with React Aria foundations; evaluate for useful patterns, but do not create a competing theme stack.
    - https://www.heroui.com/
    - https://github.com/heroui-inc/heroui
-5. **Mantine** — broad React component and hooks ecosystem, including forms, notifications, spotlight, and charts; evaluate against the owned shadcn approach.
+5. **Mantine** - broad React component and hooks ecosystem, including forms, notifications, spotlight, and charts; evaluate against the owned shadcn approach.
    - https://mantine.dev/
    - https://github.com/mantinedev/mantine
-6. **Motion (formerly Framer Motion)** — production motion, layout transitions, gestures, and scroll-linked animation. Use `motion`, not the obsolete import name.
+6. **Motion (formerly Framer Motion)** - production motion, layout transitions, gestures, and scroll-linked animation. Use `motion`, not the obsolete import name.
    - https://motion.dev/docs/react
    - https://github.com/motiondivision/motion
-7. **Bklit UI** — chart and utility components built as a shadcn registry. Chart components are MIT; Bklit Studio is proprietary. Use the open-source components only.
+7. **Bklit UI** - chart and utility components built as a shadcn registry. Chart components are MIT; Bklit Studio is proprietary. Use the open-source components only.
    - https://bklit.com/
    - https://github.com/bklit/bklit-ui
-8. **Aceternity UI** — animated React/Tailwind/Motion components and blocks. Treat many items as inspiration or copied code requiring license review; do not add paid/proprietary assets blindly.
+8. **Aceternity UI** - animated React/Tailwind/Motion components and blocks. Treat many items as inspiration or copied code requiring license review; do not add paid/proprietary assets blindly.
    - https://ui.aceternity.com/
-9. **Magic UI** — animated React/Tailwind component patterns. Verify current repository/license before adoption; use only permitted source and avoid decorative overload.
+9. **Magic UI** - animated React/Tailwind component patterns. Verify current repository/license before adoption; use only permitted source and avoid decorative overload.
    - https://magicui.design/
    - https://github.com/magicuidesign/magicui
-10. **Spline / react-spline** — optional lazy-loaded 3D scenes for brand moments or empty states, never a requirement for core navigation or data readability.
+10. **Spline / react-spline** - optional lazy-loaded 3D scenes for brand moments or empty states, never a requirement for core navigation or data readability.
     - https://spline.design/
     - https://github.com/splinetool/react-spline
-11. **Rive Web runtime** — optional interactive lightweight illustration/micro-interaction layer; clean up runtime instances and lazy-load assets.
+11. **Rive Web runtime** - optional interactive lightweight illustration/micro-interaction layer; clean up runtime instances and lazy-load assets.
     - https://rive.app/docs/runtimes/web/web-js
     - https://github.com/rive-app/rive-wasm
-12. **Recharts** — composable React SVG charts, useful for simple accessible dashboard charts.
+12. **Recharts** - composable React SVG charts, useful for simple accessible dashboard charts.
     - https://recharts.org/en-US/
     - https://github.com/recharts/recharts
-13. **Apache ECharts** — Apache-2.0 visualization engine; use only where its capabilities materially exceed the shared chart layer.
+13. **Apache ECharts** - Apache-2.0 visualization engine; use only where its capabilities materially exceed the shared chart layer.
     - https://echarts.apache.org/en/index.html
     - https://github.com/apache/echarts
-14. **Capacitor** — evaluate as a future native bridge for shared web logic and native plugins, without putting native distribution/install instructions into this redesign.
+14. **Capacitor** - evaluate as a future native bridge for shared web logic and native plugins, without putting native distribution/install instructions into this redesign.
     - https://capacitorjs.com/docs
     - https://github.com/ionic-team/capacitor
 
@@ -407,47 +407,47 @@ This is strict:
 
 ## Implementation phases
 
-### Phase 0 — audit and decisions
+### Phase 0 - audit and decisions
 
 Create the audit, screen map, data map, tool research, dependency decision, and migration strategy. Do not alter production behavior beyond documentation.
 
-### Phase 1 — design-system foundation
+### Phase 1 - design-system foundation
 
 Implement Liquid Glass tokens, typography, spacing, safe-area utilities, focus styles, reduced-motion behavior, core primitives, loading/empty/error states, and visual regression harness. Delete/retire alternate visual skin code only after equivalent Liquid Glass coverage exists.
 
-### Phase 2 — application shell and navigation
+### Phase 2 - application shell and navigation
 
 Implement the mobile-first shell, desktop rail, mobile navigation, command palette, breadcrumbs/back behavior, route transitions, global search, notifications, and responsive detail surfaces.
 
-### Phase 3 — core work and team surfaces
+### Phase 3 - core work and team surfaces
 
 Rebuild Command Center, Work, Team, Inbox/Capture, and shared activity. Connect them to real data and preserve all working Papayai calculations.
 
-### Phase 4 — CRM
+### Phase 4 - CRM
 
 Rebuild the unified CRM workspace, contacts, pipeline, lead detail, activity timeline, follow-up queue, proposals, and safe conversion flows.
 
-### Phase 5 — SEO/Growth
+### Phase 5 - SEO/Growth
 
 Rebuild the Growth/SEO workspace with real data contracts, audit history, keyword/content flows, external integration states, and actionable detail views.
 
-### Phase 6 — calendar and scheduling
+### Phase 6 - calendar and scheduling
 
 Rebuild Calendar/Schedule with agenda-first mobile UX, week/month desktop UX, linked events, deadlines, follow-ups, reminders, timezone correctness, and no duplicate source records.
 
-### Phase 7 — chart system
+### Phase 7 - chart system
 
 Replace all charts through the shared chart abstraction. Validate calculations, null states, accessibility, touch/keyboard behavior, and responsive geometry.
 
-### Phase 8 — Synx lead import
+### Phase 8 - Synx lead import
 
 Implement the dry-run import, mapping, idempotency, RLS, audit ledger, verification, and only then allow a real import run through the approved secure path. Keep this phase limited to Synx leads.
 
-### Phase 9 — iOS/macOS readiness
+### Phase 9 - iOS/macOS readiness
 
 Make the web product safe to consume from future SwiftUI clients: stable routes/contracts, platform-neutral domain services, notification/event semantics, offline/error boundaries, and documented capability gaps. Do not invent native-only features that the current backend cannot support.
 
-### Phase 10 — hardening and handoff
+### Phase 10 - hardening and handoff
 
 Run the full test suite, visual matrix, accessibility audit, performance audit, data integrity checks, security checks, and production build. Update README/docs and produce a concise implementation report.
 

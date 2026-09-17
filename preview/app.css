@@ -117,11 +117,11 @@ body.app :is(button, summary, [role="button"], .slot, .medallion, .mod,
    pásu), a ta patří do app.js, viz žádost ve výsledku. */
 body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
 
-/* Medailon si bere dotek celý: drží se, otáčí se jím a táhne se z něj
-   nahoru i dolů, takže z gesta nesmí být rolování. app.js totéž
-   nasazuje přímo na prvek, tady to je proto, aby to platilo od prvního
-   vykreslení a nezáleželo to na pořadí skriptů. */
-.app .medallion { touch-action: none; }
+/* Kruhové ovladače jsou teď čisté tap targets. touch-action: manipulation
+   dovolí prohlížeči potvrdit stisk bez čekání na dvojité klepnutí a přitom
+   zachová rolování obrazovky; žádný medailon už nenese skryté tažení nebo
+   dlouhý stisk. */
+.app .medallion { touch-action: manipulation; }
 
 /* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
 .view { position: fixed; inset: 0; display: none; }
@@ -914,18 +914,6 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  /* Kolík dosednutého modulu. Ve svislém seznamu by pod řádkem stál mezi
-     dvěma sousedy a nebylo by poznat, ke kterému patří, tak se přesune
-     nalevo od značky, tedy na začátek řádku. Poloha jde přes left a
-     margin, ne přes transform, protože transform nese pružinu, kterou
-     kolík zapadá. */
-  .app .dock .bok-p::after {
-    top: 50%;
-    bottom: auto;
-    left: 9px;
-    margin-top: -1.5px;
   }
 
   /* Pata seznamu, tedy tři gesta medailonu vypsaná slovy. Odděluje ji
@@ -2443,9 +2431,10 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
    Tři pravidla (plát, prázdno, osamělý řádek) nesla tentýž zápis
    třikrát; teď je jednou, sourozence vybírá :is() se třemi :has(). */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
-  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
-    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods, .q-tabulka):empty)),
   :has(+ .prazdno),
   :has(+ .q-polozka)) {
   --plat-ram: var(--sk-ram-plat-w);
@@ -2467,8 +2456,9 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    hlavou kreslil vlasovou linku, kterou hlava schválně nemá; boční
    rámy obou kusů na sebe navazují a horní rám nese jen hlava. */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
-  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka) {
   margin-top: 0;
   border-top: 0;
   border-top-left-radius: 0;
@@ -2489,17 +2479,19 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    barva plátu. Kryje jen řádku švu, obvodové linky po stranách
    zůstávají, jak je nese každý plát. Cíl K7: poměr na švu 1,00. */
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
-  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
-    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods, .q-tabulka):empty)),
   :has(+ .prazdno),
   :has(+ .q-polozka)) {
   position: relative;
 }
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *):is(
-  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)):not(:has(+
-    :is(.list, .q-seznam, .q-harmonika, .mods):empty)),
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *):is(
+  :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
+    :is(.list, .q-seznam, .q-harmonika, .mods, .q-tabulka):empty)),
   :has(+ .prazdno),
   :has(+ .q-polozka))::after {
   content: '';
@@ -2514,18 +2506,22 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   pointer-events: none;
 }
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
-  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno, .q-polozka),
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka),
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
   position: relative;
 }
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
-  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno, .q-polozka)::before,
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
+  + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)::before,
 body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
-  .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
+  .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
+  .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)::before {
   content: '';
   position: absolute;

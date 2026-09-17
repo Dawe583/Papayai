@@ -834,9 +834,7 @@
    záporný z-index uletěl pod vlastní pozadí prvku; s izolací kreslí lesk
    nad tintem a rozostřením, ale pod textem, takže pixelová kontrastní
    brána měří pořád tutéž tuš. Stavové vrstvy součástek jedou v ::before
-   (03-design.md, Stavy), takže ::after zůstává lesku volné; žádný z
-   nasazených prvků pseudoprvek ::after předtím nekreslil (lišta kreslí
-   kolík slotu v .slot::after, tedy uvnitř, ne na desce).
+   (03-design.md, Stavy), takže ::after zůstává lesku volné.
 
    OZDOBY JSOU ZA @supports. Prohlížeč bez rozostření dostane neprůhlednou
    plochu bez rámu, lesku i stínu, tedy přesně ten fallback, který měl
@@ -4242,23 +4240,6 @@ body.plochy .skupina { background: var(--panel-a); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.25s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
-/* Kolík, kterým slot drží v dosednuté poloze. Stojí pod každým slotem,
-   ale mimo ten dosednutý je stažený na nulu, takže nic nezabírá a nic
-   neproblikne. Když slot dosedne, kolík zapadne do dírky a o vlásek
-   přejede, proto pružina. Je to absolutní poloha, rozvržení lišty se
-   tím nehne. */
-.slot::after {
-  content: "";
-  position: absolute;
-  bottom: -9px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--ink);
-  transform: scale(0);
-  transition: transform var(--t-navrat, 0.25s) var(--spring, var(--ease));
-}
-.slot.on::after { transform: scale(1); }
 .dock .hole { width: 66px; flex: none; }
 
 /* Lůžko vyfrézované do panelu, přerušuje linku */
@@ -4526,46 +4507,6 @@ body.plochy .skupina { background: var(--panel-a); }
     align-content: center;
   }
 
-  /* DOSEDNUTÝ SLOT NESE PILULKU, NE JEN JINÝ TÓN POPISKU. Do vlny 11
-     se aktivní slot lišil od neaktivního dvěma věcmi: popisek měl plnou
-     tuš místo --ink-3 a pod ním svítil kolík 3 na 3 body. Značka
-     zůstávala úplně stejná, takže na malém displeji a v pohybu nebylo
-     poznat, kde člověk je; Apple to na tab baru řeší podloženým tvarem,
-     který se mezi položkami PŘESOUVÁ, ne dvěma odstíny šedi.
-
-     TVAR SE VYNOŘÍ, NEPŘEJEDE. Přejezd mezi sloty by potřeboval jeden
-     společný prvek v liště a znalost polohy dosednutého slotu v bodech,
-     tedy měření rozvržení při každém přepnutí obrazovky, a to je přesně
-     ta práce, které se appka jinde vyhýbá (viz nálezy o vynuceném
-     rozvržení). Pilulka proto stojí v každém slotu a jen se v tom
-     dosednutém vynoří pružinou. Na oko je to tentýž pohyb, ve výkonu
-     to je jedna změna krytí a měřítka.
-
-     KOLÍK POD SLOTEM V TOM SAMÉM STAVU ZHASNE. Dvě znamení pro jeden
-     stav jsou o jedno víc, a kolík byl to slabší z nich. Na stole
-     zůstává, tam pilulka není: sloty tam stojí ve sloupci a mají
-     vlastní stav najetí z app.css. */
-  .dock .slot::before {
-    content: "";
-    position: absolute;
-    inset: 1px -7px;
-    border-radius: var(--r-plny);
-    /* Hranice pilulky je vlasová linka nakreslená barvou, ne stín, ze
-       stejného důvodu jako u čočky medailonu o kus výš: rohatka kázně
-       elevace má na recepty mimo žebřík strop, a podložený tvar
-       v liště na něj nemá sahat. */
-    background: var(--slot-plna);
-    border: 1px solid var(--slot-obrys);
-    opacity: 0;
-    transform: scale(0.86);
-    pointer-events: none;
-    z-index: -1;
-    transition:
-      opacity var(--t-stav, 0.15s) var(--ease),
-      transform var(--t-pruzina-prepinac, 0.26s) var(--pruzina-prepinac, var(--ease));
-  }
-  .dock .slot.on::before { opacity: 1; transform: scale(1); }
-  .dock .slot::after { display: none; }
   /* Značka dosednutého slotu ztloustne o dvě desetiny bodu a popisek
      zesílí. Je to totéž, co dělá iOS s vyplněnou variantou symbolu,
      jen bez druhé kresby: appka má značky jako jednu linku a druhá
@@ -7144,12 +7085,6 @@ body.plochy :is(.psaci, .q-pole-vstup, .q-vyber-vstup, .q-kombo-vstup):focus-vis
   outline: 2px solid var(--akcent);
   outline-offset: 2px;
 }
-/* Aktivní modul má vlastní sedlo i bez barvy. Stejný povrch funguje
-   pro úzký slot telefonu i textový řádek boční navigace. */
-body.plochy .dock .slot.on {
-  background-image: var(--sk-vryp-plocha);
-  box-shadow: var(--sk-v) !important;
-}
 body.plochy .dock .slot:active {
   box-shadow: var(--sk-s) !important;
 }
@@ -8400,6 +8335,22 @@ body.plochy a.q-odkaz:not(.tichy) {
   text-underline-offset: 3px;
 }
 
+/* SOUHRN DETAILU VLASTNI 44 BODU PRO PRST. Kresba muze zustat jednim
+   radkem, proto se neroztahuje sazba ani mezery. Neviditelny cil lezi
+   pres celou sirku souhrnu a jeho vysku overuje projdi.js bod po bodu. */
+body.plochy details > summary {
+  position: relative;
+}
+body.plochy details > summary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+
 /* NAJETÍ NA TLAČÍTKA KNIHOVNY (nález 15, střední; vkus H1, jen pod
    hover: hover a pointer: fine). knihovna.css dává lesk najetí
    (--sk-ovladac-najeti) jen třídě .je-najeti, kterou nasazuje skript
@@ -8755,10 +8706,12 @@ body.plochy .s-sliby .pas .row[data-go]:is(.stisk, :active) {
    ============================================================ */
 body.plochy :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
                 .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  /* Wave 48: one-pixel embossing doubled thin glyphs. Depth belongs to
+     the control surface, never to the text used to operate it. */
+  text-shadow: none !important;
 }
 body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 /* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
    pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
@@ -8774,7 +8727,7 @@ body.plochy :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
 body.plochy :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
                 .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
                 .q-segment.je-tady, .medallion) {
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
+  text-shadow: none !important;
 }
 /* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
    největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by

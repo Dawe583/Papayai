@@ -5,7 +5,10 @@
      Mrizka ma dva sloupce z minmax 0 a 1fr, takze se dlazdice zmensi a text se
      zalomi, misto aby roztahl stranku do strany. */
   body.app .view > .screen.s-prehled > .stage > .pr-obal { width: 100%; max-width: none; min-width: 0; flex: none; }
-  .s-prehled .pr-obal { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  /* Po odstraneni simulovaneho OS signalu urcuje pravy kraj na telefonu
+     tydenni pas a na stole sipka dlazdice. Posun poloviny namereneho rozdilu
+     opticky srovna skutecny inkoust bez zmeny sirky nebo hitboxu. */
+  .s-prehled .pr-obal { position: relative; inset-inline-start: 1.25px; display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
   /* Hlavicka je jeden radek: datum vlevo a jedno primarni CTA vpravo.
      Proc CTA cerne: primarni akce ma byt plna cerna podle neu vrstvy,
      takze jde poznat i bez stinu. */
@@ -13,30 +16,34 @@
   .s-prehled .pr-hlava-text { flex: 1 1 auto; min-width: 0; }
   .s-prehled .pr-titulek { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--neu-ink); overflow-wrap: anywhere; }
   .s-prehled .pr-datum { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
+  .s-prehled .pr-hlava-akce { display: flex; align-items: center; gap: 8px; flex: none; }
+
   .s-prehled .pr-cta { flex: none; }
   /* Hero je jedna velka neu karta. Proc jedna: hlavni cislo ma byt jeden
      klidny bod, ne trojice zavodnich karet. Uvnitr jsou tri tukatelne radky,
      kazdy vede na obrazovku vlastnika cisla. */
   .s-prehled .pr-hero { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
-  .s-prehled .pr-hero-hlavni { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 4px 0; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; }
+  .s-prehled .pr-hero-hlavni { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 4px 0; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; transition: transform 180ms var(--ease); }
+
   .s-prehled .pr-hero-popis { font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; max-width: 100%; min-width: 0; margin: 0; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo .cifry { max-width: 100%; overflow-wrap: anywhere; }
   .s-prehled .pr-hero-cislo .mena { font-size: 16px; line-height: 1.4; font-weight: 400; color: var(--neu-ink-2); white-space: nowrap; }
   .s-prehled .pr-hero-vedlejsi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; width: 100%; min-width: 0; box-sizing: border-box; }
-  .s-prehled .pr-hero-mensi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 8px; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+  .s-prehled .pr-hero-mensi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 8px; background: transparent; color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; transition: background-color 150ms var(--ease), transform 180ms var(--ease); }
+
   .s-prehled .pr-hero-hodnota { max-width: 100%; font-size: 22px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   /* Mrizka dlazdic. Proc q-seznam a q-polozka: brana projdi.js hleda nulove
      radky pres .q-seznam .q-polozka a radek se ztlumi tridou prazdny, takze
      nazvy trid musi zustat, i kdyz povrch je neu. Dva sloupce, mezera 12,
      kazda dlazdice je tactile a ma cil aspon 44. */
   .s-prehled .pr-mrizka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; box-sizing: border-box; }
-  .s-prehled .pr-dlazdice { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; min-height: 76px; border: 0; border-radius: var(--neu-radius-m); padding: 12px; background: var(--neu-povrch); color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly); box-sizing: border-box; }
+  .s-prehled .pr-dlazdice { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; min-height: 76px; border: 0; border-radius: var(--neu-radius-m); padding: 12px; background: var(--neu-povrch); color: var(--neu-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 5px 5px 12px var(--neu-stin-tmavy), -5px -5px 12px var(--neu-stin-svetly); box-sizing: border-box; transition: transform 180ms var(--ease), opacity 150ms var(--ease); }
   .s-prehled .pr-dlazdice:active { box-shadow: inset 5px 5px 12px var(--neu-stin-tmavy), inset -5px -5px 12px var(--neu-stin-svetly); }
   .s-prehled .pr-dlazdice .telo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .s-prehled .pr-dlazdice .telo > span:first-child { font-size: 15px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
   .s-prehled .pr-dlazdice .druhy { font-size: 12px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
-  .s-prehled .pr-dlazdice .akce { flex: none; }
+  .s-prehled .pr-dlazdice .akce { display: flex; align-items: center; gap: 4px; flex: none; }
   .s-prehled .pr-dlazdice .pocet { font-size: 22px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
   /* Proc pruhledne ztlumeni: prazdna dlazdice zustava stat a jen se ztlumi,
      takze mrizka neskace. Vyznam nenese stin sam, ale nula a veta pod mrizkou. */
@@ -48,7 +55,8 @@
   .s-prehled .pr-agenda-hlava { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   .s-prehled .pr-agenda-hlava .nazev { font-size: 15px; line-height: 1.4; font-weight: 700; }
   .s-prehled .pr-agenda-hlava .pod { font-size: 12px; line-height: 1.5; color: var(--neu-ink-2); }
-  .s-prehled .pr-agenda-radek { display: flex; align-items: baseline; gap: 12px; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 8px; background: transparent; color: var(--neu-ink); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; box-sizing: border-box; }
+  .s-prehled .pr-agenda-radek { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 20px; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 48px; border: 0; border-radius: 12px; padding: 8px; background: transparent; color: var(--neu-ink); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; box-sizing: border-box; transition: background-color 150ms var(--ease); }
+
   .s-prehled .pr-agenda-radek .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .s-prehled .pr-agenda-radek .v { flex: none; max-width: 45%; font-size: 12px; line-height: 1.5; color: var(--neu-ink-2); text-align: right; overflow-wrap: anywhere; }
   .s-prehled .pr-tym { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
@@ -71,12 +79,34 @@
   .s-prehled .pr-tym-veta { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-prazdno { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--neu-ink-2); overflow-wrap: anywhere; }
   .s-prehled .pr-prazdno b { display: block; color: var(--neu-ink); }
+  .s-prehled .pr-ikona { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--neu-radius-s); color: var(--neu-ink); background: color-mix(in srgb, var(--neu-ink) 7%, transparent); }
+  .s-prehled .pr-ikona svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .s-prehled .pr-smer { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--neu-ink-3); transition: transform 180ms var(--ease), color 150ms var(--ease); }
+  .s-prehled .pr-smer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) and (pointer: fine) {
+    .s-prehled .pr-hero-hlavni:hover { transform: translateY(-1px); }
+    .s-prehled .pr-hero-mensi:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); transform: translateY(-1px); }
+    .s-prehled .pr-mrizka:has(.pr-dlazdice:hover) .pr-dlazdice:not(:hover) { opacity: 0.72; }
+    .s-prehled .pr-dlazdice:hover { transform: translateY(-2px); }
+    .s-prehled .pr-agenda-radek:hover { background: color-mix(in srgb, var(--neu-ink) 6%, transparent); }
+    .s-prehled :is(.pr-dlazdice, .pr-agenda-radek):hover .pr-smer { color: var(--neu-ink); transform: translateX(2px); }
+  }
   /* Proc krouzek vsude: cil z klavesnice musi byt videt i na neu povrchu.
      Barva drzi kontrast podle neu vrstvy v obou skinech. */
   .s-prehled button:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-prehled button:active { transform: translateY(1px); }
   @media (prefers-reduced-motion: reduce) {
-    .s-prehled button:active { transform: none; }
+    .s-prehled button:active, .s-prehled .pr-hero-hlavni:hover,
+    .s-prehled .pr-hero-mensi:hover, .s-prehled .pr-dlazdice:hover,
+    .s-prehled .pr-logo:hover .pr-logo-obr,
+    .s-prehled :is(.pr-dlazdice, .pr-agenda-radek):hover .pr-smer { transform: none; }
+  }
+  @media (max-width: 520px) {
+    .s-prehled .pr-cta span { display: none; }
+    .s-prehled .pr-cta { width: 48px; padding: 0; }
+  }
+  @media (min-width: 1024px) {
+    .s-prehled .pr-obal { inset-inline-start: 1.75px; }
   }
 </style>
 <div class="phone">
@@ -87,7 +117,9 @@
       <div class="pr-obal">
         <header class="pr-hlava">
           <div class="pr-hlava-text"><h1 class="pr-titulek">Overview</h1><span class="pr-datum" data-p="datum">Today</span></div>
-          <button class="neu-btn-primary pr-cta" type="button" data-go="zapis"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
+          <div class="pr-hlava-akce">
+            <button class="neu-btn-primary pr-cta" type="button" data-go="zapis" aria-label="Capture"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Capture</span></button>
+          </div>
         </header>
         <section class="neu-card pr-hero" aria-label="Money and work">
           <button class="pr-hero-hlavni" type="button" data-go="kasa">
@@ -118,28 +150,28 @@
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></svg><span>Inbox</span></span>
               <span class="druhy">Notes with no home</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
+            <span class="akce"><span class="pocet" data-p="inbox">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Pending</span></span>
               <span class="druhy">Waiting for an answer</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
+            <span class="akce"><span class="pocet" data-p="sliby">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3H4v5c0 7 5 12 12 12h4v-4l-5-2-2 3-6-6 3-2z"/></svg><span>Calls</span></span>
               <span class="druhy" data-p="volatDruhy">Nothing to call today.</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="volat">0</span></span>
+            <span class="akce"><span class="pocet" data-p="volat">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="radar">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 8-8"/></svg><span>Radar</span></span>
               <span class="druhy">Findings and deadlines</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="radar">0</span></span>
+            <span class="akce"><span class="pocet" data-p="radar">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span>
           </button>
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>

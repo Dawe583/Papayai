@@ -16,14 +16,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
     await page.evaluate(() => { window.Etalon = {}; });
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/core-1.8.0.umd.min.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/dom-1.8.0.umd.min.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'pohyb.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresba.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresby.js') });
     await page.addStyleTag({ path: path.join(__dirname, 'chart-design.css') });
     const data = await page.evaluate(() => {
       const K = Etalon.kresba, G = Etalon.graf, q = id => document.getElementById(id);
       q('line').setAttribute('role', 'img');
+      q('line').style.setProperty('--graf-pas', '256px');
       q('line').setAttribute('aria-label', 'Clicks chart');
-      K.cara(q('line'), { rady: [{ jmeno: 'Clicks', hodnoty: [0, 20, 10] }], popisky: ['Sep 1', 'Sep 2', 'Sep 3'], zaklad: 20, popis: 'Clicks over time' });
+      K.cara(q('line'), { kompaktni: true, rady: [{ jmeno: 'Clicks', hodnoty: [0, 20, 10], plocha: true }], popisky: ['Sep 1', 'Sep 2', 'Sep 3'], zaklad: 20, popis: 'Clicks over time' });
       K.jiskra(q('spark'), { hodnoty: [2, 5, 8], cil: 9, cilPopis: 'Goal rank 1' });
       K.merak(q('gauge'), { hodnota: 75, max: 100, popis: 'Health' });
       K.histogram(q('hist'), { pasma: Array.from({ length: 25 }, (_, i) => ({ popis: 'Band ' + i, pocet: i === 24 ? 1000 : 1 })) });
@@ -47,6 +51,34 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(data.zeroLegend, /0/);
     assert.equal(data.fractional, '0.5%');
     assert.equal(data.nonFiniteAxis, 0);
+    const finish = await page.locator('#line').evaluate(host => {
+      const face = getComputedStyle(host), svgFace = getComputedStyle(host.querySelector('svg')), guide = host.querySelector('.vodic');
+      const label = host.querySelector('text.kon-cifra');
+      const point = host.querySelector('.vzorek');
+      return { background: face.backgroundColor, image: face.backgroundImage, shadow: face.boxShadow, svgShadow: svgFace.boxShadow, svgBackground: svgFace.backgroundColor,
+        borders: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(face['border' + side + 'Width'])),
+        dots: host.querySelectorAll('.rastr-tecka').length, guides: host.querySelectorAll('.vodic').length,
+        guideDash: guide ? getComputedStyle(guide).strokeDasharray : '',
+        label: label ? { text: label.textContent, stroke: getComputedStyle(label).strokeWidth } : null,
+        pointOpacity: point ? getComputedStyle(point).opacity : null, height: host.querySelector('svg').getAttribute('height') };
+    });
+    assert.equal(finish.height, '256', 'Compact primary chart honors its responsive height token');
+    assert.equal(finish.background, 'rgba(0, 0, 0, 0)', 'Shared line chart must use the parent surface');
+    assert.equal(finish.image, 'none', 'Shared line chart must not paint an inner card');
+    assert.equal(finish.shadow, 'none', 'Shared line chart must not paint an inset well');
+    assert.equal(finish.svgShadow, 'none', 'Shared line SVG must not paint an inset well');
+    assert.equal(finish.svgBackground, 'rgba(0, 0, 0, 0)', 'Shared line SVG stays open to the parent surface');
+    assert(finish.borders.every(value => value === 0), 'Shared line chart must not paint a perimeter');
+    assert.equal(finish.dots, 0, 'Shared line chart must not use dotted wallpaper');
+    assert(finish.guides > 0 && ['none', ''].includes(finish.guideDash), 'Shared line chart uses quiet solid guides');
+    assert(finish.label && finish.label.text === '10' && parseFloat(finish.label.stroke) === 0,
+      'Shared line chart prints one clean direct end value');
+    assert.equal(finish.pointOpacity, '0', 'Intermediate samples stay available to interaction without visual clutter');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedDurations = await page.locator('#line').evaluate(host =>
+      host.getAnimations({ subtree: true }).map(animation => animation.effect && animation.effect.getTiming().duration).filter(Number.isFinite));
+    assert(reducedDurations.every(duration => duration <= 0.01), 'Reduced motion keeps chart data settled');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     const stages = await page.evaluate(() => {
       const h = document.createElement('div'); h.id = 'stage-bars'; h.style.width = '320px'; document.body.appendChild(h);
       Etalon.kresby.trychtyr(h, { faze: [
@@ -80,9 +112,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     await page.evaluate(() => document.getElementById('responsive-history').style.width = '240px');
     await page.waitForFunction(() => {
       const h = document.getElementById('responsive-history'), svg = h.querySelector('svg');
-      return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right - 10;
+      return svg && svg.getBoundingClientRect().right <= h.getBoundingClientRect().right + 1;
     });
     assert.equal(await page.locator('#responsive-history svg').getAttribute('height'), '256');
+    const heights = await page.evaluate(() => {
+      const h = document.getElementById('responsive-history');
+      const options = { rady: [{ jmeno: 'Series', hodnoty: [1, 2, 3] }], popisky: ['One', 'Two', 'Three'] };
+      const explicit = Etalon.kresba.cara(h, { ...options, pas: 320 }).getAttribute('height');
+      h.style.setProperty('--graf-pas', '144px');
+      const implicit = Etalon.kresba.cara(h, options).getAttribute('height');
+      const compact = Etalon.kresba.cara(h, { ...options, pas: 96 }).getAttribute('height');
+      return { explicit, implicit, compact };
+    });
+    assert.deepEqual(heights, { explicit: '320', implicit: '320', compact: '96' }, 'Explicit plot geometry and implicit full-plot minimum are separate contracts');
     await page.evaluate(() => {
       const h = document.getElementById('responsive-history'); Etalon.kresba.prazdno(h, 'No history');
       if (h.querySelector('svg.kresba')) throw new Error('Empty state retained a stale plotted history');
@@ -97,6 +139,61 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
       h.remove(); return result;
     });
     assert.equal(zeroRing, true, 'Zero shares are measured zeros, not missing data');
+
+    /* Regression: the material highlight is decoration, not a data series.
+       On hover it must never overpower the donut segments and turn the chart
+       into one pale ring. The chart itself remains unframed. */
+    await page.evaluate(() => {
+      const h = document.createElement('div');
+      h.id = 'hover-ring';
+      h.setAttribute('data-sirka', '120');
+      h.setAttribute('data-vyska', '120');
+      document.body.appendChild(h);
+      Etalon.kresba.prstenec(h, { dily: [
+        { jmeno: 'Paid', hodnota: 60, tuz: 'd0' },
+        { jmeno: 'Waiting', hodnota: 25, tuz: 'd1' },
+        { jmeno: 'Overdue', hodnota: 15, tuz: 'd2' }
+      ], stred: '100%', stredPopis: 'Total' });
+    });
+    await page.locator('#hover-ring').scrollIntoViewIfNeeded();
+    const hoverPoint = await page.locator('#hover-ring .dil.d1').evaluate(el => {
+      const svg = el.ownerSVGElement, box = svg.getBoundingClientRect();
+      const from = Number(el.dataset.od), to = Number(el.dataset.do);
+      const angle = ((from + to) / 2) * Math.PI * 2 - Math.PI / 2;
+      const radius = box.width * .36;
+      return { x: box.x + box.width / 2 + Math.cos(angle) * radius,
+        y: box.y + box.height / 2 + Math.sin(angle) * radius };
+    });
+    await page.mouse.move(hoverPoint.x, hoverPoint.y);
+    await page.waitForFunction(() => {
+      const active = document.querySelector('#hover-ring .dil.mirim');
+      return active && Number(getComputedStyle(active).opacity) > .99;
+    });
+    const hoverRing = await page.locator('#hover-ring').evaluate(host => {
+      const svg = host.querySelector('svg'), active = svg.querySelector('.dil.mirim');
+      const neighbours = [...svg.querySelectorAll('.dil:not(.mirim)')];
+      const material = svg.querySelector('.sk-telo');
+      const centre = svg.querySelector('.stred-cifra');
+      const hs = getComputedStyle(host);
+      return {
+        active: active && active.classList.contains('d1') && Number(getComputedStyle(active).opacity),
+        neighbours: neighbours.map(el => Number(getComputedStyle(el).opacity)),
+        material: Number(getComputedStyle(material).opacity),
+        centre: { text: centre.textContent, children: centre.childElementCount },
+        frame: [hs.borderTopWidth, hs.borderRightWidth, hs.borderBottomWidth, hs.borderLeftWidth],
+        shadow: hs.boxShadow,
+        background: hs.backgroundColor
+      };
+    });
+    assert.equal(hoverRing.active, 1, 'The hovered donut segment must stay fully legible');
+    assert(hoverRing.neighbours.every(value => value >= .7), 'Neighbouring donut data must remain visible during hover');
+    assert(hoverRing.material <= .45, 'The decorative ring highlight must not overpower the data during hover');
+    assert.deepEqual(hoverRing.centre, { text: '25', children: 0 },
+      'The SVG centre value must remain renderable when hover changes it');
+    assert.deepEqual(hoverRing.frame, ['0px', '0px', '0px', '0px'], 'The donut must not gain its own box or frame');
+    assert.equal(hoverRing.shadow, 'none', 'The donut must not gain a card shadow');
+    await page.evaluate(() => document.getElementById('hover-ring').remove());
+
     const reportGrid = await page.evaluate(() => {
       const h = document.createElement('div'); h.className = 's-report';
       h.innerHTML = '<div class="mrizka-host"><svg class="mrizka pevna" width="765" height="110"><text x="750" y="10">Sep</text></svg></div>';
@@ -130,6 +227,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
     assert.match(await page.locator('.graf-hlas').textContent(), /2026-09-02.*7 commits/);
     await page.evaluate(() => document.querySelector('#external-grid').remove());
     await page.locator('#line svg').focus();
+    await page.locator('#line svg').scrollIntoViewIfNeeded();
+    const lineBounds = await page.locator('#line svg').boundingBox();
+    for (let i = 0; i < 250; i++) await page.mouse.move(
+      lineBounds.x + lineBounds.width * ((i % 3) + .5) / 3,
+      lineBounds.y + lineBounds.height / 2);
+    const monthPill = await page.evaluate(() => {
+      return { spans: [...document.querySelectorAll('.graf-pilulka .valec')].map(x => x.querySelectorAll('.kus').length),
+        liveRegions: document.querySelectorAll('.graf-hlas').length,
+        floating: typeof window.FloatingUIDOM?.computePosition };
+    });
+    assert(monthPill.spans.length > 0 && monthPill.spans.every(n => n === 1), '250 pointer moves must leave one persistent month span per axis-pill part');
+    assert.equal(monthPill.liveRegions, 1, 'Chart interaction must reuse one accessible live region');
+    assert.equal(monthPill.floating, 'function', 'Load the real vendored Floating UI implementation');
+    await page.waitForFunction(() => !!document.querySelector('.graf-bublina')?.dataset.placement);
     await page.keyboard.press('Home');
     await page.keyboard.press('ArrowRight');
     assert.match(await page.locator('.graf-hlas').textContent(), /Sep 2.*Clicks 20/);

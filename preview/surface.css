@@ -325,7 +325,6 @@ body.plochy .q-reflektor-linka { display: none; }
   body.app.plochy .dock .bok-p svg { width: 17px; height: 17px; }
   body.app.plochy .dock .bok-p.on { background: #383838; }
   body.app.plochy .dock .bok-p.on .nm { color: #ffffff; font-weight: 500; }
-  body.app.plochy .dock .bok-p::after { display: none; }
   body.app.plochy .dock .bok-p:hover { background: #2c2c2c; }
   body.app.plochy .dock .bok-povel { padding-left: 12px; }
   body.app.plochy .dock .q-ucet-spoust.q-karta { background: #292929 !important; border-color: #424242; }
@@ -347,15 +346,17 @@ body.plochy .q-reflektor-linka { display: none; }
   }
 }
 
-/* Reading labels do not need a second raised frame above their rows. */
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava) {
+/* Reading labels do not need a second raised frame above their rows. A label
+   directly followed by data is different: app.css joins those two siblings
+   into one instrument, so clearing its face would leave a frameless top. */
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;
   border-color: transparent;
 }
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::before,
-body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava)::after { display: none !important; }
-body.plochy.plochy :is(.lbl, .head-line) { padding-inline: 0; }
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::before,
+body.plochy.plochy :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::after { display: none !important; }
+body.plochy.plochy :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: 0; }
 body.plochy.plochy .flaps { gap: 0; }
 body.plochy.plochy .flaps .flap {
   min-width: 0; padding: 0; font-size: 40px; line-height: 1.2;
@@ -392,10 +393,23 @@ body.plochy.plochy .q-segmenty-jezdec {
 }
 
 body.plochy { --sk-1: none; }
-body.plochy.plochy .screen .stage :is(.lbl, .head-line) {
+body.plochy.plochy .screen .stage :is(.lbl, .head-line):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;
 }
+/* A framed parent remains the only owner even when its local label happens to
+   precede a list. The joined-sibling treatment is reserved for bare ground. */
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line) {
+  padding-inline:0;
+  border-color:transparent;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line)::before,
+body.app.plochy.plochy .view > .screen :is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material)
+  :is(.lbl,.head-line)::after { display:none !important; }
 
 /* Swipe commands are controls, not full-height copies of their row. */
 body.plochy .s-terminy .q-svih-akce { align-items: center; gap: 4px; }

@@ -1156,23 +1156,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return ven.join('\n') + '\n';
   }
 
-  /** CSV s tabulkou lidí. Oddělovač je středník, protože české prostředí
+  /** CSV se všemi oddíly. Oddělovač je středník, protože české prostředí
       má desetinnou čárku a Excel s čárkou jako oddělovačem počítat
       nebude. Čísla jdou syrová bez dělítek: soubor čte stroj. */
   function csvBunka(hodnota) {
     var s = String(hodnota === null || hodnota === undefined ? '' : hodnota);
+    // CSV otevírá tabulkový procesor. Text klienta nesmí být vzorec.
+    if (typeof hodnota !== 'number' && /^[\s]*[=+@-]/.test(s)) s = "'" + s;
     return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
   function csvReportu(d) {
-    var radky = [['Person', 'Commits', 'Open PRs', 'Added', 'Removed',
-      'Active days'].join(';')];
+    var radky = [['Section', 'Date', 'Name', 'Metric', 'Value', 'Unit', 'Period from', 'Period to'].join(';')];
+    function pridej(oddil, den, jmeno, metrika, hodnota, jednotka) {
+      var od = oddil === 'GitHub window' ? d.github.oknoOd : d.obdobi.od;
+      var do_ = oddil === 'GitHub window' ? String(d.github.snapshot || '').slice(0, 10) : d.obdobi.do;
+      radky.push([oddil, den, jmeno, metrika, hodnota, jednotka, od, do_].map(csvBunka).join(';'));
+    }
     d.lide.forEach(function (x) {
-      radky.push([
-        csvBunka(x.jmeno), x.commity, x.prOtevrenych,
-        x.pridano, x.ubrano, x.dnuPrace
-      ].join(';'));
+      [['Commits', x.commity], ['Open PRs', x.prOtevrenych], ['Added', x.pridano],
+        ['Removed', x.ubrano], ['Active days', x.dnuPrace]].forEach(function (m) {
+        pridej('GitHub window', '', x.jmeno, m[0], m[1], 'count');
+      });
     });
+    [['Invoiced', 'fakturovano'], ['Paid', 'zaplaceno'], ['Outstanding', 'nezaplaceno'],
+      ['Revenue', 'obrat'], ['Costs', 'naklady']].forEach(function (m) {
+      pridej('Money', '', '', m[0], d.penize[m[1]], 'CZK');
+    });
+    d.dokument.faktury.forEach(function (x) { pridej('Invoice', x.kdy, x.cislo, x.druh, x.castka, 'CZK'); });
+    d.dokument.faze.forEach(function (x) { pridej('Job', x.kdy, x.nadpis, 'Phase', x.co, ''); });
+    d.dokument.sliby.forEach(function (x) { pridej('Promise', x.kdy, x.text, 'Kept', 1, 'count'); });
+    d.pr.forEach(function (x) { pridej('Merged PR', x.kdy, x.nadpis, x.repo, 1, 'count'); });
     return radky.join('\r\n') + '\r\n';
   }
 
@@ -1768,6 +1782,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      var prihlasen = D.prihlasen && D.prihlasen();
+      var sync = D.skladStav ? D.skladStav() : {};
+      pis(el, 'reportSource', !prihlasen
+        ? 'Sign in through Settings to load your business data.'
+        : !sync.kdy ? 'Waiting for the database. This report is not complete yet.'
+        : sync.ceka ? 'Changes are waiting to save. Exports include this session.'
+        : 'Business data loaded from Supabase. Exports use the report shown here.');
       var jakeObdobi = volba(el, 'obdobi', OBDOBI);
       var jakyKdo = volba(el, 'kdo', KDO);
       znacka(el, 'obdobi', jakeObdobi);
@@ -1817,7 +1838,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno je stav, ne chyba. Commity ho ale ruší: když v přístroji
       // za období nic není a na GitHubu přitom něco je, tak se něco
       // stalo. Zamlčet to větou "nic se nestalo" by bylo to nejhorší.
-      var nic = r.prazdny && !d.souhrn.commitu;
+      var nic = r.prazdny && !d.souhrn.commitu && !d.pr.length &&
+        !d.penize.obrat && !d.penize.naklady;
       ukaz(el, 'telo', !nic);
       ukaz(el, 'prazdno', nic);
 
@@ -1827,6 +1849,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(q(el, 'reportObsah'), coVReportu(r));
 
       if (nic) {
+        pis(el, 'text', textReportu(d));
         pis(el, 'prazdnoVeta', vetaPrazdna(r, kdoId));
         // Mapa musí zhasnout s papírem, ne zůstat ležet s odkazy na
         // oddíly, které nikde nejsou. Zbytek boků zůstává: další krok

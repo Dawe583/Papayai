@@ -1,12 +1,22 @@
-/* Neumorphism D10: skutecna kaskada, ulozeny stary material, oba skiny,
-   hidden a klavesnicovy focus. Zadna provozni data, vsechny site zavrene. */
+/* Console rebuild: exact 3D recipes, fifteen destinations, full-width
+   desktop workspace, both skins, keyboard focus and reduced motion.
+   No operational data is created; all network requests are blocked. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 const { bezSite } = require('./sit');
+const { ELEVACE_CONSOLE, ELEVACE_CONSOLE_NOC } = require('./elevace');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
+const tableSurfacesOnly = process.env.PAPAYAI_TABLE_SURFACES_ONLY === '1';
+async function waitForPanelFaces(page) {
+  // :has() recipes can start finite transitions when a renderer fills a list.
+  // Observe their natural final state; never finish animations on its behalf.
+  await page.locator('.view.on .deska-bok').evaluateAll(owners => Promise.allSettled(owners.flatMap(owner => owner.getAnimations())
+    .filter(animation => Number.isFinite(animation.effect.getComputedTiming().endTime))
+    .map(animation => animation.finished)));
+}
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const errors = [];
@@ -20,44 +30,500 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
     }, key);
     await page.goto('file://' + path.join(root, 'index.html'));
     await page.waitForFunction(() => window.Etalon && Etalon.app);
+    await page.waitForTimeout(500);
+    // Open the cosmetic cover through its handler so keyboard inert state also clears.
+    await page.evaluate(() => document.getElementById('zamek')?.click());
+    await page.waitForFunction(() => !document.getElementById('zamek')?.classList.contains('on'));
     assert(await page.evaluate(() => document.body.classList.contains('plochy')), 'Stara volba skla nesmi vratit druhy material');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
+    if (tableSurfacesOnly) {
+      // Exercise the three owned source sheets without rebuilding shared output.
+      // Appending them is deliberate: every production selector below starts at
+      // body.plochy and therefore still has to beat the existing Surface rules.
+      for (const name of ['tabulka.css', 'neu.css', 'crm-console.css']) {
+        await page.addStyleTag({ content: fs.readFileSync(path.join(__dirname, name), 'utf8') });
+      }
+      const examples = {
+        kasa: ['.list.horici', '.deska-bok:has(> .list.cesty)'],
+        klienti: ['.crm-panel.crm-primary'],
+        nabidky: ['.crm-panel.crm-primary'],
+        sliby: ['.crm-panel.crm-primary'],
+        terminy: ['.q-seznam.prejezdovy'],
+        automatizace: ['.q-seznam.pr-mrizka']
+      };
+      const measurements = [];
+      for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        for (const skin of ['den', 'noc']) {
+          await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
+          for (const [view, selectors] of Object.entries(examples)) {
+            await page.evaluate(view => Etalon.app.jdi(view), view);
+            for (const selector of selectors) {
+              const measured = await page.locator('.view.on ' + selector).first().evaluate((owner, selector) => {
+                const rgba = value => {
+                  const match = value.match(/rgba?\(([^)]+)\)/);
+                  if (!match) return null;
+                  const parts = match[1].split(/[, ]+/).filter(Boolean).map(Number);
+                  return [parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : 1];
+                };
+                const alpha = value => rgba(value)?.[3] ?? 1;
+                const visiblePaint = style => style.backgroundImage !== 'none' || alpha(style.backgroundColor) > 0;
+                const paintKey = style => style.backgroundImage !== 'none' ? style.backgroundImage : style.backgroundColor;
+                const localPaint = element => {
+                  for (let node = element; node; node = node.parentElement) {
+                    const style = getComputedStyle(node);
+                    if (visiblePaint(style)) return paintKey(style);
+                  }
+                  return '';
+                };
+                const style = getComputedStyle(owner);
+                const parentPaint = localPaint(owner.parentElement);
+                const borderWidths = ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(style['border' + side + 'Width']));
+                const borderColors = ['Top', 'Right', 'Bottom', 'Left'].map(side => style['border' + side + 'Color']);
+                const rows = [...owner.querySelectorAll(':scope > .row, :scope > .q-polozka, :scope > .tb-seznam > .q-polozka, tbody > tr:not([hidden])')];
+                const rowPart = row => row?.querySelector(':scope > th, :scope > td') || row;
+                const second = rows[1] && getComputedStyle(rowPart(rows[1]));
+                const first = rows[0] && getComputedStyle(rowPart(rows[0]));
+                const last = rows.at(-1) && getComputedStyle(rowPart(rows.at(-1)));
+                const header = owner.querySelector('thead th, :scope > .tb-hlavicka');
+                const headerStyle = header && getComputedStyle(header);
+                const nested = [...owner.querySelectorAll('table.q-tabulka, table.crm-table, .tb-okno, .crm-table-wrap, .list, .q-seznam')]
+                  .filter(node => node !== owner && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0)
+                  .map(node => {
+                    const nestedStyle = getComputedStyle(node);
+                    return {
+                      selector: node.tagName.toLowerCase() + '.' + [...node.classList].join('.'),
+                      framed: ['Top', 'Right', 'Bottom', 'Left'].every(side =>
+                        parseFloat(nestedStyle['border' + side + 'Width']) >= 1 && alpha(nestedStyle['border' + side + 'Color']) > 0)
+                    };
+                  });
+                return {
+                  selector,
+                  face: paintKey(style), parentFace: parentPaint,
+                  faceOpaque: visiblePaint(style) && !/rgba\([^)]*,\s*0(?:\.0+)?\)/.test(paintKey(style)),
+                  faceDiffers: paintKey(style) !== parentPaint,
+                  borderWidths, borderColors,
+                  borderOpaque: borderColors.every(color => alpha(color) > 0),
+                  radius: parseFloat(style.borderRadius), overflow: style.overflow,
+                  ownerInset: Math.min(...['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(style['padding' + side]) || 0)),
+                  shadow: style.boxShadow,
+                  rowCount: rows.length,
+                  separator: !second || parseFloat(second.borderTopWidth) >= 1 || parseFloat(first.borderBottomWidth) >= 1,
+                  headerSeparated: !headerStyle || paintKey(headerStyle) !== paintKey(style) || parseFloat(headerStyle.borderBottomWidth) >= 1 || headerStyle.boxShadow !== 'none',
+                  breath: first ? Math.min(parseFloat(first.paddingLeft), parseFloat(first.paddingRight)) : 16,
+                  lastBottom: last ? parseFloat(last.borderBottomWidth) : 0,
+                  nested
+                };
+              }, selector);
+              const label = width + 'px ' + skin + ' ' + view + ' ' + selector;
+              assert(measured.faceOpaque && measured.faceDiffers, label + ': instrument face must be opaque and differ from its local ground');
+              assert(measured.borderWidths.every(n => n >= 1) && measured.borderOpaque, label + ': owner needs a nontransparent four-edge perimeter');
+              assert(measured.radius >= 18, label + ': data owner radius must be at least 18px');
+              assert(measured.ownerInset >= 1 || measured.overflow !== 'visible', label + ': edge-to-edge rows must clip to the rounded owner');
+              assert.notEqual(measured.shadow, 'none', label + ': data owner needs short physical depth');
+              assert(measured.separator, label + ': visible rows need a separator');
+              assert(measured.headerSeparated, label + ': table header needs tonal or ruled separation');
+              assert(measured.breath >= 16, label + ': data needs at least 16px horizontal breath');
+              assert.equal(measured.lastBottom, 0, label + ': the perimeter, not a duplicate row edge, must close the last row');
+              assert(!measured.nested.some(node => node.framed), label + ': nested data markup must not draw a duplicate four-edge frame: ' + JSON.stringify(measured.nested));
+              measurements.push({ width, skin, view, ...measured });
+            }
+          }
+          // A list and a table exercise both data families. Their visible title
+          // must be the top face of the same instrument, not loose ink above a
+          // second rounded box.
+          await page.evaluate(() => Etalon.app.jdi('knihovna'));
+          for (const selector of ['.skupina > .q-seznam.mt1', '.skupina > table.q-tabulka.mt1']) {
+            const joined = await page.locator('.view.on ' + selector).first().evaluate(owner => {
+              const heading = owner.previousElementSibling;
+              const hs = heading && getComputedStyle(heading);
+              const os = getComputedStyle(owner);
+              const hr = heading && heading.getBoundingClientRect();
+              const or = owner.getBoundingClientRect();
+              return {
+                hasHeading: !!heading && heading.matches('.lbl,.head-line'),
+                gap: hr ? or.top - hr.bottom : Infinity,
+                leftDelta: hr ? Math.abs(or.left - hr.left) : Infinity,
+                rightDelta: hr ? Math.abs(or.right - hr.right) : Infinity,
+                headingPaint: hs ? hs.backgroundImage : 'none',
+                headingColor: hs ? hs.backgroundColor : 'rgba(0, 0, 0, 0)',
+                headingTopRadius: hs ? parseFloat(hs.borderTopLeftRadius) : 0,
+                headingBottomRadius: hs ? parseFloat(hs.borderBottomLeftRadius) : 0,
+                ownerTopRadius: parseFloat(os.borderTopLeftRadius),
+                headingEdges: hs ? [hs.borderTopWidth, hs.borderRightWidth, hs.borderLeftWidth].map(parseFloat) : [],
+                ownerEdges: [os.borderRightWidth, os.borderBottomWidth, os.borderLeftWidth].map(parseFloat),
+                ownerPaint: os.backgroundImage,
+                ownerColor: os.backgroundColor,
+                shadow: hs && hs.boxShadow !== 'none' ? hs.boxShadow : os.boxShadow
+              };
+            });
+            const label = width + 'px ' + skin + ' knihovna ' + selector;
+            assert(joined.hasHeading, label + ': data instrument needs a preceding heading');
+            assert(joined.gap <= 1, label + ': heading and data body must meet without ground between them');
+            assert(joined.leftDelta <= 1 && joined.rightDelta <= 1, label + ': heading and body must share both outer edges');
+            assert(joined.headingPaint !== 'none' || joined.headingColor !== 'rgba(0, 0, 0, 0)', label + ': heading needs the instrument face');
+            assert(joined.headingTopRadius >= 18 && joined.headingBottomRadius === 0, label + ': only the heading may close the top corners');
+            assert(joined.ownerTopRadius === 0, label + ': body must continue the heading instead of starting a second box');
+            assert(joined.headingEdges.every(edge => edge >= 1) && joined.ownerEdges.every(edge => edge >= 1), label + ': the joined instrument needs one complete outer perimeter');
+            assert(joined.ownerPaint !== 'none' || joined.ownerColor !== 'rgba(0, 0, 0, 0)', label + ': data body needs an opaque instrument face');
+            assert.notEqual(joined.shadow, 'none', label + ': the joined instrument needs physical depth');
+          }
+          // Data's table-only sidebar does not own a panel frame. Its local
+          // heading stays ink, so the table must retain its own top edge.
+          await page.evaluate(() => Etalon.app.jdi('data'));
+          const sidebarTable = await page.locator('.view.on .deska-bok > table.q-tabulka').evaluate(table => {
+            const ts = getComputedStyle(table);
+            const hs = getComputedStyle(table.previousElementSibling);
+            return {
+              edges: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(ts['border' + side + 'Width'])),
+              topRadius: parseFloat(ts.borderTopLeftRadius),
+              image: ts.backgroundImage,
+              shadow: ts.boxShadow,
+              headingImage: hs.backgroundImage,
+              headingColor: hs.backgroundColor,
+              headingShadow: hs.boxShadow
+            };
+          });
+          const sidebarLabel = width + 'px ' + skin + ' data sidebar table';
+          assert(sidebarTable.edges.every(edge => edge >= 1), sidebarLabel + ': standalone table needs all four edges');
+          assert(sidebarTable.topRadius >= 18, sidebarLabel + ': standalone table must close its own top corners');
+          assert(sidebarTable.image.startsWith('linear-gradient') && sidebarTable.shadow !== 'none', sidebarLabel + ': standalone table needs physical material');
+          assert(sidebarTable.headingImage === 'none' && sidebarTable.headingColor === 'rgba(0, 0, 0, 0)' && sidebarTable.headingShadow === 'none', sidebarLabel + ': local heading must not add another frame');
+          // Inside an already framed side panel the parent remains the only
+          // owner. Its local heading and list must not recreate the joined
+          // sibling instrument used on bare ground.
+          await page.evaluate(() => Etalon.app.jdi('zakazky'));
+          const delegated = await page.locator('.view.on .deska-bok > .lbl:has(+ .list)').first().evaluate(heading => {
+            const owner = heading.closest('.deska-bok');
+            const body = heading.nextElementSibling;
+            const hs = getComputedStyle(heading);
+            const os = getComputedStyle(owner);
+            const bs = getComputedStyle(body);
+            return {
+              headingBackground: hs.backgroundColor,
+              headingImage: hs.backgroundImage,
+              headingShadow: hs.boxShadow,
+              ownerBackground: os.backgroundImage,
+              ownerColor: os.backgroundColor,
+              ownerShadow: os.boxShadow,
+              bodyEdges: [bs.borderTopWidth, bs.borderRightWidth, bs.borderBottomWidth, bs.borderLeftWidth].map(parseFloat),
+              bodyShadow: bs.boxShadow
+            };
+          });
+          const delegatedLabel = width + 'px ' + skin + ' nested data heading';
+          assert(delegated.headingImage === 'none' && delegated.headingBackground === 'rgba(0, 0, 0, 0)', delegatedLabel + ': nested heading must stay transparent');
+          assert.equal(delegated.headingShadow, 'none', delegatedLabel + ': nested heading must not add a second shadow');
+          assert(delegated.ownerBackground !== 'none' || delegated.ownerColor !== 'rgba(0, 0, 0, 0)', delegatedLabel + ': enclosing panel needs the instrument face');
+          assert.notEqual(delegated.ownerShadow, 'none', delegatedLabel + ': enclosing panel needs physical depth');
+          assert(delegated.bodyEdges.every(edge => edge === 0), delegatedLabel + ': nested data body must delegate its perimeter');
+          assert.equal(delegated.bodyShadow, 'none', delegatedLabel + ': nested data body must not add a second shadow');
+          // Documents nests panels inside a grid rather than directly under
+          // console-aside. Their content still needs the same owner inset.
+          await page.evaluate(() => Etalon.app.jdi('dokumenty'));
+          await page.locator('.view.on [data-p="dkObjednavky"] .prazdno').waitFor({ state: 'attached' });
+          // Filling the empty list activates its :has() owner recipe. Even
+          // reduced-motion transitions have a pre-frame 0px inset; measure
+          // after their natural completion, without changing the animation.
+          await waitForPanelFaces(page);
+          const documentPanels = await page.locator('.view.on .deska-bok:has(> .list:not(:empty))').evaluateAll(owners => owners.map(owner => {
+            const s = getComputedStyle(owner);
+            const heading = owner.querySelector(':scope > .lbl');
+            const row = owner.querySelector(':scope > .list > .row');
+            return { inset: Math.min(parseFloat(s.paddingLeft), parseFloat(s.paddingRight)),
+              headingX: heading.getBoundingClientRect().left,
+              rowX: row?.getBoundingClientRect().left };
+          }));
+          assert.equal(documentPanels.length, 2, width + 'px ' + skin + ' Documents owner inventory');
+          assert.equal(await page.locator('.view.on [data-p="dkObjednavky"]').locator('..').locator('.prazdno').count(), 1,
+            width + 'px ' + skin + ' Orders must have only one empty-state message');
+          documentPanels.forEach((panel, index) => {
+            const label = width + 'px ' + skin + ' Documents panel ' + index;
+            assert(panel.inset >= 16, label + ': nested grid panel needs a real content inset');
+            if (panel.rowX !== undefined) assert(Math.abs(panel.headingX - panel.rowX) <= 1, label + ': heading and row must share one inset');
+          });
+          await page.evaluate(() => {
+            Etalon.app.jdi('kasa');
+            Etalon.kresba.prstenec(document.querySelector('.view.on [data-p="rozpadPrstenec"]'), {
+              dily: [{ jmeno: 'Paid', hodnota: 20 }, { jmeno: 'To invoice', hodnota: 80 }],
+              format: String, stred: '100'
+            });
+          });
+          const chart = await page.locator('.view.on [data-p="rozpadPrstenec"]').evaluate(owner => {
+            const read = element => { const s = getComputedStyle(element); return {
+              border: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(s['border' + side + 'Width'])),
+              background: s.backgroundColor, image: s.backgroundImage, radius: parseFloat(s.borderRadius), shadow: s.boxShadow
+            }; };
+            const svg = owner.querySelector('svg.kresba.prstenec');
+            return { owner: read(owner), svg: svg ? read(svg) : null };
+          });
+          assert(chart.svg, skin + ' donut test must exercise the rendered SVG');
+          for (const [part, style] of Object.entries(chart)) {
+            if (!style) continue;
+            assert(style.border.every(n => n === 0) && style.background === 'rgba(0, 0, 0, 0)' &&
+              style.image === 'none' && style.radius === 0 && style.shadow === 'none', skin + ' donut ' + part + ' must remain unframed');
+          }
+        }
+      }
+      console.log('TABLE_SURFACE_MEASUREMENTS=' + JSON.stringify(measurements));
+      console.log('Table surfaces: ' + measurements.length + ' real owner/skin/viewport checks passed.');
+      assert.deepEqual(errors, []);
+      return;
+    }
     let measured = 0;
-    for (const width of [402, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const width of [402, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
       for (const skin of ['den', 'noc']) {
         await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
-        assert.equal(views.length, 40);
+        assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {
           await page.evaluate(view => Etalon.app.jdi(view), view);
+          await waitForPanelFaces(page);
           const result = await page.evaluate(() => {
             const view = document.querySelector('.view.on');
             const s = getComputedStyle(view.querySelector('.screen'));
+            const dataTables = [...view.querySelectorAll('table.q-tabulka, table.crm-table')];
+            const owners = dataTables.map(t =>
+              t.classList.contains('crm-table') ? t.closest('.crm-table-wrap') :
+              (t.classList.contains('tb-mrizka') ? t.closest('.tb-okno') : t));
+            const frames = [...new Set(owners.filter(Boolean))];
             return {
               view: view.dataset.view, color: s.backgroundColor, image: s.backgroundImage,
               hidden: [...view.querySelectorAll('[hidden]')].filter(x => getComputedStyle(x).display !== 'none').length,
-              blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length
+              blur: [...view.querySelectorAll('*')].filter(x => getComputedStyle(x).backdropFilter !== 'none').length,
+              raisedHeaders: [...view.querySelectorAll(':is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.drawer,.sheet,.q-dialog,.material) .head-line')]
+                .filter(x => getComputedStyle(x).boxShadow !== 'none').length,
+              tableSurfaces: owners.every(Boolean) && frames.every(x => {
+                const flat = element => {
+                  const c = getComputedStyle(element);
+                  return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                    c.boxShadow === 'none' && parseFloat(c.borderTopWidth) === 0 &&
+                    parseFloat(c.borderRightWidth) === 0 && parseFloat(c.borderBottomWidth) === 0 &&
+                    parseFloat(c.borderLeftWidth) === 0 && (c.outlineStyle === 'none' || parseFloat(c.outlineWidth) === 0);
+                };
+                const heading = x.previousElementSibling;
+                return flat(x) && (!heading || !heading.matches('.lbl,.head-line') || flat(heading));
+              }),
+              tableBottoms: dataTables.every(t => [...t.querySelectorAll('tbody tr:last-child > td')]
+                .every(td => parseFloat(getComputedStyle(td).borderBottomWidth) === 0)),
+              numberFaces: [...view.querySelectorAll('.pocet')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const c = getComputedStyle(x);
+                return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                  c.boxShadow === 'none' && parseFloat(c.borderTopWidth) === 0;
+              }),
+              dockSelection: [...view.querySelectorAll('.dock .slot.on,.dock .slot[aria-current="page"]')].every(x => {
+                const c = getComputedStyle(x), before = getComputedStyle(x, '::before');
+                return c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' &&
+                  c.boxShadow === 'none' && before.content === 'none';
+              }),
+              panelFrames: [...view.querySelectorAll('.deska-bok:has(> :is(.list,.q-seznam):not(:empty))')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const face = getComputedStyle(x);
+                return parseFloat(face.borderTopWidth) >= 1 && parseFloat(face.borderRightWidth) >= 1 &&
+                  parseFloat(face.borderBottomWidth) >= 1 && parseFloat(face.borderLeftWidth) >= 1 &&
+                  parseFloat(face.borderRadius) >= 18 && face.boxShadow !== 'none' &&
+                  (face.backgroundImage !== 'none' || face.backgroundColor !== 'rgba(0, 0, 0, 0)');
+              }),
+              buttonDepth: [...view.querySelectorAll('.q-btn,.pill,.neu-btn,.neu-btn-primary')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' &&
+                  !x.matches('.dock .slot.on,.dock .slot[aria-current="page"]');
+              }).every(x => {
+                const c = getComputedStyle(x);
+                if (x.matches('.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost')) {
+                  const face = getComputedStyle(x, '::before');
+                  return face.boxShadow !== 'none' && face.backgroundImage !== 'none';
+                }
+                return c.boxShadow !== 'none' && c.backgroundImage !== 'none';
+              }),
+              hoverShapes: [...view.querySelectorAll('.q-btn,.pill,.neu-btn,.neu-btn-primary,.slot,.q-chip,.q-nabidka-polozka')].filter(x => {
+                const b = x.getBoundingClientRect(), c = getComputedStyle(x);
+                return b.width > 0 && b.height > 0 && c.visibility !== 'hidden';
+              }).every(x => {
+                const c = getComputedStyle(x);
+                return parseFloat(c.borderRadius) >= 8;
+              })
             };
           });
           assert.equal(result.view, view);
-          assert.equal(result.color, skin === 'den' ? 'rgb(226, 230, 236)' : 'rgb(43, 48, 56)', view);
+          assert.equal(result.color, skin === 'den' ? 'rgb(213, 219, 226)' : 'rgb(32, 40, 50)', view);
           assert.equal(result.image, 'none', view);
           assert.equal(result.hidden, 0, view + ': hidden');
           assert.equal(result.blur, 0, view + ': blur');
+          assert.equal(result.raisedHeaders, 0, view + ': headings must not become nested raised objects');
+          assert(result.tableSurfaces, view + ': table numbers must sit on the page without a raised light perimeter');
+          assert(result.tableBottoms, view + ': the last row must not paint a second bottom edge');
+          assert(result.numberFaces, view + ': count numbers must not paint a light badge or frame');
+          assert(result.dockSelection, view + ': active navigation must be one flat full tile without a pseudo-element');
+          assert(result.panelFrames, view + ': every visible side data panel must have four edges, corners and physical depth');
+          assert(result.buttonDepth, view + ': every visible button control must retain a material face and physical depth');
+          assert(result.hoverShapes, view + ': hoverable controls must clip their highlight to a rounded face');
           measured++;
         }
         await page.evaluate(() => Etalon.app.jdi('prehled'));
+        const layout = await page.evaluate(() => {
+          const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
+          const dock = document.querySelector('.view.on .dock').getBoundingClientRect();
+          return { stageWidth: stage.width, stageX: stage.x, stagePaddingTop: parseFloat(getComputedStyle(document.querySelector('.view.on .stage')).paddingTop), dockX: dock.x, dockY: dock.y, dockWidth: dock.width, dockHeight: dock.height,
+            navigation: [...document.querySelectorAll('.view.on .dock .slots [data-go]')].map(x => x.dataset.go) };
+        });
+        assert(Math.abs(layout.stageWidth - width) <= 1 && Math.abs(layout.stageX) <= 1, 'Workspace must use the viewport, without the former left rail');
+        if (width === 1024) {
+          assert(layout.dockHeight <= 161, 'Intermediate desktop navigation must stay compact');
+          assert(layout.stagePaddingTop <= 192, 'Intermediate desktop content must begin within one quarter of the viewport');
+          for (const crmView of ['klienti', 'nabidky', 'sliby', 'pipeline', 'klient-plus']) {
+            await page.evaluate(view => Etalon.app.jdi(view), crmView);
+            const crmStage = await page.locator('.view.on .stage.crm-shell').boundingBox();
+            assert(crmStage && Math.abs(crmStage.x) <= 1 && Math.abs(crmStage.width - width) <= 1,
+              crmView + ': simulated phone status bar must not shift the desktop workspace');
+          }
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
+        }
+        if (width === 1440) {
+          assert.equal(layout.navigation.length, 15, 'Desktop navigation must expose exactly fifteen modules');
+          assert.equal(new Set(layout.navigation).size, 15, 'Navigation destinations must be unique');
+          assert(layout.navigation.includes('github') && layout.navigation.includes('seo'), 'GitHub and SEO must be direct destinations');
+          assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 12); assert.equal(layout.dockWidth, width - 48);
+          const brand = await page.locator('.view.on .console-emblem').evaluate(el => ({
+            text: el.textContent.trim(), image: getComputedStyle(el).backgroundImage
+          }));
+          assert.equal(brand.text, '', 'Desktop brand must not fall back to the old p. monogram');
+          assert.notEqual(brand.image, 'none', 'Desktop brand must use the Papayai fruit mark');
+          assert.equal(await page.locator('.view.on .console-tools .console-emblem').count(), 0,
+            'The Papayai fruit mark belongs to the upper-left brand, not beside Capture');
+          assert.equal(await page.locator('.view.on .pr-logo').count(), 0,
+            'Overview must not duplicate the Papayai fruit mark beside Capture');
+          const detailMarker = await page.locator('.view.on .pr-values summary').first().evaluate(el => {
+            const c = getComputedStyle(el, '::before');
+            return { content: c.content, width: parseFloat(c.width), transform: c.transform };
+          });
+          assert(!/[+\-]/.test(detailMarker.content) && detailMarker.width >= 7 && detailMarker.transform !== 'none',
+            'Overview details use a drawn chevron, not an ASCII plus or minus');
+          const commandKey = await page.locator('.view.on .bok-povel .q-klavesa').evaluate(el => {
+            const c = getComputedStyle(el);
+            return { image: c.backgroundImage, shadow: c.boxShadow, face: c.getPropertyValue('--sk-ovladac').trim() };
+          });
+          assert(!/rgb\(48, 48, 48\)|rgb\(41, 41, 41\)/.test(commandKey.image),
+            'The light Command key must not inherit the retired black rail material');
+          assert.notEqual(commandKey.shadow, 'none', 'The Command shortcut must read as a physical key');
+          if (skin === 'den') {
+            await page.locator('.view.on [data-povel]').click();
+            const commandSelection = await page.locator('.povel-vstup').evaluate(el => {
+              const c = getComputedStyle(el, '::selection');
+              return { background: c.backgroundColor, color: c.color };
+            });
+            assert(!/rgb\(25, 36, 45\)|rgb\(0, 0, 0\)/.test(commandSelection.background),
+              'Selecting text in the light Command search must not black out the field');
+            assert(commandSelection.color.match(/\d+/g).slice(0, 3).every(v => Number(v) < 100),
+              'Selected Command search text must retain dark light-skin ink');
+            await page.keyboard.press('Escape');
+          }
+          await page.evaluate(() => {
+            Etalon.app.jdi('kasa');
+            const host = document.querySelector('.view.on [data-p="rozpadPrstenec"]');
+            Etalon.kresba.prstenec(host, {
+              dily: [{ jmeno: 'Paid', hodnota: 20 }, { jmeno: 'To invoice', hodnota: 80 }],
+              format: String, stred: '100'
+            });
+          });
+          const donutHost = await page.locator('.view.on [data-p="rozpadPrstenec"]').evaluate(el => {
+            const c = getComputedStyle(el), svg = el.querySelector('svg.kresba.prstenec'), s = getComputedStyle(svg);
+            return { border: [c.borderTopWidth, c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth],
+              shadow: c.boxShadow, background: c.backgroundColor, padding: c.padding, radius: c.borderRadius,
+              svg: { border: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth],
+                shadow: s.boxShadow, background: s.backgroundColor, padding: s.padding, radius: s.borderRadius } };
+          });
+          assert.deepEqual(donutHost.border, ['0px', '0px', '0px', '0px'], 'The Cash donut host must remain unboxed');
+          assert.equal(donutHost.shadow, 'none', 'The Cash donut host must not acquire a card shadow');
+          assert.equal(donutHost.background, 'rgba(0, 0, 0, 0)', 'The Cash donut host must remain on the parent surface');
+          assert.equal(donutHost.padding, '0px', 'The Cash donut host must not create a padded square');
+          assert.equal(parseFloat(donutHost.radius), 0, 'The Cash donut host must not draw rounded card corners');
+          assert.deepEqual(donutHost.svg.border, ['0px', '0px', '0px', '0px'], 'The donut SVG must have no frame');
+          assert.equal(donutHost.svg.shadow, 'none', 'The donut SVG must have no inset card shadow');
+          assert.equal(donutHost.svg.background, 'rgba(0, 0, 0, 0)', 'The donut SVG must remain transparent');
+          assert.equal(donutHost.svg.padding, '0px', 'The donut SVG must not create a padded square');
+          assert.equal(parseFloat(donutHost.svg.radius), 0, 'The donut SVG must not draw rounded card corners');
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
+        }
         if (width === 402) {
           const menu = page.locator('.view.on [data-medailon]');
           const box = await menu.boundingBox();
-          assert.equal(box.width, 44, 'Menu musi mit 44px cil');
-          assert.equal(box.height, 44);
-          const face = await menu.locator('.face').boundingBox();
-          assert(face.width <= 20 && face.height <= 20, 'Znacka menu musi zustat mala');
-          assert(Math.abs(face.x + face.width / 2 - box.x - box.width / 2) < 1, 'Znacka neni vystredena');
-          await menu.click();
+          assert.equal(box.width, 52, 'Console module launcher must retain its 52px touch target');
+          assert.equal(box.height, 52);
+          const plus = await menu.evaluate(el => {
+            const nodes = [el, ...el.querySelectorAll('*')];
+            return nodes.flatMap(node => [node.textContent, getComputedStyle(node, '::before').content, getComputedStyle(node, '::after').content]).join(' ');
+          });
+          assert(!plus.includes('+'), 'The workspace launcher must not expose the old plus sign');
+          assert.equal(await menu.locator('.menu-znak').count(), 1, 'The launcher must expose one workspace menu mark');
+          const slots = await page.locator('.view.on .dock .slots .slot').evaluateAll(xs => xs.map(x => {
+            const b = x.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            return { width: b.width, height: b.height, left: b.left, right: b.right, clickable: x === hit || x.contains(hit) };
+          }));
+          assert.equal(slots.length, 4, 'Mobile quick routes must flank the module launcher');
+          assert(slots.every(x => x.width >= 44 && x.height >= 44 && x.left >= 0 && x.right <= width && x.clickable), 'Every mobile quick route must fit, retain its target and receive pointer hits');
+          const response = await menu.evaluate(async el => {
+            const t = performance.now();
+            el.click();
+            const sync = performance.now() - t;
+            const frame = await new Promise(resolve => requestAnimationFrame(() => resolve(performance.now() - t)));
+            const durations = [...document.querySelectorAll('.view.on .stage')].flatMap(x => x.getAnimations({ subtree: true })).map(x => x.effect && x.effect.getTiming().duration).filter(Number.isFinite);
+            return { sync, frame, max: durations.length ? Math.max(...durations) : 0 };
+          });
+          assert(response.sync < 50, 'Launcher handler must not block the first response: ' + JSON.stringify(response));
+          assert(response.frame < 80, 'Launcher must paint within five frames: ' + JSON.stringify(response));
+          assert(response.max <= 300, 'Menu arrival must settle within 300 ms: ' + JSON.stringify(response));
           assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka');
+          await page.evaluate(() => Etalon.app.jdi('prehled'));
+          await page.waitForTimeout(240);
+          await menu.hover();
+          await page.mouse.down();
+          await page.waitForTimeout(600);
+          await page.mouse.up();
+          await page.waitForTimeout(50);
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nabidka', 'Holding or tapping the launcher may only open the workspace menu');
+          assert.equal(await page.locator('.view.on .mods .mod:not([data-menu-utility])').count(), 15, 'Mobile menu must retain all fifteen destinations');
+          assert.equal(await page.locator('.view.on .mods .mod[data-menu-utility][data-go="zapis"]').count(), 1, 'Voice capture must be one explicit menu utility');
+          const centered = await page.locator('.view.on .console-main').evaluate(x => {
+            const b = x.getBoundingClientRect();
+            const view = x.closest('.view');
+            const stage = view.querySelector('.stage');
+            const dock = view.querySelector('.dock').getBoundingClientRect();
+            return { x: b.x + b.width / 2, top: b.top, height: b.height, dockTop: dock.top,
+              scrollHeight: stage.scrollHeight, clientHeight: stage.clientHeight };
+          });
+          assert(Math.abs(centered.x - 201) <= 1, 'Mobile workspace menu must be horizontally centered');
+          assert(centered.top >= 0 && centered.top <= 80 && centered.scrollHeight > centered.clientHeight,
+            'Grouped Menu must start near the top and scroll inside its stage: ' + JSON.stringify(centered));
+          const finalClearance = await page.locator('.view.on .stage').evaluate(stage => {
+            stage.scrollTop = stage.scrollHeight;
+            const view = stage.closest('.view');
+            const last = view.querySelector('[data-menu-utility]').getBoundingClientRect();
+            const dock = view.querySelector('.dock').getBoundingClientRect();
+            return dock.top - last.bottom;
+          });
+          assert(finalClearance >= 8, 'The final Menu row must clear the fixed dock after scrolling: ' + finalClearance);
+          await page.locator('.view.on [data-menu-utility][data-go="zapis"]').click();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'zapis', 'Voice utility must open Capture without using the launcher');
+          assert.equal(await page.locator('.view.on [data-hlas-toggle]').count(), 1, 'Capture must expose its own recording control');
+          const voiceControl = page.locator('.view.on [data-hlas-toggle]');
+          await voiceControl.click();
+          assert(await voiceControl.evaluate(x => x.classList.contains('nahrava') && x.getAttribute('aria-pressed') === 'true'), 'Capture control must start recording on its own click');
+          await page.waitForTimeout(1100);
+          await voiceControl.click();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'hromadka', 'Second Capture click must stop and save the note');
+          await page.evaluate(() => Etalon.app.jdi('nabidka'));
+          const held = page.locator('.view.on .mods .mod[data-go="prehled"]');
+          await held.hover();
+          await page.mouse.down();
+          await page.waitForTimeout(600);
+          await page.mouse.up();
+          assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'prehled', 'Holding a module must activate it normally, not enter the removed edit mode');
           await page.evaluate(() => Etalon.app.jdi('prehled'));
         }
         const values = page.locator('.view.on .pr-values').first();
@@ -71,16 +537,55 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'nastaveni', 'Zadani zustatku musi vest do Settings');
         await page.evaluate(() => Etalon.app.jdi('prehled'));
         const card = page.locator('.view.on .pr-hero');
-        assert.match(await card.evaluate(x => getComputedStyle(x).boxShadow), /-5px -5px/, 'Karta nema horni svetlo');
+        const recipes = skin === 'den' ? ELEVACE_CONSOLE : ELEVACE_CONSOLE_NOC;
+        const material = await page.evaluate(recipes => {
+          const probe = document.createElement('div'); probe.style.transition = 'none'; document.body.appendChild(probe);
+          const expected = {};
+          for (const [key, recipe] of Object.entries(recipes)) {
+            probe.style.setProperty('box-shadow', recipe, 'important');
+            expected[key] = getComputedStyle(probe).boxShadow;
+          }
+          probe.remove();
+          const read = selector => { const x = document.querySelector('.view.on ' + selector), s = getComputedStyle(x); return { shadow: s.boxShadow, image: s.backgroundImage }; };
+          return { expected, raised: read('.pr-hero'), well: read('.pr-bars'), key: read('.pr-cta'), chassis: read('.dock') };
+        }, recipes);
+        assert.equal(material.raised.shadow, material.expected.consoleOut, 'Raised financial instrument must have the exact four-layer recipe');
+        assert.equal(material.well.shadow, material.expected.consoleIn, 'Inset revenue plot must have its inner depth plus edge');
+        assert.equal(material.key.shadow, material.expected.consoleKey, 'Primary control must have the exact raised-key recipe');
+        assert.equal(material.chassis.shadow, material.expected.consoleFloat, 'Console chassis must have the floating recipe');
+        assert.match(material.raised.image, /^linear-gradient\(145deg,/, 'Instrument face must carry directional light');
+        assert.match(material.well.image, /^linear-gradient\(145deg,/, 'Recess must carry directional light');
         const capture = page.locator('.view.on .pr-cta');
         await page.keyboard.press('Tab');
         await capture.focus();
         assert.equal(await capture.evaluate(x => getComputedStyle(x).outlineStyle), 'solid');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).transitionDuration), '0s');
-        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), 'rgb(255, 255, 255)');
+        // surface.css preserves a .01ms completion event under reduced motion.
+        assert(await capture.evaluate(x => getComputedStyle(x).transitionDuration.split(',').every(n => parseFloat(n) <= .00001)), 'Reduced motion must be immediate, at most .01ms');
+        assert.equal(await capture.evaluate(x => getComputedStyle(x).color), skin === 'den' ? 'rgb(29, 40, 52)' : 'rgb(20, 32, 43)');
+        const contrast = await capture.evaluate(x => {
+          const s = getComputedStyle(x);
+          const rgb = text => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+          const lum = c => c.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+          const ink = lum(rgb(s.color));
+          return (s.backgroundImage.match(/rgb\([^)]*\)/g) || []).map(c => { const face = lum(rgb(c)); return (Math.max(ink, face) + .05) / (Math.min(ink, face) + .05); });
+        });
+        assert(contrast.length >= 2 && contrast.every(n => n >= 4.5), 'Primary text must meet 4.5:1 against every gradient stop');
+        const days = page.locator('.view.on .pr-week .pr-day');
+        assert.equal(await days.count(), 7, 'The weekly agenda must keep all seven days');
+        for (const day of await days.all()) {
+          await day.scrollIntoViewIfNeeded();
+          const b = await day.boundingBox();
+          assert(b.width >= 44 && b.height >= 44, 'Agenda day must retain its own 44px target in the horizontal scroller');
+        }
+        await days.last().click();
+        assert.equal(await page.locator('.view.on').getAttribute('data-view'), 'kalendar', 'Agenda day must open the real calendar');
+        await page.evaluate(() => Etalon.app.jdi('prehled'));
+        await page.evaluate(() => { document.activeElement?.blur(); document.querySelector('.view.on .stage').scrollTop = 0; });
+        await page.screenshot({ path: '/tmp/papayai-console-' + width + '-' + skin + '.png' });
+        console.log(width + 'px ' + skin + ': 41 views, navigation, material and contrast passed');
       }
     }
     assert.deepEqual(errors, []);
-    console.log('Neumorphism: ' + measured + ' obrazovek a sirky, stary material, hidden, focus a snizeny pohyb prosly.');
+    console.log('Console: ' + measured + ' view/skin/width combinations; exact 3D recipes, 15 modules, full-width layout, contrast, hidden, focus and reduced motion passed.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

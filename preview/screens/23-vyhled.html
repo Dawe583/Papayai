@@ -105,6 +105,22 @@
      vážené šrafovaným obrysem, odtok vodorovnou linkou. Značka je kresba
      grafu, tedy věc, na kterou systém token nemá. */
   .s-vyhled .stats .stat .lbl { display: flex; align-items: center; gap: 5px; }
+  /* The 28px numeric face needs 95.7px for a six-character amount. At
+     375px the old equal thirds gave it only 78.3px, and the 1440px audit
+     rail only 82.9px. Wrap whole metrics using their intrinsic content
+     width, retaining every digit and the existing type size. */
+  body.app .screen.s-vyhled [data-p="staty"] > .stats,
+  body.app .screen.s-vyhled .stats[data-p="auditStaty"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  body.app .screen.s-vyhled [data-p="staty"] > .stats > .stat,
+  body.app .screen.s-vyhled .stats[data-p="auditStaty"] > .stat {
+    flex: 1 1 max-content;
+    min-width: min-content;
+    max-width: 100%;
+  }
   /* Rozpad odtoku má pět až šest částek. Pět sloupců na 375 px
      nechalo číslu jen 51 px, přestože 40,000 potřebuje 68,4 px.
      Skupina proto skládá celé statistiky do dalších řad; písmo ani
@@ -314,6 +330,11 @@
   .s-vyhled .nalezy .q-alert .druhy { display: block; }
   .s-vyhled .nalezy .q-alert .castka { margin-left: auto; flex: none; padding: 8px 0; font-variant-numeric: tabular-nums; }
 
+  /* Forecast sentence wraps on the phone but not on the desk. Keep the
+     status instrument at the measured two-line height on both devices so
+     the same component does not collapse from 70 to 50 points at 1440. */
+  .s-vyhled [data-p="diraStav"] { min-height: 70px; }
+
   /* ===== ROZBALOVACÍ ODDÍL =====
      Most mezi .ven a .otevrena, přesně jako v 13-nastaveni.html: otevřený
      blok značí app.js třídou ven (na téže značce stojí i vypnutí obsahu
@@ -474,6 +495,7 @@
              značka mlčí. Je to první skutečné použití scroll() z Motionu
              v appce; knihovna do vlny 16 obsluhovala tři značky. -->
         <div class="graf mt3" data-motion="graf">
+          <div class="chart-heading"><h2>Balance forecast</h2><span>12 months · CZK</span></div>
           <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
                měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
                Kreslí ji kresba.cara (Recharts anatomie), takže má osu,

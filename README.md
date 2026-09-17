@@ -1,8 +1,14 @@
 # Papayai
 
-Aktualni vzhled od 8. zari 2026 je jednotny neumorphism ve dne i v noci.
-Dokonceni a nalezy review drzi [neumorphism-review](docs/rebuild/neumorphism-review.md).
-Starší popisy prepinani Liquid Glass a Surface nize jsou historicke.
+Aktualni prestavba z 8. zari 2026 nahrazuje bocni navigaci horni konzoli
+s presne 15 moduly. Stribrny a grafitovy 3D material, nezavisle obsahove
+sloupce, CRM a samostatne SEO studio popisuje
+[Console design](docs/rebuild/console-design.md).
+Přesné převzetí principů z veřejného Apple DESIGN.md, včetně vědomých
+odchylek konzolové identity, drží [Apple principy](docs/apple-design.md).
+Stav overeni integraci drzi navazujici predavaci protokoly v `docs/rebuild/`.
+Starsi review neumorphismu a popisy Liquid Glass, Surface i bocniho layoutu
+nize jsou historicke; nejsou potvrzenim dokonceni teto prestavby.
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
@@ -17,7 +23,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie 40 obrazovek a 3 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 41 obrazovek a 3 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -107,9 +113,9 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Podklad k faktuře** vypadne ze sjednané ceny zmenšené o už vystavené
   faktury a nese QR platbu podle českého standardu SPD 1.0, spočítanou
   na zařízení.
-- **Capture**, česky zápis, funguje gestem: podržím medailon, mluvím, pustím.
-  Zápis padne do **Inboxu**, tedy na hromádku nezařazených, a zařadí se
-  potvrzením, ne poslepu.
+- **Capture**, česky zápis, je samostatná položka v hlavní nabídce. První
+  ťuknutí na její hlasový ovladač spustí záznam a druhé ho uloží do
+  **Inboxu**, tedy na hromádku nezařazených; zařadí se potvrzením, ne poslepu.
 - **Search**, česky hledání, filtruje při psaní přes zakázky, klienty, zápisy
   i nabídky.
 - **Clients, Proposals a Promises**, česky kartotéka, nabídky a sliby, hlídají,
@@ -171,16 +177,19 @@ Rozvržení stojí na vzduchu, ne na kartách. Displej je čelní panel přístr
 a obsah leží přímo na něm. Na obrazovce je nejvýš jeden vystouplý předmět,
 zbytek jsou mezery, rytá typografie a vlasové linky.
 
-Ovládá se **lištou** dole a **medailonem s logem** uprostřed ní.
+Ovládá se **lištou** dole a kruhovou **značkou pracovního prostoru**
+uprostřed ní. Značka nese čtyřpolový motiv místo plusu; její jediná akce
+je otevření celé nabídky přesně uprostřed telefonu.
 
-| Gesto | Co udělá |
+| Ovladač | Co udělá |
 | --- | --- |
-| Stisk medailonu | hlavní nabídka |
-| Podržení medailonu | zápis, tedy diktafon |
+| Ťuknutí na prostřední značku | hlavní nabídka |
+| Voice capture v nabídce | otevře samostatný zápis; nahrávání spouští až jeho vlastní ovladač |
 | Tažení od horní hrany | hledání |
 | Sloty v liště | Jobs, Runway, Cash, Inbox, a dají se přehodit |
 
-Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
+Prostřední značka mikrofon nikdy nespouští, ani při podržení. Stav nahrávání
+ukazuje výhradně ovladač uvnitř Capture.
 
 ## Dokumentace
 
@@ -189,6 +198,7 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 | [docs/01-koncept.md](docs/01-koncept.md) | Proč appka existuje, pro koho, jaké má zásady, mapa modulů |
 | [docs/02-moduly.md](docs/02-moduly.md) | Detailní rozpis: co která obrazovka umí, funkce po funkci |
 | [docs/03-design.md](docs/03-design.md) | Design systém: vzduch, černobílá hloubka, materiály, pohyb, přístupnost |
+| [docs/apple-design.md](docs/apple-design.md) | Které Apple principy Papayai přebírá, co záměrně nepřebírá a které brány to měří |
 | [docs/04-plan.md](docs/04-plan.md) | Technické řešení, fáze, rozsah MVP, co appka dělat nebude |
 | [docs/05-vyzkum.md](docs/05-vyzkum.md) | Průzkum trhu a bolestí sólo pracovníků, se značkami jistoty |
 | [docs/06-penize.md](docs/06-penize.md) | Kolik ta appka vydělá a za co, včetně podmínky, kdy ji zabít |

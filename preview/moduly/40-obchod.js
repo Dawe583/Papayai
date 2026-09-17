@@ -548,10 +548,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       i v posledním kontaktu" v projdi.js to hlídá. */
   function posledniKontakt(k) { return D.posledniKontakt(k.id); }
 
-  /** Nejvyšší obrat mezi klienty, strop pro teplo. Počítá se jednou na
-      překreslení seznamu (poradiKaret), ne pro každou kartu zvlášť:
-      D.teplo() bez stropu si ho počítá samo a nad šesti kartami
-      zkušebních dat by to bylo šest průchodů platbami navíc. */
+  /** Nejvyšší obrat mezi klienty, strop pro teplo v detailu jedné karty.
+      Kartotéka používá D.souhrnyKlientu(), protože nad stovkami karet
+      musí obrat i poslední kontakt vzniknout jedním průchodem. */
   function nejvyssiObrat() {
     return D.db.klienti.reduce(function (a, k) {
       return Math.max(a, utratil(k.id));
@@ -564,7 +563,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       data.js, protože D.dnesObvolat() řadí studené karty podle téhož
       čísla a dvě kopie by se rozešly; teplo karty před přepojením
       a po něm je nad zkušebními daty stejné (hlášení D5). */
-  function teplota(k, strop) { return D.teplo(k.id, strop); }
+  function teplota(k, strop, souhrny) { return D.teplo(k.id, strop, souhrny); }
 
   function popisTepla(t) {
     return 'Relationship warmth, last contact ' + D.predDny(t.dnu) +
@@ -913,9 +912,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nejvíc, tedy nejchladnější karta. Při stejném chladu rozhoduje obrat:
       u toho, kdo mi vydělal víc, je ticho dražší. */
   function poradiKaret() {
-    var strop = nejvyssiObrat();
+    var souhrny = D.souhrnyKlientu();
+    var strop = souhrny.strop;
     return D.db.klienti.map(function (k) {
-      return { k: k, t: teplota(k, strop), obrat: utratil(k.id) };
+      var hotovy = souhrny.podleId[k.id] || { obrat: 0 };
+      return { k: k, t: teplota(k, strop, souhrny), obrat: hotovy.obrat };
     }).sort(function (a, b) {
       if (a.t.teplo !== b.t.teplo) return a.t.teplo - b.t.teplo;
       return b.obrat - a.obrat;
@@ -928,6 +929,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // navíc přibylo jako desáté pole, které nemá co dělat v záloze ani ve
   // frontě na server.
   var rozbalena = null;
+
+  // Kartotéka může mít stovky vztahů. Výpočty a filtry dál pracují nad celou
+  // sadou, ale DOM dostává po třiceti kartách; právě počet těžkých karet,
+  // vizitek a místních nabídek způsoboval největší prodlevu obrazovky.
+  var KLIENTU_DAVKA = 30;
+  var klientuViditelnych = KLIENTU_DAVKA;
+
+  function resetujDavkuKlientu() { klientuViditelnych = KLIENTU_DAVKA; }
 
   /** Tělo rozbalené karty, .q-karta-telo z knihovny. Pořadí je přenesené
       z bývalého Detailu klienta: dvě čísla, jak platí, další krok, zakázky,
@@ -1052,7 +1061,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stitekTepla(x.t) +
       '</div>' +
       vizitkaKlienta(k, x, puvod) + mistniNabidkaKarty(k) +
-      pruhVztahu(x.t, prumer) + (otevrena ? teloKarty(k) : '') + pausal + '</div>';
+      pruhVztahu(x.t, prumer) + (otevrena ? teloKarty(k) : '') + pausal +
+      '<div class="crm-card-actions"><button class="neu-btn" type="button" data-go="klient-plus" data-id="' + esc(k.id) + '">Open workspace</button></div></div>';
   }
 
   /* VIZITKA POD JMÉNEM (q-vizitka, knihovna.css:2735, vzorník 32 a 33;
@@ -1423,6 +1433,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.klienti = {
     sestav: function (el) {
+      el.addEventListener('input', function (e) {
+        if (!e.target.matches('[data-crm-search]')) return;
+        el.dataset.crmSearch = e.target.value.trim().toLowerCase();
+        resetujDavkuKlientu();
+        O.klienti.kresli(el);
+      });
       el.addEventListener('click', function (e) {
         // DENÍK V KARTĚ (42-denik.js, vlna 18, C6). Formulář, volič druhu
         // a odkazy na lidi leží uvnitř karty, která se ťuknutím zavírá;
@@ -1446,14 +1462,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'stav') {
           var klic = b.dataset.stav;
           if (stavFiltr[klic]) delete stavFiltr[klic]; else stavFiltr[klic] = true;
+          resetujDavkuKlientu();
           Z.cvak('kov');
           prerovnejKartoteku(el);
           return;
         }
         if (akce === 'stavVse') {
           stavFiltr = {};
+          resetujDavkuKlientu();
           Z.cvak('guma');
           prerovnejKartoteku(el);
+          return;
+        }
+        if (akce === 'viceKlientu') {
+          klientuViditelnych += KLIENTU_DAVKA;
+          Z.cvak('guma');
+          O.klienti.kresli(el);
           return;
         }
         if (akce === 'novy') { novaKarta(); return; }
@@ -1508,11 +1532,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // krabice s kartami, a v té se karta přendá rukou.
       kresliStavoveFiltry(el, karty, pece);
       var vybrane = podleStavu(karty, pece);
+      var dotaz = el.dataset.crmSearch || '';
+      if (dotaz) vybrane = vybrane.filter(function (x) {
+        return [x.k.jmeno, x.k.mail, x.k.tel, x.k.web, x.k.stitky, x.k.mesto].join(' ').toLowerCase().indexOf(dotaz) >= 0;
+      });
       var zuzeno = vybrane.length !== karty.length;
-      // Prázdno mluví o tom, PROČ je prázdno. Zúžená krabice bez karet
-      // není prázdná kartotéka, je to zapnutý štítek, a věta na to musí
-      // umět ukázat, jinak vypadá jako ztracené karty.
-      seznam(p(el, 'seznam'), vybrane.map(function (x) {
+      var zobrazene = vybrane.slice(0, klientuViditelnych);
+      // Nově založená nebo právě otevřená karta musí zůstat na očích, i když
+      // ji pořadí podle tepla posadí za první dávku. Pořád kreslíme nejvýš 30,
+      // pouze poslední kus dávky dočasně nahradí karta, se kterou se pracuje.
+      if (rozbalena && !zobrazene.some(function (x) { return x.k.id === rozbalena; })) {
+        var otevrena = vybrane.find(function (x) { return x.k.id === rozbalena; });
+        if (otevrena) {
+          if (zobrazene.length >= klientuViditelnych) zobrazene.pop();
+          zobrazene.unshift(otevrena);
+        }
+      }
+      seznam(p(el, 'seznam'), zobrazene.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
       }), zuzeno
         ? prazdno('Nobody matches',
@@ -1522,6 +1558,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             'No clients yet',
             'A card appears with the first job. You can add one here too.',
             'klienti', ASCII_SCHODY));
+
+      var vice = p(el, 'clVice');
+      var zbyva = Math.max(0, vybrane.length - zobrazene.length);
+      if (vice) vice.hidden = zbyva === 0;
+      pis(el, 'clViceStav', zbyva
+        ? 'Showing ' + zobrazene.length + ' of ' + vybrane.length + ' clients'
+        : '');
 
       slozeni(p(el, 'clPoLhute'), bokPoLhute());
       slozeni(p(el, 'clPozor'), bokPozor(karty));
@@ -2501,6 +2544,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.nabidky = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        var filtr = e.target.closest('[data-proposal-filter]');
+        if (filtr) {
+          el.dataset.proposalFilter = filtr.dataset.proposalFilter;
+          O.nabidky.kresli(el);
+          return;
+        }
         // Karta rozloženého stohu otevře tutéž nabídku jako řádek
         // v seznamu. Na složeném stohu se neděje nic: první ťuknutí
         // patří rozkladu, který si obsluhuje kokonut.js, a otevřít
@@ -2557,7 +2606,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
       // nejdéle. Řádek proto na nové místo dojede, nepřeskočí: jinak by
       // odpovězená nabídka z jednoho místa zmizela a na druhém se objevila.
-      seznam(p(el, 'seznam'), poradi.map(function (x) {
+      el.querySelectorAll('[data-proposal-filter]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.proposalFilter === (el.dataset.proposalFilter || '')));
+      });
+      var viditelne = poradi.filter(function (x) { return !el.dataset.proposalFilter || x.n.stav === el.dataset.proposalFilter; });
+      seznam(p(el, 'seznam'), viditelne.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
         'No proposals',
@@ -2665,9 +2718,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return z && z.klient === s.komu && z.faze < 6;
     }).length : 0;
     var vazba = zivych ? ' · ' + zivych + (zivych === 1 ? ' live job' : ' live jobs') : '';
-    var pod = tym
-      ? (komu ? esc(komu + vazba) + ', ' : '') + znackaMajitele(s)
-      : (komu ? esc(komu + vazba) : '');
+    // Kazdy slib ukazuje vlastnika, termin a vazbu na zakazku. Co chybi,
+    // to se dopise slovem, ne prepise v datech: chybejici vlastnik je
+    // 'nobody' s prirazenim, chybejici vazba je 'No linked job', chybejici
+    // termin uz nese stitek 'no deadline' ze stavSlibu(). Slib z radaru
+    // (data.js, prijme) vlastnika v datech nema, proto tu musi byt videt.
+    var majitel = (tym || !s.kdo) ? znackaMajitele(s) : '';
+    var prace = komu ? esc(komu + vazba) : 'No linked job';
+    var pod = prace + (majitel ? ', ' + majitel : '');
     var barva = s.splneno ? ' uspech'
       : (st.proslo ? ' pozor' : (st.hori ? ' varovani' : ''));
     // data-popis-prava je nápis vrstvy pod řádkem při přejezdu prstem
@@ -3562,7 +3620,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kpPridejKontakt(klientId, pole) {
     var jmeno = String((pole && pole.jmeno) || '').trim().slice(0, 80);
-    if (!klientId || !jmeno) return null;
+    if (!D.klient(klientId) || !jmeno) return null;
     var z = {
       id: noveId('o'),
       klient: klientId,
@@ -3841,7 +3899,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           crmChyba(el, '');
           projev();
           crmStav(el);
-          rekni(form.dataset.crmForm === 'draft' ? 'Draft created. Open Pending to review and send it.' : 'CRM updated.');
+          rekni(form.dataset.crmForm === 'draft' ? 'Draft created. Open Proposals to review and record sending.' : 'CRM updated.');
         } catch (err) {
           crmChyba(el, 'CRM could not apply the change. Check the connection in Settings and retry; keep this tab open.');
         }
@@ -3893,6 +3951,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.kontakty = {
     sestav: function (el) {
+      el.addEventListener('input', function(e) {
+        var form = e.target.closest('[data-contact-form], [data-agreement-form]');
+        if (form) form.dataset.crmDirty = argument() || '';
+      });
+      el.addEventListener('change', function(e) {
+        var form = e.target.closest('[data-contact-form], [data-agreement-form]');
+        if (form) form.dataset.crmDirty = argument() || '';
+      });
+      el.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-contact-form], [data-agreement-form]');
+        if (!form) return;
+        e.preventDefault();
+        var id = argument(), f = form.elements;
+        if (!D.klient(id)) { crmChyba(el, 'Open a client before saving.'); return; }
+        try {
+          if (form.hasAttribute('data-contact-form')) {
+            var fields = { jmeno: f.jmeno.value.trim().slice(0,80), role: f.role.value.trim().slice(0,80), mail: f.mail.value.trim().slice(0,120), tel: f.tel.value.trim().slice(0,40) };
+            if (!fields.jmeno) throw new Error('contact name');
+            if (form.dataset.contactId) {
+              var contactId = form.dataset.contactId;
+              if (!kpKontakty(id).some(function(c) { return c.id === contactId; })) throw new Error('contact removed');
+              D.zmen(function(d) { d.kontakty.forEach(function(c) {
+                if (c.id === contactId && c.klient === id) Object.assign(c, fields);
+              }); });
+            } else if (!kpPridejKontakt(id, fields)) throw new Error('contact');
+            delete form.dataset.crmDirty;
+            form.reset();
+          } else {
+            var sla = String(f.sla.value || '').slice(0,120);
+            var hodnoceni = Number(f.hodnoceni.value);
+            if (!Number.isInteger(hodnoceni) || hodnoceni < 0 || hodnoceni > 5) throw new Error('rating');
+            // Both values are captured before the synchronous data notification
+            // redraws the form. One save must not restore the old second field.
+            D.zmen(function(d) { d.klienti.forEach(function(k) {
+              if (k.id === id) { k.sla = sla; k.hodnoceni = hodnoceni; }
+            }); });
+            delete form.dataset.crmDirty;
+          }
+          crmChyba(el, '');
+          projev();
+          crmStav(el);
+          rekni('Client updated');
+        } catch (err) { crmChyba(el, 'Could not save. Check the fields and connection, then retry.'); }
+      });
       el.addEventListener('click', function (e) {
         // Denik (42-denik.js) si svuj formular a volic obsluhuje sam;
         // bez toho by tuknuti do nej padlo na akce profilu.
@@ -3915,12 +4017,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (b.dataset.akce === 'kpSmaz') {
-          kpSmazKontakt(b.dataset.id);
-          Z.cvak('guma');
-          projev();
+          var contactId = b.dataset.id;
+          var contact = kpKontakty(argument()).find(function(c) { return c.id === contactId; });
+          if (!contact || !A()) { crmChyba(el, 'This contact no longer exists. Reopen the client workspace.'); return; }
+          A().vyber('Remove contact ' + esc(contact.jmeno), [
+            { nadpis: 'Remove contact', pod: 'The client and its work stay.', ano: true },
+            { nadpis: 'Keep contact', pod: 'Return without changing anything.', ano: false }
+          ], function(v) {
+            if (!v.ano) return;
+            try {
+              if (!kpSmazKontakt(contactId)) { crmChyba(el, 'This contact was already removed.'); return; }
+              crmChyba(el, ''); Z.cvak('guma'); projev();
+            } catch(err) { crmChyba(el, 'Could not remove the contact. Check the connection and retry.'); }
+          });
+          return;
         }
         if (b.dataset.akce === 'kpGdpr') {
-          var id = b.dataset.id;
+          var id = b.dataset.id || argument();
           if (id) kpPrepnoutGdpr(id);
           Z.cvak('kov');
           projev();
@@ -3930,26 +4043,55 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var id = argument();
+      if (el.dataset.crmClient !== String(id || '')) {
+        el.querySelectorAll('[data-contact-form], [data-agreement-form]').forEach(function(form) {
+          delete form.dataset.crmDirty;
+          form.reset();
+        });
+        el.dataset.crmClient = String(id || '');
+      }
       var osoby = id ? kpKontakty(id) : [];
       var host = p(el, 'kpOsoby');
       if (host) {
         var kod = osoby.map(function (o) {
           return '<div class="row"><span class="k">' + esc(o.jmeno) +
             (o.role ? ' <span class="muted">' + esc(o.role) + '</span>' : '') +
-            '</span><span class="v">' + esc(o.mail || o.tel || '') + '</span></div>';
+            '</span><span class="v">' +
+            (o.mail ? '<a href="mailto:' + esc(encodeURIComponent(o.mail)) + '">' + esc(o.mail) + '</a>' : '') +
+            (o.tel ? '<a href="tel:' + esc(String(o.tel).replace(/[^+0-9]/g,'')) + '">' + esc(o.tel) + '</a>' : '') +
+            '</span></div><details class="crm-contact-edit"><summary>Edit contact</summary>' +
+            '<form class="crm-form" data-contact-form data-contact-id="' + esc(o.id) + '">' +
+            '<label>Name<input name="jmeno" maxlength="80" required value="' + esc(o.jmeno) + '"></label>' +
+            '<label>Role<input name="role" maxlength="80" value="' + esc(o.role || '') + '"></label>' +
+            '<label>Email<input name="mail" type="email" maxlength="120" value="' + esc(o.mail || '') + '"></label>' +
+            '<label>Phone<input name="tel" type="tel" maxlength="40" value="' + esc(o.tel || '') + '"></label>' +
+            '<button class="neu-btn" type="submit">Save contact</button></form>' +
+            '<button class="neu-btn" type="button" data-akce="kpSmaz" data-id="' + esc(o.id) + '">Remove contact</button></details>';
         }).join('');
-        if (host.dataset.slozeno !== kod) {
+        var rozepsano = Array.prototype.some.call(host.querySelectorAll('[data-contact-form]'), function(form) {
+          return form.dataset.crmDirty === id;
+        });
+        if (host.dataset.slozeno !== kod && !rozepsano) {
           host.innerHTML = kod ||
             '<div class="prazdno neu-card-well"><b>No contact persons</b>Add who picks up the phone.</div>';
           host.dataset.slozeno = kod;
         }
       }
       var k = id ? D.klient(id) : null;
+      var slaInput = p(el, 'kpSlaInput'), ratingInput = p(el, 'kpRatingInput');
+      var agreement = el.querySelector('[data-agreement-form]');
+      var agreementDirty = agreement && agreement.dataset.crmDirty === id;
+      if (slaInput && !agreementDirty && document.activeElement !== slaInput) slaInput.value = k ? k.sla || '' : '';
+      if (ratingInput && !agreementDirty && document.activeElement !== ratingInput) ratingInput.value = String(k ? k.hodnoceni || 0 : 0);
+      crmStav(el);
       if (k) {
         pis(el, 'kpJmeno', k.jmeno);
         pis(el, 'kpOdkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
           (k.mesto ? ', ' + k.mesto : ''));
         pis(el, 'kpZnak', iniciala(k.jmeno));
+      } else {
+        pis(el, 'kpJmeno', 'No client selected');
+        pis(el, 'kpOdkud', 'Return to Relationships and choose an existing client.');
       }
       pis(el, 'kpSla', k ? String(k.sla || 'No SLA') : 'No client selected');
       pis(el, 'kpHodnoceni', k ? String(k.hodnoceni || 'Not rated') : '');

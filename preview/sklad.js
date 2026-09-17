@@ -329,17 +329,11 @@ window.Etalon = window.Etalon || {};
   // z něj přečíst, co se kde liší, a rozdílů je devět.
   // ============================================================
 
-  // web a stitky (CRM vlna 18, migrace 16 v data.js) TU SCHVÁLNĚ NEJSOU:
-  // sloupec klienti.web zakládá až migrace 0012, kterou spouští David
-  // rukou, a PostgREST odmítne celý řádek, ve kterém stojí sloupec,
-  // který tabulka nemá. Do té doby jdou obě pole nahoru v data jsonb
-  // přes zbytek(z, K_KLIENTI) a dolů je vrací sData(), takže nic
-  // nepadá a nic se neztrácí; ověřeno 4. 9. 2026 průchodem
-  // nahoru(dolu(z)) nad kartou s web i stitky, obě pole zpátky beze
-  // změny. Sem web přibude samostatným commitem po spuštění 0012,
-  // spolu s 'aktivity' v KOLEKCE_NAHORU (docs/41-vlna18.md, oddíl 6, bod 8).
+  // Sloupec web z migrace 0012 je ověřený na serveru 8. 9. 2026.
+  // Staré řádky mohou mít web pouze v data, proto čtení drží fallback.
+  // Štítky a rozšíření CRM zůstávají v JSONB beze ztráty.
   var K_KLIENTI = ['id', 'jmeno', 'ico', 'kontakt', 'odkud', 'mesto',
-                   'poznamka', 'prvni', 'zdroj', 'stav', 'zdrojUrl'];
+                   'poznamka', 'prvni', 'zdroj', 'stav', 'zdrojUrl', 'web'];
   var K_ZAKAZKY = ['id', 'cislo', 'klient', 'nazev', 'typ', 'faze', 'cena',
                    'zaloha', 'termin', 'odhad', 'dalsiKrok', 'odkazy',
                    'checklist', 'historie', 'kdo'];
@@ -368,12 +362,13 @@ window.Etalon = window.Etalon || {};
           stav: retez(z.stav),
           // Malé u, viz PAST S VELKÝMI PÍSMENY v hlavičce.
           zdrojurl: retez(z.zdrojUrl),
+          web: retez(z.web),
           data: zbytek(z, K_KLIENTI),
           smazano: false
         };
       },
       dolu: function (r) {
-        return sData({
+        var klient = sData({
           id: r.id,
           jmeno: retez(r.jmeno),
           ico: retez(r.ico),
@@ -384,8 +379,11 @@ window.Etalon = window.Etalon || {};
           prvni: retez(r.prvni),
           zdroj: retez(r.zdroj),
           stav: retez(r.stav),
-          zdrojUrl: retez(r.zdrojurl)
+          zdrojUrl: retez(r.zdrojurl),
+          web: retez(r.web)
         }, r.data);
+        if (r.web || !objekt(r.data).web) klient.web = retez(r.web);
+        return klient;
       }
     },
 
@@ -1195,12 +1193,31 @@ window.Etalon = window.Etalon || {};
       a ten řádek by dolů nepřišel NIKDY. Řádek stažený dvakrát je
       totožný a nic nezmění, řádek nestažený nikdy je ztracená práce. */
   function ctiTabulku(tabulka, znacka) {
-    var cesta = '/rest/v1/' + tabulka + '?select=*&order=zmeneno.asc';
+    // PostgREST omezuje počet řádků i bez limitu v dotazu. Druhý klíč
+    // drží stejné pořadí u hromadných importů se shodným zmeneno.
+    var klic = tabulka === 'profily' ? 'uid' : 'id';
+    var cesta = '/rest/v1/' + tabulka + '?select=*&order=zmeneno.asc,' + klic + '.asc';
     if (znacka) cesta += '&zmeneno=gte.' + encodeURIComponent(znacka);
-    return sPodpisem('GET', cesta, null, null).then(function (o) {
-      if (!o.ok) throw pojmenuj(o, tabulka);
-      return Array.isArray(o.telo) ? o.telo : [];
-    });
+    var vse = [];
+    function stranka() {
+      return sPodpisem('GET', cesta + '&offset=' + vse.length + '&limit=' + DAVKA,
+        null, { Prefer: 'count=exact' }).then(function (o) {
+        if (!o.ok) throw pojmenuj(o, tabulka);
+        if (!Array.isArray(o.telo)) throw new Error('Invalid database response: ' + tabulka);
+        var rozsah = o.hlavicky && o.hlavicky.get('content-range');
+        var shoda = rozsah && /\/(\d+)$/.exec(rozsah);
+        var celkem = shoda ? Number(shoda[1]) : null;
+        vse = vse.concat(o.telo);
+        if (celkem !== null && vse.length >= celkem) return vse;
+        if (!o.telo.length) {
+          if (celkem !== null && vse.length < celkem) throw new Error('Incomplete database response: ' + tabulka);
+          return vse;
+        }
+        if (celkem === null && o.telo.length < DAVKA) return vse;
+        return stranka();
+      });
+    }
+    return stranka();
   }
 
   /** Zapsání stažených řádků do dat.
@@ -1473,6 +1490,7 @@ window.Etalon = window.Etalon || {};
     var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
+    var puvodniFronta = d.fronta().slice();
 
     return poRade(poradi, function (kolekce) {
       if (kolekce === 'firma') {
@@ -1517,7 +1535,7 @@ window.Etalon = window.Etalon || {};
     }).then(function () {
       // Fronta i stín se srovnají: od téhle chvíle je "co je v přístroji"
       // a "co je nahoře" totéž a fronta se plní jen dalšími změnami.
-      d.frontaUber(d.fronta().slice());
+      d.frontaUber(puvodniFronta);
       d.stinZnovu();
       // Značka se zapisuje HNED po odeslání, ne až po stažení pod ním.
       // Odeslání je to, co si člověk objednal, a to už proběhlo; kdyby

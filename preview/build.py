@@ -170,7 +170,7 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 # přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
 OBRAZOVKY = [
     ("21-uvod", "uvod", "First run"),
-    ("36-prehled", "prehled", "Home"),
+    ("36-prehled", "prehled", "Overview"),
     ("02-nabidka", "nabidka", "Main menu"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Job detail"),
@@ -189,6 +189,7 @@ OBRAZOVKY = [
     # registrace zaklada predem jako prazdny skeleton, aby agent vlny 5B
     # nemusel sahat do build.py (vlastnictvi souboru, docs/22-agenti.md).
     ("37-kalendar", "kalendar", "Calendar"),
+    ("50-seo", "seo", "SEO"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
     # LAutomation, viz docs/27-vlna8.md, oddíl 5. Dva moduly nad cizí
@@ -462,12 +463,15 @@ def dock(aktivni: str, prochozi: bool) -> str:
     # NEU: medailon je velke tactile tlacitko, tridy medailon a zari
     # zustavaji kvuli gestum a prstenci v app.js.
     medailon = (
-        '<button%s class="medallion zari neu-btn" '
-        'aria-label="Main menu, arrow up for actions">'
-        '<i class="zar"></i><i class="lem"></i><i class="ring"></i>'
-        '<i class="face"><i class="pecka"></i><i class="pecka"></i>'
-        '<i class="pecka"></i></i>'
-        "</button>" % (" data-medailon" if prochozi else "")
+        '<button%s class="medallion menu-spoustec neu-btn" '
+        'aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false">'
+        '<i class="lem"></i><i class="face">'
+        '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'
+        '<rect x="4" y="4" width="6" height="6" rx="2"/>'
+        '<rect x="14" y="4" width="6" height="6" rx="2"/>'
+        '<rect x="4" y="14" width="6" height="6" rx="2"/>'
+        '<rect x="14" y="14" width="6" height="6" rx="2"/>'
+        '</svg></i></button>' % (" data-medailon" if prochozi else "")
     )
     return (
         '<div class="dock neu-card"%s>\n'
@@ -611,8 +615,12 @@ def paprsky(stem: str) -> str:
 
 def propoj(stem: str, frag: str) -> str:
     """Z fragmentu galerie udělá obrazovku appky."""
-    t = frag.replace('<i class="notch"></i>\n', "")
-    t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*\n', "\n", t, flags=re.S)
+    # Starší fragmenty jsou víceřádkové, pět CRM fragmentů je záměrně
+    # zhuštěných do jediné řádky. Odstranění falešné telefonní lišty proto
+    # nesmí záviset na zalomení zdroje: neviditelný flexový statusbar by na
+    # stole rezervoval 48 px a odsunul celou pracovní plochu doprava.
+    t = re.sub(r'\s*<i class="notch"></i>\s*', "\n", frag)
+    t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*', "\n", t, flags=re.S)
     # Plátno paprsků jako první dítě .screen, jen v appce (viz paprsky).
     t = re.sub(
         r'(<div class="screen[^"]*"[^>]*>)',
@@ -1074,7 +1082,7 @@ def zkontroluj_syntaxi(skript: str) -> None:
     # build.py se ani nenacte. FileNotFoundError je potomek OSError,
     # takze druhe jmeno chyta zbytek pripadu, kdy node na stroji je,
     # ale spustit se neda (prava, rozbity symlink).
-    except FileNotFoundError, OSError:
+    except (FileNotFoundError, OSError):
         print("syntaxe sestavení: node nenalezen, kontrola přeskočena")
         return
     if hotovo.returncode != 0:
@@ -1228,6 +1236,8 @@ def sestav_appku(css: str) -> str:
         if not frag:
             continue
         styl, obrazovka = vyrez_obrazovku(propoj(stem, bez_ukazky(frag, psane)))
+        if re.search(r'class="(?:[^"]*\s)?(?:statusbar|notch)(?:\s[^"]*)?"', obrazovka):
+            raise ValueError(f"{stem}: app output still contains a simulated phone status element")
         if styl.strip():
             styly.append(styl.strip())
         pohledy.append(
@@ -1279,9 +1289,9 @@ def sestav_appku(css: str) -> str:
         if not r.startswith("//# sourceMappingURL")
     )
     # Motion (motion.dev) je přibalený stejně jako Lenis v preview/motion/
-    # (viz tamní README.md). Jde hned za Lenis, aby window.Motion existoval,
-    # než se po něm sáhne integrační vrstva motion.js níže: ta bez něho
-    # vrací hotovo:false a appka běží dál, takže prázdný soubor je jako
+    # (viz tamní README.md). Jde hned za Lenis, aby window.Motion
+    # existoval, než se po něm sáhne integrační vrstva motion.js níže: ta bez
+    # něho vrací hotovo:false a appka běží dál, takže prázdný soubor je jako
     # u Lenis dovolený stav a sestavení projde. Odkaz na mapu se odřezává
     # ze stejného důvodu: mapa v sestavení není a devtools by ji marně
     # hledaly.
@@ -1338,6 +1348,14 @@ def sestav_appku(css: str) -> str:
                 # všude tady: Etalon.motion pak vznikne bez knihovny
                 # (hotovo:false) a appka běží dál.
                 "motion.js",
+                # Jednotná sada lokálních SVG značek z Lucide nahrazuje
+                # typografické +, -, x a sponku i v obsahu vloženém později.
+                # Stojí před moduly; MutationObserver pak pokryje jejich render.
+                "ikony.js",
+                # premium.js sits above the existing motion contract. It only
+                # decorates rendered controls and keeps safe fallbacks when
+                # newer observers or precise pointers are unavailable.
+                "premium.js",
                 "qr.js",
                 "sablony.js",
                 "soucastky.js",
@@ -1348,6 +1366,8 @@ def sestav_appku(css: str) -> str:
                 # if (window.Etalon.kokonut), takže prázdný soubor nic
                 # nepoloží. Vlna 15, 2. září.
                 "kokonut.js",
+                "vendor/floating-ui/core-1.8.0.umd.min.js",
+                "vendor/floating-ui/dom-1.8.0.umd.min.js",
                 "kresba.js",
                 # kresby.js hned za kresba.js: 17 kreseb z bklit
                 # (Etalon.kresby, K2) si od kresba.js bere bublinu,
@@ -1380,9 +1400,17 @@ def sestav_appku(css: str) -> str:
         + "\n"
         + cti("surface.css")
         + "\n"
+        + cti("neu.css")
+        + "\n"
+        + cti("console.css")
+        + "\n"
         + cti("chart-design.css")
         + "\n"
-        + cti("neu.css")
+        + cti("crm-console.css")
+        + "\n"
+        # The premium layer is last on purpose: it unifies finish and tactile
+        # response without changing the measured layout of individual screens.
+        + cti("premium.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -1739,6 +1767,9 @@ def sestav_galerii(css: str) -> str:
   window.Etalon = window.Etalon || {};
 </script>
 <script>
+%s
+</script>
+<script>
   document.addEventListener('click', function (e) {
     var u = e.target.closest('.drawer > .uchop');
     if (u) u.parentNode.classList.toggle('ven');
@@ -1770,17 +1801,15 @@ def sestav_galerii(css: str) -> str:
         + "\n"
         + (PREVIEW / "surface.css").read_text(encoding="utf-8")
         + "\n"
-        + (
-            (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
-            if (PREVIEW / "chart-design.css").exists()
-            else ""
-        )
-        + "\n"
-        + (PREVIEW / "neu.css").read_text(encoding="utf-8"),
+        + (PREVIEW / "neu.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),
         POZNAMKY,
+        (PREVIEW / "ikony.js").read_text(encoding="utf-8"),
     )
 
 
@@ -1860,7 +1889,7 @@ def zkontroluj_zapsane(cesty) -> list:
             hotovo = subprocess.run(
                 ["node", "--check", str(sw)], capture_output=True, text=True
             )
-        except OSError, ValueError:
+        except (OSError, ValueError):
             print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
         else:
             if hotovo.returncode != 0:
@@ -2013,10 +2042,23 @@ def main() -> int:
     zakazane = [
         chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)
     ]
+    # Entity jsou druhá cesta, kterou se zakázaný glyf dostane do výstupu:
+    # v zdroji je ASCII, v okně U+2212. Naměřeno 10. 9. 2026 na &minus;
+    # v 29-board.html a jinde; brána tehdy mlčela, protože četla jen znaky.
+    zakazane_entity = [
+        "&minus;", "&ndash;", "&mdash;", "&horbar;", "&hyphen;",
+        "&#8210;", "&#8211;", "&#8212;", "&#8213;", "&#8214;", "&#8215;",
+        "&#x2010;", "&#x2011;", "&#x2012;", "&#x2013;", "&#x2014;",
+        "&#x2015;", "&#x2212;", "&#8722;",
+    ]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):
         p = [c for c in zakazane if c in obsah]
         if p:
             print("POZOR, v %s jsou pomlčky: %r" % (jmeno, p))
+            return 1
+        e = [ent for ent in zakazane_entity if ent in obsah]
+        if e:
+            print("POZOR, v %s jsou entity zakázaných pomlček: %r" % (jmeno, e))
             return 1
 
     # Jedno pravidlo pro obojí: vymyšlená data nesmí být nikde. Dřív se

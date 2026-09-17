@@ -70,21 +70,20 @@
   --press: cubic-bezier(0.4, 0, 0.2, 1);
 
   --t-stisk: 0.08s;
-  --t-navrat: 0.25s;
-  --t-prichod: 0.225s;
+  --t-navrat: 0.20s;
+  --t-prichod: 0.195s;
   /* --t-vysun 0.42s tu bylo do 19. srpna a je pryč. Držela ho jediná
      věc, vysouvací plocha .sheet, a ta si dobu bere ze systému
      (--t-plocha-in a --t-plocha-out v etalon.css). Token, který nikdo
      nepoužívá, se v tomhle souboru nenechává: pak se jednou nasadí na
      něco jiného jen proto, že tu je. */
 
-  /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
-     větší se protáhne přes rozpočet 420 ms. */
-  --t-radek: 32ms;
-  /* Dojezd jedné lamely. Čtyři kroky po 32 ms a k tomu 0.28 s dojezdu
-     je 0.408 s, tedy pod stropem 420 ms. Strop na počet kroků drží
-     pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
-  --t-lamela: 0.28s;
+  /* Rozestup mezi lamelami při příchodu. Dvacet milisekund drží sled
+     čitelný, ale odpověď už nepůsobí jako čekání na další obrazovku. */
+  --t-radek: 20ms;
+  /* Jedna lamela dojede za 0.2 s; se čtyřmi kroky končí celý sled za
+     0.28 s. Pohyb má stále hmotu, ale nepřesahuje běžný reakční práh. */
+  --t-lamela: 0.20s;
   /* Dojezd hodnoty. Sloupec grafu, hladina nádrže, pruh postupu: čísla,
      která se čtou z délky. PRUŽINA SEM NESMÍ, a je to pravidlo, ne
      vkus: pružina překmitne, a překmit na sloupci znamená, že sloupec
@@ -318,11 +317,10 @@
    se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
    dopočítá CSS.
 
-   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš čtyři kroky,
-   dojezd 0.28 s. Dohromady 0.408 s i pro dvacet řádků, protože strop na
+   Rozpočet, spočítaný a ne odhadnutý: krok 20 ms, nejvýš čtyři kroky,
+   dojezd 0.20 s. Dohromady 0.28 s i pro dvacet řádků, protože strop na
    počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
-   Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
-   atrakce, ne mechanika.
+   Bez stropu by dlouhý seznam reagoval jako prezentace, ne jako nástroj.
 
    PĚT KROKŮ TU BYLO DO 21. SRPNA A SLED VYCHÁZEL NA 0.44 S. Doktrína
    té doby měla strop 0.45 s, takže se vešel; nový strop je 420 ms a
@@ -345,11 +343,12 @@
    animace držela svůj poslední snímek, neměl stisk značky v nabídce
    kam sednout a prst nedostal odpověď.
 
-   Změřeno na sestavené appce, ne odhadnuto: po přechodu na Nabídku
-   trvalo 527 ms, než ťuknutí do značky modulu vůbec něco změnilo,
-   ačkoliv samotná animace dojela ve 370 ms. Zbytek byla výplň, kterou
-   pak sundal úklid v pohyb.js. S backwards drží animace styl jen
-   dokud opravdu jede, a klidový stav si po ní vezme prvek sám. Výplň
+   Původní měření na sestavené appce ukázalo po přechodu do Nabídky
+   527 ms do první reakce značky. Současný tok nevynucuje layout při
+   prvním nájezdu, používá 0.28s sled a stejné uzly/reflektory znovu
+   nevěší; automatická sonda v září naměřila první snímek do 18 ms.
+   Backwards drží styl jen po skutečnou dobu animace a klidový stav si
+   po ní vezme prvek sám. Výplň
    dopředu si nechávají jen animace, které nekončí v klidovém stavu,
    tedy odchod obrazovky, úbytek řádku a dohasnutí kontrolky.
    ============================================================ */
@@ -1916,9 +1915,8 @@ body.plochy::after { display: none; }
    transform 250 ms --ease-inout, tedy symetrická křivka bez dosednutí.
    Naměřeno na sestavené appce, obrazovka knihovna, kůže plochy:
    .q-vypinac transition-property "background-color", 0.25 s, a ::before
-   totéž s transform. Teď je to táž pružina jako u kolíku slotu v liště
-   (etalon.css, .dock .slot::before): 260 ms s překmitem 4,5 procenta,
-   protože obojí je hmota, která zapadá do dorazu. Barva dráhy jde za
+   totéž s transform. Teď používá 260 ms s překmitem 4,5 procenta,
+   protože je to hmota, která zapadá do dorazu. Barva dráhy jde za
    --t-stav: stav se rozsvítí, nedojíždí.
 
    Táž pružina, ne nová --sk-pruzina. vkus.md P5 dovoluje jednu novou
@@ -3343,22 +3341,6 @@ body.plochy .volic .seg {
   transition-duration: 50ms, var(--t-pruzina-karta);
   transition-timing-function: var(--ease-out, ease), var(--pruzina-karta);
 }
-body.plochy .dock .bok-p.on {
-  background-color: color-mix(in srgb, var(--akcent) 10%, transparent);
-}
-body.plochy .dock .bok-p::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
-              0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
-  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
-}
-body.plochy .dock .bok-p.on::before,
-body.plochy .dock .bok-p:focus-visible::before { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
   /* Najetí na nedosednutý řádek: tón z app.css (--dotek) zůstává,
      tady se jen srovnává doba na --t-stav, protože stav se rozsvítí,

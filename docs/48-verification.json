@@ -1,0 +1,418 @@
+{
+  "verified_at": "2026-09-14T21:20:19.215415+00:00",
+  "base_commit": "96e1be0cdc50d0c1393a49ec70788a4d3d5c6c5d",
+  "artifact_sha256": {
+    "index.html": "95e37a33b0254ada5ab0fd12f4df6c86f19f18c90d78a01724b2c27d3262be7f",
+    "nahled/index.html": "dfbf5043e8eb8eebaa271baa43ec5408291798ee0cf3e718e07082250df6c7fa",
+    "sw.js": "303301de5dbdf12b3a8b387cd6b813b5217d913860b064441516d02819b17f54"
+  },
+  "checks_passed": 26,
+  "checks_total": 26,
+  "checks": [
+    {
+      "name": "build",
+      "command": "python3 preview/build.py",
+      "exit_code": 0,
+      "seconds": 2.7,
+      "log": "/tmp/papayai-finish/final/build.log"
+    },
+    {
+      "name": "check",
+      "command": "node preview/check.js",
+      "exit_code": 0,
+      "seconds": 74.0,
+      "log": "/tmp/papayai-finish/final/check.log"
+    },
+    {
+      "name": "shoda",
+      "command": "node preview/shoda.js --prisne",
+      "exit_code": 0,
+      "seconds": 118.1,
+      "log": "/tmp/papayai-finish/final/shoda.log"
+    },
+    {
+      "name": "projdi",
+      "command": "node preview/projdi.js",
+      "exit_code": 0,
+      "log": "/tmp/papayai-finish/final/projdi-retest.log",
+      "retested": true
+    },
+    {
+      "name": "pretek",
+      "command": "node preview/pretek.js",
+      "exit_code": 0,
+      "seconds": 286.4,
+      "log": "/tmp/papayai-finish/final/pretek.log"
+    },
+    {
+      "name": "premium-nasucho",
+      "command": "node preview/premium-nasucho.js",
+      "exit_code": 0,
+      "seconds": 6.0,
+      "log": "/tmp/papayai-finish/final/premium-nasucho.log"
+    },
+    {
+      "name": "surface-nasucho",
+      "command": "node preview/surface-nasucho.js",
+      "exit_code": 0,
+      "seconds": 1.8,
+      "log": "/tmp/papayai-finish/final/surface-nasucho.log"
+    },
+    {
+      "name": "neu-nasucho",
+      "command": "node preview/neu-nasucho.js",
+      "exit_code": 0,
+      "log": "/tmp/papayai-finish/final/neu-retest.log",
+      "retested": true
+    },
+    {
+      "name": "menu-coherence-nasucho",
+      "command": "node preview/menu-coherence-nasucho.js",
+      "exit_code": 0,
+      "seconds": 15.8,
+      "log": "/tmp/papayai-finish/final/menu-coherence-nasucho.log"
+    },
+    {
+      "name": "menu-motion-nasucho",
+      "command": "node preview/menu-motion-nasucho.js",
+      "exit_code": 0,
+      "seconds": 208.6,
+      "log": "/tmp/papayai-finish/final/menu-motion-nasucho.log"
+    },
+    {
+      "name": "grafy-test",
+      "command": "node preview/grafy-test.js",
+      "exit_code": 0,
+      "seconds": 5.5,
+      "log": "/tmp/papayai-finish/final/grafy-test.log"
+    },
+    {
+      "name": "motion-nasucho",
+      "command": "node preview/motion-nasucho.js",
+      "exit_code": 0,
+      "seconds": 3.6,
+      "log": "/tmp/papayai-finish/final/motion-nasucho.log"
+    },
+    {
+      "name": "ikony-nasucho",
+      "command": "node preview/ikony-nasucho.js",
+      "exit_code": 0,
+      "seconds": 0.4,
+      "log": "/tmp/papayai-finish/final/ikony-nasucho.log"
+    },
+    {
+      "name": "shoda-test",
+      "command": "node preview/shoda-test.js",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "log": "/tmp/papayai-finish/final/shoda-test.log"
+    },
+    {
+      "name": "stul",
+      "command": "node preview/stul.js",
+      "exit_code": 0,
+      "seconds": 348.8,
+      "log": "/tmp/papayai-finish/final/stul.log"
+    },
+    {
+      "name": "elevace",
+      "command": "node preview/elevace.js",
+      "exit_code": 0,
+      "seconds": 10.8,
+      "log": "/tmp/papayai-finish/final/elevace.log"
+    },
+    {
+      "name": "skeu-test",
+      "command": "node preview/skeu-test.js",
+      "exit_code": 0,
+      "seconds": 212.9,
+      "log": "/tmp/papayai-finish/final/skeu-test.log"
+    },
+    {
+      "name": "kompozice-test",
+      "command": "node preview/kompozice-test.js",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "log": "/tmp/papayai-finish/final/kompozice-test.log"
+    },
+    {
+      "name": "table-surfaces",
+      "command": "PAPAYAI_TABLE_SURFACES_ONLY=1 node preview/neu-nasucho.js",
+      "exit_code": 0,
+      "seconds": 4.9,
+      "log": "/tmp/papayai-finish/final/table-surfaces.log"
+    },
+    {
+      "name": "lovec",
+      "command": "node lovec/nasucho.js",
+      "exit_code": 0,
+      "seconds": 14.4,
+      "log": "/tmp/papayai-finish/final/lovec.log"
+    },
+    {
+      "name": "tym",
+      "command": "node tym/nasucho.js",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "log": "/tmp/papayai-finish/final/tym.log"
+    },
+    {
+      "name": "seo",
+      "command": "node seo/nasucho.js",
+      "exit_code": 0,
+      "seconds": 1.5,
+      "log": "/tmp/papayai-finish/final/seo.log"
+    },
+    {
+      "name": "ios",
+      "command": "python3 ios/Papayai/nasucho.py",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "log": "/tmp/papayai-finish/final/ios.log"
+    },
+    {
+      "name": "store",
+      "command": "python3 ios/Papayai/store.py",
+      "exit_code": 0,
+      "seconds": 3.8,
+      "log": "/tmp/papayai-finish/final/store.log"
+    },
+    {
+      "name": "mezery",
+      "command": "node preview/mezery.js",
+      "exit_code": 0,
+      "log": "/tmp/papayai-finish/spacing-verification-final.log"
+    },
+    {
+      "name": "kompozice",
+      "command": "node preview/kompozice.js",
+      "exit_code": 0,
+      "log": "/tmp/papayai-finish/composition-verification-final.log"
+    }
+  ],
+  "screenshots": {
+    "count": 336,
+    "unique": 336,
+    "widths": [
+      402,
+      1024,
+      1440,
+      1920
+    ],
+    "views": 42,
+    "bad": []
+  },
+  "clients_1000": {
+    "runs": 5,
+    "first_batch": 30,
+    "load_more_total": 60,
+    "ms": [
+      334.8,
+      334.4,
+      334.2,
+      331.3,
+      331.7
+    ],
+    "min_ms": 331.3,
+    "max_ms": 334.8
+  },
+  "review": {
+    "passed": true,
+    "security_concerns": [],
+    "logic_errors": [],
+    "suggestions": [
+      {
+        "file": "preview/neu-nasucho.js",
+        "location": "Documents panel assertions and TABLE_SURFACE_MEASUREMENTS output",
+        "suggestion": "Optionally append documentPanels, including measured inset and heading/row coordinates, to the emitted measurements. The new assertions execute, but the final '56 real owner/skin/viewport checks' count describes the existing measurements array, not the additional Documents checks. Persisting their values would make future screenshot-to-log verification easier.",
+        "blocking": false
+      },
+      {
+        "file": "preview/screens/48-dokumenty.html",
+        "location": "lines 100-105 and 109-116",
+        "suggestion": "Keep release wording scoped to one empty-state message in the Orders panel. The separate pre-existing 'Empty' demonstration in the main column still contains 'No orders yet'; this diff removes the duplicate inside Orders, not every occurrence across Documents. This is not a newly introduced regression.",
+        "blocking": false
+      }
+    ],
+    "summary": "PASS for the inspected source diff: no genuine new security or logic defect found. The 24px inset now uses the same selector as framed list-owning side panels, including grid-nested Documents panels; nested rows delegate horizontal inset, and nested stats/callouts do not add another raised surface. Removing the static Orders empty state is supported by the existing renderer in preview/moduly/99-provoz.js:428-439. Visually inspected documents-final.png: Orders and Handover have clear insets, Handover heading and rows align, and the visible Orders panel has one empty-state message without clipping. Existing inset RED, final table-surface PASS, and final 24px style evidence were inspected. Independently ran the pure radius regression: 5 cases passed; git diff --check -- preview exited 0. Radius aggregation correctly unifies joined corner arrangements while retaining distinct nonzero sizes; geometry-only reveal/animation overrides remain confined to the composition harness and match the production reveal selectors. Inspected tracked preview source diffs and all three new source test files, not generated HTML/graph outputs. The 641 added source lines had no shell/eval/pickle/Unicode-dash scan matches, and the supplied secret scan had zero findings. No builds, repository edits, commits, or pushes were performed. Only this requested JSON artifact was written. Composition/spacing calibration and the parent's final matrix remain outside this PASS; updated baselines in the concurrent diff are not evidence that the full prerelease matrix is green."
+  },
+  "previous_attempts": {
+    "sequential": [
+      {
+        "name": "build",
+        "command": "python3 preview/build.py",
+        "exit_code": 0,
+        "seconds": 2.7,
+        "log": "/tmp/papayai-finish/final/build.log"
+      },
+      {
+        "name": "check",
+        "command": "node preview/check.js",
+        "exit_code": 0,
+        "seconds": 74.0,
+        "log": "/tmp/papayai-finish/final/check.log"
+      },
+      {
+        "name": "shoda",
+        "command": "node preview/shoda.js --prisne",
+        "exit_code": 0,
+        "seconds": 118.1,
+        "log": "/tmp/papayai-finish/final/shoda.log"
+      },
+      {
+        "name": "projdi",
+        "command": "node preview/projdi.js",
+        "exit_code": 1,
+        "seconds": 150.9,
+        "log": "/tmp/papayai-finish/final/projdi.log"
+      },
+      {
+        "name": "pretek",
+        "command": "node preview/pretek.js",
+        "exit_code": 0,
+        "seconds": 286.4,
+        "log": "/tmp/papayai-finish/final/pretek.log"
+      },
+      {
+        "name": "premium-nasucho",
+        "command": "node preview/premium-nasucho.js",
+        "exit_code": 0,
+        "seconds": 6.0,
+        "log": "/tmp/papayai-finish/final/premium-nasucho.log"
+      },
+      {
+        "name": "surface-nasucho",
+        "command": "node preview/surface-nasucho.js",
+        "exit_code": 0,
+        "seconds": 1.8,
+        "log": "/tmp/papayai-finish/final/surface-nasucho.log"
+      },
+      {
+        "name": "neu-nasucho",
+        "command": "node preview/neu-nasucho.js",
+        "exit_code": 1,
+        "seconds": 2.1,
+        "log": "/tmp/papayai-finish/final/neu-nasucho.log"
+      },
+      {
+        "name": "menu-coherence-nasucho",
+        "command": "node preview/menu-coherence-nasucho.js",
+        "exit_code": 0,
+        "seconds": 15.8,
+        "log": "/tmp/papayai-finish/final/menu-coherence-nasucho.log"
+      },
+      {
+        "name": "menu-motion-nasucho",
+        "command": "node preview/menu-motion-nasucho.js",
+        "exit_code": 0,
+        "seconds": 208.6,
+        "log": "/tmp/papayai-finish/final/menu-motion-nasucho.log"
+      },
+      {
+        "name": "grafy-test",
+        "command": "node preview/grafy-test.js",
+        "exit_code": 0,
+        "seconds": 5.5,
+        "log": "/tmp/papayai-finish/final/grafy-test.log"
+      },
+      {
+        "name": "motion-nasucho",
+        "command": "node preview/motion-nasucho.js",
+        "exit_code": 0,
+        "seconds": 3.6,
+        "log": "/tmp/papayai-finish/final/motion-nasucho.log"
+      },
+      {
+        "name": "ikony-nasucho",
+        "command": "node preview/ikony-nasucho.js",
+        "exit_code": 0,
+        "seconds": 0.4,
+        "log": "/tmp/papayai-finish/final/ikony-nasucho.log"
+      },
+      {
+        "name": "shoda-test",
+        "command": "node preview/shoda-test.js",
+        "exit_code": 0,
+        "seconds": 0.6,
+        "log": "/tmp/papayai-finish/final/shoda-test.log"
+      },
+      {
+        "name": "stul",
+        "command": "node preview/stul.js",
+        "exit_code": 0,
+        "seconds": 348.8,
+        "log": "/tmp/papayai-finish/final/stul.log"
+      },
+      {
+        "name": "elevace",
+        "command": "node preview/elevace.js",
+        "exit_code": 0,
+        "seconds": 10.8,
+        "log": "/tmp/papayai-finish/final/elevace.log"
+      },
+      {
+        "name": "skeu-test",
+        "command": "node preview/skeu-test.js",
+        "exit_code": 0,
+        "seconds": 212.9,
+        "log": "/tmp/papayai-finish/final/skeu-test.log"
+      },
+      {
+        "name": "kompozice-test",
+        "command": "node preview/kompozice-test.js",
+        "exit_code": 0,
+        "seconds": 0.1,
+        "log": "/tmp/papayai-finish/final/kompozice-test.log"
+      },
+      {
+        "name": "table-surfaces",
+        "command": "PAPAYAI_TABLE_SURFACES_ONLY=1 node preview/neu-nasucho.js",
+        "exit_code": 0,
+        "seconds": 4.9,
+        "log": "/tmp/papayai-finish/final/table-surfaces.log"
+      },
+      {
+        "name": "lovec",
+        "command": "node lovec/nasucho.js",
+        "exit_code": 0,
+        "seconds": 14.4,
+        "log": "/tmp/papayai-finish/final/lovec.log"
+      },
+      {
+        "name": "tym",
+        "command": "node tym/nasucho.js",
+        "exit_code": 0,
+        "seconds": 0.6,
+        "log": "/tmp/papayai-finish/final/tym.log"
+      },
+      {
+        "name": "seo",
+        "command": "node seo/nasucho.js",
+        "exit_code": 0,
+        "seconds": 1.5,
+        "log": "/tmp/papayai-finish/final/seo.log"
+      },
+      {
+        "name": "ios",
+        "command": "python3 ios/Papayai/nasucho.py",
+        "exit_code": 0,
+        "seconds": 0.1,
+        "log": "/tmp/papayai-finish/final/ios.log"
+      },
+      {
+        "name": "store",
+        "command": "python3 ios/Papayai/store.py",
+        "exit_code": 0,
+        "seconds": 3.8,
+        "log": "/tmp/papayai-finish/final/store.log"
+      }
+    ],
+    "notes": [
+      "Initial Clients timing506.5ms exceeded500ms; unchanged source passed five isolated334ms-range trials and full projdi rerun.",
+      "Initial default neu inspected a :has-triggered CSS transition before completion. Shared waitForPanelFaces now waits natural finite transitions; original frame/inset thresholds unchanged.",
+      "Earlier concurrent motion/grafy runs had transient timing failures. Final serial runs passed unchanged motion assertions; no speculative lifecycle patch merged.",
+      "Spacing reported a non-blocking cross-skin ink-utilization warning; no baseline regression, console error or overflow."
+    ]
+  },
+  "scope": "Isolated browser/fixtures; no authenticated Supabase account or live business data writes. Native iOS checks are static, not an Xcode device build."
+}

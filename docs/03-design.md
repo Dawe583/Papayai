@@ -701,11 +701,14 @@ Co jakou dobu bere:
 | 200 shorter | popisek pole, otočení značky řazení, ikona |
 | 250 short | tlačítko, jezdec voliče, stránkování |
 | 300 standard | stín plochy, indikátor záložek |
-| 225 enteringScreen | příchod dialogu, hlásky, vysunuté plochy |
-| 195 leavingScreen | jejich odchod |
+| 225 enteringScreen | příchod dialogu, hlášky a vysunuté plochy |
+| 195 leavingScreen | jejich odchod; přechod mezi hlavními obrazovkami běží souběžně 195 ms |
 
-**Příchod je pomalejší než odchod** (225 proti 195). To je celý pohybový
-zákon a nahrazuje pružiny.
+**Dialog přichází pomaleji než odchází** (225 proti 195). Navigace mezi
+hlavními obrazovkami používá 195 ms v obou směrech: stará a nová plocha
+jedou současně a první snímek nesmí čekat na synchronní přepočet layoutu.
+Obsah dosedá v kroku 20 ms s dojezdem 200 ms, nejvýš čtyři kroky, tedy
+celkem 280 ms. To zachovává hmotu bez prodlevy po stisku.
 
 Strop 0.45 s zůstává z minula a MUI ho neporušuje ani v nejdelší době
 (375 ms).
@@ -776,7 +779,7 @@ spadla.
 | **Karta (Card)** | Plocha na elevaci 1 s `overflow: hidden`; hlavička odsazení 16, tělo 16, poslední dítě dole 24, pata 8 s mezerou 8 | `Card/Card.js`, `CardHeader.js`, `CardContent.js`, `CardActions.js` |
 | **Tlačítko** | výška z rastru, odsazení 6 nahoru a dolu a 16 do stran, minimální šířka 64, zaoblení 4, bez elevace, bez verzálek | `Button/Button.js` plus `disableElevation` |
 | **Kruhové tlačítko** | odsazení 8, ikona 24, tedy 40 na 40; malé 5 a 18, velké 12 a 28 | `IconButton/IconButton.js` |
-| **Značka v liště** | kruhové tlačítko na elevaci 4, průměr 40, uvnitř logo jako maska; **bez prstence, bez vroubkování, bez přesahu přes lištu** | nahrazuje Medailon |
+| **Značka v liště** | kruhové tlačítko na elevaci 4, průměr 52 na telefonu, uvnitř čtyřpolová značka pracovního prostoru; **bez plusu, bez prstence, bez vroubkování, bez přesahu**. Ťuknutí, Enter i mezerník pouze otevřou celý rozcestník. Hlasový zápis je samostatný modul v rozcestníku a nahrávání spouští až jeho vlastní ovladač. | nahrazuje Medailon |
 | **Štítek (Chip)** | výška 32, zaoblení 16, písmo 13, popisek odsazený 12 do stran, podklad `rgba(0,0,0,0.08)`; malý 24 s odsazením 8 | `Chip/Chip.js` |
 | **Seznam** | odsazení 8 nahoře a dole, řádek 8 a 16, ikona minimálně 36, hlavní řádek T4, podřádek T5 v barvě vedlejšího textu | `List/List.js`, `ListItemButton.js`, `ListItemText.js` |
 | **Tabulka** | `border-collapse: collapse`, buňka 16, spodní linka 1 bod `#e0e0e0`, hlavička váha 500 s prokladem 24, hustá varianta 6 a 16 | `Table/Table.js`, `TableCell/TableCell.js` |

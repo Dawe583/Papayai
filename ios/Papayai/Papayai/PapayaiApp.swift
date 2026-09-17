@@ -49,8 +49,9 @@
 //                v sestaveném index.html čtyři místa, změřeno
 //                26. srpna. Bez WKNavigationDelegate a WKDownloadDelegate
 //                se soubor neuloží.
-//    odkaz ven   pět odkazů target="_blank" a dvě volání window.open
-//                (LAutomation /app), tedy sedm míst, změřeno tamtéž.
+//    odkaz ven   sedm odkazů target="_blank" a dvě volání window.open
+//                (LAutomation /app a stahování appky v Nastavení),
+//                tedy devět míst. Bez createWebViewWith je odkaz mrtvý.
 //                Bez createWebViewWith je odkaz mrtvý.
 //
 //  CO SE VĚDOMĚ NEDĚLÁ

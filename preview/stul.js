@@ -344,7 +344,8 @@ const SIRKY = [1024, 1194, 1280, 1440, 1920];
    takže se čísla dají porovnávat mezi branami. */
 const TELEFON = { width: 390, height: 844 };
 const VYSKA = 900;
-const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
+// The console is the only shipped material, including migrated glass preferences.
+const SKINY = [['skin-den plochy', 'Den'], ['skin-noc plochy', 'Noc']];
 
 const jenSirka = Number(process.argv[2]) || null;
 const jenPohled = process.argv[3] || null;
@@ -493,9 +494,15 @@ const ZMER = (vstup) => {
   // zbytek dráhy. nejsirsiBlok by tam viděl jen ČELO a hlásil prázdno,
   // i kde žádné není; pravyKraj vidí celou vyplněnou řadu.
   let pravyKraj = 0;
-  [...stage.children].forEach(el => {
+  // The full-width console-layout is only a wrapper. Its main panel is a
+  // real surface, but an empty context column must not hide right whitespace.
+  const konzole = stage.querySelector(':scope > .console-layout');
+  const deti = konzole
+    ? [...konzole.children].flatMap(el => el.matches('.console-aside') ? [...el.children] : [el])
+    : [...stage.children];
+  deti.forEach(el => {
     const r = el.getBoundingClientRect();
-    if (r.height <= 0 || r.width <= 0) return;
+    if (r.height <= 0 || r.width <= 0 || !videt(el)) return;
     if (r.width > nejsirsi) { nejsirsi = r.width; nejsirsiKdo = znacka(el); }
     if (!el.classList.contains('rule') && r.width > nejsirsiBlok) {
       nejsirsiBlok = r.width;
@@ -503,6 +510,18 @@ const ZMER = (vstup) => {
     }
     if (!el.classList.contains('rule') && r.right > pravyKraj) pravyKraj = r.right;
   });
+  const drahy = konzole ? [...konzole.children].map(el => {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    const l = r.left + (parseFloat(s.paddingLeft) || 0);
+    const p = r.right - (parseFloat(s.paddingRight) || 0);
+    const deti = [...el.children].filter(x => videt(x) && !x.matches('.rule') && x.getBoundingClientRect().height > 2);
+    return {
+      draha: znacka(el), bloku: deti.length,
+      obsah: Math.round(p - l),
+      prazdnoVpravo: deti.length ? Math.round(p - Math.max(...deti.map(x => x.getBoundingClientRect().right))) : Math.round(p - l),
+      pretec: Math.max(0, el.scrollWidth - el.clientWidth)
+    };
+  }) : [];
 
   // Průměrná šířka znaku při písmu toho konkrétního prvku.
   const platno = document.createElement('canvas').getContext('2d');
@@ -634,7 +653,8 @@ const ZMER = (vstup) => {
 
   return {
     pretecDok: de.scrollWidth - de.clientWidth,
-    pretecPlochy: Math.max(0, stage.scrollWidth - stage.clientWidth),
+    pretecPlochy: Math.max(0, stage.scrollWidth - stage.clientWidth, ...drahy.map(x => x.pretec)),
+    drahy,
     stage: Math.round(sr.width),
     obsah: Math.round(obsahR - obsahL),
     nejsirsi: Math.round(nejsirsi),
@@ -729,7 +749,8 @@ const ZMER = (vstup) => {
     const D = window.Etalon.data;
     return {
       zakazka: (D.zive()[0] || D.db.zakazky[0] || {}).id || null,
-      klient: (D.db.klienti[0] || {}).id || null
+      klient: (D.db.klienti[0] || {}).id || null,
+      'klient-plus': (D.db.klienti[0] || {}).id || null
     };
   });
 
@@ -821,7 +842,12 @@ const ZMER = (vstup) => {
            prázdno i tam, kde BOKY vedle ČELA zbylé sloupce vyplňují.
            Laťka 40 bodů je z téhož plánu. */
         const prazdnoVpravo = sirka === 1920 ? m.prazdnoVpravo : null;
-        const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > 40;
+        // The command directory is intentionally centered and capped at 960px
+        // after the user rejected full-width tiles. Its exact half-margin is
+        // allowed; a narrower or displaced Menu still fails. Data views keep
+        // the original 40px ceiling. menu-coherence also caps its actual width.
+        const prazdnoLimit = v === 'nabidka' ? Math.max(40, (m.obsah - 960) / 2) : 40;
+        const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > prazdnoLimit;
         if (prazdnoZle) spatne++;
         vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m, prazdnoVpravo });
         console.log(

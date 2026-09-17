@@ -2386,6 +2386,29 @@
    z okolí, třeba akce v patě karty. */
 .q-odkaz.podtrzeny { text-decoration: underline; text-underline-offset: 2px; }
 
+/* TEXTOVE OVLADACE MAJI 44BODOVY CIL, I KDYZ KRESBA ZUSTAVA DROBNÁ.
+   Odkaz, spoust vizitky a razeni v hlavicce maji byt vizualne lehke,
+   proto se jejich radek nenafukuje. Pseudoprvek roztahne jen plochu,
+   kterou vlastni prst. max() zaroven nikdy neoreze delsi text. */
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni) {
+  position: relative;
+}
+:is(.q-odkaz, .q-vizitka-spoust, .q-tabulka-razeni)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--dotyk));
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+/* Board uklada kratka jmena na pulpixel. Presne 44 CSS bodu pak pri
+   diskretnim mereni vlastni jen 43 celych bodu, proto ma spoust malou
+   rezervu na obou hranach. Kresba ani roztec radku se nemeni. */
+.q-vizitka-spoust::after {
+  height: calc(var(--dotyk) + 2px);
+}
+
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
    výchozí; na telefonu se to hodí, protože lišta nahoře nese jen značku
@@ -2885,6 +2908,11 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* iOS momentum: bez prefixu koluje plocha na iPhonu po ukončení
+     dotyku hned, s nim dojede jako nativni scroller. Safari 26+
+     chova momentum same od sebe, prefix zustava pro starsi WebKity
+     na iPadu; Apple HIG to u rolujicich ploch v appce ceka. */
+  -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--ink-3) transparent;
@@ -6026,13 +6054,10 @@ body.plochy .q-drazka > .dil {
      tlačítka */
   background-clip: padding-box, padding-box, border-box;
 }
-/* Rytina a lisování. Token drží etalon.css (oddíl RYTÉ PÍSMO NA
-   PLASTU), tady se jen dosazuje na role, které v něm ještě nejsou:
-   slovo na palci přepínače, znak kolébky, popisek číselníku a nápis
-   voliče jsou popisky na plastu, hodnota číselníku je velké číslo,
-   tedy lisování. !important je nutnost, pohyb.css maže i text-shadow. */
+/* Malé popisky potřebují jeden čitelný obrys, ne druhou rytou hranu.
+   Lisování zůstává jen na velké hodnotě číselníku. */
 body.plochy :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
   .q-cifernik .popis, .q-plotna, .q-napoveda .znak) {
-  text-shadow: 1px 1px 0 var(--sk-ryt-barva) !important;
+  text-shadow: none !important;
 }
 body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }

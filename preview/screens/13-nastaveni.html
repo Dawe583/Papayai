@@ -708,6 +708,20 @@
                       data-akce="packa" data-klic="mikrofon" data-napoveda="Holding the papaya records a note and turns it into text" aria-label="Microphone and transcript"></button>
             </div>
           </div>
+          <!-- Native builds. Direct links to the latest Mac image and the
+               latest iPhone package from GitHub releases. The iPhone
+               package is unsigned and needs SideStore or AltStore. -->
+          <div class="list tight mt2">
+            <div class="row">
+              <span class="k">Mac app</span>
+              <span class="v"><a href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
+            </div>
+            <div class="row">
+              <span class="k">iPhone app</span>
+              <span class="v"><a href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-ios.ipa" target="_blank" rel="noopener">Download IPA</a></span>
+            </div>
+          </div>
+          <div class="txt dim mt1">The iPhone package is unsigned and needs SideStore or AltStore. The Mac image opens with right-click and Open on the first run.</div>
           </div>
         </div>
       </div>
@@ -1029,7 +1043,7 @@
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5V5a3 3 0 0 1 6 0v2.5"/><rect x="6" y="7.5" width="12" height="9" rx="2"/><path d="M12 16.5v4"/></svg>
-          <span class="nm" id="nast-lautomation-nm" data-p="lauPopis">Automation connection, not set</span>
+          <span class="nm" id="nast-lautomation-nm" data-p="lauPopis">Automation, local rules on</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lautomation-obsah" role="region" aria-labelledby="nast-lautomation-nm">
@@ -1069,6 +1083,48 @@
             </div>
             <div class="pod mt1">Read only. The modules look at the queue, sending
               itself stays inside LAutomation.</div>
+          </div>
+        </div>
+
+      <!-- ============================================================
+           PRAVIDLA, blok prepinacu
+           Ctverice z 97-pravidla.js (R5, TICHO, RUNWAY, ZALOHA). Vypnute
+           klice lezi v nastaveni.vypnutaPravidla, prazdne pole znamena
+           vse zapnuto. Prepinac drzi polohu sam a uklada se hned, stejne
+           jako ostatni prepinace na teto obrazovce. Seznam pravidel se
+           tady neopisuje, popisky musi sedet s SEZNAM v 97-pravidla.js.
+           ============================================================ -->
+      <div class="drawer q-harmonika" id="nast-pravidla">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-pravidla-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M5 7.5h14"/></svg>
+          <span class="nm" id="nast-pravidla-nm" data-p="pravidlaPopis">Rules, all on</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-pravidla-obsah" role="region" aria-labelledby="nast-pravidla-nm">
+          <div class="vnitrek">
+          <div class="list tight">
+            <div class="row packa">
+              <span class="k">To invoice</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="R5" aria-label="To invoice"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Silent proposal</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="TICHO" aria-label="Silent proposal"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Runway under the line</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="RUNWAY" aria-label="Runway under the line"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Backup is old</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="pravidlo" data-klic="ZALOHA" aria-label="Backup is old"></button>
+            </div>
+          </div>
+          <div class="txt dim mt1">Switched off rules stay silent everywhere.</div>
           </div>
         </div>
       </div>

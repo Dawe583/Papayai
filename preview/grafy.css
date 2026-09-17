@@ -2628,7 +2628,7 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
    (dvakrát), Zakázkách a Boardu, 6 klíčů na stav (pretek-rohatka.json).
    Menší oblouk zároveň míň ukusuje z rohu: hloubka 0,293 r je 4,1
    místo 5,3. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   border-radius: var(--r-vnitrni);
   background-color: var(--sk-studna-barva);
   background-image: var(--sk-studna);
@@ -2848,6 +2848,12 @@ body.plochy .kresba.prstenec .drazka {
   fill: none;
   stroke: var(--graf-draha);
 }
+/* The light-catching coat is decorative and sits above every data segment.
+   When a segment is inspected it must recede instead of becoming the most
+   opaque circle in the stack. Keeping neighbouring segments at 72% preserves
+   the whole distribution while the selected segment still lifts physically. */
+body.plochy .kresba.prstenec.mirim-nekdo .sk-telo { opacity: 0.28; }
+body.plochy .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
 
 /* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE
@@ -3288,7 +3294,7 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
    NENÍ TO BOX-SHADOW. Je to vrstva výplně nad tokenem --sk-studna
    v témže background-image, takže žebřík elevace zůstává netknutý
    a preview/elevace.js nemá co počítat. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background-image:
     radial-gradient(118% 118% at 46% 40%,
       rgba(17, 24, 39, 0) 56%,
@@ -3450,10 +3456,10 @@ body.plochy .graf-host:not(.kresba-roluje) {
   background: none;
   box-shadow: none !important;
 }
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
-  background: var(--sk-studna-barva);
-  border-radius: var(--r-vnitrni);
-  box-shadow: var(--sk-v) !important;
+body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
+  background:transparent;
+  border-radius:0;
+  box-shadow:none !important;
 }
 body.plochy .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
 body.plochy .kresba .sk-spad-a { stop-opacity: 0.22; }

@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 KOREN = pathlib.Path(__file__).resolve().parents[2]
 OBAL = KOREN / "ios" / "Papayai"
 PBX = OBAL / "Papayai.xcodeproj" / "project.pbxproj"
+WORKFLOW = KOREN / ".github" / "workflows" / "obal.yml"
 
 potize = []
 
@@ -204,6 +205,28 @@ def main():
     print("\nObal pro macOS")
     swift = (OBAL / "Papayai" / "PapayaiApp.swift").read_text(encoding="utf-8")
     rekni("papayai://" in swift, "obal načítá appku z vlastního schématu")
+
+    print("\nBalíčky z GitHub Actions")
+    try:
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+    except OSError as e:
+        workflow = ""
+        rekni(False, "workflow obalu se nedá přečíst: %s" % e)
+    rekni("hdiutil create" in workflow and "Papayai-mac.dmg" in workflow,
+          "workflow vyrábí instalační obraz Papayai-mac.dmg")
+    rekni("hdiutil verify Papayai-mac.dmg" in workflow
+          and "hdiutil attach Papayai-mac.dmg -readonly" in workflow,
+          "workflow DMG ověří a znovu připojí jen ke čtení")
+    rekni("CODE_SIGN_IDENTITY='-'" in workflow
+          and 'grep -q \'Signature=adhoc\'' in workflow,
+          "macOS appka má v CI ad hoc podpis a workflow ho tvrdě ověří")
+    rekni("CODE_SIGNING_ALLOWED=NO" in workflow
+          and "CODE_SIGNING_REQUIRED=NO" in workflow
+          and "Papayai-ios.ipa" in workflow,
+          "telefonní IPA zůstává v CI nepodepsaná")
+    rekni("balicky/Papayai-mac.dmg" in workflow
+          and "balicky/Papayai-ios.ipa" in workflow,
+          "vydání očekává DMG i IPA pod jednoznačnými cestami")
 
     print("\nAppka proti obalu")
     # PROČ SE TOHLE MĚŘÍ PROTI SESTAVENÉ APPCE. Obal drží slib "podá

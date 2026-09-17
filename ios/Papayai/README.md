@@ -1,4 +1,4 @@
-# Papayai pro Mac, obal kolem sestavené appky
+# Papayai pro iOS a macOS, obal kolem sestavené appky
 
 Tenhle projekt nedělá nic než to, že podá hotový `index.html` do WKWebView
 a přibalí ho do aplikace. Žádná logika, žádné vlastní obrazovky. Kdo chce
@@ -14,8 +14,9 @@ Nejrychlejší cesta k appce na ploše přes tenhle projekt nevede. Na
 telefonu i na Macu stačí otevřít appku v Safari a přidat ji na plochu,
 respektive do Docku. Kdo chce doopravdy balíček, spustí v GitHub Actions
 workflow **Obal**: macOS běžec je Mac s Xcode a na veřejném repozitáři
-je zadarmo, takže postaví `.app` i nepodepsaný `.ipa` a nechá je ke
-stažení. Celé to drží `docs/31-bez-xcode.md`.
+je zadarmo, takže postaví `Papayai-mac.dmg` s podepsanou `.app` i
+nepodepsaný `Papayai-ios.ipa` a nechá je ke stažení. Celé to drží
+`docs/31-bez-xcode.md`.
 
 Zbytek tohohle souboru je pro případ, že Xcode po ruce je.
 
@@ -128,7 +129,7 @@ přesně jako mikrofon: nic nespadne, tlačítko jen nedělá nic.
 | Co appka dělá | Kolik míst | Kdo to v obalu obslouží | Bez toho |
 | --- | --- | --- | --- |
 | Blob, odkaz s `download`, klik (záloha dat, Report do MD a CSV, kalendář do .ics) | 3 | `WKNavigationDelegate` řekne `.download`, `WKDownloadDelegate` dá cestu | soubor se **neuloží** |
-| `target="_blank"` a `window.open` (zdroje Radaru, README a `/app` LAutomation) | 7 | `createWebViewWith`, odkaz jde do systémového prohlížeče | odkaz je **mrtvý** |
+| `target="_blank"` a `window.open` (zdroje Radaru, README, `/app` LAutomation a stahování appky v Nastavení) | 9 | `createWebViewWith`, odkaz jde do systémového prohlížeče | odkaz je **mrtvý** |
 | `getUserMedia` | 2 | `WKUIDelegate`, viz oddíl výš | mikrofon **nezačne** nahrávat |
 
 Počty jsou změřené nad sestaveným `index.html` 27. srpna a měří je

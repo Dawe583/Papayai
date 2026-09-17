@@ -1,352 +1,200 @@
-/* Quiet instrument. Data uses ink, rhythm and labels; the reading plane
-   belongs to the page. This final layer changes no chart dimensions,
-   plot padding, data transforms or pointer targets. */
+/* Premium data surfaces: the outer screen owns depth. Plot geometry and
+   numeric scales keep their literal meaning on every screen. */
 body {
-  --chart-paper: #fafafa;
-  --chart-face: #fff;
-  --chart-ink: #181818;
-  --chart-label: #686868;
-  --chart-rule: #ddd;
-  --chart-grid: #e8e8e8;
-  --chart-track: #e2e2e2;
-  --chart-series-2: #505050;
-  --chart-series-3: #747474;
-  --chart-series-4: #909090;
-  --chart-density-0: #ebebeb;
-  --chart-density-1: #bcbcbc;
-  --chart-density-2: #929292;
-  --chart-density-3: #5e5e5e;
-  --chart-float: 0 4px 16px rgb(0 0 0 / 10%);
-  --chart-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --chart-paper: var(--neu-povrch,#e8edf0); --chart-face: transparent;
+  --chart-ink: var(--neu-ink,#19242d); --chart-label: var(--neu-ink-2,#445460);
+  --chart-primary: var(--neu-focus,#245879);
+  --chart-rule: color-mix(in srgb,var(--chart-ink) 20%,transparent);
+  --chart-grid: color-mix(in srgb,var(--chart-ink) 11%,transparent);
+  --chart-track: color-mix(in srgb,var(--chart-ink) 14%,transparent);
+  --chart-series-2: color-mix(in srgb,var(--chart-ink) 68%,transparent);
+  --chart-series-3: color-mix(in srgb,var(--chart-ink) 48%,transparent);
+  --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
+  --chart-density-0: color-mix(in srgb,var(--chart-ink) 7%,transparent);
+  --chart-density-1: color-mix(in srgb,var(--chart-ink) 24%,transparent);
+  --chart-density-2: color-mix(in srgb,var(--chart-ink) 46%,transparent);
+  --chart-density-3: color-mix(in srgb,var(--chart-ink) 68%,transparent);
+  --chart-font: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --chart-well: none; --chart-float: 0 16px 36px rgb(16 24 32 / 18%);
+  --chart-bevel: none;
 }
 body.skin-noc {
-  --chart-paper: #181818;
-  --chart-face: #242424;
-  --chart-ink: #ededed;
-  --chart-label: #b5b5b5;
-  --chart-rule: #414141;
-  --chart-grid: #303030;
-  --chart-track: #383838;
-  --chart-series-2: #c5c5c5;
-  --chart-series-3: #a0a0a0;
-  --chart-series-4: #777;
-  --chart-density-0: #292929;
-  --chart-density-1: #515151;
-  --chart-density-2: #7e7e7e;
-  --chart-density-3: #adadad;
-  --chart-float: 0 4px 16px rgb(0 0 0 / 28%);
+  --chart-rule: color-mix(in srgb,var(--chart-ink) 24%,transparent);
+  --chart-grid: color-mix(in srgb,var(--chart-ink) 14%,transparent);
+  --chart-track: color-mix(in srgb,var(--chart-ink) 18%,transparent);
+  --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
-
-/* kresba.js and kresby.js share these tokens. Resolve them on the
-   actual host, because old material rules also declare local values.
-   The native contribution renderer uses .mrizka rather than .kresba. */
-body:is(.plochy, .skin-den, .skin-noc) :is(.graf-host, .graf, .kresba, .bars,
-  .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
-  --ink: var(--chart-ink);
-  --ink-2: var(--chart-series-2);
-  --ink-3: var(--chart-label);
-  --akcent: var(--chart-ink);
-  --uspech: var(--chart-series-2);
-  --varovani: var(--chart-series-3);
-  --pozor: var(--chart-ink);
-  --plocha-1: var(--chart-paper);
-  --plocha-2: var(--chart-track);
-  --plocha-3: var(--chart-track);
-  --rule: var(--chart-grid);
-  --rule-d: var(--chart-rule);
-  --graf-rada-1: var(--chart-ink);
-  --graf-rada-2: var(--chart-series-2);
-  --graf-rada-3: var(--chart-series-3);
-  --graf-rada-4: var(--chart-series-4);
-  --graf-rada-akcent: var(--chart-ink);
-  --graf-draha: var(--chart-track);
-  --graf-vodic: var(--chart-grid);
-  --graf-kriz: var(--chart-label);
-  --graf-ukazatel: var(--chart-ink);
-  --graf-lem: var(--chart-paper);
-  --mrizka-0: var(--chart-density-0);
-  --mrizka-1: var(--chart-density-1);
-  --mrizka-2: var(--chart-density-2);
-  --mrizka-3: var(--chart-density-3);
-  --mrizka-4: var(--chart-ink);
-  --graf-stupen-0: var(--chart-density-0);
-  --graf-stupen-1: var(--chart-density-1);
-  --graf-stupen-2: var(--chart-density-2);
-  --graf-stupen-3: var(--chart-density-3);
-  --graf-stupen-4: var(--chart-ink);
+body:is(.plochy,.skin-den,.skin-noc) :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda,.graf-bublina,.graf-pilulka) {
+  --ink: var(--chart-ink); --ink-2: var(--chart-series-2); --ink-3: var(--chart-label);
+  --akcent: var(--chart-ink); --uspech: var(--chart-series-2); --varovani: var(--chart-series-3); --pozor: var(--chart-ink);
+  --plocha-1: var(--chart-paper); --plocha-2: var(--chart-track); --plocha-3: var(--chart-track);
+  --rule: var(--chart-grid); --rule-d: var(--chart-rule);
+  --graf-rada-1: var(--chart-primary); --graf-rada-2: var(--chart-series-2);
+  --graf-rada-3: var(--chart-series-3); --graf-rada-4: var(--chart-series-4);
+  --graf-rada-akcent: var(--chart-ink); --graf-draha: var(--chart-track);
+  --graf-vodic: var(--chart-grid); --graf-kriz: var(--chart-label);
+  --graf-ukazatel: var(--chart-ink); --graf-lem: var(--chart-paper);
+  --mrizka-0: var(--chart-density-0); --mrizka-1: var(--chart-density-1);
+  --mrizka-2: var(--chart-density-2); --mrizka-3: var(--chart-density-3); --mrizka-4: var(--chart-ink);
+  --graf-stupen-0: var(--chart-density-0); --graf-stupen-1: var(--chart-density-1);
+  --graf-stupen-2: var(--chart-density-2); --graf-stupen-3: var(--chart-density-3); --graf-stupen-4: var(--chart-ink);
 }
-
-/* Remove the nested plate + inset well. Important is needed only for
-   the old material's explicit important shadows and SVG backgrounds.
-   Padding remains intact: the renderers subtract it from plot width. */
-body:is(.plochy, .skin-den, .skin-noc) .graf-host:not(.kresba-roluje),
-body:is(.plochy, .skin-den, .skin-noc) .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-color: transparent;
+/* Data shares the parent surface. Depth belongs to the outer screen, never
+   to a second card around the plot. */
+body:is(.plochy,.skin-den,.skin-noc) .graf-host { min-width:0; }
+body:is(.plochy,.skin-den,.skin-noc) .graf-host.graf-instrument,
+body:is(.plochy,.skin-den,.skin-noc) .graf-host:has(> .kresba:is(.cara,.slozena,.histogram,.rozptyl)),
+body:is(.plochy,.skin-den,.skin-noc) .s-github .mrizka-host {
+  box-sizing:border-box; padding:12px 0 4px;
+  background:transparent !important; background-image:none !important;
+  color:var(--chart-ink); border:0 !important; outline:0 !important;
+  border-radius:0 !important; box-shadow:none !important;
 }
-body:is(.plochy, .skin-den, .skin-noc) .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra) { border-radius: 0; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba :is(.sk-telo, .sk-svit) { display: none; }
-body :is(.kresba, .mrizka.pevna, .bars, .spark) { text-shadow: none !important; }
-/* The two inner funnel halos repeat the same value at 88% and 77%
-   height. They add a bevel, not another series. Keep the full outer
-   silhouette and its existing target. A pale fill and a clear edge
-   leave the labels readable where they meet the top and bottom. */
-body:is(.plochy, .skin-den, .skin-noc) .kresba.trychtyr .h0 {
-  fill: var(--chart-ink);
-  fill-opacity: .08;
-  stroke: var(--chart-series-2);
-  stroke-width: 1;
-  opacity: 1;
+body .s-vyhled [data-p="sloupce"] { --graf-pas:256px; }
+@media (min-width:900px) { body .s-vyhled [data-p="sloupce"] { --graf-pas:288px; } }
+body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
+  background: transparent !important; box-shadow: none !important; border-color: transparent !important;
 }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.trychtyr :is(.h1, .h2) { display: none; }
-/* HTML bars retain their meaningful hatch backgrounds. Only the
-   later decorative light overlay is removed. */
-body:is(.plochy, .skin-den, .skin-noc) .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::after {
-  display: none;
+/* Circular readouts are instruments in their own right. Their calibrated ring
+   supplies all needed depth; a rounded square or inset card around the SVG is
+   decorative duplication and reads as generated UI chrome. */
+body.app.plochy.plochy .graf-host:has(svg.kresba.prstenec),
+body.app.plochy.plochy .center.graf-host {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
 }
-
-/* Labels read like the surrounding interface. SVG sizes and measured
-   positions stay under the renderers' control, including sparse labels.
-   A narrow paper halo keeps values readable where a series crosses. */
-body:is(.plochy, .skin-den, .skin-noc) :is(.kresba, .mrizka.pevna) text {
-  font-family: var(--chart-font);
-  font-variant-numeric: tabular-nums;
-  font-style: normal;
-  letter-spacing: 0;
-  text-transform: none;
-  fill: var(--chart-ink);
-  paint-order: stroke fill;
-  stroke: var(--chart-paper);
-  stroke-width: 2px;
-  stroke-linejoin: round;
+body.app.plochy.plochy .graf-host > svg.kresba.prstenec {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
 }
-body:is(.plochy, .skin-den, .skin-noc) .kresba :is(text.popisek, text.osa-y,
-  text.osa-x, text.dilek, text.stred-popis, text.ctvrtleti-popisek) {
-  fill: var(--chart-label);
-  font-weight: 400;
-}
-body:is(.plochy, .skin-den, .skin-noc) .kresba text.stred-cifra {
-  font-family: "Space Grotesk", var(--chart-font);
-  font-weight: 500;
-}
-body:is(.plochy, .skin-den, .skin-noc) .kresba text.graf-cislo:not(.osa-y):not(.osa-x) {
-  font-weight: 500;
-}
-body:is(.plochy, .skin-den, .skin-noc) .mrizka.pevna text {
-  fill: var(--chart-label);
-  stroke: none;
-}
-body .graf .bars::before,
-body :is(.graf-osa-vnitrni, .graf-osa-popis, .q-tok-popisek) {
-  font-family: var(--chart-font);
-  color: var(--chart-label);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* One hierarchy: pale grid, firmer zero, clear data. Geometry belongs
-   to the SVG. These named shapes are shared by line, scatter, radar,
-   histogram, composed columns and the radial instruments. */
-body:is(.plochy, .skin-den, .skin-noc) .graf-host > .kresba :is(.vodic, .cas-vodic, .osa, .uroven) {
-  stroke: var(--chart-grid);
-  stroke-width: 1;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-host > .kresba :is(.zaklad, .nula, .oddelovac) {
-  stroke: var(--chart-rule);
-  stroke-width: 1;
-}
-body:is(.plochy, .skin-den, .skin-noc) .kresba .cara { stroke-width: 2; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .r1.cara { stroke: var(--chart-series-2); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .r2.cara { stroke: var(--chart-series-3); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .r3.cara { stroke: var(--chart-series-4); }
-/* pathLength=1 normalises dash units too. Pixel-like values 5 3 on
-   that path paint a solid line; small fractions preserve the pattern. */
-body:is(.plochy, .skin-den, .skin-noc) .kresba path.cara[pathLength="1"]:is(.r1, .carkovana, .zaporny) {
-  stroke-dasharray: .02 .014;
-  stroke-dashoffset: 0;
-}
-body:is(.plochy, .skin-den, .skin-noc) .kresba .zac { stop-color: var(--chart-ink); stop-opacity: .08; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .s1 { stop-color: var(--chart-ink); stop-opacity: .035; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .s2 { stop-color: var(--chart-ink); stop-opacity: .01; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .kon { stop-color: var(--chart-ink); stop-opacity: 0; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.slozena .vypln.odtok { fill-opacity: .055; }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.prstenec .drazka { stroke: var(--chart-track); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .cil-vodic { stroke: var(--chart-label); }
-/* Older ring and stacked renderers name their series dN / sN.
-   Their fourth series must not borrow the empty-track colour. */
-body:is(.plochy, .skin-den, .skin-noc) .kresba .d2 { stroke: var(--chart-series-3); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba .d3 { stroke: var(--chart-series-4); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.skladane .s2 { fill: var(--chart-series-3); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.skladane .s3 { fill: var(--chart-series-4); }
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .kus.d2 .pruh > i,
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .d2.vzorek { background: var(--chart-series-3); }
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .kus.d3 .pruh > i,
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .d3.vzorek { background: var(--chart-series-4); }
-
-
-/* A legend is a reading key, not a row of tiles. Keep the existing
-   hit area, series linkage, order and active dimming rules. */
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda {
-  font-family: var(--chart-font);
-  letter-spacing: 0;
-  text-transform: none;
-  gap: 8px 16px;
-  background: transparent;
-  box-shadow: none !important;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .kus .pruh {
-  background: var(--chart-track);
-  box-shadow: none !important;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda i {
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--chart-label);
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-legenda .hodnota {
-  color: var(--chart-ink);
-  font-weight: 500;
-}
-body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,
-body .graf-legenda .carkovana.vzorek {
-  background: repeating-linear-gradient(to right, var(--chart-series-2) 0 4px, transparent 4px 7px);
-}
-body .graf-legenda .kus:is(:hover, .je) .jmeno { color: var(--chart-ink); }
-
-/* The tooltip is the sole floating surface associated with a plot.
-   Opaque face and a short shadow hold text above arbitrary data. */
-body:is(.plochy, .skin-den, .skin-noc) .graf-bublina {
-  font-family: var(--chart-font);
-  background: var(--chart-face);
-  border: 1px solid var(--chart-rule);
-  border-radius: 8px;
-  padding: 10px 12px;
-  box-shadow: var(--chart-float) !important;
-  color: var(--chart-ink);
-  text-shadow: none !important;
-  letter-spacing: 0;
-}
-body .graf-bublina > b { color: var(--chart-label); font-weight: 400; line-height: 16px; }
-body .graf-bublina .hodnoty { line-height: 20px; }
-body .graf-bublina .hodnoty span > b { color: var(--chart-ink); font-weight: 600; }
-body .graf-bublina .hodnoty .tecka { border-radius: 2px; }
-body:is(.plochy, .skin-den, .skin-noc) .graf-pilulka {
-  font-family: var(--chart-font);
-  background: var(--chart-ink);
-  color: var(--chart-paper);
-  border-radius: 4px;
-  box-shadow: none !important;
-  letter-spacing: 0;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-host .znacka {
-  background: var(--chart-face);
-  color: var(--chart-ink);
-  border-color: var(--chart-rule);
-  box-shadow: none !important;
-}
-body:is(.plochy, .skin-den, .skin-noc) .graf-host .znacka:hover {
-  border-color: var(--chart-ink);
-}
-body:is(.plochy, .skin-den, .skin-noc) :is(.graf-prazdno, .graf-prazdno-box) {
-  color: var(--chart-label);
-  font-family: var(--chart-font);
-  text-transform: none;
-  letter-spacing: 0;
-}
-body:is(.plochy, .skin-den, .skin-noc) :is(.kresba, .bars, .spark, .mrizka.pevna,
-  .graf-legenda .kus, .graf-host .znacka):focus-visible {
-  outline: 2px solid var(--chart-ink);
-  outline-offset: 3px;
-}
-
-/* Instrument edition: data has its own face and a stronger hierarchy.
-   Full plots are dark in both skins, like the display of one physical
-   instrument. The surrounding application retains its selected skin. */
-body:is(.plochy, .skin-den, .skin-noc) .graf-host.graf-instrument,
-body:is(.plochy, .skin-den, .skin-noc) .graf-host:has(> svg.kresba.cara) {
-  --chart-paper: #202020; --chart-face: #292929; --chart-ink: #fafafa;
-  --chart-label: #bdbdbd; --chart-rule: #696969; --chart-grid: #383838;
-  --chart-track: #424242; --chart-series-2: #bdbdbd;
-  --chart-series-3: #929292; --chart-series-4: #767676;
-  --ink: #fafafa; --ink-2: #d0d0d0; --ink-3: #bdbdbd;
-  background: #202020 !important;
-  border: 1px solid #363636;
-  border-radius: 18px;
-  padding: 20px 16px 16px;
-  color: #fafafa;
-  box-shadow: var(--sk-2, none) !important;
-  min-width: 0;
-}
+/* Annual Cash measures its plot before the instrument padding is attached.
+   Preserve the fixed desktop geometry, but let the SVG shrink inside the
+   post-wrap content box instead of losing its final five pixels on iPhone. */
+body .s-kasa-rok [data-p="sloupce"].graf-host > svg.kresba { max-width:100%; height:auto; }
 body .graf-instrument > svg.kresba { border-radius: 0 !important; }
-body .graf-instrument .graf-legenda { margin-top: 16px; gap: 10px 20px; color: var(--chart-label); }
-body .graf-instrument .graf-legenda .kus { padding-block: 4px; }
-body .graf-instrument .graf-legenda :is(.jmeno, .hodnota, .procento) { color: inherit; }
-body .graf-instrument .graf-legenda .vzorek { background: var(--chart-ink); }
-body .graf-instrument .graf-legenda .vzorek.r1 { background: var(--chart-series-2); }
-body:is(.plochy, .skin-den, .skin-noc) .kresba.cara .cara { stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-body .graf-instrument .kresba .vzorek { fill: var(--chart-paper); stroke: var(--chart-ink); stroke-width: 1.5; pointer-events: none; }
-body .graf-instrument .kresba .vzorek.r1 { stroke: var(--chart-series-2); }
-body .graf-instrument .kresba .cas-vodic { stroke-dasharray: 2 6; opacity: .45; }
-body .graf-instrument .kresba .vodic { stroke-dasharray: 2 5; }
-body .graf-instrument .kresba .zac { stop-opacity: .24; }
-body .graf-instrument .kresba .s1 { stop-opacity: .13; }
-body .graf-instrument .kresba .s2 { stop-opacity: .04; }
-body .graf-instrument .kresba .kon { stop-opacity: 0; }
-body .graf-instrument .kresba .mrez text { font-size: 12px; }
+body :is(.kresba,.mrizka.pevna,.bars,.spark) { text-shadow: none !important; }
+body:is(.plochy,.skin-den,.skin-noc) :is(.kresba,.mrizka.pevna) text {
+  font-family: var(--chart-font); font-variant-numeric: tabular-nums;
+  font-style: normal; letter-spacing: 0; text-transform: none; fill: var(--chart-ink);
+  paint-order:normal; stroke:none; stroke-width:0;
+}
+body:is(.plochy,.skin-den,.skin-noc) .kresba :is(text.popisek,text.osa-y,text.osa-x,text.dilek,text.stred-popis,text.ctvrtleti-popisek) { fill: var(--chart-label); font-weight: 500; }
+body .kresba :is(text.stred-cifra,text.graf-cislo) { font-weight: 600; }
+body .graf .bars::before,body :is(.graf-osa-vnitrni,.graf-osa-popis,.q-tok-popisek) { font-family: var(--chart-font); color: var(--chart-label); letter-spacing: 0; text-transform: none; }
+body:is(.plochy,.skin-den,.skin-noc) .graf-host > .kresba :is(.vodic,.cas-vodic,.osa,.uroven) { stroke:var(--chart-grid); stroke-width:1; stroke-dasharray:none; }
+body:is(.plochy,.skin-den,.skin-noc) .graf-host > .kresba :is(.zaklad,.nula,.oddelovac) { stroke: var(--chart-rule); stroke-width: 1.5; }
+body:is(.plochy,.skin-den,.skin-noc) .kresba .cara { stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+body .kresba .r0.cara { stroke:var(--chart-primary); }
+body .kresba .r1.cara { stroke: var(--chart-series-2); }
+body .kresba .r2.cara { stroke: var(--chart-series-3); }
+body .kresba .r3.cara { stroke: var(--chart-series-4); }
+body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"]:is(.r1,.carkovana,.zaporny) { stroke-dasharray: .02 .014; stroke-dashoffset: 0; }
 body .graf-instrument .kresba .data { mask: none; }
-body .graf-instrument .graf-prazdno { color: var(--chart-label); }
-
-/* Independent stage bars replace the tapering silhouette. A shared
-   baseline and direct labels remain readable even with eight stages. */
-body:is(.plochy, .skin-den, .skin-noc) .kresba.faze-pruhy { overflow: visible; }
+body .graf-instrument .kresba .vzorek,
+body .graf-instrument .kresba .vzorek-halo { opacity:0; pointer-events:none; }
+body .graf-instrument .kresba .konec-rady { fill:var(--chart-paper); stroke:var(--chart-primary); stroke-width:2.5; }
+body .graf-instrument .kresba .rastr-tecka { display:none; }
+body .kresba .zac { stop-color:var(--chart-primary); stop-opacity:.18; }
+body .kresba .s1 { stop-color:var(--chart-primary); stop-opacity:.10; }
+body .kresba .s2 { stop-color:var(--chart-primary); stop-opacity:.035; }
+body .kresba .kon { stop-color:var(--chart-primary); stop-opacity:0; }
+body .kresba.slozena .vypln.odtok { fill-opacity: .07; }
+body .kresba.prstenec .drazka { stroke: var(--chart-track); }
+body .kresba.prstenec .dial-kalibrace { stroke: var(--chart-rule); stroke-width: 1; pointer-events: none; }
+body .kresba.prstenec .dial-kalibrace .hlavni { stroke: var(--chart-label); stroke-width: 1.5; }
+body .kresba.prstenec .dial-stred { fill: var(--chart-paper); stroke: var(--chart-rule); stroke-width: 1; }
+body .kresba.prstenec .stred-cifra { font-size: 20px; }
+body .kresba.prstenec .dil { stroke-linecap: butt; }
+body .kresba .d2 { stroke: var(--chart-series-3); }
+body .kresba .d3 { stroke: var(--chart-series-4); }
+body .kresba.skladane .s2 { fill: var(--chart-series-3); }
+body .kresba.skladane .s3 { fill: var(--chart-series-4); }
+body .kresba :is(rect.sloupec,rect.sloupek) { rx: 4px; }
+body .kresba.histogram .sloupec { fill: var(--chart-ink); }
+body .kresba.rozptyl .bod { stroke: var(--chart-paper); stroke-width: 2px; }
+body .kresba.budik .drazka { fill: var(--chart-track); stroke: none; }
+body .graf .bars .bar > i { border-radius: 4px 4px 0 0; }
+/* Readouts share the face; patterns and direct labels identify the series. */
+body:is(.plochy,.skin-den,.skin-noc) .graf-legenda { font-family: var(--chart-font); letter-spacing: 0; text-transform: none; gap: 12px 24px; background: transparent; box-shadow: none !important; }
+body .graf-instrument .graf-legenda { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--chart-grid); }
+body .graf-legenda .kus { min-height: 32px; align-items: center; }
+body .graf-legenda i { font-family: inherit; font-size: 12px; font-style: normal; line-height: 18px; color: var(--chart-label); }
+body .graf-legenda :is(.hodnota,.jmeno) { color: var(--chart-ink); }
+body .graf-legenda .hodnota { font-weight: 600; }
+body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
+body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
+body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
+body .kresba.faze-pruhy { overflow: visible; }
 body .kresba.faze-pruhy .segment { animation: none; transform: none; }
 body .kresba.faze-pruhy text { font-size: 12px; stroke: none; }
 body .kresba.faze-pruhy .faze-jmeno { fill: var(--chart-label); }
-body .kresba.faze-pruhy .faze-hodnota { font-family: "Space Grotesk", sans-serif; font-weight: 600; }
-body .kresba.faze-pruhy .faze-draha { fill: var(--chart-track); opacity: .55; }
+body .kresba.faze-pruhy .faze-draha { fill: var(--chart-track); }
 body .kresba.faze-pruhy .faze-hmota { fill: var(--chart-ink); }
-body .kresba.faze-pruhy .segment-posun:nth-child(2n) .faze-hmota { fill: var(--chart-series-2); }
 body .kresba.faze-pruhy .cil { fill: transparent; stroke: none; }
-body .kresba.faze-pruhy .segment.je .faze-hmota { opacity: .7; }
-
-/* Rings now have a calibrated outer scale and a recessed inner face.
-   The data circumference remains continuous; ticks represent 2% steps. */
-body .kresba.prstenec .dial-kalibrace { stroke: var(--chart-rule); stroke-width: 1; pointer-events: none; }
-body .kresba.prstenec .dial-kalibrace .hlavni { stroke: var(--chart-label); stroke-width: 1.5; }
-body .kresba.prstenec .dial-stred { fill: var(--chart-face); stroke: var(--chart-rule); stroke-width: .5; }
-body .kresba.prstenec .stred-cifra { font-size: 18px; }
-body .kresba.prstenec .dil { stroke-linecap: butt; }
-body .kresba :is(rect.sloupec, rect.sloupek) { rx: 4px; }
-body .graf .bars .bar > i { border-radius: 4px 4px 0 0; }
-body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
-body .graf-legenda .pruh { height: 4px; border-radius: 4px; }
-body .graf-bublina { border-radius: 12px; padding: 12px 16px; box-shadow: var(--sk-3, none) !important; }
-body .graf-bublina .hodnoty { font-family: "Space Grotesk", sans-serif; font-size: 15px; }
-
-/* The overview includes a real paid-history plot, not another tiny
-   sparkline. Plot and context have distinct visual weights. */
-body .s-prehled .hp-history { min-width: 0; }
-body .s-prehled .hp-history-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-body .s-prehled .hp-history h2 { margin: 0; font-size: 18px; font-weight: 500; }
-body .s-prehled .hp-history-head > span { font-size: 12px; color: var(--ink-3); }
-body .s-prehled .hp-history-plot { width: 100%; min-width: 0; }
-body .s-prehled .hp-history-plot:has(> .graf-prazdno) { padding: 24px; border: 1px dashed var(--rule-d); border-radius: 16px; }
-body .s-prehled .hp-reading .jiskra { display: none; }
-body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 148px minmax(0, 1fr); gap: 20px; }
+body:is(.plochy,.skin-den,.skin-noc) .graf-bublina {
+  font-family: var(--chart-font); background: var(--chart-face); color: var(--chart-ink);
+  border: 1px solid var(--chart-rule); border-radius: 12px; padding: 14px 16px;
+  box-shadow: var(--chart-float) !important; max-width: min(360px,calc(100vw - 32px));
+  text-shadow: none !important; letter-spacing: 0;
+}
+body .graf-bublina > b { color: var(--chart-label); font-weight: 500; line-height: 20px; }
+body .graf-bublina .hodnoty { line-height: 24px; font-size: 14px; }
+body .graf-bublina .hodnoty span > b { color: var(--chart-ink); font-weight: 600; }
+body:is(.plochy,.skin-den,.skin-noc) .graf-pilulka { font-family: var(--chart-font); background: var(--chart-ink); color: var(--chart-paper); border-radius: 6px; box-shadow: var(--chart-bevel) !important; display: flex; max-width: 160px; overflow: hidden; white-space: nowrap; }
+body .graf-pilulka .valec { display: block; flex: 0 0 auto; height: 22px; overflow: hidden; }
+body .graf-pilulka .kus { display: block; height: 22px; line-height: 22px; }
+body .graf-hlas { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body .graf-host .znacka { background: var(--chart-face); color: var(--chart-ink); border-color: var(--chart-rule); }
+body :is(.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda .kus,.graf-host .znacka):focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 4px; }
+body .graf-prazdno-box { display: flex; align-items: center; gap: 20px; padding: 24px; margin: 0; border: 1px dashed var(--chart-rule); border-radius: 14px; }
+body .graf-prazdno-ikona { flex: 0 0 48px; color: var(--chart-label); }
+body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 14px; line-height: 1.6; color: var(--chart-label); }
+/* The full-size calendar scrolls visibly, with a direct daily readout. */
+body .s-github .mrizka-host { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--chart-series-3) var(--chart-track); }
+body .s-github .mrizka-host::-webkit-scrollbar { display: block; height: 8px; }
+body .s-github .mrizka-host::-webkit-scrollbar-thumb { background: var(--chart-series-3); border-radius: 4px; }
+body .s-github .mrizka-host > .mrizka { display: block; max-width: none; width: auto; }
+body:is(.plochy,.skin-den,.skin-noc) .mrizka.pevna text { fill: var(--chart-label); stroke: none; font-size: 12px; }
+body .mrizka.pevna rect.u0 { fill: var(--chart-density-0); fill-opacity: 1; stroke: var(--chart-rule); stroke-width: .5; }
+body .mrizka.pevna rect.u1 { fill: var(--chart-density-1); fill-opacity: 1; }
+body .mrizka.pevna rect.u2 { fill: var(--chart-density-2); fill-opacity: 1; }
+body .mrizka.pevna rect.u3 { fill: var(--chart-density-3); fill-opacity: 1; }
+body .mrizka.pevna rect.u4 { fill: var(--chart-ink); fill-opacity: 1; }
+body .mrizka.pevna rect.u-1 { fill: none; stroke: var(--chart-label); stroke-dasharray: 1 2; }
+body .mrizka.pevna rect.je { stroke: var(--chart-ink); stroke-width: 2; }
+body .s-github .contribution-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+body .s-github .contribution-window { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+body .s-github .contribution-detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 16px; font-size: 13px; }
+body .s-github .contribution-detail strong { font-family: var(--chart-font); }
+body .s-github .contribution-detail span { color: var(--ink-3); }
+body .s-github .contribution-data { margin-top: 16px; font-size: 13px; }
+body .s-github .contribution-data summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+body .s-github .contribution-data .contribution-days { max-height: 320px; overflow-y: auto; }
+body .s-github .contribution-data table { width: 100%; border-collapse: collapse; }
+body .s-github .contribution-data caption { padding: 8px; text-align: left; color: var(--ink-3); }
+body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+body .s-github .contribution-data td { text-align: right; font-variant-numeric: tabular-nums; }
+body .chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+body .chart-heading h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
+body .chart-heading span { color: var(--ink-3); font-size: 12px; }
+body .s-prehled .hp-history-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+body .s-prehled .hp-history h2 { margin: 0; font-size: 20px; font-weight: 600; }
+body .s-prehled .hp-history-plot { min-width: 0; width: 100%; }
+body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 148px minmax(0,1fr); gap: 20px; }
 @media (max-width: 480px) {
-  body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; }
+  body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: minmax(0,1fr); justify-items: center; }
   body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] .graf-legenda { width: 100%; }
 }
 
-body .graf-prazdno-box { display: flex; align-items: center; gap: 20px; padding: 20px; margin: 0; border: 1px dashed var(--chart-rule); border-radius: 14px; }
-body .graf-prazdno-ikona { flex: 0 0 48px; color: var(--chart-label); }
-body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 13px; line-height: 1.5; }
-body .kresba.histogram .sloupec { rx: 3px; fill: var(--chart-ink); }
-body .kresba.rozptyl .bod { stroke: var(--chart-paper); stroke-width: 2px; }
-body .kresba.budik .drazka { fill: var(--chart-track); stroke: none; }
-body .kresba.budik .zoubek { stroke: none; rx: 1px; }
+/* Motion reveals hierarchy only. Reduced motion keeps the complete final plot. */
+@media (prefers-reduced-motion:reduce) {
+  body :is(.kresba,.graf-legenda,.graf .bars) *,
+  body :is(.kresba,.graf-legenda,.graf .bars) { animation:none !important; transition:none !important; }
+  body .kresba .data { mask:none !important; }
+}

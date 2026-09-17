@@ -14,7 +14,7 @@ Původ, připnuto a ověřeno:
   `sha512-WNZoK6xiF+kkTqkZ5K7FDDh6A8BG4i5Hc7KXtW8gtTxkpJFds+hIOrDaQGKjQj/AE/i4hJqAaUHEqp/Qo02y6Q==`
 - `motion.min.js` je soubor `dist/motion.js` z toho archivu s jedinou
   úpravou: em pomlčka v textu varování knihovny ("Sequence segments
-  can't repeat — ignoring repeat option") je přepsaná na dvojicí
+  can't repeat - ignoring repeat option") je přepsaná na dvojicí
   spojovníků, protože brána v build.py zakazuje pomlčky v sestavení
   a knihovna ji tam vozí jednu. Jde o řetězec hlášky, chování se
   nezměnilo ani písmeno. Jinak nezměněný, minifikovaný UMD; bez
@@ -34,14 +34,20 @@ Původ, připnuto a ověřeno:
   a všechny funkce smí volat i tak: starší sestavení a obal bez Motionu
   nespadnou, jen se animace nepustí. Odkaz na mapu se při vkládání
   odřízne jako u Lenis, mapa v sestavení není.
-- Vrstva drží tři druhy animací nastavitelné z HTML deklarativně,
-  proto se můžou psát rovnou do fragmentů v `preview/screens/`:
+- Vrstva drží deklarativní animace z fragmentů. Fyzickou odezvu
+  interaktivních ovladačů dál vlastní `preview/pohyb.js`, aby nevznikly dvě
+  soupeřící implementace stisku:
 
+  - `button`, odkaz, `summary` a `[role="button"]` používají stávající
+    `.stisk` lifecycle z `pohyb.js`: pohyb po ose světla a inset stín bez
+    zmenšování, s jednotnou obsluhou myši, dotyku a klávesnice
   - `data-motion="vstup"` fade s posunem 12 px nahoru při vstupu do
-    viewportu, 400 ms, ease-out, sourozenci se rozjedou po 40 ms
-  - `data-motion="zvyraznit"` jemný scale 1 → 1.02 → 1 na `:active`
-    a hover
+    viewportu, 300 ms, sourozenci se rozjedou po 40 ms se stropem
+  - `data-motion="zvyraznit"` zůstává jen pro značené dekorativní prvky;
+    po dokončení uklidí vlastní inline transform
   - `data-motion="cisla"` count-up čísel s tabular-nums
+  - `data-motion="rada"`, `pruzina`, `prubeh` a `graf` používají
+    `stagger`, `spring`, `scroll` a `inView` z přibaleného Motion
 
 - Na rozdíl od pohyb.js, kde se snížení pohybu vědomě ignoruje
   (docs/16-backlog.md, položka 7), tahle vrstva `prefers-reduced-motion`

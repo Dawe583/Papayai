@@ -275,10 +275,11 @@ function vyrobData(vstup) {
     // shodila rozvržení, stojí tahle a všude stejná.
     var CASTKA = 10000;
 
-    // Klienti. Šest stejných řádků: seznam Klientů je nejdelší svislá
-    // dráha v appce a pod šesti řádky se na něm nedá měřit rytmus.
+    // Klienti. Běžný průchod drží šest stejných řádků; výkonová větev
+    // téhož průchodu si výslovně vyžádá tisíc a ověří dávkování DOM.
     var klienti = [];
-    for (var i = 1; i <= 6; i++) {
+    var pocetKlientu = Number(vstup.klientu) || 6;
+    for (var i = 1; i <= pocetKlientu; i++) {
       klienti.push({
         id: 'k' + i, jmeno: 'Klient', ico: '', kontakt: '',
         odkud: 'web', mesto: 'Město', prvni: dne(-30 * i),
@@ -478,6 +479,29 @@ function vyrobData(vstup) {
         zapis: '', kdo: ''
       });
     });
+    // Výkonová větev propojí každý další řádek se stejně tvarovanou
+    // zakázkou, platbou a aktivitou. Není v nich rozptyl business hodnot;
+    // jen zamezí falešně lehkému benchmarku prázdných karet.
+    for (var vk = 7; vk <= pocetKlientu; vk++) {
+      var vz = {
+        id: 'zv' + vk, cislo: '', klient: 'k' + vk, nazev: 'Zakázka',
+        typ: 'Web', faze: 6, cena: CASTKA, zaloha: 0, termin: dne(7),
+        zdroj: 'web', doporucitel: '', provize: 0, vyhra: 'cena', odhad: 0,
+        dalsiKrok: '', odkazy: [], pausal: 0, checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-60) }, { faze: 6, kdy: dne(-7) }]
+      };
+      zakazky.push(vz);
+      platby.push({
+        id: 'pv' + vk, zakazka: vz.id, cislo: '', castka: CASTKA,
+        druh: 'doplatek', vystaveno: dne(-20), splatnost: dne(-6),
+        zaplaceno: dne(-10), upominka: 0, dph: 0
+      });
+      aktivity.push({
+        id: 'av' + vk, klient: 'k' + vk, zakazka: vz.id, kontakt: null,
+        druh: 'hovor', smer: 'dovnitr', kdy: dne(-1), cas: '09:00',
+        text: 'Aktivita', dalsiKrok: '', dalsiKdy: '', zapis: '', kdo: ''
+      });
+    }
 
     // Kilometrovník. Dvě jízdy se datují dneškem a prvním dnem měsíce,
     // ne přes dne() se záporným číslem: csMesic() sčítá jenom tenhle
@@ -593,7 +617,7 @@ function vyrobData(vstup) {
 }
 
 /** Zkušební data do stránky, dřív než se vykreslí první obrazovka. */
-async function nasadZkusebni(p, chyby) {
+async function nasadZkusebni(p, chyby, klientu) {
   if (!KLIC) {
     chyby.push('CHYBA: klíč úložiště se v data.js nenašel, data se nemají kam nasadit');
     return;
@@ -602,7 +626,7 @@ async function nasadZkusebni(p, chyby) {
     chyby.push('CHYBA: číslo verze se v data.js nenašlo, nad daty by se pustila migrace');
     return;
   }
-  await p.addInitScript(vyrobData, { klic: KLIC, verze: VERZE });
+  await p.addInitScript(vyrobData, { klic: KLIC, verze: VERZE, klientu: klientu || 6 });
 }
 
 /** Úvod a zámek jsou při prvním spuštění přes celou obrazovku a stojí
@@ -613,9 +637,59 @@ async function odkliz(p, jakySkin) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    document.body.className = 'app ' + s;
+    document.body.className = 'app plochy ' + s;
   }, jakySkin);
   await p.waitForTimeout(300);
+}
+
+/** Kartotéka se zkouší i v měřítku, které by bez dávkování vytvořilo tisíc
+    těžkých karet. Data pořád vznikají jen ve vyrobData() a s oknem zmizí. */
+async function klientiPoDavkach(b, chyby, ukony) {
+  const p = await okno(b, chyby);
+  try {
+    await nasadZkusebni(p, chyby, 1000);
+    await p.goto(ADRESA);
+    await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 });
+    await odkliz(p, 'skin-den');
+    const prvni = await p.evaluate(() => {
+      const D = window.Etalon.data;
+      const souhrny = D.souhrnyKlientu();
+      const vzorek = D.db.klienti.slice(0, 6).concat(D.db.klienti.slice(-1));
+      const shoda = vzorek.every(k => {
+        const s = souhrny.podleId[k.id];
+        return !!s && s.obrat === D.utratil(k.id) && s.kdy === D.posledniKontakt(k.id);
+      });
+      const zacatek = performance.now();
+      window.Etalon.app.jdi('klienti');
+      const ms = performance.now() - zacatek;
+      const view = document.querySelector('.view.on');
+      return {
+        ms: ms,
+        shoda: shoda,
+        karet: view.querySelectorAll('.crm-client-grid > .karta').length,
+        stav: view.querySelector('[data-p="clViceStav"]')?.textContent || '',
+        tlacitko: !view.querySelector('[data-p="clVice"]')?.hidden
+      };
+    });
+    if (!prvni.shoda) throw new Error('dávkový souhrn se rozešel s veřejnými výpočty klienta');
+    if (prvni.karet !== 30 || !prvni.tlacitko || prvni.stav !== 'Showing 30 of 1000 clients') {
+      throw new Error('první dávka ' + JSON.stringify(prvni));
+    }
+    if (prvni.ms > 500) throw new Error('první dávka trvala ' + prvni.ms.toFixed(1) + ' ms');
+    await p.click('.view.on [data-akce="viceKlientu"]');
+    const druha = await p.evaluate(() => ({
+      karet: document.querySelectorAll('.view.on .crm-client-grid > .karta').length,
+      stav: document.querySelector('.view.on [data-p="clViceStav"]')?.textContent || ''
+    }));
+    if (druha.karet !== 60 || druha.stav !== 'Showing 60 of 1000 clients') {
+      throw new Error('druhá dávka ' + JSON.stringify(druha));
+    }
+    ukony.push('  ✓ Clients: 1000 záznamů vykreslí 30 karet za ' + prvni.ms.toFixed(1) + ' ms, Load more pak 60');
+  } catch (e) {
+    chyby.push('CHYBA: Clients po dávkách: ' + e.message);
+  } finally {
+    await p.close();
+  }
 }
 
 /** Pohledy tak, jak je zná sestavená appka. Čte se to z DOM, ne ze
@@ -1215,13 +1289,18 @@ async function githubNadDaty(b, chyby, ukony) {
       const q = k => el.querySelector('[data-p="' + k + '"]');
       if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return '!Můj rok je schovaný nebo svítí výzva k připojení';
 
-      const s = window.Etalon.data.db.github;
+      const puvodni = window.Etalon.data.db.github;
+      const posledni = puvodni.pocty.slice(-365);
+      const orez = Math.max(0, puvodni.pocty.length - 365);
+      const ocekavaneOd = new Date(new Date(puvodni.od + 'T00:00:00Z').getTime() + orez * 86400000).toISOString().slice(0, 10);
+      const s = window.Etalon.mrizka.snimek();
+      if (s.pocty.length !== 365 || s.od !== ocekavaneOd || JSON.stringify(s.pocty) !== JSON.stringify(posledni)) return '!365-day window includes data outside its range';
       // Hero je součet z pole pocty, ne uložené číslo: kdyby se ta dvě
       // čísla rozešla, obrazovka by lhala o vlastní práci.
       const soucet = s.pocty.reduce((a, b) => a + b, 0);
       if (q('rokCelkem').dataset.odo !== String(soucet)) return '!hero má ' + q('rokCelkem').dataset.odo + ', součet pole je ' + soucet;
       // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
+      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions over 365 recorded days') return '!aria hera zní ' + q('rokCelkem').getAttribute('aria-label');
 
       const svg = q('mrizka').querySelector('svg.mrizka');
       if (!svg) return '!mřížka nemá svg';
@@ -1229,6 +1308,9 @@ async function githubNadDaty(b, chyby, ukony) {
       // posunul celý rastr a mřížka by ukazovala jiné dny než data.
       const bunky = svg.querySelectorAll('rect');
       if (bunky.length !== s.pocty.length) return '!buněk ' + bunky.length + ', dnů v poli ' + s.pocty.length;
+      const ocekavaneDo = new Date(new Date(s.od + 'T00:00:00Z').getTime() + 364 * 86400000).toISOString().slice(0, 10);
+      if (!bunky[0].getAttribute('data-bublina').startsWith(ocekavaneOd + '\n') || !bunky[364].getAttribute('data-bublina').startsWith(ocekavaneDo + '\n')) return '!calendar boundary dates do not match its data';
+      if (q('rokDnyTabulka').children.length !== 365) return '!daily table does not contain exactly 365 recorded days';
       // Nula je vlastní stupeň, ne nejsvětlejší z ostatních.
       const nula = [...bunky].filter(r => r.classList.contains('u0')).length;
       const prazdnych = s.pocty.filter(n => n === 0).length;
@@ -1298,7 +1380,7 @@ async function githubNadDaty(b, chyby, ukony) {
         if (radku.size !== 1) return false;
 
         // Součet nad polem, ne uložené číslo.
-        const s = window.Etalon.data.db.github;
+        const s = window.Etalon.mrizka.snimek();
         const soucet = s.pocty.reduce((x, y) => x + y, 0);
         if (q(dom, 'rokCelkem').textContent.replace(/\s/g, '') !== String(soucet)) return false;
 
@@ -2628,12 +2710,15 @@ async function prazdnaAppka(b, ukony) {
     return D.db.zakazky.length === pred ? pred + ' zakázek' : false;
   });
 
-  await zkus('vypnutý modul zmizí z nabídky', () => {
+  await zkus('hlavni nabidka ma presne 15 trvalych modulu', () => {
     const D = window.Etalon.data;
-    D.prepniModul('Promises');
-    const skryto = D.db.nastaveni.vypnute.indexOf('Promises') >= 0;
-    D.prepniModul('Promises');
-    return skryto;
+    const wanted = ['prehled','zakazky','vyhled','kasa','hromadka','klienti','pipeline','nabidky','sliby','kalendar','seo','github','report','automation','nastaveni'];
+    window.Etalon.app.jdi('nabidka');
+    const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]:not([data-menu-utility])')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
+    const voice = document.querySelector('.view.on .mods [data-menu-utility][data-go="zapis"]');
+    if (actual.length !== 15 || wanted.some(k => !actual.includes(k))) throw new Error('15 permanent routes mismatch: ' + actual.join(','));
+    if (!voice || voice.getBoundingClientRect().width <= 0) throw new Error('voice capture utility is missing');
+    return '15 visible unique modules plus the separate Voice capture utility';
   });
 
   // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
@@ -3023,7 +3108,7 @@ async function prazdnaAppka(b, ukony) {
         });
       }
     } finally {
-      await p.evaluate(x => { document.body.className = 'app ' + x; }, skin);
+      await p.evaluate(x => { document.body.className = 'app plochy ' + x; }, skin);
       await p.waitForTimeout(200);
     }
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
@@ -3064,14 +3149,10 @@ async function prazdnaAppka(b, ukony) {
     ['.knob', 'knoflík'],
     ['.pill', 'pilulka'],
     ['.medallion', 'medailon'],
-    // HOTOVO na nabídce. Není to předmět, je to popisek s cílem ťuknutí
-    // kolem sebe, a přesně proto tu musí být: jediná cesta z úpravy
-    // nabídky vede přes něj a jeho cíl sahá patnáct bodů pod řádek
-    // hlavičky, tedy do vzduchu, o který se dá přetahovat. Přetáhla se
-    // o něj páčka skinu a ťuknutí nad spodní hranou HOTOVO přehazovalo
-    // skin místo ukončení úpravy. Obchůzka kvůli tomuhle cíli chodí
-    // i do úpravy, viz obejdi().
-    ['[data-akce="hotovo"]', 'tlačítko Hotovo'],
+    // The canonical completion control is the visible promise checkbox.
+    // Its 20px visual square owns a measured 44px pointer target.
+    // Historical proposal editing no longer supplies a required Done action.
+    ['.s-sliby button.q-zatrzitko[data-akce="splnit"][role="checkbox"]', 'splneni slibu'],
     // Součástky knihovny. Do 20. srpna tu nebyla ani jedna, takže se
     // cíl dotyku u tlačítka, štítku, vypínače, zaškrtávátka, jezdce ani
     // položky seznamu neměřil vůbec. Knihovna je sice kreslí s dolní
@@ -3086,16 +3167,28 @@ async function prazdnaAppka(b, ukony) {
     ['.q-polozka', 'položka seznamu'],
     ['.q-tab', 'záložka'],
     ['.q-strana', 'stránka stránkování'],
-    ['.q-chip .smaz', 'křížek štítku']
+    ['.q-chip .smaz', 'křížek štítku'],
+    ['.q-vizitka-spoust', 'spoušť vizitky'],
+    ['.q-tabulka-razeni', 'řazení tabulky'],
+    ['details > summary', 'souhrn detailu'],
+    ['.q-odkaz', 'textový odkaz']
   ];
   // Páčka odsud odešla se stejným zdůvodněním jako z PLOCHE_POVINNE výš,
   // a na její místo nastoupil vypínač z knihovny: v Settings i na
   // rozcestníku stojí přesně tam, kde stávala páčka, a jeho cíl dotyku
   // je stejně křehký, protože ho dělá pseudoprvek přesahující kresbu.
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
-    'vypínač', 'tlačítko Hotovo'];
+    'vypínač', 'splneni slibu', 'spoušť vizitky', 'řazení tabulky',
+    'souhrn detailu', 'textový odkaz'];
 
   const DOTYKOVE_MERENI = async (seznam) => {
+    // Prior interaction tests can leave Promises on Today or assigned to
+    // someone else. Measure its real visible completion action, not a stale tab.
+    if (window.Etalon.app.aktualni === 'sliby') {
+      const root = document.querySelector('.view[data-view="sliby"]');
+      root.querySelector('[data-akce="poloha"][data-id="sliby"]')?.click();
+      root.querySelector('[data-akce="kdo"][data-kdo="vsichni"]')?.click();
+    }
     // Měří se až PO usazení vstupních animací. Příjezd po lamelách jede
     // na transformu a transform z prvku dělá stacking kontext: dokud
     // běží, kreslí pozdější sourozenec nad tím dřívějším, i když v klidu
@@ -3695,12 +3788,45 @@ async function prazdnaAppka(b, ukony) {
       throw new Error('klient-plus kreslí ' + radku(el, 'kpOsoby') + ' osob, klient jich má ' +
         KP.kontakty(sOsobami.id).length);
     }
-    if (text(el, 'kpSla') !== sOsobami.sla) {
-      throw new Error('klient-plus píše SLA ' + text(el, 'kpSla'));
+    const agreement = el.querySelector('[data-agreement-form]');
+    const slaInput = el.querySelector('[data-p="kpSlaInput"]');
+    const ratingInput = el.querySelector('[data-p="kpRatingInput"]');
+    if (!agreement || !slaInput || slaInput.value !== sOsobami.sla || !ratingInput) {
+      throw new Error('klient-plus nema formular s ulozenym SLA a hodnocenim');
     }
+    // One save must persist both fields, even though D.zmen redraws
+    // synchronously. Restore the original rating after proving the form.
+    const originalRating = sOsobami.hodnoceni || 0;
+    const nextRating = originalRating === 5 ? 4 : 5;
+    ratingInput.value = String(nextRating);
+    agreement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    if (D.klient(sOsobami.id).hodnoceni !== nextRating || D.klient(sOsobami.id).sla !== sOsobami.sla) {
+      throw new Error('jedno ulozeni dohody neuchovalo SLA i nove hodnoceni');
+    }
+    KP.nastavHodnoceni(sOsobami.id, originalRating);
+    if (!el.querySelector('[data-contact-form] [name="jmeno"][required]')) throw new Error('chybi formular kontaktni osoby');
     if (!radku(el, 'kpHistorie')) throw new Error('klient-plus má prázdnou historii');
     zprava.push('klient-plus ' + radku(el, 'kpOsoby') + ' osoby a ' +
       radku(el, 'kpHistorie') + ' řádků historie');
+
+    el = await na('seo');
+    const SEO = window.Etalon.seo;
+    const tabs = ['performance', 'audits', 'keywords', 'content', 'links', 'ai'];
+    for (const tab of tabs) {
+      const control = el.querySelector('[data-seo-tab="' + tab + '"]');
+      if (!control) throw new Error('SEO studio nema zalozku ' + tab);
+      control.click();
+      const pane = el.querySelector('[data-seo-pane="' + tab + '"]');
+      if (!pane || pane.hidden || control.getAttribute('aria-pressed') !== 'true') throw new Error('SEO zalozka se neotevrela: ' + tab);
+    }
+    for (const kind of ['keyword', 'page', 'link', 'ai']) {
+      if (!el.querySelector('[data-seo-form="' + kind + '"] button[type="submit"]')) throw new Error('SEO nema zapis pro ' + kind);
+    }
+    for (const method of ['parseGsc', 'ulozGsc', 'pridejSlovo', 'smazSlovo', 'pridejStranku', 'smazStranku', 'pridejLink', 'smazLink', 'pridejAi', 'smazAi']) {
+      if (typeof SEO[method] !== 'function') throw new Error('SEO persistence API chybi: ' + method);
+    }
+    el.querySelector('[data-seo-tab="performance"]').click();
+    zprava.push('SEO 6 zalozek, 4 zapisove formulare, GSC import a sdilene persistence API');
 
     // PROVOZ. Čtyři dílčí renderery na jedné desce: smlouvy, majetek,
     // úkoly a kilometrovník. Každý má vlastní slot a chybějící blok
@@ -4152,6 +4278,10 @@ async function prazdnaAppka(b, ukony) {
   await p.waitForTimeout(320);
 
   await p.close();
+
+  // Tisíc klientů má vlastní krátké okno: hlavní průchod dál používá šest
+  // strukturálních řádků, takže jeho layoutová měření zůstávají srovnatelná.
+  if (!jen || jen === 'klienti') await klientiPoDavkach(b, chyby, ukony);
 
   // Činnost z GitHubu nad daty, ve vlastním okně a přes vlastní http
   // server: file:// soubor zvenku nečte. Při zkoušení jedné obrazovky

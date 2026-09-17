@@ -601,11 +601,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function napovedaZapisu() {
-    if (!nahravka) return 'Hold the medallion in the dock and talk. The note lands in Inbox.';
-    if (nahravka.prepisuje) return 'Let go and it saves';
-    if (D.db.nastaveni.mikrofon !== true) return 'Let go and it saves. Transcript is off in Settings.';
-    if (!jdePrepis()) return 'Let go and it saves. This browser cannot transcribe.';
-    return 'Let go and it saves. Transcript did not start, the length stays.';
+    if (!nahravka) return 'Tap the voice control to start. Tap it again to save the note in Inbox.';
+    if (nahravka.prepisuje) return 'Tap again and it saves';
+    if (D.db.nastaveni.mikrofon !== true) return 'Tap again and it saves. Transcript is off in Settings.';
+    if (!jdePrepis()) return 'Tap again and it saves. This browser cannot transcribe.';
+    return 'Tap again and it saves. Transcript did not start, the length stays.';
   }
 
   function kresliZapis(el) {

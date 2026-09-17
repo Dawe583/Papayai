@@ -10,7 +10,7 @@
 #
 # CO ODSUD VYPADNE. Dva artefakty, obojí ke stažení ze stránky běhu:
 #
-#   Papayai-mac    .app pro macOS, podepsaný nastojato, spustí se hned
+#   Papayai-mac    .dmg s .app pro macOS, podepsanou nastojato
 #   Papayai-ios    .ipa pro telefon, NEpodepsaný, podepíše se až v telefonu
 
 # Artefakt z Actions vydrží 90 dní a stáhne ho jen přihlášený. Když se
@@ -104,13 +104,13 @@ jobs:
             DEVELOPMENT_TEAM='' \
             build
 
-      # ditto, ne zip. Balíček aplikace je složka se symbolickými odkazy
-      # a s podpisem; obyčejný zip odkazy rozbalí do kopií a podpis tím
-      # přestane sedět, takže se appka po stažení neotevře.
-      - name: Zabalit Mac
+      # DMG drží balíček aplikace i jeho symbolické odkazy beze změny a
+      # dává člověku přímo stažitelný instalační obraz. Vedle appky je
+      # odkaz do /Applications, takže instalace je jedno přetažení.
+      - name: Zabalit Mac do DMG
         run: |
           set -euo pipefail
-          APP="$(find build/mac/Build/Products -maxdepth 2 -name 'Papayai.app' -type d | head -1)"
+          APP="$(find build/mac/Build/Products -maxdepth 2 -name 'Papayai.app' -type d -print -quit)"
           test -n "$APP"
 
           # PODPIS SE OVĚŘUJE, NETISKNE. První verze tohohle kroku podpis
@@ -127,8 +127,32 @@ jobs:
           # až bílou obrazovkou po spuštění.
           test -f "$APP/Contents/Resources/Web/index.html"
 
-          ditto -c -k --sequesterRsrc --keepParent "$APP" Papayai-mac.zip
-          ls -lh Papayai-mac.zip
+          mkdir -p dmg
+          ditto "$APP" dmg/Papayai.app
+          ln -s /Applications dmg/Applications
+          hdiutil create \
+            -volname Papayai \
+            -srcfolder dmg \
+            -format UDZO \
+            -ov \
+            Papayai-mac.dmg
+          hdiutil verify Papayai-mac.dmg
+
+          PRIPOJENI="$(mktemp -d)"
+          uklid() {
+            hdiutil detach "$PRIPOJENI" >/dev/null 2>&1 || true
+            rmdir "$PRIPOJENI" >/dev/null 2>&1 || true
+          }
+          trap uklid EXIT
+          hdiutil attach Papayai-mac.dmg -readonly -nobrowse -mountpoint "$PRIPOJENI"
+          test -d "$PRIPOJENI/Papayai.app"
+          test -L "$PRIPOJENI/Applications"
+          test -f "$PRIPOJENI/Papayai.app/Contents/Resources/Web/index.html"
+          codesign --verify --strict --verbose=2 "$PRIPOJENI/Papayai.app"
+          hdiutil detach "$PRIPOJENI"
+          rmdir "$PRIPOJENI"
+          trap - EXIT
+          ls -lh Papayai-mac.dmg
 
       # TELEFON. Bez podpisu, důvod je v hlavičce. Balíček z tohohle kroku
       # se do telefonu nedostane přímo, podepíše ho až SideStore v telefonu.
@@ -153,7 +177,7 @@ jobs:
       - name: Zabalit telefon
         run: |
           set -euo pipefail
-          APP="$(find build/ios/Build/Products -maxdepth 2 -name 'Papayai.app' -type d | head -1)"
+          APP="$(find build/ios/Build/Products -maxdepth 2 -name 'Papayai.app' -type d -print -quit)"
           test -n "$APP"
           mkdir -p balik/Payload
           ditto "$APP" "balik/Payload/Papayai.app"
@@ -165,7 +189,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Papayai-mac
-          path: Papayai-mac.zip
+          path: Papayai-mac.dmg
           if-no-files-found: error
 
       - name: Odevzdat telefon
@@ -216,11 +240,11 @@ jobs:
           ZNACKA: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          test -f balicky/Papayai-mac.zip
+          test -f balicky/Papayai-mac.dmg
           test -f balicky/Papayai-ios.ipa
           gh release create "$ZNACKA" \
             --repo "${{ github.repository }}" \
             --title "Papayai $ZNACKA" \
             --notes-file .github/vydani.md \
-            balicky/Papayai-mac.zip \
+            balicky/Papayai-mac.dmg \
             balicky/Papayai-ios.ipa
