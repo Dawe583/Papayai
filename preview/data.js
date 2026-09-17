@@ -1809,7 +1809,7 @@ window.Etalon = window.Etalon || {};
   // migrace 0010.
   var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
-                 'limitDPHihned', 'dphPlatce', 'dphSazba', 'dphObdobi'];
+                 'limitDPHihned', 'dphPlatce', 'dphSazba', 'dphObdobi', 'vypnutaPravidla'];
 
   // Stínová kopie. Klíč je jméno kolekce, hodnota mapa id na otisk
   // záznamu. Nikdy se neukládá: je to jen "jak to vypadalo po posledním

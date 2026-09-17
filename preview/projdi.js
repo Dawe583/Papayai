@@ -370,7 +370,7 @@ function vyrobData(vstup) {
     for (var s = 0; s < 6; s++) {
       sliby.push({
         id: 's' + s, text: 'Slib', komu: klienti[s].id,
-        termin: dne(s < 3 ? 1 : -3), splneno: s >= 3, kdo: 'david'
+        termin: dne(s < 3 ? 1 : -((d0.getDay() + 6) % 7) - 3), splneno: s >= 3, kdo: 'david'
       });
     }
 
@@ -968,6 +968,13 @@ async function githubNadDaty(b, chyby, ukony) {
   const server = malyServer(vyrobTymJson(), seo);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const p = await okno(b, chyby);
+  let seoPredOdpovedi = null;
+  await p.route('**/seo.json', async route => {
+    if (seoPredOdpovedi === null) {
+      seoPredOdpovedi = await p.evaluate(() => JSON.stringify(window.Etalon.zvenku.seo()));
+    }
+    await route.continue();
+  });
 
   /* ZKOUŠKA SMÍ MÍSTO HOLÉHO false VRÁTIT DŮVOD. Řetězec, který začíná
      vykřičníkem, je pád i s vysvětlením; cokoli jiného je průchod
@@ -1048,13 +1055,15 @@ async function githubNadDaty(b, chyby, ukony) {
     };
     const OTISK_WEB = otiskWebu('web.test');
 
-    await zkusTymSam('seo-cteni: podstrčený /seo.json verze 2 projde jako prázdno', async () => {
+    await zkusTymSam('seo-cteni: nepodporovaná verze zachová celý přibalený snímek', async () => {
       const dorazil = await cekej(async () => seo.dotazu >= 1, 15000);
       await p.waitForTimeout(400);
       const s = await p.evaluate(() => window.Etalon.zvenku.seo());
       if (!dorazil) throw new Error('čtečka se na /seo.json nezeptala, dotazů ' + seo.dotazu);
-      if (s.kdy !== '' || s.weby.length !== 0) throw new Error('seo() = ' + JSON.stringify(s) + ' místo prázdna');
-      return 'dotazů na /seo.json ' + seo.dotazu + ', seo() = ' + JSON.stringify(s);
+      if (seoPredOdpovedi === null || JSON.stringify(s) !== seoPredOdpovedi) {
+        throw new Error('Nepodporovaná verze změnila přibalený snímek');
+      }
+      return 'dotazů ' + seo.dotazu + ', celý snímek zachován';
     });
 
     await zkusTymSam('seo-cteni: soubor s mailem, odkazem a telefonem projde bez nich a s přesnými počty po myčce', async () => {

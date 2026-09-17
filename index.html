@@ -13040,6 +13040,7 @@ max-width: var(--mera-text);
   .s-kalendar .plan-skupina:first-child { margin-top: 0; }
   .s-kalendar [data-p="agendaSeznam"] .neu-card-well { margin-top: var(--lg-space-sm); }
 .s-radar [hidden] { display: none !important; }
+  .s-radar [data-p="bokSeo"] { padding-inline: var(--s3); }
 .s-radar .rada-top { display: flex; align-items: center; gap: var(--s3); }
   .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
   .s-radar .hero-info { flex: 1; min-width: 0; }
@@ -24308,6 +24309,7 @@ __|</pre>
               itself stays inside LAutomation.</div>
           </div>
         </div>
+      </div>
 
       <!-- ============================================================
            PRAVIDLA, blok prepinacu
@@ -28644,7 +28646,7 @@ aktivity: [
   };
 var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
-                 'limitDPHihned', 'dphPlatce', 'dphSazba', 'dphObdobi'];
+                 'limitDPHihned', 'dphPlatce', 'dphSazba', 'dphObdobi', 'vypnutaPravidla'];
 var stin = null;
 function otisk(z) {
     try { return JSON.stringify(z); } catch (e) { return ''; }
@@ -32595,7 +32597,8 @@ cenik: Array.isArray(d.cenik) ? d.cenik : [],
         cenikOd: objekt(n.cenik),
         limitDPHihned: cislo(n.limitDPHihned),
 dphSazba: cislo(n.dphSazba),
-        dphObdobi: retez(n.dphObdobi)
+        dphObdobi: retez(n.dphObdobi),
+        vypnutaPravidla: Array.isArray(n.vypnutaPravidla) ? n.vypnutaPravidla.slice() : []
       }
     };
   }
@@ -32620,6 +32623,7 @@ function firmaDolu(d, r) {
 if (r.dphplatce !== undefined && r.dphplatce !== null) n.dphPlatce = !!r.dphplatce;
     if (data.dphSazba) n.dphSazba = cislo(data.dphSazba);
     if (data.dphObdobi) n.dphObdobi = retez(data.dphObdobi);
+    if (Array.isArray(data.vypnutaPravidla)) n.vypnutaPravidla = data.vypnutaPravidla.slice();
     if (Array.isArray(r.cenik)) d.cenik = r.cenik;
     if (data.cenikOd) n.cenik = objekt(data.cenikOd);
     if (data.odlozeneNalezy) d.odlozeneNalezy = objekt(data.odlozeneNalezy);

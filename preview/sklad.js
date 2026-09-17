@@ -735,7 +735,8 @@ window.Etalon = window.Etalon || {};
         // jen dphplatce), tak jdou do data. Pridavat kvuli dvema
         // hodnotam dva sloupce by byla migrace navic za nic.
         dphSazba: cislo(n.dphSazba),
-        dphObdobi: retez(n.dphObdobi)
+        dphObdobi: retez(n.dphObdobi),
+        vypnutaPravidla: Array.isArray(n.vypnutaPravidla) ? n.vypnutaPravidla.slice() : []
       }
     };
   }
@@ -767,6 +768,7 @@ window.Etalon = window.Etalon || {};
     if (r.dphplatce !== undefined && r.dphplatce !== null) n.dphPlatce = !!r.dphplatce;
     if (data.dphSazba) n.dphSazba = cislo(data.dphSazba);
     if (data.dphObdobi) n.dphObdobi = retez(data.dphObdobi);
+    if (Array.isArray(data.vypnutaPravidla)) n.vypnutaPravidla = data.vypnutaPravidla.slice();
     if (Array.isArray(r.cenik)) d.cenik = r.cenik;
     if (data.cenikOd) n.cenik = objekt(data.cenikOd);
     if (data.odlozeneNalezy) d.odlozeneNalezy = objekt(data.odlozeneNalezy);
