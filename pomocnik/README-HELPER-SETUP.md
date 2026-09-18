@@ -26,19 +26,25 @@ ze složky `profil/` (gitignore).
 4. Nainstalovat běh na pozadí podle systému níž. Bez `--live` jede
    náhled: čte frontu, nic nezapisuje, na LinkedIn nesahá.
 
-## Windows (NSSM)
+## Windows (Plánovač úloh)
 
 ```powershell
 # PowerShell JAKO SPRAVCE, ze slozky pomocnik/:
 .\windows\install-helper.ps1 -Ucet max
+.\windows\Instaluj-Ulohu.ps1 -Ucet max
 ```
 
-Skript se zeptá na URL, klíč a účet, přihlášení zkontroluje,
-vygeneruje místní spouštěč `run-helper.bat` (ten do repozitáře
-nepatří) a založí službu `PapayaiHelper`. Ostrý režim až přepínačem
-`-Zive`, a ten až po portu kliku doma (smyčka ho do té doby odmítne).
+První skript se zeptá na URL, klíč a účet, přihlášení zkontroluje
+a vygeneruje místní spouštěč `run-helper.bat` (ten do repozitáře
+nepatří). Druhý skript odstraní případnou starou NSSM službu a
+založí úlohu `PapayaiHelper`: start při přihlášení, restart do
+minuty při pádu. Úloha běží jako přihlášený člověk, ne jako SYSTEM:
+NSSM proměnné procesu nepředával a prohlížeč jednou bude chtít
+relaci vlastníka. Ostrý režim až přepínačem `-Zive` u prvního
+skriptu, a ten až po portu kliku doma (smyčka ho do té doby odmítne).
 
-Správa: `nssm status PapayaiHelper`, `nssm restart PapayaiHelper`,
+Správa: `Get-ScheduledTask -TaskName PapayaiHelper`,
+`Stop-ScheduledTask` / `Start-ScheduledTask -TaskName PapayaiHelper`,
 deník v `logs/helper-stdout.log`.
 
 ## Linux (systemd)
