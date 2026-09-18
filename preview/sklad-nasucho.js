@@ -61,8 +61,8 @@ function prostredi() {
 
 (async () => {
   const { D, S, tables, intercept } = prostredi();
-  assert.equal(D.MODULY.length, 15);
-  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 15);
+  assert.equal(D.MODULY.length, 19);
+  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 19);
   assert(D.KOLEKCE_NAHORU.includes('aktivity'));
   assert(D.KOLEKCE_NAHORU.indexOf('aktivity') > D.KOLEKCE_NAHORU.indexOf('kontakty'));
   D.zmen(db => {
@@ -127,5 +127,5 @@ function prostredi() {
   assert((await bulk.S.stahni(true)).veta);
   assert.equal(bulk.D.skladStav().kdy, last, 'Částečné stažení nesmí posunout značku');
   assert.equal(bulk.D.db.klienti.length, 401);
-  console.log('Sklad: 15 roots, CRM/contact/SEO roundtrip, edit/delete races, 401 rows over 3 pages, failed-page atomicity passed.');
+  console.log('Sklad: 19 roots, CRM/contact/SEO roundtrip, edit/delete races, 401 rows over 3 pages, failed-page atomicity passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

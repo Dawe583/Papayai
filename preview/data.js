@@ -1,8 +1,8 @@
 /* ============================================================
    Papayai, data.
 
-   Deset entit z docs/04-plan.md, uložené na zařízení. Když spadne
-   internet, appka funguje dál.
+   Provozní entity žijí v paměti okna a trvale výhradně v Supabase.
+   Bez připojení nelze slíbit trvalé uložení změny.
 
    POZOR, TENHLE ODSTAVEC SE ČETL ŠPATNĚ, A STÁLO TO CELOU VLNU 10. Stálo
    tu "nikam neodesílaná" a "žádný server, žádný účet", což od kroku 14
@@ -79,11 +79,12 @@ window.Etalon = window.Etalon || {};
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
   // 17 slučuje kompatibilní pole schůzek a kampaní z druhé větve.
-  // 18 je LinkedIn automatizace, větev automatizace-linkedin: pět
-  // prázdných kolekcí li_* (účty, cíle, firmy, lidé, fronta). Nic se
-  // nemaže, doplňují se jen výchozí hodnoty. 19 je tentýž krok znovu
-  // pro druhou větev; KOLEKCE_NAHORU už je nese (migrace 0015 až 0021
-  // běží na serveru).
+  // 18 nese výchozí hodnoty nastavení (vypnutaPravidla, zalohaKdy,
+  // lautomation) v kroku MIGRACE níž.
+  // 19 je LinkedIn automatizace, větev automatizace-linkedin: pět
+  // prázdných kolekcí li_* (účty, cíle, firmy, lidé, fronta) nad
+  // tabulkami z migrací 0015 až 0021. Nic se nemaže, doplňují se jen
+  // výchozí hodnoty.
   var VERZE = 19;
 
   // ============================================================
@@ -260,7 +261,10 @@ window.Etalon = window.Etalon || {};
         svetlo: true,
         mikrofon: false,
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
-        vypnute: []
+        vypnute: [],
+        vypnutaPravidla: [],
+        zalohaKdy: '',
+        lautomation: null
       },
       klienti: [],
       zakazky: [],
@@ -348,7 +352,6 @@ window.Etalon = window.Etalon || {};
       // kolekcí nad tabulkami li_* z migrací 0015 až 0021: účty, cíle
       // hledání, firmy, lidé a fronta úloh pro pomocníka. Řádek vzniká
       // jedině sběrem, založením nebo frontou, nikdy osivem.
-      // V KOLEKCE_NAHORU už jsou: migrace na serveru běží.
       li_accounts: [],
       li_targets: [],
       li_companies: [],
@@ -1452,21 +1455,17 @@ window.Etalon = window.Etalon || {};
       });
       return x;
     },
-
-    // 18: LinkedIn automatizace. Pět nových kolekcí, všechny prázdné:
-    // řádek vzniká jedině sběrem, založením nebo frontou. Krok jen
-    // doplňuje, co chybí, a ničeho hotového se nedotýká.
     18: function (x) {
-      ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
-        if (!Array.isArray(x[k])) x[k] = [];
-      });
+      x.nastaveni = objekt(x.nastaveni);
+      if (x.nastaveni.vypnutaPravidla === undefined) x.nastaveni.vypnutaPravidla = [];
+      if (x.nastaveni.zalohaKdy === undefined) x.nastaveni.zalohaKdy = '';
+      if (x.nastaveni.lautomation === undefined) x.nastaveni.lautomation = null;
       return x;
     },
 
-    /* 19: LinkedIn automatizace, větev automatizace-linkedin. Pět nových
-        kolekcí, všechny prázdné: řádek vzniká jedině sběrem, založením
-        nebo frontou. Krok jen doplňuje, co chybí, a ničeho hotového se
-        nedotýká. */
+    // 19: LinkedIn automatizace. Pět nových kolekcí, všechny prázdné:
+    // řádek vzniká jedině sběrem, založením nebo frontou. Krok jen
+    // doplňuje, co chybí, a ničeho hotového se nedotýká.
     19: function (x) {
       ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
         if (!Array.isArray(x[k])) x[k] = [];
@@ -1694,10 +1693,9 @@ window.Etalon = window.Etalon || {};
   // data, která nikdo nikdy nepřečte. První přihlášení řeší nabídka
   // prvního srovnání (krok 16), ne fronta.
   //
-  // FRONTA BYDLÍ V DATECH, ne ve vlastním klíči localStorage. Musí přežít
-  // restart appky i pád prohlížeče a data se do IndexedDB ukládají tak jako
-  // tak; druhé úložiště by znamenalo dvě věci, které se umí rozejít. Klíč
-  // začíná podtržítkem, protože to není evidence, je to provozní stav.
+  // FRONTA BYDLÍ V PAMĚTI OKNA. Od vlny 13 nepřežije restart, proto
+  // sklad odesílá po třech vteřinách a UI musí přiznat čekající zápisy.
+  // Klíč začíná podtržítkem, protože jde o provozní stav.
   //
   // KLÍČE _fronta A _sklad SE NEZAKLÁDAJÍ V OSIVU a je to podmínka, ne
   // úklid: prázdná appka JE osivo a preview/projdi.js porovnává klíč po
@@ -1726,19 +1724,15 @@ window.Etalon = window.Etalon || {};
                         // 0007 a 0008, sloupce drží SLOUPCE_NAHORU níž.
                         // kontakty jdou až za klienty kvůli cizímu klíči
                         // kontakty.klient, zbytek na ničem nevisí.
-                        'kontakty', 'smlouvy', 'majetek', 'ukoly',
+                        'kontakty', 'aktivity', 'smlouvy', 'majetek', 'ukoly',
                         'cesty', 'predplatne', 'objednavky', 'schuzky', 'sekvence',
-                        // LinkedIn automatizace, větev automatizace-linkedin, tabulky li_*
-                        // z migrací 0015 až 0017. Jdou nahoru i dolu, překlad
-                        // strojí sklad, nic se nehazí.
+                        // LinkedIn automatizace, větev automatizace-linkedin,
+                        // tabulky li_* z migrací 0015 až 0021. Jdou nahoru
+                        // i dolů, překlad strojí sklad, nic se nehází.
                         'li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'];
-  // 'aktivity' TU SCHVÁLNĚ NEJSOU. Tabulka vzniká migrací 0012 a tu
-  // spouští David rukou; dokud neběží, šel by každý zápis do fronty
-  // a fronta by rostla bez odeslání, přesně jako ve vlně 15. Pořadí je
-  // tvrdé (docs/41-vlna18.md, oddíl 6, bod 8): nasadit appku s VERZE 16,
-  // spustit SQL, pak samostatný commit, který sem 'aktivity' připíše
-  // (za 'kontakty', kvůli cizímu klíči aktivity.klient). Do té doby
-  // leží aktivity jen v úložišti prohlížeče a v záloze export().
+  // Migrace 0012 je na nakonfigurovaném serveru ověřená 8. 9. 2026.
+  // Deník musí jet za kontakty a klienty: bez registrace se ztrácel
+  // zavřením okna, protože provozní obsah se na přístroji neukládá.
 
   // SLOUPCE SEDMI NOVÝCH KOLEKCÍ. Smlouva o tvaru řádku, ne převod:
   // převádí preview/sklad.js, tenhle soubor nesmí umět síť a nesmí
@@ -1822,18 +1816,11 @@ window.Etalon = window.Etalon || {};
       { s: 'dalsikdy', p: 'dalsiKdy', t: 'den' },
       { s: 'zapis', t: 'odkaz' }, { s: 'kdo', t: 'text' }
     ],
-    // LinkedIn automatizace, větev automatizace-linkedin, tabulky li_*
-    // z migrací 0015 až 0017. Mapují se jen skaláry, které píše appka:
-    // pole (segments, keywords, regions, nace_prefixes, countries)
-    // a payload fronty cestují v data jsonb samy, stroj je tam dá
-    // i vezme bez jediného řádku navíc. Sloupečky, které píše jen
-    // pomocník (časové značky akcí, worker_seen_at, worker_status,
-    // attempts, last_error, started_at, finished_at), tu SCHVÁLNĚ
+    // LinkedIn automatizace, větev automatizace-linkedin (tabulky li_*
+    // z migrací 0015 až 0021). Sloupečky, které píše jen pomocník
+    // (časové značky akcí, worker_seen_at, attempts), tu SCHVÁLNĚ
     // NEJSOU: stroj posílá celé řádky a appka by mu je přepsala starou
-    // kopií. Čtou se přímým dotazem v modulu, nikdy skladem, viz
-    // hlavička migrace 0015. Sdílené sloupce (stage, status) mapují
-    // oba: po každém odeslání běží stažení, takže okno závodu je
-    // vteřinové a F5 ho pomocník ještě zúží opravou při čtení.
+    // kopií. Čtou se přímým dotazem v modulu, nikdy skladem.
     li_accounts: [
       { s: 'label', t: 'text' }, { s: 'active', t: 'ano' },
       { s: 'autopilot', t: 'ano' }
@@ -1974,18 +1961,9 @@ window.Etalon = window.Etalon || {};
       stát nejvýš jedna položka: kdo změní zakázku bez signálu pětkrát,
       pošle ji jednou, protože nahoru jde stav, ne historie.
 
-      NÁHROBEK ZÁZNAMU, KTERÝ NIKDY NEŠEL NAHORU, SE ZAHODÍ BEZ DOTAZU.
-      Pozná se podle příznaku nove u položky, která ve frontě pořád stojí:
-      takový záznam vznikl bez signálu a bez signálu i zanikl, takže server
-      o něm nikdy neslyšel a měkké mazání by mu založilo řádek jen proto,
-      aby ho označilo za smazaný. Příznak se ukládá s frontou, takže to
-      platí i přes restart appky.
-
-      Poctivě o hranici: příznak nove nese jen položka, která do fronty
-      přišla jako první zpráva o tom id, a s odesláním ze fronty odchází.
-      Záznam odeslaný v minulém sezení a smazaný teď proto náhrobek dostane
-      správně. Kdyby se nove po odeslání nechávalo ležet, mazalo by se
-      špatně, a právě proto se nenechává. */
+      Náhrobek se drží i u nového záznamu: jeho POST už může být na
+      cestě. PATCH neexistujícího id nic nezaloží, ale po dokončeném
+      POST zajistí, že se smazaný záznam příště nevrátí ze serveru. */
   function doFronty(kolekce, id, smazano, nove) {
     if (!db) return;
     if (!Array.isArray(db._fronta)) db._fronta = [];
@@ -1995,12 +1973,13 @@ window.Etalon = window.Etalon || {};
     for (var i = 0; i < f.length; i++) {
       if (f[i] && f[i].kolekce === kolekce && f[i].id === id) { stara = f[i]; kde = i; break; }
     }
-    if (smazano && stara && stara.nove) { f.splice(kde, 1); return; }
     if (stara) {
-      // Příznak nove se nechává, jak byl: říká, jestli o záznamu server
-      // někdy slyšel, a to se změnou obsahu nemění.
-      if (smazano) stara.smazano = true;
-      else delete stara.smazano;
+      // Každá změna dostane vlastní položku. Odpověď na starší HTTP
+      // zápis pak nemůže uklidit novější změnu téhož záznamu.
+      var dalsi = { kolekce: kolekce, id: id };
+      if (stara.nove) dalsi.nove = true;
+      if (smazano) dalsi.smazano = true;
+      f[kde] = dalsi;
       return;
     }
     var novy = { kolekce: kolekce, id: id };
@@ -2016,10 +1995,10 @@ window.Etalon = window.Etalon || {};
   function frontaUber(polozky) {
     if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
     var pryc = {};
-    polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = true; });
+    polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = x; });
     var pred = db._fronta.length;
     db._fronta = db._fronta.filter(function (x) {
-      return !(x && pryc[x.kolekce + '/' + x.id]);
+      return !(x && pryc[x.kolekce + '/' + x.id] === x);
     });
     // Kolik záznamů odsud odešlo nahoru. Počítá se tady, protože fronta
     // je jediné hrdlo, kterým projde každé kolo, ruční i samočinné, a
@@ -2299,150 +2278,52 @@ window.Etalon = window.Etalon || {};
   // Vnitřní jméno pohledu (kam) zůstává české, protože na něm visí adresy,
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
+  // Patnáct hlavních pracovišť podle zadání 8. 9. 2026 plus čtyři
+  // obrazovky LinkedIn automatizace (Leads, Sends, Accounts, Replies)
+  // před přehledem Automations. Podrobnosti a nástroje zůstávají
+  // dostupné uvnitř těchto pracovišť.
   var MODULY = [
-    // POŘADÍ A POČET STÁLO NA MAPĚ SLOUČENÍ, docs/16-backlog.md, položka
-    // 12: jedenáct rodin, jedenáctá je sama nabídka, tedy deset značek.
-    // Od 20. srpna je jich DVANÁCT. Přibyla Home, protože domovská
-    // obrazovka je místo jako každé jiné, a GitHub, který se od Reportu
-    // odpojil; obojí zdůvodněné u své položky níž. Rozcestník vede na
-    // rodinu, ne na obrazovku: pohlcené
-    // obrazovky vlastní značku nemají a otvírají se z rodiny, která je
-    // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway, Board
-    // a nová zakázka z Jobs, Proposals a Dnešek z Pending, Deadlines
-    // a Outreach z Radaru, GitHub z Reportu, Data a Připojení ze Settings).
-    //
-    // Home stojí první, protože je to domovská obrazovka. Zanikla s ním
-    // věta o Cash, která tu stávala: Cash byla domovem od sloučení
-    // obrazovek, kdy zanikl Panel, a domovem být přestala 20. srpna,
-    // kdy David požádal o obrazovku "kde bude přehled úplně všeho
-    // a stručně sepsané".
-    //
-    // NENÍ TO PANEL ZNOVU, a je to důležité. Panel zanikl proto, že
-    // jeho hlavní číslo bylo TOTÉŽ číslo jako hlavní číslo Cash, ze
-    // stejné funkce. Home hlavní číslo nemá vůbec: nese trojici cizích
-    // čísel, mřížku roku z GitHubu a rozcestník na to, co visí. Kdyby
-    // si někdy vlastní hlavní číslo pořídila, ať se nejdřív ověří, že
-    // ho žádná jiná obrazovka nemá jako to svoje.
-    { jm: 'Home', kam: 'prehled',
+    { jm: 'Overview', kam: 'prehled',
       ico: '<path d="M4 11L12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>' },
-    { jm: 'Cash', kam: 'kasa',
-      ico: '<path d="M4 7.5h16v11H4z"/><circle cx="12" cy="13" r="2.5"/>' },
-    // Runway sedí v liště na místě, kde býval Čas. Důvod je v
-    // 08-cim-nahradit-cas.md: výkyvy příjmů jsou hlavní bolest,
-    // odpracované hodiny jsou podklad, ne otázka, na kterou se denně kouká.
-    // Jméno je rovnou to číslo, na které se člověk na obrazovce dívá.
-    { jm: 'Runway', kam: 'vyhled',
-      ico: '<path d="M4 20h16"/><path d="M5 16L10 11l3.5 3.5L19 8"/>' },
     { jm: 'Jobs', kam: 'zakazky',
       ico: '<path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/>' },
-    // Inbox, dřív Capture. Obrazovka je pořád hromádka nezařazených věcí,
-    // jen se jmenuje podle toho, co na ní stojí, ne podle úkonu, kterým
-    // se plní: zápis hlasem se otvírá podržením medailonu a rozcestník
-    // vede na místa, ne na úkony. Značka je proto vanička, ne mikrofon.
+    { jm: 'Runway', kam: 'vyhled',
+      ico: '<path d="M4 20h16"/><path d="M5 16L10 11l3.5 3.5L19 8"/>' },
+    { jm: 'Cash', kam: 'kasa',
+      ico: '<path d="M4 7.5h16v11H4z"/><circle cx="12" cy="13" r="2.5"/>' },
     { jm: 'Inbox', kam: 'hromadka',
       ico: '<path d="M4 13v7h16v-7"/><path d="M4 13l2.5-8h11L20 13"/>' },
-    // Search Inbox pohltil sazbou (jedna rodina, jedno rozvržení), značku
-    // ale má dál: nalezené věci jsou místo, a drážka hledání se podle
-    // kroku 18 nikam nestěhuje.
-    { jm: 'Search', kam: 'hledani',
-      ico: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.5 14.5L20 20"/>' },
     { jm: 'Clients', kam: 'klienti',
       ico: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>' },
-    // Pending, dřív Promises. Jedna obrazovka o dvou polohách voliče:
-    // co jsem slíbil já a co leží u klienta bez odpovědi, plus Dnešek,
-    // který zůstal po zaniklém Panelu. Tři otázky téhož druhu, tedy
-    // co visí ve vzduchu.
-    { jm: 'Pending', kam: 'sliby',
-      ico: '<path d="M6 4h12v16l-6-3.5L6 20z"/>' },
-    // Radar pohltil Deadlines i Outreach: volič má dvě polohy, Zvenku
-    // jsou nálezy Lovce a Termíny je termínovník povinností, který sem
-    // kreslí 70-terminy.js na půjčené ploše. Návrh oslovení se otevírá
-    // z nálezu (90-radar.js:587), takže vlastní značku nepotřebuje.
-    // Dvě značky na tutéž obrazovku by lhaly o tom, kolik je v appce míst.
-    { jm: 'Radar', kam: 'radar',
-      ico: '<circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.2"/>' },
-    // Kalendar (docs/25-vlna5-funkce.md). Ne nová data, ale jeden pohled
-    // na data, která už appka má: fáze a termíny zakázek, lhůty faktur,
-    // sliby a nálezy Radaru. Značka je list papíru se dvěma tečkami
-    // dnů, geometrie Lucide (tah 2 body, mřížka 24).
-    { jm: 'Calendar', kam: 'kalendar',
-      ico: '<path d="M4 5.5h16V20H4z"/><path d="M4 10h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/>' },
-    // ŠEST MÍST BUSINESS VLNY. Do vlny 16 visela mimo tenhle seznam
-    // a do appky se dalo dostat jedině řádkem holých tlačítek pod
-    // mřížkou nabídky, tedy stejnou cestou jako Zásady soukromí. Nešla
-    // proto ani vypnout, ani posadit do slotu lišty, a Driver overview,
-    // obrazovka, na kterou se má člověk koukat první, byla schovaná
-    // nejhlouběji ze všech. Modulů je tím dvacet čtyři, ne osmnáct;
-    // brána sestavení to číslo hlásí a osmnáctku od téhle chvíle hlásit
-    // nemá.
-    //
-    // Jména jsou tatáž, jaká nese obrazovka v preview/build.py. Druhé
-    // jméno pro totéž místo je přesně ta chyba, před kterou stojí
-    // docs/11-pojmenovani.md, takže se tady nezkracují.
-    //
-    // Značky drží geometrii Lucide (tah 1.5 bodu, mřížka 24) jako
-    // všechny nad nimi a žádná se neopakuje: budík řidiče je ručička
-    // v půlkruhu, Cashflow dvě šipky proti sobě, Pipeline tři sloupce
-    // kanbanu, Client plus člověk s plusem, Operations podložka se
-    // seznamem, Documents pořadač.
-    { jm: 'Driver overview', kam: 'ridic',
-      ico: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-5"/>' },
-    { jm: 'Cashflow', kam: 'cashflow',
-      ico: '<path d="M4 9h11"/><path d="M12.5 6.5L15 9l-2.5 2.5"/><path d="M20 15H9"/><path d="M11.5 12.5L9 15l2.5 2.5"/>' },
     { jm: 'Pipeline', kam: 'pipeline',
       ico: '<path d="M4 20h16"/><path d="M7 20v-9"/><path d="M12 20V6"/><path d="M17 20v-5"/>' },
-    { jm: 'Client plus', kam: 'klient-plus',
-      ico: '<circle cx="10" cy="8" r="3.5"/><path d="M4 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M18 5v6M15 8h6"/>' },
-    { jm: 'Operations', kam: 'provoz',
-      ico: '<path d="M6 5h12v15H6z"/><path d="M9 3.5h6v3H9z"/><path d="M9 12h6"/>' },
-    { jm: 'Documents', kam: 'dokumenty',
-      ico: '<path d="M4 7h5.5L12 9.5H20V20H4z"/>' },
-    // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
-    // položka 12), a proč to nejsou zaniklé funkce:
-    //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
-    //   Board je v Jobs filtr Já a Všichni,
-    //   Deadlines a Outreach jsou dvě cesty do Radaru,
-    //   Proposals a Dnešek z Panelu jsou v Pending,
-    //   Data a záloha a Připojení jsou zásuvky Settings.
-    // Modul Čas je pryč celý: stopky a kategorie odešly dřív, ruční zápis
-    // odešel s evidencí hodin, protože se fakturuje za práci, ne za hodiny.
-    // Actions v nabídce schválně nejsou: úkony se otevírají tažením
-    // medailonu nahoru, rozcestník vede na místa, ne na úkony.
-    //
-    // GITHUB MÁ OD 20. SRPNA VLASTNÍ ZNAČKU a je to obrat proti mapě
-    // sloučení, ne opomenutí. Mapa říkala, že "Report pohltil GitHub:
-    // papír s textem i čísla z Actions jsou odpověď na jednu otázku".
-    // Platilo to, dokud na obrazovce GitHub ležela jen činnost týmu.
-    // Dneska na ní leží i mřížka roku, tedy rok vlastní práce den po
-    // dni, a to není odpověď na otázku "co se za období udělalo", to je
-    // vlastní otázka. David to řekl přímo: "do těch modulů přidej
-    // GitHub". Report zůstává tam, kde byl, jen mu GitHub nepatří.
+    { jm: 'Proposals', kam: 'nabidky',
+      ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
+    { jm: 'Promises', kam: 'sliby',
+      ico: '<path d="M6 4h12v16l-6-3.5L6 20z"/>' },
+    { jm: 'Calendar', kam: 'kalendar',
+      ico: '<path d="M4 5.5h16V20H4z"/><path d="M4 10h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/>' },
+    { jm: 'SEO', kam: 'seo',
+      ico: '<circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.2"/>' },
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8"/><path d="M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
-    { jm: 'Report', kam: 'report',
+    { jm: 'Reports', kam: 'report',
       ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
-    // LAutomation, docs/27-vlna8.md, oddíl 5. Dvě značky pro cizí
-    // pipeline na LinkedIn: Leads je fronta firem k oslovení, Sends
-    // nese to, co z ní dnes odešlo. Čte se RESTem jen pro čtení a
-    // připojení stojí v Settings, takže do dat appky nic z toho nepatří.
-    // Geometrie Lucide (tah 1.5 body, mřížka 24) jako u značek výš.
+    // LinkedIn automatizace, větev automatizace-linkedin: čtyři
+    // pracovní obrazovky před přehledem. Leads je fronta k oslovení,
+    // Sends dnešek proti stropům, Accounts schránky a jejich tep,
+    // Replies koncepty ke schválení a odpovědi k triage. Geometrie
+    // Lucide (tah 1.5 bodu, mřížka 24) jako u značek výš.
     { jm: 'Leads', kam: 'automation-leads',
       ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5"/><path d="M17.5 17v4M15.5 19h4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
       ico: '<path d="M20 4L10 14"/><path d="M20 4l-5.5 16-3.5-6-6-3.5z"/>' },
-    // Tri znacky vlny dodelani mainu (docs/28-main-dodelani.md).
-    // Accounts a Replies ctou tytez cizi tabulky jako Leads a Sends,
-    // porad jen pro cteni. Automation je prehled nad vsemi ctyrmi
-    // a nad pravidly, ktera bezi nad vlastnimi daty appky.
-    // Geometrie Lucide (tah 1.5 body, mrizka 24) jako u znacek vys.
     { jm: 'Accounts', kam: 'automation-accounts',
       ico: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 5 8-5"/>' },
     { jm: 'Replies', kam: 'automation-replies',
       ico: '<path d="M9 11L4.5 15.5 9 20"/><path d="M4.5 15.5H14a5.5 5.5 0 0 0 5.5-5.5V5.5"/>' },
-    { jm: 'Automation', kam: 'automation',
+    { jm: 'Automations', kam: 'automation',
       ico: '<circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/>' },
-    // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
-    // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>' }
   ];
@@ -5486,6 +5367,65 @@ window.Etalon = window.Etalon || {};
     }, 0);
   }
 
+  /** Souhrny pro dlouhou kartotéku jedním průchodem daty. Veřejné funkce
+      utratil(), posledniKontakt() a teplo() zůstávají zdrojem pravdy pro
+      detail jedné karty; seznam si ale nesmí pro každého klienta znovu
+      procházet všechny zakázky, platby a stopy. Výsledek zachovává i
+      neobvyklý případ, kdy faktura ukazuje na zakázku jednoho klienta a
+      zároveň nese přímé id jiného: původní osa ji započítá oběma. */
+  function souhrnyKlientu() {
+    var podleId = {};
+    var zakazkaKlienta = {};
+    var dnesniDen = den(dnes());
+    function ma(id) { return id && podleId[id]; }
+    function pridejKontakt(id, kdy) {
+      if (!ma(id) || !kdy || kdy > dnesniDen) return;
+      if (kdy > podleId[id].kdy) podleId[id].kdy = kdy;
+    }
+    function proKlienty(x, majitelZakazky, fn) {
+      var ids = {};
+      if (ma(majitelZakazky)) ids[majitelZakazky] = true;
+      if (x && ma(x.klient)) ids[x.klient] = true;
+      Object.keys(ids).forEach(fn);
+    }
+    (db.klienti || []).forEach(function (k) {
+      if (k) podleId[k.id] = { kdy: '', obrat: 0 };
+    });
+    (db.zakazky || []).forEach(function (z) {
+      if (!z || !ma(z.klient)) return;
+      zakazkaKlienta[z.id] = z.klient;
+      (z.historie || []).forEach(function (h) { if (h) pridejKontakt(z.klient, h.kdy); });
+    });
+    (db.klienti || []).forEach(function (k) { if (k) pridejKontakt(k.id, k.prvni); });
+    (db.platby || []).forEach(function (x) {
+      if (!x) return;
+      proKlienty(x, zakazkaKlienta[x.zakazka], function (id) {
+        pridejKontakt(id, x.vystaveno);
+        pridejKontakt(id, x.zaplaceno);
+        if (x.zaplaceno) podleId[id].obrat += Number(x.castka) || 0;
+      });
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || !ma(n.klient)) return;
+      pridejKontakt(n.klient, n.odeslano);
+      pridejKontakt(n.klient, n.odpoved);
+    });
+    var zapsane = {};
+    (db.aktivity || []).forEach(function (a) {
+      if (!a) return;
+      if (a.zapis) zapsane[a.zapis] = true;
+      if (KONTAKTNI_DRUHY[a.druh]) pridejKontakt(a.klient, a.kdy);
+    });
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || zapsane[w.id]) return;
+      var majitel = zakazkaKlienta[w.vazba];
+      if (majitel) pridejKontakt(majitel, den(new Date(w.cas)));
+    });
+    var strop = 0;
+    Object.keys(podleId).forEach(function (id) { strop = Math.max(strop, podleId[id].obrat); });
+    return { podleId: podleId, strop: strop };
+  }
+
   // Lhůta chladnutí ve dnech. Klient bez obratu má devadesát dní, ten,
   // kdo mi vydělal nejvíc, třicet; mezi tím plynule podle podílu na
   // obratu. Do vlny 18 stálo v 40-obchod.js, stěhuje se sem, protože
@@ -5504,12 +5444,15 @@ window.Etalon = window.Etalon || {};
       klient nechal. { kdy, dnu, lhuta, teplo }, teplo 1 je čerstvý
       kontakt, 0 ticho delší, než u tohohle klienta smí být. strop je
       nejvyšší obrat mezi klienty; kdo ho nemá po ruce, nechá ho
-      spočítat, ale kdo kreslí seznam, ať si ho spočítá jednou. */
-  function teplo(id, strop) {
-    var kdy = posledniKontakt(id);
+      spočítat. Dlouhý seznam předá souhrny z jednoho průchodu, detail
+      jedné karty dál používá tutéž veřejnou funkci bez nich. */
+  function teplo(id, strop, souhrny) {
+    var hotovy = souhrny && souhrny.podleId && souhrny.podleId[id];
+    var kdy = hotovy ? hotovy.kdy : posledniKontakt(id);
     var dnu = kdy ? Math.max(0, Math.round((dnes() - zDne(kdy)) / DEN)) : 0;
-    var s = strop === undefined ? nejvyssiObrat() : strop;
-    var podil = s > 0 ? Math.min(1, utratil(id) / s) : 0;
+    var s = souhrny ? souhrny.strop : (strop === undefined ? nejvyssiObrat() : strop);
+    var obrat = hotovy ? hotovy.obrat : utratil(id);
+    var podil = s > 0 ? Math.min(1, obrat / s) : 0;
     var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
     return { kdy: kdy, dnu: dnu, lhuta: lhuta, teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta)) };
   }
@@ -6575,7 +6518,8 @@ window.Etalon = window.Etalon || {};
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
-    utratil: utratil, teplo: teplo, followup: followup, dnesObvolat: dnesObvolat,
+    utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
+    followup: followup, dnesObvolat: dnesObvolat,
 
     novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,

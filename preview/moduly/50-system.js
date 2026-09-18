@@ -3,7 +3,7 @@
 
    Čtyři obrazovky, které nejsou modul, ale to, v čem moduly sedí:
 
-     nabidka     rozcestník po modulech a jejich zapínání
+     nabidka     patnact trvalych cest do pracovnich modulu
      nastaveni   Settings, páčky a hodnoty, které se uloží a projeví
      uvod        první spuštění, gesto medailonu a stav účtu
      data        záloha, export, import a vyčištění
@@ -16,9 +16,8 @@
    1. Nastavení se ukládá v okamžiku přehození, ne tlačítkem Uložit.
       Páčka drží polohu sama. Kdyby se ukládala zvlášť, měl by přístroj
       dvě pravdy: jednu na obrazovce a druhou uvnitř.
-   2. Co appka nabídne, to musí umět udělat. Vypnutý modul zmizí
-      z nabídky, ale lišta má pořád čtyři sloty, takže se poslední
-      zapnutý modul vypnout nedá.
+   2. Nabidka drzi vsech patnact pracovnich modulu. Stare preference
+      vypnutych modulu uz zadnou z techto cest neschovavaji.
    3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
       zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
       žádná, protože se pozná až za týden.
@@ -199,7 +198,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // dvě místa na tutéž akci by se rozešla.
   // ============================================================
 
-  function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
+  function zapnuty(m) { return true; }
 
   function zapnuteModuly() { return D.MODULY.filter(zapnuty); }
 
@@ -319,13 +318,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // jako u medailonu, aby mělo držení v celé appce jednu délku.
   var DRZENI = 420;
 
+  var HLASOVY_MODUL = {
+    jm: 'Voice capture', kam: 'zapis', staly: true, utility: true,
+    ico: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
+      '<path d="M16 6.5v11"/><path d="M20.5 10v4"/></g>'
+  };
+
   function znackaModulu(m, edit) {
-    var vyp = !zapnuty(m);
+    var vyp = m.staly ? false : !zapnuty(m);
     var pocet = edit ? 0 : ceka(m.kam);
     var atr = edit
       ? ' data-akce="prepni" data-jm="' + esc(m.jm) + '"' +
         ' role="switch" aria-checked="' + (vyp ? 'false' : 'true') + '"'
-      : ' data-go="' + esc(m.kam) + '"';
+      : ' data-go="' + esc(m.kam) + '"' + (m.utility ? ' data-menu-utility' : '');
     // Řádek seznamu s ikonou, ne rytá značka v mřížce: doktrína
     // (docs/03-design.md, "Co se stalo se starými předměty") to u modulu
     // v nabídce žádá jmenovitě. Kresbu nese .q-polozka z knihovny,
@@ -336,32 +342,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // v úpravě štítek vedle jména. Do 20. srpna to byla dvě malá čísla
     // u pravého horního rohu značky, tedy vlastní kresba tam, kde
     // knihovna součástku má.
-    // ZÁŘ POD PRSTEM, vlna 11. Prázdná značka, kterou rozsvěcí pohyb.js
-    // (nasvit) v místě dotyku; recept drží etalon.css, oddíl SKLO,
-    // DRUHÁ ÚROVEŇ. Apple to na Liquid Glass popisuje doslova: "the
-    // material illuminates from within, the glow starts directly
-    // beneath the finger" (WWDC 2025, 219). Do vlny 11 nemělo ťuknutí
-    // do řádku nabídky jiný následek než pokles krytí o pětinu.
-    // Statický opis pro galerii ji nese taky, viz 02-nabidka.html.
+    // Odezvu dotyku vlastní společná třída klik. Menu proto nepřidává
+    // vlastní zář ani transformaci, které by při volbě pohnuly řádkem.
     return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
-      '<span class="q-polozka klik zari"><i class="zar"></i>' +
+      '<span class="q-polozka klik">' +
       '<span class="znak"><span class="q-odznak">' +
-      '<svg width="24" height="24" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + m.ico + '</svg>' +
       (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
       '</span></span>' +
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
       (edit ? '<span class="akce"><span class="q-chip mala prijel' +
         (vyp ? '' : ' uspech') + '">' + (vyp ? 'Off' : 'On') + '</span></span>' : '') +
-      // Linka zdola z rodiny q-reflektor (druhá vlna). Ve statickém
-      // opisu 02-nabidka.html stojí táž značka, aby galerie a appka
-      // ukazovaly jednu dlaždici, ne dvě.
-      '<i class="q-reflektor-linka" aria-hidden="true"></i>' +
       '</span></button>';
   }
 
   /** Obsazení lišty do BOKU nabídky. Nabídka je mapa míst; lišta jsou
       čtyři z nich, na které se dá sáhnout bez ní. Které to jsou, se
-      z mřížky značek přečíst nedá, protože ta je řadí podle modulů,
+      ze seznamu přečíst nedá, protože ten je řadí podle modulů,
       ne podle slotů. */
   function kodListy() {
     return '<span class="lbl">In the dock</span>' +
@@ -391,65 +388,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '<div class="pod mt1">Nothing is waiting.</div>');
   }
 
-  /* REFLEKTOR A ŘAZENÝ PŘÍCHOD MŘÍŽKY MODULŮ, druhá vlna.
+  // Menu má tři čitelné skupiny na jedné ploše. Skupina mění jen
+  // informační hierarchii, ne pořadí ani dostupnost cílů.
+  var MENU_SKUPINY = [
+    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
+    { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
+    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'report', 'automation', 'nastaveni'] }
+  ];
 
-     Kokonut UI spotlight-cards.tsx 2.0.0 (svit, linka, náklon) přes
-     preview/kokonut.css a kokonut.js; motion.dev/docs/stagger, Motion
-     12.23 (from: index) přes P.stagger.
-
-     TŘÍDU DLAŽDICE NELZE NAPSAT DO ZNAČKY. build.py hledá ve statickém
-     opisu doslova <button class="mod" data-go="...">, jinak se nabídka
-     galerie a nabídka appky nedají porovnat; s druhou třídou v atributu
-     by výraz nenašel ani jeden z osmnácti modulů. Třída se proto
-     dosazuje tady, po vykreslení.
-
-     NAVĚŠENÍ SE MUSÍ NATÁHNOUT ZNOVU. kokonut.js si na obalu drží
-     příznak k1reflektor a posluchače věší na dlaždice, které v tu chvíli
-     existují; kresliNabidku ale mřížku přepisuje celou (innerHTML) při
-     každé změně dat, takže by po prvním překreslení nezůstal ani jeden.
-     Příznak se proto sundá a navesit() se pustí na obal znovu.
-
-     ODKUD SE MŘÍŽKA ROZJEDE. Z modulu, ze kterého se sem právě přišlo
-     (app.js, predchoziModul). Krok 18 ms a strop 17 kroků, tedy týchž
-     306 ms jako u žebříku nth-child ve fragmentu, jen se pořadí počítá
-     od jedné dlaždice, ne od levého horního rohu. Když se přišlo
-     odjinud než z modulu, zdroj je nula a mřížka se rozjede jako dřív. */
-  /* Pohled, ze kterého se do nabídky přišlo. app.js si ho drží
-     v predchoziModul, ale ven ho nevystrkuje (Etalon.app má arg,
-     aktualni a brana, nic víc), a app.js patří v téhle vlně jinému
-     staviteli. Čte se proto z adresy: jdi() zapisuje location.hash
-     (app.js:1050) při každém přechodu, takže poslední hash, který není
-     nabidka, JE ten modul. Bez window.addEventListener zůstane null
-     a mřížka se rozjede od levého horního rohu jako dřív. */
-  var predchoziPohled = null;
-  if (window.addEventListener) {
-    window.addEventListener('hashchange', function () {
-      var ted = (location.hash || '').replace('#', '').split(':')[0];
-      if (ted && ted !== 'nabidka') predchoziPohled = ted;
-    });
-  }
-
-  function reflektorMrizky(el, videt) {
-    var mods = p(el, 'mods');
-    if (!mods) return;
-    var deti = [].slice.call(mods.children);
-    deti.forEach(function (m) { m.classList.add('q-reflektor-dlazdice'); });
-
-    var odkud = 0;
-    var kam = predchoziPohled;
-    if (kam) {
-      for (var i = 0; i < videt.length; i++) {
-        if (videt[i].kam === kam) { odkud = i; break; }
-      }
-    }
-    mods.setAttribute('data-odkud', String(odkud));
-    if (typeof P.stagger === 'function') P.stagger(deti, odkud, 17, 'easeOut');
-
-    var K = window.Etalon.kokonut;
-    if (K && typeof K.navesit === 'function') {
-      delete mods.dataset.k1reflektor;
-      K.navesit(mods);
-    }
+  function seskupMenu(videt, edit) {
+    var podle = {};
+    videt.forEach(function (m) { podle[m.kam] = m; });
+    return MENU_SKUPINY.map(function (skupina) {
+      var radky = skupina.cile.map(function (kam) {
+        return podle[kam] ? znackaModulu(podle[kam], edit) : '';
+      }).join('');
+      if (!radky) return '';
+      var id = 'menu-skupina-' + skupina.id;
+      return '<section class="menu-skupina" data-menu-group="' + skupina.id + '" aria-labelledby="' + id + '">' +
+        '<h2 id="' + id + '" class="menu-skupina-nazev">' + skupina.nazev + '</h2>' +
+        '<div class="menu-radky">' + radky + '</div></section>';
+    }).join('');
   }
 
   function kresliNabidku(el) {
@@ -457,13 +416,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Bez jediného zapnutého modulu se nabídka otevře rovnou v úpravě.
     // Jinak by na desce nebylo nic, čeho se chytit, a cesta zpátky
     // by vedla jen přes vymazání dat.
-    var edit = upravy || !zap.length;
-    var videt = edit ? D.MODULY : zap;
+    var edit = false;
+    // Voice capture je samostatny modul rozcestniku. Otevre Capture,
+    // ale mikrofon nezapina; nahravani zacina az ovladacem uvnitr modulu.
+    var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
 
-    slozeni(p(el, 'mods'), videt.map(function (m) {
-      return znackaModulu(m, edit);
-    }).join(''));
-    reflektorMrizky(el, videt);
+    var mods = p(el, 'mods');
+    var kod = seskupMenu(videt, edit);
+    slozeni(mods, kod);
 
     // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
     // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má
@@ -483,8 +443,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'napoveda', edit
       ? 'A tap switches the module on and off.'
       : 'Hold a row to switch modules on and off.');
-    ukaz(el, 'napoveda', !!zap.length &&
-      (edit || D.db.nastaveni.naselUpravy !== true));
+    ukaz(el, 'napoveda', false);
     // Páčka Den a Noc vedle nápovědy. Stejná jediná cesta stavu jako
     // v Settings: čte stavPacky, píše prehodPacku a skinPodleSystemu,
     // takže se popisky obou míst nemají jak rozjet. Kreslí se při
@@ -513,7 +472,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
-    ukaz(el, 'uprava', !edit);
+    ukaz(el, 'uprava', false);
 
     // BOK nabídky. Kreslí se i v úpravě: obsazení lišty se úpravou mění
     // (vypnutý modul ze slotu vypadne) a fronty se nemění vůbec.
@@ -548,186 +507,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.nabidka = {
     sestav: function (el) {
-      var mrizka = p(el, 'mods');
-      var casovac = null;
-      var drzeno = false;
-      var klavesa = false;
-      var x0 = 0, y0 = 0;
-
-      // PRŮBĚH PODRŽENÍ, vlna 11. Do téhle vlny se na řádku nedělo po
-      // celých 420 ms nic a pak se najednou přepnula celá obrazovka,
-      // ačkoli medailon průběh držení kreslí od začátku
-      // (pohyb.css, .medallion.drzi::before). Byla to jediná dvě
-      // podržení v appce a každé se chovalo jinak. Třída .drzi na řádku
-      // pouští naplnění dráhy zleva doprava; kresbu drží styl
-      // rozcestníku (02-nabidka.html, oddíl PRŮBĚH PODRŽENÍ).
-      //
-      // DRŽÍ SE JEN JEDEN ŘÁDEK. Odkaz se pamatuje, aby se třída sundala
-      // z toho, na kterém opravdu je: hledání přes celý dokument by po
-      // překreslení mřížky sáhlo do prázdna a naplněná dráha by na
-      // starém řádku zůstala viset.
-      var drzenyRadek = null;
-
-      function pust() {
-        clearTimeout(casovac);
-        if (drzenyRadek) { drzenyRadek.classList.remove('drzi'); drzenyRadek = null; }
-      }
-
-      function zacniUpravy(kam) {
-        upravy = true;
-        // naselUpravy se tu nezapisuje. Vstup do úpravy může být omyl
-        // (dlouhý dotyk při rolování) a nápověda gesta smí zhasnout až
-        // po prvním skutečném přepnutí modulu, viz prepniModul.
-        Z.cvak('mechanika');
-        kresliNabidku(el);
-        // Překreslení zahodilo značku, na které stál fokus. Klávesnici se
-        // musí vrátit na tutéž značku, teď už jako přepínač, jinak fokus
-        // spadne na tělo stránky a keyup nedoletí.
-        var m = kam ? modulPodle(kam) : null;
-        var novy = m && mrizka.querySelector('[data-jm="' + m.jm + '"]');
-        if (novy) novy.focus();
-      }
-
-      if (mrizka) {
-        mrizka.addEventListener('pointerdown', function (e) {
-          // Nový stisk vždycky zruší minulé podržení. Když se mřížka
-          // překreslila ještě pod prstem, kliknutí za podržením nemusí
-          // vůbec přijít a příznak by jinak zůstal viset a snědl by
-          // první opravdové ťuknutí.
-          drzeno = false;
-          pust();
-          var radek = e.target.closest('.mod');
-          if (!radek || upravy) return;
-          drzenyRadek = radek;
-          radek.classList.add('drzi');
-          x0 = e.clientX;
-          y0 = e.clientY;
-          // Podržení končí puštěním a to přijde ještě jako kliknutí,
-          // tak se před vstupem do úpravy zvedne příznak drzeno.
-          casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(null);
-          }, DRZENI);
-        });
-
-        // Rolování prstem po nabídce není podržení. Deset bodů je práh,
-        // pod kterým se ruka jen chvěje.
-        mrizka.addEventListener('pointermove', function (e) {
-          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) pust();
-        });
-        mrizka.addEventListener('pointerup', pust);
-        mrizka.addEventListener('pointercancel', pust);
-
-        // Podržení končí puštěním, a to prohlížeč pošle ještě jako kliknutí.
-        // Kdyby prošlo dál, otevřelo by modul, který se právě vypínal.
-        mrizka.addEventListener('click', function (e) {
-          if (!drzeno) return;
-          drzeno = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }, true);
-
-        // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
-        mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-        // Klávesová obdoba podržení. Enter i mezerník by značku nativně
-        // ťukly hned (Enter dokonce opakovaně, dokud se drží), takže se
-        // obojí zadrží a krátký stisk se dohraje až na keyup. Čerstvý
-        // stisk v úpravě se nezadržuje: značky jsou přepínače a nativní
-        // klik je přesně to, co mají dělat. Jeho auto-repeat ale ano,
-        // viz níž.
-        mrizka.addEventListener('keydown', function (e) {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          // Držení trvá až do keyup, i když mezitím začala úprava. Enter
-          // klika na každý auto-repeat keydownu, takže repeat, který by
-          // prošel, by nativním klikem vypnul modul, na kterém se zrovna
-          // drží. Dokud tedy visí klavesa, zadržuje se všechno; nový
-          // stisk bez repeat při visícím příznaku znamená ztracený keyup,
-          // tak se příznak srovná a stisk se vezme jako čerstvý.
-          if (klavesa) {
-            e.preventDefault();
-            if (e.repeat) return;
-            klavesa = false;
-            pust();
-          }
-          // V úpravě projde jen první stisk, auto-repeat se zadržuje
-          // i tady: Enter klika na KAŽDÉ opakování keydownu, takže
-          // držený Enter by modul pod fokusem mnohokrát za sekundu
-          // zapínal a vypínal, pokaždé s překreslením mřížky, obnovou
-          // fokusu a kovovým cvaknutím.
-          if (upravy) {
-            if (e.repeat) e.preventDefault();
-            return;
-          }
-          var b = e.target.closest('.mod');
-          if (!b) return;
-          e.preventDefault();
-          if (e.repeat) return;
-          klavesa = true;
-          drzeno = false;
-          pust();
-          var kam = b.dataset.go;
-          casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(kam);
-          }, DRZENI);
-        });
-
-        mrizka.addEventListener('keyup', function (e) {
-          if (!klavesa) return;
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          klavesa = false;
-          pust();
-          // Puštění po vstupu do úpravy není ťuknutí, jinak by se modul,
-          // na kterém se drželo, hned přepnul.
-          if (drzeno) { drzeno = false; return; }
-          var b = e.target.closest('.mod');
-          if (b) b.click();
-        });
-      }
-
-      // Úprava končí, jakmile prst sáhne jinam než na značku. Chová se to
-      // jako víko, které spadne, když ho člověk pustí a jde dělat něco
-      // jiného. Odchyt je v zachytávací fázi, tedy dřív, než rám odejde
-      // na jinou obrazovku.
-      document.addEventListener('click', function (e) {
-        // Kliknutí, které vzniklo z podržení, se nepočítá: úprava zrovna
-        // začala a hned by zase skončila.
-        if (!upravy || drzeno || e.target.closest('.mod')) return;
-        konecUprav(el);
-      }, true);
-
+      // Fifteen permanent destinations use native button activation.
+      // Holding a module must never enter the removed hidden editing mode.
+      upravy = false;
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prepni') {
-          prepniModul(b.dataset.jm, b);
-          // Přepnutí překreslilo mřížku a přepínač pod fokusem zanikl.
-          // Fokus se musí vrátit na tutéž značku, jinak by se klávesnicí
-          // po každém jednom přepnutí tabulátorovalo znovu od začátku
-          // obrazovky. Stejný vzor jako v zacniUpravy.
-          var novy = mrizka && mrizka.querySelector('[data-jm="' + b.dataset.jm + '"]');
-          if (novy) novy.focus();
-          return;
-        }
-        if (b.dataset.akce === 'uprava') {
-          // Klik bez měřené délky, pro čtečky a spínačové ovládání.
-          zacniUpravy(null);
-          // Tlačítko se vstupem do úpravy schovalo, tak fokus přejde na
-          // první přepínač v mřížce, ať je odkud pokračovat.
-          var prvni = mrizka && mrizka.querySelector('.mod');
-          if (prvni) prvni.focus();
-          return;
-        }
-        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); return; }
-        // Páčka skinu a její popisek. Delegují na tytéž funkce jako
-        // v Settings; překreslení přijde samo, zápis jde přes D.nastav
-        // a na té visí prekresli() rámu.
         if (b.dataset.akce === 'packa') { prehodPacku(b); return; }
         if (b.dataset.akce === 'auto') skinPodleSystemu();
       });
-
-      // Dlouhé podržení páčky = zpátky pod systém, viz navazDrzeniSkinu.
       navazDrzeniSkinu(el);
     },
 
@@ -1254,6 +1042,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // PRAVIDLA
+  //
+  // Ctverice z 97-pravidla.js (R5, TICHO, RUNWAY, ZALOHA). Vypnute klice
+  // lezi v nastaveni.vypnutaPravidla, prazdne pole znamena vse zapnuto.
+  // Stav cte helper jeZapnuto z kontextu pravidel, takze se logika
+  // nedvoji: kdyz se zmeni vypnuta v 97-pravidla.js, plati to i tady.
+  // Uklada se hned pri prehozeni, stejne jako ostatni prepinace.
+  // ============================================================
+
+  function pravidlaVypnuta() {
+    var n = D.db ? D.db.nastaveni : null;
+    var v = n ? n.vypnutaPravidla : null;
+    return Array.isArray(v) ? v : [];
+  }
+
+  function pravidloZapnuto(klic) {
+    var PR = window.Etalon.pravidla;
+    if (PR && typeof PR.kontext === 'function') {
+      try { return PR.kontext().jeZapnuto(klic); } catch (e) {}
+    }
+    return pravidlaVypnuta().indexOf(klic) < 0;
+  }
+
+  function prehodPravidlo(klic) {
+    var vypnuta = pravidlaVypnuta().slice();
+    var i = vypnuta.indexOf(klic);
+    if (i >= 0) vypnuta.splice(i, 1);
+    else vypnuta.push(klic);
+    D.nastav('vypnutaPravidla', vypnuta);
+    Z.cvak('kov');
+    rekni(pravidloZapnuto(klic) ? klic + ' on' : klic + ' off');
+    projev();
+  }
+
+  function kresliPravidla(el) {
+    el.querySelectorAll('[data-akce="pravidlo"]').forEach(function (b) {
+      b.setAttribute('aria-checked', pravidloZapnuto(b.dataset.klic) ? 'true' : 'false');
+    });
+    var vypnuta = pravidlaVypnuta();
+    var zapnuto = 4 - vypnuta.length;
+    if (zapnuto < 0) zapnuto = 0;
+    if (zapnuto > 4) zapnuto = 4;
+    pis(el, 'pravidlaPopis', zapnuto === 4 ? 'Rules, all on'
+      : (zapnuto === 0 ? 'Rules, all off' : 'Rules, ' + zapnuto + ' on'));
+  }
+
+  // ============================================================
   // AUTOMATION CONNECTION
   //
   // Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
@@ -1321,7 +1156,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var l = lauSpojeni();
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
-    var podpis = String(l.podpis || '').trim();
     var stav = (!url && !key) ? 'local rules on'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
@@ -1618,6 +1452,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Připojení k LAutomation. Pole se přepisují jen tehdy, když pod
     // nimi nestojí ruka, viz doPole; hláška po testu se tady maže.
     kresliLau(el);
+    kresliPravidla(el);
 
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
@@ -1650,6 +1485,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
+        if (akce === 'pravidlo') { prehodPravidlo(b.dataset.klic); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
@@ -1990,7 +1826,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 
   /* CO V PŘÍSTROJI LEŽÍ, TŘETÍ BOK. Komentář ve fragmentu (22-data.html)
      slibuje tři sloupce vedle ČELA odjakživa: kolik toho leží, odkud se

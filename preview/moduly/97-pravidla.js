@@ -498,7 +498,7 @@ window.Etalon = window.Etalon || {};
       return [nalez({
         id: 'ZALOHA', pravidlo: 'ZALOHA', druh: 'riziko',
         nadpis: 'No backup',
-        veta: 'This device holds the only copy of the data',
+        veta: 'No manual export recorded. Your working data is stored in Supabase.',
         castka: 0, dnu: 0, nalehave: true, kam: 'data',
         rozpad: [radek('Last backup', 'never')]
       })];
@@ -667,21 +667,21 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var SEZNAM = [
-    { klic: 'R5', nazev: 'To invoice', kam: 'Radar',
+    { klic: 'R5', nazev: 'To invoice', kam: 'kasa',
       popis: 'Handed over with a price nobody invoiced', fn: kVyfakturovani },
-    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'Pending',
+    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'nabidky',
       popis: 'Sent and no answer for over a week', fn: tichoNaNabidce },
-    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'Home',
+    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'vyhled',
       popis: 'Less than two months of runway', fn: runwayPodHranou },
-    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'Data',
+    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'data',
       popis: 'Last backup over two weeks ago', fn: zalohaStara },
-    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'Automation',
+    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'automation',
       popis: 'A queued job waits over three days', fn: frontaStoji },
-    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'Automation',
+    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'automation',
       popis: 'Answers wait for triage', fn: odpovediCekaji },
-    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'Automation',
+    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'automation',
       popis: 'Written drafts nobody approved', fn: konceptyCekaji },
-    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'Automation',
+    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'automation',
       popis: 'Profiles matched by name only', fn: profilyKPotvrzeni }
   ];
 

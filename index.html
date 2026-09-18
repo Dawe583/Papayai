@@ -24769,7 +24769,7 @@ __|</pre>
       <div class="drawer q-harmonika" id="nast-pravidla">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-pravidla-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M5 7.5h14"/></svg>
-          <span class="nm" id="nast-pravidla-nm" data-p="pravidlaPopis">Rules, all on</span>
+          <span class="nm" id="nast-pravidla-nm" data-p="pravidlaPopis"></span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-pravidla-obsah" role="region" aria-labelledby="nast-pravidla-nm">
@@ -28451,7 +28451,10 @@ naselUpravy: false,
         svetlo: true,
         mikrofon: false,
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
-        vypnute: []
+        vypnute: [],
+        vypnutaPravidla: [],
+        zalohaKdy: '',
+        lautomation: null
       },
       klienti: [],
       zakazky: [],
@@ -28943,10 +28946,11 @@ if (smazano) {
       });
       return x;
     },
-18: function (x) {
-      ['li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'].forEach(function (k) {
-        if (!Array.isArray(x[k])) x[k] = [];
-      });
+    18: function (x) {
+      x.nastaveni = objekt(x.nastaveni);
+      if (x.nastaveni.vypnutaPravidla === undefined) x.nastaveni.vypnutaPravidla = [];
+      if (x.nastaveni.zalohaKdy === undefined) x.nastaveni.zalohaKdy = '';
+      if (x.nastaveni.lautomation === undefined) x.nastaveni.lautomation = null;
       return x;
     },
 19: function (x) {
@@ -29049,7 +29053,7 @@ pripravStin();
 function pri(zmena) { posluchaci.push(zmena); }
 var KOLEKCE_NAHORU = ['klienti', 'zakazky', 'platby', 'sliby', 'zapisy',
                         'nabidky', 'naklady', 'rozhodnuti', 'checklisty',
-'kontakty', 'smlouvy', 'majetek', 'ukoly',
+'kontakty', 'aktivity', 'smlouvy', 'majetek', 'ukoly',
                         'cesty', 'predplatne', 'objednavky', 'schuzky', 'sekvence',
 'li_accounts', 'li_targets', 'li_companies', 'li_leads', 'li_jobs'];
 var SLOUPCE_NAHORU = {
@@ -29189,10 +29193,11 @@ function doFronty(kolekce, id, smazano, nove) {
     for (var i = 0; i < f.length; i++) {
       if (f[i] && f[i].kolekce === kolekce && f[i].id === id) { stara = f[i]; kde = i; break; }
     }
-    if (smazano && stara && stara.nove) { f.splice(kde, 1); return; }
     if (stara) {
-if (smazano) stara.smazano = true;
-      else delete stara.smazano;
+var dalsi = { kolekce: kolekce, id: id };
+      if (stara.nove) dalsi.nove = true;
+      if (smazano) dalsi.smazano = true;
+      f[kde] = dalsi;
       return;
     }
     var novy = { kolekce: kolekce, id: id };
@@ -29203,10 +29208,10 @@ if (smazano) stara.smazano = true;
 function frontaUber(polozky) {
     if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
     var pryc = {};
-    polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = true; });
+    polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = x; });
     var pred = db._fronta.length;
     db._fronta = db._fronta.filter(function (x) {
-      return !(x && pryc[x.kolekce + '/' + x.id]);
+      return !(x && pryc[x.kolekce + '/' + x.id] === x);
     });
 pricti('nahoru', pred - db._fronta.length);
     uloz();
@@ -29337,53 +29342,43 @@ function vycisti() {
     zmen(null, true);
   }
 var MODULY = [
-{ jm: 'Home', kam: 'prehled',
+    { jm: 'Overview', kam: 'prehled',
       ico: '<path d="M4 11L12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>' },
-    { jm: 'Cash', kam: 'kasa',
-      ico: '<path d="M4 7.5h16v11H4z"/><circle cx="12" cy="13" r="2.5"/>' },
-{ jm: 'Runway', kam: 'vyhled',
-      ico: '<path d="M4 20h16"/><path d="M5 16L10 11l3.5 3.5L19 8"/>' },
     { jm: 'Jobs', kam: 'zakazky',
       ico: '<path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/>' },
-{ jm: 'Inbox', kam: 'hromadka',
+    { jm: 'Runway', kam: 'vyhled',
+      ico: '<path d="M4 20h16"/><path d="M5 16L10 11l3.5 3.5L19 8"/>' },
+    { jm: 'Cash', kam: 'kasa',
+      ico: '<path d="M4 7.5h16v11H4z"/><circle cx="12" cy="13" r="2.5"/>' },
+    { jm: 'Inbox', kam: 'hromadka',
       ico: '<path d="M4 13v7h16v-7"/><path d="M4 13l2.5-8h11L20 13"/>' },
-{ jm: 'Search', kam: 'hledani',
-      ico: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.5 14.5L20 20"/>' },
     { jm: 'Clients', kam: 'klienti',
       ico: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>' },
-{ jm: 'Pending', kam: 'sliby',
-      ico: '<path d="M6 4h12v16l-6-3.5L6 20z"/>' },
-{ jm: 'Radar', kam: 'radar',
-      ico: '<circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.2"/>' },
-{ jm: 'Calendar', kam: 'kalendar',
-      ico: '<path d="M4 5.5h16V20H4z"/><path d="M4 10h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/>' },
-{ jm: 'Driver overview', kam: 'ridic',
-      ico: '<path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-5"/>' },
-    { jm: 'Cashflow', kam: 'cashflow',
-      ico: '<path d="M4 9h11"/><path d="M12.5 6.5L15 9l-2.5 2.5"/><path d="M20 15H9"/><path d="M11.5 12.5L9 15l2.5 2.5"/>' },
     { jm: 'Pipeline', kam: 'pipeline',
       ico: '<path d="M4 20h16"/><path d="M7 20v-9"/><path d="M12 20V6"/><path d="M17 20v-5"/>' },
-    { jm: 'Client plus', kam: 'klient-plus',
-      ico: '<circle cx="10" cy="8" r="3.5"/><path d="M4 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M18 5v6M15 8h6"/>' },
-    { jm: 'Operations', kam: 'provoz',
-      ico: '<path d="M6 5h12v15H6z"/><path d="M9 3.5h6v3H9z"/><path d="M9 12h6"/>' },
-    { jm: 'Documents', kam: 'dokumenty',
-      ico: '<path d="M4 7h5.5L12 9.5H20V20H4z"/>' },
-{ jm: 'GitHub', kam: 'github',
+    { jm: 'Proposals', kam: 'nabidky',
+      ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
+    { jm: 'Promises', kam: 'sliby',
+      ico: '<path d="M6 4h12v16l-6-3.5L6 20z"/>' },
+    { jm: 'Calendar', kam: 'kalendar',
+      ico: '<path d="M4 5.5h16V20H4z"/><path d="M4 10h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/>' },
+    { jm: 'SEO', kam: 'seo',
+      ico: '<circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.2"/>' },
+    { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8"/><path d="M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
-    { jm: 'Report', kam: 'report',
+    { jm: 'Reports', kam: 'report',
       ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
 { jm: 'Leads', kam: 'automation-leads',
       ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5"/><path d="M17.5 17v4M15.5 19h4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
       ico: '<path d="M20 4L10 14"/><path d="M20 4l-5.5 16-3.5-6-6-3.5z"/>' },
-{ jm: 'Accounts', kam: 'automation-accounts',
+    { jm: 'Accounts', kam: 'automation-accounts',
       ico: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 5 8-5"/>' },
     { jm: 'Replies', kam: 'automation-replies',
       ico: '<path d="M9 11L4.5 15.5 9 20"/><path d="M4.5 15.5H14a5.5 5.5 0 0 0 5.5-5.5V5.5"/>' },
-    { jm: 'Automation', kam: 'automation',
+    { jm: 'Automations', kam: 'automation',
       ico: '<circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/>' },
-{ jm: 'Settings', kam: 'nastaveni',
+    { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>' }
   ];
 var MESICE = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -31148,17 +31143,71 @@ function utratil(id) {
       return a + (Number(x.castka) || 0);
     }, 0);
   }
+function souhrnyKlientu() {
+    var podleId = {};
+    var zakazkaKlienta = {};
+    var dnesniDen = den(dnes());
+    function ma(id) { return id && podleId[id]; }
+    function pridejKontakt(id, kdy) {
+      if (!ma(id) || !kdy || kdy > dnesniDen) return;
+      if (kdy > podleId[id].kdy) podleId[id].kdy = kdy;
+    }
+    function proKlienty(x, majitelZakazky, fn) {
+      var ids = {};
+      if (ma(majitelZakazky)) ids[majitelZakazky] = true;
+      if (x && ma(x.klient)) ids[x.klient] = true;
+      Object.keys(ids).forEach(fn);
+    }
+    (db.klienti || []).forEach(function (k) {
+      if (k) podleId[k.id] = { kdy: '', obrat: 0 };
+    });
+    (db.zakazky || []).forEach(function (z) {
+      if (!z || !ma(z.klient)) return;
+      zakazkaKlienta[z.id] = z.klient;
+      (z.historie || []).forEach(function (h) { if (h) pridejKontakt(z.klient, h.kdy); });
+    });
+    (db.klienti || []).forEach(function (k) { if (k) pridejKontakt(k.id, k.prvni); });
+    (db.platby || []).forEach(function (x) {
+      if (!x) return;
+      proKlienty(x, zakazkaKlienta[x.zakazka], function (id) {
+        pridejKontakt(id, x.vystaveno);
+        pridejKontakt(id, x.zaplaceno);
+        if (x.zaplaceno) podleId[id].obrat += Number(x.castka) || 0;
+      });
+    });
+    (db.nabidky || []).forEach(function (n) {
+      if (!n || !ma(n.klient)) return;
+      pridejKontakt(n.klient, n.odeslano);
+      pridejKontakt(n.klient, n.odpoved);
+    });
+    var zapsane = {};
+    (db.aktivity || []).forEach(function (a) {
+      if (!a) return;
+      if (a.zapis) zapsane[a.zapis] = true;
+      if (KONTAKTNI_DRUHY[a.druh]) pridejKontakt(a.klient, a.kdy);
+    });
+    (db.zapisy || []).forEach(function (w) {
+      if (!w || zapsane[w.id]) return;
+      var majitel = zakazkaKlienta[w.vazba];
+      if (majitel) pridejKontakt(majitel, den(new Date(w.cas)));
+    });
+    var strop = 0;
+    Object.keys(podleId).forEach(function (id) { strop = Math.max(strop, podleId[id].obrat); });
+    return { podleId: podleId, strop: strop };
+  }
 var LHUTA_KLID = 90;
   var LHUTA_NEJ = 30;
 var TEPLO_STUDENY = 0.25;
 function nejvyssiObrat() {
     return db.klienti.reduce(function (a, k) { return k ? Math.max(a, utratil(k.id)) : a; }, 0);
   }
-function teplo(id, strop) {
-    var kdy = posledniKontakt(id);
+function teplo(id, strop, souhrny) {
+    var hotovy = souhrny && souhrny.podleId && souhrny.podleId[id];
+    var kdy = hotovy ? hotovy.kdy : posledniKontakt(id);
     var dnu = kdy ? Math.max(0, Math.round((dnes() - zDne(kdy)) / DEN)) : 0;
-    var s = strop === undefined ? nejvyssiObrat() : strop;
-    var podil = s > 0 ? Math.min(1, utratil(id) / s) : 0;
+    var s = souhrny ? souhrny.strop : (strop === undefined ? nejvyssiObrat() : strop);
+    var obrat = hotovy ? hotovy.obrat : utratil(id);
+    var podil = s > 0 ? Math.min(1, obrat / s) : 0;
     var lhuta = Math.round(LHUTA_KLID - (LHUTA_KLID - LHUTA_NEJ) * podil);
     return { kdy: kdy, dnu: dnu, lhuta: lhuta, teplo: Math.max(0, Math.min(1, 1 - dnu / lhuta)) };
   }
@@ -31783,7 +31832,8 @@ STAVY_KLIENTA: STAVY_KLIENTA, DRUHY_AKTIVITY: DRUHY_AKTIVITY,
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
-    utratil: utratil, teplo: teplo, followup: followup, dnesObvolat: dnesObvolat,
+    utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
+    followup: followup, dnesObvolat: dnesObvolat,
 novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse,
 smazZapisy: smazZapisy,
@@ -53925,7 +53975,7 @@ function datumSRokem(s) {
     if (!s) return '';
 return D.datum(s) + ', ' + D.zDne(s).getFullYear();
   }
-function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
+function zapnuty(m) { return true; }
 function zapnuteModuly() { return D.MODULY.filter(zapnuty); }
 function modulPodle(kam) {
     return D.MODULY.filter(function (m) { return m.kam === kam; })[0] || null;
@@ -53988,23 +54038,28 @@ if (D.db.nastaveni.naselUpravy !== true) D.nastav('naselUpravy', true);
   }
 var upravy = false;
 var DRZENI = 420;
+var HLASOVY_MODUL = {
+    jm: 'Voice capture', kam: 'zapis', staly: true, utility: true,
+    ico: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
+      '<path d="M16 6.5v11"/><path d="M20.5 10v4"/></g>'
+  };
 function znackaModulu(m, edit) {
-    var vyp = !zapnuty(m);
+    var vyp = m.staly ? false : !zapnuty(m);
     var pocet = edit ? 0 : ceka(m.kam);
     var atr = edit
       ? ' data-akce="prepni" data-jm="' + esc(m.jm) + '"' +
         ' role="switch" aria-checked="' + (vyp ? 'false' : 'true') + '"'
-      : ' data-go="' + esc(m.kam) + '"';
+      : ' data-go="' + esc(m.kam) + '"' + (m.utility ? ' data-menu-utility' : '');
 return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
-      '<span class="q-polozka klik zari"><i class="zar"></i>' +
+      '<span class="q-polozka klik">' +
       '<span class="znak"><span class="q-odznak">' +
-      '<svg width="24" height="24" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + m.ico + '</svg>' +
       (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
       '</span></span>' +
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
       (edit ? '<span class="akce"><span class="q-chip mala prijel' +
         (vyp ? '' : ' uspech') + '">' + (vyp ? 'Off' : 'On') + '</span></span>' : '') +
-'<i class="q-reflektor-linka" aria-hidden="true"></i>' +
       '</span></button>';
   }
 function kodListy() {
@@ -54029,48 +54084,38 @@ function kodFront() {
         ? '<div class="list tight mt1">' + radky.join('') + '</div>'
         : '<div class="pod mt1">Nothing is waiting.</div>');
   }
-var predchoziPohled = null;
-  if (window.addEventListener) {
-    window.addEventListener('hashchange', function () {
-      var ted = (location.hash || '').replace('#', '').split(':')[0];
-      if (ted && ted !== 'nabidka') predchoziPohled = ted;
-    });
-  }
-function reflektorMrizky(el, videt) {
-    var mods = p(el, 'mods');
-    if (!mods) return;
-    var deti = [].slice.call(mods.children);
-    deti.forEach(function (m) { m.classList.add('q-reflektor-dlazdice'); });
-var odkud = 0;
-    var kam = predchoziPohled;
-    if (kam) {
-      for (var i = 0; i < videt.length; i++) {
-        if (videt[i].kam === kam) { odkud = i; break; }
-      }
-    }
-    mods.setAttribute('data-odkud', String(odkud));
-    if (typeof P.stagger === 'function') P.stagger(deti, odkud, 17, 'easeOut');
-var K = window.Etalon.kokonut;
-    if (K && typeof K.navesit === 'function') {
-      delete mods.dataset.k1reflektor;
-      K.navesit(mods);
-    }
+var MENU_SKUPINY = [
+    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
+    { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
+    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'report', 'automation', 'nastaveni'] }
+  ];
+function seskupMenu(videt, edit) {
+    var podle = {};
+    videt.forEach(function (m) { podle[m.kam] = m; });
+    return MENU_SKUPINY.map(function (skupina) {
+      var radky = skupina.cile.map(function (kam) {
+        return podle[kam] ? znackaModulu(podle[kam], edit) : '';
+      }).join('');
+      if (!radky) return '';
+      var id = 'menu-skupina-' + skupina.id;
+      return '<section class="menu-skupina" data-menu-group="' + skupina.id + '" aria-labelledby="' + id + '">' +
+        '<h2 id="' + id + '" class="menu-skupina-nazev">' + skupina.nazev + '</h2>' +
+        '<div class="menu-radky">' + radky + '</div></section>';
+    }).join('');
   }
 function kresliNabidku(el) {
     var zap = zapnuteModuly();
-var edit = upravy || !zap.length;
-    var videt = edit ? D.MODULY : zap;
-slozeni(p(el, 'mods'), videt.map(function (m) {
-      return znackaModulu(m, edit);
-    }).join(''));
-    reflektorMrizky(el, videt);
+var edit = false;
+var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
+var mods = p(el, 'mods');
+    var kod = seskupMenu(videt, edit);
+    slozeni(mods, kod);
 ukaz(el, 'hlavicka', edit);
 ukaz(el, 'prazdno', !zap.length);
     pis(el, 'napoveda', edit
       ? 'A tap switches the module on and off.'
       : 'Hold a row to switch modules on and off.');
-    ukaz(el, 'napoveda', !!zap.length &&
-      (edit || D.db.nastaveni.naselUpravy !== true));
+    ukaz(el, 'napoveda', false);
 var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
     if (packa) packa.setAttribute('aria-checked', stavPacky('tma') ? 'true' : 'false');
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
@@ -54082,7 +54127,7 @@ var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
     var u = window.Etalon.ucet;
     var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
     pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
-ukaz(el, 'uprava', !edit);
+ukaz(el, 'uprava', false);
 slozeni(p(el, 'nabidkaLista'), kodListy());
     slozeni(p(el, 'nabidkaFronty'), kodFront());
   }
@@ -54100,110 +54145,14 @@ O.soukromi = {
   };
 O.nabidka = {
     sestav: function (el) {
-      var mrizka = p(el, 'mods');
-      var casovac = null;
-      var drzeno = false;
-      var klavesa = false;
-      var x0 = 0, y0 = 0;
-var drzenyRadek = null;
-function pust() {
-        clearTimeout(casovac);
-        if (drzenyRadek) { drzenyRadek.classList.remove('drzi'); drzenyRadek = null; }
-      }
-function zacniUpravy(kam) {
-        upravy = true;
-Z.cvak('mechanika');
-        kresliNabidku(el);
-var m = kam ? modulPodle(kam) : null;
-        var novy = m && mrizka.querySelector('[data-jm="' + m.jm + '"]');
-        if (novy) novy.focus();
-      }
-if (mrizka) {
-        mrizka.addEventListener('pointerdown', function (e) {
-drzeno = false;
-          pust();
-          var radek = e.target.closest('.mod');
-          if (!radek || upravy) return;
-          drzenyRadek = radek;
-          radek.classList.add('drzi');
-          x0 = e.clientX;
-          y0 = e.clientY;
-casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(null);
-          }, DRZENI);
-        });
-mrizka.addEventListener('pointermove', function (e) {
-          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) pust();
-        });
-        mrizka.addEventListener('pointerup', pust);
-        mrizka.addEventListener('pointercancel', pust);
-mrizka.addEventListener('click', function (e) {
-          if (!drzeno) return;
-          drzeno = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }, true);
-mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-mrizka.addEventListener('keydown', function (e) {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-if (klavesa) {
-            e.preventDefault();
-            if (e.repeat) return;
-            klavesa = false;
-            pust();
-          }
-if (upravy) {
-            if (e.repeat) e.preventDefault();
-            return;
-          }
-          var b = e.target.closest('.mod');
-          if (!b) return;
-          e.preventDefault();
-          if (e.repeat) return;
-          klavesa = true;
-          drzeno = false;
-          pust();
-          var kam = b.dataset.go;
-          casovac = setTimeout(function () {
-            drzeno = true;
-            zacniUpravy(kam);
-          }, DRZENI);
-        });
-mrizka.addEventListener('keyup', function (e) {
-          if (!klavesa) return;
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          klavesa = false;
-          pust();
-if (drzeno) { drzeno = false; return; }
-          var b = e.target.closest('.mod');
-          if (b) b.click();
-        });
-      }
-document.addEventListener('click', function (e) {
-if (!upravy || drzeno || e.target.closest('.mod')) return;
-        konecUprav(el);
-      }, true);
-el.addEventListener('click', function (e) {
+upravy = false;
+      el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prepni') {
-          prepniModul(b.dataset.jm, b);
-var novy = mrizka && mrizka.querySelector('[data-jm="' + b.dataset.jm + '"]');
-          if (novy) novy.focus();
-          return;
-        }
-        if (b.dataset.akce === 'uprava') {
-zacniUpravy(null);
-var prvni = mrizka && mrizka.querySelector('.mod');
-          if (prvni) prvni.focus();
-          return;
-        }
-        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); return; }
-if (b.dataset.akce === 'packa') { prehodPacku(b); return; }
+        if (b.dataset.akce === 'packa') { prehodPacku(b); return; }
         if (b.dataset.akce === 'auto') skinPodleSystemu();
       });
-navazDrzeniSkinu(el);
+      navazDrzeniSkinu(el);
     },
 kresli: kresliNabidku
   };
@@ -54471,6 +54420,39 @@ function prepniJa(id, prvek) {
     Z.cvak('kov');
     rekni(D.jmenoCloveka(id) + ' at the device');
   }
+function pravidlaVypnuta() {
+    var n = D.db ? D.db.nastaveni : null;
+    var v = n ? n.vypnutaPravidla : null;
+    return Array.isArray(v) ? v : [];
+  }
+function pravidloZapnuto(klic) {
+    var PR = window.Etalon.pravidla;
+    if (PR && typeof PR.kontext === 'function') {
+      try { return PR.kontext().jeZapnuto(klic); } catch (e) {}
+    }
+    return pravidlaVypnuta().indexOf(klic) < 0;
+  }
+function prehodPravidlo(klic) {
+    var vypnuta = pravidlaVypnuta().slice();
+    var i = vypnuta.indexOf(klic);
+    if (i >= 0) vypnuta.splice(i, 1);
+    else vypnuta.push(klic);
+    D.nastav('vypnutaPravidla', vypnuta);
+    Z.cvak('kov');
+    rekni(pravidloZapnuto(klic) ? klic + ' on' : klic + ' off');
+    projev();
+  }
+function kresliPravidla(el) {
+    el.querySelectorAll('[data-akce="pravidlo"]').forEach(function (b) {
+      b.setAttribute('aria-checked', pravidloZapnuto(b.dataset.klic) ? 'true' : 'false');
+    });
+    var vypnuta = pravidlaVypnuta();
+    var zapnuto = 4 - vypnuta.length;
+    if (zapnuto < 0) zapnuto = 0;
+    if (zapnuto > 4) zapnuto = 4;
+    pis(el, 'pravidlaPopis', zapnuto === 4 ? 'Rules, all on'
+      : (zapnuto === 0 ? 'Rules, all off' : 'Rules, ' + zapnuto + ' on'));
+  }
 function lauSpojeni() {
     var l = D.db.nastaveni.lautomation;
     return (l && typeof l === 'object') ? l : {};
@@ -54498,7 +54480,6 @@ function kresliLau(el) {
     var l = lauSpojeni();
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
-    var podpis = String(l.podpis || '').trim();
     var stav = (!url && !key) ? 'local rules on'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
@@ -54679,6 +54660,7 @@ var chip = p(el, 'ghChip');
 var sn = D.db ? D.db.github : null;
     pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'none');
 kresliLau(el);
+    kresliPravidla(el);
 var u = window.Etalon.ucet || null;
     pis(el, 'ucetPod', !u ? 'not in this build'
       : u.mam() ? (u.kdo().mail || 'signed in')
@@ -54699,6 +54681,7 @@ if (akce === 'otevriLidi') { otevriHarmoniku(el, 'nast-lide'); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
+        if (akce === 'pravidlo') { prehodPravidlo(b.dataset.klic); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
@@ -54890,7 +54873,7 @@ function vseKolekce() {
   }
 var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></i>';
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
 function zbytekDb() {
     var hlava = '<span class="lbl">In the data</span>';
     if (!vseKolekce()) {
@@ -66757,7 +66740,7 @@ function zalohaStara(k) {
       return [nalez({
         id: 'ZALOHA', pravidlo: 'ZALOHA', druh: 'riziko',
         nadpis: 'No backup',
-        veta: 'This device holds the only copy of the data',
+        veta: 'No manual export recorded. Your working data is stored in Supabase.',
         castka: 0, dnu: 0, nalehave: true, kam: 'data',
         rozpad: [radek('Last backup', 'never')]
       })];
@@ -66880,21 +66863,21 @@ function odezva(k) {
     return { radky: radky, hranice: PRAH.odezvaVzorek };
   }
 var SEZNAM = [
-    { klic: 'R5', nazev: 'To invoice', kam: 'Radar',
+    { klic: 'R5', nazev: 'To invoice', kam: 'kasa',
       popis: 'Handed over with a price nobody invoiced', fn: kVyfakturovani },
-    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'Pending',
+    { klic: 'TICHO', nazev: 'Silent proposal', kam: 'nabidky',
       popis: 'Sent and no answer for over a week', fn: tichoNaNabidce },
-    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'Home',
+    { klic: 'RUNWAY', nazev: 'Runway under the line', kam: 'vyhled',
       popis: 'Less than two months of runway', fn: runwayPodHranou },
-    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'Data',
+    { klic: 'ZALOHA', nazev: 'Backup is old', kam: 'data',
       popis: 'Last backup over two weeks ago', fn: zalohaStara },
-    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'Automation',
+    { klic: 'LI-FRONTA', nazev: 'Queue is stuck', kam: 'automation',
       popis: 'A queued job waits over three days', fn: frontaStoji },
-    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'Automation',
+    { klic: 'LI-ODPOVEDI', nazev: 'Replies wait for an eye', kam: 'automation',
       popis: 'Answers wait for triage', fn: odpovediCekaji },
-    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'Automation',
+    { klic: 'LI-KONCEPTY', nazev: 'Openers wait for approval', kam: 'automation',
       popis: 'Written drafts nobody approved', fn: konceptyCekaji },
-    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'Automation',
+    { klic: 'LI-PROFILY', nazev: 'Profiles wait for confirmation', kam: 'automation',
       popis: 'Profiles matched by name only', fn: profilyKPotvrzeni }
   ];
 function nalezy(k) {
