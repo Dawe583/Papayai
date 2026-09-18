@@ -105,9 +105,12 @@ $bat = '@echo off' + [Environment]::NewLine +
 [IO.File]::WriteAllText($batPath, $bat, [Text.Encoding]::ASCII)
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
-& nssm stop $serviceName 2>$null | Out-Null
+# Zastaveni a smazani puvodni sluzby. Oboji smi selhat (sluzba
+# vubec nemusi existovat): chyba se schvalne necha spadnout vedle,
+# jinak by instalace skoncila driv, nez vubec zacala.
+try { & nssm stop $serviceName 2>$null | Out-Null } catch { }
 Start-Sleep -Seconds 2
-& nssm remove $serviceName confirm 2>$null | Out-Null
+try { & nssm remove $serviceName confirm 2>$null | Out-Null } catch { }
 Start-Sleep -Seconds 2
 & nssm install $serviceName $batPath
 if ($LASTEXITCODE -ne 0) { Write-Error 'Sluzbu se nepodarilo zalozit (bezi prikaz jako spravce?).' }
@@ -124,8 +127,7 @@ if ($LASTEXITCODE -ne 0) { Write-Error 'Sluzbu se nepodarilo zalozit (bezi prika
 & nssm set $serviceName AppExit 0 Exit
 & nssm set $serviceName AppExit 2 Exit
 & nssm start $serviceName
-
-Write-Host ''
+if ($LASTEXITCODE -ne 0) { Write-Error 'Sluzbu se nepodarilo spustit. Denik: nssm get PapayaiHelper AppStderr' }
 Write-Host ('Sluzba ' + $serviceName + ' bezi, ucet ' + $Ucet + ', rezim ' + ($(if ($Zive) { 'OSTRY' } else { 'nahled' })) + '.')
 Write-Host 'Stav:    nssm status PapayaiHelper'
 Write-Host ('Deník:   ' + (Join-Path $logDir 'helper-stdout.log'))
