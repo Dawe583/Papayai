@@ -293,7 +293,7 @@
 |_____|
    ||
    ||</pre>
-        <b>Connect LAutomation in Settings</b>
+        <b>Connect automation in Settings</b>
         <span>Paste the project URL and the anon key there, then come back.
           Rules below work without it.</span>
         <div class="center mt3">
@@ -398,12 +398,12 @@
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="autApp">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -1158,10 +1158,10 @@
               }
               if (t.dataset.akce !== 'autApp') return;
               var s = spojeni();
-              if (!s) { rekni('Connect LAutomation in Settings.'); return; }
-              // Adresa se doplní o /app, tedy o tu stranu pipeline, kde
-              // se dávky odklepávají. Odesílání zůstává tam.
-              window.open(s.url + '/app', '_blank', 'noopener');
+              if (!s) { rekni('Answering happens in Replies.'); return; }
+              // Vlastni projekt nema zadnou /app: odpovedi se triaguji
+              // v Replies, odesila pomocnik na domacim pocitaci.
+              rekni('Answering happens in Replies, sending runs on the home computer.');
             });
           },
 

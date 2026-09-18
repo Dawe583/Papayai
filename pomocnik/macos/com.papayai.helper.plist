@@ -4,30 +4,37 @@
 <dict>
     <key>Label</key>
     <string>com.papayai.helper</string>
-    
+
+    <!-- Jedno zarizeni, jeden ucet. Pred prvnim startem probehne jednou
+         rucne: POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_EMAIL=...
+         POMOCNIK_HESLO=... node pomocnik/prihlas.js (heslo se ulozi
+         nikam, jen token do profil/). Sluzba pak bezi bez hesla.
+         Bez --live jede nahled (dry run). Ostry rezim az po portu. -->
+
     <key>ProgramArguments</key>
     <array>
         <string>/usr/local/bin/node</string>
         <string>/Users/david/pomocnik/smycka.js</string>
-        <string>--live</string>
     </array>
-    
+
     <key>WorkingDirectory</key>
     <string>/Users/david/pomocnik</string>
-    
+
     <key>EnvironmentVariables</key>
     <dict>
         <key>NODE_ENV</key>
         <string>production</string>
-        <key>HUNT_SUPABASE_URL</key>
-        <string>https://bsjsrzrdryrltjoobqdv.supabase.co</string>
-        <key>HUNT_SUPABASE_KLIC</key>
-        <string>$(HUNT_SUPABASE_KLIC)</string>
+        <key>POMOCNIK_URL</key>
+        <string>https://xxx.supabase.co</string>
+        <key>POMOCNIK_KLIC</key>
+        <string>VEREJNY-KLIC-SEMU</string>
+        <key>POMOCNIK_UCET</key>
+        <string>david</string>
     </dict>
-    
+
     <key>RunAtLoad</key>
     <true/>
-    
+
     <key>KeepAlive</key>
     <dict>
         <key>SuccessfulExit</key>
@@ -35,19 +42,19 @@
         <key>Crashed</key>
         <true/>
     </dict>
-    
+
     <key>ThrottleInterval</key>
     <integer>10</integer>
-    
+
     <key>StandardOutPath</key>
     <string>/Users/david/pomocnik/logs/helper-stdout.log</string>
-    
+
     <key>StandardErrorPath</key>
     <string>/Users/david/pomocnik/logs/helper-stderr.log</string>
-    
+
     <key>ProcessType</key>
     <string>Background</string>
-    
+
     <key>Nice</key>
     <integer>10</integer>
 </dict>

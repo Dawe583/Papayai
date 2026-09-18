@@ -1288,15 +1288,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var l = lauSpojeni();
     var url = String(l.url || '');
     var key = String(l.key || '');
+    var podpis = String(l.podpis || '');
     var zadane = String(pole.value).trim().replace(/\/+$/, '');
     if (klic === 'lauUrl') {
       url = zadane;
       if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    } else if (klic === 'lauPodpis') {
+      podpis = String(pole.value).trim();
     } else {
       key = zadane;
     }
-    if (!url && !key) D.nastav('lautomation', null);
-    else D.nastav('lautomation', { url: url, key: key });
+    if (!url && !key && !podpis) D.nastav('lautomation', null);
+    else D.nastav('lautomation', { url: url, key: key, podpis: podpis });
     // Normalizovaná URL se hned vrátí do pole, ať člověk vidí, jak ji
     // přístroj přečetl. Pole s heslem se naopak nikam nepíše zpátky,
     // stejně jako token GitHubu.
@@ -1319,7 +1322,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
     var podpis = String(l.podpis || '').trim();
-    var stav = (!url && !key) ? 'built in'
+    var stav = (!url && !key) ? 'local rules on'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
@@ -1330,7 +1333,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (box) box.hidden = true;
   }
 
-  /** Test spojení. Jeden REST dotaz (PostgREST) na leads s apikey
+  /** Test spojení. Jeden REST dotaz (PostgREST) na li_leads s apikey
       hlavičkou, tedy přesně to, co pak dělají moduly. Výsledek jde
       do hlášení pod polem i nahlas, protože čekání na síť je dlouhé
       a mlčení by vypadalo jako zamrznutí.
@@ -1360,7 +1363,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!key) { hlas('varovani', 'Fill in the anon key first.'); return; }
 
     hlas('varovani', 'Testing the connection...');
-    window.fetch(url + '/rest/v1/leads?select=id&limit=1', {
+    window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
       headers: { apikey: key, Authorization: 'Bearer ' + key }
     }).then(function (r) {
       if (r.ok) { hlas('uspech', 'Connection works. The leads table answered.'); return; }
@@ -1368,8 +1371,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         hlas('pozor', 'The anon key was rejected.');
         return;
       }
-      if (r.status === 404) { hlas('pozor', 'Table not found in LAutomation'); return; }
-      hlas('pozor', 'LAutomation answered ' + r.status + '.');
+      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Run migrations 0015 to 0021.'); return; }
+      hlas('pozor', 'The project answered ' + r.status + '.');
     }, function () {
       hlas('pozor', 'Could not reach the project. Check the URL and the network.');
     });

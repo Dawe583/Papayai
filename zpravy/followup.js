@@ -1,112 +1,155 @@
-/* Zpravy, follow-up stroj pro automatické MSG2/MSG3.
+/* Zpravy, follow-up stroj pro MSG2/MSG3.
  *
- * Sleduje leady v li_leads a vytváří úlohy pro MSG2 (po 4 dnech)
- * a MSG3 (po 7 dnech) když lead neodpoví.
+ * Sleduje leady v li_leads a zaradi ulohy pro MSG2 (po 4 dnech
+ * bez odpovedi) a MSG3 (po 7 dnech). Vola ho smycka pomocnika
+ * jednou za kolo uctu. Sam nic neodesila: jen pise do li_jobs.
  *
- * Používá se v pomocník smyčce. */
+ * S autopilotem jde navrh rovnou jako pending (zapnuty prepinac je
+ * to schvaleni), bez nej jako navrh na klik Odeslat v appce.
+ * Text se skládá z balicku 'automatizace' pres render.js: kdyz
+ * sablona neprojde validatorem, uloha nevznikne (neposila se
+ * polotovar). Deduplikaci jisti unikat v databazi: 409 znamena
+ * preskoceno, ne chybu. */
 
 'use strict';
 
-const terminy = require('./render').terminy;
-const { zaradDoFronty } = require('../moduly/96-lautomation');
+const render = require('./render');
 
-/* ============================================================
- * MSG2: po 4 dnech bez odpovědi
- * ============================================================ */
+const DEN = 24 * 60 * 60 * 1000;
+const FAZE_MSG2 = ['INVITED', 'ACCEPTED', 'MSG1'];
+const FAZE_MSG3 = ['MSG1', 'MSG2'];
 
-async function vytvorMsg2(k, db) {
-  /* Lead musí být ve stavu INVITED, ACCEPTED, MSG1, MSG2, MSG3
-     a musí mít opener_status = 'approved' */
-  const lide = await kliLeady(db, { 
-    opener_status: 'approved',
-    stage: ['INVITED', 'ACCEPTED', 'MSG1', 'MSG2', 'MSG3']
+function idUlohy() {
+  return 'lj' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+}
+
+/* Ciste rozhodnuti bez site: ktery lead chce kterou fazi. Odpovezene
+   a zavrene se necha byt, bez odeslane zpravy neni na co navazovat.
+   Testuje to pomocnik/nasucho.js. */
+function vyberFollowup(leady, odeslanychZprav, ted) {
+  const ven = [];
+  (Array.isArray(leady) ? leady : []).forEach(function (l) {
+    if (!l || !l.id || !l.account) return;
+    if (l.stage === 'REPLIED' || l.stage === 'CLOSED') return;
+    if (l.opener_status !== 'approved' && l.opener_status !== 'sent') return;
+    if (!l.last_msg_at) return;
+    const stari = ted - new Date(l.last_msg_at).getTime();
+    if (!isFinite(stari) || stari < 0) return;
+    const pocet = (odeslanychZprav && odeslanychZprav[l.id]) || 0;
+    if (pocet < 1) return;
+    if (stari >= 7 * DEN && pocet >= 2 && FAZE_MSG3.indexOf(l.stage) >= 0) {
+      ven.push({ lead: l, faze: 'msg3' });
+    } else if (stari >= 4 * DEN && FAZE_MSG2.indexOf(l.stage) >= 0) {
+      ven.push({ lead: l, faze: 'msg2' });
+    }
   });
-  
-  if (!lide.length) return { vytvoreno: 0, preskoceno: 0 };
-  
-  const filtrovani = lide.filter(x => {
-    if (!x.last_msg_at) return false;
-    const d = new Date(x.last_msg_at);
-    const rozdil = Date.now() - d.getTime();
-    return rozdil >= 4 * 24 * 60 * 60 * 1000; /* 4 dny */
-  });
-  
-  let vytvoreno = 0, preskoceno = 0;
-  for (const lead of filtrovani) {
-    if (!lead.account) continue;
-    const dupl = await db.li_jobs.findOne({
-      lead_id: lead.id,
-      kind: 'message',
-      status: { $in: ['navrh', 'pending', 'running'] }
-    });
-    if (dupl) { preskoceno++; continue; }
-    
-    const text = lead.opener || 'Má smysl si povídat o spolupráci?';
-    await zaradDoFronty(lead.account, 'message', [lead.id], text);
-    vytvoreno++;
+  return ven;
+}
+
+async function frontaObsazena(klient, ucet, leadId) {
+  const radky = await klient.cti('li_jobs',
+    '?select=id&account=eq.' + encodeURIComponent(ucet) +
+    '&kind=eq.message&lead_id=eq.' + encodeURIComponent(leadId) +
+    '&status=in.(navrh,pending,running)&limit=5');
+  return Array.isArray(radky) && radky.length > 0;
+}
+
+async function kontextZpravy(klient, ucet, lead) {
+  let firma = null;
+  if (lead.company_id) {
+    try {
+      const firmy = await klient.cti('li_companies',
+        '?select=id,name,target&id=eq.' + encodeURIComponent(lead.company_id) +
+        '&limit=1');
+      firma = (Array.isArray(firmy) && firmy[0]) || null;
+    } catch (e) { firma = null; }
   }
-  
-  return { vytvoreno, preskoceno };
-}
-
-/* ============================================================
- * MSG3: po 7 dnech bez odpovědi (uzavření)
- * ============================================================ */
-
-async function vytvorMsg3(k, db) {
-  const lide = await kliLeady(db, { 
-    stage: ['MSG1', 'MSG2', 'MSG3'],
-    opener_status: 'sent'
-  });
-  
-  if (!lide.length) return { vytvoreno: 0, preskoceno: 0 };
-  
-  const filtrovani = lide.filter(x => {
-    if (!x.last_msg_at) return false;
-    const d = new Date(x.last_msg_at);
-    const rozdil = Date.now() - d.getTime();
-    return rozdil >= 7 * 24 * 60 * 60 * 1000; /* 7 dní */
-  });
-  
-  let vytvoreno = 0, preskoceno = 0;
-  for (const lead of filtrovani) {
-    if (!lead.account) continue;
-    const dupl = await db.li_jobs.findOne({
-      lead_id: lead.id,
-      kind: 'message',
-      status: { $in: ['navrh', 'pending', 'running'] }
-    });
-    if (dupl) { preskoceno++; continue; }
-    
-    const text = 'Chápu, že teď není prostor. Nechám to být. Kdyby se agenda ozvala, víte, kde mě najdete.';
-    await zaradDoFronty(lead.account, 'message', [lead.id], text);
-    vytvoreno++;
+  let pain = '';
+  if (firma && firma.target) {
+    try {
+      const cile = await klient.cti('li_targets',
+        '?select=id,pain&id=eq.' + encodeURIComponent(firma.target) + '&limit=1');
+      pain = (Array.isArray(cile) && cile[0] && cile[0].pain) || '';
+    } catch (e) { pain = ''; }
   }
-  
-  return { vytvoreno, preskoceno };
+  let db = { li_accounts: [] };
+  try {
+    const ucty = await klient.cti('li_accounts',
+      '?select=id,data&id=eq.' + encodeURIComponent(ucet) + '&limit=1');
+    if (Array.isArray(ucty) && ucty.length) db = { li_accounts: ucty };
+  } catch (e) { /* bez podpisu text nevznikne, render to rekne */ }
+  const nazev = (firma && firma.name) || '';
+  return {
+    kontext: {
+      balicekId: 'automatizace',
+      osloveni: render.osloveni(lead.full_name),
+      ucetId: ucet,
+      firmaPopis: nazev ? 'u ' + nazev : '',
+      painVeta: pain,
+      prikladyAgend: '',
+      firmaNazev: nazev,
+      pozorovaniSit: '',
+      situaceZakaznika: '',
+      sousediVycet: '',
+      nalez: ''
+    },
+    db: db
+  };
 }
 
-/* ============================================================
- * Hlavní funkce: spustí obě fáze
- * ============================================================ */
+/* Jedno kolo follow-upu pro ucet. Vraci {vytvoreno, preskoceno}.
+   opts.autopilot rozhoduje pending (true) proti navrh (false). */
+async function planuj(klient, ucet, opts) {
+  const autopilot = !!(opts && opts.autopilot);
+  const ted = Date.now();
+  let vytvoreno = 0;
+  let preskoceno = 0;
 
-async function spustFollowup(db) {
-  const msg2 = await vytvorMsg2(db);
-  const msg3 = await vytvorMsg3(db);
-  
-  return { msg2, msg3 };
-}
+  const leady = await klient.cti('li_leads',
+    '?select=id,account,stage,full_name,opener,opener_status,last_msg_at,company_id,linkedin_url' +
+    '&account=eq.' + encodeURIComponent(ucet) +
+    '&stage=in.(INVITED,ACCEPTED,MSG1,MSG2)&limit=500');
+  if (!Array.isArray(leady) || !leady.length) return { vytvoreno: 0, preskoceno: 0 };
 
-/* Pomocná: načtení leadů podle filtru */
-async function kliLeady(db, filtr) {
-  /* Implementace podle schématu li_leads */
-  /* Pro jednoduchost vrací prázdné pole - implementace podle potřeby */
-  return [];
+  let akce = [];
+  try {
+    akce = await klient.cti('li_actions',
+      '?select=lead_id,kind,dry_run&account=eq.' + encodeURIComponent(ucet) +
+      '&kind=eq.message&limit=2000');
+  } catch (e) { akce = []; }
+  const odeslano = {};
+  (Array.isArray(akce) ? akce : []).forEach(function (a) {
+    if (a && a.lead_id && a.dry_run === false) {
+      odeslano[a.lead_id] = (odeslano[a.lead_id] || 0) + 1;
+    }
+  });
+
+  const kandidati = vyberFollowup(leady, odeslano, ted);
+  for (const k of kandidati) {
+    try {
+      if (await frontaObsazena(klient, ucet, k.lead.id)) { preskoceno++; continue; }
+      const podklady = await kontextZpravy(klient, ucet, k.lead);
+      const rendered = render.renderBalicek('automatizace', podklady.kontext, podklady.db);
+      if (!rendered || rendered.chyba || !rendered[k.faze]) { preskoceno++; continue; }
+      await klient.vloz('li_jobs', [{
+        id: idUlohy(),
+        account: ucet,
+        kind: 'message',
+        lead_id: k.lead.id,
+        payload: { text: rendered[k.faze], faze: k.faze },
+        status: autopilot ? 'pending' : 'navrh',
+        requested_by: ''
+      }]);
+      vytvoreno++;
+    } catch (e) {
+      /* Unikat v databazi (409) i zavod s rucni davkou: preskocit. */
+      preskoceno++;
+    }
+  }
+  return { vytvoreno: vytvoreno, preskoceno: preskoceno };
 }
 
 module.exports = {
-  vytvorMsg2,
-  vytvorMsg3,
-  spustFollowup,
-  kliLeady
+  planuj: planuj,
+  vyberFollowup: vyberFollowup
 };

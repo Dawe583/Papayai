@@ -43,6 +43,14 @@ function Checkpoint(zprava) {
   return e;
 }
 
+/* Ziva pojistka pro smycku: dokud metody pozvi/zprava/prectiSchranku
+   nejsou portovane a doma overene, vraci false a --live se vubec
+   nespusti. Prepnout na true smi jen clovek, ktery tri akce videl
+   projit vlastnima ocima. */
+Prohlizec.liveHotovo = function () {
+  return false;
+};
+
 /* Profil prohlizece na disku domaciho pocitace. Prihlasuje se vlastnik
    sam: pomocnik profil jen pouziva, nikdy do nej nepise heslo. */
 function Prohlizec(slozkaProfilu, zivi) {

@@ -15,9 +15,12 @@
 const fs = require('fs');
 const path = require('path');
 
-/* Klicova slova pro validaci (stejna jako v zpravy/overit.js) */
-const OTÁZKA = 'Mělo by to pro Vás využití?';
-const POMLCKY = /[‌\u2010-\u2015\u2212]/u;
+/* Pravidla shodna se zpravy/overit.js: pomlcky jako escapy U+2010 az
+   U+2015 a U+2212 (literal zakazaneho znaku ve zdroji by byla presne
+   ta chyba, kterou tohle hlida), rodove tvary mimo vykani, zadny
+   systemovy zargon. */
+const OTAZKA = 'Mělo by to pro Vás využití?';
+const POMLCKY = new RegExp('[\\u2010-\\u2015\\u2212]', 'u');
 const RODOVE = /(viděl|viděla|videli|mohl|mohla|chtěl|chtěla|říkal|říkala|řekl|řekla|psal|psala|myslel|myslela)\b/u;
 const ZARGON = /\bsloty\b/i;
 
@@ -26,97 +29,63 @@ const ZARGON = /\bsloty\b/i;
  * ============================================================ */
 
 function text(s) {
-  return String(s || '').replace(/\s+/g, ' ').trim()
-    .replace(/&/g, '&').replace(/</g, '<')
-    .replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, "'");
+  return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
 }
 
 function prazdny(s) {
   return s === undefined || s === null || String(s).trim() === '';
 }
 
+/* Osloveni BEZ koncove carky: tu nese sablona za slotem
+   ([OSLOVENI],). S carkou by vychazely dve za sebou, viz schvaleny
+   priklad "Dobrý den, paní Procházková," v balicku. */
 function osloveni(jmeno) {
-  if (prazdny(jmeno)) return 'Dobrý den,';
-  const j = text(jmeno).trim();
-  if (!j) return 'Dobrý den,';
-  const slova = j.split(/\s+/);
-  const krestni = slova[slova.length - 1];
-  return 'Dobrý den, ' + krestni + ',';
-}
-
-function prazdny(s) {
-  return s === undefined || s === null || String(s).trim() === '';
+  if (prazdny(jmeno)) return 'Dobrý den';
+  const slova = text(jmeno).split(/\s+/).filter(Boolean);
+  if (!slova.length) return 'Dobrý den';
+  return 'Dobrý den, ' + slova[slova.length - 1];
 }
 
 function naplnSablonu(sablona, sloty) {
-  let text = String(sablona);
-  for (const [klic, hodnota] of Object.entries(sloty)) {
+  let vystup = String(sablona);
+  for (const klic of Object.keys(sloty)) {
     const regex = new RegExp('\\[' + klic + '\\]', 'g');
-    text = text.replace(regex, hodnota);
+    vystup = vystup.replace(regex, String(sloty[klic]));
   }
-  return text;
+  return vystup;
 }
 
-function terminy(dva = true) {
+function terminy(dva) {
   const dnes = new Date();
   const vysl = [];
-  for (let i = 1; i <= (dva ? 2 : 1); i++) {
-    const d = new Date();
+  const pocet = dva === false ? 1 : 2;
+  for (let i = 1; i <= pocet; i++) {
+    const d = new Date(dnes.getTime());
     d.setDate(dnes.getDate() + i);
     while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
     const mesice = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen',
       'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
     vysl.push(d.getDate() + '. ' + mesice[d.getMonth()]);
   }
-  return dva ? vysl.join(' nebo ') : vysl[0];
+  return pocet === 2 ? vysl.join(' nebo ') : vysl[0];
 }
 
 function podpisMistniho(accountId, db) {
-  if (!db) return '';
-  const u = db.li_accounts && db.li_accounts.find(function (u) { return u.id === accountId; });
-  return (u && u.data && u.data.podpis) || '';
-}
-
-function overText(text) {
-  if (POMLCKY.test(text)) return 'nese pomlcku';
-  if (RODOVE.test(text)) return 'neni rodove neutralni';
-  if (ZARGON.test(text)) return 'nese systemovy zargon';
-  return null;
-}
-
-function naplnSablonu(sablona, sloty) {
-  let text = String(sablona);
-  for (const [klic, hodnota] of Object.entries(sloty)) {
-    const regex = new RegExp('\\[' + klic + '\\]', 'g');
-    text = text.replace(regex, hodnota);
+  if (!db || !accountId) return '';
+  const ucty = db.li_accounts;
+  if (!Array.isArray(ucty)) return '';
+  for (const u of ucty) {
+    if (u && u.id === accountId && u.data && u.data.podpis) {
+      return String(u.data.podpis);
+    }
   }
-  return text;
+  return '';
 }
 
-function terminy(dva = true) {
-  const dnes = new Date();
-  const vysl = [];
-  for (let i = 1; i <= (dva ? 2 : 1); i++) {
-    const d = new Date();
-    d.setDate(dnes.getDate() + i);
-    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
-    const mesice = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen',
-      'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
-    vysl.push(d.getDate() + '. ' + mesice[d.getMonth()]);
-  }
-  return dva ? vysl.join(' nebo ') : vysl[0];
-}
-
-function podpisMistniho(accountId, db) {
-  if (!db) return '';
-  const u = db.li_accounts && db.li_accounts.find(function (u) { return u.id === accountId; });
-  return (u && u.data && u.data.podpis) || '';
-}
-
-function overText(text) {
-  if (POMLCKY.test(text)) return 'nese pomlcku';
-  if (RODOVE.test(text)) return 'neni rodove neutralni';
-  if (ZARGON.test(text)) return 'nese systemovy zargon';
+function overText(vystup) {
+  if (POMLCKY.test(vystup)) return 'nese pomlcku';
+  if (RODOVE.test(vystup)) return 'neni rodove neutralni';
+  if (ZARGON.test(vystup)) return 'nese systemovy zargon';
   return null;
 }
 
@@ -139,91 +108,56 @@ const BALICKY = {};
  * ============================================================ */
 
 function renderMsg(balicek, msgKlic, kontext, db) {
-  const sablona = balicek[msgKlic] && balicek[msgKlic].sablona;
+  const sablona = balicek && balicek[msgKlic] && balicek[msgKlic].sablona;
   if (!sablona) return { chyba: 'Chybi sablona pro ' + msgKlic };
+  kontext = kontext || {};
 
   const sloty = {};
-
-  /* OSLOVENI - vzdy, ze jmena v kontextu */
-  sloty.OSLOVENI = kontext.osloveni || 'Dobrý den,';
-
-  /* PODPIS - z uctu odesilatele */
+  sloty.OSLOVENI = kontext.osloveni || 'Dobrý den';
   sloty.PODPIS = podpisMistniho(kontext.ucetId, db) || '';
 
-  /* Specificke sloty podle zpravy */
-  if (msgKlic === 'msg1') {
-    /* Spolecne sloty pro MSG1 vsech balicku */
-    sloty.FIRMA_POPIS = text(kontext.firmaPopis) || '';
-    sloty.PAIN_VETA = text(kontext.painVeta) || '';
-    sloty.PRIKLADY_AGEND = text(kontext.prikladyAgend) || '';
-    sloty.FIRMA = text(kontext.firmaNazev) || '';
-    sloty.POZOROVANI_SIT = text(kontext.pozorovaniSit) || '';
-    sloty.SITUACE_ZAKAZNIKA = text(kontext.situaceZakaznika) || '';
-    sloty.SOUSEDI_VYCET = text(kontext.sousediVycet) || '';
-    sloty.FIRMA = text(kontext.firmaNazev) || '';
-    sloty.NALEZ = text(kontext.nalez) || '';
+  if (msgKlic === 'msg1' || kontext.balicekId === 'leadgen' ||
+      kontext.balicekId === 'automatizace') {
+    sloty.FIRMA_POPIS = text(kontext.firmaPopis);
+    sloty.PAIN_VETA = text(kontext.painVeta);
+    sloty.PRIKLADY_AGEND = text(kontext.prikladyAgend);
+    sloty.FIRMA = text(kontext.firmaNazev);
+    sloty.POZOROVANI_SIT = text(kontext.pozorovaniSit);
+    sloty.SITUACE_ZAKAZNIKA = text(kontext.situaceZakaznika);
+    sloty.SOUSEDI_VYCET = text(kontext.sousediVycet);
+    sloty.NALEZ = text(kontext.nalez);
   }
 
-  /* Specificke pro konkretni balicky */
-  if (kontext.balicekId === 'leadgen') {
-    sloty.FIRMA = text(kontext.firmaNazev) || '';
-    sloty.POZOROVANI_SIT = text(kontext.pozorovaniSit) || '';
-    sloty.SITUACE_ZAKAZNIKA = text(kontext.situaceZakaznika) || '';
-    sloty.SOUSEDI_VYCET = text(kontext.sousediVycet) || '';
-    sloty.FIRMA_POPIS = text(kontext.firmaPopis) || '';
-    sloty.PAIN_VETA = text(kontext.painVeta) || '';
-    sloty.PRIKLADY_AGEND = text(kontext.prikladyAgend) || '';
-    sloty.SOUSEDI_VYCET = text(kontext.sousediVycet) || '';
-  }
+  const term = terminy(true).split(' nebo ');
+  sloty.TERMIN1 = term[0] || '';
+  sloty.TERMIN2 = term[1] || '';
 
-  if (kontext.balicekId === 'weby') {
-    sloty.NALEZ = text(kontext.nalez) || '';
-  }
+  const vystup = naplnSablonu(sablona, sloty);
 
-  if (kontext.balicekId === 'automatizace') {
-    sloty.FIRMA_POPIS = text(kontext.firmaPopis) || '';
-    sloty.PAIN_VETA = text(kontext.painVeta) || '';
-    sloty.PRIKLADY_AGEND = text(kontext.prikladyAgend) || '';
-  }
-
-  /* TERMINY - vzdy dva pracovni dny */
-  const term = terminy(true);
-  const termArr = term.split(' nebo ');
-  sloty.TERMIN1 = termArr[0] || '';
-  sloty.TERMIN2 = termArr[1] || '';
-
-  /* PODPIS - z uctu odesilatele */
-  sloty.PODPIS = podpisMistniho(kontext.ucetId, db) || '';
-
-  /* Naplneni sablony */
-  let vystup = naplnSablonu(sablona, sloty);
-
-  /* Kontrola, ze vsechny sloty byly nahrazeny */
   if (/\[[A-Z_]+\]/.test(vystup)) {
     const chybejici = vystup.match(/\[[A-Z_]+\]/g).join(', ');
     return { chyba: 'Chybejici sloty: ' + chybejici };
   }
 
-  /* Validace proti pravidlum */
   const chyba = overText(vystup);
   if (chyba) return { chyba: chyba };
 
-  /* Kontrola koncove otazky u msg1 */
-  if (msgKlic === 'msg1' && vystup.indexOf('Mělo by to pro Vás využití?') < 0) {
+  if (msgKlic === 'msg1' && vystup.indexOf(OTAZKA) < 0) {
     return { chyba: 'Chybi koncova otazka' };
   }
 
   return { text: vystup, sloty: sloty };
 }
 
-/* Hlavni export: prevede vsechny tri zpravy balicku */
+/* Hlavni export: prevede vsechny tri zpravy balicku. */
 function renderBalicek(balicekId, kontext, db) {
-  const balicek = BALICKY[kontext.balicekId || 'automatizace'];
-  if (!balicek) return { chyba: 'Neznamy balicek: ' + balicekId };
+  const id = (kontext && kontext.balicekId) || balicekId || 'automatizace';
+  const balicek = BALICKY[id];
+  if (!balicek) return { chyba: 'Neznamy balicek: ' + id };
 
   const vysl = {};
   for (const msgKlic of ['msg1', 'msg2', 'msg3']) {
-    const res = renderMsg(BALICKY[kontext.balicekId || 'automatizace'], msgKlic, kontext, db);
+    const res = renderMsg(balicek, msgKlic, kontext, db);
     if (res.chyba) return { chyba: msgKlic + ': ' + res.chyba };
     vysl[msgKlic] = res.text;
   }

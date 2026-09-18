@@ -1033,12 +1033,13 @@
 
       <!-- ============================================================
            AUTOMATION CONNECTION, sedmý blok
-           Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
-           oddíl 5. Ukládá se do nastaveni.lautomation {url, key} a čtou ho
-           moduly Leads a Sends přes PostgREST. Klíč je anon public, tedy
-           klíč určený do prohlížeče, ne service_role; i tak leží jen tady,
-           stejně jako token GitHubu ve své zásuvce výš. Test je jeden
-           REST dotaz na leads, výsledek hlásí blok pod polem.
+           Připojení k vlastnímu Supabase projektu s tabulkami li_*,
+           viz migrace 0015 az 0021. Ukládá se do nastaveni.lautomation
+           {url, key, podpis} a čtou ho moduly automatizace přes
+           PostgREST. Klíč je anon public, tedy klíč určený do
+           prohlížeče, ne service_role; i tak leží jen tady, stejně
+           jako token GitHubu ve své zásuvce výš. Test je jeden REST
+           dotaz na li_leads, výsledek hlásí blok pod polem.
            ============================================================ -->
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">
@@ -1053,7 +1054,7 @@
                      autocomplete="off" autocapitalize="off" spellcheck="false"
                      data-pole="lauUrl" aria-describedby="lau-url-pod">
               <label class="q-pole-popisek" for="lau-url">Project URL</label>
-              <div class="q-pole-napoveda" id="lau-url-pod">The Supabase address of LAutomation,
+              <div class="q-pole-napoveda" id="lau-url-pod">The address of your own project,
                 https://xxx.supabase.co.</div>
             </div>
             <div class="q-pole mt2">
@@ -1082,7 +1083,7 @@
               <span class="telo" data-p="lauStav" role="status"></span>
             </div>
             <div class="pod mt1">Read only. The modules look at the queue, sending
-              itself stays inside LAutomation.</div>
+              runs on the home computer helper.</div>
           </div>
         </div>
 

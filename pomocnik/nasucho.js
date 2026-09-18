@@ -1,7 +1,8 @@
 /* Pomocnik, zkouska nasucho.
  *
  * Projede logiku bez site a bez prohlizece: rytmus, pracovni dobu,
- * pravidla fronty, pocitani cistych schvaleni, opravu stavu a denik.
+ * pravidla fronty, vyber uctu zarizeni, zivou pojistku, vyber
+ * follow-upu, pocitani cistych schvaleni, opravu stavu a denik.
  * Sit, token ani Playwright nejsou potreba a nesmeji se sahnout.
  *
  * Pouziti:  node pomocnik/nasucho.js
@@ -114,9 +115,81 @@ function main() {
   kontrola('zaznam existuje', typeof require('./zaznam').zaloguj === 'function');
   kontrola('klient existuje', typeof require('./klient').Klient === 'function');
   kontrola('prohlizec existuje', typeof require('./prohlizec').Prohlizec === 'function');
+  kontrola('prihlas existuje', typeof require('./prihlas').main === 'function');
 
-  console.log('NASUCHO ' + (hotovo - spatne) + ' z ' + hotovo + ' kontrol proslo.');
-  process.exit(spatne ? 1 : 0);
+  /* 9. Jedno zarizeni, jeden ucet. Stroj bere jen svuj radek
+     z li_accounts, cizi frontu nevezme nikdy. */
+  const vyberUcty = require('./smycka').vyberUcty;
+  const seznamUctu = [
+    { id: 'david', active: true },
+    { id: 'oliver', active: true },
+    { id: 'kolega', active: false }
+  ];
+  kontrola('bere jen svuj', vyberUcty(seznamUctu, 'david').length === 1 &&
+    vyberUcty(seznamUctu, 'david')[0].id === 'david');
+  kontrola('vypnuty nic', vyberUcty(seznamUctu, 'kolega').length === 0);
+  kontrola('cizi nic', vyberUcty(seznamUctu, 'nikdo').length === 0);
+
+  /* 10. Ziva pojistka: klikaci metody jsou kostry, --live se proto
+     vubec nespousti. Kdo ji prepne bez overeni, prebira ucet. */
+  kontrola('live neni hotove', require('./prohlizec').Prohlizec.liveHotovo() === false);
+
+  /* 11. Vyber follow-upu bez site. Odpovezene a zavrene se necha byt,
+     bez odeslane zpravy neni na co navazovat. */
+  const vyberFollowup = require('../zpravy/followup').vyberFollowup;
+  const tedFu = Date.now();
+  const denMs = 24 * 60 * 60 * 1000;
+  const lideFu = [
+    { id: 'a', account: 'david', stage: 'ACCEPTED', opener_status: 'sent',
+      last_msg_at: new Date(tedFu - 5 * denMs).toISOString() },
+    { id: 'b', account: 'david', stage: 'REPLIED', opener_status: 'sent',
+      last_msg_at: new Date(tedFu - 9 * denMs).toISOString() },
+    { id: 'c', account: 'david', stage: 'MSG1', opener_status: 'sent',
+      last_msg_at: new Date(tedFu - 8 * denMs).toISOString() },
+    { id: 'd', account: 'david', stage: 'NEW', opener_status: 'draft', last_msg_at: '' }
+  ];
+  const odeslanoFu = { a: 1, b: 2, c: 2 };
+  const vybrano = vyberFollowup(lideFu, odeslanoFu, tedFu);
+  const faze = {};
+  vybrano.forEach(function (v) { faze[v.lead.id] = v.faze; });
+  kontrola('msg2 po 4 dnech', faze.a === 'msg2');
+  kontrola('odpoved se necha', !faze.b);
+  kontrola('msg3 po 7 dnech', faze.c === 'msg3');
+  kontrola('bez zpravy nic', !faze.d);
+
+  /* 12. Renderer offline se strukturnimi daty: zadna jmena, zadne
+     firmy, jen slova pojmenovavajici pole. */
+  const render = require('../zpravy/render');
+  const res = render.renderBalicek('automatizace', {
+    balicekId: 'automatizace',
+    osloveni: 'Dobrý den,',
+    ucetId: 'ucet',
+    firmaPopis: 'popis firmy',
+    painVeta: 'popis prace',
+    prikladyAgend: 'priklad agendy',
+    firmaNazev: 'Firma',
+    pozorovaniSit: 'pozorovani',
+    situaceZakaznika: 'situace',
+    sousediVycet: 'sousedi',
+    nalez: 'nalez'
+  }, { li_accounts: [{ id: 'ucet', data: { podpis: 'Podpis' } }] });
+  kontrola('renderer slozi msg2', !res.chyba && res.msg2.indexOf('Dobrý den,') === 0);
+  kontrola('renderer slozi msg3', !res.chyba && res.msg3.indexOf('Podpis') > 0);
+
+  /* 13. Opener bez klice: deterministicky navrh, ktery projde
+     stejnym validatorem jako schvalene balicky. */
+  const opener = require('../zpravy/opener');
+  kontrola('opener existuje', typeof opener.generujOpener === 'function');
+  return opener.generujOpener({ lead: {}, firma: {} }, '').then(function (vysledek) {
+    kontrola('opener bez klice projde', !!(vysledek && vysledek.opener &&
+      opener.overOtevreny(vysledek.opener) === null));
+    console.log('NASUCHO ' + (hotovo - spatne) + ' z ' + hotovo + ' kontrol proslo.');
+    process.exit(spatne ? 1 : 0);
+  }, function () {
+    kontrola('opener bez klice projde', false);
+    console.log('NASUCHO ' + (hotovo - spatne) + ' z ' + hotovo + ' kontrol proslo.');
+    process.exit(1);
+  });
 }
 
 if (require.main === module) main();

@@ -81,8 +81,9 @@ window.Etalon = window.Etalon || {};
   // 17 slučuje kompatibilní pole schůzek a kampaní z druhé větve.
   // 18 je LinkedIn automatizace, větev automatizace-linkedin: pět
   // prázdných kolekcí li_* (účty, cíle, firmy, lidé, fronta). Nic se
-  // nemaže, doplňují se jen výchozí hodnoty. Do KOLEKCE_NAHORU jdou až
-  // samostatným commitem po spuštění migrací 0015 až 0017 Davidem.
+  // nemaže, doplňují se jen výchozí hodnoty. 19 je tentýž krok znovu
+  // pro druhou větev; KOLEKCE_NAHORU už je nese (migrace 0015 až 0021
+  // běží na serveru).
   var VERZE = 19;
 
   // ============================================================
@@ -344,12 +345,10 @@ window.Etalon = window.Etalon || {};
       // commitem po spuštění migrace 0012, viz tam.
       aktivity: [],
       // LinkedIn automatizace, větev automatizace-linkedin. Pět prázdných
-      // kolekcí nad tabulkami li_* z migrací 0015 až 0017: účty, cíle
+      // kolekcí nad tabulkami li_* z migrací 0015 až 0021: účty, cíle
       // hledání, firmy, lidé a fronta úloh pro pomocníka. Řádek vzniká
       // jedině sběrem, založením nebo frontou, nikdy osivem.
-      // Do KOLEKCE_NAHORU jdou až samostatným commitem po spuštění SQL
-      // Davidem, viz aktivity výš: sklad by se jinak ptal na tabulky,
-      // které nejsou, a položil by celé stahování.
+      // V KOLEKCE_NAHORU už jsou: migrace na serveru běží.
       li_accounts: [],
       li_targets: [],
       li_companies: [],

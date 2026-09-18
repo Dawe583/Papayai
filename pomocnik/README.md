@@ -16,25 +16,34 @@ Bez běžícího pomocníka se neodešle nic a appka to poctivě ukazuje.
 | `oprava.js` | Oprava stavu cesty při čtení (fakt z akcí proti názoru ve stage). |
 | `prohlizec.js` | Jediné místo s LinkedInem. Nanečisto vždy, živě až po portu doma. |
 | `zaznam.js` | Deník na stdout i do `denik.log` s rotací. |
-| `nasucho.js` | Zkouška logiky bez sítě (`node pomocnik/nasucho.js`, 28 kontrol). |
+| `nasucho.js` | Zkouška logiky bez sítě (`node pomocnik/nasucho.js`). |
+| `prihlas.js` | Jednorázové přihlášení k databázi, heslo se nikam neukládá. |
 
 ## Instalace na domácím počítači (jednou)
 
+Každý vlastník účtu na SVÉM počítači, se SVÝM účtem. Jeden stroj
+obsluhuje právě jeden řádek z `li_accounts` (proměnná POMOCNIK_UCET).
+
 1. Node 22 (LTS). Žádný `npm install`: běh nemá závislosti.
 2. Zkopírovat sem složku `pomocnik/` (stačí soubory `.js`, nic víc).
-3. První přihlášení k databázi:
+3. První přihlášení k databázi (heslo se použije jen teď, dál se vozí
+   refresh token ze složky `profil/`):
    ```
    POMOCNIK_URL=https://xxx.supabase.co POMOCNIK_KLIC=verejny-klic ^
-     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/smycka.js
+     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/prihlas.js
    ```
-   Heslo se použije jednou; dál se vozí refresh token ze složky
-   `profil/`. (Na Windows končí víceřádkový příkaz stříškou, ne lomítkem.)
-4. Zkouška logiky: `node pomocnik/nasucho.js` (musí dát 28 z 28).
-5. První den běží **nanečisto** (bez `--live`): všechno spočítá, zapíše
-   a ukáže v deníku, na LinkedIn nesáhne.
+   KLIC je veřejný klíč projektu (anon), nikdy service role. (Na Windows
+   končí víceřádkový příkaz stříškou, ne lomítkem.)
+4. Zkouška logiky: `node pomocnik/nasucho.js` (všechny kontroly musí projít).
+5. První den běží **nanečisto** (bez `--live`):
+   ```
+   POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=david node pomocnik/smycka.js
+   ```
+   Všechno spočítá a ukáže v deníku, na LinkedIn nesáhne.
 6. Živé klikání: `npm i playwright` + `npx playwright install chromium`,
    portovat kliky podle `prohlizec.js` a ověřit ručně první tři akce.
-   Pak teprve `node pomocnik/smycka.js --live`.
+   `--live` se do portu vůbec nespustí: smyčka to hlídá a skončí
+   s pokynem, aby se nic nezapsalo a nic neodešlo.
 7. Přihlášení k LinkedInu: vlastník sám v profilu prohlížeče, který si
    pomocník založí ve složce `profil/prohlizec/`. Heslo se nikam nepíše.
 

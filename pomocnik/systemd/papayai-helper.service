@@ -3,16 +3,27 @@ Description=Papayai LinkedIn Helper
 After=network.target
 StartLimitIntervalSec=0
 
+# Jedno zarizeni, jeden ucet: UCET v env souboru rika, ktery radek
+# z li_accounts tenhle stroj obsluhuje. Soubor /etc/papayai-helper.env
+# patri rootu (chmod 600): lezi v nem verejny klic projektu, nikdy
+# service role. Tvar souboru:
+#   POMOCNIK_URL=https://xxx.supabase.co
+#   POMOCNIK_KLIC=verejny-klic
+#   POMOCNIK_UCET=david
+# Pred prvnim startem probehne jednou rucne:
+#   POMOCNIK_URL=... POMOCNIK_KLIC=... \
+#     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/prihlas.js
+# Bez --live jede nahled (dry run). Ostry rezim az po portu kliku doma.
+
 [Service]
 Type=simple
 Restart=always
 RestartSec=10
 User=david
 WorkingDirectory=/home/david/pomocnik
-ExecStart=/usr/bin/node smycka.js --live
 Environment=NODE_ENV=production
-Environment=HUNT_SUPABASE_URL=https://bsjsrzrdryrltjoobqdv.supabase.co
-Environment=HUNT_SUPABASE_KLIC=${HUNT_SUPABASE_KLIC}
+EnvironmentFile=/etc/papayai-helper.env
+ExecStart=/usr/bin/node smycka.js
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=papayai-helper

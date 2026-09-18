@@ -65,10 +65,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var O = window.Etalon.obrazovky;
 
   // ============================================================
-  // LOKÁLNÍ MODUL: require na začátku pro server-side / build-time
+  // BEZ REQUIRE. Sestaveni moduly jen slepi do jednoho skriptu
+  // v prohlizeci, zadny zavadec tu neni. Mistni cteni li_* tabulek
+  // proto zije primo v tomhle souboru (nacti*Lokalne niz), skladani
+  // textu zprav patri pomocnikovi (zpravy/render.js v Node), ne sem.
+  // Soubor 96-lautomation-local.js se nepouziva a do sestaveni
+  // nepatri: jeho module.exports by cely skript v prohlizeci polozil.
   // ============================================================
-  var Lokalni = (typeof require === 'function') ? require('./96-lautomation-local') : null;
-  var Renderer = (typeof require === 'function') ? require('../zpravy/render') : null;
 
   // ============================================================
   // PŘIPOJENÍ: Tři stavy – lokální, externí, žádné
@@ -283,13 +286,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Věta o chybě. Jedna funkce pro oba moduly, aby se stejná porucha
       nehlásila dvěma způsoby. */
   function vetaChyby(e) {
-    if (e && e.odpojeno) return 'Local rules on. Connect LAutomation in Settings for live queue.';
+    if (e && e.odpojeno) return 'Local rules on. The queue lives in Leads.';
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
-    if (s === 404) return 'Table not found in LAutomation';
+    if (s === 404) return 'Table not found in the project';
     if (s === 401 || s === 403) return 'The anon key was rejected.';
-    if (s) return 'LAutomation answered ' + s + '.';
-    return 'The answer from LAutomation was unreadable.';
+    if (s) return 'The project answered ' + s + '.';
+    return 'The answer from the project was unreadable.';
   }
 
   function oznamChybu(el, e) {
@@ -329,11 +332,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Fronta bez čekající odpovědi prázdno není, viz kresliOdpovedi. */
   var PRAZDNO = {
     sends: ['Nothing sent today',
-      'Their actions table has nothing for today against the caps.'],
+      'The actions table has nothing for today against the caps.'],
     replies: ['No leads yet',
-      'Their leads table is empty, so nothing can come back yet.'],
+      'The leads table is empty, so nothing can come back yet.'],
     leads: ['No leads yet',
-      'Their queue is empty. The weekly hunt in LAutomation fills it.']
+      'The queue is empty. The weekly hunt fills it.']
   };
 
   function kresliPrazdno(el, pripojeno, druh) {
@@ -342,7 +345,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'prazdnoNadpis', v[0]);
       pis(el, 'prazdnoVeta', v[1]);
     } else {
-      pis(el, 'prazdnoNadpis', 'Connect LAutomation in Settings');
+      pis(el, 'prazdnoNadpis', 'Connect automation in Settings');
       pis(el, 'prazdnoVeta',
           'Paste the project URL and the anon key there, then come back.');
     }
@@ -368,10 +371,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       /app, takže člověk dostane tu stranu pipeline, kde se odklepávají
       dávky, ne jen API. */
   function otevriApp(spojeniObjekt) {
-    if (!spojeniObjekt) { rekni('Local rules on. Connect LAutomation in Settings for live queue.'); return; }
+    if (!spojeniObjekt || spojeniObjekt.lokalni) {
+      rekni('Answering happens in Replies, sending runs on the home computer.');
+      return;
+    }
     // URL databáze není adresa aplikace. /app na Supabase končí 404.
-    if (/\.supabase\.co$/i.test(new URL(spojeniObjekt.url).hostname)) {
-      rekni('This is the database connection. Open the LAutomation application from its own address.');
+    var host = '';
+    try { host = new URL(spojeniObjekt.url).hostname; } catch (e) { host = ''; }
+    if (/\.supabase\.co$/i.test(host)) {
+      rekni('This is the database connection. Replies are triaged in Replies.');
       return;
     }
     window.open(spojeniObjekt.url + '/app', '_blank', 'noopener');
@@ -608,37 +616,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'prazdno', false);
-      
-      // Use renderer to render the lead messages
-      var kontext = {
-        balicekId: 'leads',
-        leady: posledniLeady,
-        firma: s.db.li_companies,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-      
-      if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('leadgen', kontext, s.db);
-        if (!rendered.chyba) {
-          // Render the main message
-          slozeni(q(el, 'seznam'), rendered.msg1);
-          // Render sidebar sections
-          kresliMujSeznam(el);
-        }
-      }
-      
+
       vykresliLeady(el, posledniLeady);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -725,7 +703,60 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return out;
   }
 
+  /** Mistni Sends: fronta a koncepty ze synchronizovanych li_jobs
+      a li_leads, dnesek a krome toho primo z vlastniho projektu
+      (li_actions a li_settings se skladem nevozi). Bez relace jsou
+      akce a limity prazdne a plati vychozi stropy: obrazovka pak
+      rika pravdu o fronte, ne o dnecku. */
+  function nactiPosilaniLokalne() {
+    var db = liDb();
+    var den = D.den(D.dnes());
+    var odKdy = D.den(new Date(D.dnes().getTime() - (DNU_KOSTKY - 1) * 24 * 3600 * 1000));
+    var ulohy = liArr('li_jobs');
+    var lide = liArr('li_leads');
+    var fronta = 0, cekaNa = 0;
+    ulohy.forEach(function (j) {
+      if (j && j.status === 'pending') fronta++;
+    });
+    lide.forEach(function (l) {
+      if (l && l.opener_status === 'draft') cekaNa++;
+    });
+    return Promise.all([
+      dotazVlastni('/rest/v1/li_actions?select=id,kind,day,dry_run,account,detail' +
+        '&day=eq.' + den + '&dry_run=eq.false&order=id.desc&limit=50'),
+      dotazVlastni('/rest/v1/li_settings?select=key,value' +
+        '&key=in.(daily_invite_limit,daily_message_limit)'),
+      dotazVlastni('/rest/v1/li_actions?select=day&day=gte.' + odKdy +
+        '&dry_run=eq.false&order=day.asc&limit=2000')
+    ]).then(function (v) {
+      var limityDnes = {};
+      v[1].forEach(function (r) {
+        if (r && r.key) {
+          var n = Number(r.value);
+          if (isFinite(n) && n > 0) limityDnes[r.key] = Math.round(n);
+        }
+      });
+      var pozvanky = 0, zpravy = 0;
+      v[0].forEach(function (a) {
+        if (!a) return;
+        if (a.kind === 'invite') pozvanky++;
+        if (a.kind === 'message') zpravy++;
+      });
+      return {
+        akce: v[0],
+        pozvanky: pozvanky,
+        zpravy: zpravy,
+        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
+        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+        cekaNa: cekaNa,
+        fronta: fronta,
+        dny: poDnech(v[2])
+      };
+    });
+  }
+
   function nactiPosilani(s) {
+    if (spojeni().lokalni) return nactiPosilaniLokalne();
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
       encodeURIComponent('id,kind,day,dry_run,account,detail') +
@@ -984,36 +1015,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       posledniPosilani = p;
       ukaz(el, 'nacti', false);
       ukaz(el, 'prazdno', false);
-      
-      // Use renderer to render the sends messages
-      var kontext = {
-        balicekId: 'automatizace',
-        p: posledniPosilani,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-      
-      if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
-        if (!rendered.chyba) {
-          // Render the main message
-          slozeni(q(el, 'seznam'), rendered.msg1);
-          // Render sidebar sections
-          kresliMujFronta(el);
-        }
-      }
-      
+
       vykresliPosilani(el, p);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -1185,7 +1187,64 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return String(jm || '').trim().toLowerCase().split('@')[0];
   }
 
+  /** Mistni Accounts: schranky ze synchronizovanych li_accounts,
+      vykon primo z vlastnich li_actions. Bez relace stoji seznam
+      na schrankach s nulami: co se neodeslalo, to se nevi, a nula
+      u dnesku plati jen s prihlasenim. */
+  function nactiUctyLokalne() {
+    var dnesDen = D.den(D.dnes());
+    var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
+    var strop = LIMITY_VYCHOZI.invite + LIMITY_VYCHOZI.message;
+    return dotazVlastni('/rest/v1/li_actions?select=id,kind,day,dry_run,account,detail' +
+      '&day=gte.' + od + '&order=id.desc&limit=1000').then(function (akce) {
+      var mapa = {}, poradi = [];
+      function radek(jm, hezky) {
+        var k = klicUctu(jm);
+        if (!k) return null;
+        if (!mapa[k]) {
+          mapa[k] = { jmeno: hezky || jm, dnes: 0, chyby: 0,
+            odeslano: '', chyba: '', duvod: '', stav: '', strop: strop };
+          poradi.push(mapa[k]);
+        }
+        return mapa[k];
+      }
+      liArr('li_accounts').forEach(function (u) {
+        if (!u || !u.id || u.active === false) return;
+        var jm = u.label || u.id;
+        var r = radek(jm, jm);
+        if (!r) return;
+        r.stav = 'active';
+      });
+      (akce || []).forEach(function (a) {
+        if (!a) return;
+        var r = radek(a.account || 'Unknown', null);
+        if (!r) return;
+        if (jeOdeslani(a)) {
+          if (String(a.day || '').slice(0, 10) === dnesDen) r.dnes++;
+          r.odeslano = pozdejsi(r.odeslano, a.day);
+        }
+        if (jeChyba(a)) {
+          r.chyby++;
+          var kdy = pozdejsi(r.chyba, a.day);
+          if (kdy !== r.chyba) { r.chyba = kdy; r.duvod = kratce(String(a.detail || ''), 40); }
+        }
+      });
+      poradi.sort(function (a, b) {
+        return b.dnes - a.dnes || (a.jmeno < b.jmeno ? -1 : a.jmeno > b.jmeno ? 1 : 0);
+      });
+      var dnesCelkem = 0, chybCelkem = 0, stropCelkem = 0;
+      poradi.forEach(function (r) {
+        dnesCelkem += r.dnes;
+        chybCelkem += r.chyby;
+        stropCelkem += r.strop;
+      });
+      return { ucty: poradi, dnes: dnesCelkem, chyby: chybCelkem,
+        strop: stropCelkem };
+    });
+  }
+
   function nactiUcty(s) {
+    if (spojeni().lokalni) return nactiUctyLokalne();
     var dnesDen = D.den(D.dnes());
     var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
     var limity = '/rest/v1/settings?select=key,value' +
@@ -1510,36 +1569,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'accPrazdno', false);
-      
-      // Use renderer to render the accounts messages
-      var kontext = {
-        balicekId: 'automatizace',
-        ucty: u.ucty,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-      
-      if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
-        if (!rendered.chyba) {
-          // Render the main message
-          slozeni(q(el, 'accSeznam'), rendered.msg1);
-          // Render sidebar sections
-          kresliMujUcty(el);
-        }
-      }
-      
+
       vykresliUcty(el, u);
     }, function (e) {
       // Čísla hrdiny se při chybě nenulují. Nula by tvrdila, že dnes
@@ -1594,7 +1624,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     { id: 'sent', jm: 'Sent' }
   ];
 
+  /** Mistni Replies: vse ze synchronizovanych li_leads, zadna sit.
+      Sloupec opener_status nase schema ma vzdy, takze maOpener plati. */
+  function nactiOdpovediLokalne() {
+    var lide = liArr('li_leads');
+    var pocty = { ceka: 0, odpoved: 0, koncept: 0, zavreno: 0 };
+    var openery = { draft: 0, approved: 0, sent: 0 };
+    lide.forEach(function (r) {
+      if (!r) return;
+      if (r.reply_needs_review === true && r.stage !== 'CLOSED') pocty.ceka++;
+      if (r.stage === 'REPLIED') pocty.odpoved++;
+      if (r.stage === 'CLOSED') pocty.zavreno++;
+      var o = String(r.opener_status || '').toLowerCase();
+      if (o === 'draft') { openery.draft++; pocty.koncept++; }
+      else if (o === 'approved') openery.approved++;
+      else if (o === 'sent') openery.sent++;
+    });
+    var seznam = lide
+      .filter(function (r) {
+        return r && r.reply_needs_review === true && r.stage !== 'CLOSED';
+      })
+      .sort(function (a, b) {
+        return String(b.created_at || '') < String(a.created_at || '') ? -1 : 1;
+      })
+      .slice(0, 50)
+      .map(function (x) {
+        return {
+          id: x.id,
+          full_name: x.full_name || '',
+          title: x.title || '',
+          stage: x.stage || 'NEW',
+          opener: x.opener || '',
+          opener_status: x.opener_status || 'draft',
+          linkedin_url: x.linkedin_url || '',
+          xray_url: x.xray_url || '',
+          reply_needs_review: true,
+          created_at: x.created_at || ''
+        };
+      });
+    return Promise.resolve({ seznam: seznam, pocty: pocty, openery: openery,
+      maOpener: true });
+  }
+
   function nactiOdpovedi(s) {
+    if (spojeni().lokalni) return nactiOdpovediLokalne();
     var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
     return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
       .then(function (radky) {
@@ -1831,37 +1904,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
       ukaz(el, 'prazdno', false);
-      
-      // Use renderer to render the replies messages
-      var kontext = {
-        balicekId: 'agenti',
-        lide: o.seznam,
-        firma: s.db.li_companies,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-      
-      if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('agenti', kontext, s.db);
-        if (!rendered.chyba) {
-          // Render the main message
-          slozeni(q(el, 'repSeznam'), rendered.msg1);
-          // Render sidebar sections
-          kresliMujOdpovedi(el);
-        }
-      }
-      
+
       vykresliOdpovedi(el, o);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -2204,6 +2247,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return p.slib;
   }
 
+  /** Primy dotaz na VLASTNI projekt pres prihlaseni v appce
+      (Etalon.ucet), stejny vzor jako ctiTep vys. Audit li_actions
+      a nastaveni li_settings se nesynchronizuji skladem, takze se
+      ctou tudy. Bez relace nebo pri chybe vrati prazdno, ne chybu:
+      brany meri bez prihlaseni a konzole musi zustat cista. */
+  function dotazVlastni(path) {
+    var u = window.Etalon.ucet || null;
+    if (!u || !u.adresa || !u.token) return Promise.resolve([]);
+    var url, token;
+    try {
+      url = u.adresa();
+      token = u.token();
+    } catch (e) {
+      return Promise.resolve([]);
+    }
+    if (!url || !token) return Promise.resolve([]);
+    return window.fetch(url + path, {
+      headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
+      cache: 'no-store', redirect: 'error'
+    }).then(function (r) {
+      if (!r.ok) return [];
+      return r.json().then(function (j) {
+        return Array.isArray(j) ? j : [];
+      }, function () { return []; });
+    }, function () { return []; });
+  }
+
   function vetaTepe(radky) {
     if (!radky) return '';
     if (!radky.length) return 'Helper has no mailbox to watch.';
@@ -2525,6 +2595,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var akce = t.dataset.akce || '';
     var id = t.dataset.id || '';
     if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
+    if (akce === 'mujPripravitAgenta') {
+      /* Staticke tlacitko bez leadu: otevre prvni koncept cekajici
+         na text, aby mel clovek kam psat. Nic ven neposila. */
+      var fronta = liArr('li_leads');
+      var prvni = null;
+      for (var fi = 0; fi < fronta.length; fi++) {
+        var cand = fronta[fi];
+        if (cand && cand.opener_status === 'draft' && cand.stage !== 'CLOSED') {
+          if (!prvni || !prvni.opener) prvni = cand;
+          if (prvni && !prvni.opener) break;
+        }
+      }
+      if (!prvni) { rekni('No draft opener waits for text.'); return true; }
+      otevriEditor(el, 'li_leads', prvni.id, 'opener', 'Opener text', prvni.opener || '');
+      return true;
+    }
     if (akce === 'davka') { pripravDavku(); return true; }
     if (akce === 'editorUloz') { ulozEditor(el); return true; }
     if (akce === 'editorZrus') {
@@ -2599,22 +2685,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (akce === 'mujUpravit') {
       var l2 = liNajdi('li_leads', id);
       otevriEditor(el, 'li_leads', id, 'opener', 'Opener text', (l2 && l2.opener) || '');
-      return true;
-    }
-    if (akce === 'mujZamitnout') {
-      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
-      return true;
-    }
-    if (akce === 'mujPripravitAgenta') {
-      var lead = liNajdi('li_leads', id);
-      if (!lead || !lead.linkedin_url) {
-        rekni('That lead has no LinkedIn profile.');
-        return true;
-      }
-      // Open the agent preparation screen or trigger agent creation
-      var agentUrl = 'https://app.lautomation.io/agent/new?linkedin=' + encodeURIComponent(lead.linkedin_url);
-      window.open(agentUrl, '_blank', 'noopener,noreferrer');
-      rekni('Opening agent setup for ' + (lead.full_name || lead.title || 'this lead') + '.');
       return true;
     }
     if (akce === 'mujZamitnout') {

@@ -93,16 +93,19 @@ async function volejOpenRouter(apiKey, prompt) {
  * Validace výstupu modelu
  * ============================================================ */
 
-const POMLCKY = /[‌\u2010-\u2015\u2212]/u;
+const POMLCKY = new RegExp('[\\u2010-\\u2015\\u2212]', 'u');
 const RODOVE = /(viděl|viděla|videli|mohl|mohla|chtěl|chtěla|říkal|říkala|řekl|řekla|psal|psala|myslel|myslela)\b/u;
 const ZARGON = /\bsloty\b/i;
+/* Koncova otazka je zmrazena ve zpravy/overit.js: opener bez ni
+   neni schvaleny text a do fronty nepatri. */
+const OTAZKA = 'Mělo by to pro Vás využití?';
 
 function overOtevreny(text) {
   if (!text || text.length > 500) return 'příliš dlouhý nebo prázdný';
-  if (/[‌\u2010-\u2015\u2212]/.test(text)) return 'obsahuje zakázanou pomlčku';
-  if (/(viděl|viděla|videli|mohl|mohla|chtěl|chtěla|říkal|říkala|řekl|řekla|psal|psala|myslel|myslela)\b/.test(text)) return 'není rodově neutrální';
-  if (/\bsloty\b/i.test(text)) return 'obsahuje systémový žargon';
-  if (!/Má smysl si povídat/i.test(text)) return 'chybí koncová otázka';
+  if (POMLCKY.test(text)) return 'obsahuje zakázanou pomlčku';
+  if (RODOVE.test(text)) return 'není rodově neutrální';
+  if (ZARGON.test(text)) return 'obsahuje systémový žargon';
+  if (text.indexOf(OTAZKA) < 0) return 'chybí koncová otázka';
   return null;
 }
 
@@ -125,13 +128,14 @@ async function generujOpener(kontext, openRouterKey) {
 
 Napiš opener podle pravidel výše.`;
 
-  /* 2. Pokus o volání modelu (pokud je klíč) */
+  /* 2. Pokus o volání modelu (pokud je klíč v kontextu nebo v parametru) */
   let opener = null;
   let modelError = null;
+  const klicModelu = kontext.openRouterKey || openRouterKey || '';
 
-  if (kontext.openRouterKey) {
+  if (klicModelu) {
     try {
-      opener = await volejOpenRouter(kontext.openRouterKey, 
+      opener = await volejOpenRouter(klicModelu,
         `System: Jsi asistent pro obchodní outreach. Tvým úkolem je napsat první zprávu (opener) pro konkrétní lead.
 
 Pravidla:
@@ -160,87 +164,32 @@ Napiš opener podle pravidel výše.`);
     }
   }
 
+  /* Osloveni bez koncove carky, tu nese veta za nim. S carkou
+     by vychazely dve za sebou. */
+  function osloveni(jmeno) {
+    if (!jmeno) return 'Dobrý den';
+    const j = String(jmeno).trim();
+    if (!j) return 'Dobrý den';
+    const slova = j.split(/\s+/);
+    return 'Dobrý den, ' + slova[slova.length - 1];
+  }
+
   /* 3. Fallback na deterministickou šablonu */
   if (!opener) {
-    const pain = kontext.firma?.pain || 'rutinní administrativní práce';
-    const firma = kontext.firma?.name || 'vaše firma';
-    const jmeno = kontext.lead?.full_name || kontext.lead?.title || 'Vás';
-    
-    opener = `Dobrý den, ${osloveni(kontext.lead?.full_name || '')} všiml jsem si, že u ${kontext.firma?.name || 'vaší firmy'} často trávíte čas ${kontext.firma?.pain || 'rutinní administrativou'}. Napadlo mě, že bychom Vám mohli jednu věc zautomatizovat zdarma, abyste viděli, jak se s tím pracuje. Mělo by to pro Vás využití?`;
+    opener = osloveni(kontext.lead?.full_name || '') +
+      ', všiml jsem si, že u ' + (kontext.firma?.name || 'vaší firmy') +
+      ' často trávíte čas ' + (kontext.firma?.pain || 'rutinní administrativou') +
+      '. Napadlo mě, že bychom Vám mohli jednu věc zautomatizovat zdarma, ' +
+      'abyste viděli, jak se s tím pracuje. Mělo by to pro Vás využití?';
   }
 
 /* 3. Validace výstupu */
   const chyba = overOtevreny(opener);
   if (chyba) {
-    /* Pokud model selhal, zkus deterministickou variantu */
-    const fallback = `${osloveni(kontext.lead?.full_name || '')} všiml jsem si, že u ${kontext.firma?.name || 'vaší firmy'} často trávíte čas ${kontext.firma?.pain || 'ruční administrací'}. Napadlo mě, že bychom Vám mohli jednu věc zautomatizovat zdarma, abyste viděli, jak se s tím pracuje. Mělo by to pro Vás využití?`;
-    if (!overOtevreny(fallback)) {
-      return { chyba: 'Nelze vygenerovat validní opener: ' + chyba };
-    }
-    opener = fallback;
+    return { chyba: 'Nelze vygenerovat validní opener: ' + chyba };
   }
 
   return { opener, modelError };
-
-/* Pomocné funkce */
-function osloveni(jmeno) {
-    if (!jmeno) return 'Dobrý den,';
-    const j = String(jmeno).trim();
-    if (!j) return 'Dobrý den,';
-    const slova = j.split(/\s+/);
-    const krestni = slova[slova.length - 1];
-    return 'Dobrý den, ' + slova[slova.length - 1] + ',';
-  }
-}
-
-/* ============================================================
- * Volání OpenRouter API
- * ============================================================ */
-
-function volejOpenRouter(apiKey, prompt) {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify({
-      model: 'minimax/minimax-m3:free',
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: prompt }
-      ],
-      max_tokens: 500,
-      temperature: 0.3
-    });
-
-    const req = https.request({
-      hostname: 'openrouter.ai',
-      path: '/api/v1/chat/completions',
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + apiKey,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(data)
-      }
-    }, (res) => {
-      let data = '';
-      res.on('data', chunk => { data += chunk; });
-      res.on('end', () => {
-        if (res.statusCode !== 200) {
-          reject(new Error('OpenRouter ' + res.statusCode + ': ' + data));
-          return;
-        }
-        try {
-          const parsed = JSON.parse(data);
-          const text = parsed.choices?.[0]?.message?.content?.trim();
-          if (text) resolve(text);
-          else reject(new Error('Prázdná odpověď'));
-        } catch (e) {
-          reject(new Error('Chyba parsování: ' + e.message));
-        }
-      });
-    });
-
-    req.on('error', reject);
-    req.write(data);
-    req.end();
-  });
 }
 
 module.exports = {

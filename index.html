@@ -20028,8 +20028,8 @@ __|</pre>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="app">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
           <button class="q-polozka klik" type="button" data-akce="prevezmi">
@@ -20039,7 +20039,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -20208,8 +20208,8 @@ __|</pre>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="app">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
           <button class="q-polozka klik" type="button" data-akce="davka">
@@ -20219,7 +20219,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -20339,10 +20339,6 @@ __|</pre>
           <button class="q-btn plny akcent" type="button"
                   data-go="nastaveni" data-p="accPrazdnoTlacitko">Open Settings</button>
         </div>
-        <div class="center mt2">
-          <a class="q-odkaz" href="https://github.com/MaxHruby/LAuotomation#readme"
-             target="_blank" rel="noreferrer noopener">Where to find both, LAutomation README</a>
-        </div>
       </div>
 
       <!-- Seznam schránek. Řádek nese všechny tři otázky zadání naráz:
@@ -20402,12 +20398,12 @@ __|</pre>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="app">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -20555,33 +20551,34 @@ __|</pre>
         <div class="q-seznam mt1" data-p="mujOdpovedi"></div>
       </div>
 
-      <!-- BOK 4: Připravit agenta -->
+      <!-- BOK 4: prvni koncept. Staticke tlacitko otevre prvni
+           opener ve stavu draft k napsani, nic ven neposila. -->
       <div class="deska-bok mt3">
-        <span class="lbl">Agent</span>
+        <span class="lbl">Opener</span>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="mujPripravitAgenta">
             <span class="telo">
-              <span>Připravit agenta</span>
-              <span class="druhy">natrénovaný na vašich stránkách, demo na našem odkazu</span>
+              <span>Prepare opener</span>
+              <span class="druhy">first draft waiting for text</span>
             </span>
           </button>
         </div>
       </div>
 
-      <!-- BOK 4: cesta do pipeline. Odpovídat se chodí do LAutomation,
-           tady se jen čte. Tlačítka v boku výš patří našim konceptům
-           a naší triage, ne jejich odesílání. -->
+      <!-- BOK 5: triage. Odpovedi se potvrzuji tady, odesila je
+           pomocnik na domacim pocitaci. Tlacitka v boku vys patri
+           nasim konceptum a nasi triage. -->
       <div class="deska-bok mt3">
         <span class="lbl">Pipeline</span>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="app">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the answering side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Replying stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -20705,7 +20702,7 @@ __|</pre>
 |_____|
    ||
    ||</pre>
-        <b>Connect LAutomation in Settings</b>
+        <b>Connect automation in Settings</b>
         <span>Paste the project URL and the anon key there, then come back.
           Rules below work without it.</span>
         <div class="center mt3">
@@ -20810,12 +20807,12 @@ __|</pre>
         <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="autApp">
             <span class="telo">
-              <span>Open LAutomation</span>
-              <span class="druhy">the sending side, /app</span>
+              <span>How it goes out</span>
+              <span class="druhy">the helper on the home computer</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
       </div>
 
     </div>
@@ -21582,10 +21579,10 @@ __|</pre>
               }
               if (t.dataset.akce !== 'autApp') return;
               var s = spojeni();
-              if (!s) { rekni('Connect LAutomation in Settings.'); return; }
-              // Adresa se doplní o /app, tedy o tu stranu pipeline, kde
-              // se dávky odklepávají. Odesílání zůstává tam.
-              window.open(s.url + '/app', '_blank', 'noopener');
+              if (!s) { rekni('Answering happens in Replies.'); return; }
+              // Vlastni projekt nema zadnou /app: odpovedi se triaguji
+              // v Replies, odesila pomocnik na domacim pocitaci.
+              rekni('Answering happens in Replies, sending runs on the home computer.');
             });
           },
 
@@ -24705,12 +24702,13 @@ __|</pre>
 
       <!-- ============================================================
            AUTOMATION CONNECTION, sedmý blok
-           Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
-           oddíl 5. Ukládá se do nastaveni.lautomation {url, key} a čtou ho
-           moduly Leads a Sends přes PostgREST. Klíč je anon public, tedy
-           klíč určený do prohlížeče, ne service_role; i tak leží jen tady,
-           stejně jako token GitHubu ve své zásuvce výš. Test je jeden
-           REST dotaz na leads, výsledek hlásí blok pod polem.
+           Připojení k vlastnímu Supabase projektu s tabulkami li_*,
+           viz migrace 0015 az 0021. Ukládá se do nastaveni.lautomation
+           {url, key, podpis} a čtou ho moduly automatizace přes
+           PostgREST. Klíč je anon public, tedy klíč určený do
+           prohlížeče, ne service_role; i tak leží jen tady, stejně
+           jako token GitHubu ve své zásuvce výš. Test je jeden REST
+           dotaz na li_leads, výsledek hlásí blok pod polem.
            ============================================================ -->
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">
@@ -24725,7 +24723,7 @@ __|</pre>
                      autocomplete="off" autocapitalize="off" spellcheck="false"
                      data-pole="lauUrl" aria-describedby="lau-url-pod">
               <label class="q-pole-popisek" for="lau-url">Project URL</label>
-              <div class="q-pole-napoveda" id="lau-url-pod">The Supabase address of LAutomation,
+              <div class="q-pole-napoveda" id="lau-url-pod">The address of your own project,
                 https://xxx.supabase.co.</div>
             </div>
             <div class="q-pole mt2">
@@ -24754,7 +24752,7 @@ __|</pre>
               <span class="telo" data-p="lauStav" role="status"></span>
             </div>
             <div class="pod mt1">Read only. The modules look at the queue, sending
-              itself stays inside LAutomation.</div>
+              runs on the home computer helper.</div>
           </div>
         </div>
 
@@ -54477,15 +54475,18 @@ function ulozLau(el, pole, klic) {
     var l = lauSpojeni();
     var url = String(l.url || '');
     var key = String(l.key || '');
+    var podpis = String(l.podpis || '');
     var zadane = String(pole.value).trim().replace(/\/+$/, '');
     if (klic === 'lauUrl') {
       url = zadane;
       if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    } else if (klic === 'lauPodpis') {
+      podpis = String(pole.value).trim();
     } else {
       key = zadane;
     }
-    if (!url && !key) D.nastav('lautomation', null);
-    else D.nastav('lautomation', { url: url, key: key });
+    if (!url && !key && !podpis) D.nastav('lautomation', null);
+    else D.nastav('lautomation', { url: url, key: key, podpis: podpis });
 if (klic === 'lauUrl') doPole(el, 'lauUrl', url);
     Z.cvak('tik');
   }
@@ -54494,7 +54495,7 @@ function kresliLau(el) {
     var url = String(l.url || '').trim();
     var key = String(l.key || '').trim();
     var podpis = String(l.podpis || '').trim();
-    var stav = (!url && !key) ? 'built in'
+    var stav = (!url && !key) ? 'local rules on'
       : (url && key) ? 'custom project'
       : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
@@ -54524,7 +54525,7 @@ var l = lauSpojeni();
     }
     if (!key) { hlas('varovani', 'Fill in the anon key first.'); return; }
 hlas('varovani', 'Testing the connection...');
-    window.fetch(url + '/rest/v1/leads?select=id&limit=1', {
+    window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
       headers: { apikey: key, Authorization: 'Bearer ' + key }
     }).then(function (r) {
       if (r.ok) { hlas('uspech', 'Connection works. The leads table answered.'); return; }
@@ -54532,8 +54533,8 @@ hlas('varovani', 'Testing the connection...');
         hlas('pozor', 'The anon key was rejected.');
         return;
       }
-      if (r.status === 404) { hlas('pozor', 'Table not found in LAutomation'); return; }
-      hlas('pozor', 'LAutomation answered ' + r.status + '.');
+      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Run migrations 0015 to 0021.'); return; }
+      hlas('pozor', 'The project answered ' + r.status + '.');
     }, function () {
       hlas('pozor', 'Could not reach the project. Check the URL and the network.');
     });
@@ -64588,168 +64589,12 @@ slozeni(q(el, 'otFakta'), fakta(p, k));
     }
   };
 })();
-'use strict';
-function nactiLeadyLokalne(db) {
-  if (!db) return Promise.resolve([]);
-const leady = db.li_leads || [];
-  const firmy = db.li_companies || [];
-const mapaFirem = {};
-  firmy.forEach(function (f) {
-    if (f && f.id) mapaFirem[f.id] = f;
-  });
-return Promise.resolve(
-    leady
-      .filter(function (l) { return l && l.id; })
-      .map(function (l) {
-        const firma = l.company_id ? mapaFirem[l.company_id] : null;
-        return {
-          id: l.id,
-          full_name: l.full_name || '',
-          title: l.title || '',
-          stage: l.stage || 'NEW',
-          linkedin_url: l.linkedin_url || '',
-          xray_url: l.xray_url || '',
-          created_at: l.created_at || '',
-          company_id: l.company_id || '',
-          company: firma ? {
-            name: firma.name || '',
-            segment: firma.segment || '',
-            job_url: firma.job_url || '',
-            job_title: firma.job_title || ''
-          } : null
-        };
-      })
-      .sort(function (a, b) { return (b.id || 0) - (a.id || 0); })
-      .slice(0, 50)
-  );
-}
-function nactiPosilaniLokalne(db) {
-  if (!db) return Promise.resolve({
-    akce: [], limity: { invite: 15, message: 30 }, fronta: 0, dny: [], cekaNa: 0
-  });
-const den = new Date().toISOString().slice(0, 10);
-  const akce = (db.li_actions || [])
-    .filter(function (a) { 
-      return a && a.day === den && a.dry_run === false; 
-    });
-const limity = { invite: 15, message: 30 };
-  (db.li_settings || []).forEach(function (s) {
-    if (s && s.key === 'daily_invite_limit') limity.invite = Number(s.value) || 15;
-    if (s && s.key === 'daily_message_limit') limity.message = Number(s.value) || 30;
-  });
-const pozvanky = akce.filter(function (a) { return a.kind === 'invite'; }).length;
-  const zpravy = akce.filter(function (a) { return a.kind === 'message'; }).length;
-const fronta = (db.li_jobs || [])
-    .filter(function (j) { return j && j.kind === 'invite' && j.status === 'pending'; })
-    .length;
-const cekajici = (db.li_leads || [])
-    .filter(function (l) { return l && l.opener_status === 'draft'; })
-    .length;
-const odKdy = new Date(Date.now() - 13 * 24 * 60 * 60 * 1000);
-  const odDen = odKdy.toISOString().slice(0, 10);
-  const dny = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(new Date().getDate() - i);
-    const denStr = d.toISOString().slice(0, 10);
-    const pocet = (db.li_actions || [])
-      .filter(function (a) { 
-        return a && a.day === denStr && a.dry_run === false; 
-      }).length;
-    dny.push({ jmeno: ['Ne','Po','Út','St','Čt','Pá','So'][new Date(denStr).getDay()], hodnota: pocet });
-  }
-const limityDnes = { invite: 15, message: 30 };
-  return {
-    akce, limityDnes: { invite: 15, message: 30 }, fronta, dny, cekaNa: 0
-  };
-}
-function nactiUctyLokalne(db) {
-  if (!db) return Promise.resolve({ ucty: [], limity: { invite: 15, message: 30 }, strop: 15 + 30, dnesCelkem: 0 });
-const ucty = (db.li_accounts || []).filter(function (u) { return u && u.id && u.active !== false; });
-  const akce = db.li_actions || [];
-  const limity = { invite: 15, message: 30 };
-(db.li_settings || []).forEach(function (s) {
-    if (s && s.key === 'daily_invite_limit') limity.invite = Number(s.value) || 15;
-    if (s && s.key === 'daily_message_limit') limity.message = Number(s.value) || 30;
-  });
-const strop = 15 + 30;
-  const den = new Date().toISOString().slice(0, 10);
-  const od = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-const mapa = {};
-  const poradi = [];
-(db.li_actions || []).forEach(function (a) {
-    if (!a || a.dry_run) return;
-    if (a.day < od || a.day > den) return;
-    const k = a.account ? String(a.account).trim().toLowerCase().split('@')[0] : '';
-    if (!k) return;
-    if (!mapa[k]) {
-      mapa[k] = { jmeno: a.account, dnes: 0, chyby: 0, odeslano: '', chyba: '', duvod: '', stav: '', strop: 0 };
-      poradi.push(k);
-    }
-    const r = mapa[k];
-    if (a.day === new Date().toISOString().slice(0, 10) && !/fail|error/i.test(String(a.kind || ''))) {
-      r.dnes++;
-      r.odeslano = a.day;
-    }
-    if (/fail|error/i.test(String(a.kind || ''))) {
-      r.chyby++;
-      r.duvod = String(a.detail || '').slice(0, 40);
-      if (!r.posledniChyba || a.day > r.posledniChyba) r.posledniChyba = a.day;
-    }
-  });
-const uctySeznam = poradi.map(function (k) {
-    return mapa[k];
-  });
-const dnesCelkem = Object.values(mapa).reduce((s, u) => s + (u.dnes || 0), 0);
-return { ucty, limity: { invite: 15, message: 30 }, strop: 15 + 30, dnesCelkem: 0 };
-}
-function nactiOdpovediLokalne(db) {
-  if (!db) return Promise.resolve({ seznam: [], pocty: {}, koncepty: 0 });
-const lide = db.li_leads || [];
-  const odpovedi = lide.filter(function (l) { 
-    return l && l.reply_needs_review && l.stage !== 'CLOSED'; 
-  });
-const pocty = { ceka: 0, odpoved: 0, koncept: 0 };
-  lide.forEach(function (l) {
-    if (!l) return;
-    if (l.reply_needs_review) pocty.ceka++;
-    if (l.stage === 'REPLIED') pocty.odpoved++;
-    if (l.opener_status === 'draft' && l.opener) pocty.koncept++;
-  });
-const seznam = odpovedi
-    .sort(function (a, b) { return (b.last_msg_at || '').localeCompare(a.last_msg_at || ''); })
-    .slice(0, 20)
-    .map(function (x) {
-      return {
-        id: x.id,
-        full_name: x.full_name || '',
-        title: x.title || '',
-        linkedin_url: x.linkedin_url || '',
-        xray_url: x.xray_url || '',
-        stage: x.stage || 'NEW',
-        opener: x.opener || '',
-        opener_status: x.opener_status || 'draft',
-        reply_needs_review: x.reply_needs_review || false,
-        last_msg_at: x.last_msg_at || '',
-        replied_at: x.replied_at || ''
-      };
-    });
-return { seznam, pocty, koncepty: 0 };
-}
-module.exports = {
-  nactiLeadyLokalne,
-  nactiPosilaniLokalne,
-  nactiUctyLokalne,
-  nactiOdpovediLokalne
-};
 window.Etalon = window.Etalon || {};
 window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 (function () {
   'use strict';
 var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
-var Lokalni = (typeof require === 'function') ? require('./96-lautomation-local') : null;
-  var Renderer = (typeof require === 'function') ? require('../zpravy/render') : null;
 function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -64846,13 +64691,13 @@ function zapomen(url) {
     });
   }
 function vetaChyby(e) {
-    if (e && e.odpojeno) return 'Local rules on. Connect LAutomation in Settings for live queue.';
+    if (e && e.odpojeno) return 'Local rules on. The queue lives in Leads.';
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
-    if (s === 404) return 'Table not found in LAutomation';
+    if (s === 404) return 'Table not found in the project';
     if (s === 401 || s === 403) return 'The anon key was rejected.';
-    if (s) return 'LAutomation answered ' + s + '.';
-    return 'The answer from LAutomation was unreadable.';
+    if (s) return 'The project answered ' + s + '.';
+    return 'The answer from the project was unreadable.';
   }
 function oznamChybu(el, e) {
     var veta = vetaChyby(e);
@@ -64880,11 +64725,11 @@ function kresliChip(el, pripojeno) {
   }
 var PRAZDNO = {
     sends: ['Nothing sent today',
-      'Their actions table has nothing for today against the caps.'],
+      'The actions table has nothing for today against the caps.'],
     replies: ['No leads yet',
-      'Their leads table is empty, so nothing can come back yet.'],
+      'The leads table is empty, so nothing can come back yet.'],
     leads: ['No leads yet',
-      'Their queue is empty. The weekly hunt in LAutomation fills it.']
+      'The queue is empty. The weekly hunt fills it.']
   };
 function kresliPrazdno(el, pripojeno, druh) {
     if (pripojeno) {
@@ -64892,7 +64737,7 @@ function kresliPrazdno(el, pripojeno, druh) {
       pis(el, 'prazdnoNadpis', v[0]);
       pis(el, 'prazdnoVeta', v[1]);
     } else {
-      pis(el, 'prazdnoNadpis', 'Connect LAutomation in Settings');
+      pis(el, 'prazdnoNadpis', 'Connect automation in Settings');
       pis(el, 'prazdnoVeta',
           'Paste the project URL and the anon key there, then come back.');
     }
@@ -64907,9 +64752,14 @@ function schovejStavy(el) {
     uklidChybu(el);
   }
 function otevriApp(spojeniObjekt) {
-    if (!spojeniObjekt) { rekni('Local rules on. Connect LAutomation in Settings for live queue.'); return; }
-if (/\.supabase\.co$/i.test(new URL(spojeniObjekt.url).hostname)) {
-      rekni('This is the database connection. Open the LAutomation application from its own address.');
+    if (!spojeniObjekt || spojeniObjekt.lokalni) {
+      rekni('Answering happens in Replies, sending runs on the home computer.');
+      return;
+    }
+var host = '';
+    try { host = new URL(spojeniObjekt.url).hostname; } catch (e) { host = ''; }
+    if (/\.supabase\.co$/i.test(host)) {
+      rekni('This is the database connection. Replies are triaged in Replies.');
       return;
     }
     window.open(spojeniObjekt.url + '/app', '_blank', 'noopener');
@@ -65090,31 +64940,6 @@ cti(s, 'leady', nactiLeady).then(function (leady) {
         return;
       }
       ukaz(el, 'prazdno', false);
-var kontext = {
-        balicekId: 'leads',
-        leady: posledniLeady,
-        firma: s.db.li_companies,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('leadgen', kontext, s.db);
-        if (!rendered.chyba) {
-slozeni(q(el, 'seznam'), rendered.msg1);
-kresliMujSeznam(el);
-        }
-      }
 vykresliLeady(el, posledniLeady);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -65164,7 +64989,54 @@ function poDnech(radky) {
     }
     return out;
   }
+function nactiPosilaniLokalne() {
+    var db = liDb();
+    var den = D.den(D.dnes());
+    var odKdy = D.den(new Date(D.dnes().getTime() - (DNU_KOSTKY - 1) * 24 * 3600 * 1000));
+    var ulohy = liArr('li_jobs');
+    var lide = liArr('li_leads');
+    var fronta = 0, cekaNa = 0;
+    ulohy.forEach(function (j) {
+      if (j && j.status === 'pending') fronta++;
+    });
+    lide.forEach(function (l) {
+      if (l && l.opener_status === 'draft') cekaNa++;
+    });
+    return Promise.all([
+      dotazVlastni('/rest/v1/li_actions?select=id,kind,day,dry_run,account,detail' +
+        '&day=eq.' + den + '&dry_run=eq.false&order=id.desc&limit=50'),
+      dotazVlastni('/rest/v1/li_settings?select=key,value' +
+        '&key=in.(daily_invite_limit,daily_message_limit)'),
+      dotazVlastni('/rest/v1/li_actions?select=day&day=gte.' + odKdy +
+        '&dry_run=eq.false&order=day.asc&limit=2000')
+    ]).then(function (v) {
+      var limityDnes = {};
+      v[1].forEach(function (r) {
+        if (r && r.key) {
+          var n = Number(r.value);
+          if (isFinite(n) && n > 0) limityDnes[r.key] = Math.round(n);
+        }
+      });
+      var pozvanky = 0, zpravy = 0;
+      v[0].forEach(function (a) {
+        if (!a) return;
+        if (a.kind === 'invite') pozvanky++;
+        if (a.kind === 'message') zpravy++;
+      });
+      return {
+        akce: v[0],
+        pozvanky: pozvanky,
+        zpravy: zpravy,
+        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
+        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+        cekaNa: cekaNa,
+        fronta: fronta,
+        dny: poDnech(v[2])
+      };
+    });
+  }
 function nactiPosilani(s) {
+    if (spojeni().lokalni) return nactiPosilaniLokalne();
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
       encodeURIComponent('id,kind,day,dry_run,account,detail') +
@@ -65332,30 +65204,6 @@ cti(s, 'posilani', nactiPosilani).then(function (p) {
       posledniPosilani = p;
       ukaz(el, 'nacti', false);
       ukaz(el, 'prazdno', false);
-var kontext = {
-        balicekId: 'automatizace',
-        p: posledniPosilani,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
-        if (!rendered.chyba) {
-slozeni(q(el, 'seznam'), rendered.msg1);
-kresliMujFronta(el);
-        }
-      }
 vykresliPosilani(el, p);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -65428,7 +65276,59 @@ function jeChyba(a) {
 function klicUctu(jm) {
     return String(jm || '').trim().toLowerCase().split('@')[0];
   }
+function nactiUctyLokalne() {
+    var dnesDen = D.den(D.dnes());
+    var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
+    var strop = LIMITY_VYCHOZI.invite + LIMITY_VYCHOZI.message;
+    return dotazVlastni('/rest/v1/li_actions?select=id,kind,day,dry_run,account,detail' +
+      '&day=gte.' + od + '&order=id.desc&limit=1000').then(function (akce) {
+      var mapa = {}, poradi = [];
+      function radek(jm, hezky) {
+        var k = klicUctu(jm);
+        if (!k) return null;
+        if (!mapa[k]) {
+          mapa[k] = { jmeno: hezky || jm, dnes: 0, chyby: 0,
+            odeslano: '', chyba: '', duvod: '', stav: '', strop: strop };
+          poradi.push(mapa[k]);
+        }
+        return mapa[k];
+      }
+      liArr('li_accounts').forEach(function (u) {
+        if (!u || !u.id || u.active === false) return;
+        var jm = u.label || u.id;
+        var r = radek(jm, jm);
+        if (!r) return;
+        r.stav = 'active';
+      });
+      (akce || []).forEach(function (a) {
+        if (!a) return;
+        var r = radek(a.account || 'Unknown', null);
+        if (!r) return;
+        if (jeOdeslani(a)) {
+          if (String(a.day || '').slice(0, 10) === dnesDen) r.dnes++;
+          r.odeslano = pozdejsi(r.odeslano, a.day);
+        }
+        if (jeChyba(a)) {
+          r.chyby++;
+          var kdy = pozdejsi(r.chyba, a.day);
+          if (kdy !== r.chyba) { r.chyba = kdy; r.duvod = kratce(String(a.detail || ''), 40); }
+        }
+      });
+      poradi.sort(function (a, b) {
+        return b.dnes - a.dnes || (a.jmeno < b.jmeno ? -1 : a.jmeno > b.jmeno ? 1 : 0);
+      });
+      var dnesCelkem = 0, chybCelkem = 0, stropCelkem = 0;
+      poradi.forEach(function (r) {
+        dnesCelkem += r.dnes;
+        chybCelkem += r.chyby;
+        stropCelkem += r.strop;
+      });
+      return { ucty: poradi, dnes: dnesCelkem, chyby: chybCelkem,
+        strop: stropCelkem };
+    });
+  }
 function nactiUcty(s) {
+    if (spojeni().lokalni) return nactiUctyLokalne();
     var dnesDen = D.den(D.dnes());
     var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
     var limity = '/rest/v1/settings?select=key,value' +
@@ -65657,30 +65557,6 @@ cti(s, 'ucty', nactiUcty).then(function (u) {
         return;
       }
       ukaz(el, 'accPrazdno', false);
-var kontext = {
-        balicekId: 'automatizace',
-        ucty: u.ucty,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('automatizace', kontext, s.db);
-        if (!rendered.chyba) {
-slozeni(q(el, 'accSeznam'), rendered.msg1);
-kresliMujUcty(el);
-        }
-      }
 vykresliUcty(el, u);
     }, function (e) {
 if (el.dataset.tah !== tah) return;
@@ -65704,7 +65580,47 @@ var OPENERY = [
     { id: 'approved', jm: 'Approved' },
     { id: 'sent', jm: 'Sent' }
   ];
+function nactiOdpovediLokalne() {
+    var lide = liArr('li_leads');
+    var pocty = { ceka: 0, odpoved: 0, koncept: 0, zavreno: 0 };
+    var openery = { draft: 0, approved: 0, sent: 0 };
+    lide.forEach(function (r) {
+      if (!r) return;
+      if (r.reply_needs_review === true && r.stage !== 'CLOSED') pocty.ceka++;
+      if (r.stage === 'REPLIED') pocty.odpoved++;
+      if (r.stage === 'CLOSED') pocty.zavreno++;
+      var o = String(r.opener_status || '').toLowerCase();
+      if (o === 'draft') { openery.draft++; pocty.koncept++; }
+      else if (o === 'approved') openery.approved++;
+      else if (o === 'sent') openery.sent++;
+    });
+    var seznam = lide
+      .filter(function (r) {
+        return r && r.reply_needs_review === true && r.stage !== 'CLOSED';
+      })
+      .sort(function (a, b) {
+        return String(b.created_at || '') < String(a.created_at || '') ? -1 : 1;
+      })
+      .slice(0, 50)
+      .map(function (x) {
+        return {
+          id: x.id,
+          full_name: x.full_name || '',
+          title: x.title || '',
+          stage: x.stage || 'NEW',
+          opener: x.opener || '',
+          opener_status: x.opener_status || 'draft',
+          linkedin_url: x.linkedin_url || '',
+          xray_url: x.xray_url || '',
+          reply_needs_review: true,
+          created_at: x.created_at || ''
+        };
+      });
+    return Promise.resolve({ seznam: seznam, pocty: pocty, openery: openery,
+      maOpener: true });
+  }
 function nactiOdpovedi(s) {
+    if (spojeni().lokalni) return nactiOdpovediLokalne();
     var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
     return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
       .then(function (radky) {
@@ -65850,31 +65766,6 @@ var nic = !o.seznam.length && !o.pocty.odpoved && !o.pocty.koncept &&
         return;
       }
       ukaz(el, 'prazdno', false);
-var kontext = {
-        balicekId: 'agenti',
-        lide: o.seznam,
-        firma: s.db.li_companies,
-        s: s,
-        osloveni: 'Dobrý den,',
-        firmaPopis: 've vaší firmě',
-        painVeta: 'pořád spousta věcí visí na ruční práci',
-        prikladyAgend: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        pozorovaniSit: 'v agenda',
-        situaceZakaznika: 'ruční práce',
-        sousediVycet: 'přepisování objednávek, reporting nebo evidence',
-        firmaNazev: 'Vaše firma',
-        nalez: '',
-        ucetId: 'default',
-        db: s.db
-      };
-if (Renderer && Renderer.renderBalicek) {
-        var rendered = Renderer.renderBalicek('agenti', kontext, s.db);
-        if (!rendered.chyba) {
-slozeni(q(el, 'repSeznam'), rendered.msg1);
-kresliMujOdpovedi(el);
-        }
-      }
 vykresliOdpovedi(el, o);
     }, function (e) {
       if (el.dataset.tah !== tah) return;
@@ -66151,6 +66042,27 @@ function ctiTep() {
     });
     tepPamet = p;
     return p.slib;
+  }
+function dotazVlastni(path) {
+    var u = window.Etalon.ucet || null;
+    if (!u || !u.adresa || !u.token) return Promise.resolve([]);
+    var url, token;
+    try {
+      url = u.adresa();
+      token = u.token();
+    } catch (e) {
+      return Promise.resolve([]);
+    }
+    if (!url || !token) return Promise.resolve([]);
+    return window.fetch(url + path, {
+      headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
+      cache: 'no-store', redirect: 'error'
+    }).then(function (r) {
+      if (!r.ok) return [];
+      return r.json().then(function (j) {
+        return Array.isArray(j) ? j : [];
+      }, function () { return []; });
+    }, function () { return []; });
   }
 function vetaTepe(radky) {
     if (!radky) return '';
@@ -66438,6 +66350,20 @@ function obsluzMistni(el, t) {
     var akce = t.dataset.akce || '';
     var id = t.dataset.id || '';
     if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
+    if (akce === 'mujPripravitAgenta') {
+var fronta = liArr('li_leads');
+      var prvni = null;
+      for (var fi = 0; fi < fronta.length; fi++) {
+        var cand = fronta[fi];
+        if (cand && cand.opener_status === 'draft' && cand.stage !== 'CLOSED') {
+          if (!prvni || !prvni.opener) prvni = cand;
+          if (prvni && !prvni.opener) break;
+        }
+      }
+      if (!prvni) { rekni('No draft opener waits for text.'); return true; }
+      otevriEditor(el, 'li_leads', prvni.id, 'opener', 'Opener text', prvni.opener || '');
+      return true;
+    }
     if (akce === 'davka') { pripravDavku(); return true; }
     if (akce === 'editorUloz') { ulozEditor(el); return true; }
     if (akce === 'editorZrus') {
@@ -66506,21 +66432,6 @@ mistniUprav(id, function (x) {
     if (akce === 'mujUpravit') {
       var l2 = liNajdi('li_leads', id);
       otevriEditor(el, 'li_leads', id, 'opener', 'Opener text', (l2 && l2.opener) || '');
-      return true;
-    }
-    if (akce === 'mujZamitnout') {
-      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
-      return true;
-    }
-    if (akce === 'mujPripravitAgenta') {
-      var lead = liNajdi('li_leads', id);
-      if (!lead || !lead.linkedin_url) {
-        rekni('That lead has no LinkedIn profile.');
-        return true;
-      }
-var agentUrl = 'https://app.lautomation.io/agent/new?linkedin=' + encodeURIComponent(lead.linkedin_url);
-      window.open(agentUrl, '_blank', 'noopener,noreferrer');
-      rekni('Opening agent setup for ' + (lead.full_name || lead.title || 'this lead') + '.');
       return true;
     }
     if (akce === 'mujZamitnout') {

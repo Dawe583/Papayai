@@ -1,173 +1,84 @@
-# Papayai LinkedIn Helper – Nastavení jako služba (24/7 běh)
+# Papayai LinkedIn Helper – běh na pozadí (24/7)
 
-Tato složka obsahuje konfigurační soubory pro spuštění helpera (`smycka.js --live`) jako **služby na pozadí**, která:
-- **Auto-startuje po rebootu** počítače
-- **Auto-restartuje** při pádu (Restart=always)
-- **Loguje** do systemd/journald / Event Viewer / launchd logů
-- **Nenačítá terminál** – běží plně na pozadí
+Jeden stroj obsluhuje právě jeden účet z `li_accounts`. Každý vlastník
+tohle celé udělá na SVÉM počítači, se SVÝM účtem.
 
----
+## Co je potřeba (jednou na stroj)
 
-## 📁 Soubory
+| Věc | Kde ji vzít |
+| --- | --- |
+| Project URL | `https://bsjsrzrdryrltjoobqdv.supabase.co` |
+| Veřejný klíč (anon) | Supabase → Settings → API → anon public |
+| Účet stroje | řádek v `li_accounts`, např. `david` |
+| Email + heslo do Papayai | jen na jedno první přihlášení, pak už nikdy |
 
-| OS | Soubor | Cíl |
-|----|--------|-----|
-| **Linux** | `systemd/papayai-helper.service` | `/etc/systemd/system/papayai-helper.service` |
-| **Windows** | `windows/install-helper.ps1` | Spustit jako Administrator |
-| **macOS** | `macos/com.papayai.helper.plist` | `~/Library/LaunchAgents/com.papayai.helper.plist` |
+Klíč je vždy veřejný (anon), nikdy service role. Heslo se použije
+jednou v `prihlas.js` a nikam se neukládá: dál se vozí refresh token
+ze složky `profil/` (gitignore).
 
----
+## Postup
 
-## 🔧 Před instalací – NASTAV SI
+1. Zkopírovat složku `pomocnik/`, Node 22.
+2. Jednou se přihlásit: `node pomocnik/prihlas.js` s `POMOCNIK_URL`,
+   `POMOCNIK_KLIC`, `POMOCNIK_EMAIL` a `POMOCNIK_HESLO` v prostředí
+   toho jednoho příkazu. Podrobně viz `pomocnik/README.md`.
+3. Zkouška logiky: `node pomocnik/nasucho.js` (vše musí projít).
+4. Nainstalovat běh na pozadí podle systému níž. Bez `--live` jede
+   náhled: čte frontu, nic nezapisuje, na LinkedIn nesahá.
 
-Všude si uprav:
-| Proměnná | Tvoje hodnota |
-|----------|---------------|
-| **Uživatel / cesta k domovskému adresáři** | `david` → tvůj login |
-| **Cesta ke složce `pomocnik/`** | `/home/david/pomocnik` / `C:\Users\TvojeJmeno\pomocnik` / `/Users/david/pomocnik` |
-| **Cesta k Node.js** | `/usr/bin/node` / `C:\Program Files\nodejs\node.exe` / `/usr/local/bin/node` |
-| **HUNT_SUPABASE_KLIC** | Service Role Key z Supabase (Settings → API → service_role) |
+## Windows (NSSM)
 
-> **Windows:** `HUNT_SUPABASE_KLIC` nastav v **System Environment Variables** (Win+R → `sysdm.cpl` → Advanced → Environment Variables → System variables → New).
+```powershell
+# PowerShell JAKO SPRAVCE, ze slozky pomocnik/:
+.\windows\install-helper.ps1 -Ucet david
+```
 
----
+Skript se zeptá na URL, klíč a účet, přihlášení zkontroluje,
+vygeneruje místní spouštěč `run-helper.bat` (ten do repozitáře
+nepatří) a založí službu `PapayaiHelper`. Ostrý režim až přepínačem
+`-Zive`, a ten až po portu kliku doma (smyčka ho do té doby odmítne).
 
-## 🐧 LINUX (systemd)
+Správa: `nssm status PapayaiHelper`, `nssm restart PapayaiHelper`,
+deník v `logs/helper-stdout.log`.
+
+## Linux (systemd)
 
 ```bash
-# 1. Zkopíruj a uprav
+sudo nano /etc/papayai-helper.env   # URL, KLIC, UCET, prava 600
 sudo cp pomocnik/systemd/papayai-helper.service /etc/systemd/system/
-sudo nano /etc/systemd/system/papayai-helper.service
-#   → uprav User=, WorkingDirectory=, HUNT_SUPABASE_KLIC=
-
-# 2. Povol a spusť
+sudo nano /etc/systemd/system/papayai-helper.service  # User, WorkingDirectory
 sudo systemctl daemon-reload
-sudo systemctl enable papayai-helper
-sudo systemctl start papayai-helper
-
-# 3. Kontrola
-sudo systemctl status papayai-helper
-journalctl -u papayai-helper -f        # logy v reálném čase
+sudo systemctl enable --now papayai-helper
+journalctl -u papayai-helper -f
 ```
 
-**Příkazy pro správu:**
-```bash
-sudo systemctl restart papayai-helper   # restart
-sudo systemctl stop papayai-helper      # zastav
-sudo systemctl disable papayai-helper   # vypni auto-start
-journalctl -u papayai-helper --since "1 hour ago"
-```
-
----
-
-## 🪟 WINDOWS (NSSM)
-
-```powershell
-# 1. Otevři PowerShell jako ADMINISTRÁTOR
-# 2. Uprav parametry v horní části skriptu (cesty, klíče)
-# 3. Spusť
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
-.\pomocnik\windows\install-helper.ps1
-```
-
-**Příkazy pro správu:**
-```powershell
-nssm status PapayaiHelper
-nssm stop PapayaiHelper
-nssm start PapayaiHelper
-nssm restart PapayaiHelper
-Get-Content C:\Users\TvojeJmeno\pomocnik\logs\helper-stdout.log -Wait
-Get-Content C:\Users\TvojeJmeno\pomocnik\logs\helper-stderr.log -Wait
-```
-
-**Logy:** `C:\Users\TvojeJmeno\pomocnik\logs\helper-*.log`
-
----
-
-## 🍎 macOS (launchd)
+## macOS (launchd)
 
 ```bash
-# 1. Zkopíruj a uprav
-mkdir -p ~/Library/LaunchAgents
+mkdir -p ~/Library/LaunchAgents logs
 cp pomocnik/macos/com.papayai.helper.plist ~/Library/LaunchAgents/
-nano ~/Library/LaunchAgents/com.papayai.helper.plist
-#   → uprav WorkingDirectory, ProgramArguments[1], EnvironmentVariables
-
-# 2. Načti a spusť
+nano ~/Library/LaunchAgents/com.papayai.helper.plist  # cesty, URL, KLIC, UCET
 launchctl load ~/Library/LaunchAgents/com.papayai.helper.plist
-launchctl start com.papayai.helper
-
-# 3. Kontrola
-launchctl list | grep papayai
 tail -f ~/pomocnik/logs/helper-stdout.log
 ```
 
-**Příkazy pro správu:**
-```bash
-launchctl stop com.papayai.helper
-launchctl start com.papayai.helper
-launchctl kickstart -k gui/$(id -u)/com.papayai.helper   # restart
-launchctl unload ~/Library/LaunchAgents/com.papayai.helper.plist   # vypni auto-start
-```
+## Ověření
 
-**Logy:** `~/pomocnik/logs/helper-*.log` + `log show --predicate 'process == "node"' --last 1h`
+V deníku stojí `prihlasen, rezim nanecisto` a pak `david: fronta
+prazdna, neslo by nic` (nebo výčet úloh). V appce hlásí účet svůj
+stav přes `worker_seen_at` (Automatizace → Accounts).
 
----
+## Časté problémy
 
-## ✅ OVĚŘENÍ, ŽE TO FUNGUJE
+| Hláska | Význam |
+| --- | --- |
+| `chybi POMOCNIK_URL nebo POMOCNIK_KLIC` | služba nedostala URL/klíč, opravit instalaci |
+| `chybi POMOCNIK_UCET` | stroj neví, čí frontu brát, doplnit účet |
+| `bez relace a bez POMOCNIK_EMAIL/HESLO` | chybí první přihlášení, spustit `prihlas.js` |
+| `ucet david neni aktivni, cekam` | řádek v `li_accounts` chybí nebo je vypnutý |
+| `zive klikani neni hotove` | port kliku doma ještě neproběhl, jede se náhled |
 
-Po instalaci na každém OS:
+## Aktualizace po `git pull`
 
-```bash
-# 1. Služba běží?
-# Linux:
-systemctl is-active papayai-helper
-# Windows:
-nssm status PapayaiHelper
-# macOS:
-launchctl list | grep papayai
-
-# 2. Logy ukazují, že se připojuje k Supabase?
-# Hledá v logu: "Connected to Supabase", "Polling jobs...", "No pending jobs"
-
-# 3. V Papayai UI (Automatizace → Přehled → Helper Status) vidíš "Online" + timestamp < 2 min
-```
-
----
-
-## 🔄 AKTUALIZACE HELPERA (po `git pull`)
-
-```bash
-# Linux
-cd ~/pomocnik && git pull && npm ci --production && sudo systemctl restart papayai-helper
-
-# Windows (PowerShell Admin)
-cd C:\Users\TvojeJmeno\pomocnik; git pull; npm ci --production; nssm restart PapayaiHelper
-
-# macOS
-cd ~/pomocnik && git pull && npm ci --production && launchctl kickstart -k gui/$(id -u)/com.papayai.helper
-```
-
----
-
-## 🆘 ČASTÉ PROBLÉMY
-
-| Problém | Řešení |
-|---------|--------|
-| Služba nespustí | Zkontroluj `journalctl -u papayai-helper -n 50` / Event Viewer / `log show` |
-| "HUNT_SUPABASE_KLIC not set" | Nastav env proměnnou (Linux: v `.service`, Win: System Env, macOS: v `.plist` nebo `launchctl setenv`) |
-| Playwright nenajde Chromium | `npx playwright install chromium` v adresáři `pomocnik/` |
-| LinkedIn vyžaduje 2FA | Přihlaš se ručně v Chrome profilu, který helper používá |
-| Helper nevidí úlohy | Zkontroluj v Supabase: `li_jobs` má `status=pending` a `account='tve_uce'` |
-
----
-
-## 📞 POTŘEBUJEŠ POMOC?
-
-1. Podívej se do logů (viz výše)
-2. Zkontroluj, že v Papayai Settings → LinkedIn Automation máš nastavené:
-   - Project URL: `https://bsjsrzrdryrltjoobqdv.supabase.co`
-   - Anon Key: `sb_publishable_...`
-   - Autopilot: zapnuté dle potřeby
-   - Podpisy: vyplněné pro všechny 3 účty
-3. V Papayai → Automatizace → Přehled → Helper Status uvidíš stav všech 3 helperů
+Zastavit službu, přetáhnout, `node pomocnik/nasucho.js`, spustit.
+Token v `profil/` přežije, znovu se nepřihlašuje.

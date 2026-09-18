@@ -18,9 +18,16 @@
  *
  * Pouziti:  node pomocnik/smycka.js
  *            node pomocnik/smycka.js --live     (ostre, jen s autopilotem)
- *            POMOCNIK_URL=... POMOCNIK_KLIC=... node pomocnik/smycka.js
- * Prihlaseni: promenne POMOCNIK_EMAIL + POMOCNIK_HESLO jednou, pak uz
- * nikdy (vozi se refresh token z profil/). */
+ *            POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=david node pomocnik/smycka.js
+ * Prihlaseni: jednou rucne `node pomocnik/prihlas.js` s POMOCNIK_URL,
+ * POMOCNIK_KLIC (verejny klic), POMOCNIK_EMAIL a POMOCNIK_HESLO. Heslo
+ * se pouzije jen pri tom jednom prihlaseni a nikam se neuklada: dal se
+ * vozi refresh token ze slozky profil/ (gitignore). Sluzba pak bezi jen
+ * s URL, klicem a uctem, heslo v prostredi sluzby nikdy nelezi.
+ *
+ * JEDNO ZARIZENI, JEDEN UCET. POMOCNIK_UCET (napr. david) rika, ktery
+ * radek z li_accounts tenhle stroj obsluhuje. Bez nej se nestartuje:
+ * stroj, ktery by bral frontu vsech uctu, by sahal na cizi schranku. */
 
 'use strict';
 
@@ -31,6 +38,7 @@ const { smiUloha, seradFrontu, cistychSchvaleni, uklidRozhodni } = require('./fr
 const { opravStage } = require('./oprava');
 const { Prohlizec, Checkpoint } = require('./prohlizec');
 const { zaloguj } = require('./zaznam');
+const followup = require('../zpravy/followup');
 
 const PAUZA_MEZI_KOLY = 60000;
 const UDRZBA_PO_MINUTACH = 180;
@@ -41,12 +49,33 @@ function cekej(ms) {
   return new Promise(function (res) { setTimeout(res, ms); });
 }
 
+/* Ktery radek z li_accounts smi tenhle stroj brat. Vraci prazdno,
+   kdyz ucet v seznamu neni nebo je vypnuty: stroj pak nebere nic,
+   ale cizi frontu nevezme nikdy. Ciste kvuli testu nasucho. */
+function vyberUcty(seznam, mujUcet) {
+  return (Array.isArray(seznam) ? seznam : []).filter(function (u) {
+    return u && u.id === mujUcet && u.active !== false;
+  });
+}
+
 async function hlavni() {
   const zivi = process.argv.indexOf('--live') >= 0;
   const url = String(process.env.POMOCNIK_URL || '').replace(/\/+$/, '');
   const klic = String(process.env.POMOCNIK_KLIC || '');
+  const mujUcet = String(process.env.POMOCNIK_UCET || '').trim();
   if (!/^https:\/\/[^/]+/i.test(url) || !klic) {
     console.log('SMYCKA chybi POMOCNIK_URL nebo POMOCNIK_KLIC, neni kam sahnout.');
+    process.exit(2);
+  }
+  if (!/^[a-z0-9_]{1,40}$/.test(mujUcet)) {
+    console.log('SMYCKA chybi POMOCNIK_UCET: jedno zarizeni obsluhuje prave jeden ucet (napr. david).');
+    process.exit(2);
+  }
+  /* Ziva pojistka: klikaci metody v prohlizec.js jsou zatim kostry.
+     Ostry rezim by zapsal audit a pak spadl, takze se vubec nespousti.
+     Bez --live jede nahled: cte frontu, nic nezapisuje, na nic nesaha. */
+  if (zivi && !Prohlizec.liveHotovo()) {
+    console.log('SMYCKA zive klikani neni hotove: portuj prohlizec.js doma a over tri akce rucne. Bez --live jede nahled.');
     process.exit(2);
   }
   const klient = new Klient(url, klic);
@@ -96,9 +125,14 @@ async function hlavni() {
     }
   }
 
+  /* Jen muj ucet, nikdy fronta cizich. Kdyz muj radek v tabulce
+     neni nebo je vypnuty, stroj stoji a ceka: lepsi nez sahnout vedle. */
   async function ucty() {
     try {
-      return await klient.cti('li_accounts', '?select=id,label,active,autopilot&active=eq.true&order=id.asc');
+      const vse = await klient.cti('li_accounts', '?select=id,label,active,autopilot&order=id.asc');
+      const moje = vyberUcty(vse, mujUcet);
+      if (!moje.length) zaloguj('ucet ' + mujUcet + ' neni aktivni, cekam');
+      return moje;
     } catch (e) {
       return [];
     }
@@ -320,6 +354,21 @@ async function hlavni() {
     if (prep.autopilotPozvanky && ucet.autopilot === true) {
       await samoobsluha(ucet.id, rozpocet);
     }
+    /* Follow-up MSG2/MSG3: jen zaradi navrhy do fronty, nic neodesila.
+       S autopilotem jde navrh rovnou jako pending (jeho schvaleni je
+       uz zapnuty prepinac), bez nej jako navrh na klik Odeslat. */
+    try {
+      const fr = await followup.planuj(klient, ucet.id, {
+        autopilot: prep.autopilotZprav === true
+      });
+      if (fr && (fr.vytvoreno || fr.preskoceno)) {
+        zaloguj(ucet.id + ': follow-up ' + fr.vytvoreno + ' zarazeno, ' +
+          fr.preskoceno + ' preskoceno');
+      }
+    } catch (e) {
+      zaloguj(ucet.id + ': follow-up se nepovedl: ' +
+        String((e && e.message) || e).slice(0, 120));
+    }
     /* Cista schvaleni pro pravidlo zprav: leady uctu jednim dotazem. */
     let cistych = 0;
     try {
@@ -415,4 +464,4 @@ if (require.main === module) hlavni().catch(function (e) {
   process.exit(1);
 });
 
-module.exports = { hlavni: hlavni };
+module.exports = { hlavni: hlavni, vyberUcty: vyberUcty };
