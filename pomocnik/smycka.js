@@ -38,7 +38,16 @@ const { smiUloha, seradFrontu, cistychSchvaleni, uklidRozhodni } = require('./fr
 const { opravStage } = require('./oprava');
 const { Prohlizec, Checkpoint } = require('./prohlizec');
 const { zaloguj } = require('./zaznam');
-const followup = require('../zpravy/followup');
+/* Follow-up planovac zije ve zpravy/ vedle pomocnik/. Kdo si zkopiroval
+   jen samotny pomocnik/, jede frontu bez planovani follow-upu: lepsi
+   nez padat na chybejicim require pri kazdem startu sluzby. */
+let followup = null;
+try {
+  followup = require('../zpravy/followup');
+} catch (e) {
+  followup = null;
+}
+let followupZprava = false;
 
 const PAUZA_MEZI_KOLY = 60000;
 const UDRZBA_PO_MINUTACH = 180;
@@ -355,19 +364,27 @@ async function hlavni() {
       await samoobsluha(ucet.id, rozpocet);
     }
     /* Follow-up MSG2/MSG3: jen zaradi navrhy do fronty, nic neodesila.
-       S autopilotem jde navrh rovnou jako pending (jeho schvaleni je
-       uz zapnuty prepinac), bez nej jako navrh na klik Odeslat. */
-    try {
-      const fr = await followup.planuj(klient, ucet.id, {
-        autopilot: prep.autopilotZprav === true
-      });
-      if (fr && (fr.vytvoreno || fr.preskoceno)) {
-        zaloguj(ucet.id + ': follow-up ' + fr.vytvoreno + ' zarazeno, ' +
-          fr.preskoceno + ' preskoceno');
+       S autopilotem jde navrh rovnou jako pending (zapnuty prepinac je
+       to schvaleni), bez nej jako navrh na klik Odeslat v appce. Bez
+       slozky zpravy/ vedle pomocnik/ se neplanuje, fronta jede dal. */
+    if (!followup) {
+      if (!followupZprava) {
+        followupZprava = true;
+        zaloguj('follow-up se neplanuje: vedle pomocnik/ chybi zpravy/');
       }
-    } catch (e) {
-      zaloguj(ucet.id + ': follow-up se nepovedl: ' +
-        String((e && e.message) || e).slice(0, 120));
+    } else {
+      try {
+        const fr = await followup.planuj(klient, ucet.id, {
+          autopilot: prep.autopilotZprav === true
+        });
+        if (fr && (fr.vytvoreno || fr.preskoceno)) {
+          zaloguj(ucet.id + ': follow-up ' + fr.vytvoreno + ' zarazeno, ' +
+            fr.preskoceno + ' preskoceno');
+        }
+      } catch (e) {
+        zaloguj(ucet.id + ': follow-up se nepovedl: ' +
+          String((e && e.message) || e).slice(0, 120));
+      }
     }
     /* Cista schvaleni pro pravidlo zprav: leady uctu jednim dotazem. */
     let cistych = 0;

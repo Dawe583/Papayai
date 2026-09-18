@@ -26,6 +26,9 @@ obsluhuje právě jeden řádek z `li_accounts` (proměnná POMOCNIK_UCET).
 
 1. Node 22 (LTS). Žádný `npm install`: běh nemá závislosti.
 2. Zkopírovat sem složku `pomocnik/` (stačí soubory `.js`, nic víc).
+   Kdo chce i plánování follow-upů MSG2/MSG3, přihodí vedle ještě
+   složku `zpravy/` z kořene repozitáře. Bez ní jede fronta dál,
+   follow-up se jen neplánuje a pomocník to napíše do deníku.
 3. První přihlášení k databázi (heslo se použije jen teď, dál se vozí
    refresh token ze složky `profil/`):
    ```
