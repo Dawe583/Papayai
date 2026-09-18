@@ -18,14 +18,14 @@
  *
  * Pouziti:  node pomocnik/smycka.js
  *            node pomocnik/smycka.js --live     (ostre, jen s autopilotem)
- *            POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=david node pomocnik/smycka.js
+ *            POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=max node pomocnik/smycka.js
  * Prihlaseni: jednou rucne `node pomocnik/prihlas.js` s POMOCNIK_URL,
  * POMOCNIK_KLIC (verejny klic), POMOCNIK_EMAIL a POMOCNIK_HESLO. Heslo
  * se pouzije jen pri tom jednom prihlaseni a nikam se neuklada: dal se
  * vozi refresh token ze slozky profil/ (gitignore). Sluzba pak bezi jen
  * s URL, klicem a uctem, heslo v prostredi sluzby nikdy nelezi.
  *
- * JEDNO ZARIZENI, JEDEN UCET. POMOCNIK_UCET (napr. david) rika, ktery
+ * JEDNO ZARIZENI, JEDEN UCET. POMOCNIK_UCET (napr. max) rika, ktery
  * radek z li_accounts tenhle stroj obsluhuje. Bez nej se nestartuje:
  * stroj, ktery by bral frontu vsech uctu, by sahal na cizi schranku. */
 
@@ -68,7 +68,7 @@ async function hlavni() {
     process.exit(2);
   }
   if (!/^[a-z0-9_]{1,40}$/.test(mujUcet)) {
-    console.log('SMYCKA chybi POMOCNIK_UCET: jedno zarizeni obsluhuje prave jeden ucet (napr. david).');
+    console.log('SMYCKA chybi POMOCNIK_UCET: jedno zarizeni obsluhuje prave jeden ucet (napr. max).');
     process.exit(2);
   }
   /* Ziva pojistka: klikaci metody v prohlizec.js jsou zatim kostry.

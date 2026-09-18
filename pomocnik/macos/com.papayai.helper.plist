@@ -14,11 +14,11 @@
     <key>ProgramArguments</key>
     <array>
         <string>/usr/local/bin/node</string>
-        <string>/Users/david/pomocnik/smycka.js</string>
+        <string>/Users/max/pomocnik/smycka.js</string>
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/david/pomocnik</string>
+    <string>/Users/max/pomocnik</string>
 
     <key>EnvironmentVariables</key>
     <dict>
@@ -29,7 +29,7 @@
         <key>POMOCNIK_KLIC</key>
         <string>VEREJNY-KLIC-SEMU</string>
         <key>POMOCNIK_UCET</key>
-        <string>david</string>
+        <string>max</string>
     </dict>
 
     <key>RunAtLoad</key>
@@ -47,10 +47,10 @@
     <integer>10</integer>
 
     <key>StandardOutPath</key>
-    <string>/Users/david/pomocnik/logs/helper-stdout.log</string>
+    <string>/Users/max/pomocnik/logs/helper-stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Users/david/pomocnik/logs/helper-stderr.log</string>
+    <string>/Users/max/pomocnik/logs/helper-stderr.log</string>
 
     <key>ProcessType</key>
     <string>Background</string>

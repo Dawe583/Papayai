@@ -9,7 +9,7 @@ StartLimitIntervalSec=0
 # service role. Tvar souboru:
 #   POMOCNIK_URL=https://xxx.supabase.co
 #   POMOCNIK_KLIC=verejny-klic
-#   POMOCNIK_UCET=david
+#   POMOCNIK_UCET=max
 # Pred prvnim startem probehne jednou rucne:
 #   POMOCNIK_URL=... POMOCNIK_KLIC=... \
 #     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/prihlas.js
@@ -19,8 +19,8 @@ StartLimitIntervalSec=0
 Type=simple
 Restart=always
 RestartSec=10
-User=david
-WorkingDirectory=/home/david/pomocnik
+User=max
+WorkingDirectory=/home/max/pomocnik
 Environment=NODE_ENV=production
 EnvironmentFile=/etc/papayai-helper.env
 ExecStart=/usr/bin/node smycka.js

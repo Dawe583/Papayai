@@ -9,7 +9,7 @@ tohle celé udělá na SVÉM počítači, se SVÝM účtem.
 | --- | --- |
 | Project URL | `https://bsjsrzrdryrltjoobqdv.supabase.co` |
 | Veřejný klíč (anon) | Supabase → Settings → API → anon public |
-| Účet stroje | řádek v `li_accounts`, např. `david` |
+| Účet stroje | řádek v `li_accounts`, např. `max` |
 | Email + heslo do Papayai | jen na jedno první přihlášení, pak už nikdy |
 
 Klíč je vždy veřejný (anon), nikdy service role. Heslo se použije
@@ -30,7 +30,7 @@ ze složky `profil/` (gitignore).
 
 ```powershell
 # PowerShell JAKO SPRAVCE, ze slozky pomocnik/:
-.\windows\install-helper.ps1 -Ucet david
+.\windows\install-helper.ps1 -Ucet max
 ```
 
 Skript se zeptá na URL, klíč a účet, přihlášení zkontroluje,
@@ -64,7 +64,7 @@ tail -f ~/pomocnik/logs/helper-stdout.log
 
 ## Ověření
 
-V deníku stojí `prihlasen, rezim nanecisto` a pak `david: fronta
+V deníku stojí `prihlasen, rezim nanecisto` a pak `max: fronta
 prazdna, neslo by nic` (nebo výčet úloh). V appce hlásí účet svůj
 stav přes `worker_seen_at` (Automatizace → Accounts).
 
@@ -75,7 +75,7 @@ stav přes `worker_seen_at` (Automatizace → Accounts).
 | `chybi POMOCNIK_URL nebo POMOCNIK_KLIC` | služba nedostala URL/klíč, opravit instalaci |
 | `chybi POMOCNIK_UCET` | stroj neví, čí frontu brát, doplnit účet |
 | `bez relace a bez POMOCNIK_EMAIL/HESLO` | chybí první přihlášení, spustit `prihlas.js` |
-| `ucet david neni aktivni, cekam` | řádek v `li_accounts` chybí nebo je vypnutý |
+| `ucet max neni aktivni, cekam` | řádek v `li_accounts` chybí nebo je vypnutý |
 | `zive klikani neni hotove` | port kliku doma ještě neproběhl, jede se náhled |
 
 ## Aktualizace po `git pull`

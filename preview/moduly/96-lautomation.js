@@ -1968,7 +1968,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function liJa() {
     var db = liDb();
     var n = db ? db.nastaveni : null;
-    return (n && n.ja) || 'david';
+    return (n && n.ja) || 'max';
   }
 
   /* Převzetí viditelné cizí fronty do místního modelu. Duplicity se

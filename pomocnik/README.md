@@ -37,7 +37,7 @@ obsluhuje právě jeden řádek z `li_accounts` (proměnná POMOCNIK_UCET).
 4. Zkouška logiky: `node pomocnik/nasucho.js` (všechny kontroly musí projít).
 5. První den běží **nanečisto** (bez `--live`):
    ```
-   POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=david node pomocnik/smycka.js
+   POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=max node pomocnik/smycka.js
    ```
    Všechno spočítá a ukáže v deníku, na LinkedIn nesáhne.
 6. Živé klikání: `npm i playwright` + `npx playwright install chromium`,

@@ -63,7 +63,7 @@ function main() {
   kontrola('volno', rozpocet.smiSe(ucet, { ted: kdy, pauzaDo: 0, rozpocet: 5 }) === '');
 
   /* 4. Pravidla fronty. */
-  const rucni = { kind: 'invite', requested_by: 'david' };
+  const rucni = { kind: 'invite', requested_by: 'max' };
   kontrola('rucni vzdy', fronta.smiUloha(rucni, { stop: true }, 0) === true);
   const auto = { kind: 'invite' };
   kontrola('stop blokuje', fronta.smiUloha(auto, { stop: true, autopilotUctu: true }, 0) === false);
@@ -78,10 +78,10 @@ function main() {
 
   /* 5. Pocitani cistych. */
   const lide = [];
-  for (let i = 0; i < 19; i++) lide.push({ account: 'moje', opener_status: 'approved' });
-  lide.push({ account: 'moje', opener_status: 'draft' });
+  for (let i = 0; i < 19; i++) lide.push({ account: 'max', opener_status: 'approved' });
+  lide.push({ account: 'max', opener_status: 'draft' });
   lide.push({ account: 'cizi', opener_status: 'approved' });
-  kontrola('cistych 19', fronta.cistychSchvaleni(lide, 'moje') === 19);
+  kontrola('cistych 19', fronta.cistychSchvaleni(lide, 'max') === 19);
 
   /* 6. Razeni fronty. */
   const serazeno = fronta.seradFrontu([
@@ -121,12 +121,12 @@ function main() {
      z li_accounts, cizi frontu nevezme nikdy. */
   const vyberUcty = require('./smycka').vyberUcty;
   const seznamUctu = [
-    { id: 'david', active: true },
+    { id: 'max', active: true },
     { id: 'oliver', active: true },
     { id: 'kolega', active: false }
   ];
-  kontrola('bere jen svuj', vyberUcty(seznamUctu, 'david').length === 1 &&
-    vyberUcty(seznamUctu, 'david')[0].id === 'david');
+  kontrola('bere jen svuj', vyberUcty(seznamUctu, 'max').length === 1 &&
+    vyberUcty(seznamUctu, 'max')[0].id === 'max');
   kontrola('vypnuty nic', vyberUcty(seznamUctu, 'kolega').length === 0);
   kontrola('cizi nic', vyberUcty(seznamUctu, 'nikdo').length === 0);
 
@@ -140,13 +140,13 @@ function main() {
   const tedFu = Date.now();
   const denMs = 24 * 60 * 60 * 1000;
   const lideFu = [
-    { id: 'a', account: 'david', stage: 'ACCEPTED', opener_status: 'sent',
+    { id: 'a', account: 'max', stage: 'ACCEPTED', opener_status: 'sent',
       last_msg_at: new Date(tedFu - 5 * denMs).toISOString() },
-    { id: 'b', account: 'david', stage: 'REPLIED', opener_status: 'sent',
+    { id: 'b', account: 'max', stage: 'REPLIED', opener_status: 'sent',
       last_msg_at: new Date(tedFu - 9 * denMs).toISOString() },
-    { id: 'c', account: 'david', stage: 'MSG1', opener_status: 'sent',
+    { id: 'c', account: 'max', stage: 'MSG1', opener_status: 'sent',
       last_msg_at: new Date(tedFu - 8 * denMs).toISOString() },
-    { id: 'd', account: 'david', stage: 'NEW', opener_status: 'draft', last_msg_at: '' }
+    { id: 'd', account: 'max', stage: 'NEW', opener_status: 'draft', last_msg_at: '' }
   ];
   const odeslanoFu = { a: 1, b: 2, c: 2 };
   const vybrano = vyberFollowup(lideFu, odeslanoFu, tedFu);

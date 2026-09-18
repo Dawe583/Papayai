@@ -3,8 +3,8 @@
   Spustit v PowerShellu JAKO SPRAVCE.
 
   Priklad:
-    .\install-helper.ps1 -Ucet david
-    .\install-helper.ps1 -Ucet david -Klic "sb_publishable_..." -Zive
+    .\install-helper.ps1 -Ucet max
+    .\install-helper.ps1 -Ucet max -Klic "sb_publishable_..." -Zive
 
   Co skript dela:
   - zkontroluje Node.js, slozku pomocnika a NSSM (pripadne stahne),
@@ -56,7 +56,7 @@ if ($Url -notmatch '^https://[^/]+$') {
 }
 $Klic = ZeptejSe 'Verejny klic projektu (anon)' $Klic
 if (!$Klic) { Write-Error 'Bez verejneho klice se pomocnik nepripoji.' }
-$Ucet = ZeptejSe 'Ucet tohodle stroje (napr. david)' $Ucet
+$Ucet = ZeptejSe 'Ucet tohodle stroje (napr. max)' $Ucet
 if ($Ucet -notmatch '^[a-z0-9_]{1,40}$') {
   Write-Error 'Ucet musi byt jedno slovo (pismena, cisla, podtrzitko).'
 }
