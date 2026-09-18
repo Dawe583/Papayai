@@ -98,6 +98,25 @@ function prostredi() {
   assert.equal((await S.odesli()).zbylo, 0);
   assert.equal(tables.get('aktivity').find(x => x.id === '2').smazano, true);
 
+  const rules = prostredi();
+  rules.D.nastav('vypnutaPravidla', ['R5', 'TICHO', 'RUNWAY', 'ZALOHA']);
+  assert.equal((await rules.S.odesli()).zbylo, 0);
+  assert.deepEqual(rules.tables.get('firma')?.[0].data.vypnutaPravidla, ['R5', 'TICHO', 'RUNWAY', 'ZALOHA']);
+  const fresh = prostredi();
+  fresh.tables.set('firma', JSON.parse(JSON.stringify(rules.tables.get('firma'))));
+  assert.equal((await fresh.S.stahni(true)).veta, '');
+  assert.deepEqual(Array.from(fresh.D.db.nastaveni.vypnutaPravidla), ['R5', 'TICHO', 'RUNWAY', 'ZALOHA']);
+  fresh.D.nastav('vypnutaPravidla', []);
+  assert.equal((await fresh.S.odesli()).zbylo, 0);
+  assert.deepEqual(fresh.tables.get('firma')[0].data.vypnutaPravidla, []);
+  rules.tables.set('firma', JSON.parse(JSON.stringify(fresh.tables.get('firma'))));
+  assert.equal((await rules.S.stahni(true)).veta, '');
+  assert.deepEqual(Array.from(rules.D.db.nastaveni.vypnutaPravidla), []);
+  const legacy = prostredi();
+  legacy.tables.set('firma', [{ id: 1, data: {} }]);
+  assert.equal((await legacy.S.stahni(true)).veta, '');
+  assert.deepEqual(Array.from(legacy.D.db.nastaveni.vypnutaPravidla), []);
+
   const bulk = prostredi();
   bulk.tables.set('klienti', Array.from({ length: 401 }, (_, i) => ({ id: String(i + 1), zmeneno: new Date(0).toISOString() })));
   assert.equal((await bulk.S.stahni(true)).stazeno, 401);
