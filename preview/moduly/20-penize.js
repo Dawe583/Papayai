@@ -1509,9 +1509,11 @@ window.Etalon = window.Etalon || {};
   /** Vysunutá plocha ze značek, které složilo sestavení.
 
       Značky bydlí dál v preview/screens (14-kasa-rok.html a
-      15-faktura.html), protože obrazovka psaná v řetězci uvnitř modulu se
-      nedá ukázat v galerii ani přečíst jako celek. Sestavení je uloží do
-      <template data-plocha="jméno"> a tady se odtamtud jen vezmou.
+      05-zakazka.html), protože obrazovka psaná v řetězci uvnitř modulu se
+      nedá ukázat v galerii ani přečíst jako celek. Podklad k faktuře hostí
+      přímo detail zakázky (značka za jeho .stage): do vlny 20 žil ve
+      vlastním 15-faktura.html, sestavení ho odtud bere stejně. Uloží je
+      do <template data-plocha="jméno"> a tady se odtamtud jen vezmou.
 
       Třídu plochy nasazuje tenhle kód na .stage plachty: v galerii ji
       nese .screen fragmentu, na plachtě žádný .screen není a bez ní by

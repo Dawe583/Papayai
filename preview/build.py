@@ -259,8 +259,9 @@ SEKCE = [
         "Money",
         "Stage two. Cash is counted from payments, the VAT threshold "
         "watches the calendar year and the invoice draft falls out of it. "
-        "The year and the draft are sheets of Cash, not screens of their own.",
-        ["14-kasa-rok", "15-faktura"],
+        "The year and the draft are sheets of Cash and the job detail, "
+        "not screens of their own.",
+        ["14-kasa-rok"],
     ),
     (
         "Runway",
@@ -365,9 +366,13 @@ SEKCE = [
 # Modul o ni říká rámu jménem (window.Etalon.plochy), takže staré cesty
 # jdi('faktura', id) a data-go="scenarios" fungují dál a nikdo je nemusel
 # přepisovat.
+#
+# Plocha nemusí žít ve vlastním fragmentu. Od vlny 20 ji smí hostit i
+# obrazovka: značka <template data-plocha="..."> za jejím .stage, kterou
+# sesbírá plochy_ze_vstricenych() v sestav_appku. Podklad k faktuře tak
+# stojí v 05-zakazka.html, ne tady a ne ve vlastním souboru.
 PLACHTY = [
     ("14-kasa-rok", "kasa-rok", "Cash, year and forecast"),
-    ("15-faktura", "faktura", "Invoice draft"),
     ("28-scenarios", "scenarios", "Scenarios"),
 ]
 
@@ -1029,6 +1034,26 @@ def vyrez_plochu(frag: str) -> str:
     return frag[rozsah[0] : rozsah[1]].strip() if rozsah else ""
 
 
+def plochy_ze_vstricenych(frag: str) -> list:
+    """Dvojice (jméno, obsah) ploch vložených rovnou do obrazovky.
+
+    Do vlny 20 bydlela každá plocha ve vlastním fragmentu a do seznamu
+    PLACHTY je přihlašoval build. Od vlny 20 může plochu hostit přímo
+    obrazovka: značka <template data-plocha="..."> stojí za jejím .stage
+    a tahle čtečka ji odtud vezme. Vysledek v sestavení je stejny jako ze
+    samostatneho fragmentu: <template data-plocha="...">, ktery modul
+    otevira na pachte (20-penize.js). Zakazka tak hosti podklad k fakture,
+    ktery drive zil ve vlastnim 15-faktura.html.
+
+    Kvůli komentářům se nejdřív uklidí. Značka uvnitř <!-- --> je text,
+    ne HTML, a nemá se za ni považovat."""
+
+    bez_komentaru = re.sub(r"<!--.*?-->", "", frag, flags=re.S)
+    return re.findall(
+        r'<template data-plocha="([^"]+)">(.*?)</template>', bez_komentaru, flags=re.S
+    )
+
+
 # ============================================================
 # ÚKLID KOMENTÁŘŮ ZE SESTAVENÍ
 #
@@ -1235,7 +1260,15 @@ def sestav_appku(css: str) -> str:
         frag = nacti(stem)
         if not frag:
             continue
-        styl, obrazovka = vyrez_obrazovku(propoj(stem, bez_ukazky(frag, psane)))
+        cist = bez_ukazky(frag, psane)
+        # Plochy, které hostí tahle obrazovka (značka za jejím .stage).
+        # Vyndají se PŘED vyrez_obrazovku: značka stojí za .phone a
+        # pohled by do sebe pojala i ji, kdyby v textu zůstala.
+        vstricene = plochy_ze_vstricenych(cist)
+        cist = re.sub(
+            r'<template data-plocha="[^"]+">.*?</template>', "", cist, flags=re.S
+        )
+        styl, obrazovka = vyrez_obrazovku(propoj(stem, cist))
         if re.search(r'class="(?:[^"]*\s)?(?:statusbar|notch)(?:\s[^"]*)?"', obrazovka):
             raise ValueError(f"{stem}: app output still contains a simulated phone status element")
         if styl.strip():
@@ -1244,6 +1277,14 @@ def sestav_appku(css: str) -> str:
             '<div class="view" data-view="%s" data-nazev="%s">\n%s\n</div>'
             % (jmeno, nazev, obrazovka)
         )
+        # Vysunuté plochy hostitele jdou do <template>, z vyprázdněného
+        # zdroje jako obrazovka sama: moduly v nich píšou do prázdných
+        # slotů, ne přes ukázkový obsah.
+        for plJmeno, plObsah in vstricene:
+            sablony.append(
+                '<template data-plocha="%s">\n%s\n</template>'
+                % (plJmeno, plObsah.strip())
+            )
 
     # Vysunuté plochy. Jdou do <template>, tedy do značek, které prohlížeč
     # nevykreslí a modul si z nich vezme obsah, až se plocha otevře. Styl
