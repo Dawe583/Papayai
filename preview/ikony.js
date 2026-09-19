@@ -9,9 +9,9 @@ window.Etalon = window.Etalon || {};
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    'trash-2': '<path d="M3 6h18M19 6l-1 14H6L5 6M8 6V4h8v2M10 11v5M14 11v5"/>',
-    paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'
+    x: '<path d="M17 7 7 17M7 7l10 10"/>',
+    'trash-2': '<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>',
+    paperclip: '<path d="m21 21-4.3-4.3M16.25 3.5a4.5 4.5 0 0 0-6.36 0L3.5 9.9a4.5 4.5 0 0 0 6.36 6.36l6.39-6.39a2.5 2.5 0 0 0-3.54-3.54L6.5 12.1"/>'
   };
 
   var VYBER = [

@@ -668,7 +668,7 @@ window.Etalon = window.Etalon || {};
       '<div class="povel-hlava">' +
       '<svg class="povel-lupa" viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
       'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
-      '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>' +
+      '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>' +
       /* VÝMĚNA IKONY HLEDAT ZA ODESLAT (Kokonut UI action-search-bar.tsx
          1.0.0). Předloha vyměňuje ikonu popLayoutem za 200 ms, jakmile
          je v poli co odeslat. Tady stojí obě ikony v DOM nad sebou
@@ -677,7 +677,7 @@ window.Etalon = window.Etalon || {};
          zaostření vedle sebe. */
       '<svg class="povel-sipka" viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
       'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+      '<path d="M4 12h15M13 6l6 6-6 6"/></svg>' +
       '<input class="povel-vstup" type="text" role="combobox" aria-expanded="true" ' +
       'aria-controls="povel-seznam" aria-autocomplete="list" aria-label="Command" ' +
       'placeholder="Search or jump to" autocomplete="off" autocapitalize="off" ' +
@@ -929,7 +929,7 @@ window.Etalon = window.Etalon || {};
   var ZNACKA =
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
+    '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 
   function nasadSpoust(dock) {
     if (!dock || dock.querySelector('[data-povel]')) return;

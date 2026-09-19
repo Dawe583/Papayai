@@ -159,7 +159,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }).join('') + '</div>' + (!maPrijmy ? '<p class="pr-chart-note">No paid invoices in these months.</p>' : '') + (prijmy.some(function (r) { return r.castka < 0; }) ? '<p class="pr-chart-note">Hatched bars show negative income.</p>' : '') + hodnoty(prijmy, 'castka'));
     var radky = v.mesice.slice(0, 6);
     if (!v.maZustatek) {
-      seznam(q(el, 'prForecastChart'), '<div class="pr-chart-empty"><svg class="pr-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg><p>Add your balance to see the forecast.</p><a class="pr-text-link" href="#nastaveni" data-go="nastaveni">Set balance</a></div>');
+      seznam(q(el, 'prForecastChart'), '<div class="pr-chart-empty"><svg class="pr-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 3 5-7M14 8h6v6"/></svg><p>Add your balance to see the forecast.</p><a class="pr-text-link" href="#nastaveni" data-go="nastaveni">Set balance</a></div>');
       return;
     }
     var cisla = radky.map(function (r) { return r.zustatek; });
@@ -242,11 +242,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return '<button class="pr-agenda-radek" type="button" data-go="' +
         kamKam(u.kam, 'kalendar') + '">' +
         '<span class="pr-ikona mala" aria-hidden="true"><svg viewBox="0 0 24 24">' +
-        '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></span>' +
+        '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span>' +
         '<span class="k">' + esc(u.nadpis) + '</span>' +
         '<span class="v">' + esc(D.datumKratce(u.den)) + '</span>' +
         '<span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24">' +
-        '<path d="M9 5l7 7-7 7"/></svg></span></button>';
+        '<path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join(''));
     ukaz(el, 'prAgendaPrazdno', tyden.length === 0);
   }
