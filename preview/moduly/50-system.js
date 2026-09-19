@@ -886,12 +886,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var GH = 'gh:';
 
-  /** Lidé v přístroji. Páčka na řádek, jako u modulů, ale vzájemně
-      výlučné: u přístroje sedí právě jeden člověk. Přehodit se dá jen
-      páčka, která je dole, zhasnout tu svítící nejde, protože přístroj
-      bez profilu není stav, do kterého by se dalo dojít.
+  /** Lidé v pracovním prostoru. Seznam členů, ne přepínač identity:
+      kdo sedí u přístroje, určuje přihlášený účet (data.ja) a na téhle
+      obrazovce se nevolí. Demo přepínač "kdo je u zařízení" je pryč.
 
-      Řádek nese zobrazované jméno, páčka vnitřní id. Kdyby se
+      Řádek nese zobrazované jméno a jméno na GitHubu. Kdyby se
       přejmenováním člověka měnilo i to, co stojí v datech, zůstal by
       v poli kdo viset mrtvý řetězec, přesně jako u vypnutých modulů
       v nastaveni.vypnute.
@@ -901,28 +900,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pole přepsalo pod rukou pokaždé, když se v přístroji hne cokoli
       jiného. Hodnotu tam dosadí kresliLidi() přes doPole(). */
   function radkyLidi() {
-    var kdo = D.ja();
     return D.lide().map(function (c) {
-      var on = c.id === kdo;
       var jm = c.jm || String(c.id);
-      // U přístroje sedí právě jeden člověk, takže je to výběr jednoho
-      // ze tří, ne tři nezávislé přepínače: kolečko (MUI Radio), ne páčka.
-      // Páčka to tvrdila celou dobu špatně a poslední zapnutá se stejně
-      // nedala vypnout, viz prepniJa.
-      return '<div class="row packa">' +
-        '<label class="q-volba"><button class="q-radio" role="radio"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
-        ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
-        ' aria-label="' + esc(jm) + ' at the device"><i class="znak"></i></button>' +
-        '</label>' +
-        // JMÉNO JE TLAČÍTKO, druhá vlna. Do téhle vlny byl jméno prostý
-        // span uvnitř <label>, takže ťuknutí na něj přehodilo kolečko,
-        // a přejmenovat člověka nešlo z appky vůbec: seznam lidí
-        // vzniká v data.js (vychoziLide) a jediná cesta ke jménu vedla
-        // přes zálohu, ruční úpravu JSONu a import. Tlačítko otevře
-        // plachtu s volbou podobizny a jménem (q-podobizna-volba).
-        // Radiové kolečko vedle zůstává na to, kdo sedí u přístroje;
-        // dvě různé otázky, dva ovladače.
+      // Člověk je člen pracovního prostoru, ne přepínač identity: kdo
+      // sedí u přístroje, určuje přihlášený účet (data.ja), a ten se tu
+      // nevolí. Jméno je tlačítko, které otevře plachtu s úpravou
+      // (q-podobizna-volba); pole za ním nese jméno na GitHubu pro
+      // Board a Report.
+      return '<div class="row">' +
         '<button class="jmeno tuk" type="button" data-akce="upravCloveka"' +
         ' data-kdo="' + esc(c.id) + '">' + esc(jm) + '</button>' +
         '<span class="v"><input class="psaci hodnota" type="text"' +
@@ -960,12 +945,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (c.gh !== zadane) rekni(c.gh ? 'Saved as ' + c.gh : 'No GitHub');
   }
 
-  /** Lidé na displej. Popisek zavřené zásuvky nese to, kdo u přístroje
-      sedí, protože kvůli téhle jedné odpovědi by se jinak muselo
-      otevírat. Jméno na GitHubu tam nepatří: je to údaj, který se
-      nastaví jednou a pak se na něj nekouká. */
+  /** Lidé na displej. Popisek zavřené zásuvky říká, kdo je přihlášený,
+      protože identita je teď účet, ne lokální volba. Jméno na GitHubu
+      tam nepatří: je to údaj, který se nastaví jednou a pak se na něj
+      nekouká. */
   function kresliLidi(el) {
-    pis(el, 'lidePopis', 'People, ' + D.jmenoCloveka(D.ja()) + ' at the device');
+    var op = D.ja() || '';
+    pis(el, 'lidePopis', op
+      ? 'People, ' + D.jmenoCloveka(op) + ' signed in'
+      : 'People in the workspace');
     slozeni(p(el, 'lide'), radkyLidi());
     D.lide().forEach(function (c) {
       if (c && c.id) doPole(el, GH + c.id, c.gh || '');
@@ -1027,18 +1015,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
       a.zavriPlochu();
     });
-  }
-
-  function prepniJa(id, prvek) {
-    if (id === D.ja()) {
-      P.zamitni(prvek);
-      Z.cvak('chyba');
-      rekni('Someone has to be at the device');
-      return;
-    }
-    if (!D.prepniJa(id)) return;
-    Z.cvak('kov');
-    rekni(D.jmenoCloveka(id) + ' at the device');
   }
 
   // ============================================================
@@ -1482,7 +1458,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // touž třídou ven, jakou používá její vlastní hlava.
         if (akce === 'otevriLidi') { otevriHarmoniku(el, 'nast-lide'); return; }
         if (akce === 'otevriSync') { otevriHarmoniku(el, 'nast-sync'); return; }
-        if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
         if (akce === 'pravidlo') { prehodPravidlo(b.dataset.klic); return; }
@@ -1665,7 +1640,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (c.jm.charAt(0).toUpperCase() === znak) kdo = c;
     });
     if (!kdo) return;
-    if (kdo.id !== D.ja()) D.prepniJa(kdo.id);
+    // Identita se tu už nepřepíná: kdo je přihlášený, určuje účet
+    // (data.ja) a žádný "Kdo jsi" formulář ho nemění. Jméno se upraví
+    // přímo v seznamu lidí.
     if (!jmeno || jmeno === kdo.jm) return;
     D.zmen(function (d) {
       var l = d.nastaveni && d.nastaveni.lide;

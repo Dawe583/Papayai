@@ -140,15 +140,18 @@
    že si jméno na GitHubu u kolegy nepřepíšu; přepíše si ho sám, ze svého
    přístroje, a mně to přijde dolů.
 
-   A JEDNA PAST, KTERÁ SE TU ZAVÍRÁ NAPEVNO. nastaveni.ja neříká "kdo jsem
-   přihlášený", říká "kdo u přístroje zrovna sedí", a ty dvě věci se
-   rozcházejí úplně běžně: David půjčí telefon Maxovi a Max si přepne
-   medailon. Kdyby se profil odesílal naslepo, zapsala by se dvojice
-   Davidovo uid a clovek 'max', tedy rozbitý most mezi Supabase a appkou;
-   podle sloupce clovek přitom hledá adresu přihlášení mail_pro_prezdivku()
-   z migrace 0002, takže by se David příště nepřihlásil svým jménem.
-   Profil se proto odesílá JEDINĚ tehdy, když se řádek pro moje uid už
-   stáhl a jeho clovek se rovná tomu, kdo u přístroje sedí; jinak se mlčí.
+   PAST, KTERÁ TU STÁVALA, JE ZAVŘENÁ. Do vlny, která zrušila demo
+   přepínač identity, neříkalo nastaveni.ja "kdo jsem přihlášený", ale
+   "kdo u přístroje zrovna sedí", a ty dvě věci se rozcházely běžně:
+   David půjčil telefon Maxovi a Max si přepnul medailon. Bez ošetření
+   by se odeslala dvojice Davidovo uid a clovek 'max', tedy rozbitý most
+   mezi Supabase a appkou; podle sloupce clovek přitom hledá adresu
+   přihlášení mail_pro_prezdivku() z migrace 0002, takže by se David
+   příště nepřihlásil svým jménem. Dnes se "kdo u přístroje sedí" čte
+   z přihlášené relace (data.ja), takže se od přihlášeného účtu rozejít
+   nemůže, ale hlídka zůstává: profil se odesílá JEDINĚ tehdy, když se
+   řádek pro moje uid už stáhl a jeho clovek se rovná tomu operátorovi;
+   jinak se mlčí.
    Dokud se profily ani jednou nestáhly, položka ve frontě počká, protože
    srovnání jde nejdřív nahoru a hned nato dolů, takže se to dozví
    v dalším kole.
@@ -815,7 +818,11 @@ window.Etalon = window.Etalon || {};
     var uid = u ? u.kdo().uid : '';
     if (!uid) return null;
     var n = objekt(d.nastaveni);
-    var kdo = n.ja;
+    // Kdo jsem = přihlášený operátor. data.ja() čte relaci z ucet.js,
+    // nikdy uložené nastaveni.ja: demo přepínač identity je pryč, takže
+    // "kdo u přístroje sedí" a "kdo je přihlášený" se nemůžou rozejít
+    // a past z hlavičky se tím zavírá.
+    var kdo = D() ? D().ja() : '';
     if (!mujClovek || mujClovek !== kdo) return null;
     var muj = null;
     (Array.isArray(n.lide) ? n.lide : []).forEach(function (c) {

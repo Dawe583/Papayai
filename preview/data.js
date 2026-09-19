@@ -504,26 +504,21 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Kdo sedí u přístroje. Uložená hodnota platí, jen když někomu ze
-      seznamu opravdu patří, jinak se spadne na Davida: přístroj bez
-      profilu je pořád přístroj, ve kterém leží Davidova data. */
-  function ja() {
-    var id = db && db.nastaveni ? db.nastaveni.ja : '';
-    if (clovek(id)) return id;
-    if (clovek(JA)) return JA;
-    // lide() prázdno nevrací, ale sáhnout naslepo do prvního prvku je
-    // přesně ta řádka, která spadne až u někoho v telefonu.
-    var prvni = lide()[0];
-    return prvni ? prvni.id : JA;
-  }
+  /** Kdo sedí u přístroje. Od vlny, která zrušila demo přepínač, to
+      není lokální hodnota: identita JE přihlášený účet. nastaveni.ja
+      býval ovladač "kdo je u zařízení", který nechal kohokoli na
+      přístroji předstírat Davida, Maxe nebo Olivera bez jediného
+      přihlášení, a tenhle ovladač je pryč.
 
-  function prepniJa(id) {
-    if (!clovek(id) || id === ja()) return null;
-    zmen(function (d) {
-      lideProZapis(d);
-      d.nastaveni.ja = id;
-    });
-    return id;
+      Bez přihlášené relace není u přístroje nikdo a vrátí se prázdno;
+      brána v app.js nepustí odhlášeného do appky, takže se prázdno
+      v běžném provozu nepotká. S přihlášením se data atribuují
+      jedinému operátorovi JA: RLS na Supabase pustí do téhle databáze
+      jen jejího vlastníka, takže jiný účet se sem nepřihlásí. */
+  function ja() {
+    var u = window.Etalon && window.Etalon.ucet;
+    if (!u || !u.mam || !u.mam()) return '';
+    return JA;
   }
 
   /** Je ten záznam můj? Nepřiřazené se počítá mezi moje. Prázdný majitel
@@ -865,7 +860,9 @@ window.Etalon = window.Etalon || {};
       // na jednom místě. Záloha z ruky může mít na místě člověka null
       // a seznam ze samých nulových prvků není seznam lidí.
       lideProZapis(x);
-      if (!x.nastaveni.ja) x.nastaveni.ja = JA;
+      // nastaveni.ja se tu vědomě neseje: ja() se od vlny, která zrušila
+      // demo přepínač identity, nečte z úložiště, ale z přihlášeného
+      // účtu (viz ja()), takže pole už nikdo nepotřebuje.
       S_MAJITELEM.forEach(function (druh) {
         if (!Array.isArray(x[druh])) return;
         x[druh].forEach(function (z) {
@@ -2095,7 +2092,10 @@ window.Etalon = window.Etalon || {};
     var pr = otiskProfilu(db);
     if (pr !== stin._profil) {
       stin._profil = pr;
-      var kdo = db.nastaveni && db.nastaveni.ja;
+      // Profil se odesílá za přihlášeného operátora (ja()), nikdy za
+      // uložené nastaveni.ja: tenhle swap byl demo přepínač identity
+      // a kdo je "já" určuje jediné relace v ucet.js.
+      var kdo = ja();
       if (kdo) { doFronty('profily', kdo, false, false); pribylo++; }
     }
 
@@ -6484,7 +6484,7 @@ window.Etalon = window.Etalon || {};
     // v přístroji, který ještě neprošel migrací, tam nic nestojí.
     S_MAJITELEM: S_MAJITELEM,
     lide: lide, clovek: clovek, jmenoCloveka: jmenoCloveka, ja: ja,
-    prepniJa: prepniJa, moje: moje, jsouCizi: jsouCizi, prirad: prirad,
+    moje: moje, jsouCizi: jsouCizi, prirad: prirad,
     filtr: filtr, nastavFiltr: nastavFiltr, podleFiltru: podleFiltru,
     clovekPodleGh: clovekPodleGh, nastavGh: nastavGh,
 

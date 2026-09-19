@@ -3462,39 +3462,34 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // PŘIHLÁŠENÍ
   //
-  // Obrazovka i síťová vrstva jsou hotové (preview/ucet.js,
-  // preview/moduly/74-ucet.js), synchronizace dat taky (preview/sklad.js),
-  // ale přihlášení ZATÍM NENÍ POVINNÁ BRÁNA. Je to rozhodnutí, ne
-  // nedodělek, a stojí na jedné jediné větě: zamknout přístroj výměnou
-  // za nic je horší než otevřená appka, takže se brána zavírá teprve
-  // tehdy, když je změřené, že data doopravdy tečou.
+  // Obrazovka, síťová vrstva (preview/ucet.js, preview/moduly/74-
+  // ucet.js), synchronizace dat (preview/sklad.js) i demo přepínač
+  // identity jsou pryč: identita JE přihlášený účet (data.ja), a proto
+  // je přihlášení povinná brána. Bez relace se appka otevře na Přihlášení
+  // a nikam dál nepustí; odhlášení vede zpátky na bránu.
   //
-  //   1. Sklad je napsaný a jeho tvar je proti ostrému serveru ověřený
-  //      (jedenáct tabulek, všechny sloupce, RLS drží, RPC na číslo
-  //      faktury vrací nepřihlášenému 401). CO ZMĚŘENÉ NENÍ: jediný
-  //      zápis PŘIHLÁŠENÝM účtem, protože k tomu je potřeba heslo,
-  //      a to nikdo do repozitáře nedá. Dokud tohle neproběhne na
-  //      Davidově přístroji, brána zůstává otevřená.
-  //   2. Appka je offline first a je to její vlastnost, ne shoda
-  //      okolností. Kdo si ji nainstaluje v tunelu, musí do ní.
-  //
-  // AŽ SE BRANA PŘEPNE NA true, nestane se nic jiného: první pohled se
-  // pak ptá trezoru, odhlášení vede zpátky na bránu a šipka zpátky se
-  // v ní skryje, protože historie je prázdná. Tři místa, a žádné jiné
-  // o bráně vědět nesmí.
-  //
-  // BRÁNA SE ROZHODUJE JEDINĚ PODLE U().mam(), tedy podle přítomnosti
-  // obnovovacího tokenu v trezoru, NIKDY podle jeho platnosti a nikdy
-  // podle sítě: kdo jednou přihlášený byl, dostane se do appky i
-  // v tunelu, a ven ho pustí jedině to, že server obnovovací token
+  // Brána se rozhoduje JEDINĚ podle U().mam(), tedy podle přítomnosti
+  // obnovovacího tokenu v trezoru (ucet.js), NIKDY podle jeho platnosti
+  // a nikdy podle sítě: kdo jednou přihlášený byl, dostane se do appky
+  // i v tunelu, a ven ho pustí jedině to, že server obnovovací token
   // výslovně odmítne (ucet.js, funkce obnov, rozdíl mezi ticho a konec).
   // ============================================================
 
-  var BRANA = false;
+  var BRANA = true;
 
   function U() { return window.Etalon.ucet || null; }
 
-  /** Kam se appka podívá po startu. Bez brány je to jako dřív. */
+  /** Kam se appka podívá po startu. S bránou je první pohled Přihlášení
+      pro každého bez relace; jinak jako dřív.
+
+      BRÁNA MÁ PŘEDNOST I PŘED PRVNÍM SPUŠTĚNÍ. Do téhle vlny stálo
+      `if (prvni) return 'uvod'` před hashem a Přihlášení se dostalo
+      přednost jen u hashové adresy. David 19. září: appka se má při
+      každém otevření zeptat, kdo sedí u přístroje, dokud si to
+      nepřihlásí. První spuštění bez relace proto vede na Přihlášení,
+      ne na Úvod; Úvod člověk vidí po přihlášení jako každý jiný
+      pohled. Kdo nemá relaci, nemá dovnitř ani poprvé, tedy ani přes
+      hash. */
   function prvniPohled(prvni, zHashe) {
     if (BRANA && U() && !U().mam()) return 'prihlaseni';
     if (prvni) return 'uvod';

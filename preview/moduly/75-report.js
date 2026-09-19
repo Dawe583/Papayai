@@ -628,7 +628,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
 
     var popis = 'Weeks of the file window, each with GitHub commits as an outline' +
-      (sJa ? ', the filled part of the outline is the commits of the person at the device' : '') +
+      (sJa ? ', the filled part of the outline is the commits of the signed-in person' : '') +
       ', full ink on labels of weeks the report period crosses';
     /* Jednotna vrstva: jednotky a obdobi a tabulka jako druha cesta vedle
        tooltipu. Flex v .bars se nemeni. */

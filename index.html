@@ -21922,7 +21922,7 @@ __|</pre>
               <div class="rule"></div>
               <span class="lbl mt2">Weeks of the window</span>
               <div class="bars okno mt1" data-p="okno" role="img"
-                   aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the person at the device, full ink on labels of weeks the report period crosses"></div>
+                   aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the signed-in person, full ink on labels of weeks the report period crosses"></div>
             </div>
 
             <!-- Vysvětlení okna jedním mikropopiskem: jak dlouhé okno je
@@ -23198,7 +23198,7 @@ __|</pre>
       <div class="kdo deska-bok" data-p="kdoBlok" hidden>
         <span class="lbl mt4">Who is connected</span>
         <div class="list tight" data-p="kdoSeznam"></div>
-        <div class="pod mt1">Who sits at the device is switched in Settings.</div>
+        <div class="pod mt1">Who is connected is the signed-in account. Identity is not switched per device.</div>
       </div>
 
       <!-- LG PROVOZNI POHLED. Clenove se stavem a stav dat. Obsah pisi
@@ -24126,9 +24126,10 @@ __|</pre>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lide-obsah" role="region" aria-labelledby="nast-lide-nm">
           <div class="vnitrek">
-          <!-- U přístroje sedí právě jeden člověk, takže je to výběr
-               jednoho ze tří, ne tři nezávislé přepínače. Řádky dosazuje
-               radkyLidi v 50-system.js, tenhle opis je tvar pro galerii. -->
+          <!-- Seznam členů pracovního prostoru, ne přepínač identity:
+               kdo sedí u přístroje, určuje přihlášený účet (data.ja).
+               Řádky dosazuje radkyLidi v 50-system.js, tenhle opis je
+               tvar pro galerii. -->
           <div class="list tight" data-p="lide"></div>
           <div class="txt dim mt1">The profile says whose work is whose. Data live in the shared database.</div>
           </div>
@@ -28247,19 +28248,9 @@ function nastavGh(id, gh) {
     });
   }
 function ja() {
-    var id = db && db.nastaveni ? db.nastaveni.ja : '';
-    if (clovek(id)) return id;
-    if (clovek(JA)) return JA;
-var prvni = lide()[0];
-    return prvni ? prvni.id : JA;
-  }
-function prepniJa(id) {
-    if (!clovek(id) || id === ja()) return null;
-    zmen(function (d) {
-      lideProZapis(d);
-      d.nastaveni.ja = id;
-    });
-    return id;
+    var u = window.Etalon && window.Etalon.ucet;
+    if (!u || !u.mam || !u.mam()) return '';
+    return JA;
   }
 function moje(z) {
     return !z || !z.kdo || z.kdo === ja();
@@ -28378,8 +28369,7 @@ var MIGRACE = {
 4: function (x) {
       x.nastaveni = objekt(x.nastaveni);
 lideProZapis(x);
-      if (!x.nastaveni.ja) x.nastaveni.ja = JA;
-      S_MAJITELEM.forEach(function (druh) {
+S_MAJITELEM.forEach(function (druh) {
         if (!Array.isArray(x[druh])) return;
         x[druh].forEach(function (z) {
           if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
@@ -28954,7 +28944,7 @@ var f = otiskFirmy(db);
 var pr = otiskProfilu(db);
     if (pr !== stin._profil) {
       stin._profil = pr;
-      var kdo = db.nastaveni && db.nastaveni.ja;
+var kdo = ja();
       if (kdo) { doFronty('profily', kdo, false, false); pribylo++; }
     }
 var se = otiskSeo(db);
@@ -31498,7 +31488,7 @@ udalosti: udalosti, udalostiVse: udalostiVse,
     historieFazi: historieFazi,
 S_MAJITELEM: S_MAJITELEM,
     lide: lide, clovek: clovek, jmenoCloveka: jmenoCloveka, ja: ja,
-    prepniJa: prepniJa, moje: moje, jsouCizi: jsouCizi, prirad: prirad,
+    moje: moje, jsouCizi: jsouCizi, prirad: prirad,
     filtr: filtr, nastavFiltr: nastavFiltr, podleFiltru: podleFiltru,
     clovekPodleGh: clovekPodleGh, nastavGh: nastavGh,
 STAVY: STAVY, nazvyStavu: nazvyStavu,
@@ -32828,7 +32818,7 @@ function profilNahoru(d) {
     var uid = u ? u.kdo().uid : '';
     if (!uid) return null;
     var n = objekt(d.nastaveni);
-    var kdo = n.ja;
+var kdo = D() ? D().ja() : '';
     if (!mujClovek || mujClovek !== kdo) return null;
     var muj = null;
     (Array.isArray(n.lide) ? n.lide : []).forEach(function (c) {
@@ -54012,17 +54002,10 @@ function prehodRezim(b) {
   }
 var GH = 'gh:';
 function radkyLidi() {
-    var kdo = D.ja();
     return D.lide().map(function (c) {
-      var on = c.id === kdo;
       var jm = c.jm || String(c.id);
-return '<div class="row packa">' +
-        '<label class="q-volba"><button class="q-radio" role="radio"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
-        ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
-        ' aria-label="' + esc(jm) + ' at the device"><i class="znak"></i></button>' +
-        '</label>' +
-'<button class="jmeno tuk" type="button" data-akce="upravCloveka"' +
+return '<div class="row">' +
+        '<button class="jmeno tuk" type="button" data-akce="upravCloveka"' +
         ' data-kdo="' + esc(c.id) + '">' + esc(jm) + '</button>' +
         '<span class="v"><input class="psaci hodnota" type="text"' +
         ' data-pole="' + esc(GH + c.id) + '" maxlength="39"' +
@@ -54045,7 +54028,10 @@ projev();
     if (c.gh !== zadane) rekni(c.gh ? 'Saved as ' + c.gh : 'No GitHub');
   }
 function kresliLidi(el) {
-    pis(el, 'lidePopis', 'People, ' + D.jmenoCloveka(D.ja()) + ' at the device');
+    var op = D.ja() || '';
+    pis(el, 'lidePopis', op
+      ? 'People, ' + D.jmenoCloveka(op) + ' signed in'
+      : 'People in the workspace');
     slozeni(p(el, 'lide'), radkyLidi());
     D.lide().forEach(function (c) {
       if (c && c.id) doPole(el, GH + c.id, c.gh || '');
@@ -54091,17 +54077,6 @@ function otevriCloveka(el, id) {
       }
       a.zavriPlochu();
     });
-  }
-function prepniJa(id, prvek) {
-    if (id === D.ja()) {
-      P.zamitni(prvek);
-      Z.cvak('chyba');
-      rekni('Someone has to be at the device');
-      return;
-    }
-    if (!D.prepniJa(id)) return;
-    Z.cvak('kov');
-    rekni(D.jmenoCloveka(id) + ' at the device');
   }
 function pravidlaVypnuta() {
     var n = D.db ? D.db.nastaveni : null;
@@ -54361,7 +54336,6 @@ O.nastaveni = {
         if (akce === 'auto') { skinPodleSystemu(); return; }
 if (akce === 'otevriLidi') { otevriHarmoniku(el, 'nast-lide'); return; }
         if (akce === 'otevriSync') { otevriHarmoniku(el, 'nast-sync'); return; }
-        if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'upravCloveka') { otevriCloveka(el, b.dataset.kdo); return; }
         if (akce === 'lauTest') { lauTest(el); return; }
         if (akce === 'pravidlo') { prehodPravidlo(b.dataset.klic); return; }
@@ -54458,8 +54432,7 @@ function zapisKdo(detail) {
       if (c.jm.charAt(0).toUpperCase() === znak) kdo = c;
     });
     if (!kdo) return;
-    if (kdo.id !== D.ja()) D.prepniJa(kdo.id);
-    if (!jmeno || jmeno === kdo.jm) return;
+if (!jmeno || jmeno === kdo.jm) return;
     D.zmen(function (d) {
       var l = d.nastaveni && d.nastaveni.lide;
       if (!Array.isArray(l)) return;
@@ -59489,7 +59462,7 @@ var titulek = 'week of ' + D.datumKratce(x.od) + ', ' +
       if (bar.title !== titulek) bar.title = titulek;
     });
 var popis = 'Weeks of the file window, each with GitHub commits as an outline' +
-      (sJa ? ', the filled part of the outline is the commits of the person at the device' : '') +
+      (sJa ? ', the filled part of the outline is the commits of the signed-in person' : '') +
       ', full ink on labels of weeks the report period crosses';
 try {
       var gg = G;
@@ -69185,7 +69158,7 @@ setInterval(function () {
       if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
     }
   }, 1000);
-var BRANA = false;
+var BRANA = true;
 function U() { return window.Etalon.ucet || null; }
 function prvniPohled(prvni, zHashe) {
     if (BRANA && U() && !U().mam()) return 'prihlaseni';

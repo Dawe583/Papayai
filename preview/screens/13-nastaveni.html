@@ -566,38 +566,30 @@
       <div class="drawer q-harmonika" id="nast-lide">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lide-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0"/></svg>
-          <span class="nm" id="nast-lide-nm" data-p="lidePopis">People, David at the device</span>
+          <span class="nm" id="nast-lide-nm" data-p="lidePopis">People, David signed in</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lide-obsah" role="region" aria-labelledby="nast-lide-nm">
           <div class="vnitrek">
-          <!-- U přístroje sedí právě jeden člověk, takže je to výběr
-               jednoho ze tří, ne tři nezávislé přepínače. Řádky dosazuje
-               radkyLidi v 50-system.js, tenhle opis je tvar pro galerii. -->
+          <!-- Seznam členů pracovního prostoru, ne přepínač identity:
+               kdo sedí u přístroje, určuje přihlášený účet (data.ja).
+               Řádky dosazuje radkyLidi v 50-system.js, tenhle opis je
+               tvar pro galerii. -->
           <div class="list tight" data-p="lide">
-            <div class="row packa">
-              <label class="q-volba">
-                <button class="q-radio" role="radio" aria-checked="false"
-                        data-akce="ja" data-kdo="max"
-                        aria-label="Max at the device"><i class="znak"></i></button>
-                <span>Max</span>
-              </label>
+            <div class="row">
+              <button class="jmeno tuk" type="button" data-akce="upravCloveka"
+                      data-kdo="max">Max</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Max"></span>
             </div>
-            <div class="row packa">
-              <label class="q-volba">
-                <button class="q-radio" role="radio" aria-checked="true"
-                        data-akce="ja" data-kdo="david"
-                        aria-label="David at the device"><i class="znak"></i></button>
-                <span>David</span>
-              </label>
+            <div class="row">
+              <button class="jmeno tuk" type="button" data-akce="upravCloveka"
+                      data-kdo="david">David</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, David"></span>
             </div>
-            <div class="row packa">
-              <label class="q-volba">
-                <button class="q-radio" role="radio" aria-checked="false"
-                        data-akce="ja" data-kdo="oliver"
-                        aria-label="Oliver at the device"><i class="znak"></i></button>
-                <span>Oliver</span>
-              </label>
+            <div class="row">
+              <button class="jmeno tuk" type="button" data-akce="upravCloveka"
+                      data-kdo="oliver">Oliver</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Oliver"></span>
             </div>
           </div>
           <div class="txt dim mt1">The profile says whose work is whose. Data live in the shared database.</div>
