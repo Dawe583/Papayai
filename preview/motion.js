@@ -719,6 +719,78 @@ window.Etalon = window.Etalon || {};
 
   nasadZvyrazneni();
 
+  // ============================================================
+  // SLOUPCE PÁSU .bars (Framer SVG Chart, Isaac Yi)
+  //
+  // Pás .bars kreslí modul obrazovky: každý .bar nese sloupec
+  // <i class="..."> s výškou v procentech (05-graf.js pomer).
+  // Do 21. září neměl vstup vůbec a pás naskočil celý najednou;
+  // Framer BarGraph hýbe sloupcem od základny pružinou (spring,
+  // per-bar delay), proto tahle funkce: sloupec přijede opacity
+  // + scaleY od paty pružinou, s drobným sledem, vždycky v rámci
+  // doktríny 0,45 s (docs/03-design.md; ke kaskádě z kresby.js
+  // má tipovat, ne ji přebíjet).
+  //
+  // PROČ scaleY, NE VÝŠKA. transform kecá jen o kresbu a rozvržení
+  // nehne, kdežto animace výšky by pás přeměřovala a shoda.js by
+  // viděla velikost v průběhu. Sloupec <i> leží uvnitř .bar, který
+  // shoda.js počítá (.bars > *), takže jeho transform měřený uzel
+  // ani o bod neposune. Po dohrání uklidPo smaže inline opacity
+  // i transform (stejný úklid jako u rada/vstup), takže dosedlý
+  // sloupec je zase čisté CSS a žádná měření netahají zbytek.
+  // ============================================================
+
+  var SL_STROP = 420;      // celý sled pod doktrínou 0,45 s
+  var SL_KROK = 20;        // sled mezi sloupci, ms
+  var SL_STIFF = 180;      // pružina: usedne kolem 0,3 s
+  var SL_DAMP = 26;
+
+  /** Sloupce pásu .bars přijedou od paty. Bez Motionu a při snizenem
+      pohybu jen uklidi pripadne zbytky po animaci: sloupec musi zustat
+      videt vzdycky. Vola ji preview/kresba.js z osaz(), ktery projde
+      kazdym prekreslenim kazdeho pasu v appce. */
+  function sloupce(pas) {
+    if (!pas || !pas.querySelectorAll) return null;
+    var sloupce = [].slice.call(
+      pas.querySelectorAll('.bar > i, .bar .duo > i'));
+    if (!sloupce.length) return null;
+    var A = M && typeof M.animate === 'function' ? M.animate : null;
+    if (!A || bezPohybu()) {
+      sloupce.forEach(function (s) {
+        if (!s.style) return;
+        s.style.opacity = '';
+        s.style.transform = '';
+      });
+      return null;
+    }
+    var krok = sloupce.length > 1
+      ? Math.min(SL_KROK, SL_STROP / (sloupce.length - 1)) : 0;
+    sloupce.forEach(function (s, i) {
+      if (!s.style) return;
+      var zpozdeni = i * krok / 1000;
+      s.style.transformOrigin = '50% 100%';
+      s.style.opacity = '0';
+      s.style.transform = 'scaleY(0.6)';
+      var beh = A(s, {
+        opacity: [0, 1],
+        transform: ['scaleY(0.6)', 'scaleY(1)']
+      }, {
+        type: 'spring',
+        stiffness: SL_STIFF,
+        damping: SL_DAMP,
+        mass: 1,
+        delay: zpozdeni
+      });
+      if (beh) {
+        uklidPo(s, [beh]);
+      } else {
+        s.style.opacity = '';
+        s.style.transform = '';
+      }
+    });
+    return null;
+  }
+
   window.Etalon.motion = {
     hotovo: !!M,
     animate: animate,
@@ -730,6 +802,7 @@ window.Etalon = window.Etalon || {};
     zvyraznit: zvyrazni,
     cisla: cisla,
     rada: rada,
+    sloupce: sloupce,
     pruzina: pruzina,
     prubeh: prubeh,
     graf: graf,
