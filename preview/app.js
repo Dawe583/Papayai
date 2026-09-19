@@ -289,7 +289,7 @@ window.Etalon = window.Etalon || {};
       ico: '<path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/>' +
         '<path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/>' },
     { kam: 'ukony', jm: 'Actions', klic: 'a',
-      ico: '<path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 7.5L12 3.5l4 4"/>' },
+      ico: '<path d="M3.5 15v5.5h17V15"/><path d="M12 3.5V14"/><path d="M8 7.5 12 3.5l4 4"/>' },
     // Nahrávání není cesta na obrazovku, je to držení, takže nemá
     // data-go. Obsluhuje ho navazNahravani, stejnou mechanikou, jakou
     // mělo podržení medailonu.
@@ -353,7 +353,7 @@ window.Etalon = window.Etalon || {};
 
   var KLAVESA_POVELU =
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>';
+    '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 
   function radekPovelu() {
     return '<button type="button" class="q-btn obrys bok-povel" data-povel' +

@@ -1813,7 +1813,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           ' data-napoveda="Open the thread in LAutomation"' +
           ' aria-label="Open ' + esc(jmeno) + '">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
-          '<path d="M7 17 17 7M9 7h8v8"/></svg></a>'
+          '<path d="M14 4h6v6M20 4 10 14M18 14v6H4V6h6"/></svg></a>'
         : '') +
       '</header>' +
       '<div class="q-chat" role="list" aria-label="Thread with ' + esc(jmeno) + '">' +

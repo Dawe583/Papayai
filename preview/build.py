@@ -402,17 +402,17 @@ SLOTY = [
     (
         "zakazky",
         "Jobs",
-        '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>',
+        '<path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/>',
     ),
     (
         "vyhled",
         "Runway",
-        '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>',
+        '<path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/>',
     ),
     (
         "kasa",
         "Cash",
-        '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>',
+        '<path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/>',
     ),
     (
         "hromadka",
@@ -472,10 +472,7 @@ def dock(aktivni: str, prochozi: bool) -> str:
         'aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false">'
         '<i class="lem"></i><i class="face">'
         '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'
-        '<rect x="4" y="4" width="6" height="6" rx="2"/>'
-        '<rect x="14" y="4" width="6" height="6" rx="2"/>'
-        '<rect x="4" y="14" width="6" height="6" rx="2"/>'
-        '<rect x="14" y="14" width="6" height="6" rx="2"/>'
+        '<path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/>'
         '</svg></i></button>' % (" data-medailon" if prochozi else "")
     )
     return (

@@ -293,7 +293,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // v appce znamenat jednu věc. U dalekého řádku ji ztlumí
       // zděděná tuš 2 z .dim.
       '<span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' +
+      '<path d="M12 3.5c-3.1 0-5.5 2.4-5.5 5.5 0 4 5.5 11.5 5.5 11.5s5.5-7.5 5.5-11.5c0-3.1-2.4-5.5-5.5-5.5z"/><circle cx="12" cy="9" r="1.8"/>' +
       '</svg> ' + esc(x.prodam) + '</span>' +
       (slib ? '<span class="druhy slibeno">Promised, ' + esc(D.zbyva(slib.termin)) + '</span>' : '') +
       '</span>' +
@@ -607,7 +607,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<button class="q-btn obrys" type="button" aria-haspopup="dialog" aria-expanded="false"' +
         ' aria-label="Pick a date" data-napoveda="Pick a date from the calendar">' +
           '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
-          '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>' +
+          '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>' +
         '<div class="q-datum-plocha" role="dialog" aria-label="Pick a date" hidden>' +
           '<div class="q-kalendar" data-kalendar>' +
             '<div class="q-kalendar-hlava">' +
