@@ -1948,6 +1948,15 @@ window.Etalon = window.Etalon || {};
       var kUsazeni = [];
       vse.forEach(function (pas) {
         var cifry = dopln(pas);
+        // Vstup sloupců pásu (Framer SVG Chart, Isaac Yi): sloupec
+        // .bar > i přijede od paty pružinou přes Etalon.motion. Volá
+        // se tady, za prvním snímkem osad(), až modul rozdá sloupcům
+        // třídy i výšky; jinde by se prázdno animovalo z minulého
+        // překreslení. Jen .bars, ne spark a ne mřížku.
+        if (pas.classList && pas.classList.contains('bars')) {
+          var M = window.Etalon.motion;
+          if (M && typeof M.sloupce === 'function') M.sloupce(pas);
+        }
         if (cifry) {
           [].slice.call(cifry).forEach(function (span) {
             kUsazeni.push({ pas: pas, span: span });

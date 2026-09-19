@@ -35709,6 +35709,51 @@ if (document.readyState === 'loading') {
     navesit(document);
   }
 nasadZvyrazneni();
+var SL_STROP = 420;      
+  var SL_KROK = 20;        
+  var SL_STIFF = 180;      
+  var SL_DAMP = 26;
+function sloupce(pas) {
+    if (!pas || !pas.querySelectorAll) return null;
+    var sloupce = [].slice.call(
+      pas.querySelectorAll('.bar > i, .bar .duo > i'));
+    if (!sloupce.length) return null;
+    var A = M && typeof M.animate === 'function' ? M.animate : null;
+    if (!A || bezPohybu()) {
+      sloupce.forEach(function (s) {
+        if (!s.style) return;
+        s.style.opacity = '';
+        s.style.transform = '';
+      });
+      return null;
+    }
+    var krok = sloupce.length > 1
+      ? Math.min(SL_KROK, SL_STROP / (sloupce.length - 1)) : 0;
+    sloupce.forEach(function (s, i) {
+      if (!s.style) return;
+      var zpozdeni = i * krok / 1000;
+      s.style.transformOrigin = '50% 100%';
+      s.style.opacity = '0';
+      s.style.transform = 'scaleY(0.6)';
+      var beh = A(s, {
+        opacity: [0, 1],
+        transform: ['scaleY(0.6)', 'scaleY(1)']
+      }, {
+        type: 'spring',
+        stiffness: SL_STIFF,
+        damping: SL_DAMP,
+        mass: 1,
+        delay: zpozdeni
+      });
+      if (beh) {
+        uklidPo(s, [beh]);
+      } else {
+        s.style.opacity = '';
+        s.style.transform = '';
+      }
+    });
+    return null;
+  }
 window.Etalon.motion = {
     hotovo: !!M,
     animate: animate,
@@ -35720,6 +35765,7 @@ window.Etalon.motion = {
     zvyraznit: zvyrazni,
     cisla: cisla,
     rada: rada,
+    sloupce: sloupce,
     pruzina: pruzina,
     prubeh: prubeh,
     graf: graf,
@@ -40125,6 +40171,10 @@ ramOsazeni = requestAnimationFrame(function () {
 var kUsazeni = [];
       vse.forEach(function (pas) {
         var cifry = dopln(pas);
+if (pas.classList && pas.classList.contains('bars')) {
+          var M = window.Etalon.motion;
+          if (M && typeof M.sloupce === 'function') M.sloupce(pas);
+        }
         if (cifry) {
           [].slice.call(cifry).forEach(function (span) {
             kUsazeni.push({ pas: pas, span: span });
