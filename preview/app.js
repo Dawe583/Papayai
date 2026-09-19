@@ -3636,6 +3636,11 @@ window.Etalon = window.Etalon || {};
   D.pripoj(function () {
     D.pri(prekresli);
     var prvni = !D.db.nastaveni.uvidel;
+    // BRÁNA MÁ PŘEDNOST. Do téhle vlny tohle přesunulo appku na Úvod
+    // bez kontroly brány: přihlášený pohled se přepsal a člověk bez
+    // relace se dostal dovnitř přes D.pripoj. Kdo nemá relaci, zůstává
+    // na Přihlášení, ať je první spuštění, nebo ne.
+    if (BRANA && U() && !U().mam()) { jdi('prihlaseni'); return; }
     if (prvni && aktualni !== 'uvod') jdi('uvod');
     else prekresli();
     // Až po úložišti, ne dřív: dotaz na síť při startu by soutěžil
