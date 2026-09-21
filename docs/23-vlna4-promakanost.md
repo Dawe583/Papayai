@@ -190,7 +190,7 @@ hodnoty:
    to the Jungle CZ), (b) mezinárodní trhy přes veřejná RSS a API
    (Upwork RSS podle tagů, We Work Remotely, Remote OK), (c) GitHub
    Jobs nástupce aHN topic feedy. Každý zdroj samostatným čtením
-   v `lovec/zdroje/`, stejná kázeň: ETag, surova data do artefaktů,
+   v `hunter/zdroje/`, stejná kázeň: ETag, surova data do artefaktů,
    posudek modelem, do appky jen ověřené nálezy. Rizika zapsat
    předem: licenční podmínky portálů, frekvence, duplikáty mezi
    zdroji (řeší hash URL a titulku).

@@ -6,150 +6,16 @@
   1440
  ],
  "doba": {
-  "plný běh": "530 s"
+  "plný běh": "282 s"
  },
  "kombinace": {
   "Surface Den": {
-   "pocty": {
-    "F": {
-     "cashflow": 2,
-     "knihovna": 4
-    }
-   },
-   "klice": [
-    "F|cashflow|rozbaleno|dph-volba||q-btn r10 pad8 > r8",
-    "F|cashflow|výchozí|dph-volba||q-btn r10 pad8 > r8",
-    "F|knihovna|rozbaleno|q-nahrani-plocha||q-btn r10 pad16 > r8",
-    "F|knihovna|rozbaleno|q-prevod-blok||q-prevod-znak r10 pad16 > r10",
-    "F|knihovna|výchozí|q-nahrani-plocha||q-btn r10 pad16 > r8",
-    "F|knihovna|výchozí|q-prevod-blok||q-prevod-znak r10 pad16 > r10"
-   ]
+   "pocty": {},
+   "klice": []
   },
   "Surface Noc": {
-   "pocty": {
-    "F": {
-     "cashflow": 2,
-     "ridic": 2,
-     "board": 4,
-     "knihovna": 10
-    }
-   },
-   "klice": [
-    "F|board|rozbaleno|q-tym-volic-ovladani||q-btn r10 pad8 > r8",
-    "F|board|rozbaleno|q-tym-volic-ovladani||q-tym-volic-pocet r10 pad8 > r10",
-    "F|board|výchozí|q-tym-volic-ovladani||q-btn r10 pad8 > r8",
-    "F|board|výchozí|q-tym-volic-ovladani||q-tym-volic-pocet r10 pad8 > r10",
-    "F|cashflow|rozbaleno|dph-volba||q-btn r10 pad8 > r8",
-    "F|cashflow|výchozí|dph-volba||q-btn r10 pad8 > r8",
-    "F|knihovna|rozbaleno|q-nahrani-plocha||q-btn r10 pad16 > r8",
-    "F|knihovna|rozbaleno|q-prevod-blok||q-prevod-znak r10 pad16 > r10",
-    "F|knihovna|rozbaleno|q-tym-volic-ovladani||q-btn r10 pad8 > r8",
-    "F|knihovna|rozbaleno|q-tym-volic-ovladani||q-tym-volic-pocet r10 pad8 > r10",
-    "F|knihovna|rozbaleno|q-utrzek||q-utrzek-kopie r10 pad12 > r10",
-    "F|knihovna|výchozí|q-nahrani-plocha||q-btn r10 pad16 > r8",
-    "F|knihovna|výchozí|q-prevod-blok||q-prevod-znak r10 pad16 > r10",
-    "F|knihovna|výchozí|q-tym-volic-ovladani||q-btn r10 pad8 > r8",
-    "F|knihovna|výchozí|q-tym-volic-ovladani||q-tym-volic-pocet r10 pad8 > r10",
-    "F|knihovna|výchozí|q-utrzek||q-utrzek-kopie r10 pad12 > r10",
-    "F|ridic|rozbaleno|kpi||stat r14 pad12 > r6",
-    "F|ridic|výchozí|kpi||stat r14 pad12 > r6"
-   ]
-  },
-  "sklo Den": {
-   "pocty": {
-    "F": {
-     "prehled": 4,
-     "inbox": 4,
-     "ukoly": 4,
-     "akce": 4,
-     "knihovna": 4,
-     "sync": 4,
-     "lautomation-leads": 4,
-     "lautomation-sends": 4
-    }
-   },
-   "klice": [
-    "F|akce|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|akce|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|akce|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|akce|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|inbox|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|inbox|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|inbox|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|inbox|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|knihovna|rozbaleno|q-nabidka||q-nabidka-polozka r12 pad4 > r12",
-    "F|knihovna|rozbaleno|q-reflektor-dlazdice||q-reflektor-odznak r16 pad16 > r12",
-    "F|knihovna|výchozí|q-nabidka||q-nabidka-polozka r12 pad4 > r12",
-    "F|knihovna|výchozí|q-reflektor-dlazdice||q-reflektor-odznak r16 pad16 > r12",
-    "F|lautomation-leads|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-leads|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-leads|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-leads|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-sends|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-sends|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-sends|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-sends|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|prehled|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|prehled|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|prehled|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|prehled|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|sync|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|sync|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|sync|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|sync|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|ukoly|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|ukoly|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|ukoly|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|ukoly|výchozí|lg-card||q-alert r16 pad24 > r12"
-   ]
-  },
-  "sklo Noc": {
-   "pocty": {
-    "F": {
-     "prehled": 4,
-     "inbox": 4,
-     "ukoly": 4,
-     "akce": 4,
-     "knihovna": 4,
-     "sync": 4,
-     "lautomation-leads": 4,
-     "lautomation-sends": 4
-    }
-   },
-   "klice": [
-    "F|akce|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|akce|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|akce|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|akce|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|inbox|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|inbox|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|inbox|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|inbox|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|knihovna|rozbaleno|q-nabidka||q-nabidka-polozka r12 pad4 > r12",
-    "F|knihovna|rozbaleno|q-reflektor-dlazdice||q-reflektor-odznak r16 pad16 > r12",
-    "F|knihovna|výchozí|q-nabidka||q-nabidka-polozka r12 pad4 > r12",
-    "F|knihovna|výchozí|q-reflektor-dlazdice||q-reflektor-odznak r16 pad16 > r12",
-    "F|lautomation-leads|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-leads|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-leads|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-leads|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-sends|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-sends|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|lautomation-sends|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|lautomation-sends|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|prehled|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|prehled|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|prehled|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|prehled|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|sync|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|sync|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|sync|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|sync|výchozí|lg-card||q-alert r16 pad24 > r12",
-    "F|ukoly|rozbaleno|lg-card||lg-empty r16 pad24 > r16",
-    "F|ukoly|rozbaleno|lg-card||q-alert r16 pad24 > r12",
-    "F|ukoly|výchozí|lg-card||lg-empty r16 pad24 > r16",
-    "F|ukoly|výchozí|lg-card||q-alert r16 pad24 > r12"
-   ]
+   "pocty": {},
+   "klice": []
   }
  }
 }

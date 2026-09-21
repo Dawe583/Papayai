@@ -320,9 +320,14 @@ const MER = (ctx) => {
       const vid = plocha(v);
       if (vid <= 0) continue;
       const zaznam = { obrazovka: ctx.pohled, stav: ctx.stav, sirka: ctx.W, cls: kl(el).split(' ')[0], t: t.slice(0, 24), rect: obd(q) };
-      // A: částečně oříznuto nerolujícím předkem, bez výpustky; reel je výjimka podle selektoru
+      // A/B: mechanický reel záměrně ukazuje jen jednu číslici; .col
+      // schovává sousední číslice přes overflow hidden. B navíc vynechá
+      // jen .celo-tok a Radarův .deska-bok: číslo je na desce kreslené
+      // pseudo-elementem obalu, ne samostatným textovým obdélníkem.
+      const reel = el.closest('.odo .d .col');
+      const struktur = el.closest('.celo-tok, .s-radar .deska-bok');
       if (orezNerolujici && vid < cele * 0.98 && !maClamp(c)) {
-        if (el.closest('.odo .d .col')) reelVideno++;
+        if (reel) reelVideno++;
         else out.push({ druh: 'A', ...zaznam, plat: kl(orezNerolujici).slice(0, 30), px: Math.round((1 - vid / cele) * 100) });
       }
       // D: mimo okno vodorovně bez vodorovného roleru
@@ -331,7 +336,7 @@ const MER = (ctx) => {
       if (!plat) continue;
       const pb = box(plat);
       const ven = Math.max(q.r - pb.r, pb.l - q.l, q.b - pb.b, pb.t - q.t);
-      if (ven > 1 && !orezRolujici) { out.push({ druh: 'B', ...zaznam, plat: kl(plat).slice(0, 30), px: desetina(ven) }); continue; }
+      if (ven > 1 && !orezRolujici && !reel && !struktur) { out.push({ druh: 'B', ...zaznam, plat: kl(plat).slice(0, 30), px: desetina(ven) }); continue; }
       const rd = radiusy(plat);
       const rohy = [[pb.l, pb.t, 1, 1, rd[0]], [pb.r, pb.t, -1, 1, rd[1]], [pb.r, pb.b, -1, -1, rd[2]], [pb.l, pb.b, 1, -1, rd[3]]];
       for (const [cx, cy2, sx, sy, rad] of rohy) {

@@ -143,11 +143,11 @@
       "log": "/tmp/papayai-finish/final/table-surfaces.log"
     },
     {
-      "name": "lovec",
-      "command": "node lovec/nasucho.js",
+      "name": "hunter",
+      "command": "node hunter/nasucho.js",
       "exit_code": 0,
       "seconds": 14.4,
-      "log": "/tmp/papayai-finish/final/lovec.log"
+      "log": "/tmp/papayai-finish/final/hunter.log"
     },
     {
       "name": "tym",
@@ -372,11 +372,11 @@
         "log": "/tmp/papayai-finish/final/table-surfaces.log"
       },
       {
-        "name": "lovec",
-        "command": "node lovec/nasucho.js",
+        "name": "hunter",
+        "command": "node hunter/nasucho.js",
         "exit_code": 0,
         "seconds": 14.4,
-        "log": "/tmp/papayai-finish/final/lovec.log"
+        "log": "/tmp/papayai-finish/final/hunter.log"
       },
       {
         "name": "tym",

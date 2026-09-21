@@ -23,15 +23,15 @@ async function soucet(url, key, zdroj, mesic) {
     headers: {
       apikey: key,
       Authorization: 'Bearer ' + key,
-      Prefer: 'count=exact'
+      Prefer: 'count=exact',
+      Range: '0-0'
     }
   });
-  if (r.status !== 200) throw new Error('soucet ' + zdroj + ' (' + r.status + ')');
+  if (!r.ok) throw new Error('soucet ' + zdroj + ' (' + r.status + ')');
   const rozsah = r.headers.get('content-range') || '';
   const n = parseInt(String(rozsah).split('/')[1], 10);
   if (isFinite(n)) return Math.max(0, n);
-  const telo = await r.json().catch(function () { return []; });
-  return Array.isArray(telo) ? telo.length : 0;
+  throw new Error('soucet ' + zdroj + ' bez Content-Range');
 }
 
 async function main() {

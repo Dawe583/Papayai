@@ -7,7 +7,7 @@ pro viditelné popisky, ne pro vnitřní identifikátory.
 ## Zásada
 
 **Mění se jen to, co je vidět.** Vnitřní jména pohledů (`data-go="kasa"`),
-jména souborů (`09-kasa.html`), funkce v `data.js` a složka `lovec/` zůstávají,
+jména souborů (`09-kasa.html`), funkce v `data.js` a složka `hunter/` zůstávají,
 jak jsou. Přejmenovat displej je bezpečné, přejmenovat identifikátory znamená
 riskovat rozbití odkazů a historie bez užitku pro uživatele.
 
@@ -42,7 +42,7 @@ V mapě stával i řádek Výkaz na **Timesheet**. Obrazovka zanikla se
 Kdyby se sem někdy vracelo, ať se vrátí i s měřením: do slotu v liště se
 TIMESHEET nevešel.
 
-Appka se jmenuje **Papayai**. Složka `lovec/` a jména skriptů v ní
+Appka se jmenuje **Papayai**. Složka `hunter/` a jména skriptů v ní
 zůstávají česky, jsou vnitřní.
 
 ## Proč se jméno appky mění jen na displeji

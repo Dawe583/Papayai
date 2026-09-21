@@ -2523,9 +2523,9 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
    (elevace.js počítá recepty, strop 2 při dnešní nule).
    ============================================================ */
 
-/* ===== Text po slovech (motion.dev/docs/split-text) =====
+/* ===== Text po shunterh (motion.dev/docs/split-text) =====
    Titulek detailu, nadpis Reportu, datum na Home a věta prázdného
-   stavu se napíšou po slovech: P.slova() rozdělí text na .q-slovo
+   stavu se napíšou po shunterh: P.slova() rozdělí text na .q-slovo
    a mezery nechá jako textové uzly, aby zalomení zůstalo. Slovo je
    inline-block, protože řádkový prvek transform zahodí. Sled 4 x 32 +
    225 = 353 ms ve skle; na plastu pružina karty, 4 x 32 + 270 = 398,

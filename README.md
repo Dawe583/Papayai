@@ -1,29 +1,52 @@
 # Papayai
 
-Aktualni prestavba z 8. zari 2026 nahrazuje bocni navigaci horni konzoli
-s presne 15 moduly. Stribrny a grafitovy 3D material, nezavisle obsahove
-sloupce, CRM a samostatne SEO studio popisuje
-[Console design](docs/rebuild/console-design.md).
-Přesné převzetí principů z veřejného Apple DESIGN.md, včetně vědomých
-odchylek konzolové identity, drží [Apple principy](docs/apple-design.md).
-Stav overeni integraci drzi navazujici predavaci protokoly v `docs/rebuild/`.
-Starsi review neumorphismu a popisy Liquid Glass, Surface i bocniho layoutu
-nize jsou historicke; nejsou potvrzenim dokonceni teto prestavby.
+Papayai je statická PWA. Provozní data má výhradně v Supabase a bez sítě
+zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase Auth;
+žádná demo identita ani obcházení autentizace neexistuje.
+
+Aktuální responzivní obal používá na stole postranní navigaci a na telefonu
+spodní dock. Grafy a mobilní přechody používají Motion a jejich chování bylo
+upraveno pro obě šířky. Historické návrhy konzole, Liquid Glass a starších
+rozvržení nejsou potvrzením dnešního stavu.
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
 na prodej, není to tým, není to účetnictví. Je to panel, na který se podívám
 a za tři vteřiny vím, jak na tom jsem.
 
-Cílem je nativní iOS aplikace. **Zatím to běží jako web appka**, aby se dalo
-proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
+## Stav repozitáře a provozu
+
+**Hotové v repozitáři:** zdroje a sestavený výstup statické PWA, skutečné
+přihlášení, kanonická datová vrstva Supabase, responzivní navigace a grafy,
+přímá NVIDIA brána Hunteru, jeho publikace do `li_leads.data.hunter`,
+systemd jednotky pro Raspberry Pi, bezpečný Synx importer a návrh migrace
+`0022_hunter_outreach.sql`.
+
+**Externí stav:** produkční nasazení Vercelu se ověřuje až po pushi proti
+přesnému commitu a výsledek patří do release evidence; ze zdrojů repozitáře
+se neodvozuje. Raspberry Pi nebylo dostupné, takže jednotky nejsou nasazené
+ani spuštěné. Migrace 0022 nebyla v produkci aplikována, žádné skutečné Synx
+záznamy nebyly čteny ani importovány a žádné outreach návrhy nebyly
+vygenerovány.
+
+Hunter má pevně nakonfigurovaný přímý NVIDIA model
+`deepseek-ai/deepseek-v4-flash-0731`, bez OpenRouter fallbacku a bez Prime
+Agent runtime. Ověřený živý požadavek ale 21. září 2026 vrátil HTTP 410
+Gone: model dosáhl konce životnosti v `2026-09-21T08:00:00Z`. Konfigurace
+zůstává přesně podle zadání, ale současné živé modelové volání je externě
+blokované.
+
+Při dřívější živé kontrole vrátil oficiální endpoint Hlídače s dostupným
+tokenem HTTP 401, zatímco Serper odpověděl HTTP 200. Hodnoty tokenů se
+nezapisují. Hunter proto nelze označit za provozní; je to další blokátor
+vedle nedostupného Raspberry Pi a ukončeného NVIDIA modelu.
 
 ## Co je v repozitáři
 
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie 41 obrazovek a 3 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 41 obrazovek a 2 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -177,16 +200,16 @@ Rozvržení stojí na vzduchu, ne na kartách. Displej je čelní panel přístr
 a obsah leží přímo na něm. Na obrazovce je nejvýš jeden vystouplý předmět,
 zbytek jsou mezery, rytá typografie a vlasové linky.
 
-Ovládá se **lištou** dole a kruhovou **značkou pracovního prostoru**
-uprostřed ní. Značka nese čtyřpolový motiv místo plusu; její jediná akce
-je otevření celé nabídky přesně uprostřed telefonu.
+Na stole se aplikace ovládá postranní navigací. Na telefonu používá spodní
+dock s hlavními cíli a vstupem do celé nabídky. Obě varianty vedou do stejných
+modulů a liší se jen uspořádáním pro dostupnou šířku.
 
 | Ovladač | Co udělá |
 | --- | --- |
-| Ťuknutí na prostřední značku | hlavní nabídka |
+| Postranní navigace na stole | přepne hlavní modul |
+| Spodní dock na telefonu | přepne hlavní modul nebo otevře nabídku |
 | Voice capture v nabídce | otevře samostatný zápis; nahrávání spouští až jeho vlastní ovladač |
 | Tažení od horní hrany | hledání |
-| Sloty v liště | Jobs, Runway, Cash, Inbox, a dají se přehodit |
 
 Prostřední značka mikrofon nikdy nespouští, ani při podržení. Stav nahrávání
 ukazuje výhradně ovladač uvnitř Capture.
@@ -254,15 +277,15 @@ vzdušnost číslem místo dohadování.
 Po každé úpravě zdrojů je potřeba spustit `python3 preview/build.py`, jinak se
 změna na web nedostane.
 
-## Nasazení na Vercel
+## Konfigurace pro Vercel
 
-Repozitář je statický, žádný build krok, žádné závislosti. Vercel ho vezme
-tak, jak je.
+Repozitář je statický a `vercel.json` popisuje nasazení bez build kroku.
+Produkční nasazení se ověřuje až po pushi proti přesnému commitu a výsledek
+se uvádí v release evidence; existence zdrojů ani konfigurace jej nedokládá.
 
-1. Ve Vercelu **Add New, Project** a vybrat repozitář `dsakapp`.
-2. Framework Preset nechat na **Other**, Build Command prázdný, Output
-   Directory prázdný, Root Directory `./`.
-3. Deploy.
+Při ručním založení projektu se používá Framework Preset **Other**, prázdný
+Build Command, prázdný Output Directory a Root Directory `./`. Následný
+produkční stav se musí ověřit přímo u poskytovatele.
 
 Konfigurace je ve `vercel.json`: čisté adresy, žádné cachování stránky,
 dlouhá cache na ikony a `X-Robots-Tag: noindex`, protože tohle nemá být
@@ -299,11 +322,11 @@ Auditu. Měří taky, za jak dlouho je appka použitelná od otevření:
 naposled **142 až 146 ms** ve třech bězích. Dřív tu stálo 91 až 98 ms; měřilo se na jiném
 stroji, takže to není zhoršení, jen jiné číslo, a srovnávat se to nedá.
 
-Co zbývá: etapa 5, tedy nativní iOS, a etapa 6, tedy moduly, které jsou
-zatím škrtnuté. Ze zbytku `08-cim-nahradit-cas.md` čeká registr smluv
-a radar; obojí má v dokumentu podmínku, která zatím není splněná. Kód ve
-SwiftUI je pořád jen základ komponent a nikdo ho nezkompiloval. Otevřené
-otázky jsou na konci souboru `docs/01-koncept.md`.
+Repozitářová příprava Hunteru a Outreach je oddělená od provozu. Hunter
+workflow v GitHub Actions byl odstraněn; produkční plánování jím není.
+Raspberry Pi runtime zůstává nenainstalovaný, migrace 0022 neaplikovaná
+a přesný NVIDIA model externě nedostupný. Tyto blokátory se nesmí popsat
+jako nasazení, provoz 24/7 ani hotová produkce.
 
 Co web appka neumí a umět nebude, protože to stojí na iOS: Live Activity
 a Dynamic Island, widgety, Siri a zkratky, Face ID (zámek je tu krytka

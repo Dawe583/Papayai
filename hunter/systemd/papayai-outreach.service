@@ -1,0 +1,40 @@
+[Unit]
+Description=Papayai Outreach, missing drafts only
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=papayai-outreach
+StateDirectoryMode=0700
+RuntimeDirectory=papayai-outreach
+RuntimeDirectoryMode=0700
+WorkingDirectory=/opt/papayai-runtime
+EnvironmentFile=/etc/papayai-runtime/nvidia.env
+EnvironmentFile=/etc/papayai-runtime/database.env
+EnvironmentFile=/etc/papayai-runtime/outreach.env
+Environment=HUNTER_DATA_DIR=/var/lib/papayai-outreach
+ExecStart=/usr/bin/flock -n -E 75 /run/papayai-outreach/run.lock /usr/bin/node --dns-result-order=ipv4first /opt/papayai-runtime/hunter/outreach.js
+TimeoutStartSec=90min
+TimeoutStopSec=30
+KillMode=control-group
+Restart=on-failure
+RestartSec=60
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryMax=384M
+TasksMax=64

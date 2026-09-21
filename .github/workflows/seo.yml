@@ -1,6 +1,6 @@
 # SEO, řetěz z docs/42-seo.md (vlna 18, docs/41-vlna18.md oddíl 3.3).
 #
-# Práce mají různá oprávnění, stejně jako u Lovce (lovec.yml). Proces, který
+# Práce mají různá oprávnění, stejně jako u Lovce (hunter.yml). Proces, který
 # čte cizí web, nesmí být proces, který commituje: do cizí stránky stačí
 # napsat pokyn a proces s právem zápisu by si ho odnesl do commitu. Proto:
 #
@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   # První práce v běhu. Zjišťuje, jestli je po ruce klíč k modelu a jestli
-  # se jména modelů dají přeložit zvolenému poskytovateli (lovec/mapa.js,
+  # se jména modelů dají přeložit zvolenému poskytovateli (hunter/mapa.js,
   # stejná kontrola jako u Lovce). Tajemství se v podmínce "if" číst
   # nedají, proto vlastní práce s výstupem. Nikdy nekončí chybou: chybějící
   # klíč není porucha, je to režim.
@@ -93,7 +93,7 @@ jobs:
           PRIME_PROVIDER: ${{ steps.vyber.outputs.poskytovatel }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
         run: |
-          if node lovec/mapa.js; then
+          if node hunter/mapa.js; then
             echo 'modely=ano' >> "$GITHUB_OUTPUT"
           else
             echo 'modely=ne' >> "$GITHUB_OUTPUT"
@@ -183,7 +183,7 @@ jobs:
   # Posudek modelem. VE VLNĚ 18 VŽDYCKY PŘESKOČENÝ, viz hlavička souboru:
   # bez klíče ho přeskočí podmínka, s klíčem skončí na chybějícím
   # seo/posud.js nulou a bez artefaktu. Instalace Prime Agenta je doslova
-  # z lovec.yml (práce posud), včetně připnuté verze a otisku, aby se
+  # z hunter.yml (práce posud), včetně připnuté verze a otisku, aby se
   # nová verze nasazovala změnou obou řádků na všech místech naráz.
   posud:
     name: Posudek modelem

@@ -6,7 +6,7 @@
 
    Proč vlastní soubor: proces, který mluví s cizím serverem, drží token,
    a chci mít na jedné obrazovce všechno, co s tím tokenem může udělat.
-   Je to totéž rozdělení jako u Lovce, kde čtení webu bydlí v lovec/zdroje.
+   Je to totéž rozdělení jako u Lovce, kde čtení webu bydlí v hunter/zdroje.
 
    ZÁMKY, každý je tu z konkrétního důvodu:
 

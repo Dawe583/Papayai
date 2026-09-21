@@ -57,12 +57,12 @@ zakazky s terminem, lhutu, slib a nalez (podstrcit data v testu),
 
 ## F2: Lovce na 5+ portalu
 
-Vlastni: `lovec/zdroje/portaly.js` (novy), `lovec/schema.json`
-(pokud pribyde pole), `lovec/nasucho.js` (testy noveho zdroje).
+Vlastni: `hunter/zdroje/portaly.js` (novy), `hunter/schema.json`
+(pokud pribyde pole), `hunter/nasucho.js` (testy noveho zdroje).
 
 Dnes Lovce cte Hlidac statu (jediný zdroj plynuci do appky) a tri
 zdroje jen do surovych dat. Novy citac `portaly.js` pridej hledani
-na soukromych trzich pres SERPER API (klic jiz Lovec ma, brief.js ho
+na soukromych trzich pres SERPER API (klic jiz Hunter ma, brief.js ho
 pouziva stejnym zpusobem):
 
 | Portal | Dotaz | Poznamka |
@@ -76,7 +76,7 @@ pouziva stejnym zpusobem):
 
 Pravidla zdroje (taz sama jako Hlidac):
 
-- ETag/Last-Modified pamet do `lovec/data/zdroje-stav.json`.
+- ETag/Last-Modified pamet do `hunter/data/zdroje-stav.json`.
 - Surova odpoved do artefaktu, do retezce jde jen to, co overi posudek.
 - Kazdy vysledek: titulek, URL, shrnuti, datum; dedupe pres hash URL
   i normalizovane titulky (ten samy inzerat na dvou portalech je
@@ -87,14 +87,14 @@ Pravidla zdroje (taz sama jako Hlidac):
 - nasucho.js: fixture odpovedi SERPERU (bez siti), testy dedupe,
   ETagu a prahu.
 
-Hotovo kdyz: `node lovec/nasucho.js` probehne s novymi kontrolami
+Hotovo kdyz: `node hunter/nasucho.js` probehne s novymi kontrolami
 zeleně (site bez site nejsou soucast behu), schema.json overeni
 prochazi.
 
 ## F3: Mozek na OpenRouteru s modelem 0x alpha
 
-Vlastni: `lovec/mozek.js`, `lovec/README.md`,
-`.github/workflows/lovec.yml`.
+Vlastni: `hunter/mozek.js`, `hunter/README.md`,
+`.github/workflows/hunter.yml`.
 
 Mozek uz umi PRIME_PROVIDER=openrouter + OPENROUTER_API_KEY +
 PRIME_MODEL (preklad jmen pres models.json, neznama jmena projdou
@@ -107,7 +107,7 @@ beze zmeny). Uprava je tedy zapojeni a dokumentace:
   jeden radek, kdyz OpenRouter slug potvrzi (napr. openrouter/owl-alpha
   jako fallback volba). Chyba neznameho modelu z OpenRouteru se musi
   vypsat citelne s nazvem modelu, ne spadnout na syrovem JSON.
-- lovec.yml: promenne OPENROUTER_API_KEY a PRIME_* do sekce env
+- hunter.yml: promenne OPENROUTER_API_KEY a PRIME_* do sekce env
   jobs, kde je dnes ANTHROPIC_API_KEY; komentar proc jeden beh jeden
   klic (mozek.js prostredi() to jiz vynucuje).
 - README: oddil "Beh na OpenRouteru" - co nastavit, jak vyzkouset
@@ -115,7 +115,7 @@ beze zmeny). Uprava je tedy zapojeni a dokumentace:
 - nasucho: kontrola, ze prostredi() pusti OPENROUTER_API_KEY jen pri
   provider=openrouter a ze prelozModel() necha "0x-alpha" byt.
 
-Hotovo kdyz: node lovec/nasucho.js zelené, yml obsahuje env vazby,
+Hotovo kdyz: node hunter/nasucho.js zelené, yml obsahuje env vazby,
 README popisuje postup po kroku.
 
 ---

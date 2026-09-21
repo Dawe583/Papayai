@@ -1,6 +1,6 @@
 # SEO: řetěz, který jednou týdně přečte weby a zapíše /seo.json
 
-Smlouva modulu `seo/` v roli, jakou má `lovec/README.md` pro Lovce. Vznikla
+Smlouva modulu `seo/` v roli, jakou má `hunter/README.md` pro Lovce. Vznikla
 ve vlně 18 (`docs/41-vlna18.md`, oddíl 3.3, S1 až S7) jako dráha D6a; čtečku
 v appce a kartu na obrazovce Klienta (S8, S9) staví dráha D6b a její
 potřeby jsou v oddílu Předání níž.
@@ -51,7 +51,7 @@ kdo zapisuje, nemá klíč ani síť.
 
 | práce | soubor | co má v ruce | oprávnění |
 | --- | --- | --- | --- |
-| volba | `lovec/mapa.js` | jen zjistí, jestli je klíč | `contents: read` |
+| volba | `hunter/mapa.js` | jen zjistí, jestli je klíč | `contents: read` |
 | sber | `seo/sber.js` | `SEO_WEBY` z Variables, síť | `contents: read`, bez tajemství |
 | hodnoceni | `seo/hodnoceni.js` | artefakt extraktu, minulý `seo.json` | `contents: read`, bez sítě |
 | posud | `seo/posud.js` (neexistuje) | klíč k modelu | `contents: read`; ve vlně 18 vždy přeskočená |
@@ -59,13 +59,13 @@ kdo zapisuje, nemá klíč ani síť.
 
 Nahoře `permissions: {}`, `concurrency: seo`, cron pondělí 04:17 UTC
 a `workflow_dispatch`. Týdenní kadence kvůli hluku commitů (`tym.yml:55 až
-68`) a zátěži cizích serverů. Commit nese autora Dawe583 jako `lovec.yml`.
+68`) a zátěži cizích serverů. Commit nese autora Dawe583 jako `hunter.yml`.
 Zapisuje se jen při změně; prázdný seznam webů přes neprázdný se
 nezapíše bez `SEO_PRAZDNO=ano`.
 
 Práce posud je v souboru schválně už teď, aby měl `seo.yml` tvar, který
 bude platit i s modelem: je podmíněná klíčem a existencí `seo/posud.js`,
-a ten ve vlně 18 není. Instalace Prime Agenta je doslova z `lovec.yml`
+a ten ve vlně 18 není. Instalace Prime Agenta je doslova z `hunter.yml`
 (připnutá verze a otisk), aby se nová verze nasazovala na všech místech
 naráz.
 
@@ -293,12 +293,12 @@ vrací 0).
 
 Další brány dráhy: `python3 preview/fikce.py seo/ docs/42-seo.md` 0,
 `python3 preview/_pomlcky.py seo/ docs/42-seo.md .github/workflows/seo.yml`
-0, `node lovec/nasucho.js` beze změny (208 ověření, 0), `grep permissions
+0, `node hunter/nasucho.js` beze změny (241 ověření, 0), `grep permissions
 .github/workflows/seo.yml` jedno právo zápisu v zapis a žádné `secrets`
 v sber, hodnoceni a zapis.
 
 Naměřený stav po vlně 18 i s cestami k logům, včetně čísla
-`lovec/nasucho.js` po dráze D7: `docs/41-vlna18.md`, oddíl 12.
+`hunter/nasucho.js` po dráze D7: `docs/41-vlna18.md`, oddíl 12.
 
 ## Co se přebírá z claude-seo a co ne
 
@@ -345,7 +345,7 @@ Naměřený stav po vlně 18 i s cestami k logům, včetně čísla
 
 ## Co zbývá
 
-- `seo/posud.js` a `seo/plan.js` (model přes `lovec/mozek.js`
+- `seo/posud.js` a `seo/plan.js` (model přes `hunter/mozek.js`
   s `--no-tools`; plan s nástroji až po rozhodnutí v docs/13): vlna 19.
 - PageSpeed Insights, Search Console, IndexNow, Playwright: dva řádky
   tady a nic v kódu, dokud nebude klíč a důvod.

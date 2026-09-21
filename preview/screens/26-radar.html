@@ -37,14 +37,14 @@
      jednotlivého nálezu v souboru vůbec není: stáří má celý soubor,
      jedno pro všechny. Lhůta navíc je to, co z radaru dělá přístroj,
      protože co je u středu, to za chvíli odletí. Kdy naposledy běžel
-     Lovec, říká řádek pod přístrojem, tam to stáří patří.
+     Hunter, říká řádek pod přístrojem, tam to stáří patří.
 
      Velikost tečky je částka. Nulová částka je běžný a poctivý stav,
      zakázky malého rozsahu se s cenou nezveřejňují, a proto má i tečka
      bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
      údaje udělala chybějící nález.
 
-     Prázdno je stav, ale MLUVÍCÍ stav (změna z 31. 8. 2026). Když Lovec
+     Prázdno je stav, ale MLUVÍCÍ stav (změna z 31. 8. 2026). Když Hunter
      ještě neběžel nebo je telefon offline, zůstane přístroj prázdný
      a řádek pod ním řekne, co se ví. Žádná chybová hláška, nic
      neblokuje vykreslení. Prázdný text v desce ale říká, KTERÝ ze
@@ -821,18 +821,9 @@
             </div>
           </div>
 
-          <!-- Popisek k přístroji: kdy naposledy Lovec běžel. Stáří souboru
-               sem patří, ne do ciferníku. -->
-          <!-- LOVEC PRÁVĚ BĚŽÍ: popisek q-trpyt místo věty o stáří
-               (Kokonut UI text-shimmer.tsx 1.0.0). Paprsek na ciferníku
-               se v té chvíli otáčí, ale otáčí se tiše a z obrazovky
-               nejde přečíst PROČ; trpyt to řekne slovem a odejde
-               s paprskem. Přechod v textu jde --ink na --ink-3 a zpět,
-               tedy nikdy pod --ink-3 (check.js měří nejtmavší bod).
-               Přepíná je 90-radar.js podle hleda(), takže obojí naráz
-               nikdy nestojí. -->
-          <b class="q-trpyt center mt1" data-p="behTrpyt" hidden>Hunter running</b>
-          <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
+          <!-- Skutečná synchronizace dat, nikoli odhad běhu vzdáleného Hunteru. -->
+          <b class="q-trpyt center mt1" data-p="behTrpyt" hidden>Syncing data</b>
+          <div class="pod center mt1" data-p="beh">No findings received.</div>
         </div>
 
           <div class="hero-info">
@@ -845,29 +836,6 @@
                   <span class="lbl">findings<br>out there</span>
                 </div>
               </div>
-              <!-- CO LOVEC PRÁVĚ DĚLÁ (Kokonut UI text-rotate / thinking
-                   text, rodina q-mysli z preview/kokonut.css). Věty se
-                   střídají po 1,5 s, příchod 225 ms zdola 12 bodů,
-                   odchod 195 nahoru; tuš jde --ink na --ink-3 a zpět,
-                   nikdy pod --ink-3.
-
-                   NENÍ TO PŘEDSTÍRÁNÍ POKROKU. Lovec běží venku
-                   v Actions a appka o jeho krocích nic neví, takže se
-                   nepíše "hotovo 3 ze 4", ale tři věty o tom, co ta
-                   práce obnáší; je to popis, ne měřidlo. Kreslí se JEN
-                   tehdy, když se venku doopravdy sahá pro soubor
-                   (90-radar.js hleda()), jinak by to byla atrakce
-                   (hlavička souboru, bod 3). -->
-              <!-- ZNAČKA data-mysli TU SCHVÁLNĚ NENÍ. kokonut.js si rodinu
-                   navěsí podle ní sám a mysli() se rozjede hned, i na
-                   schovaném prvku: byl by to nekonečný časovač, který
-                   každých 1,5 s přepíše text, i když Lovec neběží.
-                   Doktrína dovoluje smyčku jen u čekání a jen dokud se
-                   čeká, a brána preview/projdi.js čeká na klidný DOM,
-                   takže by se na Radaru nedočkala. Značku i chování
-                   nasazuje a zase sundává 90-radar.js v kresliBezi(). -->
-              <span class="q-mysli mt1" data-p="zvenkuMysli" hidden
-                    data-vety='["Reading listings","Comparing to the price list","Composing findings"]'></span>
             </div>
 
             <!-- Hlavní číslo polohy Termíny: počet povinností, které už
@@ -942,7 +910,7 @@
              ně nikdo neručí. -->
         <div class="q-alert varovani" data-p="stare" hidden>
           <span class="znak">!</span>
-          <span class="telo" data-p="stareText">Hunter has not run since August 23. These findings may be closed.</span>
+          <span class="telo" data-p="stareText">These findings may be closed by now.</span>
         </div>
 
         <!-- FILTR NÁLEZŮ JAKO ŘADA ŠTÍTKŮ (q-filtry, knihovna.css:4105,
@@ -1040,26 +1008,9 @@ __|</pre>
                (shoda.js měří na bod). -->
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>
-          <b data-p="prazdnoNadpis">Nothing on the horizon</b>
-          <!-- PRÁZDNO MLUVÍ (změna z 31. 8. 2026). Tady stála jedna
-               nehybná věta o tom, že Lovec čte zakázky týdně, takže
-               obrazovka vypadala úplně stejně ve čtyřech různých
-               situacích: Lovec doběhl a nic nenašel, Lovec vůbec
-               neběžel, telefon je offline, a soubor je tak starý, že
-               se z něj nálezy už nekreslí. Změřeno 31. 8. 2026:
-               posledních 27 běhů Lovce skončilo stavem failure a
-               obrazovka o tom neřekla ani slovo.
-
-               Text sem píše vetaPrazdna() v moduly/90-radar.js, protože
-               jediná pravda, kterou o tom appka má, je den vzniku
-               souboru a jeho stáří. Věta ve fragmentu je návrhová
-               pravda, tedy jak to vypadá v tom nejběžnějším případě. -->
-          <div data-p="prazdnoProc">Hunter ran August 23 and found nothing worth a reply.</div>
-          <!-- Co s tím. Píše se jen tehdy, když je co dělat, tedy když
-               Lovec neběžel nebo je soubor za stropem stáří; u čerstvého
-               prázdna je správná odpověď počkat a návod by z běžného
-               týdne udělal poruchu. -->
-          <div class="mt2" data-p="prazdnoCoSTim" hidden>Set OPENROUTER_API_KEY and HLIDAC_TOKEN in the repository secrets, then check the Lovec run in GitHub Actions.</div>
+          <b data-p="prazdnoNadpis">No active findings</b>
+          <div data-p="prazdnoProc">No Hunter findings are available in the synchronized database yet.</div>
+          <div class="mt2" data-p="prazdnoCoSTim" hidden>Check the Hunter service on Raspberry Pi and the Supabase connection.</div>
         </div>
 
         <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
@@ -1186,7 +1137,7 @@ __|</pre>
            ============================================================
            CO CHYBĚLO. Pipeline appky začíná zakázkou ve fázi inquiry,
            tedy věcí, která už má číslo. Do appky se proto dostane jenom
-           to, co Lovec našel venku, nebo to, co už je zakázka; poptávka,
+           to, co Hunter našel venku, nebo to, co už je zakázka; poptávka,
            která přišla telefonem, přes doporučení nebo z formuláře na
            webu, neměla kam spadnout a žila v hlavě, dokud z ní nebyla
            nabídka.
@@ -1390,7 +1341,7 @@ dsak.tech</div>
 
       <!-- BOK 1: s kym mluvim. Fakta, ne vety: odkud protejsek je, jakou
            praci z toho sablona odhadla, a u nalezu i za kolik a do kdy.
-           Odhad se pise rovnou, protoze stoji na klicovych slovech
+           Odhad se pise rovnou, protoze stoji na klicovych shunterh
            a splest se muze; kdo ho vidi, pozna chybu driv, nez odesle. -->
       <div class="deska-bok mt3">
         <span class="lbl">Contact</span>

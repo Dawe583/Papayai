@@ -455,7 +455,7 @@ commitů, počty PR a issues a jména větví.
   aktivity o soukromé práci vypovídají. Kdo appku nasadí veřejně nad
   privátním repozitářem, musí buď `/tym.json` zavřít za přihlášení, nebo
   GitHubovou část vypnout.
-- `.vercelignore` vylučuje `lovec/`, ale **nevylučuje `tym/`**, takže se
+- `.vercelignore` vylučuje `hunter/`, ale **nevylučuje `tym/`**, takže se
   na web nasazují i sběrné skripty. U Lovce se to schválně nedělá.
 - `vercel.json` má `Cache-Control: no-store` pro `/nalezy.json`, ale
   **pro `/tym.json` ne**, takže mezi appku a hodinový soubor může vlézt

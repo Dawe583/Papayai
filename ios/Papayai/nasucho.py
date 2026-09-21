@@ -11,7 +11,7 @@ prázdna, že soubory, na které projekt ukazuje, doopravdy leží na disku,
 a že v nastavení stojí ta čtveřice hodnot, na které stojí slib "otevřít
 a zmáčknout Cmd R".
 
-Je to táž role, jakou má lovec/nasucho.js a tym/nasucho.js: chytit vadu,
+Je to táž role, jakou má hunter/nasucho.js a tym/nasucho.js: chytit vadu,
 která by se jinak našla až na cizím stroji.
 """
 import json

@@ -1,0 +1,40 @@
+[Unit]
+Description=Papayai Hunter, canonical Supabase discovery
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=papayai-hunter
+StateDirectoryMode=0700
+RuntimeDirectory=papayai-hunter
+RuntimeDirectoryMode=0700
+WorkingDirectory=/opt/papayai-runtime
+EnvironmentFile=/etc/papayai-runtime/nvidia.env
+EnvironmentFile=/etc/papayai-runtime/database.env
+EnvironmentFile=/etc/papayai-runtime/hunter.env
+Environment=HUNTER_DATA_DIR=/var/lib/papayai-hunter
+ExecStart=/usr/bin/flock -n -E 75 /run/papayai-hunter/run.lock /usr/bin/node --dns-result-order=ipv4first /opt/papayai-runtime/hunter/beh.js
+TimeoutStartSec=90min
+TimeoutStopSec=30
+KillMode=control-group
+Restart=on-failure
+RestartSec=60
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryMax=768M
+TasksMax=64

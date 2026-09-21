@@ -2173,7 +2173,7 @@
    (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
    odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
    šířky dialog 162 bodů široký, tedy proužek, do kterého se věta
-   zalomí po dvou slovech. */
+   zalomí po dvou shunterh. */
 .q-dialog {
   width: 100%;
   max-width: 444px;
@@ -3419,6 +3419,21 @@ body.plochy :where(.q-vizitka) { padding: calc(12px - var(--plat-ram, 0px)); }
 body.plochy :where(.q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys))) {
   padding: calc(6px - var(--plat-ram, 0px)) calc(16px - var(--plat-ram, 0px));
 }
+/* Callout is a quiet plate too; its semantic left stripe remains the
+   visible edge while the other sides carry the plate frame. */
+body.plochy .q-callout {
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
+  border-left: 3px solid var(--ink-3);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--sk-1) !important;
+  padding: calc(10px - var(--plat-ram)) calc(12px - var(--plat-ram));
+}
+body.plochy .q-callout.uspech { border-left-color: var(--uspech); }
+body.plochy .q-callout.pozor { border-left-color: var(--pozor); }
+
 /* Barevný štítek a barevné hlášení si výplň nechávají a berou si jen
    lesk. Kdyby dostaly bílý materiál, zmizel by z nich stav, a stav je
    to jediné, proč jsou barevné. */

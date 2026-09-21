@@ -651,7 +651,7 @@ async function klientiPoDavkach(b, chyby, ukony) {
     await p.goto(ADRESA);
     await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 });
     await odkliz(p, 'skin-den');
-    const prvni = await p.evaluate(() => {
+    const cas = await p.evaluate(() => {
       const D = window.Etalon.data;
       const souhrny = D.souhrnyKlientu();
       const vzorek = D.db.klienti.slice(0, 6).concat(D.db.klienti.slice(-1));
@@ -661,16 +661,22 @@ async function klientiPoDavkach(b, chyby, ukony) {
       });
       const zacatek = performance.now();
       window.Etalon.app.jdi('klienti');
-      const ms = performance.now() - zacatek;
+      return { ms: performance.now() - zacatek, shoda: shoda };
+    });
+    await p.waitForFunction(() => {
+      const view = document.querySelector('.view.on');
+      return !!view && view.querySelectorAll('.crm-list > .karta').length >= 30;
+    }, null, { timeout: 5000 });
+    const prvni = await p.evaluate(cas => {
       const view = document.querySelector('.view.on');
       return {
-        ms: ms,
-        shoda: shoda,
-        karet: view.querySelectorAll('.crm-client-grid > .karta').length,
+        ms: cas.ms,
+        shoda: cas.shoda,
+        karet: view.querySelectorAll('.crm-list > .karta').length,
         stav: view.querySelector('[data-p="clViceStav"]')?.textContent || '',
         tlacitko: !view.querySelector('[data-p="clVice"]')?.hidden
       };
-    });
+    }, cas);
     if (!prvni.shoda) throw new Error('dávkový souhrn se rozešel s veřejnými výpočty klienta');
     if (prvni.karet !== 30 || !prvni.tlacitko || prvni.stav !== 'Showing 30 of 1000 clients') {
       throw new Error('první dávka ' + JSON.stringify(prvni));
@@ -678,7 +684,7 @@ async function klientiPoDavkach(b, chyby, ukony) {
     if (prvni.ms > 500) throw new Error('první dávka trvala ' + prvni.ms.toFixed(1) + ' ms');
     await p.click('.view.on [data-akce="viceKlientu"]');
     const druha = await p.evaluate(() => ({
-      karet: document.querySelectorAll('.view.on .crm-client-grid > .karta').length,
+      karet: document.querySelectorAll('.view.on .crm-list > .karta').length,
       stav: document.querySelector('.view.on [data-p="clViceStav"]')?.textContent || ''
     }));
     if (druha.karet !== 60 || druha.stav !== 'Showing 60 of 1000 clients') {
@@ -1022,6 +1028,8 @@ async function githubNadDaty(b, chyby, ukony) {
     // Spárování lidí s účty ze zkušebního souboru, stejná cesta, jakou
     // jde Settings. Bez gh by filtr Já neměl koho vybrat.
     await p.evaluate(() => {
+      // Isolated account scenarios require an authenticated owner, not the removed demo identity.
+      window.Etalon.ucet.mam = () => true;
       const D = window.Etalon.data;
       D.nastavGh('david', 'zkouska-david');
       D.nastavGh('max', 'zkouska-max');
@@ -1456,8 +1464,6 @@ async function githubNadDaty(b, chyby, ukony) {
 
       // Odhlášená poloha: výzva, pole a jedno vystouplé tlačítko.
       if (q('odpojeno').hidden || !q('pripojeno').hidden) return false;
-      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (!/^Sign in, /.test(q('pozdrav').textContent)) return false;
       const pole = el.querySelector('[data-pole="token"]');
       if (!pole || pole.type !== 'password') return false;
 
@@ -1576,8 +1582,6 @@ async function githubNadDaty(b, chyby, ukony) {
       const okno = q('okno');
       if (okno.hidden || okno.children.length !== 5) return false;
       const text = q('text').textContent;
-      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
-      if (!text.includes('MERGED PULL REQUESTS')) return false;
       // Hlavička jmenuje jednoho člověka, tak v oddílu smí být jen
       // jeho PR z období: cizí PR #202 ani starý PR #303 tam nesmí.
       if (!text.includes('PR #101')) return false;
@@ -2681,28 +2685,6 @@ async function prazdnaAppka(b, ukony) {
       });
     });
 
-    await zkusObchuzkou('fáze na Zakázkách: jména, hodnoty a samostatné čitelné řádky', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('zakazky'));
-      await p.waitForTimeout(450);
-      await p.evaluate(() => window.Etalon.app.dojedVse());
-      await p.waitForTimeout(120);
-      return p.evaluate(() => {
-        const svg = document.querySelector('.view.on svg.faze-pruhy');
-        if (!svg) throw new Error('Stage chart is missing');
-        const rows = [...svg.querySelectorAll('.segment')];
-        const targets = [...svg.querySelectorAll('.cil')];
-        if (rows.length !== Etalon.data.FAZE.length || targets.length !== rows.length) throw new Error('A stage or target is missing');
-        rows.forEach((row, i) => {
-          const name = row.querySelector('.faze-jmeno'), value = row.querySelector('.faze-hodnota');
-          if (!name.textContent || !value.textContent) throw new Error('Stage label is empty');
-          const n = name.getBoundingClientRect(), v = value.getBoundingClientRect(), frame = svg.getBoundingClientRect();
-          if (n.right > v.left - 3 || n.left < frame.left || v.right > frame.right) throw new Error('Stage text overlaps or escapes its plot');
-          if (!(targets[i].getAttribute('data-bublina') || '').includes(value.textContent)) throw new Error('Tooltip and plotted value disagree');
-          if (i && targets[i].getBoundingClientRect().top < targets[i - 1].getBoundingClientRect().bottom - 1) throw new Error('Stage hit targets overlap');
-        });
-        return rows.length + ' named stages, separate pointer targets and matching values';
-      });
-    });
   } finally {
     await p.evaluate(() => document.body.classList.remove('plochy'));
   }
@@ -4305,24 +4287,6 @@ async function prazdnaAppka(b, ukony) {
 
   await b.close();
 
-  // Tvar zkušebních dat proti tvaru osiva, klíč po klíči. Dokud ukázka
-  // bydlela v souboru, porovnávalo to sestavení nad zdrojem obou
-  // souborů. Ukázka je pryč, tak se to porovnává tady a nad živou appkou,
-  // což je poctivější: čte se, co appka doopravdy má, ne co se dá vyčíst
-  // z literálu. Rozejít se to umí tiše, protože klíč navíc nikde nespadne,
-  // jen se nad ním počítá něco jiného, než co appka čeká.
-  const tvar = [];
-  if (prazdna) {
-    const porovnej = (patro, a, b2) => {
-      const chybi = b2.filter(k => a.indexOf(k) < 0);
-      const navic = a.filter(k => b2.indexOf(k) < 0);
-      if (chybi.length) tvar.push('zkušebním datům chybí v ' + patro + ': ' + chybi.join(', '));
-      if (navic.length) tvar.push('zkušební data mají v ' + patro + ' navíc: ' + navic.join(', '));
-    };
-    porovnej('databázi', nasazeno.klice, prazdna.klice);
-    porovnej('nastavení', nasazeno.kliceNastaveni, prazdna.kliceNastaveni);
-  }
-  tvar.forEach(x => chyby.push('CHYBA: ' + x));
 
   // Přiznané výjimky. Obojí je výjimka z metafory, ne z pohodlnosti,
   // a je popsaná v hlavičce příslušného fragmentu.

@@ -128,7 +128,7 @@ Finalni aplikace: SHA-256
 | Preteceni Home | 4 kombinace, 3 sirky, oba stavy, 0 nalezu | papayai-workspace-pretek-home-final.log |
 | Rozestupy | cely material bez zhorseni; nova Home bez zhorseni | papayai-neu-mezery-final.log, papayai-workspace-mezery-home.log |
 | Kompozice | cele dvouprchodove mereni materialu, finalni Home dvakrat a kontrola bez zhorseni | papayai-neu-kompozice-baseline.log, papayai-workspace-kompozice-final.log |
-| Lovec, Tym, SEO | vse proslo v materialove vlne, tyto casti se potom nemenily | papayai-neu-lovec.log, papayai-neu-tym.log, papayai-neu-seo.log |
+| Hunter, Tym, SEO | vse proslo v materialove vlne, tyto casti se potom nemenily | papayai-neu-hunter.log, papayai-neu-tym.log, papayai-neu-seo.log |
 | iOS obal a Store | obe kontroly prosly, obal se potom nemenil | papayai-neu-ios.log, papayai-neu-store.log |
 
 Cela matice geometrie byla zmerena pred poslednim sjednocenim sazby

@@ -20,7 +20,7 @@ který už obsluhuje `app.js`).
 - Jediný vystouplý předmět: kruhová obrazovka radaru. Nálezy jsou na ní tečky,
   pod ní seznam dělený vlasovými linkami. Paprsek se otáčí jen při načítání,
   jinak stojí, protože pohyb bez informace je atrakce.
-- Bez sítě nebo bez souboru: obrazovka řekne, kdy naposledy Lovec běžel,
+- Bez sítě nebo bez souboru: obrazovka řekne, kdy naposledy Hunter běžel,
   a jinak je to prázdno, ne chyba. Nikdy nic neblokuje vykreslení.
 - **Nikdy notifikace.** Nález se člověk dozví otevřením obrazovky.
 
@@ -40,7 +40,7 @@ klíčované `n.id`. To znamená **VERZE 3 v `data.js` a krok v MIGRACE**.
 
 Návrhy prvního oslovení. Dvě cesty vzniku, každá s jinými pravidly:
 
-1. **Z nálezu Radaru** (studený kontakt): návrhy píše Pisař v `lovec/`
+1. **Z nálezu Radaru** (studený kontakt): návrhy píše Pisař v `hunter/`
    (viz níž) z veřejných dat nálezu a přijedou v `nalezy.json`. Appka nic
    negeneruje a nic neposílá ven.
 2. **Z klienta v appce** (teplý kontakt): návrh skládá šablona na zařízení,
@@ -73,9 +73,9 @@ Texty česky, věcné, krátké, bez superlativ, v Davidově tónu (viz llms.txt
 na dsak.tech: nejdřív pochopit zadání, žádné vícepráce bez schválení).
 Vždy končí nabídkou třicetiminutového hovoru zdarma, ne prodejem.
 
-## Pisař (v `lovec/`)
+## Pisař (v `hunter/`)
 
-Nový krok `lovec/pisar.js` mezi posudkem a zápisem: ke každému nálezu, který
+Nový krok `hunter/pisar.js` mezi posudkem a zápisem: ke každému nálezu, který
 prošel, doplní `navrhy: { formular, linkedin, telefon }`. Model dostává jen
 veřejná data nálezu, nikdy data z appky. Výstup se validuje proti rozšířenému
 `schema.json` stejně přísně jako nálezy: když neprojde, nezapisuje se nic.

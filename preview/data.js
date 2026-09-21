@@ -2826,7 +2826,7 @@ window.Etalon = window.Etalon || {};
       });
     });
     radarStav().nalezy.forEach(function (n) {
-      // Lhůta nálezu smí chybět (lovec/schema.json nese do: null).
+      // Lhůta nálezu smí chybět (hunter/schema.json nese do: null).
       // Bez dne není co do kalendáře psát a vymyslet ho by bylo horší
       // než mlčet.
       if (!n.do) return;
@@ -4864,7 +4864,7 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Stav Radaru pro obrazovku. Nálezy zvenku bez schovaných, u každého
-      to, jestli je přijatý, a kdy naposledy Lovec venku běžel.
+      to, jestli je přijatý, a kdy naposledy Hunter venku běžel.
 
       Prázdný seznam není chyba a nemá vlastní hlášku: bez sítě, bez
       souboru a bez nálezů vypadá obrazovka stejně, protože ve všech

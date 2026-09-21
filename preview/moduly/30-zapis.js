@@ -218,7 +218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ' /_/';
 
   function prazdno(nadpis, veta, kam) {
-    return '<div class="prazdno neu-card-well">' +
+    return '<div class="prazdno">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }

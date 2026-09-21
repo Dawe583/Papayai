@@ -323,7 +323,7 @@ window.Etalon = window.Etalon || {};
   // TELEFON
   //
   // Osnova, ne text ke čtení. Předčítaný telefonát je poznat po třech
-  // slovech a je horší než žádný.
+  // shunterh a je horší než žádný.
   //
   // První bod osnovy je pokaždé, že se volá na veřejně zveřejněné
   // číslo. Je to připomínka pravidla, ne zdvořilost: ČTÚ pokutoval

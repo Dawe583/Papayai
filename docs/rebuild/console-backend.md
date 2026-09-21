@@ -137,7 +137,7 @@ All requested commands completed with exit 0. No gate definitions,
 baselines, or production data were modified to pass them.
 
 - `node preview/sklad-nasucho.js`: persistence regression scenarios pass.
-- `node lovec/nasucho.js`: all checks pass.
+- `node hunter/nasucho.js`: all checks pass.
 - `node tym/nasucho.js`: all checks pass.
 - `node seo/nasucho.js`: all 140 checks pass.
 - `python3 ios/Papayai/nasucho.py`: wrapper integrity checks pass.
@@ -145,7 +145,7 @@ baselines, or production data were modified to pass them.
   secret findings in 398 scanned text files.
 
 Logs: `/tmp/papayai-console-backend-test.log`,
-`/tmp/papayai-console-lovec.log`, `/tmp/papayai-console-tym.log`,
+`/tmp/papayai-console-hunter.log`, `/tmp/papayai-console-tym.log`,
 `/tmp/papayai-console-seo.log`, `/tmp/papayai-console-ios.log`,
 `/tmp/papayai-console-store.log`.
 

@@ -108,8 +108,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var otisk = jmeno + '|' + JSON.stringify(data);
     if (host.dataset.otisk === otisk) return true;
     host.dataset.otisk = otisk;
+    /* Modulové kresby nemají data v HTML, ale změna šířky plátu musí
+       umět zopakovat stejnou kresbu. Atribut je pracovní kopie, ne veřejný
+       zdroj dat; při dalším kreslení se přepíše spolu s otiskem. */
+    host.setAttribute('data-data', JSON.stringify(data));
+    host.setAttribute('data-volby', JSON.stringify(volby || {}));
+    if (jmeno === 'rozptyl') host.setAttribute('data-kresba-pruzna', '1');
     K2[jmeno](host, data, volby || {});
     host.setAttribute('data-kresba-hotovo', '1');
+    host.setAttribute('data-kresba-okno', String(window.innerWidth));
     return true;
   }
 
@@ -1980,10 +1987,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var jakPlati = plati(k.id);
       var utraceno = utratil(k.id);
 
-      /* NADPIS PO SLOVECH (motion.dev/docs/split-text, Motion 12.23;
+      /* NADPIS PO SHUNTERH (motion.dev/docs/split-text, Motion 12.23;
          P.slova v pohyb.js). Jméno klienta je nadpis obrazovky a je
          to jediný text detailu, který má vlastní pohyb; řádky ani
-         částky se po slovech nepíšou. P.slova sama pozná, že se text
+         částky se po shunterh nepíšou. P.slova sama pozná, že se text
          nezměnil (data-slova), takže se smí volat při každém kresli(),
          a víceřádkové jméno přeskočí, aby nezměnila zalomení. */
       pis(el, 'jmeno', k.jmeno);
@@ -2763,19 +2770,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       esc(st.text) + '</span></span></div></div>';
   }
 
-  // Filtr Já a Všichni. Je to dvojice popisků nad seznamem, ne dvě
-  // tlačítka, a kreslí se jen tehdy, když je v seznamu víc lidí než jeden. Nad prázdnou
-  // appkou se proto nekreslí vůbec, a to je záměr: přepínač nad nulou
-  // řádků je šum. Slot se v takovém případě nechá prázdný, protože
-  // geometrie prázdného filtru je nula, viz .filtr:empty ve fragmentu.
+  // Filtr Já a Všichni je dvojice skutečných tlačítek nad seznamem
+  // a kreslí se jen tehdy, když je v seznamu víc lidí než jeden. Nad
+  // prázdnou appkou se proto nekreslí vůbec: přepínač nad nulou řádků
+  // je šum. Slot se v takovém případě nechá prázdný.
+  //
+  // Třída neu-btn je stejná smlouva jako ve fragmentu a drží cíl 44
+  // bodů. Samotná stará třída kdo nechávala prohlížeč vykreslit tlačítka
+  // vysoká jen 20 bodů. Kdo zůstává jako háček pro stav a pohyb.
   //
   // Poloha se do značek nepíše, přehazuje se až třídou. Kdyby ji nesl
   // zápis, přepnutí by slova přepsalo a prstu by to bylo jedno, ale
   // klávesnici ne: zaostření by spadlo z tlačítka, které se právě
   // stisklo, na začátek obrazovky.
   var KOD_FILTRU =
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Mine</button>' +
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Everyone</button>';
+    '<button class="neu-btn kdo" type="button" data-akce="kdo" data-kdo="ja">Mine</button>' +
+    '<button class="neu-btn kdo" type="button" data-akce="kdo" data-kdo="vsichni">Everyone</button>';
 
   function kresliFiltr(el, klic, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');

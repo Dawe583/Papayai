@@ -2,11 +2,11 @@
 
    Cesty, čtení a zápis JSONu, datum a spánek. Nic chytrého, jen jedno
    místo, odkud si to berou oba kroky řetězu, aby se cesty k souborům
-   nerozešly. Opsáno od lovec/spolecne.js, a schválně opsáno, ne sdíleno:
-   Lovec a Tým jsou dva nezávislé řetězy a jeden nemá padat na tom, co
+   nerozešly. Opsáno od hunter/spolecne.js, a schválně opsáno, ne sdíleno:
+   Hunter a Tým jsou dva nezávislé řetězy a jeden nemá padat na tom, co
    si druhý přepíše.
 
-   Bez jediné závislosti, stejně jako Lovec. Proces, který čte cizí data,
+   Bez jediné závislosti, stejně jako Hunter. Proces, který čte cizí data,
    má mít co nejmenší plochu k napadení, a každá knihovna navíc je cizí
    kód v tom nejcitlivějším místě řetězu. Node 22 umí fetch sám a ověření
    schématu je pár desítek řádků, tak ať to tak zůstane. */

@@ -133,7 +133,7 @@ POVOLENE = {
     # prihlasuje. Je to jeho vlastni udaj, ne vymysleny zaznam.
     "david@dsak.tech",
     # Adresa autora commitu, kterou predepisuje CLAUDE.md (oddil
-    # Autorstvi commitu) a kterou nesou workflow lovec.yml, tym.yml
+    # Autorstvi commitu) a kterou nesou workflow hunter.yml, tym.yml
     # a seo.yml v kroku commitu. Vzor mailu vyse nezna plus, takze ji
     # hlidac vidi bez "62934141+" pred zavinacem: fikce.py nad
     # .github/workflows/seo.yml hlasil 5. zari 2026 jeden nalez
@@ -901,28 +901,11 @@ START = (
 )
 
 
-def osivo_nalezy() -> str:
-    """Snímek nalezy.json do sestavení jako JSON. Když soubor chybí nebo
-    se nepodaří přečíst, vkládá se prázdný objekt, nikdy se nespadne
-    sestavení: appka umí žít bez nálezů, to je její normální stav.
-    Živý soubor z Lovce má přednost, tenhle je jen záloha pro offline
-    a disk, viz app.js (zvenkuNacti)."""
-    cesta = pathlib.Path("nalezy.json")
-    try:
-        data = json.loads(cesta.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or "nalezy" not in data:
-            return "{}"
-        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    except Exception:
-        return "{}"
 
 
 def osivo_tym() -> str:
-    """Snímek tym.json do sestavení jako JSON, doslovný protějšek
-    osivo_nalezy() nad druhým souborem. Když soubor chybí nebo se
-    nepodaří přečíst, vkládá se prázdný objekt, sestavení se nikdy
-    nezastaví: tymZpracuj({}) v app.js vrátí null a obrazovka se chová
-    přesně jako dneska.
+    """Snímek tym.json do sestavení. Když soubor chybí nebo se nepodaří
+    přečíst, vkládá se prázdný objekt; tymZpracuj({}) v app.js vrátí null.
 
     Proč to vzniklo: app.js (tymNacti) čte window.Etalon.tymOsivo od
     zadání B4, ale nikdo ho nevyráběl, takže ta půlka byla nečinná.
@@ -1456,7 +1439,7 @@ def sestav_appku(css: str) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
 <!-- POŘADÍ ROZHODUJE. Prohlížeč bere PRVNÍ theme-color, jehož media
@@ -1502,19 +1485,10 @@ window.Etalon.sestaveni = "%s";
 // identifikátor, na kterém stojí všechny soubory. Kdo píše text pro
 // člověka, ať sáhne sem, ne aby si jméno psal do řetězce znovu.
 window.Etalon.jmeno = "%s";
-// SNÍMEK NÁLEZŮ ZE SESTAVENÍ (docs/26-vlna6.md). Živý soubor /nalezy.json
-// má přednost, když je dosažitelný; tenhle snímek zachrání Radar offline
-// a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
-// se týž kontrolou stáří třiceti dní jako živý soubor.
-window.Etalon.zvenkuOsivo = %s;
-// SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4). Táž cesta
-// jako u nálezů o řádek výš. Čte ho app.js (tymNacti) a živý /tym.json
-// má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
-// je snímek jediné, z čeho Team vykreslí čísla.
+// SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4).
+// Živý /tym.json má přednost; obal přes papayai: používá tento snímek.
 window.Etalon.tymOsivo = %s;
-// SNÍMEK SEO ZE SESTAVENÍ (docs/42-seo.md, S8). Táž cesta jako u nálezů
-// a týmu výš. Čte ho app.js (seoNacti), živý /seo.json má přednost;
-// do prvního běhu seo.yml je to prázdný objekt a karta SEO mlčí.
+// SNÍMEK SEO ZE SESTAVENÍ (docs/42-seo.md, S8). Živý /seo.json má přednost.
 window.Etalon.seoOsivo = %s;
 %s
 </script>
@@ -1536,7 +1510,6 @@ window.Etalon.seoOsivo = %s;
         START,
         SESTAVENI,
         JMENO,
-        osivo_nalezy(),
         osivo_tym(),
         osivo_seo(),
         skripty,
@@ -1852,7 +1825,7 @@ def sestav_galerii(css: str) -> str:
 
 
 # ============================================================
-def orazitkuj_obsluhu(app: str) -> str:
+def sestav_obsluhu(app: str) -> str:
     """Jméno keše servisní obsluhy odvodí z obsahu appky.
 
     PROČ TO VZNIKLO. Jméno bylo napsané v sw.js natvrdo jako 'etalon-v4'
@@ -1872,16 +1845,16 @@ def orazitkuj_obsluhu(app: str) -> str:
     smaže, protože se jmenuje jinak. Nezmění se nic, nezmění se ani
     otisk, takže sestavení nedělá zbytečné změny v gitu.
     """
-    sw = ROOT / "sw.js"
-    if not sw.exists():
+    zdroj = PREVIEW / "sw.js"
+    cil = ROOT / "sw.js"
+    if not zdroj.exists():
         return ""
     otisk = hashlib.sha256(app.encode("utf-8")).hexdigest()[:12]
-    puvodni = sw.read_text(encoding="utf-8")
-    novy = re.sub(
-        r"const KES = '[^']*';", "const KES = 'etalon-%s';" % otisk, puvodni, count=1
+    sablona = zdroj.read_text(encoding="utf-8")
+    hotovo = re.sub(
+        r"const KES = '[^']*';", "const KES = 'etalon-%s';" % otisk, sablona, count=1
     )
-    if novy != puvodni:
-        sw.write_text(novy, encoding="utf-8")
+    cil.write_text(hotovo, encoding="utf-8")
     return otisk
 
 
@@ -1896,8 +1869,8 @@ def zkontroluj_zapsane(cesty) -> list:
     toho nevšiml ze dvou důvodů: registrace v preview/app.js měla
     prázdný .catch, takže pád mlčel, a žádná z pěti bran (build.py,
     check.js, stul.js, projdi.js, dev.js) se na sw.js nedívala.
-    Sestavení přitom do toho souboru samo píše (orazitkuj_obsluhu),
-    takže razítkovalo soubor, který se nedal naparsovat.
+    Sestavení přitom soubor skládá ze zdroje preview/sw.js
+    (sestav_obsluhu), takže musí ověřit právě hotový výstup.
 
     Co to kontroluje. Za prvé znaky sloučení v každém souboru, který
     sestavení právě zapsalo: vzorek je řádek začínající přesně sedmi
@@ -1995,7 +1968,7 @@ def kam_sestavit() -> pathlib.Path:
     v cizí práci ani nebyla. Vlastní výstup ten souběh rozplete.
 
     Do repozitáře se commituje jedině sestavení z kořene. Cizí cesta je
-    pracovní, ne nasaditelná: obsluha sw.js se razítkuje podle appky
+    pracovní, ne nasaditelná: obsluha sw.js se sestavuje podle appky
     v kořeni a razítko z vedlejší cesty by keši lhalo."""
     import os
 
@@ -2014,10 +1987,9 @@ def main() -> int:
 
     app = sestav_appku(css)
     (ven / "index.html").write_text(app, encoding="utf-8")
-    # Razítko obsluhy sahá na sw.js v kořeni, takže se u vlastního
-    # výstupu vynechá. Sestavení ve vedlejší cestě se nenasazuje a keš
-    # by o něm neměla vědět.
-    razitko = orazitkuj_obsluhu(app) if not vlastni else ""
+    # Obsluha se skládá ze zdroje preview/sw.js jen pro nasaditelný
+    # výstup v kořeni. Vedlejší pracovní sestavení vlastní obsluhu nemá.
+    razitko = sestav_obsluhu(app) if not vlastni else ""
 
     galerie = sestav_galerii(css)
     (ven / "nahled").mkdir(exist_ok=True)

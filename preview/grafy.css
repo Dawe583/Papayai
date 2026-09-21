@@ -2604,15 +2604,21 @@ body.plochy .kresba.prstence .drazka {
    a plát už má vlastní (.q-kostra.graf výš).
    ============================================================ */
 body.plochy .graf-host:not(.kresba-roluje) {
+  --plat-ram: var(--sk-ram-plat-w);
+  border: var(--plat-ram) solid transparent;
   border-radius: var(--r-l);
   background-color: var(--sk-plocha-barva);
-  background-image: var(--sk-plocha);
+  background-image: var(--sk-plocha), var(--sk-ram-plat);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--sk-1) !important;
-  padding: 12px;
+  padding: calc(12px - var(--plat-ram));
 }
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
   .q-dialog, .sheet, .material, .hp-cesta, .q-kolotoc) .graf-host {
+  --plat-ram: 0px;
+  border: 0;
   background-color: transparent;
   background-image: none;
   box-shadow: none !important;

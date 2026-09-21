@@ -169,7 +169,7 @@ Vlastnictví: `preview/screens/`, `preview/moduly/` a případné cílené scree
 - `preview/mezery.js`
 - `preview/kompozice.js`
 - `preview/elevace.js`
-- `lovec/nasucho.js`
+- `hunter/nasucho.js`
 - `tym/nasucho.js`
 - `seo/nasucho.js`
 - `ios/Papayai/nasucho.py`

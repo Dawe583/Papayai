@@ -105,7 +105,7 @@ git tag v1.0.0 && git push origin v1.0.0
 
 Druhá práce v tomtéž souboru pak oba balíčky přiloží k vydání. Práce,
 která staví, u toho zůstává jen se čtením a právo zápisu má ta, která
-nestaví nic; je to týž postup, jaký v repozitáři drží `lovec.yml`
+nestaví nic; je to týž postup, jaký v repozitáři drží `hunter.yml`
 a `tym.yml`. Ze stejného důvodu se vydání zakládá přes `gh`, které je na
 běžci od GitHubu, a ne přes rozšířenou cizí akci: **jediná práce se
 zápisem si do sebe nemá pouštět cizí kód.**

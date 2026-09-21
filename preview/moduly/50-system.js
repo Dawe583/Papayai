@@ -490,7 +490,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /* SOUKROMÍ. Obrazovka bez vlastního modulu: text je celý ve značkách
      (43-soukromi.html) a nic se do něj nepočítá. Modul tu je od druhé
      vlny kvůli jediné věci, kterou značka udělat neumí, tedy nadpisu po
-     slovech (motion.dev/docs/stagger, Motion 12.23; P.slova rozseká
+     shunterh (motion.dev/docs/stagger, Motion 12.23; P.slova rozseká
      text na .q-slovo a rozdá jim --i). Bydlí v 50-system.js, protože
      Soukromí patří v sestavení do skupiny Frame, kterou tenhle soubor
      obsluhuje celou (První spuštění, Data, Nastavení).

@@ -8,7 +8,7 @@ Zadání Davida z 31. srpna 2026, doslova:
 > neprogramovat."
 
 Tenhle dokument je tedy plán, ne kód. Nesahá se v něm na `preview/`,
-`lovec/`, `tym/` ani na sestavené soubory a nevzniká z něj ani jeden
+`hunter/`, `tym/` ani na sestavené soubory a nevzniká z něj ani jeden
 spustitelný řádek. Tvary dat a pár řádků pseudokódu uvnitř jsou popis,
 ne implementace.
 
@@ -218,17 +218,17 @@ může skončit špatně a co pro ni v Papayai chybí.
 
 **Co by to znamenalo.** Robot by se přestěhoval do `dsakapp` jako další
 workflow, řekněme `.github/workflows/leady.yml`, postavený podle
-`lovec.yml`: rozdělení na práce podle oprávnění, artefakt mezi nimi,
+`hunter.yml`: rozdělení na práce podle oprávnění, artefakt mezi nimi,
 právo zápisu jedině v poslední práci. Přihlášení do LinkedInu by leželo
 v tajemstvích repozitáře, výsledek by se buď commitoval jako
 `nalezy.json`, nebo zapisoval do Supabase jako `tym_snimek`.
 
 **Cena.** Actions na privátním repozitáři mají zdarma 2 000 minut
-měsíčně a nad ně stojí linuxový běžec 0,008 USD za minutu. Lovec dnes
+měsíčně a nad ně stojí linuxový běžec 0,008 USD za minutu. Hunter dnes
 běží šestkrát denně (`cron: '7 */4 * * *'`) a má šest prací. Robot
 s prohlížečem, který obslouží denní dávku, je řádově deset minut na běh;
 při šesti bězích denně je to zhruba 1 800 minut měsíčně, tedy přesně na
-hraně bezplatného pásma, do kterého se Lovec musí vejít taky. Nad hranou
+hraně bezplatného pásma, do kterého se Hunter musí vejít taky. Nad hranou
 je to zhruba 330 Kč měsíčně jen za minuty, k tomu model na openery.
 Přesnější číslo z tohohle dokumentu nedostanete, protože jsem běh
 LAutomation nikdy neviděl.
@@ -245,7 +245,7 @@ LAutomation nikdy neviděl.
    účtu ukazuje. Riziko nenese repozitář, nese ho Maxův osobní účet.
 3. **Tajemství se stěhují na špatné místo.** Přihlášení do cizí sociální
    sítě v tajemstvích repozitáře, do kterého píše agent, je přesně ta
-   kombinace, kterou `lovec.yml` v hlavičce popisuje jako důvod pro
+   kombinace, kterou `hunter.yml` v hlavičce popisuje jako důvod pro
    rozdělení prací. Rozdělení práce chrání repozitář před vstřikovaným
    promptem; nechrání účet, jehož sušenku držíme.
 4. **Nedá se to odsud odladit.** Prohlížečová automatizace padá na
@@ -255,8 +255,8 @@ LAutomation nikdy neviděl.
 
 **Co pro ni v Papayai chybí.** Prakticky všechno, co je specifické:
 samotný kód robota (ten je v jejich repozitáři a nemám ho), tajemství,
-schéma. Co naopak nechybí, je forma: `lovec.yml` je hotová šablona,
-`lovec/overit.js` a `lovec/schema.json` hotový vzor ověření před
+schéma. Co naopak nechybí, je forma: `hunter.yml` je hotová šablona,
+`hunter/overit.js` a `hunter/schema.json` hotový vzor ověření před
 zápisem a `tym/zapis.js` hotový vzor zápisu do Supabase místo do
 repozitáře.
 

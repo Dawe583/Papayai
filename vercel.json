@@ -50,12 +50,6 @@
       ]
     },
     {
-      "source": "/nalezy.json",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
-    },
-    {
       "source": "/tym.json",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }

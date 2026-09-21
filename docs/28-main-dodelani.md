@@ -14,7 +14,7 @@ Vlny 5 az 8 doběhly. Hotové a doložené:
 | Report s exporty PDF, MD, JSON, CSV | `preview/moduly/75-report.js:668,1054,1439`; `preview/print.css` |
 | LAutomation, moduly Leads a Sends | `preview/moduly/96-lautomation.js`, obrazovky 38 a 39 |
 | Kalendar přestavěný, Today a vývoz .ics | `preview/screens/37-kalendar.html:136,218` |
-| Lovec 24/7, cron po čtyřech hodinách | `.github/workflows/lovec.yml` |
+| Hunter 24/7, cron po čtyřech hodinách | `.github/workflows/hunter.yml` |
 | RLS a sloupec `kdo` | `supabase/migrations/0001_zaklad.sql:71,157` |
 | volič Who na Detailu zakázky | `preview/screens/05-zakazka.html:294` |
 
@@ -160,11 +160,11 @@ Tři z těch čtyř už v appce v nějaké podobě jsou, roztroušené po
 modulech. Sjednotí se do jednoho místa `preview/moduly/97-pravidla.js`,
 aby se daly vypsat, vypnout a hlavně zkoušet. Nová je jenom čtvrtá.
 
-### 4.4 Edge Function `lovec-hunt`
+### 4.4 Edge Function `hunter-hunt`
 
 Dnes skeleton. Dodělá se do stavu, kdy jde nasadit: volání Serperu přes
 šest portálů, posudek OpenRouterem, výstup ve tvaru, který čte
-`lovec/zapis.js`. Nasazení a secrets zůstávají Davidovi, agent na ně
+`hunter/zapis.js`. Nasazení a secrets zůstávají Davidovi, agent na ně
 nesahá.
 
 ### 4.5 `tym/repa.txt`
@@ -189,7 +189,7 @@ souboru v téže vlně nepíšou.
 ## 6. Brány
 
 `build.py`, `check.js`, `projdi.js`, `stul.js`, `shoda.js`,
-`lovec/nasucho.js`, `tym/nasucho.js`, `ios/Papayai/nasucho.py`, a nově
+`hunter/nasucho.js`, `tym/nasucho.js`, `ios/Papayai/nasucho.py`, a nově
 `mezery.js`. Devět, jako na druhé větvi, ale jiná devátá.
 
 Výchozí stav mainu před touhle prací se měří jako první, aby se cizí
@@ -210,7 +210,7 @@ práce ostatních agentů; kdo bude honit velikost, ať měří znovu.
 | `preview/projdi.js` | 0 | 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb v konzoli, 0 potíží v prázdné appce, použitelná za 194 ms |
 | `preview/stul.js` | 0 | 330 měření, přetečení 0, rozdílů povrchu telefon proti stolu 0, 319 s |
 | `preview/shoda.js` | 0 | 560 vzorků, 194 rozdílů, ale ve smířlivém režimu: práh tenhle běh netvrdí, tvrdý zapne `--prisne` |
-| `lovec/nasucho.js` | 0 | 229 kontrol |
+| `hunter/nasucho.js` | 0 | 229 kontrol |
 | `tym/nasucho.js` | 0 | 190 kontrol |
 | `ios/Papayai/nasucho.py` | 0 | 31 kontrol |
 | `preview/mezery.js` | **1** | 4 čísla horší proti snímku, 242 s |
@@ -270,7 +270,7 @@ srovnané, a ani jedna se nesrovnala tím, že by se laťka povolila.
 | `preview/projdi.js` | 0 | 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb v konzoli, 0 potíží v prázdné appce, použitelná za 166 ms |
 | `preview/stul.js` | 0 | 330 měření, přetečení 0, rozdílů povrchu telefon proti stolu 0, 250 s |
 | `preview/shoda.js` | 0 | 994 vzorků, 192 rozdílů ve smířlivém režimu, 83 s |
-| `lovec/nasucho.js` | 0 | 229 kontrol |
+| `hunter/nasucho.js` | 0 | 229 kontrol |
 | `tym/nasucho.js` | 0 | 190 kontrol |
 | `ios/Papayai/nasucho.py` | 0 | 31 kontrol |
 | `preview/mezery.js` | 0 | proti snímku se nezhoršilo nic, 153 s |

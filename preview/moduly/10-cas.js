@@ -158,10 +158,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
       nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. */
+      takže je to týž aparát jako v nabídce a liště.
+
+      Prázdno je obsah existujícího seznamu nebo vysunuté desky, ne další
+      zapuštěná studna. Třída neu-card-well tu dříve vytvořila plochu
+      uvnitř plochy a na Jobs nesoustředný pár r18 pad0 nad r12. Materiál
+      i odsazení proto nese rodič podle pravidel .list > .prazdno. */
   function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno neu-card-well">' +
+    return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';

@@ -33,7 +33,7 @@ základu, postaví nepravdu.
   viz oddíl 3.
 - **Lovce běží. PLATÍ, ale jinak, než tu stálo.** Tady stálo "v Actions
   týdně + ručně". Týdenní rozvrh skončil v téhle vlně:
-  `.github/workflows/lovec.yml` má `cron: '7 */4 * * *'`, tedy šest běhů
+  `.github/workflows/hunter.yml` má `cron: '7 */4 * * *'`, tedy šest běhů
   denně. Komentář nad tím cronem pořád mluví o pondělku 4:17 UTC a
   neplatí; opravit ho patří tomu, kdo ten soubor vlastní.
 - **tym.json lide[]. NEPLATILO A NEPLATÍ.** Tady stálo "nese lide[]
@@ -163,14 +163,14 @@ RESTem (PostgREST) jen pro čtení.
 
 - **cron z týdne na každé 4 hodiny** (`7 */4 * * *`), 6 běhů denně,
   dedupe otisky zvládne; OpenRouter klíč je v secretu.
-- **Supabase Edge Function** `lovec-hunt`: ve vlně 8 vznikl skeleton,
+- **Supabase Edge Function** `hunter-hunt`: ve vlně 8 vznikl skeleton,
   který umí zavolat
   Serper přes 6 portálů a posudek OpenRouterem (stejná logika jako
   portaly.js v Deno); nasazení a secrets nechávám Davidovi, návod
-  v supabase/functions/lovec-hunt/README.md. Actions zůstávají
+  v supabase/functions/hunter-hunt/README.md. Actions zůstávají
   výchozí cestou (fungují dnes), Edge Function je cesta, kdyby chtěl
   běh častěji bez čekání na frontu Actions.
-  **STAV 26. srpna: skeleton už to není.** `supabase/functions/lovec-hunt/index.ts`
+  **STAV 26. srpna: skeleton už to není.** `supabase/functions/hunter-hunt/index.ts`
   má 38 450 bajtů a nese šest portálů i posudek; dotáhla ho vlna 9 podle
   `docs/28-main-dodelani.md`, oddíl 4.4. Nasazení a secrets zůstávají
   Davidovi, na ty agent nesahá.
@@ -205,7 +205,7 @@ zprávy o commitu.
 | 4 GitHub pro tři lidi | matice a pruhy po lidech hotové, DATA NE | `preview/moduly/72-github.js:890,923,930`; `tym.json` ale nese `Dawe583`, `claude`, `tym` a stojí od 18. srpna, protože `tym.yml` nemá spouštěč |
 | 5 LAutomation, sekce a dva moduly | hotovo | `preview/moduly/96-lautomation.js`, obrazovky `38-automation-leads.html` a `39-automation-sends.html`, připojení `preview/moduly/50-system.js:1070` |
 | 6 Loading page v2 | hotovo | `preview/build.py:625`, značka `.start probouzeni`, styl v `preview/etalon.css:4200` |
-| 7 Lovce 24/7 | hotovo | `.github/workflows/lovec.yml`, `cron: '7 */4 * * *'`; Edge Function `supabase/functions/lovec-hunt/index.ts` dotažená ve vlně 9 |
+| 7 Lovce 24/7 | hotovo | `.github/workflows/hunter.yml`, `cron: '7 */4 * * *'`; Edge Function `supabase/functions/hunter-hunt/index.ts` dotažená ve vlně 9 |
 | 8 grafy doladění | neověřeno | v `preview/moduly/05-graf.js` se popisek koncového bodu čtením nenašel; kdo to bude zavírat, ať to změří, ne odhadne |
 
 **Jediná věc, kterou tenhle oddíl otevírá znovu, je bod 4.** Tým tří

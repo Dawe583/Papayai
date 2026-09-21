@@ -740,10 +740,8 @@ window.Etalon = window.Etalon || {};
   // sloupec je zase čisté CSS a žádná měření netahají zbytek.
   // ============================================================
 
-  var SL_STROP = 420;      // celý sled pod doktrínou 0,45 s
-  var SL_KROK = 20;        // sled mezi sloupci, ms
-  var SL_STIFF = 180;      // pružina: usedne kolem 0,3 s
-  var SL_DAMP = 26;
+  var SL_STROP = 120;      // start delay plus 300 ms spring stays within 420 ms
+  var SL_KROK = 20;
 
   /** Sloupce pásu .bars přijedou od paty. Bez Motionu a při snizenem
       pohybu jen uklidi pripadne zbytky po animaci: sloupec musi zustat
@@ -776,9 +774,8 @@ window.Etalon = window.Etalon || {};
         transform: ['scaleY(0.6)', 'scaleY(1)']
       }, {
         type: 'spring',
-        stiffness: SL_STIFF,
-        damping: SL_DAMP,
-        mass: 1,
+        duration: 0.3,
+        bounce: 0.08,
         delay: zpozdeni
       });
       if (beh) {

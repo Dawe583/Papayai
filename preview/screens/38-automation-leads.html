@@ -19,6 +19,12 @@
      čtení: odesílání zůstává uvnitř LAutomation. -->
 <style>
   .s-leads [hidden] { display: none !important; }
+  .s-leads [data-p="mujSeznam"] > .q-polozka { flex-direction: column; align-items: stretch; }
+  .s-leads [data-p="mujSeznam"] .akce { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 0; }
+  .s-leads .li-kontakty { min-width: 0; align-self: stretch; }
+  .s-leads .li-kontakty summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
+  .s-leads .li-kontakty .row { align-items: start; flex-wrap: wrap; }
+  .s-leads .li-kontakty .v { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 
   /* Kostra načítání drží výšku řádků seznamu, aby se obsah po dočtení
      neposkočil. Tři řádky stačí: fronta má padesát, pohyb to řekne sám. */

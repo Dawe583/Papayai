@@ -15,7 +15,7 @@
      REPO_NAVIC  třetí, na který token nedosáhne a odpoví čtyřstovkou.
 
    Pomlčka je zapsaná kódem, ať tenhle soubor sám žádnou neobsahuje.
-   Stejně jako v lovec/nasucho.js a ze stejného důvodu. */
+   Stejně jako v hunter/nasucho.js a ze stejného důvodu. */
 
 'use strict';
 

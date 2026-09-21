@@ -2,7 +2,7 @@
 
     python3 preview/fikce.py preview/screens/09-kasa.html
     python3 preview/fikce.py seo/                 (adresar, projde se rekurzivne)
-    python3 preview/fikce.py                      (cely preview, docs, lovec, tym)
+    python3 preview/fikce.py                      (cely preview, docs, hunter, tym)
 
 JEDNA DEFINICE, DVE POUZITI. Vzory a povolene vyjimky se ctou
 z preview/build.py (oddil HLIDAC VYMYSLENYCH DAT), ne z kopie tady.
@@ -26,7 +26,7 @@ from build import VYMYSLENE_TVARY, POVOLENE   # noqa: E402
 
 # Pripony textovych souboru, ktere se berou, kdyz je v argumentu adresar.
 # Soubor zadany jmenem se cte vzdy, bez ohledu na priponu: kdo ho jmenuje,
-# chce ho videt (lovec/vzorek/res.csv se tak zkousi po jednom).
+# chce ho videt (hunter/vzorek/res.csv se tak zkousi po jednom).
 PRIPONY = ('.js', '.py', '.html', '.css', '.md', '.json', '.txt', '.xml', '.yml', '.sql')
 
 # Adresare, do kterych se pri prochazeni neleze: historie gitu, cizi balicky
@@ -88,7 +88,7 @@ if __name__ == '__main__':
             print('CHYBA: cesta neexistuje: %s' % c, file=sys.stderr)
     else:
         koren = pathlib.Path(__file__).resolve().parent.parent
-        cile = [str(x) for d in ('preview', 'docs', 'lovec', 'tym')
+        cile = [str(x) for d in ('preview', 'docs', 'hunter', 'tym', 'seo', '.github')
                 for x in (koren / d).rglob('*')
                 if x.suffix in ('.js', '.html', '.py', '.md', '.json')
                 and not x.name.startswith('_')

@@ -1,5 +1,60 @@
 # Backlog: co zbývá udělat
 
+## Aktuální stav, 21. září 2026
+
+Tento oddíl má přednost před historickými stavy níže.
+
+### Dokončeno v repozitáři
+
+- Papayai je statická PWA s kanonickými provozními daty v Supabase.
+  Přihlášení je skutečné a neexistuje demo identita.
+- Desktop používá postranní navigaci, telefon spodní dock. Grafy a mobilní
+  chování používají upravenou vrstvu Motion.
+- Hunter volá přímo NVIDIA a má pevně jediný model
+  `deepseek-ai/deepseek-v4-flash-0731`. Nemá OpenRouter fallback ani Prime
+  Agent runtime.
+- Hunter workflow v GitHub Actions, kořenový `nalezy.json`, jeho Vercel
+  hlavička a statický zapisovač byly odstraněny. Kanonický nález je lead
+  v Supabase s původem v `li_leads.data.hunter`; z těchto leadů se plní
+  projekty Radaru.
+- RPi systemd jednotky a instalátor jsou připravené v repozitáři, ale
+  instalátor je záměrně nespouští.
+- `hunter/import-synx.js` je ve výchozím stavu dry-run. Zápis vyžaduje
+  současně `SYNX_IMPORT_APPLY=1` a `PAPAYAI_RUNTIME_AUTHORIZED=1`.
+- Migrace `0022_hunter_outreach.sql`, draft-only runtime a atomické RPC
+  jsou připravené v repozitáři. Nic z toho neposílá zprávy.
+- `20260922000000_povoleni_rls.sql` je připravená dopředná oprava RLS.
+  `public.povoleni` ukazuje každému přihlášenému pouze vlastní řádek
+  podle e-mailu v JWT. Produkce ji zatím neaplikovala.
+- `20260922010000_li_search_usage_places.sql` je připravená dopředná
+  oprava rozpočtu Lovu. Povolený zdroj `places` odpovídá kódu sběru a zápisu;
+  produkce ji zatím neaplikovala.
+- `lihunt/kontrola.js` posílá `Range: 0-0`, přijímá korektní odpověď 206
+  a při chybějícím `Content-Range` zastaví běh. Rozpočet tak nespadne na
+  velikost těla omezeného na jeden řádek.
+- Živý SEO běh nad webem z `SEO_WEBY` prošel. Načetl 50 stránek,
+  vyhodnotil skóre 70 a uložil 30 z 124 nálezů do `seo.json`.
+
+### Externí stav a blokátory
+
+- Živý požadavek na přesně nakonfigurovaný NVIDIA model vrátil HTTP 410
+  Gone. Model dosáhl konce životnosti v `2026-09-21T08:00:00Z`. Konfigurace
+  zůstává bez fallbacku, takže dnešní živé modelové volání nelze označit za
+  funkční.
+- `HLIDAC_TOKEN` je v GitHub Actions nastavený, ale poslední živý běh
+  skončil HTTP 401: trial API limit 50 požadavků je vyčerpán a Hlídač
+  požaduje komerční licenci. Serper a SEO jsou dostupné.
+- Raspberry Pi stále není ověřitelně nasazené. V této session není SSH host
+  ani runtime přístup, takže jednotky nelze označit za spuštěné.
+- Živý SEO běh proběhl lokálně a zapsal pouze lokální `seo.json`. Manuální
+  běh Lovu `35659078712` skončil v rozpočtové kontrole, protože Supabase
+  nevrátil čitelný součet `li_search_usage`. Do databáze se nezapsalo nic.
+- Migrace 0022 nebyla aplikována v produkci a nebyly vygenerovány žádné
+  outreach návrhy.
+- Produkční nasazení Vercelu se ověřuje až po pushi proti přesnému commitu.
+  Výsledek patří do release evidence a neodvozuje se ze zdrojů repozitáře.
+
+
 ## Dokonceni neumorphism, 8. zari 2026
 
 Aktualni vizualni vrstva a nasledne review navazuji na D10.
@@ -239,7 +294,7 @@ vymyšlená data, `check.js` 30 obrazovek a 0 problémových, `projdi.js`
 appce. Použitelná je za 142 až 146 ms ve třech bězích; s údajem 91 až 98 ms v
 `08-cim-nahradit-cas.md` to srovnatelné není, měřilo se na jiném stroji.
 Poslední kontrola před pushem pustila všech pět bran znovu a dostala
-tatáž čísla, k tomu `lovec/nasucho.js` i `tym/nasucho.js` bez jediného
+tatáž čísla, k tomu `hunter/nasucho.js` i `tym/nasucho.js` bez jediného
 selhání; použitelná vyšla na 130 ms.
 
 **Co poslední kontrola před pushem ještě našla a opravila.** Nic
@@ -512,18 +567,12 @@ vyjít opačně a nesmí ho to překvapit.
    `zaznamy` chybí a stará appka na něm spadne. Je to stará díra, ne
    nová, ale tenhle škrt je první, kdy na ní záleží.
 
-**Vada v migraci 7, nesouvisí s hodinami, opravit samostatně.**
-**Stále otevřená, přeměřeno 26. srpna, a čísla řádků se posunula.**
-`preview/data.js:661` zní `if (!Array.isArray(x.cenik)) x.cenik = cenikOd();`
-a na řádku 662 volá `x.cenik.some(...)`, jenže `cenikOd()`
-(`preview/data.js:116`) vrací OBJEKT se sedmi klíči, ne pole. Dřív tady
-stály adresy `data.js:652` a `data.js:111`; obě ukazovaly vedle, protože
-soubor mezitím povyrostl. Ověřeno v node: TypeError, "some
-is not a function". Spustí se to jedině nad daty, kde `cenik` není pole,
-tedy nad daty z ruky. Import je proti tomu chráněný (`jeEtalon()`
-v `50-system.js:1209` plus try/catch), start z localStorage
-(`data.js:3550`) chráněný NENÍ a výjimka tam znamená bílou appku. Oprava
-je jeden řádek: literál se sedmi položkami, nebo `osivo().cenik`.
+**Migrace 7 je opravena.**
+`preview/data.js` při chybějícím nebo neplatném `cenik` založí prázdné
+pole, potom bezpečně ověří položky přes `.some()` a případně doplní
+službu Tvorba aplikací. Tím se neopakuje starý pád `some is not a
+function` při načtení dat z ruky. Ověření patří do povinné brány
+`node preview/projdi.js`.
 
 **Zbylo po hodinách v podkladu k faktuře:** appka nemá čím měřit
 odvedenou práci, umí měřit jen sjednanou a vystavenou. Třetí stav
@@ -764,7 +813,7 @@ vzhledu přepíše Davidovi lištu.
 
 ### Co čeká na Davida, agent to neudělá
 
-- **`HLIDAC_TOKEN`.** Bez něj Lovec nemá odkud vzít zakázky. Agent to
+- **`HLIDAC_TOKEN`.** Bez něj Hunter nemá odkud vzít zakázky. Agent to
   nesmí obcházet ani hádat.
 - **Potvrzovací mail** na `david@dsak.tech` a změna hesla.
 - **Export dat před vydáním migrací 9 a 10.** Obě odejdou v jednom
@@ -827,12 +876,12 @@ agenta startuje bez paměti té předchozí, ať ji pustí spouštěč, nebo
 Stav a jednou větou co se udělalo**. Bez toho spálí příští běh čas na
 něčem, co už stojí.
 
-**Lovec už prioritou číslo jedna není, protože je hotový.** Tahle věta
+**Hunter už prioritou číslo jedna není, protože je hotový.** Tahle věta
 tu stála od 12. srpna a platila do vlny 8. Změřeno 26. srpna:
-`.github/workflows/lovec.yml` má `cron: '7 */4 * * *'`, tedy šest běhů
+`.github/workflows/hunter.yml` má `cron: '7 */4 * * *'`, tedy šest běhů
 denně místo týdenního, hledá přes šest portálů a posudek dělá
 OpenRouter; k tomu je hotová Edge Function
-`supabase/functions/lovec-hunt/index.ts`. Jediné, co Lovci schází,
+`supabase/functions/hunter-hunt/index.ts`. Jediné, co Lovci schází,
 je `HLIDAC_TOKEN`, a ten je Davidův, viz seznam "Co čeká na Davida" výš.
 
 Bere se tedy odsud, shora dolů, s přeskočením položek označených
@@ -859,7 +908,7 @@ na `main`"; od vlny 18 to neplatí.
 | `node preview/shoda.js --prisne` a `node preview/shoda.js --prisne --skeu` | přísná shoda kresby na 402 a 1440 pro sklo i výchozí skeuomorfismus |
 | `node preview/skeu-test.js` | všechny pohledy na 375/402/1440/1920 v Den/Noc, dlouhý obsah, přetečení a chyby konzole |
 | `node preview/grafy-test.js`, `soucastky-test.js`, `vzhled-test.js`, `shoda-test.js` ve složce preview | regrese kresby, klávesnice, součástek, uložené preference a přesnosti měření |
-| `node lovec/nasucho.js` | Lovec nasucho |
+| `node hunter/nasucho.js` | Hunter nasucho |
 | `node tym/nasucho.js` | Tým nasucho |
 | `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |
 | `node preview/mezery.js` | devátá brána, přidaná 26. srpna: svislé díry, vodorovné využití a přetečení proti zapsanému snímku |
@@ -890,7 +939,7 @@ dvou běhů a bere se to horší z nich, protože jednorázový snímek padá na
 
 **Naměřený stav všech jedenácti z 27. srpna, uprostřed vlny 9** (jedno
 sestavení, jedenáct běhů nad ním). Nulu vrací pět: `build.py`,
-`projdi.js`, `lovec/nasucho.js`, `tym/nasucho.js` a obě brány obalu,
+`projdi.js`, `hunter/nasucho.js`, `tym/nasucho.js` a obě brány obalu,
 `ios/Papayai/nasucho.py` a `ios/Papayai/store.py` (27 ověření, všechna
 prošla). Kód 1 vrací šest a dělí se na dvě příčiny, ani jedna z nich
 není vada obalu:

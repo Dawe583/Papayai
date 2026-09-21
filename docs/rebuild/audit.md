@@ -132,7 +132,7 @@ Spolecne naradi: `05-graf.js` (jen pocita meritko a osu, nekresli),
   a `tym_snimek` zamerne. Funkce `je_nas`, `mail_pro_prezdivku`,
   `zaloz_profil`, ciselne rady, `smaz_ucet`.
 - Indexy na `zmeneno`, FK a deadliny. Zadny GIN na `data` a stitky, zadny
-  unique pro import. Edge funkce jen `lovec-hunt` (stateless, bez DB,
+  unique pro import. Edge funkce jen `hunter-hunt` (stateless, bez DB,
   klice jen jmeny, auth nekontroluje, vystup neprochazi schematem).
 - Sekvence se posouvaji jen dopredu. Pristupove vzory pro indexy se nemeri,
   takze nove indexy jen podle namerene potreby.

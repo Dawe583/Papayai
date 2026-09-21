@@ -217,6 +217,12 @@
   .s-report .q-tabulka th:first-child,
   .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
   .s-report .q-tabulka th.razeni { white-space: nowrap; }
+  /* Dlouhý třetí popisek zabírá na stole přesně 82 bodů, stejně jako
+     jeho třetina pásu. Sdílená q-tab přidává 12 bodů z každé strany
+     a text proto vylézal z pásu o 7,2 bodu. Ovládací cíl už drží celá
+     záložka 82 na 36 a pseudoprvek 82 na 44, takže místní pás
+     nepotřebuje další vodorovné odsazení. */
+  .s-report [data-rada="obdobi"] .q-tab { padding-left: 0; padding-right: 0; }
 
   /* Legenda grafu. Vzorek má vypadat jako to, co pojmenovává, tedy
      tvarem sloupce, ne čtvercem. Materiál nese původ čísla: commity
@@ -999,6 +1005,7 @@ INVOICES ISSUED
           <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="odFaktury"
                   aria-selected="false">From invoice</button>
         </div>
+
 
         <!-- Druhý pás je od prvního o --s3, ne o --s1. Brána
              preview/kompozice.js naměřila mezeru 8,0 proti vnitřnímu

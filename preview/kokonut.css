@@ -2098,15 +2098,15 @@ body.plochy .q-reflektor-dlazdice:active { box-shadow: var(--sk-s) !important; }
    jako třídu F "q-reflektor-odznak r26 pad16 > r18" na sedmi pohledech
    (Přehled, Inbox, Úkoly, Akce, Sync, oba LAutomation) a ve vzorníku,
    celkem 16 klíčů v Surface Den (scratchpad/base0/pretek-base.txt).
-   Token pro odsazení 16 v etalonu není (--r-vnitrni je pro 12,
-   --r-vnitrni-m pro 4), proto se píše rozdíl tokenů; žádost o token
-   nese předání dráhy D2. Sklo si drží svých 12 v 16 (rozhodnutí
-   doktríny: sklo si soustřednost neřeší, etalon.css u --r-vnitrni). */
+   Token pro odsazení 16 je v etalonu --r-vnitrni-l; odznak ho
+   používá stejně jako ostatní vnořené kusy. Sklo si drží svých 12 v 16
+   (rozhodnutí doktríny: sklo si soustřednost neřeší, etalon.css u
+   --r-vnitrni). */
 body.plochy .q-reflektor-odznak {
   background-image: var(--sk-klavesa);
   background-color: var(--sk-klavesa-barva);
   outline: 0;
-  border-radius: calc(var(--r-l) - var(--s2));
+  border-radius: var(--r-vnitrni-l);
   box-shadow: var(--sk-2) !important;
 }
 

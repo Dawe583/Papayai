@@ -74,7 +74,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   // ============================================================
-  // PŘIPOJENÍ: Tři stavy – lokální, externí, žádné
+  // PŘIPOJENÍ: Tři stavy - lokální, externí, žádné
   //
   // 27. srpna se sem vestavěla adresa cizího projektu a jeho publishable
   // klíč, aby se nemuselo nic vyplňovat. 30. srpna to jde ven a připojení
@@ -416,16 +416,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       klíče, jenže ta vazba nemusí být vidět (RLS jejich projektu, nebo
       starší schéma), takže na 400 zkusí modul totéž bez firmy a řádky
       pak stojí jen na tom, co lead sám nese. */
-  function nactiLeadyLokalne(s) {
-    if (!spojeni().lokalni) return Promise.resolve([]);
-    const leady = s.db.li_leads || [];
-    const firmy = s.db.li_companies || [];
-    const mapaFirem = {};
-    (s.db.li_companies || []).forEach(function (f) {
+  function nactiLeadyLokalne() {
+    var mapaFirem = {};
+    liArr('li_companies').forEach(function (f) {
       if (f && f.id) mapaFirem[f.id] = f;
     });
     return Promise.resolve(
-      (s.db.li_leads || [])
+      liArr('li_leads')
         .filter(function (l) { return l && l.id; })
         .map(function (l) {
           const firma = l.company_id ? mapaFirem[l.company_id] : null;
@@ -446,13 +443,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             } : null
           };
         })
-        .sort(function (a, b) { return (b.id || 0) - (a.id || 0); })
-        .slice(0, 50)
+        .sort(function (a, b) {
+          return String(b.created_at).localeCompare(String(a.created_at)) ||
+            String(b.id).localeCompare(String(a.id));
+        })
     );
   }
 
   function nactiLeady(s) {
-    if (spojeni().lokalni) return nactiLeadyLokalne(s);
+    if (s.lokalni) return nactiLeadyLokalne();
     var vyber = encodeURIComponent('id,full_name,title,stage,linkedin_url,xray_url,created_at');
     var sFirmou = '/rest/v1/leads?select=' + vyber +
       encodeURIComponent(',company:companies(name,segment,job_url,job_title)') +
@@ -535,16 +534,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var viditelne = filtr
       ? leady.filter(function (x) { return x && x.stage === filtr; })
       : leady;
-    slozeni(q(el, 'seznam'), viditelne.map(radekLeada).join(''));
-    // Kolik z kolika je vidět. Živá oblast, tedy jediné místo, odkud se
-    // odečítač o zúžení seznamu dozví; při vypnutém filtru se neříká
-    // "19 z 19", to je počítání nad nezúženým seznamem.
+    var zobrazene = viditelne.slice(0, Math.max(50, Number(el.dataset.leadLimit) || 50));
+    slozeni(q(el, 'seznam'), zobrazene.map(radekLeada).join('') +
+      (zobrazene.length < viditelne.length
+        ? '<button class="q-btn tichy mt1" type="button" data-akce="viceLeadu">Show more</button>' : ''));
+    // Counts describe the complete source, not only the rendered batch.
     var jmenoFiltru = '';
     volby.forEach(function (v) { if (v.id === filtr) jmenoFiltru = v.jm; });
-    pis(el, 'filtryStav', filtr
-      ? ('Showing ' + D.cislo(viditelne.length) + ' of ' +
-         D.cislo(leady.length) + ', stage ' + jmenoFiltru + '.')
-      : ('Showing all ' + D.kusy(leady.length, 'lead') + '.'));
+    pis(el, 'filtryStav', 'Showing ' + D.cislo(zobrazene.length) + ' of ' +
+      D.kusy(viditelne.length, 'lead') + (filtr ? ', stage ' + jmenoFiltru : '') + '.');
     ukaz(el, 'filtryBlok', true);
 
     // BOK: počty podle stavu, vždycky v pevném pořadí jejich cesty,
@@ -603,7 +601,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'prazdno', false);
     uklidChybu(el);
 
-    cti(s, 'leady', nactiLeady).then(function (leady) {
+    var nacteni = s.lokalni ? nactiLeadyLokalne() : cti(s, 'leady', nactiLeady);
+    nacteni.then(function (leady) {
       if (el.dataset.tah !== tah) return;
       posledniLeady = leady || [];
       ukaz(el, 'nacti', false);
@@ -2301,6 +2300,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ' aria-pressed="' + (zapnuto ? 'true' : 'false') + '">' + esc(text) + '</button>';
   }
 
+  function kontaktyLeada(lead, firma) {
+    var casti = [];
+    [[lead, 'Lead contacts'], [firma, 'Company contacts']].forEach(function (zdroj) {
+      var zaznam = zdroj[0], kontakty = zaznam && zaznam.data && zaznam.data.contacts;
+      if (!kontakty || typeof kontakty !== 'object') return;
+      var radky = [];
+      [['emails', 'E-mail'], ['phones', 'Phone'], ['websites', 'Website'], ['addresses', 'Address']].forEach(function (typ) {
+        var hodnoty = Array.isArray(kontakty[typ[0]]) ? kontakty[typ[0]] : [];
+        hodnoty.forEach(function (hodnota) {
+          if (typeof hodnota === 'string' && hodnota.trim()) radky.push(radekHodnoty(typ[1], hodnota));
+        });
+      });
+      (Array.isArray(kontakty.people) ? kontakty.people : []).forEach(function (osoba) {
+        if (!osoba || typeof osoba !== 'object') return;
+        var udaje = Object.values(osoba).filter(function (hodnota) {
+          return typeof hodnota === 'string' && hodnota.trim();
+        });
+        if (udaje.length) radky.push(radekHodnoty('Person', udaje.join(', ')));
+      });
+      if (radky.length) casti.push('<div class="lbl mt1">' + zdroj[1] + '</div>' + radky.join(''));
+    });
+    return casti.length ? '<details class="li-kontakty mt1"><summary>Contacts</summary>' +
+      '<div class="list tight">' + casti.join('') + '</div></details>' : '';
+  }
+
   function radekMistniho(x, dnu) {
     var jmeno = (dnu && dnu.name) || x.full_name || 'Unnamed';
     var pod = [];
@@ -2318,9 +2342,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         cipAkce('mujVyloucit', x.id, 'Exclude', false);
     }
     return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-      '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
+      '<div class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
-      '</span><span class="akce"><span class="q-chip mala">' +
+      kontaktyLeada(x, dnu) + '</div><span class="akce"><span class="q-chip mala">' +
       esc(stavJmeno(x.stage)) + '</span>' + akce + '</span></div>';
   }
 
@@ -2381,16 +2405,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var lide = liArr('li_leads').filter(function (x) {
       return x && x.id && x.stage !== 'CLOSED';
     });
+    var limit = Math.max(50, Number(el.dataset.leadLimit) || 50);
     var firmy = {};
     liArr('li_companies').forEach(function (f) {
       if (f && f.id) firmy[f.id] = f;
     });
     slozeni(q(el, 'mujSeznam'), lide.length
-      ? lide.slice(0, 50).map(function (x) {
+      ? lide.slice(0, limit).map(function (x) {
           return radekMistniho(x, firmy[x.company_id] || null);
         }).join('') +
-        (lide.length > 50
-          ? '<div class="pod mt1">Showing 50 of ' + D.cislo(lide.length) + '.</div>'
+        (lide.length > limit
+          ? '<div class="pod mt1">Showing ' + D.cislo(limit) + ' of ' + D.cislo(lide.length) +
+            '.</div><button class="q-btn tichy mt1" type="button" data-akce="viceLeadu">Show more</button>'
           : '')
       : '');
     obnovEditor(el);
@@ -2594,6 +2620,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function obsluzMistni(el, t) {
     var akce = t.dataset.akce || '';
     var id = t.dataset.id || '';
+    if (akce === 'viceLeadu') {
+      el.dataset.leadLimit = String((Number(el.dataset.leadLimit) || 50) + 50);
+      kresliMujSeznam(el);
+      if (posledniLeady.length) vykresliLeady(el, posledniLeady);
+      return true;
+    }
     if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
     if (akce === 'mujPripravitAgenta') {
       /* Staticke tlacitko bez leadu: otevre prvni koncept cekajici

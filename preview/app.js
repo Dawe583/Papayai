@@ -477,35 +477,21 @@ window.Etalon = window.Etalon || {};
   }
 
   var menuPrechodBeh = null;
-  var menuPrechodPrvek = null;
-  var menuPrechodCas = null;
 
-  /** Přechod přes Menu nikdy nemění polohu. Motion řídí jen krátké krytí
-      cílové plochy; globální posun obrazovek a slotů se pro tuto cestu
-      vypíná. */
-  function menuPrechod(cil, jeMenu) {
-    if (!cil) return;
-    cil.classList.add('menu-bez-posunu');
-    clearTimeout(menuPrechodCas);
-    menuPrechodCas = setTimeout(function () { cil.classList.remove('menu-bez-posunu'); }, 240);
-    var prvek = jeMenu ? cil.querySelector('.console-main') : cil.querySelector('.stage');
-    var M = window.Etalon.motion;
-    if (!prvek || snizenyPohyb() || !M || !M.hotovo || typeof M.animate !== 'function') {
-      if (prvek) { prvek.style.opacity = ''; prvek.removeAttribute('data-animator'); }
-      return;
-    }
-    if (menuPrechodBeh && typeof menuPrechodBeh.stop === 'function') menuPrechodBeh.stop();
-    if (menuPrechodPrvek && menuPrechodPrvek !== prvek) menuPrechodPrvek.style.opacity = '';
-    menuPrechodPrvek = prvek;
-    prvek.dataset.animator = 'motion';
-    prvek.style.opacity = '0.72';
-    menuPrechodBeh = M.animate(prvek, { opacity: [0.72, 1] }, { duration: 0.195, ease: 'easeOut' });
-    if (menuPrechodBeh && menuPrechodBeh.finished) {
-      menuPrechodBeh.finished.then(function () { prvek.style.opacity = ''; })['catch'](function () {});
-    }
+  /** One compositor animation owns the content. The dock stays outside it.
+      Native animation leaves no inline styles when interrupted or finished. */
+  function menuPrechod(cil) {
+    if (menuPrechodBeh) menuPrechodBeh.cancel();
+    menuPrechodBeh = null;
+    var prvek = cil.querySelector('.stage');
+    if (!prvek || snizenyPohyb() || !prvek.animate) return;
+    menuPrechodBeh = prvek.animate([
+      { opacity: 0.72, transform: 'translateY(8px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 220, easing: 'cubic-bezier(.2, 0, 0, 1)' });
   }
 
-  function slotyKresli() {
+  function slotyKresli(cil) {
     var n = D.db.nastaveni;
     var zapnute = MODULY();
     if (!zapnute.length) return;
@@ -518,9 +504,13 @@ window.Etalon = window.Etalon || {};
     });
     while (sloty.length < 4) sloty.push(zapnute[sloty.length % zapnute.length].kam);
 
-    document.querySelectorAll('.dock').forEach(function (dock) {
+    // Route changes render only the arriving dock, not every hidden screen.
+    var doky = cil ? [cil.querySelector('.dock')] : document.querySelectorAll('.dock');
+    doky.forEach(function (dock) {
+      if (!dock) return;
       var pohled = dock.closest ? dock.closest('.view') : null;
-      var aktivniSlot = (pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : dock.dataset.slot) || '';
+      var aktivniSlot = (pohled && pohled.dataset.view === 'nabidka' ? predchoziModul :
+        pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : dock.dataset.slot) || '';
       var novy;
 
       // NEU LISTA: deska je mekka vystoupla plocha. Trida neu-card kresli
@@ -1028,7 +1018,9 @@ window.Etalon = window.Etalon || {};
       if (!svg) continue;
       var dostupna = host.clientWidth;
       if (!(dostupna > 0)) continue;
-      if (svg.getBoundingClientRect().width <= dostupna + 1) continue;
+      var zmenenaPruzna = host.getAttribute('data-kresba-pruzna') === '1'
+        && host.getAttribute('data-kresba-okno') !== sirka;
+      if (svg.getBoundingClientRect().width <= dostupna + 1 && !zmenenaPruzna) continue;
       if (host.getAttribute('data-kresba-okno') === sirka) continue;
       host.setAttribute('data-kresba-okno', sirka);
       host.removeAttribute('data-kresba-hotovo');
@@ -1131,6 +1123,7 @@ window.Etalon = window.Etalon || {};
     // hluchá: odcházející pohled nebere dotek, aby ťuknutí do půlky
     // přechodu spadlo na tu novou obrazovku.
     cil.classList.remove('odchazi', 'odchazi-zpet');
+    cil.classList.toggle('menu-bez-posunu', !!meniMenu);
     cil.classList.add('on');
     cil.classList.toggle('zpet', dozadu);
     var klid = snizenyPohyb();
@@ -1142,7 +1135,7 @@ window.Etalon = window.Etalon || {};
     // Přes Menu se obsah neusazuje po lamelách. Klik mění místo, ne celý obraz.
     vstupDorovnano = !!meniMenu;
     vykresli(jmeno);
-    slotyKresli();
+    slotyKresli(cil);
     if (jmeno === 'nabidka') oznacMenuPredchozi();
     // Odchod staré karty, příchod nové a rozjezd obsahu po lamelách.
     // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
@@ -1150,7 +1143,7 @@ window.Etalon = window.Etalon || {};
     // pohybu žádný přechod: stará karta zmizí hned a nová stojí.
     if (klid || meniMenu) {
       if (stary && stary !== cil) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
-      if (meniMenu) menuPrechod(cil, jmeno === 'nabidka');
+      if (meniMenu) menuPrechod(cil);
     } else {
       P.prechod(stary, cil, dozadu);
       // Sdílený prvek v témže snímku jako přechod: název řádku přejede na
@@ -1284,7 +1277,7 @@ window.Etalon = window.Etalon || {};
   function prekresli() {
     if (!aktualni) return;
     vykresli(aktualni);
-    slotyKresli();
+    slotyKresli(pohledy[aktualni]);
     var pohled = pohledy[aktualni];
     if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
       vstupDorovnano = true;
@@ -1624,11 +1617,12 @@ window.Etalon = window.Etalon || {};
       jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
       var cil = pohledy[aktualni];
       var novy = cil ? cil.querySelector('.dock .medallion') : null;
-      if (novy) { try { novy.focus(); } catch (err) {} }
+      if (novy && klavesnice) { try { novy.focus({ preventScroll: true }); } catch (err) {} }
     }
 
     m.addEventListener('click', prepniNabidku);
     m.addEventListener('keydown', function (e) {
+      if (e.repeat) return;
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
       prepniNabidku();
@@ -2358,70 +2352,17 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // NÁLEZY ZVENKU
-  // Jediná cesta, kterou se do appky dostane něco zvenčí, a vede jen
-  // jedním směrem, dovnitř. Soubor /nalezy.json vyrábí Lovec v GitHub
-  // Actions (docs/09-agent.md), appka si ho stáhne obyčejným GETem.
-  // Ven neodejde ani bajt: žádné cookies, žádné id, žádný dotaz, do
-  // kterého by se dalo něco přibalit. Data zůstávají v telefonu.
-  //
-  // Čtyři pravidla, ze kterých plyne všechno níž:
-  //
-  //   1. Nesmí to zdržet vykreslení. Sahá se pro to až na volnoběhu po
-  //      startu a nikdo na to nečeká. Appka je použitelná dávno předtím,
-  //      než se soubor ozve, a když se neozve vůbec, nepozná se to.
-  //   2. Když soubor není nebo je telefon offline, chová se appka, jako
-  //      by nálezy nebyly. Žádná hláška: prázdno je stav. Prošlý soubor
-  //      je od 31. 8. 2026 něco jiného: jeho nálezy se pořád kreslí
-  //      a jen se u nich řekne, že jsou staré, protože tichý prázdný
-  //      Radar tvrdil "nic se neblíží" i tehdy, když se venku měsíc
-  //      neběželo. Viz ZVENKU_STARI a ZVENKU_ARCHIV níž.
-  //   3. Nikdy z toho není notifikace. Zazvonit smí appka ze tří důvodů
-  //      (hori() v data.js) a nález mezi ně nepatří. Dozvím se ho tím,
-  //      že obrazovku otevřu.
-  //   4. Obsah psal agent, který četl cizí stránky, takže je to
-  //      nedůvěryhodný vstup a projde kontrolou tvaru, ne důvěrou.
-  //
-  // Obrazovka si nálezy bere přes window.Etalon.zvenku.nalezy(). To je
-  // vždycky pole, klidně prázdné, s prvky ve tvaru
-  // { id, nadpis, veta, castka, zdroj, url, do }. Tvar souboru drží
-  // lovec/schema.json. Texty jsou tady už umyté, ale pořád je to cizí
-  // text, takže na obrazovku patří jako textContent, ne innerHTML.
-  // Prázdný řetězec u url, castka 0 a prázdné do jsou dovolené stavy:
-  // zdroj tyhle údaje nemá vždycky a vymýšlet si je by bylo horší.
+  // Hunter na Raspberry Pi publikuje do li_leads.data.hunter v Supabase.
+  // Čte se synchronizovaná databáze, ne zastaralý soubor z posledního deploye.
+  // Text od agenta zůstává nedůvěryhodný; projekce pro Radar a Runway
+  // zachovává kontrolu odkazů, lhůt, délky textu a nejvýš pět nálezů.
   // ============================================================
 
-  var ZVENKU_KDE = '/nalezy.json';
-  // Nejvýš pět nálezů na obrazovku, stejný strop jako u Revize. Kolik
-  // se jich ukáže, rozhoduje appka, ne soubor: pokažený běh venku by
-  // jinak zaplavil displej a člověk by přestal koukat úplně.
+  // Rozpracované oslovení patří do Leads. Radar ukazuje nejvýš pět nálezů.
   var ZVENKU_STROP = 5;
-  // STÁŘÍ SOUBORU, DVĚ MEZE MÍSTO JEDNÉ (změna z 31. 8. 2026).
-  //
-  // Do téhle změny tu byla jedna mez, třicet dní, a starší soubor se
-  // mlčky zahodil: zvenkuZpracuj vrátila prázdno a obrazovka pak tvrdila
-  // "nic se neblíží". Je to lež o dvou různých stavech naráz. Prázdný
-  // radar znamená "Lovec běžel a nic nenašel", kdežto tady platilo
-  // "Lovec neběžel a nálezy z minula jsem zahodila".
-  //
-  // Změřeno 31. 8. 2026: nalezy.json má vzniklo 2026-08-23, tedy 8 dní,
-  // a posledních 27 běhů Lovce skončilo stavem failure (poslední
-  // 21:27:20 UTC), protože v repozitáři není nastavený klíč k modelu.
-  // Soubor by proto 22. 9. 2026 přelezl třicet dní a Radar by ztichl,
-  // aniž by se venku cokoli změnilo. Datum běhu appka přitom zná.
-  //
-  // Proto se strop NEZVEDÁ, mění se chování. Třicet dní zůstává hranicí
-  // důvěry: Lovec běží podle .github/workflows/lovec.yml každé čtyři
-  // hodiny, tedy šestkrát denně, takže čerstvý soubor je nejvýš pár
-  // hodin starý a třicet dní znamená asi sto osmdesát vynechaných běhů
-  // za sebou. Nad ní se nálezy pořád kreslí, jen se u nich řekne, že
-  // jsou staré, a řekne se i kdy Lovec běžel naposledy.
+  // Po 30 dnech varujeme; po 90 dnech nález opustí Radar, ne databázi.
   var ZVENKU_STARI = 30;
-  // Druhá mez, za kterou se nálezy nekreslí vůbec. Devadesát dní je
-  // čtvrt roku, tedy asi pět set čtyřicet vynechaných běhů; zakázka bez
-  // uvedené lhůty, a jen ta se sem může dostat (nález s propadlou lhůtou
-  // vypadne níž), je po čtvrt roce zavřená prakticky jistě. DATUM
-  // SOUBORU SE DRŽÍ I PAK, aby obrazovka mohla říct, co se stalo, místo
-  // aby předstírala, že žádný soubor nikdy nebyl.
+  // Datum posledního nálezu se drží i po archivaci, není to měřidlo běhu.
   var ZVENKU_ARCHIV = 90;
   var ZVENKU_CEKANI = 6000;   // ms, pak se to vzdá, protože nikdo nečeká
   var ZVENKU_TEXT = 220;      // znaků, nález je věta, ne článek
@@ -2429,14 +2370,6 @@ window.Etalon = window.Etalon || {};
 
   var zvenku = [];
   var zvenkuKdy = '';
-  var zvenkuBezi = false;
-  /* Živý soubor už dorazil a dal se přečíst. Drží se to zvlášť od
-     zvenku.length, protože od 31. 8. 2026 je prázdný živý soubor
-     platná odpověď ("Lovec doběhl a nic nenašel"), ne "nic nedorazilo".
-     Bez téhle vlajky by druhé volání zvenkuNacti, které přijde po
-     návratu sítě, vzalo znovu osivo ze sestavení a přepsalo tou
-     prázdnou pravdou staré nálezy ze snímku. */
-  var zvenkuZivy = false;
 
   /** Text z cizího souboru. Ostrouhá se na délku věty a vypadnou z něj
       znaky, kterými by šlo otevřít značku nebo vyskočit z atributu.
@@ -2463,23 +2396,10 @@ window.Etalon = window.Etalon || {};
     return (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) ? x : '';
   }
 
-  /** Přečte soubor zvenku. Vrací DVOJICI, ne jen seznam: datum souboru
-      patří k nálezům a musí se měnit spolu s nimi. Když se vracel jen
-      seznam, držel se den vzniku ve vlastní proměnné a mohl se rozejít
-      s tím, co je na displeji, tedy datum z nového souboru nad nálezy
-      ze starého.
-
-      Prázdné vzniklo znamená "soubor nedorazil nebo se nedá přečíst"
-      a volající podle toho pozná, že nemá čím přepsat, co už má.
-      Prázdné nalezy při vyplněném vzniklo znamená "soubor dorazil a nic
-      v něm není", a to je úplně jiný stav. */
+  /** Bezpečná projekce nálezů pro obrazovky, spolu s datem posledního nálezu. */
   function zvenkuZpracuj(d) {
     var prazdno = { vzniklo: '', nalezy: [] };
     if (!d || typeof d !== 'object') return prazdno;
-    // Dvojka přidala k nálezům návrhy oslovení, pole, která tahle čtečka
-    // zatím nekreslí, takže se čte stejně jako jednička. Neznámá vyšší
-    // verze znamená jiný tvar. Hádat ho je horší než mlčet.
-    if (Number(d.verze || 1) > 2) return prazdno;
 
     var vzniklo = zvenkuDen(d.vzniklo);
     var dnesek = D.den(D.dnes());
@@ -2504,7 +2424,7 @@ window.Etalon = window.Etalon || {};
       var platiDo = zvenkuDen(n.do);
       // Bez id by nešlo nález odlišit a bez nadpisu není co napsat na řádek.
       if (!id || !nadpis || videne[id]) continue;
-      // Lhůta smí chybět, zdroj ji nemá vždycky (v lovec/schema.json je
+      // Lhůta smí chybět, zdroj ji nemá vždycky (v hunter/schema.json je
       // do: null). Prázdno je poctivější než vymyšlené datum a že takový
       // nález nebude viset navždycky, hlídá stáří celého souboru výš.
       if (platiDo && platiDo < dnesek) continue;
@@ -2527,78 +2447,34 @@ window.Etalon = window.Etalon || {};
   }
 
   function zvenkuNacti() {
-    // Jednou za spuštění stačí. Venku se soubor mění jednou týdně, takže
-    // opakovat to při každém návratu sítě by byl provoz pro nic.
-    if (zvenkuBezi || zvenkuZivy || zvenku.length || !window.fetch) return;
-
-    // OSIVO Z SESTAVENÍ. Z disku (file://) se nechodi na síť a na HTTP
-    // může být soubor právě nedosažitelný; build.py vkládá snímek
-    // nalezy.json přímo do sestavení (window.Etalon.zvenkuOsivo), takže
-    // nálezy vidí i offline. Živý soubor má stále přednost: osivo se
-    // použije jen tehdy, když fetch nepřijde nebo se nedá přečíst,
-    // a tytéž dvě meze stáří platí i na něj (zvenkuZpracuj výš).
-    if (!window.Etalon.zvenkuOsivo) return;
-    var osivo = zvenkuZpracuj(window.Etalon.zvenkuOsivo);
-    // Datum se bere i tehdy, když ze snímku nevypadl jediný nález.
-    // Obrazovka z něj napíše, kdy Lovec naposledy běžel, a to je právě
-    // v prázdnu ta nejužitečnější věta na displeji.
-    if (osivo.vzniklo) {
-      zvenku = osivo.nalezy;
-      zvenkuKdy = osivo.vzniklo;
-      prekresli();
+    var leady = D.db.li_leads || {};
+    var nalezy = [], kdy = '';
+    var archiv = D.den(D.posun(D.dnes(), -ZVENKU_ARCHIV));
+    for (var id in leady) {
+      if (!Object.prototype.hasOwnProperty.call(leady, id)) continue;
+      var lead = leady[id];
+      if (!lead || lead.deleted_at) continue;
+      var h = lead.data && lead.data.hunter;
+      if (!h || typeof h !== 'object') continue;
+      var den = zvenkuDen(h.observed_at);
+      if (!den) continue;
+      if (den > kdy) kdy = den;
+      if (lead.stage === 'CLOSED' || den < archiv) continue;
+      nalezy.push(h);
     }
-
-    // Z disku se nikam neklepe. Galerie i průchod v preview/projdi.js
-    // otevírají appku přes file://, kde není koho se ptát, a jediné,
-    // co by z toho bylo, je chyba v konzoli.
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    if (navigator.onLine === false) return;
-    zvenkuBezi = true;
-
-    var rizeni = window.AbortController ? new AbortController() : null;
-    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
-
-    function konec() {
-      if (vzdej) clearTimeout(vzdej);
-      zvenkuBezi = false;
-    }
-
-    fetch(ZVENKU_KDE, {
-      method: 'GET',
-      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
-      mode: 'same-origin',
-      cache: 'no-store',          // druhý zámek k výjimce v sw.js, na HTTP keš
-      referrerPolicy: 'no-referrer',
-      signal: rizeni ? rizeni.signal : undefined
-    })
-      .then(function (r) {
-        if (!r.ok) return null;
-        // Nález je pár vět. Když je soubor takhle velký, pokazilo se
-        // venku něco, co telefon nespraví tím, že to bude parsovat.
-        if (Number(r.headers.get('content-length') || 0) > ZVENKU_BAJTU) return null;
-        return r.json();
+    nalezy.sort(function (a, b) {
+      return b.observed_at.localeCompare(a.observed_at) ||
+        String(a.source_id || '').localeCompare(String(b.source_id || ''));
+    });
+    var novy = zvenkuZpracuj({
+      vzniklo: kdy,
+      nalezy: nalezy.map(function (h) {
+        return { id: h.source_id, nadpis: h.nadpis, veta: h.veta, castka: h.castka,
+          zdroj: h.source, url: h.source_url, do: h.do };
       })
-      .then(function (d) {
-        var novy = zvenkuZpracuj(d);
-        // Prázdné vzniklo znamená "soubor právě není nebo se nedá
-        // přečíst", ne "žádné nálezy"; tohle je jediné místo, kde osivo
-        // ze sestavení zachrání displej.
-        if (!novy.vzniklo) return;
-        zvenkuZivy = true;
-        // Živý soubor vyhrává celý, i když v něm nálezy nejsou. Do
-        // 31. 8. 2026 se prázdný živý soubor zahodil a na displeji
-        // zůstaly nálezy z osiva pod datem z osiva, což vypadalo stejně.
-        // Jenže "Lovec doběhl a nic nenašel" je pravda, kterou má
-        // obrazovka říct, a starý snímek by ji přebil.
-        zvenku = novy.nalezy;
-        zvenkuKdy = novy.vzniklo;
-        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
-        // jinam, žádná hláška, žádná notifikace. Když se zrovna koukám
-        // někam jinam, nestane se nic a nálezy počkají.
-        prekresli();
-      })
-      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
-      .then(konec, konec);
+    });
+    zvenku = novy.nalezy;
+    zvenkuKdy = novy.vzniklo;
   }
 
   // ============================================================
@@ -2944,7 +2820,7 @@ window.Etalon = window.Etalon || {};
     // horší než mít čísla o hodinu starší.
     if (tymBezi || tym || !window.fetch) return;
 
-    // OSIVO ZE SESTAVENÍ, táž cesta jako u nálezů (zvenkuNacti výš).
+    // Snímek Týmu ze sestavení, ne provozní data uživatele.
     // V obalu je protokol papayai:, takže se řádek níž vrátí bez dotazu
     // a žádost o /tym.json neodejde: naměřeno nad sestavenou appkou
     // mimo http, žádostí nula. Bez osiva zůstane v obalu z celé
@@ -3341,7 +3217,6 @@ window.Etalon = window.Etalon || {};
       na práci. Kdyby se sahalo pro soubor rovnou, soutěžil by o hlavní
       vlákno s vykreslením, a vykreslení má přednost vždycky. */
   function zvenkuVse() {
-    zvenkuNacti();
     tymNacti();
     seoNacti();
   }
@@ -3364,10 +3239,7 @@ window.Etalon = window.Etalon || {};
     // Vždycky pole, klidně prázdné. Obrazovka nemusí řešit, jestli se to
     // stihlo načíst: prázdno je stav, ne chyba.
     nalezy: function () { return zvenku.slice(); },
-    // Den, kdy soubor venku vznikl, nebo prázdno. Aby šlo napsat, jak
-    // je to staré, protože nález bez data je jen dojem. Datum se drží
-    // i tehdy, když z toho souboru nevypadl ani jeden nález: prázdný
-    // Radar se bez něj nedá vysvětlit.
+    // Den posledního nálezu, ne potvrzení posledního běhu služby.
     kdy: function () { return zvenkuKdy; },
     // Meze stáří, aby si je obrazovka nemusela opsat a nemohla se
     // s touhle čtečkou rozejít. strop je hranice důvěry (nad ní se
@@ -3634,7 +3506,8 @@ window.Etalon = window.Etalon || {};
   spust();
 
   D.pripoj(function () {
-    D.pri(prekresli);
+    zvenkuNacti();
+    D.pri(function () { zvenkuNacti(); prekresli(); });
     var prvni = !D.db.nastaveni.uvidel;
     // BRÁNA MÁ PŘEDNOST. Do téhle vlny tohle přesunulo appku na Úvod
     // bez kontroly brány: přihlášený pohled se přepsal a člověk bez

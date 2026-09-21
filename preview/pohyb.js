@@ -61,7 +61,7 @@
      odejdi(el, volby)        odchod prvku, vrací Promise (mode wait)
      stehuj(zdroj, cil)       sdílený prvek mezi obrazovkami
      posledniStisk()          prvek, na který se naposled sáhlo
-     slova(el)                titulek po slovech
+     slova(el)                titulek po shunterh
      prejezd(seznam, akce)    přejezd prstem po řádku doprava a doleva
      tahni(el, hosty, volby)  přeskládání tažením nad prerovnej
      hlidejSmycky(korenec)    smyčky mimo obraz stojí (třída stoji)
@@ -2403,11 +2403,11 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // TEXT PO SLOVECH (motion.dev/docs/split-text, Motion 12.23: splitText
-  // dělí po znacích, slovech a řádcích, obal dostane aria-label)
+  // TEXT PO SHUNTERH (motion.dev/docs/split-text, Motion 12.23: splitText
+  // dělí po znacích, shunterh a řádcích, obal dostane aria-label)
   //
   // Titulek detailu, nadpis Reportu, datum na Home a věta prázdného
-  // stavu přijížděly jako jeden blok. Po slovech se titulek napíše,
+  // stavu přijížděly jako jeden blok. Po shunterh se titulek napíše,
   // a je to jediné místo, kde má text vlastní pohyb: nadpisy a prázdné
   // stavy, nikdy řádky seznamu ani částky. Znaky se nepřenášejí: dvacet
   // znaků po 32 ms je 640 ms, nad stropem; slova jsou nejvýš 4 x 32 +

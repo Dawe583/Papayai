@@ -41,7 +41,7 @@ a velikost buňky mřížky i sloupce grafu na celý bod. Dneska je 24 z 27
 obrazovek bez jediného rozdílu.
 
 **Osm bran do nuly.** `build.py`, `check.js`, `projdi.js`, `stul.js`,
-`shoda.js`, `lovec/nasucho.js`, `tym/nasucho.js`, `ios/Papayai/nasucho.py`.
+`shoda.js`, `hunter/nasucho.js`, `tym/nasucho.js`, `ios/Papayai/nasucho.py`.
 
 **Žádné pomlčky.** V obsahu repozitáře nesmí být U+2010 až U+2015 ani
 U+2212. `build.py` na tom tvrdě padá.

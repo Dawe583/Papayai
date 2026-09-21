@@ -35,8 +35,8 @@
    zasaženého prvku k dokumentu, ale jen u přiblížení; u posunu řetěz
    končí u nejbližší rolovací schránky. Vnitřní plocha (.stage) proto
    roluje dál, kdežto štípnutí prsty a dvojité ťuknutí zaniknou.
-   Nahrazuje to user-scalable=no z hlavičky, který Safari v tabu
-   ignoruje a jinde blokuje i přiblížení, které nikdo nespustil gestem.
+   Hlavička drží také rozsah měřítka 1:1. Safari jej může ignorovat,
+   proto zůstává dotyková pojistka v app.js i pevný kořen dokumentu.
    ============================================================ */
 html {
   overflow: hidden;
@@ -80,13 +80,8 @@ body.app {
 body.app {
   background: var(--panel-b);
   overflow: hidden;
-  /* Dvojité ťuknutí na iPhonu přibližuje stránku a kvůli tomu se každé
-     ťuknutí posuzuje se zpožděním. Hodnota manipulation nechá rolování
-     i štípnutí prsty a zahodí jen zoom dvojitým ťuknutím, takže druhé
-     ťuknutí do medailonu je druhé ťuknutí a ne přiblížení. Vlastnost
-     se nedědí, ale prohlížeč ji hledá i u předků prvku pod prstem,
-     takže tohle platí pro celou appku. */
-  touch-action: manipulation;
+  /* Native scrolling stays available inside panels; page zoom does not. */
+  touch-action: pan-x pan-y;
 }
 
 /* ===== VÝBĚR TEXTU =====

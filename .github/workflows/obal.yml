@@ -200,7 +200,7 @@ jobs:
           if-no-files-found: error
 
   # DRUHÁ PRÁCE, JINÁ PRÁVA. Je to týž postup, jaký v repozitáři drží
-  # lovec.yml a tym.yml: práce, která staví, nesmí být práce, která
+  # hunter.yml a tym.yml: práce, která staví, nesmí být práce, která
   # zapisuje. Build sahá na cizí kód, tedy na balíčky a nástroje běžce,
   # a proto má jen čtení. Zápis do vydání má práce, která nestaví nic
   # a jen bere hotové artefakty.

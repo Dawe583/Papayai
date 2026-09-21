@@ -42,8 +42,15 @@ html.ui-premium :is(button, a, summary, [role="button"]) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* A 16px editing surface also avoids Safari's focus-driven page zoom.
+   The same control keeps the same type size on phone and desktop. */
+body.app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), textarea, select) {
+  font-size: max(16px, 1em) !important;
+}
+/* A ripple establishes a containing block only when the control has none.
+   Its zero specificity preserves absolute/fixed targets during pointerdown. */
+:where(html.ui-premium .fx-wave-host) { position: relative; }
 html.ui-premium .fx-wave-host {
-  position: relative;
   overflow: hidden;
   isolation: isolate;
 }

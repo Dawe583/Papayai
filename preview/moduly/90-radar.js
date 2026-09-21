@@ -1,10 +1,8 @@
 /* ============================================================
    Etalon, radar, v nabídce Radar.
 
-   Agent A z docs/09-agent.md, rozhraní v docs/12-smlouva-radar-outreach.md.
-   Lovec běží venku, v GitHub Actions, a do appky vstupuje jediným
-   statickým souborem. Tok je jednosměrný dovnitř: appka si soubor
-   stáhne, ale ven z ní neodejde ani bajt.
+   Hunter běží na Raspberry Pi a publikuje do Supabase. Obrazovka čte
+   synchronizované li_leads přes window.Etalon.zvenku, ne statický deploy.
 
    Nic se v tomhle souboru nepočítá. radarStav(), prijmiNalez()
    a odmitniNalez() jsou v data.js, nálezy nosí window.Etalon.zvenku
@@ -13,18 +11,13 @@
 
    Čtyři věci, na kterých obrazovka stojí:
 
-   1. Prázdno je stav. Bez souboru, bez sítě a bez nálezů vypadá
-      obrazovka stejně, protože ve všech třech případech platí totéž,
-      tedy že teď není na co koukat. Žádná chybová hláška.
+   1. Prázdno je stav databáze, ne důkaz, že venku nejsou příležitosti.
    2. Nález nikdy nezvoní. Appka hlídá tři věci, viz hori() v data.js,
       a cizí příležitost mezi ně nepatří. Dozvím se ji tím, že
       obrazovku otevřu.
-   3. Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
-      Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
-   4. Nálezy se neukládají. Ukládá se jen rozhodnutí o nich, tedy co
-      jsem přijal a co schoval. Text psal agent, který četl cizí
-      stránky, takže na obrazovku patří jako textContent nebo přes
-      esc(), nikdy jako syrové HTML.
+   3. Paprsek se otáčí jen při skutečné synchronizaci databáze.
+   4. Nálezy i rozhodnutí žijí v Supabase. Text od agenta patří
+      na obrazovku přes textContent nebo esc(), nikdy jako syrové HTML.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -68,7 +61,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // jednotlivého nálezu tam není: stáří má celý soubor, jedno pro
   // všechny, a kroužek všech teček na jednom poloměru by neřekl nic.
   // Lhůta navíc je to, co z radaru dělá přístroj, protože co je
-  // u středu, to za chvíli odletí. Kdy naposledy běžel Lovec, říká
+  // u středu, to za chvíli odletí. Kdy naposledy běžel Hunter, říká
   // řádek pod přístrojem, tam to stáří patří.
   // ============================================================
 
@@ -89,24 +82,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var TECKA_MAX = 6;
   var CENA_MAX = 500000;
 
-  // Okno, ve kterém se venku ještě může sahat pro soubor. app.js si
-  // pro nálezy jde na volnoběhu po startu (strop čekání 4 s) a pak dá
-  // fetchi 6 s, než to vzdá. Vlajku "právě stahuji" ven nedává, takže
-  // tohle je jediné pravdivé okno, které se dá odsud přečíst. Po něm
-  // paprsek stojí, i kdyby nic nedorazilo.
-  var OKNO = 10000;
-
-  function ted() {
-    return (window.performance && window.performance.now)
-      ? window.performance.now() : Date.now();
-  }
-
-  var odkdy = ted();
-
-  // Po návratu sítě app.js zkusí soubor stáhnout znovu, takže se okno
-  // otevírá znovu taky. Překreslit se nemusí nic, paprsek se rozjede
-  // do vteřiny sám v tik().
-  window.addEventListener('online', function () { odkdy = ted(); });
 
   // ============================================================
   // NÁŘADÍ
@@ -376,15 +351,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Sahá se právě teď pro soubor? Když je doma, nesahá. Když není síť
-      nebo se appka otevřela z disku, taky ne, protože app.js v obou
-      případech ven vůbec nejde. Zbývá okno po startu a po návratu sítě. */
-  function hleda(s) {
-    if (s.kdy) return false;
-    if (navigator.onLine === false) return false;
-    var p = location.protocol;
-    if (p !== 'http:' && p !== 'https:') return false;
-    return ted() - odkdy < OKNO;
+  /** Synchronizace dat není totéž jako vzdálený běh Hunteru. */
+  function hleda() {
+    var sklad = window.Etalon.sklad;
+    return !!(sklad && sklad.stav && sklad.stav().bezi);
   }
 
   /** Paprsek je hledající ručička ze slovníku pohybu, jen na kruhu:
@@ -404,60 +374,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       leží, ji nesundá a nenasadí znovu, takže se otáčení nerestartuje
       a paprsek nezačíná pořád dokola od nuly. */
   function kresliPaprsek(el, s) {
-    var bezi = hleda(s);
+    var bezi = hleda();
     P.hleda(q(el, 'paprsek'), bezi);
-    kresliBezi(el, bezi);
-  }
-
-  /** CO SE ŘÍKÁ, KDYŽ LOVEC PRÁVĚ BĚŽÍ. Dvě rodiny naráz, obě jen po tu
-      dobu, po kterou se venku doopravdy sahá pro soubor (hleda()):
-
-        q-trpyt   (Kokonut UI text-shimmer.tsx 1.0.0) nad ciferníkem
-                  místo věty o stáří souboru, protože stáří v té chvíli
-                  není odpověď na otázku, na kterou se člověk dívá
-        q-mysli   (Kokonut UI text-rotate) vedle hlavního čísla, tři
-                  věty po 1,5 s o tom, co ta práce venku obnáší
-
-      PROČ TO NENÍ MĚŘIDLO. Lovec běží v GitHub Actions a appka o jeho
-      krocích neví nic; věty proto POPISUJÍ práci, nepočítají ji, a
-      žádné procento ani "3 ze 4" tu nestojí. Bez nich se otáčel paprsek
-      a z obrazovky nešlo přečíst proč, tedy pravidlo 3 z hlavičky
-      souboru platilo jen napůl: pohyb tam byl, informace k němu ne.
-
-      Střídání vět si rodina navěsí sama (kokonut.js mysli), tady se jen
-      přehazuje hidden; zastavit ho je taky na ní, protože skrytý prvek
-      má nulový obdélník a IntersectionObserver ho vyřadí. */
-  var mysliBezi = null;
-
-  function kresliBezi(el, bezi) {
     ukaz(el, 'behTrpyt', bezi);
     ukaz(el, 'beh', !bezi);
-    var m = q(el, 'zvenkuMysli');
-    if (!m) return;
-    m.hidden = !bezi;
-
-    // SMYČKA SE PUSTÍ, AŽ KDYŽ SE ČEKÁ, A HNED SE ZASE ZASTAVÍ.
-    // Rodina q-mysli si v kokonut.js po navěšení rovnou pustí časovač
-    // a sama ho nezastaví; kdyby značka data-mysli stála ve fragmentu,
-    // běžel by na Radaru pořád a přepisoval text i na schovaném prvku.
-    // Doktrína dovoluje smyčku jen u čekání a jen dokud se čeká, a brána
-    // preview/projdi.js čeká na klidný DOM: naměřeno na sestavené appce,
-    // běh brány se nad Radarem zastavil a po čtrnácti minutách nevydal
-    // ani řádku. Časovač se proto drží tady a vypíná se ve chvíli, kdy
-    // hleda() přestane platit.
-    var KO = window.Etalon.kokonut;
-    if (!bezi) {
-      if (mysliBezi) { mysliBezi.stop(); mysliBezi = null; }
-      if (m.textContent) m.textContent = '';
-      return;
-    }
-    if (mysliBezi || !KO || !KO.mysli) return;
-    // Věty leží v data-vety, ne v data-mysli: podle data-mysli by si je
-    // navesit() vzalo samo a pustilo je hned po vykreslení obrazovky.
-    m.setAttribute('data-mysli', m.getAttribute('data-vety') || '[]');
-    m.setAttribute('data-interval', '1500');
-    mysliBezi = KO.mysli(m);
   }
+
 
   /** Rozptyl nálezů: částka proti dnům do lhůty (bklit packages/ui/src
       /charts/scatter-chart.tsx, @bklitui/ui 0.0.0; K2.rozptyl
@@ -539,10 +461,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // ŘÁDEK POD PŘÍSTROJEM
   //
-  // Kdy naposledy Lovec běžel. Datum souboru se drží jen v paměti
-  // běhu, takže po zavření appky se ztratí a znovu ho přinese až nový
-  // soubor. Vymyslet ho z ničeho nejde a tvrdit datum, které appka
-  // nezná, by bylo horší než říct, že se Lovec neozval.
+  // Datum posledního uloženého nálezu. Neprokazuje stav vzdálené služby.
   // ============================================================
 
   /** Meze stáří souboru. Bere se z app.js, ne z vlastní konstanty:
@@ -579,65 +498,44 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       na 402 bodech, věta o stáří připsaná sem přetekla o 153 bodů.
       Stáří proto říká hlášení nad seznamem (vetaStari níž). */
   function vetaBehu(s) {
-    if (hleda(s)) return 'Looking outside.';
+    if (hleda()) return 'Syncing data.';
     if (s.kdy) {
-      return 'Hunter ran ' + D.predDny(Math.max(0, s.stariDnu || 0)) +
+      return 'Latest finding ' + D.predDny(Math.max(0, s.stariDnu || 0)) +
         ', ' + D.datum(s.kdy) + '.';
     }
     if (navigator.onLine === false) return 'No signal, nothing gets in.';
-    return 'Hunter has not run yet.';
+    return 'No findings received.';
   }
 
-  /** Hlášení nad seznamem, když je soubor za stropem důvěry. Říká dvě
-      věci, obě podložené: kdy Lovec naposledy doběhl a co z toho plyne
-      pro nálezy pod ním. Prázdný řetězec znamená, že se hlášení nekreslí. */
+  /** Varování měří stáří nálezu, nikoli poslední pokus služby. */
   function vetaStari(s) {
     if (!stary(s)) return '';
-    return 'Hunter has not run since ' + D.datum(s.kdy) + ', ' +
+    return 'Latest finding from ' + D.datum(s.kdy) + ', ' +
       D.dnu(Math.max(0, s.stariDnu || 0)) + ' ago. These may be closed by now.';
   }
 
-  /* ------------------------------------------------------------
-     PROČ JE RADAR PRÁZDNÝ. Čtyři různé důvody, které do 31. 8. 2026
-     vypadaly na displeji úplně stejně, tedy jako "nic se neblíží":
-
-       1. Lovec nikdy neběžel, nebo se soubor nedá stáhnout.
-       2. Telefon je offline, takže se pro soubor nedá jít.
-       3. Soubor je starší než archiv, tedy nálezy z něj už nemůžou
-          platit, ale den jeho vzniku appka zná.
-       4. Lovec doběhl a nic nenašel. Jediný z těch čtyř, u kterého je
-          "nic se neblíží" pravda.
-
-     Prázdno je pořád stav, ne chyba, a nic z toho nezvoní. Ale mlčet
-     o tom, že se venku měsíc nic nestalo, znamená lhát o tom, že venku
-     nic není.
-     ------------------------------------------------------------ */
-
-  /** Nadpis prázdna. "Nothing on the horizon" smí stát jen tam, kde je
-      to pravda, tedy u důvodu 4. Ve zbylých třech appka neví, co je
-      venku, a tvrdit prázdno by bylo tvrzení o cizím trhu postavené na
-      tom, že se venku něco pokazilo. */
+  // Prázdný seznam neříká, zda služba běžela. Známe jen uložené nálezy.
   function nadpisPrazdna(s) {
-    if (!s.kdy) return navigator.onLine === false ? 'No signal' : 'Hunter has not run';
+    if (!s.kdy) return navigator.onLine === false ? 'No signal' : 'No findings received';
     // Archiv je podmnožina stáří, takže stačí jedna větev: nad stropem
     // je radar zastaralý, ať se nálezy ještě kreslí, nebo už ne.
     if (stary(s)) return 'Radar is out of date';
-    return 'Nothing on the horizon';
+    return 'No active findings';
   }
 
-  /** Věta pod nadpisem, tedy který ze čtyř důvodů to je. */
+  /** Důvod prázdného seznamu bez domýšlení stavu Hunteru. */
   function vetaPrazdna(s) {
     if (navigator.onLine === false && !s.kdy) return 'Offline, so nothing can get in. Findings come from outside.';
-    if (!s.kdy) return 'Hunter has not delivered a file yet. It runs in GitHub Actions and writes nalezy.json.';
+    if (!s.kdy) return 'No Hunter findings are available in the synchronized database yet.';
     if (zaArchivem(s)) {
-      return 'The last file is from ' + D.datum(s.kdy) + ', ' +
+      return 'The latest finding is from ' + D.datum(s.kdy) + ', ' +
         D.dnu(Math.max(0, s.stariDnu || 0)) +
         ' old. Too old to still be open, so nothing is drawn.';
     }
     if (stary(s)) {
-      return 'Hunter last ran ' + D.datum(s.kdy) + ' and found nothing since.';
+      return 'The latest finding is from ' + D.datum(s.kdy) + '.';
     }
-    return 'Hunter ran ' + D.datum(s.kdy) + ' and found nothing worth a reply.';
+    return 'No active findings from ' + D.datum(s.kdy) + '. Saved records remain in Leads.';
   }
 
   /** Co s tím může David udělat. Píše se jen tehdy, když je co dělat:
@@ -645,7 +543,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       by z běžného týdne udělal poruchu. */
   function vetaCoSTim(s) {
     if (!s.kdy || stary(s)) {
-      return 'Set OPENROUTER_API_KEY and HLIDAC_TOKEN in the repository secrets, then check the Lovec run in GitHub Actions.';
+      return 'Check the Hunter service on Raspberry Pi and the Supabase connection.';
     }
     return '';
   }
@@ -2649,8 +2547,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // zpráva o radaru, a bez něj by se poloha tvářila, že žádný není.
         var sv = stav();
         pis(el, 'rdVenku', D.kusy((sv.nalezy || []).length, 'finding') + ', ' +
-          (sv.kdy ? 'Hunter ran ' + D.predDny(Math.max(0, sv.stariDnu || 0)) + '.'
-                  : 'Hunter has not run yet.'));
+          (sv.kdy ? 'Latest finding ' + D.predDny(Math.max(0, sv.stariDnu || 0)) + '.'
+                  : 'No findings received.'));
         // Sloty povinností se jmenují stejně jako na obrazovce Deadlines,
         // takže cizí modul o téhle obrazovce nemusí vědět nic.
         if (T()) T().kresli(el);
@@ -2718,16 +2616,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'prazdno', nalezene.length === 0);
       // Prázdno mluví. Do 31. 8. 2026 tu stála jedna nehybná věta
       // ("Hunter reads public tenders weekly"), takže obrazovka vypadala
-      // stejně, ať Lovec doběhl a nic nenašel, nebo neběžel dvacet sedm
+      // stejně, ať Hunter doběhl a nic nenašel, nebo neběžel dvacet sedm
       // pokusů po sobě. Věta se skládá až tady, protože jediná pravda,
       // kterou o tom appka má, je datum souboru a jeho stáří.
       if (nalezene.length === 0) {
-        // NADPIS PRÁZDNA PO SLOVECH (motion.dev/docs/stagger, Motion
+        // NADPIS PRÁZDNA PO SHUNTERH (motion.dev/docs/stagger, Motion
         // 12.23; P.slova rozdělí titulek na .q-slovo a pustí je po
         // 32 ms, nejvýš čtyři, tedy 4 krát 32 plus 225 = 353 ms pod
         // stropem 420). Nadpis se mění podle toho, PROČ je prázdno
         // (doběhl a nic, neběžel, starý soubor), takže příchod po
-        // slovech čtenáře k té změně přivede. Jen když se text opravdu
+        // shunterh čtenáře k té změně přivede. Jen když se text opravdu
         // liší: při každém překreslení by to byl pohyb bez sdělení
         // (vkus P1).
         var npNovy = nadpisPrazdna(s);

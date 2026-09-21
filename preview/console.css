@@ -74,11 +74,15 @@ body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
 body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; will-change:transform; transition:transform 70ms var(--press),box-shadow 140ms var(--ease-out); }
+body.plochy .dock .medallion { width:52px; height:52px; transition:scale 180ms var(--ease-out); }
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
 body.plochy .dock .medallion .pecka { display:none; }
 body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
 body.plochy .dock .medallion .menu-znak path:nth-child(2) { stroke-width:1.35; }
+body.plochy .dock .menu-znak path { transform-box:fill-box; transform-origin:center; }
+body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:first-child { transform:translateY(4.5px) rotate(45deg); }
+body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:nth-child(2) { opacity:0; }
+body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:last-child { transform:translateY(-4.5px) rotate(-45deg); }
 body.plochy .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
 body.plochy .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
 body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
@@ -198,8 +202,8 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .slot .nm { min-width:0; max-width:100%; }
   /* One selected state only: a flat grey full tile. */
   body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; outline:0 !important; }
-  body.app.plochy .dock .medallion { z-index:3; padding:0; left:50%; top:50%; border-radius:50% !important; transform:translate(-50%,-50%) !important; translate:0 0 !important; }
-  body.app.plochy .dock .medallion:is(:active,.stisk) { box-shadow:var(--neu-in) !important; }
+  body.app.plochy .dock .medallion { z-index:3; padding:0; left:calc(50% - 26px); top:calc(50% - 26px); border-radius:50% !important; transform:none !important; translate:0 0 !important; }
+  body.app.plochy .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
 }
 @media (min-width:900px) {
   /* Rail je fixni (vlevo, 264px), takze sedi NAD obsahem. Aby neprekryval
@@ -232,7 +236,9 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:24px !important; scrollbar-gutter:stable both-edges; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
-  .console-layout { grid-template-columns:minmax(0,1fr) minmax(280px, .36fr); gap:28px; max-width:1800px; margin:auto; }
+  /* Report tabs need 286px plus 48px of aside padding. The old 280px
+     minimum overflowed by 52px at 1440; keep controls inside their column. */
+  .console-layout { grid-template-columns:minmax(0,1fr) minmax(340px, .36fr); gap:28px; max-width:1800px; margin:auto; }
   .console-main { --console-pad:24px; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
   body.plochy .s-prehled .pr-hero { grid-column:1/3; grid-row:2; }
@@ -291,12 +297,9 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .s-nabidka .console-layout { min-height:0; align-content:start; }
 }
 
-/* Menu changes place without translating either full screen or dock selection. */
-body.app.plochy .view.menu-bez-posunu.on > .screen,
-body.app.plochy .view.menu-bez-posunu.odchazi > .screen,
-body.app.plochy .view.menu-bez-posunu.odchazi-zpet > .screen { animation:none !important; }
-body.app.plochy .view.menu-bez-posunu .dock,
-body.app.plochy .view.menu-bez-posunu .dock * { animation:none !important; transition:none !important; }
+/* The menu transition owns the stage until the route changes again.
+   Removing this rule on a timer would restart the generic CSS arrival. */
+body.app .view.menu-bez-posunu.on > .screen > .stage { animation:none !important; }
 @media (prefers-reduced-motion:reduce) {
   .console-layout *, .console-toolbar *, .menu-znak { transition:none !important; animation:none !important; }
 }

@@ -7,7 +7,7 @@ Tenhle soubor je seznam všeho, co se musí přinést zvenku, a u každé polož
 stojí hlavně poslední řádek, tedy **co se stane, když to chybí**.
 
 Není to referenční příručka. Přesné tvary souborů a všechna proč jsou
-v `lovec/README.md`, `tym/README.md`, `docs/13-prime-agent.md`
+v `hunter/README.md`, `tym/README.md`, `docs/13-prime-agent.md`
 a `docs/15-rozdelovnik-reporty-github.md`. Tenhle soubor je postup.
 
 ## V jakém pořadí to udělat
@@ -23,10 +23,10 @@ odložit o měsíc a nic se nestane.
 | 4 | Ceník po typech práce | Settings | 10 minut | ano, jinak Audit mlčí o slevách |
 | 5 | Jména na GitHubu u tří lidí | Settings, zásuvka Lidé | 5 minut | ne, ale bez nich je půlka Reportu mrtvá |
 | 6 | Nasazení na Vercel | vercel.com | půl hodiny poprvé, pak nic | ano, jinak to není na telefonu |
-| 7 | `HLIDAC_TOKEN` a `ANTHROPIC_API_KEY` | tajemství repozitáře | půl hodiny i s registrací | ano, jinak Lovec nikdy neběží |
+| 7 | `HLIDAC_TOKEN` a `ANTHROPIC_API_KEY` | tajemství repozitáře | půl hodiny i s registrací | ano, jinak Hunter nikdy neběží |
 | 8 | `SERPER_API_KEY` | tajemství repozitáře | 5 minut | ne |
 | 9 | `TYM_TOKEN` a `tym/repa.txt` | tajemství a soubor | 10 minut | ne, jen pro cizí repozitáře |
-| 10 | Kontrola nastavení Actions | GitHub, Settings | 5 minut | ano, jinak si Lovec nesmí commitnout |
+| 10 | Kontrola nastavení Actions | GitHub, Settings | 5 minut | ano, jinak si Hunter nesmí commitnout |
 | 11 | Nářadí na stole (Node, Python, Playwright) | vlastní notebook | půl hodiny | jen když chceš sestavovat sám |
 | 12 | Úklid starých nálezů v `nalezy.json` | repozitář | hotovo 14. 8. | už ne, uklizeno |
 
@@ -227,7 +227,7 @@ Potom na telefonu: otevřít adresu v Safari, Sdílet, Přidat na plochu.
 agenti.
 
 **Když to chybí.** Appka jde otevřít z disku a všechno v ní počítá, ale
-Radar zůstane navždy na větě "Lovec se zatím neozval." a Report bez oddílu
+Radar zůstane navždy na větě "Hunter se zatím neozval." a Report bez oddílu
 s commity. Není to porucha, jen tam ta data nemají kudy přijít.
 
 ## 8. Po každé změně zdrojů spustit sestavení
@@ -242,7 +242,7 @@ a commitnout výsledek, jinak Vercel nasadí starou verzi a bude to vypadat,
 Tohle je rozhodnutí, ne krok, a je potřeba ho udělat vědomě.
 
 Soubory `/nalezy.json` a `/tym.json` leží na té adrese veřejně, protože si
-je appka musí umět stáhnout. Kdo zná adresu, uvidí, které zakázky Lovec
+je appka musí umět stáhnout. Kdo zná adresu, uvidí, které zakázky Hunter
 našel, a taky souhrn činnosti z GitHubu: počty commitů, pull requestů,
 issues a jména větví. Obsah commitů, texty issues ani e-maily v tom nejsou,
 to se schválně nesbírá.
@@ -263,9 +263,9 @@ se musí trefit přesně, hodnota se vloží a už se nedá přečíst, jen pře
 
 **Do souborů v repozitáři nepatří ani jeden klíč, a to ani do privátního.**
 
-## 10. `HLIDAC_TOKEN`, bez něj Lovec neběží
+## 10. `HLIDAC_TOKEN`, bez něj Hunter neběží
 
-**Co to je.** Token k API Hlídače státu. Z něj bere Lovec veřejné zakázky,
+**Co to je.** Token k API Hlídače státu. Z něj bere Hunter veřejné zakázky,
 tedy jediný zdroj, ze kterého se dnes dělají nálezy.
 
 **Kde to vezmeš.** Registrace na hlidacstatu.cz, token je zdarma a najdeš
@@ -276,10 +276,10 @@ ho v profilu přihlášeného uživatele.
 **Povinné.** Ano, pro Lovce. Appka bez něj funguje dál, jen bez nálezů.
 
 **Když to chybí.** Běh Lovce spadne hned v první práci, hláškou
-"chybí HLIDAC_TOKEN, viz lovec/README.md". V Actions to bude červené,
+"chybí HLIDAC_TOKEN, viz hunter/README.md". V Actions to bude červené,
 další práce se nespustí a `nalezy.json` zůstane ležet tak, jak byl. Appka
 si toho nevšimne: ukazuje to, co v souboru je, dokud to není starší než
-třicet dní, pak Radar řekne "Lovec se zatím neozval."
+třicet dní, pak Radar řekne "Hunter se zatím neozval."
 
 ## 11. `ANTHROPIC_API_KEY`, klíč k modelu
 
@@ -288,7 +288,7 @@ briefing a psaní návrhů oslovení. Sběr ani zápis ho nemají, a je to záme
 ne opomenutí.
 
 **Kde to vezmeš.** console.anthropic.com, sekce API keys. Je to placené,
-odhad provozu je asi 20 Kč měsíčně, viz tabulka v `lovec/README.md`.
+odhad provozu je asi 20 Kč měsíčně, viz tabulka v `hunter/README.md`.
 
 **Kam to vložit.** Tajemství jménem `ANTHROPIC_API_KEY`.
 
@@ -355,8 +355,8 @@ Pět minut, ale bez nich může všechno ostatní stát nadarmo.
 - **Rozvrh běží jen z hlavní větve.** Dokud jsou soubory workflow jinde
   než v hlavní větvi, žádný rozvrh nejede. Co která práce má za rozvrh,
   přečtené 26. srpna přímo ze souborů, ne z komentářů nad nimi:
-  - **Lovec jede šestkrát denně**, `cron: '7 */4 * * *'`
-    (`.github/workflows/lovec.yml:33`), tedy 0:07, 4:07, 8:07, 12:07,
+  - **Hunter jede šestkrát denně**, `cron: '7 */4 * * *'`
+    (`.github/workflows/hunter.yml:33`), tedy 0:07, 4:07, 8:07, 12:07,
     16:07 a 20:07 UTC; letního času o dvě hodiny víc. Komentář o tři
     řádky výš pořád mluví o pondělku 4:17 UTC, tedy o týdnu. **Ten
     komentář lže, platí cron.** Návod do 26. srpna opisoval komentář.
@@ -369,10 +369,10 @@ Pět minut, ale bez nich může všechno ostatní stát nadarmo.
 - **Nečinnost repozitář uspí.** Když se do repozitáře dva měsíce nic
   nepushne, GitHub rozvržené běhy vypne a napíše o tom mail. Zapnout se
   dají zpátky jedním kliknutím v Actions.
-- **První běh si pusť ručně.** Actions, Lovec, Run workflow. Nečekej
+- **První běh si pusť ručně.** Actions, Hunter, Run workflow. Nečekej
   ani ty čtyři hodiny na to, jestli sedí jméno tajemství.
 
-Co hledat v prvním ostrém běhu, je vypsané v `lovec/README.md`, oddíl
+Co hledat v prvním ostrém běhu, je vypsané v `hunter/README.md`, oddíl
 "Po prvním ostrém běhu". Je toho hodně a je to tam schválně na jednom místě.
 
 ---
@@ -413,7 +413,7 @@ Jen když chceš pouštět Lovce z ruky: `npm install -g prime-agent` a k tomu
 v Actions instaluje samo, včetně kontroly otisku balíku, takže tam není co
 řešit.
 
-Zkouška nasucho `node lovec/nasucho.js` a `node tym/nasucho.js` **nepotřebuje
+Zkouška nasucho `node hunter/nasucho.js` a `node tym/nasucho.js` **nepotřebuje
 síť, klíč ani účet** a projede celý řetěz na uložených vzorcích. Když něco
 měníš v agentech, pouštěj ji.
 
@@ -423,9 +423,9 @@ měníš v agentech, pouštěj ji.
 
 ## 18. `NAIVE_API_KEY`
 
-V `lovec/zdroje/recenze.js` leží pátý zdroj, který by hledal místní firmy
+V `hunter/zdroje/recenze.js` leží pátý zdroj, který by hledal místní firmy
 podle stížností v recenzích, a čte klíč `NAIVE_API_KEY`. **Není zapojený:**
-řetěz v `lovec/sber.js` má čtyři zdroje a tenhle mezi nimi není, workflow
+řetěz v `hunter/sber.js` má čtyři zdroje a tenhle mezi nimi není, workflow
 mu klíč nepředává. Klíč si teď pořizovat nemusíš, nic by nezměnil.
 
 ## 19. Export z Fakturoidu
@@ -447,7 +447,7 @@ jen čeká na první ostrý běh Lovce, který soubor přepíše skutečnými n�
 
 Při úklidu se našla a opravila i vada čtečky: appka odmítala soubory
 s verzí vyšší než 1, takže by nálezy z ostrého Lovce, který píše verzi 2,
-tiše zahodila a Radar by lhal, že se Lovec neozval. Čtečka v `preview/app.js`
+tiše zahodila a Radar by lhal, že se Hunter neozval. Čtečka v `preview/app.js`
 teď bere verzi 1 i 2; návrhy oslovení z dvojky zatím nekreslí, jen je nezahazuje.
 
 ---
@@ -474,7 +474,7 @@ node preview/projdi.js
 Agenti mají vlastní zkoušky, které nepotřebují síť ani klíče:
 
 ```
-node lovec/nasucho.js
+node hunter/nasucho.js
 node tym/nasucho.js
 ```
 
@@ -504,7 +504,7 @@ node tym/nasucho.js
 
 | Věc | Soubor |
 | --- | --- |
-| Lovec: zdroje, zámky, ceny, první ostrý běh | `lovec/README.md` |
+| Hunter: zdroje, zámky, ceny, první ostrý běh | `hunter/README.md` |
 | Klíče k modelu, hledání, přihlášení předplatným | `docs/13-prime-agent.md` |
 | Sběr z GitHubu: tvar `tym.json` klíč po klíči | `tym/README.md` |
 | Proč se čísla z GitHubu počítají takhle | `docs/15-rozdelovnik-reporty-github.md` |

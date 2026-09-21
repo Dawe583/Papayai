@@ -1,5 +1,5 @@
-/* Vercel receives prebuilt files: .vercelignore removes the Python sources.
-   Adding a package.json for local tests must not enable an npm build there. */
+/* Vercel receives only prebuilt public artifacts; private runtime sources
+   and shared agent message helpers stay excluded. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ assert.equal(config.buildCommand, '', 'Do not run the source build after sources
 assert.equal(config.installCommand, '', 'Development dependencies are not deployment dependencies');
 assert.equal(config.outputDirectory, '.', 'Serve the committed static artifacts');
 const ignored = fs.readFileSync(path.join(root, '.vercelignore'), 'utf8').split(/\r?\n/);
-for (const directory of ['preview/', 'ios/', 'docs/', 'lovec/', 'tym/']) {
+for (const directory of ['preview/', 'ios/', 'docs/', 'hunter/', 'zpravy/', 'tym/']) {
   assert(ignored.includes(directory), directory + ' must stay excluded');
 }
 for (const file of ['index.html', 'nahled/index.html', 'sw.js', 'manifest.webmanifest']) {

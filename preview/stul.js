@@ -374,7 +374,7 @@ const jenPohled = process.argv[3] || null;
 
    Je to odhad, a přiznaný: znaky na řádku jsou podíl šířky řádku a
    průměrné šířky znaku, ne skutečný počet znaků, které se do řádku
-   vešly. Sazba láme na slovech, takže poslední řádek odstavce bývá
+   vešly. Sazba láme na shunterh, takže poslední řádek odstavce bývá
    kratší a skutečný počet kolísá. Na porovnání dvou stavů appky to
    stačí, na sazečskou přesnost ne. */
 const VETA = 'Příští týden mám doplatit tři zakázky a domluvit schůzku, '

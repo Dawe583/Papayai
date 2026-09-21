@@ -1068,14 +1068,14 @@ jejich řádky stojí na konci tabulky s během z toho dne, ne z 26. srpna.
 | `preview/projdi.js` | živá appka na 390 na 844 a 375 na 667, tři průchody (zkušební data, data z GitHubu, prázdná appka) | nula k opravě, nula chyb v konzoli, nula potíží v prázdné appce | kód 0; 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb, použitelná za 194 ms |
 | `preview/stul.js` | sestavená appka na 1024, 1194, 1280, 1440 a 1920 při výšce 900 a k tomu telefon 390 na 844, oba skiny | vodorovné přetečení nula, rozdílů povrchu proti telefonu nula | kód 0; 330 měření, přetečení 0, rozdílů povrchu 0, 319 s |
 | `preview/shoda.js` | sestavená appka na 402 na 874 a 1440 na 900, oba skiny | nula rozdílů v počtu, tvaru a v kresbě dat | kód 0, ale ve smířlivém režimu: 560 vzorků, 194 rozdílů se vypisuje jako výchozí míra. Tvrdou laťku zapne `--prisne` |
-| `lovec/nasucho.js` | celý řetěz Lovce nasucho, bez sítě | nula selhání | kód 0; 229 kontrol |
+| `hunter/nasucho.js` | celý řetěz Lovce nasucho, bez sítě | nula selhání | kód 0; 229 kontrol |
 | `tym/nasucho.js` | celý řetěz Týmu nasucho, bez sítě | nula selhání | kód 0; 190 kontrol |
 | `ios/Papayai/nasucho.py` | obal pro macOS: projekt, schéma, ikona, `Info.plist` a to, na co appka obal žádá | nula selhání; že projekt zkompiluje, netvrdí, Xcode na stroji není | kód 0; 31 kontrol |
 | `preview/mezery.js` | sestavená appka na 402, 1440 a 1920, oba skiny: svislé díry, vodorovné využití a přetečení proti zapsanému snímku | žádné číslo horší než ve snímku | **kód 1**; 4 čísla horší (Accounts 402 a 1920, Replies 1920, Automation 1440), 242 s |
 | `preview/pretek.js` | sestavená appka na 402, 768 a 1440, 30 pohledů ve dvou stavech (výchozí a rozbaleno), čtyři kombinace kůže (Surface Den a Noc, sklo Den a Noc); šest tříd A až F, viz `16-backlog.md`, tabulka bran | třídy B, C a E pod Surface nula; A, D a F proti rohatce `preview/pretek-rohatka.json`, která smí jen klesat a přepisuje se jen `PRETEK_ZNOVU=1` | 5. září 2026 (vlna 18), plný běh před fází 2: **kód 1**; 1062 nálezů, potíží 10, 557 s (`scratchpad/h-pretek.log:213`), Surface Den A 0, B 5, C 4, D 0, E 2, F 46 (`:5 až 10`); po fázi 2 s `PRETEK_KUZE=plochy`: kód 0, 36 nálezů, potíží 0, A až E 0, F 8, 139 s (`scratchpad/wf/D6b/pretek3.log:27`) |
 | `seo/nasucho.js` | celý řetěz SEO nasucho, bez sítě: `fetch` podstrčený funkcí, která vrací skutečné `Response` | nula selhání | 5. září 2026 (vlna 18): kód 0; 106 ověření (`scratchpad/D6a/nasucho.log`) |
 
-`lovec/nasucho.js`, `tym/nasucho.js` a `ios/Papayai/nasucho.py`
+`hunter/nasucho.js`, `tym/nasucho.js` a `ios/Papayai/nasucho.py`
 s designem nesouvisí a přesto tady stojí: běží nad týmiž soubory,
 takže překreslení povrchu je umí položit, a položí je tiše. U obalu
 to platí dvojnásob, protože ten se z Linuxu nedá zkompilovat, takže

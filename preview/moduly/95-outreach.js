@@ -246,7 +246,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Řádek pod jménem: odkud protějšek je a jakou práci z toho šablona
-      odhadla. Odhad se píše rovnou, protože stojí na klíčových slovech
+      odhadla. Odhad se píše rovnou, protože stojí na klíčových shunterh
       a splést se může. Kdo ho vidí, pozná chybu dřív, než ji odešle. */
   function odkud(p, k) {
     var praci = slovem(TYP_EN, k.typ);

@@ -37,7 +37,7 @@ ios-readiness, report). Migrace DB: žádné. RLS: beze změny.
 
 build 0, check 0, projdi 0 (63 úkonů, 0 selhání), stul 0 (400 měření),
 shoda skeu 0, pretek 0, mezery 0, kompozice 0, grafy/součástky/vzhled/
-shoda-test/skeu 0, seo 140/140, lovec 0, tym 0, ios nasucho+store 0.
+shoda-test/skeu 0, seo 140/140, hunter 0, tym 0, ios nasucho+store 0.
 shoda sklo: jediný nález Deadlines, 20 tvarových rozdílů tlačítek,
 shodných s baseline před rebuildem (měřeno na commitu 7cab91f).
 

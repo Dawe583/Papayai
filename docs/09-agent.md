@@ -4,12 +4,12 @@ Zadání znělo: agent, který venku hledá skutečné problémy lidí, a agent,
 uvnitř hlásí, kde utíkají peníze. Podklady sebrali čtyři agenti 6. 8. 2026,
 API si osahali živě, ne z paměti. Zdroje jsou u každého čísla.
 
-> **Volání modelu popsané níž už neplatí doslova.** Lovec nemluví s modelem
-> sám, veškeré uvažování i hledání dělá Prime Agent přes `lovec/mozek.js`.
+> **Volání modelu popsané níž už neplatí doslova.** Hunter nemluví s modelem
+> sám, veškeré uvažování i hledání dělá Prime Agent přes `hunter/mozek.js`.
 > Rozdělení na Haiku a Opuse, kadence i řády cen zůstaly, způsob volání
 > a záruka na tvar odpovědi ne. Aktuální stav je v
 > [`13-prime-agent.md`](13-prime-agent.md), ten je nadřazený všude, kde se
-> tady mluví o volání modelu. Provozní příručka je v `lovec/README.md`.
+> tady mluví o volání modelu. Provozní příručka je v `hunter/README.md`.
 
 ---
 
@@ -17,7 +17,7 @@ API si osahali živě, ne z paměti. Zdroje jsou u každého čísla.
 
 **Nejsou to dva agenti, jsou to dvě různé věci, které se nesmí postavit stejně.**
 
-| | Agent A, Lovec | Agent B, Revize |
+| | Agent A, Hunter | Agent B, Revize |
 | --- | --- | --- |
 | Kouká na | cizí veřejná data | moje vlastní data |
 | Potřebuje síť | ano | ne |
@@ -142,11 +142,11 @@ užití.
 
 ---
 
-# Agent A, Lovec
+# Agent A, Hunter
 
 ## Co musí David nastavit rukama
 
-Tenhle oddíl je jediné místo v repozitáři, kde se dá Lovec zapnout. Nic
+Tenhle oddíl je jediné místo v repozitáři, kde se dá Hunter zapnout. Nic
 z toho nejde udělat kódem: tajemství nastavuje majitel repozitáře a klíč do
 repozitáře nepatří. **Do dokumentace patří jméno tajemství, nikdy jeho
 hodnota.**
@@ -159,7 +159,7 @@ v repozitáři není nastavené ani `OPENROUTER_API_KEY`, ani
 
 Od téhle změny **chybějící klíč běh neshodí**: sběr a zápis proběhnou
 i bez modelu a nálezy do appky dojdou čerstvé, jen bez posudku, briefingu
-a návrhů oslovení (`lovec/bezmodelu.js`). Zapnout model je pořád lepší,
+a návrhů oslovení (`hunter/bezmodelu.js`). Zapnout model je pořád lepší,
 protože bez něj se nálezy netřídí, a "dodávka serverového hardwaru" tak
 propluje až na obrazovku.
 
@@ -178,11 +178,11 @@ karty a plete se to.
 
 ### Proměnná PRIME_MODEL_MAPA, dvě cesty
 
-Klíč sám nestačí. Lovec si říká o modely jmény z ceníku Anthropicu
+Klíč sám nestačí. Hunter si říká o modely jmény z ceníku Anthropicu
 (`claude-haiku-4-5-20251001` na třídění, `claude-opus-5` na posudek,
 briefing a psaní) a OpenRouteru se ta jména musí přeložit. Překlad drží
 proměnná `PRIME_MODEL_MAPA` na kartě *Variables*. Zkontrolovat se dá
-kdykoli a bez sítě: `node lovec/mapa.js`.
+kdykoli a bez sítě: `node hunter/mapa.js`.
 
 **Cesta první, placená.** Potřebuje kredit na účtu OpenRouteru. Do
 `PRIME_MODEL_MAPA` patří doslova tohle:
@@ -191,7 +191,7 @@ kdykoli a bez sítě: `node lovec/mapa.js`.
 claude-haiku-4-5-20251001=anthropic/claude-haiku-4.5,claude-opus-5=anthropic/claude-opus-5
 ```
 
-Ověřeno 31. 8. 2026: `node lovec/mapa.js` s touhle hodnotou vypíše
+Ověřeno 31. 8. 2026: `node hunter/mapa.js` s touhle hodnotou vypíše
 "Překlad jmen modelů je v pořádku" a obě jména na OpenRouteru existují.
 
 **Cesta druhá, bezplatná.** Bez kreditu na placené modely nedosáhneš:
@@ -216,10 +216,10 @@ minimax/minimax-m3:free
 ```
 
 **Poctivé varování k bezplatné cestě, ne poznámka pod čarou.** Modely
-zdarma mají strop dotazů na minutu i na den a Lovec jich v jednom běhu
+zdarma mají strop dotazů na minutu i na den a Hunter jich v jednom běhu
 dělá desítky: posudek jede po dávkách po dvaceti zakázkách a k tomu
 přidává briefing a psaní jeden dotaz na nález. **Odmítnutí HTTP 429 je
-u nich běžný stav, ne výjimka.** `lovec/mozek.js` na ně od 31. 8. 2026
+u nich běžný stav, ne výjimka.** `hunter/mozek.js` na ně od 31. 8. 2026
 čeká 20 sekund a zkusí to nejvýš pětkrát, což pokryje minutové okno;
 denní strop nepokryje nic a běh pak skončí bez posudku. Bezmodelová
 větev to zachytí a nálezy stejně zapíše. Druhá věc: posudek od modelu
@@ -232,9 +232,9 @@ druhou větví (`volba`, `sber`, `bezmodelu`, `zapis`) a nálezy jsou
 
 ### Jak se pozná, že to zabralo
 
-1. V Actions doběhne běh Lovec zeleně a v jeho grafu je vidět práce
+1. V Actions doběhne běh Hunter zeleně a v jeho grafu je vidět práce
    `Posudek modelem` místo `Návrh bez modelu`.
-2. V repozitáři přibude commit "Lovec: nálezy z ...", který mění
+2. V repozitáři přibude commit "Hunter: nálezy z ...", který mění
    `nalezy.json`.
 3. Na Radaru zmizí věta o stáří a nálezy nemají štítek *stale*.
 
@@ -309,16 +309,16 @@ obě v `preview/app.js`:
 | Stáří | Co appka udělá |
 | --- | --- |
 | do 30 dní (`ZVENKU_STARI`) | kreslí nálezy jako dosud |
-| 30 až 90 dní | kreslí je dál, nad seznamem hlásí, kdy Lovec naposledy běžel, a každá karta nese štítek *stale* |
+| 30 až 90 dní | kreslí je dál, nad seznamem hlásí, kdy Hunter naposledy běžel, a každá karta nese štítek *stale* |
 | nad 90 dní (`ZVENKU_ARCHIV`) | nálezy nekreslí, ale **datum souboru drží** a obrazovka řekne, jak je starý |
 
-Třicítka se schválně nezvedla. Lovec běží každé čtyři hodiny, tedy
+Třicítka se schválně nezvedla. Hunter běží každé čtyři hodiny, tedy
 šestkrát denně, takže třicet dní je asi sto osmdesát vynechaných běhů za
 sebou a to je pořád správná hranice důvěry. Zvednout ji by jen posunulo
 okamžik, kdy obrazovka začne lhát. Změnilo se chování, ne číslo.
 
-Prázdný Radar navíc říká, KTERÝ ze čtyř důvodů to je (Lovec neběžel,
-telefon je offline, soubor je za archivem, Lovec doběhl a nic nenašel),
+Prázdný Radar navíc říká, KTERÝ ze čtyř důvodů to je (Hunter neběžel,
+telefon je offline, soubor je za archivem, Hunter doběhl a nic nenašel),
 a když je co dělat, i co s tím. Kreslí to `vetaPrazdna()`
 v `preview/moduly/90-radar.js`.
 
@@ -333,7 +333,7 @@ Obrana, tři pravidla, všechna povinná:
    dvě oprávnění.
 2. Model vrací **strukturovaný JSON proti pevnému schématu**, nic jiného.
    Schéma už ale nevynucuje poskytovatel: přes Prime Agenta jde do promptu
-   a tvar odpovědi ověřuje `lovec/mozek.js` sám, s opravnými pokusy. Záruka
+   a tvar odpovědi ověřuje `hunter/mozek.js` sám, s opravnými pokusy. Záruka
    se tím posunula z API do našeho kódu, viz `13-prime-agent.md`.
 3. **Validace před commitem.** Když neprojde, necommituje se nic.
 
@@ -353,7 +353,7 @@ zápisu do repozitáře ani surová data.
 Dvoumodelové rozdělení je o 36 procent levnější než jeden model na všechno.
 
 Rozdělení platí dál, cesta k modelu ne. Nevolá se API přímo, volá se Prime
-Agent, a to z jednoho místa, `lovec/mozek.js`. Přibyly dva kroky, které
+Agent, a to z jednoho místa, `hunter/mozek.js`. Přibyly dva kroky, které
 v téhle tabulce nejsou: briefing a návrhy oslovení, obojí Opus a obojí za
 nález, ne za běh. Celý rozpis je v `13-prime-agent.md`.
 
@@ -436,7 +436,7 @@ informování podle článku 14.
 vůbec.** To je přesně pásmo, ve kterém je David nejkonkurenceschopnější.
 Nejlepší zdroj na světě do něj nevidí.
 
-Z toho plyne, že Lovec není náhrada za obchod, je to jeho doplněk. Kdo od něj
+Z toho plyne, že Hunter není náhrada za obchod, je to jeho doplněk. Kdo od něj
 čeká proud zakázek, bude zklamaný. Kdo od něj čeká jeden dobrý tip měsíčně,
 dostane ho.
 
@@ -453,7 +453,7 @@ a nezávisí na ničem.
 **2. Oprava `sw.js`.** Půl hodiny. Bez ní by se druhá etapa tvářila, že funguje,
 a nefungovala by.
 
-**3. Agent A, Lovec, jeden zdroj.** Jen Hlídač státu, CPV 72, cena od 25 000
+**3. Agent A, Hunter, jeden zdroj.** Jen Hlídač státu, CPV 72, cena od 25 000
 do 2 000 000 Kč, týdně. 10 až 16 hodin. Zkouška: za dva měsíce aspoň jeden
 nález, na který bych opravdu odpověděl.
 

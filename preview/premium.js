@@ -46,6 +46,7 @@ window.Etalon = window.Etalon || {};
 
   function wave(el, event) {
     if (!el || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')) return;
+    if (media('(prefers-reduced-motion: reduce)')) return;
     var box = el.getBoundingClientRect();
     if (!box.width || !box.height) return;
     var x = event && isFinite(event.clientX) && event.clientX ? event.clientX - box.left : box.width / 2;
@@ -70,6 +71,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function keyboardDown(event) {
+    if (event.repeat) return;
     if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
     if (closest(event.target, '.q-polozka,[data-prejezd],[data-swipe]')) return;
     var el = closest(event.target, controlSelector);

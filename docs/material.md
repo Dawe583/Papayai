@@ -289,6 +289,11 @@ sloupcem), nekreslí je do svg, ale sází je vedle jako text plátu.
 Opravu kreseb drží dráha kreseb (`grafy.css`, `kresba.js`,
 `kresby.js`), tady stojí jen pravidlo.
 
+Naměřeno v D1: účaří je přetažené pod horní hranou, dotah je nad
+dolní hranou, osa je 13 bodů nad stupnicí a krajní popisky trychtýře
+jsou 8 bodů od rohu (`scratchpad/wf/D1/sonda3.log`,
+`scratchpad/predani-D1.md`).
+
 ### 7.3 Soustřednost
 
 **Vnitřní rádius = vnější mínus odsazení.** Studna v plátu s r 26 a
