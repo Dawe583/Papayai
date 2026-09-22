@@ -36,6 +36,7 @@ DerivedData/
 # Pracovní kopie repozitáře, které si vyrábějí souběžně běžící agenti.
 # Vznikají a zanikají za běhu, do repozitáře nepatří.
 .claude/worktrees/
+.worktrees/
 
 # Měřicí skripty, které si agenti píšou, aby se něčeho doptali prohlížeče.
 # Musí ležet v preview/, jinak jim nesedí relativní require na elevace.js
