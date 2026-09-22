@@ -1,3 +1,8 @@
+> Aktuální provoz (19. září 2026): tento sběr běží na backendu Papayai,
+> nikoli v osobním pomocníkovi. Serper a Places se nastavují v Automations,
+> analýza vyžaduje skutečný obsah profilu a připojený model.
+> Stav a meze ověření: [backend a profily](../docs/linkedin-profile-backend-verification.md).
+
 # Lov hledani: novi lide do fronty, kazdy tyden sami
 
 Beh `lihunt` jednou tydne najde firmy s cerstvym signalem (inzerat),

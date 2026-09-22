@@ -1153,16 +1153,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       půlka je jediná cesta ke stavu Nepřipojeno a popisek to musí
       říct, jinak by člověk hledal vadu v síti. */
   function kresliLau(el) {
-    var l = lauSpojeni();
-    var url = String(l.url || '').trim();
-    var key = String(l.key || '').trim();
-    var stav = (!url && !key) ? 'local rules on'
-      : (url && key) ? 'custom project'
-      : 'half filled, not connected';
-    doPole(el, 'lauUrl', l.url || '');
-    doPole(el, 'lauKey', l.key || '');
-    doPole(el, 'lauPodpis', l.podpis || '');
-    pis(el, 'lauPopis', 'Automation connection, ' + stav);
+    var u = window.Etalon.ucet;
+    var connected = u && u.token && u.token();
+    pis(el, 'lauPopis', connected ? 'Automation, Papayai project' : 'Automation, sign in first');
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;
   }
@@ -1187,28 +1180,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       rekni(text);
     }
 
-    var l = lauSpojeni();
-    var url = String(l.url || '').replace(/\/+$/, '');
-    var key = String(l.key || '');
-    if (!/^https:\/\/[^/]+\.[^/]+/i.test(url)) {
-      hlas('varovani', 'Fill in the project URL first.');
-      return;
-    }
-    if (!key) { hlas('varovani', 'Fill in the anon key first.'); return; }
+    var u = window.Etalon.ucet;
+    var url = u && u.adresa && u.adresa();
+    var key = u && u.klic && u.klic();
+    var token = u && u.token && u.token();
+    if (!url || !key || !token) { hlas('varovani', 'Sign in to Papayai first.'); return; }
 
     hlas('varovani', 'Testing the connection...');
-    window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
-      headers: { apikey: key, Authorization: 'Bearer ' + key }
+    var access = window.Etalon.liAccess;
+    (access ? access.check(true) : Promise.reject(new Error('Automation module is not loaded.'))).then(function () {
+      return window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
+      headers: { apikey: key, Authorization: 'Bearer ' + token }
+      });
     }).then(function (r) {
       if (r.ok) { hlas('uspech', 'Connection works. The leads table answered.'); return; }
       if (r.status === 401 || r.status === 403) {
-        hlas('pozor', 'The anon key was rejected.');
+        hlas('pozor', 'Your session was rejected. Sign in again.');
         return;
       }
-      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Run migrations 0015 to 0021.'); return; }
+      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Apply the LinkedIn migrations to the Papayai project.'); return; }
       hlas('pozor', 'The project answered ' + r.status + '.');
-    }, function () {
-      hlas('pozor', 'Could not reach the project. Check the URL and the network.');
+    }, function (error) {
+      hlas('pozor', error.message || 'Could not reach the project. Check the network.');
     });
   }
 

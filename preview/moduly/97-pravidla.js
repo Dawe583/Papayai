@@ -590,7 +590,7 @@ window.Etalon = window.Etalon || {};
     var out = [];
     if (!k.maLi) return out;
     var koncepty = k.liLide.filter(function (x) {
-      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+      return x && x.opener_status === 'draft' && x.opener && x.stage === 'ACCEPTED';
     });
     if (koncepty.length < PRAH.konceptyKusy) return out;
     out.push(nalez({
@@ -607,20 +607,9 @@ window.Etalon = window.Etalon || {};
       se nesmí oslovit bez oka: špatně přiřazený profil je horší než
       žádný. Stačí jeden, proto práh není. */
   function profilyKPotvrzeni(k) {
-    var out = [];
-    if (!k.maLi) return out;
-    var ceka = k.liLide.filter(function (x) {
-      return x && x.profile_needs_review && x.stage !== 'CLOSED';
-    });
-    if (!ceka.length) return out;
-    out.push(nalez({
-      id: 'LI-PROFILY', pravidlo: 'LI-PROFILY', druh: 'posun',
-      nadpis: 'Profiles wait for confirmation',
-      veta: k.fmt.kusy(ceka.length, 'profile') + ' matched by name only',
-      castka: 0, dnu: 0, kam: 'automation-leads',
-      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'profile'))]
-    }));
-    return out;
+    // Profile verification is automation work. It must never create a task
+    // for the person whose only responsibility is reviewing message text.
+    return [];
   }
 
   /* ---------- ODEZVA: segment krát varianta ----------

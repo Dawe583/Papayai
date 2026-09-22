@@ -23,20 +23,29 @@ function prostredi() {
       calls.push({ table, method: options.method, url });
       let rows = tables.get(table) || [];
       if (options.method === 'POST') {
-        const body = JSON.parse(options.body);
+        const parsed = JSON.parse(options.body);
+        const body = Array.isArray(parsed) ? parsed : [parsed];
         if (beforePost) { const hook = beforePost; beforePost = null; await hook(); }
         body.forEach(row => {
           rows = rows.filter(old => old.id !== row.id);
           rows.push({ ...row, zmeneno: new Date(0).toISOString() });
         });
         tables.set(table, rows);
+        if (options.headers.Prefer === 'return=representation') return new Response(JSON.stringify(rows.filter(r => body.some(b => b.id === r.id))), {status:201});
         return new Response(null, { status: 201 });
       }
       if (options.method === 'PATCH') {
+        if (url.searchParams.get('id').startsWith('eq.')) {
+          const found = rows.filter(row => row.id === url.searchParams.get('id').slice(3) &&
+            (!url.searchParams.get('zmeneno') || row.zmeneno === url.searchParams.get('zmeneno').slice(3)));
+          found.forEach(row => Object.assign(row, JSON.parse(options.body)));
+          return new Response(JSON.stringify(found), {status:200});
+        }
         const ids = JSON.parse('[' + url.searchParams.get('id').slice(4, -1) + ']');
         rows.forEach(row => { if (ids.includes(row.id)) Object.assign(row, JSON.parse(options.body)); });
         return new Response(null, { status: 204 });
       }
+      if (url.searchParams.get('id')?.startsWith('eq.')) rows = rows.filter(row => row.id === url.searchParams.get('id').slice(3));
       const offset = Number(url.searchParams.get('offset')) || 0;
       if (failPage && table === 'klienti' && offset > 0) return new Response('{}', { status: 500 });
       // Nižší serverový limit než požadovaných 200 ověřuje Content-Range.
@@ -61,8 +70,8 @@ function prostredi() {
 
 (async () => {
   const { D, S, tables, intercept } = prostredi();
-  assert.equal(D.MODULY.length, 19);
-  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 19);
+  assert.equal(D.MODULY.length, 15);
+  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 15);
   assert(D.KOLEKCE_NAHORU.includes('aktivity'));
   assert(D.KOLEKCE_NAHORU.indexOf('aktivity') > D.KOLEKCE_NAHORU.indexOf('kontakty'));
   D.zmen(db => {
@@ -82,6 +91,54 @@ function prostredi() {
   assert.equal(D.db.klienti[0].stitky[0], 'Label');
   assert.equal(D.db.kontakty[0].role, 'Role');
   assert(Array.isArray(D.db.seoData.gsc.radky));
+
+  // Helper reads SQL columns directly, not the generic data extension.
+  const li = prostredi();
+  li.D.zmen(db => {
+    db.li_accounts.push({ id: 'test-account', label: 'Test', segments: ['admin'], active: true,
+      autopilot: false, data: { podpis: 'Test signature' } });
+    db.li_jobs.push({ id: 'test-job', account: 'test-account', kind: 'message',
+      lead_id: 'test-lead', status: 'navrh', payload: { text: 'Approved text' } });
+  });
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  assert.deepEqual(li.tables.get('li_accounts')[0].segments, ['admin']);
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Test signature');
+  assert.equal(li.tables.get('li_jobs')[0].payload.text, 'Approved text');
+  li.tables.get('li_accounts')[0].worker_status = 'online';
+  li.tables.get('li_accounts')[0].owner_user_id = 'owner-id';
+  li.tables.get('li_jobs')[0].last_error = 'Needs review';
+  li.D.zmen(db => { db.li_accounts = []; db.li_jobs = []; }, true);
+  assert.equal((await li.S.stahni(true)).veta, '');
+  assert.equal(li.D.db.li_accounts[0].data.podpis, 'Test signature');
+  assert.equal(li.D.db.li_accounts[0].worker_status, 'online');
+  assert.equal(li.D.db.li_accounts[0].owner_user_id, 'owner-id');
+  assert.equal(li.D.db.li_jobs[0].payload.text, 'Approved text');
+  assert.equal(li.D.db.li_jobs[0].last_error, 'Needs review');
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Updated signature'; });
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  assert.equal(li.tables.get('li_accounts')[0].worker_status, 'online');
+  assert.equal(li.tables.get('li_accounts')[0].owner_user_id, 'owner-id');
+  li.tables.get('li_accounts')[0].worker_status = 'nahled';
+  li.tables.get('li_accounts')[0].worker_seen_at = new Date(2000).toISOString();
+  li.tables.get('li_accounts')[0].zmeneno = new Date(2000).toISOString();
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Signature after heartbeat'; });
+  assert.equal((await li.S.odesli()).zbylo, 0, 'heartbeat alone must not block editing a signature');
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Signature after heartbeat');
+  assert.equal(li.tables.get('li_accounts')[0].worker_status, 'nahled');
+  li.tables.get('li_accounts')[0].data.podpis = 'Concurrent signature';
+  li.tables.get('li_accounts')[0].zmeneno = new Date(3000).toISOString();
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Conflicting signature'; });
+  assert.equal((await li.S.odesli()).zbylo, 1, 'real account edits must still conflict');
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Concurrent signature');
+  // Resolve the deliberately queued conflict before testing the independent job race.
+  li.tables.get('li_accounts')[0].data.podpis = 'Signature after heartbeat';
+  li.tables.get('li_accounts')[0].zmeneno = new Date(2000).toISOString();
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  li.tables.get('li_jobs')[0].status = 'done';
+  li.tables.get('li_jobs')[0].zmeneno = new Date(1000).toISOString();
+  li.D.zmen(db => { db.li_jobs[0].status = 'pending'; });
+  assert.equal((await li.S.odesli()).zbylo, 1);
+  assert.equal(li.tables.get('li_jobs')[0].status, 'done', 'stale UI must never requeue a delivered job');
 
   // Odpověď na první editaci nesmí vyhodit druhou editaci z fronty.
   D.zmen(db => { db.aktivity[0].text = 'Text 1'; });
@@ -127,5 +184,5 @@ function prostredi() {
   assert((await bulk.S.stahni(true)).veta);
   assert.equal(bulk.D.skladStav().kdy, last, 'Částečné stažení nesmí posunout značku');
   assert.equal(bulk.D.db.klienti.length, 401);
-  console.log('Sklad: 19 roots, CRM/contact/SEO roundtrip, edit/delete races, 401 rows over 3 pages, failed-page atomicity passed.');
+  console.log('Sklad: 15 roots, CRM/contact/SEO roundtrip, edit/delete races, 401 rows over 3 pages, failed-page atomicity passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

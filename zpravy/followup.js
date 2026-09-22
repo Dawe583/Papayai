@@ -4,8 +4,8 @@
  * bez odpovedi) a MSG3 (po 7 dnech). Vola ho smycka pomocnika
  * jednou za kolo uctu. Sam nic neodesila: jen pise do li_jobs.
  *
- * S autopilotem jde navrh rovnou jako pending (zapnuty prepinac je
- * to schvaleni), bez nej jako navrh na klik Odeslat v appce.
+ * Dokud je automaticke odesilani vypnute, zustava text jako navrh na
+ * jedine kliknuti Approve & queue v appce.
  * Text se skládá z balicku 'automatizace' pres render.js: kdyz
  * sablona neprojde validatorem, uloha nevznikne (neposila se
  * polotovar). Deduplikaci jisti unikat v databazi: 409 znamena
@@ -30,7 +30,7 @@ function vyberFollowup(leady, odeslanychZprav, ted) {
   const ven = [];
   (Array.isArray(leady) ? leady : []).forEach(function (l) {
     if (!l || !l.id || !l.account) return;
-    if (l.stage === 'REPLIED' || l.stage === 'CLOSED') return;
+    if (l.stage === 'REPLIED' || l.stage === 'CLOSED' || l.reply_needs_review || l.profile_needs_review || l.smazano) return;
     if (l.opener_status !== 'approved' && l.opener_status !== 'sent') return;
     if (!l.last_msg_at) return;
     const stari = ted - new Date(l.last_msg_at).getTime();
@@ -39,7 +39,7 @@ function vyberFollowup(leady, odeslanychZprav, ted) {
     if (pocet < 1) return;
     if (stari >= 7 * DEN && pocet >= 2 && FAZE_MSG3.indexOf(l.stage) >= 0) {
       ven.push({ lead: l, faze: 'msg3' });
-    } else if (stari >= 4 * DEN && FAZE_MSG2.indexOf(l.stage) >= 0) {
+    } else if (stari >= 4 * DEN && pocet === 1 && FAZE_MSG2.indexOf(l.stage) >= 0) {
       ven.push({ lead: l, faze: 'msg2' });
     }
   });
@@ -81,7 +81,7 @@ async function kontextZpravy(klient, ucet, lead) {
   const nazev = (firma && firma.name) || '';
   return {
     kontext: {
-      balicekId: 'automatizace',
+      balicekId: (lead.data && lead.data.balicek) || 'automatizace',
       osloveni: render.osloveni(lead.full_name),
       ucetId: ucet,
       firmaPopis: nazev ? 'u ' + nazev : '',
@@ -105,18 +105,27 @@ async function planuj(klient, ucet, opts) {
   let vytvoreno = 0;
   let preskoceno = 0;
 
-  const leady = await klient.cti('li_leads',
-    '?select=id,account,stage,full_name,opener,opener_status,last_msg_at,company_id,linkedin_url' +
+  async function pages(table, query) {
+    const rows=[];
+    for(let offset=0;;offset+=200) {
+      const page=await klient.cti(table,query+'&order=id.asc&limit=200&offset='+offset);
+      if(!Array.isArray(page))throw new Error('Invalid '+table+' response');
+      rows.push(...page);if(page.length<200)return rows;
+    }
+  }
+  const leady = await pages('li_leads',
+    '?select=id,account,stage,full_name,opener,opener_status,last_msg_at,company_id,linkedin_url,data,reply_needs_review,profile_needs_review' +
+    '&smazano=eq.false' +
     '&account=eq.' + encodeURIComponent(ucet) +
-    '&stage=in.(INVITED,ACCEPTED,MSG1,MSG2)&limit=500');
+    '&stage=in.(MSG1,MSG2)');
   if (!Array.isArray(leady) || !leady.length) return { vytvoreno: 0, preskoceno: 0 };
 
   let akce = [];
   try {
-    akce = await klient.cti('li_actions',
+    akce = await pages('li_actions',
       '?select=lead_id,kind,dry_run&account=eq.' + encodeURIComponent(ucet) +
-      '&kind=eq.message&limit=2000');
-  } catch (e) { akce = []; }
+      '&kind=eq.message');
+  } catch (e) { throw new Error('Cannot verify previous messages; follow-ups stopped.'); }
   const odeslano = {};
   (Array.isArray(akce) ? akce : []).forEach(function (a) {
     if (a && a.lead_id && a.dry_run === false) {
@@ -129,14 +138,16 @@ async function planuj(klient, ucet, opts) {
     try {
       if (await frontaObsazena(klient, ucet, k.lead.id)) { preskoceno++; continue; }
       const podklady = await kontextZpravy(klient, ucet, k.lead);
-      const rendered = render.renderBalicek('automatizace', podklady.kontext, podklady.db);
-      if (!rendered || rendered.chyba || !rendered[k.faze]) { preskoceno++; continue; }
+      const balicekId = podklady.kontext.balicekId;
+      const kontext = Object.assign({}, podklady.kontext, k.lead.data && k.lead.data.kontext, {ucetId: ucet});
+      const rendered = render.renderMsg(render.BALICKY[balicekId], k.faze, kontext, podklady.db);
+      if (!rendered || rendered.chyba || !rendered.text) { preskoceno++; continue; }
       await klient.vloz('li_jobs', [{
         id: idUlohy(),
         account: ucet,
         kind: 'message',
         lead_id: k.lead.id,
-        payload: { text: rendered[k.faze], faze: k.faze },
+        payload: { text: rendered.text, faze: k.faze, autopilot: autopilot },
         status: autopilot ? 'pending' : 'navrh',
         requested_by: ''
       }]);

@@ -1049,31 +1049,9 @@
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lautomation-obsah" role="region" aria-labelledby="nast-lautomation-nm">
           <div class="vnitrek">
-            <div class="q-pole mt1">
-              <input class="q-pole-vstup" id="lau-url" type="url" inputmode="url"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauUrl" aria-describedby="lau-url-pod">
-              <label class="q-pole-popisek" for="lau-url">Project URL</label>
-              <div class="q-pole-napoveda" id="lau-url-pod">The address of your own project,
-                https://xxx.supabase.co.</div>
-            </div>
-            <div class="q-pole mt2">
-              <input class="q-pole-vstup" id="lau-key" type="password" inputmode="text"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauKey" aria-describedby="lau-key-pod">
-              <label class="q-pole-popisek" for="lau-key">anon key</label>
-              <div class="q-pole-napoveda" id="lau-key-pod">Anon public key from Project
-                Settings, API. It is meant for the browser, never the service key.</div>
-            </div>
+            <p class="pod">Automation uses your signed-in Papayai project. Each sender connects a helper on their own computer. Set each sender's signature in Accounts.</p>
             <div class="center mt2">
               <button class="q-btn plny akcent" type="button" data-akce="lauTest">Test connection</button>
-            </div>
-            <div class="q-pole mt2">
-              <input class="q-pole-vstup" id="lau-podpis" type="text" inputmode="text"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauPodpis" aria-describedby="lau-podpis-pod">
-              <label class="q-pole-popisek" for="lau-podpis">Signature</label>
-              <div class="q-pole-napoveda" id="lau-podpis-pod">Signature appended to messages sent via LinkedIn automation.</div>
             </div>
             <!-- Výsledek testu. Prázdné hlášení nechce řádek, proto je
                  schované i tady; píše ho 50-system.js po každém testu

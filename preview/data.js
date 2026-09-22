@@ -2278,10 +2278,8 @@ window.Etalon = window.Etalon || {};
   // Vnitřní jméno pohledu (kam) zůstává české, protože na něm visí adresy,
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
-  // Patnáct hlavních pracovišť podle zadání 8. 9. 2026 plus čtyři
-  // obrazovky LinkedIn automatizace (Leads, Sends, Accounts, Replies)
-  // před přehledem Automations. Podrobnosti a nástroje zůstávají
-  // dostupné uvnitř těchto pracovišť.
+  // LinkedIn outreach has one human workplace: message review. Discovery,
+  // research, invitations and connection checks are background work.
   var MODULY = [
     { jm: 'Overview', kam: 'prehled',
       ico: '<path d="M4 11L12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>' },
@@ -2309,21 +2307,8 @@ window.Etalon = window.Etalon || {};
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8"/><path d="M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Reports', kam: 'report',
       ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
-    // LinkedIn automatizace, větev automatizace-linkedin: čtyři
-    // pracovní obrazovky před přehledem. Leads je fronta k oslovení,
-    // Sends dnešek proti stropům, Accounts schránky a jejich tep,
-    // Replies koncepty ke schválení a odpovědi k triage. Geometrie
-    // Lucide (tah 1.5 bodu, mřížka 24) jako u značek výš.
-    { jm: 'Leads', kam: 'automation-leads',
-      ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5"/><path d="M17.5 17v4M15.5 19h4"/>' },
-    { jm: 'Sends', kam: 'automation-sends',
-      ico: '<path d="M20 4L10 14"/><path d="M20 4l-5.5 16-3.5-6-6-3.5z"/>' },
-    { jm: 'Accounts', kam: 'automation-accounts',
-      ico: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 5 8-5"/>' },
-    { jm: 'Replies', kam: 'automation-replies',
-      ico: '<path d="M9 11L4.5 15.5 9 20"/><path d="M4.5 15.5H14a5.5 5.5 0 0 0 5.5-5.5V5.5"/>' },
-    { jm: 'Automations', kam: 'automation',
-      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/>' },
+    { jm: 'Message review', kam: 'automation-replies',
+      ico: '<path d="M4 5h16v11H8l-4 4z"/><path d="m8 10 2.5 2.5L16 7"/>' },
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>' }
   ];

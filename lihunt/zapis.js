@@ -65,12 +65,12 @@ async function dotaz(url, key, cesta, volba) {
 
 async function stavajici(url, key) {
   const firmy = await dotaz(url, key,
-    '/rest/v1/li_companies?select=name_norm,zeme,segment&limit=5000');
+    '/rest/v1/li_companies?select=id,name_norm,country,segment&limit=5000');
   const lide = await dotaz(url, key,
     '/rest/v1/li_leads?select=linkedin_url&limit=5000');
   const znamFirmy = {};
   (Array.isArray(firmy) ? firmy : []).forEach(function (f) {
-    if (f) znamFirmy[f.name_norm + '|' + f.zeme + '|' + f.segment] = true;
+    if (f) znamFirmy[f.name_norm + '|' + f.country + '|' + f.segment] = f.id;
   });
   const znameProfily = {};
   (Array.isArray(lide) ? lide : []).forEach(function (l) {
@@ -128,7 +128,7 @@ async function main() {
   const mapaFirem = {};
   davka.forEach(function (f) {
     const klic = f.nameNorm + '|' + f.zeme + '|' + f.segment;
-    if (zname.firmy[klic]) return;
+    if (zname.firmy[klic]) { mapaFirem[klic] = zname.firmy[klic]; return; }
     const id = liId('lc');
     mapaFirem[klic] = id;
     /* Web a audit cestuji v data: strojni prevodnik je tam da i vezme
@@ -158,7 +158,7 @@ async function main() {
       noviLide.push({
         id: liId('ll'), company_id: companyId,
         full_name: c.jmeno || '', title: c.funkce || '',
-        linkedin_url: c.linkedinUrl || '', xray_url: c.xrayUrl || '',
+        linkedin_url: c.linkedinUrl || null, xray_url: c.xrayUrl || '',
         stage: 'NEW', variant: 'A',
         profile_needs_review: !c.linkedinUrl
       });

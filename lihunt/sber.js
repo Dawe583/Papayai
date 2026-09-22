@@ -25,8 +25,8 @@
  * 200 a parser z ni nevytahne ani kartu, je to varovani, ne ticho:
  * portál zmenil znacky a nekdo se na to musi podivat.
  *
- * NULA FIREM SHODI BEH S CHYBOU. Naplanovana uloha, ktera tise vraci
- * nuly, je nejhorsi mozny stav: takhle prijde e-mail z GitHubu.
+ * Uspesny zdroj bez novych firem je platny prazdny beh. Selhani
+ * placeneho API se propaguje jako chyba, nikdy jako prazdny vysledek.
  *
  * Vystup: lihunt/data/davka.json. Adresar data/ do repozitare nepatri
  * (lihunt/.gitignore), je to mezikrok mezi pracemi. */
@@ -35,6 +35,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const {websiteOperator} = require('./website-operator');
 
 const UA = 'Mozilla/5.0 (compatible; Papayai-lihunt/1; +https://dsakapp.vercel.app)';
 const PRODLEVA_VYPIS_MIN = 3000;
@@ -49,7 +50,7 @@ const SERPER_MESICNE = 500;
    pred utekem. 4 behy po 120 je 480, tedy pod mesicnich 500. */
 function strop(cile, klic, vychozi) {
   const n = Math.round(Number(cile[klic]));
-  return isFinite(n) && n > 0 ? n : vychozi;
+  return isFinite(n) && n >= 0 ? n : vychozi;
 }
 
 /* Vahy skore, opsane z lauotomation/score.py. Smysl je jediny:
@@ -194,7 +195,8 @@ function normaNazvu(s) {
    Pruh 0.82 je opsany z ARES klienta: radsi lead bez ICO nez lead
    prirazeny k cizi firme. */
 function podobnost(a, b) {
-  const x = normaNazvu(a), y = normaNazvu(b);
+  const canonical = value => normaNazvu(value).replace(/[-\u2010-\u2015]/g,' ').replace(/\s+/g,' ').trim();
+  const x = canonical(a), y = canonical(b);
   if (!x || !y) return 0;
   if (x === y) return 1;
   function bigramy(s) {
@@ -339,10 +341,12 @@ async function aresPost(cesta, telo) {
       body: JSON.stringify(telo),
       signal: AbortSignal.timeout(25000)
     });
-    if (r.status !== 200) return null;
-    return await r.json().catch(function () { return null; });
+    if (r.status !== 200) throw new Error('ARES HTTP '+r.status);
+    const body=await r.json();
+    if(!body||typeof body!=='object'||Array.isArray(body)||body.kod)throw new Error('ARES invalid response');
+    return body;
   } catch (e) {
-    return null;
+    throw new Error(/^(ARES HTTP [0-9]+|ARES invalid response)$/.test(e.message)?e.message:'ARES request failed');
   }
 }
 
@@ -353,10 +357,13 @@ async function aresGet(url) {
       headers: { 'User-Agent': UA, Accept: 'application/json' },
       signal: AbortSignal.timeout(25000)
     });
-    if (r.status !== 200) return null;
-    return await r.json().catch(function () { return null; });
+    if (r.status === 404) return null;
+    if (r.status !== 200) throw new Error('ARES HTTP '+r.status);
+    const body=await r.json();
+    if(!body||typeof body!=='object'||Array.isArray(body)||body.kod)throw new Error('ARES invalid response');
+    return body;
   } catch (e) {
-    return null;
+    throw new Error(/^(ARES HTTP [0-9]+|ARES invalid response)$/.test(e.message)?e.message:'ARES request failed');
   }
 }
 
@@ -379,52 +386,91 @@ function aresRozbor(zaznam) {
     ico: String(zaznam.ico || ''),
     nazev: zaznam.obchodniJmeno || '',
     pravniForma: String(zaznam.pravniForma || ''),
-    nace: Array.isArray(zaznam.czNace2008) ? zaznam.czNace2008.map(String) : [],
+    nace: Array.isArray(zaznam.czNace2008)&&zaznam.czNace2008.length ? zaznam.czNace2008.map(String) :
+      Array.isArray(zaznam.czNace)?zaznam.czNace.map(String):[],
     kraj: sidlo.nazevKraje || '',
     obec: sidlo.nazevObce || '',
     vznik: zaznam.datumVzniku || ''
   };
 }
 
-async function aresObohaceni(nazev) {
-  const vysledek = await aresPost('/ekonomicke-subjekty/vyhledat',
-    { start: 0, pocet: 10, obchodniJmeno: nazev });
-  const kandidati = (vysledek && vysledek.ekonomickeSubjekty) || [];
-  const shoda = nejlepsiShoda(nazev, kandidati);
+/* ARES OpenAPI v1.3.0: dates can close the register record, its organ,
+   the person entry, membership or function. Never promote a former member.
+   https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/v3/api-docs */
+function aresCinitele(rejstrik, ico) {
+  const found=[];
+  const records=Array.isArray(rejstrik && rejstrik.zaznamy)?rejstrik.zaznamy:[];
+  const active=records.filter(r=>r&&!r.datumVymazu);
+  const primary=active.some(r=>r.primarniZaznam===true)?active.filter(r=>r.primarniZaznam===true):active;
+  for(const record of primary) for(const organ of record.statutarniOrgany||[]) {
+    if(!organ||organ.datumVymazu)continue;
+    for(const member of organ.clenoveOrganu||[]) {
+      const membership=member && member.clenstvi || {};
+      const fn=membership.funkce||{};
+      if(!member||member.datumVymazu||fn.zanikFunkce||(membership.clenstvi||{}).zanikClenstvi)continue;
+      const person=member.fyzickaOsoba||{};
+      const jmeno=text(person.jmeno),prijmeni=text(person.prijmeni);
+      if(!jmeno||!prijmeni)continue;
+      const funkce=text(fn.nazev||member.nazevAngazma||organ.nazevOrganu);
+      if(found.some(p=>p.jmeno===jmeno&&p.prijmeni===prijmeni))continue;
+      found.push({jmeno,prijmeni,funkce,sources:[{
+        url:ARES+'/ekonomicke-subjekty-vr/'+ico,title:'ARES: '+ico,
+        quote:funkce,
+        kind:'registry',retrievedVia:'ares_api',pageFetched:true
+      }]});
+    }
+  }
+  return found;
+}
+
+// Places names may append marketing text to a real legal name. Retry only a
+// bounded, explicit prefix; never invent a legal entity from a shortened brand.
+function aresNameVariants(value) {
+  const original=text(value),variants=[original];
+  const legal=/^(.+?\b(?:(?:spol\.?\s*)?s\.?\s*r\.?\s*o\.?|a\.\s*s\.))(?=\s|$|[,;])/i.exec(original);
+  const dash=/^(.+?)\s+[-\u2013\u2014]\s+/.exec(original);
+  const base=text(legal?legal[1]:dash?dash[1]:'');
+  if(base&&base!==original&&normaNazvu(base).length>=3)variants.push(base);
+  return variants;
+}
+
+async function aresObohaceni(nazev, website, http) {
+  let shoda=null;
+  for(const variant of aresNameVariants(nazev)) {
+    const vysledek = await aresPost('/ekonomicke-subjekty/vyhledat',
+      { start: 0, pocet: 10, obchodniJmeno: variant });
+    if(!Array.isArray(vysledek.ekonomickeSubjekty))throw new Error('ARES invalid search response');
+    shoda=nejlepsiShoda(variant,vysledek.ekonomickeSubjekty);
+    if(shoda)break;
+  }
+  let operator=null;
+  if(!shoda&&website) {
+    operator=await websiteOperator(website,http);
+    if(operator) {
+      shoda=await aresGet(ARES+'/ekonomicke-subjekty/'+operator.ico);
+      if(!shoda||String(shoda.ico)!==operator.ico)return null;
+    }
+  }
   if (!shoda) return null;
   const zaklad = aresRozbor(shoda);
-  const detail = await aresGet(ARES + '/ekonomicke-subjekty/' + zaklad.ico);
+  const detail = operator?shoda:await aresGet(ARES + '/ekonomicke-subjekty/' + zaklad.ico);
   const plne = detail ? aresRozbor(detail) : zaklad;
   plne.ico = zaklad.ico;
+  plne.sources=[{url:ARES+'/ekonomicke-subjekty/'+zaklad.ico,title:('ARES: '+plne.nazev).slice(0,300),
+    quote:plne.nazev.slice(0,1000),kind:'registry',retrievedVia:'ares_api',pageFetched:!!detail}];
+  if(operator)plne.sources.push(operator.source);
   const velikost = await aresGet(ARES + '/ekonomicke-subjekty-res/' + zaklad.ico);
   let kodVelikosti = '';
   try {
     const zaznamy = (velikost && velikost.zaznamy) || [{}];
-    const udaje = zaznamy[0].statistickeUdaje || {};
+    const udaje = (zaznamy.find(z=>z.primarniZaznam===true)||zaznamy[0]).statistickeUdaje || {};
     kodVelikosti = String(udaje.kategoriePoctuPracovniku || '');
   } catch (e) { kodVelikosti = ''; }
   plne.velikost = kodVelikosti;
+  if(velikost)plne.sources.push({url:ARES+'/ekonomicke-subjekty-res/'+zaklad.ico,title:'ARES RES: '+zaklad.ico,
+    quote:kodVelikosti,kind:'registry',retrievedVia:'ares_api',pageFetched:true});
   const rejstrik = await aresGet(ARES + '/ekonomicke-subjekty-vr/' + zaklad.ico);
-  const cinitele = [];
-  try {
-    ((rejstrik && rejstrik.zaznamy) || []).forEach(function (zaznam) {
-      ((zaznam && zaznam.statutarniOrgany) || []).forEach(function (organ) {
-        ((organ && organ.clenoveOrganu) || []).forEach(function (clen) {
-          if (!clen || clen.datumVymazu) return;
-          const osoba = clen.fyzickaOsoba || {};
-          const jmeno = text(osoba.jmeno), prijmeni = text(osoba.prijmeni);
-          if (!prijmeni) return;
-          const clenstvi = clen.clenstvi || {};
-          const funkce = clenstvi.funkce || {};
-          const nazevFunkce = text(funkce.nazev);
-          if (!cinitele.some(function (c) { return c.jmeno === jmeno && c.prijmeni === prijmeni; })) {
-            cinitele.push({ jmeno: jmeno, prijmeni: prijmeni, funkce: nazevFunkce });
-          }
-        });
-      });
-    });
-  } catch (e) { /* registr bez organu: firma bez cinitele */ }
-  plne.cinitele = cinitele;
+  plne.cinitele = aresCinitele(rejstrik,zaklad.ico);
   return plne;
 }
 
@@ -439,36 +485,72 @@ async function serperHledej(klic, dotaz, rozpoctuZbyva) {
       body: JSON.stringify({ q: dotaz, num: 5 }),
       signal: AbortSignal.timeout(25000)
     });
-    if (r.status !== 200) return null;
-    return await r.json().catch(function () { return null; });
+    if (r.status !== 200) throw new Error('Serper HTTP ' + r.status);
+    const body = await r.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body) || body.error || body.message) throw new Error('Serper invalid response');
+    return body;
   } catch (e) {
-    return null;
+    throw new Error(/^(Serper HTTP [0-9]+|Serper invalid response)$/.test(e.message) ? e.message : 'Serper request failed');
   }
 }
 
 /* Profil se ulozi jen kdyz sedi jmeno i firma. Jen jmeno znamena
    vlajecku K potvrzeni, nic jineho nic. Spatne prirazeny profil je
    horsi nez zadny. */
+function profilUrl(value) {
+  try {
+    const u=new URL(value);
+    if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port||
+      !/^(?:www\.|[a-z]{2,3}\.)?linkedin\.com$/i.test(u.hostname)||!/^\/in\/[^/?#\s]+\/?$/.test(u.pathname))return '';
+    return 'https://www.linkedin.com'+u.pathname.replace(/\/$/,'').toLowerCase();
+  } catch {return '';}
+}
+function slova(value) {
+  return (text(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[]);
+}
 function serperVyber(dotaz, odpoved, jmeno, firma) {
-  const vysledky = (odpoved && odpoved.organic) || [];
-  const hJmeno = normaNazvu(jmeno).split(' ').filter(Boolean);
-  const hFirma = normaNazvu(firma).split(' ').filter(function (w) {
-    return w.length > 3 && ['sro', 'spol', 'firma'].indexOf(w) < 0;
-  });
-  for (const v of vysledky) {
-    const odkaz = String((v && v.link) || '');
-    if (odkaz.indexOf('linkedin.com/in/') < 0) continue;
-    const titulek = normaNazvu((v && v.title) || '');
-    const sediJmeno = hJmeno.length > 0 && hJmeno.every(function (w) {
-      return w.length < 3 || titulek.indexOf(w) >= 0;
-    });
-    if (!sediJmeno) continue;
-    const sediFirma = hFirma.length > 0 && hFirma.some(function (w) {
-      return titulek.indexOf(w) >= 0;
-    });
-    return { profil: odkaz.split('?')[0], sediJmeno: true, sediFirma: sediFirma };
+  const hJmeno=slova(jmeno).filter(w=>!['ing','mgr','bc','dr','mudr','phdr','phd','mba'].includes(w));
+  const hFirma=slova(normaNazvu(firma)).filter(w=>!['sro','as','spol','firma','inc','ltd','company','group','s','r','o'].includes(w));
+  if(hJmeno.length<2)return null;
+  const candidates=[];
+  for(const v of (odpoved&&Array.isArray(odpoved.organic)?odpoved.organic:[]).slice(0,20)) {
+    const url=profilUrl(v&&v.link);if(!url)continue;
+    const title=text(v.title).slice(0,300),quote=text(v.snippet).slice(0,1000);
+    const nameTokens=slova(title),companyTokens=slova(title+' '+quote);
+    if(!hJmeno.every(w=>nameTokens.includes(w)))continue;
+    const sediFirma=hFirma.length>0&&hFirma.every(w=>companyTokens.includes(w));
+    const old=candidates.find(c=>c.url===url);
+    if(old) {if(sediFirma&&!old.sediFirma)Object.assign(old,{title,quote,sediFirma});continue;}
+    candidates.push({url,title,quote,sediFirma});
   }
-  return null;
+  if(!candidates.length)return null;
+  candidates.sort((a,b)=>Number(b.sediFirma)-Number(a.sediFirma));
+  const strong=candidates.filter(c=>c.sediFirma);
+  const ambiguous=strong.length>1||(!strong.length&&candidates.length>1);
+  const chosen=candidates[0];
+  return {profil:ambiguous?'':chosen.url,sediJmeno:true,sediFirma:!ambiguous&&chosen.sediFirma,
+    confidence:ambiguous?'ambiguous':chosen.sediFirma?'name_and_company':'name_only',needsReview:true,
+    candidates:candidates.slice(0,5).map(({url,title,quote})=>({url,title,quote})),
+    sources:candidates.slice(0,5).map(({url,title,quote})=>({url,title,quote,kind:'search_result',retrievedVia:'serper_api',pageFetched:false}))};
+}
+
+// Search outside LinkedIn even when the registry has no searchable officer.
+// These are only candidates; backend profile research must prove current identity.
+function firemniProfily(response,company) {
+  const companyWords=slova(normaNazvu(company)).filter(w=>w.length>2&&!['sro','spol','ltd','inc','company'].includes(w));
+  if(!companyWords.length)return [];
+  const found=[],seen=new Set();
+  for(const item of Array.isArray(response?.organic)?response.organic:[]) {
+    const url=profilUrl(item.link),title=text(item.title),quote=text(item.snippet);
+    if(!url||seen.has(url)||!companyWords.every(w=>slova(title+' '+quote).includes(w)))continue;
+    const name=title.split(/\s+[|\-\u2013\u2014]\s+/)[0].trim();
+    if(!/^[\p{L}][\p{L}\p{M}.' ]{3,80}$/u.test(name)||name.split(/\s+/).length<2||name.split(/\s+/).length>5||/linkedin|founder|director|company|jednatel|ředitel|manager|CEO/i.test(name))continue;
+    seen.add(url);
+    found.push({jmeno:name,funkce:'',profil:url,xray:url,
+      sources:[{url,title:title.slice(0,300),quote:quote.slice(0,1000),kind:'search_result',retrievedVia:'serper_api',pageFetched:false}],observations:[],
+      profileEvidence:{confidence:'name_and_company',needsReview:true,matchedName:true,matchedCompany:true,candidates:[{url,title:title.slice(0,300),quote:quote.slice(0,1000)}]}});
+  }
+  return found.slice(0,2);
 }
 
 /* ---------- Google Places (volitelne, jen s klicem) ---------- */
@@ -486,10 +568,12 @@ async function placesHledej(klic, dotaz, okruh) {
       body: JSON.stringify({ textQuery: dotaz, languageCode: 'cs', maxResultCount: 20 }),
       signal: AbortSignal.timeout(25000)
     });
-    if (r.status !== 200) return null;
-    return await r.json().catch(function () { return null; });
+    if (r.status !== 200) throw new Error('Places HTTP ' + r.status);
+    const body = await r.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body) || body.error || body.message) throw new Error('Places invalid response');
+    return body;
   } catch (e) {
-    return null;
+    throw new Error(/^(Places HTTP [0-9]+|Places invalid response)$/.test(e.message) ? e.message : 'Places request failed');
   }
 }
 
@@ -499,7 +583,8 @@ function cerstvy(zverejneno) {
   if (!zverejneno) return false;
   const den = relativniDen(zverejneno) || (/^[0-9]{4}-/.test(zverejneno) ? zverejneno : null);
   if (!den) return false;
-  return (Date.now() - new Date(den + 'T00:00:00Z').getTime()) <= CERSTVOST_DNU * 86400000;
+  const age=Date.now()-new Date(den+'T00:00:00Z').getTime();
+  return age>=0&&age<=CERSTVOST_DNU*86400000;
 }
 
 function obsahujeSlovo(t, slova) {
@@ -523,7 +608,7 @@ function vyrazeni(firma, obohaceni, cil) {
 function skore(inzerat, obohaceni, cil) {
   let body = 0;
   const duvody = [];
-  if (inzerat.zverejneno && cerstvy(inzerat.zverejneno)) {
+  if ((inzerat.den||inzerat.zverejneno) && cerstvy(inzerat.den||inzerat.zverejneno)) {
     body += V_CERSTVY;
     duvody.push('čerstvý inzerát');
   }
@@ -583,14 +668,17 @@ function slozDavku(cil, nalezy) {
       nameNorm: norma,
       zeme: cil.zeme,
       segment: cil.segment,
+      ...(cil.service_id ? {service_id: cil.service_id} : {}),
       ico: (o && o.ico) || '',
       nace: (o && o.nace && o.nace[0]) || '',
       region: (o && o.kraj) || n.kraj || '',
       jobTitle: n.inzerat.nazev || '',
-      jobUrl: n.inzerat.odkaz || '',
+      jobUrl: n.inzerat.nazev ? (n.inzerat.odkaz || '') : '',
       jobSalaryMin: n.inzerat.mzdaCzk || 0,
       jobPosted: n.inzerat.den || null,
       score: n.skore.body || 0,
+      selectionReasons: (n.skore.duvody||[]).map(x=>text(x).slice(0,500)).slice(0,20),
+      sources: [...(n.sources||[]),...((o&&o.sources)||[])].slice(0,20),
       excluded: !!n.skore.vyrazeno,
       excludedWhy: n.skore.proc || '',
       website: n.web || '',
@@ -600,7 +688,10 @@ function slozDavku(cil, nalezy) {
           jmeno: c.jmeno || '',
           funkce: c.funkce || '',
           linkedinUrl: c.profil || '',
-          xrayUrl: c.xray || ''
+          xrayUrl: c.xray || '',
+          sources: (c.sources||[]).slice(0,20),
+          observations: (c.observations||[]).map(x=>text(x).slice(0,500)).slice(0,20),
+          profileEvidence: c.profileEvidence || {confidence:'none',needsReview:true,matchedName:false,matchedCompany:false,candidates:[]}
         };
       })
     });
@@ -610,21 +701,36 @@ function slozDavku(cil, nalezy) {
 
 /* ---------- beh ---------- */
 
-async function main() {
+async function main(options) {
+  options = options || {};
   const koren = __dirname;
-  const cile = JSON.parse(fs.readFileSync(path.join(koren, 'cile.json'), 'utf8'));
-  const serperKey = String(process.env.SERPER_KEY || '').trim();
-  const placesKey = String(process.env.PLACES_KEY || '').trim();
+  const cile = options.cile || JSON.parse(fs.readFileSync(path.join(koren, 'cile.json'), 'utf8'));
+  const environment=options.env||process.env;
+  const serperKey = String(environment.SERPER_KEY || '').trim();
+  const placesKey = String(environment.PLACES_KEY || '').trim();
   if (!serperKey) console.log('SBER bez Serperu: profily se nedohledavaji, leady cekaji v K potvrzeni.');
   if (!placesKey) console.log('SBER bez Places: jede se jen z inzeratu.');
 
   const aktivni = (cile.cile || []).filter(function (c) { return c && c.aktivni !== false; });
   if (!aktivni.length) {
     console.log('SBER zadny aktivni cil, neni co hledat.');
-    process.exit(1);
+    throw new Error('No active search targets');
   }
 
   const davka = [];
+  const limit = strop(cile, 'tydenniLimit', 60);
+  const knownNames = new Set(), knownIcos = new Set();
+  const nameKey = (name,country) => String(country || '').toUpperCase()+'|'+normaNazvu(name);
+  for (const company of options.excludeCompanies || []) {
+    if(company.name_norm || company.nameNorm || company.name) knownNames.add(nameKey(company.name_norm || company.nameNorm || company.name,company.country || company.zeme));
+    if(company.ico) knownIcos.add(String(company.country || company.zeme || '').toUpperCase()+'|'+String(company.ico));
+  }
+  let accepted = 0, successfulSources = 0;
+  function accept(name,country) {
+    const norm = normaNazvu(name), key = nameKey(name,country);
+    if(!norm || accepted >= limit || knownNames.has(key)) return false;
+    knownNames.add(key); accepted++; return true;
+  }
   const SERPER_NA_BEH = strop(cile, 'serperNaBeh', 120);
   const PLACES_NA_BEH = strop(cile, 'placesNaBeh', 40);
   let serperZbyva = SERPER_NA_BEH;
@@ -634,6 +740,7 @@ async function main() {
   const varovani = [];
 
   for (const cil of aktivni) {
+    if (accepted >= limit) break;
     /* Zdroje firem. Inzeraty jdou kolem dokola vypinacem v cile.json
        (rozhodnuti: lov jede pres Places, registry a LinkedIn, zadne
        portaly). Vypnute zdroje se ani nestahnou, ani nezapoctou. */
@@ -658,7 +765,7 @@ async function main() {
         continue;
       }
       for (let strana = 1; strana <= LIMIT_STRANEK; strana++) {
-        if (inzeraty.length >= cile.tydenniLimit) break;
+        if (accepted >= limit) break;
         const zaklad = 'https://' + host + cesta;
         const url = strana > 1 ? zaklad + '?page=' + strana : zaklad;
         const odp = await stahni(url);
@@ -668,11 +775,14 @@ async function main() {
           varovani.push(zdroj.portal + ' ' + zdroj.rubrika + ': strana 200 a zadna karta, znacky se zmenily?');
           break;
         }
+        successfulSources++;
         let nove = 0;
         karty.forEach(function (karta) {
           const radek = zdroj.portal === 'jobs.cz' ? kartaJobsCz(karta) : kartaProfesia(karta);
           if (!radek || !radek.odkaz || videneOdkazy[radek.odkaz]) return;
           videneOdkazy[radek.odkaz] = true;
+          if (!accept(radek.firma,cil.zeme)) return;
+          radek.sources=[{url,title:(radek.nazev||radek.firma).slice(0,300),quote:(radek.nazev||radek.firma).slice(0,1000),kind:'job_listing',retrievedVia:'listing_html',pageFetched:true}];
           inzeraty.push(radek);
           nove++;
         });
@@ -684,7 +794,7 @@ async function main() {
     /* prace.cz hleda volnym textem: klicova slova cile. */
     const klicova = (cil.pozitivni || []).slice(0, 4);
     for (const slovo of klicova) {
-      if (inzeraty.length >= cile.tydenniLimit) break;
+      if (accepted >= limit) break;
       const zakaz = await robotsZakazuje('www.prace.cz', '/nabidky/');
       if (zakaz) {
         varovani.push('prace.cz: robots zakazuje ' + zakaz);
@@ -694,10 +804,13 @@ async function main() {
       const odp = await stahni(url);
       if (odp.status !== 200 || !odp.telo) continue;
       const karty = rozdelKarty(odp.telo, 'prace.cz');
+      if(karty.length) successfulSources++;
       karty.forEach(function (karta) {
         const radek = kartaPraceCz(karta);
         if (!radek || !radek.odkaz || videneOdkazy[radek.odkaz]) return;
         videneOdkazy[radek.odkaz] = true;
+        if (!accept(radek.firma,cil.zeme)) return;
+        radek.sources=[{url,title:(radek.nazev||radek.firma).slice(0,300),quote:(radek.nazev||radek.firma).slice(0,1000),kind:'job_listing',retrievedVia:'listing_html',pageFetched:true}];
         inzeraty.push(radek);
       });
       await cekej(nahodne(PRODLEVA_VYPIS_MIN, PRODLEVA_VYPIS_MAX));
@@ -710,19 +823,23 @@ async function main() {
       ((cil.places && cil.places.dotaz) ? [cil.places.dotaz] : []);
     for (const dotazPlaces of dotazyPlaces) {
       if (!placesKey || placesZbyva <= 0) break;
-      if (inzeraty.length >= cile.tydenniLimit) break;
-      const odp = await placesHledej(placesKey, dotazPlaces);
+      if (accepted >= limit) break;
+      if (options.onUsage) await options.onUsage('places');
       placesZbyva--;
       placesCelkem++;
+      const odp = await placesHledej(placesKey, dotazPlaces);
+      successfulSources++;
       const mista = (odp && odp.places) || [];
       mista.forEach(function (m) {
         const jmeno = text(((m && m.displayName) || {}).text);
-        if (!jmeno || inzeraty.length >= cile.tydenniLimit) return;
+        if (!accept(jmeno,cil.zeme)) return;
         inzeraty.push({
           nazev: '', firma: jmeno,
           odkaz: ((m && m.websiteUri) || ''),
           lokalita: text(m && m.formattedAddress),
-          mzda: '', zverejneno: '', zdroj: 'places'
+          mzda: '', zverejneno: '', zdroj: 'places',
+          sources:[{url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(jmeno)+(m.id?'&query_place_id='+encodeURIComponent(m.id):''),
+            title:jmeno.slice(0,300),quote:text(m.formattedAddress||'').slice(0,1000),kind:'places',retrievedVia:'places_api',pageFetched:false}]
         });
       });
       await cekej(nahodne(PRODLEVA_VYPIS_MIN, PRODLEVA_VYPIS_MAX));
@@ -741,7 +858,14 @@ async function main() {
           return inz.lokalita && normaNazvu(inz.lokalita).indexOf(normaNazvu(k).slice(0, 4)) >= 0;
         }) || ''
       };
-      const obohaceni = await aresObohaceni(inz.firma);
+      // ARES is Czech only. A Slovak name match in the Czech registry would
+      // attach a person from an unrelated company; keep SK unverified instead.
+      const obohaceni = cil.zeme==='CZ'?await aresObohaceni(inz.firma,inz.zdroj==='places'?inz.odkaz:'',options.http):null;
+      if(obohaceni && obohaceni.ico) {
+        const icoKey = String(cil.zeme).toUpperCase()+'|'+String(obohaceni.ico);
+        if(knownIcos.has(icoKey)) continue;
+        knownIcos.add(icoKey);
+      }
       const proc = vyrazeni(inz.firma, obohaceni, cil);
       let vysledek;
       if (proc) {
@@ -751,26 +875,46 @@ async function main() {
       }
       /* Cinitele: prvni dva rozhodujici, zbytek se necha na priste. */
       const lide = [];
-      const cinitele = ((obohaceni && obohaceni.cinitele) || []).slice(0, 2);
+      const cinitele = vysledek.vyrazeno?[]:((obohaceni && obohaceni.cinitele) || []).slice(0, 2);
       for (const cin of cinitele) {
         const cele = text(cin.jmeno + ' ' + cin.prijmeni);
-        let nalez = { jmeno: cele, funkce: cin.funkce || '', profil: '', xray: '' };
+        let nalez = { jmeno: cele, funkce: cin.funkce || '', profil: '', xray: '',
+          sources:(cin.sources||[]).slice(),observations:cin.funkce?['ARES uvádí funkci: '+cin.funkce]:[],
+          profileEvidence:{confidence:'none',needsReview:true,matchedName:false,matchedCompany:false,candidates:[]} };
         if (serperKey && serperZbyva > 0) {
-          const dotaz = cele + ' ' + inz.firma + ' site:linkedin.com/in';
+          const companyName = obohaceni?.nazev || inz.firma;
+          const dotaz = cele + ' ' + companyName + ' site:linkedin.com/in';
+          if (options.onUsage) await options.onUsage('serper');
           const odp = await serperHledej(serperKey, dotaz, serperZbyva);
           serperZbyva--;
           serperCelkem++;
           nalez.xray = 'https://www.google.com/search?q=' + encodeURIComponent(dotaz);
-          const vyber = odp ? serperVyber(dotaz, odp, cele, inz.firma) : null;
+          const vyber = odp ? serperVyber(dotaz, odp, cele, companyName) : null;
+          if(vyber) {
+            nalez.sources=nalez.sources.concat(vyber.sources);
+            nalez.profileEvidence={confidence:vyber.confidence,needsReview:true,matchedName:vyber.sediJmeno,
+              matchedCompany:vyber.sediFirma,candidates:vyber.candidates};
+          }
           if (vyber && vyber.sediJmeno && vyber.sediFirma) {
             nalez.profil = vyber.profil;
-          } else if (vyber && vyber.sediJmeno) {
+          } else if (vyber && vyber.sediJmeno && vyber.profil) {
             nalez.xray = vyber.profil;
           }
         }
         lide.push(nalez);
       }
-      nalezy.push({ firma: inz.firma, inzerat: inzerat, obohaceni: obohaceni, skore: vysledek, lide: lide,
+      if(!vysledek.vyrazeno&&!lide.some(p=>p.profil)&&serperKey&&serperZbyva>0) {
+        if(options.onUsage)await options.onUsage('serper');
+        const companyName=obohaceni?.nazev||inz.firma;
+        const found=firemniProfily(await serperHledej(serperKey,companyName+' site:linkedin.com/in (founder OR majitel OR jednatel OR ředitel)',serperZbyva),companyName);
+        serperZbyva--;serperCelkem++;
+        for(const candidate of found){
+          const existing=lide.find(p=>slova(p.jmeno).join(' ')===slova(candidate.jmeno).join(' '));
+          if(!existing)lide.push(candidate);
+          else if(!existing.profil)Object.assign(existing,{profil:candidate.profil,xray:candidate.xray,profileEvidence:candidate.profileEvidence,sources:existing.sources.concat(candidate.sources)});
+        }
+      }
+      nalezy.push({ firma: inz.firma, inzerat: inzerat, obohaceni: obohaceni, skore: vysledek, lide: lide,sources:inz.sources||[],
         web: (inz.zdroj === 'places' && /^https?:\/\//i.test(inz.odkaz)) ? inz.odkaz.split('?')[0] : '' });
     }
 
@@ -781,10 +925,12 @@ async function main() {
   }
 
   varovani.forEach(function (v) { console.log('SBER varovani: ' + v); });
-  if (!davka.length) {
+  if (!davka.length && !successfulSources && limit > 0) {
     console.log('SBER zadna firma, koncim kodem 1.');
-    process.exit(1);
+    throw new Error('No companies found; check targets and search credentials');
   }
+  if (options.memory) return {davka: davka,
+    spotreba: {serper: serperCelkem, places: placesCelkem}};
   const cil = path.join(koren, 'data', 'davka.json');
   fs.mkdirSync(path.dirname(cil), { recursive: true });
   fs.writeFileSync(cil, JSON.stringify(davka, null, 2) + '\n');
@@ -797,11 +943,13 @@ async function main() {
     ', places dotazu ' + placesCelkem + ' -> ' + cil);
 }
 
-if (require.main === module) main();
+if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });
 
 module.exports = {
+  firemniProfily,
+  sber: main, aresNameVariants, aresObohaceni, nejlepsiShoda,
   slozDavku: slozDavku, skore: skore, vyrazeni: vyrazeni,
   relativniDen: relativniDen, mzdaKc: mzdaKc, normaNazvu: normaNazvu,
   podobnost: podobnost, kartaJobsCz: kartaJobsCz, kartaPraceCz: kartaPraceCz,
-  kartaProfesia: kartaProfesia, serperVyber: serperVyber
+  kartaProfesia: kartaProfesia, serperVyber: serperVyber, profilUrl:profilUrl,aresCinitele:aresCinitele
 };

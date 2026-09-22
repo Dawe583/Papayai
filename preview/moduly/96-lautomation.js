@@ -64,6 +64,61 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
+  var deniedAccess = 'This signed-in account has no workspace access. Ask the owner to allow it or sign in with an allowed account.';
+  var accessCache = null;
+  function accessIdentity() {
+    var u = window.Etalon.ucet;
+    return u && u.adresa && u.token ? String(u.adresa() || '') + '|' + String(u.token() || '') : '';
+  }
+  var access = window.Etalon.liAccess = {
+    message: deniedAccess,
+    allowed: function () { return !!(accessCache && accessCache.key === accessIdentity() && accessCache.allowed); },
+    check: function (force) {
+      var u = window.Etalon.ucet, key = accessIdentity();
+      if (!u || !u.token || !u.token()) return Promise.reject(new Error('Sign in to Papayai first.'));
+      if (!force && accessCache && accessCache.key === key) return accessCache.promise;
+      var cache = accessCache = {key:key,allowed:false,promise:null};
+      cache.promise = window.fetch(u.adresa() + '/rest/v1/rpc/je_nas', {
+        method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer ' + u.token(),'Content-Type':'application/json'},body:'{}'
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Could not verify workspace access (HTTP ' + r.status + ').');
+        return r.json();
+      }).then(function (member) {
+        if (member !== true) throw new Error(deniedAccess);
+        if (accessIdentity() !== key) throw new Error('Your session changed. Open the screen again.');
+        cache.allowed = true;
+        return true;
+      });
+      return cache.promise;
+    },
+    guard: function () { if (access.allowed()) return true; rekni(deniedAccess); return false; },
+    draw: function (el, original, view) {
+      if (access.allowed()) return original(el);
+      var prefix = view === 'automation' ? 'aut' : view === 'automation-accounts' ? 'acc' : '';
+      var chipKey = prefix ? prefix + 'ChipText' : 'lauChipText';
+      var errorKey = prefix ? prefix + 'Chyba' : 'chyba';
+      var boxKey = prefix ? prefix + 'ChybaBox' : 'chybaBox';
+      var requestKey = accessIdentity();
+      var chip = q(el,prefix ? prefix + 'Chip' : 'lauChip');
+      if (chip) { chip.classList.remove('uspech'); chip.classList.add('varovani'); }
+      pis(el,chipKey,'Checking access');
+      ukaz(el,boxKey,true); pis(el,errorKey,'Checking workspace access...');
+      ukaz(el,prefix ? prefix + 'Prazdno' : 'prazdno',false);
+      if (view === 'automation') { ukaz(el,'autCisla',false); ukaz(el,'autVetaBox',false); ukaz(el,'autPilot',false); }
+      access.check().then(function () {
+        if (requestKey !== accessIdentity()) return;
+        if (view === 'automation') ukaz(el,'autPilot',true);
+        original(el);
+      },function (error) {
+        if (requestKey !== accessIdentity()) return;
+        pis(el,chipKey,'Access required');
+        pis(el,errorKey,error.message);
+        ukaz(el,boxKey,true);
+        ukaz(el,prefix ? prefix + 'Nacti' : 'nacti',false);
+      });
+    }
+  };
+
   // ============================================================
   // BEZ REQUIRE. Sestaveni moduly jen slepi do jednoho skriptu
   // v prohlizeci, zadny zavadec tu neni. Mistni cteni li_* tabulek
@@ -187,16 +242,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stav a VRÁTÍ SE, tedy neodešle ani jeden dotaz. Výchozí instalace
       je proto po síti úplně tichá. */
   function spojeni() {
-    /* Nejdřív zkusíme lokální data */
-    var db = D.db;
-    if (db && db.li_leads && db.li_leads.length > 0) {
-      return { lokalni: true };
-    }
-    var l = D.db.nastaveni.lautomation;
-    var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
-    var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';
-    if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
-    return { url: url, key: key };
+    var u = window.Etalon.ucet;
+    try {
+      if (u && u.adresa && u.token && u.adresa() && u.token()) {
+        return { lokalni: true, url: u.adresa(), key: u.token() };
+      }
+    } catch (e) { return null; }
+    return null;
   }
 
   /** Jeden GET přes PostgREST. Neřeší, jestli je odpověď dobrá: vrací
@@ -262,6 +314,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var cteno = {};
 
   function cti(zdroj, klic, nacitej) {
+    if (zdroj.lokalni) return Promise.resolve().then(function () { return nacitej(zdroj); });
     var plnyKlic = zdroj.url + '|' + zdroj.key + '|' + klic;
     var c = cteno[plnyKlic];
     var ted = Date.now();
@@ -290,7 +343,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
     if (s === 404) return 'Table not found in the project';
-    if (s === 401 || s === 403) return 'The anon key was rejected.';
+    if (s === 401 || s === 403) return 'Your session was rejected. Sign in again.';
     if (s) return 'The project answered ' + s + '.';
     return 'The answer from the project was unreadable.';
   }
@@ -345,9 +398,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'prazdnoNadpis', v[0]);
       pis(el, 'prazdnoVeta', v[1]);
     } else {
-      pis(el, 'prazdnoNadpis', 'Connect automation in Settings');
+      pis(el, 'prazdnoNadpis', 'Sign in to Papayai');
       pis(el, 'prazdnoVeta',
-          'Paste the project URL and the anon key there, then come back.');
+          'Your Papayai account connects the automation database.');
     }
     ukaz(el, 'prazdnoTlacitko', !pripojeno);
     // DVĚ KRESBY, JEDEN STAV VIDĚT. Zásuvka s odpojeným kabelem mluví
@@ -417,9 +470,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       starší schéma), takže na 400 zkusí modul totéž bez firmy a řádky
       pak stojí jen na tom, co lead sám nese. */
   function nactiLeadyLokalne(s) {
-    if (!spojeni().lokalni) return Promise.resolve([]);
-    const leady = s.db.li_leads || [];
-    const firmy = s.db.li_companies || [];
+    s = D;
     const mapaFirem = {};
     (s.db.li_companies || []).forEach(function (f) {
       if (f && f.id) mapaFirem[f.id] = f;
@@ -452,7 +503,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiLeady(s) {
-    if (spojeni().lokalni) return nactiLeadyLokalne(s);
+    if (s && s.lokalni) return nactiLeadyLokalne(s);
     var vyber = encodeURIComponent('id,full_name,title,stage,linkedin_url,xray_url,created_at');
     var sFirmou = '/rest/v1/leads?select=' + vyber +
       encodeURIComponent(',company:companies(name,segment,job_url,job_title)') +
@@ -756,7 +807,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiPosilani(s) {
-    if (spojeni().lokalni) return nactiPosilaniLokalne();
+    if (s && s.lokalni) return nactiPosilaniLokalne();
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
       encodeURIComponent('id,kind,day,dry_run,account,detail') +
@@ -1244,7 +1295,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiUcty(s) {
-    if (spojeni().lokalni) return nactiUctyLokalne();
+    if (s && s.lokalni) return nactiUctyLokalne();
     var dnesDen = D.den(D.dnes());
     var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
     var limity = '/rest/v1/settings?select=key,value' +
@@ -1501,11 +1552,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (pripojeno) {
       pis(el, 'accPrazdnoNadpis', 'No mailboxes yet');
       pis(el, 'accPrazdnoVeta',
-        'Their accounts table is empty and nothing has sent this week.');
+        'No sender accounts yet. Add one below and connect its helper.');
     } else {
-      pis(el, 'accPrazdnoNadpis', 'Connect LAutomation in Settings');
+      pis(el, 'accPrazdnoNadpis', 'Sign in to Papayai');
       pis(el, 'accPrazdnoVeta',
-        'Paste the project URL and the anon key there, then come back. ' +
+        'Your Papayai account connects the automation database. ' +
         'The key only reads: this screen runs SELECT and nothing else.');
     }
     ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
@@ -1667,7 +1718,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiOdpovedi(s) {
-    if (spojeni().lokalni) return nactiOdpovediLokalne();
+    if (s && s.lokalni) return nactiOdpovediLokalne();
     var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
     return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
       .then(function (radky) {
@@ -1788,7 +1839,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var opener = String(x.opener_status || '').toLowerCase();
     var stav = OPENER_VETA[opener] ||
-      (opener ? velke(opener) + '.' : stavJmeno(x.stage) + ' in their pipeline.');
+      (opener ? velke(opener) + '.' : stavJmeno(x.stage) + ' in the pipeline.');
 
     var telo = x.title ? kratce(x.title, 90) : 'No line on this lead yet.';
     var den = x.created_at ? D.datumKratce(String(x.created_at).slice(0, 10)) : '';
@@ -1858,59 +1909,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var posledniOdpovedi = null;
 
   function kresliOdpovedi(el) {
-    var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
-    el.dataset.tah = tah;
-
     var s = spojeni();
     kresliChip(el, !!s);
-    // Místní odpovědi a koncepty hned, síť na ně nečeká.
     kresliMujOdpovedi(el);
-
-    if (!s) {
-      slozeni(q(el, 'repSeznam'), '');
-      slozeni(q(el, 'repOtOpener'), '');
-      slozeni(q(el, 'repOtCesta'), '');
-      pis(el, 'repNCeka', '0');
-      pis(el, 'repNOdpoved', '0');
-      pis(el, 'repNKoncept', '0');
-      ukaz(el, 'nacti', false);
-      uklidChybu(el);
-      kresliPrazdno(el, false, 'replies');
-      return;
-    }
-
-    if (!posledniOdpovedi) ukaz(el, 'nacti', true);
+    ukaz(el, 'nacti', false);
     ukaz(el, 'prazdno', false);
     uklidChybu(el);
-
-    cti(s, 'odpovedi', nactiOdpovedi).then(function (o) {
-      if (el.dataset.tah !== tah) return;
-      posledniOdpovedi = o;
-      ukaz(el, 'nacti', false);
-      // Prázdno je tu jen tehdy, když v jejich tabulce není ani jeden
-      // lead. Fronta bez čekající odpovědi prázdno není: čísla hrdiny
-      // pořád odpovídají na otázku, kvůli které sem člověk přišel, a
-      // nula v nich je ta nejlepší možná odpověď.
-      var nic = !o.seznam.length && !o.pocty.odpoved && !o.pocty.koncept &&
-        !o.pocty.ceka;
-      if (nic) {
-        slozeni(q(el, 'repSeznam'), '');
-        slozeni(q(el, 'repOtOpener'), '');
-        slozeni(q(el, 'repOtCesta'), '');
-        pis(el, 'repNCeka', '0');
-        pis(el, 'repNOdpoved', '0');
-        pis(el, 'repNKoncept', '0');
-        kresliPrazdno(el, true, 'replies');
-        return;
-      }
-      ukaz(el, 'prazdno', false);
-
-      vykresliOdpovedi(el, o);
-    }, function (e) {
-      if (el.dataset.tah !== tah) return;
-      ukaz(el, 'nacti', false);
-      oznamChybu(el, e);
-    });
   }
 
   O['automation-replies'] = {
@@ -1956,6 +1960,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return Array.isArray(p) ? p : [];
   }
 
+  function liNajdi(kolekce, id) {
+    return liArr(kolekce).find(function (x) { return x && x.id === id; }) || null;
+  }
+
   function liId(prefix) {
     return String(prefix) + Date.now().toString(36) +
       Math.floor(Math.random() * 900 + 100);
@@ -1966,9 +1974,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function liJa() {
-    var db = liDb();
-    var n = db ? db.nastaveni : null;
-    return (n && n.ja) || 'max';
+    var u = window.Etalon.ucet;
+    var who = u && u.kdo ? u.kdo() : null;
+    return who && (who.uid || who.mail) || '';
   }
 
   /* Převzetí viditelné cizí fronty do místního modelu. Duplicity se
@@ -2105,15 +2113,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      pojistku drží databáze unikátním indexem, takže dvojité odeslání
      nehrozí ani po zapojení sync: fronta smí přetékat, strop hlídá
      databáze a pomocník.
-     Návrh, ne rovnou pending: člověk každou zprávu zkontroluje a pak
-     klikne Odeslat (mujPoslat). Pomocník bere jen pending. */
-  function zaradDoFronty(account, kind, leadIds, text) {
+     Ruční odpověď vzniká po zkontrolování textu rovnou jako pending.
+     Automaticky připravené zprávy zůstávají navrh do kliknutí Approve. */
+  function zaradDoFronty(account, kind, leadIds, text, manualReply) {
+    if (!access.guard()) return;
+    var mailbox = liNajdi('li_accounts', account);
+    if (!mailbox || mailbox.active === false) { rekni('Choose an active mailbox first.'); return; }
+    if (kind === 'message' && (!String(text || '').trim() || String(text).length > 2000)) { rekni('The message must contain 1 to 2000 characters.'); return; }
     var ja = liJa();
     var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var hotovo = { pridano: 0, preskoceno: 0 };
       leadIds.forEach(function (lid) {
+        var lead = liNajdi('li_leads', lid);
+        if (kind === 'message' && !manualReply && duvodBlokaceKonceptu(lead)) { hotovo.preskoceno++; return; }
+        if (!lead || lead.stage === 'CLOSED' || lead.profile_needs_review || !/^https:\/\/(www\.)?linkedin\.com\/in\/[^/?#]+/i.test(lead.linkedin_url || '') || (kind === 'invite' && lead.stage !== 'NEW')) { hotovo.preskoceno++; return; }
         var dupl = db.li_jobs.some(function (j) {
           return j && j.account === account && j.kind === kind && j.lead_id === lid &&
             (j.status === 'navrh' || j.status === 'pending' || j.status === 'running');
@@ -2121,18 +2136,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (dupl) { hotovo.preskoceno++; return; }
         var uloha = {
           id: liId('lj'), account: account, kind: kind, lead_id: lid,
-          payload: {}, status: 'navrh', attempts: 0, last_error: '',
+          payload: {}, status: manualReply ? 'pending' : 'navrh', attempts: 0, last_error: '',
           requested_by: ja, kdy: den
         };
-        if (text) uloha.payload = { text: String(text).slice(0, 2000) };
+        if (text) uloha.payload = { text: String(text) };
+        if (manualReply) uloha.payload.manual_reply = true;
         db.li_jobs.push(uloha);
         hotovo.pridano++;
       });
       return hotovo;
     });
+    if (!vysledek) { rekni('Could not queue the job.'); return; }
     Z.cvak('tik');
-    rekni('Queued ' + D.cislo(vysledek.pridano) + ' as drafts, ' +
-      D.cislo(vysledek.preskoceno) + ' already waiting. Send each with Send.');
+    rekni('Queued ' + D.cislo(vysledek.pridano) + (manualReply ? ' approved message(s), ' : ' draft(s), ') +
+      D.cislo(vysledek.preskoceno) + ' already waiting.');
   }
 
   /* Dávka z nových: místní leady ve stavu NEW s profilem, po účtech
@@ -2150,15 +2167,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       lide.forEach(function (x) {
         if (!x || x.stage !== 'NEW' || !x.linkedin_url || x.profile_needs_review) return;
         var firma = mistniFirma(db, x);
-        var ucet = null;
-        if (firma) {
+        var ucet = x.account ? ucty.find(function (u) { return u.id === x.account; }) : null;
+        if (x.account && !ucet) { hotovo.preskoceno++; return; }
+        if (!ucet && firma) {
           ucty.forEach(function (u) {
             if (ucet) return;
             var segmenty = Array.isArray(u.segments) ? u.segments : [];
             if (!segmenty.length || segmenty.indexOf(firma.segment) >= 0) ucet = u;
           });
         }
-        if (!ucet) ucet = ucty[0];
+        if (!ucet) { hotovo.preskoceno++; return; }
+        x.account = ucet.id;
         var ceka = 0;
         db.li_jobs.forEach(function (j) {
           if (j && j.account === ucet.id && j.kind === 'invite' &&
@@ -2181,7 +2200,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     Z.cvak('tik');
     if (vysledek.bezUctu) {
-      rekni('No mailbox yet. Take over the queue first.');
+      rekni('Add an active sender in Accounts first.');
       return;
     }
     rekni('Batch ready: ' + D.cislo(vysledek.pridano) + ' invites queued, ' +
@@ -2267,28 +2286,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
       cache: 'no-store', redirect: 'error'
     }).then(function (r) {
-      if (!r.ok) return [];
+      if (!r.ok) throw { status: r.status };
       return r.json().then(function (j) {
         return Array.isArray(j) ? j : [];
-      }, function () { return []; });
-    }, function () { return []; });
+      });
+    }, function () { throw { sit: true }; });
   }
 
   function vetaTepe(radky) {
     if (!radky) return '';
     if (!radky.length) return 'Helper has no mailbox to watch.';
-    var zije = 0, mrtvo = 0, naposledy = '';
-    radky.forEach(function (r) {
-      var kdy = String((r && r.worker_seen_at) || '').slice(0, 16);
-      if (!kdy) { mrtvo++; return; }
-      if (!naposledy || kdy > naposledy) naposledy = kdy;
-      var stari = Date.now() - new Date(r.worker_seen_at).getTime();
-      if (isFinite(stari) && stari < 10 * 60000) zije++;
-      else mrtvo++;
-    });
-    if (zije && !mrtvo) return 'Helper is running' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
-    if (!zije && mrtvo) return 'Helper is quiet' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
-    return 'Helper is partly running, last seen ' + (naposledy || 'never') + '.';
+    return radky.map(function (r) {
+      r = r || {};
+      var seen = new Date(r.worker_seen_at || '').getTime();
+      var age = Date.now() - seen;
+      var recent = isFinite(age) && age < 10 * 60000;
+      var last = isFinite(seen) ? new Date(seen).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'never';
+      var label = radky.length > 1 ? 'Helper ' + String(r.id || '') : 'Helper';
+      if (!recent) return label + ' is quiet; status is stale. Last seen ' + last + '.';
+      var status = String(r.worker_status || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      var state;
+      if (/vyhledavani bezi/.test(status)) state = 'is discovering leads; no LinkedIn messages are sent';
+      else if (/vyhledavani/.test(status)) state = 'is in discovery-only mode; no LinkedIn messages are sent';
+      else if (/nahled|nanecisto|dry.?run/.test(status)) state = 'is online in dry run; nothing is sent';
+      else if (/checkpoint|overeni|overit|challenge/.test(status)) state = 'is paused for LinkedIn verification; check the helper';
+      else if (/chyba|error|failed/.test(status)) state = 'reports an error; check the helper';
+      else if (/pracovni dob|working hours/.test(status)) state = 'is waiting for working hours';
+      else if (/fronta prazdna|queue empty/.test(status)) state = 'is online; the queue is empty';
+      else if (/odeslano|sent/.test(status)) state = 'is online; check Sends for confirmed deliveries';
+      else if (/brzda|stop|paused/.test(status)) state = 'is paused';
+      else state = 'is online; delivery is confirmed separately in Sends';
+      return label + ' ' + state + '. Last seen ' + last + '.';
+    }).join(' ');
   }
 
   /* ---------- ŘÁDKY MÍSTNÍCH SEKCÍ ----------
@@ -2301,27 +2330,93 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ' aria-pressed="' + (zapnuto ? 'true' : 'false') + '">' + esc(text) + '</button>';
   }
 
+  // Research is presented as attributed evidence, never as a confirmed profile
+  // or an already approved message. Unknown shapes remain absent, not invented.
+  function zdrojLeadu(source, fallbackTitle) {
+    if (typeof source === 'string') source = {url:source};
+    if (!source || typeof source !== 'object') return '';
+    var url;
+    try {
+      url = new URL(source.url || source.source_url || '');
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return '';
+    } catch (e) { return ''; }
+    var title = source.title || fallbackTitle || url.hostname;
+    return '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' +
+      (source.quote ? '<p class="pod">' + esc(source.quote) + '</p>' : '');
+  }
+
+  function detailLeadu(lead, company) {
+    if (!company) company = liNajdi('li_companies', lead.company_id);
+    var data = lead.data || {}, companyData = company && company.data || {};
+    var analysis = data.analysis || {}, html = '';
+    var research = data.profileResearch || {}, personalization = data.personalization || {};
+    var blocked = duvodBlokaceKonceptu(lead);
+    if (blocked) html += '<h4>Research incomplete</h4><p class="pod">' + esc(blocked) + '</p>';
+    if (research.status === 'verified') {
+      html += '<h4>Fetched LinkedIn profile</h4><p class="pod">' + esc([research.full_name, research.current_company].filter(Boolean).join(', ')) + '</p>';
+      if (research.fetched_at) html += '<p class="pod">Fetched: ' + esc(research.fetched_at) + '</p>';
+      html += zdrojLeadu(research.url, 'Profile source');
+      var facts = Array.isArray(research.facts) ? research.facts : [];
+      html += facts.map(function (fact) {
+        if (!fact || !fact.quote) return '';
+        return '<div class="mt1"><p class="pod">' + esc(fact.text || '') + '</p>' +
+          '<blockquote>' + esc(fact.quote) + '</blockquote>' + zdrojLeadu(fact.source_url, 'Quoted source') + '</div>';
+      }).join('');
+      if (research.text) html += '<details><summary>Fetched profile text</summary><p class="pod" style="white-space:pre-wrap">' + esc(research.text) + '</p></details>';
+    } else if (research.error) html += '<p class="pod">Profile research: ' + esc(research.error) + '</p>';
+    if (personalization.reason) html += '<h4>Why this service</h4><p class="pod">' + esc(personalization.service_id || '') + ': ' + esc(personalization.reason) + '</p>';
+    var person = [lead.full_name, lead.title, company && company.name].filter(Boolean).join(', ');
+    html += '<p class="pod">' + esc(person || 'Person details are incomplete.') + '</p>';
+    var profile = zdrojLeadu(lead.linkedin_url, lead.profile_needs_review ? 'Candidate LinkedIn profile (review required)' : 'LinkedIn profile');
+    if (profile) html += '<p class="pod">' + profile + '</p>';
+    else html += '<p class="pod">Profile still needs to be found and confirmed in Leads.</p>';
+    if (analysis.summary) html += '<h4>Why this lead</h4><p class="pod">' + esc(analysis.summary) + '</p>';
+    if (analysis.pain) html += '<p class="pod">Potential need: ' + esc(analysis.pain) + '</p>';
+    if (analysis.offer_angle) html += '<p class="pod">Proposed approach: ' + esc(analysis.offer_angle) + '</p>';
+    var observations = Array.isArray(analysis.observations) ? analysis.observations : [];
+    if (observations.length) html += '<h4>Research notes</h4>' + observations.map(function (o) {
+      if (typeof o === 'string') return '<p class="pod">' + esc(o) + '</p>';
+      if (!o || !o.text) return '';
+      return '<p class="pod">' + esc(o.text) + '</p>' + zdrojLeadu(o, 'Source');
+    }).join('');
+    var audit = Array.isArray(companyData.audit) ? companyData.audit : [];
+    if (audit.length) html += '<h4>Website checks</h4>' + audit.map(function (a) {
+      var text = typeof a === 'string' ? a : a && (a.veta || a.text || a.finding);
+      return text ? '<p class="pod">' + esc(text) + '</p>' : '';
+    }).join('');
+    var sources = Array.isArray(data.sources) ? data.sources : [];
+    var sourceHtml = sources.map(function (source) { var link = zdrojLeadu(source); return link ? '<div class="pod">' + link + '</div>' : ''; }).join('');
+    var website = zdrojLeadu(companyData.website, 'Company website');
+    var job = zdrojLeadu(company && company.job_url, 'Job listing');
+    if (sourceHtml || website || job) html += '<h4>Sources</h4>' + sourceHtml + (website ? '<p class="pod">' + website + '</p>' : '') + (job ? '<p class="pod">' + job + '</p>' : '');
+    if (!analysis.summary && !observations.length && !audit.length && !sourceHtml) html += '<p class="pod">No research evidence has been saved for this lead yet.</p>';
+    var missing = Array.isArray(analysis.missing) ? analysis.missing : [];
+    if (missing.length || data.draft_error) html += '<h4>Needs review</h4><p class="pod">' + esc(missing.join('; ')) + (missing.length && data.draft_error ? '. ' : '') + esc(data.draft_error || '') + '</p>';
+    if (lead.opener) html += '<h4>' + (lead.opener_status === 'approved' ? 'Approved message' : lead.opener_status === 'sent' ? 'Sent opener' : 'Draft message, not approved') + '</h4><p class="pod" style="white-space:pre-wrap">' + esc(lead.opener) + '</p>';
+    else html += '<p class="pod">No message draft yet. The research must contain enough evidence before preparing one.</p>';
+    return '<details class="li-lead-detail mt1"><summary>Research and message draft</summary><div class="mt1">' + html + '</div></details>';
+  }
+
+  function duvodBlokaceKonceptu(lead) {
+    var data = lead && lead.data || {};
+    if (!data.researched_at) return '';
+    if (data.research_version !== 'profile-personalization-v1') return 'Outdated automatic draft: this message was not personalized from a fetched LinkedIn profile. New research is required before approval or sending.';
+    if (!data.profileResearch || data.profileResearch.status !== 'verified') return 'A verified LinkedIn profile analysis is required before approval or sending.';
+    if (!data.personalization || data.personalization.status !== 'ready') return 'Personalization is incomplete. A supported service recommendation and message are required.';
+    if (data.draft_error) return String(data.draft_error);
+    return '';
+  }
+
   function radekMistniho(x, dnu) {
     var jmeno = (dnu && dnu.name) || x.full_name || 'Unnamed';
     var pod = [];
     if (x.full_name && dnu && dnu.name) pod.push(x.full_name);
     if (x.note) pod.push(x.note);
-    var akce = '';
-    if (x.profile_needs_review) {
-      akce = cipAkce('mujPotvrdProfil', x.id, 'Confirm profile', false) +
-        cipAkce('mujSpatnyProfil', x.id, 'Wrong profile', false);
-    } else {
-      akce = cipAkce('mujZaradit', x.id, 'Queue', false) +
-        cipAkce('mujPrijal', x.id, 'Accepted', false) +
-        cipAkce('mujOdpoved', x.id, 'Replied', false) +
-        cipAkce('mujPoznamka', x.id, 'Note', false) +
-        cipAkce('mujVyloucit', x.id, 'Exclude', false);
-    }
     return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
       '</span><span class="akce"><span class="q-chip mala">' +
-      esc(stavJmeno(x.stage)) + '</span>' + akce + '</span></div>';
+      esc(stavJmeno(x.stage)) + '</span></span></div>' + detailLeadu(x, dnu);
   }
 
   function jmenoMistniho(id) {
@@ -2347,18 +2442,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function radekUlohy(j) {
     var akce = (j.status === 'navrh')
-      ? cipAkce('mujPoslat', j.id, 'Send', false) +
+      ? cipAkce('mujPoslat', j.id, j.kind === 'message' ? 'Approve & queue message' : 'Queue', false) +
         cipAkce('mujZrusit', j.id, 'Cancel', false)
       : ((j.status === 'pending')
         ? cipAkce('mujZrusit', j.id, 'Cancel', false)
         : ((j.status === 'failed')
-          ? cipAkce('mujVratit', j.id, 'Retry', false) : ''));
+          ? (j.dispatch_outcome === 'uncertain' ? '<span class="pod">Check LinkedIn delivery</span>' : cipAkce('mujVratit', j.id, 'Retry draft', false)) : ''));
     return '<div class="q-polozka" data-radek="li_jobs:' + esc(j.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(druhUlohy(j.kind)) + '</span>' +
       '<span class="druhy">' + esc(jmenoMistniho(j.lead_id)) +
       (j.requested_by ? ', ' + esc(j.requested_by) : '') +
       (j.last_error ? ', ' + esc(String(j.last_error).slice(0, 60)) : '') +
-      '</span></span><span class="akce"><span class="q-chip mala">' +
+      '</span>' + (j.payload && j.payload.text ? '<span class="druhy">' + esc(j.payload.text) + '</span>' : '') + '</span><span class="akce"><span class="q-chip mala">' +
       esc(j.status) + '</span>' + akce + '</span></div>';
   }
 
@@ -2371,6 +2466,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       cipAkce('mujAutopilot', u.id, 'Autopilot', !!u.autopilot) +
       cipAkce('mujAktivni', u.id, 'Active', u.active !== false) +
       cipAkce('mujPodpis', u.id, 'Signature', !!podpis) +
+      cipAkce('mujBind', u.id, 'Use my account', false) +
       '</span></div>';
   }
 
@@ -2427,66 +2523,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliMujOdpovedi(el) {
     var lide = liArr('li_leads');
-    var ulohy = liArr('li_jobs');
     var koncepty = lide.filter(function (x) {
-      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+      return x && x.opener_status === 'draft' && x.opener &&
+        x.stage === 'ACCEPTED' && !x.reply_needs_review && !duvodBlokaceKonceptu(x);
     });
-    var odeslane = {};
-    ulohy.forEach(function (j) {
-      if (j && j.kind === 'message' && j.lead_id &&
-        (j.status === 'done' || j.status === 'pending' || j.status === 'running')) {
-        odeslane[j.lead_id] = true;
-      }
-    });
-    var schvalene = lide.filter(function (x) {
-      return x && x.opener_status === 'approved' && x.opener &&
-        x.stage !== 'CLOSED' && x.stage !== 'REPLIED' && !odeslane[x.id];
-    });
-    var odpovedi = lide.filter(function (x) {
-      return x && x.reply_needs_review && x.stage !== 'CLOSED';
-    });
-    var kod = '';
-    if (schvalene.length) {
-      kod += schvalene.slice(0, 20).map(function (x) {
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
-          '<span class="druhy">approved opener, not sent yet</span></span>' +
-          '<span class="akce">' +
-          cipAkce('mujOdeslat', x.id, 'Send', false) +
-          '</span></div>';
-      }).join('');
-    }
-    if (koncepty.length) {
-      kod += koncepty.slice(0, 20).map(function (x) {
+    var kod = koncepty.slice(0, 20).map(function (x) {
         var f = null, firmy = liArr('li_companies');
         for (var i = 0; i < firmy.length; i++) {
           if (firmy[i] && firmy[i].id === x.company_id) { f = firmy[i]; break; }
         }
-        var jmeno = (f && f.name) || x.full_name || 'Unnamed';
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
-          '<span class="druhy">' + esc(String(x.opener).slice(0, 90)) + '</span>' +
-          '</span><span class="akce">' +
-          cipAkce('mujSchvalit', x.id, 'Approve', false) +
+        var data = x.data || {}, analysis = data.analysis || {};
+        var kdo = [x.full_name, x.title, f && f.name].filter(Boolean).join(' · ') || 'Unnamed lead';
+        var duvod = analysis.summary || (data.personalization && data.personalization.reason) || '';
+        return '<article class="q-karta li-review-card" data-radek="li_leads:' + esc(x.id) + '"><div class="q-karta-telo">' +
+          '<div class="li-review-head"><span><b>' + esc(kdo) + '</b>' +
+          (duvod ? '<span class="pod">' + esc(duvod) + '</span>' : '') + '</span>' +
+          '<span class="q-chip mala uspech"><i class="tecka"></i>Connection verified</span></div>' +
+          '<div class="li-review-message">' + esc(x.opener) + '</div>' +
+          '<div class="li-review-actions">' +
+          cipAkce('mujSchvalit', x.id, 'Approve & send', false) +
           cipAkce('mujUpravit', x.id, 'Edit', false) +
           cipAkce('mujZamitnout', x.id, 'Reject', false) +
-          '</span></div>';
+          '</div></div></article>';
       }).join('');
-    }
-    if (odpovedi.length) {
-      kod += odpovedi.slice(0, 20).map(function (x) {
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
-          '<span class="druhy">needs review</span></span>' +
-          '<span class="akce">' +
-          cipAkce('mujPotvrdOdpoved', x.id, 'Confirm', false) +
-          cipAkce('mujZamitniOdpoved', x.id, 'Reject', false) +
-          cipAkce('mujSchuzka', x.id, 'Meeting', false) +
-          cipAkce('mujOdpovedet', x.id, 'Answer', false) +
-          '</span></div>';
-      }).join('');
-    }
-    slozeni(q(el, 'mujOdpovedi'), kod);
+    pis(el, 'mujKontrolaPocet', D.cislo(koncepty.length));
+    slozeni(q(el, 'mujOdpovedi'), kod ||
+      '<div class="prazdno li-review-empty"><b>Nothing needs your decision.</b>' +
+      '<span>The automation keeps finding people, researching them, sending invitations and checking accepted connections. A message appears here only when it is ready.</span></div>');
     obnovEditor(el);
   }
 
@@ -2549,7 +2612,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (ed.pole === 'note') {
       mistniUprav(ed.id, function (x) { x.note = text; }, 'Note saved.');
     } else if (ed.pole === 'opener') {
-      mistniUprav(ed.id, function (x) { x.opener = text; }, 'Opener saved as draft.');
+      mistniUprav(ed.id, function (x) {
+        x.opener = text;
+        x.opener_status = 'draft';
+        var signature = String(podpisMistniho(x.account) || '').trim();
+        var body = String(text || '').trim();
+        x.data = Object.assign({}, x.data, {
+          opener_has_signature: !!signature && (body === signature || body.endsWith('\n' + signature))
+        });
+      }, 'Opener saved as draft.');
     } else if (ed.pole === 'duvod') {
       vyradMistniho(ed.id, text);
     } else if (ed.pole === 'podpis') {
@@ -2567,6 +2638,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (okPodpis) { Z.cvak('tik'); rekni('Signature saved.'); }
       else rekni('That mailbox is not here anymore.');
     } else if (ed.pole === 'odpoved') {
+      if (!String(text || '').trim()) { rekni('Write an answer first.'); return true; }
       var lead = liNajdi('li_leads', ed.id);
       if (lead && lead.account) {
         var podpisA = podpisMistniho(lead.account);
@@ -2574,7 +2646,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           rekni('Set the mailbox signature first.');
           return true;
         }
-        zaradDoFronty(lead.account, 'message', [ed.id], text + '\n\n' + podpisA);
+        zaradDoFronty(lead.account, 'message', [ed.id], text + '\n\n' + podpisA, true);
       }
       else rekni('That lead has no mailbox.');
     }
@@ -2589,9 +2661,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return (u && u.data && u.data.podpis) || '';
   }
 
+  var approvingMessages = {};
+  function approveAndQueue(lead) {
+    if (approvingMessages[lead.id]) return approvingMessages[lead.id];
+    var auth = window.Etalon.ucet, sklad = window.Etalon.sklad;
+    var expectedText = String(lead.opener || ''), identity = accessIdentity();
+    if (!auth || !auth.token()) return Promise.reject(new Error('Sign in first.'));
+    if (!sklad || !sklad.srovnej || !sklad.stahni) return Promise.reject(new Error('Synchronization is unavailable. Reload Papayai before approving.'));
+    if (sklad.stav && sklad.stav().bezi) return Promise.reject(new Error('Synchronization is running. Wait for it to finish, then approve the message.'));
+    // Flush profile confirmation and edits first. Approval itself is a server
+    // transaction, never a local full-row write that could overwrite queue state.
+    var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
+      if (sync && sync.veta || D.fronta && D.fronta().length) throw new Error('Save synchronization has not completed. Resolve it before approving the message.');
+      if (identity !== accessIdentity()) throw new Error('Your session changed. Open the message again.');
+      return window.fetch(auth.adresa() + '/rest/v1/rpc/li_approve_message', {
+        method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},
+        body:JSON.stringify({lead_key:lead.id,expected_text:expectedText})
+      });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        if (!response.ok) throw new Error(typeof body.message === 'string' ? body.message.slice(0,300) : 'Message could not be approved and queued.');
+        if (!body.job_id || ['pending','running'].indexOf(body.status) < 0) throw new Error('The server did not confirm a queued message. Refresh before trying again.');
+        if (identity !== accessIdentity()) { body.refresh_failed=true; return body; }
+        return Promise.resolve(sklad.stahni(false)).then(function (refresh) { if (refresh && refresh.veta) body.refresh_failed=true; return body; }, function () { body.refresh_failed=true; return body; });
+      });
+    });
+    approvingMessages[lead.id] = request;
+    request.then(function () { delete approvingMessages[lead.id]; }, function () { delete approvingMessages[lead.id]; });
+    return request;
+  }
+  function queueReviewedMessage(lead) {
+    approveAndQueue(lead).then(function (result) {
+      rekni(result.refresh_failed ? 'Message approved and queued. Refresh Papayai to show the updated queue.' : 'Message approved and queued. Your helper will send this exact text when sending is available.');
+    }).catch(function (error) { rekni(error.message || 'Could not approve and queue the message.'); });
+  }
+
   /* Jedna obsluha místních akcí pro všechny čtyři obrazovky. Vrací
      true, když akci vzala, jinak false a volající jede dál. */
   function obsluzMistni(el, t) {
+    if (!access.guard()) return true;
     var akce = t.dataset.akce || '';
     var id = t.dataset.id || '';
     if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
@@ -2619,20 +2727,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (!id) return false;
-    if (akce === 'mujZaradit') {
-      var lead = liNajdi('li_leads', id);
-      if (lead && lead.account) zaradDoFronty(lead.account, 'invite', [id]);
-      else rekni('That lead has no mailbox.');
+    if (akce === 'mujBind') {
+      var auth = window.Etalon.ucet;
+      if (!auth || !auth.token()) { rekni('Sign in first.'); return true; }
+      window.fetch(auth.adresa() + '/rest/v1/rpc/li_bind_account', {
+        method: 'POST', headers: { apikey: auth.klic(), Authorization: 'Bearer ' + auth.token(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account_key: id })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('That mailbox belongs to another member or setup is incomplete.');
+        rekni('Mailbox linked to your account. Configure your helper with this mailbox ID: ' + id);
+      }).catch(function (e) { rekni(e.message || 'Could not link the mailbox.'); });
       return true;
     }
     if (akce === 'mujOdpoved') {
-      mistniUprav(id, function (x) { x.reply_needs_review = true; }, 'Marked. It waits in Replies.');
-      return true;
-    }
-    if (akce === 'mujPrijal') {
-      mistniUprav(id, function (x) {
-        if (x.stage !== 'CLOSED' && x.stage !== 'REPLIED') x.stage = 'ACCEPTED';
-      }, 'Marked as accepted.');
+      mistniUprav(id, function (x) { x.reply_needs_review = true; x.stage = 'REPLIED'; }, 'Marked. It waits in Replies.');
       return true;
     }
     if (akce === 'mujPoznamka') {
@@ -2644,42 +2752,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       otevriEditor(el, 'li_leads', id, 'duvod', 'Why exclude', '');
       return true;
     }
-    if (akce === 'mujPotvrdProfil') {
-      /* Duplicita ve chvili potvrzeni: dva radky bez profilu projdou,
-         ale stejny profil podruhe zapsat nejde (unikat v databazi by
-         to odmitl az pri sync). Kdo to zkusi, dozvi se to hned. */
-      var lead = liNajdi('li_leads', id);
-      var profil = lead ? liNorm(lead.linkedin_url) : '';
-      var dupl = false;
-      if (profil) {
-        liArr('li_leads').forEach(function (x) {
-          if (x && x.id !== id && liNorm(x.linkedin_url) === profil) dupl = true;
-        });
-      }
-      if (dupl) {
-        rekni('That profile is already here under another lead.');
-        return true;
-      }
-      mistniUprav(id, function (x) { x.profile_needs_review = false; }, 'Profile confirmed.');
-      return true;
-    }
-    if (akce === 'mujSpatnyProfil') {
-      mistniUprav(id, function (x) {
-        x.profile_needs_review = false;
-        x.stage = 'CLOSED';
-        x.linkedin_url = '';
-      }, 'Wrong profile, lead closed.');
-      return true;
-    }
     if (akce === 'mujSchvalit') {
       /* Kdo schvalil, kdy a co: audit zustava v zaznamu (data sloupec),
          takze se da dohledat, ci oko text videlo. Bez roli je to
          cestne prohlaseni pristroje, ne dukaz. */
+      var draft = liNajdi('li_leads', id);
+      if (!draft || !String(draft.opener || '').trim()) { rekni('Write the opener first.'); return true; }
+      if (duvodBlokaceKonceptu(draft)) { rekni(duvodBlokaceKonceptu(draft)); return true; }
+      if (draft.stage === 'ACCEPTED') { queueReviewedMessage(draft); return true; }
       mistniUprav(id, function (x) {
         x.opener_status = 'approved';
         x.data = (x.data && typeof x.data === 'object') ? x.data : {};
         x.data.schvalil = { kdo: liJa(), kdy: D.den(D.dnes()) };
-      }, 'Opener approved.');
+      }, 'Draft approved. Wait for an accepted connection, then queue the message.');
       return true;
     }
     if (akce === 'mujUpravit') {
@@ -2688,7 +2773,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (akce === 'mujZamitnout') {
-      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      mistniUprav(id, function (x) {
+        x.stage = 'CLOSED';
+        x.data = (x.data && typeof x.data === 'object') ? x.data : {};
+        x.data.review_decision = { decision: 'rejected', by: liJa(), at: new Date().toISOString() };
+      }, 'Message rejected. This lead is closed.');
       return true;
     }
     if (akce === 'mujOdeslat') {
@@ -2697,6 +2786,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         rekni('Only an approved opener goes out.');
         return true;
       }
+      if (kOdeslani.stage !== 'ACCEPTED') { rekni('Wait until this connection is accepted before sending the first message.'); return true; }
+      if (duvodBlokaceKonceptu(kOdeslani)) { rekni(duvodBlokaceKonceptu(kOdeslani)); return true; }
       if (!kOdeslani.account) {
         rekni('That lead has no mailbox.');
         return true;
@@ -2706,8 +2797,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         rekni('Set the mailbox signature first.');
         return true;
       }
-      zaradDoFronty(kOdeslani.account, 'message', [id],
-        String(kOdeslani.opener) + '\n\n' + podpisO);
+      queueReviewedMessage(kOdeslani);
       return true;
     }
     if (akce === 'mujPotvrdOdpoved') {
@@ -2752,6 +2842,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
        vzit pomocnik. Klik je vedome rozhodnuti cloveka ke konkretni
        zprave, ne prepinac. */
     if (akce === 'mujPoslat') {
+      var sendingJob = liNajdi('li_jobs', id);
+      if (sendingJob && sendingJob.kind === 'message' && !(sendingJob.payload || {}).manual_reply) {
+        var sendingBlock = duvodBlokaceKonceptu(liNajdi('li_leads', sendingJob.lead_id));
+        if (sendingBlock) { rekni(sendingBlock); return true; }
+      }
       var okPoslat = D.zmen(function (db) {
         var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
         for (var i = 0; i < ulohy.length; i++) {
@@ -2767,19 +2862,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return true;
     }
     if (akce === 'mujVratit') {
-      var ok2 = D.zmen(function (db) {
-        var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
-        for (var i = 0; i < ulohy.length; i++) {
-          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'failed') {
-            ulohy[i].status = 'pending';
-            ulohy[i].last_error = '';
-            return true;
-          }
-        }
-        return false;
+      var failed = liNajdi('li_jobs', id);
+      if (!failed || failed.status !== 'failed' || failed.dispatch_outcome === 'uncertain') {
+        rekni('Check the delivery on LinkedIn. Uncertain sends cannot be retried.'); return true;
+      }
+      var duplicate = liArr('li_jobs').some(function (j) { return j.lead_id === failed.lead_id && j.kind === failed.kind && ['navrh','pending','running'].indexOf(j.status) >= 0; });
+      if (duplicate) { rekni('A request for this lead already waits in Sends.'); return true; }
+      D.zmen(function (db) {
+        db.li_jobs.push({id:liId('lj'),account:failed.account,kind:failed.kind,lead_id:failed.lead_id,
+          payload:Object.assign({},failed.payload || {}),status:'navrh',requested_by:liJa(),attempts:0,last_error:'',kdy:D.den(D.dnes())});
       });
-      if (ok2) { Z.cvak('tik'); rekni('Job is back in the queue.'); }
-      else rekni('That job cannot go back.');
+      rekni('A new draft waits in Sends. Review it before sending.');
       return true;
     }
     if (akce === 'mujAutopilot') { prepniUcet(id, 'autopilot'); return true; }
@@ -2792,6 +2885,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     return false;
   }
+
+  ['automation-leads','automation-sends','automation-accounts','automation-replies'].forEach(function (view) {
+    var original = O[view].kresli;
+    O[view].kresli = function (el) { return access.draw(el, original, view); };
+  });
 
   // Změna připojení ve Settings platí okamžitě: staré odpovědi se
   // zapomenou, ať další kreslení neukazuje cizí projekt.

@@ -1,11 +1,6 @@
-/* Pomocnik, rytmus a rozpocet. Ciste funkce bez site: pocitaji z cisel,
- * ktera privezl klient. Proto je zkousi nasucho a proto se daji cist
- * bez spousteni.
- *
- * LinkedIn nevyhodnocuje, jakym nastrojem akce vznikla, ale rytmus.
- * Cisla jsou opsana z lauotomation (config.py, outreach/pacing.py):
- * nahodne prodlevy 40 az 180 s, po kazdych 5 akcich delsi pauza,
- * jen pracovni dny 9 az 17. Strop navic hlida databaze (0016). */
+/* Local pacing and Europe/Prague working hours. These reduce bursts and respect
+ * operator limits; they do not guarantee LinkedIn acceptance or bypass detection.
+ * The database enforces caps independently immediately before each send. */
 
 'use strict';
 

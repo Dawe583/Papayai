@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 function adresarProfilu() {
-  return path.join(__dirname, 'profil');
+  return process.env.POMOCNIK_PROFIL ? path.resolve(process.env.POMOCNIK_PROFIL) : path.join(__dirname, 'profil');
 }
 
 function cestaTokenu() {
@@ -30,7 +30,7 @@ function ulozTokeny(tokeny) {
     access: tokeny.access || '',
     refresh: tokeny.refresh || '',
     kdy: new Date().toISOString()
-  }, null, 2) + '\n');
+  }, null, 2) + '\n', {mode:0o600});
 }
 
 function nactiTokeny() {
@@ -94,61 +94,29 @@ Klient.prototype.prihlasTokenem = async function () {
   }
 };
 
-Klient.prototype.cti = async function (tabulka, dotaz) {
-  const r = await fetch(this.url + '/rest/v1/' + tabulka + (dotaz || ''), {
-    headers: this.hlavy()
-  });
-  if (r.status !== 200) throw new Error('Cteni ' + tabulka + ' (' + r.status + ').');
-  return await r.json();
-};
 
-Klient.prototype.vloz = async function (tabulka, radky) {
-  const r = await fetch(this.url + '/rest/v1/' + tabulka, {
-    method: 'POST',
-    headers: Object.assign(this.hlavy(), { Prefer: 'return=minimal' }),
-    body: JSON.stringify(radky)
+// Refresh is shared across concurrent heartbeat/queue requests. Never replay POST after
+// a transport failure: a reservation might already have been committed server-side.
+Klient.prototype.pozadavek = async function(endpoint, options = {}) {
+  const send = () => fetch(this.url + '/rest/v1/' + endpoint, {
+    ...options, headers:{...this.hlavy(),...options.headers}, signal:AbortSignal.timeout(30000)
   });
-  if (r.status !== 201 && r.status !== 200 && r.status !== 204) {
-    throw new Error('Zapis ' + tabulka + ' (' + r.status + ').');
+  let r = await send();
+  if (r.status === 401) {
+    if (!this.obnova) this.obnova = this.prihlasTokenem().finally(()=>{this.obnova=null;});
+    if (!await this.obnova) throw new Error('Relace vyprsela. Spust pomocnik/prihlas.js.');
+    r = await send();
   }
-  return true;
-};
-
-Klient.prototype.oprav = async function (tabulka, filtr, zmeny) {
-  const r = await fetch(this.url + '/rest/v1/' + tabulka + filtr, {
-    method: 'PATCH',
-    headers: Object.assign(this.hlavy(), { Prefer: 'return=minimal' }),
-    body: JSON.stringify(zmeny)
-  });
-  if (r.status !== 200 && r.status !== 204) {
-    throw new Error('Oprava ' + tabulka + ' (' + r.status + ').');
+  if (!r.ok) {
+    const detail = await r.json().catch(()=>({}));
+    throw new Error(endpoint.split('?')[0] + ' (' + r.status + '): ' + String(detail.message || 'pozadavek odmitnut').slice(0,200));
   }
-  return true;
+  return r.status === 204 ? null : await r.text().then(t=>t ? JSON.parse(t) : null);
 };
-
-/* Atomicke brani ulohy (migrace 0019). Vrati radek, nebo null, kdyz
-   neni co brat: prazdna fronta, brzda, neaktivni ucet. */
-Klient.prototype.berUlohu = async function (ucet) {
-  const r = await fetch(this.url + '/rest/v1/rpc/li_claim_job', {
-    method: 'POST',
-    headers: this.hlavy(),
-    body: JSON.stringify({ account_key: ucet })
-  });
-  if (r.status !== 200) throw new Error('Fronta (' + r.status + ').');
-  const j = await r.json();
-  return (Array.isArray(j) && j.length) ? j[0] : null;
-};
-
-/* Rozpocet pozvanek z databaze (migrace 0016). Cislo, ne slib. */
-Klient.prototype.rozpocet = async function (ucet) {
-  const r = await fetch(this.url + '/rest/v1/rpc/li_invite_budget', {
-    method: 'POST',
-    headers: this.hlavy(),
-    body: JSON.stringify({ account_key: ucet })
-  });
-  if (r.status !== 200) throw new Error('Rozpocet (' + r.status + ').');
-  const j = await r.json();
-  return Math.max(0, Math.round(Number(j) || 0));
-};
-
-module.exports = { Klient: Klient, ulozTokeny: ulozTokeny, nactiTokeny: nactiTokeny };
+Klient.prototype.cti = function(t,q) { return this.pozadavek(t+(q||'')); };
+Klient.prototype.vloz = function(t,rows) { return this.pozadavek(t,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(rows)}); };
+Klient.prototype.oprav = function(t,q,changes) { return this.pozadavek(t+q,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(changes)}); };
+Klient.prototype.rpc = function(name,args) { return this.pozadavek('rpc/'+name,{method:'POST',body:JSON.stringify(args)}); };
+Klient.prototype.berUlohu = async function(ucet) { const rows=await this.rpc('li_claim_job',{account_key:ucet}); return Array.isArray(rows) ? rows[0] || null : null; };
+Klient.prototype.rozpocet = async function(ucet) { return Math.max(0,Number(await this.rpc('li_invite_budget',{account_key:ucet})) || 0); };
+module.exports = { Klient, ulozTokeny, nactiTokeny, adresarProfilu };

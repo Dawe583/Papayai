@@ -1,71 +1,120 @@
-# Pomocnik: ruce na domacim pocitaci
+> Aktuální rozdělení práce (19. září 2026): hledání přes Serper/Places,
+> čtení profilů a analýza běží na backendu Papayai. Pomocník na PC pouze
+> doručuje schválené zprávy a kontroluje odpovědi ve své LinkedIn relaci.
+> Starší popis místního discovery níže je nahrazen
+> [aktuálním nastavením](README-HELPER-SETUP.md).
 
-Jediné, co v celé automatizaci sahá na LinkedIn. Běží na počítači
-vlastníka účtu (stejná IP, stejné zařízení, stejná session jako ruční
-používání). Appka zapisuje intenty do fronty, pomocník je vyzvedává.
-Bez běžícího pomocníka se neodešle nic a appka to poctivě ukazuje.
+# Pomocník LinkedIn na vlastním PC
 
-## Co tu je
+Papayai řídí účty, schvalování a frontu v jedné Supabase databázi. Pomocník
+na PC vlastníka vykonává úlohy v jeho místním přihlášeném prohlížeči.
+Nejdřív aplikujte všechny SQL migrace v pořadí, včetně migrace s funkcemi
+`li_bind_account`, `li_begin_job` a `li_finish_job`. Staré schéma živý běh odmítne.
 
-| Soubor | Co to je |
-| --- | --- |
-| `smycka.js` | Hlavní smyčka: fronta každou minutu, údržba každé 3 hodiny na účet. |
-| `klient.js` | REST nad vlastní databází, přihlášení člena týmu, token v `profil/`. |
-| `rozpocet.js` | Rytmus a pracovní doba (prodlevy 40 až 180 s, pauza po 5 akcích). |
-| `fronta.js` | Pravidla fronty + pravidlo 20 čistých schválení u zpráv. |
-| `oprava.js` | Oprava stavu cesty při čtení (fakt z akcí proti názoru ve stage). |
-| `prohlizec.js` | Jediné místo s LinkedInem. Nanečisto vždy, živě až po portu doma. |
-| `zaznam.js` | Deník na stdout i do `denik.log` s rotací. |
-| `nasucho.js` | Zkouška logiky bez sítě (`node pomocnik/nasucho.js`). |
-| `prihlas.js` | Jednorázové přihlášení k databázi, heslo se nikam neukládá. |
+## Instalace (PowerShell)
 
-## Instalace na domácím počítači (jednou)
+Na Windows lze vše připravit jedním [instalačním příkazem](README-HELPER-SETUP.md)
+bez oprávnění správce. Níže je ruční postup.
 
-Každý vlastník účtu na SVÉM počítači, se SVÝM účtem. Jeden stroj
-obsluhuje právě jeden řádek z `li_accounts` (proměnná POMOCNIK_UCET).
+Zkopírujte `pomocnik/` i sousední `zpravy/` a `lihunt/`; potřebujete Node 22 nebo novější.
 
-1. Node 22 (LTS). Žádný `npm install`: běh nemá závislosti.
-2. Zkopírovat sem složku `pomocnik/` (stačí soubory `.js`, nic víc).
-   Kdo chce i plánování follow-upů MSG2/MSG3, přihodí vedle ještě
-   složku `zpravy/` z kořene repozitáře. Bez ní jede fronta dál,
-   follow-up se jen neplánuje a pomocník to napíše do deníku.
-3. První přihlášení k databázi (heslo se použije jen teď, dál se vozí
-   refresh token ze složky `profil/`):
-   ```
-   POMOCNIK_URL=https://xxx.supabase.co POMOCNIK_KLIC=verejny-klic ^
-     POMOCNIK_EMAIL=ja@firma.cz POMOCNIK_HESLO=... node pomocnik/prihlas.js
-   ```
-   KLIC je veřejný klíč projektu (anon), nikdy service role. (Na Windows
-   končí víceřádkový příkaz stříškou, ne lomítkem.)
-4. Zkouška logiky: `node pomocnik/nasucho.js` (všechny kontroly musí projít).
-5. První den běží **nanečisto** (bez `--live`):
-   ```
-   POMOCNIK_URL=... POMOCNIK_KLIC=... POMOCNIK_UCET=max node pomocnik/smycka.js
-   ```
-   Všechno spočítá a ukáže v deníku, na LinkedIn nesáhne.
-6. Živé klikání: `npm i playwright` + `npx playwright install chromium`,
-   portovat kliky podle `prohlizec.js` a ověřit ručně první tři akce.
-   `--live` se do portu vůbec nespustí: smyčka to hlídá a skončí
-   s pokynem, aby se nic nezapsalo a nic neodešlo.
-7. Přihlášení k LinkedInu: vlastník sám v profilu prohlížeče, který si
-   pomocník založí ve složce `profil/prohlizec/`. Heslo se nikam nepíše.
+```powershell
+npm --prefix pomocnik ci
+npm --prefix pomocnik exec playwright install chromium
+$env:POMOCNIK_URL='https://VAS-PROJEKT.supabase.co'
+$env:POMOCNIK_KLIC='VAS-VEREJNY-ANON-KLIC'
+$env:POMOCNIK_UCET='ID-UCTU-Z-ACCOUNTS'
+$env:POMOCNIK_EMAIL='VAS-EMAIL-DO-PAPAYAI'
+$env:POMOCNIK_HESLO='VAS-HESLO-DO-PAPAYAI'
+node pomocnik/prihlas.js
+Remove-Item Env:POMOCNIK_HESLO
+node pomocnik/linkedin-login.js
+```
 
-## Ostrý provoz
+V otevřeném prohlížeči se osobně přihlaste k LinkedIn účtu, který odpovídá
+zvolenému účtu v Papayai. Potom prohlížeč zavřete. Přihlašovací údaje LinkedIn
+pomocník nezná; session zůstává v `pomocnik/profil/prohlizec/ID-UCTU/` na tomto PC.
+Každý používá vlastní Papayai přihlášení. Přihlášení (a kontrolně živý start) atomicky přiřadí dosud
+nepřiřazený účet tomuto uživateli; cizí přiřazený účet databáze odmítne.
 
-- Autopilot se zapíná v appce (přehled Automation, bok Autopilot),
-  ne tady. Bez něj jdou ven jen ručně zařazené úlohy.
-- Zprávy v autopilotu chtějí navíc aspoň 20 schválených openerů u účtu.
-- Checkpoint (ověření účtu) = klid 24 hodin + věta do appky. Zkoušet to
-  dál by byla cesta k omezení účtu.
-- Ruční brzda je v appce (`autopilot_stop`): když stojí, funkce
-  `li_claim_job` nevrátí nic, ani plné frontě.
-- Strop hlídá databáze triggerem. Když akci odmítne, účet pro dnešek
-  končí a zkusí to zítra.
-- Token jde kdykoli zneplatnit v Supabase (Authentication → Users).
-  Složka `profil/` patří na tenhle počítač a do gitu nesmí.
+## Kontrola a spuštění
 
-## Co pomocník nikdy nedělá
+```powershell
+node pomocnik/nasucho.js
+npm --prefix pomocnik test
+node pomocnik/smycka.js
+```
 
-Nesahá na cizí účty (bere jen frontu přiřazenou relaci), negeneruje
-texty (schvaluje je člověk), neskóruje lidi, neposílá e-maily,
-neobchází checkpoint a neběží v cloudu.
+Výchozí režim jen čte frontu a zapisuje přítomnost pomocníka. Nespotřebuje
+úlohy, nepřepíná jejich stavy, neplánuje follow-upy a neotevírá LinkedIn.
+Ctrl+C ukončí proces. Živý režim spustíte explicitně:
+
+```powershell
+node pomocnik/smycka.js --live
+```
+
+První živou úlohu zadejte v Papayai pro domluveného testovacího příjemce,
+s vypnutým autopilotem. Sledujte viditelný prohlížeč, potvrďte přijetí na
+straně příjemce a stav `done` v Sends. Totéž ověřte pro zprávu a odpověď.
+Selektory byly ověřeny na lokálních browserových fixtures; aktuální živé
+LinkedIn UI s vaším účtem musí projít touto kontrolou. Nejednoznačné prvky,
+odhlášení či změny UI jsou chyby, nikoli úspěšná odeslání.
+
+## Vyhledávání a koncepty bez odesílání
+
+Pro automatické vyhledání člověka, analýzu a přípravu návrhu v Papayai spusťte:
+
+```powershell
+node pomocnik/smycka.js --discover
+```
+
+Tento režim spouští pouze discovery řízené nastavením Papayai. Nevstupuje do
+odesílací fronty a neotevírá LinkedIn ani při zapnutém odesílacím autopilotu.
+V Papayai zapněte vyhledávání a vyberte tuto schránku jako vykonavatele;
+autopilot pozvánek i zpráv může zůstat vypnutý. Zdroje, cíle a případné
+vyhledávací API klíče se řídí návodem `lihunt/`. Stav pomocníka zobrazuje
+„vyhledavani, bez odesilani“. Na Windows použijte instalátor s `-Vyhledavat`.
+
+## Chování
+
+- Jeden proces a jeden profil na PC. Nespouštějte současně login a smyčku.
+- Ruční úlohy nevyžadují autopilot, ale respektují globální stopku, pracovní
+  dobu Europe/Prague a databázové limity. Vyčerpané pozvánky neblokují zprávy.
+- Rezervace proběhne těsně před odesláním. Potvrzená akce a posun leadu se
+  zapisují atomicky až po pozorování výsledku v prohlížeči.
+- Nejasný výsledek nebo pád procesu se automaticky neopakuje. Ověřte
+  konverzaci/pozvánku ručně; místní doklady pokusů jsou v `profil/doklady/`.
+  Novou úlohu zadávejte až po vyloučení již doručené zprávy.
+- Odpovědi se párují podle odkazu na profil, nikdy pouze podle jména.
+  Nalezená odpověď zastaví follow-upy a čeká na kontrolu v Replies.
+- Checkpoint znamená stop a 24hodinovou pauzu uloženou i přes restart.
+  Pomocník neobchází ověření, CAPTCHA ani omezení účtu.
+- Přítomnost se hlásí i mimo pracovní dobu. Token Supabase se obnovuje při
+  vypršení; chyby připojení ani ztracená odpověď na rezervaci neopakují klik.
+
+Browserové testy mohou použít instalovaný Edge bez stahování Chromium:
+`$env:POMOCNIK_TEST_BROWSER='msedge'; npm --prefix pomocnik test`.
+Živý pomocník standardně používá vlastní Chromium profil.
+
+Pokud stažení Chromium selže, lze použít nainstalovaný Edge nebo Chrome:
+`$env:POMOCNIK_BROWSER='msedge'` (případně `chrome`). Nastavte stejnou hodnotu
+pro přihlašovací skript i smyčku. I zde používá pomocník vlastní místní profil.
+
+Každá schránka má samostatný profil prohlížeče. V přihlašovacím okně
+ověřte, že zobrazený LinkedIn profil skutečně patří vybranému ID schránky;
+Supabase vlastnictví samo neurčuje, kdo je přihlášený na LinkedInu.
+
+Pro existující instalaci lze nastavit `POMOCNIK_PROFIL` na její soukromou
+složku profilu. Token, pozastavení, doklady i LinkedIn profily pak používají
+tuto cestu; kód dál běží z aktuálního repozitáře.
+
+Vyhledávací klíče pro naplánovanou Windows úlohu nastavte skrytým lokálním
+[formulářem v PowerShellu](README-HELPER-SETUP.md):
+`pomocnik/windows/nastav-vyhledavani.ps1`. Pomocník čte pouze `SERPER_KEY` a
+`PLACES_KEY` ze souboru `search-keys.json` uvnitř svého profilu; prostředí má
+přednost. Klíče se neukládají do Supabase ani nevypisují do logu.
+
+Po neúspěšném vyhledávání pomocník čeká nejméně 15 minut. Pauzu ukládá do
+soukromého profilu, takže ji restart neobejde. Přeskočení kvůli chybějící
+lease není chyba a novou místní pauzu nezakládá. Stav discovery během pauzy
+ukazuje čas dalšího pokusu; do deníku se chyba zapisuje pouze při selhání.

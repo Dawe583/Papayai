@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {DEFAULTS,preview,targets}=require('./plan');
+const plan=preview(DEFAULTS);
+assert.equal(new Set(plan.map(x=>x.service_id)).size,4);
+assert.ok(plan.every(x=>x.query&&x.label));
+assert.equal(targets(DEFAULTS,0)[0].service_id,'automatizace');
+assert.notEqual(targets(DEFAULTS,1)[0].service_id,targets(DEFAULTS,0)[0].service_id,'next run rotates services');
+assert.deepEqual(targets(DEFAULTS,plan.length),targets(DEFAULTS,0),'rotation wraps');
+assert.ok(targets({...DEFAULTS,serviceIds:['weby']},2).every(t=>t.service_id==='weby'));
+assert.throws(()=>preview({...DEFAULTS,serviceIds:[]}),/service/);
+assert.throws(()=>preview({...DEFAULTS,serviceIds:['invented']}),/service/);
+assert.throws(()=>preview({...DEFAULTS,regions:[]}),/region/);
+assert.ok(targets(DEFAULTS,0).every(t=>t.countries[0]==='CZ'&&t.active));
+console.log('Service plan: four approved packages, validation, rotation and saved scope passed.');

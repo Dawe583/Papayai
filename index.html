@@ -13530,18 +13530,23 @@ body.plochy .s-sends .sk-plat { padding: var(--s2); }
   }
 body.plochy .s-accounts .sk-plat { padding: var(--s2); }
 .s-replies [hidden] { display: none !important; }
-.s-replies .q-kostra.radek { height: 44px; margin-bottom: 4px; }
-.s-replies .zpravy { display: flex; flex-direction: column; gap: var(--s1); }
-.s-replies .q-zprava .q-chat { margin-top: var(--s1); }
-.s-replies .stats .stat .lbl { min-height: calc(2 * 1.45em); }
-.s-replies .deska-bok:has(> [data-p]:empty) { display: none; }
-@container deska (min-width: 858px) {
-    body.app .view > .screen.s-replies > .stage > .head-line:first-child,
-    body.app .view > .screen.s-replies > .stage > .stats {
-      grid-column: 1 / -1;
-    }
+  .s-replies .review-intro { max-width: 760px; }
+  .s-replies .review-count { max-width: 240px; }
+  .s-replies .review-list { display: grid; gap: var(--s2); }
+  .s-replies .li-review-card { width: 100%; }
+  .s-replies .li-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+  .s-replies .li-review-head > span:first-child { display: grid; gap: 4px; }
+  .s-replies .li-review-message {
+    margin-top: var(--s2); padding: var(--s2); white-space: pre-wrap;
+    background: var(--plocha-2); box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); border-radius: var(--r-s);
+    line-height: 1.55;
   }
-body.plochy .s-replies .sk-plat { padding: var(--s2); }
+  .s-replies .li-review-actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+  .s-replies .li-review-actions .q-chip:first-child { background: var(--ink); color: var(--paper); }
+  .s-replies .li-review-empty { min-height: 220px; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-replies > .stage > * { grid-column: 1 / -1; }
+  }
 .s-auto [hidden] { display: none !important; }
 .s-auto .q-kostra.rada { height: 71px; }
 .s-auto .q-reflektor.svisle {
@@ -14984,7 +14989,7 @@ body.app.plochy .view > .screen > .stage::after { display:none !important; }
 body.app.plochy .view > .screen > .stage > * { max-width:none; min-width:0; }
 .console-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; align-items:start; }
 .console-main { --console-pad:24px; min-width:0; padding:var(--console-pad); border-radius:calc(var(--console-pad) + var(--neu-radius-m)); background:var(--neu-face); box-shadow:var(--neu-out) !important; }
-.console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat) { border-radius:var(--neu-radius-m) !important; }
+.console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat,.q-alert) { border-radius:var(--neu-radius-m) !important; }
 body.app.plochy .view > .screen .head-line:not(:has(+ :is(.list,.q-seznam,.q-harmonika,.mods,.stats,.q-callout,.q-tabulka,.prazdno,.q-polozka))) { --sk-1:none; background:transparent !important; box-shadow:none !important; }
 body.plochy :is(.q-kolebka,.q-psaci-pole) { border-radius:16px !important; }
 body.plochy :is(.q-tym-volic-ovladani,.dph-volba) { border-radius:20px !important; }
@@ -20040,7 +20045,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
+        <div class="pod mt1">Control the workflow here. Your computer helper performs the LinkedIn actions.</div>
       </div>
 
     </div>
@@ -20220,7 +20225,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
+        <div class="pod mt1">Control the workflow here. Your computer helper performs the LinkedIn actions.</div>
       </div>
 
     </div>
@@ -20404,7 +20409,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
+        <div class="pod mt1">Control the workflow here. Your computer helper performs the LinkedIn actions.</div>
       </div>
 
     </div>
@@ -20430,160 +20435,41 @@ __|</pre>
 <div class="screen s-replies">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
 <div class="stage">
-
       <div class="head-line mt3">
-        <span class="lbl">Replies</span>
+        <span class="lbl">Message review</span>
         <span class="q-chip mala uspech" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText"></span></span>
       </div>
 
-      <!-- Tři čísla hrdiny. Čeká na oko je počet leadů s vlaječkou
-           reply_needs_review, odepsalo je stav cesty REPLIED a koncepty
-           jsou openery ve stavu draft. -->
-      <div class="stats divided mt2">
+      <div class="review-intro mt2">
+        <h1>Only decide what gets sent.</h1>
+        <p class="pod mt1">Finding people, profile research, invitations and connection checks run automatically. Approve queues the exact text immediately.</p>
+      </div>
+
+      <div class="stats divided review-count mt2">
         <div class="stat">
-          <div class="n tab" data-p="repNCeka"></div>
-          <span class="lbl">Needs review</span>
-        </div>
-        <div class="stat">
-          <div class="n tab" data-p="repNOdpoved"></div>
-          <span class="lbl">Replied</span>
-        </div>
-        <div class="stat">
-          <div class="n tab" data-p="repNKoncept"></div>
-          <span class="lbl">Opener drafts</span>
+          <div class="n tab" data-p="mujKontrolaPocet"></div>
+          <span class="lbl">Waiting for you</span>
         </div>
       </div>
 
-      <!-- Načítání: kostra místo řádků. -->
-      <div data-p="nacti" hidden>
-        <div class="mt3"></div>
-        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
-             text-shimmer.tsx 1.0.0). Kostra říká kde, trpyt proč:
-             odpovědi se čtou ze dvou kol dotazů na cizí projekt. -->
-        <b class="q-trpyt">Loading replies</b>
-        <div class="q-kostra radek mt1"></div>
-        <div class="q-kostra radek"></div>
-        <div class="q-kostra radek"></div>
-      </div>
-
-      <!-- Chyba čtení s důvodem. -->
+      <div data-p="nacti" hidden></div>
       <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
-        <span class="znak" aria-hidden="true">&times;</span>
-        <span class="telo" data-p="chyba" role="alert"></span>
+        <span class="znak" aria-hidden="true">&times;</span><span class="telo" data-p="chyba" role="alert"></span>
       </div>
-
-      <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
-           tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
       <div class="prazdno sk-plat" data-p="prazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
-             sinusových cest). Zásuvka mluví o NEPŘIPOJENO; když spojení
-             stojí a nikdo nečeká na oko, zásuvka lže. Přepíná je
-             96-lautomation.js, vždy jen jedna (vkus H4). -->
-        <span data-p="prazdnoKresba" hidden>
-          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
-               viewBox="-120 -48 240 96"></svg>
-        </span>
         <b data-p="prazdnoNadpis"></b>
         <span data-p="prazdnoVeta"></span>
-        <div class="center mt3">
-          <button class="q-btn plny akcent" type="button"
-                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
-        </div>
+        <div class="center mt3"><button class="q-btn plny akcent" type="button" data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button></div>
       </div>
 
-      <!-- Odpovědi, které čekají na oko. Karta je q-zprava (Kokonut UI
-           message-card), hlava nese KDO (jméno, handle, odkaz ven),
-           uvnitř leží ROZHOVOR jako q-chat (knihovna.css:3996,
-           vzorník 75).
+      <div class="review-list mt2" data-p="mujOdpovedi"></div>
 
-           PROČ SE Z PATIČKY STAL ROZHOVOR. Do vlny 16 stály obě strany
-           pod sebou jako dva odstavce: nahoře jeho řádek, pod vlasovou
-           rýhou naše "Our opener" a věta o stavu. Kdo mluví, se dalo
-           poznat jedině přečtením popisku, a popisek byl pokaždé týž,
-           takže dvě strany rozhovoru vypadaly jako jeden text o dvou
-           odstavcích. Bublina to říká TVAREM a POLOHOU: náš opener
-           vpravo v akcentu, jeho odpověď vlevo na papíře, a pořadí je
-           pravdivé, protože opener šel ven první.
-
-           FAJFKY JSOU SLOUPEC opener_status, ne ozdoba: draft nemá
-           žádnou (věta "not sent yet"), approved jednu, sent dvě,
-           a plné dvě (.precteno) až tehdy, když od nich něco přišlo,
-           protože teprve odpověď dokazuje, že si to někdo přečetl.
-
-           JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): bublina
-           má vlastní podklad, ale leží uvnitř těla karty, ne v druhé
-           kartě. Otevřít je 32 bodů s dotykem 44 přes ::after (vkus H2).
-           Text z cizí databáze jde vždy přes esc(), nikdy jako HTML
-           (96-lautomation.js, radekOdpovedi). -->
-      <!-- data-motion="rada" na obalu: karty přijedou po sobě a krok
-           si motion.js dopočítá z jejich počtu, aby sled nepřerostl
-           strop 0,45 s (preview/motion.js). Fronta odpovědí je jediný
-           seznam téhle obrazovky a přijíždí jako celek, tak ať je poznat,
-           že přibyla, a ne že se překreslila. -->
-      <div class="zpravy mt2" data-p="repSeznam" data-motion="rada"></div>
-
-      <!-- BOK 1: rozpad sloupce opener_status. Pevné pořadí jejich
-           cesty, ať se sloupec nerozhazuje podle toho, co zrovna
-           vyrostlo. Když sloupec chybí, jsou tu nuly. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Opener status</span>
-        <div class="list tight mt1" data-p="repOtOpener"></div>
+      <div hidden aria-hidden="true">
+        <span data-p="repNCeka"></span><span data-p="repNOdpoved"></span><span data-p="repNKoncept"></span>
+        <div data-p="repSeznam"></div><div data-p="repOtOpener"></div><div data-p="repOtCesta"></div>
+        <span data-p="prazdnoAscii"></span><span data-p="prazdnoKresba"></span>
       </div>
-
-      <!-- BOK 2: co z odpovědí bylo. Stav cesty je jejich sloupec stage;
-           dvě čísla stačí, protože dál už zakázka žije u nás. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Where they stand</span>
-        <div class="list tight mt1" data-p="repOtCesta"></div>
-      </div>
-
-      <!-- BOK 3: moje odpovědi (F3, větev automatizace-linkedin). Místní
-           koncepty ke schválení a odpovědi k okouknutí z db.li_leads.
-           Píše je 96-lautomation.js vždycky, i prázdné: prázdný bok
-           schová pravidlo :has() ve stylech výš. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">My replies</span>
-        <div class="q-seznam mt1" data-p="mujOdpovedi"></div>
-      </div>
-
-      <!-- BOK 4: prvni koncept. Staticke tlacitko otevre prvni
-           opener ve stavu draft k napsani, nic ven neposila. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Opener</span>
-        <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-akce="mujPripravitAgenta">
-            <span class="telo">
-              <span>Prepare opener</span>
-              <span class="druhy">first draft waiting for text</span>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- BOK 5: triage. Odpovedi se potvrzuji tady, odesila je
-           pomocnik na domacim pocitaci. Tlacitka v boku vys patri
-           nasim konceptum a nasi triage. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Pipeline</span>
-        <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-akce="app">
-            <span class="telo">
-              <span>How it goes out</span>
-              <span class="druhy">the helper on the home computer</span>
-            </span>
-          </button>
-        </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
-      </div>
-
     </div>
-
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
@@ -20597,7 +20483,6 @@ __|</pre>
       <i class="well-round"></i>
       <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
     </div>
-
   </div>
 </div>
 
@@ -20703,8 +20588,8 @@ __|</pre>
 |_____|
    ||
    ||</pre>
-        <b>Connect automation in Settings</b>
-        <span>Paste the project URL and the anon key there, then come back.
+        <b>Sign in to Papayai</b>
+        <span>Your Papayai account connects the automation database.
           Rules below work without it.</span>
         <div class="center mt3">
           <button class="q-btn plny akcent" type="button" data-go="nastaveni">Open Settings</button>
@@ -20784,9 +20669,9 @@ __|</pre>
            (pravidlo :has() ve stylech výš), takže bez přihlášení se
            rozvržení nehne. -->
       <div class="deska-bok mt3">
-        <span class="lbl">Autopilot</span>
+        <span class="lbl">Automatic outreach</span>
         <div class="q-filtry mt1" data-p="autPilot" data-prepinac="vice"
-             aria-label="Autopilot switches"></div>
+             aria-label="Automatic outreach controls"></div>
         <div class="pod mt1" data-p="autPilotStop" hidden>Stopped. Nothing goes out.</div>
       </div>
 
@@ -20813,7 +20698,7 @@ __|</pre>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
+        <div class="pod mt1">Papayai finds prospects, analyzes profiles and prepares drafts. Your computer helper delivers approved LinkedIn messages.</div>
       </div>
 
     </div>
@@ -20891,13 +20776,13 @@ __|</pre>
            z půlek se číst nedá a obrazovka pak kreslí stav Nepřipojeno,
            ne chybu. */
         function spojeni() {
-          var d = D();
-          var l = d && d.db && d.db.nastaveni ? d.db.nastaveni.lautomation : null;
-          if (!l || typeof l !== 'object') return null;
-          var url = String(l.url || '').trim().replace(/\/+$/, '');
-          var key = String(l.key || '').trim();
-          if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
-          return { url: url, key: key };
+          var u = Uc();
+          try {
+            if (u && u.adresa && u.token && u.adresa() && u.token()) {
+              return { url: u.adresa(), key: u.token(), lokalni: true };
+            }
+          } catch (e) { return null; }
+          return null;
         }
 
         /* ---------- POCTY Z MISTNIHO MODELU ----------
@@ -20930,11 +20815,11 @@ __|</pre>
             headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
             cache: 'no-store', redirect: 'error'
           }).then(function (r) {
-            if (!r.ok) return [];
+            if (!r.ok) throw new Error(r.status === 404 ? 'LinkedIn tables are missing. Apply the LinkedIn migrations to the Papayai project.' : 'Could not load automation (HTTP ' + r.status + ').');
             return r.json().then(function (j) {
               return Array.isArray(j) ? j : [];
-            }, function () { return []; });
-          }, function () { return []; });
+            });
+          });
         }
 
         function dnesDen() {
@@ -20948,8 +20833,10 @@ __|</pre>
         }
 
         function cislaMistne() {
-          if (pametMistne && Date.now() - pametMistne.kdy < P_STOJI) return pametMistne.slib;
-          var p = { kdy: Date.now(), slib: null };
+          var model = dbLi();
+          var signature = JSON.stringify([model.li_leads, model.li_jobs, model.li_accounts]);
+          if (pametMistne && pametMistne.signature === signature && Date.now() - pametMistne.kdy < P_STOJI) return pametMistne.slib;
+          var p = { kdy: Date.now(), slib: null, signature: signature };
           p.slib = primyDotaz('/rest/v1/li_actions?select=id&day=eq.' + dnesDen() +
             '&dry_run=eq.false&limit=2000').then(function (akce) {
             var db = dbLi();
@@ -20957,11 +20844,14 @@ __|</pre>
             var ucty = Array.isArray(db.li_accounts) ? db.li_accounts : [];
             var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
             var out = { fronta: 0, dnes: akce.length, schranky: 0, kOku: 0,
-              maData: (lide.length + ucty.length + ulohy.length) > 0 };
+              maData: !!spojeni() };
             lide.forEach(function (x) {
               if (!x) return;
-              if (x.stage !== 'CLOSED') out.fronta++;
+
               if (x.reply_needs_review === true && x.stage !== 'CLOSED') out.kOku++;
+            });
+            ulohy.forEach(function (j) {
+              if (j && ['navrh', 'pending', 'running'].indexOf(j.status) >= 0) out.fronta++;
             });
             ucty.forEach(function (u) {
               if (u && u.id && u.active !== false) out.schranky++;
@@ -21149,11 +21039,6 @@ __|</pre>
            Pravidlo dvaceti čistých schválení u zpráv nevynucuje
            obrazovka, ale pomocník (F5): ten vidí historii, tahle
            věta by tu lhala. */
-        var PILOTY = [
-          { id: 'autopilot_hunt', jm: 'Hunting' },
-          { id: 'autopilot_invite', jm: 'Invites' },
-          { id: 'autopilot_message', jm: 'Messages' }
-        ];
         var pametPilot = null;
         var posledniPilot = null;
 
@@ -21170,11 +21055,11 @@ __|</pre>
             return Promise.resolve(null);
           }
           if (!url || !token) return Promise.resolve(null);
-          if (pametPilot && Date.now() - pametPilot.kdy < STOJI) {
+          if (pametPilot && Date.now() - pametPilot.kdy < P_STOJI) {
             return pametPilot.slib;
           }
           var p = { kdy: Date.now(), slib: null };
-          p.slib = window.fetch(url + '/rest/v1/li_settings?select=key,value&key=like.autopilot*', {
+          p.slib = window.fetch(url + '/rest/v1/li_settings?select=key,value&or=(key.like.autopilot*,key.eq.hunt_account)', {
             headers: { apikey: u.klic(), Authorization: 'Bearer ' + token }
           }).then(function (r) {
             if (!r.ok) return null;
@@ -21198,6 +21083,12 @@ __|</pre>
           return false;
         }
 
+        function pilotHodnota(radky, id) {
+          if (!radky) return null;
+          for (var i = 0; i < radky.length; i++) if (radky[i] && radky[i].key === id) return radky[i].value;
+          return null;
+        }
+
         function kresliPilot(el) {
           var host = q(el, 'autPilot');
           if (!host) return;
@@ -21207,18 +21098,17 @@ __|</pre>
             return;
           }
           var stop = pilotStav(posledniPilot, 'autopilot_stop') === true;
-          slozeni(host, PILOTY.map(function (p) {
-            var zap = pilotStav(posledniPilot, p.id) === true && !stop;
-            return '<button class="q-chip klik' + (zap ? ' akcent' : '') + '" type="button"' +
-              ' data-akce="pilot" data-id="' + esc(p.id) + '"' +
-              ' aria-pressed="' + (zap ? 'true' : 'false') + '"' +
-              (stop ? ' disabled' : '') + '>' +
-              (zap ? '<i class="tecka"></i>' : '') + esc(p.jm) + '</button>';
-          }).join(''));
+          var running = pilotStav(posledniPilot,'autopilot_hunt')===true && pilotStav(posledniPilot,'autopilot_invite')===true && pilotStav(posledniPilot,'autopilot_message')!==true;
+          slozeni(host,
+            '<button class="q-chip klik' + (running && !stop ? ' akcent' : '') + '" type="button" data-akce="pilot" data-id="automatic_outreach" aria-pressed="' + (running && !stop ? 'true' : 'false') + '">' +
+            (running && !stop ? '<i class="tecka"></i>' : '') + 'Automatic outreach</button>' +
+            '<button class="q-chip klik' + (stop ? ' akcent' : '') + '" type="button" data-akce="pilot" data-id="autopilot_stop" aria-pressed="' + (stop ? 'true' : 'false') + '">' + (stop ? '<i class="tecka"></i>' : '') + 'Stop all</button>' +
+            '<span class="pod">People, research, invitations and acceptance checks run automatically. Messages wait for review; Approve queues the exact text.</span>');
           ukaz(el, 'autPilotStop', stop);
         }
 
         function ulozPilot(el, id) {
+          if (window.Etalon.liAccess && !window.Etalon.liAccess.guard()) return;
           var u = Uc();
           if (!u || !u.adresa || !u.token) {
             rekni('Sign in first. Switches need an account.');
@@ -21232,17 +21122,33 @@ __|</pre>
             rekni('Sign in first. Switches need an account.');
             return;
           }
-          var ted = pilotStav(posledniPilot, id) === true;
-          window.fetch(url + '/rest/v1/li_settings?key=eq.' + encodeURIComponent(id), {
-            method: 'PATCH',
+          var ted = id==='automatic_outreach'
+            ? pilotStav(posledniPilot,'autopilot_hunt')===true && pilotStav(posledniPilot,'autopilot_invite')===true && pilotStav(posledniPilot,'autopilot_message')!==true && pilotStav(posledniPilot,'autopilot_stop')!==true
+            : pilotStav(posledniPilot,id)===true;
+          var request;
+          if (id==='automatic_outreach') {
+            var account=pilotHodnota(posledniPilot,'hunt_account');
+            if (!account) { rekni('Save the automatic outreach settings and sender first.'); return; }
+            request=window.fetch(url + '/rest/v1/rpc/li_set_outreach_mode',{method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({account_key:account,enabled:!ted})}).then(function(r){
+              if(r.status!==404)return r;
+              var rows=[{key:'hunt_account',value:account},{key:'autopilot_hunt',value:!ted},{key:'autopilot_invite',value:!ted},{key:'autopilot_message',value:false}];
+              if(!ted)rows.push({key:'autopilot_stop',value:false});
+              return window.fetch(url+'/rest/v1/li_settings?on_conflict=key',{method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).then(function(saved){
+                if(!saved.ok)return saved;
+                return window.fetch(url+'/rest/v1/li_accounts?id=eq.'+encodeURIComponent(account),{method:'PATCH',headers:{apikey:u.klic(),Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({autopilot:!ted})});
+              });
+            });
+          } else request=window.fetch(url + '/rest/v1/li_settings?on_conflict=key', {
+            method: 'POST',
             headers: {
               apikey: u.klic(),
               Authorization: 'Bearer ' + token,
               'Content-Type': 'application/json',
-              Prefer: 'return=minimal'
+              Prefer: 'resolution=merge-duplicates,return=minimal'
             },
-            body: JSON.stringify({ value: !ted })
-          }).then(function (r) {
+            body: JSON.stringify({ key: id, value: !ted })
+          });
+          request.then(function (r) {
             if (!r.ok) throw { status: r.status };
             zapomenPilot();
             return ctiPilot();
@@ -21393,14 +21299,15 @@ __|</pre>
             posledni = p;
             ukaz(el, 'autNacti', false);
             kresliCisla(el, p);
-          }, function () {
+          }, function (error) {
             if (el.dataset.tah !== tah) return;
             posledni = null;
             ukaz(el, 'autNacti', false);
             ukaz(el, 'autCisla', false);
             ukaz(el, 'autVetaBox', false);
-            ukaz(el, 'autChybaBox', false);
-            ukaz(el, 'autPrazdno', true);
+            ukaz(el, 'autChybaBox', true);
+            pis(el, 'autChyba', error.message || 'Cannot reach the Papayai project. Check the network.');
+            ukaz(el, 'autPrazdno', false);
           });
         }
 
@@ -21423,7 +21330,12 @@ __|</pre>
             });
           },
 
-          kresli: kresli
+          kresli: function (el) {
+            var app = A();
+            if (app && app.jdi) setTimeout(function () {
+              app.jdi('automation-replies');
+            }, 0);
+          }
         };
       })();
     </script>
@@ -24555,31 +24467,9 @@ __|</pre>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lautomation-obsah" role="region" aria-labelledby="nast-lautomation-nm">
           <div class="vnitrek">
-            <div class="q-pole mt1">
-              <input class="q-pole-vstup" id="lau-url" type="url" inputmode="url"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauUrl" aria-describedby="lau-url-pod">
-              <label class="q-pole-popisek" for="lau-url">Project URL</label>
-              <div class="q-pole-napoveda" id="lau-url-pod">The address of your own project,
-                https://xxx.supabase.co.</div>
-            </div>
-            <div class="q-pole mt2">
-              <input class="q-pole-vstup" id="lau-key" type="password" inputmode="text"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauKey" aria-describedby="lau-key-pod">
-              <label class="q-pole-popisek" for="lau-key">anon key</label>
-              <div class="q-pole-napoveda" id="lau-key-pod">Anon public key from Project
-                Settings, API. It is meant for the browser, never the service key.</div>
-            </div>
+            <p class="pod">Automation uses your signed-in Papayai project. Each sender connects a helper on their own computer. Set each sender's signature in Accounts.</p>
             <div class="center mt2">
               <button class="q-btn plny akcent" type="button" data-akce="lauTest">Test connection</button>
-            </div>
-            <div class="q-pole mt2">
-              <input class="q-pole-vstup" id="lau-podpis" type="text" inputmode="text"
-                     autocomplete="off" autocapitalize="off" spellcheck="false"
-                     data-pole="lauPodpis" aria-describedby="lau-podpis-pod">
-              <label class="q-pole-popisek" for="lau-podpis">Signature</label>
-              <div class="q-pole-napoveda" id="lau-podpis-pod">Signature appended to messages sent via LinkedIn automation.</div>
             </div>
             <!-- Výsledek testu. Prázdné hlášení nechce řádek, proto je
                  schované i tady; píše ho 50-system.js po každém testu
@@ -29204,16 +29094,8 @@ var MODULY = [
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8"/><path d="M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Reports', kam: 'report',
       ico: '<path d="M6 4h7l4 4v12H6z"/><path d="M13 4v4h4"/>' },
-{ jm: 'Leads', kam: 'automation-leads',
-      ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5"/><path d="M17.5 17v4M15.5 19h4"/>' },
-    { jm: 'Sends', kam: 'automation-sends',
-      ico: '<path d="M20 4L10 14"/><path d="M20 4l-5.5 16-3.5-6-6-3.5z"/>' },
-    { jm: 'Accounts', kam: 'automation-accounts',
-      ico: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 5 8-5"/>' },
-    { jm: 'Replies', kam: 'automation-replies',
-      ico: '<path d="M9 11L4.5 15.5 9 20"/><path d="M4.5 15.5H14a5.5 5.5 0 0 0 5.5-5.5V5.5"/>' },
-    { jm: 'Automations', kam: 'automation',
-      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20"/>' },
+    { jm: 'Message review', kam: 'automation-replies',
+      ico: '<path d="M4 5h16v11H8l-4 4z"/><path d="m8 10 2.5 2.5L16 7"/>' },
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>' }
   ];
@@ -32914,6 +32796,55 @@ var klice = ['id'].concat(popis.map(function (x) { return x.p || x.s; }));
       };
     });
   })();
+var liServer = Object.create(null);
+  var LI_NAVIC = {
+    li_accounts: ['segments'],
+    li_targets: ['keywords', 'regions', 'nace_prefixes', 'countries'],
+    li_companies: [], li_leads: [], li_jobs: ['payload']
+  };
+  var LI_CTENI = ['created_at', 'zmeneno', 'owner_user_id', 'worker_seen_at',
+    'worker_status', 'claim_token', 'lease_expires_at', 'started_at', 'finished_at',
+    'attempts', 'last_error', 'invited_at', 'accepted_at', 'last_msg_at', 'replied_at',
+    'reserved_at', 'delivery_started_at', 'checkpoint_until', 'dispatch_started_at', 'dispatch_outcome'];
+  Object.keys(LI_NAVIC).forEach(function (kolekce) {
+    var popis = D().SLOUPCE_NAHORU[kolekce];
+    var sloupce = popis.map(function (x) { return x.s; }).concat(LI_NAVIC[kolekce]);
+    PREVOD[kolekce] = {
+      nahoru: function (z) {
+        var r = { id: z.id, data: Object.assign({}, objekt(z.data)), smazano: false };
+        popis.forEach(function (x) {
+          var v = z[x.s];
+if (v === undefined) return;
+          r[x.s] = x.t === 'ano' ? !!v : x.t === 'cislo' ? cislo(v) :
+            (x.t === 'den' || x.t === 'odkaz') ? odkaz(v) : retez(v);
+        });
+        LI_NAVIC[kolekce].forEach(function (k) {
+          if (z[k] !== undefined) r[k] = k === 'payload' ? objekt(z[k]) :
+            (Array.isArray(z[k]) ? z[k].map(String) : []);
+        });
+        Object.keys(z).forEach(function (k) {
+          if (['id', 'data', 'smazano'].concat(sloupce, LI_CTENI).indexOf(k) < 0) r.data[k] = z[k];
+        });
+        return r;
+      },
+      dolu: function (r) {
+        var z = { id: r.id, data: Object.assign({}, objekt(r.data)) };
+if (z.data.data && typeof z.data.data === 'object') {
+          z.data = Object.assign({}, z.data, z.data.data); delete z.data.data;
+        }
+        sloupce.concat(LI_CTENI).forEach(function (k) {
+          if (r[k] !== undefined) z[k] = r[k];
+        });
+        LI_NAVIC[kolekce].forEach(function (k) {
+          if (z.data[k] !== undefined && (z[k] === undefined ||
+              (k === 'payload' && !Object.keys(objekt(z[k])).length))) z[k] = z.data[k];
+          delete z.data[k];
+        });
+        liServer[kolekce + '/' + r.id] = JSON.parse(JSON.stringify(r));
+        return z;
+      }
+    };
+  });
 function firmaNahoru(d) {
     var n = objekt(d.nastaveni);
     return {
@@ -33112,6 +33043,48 @@ function posliKolekci(kolekce, polozky) {
     var pripravene = radkyPro(kolekce, zive);
     var poslane = [];
 function zapis() {
+      if (LI_NAVIC[kolekce]) {
+        return poRade(pripravene.radky, function (radek) {
+          var key = kolekce + '/' + radek.id;
+          var puvodni = liServer[key];
+          var zmeny = {};
+          Object.keys(radek).forEach(function (k) {
+            if (k !== 'id' && (!puvodni || JSON.stringify(radek[k]) !== JSON.stringify(puvodni[k]))) zmeny[k] = radek[k];
+          });
+          if (puvodni && !Object.keys(zmeny).length) return Promise.resolve(true);
+          var cesta = '/rest/v1/' + kolekce;
+          if (puvodni) {
+            cesta += '?id=eq.' + encodeURIComponent(radek.id);
+            if (puvodni.zmeneno) cesta += '&zmeneno=eq.' + encodeURIComponent(puvodni.zmeneno);
+          }
+          return sPodpisem(puvodni ? 'PATCH' : 'POST', cesta,
+            puvodni ? zmeny : radek, { Prefer: 'return=representation' }).then(function (o) {
+if (o.ok && Array.isArray(o.telo) && !o.telo.length && puvodni && kolekce === 'li_accounts') {
+              var zaznam = '/rest/v1/li_accounts?id=eq.' + encodeURIComponent(radek.id);
+              return sPodpisem('GET', zaznam + '&select=*', null).then(function (cteni) {
+                if (!cteni.ok) throw pojmenuj(cteni, kolekce);
+                var aktualni = Array.isArray(cteni.telo) && cteni.telo.length === 1 && cteni.telo[0];
+                var ignoruj = ['zmeneno', 'worker_seen_at', 'worker_status'];
+                var klice = Object.keys(Object.assign({}, puvodni, aktualni || {}));
+                var jenPritomnost = aktualni && aktualni.zmeneno && klice.every(function (k) {
+                  return ignoruj.indexOf(k) >= 0 || JSON.stringify(aktualni[k]) === JSON.stringify(puvodni[k]);
+                });
+                if (!jenPritomnost) return o;
+                return sPodpisem('PATCH', zaznam + '&zmeneno=eq.' + encodeURIComponent(aktualni.zmeneno),
+                  zmeny, { Prefer: 'return=representation' });
+              });
+            }
+            return o;
+          }).then(function (o) {
+            if (!o.ok) throw pojmenuj(o, kolekce);
+            if (!Array.isArray(o.telo) || o.telo.length !== 1) {
+              throw new Error('Automation changed on another device. Reload the current record before saving.');
+            }
+            liServer[key] = JSON.parse(JSON.stringify(o.telo[0]));
+            return true;
+          });
+        });
+      }
       var davky = naDavky(pripravene.radky);
       if (!davky.length) return Promise.resolve(true);
       return poRade(davky, function (davka) {
@@ -44799,6 +44772,168 @@ if (document.readyState === 'loading') {
     hlidejListy();
   }
 })();
+window.Etalon.liBalicky = {"automatizace": {"id": "automatizace", "nazev": "Automatizace rutin", "stav": "schvaleno", "pro_koho_ne": ["firmy bez opakovane agendy", "pod 5 lidi"], "vzorek": "Jedna jednoducha vec zautomatizovana zdarma (strop: prace do cca 4 hodin). Clovek si vybere, co ho pali nejvic.", "msg1": {"sablona": "[OSLOVENI],\n\nv\u0161iml jsem si, \u017ee [FIRMA_POPIS]. [PAIN_VETA].\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli jednu jednoduchou v\u011bc zautomatizovat zdarma, abyste vid\u011bli, jak se s t\u00edm pracuje. T\u0159eba [PRIKLADY_AGEND]. Vyberete si, co V\u00e1s p\u00e1l\u00ed nejv\u00edc.\n\nKlidn\u011b V\u00e1m nejd\u0159\u00edv uk\u00e1\u017eu na va\u0161\u00ed agend\u011b, co by \u0161lo automatizovat a kolik \u010dasu by to u\u0161et\u0159ilo.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, v\u00e1\u017een\u00e1 pan\u00ed Proch\u00e1zkov\u00e1,\n\nv\u0161iml jsem si, \u017ee ve velkoobchodu s 25 lidmi po\u0159\u00e1d spousta v\u011bc\u00ed vis\u00ed na ru\u010dn\u00ed pr\u00e1ci a na stole jednatelky.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli jednu jednoduchou v\u011bc zautomatizovat zdarma, abyste vid\u011bli, jak se s t\u00edm pracuje. T\u0159eba p\u0159episov\u00e1n\u00ed objedn\u00e1vek, reporting nebo evidenci. Vyberete si, co V\u00e1s p\u00e1l\u00ed nejv\u00edc.\n\nKlidn\u011b V\u00e1m nejd\u0159\u00edv uk\u00e1\u017eu na va\u0161\u00ed agend\u011b, co by \u0161lo automatizovat a kolik \u010dasu by to u\u0161et\u0159ilo.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\nDavid", "sloty": ["OSLOVENI", "FIRMA_POPIS", "PAIN_VETA", "PRIKLADY_AGEND", "PODPIS"]}, "msg2": {"sablona": "[OSLOVENI],\n\njen se p\u0159ipom\u00edn\u00e1m s tou automatizac\u00ed zdarma. V\u011bt\u0161inou se uk\u00e1\u017ee, \u017ee nejv\u011bt\u0161\u00ed kus \u010dasu \u017eere p\u0159episov\u00e1n\u00ed mezi dv\u011bma syst\u00e9my. To b\u00fdv\u00e1 hotov\u00e9 za p\u00e1r hodin a pak u\u017e to b\u011b\u017e\u00ed samo.\n\nM\u00e1m V\u00e1m napsat, co bychom u v\u00e1s vzali jako prvn\u00ed?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\njen se p\u0159ipom\u00edn\u00e1m s tou automatizac\u00ed zdarma. V\u011bt\u0161inou se uk\u00e1\u017ee, \u017ee nejv\u011bt\u0161\u00ed kus \u010dasu \u017eere p\u0159episov\u00e1n\u00ed mezi dv\u011bma syst\u00e9my. To b\u00fdv\u00e1 hotov\u00e9 za p\u00e1r hodin a pak u\u017e to b\u011b\u017e\u00ed samo.\n\nM\u00e1m V\u00e1m napsat, co bychom u v\u00e1s vzali jako prvn\u00ed?\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 4 dnech bez odpovedi"}, "msg3": {"sablona": "[OSLOVENI],\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby se agenda ozvala, v\u00edte, kde m\u011b najdete.\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby se agenda ozvala, v\u00edte, kde m\u011b najdete.\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 7 dnech bez odpovedi, pak stop"}, "pravidla": ["vyk\u00e1n\u00ed mno\u017en\u00e9 \u010d\u00edslo (rodov\u011b neutr\u00e1ln\u00ed): nikdy vid\u011bl, vid\u011bla, mohl, mohla, cht\u011bl, cht\u011bla", "\u017e\u00e1dn\u00e9 poml\u010dky: ani spojovn\u00edk, ani en a em dash (kontroluje valid\u00e1tor)", "\u017e\u00e1dn\u00e1 syst\u00e9mov\u00e1 slova: \u0159\u00e1dky, sloty, mechanika, priorita osloven\u00ed", "\u017e\u00e1dn\u00e9 superlativy: nejlep\u0161\u00ed, revolu\u010dn\u00ed, zaru\u010den\u011b", "kon\u010d\u00ed p\u0159esn\u011b ot\u00e1zkou: M\u011blo by to pro V\u00e1s vyu\u017eit\u00ed? (msg1)", "OSLOVENI v 5. p\u00e1d\u011b, nejist\u00e9 jm\u00e9no znamen\u00e1 jen Dobr\u00fd den,"]}, "leadgen": {"id": "leadgen", "nazev": "Lead generation (seznam firem)", "stav": "schvaleno, overeno na klientovi ze screenu", "pro_koho_ne": ["firmy bez partnerskeho potencialu", "kdo neprodava firmam"], "vzorek": "10 az 15 konkretnich firem zdarma: kontakt, duvod, priorita u kazde.", "msg1": {"sablona": "[OSLOVENI],\n\nv\u0161iml jsem si, \u017ee [FIRMA] stav\u00ed velkou \u010d\u00e1st obchodu na [POZOROVANI_SIT].\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit c\u00edlen\u00fd seznam firem, kter\u00e9 u\u017e pracuj\u00ed se stejn\u00fdm typem z\u00e1kazn\u00edk\u016f ve chv\u00edli, kdy \u0159e\u0161\u00ed [SITUACE_ZAKAZNIKA]. Nap\u0159\u00edklad [SOUSEDI_VYCET].\n\nPr\u00e1v\u011b proto by pro [FIRMA] mohly b\u00fdt zaj\u00edmav\u00e9 jako dlouhodob\u00ed referral partne\u0159i, ne jen jako n\u00e1hodn\u00e9 kontakty.\n\nU ka\u017ed\u00e9 firmy bychom dohledali konkr\u00e9tn\u00ed kontakt na relevantn\u00edho \u010dlov\u011bka, telefon a mail, lokalitu, d\u016fvod, pro\u010d je pro V\u00e1s zaj\u00edmav\u00e1, a prioritu osloven\u00ed.\n\nKlidn\u011b V\u00e1m nejd\u0159\u00edv p\u0159iprav\u00edm 10 a\u017e 15 konkr\u00e9tn\u00edch firem zdarma. Uvid\u00edte, jestli takov\u00fd seznam d\u00e1v\u00e1 obchodn\u011b smysl.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, v\u00e1\u017een\u00fd Patriku,\n\nv\u0161iml jsem si, \u017ee SUN FAMILY stav\u00ed velkou \u010d\u00e1st obchodu na doporu\u010den\u00edch a partnersk\u00e9 s\u00edti.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit c\u00edlen\u00fd seznam firem, kter\u00e9 u\u017e pracuj\u00ed se stejn\u00fdm typem z\u00e1kazn\u00edk\u016f ve chv\u00edli, kdy \u0159e\u0161\u00ed d\u016fm, rekonstrukci nebo energetiku. Nap\u0159\u00edklad firmy na tepeln\u00e1 \u010derpadla, klimatizace, st\u0159echy, rekonstrukce, men\u0161\u00ed developery nebo realitn\u00ed partnery.\n\nPr\u00e1v\u011b proto by pro SUN FAMILY mohly b\u00fdt zaj\u00edmav\u00e9 jako dlouhodob\u00ed referral partne\u0159i, ne jen jako n\u00e1hodn\u00e9 kontakty.\n\nU ka\u017ed\u00e9 firmy bychom dohledali konkr\u00e9tn\u00ed kontakt na relevantn\u00edho \u010dlov\u011bka, telefon a mail, lokalitu, d\u016fvod, pro\u010d je pro V\u00e1s zaj\u00edmav\u00e1, a prioritu osloven\u00ed.\n\nKlidn\u011b V\u00e1m nejd\u0159\u00edv p\u0159iprav\u00edm 10 a\u017e 15 konkr\u00e9tn\u00edch firem zdarma. Uvid\u00edte, jestli takov\u00fd seznam d\u00e1v\u00e1 obchodn\u011b smysl.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\nOliver", "sloty": ["OSLOVENI", "FIRMA", "POZOROVANI_SIT", "SITUACE_ZAKAZNIKA", "SOUSEDI_VYCET", "PODPIS"]}, "msg2": {"sablona": "[OSLOVENI],\n\njen se p\u0159ipom\u00edn\u00e1m se seznamem firem. Sta\u010d\u00ed \u0159\u00edct obor a do p\u00e1r dn\u016f m\u00e1te prvn\u00edch 10 kontakt\u016f i s d\u016fvodem, pro\u010d stoj\u00ed za osloven\u00ed.\n\nM\u00e1m to nachystat?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, Patriku,\n\njen se p\u0159ipom\u00edn\u00e1m se seznamem firem. Sta\u010d\u00ed \u0159\u00edct obor a do p\u00e1r dn\u016f m\u00e1te prvn\u00edch 10 kontakt\u016f i s d\u016fvodem, pro\u010d stoj\u00ed za osloven\u00ed.\n\nM\u00e1m to nachystat?\n\nOliver", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 4 dnech bez odpovedi"}, "msg3": {"sablona": "[OSLOVENI],\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby se obchod postavil na doporu\u010den\u00edch, v\u00edte, kde m\u011b najdete.\n\n[PODPIS]", "priklad": "Dobr\u00fd den, Patriku,\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby se obchod postavil na doporu\u010den\u00edch, v\u00edte, kde m\u011b najdete.\n\nOliver", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 7 dnech bez odpovedi, pak stop"}, "pravidla": ["vyk\u00e1n\u00ed mno\u017en\u00e9 \u010d\u00edslo (rodov\u011b neutr\u00e1ln\u00ed)", "\u017e\u00e1dn\u00e9 poml\u010dky: ani spojovn\u00edk, ani en a em dash (kontroluje valid\u00e1tor)", "sousedi se jmenuji konkretne, nikdy obecne", "vzorek ma vzdy kusy: 10 az 15, slovy, ne cislicemi s pomlckou", "kon\u010d\u00ed p\u0159esn\u011b ot\u00e1zkou: M\u011blo by to pro V\u00e1s vyu\u017eit\u00ed? (msg1)"]}, "agenti": {"id": "agenti", "nazev": "AI agenti na web", "stav": "schvaleno", "pro_koho_ne": ["weby bez obsahu a bez dotazu", "kdo nema opakujici se dotazy"], "vzorek": "Agent natrenovany na jejich webu, odkaz na popovidani. Zadny zivy tyden zdarma: ten patri do placeneho pilotu s garanci.", "msg1": {"sablona": "[OSLOVENI],\n\n[PROFILE_OBSERVATION]. Pokud se podobn\u00e9 z\u00e1kaznick\u00e9 dotazy opakuj\u00ed, m\u016f\u017ee V\u00e1m s odpov\u011b\u010fmi pomoci agent.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit agenta, kter\u00fd odpov\u00ed na dotazy va\u0161ich z\u00e1kazn\u00edk\u016f ve dne v noci. Funguje po\u0159\u00e1d, zn\u00e1 va\u0161e str\u00e1nky a kdy\u017e si nev\u00ed rady, p\u0159ed\u00e1 dotaz v\u00e1m.\n\nKlidn\u011b V\u00e1m ho p\u0159iprav\u00edm zdarma na uk\u00e1zku. Popov\u00edd\u00e1te si s n\u00edm na na\u0161em odkazu a uvid\u00edte, jak odpov\u00edd\u00e1.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, v\u00e1\u017een\u00e1 pan\u00ed Proch\u00e1zkov\u00e1,\n\nkoukal jsem na va\u0161e str\u00e1nky. V\u011bt\u0161ina men\u0161\u00edch firem nest\u00edh\u00e1 odpov\u00eddat z\u00e1kazn\u00edk\u016fm ve\u010der a o v\u00edkendech. Zpr\u00e1va pak \u010dek\u00e1 do r\u00e1na a z\u00e1kazn\u00edk mezit\u00edm nap\u00ed\u0161e jinam.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit agenta, kter\u00fd odpov\u00ed na dotazy va\u0161ich z\u00e1kazn\u00edk\u016f ve dne v noci. Funguje po\u0159\u00e1d, zn\u00e1 va\u0161e str\u00e1nky a kdy\u017e si nev\u00ed rady, p\u0159ed\u00e1 dotaz v\u00e1m.\n\nKlidn\u011b V\u00e1m ho p\u0159iprav\u00edm zdarma na uk\u00e1zku. Popov\u00edd\u00e1te si s n\u00edm na na\u0161em odkazu a uvid\u00edte, jak odpov\u00edd\u00e1.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\nDavid", "sloty": ["OSLOVENI", "PROFILE_OBSERVATION", "PODPIS"]}, "msg2": {"sablona": "[OSLOVENI],\n\njen se p\u0159ipom\u00edn\u00e1m s agentem na uk\u00e1zku. Sta\u010d\u00ed n\u00e1m odkaz na va\u0161e str\u00e1nky a m\u016f\u017eete si s n\u00edm popov\u00eddat.\n\nM\u00e1m to p\u0159ipravit?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\njen se p\u0159ipom\u00edn\u00e1m s agentem na uk\u00e1zku. Sta\u010d\u00ed n\u00e1m odkaz na va\u0161e str\u00e1nky a m\u016f\u017eete si s n\u00edm popov\u00eddat.\n\nM\u00e1m to p\u0159ipravit?\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 4 dnech bez odpovedi"}, "msg3": {"sablona": "[OSLOVENI],\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby z\u00e1kazn\u00edci za\u010dali chodit i v noci, v\u00edte, kde m\u011b najdete.\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby z\u00e1kazn\u00edci za\u010dali chodit i v noci, v\u00edte, kde m\u011b najdete.\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 7 dnech bez odpovedi, pak stop"}, "pravidla": ["vyk\u00e1n\u00ed mno\u017en\u00e9 \u010d\u00edslo (rodov\u011b neutr\u00e1ln\u00ed)", "\u017e\u00e1dn\u00e9 poml\u010dky: ani spojovn\u00edk, ani en a em dash (kontroluje valid\u00e1tor)", "co agent dela se rika tremi vetami pro babicku: odpovida ve dne v noci, zna stranky, neumi li preda vam", "zadny slib casu (24 hodin), zadny zivy tyden zdarma ve zprave", "kon\u010d\u00ed p\u0159esn\u011b ot\u00e1zkou: M\u011blo by to pro V\u00e1s vyu\u017eit\u00ed? (msg1)"]}, "weby": {"id": "weby", "nazev": "Uk\u00e1zka nov\u00e9ho webu", "stav": "schvaleno", "pro_koho_ne": ["firmy bez webu a bez digitalni stopy"], "vzorek": "Ukazka noveho webu zdarma na vlastnich textech. Nalez do zpravy plni automaticky audit, rucni prochazeni neni.", "msg1": {"sablona": "[OSLOVENI],\n\npro\u0161el jsem si va\u0161e str\u00e1nky a v\u0161iml jsem si [NALEZ]. Takov\u00e1 p\u0159ek\u00e1\u017eka m\u016f\u017ee n\u00e1v\u0161t\u011bvn\u00edk\u016fm zt\u00ed\u017eit cestu k Va\u0161im slu\u017eb\u00e1m.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit uk\u00e1zku nov\u00e9ho webu zdarma. Uvid\u00edte na vlastn\u00edch textech, jak by to mohlo vypadat a prod\u00e1vat.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, v\u00e1\u017een\u00e1 pan\u00ed Proch\u00e1zkov\u00e1,\n\npro\u0161el jsem si va\u0161e str\u00e1nky a v\u0161iml jsem si, \u017ee se menu na mobilu rozpad\u00e1. Kdo na to naraz\u00ed z mobilu, v\u011bt\u0161inou to vzd\u00e1 a jde jinam.\n\nNapadlo m\u011b, \u017ee bychom V\u00e1m mohli p\u0159ipravit uk\u00e1zku nov\u00e9ho webu zdarma. Uvid\u00edte na vlastn\u00edch textech, jak by to mohlo vypadat a prod\u00e1vat.\n\nM\u011blo by to pro V\u00e1s vyu\u017eit\u00ed?\n\nDavid", "sloty": ["OSLOVENI", "NALEZ", "PODPIS"]}, "msg2": {"sablona": "[OSLOVENI],\n\njen se p\u0159ipom\u00edn\u00e1m s uk\u00e1zkou webu. Sta\u010d\u00ed mi adresa str\u00e1nek a po\u0161lu V\u00e1m, jak by to mohlo vypadat.\n\nM\u00e1m se na to pod\u00edvat?\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\njen se p\u0159ipom\u00edn\u00e1m s uk\u00e1zkou webu. Sta\u010d\u00ed mi adresa str\u00e1nek a po\u0161lu V\u00e1m, jak by to mohlo vypadat.\n\nM\u00e1m se na to pod\u00edvat?\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 4 dnech bez odpovedi"}, "msg3": {"sablona": "[OSLOVENI],\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby web p\u0159estal prod\u00e1vat, v\u00edte, kde m\u011b najdete.\n\n[PODPIS]", "priklad": "Dobr\u00fd den, pan\u00ed Proch\u00e1zkov\u00e1,\n\nch\u00e1pu, \u017ee te\u010f nen\u00ed prostor. Nech\u00e1m to b\u00fdt. Kdyby web p\u0159estal prod\u00e1vat, v\u00edte, kde m\u011b najdete.\n\nDavid", "sloty": ["OSLOVENI", "PODPIS"], "kdy": "po 7 dnech bez odpovedi, pak stop"}, "pravidla": ["vyk\u00e1n\u00ed mno\u017en\u00e9 \u010d\u00edslo (rodov\u011b neutr\u00e1ln\u00ed)", "\u017e\u00e1dn\u00e9 poml\u010dky: ani spojovn\u00edk, ani en a em dash (kontroluje valid\u00e1tor)", "NALEZ plni automaticky audit z webu firmy; bez nalezu zprava nevznikne", "nasledek je logicky (kdo narazi, jde jinam), nikdy vycislene cislo klienta", "kon\u010d\u00ed p\u0159esn\u011b ot\u00e1zkou: M\u011blo by to pro V\u00e1s vyu\u017eit\u00ed? (msg1)"]}};
+'use strict';
+(function () {
+const node = typeof module !== 'undefined' && module.exports;
+const OTAZKA = 'Mělo by to pro Vás využití?';
+const POMLCKY = /[\u2010-\u2015\u2212]/u;
+const RODOVE = /(viděl|viděla|videli|mohl|mohla|chtěl|chtěla|říkal|říkala|řekl|řekla|psal|psala|myslel|myslela)\b/u;
+const ZARGON = /\bsloty\b/i;
+function text(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
+}
+function prazdny(s) {
+  return s === undefined || s === null || String(s).trim() === '';
+}
+function osloveni(jmeno) {
+return 'Dobrý den';
+}
+function naplnSablonu(sablona, sloty) {
+  let vystup = String(sablona);
+  for (const klic of Object.keys(sloty)) {
+    const regex = new RegExp('\\[' + klic + '\\]', 'g');
+    vystup = vystup.replace(regex, () => String(sloty[klic]));
+  }
+  return vystup;
+}
+function terminy(dva, datum) {
+  const dnes = datum || new Date();
+  const vysl = [];
+  const pocet = dva === false ? 1 : 2;
+  const d = new Date(dnes.getTime());
+  for (let i = 1; i <= pocet; i++) {
+    d.setDate(d.getDate() + 1);
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    const mesice = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen',
+      'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    vysl.push(d.getDate() + '. ' + mesice[d.getMonth()]);
+  }
+  return pocet === 2 ? vysl.join(' nebo ') : vysl[0];
+}
+function podpisMistniho(accountId, db) {
+  if (!db || !accountId) return '';
+  const ucty = db.li_accounts;
+  if (!Array.isArray(ucty)) return '';
+  for (const u of ucty) {
+    if (u && u.id === accountId && u.data && u.data.podpis) {
+      return String(u.data.podpis);
+    }
+  }
+  return '';
+}
+function overText(vystup) {
+  if (POMLCKY.test(vystup)) return 'nese pomlcku';
+  if (RODOVE.test(vystup)) return 'neni rodove neutralni';
+  if (ZARGON.test(vystup)) return 'nese systemovy zargon';
+  return null;
+}
+const BALICKY = {};
+['automatizace', 'leadgen', 'agenti', 'weby'].forEach(function (id) {
+  try {
+    BALICKY[id] = node ? require('./' + id + '.json') : window.Etalon.liBalicky[id];
+  } catch (e) {
+    console.log('CHYBA nacteni balicku ' + id + ': ' + e.message);
+  }
+});
+function renderMsg(balicek, msgKlic, kontext, db) {
+  const sablona = balicek && balicek[msgKlic] && balicek[msgKlic].sablona;
+  if (!sablona) return { chyba: 'Chybi sablona pro ' + msgKlic };
+  kontext = kontext || {};
+const sloty = {};
+  sloty.OSLOVENI = kontext.osloveni || 'Dobrý den';
+  sloty.PODPIS = podpisMistniho(kontext.ucetId, db) || '';
+if (msgKlic === 'msg1' || kontext.balicekId === 'leadgen' ||
+      kontext.balicekId === 'automatizace') {
+    sloty.FIRMA_POPIS = text(kontext.firmaPopis);
+    sloty.PAIN_VETA = text(kontext.painVeta);
+    sloty.PRIKLADY_AGEND = text(kontext.prikladyAgend);
+    sloty.FIRMA = text(kontext.firmaNazev);
+    sloty.POZOROVANI_SIT = text(kontext.pozorovaniSit);
+    sloty.SITUACE_ZAKAZNIKA = text(kontext.situaceZakaznika);
+    sloty.SOUSEDI_VYCET = text(kontext.sousediVycet);
+    sloty.NALEZ = text(kontext.nalez);
+    sloty.PROFILE_OBSERVATION = text(kontext.profileObservation);
+  }
+const term = terminy(true).split(' nebo ');
+  sloty.TERMIN1 = term[0] || '';
+  sloty.TERMIN2 = term[1] || '';
+const vystup = naplnSablonu(sablona, sloty);
+const povinne = (sablona.match(/\[([A-Z0-9_]+)\]/g) || []).map(k => k.slice(1, -1));
+  const chybi = povinne.filter(k => prazdny(sloty[k]));
+  if (chybi.length) return { chyba: 'Missing required details: ' + chybi.join(', ') };
+  if (vystup.length > 2000) return { chyba: 'Message exceeds 2000 characters' };
+if (/\[[A-Z_]+\]/.test(vystup)) {
+    const chybejici = vystup.match(/\[[A-Z_]+\]/g).join(', ');
+    return { chyba: 'Chybejici sloty: ' + chybejici };
+  }
+const chyba = overText(vystup);
+  if (chyba) return { chyba: chyba };
+if (msgKlic === 'msg1' && vystup.indexOf(OTAZKA) < 0) {
+    return { chyba: 'Chybi koncova otazka' };
+  }
+return { text: vystup, sloty: sloty };
+}
+function renderBalicek(balicekId, kontext, db) {
+  const id = (kontext && kontext.balicekId) || balicekId || 'automatizace';
+  const balicek = BALICKY[id];
+  if (!balicek) return { chyba: 'Neznamy balicek: ' + id };
+const vysl = {};
+  for (const msgKlic of ['msg1', 'msg2', 'msg3']) {
+    const res = renderMsg(balicek, msgKlic, kontext, db);
+    if (res.chyba) return { chyba: msgKlic + ': ' + res.chyba };
+    vysl[msgKlic] = res.text;
+  }
+  return vysl;
+}
+const api = {
+  BALICKY: BALICKY,
+  renderBalicek: renderBalicek,
+  renderMsg: renderMsg,
+  terminy: terminy,
+  osloveni: osloveni,
+  podpisMistniho: podpisMistniho,
+  overText: overText
+};
+if (node) module.exports = api;
+else window.Etalon.liZpravy = api;
+})();
+(function () {
+  'use strict';
+  var node=typeof module!=='undefined'&&module.exports;
+  var packages=node?require('../zpravy/render').BALICKY:window.Etalon.liBalicky;
+  var RULES={
+    automatizace:{segment:'admin',terms:['velkoobchod','výrobní firma','logistika'],keywords:['administrativ','evidence','fakturant']},
+    leadgen:{segment:'sales',terms:['developerská firma','velkoobchod'],keywords:['obchod','akvizice']},
+    agenti:{segment:'sales',terms:['e-shop','velkoobchod'],keywords:['zákaznická podpora']},
+    weby:{segment:'sales',terms:['výrobní firma','developerská firma'],keywords:['web']}
+  };
+  var DEFAULTS={mode:'services',serviceIds:Object.keys(RULES),regions:['Jihomoravský kraj','Olomoucký kraj','Moravskoslezský kraj'],intervalHours:24,
+    inzeraty:false};
+  function preview(config) {
+    var c=Object.assign({},DEFAULTS,config),ids=c.serviceIds,regions=c.regions;
+    if(!Array.isArray(ids)||!ids.length||ids.length>4||ids.some(function(id){return !RULES[id]||!packages[id];}))throw new Error('Choose at least one supported service.');
+    if(!Array.isArray(regions)||!regions.length||regions.length>10||regions.some(function(r){return typeof r!=='string'||!r.trim()||r.length>100||/[\r\n]/.test(r);}))throw new Error('Choose 1 to 10 search regions.');
+    var rows=[];
+regions.forEach(function(region,regionIndex){
+      for(var i=0;i<3;i++)new Set(ids).forEach(function(id){
+        var rule=RULES[id]; if(i>=rule.terms.length)return;
+        rows.push({id:'service_'+id+'_'+regionIndex+'_'+i,service_id:id,label:packages[id].nazev,
+          query:rule.terms[i]+' '+region.trim(),segment:rule.segment,keywords:rule.keywords});
+      });
+    });
+    return rows;
+  }
+  function targets(config,cursor) {
+    var rows=preview(config),start=Math.max(0,Math.floor(Number(cursor)||0))%rows.length;
+    return rows.slice(start).concat(rows.slice(0,start)).map(function(row){return {
+      id:row.id,label:row.label,segment:row.segment,active:true,countries:['CZ'],keywords:row.keywords,
+      regions:[],nace_prefixes:[],data:{service_id:row.service_id,places:{dotazy:[row.query]}},service_id:row.service_id
+    };});
+  }
+  var api={DEFAULTS:DEFAULTS,preview:preview,targets:targets};
+  if(node)module.exports=api;else window.Etalon.liHuntPlan=api;
+})();
 window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
@@ -54313,16 +54448,9 @@ if (klic === 'lauUrl') doPole(el, 'lauUrl', url);
     Z.cvak('tik');
   }
 function kresliLau(el) {
-    var l = lauSpojeni();
-    var url = String(l.url || '').trim();
-    var key = String(l.key || '').trim();
-    var stav = (!url && !key) ? 'local rules on'
-      : (url && key) ? 'custom project'
-      : 'half filled, not connected';
-    doPole(el, 'lauUrl', l.url || '');
-    doPole(el, 'lauKey', l.key || '');
-    doPole(el, 'lauPodpis', l.podpis || '');
-    pis(el, 'lauPopis', 'Automation connection, ' + stav);
+    var u = window.Etalon.ucet;
+    var connected = u && u.token && u.token();
+    pis(el, 'lauPopis', connected ? 'Automation, Papayai project' : 'Automation, sign in first');
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;
   }
@@ -54337,27 +54465,27 @@ function lauTest(el) {
       }
       rekni(text);
     }
-var l = lauSpojeni();
-    var url = String(l.url || '').replace(/\/+$/, '');
-    var key = String(l.key || '');
-    if (!/^https:\/\/[^/]+\.[^/]+/i.test(url)) {
-      hlas('varovani', 'Fill in the project URL first.');
-      return;
-    }
-    if (!key) { hlas('varovani', 'Fill in the anon key first.'); return; }
+var u = window.Etalon.ucet;
+    var url = u && u.adresa && u.adresa();
+    var key = u && u.klic && u.klic();
+    var token = u && u.token && u.token();
+    if (!url || !key || !token) { hlas('varovani', 'Sign in to Papayai first.'); return; }
 hlas('varovani', 'Testing the connection...');
-    window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
-      headers: { apikey: key, Authorization: 'Bearer ' + key }
+    var access = window.Etalon.liAccess;
+    (access ? access.check(true) : Promise.reject(new Error('Automation module is not loaded.'))).then(function () {
+      return window.fetch(url + '/rest/v1/li_leads?select=id&limit=1', {
+      headers: { apikey: key, Authorization: 'Bearer ' + token }
+      });
     }).then(function (r) {
       if (r.ok) { hlas('uspech', 'Connection works. The leads table answered.'); return; }
       if (r.status === 401 || r.status === 403) {
-        hlas('pozor', 'The anon key was rejected.');
+        hlas('pozor', 'Your session was rejected. Sign in again.');
         return;
       }
-      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Run migrations 0015 to 0021.'); return; }
+      if (r.status === 404) { hlas('pozor', 'Table li_leads not found. Apply the LinkedIn migrations to the Papayai project.'); return; }
       hlas('pozor', 'The project answered ' + r.status + '.');
-    }, function () {
-      hlas('pozor', 'Could not reach the project. Check the URL and the network.');
+    }, function (error) {
+      hlas('pozor', error.message || 'Could not reach the project. Check the network.');
     });
   }
 function radkySlotu() {
@@ -64418,6 +64546,60 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   'use strict';
 var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
+var deniedAccess = 'This signed-in account has no workspace access. Ask the owner to allow it or sign in with an allowed account.';
+  var accessCache = null;
+  function accessIdentity() {
+    var u = window.Etalon.ucet;
+    return u && u.adresa && u.token ? String(u.adresa() || '') + '|' + String(u.token() || '') : '';
+  }
+  var access = window.Etalon.liAccess = {
+    message: deniedAccess,
+    allowed: function () { return !!(accessCache && accessCache.key === accessIdentity() && accessCache.allowed); },
+    check: function (force) {
+      var u = window.Etalon.ucet, key = accessIdentity();
+      if (!u || !u.token || !u.token()) return Promise.reject(new Error('Sign in to Papayai first.'));
+      if (!force && accessCache && accessCache.key === key) return accessCache.promise;
+      var cache = accessCache = {key:key,allowed:false,promise:null};
+      cache.promise = window.fetch(u.adresa() + '/rest/v1/rpc/je_nas', {
+        method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer ' + u.token(),'Content-Type':'application/json'},body:'{}'
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Could not verify workspace access (HTTP ' + r.status + ').');
+        return r.json();
+      }).then(function (member) {
+        if (member !== true) throw new Error(deniedAccess);
+        if (accessIdentity() !== key) throw new Error('Your session changed. Open the screen again.');
+        cache.allowed = true;
+        return true;
+      });
+      return cache.promise;
+    },
+    guard: function () { if (access.allowed()) return true; rekni(deniedAccess); return false; },
+    draw: function (el, original, view) {
+      if (access.allowed()) return original(el);
+      var prefix = view === 'automation' ? 'aut' : view === 'automation-accounts' ? 'acc' : '';
+      var chipKey = prefix ? prefix + 'ChipText' : 'lauChipText';
+      var errorKey = prefix ? prefix + 'Chyba' : 'chyba';
+      var boxKey = prefix ? prefix + 'ChybaBox' : 'chybaBox';
+      var requestKey = accessIdentity();
+      var chip = q(el,prefix ? prefix + 'Chip' : 'lauChip');
+      if (chip) { chip.classList.remove('uspech'); chip.classList.add('varovani'); }
+      pis(el,chipKey,'Checking access');
+      ukaz(el,boxKey,true); pis(el,errorKey,'Checking workspace access...');
+      ukaz(el,prefix ? prefix + 'Prazdno' : 'prazdno',false);
+      if (view === 'automation') { ukaz(el,'autCisla',false); ukaz(el,'autVetaBox',false); ukaz(el,'autPilot',false); }
+      access.check().then(function () {
+        if (requestKey !== accessIdentity()) return;
+        if (view === 'automation') ukaz(el,'autPilot',true);
+        original(el);
+      },function (error) {
+        if (requestKey !== accessIdentity()) return;
+        pis(el,chipKey,'Access required');
+        pis(el,errorKey,error.message);
+        ukaz(el,boxKey,true);
+        ukaz(el,prefix ? prefix + 'Nacti' : 'nacti',false);
+      });
+    }
+  };
 function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -64456,15 +64638,13 @@ function velke(s) {
     return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
   }
 function spojeni() {
-var db = D.db;
-    if (db && db.li_leads && db.li_leads.length > 0) {
-      return { lokalni: true };
-    }
-    var l = D.db.nastaveni.lautomation;
-    var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
-    var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';
-    if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
-    return { url: url, key: key };
+    var u = window.Etalon.ucet;
+    try {
+      if (u && u.adresa && u.token && u.adresa() && u.token()) {
+        return { lokalni: true, url: u.adresa(), key: u.token() };
+      }
+    } catch (e) { return null; }
+    return null;
   }
 function dotaz(s, path) {
     var controller = new AbortController();
@@ -64494,6 +64674,7 @@ function zkus(s, path) {
 var CTENI_STOJI = 60000;
   var cteno = {};
 function cti(zdroj, klic, nacitej) {
+    if (zdroj.lokalni) return Promise.resolve().then(function () { return nacitej(zdroj); });
     var plnyKlic = zdroj.url + '|' + zdroj.key + '|' + klic;
     var c = cteno[plnyKlic];
     var ted = Date.now();
@@ -64518,7 +64699,7 @@ function vetaChyby(e) {
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
     if (s === 404) return 'Table not found in the project';
-    if (s === 401 || s === 403) return 'The anon key was rejected.';
+    if (s === 401 || s === 403) return 'Your session was rejected. Sign in again.';
     if (s) return 'The project answered ' + s + '.';
     return 'The answer from the project was unreadable.';
   }
@@ -64560,9 +64741,9 @@ function kresliPrazdno(el, pripojeno, druh) {
       pis(el, 'prazdnoNadpis', v[0]);
       pis(el, 'prazdnoVeta', v[1]);
     } else {
-      pis(el, 'prazdnoNadpis', 'Connect automation in Settings');
+      pis(el, 'prazdnoNadpis', 'Sign in to Papayai');
       pis(el, 'prazdnoVeta',
-          'Paste the project URL and the anon key there, then come back.');
+          'Your Papayai account connects the automation database.');
     }
     ukaz(el, 'prazdnoTlacitko', !pripojeno);
 ukaz(el, 'prazdnoAscii', !pripojeno);
@@ -64604,9 +64785,7 @@ function stavJmeno(id) {
     return String(id || '');
   }
 function nactiLeadyLokalne(s) {
-    if (!spojeni().lokalni) return Promise.resolve([]);
-    const leady = s.db.li_leads || [];
-    const firmy = s.db.li_companies || [];
+    s = D;
     const mapaFirem = {};
     (s.db.li_companies || []).forEach(function (f) {
       if (f && f.id) mapaFirem[f.id] = f;
@@ -64638,7 +64817,7 @@ function nactiLeadyLokalne(s) {
     );
   }
 function nactiLeady(s) {
-    if (spojeni().lokalni) return nactiLeadyLokalne(s);
+    if (s && s.lokalni) return nactiLeadyLokalne(s);
     var vyber = encodeURIComponent('id,full_name,title,stage,linkedin_url,xray_url,created_at');
     var sFirmou = '/rest/v1/leads?select=' + vyber +
       encodeURIComponent(',company:companies(name,segment,job_url,job_title)') +
@@ -64859,7 +65038,7 @@ function nactiPosilaniLokalne() {
     });
   }
 function nactiPosilani(s) {
-    if (spojeni().lokalni) return nactiPosilaniLokalne();
+    if (s && s.lokalni) return nactiPosilaniLokalne();
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
       encodeURIComponent('id,kind,day,dry_run,account,detail') +
@@ -65151,7 +65330,7 @@ function nactiUctyLokalne() {
     });
   }
 function nactiUcty(s) {
-    if (spojeni().lokalni) return nactiUctyLokalne();
+    if (s && s.lokalni) return nactiUctyLokalne();
     var dnesDen = D.den(D.dnes());
     var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
     var limity = '/rest/v1/settings?select=key,value' +
@@ -65324,11 +65503,11 @@ function accKresliPrazdno(el, pripojeno) {
     if (pripojeno) {
       pis(el, 'accPrazdnoNadpis', 'No mailboxes yet');
       pis(el, 'accPrazdnoVeta',
-        'Their accounts table is empty and nothing has sent this week.');
+        'No sender accounts yet. Add one below and connect its helper.');
     } else {
-      pis(el, 'accPrazdnoNadpis', 'Connect LAutomation in Settings');
+      pis(el, 'accPrazdnoNadpis', 'Sign in to Papayai');
       pis(el, 'accPrazdnoVeta',
-        'Paste the project URL and the anon key there, then come back. ' +
+        'Your Papayai account connects the automation database. ' +
         'The key only reads: this screen runs SELECT and nothing else.');
     }
     ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
@@ -65443,7 +65622,7 @@ function nactiOdpovediLokalne() {
       maOpener: true });
   }
 function nactiOdpovedi(s) {
-    if (spojeni().lokalni) return nactiOdpovediLokalne();
+    if (s && s.lokalni) return nactiOdpovediLokalne();
     var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
     return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
       .then(function (radky) {
@@ -65504,7 +65683,7 @@ function radekOdpovedi(x) {
     var handle = handleZAdresy(adresa);
 var opener = String(x.opener_status || '').toLowerCase();
     var stav = OPENER_VETA[opener] ||
-      (opener ? velke(opener) + '.' : stavJmeno(x.stage) + ' in their pipeline.');
+      (opener ? velke(opener) + '.' : stavJmeno(x.stage) + ' in the pipeline.');
 var telo = x.title ? kratce(x.title, 90) : 'No line on this lead yet.';
     var den = x.created_at ? D.datumKratce(String(x.created_at).slice(0, 10)) : '';
 var maOdpoved = x.reply_needs_review === true ||
@@ -65552,49 +65731,12 @@ slozeni(q(el, 'repOtCesta'),
   }
 var posledniOdpovedi = null;
 function kresliOdpovedi(el) {
-    var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
-    el.dataset.tah = tah;
-var s = spojeni();
+    var s = spojeni();
     kresliChip(el, !!s);
-kresliMujOdpovedi(el);
-if (!s) {
-      slozeni(q(el, 'repSeznam'), '');
-      slozeni(q(el, 'repOtOpener'), '');
-      slozeni(q(el, 'repOtCesta'), '');
-      pis(el, 'repNCeka', '0');
-      pis(el, 'repNOdpoved', '0');
-      pis(el, 'repNKoncept', '0');
-      ukaz(el, 'nacti', false);
-      uklidChybu(el);
-      kresliPrazdno(el, false, 'replies');
-      return;
-    }
-if (!posledniOdpovedi) ukaz(el, 'nacti', true);
+    kresliMujOdpovedi(el);
+    ukaz(el, 'nacti', false);
     ukaz(el, 'prazdno', false);
     uklidChybu(el);
-cti(s, 'odpovedi', nactiOdpovedi).then(function (o) {
-      if (el.dataset.tah !== tah) return;
-      posledniOdpovedi = o;
-      ukaz(el, 'nacti', false);
-var nic = !o.seznam.length && !o.pocty.odpoved && !o.pocty.koncept &&
-        !o.pocty.ceka;
-      if (nic) {
-        slozeni(q(el, 'repSeznam'), '');
-        slozeni(q(el, 'repOtOpener'), '');
-        slozeni(q(el, 'repOtCesta'), '');
-        pis(el, 'repNCeka', '0');
-        pis(el, 'repNOdpoved', '0');
-        pis(el, 'repNKoncept', '0');
-        kresliPrazdno(el, true, 'replies');
-        return;
-      }
-      ukaz(el, 'prazdno', false);
-vykresliOdpovedi(el, o);
-    }, function (e) {
-      if (el.dataset.tah !== tah) return;
-      ukaz(el, 'nacti', false);
-      oznamChybu(el, e);
-    });
   }
 O['automation-replies'] = {
     sestav: function (el) {
@@ -65613,6 +65755,9 @@ function liArr(kolekce) {
     var p = db ? db[kolekce] : null;
     return Array.isArray(p) ? p : [];
   }
+function liNajdi(kolekce, id) {
+    return liArr(kolekce).find(function (x) { return x && x.id === id; }) || null;
+  }
 function liId(prefix) {
     return String(prefix) + Date.now().toString(36) +
       Math.floor(Math.random() * 900 + 100);
@@ -65621,9 +65766,9 @@ function liNorm(s) {
     return String(s || '').trim().toLowerCase();
   }
 function liJa() {
-    var db = liDb();
-    var n = db ? db.nastaveni : null;
-    return (n && n.ja) || 'max';
+    var u = window.Etalon.ucet;
+    var who = u && u.kdo ? u.kdo() : null;
+    return who && (who.uid || who.mail) || '';
   }
 function prevezmiFrontu() {
     var externi = Array.isArray(posledniLeady) ? posledniLeady : [];
@@ -65739,13 +65884,20 @@ function vyradMistniho(id, duvod) {
       }
     }, 'Excluded. The firm will be skipped by the next hunt.');
   }
-function zaradDoFronty(account, kind, leadIds, text) {
+function zaradDoFronty(account, kind, leadIds, text, manualReply) {
+    if (!access.guard()) return;
+    var mailbox = liNajdi('li_accounts', account);
+    if (!mailbox || mailbox.active === false) { rekni('Choose an active mailbox first.'); return; }
+    if (kind === 'message' && (!String(text || '').trim() || String(text).length > 2000)) { rekni('The message must contain 1 to 2000 characters.'); return; }
     var ja = liJa();
     var den = D.den(D.dnes());
     var vysledek = D.zmen(function (db) {
       if (!Array.isArray(db.li_jobs)) db.li_jobs = [];
       var hotovo = { pridano: 0, preskoceno: 0 };
       leadIds.forEach(function (lid) {
+        var lead = liNajdi('li_leads', lid);
+        if (kind === 'message' && !manualReply && duvodBlokaceKonceptu(lead)) { hotovo.preskoceno++; return; }
+        if (!lead || lead.stage === 'CLOSED' || lead.profile_needs_review || !/^https:\/\/(www\.)?linkedin\.com\/in\/[^/?#]+/i.test(lead.linkedin_url || '') || (kind === 'invite' && lead.stage !== 'NEW')) { hotovo.preskoceno++; return; }
         var dupl = db.li_jobs.some(function (j) {
           return j && j.account === account && j.kind === kind && j.lead_id === lid &&
             (j.status === 'navrh' || j.status === 'pending' || j.status === 'running');
@@ -65753,18 +65905,20 @@ function zaradDoFronty(account, kind, leadIds, text) {
         if (dupl) { hotovo.preskoceno++; return; }
         var uloha = {
           id: liId('lj'), account: account, kind: kind, lead_id: lid,
-          payload: {}, status: 'navrh', attempts: 0, last_error: '',
+          payload: {}, status: manualReply ? 'pending' : 'navrh', attempts: 0, last_error: '',
           requested_by: ja, kdy: den
         };
-        if (text) uloha.payload = { text: String(text).slice(0, 2000) };
+        if (text) uloha.payload = { text: String(text) };
+        if (manualReply) uloha.payload.manual_reply = true;
         db.li_jobs.push(uloha);
         hotovo.pridano++;
       });
       return hotovo;
     });
+    if (!vysledek) { rekni('Could not queue the job.'); return; }
     Z.cvak('tik');
-    rekni('Queued ' + D.cislo(vysledek.pridano) + ' as drafts, ' +
-      D.cislo(vysledek.preskoceno) + ' already waiting. Send each with Send.');
+    rekni('Queued ' + D.cislo(vysledek.pridano) + (manualReply ? ' approved message(s), ' : ' draft(s), ') +
+      D.cislo(vysledek.preskoceno) + ' already waiting.');
   }
 function pripravDavku() {
     var den = D.den(D.dnes());
@@ -65778,15 +65932,17 @@ function pripravDavku() {
       lide.forEach(function (x) {
         if (!x || x.stage !== 'NEW' || !x.linkedin_url || x.profile_needs_review) return;
         var firma = mistniFirma(db, x);
-        var ucet = null;
-        if (firma) {
+        var ucet = x.account ? ucty.find(function (u) { return u.id === x.account; }) : null;
+        if (x.account && !ucet) { hotovo.preskoceno++; return; }
+        if (!ucet && firma) {
           ucty.forEach(function (u) {
             if (ucet) return;
             var segmenty = Array.isArray(u.segments) ? u.segments : [];
             if (!segmenty.length || segmenty.indexOf(firma.segment) >= 0) ucet = u;
           });
         }
-        if (!ucet) ucet = ucty[0];
+        if (!ucet) { hotovo.preskoceno++; return; }
+        x.account = ucet.id;
         var ceka = 0;
         db.li_jobs.forEach(function (j) {
           if (j && j.account === ucet.id && j.kind === 'invite' &&
@@ -65809,7 +65965,7 @@ function pripravDavku() {
     });
     Z.cvak('tik');
     if (vysledek.bezUctu) {
-      rekni('No mailbox yet. Take over the queue first.');
+      rekni('Add an active sender in Accounts first.');
       return;
     }
     rekni('Batch ready: ' + D.cislo(vysledek.pridano) + ' invites queued, ' +
@@ -65881,54 +66037,125 @@ function dotazVlastni(path) {
       headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
       cache: 'no-store', redirect: 'error'
     }).then(function (r) {
-      if (!r.ok) return [];
+      if (!r.ok) throw { status: r.status };
       return r.json().then(function (j) {
         return Array.isArray(j) ? j : [];
-      }, function () { return []; });
-    }, function () { return []; });
+      });
+    }, function () { throw { sit: true }; });
   }
 function vetaTepe(radky) {
     if (!radky) return '';
     if (!radky.length) return 'Helper has no mailbox to watch.';
-    var zije = 0, mrtvo = 0, naposledy = '';
-    radky.forEach(function (r) {
-      var kdy = String((r && r.worker_seen_at) || '').slice(0, 16);
-      if (!kdy) { mrtvo++; return; }
-      if (!naposledy || kdy > naposledy) naposledy = kdy;
-      var stari = Date.now() - new Date(r.worker_seen_at).getTime();
-      if (isFinite(stari) && stari < 10 * 60000) zije++;
-      else mrtvo++;
-    });
-    if (zije && !mrtvo) return 'Helper is running' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
-    if (!zije && mrtvo) return 'Helper is quiet' + (naposledy ? ', last seen ' + naposledy + '.' : '.');
-    return 'Helper is partly running, last seen ' + (naposledy || 'never') + '.';
+    return radky.map(function (r) {
+      r = r || {};
+      var seen = new Date(r.worker_seen_at || '').getTime();
+      var age = Date.now() - seen;
+      var recent = isFinite(age) && age < 10 * 60000;
+      var last = isFinite(seen) ? new Date(seen).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'never';
+      var label = radky.length > 1 ? 'Helper ' + String(r.id || '') : 'Helper';
+      if (!recent) return label + ' is quiet; status is stale. Last seen ' + last + '.';
+      var status = String(r.worker_status || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      var state;
+      if (/vyhledavani bezi/.test(status)) state = 'is discovering leads; no LinkedIn messages are sent';
+      else if (/vyhledavani/.test(status)) state = 'is in discovery-only mode; no LinkedIn messages are sent';
+      else if (/nahled|nanecisto|dry.?run/.test(status)) state = 'is online in dry run; nothing is sent';
+      else if (/checkpoint|overeni|overit|challenge/.test(status)) state = 'is paused for LinkedIn verification; check the helper';
+      else if (/chyba|error|failed/.test(status)) state = 'reports an error; check the helper';
+      else if (/pracovni dob|working hours/.test(status)) state = 'is waiting for working hours';
+      else if (/fronta prazdna|queue empty/.test(status)) state = 'is online; the queue is empty';
+      else if (/odeslano|sent/.test(status)) state = 'is online; check Sends for confirmed deliveries';
+      else if (/brzda|stop|paused/.test(status)) state = 'is paused';
+      else state = 'is online; delivery is confirmed separately in Sends';
+      return label + ' ' + state + '. Last seen ' + last + '.';
+    }).join(' ');
   }
 function cipAkce(akce, id, text, zapnuto) {
     return '<button class="q-chip klik' + (zapnuto ? ' akcent' : '') + '" type="button"' +
       ' data-akce="' + akce + '" data-id="' + esc(id) + '"' +
       ' aria-pressed="' + (zapnuto ? 'true' : 'false') + '">' + esc(text) + '</button>';
   }
+function zdrojLeadu(source, fallbackTitle) {
+    if (typeof source === 'string') source = {url:source};
+    if (!source || typeof source !== 'object') return '';
+    var url;
+    try {
+      url = new URL(source.url || source.source_url || '');
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return '';
+    } catch (e) { return ''; }
+    var title = source.title || fallbackTitle || url.hostname;
+    return '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' +
+      (source.quote ? '<p class="pod">' + esc(source.quote) + '</p>' : '');
+  }
+function detailLeadu(lead, company) {
+    if (!company) company = liNajdi('li_companies', lead.company_id);
+    var data = lead.data || {}, companyData = company && company.data || {};
+    var analysis = data.analysis || {}, html = '';
+    var research = data.profileResearch || {}, personalization = data.personalization || {};
+    var blocked = duvodBlokaceKonceptu(lead);
+    if (blocked) html += '<h4>Research incomplete</h4><p class="pod">' + esc(blocked) + '</p>';
+    if (research.status === 'verified') {
+      html += '<h4>Fetched LinkedIn profile</h4><p class="pod">' + esc([research.full_name, research.current_company].filter(Boolean).join(', ')) + '</p>';
+      if (research.fetched_at) html += '<p class="pod">Fetched: ' + esc(research.fetched_at) + '</p>';
+      html += zdrojLeadu(research.url, 'Profile source');
+      var facts = Array.isArray(research.facts) ? research.facts : [];
+      html += facts.map(function (fact) {
+        if (!fact || !fact.quote) return '';
+        return '<div class="mt1"><p class="pod">' + esc(fact.text || '') + '</p>' +
+          '<blockquote>' + esc(fact.quote) + '</blockquote>' + zdrojLeadu(fact.source_url, 'Quoted source') + '</div>';
+      }).join('');
+      if (research.text) html += '<details><summary>Fetched profile text</summary><p class="pod" style="white-space:pre-wrap">' + esc(research.text) + '</p></details>';
+    } else if (research.error) html += '<p class="pod">Profile research: ' + esc(research.error) + '</p>';
+    if (personalization.reason) html += '<h4>Why this service</h4><p class="pod">' + esc(personalization.service_id || '') + ': ' + esc(personalization.reason) + '</p>';
+    var person = [lead.full_name, lead.title, company && company.name].filter(Boolean).join(', ');
+    html += '<p class="pod">' + esc(person || 'Person details are incomplete.') + '</p>';
+    var profile = zdrojLeadu(lead.linkedin_url, lead.profile_needs_review ? 'Candidate LinkedIn profile (review required)' : 'LinkedIn profile');
+    if (profile) html += '<p class="pod">' + profile + '</p>';
+    else html += '<p class="pod">Profile still needs to be found and confirmed in Leads.</p>';
+    if (analysis.summary) html += '<h4>Why this lead</h4><p class="pod">' + esc(analysis.summary) + '</p>';
+    if (analysis.pain) html += '<p class="pod">Potential need: ' + esc(analysis.pain) + '</p>';
+    if (analysis.offer_angle) html += '<p class="pod">Proposed approach: ' + esc(analysis.offer_angle) + '</p>';
+    var observations = Array.isArray(analysis.observations) ? analysis.observations : [];
+    if (observations.length) html += '<h4>Research notes</h4>' + observations.map(function (o) {
+      if (typeof o === 'string') return '<p class="pod">' + esc(o) + '</p>';
+      if (!o || !o.text) return '';
+      return '<p class="pod">' + esc(o.text) + '</p>' + zdrojLeadu(o, 'Source');
+    }).join('');
+    var audit = Array.isArray(companyData.audit) ? companyData.audit : [];
+    if (audit.length) html += '<h4>Website checks</h4>' + audit.map(function (a) {
+      var text = typeof a === 'string' ? a : a && (a.veta || a.text || a.finding);
+      return text ? '<p class="pod">' + esc(text) + '</p>' : '';
+    }).join('');
+    var sources = Array.isArray(data.sources) ? data.sources : [];
+    var sourceHtml = sources.map(function (source) { var link = zdrojLeadu(source); return link ? '<div class="pod">' + link + '</div>' : ''; }).join('');
+    var website = zdrojLeadu(companyData.website, 'Company website');
+    var job = zdrojLeadu(company && company.job_url, 'Job listing');
+    if (sourceHtml || website || job) html += '<h4>Sources</h4>' + sourceHtml + (website ? '<p class="pod">' + website + '</p>' : '') + (job ? '<p class="pod">' + job + '</p>' : '');
+    if (!analysis.summary && !observations.length && !audit.length && !sourceHtml) html += '<p class="pod">No research evidence has been saved for this lead yet.</p>';
+    var missing = Array.isArray(analysis.missing) ? analysis.missing : [];
+    if (missing.length || data.draft_error) html += '<h4>Needs review</h4><p class="pod">' + esc(missing.join('; ')) + (missing.length && data.draft_error ? '. ' : '') + esc(data.draft_error || '') + '</p>';
+    if (lead.opener) html += '<h4>' + (lead.opener_status === 'approved' ? 'Approved message' : lead.opener_status === 'sent' ? 'Sent opener' : 'Draft message, not approved') + '</h4><p class="pod" style="white-space:pre-wrap">' + esc(lead.opener) + '</p>';
+    else html += '<p class="pod">No message draft yet. The research must contain enough evidence before preparing one.</p>';
+    return '<details class="li-lead-detail mt1"><summary>Research and message draft</summary><div class="mt1">' + html + '</div></details>';
+  }
+function duvodBlokaceKonceptu(lead) {
+    var data = lead && lead.data || {};
+    if (!data.researched_at) return '';
+    if (data.research_version !== 'profile-personalization-v1') return 'Outdated automatic draft: this message was not personalized from a fetched LinkedIn profile. New research is required before approval or sending.';
+    if (!data.profileResearch || data.profileResearch.status !== 'verified') return 'A verified LinkedIn profile analysis is required before approval or sending.';
+    if (!data.personalization || data.personalization.status !== 'ready') return 'Personalization is incomplete. A supported service recommendation and message are required.';
+    if (data.draft_error) return String(data.draft_error);
+    return '';
+  }
 function radekMistniho(x, dnu) {
     var jmeno = (dnu && dnu.name) || x.full_name || 'Unnamed';
     var pod = [];
     if (x.full_name && dnu && dnu.name) pod.push(x.full_name);
     if (x.note) pod.push(x.note);
-    var akce = '';
-    if (x.profile_needs_review) {
-      akce = cipAkce('mujPotvrdProfil', x.id, 'Confirm profile', false) +
-        cipAkce('mujSpatnyProfil', x.id, 'Wrong profile', false);
-    } else {
-      akce = cipAkce('mujZaradit', x.id, 'Queue', false) +
-        cipAkce('mujPrijal', x.id, 'Accepted', false) +
-        cipAkce('mujOdpoved', x.id, 'Replied', false) +
-        cipAkce('mujPoznamka', x.id, 'Note', false) +
-        cipAkce('mujVyloucit', x.id, 'Exclude', false);
-    }
     return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
       '</span><span class="akce"><span class="q-chip mala">' +
-      esc(stavJmeno(x.stage)) + '</span>' + akce + '</span></div>';
+      esc(stavJmeno(x.stage)) + '</span></span></div>' + detailLeadu(x, dnu);
   }
 function jmenoMistniho(id) {
     var nalezeno = '';
@@ -65951,18 +66178,18 @@ function druhUlohy(kind) {
   }
 function radekUlohy(j) {
     var akce = (j.status === 'navrh')
-      ? cipAkce('mujPoslat', j.id, 'Send', false) +
+      ? cipAkce('mujPoslat', j.id, j.kind === 'message' ? 'Approve & queue message' : 'Queue', false) +
         cipAkce('mujZrusit', j.id, 'Cancel', false)
       : ((j.status === 'pending')
         ? cipAkce('mujZrusit', j.id, 'Cancel', false)
         : ((j.status === 'failed')
-          ? cipAkce('mujVratit', j.id, 'Retry', false) : ''));
+          ? (j.dispatch_outcome === 'uncertain' ? '<span class="pod">Check LinkedIn delivery</span>' : cipAkce('mujVratit', j.id, 'Retry draft', false)) : ''));
     return '<div class="q-polozka" data-radek="li_jobs:' + esc(j.id) + '">' +
       '<span class="telo"><span class="jmeno">' + esc(druhUlohy(j.kind)) + '</span>' +
       '<span class="druhy">' + esc(jmenoMistniho(j.lead_id)) +
       (j.requested_by ? ', ' + esc(j.requested_by) : '') +
       (j.last_error ? ', ' + esc(String(j.last_error).slice(0, 60)) : '') +
-      '</span></span><span class="akce"><span class="q-chip mala">' +
+      '</span>' + (j.payload && j.payload.text ? '<span class="druhy">' + esc(j.payload.text) + '</span>' : '') + '</span><span class="akce"><span class="q-chip mala">' +
       esc(j.status) + '</span>' + akce + '</span></div>';
   }
 function radekUctuMistniho(u, ceka) {
@@ -65974,6 +66201,7 @@ function radekUctuMistniho(u, ceka) {
       cipAkce('mujAutopilot', u.id, 'Autopilot', !!u.autopilot) +
       cipAkce('mujAktivni', u.id, 'Active', u.active !== false) +
       cipAkce('mujPodpis', u.id, 'Signature', !!podpis) +
+      cipAkce('mujBind', u.id, 'Use my account', false) +
       '</span></div>';
   }
 function kresliMujSeznam(el) {
@@ -66023,66 +66251,33 @@ function kresliMujUcty(el) {
   }
 function kresliMujOdpovedi(el) {
     var lide = liArr('li_leads');
-    var ulohy = liArr('li_jobs');
     var koncepty = lide.filter(function (x) {
-      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+      return x && x.opener_status === 'draft' && x.opener &&
+        x.stage === 'ACCEPTED' && !x.reply_needs_review && !duvodBlokaceKonceptu(x);
     });
-    var odeslane = {};
-    ulohy.forEach(function (j) {
-      if (j && j.kind === 'message' && j.lead_id &&
-        (j.status === 'done' || j.status === 'pending' || j.status === 'running')) {
-        odeslane[j.lead_id] = true;
-      }
-    });
-    var schvalene = lide.filter(function (x) {
-      return x && x.opener_status === 'approved' && x.opener &&
-        x.stage !== 'CLOSED' && x.stage !== 'REPLIED' && !odeslane[x.id];
-    });
-    var odpovedi = lide.filter(function (x) {
-      return x && x.reply_needs_review && x.stage !== 'CLOSED';
-    });
-    var kod = '';
-    if (schvalene.length) {
-      kod += schvalene.slice(0, 20).map(function (x) {
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
-          '<span class="druhy">approved opener, not sent yet</span></span>' +
-          '<span class="akce">' +
-          cipAkce('mujOdeslat', x.id, 'Send', false) +
-          '</span></div>';
-      }).join('');
-    }
-    if (koncepty.length) {
-      kod += koncepty.slice(0, 20).map(function (x) {
+    var kod = koncepty.slice(0, 20).map(function (x) {
         var f = null, firmy = liArr('li_companies');
         for (var i = 0; i < firmy.length; i++) {
           if (firmy[i] && firmy[i].id === x.company_id) { f = firmy[i]; break; }
         }
-        var jmeno = (f && f.name) || x.full_name || 'Unnamed';
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
-          '<span class="druhy">' + esc(String(x.opener).slice(0, 90)) + '</span>' +
-          '</span><span class="akce">' +
-          cipAkce('mujSchvalit', x.id, 'Approve', false) +
+        var data = x.data || {}, analysis = data.analysis || {};
+        var kdo = [x.full_name, x.title, f && f.name].filter(Boolean).join(' · ') || 'Unnamed lead';
+        var duvod = analysis.summary || (data.personalization && data.personalization.reason) || '';
+        return '<article class="q-karta li-review-card" data-radek="li_leads:' + esc(x.id) + '"><div class="q-karta-telo">' +
+          '<div class="li-review-head"><span><b>' + esc(kdo) + '</b>' +
+          (duvod ? '<span class="pod">' + esc(duvod) + '</span>' : '') + '</span>' +
+          '<span class="q-chip mala uspech"><i class="tecka"></i>Connection verified</span></div>' +
+          '<div class="li-review-message">' + esc(x.opener) + '</div>' +
+          '<div class="li-review-actions">' +
+          cipAkce('mujSchvalit', x.id, 'Approve & send', false) +
           cipAkce('mujUpravit', x.id, 'Edit', false) +
           cipAkce('mujZamitnout', x.id, 'Reject', false) +
-          '</span></div>';
+          '</div></div></article>';
       }).join('');
-    }
-    if (odpovedi.length) {
-      kod += odpovedi.slice(0, 20).map(function (x) {
-        return '<div class="q-polozka" data-radek="li_leads:' + esc(x.id) + '">' +
-          '<span class="telo"><span class="jmeno">' + esc(jmenoMistniho(x.id)) + '</span>' +
-          '<span class="druhy">needs review</span></span>' +
-          '<span class="akce">' +
-          cipAkce('mujPotvrdOdpoved', x.id, 'Confirm', false) +
-          cipAkce('mujZamitniOdpoved', x.id, 'Reject', false) +
-          cipAkce('mujSchuzka', x.id, 'Meeting', false) +
-          cipAkce('mujOdpovedet', x.id, 'Answer', false) +
-          '</span></div>';
-      }).join('');
-    }
-    slozeni(q(el, 'mujOdpovedi'), kod);
+    pis(el, 'mujKontrolaPocet', D.cislo(koncepty.length));
+    slozeni(q(el, 'mujOdpovedi'), kod ||
+      '<div class="prazdno li-review-empty"><b>Nothing needs your decision.</b>' +
+      '<span>The automation keeps finding people, researching them, sending invitations and checking accepted connections. A message appears here only when it is ready.</span></div>');
     obnovEditor(el);
   }
 var otevrenyEditor = null;
@@ -66134,7 +66329,15 @@ function ulozEditor(el) {
     if (ed.pole === 'note') {
       mistniUprav(ed.id, function (x) { x.note = text; }, 'Note saved.');
     } else if (ed.pole === 'opener') {
-      mistniUprav(ed.id, function (x) { x.opener = text; }, 'Opener saved as draft.');
+      mistniUprav(ed.id, function (x) {
+        x.opener = text;
+        x.opener_status = 'draft';
+        var signature = String(podpisMistniho(x.account) || '').trim();
+        var body = String(text || '').trim();
+        x.data = Object.assign({}, x.data, {
+          opener_has_signature: !!signature && (body === signature || body.endsWith('\n' + signature))
+        });
+      }, 'Opener saved as draft.');
     } else if (ed.pole === 'duvod') {
       vyradMistniho(ed.id, text);
     } else if (ed.pole === 'podpis') {
@@ -66152,6 +66355,7 @@ function ulozEditor(el) {
       if (okPodpis) { Z.cvak('tik'); rekni('Signature saved.'); }
       else rekni('That mailbox is not here anymore.');
     } else if (ed.pole === 'odpoved') {
+      if (!String(text || '').trim()) { rekni('Write an answer first.'); return true; }
       var lead = liNajdi('li_leads', ed.id);
       if (lead && lead.account) {
         var podpisA = podpisMistniho(lead.account);
@@ -66159,7 +66363,7 @@ function ulozEditor(el) {
           rekni('Set the mailbox signature first.');
           return true;
         }
-        zaradDoFronty(lead.account, 'message', [ed.id], text + '\n\n' + podpisA);
+        zaradDoFronty(lead.account, 'message', [ed.id], text + '\n\n' + podpisA, true);
       }
       else rekni('That lead has no mailbox.');
     }
@@ -66169,7 +66373,40 @@ function podpisMistniho(accountId) {
     var u = liNajdi('li_accounts', accountId);
     return (u && u.data && u.data.podpis) || '';
   }
+var approvingMessages = {};
+  function approveAndQueue(lead) {
+    if (approvingMessages[lead.id]) return approvingMessages[lead.id];
+    var auth = window.Etalon.ucet, sklad = window.Etalon.sklad;
+    var expectedText = String(lead.opener || ''), identity = accessIdentity();
+    if (!auth || !auth.token()) return Promise.reject(new Error('Sign in first.'));
+    if (!sklad || !sklad.srovnej || !sklad.stahni) return Promise.reject(new Error('Synchronization is unavailable. Reload Papayai before approving.'));
+    if (sklad.stav && sklad.stav().bezi) return Promise.reject(new Error('Synchronization is running. Wait for it to finish, then approve the message.'));
+var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
+      if (sync && sync.veta || D.fronta && D.fronta().length) throw new Error('Save synchronization has not completed. Resolve it before approving the message.');
+      if (identity !== accessIdentity()) throw new Error('Your session changed. Open the message again.');
+      return window.fetch(auth.adresa() + '/rest/v1/rpc/li_approve_message', {
+        method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},
+        body:JSON.stringify({lead_key:lead.id,expected_text:expectedText})
+      });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        if (!response.ok) throw new Error(typeof body.message === 'string' ? body.message.slice(0,300) : 'Message could not be approved and queued.');
+        if (!body.job_id || ['pending','running'].indexOf(body.status) < 0) throw new Error('The server did not confirm a queued message. Refresh before trying again.');
+        if (identity !== accessIdentity()) { body.refresh_failed=true; return body; }
+        return Promise.resolve(sklad.stahni(false)).then(function (refresh) { if (refresh && refresh.veta) body.refresh_failed=true; return body; }, function () { body.refresh_failed=true; return body; });
+      });
+    });
+    approvingMessages[lead.id] = request;
+    request.then(function () { delete approvingMessages[lead.id]; }, function () { delete approvingMessages[lead.id]; });
+    return request;
+  }
+  function queueReviewedMessage(lead) {
+    approveAndQueue(lead).then(function (result) {
+      rekni(result.refresh_failed ? 'Message approved and queued. Refresh Papayai to show the updated queue.' : 'Message approved and queued. Your helper will send this exact text when sending is available.');
+    }).catch(function (error) { rekni(error.message || 'Could not approve and queue the message.'); });
+  }
 function obsluzMistni(el, t) {
+    if (!access.guard()) return true;
     var akce = t.dataset.akce || '';
     var id = t.dataset.id || '';
     if (akce === 'prevezmi') { prevezmiFrontu(); return true; }
@@ -66195,20 +66432,20 @@ var fronta = liArr('li_leads');
       return true;
     }
     if (!id) return false;
-    if (akce === 'mujZaradit') {
-      var lead = liNajdi('li_leads', id);
-      if (lead && lead.account) zaradDoFronty(lead.account, 'invite', [id]);
-      else rekni('That lead has no mailbox.');
+    if (akce === 'mujBind') {
+      var auth = window.Etalon.ucet;
+      if (!auth || !auth.token()) { rekni('Sign in first.'); return true; }
+      window.fetch(auth.adresa() + '/rest/v1/rpc/li_bind_account', {
+        method: 'POST', headers: { apikey: auth.klic(), Authorization: 'Bearer ' + auth.token(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account_key: id })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('That mailbox belongs to another member or setup is incomplete.');
+        rekni('Mailbox linked to your account. Configure your helper with this mailbox ID: ' + id);
+      }).catch(function (e) { rekni(e.message || 'Could not link the mailbox.'); });
       return true;
     }
     if (akce === 'mujOdpoved') {
-      mistniUprav(id, function (x) { x.reply_needs_review = true; }, 'Marked. It waits in Replies.');
-      return true;
-    }
-    if (akce === 'mujPrijal') {
-      mistniUprav(id, function (x) {
-        if (x.stage !== 'CLOSED' && x.stage !== 'REPLIED') x.stage = 'ACCEPTED';
-      }, 'Marked as accepted.');
+      mistniUprav(id, function (x) { x.reply_needs_review = true; x.stage = 'REPLIED'; }, 'Marked. It waits in Replies.');
       return true;
     }
     if (akce === 'mujPoznamka') {
@@ -66220,36 +66457,16 @@ var fronta = liArr('li_leads');
       otevriEditor(el, 'li_leads', id, 'duvod', 'Why exclude', '');
       return true;
     }
-    if (akce === 'mujPotvrdProfil') {
-var lead = liNajdi('li_leads', id);
-      var profil = lead ? liNorm(lead.linkedin_url) : '';
-      var dupl = false;
-      if (profil) {
-        liArr('li_leads').forEach(function (x) {
-          if (x && x.id !== id && liNorm(x.linkedin_url) === profil) dupl = true;
-        });
-      }
-      if (dupl) {
-        rekni('That profile is already here under another lead.');
-        return true;
-      }
-      mistniUprav(id, function (x) { x.profile_needs_review = false; }, 'Profile confirmed.');
-      return true;
-    }
-    if (akce === 'mujSpatnyProfil') {
-      mistniUprav(id, function (x) {
-        x.profile_needs_review = false;
-        x.stage = 'CLOSED';
-        x.linkedin_url = '';
-      }, 'Wrong profile, lead closed.');
-      return true;
-    }
     if (akce === 'mujSchvalit') {
-mistniUprav(id, function (x) {
+var draft = liNajdi('li_leads', id);
+      if (!draft || !String(draft.opener || '').trim()) { rekni('Write the opener first.'); return true; }
+      if (duvodBlokaceKonceptu(draft)) { rekni(duvodBlokaceKonceptu(draft)); return true; }
+      if (draft.stage === 'ACCEPTED') { queueReviewedMessage(draft); return true; }
+      mistniUprav(id, function (x) {
         x.opener_status = 'approved';
         x.data = (x.data && typeof x.data === 'object') ? x.data : {};
         x.data.schvalil = { kdo: liJa(), kdy: D.den(D.dnes()) };
-      }, 'Opener approved.');
+      }, 'Draft approved. Wait for an accepted connection, then queue the message.');
       return true;
     }
     if (akce === 'mujUpravit') {
@@ -66258,7 +66475,11 @@ mistniUprav(id, function (x) {
       return true;
     }
     if (akce === 'mujZamitnout') {
-      mistniUprav(id, function (x) { x.opener = ''; x.opener_status = 'draft'; }, 'Opener rejected, drafts again.');
+      mistniUprav(id, function (x) {
+        x.stage = 'CLOSED';
+        x.data = (x.data && typeof x.data === 'object') ? x.data : {};
+        x.data.review_decision = { decision: 'rejected', by: liJa(), at: new Date().toISOString() };
+      }, 'Message rejected. This lead is closed.');
       return true;
     }
     if (akce === 'mujOdeslat') {
@@ -66267,6 +66488,8 @@ mistniUprav(id, function (x) {
         rekni('Only an approved opener goes out.');
         return true;
       }
+      if (kOdeslani.stage !== 'ACCEPTED') { rekni('Wait until this connection is accepted before sending the first message.'); return true; }
+      if (duvodBlokaceKonceptu(kOdeslani)) { rekni(duvodBlokaceKonceptu(kOdeslani)); return true; }
       if (!kOdeslani.account) {
         rekni('That lead has no mailbox.');
         return true;
@@ -66276,8 +66499,7 @@ mistniUprav(id, function (x) {
         rekni('Set the mailbox signature first.');
         return true;
       }
-      zaradDoFronty(kOdeslani.account, 'message', [id],
-        String(kOdeslani.opener) + '\n\n' + podpisO);
+      queueReviewedMessage(kOdeslani);
       return true;
     }
     if (akce === 'mujPotvrdOdpoved') {
@@ -66319,6 +66541,11 @@ mistniUprav(id, function (x) {
       return true;
     }
 if (akce === 'mujPoslat') {
+      var sendingJob = liNajdi('li_jobs', id);
+      if (sendingJob && sendingJob.kind === 'message' && !(sendingJob.payload || {}).manual_reply) {
+        var sendingBlock = duvodBlokaceKonceptu(liNajdi('li_leads', sendingJob.lead_id));
+        if (sendingBlock) { rekni(sendingBlock); return true; }
+      }
       var okPoslat = D.zmen(function (db) {
         var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
         for (var i = 0; i < ulohy.length; i++) {
@@ -66334,19 +66561,17 @@ if (akce === 'mujPoslat') {
       return true;
     }
     if (akce === 'mujVratit') {
-      var ok2 = D.zmen(function (db) {
-        var ulohy = Array.isArray(db.li_jobs) ? db.li_jobs : [];
-        for (var i = 0; i < ulohy.length; i++) {
-          if (ulohy[i] && ulohy[i].id === id && ulohy[i].status === 'failed') {
-            ulohy[i].status = 'pending';
-            ulohy[i].last_error = '';
-            return true;
-          }
-        }
-        return false;
+      var failed = liNajdi('li_jobs', id);
+      if (!failed || failed.status !== 'failed' || failed.dispatch_outcome === 'uncertain') {
+        rekni('Check the delivery on LinkedIn. Uncertain sends cannot be retried.'); return true;
+      }
+      var duplicate = liArr('li_jobs').some(function (j) { return j.lead_id === failed.lead_id && j.kind === failed.kind && ['navrh','pending','running'].indexOf(j.status) >= 0; });
+      if (duplicate) { rekni('A request for this lead already waits in Sends.'); return true; }
+      D.zmen(function (db) {
+        db.li_jobs.push({id:liId('lj'),account:failed.account,kind:failed.kind,lead_id:failed.lead_id,
+          payload:Object.assign({},failed.payload || {}),status:'navrh',requested_by:liJa(),attempts:0,last_error:'',kdy:D.den(D.dnes())});
       });
-      if (ok2) { Z.cvak('tik'); rekni('Job is back in the queue.'); }
-      else rekni('That job cannot go back.');
+      rekni('A new draft waits in Sends. Review it before sending.');
       return true;
     }
     if (akce === 'mujAutopilot') { prepniUcet(id, 'autopilot'); return true; }
@@ -66359,6 +66584,10 @@ if (akce === 'mujPoslat') {
     }
     return false;
   }
+['automation-leads','automation-sends','automation-accounts','automation-replies'].forEach(function (view) {
+    var original = O[view].kresli;
+    O[view].kresli = function (el) { return access.draw(el, original, view); };
+  });
 D.pri(function () {
     var s = spojeni();
     if (!s) {
@@ -66371,6 +66600,347 @@ D.pri(function () {
       posledniOdpovedi = null;
     }
   });
+})();
+(function () {
+  'use strict';
+  var E = window.Etalon, D = E.data, O = E.obrazovky;
+  function arr(k) { return Array.isArray(D.db[k]) ? D.db[k] : []; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function tell(s) { if (E.app) E.app.rekni(s); }
+  function id(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10); }
+  function list(v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function input(name, label, type, required) {
+    return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><input class="q-pole-vstup" name="' + name + '" type="' + (type || 'text') + '"' + (required ? ' required' : '') + ' maxlength="500"></label>';
+  }
+  function select(name, label, options) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><select class="q-pole-vstup" name="' + name + '" required>' + options + '</select></label>'; }
+  function textarea(name, label) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><textarea class="q-pole-vstup" name="' + name + '" rows="4" maxlength="2000"></textarea></label>'; }
+  function form(kind, label, fields) { return '<details class="drawer mt2"><summary class="uchop">' + label + '</summary><form class="vnitrek" data-li-form="' + kind + '">' + fields + '<button class="q-btn plny akcent mt2" type="submit">' + label + '</button><p class="pod" data-li-result role="status"></p></form></details>'; }
+  function value(f, name) { var field = f.elements.namedItem(name); return field ? String(field.value).trim() : ''; }
+  function save(f, fn) {
+    var result = D.zmen(fn);
+    var out = f.querySelector('[data-li-result]');
+    if (result === false) { out.textContent = 'Could not save. Check the connection.'; return false; }
+    out.textContent = 'Saved. Papayai is synchronizing the change.';
+    return true;
+  }
+  function normalizeProfile(s) {
+    try { var u = new URL(s); if (!/^https?:$/.test(u.protocol) || !/^(www\.)?linkedin\.com$/i.test(u.hostname) || !/^\/in\/[^/]+\/?$/.test(u.pathname)) return ''; return 'https://www.linkedin.com' + u.pathname.replace(/\/$/, '').toLowerCase(); } catch (e) { return ''; }
+  }
+  function fillOptions(host, name, rows, label) {
+    var field = host.querySelector('[name="' + name + '"]'); if (!field) return;
+    var signature = rows.map(function (r) { return r.id + ':' + label(r); }).join('|');
+    if (field.dataset.options === signature) { applyPendingAccount(field,rows); return; }
+    var old = field.value;
+    field.innerHTML = '<option value="">Choose...</option>' + rows.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(label(r)) + '</option>'; }).join('');
+    if (rows.some(function (r) { return r.id === old; })) field.value = old;
+    field.dataset.options = signature;
+    applyPendingAccount(field,rows);
+  }
+  function applyPendingAccount(field,rows) {
+    var pending = field.dataset.pendingAccount;
+    if (pending && !field.dataset.userChanged && rows.some(function (r) { return r.id === pending; })) { field.value = pending; delete field.dataset.pendingAccount; }
+  }
+  var contextFields = [['osloveni','Greeting'],['firmaPopis','Company description'],['painVeta','Observed problem'],['prikladyAgend','Examples of work'],['pozorovaniSit','Observed situation'],['situaceZakaznika','Customer situation'],['sousediVycet','Relevant neighbouring businesses'],['nalez','Website finding'],['termin1','First meeting date'],['termin2','Second meeting date']];
+  var backendKeys = ['SERPER_KEY','PLACES_KEY','PAPAYAI_NVIDIA_KEY'];
+  function backendForm() {
+    var labels = ['Serper API key','Google Places API key','NVIDIA Build API key'];
+    return form('backend','Configure discovery backend', '<p class="pod">Only the owner of the saved discovery sender can update these credentials. They are stored in the backend vault. Leave a field empty to keep its existing value. Saved credentials are never returned here. Profile analysis uses NVIDIA Build model z-ai/glm-5.3-flash.</p><p class="pod" data-li-backend-status role="status">Configuration status has not loaded.</p>' + backendKeys.map(function (key,i) {
+      return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + labels[i] + '</span><input class="q-pole-vstup" name="' + key + '" type="password" autocomplete="new-password" spellcheck="false" maxlength="4096"></label>';
+    }).join(''));
+  }
+  function backendStatus(f,status) {
+    f.querySelector('[data-li-backend-status]').textContent = backendKeys.map(function (key) { return key + ': ' + (status && status[key] === true ? 'configured' : 'missing'); }).join('; ');
+  }
+  function backendRpc(name,body) {
+    var auth = E.ucet;
+    return window.fetch(auth.adresa() + '/rest/v1/rpc/' + name,{method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json'},body:JSON.stringify(body || {})}).then(function (r) {
+      if (!r.ok) throw new Error('Backend configuration is unavailable (HTTP ' + r.status + '). Save your discovery sender first and use its owner account. The backend configuration migration must be installed.');
+      return r.json();
+    });
+  }
+  function setOutreachMode(account,enabled) {
+    var auth=E.ucet;
+    return window.fetch(auth.adresa() + '/rest/v1/rpc/li_set_outreach_mode',{method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json'},body:JSON.stringify({account_key:account,enabled:enabled})}).then(function (r) {
+      if (r.status===404) {
+        var rows=[{key:'hunt_account',value:account},{key:'autopilot_hunt',value:enabled},{key:'autopilot_invite',value:enabled},{key:'autopilot_message',value:false}];
+        if (enabled) rows.push({key:'autopilot_stop',value:false});
+        return window.fetch(auth.adresa() + '/rest/v1/li_settings?on_conflict=key',{method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).then(function (saved) {
+          if (!saved.ok) throw new Error('Could not save the safe automation switches (HTTP ' + saved.status + ').');
+          return window.fetch(auth.adresa() + '/rest/v1/li_accounts?id=eq.' + encodeURIComponent(account),{method:'PATCH',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({autopilot:enabled})});
+        }).then(function (saved) {
+          if (!saved.ok) throw new Error('Could not enable the selected helper account (HTTP ' + saved.status + ').');
+          return {ok:true,json:function(){return Promise.resolve({enabled:enabled,messages:false});}};
+        });
+      }
+      return r;
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) throw new Error(typeof body.message==='string' ? body.message.slice(0,300) : 'Could not enable automatic outreach (HTTP ' + r.status + '). Apply the latest LinkedIn migration.');
+        if (body.enabled!==enabled || body.messages!==false) throw new Error('The server did not confirm the requested safe automation mode.');
+        return body;
+      });
+    });
+  }
+  function loadBackendStatus(f) {
+    if (!f || f.liStatusLoaded || !E.ucet || !E.ucet.token()) return;
+    f.liStatusLoaded = true;
+    return backendRpc('li_discovery_config_status',{}).then(function (status) { backendStatus(f,status); }).catch(function (error) { f.querySelector('[data-li-backend-status]').textContent = error.message; f.liStatusLoaded = false; });
+  }
+  function build(view) {
+    if (view === 'nastaveni') return '<span class="lbl">Outreach provider keys</span><p class="pod mt1">Replace an expired Serper key here. The automatic discovery scheduler retries on its own; no helper restart is needed.</p>' + backendForm();
+    if (view === 'automation-accounts') return form('account', 'Add sender account', input('id','Mailbox ID used by the helper', 'text', true) + input('label','Display name','text',true) + input('signature','Message signature','text',true) + input('segments','Segments, separated by commas')) + '<p class="pod">After saving, choose Use my account on your sender. Sign in to the PC helper with the same Papayai account and mailbox ID.</p>';
+    if (view === 'automation-leads') return form('lead','Add lead', input('name','Full name','text',true) + input('company','Company name','text',true) + input('profile','LinkedIn profile URL','url',true) + select('account','Sender account','') + input('segment','Segment','text',true) + select('country','Country','<option value="CZ">Czechia</option><option value="SK">Slovakia</option>') + textarea('opener','Opener draft (optional)')) + form('editLead','Update lead profile', select('editLead','Lead','') + input('profile','LinkedIn profile URL','url',true) + select('editAccount','Sender account',''));
+    return backendForm() + form('hunt','Save and enable automatic outreach',serviceFields() + select('huntAccount','Sender account for prepared drafts','') + '<label><input type="checkbox" name="inzeraty"> Include job listings</label><p class="pod">Save once. Papayai then finds companies and people, verifies profiles, prepares personalized drafts, sends connection invitations and detects accepted connections. Search-provider credits are not capped in Papayai. LinkedIn invitations stop after 100 successful sends in a rolling seven-day window. Messages are never sent before you review them. Approving a message immediately queues that exact text for your persistent helper.</p><p class="pod" data-li-hunt-state></p><button class="q-btn mt2" type="button" data-li-run-hunt>Run discovery now</button><p class="pod">Optional first test or retry. Normal discovery continues automatically on the saved schedule.</p>') +
+      form('target','Save search target', '<input type="hidden" name="id">' + input('label','Target name','text',true) + input('segment','Segment','text',true) + input('keywords','Job keywords, separated by commas','text',true) + input('countries','Country codes, CZ or SK, separated by commas','text',true) + input('regions','Regions, separated by commas') + input('nace','NACE prefixes, separated by commas') + textarea('pain','Observed problem') + textarea('places','Places search queries, one per line')) + '<div data-li-targets class="q-seznam mt2"></div>' +
+      form('prepare','Prepare message draft',select('lead','Lead','') + select('package','Message package','<option value="automatizace">Automation</option><option value="leadgen">Lead generation</option><option value="agenti">Agents</option><option value="weby">Websites</option>') + '<p class="pod">Enter verified context for the selected package. Missing required details prevent generation. Nothing is sent until approval.</p>' + contextFields.map(function (x) { return input(x[0],x[1]); }).join(''));
+  }
+  function huntDefaults(saved) {
+    var defaults = E.liHuntPlan ? E.liHuntPlan.DEFAULTS : {};
+    return Object.assign({}, defaults, saved || {}, {mode:saved ? (saved.mode || 'manual') : 'services',intervalHours:saved ? (saved.intervalHours || 168) : defaults.intervalHours});
+  }
+  function serviceFields() {
+    var labels = {automatizace:'Automation routines',leadgen:'Lead generation',agenti:'Website AI agents',weby:'Websites'};
+    return select('huntMode','Find prospects from','<option value="services">Our services (automatic targeting)</option><option value="manual">Saved search targets</option>') +
+      '<fieldset data-li-service-fields><legend>Services to offer</legend>' + Object.keys(E.liBalicky || {}).map(function (key) { return '<label class="mt2"><input type="checkbox" name="serviceIds" value="' + esc(key) + '"> ' + esc(labels[key] || key) + '</label>'; }).join(' ') + textarea('huntRegions','Regions, one per line') + '</fieldset>' +
+      select('intervalHours','Repeat successful discovery','<option value="24">Every day</option><option value="72">Every 3 days</option><option value="168">Every week</option>') + '<p class="pod" data-li-plan-preview></p>';
+  }
+  function servicesSelected(f) { return Array.prototype.filter.call(f.querySelectorAll('[name="serviceIds"]'),function (n) { return n.checked; }).map(function (n) { return n.value; }); }
+  function drawPlan(f) {
+    var automatic = value(f,'huntMode') === 'services';
+    f.querySelector('[data-li-service-fields]').hidden = !automatic;
+    var out = f.querySelector('[data-li-plan-preview]');
+    out.textContent = '';
+    try {
+      var plan = E.liHuntPlan && automatic ? E.liHuntPlan.preview({serviceIds:servicesSelected(f),regions:value(f,'huntRegions').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean)}) : [];
+      out.textContent = automatic ? 'Search examples: ' + plan.slice(0,6).map(function (p) { return p.query; }).join('; ') : 'Papayai uses your active saved search targets below.';
+    } catch (error) { out.textContent = 'Complete your search settings: ' + String(error.message || error).slice(0,300); }
+  }
+  function huntStatus(state, config) {
+    if (!state) return 'No hunt has run yet.';
+    var detail = state.detail || '';
+    try { var counts = JSON.parse(detail); if (counts && typeof counts === 'object') detail = ['companies','leads','updated','drafts','profiles'].filter(function (key) { return typeof counts[key] === 'number'; }).map(function (key) { return counts[key] + ' ' + key; }).join(', ') + (typeof counts.reason === 'string' ? ('. ' + counts.reason.slice(0,300)) : ''); } catch (_) {}
+    var status = state.status === 'running' ? 'Finding companies and preparing drafts' : state.status === 'failed' ? 'Discovery needs attention' : 'Discovery: ' + state.status;
+    if (state.last_finished_at) status += '. Finished ' + new Date(state.last_finished_at).toLocaleString();
+    if (detail) status += '. ' + detail;
+    if (Date.parse(state.requested_at) > (Date.parse(state.last_started_at) || 0)) status += '. A new run is requested and is waiting for the Papayai backend.';
+    else if (state.status === 'failed' && state.last_finished_at) status += '. Automatic retry after ' + new Date(Date.parse(state.last_finished_at) + 15 * 60000).toLocaleString() + '. Run discovery now can request an earlier retry after a fix.';
+    else if (state.status !== 'running' && state.last_success_at) status += '. Next eligible run: ' + new Date(new Date(state.last_success_at).getTime() + Number(config.intervalHours || 168) * 3600000).toLocaleString() + ', when Hunting is enabled and the backend scheduler runs.';
+    return status;
+  }
+  var pollTimer = null, pollHost = null, pollBusy = false;
+  function pollHunt(host) {
+    pollHost = host;
+    if (pollTimer || pollBusy) return;
+    function tick() {
+      pollTimer = null;
+      var h = pollHost;
+      if (!h || !h.isConnected || window.location.hash !== '#automation') { pollHost = null; return; }
+      var f = h.querySelector('[data-li-form="hunt"]'), auth = E.ucet;
+      if (document.hidden || pollBusy || !auth || !auth.token()) { pollTimer = setTimeout(tick,10000); return; }
+      pollBusy = true;
+      var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); },15000);
+      window.fetch(auth.adresa() + '/rest/v1/li_hunt_state?select=status,detail,last_started_at,last_finished_at,last_success_at,requested_at&limit=1',{signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Hunt status is unavailable. Apply the LinkedIn migrations.'); return r.json(); }).then(function (states) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = huntStatus(states[0],f.liConfig || {}); }).catch(function (e) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = e.message; }).finally(function () { clearTimeout(timeout); pollBusy = false; pollTimer = setTimeout(tick,10000); });
+    }
+    pollTimer = setTimeout(tick,0);
+  }
+  function requestHunt(f) {
+    var auth = E.ucet;
+    if (!auth || !auth.token()) return Promise.reject(new Error('Sign in to Papayai first.'));
+    if (!f.liSaved) return Promise.reject(new Error('Save hunting settings before requesting discovery.'));
+    if (E.liAccess && !E.liAccess.allowed()) return Promise.reject(new Error(E.liAccess.message));
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); },30000);
+    return window.fetch(auth.adresa() + '/functions/v1/li-discovery',{method:'POST',signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json'},body:JSON.stringify({action:'run'})}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) {
+          if (r.status === 404) throw new Error('The Papayai discovery backend is not deployed. Deploy li-discovery before running research.');
+          var missing = Array.isArray(body.missing) ? body.missing.filter(function (key) { return backendKeys.indexOf(key) >= 0; }) : [];
+          throw new Error((typeof body.error === 'string' ? body.error.slice(0,300) : 'Could not start Papayai discovery (HTTP ' + r.status + ').') + (missing.length ? '. Configure on the backend: ' + missing.join(', ') + '.' : ''));
+        }
+        return body;
+      });
+    }).then(function (body) {
+      if (body.accepted !== true || body.execution !== 'papayai_backend') throw new Error('The backend did not accept discovery. Check Hunting, Stop all and ownership of the saved sender account.');
+      f.querySelector('[data-li-result]').textContent = 'Papayai accepted discovery. Follow the research status below; sending remains unchanged.';
+    }).catch(function (error) {
+      if (error.name === 'AbortError') throw new Error('The backend response timed out. Check discovery status before retrying; the request may already be running.');
+      throw error;
+    }).finally(function () { clearTimeout(timeout); });
+  }
+  function submit(f) {
+    if (!E.ucet || !E.ucet.token || !E.ucet.token()) throw new Error('Sign in to Papayai first.');
+    if (E.liAccess && !E.liAccess.allowed()) throw new Error(E.liAccess.message);
+    var kind = f.dataset.liForm;
+    if (kind === 'backend') {
+      var values = {};
+      backendKeys.forEach(function (key) { var v = value(f,key); if (v) values[key] = v; });
+      if (!Object.keys(values).length) throw new Error('Enter at least one credential. Empty fields keep saved values.');
+      return backendRpc('li_configure_discovery',{values:values}).then(function (status) {
+        backendKeys.forEach(function (key) { f.elements.namedItem(key).value = ''; });
+        backendStatus(f,status);
+        f.querySelector('[data-li-result]').textContent = 'Saved in the backend vault. Configuration presence is shown above; provider access is verified when discovery runs.';
+      });
+    }
+    if (kind === 'account') {
+      var accountId = value(f,'id').toLowerCase();
+      if (!/^[a-z0-9_]{1,40}$/.test(accountId)) throw new Error('Use a mailbox ID with up to 40 lowercase letters, numbers or underscores.');
+      if (arr('li_accounts').some(function (a) { return a.id === accountId; })) throw new Error('That mailbox ID already exists.');
+      save(f,function (db) { db.li_accounts.push({id:accountId,label:value(f,'label'),segments:list(value(f,'segments')),active:true,autopilot:false,data:{podpis:value(f,'signature')}}); return true; });
+    } else if (kind === 'lead') {
+      var profile = normalizeProfile(value(f,'profile'));
+      if (!profile) throw new Error('Use a LinkedIn person profile URL, for example https://www.linkedin.com/in/name.');
+      if (arr('li_leads').some(function (l) { return normalizeProfile(l.linkedin_url) === profile; })) throw new Error('This LinkedIn profile is already in Leads.');
+      var sender = arr('li_accounts').find(function (a) { return a.id === value(f,'account') && a.active !== false; });
+      if (!sender) throw new Error('Choose an active sender account.');
+      var name = value(f,'company'), norm = name.toLocaleLowerCase().replace(/\s+/g,' ').trim(), segment = value(f,'segment'), country = value(f,'country');
+      save(f,function (db) {
+        var company = db.li_companies.find(function (c) { return c.name_norm === norm && c.segment === segment && c.country === country; });
+        if (!company) { company = {id:id('lc'),name:name,name_norm:norm,segment:segment,country:country,data:{}}; db.li_companies.push(company); }
+        db.li_leads.push({id:id('ll'),company_id:company.id,full_name:value(f,'name'),linkedin_url:profile,account:sender.id,stage:'NEW',opener:value(f,'opener'),opener_status:'draft',profile_needs_review:true,reply_needs_review:false,data:{}});
+        return true;
+      });
+    } else if (kind === 'editLead') {
+      var selected = arr('li_leads').find(function (l) { return l.id === value(f,'editLead'); });
+      var editedProfile = normalizeProfile(value(f,'profile'));
+      var editedAccount = value(f,'editAccount');
+      if (!selected || !editedProfile || !arr('li_accounts').some(function (a) { return a.id === editedAccount && a.active !== false; })) throw new Error('Choose a lead, a valid profile and an active sender.');
+      if (arr('li_leads').some(function (l) { return l.id !== selected.id && normalizeProfile(l.linkedin_url) === editedProfile; })) throw new Error('This profile belongs to another lead.');
+      if (arr('li_jobs').some(function (j) { return j.lead_id === selected.id && ['navrh','pending','running'].indexOf(j.status) >= 0; })) throw new Error('Cancel drafts and pending jobs in Sends, then reload after synchronization before changing the profile or sender.');
+      var senderChanged = selected.account !== editedAccount;
+      save(f,function () {
+        selected.linkedin_url = editedProfile;
+        selected.account = editedAccount;
+        selected.profile_needs_review = true;
+        selected.opener_status = 'draft';
+        if (senderChanged) {
+          selected.opener = '';
+          selected.data = Object.assign({}, selected.data, {opener_has_signature:false});
+          delete selected.data.kontext;
+        }
+        return true;
+      });
+      if (senderChanged) f.querySelector('[data-li-result]').textContent = 'Sender changed. The old message draft was cleared. Prepare a new draft with this sender before approving it.';
+    } else if (kind === 'hunt') {
+      var u = E.ucet;
+      if (!u || !u.token()) throw new Error('Sign in first.');
+      var config = Object.assign({}, f.liConfig || {}, {inzeraty:f.elements.namedItem('inzeraty').checked,mode:value(f,'huntMode'),intervalHours:Number(value(f,'intervalHours'))});
+      if (['services','manual'].indexOf(config.mode) < 0 || [24,72,168].indexOf(config.intervalHours) < 0) throw new Error('Choose a discovery mode and interval.');
+      if (!arr('li_accounts').some(function (a) { return a.id === value(f,'huntAccount') && a.active !== false; })) throw new Error('Choose an active sender account for prepared drafts.');
+      config.serviceIds = servicesSelected(f);
+      config.regions = value(f,'huntRegions').split(/\r?\n/).map(function (r) { return r.trim(); }).filter(Boolean);
+      if (config.mode === 'services' && (!config.serviceIds.length || config.serviceIds.some(function (key) { return !Object.prototype.hasOwnProperty.call(E.liBalicky || {},key); }))) throw new Error('Select at least one available service.');
+      if (config.mode === 'services' && (!config.regions.length || config.regions.length > 10 || config.regions.some(function (r) { return r.length > 100; }))) throw new Error('Enter 1 to 10 regions, up to 100 characters each.');
+      ['tydenniLimit','serperNaBeh','serperMesicne','placesNaBeh','placesMesicne'].forEach(function (key) { delete config[key]; });
+      var account=value(f,'huntAccount');
+      return window.fetch(u.adresa() + '/rest/v1/li_settings?on_conflict=key', {method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer ' + u.token(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{key:'hunt_account',value:account},{key:'hunt_config',value:config}])}).then(function (r) {
+        if (!r.ok) throw new Error('Could not save hunting settings (HTTP ' + r.status + ').');
+        return setOutreachMode(account,true);
+      }).then(function () {
+        f.liConfig = config; f.liSaved = true;
+        f.querySelector('[data-li-result]').textContent = 'Saved and running. Research, verified profiles, invitations and acceptance checks are automatic. Messages still wait for your approval.';
+      });
+    } else if (kind === 'target') {
+      var countries = list(value(f,'countries')).map(function (c) { return c.toUpperCase(); });
+      if (!countries.length || countries.some(function (c) { return c !== 'CZ' && c !== 'SK'; })) throw new Error('Search currently supports CZ and SK.');
+      save(f,function (db) {
+        var row = db.li_targets.find(function (t) { return t.id === value(f,'id'); });
+        if (!row) { row = {id:id('lt'),active:true,data:{}}; db.li_targets.push(row); }
+        Object.assign(row,{label:value(f,'label'),segment:value(f,'segment'),keywords:list(value(f,'keywords')),countries:countries,regions:list(value(f,'regions')),nace_prefixes:list(value(f,'nace')),pain:value(f,'pain')});
+        row.data = Object.assign({},row.data,{places:{dotazy:value(f,'places').split(/\r?\n/).map(function (q) { return q.trim(); }).filter(Boolean)}});
+        f.elements.namedItem('id').value = row.id;
+        return true;
+      });
+    } else if (kind === 'prepare') {
+      var lead = arr('li_leads').find(function (l) { return l.id === value(f,'lead'); });
+      if (!lead || ['CLOSED','REPLIED'].indexOf(lead.stage) >= 0) throw new Error('Choose an open lead.');
+      var company = arr('li_companies').find(function (c) { return c.id === lead.company_id; });
+      var ctx = {ucetId:lead.account,balicekId:value(f,'package'),firmaNazev:company && company.name};
+      contextFields.forEach(function (x) { ctx[x[0]] = value(f,x[0]); });
+      if (!E.liZpravy || !E.liZpravy.renderBalicek) throw new Error('Message templates are not loaded. Rebuild the app.');
+      var rendered = E.liZpravy.renderBalicek(ctx.balicekId,ctx,D.db);
+      if (rendered.chyba) throw new Error(rendered.chyba);
+      save(f,function () { lead.opener = rendered.msg1; lead.opener_status = 'draft'; lead.data = Object.assign({},lead.data,{balicek:ctx.balicekId,kontext:ctx,opener_has_signature:true}); return true; });
+      f.querySelector('[data-li-result]').textContent = 'Draft prepared. Review and approve it in Replies.';
+    }
+  }
+  function drawTargets(host) {
+    var area = host.querySelector('[data-li-targets]'); if (!area) return;
+    var html = arr('li_targets').map(function (t) { return '<div class="row"><span class="k">' + esc(t.label) + '</span><span class="v"><button type="button" class="q-chip klik" data-li-edit="' + esc(t.id) + '">Edit</button> <button type="button" class="q-chip klik" data-li-toggle="' + esc(t.id) + '">' + (t.active === false ? 'Enable' : 'Pause') + '</button></span></div>'; }).join('');
+    if (area.dataset.html !== html) { area.innerHTML = html; area.dataset.html = html; }
+  }
+  function mount(el, view) {
+    var host = el.querySelector('[data-li-management]');
+    if (!host) {
+      host = document.createElement('section'); host.setAttribute('data-li-management',view); host.className = 'deska-bok'; host.innerHTML = build(view);
+      var stage = el.querySelector('.stage') || el; stage.appendChild(host);
+      host.addEventListener('submit',function (event) { var f = event.target.closest('[data-li-form]'); if (!f) return; event.preventDefault(); try { Promise.resolve(submit(f)).catch(function (error) { f.querySelector('[data-li-result]').textContent = error.message; tell(error.message); }); } catch (error) { f.querySelector('[data-li-result]').textContent = error.message; tell(error.message); } });
+      host.addEventListener('input',function (event) { var f = event.target.closest('[data-li-form="hunt"]'); if (f) f.liSaved = false; });
+      host.addEventListener('change',function (event) {
+        if (event.target.name === 'huntAccount') { event.target.dataset.userChanged = 'yes'; delete event.target.dataset.pendingAccount; }
+        var changedHunt = event.target.closest('[data-li-form="hunt"]'); if (changedHunt) changedHunt.liSaved = false;
+        if (['huntMode','serviceIds','huntRegions'].indexOf(event.target.name) >= 0) drawPlan(event.target.closest('form'));
+        if (event.target.name !== 'editLead') return;
+        var lead = arr('li_leads').find(function (l) { return l.id === event.target.value; });
+        var f = event.target.closest('form');
+        if (lead && f) { f.elements.namedItem('profile').value = lead.linkedin_url || ''; f.elements.namedItem('editAccount').value = lead.account || ''; }
+      });
+      host.addEventListener('click',function (event) {
+        var run = event.target.closest('[data-li-run-hunt]');
+        if (run) {
+          var hunt = run.closest('[data-li-form="hunt"]');
+          run.disabled = true;
+          requestHunt(hunt).catch(function (error) { hunt.querySelector('[data-li-result]').textContent = error.message; tell(error.message); }).finally(function () { run.disabled = false; });
+          return;
+        }
+        var toggle = event.target.closest('[data-li-toggle]');
+        if (toggle) { if (E.liAccess && !E.liAccess.guard()) return; D.zmen(function () { var t = arr('li_targets').find(function (r) { return r.id === toggle.dataset.liToggle; }); if (t) t.active = t.active === false; return !!t; }); return; }
+        var edit = event.target.closest('[data-li-edit]'); if (!edit) return;
+        var row = arr('li_targets').find(function (t) { return t.id === edit.dataset.liEdit; });
+        var f = host.querySelector('[data-li-form="target"]');
+        ['id','label','segment','keywords','countries','regions','pain'].forEach(function (k) { f.elements.namedItem(k).value = Array.isArray(row[k]) ? row[k].join(', ') : row[k] || ''; });
+        f.elements.namedItem('nace').value = (row.nace_prefixes || []).join(', '); f.elements.namedItem('places').value = row.data && row.data.places ? (row.data.places.dotazy || []).join('\n') : ''; f.parentNode.open = true;
+      });
+    }
+    fillOptions(host,'account',arr('li_accounts').filter(function (a) { return a.active !== false; }),function (a) { return a.label || a.id; });
+    fillOptions(host,'editAccount',arr('li_accounts').filter(function (a) { return a.active !== false; }),function (a) { return a.label || a.id; });
+    fillOptions(host,'huntAccount',arr('li_accounts').filter(function (a) { return a.active !== false; }),function (a) { return a.label || a.id; });
+    fillOptions(host,'editLead',arr('li_leads'),function (l) { return l.full_name || l.id; });
+    fillOptions(host,'lead',arr('li_leads').filter(function (l) { return ['CLOSED','REPLIED'].indexOf(l.stage) < 0; }),function (l) { return l.full_name || l.id; });
+    drawTargets(host);
+    loadBackendStatus(host.querySelector('[data-li-form="backend"]'));
+    var huntForm = host.querySelector('[data-li-form="hunt"]');
+    var auth = E.ucet;
+    if (huntForm && host.dataset.huntLoaded === 'yes') pollHunt(host);
+    if (huntForm && !host.dataset.huntLoaded && auth && auth.token()) {
+      host.dataset.huntLoaded = 'yes';
+      window.fetch(auth.adresa() + '/rest/v1/li_settings?select=key,value&key=in.(hunt_account,hunt_config)', {headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Could not load hunting settings.'); return r.json(); }).then(function (rows) {
+        var settings = {}; rows.forEach(function (r) { settings[r.key] = r.value; });
+        var config = huntDefaults(settings.hunt_config);
+        huntForm.liConfig = config;
+        huntForm.liSaved = !!settings.hunt_config;
+        huntForm.elements.namedItem('huntMode').value = config.mode;
+        huntForm.elements.namedItem('intervalHours').value = config.intervalHours || 168;
+        huntForm.elements.namedItem('huntRegions').value = (config.regions || []).join('\n');
+        Array.prototype.forEach.call(huntForm.querySelectorAll('[name="serviceIds"]'),function (field) { field.checked = (config.serviceIds || []).indexOf(field.value) >= 0; });
+        drawPlan(huntForm);
+        var accountField = huntForm.elements.namedItem('huntAccount');
+        if (!accountField.dataset.userChanged) {
+          accountField.dataset.pendingAccount = settings.hunt_account || '';
+          applyPendingAccount(accountField,arr('li_accounts').filter(function (a) { return a.active !== false; }));
+        }
+        huntForm.elements.namedItem('inzeraty').checked = !!config.inzeraty;
+        pollHunt(host);
+      }).catch(function (e) { huntForm.querySelector('[data-li-result]').textContent = e.message; });
+    }
+  }
+function install() {
+    ['automation-accounts','automation-leads','automation','nastaveni'].forEach(function (view) {
+      var screen = O[view]; if (!screen || screen.liManagement) return;
+      var original = screen.kresli; screen.liManagement = true;
+      screen.kresli = function (el) { original(el); mount(el,view); };
+    });
+  }
+  install(); D.pri(install);
+  document.addEventListener('DOMContentLoaded',install);
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -66643,7 +67213,7 @@ function konceptyCekaji(k) {
     var out = [];
     if (!k.maLi) return out;
     var koncepty = k.liLide.filter(function (x) {
-      return x && x.opener_status === 'draft' && x.opener && x.stage !== 'CLOSED';
+      return x && x.opener_status === 'draft' && x.opener && x.stage === 'ACCEPTED';
     });
     if (koncepty.length < PRAH.konceptyKusy) return out;
     out.push(nalez({
@@ -66656,20 +67226,7 @@ function konceptyCekaji(k) {
     return out;
   }
 function profilyKPotvrzeni(k) {
-    var out = [];
-    if (!k.maLi) return out;
-    var ceka = k.liLide.filter(function (x) {
-      return x && x.profile_needs_review && x.stage !== 'CLOSED';
-    });
-    if (!ceka.length) return out;
-    out.push(nalez({
-      id: 'LI-PROFILY', pravidlo: 'LI-PROFILY', druh: 'posun',
-      nadpis: 'Profiles wait for confirmation',
-      veta: k.fmt.kusy(ceka.length, 'profile') + ' matched by name only',
-      castka: 0, dnu: 0, kam: 'automation-leads',
-      rozpad: [radek('Waiting', k.fmt.kusy(ceka.length, 'profile'))]
-    }));
-    return out;
+return [];
   }
 function odezva(k) {
     var firmy = {};

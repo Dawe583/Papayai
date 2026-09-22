@@ -4,3 +4,5 @@
 profil/
 # Denik behu. Cte se na miste, necommituje se.
 denik*.log
+
+node_modules/

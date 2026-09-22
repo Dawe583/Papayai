@@ -64,7 +64,7 @@ function main() {
 
   /* 4. Pravidla fronty. */
   const rucni = { kind: 'invite', requested_by: 'max' };
-  kontrola('rucni vzdy', fronta.smiUloha(rucni, { stop: true }, 0) === true);
+  kontrola('rucni respektuje stop', fronta.smiUloha(rucni, { stop: true }, 0) === false);
   const auto = { kind: 'invite' };
   kontrola('stop blokuje', fronta.smiUloha(auto, { stop: true, autopilotUctu: true }, 0) === false);
   kontrola('pozvanka autopilot', fronta.smiUloha(auto, { stop: false, autopilotUctu: true }, 0) === true);
@@ -106,9 +106,9 @@ function main() {
   const ted = Date.now();
   const uklid = fronta.uklidRozhodni;
   kontrola('cerstvy bezi', uklid(1, ted - 60000, ted) === null);
-  kontrola('stary zpet', uklid(1, ted - 20 * 60000, ted) === 'pending');
+  kontrola('stary bez opakovani', uklid(1, ted - 20 * 60000, ted) === 'failed');
   kontrola('po tretim pad', uklid(3, ted - 20 * 60000, ted) === 'failed');
-  kontrola('bez data zpet', uklid(0, 0, ted) === 'pending');
+  kontrola('bez data bez opakovani', uklid(0, 0, ted) === 'failed');
 
   /* 8. Denik pise radek s casem (do docasneho umisteni se netestuje
      zapis na disk: denik nesmi polozit beh, to staci vedet ze cteni). */
@@ -132,7 +132,7 @@ function main() {
 
   /* 10. Ziva pojistka: klikaci metody jsou kostry, --live se proto
      vubec nespousti. Kdo ji prepne bez overeni, prebira ucet. */
-  kontrola('live neni hotove', require('./prohlizec').Prohlizec.liveHotovo() === false);
+  kontrola('live adapter dostupny', require('./prohlizec').Prohlizec.liveHotovo() === true);
 
   /* 11. Vyber follow-upu bez site. Odpovezene a zavrene se necha byt,
      bez odeslane zpravy neni na co navazovat. */

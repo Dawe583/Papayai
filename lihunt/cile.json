@@ -1,11 +1,8 @@
 {
   "verze": 1,
   "inzeraty": false,
-  "tydenniLimit": 60,
   "serperNaBeh": 120,
-  "serperMesicne": 500,
   "placesNaBeh": 40,
-  "placesMesicne": 200,
   "cile": [
     {
       "id": "admin-cz",
