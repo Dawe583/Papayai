@@ -1,22 +1,22 @@
-# Graph Report - Papayai  (2026-09-22)
+# Graph Report - Papayai-prime-design  (2026-09-23)
 
 ## Corpus Check
-- 362 files · ~1,093,969 words
+- 335 files · ~5,656,846 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 52 file(s) not represented in the graph (top: .css 17, (none) 11, .xml 5)
+- Unclassified: 66 file(s) not represented in the graph (top: .css 17, .log 14, (none) 12)
 
 ## Summary
-- 7991 nodes · 18472 edges · 421 communities (392 shown, 29 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 2149 edges (avg confidence: 0.86)
+- 7983 nodes · 18532 edges · 416 communities (357 shown, 59 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 2138 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ac5c4381`
+- Built from commit: `5b828dd6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- fn
+- .get
 - 40-obchod.js
 - z
 - pohyb.js
@@ -43,15 +43,15 @@
 - 70-board.js
 - projdi.js
 - sklad.js
-- dnes
-- ro
+- dnesObvolat
+- gh.js
 - properties
 - lihunt/sber.js
 - tabulka.js
 - brief.js
-- hledej
+- dnes
 - 60-vyhled.js
-- 80-revize.js
+- p
 - EtalonShadow
 - A
 - 05-graf.js
@@ -59,10 +59,10 @@
 - EtalonSkin
 - data.js
 - Medailon
-- View
+- EtalonDock
 - 70-terminy.js
 - 98-bydleni.js
-- hlavniUkon
+- fe
 - index-M0RJ9pVm.js
 - Modul Výhled
 - bezPohybu
@@ -81,11 +81,11 @@
 - Mapa dvanácti modulů
 - povel.js
 - tym/sber.js
-- Lenis, plynulé rolování na PC
-- gh.js
+- tym.json, tvar souboru klíč po klíči
+- bezSite
 - Agent Lovec
 - 96-lautomation.js
-- me
+- o
 - tm
 - Vlna 10: data se nesynchronizují, logo se nekreslí, nabídka na telefonu
 - ucet.js
@@ -94,15 +94,15 @@
 - smycka.js
 - kokonut.js
 - prerovnej
-- 42-denik.js
-- SwiftUI
+- shoda.js
+- EtalonRule
 - publikuj.js
-- mezery.js
+- Ic
 - sync.js
 - Jeden zdroj světla pod 145 stupni
 - Značka Etalonu (vektor SVG)
 - Proposals (Nabídky)
-- l
+- main
 - store.py
 - Design a pohyb: víc než text
 - Drzitel
@@ -113,31 +113,31 @@
 - cara
 - Obrazovka Settings
 - kresliNastaveni
-- 08-prehled.js
+- motion.js
 - stul.js
 - Actions (Úkony)
 - Vlna 9: první ostrý build na App Store, iPhone i MacBook, a web zůstává
-- shoda.js
+- slotyKresli
 - check.js
 - Content
 - audit.js
 - zvuk.js
 - kresby.js
-- main
+- 0001_zaklad.sql
 - GitHub (snímek činnosti)
 - stav
-- zakazka
+- report
 - Paušál u zakázek ve fázi péče
 - kresba.js
 - Klient
-- zDne
+- odtok
 - hunter/vzorek/odpovedi.js
+- jdi
 - main
-- skeu-test.js
 - Papayai pro iOS a macOS, obal kolem sestavené appky
 - issues
-- vykresli
-- esc
+- 0015_li_schema.sql
+- 20260907211436_quant_security_integrity_hardening.sql
 - commitu
 - dnuPrace
 - issuesZavrenych
@@ -152,7 +152,7 @@
 - Cash (pokladna)
 - gh
 - id
-- hustota
+- .add
 - kdy
 - Agent A, Lovec
 - vendor-BE574ogG.js
@@ -173,14 +173,14 @@
 - Zvuk a haptika
 - Etapa 3: zápis
 - Etapa 4: obchod
-- motion.js
+- install-nasucho.js
 - soucastky.js
-- den
-- Vlna 18: text, který nikam nepřetéká, Surface s tloušťkou, SEO a CRM jako řetěz a data, Prime Agent tam, kde má klíč
+- zmen
+- 11. Odpověď na otázku 13: které projekty z GitHubu
 - m
 - 74-ucet.js
 - Slovník: čeština do angličtiny
-- Privacy Policy
+- Smerovac
 - Outreach (návrhy prvního oslovení)
 - Vlna 11: Liquid Glass na úrovni Applu, nová lišta a zamčená deska
 - nasucho.py
@@ -194,7 +194,7 @@
 - Dodělání mainu: návrh designu a backend automatizací
 - 97-pravidla.js
 - dom-1.8.0.umd.min.js
-- EtalonMedallionBody
+- View
 - seo/overit.js
 - Vlna 6: liquid glass na celé appce, ruční faktury a výdaje, překopaná kompozice
 - pust
@@ -203,17 +203,17 @@
 - .application
 - pustStisk
 - lihunt/overit.js
-- 2. Kolo oprav (2. září)
+- lihunt/zapis.js
 - Vlna 5B: Kalendar a Lovce na OpenRouteru s web search
 - Vlna 5A: prémiový design. Rytmus, report s exporty, grafy v2, komponenty v2
 - 65-kalendar.js
 - ey
 - Průzkum: trh a konkurence
-- OpenCode master prompt — Papayai complete Liquid Glass rebuild
+- OpenCode master prompt - Papayai complete Liquid Glass rebuild
 - seo/nasucho.js
 - recenze.js
 - ref_node_assert
-- Volitelna rucni souborova predavka Hunteru
+- opener.js
 - index.ts
 - a
 - seo/spolecne.js
@@ -223,28 +223,28 @@
 - Obal
 - .webView
 - PapayaiApp.swift
-- jdi
-- lihunt/zapis.js
+- skin
+- smazUcet
 - Kompletní designový upgrade Papayai, 13. září 2026
 - 99-provoz.js
-- Tr
+- al
 - fj
 - 41-seo.js
 - Značky jistoty (ověřeno, pravděpodobné, odhad)
 - Papayai LinkedIn Helper – běh na pozadí (24/7)
 - Vlna 17: plnohodnotné CRM a SEO, nové grafy, bílý 3D skeuomorfismus jako výchozí
 - Vlna 13: sklo skrz naskrz, kalendář na střed, data jedině v databázi
-- Q: How should Papayai's mobile launcher and menu stay responsive while preserving its neumorphic depth?
-- Tasks
+- bokSoucty
+- console-design-test.js
 - Mezera na trhu je úzká
 - 73-pripojeni.js
-- .get
+- bt
 - items
 - tymZpracuj
 - en
 - index.js
-- Q: What changed in the September 8 console rebuild and what must UI gates measure?
-- opener.js
+- polozkaSlibu
+- otevriVolicDatumu
 - seo/sber.js
 - build.py
 - properties
@@ -256,13 +256,13 @@
 - t
 - navrhy
 - pretek.js
-- cisloKrok
+- rozsah
 - extrakt.js
-- zm
-- rekni
+- mozek-nasucho.js
+- kresliVsePlatby
 - hodnoceni.js
 - Prohlizec
-- al
+- ro
 - 09 Mozek
 - Etapa 5: nativní iOS
 - ref_path
@@ -274,17 +274,17 @@
 - properties
 - stitky
 - properties
-- ke
+- G_
 - mn
-- tym.json, tvar souboru klíč po klíči
-- Yv
+- u
+- zm
 - seo/schema.json
 - skore
-- tukniNaNabidku
-- kresliWeb
-- osaz
+- cisloKrok
+- K_
+- prored
 - lovec/mozek.js, jediné dveře k modelu
-- Grafy jako přístrojová plocha — 6. září 2026
+- Grafy jako přístrojová plocha - 6. září 2026
 - fn
 - strom
 - OpenSEO v Papayai
@@ -292,22 +292,22 @@
 - Dráhy a výhradní vlastnictví
 - Kůže Surface
 - Varianta 2: produkt na prodej
-- CRM podle Odoo, 5. září 2026
+- Vlna 16: business jde ovladat z appky a komponenty jsou na obrazovkach
 - seoKlik
 - tym/schema.json
 - premium.js
 - properties
-- stahni
+- Prime design variant, 22. zari 2026
 - esc
 - 1.2 Tvary datovych kolekci
-- bez_ukazky
+- sestav_appku
 - dobaOdchodu
 - prepinac
 - pr
 - Premium charts and clean tables implementation plan
 - Stavba appky Papayai
 - id
-- Q: Proc bylo Papayai Menu prerostle a ikony neviditelne?
+- otevri
 - posudek
 - stranek
 - Brány Papayai
@@ -315,122 +315,109 @@
 - url
 - Žádné pomlčky
 - Pomocnik: ruce na domacim pocitaci
-- kresliVsePlatby
-- seoParseGsc
+- Level
+- 0008_business_provoz.sql
 - navesitPrvek
 - SyntaxeSpadla
-- Q: Where did the white frames around headline numeric summaries come from?
+- 0007_business_lide.sql
 - Pole kdo, majitel u záznamů
-- Q: How is the personal dsak.tech website integrated into Papayai SEO?
-- Q: Why did a real seo.json audit expose a Radar margin regression?
-- Q: Why did Vercel fail after adding an npm build script?
-- Q: Resume September 17 automation upgrades: what was fixed and what remains?
+- 0016_li_limity.sql
+- 0002_prihlaseni.sql
+- 0013_crm_seo.sql
+- 1. Kde stojíme (naměřené)
 - Vlna 48: vizuální soudržnost, čisté Menu a motion
 - brany.js
-- Q: Kompozice gate: proč Radar okraj 23 proti 1 na 1440/1920 a Report hustota 10.0/7.5 proti 10.9/8.2, a jaká je minimální poctivá oprava?
+- Lov hledani: novi lide do fronty, kazdy tyden sami
 - castka
 - nadpis
-- Q: Kde jsou novy prehled, male menu a grafy po D11?
+- zKolecka
 - veta
-- sPodpisem
-- prehled
+- hustota
+- denZUtc
 - drift
 - nalezy
 - Zpravy: schvalene balicky a pravidla prace s nimi
 - install.sh
-- p
+- SEO: řetěz, který jednou týdně přečte weby a zapíše /seo.json
 - Design upgrade: Vanilla Quiet Tactile, 6. září 2026
 - po
 - OpenRouter jako druhá plnohodnotná cesta
 - Pokyny pro Codex v tomhle repozitáři
-- data
+- Vlna 18: text, který nikam nepřetéká, Surface s tloušťkou, SEO a CRM jako řetěz a data, Prime Agent tam, kde má klíč
 - Rozhodnutí k Liquid Glass rebuildu, 7. zari 2026
-- l2
+- Rt
 - Console rebuild: backend lane
 - Strategie skrtici migrace, 7. zari 2026
 - Závěrečný report: Liquid Glass rebuild, 7. září 2026
 - detail
 - Fakturoid
-- Swift Package EtalonUI
-- Q: Kde je dokonceny neumorphism a proc Calls nerespektovalo plan kontaktu?
-- velke
-- slotyPole
-- ms
-- neuChip
-- kartaStohu
+- 9. Příloha: co udělala fáze 0 (commit d593ef7)
+- Prime navigation implementation
+- Q: Jak se overuje Prime design varianta bez zasahu do Hermese?
+- usadPopisStredu
+- public.aktivity
+- github.js
 - Console charts, 8 September 2026
 - CRM and SEO console rebuild
-- q
-- mesicniMrizka
 - Console rebuild, 8 September 2026
 - Vlna 19: fact list pro kronikara (integrator, 10.9.2026)
-- Q: Why does CRM diary not survive reload after database migration?
-- Q: Proc stage v appce nevidi boky pod [data-panel] s display:contents a co s tim
-- Q: Proc tym nasucho selhavalo v noci a jak se to opravilo
-- Q: Nastav trvalou paměť Papayai, používej Graphify a přenes nástroje z Claude Code do Codexu.
-- Q: Je Papayai stále offline-first a ukládá provozní data lokálně?
-- Q: Where is the Wave18 Surface CRM SEO implementation from Codex?
-- Q: Jak vlna 17 uchovává hlavní skeuomorfní vzhled a jak jej ověřit?
-- Spec: insight-surfaces
+- 0003_doplnky.sql
+- 0010_dph_a_vazby.sql
+- public.ukoly
+- Povinné brány (build.py, check.js, projdi.js, nasucho.js)
+- M1. Sedm business kolekcí se ztrácelo při každém načtení stránky
+- Zdroj
+- 0014_automation_local.sql
 - cestaPlochy
-- Spec: relationship-surfaces
-- Q: How was Papayai rebuilt as a 15 module 3D console with Bklit inspired charts?
-- Q: Why do Runway chart month labels grow and weighted outlook fall below committed without pipeline?
-- Q: Jak sjednotit logo Home se zavaděčem a lehce povýšit komponenty Home podle bklitui bez instalace React balíčku?
+- 0005_tym_snimek.sql
+- public.smaz_ucet
+- li_jobs_pending_unique
 - kdo
 - nadpis
-- Spec: workflow-boards
+- li_jobs_pending_unique
 - Papayai
-- Mapa obrazovek do nove IA, 7. zari 2026
 - repo
 - vetev
-- Mapa schopností: interaktivní pracovní plochy
+- prime-design-ux/report.md
 - floating-ui/README.md
 - linetapp/sw.js
 - Draha D2: ikony a znacka (vlna 19)
-- Q: How should Papayai add global premium motion without breaking mobile gestures and Surface geometry?
-- kresliPoptavku
-- Q: How to align dashboard logo with loading page and apply a light premium UI upgrade?
-- Pe
+- esc
 - prekresli
 - naStole
 - Papayai: dokonceni console rebuild (vlna 19)
-- Q: How can a late Papayai CSS layer reliably restyle active desktop dock slots without creating a contrast mismatch?
-- Q: Jaký je stav přestavby designu a co zbývá dokončit (září 2026, console rebuild)?
-- Q: Jak se na tomto stroji serializuji build a brany Papayai?
-- Q: Konflikt bran premium-nasucho (48px cil na telefonu) a shoda --prisne (ruzna vyska telefon vs stole): jak ho resit?
-- Q: Proc brana pomlcek nechyta &minus; v HTML a jak se to naslo a opravilo?
-- Q: Proc hustota Reportu neklesa při zuzeni sloupce a co ji opravdu drzi?
-- Q: Galerie nahled/index.html nema Floating UI pred kresba.js porusuje to slib console-charts.md?
-- Q: Integratorsky browser pass pro CRM/SEO slib z console-crm-seo.md: edit kontaktu a potvrazene mazani karty
+- public.li_accounts
+- public.li_actions
+- public.li_companies
+- public.li_leads
+- public.li_targets
+- public.zakazky
+- public.firma
 - app.js
-- Q: Jak ma agent reagovat, kdyz build nebo brana opakovane selze?
+- public.firma
 - A1.md
 - A2.md
 - A3.md
 - A4.md
-- skin
-- profilNahoru
-- slotyKresli
-- hunter/schema.json
+- public.platby
+- public.ukoly
 - seoZpracuj
-- Q: Jak v Papayai overit Apple minimum 44 bodu pro nenapadne textove ovladace?
+- public.li_jobs
 - Ekonomika stavby nevychází
 - Apple principy pro Papayai
-- Q: Jak v Papayai bezpecne pridat novou skupinu do vzorniku 35-knihovna, kdyz ma check.js branu preteceni
+- public.li_search_usage
 - D3: Vzornik konzolovych soucastek
-- Q: How should Papayai keep large Clients directories fast while preserving complete filtering, accurate relationship priority, and responsive Surface layout?
-- denNeboNic
-- Q: How should Papayai fix disappearing donut hover, unbounded panels, black Command selection, tactile controls and ASCII icons without adding card slop?
+- public.li_settings
+- public.firma
 - Datová vrstva (IndexedDB, SwiftData)
 - dnu
 - icons/README.md
 - tydny
-- esc
+- lgAuditHtml
+- public.platby
 - sw.js
-- Q: Jak oddělit tabulky a datové seznamy od pozadí bez card slopu a zachovat kruhové grafy bez boxu?
-- Q: How are compact Menu and nested table panels verified without animation artifacts?
-- ukaz
+- public.povoleni
+- public.li_search_usage
 
 ## God Nodes (most connected - your core abstractions)
 1. `tb()` - 363 edges
@@ -445,6 +432,8 @@
 10. `esc()` - 46 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `1.7 Prime Agent` --references--> `maKlic()`  [INFERRED]
+  docs/41-vlna18.md → hunter/mozek.js
 - `Jak se to měřilo` --references--> `otisk()`  [INFERRED]
   supabase/functions/lovec-hunt/README.md → hunter/zdroje/portaly.js
 - `M7. Šest business obrazovek v MODULY` --references--> `MODULY()`  [INFERRED]
@@ -452,8 +441,6 @@
 - `1. Repozitář je nalezený a NENÍ přečtený` --references--> `repa()`  [INFERRED]
   docs/36-leadautomatizace.md → preview/app.js
 - `5. Anglicky je jenom to, co je vidět` --references--> `kusy()`  [INFERRED]
-  docs/20-upgrade.md → preview/data.js
-- `Vlna 2: obrazovky. Čtyři agenti, souběžně` --references--> `kusy()`  [INFERRED]
   docs/20-upgrade.md → preview/data.js
 
 ## Import Cycles
@@ -477,31 +464,31 @@
 - **Dark monochrome brand system shared by all raster icons** — icons_icon_512_papayai_brandmark, icons_icon_512_dark_monochrome_identity, icons_icon_192_superellipse_tile, icons_favicon_32_glyph_simplification [INFERRED 0.85]
 - **Samonosnost: nic nesahá na síť** — readme_data_v_telefonu, preview_lenis_readme_bez_cdn, preview_pismo_readme_subset, readme_github_pripojeni [INFERRED 0.85]
 
-## Communities (421 total, 29 thin omitted)
+## Communities (416 total, 59 thin omitted)
 
-### Community 0 - "fn"
-Cohesion: 0.12
-Nodes (4): fn(), fs(), Is(), Ns()
+### Community 0 - ".get"
+Cohesion: 0.06
+Nodes (30): ai(), animateVisualElement(), dl(), dn(), fn(), fs(), ga(), gi() (+22 more)
 
 ### Community 1 - "40-obchod.js"
-Cohesion: 0.06
-Nodes (25): 3.4 CRM dokončení, crmFollowup(), crmNabidkaZeSablony(), crmWinLoss(), dojedNaMisto(), kontextNabidek(), kontextVzorku(), kpHistorie() (+17 more)
+Cohesion: 0.05
+Nodes (41): Přenesené chování a místní pravidla, crmDalsiKontakty(), crmDen(), crmNabidkaZeSablony(), crmNastavFollowup(), crmUkonciNabidku(), crmWinLoss(), dnuTicha() (+33 more)
 
 ### Community 2 - "z"
 Cohesion: 0.13
-Nodes (41): z, A(), cisloZPole(), ctiPsanyDen(), dorovnejTecky(), jdeFakturoid(), jeEtalon(), konecUprav() (+33 more)
+Nodes (41): z, A(), cisloZPole(), ctiPsanyDen(), jdeFakturoid(), jeEtalon(), konecUprav(), kresliPravidla() (+33 more)
 
 ### Community 3 - "pohyb.js"
-Cohesion: 0.09
-Nodes (36): 1.3 Sonda přetékání textu: hrubé číslo a skutečné číslo, 3.6 Skilly a nástroje: co se přijímá, co se odmítá, a výklad awesome-design, chyba(), cislo(), cukni(), deska(), dojedVse(), dorazDolu() (+28 more)
+Cohesion: 0.11
+Nodes (25): chyba(), cislo(), doskok(), formatPocet(), jeCifra(), karta(), klapky(), klapni() (+17 more)
 
 ### Community 4 - "Typography.swift"
-Cohesion: 0.09
-Nodes (15): EtalonHeroStyle, EtalonInkTone, EtalonLabelStyle, EtalonNumStyle, EtalonSlotNameStyle, EtalonTextStyle, EtalonTitleStyle, EtalonUnitStyle (+7 more)
+Cohesion: 0.11
+Nodes (12): EtalonRaised, EtalonHeroStyle, EtalonInkTone, EtalonLabelStyle, EtalonNumStyle, EtalonSlotNameStyle, EtalonTextStyle, EtalonTitleStyle (+4 more)
 
 ### Community 5 - "10-cas.js"
-Cohesion: 0.09
-Nodes (44): A(), argument(), fazeZapnute(), hintKlienta(), kresliFazoveFiltry(), kresliFiltr(), kresliKdo(), kresliKroky() (+36 more)
+Cohesion: 0.06
+Nodes (84): A(), argument(), blokeryPrace(), bokCeniku(), bokFazi(), bokFaziKresba(), bokHistorie(), bokKlienta() (+76 more)
 
 ### Community 6 - "hunter/nasucho.js"
 Cohesion: 0.04
@@ -513,15 +500,15 @@ Nodes (77): A(), cerstvaNahravka(), druh(), esc(), hlasZapni(), iniciala(), jdeP
 
 ### Community 8 - "portaly.js"
 Cohesion: 0.06
-Nodes (63): bezOsobnich(), hlidac, portaly, res, rss, sber(), smlouvy, { SOUBORY, uloz, den, posun, spi, konec } (+55 more)
+Nodes (50): bezOsobnich(), hlidac, portaly, res, rss, sber(), smlouvy, { SOUBORY, uloz, den, posun, spi, konec } (+42 more)
 
 ### Community 9 - "Seznam zakázek (modul Jobs)"
 Cohesion: 0.08
 Nodes (43): Tlačítko Upravit nabídku pro čtečky (.jenCtecka), Mřížka modulů (2/3/4 sloupce podle šířky), Hlavní nabídka (rozcestník modulů), Páčka Den a Noc na rozcestníku, Úprava nabídky podržením značky, Filtr Já a Všichni (Jobs), Přetížená police (zakázka přes odhad hodin), Seznam zakázek (modul Jobs) (+35 more)
 
 ### Community 10 - "hunter/overit.js"
-Cohesion: 0.14
-Nodes (26): bezPozdravu(), KANALY, KANALY_PRO_PRIJEMCE, path, POZDRAVY, pravidla(), prvniVetaKVeci(), SCHEMA (+18 more)
+Cohesion: 0.10
+Nodes (32): bezPozdravu(), KANALY, KANALY_PRO_PRIJEMCE, path, POZDRAVY, pravidla(), prvniVetaKVeci(), SCHEMA (+24 more)
 
 ### Community 11 - "72-github.js"
 Cohesion: 0.07
@@ -529,11 +516,11 @@ Nodes (65): A(), aktivnich(), barvu(), bodIssue(), bodOtevreneho(), bodSlouceneh
 
 ### Community 12 - "pisar.js"
 Cohesion: 0.06
-Nodes (44): brief, chybyNavrhu(), CIL, { DATA, SOUBORY, nacti, uloz, spi, konec, konecCekam }, doPromptu(), fs, KANALY, mozek (+36 more)
+Nodes (49): jeCekani(), rezim(), brief, chybyNavrhu(), CIL, { DATA, SOUBORY, nacti, uloz, spi, konec, konecCekam }, doPromptu(), faktaZBriefu() (+41 more)
 
 ### Community 13 - "Bo"
-Cohesion: 0.07
-Nodes (24): ai(), animateVisualElement(), Bo, ci(), ei(), ga(), gi(), In() (+16 more)
+Cohesion: 0.08
+Nodes (10): Bo, ci(), ei(), Gr(), hr, In(), oi(), Sa() (+2 more)
 
 ### Community 14 - "85-scenarios.js"
 Cohesion: 0.11
@@ -541,95 +528,95 @@ Nodes (46): A(), doNoveZakazky(), dotcitelni(), esc(), indexVolby(), klavesa(), 
 
 ### Community 15 - "lenis.min.js"
 Cohesion: 0.10
-Nodes (22): advance(), checkOverflow(), className(), cleanUpClassName(), constructor(), destroy(), emit(), internalStart() (+14 more)
+Nodes (22): advance(), checkOverflow(), cleanUpClassName(), constructor(), destroy(), emit(), internalStart(), internalStop() (+14 more)
 
 ### Community 16 - "75-report.js"
 Cohesion: 0.05
-Nodes (68): 1. Druhý vzhled: bílý 3D skeuomorfismus, 2. Radar a Hunter, 4. Nové funkce v hotových modulech, 5. Plán leadautomatizace, 6. Data na disku, znovu změřeno, 7. Co spadlo mezi agenty, 8. Brány na konci vlny, Co to stálo na tokenech (+60 more)
+Nodes (69): 1. Druhý vzhled: bílý 3D skeuomorfismus, 2. Radar a Hunter, 4. Nové funkce v hotových modulech, 5. Plán leadautomatizace, 6. Data na disku, znovu změřeno, 7. Co spadlo mezi agenty, 8. Brány na konci vlny, Co to stálo na tokenech (+61 more)
 
 ### Community 17 - "import-synx.js"
 Cohesion: 0.12
 Nodes (40): addIndex(), all(), changed(), companyPatch(), CONTACT_KEYS, contacts(), crypto, domain() (+32 more)
 
 ### Community 18 - "90-radar.js"
-Cohesion: 0.10
-Nodes (27): sw(), dnuDoLhuty(), hleda(), hvezdy(), kresliSkore(), kresliTecky(), kresliVolic(), meze() (+19 more)
+Cohesion: 0.09
+Nodes (31): sw(), dnuDoLhuty(), hleda(), hvezdy(), kresliRozptyl(), kresliSkore(), kresliTecky(), kresliVolic() (+23 more)
 
 ### Community 19 - "posud.js"
-Cohesion: 0.07
-Nodes (54): 1.7 Prime Agent, { bezPomlcek }, main(), nadpisZ(), nalezZ(), navrhBezModelu(), { normalizuj, proberatelne }, { over } (+46 more)
+Cohesion: 0.09
+Nodes (43): { bezPomlcek }, main(), nadpisZ(), nalezZ(), navrhBezModelu(), { normalizuj, proberatelne }, { over }, path (+35 more)
 
 ### Community 20 - "smlouvy.js"
-Cohesion: 0.14
-Nodes (22): hunter_zdroje_hlidac_cena_do, hunter_zdroje_hlidac_cena_od, cislo(), median(), agregatZeZaznamu(), blokyVBloku(), { CENA_OD, CENA_DO }, { denZTextu, cislo, median, bezZnacek, orizni } (+14 more)
+Cohesion: 0.09
+Nodes (35): hunter_zdroje_hlidac_cena_do, hunter_zdroje_hlidac_cena_od, bezZnacek(), cislo(), datumVTextu(), median(), FEEDY, odkazZBloku() (+27 more)
 
 ### Community 21 - "78-ukony.js"
 Cohesion: 0.09
 Nodes (46): A(), cekaVInboxu(), esc(), kdoDoReportu(), kodFaktur(), kodInboxu(), kodTydne(), kresliUkoly() (+38 more)
 
 ### Community 22 - "mozek.js"
-Cohesion: 0.12
-Nodes (24): CEKA_SE, cekaSe(), crypto, ctiJson(), fs, jenCesta(), kanonicky(), nastroj() (+16 more)
+Cohesion: 0.11
+Nodes (27): main(), CEKA_SE, cekaSe(), crypto, ctiJson(), fs, jenCesta(), kanonicky() (+19 more)
 
 ### Community 23 - "tym/nasucho.js"
 Cohesion: 0.07
-Nodes (38): klient(), dotaz(), strankuj(), CIL, clovek(), clovekNavic(), fs, http (+30 more)
+Nodes (37): ZAKLAD, ZVENKU, CIL, clovek(), clovekNavic(), fs, http, { klient } (+29 more)
 
 ### Community 24 - "70-board.js"
-Cohesion: 0.12
-Nodes (37): A(), barvaStavu(), dlouheJmeno(), esc(), iniciala(), karta(), karty(), klicVizitky() (+29 more)
+Cohesion: 0.06
+Nodes (55): f2, y(), argy, { bezSite }, c1(), { chromium }, fs, horsi() (+47 more)
 
 ### Community 25 - "projdi.js"
-Cohesion: 0.08
-Nodes (29): RFC-2606, 12.3 Co plán říkal jinak, než se naměřilo, py(), preview_elevace_strop_mimo, jmeno(), nahrad(), projdi(), sjednotZnacku() (+21 more)
+Cohesion: 0.07
+Nodes (33): Jak se hledají, Kde zkušební data smí být, Čím se nahrazují, Žádná vymyšlená data, RFC-2606, 12.3 Co plán říkal jinak, než se naměřilo, py(), preview_elevace_strop_mimo (+25 more)
 
 ### Community 26 - "sklad.js"
+Cohesion: 0.07
+Nodes (68): 1. Nic z toho není opsané ze vzoru, 2. Co tenhle dokument NEŘEŠÍ, 3. Kde je odkaz v appce, 4. Co zbývá na Davida, 5. Anglický text, slovo od slova, 6. Kompozice obrazovky, naměřeno, Co přístroj OPOUŠTÍ, Co v přístroji ZŮSTÁVÁ (+60 more)
+
+### Community 27 - "dnesObvolat"
+Cohesion: 0.17
+Nodes (14): 11.3 Co z toho vlna 18 bere, dnesObvolat(), pridej(), domenyKlienta(), nejvyssiObrat(), osaKlienta(), posledniKontakt(), souhrnyKlientu() (+6 more)
+
+### Community 28 - "gh.js"
 Cohesion: 0.18
-Nodes (17): Co k tomu chybí ve `sklad.js` (cizí soubor, nesahal jsem na něj), cislo(), cisloFaktury(), dej(), den(), dnesText(), firmaDolu(), firmaNahoru() (+9 more)
-
-### Community 27 - "dnes"
-Cohesion: 0.09
-Nodes (46): Co zbývá mimo datovou vrstvu, M4. Runway nepočítala předplatné ani smlouvy, M5. Přepínač DPH poprvé něco počítá, M6. Davidovy vlastní termíny, M7. Šest business obrazovek v MODULY, Vlna 16, dráha datové vrstvy, 1. Business: co bylo a co je, 2. Obrazovky, trasy a moduly ze zdrojaku (+38 more)
-
-### Community 28 - "ro"
-Cohesion: 0.06
-Nodes (12): Ae(), Cn, dn(), eo(), Hs(), pn(), ro(), sn() (+4 more)
+Nodes (28): chyba(), cislo(), commityPoDnech(), stranka(), den(), dnesText(), dotaz(), dvaMista() (+20 more)
 
 ### Community 29 - "properties"
 Cohesion: 0.10
 Nodes (20): description, maxItems, type, description, pattern, type, properties, lide (+12 more)
 
 ### Community 30 - "lihunt/sber.js"
-Cohesion: 0.15
-Nodes (30): aresGet(), aresObohaceni(), aresPauza(), aresPost(), aresRozbor(), cekej(), cerstvy(), denISO() (+22 more)
+Cohesion: 0.14
+Nodes (32): aresGet(), aresObohaceni(), aresPauza(), aresPost(), aresRozbor(), cekej(), cerstvy(), denISO() (+24 more)
 
 ### Community 31 - "tabulka.js"
-Cohesion: 0.06
-Nodes (69): Boundaries, Code Style, Commands, Objective, Project Structure, Spec: interaction-foundation, Success Criteria, Tech Stack (+61 more)
+Cohesion: 0.07
+Nodes (65): Bezpecnostni hranice, Otazka a odpoved, Postup nad pripravenymi internimi daty, Rozsah, Volitelna rucni souborova predavka Hunteru, alfanumericky(), ariaSort(), autoPorovnani() (+57 more)
 
 ### Community 32 - "brief.js"
-Cohesion: 0.09
-Nodes (30): { DATA, SOUBORY }, fs, krok(), main(), path, { spawn }, briefuj(), chybyVety() (+22 more)
+Cohesion: 0.13
+Nodes (24): briefuj(), chybyVety(), CIL, CIZI_TEXT, { DATA, SOUBORY, nacti, uloz, spi, konec }, doPromptu(), faktaProNalez(), jeVKlici() (+16 more)
 
-### Community 33 - "hledej"
-Cohesion: 0.12
-Nodes (34): Vlna 0,5: jazyk. Jeden agent, až po A1, Množné číslo, cislo(), datum(), datumKratce(), dnu(), hledej(), jmenoKlienta() (+26 more)
+### Community 33 - "dnes"
+Cohesion: 0.10
+Nodes (45): Vlna 0,5: jazyk. Jeden agent, až po A1, cislo(), datum(), dnes(), dnu(), dobaDoZaplaceni(), fakturaVMesici(), followup() (+37 more)
 
 ### Community 34 - "60-vyhled.js"
 Cohesion: 0.17
 Nodes (25): cislo(), datumDne(), esc(), indexMesice(), jiskraRadek(), kamVede(), kc(), kresliDiru() (+17 more)
 
-### Community 35 - "80-revize.js"
-Cohesion: 0.17
-Nodes (19): A(), cislaNalezu(), cislo(), detail(), esc(), jmenoCile(), kc(), nalez() (+11 more)
+### Community 35 - "p"
+Cohesion: 0.13
+Nodes (24): rozjedZe(), A(), cislaNalezu(), cislo(), detail(), esc(), jmenoCile(), kc() (+16 more)
 
 ### Community 36 - "EtalonShadow"
-Cohesion: 0.12
-Nodes (20): CaseIterable, EtalonDepth, .dark, e1, e2, e3, e4, .light (+12 more)
+Cohesion: 0.15
+Nodes (17): EtalonDepth, .dark, e1, e2, e3, e4, .light, EtalonInnerShadow (+9 more)
 
 ### Community 37 - "A"
 Cohesion: 0.09
-Nodes (38): A(), argument(), crmEmail(), crmEmailNahled(), crmMailto(), crmPresun(), crmVyberEmail(), dopisKontakt() (+30 more)
+Nodes (39): A(), argument(), crmEmail(), crmEmailNahled(), crmMailto(), crmPresun(), crmVyberEmail(), dopisKontakt() (+31 more)
 
 ### Community 38 - "05-graf.js"
 Cohesion: 0.10
@@ -640,36 +627,36 @@ Cohesion: 0.10
 Nodes (32): A(), cislo(), cvakni(), dalsiBok(), doSchranky(), esc(), fakta(), faktaRozcesti() (+24 more)
 
 ### Community 40 - "EtalonSkin"
-Cohesion: 0.11
-Nodes (20): ColorScheme, EnvironmentKey, EtalonKnurledRing, .body, Double, Int, EnvironmentValues, .etalonSkin (+12 more)
+Cohesion: 0.14
+Nodes (16): ColorScheme, EnvironmentKey, EnvironmentValues, .etalonSkin, EtalonSkin, .panelGradient, .surfaceGradient, .wellGradient (+8 more)
 
 ### Community 41 - "data.js"
-Cohesion: 0.06
-Nodes (55): 7. Datová vrstva, 3. Jedenáct plateb, které David nezadal, aktivityKlienta(), bezProvozu(), bezRozpadu(), cenikOd(), ctiIDB(), export_() (+47 more)
+Cohesion: 0.05
+Nodes (61): 7. Datová vrstva, 4. Data jedině v databázi, 3. Jedenáct plateb, které David nezadal, aktivityKlienta(), bezProvozu(), bezRozpadu(), cenikOd(), ctiIDB() (+53 more)
 
 ### Community 42 - "Medailon"
 Cohesion: 0.14
 Nodes (14): Appka pro jednoho člověka, Offline first, data zůstávají moje, Ovládání palcem jedné ruky, Jen tři druhy notifikací, Osm zásad stavby appky, Medailon, Nulová sytost, tónová stupnice K00–K100, Ikona aplikace (+6 more)
 
-### Community 43 - "View"
-Cohesion: 0.14
+### Community 43 - "EtalonDock"
+Cohesion: 0.13
 Nodes (19): Binding, ButtonStyle, Equatable, Identifiable, EtalonDock, .slots, EtalonDockItem, EtalonDockMetrics (+11 more)
 
 ### Community 44 - "70-terminy.js"
-Cohesion: 0.10
-Nodes (45): M1. Sedm business kolekcí se ztrácelo při každém načtení stránky, 5. Pořadí a závislosti, 6. Rizika a co se vědomě neudělá, A(), bezTecky(), datumRok(), dlBezData(), dlDated() (+37 more)
+Cohesion: 0.23
+Nodes (14): dlBezData(), dlDated(), dlSkupinaDne(), dozory(), kresliDated(), kresliDoPlochy(), lhuta(), p() (+6 more)
 
 ### Community 45 - "98-bydleni.js"
-Cohesion: 0.11
-Nodes (19): A(), cislo(), csPridej(), jeDatum(), kc(), kresliOdtok(), mjOdpis(), mjPridej() (+11 more)
+Cohesion: 0.12
+Nodes (18): A(), cislo(), csPridej(), jeDatum(), kc(), kresliOdtok(), mjOdpis(), mjPridej() (+10 more)
 
-### Community 46 - "hlavniUkon"
-Cohesion: 0.22
-Nodes (13): hlavniUkon(), KO(), hotovo(), oznam(), oznamNaplose(), prevodFaktury(), textPodkladu(), t() (+5 more)
+### Community 46 - "fe"
+Cohesion: 0.14
+Nodes (22): bm(), fe(), Fn(), gv(), ie(), Ip(), jp(), kl() (+14 more)
 
 ### Community 47 - "index-M0RJ9pVm.js"
 Cohesion: 0.02
-Nodes (203): _0(), _2, A0(), a2, Ab(), Ad(), Af(), ag (+195 more)
+Nodes (239): _2, A0(), a2, Ab(), Ad(), Af(), ag, aj (+231 more)
 
 ### Community 48 - "Modul Výhled"
 Cohesion: 0.17
@@ -677,27 +664,27 @@ Nodes (16): Finanční správa, DPH a paušální daň 2026, Limit obratu pro re
 
 ### Community 49 - "bezPohybu"
 Cohesion: 0.11
-Nodes (24): bezPohybu(), bezPrechodu(), ciselneListy(), dojed(), snimek(), pust(), kontrolka(), odeber() (+16 more)
+Nodes (23): bezPohybu(), bezPrechodu(), ciselneListy(), dojed(), snimek(), pust(), kontrolka(), odeber() (+15 more)
 
 ### Community 50 - "qr.js"
 Cohesion: 0.21
 Nodes (18): bajty(), datoveKodovani(), funkcni(), generator(), korekce(), kostra(), kresli(), mrizka() (+10 more)
 
 ### Community 51 - "e"
-Cohesion: 0.08
-Nodes (33): n(), o(), r(), aa(), ao(), As(), e(), ea() (+25 more)
+Cohesion: 0.10
+Nodes (32): i(), o(), r(), As(), e(), ea(), er(), Fr() (+24 more)
 
 ### Community 53 - "Smlouva modulu Revize"
 Cohesion: 0.15
 Nodes (18): Agent B, Revize, Chybějící ceník (nález R13), Čtyři druhy peněz, Čtrnáct pravidel nálezů R1 až R14, Vlastní obrazovka Revize, Prahy mlčení nálezů, Rozdělení na dva různé agenty, hori(), tři důvody k zazvonění (+10 more)
 
 ### Community 54 - "des"
-Cohesion: 0.18
-Nodes (23): cislovka(), des(), dnoPisma(), G(), histogram(), t(), koncoveCislo(), legenda() (+15 more)
+Cohesion: 0.22
+Nodes (23): cislovka(), des(), dnoPisma(), G(), histogram(), t(), jiskra(), koncoveCislo() (+15 more)
 
 ### Community 55 - "tym/zapis.js"
-Cohesion: 0.11
-Nodes (28): naPohyb(), { spi }, main(), DATA, den(), fs, konec(), KOREN (+20 more)
+Cohesion: 0.13
+Nodes (26): main(), DATA, den(), fs, konec(), KOREN, path, SOUBORY (+18 more)
 
 ### Community 56 - "tym/vzorek/odpovedi.js"
 Cohesion: 0.18
@@ -705,11 +692,11 @@ Nodes (15): posun(), cas(), commit(), druheCommity(), druheStatistiky(), issues(
 
 ### Community 57 - "motion.min.js"
 Cohesion: 0.04
-Nodes (53): i(), be(), c(), Cl(), Cs(), dl(), Ds(), ec() (+45 more)
+Nodes (50): aa(), ao(), Ar(), be(), c(), Cl(), Cs(), de() (+42 more)
 
 ### Community 58 - "tym/overit.js"
-Cohesion: 0.16
-Nodes (23): oDnu(), cisloZNadpisu(), jedinecne(), main(), oDnu(), over(), overSoubor(), path (+15 more)
+Cohesion: 0.21
+Nodes (17): cisloZNadpisu(), jedinecne(), main(), over(), overSoubor(), path, podleSchematu(), pravidla() (+9 more)
 
 ### Community 59 - "properties"
 Cohesion: 0.32
@@ -721,7 +708,7 @@ Nodes (15): Lišta, Seznam 26 obrazovek, preview/dev.js (měřicí smyčka), Dyn
 
 ### Community 61 - "Tokens.swift"
 Cohesion: 0.12
-Nodes (16): Animation, Důležité meze před nasazením, Implementace, Nástroje a designové zdroje, Ověření, Surface, grafy a CRM/SEO, 5. září 2026, Závěrečné měření, 6. září 2026, EtalonGrain (+8 more)
+Nodes (15): Animation, Důležité meze před nasazením, Implementace, Nástroje a designové zdroje, Ověření, Surface, grafy a CRM/SEO, 5. září 2026, Závěrečné měření, 6. září 2026, EtalonGrain (+7 more)
 
 ### Community 62 - "Mapa dvanácti modulů"
 Cohesion: 0.21
@@ -729,19 +716,19 @@ Nodes (15): Mapa dvanácti modulů, Otevřené otázky konceptu, 06 Kartotéka, 
 
 ### Community 63 - "povel.js"
 Cohesion: 0.08
-Nodes (55): A(), bez(), cvak(), D(), esc(), hlidejListy(), jakDlouho(), jdi() (+47 more)
+Nodes (56): stoh(), A(), bez(), cvak(), D(), esc(), hlidejListy(), jakDlouho() (+48 more)
 
 ### Community 64 - "tym/sber.js"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (37): repoJmeno(), cislo(), cisloPolozky(), commity(), denZUnixu(), fs, hlaskaOPravu(), issuesOtevrene() (+29 more)
 
-### Community 65 - "Lenis, plynulé rolování na PC"
-Cohesion: 0.14
-Nodes (19): Autorství commitů Dawe583, Pravidla a brány v docs/16-backlog.md, Co v EtalonUI chybí (písma, logo, shadery, panel), Přibalená knihovna, žádné CDN, Lenis, plynulé rolování na PC, Pořadí ničení a nasazení instancí při přepnutí, Zapíná se jen nad prahem stolu (900 bodů), respectReducedMotion: false (+11 more)
+### Community 65 - "tym.json, tvar souboru klíč po klíči"
+Cohesion: 0.05
+Nodes (50): Hodinový rozvrh místo spouštění po push, Práce nasucho týmu, Práce sber týmu (drží token), Workflow Tým, Práce zapis týmu, Autorství commitů Dawe583, Pravidla a brány v docs/16-backlog.md, Znalostní graf graphify (+42 more)
 
-### Community 66 - "gh.js"
-Cohesion: 0.18
-Nodes (28): chyba(), cislo(), commityPoDnech(), stranka(), den(), dnesText(), dotaz(), dvaMista() (+20 more)
+### Community 66 - "bezSite"
+Cohesion: 0.06
+Nodes (30): assert, { bezSite }, { chromium }, path, brana(), assert, { bezSite }, { chromium } (+22 more)
 
 ### Community 67 - "Agent Lovec"
 Cohesion: 0.13
@@ -749,15 +736,15 @@ Nodes (20): Zapínání a vypínání modulů, Etalon.data.MODULY, Hlavní nabí
 
 ### Community 68 - "96-lautomation.js"
 Cohesion: 0.05
-Nodes (117): 1. Repozitář je nalezený a NENÍ přečtený, 2. Co ten nástroj dělá, podle toho, co o něm ví náš vlastní kód, 3. Co Papayai s tou pipeline umí dnes, 4. Tři cesty, 5. Doporučení, 6.1 V databázi, 6.2 V appce, 6. Co by se muselo doplnit (+109 more)
+Nodes (115): 1. Repozitář je nalezený a NENÍ přečtený, 2. Co ten nástroj dělá, podle toho, co o něm ví náš vlastní kód, 3. Co Papayai s tou pipeline umí dnes, 4. Tři cesty, 5. Doporučení, 6.1 V databázi, 6.2 V appce, 6. Co by se muselo doplnit (+107 more)
 
-### Community 69 - "me"
-Cohesion: 0.16
-Nodes (8): de(), fe(), le(), me(), pe(), T(), v(), ye()
+### Community 69 - "o"
+Cohesion: 0.07
+Nodes (45): Bp(), Br(), cl(), cp(), Dn(), dp(), El(), em() (+37 more)
 
 ### Community 70 - "tm"
-Cohesion: 0.12
-Nodes (47): am(), bm(), bo(), Ca(), cm(), dc(), Do(), ec() (+39 more)
+Cohesion: 0.13
+Nodes (36): bo(), Ca(), cm(), Do(), ec(), En(), Eo(), fi() (+28 more)
 
 ### Community 71 - "Vlna 10: data se nesynchronizují, logo se nekreslí, nabídka na telefonu"
 Cohesion: 0.20
@@ -765,7 +752,7 @@ Nodes (9): 1. Data se mezi zařízeními nesynchronizují, a nikdy se nesynchron
 
 ### Community 72 - "ucet.js"
 Cohesion: 0.14
-Nodes (35): chyba(), chybaSite(), dnesText(), dotaz(), dvaMista(), heslem(), hlavicky(), mam() (+27 more)
+Nodes (20): dnesText(), dotaz(), dvaMista(), hlavicky(), mam(), mazaniUctu(), opak(), posliObnovu() (+12 more)
 
 ### Community 73 - "Promises (Sliby)"
 Cohesion: 0.15
@@ -781,27 +768,27 @@ Nodes (25): cistychSchvaleni(), seradFrontu(), smiUloha(), uklidRozhodni(), ceke
 
 ### Community 76 - "kokonut.js"
 Cohesion: 0.06
-Nodes (53): cti(), ctiPole(), denik(), pridej(), tik(), zrus(), hlas(), tik() (+45 more)
+Nodes (52): cti(), ctiPole(), denik(), pridej(), tik(), zrus(), hlas(), tik() (+44 more)
 
 ### Community 77 - "prerovnej"
 Cohesion: 0.12
 Nodes (24): jeVynechany(), jiskry(), klicPrvku(), najeti(), vstup(), odjezd(), prehraj(), prerovnej() (+16 more)
 
-### Community 78 - "42-denik.js"
-Cohesion: 0.15
-Nodes (27): A(), anglicky(), chyba(), ctiDen(), denikKod(), dnes(), dnuOd(), esc() (+19 more)
+### Community 78 - "shoda.js"
+Cohesion: 0.06
+Nodes (47): pd(), A(), anglicky(), chyba(), ctiDen(), denikKod(), dnes(), dnuOd() (+39 more)
 
-### Community 79 - "SwiftUI"
-Cohesion: 0.22
-Nodes (8): .body, EtalonRule, .body, EtalonVerticalRule, .body, CGFloat, View, SwiftUI
+### Community 79 - "EtalonRule"
+Cohesion: 0.27
+Nodes (6): EtalonRule, .body, EtalonVerticalRule, .body, CGFloat, View
 
 ### Community 80 - "publikuj.js"
 Cohesion: 0.08
-Nodes (34): filtr(), klient(), crypto, { DATA }, fs, { klient, filtr }, main(), assert (+26 more)
+Nodes (35): filtr(), klient(), crypto, { DATA }, fs, { klient, filtr }, main(), assert (+27 more)
 
-### Community 81 - "mezery.js"
-Cohesion: 0.10
-Nodes (18): f2, y(), argy, { bezSite }, c1(), { chromium }, fs, horsi() (+10 more)
+### Community 81 - "Ic"
+Cohesion: 0.15
+Nodes (21): Ei(), fy(), Ic(), ii(), jh(), Kr(), ku(), ll() (+13 more)
 
 ### Community 82 - "sync.js"
 Cohesion: 0.23
@@ -819,9 +806,9 @@ Nodes (12): Čtyři podcesty značky (dvě čepele, dvě křídla), Mřížka 40
 Cohesion: 0.19
 Nodes (15): Důvod odmítnutí (na čem obchod padá), Proposals (Nabídky), Úspěšnost jen z rozhodnutých nabídek, Vzorek pro Runway (5 odpovězených nabídek), Tři vstupní čísla: sazba, zůstatek, osobní odběr, Graf dvanácti měsíců s linkou odtoku, Runway (Výhled), Váhy fází jsou cizí odhad (+7 more)
 
-### Community 86 - "l"
-Cohesion: 0.10
-Nodes (27): $a(), Ar, cb(), db(), eb(), fb(), Fy(), l() (+19 more)
+### Community 86 - "main"
+Cohesion: 0.16
+Nodes (17): casPrague(), fronta, fs, kontrola(), main(), oprava, path, rozpocet (+9 more)
 
 ### Community 87 - "store.py"
 Cohesion: 0.24
@@ -840,8 +827,8 @@ Cohesion: 0.15
 Nodes (21): FAZE_MSG2, FAZE_MSG3, frontaObsazena(), idUlohy(), kontextZpravy(), planuj(), render, vyberFollowup() (+13 more)
 
 ### Community 91 - "Me"
-Cohesion: 0.15
-Nodes (25): ci(), Dt(), ea(), Et(), fc(), fm(), hc(), In() (+17 more)
+Cohesion: 0.14
+Nodes (26): ci(), Dt(), ea(), Et(), fc(), fm(), gn(), hc() (+18 more)
 
 ### Community 92 - "Papayai Brandmark (split leaf/shield glyph)"
 Cohesion: 0.40
@@ -852,20 +839,20 @@ Cohesion: 0.08
 Nodes (21): argy, { bezSite }, c0(), { chromium }, { ELEVACE }, fs, horsi(), nacti() (+13 more)
 
 ### Community 94 - "cara"
-Cohesion: 0.20
-Nodes (21): atr(), cara(), yHodnoty(), yPodilu(), cestaLomena2(), jednotkoveCesty(), jiskra(), kresliPasma() (+13 more)
+Cohesion: 0.28
+Nodes (16): atr(), cara(), yHodnoty(), yPodilu(), cestaLomena2(), kresliPasma(), kresliProjekci(), noveId() (+8 more)
 
 ### Community 95 - "Obrazovka Settings"
 Cohesion: 0.21
 Nodes (15): 05 Diktafon, Fáze zakázky (poptávka → péče), Hromádka nezařazených záznamů, 04 Kasa, 02 Zakázky, Mapa přejmenování sekcí, Sekce Runway, Sekce Scenarios (+7 more)
 
 ### Community 96 - "kresliNastaveni"
-Cohesion: 0.16
-Nodes (26): bajtuZalohy(), datumSRokem(), doPole(), kilobajty(), kresliCenik(), kresliData(), kresliKroky(), kresliLau() (+18 more)
+Cohesion: 0.14
+Nodes (29): bajtuZalohy(), datumSRokem(), doPole(), kilobajty(), kodOdtoku(), kodVyhledu(), kresliCenik(), kresliData() (+21 more)
 
-### Community 97 - "08-prehled.js"
-Cohesion: 0.23
-Nodes (20): esc(), hodnoty(), kamKam(), kresliAgenda(), kresliCisla(), kresliGrafy(), y(), kresliRok() (+12 more)
+### Community 97 - "motion.js"
+Cohesion: 0.09
+Nodes (48): scroll(), esc(), hodnoty(), kamKam(), kresliAgenda(), kresliCisla(), kresliGrafy(), y() (+40 more)
 
 ### Community 98 - "stul.js"
 Cohesion: 0.05
@@ -879,9 +866,9 @@ Nodes (9): Gesta medailonu na liště, První spuštění (Úvod), Deadlines (Te
 Cohesion: 0.12
 Nodes (16): 0. Co tenhle dokument ruší, 10. Balíčky před cloudovým odesláním, 1. Co já udělat NEMŮŽU a co zbude na Davida, 2. Rozhodnutí, které tahle vlna dělá za Davida, 3. Blokátory uploadu. Bez nich se build ani nenahraje, 4. Blokátory review. Nahraje se, ale zamítnou, 5. Guideline 4.2, a proč je to největší riziko, 6. Info.plist a privacy manifest (+8 more)
 
-### Community 101 - "shoda.js"
-Cohesion: 0.09
-Nodes (20): pd(), argy, { bezSite }, { chromium }, preview_shoda_datove_mrizky, DRUHY, fs, NA_BOD (+12 more)
+### Community 101 - "slotyKresli"
+Cohesion: 0.14
+Nodes (17): Implemented, bokPata(), hloubka(), jeModul(), jeVSeznamu(), modulPodle(), MODULY(), navazMedailon() (+9 more)
 
 ### Community 102 - "check.js"
 Cohesion: 0.10
@@ -900,12 +887,12 @@ Cohesion: 0.39
 Nodes (4): cvak(), kontext(), nastavZvuk(), probud()
 
 ### Community 106 - "kresby.js"
-Cohesion: 0.13
-Nodes (57): bklit (MIT, `packages/ui/src`), 0. Nalez, ktery zmenil zadani, 2. Design: hloubka na sesti novych obrazovkach, 3. Vady, ktere vlna nasla u druhych, 4. Co se vedome NEudelalo, 5. Dve opravy mych vlastnich hlaseni, 6. Doktrina, Vlna 16: business jde ovladat z appky a komponenty jsou na obrazovkach (+49 more)
+Cohesion: 0.08
+Nodes (75): 1. Cashflow (20-penize.js, window.Etalon.cashflow, obrazovka 44), 1. Co přišlo z které knihovny, 2. Kolo oprav (2. září), 2. Obchod CRM (40-obchod.js, window.Etalon.crm, obrazovka 45), 3. Brány, 3. Klienti plus (40-obchod.js, window.Etalon.klientiPlus, obrazovka 46), 4. Provoz (98-bydleni.js, 70-terminy.js, 65-kalendar.js, obrazovka 47), 4. Rozhodnutí pro Davida (+67 more)
 
-### Community 107 - "main"
-Cohesion: 0.16
-Nodes (17): casPrague(), fronta, fs, kontrola(), main(), oprava, path, rozpocet (+9 more)
+### Community 107 - "0001_zaklad.sql"
+Cohesion: 0.11
+Nodes (23): klienti_zmeneno, nabidky_zmeneno, naklady_zmeneno, platby_zakazka, platby_zmeneno, public.firma, public.klienti, public.nabidky (+15 more)
 
 ### Community 108 - "GitHub (snímek činnosti)"
 Cohesion: 0.43
@@ -915,37 +902,37 @@ Nodes (7): Hodiny hlavní číslo, commity vedlejší dvojice, Okno souboru prot
 Cohesion: 0.50
 Nodes (4): stav, description, enum, type
 
-### Community 110 - "zakazka"
-Cohesion: 0.14
-Nodes (18): clovekPodleGh() a nastavGh(), M21. Marže zakázky, clovek(), clovekPodleGh(), jmenoCloveka(), lide(), lideProZapis(), nakladyZakazky() (+10 more)
+### Community 110 - "report"
+Cohesion: 0.25
+Nodes (11): clovekPodleGh() a nastavGh(), clovek(), clovekPodleGh(), jmenoCloveka(), lide(), lideProZapis(), nastavGh(), patri() (+3 more)
 
 ### Community 111 - "Paušál u zakázek ve fázi péče"
 Cohesion: 0.25
 Nodes (8): Zapomenutý follow up na nabídku, Paušál u zakázek ve fázi péče, pausalniPrijem(), Radar obrácený dovnitř (stávající klienti), vPeci(), zakázky ve fázi péče, Y Combinator Requests for Startups, pausalniPrijem(), vPeci()
 
 ### Community 112 - "kresba.js"
-Cohesion: 0.10
-Nodes (43): Bublina grafu visela přes celou appku, aktualizujKriz(), aktualizujPilulku(), bledniPopisky(), cile(), hlavaSloupce(), hostUdalosti(), kobliha() (+35 more)
+Cohesion: 0.07
+Nodes (58): Bublina grafu visela přes celou appku, aktualizujKriz(), aktualizujPilulku(), bledniPopisky(), cile(), dopln(), hlavaSloupce(), hodnotaTitulku() (+50 more)
 
 ### Community 113 - "Klient"
 Cohesion: 0.19
 Nodes (9): adresarProfilu(), cestaTokenu(), fs, Klient(), nactiTokeny(), path, ulozTokeny(), { Klient } (+1 more)
 
-### Community 114 - "zDne"
-Cohesion: 0.17
-Nodes (14): 11.3 Co z toho vlna 18 bere, dnesObvolat(), fakturaVMesici(), historieFazi(), nejvyssiObrat(), profilKlienta(), zaplaceno(), rok() (+6 more)
+### Community 114 - "odtok"
+Cohesion: 0.07
+Nodes (47): Co zbývá mimo datovou vrstvu, M4. Runway nepočítala předplatné ani smlouvy, M5. Přepínač DPH poprvé něco počítá, M6. Davidovy vlastní termíny, M7. Šest business obrazovek v MODULY, Vlna 16, dráha datové vrstvy, 1. Business: co bylo a co je, 1. Aktualni architektura a graf zavislosti (+39 more)
 
 ### Community 115 - "hunter/vzorek/odpovedi.js"
 Cohesion: 0.16
 Nodes (11): FAKTA_DOBRA, FAKTA_SPATNA, idZeZpravy(), KANDIDATI, kritikaPrepis(), nadpisNalezu(), NALEZY, nalezZeZpravy() (+3 more)
 
-### Community 116 - "main"
+### Community 116 - "jdi"
+Cohesion: 0.15
+Nodes (17): aktualni(), arg(), bokPolozky(), bokZastavka(), cukni(), jdi(), menuPrechod(), nastavSlot() (+9 more)
+
+### Community 117 - "main"
 Cohesion: 0.20
 Nodes (13): fs, kontrola(), main(), { over }, path, sber, vzorek(), nejlepsiShoda() (+5 more)
-
-### Community 117 - "skeu-test.js"
-Cohesion: 0.10
-Nodes (20): Fáze 4: release, assert, { bezSite }, check(), { chromium }, crypto, errors, { execFileSync } (+12 more)
 
 ### Community 118 - "Papayai pro iOS a macOS, obal kolem sestavené appky"
 Cohesion: 0.15
@@ -955,13 +942,13 @@ Nodes (12): Bez Xcode vůbec, Cesta bez Xcode, když ti stačí ikona na ploše,
 Cohesion: 0.33
 Nodes (6): description, maximum, maxItems, minimum, type, issues
 
-### Community 120 - "vykresli"
-Cohesion: 0.25
-Nodes (8): konzoleRozloz(), naplanujNabidku(), priprav(), navesRodiny(), O(), oznacMenuPredchozi(), prekresliPretekleKresby(), vykresli()
+### Community 120 - "0015_li_schema.sql"
+Cohesion: 0.17
+Nodes (22): public, li_accounts_zmeneno, li_actions_budget_idx, li_actions_lead_idx, li_companies_zmeneno, li_jobs_lead_idx, li_jobs_zmeneno, li_leads_account_idx (+14 more)
 
-### Community 121 - "esc"
-Cohesion: 0.16
-Nodes (27): bokCeniku(), bokFazi(), bokFaziKresba(), bokHistorie(), bokKlienta(), bokPonku(), bokPoslednich(), bokTempa() (+19 more)
+### Community 121 - "20260907211436_quant_security_integrity_hardening.sql"
+Cohesion: 0.10
+Nodes (15): pg_constraint, pg_policies, public.kontakty, klienti_kontakt_active_lower, klienti_stav_active, klienti_zdroj_active, kontakty_mail_active_lower, kontakty_tel_active (+7 more)
 
 ### Community 122 - "commitu"
 Cohesion: 0.40
@@ -1019,9 +1006,9 @@ Nodes (4): description, pattern, type, gh
 Cohesion: 0.50
 Nodes (4): description, pattern, type, id
 
-### Community 136 - "hustota"
-Cohesion: 0.39
-Nodes (8): cislo(), D(), hustota(), iso(), kusu(), snizenyPohyb(), textBunky(), vrstvaZnacek()
+### Community 136 - ".add"
+Cohesion: 0.17
+Nodes (14): Ed(), G0(), Gi(), ik(), k0(), Kt(), L0(), lk() (+6 more)
 
 ### Community 137 - "kdy"
 Cohesion: 0.50
@@ -1033,7 +1020,7 @@ Nodes (14): Agent A, Lovec, ARES, GitHub Actions se schedule, týdně, Hlídač 
 
 ### Community 139 - "vendor-BE574ogG.js"
 Cohesion: 0.06
-Nodes (77): R, t_(), ef(), ko(), ly(), wv(), ae(), an() (+69 more)
+Nodes (85): R, ae(), an(), ar(), be(), br(), Ce(), cr() (+77 more)
 
 ### Community 140 - "Hunter"
 Cohesion: 0.14
@@ -1044,8 +1031,8 @@ Cohesion: 0.50
 Nodes (4): revize, description, pattern, type
 
 ### Community 142 - "Zkratka"
-Cohesion: 0.14
-Nodes (14): .body, Smerovac, Zkratka, .ikona, .jmeno, kasa, .klavesa, .skript (+6 more)
+Cohesion: 0.17
+Nodes (12): CaseIterable, Zkratka, .ikona, .jmeno, kasa, .klavesa, .skript, .typ (+4 more)
 
 ### Community 143 - "url"
 Cohesion: 0.50
@@ -1067,25 +1054,25 @@ Nodes (3): Hlídač státu API, D. Registr smluv jako cílový seznam, Veřejné
 Cohesion: 0.67
 Nodes (3): Capture (zápis gestem), Inbox (hromádka nezařazených), Lišta a medailon
 
-### Community 157 - "motion.js"
-Cohesion: 0.14
-Nodes (28): scroll(), bezPohybu(), cisla(), cisloUzel(), prepis(), graf(), nadoba(), napis() (+20 more)
+### Community 157 - "install-nasucho.js"
+Cohesion: 0.17
+Nodes (12): assert, check(), fs, log, os, path, { spawnSync }, stub (+4 more)
 
 ### Community 158 - "soucastky.js"
-Cohesion: 0.16
-Nodes (21): bezOdkazu(), dalsiShoda(), jeVidet(), jeVybrany(), jezdec(), polohu(), posun(), klidnyPohyb() (+13 more)
+Cohesion: 0.15
+Nodes (22): bezOdkazu(), dalsiShoda(), jeVidet(), jeVybrany(), jezdec(), polohu(), posun(), kalendar() (+14 more)
 
-### Community 159 - "den"
-Cohesion: 0.07
-Nodes (39): 1.1 Trasy routeru, den(), dnesek(), pridej(), domena(), domenyKlienta(), pridej(), duplicity() (+31 more)
+### Community 159 - "zmen"
+Cohesion: 0.08
+Nodes (40): M21. Marže zakázky, den(), dnesek(), githubSmaz(), githubUloz(), ja(), jsouCizi(), klient() (+32 more)
 
-### Community 160 - "Vlna 18: text, který nikam nepřetéká, Surface s tloušťkou, SEO a CRM jako řetěz a data, Prime Agent tam, kde má klíč"
-Cohesion: 0.07
-Nodes (28): 0. Zadání doslova a jak se čte, 10.1 Co se změřilo, 10.2 Dvanáct skeuomorfních ovládacích prvků bez předlohy, 10.3 Co s tím dělá vlna 18, 10. Odkud jsou součástky (audit původu, 4. září), 11.1 SEO leží v Dawe583/Synx, 11.2 CRM leží v MaxHruby/Systems a v jednosouborovém CRM SiteSpotu, 11.4 Co zůstalo nepřečtené (+20 more)
+### Community 160 - "11. Odpověď na otázku 13: které projekty z GitHubu"
+Cohesion: 0.21
+Nodes (8): 10.1 Co se změřilo, 10.2 Dvanáct skeuomorfních ovládacích prvků bez předlohy, 10.3 Co s tím dělá vlna 18, 10. Odkud jsou součástky (audit původu, 4. září), 11.1 SEO leží v Dawe583/Synx, 11.2 CRM leží v MaxHruby/Systems a v jednosouborovém CRM SiteSpotu, 11.4 Co zůstalo nepřečtené, 11. Odpověď na otázku 13: které projekty z GitHubu
 
 ### Community 161 - "m"
-Cohesion: 0.13
-Nodes (74): aw(), bg(), C0(), dw(), e_, ew(), ez(), ee() (+66 more)
+Cohesion: 0.09
+Nodes (91): _0(), aw(), bg(), Bs(), C0(), dw(), e_, eb() (+83 more)
 
 ### Community 162 - "74-ucet.js"
 Cohesion: 0.21
@@ -1095,9 +1082,9 @@ Nodes (32): A(), adresaZPole(), barvaStitku(), chybaSrovnani(), denSlovy(), doro
 Cohesion: 0.10
 Nodes (20): Brány, které se chytají českého textu, Dvě slova, která mají v češtině dva významy, Formáty, Fáze zakázky, GitHub, Jak se jmenují obrazovky, Kde čeština ještě je, Klíče v datech, které se nepřekládají (+12 more)
 
-### Community 164 - "Privacy Policy"
-Cohesion: 0.14
-Nodes (13): 2. Co tenhle dokument NEŘEŠÍ, 3. Kde je odkaz v appce, 4. Co zbývá na Davida, 5. Anglický text, slovo od slova, 6. Kompozice obrazovky, naměřeno, How long it is kept, How to have it deleted, Microphone and dictation (+5 more)
+### Community 164 - "Smerovac"
+Cohesion: 0.36
+Nodes (3): .body, Smerovac, String
 
 ### Community 165 - "Outreach (návrhy prvního oslovení)"
 Cohesion: 0.40
@@ -1120,8 +1107,8 @@ Cohesion: 0.12
 Nodes (15): 0. Co už stojí a je to základ, 1. Knihovny: chování se přepisuje, nepřidávají se balíčky, 2. Liquid glass: dvouúrovňová, měřená, 3. ASCII futurismus: jedna vrstva, tři místa, 4. Interaktivita: každá součástka odpoví, 5. Plná deska: dokrýt sedm obrazovek a prázdné středy, Angličtina: poslední celky, Brány průběžně (+7 more)
 
 ### Community 171 - "stagger"
-Cohesion: 0.23
-Nodes (14): cekaniPodOhybem(), jednotkoveCesty(), lamely(), najezd(), prechod(), prepni(), prijel(), probud() (+6 more)
+Cohesion: 0.21
+Nodes (15): cekaniPodOhybem(), jednotkoveCesty(), lamely(), najezd(), prechod(), prepni(), prijel(), probud() (+7 more)
 
 ### Community 172 - "srovnejStin"
 Cohesion: 0.44
@@ -1132,8 +1119,8 @@ Cohesion: 0.22
 Nodes (8): Co agent nedělá, Co se tímhle souběhem naučilo, Dvě role, dvě definice, Které brány pouští kdo, Měřicí skript se jmenuje s podtržítkem, Souběh agentů: jak se v tomhle repozitáři dělí práce, Výhradní vlastnictví souboru, Zámek na sestavení
 
 ### Community 174 - "20-penize.js"
-Cohesion: 0.07
-Nodes (35): bezDiakritiky(), castkaKandidata(), cfNoveId(), cfPridejPredplatne(), den(), dnesPlus(), hlavniCastka(), hlavniCislo() (+27 more)
+Cohesion: 0.06
+Nodes (39): bezDiakritiky(), castkaKandidata(), cfNoveId(), cfPridejPredplatne(), den(), dnesPlus(), hlavniCastka(), hlavniCislo() (+31 more)
 
 ### Community 175 - "Dodělání mainu: návrh designu a backend automatizací"
 Cohesion: 0.10
@@ -1147,13 +1134,13 @@ Nodes (23): dnu(), dnuTicha(), frontaStoji(), jmenoKlienta(), kc(), kdyPredano()
 Cohesion: 0.26
 Nodes (25): a(), c(), d(), v(), E(), f(), g(), h() (+17 more)
 
-### Community 178 - "EtalonMedallionBody"
-Cohesion: 0.12
-Nodes (22): EtalonLogo, .body, EtalonLogoPlaceholder, .body, EtalonMedallion, .body, EtalonMedallionBody, .body (+14 more)
+### Community 178 - "View"
+Cohesion: 0.10
+Nodes (29): Content, .body, EtalonKnurledRing, .body, EtalonLogo, .body, EtalonLogoPlaceholder, .body (+21 more)
 
 ### Community 179 - "seo/overit.js"
 Cohesion: 0.13
-Nodes (22): zkontrolujText(), EMAIL, firma, nalez, ODKAZ, POMLCKA, KODY, { KODY, KONTROLY } (+14 more)
+Nodes (23): zkontrolujText(), EMAIL, firma, nalez, ODKAZ, POMLCKA, minulySoubor(), KODY (+15 more)
 
 ### Community 180 - "Vlna 6: liquid glass na celé appce, ruční faktury a výdaje, překopaná kompozice"
 Cohesion: 0.22
@@ -1164,16 +1151,16 @@ Cohesion: 0.38
 Nodes (10): drzeni(), dolu(), nahoru(), tah(), prejezd(), dolu(), nahoru(), pust() (+2 more)
 
 ### Community 182 - "Vlna 8: uhlednost, tým tři lidi, LAutomation, live ready"
-Cohesion: 0.13
-Nodes (15): 0. Co už stojí a plán na něm staví, 1. Jednotná kompoziční pravidla (JEDNO PRAVIDLO, ne výjimky), 2. Kalendar přestavba, 3. Tým: přiřazení a filtr, 4. GitHub pro tři lidi, 5. LAutomation: sekce Automation, dva moduly, 6. Loading page v2: "pohled do budoucnosti", 7. Lovce 24/7 (+7 more)
+Cohesion: 0.12
+Nodes (16): 0. Co už stojí a plán na něm staví, 1. Jednotná kompoziční pravidla (JEDNO PRAVIDLO, ne výjimky), 2. Kalendar přestavba, 3. Tým: přiřazení a filtr, 4. GitHub pro tři lidi, 5. LAutomation: sekce Automation, dva moduly, 6. Loading page v2: "pohled do budoucnosti", 7. Lovce 24/7 (+8 more)
 
 ### Community 183 - "Modul Čas"
 Cohesion: 0.20
 Nodes (11): Accelo, whitepaper Time Is Money (2014), Ebbinghausova křivka zapomínání, Neevidovaný čas (43 200 Kč ročně), Podmínka zabití: 20 hodin za 30 dní, Vkládání dat, největší riziko, Zkouška třiceti dní denního používání, Automatický záznam času: rekonstruovat ano, sbírat ne, kFakturaci() (+3 more)
 
 ### Community 184 - ".application"
-Cohesion: 0.16
-Nodes (11): Any, ScenaZastupce, Bool, Void, UIApplication, UIApplicationShortcutItem, UIScene, UISceneConfiguration (+3 more)
+Cohesion: 0.14
+Nodes (14): Any, ScenaZastupce, Bool, Void, Zastupce, NSObject, UIApplication, UIApplicationDelegate (+6 more)
 
 ### Community 185 - "pustStisk"
 Cohesion: 0.23
@@ -1183,9 +1170,9 @@ Nodes (13): 1. Co řekl výzkum, a proč se pravá refrakce do appky nedostala, 
 Cohesion: 0.28
 Nodes (12): bezZakazaneho(), clovek(), firma(), fs, jeDen(), jeUrl(), main(), over() (+4 more)
 
-### Community 187 - "2. Kolo oprav (2. září)"
-Cohesion: 0.08
-Nodes (24): 1. Cashflow (20-penize.js, window.Etalon.cashflow, obrazovka 44), 1. Co přišlo z které knihovny, 2. Kolo oprav (2. září), 2. Obchod CRM (40-obchod.js, window.Etalon.crm, obrazovka 45), 3. Brány, 3. Klienti plus (40-obchod.js, window.Etalon.klientiPlus, obrazovka 46), 4. Provoz (98-bydleni.js, 70-terminy.js, 65-kalendar.js, obrazovka 47), 4. Rozhodnutí pro Davida (+16 more)
+### Community 187 - "lihunt/zapis.js"
+Cohesion: 0.31
+Nodes (8): dotaz(), fs, liId(), main(), { over }, path, stavajici(), vloz()
 
 ### Community 188 - "Vlna 5B: Kalendar a Lovce na OpenRouteru s web search"
 Cohesion: 0.25
@@ -1200,20 +1187,20 @@ Cohesion: 0.07
 Nodes (52): RFC-5545, A(), agendaVse(), akceNabidky(), bokPrazdno(), bokPripravy(), bokTydne(), cistyCas() (+44 more)
 
 ### Community 191 - "ey"
-Cohesion: 0.06
-Nodes (65): ah(), Ai(), al(), bv(), ch(), cu(), dh(), du() (+57 more)
+Cohesion: 0.12
+Nodes (32): ah(), ap(), Co(), eh(), ey(), fl(), Fv(), gp() (+24 more)
 
 ### Community 192 - "Průzkum: trh a konkurence"
-Cohesion: 0.15
-Nodes (16): Index byrokracie (nepoužitelný na sólo OSVČ), Modul Monitor (neprověřená kategorie), Průzkum: trh a konkurence, Apple Developer Program (2 073 Kč ročně), Doporučení: varianta 1 a 3 dohromady, Peníze: co to reálně ušetří a vydělá, Varianta 1: osobní nástroj, Varianta 3: výkladní skříň (+8 more)
+Cohesion: 0.20
+Nodes (12): Index byrokracie (nepoužitelný na sólo OSVČ), Modul Monitor (neprověřená kategorie), Průzkum: trh a konkurence, Apple Developer Program (2 073 Kč ročně), Doporučení: varianta 1 a 3 dohromady, Peníze: co to reálně ušetří a vydělá, Varianta 1: osobní nástroj, Varianta 3: výkladní skříň (+4 more)
 
-### Community 193 - "OpenCode master prompt — Papayai complete Liquid Glass rebuild"
+### Community 193 - "OpenCode master prompt - Papayai complete Liquid Glass rebuild"
 Cohesion: 0.05
 Nodes (41): 1. Command Center, 2. Work, 3. CRM, 4. Growth / SEO, 5. Calendar / Schedule, 6. Team, 7. Inbox / Capture, 8. Insights (+33 more)
 
 ### Community 194 - "seo/nasucho.js"
-Cohesion: 0.11
-Nodes (29): BEZPECNE, chyba(), dlouhaStranka(), fs, hodnoceni, html(), { KODY, KONTROLY }, { KOREN, DATA, VZOREK, SOUBORY, MEZE, otisk, nacti, uloz, webyZProstredi } (+21 more)
+Cohesion: 0.08
+Nodes (35): ref_vm, BEZPECNE, chyba(), dlouhaStranka(), fs, hodnoceni, html(), { KODY, KONTROLY } (+27 more)
 
 ### Community 195 - "recenze.js"
 Cohesion: 0.14
@@ -1221,11 +1208,11 @@ Nodes (17): dotaz(), hlavicky(), nactiSpecifikaci(), najdiCestu(), zavolej(), co
 
 ### Community 196 - "ref_node_assert"
 Cohesion: 0.03
-Nodes (75): brana(), assert, { chromium }, path, assert, { chromium }, path, assert (+67 more)
+Nodes (58): assert, { chromium }, path, assert, { chromium }, path, assert, { chromium } (+50 more)
 
-### Community 197 - "Volitelna rucni souborova predavka Hunteru"
-Cohesion: 0.18
-Nodes (8): Bezpecnostni hranice, Otazka a odpoved, Postup nad pripravenymi internimi daty, Rozsah, Volitelna rucni souborova predavka Hunteru, ZAKLAD, ZVENKU, odpoved()
+### Community 197 - "opener.js"
+Cohesion: 0.31
+Nodes (7): navrhProLead(), ref_https, generujOpener(), https, overOtevreny(), POMLCKY, volejOpenRouter()
 
 ### Community 198 - "index.ts"
 Cohesion: 0.06
@@ -1233,7 +1220,7 @@ Nodes (64): duvod(), email(), formular(), kanaly(), kopie(), linkedin(), navrh()
 
 ### Community 199 - "a"
 Cohesion: 0.05
-Nodes (69): Předání pro D6b (čtečka a karta v appce), _1(), a1, ak(), b1(), bf(), bj(), bk() (+61 more)
+Nodes (67): _1(), $a(), a1, ak(), Ar, b1(), bb(), bf() (+59 more)
 
 ### Community 200 - "seo/spolecne.js"
 Cohesion: 0.14
@@ -1260,16 +1247,16 @@ Cohesion: 0.18
 Nodes (10): WKFrameInfo, WKMediaCaptureType, WKNavigation, WKNavigationAction, WKNavigationActionPolicy, WKNavigationResponse, WKPermissionDecision, WKSecurityOrigin (+2 more)
 
 ### Community 206 - "PapayaiApp.swift"
-Cohesion: 0.13
-Nodes (15): App, AppKit, Commands, PapayaiApp, .body, PrikazyMenu, Zastupce, Zdroj (+7 more)
+Cohesion: 0.22
+Nodes (9): App, AppKit, Commands, PapayaiApp, .body, PrikazyMenu, Scene, UIKit (+1 more)
 
-### Community 207 - "jdi"
-Cohesion: 0.13
-Nodes (21): aktualni(), arg(), bokPolozky(), bokZastavka(), cukni(), hloubka(), jdi(), jeModul() (+13 more)
+### Community 207 - "skin"
+Cohesion: 0.28
+Nodes (9): nastavRezimy(), navazSkin(), pust(), odhlasZBoku(), ohlasPrehoz(), rekni(), schovejHlasku(), skin() (+1 more)
 
-### Community 208 - "lihunt/zapis.js"
-Cohesion: 0.31
-Nodes (8): dotaz(), fs, liId(), main(), { over }, path, stavajici(), vloz()
+### Community 208 - "smazUcet"
+Cohesion: 0.35
+Nodes (15): chyba(), chybaSite(), heslem(), obnov(), odhlas(), poSiti(), posli(), prihlas() (+7 more)
 
 ### Community 209 - "Kompletní designový upgrade Papayai, 13. září 2026"
 Cohesion: 0.09
@@ -1279,17 +1266,17 @@ Nodes (22): 1. Povrchy a hloubka, 2. Tlačítka a ovladače, 3. Grafy, 4. Typogr
 Cohesion: 0.12
 Nodes (15): A(), cislo(), dkDalsiCislo(), dkPridejObjednavku(), dkZalohovaFaktura(), jeDatum(), kc(), noveId() (+7 more)
 
-### Community 211 - "Tr"
-Cohesion: 0.10
-Nodes (14): Ar(), cr(), Dr(), hi(), Ie(), lr(), mr(), ol() (+6 more)
+### Community 211 - "al"
+Cohesion: 0.08
+Nodes (19): adopt(), al(), collectTargets(), constructor(), cr(), Dr(), finalize(), getRoot() (+11 more)
 
 ### Community 212 - "fj"
-Cohesion: 0.16
-Nodes (8): Ba(), bb(), bn(), dt(), fj(), He(), ma(), wf
+Cohesion: 0.17
+Nodes (7): Ba(), bn(), dt(), fj(), He(), ma(), wf
 
 ### Community 213 - "41-seo.js"
-Cohesion: 0.20
-Nodes (24): A(), argument(), hex(), hostname(), kresliSeo(), nedostupne(), otiskWebu(), p() (+16 more)
+Cohesion: 0.11
+Nodes (47): Mapa obrazovek do nove IA, 7. zari 2026, Navrh k vyrazeni, Obrazovky 1 az 40, Otevrene body KE SCHVALENI, Plochy 1 az 3, Router kontrakt, ktery mapa nesmi rozbit, Souhrn: kolik ceho kam patri (navrh), Zname duplicity a navrh slouceni (+39 more)
 
 ### Community 214 - "Značky jistoty (ověřeno, pravděpodobné, odhad)"
 Cohesion: 0.22
@@ -1307,61 +1294,61 @@ Nodes (19): Baseline před vlnou, všechno změřeno 4. září, CRM a Web, Doko
 Cohesion: 0.11
 Nodes (18): 1. Sklo je průhledné teprve tehdy, když pod ním něco plave, 2. Kalendář: měsíc na střed, a přesto jedna osa, 5. Brána kompozice měřila tvar z ořezu, ne z prvku, 6. Co se zkusilo a nevyšlo, 7. Tři soubory, které v repozitáři neměly co dělat, 8. Sekce po sekci, 9. Brány na konci vlny, Brána kompozice, sto sedmdesát jedna čísel (+10 more)
 
-### Community 219 - "Q: How should Papayai's mobile launcher and menu stay responsive while preserving its neumorphic depth?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How should Papayai's mobile launcher and menu stay responsive while preserving its neumorphic depth?, Source Nodes
+### Community 219 - "bokSoucty"
+Cohesion: 0.25
+Nodes (9): bodyKartoteky(), bokObrat(), bokPozor(), bokSoucty(), dnuOd(), kresba(), pavucinaProfilu(), radkyBoku() (+1 more)
 
-### Community 220 - "Tasks"
-Cohesion: 0.11
-Nodes (18): 10. Rozšířit vztahové a externí obrazovky po ověřeném vzoru, 11. Dokončit, změřit a připravit integraci, 1. Připravit izolovanou větev a důkaz výchozího stavu, 2. Nejdřív přidat pozorovatelnou regresi pro Proposals, 3. Zavést minimální sdílený kontrakt bez nového event busu, 4. Přestavět fragment Proposals na pracovní hierarchii, 5. Sestavit datovou projekci proposal cockpit, 7. Ověřit Proposals jako referenční plochu (+10 more)
+### Community 220 - "console-design-test.js"
+Cohesion: 0.18
+Nodes (10): assert, { bezSite }, { chromium }, fs, open(), out, path, root (+2 more)
 
 ### Community 221 - "Mezera na trhu je úzká"
 Cohesion: 0.22
 Nodes (9): Amie, Bonsai, Caflou, ČSÚ, ICT odborníci a jejich mzdy, HeyGopher, Mezera na trhu je úzká, Moxie (dříve Hectic), Trh: 31 200 OSVČ mezi ICT specialisty (+1 more)
 
 ### Community 222 - "73-pripojeni.js"
-Cohesion: 0.11
-Nodes (36): Brána: seo/nasucho.js, Co David nastaví rukama, Co se přebírá z claude-seo a co ne, Co zbývá, Cíl, Drift, Jak se čte cizí web, Jak to běží (+28 more)
+Cohesion: 0.26
+Nodes (21): A(), aktivnichDnu(), chyba(), esc(), G(), importuj(), kresli(), kroky() (+13 more)
 
-### Community 223 - ".get"
-Cohesion: 0.10
-Nodes (37): d1, k0(), ar(), ay(), bh(), Co(), Cs(), Cy() (+29 more)
+### Community 223 - "bt"
+Cohesion: 0.13
+Nodes (29): ar(), ay(), bh(), Cs(), Cy(), dl(), Dy(), es() (+21 more)
 
 ### Community 224 - "items"
 Cohesion: 0.29
 Nodes (11): items, additionalProperties, required, type, items, weby, items, description (+3 more)
 
 ### Community 225 - "tymZpracuj"
-Cohesion: 0.26
-Nodes (13): tymCislo(), tymDnu(), tymJmeno(), tymRepo(), tymStav(), tymVetev(), tymZpracuj(), repa() (+5 more)
+Cohesion: 0.23
+Nodes (15): tymCislo(), tymDnu(), tymJmeno(), tymRepo(), tymStav(), tymText(), tymVetev(), tymZpracuj() (+7 more)
 
 ### Community 227 - "index.js"
 Cohesion: 0.18
 Nodes (17): { kontrolyStranky, kontrolyDvojic }, { kontrolyWebu }, { ZAVAZNOSTI, KODY, KONTROLY, nalez }, zkontroluj(), KATEGORIE, KONTROLY, NAHRADA, nalez() (+9 more)
 
-### Community 228 - "Q: What changed in the September 8 console rebuild and what must UI gates measure?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: What changed in the September 8 console rebuild and what must UI gates measure?, Source Nodes
+### Community 228 - "polozkaSlibu"
+Cohesion: 0.33
+Nodes (6): kontextLhut(), kontextZitra(), polozkaSlibu(), seznamSlibu(), stavSlibu(), znackaMajitele()
 
-### Community 229 - "opener.js"
-Cohesion: 0.31
-Nodes (7): navrhProLead(), ref_https, generujOpener(), https, overOtevreny(), POMLCKY, volejOpenRouter()
+### Community 229 - "otevriVolicDatumu"
+Cohesion: 0.26
+Nodes (12): A(), bezTecky(), mrizkaMesice(), novySlib(), otevriVolicDatumu(), prekresli(), rekni(), textDatum() (+4 more)
 
 ### Community 230 - "seo/sber.js"
 Cohesion: 0.17
 Nodes (21): dotaz(), { extrakt }, HLAVICKY, locZeSitemapy(), main(), precti(), ROBOTI_AI, robots() (+13 more)
 
 ### Community 231 - "build.py"
-Cohesion: 0.06
-Nodes (47): 1. Aktualni architektura a graf zavislosti, hashlib, bez_komentaru_css(), bez_komentaru_js(), dock(), _licencni(), logo(), main() (+39 more)
+Cohesion: 0.08
+Nodes (35): hashlib, bez_komentaru_css(), bez_komentaru_js(), dock(), _licencni(), logo(), main(), moduly_z_dat() (+27 more)
 
 ### Community 232 - "properties"
 Cohesion: 0.22
 Nodes (9): description, pattern, type, properties, do, zdroj, description, enum (+1 more)
 
 ### Community 233 - "esc"
-Cohesion: 0.09
-Nodes (45): auditKod(), bodyKartoteky(), bokPece(), bokPoLhute(), cislo(), crmKresliPrilezitosti(), crmPole(), crmRadekKontaktu() (+37 more)
+Cohesion: 0.10
+Nodes (46): auditKod(), bokPece(), bokPoLhute(), cislo(), crmKanban(), crmKresliPrilezitosti(), crmPole(), crmRadekKontaktu() (+38 more)
 
 ### Community 234 - "zavri"
 Cohesion: 0.22
@@ -1373,51 +1360,51 @@ Nodes (6): 1. Co bylo špatně, 2. Dvě vrstvy místo jedné, 3. Jedna svislice,
 
 ### Community 236 - "q"
 Cohesion: 0.16
-Nodes (28): K(), K2(), kc(), klientuBezPausalu(), klouzavy(), kresliDan(), kresliDPH(), kresliDphHlasku() (+20 more)
+Nodes (38): esc(), jiskraRadek(), K(), K2(), kc(), klientuBezPausalu(), kresliDan(), kresliDPH() (+30 more)
 
 ### Community 237 - "Materiál kůže Surface"
 Cohesion: 0.10
 Nodes (19): 1. Rodina povrchů. Pět stupňů hmoty, 2.1 Vrh má směr. Od 3. září 2026, 2.2 Fazeta má směr taky, 2.3 Žebřík. Šest receptů, dvě sady, 2. Světlo a stín, 3. Smlouva pro dráhy. Co se smí a co ne, 4. Rohy, 5.1 Rytina popisku statistiky. Rozhodnutí vlny 18 (K6) (+11 more)
 
 ### Community 238 - "t"
-Cohesion: 0.16
-Nodes (35): fs, O, vytvor(), te(), Aa(), Av(), Bt(), cn() (+27 more)
+Cohesion: 0.13
+Nodes (41): fs, O, vytvor(), te(), Aa(), Av(), Bt(), cn() (+33 more)
 
 ### Community 239 - "navrhy"
 Cohesion: 0.22
 Nodes (9): additionalProperties, description, properties, required, type, formular, linkedin, navrhy (+1 more)
 
 ### Community 240 - "pretek.js"
-Cohesion: 0.07
-Nodes (21): Jak se hledají, Kde zkušební data smí být, Čím se nahrazují, Žádná vymyšlená data, 3.1 Surface 3D podruhé, 3.2 Čitelnost a přetékání: nová brána, pravidla, opravy, 3.5 Prime Agent všude, 3. Návrh po oblastech (+13 more)
+Cohesion: 0.10
+Nodes (12): { bezSite }, { chromium }, fs, path, ROHATKA, SIRKY, VSECHNY_KOMBINACE, VSECHNY_POHLEDY (+4 more)
 
-### Community 241 - "cisloKrok"
+### Community 241 - "rozsah"
 Cohesion: 0.14
-Nodes (16): cisloKrok(), dej(), mez(), hlasStack(), pridej(), smaz(), tah(), rozsah() (+8 more)
+Nodes (21): hlasStack(), pridej(), smaz(), tah(), mesicniMrizka(), kresli(), prepni(), rozsah() (+13 more)
 
 ### Community 242 - "extrakt.js"
 Cohesion: 0.38
 Nodes (9): atributy(), cestaZ(), cistyText(), ENTITY, extrakt(), { MEZE, otiskTextu }, odentituj(), znacky() (+1 more)
 
-### Community 243 - "zm"
-Cohesion: 0.15
-Nodes (19): $c(), cc(), _i(), ky(), lc(), mp(), oc(), rp() (+11 more)
+### Community 243 - "mozek-nasucho.js"
+Cohesion: 0.25
+Nodes (6): assert, mozek, question, schema, { test }, ref_node_test
 
-### Community 244 - "rekni"
-Cohesion: 0.15
-Nodes (25): A(), castkaZ(), chip(), napojVybery(), odmitni(), otevriFakturu(), otevriNovouFakturu(), vystavRucne() (+17 more)
+### Community 244 - "kresliVsePlatby"
+Cohesion: 0.08
+Nodes (47): A(), castkaZ(), chip(), denPlatby(), hlavniUkon(), jmenoUPlatby(), KO(), kresliStohPlateb() (+39 more)
 
 ### Community 245 - "hodnoceni.js"
-Cohesion: 0.15
-Nodes (18): drift(), fs, { KATEGORIE, VAHY, NAHRADA, ZAVAZNOSTI }, main(), minulySoubor(), ohodnot(), ohodnotWeb(), path (+10 more)
+Cohesion: 0.16
+Nodes (17): drift(), fs, { KATEGORIE, VAHY, NAHRADA, ZAVAZNOSTI }, main(), ohodnot(), ohodnotWeb(), path, PENALIZACE (+9 more)
 
 ### Community 246 - "Prohlizec"
 Cohesion: 0.25
 Nodes (3): Checkpoint(), nactiPlaywright(), Prohlizec()
 
-### Community 247 - "al"
-Cohesion: 0.11
-Nodes (16): adopt(), al(), collectTargets(), constructor(), finalize(), getRoot(), il(), na() (+8 more)
+### Community 247 - "ro"
+Cohesion: 0.09
+Nodes (11): eo(), fe(), Hs(), na(), reconcileRemovals(), rl(), ro(), to() (+3 more)
 
 ### Community 248 - "09 Mozek"
 Cohesion: 0.32
@@ -1428,12 +1415,12 @@ Cohesion: 0.25
 Nodes (8): Dynamický typ, díra v přístupnosti, Balíček EtalonUI, Etapa 5: nativní iOS, Rozhodnutí: nejdřív web, nativní až jako port, AI Act, článek 50 a článek 4, NIS2, nový zákon o kybernetické bezpečnosti, Přístupnost, zákon 424/2023 Sb. a EAA, A. Termínovník povinností
 
 ### Community 250 - "ref_path"
-Cohesion: 0.05
-Nodes (37): fs, mozek, fs, main(), path, soucet(), { chromium }, css (+29 more)
+Cohesion: 0.04
+Nodes (49): fs, mozek, fs, main(), path, soucet(), { chromium }, css (+41 more)
 
 ### Community 251 - "tb"
-Cohesion: 0.04
-Nodes (94): tb(), ap(), Bc(), Bl(), Bp(), bu(), cl(), cp() (+86 more)
+Cohesion: 0.06
+Nodes (56): tb(), am(), Be(), Bl(), bu(), $c(), ce(), Da() (+48 more)
 
 ### Community 252 - "Doktrína vzduchu"
 Cohesion: 0.19
@@ -1448,8 +1435,8 @@ Cohesion: 0.40
 Nodes (5): additionalProperties, description, required, type, minule
 
 ### Community 255 - "p"
-Cohesion: 0.12
-Nodes (26): barvaStitku(), crmChyba(), crmStav(), hlava(), kolotocPece(), kresba(), kresliDnes(), kresliFiltr() (+18 more)
+Cohesion: 0.11
+Nodes (26): barvaStitku(), crmChyba(), crmStav(), hlava(), kolotocPece(), kresliDnes(), kresliDnesek(), kresliFiltr() (+18 more)
 
 ### Community 256 - "properties"
 Cohesion: 0.25
@@ -1463,17 +1450,21 @@ Nodes (12): nahrat(), chybaSouboru(), hlas(), soubory(), stitky(), hlas(), pride
 Cohesion: 0.17
 Nodes (12): additionalProperties, properties, required, type, ai, kategorie, obrazky, obsah (+4 more)
 
+### Community 259 - "G_"
+Cohesion: 0.06
+Nodes (13): G_, Ae(), Cn, Gt(), Ht(), ke, le(), me() (+5 more)
+
 ### Community 260 - "mn"
-Cohesion: 0.07
-Nodes (10): Fi, Gr(), hr, Je(), ji(), mn(), Q(), Qe() (+2 more)
+Cohesion: 0.09
+Nodes (8): Fi, Je(), ji(), mn(), Q(), Qe(), Si(), tn()
 
-### Community 261 - "tym.json, tvar souboru klíč po klíči"
-Cohesion: 0.15
-Nodes (18): Práce nasucho týmu, Práce sber týmu (drží token), Práce zapis týmu, Prázdno je stav, ne chyba, Runway (výhled peněz), Settings (nastavení), Co se nesbírá (žádný cizí text), Zkouška nasucho týmu (+10 more)
+### Community 261 - "u"
+Cohesion: 0.13
+Nodes (27): Ai(), al(), ch(), cu(), dh(), gh(), Hy(), ia() (+19 more)
 
-### Community 262 - "Yv"
-Cohesion: 0.17
-Nodes (27): Be(), ce(), Da(), dm(), fe(), Fn(), gv(), ht() (+19 more)
+### Community 262 - "zm"
+Cohesion: 0.12
+Nodes (25): Bc(), bv(), cc(), Ep(), Gr(), hh(), _i(), lc() (+17 more)
 
 ### Community 263 - "seo/schema.json"
 Cohesion: 0.18
@@ -1483,17 +1474,17 @@ Nodes (10): additionalProperties, description, properties, verze, required, $sch
 Cohesion: 0.20
 Nodes (10): properties, skore, vzniklo, description, maximum, minimum, type, description (+2 more)
 
-### Community 265 - "tukniNaNabidku"
-Cohesion: 0.14
-Nodes (17): 6. Zapojit detail a bezpečné rychlé akce Proposals, Boundaries, Code Style, Commands, Objective, Project Structure, Spec: proposals-cockpit, Success Criteria (+9 more)
+### Community 265 - "cisloKrok"
+Cohesion: 0.29
+Nodes (5): cisloKrok(), dej(), mez(), desetiny(), vypnuto()
 
-### Community 266 - "kresliWeb"
-Cohesion: 0.36
-Nodes (8): kresliWeb(), pis(), seoCislo(), seoDashboard(), seoJiskryDo(), seoKontrolHotovo(), seoProcenta(), seoZdravi()
+### Community 266 - "K_"
+Cohesion: 0.20
+Nodes (16): K_, dorovnejTecky(), kresliHlavniCislo(), kresliPaprsek(), kresliSeoPrehled(), kresliWeb(), kresliWebLg(), pis() (+8 more)
 
-### Community 267 - "osaz"
-Cohesion: 0.17
-Nodes (11): dopln(), hodnotaTitulku(), konCifra(), osaz(), popisOsy(), posunCifru(), umistiKonCifru(), vyskaPasu() (+3 more)
+### Community 267 - "prored"
+Cohesion: 0.40
+Nodes (3): prored(), zmerCifru(), sedi()
 
 ### Community 268 - "lovec/mozek.js, jediné dveře k modelu"
 Cohesion: 0.17
@@ -1527,9 +1518,9 @@ Nodes (6): Kůže Surface, Písmo na plastu, Pět stupňů hmoty, Rohy, Stín, T
 Cohesion: 0.29
 Nodes (7): Bolesti freelancerů (výkyvy příjmů 63,20 %), Průzkum Na volné noze 2024, Apple App Store Small Business Program, RevenueCat, State of Subscription Apps 2026, Varianta 2: produkt na prodej, Vlastní billing přes Stripe, Vnitřní rozpor produktizace
 
-### Community 277 - "CRM podle Odoo, 5. září 2026"
+### Community 277 - "Vlna 16: business jde ovladat z appky a komponenty jsou na obrazovkach"
 Cohesion: 0.29
-Nodes (7): Co se nepřenáší, CRM podle Odoo, 5. září 2026, Ověření a předání, Přenesené chování a místní pravidla, Přečtené oficiální zdroje, Uložení, prázdno a chyby, followup()
+Nodes (6): 0. Nalez, ktery zmenil zadani, 2. Design: hloubka na sesti novych obrazovkach, 4. Co se vedome NEudelalo, 5. Dve opravy mych vlastnich hlaseni, 6. Doktrina, Vlna 16: business jde ovladat z appky a komponenty jsou na obrazovkach
 
 ### Community 278 - "seoKlik"
 Cohesion: 0.25
@@ -1547,21 +1538,21 @@ Nodes (16): Apple audit a co z něj zůstalo v kódě, Brány, Co bylo v pracovn
 Cohesion: 0.15
 Nodes (13): properties, description, pattern, type, otisk, stav, stopy, description (+5 more)
 
-### Community 282 - "stahni"
-Cohesion: 0.31
-Nodes (17): 4. Data jedině v databázi, zPolice(), D(), nejvyssi(), odesli(), odesliVse(), poRade(), poSiti() (+9 more)
+### Community 282 - "Prime design variant, 22. zari 2026"
+Cohesion: 0.29
+Nodes (6): Co se zmenilo a proc, Dukazy a omezeni, Hranice varianty, Hunter a Outreach: Nemotron na RPi, Konecne sestaveni webu, Prime design variant, 22. zari 2026
 
 ### Community 283 - "esc"
-Cohesion: 0.17
-Nodes (16): esc(), hlavaRazeni(), kodOdtoku(), kodStrany(), kodVyhledu(), kolekceRadky(), kolekceTabulka(), pocetKolekce() (+8 more)
+Cohesion: 0.13
+Nodes (24): ceka(), esc(), hlavaRazeni(), kodFront(), kodListy(), kodStrany(), kolekceRadky(), kolekceTabulka() (+16 more)
 
 ### Community 284 - "1.2 Tvary datovych kolekci"
-Cohesion: 0.20
-Nodes (14): 1.2 Tvary datovych kolekci, 1.3 RPC, 1.4 PostgREST pristupovy vzor, 1.5 Notifikacni a udalostni semantika, 1.6 Offline a chybove hranice, 1. Stabilni kontrakty, doZarizeni(), fronta() (+6 more)
+Cohesion: 0.13
+Nodes (18): 1.1 Trasy routeru, 1.2 Tvary datovych kolekci, 1.3 RPC, 1.4 PostgREST pristupovy vzor, 1.5 Notifikacni a udalostni semantika, 1.6 Offline a chybove hranice, 1. Stabilni kontrakty, 3. Mezery: co backend neumi a nativni klient by potreboval (+10 more)
 
-### Community 285 - "bez_ukazky"
-Cohesion: 0.29
-Nodes (6): bez_ukazky(), Vnitřek .stage fragmentu, tedy to, co se vysune na plachtu. Rám plachty skládá…, Rozsah vnitřku elementu, jehož značka začíná na indexu od. Vrací (začátek,…, Vypíchne z obrazovky ukázkový obsah, ale jen pro appku. Fragmenty v…, telo_znacky(), vyrez_plochu()
+### Community 285 - "sestav_appku"
+Cohesion: 0.11
+Nodes (18): 3.3 SEO modul, bez_ukazky(), osivo_seo(), osivo_tym(), plochy_ze_vstricenych(), Vnitřek .stage fragmentu, tedy to, co se vysune na plachtu. Rám plachty skládá…, Dvojice (jméno, obsah) ploch vložených rovnou do obrazovky. Do vlny 20 bydlela…, Rozsah vnitřku elementu, jehož značka začíná na indexu od. Vrací (začátek,… (+10 more)
 
 ### Community 286 - "dobaOdchodu"
 Cohesion: 0.47
@@ -1587,9 +1578,9 @@ Nodes (4): Brány do souboru, ne do tail, Co build.py kromě skládání ještě
 Cohesion: 0.33
 Nodes (6): description, maxLength, minLength, pattern, type, id
 
-### Community 292 - "Q: Proc bylo Papayai Menu prerostle a ikony neviditelne?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Proc bylo Papayai Menu prerostle a ikony neviditelne?, Source Nodes
+### Community 292 - "otevri"
+Cohesion: 0.35
+Nodes (11): datumRok(), esc(), jeDaleky(), otevri(), pole(), radekDaleke(), radekPovinnosti(), slibKPovinnosti() (+3 more)
 
 ### Community 293 - "posudek"
 Cohesion: 0.40
@@ -1615,13 +1606,13 @@ Nodes (6): url, description, maxLength, minLength, pattern, type
 Cohesion: 0.33
 Nodes (5): Co pomocník nikdy nedělá, Co tu je, Instalace na domácím počítači (jednou), Ostrý provoz, Pomocnik: ruce na domacim pocitaci
 
-### Community 300 - "kresliVsePlatby"
-Cohesion: 0.47
-Nodes (6): denPlatby(), jmenoUPlatby(), kresliStohPlateb(), kresliVsePlatby(), stavPlatby(), strankovani()
-
-### Community 301 - "seoParseGsc"
+### Community 300 - "Level"
 Cohesion: 0.33
-Nodes (5): kodHvezd(), radekNalezu(), seoParseGsc(), cislo(), sloupec()
+Nodes (5): Level, dim, full, muted, Sendable
+
+### Community 301 - "0008_business_provoz.sql"
+Cohesion: 0.29
+Nodes (10): majetek_zmeneno, objednavky_zmeneno, predplatne_dalsi, predplatne_zmeneno, public.majetek, public.objednavky, public.predplatne, public.smlouvy (+2 more)
 
 ### Community 302 - "navesitPrvek"
 Cohesion: 0.13
@@ -1631,41 +1622,41 @@ Nodes (12): autoVyska(), dvojite(), jednou(), klopka(), kolotoc(), jdi(), krok()
 Cohesion: 0.40
 Nodes (5): Exception, Škrtání komentářů rozbilo skript. Sestavení se nesmí zapsat., Pošle složený skript do node --check. Když node na stroji není, kontrola se…, SyntaxeSpadla, zkontroluj_syntaxi()
 
-### Community 305 - "Q: Where did the white frames around headline numeric summaries come from?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Where did the white frames around headline numeric summaries come from?, Source Nodes
+### Community 305 - "0007_business_lide.sql"
+Cohesion: 0.31
+Nodes (9): cesty_zmeneno, kontakty_klient, kontakty_zmeneno, public.cesty, public.kontakty, public.ukoly, public.klienti, ukoly_deadline (+1 more)
 
 ### Community 306 - "Pole kdo, majitel u záznamů"
 Cohesion: 0.17
 Nodes (15): VERZE 2 a MIGRACE v data.js, nastaveni.cenik, odlozNalez(id), Hlavní čísla za celý přístroj, Filtr Já a Všichni, Kdyby se jednou přidával server, Migrace: kdo = david u stávajících dat, nastaveni.lide a nastaveni.ja (+7 more)
 
-### Community 307 - "Q: How is the personal dsak.tech website integrated into Papayai SEO?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How is the personal dsak.tech website integrated into Papayai SEO?, Source Nodes
+### Community 307 - "0016_li_limity.sql"
+Cohesion: 0.22
+Nodes (4): public.li_enforce_working_hours, li_actions_hours_guard, public.li_setting_int(), public.li_settings
 
-### Community 308 - "Q: Why did a real seo.json audit expose a Radar margin regression?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Why did a real seo.json audit expose a Radar margin regression?, Source Nodes
+### Community 308 - "0002_prihlaseni.sql"
+Cohesion: 0.31
+Nodes (8): public.profily, public.zaloz_profil, novy_ucet, public.je_nas(), public.mail_pro_prezdivku(), public.povoleni, public.zaloz_profil(), auth.users
 
-### Community 309 - "Q: Why did Vercel fail after adding an npm build script?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Why did Vercel fail after adding an npm build script?, Source Nodes
+### Community 309 - "0013_crm_seo.sql"
+Cohesion: 0.36
+Nodes (8): public.schuzky, public.sekvence, public.seodata, schuzky_den, schuzky_zmeneno, sekvence_klient, sekvence_zmeneno, seodata_zmeneno
 
-### Community 310 - "Q: Resume September 17 automation upgrades: what was fixed and what remains?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Resume September 17 automation upgrades: what was fixed and what remains?, Source Nodes
+### Community 310 - "1. Kde stojíme (naměřené)"
+Cohesion: 0.13
+Nodes (16): 1.1 Strom, 1.2 Brány nad dnešním stromem, 1.3 Sonda přetékání textu: hrubé číslo a skutečné číslo, 1.4 Kůže Surface po vlně 17, 1.5 CRM, 1.6 SEO, 1.7 Prime Agent, 1.8 Vymyšlená data přežila hlídače (+8 more)
 
 ### Community 311 - "Vlna 48: vizuální soudržnost, čisté Menu a motion"
-Cohesion: 0.15
-Nodes (12): Anti-slop kontrakt, Dokončení integrace, Fáze 1: tabulky a seznamy, Fáze 2: Menu a launcher, Fáze 3: motion a efekty, Mandát, Ověření vizuálního kontraktu, Povrch (+4 more)
+Cohesion: 0.11
+Nodes (20): Anti-slop kontrakt, Dokončení integrace, Fáze 1: tabulky a seznamy, Fáze 2: Menu a launcher, Fáze 3: motion a efekty, Fáze 4: release, Mandát, Ověření vizuálního kontraktu (+12 more)
 
 ### Community 312 - "brany.js"
-Cohesion: 0.17
-Nodes (14): jed(), BRANY, doba(), fs, KOREN, main(), nakratko(), os (+6 more)
+Cohesion: 0.10
+Nodes (22): { DATA, SOUBORY }, fs, krok(), main(), path, { spawn }, hunter_spolecne_data, SOUBORY (+14 more)
 
-### Community 313 - "Q: Kompozice gate: proč Radar okraj 23 proti 1 na 1440/1920 a Report hustota 10.0/7.5 proti 10.9/8.2, a jaká je minimální poctivá oprava?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Kompozice gate: proč Radar okraj 23 proti 1 na 1440/1920 a Report hustota 10.0/7.5 proti 10.9/8.2, a jaká je minimální poctivá oprava?, Source Nodes
+### Community 313 - "Lov hledani: novi lide do fronty, kazdy tyden sami"
+Cohesion: 0.13
+Nodes (12): Co se nepřenáší, CRM podle Odoo, 5. září 2026, Ověření a předání, Přečtené oficiální zdroje, Uložení, prázdno a chyby, Beh, Co je v teto slozce, Kde se hleda a cim se to plati (+4 more)
 
 ### Community 314 - "castka"
 Cohesion: 0.40
@@ -1675,21 +1666,21 @@ Nodes (5): description, maximum, minimum, type, castka
 Cohesion: 0.40
 Nodes (5): description, maxLength, minLength, type, nadpis
 
-### Community 316 - "Q: Kde jsou novy prehled, male menu a grafy po D11?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Kde jsou novy prehled, male menu a grafy po D11?, Source Nodes
+### Community 316 - "zKolecka"
+Cohesion: 0.32
+Nodes (8): cukni(), deska(), dorazDolu(), dorazTah(), naDorazu(), nasadDoraz(), odraz(), zKolecka()
 
 ### Community 317 - "veta"
 Cohesion: 0.40
 Nodes (5): veta, description, maxLength, minLength, type
 
-### Community 318 - "sPodpisem"
-Cohesion: 0.19
-Nodes (16): chybaSite(), ctiTabulku(), stranka(), dotaz(), naDavky(), jednaKolekce(), pojmenuj(), posliKolekci() (+8 more)
+### Community 318 - "hustota"
+Cohesion: 0.60
+Nodes (6): cislo(), D(), hustota(), iso(), kusu(), textBunky()
 
-### Community 319 - "prehled"
-Cohesion: 0.30
-Nodes (15): cifernik(), dnuOd(), esc(), kartaWebu(), nejvyssi(), prehled(), karta(), prelozNalez() (+7 more)
+### Community 319 - "denZUtc"
+Cohesion: 0.53
+Nodes (6): oDnu(), oDnu(), nedele(), tydnyOkna(), denZUtc(), zDne()
 
 ### Community 320 - "drift"
 Cohesion: 0.50
@@ -1703,9 +1694,9 @@ Nodes (4): description, maxItems, type, nalezy
 Cohesion: 0.50
 Nodes (3): Renderer, Zmrazeno, Zpravy: schvalene balicky a pravidla prace s nimi
 
-### Community 324 - "p"
-Cohesion: 0.28
-Nodes (7): seznam(), zasun(), rozjedZe(), seznam(), zasun(), prehodList(), p
+### Community 324 - "SEO: řetěz, který jednou týdně přečte weby a zapíše /seo.json"
+Cohesion: 0.09
+Nodes (23): 3.4 CRM dokončení, Brána: seo/nasucho.js, Co David nastaví rukama, Co se přebírá z claude-seo a co ne, Co zbývá, Cíl, Drift, Jak se čte cizí web (+15 more)
 
 ### Community 325 - "Design upgrade: Vanilla Quiet Tactile, 6. září 2026"
 Cohesion: 0.17
@@ -1723,17 +1714,17 @@ Nodes (14): Cold e-mail: nikdy (§ 7 zákona 480/2004 Sb.), Dvoumodelové rozdě
 Cohesion: 0.18
 Nodes (10): Autorství commitů, graphify, Kdy se graf používá, Nástroje, Ostatní pravidla, Paměť mezi sezeními, Pokyny pro Codex v tomhle repozitáři, Povinný pracovní cyklus (+2 more)
 
-### Community 331 - "data"
-Cohesion: 0.07
-Nodes (31): 12.1 Dráhy, commity a brány, 12.2 Cíle z oddílu 2 proti tomu, co se naměřilo, 12.4 Snímky (jen cesty, přenese je krok rohatek), 12.5 Znalostní graf, 12.6 Co zůstává otevřené po fázi 3, 12. Výsledek vlny 18 po fázích, 7. Co David musí nastavit rukama, 3. Synx: zdroj neni citelny, import je blokovany (+23 more)
+### Community 331 - "Vlna 18: text, který nikam nepřetéká, Surface s tloušťkou, SEO a CRM jako řetěz a data, Prime Agent tam, kde má klíč"
+Cohesion: 0.12
+Nodes (19): 0. Zadání doslova a jak se čte, 12.1 Dráhy, commity a brány, 12.2 Cíle z oddílu 2 proti tomu, co se naměřilo, 12.4 Snímky (jen cesty, přenese je krok rohatek), 12.5 Znalostní graf, 12.6 Co zůstává otevřené po fázi 3, 12. Výsledek vlny 18 po fázích, 2. Cíle a měřítka hotovo (+11 more)
 
 ### Community 332 - "Rozhodnutí k Liquid Glass rebuildu, 7. zari 2026"
 Cohesion: 0.18
 Nodes (11): D10. Neumorphism je jediny jazyk, glass konci (7. zari 2026, druhy prikaz), D11: Pracovni plocha podle doplneneho zadani, 8. zari 2026, D1. Design: jeden jazyk Liquid Glass, D2. Stack: skrticí migrace, vanilla zustava funkcni, D3. Vetev, D4. Data a bezpecnost patri do samostatnych kroku, D5. Synx import je blokovany na zdroji, D7. Obrazovky: mapa slouceni ke schvaleni (+3 more)
 
-### Community 333 - "l2"
-Cohesion: 0.12
-Nodes (17): e2(), i2(), l2(), n2(), qd(), t2(), xb(), e() (+9 more)
+### Community 333 - "Rt"
+Cohesion: 0.29
+Nodes (8): Rt(), G(), H(), N(), oe(), Q(), Y(), Z()
 
 ### Community 334 - "Console rebuild: backend lane"
 Cohesion: 0.25
@@ -1748,40 +1739,32 @@ Cohesion: 0.33
 Nodes (5): Brány: finální běh na finálním stromu, Co se dodalo po fázích, Změněné soubory: 54, +11530 / -2593, Známá omezení a dluhy, které zůstávají, Závěrečný report: Liquid Glass rebuild, 7. září 2026
 
 ### Community 337 - "detail"
-Cohesion: 0.20
-Nodes (11): A(), detail(), domena(), hodnota(), osloveni(), rekni(), schovani(), hotovo() (+3 more)
+Cohesion: 0.16
+Nodes (13): A(), chybaPoptavky(), detail(), domena(), hodnota(), osloveni(), rekni(), schovani() (+5 more)
 
 ### Community 338 - "Fakturoid"
 Cohesion: 0.25
 Nodes (8): Fakturoid, Harvest, iDoklad, Money S3, Podklad k faktuře místo vystavování faktur, Etapa 2: peníze, Import z Fakturoidu, Oprava limitu DPH v Kase
 
-### Community 339 - "Swift Package EtalonUI"
-Cohesion: 0.17
-Nodes (13): Hodinový rozvrh místo spouštění po push, Workflow Tým, Znalostní graf graphify, Placený Apple Developer účet, Doktrína vzdušnosti, Swift Package EtalonUI, Žádný soubor nebyl zkompilován, Skeuomorfismus v čisté černobílé (+5 more)
-
-### Community 340 - "Q: Kde je dokonceny neumorphism a proc Calls nerespektovalo plan kontaktu?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Kde je dokonceny neumorphism a proc Calls nerespektovalo plan kontaktu?, Source Nodes
-
-### Community 341 - "velke"
-Cohesion: 0.14
-Nodes (17): bokObrat(), bokPozor(), bokSoucty(), crmKanban(), dnuOd(), fazeChipsKod(), karta(), kresliStavy() (+9 more)
-
-### Community 342 - "slotyPole"
-Cohesion: 0.23
-Nodes (12): ceka(), kodFront(), kodListy(), modulPodle(), obsadSlot(), opravSloty(), radkySlotu(), seskupMenu() (+4 more)
-
-### Community 343 - "ms"
-Cohesion: 0.21
-Nodes (12): Br(), es(), Jc(), ms(), t(), pr(), tf(), Wa() (+4 more)
-
-### Community 344 - "neuChip"
+### Community 339 - "9. Příloha: co udělala fáze 0 (commit d593ef7)"
 Cohesion: 0.29
-Nodes (11): blokeryPrace(), jePoTerminu(), kodNovaWork(), kodWorkBlokeru(), kodWorkSouhrnu(), kodWorkStavu(), neuChip(), neuChipsZakazky() (+3 more)
+Nodes (7): 9.1 Hlídač zná iniciálu, 9.2 Šedesát osm hodnot pryč, 9.3 Karta prstence se vešla do okna, 9.4 Co fáze 0 vědomě neřešila, 9.5 Sonda stolu s tlačítkem boku nedokázala nic (a proč to stačilo), 9. Příloha: co udělala fáze 0 (commit d593ef7), ZMER_POVRCH()
 
-### Community 345 - "kartaStohu"
-Cohesion: 0.24
-Nodes (10): dnuTicha(), kartaStohu(), kresliBilanci(), kresliStoh(), mlci(), polozkaNabidky(), polozStoh(), poradiNabidek() (+2 more)
+### Community 340 - "Prime navigation implementation"
+Cohesion: 0.29
+Nodes (6): Changes, Evidence, Integration boundary, Ownership, Prime navigation implementation, Test method
+
+### Community 341 - "Q: Jak se overuje Prime design varianta bez zasahu do Hermese?"
+Cohesion: 0.40
+Nodes (4): Answer, Outcome, Q: Jak se overuje Prime design varianta bez zasahu do Hermese?, Source Nodes
+
+### Community 343 - "public.aktivity"
+Cohesion: 0.48
+Nodes (6): aktivity_dalsikdy, aktivity_kdy, aktivity_klient, aktivity_zmeneno, public.aktivity, public.klienti
+
+### Community 344 - "github.js"
+Cohesion: 0.33
+Nodes (5): klient(), dotaz(), strankuj(), { spi }, nasuchoKlient()
 
 ### Community 346 - "Console charts, 8 September 2026"
 Cohesion: 0.22
@@ -1791,14 +1774,6 @@ Nodes (8): Bklit reference pass, Changed, Checks, Console charts, 8 September 20
 Cohesion: 0.29
 Nodes (6): Capability boundaries, CRM and SEO console rebuild, Delivered, Final touch-target follow-up, Follow-up source audit, Verification
 
-### Community 348 - "q"
-Cohesion: 0.24
-Nodes (11): chybaPoptavky(), kresliFiltry(), kresliHlavniCislo(), kresliPaprsek(), kresliRozptyl(), kresliSeoPrehled(), projdeFiltrem(), q() (+3 more)
-
-### Community 349 - "mesicniMrizka"
-Cohesion: 0.22
-Nodes (11): kalendar(), mesicniMrizka(), kresli(), prepni(), srovnejSkupiny(), svih(), kresli(), pust() (+3 more)
-
 ### Community 350 - "Console rebuild, 8 September 2026"
 Cohesion: 0.33
 Nodes (5): Console rebuild, 8 September 2026, Direction and scope, Recorded evidence, References actually used, Verification boundaries
@@ -1807,57 +1782,37 @@ Nodes (5): Console rebuild, 8 September 2026, Direction and scope, Recorded evid
 Cohesion: 0.20
 Nodes (9): 1. Univerzalni 48px dotykove cile, 2. Utok pomlcek pres HTML entity, 3. Hroty stromu bez kryti, 4. Hustota Reportu (jedyne cervene, reseni znamenane), 5. CRM/SEO integratorsky browser pass, 6. Floating UI, 7. Brany zelene na opravenem stromu (vse do /tmp/brana-*.txt), 8. Detske audity (+1 more)
 
-### Community 352 - "Q: Why does CRM diary not survive reload after database migration?"
+### Community 352 - "0003_doplnky.sql"
 Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Why does CRM diary not survive reload after database migration?, Source Nodes
+Nodes (4): public.dotkni_se, checklisty_zmeneno, dotkni_checklisty, public.checklisty
 
-### Community 353 - "Q: Proc stage v appce nevidi boky pod [data-panel] s display:contents a co s tim"
+### Community 353 - "0010_dph_a_vazby.sql"
 Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Proc stage v appce nevidi boky pod [data-panel] s display:contents a co s tim, Source Nodes
+Nodes (4): public.naklady, naklady_zakazka, public.ukoly, ukoly_splneno
 
-### Community 354 - "Q: Proc tym nasucho selhavalo v noci a jak se to opravilo"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Proc tym nasucho selhavalo v noci a jak se to opravilo, Source Nodes
+### Community 354 - "public.ukoly"
+Cohesion: 0.50
+Nodes (4): public.klienti, public.ukoly, ukoly_klient, ukoly_zakazka
 
-### Community 355 - "Q: Nastav trvalou paměť Papayai, používej Graphify a přenes nástroje z Claude Code do Codexu."
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Nastav trvalou paměť Papayai, používej Graphify a přenes nástroje z Claude Code do Codexu., Source Nodes
+### Community 355 - "Povinné brány (build.py, check.js, projdi.js, nasucho.js)"
+Cohesion: 0.67
+Nodes (4): Backlog: co zbývá udělat, Dvě smyčky proti sobě, stav se zapisuje do repozitáře, Lovec, priorita číslo jedna, Povinné brány (build.py, check.js, projdi.js, nasucho.js)
 
-### Community 356 - "Q: Je Papayai stále offline-first a ukládá provozní data lokálně?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Je Papayai stále offline-first a ukládá provozní data lokálně?, Source Nodes
+### Community 356 - "M1. Sedm business kolekcí se ztrácelo při každém načtení stránky"
+Cohesion: 0.50
+Nodes (4): M1. Sedm business kolekcí se ztrácelo při každém načtení stránky, ukNoveId(), ukPridej(), ukSpln()
 
-### Community 357 - "Q: Where is the Wave18 Surface CRM SEO implementation from Codex?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Where is the Wave18 Surface CRM SEO implementation from Codex?, Source Nodes
+### Community 357 - "Zdroj"
+Cohesion: 0.50
+Nodes (3): Zdroj, WKURLSchemeHandler, WKURLSchemeTask
 
-### Community 358 - "Q: Jak vlna 17 uchovává hlavní skeuomorfní vzhled a jak jej ověřit?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak vlna 17 uchovává hlavní skeuomorfní vzhled a jak jej ověřit?, Source Nodes
-
-### Community 359 - "Spec: insight-surfaces"
-Cohesion: 0.20
-Nodes (9): Boundaries, Code Style, Commands, Objective, Project Structure, Spec: insight-surfaces, Success Criteria, Tech Stack (+1 more)
+### Community 359 - "0014_automation_local.sql"
+Cohesion: 0.50
+Nodes (3): automation_accounts, automation_actions, automation_leads
 
 ### Community 360 - "cestaPlochy"
-Cohesion: 0.18
-Nodes (12): cestaCary(), cestaPlochy(), teckyMonotonu(), tweenCest(), krok(), usekHladky(), usekLomy(), usekyBilance() (+4 more)
-
-### Community 361 - "Spec: relationship-surfaces"
-Cohesion: 0.20
-Nodes (9): Boundaries, Code Style, Commands, Objective, Project Structure, Spec: relationship-surfaces, Success Criteria, Tech Stack (+1 more)
-
-### Community 362 - "Q: How was Papayai rebuilt as a 15 module 3D console with Bklit inspired charts?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How was Papayai rebuilt as a 15 module 3D console with Bklit inspired charts?, Source Nodes
-
-### Community 363 - "Q: Why do Runway chart month labels grow and weighted outlook fall below committed without pipeline?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Why do Runway chart month labels grow and weighted outlook fall below committed without pipeline?, Source Nodes
-
-### Community 364 - "Q: Jak sjednotit logo Home se zavaděčem a lehce povýšit komponenty Home podle bklitui bez instalace React balíčku?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak sjednotit logo Home se zavaděčem a lehce povýšit komponenty Home podle bklitui bez instalace React balíčku?, Source Nodes
+Cohesion: 0.15
+Nodes (14): cestaCary(), cestaPlochy(), snizenyPohyb(), teckyMonotonu(), tweenCest(), krok(), usekHladky(), usekLomy() (+6 more)
 
 ### Community 365 - "kdo"
 Cohesion: 0.50
@@ -1867,17 +1822,9 @@ Nodes (4): description, pattern, type, kdo
 Cohesion: 0.50
 Nodes (4): description, pattern, type, nadpis
 
-### Community 367 - "Spec: workflow-boards"
-Cohesion: 0.20
-Nodes (9): Boundaries, Code Style, Commands, Objective, Project Structure, Spec: workflow-boards, Success Criteria, Tech Stack (+1 more)
-
 ### Community 368 - "Papayai"
 Cohesion: 0.22
 Nodes (9): ČSSZ, počet OSVČ a změna pojistného, Minimální zálohy OSVČ 2026, Papayai, Sazby a limity patří do konfigurace, ne do kódu, Tyme, Hlídání limitu DPH jako pojistka bez čísla, Migrace datového modelu, Past: klíč úložiště etalon-data (+1 more)
-
-### Community 369 - "Mapa obrazovek do nove IA, 7. zari 2026"
-Cohesion: 0.22
-Nodes (8): Mapa obrazovek do nove IA, 7. zari 2026, Navrh k vyrazeni, Obrazovky 1 az 40, Otevrene body KE SCHVALENI, Plochy 1 az 3, Router kontrakt, ktery mapa nesmi rozbit, Souhrn: kolik ceho kam patri (navrh), Zname duplicity a navrh slouceni
 
 ### Community 370 - "repo"
 Cohesion: 0.50
@@ -1887,33 +1834,17 @@ Nodes (4): repo, description, pattern, type
 Cohesion: 0.50
 Nodes (4): vetev, description, pattern, type
 
-### Community 372 - "Mapa schopností: interaktivní pracovní plochy"
-Cohesion: 0.25
-Nodes (7): Cíl, Hranice, Mapa schopností: interaktivní pracovní plochy, Povinné brány, Pořadí dodávky, Schválené moduly, Sdílený kontrakt
-
 ### Community 376 - "Draha D2: ikony a znacka (vlna 19)"
 Cohesion: 0.20
 Nodes (9): 1) icons.js proti dnesnimu logu a materialu, 26-radar.html: v poradku, zadna zadost, 29-board.html: zadne inline SVG, jedna zadost na text, 2) manifest.webmanifest a sw.js, 32-github.html: jedna zadost, sipka stromu ma mit kulate konce, 3) Inline SVG na 26-radar, 29-board a 32-github proti 36-prehled, Co drzim, Co zbylo neoverene a proc (+1 more)
 
-### Community 377 - "Q: How should Papayai add global premium motion without breaking mobile gestures and Surface geometry?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How should Papayai add global premium motion without breaking mobile gestures and Surface geometry?, Source Nodes
-
-### Community 378 - "kresliPoptavku"
-Cohesion: 0.22
-Nodes (9): cisla(), duvodNalezu(), kc(), kresliBoky(), kresliPoptavku(), leady(), radek(), radekDuvodu() (+1 more)
-
-### Community 379 - "Q: How to align dashboard logo with loading page and apply a light premium UI upgrade?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How to align dashboard logo with loading page and apply a light premium UI upgrade?, Source Nodes
-
-### Community 380 - "Pe"
-Cohesion: 0.07
-Nodes (37): aj, cj, dj, Ed(), ej, ex, G0(), Gi() (+29 more)
+### Community 378 - "esc"
+Cohesion: 0.12
+Nodes (19): cisla(), duvodNalezu(), esc(), kc(), kodHvezd(), kresliBoky(), kresliFiltry(), kresliPoptavku() (+11 more)
 
 ### Community 381 - "prekresli"
-Cohesion: 0.14
-Nodes (16): 5. Proč je cesta 3 poslední, i když zní nejlíp, 3. Zavaděč a úvod, Jak se index.html dostane do aplikace, navazNahravani(), chyt(), pust(), prekresli(), seoNacti() (+8 more)
+Cohesion: 0.13
+Nodes (17): 5. Proč je cesta 3 poslední, i když zní nejlíp, 3. Zavaděč a úvod, Jak se index.html dostane do aplikace, navazNahravani(), chyt(), konec(), pust(), prekresli() (+9 more)
 
 ### Community 382 - "naStole"
 Cohesion: 0.32
@@ -1923,69 +1854,13 @@ Nodes (8): naStole(), oMedailonu(), stulSlova(), stulTexty(), udelej(), vypniDes
 Cohesion: 0.29
 Nodes (6): Kam psat vysledky, Kdo jsi a co drzis, Nedotykatelna pravidla (docs/CLAUDE.md, AGENTS.md), Oprava zamku (10. 9. vecer), Papayai: dokonceni console rebuild (vlna 19), Stav prace (10. zari 2026)
 
-### Community 384 - "Q: How can a late Papayai CSS layer reliably restyle active desktop dock slots without creating a contrast mismatch?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How can a late Papayai CSS layer reliably restyle active desktop dock slots without creating a contrast mismatch?, Source Nodes
-
-### Community 385 - "Q: Jaký je stav přestavby designu a co zbývá dokončit (září 2026, console rebuild)?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jaký je stav přestavby designu a co zbývá dokončit (září 2026, console rebuild)?, Source Nodes
-
-### Community 386 - "Q: Jak se na tomto stroji serializuji build a brany Papayai?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak se na tomto stroji serializuji build a brany Papayai?, Source Nodes
-
-### Community 387 - "Q: Konflikt bran premium-nasucho (48px cil na telefonu) a shoda --prisne (ruzna vyska telefon vs stole): jak ho resit?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Konflikt bran premium-nasucho (48px cil na telefonu) a shoda --prisne (ruzna vyska telefon vs stole): jak ho resit?, Source Nodes
-
-### Community 388 - "Q: Proc brana pomlcek nechyta &minus; v HTML a jak se to naslo a opravilo?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Proc brana pomlcek nechyta &minus; v HTML a jak se to naslo a opravilo?, Source Nodes
-
-### Community 389 - "Q: Proc hustota Reportu neklesa při zuzeni sloupce a co ji opravdu drzi?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Proc hustota Reportu neklesa při zuzeni sloupce a co ji opravdu drzi?, Source Nodes
-
-### Community 390 - "Q: Galerie nahled/index.html nema Floating UI pred kresba.js porusuje to slib console-charts.md?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Galerie nahled/index.html nema Floating UI pred kresba.js porusuje to slib console-charts.md?, Source Nodes
-
-### Community 391 - "Q: Integratorsky browser pass pro CRM/SEO slib z console-crm-seo.md: edit kontaktu a potvrazene mazani karty"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Integratorsky browser pass pro CRM/SEO slib z console-crm-seo.md: edit kontaktu a potvrazene mazani karty, Source Nodes
-
 ### Community 392 - "app.js"
-Cohesion: 0.12
-Nodes (31): dialog(), dilek(), dobaPruziny(), dojedPlochu(), dosah(), hrany(), hranyPohledu(), jeVlastni() (+23 more)
-
-### Community 393 - "Q: Jak ma agent reagovat, kdyz build nebo brana opakovane selze?"
-Cohesion: 0.50
-Nodes (3): Answer, Outcome, Q: Jak ma agent reagovat, kdyz build nebo brana opakovane selze?
-
-### Community 398 - "skin"
-Cohesion: 0.24
-Nodes (10): nastavRezimy(), konec(), navazSkin(), pust(), odhlasZBoku(), ohlasPrehoz(), rekni(), schovejHlasku() (+2 more)
-
-### Community 399 - "profilNahoru"
-Cohesion: 0.29
-Nodes (7): 1. Nic z toho není opsané ze vzoru, Co přístroj OPOUŠTÍ, Co v přístroji ZŮSTÁVÁ, Jak dlouho se to drží, Kam appka vůbec může sáhnout, Mikrofon, a proč o něm zásady MUSÍ mluvit, profilNahoru()
-
-### Community 400 - "slotyKresli"
-Cohesion: 0.16
-Nodes (13): Implemented, bokPata(), modulPodle(), MODULY(), navazMedailon(), prepniNabidku(), otocPrstenec(), radekPovelu() (+5 more)
-
-### Community 401 - "hunter/schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
+Cohesion: 0.10
+Nodes (38): dialog(), dilek(), dobaPruziny(), dojedPlochu(), dosah(), hrany(), hranyPohledu(), jeVlastni() (+30 more)
 
 ### Community 402 - "seoZpracuj"
-Cohesion: 0.29
-Nodes (11): 3.3 SEO modul, seoCesta(), seoCislo(), seoText(), seoZavaznost(), seoZpracuj(), drift(), kategorie() (+3 more)
-
-### Community 403 - "Q: Jak v Papayai overit Apple minimum 44 bodu pro nenapadne textove ovladace?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak v Papayai overit Apple minimum 44 bodu pro nenapadne textove ovladace?, Source Nodes
+Cohesion: 0.43
+Nodes (8): seoCesta(), seoCislo(), seoText(), seoZavaznost(), seoZpracuj(), drift(), kategorie(), nalezy()
 
 ### Community 404 - "Ekonomika stavby nevychází"
 Cohesion: 0.33
@@ -1995,25 +1870,9 @@ Nodes (6): Clockify, Ekonomika stavby nevychází, Notion šablony pro freelance
 Cohesion: 0.40
 Nodes (4): Apple principy pro Papayai, Co platí bez výjimky, Měřitelný kontrakt, Záměrné odchylky od reference
 
-### Community 406 - "Q: Jak v Papayai bezpecne pridat novou skupinu do vzorniku 35-knihovna, kdyz ma check.js branu preteceni"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak v Papayai bezpecne pridat novou skupinu do vzorniku 35-knihovna, kdyz ma check.js branu preteceni, Source Nodes
-
 ### Community 407 - "D3: Vzornik konzolovych soucastek"
 Cohesion: 0.40
 Nodes (4): Co je v 35-knihovna.html, D3: Vzornik konzolovych soucastek, Mereni, Pocatecni chyba a jeji oprava
-
-### Community 408 - "Q: How should Papayai keep large Clients directories fast while preserving complete filtering, accurate relationship priority, and responsive Surface layout?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How should Papayai keep large Clients directories fast while preserving complete filtering, accurate relationship priority, and responsive Surface layout?, Source Nodes
-
-### Community 409 - "denNeboNic"
-Cohesion: 0.60
-Nodes (5): denNeboNic(), denPlatby(), mesicniVyskyty(), mesicuVObdobi(), nakladyObdobi()
-
-### Community 410 - "Q: How should Papayai fix disappearing donut hover, unbounded panels, black Command selection, tactile controls and ASCII icons without adding card slop?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How should Papayai fix disappearing donut hover, unbounded panels, black Command selection, tactile controls and ASCII icons without adding card slop?, Source Nodes
 
 ### Community 411 - "Datová vrstva (IndexedDB, SwiftData)"
 Cohesion: 0.28
@@ -2027,25 +1886,13 @@ Nodes (5): description, maximum, minimum, type, dnu
 Cohesion: 0.50
 Nodes (4): tydny, description, maxItems, type
 
-### Community 415 - "esc"
-Cohesion: 0.19
-Nodes (16): esc(), kresliWebLg(), lgAuditHtml(), lgCteni(), lgDriftText(), lgKlientiSWebem(), lgOnpageHtml(), lgPoskytovateleHtml() (+8 more)
+### Community 415 - "lgAuditHtml"
+Cohesion: 0.24
+Nodes (10): lgAuditHtml(), lgCteni(), lgDriftText(), lgKlientiSWebem(), lgPoskytovateleHtml(), lgProjektHtml(), lgStariSlovo(), lgVybranyWeb() (+2 more)
 
 ### Community 417 - "sw.js"
 Cohesion: 0.25
 Nodes (7): nalezy.json, jednosměrný tok dovnitř, Oprava sw.js pro nalezy.json, Pořadí prací Lovce a Revize, nalezy.json verze 2 s návrhy, sw.js zamrazí tym.json, ZAKLAD, ZVENKU
-
-### Community 421 - "Q: Jak oddělit tabulky a datové seznamy od pozadí bez card slopu a zachovat kruhové grafy bez boxu?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: Jak oddělit tabulky a datové seznamy od pozadí bez card slopu a zachovat kruhové grafy bez boxu?, Source Nodes
-
-### Community 423 - "Q: How are compact Menu and nested table panels verified without animation artifacts?"
-Cohesion: 0.40
-Nodes (4): Answer, Outcome, Q: How are compact Menu and nested table panels verified without animation artifacts?, Source Nodes
-
-### Community 424 - "ukaz"
-Cohesion: 0.25
-Nodes (17): esc(), jiskraRadek(), kresliFakturaBoky(), kresliJiskraRok(), kresliKfakturaciRozpad(), kresliKlientiRozpad(), kresliLhuty(), kresliPausalFaktury() (+9 more)
 
 ## Ambiguous Edges - Review These
 - `TED, volitelný pátý zdroj` → `Slepá skvrna: zakázky malého rozsahu`  [AMBIGUOUS]
@@ -2062,19 +1909,9 @@ Nodes (17): esc(), jiskraRadek(), kresliFakturaBoky(), kresliJiskraRok(), kresli
   icons/icon-maskable.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **1601 isolated node(s):** `fs`, `path`, `{ spawn }`, `{ DATA, SOUBORY }`, `path` (+1596 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2341 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
-
-## Work-memory lessons
-
-**Preferred sources** — corroborated by past sessions; start here.
-- `build.py` (3× useful, score=2.338702583) _(code changed — re-verify)_
-- `premium.js` (3× useful, score=2.31504322) _(code changed — re-verify)_
-- `kompozice.js` (2× useful, score=1.723574074) _(code changed — re-verify)_
-- `logo()` (2× useful, score=1.515288754) _(code changed — re-verify)_
-- `08-prehled.js` (2× useful, score=1.515288754)
-- `simulace()` (2× useful, score=1.458698446)
+- **1487 isolated node(s):** `fs`, `path`, `{ spawn }`, `{ DATA, SOUBORY }`, `path` (+1482 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2253 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **59 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -2091,5 +1928,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **What is the exact relationship between `Rounded-Square Tile Silhouette (baked-in squircle)` and `Maskable Safe-Zone Padding`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `z` connect `z` to `40-obchod.js`, `10-cas.js`, `30-zapis.js`, `app.js`, `tukniNaNabidku`, `72-github.js`, `skin`, `85-scenarios.js`, `slotyKresli`, `75-report.js`, `90-radar.js`, `78-ukony.js`, `seoKlik`, `70-board.js`, `projdi.js`, `74-ucet.js`, `80-revize.js`, `A`, `95-outreach.js`, `70-terminy.js`, `98-bydleni.js`, `20-penize.js`, `index-M0RJ9pVm.js`, `hlavniUkon`, `pust`, `65-kalendar.js`, `96-lautomation.js`, `42-denik.js`, `jdi`, `detail`, `99-provoz.js`, `41-seo.js`, `slotyPole`, `73-pripojeni.js`, `t`, `rekni`, `esc`, `prekresli`?**
+- **Why does `z` connect `z` to `40-obchod.js`, `10-cas.js`, `30-zapis.js`, `app.js`, `72-github.js`, `85-scenarios.js`, `75-report.js`, `90-radar.js`, `78-ukony.js`, `seoKlik`, `70-board.js`, `projdi.js`, `74-ucet.js`, `p`, `otevri`, `A`, `95-outreach.js`, `70-terminy.js`, `98-bydleni.js`, `20-penize.js`, `index-M0RJ9pVm.js`, `pust`, `65-kalendar.js`, `96-lautomation.js`, `shoda.js`, `skin`, `detail`, `99-provoz.js`, `41-seo.js`, `73-pripojeni.js`, `slotyKresli`, `otevriVolicDatumu`, `t`, `jdi`, `kresliVsePlatby`, `prekresli`, `p`?**
   _High betweenness centrality (0.145) - this node is a cross-community bridge._
