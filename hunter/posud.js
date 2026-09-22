@@ -1,10 +1,10 @@
 /* Hunter, krok 2: posudek.
 
-   Vezme surová data ze sběru, nechá Haiku protřídit všechno a Opuse posoudit
+   Vezme surová data ze sběru, nechá Nemotron protřídit všechno a posoudit
    posledních zhruba deset kandidátů. Výsledek uloží do hunter/data/navrh.json.
    Návrh, ne nález: než se cokoli zapíše do repozitáře, musí projít overit.js.
 
-   Použití:  ANTHROPIC_API_KEY=xxx node hunter/posud.js
+   Použití: node hunter/posud.js, NVIDIA_API_KEY v prostředí.
 
    Nejdůležitější rozhodnutí celého souboru: model přispívá jen dvěma větami
    textu, nadpisem a větou. Id, částka, odkaz i lhůta se berou ze zdrojového
@@ -15,8 +15,8 @@
    Model nemá jak vyrobit nález z ničeho, protože id se křížově kontroluje
    proti datům, která přišla ze sběru.
 
-   Dvoumodelové rozdělení je z docs/09-agent.md: levné třídění na hromadu,
-   drahý úsudek na hrstku. */
+   Oba průchody sdílejí pevný model z mozek.js. Liší se schématem,
+   rozsahem vstupu a zapnutím přemýšlení. */
 
 'use strict';
 

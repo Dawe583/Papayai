@@ -69,7 +69,6 @@ body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
   background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important;
   color:var(--neu-focus) !important;
   box-shadow:none !important;
-  outline:0 !important;
 }
 body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
@@ -195,13 +194,19 @@ body.plochy .phone-slot .dock .slots { display:grid; grid-template-columns:minma
 body.plochy .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5px 0; display:grid; }
 body.plochy .phone-slot .dock .hole { width:64px; }
 @media (max-width:899px) {
+  /* Screen padding is zero: the scrolling stage owns all four safe areas.
+     The dock covers 100px plus the bottom inset; 108px leaves 8px for focus. */
+  body.app.plochy .view > .screen > .stage {
+    padding:calc(24px + var(--sa-t)) calc(20px + var(--sa-r)) calc(120px + var(--sa-b)) calc(20px + var(--sa-l)) !important;
+    scroll-padding-block:calc(24px + var(--sa-t)) calc(108px + var(--sa-b));
+  }
   body.app.plochy .view > .screen > .dock { padding:8px 10px; min-height:76px; }
   body.app.plochy .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; width:100%; align-items:center; padding:0; }
   body.app.plochy .dock .slots .hole { display:block; width:64px; min-width:64px; }
   body.app.plochy .dock .slots .slot { display:grid; min-width:0; width:100%; padding:5px 0; min-height:48px; gap:6px; }
   body.app.plochy .dock .slots .slot .nm { min-width:0; max-width:100%; }
   /* One selected state only: a flat grey full tile. */
-  body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; outline:0 !important; }
+  body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; }
   body.app.plochy .dock .medallion { z-index:3; padding:0; left:calc(50% - 26px); top:calc(50% - 26px); border-radius:50% !important; transform:none !important; translate:0 0 !important; }
   body.app.plochy .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
 }
@@ -211,8 +216,10 @@ body.plochy .phone-slot .dock .hole { width:64px; }
      railu: content nikdy nezacina pod nim. Rail sam je fixed, takze
      odsazeni provedna ignoruje. */
   body.app.plochy .view > .screen { padding:0 0 0 264px !important; }
-  body.app.plochy .view > .screen > .dock { position:fixed; top:0; left:0; right:auto; bottom:0; width:264px; height:100vh; padding:16px 12px; border-radius:0; overflow-y:auto; z-index:30; box-sizing:border-box; }
-  body.app.plochy .dock .bok { display:flex; flex-direction:column; height:100%; gap:4px; overflow:visible; }
+  body.app.plochy .view > .screen > .dock { position:fixed; top:0; left:0; right:auto; bottom:0; width:264px; height:100vh; padding:16px 12px; border-radius:0; overflow-y:auto; scroll-padding-block:8px; z-index:30; box-sizing:border-box; }
+  /* Auto height keeps the rail's bottom padding after a long list; fixed
+     100% let overflow clip the final row and its focus ring at the viewport. */
+  body.app.plochy .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
   .console-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
   .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
@@ -227,7 +234,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
   body.app.plochy .dock .slots .bok-p .nm { font-size:13px; line-height:20px; letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
   body.app.plochy .dock .slots .bok-p.on,
-  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; outline:0 !important; }
+  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:28px 40px 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a
@@ -249,13 +256,13 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
+  /* Reserve the same 240px as the rail, not the wide layout's 264px. */
+  body.app.plochy .view > .screen { padding-left:240px !important; }
   body.app.plochy .view > .screen > .dock { height:100vh; width:240px; padding:12px; }
   body.app.plochy .dock .bok { gap:4px; }
   body.app.plochy .dock .console-toolbar { min-height:40px; }
   body.app.plochy .dock .slots { gap:2px; padding:0; }
-  body.app.plochy .dock .slots .bok-p { height:40px; min-height:40px; gap:8px; padding:0 6px; }
-  body.app.plochy .dock .slots .bok-p svg { width:18px; height:18px; }
-  body.app.plochy .dock .slots .bok-p .nm { font-size:12px; line-height:18px; }
+  body.app.plochy .dock .slots .bok-p { gap:8px; padding:0 6px; }
   body.app.plochy .view > .screen:has(> .dock) > .stage { padding:24px 24px 28px !important; scroll-padding-block:24px 28px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:none; }
@@ -278,7 +285,6 @@ body.plochy .phone-slot .dock .hole { width:64px; }
 
 /* Mobile Menu is one calm scrollable instrument. Rows never form a tile grid. */
 @media (max-width:899px) {
-  body.app.plochy .view.s-nabidka > .screen > .stage { padding:22px 16px 112px !important; overflow-y:auto; scroll-padding-block:22px 104px; }
   body.app.plochy .s-nabidka .console-layout { width:min(100%,480px); min-height:0; margin-inline:auto; align-content:start; }
   body.app.plochy .s-nabidka .console-main { --console-pad:0px; outline:0; }
   body.app.plochy .s-nabidka .console-aside { display:none; }
@@ -289,7 +295,6 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .s-nabidka .mod .q-polozka { height:52px; min-height:52px; padding:8px 12px; gap:14px; }
 }
 @media (max-width:359px) {
-  body.app.plochy .view.s-nabidka > .screen > .stage { padding-inline:12px !important; }
   body.app.plochy .s-nabidka .mods { padding-inline:8px; }
 }
 @media (max-height:720px) and (max-width:899px) {

@@ -11,14 +11,17 @@ Tento oddíl má přednost před historickými stavy níže.
 - Desktop používá postranní navigaci, telefon spodní dock. Grafy a mobilní
   chování používají upravenou vrstvu Motion.
 - Hunter volá přímo NVIDIA a má pevně jediný model
-  `deepseek-ai/deepseek-v4-flash-0731`. Nemá OpenRouter fallback ani Prime
+  `nvidia/nemotron-3.5-lightning-30b-a3b`. Nemá OpenRouter fallback ani Prime
   Agent runtime.
 - Hunter workflow v GitHub Actions, kořenový `nalezy.json`, jeho Vercel
   hlavička a statický zapisovač byly odstraněny. Kanonický nález je lead
   v Supabase s původem v `li_leads.data.hunter`; z těchto leadů se plní
   projekty Radaru.
-- RPi systemd jednotky a instalátor jsou připravené v repozitáři, ale
-  instalátor je záměrně nespouští.
+- RPi runtime a systemd jednotky jsou nainstalované bez spuštění.
+  Instalace a `systemd-analyze verify` mají exit 0. Na Node 20 na RPi
+  prošlo 8 modelových testů, `hunter/nasucho.js` a `hunter/outreach-nasucho.js`.
+  Root-only záloha je `/var/backups/papayai-runtime-20260922-2205/before.tar.gz`.
+  Služby i timery zůstaly inactive/disabled.
 - `hunter/import-synx.js` je ve výchozím stavu dry-run. Zápis vyžaduje
   současně `SYNX_IMPORT_APPLY=1` a `PAPAYAI_RUNTIME_AUTHORIZED=1`.
 - Migrace `0022_hunter_outreach.sql`, draft-only runtime a atomické RPC
@@ -37,15 +40,27 @@ Tento oddíl má přednost před historickými stavy níže.
 
 ### Externí stav a blokátory
 
-- Živý požadavek na přesně nakonfigurovaný NVIDIA model vrátil HTTP 410
-  Gone. Model dosáhl konce životnosti v `2026-09-21T08:00:00Z`. Konfigurace
-  zůstává bez fallbacku, takže dnešní živé modelové volání nelze označit za
-  funkční.
-- `HLIDAC_TOKEN` je v GitHub Actions nastavený, ale poslední živý běh
-  skončil HTTP 401: trial API limit 50 požadavků je vyčerpán a Hlídač
-  požaduje komerční licenci. Serper a SEO jsou dostupné.
-- Raspberry Pi stále není ověřitelně nasazené. V této session není SSH host
-  ani runtime přístup, takže jednotky nelze označit za spuštěné.
+- Historie: živý požadavek na původní
+  `deepseek-ai/deepseek-v4-flash-0731` vrátil HTTP 410 Gone. Model dosáhl
+  konce životnosti v `2026-09-21T08:00:00Z`.
+- Uživatel výslovně schválil náhradu za
+  `nvidia/nemotron-3.5-lightning-30b-a3b`. NVIDIA katalog vrátil HTTP 200
+  a model obsahuje. Oficiální
+  [stránka modelu](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b)
+  nabízí free API endpoint, nikoli záruku neomezeného provozu.
+  Autentizované dotazy z RPi skončily timeoutem (120 s a 30 s),
+  úspěšná inference nového modelu není potvrzená.
+- Request používá `chat_template_kwargs.enable_thinking`: `true` pro
+  `high`/`max`, `false` pro `none`. Nepodporovaný `reasoning_effort` se
+  neposílá. NVIDIA endpoint zůstává bez fallbacku, OpenRouteru a Prime.
+- Historie GitHub Actions: `HLIDAC_TOKEN` byl nastavený, ale živý běh
+  skončil HTTP 401 kvůli vyčerpanému trial limitu 50 požadavků. Serper
+  a SEO tehdy byly dostupné; nejde o ověření dnešního RPi.
+- Aktuální živá kontrola RPi: databázový klíč je nepoužitelná hodnota délky 11,
+  REST schema vrátilo HTTP 401, klíče Hlídače a Serperu jsou prázdné
+  a autorizační příznaky jsou 0. Hlídač je povinný pro Hunter; Serper
+  slouží pouze volitelnému briefingu a není tvrdý blokátor. Runtime je
+  nainstalovaný, ale nebyl spuštěn. Instalace neznamená běh 24/7.
 - Živý SEO běh proběhl lokálně a zapsal pouze lokální `seo.json`. Manuální
   běh Lovu `35659078712` skončil v rozpočtové kontrole, protože Supabase
   nevrátil čitelný součet `li_search_usage`. Do databáze se nezapsalo nic.

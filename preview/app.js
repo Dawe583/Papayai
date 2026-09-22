@@ -1390,7 +1390,7 @@ window.Etalon = window.Etalon || {};
     plocha.innerHTML =
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
-      '<span class="lbl mt3">' + nadpis + '</span>' +
+      '<span class="lbl mt3" id="plocha-nadpis">' + nadpis + '</span>' +
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.classList.add('on');
@@ -1458,7 +1458,7 @@ window.Etalon = window.Etalon || {};
   /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
   function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
-      '<textarea class="psaci" rows="3" placeholder="' + vyzva + '"></textarea>' +
+      '<textarea class="psaci" rows="3" aria-labelledby="plocha-nadpis" placeholder="' + vyzva + '"></textarea>' +
       '<div class="center mt3"><button class="pill solid" data-ok>Save</button></div>' +
       '<div class="center mt2"><button class="pill ghost" data-zrus>Back</button></div>');
     if (!telo) return;

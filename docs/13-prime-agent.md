@@ -8,22 +8,34 @@ Aktualni architekturu, datovy tok, bezpecnostni hranice a pravdivy stav drzi
 
 - `hunter/mozek.js` vola primo NVIDIA HTTP API,
 - jediny nakonfigurovany model je presne
-  `deepseek-ai/deepseek-v4-flash-0731`,
+  `nvidia/nemotron-3.5-lightning-30b-a3b`,
 - neni povolen fallback na jiny model nebo poskytovatele,
 - kanonicke nalezy se publikuji do Supabase `li_leads.data.hunter`, ne do
   statickeho souboru v koreni repozitare,
 - GitHub Actions Hunter workflow byl odstranen a neni produkcni planovac,
-- systemd runtime pro Raspberry Pi je pripraveny v repozitari, ale nebyl
-  nasazen ani spusten.
+- systemd runtime je nainstalovany na Raspberry Pi, ale nebyl spusten;
+  sluzby i timery zustavaji inactive/disabled.
 
-## Externi blokator modelu
+## Historie modelu a dnesni rozhodnuti
 
 Zivy worker pozadavek vratil 21. zari 2026 HTTP 410 Gone. NVIDIA ukoncila
-model `deepseek-ai/deepseek-v4-flash-0731` v
-`2026-09-21T08:00:00Z`. Konfigurace zustava podle zadani beze zmeny a bez
-fallbacku, takze dnes nelze tvrdit, ze modelove kroky umeji zive dobehnout.
-Repozitarova konfigurace a zkousky nasucho nedokladaji dostupnost
-poskytovatele.
+puvodni model `deepseek-ai/deepseek-v4-flash-0731` v
+`2026-09-21T08:00:00Z`. To je historicky vysledek, ne stav noveho modelu.
+
+Uzivatel schvalil nahradu za `nvidia/nemotron-3.5-lightning-30b-a3b`.
+Katalog NVIDIA vratil HTTP 200 a model obsahuje. Oficialni
+[stranka modelu](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b)
+nabizi free API endpoint, nikoli neomezeny provoz. Autentizovane volani
+noveho modelu z RPi skoncilo timeoutem. Uspesna inference neni potvrzena.
+Request pouziva
+`chat_template_kwargs.enable_thinking` (`true` pro `high`/`max`, `false`
+pro `none`), nikoli `reasoning_effort`. Endpoint zustava NVIDIA bez fallbacku.
+
+Ziva kontrola RPi zjistila nepouzitelnou hodnotu databazoveho klice delky 11
+a REST schema HTTP 401. Klice Hlidace a Serperu jsou prazdne, autorizacni
+priznaky jsou 0. Hlidac je povinny pro Hunter; Serper je pouze volitelny
+briefing, ne tvrdy blokator. Runtime byl nainstalovan bez startu sluzeb
+nebo timeru. Instalace ani testy nasucho nedokladaji zivy modelovy beh.
 
 ## Co z historie neprebirat
 

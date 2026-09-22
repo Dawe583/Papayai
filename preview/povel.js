@@ -691,6 +691,7 @@ window.Etalon = window.Etalon || {};
       '<kbd class="q-klavesa povel-esc" aria-hidden="true">Esc</kbd>' +
       '</div>' +
       '<div class="povel-seznam" id="povel-seznam" role="listbox" aria-label="Results"></div>' +
+      '<div class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>' +
       '</div>';
     document.body.appendChild(paleta);
     vstup = paleta.querySelector('.povel-vstup');
@@ -765,6 +766,8 @@ window.Etalon = window.Etalon || {};
       kod = '<div class="povel-prazdno">No matches</div>';
     }
     seznam.innerHTML = kod;
+    // Staly uzel mimo listbox oznami i ztratu posledniho vysledku.
+    paleta.querySelector('[role="status"]').textContent = plocho.length ? '' : 'No matches';
     if (vybrany < 0 || vybrany >= plocho.length) vybrany = 0;
     oznac(true);
   }
@@ -813,6 +816,8 @@ window.Etalon = window.Etalon || {};
   }
 
   function klavesa(e) {
+    // Potvrzeni znaku a vyber kandidata patri IME, ne povelu.
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); posun(1); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); posun(-1); return; }
     if (e.key === 'Home') { e.preventDefault(); vybrany = 0; oznac(false); return; }

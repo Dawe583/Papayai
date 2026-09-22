@@ -22,24 +22,26 @@ přímá NVIDIA brána Hunteru, jeho publikace do `li_leads.data.hunter`,
 systemd jednotky pro Raspberry Pi, bezpečný Synx importer a návrh migrace
 `0022_hunter_outreach.sql`.
 
-**Externí stav:** produkční nasazení Vercelu se ověřuje až po pushi proti
-přesnému commitu a výsledek patří do release evidence; ze zdrojů repozitáře
-se neodvozuje. Raspberry Pi nebylo dostupné, takže jednotky nejsou nasazené
-ani spuštěné. Migrace 0022 nebyla v produkci aplikována, žádné skutečné Synx
-záznamy nebyly čteny ani importovány a žádné outreach návrhy nebyly
-vygenerovány.
+**Externí stav:** webová varianta vychází z main a její nasazení na Vercel
+zůstává na Davidovi. Raspberry Pi je dostupné. Runtime a systemd jednotky
+jsou aktualizované, ale služby jsou neaktivní a časovače vypnuté. Node 20
+na Pi prošel suchými testy Hunteru, Outreach i nové modelové brány.
+Migrace 0022 ani živé RPC nejsou potvrzené. Žádné skutečné Synx záznamy
+nebyly čteny ani importovány a žádné outreach návrhy nebyly vygenerovány.
 
-Hunter má pevně nakonfigurovaný přímý NVIDIA model
-`deepseek-ai/deepseek-v4-flash-0731`, bez OpenRouter fallbacku a bez Prime
-Agent runtime. Ověřený živý požadavek ale 21. září 2026 vrátil HTTP 410
-Gone: model dosáhl konce životnosti v `2026-09-21T08:00:00Z`. Konfigurace
-zůstává přesně podle zadání, ale současné živé modelové volání je externě
-blokované.
+Hunter i Outreach používají podle nového zadání pevný přímý NVIDIA model
+`nvidia/nemotron-3.5-lightning-30b-a3b`, bez OpenRouter fallbacku a bez
+Prime Agent runtime. Model je v živém katalogu a NVIDIA jeho endpoint
+[uvádí jako bezplatný](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b).
+To není záruka neomezeného provozu. Dva autentizované dotazy z Pi
+skončily timeoutem; úspěšná inference není potvrzená. Historický DeepSeek skončil HTTP 410,
+není náhradním modelem.
 
-Při dřívější živé kontrole vrátil oficiální endpoint Hlídače s dostupným
-tokenem HTTP 401, zatímco Serper odpověděl HTTP 200. Hodnoty tokenů se
-nezapisují. Hunter proto nelze označit za provozní; je to další blokátor
-vedle nedostupného Raspberry Pi a ukončeného NVIDIA modelu.
+Aktuální databázový klíč na Pi vrací HTTP 401 a chybí povinný `HLIDAC_TOKEN`.
+Prázdný `SERPER_API_KEY` vypíná volitelný briefing. Autorizace runtime
+zůstává 0. Provoz 24/7 proto zatím není aktivovaný. Podrobnosti drží
+[hunter/README.md](hunter/README.md) a
+[ověření této varianty](docs/rebuild/prime-design-review.md).
 
 ## Co je v repozitáři
 

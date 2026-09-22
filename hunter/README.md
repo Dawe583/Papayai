@@ -14,7 +14,7 @@ GitHub Actions nebo korenovy `nalezy.json` nejsou provozni navod.
 
 - Modelova brana v `hunter/mozek.js` vola primo NVIDIA HTTP API.
 - Jediny nakonfigurovany model je presne
-  `deepseek-ai/deepseek-v4-flash-0731`.
+  `nvidia/nemotron-3.5-lightning-30b-a3b`.
 - Neni tu OpenRouter fallback ani Prime Agent runtime. Pri nedostupnosti
   modelu se nesmi potichu zvolit jiny model.
 - `hunter/beh.js` sklada produkcni retezec a `hunter/publikuj.js` uklada nove
@@ -25,25 +25,30 @@ GitHub Actions nebo korenovy `nalezy.json` nejsou provozni navod.
 - `hunter/schema.json` je vnitrni smlouva mezi kroky Hunteru. Neni to smlouva
   pro nacitani korenoveho souboru PWA.
 - Systemd jednotky, casovace, instalacni skript a priklady prostredi jsou
-  pripravene v `hunter/systemd/`.
+  pripravene v `hunter/systemd/` a nainstalovane na RPi bez spusteni.
 - Importer `hunter/import-synx.js` je ve vychozim stavu pouze plan bez zapisu.
 - Migrace `supabase/migrations/0022_hunter_outreach.sql`, runtime
   `hunter/outreach.js` a zapisove RPC jsou pripravene pro navrhy oslovení.
 
 ### Externi blokatory
 
-- Overeny pozadavek na NVIDIA vratil 21. zari 2026 HTTP 410 Gone. Model
-  `deepseek-ai/deepseek-v4-flash-0731` dosahl konce zivotnosti v
-  `2026-09-21T08:00:00Z` a poskytovatel jej uz nenabizi. Presna konfigurace
-  zustava zamerne beze zmeny a nema fallback, proto dnes nelze tvrdit, ze
-  modelove kroky umi zive dobehnout. Repozitarova konfigurace a testy jsou
-  jina vec nez dostupnost poskytovatele.
-- Drivejsi ziva kontrola oficialniho endpointu Hlidace s dostupnym tokenem
-  vratila HTTP 401, zatimco Serper vratil HTTP 200. Hodnoty tokenu se
-  nezapisuji. Hunter proto nelze povazovat za provozni; je to dalsi blokator
-  vedle nedostupneho RPi a ukonceneho NVIDIA modelu.
-- Raspberry Pi nebylo pro tuto praci dostupne. Jednotky nejsou nasazene ani
-  spustene a Hunter ani Outreach nebezi nepretrzite.
+- Historie: pozadavek na puvodni `deepseek-ai/deepseek-v4-flash-0731`
+  vratil 21. zari 2026 HTTP 410 Gone. Model dosahl konce zivotnosti v
+  `2026-09-21T08:00:00Z`.
+- Uzivatel schvalil nahradu za `nvidia/nemotron-3.5-lightning-30b-a3b`.
+  Katalog NVIDIA vratil HTTP 200 a tento model obsahuje. Oficialni
+  [stranka modelu](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b)
+  uvadi "Start building with a free API endpoint". To neni zaruka
+  neomezeneho provozu. Zivy dotaz z RPi skoncil timeoutem po 120 s;
+  nasledna 30s diagnostika take neobdrzela HTTP odpoved. Uspesna inference
+  neni potvrzena a jiny model se nezkousel.
+- Aktualni ziva kontrola RPi: databazovy klic je nepouzitelna hodnota delky 11,
+  REST schema vratilo HTTP 401, `HLIDAC_TOKEN` a `SERPER_API_KEY` jsou
+  prazdne a autorizacni priznaky jsou 0. Hlidac je povinny pro Hunter;
+  Serper slouzi jen volitelnemu briefingu a neni tvrdy blokator. Runtime
+  je nainstalovany, ale sluzby i timery zustavaji inactive/disabled.
+- Historie: drivejsi kontrola Hlidace vratila HTTP 401 a Serper HTTP 200.
+  Tento vysledek nedoklada aktualni konfiguraci RPi.
 - Hunter workflow v GitHub Actions byl z repozitare odstranen. Produkcni
   planovani se na Actions neopira.
 - Migrace `0022_hunter_outreach.sql` nebyla aplikovana v produkci. Zive RPC
@@ -73,7 +78,7 @@ kanonicka databaze a nesmi se vydavat za produkcni stav.
 `hunter/mozek.js` je jedine misto, ktere smi volat model. Pouziva:
 
 - poskytovatele `nvidia`,
-- model `deepseek-ai/deepseek-v4-flash-0731`,
+- model `nvidia/nemotron-3.5-lightning-30b-a3b`,
 - klic `NVIDIA_API_KEY`,
 - primy endpoint NVIDIA pro chat completions.
 
@@ -82,8 +87,10 @@ velikost pozadavku i odpovedi, overuje JSON a muze opravit neplatny tvar.
 Model nema shell, soubory ani databazovy klic. Prime Agent ani OpenRouter do
 teto cesty nepatri.
 
-Aktualni HTTP 410 je tvrdy externi blokator. Spravna reakce je beh zastavit a
-popsat nedostupnost, ne prepnout poskytovatele nebo model.
+Request pouziva `chat_template_kwargs.enable_thinking`: `true` pro
+`high`/`max`, `false` pro `none`. Nepodporovany parametr `reasoning_effort`
+se neposila. Pri nedostupnosti se beh zastavi, bez fallbacku na jiny model
+nebo poskytovatele.
 
 ## Bezpecnost a zapis
 
@@ -123,11 +130,11 @@ respektuje vylouceni a zakazy kontaktu a uklada navrh pres
 Repozitarova priprava neznamena produkcni dostupnost:
 
 - `0022_hunter_outreach.sql` je pripravena, ale nebyla aplikovana v produkci,
-- systemd service a timer jsou pripravene, ale nebyly nasazene ani spustene,
-- kvuli HTTP 410 nelze dnes pouzit presne nakonfigurovany model,
+- systemd service a timer jsou nainstalovane, ale inactive/disabled bez startu,
+- autentizovane dotazy na novy model skoncily timeoutem, bez uspechu,
 - zadne produkcni navrhy nebyly vygenerovany.
 
-## Systemd priprava
+## Systemd instalace bez spusteni
 
 `hunter/systemd/install.sh` kopiruje omezeny runtime do
 `/opt/papayai-runtime`, zalozi soukrome adresare prostredi a nainstaluje
@@ -139,7 +146,12 @@ Pripravene jednotky jsou:
 - `papayai-hunter.service` a `papayai-hunter.timer`,
 - `papayai-outreach.service` a `papayai-outreach.timer`.
 
-Jejich existence v gitu nedoklada nasazeni, zapnuti timeru ani provoz 24/7.
+Runtime byl na RPi aktualizovan se zalohou
+`/var/backups/papayai-runtime-20260922-2205/before.tar.gz` dostupnou jen rootovi.
+Instalace a `systemd-analyze verify` skoncily kodem 0. Na Node 20 na RPi
+proslo 8 modelovych testu, `hunter/nasucho.js` a `hunter/outreach-nasucho.js`.
+Sluzby a timery zustaly inactive/disabled, bez startu. Instalace nedoklada
+provoz 24/7 ani autentizovanou inferenci noveho modelu.
 
 ## GitHub Actions
 
@@ -160,11 +172,14 @@ Repozitarove zkousky overuji mechaniku bez volani poskytovatele a bez zapisu
 skutecnych zaznamu:
 
 ```sh
+node --test hunter/mozek-nasucho.js
+node hunter/systemd/install-nasucho.js
 node hunter/nasucho.js
 node hunter/import-synx-nasucho.js
 node hunter/outreach-nasucho.js
 ```
 
 Tyto prikazy nedokladaji dostupnost modelu, aplikovanou migraci, nasazene
-systemd jednotky ani produkcni data. Zivy pripravenostni dotaz v
-`hunter/mapa.js --online` je dnes blokovan ukoncenim modelu u NVIDIA.
+systemd jednotky ani produkcni data. `hunter/mapa.js --online` overuje
+autentizovanou inferenci malym neobchodnim dotazem. V teto kontrole
+skoncil timeoutem; nedoklada uspesnou inferenci ani pripravenost databaze.

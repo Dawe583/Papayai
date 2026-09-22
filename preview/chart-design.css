@@ -57,16 +57,17 @@ body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
 }
 /* Circular readouts are instruments in their own right. Their calibrated ring
    supplies all needed depth; a rounded square or inset card around the SVG is
-   decorative duplication and reads as generated UI chrome. */
-body.app.plochy.plochy .graf-host:has(svg.kresba.prstenec),
-body.app.plochy.plochy .center.graf-host {
+   decorative duplication and reads as generated UI chrome. The gallery has
+   no .app class, but must use the same unframed readout as the workspace. */
+body:is(.app,.plochy).plochy.plochy .graf-host:has(svg.kresba.prstenec),
+body:is(.app,.plochy).plochy.plochy .center.graf-host {
   padding:0 !important;
   border:0 !important;
   border-radius:0 !important;
   background:transparent !important;
   box-shadow:none !important;
 }
-body.app.plochy.plochy .graf-host > svg.kresba.prstenec {
+body:is(.app,.plochy).plochy.plochy .graf-host > svg.kresba.prstenec {
   padding:0 !important;
   border:0 !important;
   border-radius:0 !important;

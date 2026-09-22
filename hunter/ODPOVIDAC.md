@@ -5,11 +5,19 @@ do souboru a ceka na odpovedni soubor se stejnym otiskem. Neni to produkcni
 runtime, planovac, databazovy import ani nahrada kanonicke publikace do
 Supabase.
 
-Produkce je nakonfigurovana jen pro přímé volání NVIDIA HTTP s modelem
-`deepseek-ai/deepseek-v4-flash-0731`. Prime Agent ani OpenRouter do ni
-nepatri. Poskytovatel tento model 21. zari 2026 ukoncil a zivy pozadavek
-vraci HTTP 410 Gone. Rucni predavka konfiguraci nemeni a nesmi vybrat jiny
-model.
+Repozitarova konfigurace po schvaleni uzivatelem vola jen NVIDIA HTTP s
+modelem `nvidia/nemotron-3.5-lightning-30b-a3b`. Prime Agent ani OpenRouter
+do ni nepatri a nema fallback. Katalog model obsahuje a NVIDIA nabizi free
+API endpoint, nikoli zaruku neomezeneho provozu. Autentizovana inference
+noveho modelu neni potvrzena: dotazy z RPi skoncily timeoutem.
+Rucni predavka konfiguraci nemeni a
+nesmi vybrat jiny model.
+
+Historie: puvodni `deepseek-ai/deepseek-v4-flash-0731` poskytovatel
+21. zari 2026 ukoncil; zivy pozadavek vratil HTTP 410 Gone.
+
+Runtime na RPi je nainstalovany, nikoli spusteny. Sluzby i timery jsou
+inactive/disabled. Tento diagnosticky navod nepovoluje jejich start.
 
 ## Rozsah
 

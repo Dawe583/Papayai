@@ -162,9 +162,8 @@ body.skin-den.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-p
   color:var(--neu-ink) !important;
   border:1px solid var(--neu-selected-border);
 }
-/* Quiet/text variants keep their visual face on a pseudo-element. The button
-   itself stays geometrically transparent, so tight native groups remain one
-   composed instrument instead of becoming a row of unrelated cards. */
+/* Secondary actions keep their 44px target but do not compete with raised
+   primary keys. Only hover/focus reveals the inset face; geometry stays put. */
 body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) {
   position:relative;
   isolation:isolate;
@@ -178,15 +177,30 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before
   inset:0;
   z-index:-1;
   pointer-events:none;
-  border:1px solid var(--neu-selected-border);
+  border:1px solid transparent;
   border-radius:inherit;
-  background:linear-gradient(var(--neu-selected),var(--neu-selected)),var(--neu-face);
-  box-shadow:var(--neu-key) !important;
+  background:transparent;
+  box-shadow:none !important;
 }
-body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):active::before {
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):focus-visible::before {
+  background:var(--neu-selected);
+}
+@media (hover:hover) {
+  body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
+    background:var(--neu-selected);
+    border-color:var(--neu-selected-border);
+  }
+}
+body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
+  background:var(--neu-selected);
   box-shadow:var(--neu-in) !important;
 }
-body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
+body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):not(:disabled):not([aria-disabled="true"]):active { transform:translateY(2px); box-shadow:var(--neu-in) !important; }
+/* Disabled keys cannot visually promise a press, including inherited :active. */
+body.plochy.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):is(:disabled,[aria-disabled="true"]) {
+  cursor:not-allowed;
+  transform:none !important;
+}
 body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--neu-face); box-shadow:var(--neu-key) !important; border-radius:8px; }
 body.plochy :is(.povel-deska,.q-dialog,.q-plachta,.sheet,.q-nabidka) { background:var(--neu-face) !important; color:var(--neu-ink); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
 body.plochy :is(.q-pole-vstup,.neu-input,.lg-input)::placeholder { color:var(--neu-ink-3); opacity:1; }

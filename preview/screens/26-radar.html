@@ -726,8 +726,10 @@
   .s-radar .seo-dashboard .list .k { overflow-wrap: anywhere; min-width: 0; }
   @container deska (min-width: 858px) {
     .s-radar [data-panel="web"].seo-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > :is(.seo-prehled, .seo-trendy) { grid-column: 1 / -1; }
-    body.app .view > .screen.s-radar > .stage > [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
+    /* The console wraps the panel; a direct stage child selector lost both
+       spans and squeezed Impressions into 54px on a 1440px workspace. */
+    body.app .view > .screen.s-radar [data-panel="web"].seo-dashboard > :is(.seo-prehled, .seo-trendy) { grid-column: 1 / -1; }
+    body.app .view > .screen.s-radar [data-panel="web"].seo-dashboard > .seo-siroka { grid-column: span 2; }
     .s-radar .seo-grafy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

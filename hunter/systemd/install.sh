@@ -3,11 +3,15 @@
 set -eu
 [ "$(id -u)" = 0 ] || { echo 'Run installer with sudo.' >&2; exit 1; }
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-for unit in papayai-hunter papayai-outreach; do
-  if systemctl is-active --quiet "$unit.service"; then
-    echo 'Stop the active runtime before replacing its code.' >&2
+for unit in papayai-hunter.service papayai-outreach.service papayai-hunter.timer papayai-outreach.timer; do
+  if ! state=$(systemctl show --property=ActiveState --value "$unit"); then
+    echo "Cannot verify runtime state: $unit" >&2
     exit 1
   fi
+  case "$state" in
+    inactive|failed) ;;
+    *) echo "Runtime must be inactive or failed before installation: $unit ($state)" >&2; exit 1 ;;
+  esac
 done
 install -d -m 0755 /opt/papayai-runtime/hunter/zdroje /opt/papayai-runtime/zpravy
 for file in beh.js publikuj.js outreach.js databaze.js mapa.js mozek.js pisar.js brief.js posud.js sber.js overit.js spolecne.js psani.js schema.json; do
