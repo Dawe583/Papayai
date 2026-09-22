@@ -4,7 +4,7 @@
    -OveritJen validates local prerequisites without writes, login, downloads or tasks. #>
 [CmdletBinding()]
 param(
-  [string]$PomocnikDir = (Split-Path $PSScriptRoot -Parent),
+  [string]$PomocnikDir = '',
   [string]$NodePath = '',
   [string]$Url = '',
   [string]$Klic = '',
@@ -15,6 +15,8 @@ param(
   [switch]$OveritJen
 )
 $ErrorActionPreference = 'Stop'
+$scriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (!$PomocnikDir) { $PomocnikDir = Split-Path $scriptRoot -Parent }
 if ($Vyhledavat) { throw 'Vyhledavani a analyzu nastavte v Papayai > Automations. Pomocnik uz vyhledavani nespousti; pro dorucovani schvalenych zprav pouzijte -Zive.' }
 if ($Zive -and $Vyhledavat) { throw 'Vyberte jen -Vyhledavat (bez odesilani) nebo -Zive.' }
 $PomocnikDir = (Resolve-Path -LiteralPath $PomocnikDir).Path
@@ -23,7 +25,8 @@ $NodePath = (Resolve-Path -LiteralPath $NodePath).Path
 foreach ($file in @('smycka.js','prihlas.js','over-prihlaseni.js','linkedin-login.js','package-lock.json','windows\run-helper.js','windows\Instaluj-Ulohu.ps1')) {
   if (!(Test-Path -LiteralPath (Join-Path $PomocnikDir $file) -PathType Leaf)) { throw ('Chybi soubor: '+$file) }
 }
-$major = & $NodePath -p 'Number(process.versions.node.split(".")[0])'
+$nodeVersion = & $NodePath -p 'process.versions.node'
+$major = [int](([string]$nodeVersion).Split('.')[0])
 if ($LASTEXITCODE -ne 0 -or [int]$major -lt 22) { throw 'Je potreba Node.js 22 nebo novejsi.' }
 $npm = Get-Command npm.cmd -CommandType Application -ErrorAction Stop | Select-Object -First 1
 if ($OveritJen) {
