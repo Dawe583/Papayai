@@ -579,15 +579,13 @@ window.Etalon = window.Etalon || {};
   // box-shadow, jinak padne rohatka STROP_MIMO.
   // ============================================================
 
-  /** Snizeny pohyb. Vraci true, kdyz si system zada klid. Vsechny animace
-      grafu (kaskada, tween, preklopeni bubliny, valec pilulky) se pak
-      preskakuji a kresba dosedne hned. Plati i D8 z docs/rebuild. */
+  /** Pohyb grafů se nevypíná, vrací vždy false. Kaskáda, tween,
+      překlopení bubliny i válec pilulky běží na sto procentech zařízení
+      (vlna 1 upgradu B4, doktrína Přístupnost bod 4). Větev, která četla
+      systémový dotaz na snížený pohyb, tu byla do vlny 1 a neměla řádek
+      v doktríně, takže skončila. Rozhraní zůstává: kresba.js i kresby.js
+      se ptají bezPohybu() a dostanou false. */
   function bezPohybu() {
-    try {
-      if (window.matchMedia) {
-        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      }
-    } catch (chyba) {}
     return false;
   }
 

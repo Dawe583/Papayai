@@ -16,6 +16,9 @@
    stáhly do scratchpadu (npm pack) a v repozitáři z nich neleží ani
    jeden soubor, což je zákaz z téhož rozhodnutí.
 
+      @radix-ui/react-dialog            1.1.23   dialog jako celek (nese
+                                                 focus-scope 1.1.16
+                                                 a dismissable-layer 1.1.19)
       @radix-ui/react-focus-scope        1.1.16   past na zaostření
       @radix-ui/react-dismissable-layer  1.1.19   vrstva a její stoh
       @radix-ui/react-roving-focus       1.1.19   putovní tabindex
@@ -1452,7 +1455,7 @@ window.Etalon = window.Etalon || {};
      1.3.11, NumberField, roving-focus 1.1.19, ToggleGroup 1.1.19,
      Popover 1.1.23, shadcn/ui recepty (MultiSelect, TagInput,
      FileUpload, DatePicker nad day-picker 10.0.1), WAI ARIA treeview,
-     Motion 12.3.0 (tazeni a pruziny), Recharts 3.10.1 (jiskra jako
+     Motion 13.4.0 (tazeni a pruziny), Recharts 3.10.1 (jiskra jako
      vzor pro obsah KPI). Balicky zustaly ve scratchpadu.
      ============================================================ */
 

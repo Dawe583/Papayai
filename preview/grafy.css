@@ -1303,7 +1303,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    muselo vědět. Jednotkový pathLength dělá z každé cesty tutéž
    rovnici, dráha 1 a posun 1 na 0, takže se kreslí bez měření; touž
    cestou jde háček .chk a ikona lišty (pohyb.css, oddíl pathLength).
-   Motion 12.23 to má stejně (pathLength 0 az 1 bez měření). */
+   Motion 13.4.0 to má stejně (pathLength 0 az 1 bez měření). */
 .kresba .cara {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -2151,15 +2151,16 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
 }
 /* Přechod na hotovo: popisek klesne 30 bodů, rozmaže se a zmizí za
-   0,45 s (bklit chart-loading-label.tsx). Rozostření 4 body je
-   jediné v celé rodině a jde jen na popisek, tedy na malý prvek;
-   velká plocha se nerozostřuje (vkus S5). */
+   0,42 s (bklit chart-loading-label.tsx; předloha má 0,45 s, strop vlny 1
+   upgradu je 0,42 s, takže se jede o tři setiny rychleji). Rozostření
+   4 body je jediné v celé rodině a jde jen na popisek, tedy na malý
+   prvek; velká plocha se nerozostřuje (vkus S5). */
 .q-kostra.graf.hotovo .kresba.kostra {
-  animation: graf-kostra-odchod 0.45s var(--ease) forwards;
+  animation: graf-kostra-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-kostra-odchod { to { opacity: 0; } }
 .q-kostra.graf.hotovo .q-kostra-popisek {
-  animation: graf-popisek-odchod 0.45s var(--ease) forwards;
+  animation: graf-popisek-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-popisek-odchod {
   to { opacity: 0; transform: translateY(30px); filter: blur(4px); }

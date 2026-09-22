@@ -3765,15 +3765,14 @@ body.plochy .q-segment[aria-pressed="true"] {
    jazyce jen plovoucí chrome (nabídka, bublina, oznámení), který
    má svůj recept výš. Karta tedy nikdy nepřesáhne var(--sk-2).
 
-   PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
-   odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
-   a vrátit se: to je chování kovové součástky s setrvačností,
-   ne softwarové lineární interpolace. MUI používá stejný tvar pro
-   Handle ( emphasized easing) a tady se překládá do materiálu,
-   který má pružinu fyzicky. Bez (prefers-reduced-motion:
-   no-preference) se transition nezaplátuje: s ubohým pohybem jede
-   jezdec skokem, což je poctivější než pomalé táhnutí, které
-   působí jako porucha.
+    PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
+    odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
+    a vrátit se: to je chování kovové součástky s setrvačností,
+    ne softwarové lineární interpolace. MUI používá stejný tvar pro
+    Handle ( emphasized easing) a tady se překládá do materiálu,
+    který má pružinu fyzicky. Pružina platí na sto procentech
+    zařízení bez výjimky (vlna 1 B4, doktrína Přístupnost bod 4):
+    žádný dotaz na snížený pohyb tady není a nesmí přibýt.
 
    VŠECHNY NOVÉ STÍNY NESOU !important, protože je pořád nutné
    přebít ".plochy *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
@@ -3798,15 +3797,13 @@ body.plochy .q-segment[aria-pressed="true"] {
    materiálu: kovová hlava na dráze z lisovaného plastu nemá
    lineární motor, má tření a setrvačnost. Přesah (1,56) je jeden
    a tatáž hodnota jako u MUI emphasized, tedy přesah, který je
-   vidět, ale nepřebije přesnost součástky. Platí jen s plným
-   pohybem; bez něj jede skokem na cíl, viz hlavička oddílu. */
-@media (prefers-reduced-motion: no-preference) {
-  body.plochy .q-jezdec-hlava,
-  body.plochy .q-vypinac::before {
-    transition:
-      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
-  }
+   vidět, ale nepřebije přesnost součástky. Pružina jede vždycky,
+   viz hlavička oddílu: na sto procentech zařízení bez výjimky. */
+body.plochy .q-jezdec-hlava,
+body.plochy .q-vypinac::before {
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
 }
 
 /* ŠTÍTEK LEŽÍ V MATERIÁLU, NE NA NĚM. Chip je údaj k přečtení

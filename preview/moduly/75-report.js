@@ -698,7 +698,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Druh faktury je datový klíč ('záloha'/'doplatek', píše ho
     // 20-penize.js) a člověku patří jeho slovo, ne klíč. Překládá se
     // jednou tady, při skládání, ne v každém rendereru zvlášť.
-    var DRUH = { 'záloha': 'deposit', 'doplatek': 'balance due' };
+    var DRUH = { 'záloha': 'deposit', 'doplatek': 'final payment' };
 
     return {
       obdobi: { jake: ob.jake, nazev: nazevObdobi(ob), od: r.od, do: r.do },

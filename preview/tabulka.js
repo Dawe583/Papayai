@@ -1,7 +1,7 @@
 /* ============================================================
    Etalon, model tabulky.
 
-   Přepis MODELU z TanStack Table (@tanstack/table-core 9.1.2), ne opis
+   Přepis MODELU z TanStack Table (@tanstack/table-core 9.2.4), ne opis
    kódu. Balíček je headless, tedy sám nic nekreslí, ale je psaný pro
    React a pro sestavovací řetězec; Papayai je jeden soubor bez Reactu
    (docs/20-upgrade.md, rozhodnutí 2). Přebírá se tedy to, co se z
@@ -9,17 +9,30 @@
    stáhl do scratchpadu (npm pack) a v repozitáři z něj neleží ani jeden
    soubor, což je zákaz z téhož rozhodnutí.
 
-   ODKUD KTERÉ CHOVÁNÍ JE. Čísla řádků jsou z rozbaleného balíčku:
+   VANILLA API VERZE 9. Ověřeno na rozbaleném balíčku 9.2.4 (září 2026):
+   tabulka se skládá voláním constructTable({ features, columns, data }),
+   kde features = tableFeatures({ coreReactivityFeature:
+   storeReactivityBindings(), ... }). Každá schopnost se registruje
+   zvlášť (rowSortingFeature plus sortedRowModel z createSortedRowModel,
+   rowPaginationFeature plus paginatedRowModel, columnFilteringFeature
+   plus filteredRowModel); jádrový model řádků je automaticky a staré
+   getCoreRowModel z verze 8 už v API není. Stav drží atomy TanStack
+   Store a vanilla kód se překresluje odběrem table.store. Tenhle soubor
+   tuhle kostru nepotřebuje celou: stav drží datová vrstva appky a odběr
+   řeší moduly, takže se přebírá jen sémantika řazení, filtru
+   a stránkování, ne reaktivní obal kolem nich.
+
+   ODKUD KTERÉ CHOVÁNÍ JE. Čísla řádků jsou z rozbaleného balíčku 9.2.4:
 
      tři stavy řazení        rowSortingFeature.utils.js:230
                              (column_getNextSortingOrder)
      kterým směrem se začne  tamtéž :216 a :121 (column_getFirstSortDir,
                              column_getAutoSortDir)
      která porovnávačka      tamtéž :77 (column_getAutoSortFn)
-     přirozené řazení textu  sortFns.js:110 (compareAlphanumeric),
+     přirozené řazení textu  sortFns.js:111 (compareAlphanumeric),
                              tedy 006 před 010 a ne obráceně
      prázdný filtr se sundá  filterFns.js, autoRemove u includesString
-     stránkování             createPaginatedRowModel.js:27, řez pole
+     stránkování             createPaginatedRowModel.js:37, řez pole
      návrat na první stranu  rowPaginationFeature.utils.js:35
                              (table_autoResetPageIndex)
 
@@ -1029,7 +1042,7 @@ window.Etalon = window.Etalon || {};
     // začátku. Přepis table_autoResetPageIndex.
     ovl.strana = 0;
 
-    /* PŘERONÁNÍ MÍSTO PŘEKRESLENÍ (motion.dev, Motion 12.23: layout
+    /* PŘERONÁNÍ MÍSTO PŘEKRESLENÍ (motion.dev, Motion 13.4.0: layout
        animace přes FLIP). Do vlny 15 se po klepnutí na hlavičku
        tabulka překreslila naráz a řádky se objevily v novém pořadí
        bez pohybu, tedy nebylo poznat, jestli se přeuspořádaly, nebo
@@ -1241,7 +1254,7 @@ window.Etalon = window.Etalon || {};
      PROC JE VETA TADY A NE V MODULU. Kazda obrazovka s tabulkou by si
      jinak psala vlastni anglictinu ("z 12" vs "of 12") a vzniklo by
      dvacet pravidel (docs/20-upgrade.md, vlna A3). Jedna funkce, jeden
-     tvar: "Showing 1 to 3 of 12". Zdroj: TanStack Table 9.1.2,
+     tvar: "Showing 1 to 3 of 12". Zdroj: TanStack Table 9.2.4,
      createPaginatedRowModel (rez stranky) a rowPaginationFeature
      (navrat na prvni stranu pri zmene filtru).
      ============================================================ */

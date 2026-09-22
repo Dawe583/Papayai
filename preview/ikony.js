@@ -1,17 +1,71 @@
-/* Consistent local UI symbols derived from Lucide's 24px outline grammar.
-   Only the five paths used by glyph-only Papayai controls ship; no icon font,
-   CDN or runtime package. */
+/* Mistni obrysove znacky v geometrii Lucide a sjednoteni tahu pres appku.
+   Vlna 1 upgradu, agent 3 (soucastky a pohyb), uloha B6.
+
+   PROC JE TO TADY A NE V MODULU. Kazda obrazovka si dosud kreslila znacky
+   vlastni cestou: namereny tah 1.5 (81 znacek), 1.6 (11), 1.8 (2) a 121
+   bez tahu vubec, konce jen u 36 z 215. Zadani chce tah 2, kulaté konce
+   a mrizku 24 vsude. Obrazovky patri agentum vlny 2, takze se nesahaji:
+   tenhle soubor je behova vrstva, ktera geometrii sjednoti dodatecne
+   a modulum nabizi hotove znacky pres window.Etalon.ikony.svg.
+
+   ODKUD JSOU CESTY. Balicek lucide-static 1.47.0 z npm (ISC licence),
+   stazeny pres npm pack do scratchpadu a tam rozbaleny; do repozitare
+   z nej nelezi ani jeden soubor. Cesty jsou opsane znak po znaku ze
+   s/lucide/package/icons/*.svg vcetne licence v hlavicce kazdeho
+   souboru. Kopirovat se smi jen Lucide (ISC), Apple SF Symbols nikdy.
+
+   GEOMETRIE. Mrizka 24, tah 2, kulaté konce i spoje, bez vyplne. Sjednot
+   nastavuje tah primo na prvek (el.style), protoze ho jinak prebije
+   cizi CSS (app.css a etalon.css drzi 1.5). Sahne jen na obrysove znacky
+   v mrizce 24; grafy, mrizku roku, jiskry a plne znacky (fill) necha
+   byt. Zamerny duraz pres 2 (stisk 2.1, caru grafu 2.5) taky necha:
+   sjednocuje se zaklad, ne signal stavu. */
+
 window.Etalon = window.Etalon || {};
 
 (function () {
   'use strict';
 
+  /* Presne cesty z lucide-static 1.47.0, s/lucide/package/icons/. Klic je
+     jmeno souboru bez .svg, hodnota vnitrek znacky. Petice minus, plus, x,
+     trash-2 a paperclip tu byla od zacatku; zbytek jsou znacky, ktere si
+     moduly dosud kreslily vlastni cestou (chevron-down 24 uziti, sipky,
+     check, search, calendar, clock, bell, user, download, info). */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    x: '<path d="M17 7 7 17M7 7l10 10"/>',
-    'trash-2': '<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>',
-    paperclip: '<path d="m21 21-4.3-4.3M16.25 3.5a4.5 4.5 0 0 0-6.36 0L3.5 9.9a4.5 4.5 0 0 0 6.36 6.36l6.39-6.39a2.5 2.5 0 0 0-3.54-3.54L6.5 12.1"/>'
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/>' +
+      '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
+      '<path d="M3 6h18"/>' +
+      '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/>' +
+      '<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="12" cy="7" r="4"/>',
+    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    download: '<path d="M12 15V3"/>' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+      '<path d="m7 10 5 5 5-5"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
+      '<path d="M12 8h.01"/>',
+    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>' +
+      '<circle cx="12" cy="12" r="3"/>',
+    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
+    'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
+      '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
+      '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
+      '<path d="M8 12H3"/>'
   };
 
   var VYBER = [
@@ -23,10 +77,15 @@ window.Etalon = window.Etalon || {};
     'button[aria-label="Delete expense"]'
   ].join(',');
 
+  /* Kontejnery, jejichz svg se nesmi dotknout ani sjednot: kresby grafu,
+     mrizka roku, jiskry a sloupce. Pozna se podle predka, ne podle tridy
+     samotneho svg, protoze kresba si tridy vymysli za behu. */
+  var VYJIMKY = '.kresba, .graf, .mrizka, .bars, .spark, .q-graf, .q-mrizka';
+
   function svg(jmeno) {
     var obal = document.createElement('span');
     obal.innerHTML = '<svg class="ui-ikona" data-ikona="' + jmeno +
-      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"' +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
       ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       CESTY[jmeno] + '</svg>';
     return obal.firstChild;
@@ -51,12 +110,46 @@ window.Etalon = window.Etalon || {};
     el.appendChild(svg(druh));
   }
 
+  /* Sjednoti tah obrysove znacky na 2 a konce na kulaté. Sahne jen na svg
+     v mrizce 24 mimo grafy a mimo plne znacky (fill): 189 znacek v mrizce
+     24 je obrysovych, jedna plna se nechava. Zamerny tah pres 2 (stisk)
+     se nechava taky. Vola se pri startu i pri kazde zmene DOM, protoze
+     moduly znacky dokresluji za behu. */
+  function sjednotZnacku(el) {
+    if (!el || el.nodeName !== 'svg') return;
+    if (el.getAttribute('viewBox') !== '0 0 24 24') return;
+    if (el.closest && el.closest(VYJIMKY)) return;
+    var pln = (el.getAttribute('fill') || '').trim().toLowerCase();
+    if (pln !== '' && pln !== 'none') return;
+    var maTah = el.hasAttribute('stroke');
+    var merTah = '';
+    try {
+      merTah = window.getComputedStyle ? window.getComputedStyle(el).stroke : '';
+    } catch (chyba) { merTah = ''; }
+    if (!maTah && (!merTah || merTah === 'none')) return;
+    var tah = 0;
+    try {
+      var mer = window.getComputedStyle ? window.getComputedStyle(el).strokeWidth : '';
+      tah = parseFloat(mer) || 0;
+    } catch (chyba2) { tah = 0; }
+    if (tah > 0 && tah >= 2) return;
+    el.style.strokeWidth = '2';
+    el.style.strokeLinecap = 'round';
+    el.style.strokeLinejoin = 'round';
+    if (maTah && !el.hasAttribute('fill')) el.setAttribute('fill', 'none');
+  }
+
   function projdi(koren) {
     if (!koren) return;
     if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
     if (!koren.querySelectorAll) return;
     var vse = koren.querySelectorAll(VYBER);
     for (var i = 0; i < vse.length; i++) nahrad(vse[i]);
+    var znacky = koren.querySelectorAll
+      ? koren.querySelectorAll('svg')
+      : [];
+    if (koren.nodeName === 'svg') sjednotZnacku(koren);
+    for (var j = 0; j < znacky.length; j++) sjednotZnacku(znacky[j]);
   }
 
   if (window.MutationObserver) {
@@ -89,5 +182,9 @@ window.Etalon = window.Etalon || {};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { projdi(document); });
   else projdi(document);
 
-  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg };
+  var seznam = [];
+  for (var klic in CESTY) {
+    if (Object.prototype.hasOwnProperty.call(CESTY, klic)) seznam.push(klic);
+  }
+  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg, seznam: seznam };
 })();

@@ -565,7 +565,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // Náhradní text, který za nahrávku zapíše rám, dokud není co přepsat.
-  var NAHRAVKA = /^Nahrávka \d+ s$/;
+  // Anglicky od vlny 2 (app.js píše 'Recording N s'); český tvar zůstal
+  // kvůli nahrávkám uloženým před překladem, jinak by přepis nenašel
+  // svůj zápis a zůstal by ležet náhradní text.
+  var NAHRAVKA = /^(Nahrávka|Recording) \d+ s$/;
 
   /** Zápis, do kterého přepis patří. Hledá se podle náhradního textu,
       ne podle pořadí: mezi puštěním medailonu a doznění poslední věty

@@ -12513,15 +12513,14 @@ body.plochy .q-segment[aria-pressed="true"] {
    jazyce jen plovoucí chrome (nabídka, bublina, oznámení), který
    má svůj recept výš. Karta tedy nikdy nepřesáhne var(--sk-2).
 
-   PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
-   odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
-   a vrátit se: to je chování kovové součástky s setrvačností,
-   ne softwarové lineární interpolace. MUI používá stejný tvar pro
-   Handle ( emphasized easing) a tady se překládá do materiálu,
-   který má pružinu fyzicky. Bez (prefers-reduced-motion:
-   no-preference) se transition nezaplátuje: s ubohým pohybem jede
-   jezdec skokem, což je poctivější než pomalé táhnutí, které
-   působí jako porucha.
+    PRUŽINA JEZDCE. Kubický bézier 0,34 1,56 0,64 1 má druhou
+    odchylku NAD jedničkou, takže jezdec přes cíl přelétnout musí
+    a vrátit se: to je chování kovové součástky s setrvačností,
+    ne softwarové lineární interpolace. MUI používá stejný tvar pro
+    Handle ( emphasized easing) a tady se překládá do materiálu,
+    který má pružinu fyzicky. Pružina platí na sto procentech
+    zařízení bez výjimky (vlna 1 B4, doktrína Přístupnost bod 4):
+    žádný dotaz na snížený pohyb tady není a nesmí přibýt.
 
    VŠECHNY NOVÉ STÍNY NESOU !important, protože je pořád nutné
    přebít ".plochy *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
@@ -12546,15 +12545,13 @@ body.plochy .q-segment[aria-pressed="true"] {
    materiálu: kovová hlava na dráze z lisovaného plastu nemá
    lineární motor, má tření a setrvačnost. Přesah (1,56) je jeden
    a tatáž hodnota jako u MUI emphasized, tedy přesah, který je
-   vidět, ale nepřebije přesnost součástky. Platí jen s plným
-   pohybem; bez něj jede skokem na cíl, viz hlavička oddílu. */
-@media (prefers-reduced-motion: no-preference) {
-  body.plochy .q-jezdec-hlava,
-  body.plochy .q-vypinac::before {
-    transition:
-      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
-  }
+   vidět, ale nepřebije přesnost součástky. Pružina jede vždycky,
+   viz hlavička oddílu: na sto procentech zařízení bez výjimky. */
+body.plochy .q-jezdec-hlava,
+body.plochy .q-vypinac::before {
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
 }
 
 /* ŠTÍTEK LEŽÍ V MATERIÁLU, NE NA NĚM. Chip je údaj k přečtení
@@ -15403,13 +15400,11 @@ body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
 
    DOBY SE NIKDE NESRÁŽEJÍ NA NULU, viz docs/20-upgrade.md, rozhodnutí 4:
    příchod, odchod i stoh hlášek běží v plné době na všech zařízeních.
-   OD VLNY 11 MÁ TENHLE SOUBOR JEDNU ODPOVĚĎ na prefers-reduced-motion
-   a je dole u desky: zastaví se ten odlesk, tedy táž výjimka, jakou si
-   ve vlně 11 vzal etalon.css u lišty, dialogu, plachty a aurory.
-   Prstenec čekání se nezastavuje schválně, a je to ten samý důvod, jaký
-   stojí u něj níž: točí se, protože čekání je děj, tedy nese informaci,
-   kdežto odlesk je ozdoba. Zastavený prstenec by tvrdil, že se čeká
-   nadarmo. */
+   Od vlny 1 upgradu (agent 3, součástky a pohyb) nemá tenhle soubor žádnou odpověď na
+   prefers-reduced-motion: odlesk po hraně desky i prstenec čekání běží
+   pořád. Prstenec se točí, protože čekání je děj, tedy nese informaci;
+   odlesk je ozdoba, ale doktrína výjimku pro ozdobu nezná, takže jede
+   taky. Kdo výjimku chce, musí se zeptat Davida, ne souboru. */
 
 /* ============================================================
    POVELOVÁ PALETA
@@ -15721,12 +15716,10 @@ body.plochy .povel-deska::before { display: none; }
     backdrop-filter: none;
   }
 }
-/* Pohyb se dá vypnout a odlesk je pohyb. Zůstane stát v poloze, kde ho
-   dotaz zastihne, tedy hrana desky nezmizí, jen se po ní nic neveze.
-   Táž úvaha jako v etalon.css u lišty, dialogu a plachty. */
-@media (prefers-reduced-motion: reduce) {
-  .povel-deska::before { animation: none; }
-}
+/* Odlesk po hraně desky je pohyb a pohyb se nevypíná (vlna 1 B4,
+   doktrína Přístupnost bod 4, zadání sto procent zařízení): žádný
+   dotaz na snížený pohyb tady není a nesmí přibýt. Hrana desky
+   odlesk nese pořád, v obou skinech. */
 
 .povel-hlava {
   display: flex;
@@ -17420,7 +17413,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    muselo vědět. Jednotkový pathLength dělá z každé cesty tutéž
    rovnici, dráha 1 a posun 1 na 0, takže se kreslí bez měření; touž
    cestou jde háček .chk a ikona lišty (pohyb.css, oddíl pathLength).
-   Motion 12.23 to má stejně (pathLength 0 az 1 bez měření). */
+   Motion 13.4.0 to má stejně (pathLength 0 az 1 bez měření). */
 .kresba .cara {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -18268,15 +18261,16 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
   font-weight: 500;
 }
 /* Přechod na hotovo: popisek klesne 30 bodů, rozmaže se a zmizí za
-   0,45 s (bklit chart-loading-label.tsx). Rozostření 4 body je
-   jediné v celé rodině a jde jen na popisek, tedy na malý prvek;
-   velká plocha se nerozostřuje (vkus S5). */
+   0,42 s (bklit chart-loading-label.tsx; předloha má 0,45 s, strop vlny 1
+   upgradu je 0,42 s, takže se jede o tři setiny rychleji). Rozostření
+   4 body je jediné v celé rodině a jde jen na popisek, tedy na malý
+   prvek; velká plocha se nerozostřuje (vkus S5). */
 .q-kostra.graf.hotovo .kresba.kostra {
-  animation: graf-kostra-odchod 0.45s var(--ease) forwards;
+  animation: graf-kostra-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-kostra-odchod { to { opacity: 0; } }
 .q-kostra.graf.hotovo .q-kostra-popisek {
-  animation: graf-popisek-odchod 0.45s var(--ease) forwards;
+  animation: graf-popisek-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-popisek-odchod {
   to { opacity: 0; transform: translateY(30px); filter: blur(4px); }
@@ -22379,7 +22373,7 @@ body.plochy .q-hlas-sloupek { background: var(--sk-hrana); opacity: 0.6; }
 }
 
 /* ============================================================
-   PŘÍCHOD POD OHYBEM (motion.dev/docs/inview, Motion 12.23)
+   PŘÍCHOD POD OHYBEM (motion.dev/docs/inview, Motion 13.4.0)
    Dítě plochy, které při vstupu leží pod 90 % výšky .stage, dostane od
    najezd() a lamely() v pohyb.js třídu .ceka a přijede, až na ně člověk
    doroluje (IntersectionObserver, práh 0,2, okraj -8 % zdola). Do
@@ -22934,7 +22928,7 @@ i.klesa {
 }
 
 /* NAJETÍ NA VŠEM KLIKATELNÉM, od 2. září (motion.dev/docs/hover, Motion
-   12.23: hover() filtruje najetí emulované z dotyku, tady totéž dělá
+   13.4.0: hover() filtruje najetí emulované z dotyku, tady totéž dělá
    media dotaz, tak se přenáší CSS, ne JS). Řádek, karta, hláška,
    medailon a bok najetí měly; trojice čísel na Home (.stats .stat),
    segmenty filtru slibů (.filtr .kdo), segmenty voliče (.volic .seg)
@@ -24494,7 +24488,7 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
 
 /* ============================================================
    VLNA 15: OSM MÍST Z MOTION.DEV, 2. ZÁŘÍ
-   Přeneseno ručně z dokumentace motion.dev (Motion 12.23), knihovna se
+   Přeneseno ručně z dokumentace motion.dev (Motion 13.4.0), knihovna se
    neinstaluje (docs/20-upgrade.md, oddíl 2). Skript je v pohyb.js,
    tady jen třídy, které nasazuje, a doby. Pravidlo oddílu výš platí:
    nic tu nehýbe rozvržením, jen transform, opacity a stín vrstvou.
@@ -24694,7 +24688,7 @@ body.plochy .q-jiskra {
 .dock .slot.on svg path { animation: q-nakresli var(--t-prichod, 0.225s) var(--ease-out, ease); }
 
 /* ============================================================
-   ROLOVÁNÍ (motion.dev/docs/scroll, Motion 12.23: scroll() vázaný na
+   ROLOVÁNÍ (motion.dev/docs/scroll, Motion 13.4.0: scroll() vázaný na
    průběh rolování, ScrollTimeline kde je, jinak zpětné volání)
    Dvě hodnoty, které se čtou z polohy papíru, ne z času: kolik
    z Reportu už člověk přečetl a jak moc se hlavní číslo svinulo.
@@ -25452,7 +25446,7 @@ body.plochy .volic .seg {
    (0.10 az 0.15 s) a pri zmene stavu (do 0.40 s). Vsechny doby drzi
    strop 420 ms doktriny. Zadny prefers-reduced-motion: zadani bezi
    na 100 procentech zarizeni bez vyjimky (docs/20-upgrade.md,
-   rozhodnuti 4). Zdroje casovani: Motion 12.3.0 (pruziny), MUI
+   rozhodnuti 4). Zdroje casovani: Motion 13.4.0 (pruziny), MUI
    enteringScreen 225 ms a leavingScreen 195 ms, Sonner 2.0.7 (stoh).
    ============================================================ */
 @keyframes q-pohyb-spodek { from { transform: translateY(100%); } to { transform: none; } }
@@ -34738,13 +34732,13 @@ body.plochy .seo-trend { min-height: 280px; }
           </button>
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>
-        <section class="neu-card pr-agenda" aria-label="Nejblizsi program">
+        <section class="neu-card pr-agenda" aria-label="Next 7 days">
           <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3"/></svg><span>Your week</span></span><span class="pod">Next 7 days</span></div>
           <div class="pr-week" data-p="prWeek"></div>
           <div data-p="prAgendaSeznam"></div>
           <p class="pr-prazdno" data-p="prAgendaPrazdno" hidden><b>Nothing in the next 7 days</b><span>No jobs, invoices, promises or meetings on the calendar.</span></p>
         </section>
-        <section class="neu-card pr-tym" aria-label="Tym">
+        <section class="neu-card pr-tym" aria-label="Team">
           <span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18m-11 0v3h4v-3"/></svg><span>Workspace</span></span>
           <p class="pr-tym-veta" data-p="ccTymVeta">No team file yet.</p>
           <div class="pr-quicklinks"><a class="pr-text-link" href="#zakazky" data-go="zakazky">Jobs</a><a class="pr-text-link" href="#klienti" data-go="klienti">Clients</a><a class="pr-text-link" href="#pipeline" data-go="pipeline">Proposals</a></div>
@@ -34753,7 +34747,7 @@ body.plochy .seo-trend { min-height: 280px; }
              tady jen bydli. Bez snimku stoji misto ni cesta k pripojeni,
              protoze prazdna mrizka by tvrdila, ze se cely rok nic
              nedelo, kdyz se jen nevi. -->
-        <section class="neu-card pr-rok" data-p="rok" aria-label="Prispevky za rok" hidden>
+        <section class="neu-card pr-rok" data-p="rok" aria-label="Year contributions" hidden>
           <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7 15l4-5 4 3 5-7M14 8h6v6"/></svg><span>Contributions</span></span><span class="pod" data-p="rokCelkem">0</span></div>
           <div class="mrizka-host" data-p="mrizka"></div>
           <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
@@ -38398,9 +38392,11 @@ body.plochy .seo-trend { min-height: 280px; }
      dostane do notifikací: appka hlídá tři věci a slib je jedna z nich.
 
      TEXTY JSOU ANGLICKY, KOMENTÁŘE ČESKY, podle docs/21-slovnik.md.
-     ZNĚNÍ POVINNOSTÍ SAMOTNÝCH ZŮSTÁVÁ ČESKY, protože leží v POVINNOSTI
-     v preview/data.js, a ten soubor patří agentovi A3. Je to jediné české
-     slovo, které na téhle obrazovce zbylo, a je to žádost do zprávy. -->
+     Znění povinností je anglicky z POVINNOSTI v preview/data.js
+     (agent A3, 21. srpna) a vzorové řádky v galerii ho opisují slovo
+     od slova, aby galerie nelhala o rozvržení. Daleký vzorový řádek
+     nese jen jméno a lhůtu, protože radekDaleke() v 70-terminy.js
+     větu o prodeji nekreslí. -->
 
 
 
@@ -38520,9 +38516,9 @@ body.plochy .seo-trend { min-height: 280px; }
         <button class="q-polozka klik" data-akce="otevri" data-kdy="2026-08-02"
                 data-id="2026-08-02">
           <span class="telo">
-            <span class="nazev">AI Act, článek 50: povinnost transparentnosti</span>
-            <span class="druhy">Aug 2, 2026, kdo nasazuje chatboty a generovaný obsah</span>
-            <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</span>
+            <span class="nazev">AI Act, article 50: transparency duty</span>
+            <span class="druhy">Aug 2, 2026, whoever runs chatbots and generated content</span>
+            <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit of output labelling and chatbot adjustments.</span>
             <span class="druhy">Promised, in 6 days</span>
           </span>
           <!-- Háček zvednuté povinnosti, kreslená cesta s pathLength
@@ -38553,8 +38549,7 @@ body.plochy .seo-trend { min-height: 280px; }
           <button class="q-polozka klik dalek dim q-svih-obsah" data-akce="otevri" data-kdy="2027-12-02"
                   data-id="2027-12-02" data-popis-prava="Remind">
             <span class="telo">
-              <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
-              <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Nothing yet, it is far away. Do not sell urgency that is not there.</span>
+              <span class="nazev">AI Act: high-risk systems, first wave</span>
             </span>
             <span class="akce"><span class="q-chip mala prijel">In 16 months</span></span>
           </button>
@@ -40527,7 +40522,7 @@ __|</pre>
           <span class="lbl">Why these</span>
           <div class="list tight" data-p="rdDuvody">
             <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
-            <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
+            <div class="row"><span class="k">Web and bookings</span><span class="v tab">100,000 Kč</span></div>
           </div>
         </div>
         <!-- SEO sdílí bok Zvenku. Samostatná položka mřížky vytáhla
@@ -50640,20 +50635,74 @@ __|</pre>
   window.Etalon = window.Etalon || {};
 </script>
 <script>
-/* Consistent local UI symbols derived from Lucide's 24px outline grammar.
-   Only the five paths used by glyph-only Papayai controls ship; no icon font,
-   CDN or runtime package. */
+/* Mistni obrysove znacky v geometrii Lucide a sjednoteni tahu pres appku.
+   Vlna 1 upgradu, agent 3 (soucastky a pohyb), uloha B6.
+
+   PROC JE TO TADY A NE V MODULU. Kazda obrazovka si dosud kreslila znacky
+   vlastni cestou: namereny tah 1.5 (81 znacek), 1.6 (11), 1.8 (2) a 121
+   bez tahu vubec, konce jen u 36 z 215. Zadani chce tah 2, kulaté konce
+   a mrizku 24 vsude. Obrazovky patri agentum vlny 2, takze se nesahaji:
+   tenhle soubor je behova vrstva, ktera geometrii sjednoti dodatecne
+   a modulum nabizi hotove znacky pres window.Etalon.ikony.svg.
+
+   ODKUD JSOU CESTY. Balicek lucide-static 1.47.0 z npm (ISC licence),
+   stazeny pres npm pack do scratchpadu a tam rozbaleny; do repozitare
+   z nej nelezi ani jeden soubor. Cesty jsou opsane znak po znaku ze
+   s/lucide/package/icons/*.svg vcetne licence v hlavicce kazdeho
+   souboru. Kopirovat se smi jen Lucide (ISC), Apple SF Symbols nikdy.
+
+   GEOMETRIE. Mrizka 24, tah 2, kulaté konce i spoje, bez vyplne. Sjednot
+   nastavuje tah primo na prvek (el.style), protoze ho jinak prebije
+   cizi CSS (app.css a etalon.css drzi 1.5). Sahne jen na obrysove znacky
+   v mrizce 24; grafy, mrizku roku, jiskry a plne znacky (fill) necha
+   byt. Zamerny duraz pres 2 (stisk 2.1, caru grafu 2.5) taky necha:
+   sjednocuje se zaklad, ne signal stavu. */
+
 window.Etalon = window.Etalon || {};
 
 (function () {
   'use strict';
 
+  /* Presne cesty z lucide-static 1.47.0, s/lucide/package/icons/. Klic je
+     jmeno souboru bez .svg, hodnota vnitrek znacky. Petice minus, plus, x,
+     trash-2 a paperclip tu byla od zacatku; zbytek jsou znacky, ktere si
+     moduly dosud kreslily vlastni cestou (chevron-down 24 uziti, sipky,
+     check, search, calendar, clock, bell, user, download, info). */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    x: '<path d="M17 7 7 17M7 7l10 10"/>',
-    'trash-2': '<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>',
-    paperclip: '<path d="m21 21-4.3-4.3M16.25 3.5a4.5 4.5 0 0 0-6.36 0L3.5 9.9a4.5 4.5 0 0 0 6.36 6.36l6.39-6.39a2.5 2.5 0 0 0-3.54-3.54L6.5 12.1"/>'
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/>' +
+      '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
+      '<path d="M3 6h18"/>' +
+      '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/>' +
+      '<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="12" cy="7" r="4"/>',
+    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    download: '<path d="M12 15V3"/>' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+      '<path d="m7 10 5 5 5-5"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
+      '<path d="M12 8h.01"/>',
+    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>' +
+      '<circle cx="12" cy="12" r="3"/>',
+    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
+    'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
+      '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
+      '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
+      '<path d="M8 12H3"/>'
   };
 
   var VYBER = [
@@ -50665,10 +50714,15 @@ window.Etalon = window.Etalon || {};
     'button[aria-label="Delete expense"]'
   ].join(',');
 
+  /* Kontejnery, jejichz svg se nesmi dotknout ani sjednot: kresby grafu,
+     mrizka roku, jiskry a sloupce. Pozna se podle predka, ne podle tridy
+     samotneho svg, protoze kresba si tridy vymysli za behu. */
+  var VYJIMKY = '.kresba, .graf, .mrizka, .bars, .spark, .q-graf, .q-mrizka';
+
   function svg(jmeno) {
     var obal = document.createElement('span');
     obal.innerHTML = '<svg class="ui-ikona" data-ikona="' + jmeno +
-      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"' +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
       ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       CESTY[jmeno] + '</svg>';
     return obal.firstChild;
@@ -50693,12 +50747,46 @@ window.Etalon = window.Etalon || {};
     el.appendChild(svg(druh));
   }
 
+  /* Sjednoti tah obrysove znacky na 2 a konce na kulaté. Sahne jen na svg
+     v mrizce 24 mimo grafy a mimo plne znacky (fill): 189 znacek v mrizce
+     24 je obrysovych, jedna plna se nechava. Zamerny tah pres 2 (stisk)
+     se nechava taky. Vola se pri startu i pri kazde zmene DOM, protoze
+     moduly znacky dokresluji za behu. */
+  function sjednotZnacku(el) {
+    if (!el || el.nodeName !== 'svg') return;
+    if (el.getAttribute('viewBox') !== '0 0 24 24') return;
+    if (el.closest && el.closest(VYJIMKY)) return;
+    var pln = (el.getAttribute('fill') || '').trim().toLowerCase();
+    if (pln !== '' && pln !== 'none') return;
+    var maTah = el.hasAttribute('stroke');
+    var merTah = '';
+    try {
+      merTah = window.getComputedStyle ? window.getComputedStyle(el).stroke : '';
+    } catch (chyba) { merTah = ''; }
+    if (!maTah && (!merTah || merTah === 'none')) return;
+    var tah = 0;
+    try {
+      var mer = window.getComputedStyle ? window.getComputedStyle(el).strokeWidth : '';
+      tah = parseFloat(mer) || 0;
+    } catch (chyba2) { tah = 0; }
+    if (tah > 0 && tah >= 2) return;
+    el.style.strokeWidth = '2';
+    el.style.strokeLinecap = 'round';
+    el.style.strokeLinejoin = 'round';
+    if (maTah && !el.hasAttribute('fill')) el.setAttribute('fill', 'none');
+  }
+
   function projdi(koren) {
     if (!koren) return;
     if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
     if (!koren.querySelectorAll) return;
     var vse = koren.querySelectorAll(VYBER);
     for (var i = 0; i < vse.length; i++) nahrad(vse[i]);
+    var znacky = koren.querySelectorAll
+      ? koren.querySelectorAll('svg')
+      : [];
+    if (koren.nodeName === 'svg') sjednotZnacku(koren);
+    for (var j = 0; j < znacky.length; j++) sjednotZnacku(znacky[j]);
   }
 
   if (window.MutationObserver) {
@@ -50731,7 +50819,11 @@ window.Etalon = window.Etalon || {};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { projdi(document); });
   else projdi(document);
 
-  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg };
+  var seznam = [];
+  for (var klic in CESTY) {
+    if (Object.prototype.hasOwnProperty.call(CESTY, klic)) seznam.push(klic);
+  }
+  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg, seznam: seznam };
 })();
 
 </script>

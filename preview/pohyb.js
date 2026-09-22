@@ -46,7 +46,7 @@
                               doktrína 20. srpna, viz oddíl SVĚTLO níž
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
-   Vlna 15 (2. září), přeneseno z motion.dev (Motion 12.23, dokumentace
+   Vlna 15 (2. září), přeneseno z motion.dev (Motion 13.4.0, dokumentace
    motion.dev/docs čtená 1. září), každá funkce s citací v komentáři
    u svého oddílu; knihovna se neinstaluje (docs/20-upgrade.md, oddíl 2):
 
@@ -465,7 +465,7 @@ window.Etalon = window.Etalon || {};
   // 300 ms, západka 1200 ms proti opakování z prekresli(). Text
   // s jednotkou ("Over a year", "12 d") mřížkou POCET_ZAPIS neprojde
   // a zůstane stát, jak má (motion.dev/docs/animate, oddíl Single
-  // values: animate(0, 100, {onUpdate}), Motion 12.23).
+  // values: animate(0, 100, {onUpdate}), Motion 13.4.0).
   var HLAVNI_CISLA = '.hero, .stats .n, .q-karta .cislo';
 
   function spoctiHlavni(korenec) {
@@ -630,7 +630,7 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // PŘÍCHOD POD OHYBEM (inView)
   //
-  // motion.dev/docs/inview, Motion 12.23: inView(el, cb, {root, margin,
+  // motion.dev/docs/inview, Motion 13.4.0: inView(el, cb, {root, margin,
   // amount}) je IntersectionObserver s prahem a okrajem, návrat bez
   // funkce znamená once. Tady totéž: na 402 x 874 leží pod ohybem na
   // Home seznam Waiting, na Kase karty VAT a Flat tax, na Reportu
@@ -1310,7 +1310,7 @@ window.Etalon = window.Etalon || {};
     return posledniStisknuty;
   }
 
-  /** Příznak úspěchu z motion.dev/docs/press (Motion 12.23: press(el,
+  /** Příznak úspěchu z motion.dev/docs/press (Motion 13.4.0: press(el,
       start => (end, {success})): stisk, který skončil nad prvkem, je
       úspěch; zrušení (tah přes práh, pointercancel, zvednutí mimo)
       úspěch není. Modul si to přečte z události 'stisk-hotov' na prvku
@@ -1369,7 +1369,7 @@ window.Etalon = window.Etalon || {};
     nasvit(el, e.clientX, e.clientY);
   }
 
-  // STISK Z KLÁVESNICE, od 2. září (motion.dev/docs/press, Motion 12.23:
+  // STISK Z KLÁVESNICE, od 2. září (motion.dev/docs/press, Motion 13.4.0:
   // press() obsluhuje i Enter přes zaostření). Stisk z prstu a myši
   // byl hotový; zaostřené tlačítko nebo řádek s tabindex z app.js
   // (dosah klávesnice) na Enter a mezerník neodpověděl ničím, ačkoli
@@ -1649,7 +1649,7 @@ window.Etalon = window.Etalon || {};
       prvek přidával k rozpočtu 420 ms.
 
       KŘIVKA ROZLOŽENÍ A START, od 2. září (motion.dev/docs/stagger,
-      Motion 12.23: stagger(krok, {startDelay, from, ease})). Lineární
+      Motion 13.4.0: stagger(krok, {startDelay, from, ease})). Lineární
       rozložení nechá každý krok stejně dlouhý; easeOut nechá první
       položky přijet hustě a poslední řídce, celkem je to týchž
       4 x 32 = 128 ms, jen se seznam začne číst dřív: pořadí 0, 1,75,
@@ -1751,7 +1751,7 @@ window.Etalon = window.Etalon || {};
     var sx = a.width / b.width;
     var sy = a.height / b.height;
     // layout="position" z Motionu (motion.dev/docs/react-layout-animations,
-    // Motion 12.23): řádek s textem, kterému filtr změnil výšku, se jen
+    // Motion 13.4.0): řádek s textem, kterému filtr změnil výšku, se jen
     // posune, neškáluje; deformace písma při scale je vidět i na 4 %.
     if (volby && volby.jenPoloha) { sx = 1; sy = 1; }
     if (Math.abs(dx) < PRESUN_MEZ && Math.abs(dy) < PRESUN_MEZ &&
@@ -1835,7 +1835,7 @@ window.Etalon = window.Etalon || {};
       není, by znamenalo držet si jeho kopii. Kdo chce odchod vidět, ať
       použije odeber() a smaže řádek sám. */
   /** Rodič smí být jeden prvek nebo pole rodičů (LayoutGroup z Motionu,
-      motion.dev/docs/react-layout-animations, Motion 12.23): na stole
+      motion.dev/docs/react-layout-animations, Motion 13.4.0): na stole
       stojí čelo a bok vedle sebe a jedna přestavba hne oběma, takže se
       děti všech rodičů změří před přestavbou naráz a přehrají po ní
       naráz, jedním měřením místo dvou. */
@@ -2126,7 +2126,7 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // SEKVENCE ÚKONU (motion.dev/docs/animate, oddíl Timeline sequences,
-  // Motion 12.23: kroky s "at" jako absolutní čas, "+0.5", "-0.2" od
+  // Motion 13.4.0: kroky s "at" jako absolutní čas, "+0.5", "-0.2" od
   // konce předchozího kroku, "<" od začátku předchozího, "<0.1")
   //
   // Jeden úkon živnostníka byl do 2. září tři nezávislé třídy se
@@ -2194,7 +2194,7 @@ window.Etalon = window.Etalon || {};
   // prstem dojela stejně líně jako puštěná v klidu. Tahle funkce spočítá
   // pružinu z rychlosti prstu v okamžiku puštění a dá jí setrvačnost.
   //
-  // Port z motion.dev/docs/spring (Motion 12.23), rovnice tlumeného
+  // Port z motion.dev/docs/spring (Motion 13.4.0), rovnice tlumeného
   // oscilátoru z komentáře pohyb.css: poměr tlumení z = c / (2 sqrt(k m)),
   // w0 = sqrt(k / m) v rad/ms, pro z < 1 (překmit)
   //   x(t) = 1 - e^(-z w0 t) (cos(w t) + A sin(w t)),
@@ -2303,7 +2303,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // ODCHOD PRVKU (motion.dev/docs/react-animate-presence, Motion 12.23:
+  // ODCHOD PRVKU (motion.dev/docs/react-animate-presence, Motion 13.4.0:
   // exit, mode wait, popLayout)
   //
   // Odchod měl do 2. září jen smazaný řádek (.ubytek) a hláška. Dialog
@@ -2344,7 +2344,7 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // SDÍLENÝ PRVEK MEZI OBRAZOVKAMI (motion.dev/docs/react-layout-animations,
-  // oddíl Shared element transitions with layoutId, Motion 12.23)
+  // oddíl Shared element transitions with layoutId, Motion 13.4.0)
   //
   // Ťuknutí do zakázky na seznamu do 2. září vyměnilo celou obrazovku:
   // stará odjela nahoru, nová přijela zdola. Sdílený prvek nechá název
@@ -2403,7 +2403,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // TEXT PO SHUNTERH (motion.dev/docs/split-text, Motion 12.23: splitText
+  // TEXT PO SHUNTERH (motion.dev/docs/split-text, Motion 13.4.0: splitText
   // dělí po znacích, shunterh a řádcích, obal dostane aria-label)
   //
   // Titulek detailu, nadpis Reportu, datum na Home a věta prázdného
@@ -2448,7 +2448,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion 12.23:
+  // PŘEJEZD PRSTEM PO ŘÁDKU (motion.dev/docs/react-drag, Motion 13.4.0:
   // drag="x", dragDirectionLock, dragElastic 0 až 1, dragSnapToOrigin,
   // onDragEnd s rychlostí, setPointerCapture)
   //
@@ -2584,7 +2584,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // PŘESKLÁDÁNÍ TAŽENÍM (motion.dev/docs/react-reorder, Motion 12.23:
+  // PŘESKLÁDÁNÍ TAŽENÍM (motion.dev/docs/react-reorder, Motion 13.4.0:
   // Reorder.Group axis xy, dragControls jako úchop, auto-scroll)
   //
   // Karta rozdělovníku se do 2. září posouvala dlouhým stiskem vždy
@@ -2707,7 +2707,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // SMYČKY MIMO OBRAZ STOJÍ (motion.dev/docs/inview, Motion 12.23:
+  // SMYČKY MIMO OBRAZ STOJÍ (motion.dev/docs/inview, Motion 13.4.0:
   // návratová funkce z callbacku běží při odchodu z obrazu)
   //
   // Nekonečné smyčky (pulz kontrolky .lamp, neurčitý pruh
@@ -2775,7 +2775,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // NAJETÍ NA STOLE (motion.dev/docs/hover, Motion 12.23: hover(el,
+  // NAJETÍ NA STOLE (motion.dev/docs/hover, Motion 13.4.0: hover(el,
   // start => end) filtruje najetí emulované z dotyku)
   //
   // Najetí je v CSS pod (hover: hover) and (pointer: fine) a tam má
@@ -2802,7 +2802,7 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // KRESLENÍ CEST (motion.dev/docs/animate, oddíl SVG paths, Motion
-  // 12.23: pathLength 0 až 1 na cestě, jednotková délka bez měření)
+  // 13.4.0: pathLength 0 až 1 na cestě, jednotková délka bez měření)
   //
   // Jednotkový pathLength="1" dělá z každé cesty tutéž rovnici bez
   // getTotalLength a bez --delka. Háček zaškrtnutí dostává značku od

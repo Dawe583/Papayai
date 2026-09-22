@@ -59,11 +59,12 @@
    celém grafu (state/touchEventsMiddleware.js); zajetí ukazatele je
    totéž řečené jedním voláním.
 
-    POHYB JE U KAŽDÉHO GRAFU, ALE SNIZENY POHYB HO VYPINA. Sloupec naroste
+    POHYB JE U KAŽDÉHO GRAFU A NIC HO NEVYPÍNÁ. Sloupec naroste
     (drží pohyb.css), čára se nakreslí, plocha vystoupá, prstenec se
-    dotočí, buňka hustoty naskočí. Pri prefers-reduced-motion kresba dosedne
-    hned bez kaskady a tweenu (D8 a sjednocena vrstva 05-graf.js bezPohybu).
-    Stara veta bez vyjimky tim konci.
+    dotočí, buňka hustoty naskočí. Platí zadání sta procent zařízení
+    (vlna 1 upgradu B4, doktrína Přístupnost bod 4): větev, která při
+    prefers-reduced-motion kresbu dosazovala hned bez kaskady a tweenu,
+    tu byla do vlny 1 a neměla řádek v doktríně, takže skončila.
 
    VLNA 5A, POLOŽKA D3 (docs/24-vlna5-design.md). Přibylo čtyři věci,
    všechny jako volba nebo vrstva, žádná jako nový rozměr:
@@ -182,20 +183,16 @@ window.Etalon = window.Etalon || {};
   function D() { return window.Etalon.data || null; }
   function P() { return window.Etalon.pohyb || null; }
 
-  /* Snizeny pohyb pro grafy. Vrstva 05-graf.js drzi bezPohybu() jako jedno
-     pravidlo pro celou appku, tady se jen vola. Kdyz vrstva chybi, zepta se
-     primo systemu. Pri true kresba dosedne hned: zadna kaskada, zadny tween,
-     zadny valec pilulky, zadne preklopeni bubliny. Plati D8. */
+  /* Pohyb grafů se nevypíná. Vrstva 05-graf.js drží bezPohybu() jako jedno
+     pravidlo pro celou appku a to od vlny 1 upgradu vrací vždy false,
+     takže tady se jen volá a záloha na systémový dotaz tu není: kaskáda,
+     tween, válec pilulky i překlopení bubliny běží na sto procentech
+     zařízení (vlna 1 B4, doktrína Přístupnost bod 4). */
   function snizenyPohyb() {
     var g = G();
     if (g && typeof g.bezPohybu === 'function') {
       try { return !!g.bezPohybu(); } catch (chyba) { return false; }
     }
-    try {
-      if (window.matchMedia) {
-        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      }
-    } catch (chyba2) {}
     return false;
   }
 
@@ -2480,7 +2477,7 @@ window.Etalon = window.Etalon || {};
   }
 
   /**
-   * JEDNOTKOVÁ DRÁHA místo změřené (Motion 12.23: pathLength 0 az 1;
+   * JEDNOTKOVÁ DRÁHA místo změřené (Motion 13.4.0: pathLength 0 az 1;
    * bklit chart-reveal-clip.tsx dělá totéž clipem).
    *
    * Do 2. září se tady volalo getTotalLength nad každou cestou, tedy

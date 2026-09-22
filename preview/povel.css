@@ -11,13 +11,11 @@
 
    DOBY SE NIKDE NESRÁŽEJÍ NA NULU, viz docs/20-upgrade.md, rozhodnutí 4:
    příchod, odchod i stoh hlášek běží v plné době na všech zařízeních.
-   OD VLNY 11 MÁ TENHLE SOUBOR JEDNU ODPOVĚĎ na prefers-reduced-motion
-   a je dole u desky: zastaví se ten odlesk, tedy táž výjimka, jakou si
-   ve vlně 11 vzal etalon.css u lišty, dialogu, plachty a aurory.
-   Prstenec čekání se nezastavuje schválně, a je to ten samý důvod, jaký
-   stojí u něj níž: točí se, protože čekání je děj, tedy nese informaci,
-   kdežto odlesk je ozdoba. Zastavený prstenec by tvrdil, že se čeká
-   nadarmo. */
+   Od vlny 1 upgradu (agent 3, součástky a pohyb) nemá tenhle soubor žádnou odpověď na
+   prefers-reduced-motion: odlesk po hraně desky i prstenec čekání běží
+   pořád. Prstenec se točí, protože čekání je děj, tedy nese informaci;
+   odlesk je ozdoba, ale doktrína výjimku pro ozdobu nezná, takže jede
+   taky. Kdo výjimku chce, musí se zeptat Davida, ne souboru. */
 
 /* ============================================================
    POVELOVÁ PALETA
@@ -329,12 +327,10 @@ body.plochy .povel-deska::before { display: none; }
     backdrop-filter: none;
   }
 }
-/* Pohyb se dá vypnout a odlesk je pohyb. Zůstane stát v poloze, kde ho
-   dotaz zastihne, tedy hrana desky nezmizí, jen se po ní nic neveze.
-   Táž úvaha jako v etalon.css u lišty, dialogu a plachty. */
-@media (prefers-reduced-motion: reduce) {
-  .povel-deska::before { animation: none; }
-}
+/* Odlesk po hraně desky je pohyb a pohyb se nevypíná (vlna 1 B4,
+   doktrína Přístupnost bod 4, zadání sto procent zařízení): žádný
+   dotaz na snížený pohyb tady není a nesmí přibýt. Hrana desky
+   odlesk nese pořád, v obou skinech. */
 
 .povel-hlava {
   display: flex;

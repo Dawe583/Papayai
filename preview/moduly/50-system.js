@@ -88,7 +88,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /** Počet česky. Jedna zakázka, dvě zakázky, pět zakázek. */
   /** Prázdný stav se kresbou schránky z písma. Značka modulu odešla
       s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
       rozhodnutí 3): tuš 3, bez akcentu. Volá ji jen prázdno na Date,
@@ -155,8 +154,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var cekam = vzorky[i][1];
       var sedi = (cekam !== cekam) ? (dostal !== dostal) : (dostal === cekam);
       if (!sedi) {
-        console.error('cisloZPole: z "' + vzorky[i][0] + '" vyšlo ' + dostal +
-          ', čekalo se ' + cekam);
+        console.error('cisloZPole: "' + vzorky[i][0] + '" gave ' + dostal +
+          ', expected ' + cekam);
       }
     }
   })();

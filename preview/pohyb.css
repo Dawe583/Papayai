@@ -398,7 +398,7 @@
 }
 
 /* ============================================================
-   PŘÍCHOD POD OHYBEM (motion.dev/docs/inview, Motion 12.23)
+   PŘÍCHOD POD OHYBEM (motion.dev/docs/inview, Motion 13.4.0)
    Dítě plochy, které při vstupu leží pod 90 % výšky .stage, dostane od
    najezd() a lamely() v pohyb.js třídu .ceka a přijede, až na ně člověk
    doroluje (IntersectionObserver, práh 0,2, okraj -8 % zdola). Do
@@ -953,7 +953,7 @@ i.klesa {
 }
 
 /* NAJETÍ NA VŠEM KLIKATELNÉM, od 2. září (motion.dev/docs/hover, Motion
-   12.23: hover() filtruje najetí emulované z dotyku, tady totéž dělá
+   13.4.0: hover() filtruje najetí emulované z dotyku, tady totéž dělá
    media dotaz, tak se přenáší CSS, ne JS). Řádek, karta, hláška,
    medailon a bok najetí měly; trojice čísel na Home (.stats .stat),
    segmenty filtru slibů (.filtr .kdo), segmenty voliče (.volic .seg)
@@ -2513,7 +2513,7 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
 
 /* ============================================================
    VLNA 15: OSM MÍST Z MOTION.DEV, 2. ZÁŘÍ
-   Přeneseno ručně z dokumentace motion.dev (Motion 12.23), knihovna se
+   Přeneseno ručně z dokumentace motion.dev (Motion 13.4.0), knihovna se
    neinstaluje (docs/20-upgrade.md, oddíl 2). Skript je v pohyb.js,
    tady jen třídy, které nasazuje, a doby. Pravidlo oddílu výš platí:
    nic tu nehýbe rozvržením, jen transform, opacity a stín vrstvou.
@@ -2713,7 +2713,7 @@ body.plochy .q-jiskra {
 .dock .slot.on svg path { animation: q-nakresli var(--t-prichod, 0.225s) var(--ease-out, ease); }
 
 /* ============================================================
-   ROLOVÁNÍ (motion.dev/docs/scroll, Motion 12.23: scroll() vázaný na
+   ROLOVÁNÍ (motion.dev/docs/scroll, Motion 13.4.0: scroll() vázaný na
    průběh rolování, ScrollTimeline kde je, jinak zpětné volání)
    Dvě hodnoty, které se čtou z polohy papíru, ne z času: kolik
    z Reportu už člověk přečetl a jak moc se hlavní číslo svinulo.
@@ -3471,7 +3471,7 @@ body.plochy .volic .seg {
    (0.10 az 0.15 s) a pri zmene stavu (do 0.40 s). Vsechny doby drzi
    strop 420 ms doktriny. Zadny prefers-reduced-motion: zadani bezi
    na 100 procentech zarizeni bez vyjimky (docs/20-upgrade.md,
-   rozhodnuti 4). Zdroje casovani: Motion 12.3.0 (pruziny), MUI
+   rozhodnuti 4). Zdroje casovani: Motion 13.4.0 (pruziny), MUI
    enteringScreen 225 ms a leavingScreen 195 ms, Sonner 2.0.7 (stoh).
    ============================================================ */
 @keyframes q-pohyb-spodek { from { transform: translateY(100%); } to { transform: none; } }

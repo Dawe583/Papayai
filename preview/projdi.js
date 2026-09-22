@@ -3476,7 +3476,12 @@ async function prazdnaAppka(b, ukony) {
     };
 
     D.nastav('danovyRezim', 'pausalni');
-    D.nastav('zustatek', D.odtok().dan * 6);
+    // Zustatek na sest mesicu odtocu, ne dane. Dana krat sest stacila,
+    // dokud provoz byl drobny; od vlny 18 nese provoz 84 998 Kc mesicne
+    // a dan krat sest (59 904 Kc) nevydrzi ani prvni mesic, takze runway
+    // vyjde 0 dni v obou rezimech a neni co porovnat. Namereno 22. 9. 2026:
+    // zustatek 569 892 Kc, odtok 94 982 na 84 998, runway 184 na 209 dni.
+    D.nastav('zustatek', D.odtok().celkem * 6);
     const a = snap();
     D.nastav('danovyRezim', 'zalohy');
     const b = snap();

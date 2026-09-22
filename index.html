@@ -4673,13 +4673,11 @@ body.plochy .q-segment[aria-pressed="true"] {
     box-shadow: var(--sk-2) !important;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  body.plochy .q-jezdec-hlava,
-  body.plochy .q-vypinac::before {
-    transition:
-      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
-  }
+body.plochy .q-jezdec-hlava,
+body.plochy .q-vypinac::before {
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
 }
 body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
   background-image: var(--sk-vryp-mala);
@@ -6307,9 +6305,6 @@ body.plochy .povel-deska::before { display: none; }
     backdrop-filter: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .povel-deska::before { animation: none; }
-}
 .povel-hlava {
   display: flex;
   align-items: center;
@@ -7526,11 +7521,11 @@ min-width: 44px;
   font-weight: 500;
 }
 .q-kostra.graf.hotovo .kresba.kostra {
-  animation: graf-kostra-odchod 0.45s var(--ease) forwards;
+  animation: graf-kostra-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-kostra-odchod { to { opacity: 0; } }
 .q-kostra.graf.hotovo .q-kostra-popisek {
-  animation: graf-popisek-odchod 0.45s var(--ease) forwards;
+  animation: graf-popisek-odchod 0.42s var(--ease) forwards;
 }
 @keyframes graf-popisek-odchod {
   to { opacity: 0; transform: translateY(30px); filter: blur(4px); }
@@ -16256,13 +16251,13 @@ font-size: 8pt;
           </button>
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>
-        <section class="neu-card pr-agenda" aria-label="Nejblizsi program">
+        <section class="neu-card pr-agenda" aria-label="Next 7 days">
           <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3"/></svg><span>Your week</span></span><span class="pod">Next 7 days</span></div>
           <div class="pr-week" data-p="prWeek"></div>
           <div data-p="prAgendaSeznam"></div>
           <p class="pr-prazdno" data-p="prAgendaPrazdno" hidden><b>Nothing in the next 7 days</b><span>No jobs, invoices, promises or meetings on the calendar.</span></p>
         </section>
-        <section class="neu-card pr-tym" aria-label="Tym">
+        <section class="neu-card pr-tym" aria-label="Team">
           <span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18m-11 0v3h4v-3"/></svg><span>Workspace</span></span>
           <p class="pr-tym-veta" data-p="ccTymVeta"></p>
           <div class="pr-quicklinks"><a class="pr-text-link" href="#zakazky" data-go="zakazky">Jobs</a><a class="pr-text-link" href="#klienti" data-go="klienti">Clients</a><a class="pr-text-link" href="#pipeline" data-go="pipeline">Proposals</a></div>
@@ -16271,7 +16266,7 @@ font-size: 8pt;
              tady jen bydli. Bez snimku stoji misto ni cesta k pripojeni,
              protoze prazdna mrizka by tvrdila, ze se cely rok nic
              nedelo, kdyz se jen nevi. -->
-        <section class="neu-card pr-rok" data-p="rok" aria-label="Prispevky za rok" hidden>
+        <section class="neu-card pr-rok" data-p="rok" aria-label="Year contributions" hidden>
           <div class="pr-agenda-hlava"><span class="nazev pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7 15l4-5 4 3 5-7M14 8h6v6"/></svg><span>Contributions</span></span><span class="pod" data-p="rokCelkem"></span></div>
           <div class="mrizka-host" data-p="mrizka"></div>
           <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
@@ -35727,10 +35722,39 @@ window.Etalon = window.Etalon || {};
   'use strict';
 var CESTY = {
     minus: '<path d="M5 12h14"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    x: '<path d="M17 7 7 17M7 7l10 10"/>',
-    'trash-2': '<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>',
-    paperclip: '<path d="m21 21-4.3-4.3M16.25 3.5a4.5 4.5 0 0 0-6.36 0L3.5 9.9a4.5 4.5 0 0 0 6.36 6.36l6.39-6.39a2.5 2.5 0 0 0-3.54-3.54L6.5 12.1"/>'
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/>' +
+      '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
+      '<path d="M3 6h18"/>' +
+      '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/>' +
+      '<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="12" cy="7" r="4"/>',
+    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    download: '<path d="M12 15V3"/>' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+      '<path d="m7 10 5 5 5-5"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
+      '<path d="M12 8h.01"/>',
+    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>' +
+      '<circle cx="12" cy="12" r="3"/>',
+    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
+    'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
+      '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
+      '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
+      '<path d="M8 12H3"/>'
   };
 var VYBER = [
     '[data-cislo-menis]', '[data-cislo-vic]', '[data-krok="-1"]', '[data-krok="1"]',
@@ -35740,10 +35764,11 @@ var VYBER = [
     '.q-psaci-pole-sponka > span[aria-hidden="true"]',
     'button[aria-label="Delete expense"]'
   ].join(',');
+var VYJIMKY = '.kresba, .graf, .mrizka, .bars, .spark, .q-graf, .q-mrizka';
 function svg(jmeno) {
     var obal = document.createElement('span');
     obal.innerHTML = '<svg class="ui-ikona" data-ikona="' + jmeno +
-      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"' +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
       ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       CESTY[jmeno] + '</svg>';
     return obal.firstChild;
@@ -35765,12 +35790,40 @@ function nahrad(el) {
     el.textContent = '';
     el.appendChild(svg(druh));
   }
+function sjednotZnacku(el) {
+    if (!el || el.nodeName !== 'svg') return;
+    if (el.getAttribute('viewBox') !== '0 0 24 24') return;
+    if (el.closest && el.closest(VYJIMKY)) return;
+    var pln = (el.getAttribute('fill') || '').trim().toLowerCase();
+    if (pln !== '' && pln !== 'none') return;
+    var maTah = el.hasAttribute('stroke');
+    var merTah = '';
+    try {
+      merTah = window.getComputedStyle ? window.getComputedStyle(el).stroke : '';
+    } catch (chyba) { merTah = ''; }
+    if (!maTah && (!merTah || merTah === 'none')) return;
+    var tah = 0;
+    try {
+      var mer = window.getComputedStyle ? window.getComputedStyle(el).strokeWidth : '';
+      tah = parseFloat(mer) || 0;
+    } catch (chyba2) { tah = 0; }
+    if (tah > 0 && tah >= 2) return;
+    el.style.strokeWidth = '2';
+    el.style.strokeLinecap = 'round';
+    el.style.strokeLinejoin = 'round';
+    if (maTah && !el.hasAttribute('fill')) el.setAttribute('fill', 'none');
+  }
 function projdi(koren) {
     if (!koren) return;
     if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
     if (!koren.querySelectorAll) return;
     var vse = koren.querySelectorAll(VYBER);
     for (var i = 0; i < vse.length; i++) nahrad(vse[i]);
+    var znacky = koren.querySelectorAll
+      ? koren.querySelectorAll('svg')
+      : [];
+    if (koren.nodeName === 'svg') sjednotZnacku(koren);
+    for (var j = 0; j < znacky.length; j++) sjednotZnacku(znacky[j]);
   }
 if (window.MutationObserver) {
     var cekaji = new Set();
@@ -35801,7 +35854,11 @@ if (window.MutationObserver) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { projdi(document); });
   else projdi(document);
-window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg };
+var seznam = [];
+  for (var klic in CESTY) {
+    if (Object.prototype.hasOwnProperty.call(CESTY, klic)) seznam.push(klic);
+  }
+  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg, seznam: seznam };
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -39099,11 +39156,6 @@ function snizenyPohyb() {
     if (g && typeof g.bezPohybu === 'function') {
       try { return !!g.bezPohybu(); } catch (chyba) { return false; }
     }
-    try {
-      if (window.matchMedia) {
-        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      }
-    } catch (chyba2) {}
     return false;
   }
 function pouzijVrstvu(host, svg, o) {
@@ -44889,11 +44941,6 @@ function stupenHustoty(hodnota, prahy) {
     return 1;
   }
 function bezPohybu() {
-    try {
-      if (window.matchMedia) {
-        return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      }
-    } catch (chyba) {}
     return false;
   }
 function jeCislo(x) {
@@ -49050,7 +49097,7 @@ function skonciPrepis(el) {
     ukazSlova(el, '');
     if (n && n.sluzba) n.sluzba.stop(ulozPrepis);
   }
-var NAHRAVKA = /^Nahrávka \d+ s$/;
+var NAHRAVKA = /^(Nahrávka|Recording) \d+ s$/;
 function cerstvaNahravka() {
     var nej = null;
     D.db.zapisy.forEach(function (w) {
@@ -53641,8 +53688,8 @@ function cisloZPole(pole) {
       var cekam = vzorky[i][1];
       var sedi = (cekam !== cekam) ? (dostal !== dostal) : (dostal === cekam);
       if (!sedi) {
-        console.error('cisloZPole: z "' + vzorky[i][0] + '" vyšlo ' + dostal +
-          ', čekalo se ' + cekam);
+        console.error('cisloZPole: "' + vzorky[i][0] + '" gave ' + dostal +
+          ', expected ' + cekam);
       }
     }
   })();
@@ -59510,7 +59557,7 @@ var gh = r.gh ? String(r.gh).toLowerCase() : '';
       if (gh && (!x.kdo || x.kdo.toLowerCase() !== gh)) return false;
       return (!r.od || r.od <= x.kdy) && (!r.do || x.kdy <= r.do);
     });
-var DRUH = { 'záloha': 'deposit', 'doplatek': 'balance due' };
+var DRUH = { 'záloha': 'deposit', 'doplatek': 'final payment' };
 return {
       obdobi: { jake: ob.jake, nazev: nazevObdobi(ob), od: r.od, do: r.do },
       kdo: r.jmeno || 'everyone',
