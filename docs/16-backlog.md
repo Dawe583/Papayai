@@ -17,6 +17,12 @@ sestavení má 40 obrazovek, 3 vysunuté plochy a 24 modulů v nabídce.
 Provozní data jsou výhradně v Supabase; místně se uchovává také volba
 materiálu `plochy` spolu se skinem a příznakem úvodu.
 
+Od vlny 20 hostí podklad k faktuře (plocha `faktura`) přímo detail
+zakázky v `preview/screens/05-zakazka.html`; samostatný
+`preview/screens/15-faktura.html` skončil. Způsob otevírání
+`jdi('faktura', id)` se nemění, plochu skládá sestavení ze značky
+za `.stage` obrazovky (build.py, `plochy_ze_vstricenych`).
+
 
 ## Kde přestavba stojí. Základ ze 16. srpna, přeměřeno 26. srpna
 

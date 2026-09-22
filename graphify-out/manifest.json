@@ -166,8 +166,8 @@
     "semantic_hash": ""
   },
   "preview/build.py": {
-    "mtime": 1789828579.160727,
-    "ast_hash": "934dc3cc6eec12274c3aa9c782b782ed",
+    "mtime": 1790099657.1068735,
+    "ast_hash": "abfae398065998015290533d30bd0ca5",
     "semantic_hash": ""
   },
   "preview/check.js": {
@@ -206,8 +206,8 @@
     "semantic_hash": ""
   },
   "preview/moduly/20-penize.js": {
-    "mtime": 1789747972.6909952,
-    "ast_hash": "a6485a56a9b8170938b7af8c82a42a9d",
+    "mtime": 1790099657.10886,
+    "ast_hash": "5a99d2d8c8a99a8a320637f22f043b21",
     "semantic_hash": ""
   },
   "preview/moduly/30-zapis.js": {
@@ -306,8 +306,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1790085232.9383504,
-    "ast_hash": "627615332b26ba3fb74a298cfb1e4110",
+    "mtime": 1790099686.782092,
+    "ast_hash": "1c98dfbc6d3e6611057fd4da39bf7ee1",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -456,8 +456,8 @@
     "semantic_hash": ""
   },
   "docs/16-backlog.md": {
-    "mtime": 1789380524.134338,
-    "ast_hash": "48c63e6088e33fda71f03df3be85068f",
+    "mtime": 1790099657.041398,
+    "ast_hash": "e000a48f1d224fdedc2587506b849ba4",
     "semantic_hash": ""
   },
   "docs/17-navod.md": {
@@ -501,8 +501,8 @@
     "semantic_hash": ""
   },
   "preview/screens/05-zakazka.html": {
-    "mtime": 1789380524.7309659,
-    "ast_hash": "9eba167568f4f9a61f0844acb88b03cc",
+    "mtime": 1790099657.10886,
+    "ast_hash": "9e847ffd7463ed1c84152c0669ee0606",
     "semantic_hash": ""
   },
   "preview/screens/06-nova-zakazka.html": {
@@ -538,11 +538,6 @@
   "preview/screens/14-kasa-rok.html": {
     "mtime": 1789747972.7257733,
     "ast_hash": "3949b192c0bab936004373752b94aa7d",
-    "semantic_hash": ""
-  },
-  "preview/screens/15-faktura.html": {
-    "mtime": 1789380524.754807,
-    "ast_hash": "598feb6049a98df6562b44f884eaae6f",
     "semantic_hash": ""
   },
   "preview/screens/17-klienti.html": {

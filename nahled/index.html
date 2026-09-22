@@ -36140,7 +36140,369 @@ body.plochy .seo-trend { min-height: 280px; }
     </div>
 
   </div>
-</div></div>
+</div>
+
+<!-- ============================================================
+     PLOCHA PODKLADU K FAKTURE, hostitelem detail zakazky.
+
+     PLOCHA, NE OBRAZOVKA. Podklad nema vlastni obrazovku (docs/16-backlog.md,
+     polozka 12). Otevira ho rita radka v boku Cash, detail zakazky a Actions
+     pres jdi('faktura', id); app.js ho bere z window.Etalon.plochy a modul
+     (20-penize.js) si obsah vytahne odsud, ze znacky plochy faktura, kterou
+     sestaveni ulozi do DOM. Do vlny 20 zil ve vlastnim preview/screens/
+     15-faktura.html a tahle obrazovka ho od te doby hosti za svym .stage.
+     Vysledek v sestaveni je stejny: znacka data-plocha="faktura", kterou
+     modul otevira na pachte.
+
+     PROC PLOCHA A NE ODDIL NA DESCE: Podklad ma vlastni hlavni cislo, QR kod
+     a plne tlacitko. Detail zakazky uz ma svuj hlavni predmet a druha plna
+     pilulka na teze desce by ho zdvojila. Na vysunute plose je tla�itko
+     jedine.
+
+     Plocha ma tri stavy: podklad (je co vystavit), vystaveno (faktura ceka
+     na zaplaceni) a prazdno (neni co fakturovat). QR kod je tisk na papire,
+     retezec SPD 1.0 se pocita v telefonu, aby platebni udaje neopustily
+     zarizeni; v galerii je stitek prazdny, kod vznik az v appce.
+     ============================================================ -->
+<template data-plocha="faktura">
+
+
+      <!-- ČEKÁNÍ NA ČÍSLO DOKLADU. Jediné skutečné čekání na data na téhle
+           ploše, viz hlavičku. Kostra drží tvar toho, co za ní přijde:
+           jméno klienta, částka, dva řádky rozpisu a štítek QR. Vlna se
+           nasazuje třídou .vlna, tedy MUI Skeleton animation="wave", aby
+           bylo poznat, že se čeká, a ne že se to zaseklo. -->
+      <div data-p="ceka" hidden aria-hidden="true">
+        <div class="head-line mt3">
+          <div class="q-kostra text vlna" style="width: 45%"></div>
+          <div class="q-kostra text vlna" style="width: 30%"></div>
+        </div>
+        <div class="q-kostra text vlna mt2" style="width: 60%"></div>
+
+        <div class="rule bleed mt3"></div>
+        <div class="q-kostra obdelnik vlna mt3" style="width: 100%; height: 88px"></div>
+        <div class="center mt3">
+          <div class="q-kostra obdelnik vlna" style="width: 110px; height: 110px"></div>
+        </div>
+      </div>
+
+      <!-- MYSLÍCÍ TEXT VEDLE KOSTRY, vlna 15 (Kokonut UI
+           ai-text-loading.tsx 1.0.0).
+
+           PROČ VEDLE, A NE UVNITŘ. Blok kostry je pro odečítač celý
+           schovaný (aria-hidden), protože kostra je kresba bez obsahu;
+           věta o čekání by v něm oněměla. Stojí proto vedle něj a nese
+           aria-live, takže ji odečítač přečte, jakmile se ukáže.
+
+           Kostra drží TVAR toho, co přijde, ale mlčí o tom, PROČ se
+           čeká, a čeká se tu na databázi, ne na prohlížeč: mezi ťuknutím
+           na Issue a hotovou fakturou leží jediné skutečné čekání na síť
+           v celém modulu. Věty se střídají po 1,5 s. Tuš nejde pod
+           --ink-3 (Den Surface 0,66, tedy 6,2:1 na --sk-zem), protože
+           přechod v textu měří check.js proti nejtmavšímu bodu. -->
+      <span class="q-mysli mt3" data-p="cekamMysli" hidden aria-live="polite"
+            data-mysli='["Composing the invoice","Asking the database for a number","Almost there"]'
+            data-interval="1500">Composing the invoice</span>
+
+      <div data-p="telo">
+
+        <div class="head-line mt3">
+          <div class="title sm" data-p="klient">Client</div>
+          <span class="num tab"><span data-p="castka">30,000</span> Kč</span>
+        </div>
+
+        <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
+             popisku ("Faktura 002, po splatnosti"), tedy jako část věty,
+             a nedal se přečíst dřív než ta věta. Štítek ho vytáhne ven
+             a obarví: pozor po splatnosti, varování, když se čeká. Třetí
+             stav, tedy zaplaceno, tady nikdy nebude: zaplacená faktura
+             z výběru zmizí, protože po ní není co dělat. Na podkladu, ze
+             kterého se teprve vystavuje, žádný stav není, tak se štítek
+             nekreslí vůbec. -->
+        <div class="hstack mt2">
+          <span class="q-chip mala" data-p="stav" hidden>Waiting</span>
+          <span class="lbl" data-p="pod">Job 001, handover</span>
+        </div>
+
+        <!-- LIŠTA NÁSTROJŮ, vlna 15 (Kokonut UI toolbar.tsx 1.0.0).
+
+             PROČ. Podklad se nejčastěji nekopíruje ani netiskne z appky,
+             ale ven: do mailu, do PDF, na papír. Do téhle vlny na to
+             plocha neměla jediný ovladač a jediné tlačítko na ní bylo
+             Issue, tedy nevratný úkon. Lišta dá třem vývozům jedno
+             místo nahoře, kde se čtou hned za jménem klienta.
+
+             ČTVRTÝ KUS JE PŘEPÍNAČ, NE ÚKON. Lock zamyká podklad proti
+             vystavení: dokud je On, tlačítko Issue úkon odmítne. Je to
+             pojistka proti ťuknutí do jediného nevratného tlačítka na
+             ploše, ne ozdoba, a proto má dva nápisy v DOM (Off a On),
+             takže se šířka lišty při přepnutí nezmění (vkus H3).
+
+             Vybraný kus nese popisek vždycky, ostatní jen ikonu; sousedé
+             se posouvají FLIPem přes P.presun. Na telefonu je popisek
+             jen u vybraného, cíl dotyku 44 bodů drží kokonut.css. -->
+        <div class="q-nastroje mt2" role="toolbar" data-nastroje data-putovni="vodorovne"
+             data-p="nastroje" aria-label="Invoice draft tools">
+          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="kopiruj">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg>
+            <span class="q-nastroje-popisek">Copy</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+            <span class="q-nastroje-popisek">PDF</span>
+          </button>
+          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="tisk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 9V4h10v5"/><path d="M5 9h14v7H5z"/><path d="M7 16h10v4H7z"/></svg>
+            <span class="q-nastroje-popisek">Print</span>
+          </button>
+          <button class="q-nastroje-prepinac" type="button" aria-pressed="false" data-nastroj="zamek"
+                  aria-label="Lock the draft against issuing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+            <span>Off</span><span>On</span>
+          </button>
+        </div>
+
+        <div class="rule bleed mt3"></div>
+
+        <!-- ROZPIS JE TABULKA, NE SEZNAM. Dva sloupce, popis a hodnota;
+             hodnota je buď částka, nebo hotový zápis, třeba číslo
+             faktury, a proto je sloupec pojmenovaný Kč a ne Částka jenom
+             tam, kde se opravdu počítá. Bez řazení, viz hlavičku. -->
+        <table class="q-tabulka" data-p="rozpisTabulka">
+          <thead>
+            <tr>
+              <th>What for</th>
+              <th class="cislo">How much</th>
+            </tr>
+          </thead>
+          <tbody data-p="rozpis">
+            <tr>
+              <td>Job 001<span class="muted">final payment</span></td>
+              <td class="cislo">30,000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- KARTA PLATBY. QR kód, splatnost a tlačítka jsou jedna skupina:
+              je to všechno, co jde klientovi. Pata karty nese plné
+              tlačítko úkonu podkladu a vedle něj tiché New invoice
+              (vlna 6): ruční faktura bez zakázky se otevírá z obou cest,
+              kterými člověk k penězům chodí, tedy z Cash i odsud.
+              Tichá varianta schválně: dvě plná akcentní tlačítka vedle
+              sebe by se přetahovala o to, které je hlavní. -->
+        <div class="q-karta mt3">
+          <div class="q-karta-telo center">
+            <div class="qr" data-p="qr" role="img" aria-label="QR payment"></div>
+            <span class="lbl center mt1" data-p="splatnost">Due August 19, in 14 days</span>
+          </div>
+          <!-- ŘADA SDÍLENÍ V PATĚ, vlna 15 (Kokonut UI social-button.tsx
+               1.0.0). QR kód nad ní je to, co se posílá klientovi, takže
+               patří k němu, ne do lišty nahoře: lišta vyváží PODKLAD
+               (kopie, PDF, tisk), řada sdílí PLATBU. Složená zabere
+               šířku jednoho tlačítka Share; rozložená n krát 40 bodů,
+               tedy 120 pro tři kusy, a odkrývá se clipem skokem, ne
+               přechodem šířky (vkus P2). S myší najetím, prstem
+               ťuknutím. -->
+          <div class="q-karta-pata vpravo">
+            <div class="q-sdileni" data-sdileni data-p="sdileni" aria-expanded="false">
+              <button class="q-sdileni-hlavni q-btn obrys" type="button">Share</button>
+              <div class="q-sdileni-rada">
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejKopii" aria-label="Copy the payment details" data-napoveda="Copy the payment details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejPdf" aria-label="Save as PDF" data-napoveda="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
+                <button class="q-sdileni-kus" type="button" data-akce="sdilejMail" aria-label="Send by e-mail" data-napoveda="Send by e-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></button>
+              </div>
+            </div>
+            <!-- DĚLENÉ TLAČÍTKO, vlna 16 (.q-dvojite, vzorník 99).
+
+                 CO TU STÁLO. Tři tlačítka vedle sebe v jedné patě:
+                 Share, New invoice a Issue. Dvě z nich jsou přitom
+                 varianty jedné a téže věci, totiž jak z téhle plochy
+                 vznikne doklad: buď z rozdělané zakázky (Issue), nebo
+                 z ruky bez zakázky (New invoice). Dělené tlačítko to
+                 spojí: nejčastější úkon zůstává na jedno ťuknutí
+                 a varianta přestane potřebovat vlastní tlačítko a s ním
+                 i vlastní šířku v patě, která má na 402 bodech místo
+                 pro dvě, ne pro tři.
+
+                 TŘETÍ VARIANTA JE NOVÁ A JE TO ÚSPORA PRÁCE: paušál
+                 a drobná zakázka se běžně platí hned, takže se dnes
+                 musí vystavit, zavřít plochu, najít fakturu v boku All
+                 invoices a odškrtnout. Issue and mark paid to udělá
+                 naráz; částka je v obou případech táž, mění se jenom
+                 to, do kterého řádku rozpadu na Cash padne (Waiting
+                 proti Paid).
+
+                 ROZBALENÍ VISÍ NA data-dvojite A ŠIPKA JE PŘÍMÝ
+                 POTOMEK. Do vlny 16 tady stálo vnitřní data-rozbal
+                 a obchvat v CSS 09-kasa.html, protože chování
+                 data-dvojite přepisovalo hlavnímu tlačítku popisek na
+                 Saving... a Saved: to je hlášení úkonu z pultu, a na
+                 skutečné faktuře by zahodilo slot data-p="akce"
+                 a tvrdilo Saved o úkonu, který se jmenuje Issue.
+                 dvojite() v soucastky.js od téhle vlny obsluhuje jen
+                 šipku a popisku se nedotýká, takže obchvat odešel a
+                 platí zase selektor knihovny (.q-dvojite > .q-btn.sipka).
+
+                 POLOŽKA NABÍDKY NESE data-zavre. rozbal() zavíral panel
+                 po výběru vlastním posluchačem, dvojite() ne: zavírá ho
+                 vrstva podle téhle značky. Bez ní by panel po ťuknutí
+                 na variantu zůstal viset nad plochou, kterou úkon
+                 mezitím přestavěl. -->
+            <span class="q-dvojite" data-dvojite>
+              <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
+              <button class="q-btn plny akcent sipka" type="button" aria-haspopup="menu"
+                      aria-expanded="false" aria-label="More issuing options"
+                      data-napoveda="Other ways to issue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+              <!-- NABÍDKA VARIANT PŘIJÍŽDÍ NA PRUŽINĚ, vlna 16
+                   (data-motion="pruzina", rodina dialog z tabulky
+                   RODINA v pohyb.css). Pátý easing tím nevznikl:
+                   pružiny jsou tatáž tabulka, jen jinak zapsaná, a
+                   všechny doby zůstávají pod stropem 0,45 s. Dialog
+                   je správná rodina, protože panel je malá plocha,
+                   která vyjede a hned stojí, ne karta v seznamu. -->
+              <span class="q-rozbal-plocha" role="menu" aria-label="Issuing options"
+                    data-putovni="svisle" data-motion="pruzina" data-pruzina="dialog" hidden>
+                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
+                        data-akce="hlavniZaplaceno" data-p="volbaZaplaceno"><span>Issue and mark paid</span></button>
+                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
+                        data-akce="nova"><span>New invoice without a job</span></button>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Ke které zakázce. Tabulka s řazením, ne seznam: nese tolik
+             řádků, kolik má člověk rozdělaných zakázek, a hledá se v ní
+             buď konkrétní číslo, nebo největší částka. Řádek se dá
+             zmáčknout, tak má 44 bodů z odsazení buňky (12 + 20 + 12),
+             a najetím ztmavne, aby bylo vidět, do kterého se ťuká.
+             Skryje se celý, dokud je kandidát jediný. -->
+        <div data-p="vyberBlok" hidden>
+          <div class="rule bleed mt3"></div>
+          <span class="lbl mt3">Against which job</span>
+          <table class="q-tabulka najeti mt1">
+            <thead>
+              <!-- HLAVIČKA S ŘAZENÍM, vlna 16 (.q-tabulka-razeni,
+                   vzorník 22). Tvar TanStack Table 9.1.2, tři stavy
+                   řazení, aria-sort na tlačítku.
+
+                   CO SE MĚNÍ. Hlavička si tu do vlny 16 dělala tlačítko
+                   sama: th s tabindex="0" a vlastním posluchačem na
+                   Enter a mezerník v 20-penize.js, tedy ručně dopsaná
+                   klávesnice tlačítka. Rodina to má hotové, protože
+                   uvnitř je opravdové button, takže Enter i mezerník
+                   obsluhuje prohlížeč a zaostřovací prstenec sedí na
+                   ovladači, ne na buňce. Model řazení (prehodRazeni
+                   a seradKandidaty) zůstává beze změny, mění se jen
+                   tvar hlavičky. -->
+              <tr>
+                <th><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="zakazka" aria-sort="none">Job<span class="sip">&uarr;</span></button></th>
+                <th class="cislo"><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="castka" aria-sort="descending">Kč<span class="sip">&uarr;</span></button></th>
+              </tr>
+            </thead>
+            <tbody data-p="vyber"></tbody>
+          </table>
+        </div>
+
+        <!-- BOKY PLOCHY, první. Do 22. srpna stál na ploše jen podklad:
+             jedna částka, jeden rozpis a tlačítko, takže plocha na 1920
+             byla úzký sloupec uprostřed desky (docs/23-vlna4-promakanost.md,
+             rozhodnutí 5). Boky nesou kontext rozhodnutí "vystavit teď,
+             nebo počkat": co o zakázce už víme, jak na ní stojí platby
+             a co přijde po splatnosti. Řádky dopisuje modul
+             (kresliFakturaBoky v 20-penize.js) v obou živých stavech;
+             v prázdnu boky zmizí spolu s tělem podkladu.
+
+             Ve značkách jsou SCHOVANÉ, a je to kvůli bráně shody, ne
+             tajnost: plocha se do rámečku galerie vešla na 33 bodů
+             a boky navíc by ji přetekly o 450. Galerie kreslí zástupný
+             obsah, modul boky odkryje při kreslení, takže v appce je
+             vidí každý, kdo plochu otevře. -->
+        <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
+          <span class="lbl">Job · summary</span>
+          <div class="list tight mt2" data-p="souhrnZakazky">
+            <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
+            <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
+          </div>
+        </div>
+
+        <!-- Cena je dohoda, zaplaceno je fakt; čeká je papír, po
+             splatnosti průšvih. Tři různé peníze, táž logika jako
+             v rozpadu na Cash, jen zúžená na jedinou zakázku. -->
+        <div class="deska-bok mt3" data-p="bokStavPlateb" hidden>
+          <span class="lbl">Payments · state</span>
+          <div class="list tight mt2" data-p="stavPlateb">
+            <div class="row"><span class="k">To invoice</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Waiting</span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Overdue</span><span class="v tab">0</span></div>
+          </div>
+        </div>
+
+        <!-- Lhůta a co se stane po ní. Splatnost sama stojí pod QR kódem;
+             tady je následek: po splatnosti faktura začne hořet v
+             kontrolce na Cash, dokud se nezaplatí. Větu píše modul podle
+             stavu, protože podklad má lhůtu až před sebou a vystavená
+             faktura svůj den už nese. -->
+        <div class="deska-bok mt3" data-p="bokLhuta" hidden>
+          <span class="lbl">Due date · after</span>
+          <div class="pod mt2" data-p="lhutaText">
+            After the due date the invoice rings on Cash until it is paid.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
+           vteřinách sundá; v klidu tady není. Leží MIMO telo schválně:
+           po vystavení poslední faktury se telo skryje a prázdno se
+           ukáže, a oznámení, které by zmizelo spolu s tím, co potvrzuje,
+           by potvrzení nedoručilo. Odchod je rychlejší než příchod,
+           protože přečtené oznámení nemá co dojíždět (pohyb.css, oddíl
+           Pohyb součástek knihovny). -->
+      <!-- PŘEVOD PO VYSTAVENÍ, vlna 15 (Kokonut UI currency-transfer.tsx
+           1.0.0).
+
+           PROČ PŘED OZNÁMENÍM. Vystavení faktury je jediný nevratný úkon
+           na téhle ploše a do vlny 15 ho potvrzoval jeden řádek textu,
+           který se za čtyři vteřiny sundal. Převod ukáže, CO se pohnulo:
+           From zakázka a částka, To klient a číslo dokladu,
+           prstenec se po dopsání do databáze otočí do fajfky. Teprve za
+           ním přijde oznámení, tedy věta se součtem; obojí naráz by
+           potvrzovalo dvakrát, tak se toast pouští až po dojezdu
+           prstence (375 ms otočka plus 400 ms fajfka).
+
+           Bloky jsou studny (--sk-v), ne karty, takže ani na ploše
+           nevzniká karta v kartě (vkus V3). -->
+      <div class="q-prevod mt3" data-p="prevod" data-prevod data-stav="bezi" hidden>
+        <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
+          <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
+        </div>
+        <h3 class="q-prevod-titulek">Issuing the invoice</h3>
+        <span class="q-prevod-id"></span>
+        <div class="q-prevod-bloky">
+          <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+          <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
+        </div>
+        <span class="q-prevod-kurz" data-p="prevodPod">Due in 14 days.</span>
+      </div>
+
+      <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Kresba z písma místo ryté značky: papír faktury, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
+        <pre class="ascii" aria-hidden="true"> ________
+| . . . .|
+| . . .  |
+|__. . ._|</pre>
+        <b>Nothing to invoice</b>
+        No job has uninvoiced work. The draft shows up on its own once a job
+        moves to handover.
+      </div>
+
+
+</template></div>
 <p class="slot-cap">Job detail</p>
 </div>
 <div class="phone-slot">
@@ -36525,7 +36887,7 @@ body.plochy .seo-trend { min-height: 280px; }
 
 <section class="sect">
 <h2>Money</h2>
-<p class="sub">Stage two. Cash is counted from payments, the VAT threshold watches the calendar year and the invoice draft falls out of it. The year and the draft are sheets of Cash, not screens of their own.</p>
+<p class="sub">Stage two. Cash is counted from payments, the VAT threshold watches the calendar year and the invoice draft falls out of it. The year and the draft are sheets of Cash and the job detail, not screens of their own.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
@@ -36940,441 +37302,6 @@ body.plochy .seo-trend { min-height: 280px; }
   </div>
 </div></div>
 <p class="slot-cap">Cash, year and forecast</p>
-</div>
-<div class="phone-slot">
-<div class="ram"><!-- Podklad k faktuře. VYSUNUTÁ PLOCHA, ne obrazovka.
-     Otevírá ji rytá řádka Podklad k faktuře v boku Cash, a taky detail
-     zakázky a Actions, kterým stačí zavolat jdi('faktura', id) jako dřív
-     (app.js, Etalon.plochy). Sloučení obrazovek na jedenáct
-     (docs/16-backlog.md, položka 12) ji vzalo obrazovce Cash.
-
-     PROČ PLOCHA A NE ODDÍL NA DESCE. Podklad má vlastní hlavní číslo,
-     QR kód a plné tlačítko. Cash má jediný vystouplý předmět, klapkové
-     počítadlo, a druhá plná pilulka na téže desce by ho zdvojila. Na
-     vysunuté ploše je tlačítko jediné a deska Cash pod ním zůstává rytina.
-
-     VÝBĚR ZAKÁZKY JE TABULKA NA TÉŽE PLOŠE, ne druhá plachta. V appce
-     je právě jeden uzel id="plocha" a plachta() přepisuje jeho innerHTML
-     (app.js), takže plachta otevřená z plachty tu první zahodí i s tím,
-     co je na ní rozdělané. Kandidáti proto stojí dole na téže ploše
-     a ťuknutí ji jen překreslí. Kreslí se jen tehdy, když je z čeho
-     vybírat, tedy od dvou zakázek výš.
-
-     Vlastní <style> tenhle fragment nemá schválně, viz 14-kasa-rok.html:
-     CSS celého modulu Cash bydlí v jednom bloku v 09-kasa.html.
-
-     Plocha má dva stavy a oba jsou normální provoz. Podklad, když je co
-     vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
-     Vystaveno, když faktura leží u klienta a čeká na zaplacení: číslo
-     faktury, její splatnost, tentýž QR kód, který se dá poslat jako
-     upomínka, a tlačítko Zaplaceno. K tomu prázdno, když není co
-     fakturovat: to se řekne, ne zamlčí, a tlačítko úkon odmítne. Prázdná
-     faktura se nevystaví nikdy.
-
-     Rozpis je řádek s fází, tedy s tím, za co se platí, nebo s doplatkem,
-     když je na zakázce už něco vystaveno. Delší rozpis se nekrátí písmem,
-     ale počtem řádků: zbytek se sečte do jednoho.
-
-     QR kód je tisk na papíře, ne rytina do panelu. Čtečka potřebuje tmavé
-     moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane
-     bílý v obou podobách. Řetězec je český standard SPD 1.0 a počítá se
-     v telefonu, protože platební údaje nemají opustit zařízení. V galerii
-     je štítek prázdný právě proto: kód vzniká až v appce.
-
-     SOUČÁSTKY, 20. srpna. Podklad byl do téhle chvíle složený ze dvou
-     seznamů, a přitom je v obou tabulka: rozpis má řádek, popis a číslo,
-     výběr zakázky má číslo, jméno a částku. Obojí jsou od téhle chvíle
-     .q-tabulka z knihovny (MUI Table).
-
-     ŘAZENÍ JE JEN NA VÝBĚRU ZAKÁZKY, a je to rozhodnutí, ne opomenutí.
-     Rozpis má nejvýš tři řádky (ROZPIS_STROP v 20-penize.js), a řadítko
-     nad třemi řádky je ovladač, po kterém se nic nepozná. Výběr jich
-     nese tolik, kolik má člověk rozdělaných zakázek, takže tam řazení
-     smysl má: podle čísla zakázky se hledá konkrétní, podle částky se
-     hledá ta největší.
-
-     ČEKÁNÍ NA ČÍSLO DOKLADU MÁ KOSTRU. Číslo faktury vydává databáze,
-     ne prohlížeč (cisloFaktury() v preview/sklad.js), takže mezi
-     ťuknutím na Vystavit a hotovou fakturou leží jediné skutečné čekání
-     na data v celém modulu. Kostra (.q-kostra, MUI Skeleton) drží
-     přesně ten tvar, který za ní přijde, aby podklad neposkočil. Nikde
-     jinde na téhle ploše kostra není: ostatní čísla se počítají
-     v telefonu a čekat se na ně nedá.
-
-     POTVRZENÍ VYSTAVENÍ JE OZNÁMENÍ. .q-toast (MUI Snackbar) stojí na
-     konci plochy v toku, ne nad ní: knihovna dává oznámení tvar, ale ne
-     umístění (Snackbar.js je v MUI samé umístění a to se do stylové
-     vrstvy nepřepisovalo), a vlastní polohování by byla nová kresba.
-     Leží mimo tělo podkladu schválně: po vystavení poslední faktury se
-     tělo schová a na jeho místě stojí prázdno, a oznámení, které by
-     zmizelo spolu s tím, co potvrzuje, by potvrzení nedoručilo.
-     Hláška pod lištou se u vystavení a zaplacení už nekreslí: dvě
-     potvrzení téhož úkonu na dvou místech naráz jsou o jedno moc.
-     Odmítnutí zůstává v hlášce, protože to je chyba, a ta patří tam,
-     kde ji appka hlásí odjakživa. -->
-<div class="phone">
-  <div class="screen s-faktura" data-slot="kasa">
-    <i class="notch"></i>
-    <div class="statusbar">
-      <span>9:41</span>
-      <span class="sig"><i></i><i></i><i></i><i></i></span>
-    </div>
-
-    <div class="stage">
-
-      <!-- ČEKÁNÍ NA ČÍSLO DOKLADU. Jediné skutečné čekání na data na téhle
-           ploše, viz hlavičku. Kostra drží tvar toho, co za ní přijde:
-           jméno klienta, částka, dva řádky rozpisu a štítek QR. Vlna se
-           nasazuje třídou .vlna, tedy MUI Skeleton animation="wave", aby
-           bylo poznat, že se čeká, a ne že se to zaseklo. -->
-      <div data-p="ceka" hidden aria-hidden="true">
-        <div class="head-line mt3">
-          <div class="q-kostra text vlna" style="width: 45%"></div>
-          <div class="q-kostra text vlna" style="width: 30%"></div>
-        </div>
-        <div class="q-kostra text vlna mt2" style="width: 60%"></div>
-
-        <div class="rule bleed mt3"></div>
-        <div class="q-kostra obdelnik vlna mt3" style="width: 100%; height: 88px"></div>
-        <div class="center mt3">
-          <div class="q-kostra obdelnik vlna" style="width: 110px; height: 110px"></div>
-        </div>
-      </div>
-
-      <!-- MYSLÍCÍ TEXT VEDLE KOSTRY, vlna 15 (Kokonut UI
-           ai-text-loading.tsx 1.0.0).
-
-           PROČ VEDLE, A NE UVNITŘ. Blok kostry je pro odečítač celý
-           schovaný (aria-hidden), protože kostra je kresba bez obsahu;
-           věta o čekání by v něm oněměla. Stojí proto vedle něj a nese
-           aria-live, takže ji odečítač přečte, jakmile se ukáže.
-
-           Kostra drží TVAR toho, co přijde, ale mlčí o tom, PROČ se
-           čeká, a čeká se tu na databázi, ne na prohlížeč: mezi ťuknutím
-           na Issue a hotovou fakturou leží jediné skutečné čekání na síť
-           v celém modulu. Věty se střídají po 1,5 s. Tuš nejde pod
-           --ink-3 (Den Surface 0,66, tedy 6,2:1 na --sk-zem), protože
-           přechod v textu měří check.js proti nejtmavšímu bodu. -->
-      <span class="q-mysli mt3" data-p="cekamMysli" hidden aria-live="polite"
-            data-mysli='["Composing the invoice","Asking the database for a number","Almost there"]'
-            data-interval="1500">Composing the invoice</span>
-
-      <div data-p="telo">
-
-        <div class="head-line mt3">
-          <div class="title sm" data-p="klient">Client</div>
-          <span class="num tab"><span data-p="castka">30,000</span> Kč</span>
-        </div>
-
-        <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
-             popisku ("Faktura 002, po splatnosti"), tedy jako část věty,
-             a nedal se přečíst dřív než ta věta. Štítek ho vytáhne ven
-             a obarví: pozor po splatnosti, varování, když se čeká. Třetí
-             stav, tedy zaplaceno, tady nikdy nebude: zaplacená faktura
-             z výběru zmizí, protože po ní není co dělat. Na podkladu, ze
-             kterého se teprve vystavuje, žádný stav není, tak se štítek
-             nekreslí vůbec. -->
-        <div class="hstack mt2">
-          <span class="q-chip mala" data-p="stav" hidden>Waiting</span>
-          <span class="lbl" data-p="pod">Job 001, handover</span>
-        </div>
-
-        <!-- LIŠTA NÁSTROJŮ, vlna 15 (Kokonut UI toolbar.tsx 1.0.0).
-
-             PROČ. Podklad se nejčastěji nekopíruje ani netiskne z appky,
-             ale ven: do mailu, do PDF, na papír. Do téhle vlny na to
-             plocha neměla jediný ovladač a jediné tlačítko na ní bylo
-             Issue, tedy nevratný úkon. Lišta dá třem vývozům jedno
-             místo nahoře, kde se čtou hned za jménem klienta.
-
-             ČTVRTÝ KUS JE PŘEPÍNAČ, NE ÚKON. Lock zamyká podklad proti
-             vystavení: dokud je On, tlačítko Issue úkon odmítne. Je to
-             pojistka proti ťuknutí do jediného nevratného tlačítka na
-             ploše, ne ozdoba, a proto má dva nápisy v DOM (Off a On),
-             takže se šířka lišty při přepnutí nezmění (vkus H3).
-
-             Vybraný kus nese popisek vždycky, ostatní jen ikonu; sousedé
-             se posouvají FLIPem přes P.presun. Na telefonu je popisek
-             jen u vybraného, cíl dotyku 44 bodů drží kokonut.css. -->
-        <div class="q-nastroje mt2" role="toolbar" data-nastroje data-putovni="vodorovne"
-             data-p="nastroje" aria-label="Invoice draft tools">
-          <button class="q-nastroje-kus" type="button" aria-pressed="true" data-nastroj="kopiruj">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg>
-            <span class="q-nastroje-popisek">Copy</span>
-          </button>
-          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="pdf">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
-            <span class="q-nastroje-popisek">PDF</span>
-          </button>
-          <button class="q-nastroje-kus" type="button" aria-pressed="false" data-nastroj="tisk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 9V4h10v5"/><path d="M5 9h14v7H5z"/><path d="M7 16h10v4H7z"/></svg>
-            <span class="q-nastroje-popisek">Print</span>
-          </button>
-          <button class="q-nastroje-prepinac" type="button" aria-pressed="false" data-nastroj="zamek"
-                  aria-label="Lock the draft against issuing">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
-            <span>Off</span><span>On</span>
-          </button>
-        </div>
-
-        <div class="rule bleed mt3"></div>
-
-        <!-- ROZPIS JE TABULKA, NE SEZNAM. Dva sloupce, popis a hodnota;
-             hodnota je buď částka, nebo hotový zápis, třeba číslo
-             faktury, a proto je sloupec pojmenovaný Kč a ne Částka jenom
-             tam, kde se opravdu počítá. Bez řazení, viz hlavičku. -->
-        <table class="q-tabulka" data-p="rozpisTabulka">
-          <thead>
-            <tr>
-              <th>What for</th>
-              <th class="cislo">How much</th>
-            </tr>
-          </thead>
-          <tbody data-p="rozpis">
-            <tr>
-              <td>Job 001<span class="muted">final payment</span></td>
-              <td class="cislo">30,000</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- KARTA PLATBY. QR kód, splatnost a tlačítka jsou jedna skupina:
-              je to všechno, co jde klientovi. Pata karty nese plné
-              tlačítko úkonu podkladu a vedle něj tiché New invoice
-              (vlna 6): ruční faktura bez zakázky se otevírá z obou cest,
-              kterými člověk k penězům chodí, tedy z Cash i odsud.
-              Tichá varianta schválně: dvě plná akcentní tlačítka vedle
-              sebe by se přetahovala o to, které je hlavní. -->
-        <div class="q-karta mt3">
-          <div class="q-karta-telo center">
-            <div class="qr" data-p="qr" role="img" aria-label="QR payment"></div>
-            <span class="lbl center mt1" data-p="splatnost">Due August 19, in 14 days</span>
-          </div>
-          <!-- ŘADA SDÍLENÍ V PATĚ, vlna 15 (Kokonut UI social-button.tsx
-               1.0.0). QR kód nad ní je to, co se posílá klientovi, takže
-               patří k němu, ne do lišty nahoře: lišta vyváží PODKLAD
-               (kopie, PDF, tisk), řada sdílí PLATBU. Složená zabere
-               šířku jednoho tlačítka Share; rozložená n krát 40 bodů,
-               tedy 120 pro tři kusy, a odkrývá se clipem skokem, ne
-               přechodem šířky (vkus P2). S myší najetím, prstem
-               ťuknutím. -->
-          <div class="q-karta-pata vpravo">
-            <div class="q-sdileni" data-sdileni data-p="sdileni" aria-expanded="false">
-              <button class="q-sdileni-hlavni q-btn obrys" type="button">Share</button>
-              <div class="q-sdileni-rada">
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejKopii" aria-label="Copy the payment details" data-napoveda="Copy the payment details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg></button>
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejPdf" aria-label="Save as PDF" data-napoveda="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
-                <button class="q-sdileni-kus" type="button" data-akce="sdilejMail" aria-label="Send by e-mail" data-napoveda="Send by e-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></button>
-              </div>
-            </div>
-            <!-- DĚLENÉ TLAČÍTKO, vlna 16 (.q-dvojite, vzorník 99).
-
-                 CO TU STÁLO. Tři tlačítka vedle sebe v jedné patě:
-                 Share, New invoice a Issue. Dvě z nich jsou přitom
-                 varianty jedné a téže věci, totiž jak z téhle plochy
-                 vznikne doklad: buď z rozdělané zakázky (Issue), nebo
-                 z ruky bez zakázky (New invoice). Dělené tlačítko to
-                 spojí: nejčastější úkon zůstává na jedno ťuknutí
-                 a varianta přestane potřebovat vlastní tlačítko a s ním
-                 i vlastní šířku v patě, která má na 402 bodech místo
-                 pro dvě, ne pro tři.
-
-                 TŘETÍ VARIANTA JE NOVÁ A JE TO ÚSPORA PRÁCE: paušál
-                 a drobná zakázka se běžně platí hned, takže se dnes
-                 musí vystavit, zavřít plochu, najít fakturu v boku All
-                 invoices a odškrtnout. Issue and mark paid to udělá
-                 naráz; částka je v obou případech táž, mění se jenom
-                 to, do kterého řádku rozpadu na Cash padne (Waiting
-                 proti Paid).
-
-                 ROZBALENÍ VISÍ NA data-dvojite A ŠIPKA JE PŘÍMÝ
-                 POTOMEK. Do vlny 16 tady stálo vnitřní data-rozbal
-                 a obchvat v CSS 09-kasa.html, protože chování
-                 data-dvojite přepisovalo hlavnímu tlačítku popisek na
-                 Saving... a Saved: to je hlášení úkonu z pultu, a na
-                 skutečné faktuře by zahodilo slot data-p="akce"
-                 a tvrdilo Saved o úkonu, který se jmenuje Issue.
-                 dvojite() v soucastky.js od téhle vlny obsluhuje jen
-                 šipku a popisku se nedotýká, takže obchvat odešel a
-                 platí zase selektor knihovny (.q-dvojite > .q-btn.sipka).
-
-                 POLOŽKA NABÍDKY NESE data-zavre. rozbal() zavíral panel
-                 po výběru vlastním posluchačem, dvojite() ne: zavírá ho
-                 vrstva podle téhle značky. Bez ní by panel po ťuknutí
-                 na variantu zůstal viset nad plochou, kterou úkon
-                 mezitím přestavěl. -->
-            <span class="q-dvojite" data-dvojite>
-              <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
-              <button class="q-btn plny akcent sipka" type="button" aria-haspopup="menu"
-                      aria-expanded="false" aria-label="More issuing options"
-                      data-napoveda="Other ways to issue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-              <!-- NABÍDKA VARIANT PŘIJÍŽDÍ NA PRUŽINĚ, vlna 16
-                   (data-motion="pruzina", rodina dialog z tabulky
-                   RODINA v pohyb.css). Pátý easing tím nevznikl:
-                   pružiny jsou tatáž tabulka, jen jinak zapsaná, a
-                   všechny doby zůstávají pod stropem 0,45 s. Dialog
-                   je správná rodina, protože panel je malá plocha,
-                   která vyjede a hned stojí, ne karta v seznamu. -->
-              <span class="q-rozbal-plocha" role="menu" aria-label="Issuing options"
-                    data-putovni="svisle" data-motion="pruzina" data-pruzina="dialog" hidden>
-                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
-                        data-akce="hlavniZaplaceno" data-p="volbaZaplaceno"><span>Issue and mark paid</span></button>
-                <button class="q-nabidka-polozka" role="menuitem" type="button" data-zavre
-                        data-akce="nova"><span>New invoice without a job</span></button>
-              </span>
-            </span>
-          </div>
-        </div>
-
-        <!-- Ke které zakázce. Tabulka s řazením, ne seznam: nese tolik
-             řádků, kolik má člověk rozdělaných zakázek, a hledá se v ní
-             buď konkrétní číslo, nebo největší částka. Řádek se dá
-             zmáčknout, tak má 44 bodů z odsazení buňky (12 + 20 + 12),
-             a najetím ztmavne, aby bylo vidět, do kterého se ťuká.
-             Skryje se celý, dokud je kandidát jediný. -->
-        <div data-p="vyberBlok" hidden>
-          <div class="rule bleed mt3"></div>
-          <span class="lbl mt3">Against which job</span>
-          <table class="q-tabulka najeti mt1">
-            <thead>
-              <!-- HLAVIČKA S ŘAZENÍM, vlna 16 (.q-tabulka-razeni,
-                   vzorník 22). Tvar TanStack Table 9.1.2, tři stavy
-                   řazení, aria-sort na tlačítku.
-
-                   CO SE MĚNÍ. Hlavička si tu do vlny 16 dělala tlačítko
-                   sama: th s tabindex="0" a vlastním posluchačem na
-                   Enter a mezerník v 20-penize.js, tedy ručně dopsaná
-                   klávesnice tlačítka. Rodina to má hotové, protože
-                   uvnitř je opravdové button, takže Enter i mezerník
-                   obsluhuje prohlížeč a zaostřovací prstenec sedí na
-                   ovladači, ne na buňce. Model řazení (prehodRazeni
-                   a seradKandidaty) zůstává beze změny, mění se jen
-                   tvar hlavičky. -->
-              <tr>
-                <th><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="zakazka" aria-sort="none">Job<span class="sip">&uarr;</span></button></th>
-                <th class="cislo"><button class="q-tabulka-razeni" type="button" data-akce="razeni" data-sloupec="castka" aria-sort="descending">Kč<span class="sip">&uarr;</span></button></th>
-              </tr>
-            </thead>
-            <tbody data-p="vyber"></tbody>
-          </table>
-        </div>
-
-        <!-- BOKY PLOCHY, první. Do 22. srpna stál na ploše jen podklad:
-             jedna částka, jeden rozpis a tlačítko, takže plocha na 1920
-             byla úzký sloupec uprostřed desky (docs/23-vlna4-promakanost.md,
-             rozhodnutí 5). Boky nesou kontext rozhodnutí "vystavit teď,
-             nebo počkat": co o zakázce už víme, jak na ní stojí platby
-             a co přijde po splatnosti. Řádky dopisuje modul
-             (kresliFakturaBoky v 20-penize.js) v obou živých stavech;
-             v prázdnu boky zmizí spolu s tělem podkladu.
-
-             Ve značkách jsou SCHOVANÉ, a je to kvůli bráně shody, ne
-             tajnost: plocha se do rámečku galerie vešla na 33 bodů
-             a boky navíc by ji přetekly o 450. Galerie kreslí zástupný
-             obsah, modul boky odkryje při kreslení, takže v appce je
-             vidí každý, kdo plochu otevře. -->
-        <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
-          <span class="lbl">Job · summary</span>
-          <div class="list tight mt2" data-p="souhrnZakazky">
-            <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
-            <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
-            <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
-          </div>
-        </div>
-
-        <!-- Cena je dohoda, zaplaceno je fakt; čeká je papír, po
-             splatnosti průšvih. Tři různé peníze, táž logika jako
-             v rozpadu na Cash, jen zúžená na jedinou zakázku. -->
-        <div class="deska-bok mt3" data-p="bokStavPlateb" hidden>
-          <span class="lbl">Payments · state</span>
-          <div class="list tight mt2" data-p="stavPlateb">
-            <div class="row"><span class="k">To invoice</span><span class="v tab">30,000</span></div>
-            <div class="row"><span class="k">Waiting</span><span class="v tab">0</span></div>
-            <div class="row"><span class="k">Overdue</span><span class="v tab">0</span></div>
-          </div>
-        </div>
-
-        <!-- Lhůta a co se stane po ní. Splatnost sama stojí pod QR kódem;
-             tady je následek: po splatnosti faktura začne hořet v
-             kontrolce na Cash, dokud se nezaplatí. Větu píše modul podle
-             stavu, protože podklad má lhůtu až před sebou a vystavená
-             faktura svůj den už nese. -->
-        <div class="deska-bok mt3" data-p="bokLhuta" hidden>
-          <span class="lbl">Due date · after</span>
-          <div class="pod mt2" data-p="lhutaText">
-            After the due date the invoice rings on Cash until it is paid.
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
-           vteřinách sundá; v klidu tady není. Leží MIMO telo schválně:
-           po vystavení poslední faktury se telo skryje a prázdno se
-           ukáže, a oznámení, které by zmizelo spolu s tím, co potvrzuje,
-           by potvrzení nedoručilo. Odchod je rychlejší než příchod,
-           protože přečtené oznámení nemá co dojíždět (pohyb.css, oddíl
-           Pohyb součástek knihovny). -->
-      <!-- PŘEVOD PO VYSTAVENÍ, vlna 15 (Kokonut UI currency-transfer.tsx
-           1.0.0).
-
-           PROČ PŘED OZNÁMENÍM. Vystavení faktury je jediný nevratný úkon
-           na téhle ploše a do vlny 15 ho potvrzoval jeden řádek textu,
-           který se za čtyři vteřiny sundal. Převod ukáže, CO se pohnulo:
-           From zakázka a částka, To klient a číslo dokladu,
-           prstenec se po dopsání do databáze otočí do fajfky. Teprve za
-           ním přijde oznámení, tedy věta se součtem; obojí naráz by
-           potvrzovalo dvakrát, tak se toast pouští až po dojezdu
-           prstence (375 ms otočka plus 400 ms fajfka).
-
-           Bloky jsou studny (--sk-v), ne karty, takže ani na ploše
-           nevzniká karta v kartě (vkus V3). -->
-      <div class="q-prevod mt3" data-p="prevod" data-prevod data-stav="bezi" hidden>
-        <div class="q-prevod-kruh"><i class="q-prevod-prstenec" aria-hidden="true"></i>
-          <div class="q-prevod-jadro"><svg class="q-prevod-fajfka" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 13l4 4 10-10"/></svg></div>
-        </div>
-        <h3 class="q-prevod-titulek">Issuing the invoice</h3>
-        <span class="q-prevod-id"></span>
-        <div class="q-prevod-bloky">
-          <div class="q-prevod-blok" data-smer="from"><span class="smer">From</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
-          <div class="q-prevod-blok" data-smer="to"><span class="smer">To</span><i class="q-prevod-znak q-klavesa">Kč</i><b class="castka"></b><span class="ucet"></span></div>
-        </div>
-        <span class="q-prevod-kurz" data-p="prevodPod">Due in 14 days.</span>
-      </div>
-
-      <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
-
-      <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Kresba z písma místo ryté značky: papír faktury, tuš 3
-             (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
-        <pre class="ascii" aria-hidden="true"> ________
-| . . . .|
-| . . .  |
-|__. . ._|</pre>
-        <b>Nothing to invoice</b>
-        No job has uninvoiced work. The draft shows up on its own once a job
-        moves to handover.
-      </div>
-
-    </div>
-
-    <div class="dock neu-card" data-slot="kasa">
-      <i class="zar"></i>
-      <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
-      </nav>
-      <i class="well-round"></i>
-      <button class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg></i></button>
-    </div>
-
-  </div>
-</div></div>
-<p class="slot-cap">Invoice draft</p>
 </div>
 </div>
 </section>
