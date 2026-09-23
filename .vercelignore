@@ -20,3 +20,23 @@ CLAUDE.md
 # webu. Na veřejnou adresu nepatří ani jedno.
 graphify-out/
 .claude/
+
+# Public SEO is a reviewed aggregate. Raw input and engineering evidence stay private.
+seo.json
+seo/
+scratchpad/
+supabase/
+tasks/
+pomocnik/
+lihunt/
+prime/
+.agents/
+.codex/
+AGENTS.md
+node_modules/
+.env*
+
+# Local agent settings and repair tooling are not public assets.
+.prime/
+fix_nacti.py
+.graphifyignore

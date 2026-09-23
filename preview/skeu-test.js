@@ -154,8 +154,7 @@ function measure() {
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const expectedViews = inventory();
-  const seoFixture = fixture('vyrobSeoJson', 'varianta')('mail');
-  let seoRequests = 0;
+  let publicSeoRequests = 0, rawSeoRequests = 0;
   const source = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8');
   const klic = (source.match(/var KLIC = '([^']+)'/) || [])[1];
   const verze = Number((source.match(/var VERZE = (\d+)/) || [])[1]);
@@ -165,12 +164,12 @@ function measure() {
   // chybu protokolu, kterou bychom jinak museli ze zaznamu vyhazovat.
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
-    // SEO je generovany soubor. Stejna fixture jako v projdi.js projde
-    // skutecnou cteckou appky; chybejici assety dal vraceji 404.
+    // Only the reviewed aggregate is public. A raw crawl request is a test failure.
+    if (pathname === '/seo-public.json') publicSeoRequests++;
     if (pathname === '/seo.json') {
-      seoRequests++;
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(seoFixture));
+      rawSeoRequests++;
+      res.writeHead(410, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end('{"disabled":true}');
       return;
     }
     const file = path.resolve(root, '.' + decodeURIComponent(pathname === '/' ? '/index.html' : pathname));
@@ -204,7 +203,8 @@ function measure() {
       document.getElementById('zamek')?.click();
     });
     await page.waitForFunction(() => window.Etalon.zvenku && Etalon.zvenku.seo().weby.length > 0, null, { timeout: 15000 });
-    assert(seoRequests > 0, 'SEO fixture neprosla serverem');
+    assert(publicSeoRequests > 0, 'Verejny SEO aggregate neprosel serverem');
+    assert.strictEqual(rawSeoRequests, 0, 'Appka pozadala o soukromy raw SEO crawl');
     const views = await page.evaluate(() => [...document.querySelectorAll('.view[data-view]')]
       .filter(v => v.dataset.view !== 'rejstrik').map(v => v.dataset.view));
     assert.deepStrictEqual(views, expectedViews, 'Sestavene view neodpovidaji inventari OBRAZOVKY v build.py');
@@ -289,7 +289,7 @@ function measure() {
     assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'index.html'))).digest('hex'), buildHash, 'Build se behem auditu zmenil, vysledek by michal dve verze');
     const expectedMeasurements = widths.length * skins.length * (expectedViews.length + 3) + 2 * skins.length;
     assert.strictEqual(results.length, expectedMeasurements, 'Audit neprovedl vsechny obrazovky a varianty');
-    const summary = { buildHash, seoRequests, inventory: expectedViews, views: views.length, measurements: results.length, failures: failed.length, consoleErrors: errors.length,
+    const summary = { buildHash, publicSeoRequests, rawSeoRequests, inventory: expectedViews, views: views.length, measurements: results.length, failures: failed.length, consoleErrors: errors.length,
       controlsBelow44: results.reduce((n, r) => n + r.controlsBelow44.length, 0), controlsBelow24: results.reduce((n, r) => n + r.controlsBelow24.length, 0) };
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ summary, errors, results }, null, 2));
     console.log(JSON.stringify(summary));

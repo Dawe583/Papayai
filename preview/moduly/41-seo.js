@@ -5,8 +5,9 @@
    Slot [data-p="kpSeo"] na 46-klient.html a přehled rdSeo na Radaru.
    Modul seskupuje uložené nálezy, neprovádí crawl: čtení dává
    window.Etalon.zvenku.seo() a seoProWeb(otisk) z app.js (čtečka S8),
-   web klienta D.webKlienta() z data.js (dráha D4) a jediný zápis, který
-   odsud vede, je klient.web z pole v prázdném stavu.
+   web klienta D.webKlienta() z data.js (dráha D4). Karta může uložit
+   klient.web. Soukromé SEO Studio níže používá Etalon.seo pro ruční
+   záznamy a scoped CSV importy; veřejný aggregate tyto záznamy neobsahuje.
 
    PROČ VLASTNÍ SOUBOR A PROČ OBAL. 40-obchod.js má 3581 řádků (wc -l,
    5. září 2026) a renderer Client plus (O.kontakty, alias
@@ -18,13 +19,11 @@
    renderer; bez něj kreslí sám. Sestavení bez tohohle souboru je dál
    legitimní: slot zůstane s prázdným stavem z fragmentu.
 
-   PÁROVÁNÍ PŘES OTISK, NE DOMÉNU. /seo.json nese sha256(hostname
-   malými písmeny, bez koncové tečky), týž vzorec jako otisk()
-   v seo/spolecne.js, protože soubor visí na veřejné adrese a seznam
-   webů klientů je seznam klientů. Otisk se počítá tady přes
-   crypto.subtle.digest z klient.web; v nezabezpečeném kontextu (http
-   mimo localhost) crypto.subtle není a karta zůstane v prázdném stavu,
-   protože párovat se nedá a hádat je horší než mlčet.
+   PUBLIC AGGREGATE, NOT HASH PRIVACY. /seo.json is an explicitly
+   allowlisted public aggregate for dsak.tech. Host hashes are identifiers,
+   not anonymization or authorization. Private Search Console imports stay
+   in workspace data and never enter this public artifact. Local digest
+   matching below does not grant access to a client audit or private data.
 
    PRÁZDNÝ STAV JE HLAVNÍ STAV (docs/16-backlog.md:812 až 813). Klient
    bez webu, web bez čtení a čtení bez tohohle webu nesou větu
@@ -297,12 +296,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // Jen překreslení karty, na kterou se právě dívám; když už
           // jsem jinde, otisk počká v paměti na příští kresli().
           var a = A();
-          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar' || a.aktualni === 'seo')) a.prekresli();
         }, function () {
           otisky[host] = '';
           delete pocitam[host];
           var a = A();
-          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar')) a.prekresli();
+          if (a && (a.aktualni === 'klient-plus' || a.aktualni === 'radar' || a.aktualni === 'seo')) a.prekresli();
         });
       } catch (e) {
         otisky[host] = '';
@@ -619,6 +618,106 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function studioRemove(kind, id) {
     return '<button class="neu-btn" type="button" data-seo-remove="' + kind + '" data-id="' + esc(id) + '">Remove</button>';
   }
+  function studioScopeControls(el) {
+    if (el.querySelector('[data-seo-scope-controls]')) return;
+    var pane = el.querySelector('[data-seo-pane="performance"]');
+    if (!pane) return;
+    var host = document.createElement('section');
+    host.className = 'crm-panel'; host.setAttribute('data-seo-scope-controls', '');
+    host.innerHTML = '<h2>Import scope</h2><div class="crm-toolbar">' +
+      '<label class="crm-search">Import batch<select data-seo-batch></select></label>' +
+      '<label class="crm-search">Property<select data-seo-property></select></label>' +
+      '<label class="crm-search">Report period and type<select data-seo-report></select></label></div>' +
+      '<details><summary>Optional metadata for the next CSV import</summary><div class="crm-form">' +
+      '<label>Exact property<input data-seo-import-property placeholder="Unknown unless supplied or in CSV"></label>' +
+      '<label>Reported period start<input type="date" data-seo-import-from></label>' +
+      '<label>Reported period end<input type="date" data-seo-import-to></label>' +
+      '<label>Search type<input data-seo-import-type placeholder="Unknown unless supplied or in CSV"></label></div>' +
+      '<p>Use only verified export metadata. Client sites, filenames and import dates do not supply missing facts.</p></details>';
+    pane.prepend(host);
+  }
+  function studioOptions(el, selector, placeholder, options, selected) {
+    var control = el.querySelector(selector);
+    if (!control) return;
+    var html = '<option value="">' + esc(placeholder) + '</option>' + options.map(function (o) {
+      return '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>';
+    }).join('');
+    if (control.dataset.scopeOptions !== html) { control.innerHTML = html; control.dataset.scopeOptions = html; }
+    control.value = selected; control.disabled = !options.length;
+  }
+  function studioReport(row) {
+    var scope = row.gscScope || {};
+    return JSON.stringify([scope.from || null, scope.to || null, scope.type || null]);
+  }
+  // All row identity/filtering comes from the source API. UI adds only an
+  // explicit report-group selection when one file contains multiple periods.
+  function studioSelected(el, api, data) {
+    studioScopeControls(el);
+    var legacy = api.vyberGsc('legacy'), batches = data.gscImporty || [];
+    var choices = batches.map(function (b) { return { value: b.id,
+      label: b.id + ' / ' + b.kind + ' / imported ' + b.importedAt }; });
+    if (legacy.gsc.length || legacy.gscCas.length) choices.push({ value: 'legacy', label: 'Legacy records / unscoped / period unknown' });
+    var batchId = el.dataset.seoSelectedBatch || '';
+    if (!choices.some(function (o) { return o.value === batchId; })) {
+      batchId = ''; delete el.dataset.seoSelectedBatch; delete el.dataset.seoSelectedProperty; delete el.dataset.seoSelectedReport;
+    }
+    studioOptions(el, '[data-seo-batch]', 'Select an import batch', choices, batchId);
+    var result = { gsc: [], gscCas: [], ready: false, legacy: batchId === 'legacy',
+      message: 'Select an import batch and property. No combined totals are shown.' };
+    var all = batchId ? api.vyberGsc(batchId) : { gsc: [], gscCas: [] };
+    var properties = [];
+    all.gsc.concat(all.gscCas).forEach(function (r) {
+      var key = JSON.stringify((r.gscScope && r.gscScope.property) || null);
+      if (properties.indexOf(key) < 0) properties.push(key);
+    });
+    var property = el.dataset.seoSelectedProperty || '';
+    if (properties.indexOf(property) < 0) { property = ''; delete el.dataset.seoSelectedProperty; delete el.dataset.seoSelectedReport; }
+    studioOptions(el, '[data-seo-property]', 'Select a property', result.legacy ? [] : properties.map(function (key) {
+      return { value: key, label: JSON.parse(key) === null ? 'Unknown property' : JSON.parse(key) };
+    }), property);
+    var selected = property ? api.vyberGsc(batchId, JSON.parse(property)) : { gsc: [], gscCas: [] };
+    if (result.legacy) {
+      selected = all; result.message = 'Legacy records are unscoped. Property, period and type are unknown; no totals or trend are claimed.';
+      result.gsc = all.gsc; result.gscCas = all.gscCas;
+    }
+    var reports = [];
+    selected.gsc.concat(selected.gscCas).forEach(function (r) {
+      var key = studioReport(r); if (reports.indexOf(key) < 0) reports.push(key);
+    });
+    var report = el.dataset.seoSelectedReport || '';
+    if (reports.indexOf(report) < 0) {
+      if (report) el.dataset.seoReportStale = '1';
+      report = ''; delete el.dataset.seoSelectedReport;
+    }
+    // A sole recorded scope is not inferred metadata. Multiple actual scopes
+    // require a user choice; unknown remains an explicit null-valued group.
+    if (reports.length === 1 && !result.legacy && !el.dataset.seoReportStale) {
+      report = reports[0]; el.dataset.seoSelectedReport = report;
+    }
+    studioOptions(el, '[data-seo-report]', 'Select a report period and type', result.legacy ? [] : reports.map(function (key) {
+      var r = JSON.parse(key); return { value: key, label: (r[0] || 'Unknown start') + ' to ' +
+        (r[1] || 'unknown end') + ' / ' + (r[2] || 'unknown search type') };
+    }), report);
+    if (property && report && !result.legacy) {
+      result.gsc = selected.gsc.filter(function (r) { return studioReport(r) === report; });
+      result.gscCas = selected.gscCas.filter(function (r) { return studioReport(r) === report; });
+      result.ready = true;
+      var actual = JSON.parse(report);
+      result.message = (JSON.parse(property) || 'Unknown property') + '. Reported period: ' +
+        (actual[0] || 'unknown start') + ' to ' + (actual[1] || 'unknown end') + '. Type: ' +
+        (actual[2] || 'unknown') + '. Totals cover only these imported rows, not verified site-wide coverage.';
+    } else if (property && reports.length) result.message = 'Select a report period and type. Different reporting periods are never summed.';
+    return result;
+  }
+  function studioSession() {
+    var u = window.Etalon.ucet;
+    if (!u || !u.epoch || !u.mam || !u.mam() || !u.kdo || !u.kdo().uid) return null;
+    return { auth: u, epoch: u.epoch(), uid: u.kdo().uid };
+  }
+  function studioSameSession(session) {
+    var u = window.Etalon.ucet;
+    return !!(session && u === session.auth && u.epoch() === session.epoch && u.mam() && u.kdo().uid === session.uid);
+  }
   function studioSync(el) {
     var s = window.Etalon.sklad;
     var status = s && typeof s.stav === 'function' ? s.stav() : {};
@@ -630,34 +729,47 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function studioDraw(el) {
     var api = studioApi();
     if (!api) { studioError(el, 'SEO tools are unavailable. Reload the application.'); return; }
-    var s = api.data(), tab = el.dataset.seoTab || 'performance';
+    var s = api.data(), selectedScope = studioSelected(el, api, s), tab = el.dataset.seoTab || 'performance';
+    s.gsc = selectedScope.gsc; s.gscCas = selectedScope.gscCas;
     el.querySelectorAll('[data-seo-pane]').forEach(function (x) { x.hidden = x.dataset.seoPane !== tab; });
     el.querySelectorAll('[data-seo-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.seoTab === tab)); });
     studioSync(el);
-    var days = s.gscCas.filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(r.den); }).slice().sort(function (a,b) { return a.den.localeCompare(b.den); });
+    var reportRows = s.gsc.length ? s.gsc : s.gscCas;
+    var dated = selectedScope.ready && reportRows.length && reportRows.every(function (r) {
+      return typeof r.den === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.den);
+    });
     var period = Number(el.dataset.seoPeriod || 30);
-    var last = days.length ? days[days.length - 1].den : '';
+    if ([30,90,550].indexOf(period) < 0) period = 30;
+    var last = dated ? reportRows.map(function (r) { return r.den; }).sort().slice(-1)[0] : '';
     var from = last ? new Date(last + 'T12:00:00Z') : null;
     if (from) from.setUTCDate(from.getUTCDate() - period + 1);
     var start = from ? from.toISOString().slice(0,10) : '';
-    days = days.filter(function (r) { return r.den >= start; });
-    var source = days.length ? days : s.gsc;
+    if (dated) {
+      s.gsc = s.gsc.filter(function (r) { return r.den >= start; });
+      s.gscCas = s.gscCas.filter(function (r) { return r.den >= start; });
+    }
+    var periodControl = el.querySelector('[data-seo-period]');
+    if (periodControl) periodControl.disabled = !dated;
+    var days = s.gscCas.filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(r.den); }).slice().sort(function (a,b) { return a.den.localeCompare(b.den); });
+    var source = selectedScope.ready ? (days.length ? days : s.gsc) : [];
     var clicks = source.reduce(function (n,r) { return n + Number(r.prokliky || 0); },0);
     var impressions = source.reduce(function (n,r) { return n + Number(r.zobrazeni || 0); },0);
     studioText(el, 'seoClicks', source.length ? studioNumber(clicks) : 'No data');
     studioText(el, 'seoImpressions', source.length ? studioNumber(impressions) : 'No data');
     studioText(el, 'seoCtr', impressions > 0 ? (clicks / impressions * 100).toFixed(2) + '%' : 'No data');
-    studioText(el, 'seoCoverage', days.length ? days[0].den + ' to ' + last + ': ' + days.length + ' measured days. Totals computed from the selected period.' :
-      s.gsc.length ? 'Totals from imported queries only. Import Dates for complete daily site totals and a trend.' : 'Import a Search Console Dates or Queries export to start.');
+    studioText(el, 'seoCoverage', selectedScope.message);
+    var chartDays = selectedScope.ready && days.every(function (r, i) {
+      return (!i || r.den !== days[i - 1].den) && Object.keys(r.gscDimensions || {}).every(function (k) { return k === 'date'; });
+    }) ? days : [];
     var chart = p(el, 'seoTrend'), K = window.Etalon.kresba;
     if (tab === 'performance' && chart && K && K.cara) {
       var metric = el.dataset.seoMetric || 'prokliky';
       var name = metric === 'ctr' ? 'Click-through rate' : metric === 'zobrazeni' ? 'Impressions' : 'Clicks';
       var byDay = {};
-      days.forEach(function (r) { byDay[r.den] = r; });
+      chartDays.forEach(function (r) { byDay[r.den] = r; });
       var series = [], labels = [];
-      if (days.length) {
-        var date = new Date(days[0].den + 'T12:00:00Z');
+      if (chartDays.length) {
+        var date = new Date(chartDays[0].den + 'T12:00:00Z');
         for (var i = 0; i < period && date.toISOString().slice(0,10) <= last; i++) {
           var key = date.toISOString().slice(0,10), row = byDay[key];
           labels.push(key);
@@ -669,16 +781,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (chart.dataset.studioChart !== sig) {
         K.cara(chart,{ rady:[{jmeno:name,hodnoty:series,plocha:true}],popisky:labels,legenda:false,
           format:metric === 'ctr' ? function(n) { return Number(n).toFixed(2)+'%'; } : studioNumber,
-          popis:name+' from Search Console daily export',prazdno:'Import the Dates CSV to draw a measured trend.',jednotka:metric==='ctr'?'%':name.toLowerCase() });
+          popis:name+' from selected Search Console rows',prazdno:'Select a Date-only batch and property for a measured trend.',jednotka:metric==='ctr'?'%':name.toLowerCase() });
         chart.dataset.studioChart = sig;
       }
     }
     var query = el.dataset.seoQuery || '';
-    var queries = s.gsc.filter(function (r) { return String(r.dotaz).toLowerCase().indexOf(query)>=0; }).slice().sort(function(a,b){return b.prokliky-a.prokliky;});
-    studioPut(el,'seoQueries',studioTable(['Query','Clicks','Impressions','CTR','Position'], queries.map(function(r) {
-      return [esc(r.dotaz),studioNumber(r.prokliky),studioNumber(r.zobrazeni),r.zobrazeni>0?(r.prokliky/r.zobrazeni*100).toFixed(2)+'%':'n/a',r.pozice==null?'n/a':esc(r.pozice)];
-    }),'Import the Queries export to see the searches that brought visitors.'));
-    if (s.gsc.length && !queries.length) studioPut(el,'seoQueries',prazdno('No matching queries','Change or clear the query filter to see the imported searches.'));
+    var queryRows = s.gsc.length > 0, records = queryRows ? s.gsc : s.gscCas;
+    var queries = records.filter(function (r) { return String(r.dotaz || r.den || '').toLowerCase().indexOf(query)>=0; }).slice().sort(function(a,b){return b.prokliky-a.prokliky;});
+    var dimensions = ['page','date','country','device'].filter(function (key) {
+      return !(key === 'date' && !queryRows) && records.some(function (r) {
+        return Object.prototype.hasOwnProperty.call(r.gscDimensions || {}, key);
+      });
+    });
+    var headers = [queryRows ? 'Query' : 'Date'].concat(dimensions.map(function (key) {
+      return key.charAt(0).toUpperCase() + key.slice(1);
+    }), ['Clicks','Impressions','CTR','Position']);
+    studioPut(el,'seoQueries',studioTable(headers, queries.map(function(r) {
+      return [esc(queryRows ? r.dotaz : r.den)].concat(dimensions.map(function (key) {
+        return esc((r.gscDimensions || {})[key] || 'Unknown');
+      }), [studioNumber(r.prokliky),studioNumber(r.zobrazeni),r.zobrazeni>0?(r.prokliky/r.zobrazeni*100).toFixed(2)+'%':'n/a',r.pozice==null?'n/a':esc(r.pozice)]);
+    }),'Select an import batch and property to inspect its recorded rows.'));
+    if (records.length && !queries.length) studioPut(el,'seoQueries',prazdno('No matching records','Change or clear the row filter.'));
     var fronta = s.gsc.filter(function (r) { return r && Number(r.prokliky || 0) === 0 && Number(r.zobrazeni || 0) > 0; })
       .sort(function (a, b) { return Number(b.zobrazeni || 0) - Number(a.zobrazeni || 0); }).slice(0, 5);
     studioPut(el, 'seoFronta', fronta.length ? studioTable(['Query', 'Impressions', 'Position'],
@@ -703,6 +826,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
   O.seo = {
     sestav: function(el) {
+      studioScopeControls(el);
       el.addEventListener('click',function(e){
         var button=e.target.closest('button'); if(!button)return;
         var api=studioApi();
@@ -731,22 +855,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if(e.target.matches('[data-seo-query]')){el.dataset.seoQuery=e.target.value.toLowerCase();studioDraw(el);}
       });
       el.addEventListener('change',function(e){
+        if(e.target.matches('[data-seo-batch]')){el.dataset.seoSelectedBatch=e.target.value;delete el.dataset.seoSelectedProperty;delete el.dataset.seoSelectedReport;delete el.dataset.seoReportStale;}
+        if(e.target.matches('[data-seo-property]')){el.dataset.seoSelectedProperty=e.target.value;delete el.dataset.seoSelectedReport;delete el.dataset.seoReportStale;}
+        if(e.target.matches('[data-seo-report]')){el.dataset.seoSelectedReport=e.target.value;delete el.dataset.seoReportStale;}
         if(e.target.matches('[data-seo-project]'))el.dataset.seoProject=e.target.value;
         if(e.target.matches('[data-seo-metric]'))el.dataset.seoMetric=e.target.value;
         if(e.target.matches('[data-seo-period]'))el.dataset.seoPeriod=e.target.value;
         if(!e.target.matches('[data-seo-file]')){studioDraw(el);return;}
         var file=e.target.files && e.target.files[0]; if(!file)return;
-        if(file.size>10000000){studioError(el,'Choose a CSV smaller than 10 MB.');return;}
-        var api=studioApi();
-        if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');e.target.value='';return;}
-        file.text().then(function(text){
-          var parsed=api.parseGsc(text);
+        var api=studioApi(), session=studioSession();
+        if(!api){studioError(el,'SEO tools are unavailable. Reload the application.');return;}
+        if(!session){studioError(el,'Sign in before importing private Search Console data.');return;}
+        if(file.size>api.limityGsc().bytes){studioError(el,'CSV exceeds the retained provenance byte limit.');return;}
+        var metadata={};
+        ['property','from','to','type'].forEach(function(key){
+          var field=el.querySelector('[data-seo-import-'+key+']');metadata[key]=field?field.value:null;
+        });
+        var input=e.target;
+        var request=Number(el.dataset.seoRead || 0)+1;el.dataset.seoRead=String(request);
+        function current(){return studioSameSession(session)&&el.dataset.seoRead===String(request);}
+        delete el.dataset.seoImportNotice;studioError(el,'');studioSync(el);
+        Promise.resolve(file.text()).then(function(text){
+          if(!current()||text===null)return;
+          var parsed=api.parseGsc(text,metadata);
           if(parsed.chyba || !parsed.radky.length) throw new Error(parsed.chyba || 'No valid rows found in this export.');
-          if(typeof api.ulozGsc!=='function')throw new Error('The import service is unavailable. Reload the application.');
-          api.ulozGsc(parsed);
-          el.dataset.seoImportNotice=parsed.radky.length+' '+(parsed.druh==='dny'?'daily':'query')+' rows imported. '+(parsed.preskoceno||0)+' invalid rows skipped. '+(parsed.orezano||0)+' rows exceeded the import limit.';
-          studioError(el,'');studioDraw(el);e.target.value='';
-        }).catch(function(err){studioError(el,String(err.message||'Import failed. Check the CSV and retry.'));e.target.value='';});
+          var result=api.ulozGsc(parsed);
+          el.dataset.seoImportNotice=(result.reimport?'Already present; no data changed. ':result.rows+' rows staged for sync. ')+
+            'Select an import batch and property to inspect it. '+(parsed.preskoceno||0)+' invalid rows skipped. '+(parsed.orezano||0)+' rows exceeded the import limit.';
+          studioError(el,'');studioDraw(el);input.value='';
+        }).catch(function(err){
+          if(!current())return;
+          studioError(el,String(err.message||'Import failed. Check the CSV and retry.'));input.value='';
+        });
       });
       el.addEventListener('submit',function(e){
         var form=e.target.closest('[data-seo-form]');if(!form)return;e.preventDefault();

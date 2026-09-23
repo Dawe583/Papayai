@@ -6,11 +6,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+// Mirrors only the quoted IN shape emitted here, not a general REST parser.
+// PostgREST QueryParams.hs pQuotedValue: backslash escapes the next character;
+// JSON \n / \u escapes are not interpreted by this grammar.
+function quotedIn(value) {
+  assert(value.startsWith('in.(') && value.endsWith(')'));
+  const body = value.slice(4, -1), values = [];
+  let i = 0;
+  while (i < body.length) {
+    assert.equal(body[i++], '"');
+    let item = '', closed = false;
+    while (i < body.length) {
+      const c = body[i++];
+      if (c === '\\') { assert(i < body.length); item += body[i++]; }
+      else if (c === '"') { closed = true; break; }
+      else item += c;
+    }
+    assert(closed); values.push(item);
+    if (i < body.length) { assert.equal(body[i++], ','); assert(i < body.length); }
+  }
+  return values;
+}
+
 function prostredi() {
   const tables = new Map();
   const calls = [];
   let beforePost = null;
   let failPage = false;
+  let afterGet = null;
+  let writeReply = null;
+  let repeatPage = false;
   const ctx = {
     window: { Etalon: {}, addEventListener() {} },
     console: { error() {}, info() {} }, Date, AbortController,
@@ -30,21 +55,49 @@ function prostredi() {
           rows.push({ ...row, zmeneno: new Date(0).toISOString() });
         });
         tables.set(table, rows);
-        return new Response(null, { status: 201 });
+        if (writeReply) return writeReply(body, options);
+        return new Response(JSON.stringify(body), { status: 201 });
       }
       if (options.method === 'PATCH') {
-        const ids = JSON.parse('[' + url.searchParams.get('id').slice(4, -1) + ']');
-        rows.forEach(row => { if (ids.includes(row.id)) Object.assign(row, JSON.parse(options.body)); });
-        return new Response(null, { status: 204 });
+        const ids = quotedIn(url.searchParams.get('id'));
+        const affected = rows.filter(row => ids.includes(row.id));
+        affected.forEach(row => Object.assign(row, JSON.parse(options.body)));
+        if (writeReply) return writeReply(affected, options);
+        return new Response(JSON.stringify(affected));
       }
+      // A filter that this narrow REST double cannot model must fail closed.
+      for (const [key, value] of url.searchParams) {
+        assert(['select', 'order', 'offset', 'limit', 'zmeneno', 'id', 'uid'].includes(key), 'Unsupported REST parameter: ' + key);
+        if (key === 'select') assert.equal(value, '*');
+        if (key === 'zmeneno') {
+          assert(value.startsWith('gte.'));
+          rows = rows.filter(row => row.zmeneno >= value.slice(4));
+        }
+        if (key === 'id' || key === 'uid') {
+          assert(value.startsWith('gt.'));
+          // PostgREST pSingleVal keeps raw URL-decoded scalar text. Unlike
+          // in.(...) list elements, gt./eq. do not strip quotation marks.
+          const boundary = value.slice(3);
+          if (!repeatPage) rows = rows.filter(row => row[key] > boundary);
+        }
+      }
+      const order = url.searchParams.get('order');
+      assert(['zmeneno.asc,id.asc', 'zmeneno.asc,uid.asc', 'id.asc', 'uid.asc'].includes(order), 'Unsupported REST order');
+      const keys = order.split(',').map(x => x.split('.')[0]);
+      rows = rows.slice().sort((a, b) => {
+        for (const key of keys) { if (a[key] < b[key]) return -1; if (a[key] > b[key]) return 1; }
+        return 0;
+      });
       const offset = Number(url.searchParams.get('offset')) || 0;
-      if (failPage && table === 'klienti' && offset > 0) return new Response('{}', { status: 500 });
-      // Nižší serverový limit než požadovaných 200 ověřuje Content-Range.
+      if (failPage && table === 'klienti' && (offset > 0 || url.searchParams.has('id'))) return new Response('{}', { status: 500 });
+      // The server can cap a page below the requested 200 rows.
       const take = Math.min(Number(url.searchParams.get('limit')) || 1000, 137);
       const page = rows.slice(offset, offset + take);
-      return new Response(JSON.stringify(page), { headers: {
+      const response = new Response(JSON.stringify(page), { headers: {
         'content-range': page.length ? offset + '-' + (offset + page.length - 1) + '/' + rows.length : '*/' + rows.length
       } });
+      if (afterGet) await afterGet({ table, url, page });
+      return response;
     }
   };
   ctx.window.Etalon.ucet = {
@@ -56,7 +109,7 @@ function prostredi() {
   const D = ctx.window.Etalon.data;
   D.skladZapis(new Date(0).toISOString(), '');
   return { D, S: ctx.window.Etalon.sklad, tables, calls,
-    intercept: fn => { beforePost = fn; }, fail: value => { failPage = value; } };
+    intercept: fn => { beforePost = fn; }, afterGet: fn => { afterGet = fn; }, reply: fn => { writeReply = fn; }, repeat: value => { repeatPage = value; }, fail: value => { failPage = value; } };
 }
 
 (async () => {
@@ -117,15 +170,120 @@ function prostredi() {
   assert.equal((await legacy.S.stahni(true)).veta, '');
   assert.deepEqual(Array.from(legacy.D.db.nastaveni.vypnutaPravidla), []);
 
+  const concurrent = prostredi();
+  concurrent.D.zmen(db => db.aktivity.push({ id: 'one-send', text: 'Text' }));
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  concurrent.intercept(() => held);
+  const send1 = concurrent.S.odesli();
+  const send2 = concurrent.S.odesli();
+  release();
+  await Promise.all([send1, send2]);
+  assert.equal(concurrent.calls.filter(c => c.method === 'POST').length, 1, 'Concurrent sends share the same in-flight queue');
+
+  // A successful status with no affected identity cannot acknowledge a write.
+  for (const status of [200, 204]) {
+    const ack = prostredi();
+    ack.D.zmen(db => db.aktivity.push({ id: 'ack', text: 'Text' }));
+    ack.reply(() => new Response(status === 200 ? '[]' : null, { status }));
+    const result = await ack.S.odesli();
+    assert.equal(result.poslano, 0, 'Empty 2xx response cannot count as saved');
+    assert.equal(ack.D.fronta().length, 1);
+    assert.equal(result.delivery, 'unknown');
+  }
+  const wrongIdentity = prostredi();
+  wrongIdentity.D.zmen(db => db.aktivity.push({ id: 'expected', text: 'Text' }));
+  wrongIdentity.reply(() => new Response('[{"id":"other"}]'));
+  assert.equal((await wrongIdentity.S.odesli()).delivery, 'unknown');
+  assert.equal(wrongIdentity.D.fronta().length, 1);
+  const missingDelete = prostredi();
+  missingDelete.D.zmen(db => db.aktivity.push({ id: 'deleted', text: 'Text' }));
+  assert.equal((await missingDelete.S.odesli()).delivery, 'acknowledged');
+  missingDelete.D.zmen(db => { db.aktivity = []; });
+  missingDelete.reply(() => new Response('[]'));
+  assert.equal((await missingDelete.S.odesli()).delivery, 'unknown');
+  assert.equal(missingDelete.D.fronta().length, 1);
+
+  const quoted = prostredi();
+  const quotedId = 'quote"\\and,comma\nline';
+  quoted.D.zmen(db => db.aktivity.push({ id: quotedId, text: 'Text' }));
+  await quoted.S.odesli();
+  quoted.D.zmen(db => { db.aktivity = []; });
+  assert.equal((await quoted.S.odesli()).delivery, 'acknowledged', 'Delete must preserve the exact primary key');
+  assert.equal(quoted.tables.get('aktivity')[0].smazano, true);
+
+  const unknown = prostredi();
+  unknown.D.zmen(db => db.aktivity.push({ id: 'unknown', text: 'Text' }));
+  unknown.reply(() => { throw new Error('response lost after server commit'); });
+  assert.equal((await unknown.S.odesli()).delivery, 'unknown');
+  const writeCount = unknown.calls.filter(c => c.method === 'POST').length;
+  await unknown.S.odesli();
+  assert.equal(unknown.calls.filter(c => c.method === 'POST').length, writeCount, 'Unknown commit cannot trigger blind upsert retry');
+  assert.equal(unknown.D.fronta().length, 1);
+  const denied = prostredi();
+  denied.D.zmen(db => db.aktivity.push({ id: 'denied', text: 'Text' }));
+  denied.reply(() => new Response('{}', { status: 403 }));
+  assert.equal((await denied.S.odesli()).delivery, 'failed');
+  assert.equal(denied.D.fronta().length, 1);
+
+  // A's update commits after A was read but before B advances the old watermark.
+  const race = prostredi();
+  race.tables.set('klienti', [{ id: '1', jmeno: 'Before', zmeneno: '2026-01-01T00:00:01Z' }]);
+  race.tables.set('zakazky', [{ id: '1', nazev: 'Before', zmeneno: '2026-01-01T00:00:01Z' }]);
+  let changed = false;
+  race.afterGet(({ table }) => {
+    if (table !== 'klienti' || changed) return;
+    changed = true;
+    race.tables.get('klienti')[0].jmeno = 'After';
+    race.tables.get('klienti')[0].zmeneno = '2026-01-01T00:00:02Z';
+    race.tables.get('zakazky')[0].zmeneno = '2026-01-01T00:00:03Z';
+  });
+  await race.S.stahni(true);
+  await race.S.stahni(false);
+  assert.equal(race.D.db.klienti[0].jmeno, 'After', 'A update must not disappear below B watermark');
+  // Transaction-start now() can precede the previous pull even if it commits later.
+  race.tables.get('klienti')[0].jmeno = 'Late commit';
+  race.tables.get('klienti')[0].zmeneno = '2026-01-01T00:00:00Z';
+  await race.S.stahni(false);
+  assert.equal(race.D.db.klienti[0].jmeno, 'Late commit');
+
   const bulk = prostredi();
   bulk.tables.set('klienti', Array.from({ length: 401 }, (_, i) => ({ id: String(i + 1), zmeneno: new Date(0).toISOString() })));
   assert.equal((await bulk.S.stahni(true)).stazeno, 401);
   assert.equal(bulk.D.db.klienti.length, 401);
-  assert.equal(bulk.calls.filter(x => x.table === 'klienti').length, 3);
+  assert.equal(bulk.calls.filter(x => x.table === 'klienti').length, 4, 'Three capped pages plus explicit EOF');
   const last = bulk.D.skladStav().kdy;
   bulk.fail(true);
   assert((await bulk.S.stahni(true)).veta);
   assert.equal(bulk.D.skladStav().kdy, last, 'Částečné stažení nesmí posunout značku');
   assert.equal(bulk.D.db.klienti.length, 401);
-  console.log('Sklad: 19 roots, CRM/contact/SEO roundtrip, edit/delete races, 401 rows over 3 pages, failed-page atomicity passed.');
+  const moving = prostredi();
+  moving.tables.set('klienti', Array.from({ length: 401 }, (_, i) => ({
+    id: String(i + 1).padStart(4, '0'), jmeno: 'Before', zmeneno: '2026-01-01T00:00:00Z'
+  })));
+  let moved = false;
+  moving.afterGet(({ table }) => {
+    if (table !== 'klienti' || moved) return;
+    moved = true;
+    moving.tables.get('klienti')[0].jmeno = 'After';
+    moving.tables.get('klienti')[0].zmeneno = '2026-02-01T00:00:00Z';
+    moving.tables.get('klienti')[399].smazano = true;
+    moving.tables.get('klienti').push({ id: '0000', jmeno: 'Inserted behind cursor', zmeneno: '2025-01-01T00:00:00Z' });
+  });
+  await moving.S.stahni(true);
+  assert.equal(moving.D.db.klienti.length, 400, 'Timestamp change must not displace a later page row');
+  assert(!moving.D.db.klienti.some(x => x.id === '0400'), 'Tombstone must be applied');
+  await moving.S.stahni(false);
+  assert.equal(moving.D.db.klienti.find(x => x.id === '0001').jmeno, 'After');
+  assert(moving.D.db.klienti.some(x => x.id === '0000'), 'Next full scan includes inserts behind the prior cursor');
+  moving.D.zmen(db => { db.klienti.find(x => x.id === '0001').jmeno = 'Pending'; });
+  await moving.S.stahni(false);
+  assert.equal(moving.D.db.klienti.find(x => x.id === '0001').jmeno, 'Pending');
+  const stuck = prostredi();
+  stuck.tables.set('klienti', [{ id: '1', jmeno: 'Never applied' }]);
+  stuck.repeat(true);
+  assert((await stuck.S.stahni(true)).veta, 'Non-progress page must fail, not spin or partially apply');
+  assert.equal(stuck.D.db.klienti.length, 0);
+
+  console.log('Sklad: CRM/SEO roundtrip, queue races, affected-row ack, unknown commit, full-read interleavings, cap137, tombstones and failed-page atomicity passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

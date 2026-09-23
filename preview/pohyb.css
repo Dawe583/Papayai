@@ -1614,13 +1614,8 @@ body.plochy::after { display: none; }
 .plochy .flap::after { top: 50%; height: 1px; background: var(--page); }
 .plochy .flap.gap { background: none; }
 
-/* Blok snížení pohybu tady býval a už není. Systémové
-   prefers-reduced-motion appka vědomě ignoruje, rozhodnutí Davida ze
-   14. srpna (docs/16-backlog.md, položka 7): animace a efekty všude,
-   bez omezení a výjimek. Stavové animace tím přišly o zpomalené
-   varianty a platí jen jejich základní doby, tedy pulz kontrolky
-   a fázového pásku v etalon.css, poplach, prstenec nahrávání
-   a hledající ručička výš v tomhle souboru a dýchání značky v app.css. */
+/* VIS-08 restores reduced motion. premium.css supplies the CSS override;
+   pohyb.js handles immediate values, callbacks and optional JS effects. */
 
 /* ============================================================
    POHYB SOUČÁSTEK KNIHOVNY.

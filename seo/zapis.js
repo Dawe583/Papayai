@@ -18,9 +18,9 @@ const path = require('path');
 const { SOUBORY, nacti, uloz, konec } = require('./spolecne');
 const { over } = require('./overit');
 
-/** Beze změny se nezapisuje: týdenní běh, který jen přepíše datum, by
-    dělal padesát commitů ročně a nasazení Vercelu k nim. Porovnává se
-    všechno kromě dne vzniku. */
+/** Legacy obsah se bez změny nepřepisuje. Tohle není measurement heartbeat.
+    public-zapis.js čte v každém běhu čerstvý návrh a metadata zvlášť,
+    takže skutečné úspěšné měření nezmizí při tomto obsahovém dedupe. */
 function stejneWeby(a, b) {
   return JSON.stringify(a.weby) === JSON.stringify(b.weby);
 }

@@ -34,10 +34,9 @@
    Jméno stejně nese sloupec actions.account. Jak se to dělá, popisuje
    oddíl CIZÍ SCHÉMA níž.
 
-   Každou z těch věcí umí modul i bez toho, že tam je: chybějící sloupec
-   se projeví jako nula nebo jako prázdno, ne jako pád. Jediná chyba,
-   která se říká nahlas, je 404: tabulka vůbec není, tedy připojil se
-   někdo jinam, než kam chtěl.
+   Prázdno znamená pouze potvrzenou 2xx odpověď s polem. Chyba přístupu,
+   sítě, JSON nebo schématu je nedostupné čtení, nikdy zdravá prázdná fronta.
+   Nejvýš jeden retry smí vypustit známý nepovinný sloupec, ne filtr.
 
    KLÍČE data-p. Leads, Sends a Replies sdílejí sadu bez předpony
    (lauChip, nacti, chybaBox, prazdno a spol.), Accounts má tutéž sadu
@@ -205,73 +204,81 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       důvodem zkusit to znovu a kdy chybou. Síťová vada je výjimka
       hned, ta se opravovat nedá. */
   function dotaz(s, path) {
-    var controller = new AbortController();
-    var timeout = setTimeout(function () { controller.abort(); }, 20000);
-    return window.fetch(s.url + path, {
-      headers: { apikey: s.key, Authorization: 'Bearer ' + s.key },
-      signal: controller.signal, cache: 'no-store', redirect: 'error'
+    var scope = s.scope || kontext(), controller = new AbortController(), timeout;
+    var deadline = new Promise(function (resolve, reject) {
+      timeout = setTimeout(function () { controller.abort(); reject({ sit: true }); }, 20000);
+    });
+    var request = Promise.resolve().then(function () {
+      if (scope !== kontext()) throw { stale: true };
+      return window.fetch(s.url + path, {
+        method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { apikey: s.apikey || s.key, Authorization: 'Bearer ' + s.key },
+        signal: controller.signal, cache: 'no-store', redirect: 'error'
+      });
     }).then(function (r) {
-      // Tělo se čte vždycky, protože i chyba PostgRESTu nese JSON
-      // s důvodem. Kdyby tělo nebylo JSON, přijde null a hláška bude
-      // mluvit podle stavového kódu.
-      return r.json().catch(function () { return null; })
-        .then(function (json) { clearTimeout(timeout); return { status: r.status, json: json }; });
-    }, function () {
+      return r.json().catch(function () { throw { status: r.status, invalid: true }; })
+        .then(function (json) { return { status: r.status, json: json }; });
+    });
+    return Promise.race([request, deadline]).then(function (res) {
       clearTimeout(timeout);
-      throw { sit: true };
+      if (scope !== kontext()) throw { stale: true };
+      return res;
+    }, function (error) {
+      clearTimeout(timeout);
+      if (scope !== kontext()) throw { stale: true };
+      // Never forward provider response text or an exception message to the UI.
+      throw { status: error && error.status, invalid: !!(error && error.invalid), sit: !(error && error.status) };
     });
   }
 
   /** Potvrzení dobré odpovědi. Pole nebo nic; nic je prázdno v jejich
       databázi, což je platný stav. */
   function pole(res) {
-    if (!res || res.status >= 400) throw res || { status: 0 };
-    if (!Array.isArray(res.json)) throw { status: res.status };
+    if (!res || res.status < 200 || res.status >= 300) throw { status: res && res.status };
+    if (!Array.isArray(res.json)) throw { status: res.status, invalid: true };
     return res.json;
   }
 
-  /** Totéž, ale pro dotazy, kde chybějící sloupec nebo tabulka znamená
-      "tohle se spočítat nedá", tedy nulu, ne chybu. Jen 404 proletí:
-      ta říká, že tabulka není vůbec, a to se muset říct. */
+  /** Stejná kontrola úspěchu i pro doplňkové tabulky. */
   function zkus(s, path) {
     return dotaz(s, path).then(function (res) {
-      if (res.status === 400) return [];
       return pole(res);
     });
   }
 
-  /** Paměť pro odpovědi. Klíč nese adresu projektu I anon klíč, protože
-      dva lidé můžou mít v jednom přístroji za sebou různá připojení a
-      nesmějí si číst jedno druhá; a protože opravený klíč nad touž
-      adresou musí paměť minout, viz odstavec o nezdarech níž.
+  /** Úspěch platí minutu v aktuální relaci/připojení. Chyba zůstává
+      do ručního Retry read nebo změny identity. Překreslení není retry.
+      Identita žije pouze v paměti, nikdy v DOM, logu ani úložišti. */
+  var identitaCteni = null, generaceCteni = 0;
+  function kontext() {
+    var u = window.Etalon.ucet, who = u && u.kdo ? u.kdo() : null;
+    var settings = D.db && D.db.nastaveni && D.db.nastaveni.lautomation || {};
+    var fields = [who && who.uid || '', u && u.epoch ? u.epoch() : 0,
+      settings.url || '', settings.key || '', !!(D.db && D.db.li_leads && D.db.li_leads.length)];
+    if (!identitaCteni || fields.some(function (value, index) { return value !== identitaCteni[index]; })) {
+      identitaCteni = fields;
+      generaceCteni++;
+    }
+    return generaceCteni;
+  }
 
-      NEZDAR SE PAMATUJE STEJNĚ DLOUHO JAKO ODPOVĚĎ, a je to oprava
-      z 30. srpna. Do té chvíle se při chybě záznam mazal, takže se
-      každé překreslení obrazovky ptalo znovu. Překreslení přitom
-      spouští JAKÝKOLIV zápis do dat kdekoli v appce (D.pri v app.js),
-      takže odpojený projekt nebo špatný klíč znamenal jeden dotaz ven
-      za každé ťuknutí. Změřeno na Leads nad projektem, který odpovídá
-      401: deset překreslení znamenalo 10 dotazů a 10 hlášek v konzoli,
-      po opravě 1 dotaz, tedy tolik, kolik dovolí CTENI_STOJI.
-
-      Zkusit to znovu dřív jde dvěma cestami a obě jsou rozhodnutí
-      člověka, ne vedlejší účinek kreslení: opravit připojení v Settings
-      (jiný klíč paměti, a při vyprázdnění navíc zapomen() dole) nebo
-      počkat minutu. */
   var CTENI_STOJI = 60000;
   var cteno = {};
 
   function cti(zdroj, klic, nacitej) {
-    var plnyKlic = zdroj.url + '|' + zdroj.key + '|' + klic;
+    var scope = kontext();
+    var plnyKlic = scope + '|' + zdroj.url + '|' + klic;
     var c = cteno[plnyKlic];
     var ted = Date.now();
-    if (c && ted - c.kdy < CTENI_STOJI) return c.slib;
-    c = cteno[plnyKlic] = { kdy: ted, slib: null };
-    c.slib = nacitej(zdroj).then(function (v) {
+    if (c && (c.failed || ted - c.kdy < CTENI_STOJI)) return c.slib;
+    c = cteno[plnyKlic] = { kdy: ted, slib: null, url: zdroj.url };
+    c.slib = nacitej(Object.assign({}, zdroj, { scope: scope })).then(function (v) {
+      if (scope !== kontext()) throw { stale: true };
       c.kdy = Date.now();
       return v;
     }, function (e) {
       c.kdy = Date.now();
+      c.failed = true;
       throw e;
     });
     return c.slib;
@@ -279,20 +286,69 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function zapomen(url) {
     Object.keys(cteno).forEach(function (k) {
-      if (!url || k.indexOf(url + '|') === 0) delete cteno[k];
+      if (!url || cteno[k].url === url) delete cteno[k];
     });
   }
 
   /** Věta o chybě. Jedna funkce pro oba moduly, aby se stejná porucha
       nehlásila dvěma způsoby. */
   function vetaChyby(e) {
+    if (e && e.unavailable) return 'Sign in before reading this queue.';
+    if (e && e.invalid) return 'The project returned an unreadable response.';
     if (e && e.odpojeno) return 'Local rules on. The queue lives in Leads.';
     if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
     var s = e && e.status;
     if (s === 404) return 'Table not found in the project';
-    if (s === 401 || s === 403) return 'The anon key was rejected.';
+    if (s === 401 || s === 403) return 'Reading was not authorized. Check the connection and sign in again.';
     if (s) return 'The project answered ' + s + '.';
     return 'The answer from the project was unreadable.';
+  }
+
+  var cteneObrazovky = [], posledniKontext = kontext();
+  function zrusSoukromeCteni() {
+    var ted = kontext();
+    if (ted === posledniKontext) return;
+    posledniKontext = ted;
+    zapomen('');
+    posledniLeady = []; posledniPosilani = null; posledniUcty = null;
+    posledniOdpovedi = null; posledniTep = null; otevrenyEditor = null;
+    cteneObrazovky.forEach(function (el) {
+      el.dataset.tah = String((Number(el.dataset.tah) || 0) + 1);
+      ['seznam', 'filtry', 'filtryStav', 'otStavy', 'otPosledni', 'otDnes', 'otFronta',
+        'nStrop', 'nPoslane', 'nCeka', 'accSeznam', 'accOtStrop', 'accOtPosledni',
+        'accNUctu', 'accNDnes', 'accNChyb', 'repSeznam', 'repOtOpener', 'repOtCesta',
+        'repNCeka', 'repNOdpoved', 'repNKoncept', 'mujSeznam', 'mujFronta', 'mujUcty',
+        'mujOdpovedi', 'sendBudik', 'sendBudikPod', 'sendTyden', 'accLegenda'].forEach(function (key) {
+          var node = q(el, key);
+          if (node) { node.textContent = ''; node.innerHTML = ''; delete node.dataset.slozeno; delete node.dataset.sig; }
+        });
+      ukaz(el, 'prazdno', false); ukaz(el, 'accPrazdno', false);
+      ukaz(el, 'nacti', false); ukaz(el, 'accNacti', false);
+      uklidChybu(el); accUklid(el);
+      stavCteni(el, 'unavailable');
+    });
+  }
+  function zacniCteni(el) {
+    zrusSoukromeCteni();
+    if (cteneObrazovky.indexOf(el) < 0) cteneObrazovky.push(el);
+    return kontext();
+  }
+  function stavCteni(el, stav) {
+    el.dataset.readStatus = stav;
+    var text = stav === 'ready' ? 'Connected' : stav === 'loading' ? 'Loading' : 'Read unavailable';
+    pis(el, 'lauChipText', text); pis(el, 'accChipText', text);
+    ['lauChip', 'accChip'].forEach(function (key) {
+      var node = q(el, key);
+      if (node) { node.classList.toggle('uspech', stav === 'ready'); node.classList.toggle('varovani', stav !== 'ready'); }
+    });
+  }
+  function nabidniRetry(box) {
+    if (!box || box.querySelector('[data-akce="lauRetry"]')) return;
+    var button = document.createElement('button');
+    button.type = 'button'; button.className = 'q-btn tichy';
+    button.dataset.akce = 'lauRetry'; button.textContent = 'Retry read';
+    box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+    box.appendChild(button);
   }
 
   function oznamChybu(el, e) {
@@ -304,6 +360,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       box.hidden = false;
     }
     pis(el, 'chyba', veta);
+    stavCteni(el, 'error'); ukaz(el, 'prazdno', false);
+    nabidniRetry(box);
     rekni(veta);
   }
 
@@ -412,10 +470,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return String(id || '');
   }
 
-  /** Leady s vazbou na firmu. PostgREST umí vložit firmu podle cizího
-      klíče, jenže ta vazba nemusí být vidět (RLS jejich projektu, nebo
-      starší schéma), takže na 400 zkusí modul totéž bez firmy a řádky
-      pak stojí jen na tom, co lead sám nese. */
+  /** Leady s explicitní vazbou na firmu. Chybějící vztah nebo RLS
+      není potvrzená prázdná fronta a vyžaduje opravu připojení/schématu. */
   function nactiLeadyLokalne() {
     var mapaFirem = {};
     liArr('li_companies').forEach(function (f) {
@@ -456,10 +512,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var sFirmou = '/rest/v1/leads?select=' + vyber +
       encodeURIComponent(',company:companies(name,segment,job_url,job_title)') +
       '&order=id.desc&limit=50';
-    var bezFirmy = '/rest/v1/leads?select=' + vyber +
-      '&order=id.desc&limit=50';
     return dotaz(s, sFirmou).then(function (res) {
-      if (res.status === 400) return dotaz(s, bezFirmy).then(pole);
       return pole(res);
     });
   }
@@ -571,6 +624,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function kresliLeady(el) {
+    el._lauRedraw = kresliLeady;
+    var scope = zacniCteni(el);
     // Pořadník: kresli() běží při každé změně dat, odpověď ze sítě jde
     // asynchronně. Stará odpověď starého kola se nesmí dostat na
     // obrazovku přes novější kolo, takže si každé kolo vytiskne své číslo
@@ -579,7 +634,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     el.dataset.tah = tah;
 
     var s = spojeni();
-    kresliChip(el, !!s);
+    kresliChip(el, false);
+    stavCteni(el, s ? 'loading' : 'unavailable');
     // Místní sekce se kreslí vždycky a hned: místní model je
     // synchronní, takže na síť nečeká v žádné větvi níž.
     kresliMujSeznam(el);
@@ -603,7 +659,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var nacteni = s.lokalni ? nactiLeadyLokalne() : cti(s, 'leady', nactiLeady);
     nacteni.then(function (leady) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
+      stavCteni(el, 'ready');
       posledniLeady = leady || [];
       ukaz(el, 'nacti', false);
       if (!posledniLeady.length) {
@@ -618,7 +675,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       vykresliLeady(el, posledniLeady);
     }, function (e) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
       ukaz(el, 'nacti', false);
       oznamChybu(el, e);
     });
@@ -755,7 +812,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiPosilani(s) {
-    if (spojeni().lokalni) return nactiPosilaniLokalne();
+    if (s.lokalni) return nactiPosilaniLokalne();
     var den = D.den(D.dnes());
     var akce = '/rest/v1/actions?select=' +
       encodeURIComponent('id,kind,day,dry_run,account,detail') +
@@ -773,30 +830,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '&dry_run=eq.false&order=day.asc&limit=2000';
 
     return Promise.all([
-      // Akce jsou jádro: bez nich modum není co ukázat, takže 404
-      // (a síť) prochází jako chyba, ostatní dotazy se smí vzdát.
+      // Každá součást čísel musí být potvrzená. Chyba není nula.
       zkus(s, akce),
-      zkus(s, limity).catch(function () { return []; }),
-      zkus(s, fronta).catch(function () { return []; }),
+      zkus(s, limity),
+      zkus(s, fronta),
 
       // Čtrnáct dnů zpátky pro kostičky, jen sloupec day.
-      zkus(s, ctrnact).catch(function () { return []; }),
+      zkus(s, ctrnact),
 
       // Kolik openerů čeká na schválění. Nula může být pravda, ale i
       // známkou chybějícího sloupce, proto se při nule zeptá ještě
       // přes review vlaječku a vezme se větší z obou odpovědí.
       zkus(s, '/rest/v1/leads?select=id&opener_status=eq.draft')
-        .catch(function (e) {
-          if (e && e.status === 400) {
-            return zkus(s, '/rest/v1/leads?select=id&reply_needs_review=eq.true');
-          }
-          return [];
-        })
         .then(function (radky) {
           if (radky.length) return radky.length;
           return zkus(s, '/rest/v1/leads?select=id&reply_needs_review=eq.true')
-            .then(function (zaloha) { return zaloha.length; })
-            .catch(function () { return 0; });
+            .then(function (zaloha) { return zaloha.length; });
         })
     ]).then(function (vysledky) {
       var limityDnes = {};
@@ -973,11 +1022,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var posledniPosilani = null;
 
   function kresliPosilani(el) {
+    el._lauRedraw = kresliPosilani;
+    var scope = zacniCteni(el);
     var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
     el.dataset.tah = tah;
 
     var s = spojeni();
-    kresliChip(el, !!s);
+    kresliChip(el, false);
+    stavCteni(el, s ? 'loading' : 'unavailable');
     // Místní fronta se kreslí vždycky a hned, síť na ni nečeká.
     kresliMujFronta(el);
 
@@ -1010,14 +1062,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     uklidChybu(el);
 
     cti(s, 'posilani', nactiPosilani).then(function (p) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
+      stavCteni(el, 'ready');
       posledniPosilani = p;
       ukaz(el, 'nacti', false);
       ukaz(el, 'prazdno', false);
 
       vykresliPosilani(el, p);
     }, function (e) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
       ukaz(el, 'nacti', false);
       oznamChybu(el, e);
     });
@@ -1037,36 +1090,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
 
   // ============================================================
-  // CIZÍ SCHÉMA: DOTAZ, KTERÝ SE SMÍŘÍ S CHYBĚJÍCÍM SLOUPCEM
-  //
-  // Leads a Sends se ptají na sloupce, o kterých se z jejich migrací ví.
-  // Accounts a Replies to štěstí nemají: tabulku accounts jejich migrace
-  // v našem repozitáři nepopisují vůbec (docs/27-vlna8.md, oddíl 5, ji
-  // jmenuje a nic víc) a reply_needs_review s opener_status přibyly až
-  // jejich krokem 7. Ptát se na sloupec, který tam není, znamená v
-  // PostgRESTu 400 na CELÝ dotaz: kvůli jednomu chybějícímu sloupci by
-  // nepřišel ani jeden řádek, tedy pád obrazovky na věci, která se má
-  // podle hlavičky tohohle souboru projevit jako prázdno.
-  //
-  // Odpověď na to není select=*. Tabulka accounts cizí odesílací
-  // pipeline v sobě skoro jistě nese přihlášení do LinkedInu, tedy
-  // sušenky nebo token, a stáhnout si je do paměti naší stránky kvůli
-  // jménu schránky je cena, kterou nemá smysl platit; jméno stejně nese
-  // sloupec actions.account, který čte Sends už dnes.
-  //
-  // Cesta je tedy třetí: zeptat se na jmenované sloupce a NECHAT SI OD
-  // NICH ŘÍCT, které z nich nejsou. PostgREST na chybějící sloupec
-  // odpovídá 400 s kódem 42703 a zprávou "column accounts.status does
-  // not exist"; jméno se z ní vytáhne, sloupec vypadne z výběru a dotaz
-  // jde znovu. Kol je nejvýš tolik, kolik je sloupců a filtrů, takže se
-  // to nemůže zacyklit ani na odpovědi, které nerozumíme.
-  //
-  // Co to stojí, změřeno v Chromiu nad sestavenou appkou proti podstrčené
-  // odpovědi: na úplném schématu sáhne Accounts na síť třikrát a Replies
-  // dvakrát; na schématu, kde accounts nemá pět sloupců, actions dva a
-  // leads oba nové, je to deset a pět. Platí se to jednou za minutu
-  // (CTENI_STOJI), ne při každém překreslení: druhé otevření téže
-  // obrazovky nesáhlo na síť ani jednou.
+  // CIZÍ SCHÉMA: pouze jeden známý nepovinný sloupec, potvrzený 42703.
+  // Filtry zůstávají přesně stejné; neznámé schéma se nesmí tvářit prázdně.
   // ============================================================
 
   /** Jméno sloupce z hlášky PostgRESTu, nebo prázdno. Hláška chodí ve
@@ -1079,43 +1104,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return m ? m[1] : '';
   }
 
-  /** SELECT nad tabulkou, jejíž schéma neznáme.
-
-      sloupce  co se chce; co tam není, vypadne
-      filtry   ['day=gte.2026-08-20'], chybějící sloupec vyhodí filtr,
-               ne dotaz
-      ocas     order a limit, tedy to, co se nezkracuje
-
-      404 letí ven, protože to není chybějící sloupec, ale chybějící
-      tabulka: připojili jsme se jinam, než jsme chtěli. Jiná chyba než
-      404 a 42703 vrací prázdno, tedy nulu, ne pád. */
+  /** Projekce sloupců se smí zúžit jednou. Filtr ani rozsah řádků ne. */
   function ctiTabulku(s, tabulka, sloupce, filtry, ocas) {
-    var zbyva = sloupce.slice();
-    var f = (filtry || []).slice();
-    var kol = 0;
-    var strop = sloupce.length + f.length + 1;
-
-    function kolo() {
-      if (!zbyva.length || ++kol > strop) return Promise.resolve([]);
-      var path = '/rest/v1/' + tabulka + '?select=' +
-        encodeURIComponent(zbyva.join(',')) +
-        (f.length ? '&' + f.join('&') : '') + (ocas || '');
+    var optional = ['name', 'email', 'status', 'daily_limit', 'last_error', 'last_error_at',
+      'reply_needs_review', 'opener_status', 'detail'];
+    function kolo(vyber, retry) {
+      var path = '/rest/v1/' + tabulka + '?select=' + encodeURIComponent(vyber.join(',')) +
+        (filtry && filtry.length ? '&' + filtry.join('&') : '') + (ocas || '');
       return dotaz(s, path).then(function (res) {
-        if (res.status === 404) throw res;
-        if (res.status >= 400) {
-          var chybi = chybejiciSloupec(res);
-          if (!chybi) return [];
-          var i = zbyva.indexOf(chybi);
-          if (i >= 0) { zbyva.splice(i, 1); return kolo(); }
-          var byl = f.length;
-          f = f.filter(function (x) { return x.split(/[=.]/)[0] !== chybi; });
-          if (f.length < byl) return kolo();
-          return [];
+        var chybi = chybejiciSloupec(res);
+        if (!retry && res.status === 400 && res.json && res.json.code === '42703' &&
+            optional.indexOf(chybi) !== -1 && vyber.indexOf(chybi) !== -1 && vyber.length > 1 &&
+            !(filtry || []).some(function (filter) { return filter.split(/[=.]/)[0] === chybi; })) {
+          return kolo(vyber.filter(function (column) { return column !== chybi; }), true);
         }
-        return Array.isArray(res.json) ? res.json : [];
+        return pole(res);
       });
     }
-    return kolo();
+    return kolo(sloupce, false);
   }
 
   /** Které sloupce odpověď doopravdy přinesla. Vypadlý sloupec v řádcích
@@ -1243,7 +1249,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiUcty(s) {
-    if (spojeni().lokalni) return nactiUctyLokalne();
+    if (s.lokalni) return nactiUctyLokalne();
     var dnesDen = D.den(D.dnes());
     var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
     var limity = '/rest/v1/settings?select=key,value' +
@@ -1255,16 +1261,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ctiTabulku(s, 'actions', ['id', 'kind', 'day', 'dry_run', 'account', 'detail'],
         ['day=gte.' + od], '&order=id.desc&limit=1000'),
 
-      // Tabulka schránek je doplněk. Když není (404), seznam stojí na
-      // akcích: jméno schránky nese actions.account, takže se ztratí jen
-      // schránky, které týden mlčely, a to je menší škoda než hlásit
-      // chybu tam, kde jsme připojení správně a jen jejich schéma
-      // pojmenovává tabulku jinak.
+      // Úplnost schránek musí být potvrzená, ne odvozená z úspěchu actions.
       ctiTabulku(s, 'accounts',
         ['id', 'name', 'email', 'status', 'daily_limit', 'last_error', 'last_error_at'],
-        [], '&order=id.asc&limit=50').catch(function () { return []; }),
+        [], '&order=id.asc&limit=50'),
 
-      zkus(s, limity).catch(function () { return []; })
+      zkus(s, limity)
     ]).then(function (v) {
       var akce = v[0], ucty = v[1];
       var limityDnes = {};
@@ -1487,6 +1489,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       box.hidden = false;
     }
     pis(el, 'accChyba', veta);
+    stavCteni(el, 'error'); ukaz(el, 'accPrazdno', false);
+    nabidniRetry(box);
     rekni(veta);
   }
 
@@ -1518,20 +1522,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var posledniUcty = null;
 
   function kresliUcty(el) {
+    el._lauRedraw = kresliUcty;
+    var scope = zacniCteni(el);
     // Pořadník, stejně jako u Leads: kresli() běží při každé změně dat a
     // odpověď ze sítě chodí asynchronně, takže se stará odpověď nesmí
     // dostat na obrazovku přes novější kolo.
     var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
     el.dataset.tah = tah;
 
+    var chybaTepu = false;
     var s = spojeni();
-    accChip(el, !!s);
+    accChip(el, false);
+    stavCteni(el, s ? 'loading' : 'unavailable');
     // Místní schránky hned, tep doběhne asynchronně a překreslí je.
     kresliMujUcty(el);
     ctiTep().then(function (tep) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
       posledniTep = tep;
       kresliMujUcty(el);
+    }, function (error) {
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
+      posledniTep = null; chybaTepu = true;
+      kresliMujUcty(el);
+      accChybu(el, error);
     });
 
     if (!s) {
@@ -1553,8 +1566,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     accUklid(el);
 
     cti(s, 'ucty', nactiUcty).then(function (u) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
+      stavCteni(el, 'ready');
       posledniUcty = u;
+      if (chybaTepu) {
+        stavCteni(el, 'error'); ukaz(el, 'accNacti', false);
+        return;
+      }
       ukaz(el, 'accNacti', false);
       if (!u.ucty.length) {
         slozeni(q(el, 'accSeznam'), '');
@@ -1575,7 +1593,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // neodeslala žádná schránka, kdežto prázdné místo říká, že se to
       // nezjistilo; důvod stojí kus nad ním v hlášení. Sends to má
       // stejně a je to tentýž rozdíl mezi nulou a neznámem.
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
       ukaz(el, 'accNacti', false);
       accChybu(el, e);
     });
@@ -1666,7 +1684,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function nactiOdpovedi(s) {
-    if (spojeni().lokalni) return nactiOdpovediLokalne();
+    if (s.lokalni) return nactiOdpovediLokalne();
     var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
     return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
       .then(function (radky) {
@@ -1857,11 +1875,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var posledniOdpovedi = null;
 
   function kresliOdpovedi(el) {
+    el._lauRedraw = kresliOdpovedi;
+    var scope = zacniCteni(el);
     var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
     el.dataset.tah = tah;
 
     var s = spojeni();
-    kresliChip(el, !!s);
+    kresliChip(el, false);
+    stavCteni(el, s ? 'loading' : 'unavailable');
     // Místní odpovědi a koncepty hned, síť na ně nečeká.
     kresliMujOdpovedi(el);
 
@@ -1883,7 +1904,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     uklidChybu(el);
 
     cti(s, 'odpovedi', nactiOdpovedi).then(function (o) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
+      stavCteni(el, 'ready');
       posledniOdpovedi = o;
       ukaz(el, 'nacti', false);
       // Prázdno je tu jen tehdy, když v jejich tabulce není ani jeden
@@ -1906,7 +1928,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       vykresliOdpovedi(el, o);
     }, function (e) {
-      if (el.dataset.tah !== tah) return;
+      if (el.dataset.tah !== tah || scope !== kontext()) return;
       ukaz(el, 'nacti', false);
       oznamChybu(el, e);
     });
@@ -2208,69 +2230,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : (ok ? 'Mailbox active.' : 'Mailbox paused.'));
   }
 
-  /* ---------- TEP POMOCNÍKA (paměť modulu, ne data) ----------
-     worker_seen_at píše jen pomocník a není ve SLOUPCE_NAHORU, takže
-     se čte přímým dotazem na vlastní projekt přes Etalon.ucet.
-     Bez relace a bez tabulky (404) je odpověď null, ne chyba: brány
-     měří bez přihlášení a konzole musí zůstat čistá. Paměť na minutu. */
-  var TEP_STOJI = 60000;
-  var tepPamet = null;
+  /* Tep je oddělené autentizované čtení. Chyba není zdravé ticho. */
   var posledniTep = null;
 
   function ctiTep() {
-    var u = window.Etalon.ucet || null;
-    if (!u || !u.adresa || !u.token) return Promise.resolve(null);
-    var url, token;
-    try {
-      url = u.adresa();
-      token = u.token();
-    } catch (e) {
-      return Promise.resolve(null);
-    }
-    if (!url || !token) return Promise.resolve(null);
-    if (tepPamet && Date.now() - tepPamet.kdy < TEP_STOJI) return tepPamet.slib;
-    var p = { kdy: Date.now(), slib: null };
-    p.slib = window.fetch(url + '/rest/v1/li_accounts?select=id,worker_seen_at,worker_status&active=eq.true', {
-      headers: { apikey: u.klic(), Authorization: 'Bearer ' + token }
-    }).then(function (r) {
-      if (!r.ok) return null;
-      return r.json().then(function (j) {
-        return Array.isArray(j) ? j : null;
-      }, function () { return null; });
-    }, function () { return null; }).then(function (radky) {
-      if (radky) p.kdy = Date.now();
-      else if (tepPamet === p) tepPamet = null;
-      return radky;
+    return cti({ url: 'own-heartbeat' }, 'heartbeat', function () {
+      return dotazVlastni('/rest/v1/li_accounts?select=id,worker_seen_at,worker_status&active=eq.true');
     });
-    tepPamet = p;
-    return p.slib;
   }
 
-  /** Primy dotaz na VLASTNI projekt pres prihlaseni v appce
-      (Etalon.ucet), stejny vzor jako ctiTep vys. Audit li_actions
-      a nastaveni li_settings se nesynchronizuji skladem, takze se
-      ctou tudy. Bez relace nebo pri chybe vrati prazdno, ne chybu:
-      brany meri bez prihlaseni a konzole musi zustat cista. */
+  /** Vlastní audit/settings potřebují relaci. Pouze úspěšné pole je výsledek. */
   function dotazVlastni(path) {
-    var u = window.Etalon.ucet || null;
-    if (!u || !u.adresa || !u.token) return Promise.resolve([]);
-    var url, token;
-    try {
-      url = u.adresa();
-      token = u.token();
-    } catch (e) {
-      return Promise.resolve([]);
-    }
-    if (!url || !token) return Promise.resolve([]);
-    return window.fetch(url + path, {
-      headers: { apikey: u.klic(), Authorization: 'Bearer ' + token },
-      cache: 'no-store', redirect: 'error'
-    }).then(function (r) {
-      if (!r.ok) return [];
-      return r.json().then(function (j) {
-        return Array.isArray(j) ? j : [];
-      }, function () { return []; });
-    }, function () { return []; });
+    var u = window.Etalon.ucet, scope = kontext();
+    if (!u || !u.mam || !u.mam() || !u.token || !u.adresa || !u.klic) return Promise.reject({ unavailable: true });
+    var url = u.adresa(), token = u.token();
+    if (!url || !token) return Promise.reject({ unavailable: true });
+    return dotaz({ url: url, key: token, apikey: u.klic(), scope: scope }, path).then(pole);
   }
 
   function vetaTepe(radky) {
@@ -2619,6 +2594,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      true, když akci vzala, jinak false a volající jede dál. */
   function obsluzMistni(el, t) {
     var akce = t.dataset.akce || '';
+    if (akce === 'lauRetry') {
+      zapomen('');
+      var redraw = el._lauRedraw;
+      if (redraw) redraw(el);
+      return true;
+    }
     var id = t.dataset.id || '';
     if (akce === 'viceLeadu') {
       el.dataset.leadLimit = String((Number(el.dataset.leadLimit) || 50) + 50);
@@ -2827,11 +2808,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Změna připojení ve Settings platí okamžitě: staré odpovědi se
   // zapomenou, ať další kreslení neukazuje cizí projekt.
+  var ucet = window.Etalon.ucet;
+  if (ucet && ucet.priRelaci) ucet.priRelaci(zrusSoukromeCteni);
   D.pri(function () {
+    zrusSoukromeCteni();
     var s = spojeni();
     if (!s) {
       zapomen('');
-      tepPamet = null;
       posledniTep = null;
       posledniLeady = [];
       posledniPosilani = null;

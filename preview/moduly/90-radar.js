@@ -1253,7 +1253,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var s = D.db.seoData;
     if (!s || typeof s !== 'object' || Array.isArray(s)) {
       return { slova: [], audit: {}, linky: [], ai: [], gsc: [],
-               gscDen: '', gscCas: [], gscCasDen: '',
+               gscDen: '', gscCas: [], gscCasDen: '', gscImporty: [],
                stranky: [], onpage: {} };
     }
     return {
@@ -1265,6 +1265,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       gscDen: String(s.gscDen || ''),
       gscCas: Array.isArray(s.gscCas) ? s.gscCas : [],
       gscCasDen: String(s.gscCasDen || ''),
+      gscImporty: Array.isArray(s.gscImporty) ? s.gscImporty : [],
       stranky: Array.isArray(s.stranky) ? s.stranky : [],
       onpage: (s.onpage && typeof s.onpage === 'object') ? s.onpage : {}
     };
@@ -1448,28 +1449,69 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** GSC uchovava dve oddelene tabulky: dotazy a dny. Soucet dotazu
       neni soucet celeho webu (GSC cast dotazu anonymizuje), proto se
       nikdy nespojuji do jedne rady. Datum importu neni datum mereni. */
-  function seoParseGsc(text) {
+  // Provenance is bounded and private. Reject imports, never evict history.
+  var SEO_GSC_BATCHES = 32;
+  var SEO_GSC_BYTES = 2 * 1024 * 1024;
+  function seoLimityGsc() {
+    return { batches: SEO_GSC_BATCHES, bytes: SEO_GSC_BYTES, queries: SEO_GSC_STROP, days: 550 };
+  }
+  function seoGscDatum(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+    var d = new Date(value + 'T12:00:00Z');
+    return isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
+  }
+  function seoGscChyba(code, message) {
+    var e = new Error(message); e.code = code; return e;
+  }
+  function seoScopeGsc(meta) {
+    var out = {};
+    ['property', 'from', 'to', 'type'].forEach(function (key) {
+      var value = meta && meta[key];
+      if (value != null && typeof value !== 'string') throw seoGscChyba('gsc_metadata', 'Import metadata must be text.');
+      out[key] = value && value.trim() ? value.trim() : null;
+    });
+    if ((out.from && !seoGscDatum(out.from)) || (out.to && !seoGscDatum(out.to)) ||
+        (out.from && out.to && out.from > out.to)) throw seoGscChyba('gsc_metadata', 'Invalid import period.');
+    return out;
+  }
+
+  function seoParseGsc(text, metadata) {
+    var scope;
+    try { scope = seoScopeGsc(metadata); }
+    catch (e) { return { radky: [], chyba: e.message, code: e.code || 'gsc_invalid' }; }
+    var original = String(text || '');
+    if (new TextEncoder().encode(original).length > SEO_GSC_BYTES) {
+      return { radky: [], chyba: 'Import provenance byte limit exceeded.', code: 'gsc_limit' };
+    }
     var raw = String(text || '').replace(/^\uFEFF/, '');
     var prvni = raw.split(/\r?\n/)[0] || '';
     var del = prvni.indexOf('\t') >= 0 ? '\t' : (prvni.indexOf(';') >= 0 ? ';' : ',');
-    var tabulka = [], radek = [], bunka = '', citace = false;
-    // Delic i konec radku uvnitr uvozovek je obsah, ne novy sloupec.
+    var tabulka = [], radek = [], bunka = '', citace = false, poCitaci = false;
+    function chybaCsv(veta) { return { radky: [], preskoceno: 1, chyba: veta, code: 'gsc_csv' }; }
+    // Quoted whitespace/newlines are data. Quotes after text or text after a
+    // closing quote are malformed input, not permission to repair a query.
     for (var n = 0; n <= raw.length; n++) {
       var znak = raw[n];
-      if (znak === '"') {
-        if (citace && raw[n + 1] === '"') { bunka += '"'; n++; }
-        else citace = !citace;
-      } else if ((znak === del || znak === '\n' || znak === undefined) && !citace) {
-        radek.push(bunka.trim()); bunka = '';
+      if (citace) {
+        if (znak === undefined) return chybaCsv('Unclosed CSV quote');
+        if (znak === '"' && raw[n + 1] === '"') { bunka += '"'; n++; }
+        else if (znak === '"') { citace = false; poCitaci = true; }
+        else bunka += znak;
+      } else if (znak === del || znak === '\n' || znak === '\r' || znak === undefined) {
+        radek.push(bunka); bunka = ''; poCitaci = false;
         if (znak !== del) {
           if (radek.some(Boolean)) tabulka.push(radek);
           radek = [];
+          if (znak === '\r' && raw[n + 1] === '\n') n++;
         }
-      } else if (znak !== '\r') bunka += znak || '';
+      } else if (znak === '"' && !bunka && !poCitaci) citace = true;
+      else {
+        if (poCitaci || znak === '"') return chybaCsv('Invalid CSV quote placement');
+        bunka += znak;
+      }
     }
-    if (citace) return { radky: [], preskoceno: 1, chyba: 'Unclosed CSV quote' };
     if (!tabulka.length) return { radky: [], preskoceno: 0 };
-    function normal(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function normal(t) { return String(t).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
     var hlava = tabulka[0].map(normal);
     function sloupec(jmena) { return hlava.findIndex(function (h) { return jmena.indexOf(h) >= 0; }); }
     var den = sloupec(['date', 'datum', 'day', 'den']);
@@ -1477,6 +1519,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var klik = sloupec(['clicks', 'click', 'prokliky', 'kliky', 'kliknuti']);
     var imprese = sloupec(['impressions', 'imprese', 'zobrazeni']);
     var pozice = sloupec(['position', 'pozice', 'avg. position', 'average position', 'prumerna pozice']);
+    var extra = {
+      page: sloupec(['page', 'pages', 'top pages', 'url', 'stranka', 'stranky']),
+      country: sloupec(['country', 'zeme']), device: sloupec(['device', 'zarizeni'])
+    };
+    var scopeCols = {
+      property: sloupec(['property', 'site', 'site url']),
+      from: sloupec(['start date', 'from', 'period start']),
+      to: sloupec(['end date', 'to', 'period end']),
+      type: sloupec(['search type', 'type'])
+    };
     var maHlavu = den >= 0 || dotaz >= 0 || klik >= 0 || imprese >= 0;
     // Stare soubory bez hlavicky si zachovavaji puvodni poradi.
     if (!maHlavu) { dotaz = 0; imprese = 1; klik = 2; pozice = 3; }
@@ -1491,55 +1543,109 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var v = Number(t);
       return isFinite(v) && v >= 0 ? v : null;
     }
-    var ven = [], preskoceno = 0, orezano = 0, druh = den >= 0 ? 'dny' : 'dotazy';
+    var ven = [], preskoceno = 0, orezano = 0, druh = dotaz >= 0 ? 'dotazy' : 'dny';
     var limit = druh === 'dny' ? 550 : SEO_GSC_STROP;
     for (var i = maHlavu ? 1 : 0; i < tabulka.length; i++) {
-      var b = tabulka[i], c = cislo(b[klik]), imp = cislo(b[imprese]);
-      var key = String(b[den >= 0 ? den : dotaz] || '').trim();
-      var datum = den >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(key + 'T12:00:00Z') : null;
-      if (!key || c === null || imp === null || c > imp || (den >= 0 && (!datum || !isFinite(datum.getTime()) || datum.toISOString().slice(0, 10) !== key))) { preskoceno++; continue; }
+      var b = tabulka[i];
+      if (maHlavu && b.length !== hlava.length) return chybaCsv('CSV row has a different number of columns.');
+      var c = cislo(b[klik]), imp = cislo(b[imprese]);
+      var query = dotaz >= 0 ? String(b[dotaz] || '') : null;
+      var date = den >= 0 ? String(b[den] || '') : null;
+      if ((dotaz >= 0 && !query.trim()) || c === null || imp === null || c > imp ||
+          (den >= 0 && !seoGscDatum(date))) { preskoceno++; continue; }
+      var rowScope = {}, dimensions = {};
+      try {
+        Object.keys(scopeCols).forEach(function (key) {
+          var col = scopeCols[key], value = col >= 0 ? String(b[col] || '').trim() : null;
+          if (value && scope[key] && value !== scope[key]) throw seoGscChyba('gsc_metadata', 'CSV metadata conflicts with the supplied import scope.');
+          rowScope[key] = value || scope[key];
+        });
+        rowScope = seoScopeGsc(rowScope);
+        if (date && ((rowScope.from && date < rowScope.from) || (rowScope.to && date > rowScope.to))) {
+          throw seoGscChyba('gsc_metadata', 'CSV date is outside the supplied import period.');
+        }
+      } catch (e) { return { radky: [], chyba: e.message, code: e.code || 'gsc_invalid' }; }
+      if (dotaz >= 0) dimensions.query = query;
+      if (den >= 0) dimensions.date = date;
+      Object.keys(extra).forEach(function (key) {
+        if (extra[key] >= 0) dimensions[key] = b[extra[key]] || null;
+      });
       if (ven.length >= limit) { orezano++; continue; }
-      var r = { prokliky: Math.round(c), zobrazeni: Math.round(imp), pozice: cislo(b[pozice]) };
-      if (den >= 0) r.den = key;
-      else r.dotaz = key.slice(0, 120);
+      var r = { prokliky: Math.round(c), zobrazeni: Math.round(imp), pozice: cislo(b[pozice]),
+        gscScope: rowScope, gscDimensions: dimensions };
+      if (date !== null) r.den = date;
+      if (query !== null) r.dotaz = query;
       ven.push(r);
     }
-    if (den >= 0) {
-      // Opakovany den neni druhe mereni; posledni radek ho nahradi.
-      var dny = {};
-      ven.forEach(function (r) { dny[r.den] = r; });
-      ven = Object.keys(dny).sort().map(function (d) { return dny[d]; });
-    }
-    return { radky: ven, druh: druh, preskoceno: preskoceno, orezano: orezano };
+    return { radky: ven, druh: druh, preskoceno: preskoceno, orezano: orezano,
+      provenance: { csv: original, metadata: scope, headers: maHlavu ? tabulka[0].slice() : null } };
   }
 
-  // GSC import se pripojuje, neprepise. Duvod: soubor Dates a soubor
-  // Queries jsou dve tabulky a dva importy téhoz druhu jsou dve davky
-  // mereni. Prepsani by tise smazalo praci. Stejny den i stejny dotaz
-  // se prepise novym radkem, ostatni zustanou. Druha tabulka se
-  // nechape vubec. Strop se hlida po spojeni.
-  function seoUlozGsc(vysledek) {
-    var dnes = D.den(D.dnes());
-    ulozSeo(function (s) {
-      if (vysledek.druh === 'dny') {
-        var mapa = {};
-        (s.gscCas || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
-        (vysledek.radky || []).forEach(function (r) { if (r && r.den) mapa[r.den] = r; });
-        var dny = Object.keys(mapa).sort().map(function (d) { return mapa[d]; });
-        if (dny.length > 550) dny = dny.slice(-550);
-        s.gscCas = dny;
-        s.gscCasDen = dnes;
-      } else {
-        var dotazy = {};
-        (s.gsc || []).forEach(function (r) { if (r && r.dotaz) dotazy[r.dotaz] = r; });
-        (vysledek.radky || []).forEach(function (r) { if (r && r.dotaz) dotazy[r.dotaz] = r; });
-        var ven = Object.keys(dotazy).map(function (k) { return dotazy[k]; });
-        ven.sort(function (a, b) { return (b.prokliky - a.prokliky) || (b.zobrazeni - a.zobrazeni); });
-        if (ven.length > SEO_GSC_STROP) ven.length = SEO_GSC_STROP;
-        s.gsc = ven;
-        s.gscDen = dnes;
-      }
+  function seoGscKlic(row, kind, batch) {
+    var s = row.gscScope, known = s.property && s.from && s.to && s.type;
+    var dimensions = Object.keys(row.gscDimensions).sort().map(function (key) {
+      return [key, row.gscDimensions[key]];
     });
+    return JSON.stringify([kind, s.property, s.from, s.to, s.type, dimensions, known ? null : batch]);
+  }
+
+  // Every conflict and capacity check happens before D.zmen. Old unscoped rows
+  // are preserved verbatim; author/import date never supply missing scope.
+  function seoUlozGsc(vysledek) {
+    if (!vysledek || vysledek.chyba || !vysledek.provenance || !vysledek.radky.length) {
+      throw seoGscChyba((vysledek && vysledek.code) || 'gsc_invalid', (vysledek && vysledek.chyba) || 'No valid import provenance.');
+    }
+    var s = seoData(), batches = s.gscImporty.slice(), evidence = vysledek.provenance;
+    var same = batches.find(function (b) {
+      return b.csv === evidence.csv && JSON.stringify(b.metadata) === JSON.stringify(evidence.metadata);
+    });
+    if (same) return { batchId: same.id, reimport: true, rows: same.keys.length };
+    if (batches.length >= SEO_GSC_BATCHES) throw seoGscChyba('gsc_limit', 'Import batch limit reached. No history was removed.');
+    var counter = 1;
+    while (batches.some(function (b) { return b.id === 'gsc-' + counter; })) counter++;
+    var id = 'gsc-' + counter, field = vysledek.druh === 'dny' ? 'gscCas' : 'gsc';
+    var rows = s[field].slice(), known = Object.create(null), keys = [];
+    rows.forEach(function (r) { if (r && r.gscKey) known[r.gscKey] = r; });
+    vysledek.radky.forEach(function (r) {
+      var key = seoGscKlic(r, vysledek.druh, id), old = known[key];
+      if (old && (old.prokliky !== r.prokliky || old.zobrazeni !== r.zobrazeni || old.pozice !== r.pozice)) {
+        throw seoGscChyba('gsc_conflict', 'Import conflict: the same scoped row has different metrics. Original data was kept.');
+      }
+      if (!old) {
+        var copy = Object.assign({}, r, { gscKey: key });
+        rows.push(copy); known[key] = copy;
+      }
+      if (keys.indexOf(key) < 0) keys.push(key);
+    });
+    if (rows.length > (field === 'gscCas' ? 550 : SEO_GSC_STROP)) {
+      throw seoGscChyba('gsc_limit', 'Imported row limit reached. No history was removed.');
+    }
+    var batch = { id: id, csv: evidence.csv, metadata: evidence.metadata, headers: evidence.headers,
+      kind: vysledek.druh, keys: keys, importedAt: D.den(D.dnes()) };
+    batches.push(batch);
+    if (new TextEncoder().encode(JSON.stringify(batches)).length > SEO_GSC_BYTES) {
+      throw seoGscChyba('gsc_limit', 'Import provenance byte limit exceeded. No history was removed.');
+    }
+    ulozSeo(function (target) {
+      target[field] = rows;
+      target[field === 'gscCas' ? 'gscCasDen' : 'gscDen'] = batch.importedAt;
+      target.gscImporty = batches;
+    });
+    return { batchId: id, reimport: false, rows: keys.length };
+  }
+
+  // A missing batch never means all sites. Optional property is an exact filter.
+  function seoVyberGsc(batchId, property) {
+    var s = seoData(), batch = s.gscImporty.find(function (b) { return b.id === batchId; });
+    var keys = batch ? batch.keys : [], filterProperty = arguments.length > 1;
+    function match(row) {
+      if (!row || (batchId === 'legacy' ? !!row.gscKey : keys.indexOf(row.gscKey) < 0)) return false;
+      return !filterProperty || ((row.gscScope && row.gscScope.property) || null) === property;
+    }
+    return JSON.parse(JSON.stringify({ gsc: s.gsc.filter(match), gscCas: s.gscCas.filter(match),
+      batch: batch ? { id: batch.id, metadata: batch.metadata, headers: batch.headers,
+        kind: batch.kind, importedAt: batch.importedAt, rows: batch.keys.length } : null,
+      gscDen: batch ? batch.importedAt : '', gscCasDen: batch ? batch.importedAt : '' }));
   }
 
   /** Jiskra historie pres kresba.jiskra, vlna 17 faze 2. Drive byla
@@ -1725,20 +1831,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // vyber souboru, FileReader, parser, ulozit. Soubor se nejmenuje,
     // cte se obsah.
     if (akce === 'seoGsc') {
+      var auth = window.Etalon.ucet;
+      if (!auth || !auth.epoch || !auth.mam() || !auth.kdo().uid) {
+        rekni('Sign in before importing private Search Console data.'); return;
+      }
+      var epoch = auth.epoch();
+      function aktualniImport() {
+        return window.Etalon.ucet === auth && auth.epoch() === epoch && auth.mam();
+      }
       if (!window.FileReader) { rekni('The file would not open'); return; }
       var pole = document.createElement('input');
       pole.type = 'file';
       pole.accept = '.csv,text/csv';
       pole.onchange = function () {
+        if (!aktualniImport()) return;
         var soubor = pole.files && pole.files[0];
         if (!soubor) return;
         if (soubor.size > 5 * 1024 * 1024) { rekni('Use a CSV smaller than 5 MB'); return; }
         var ctecka = new FileReader();
         ctecka.onerror = function () {
+          if (!aktualniImport()) return;
           Z.cvak('chyba');
           rekni('The file would not read');
         };
         ctecka.onload = function () {
+          if (!aktualniImport()) return;
           try {
             var vysledek = seoParseGsc(String(ctecka.result));
             if (!vysledek.radky.length) {
@@ -1753,7 +1870,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             if (a) a.prekresli();
           } catch (e) {
             Z.cvak('chyba');
-            rekni('The file would not parse');
+            rekni((e && e.message) || 'The file would not parse');
           }
         };
         ctecka.readAsText(soubor);
@@ -1801,8 +1918,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'webKliky', zdroj.length ? seoCislo(kliky) : 'No data');
     pis(el, 'webImprese', zdroj.length ? seoCislo(imprese) : 'No data');
     pis(el, 'webCtr', imprese > 0 ? seoProcenta(kliky / imprese * 100) + ', computed' : 'n/a');
-    pis(el, 'webObdobi', zdroj.length ? pokryti : 'Import a Search Console CSV to start. Nothing is measured here.');
-    pis(el, 'webGscZdroj', dny.length ? dny.length + ' imported days with measured values. Latest import ' + D.datumKratce(s.gscCasDen || dny[dny.length - 1].den) + '. Import adds rows, it never replaces the other table.' :
+    pis(el, 'webObdobi', s.gscImporty.length ? 'Open SEO to select an import batch and property.' :
+      zdroj.length ? pokryti : 'Import a Search Console CSV to start. Nothing is measured here.');
+    pis(el, 'webGscZdroj', s.gscImporty.length ? 'Open SEO to select an import batch and property.' : dny.length ? dny.length + ' imported days with measured values. Latest import ' + D.datumKratce(s.gscCasDen || dny[dny.length - 1].den) + '. Import adds rows, it never replaces the other table.' :
       s.gsc.length ? 'Imported queries can exclude anonymised searches. Import Dates for site totals and trends. Import adds rows.' : 'Dates draws trends. Queries fills the table. Each import adds rows, importing one keeps the other.');
     var K = window.Etalon.kresba;
     if (!K || !K.cara) return;
@@ -1844,6 +1962,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       povinny) a preplneni (nad strop se zbytek secte do archivu). */
   function kresliWeb(el) {
     var s = seoData();
+    // The legacy panel has no batch/property selector. Clear only its read
+    // projection, never the stored rows or source CSV, rather than mix sites.
+    if (s.gscImporty.length) { s.gsc = []; s.gscCas = []; }
     var zdravi = seoZdravi(s.audit);
     var hotovoAudit = seoKontrolHotovo(s.audit);
 
@@ -1977,7 +2098,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
               '<span class="tab" role="cell">' + (r.zobrazeni > 0 ? seoProcenta(r.prokliky / r.zobrazeni * 100) : 'n/a') + '</span></div>';
           }).join('') + '</div><div class="pod mt1">Top ' + Math.min(10, top.length) + ' of ' + top.length + ' imported queries' +
           (s.gscDen ? '. Imported ' + esc(D.datumKratce(s.gscDen)) : '') + '.</div>'
-        : '<div class="pod mt1">Import the Queries CSV to see the searches bringing people to your site.</div>';
+        : '<div class="pod mt1">' + (s.gscImporty.length
+          ? 'Open SEO to select an import batch and property.'
+          : 'Import the Queries CSV to see the searches bringing people to your site.') + '</div>';
       if (gsc.dataset.slozeno !== kodGsc) { gsc.innerHTML = kodGsc; gsc.dataset.slozeno = kodGsc; }
     }
     seoDashboard(el, s);
@@ -2327,7 +2450,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pridejLink: seoPridejLink,
     pridejAi: seoPridejAi,
     parseGsc: seoParseGsc,
-    ulozGsc: seoUlozGsc,
+    ulozGsc: seoUlozGsc, vyberGsc: seoVyberGsc, limityGsc: seoLimityGsc,
     smazLink: seoSmazLink,
     smazAi: seoSmazAi,
     nastavZamer: seoNastavZamer,

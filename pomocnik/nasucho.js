@@ -12,6 +12,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const vm = require('vm');
 const rozpocet = require('./rozpocet');
 const fronta = require('./fronta');
 const oprava = require('./oprava');
@@ -34,7 +36,86 @@ function casPrague(denVTydnu, hodina) {
   return new Date(zaklad.getTime() + posun * 86400000 + (hodina - 2) * 3600000).getTime();
 }
 
-function main() {
+function izolovanyModul(jmeno, slozka, nacti) {
+  const module = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, jmeno), 'utf8'), {
+    module, exports: module.exports, __dirname: slozka,
+    require: nacti || function (id) {
+      if (id === 'fs' || id === 'path') return require(id);
+      throw new Error('Unexpected dependency: ' + id);
+    },
+    process: { pid: process.pid, getuid: process.getuid },
+    fetch: async function () { throw new Error('Network forbidden in nasucho'); }
+  }, { filename: jmeno });
+  return module.exports;
+}
+
+async function bezpecnost() {
+  for (const dostupny of [true, false]) {
+    let nacteni = 0;
+    const stub = { chromium: { launchPersistentContext: function () { throw new Error('Browser forbidden'); } } };
+    const modul = izolovanyModul('prohlizec.js', __dirname, function (id) {
+      if (id !== 'playwright') throw new Error('Unexpected dependency: ' + id);
+      nacteni++;
+      if (!dostupny) throw new Error('MODULE_NOT_FOUND');
+      return stub;
+    });
+    kontrola('lazy loader nic nenacita pri importu ' + dostupny, nacteni === 0);
+    const prvni = modul.nactiPlaywright();
+    kontrola('lazy loader zkusi require ' + dostupny, nacteni === 1);
+    kontrola('lazy loader vysledek ' + dostupny, prvni === (dostupny ? stub : null));
+    kontrola('lazy loader cache ' + dostupny, modul.nactiPlaywright() === prvni && nacteni === 1);
+    kontrola('loader nezapina live', modul.Prohlizec.liveHotovo() === false);
+  }
+  let dotazy = 0;
+  const browser = izolovanyModul('prohlizec.js', __dirname, function () { dotazy++; throw new Error('No dependencies allowed'); });
+  const dry = new browser.Prohlizec('/never-used', false);
+  await dry.otevri();
+  kontrola('dry invite neposila', (await dry.pozvi('https://example.test/')).poslano === false);
+  kontrola('dry zprava neposila', (await dry.zprava('https://example.test/', 'text')).poslano === false);
+  kontrola('dry schranka bez site', (await dry.prectiSchranku()).length === 0);
+  kontrola('dry open necte Playwright', dotazy === 0);
+  let liveChyba = '';
+  try { await new browser.Prohlizec('/never-used', true).otevri(); } catch (e) { liveChyba = e.message; }
+  kontrola('live open zustava blokovany pred loaderem', /neni hotove/.test(liveChyba) && dotazy === 0);
+
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'papayai-token-test-'));
+  try {
+    const modul = izolovanyModul('klient.js', temp);
+    const profil = path.join(temp, 'profil'), token = path.join(profil, 'token.json');
+    kontrola('chybejici token je null bez vytvareni profilu', modul.nactiTokeny() === null && !fs.existsSync(profil));
+    modul.ulozTokeny({ access: 'test-access', refresh: 'test-refresh' });
+    kontrola('profil je 700', (fs.statSync(profil).mode & 0o777) === 0o700);
+    kontrola('novy token je 600', (fs.statSync(token).mode & 0o777) === 0o600);
+    fs.chmodSync(profil, 0o755); fs.chmodSync(token, 0o644);
+    modul.ulozTokeny({ access: 'updated', refresh: 'updated-refresh' });
+    kontrola('stary profil zprisnen na 700', (fs.statSync(profil).mode & 0o777) === 0o700);
+    kontrola('stary token zprisnen na 600', (fs.statSync(token).mode & 0o777) === 0o600);
+    fs.chmodSync(token, 0o644);
+    kontrola('cteni vraci ulozeny token', modul.nactiTokeny().access === 'updated');
+    kontrola('cteni zprisni historicky token', (fs.statSync(token).mode & 0o777) === 0o600);
+    const mimo = path.join(temp, 'outside.json');
+    fs.writeFileSync(mimo, 'do not touch');
+    fs.unlinkSync(token); fs.symlinkSync(mimo, token);
+    let odmitl = false;
+    try { modul.ulozTokeny({ access: 'secret' }); } catch (e) { odmitl = true; }
+    kontrola('token symlink odmita', odmitl && fs.readFileSync(mimo, 'utf8') === 'do not touch');
+    kontrola('token symlink se necte', modul.nactiTokeny() === null);
+    fs.unlinkSync(token); fs.linkSync(mimo, token);
+    odmitl = false;
+    try { modul.ulozTokeny({ access: 'secret' }); } catch (e) { odmitl = true; }
+    kontrola('token hardlink odmita bez zapisu', odmitl && fs.readFileSync(mimo, 'utf8') === 'do not touch');
+    kontrola('token hardlink se necte', modul.nactiTokeny() === null);
+    fs.unlinkSync(token); fs.rmdirSync(profil);
+    const jiny = path.join(temp, 'outside'); fs.mkdirSync(jiny); fs.symlinkSync(jiny, profil);
+    odmitl = false;
+    try { modul.ulozTokeny({ access: 'secret' }); } catch (e) { odmitl = true; }
+    kontrola('profil symlink odmita bez zapisu', odmitl && fs.readdirSync(jiny).length === 0);
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+}
+
+async function main() {
+  await bezpecnost();
   /* 1. Rytmus. */
   for (let i = 0; i < 200; i++) {
     const p = rozpocet.nahodnaProdleva();
@@ -176,20 +257,21 @@ function main() {
   kontrola('renderer slozi msg2', !res.chyba && res.msg2.indexOf('Dobrý den,') === 0);
   kontrola('renderer slozi msg3', !res.chyba && res.msg3.indexOf('Podpis') > 0);
 
-  /* 13. Opener bez klice: deterministicky navrh, ktery projde
-     stejnym validatorem jako schvalene balicky. */
+  /* 13. Legacy opener je vypnuty i bez klice. Nesmi vytvorit
+     fallback draft; validaci pro Hunter meri opener-nasucho.js. */
   const opener = require('../zpravy/opener');
   kontrola('opener existuje', typeof opener.generujOpener === 'function');
   return opener.generujOpener({ lead: {}, firma: {} }, '').then(function (vysledek) {
-    kontrola('opener bez klice projde', !!(vysledek && vysledek.opener &&
-      opener.overOtevreny(vysledek.opener) === null));
+    kontrola('legacy opener je vypnuty bez fallbacku', !!(vysledek &&
+      vysledek.disabled === true && vysledek.code === 'LEGACY_OPENER_DISABLED' &&
+      typeof vysledek.chyba === 'string' && !Object.hasOwn(vysledek, 'opener')));
     console.log('NASUCHO ' + (hotovo - spatne) + ' z ' + hotovo + ' kontrol proslo.');
     process.exit(spatne ? 1 : 0);
   }, function () {
-    kontrola('opener bez klice projde', false);
+    kontrola('legacy opener je vypnuty bez fallbacku', false);
     console.log('NASUCHO ' + (hotovo - spatne) + ' z ' + hotovo + ' kontrol proslo.');
     process.exit(1);
   });
 }
 
-if (require.main === module) main();
+if (require.main === module) main().catch(function (e) { console.error('NASUCHO neocekavana chyba: ' + e.message); process.exitCode = 1; });

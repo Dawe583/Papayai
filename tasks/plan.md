@@ -44,7 +44,9 @@ Výsledkem není největší počet funkcí. Výsledkem je méně ručního pře
 
 Žádný time tracking ani hodinová sazba, účetnictví, payroll, univerzální týmový ERP, chat mezi uživateli, sociální feed, marketplace, placený fallback modelu ani automatické rozesílání. Nepřidáváme novou frameworkovou vrstvu jen pro efekty. WebGL, React rewrite a balík deseti UI knihoven nejsou podmínkou 3D vzhledu. PWA zůstává online-only pro provozní data; žádný návrat IndexedDB/offline-first.
 
-## 2. Co audit skutečně prokázal
+## 2. Co výchozí audit skutečně prokázal
+
+Tento oddíl je historický snapshot před implementací. Následné opravy a jejich přesný rozsah uvádí §2.1 a [aktuální task evidence](todo.md#stav-integrace-po-full55); původní nálezy se nemažou.
 
 - Inventura zachytila 277 verzovaných kódových, testovacích a platformních souborů v definovaném rozsahu, včetně 6 generovaných artefaktů. Inventura není tvrzení o ruční revizi každého řádku cizího minifikovaného bundlu.
 - Vizuální dráha zmapovala 41 routes a 2 sheets, pořídila 94 snímků. Všechny mobilní plochy prošla přes contact sheets, prioritní desktopové plochy detailně. Záchyt screenshotu sám nepotvrzuje kontrast ani všechny interakce.
@@ -57,6 +59,20 @@ Výsledkem není největší počet funkcí. Výsledkem je méně ručního pře
 - iOS je WKWebView obal. `papayai://` se střetává s http(s)-only auth/data guardem. Xcode MCP našlo projekt, ale `xcodebuild` na tomto stroji chybí.
 - Aktuální lokální Lighthouse anonymního shellu: Accessibility 93, Best Practices 100, SEO 60. SEO skóre aplikace není skóre webu dsak.tech. Metriky z localhost nejsou produkční Core Web Vitals.
 - Vercel read-only API uvádí pro auditovaný commit deployment READY v produkci. Přímá anonymní kontrola deployment URL vrátila 302; redirect/protection se neobcházela. Není to důkaz funkční produkční session. V tomto auditu nebyl deploy spuštěn.
+
+### 2.1 Následná implementace a aktuální release důkaz
+
+Aktualizace 23. září 2026: [ledger 83 úkolů](todo.md#stav-integrace-po-full55) nyní rozlišuje 22 planned, 37 in-progress, 4 implemented, 5 verified, 15 blocked a 0 activated. Žádné blanket dokončení ani produkční aktivace se nepřebírají z lokálních testů.
+
+- [Full53](/tmp/papayai-v101-release-full.log) skončil exit 0 na starším buildu `90b0a486ee045ba43341fcc169abac237d7ddfa8760a80837afd4c8b3d9a9971`.
+- Novější [full55](/tmp/papayai-v101-release55-full.log) skončil exit 1 na `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`: 54 PASS, pouze kompozice Runway 1920 FAIL (`zebr` 4 na 6). Kandidát není celý GREEN. Design diagnostikuje příčinu, root vlastní opravu/integraci; tolerance se nesnižují.
+- Integrované storage/session testy 36/36 a accessibility 9/9 prošly. Reduced motion respektuje initial/live preference, dokončení a focus; storage privacy neukazuje raw response body a ztracenou write odpověď drží jako unknown_commit bez blind retry. Další motion/menu/artifact testy jsou cílené důkazy, nikoli nový full PASS. Přesné logy jsou v [DAT](todo.md#evidence-dat), [ZOOM](todo.md#evidence-zoom) a [PUBLIC](todo.md#evidence-public).
+- Následný [runner20/20](/tmp/papayai-v101-runner-pin-green.log) a [scoped preflight](/tmp/papayai-v101-runner-pin-preflight.log) proběhly po full55, který ještě použil 18-test kontrakt. Pozdější test edit se nevydává za zpětnou součást stejného běhu.
+- [Opravený Vercel dry upload](/tmp/papayai-v101-integrated-upload-dry.json) obsahuje 23 povolených běžných souborů. Tři odhalené privátní soubory jsou vyloučené. Push, deploy ani promote dosud neproběhly; produkční public-only smoke zbývá.
+
+Po full55 byl rozšířen manifest na56 bran a integrovaná normalizace M.scroll pouze v měřicí bráně, včetně nové negativní kontroly. App hash zůstává `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`. [Cílený subset runner/kompozice-test/kompozice-motion/kompozice](/tmp/papayai-v101-composition-close.log) zatím nemá v tomto předání finální výsledek. Není to nový full56 PASS a úkolové stavy se tím neuzavírají.
+
+Lokální PG solo isolation zůstává RED. CAS/atomic workflow/restore, reálné DB/RPC/Realtime/Storage identity, fyzický WebKit/VoiceOver/OS klávesnice, desktop zoom, Pi inference a 48/72h soak, native signing a App Store nejsou uzavřené. Mobilní zákaz zoomu je novější výslovné rozhodnutí, nikoli neopravená accessibility chyba. Reduced motion již není označovaný za vypnutý; zbývající rozsah přístupnosti zůstává otevřený.
 
 ## 3. Výchozí implementační rozhodnutí a hranice oprávnění
 
@@ -72,7 +88,7 @@ Doporučený výchozí veřejný rozsah: crawler skóre, kategorie, počty probl
 
 ### D3. Nová vizuální smlouva a přístupnost
 
-Nové zadání na hluboký neumorphism má přednost před historickým plochým MUI popisem. Zachováme Space Grotesk, hlavní mřížku a rodinu Surface Den/Noc, pokud vizuální pilot neukáže konkrétní důvod změny. Doporučuji zrušit historický zákaz zoomu a podporovat zvětšení textu; jde o změnu dřívějšího vědomého rozhodnutí, proto musí být schválená, ne tiše propašovaná.
+Nové zadání na hluboký neumorphism má přednost před historickým plochým MUI popisem. Zachováme Space Grotesk, hlavní mřížku a rodinu Surface Den/Noc, pokud vizuální pilot neukáže konkrétní důvod změny. Novější výslovné zadání nahrazuje původní doporučení odstranit mobilní zákaz zoomu: **mobilní aplikace se NESMÍ zoomovat**. Zachovat viewport/pinch/gesture restrikce. Desktop 200% browser zoom/text je samostatná akceptace. Reduced motion zůstává povinný a nyní je implementovaný s cílenými testy; desktop/device ověření tím není splněné. Zákaz mobilního zoomu omezuje magnifikaci, proto nelze tvrdit univerzální zoom dostupnost ani bezvýhradnou a11y shodu.
 
 Na mobilu může být Pipeline zaměřená na jednu etapu, ale obsah se neztrácí a povrch komponent zůstává stejný. Pokud nové schválené IA pravidlo změní počet současně zobrazených komponent, nejprve aktualizovat produktovou smlouvu a testovací scénáře stejného režimu. Nikdy nezvýšit toleranci rozbitého layoutu jen proto, aby prošel.
 
@@ -80,8 +96,9 @@ Na mobilu může být Pipeline zaměřená na jednu etapu, ale obsah se neztrác
 
 Webové vydání, App Store kandidát a spuštění automatizací jsou tři samostatná schválení. Potřebujeme vlastníka Apple Developer účtu, signing přístup, platné provozní klíče doplněné bezpečně mimo chat a přesnou licenci/kvóty providerů. Žádná změna placeného tarifu, modelu nebo cizích Pi služeb bez samostatného souhlasu.
 
-Po následném uživatelském zadání volím doporučené varianty: bezpečný public SEO read model, legacy sdílení zachované a nové solo workspaces až po izolaci, action-first Pipeline a hluboký neumorphism. Zoom a reduced-motion budou výslovně podporované jako vědomá změna historické smlouvy, ne tichá výjimka. Začíná datová spolehlivost, vizuální pilot a oprava bran souběžně. Veřejný signup, produkční migrace, skutečný runtime canary a App Store submission potřebují ověřené přístupy a bezpečnostní předpoklady; obecný pokyn k práci je nenahrazuje.
+Po následném uživatelském zadání volím doporučené varianty: bezpečný public SEO read model, legacy sdílení zachované a nové solo workspaces až po izolaci, action-first Pipeline a hluboký neumorphism. Reduced motion a desktop zoom mají samostatnou akceptaci; pozdější uživatelské mobile NO ZOOM má přednost před starším mobile zoom doporučením. Začíná datová spolehlivost, vizuální pilot a oprava bran souběžně. Veřejný signup, produkční migrace, skutečný runtime canary a App Store submission potřebují ověřené přístupy a bezpečnostní předpoklady; obecný pokyn k práci je nenahrazuje.
 
+Uživatel následně výslovně povolil rootovi skutečný Vercel deploy po verifikaci konkrétního kandidáta. Toto oprávnění není důkaz provedení; aktuálně se čeká na vyřešení kompozice a uzavření kandidáta. Nezahrnuje automaticky produkční DB migraci, Pi activation ani Apple submission.
 
 ## 4. Architektura: zachovat jednoduchost, opravit hranice
 
@@ -226,7 +243,7 @@ Real work rows: identity, value, next action, last activity
 
 - Desktop: nad prací pouze titul, jedna primární akce, přepínače a kompaktní souhrn. Počet drah se přizpůsobí šířce. Při nedostatku místa je explicitní scroller nebo list, nikdy ne nečitelných šest zúžených sloupců.
 - Mobil: jedna zvolená etapa a její plnohodnotné pracovní řádky; stage navigator ukazuje počty a zvolenou etapu. Přepnutí nemění globální page scroll nečekaně. List všech odpovídajících položek je jeden krok vedle.
-- Návrhový cíl na 390x844 při 100% měřítku a běžném záznamu: první pracovní položka nebo empty state začíná do y=420px a první celá položka včetně hlavní akce je nad viditelným dockem. Další položky jsou dosažitelné vertikálně bez horizontálního page scrollu. Na 1440x1000 začne pracovní část do y=320px. Při 200% zoomu nebo otevřené OS klávesnici platí dostupnost/reflow/focus, ne současné vměstnání dvou karet; emulovaný touch není důkaz OS klávesnice. Toto jsou budoucí cíle, ne naměřené výsledky.
+- Návrhový cíl na 390x844 při 100% měřítku a běžném záznamu: první pracovní položka nebo empty state začíná do y=420px a první celá položka včetně hlavní akce je nad viditelným dockem. Další položky jsou dosažitelné vertikálně bez horizontálního page scrollu. Na 1440x1000 začne pracovní část do y=320px. Při desktopovém 200% zoomu nebo otevřené OS klávesnici platí dostupnost/reflow/focus, ne současné vměstnání dvou karet; emulovaný touch není důkaz OS klávesnice. Toto jsou budoucí cíle, ne naměřené výsledky.
 - Mobile dock, klávesnice a sticky stage bar si rezervují místo. Vertikální drag nesmí zabrat běžné posouvání stránky.
 
 ### 6.4 Smlouva pracovní položky
@@ -318,13 +335,13 @@ Znovu použít společné SVG kreslení a měření. Přidat graf jen tehdy, kdy
 
 Návrh: okamžitý stisk, návrat přibližně 180 až 240ms, přechod řádku 240 až 320ms. Animate pouze transform/opacity, pokud to stačí; ne těžký blur na celé obrazovce. Animace neblokuje vstup, nepronásleduje scroll a neoznamuje falešný úspěch před uložením.
 
-Doporučení pro schválení D3: respektovat `prefers-reduced-motion`, odstranit prostorové přesuny, ponechat okamžité změny stavu; povolit zoom. Historické rozhodnutí o zoomu/pohybu je otevřený konflikt, ne automaticky zrušená věta. V `forced-colors` mohou stíny zmizet, takže ovladatelnost drží viditelná hrana, systémové barvy a focus, nikoli pouze neumorfní reliéf.
+Platná smlouva D3: respektovat `prefers-reduced-motion`, odstranit volitelné prostorové přesuny a zachovat finální hodnoty, callbacky, focus a okamžité změny stavu. To je nyní implementované a cíleně ověřené. Desktop zoom se ověřuje samostatně. Novější explicitní mobile NO ZOOM zachovává mobilní pinch/gesture lock; jeho odstranění by bylo porušením zadání, ne opravou. V `forced-colors` mohou stíny zmizet, takže ovladatelnost drží viditelná hrana, systémové barvy a focus, nikoli pouze neumorfní reliéf.
 
 Cílově: text 4.5:1, důležité velké texty podle odpovídající normy, významové netextové prvky a focus 3:1; ovladače nejméně 44x44px. Současné brány ještě evidují malé cíle, takže tvrzení o plné 44px shodě by dnes bylo nepravdivé. Projektový 44px cíl je přísnější než pouhé minimum některých WCAG výjimek.
 
 ### 7.7 Matice responsive a anti-collision
 
-Povinné šířky: 320, 360, 375, 390, 402, 768, 1024, 1440, 1920. Den/Noc a zachované alternativní skiny se ověří podle jejich skutečně podporovaného rozsahu. Testy: dlouhý název, devítimístná částka, prázdný a velký seznam, dlouhá chyba, 200% zoom/text, touch, keyboard, otevřená klávesnice a safe area.
+Povinné šířky: 320, 360, 375, 390, 402, 768, 1024, 1440, 1920. Den/Noc a zachované alternativní skiny se ověří podle jejich skutečně podporovaného rozsahu. Testy: dlouhý název, devítimístná částka, prázdný a velký seznam, dlouhá chyba, desktop 200% zoom/text, negativní test zákazu mobilního pinch/gesture zoomu, touch, keyboard, otevřená klávesnice a safe area.
 
 Stránka nemá horizontální overflow. Úmyslně posuvný graf/tabulka má vlastní scroller, jasný okraj a keyboard ovládání; není to výjimka pro odříznuté popisky. Kontroluje se skutečný inkoust SVG, rohy, tooltip, focus ring, poslední položka nad dockem a obsah při scrollu, ne jen `scrollWidth === clientWidth`.
 
@@ -453,7 +470,7 @@ Privacy manifest, public policy a App Store Connect labels vycházejí z reáln�
 
 Podpora account creation vyžaduje dostupné smazání účtu v aplikaci a prokazatelný backend účinek. Reviewer dostane dokumentovaný omezený review přístup bez Davidových dat a bez fikčních záznamů zapečených do produktu. O způsobu dočasných testovacích účtů/data retention rozhodne vlastník; nezakládají se během tohoto auditu.
 
-Povinný fyzický test: menší iPhone, běžný iPhone, podporovaný iPad režim, VoiceOver, Dynamic Type/zoom dle smlouvy, keyboard, rotace, background/foreground, memory pressure, auth callback, logout, deletion, offline, sdílení a export. Potom interní TestFlight, externí pilot a teprve samostatné schválení submission. Metadata, screenshoty, support/privacy URL a review notes nesmí slibovat neexistující offline provoz ani automatické odesílání.
+Povinný fyzický test: menší iPhone, běžný iPhone, podporovaný iPad režim, VoiceOver, Dynamic Type dle smlouvy, potvrzení zákazu mobilního pinch/gesture zoomu, keyboard, rotace, background/foreground, memory pressure, auth callback, logout, deletion, offline, sdílení a export. Potom interní TestFlight, externí pilot a teprve samostatné schválení submission. Metadata, screenshoty, support/privacy URL a review notes nesmí slibovat neexistující offline provoz ani automatické odesílání.
 
 ## 12. Ověření a ochrana kvality
 
@@ -516,7 +533,7 @@ Odhad je řádově několik týdnů práce, ne jednodenní kosmetický patch. Da
 
 ### 13.2 Vlastnictví a merge
 
-V této plánovací fázi pracovaly přesně tři subagentní dráhy: design/Pipeline, funkce/data a provoz/App Store. Stejné tři posoudí závěrečný plán. Žádný čtvrtý agent ani vnuk.
+Historický plánovací audit měl tři odborné dráhy: design/Pipeline, funkce/data a provoz/App Store. Novější provozní limit je nejvýše dva současně aktivní subagenti, bez dalších potomků. Review může pokrýt všechny tři odbornosti postupně; nevyžaduje tři souběžné agenty. Aktuálně root vlastní kód/build/git/release, design diagnostiku kompozice a provozní dráha pouze tasks/plan.md a tasks/todo.md do předání.
 
 Při pozdější realizaci: jeden vlastník souboru. Zvlášť hlídat `data.js`, `sklad.js`, `40-obchod.js`, společné CSS a build výstupy. Frontendové screen úkoly, které sdílejí modul, nesmí editovat souběžně různí vlastníci. Sestavení pod jedním integračním zámkem; testy měří neměnný build hash. Po startu bran nepřestavovat pod jejich browsery.
 

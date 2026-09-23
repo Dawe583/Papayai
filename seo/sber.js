@@ -27,6 +27,7 @@
 
 const { SOUBORY, MEZE, UA, otisk, uloz, den, spi, konec, webyZProstredi } = require('./spolecne');
 const { extrakt } = require('./extrakt');
+const { randomUUID } = require('node:crypto');
 
 /* Verze extraktu. Hodnocení si ji ověří, aby nečetlo starý artefakt. */
 const VERZE = 1;
@@ -435,9 +436,25 @@ async function sber(volby) {
     stahni: v.stahni || globalThis.fetch,
     spi: v.spi || spi,
   };
-  const ven = { verze: VERZE, vzniklo: den(dnes), weby: [] };
+  const now = v.now || (() => new Date());
+  const ven = { verze: VERZE, vzniklo: den(dnes), weby: [], mereni: {
+    method: 'static-html-audit', method_version: '1.0.0',
+    run_id: v.run_id || (process.env.GITHUB_RUN_ID ? process.env.GITHUB_RUN_ID + '.' + (process.env.GITHUB_RUN_ATTEMPT || '1') : randomUUID()),
+    source_commit: v.source_commit || process.env.GITHUB_SHA || null,
+  } };
   for (const web of weby) {
     const w = await sberWebu(web, prostredi);
+    const measured = w.stranky.filter(page => page.html).length;
+    // Successful internal redirects are deliberately not extracted twice above.
+    // Keep HTTP/network/loop/limit failures, but do not call a final 200 a failure.
+    const failed = w.stranky.filter(page => !page.html && !(page.skoku > 0 && page.stav === 200 &&
+      !page.smycka && !page.prekroceno && !page.cizi)).length;
+    w.mereni = {
+      // Completion of this actual crawl, never the legacy content date or publication time.
+      measured_at: now().toISOString(), successful: w.stav === 'ok' && measured > 0,
+      measured_pages: measured, failed_pages: failed + (w.stav === 'chybi' && w.stranky.length === 0 ? 1 : 0),
+      discovered_pages: null,
+    };
     ven.weby.push(w);
     console.log('SEO: web ' + w.otisk.slice(0, 12) + ' stav ' + w.stav + ', stránek ' +
       w.stranky.length + ', dotazů ' + w.dotazu + '.');

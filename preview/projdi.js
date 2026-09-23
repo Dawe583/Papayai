@@ -182,18 +182,14 @@ async function okno(b, chyby) {
 // Vyrábějí se tady a nikde jinde, a je to jediné místo v repozitáři,
 // kde vůbec smějí být (CLAUDE.md, oddíl o vymyšlených datech). Do
 // repozitáře se z nich nic neukládá: funkce se pošle do stránky jako
-// text, spustí se před appkou, výsledek si sedne do localStorage toho
-// jednoho okna a s oknem zmizí.
+// text a po synchronním startupu appky explicitně importuje data do RAM.
+// Žádný business localStorage ani IndexedDB, ani obnovení starého archivu.
 //
-// Vyrábí se ve stránce, ne v Node, ze dvou důvodů. Data jsou vázaná na
-// dnešek, ne na pevné datum, takže musí vzniknout tam, kde běží appka,
-// jinak by průchod přes půlnoc počítal s včerejškem. A localStorage se
-// musí naplnit dřív, než appka přečte úložiště, což je při startu
-// synchronní: kdyby se data podstrčila až po spuštění, průchod by
-// nafotil prázdné obrazovky.
-//
-// Do IndexedDB se nesahá. Ta je v čerstvém okně prázdná a appka si ji
-// z nasazených dat dorovná sama při prvním uložení.
+// Vyrábí se ve stránce, ne v Node. Datum je vázané na dnešek ve stejném
+// prohlížeči jako výpočty appky, ne na pevné datum nebo čas Node procesu.
+// addInitScript nasadí DOMContentLoaded listener při každém reloadu.
+// page.goto/reload čekají na load, tedy až po tomto importu a překreslení.
+// Pokud se funkce volá po startupu přes page.evaluate, importuje hned.
 //
 // CO V NICH SMÍ STÁT, drží hlavička vyrobData() níž a je to od 3. září
 // 2026 přísné: slovo, které pojmenovává pole, nula, jediná částka
@@ -204,8 +200,8 @@ async function okno(b, chyby) {
 /** Zkušební databáze, vyrobená ve stránce. Musí mít tvar osiva z data.js,
     klíč po klíči; hlídá to porovnání s prázdnou appkou dole.
 
-    ČTE JI PĚT BRAN, NE JEDNA. Kromě tohohle průchodu si ji ze zdroje
-    projdi.js vyřezávají stul.js, shoda.js, kompozice.js a mezery.js,
+    ČTE JI VÍC BRAN. Kromě tohohle průchodu si ji ze zdroje vyřezávají
+    stul.js, shoda.js, kompozice.js, mezery.js, pretek.js a skeu-test.js,
     protože rozvržení se nedá měřit nad prázdnou obrazovkou: nejširší
     potomek plochy je pak nadpis a nejdelší próza je věta o tom, že tu
     nic není. Podpis funkce dole proto musí zůstat do písmene takový,
@@ -253,11 +249,19 @@ async function okno(b, chyby) {
     jako text, takže by na cokoli mimo sebe nedosáhla. */
 function vyrobData(vstup) {
   window.__osivo = null;
-  try {
-    localStorage.setItem(vstup.klic, JSON.stringify(data(vstup.verze)));
-  } catch (e) {
-    window.__osivo = 'výroba zkušebních dat selhala: ' + e.message;
+  // Init scripts run before the inline app. DOMContentLoaded follows that
+  // synchronous startup, so all existing extractors can keep addInitScript.
+  // The listener is registered again by Playwright on every page reload.
+  function nasad() {
+    try {
+      if (!window.Etalon || !window.Etalon.app || !window.Etalon.data) throw new Error('app startup incomplete');
+      window.Etalon.data.import(JSON.stringify(data(vstup.verze)));
+    } catch (e) {
+      window.__osivo = 'výroba zkušebních dat selhala: ' + e.message;
+    }
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nasad, { once: true });
+  else nasad();
 
   function data(verze) {
     var DEN = 86400000;
@@ -616,12 +620,8 @@ function vyrobData(vstup) {
   }
 }
 
-/** Zkušební data do stránky, dřív než se vykreslí první obrazovka. */
+/** Registrace fixture: po startupu do RAM, znovu při každém reloadu. */
 async function nasadZkusebni(p, chyby, klientu) {
-  if (!KLIC) {
-    chyby.push('CHYBA: klíč úložiště se v data.js nenašel, data se nemají kam nasadit');
-    return;
-  }
   if (!VERZE) {
     chyby.push('CHYBA: číslo verze se v data.js nenašlo, nad daty by se pustila migrace');
     return;
@@ -957,6 +957,7 @@ function malyServer(tymJson, seo) {
       res.end(JSON.stringify(vyrobSeoJson(seo.varianta)));
       return;
     }
+    if (cesta === '/seo-public.json') seo.verejnych++;
     const soubor = path.normalize(path.join(root, cesta === '/' ? 'index.html' : '.' + cesta));
     if (!soubor.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(soubor, (e, data) => {
@@ -970,7 +971,7 @@ function malyServer(tymJson, seo) {
 async function githubNadDaty(b, chyby, ukony) {
   // Varianta /seo.json a počet dotazů na něj; úkony níž variantu
   // přepínají a na dotazy čekají.
-  const seo = { varianta: 'verze2', dotazu: 0 };
+  const seo = { varianta: 'verze2', dotazu: 0, verejnych: 0 };
   const server = malyServer(vyrobTymJson(), seo);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const p = await okno(b, chyby);
@@ -1030,6 +1031,7 @@ async function githubNadDaty(b, chyby, ukony) {
     await p.evaluate(() => {
       // Isolated account scenarios require an authenticated owner, not the removed demo identity.
       window.Etalon.ucet.mam = () => true;
+      window.Etalon.ucet.kdo = () => ({ uid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
       const D = window.Etalon.data;
       D.nastavGh('david', 'zkouska-david');
       D.nastavGh('max', 'zkouska-max');
@@ -1063,103 +1065,55 @@ async function githubNadDaty(b, chyby, ukony) {
     };
     const OTISK_WEB = otiskWebu('web.test');
 
-    await zkusTymSam('seo-cteni: nepodporovaná verze zachová celý přibalený snímek', async () => {
-      const dorazil = await cekej(async () => seo.dotazu >= 1, 15000);
-      await p.waitForTimeout(400);
-      const s = await p.evaluate(() => window.Etalon.zvenku.seo());
-      if (!dorazil) throw new Error('čtečka se na /seo.json nezeptala, dotazů ' + seo.dotazu);
-      if (seoPredOdpovedi === null || JSON.stringify(s) !== seoPredOdpovedi) {
-        throw new Error('Nepodporovaná verze změnila přibalený snímek');
-      }
-      return 'dotazů ' + seo.dotazu + ', celý snímek zachován';
+    await zkusTymSam('seo-cteni: veřejný feed načte pouze allowlist a raw CRM audit vůbec nežádá', async () => {
+      const dorazil = await cekej(async () => seo.verejnych >= 1, 15000);
+      const r = await p.evaluate(() => {
+        const stav = window.Etalon.seoPublicFeed.get();
+        const legacy = window.Etalon.zvenku.seo();
+        const text = JSON.stringify({ stav, legacy });
+        const findings = legacy.weby.flatMap(web => web.nalezy || []);
+        return { status: stav.status, snapshot: stav.snapshot, legacy,
+          raw: /canonical míří|web\.test|padly\.test|mail@|000 000 000/.test(text) ||
+            findings.some(finding => finding.cesta !== '' || finding.oprava !== '' || finding.text !== finding.kod) };
+      });
+      if (!dorazil) throw new Error('čtečka se na /seo-public.json nezeptala, dotazů ' + seo.verejnych);
+      if (seo.dotazu !== 0) throw new Error('soukromý /seo.json byl načten, dotazů ' + seo.dotazu);
+      if (r.status !== 'ready' || !r.snapshot || r.snapshot.site_id !== 'dsak-tech' ||
+          r.snapshot.canonical_url !== 'https://www.dsak.tech/' || r.legacy.weby.length !== 1 || r.raw)
+        throw new Error('veřejný allowlist nebo legacy adaptér: ' + JSON.stringify(r));
+      return 'public dotazů ' + seo.verejnych + ', raw dotazů 0, jen dsak.tech aggregate';
     });
 
-    await zkusTymSam('seo-cteni: soubor s mailem, odkazem a telefonem projde bez nich a s přesnými počty po myčce', async () => {
-      seo.varianta = 'mail';
-      // Návrat sítě pustí čtení znovu (posluchač online v app.js,
-      // zvenkuNaplanuj): první čtení nebylo živé, tak čtečka nemlčí.
+    await zkusTymSam('seo-cteni: návrat sítě obnoví veřejný feed bez soukromých cest a nálezových textů', async () => {
+      const pred = seo.verejnych;
       await p.evaluate(() => window.dispatchEvent(new Event('online')));
-      const dorazil = await cekej(async () => seo.dotazu >= 2, 15000);
-      if (!dorazil) throw new Error('druhý dotaz na /seo.json nepřišel, dotazů ' + seo.dotazu);
-      const nacteno2 = await cekej(() => p.evaluate(() => window.Etalon.zvenku.seo().kdy !== ''), 10000);
-      if (!nacteno2) throw new Error('seo().kdy zůstalo prázdné po ' + seo.dotazu + ' dotazech');
-      const r = await p.evaluate(otisk => {
-        const zv = window.Etalon.zvenku;
-        const s = zv.seo();
-        const w = s.weby[0] || {};
-        const n = w.nalezy || [];
-        const dr = w.drift || [];
-        const texty = n.map(x => x.text + ' ' + x.oprava).join(' ') + ' ' + dr.map(x => x.text).join(' ');
-        const potize = [];
-        if (/@|www\.|https?:|\d{3} \d{3} \d{3}/.test(texty)) potize.push('v textech zůstal mail, odkaz nebo telefon: ' + texty);
-        const kody = n.map(x => x.kod).join(' ');
-        if (kody !== 'T05 S01 S07 O01') potize.push('nálezy ' + kody + ' místo T05 S01 S07 O01');
-        if (!n[0] || n[0].text !== 'canonical míří na cizí host nebo do smyčky') potize.push('text T05: ' + (n[0] && n[0].text));
-        if (!n[0] || n[0].oprava !== 'nastav canonical na vlastní adresu stránky, volej') potize.push('oprava T05: ' + (n[0] && n[0].oprava));
-        if (!n[1] || n[1].text !== 'title chybí') potize.push('text S01: ' + (n[1] && n[1].text));
-        const cesty = JSON.stringify(n.map(x => x.cesta));
-        if (cesty !== '["","","/sluzby","/galerie"]') potize.push('cesty ' + cesty);
-        if (dr.length !== 2 || dr[0].pravidlo !== 9 || dr[1].pravidlo !== 2 || dr[1].text !== 'canonical se změnil') potize.push('drift ' + JSON.stringify(dr));
-        if (s.weby.length !== 8) potize.push('webů ' + s.weby.length + ' místo 8');
-        const w1 = s.weby[1] || {};
-        if (w1.skore !== 100 || w1.stranek !== 0) potize.push('web se stavem chybi: skore ' + w1.skore + ', stranek ' + w1.stranek);
-        if (s.weby.filter(x => x.otisk === w1.otisk).length !== 1) potize.push('týž otisk prošel dvakrát');
-        if ('stopy' in w) potize.push('stopy se zkopírovaly do stavu appky');
-        if (!w.minule || w.minule.skore !== 51) potize.push('minule ' + JSON.stringify(w.minule));
-        if (!w.kategorie || w.kategorie.obsah.nahrada !== true || w.kategorie.technika.nahrada !== false) potize.push('nahrada kategorií ' + JSON.stringify(w.kategorie));
-        if (zv.seoProWeb(otisk) === null) potize.push('seoProWeb nenašel otisk web.test');
-        if (zv.seoProWeb('0'.repeat(64)) !== null) potize.push('seoProWeb vrátil web pro cizí otisk');
-        return { potize, kdy: s.kdy, nalezu: n.length, webu: s.weby.length, driftu: dr.length };
-      }, OTISK_WEB);
-      if (r.potize.length) throw new Error(r.potize.join('; '));
-      return 'dotazů ' + seo.dotazu + ', kdy ' + r.kdy + ', nálezů ' + r.nalezu +
-        ' (T05, S01, S07, O01), cesty bez hostu, drift ' + r.driftu + ', webů ' + r.webu + ' z 10, skóre 140 na 100';
+      const dorazil = await cekej(async () => seo.verejnych > pred, 15000);
+      if (!dorazil) throw new Error('opakovaný veřejný dotaz nepřišel, dotazů ' + seo.verejnych);
+      const r = await p.evaluate(() => {
+        const s = window.Etalon.zvenku.seo(), w = s.weby[0] || {};
+        return { webu: s.weby.length, skore: w.skore, stranek: w.stranek,
+          text: JSON.stringify(s), stav: window.Etalon.seoPublicFeed.get().status };
+      });
+      if (seo.dotazu !== 0 || r.webu !== 1 || r.skore !== 70 || r.stranek !== 29 || r.stav !== 'ready' ||
+          /web\.test|padly\.test|canonical míří|"cesta":"\//.test(r.text))
+        throw new Error('veřejný model po online: ' + JSON.stringify(r) + ', raw ' + seo.dotazu);
+      return 'public dotazů ' + seo.verejnych + ', raw 0, skóre 70, 29 stránek';
     });
 
-    await zkusTymSam('karta kpSeo kreslí skóre, priority s opravami, pokrytí a historii', async () => {
+    await zkusTymSam('karta kpSeo nikdy nepřipojí veřejný dsak report k jinému klientskému webu', async () => {
       await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k2'));
       await p.waitForTimeout(500);
-      // Otisk webu počítá crypto.subtle asynchronně a modul po něm
-      // překreslí (41-seo.js), tak se na číselník čeká.
-      const karta = await cekej(() => p.evaluate(() =>
-        !!document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .q-cifernik')), 5000);
       const k2 = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
-        const c = el && el.querySelector('.q-cifernik .hodnota');
-        const priority = Array.from(el.querySelectorAll(':scope > .row')).filter((r) =>
-          /^\d+\. /.test(r.textContent)).map((r) => r.textContent);
-        const kategorie = el.querySelector('[data-seo-detail="categories"]');
-        const historie = el.querySelector('[data-seo-detail="history"]');
-        const zbytek = el.querySelector('[data-seo-detail="remaining"]');
-        return { cifernik: c ? c.textContent : null, priority,
-          opravy: ['Set the canonical to the intended page URL.',
-            'Add a descriptive title, typically 50 to 60 characters.',
-            'Add appropriate alternative text for meaningful images.'].every((text, i) => priority[i] && priority[i].includes(text)),
-          kategorie: Array.from(kategorie.querySelectorAll(':scope > div.row > .k')).map((k) => k.firstChild.textContent),
-          historie: historie.textContent, zbytek: zbytek.textContent, zavreno: !zbytek.open,
-          pokryti: el.textContent.includes('Up to 30 findings and 50 pages'),
-          provider: el.querySelector('[data-seo-detail="capabilities"]').textContent };
+        return { text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '',
+          gauges: el ? el.querySelectorAll('.q-cifernik').length : -1,
+          details: el ? el.querySelectorAll('[data-seo-detail]').length : -1 };
       });
-      if (!karta || k2.cifernik !== '46') throw new Error('číselník ' + k2.cifernik);
-      // O01 a S07 mají tutéž závažnost i jednu cestu. Stabilní poslední
-      // klíč je kód: O01 před S07, nikoli pořadí v syrovém souboru.
-      if (k2.priority.length !== 3 || !['T05', 'S01', 'O01'].every((kod, i) => k2.priority[i].includes(kod)) || !k2.opravy)
-        throw new Error('priority nebo opravy: ' + JSON.stringify(k2.priority));
-      if (JSON.stringify(k2.kategorie) !== JSON.stringify(['technical', 'content', 'on-page', 'schema', 'speed', 'AI', 'images']) ||
-          !k2.pokryti || !k2.provider.includes('are not connected'))
-        throw new Error('pokrytí nebo poskytovatel: ' + JSON.stringify({ kategorie: k2.kategorie, pokryti: k2.pokryti, provider: k2.provider }));
-      if (!k2.historie.includes('51/100') || !k2.historie.includes('46/100') || !k2.historie.includes('matching paths only'))
-        throw new Error('historie neukazuje obě měření a meze');
-      if (!k2.zavreno || !k2.zbytek.includes('S07') || !k2.zbytek.includes('Review the title length; aim for 50 to 60 characters.') || !k2.zbytek.includes('Recorded value: 78'))
-        throw new Error('zbývající skupina bez opravy nebo zaznamenané délky');
-      const detail = p.locator('.view[data-view="klient-plus"] [data-p="kpSeo"] [data-seo-detail="remaining"]');
-      await detail.locator(':scope > summary').click();
-      if (!await detail.evaluate((el) => el.open)) throw new Error('rozbalení auditu nefunguje');
-      await p.evaluate(() => window.Etalon.app.prekresli());
-      if (!await detail.evaluate((el) => el.open)) throw new Error('překreslení zavřelo audit');
-      await detail.locator(':scope > summary').click();
-      if (await detail.evaluate((el) => el.open)) throw new Error('sbalení auditu nefunguje');
-      return '46, priority T05/S01/O01 podle závažnosti a cest, další S07 s hodnotou 78, anglické opravy, rozbalení, 7 kategorií, historie 51 na 46';
+      if (!k2.text.includes('Web not in the last SEO run') || k2.gauges !== 0 || k2.details !== 0 ||
+          /canonical|T05|S01|O01|dsak\.tech/.test(k2.text))
+        throw new Error('cizí klient dostal veřejný audit: ' + JSON.stringify(k2));
+      if (seo.dotazu !== 0) throw new Error('karta načetla raw /seo.json, dotazů ' + seo.dotazu);
+      return 'web.test bez auditu, 0 číselníků/detailů, raw dotazů 0';
     });
 
     await zkusTymSam('SEO přehled Radaru otevře audit existujícího klienta', async () => {
@@ -1209,7 +1163,7 @@ async function githubNadDaty(b, chyby, ukony) {
       return 'No web on file s polem; "nic" se neuložilo, WWW.Jiny.TEST/cesta jako https://www.jiny.test, karta: Web not in the last SEO run';
     });
 
-    await zkusTymSam('karta kpSeo: bez klienta prázdný stav a u webu se stavem chybi věta místo čísla', async () => {
+    await zkusTymSam('karta kpSeo: bez klienta i cizí web mají bezpečný prázdný stav', async () => {
       await p.evaluate(() => window.Etalon.app.jdi('klient-plus'));
       await p.waitForTimeout(400);
       const bez = await p.evaluate(() => {
@@ -1217,20 +1171,19 @@ async function githubNadDaty(b, chyby, ukony) {
         return b ? b.textContent : null;
       });
       if (bez !== 'No client selected') throw new Error('bez klienta: ' + JSON.stringify(bez));
-      // Otisk padly.test (stav chybi) se přiřadí klientovi k3.
       await p.evaluate(() => {
         window.Etalon.data.zmen(d => { d.klienti.forEach(k => { if (k.id === 'k3') k.web = 'https://padly.test'; }); });
         window.Etalon.app.jdi('klient-plus', 'k3');
       });
-      const text = () => p.evaluate(() => {
+      await p.waitForTimeout(500);
+      const k3 = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
-        return el ? el.innerText.replace(/\s+/g, ' ').trim() : '';
+        const b = el && el.querySelector('.prazdno b');
+        return { title: b ? b.textContent : null, text: el ? el.innerText : '' };
       });
-      const VETA = /^Site did not respond Run \d{4}-\d{2}-\d{2}$/;
-      await cekej(async () => VETA.test(await text()), 5000);
-      const k3 = await text();
-      if (!VETA.test(k3)) throw new Error('u webu se stavem chybi karta říká ' + JSON.stringify(k3));
-      return 'No client selected; k3 s webem padly.test: ' + k3;
+      if (k3.title !== 'Web not in the last SEO run' || /Site did not respond|Run \d{4}/.test(k3.text))
+        throw new Error('cizí web dostal stav neveřejného auditu: ' + JSON.stringify(k3));
+      return 'No client selected; padly.test: Web not in the last SEO run';
     });
 
     await zkusTym('čtečka tym.json drží zákryt týdnů lidí s kořenovými', () => {

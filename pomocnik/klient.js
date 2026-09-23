@@ -24,21 +24,52 @@ function cestaTokenu() {
   return path.join(adresarProfilu(), 'token.json');
 }
 
+/* Umask ani mode pri writeFile neopravi starsi soubor. Prava se nastavi
+   na otevrenem descriptoru pred ctenim/zapisem, bez nasledovani symlinku. */
+function otevriToken(prava) {
+  const profil = adresarProfilu();
+  fs.mkdirSync(profil, { recursive: true, mode: 0o700 });
+  const adresar = fs.lstatSync(profil);
+  if (!adresar.isDirectory() || (process.getuid && adresar.uid !== process.getuid())) {
+    throw new Error('Nebezpecny profil tokenu.');
+  }
+  fs.chmodSync(profil, 0o700);
+  const fd = fs.openSync(cestaTokenu(), prava | fs.constants.O_NOFOLLOW, 0o600);
+  try {
+    const soubor = fs.fstatSync(fd);
+    if (!soubor.isFile() || soubor.nlink !== 1 || (process.getuid && soubor.uid !== process.getuid())) {
+      throw new Error('Nebezpecny soubor tokenu.');
+    }
+    fs.fchmodSync(fd, 0o600);
+    return fd;
+  } catch (e) {
+    fs.closeSync(fd);
+    throw e;
+  }
+}
+
 function ulozTokeny(tokeny) {
-  fs.mkdirSync(adresarProfilu(), { recursive: true });
-  fs.writeFileSync(cestaTokenu(), JSON.stringify({
+  const obsah = JSON.stringify({
     access: tokeny.access || '',
     refresh: tokeny.refresh || '',
     kdy: new Date().toISOString()
-  }, null, 2) + '\n');
+  }, null, 2) + '\n';
+  const fd = otevriToken(fs.constants.O_WRONLY | fs.constants.O_CREAT);
+  try {
+    fs.ftruncateSync(fd, 0);
+    fs.writeFileSync(fd, obsah);
+  } finally { fs.closeSync(fd); }
 }
 
 function nactiTokeny() {
+  let fd;
   try {
-    return JSON.parse(fs.readFileSync(cestaTokenu(), 'utf8'));
+    if (!fs.existsSync(adresarProfilu())) return null;
+    fd = otevriToken(fs.constants.O_RDONLY);
+    return JSON.parse(fs.readFileSync(fd, 'utf8'));
   } catch (e) {
     return null;
-  }
+  } finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 
 function Klient(url, klic) {

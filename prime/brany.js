@@ -10,7 +10,7 @@
      prime-agent --autonomous-gate "node prime/brany.js" \
                  --autonomous-gate-timeout-ms 900000
 
-   Jeden příkaz, ale bran je patnáct. Tenhle skript je ten jeden příkaz:
+   Jeden příkaz pro udržovaný seznam bran. Tenhle skript je ten jeden příkaz:
    pustí je v pořadí od nejlevnější k nejdražší, každou do vlastního
    souboru, vypíše tabulku a skončí kódem první brány, která nevrátila
    nulu. Strop se nastavuje schválně vysoko: výchozích pět minut
@@ -59,22 +59,64 @@ const KOREN = path.resolve(__dirname, '..');
    snímku. Kdo běh zastaví po prvním pádu, ušetří nejvíc právě tímhle
    pořadím. */
 const BRANY = [
+  { klic: 'runner', prikaz: 'node', argumenty: ['prime/brany-test.js'], co: 'fail-closed kontrakt runneru bez skutečných child bran' },
   { klic: 'build', prikaz: 'python3', argumenty: ['preview/build.py'],
     co: 'appka a galerie se složí, žádné vymyšlené jméno neprojde' },
   { klic: 'fikce', prikaz: 'python3', argumenty: ['preview/fikce.py'], rozsah: souboryFikce,
     co: 'kde leží vymyšlené záznamy v appce a v galerii' },
+  { klic: "session", prikaz: "node", argumenty: ["preview/session-nasucho.js"], co: "source VM: auth identity a session" },
+  { klic: "storage-privacy", prikaz: "node", argumenty: ["--test", "preview/storage-privacy-test.cjs"], co: "source VM: private errors and unknown writes" },
+  { klic: "accessibility", prikaz: "node", argumenty: ["--test", "preview/accessibility-nasucho.cjs"], co: "built: reduced motion and mobile zoom lock" },
+  { klic: "gh-session", prikaz: "node", argumenty: ["preview/gh-session-nasucho.js"], co: "source VM: GitHub import identity" },
+  { klic: "fixture", prikaz: "node", argumenty: ["preview/fixture-regression-test.cjs"], co: "built: RAM fixture a restart bez persistence" },
+  { klic: "pipeline", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built"], co: "built: Pipeline geometrie" },
+  { klic: "pipeline-navigation", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation"], co: "built: scope, stage union a finance" },
+  { klic: "pipeline-responsive", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation", "--responsive"], co: "built: 20 responsive Pipeline stavů" },
+  { klic: "shoda-pipeline", prikaz: "node", argumenty: ["preview/shoda-pipeline-test.cjs"], co: "built: All/List a přesná negativní kontrola" },
+  { klic: "gsc-scope", prikaz: "node", argumenty: ["preview/gsc-scope-nasucho.js"], co: "source VM: GSC property a batch scope" },
+  { klic: "gsc-ui", prikaz: "node", argumenty: ["preview/gsc-ui-nasucho.js"], co: "source browser: GSC import race" },
+  { klic: "lautomation", prikaz: "node", argumenty: ["preview/lautomation-nasucho.js"], co: "source VM: fail-closed Automation čtení" },
+  { klic: "lautomation-browser", prikaz: "node", argumenty: ["preview/lautomation-browser-test.cjs"], co: "source browser: Automation retry a identity" },
+  { klic: "seo-public-bootstrap", prikaz: "node", argumenty: ["--test", "seo/public-bootstrap-nasucho.js"], co: "source tmp: Python build public input a strict JSON boundary, bez artifact writes" },
+  { klic: "seo-public", prikaz: "node", argumenty: ["seo/public-nasucho.js"], co: "source: veřejná projekce a allowlist" },
+  { klic: "seo-public-feed", prikaz: "node", argumenty: ["seo/public-feed-nasucho.js"], co: "source: veřejný feed a last-good" },
+  { klic: "seo-public-view", prikaz: "node", argumenty: ["seo/public-view-nasucho.js"], co: "source: veřejný view model" },
+  { klic: "seo-public-artifact", prikaz: "node", argumenty: ["seo/public-artifact-nasucho.js"], co: "source builder in-memory: public privacy, nikoli release build" },
+  { klic: "seo-public-browser", prikaz: "node", argumenty: ["preview/public-seo-browser-test.cjs"], co: "built: veřejné SEO a private Studio" },
+  { klic: "seo-public-publisher", prikaz: "node", argumenty: ["seo/public-zapis-nasucho.js"], co: "source tmp: atomický public publisher" },
+  { klic: "sw", prikaz: "node", argumenty: ["preview/sw-nasucho.js"], co: "source VM: service worker" },
+  { klic: "vercel-config", prikaz: "node", argumenty: ["preview/vercel-config-test.cjs"], co: "source: Vercel artifact policy" },
+  { klic: "install-node", prikaz: "node", argumenty: ["hunter/systemd/install-node-nasucho.js"], co: "source tmp: pinned Node installer" },
+  { klic: "helper", prikaz: "node", argumenty: ["pomocnik/nasucho.js"], co: "source mock: helper fail-closed" },
+  { klic: "retired-opener", prikaz: "node", argumenty: ["zpravy/opener-nasucho.js"], co: "source mock: retired legacy opener" },
+  { klic: "retired-edge", prikaz: "deno", argumenty: ["test", "supabase/functions/lovec-hunt/nasucho_test.ts"], co: "native Deno: retired Edge bez allow flags" },
   { klic: 'projdi', prikaz: 'node', argumenty: ['preview/projdi.js'],
     co: 'nula k opravě, nula chyb v konzoli, prázdná appka bez potíží' },
   { klic: 'elevace', prikaz: 'node', argumenty: ['preview/elevace.js'],
     co: 'stíny mimo žebřík' },
   { klic: 'check', prikaz: 'node', argumenty: ['preview/check.js'],
     co: 'nula problémových obrazovek, nula textu pod kontrastní laťkou' },
-  { klic: 'shoda', prikaz: 'node', argumenty: ['preview/shoda.js'],
-    co: 'shoda kresby na 402 a na 1440' },
+  { klic: 'shoda', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne'],
+    co: 'přísná shoda kresby na 402 a na 1440' },
+  { klic: 'shoda-skeu', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne', '--skeu'],
+    co: 'přísná shoda skeuomorfní kresby' },
+  { klic: 'skeu', prikaz: 'node', argumenty: ['preview/skeu-test.js'], co: 'skeuomorfní geometrie a stavy' },
+  { klic: 'grafy', prikaz: 'node', argumenty: ['preview/grafy-test.js'], co: 'regrese grafů' },
+  { klic: 'soucastky', prikaz: 'node', argumenty: ['preview/soucastky-test.js'], co: 'regrese součástek' },
+  { klic: 'vzhled', prikaz: 'node', argumenty: ['preview/vzhled-test.js'], co: 'preference vzhledu' },
+  { klic: 'shoda-test', prikaz: 'node', argumenty: ['preview/shoda-test.js'], co: 'přesnost měření shody' },
+  { klic: 'kompozice-test', prikaz: 'node', argumenty: ['preview/kompozice-test.js'], co: 'regrese kompozice' },
+  { klic: 'kompozice-motion', prikaz: 'node', argumenty: ['preview/kompozice-motion-test.cjs'], co: 'built: scroll-linked reveal and real 1px negative controls' },
+  { klic: 'control-states', prikaz: 'node', argumenty: ['preview/control-states-test.js'], co: 'stavy ovladačů' },
+  { klic: 'console-design', prikaz: 'node', argumenty: ['preview/console-design-test.js'], co: 'konzolový design' },
+  { klic: 'ux-states', prikaz: 'node', argumenty: ['preview/ux-states-test.js', '--built'], co: 'UX nad sestaveným artefaktem' },
   { klic: 'pretek', prikaz: 'node', argumenty: ['preview/pretek.js'],
     co: 'nic nepřetéká, šest tříd nálezu ve čtyřech kombinacích' },
-  { klic: 'lovec', prikaz: 'node', argumenty: ['lovec/nasucho.js'],
-    co: 'Lovec nasucho, celý řetěz proti falešné binárce' },
+  { klic: 'hunter', prikaz: 'node', argumenty: ['hunter/nasucho.js'],
+    co: 'Hunter nasucho, bez produkční sítě a zápisů' },
+  { klic: 'mozek', prikaz: 'node', argumenty: ['hunter/mozek-nasucho.js'], co: 'pevný model a API kontrakt' },
+  { klic: 'outreach', prikaz: 'node', argumenty: ['hunter/outreach-nasucho.js'], co: 'draft-only Outreach' },
+  { klic: 'install', prikaz: 'node', argumenty: ['hunter/systemd/install-nasucho.js'], co: 'instalační guard bez host writes' },
   { klic: 'tym', prikaz: 'node', argumenty: ['tym/nasucho.js'],
     co: 'Tým nasucho' },
   { klic: 'seo', prikaz: 'node', argumenty: ['seo/nasucho.js'],
@@ -135,6 +177,10 @@ const ROHATKY = ['MEZERY_ZNOVU', 'KOMPOZICE_ZNOVU', 'PRETEK_ZNOVU'];
 function prostrediBezRohatek() {
   const e = Object.assign({}, process.env);
   for (const jmeno of ROHATKY) delete e[jmeno];
+  if (!e.PLAYWRIGHT_PATH) {
+    try { e.PLAYWRIGHT_PATH = require.resolve('playwright', { paths: [KOREN] }); }
+    catch (_) { /* A browser child still fails closed when its dependency is absent. */ }
+  }
   return e;
 }
 
@@ -165,7 +211,10 @@ function doba(ms) {
 }
 
 function main() {
-  const zadane = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const list = argv.includes('--list'), preflight = argv.includes('--preflight');
+  if (list && preflight) { console.error('brany: zvolte list nebo preflight.'); process.exit(64); }
+  const zadane = argv.filter(arg => !['--list', '--preflight'].includes(arg));
   const vybrane = zadane.length
     ? BRANY.filter((b) => zadane.indexOf(b.klic) >= 0)
     : BRANY;
@@ -177,27 +226,38 @@ function main() {
     process.exit(64);
   }
 
+  const label = zadane.length ? 'SUBSET: dílčí ověření, nikoli úplná release sada.' : 'FULL manifest';
+  if (list) {
+    console.log('INVENTORY ONLY, žádná brána nebyla spuštěna. ' + label);
+    for (const b of vybrane) console.log(b.klic + ': ' + b.prikaz + ' ' + b.argumenty.join(' ') + ' | ' + b.co);
+    process.exit(0);
+  }
+  const script = b => b.prikaz === 'deno' || b.argumenty[0] === '--test' ? b.argumenty[1] : b.argumenty[0];
+  // Povinná chybějící brána nesmí vrátit zelenou. Kontrola celé vybrané
+  // sady před buildem neplýtvá časem na artefakt, který nelze ověřit.
+  const chybi = vybrane.filter((b) => !fs.existsSync(path.join(KOREN, script(b))));
+  if (!vybrane.length || chybi.length) {
+    console.error('brany: preflight selhal; nic se nespustilo.');
+    for (const b of chybi) console.error('brany: chybí ' + script(b));
+    process.exit(1);
+  }
+
+  if (preflight) {
+    console.log('PREFLIGHT ONLY: vybrané gate soubory existují; žádná brána nebyla spuštěna. ' + label);
+    console.log('Runtime prerequisites: node, python3; Deno test vyžaduje deno na PATH. Browser gates vyžadují PLAYWRIGHT_PATH nebo installed playwright.');
+    process.exit(0);
+  }
+
   const kam = fs.mkdtempSync(path.join(os.tmpdir(), 'prime-brany-'));
   const prostredi = prostrediBezRohatek();
   const radky = [];
   let kodBehu = 0;
 
   console.log('Brány Papayai, výstupy v ' + kam);
+  console.log(label);
   console.log('');
 
   for (const brana of vybrane) {
-    const cesta = path.join(KOREN, brana.argumenty[0]);
-
-    /* Chybějící soubor není pád brány. Sada se v čase mění (seo/nasucho.js
-       vznikl až ve vlně 18) a obal, který kvůli nenapsané bráně zastaví
-       celý autonomní běh, by lhal o stavu appky. Řádek v tabulce ale
-       zůstane, aby chybějící brána nebyla neviditelná. */
-    if (!fs.existsSync(cesta)) {
-      radky.push({ klic: brana.klic, kod: 'chybí', posledni: brana.argumenty[0] +
-        ' v repozitáři není', doba: '' });
-      continue;
-    }
-
     const zacatek = Date.now();
     const soubor = path.join(kam, brana.klic + '.txt');
     const argumenty = brana.rozsah ? brana.argumenty.concat(brana.rozsah()) : brana.argumenty;
@@ -218,6 +278,7 @@ function main() {
        jako pád, protože nespuštěná brána nic netvrdí. */
     const kod = hotovo.error ? 1 : (hotovo.status === null ? 1 : hotovo.status);
     if (hotovo.error) fs.appendFileSync(soubor, '\nbrany: ' + hotovo.error.message + '\n');
+    if (hotovo.signal) fs.appendFileSync(soubor, '\nbrany: signál ' + hotovo.signal + '\n');
 
     radky.push({
       klic: brana.klic,

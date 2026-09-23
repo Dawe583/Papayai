@@ -380,6 +380,21 @@ const USAZENI = (Number((ZDROJ_POHYBU.match(/var PRICHOD_HOTOV = (\d+)/) || [])[
 
 /** Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
     na nic z Node a všechno si nese ve vstupu. */
+// Compare the same job population on both devices. Default Board still has
+// mandatory coverage in pipeline-design-test.cjs --navigation (all stage union,
+// identities and scoped money). No selector exclusions or tolerance changes.
+const NASTAV_STAV = (view) => {
+  if (view !== 'pipeline') return { view, layout: 'default' };
+  const active = document.querySelector('.view.on');
+  for (const selector of ['[data-crm-scope="all"]', '[data-crm-layout="list"]']) {
+    const button = active && active.querySelector(selector);
+    if (!button) throw new Error('Pipeline comparison state missing: ' + selector);
+    button.click();
+    if (button.getAttribute('aria-pressed') !== 'true') throw new Error('Pipeline comparison state not applied: ' + selector);
+  }
+  return { view, scope: 'all', layout: 'list' };
+};
+
 const ZMER = (vstup) => {
   const view = document.querySelector('.view.on');
   if (!view) return null;
@@ -665,6 +680,8 @@ if (require.main === module) (async () => {
       for (const { v } of cile) {
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
         if (SKEU) await p.evaluate(() => document.body.classList.add('plochy'));
+        const state = await p.evaluate(NASTAV_STAV, v);
+        if (v === 'pipeline') console.log('UI state ' + zar.sirka + '/' + jmenoSkinu + ': ' + JSON.stringify(state));
         // Příchod obrazovky je animace a obdélníky i barvy během ní lžou.
         await p.waitForTimeout(USAZENI);
         /* DOJEZD PŘÍCHODU, ABY SE MĚŘIL KLID, NE PŘÍJEZD. P.najezd
@@ -922,4 +939,4 @@ if (require.main === module) (async () => {
   process.exit(chyby.length || (PRISNE && rozdilu) ? 1 : 0);
 })();
 
-module.exports = { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU };
+module.exports = { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU, NASTAV_STAV };

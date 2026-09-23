@@ -44,7 +44,7 @@
       vlna(el)                 průběh zvuku, vrací start a stop
      svetlo()                 prázdné dveře, odlesk podle náklonu zrušila
                               doktrína 20. srpna, viz oddíl SVĚTLO níž
-     bezPohybu()              vždycky false, vypínače pohybu už nejsou
+     bezPohybu()              systémová předvolba omezeného pohybu
 
    Vlna 15 (2. září), přeneseno z motion.dev (Motion 13.4.0, dokumentace
    motion.dev/docs čtená 1. září), každá funkce s citací v komentáři
@@ -66,7 +66,7 @@
      tahni(el, hosty, volby)  přeskládání tažením nad prerovnej
      hlidejSmycky(korenec)    smyčky mimo obraz stojí (třída stoji)
      jiskry(el)               šest teček akcentu z tlačítka
-     volitelny()              vždycky true, viz komentář u funkce
+     volitelny()              opak systémové předvolby omezeného pohybu
 
    PREROVNEJ, PRESUN A PREPNI MĚLY K 1. ZÁŘÍ NULA VOLÁNÍ v modulech
    i v app.js (grep přes preview/moduly a app.js), takže FLIP při
@@ -98,13 +98,12 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 
-  // Brána zkratek zůstala kvůli 21 místům, která se jí ptají, ale je
-  // trvale otevřená: dřív hlídala systémové snížení pohybu a plochý
-  // režim, dnes pohyb nevypíná nic. Rozhodnutí Davida ze 14. srpna
-  // (docs/16-backlog.md, položka 7). Záhlazovací stuby v modulech
-  // (bezPohybu: return true) se schválně nemění: použijí se, jen když
-  // pohyb.js v sestavení chybí, a pak je zkratka jediné, co dává smysl.
-  function bezPohybu() { return false; }
+  // VIS-08 supersedes the historical always-on policy. Query at use time so
+  // changes made in system settings apply without an application reload.
+  function bezPohybu() {
+    return !!(window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function jeCifra(z) { return z >= '0' && z <= '9'; }
 
@@ -438,6 +437,7 @@ window.Etalon = window.Etalon || {};
     cancelAnimationFrame(el.__pocetRam);
     var zacatek = 0;
     function snimek(t) {
+      if (bezPohybu()) { dosadni(); return; }
       if (!zacatek) zacatek = t;
       var p = Math.min(1, (t - zacatek) / POCET_DOBA);
       // Standardní easeInOut, kubika odpovídající --ease z etalon.css
@@ -686,7 +686,7 @@ window.Etalon = window.Etalon || {};
 
   function cekaniPodOhybem(plocha) {
     zrusCekani(plocha);
-    if (!window.IntersectionObserver) return;
+    if (bezPohybu() || !window.IntersectionObserver) return;
     var stage = plocha.closest('.stage') || plocha;
     var vyska = stage.clientHeight;
     if (!(vyska > 0)) return;
@@ -1037,7 +1037,7 @@ window.Etalon = window.Etalon || {};
 
     function krok(t) {
       if (!bezi) return;
-      // bezPohybu() vrací dneska vždycky false, takže rozestup je 40 ms.
+      // Reduced motion uses the immediate visual state instead of a stagger.
       // Větev na 125 ms tu zůstává, aby se nemuselo hledat druhé místo,
       // kdyby se ztišení pohybu někdy vrátilo.
       var rozestup = bezPohybu() ? 125 : 40;
@@ -1733,7 +1733,7 @@ window.Etalon = window.Etalon || {};
   var PRESUN_MERITKO = 0.01; // podíl délek, pod tím je to táž délka
 
   function umiPrehrat(el) {
-    return !!(el && typeof el.animate === 'function');
+    return !bezPohybu() && !!(el && typeof el.animate === 'function');
   }
 
   function zmer(prvky) {
@@ -2098,7 +2098,7 @@ window.Etalon = window.Etalon || {};
     // list a rolování je v appce nejčastější událost vůbec. Uklidí se
     // jedině plocha, na které vlek doopravdy visí, tedy po přepnutí
     // kůže za jízdy.
-    if (!document.body.classList.contains('plochy')) {
+    if (bezPohybu() || !document.body.classList.contains('plochy')) {
       if (pl.classList.contains('vlecen')) vlekZrus(pl);
       return;
     }
@@ -2821,23 +2821,22 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // VOLITELNÝ POHYB
   //
-  // vkus.md P6 (prefers-reduced-motion: jen krytí do 0,2 s) a P8 (slabý
-  // stroj, hardwareConcurrency do 4, vynechat volitelné animace)
-  // repozitář vědomě NEZAVÁDÍ: rozhodnutí Davida ze 14. srpna
-  // (docs/16-backlog.md, položka 7; docs/03-design.md, oddíl Pohyb:
-  // "Systémové snížení pohybu se NErespektuje"). Recepty, které by se
-  // tím vypínaly (sdílený prvek, jiskry, náklon, přejezd), stojí za
-  // touhle jedinou branou, aby se rozhodnutí dalo obrátit na jednom
-  // řádku; dokud se neobrátí, vrací true. Rozhodnutí je Davidovo,
-  // ne agentovo, a zapisuje se do docs/38-vlna15.md jako otevřená
-  // otázka.
+  // The approved VIS-08 contract removes optional motion when requested.
+  // Immediate state changes, keyboard focus and completion callbacks remain.
   // ============================================================
 
-  function volitelny() { return true; }
+  function volitelny() { return !bezPohybu(); }
 
   // Odezva na dotek a doraz seznamu se nikde nevolají, ty se jen
   // nasadí. Musí být na dokumentu dřív, než se objeví první obrazovka,
   // jinak by první ťuknutí do appky nemělo pod prstem nic.
+  // Settle in-flight effects without cancelling business completion promises.
+  if (window.matchMedia) {
+    var pohybMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var pohybZmena = function (e) { if (e.matches) dojedVse(); };
+    if (pohybMedia.addEventListener) pohybMedia.addEventListener('change', pohybZmena);
+    else if (pohybMedia.addListener) pohybMedia.addListener(pohybZmena);
+  }
   nasadOdezvu();
   nasadDoraz();
   // Setrvačnost listu je na témže místě a ze stejného důvodu: kdyby se

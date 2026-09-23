@@ -56,7 +56,7 @@
       ]
     },
     {
-      "source": "/seo.json",
+      "source": "/seo-public.json",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
       ]

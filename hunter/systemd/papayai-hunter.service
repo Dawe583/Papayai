@@ -12,12 +12,12 @@ StateDirectory=papayai-hunter
 StateDirectoryMode=0700
 RuntimeDirectory=papayai-hunter
 RuntimeDirectoryMode=0700
-WorkingDirectory=/opt/papayai-runtime
+WorkingDirectory=/opt/papayai-runtime/current
 EnvironmentFile=/etc/papayai-runtime/nvidia.env
 EnvironmentFile=/etc/papayai-runtime/database.env
 EnvironmentFile=/etc/papayai-runtime/hunter.env
 Environment=HUNTER_DATA_DIR=/var/lib/papayai-hunter
-ExecStart=/usr/bin/flock -n -E 75 /run/papayai-hunter/run.lock /usr/bin/node --dns-result-order=ipv4first /opt/papayai-runtime/hunter/beh.js
+ExecStart=/usr/bin/flock -n -E 75 /run/papayai-hunter/run.lock /opt/papayai-runtime/node-current/bin/node --dns-result-order=ipv4first /opt/papayai-runtime/current/hunter/beh.js
 TimeoutStartSec=90min
 TimeoutStopSec=30
 KillMode=control-group

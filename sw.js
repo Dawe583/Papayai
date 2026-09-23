@@ -11,7 +11,7 @@
    výstup stejně jako index.html. Ruční krok, na který se zapomíná,
    není pojistka: změna appky musí změnit i obsluhu, aby install znovu
    předkešoval aktuální stránku a activate odstranil starou keš. */
-const KES = 'etalon-d59811ca4520';
+const KES = 'etalon-1788e007359d';
 
 /* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
    deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly
@@ -38,7 +38,7 @@ const ZAKLAD = [
    cache: 'no-store' obchází jen HTTP keš, ne Cache Storage, kterou
    obsluhuje tenhle soubor. Výjimka na cestu je proto jediná záruka, že
    se nová verze ukáže hned a stará kopie nikde nezůstane. */
-const ZVENKU = ['/tym.json', '/seo.json'];
+const ZVENKU = ['/tym.json', '/seo.json', '/seo-public.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
@@ -47,7 +47,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((jmena) => Promise.all(jmena.filter((j) => j !== KES).map((j) => caches.delete(j))))
+      .then((jmena) => Promise.all(jmena.filter((j) => j.startsWith('etalon-') && j !== KES).map((j) => caches.delete(j))))
       .then(() => self.clients.claim())
   );
 });
@@ -81,7 +81,7 @@ self.addEventListener('fetch', (e) => {
 
   // Data zvenku jdou mimo obsluhu. Offline se požadavek nepovede a appka
   // pak poctivě ukáže, že externí snímek není dostupný.
-  if (ZVENKU.indexOf(url.pathname) >= 0) return;
+  if (ZVENKU.indexOf(url.pathname) >= 0 || url.pathname.endsWith('/seo-public.json')) return;
 
   const jeStranka = req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html');

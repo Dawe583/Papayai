@@ -587,120 +587,13 @@ window.Etalon = window.Etalon || {};
 
   var db = null;
   var posluchaci = [];
-  var idb = null;
   var zapisCeka = null;
   var pripojeno = false;
 
-  // Stejná past jako u KLIC výš, a horší: tohle je hlavní úložiště, KLIC
-  // je jen záchrana, když IndexedDB není. Jméno databáze zůstává 'etalon'.
-  // indexedDB.open() na neznámé jméno nespadne, tiše založí prázdnou
-  // databázi, takže by se přejmenování projevilo jako prázdná appka, ne
-  // jako chyba. Backlog v docs/16-backlog.md varoval jen před KLIC, tenhle
-  // řádek tam chyběl, proto stojí varování i tady.
-  var DB_JMENO = 'etalon';
-  var SKLAD = 'stav';
-
-  /* ZÁPADKA NA JEDNO ZAVOLÁNÍ. onblocked a onsuccess se NEVYLUČUJÍ:
-     onblocked přijde, když v jiné kartě běží appka nad starší verzí
-     databáze, a jakmile ta karta skončí, upgrade doběhne a nad TOUŽ
-     žádostí se ozve i onsuccess. Bez západky se hotovo() zavolalo
-     dvakrát a s ním celé pripoj(): podruhé se přečetl obsah IndexedDB
-     a přepsal db, takže všechno, co člověk mezitím v appce napsal,
-     zmizelo bez hlášky. Změřeno na dvou kartách nad verzí 10 a 11:
-     hotovo() 2x, druhý běh zahodil zápis z první minuty.
-
-     Zvítězí první odpověď, tedy null z onblocked, a appka jede dál
-     nad localStorage. Je to poctivější než čekat na cizí kartu: kdyby
-     ta zůstala otevřená, appka by se nenastartovala vůbec. */
-  function otevriIDB(hotovo) {
-    if (!window.indexedDB) { hotovo(null); return; }
-    var zadost;
-    var odpovezeno = false;
-    function odpovez(v) {
-      if (odpovezeno) return;
-      odpovezeno = true;
-      hotovo(v);
-    }
-    try { zadost = indexedDB.open(DB_JMENO, VERZE); } catch (e) { odpovez(null); return; }
-    zadost.onupgradeneeded = function (e) {
-      var d = e.target.result;
-      if (!d.objectStoreNames.contains(SKLAD)) d.createObjectStore(SKLAD);
-    };
-    zadost.onsuccess = function () {
-      // Spojení, které přijde pozdě, se musí ZAVŘÍT. Otevřená a nikým
-      // nedržená databáze blokuje upgrade další kartě a je to táž past,
-      // ze které jsme se právě dostali, jen o kolo dál.
-      if (odpovezeno) { try { zadost.result.close(); } catch (e) {} return; }
-      odpovez(zadost.result);
-    };
-    zadost.onerror = function () { odpovez(null); };
-    zadost.onblocked = function () { odpovez(null); };
-  }
-
-  function ctiIDB(hotovo) {
-    if (!idb) { hotovo(null); return; }
-    try {
-      var t = idb.transaction(SKLAD, 'readonly');
-      var z = t.objectStore(SKLAD).get(KLIC);
-      z.onsuccess = function () { hotovo(z.result || null); };
-      z.onerror = function () { hotovo(null); };
-    } catch (e) { hotovo(null); }
-  }
-
-  /* ZÁPIS DO IndexedDB TU STÁVAL A ODEŠEL 31. SRPNA. Funkce pisIDB()
-     zapisovala celou databázi do objektového úložiště; vlna 13 ji
-     přestala volat, protože na disk nesmí obsah, a nechala ji tu ležet.
-     Nikdo ji nevolal: změřeno hledáním jména pisIDB přes celé preview/,
-     jediný výskyt byl její vlastní hlavička. Mrtvý kód, který umí uložit
-     data na disk, je na tomhle místě horší než jinde: příště ho někdo
-     najde a zavolá v dobré víře, že tudy cesta vede. Otevření
-     (otevriIDB), čtení (ctiIDB) i vyprázdnění (zahodIDB) zůstávají,
-     ta trojice se pořád používá na jedno poslední vyzvednutí. */
-
-  function zLocalStorage() {
-    try {
-      var syrove = localStorage.getItem(KLIC);
-      return syrove ? JSON.parse(syrove) : null;
-    } catch (e) { return null; }
-  }
-
-  /* ============================================================
-     DATA NA DISK UŽ NEJDOU, VLNA 13
-
-     DAVIDOVO ZADÁNÍ z 31. srpna, doslova: "vsechna data ktera zadat do
-     aplikace ja, nebo nekde jiny byly ulozene stale v databazi a kazdy
-     uzivatel je videl, nic z dat se nesmi ukladat na pc."
-
-     RUŠÍ TO ROZHODNUTÍ Z BACKLOGU. docs/16-backlog.md, bod 1 mezi
-     potvrzenými rozhodnutími, říká "Supabase je zdroj pravdy, IndexedDB
-     zůstává jako plnohodnotná místní kopie, takže appka jede dál i bez
-     signálu". David to teď obrátil a je to jeho appka; zapisuje se to
-     sem, ne aby se doktrína přepsala potichu.
-
-     CO SE TÍM ZTRÁCÍ, POCTIVĚ. Appka přestává jet bez signálu. Kdo
-     zapíše zakázku v metru, uvidí ji na displeji, ale do databáze
-     odejde až se signálem, a když prohlížeč mezitím zavře, je pryč.
-     Do téhle vlny by ji zachránila místní kopie; ta odchází.
-
-     CO SE NEZTRÁCÍ. Data v paměti běžící appky zůstávají, jen se
-     nezapisují na disk. Přístroj tedy funguje normálně po celou dobu,
-     co je okno otevřené.
-
-     CO NA DISKU ZŮSTÁVÁ. Trojí, a ani jedno není zadaná data:
-       1. Relace přihlášení, tedy token Supabase. Bez něj by se člověk
-          přihlašoval po každém načtení stránky.
-       2. Volba vzhledu (Den, Noc, podle systému) a příznak, že člověk
-          už viděl úvod. Je to nastavení PŘÍSTROJE, ne obsah, a musí
-          platit dřív, než se stihne cokoliv stáhnout, jinak by appka
-          při každém startu blikla Dnem.
-       3. Nic dalšího.
-
-     ČTE SE JEŠTĚ JEDNOU, PAK SE MAŽE. Kdo appku používal do téhle vlny,
-     má data v IndexedDB a v localStorage. Zahodit je bez varování by
-     znamenalo smazat lidem faktury, takže se při prvním startu po téhle
-     změně naposledy přečtou, vyzvednou nahoru a teprve pak se místní
-     kopie smaže. Dělá to vyzvedniAZahod() níž.
-     ============================================================ */
+  // SEC07: normal startup reads device preferences only. Historical business
+  // archives (localStorage etalon-data and IndexedDB etalon) have no verified
+  // owner. Do not read, migrate, overwrite or delete them here. Recovery needs
+  // a separate, explicit owner-validated flow; it is not a cold-start fallback.
 
   /* Klíč pro nastavení PŘÍSTROJE. Vlastní, aby se nedal splést s daty:
      co leží pod ním, není obsah, ale volba vzhledu a příznak úvodu. */
@@ -745,14 +638,6 @@ window.Etalon = window.Etalon || {};
       Zatím to nikdo nečte a je to v pořádku: police je pojistka pro
       ruční prohlídku v konzoli, ne součástka obrazovky. */
   function zPolice(klic) { return klic ? POLICE[klic] : POLICE; }
-
-  /* Místní kopie z doby před vlnou 13. Přečte se jednou a zahodí se,
-     viz oddíl výš. Vrací data, nebo nic, když už žádná nejsou. */
-  function vyzvedniAZahod() {
-    var stara = zLocalStorage();
-    try { localStorage.removeItem(KLIC); } catch (e) {}
-    return stara;
-  }
 
   /* ============================================================
      ZBYTEK PO VYMYŠLENÉM OSIVU, KTERÝ MIGRACI 8 UTEKL
@@ -1547,57 +1432,11 @@ window.Etalon = window.Etalon || {};
     return x;
   }
 
-  /** Připojení k úložišti. Než doběhne, appka ukazuje, že přístroj hledá
-      signál. Volá se jednou, na začátku. */
+  /** Mark the empty in-memory store ready. Supabase supplies business data;
+      historical disk archives remain untouched until verified recovery. */
   function pripoj(hotovo) {
-    if (pripojeno) { hotovo(db); return; }
-    otevriIDB(function (spojeni) {
-      idb = spojeni;
-      ctiIDB(function (data) {
-        var x = migruj(data);
-        // POSLEDNÍ ČTENÍ ZE STARÉ MÍSTNÍ KOPIE. Od vlny 13 není
-        // IndexedDB úložištěm dat (viz oddíl DATA NA DISK UŽ NEJDOU);
-        // otevírá se jedině proto, aby se z ní vyzvedlo, co v ní po
-        // předchozích verzích zůstalo, a hned se zahodila. Kdo appku
-        // otevírá poprvé, nenajde tam nic a tahle větev neudělá nic.
-        //
-        // BERE SE JEN TO, CO JE VĚTŠÍ. Rychlý start už mohl vyzvednout
-        // kopii z localStorage; kdyby se přes ni nasadila starší kopie
-        // z IndexedDB, byl by to krok zpátky. Rozhoduje počet záznamů,
-        // ne datum: datum zápisu se nikde nedrží.
-        if (x && kusu(x) > kusu(db)) db = x;
-        if (x) zahodIDB();
-        // Stín se zahazuje, protože se právě mohla vyměnit celá
-        // databáze. Kdyby zůstal ten z rychlého startu, porovnával by se
-        // nový obsah proti staré kopii a rozdíl by šel do fronty jako
-        // změna, která se nestala; v nejhorším i jako náhrobek.
-        stin = null;
-        pripojeno = true;
-        hotovo(db);
-      });
-    });
-  }
-
-  /** Kolik záznamů dohromady, přes všechny kolekce. Slouží jedině
-      k rozhodnutí, která ze dvou starých kopií je ta plnější. */
-  function kusu(x) {
-    if (!x) return -1;
-    var n = 0;
-    Object.keys(x).forEach(function (k) {
-      if (k.charAt(0) === '_') return;
-      if (Object.prototype.toString.call(x[k]) === '[object Array]') n += x[k].length;
-    });
-    return n;
-  }
-
-  /** Vyprázdní starou místní kopii v IndexedDB. Volá se jednou, hned po
-      tom, co se z ní vyzvedlo, co v ní bylo. */
-  function zahodIDB() {
-    if (!idb) return;
-    try {
-      var t = idb.transaction(SKLAD, 'readwrite');
-      t.objectStore(SKLAD).clear();
-    } catch (e) {}
+    pripojeno = true;
+    hotovo(db);
   }
 
   /* HLÁŠKA O NEZDAŘENÉM ZÁPISU TU STÁVALA A ODEŠLA 31. SRPNA spolu
@@ -2214,6 +2053,20 @@ window.Etalon = window.Etalon || {};
      SOUČTY nahoru a dolu ZŮSTÁVAJÍ. Jsou to součty za život přístroje,
      a vyčištění dat život přístroje nekončí; navíc jsou to jediná
      čísla, ze kterých se pozná, že to nahoru vůbec někdy teklo. */
+  function resetRelace() {
+    var n = db && db.nastaveni || {};
+    var nove = osivo();
+    ZARIZENI_KLICE.forEach(function (k) {
+      if (n[k] !== undefined) nove.nastaveni[k] = n[k];
+    });
+    clearTimeout(zapisCeka);
+    db = nove;
+    stin = null;
+    tichoPocet = 0;
+    // Session reset is not a business mutation and must never queue deletes.
+    posluchaci.forEach(function (fn) { fn(db); });
+  }
+
   function skladPrenes(stary) {
     if (!stary || typeof stary !== 'object') return;
     db._sklad = {
@@ -6401,20 +6254,9 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // Rychlý start. IndexedDB je asynchronní a čekat na ni znamená skoro
-  // vteřinu prázdné obrazovky. localStorage je synchronní, takže se
-  // z něj poslední známý stav přečte hned a appka má co kreslit dřív,
-  // než se úložiště vůbec otevře. IndexedDB je pak autorita a případný
-  // rozdíl se dorovná překreslením, které uživatel nepozná.
-  /* RYCHLÝ START. Do vlny 13 se tady četla místní kopie dat a byla to
-     autorita do doby, než doběhne IndexedDB. Od vlny 13 se místo toho
-     naposledy VYZVEDNE stará kopie (a rovnou zahodí, viz oddíl DATA NA
-     DISK UŽ NEJDOU), takže kdo appku používal dřív, o data nepřijde
-     a nová data už na disk nepadnou.
-
-     Nastavení přístroje se přes to přelije zvlášť: vzhled a příznak
-     úvodu musí platit od prvního snímku, jinak appka blikne Dnem. */
-  db = migruj(vyzvedniAZahod()) || osivo();
+  // Cold start never attaches a historical business archive to the current
+  // account. The only disk input below is the explicit device preference list.
+  db = osivo();
   (function () {
     var z = zeZarizeni();
     if (!z) return;
@@ -6540,7 +6382,7 @@ window.Etalon = window.Etalon || {};
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 
-    zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
+    zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti, resetRelace: resetRelace,
     uloz: uloz, pripoj: pripoj,
 
     // Doběhl pripoj()? Ptá se na to preview/sklad.js, aby první stažení

@@ -20,9 +20,16 @@ const { bezSite } = require('./sit');
       document.body.append(host);
     });
     for (const skin of ['den', 'noc']) {
-      await page.evaluate(s => { document.body.className = 'app plochy skin-' + s; }, skin);
-      const secondary = page.locator('#control-states .tichy');
       await page.mouse.move(0, 0);
+      await page.evaluate(async s => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        document.body.className = 'app plochy skin-' + s;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, skin);
+      // Skin and focus transitions are paint only. Measure the resting target,
+      // never an interpolated frame left by the preceding skin.
+      await page.waitForTimeout(260);
+      const secondary = page.locator('#control-states .tichy');
       const resting = await secondary.evaluate(el => ({
         shadow: getComputedStyle(el, '::before').boxShadow,
         height: el.getBoundingClientRect().height

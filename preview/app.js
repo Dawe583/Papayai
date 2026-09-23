@@ -27,6 +27,27 @@ window.Etalon = window.Etalon || {};
 
   var D = window.Etalon.data;
 
+  // The public report renders without waiting for authentication or private sync.
+  if (window.Etalon.seoPublicView) window.Etalon.seoPublicView.mount();
+  if (window.Etalon.seoPublicFeed) window.Etalon.seoPublicFeed.refresh();
+
+  // Bind the local GitHub vault before a session change can reload this shell.
+  if (window.Etalon.gh && window.Etalon.gh.pripojRelaci) window.Etalon.gh.pripojRelaci();
+
+  // One reload discards private module closures as well as the rendered DOM.
+  // Same-user token refresh does not emit this event. Reload retains the
+  // current origin, including the native scheme; never navigate to a URL
+  // supplied by a session or an external page.
+  var relaceRestartuje = false;
+  if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(function () {
+      if (relaceRestartuje) return;
+      relaceRestartuje = true;
+      document.body.replaceChildren();
+      location.reload();
+    });
+  }
+
   // ============================================================
   // SPOUSTEC PRACOVNIHO MENU
   //
@@ -171,9 +192,9 @@ window.Etalon = window.Etalon || {};
         autoResize: false,      // s naiveDimensions není ResizeObserver potřeba
         autoRaf: true,
         allowNestedScroll: true, // pás reportu a outreache si roluje sám
-        // Davidovo slovo: žádné vypínání pohybu, ani přes snížení
-        // pohybu v systému. Default knihovny je true, proto natvrdo.
-        respectReducedMotion: false
+        // VIS-08 restores the system motion preference. Native scrolling is
+        // used while reduced motion is active; keep this fallback consistent.
+        respectReducedMotion: true
       });
     }
     /** Nasadí plynulost na plochu právě příchozího pohledu. Stará
@@ -182,17 +203,27 @@ window.Etalon = window.Etalon || {};
     function zapni(pohled) {
       if (hlavni) { hlavni.destroy(); hlavni = null; }
       var stage = pohled && pohled.querySelector('.screen > .stage');
-      if (naStole() && window.Lenis && stage) hlavni = udelej(stage);
+      if (naStole() && !snizenyPohyb() && window.Lenis && stage) hlavni = udelej(stage);
     }
     function zapniDesku(stage) {
       vypniDesku();
-      if (naStole() && window.Lenis && stage) deska = udelej(stage);
+      if (naStole() && !snizenyPohyb() && window.Lenis && stage) deska = udelej(stage);
     }
     function vypniDesku() {
       if (deska) { deska.destroy(); deska = null; }
     }
     return { zapni: zapni, zapniDesku: zapniDesku, vypniDesku: vypniDesku };
   })();
+
+  if (window.matchMedia) {
+    var pohybMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var pohybZmena = function () {
+      Plynule.zapni(aktualni ? pohledy[aktualni] : null);
+      Plynule.zapniDesku(plocha && plocha.classList.contains('on') ? plocha.querySelector('.stage') : null);
+    };
+    if (pohybMedia.addEventListener) pohybMedia.addEventListener('change', pohybZmena);
+    else if (pohybMedia.addListener) pohybMedia.addListener(pohybZmena);
+  }
 
   // ============================================================
   // LIŠTA A POSTRANNÍ SEZNAM
@@ -2981,8 +3012,7 @@ window.Etalon = window.Etalon || {};
   var SEO_PRAVIDLA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17];
 
   var seo = null;
-  var seoBezi = false;
-  var seoZivy = false;
+  var seoVerejnePripojeno = false;
 
   /** Text nálezu z cizího souboru. Nejdřív táž myčka jako u nálezů
       Lovce (řídicí znaky, ostré závorky, uvozovky), potom vypadne mail,
@@ -3153,64 +3183,17 @@ window.Etalon = window.Etalon || {};
   }
 
   function seoNacti() {
-    // Jednou za spuštění stačí, soubor se venku mění jednou týdně.
-    // Neúspěšné čtení se smí zopakovat po návratu sítě (posluchač
-    // online níž), proto se hlídá seoZivy, ne seo: osivo ze sestavení
-    // nesmí zablokovat živý soubor.
-    if (seoBezi || seoZivy || !window.fetch) return;
-
-    // OSIVO ZE SESTAVENÍ, táž cesta jako u nálezů a týmu. Vkládá ho
-    // build.py (osivo_seo, protějšek osivo_nalezy a osivo_tym) jako
-    // window.Etalon.seoOsivo; bez něj je v obalu (protokol papayai:) a
-    // z disku karta SEO prázdná, protože fetch tam nemá koho se zeptat.
-    // Živý soubor má přednost a obě meze stáří platí i na osivo.
-    var osivo = window.Etalon.seoOsivo ? seoZpracuj(window.Etalon.seoOsivo) : null;
-    if (osivo && osivo.kdy) {
-      seo = osivo;
-      prekresli();
+    var feed = window.Etalon.seoPublicFeed, model = window.Etalon.seoPublic;
+    if (!feed || !model) return;
+    function update() {
+      seo = model.legacy(feed.get().snapshot);
+      if (aktualni === 'klient-plus' || aktualni === 'radar' || aktualni === 'seo') prekresli();
     }
-
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    if (navigator.onLine === false) return;
-    seoBezi = true;
-
-    var rizeni = window.AbortController ? new AbortController() : null;
-    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
-
-    function konec() {
-      if (vzdej) clearTimeout(vzdej);
-      seoBezi = false;
+    if (!seoVerejnePripojeno) {
+      seoVerejnePripojeno = true;
+      feed.subscribe(update);
     }
-
-    fetch(SEO_KDE, {
-      method: 'GET',
-      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
-      mode: 'same-origin',
-      cache: 'no-store',          // druhý zámek k výjimce ZVENKU v sw.js, na HTTP keš
-      referrerPolicy: 'no-referrer',
-      signal: rizeni ? rizeni.signal : undefined
-    })
-      .then(function (r) {
-        if (!r.ok) return null;
-        if (Number(r.headers.get('content-length') || 0) > SEO_BAJTU) return null;
-        return r.json();
-      })
-      .then(function (d) {
-        var novy = seoZpracuj(d);
-        // Prázdné kdy znamená "soubor právě není nebo se nedá přečíst",
-        // ne "žádné weby": návrat bez zápisu nechá na displeji osivo.
-        if (!novy.kdy) return;
-        seoZivy = true;
-        // Živý soubor vyhrává celý, i bez webů: "běh doběhl a nečetl
-        // nic" je pravda, kterou má karta říct, a starý snímek by ji
-        // přebil (týž důvod jako u nálezů, 31. 8. 2026).
-        seo = novy;
-        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný
-        // skok jinam, žádná hláška, žádná notifikace.
-        prekresli();
-      })
-      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
-      .then(konec, konec);
+    update();
   }
 
   /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
@@ -3271,7 +3254,10 @@ window.Etalon = window.Etalon || {};
     // řetězec s řetězcem, takže se sem doména nikdy nedostane.
     seoProWeb: function (otisk) {
       if (!seo || typeof otisk !== 'string') return null;
-      var w = seo.weby.filter(function (x) { return x.otisk === otisk; })[0];
+      var publicModel = window.Etalon.seoPublic;
+      var w = seo.weby.filter(function (x) {
+        return x.otisk === otisk || (publicModel && publicModel.matchesHash(otisk) && publicModel.matchesHash(x.otisk));
+      })[0];
       return w ? tymKopie(w) : null;
     },
     // Meze stáří čtení SEO, aby si je karta nemusela opsat: strop je
@@ -3408,7 +3394,11 @@ window.Etalon = window.Etalon || {};
     slotyKresli();
 
     var prvni = !D.db.nastaveni.uvidel;
-    if (zamek && D.db.nastaveni.zamek && !prvni) {
+    var zacatek = (location.hash || '').replace('#', '').split(':');
+    var cil = prvniPohled(prvni, zacatek[0]);
+    var verejnyStart = pohledy[cil] && pohledy[cil].querySelector('[data-public-seo]');
+    // The decorative auto-unlock must not gate a report that is public already.
+    if (zamek && D.db.nastaveni.zamek && !prvni && !verejnyStart) {
       zamek.classList.add('on');
       // AUTOMATICKÉ ODEMČENÍ, vlna 7. Zámek ve webu není bezpečnost,
       // je to brána: David nechce ťukat, když je přihlášený. Papaja
@@ -3421,8 +3411,7 @@ window.Etalon = window.Etalon || {};
       }, 1600);
     }
 
-    var zacatek = (location.hash || '').replace('#', '').split(':');
-    jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
+    jdi(cil, zacatek[1]);
     naplanujNabidku();
 
     // Zamčená appka se odemyká medailonem, takže do ní klávesnice
@@ -3479,6 +3468,10 @@ window.Etalon = window.Etalon || {};
 
   function zavriZakryt() {
     if (!start) return;
+    if (document.querySelector('.view.on [data-public-seo]')) {
+      start.remove();
+      return;
+    }
     if (!zakrytCeka()) { zakrytPryc(); return; }
 
     var radek = document.getElementById('start-stav');

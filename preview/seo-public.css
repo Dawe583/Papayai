@@ -1,0 +1,70 @@
+/* Public aggregate only. One raised report; category tracks are recessed. */
+.public-seo { box-sizing:border-box; width:100%; min-width:0; grid-column:1 / -1; padding:16px; margin:0; color:var(--neu-ink); background:var(--neu-face); border-radius:var(--neu-radius-m); box-shadow:var(--neu-out); font-size:14px; line-height:20px; }
+.public-seo * { box-sizing:border-box; }
+.public-seo-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.public-seo-domain { color:var(--neu-ink-2); font-size:14px; line-height:20px; }
+.public-seo-heading h2 { margin:0; font-size:16px; line-height:24px; font-weight:650; }
+
+.public-seo-summary { display:flex; align-items:center; gap:16px; margin:16px 0; }
+.public-seo-summary > div:last-child { flex:1; min-width:0; }
+.public-seo p { margin:0; line-height:20px; overflow-wrap:anywhere; }
+.public-seo-summary p + p { margin-top:4px; }
+.public-seo-state { font-weight:650; }
+.public-seo-gauge { position:relative; flex:0 0 80px; width:80px; height:80px; border-radius:50%; background:var(--sk-studna); box-shadow:var(--neu-in); }
+.public-seo-gauge svg { width:80px; height:80px; transform:rotate(-90deg); }
+.public-seo-gauge circle { fill:none; stroke-width:8; }
+.public-seo-track { stroke:var(--neu-table-border); }
+.public-seo-value { stroke:var(--neu-ink); stroke-linecap:round; }
+.public-seo-gauge strong { position:absolute; inset:0; display:flex; justify-content:center; align-items:center; gap:0; font-size:24px; line-height:24px; font-variant-numeric:tabular-nums; }
+.public-seo-gauge small { font-size:14px; line-height:20px; font-weight:500; }
+.public-seo-details { border-top:1px solid var(--neu-table-border); }
+.public-seo-details > summary { min-height:44px; padding:12px 0; cursor:pointer; font-weight:600; }
+.public-seo-detail-body { display:grid; gap:16px; padding-top:8px; }
+.public-seo-detail-body h3 { font-size:16px; line-height:24px; margin:0; }
+.public-seo-category > div { display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+.public-seo-category b { font-variant-numeric:tabular-nums; }
+.public-seo-proxy { color:var(--neu-ink-2); font-size:14px; }
+.public-seo meter { display:block; width:100%; height:16px; margin:8px 0 0; appearance:none; -webkit-appearance:none; border:0; border-radius:8px; background:var(--sk-studna); box-shadow:var(--neu-in); }
+.public-seo meter::-webkit-meter-bar { border:0; border-radius:8px; background:var(--sk-studna); }
+.public-seo meter::-webkit-meter-optimum-value { border-radius:8px; background:var(--neu-ink); }
+.public-seo meter::-moz-meter-bar { border-radius:8px; background:var(--neu-ink); }
+.public-seo-findings,.public-seo-history { margin:0; padding-left:24px; }
+.public-seo-findings li + li,.public-seo-history li + li { margin-top:16px; }
+.public-seo-findings span { display:block; color:var(--neu-ink-2); }
+.public-seo-history time { overflow-wrap:anywhere; }
+.public-seo-history b { margin-left:8px; }
+.public-seo-refresh { min-height:44px; width:fit-content; max-width:100%; padding:8px 16px; border:1px solid var(--neu-table-border); border-radius:var(--neu-radius-s); background:var(--neu-face); color:var(--neu-ink); box-shadow:var(--neu-key); font:inherit; font-weight:600; cursor:pointer; }
+.public-seo-refresh[aria-disabled="true"] { opacity:.65; cursor:wait; }
+.public-seo-status { padding:8px 0; }
+.public-seo :is(summary,button):focus-visible { outline:2px solid var(--neu-focus); outline-offset:3px; }
+@media (forced-colors:active) { .public-seo,.public-seo-gauge,.public-seo-refresh { border:1px solid CanvasText; } .public-seo-value { stroke:CanvasText; } }
+@media (min-width:900px) {
+  body.plochy .s-prehled .pr-obal > .public-seo { grid-row:2; }
+  body.plochy .s-prehled :is(.pr-hero,.pr-outlook) { grid-row:3; }
+}
+
+/* These two linear forms have no parent gap. Console grids provide their own. */
+.s-prihlaseni .public-seo { margin-bottom:16px; }
+
+/* Keep Overview on its established 28px console rhythm. */
+/* The explicit error state reuses Accounts type and a full 16px inner gap. */
+body.plochy .s-accounts .console-main > .q-alert { gap:8px; }
+body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-height:20px; padding-block:8px; }
+
+/* Collapsed public summary uses the same axes as the surrounding form. */
+.public-seo-summary { display:grid; align-items:stretch; gap:8px; margin:16px 0; }
+.public-seo-state { display:block; }
+.public-seo-state > strong { margin-right:8px; font-size:18px; line-height:24px; }
+.s-seo .public-seo-state > strong { font-size:20px; }
+.public-seo-state > strong small { font-size:14px; line-height:20px; font-weight:500; }
+.public-seo-score-meter { display:block; width:100%; height:16px; appearance:none; -webkit-appearance:none; border:0; border-radius:8px; background:var(--sk-studna); box-shadow:var(--neu-in); }
+.public-seo-score-meter::-webkit-meter-bar { border:0; border-radius:8px; background:var(--sk-studna); }
+.public-seo-score-meter::-webkit-meter-optimum-value { border-radius:8px; background:var(--neu-ink); }
+.public-seo-score-meter::-moz-meter-bar { border-radius:8px; background:var(--neu-ink); }
+
+/* SEO already uses 28px panels and 12px inset tracks. Reuse them here. */
+.s-seo .public-seo { border-radius:28px; }
+.s-seo .public-seo-score-meter,
+.s-seo .public-seo-score-meter::-webkit-meter-bar,
+.s-seo .public-seo-score-meter::-webkit-meter-optimum-value,
+.s-seo .public-seo-score-meter::-moz-meter-bar { border-radius:12px; }

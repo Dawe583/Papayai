@@ -7,10 +7,10 @@
 
    PROČ SE PŘIHLAŠUJE ČLOVĚK, NE PŘÍSTROJ
 
-   Trezor drží token pod id člověka z nastaveni.lide. David zadal
-   přihlášení "pro každého z nás" a datový model appky lidi zná, takže
-   se přístroj dá podat dál a dva lidé si token nepřepíšou. Ten, kdo se
-   zrovna přihlašuje, je D.ja(), tedy člověk nastavený v Settings.
+   Trezor patří ověřenému auth UID. D.ja() zůstává jen slotem uvnitř
+   jeho trezoru, nikoli oprávněním k tokenu. Každá asynchronní operace
+   drží původní auth epoch; pozdní průběh ani výsledek nesmí změnit
+   trezor, data nebo rozhraní následujícího účtu.
 
    TŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
 
@@ -93,6 +93,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
 
+    var relace = g.zachytRelaci(), id = D.ja();
+    if (!g.platiRelace(relace)) {
+      chyba(el, 'chyba', 'Sign in before connecting GitHub.'); return;
+    }
     bezi = true;
     chyba(el, 'chyba', '');
     // Točítko se čtyřmi prstenci vedle tlačítka, na které se ťuklo.
@@ -105,8 +109,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak();
 
     g.kdoJsem(tok).then(function (kdo) {
-      var id = D.ja();
-      g.uloz(id, tok, kdo.gh);
+      if (!g.platiRelace(relace)) return;
+      if (!g.uloz(id, tok, kdo.gh, relace)) {
+        throw new Error('The token could not be saved on this device.');
+      }
 
       // Účet se rovnou dopíše člověku do nastaveni.lide, protože přes
       // pole gh se řádek člověka spojuje s daty z tym.json. Kdo se
@@ -132,6 +138,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Import se nespouští sám. Je to desítky dotazů na cizí server
       // a člověk má vědět, že si o ně řekl.
     }).catch(function (e) {
+      if (!g.platiRelace(relace)) return;
       bezi = false;
       ukaz(el, 'prihPrubeh', false);
       chyba(el, 'chyba', (e && e.message) || 'The connection failed.');
@@ -149,6 +156,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var id = D.ja();
     var tok = g.token(id);
     if (!tok) { kresli(el); return; }
+    var relace = g.zachytRelaci();
+    if (!g.platiRelace(relace)) return;
 
     bezi = true;
     chyba(el, 'chyba2', '');
@@ -174,9 +183,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!denik) pis(el, 'prubehText', 'Asking who the token belongs to');
 
     g.importuj(tok, function (veta) {
+      if (!g.platiRelace(relace)) return;
       if (denik) denik.dalsi(veta);
       else pis(el, 'prubehText', veta);
     }).then(function (snimek) {
+      if (!g.platiRelace(relace)) return;
       if (denik) denik.hotovo();
       D.githubUloz(snimek);
       bezi = false;
@@ -186,6 +197,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : D.kusy(snimek.celkem, 'commit')));
       kresli(el);
     }).catch(function (e) {
+      if (!g.platiRelace(relace)) return;
       bezi = false;
       if (denik) denik.zrus();
       ukaz(el, 'prubeh', false);

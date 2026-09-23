@@ -1,0 +1,136 @@
+/* Built app accessibility contracts. No network, business persistence, or forced animation finish. */
+'use strict';
+const {test,before,after}=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const {bezSite}=require('./sit');
+const root=path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname,'..'));
+let browser;const errors=[];
+before(async()=>{browser=await chromium.launch({headless:true});});
+after(async()=>{await browser?.close();assert.deepEqual(errors,[]);});
+async function open(mode='no-preference',mobile=false) {
+ const context=await browser.newContext({viewport:{width:mobile?390:1440,height:900},isMobile:mobile,reducedMotion:mode,hasTouch:true,serviceWorkers:'block'});
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await bezSite(page);
+ await page.addInitScript(()=>{
+   const handlers=new WeakMap(),add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener;
+   EventTarget.prototype.addEventListener=function(type,fn,options){if(type==='wheel'){let set=handlers.get(this);if(!set){set=new Set();handlers.set(this,set);}set.add(fn);}return add.call(this,type,fn,options);};
+   EventTarget.prototype.removeEventListener=function(type,fn,options){if(type==='wheel')handlers.get(this)?.delete(fn);return remove.call(this,type,fn,options);};
+   window.__a11yWheelHandlers=el=>handlers.get(el)?.size||0;
+ });
+ await page.goto('file://'+path.join(root,'index.html'));
+ await page.waitForFunction(()=>window.Etalon?.app);
+ await page.evaluate(()=>{Etalon.ucet.mam=()=>true;Etalon.app.jdi('vyhled');});
+ await page.waitForTimeout(500);
+ return {page,context};
+}
+test('mobile viewport and root touch actions preserve the required pinch ban',async()=>{
+ const {page,context}=await open('no-preference',true);try{
+ const r=await page.evaluate(()=>({meta:document.querySelector('meta[name=viewport]').content,actions:[document.documentElement,document.body].map(e=>getComputedStyle(e).touchAction)}));
+ assert.match(r.meta,/maximum-scale=1/);assert.match(r.meta,/user-scalable=no/);
+ for(const action of r.actions)assert.equal(action,'pan-x pan-y');
+ }finally{await context.close();}
+});
+test('mobile multitouch and WebKit gesture events remain blocked; shell guard remains',async()=>{
+ const {page,context}=await open('no-preference',true);try{
+ const r=await page.evaluate(()=>{
+ function move(target,n){const e=new Event('touchmove',{bubbles:true,cancelable:true});Object.defineProperty(e,'touches',{value:Array.from({length:n},()=>({clientX:5,clientY:5}))});target.dispatchEvent(e);return e.defaultPrevented;}
+ return{multi:move(document.body,2),single:move(document.body,1),gestures:['gesturestart','gesturechange','gestureend'].map(name=>{const e=new Event(name,{bubbles:true,cancelable:true});document.dispatchEvent(e);return e.defaultPrevented;})};
+ });assert.equal(r.multi,true);assert.equal(r.single,true);assert.deepEqual(r.gestures,[true,true,true]);
+ }finally{await context.close();}
+});
+test('component one-finger controls preserve their existing touch restrictions',async()=>{
+ const {page,context}=await open('no-preference',true);try{
+ const r=await page.evaluate(()=>{
+ const stage=document.querySelector('.view.on .stage');
+ return ['bars','spark','kresba','q-jezdec','prejezdovy'].map(c=>{const el=document.createElement('div');el.className=c;stage.appendChild(el);const action=getComputedStyle(el).touchAction;el.remove();return{c,action};});
+ });for(const {c,action} of r)assert.doesNotMatch(action,/pinch-zoom|manipulation|auto/,c);
+ }finally{await context.close();}
+});
+test('legacy motion honors initial and live preference without losing final values or callbacks',async()=>{
+ const {page,context}=await open('reduce');try{
+ for(const mode of ['reduce','no-preference','reduce']){
+ await page.emulateMedia({reducedMotion:mode});
+ const r=await page.evaluate(async()=>{
+ const P=Etalon.pohyb,el=document.createElement('div');document.querySelector('.view.on .stage').appendChild(el);el.textContent='0';
+ P.cislo(el,'42');const number=el.textContent;
+ const promise=P.sled([[el,[{transform:'translateY(8px)'},{transform:'none'}],{doba:200}]]);
+ const active=el.getAnimations().filter(a=>a.playState==='running').length;
+ let callback=false;await promise.then(()=>{callback=true;});
+ await P.odejdi(el,{smaz:true});
+ return {reduced:P.bezPohybu(),optional:P.volitelny(),number,active,callback,removed:!el.isConnected};
+ });const reduce=mode==='reduce';assert.equal(r.reduced,reduce);assert.equal(r.optional,!reduce);assert.equal(r.number,'42');assert.equal(r.callback,true);assert.equal(r.removed,true);assert.equal(r.active===0,reduce,JSON.stringify(r));
+ }
+ }finally{await context.close();}
+});
+test('reduced routes and scroll reveal final content without optional animation or vlek',async()=>{
+ const {page,context}=await open('reduce');try{
+ const r=await page.evaluate(async()=>{
+ Etalon.app.jdi('pipeline');const stage=document.querySelector('.view.on .stage');
+ const btn=document.createElement('button');btn.textContent='Focus';stage.appendChild(btn);btn.focus();
+ const box=document.createElement('div');box.className='row';box.textContent='Final content';box.style.marginTop='1200px';stage.appendChild(box);
+ Etalon.pohyb.najezd(stage.closest('.view'));stage.scrollTop=10;stage.dispatchEvent(new Event('scroll'));stage.scrollTop=30;stage.dispatchEvent(new Event('scroll'));
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const result={focus:document.activeElement===btn,vlek:stage.classList.contains('vlecen'),waiting:stage.querySelectorAll('.ceka').length,active:stage.getAnimations({subtree:true}).filter(a=>a.playState==='running' && a.effect.getTiming().duration>1).length,text:box.textContent};
+ btn.remove();box.remove();return result;
+ });assert.equal(r.focus,true);assert.equal(r.vlek,false);assert.equal(r.waiting,0);assert.equal(r.active,0);assert.equal(r.text,'Final content');
+ }finally{await context.close();}
+});
+test('Lenis releases wheel to native scroll on live reduce and restores normal motion',async()=>{
+ const {page,context}=await open();try{
+ for(const mode of ['no-preference','reduce','no-preference','reduce','no-preference','reduce','no-preference']){
+ await page.emulateMedia({reducedMotion:mode});await page.waitForTimeout(80);
+ const canceled=await page.evaluate(()=>{const s=document.querySelector('.view.on .stage');const e=new WheelEvent('wheel',{deltaY:60,bubbles:true,cancelable:true});s.dispatchEvent(e);return e.defaultPrevented;});
+ assert.equal(canceled,mode==='no-preference',mode);
+ assert.equal(await page.evaluate(()=>__a11yWheelHandlers(document.querySelector('.view.on .stage'))),mode==='reduce'?0:1,'one live wheel handler');
+ if(mode==='reduce'){await page.evaluate(()=>document.querySelector('.view.on .stage').scrollTop=0);await page.mouse.move(700,400);await page.mouse.wheel(0,240);await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>document.querySelector('.view.on .stage').scrollTop>0),'native wheel reaches content');}
+ }
+ }finally{await context.close();}
+});
+
+test('live reduce settles already-running effects and count-up while preserving completion',async()=>{
+ const {page,context}=await open();try{
+ await page.evaluate(()=>{
+ const stage=document.querySelector('.view.on .stage'),el=document.createElement('div');el.id='a11y-live';el.textContent='90,000';stage.appendChild(el);
+ Etalon.pohyb.spocti(el);window.__a11yCompleted=0;
+ Etalon.pohyb.sled([[el,[{transform:'translateY(12px)'},{transform:'none'}],{doba:400}]]).then(()=>{window.__a11yCompleted++;});
+ });
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(80);
+ const r=await page.evaluate(()=>{const el=document.getElementById('a11y-live');return{text:el.textContent,complete:window.__a11yCompleted,active:el.getAnimations().filter(a=>a.playState==='running').length};});
+ assert.equal(r.text,'90,000');assert.equal(r.complete,1);assert.equal(r.active,0);await page.waitForTimeout(420);assert.equal(await page.evaluate(()=>window.__a11yCompleted),1,'completion runs exactly once');
+ }finally{await context.close();}
+});
+
+test('active sheet keeps focus and native scrolling across repeated preference changes',async()=>{
+ const {page,context}=await open();try{
+ await page.evaluate(()=>{
+ const opener=document.createElement('button');opener.id='a11y-opener';opener.textContent='Open';document.querySelector('.view.on .stage').appendChild(opener);opener.focus();
+ Etalon.app.plachta('Accessibility test','<input id="a11y-sheet-field" aria-label="Test"><div style="height:1600px">Scrollable content</div>');
+ });await page.waitForTimeout(250);
+ for(const mode of ['reduce','no-preference','reduce','no-preference','reduce']){
+ await page.emulateMedia({reducedMotion:mode});await page.waitForTimeout(80);
+ const r=await page.evaluate(()=>{const s=document.querySelector('#plocha .stage');const e=new WheelEvent('wheel',{deltaY:60,bubbles:true,cancelable:true});s.dispatchEvent(e);return{focus:document.activeElement.id,canceled:e.defaultPrevented,handlers:__a11yWheelHandlers(s)};});
+ assert.equal(r.focus,'a11y-sheet-field');assert.equal(r.canceled,mode==='no-preference');assert.equal(r.handlers,mode==='reduce'?0:1);
+ if(mode==='reduce'){
+ await page.locator('#plocha .stage').hover();await page.mouse.wheel(0,220);await page.waitForTimeout(100);
+ assert.ok(await page.evaluate(()=>document.querySelector('#plocha .stage').scrollTop>0));
+ }
+ }
+ await page.evaluate(()=>Etalon.app.zavriPlochu());await page.waitForTimeout(80);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'a11y-opener');
+ assert.equal(await page.evaluate(()=>__a11yWheelHandlers(document.querySelector('#plocha .stage'))),0);
+ }finally{await context.close();}
+});
+
+test('legacy native media hook settles the motion core without a polyfill',async()=>{
+ const context=await browser.newContext();const page=await context.newPage();try{
+ page.on('pageerror',e=>errors.push(e.message));await bezSite(page);
+ await page.setContent('<div id="core" class="stage"><div id="value">90,000</div></div>');
+ await page.evaluate(()=>{const query=window.matchMedia.bind(window);window.matchMedia=text=>{const list=query(text);list.addEventListener=undefined;return list;};});
+ await page.addScriptTag({path:path.join(__dirname,'pohyb.js')});
+ await page.evaluate(()=>{const el=document.getElementById('value');window.__done=0;Etalon.pohyb.sled([[el,[{transform:'translateY(8px)'},{transform:'none'}],{doba:400}]]).then(()=>window.__done++);});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(80);
+ assert.deepEqual(await page.evaluate(()=>({reduce:Etalon.pohyb.bezPohybu(),done:window.__done,active:document.getElementById('value').getAnimations().filter(a=>a.playState==='running').length})),{reduce:true,done:1,active:0});
+ await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await page.evaluate(()=>Etalon.pohyb.volitelny()),true);
+ }finally{await context.close();}
+});

@@ -1,157 +1,45 @@
-# SEO, řetěz z docs/42-seo.md (vlna 18, docs/41-vlna18.md oddíl 3.3).
-#
-# Práce mají různá oprávnění, stejně jako u Lovce (hunter.yml). Proces, který
-# čte cizí web, nesmí být proces, který commituje: do cizí stránky stačí
-# napsat pokyn a proces s právem zápisu by si ho odnesl do commitu. Proto:
-#
-#   volba      zjistí, jestli je klíč k modelu   jen se podívá            bez práv
-#   sber       čte weby ze SEO_WEBY               bez tajemství, síť       contents: read
-#   hodnoceni  kontroly, skóre, drift             bez tajemství, bez sítě  contents: read
-#   posud      posudek modelem                    klíč k modelu            contents: read
-#   zapis      ověří a commitne seo.json          bez tajemství            právo zápisu
-#
-# Mezi pracemi se předává jen soubor přes artefakt. Zápis nevidí extrakt,
-# jen návrh, který musí projít seo/overit.js.
-#
-# POSUD VE VLNĚ 18. Práce tu je, aby měl seo.yml od začátku tvar, který
-# bude platit i s modelem, ale je podmíněná klíčem A existencí seo/posud.js,
-# a ten ve vlně 18 neexistuje (docs/41, oddíl 3.3, "Co se v SEO vědomě
-# neudělá"). Bez klíče se přeskočí celá; s klíčem doběhne k první kontrole
-# souboru a skončí nulou bez práce. Zápis na ní nestojí: čte návrh
-# z hodnocení a posudek jen přibere, když bude.
-#
-# Měření z docs/41, S6: `grep permissions .github/workflows/seo.yml` dává
-# právě jeden řádek s právem zápisu (write) a to v zapis; žádné secrets
-# v sber, hodnoceni a zapis.
-
+# SEO: deterministic crawl, arithmetic, then independent public artifact generation.
+# Repository-only delivery: a git push may still trigger Vercel deployment.
+# No app build and no separate storage channel are claimed here.
 name: SEO
 
 on:
-  # Jednou týdně, v pondělí 04:17 UTC. Týdenní kadence kvůli hluku commitů
-  # (tym.yml:55 až 68 popisuje, co udělal hodinový rozvrh) a kvůli zátěži
-  # cizích serverů: sběr položí na web až 50 dotazů.
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
 
-# Výchozí stav je nic. Každá práce si přidá jen to, bez čeho se neobejde.
 permissions: {}
-
-# Dva běhy najednou by si přepsaly commit. Čekat je levnější než konflikt.
 concurrency:
   group: seo
   cancel-in-progress: false
 
 jobs:
-  # První práce v běhu. Zjišťuje, jestli je po ruce klíč k modelu a jestli
-  # se jména modelů dají přeložit zvolenému poskytovateli (hunter/mapa.js,
-  # stejná kontrola jako u Lovce). Tajemství se v podmínce "if" číst
-  # nedají, proto vlastní práce s výstupem. Nikdy nekončí chybou: chybějící
-  # klíč není porucha, je to režim.
-  volba:
-    name: Který poskytovatel modelu
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      poskytovatel: ${{ steps.vyber.outputs.poskytovatel }}
-      modely: ${{ steps.mapa.outputs.modely }}
-    steps:
-      - name: Vyber poskytovatele podle klíče, který je po ruce
-        id: vyber
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -n "${OPENROUTER_API_KEY}" ]; then
-            echo 'poskytovatel=openrouter' >> "$GITHUB_OUTPUT"
-            echo 'SEO: klíč OPENROUTER_API_KEY je nastavený.'
-          elif [ -n "${ANTHROPIC_API_KEY}" ]; then
-            echo 'poskytovatel=anthropic' >> "$GITHUB_OUTPUT"
-            echo 'SEO: klíč ANTHROPIC_API_KEY je nastavený.'
-          else
-            echo 'poskytovatel=zadny' >> "$GITHUB_OUTPUT"
-            echo 'SEO: bez klíče k modelu, jede jen aritmetika. Ve vlně 18 je to jediná větev, která něco dělá.'
-          fi
-
-      - uses: actions/checkout@v4
-        if: steps.vyber.outputs.poskytovatel != 'zadny'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        if: steps.vyber.outputs.poskytovatel != 'zadny'
-        with:
-          node-version: '22'
-
-      - name: Umí se jména modelů přeložit zvolenému poskytovateli
-        id: mapa
-        if: steps.vyber.outputs.poskytovatel != 'zadny'
-        env:
-          PRIME_PROVIDER: ${{ steps.vyber.outputs.poskytovatel }}
-          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
-        run: |
-          if node hunter/mapa.js; then
-            echo 'modely=ano' >> "$GITHUB_OUTPUT"
-          else
-            echo 'modely=ne' >> "$GITHUB_OUTPUT"
-            echo '::warning title=SEO neumí přeložit jména modelů::Klíč je nastavený, ale PRIME_MODEL_MAPA nepřekládá jména modelů. Posudek se přeskočí, aritmetika jede dál.'
-          fi
-
-  # Sběr. Jediná práce, která čte cizí web. Bez jediného tajemství: seznam
-  # webů je proměnná repozitáře (vars), ne tajemství, a nic jiného sběr
-  # nepotřebuje. Prázdná SEO_WEBY ukončí běh tady, kódem 1, dřív než
-  # cokoli vznikne (seo/sber.js, S3).
   sber:
-    name: Sběr extraktu z webů
-    needs: volba
+    name: Sběr extraktu a skutečných časů měření
     runs-on: ubuntu-latest
-    # 8 webů krát 50 stránek krát 1 dotaz za sekundu je nejhorší případ
-    # asi 8 minut, plus přesměrování a timeouty po 30 s.
     timeout-minutes: 25
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          # Token se nesmí nechat ležet v .git/config procesu, který za
-          # chvíli stáhne cizí text.
           persist-credentials: false
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-
-      - name: Je nastavená proměnná SEO_WEBY
-        env:
-          SEO_WEBY: ${{ vars.SEO_WEBY }}
-        run: |
-          if [ -z "${SEO_WEBY}" ]; then
-            echo '::error title=SEO nemá seznam webů::Nastav proměnnou repozitáře SEO_WEBY (Settings, Secrets and variables, Actions, Variables): adresy https oddělené čárkou, nejvýš 8. Žádný soubor se seznamem v repozitáři není a nemá být, viz docs/42-seo.md.'
-            exit 1
-          fi
-          echo 'SEO_WEBY je nastavená.'
-
-      - name: Přečti weby
+          node-version: '24.21.0'
+      - name: Ověř seznam a přečti weby
         env:
           SEO_WEBY: ${{ vars.SEO_WEBY }}
         run: node seo/sber.js
-
       - uses: actions/upload-artifact@v4
         with:
           name: seo-extrakt
           path: seo/data/extrakt.json
-          # Extrakt nese cesty a nadpisy cizích stránek. Do seo.json jdou
-          # jen otisky, ale v artefaktu chvíli leží, tak ať ne dlouho.
+          if-no-files-found: error
           retention-days: 3
 
-  # Hodnocení. Bez sítě, bez tajemství: jen kontroly a aritmetika nad
-  # artefaktem. Checkout je tu kvůli minulému seo.json v kořeni, proti
-  # kterému se počítá drift.
   hodnoceni:
-    name: Kontroly, skóre a drift
+    name: Deterministické kontroly a metadata svázaná s návrhem
     needs: sber
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -161,163 +49,58 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-
+          node-version: '24.21.0'
       - uses: actions/download-artifact@v4
         with:
           name: seo-extrakt
           path: seo/data
-
-      - name: Ohodnoť extrakt
+      - name: Ohodnoť extrakt bez modelu
         run: node seo/hodnoceni.js
-
       - uses: actions/upload-artifact@v4
         with:
           name: seo-navrh
-          path: seo/data/navrh.json
+          path: |
+            seo/data/navrh.json
+            seo/data/navrh.mereni.json
+          if-no-files-found: error
           retention-days: 7
 
-  # Posudek modelem. VE VLNĚ 18 VŽDYCKY PŘESKOČENÝ, viz hlavička souboru:
-  # bez klíče ho přeskočí podmínka, s klíčem skončí na chybějícím
-  # seo/posud.js nulou a bez artefaktu. Instalace Prime Agenta je doslova
-  # z hunter.yml (práce posud), včetně připnuté verze a otisku, aby se
-  # nová verze nasazovala změnou obou řádků na všech místech naráz.
-  posud:
-    name: Posudek modelem
-    needs: [volba, hodnoceni]
-    if: needs.volba.outputs.poskytovatel != 'zadny' && needs.volba.outputs.modely == 'ano'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Je seo/posud.js v repozitáři
-        id: je
-        run: |
-          if [ -f seo/posud.js ]; then
-            echo 'je=ano' >> "$GITHUB_OUTPUT"
-          else
-            echo 'je=ne' >> "$GITHUB_OUTPUT"
-            echo 'SEO: seo/posud.js v repozitáři není (vlna 18), posudek se přeskakuje. Zápis jde z návrhu bez posudku.'
-          fi
-
-      - uses: actions/setup-node@v4
-        if: steps.je.outputs.je == 'ano'
-        with:
-          node-version: '22'
-
-      - uses: actions/download-artifact@v4
-        if: steps.je.outputs.je == 'ano'
-        with:
-          name: seo-navrh
-          path: seo/data
-
-      # Prime Agent, natvrdo připnutá verze a ověřený otisk.
-      # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
-      # Instalační skript se stahuje při každém běhu znovu, takže by se
-      # v úloze, která drží klíč k modelu, spouštělo to, co je na té
-      # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
-      # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
-      # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
-      # tedy vědomě, ne tím, že si ji někdo vydá.
-      - name: Nainstaluj Prime Agenta
-        if: steps.je.outputs.je == 'ano'
-        env:
-          PA_VERZE: '0.7.1'
-          PA_OTISK: 'd68612c83239caafab72cc76c55ac572bfd07a059ea8fbd2a3ddbe1f2b55dcdb'
-        run: |
-          set -euo pipefail
-          url="https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v${PA_VERZE}/prime-agent-${PA_VERZE}.tgz"
-          curl -fsSL --retry 3 --max-time 300 -o /tmp/prime-agent.tgz "$url"
-          echo "${PA_OTISK}  /tmp/prime-agent.tgz" | sha256sum -c -
-          npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
-          prime-agent --version
-
-      - name: Posoudit modelem
-        if: steps.je.outputs.je == 'ano'
-        env:
-          PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
-          PRIME_MODEL: ${{ vars.PRIME_MODEL || 'stealth/ox-alpha' }}
-          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: node seo/posud.js
-
-      - uses: actions/upload-artifact@v4
-        if: steps.je.outputs.je == 'ano'
-        with:
-          name: seo-posud
-          path: seo/data/posud.json
-          retention-days: 7
-
-  # Zápis. Jediná práce s právem zápisu. Nemá tajemství ani síť mimo
-  # checkout a nikdy nevidí extrakt: čte jen návrh, který prošel schématem.
-  # always() proto, že posud se v každém běhu vlny 18 přeskakuje a bez něj
-  # by přeskočená práce v needs přeskočila i zápis.
   zapis:
-    name: Ověření a zápis
-    needs: [hodnoceni, posud]
-    if: always() && needs.hodnoceni.result == 'success'
+    name: Ověření a atomický public artifact
+    needs: hodnoceni
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-
+          node-version: '24.21.0'
       - uses: actions/download-artifact@v4
         with:
           name: seo-navrh
           path: seo/data
-
-      # Posudek je nepovinný a ve vlně 18 nikdy není. Až bude, zapíše se
-      # soubor s posudkem místo holého návrhu; do té doby stažení selže
-      # a jde se dál.
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: seo-posud
-          path: seo/data
-
-      - name: Který soubor se zapíše
-        id: soubor
+      - name: Offline regresní test publisheru
+        run: node --test seo/public-zapis-nasucho.js
+      - name: Ověřit legacy návrh proti schématu
+        run: node seo/overit.js seo/data/navrh.json
+      - name: Public snapshot z čerstvého návrhu, nikoli z obsahu starého seo.json
+        run: node seo/public-zapis.js --input seo/data/navrh.json --metadata seo/data/navrh.mereni.json --output seo-public.json
+      - name: Legacy obsah smí zůstat beze změny
+        run: node seo/zapis.js seo/data/navrh.json
+      - name: Commitnout změněný obsah nebo skutečný measurement heartbeat
         run: |
           set -euo pipefail
-          if [ -f seo/data/posud.json ]; then
-            echo 'cesta=seo/data/posud.json' >> "$GITHUB_OUTPUT"
-            echo 'Zapisuje se návrh s posudkem.'
-          else
-            echo 'cesta=seo/data/navrh.json' >> "$GITHUB_OUTPUT"
-            echo 'Zapisuje se návrh bez posudku, jen aritmetika.'
-          fi
-
-      # Ověření zvlášť, i když si ho zapis.js dělá znovu: když spadne
-      # tenhle krok, je z běhu hned vidět, že vinu nese návrh, ne zápis.
-      - name: Ověřit návrh proti schématu
-        run: node seo/overit.js ${{ steps.soubor.outputs.cesta }}
-
-      - name: Zapsat seo.json
-        run: node seo/zapis.js ${{ steps.soubor.outputs.cesta }}
-
-      - name: Commitnout, když se něco změnilo
-        run: |
           git config user.name "Dawe583"
           git config user.email "62934141+Dawe583@users.noreply.github.com"
-          git add seo.json
+          git add seo.json seo-public.json
           if git diff --cached --quiet; then
             echo "Beze změny, není co commitnout."
           else
-            git commit -m "SEO: výsledek z $(date -u +%Y-%m-%d)"
+            git commit -m "SEO: skutečné měření ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
             git push
           fi

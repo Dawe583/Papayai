@@ -265,6 +265,16 @@ const VYJIMKY = {
   // se nesmí ani jeden: schovaná záloha je přesně to, co zásada tři
   // z konceptu zakazuje. Nevratná akce navíc potřebuje tlačítko i dialog,
   // ne plech, protože plech nepobral větu o tom, co se smaže.
+  // Public Website health must be visible before authentication and private sync.
+  // The 302 by 648 gallery frame now overflows vertically by 301 points;
+  // horizontal overflow stays zero. Actual browser checks at 320, 390 and
+  // 1440 in both skins keep the public report, sign-in fields and Sign in
+  // button visible. Only the lower server diagnostics continue below them.
+  'Sign in': 'public dsak.tech Website health, sign-in fields and the primary '
+    + 'Sign in action share one surface before authentication; the gallery '
+    + 'frame is 302 by 648 and overflows vertically by 301 points, while '
+    + 'browser checks at 320, 390 and 1440 keep the report and action visible '
+    + 'with zero horizontal overflow; only server diagnostics continue below',
   'Data and backup': 'počty, velikost zálohy, stav zálohy, uložení, dva '
     + 'zdroje k načtení a nevratná akce na jedné desce; v appce na 402 '
     + 'na 874 i na 390 na 844 je přetečení nula',

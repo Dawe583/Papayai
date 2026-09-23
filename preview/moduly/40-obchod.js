@@ -3753,24 +3753,67 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var z = r.zakazka;
       return '<article class="crm-karta" draggable="true" data-crm-id="' + esc(z.id) + '">' +
         '<button class="crm-otevrit" type="button" data-crm-open="zakazka" data-id="' + esc(z.id) + '">' +
-        '<span class="lbl">' + esc(z.cislo || '') + '</span>' +
         '<strong>' + esc(z.nazev || 'Untitled') + '</strong>' +
-        '<span class="pod">' + esc(D.jmenoKlienta(z.klient) || 'No client') + '</span></button>' +
-        '<div class="crm-karta-pata"><span class="tab">' + cislo(Number(z.cena) || 0) + ' Kč total</span>' +
-        '<span class="pod">' + esc(r.dnu === null ? 'No phase date' : D.dnu(r.dnu)) + '</span></div>' +
-        '<p class="pod tab">' + cislo(r.zbyva) + ' Kč unbilled · ' + cislo(r.vazene) + ' Kč weighted</p>' +
-        crmPole('faze', 'Change phase', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
-          D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') + '</article>';
+        '<span class="pod">' + esc((z.cislo ? z.cislo + ' · ' : '') + (D.jmenoKlienta(z.klient) || 'No client')) + '</span></button>' +
+        '<div class="pipeline-value"><strong class="tab">' + cislo(r.zbyva) + ' Kč</strong><span>Unbilled</span></div>' +
+        (z.dalsiKrok ? '<p class="pipeline-next">' + esc(z.dalsiKrok) + '</p>' :
+          '<button class="pipeline-next pipeline-next-action" type="button" data-crm-open="zakazka" data-id="' + esc(z.id) + '">Set next step</button>') +
+        '<div class="pipeline-move">' +
+        crmPole('faze', 'Move', '<select class="q-pole-vstup" data-crm-stage="' + esc(z.id) + '">' +
+          D.FAZE.slice(0, 6).map(function (f, i) { return '<option value="' + i + '"' + (i === z.faze ? ' selected' : '') + '>' + esc(velke(f)) + '</option>'; }).join('') + '</select>') +
+        '<details class="pipeline-card-details"><summary>Details</summary><dl>' +
+        '<div><dt>Total price</dt><dd>' + cislo(Number(z.cena) || 0) + ' Kč</dd></div>' +
+        '<div><dt>Weighted estimate</dt><dd>' + cislo(r.vazene) + ' Kč</dd></div>' +
+        '<div><dt>In stage</dt><dd>' + esc(r.dnu === null ? 'Unknown' : D.dnu(r.dnu)) + '</dd></div>' +
+        '</dl></details></div></article>';
     }).join('');
     if (!s.radky.length) radky = '<div class="pod crm-prazdno neu-card-well">No jobs in this phase</div>';
     return '<section class="sloupec" data-crm-faze="' + s.faze + '" aria-label="' + esc(s.jmeno) + '">' +
-      '<div class="crm-hlava"><span class="lbl">' + esc(s.jmeno) + '</span>' +
+      '<div class="crm-hlava"><span class="lbl">' + esc(velke(s.jmeno)) + '</span>' +
       '<span class="q-chip mala">' + s.radky.length + '</span></div>' +
+      '<div class="crm-karty">' + radky + '</div>' +
+      '<details class="pipeline-stage-details"><summary>Stage figures</summary>' +
       '<p class="pod">' + Math.round(s.vaha * 100) + '% · ' + esc(s.faze >= 3 ? 'committed work' : s.vlastni ? 'from ' + s.vzorek + ' replies' : 'default estimate') + '</p>' +
-      '<dl class="crm-metriky"><div><dt>Volume</dt><dd class="tab">' + cislo(s.objem) + ' Kč</dd></div>' +
+      '<dl class="crm-metriky"><div><dt>Total volume</dt><dd class="tab">' + cislo(s.objem) + ' Kč</dd></div>' +
       '<div><dt>Weighted</dt><dd class="tab">' + cislo(s.vazene) + ' Kč</dd></div>' +
       '<div><dt>Average stay</dt><dd>' + esc(prumer === null ? 'No history' : D.dnu(prumer)) + '</dd></div></dl>' +
-      '<div class="crm-karty">' + radky + '</div></section>';
+      '</details></section>';
+  }
+
+  // These are view filters over numeric job phases, never new business states.
+  function crmRozsah(el) {
+    return el.dataset.crmScope === 'sales' ? [0, 1, 2, 3] :
+      el.dataset.crmScope === 'delivery' ? [4, 5] : [0, 1, 2, 3, 4, 5];
+  }
+
+  function crmPohled(el) {
+    var faze = crmRozsah(el);
+    var vybrana = Number(el.dataset.crmPhase || 0);
+    if (faze.indexOf(vybrana) < 0) vybrana = faze[0];
+    el.dataset.crmPhase = String(vybrana);
+    var scope = el.dataset.crmScope || 'all';
+    var layout = el.dataset.crmLayout === 'list' ? 'list' : 'board';
+    var host = p(el, 'crmKanban');
+    if (host) host.dataset.layout = layout;
+    el.querySelectorAll('[data-crm-scope]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.crmScope === scope));
+    });
+    el.querySelectorAll('[data-crm-layout]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.crmLayout === layout));
+    });
+    el.querySelectorAll('[data-crm-stage-filter]').forEach(function (b) {
+      var phase = Number(b.dataset.crmStageFilter);
+      b.hidden = faze.indexOf(phase) < 0;
+      b.setAttribute('aria-pressed', String(phase === vybrana));
+    });
+    if (host) host.querySelectorAll('[data-crm-faze]').forEach(function (s) {
+      var phase = Number(s.dataset.crmFaze);
+      s.hidden = faze.indexOf(phase) < 0;
+      s.classList.toggle('pipeline-active-stage', phase === vybrana);
+    });
+    var stages = p(el, 'crmStageNav');
+    if (stages) stages.hidden = layout === 'list';
+    pis(el, 'crmScopeLabel', (scope === 'sales' ? 'Sales' : scope === 'delivery' ? 'Delivery' : 'All') + ' open work');
   }
 
   function crmPresun(id, cil) {
@@ -3784,20 +3827,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function crmKresliPrilezitosti(el, sloupce) {
-    var aktivni = sloupce.filter(function (s) { return s.faze < 6; });
-    var kod = aktivni.map(sloupecFaze).join('');
+    var vse = sloupce.filter(function (s) { return s.faze < 6; });
+    var faze = crmRozsah(el);
+    var aktivni = vse.filter(function (s) { return faze.indexOf(s.faze) >= 0; });
     var kanban = p(el, 'crmKanban');
     var aktivniPole = document.activeElement;
     var fazeFocus = kanban && kanban.contains(aktivniPole) && aktivniPole.dataset.crmStage;
-    slozeni(kanban, kod || '<div class="prazdno neu-card-well"><b>No open jobs</b>Add an inquiry in Jobs to start the pipeline.</div>');
-    // Zmena faze prekresli karty. Klavesnice zustava na stejnem volici,
-    // aby dalsi sipka neskoncila na dokumentu po vymene jeho uzlu.
+    slozeni(p(el, 'crmStageNav'), vse.map(function (s) {
+      return '<button type="button" data-crm-stage-filter="' + s.faze + '" aria-pressed="false">' +
+        esc(velke(s.jmeno)) + ' <span class="tab">' + s.radky.length + '</span></button>';
+    }).join(''));
+    // Render one copy of every card. Scope and mobile stage only change visibility;
+    // view toggles must not destroy native Details state or the focused control.
+    slozeni(kanban, vse.map(sloupecFaze).join(''));
+    crmPohled(el);
     if (fazeFocus && !kanban.contains(document.activeElement)) {
-      Array.prototype.some.call(kanban.querySelectorAll('[data-crm-stage]'), function (pole) {
-        if (pole.dataset.crmStage !== fazeFocus) return false;
+      var restored = Array.prototype.some.call(kanban.querySelectorAll('[data-crm-stage]'), function (pole) {
+        if (pole.dataset.crmStage !== fazeFocus || !pole.getClientRects().length) return false;
         pole.focus({ preventScroll: true });
+        pole.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         return true;
       });
+      if (!restored) {
+        var nav = el.querySelector('[data-crm-stage-filter="' + el.dataset.crmPhase + '"]');
+        if (!nav || !nav.getClientRects().length) nav = el.querySelector('[data-crm-scope][aria-pressed="true"]');
+        if (nav) nav.focus({ preventScroll: true });
+      }
     }
     pis(el, 'crmVazene', cislo(aktivni.reduce(function (a, s) { return a + s.vazene; }, 0)) + ' Kč');
     pis(el, 'crmCelkem', cislo(aktivni.reduce(function (a, s) {
@@ -3811,10 +3866,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<div class="prazdno neu-card-well"><b>No replies pending</b>Sent proposals appear here with their next contact date.</div>');
     }
     var klienti = p(el, 'crmKlienti');
-    if (klienti && !klienti.contains(document.activeElement)) slozeni(klienti,
-      '<option value="">Choose a client</option>' + D.db.klienti.filter(function (k) { return k && k.stav !== 'ztraceny'; }).map(function (k) {
+    if (klienti && !klienti.contains(document.activeElement)) {
+      var vybranyKlient = klienti.value;
+      slozeni(klienti, '<option value="">Choose a client</option>' + D.db.klienti.filter(function (k) {
+        return k && k.stav !== 'ztraceny';
+      }).map(function (k) {
         return '<option value="' + esc(k.id) + '">' + esc(k.jmeno) + '</option>';
       }).join(''));
+      // A remote label update must not erase a draft while another field is focused.
+      klienti.value = vybranyKlient;
+    }
   }
 
   O.kanban = {
@@ -3829,6 +3890,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('dragstart', function (e) {
         var karta = e.target.closest('[data-crm-id]');
         if (!karta || !e.dataTransfer) return;
+        if (window.matchMedia('(pointer: coarse)').matches) { e.preventDefault(); return; }
         tazena = karta.dataset.crmId;
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', tazena);
@@ -3865,8 +3927,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (e.key === 'Escape') uklidTahu();
       });
       el.addEventListener('click', function (e) {
+        var control = e.target.closest('[data-crm-scope], [data-crm-layout], [data-crm-stage-filter]');
+        if (control) {
+          if (control.hasAttribute('data-crm-scope')) el.dataset.crmScope = control.dataset.crmScope;
+          else if (control.hasAttribute('data-crm-layout')) el.dataset.crmLayout = control.dataset.crmLayout;
+          else el.dataset.crmPhase = control.dataset.crmStageFilter;
+          crmKresliPrilezitosti(el, crmKanban());
+          return;
+        }
         var b = e.target.closest('[data-crm-open]');
         if (b && A()) A().jdi(b.dataset.crmOpen, b.dataset.id || undefined);
+      });
+      window.addEventListener('resize', function () {
+        var active = document.activeElement;
+        var column = el.contains(active) && active.closest('[data-crm-faze]');
+        if (column && !column.hidden && !active.getClientRects().length) {
+          el.dataset.crmPhase = column.dataset.crmFaze;
+          crmPohled(el);
+        } else if (el.contains(active) && active.hasAttribute('data-crm-stage-filter') && !active.getClientRects().length) {
+          var scope = el.querySelector('[data-crm-scope][aria-pressed="true"]');
+          if (scope) scope.focus({ preventScroll: true });
+        }
       });
       el.addEventListener('change', function (e) {
         var select = e.target.closest('[data-crm-stage]');

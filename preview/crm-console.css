@@ -83,6 +83,69 @@ body.plochy .crm-table td { overflow-wrap: anywhere; }
 body.plochy .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
 body.plochy .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
 body.plochy .seo-trend { min-height: 280px; }
+
+/* Pipeline work views share one numeric job population. The old 390px
+   board started at y780 and needed a 1408px panorama. Keep the controls
+   small in number, not in hit area, and put secondary readings in Details. */
+body.plochy .s-pipeline .stage.crm-shell { gap: 12px; }
+body.plochy .s-pipeline .crm-heading { align-items: center; gap: 12px; padding: 0; }
+body.plochy .s-pipeline .crm-heading h1 { font-size: 32px; line-height: 40px; margin: 0; }
+body.plochy .s-pipeline .crm-toolbar { gap: 8px; }
+body.plochy .s-pipeline [data-p="crmStav"],
+body.plochy .s-pipeline [data-p="crmChyba"] { font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .crm-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; padding: 12px 16px; --sk-1: none; background: transparent; border-radius: 0; }
+body.plochy .s-pipeline .crm-metrics > div { padding: 0; gap: 4px; }
+body.plochy .s-pipeline .crm-metrics > div + div { border: 0; padding: 0; }
+body.plochy .s-pipeline .crm-metrics span { font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .crm-metrics strong { font-size: 24px; line-height: 32px; letter-spacing: -.025em; }
+body.plochy .s-pipeline .pipeline-scope-label { margin: 8px 0 0; padding-inline: 16px; font-size: 20px; line-height: 28px; }
+body.plochy .s-pipeline .crm-board { padding: 16px; border: 0; }
+body.plochy .s-pipeline .crm-section-head { display: grid; gap: 12px; margin-bottom: 12px; }
+body.plochy .s-pipeline .pipeline-views { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+body.plochy .s-pipeline .pipeline-switch { display: flex; flex-wrap: wrap; gap: 16px; }
+body.plochy .s-pipeline .pipeline-switch button,
+body.plochy .s-pipeline .pipeline-stages button { min-height: 44px; min-width: 44px; border: 1px solid transparent; padding: 8px 6px; border-radius: var(--neu-radius-s); color: inherit; background: transparent; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+body.plochy .s-pipeline .pipeline-switch button[aria-pressed="true"],
+body.plochy .s-pipeline .pipeline-stages button[aria-pressed="true"] { border-color: var(--neu-table-border); }
+body.plochy .s-pipeline .pipeline-stages { display: flex; gap: 16px; overflow-x: auto; padding: 4px; }
+body.plochy .s-pipeline .pipeline-stages button { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; }
+body.plochy .s-pipeline .pipeline-stages span { font-variant-numeric: tabular-nums; }
+body.plochy .s-pipeline .crm-kanban { grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 16px; overflow: visible; padding: 4px 0 16px; }
+body.plochy .s-pipeline .crm-kanban[data-layout="list"] { grid-template-columns: minmax(0,1fr); }
+body.plochy .s-pipeline .crm-kanban .sloupec { padding: 12px; }
+body.plochy .s-pipeline .crm-hlava { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+body.plochy .s-pipeline .crm-kanban .crm-karta { margin-top: 12px; padding: 12px; }
+body.plochy .s-pipeline .crm-otevrit { min-height: 44px; gap: 4px; }
+body.plochy .s-pipeline .crm-otevrit strong { font-size: 16px; line-height: 22px; }
+body.plochy .s-pipeline .crm-otevrit .pod { font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .pipeline-value { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-top: 8px; font-size: 14px; line-height: 22px; }
+body.plochy .s-pipeline .pipeline-next { margin: 8px 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+body.plochy .s-pipeline .pipeline-next-action { min-height: 44px; padding: 0; text-align: left; color: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+body.plochy .s-pipeline .pipeline-move { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+body.plochy .s-pipeline .pipeline-move .crm-pole { flex: 1 1 140px; font-size: 14px; line-height: 20px; gap: 4px; }
+body.plochy .s-pipeline .pipeline-move select { padding: 8px 12px; min-height: 44px; }
+body.plochy .s-pipeline .pipeline-card-details { flex: 0 1 auto; font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .pipeline-card-details[open] { flex: 1 1 100%; }
+body.plochy .s-pipeline .pipeline-card-details summary,
+body.plochy .s-pipeline .pipeline-stage-details summary { min-height: 44px; padding: 12px 4px; box-sizing: border-box; font-size: 14px; line-height: 20px; cursor: pointer; }
+body.plochy .s-pipeline .pipeline-card-details dl { margin: 0; }
+body.plochy .s-pipeline .pipeline-card-details dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 4px 0; }
+body.plochy .s-pipeline .pipeline-card-details dd { margin: 0; }
+body.plochy .s-pipeline .pipeline-stage-details { margin-top: 8px; }
+body.plochy .s-pipeline .pipeline-stage-details > p { font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .crm-metriky { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 8px; margin: 0; font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .crm-metriky > div:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+body.plochy .s-pipeline .crm-metriky dd { margin: 0; }
+body.plochy .s-pipeline .pipeline-help { margin: 8px 0; font-size: 14px; line-height: 20px; }
+body.plochy .s-pipeline .pipeline-decisions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font-size: 14px; line-height: 24px; }
+@container crm (min-width: 651px) {
+  body.plochy .s-pipeline .pipeline-stages { display: none; }
+}
+@container crm (max-width: 650px) {
+  body.plochy .s-pipeline .crm-kanban { grid-template-columns: minmax(0,1fr); }
+  body.plochy .s-pipeline .crm-kanban[data-layout="board"] .sloupec:not(.pipeline-active-stage) { display: none; }
+}
+
 @container crm (max-width: 1100px) {
   body.plochy .crm-workspace { grid-template-columns: minmax(0,1fr); }
   body.plochy .crm-workspace > aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -98,3 +161,9 @@ body.plochy .seo-trend { min-height: 280px; }
   body.plochy .crm-shell .row { flex-wrap: wrap; }
   body.plochy .crm-search { width: 100%; }
 }
+
+/* Accounts can surface this alert as a direct child of the main panel.
+   The panel measures r40/p22 on mobile and r42/p24 above it, so both
+   yield the same inner radius: 18px. The old generic r8 made a visibly
+   sharper tile inside the soft panel and pretek classified it as F. */
+body.plochy .s-accounts .console-main > .q-alert { border-radius:18px; }

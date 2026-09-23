@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 const { SOUBORY, KOREN, nacti, uloz, konec, otiskTextu } = require('./spolecne');
 const { zkontroluj } = require('./kontroly');
 const { KATEGORIE, VAHY, NAHRADA, ZAVAZNOSTI } = require('./kontroly/katalog');
@@ -193,6 +194,18 @@ function ohodnot(extrakt, minule) {
   return { verze: 1, vzniklo: extrakt.vzniklo, weby };
 }
 
+/** Metadata stay outside the frozen legacy report schema and bind to its exact JSON value. */
+function mereniProNavrh(extrakt, navrh) {
+  if (!extrakt.mereni) return null;
+  return {
+    schema_version: 1,
+    method: extrakt.mereni.method, method_version: extrakt.mereni.method_version,
+    run_id: extrakt.mereni.run_id, source_commit: extrakt.mereni.source_commit,
+    report_sha256: createHash('sha256').update(JSON.stringify(navrh)).digest('hex'),
+    weby: extrakt.weby.map(web => ({ otisk: web.otisk, ...web.mereni })),
+  };
+}
+
 function main() {
   let extrakt;
   try {
@@ -205,9 +218,10 @@ function main() {
   const cestaMinule = process.env.SEO_MINULE ? path.resolve(process.env.SEO_MINULE) : SOUBORY.cil;
   const navrh = ohodnot(extrakt, minulySoubor(cestaMinule));
   uloz(SOUBORY.navrh, navrh);
+  uloz(path.join(path.dirname(SOUBORY.navrh), 'navrh.mereni.json'), mereniProNavrh(extrakt, navrh));
   console.log('SEO: návrh uložen do ' + SOUBORY.navrh + ' (' + path.relative(KOREN, SOUBORY.navrh) + ').');
 }
 
 if (require.main === module) main();
 
-module.exports = { skore, stopa, drift, ohodnot, ohodnotWeb, minulySoubor, vyberNalezy, PENALIZACE, PRAVIDLA };
+module.exports = { mereniProNavrh, skore, stopa, drift, ohodnot, ohodnotWeb, minulySoubor, vyberNalezy, PENALIZACE, PRAVIDLA };

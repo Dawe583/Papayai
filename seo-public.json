@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "site_id": "dsak-tech",
+  "canonical_url": "https://www.dsak.tech/",
+  "state": "recorded",
+  "snapshot_date": "2026-09-21",
+  "measured_at": null,
+  "last_success_at": null,
+  "run_id": null,
+  "source_commit": null,
+  "last_changed_at": null,
+  "method": "static-html-audit",
+  "method_version": null,
+  "score": 70,
+  "coverage": {
+    "measured_pages": 29,
+    "discovered_pages": null,
+    "failed_pages": null
+  },
+  "categories": [
+    {
+      "id": "technika",
+      "score": 76,
+      "proxy": false
+    },
+    {
+      "id": "obsah",
+      "score": 100,
+      "proxy": true
+    },
+    {
+      "id": "stranka",
+      "score": 16,
+      "proxy": false
+    },
+    {
+      "id": "schema",
+      "score": 68,
+      "proxy": false
+    },
+    {
+      "id": "rychlost",
+      "score": 100,
+      "proxy": true
+    },
+    {
+      "id": "ai",
+      "score": 100,
+      "proxy": true
+    },
+    {
+      "id": "obrazky",
+      "score": 0,
+      "proxy": false
+    }
+  ],
+  "findings": [
+    {
+      "code": "O03",
+      "severity": "stredni",
+      "count": 11
+    },
+    {
+      "code": "S10",
+      "severity": "stredni",
+      "count": 6
+    },
+    {
+      "code": "X04",
+      "severity": "stredni",
+      "count": 4
+    },
+    {
+      "code": "O02",
+      "severity": "stredni",
+      "count": 3
+    },
+    {
+      "code": "S08",
+      "severity": "stredni",
+      "count": 3
+    },
+    {
+      "code": "G03",
+      "severity": "stredni",
+      "count": 1
+    },
+    {
+      "code": "T07",
+      "severity": "stredni",
+      "count": 1
+    },
+    {
+      "code": "U01",
+      "severity": "stredni",
+      "count": 1
+    }
+  ],
+  "history": []
+}

@@ -25,7 +25,7 @@
 
 'use strict';
 
-let playwright = null;
+let playwright; // undefined = nezkouseno, null = chybejici zavislost.
 
 function nactiPlaywright() {
   if (playwright !== undefined) return playwright;
@@ -62,6 +62,8 @@ function Prohlizec(slozkaProfilu, zivi) {
 
 Prohlizec.prototype.otevri = async function () {
   if (!this.zivi) return true;
+  // Oprava loaderu nesmi obejit live pojistku ani pri primem volani obalu.
+  if (!Prohlizec.liveHotovo()) throw new Error('Zive klikani neni hotove.');
   const pw = nactiPlaywright();
   if (!pw) {
     throw new Error('Bez Playwrightu se klika neda: npm i playwright a npx playwright install chromium.');

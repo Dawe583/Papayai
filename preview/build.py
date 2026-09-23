@@ -381,7 +381,8 @@ POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY + PLACHTY}
 
 def nacti(stem: str) -> str:
     p = SCREENS / (stem + ".html")
-    return p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    text = p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    return text.replace("<!-- PUBLIC_SEO -->", panel_seo_public()) if "<!-- PUBLIC_SEO -->" in text else text
 
 
 # ============================================================
@@ -946,7 +947,7 @@ def osivo_seo() -> str:
     log osivo-snimky2.log): karta klienta k2 kreslí číselník 46 a 8
     řádků i z file://. Živý /seo.json má přednost; strop stáří 14 dnů
     (SEO_STARI) a archiv 60 (SEO_ARCHIV) platí i na osivo."""
-    cesta = pathlib.Path("seo.json")
+    cesta = ROOT / "seo.json"
     try:
         data = json.loads(cesta.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or "weby" not in data:
@@ -954,6 +955,61 @@ def osivo_seo() -> str:
         return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     except Exception:
         return "{}"
+
+
+def osivo_seo_public() -> str:
+    """Validate the served public artifact; only its absence permits legacy input."""
+    cesta = ROOT / "seo-public.json"
+    try:
+        with cesta.open("rb") as stream:
+            content = stream.read(131073)
+    except FileNotFoundError:
+        payload = {"canonical": False, "value": json.loads(osivo_seo())}
+    else:
+        if len(content) > 131072:
+            raise ValueError("Public SEO artifact exceeds the public feed byte limit")
+        def unique_keys(pairs):
+            value = {}
+            for key, item in pairs:
+                if key in value:
+                    raise ValueError("Duplicate public JSON key")
+                value[key] = item
+            return value
+
+        try:
+            value = json.loads(content, object_pairs_hook=unique_keys)
+        except (ValueError, UnicodeError):
+            raise ValueError("Invalid public SEO artifact") from None
+        payload = {"canonical": True, "value": value}
+    program = (
+        "const fs=require('node:fs');"
+        "const api=require('./preview/seo-public.js');"
+        "const input=JSON.parse(fs.readFileSync(0,'utf8'));"
+        "const value=input.canonical?input.value:api.project(input.value);"
+        "const clean=api.sanitize(value);"
+        "if(input.canonical&&(!clean||!require('node:util').isDeepStrictEqual(value,clean)))"
+        "throw Error('Invalid or noncanonical public SEO artifact');"
+        "process.stdout.write(JSON.stringify(clean));"
+    )
+    result = subprocess.run(
+        ["node", "-e", program], input=json.dumps(payload), text=True,
+        capture_output=True, check=True, timeout=10, cwd=PREVIEW.parent,
+    )
+    return json.dumps(json.loads(result.stdout), ensure_ascii=True, separators=(",", ":"))
+
+
+def panel_seo_public() -> str:
+    """One sanitized report markup for both generated surfaces, including no-JS."""
+    program = (
+        "const fs=require('node:fs');"
+        "const view=require('./preview/seo-public-view.js');"
+        "process.stdout.write(view.render(JSON.parse(fs.readFileSync(0,'utf8')),'ready'));"
+    )
+    result = subprocess.run(
+        ["node", "-e", program], input=osivo_seo_public(), text=True,
+        capture_output=True, check=True, timeout=10, cwd=PREVIEW.parent,
+    )
+    return '<section class="public-seo" data-public-seo aria-label="dsak.tech Website health">' + result.stdout + '</section>'
 
 
 def skript_skinu() -> str:
@@ -1346,6 +1402,8 @@ def sestav_appku(css: str) -> str:
         [
             cti(j)
             for j in (
+                "seo-public.js",
+                "seo-public-feed.js",
                 "data.js",
                 "gh.js",
                 "ucet.js",
@@ -1400,7 +1458,7 @@ def sestav_appku(css: str) -> str:
             )
         ]
         + [m.read_text(encoding="utf-8") for m in moduly]
-        + [cti("app.js")]
+        + [cti("seo-public-view.js"), cti("app.js")]
     )
 
     # ÚKLID KOMENTÁŘŮ. Viz oddíl nad bez_komentaru_css. Skript se
@@ -1428,6 +1486,7 @@ def sestav_appku(css: str) -> str:
         + cti("chart-design.css")
         + "\n"
         + cti("crm-console.css")
+        + cti("seo-public.css")
         + "\n"
         # The premium layer is last on purpose: it unifies finish and tactile
         # response without changing the measured layout of individual screens.
@@ -1488,8 +1547,8 @@ window.Etalon.jmeno = "%s";
 // SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4).
 // Živý /tym.json má přednost; obal přes papayai: používá tento snímek.
 window.Etalon.tymOsivo = %s;
-// SNÍMEK SEO ZE SESTAVENÍ (docs/42-seo.md, S8). Živý /seo.json má přednost.
-window.Etalon.seoOsivo = %s;
+// Public-only bootstrap. Raw crawl inputs are never served with the app.
+window.Etalon.seoPublicOsivo = %s;
 %s
 </script>
 </body>
@@ -1511,7 +1570,7 @@ window.Etalon.seoOsivo = %s;
         SESTAVENI,
         JMENO,
         osivo_tym(),
-        osivo_seo(),
+        osivo_seo_public(),
         skripty,
     )
 
@@ -1815,7 +1874,8 @@ def sestav_galerii(css: str) -> str:
         + (PREVIEW / "neu.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8"),
+        + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),

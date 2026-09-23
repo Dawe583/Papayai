@@ -65,6 +65,29 @@ async function overUi({ navrh, hosty, overit }) {
     await new Promise((resolve) => setTimeout(resolve, 1));
   }
   overit('UI: stejný otisk jako pipeline a překreslení Radaru', ui.otiskWebu(host) === otisk(host) && prekresleni > 0);
+  let studioPaints = 0, digestDone;
+  const studioWindow = { ...window, crypto: { subtle: { digest: (...args) => {
+    digestDone = webcrypto.subtle.digest(...args); return digestDone;
+  } } }, Etalon: { ...window.Etalon, obrazovky: {}, app: {
+    aktualni: 'seo', prekresli: () => { studioPaints++; }
+  } } };
+  const studioContext = vm.createContext({ window: studioWindow, TextEncoder, Uint8Array, location: { hash: '#seo' } });
+  vm.runInContext(zdroj, studioContext);
+  studioWindow.Etalon.seoKarta.otiskWebu(host);
+  await digestDone;
+  overit('UI: dokončený skutečný digest překreslí také SEO Studio', studioPaints === 1);
+  let failurePaints = 0, failedDigest;
+  const failureWindow = { ...studioWindow, crypto: { subtle: { digest: () => {
+    failedDigest = Promise.reject(new Error('digest unavailable')); return failedDigest;
+  } } }, Etalon: { ...studioWindow.Etalon, obrazovky: {}, app: {
+    aktualni: 'seo', prekresli: () => { failurePaints++; }
+  } } };
+  vm.runInNewContext(zdroj, { window: failureWindow, TextEncoder, Uint8Array, location: { hash: '#seo' } });
+  failureWindow.Etalon.seoKarta.otiskWebu(host);
+  await failedDigest.catch(() => {});
+  overit('UI: odmítnutý digest ve Studiu ukončí pending stav', failurePaints === 1 && failureWindow.Etalon.seoKarta.otiskWebu(host) === '');
+
+
   let html = ui.slozit('0');
   overit('UI: oprava nálezu a rozbalitelné zbývající priority',
     html.includes(ui.prelozNalez(web.nalezy[0]).oprava) && html.includes('All remaining issue groups'));

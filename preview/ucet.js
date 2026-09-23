@@ -141,6 +141,44 @@ window.Etalon = window.Etalon || {};
 
   function relace() { return precti().relace; }
 
+  // A token refresh keeps the identity. Logout/account replacement does not.
+  // The generation is local, contains no credential and fences late replies.
+  var generace = 0, pokusPrihlaseni = 0, posluchaciRelace = [];
+  function identita() {
+    var r = relace();
+    return r && r.obnova ? String(r.uid || r.mail || '') : '';
+  }
+  var posledniIdentita = identita();
+  function zmenaRelace(vynutit) {
+    var nova = identita();
+    if (!vynutit && nova === posledniIdentita) return;
+    posledniIdentita = nova;
+    generace++;
+    odkazHeslo = null;
+    odkazVeta = '';
+    var e = window.Etalon;
+    if (e.sklad && e.sklad.resetRelace) e.sklad.resetRelace();
+    if (e.data && e.data.resetRelace) e.data.resetRelace();
+    posluchaciRelace.slice().forEach(function (fn) { fn(); });
+  }
+  function epoch() { zmenaRelace(false); return generace; }
+  function priRelaci(fn) { posluchaciRelace.push(fn); }
+  function hlidejRelaci(zacatek) {
+    if (epoch() !== zacatek) throw chyba('Session changed. Sign in again.', true, 'session_changed');
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KLIC && e.key !== null) return;
+    // Even A -> logout -> A must invalidate requests from the old session.
+    var pred = generace;
+    zmenaRelace(false);
+    if (generace === pred && e.newValue === null) {
+      var stara = null;
+      try { stara = JSON.parse(e.oldValue || 'null'); } catch (ignore) {}
+      var r = stara && stara.relace;
+      if (!posledniIdentita || (r && String(r.uid || r.mail || '') === posledniIdentita)) zmenaRelace(true);
+    }
+  });
+
   function dvaMista(n) { return (n < 10 ? '0' : '') + n; }
 
   function dnesText() {
@@ -166,7 +204,8 @@ window.Etalon = window.Etalon || {};
       uid: typeof u.id === 'string' ? u.id : (relace() || {}).uid || '',
       kdy: dnesText()
     };
-    zapis({ verze: VERZE, relace: r });
+    if (!zapis({ verze: VERZE, relace: r })) return null;
+    zmenaRelace(false);
     return { mail: r.mail, uid: r.uid };
   }
 
@@ -208,10 +247,13 @@ window.Etalon = window.Etalon || {};
   /** Odhlášení musí přihlášení doopravdy smazat, ne jen přepsat prázdnou
       relací: obrazovka to člověku slibuje. Klíč mizí celý. */
   function smaz() {
+    pokusPrihlaseni++;
     try {
       localStorage.removeItem(KLIC);
+      zmenaRelace(true);
       return true;
     } catch (e) {
+      zmenaRelace(true);
       return false;
     }
   }
@@ -470,10 +512,14 @@ window.Etalon = window.Etalon || {};
   /** Heslový grant. Supabase umí jedině adresu, přezdívku ne, takže
       tudy chodí až přeložený vstup. */
   function heslem(adresa, tajne) {
+    var zacatek = epoch(), pokus = ++pokusPrihlaseni;
     return posli('/auth/v1/token?grant_type=password',
       { email: adresa, password: tajne }
     ).then(function (o) {
       return telo(o).then(function (d) {
+        if (epoch() !== zacatek || pokus !== pokusPrihlaseni) {
+          throw chyba('Session changed. Sign in again.', true, 'session_changed');
+        }
         if (!o.ok) throw vetaZeStavu(o.status, d && d.error_code);
         var umyty = ulozRelaci(d);
         if (!umyty) throw chyba('Server poslal odpověď, které appka nerozumí.', false);
@@ -516,6 +562,7 @@ window.Etalon = window.Etalon || {};
       validation_failed, tedy s týmž kódem, jaký nese prázdné pole.
       Proto se tady nespoléhá na výčet kódů, ale na číslo stavu. */
   function obnov() {
+    var zacatek = epoch();
     var r = relace();
     if (!r || !r.obnova) return Promise.resolve('ticho');
     if (obnovaBezi) return Promise.resolve('ticho');
@@ -530,6 +577,9 @@ window.Etalon = window.Etalon || {};
       { refresh_token: r.obnova }
     ).then(function (o) {
       return telo(o).then(function (d) {
+        // The refresh may have finished after logout, another login, or a
+        // same-user refresh in a different tab. None may overwrite this tab.
+        if (epoch() !== zacatek || !relace() || relace().obnova !== r.obnova) return 'ticho';
         if (o.ok && ulozRelaci(d)) return 'ok';
         if (o.status === 400 || o.status === 401 || o.status === 403) {
           smaz();
@@ -702,6 +752,7 @@ window.Etalon = window.Etalon || {};
       z tohohle přístroje. Tady se trezor maže AŽ POTOM, co server
       odpoví: dokud účet stojí, musí se do něj člověk umět vrátit. */
   function smazUcet(heslo) {
+    var zacatek = epoch();
     var r = relace();
     if (!r || !r.obnova) {
       return Promise.reject(chyba('Nejsi přihlášený. Smazat jde jedině účet, ' +
@@ -726,11 +777,14 @@ window.Etalon = window.Etalon || {};
     // heslo tady končí toutéž větou jako na přihlašovací obrazovce,
     // protože jde toutéž tabulkou VETY.
     return heslem(adresa, tajne).then(function () {
+      hlidejRelaci(zacatek);
       return zkusRpc();
     }).then(function (hotovo) {
+      hlidejRelaci(zacatek);
       if (hotovo) return true;
       return zkusAuthApi();
     }).then(function (hotovo) {
+      hlidejRelaci(zacatek);
       if (!hotovo) return 'zadost';
       smaz();
       duvodStavu = 'smazano';
@@ -926,6 +980,7 @@ window.Etalon = window.Etalon || {};
       pohodlí, tohle je pravidlo: kdo zavolá zmenHeslo() odjinud, musí
       narazit na totéž. */
   function zmenHeslo(nove) {
+    var zacatek = epoch();
     var tajne = String(nove == null ? '' : nove);
     var drzeny = odkazHeslo;
     if (!drzeny) {
@@ -944,6 +999,7 @@ window.Etalon = window.Etalon || {};
       { Authorization: 'Bearer ' + drzeny.token }
     ).then(function (o) {
       return telo(o).then(function (d) {
+        hlidejRelaci(zacatek);
         if (!o.ok) {
           var e = vetaZeStavu(o.status, d && d.error_code);
           // Vypršelý odkaz se zahazuje: druhý pokus s týmž tokenem
@@ -988,6 +1044,8 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.ucet = {
     mam: mam,
+    epoch: epoch,
+    priRelaci: priRelaci,
     kdo: kdo,
     token: token,
     adresa: adresa,

@@ -79,79 +79,125 @@ window.Etalon = window.Etalon || {};
   // TREZOR
   //
   // Vlastní klíč v localStorage, schválně jiný než etalon-data.
-  // Tvar: { verze: 1, kdo: { '<id člověka>': { token, gh, kdy } } }
-  //
-  // Klíčem je id člověka z nastaveni.lide, ne prostý jeden token na
-  // zařízení. David chtěl přihlášení "pro každého z nás" a datový
-  // model appky lidi zná, takže když si přístroj půjčí Max, přihlásí
-  // se pod sebou a Davidův token mu nepřepíše.
+  // v2 binds every UI slot to the authenticated Supabase UID. A UI person
+  // name is not an identity. Legacy/unowned vaults are never adopted.
+  // The vault remains local and is never copied into data/export/sync.
   // ============================================================
 
   var KLIC_GH = 'etalon-gh';
-  var VERZE_GH = 1;
+  var VERZE_GH = 2;
+  var navazanaRelace = null;
+
+  function vlastnik() {
+    var u = window.Etalon.ucet;
+    if (!u || !u.mam || !u.mam() || !u.kdo) return '';
+    var kdo = u.kdo();
+    return kdo && typeof kdo.uid === 'string' ? kdo.uid : '';
+  }
+
+  function ctiTrezor() {
+    try { return JSON.parse(localStorage.getItem(KLIC_GH) || 'null'); }
+    catch (e) { return null; }
+  }
+
+  // gh.js loads before ucet.js. App calls this after auth initialization,
+  // before its identity-change reload listener. Public methods also bind lazily.
+  function pripojRelaci() {
+    var u = window.Etalon.ucet;
+    if (!u || !u.priRelaci || !u.epoch || navazanaRelace === u) return;
+    navazanaRelace = u;
+    var predchozi = vlastnik();
+    u.priRelaci(function () {
+      var stary = predchozi;
+      predchozi = vlastnik();
+      var x = ctiTrezor();
+      // Another tab may already have written B's vault. Never remove it
+      // while processing an old A event. Failed removal still fails closed.
+      if (stary && stary !== predchozi && x && x.owner === stary) {
+        try { localStorage.removeItem(KLIC_GH); } catch (e) { /* owner check remains */ }
+      }
+    });
+  }
+
+  function zachytRelaci() {
+    pripojRelaci();
+    var u = window.Etalon.ucet;
+    if (!u || !u.epoch) return null;
+    var epocha = u.epoch(), uid = vlastnik();
+    return uid ? { uid: uid, epoch: epocha } : null;
+  }
+
+  function platiRelace(relace) {
+    var nyni = zachytRelaci();
+    return !!(relace && nyni && relace.uid === nyni.uid && relace.epoch === nyni.epoch);
+  }
+
+  function hlidejRelaci(relace) {
+    if (platiRelace(relace)) return;
+    var e = chyba('Session changed. Reconnect GitHub in the current account.');
+    e.code = 'session_changed';
+    throw e;
+  }
 
   function precti() {
-    try {
-      var s = localStorage.getItem(KLIC_GH);
-      if (!s) return { verze: VERZE_GH, kdo: {} };
-      var x = JSON.parse(s);
-      if (!x || typeof x !== 'object' || Array.isArray(x)) {
-        return { verze: VERZE_GH, kdo: {} };
-      }
-      if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) x.kdo = {};
-      return x;
-    } catch (e) {
-      // Rozbitý nebo nedostupný trezor je totéž jako prázdný. Spadnout
-      // tady by znamenalo, že se kvůli tokenu nespustí celá appka.
-      return { verze: VERZE_GH, kdo: {} };
-    }
+    var relace = zachytRelaci();
+    var prazdny = { verze: VERZE_GH, owner: relace ? relace.uid : '', kdo: {} };
+    var x = ctiTrezor();
+    if (!relace || !x || x.verze !== VERZE_GH || x.owner !== relace.uid ||
+        !x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) return prazdny;
+    return x;
   }
 
   function zapis(x) {
-    try {
-      localStorage.setItem(KLIC_GH, JSON.stringify(x));
-      return true;
-    } catch (e) {
-      return false;
-    }
+    var relace = zachytRelaci();
+    if (!relace || x.owner !== relace.uid) return false;
+    try { localStorage.setItem(KLIC_GH, JSON.stringify(x)); return true; }
+    catch (e) { return false; }
   }
 
-  /** Token člověka, nebo prázdno. Nikdy se nevrací cizí tvar: co v
-      trezoru leží jako číslo nebo objekt, je totéž jako nic. */
+  function polozka(id) {
+    var x = precti();
+    return id && Object.prototype.hasOwnProperty.call(x.kdo, id) ? x.kdo[id] : null;
+  }
+
   function token(id) {
-    if (!id) return '';
-    var z = precti().kdo[id];
+    var z = polozka(id);
     return (z && typeof z.token === 'string') ? z.token : '';
   }
 
-  /** Účet, pod kterým se člověk naposledy ověřil. Drží se vedle tokenu,
-      aby obrazovka uměla říct kdo jsi, aniž by se musela ptát sítě. */
   function ucet(id) {
-    if (!id) return '';
-    var z = precti().kdo[id];
+    var z = polozka(id);
     return (z && typeof z.gh === 'string') ? z.gh : '';
   }
 
   function pripojen(id) { return !!token(id); }
 
-  function uloz(id, tok, gh) {
-    if (!id || !tok) return false;
+  // Async UI callers pass the scope captured before token verification.
+  function uloz(id, tok, gh, relace) {
+    if (!id || !tok || !platiRelace(arguments.length > 3 ? relace : zachytRelaci())) return false;
     var x = precti();
-    x.verze = VERZE_GH;
-    x.kdo[id] = { token: String(tok), gh: String(gh || ''), kdy: dnesText() };
+    Object.defineProperty(x.kdo, id, { value: {
+      token: String(tok), gh: String(gh || ''), kdy: dnesText()
+    }, enumerable: true, configurable: true, writable: true });
     return zapis(x);
   }
 
-  /** Odhlášení. Musí token doopravdy smazat, ne jen schovat: obrazovka
-      to člověku slibuje a slib, který se nedodrží u tokenu, je horší
-      než žádný slib. Když v trezoru nikdo nezbyde, zmizí i klíč. */
   function smaz(id) {
-    var x = precti();
-    if (x.kdo[id]) delete x.kdo[id];
+    var relace = zachytRelaci(), x = ctiTrezor();
+    if (!relace) return false;
+    if (!x || x.verze !== VERZE_GH || x.owner !== relace.uid) return true;
+    if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) return false;
+    delete x.kdo[id];
     if (!Object.keys(x.kdo).length) {
       try { localStorage.removeItem(KLIC_GH); return true; } catch (e) { return false; }
     }
     return zapis(x);
+  }
+
+  function zahaj(tok) {
+    var relace = zachytRelaci();
+    hlidejRelaci(relace);
+    return { token: String(tok || ''), relace: relace };
   }
 
   function dnesText() {
@@ -221,12 +267,13 @@ window.Etalon = window.Etalon || {};
   var API = 'https://api.github.com';
 
   function dotaz(cesta, tok, volby) {
+    try { hlidejRelaci(tok.relace); } catch (e) { return Promise.reject(e); }
     var v = volby || {};
     var hlavicky = {
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     };
-    if (tok) hlavicky.Authorization = 'Bearer ' + tok;
+    if (tok.token) hlavicky.Authorization = 'Bearer ' + tok.token;
     if (v.telo) hlavicky['Content-Type'] = 'application/json';
 
     var ovladac = (typeof AbortController === 'function') ? new AbortController() : null;
@@ -247,6 +294,7 @@ window.Etalon = window.Etalon || {};
     return fetch((cesta.indexOf('http') === 0 ? '' : API) + cesta, nastaveni)
       .then(function (r) {
         clearTimeout(casovac);
+        hlidejRelaci(tok.relace);
         // 202 u statistik znamená, že GitHub počítá. Není to chyba a
         // nesmí vypadat jako nula, viz tři významy nuly v tym/README.md.
         if (r.status === 202) return { stav: 202, data: null };
@@ -258,10 +306,14 @@ window.Etalon = window.Etalon || {};
         }
         if (r.status === 404) return { stav: 404, data: null };
         if (!r.ok) throw chyba('GitHub odpověděl ' + r.status + '.');
-        return r.json().then(function (d) { return { stav: r.status, data: d, hlava: r.headers }; });
+        return r.json().then(function (d) {
+          hlidejRelaci(tok.relace);
+          return { stav: r.status, data: d, hlava: r.headers };
+        });
       })
       .catch(function (e) {
         clearTimeout(casovac);
+        hlidejRelaci(tok.relace);
         if (e && e.jePojmenovana) throw e;
         if (e && e.name === 'AbortError') throw chyba('GitHub se neozval do dvaceti vteřin.');
         throw chyba('Na GitHub se nedá dosáhnout. Zkontroluj připojení.');
@@ -279,7 +331,13 @@ window.Etalon = window.Etalon || {};
   /** Kdo jsem. První dotaz každého připojení: ověří token a zároveň
       řekne účet, se kterým se pak spojuje řádek člověka. */
   function kdoJsem(tok) {
+    try { tok = zahaj(tok); } catch (e) { return Promise.reject(e); }
+    return overUzivatele(tok);
+  }
+
+  function overUzivatele(tok) {
     return dotaz('/user', tok).then(function (o) {
+      hlidejRelaci(tok.relace);
       var d = o.data || {};
       var login = text(d.login, 40);
       if (!login) throw chyba('GitHub neřekl, komu token patří.');
@@ -486,7 +544,11 @@ window.Etalon = window.Etalon || {};
       Vrací objekt pro db.github. Nic neukládá: uložení je věc modulu,
       který o data požádal, aby se dalo importovat i nanečisto. */
   function importuj(tok, hlas) {
-    var rec = hlas || function () {};
+    try { tok = zahaj(tok); } catch (e) { return Promise.reject(e); }
+    var rec = function (veta) {
+      hlidejRelaci(tok.relace);
+      if (hlas) hlas(veta);
+    };
     var o = okno();
     var vysledek = {
       verze: 1,
@@ -503,7 +565,7 @@ window.Etalon = window.Etalon || {};
     };
 
     rec('Ptám se, komu token patří');
-    return kdoJsem(tok).then(function (kdo) {
+    return overUzivatele(tok).then(function (kdo) {
       vysledek.gh = kdo.gh;
 
       rec('Beru mřížku příspěvků');
@@ -584,6 +646,9 @@ window.Etalon = window.Etalon || {};
           });
         });
       });
+    }).then(function (vysledek) {
+      hlidejRelaci(tok.relace);
+      return vysledek;
     });
   }
 
@@ -600,6 +665,8 @@ window.Etalon = window.Etalon || {};
   }
 
   window.Etalon.gh = {
+    // session scope contains identity/epoch only, never a credential
+    pripojRelaci: pripojRelaci, zachytRelaci: zachytRelaci, platiRelace: platiRelace,
     // trezor
     token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
     // síť

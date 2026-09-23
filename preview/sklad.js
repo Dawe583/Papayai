@@ -897,7 +897,35 @@ window.Etalon = window.Etalon || {};
       serveru, i odmítavá, je splnění: rozdíl mezi "nedosáhl jsem" a
       "server mě odmítl" drží celé chování bez signálu, stejně jako
       v ucet.js. */
+  var relaceGenerace = 0, pozadavky = new Set();
+  function epoch() {
+    var u = U();
+    return String(u && u.epoch ? u.epoch() : '') + ':' + relaceGenerace;
+  }
+  function hlidejRelaci(zacatek) {
+    if (epoch() !== zacatek) {
+      var e = new Error('Session changed. Pending operation was cancelled.');
+      e.kod = 'session_changed';
+      e.sit = true;
+      throw e;
+    }
+  }
+  function resetRelace() {
+    relaceGenerace++;
+    pozadavky.forEach(function (r) { r.abort(); });
+    pozadavky.clear();
+    bezi = false;
+    prvniBezi = false;
+    posledniStazeni = 0;
+    posledniPotiz = '';
+    mujClovek = undefined;
+    zalohaVPameti = null;
+    doruceni = 'idle';
+    odesilani = null;
+  }
+
   function dotaz(zpusob, cesta, telo, navic) {
+    var zacatek = epoch();
     var u = U();
     if (!u) return Promise.reject(chybaSite(null));
     var hlavy = {
@@ -908,6 +936,7 @@ window.Etalon = window.Etalon || {};
     if (navic) Object.keys(navic).forEach(function (k) { hlavy[k] = navic[k]; });
 
     var rizeni = new AbortController();
+    pozadavky.add(rizeni);
     var casovac = setTimeout(function () { rizeni.abort(); }, LHUTA);
     var volba = {
       method: zpusob,
@@ -921,12 +950,22 @@ window.Etalon = window.Etalon || {};
     return fetch(u.adresa() + cesta, volba).then(function (o) {
       clearTimeout(casovac);
       return o.text().then(function (syrove) {
+        pozadavky.delete(rizeni);
+        hlidejRelaci(zacatek);
         var t = null;
         try { t = syrove ? JSON.parse(syrove) : null; } catch (e) { t = null; }
         return { stav: o.status, ok: o.ok, telo: t, hlavicky: o.headers };
+      }, function (e) {
+        pozadavky.delete(rizeni);
+        hlidejRelaci(zacatek);
+        // Headers are not an ACK. A lost body is a transport failure; the
+        // existing write guard must retain unknown_commit and refuse replay.
+        throw chybaSite(e);
       });
     }, function (e) {
       clearTimeout(casovac);
+      pozadavky.delete(rizeni);
+      hlidejRelaci(zacatek);
       throw chybaSite(e);
     });
   }
@@ -934,15 +973,43 @@ window.Etalon = window.Etalon || {};
   /** Dotaz, který si po vypršelém přístupovém tokenu jednou sáhne pro
       nový. Token platí hodinu, appka běží dýl, a bez tohohle by se fronta
       po hodině zasekla na 401 a nikdo by nevěděl proč. */
-  function sPodpisem(zpusob, cesta, telo, navic) {
+  function sPodpisem(zpusob, cesta, telo, navic, ocekavane) {
+    var zacatek = epoch();
+    var radky = Array.isArray(telo) ? telo : ocekavane;
+    var klic = cesta.split('?')[0] === '/rest/v1/profily' ? 'uid' : 'id';
+    var ids = radky && radky.map(function (r) { return String(r[klic]); });
+    function nejiste() {
+      var e = new Error('Save outcome is unknown. Keep this tab open and verify the server record before retrying.');
+      e.kod = 'unknown_commit';
+      doruceni = 'unknown';
+      posledniPotiz = e.message;
+      return e;
+    }
+    if (ids && doruceni === 'unknown') return Promise.reject(nejiste());
     return dotaz(zpusob, cesta, telo, navic).then(function (o) {
+      hlidejRelaci(zacatek);
       if (o.stav !== 401) return o;
       var u = U();
       if (!u || typeof u.obnov !== 'function') return o;
       return u.obnov().then(function (v) {
+        hlidejRelaci(zacatek);
         if (v !== 'ok') return o;
         return dotaz(zpusob, cesta, telo, navic);
       });
+    }).then(function (o) {
+      hlidejRelaci(zacatek);
+      if (ids && o.ok) {
+        var prijate = Array.isArray(o.telo) ? o.telo.map(function (r) { return r && String(r[klic]); }) : [];
+        if (prijate.length !== ids.length || new Set(prijate).size !== ids.length ||
+            ids.some(function (id) { return prijate.indexOf(id) < 0; })) throw nejiste();
+      }
+      return o;
+    }, function (e) {
+      hlidejRelaci(zacatek);
+      // A transport failure cannot tell whether PostgREST committed. Never
+      // replay a blind upsert: another device may already have edited it.
+      if (ids && e && e.sit) throw nejiste();
+      throw e;
     });
   }
 
@@ -950,12 +1017,13 @@ window.Etalon = window.Etalon || {};
       vyžadují pořadí (klient dřív než jeho zakázka) a souběžné dávky ho
       nedrží. Týž vzor jako poRade() v gh.js. */
   function poRade(pole, prace) {
-    var ven = [];
+    var ven = [], zacatek = epoch();
     return pole.reduce(function (retez_, kus, i) {
       return retez_.then(function () {
-        return prace(kus, i).then(function (v) { ven.push(v); });
+        hlidejRelaci(zacatek);
+        return prace(kus, i).then(function (v) { hlidejRelaci(zacatek); ven.push(v); });
       });
-    }, Promise.resolve()).then(function () { return ven; });
+    }, Promise.resolve()).then(function () { hlidejRelaci(zacatek); return ven; });
   }
 
   function naDavky(pole) {
@@ -965,8 +1033,8 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Česká věta z odmítnuté odpovědi. Serverová hláška se člověku
-      neopisuje, stejné pravidlo jako v ucet.js; do konzole ale jde celá,
-      protože ji čte ten, kdo appku spravuje. */
+      neopisuje, stejné pravidlo jako v ucet.js. Ani konzole nesmí
+      dostat celé tělo; diagnostika drží jen řízený text a HTTP stav. */
   function vetaZeStavu(o, co) {
     if (o.stav === 401 || o.stav === 403) {
       return 'Databáze přihlášení odmítla. Přihlas se znovu.';
@@ -983,6 +1051,8 @@ window.Etalon = window.Etalon || {};
   var bezi = false;
   var posledniStazeni = 0;
   var posledniPotiz = '';
+  var doruceni = 'idle';
+  var odesilani = null;
 
   function potiz() { return posledniPotiz; }
 
@@ -1022,7 +1092,7 @@ window.Etalon = window.Etalon || {};
         return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
           // Upsert na primární klíč: řádek se stejným id se přepíše.
           // Přesně to má odeslání nahoru dělat, viz krok 16.
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, kolekce);
           return true;
@@ -1040,14 +1110,14 @@ window.Etalon = window.Etalon || {};
         // neoznačil nic. Změřeno: bez kódování projde dnešní id jako z1,
         // ale id s mezerou nebo diakritikou z importu ne.
         var seznam = ids.map(function (x) {
-          return encodeURIComponent('"' + String(x).replace(/["\\]/g, '') + '"');
+          return encodeURIComponent('"' + String(x).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
         });
         // Měkké mazání. Řádek zůstává a jen se označí, protože kdyby
         // zmizel, druhé zařízení by ho poslalo zpátky nahoru.
         return sPodpisem('PATCH',
           '/rest/v1/' + kolekce + '?id=in.(' + seznam.join(',') + ')',
           { smazano: true },
-          { Prefer: 'return=minimal' }
+          { Prefer: 'return=representation' }, ids.map(function (id) { return { id: id }; })
         ).then(function (o) {
           if (!o.ok) throw pojmenuj(o, kolekce);
           return true;
@@ -1072,18 +1142,43 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  function bezpecnyStav(e) {
+    var s = e && e.stav;
+    return { status: Number.isInteger(s) && s >= 100 && s <= 599 ? s : null };
+  }
+
   function pojmenuj(o, co) {
     var e = new Error(vetaZeStavu(o, co));
     e.stav = o.stav;
-    e.telo = o.telo;
     return e;
   }
 
   /** Odeslání celé fronty. Splní se { poslano, zbylo, veta } a NIKDY se
       neodmítne: fronta, která spadne, je fronta, kterou nikdo nepošle. */
+  function vysledekOdeslani(poslano, veta) {
+    var zbylo = D() ? D().fronta().length : 0;
+    if (doruceni !== 'unknown') doruceni = veta ? 'failed' : zbylo ? 'pending' : poslano ? 'acknowledged' : 'idle';
+    return { poslano: poslano, zbylo: zbylo, veta: veta || '', delivery: doruceni };
+  }
+
   function odesli() {
+    if (odesilani) return odesilani;
+    var beh = odesliFrontu().then(function (v) {
+      if (odesilani === beh) odesilani = null;
+      return v;
+    }, function (e) {
+      if (odesilani === beh) odesilani = null;
+      throw e;
+    });
+    odesilani = beh;
+    return beh;
+  }
+
+  function odesliFrontu() {
     var d = D();
-    if (!d || !vazany()) return Promise.resolve({ poslano: 0, zbylo: 0, veta: '' });
+    if (!d || !vazany()) return Promise.resolve({ poslano: 0, zbylo: d ? d.fronta().length : 0, veta: '', delivery: 'read-only' });
+    if (doruceni === 'unknown') return Promise.resolve(vysledekOdeslani(0, posledniPotiz));
+    var zacatek = epoch();
     // DO PRVNÍHO ROZHODNUTÍ NEODEJDE ANI ŘÁDEK. Závora stojí tady, ne
     // jen v tiku: kdyby seděla jen tam, stačilo by jedno zavolání
     // odesli() odjinud a přístroj by odeslal svoje data dřív, než se
@@ -1091,27 +1186,29 @@ window.Etalon = window.Etalon || {};
     // teoretická obava: bez tohohle řádku odeslala zkouška zakázku
     // ještě před nabídkou a server ji odmítl na cizí klíč, protože
     // klient nahoře ještě nebyl.
-    if (!d.skladStav().kdy) return Promise.resolve({ poslano: 0, zbylo: d.fronta().length, veta: '' });
+    if (!d.skladStav().kdy) return Promise.resolve(vysledekOdeslani(0, ''));
     if (!poSiti() || navigator.onLine === false) {
-      return Promise.resolve({ poslano: 0, zbylo: d.fronta().length, veta: '' });
+      return Promise.resolve(vysledekOdeslani(0, ''));
     }
 
     // Kopie fronty. Během odesílání může přibýt další změna a ta se
     // pošle až v dalším kole, ne uprostřed tohohle.
     var fronta = d.fronta().slice();
-    if (!fronta.length) return Promise.resolve({ poslano: 0, zbylo: 0, veta: '' });
+    if (!fronta.length) return Promise.resolve(vysledekOdeslani(0, ''));
+    doruceni = 'saving';
 
     var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
 
     function jednaKolekce(kolekce) {
+      hlidejRelaci(zacatek);
       var moje = fronta.filter(function (p) { return p && p.kolekce === kolekce; });
       if (!moje.length) return Promise.resolve(true);
 
       if (kolekce === 'firma') {
         return sPodpisem('POST', '/rest/v1/firma', [firmaNahoru(d.db)], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
           d.frontaUber(moje);
@@ -1122,7 +1219,7 @@ window.Etalon = window.Etalon || {};
 
       if (kolekce === 'seoData') {
         return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'SEO');
           d.frontaUber(moje);
@@ -1144,7 +1241,7 @@ window.Etalon = window.Etalon || {};
         // nevyprázdní. Proč se to neposílá, stojí v oddílu PROFILY.
         if (!radek) { d.frontaUber(moje); return Promise.resolve(true); }
         return sPodpisem('POST', '/rest/v1/profily', [radek], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'profil');
           d.frontaUber(moje);
@@ -1172,8 +1269,10 @@ window.Etalon = window.Etalon || {};
         throw e;
       });
     }).then(function () {
-      return { poslano: poslano, zbylo: d.fronta().length, veta: '' };
+      hlidejRelaci(zacatek);
+      return vysledekOdeslani(poslano, '');
     }, function (e) {
+      if (epoch() !== zacatek) return { poslano: 0, zbylo: 0, veta: '', delivery: 'cancelled' };
       posledniPotiz = veta;
       // Odmítnutí serveru se vypisuje do konzole. Na displej nejde,
       // protože synchronizace je tichá a hláška uprostřed práce by
@@ -1183,9 +1282,9 @@ window.Etalon = window.Etalon || {};
       // jednou stál offline režim, viz preview/app.js.
       if (veta && window.console) {
         console.error('sklad: fronta se nedoposlala, zbývá ' + d.fronta().length +
-          ' položek. ' + veta, e && e.telo);
+          ' položek. ' + veta, bezpecnyStav(e));
       }
-      return { poslano: poslano, zbylo: d.fronta().length, veta: veta };
+      return vysledekOdeslani(poslano, veta);
     });
   }
 
@@ -1201,28 +1300,34 @@ window.Etalon = window.Etalon || {};
       zapsal řádek v tomtéž okamžiku, jaký si appka odnese jako značku,
       a ten řádek by dolů nepřišel NIKDY. Řádek stažený dvakrát je
       totožný a nic nezmění, řádek nestažený nikdy je ztracená práce. */
-  function ctiTabulku(tabulka, znacka) {
-    // PostgREST omezuje počet řádků i bez limitu v dotazu. Druhý klíč
-    // drží stejné pořadí u hromadných importů se shodným zmeneno.
+  function ctiTabulku(tabulka) {
+    // ponytail: full reads avoid transaction-start timestamps skipping late
+    // commits. Use a server change-feed only if measured read cost requires it.
+    // An immutable PK keeps updates from moving rows between pages. This is
+    // eventual reconciliation, not a cross-request database snapshot.
     var klic = tabulka === 'profily' ? 'uid' : 'id';
-    var cesta = '/rest/v1/' + tabulka + '?select=*&order=zmeneno.asc,' + klic + '.asc';
-    if (znacka) cesta += '&zmeneno=gte.' + encodeURIComponent(znacka);
-    var vse = [];
+    var cesta = '/rest/v1/' + tabulka + '?select=*&order=' + klic + '.asc';
+    var vse = [], videne = new Set(), posledni, stranek = 0;
     function stranka() {
-      return sPodpisem('GET', cesta + '&offset=' + vse.length + '&limit=' + DAVKA,
+      if (++stranek > 10000) throw new Error('Database read exceeded its page limit: ' + tabulka);
+      var pokracovani = posledni === undefined ? '' :
+        '&' + klic + '=gt.' + encodeURIComponent(String(posledni));
+      return sPodpisem('GET', cesta + pokracovani + '&limit=' + DAVKA,
         null, { Prefer: 'count=exact' }).then(function (o) {
         if (!o.ok) throw pojmenuj(o, tabulka);
         if (!Array.isArray(o.telo)) throw new Error('Invalid database response: ' + tabulka);
-        var rozsah = o.hlavicky && o.hlavicky.get('content-range');
-        var shoda = rozsah && /\/(\d+)$/.exec(rozsah);
-        var celkem = shoda ? Number(shoda[1]) : null;
+        if (!o.telo.length) return vse;
+        o.telo.forEach(function (r) {
+          var id = r && r[klic];
+          if ((typeof id !== 'string' && typeof id !== 'number') || videne.has(id)) {
+            throw new Error('Database page did not advance: ' + tabulka);
+          }
+          videne.add(id);
+        });
         vse = vse.concat(o.telo);
-        if (celkem !== null && vse.length >= celkem) return vse;
-        if (!o.telo.length) {
-          if (celkem !== null && vse.length < celkem) throw new Error('Incomplete database response: ' + tabulka);
-          return vse;
-        }
-        if (celkem === null && o.telo.length < DAVKA) return vse;
+        posledni = o.telo[o.telo.length - 1][klic];
+        // A short page is not EOF: PostgREST may cap below DAVKA. Neither
+        // Content-Range nor a moving total constitutes a stable snapshot.
         return stranka();
       });
     }
@@ -1387,7 +1492,7 @@ window.Etalon = window.Etalon || {};
       if (!(e && e.sit)) {
         veta = (e && e.message) || '';
         posledniPotiz = veta;
-        if (window.console) console.error('sklad: stažení se nepovedlo. ' + veta, e && e.telo);
+        if (window.console) console.error('sklad: stažení se nepovedlo. ' + veta, bezpecnyStav(e));
       }
       return { stazeno: 0, veta: veta };
     });
@@ -1400,23 +1505,28 @@ window.Etalon = window.Etalon || {};
       vynechá. Stáhnout přes záznam, který se nahoru nedostal, znamená
       přepsat ho cizí, starší podobou a vydávat to za srovnání. */
   function srovnej() {
-    if (bezi) return Promise.resolve({ poslano: 0, stazeno: 0, veta: '' });
+    if (bezi) return Promise.resolve({ poslano: 0, stazeno: 0, veta: '', delivery: 'pending' });
     var d = D();
-    if (!d || !vazany()) return Promise.resolve({ poslano: 0, stazeno: 0, veta: '' });
+    if (!d || !vazany()) return Promise.resolve({ poslano: 0, stazeno: 0, veta: '', delivery: 'read-only' });
+    var zacatek = epoch();
     bezi = true;
-    posledniPotiz = '';
+    if (doruceni !== 'unknown') posledniPotiz = '';
+    function zruseno() { return { poslano: 0, stazeno: 0, veta: '', delivery: 'cancelled' }; }
     return odesli().then(function (a) {
+      if (epoch() !== zacatek) return zruseno();
       if (a.veta) {
         bezi = false;
-        return { poslano: a.poslano, stazeno: 0, veta: a.veta };
+        return { poslano: a.poslano, stazeno: 0, veta: a.veta, delivery: a.delivery };
       }
       return stahni(false).then(function (b) {
+        if (epoch() !== zacatek) return zruseno();
         bezi = false;
-        return { poslano: a.poslano, stazeno: b.stazeno, veta: b.veta };
+        return { poslano: a.poslano, stazeno: b.stazeno, veta: b.veta, delivery: a.delivery };
       });
     }, function () {
+      if (epoch() !== zacatek) return zruseno();
       bezi = false;
-      return { poslano: 0, stazeno: 0, veta: '' };
+      return { poslano: 0, stazeno: 0, veta: '', delivery: 'failed' };
     });
   }
 
@@ -1504,7 +1614,7 @@ window.Etalon = window.Etalon || {};
     return poRade(poradi, function (kolekce) {
       if (kolekce === 'firma') {
         return sPodpisem('POST', '/rest/v1/firma', [firmaNahoru(d.db)], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'firemní nastavení');
           return true;
@@ -1512,7 +1622,7 @@ window.Etalon = window.Etalon || {};
       }
       if (kolekce === 'seoData') {
         return sPodpisem('POST', '/rest/v1/seodata', [seoNahoru(d.db)], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'SEO');
           return true;
@@ -1522,7 +1632,7 @@ window.Etalon = window.Etalon || {};
         var radek = profilNahoru(d.db);
         if (!radek) return Promise.resolve(true);
         return sPodpisem('POST', '/rest/v1/profily', [radek], {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, 'profil');
           return true;
@@ -1534,7 +1644,7 @@ window.Etalon = window.Etalon || {};
       var davky = naDavky(vse.map(function (z) { return PREVOD[kolekce].nahoru(z); }));
       return poRade(davky, function (davka) {
         return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=merge-duplicates,return=representation'
         }).then(function (o) {
           if (!o.ok) throw pojmenuj(o, kolekce);
           poslano += davka.length;
@@ -1715,7 +1825,8 @@ window.Etalon = window.Etalon || {};
     if (prvniBezi) return;
     prvniBezi = true;
     bezi = true;
-    var pusti = function () { bezi = false; prvniBezi = false; };
+    var zacatek = epoch();
+    var pusti = function () { if (epoch() === zacatek) { bezi = false; prvniBezi = false; } };
     stahni(true).then(pusti, pusti);
   }
 
@@ -1733,7 +1844,9 @@ window.Etalon = window.Etalon || {};
     // Samotné stažení si závoru musí nasadit samo: srovnej() ji drží,
     // tahle větev jde kolem něj.
     bezi = true;
-    stahni(false).then(function () { bezi = false; }, function () { bezi = false; });
+    var zacatek = epoch();
+    var pusti = function () { if (epoch() === zacatek) bezi = false; };
+    stahni(false).then(pusti, pusti);
   }
 
   setInterval(tik, TIK);
@@ -1755,7 +1868,8 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.sklad = {
     // stav
-    vazany: vazany, poSiti: poSiti, potiz: potiz,
+    vazany: vazany, poSiti: poSiti, potiz: potiz, resetRelace: resetRelace,
+    doruceni: function () { return doruceni; },
     stav: function () {
       var d = D();
       return {
