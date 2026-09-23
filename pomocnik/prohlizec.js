@@ -3,6 +3,7 @@
 let playwright;
 function nactiPlaywright() { if (playwright === undefined) { try { playwright = require('playwright'); } catch (_) { playwright = null; } } return playwright; }
 function Checkpoint(message) { return Object.assign(new Error(message || 'LinkedIn vyzaduje rucni overeni.'), {checkpoint:true}); }
+function LoginRequired() { return Object.assign(new Error('LinkedIn neni prihlasen. Spust node pomocnik/linkedin-login.js.'), {loginRequired:true}); }
 function profilUrl(value) {
  const u = new URL(value);
  if (u.protocol !== 'https:' || !/(^|\.)linkedin\.com$/i.test(u.hostname) || !/^\/in\/[^/]+\/?$/.test(u.pathname) || u.username || u.password || u.port) throw new Error('Neplatny LinkedIn profil.');
@@ -22,22 +23,34 @@ Prohlizec.prototype.otevri = async function() {
 Prohlizec.prototype.zavri=async function(){ if(this.prohlizec) await this.prohlizec.close(); this.prohlizec=null; this.stranka=null; };
 Prohlizec.prototype.overSession=async function(){
  const p=this.stranka;
- if (/checkpoint|challenge|authwall/.test(p.url()) || await p.locator('iframe[src*="captcha"]').count()) throw Checkpoint();
- if (/\/login|\/uas\/login/.test(p.url()) || await p.locator('input[name="session_key"]').count()) throw new Error('LinkedIn neni prihlasen. Spust node pomocnik/linkedin-login.js.');
+ if (/\/authwall(?:[/?#]|$)|\/login(?:[/?#]|$)|\/uas\/login(?:[/?#]|$)/.test(p.url()) || await p.locator('input[name="session_key"]').count()) throw LoginRequired();
+ if (/checkpoint|challenge/.test(p.url()) || await p.locator('iframe[src*="captcha"]').count()) throw Checkpoint();
+};
+Prohlizec.prototype.overPrihlaseni=async function(){
+ await this.otevri();
+ await this.stranka.goto('https://www.linkedin.com/feed/',{waitUntil:'domcontentloaded'});
+ await this.overSession();
+ await this.stranka.locator('main').waitFor();
+ await this.stranka.waitForTimeout(3000);
+ await this.overSession();
 };
 Prohlizec.prototype.profil=async function(url){ await this.otevri(); await this.stranka.goto(profilUrl(url),{waitUntil:'domcontentloaded'}); await this.overSession(); await this.stranka.locator('main').waitFor(); };
 async function unique(locator,label){ const found=locator.locator('visible=true'); if(await found.count()!==1) throw new Error('Nelze jednoznacne najit '+label+'; nic neodeslano.'); return found; }
 Prohlizec.prototype.pozvi=async function(url,beforeSend=async()=>{}) {
  if(!this.zivi) return {poslano:false,nahled:'pozvanka na '+url};
  await this.profil(url); const p=this.stranka; const main=p.locator('main');
- if(await main.getByRole('button',{name:/^(Pending|\u010cek\u00e1 na vy\u0159\u00edzen\u00ed|Nevy\u0159\u00edzeno)$/i}).count()) throw new Error('Pozvanka uz ceka; over stav rucne.');
- let connect=main.getByRole('button',{name:/^(Connect|Nav\u00e1zat spojen\u00ed|P\u0159ipojit)( with .*)?$/i});
- if(!await connect.count()) { await (await unique(main.getByRole('button',{name:/^(More|V\u00edce)( actions)?$/i}),'More')).click(); connect=p.getByRole('button',{name:/^(Connect|Nav\u00e1zat spojen\u00ed|P\u0159ipojit)( with .*)?$/i}); }
+ const pendingName=/^(Pending|\u010cek\u00e1 na vy\u0159\u00edzen\u00ed|Nevy\u0159\u00edzeno|\u010cek\u00e1 na potvrzen\u00ed)$/i;
+ const pending=main.getByText(pendingName).locator('visible=true').first();
+ if(await pending.count()) throw new Error('Pozvanka uz ceka; over stav rucne.');
+ const slug=new URL(profilUrl(url)).pathname.split('/')[2];
+ const profileLink=main.locator('a[href="/preload/custom-invite/?vanityName='+encodeURIComponent(slug)+'"]');
+ const connectName=/^(Connect|Nav\u00e1zat spojen\u00ed|P\u0159ipojit)( with .*)?$/i;
+ let connect=main.getByRole('button',{name:connectName}).or(profileLink);
+ if(!await connect.locator('visible=true').count()) { await (await unique(main.getByRole('button',{name:/^(More|V\u00edce)( actions)?$/i}),'More')).click(); connect=p.getByRole('button',{name:connectName}).or(profileLink); }
  // On some layouts Connect itself sends. Reserve before this first possible send.
  await this.overSession(); await beforeSend();
  try {
   await (await unique(connect,'Connect')).click();
-  const pending=main.getByRole('button',{name:/^(Pending|\u010cek\u00e1 na vy\u0159\u00edzen\u00ed|Nevy\u0159\u00edzeno)$/i});
   await pending.or(p.getByRole('dialog')).first().waitFor();
   if (!await pending.isVisible()) {
    const dialog=await unique(p.getByRole('dialog'),'pozvankovy dialog');
@@ -45,6 +58,7 @@ Prohlizec.prototype.pozvi=async function(url,beforeSend=async()=>{}) {
    await this.overSession();
    await send.click(); await pending.waitFor();
   }
+  if(await connect.locator('visible=true').count()) throw new Error('Connect stale viditelny; pozvanka nepotvrzena.');
  } catch(e){
   try { await this.overSession(); } catch(sessionError) { e=sessionError; }
   e.uncertain=true;throw e;

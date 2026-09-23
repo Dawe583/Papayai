@@ -42,7 +42,7 @@ async function finish(j,outcome) { return scalar('select public.li_finish_job($1
     grant usage on schema public,auth to anon,authenticated;
     grant execute on all functions in schema auth to anon,authenticated;
     insert into auth.users values('${a}'),('${b}');`);
-  for (const file of ['0015_li_schema.sql','0016_li_limity.sql','0017_li_rls.sql','0018_li_prepinace.sql','0019_li_pomocnik.sql','0020_li_fronta_unikat.sql','0021_li_navrh.sql',migration,migration,'20260919180000_li_recurring_discovery.sql','20260919180000_li_recurring_discovery.sql','20260919190000_li_request_discovery.sql','20260919190000_li_request_discovery.sql','20260921150000_li_single_outreach_limit.sql']) {
+  for (const file of ['0015_li_schema.sql','0016_li_limity.sql','0017_li_rls.sql','0018_li_prepinace.sql','0019_li_pomocnik.sql','0020_li_fronta_unikat.sql','0021_li_navrh.sql',migration,migration,'20260919180000_li_recurring_discovery.sql','20260919180000_li_recurring_discovery.sql','20260919190000_li_request_discovery.sql','20260919190000_li_request_discovery.sql','20260921150000_li_single_outreach_limit.sql','20260923165603_allow_approved_messages_anytime.sql','20260923185022_allow_automatic_invites_anytime.sql']) {
     await db.exec(fs.readFileSync(path.join(root,file),'utf8'));
   }
   check('migration runs twice',true);
@@ -133,7 +133,27 @@ async function finish(j,outcome) { return scalar('select public.li_finish_job($1
   await sql("update public.li_settings set value='false' where key='autopilot_stop'");
   await lead('late-message','ACCEPTED'); await job('late-message','late-message','message'); const late=await claim();
   await admin('create or replace function public.li_within_working_hours() returns boolean language sql stable as $$select false$$');
-  check('closing hours after claim prevents click',await begin(late)===false); await finish(late,'cancelled');
+  check('approved message begins after hours',await begin(late)===true); await finish(late,'done');
+  await lead('weekend-invite'); await job('weekend-invite','weekend-invite');
+  await lead('weekend-message','ACCEPTED'); await job('weekend-message','weekend-message','message');
+  await sql("update public.li_settings set value='100' where key='weekly_invite_cap'");
+  const backlog=await claim();
+  check('old invite resumes when budget returns',backlog.id==='budget-wait');
+  check('old invite can start after hours',await begin(backlog)===true); await finish(backlog,'done');
+  check('invite budget remains open after hours',await scalar("select public.li_remaining_budget('alpha','invite')")>0);
+  check('message budget remains open after hours',await scalar("select public.li_remaining_budget('alpha','message')")>0);
+  const weekend=await claim();
+  check('invite claimed after hours',weekend.id==='weekend-invite');
+  check('invite starts after hours',await begin(weekend)===true); await finish(weekend,'done');
+  const weekendMessage=await claim();
+  check('message claimed after invite',weekendMessage.id==='weekend-message');
+  check('message starts after hours',await begin(weekendMessage)===true); await finish(weekendMessage,'done');
+  await lead('hours-switch-invite'); await job('hours-switch-invite','hours-switch-invite');
+  await admin('create or replace function public.li_within_working_hours() returns boolean language sql stable as $$select true$$');
+  const waiting=await claim();
+  check('invite can be claimed during hours',waiting.id==='hours-switch-invite');
+  await admin('create or replace function public.li_within_working_hours() returns boolean language sql stable as $$select false$$');
+  check('closing hours after invite claim still permits click',await begin(waiting)===true); await finish(waiting,'done');
   await admin('create or replace function public.li_within_working_hours() returns boolean language sql stable as $$select true$$');
   check('hunt requires explicit assignment',await scalar("select public.li_claim_hunt('alpha')")===null);
   await sql("update public.li_settings set value='\"alpha\"' where key='hunt_account'");

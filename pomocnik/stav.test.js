@@ -14,6 +14,10 @@ function casClient(row) {
   Object.assign(row,changes);
  }};
 }
+function verifiedLead(id,companyId='company') {
+ const url='https://www.linkedin.com/in/'+id;
+ return {id,account:'mine',stage:'NEW',linkedin_url:url,profile_needs_review:false,company_id:companyId,opener:'Reviewed draft',data:{generated_opener:'Reviewed draft',profileResearch:{status:'verified',url},personalization:{status:'ready'},draft_error:''}};
+}
 for(const newer of [{stage:'CLOSED'},{stage:'REPLIED'},{account:'other'},{smazano:true}]) {
  test('late invitation observation preserves concurrent change '+JSON.stringify(newer),async()=>{
   const observed={id:'l1',stage:'INVITED'};
@@ -54,7 +58,7 @@ test('invitation scheduling crosses a full irrelevant segment page and excludes 
    pages++;
    if(!q.has('id')) return first;
    assert.equal(q.get('id'),'gt.a099');
-   return [{id:'b001',account:'mine',linkedin_url:'https://www.linkedin.com/in/b/',company_id:'right'}];
+   return [verifiedLead('b001','right')];
   },async vloz(table,rows){assert.equal(table,'li_jobs');inserted.push(...rows);}
  };
  assert.equal(await naplanujPozvanky(client,'mine',10),1);assert.equal(pages,2);assert.equal(inserted[0].lead_id,'b001');
@@ -80,6 +84,17 @@ test('verified backend research clears the legacy profile-review flag and queues
 test('blocked research never clears profile review or queues an invitation',async()=>{
  let writes=0;const client={async cti(table){if(table==='li_jobs')return [];if(table==='li_accounts')return [{segments:[]}];if(table==='li_companies')return [];return [{id:'blocked',account:'mine',stage:'NEW',linkedin_url:'https://www.linkedin.com/in/blocked',profile_needs_review:true,data:{profileResearch:{status:'blocked'}}}];},async pozadavek(){writes++;},async vloz(){writes++;}};
  assert.equal(await naplanujPozvanky(client,'mine',1),0);assert.equal(writes,0);
+});
+test('automatic invitations queue every verified lead, but never unverified records even when review flag is clear',async()=>{
+ const inserted=[];
+ const leads=[verifiedLead('first'),{...verifiedLead('unverified'),data:{}},verifiedLead('second')];
+ const client={
+  async cti(table){if(table==='li_jobs')return [];if(table==='li_accounts')return [{segments:[]}];if(table==='li_companies')return [{id:'company',segment:'admin'}];return leads;},
+  async vloz(table,rows){assert.equal(table,'li_jobs');inserted.push(...rows);}
+ };
+ assert.equal(await naplanujPozvanky(client,'mine',3),2);
+ assert.deepEqual(inserted.map(job=>job.lead_id),['first','second']);
+ assert.ok(inserted.every(job=>job.kind==='invite'&&job.status==='pending'&&job.requested_by===''));
 });
 test('profile correction during browser navigation preserves the corrected lead',async()=>{
  const row={id:'l1',stage:'INVITED',account:'mine',smazano:false,linkedin_url:'https://www.linkedin.com/in/corrected/'};

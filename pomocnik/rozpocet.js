@@ -32,11 +32,10 @@ function cekaniPred(poradiAkce) {
   return nahodnaProdleva();
 }
 
-/* Smí se vubec sahnout na ucet: pracovni doba, zadna pauza po
+/* Smi se vubec sahnout na ucet: zadna pauza po
  * checkpointu, rozpocet nad nulou. Vraci duvod, ne boolean: duvod
  * prazdny znamena ano a pomocnik ho nepise nikam. */
 function smiSe(ucet, stav) {
-  if (!pracovniDoba(stav.ted)) return 'mimo pracovni dobu';
   if (stav.pauzaDo && stav.ted < stav.pauzaDo) return 'klid po checkpointu';
   if ((stav.rozpocet || 0) <= 0) return 'rozpocet vycerpan';
   if (ucet && ucet.active === false) return 'ucet pozastaven';

@@ -8,12 +8,12 @@ const path = require('path');
 const fs = require('fs');
 const { Klient, adresarProfilu } = require('./klient');
 const {zamkniProfil}=require('./zamek');
-const { smiSe, cekaniPred, pracovniDoba } = require('./rozpocet');
+const { smiSe, cekaniPred } = require('./rozpocet');
 const { smiUloha, cistychSchvaleni } = require('./fronta');
 const { Prohlizec } = require('./prohlizec');
 const { zaloguj } = require('./zaznam');
 const {zapisNalezy}=require('./udrzba');
-const {naplanujPozvanky}=require('./pozvanky');
+const {naplanujPozvanky,overenyVyzkum}=require('./pozvanky');
 const {vyberRezim,popisRezimu,vykonejKolo}=require('./rezim');
 /* Follow-up planovac zije ve zpravy/ vedle pomocnik/. Kdo si zkopiroval
    jen samotny pomocnik/, jede frontu bez planovani follow-upu: lepsi
@@ -85,6 +85,7 @@ async function hlavni() {
   function ulozPauzy() { fs.mkdirSync(path.dirname(stavCesta),{recursive:true}); fs.writeFileSync(stavCesta,JSON.stringify(pauzaDo)); }
   const posledniUdrzba = {};
   const udrzbaOffset = {};
+  const prihlaseniChybi = {};
   const prep = { stop: false, autopilotZprav: false };
 
   const posledniStav = {};
@@ -133,7 +134,7 @@ async function hlavni() {
   async function udelejUlohu(ucet, uloha, poradi) {
     /* Lead vcetne firmy jednim dotazem (PostgREST vnori pres klic). */
     const leady = await klient.cti('li_leads',
-      '?select=id,full_name,linkedin_url,stage,variant,account,opener,opener_status,profile_needs_review,reply_needs_review&' +
+      '?select=id,full_name,linkedin_url,stage,variant,account,opener,opener_status,profile_needs_review,reply_needs_review,data&' +
       'id=eq.' + encodeURIComponent(uloha.lead_id));
     const lead = (Array.isArray(leady) && leady[0]) || null;
     if (!lead) {
@@ -150,6 +151,7 @@ async function hlavni() {
     }
     if (lead.account !== ucet || lead.profile_needs_review || (lead.reply_needs_review && !(uloha.requested_by && uloha.payload && uloha.payload.manual_reply === true))) throw new Error('Profil nebo odpoved ceka na kontrolu, pripadne jiny vlastnik.');
     if (!['invite', 'message'].includes(uloha.kind)) throw new Error('Nepodporovana uloha: ' + uloha.kind);
+    if (uloha.kind === 'invite' && !uloha.requested_by && !overenyVyzkum(lead)) throw new Error('Automaticka pozvanka vyzaduje overeny profil a relevantni navrh.');
     uloha.observedLead = {id:lead.id,stage:lead.stage,linkedin_url:lead.linkedin_url};
     await cekej(cekaniPred(poradi) * 1000);
     // Reserve only immediately before the irreversible click, after browser preparation.
@@ -221,7 +223,7 @@ async function hlavni() {
 
   async function koloUctu(ucet) {
     const ted = Date.now();
-    await ozviSe(ucet.id, !zivi ? stavVyhledavani() : (pauzaDo[ucet.id]>ted ? 'LinkedIn chce overeni, klid 24 hodin' : (!pracovniDoba(ted) ? 'ceka na pracovni dobu' : 'pripojen')));
+    await ozviSe(ucet.id, !zivi ? stavVyhledavani() : (pauzaDo[ucet.id]>ted ? 'LinkedIn chce overeni, klid 24 hodin' : (prihlaseniChybi[ucet.id] ? 'LinkedIn neni prihlasen' : 'pripojen')));
     if (!zivi) { await nahledFronty(ucet.id); return; }
     if (pauzaDo[ucet.id] && ted < pauzaDo[ucet.id]) return;
     let rozpocet = 0;
@@ -231,7 +233,7 @@ async function hlavni() {
       zaloguj(ucet.id + ': rozpocet se nedal precist');
       return;
     }
-    const duvod = smiSe(ucet, { ted: ted, pauzaDo: pauzaDo[ucet.id] || 0, rozpocet: 1 });
+    const duvod = smiSe(ucet, { ted: ted, pauzaDo: pauzaDo[ucet.id] || 0, rozpocet: 1, kind: 'message' });
     if (duvod) return;
     const mapa = await prepinace();
     if (!mapa) return;
@@ -243,6 +245,19 @@ async function hlavni() {
     if (!zivi) {
       await nahledFronty(ucet.id);
       await ozviSe(ucet.id, 'ok, rezim nahled');
+      return;
+    }
+    try {
+      await prohlizec.overPrihlaseni();
+      prihlaseniChybi[ucet.id] = false;
+    } catch (e) {
+      prihlaseniChybi[ucet.id] = !!(e && e.loginRequired);
+      if (e && e.checkpoint) {
+        pauzaDo[ucet.id] = Date.now() + KLID_PO_CHECKPOINTU; ulozPauzy();
+        await ozviSe(ucet.id, 'LinkedIn chce overeni, klid 24 hodin');
+      } else {
+        await ozviSe(ucet.id, e && e.loginRequired ? 'LinkedIn neni prihlasen' : 'LinkedIn nelze overit: ' + String((e && e.message) || e).slice(0, 120));
+      }
       return;
     }
     /* Samozakladani autopilota: pozvanky si bere sam do rozpoctu. */
@@ -361,7 +376,7 @@ async function hlavni() {
   }
 
   // Keep presence fresh during pacing waits; status is not evidence of delivery.
-  const heartbeat = setInterval(()=>ozviSe(mujUcet,!zivi ? stavVyhledavani() : (pauzaDo[mujUcet]>Date.now() ? 'LinkedIn chce overeni, klid 24 hodin' : (pracovniDoba(Date.now()) ? (posledniStav[mujUcet] || 'pripojen') : 'ceka na pracovni dobu'))),60000);
+  const heartbeat = setInterval(()=>ozviSe(mujUcet,!zivi ? stavVyhledavani() : (pauzaDo[mujUcet]>Date.now() ? 'LinkedIn chce overeni, klid 24 hodin' : (posledniStav[mujUcet] || 'pripojen'))),60000);
   heartbeat.unref();
   process.once('SIGINT',async()=>{clearInterval(heartbeat);await prohlizec.zavri();process.exit(0);});
   process.once('SIGTERM',async()=>{clearInterval(heartbeat);await prohlizec.zavri();process.exit(0);});
@@ -378,7 +393,7 @@ async function hlavni() {
           send:()=>koloUctu(ucet),
           maintenance:async()=>{
             const ted=Date.now();
-            if (!prep.stop && pracovniDoba(ted) && !(pauzaDo[ucet.id]>ted) &&
+            if (!prep.stop && !prihlaseniChybi[ucet.id] && !(pauzaDo[ucet.id]>ted) &&
                 (!posledniUdrzba[ucet.id] || ted-posledniUdrzba[ucet.id]>UDRZBA_PO_MINUTACH*60000)) {
               posledniUdrzba[ucet.id]=ted;
               await udrzbaUctu(ucet);

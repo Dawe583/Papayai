@@ -13,6 +13,21 @@ test('dry run never opens a browser or claims delivery', async () => {
  assert.equal((await p.zprava('https://www.linkedin.com/in/alice/','Hello')).poslano,false);
  assert.equal(p.prohlizec,null);
 });
+test('delayed LinkedIn login redirect requires login without a checkpoint pause', async () => {
+ const {chromium}=require('playwright');const browser=await chromium.launch({headless:true,...(process.env.POMOCNIK_TEST_BROWSER?{channel:process.env.POMOCNIK_TEST_BROWSER}:{})});
+ try {
+  const page=await browser.newPage();
+  await page.route('https://www.linkedin.com/**',route=>new URL(route.request().url()).pathname==='/feed/'
+   ? route.fulfill({contentType:'text/html',body:'<main>Feed</main><script>setTimeout(()=>location.href="/login/",150)</script>'})
+   : route.fulfill({contentType:'text/html',body:'<main>Sign in</main>'}));
+  const p=new Prohlizec('unused',true);p.prohlizec=browser;p.stranka=page;
+  await assert.rejects(p.overPrihlaseni(),error=>error.loginRequired===true&&error.checkpoint!==true);
+  await page.goto('https://www.linkedin.com/authwall');
+  await assert.rejects(p.overSession(),error=>error.loginRequired===true&&error.checkpoint!==true);
+  await page.goto('https://www.linkedin.com/checkpoint/');
+  await assert.rejects(p.overSession(),error=>error.checkpoint===true&&error.loginRequired!==true);
+ }finally{await browser.close();}
+});
 
 test('browser fixture confirms invitation only after reservation and visible Pending', async () => {
  const {chromium}=require('playwright'); const browser=await chromium.launch({headless:true,...(process.env.POMOCNIK_TEST_BROWSER ? {channel:process.env.POMOCNIK_TEST_BROWSER} : {})});
@@ -23,6 +38,17 @@ test('browser fixture confirms invitation only after reservation and visible Pen
   let reserved=0;
   const result=await p.pozvi('https://www.linkedin.com/in/alice/',async()=>{reserved++; assert.equal(await page.getByRole('button',{name:'Pending'}).count(),0);});
   assert.equal(reserved,1);assert.equal(result.poslano,true);
+ }finally{await browser.close();}
+});
+test('profile-specific Connect link sends only after reservation and visible Pending', async () => {
+ const {chromium}=require('playwright');const browser=await chromium.launch({headless:true,...(process.env.POMOCNIK_TEST_BROWSER?{channel:process.env.POMOCNIK_TEST_BROWSER}:{})});
+ try {
+  const page=await browser.newPage();
+  await page.route('https://www.linkedin.com/**',route=>route.fulfill({contentType:'text/html',body:`<main><a href="/preload/custom-invite/?vanityName=alice" aria-label="Invite profile to connect" onclick="this.removeAttribute('href');this.removeAttribute('aria-label');this.textContent='Pending';return false">Connect</a><a href="/preload/custom-invite/?vanityName=other">Connect</a><a hidden href="/preload/custom-invite/?vanityName=alice">Connect</a></main>`}));
+  const p=new Prohlizec('unused',true);p.prohlizec=browser;p.stranka=page;let reserved=0;
+  const result=await p.pozvi('https://www.linkedin.com/in/alice/',async()=>{reserved++;assert.equal(await page.getByText('Pending').count(),0);});
+  assert.equal(result.poslano,true);assert.equal(reserved,1);
+  assert.equal(await page.locator('a[href="/preload/custom-invite/?vanityName=other"]').count(),1);
  }finally{await browser.close();}
 });
 test('browser fixture stop at reservation never clicks final send', async () => {

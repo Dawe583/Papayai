@@ -61,6 +61,9 @@ function main() {
   kontrola('checkpoint', rozpocet.smiSe(ucet, { ted: kdy, pauzaDo: kdy + 1000, rozpocet: 5 }) !== '');
   kontrola('pozastaven', rozpocet.smiSe({ id: 'x', active: false }, { ted: kdy, pauzaDo: 0, rozpocet: 5 }) !== '');
   kontrola('volno', rozpocet.smiSe(ucet, { ted: kdy, pauzaDo: 0, rozpocet: 5 }) === '');
+  kontrola('zprava vecer', rozpocet.smiSe(ucet, { ted: casPrague(3, 22), pauzaDo: 0, rozpocet: 5, kind: 'message' }) === '');
+  kontrola('zprava o vikendu', rozpocet.smiSe(ucet, { ted: casPrague(0, 22), pauzaDo: 0, rozpocet: 5, kind: 'message' }) === '');
+  kontrola('pozvanka o vikendu', rozpocet.smiSe(ucet, { ted: casPrague(0, 22), pauzaDo: 0, rozpocet: 5, kind: 'invite' }) === '');
 
   /* 4. Pravidla fronty. */
   const rucni = { kind: 'invite', requested_by: 'max' };

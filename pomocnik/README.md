@@ -78,8 +78,10 @@ vyhledávací API klíče se řídí návodem `lihunt/`. Stav pomocníka zobrazu
 ## Chování
 
 - Jeden proces a jeden profil na PC. Nespouštějte současně login a smyčku.
-- Ruční úlohy nevyžadují autopilot, ale respektují globální stopku, pracovní
-  dobu Europe/Prague a databázové limity. Vyčerpané pozvánky neblokují zprávy.
+- Ručně schválené zprávy nevyžadují autopilot a mohou odejít kdykoli, i o víkendu.
+  Automatické pozvánky pro ověřené leady také mohou odejít kdykoli. Globální stopka,
+  stav spojení a databázové limity se kontrolují před kliknutím v prohlížeči.
+  Vyčerpané pozvánky neblokují zprávy.
 - Rezervace proběhne těsně před odesláním. Potvrzená akce a posun leadu se
   zapisují atomicky až po pozorování výsledku v prohlížeči.
 - Nejasný výsledek nebo pád procesu se automaticky neopakuje. Ověřte

@@ -1,8 +1,8 @@
 # LinkedIn database contract
 
-`li-worker-contract.cjs` runs migrations 0015 through 0021 plus
-`20260919120000_li_worker_contract.sql` twice against isolated PostgreSQL
-in PGlite. It uses invented fixture records and never connects to Supabase.
+`li-worker-contract.cjs` runs migrations 0015 through 0021, the worker
+contract twice, and later outreach migrations against isolated PostgreSQL
+in PGlite. It uses test fixtures and never connects to Supabase.
 
 PowerShell, from the repository root:
 
@@ -15,10 +15,11 @@ node supabase/tests/li-worker-contract.cjs
 
 The checks cover account ownership, RLS, stale app writes, queue uniqueness,
 single-account leases, the stop switch, pre-click reservations, independent
-message limits, uncertain outcomes, idempotent completion, and the shared hunt
-lease and weekly cadence. PGlite serializes requests: these checks exercise the
+message eligibility, uncertain outcomes, idempotent completion, and the shared hunt
+lease and weekly cadence. They also check that approved messages and verified
+invitations can start after hours. PGlite serializes requests: these checks exercise the
 PostgreSQL functions but do not replace a multi-connection concurrency test on
-a staging database. Working hours are forced open only inside the test database.
+a staging database. Working hours are overridden only inside the test database.
 
 ## Deployment contract
 

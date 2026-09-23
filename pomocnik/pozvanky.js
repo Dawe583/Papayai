@@ -24,8 +24,8 @@ async function naplanujPozvanky(klient, ucet, rozpocet) {
     for(const lead of leads) {
       if(misto<=0) break;
       if(!lead.id || !lead.linkedin_url || (lead.account && lead.account!==ucet)) continue;
+      if(!overenyVyzkum(lead)) continue;
       if(lead.profile_needs_review){
-        if(!overenyVyzkum(lead))continue;
         const released=await klient.pozadavek('li_leads?id=eq.'+encodeURIComponent(lead.id)+'&stage=eq.NEW&smazano=eq.false&profile_needs_review=eq.true&linkedin_url=eq.'+encodeURIComponent(lead.linkedin_url),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({profile_needs_review:false})});
         if(!Array.isArray(released)||!released.length)continue;
         lead.profile_needs_review=false;
