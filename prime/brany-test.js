@@ -70,7 +70,7 @@ test('full manifest covers maintained gates and existing gate files', () => {
     "hunter/systemd/install-node-nasucho.js",
     "pomocnik/nasucho.js",
     "zpravy/opener-nasucho.js",
-    "test supabase/functions/lovec-hunt/nasucho_test.ts",
+    "test --config supabase/functions/lovec-hunt/deno.json supabase/functions/lovec-hunt/nasucho_test.ts",
     'prime/brany-test.js', 'preview/build.py', 'preview/projdi.js', 'preview/check.js', 'preview/elevace.js',
     'preview/shoda.js --prisne', 'preview/shoda.js --prisne --skeu',
     'preview/skeu-test.js', 'preview/grafy-test.js', 'preview/soucastky-test.js',
@@ -84,7 +84,22 @@ test('full manifest covers maintained gates and existing gate files', () => {
   assert.ok(result.calls.some(c => c.argv[0] === 'preview/fikce.py'));
   assert.ok(!commands.some(c => c.startsWith('lovec/')));
   assert.equal(new Set(commands).size, commands.length);
-  for (const c of result.calls) { const file = c.command === 'deno' || c.argv[0] === '--test' ? c.argv[1] : c.argv[0]; assert.ok(fs.existsSync(path.join(root, file)), file); }
+  // Soubor, ktery brana cte, se nesmije vypadnout jen tim, ze ma jine
+  // prepinace. Kde ma brana vyslovne udane skript, pouzije se on; jinak
+  // se hleda podle pozice, coz plati pro `node soubor` a `node --test`.
+  // Soubor, ktery brana cte, se nesmije vypadnout jen tim, ze ma jine
+  // prepinace: hleda se ten argument, ktery v repu existuje, a ma
+  // znamenko skriptu. Tvrdi to vlastnost ("kazda brana ukazuje na
+  // existujici soubor"), ne tvar manifestu.
+  for (const c of result.calls) {
+    // Kazdy argument, ktery vypada jako cesta k souboru, musi existovat.
+    // Tvrdi to vlastnost ("brana nema co cist, coz neni v repu"), ne
+    // tvar manifestu: dvojici pro ui02-ack bere skript z pole skript,
+    // deno ho z posledniho argumentu a fikce jich ma desitky.
+    const soubory = c.argv.filter(a => /^[\w][\w/.-]*\.(js|cjs|mjs|py|ts|json)$/.test(a));
+    assert.ok(soubory.length, c.command + ' ' + c.argv.join(' '));
+    for (const f of soubory) assert.ok(fs.existsSync(path.join(root, f)), f);
+  }
 });
 test('missing selected child fails preflight before any build', () => {
   const r = run(['build', 'check'], { missing: 'preview/check.js' });
@@ -145,7 +160,11 @@ test('preflight checks selected scripts but never builds or executes gates', () 
 test('retired Edge gets native Deno test without elevated permissions', () => {
   const r=run(['retired-edge']); assert.equal(r.code,0);
   assert.equal(r.calls[0].command,'deno');
-  assert.deepEqual(r.calls[0].argv,['test','supabase/functions/lovec-hunt/nasucho_test.ts']);
+  // Config musi ukazovat na soubor, ktery existuje, jinak by brana
+  // spadla az po startu, a nesmi v sobe mit zadne --allow.
+  assert.deepEqual(r.calls[0].argv,['test','--config','supabase/functions/lovec-hunt/deno.json','supabase/functions/lovec-hunt/nasucho_test.ts']);
+  assert.equal(r.calls[0].argv.some(a=>/^--allow/.test(a)),false);
+  assert.match(r.calls[0].argv[2],/deno\.json$/);
 });
 
 test('installed project Playwright fills only an absent explicit path', () => {

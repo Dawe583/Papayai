@@ -1,0 +1,7 @@
+{
+  "//": "Tady je Deno test retired Edge funkce, ne npm balíček. Bez tohoto souboru Deno hledá konfiguraci vzhůru a najde package.json kořene, kde je \"type\": \"commonjs\"; test pak skončí TS1309, protože má await na nejvyšší úrovni, a brána retired-edge padne podle toho, zda v kořeni náhodou leží cizí soubor.",
+  "tasks": {},
+  "compilerOptions": {
+    "lib": ["deno.ns", "dom", "dom.iterable"]
+  }
+}

@@ -90,7 +90,9 @@ const BRANY = [
   { klic: "install-node", prikaz: "node", argumenty: ["hunter/systemd/install-node-nasucho.js"], co: "source tmp: pinned Node installer" },
   { klic: "helper", prikaz: "node", argumenty: ["pomocnik/nasucho.js"], co: "source mock: helper fail-closed" },
   { klic: "retired-opener", prikaz: "node", argumenty: ["zpravy/opener-nasucho.js"], co: "source mock: retired legacy opener" },
-  { klic: "retired-edge", prikaz: "deno", argumenty: ["test", "supabase/functions/lovec-hunt/nasucho_test.ts"], co: "native Deno: retired Edge bez allow flags" },
+  { klic: "retired-edge", prikaz: "deno", skript: "supabase/functions/lovec-hunt/nasucho_test.ts",
+    argumenty: ["test", "--config", "supabase/functions/lovec-hunt/deno.json", "supabase/functions/lovec-hunt/nasucho_test.ts"],
+    co: "native Deno: retired Edge bez allow flags; config u testu, ne v kořeni" },
   { klic: 'projdi', prikaz: 'node', argumenty: ['preview/projdi.js'],
     co: 'nula k opravě, nula chyb v konzoli, prázdná appka bez potíží' },
   { klic: 'elevace', prikaz: 'node', argumenty: ['preview/elevace.js'],
@@ -233,7 +235,11 @@ function main() {
     for (const b of vybrane) console.log(b.klic + ': ' + b.prikaz + ' ' + b.argumenty.join(' ') + ' | ' + b.co);
     process.exit(0);
   }
-  const script = b => b.prikaz === 'deno' || b.argumenty[0] === '--test' ? b.argumenty[1] : b.argumenty[0];
+  // Který argument je skript. Odhad podle pozice platí pro prosté
+  // `node soubor` a `node --test soubor`, ne pro bránu, která má mezi
+  // přepínači i cestu (deno --config config soubor); ta si skript řekne
+  // sama polem skript.
+  const script = b => b.skript || (b.prikaz === 'deno' || b.argumenty[0] === '--test' ? b.argumenty[1] : b.argumenty[0]);
   // Povinná chybějící brána nesmí vrátit zelenou. Kontrola celé vybrané
   // sady před buildem neplýtvá časem na artefakt, který nelze ověřit.
   const chybi = vybrane.filter((b) => !fs.existsSync(path.join(KOREN, script(b))));
