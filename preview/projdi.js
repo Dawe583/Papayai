@@ -2204,6 +2204,42 @@ async function prazdnaAppka(b, ukony) {
     return z && z.cislo ? 'číslo ' + z.cislo : false;
   });
 
+  await zkusObchuzkou('dva rychle za sebou na Create založí jedinou zakázku', async () => {
+    // Zámek proti dvojkliku (10-cas.js, zalozZakazku). Bez něj by druhý
+    // ťuk vytvořil druhou zakázku se stejným klientem, názvem i cenou,
+    // tedy záznam, který nikdo nezadával. Zkouší se přes skutečné
+    // rozhraní, ne přes D.novaZakazka(): zámek je v modulu obrazovky,
+    // kdežto datová vrstva ho nemá a neměla by mít.
+    await p.evaluate(() => window.Etalon.app.jdi('nova'));
+    await p.waitForTimeout(420);
+    const pred = await p.evaluate(() => window.Etalon.data.zive().length);
+    const po = await p.evaluate(() => {
+      const el = document.querySelector('.view[data-view="nova"]');
+      const D = window.Etalon.data;
+      el.querySelector('[data-pole="klient"]').value = D.db.klienti[0].id;
+      el.querySelector('[data-pole="nazev"]').value = 'Dvojklad';
+      const tlacitko = el.querySelector('[data-akce="zaloz"]');
+      tlacitko.click();
+      tlacitko.click();
+      return D.zive().length;
+    });
+    if (po !== pred + 1) return false;
+    // A zámek musí jít zase otevřít, jinak by formulář zamrzl.
+    await p.evaluate(() => window.Etalon.app.jdi('nova'));
+    await p.waitForTimeout(420);
+    const dalsi = await p.evaluate(() => {
+      const el = document.querySelector('.view[data-view="nova"]');
+      const D = window.Etalon.data;
+      el.querySelector('[data-pole="klient"]').value = D.db.klienti[0].id;
+      el.querySelector('[data-pole="nazev"]').value = 'Podruhe';
+      el.querySelector('[data-akce="zaloz"]').click();
+      return D.zive().length;
+    });
+    if (dalsi !== po + 1) return false;
+    await p.evaluate(() => window.Etalon.app.jdi('zakazky'));
+    return 'dva tlaky, jedna zakazka; dalsi formular zalozi dalsi';
+  });
+
   await zkus('posun fáze zapíše historii', () => {
     const D = window.Etalon.data;
     const z = D.zive()[0];

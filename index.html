@@ -46995,12 +46995,15 @@ return D.novyKlient({ jmeno: jmeno.trim() });
   }
 var novaKdo = null;
 var novyTyp = null;
+var zaloziSe = false;
 function zalozZakazku(el) {
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
     var klient = pole('klient');
     var nazev = pole('nazev');
     if (!klient.value.trim()) { odmitni(klient, 'A client is required'); return; }
     if (!nazev.value.trim()) { odmitni(nazev, 'Say what it is'); return; }
+if (zaloziSe) return;
+    zaloziSe = true;
 var id = D.novaZakazka({
       klient: najdiKlienta(klient.value),
       nazev: nazev.value.trim(),
@@ -47193,6 +47196,7 @@ kresliKroky(el);
     },
 kresli: function (el) {
 nasadPredlohu(el);
+zaloziSe = false;
       hintKlienta(el);
 nastavTyp(el, novyTyp || typZPole(el));
       novyTyp = null;

@@ -1683,12 +1683,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      s tím, na který se ťuklo, a data-typ v katalogu by nikdo nečetl. */
   var novyTyp = null;
 
+  /** Zámek proti dvojkliku, viz zalozZakazku. Stojí do přestavby
+      formuláře, ne do návratu na obrazovku: příchod na Novou zakázku
+      bez sestavení by zámek ponechal zavřený. */
+  var zaloziSe = false;
+
   function zalozZakazku(el) {
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
     var klient = pole('klient');
     var nazev = pole('nazev');
     if (!klient.value.trim()) { odmitni(klient, 'A client is required'); return; }
     if (!nazev.value.trim()) { odmitni(nazev, 'Say what it is'); return; }
+
+    // ZÁMEK PROTI DVOJKLIKU. data.js nemá vlastní zámek a dva ťuky
+    // za sebou by založily dvě zakázky se stejným názvem, klientem i
+    // cenou; druhá by byla cizí práce, kterou nikdo nezadával. V praxi
+    // to po navigaci na detail nebude možné ťuknout do skryté obrazovky,
+    // ale to je příležitost, ne smlouva. Zámek stojí do té doby, než se
+    // formulář znovu sestaví (O.nova.sestav), a je prázdný už ve chvíli
+    // odmítnutí, aby zamítnutý pokus šel opakovat.
+    if (zaloziSe) return;
+    zaloziSe = true;
 
     var id = D.novaZakazka({
       klient: najdiKlienta(klient.value),
@@ -1723,7 +1738,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var hlaskaPredlohy = p(el, 'predloha');
     if (hlaskaPredlohy) hlaskaPredlohy.hidden = true;
     // Volič se vrací na výchozí spolu s poli. Vyprázdněný formulář, ve
-    // kterém by zůstal svítit Oliver z minulé zakázky, je past: příště
+    // kterém by zůstala vybraná osoba z minulé zakázky, je past: příště
     // by se přiřadilo cizímu člověku bez toho, že by na to někdo sáhl.
     novaKdo = null;
     kresliVolicKdo(el, D.ja());
@@ -1961,6 +1976,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (e.target.closest('[data-pole="klient"]')) hintKlienta(el);
         if (e.target.closest('[data-pole]')) kresliKroky(el);
       });
+
       // Prázdný formulář stojí na kroku jedna a nemá co přehrávat, takže
       // se počitadlo vynuluje: první sled patří prvnímu opravdovému
       // postupu, ne příchodu na obrazovku.
@@ -2022,6 +2038,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nápověda pod polem klienta má odpovídat tomu, co v poli po
       // rozbalení opravdu stojí, ne tomu, co v něm bylo předtím.
       nasadPredlohu(el);
+      // Zámek proti dvojkliku patří k návštěvě formuláře, ne k jeho
+      // sestavení: sestavení běží jednou za život obrazovky
+      // (app.js, sestavene), takže zámek zavřený v sestavení by už se
+      // nikdy neotevřel. Kreslení běží při každém vstupu na obrazovku,
+      // a to je přesně ten okamžik, kdy začíná nový pokus.
+      zaloziSe = false;
       hintKlienta(el);
       // Popisek typu se skládá z klíče, ne z toho, co ve značkách zbylo
       // po galerii: v appce se pole vyprazdňují a bez tohohle by na
