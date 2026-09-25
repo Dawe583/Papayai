@@ -259,7 +259,7 @@
         </div>
         <div class="q-karta-telo txt" data-p="otevrenyText">Add lead scoring to the pipeline by industry and company size.</div>
         <div class="q-karta-pata">
-          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Captured by David</button>
+          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Captured by nobody</button>
         </div>
       </div>
 
@@ -399,19 +399,25 @@
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
-             data-min="52" data-max="200" data-kdo="David" hidden>
+             data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>
           <div class="q-psaci-pole-pata">
-            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
+            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">Nobody</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
             <button class="q-psaci-pole-odeslat q-btn plny akcent mala neu-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Max">Max</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="David">David</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Oliver">Oliver</button>
+          <!-- Zástupné osoby, ne lidi; od 25. září je kreslí
+               kokonut.naplnKdo(host, 'jmeno') ze seznamu lidí. Klíč je
+               jméno, ne id, protože psací pole si zvolenou hodnotu cpát
+               do popisku a zapisZPole() pak hledá jméno v seznamu
+               (preview/moduly/30-zapis.js). Poslední položka je volba
+               bez člověka a zůstává, jak byla. -->
+          <button class="q-nabidka-polozka" type="button" data-kdo="First">First</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Second">Second</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Third">Third</button>
           <button class="q-nabidka-polozka" type="button" data-kdo="Nobody">Nobody</button>
         </div>
 
@@ -452,7 +458,7 @@
       <div class="deska-bok mt3" data-p="hromadkaLide">
         <span class="lbl">By person</span>
         <div class="list tight mt1">
-          <div class="row"><span class="k">David</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">First</span><span class="v tab">3</span></div>
         </div>
       </div>
 

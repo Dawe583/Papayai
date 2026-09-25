@@ -843,6 +843,25 @@ Na přihlašovací obrazovku přibylo oko v poli hesla (`74-ucet.js`,
 serveru je "špatné údaje". Stojí uvnitř pole, protože plocha dráhy na
 téhle obrazovce je 17,9 % proti stropu 18.
 
+**ZNAMENÍ JSOU TOTÉŽ CO UKÁZKA, NE DATA.** Zadání znělo „odstranit stav
+ukazující přihlásit se jako David, Max, Oliver ze všech větví a
+buildů". Mechanismus je pryč (viz výše) a vyprázdnily se i soubory
+`preview/screens/` a `preview/knihovna.html`, které jsou součástí
+buildu: voliče kdo, seznam lidí v Nastavení, sloupce Boardu, vizitky a
+řádky Reportu a GitHubu nesou `First`, `Second`, `Third`, tedy
+zástupné texty stejného tvaru jako ostatní ukázkový obsah. Zbývající
+výskyty jmen v repu jsou dvě věci a ani jedna není demo identita:
+komentáře v kódu, které vyprávějí, proč se ta volba zrušila, a
+podpis v outreachi (`KDO`, `PODPIS` v `preview/moduly/78-ukony.js`),
+který patří Davidovi a je to obsah, ne záznam cizí osoby.
+
+Seznam lidí v `preview/screens/` je vždy jen tvar pro galerii: v appce
+píše `kresliLidi` z `D.lide()`, `naplnKdo` přepisuje voliče a Board
+volič skrývá, dokud v seznamu nejsou aspoň tři lidé. Měřeno po této
+změně: `check` 42 obrazovek bez problémů, `projdi` 65/65, `kompozice`
+beze zhoršení proti rohatce z 25. září, `stul`, `shoda`, `skeu`,
+`pretek`, `mezery`, `elevace`, `soucastky` a `vzhled` zelené.
+
 **8. Okruh 2 databáze, sdílená provozní data.** Až po bodech 2 az 4,
 schéma se staví nad tvarem, který zůstane. Pět podmínek: migrace doplní
 každému řádku čas změny a příznak smazání; čísla faktur přejdou na

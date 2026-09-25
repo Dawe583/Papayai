@@ -458,17 +458,24 @@
         </div>
       </div>
 
-      <!-- BOK 3: kdo si to objednal a kdo na tom dělá. Utraceno je ze
+      <!-- BOK 3: kdo si to objednal a kdo na tom dělí. Utraceno je ze
            zaplacených faktur, ne z cen zakázek: cena je dohoda,
-           zaplaceno je fakt. WHO je nový volič z vlny 8 (docs/27-vlna8.md,
-           oddíl 3): práci jde přiřadit komukoli z týmu, tři lidé vidí
-           všechno a filtr Já/Všichni na Jobs čte tutéž hodnotu. -->
+           zaplaceno je fakt. WHO je volič z vlny 8 (docs/27-vlna8.md,
+           oddíl 3): práci jde přiřadit komukoli z týmu a filtr
+           Já/Všichni na Jobs čte tutéž hodnotu.
+
+           TŘI ZÁSTUPNÉ OSOBY, NE LIDI ZE ZPSANÝCH DOB. Do 25. září tu
+           stála trojice Max, David, Oliver a nikdo ji nepřekresloval;
+           od té doby je kreslí kokonut.naplnKdo() ze seznamu lidí
+           (jediný záznam je přihlášený účet). Zbylé tři řádky jsou tu
+           jen proto, aby bylo vidět, že součástka umí víc lidí než
+           jednoho; texty jsou záhodnaté, ne jména. -->
       <div class="deska-bok mt3" data-p="bokKdo">
         <span class="lbl">Who · TEAM</span>
         <div class="kdo-volic mt1" data-p="jbKdo" role="radiogroup" aria-label="Who does this job">
-          <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
-          <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
-          <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+          <button class="q-chip mala klik" type="button" data-kdo="prvni">First</button>
+          <button class="q-chip mala klik" type="button" data-kdo="druhy">Second</button>
+          <button class="q-chip mala klik" type="button" data-kdo="treti">Third</button>
           <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
         </div>
         <span class="lbl mt3">Client</span>

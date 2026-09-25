@@ -16966,17 +16966,24 @@ font-size: 8pt;
         <div class="list tight" data-p="jbHistorie"></div>
       </div>
 
-      <!-- BOK 3: kdo si to objednal a kdo na tom dělá. Utraceno je ze
+      <!-- BOK 3: kdo si to objednal a kdo na tom dělí. Utraceno je ze
            zaplacených faktur, ne z cen zakázek: cena je dohoda,
-           zaplaceno je fakt. WHO je nový volič z vlny 8 (docs/27-vlna8.md,
-           oddíl 3): práci jde přiřadit komukoli z týmu, tři lidé vidí
-           všechno a filtr Já/Všichni na Jobs čte tutéž hodnotu. -->
+           zaplaceno je fakt. WHO je volič z vlny 8 (docs/27-vlna8.md,
+           oddíl 3): práci jde přiřadit komukoli z týmu a filtr
+           Já/Všichni na Jobs čte tutéž hodnotu.
+
+           TŘI ZÁSTUPNÉ OSOBY, NE LIDI ZE ZPSANÝCH DOB. Do 25. září tu
+           stála trojice Max, David, Oliver a nikdo ji nepřekresloval;
+           od té doby je kreslí kokonut.naplnKdo() ze seznamu lidí
+           (jediný záznam je přihlášený účet). Zbylé tři řádky jsou tu
+           jen proto, aby bylo vidět, že součástka umí víc lidí než
+           jednoho; texty jsou záhodnaté, ne jména. -->
       <div class="deska-bok mt3" data-p="bokKdo">
         <span class="lbl">Who · TEAM</span>
         <div class="kdo-volic mt1" data-p="jbKdo" role="radiogroup" aria-label="Who does this job">
-          <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
-          <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
-          <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+          <button class="q-chip mala klik" type="button" data-kdo="prvni">First</button>
+          <button class="q-chip mala klik" type="button" data-kdo="druhy">Second</button>
+          <button class="q-chip mala klik" type="button" data-kdo="treti">Third</button>
           <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
         </div>
         <span class="lbl mt3">Client</span>
@@ -17193,12 +17200,15 @@ font-size: 8pt;
              data-p="nzKdo" data-putovni="svisle" data-psani
              data-putovni-prvek=".q-nabidka-polozka">
           <div class="q-nabidka-nadpis">Who does this job</div>
+          <!-- Zástupné osoby, ne lidi; od 25. září je kreslí
+               kokonut.naplnKdo() ze seznamu lidí. Jediný záznam
+               v seznamu je přihlášený účet. -->
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="max">Max</button>
+                  data-zavre data-kdo="prvni">First</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="david">David</button>
+                  data-zavre data-kdo="druhy">Second</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="oliver">Oliver</button>
+                  data-zavre data-kdo="treti">Third</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
                   data-zavre data-kdo="">Anyone</button>
         </div>
@@ -18476,19 +18486,25 @@ font-size: 8pt;
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
-             data-min="52" data-max="200" data-kdo="David" hidden>
+             data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>
           <div class="q-psaci-pole-pata">
-            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
+            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">Nobody</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
             <button class="q-psaci-pole-odeslat q-btn plny akcent mala neu-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Max">Max</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="David">David</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Oliver">Oliver</button>
+          <!-- Zástupné osoby, ne lidi; od 25. září je kreslí
+               kokonut.naplnKdo(host, 'jmeno') ze seznamu lidí. Klíč je
+               jméno, ne id, protože psací pole si zvolenou hodnotu cpát
+               do popisku a zapisZPole() pak hledá jméno v seznamu
+               (preview/moduly/30-zapis.js). Poslední položka je volba
+               bez člověka a zůstává, jak byla. -->
+          <button class="q-nabidka-polozka" type="button" data-kdo="First">First</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Second">Second</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Third">Third</button>
           <button class="q-nabidka-polozka" type="button" data-kdo="Nobody">Nobody</button>
         </div>
 
@@ -21578,7 +21594,7 @@ __|</pre>
              aspoň tři lidé: přepínač, kterým jde ubrat jediný sloupec,
              je šum. Odkrývá a plní ho O.board v moduly/70-board.js. -->
         <fieldset class="q-tym-volic" data-p="boardKolik" data-tym-volic
-                  data-lide='["Max","David","Oliver"]' data-min="1" hidden>
+                  data-lide='["First","Second","Third"]' data-min="1" hidden>
           <legend class="q-tym-volic-popisek">Show</legend>
           <div class="q-avatary q-tym-volic-rada"></div>
           <div class="q-tym-volic-ovladani">
@@ -21624,16 +21640,16 @@ __|</pre>
                        David rozdělané" odpovídalo procházením sloupce
                        očima. Vizitka ji zodpoví bez otevírání čehokoli.
                        Vzor leží za sloupci, klonuje si ho skript. -->
-                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-0">David</button></span>
+                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-0">First</button></span>
                   <span class="popis">2 work items</span>
                 </span>
               </span>
               <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-seznam" data-sloupec="david">
+            <div class="q-seznam" data-sloupec="prvni">
               <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
-                      aria-label="Job 006, David, urgent">
+                      data-druh="zakazky" data-id="z006" data-kdo="prvni" data-ma="ano"
+                      aria-label="Job 006, First, urgent">
                 <span class="telo">
                   <span>006 Job 006</span>
                   <span class="druhy">handover</span>
@@ -21641,8 +21657,8 @@ __|</pre>
                 <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
               </button>
               <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z002" data-kdo="david" data-ma="ano"
-                      aria-label="Job 002, David, in progress">
+                      data-druh="zakazky" data-id="z002" data-kdo="prvni" data-ma="ano"
+                      aria-label="Job 002, First, in progress">
                 <span class="telo">
                   <span>002 Job 002</span>
                   <span class="druhy">proposal</span>
@@ -21684,8 +21700,8 @@ __|</pre>
              kterých rozdelovnik() rozdělil řádky. -->
         <div class="q-vizitka" id="board-vizitka-0" hidden>
           <span class="q-osoba">
-            <span class="q-avatar mala">D</span>
-            <span class="telo"><span class="jmeno">David</span><span class="popis">67 % of the work on the board</span></span>
+            <span class="q-avatar mala">F</span>
+            <span class="telo"><span class="jmeno">First</span><span class="popis">67 % of the work on the board</span></span>
           </span>
           <div class="telo"><div class="list tight">
             <div class="row"><span class="k">Urgent</span><span class="v tab">1</span></div>
@@ -22759,7 +22775,7 @@ __|</pre>
                kreslí matici nad nimi. -->
           <div class="q-vizitka" id="gh-vizitka-0" hidden>
             <span class="q-osoba">
-              <span class="telo"><span class="jmeno">David</span><span class="popis">GitHub account, file window</span></span>
+              <span class="telo"><span class="jmeno">First</span><span class="popis">GitHub account, file window</span></span>
             </span>
             <div class="telo"><div class="list tight">
               <div class="row"><span class="k">Commits</span><span class="v tab">57</span></div>

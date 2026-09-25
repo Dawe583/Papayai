@@ -36369,17 +36369,24 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
         </div>
       </div>
 
-      <!-- BOK 3: kdo si to objednal a kdo na tom dělá. Utraceno je ze
+      <!-- BOK 3: kdo si to objednal a kdo na tom dělí. Utraceno je ze
            zaplacených faktur, ne z cen zakázek: cena je dohoda,
-           zaplaceno je fakt. WHO je nový volič z vlny 8 (docs/27-vlna8.md,
-           oddíl 3): práci jde přiřadit komukoli z týmu, tři lidé vidí
-           všechno a filtr Já/Všichni na Jobs čte tutéž hodnotu. -->
+           zaplaceno je fakt. WHO je volič z vlny 8 (docs/27-vlna8.md,
+           oddíl 3): práci jde přiřadit komukoli z týmu a filtr
+           Já/Všichni na Jobs čte tutéž hodnotu.
+
+           TŘI ZÁSTUPNÉ OSOBY, NE LIDI ZE ZPSANÝCH DOB. Do 25. září tu
+           stála trojice Max, David, Oliver a nikdo ji nepřekresloval;
+           od té doby je kreslí kokonut.naplnKdo() ze seznamu lidí
+           (jediný záznam je přihlášený účet). Zbylé tři řádky jsou tu
+           jen proto, aby bylo vidět, že součástka umí víc lidí než
+           jednoho; texty jsou záhodnaté, ne jména. -->
       <div class="deska-bok mt3" data-p="bokKdo">
         <span class="lbl">Who · TEAM</span>
         <div class="kdo-volic mt1" data-p="jbKdo" role="radiogroup" aria-label="Who does this job">
-          <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
-          <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
-          <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+          <button class="q-chip mala klik" type="button" data-kdo="prvni">First</button>
+          <button class="q-chip mala klik" type="button" data-kdo="druhy">Second</button>
+          <button class="q-chip mala klik" type="button" data-kdo="treti">Third</button>
           <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
         </div>
         <span class="lbl mt3">Client</span>
@@ -37075,12 +37082,15 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
              data-p="nzKdo" data-putovni="svisle" data-psani
              data-putovni-prvek=".q-nabidka-polozka">
           <div class="q-nabidka-nadpis">Who does this job</div>
+          <!-- Zástupné osoby, ne lidi; od 25. září je kreslí
+               kokonut.naplnKdo() ze seznamu lidí. Jediný záznam
+               v seznamu je přihlášený účet. -->
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="max">Max</button>
+                  data-zavre data-kdo="prvni">First</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="david">David</button>
+                  data-zavre data-kdo="druhy">Second</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
-                  data-zavre data-kdo="oliver">Oliver</button>
+                  data-zavre data-kdo="treti">Third</button>
           <button class="q-nabidka-polozka" type="button" role="menuitem"
                   data-zavre data-kdo="">Anyone</button>
         </div>
@@ -39440,7 +39450,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
         </div>
         <div class="q-karta-telo txt" data-p="otevrenyText">Add lead scoring to the pipeline by industry and company size.</div>
         <div class="q-karta-pata">
-          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Captured by David</button>
+          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Captured by nobody</button>
         </div>
       </div>
 
@@ -39580,19 +39590,25 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
         </div>
 
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
-             data-min="52" data-max="200" data-kdo="David" hidden>
+             data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>
           <div class="q-psaci-pole-pata">
-            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">David</span></button>
+            <button class="q-psaci-pole-volic" type="button" data-otevre="#hrom-kdo" aria-haspopup="menu"><span class="jmeno">Nobody</span></button>
             <i class="q-psaci-pole-oddel" aria-hidden="true"></i>
             <button class="q-psaci-pole-pilulka" type="button" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
             <button class="q-psaci-pole-odeslat q-btn plny akcent mala neu-btn" type="button" disabled>Send</button>
           </div>
         </div>
         <div id="hrom-kdo" class="q-nabidka" data-vrstva="nabidka" hidden>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Max">Max</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="David">David</button>
-          <button class="q-nabidka-polozka" type="button" data-kdo="Oliver">Oliver</button>
+          <!-- Zástupné osoby, ne lidi; od 25. září je kreslí
+               kokonut.naplnKdo(host, 'jmeno') ze seznamu lidí. Klíč je
+               jméno, ne id, protože psací pole si zvolenou hodnotu cpát
+               do popisku a zapisZPole() pak hledá jméno v seznamu
+               (preview/moduly/30-zapis.js). Poslední položka je volba
+               bez člověka a zůstává, jak byla. -->
+          <button class="q-nabidka-polozka" type="button" data-kdo="First">First</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Second">Second</button>
+          <button class="q-nabidka-polozka" type="button" data-kdo="Third">Third</button>
           <button class="q-nabidka-polozka" type="button" data-kdo="Nobody">Nobody</button>
         </div>
 
@@ -39633,7 +39649,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
       <div class="deska-bok mt3" data-p="hromadkaLide">
         <span class="lbl">By person</span>
         <div class="list tight mt1">
-          <div class="row"><span class="k">David</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">First</span><span class="v tab">3</span></div>
         </div>
       </div>
 
@@ -43441,7 +43457,7 @@ dsak.tech</textarea>
              aspoň tři lidé: přepínač, kterým jde ubrat jediný sloupec,
              je šum. Odkrývá a plní ho O.board v moduly/70-board.js. -->
         <fieldset class="q-tym-volic" data-p="boardKolik" data-tym-volic
-                  data-lide='["Max","David","Oliver"]' data-min="1" hidden>
+                  data-lide='["First","Second","Third"]' data-min="1" hidden>
           <legend class="q-tym-volic-popisek">Show</legend>
           <div class="q-avatary q-tym-volic-rada"></div>
           <div class="q-tym-volic-ovladani">
@@ -43487,16 +43503,16 @@ dsak.tech</textarea>
                        David rozdělané" odpovídalo procházením sloupce
                        očima. Vizitka ji zodpoví bez otevírání čehokoli.
                        Vzor leží za sloupci, klonuje si ho skript. -->
-                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-0">David</button></span>
+                  <span class="jmeno"><button class="q-vizitka-spoust" type="button" data-karta="#board-vizitka-0">First</button></span>
                   <span class="popis">2 work items</span>
                 </span>
               </span>
               <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-seznam" data-sloupec="david">
+            <div class="q-seznam" data-sloupec="prvni">
               <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
-                      aria-label="Job 006, David, urgent">
+                      data-druh="zakazky" data-id="z006" data-kdo="prvni" data-ma="ano"
+                      aria-label="Job 006, First, urgent">
                 <span class="telo">
                   <span>006 Job 006</span>
                   <span class="druhy">handover</span>
@@ -43504,8 +43520,8 @@ dsak.tech</textarea>
                 <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
               </button>
               <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z002" data-kdo="david" data-ma="ano"
-                      aria-label="Job 002, David, in progress">
+                      data-druh="zakazky" data-id="z002" data-kdo="prvni" data-ma="ano"
+                      aria-label="Job 002, First, in progress">
                 <span class="telo">
                   <span>002 Job 002</span>
                   <span class="druhy">proposal</span>
@@ -43547,8 +43563,8 @@ dsak.tech</textarea>
              kterých rozdelovnik() rozdělil řádky. -->
         <div class="q-vizitka" id="board-vizitka-0" hidden>
           <span class="q-osoba">
-            <span class="q-avatar mala">D</span>
-            <span class="telo"><span class="jmeno">David</span><span class="popis">67 % of the work on the board</span></span>
+            <span class="q-avatar mala">F</span>
+            <span class="telo"><span class="jmeno">First</span><span class="popis">67 % of the work on the board</span></span>
           </span>
           <div class="telo"><div class="list tight">
             <div class="row"><span class="k">Urgent</span><span class="v tab">1</span></div>
@@ -43595,11 +43611,11 @@ dsak.tech</textarea>
         <span class="lbl mt3">Shared, from GitHub, collected August 14</span>
         <div class="list tight mt2" data-go="github">
           <div class="row">
-            <span class="k">David, claude/app-status-check</span>
+            <span class="k">First, claude/app-status-check</span>
             <span class="v tab">18 commits</span>
           </div>
           <div class="row">
-            <span class="k">Max</span>
+            <span class="k">Second</span>
             <span class="v tab">9 commits</span>
           </div>
         </div>
@@ -43907,8 +43923,8 @@ dsak.tech</textarea>
                 </span>
               </span>
               <span class="q-preklop-zadek" data-p="souhrnZadek">
-                <span class="q-preklop-radek"><span>David</span><span>18</span></span>
-                <span class="q-preklop-radek"><span>Max</span><span>9</span></span>
+                <span class="q-preklop-radek"><span>First</span><span>18</span></span>
+                <span class="q-preklop-radek"><span>Second</span><span>9</span></span>
                 <span class="q-preklop-pata"><span class="q-stoh-pod">Commits by person</span></span>
               </span>
             </span>
@@ -43997,13 +44013,13 @@ dsak.tech</textarea>
                   <div class="q-seznam tb-seznam" role="list" aria-label="People in the window">
                     <div class="q-polozka tb-polozka" role="listitem">
                       <span class="telo">
-                        <span class="tb-hlavni"><span data-ja="1">David</span></span>
+                        <span class="tb-hlavni"><span data-ja="1">First</span></span>
                         <span class="druhy"><span class="tb-kus">18</span><span class="tb-oddel" aria-hidden="true">&middot;</span><span class="tb-kus">2</span></span>
                       </span>
                     </div>
                     <div class="q-polozka tb-polozka" role="listitem">
                       <span class="telo">
-                        <span class="tb-hlavni">Max</span>
+                        <span class="tb-hlavni">Second</span>
                         <span class="druhy"><span class="tb-kus">9</span><span class="tb-oddel" aria-hidden="true">&middot;</span><span class="tb-kus">1</span></span>
                       </span>
                     </div>
@@ -44031,8 +44047,8 @@ dsak.tech</textarea>
         <section id="rep-pr" class="dok-oddil mt2" data-p="prBlok">
           <h2 class="dok-titulek"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9"/><path d="M18 16.5a4.5 4.5 0 0 0-4.5-4.5H6"/></svg>Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam">
-            <div class="row"><span class="k">Aug 8, PR #412, acme/web, David <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
-            <div class="row"><span class="k">Aug 6, PR #398, acme/api, Max <span class="q-chip mala obrys">merged it alone</span></span><span class="v tab">+420 / -60</span></div>
+            <div class="row"><span class="k">Aug 8, PR #412, acme/web, First <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
+            <div class="row"><span class="k">Aug 6, PR #398, acme/api, Second <span class="q-chip mala obrys">merged it alone</span></span><span class="v tab">+420 / -60</span></div>
           </div>
         </section>
 
@@ -44050,13 +44066,13 @@ dsak.tech</textarea>
               <span class="cast"><i class="vz vz-pri"></i>added</span>
               <span class="cast"><i class="vz vz-ubr"></i>removed</span>
             </div>
-            <div class="pruh"><span class="jm">David</span><span class="stopy"><i class="pri" style="width:92%"></i><i class="ubr" style="width:25%"></i></span><span class="hodnota">+1,100 / -300</span></div>
-            <div class="pruh"><span class="jm">Max</span><span class="stopy"><i class="pri" style="width:35%"></i><i class="ubr" style="width:5%"></i></span><span class="hodnota">+420 / -60</span></div>
+            <div class="pruh"><span class="jm">First</span><span class="stopy"><i class="pri" style="width:92%"></i><i class="ubr" style="width:25%"></i></span><span class="hodnota">+1,100 / -300</span></div>
+            <div class="pruh"><span class="jm">Second</span><span class="stopy"><i class="pri" style="width:35%"></i><i class="ubr" style="width:5%"></i></span><span class="hodnota">+420 / -60</span></div>
           </div>
           <div class="list tight mt2" data-p="objemSeznam">
             <div class="row"><span class="k">Added</span><span class="v tab">1,200</span></div>
             <div class="row"><span class="k">Removed</span><span class="v tab">340</span></div>
-            <div class="row"><span class="k">Work days</span><span class="v tab">David 8, Max 6</span></div>
+            <div class="row"><span class="k">Work days</span><span class="v tab">First 8, Second 6</span></div>
           </div>
           <div class="pod mt1" data-p="objemPod">Lines from the default branch only.</div>
         </section>
@@ -44155,15 +44171,15 @@ dsak.tech</textarea>
 Aug 3 to 9, 2026, everyone
 
 MERGED PULL REQUESTS
-  Aug 8 PR #412, acme/web, David, reviews: 2, 1,240 added and 180 removed from the PR including the branch
-  Aug 6 PR #398, acme/api, Max, merged it alone, 420 added and 60 removed from the PR including the branch
+  Aug 8 PR #412, acme/web, First, reviews: 2, 1,240 added and 180 removed from the PR including the branch
+  Aug 6 PR #398, acme/api, Second, merged it alone, 420 added and 60 removed from the PR including the branch
 
 COMMITS OVER 34 DAYS
-  Max, 9 commits, 1 review
-  David, 18 commits, 2 reviews, 1 issue closed
-  Volume, lines from the default branch only: 1,200 added, 340 removed; work days: David 8, Max 6.
+  Second, 9 commits, 1 review
+  First, 18 commits, 2 reviews, 1 issue closed
+  Volume, lines from the default branch only: 1,200 added, 340 removed; work days: First 8, Second 6.
   acme/mobil could not be reached, its numbers are not in the summary.
-  Open pull requests: David 2.
+  Open pull requests: First 2.
   GitHub snapshot from August 14, 2026, window from Jul 12, 34 days.
 
 PHASE MOVES
@@ -45100,7 +45116,7 @@ INVOICES ISSUED
                      řady jsou nízké a druhá veličina je pod
                      přepínačem. Vizitka je vrátí bez místa navíc
                      v seznamu. Vzory leží pod maticí. -->
-                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-0">David</button></span>
+                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-0">First</button></span>
                 <span class="side txt tab">57</span>
               </div>
               <div class="spark" aria-hidden="true">
@@ -45113,7 +45129,7 @@ INVOICES ISSUED
             </div>
             <div class="clovek">
               <div class="radek">
-                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-1">Max</button></span>
+                <span class="txt"><button class="q-vizitka-spoust" type="button" data-karta="#gh-vizitka-1">Second</button></span>
                 <span class="side txt tab">48</span>
               </div>
               <div class="spark" aria-hidden="true">
@@ -45140,7 +45156,7 @@ INVOICES ISSUED
                kreslí matici nad nimi. -->
           <div class="q-vizitka" id="gh-vizitka-0" hidden>
             <span class="q-osoba">
-              <span class="telo"><span class="jmeno">David</span><span class="popis">GitHub account, file window</span></span>
+              <span class="telo"><span class="jmeno">First</span><span class="popis">GitHub account, file window</span></span>
             </span>
             <div class="telo"><div class="list tight">
               <div class="row"><span class="k">Commits</span><span class="v tab">57</span></div>
@@ -45377,7 +45393,7 @@ INVOICES ISSUED
               <div class="q-osa-obsah">
                 <div class="cas">merged Aug 11</div>
                 <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a></div>
-                <div class="sub">David, 2 reviews</div>
+                <div class="sub">First, 2 reviews</div>
               </div>
             </div>
             <div class="q-osa-radek prijel">
@@ -45385,7 +45401,7 @@ INVOICES ISSUED
               <div class="q-osa-obsah">
                 <div class="cas">merged Aug 6</div>
                 <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a></div>
-                <div class="sub">Max, self merged</div>
+                <div class="sub">Second, self merged</div>
               </div>
             </div>
             <div class="q-osa-radek prijel">
@@ -45393,7 +45409,7 @@ INVOICES ISSUED
               <div class="q-osa-obsah">
                 <div class="cas">open 8 days</div>
                 <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a></div>
-                <div class="sub">Max, review: David</div>
+                <div class="sub">Second, review: First</div>
               </div>
             </div>
           </div>
@@ -45551,7 +45567,7 @@ INVOICES ISSUED
              ============================================================ -->
         <div data-p="odpojeno">
 
-          <div class="title mt3" data-p="pozdrav">Sign in, David</div>
+          <div class="title mt3" data-p="pozdrav"></div>
           <!-- SLIB O TOKENU JE OD VLNY 16 VYVOLÁVKA (q-callout,
                knihovna.css:3972, vzorník 72), ne odstavec tiché tuše.
 
@@ -46303,10 +46319,10 @@ INVOICES ISSUED
           <button class="q-ucet-spoust" type="button" data-otevre="#prih-ucet-nabidka"
                   aria-haspopup="menu" aria-expanded="false">
             <span class="q-ucet-text">
-              <b data-p="prihUcetJmeno">David</b>
+              <b data-p="prihUcetJmeno"></b>
               <span class="q-ucet-mail" data-p="prihUcetMail">Email</span>
             </span>
-            <span class="q-avatar q-ucet-podobizna" data-p="prihUcetIni" aria-hidden="true">D</span>
+            <span class="q-avatar q-ucet-podobizna" data-p="prihUcetIni" aria-hidden="true"></span>
           </button>
           <div id="prih-ucet-nabidka" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" hidden>
             <button class="q-nabidka-polozka" type="button" data-go="nastaveni">Profile</button>
@@ -47359,7 +47375,7 @@ INVOICES ISSUED
       <div class="drawer q-harmonika" id="nast-lide">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lide-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0"/></svg>
-          <span class="nm" id="nast-lide-nm" data-p="lidePopis">People, David signed in</span>
+          <span class="nm" id="nast-lide-nm" data-p="lidePopis">People</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
 
         </button>
@@ -47372,18 +47388,18 @@ INVOICES ISSUED
           <div class="list tight" data-p="lide">
             <div class="row">
               <button class="jmeno tuk" type="button" data-akce="upravCloveka"
-                      data-kdo="max">Max</button>
-              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Max"></span>
+                      data-kdo="prvni">First</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, First"></span>
             </div>
             <div class="row">
               <button class="jmeno tuk" type="button" data-akce="upravCloveka"
-                      data-kdo="david">David</button>
-              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, David"></span>
+                      data-kdo="druhy">Second</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Second"></span>
             </div>
             <div class="row">
               <button class="jmeno tuk" type="button" data-akce="upravCloveka"
-                      data-kdo="oliver">Oliver</button>
-              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Oliver"></span>
+                      data-kdo="treti">Third</button>
+              <span class="v"><input class="psaci hodnota tab" placeholder="GitHub" aria-label="GitHub name, Third"></span>
             </div>
           </div>
           <div class="txt dim mt1">The profile says whose work is whose. Data live in the shared database.</div>
@@ -47428,7 +47444,7 @@ INVOICES ISSUED
             <button class="q-ucet-spoust" type="button" data-otevre="#nast-ucet-nabidka"
                     aria-haspopup="menu" aria-expanded="false">
               <span class="q-ucet-text">
-                <b data-p="ucetJmeno">David</b>
+                <b data-p="ucetJmeno"></b>
                 <span class="q-ucet-mail" data-p="ucetMail">not signed in</span>
               </span>
               <span class="q-avatar q-ucet-podobizna" data-p="ucetIni" aria-hidden="true">D</span>
