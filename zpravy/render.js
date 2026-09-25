@@ -12,15 +12,15 @@
 
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+(function () {
+const node = typeof module !== 'undefined' && module.exports;
 
 /* Pravidla shodna se zpravy/overit.js: pomlcky jako escapy U+2010 az
    U+2015 a U+2212 (literal zakazaneho znaku ve zdroji by byla presne
    ta chyba, kterou tohle hlida), rodove tvary mimo vykani, zadny
    systemovy zargon. */
 const OTAZKA = 'Mělo by to pro Vás využití?';
-const POMLCKY = new RegExp('[\\u2010-\\u2015\\u2212]', 'u');
+const POMLCKY = /[\u2010-\u2015\u2212]/u;
 const RODOVE = /(viděl|viděla|videli|mohl|mohla|chtěl|chtěla|říkal|říkala|řekl|řekla|psal|psala|myslel|myslela)\b/u;
 const ZARGON = /\bsloty\b/i;
 
@@ -40,28 +40,26 @@ function prazdny(s) {
    ([OSLOVENI],). S carkou by vychazely dve za sebou, viz schvaleny
    priklad "Dobrý den, paní Procházková," v balicku. */
 function osloveni(jmeno) {
-  if (prazdny(jmeno)) return 'Dobrý den';
-  const slova = text(jmeno).split(/\s+/).filter(Boolean);
-  if (!slova.length) return 'Dobrý den';
-  return 'Dobrý den, ' + slova[slova.length - 1];
+  // Without a verified vocative use the neutral greeting from the approved rules.
+  return 'Dobrý den';
 }
 
 function naplnSablonu(sablona, sloty) {
   let vystup = String(sablona);
   for (const klic of Object.keys(sloty)) {
     const regex = new RegExp('\\[' + klic + '\\]', 'g');
-    vystup = vystup.replace(regex, String(sloty[klic]));
+    vystup = vystup.replace(regex, () => String(sloty[klic]));
   }
   return vystup;
 }
 
-function terminy(dva) {
-  const dnes = new Date();
+function terminy(dva, datum) {
+  const dnes = datum || new Date();
   const vysl = [];
   const pocet = dva === false ? 1 : 2;
+  const d = new Date(dnes.getTime());
   for (let i = 1; i <= pocet; i++) {
-    const d = new Date(dnes.getTime());
-    d.setDate(dnes.getDate() + i);
+    d.setDate(d.getDate() + 1);
     while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
     const mesice = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen',
       'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -96,8 +94,7 @@ function overText(vystup) {
 const BALICKY = {};
 ['automatizace', 'leadgen', 'agenti', 'weby'].forEach(function (id) {
   try {
-    const cesta = path.join(__dirname, id + '.json');
-    BALICKY[id] = JSON.parse(fs.readFileSync(cesta, 'utf8'));
+    BALICKY[id] = node ? require('./' + id + '.json') : window.Etalon.liBalicky[id];
   } catch (e) {
     console.log('CHYBA nacteni balicku ' + id + ': ' + e.message);
   }
@@ -126,6 +123,7 @@ function renderMsg(balicek, msgKlic, kontext, db) {
     sloty.SITUACE_ZAKAZNIKA = text(kontext.situaceZakaznika);
     sloty.SOUSEDI_VYCET = text(kontext.sousediVycet);
     sloty.NALEZ = text(kontext.nalez);
+    sloty.PROFILE_OBSERVATION = text(kontext.profileObservation);
   }
 
   const term = terminy(true).split(' nebo ');
@@ -133,6 +131,11 @@ function renderMsg(balicek, msgKlic, kontext, db) {
   sloty.TERMIN2 = term[1] || '';
 
   const vystup = naplnSablonu(sablona, sloty);
+
+  const povinne = (sablona.match(/\[([A-Z0-9_]+)\]/g) || []).map(k => k.slice(1, -1));
+  const chybi = povinne.filter(k => prazdny(sloty[k]));
+  if (chybi.length) return { chyba: 'Missing required details: ' + chybi.join(', ') };
+  if (vystup.length > 2000) return { chyba: 'Message exceeds 2000 characters' };
 
   if (/\[[A-Z_]+\]/.test(vystup)) {
     const chybejici = vystup.match(/\[[A-Z_]+\]/g).join(', ');
@@ -164,7 +167,8 @@ function renderBalicek(balicekId, kontext, db) {
   return vysl;
 }
 
-module.exports = {
+const api = {
+  BALICKY: BALICKY,
   renderBalicek: renderBalicek,
   renderMsg: renderMsg,
   terminy: terminy,
@@ -172,3 +176,6 @@ module.exports = {
   podpisMistniho: podpisMistniho,
   overText: overText
 };
+if (node) module.exports = api;
+else window.Etalon.liZpravy = api;
+})();

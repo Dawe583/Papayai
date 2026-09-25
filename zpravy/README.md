@@ -1,3 +1,8 @@
+> Úprava na výslovné zadání personalizace, 19. září 2026: AI agenti mají
+> povinný PROFILE_OBSERVATION z načteného profilu. Weby již netvrdí
+> neověřenou míru odchodů mobilních návštěvníků. Nabídky zdarma a podpisy
+> zůstávají v šablonách; výzkum doplňuje doložené proměnné.
+
 # Zpravy: schvalene balicky a pravidla prace s nimi
 
 Ctyri balicky (automatizace, leadgen, agenti, weby), kazdy s MSG1 az

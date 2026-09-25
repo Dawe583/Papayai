@@ -1,356 +1,65 @@
-<!-- LAutomation, modul Replies: co přišlo zpátky a čeká na oko,
-     viz docs/28-main-dodelani.md, oddíl 4.2 a hlavičku
-     moduly/96-lautomation.js. Obsah sem píše tenhle modul; tady leží
-     návrhová pravda pro galerii a tou je stav ZAPNUTO s kulatými čísly,
-     ze stejného důvodu jako u Sends: tvar tří čísel hrdiny se na prázdnu
-     nepozná. Appka si všechno přepíše z jejich tabulky leads.
-
-     Čte se JEN tabulka leads, dva sloupce z ní:
-
-       reply_needs_review   vlaječka "odpověď leží a nikdo ji nečetl"
-       opener_status        draft, approved, sent, tedy kde stojí opener
-
-     Obojí přibylo jejich krokem 7, takže obojí smí chybět. Chybějící
-     sloupec se pořád projeví jako nula, ne jako pád, přesně jak to má
-     modul u Sends. Jediná chyba, která se říká nahlas, je 404.
-
-     Stavy, které modul přehazuje, stejné jako u Leads a Sends:
-
-       nacti      kostra, dokud netahá REST
-       chybaBox   hlášení s důvodem; 404 říká "Table not found"
-       prazdno    bez spojení návod do Settings, se spojením klid
-       repSeznam  odpovědi čekající na oko, nejnovější nahoře
-
-     Tři čísla hrdiny odpovídají na tři otázky: co čeká na nás, kolik
-     jich vůbec odepsalo a kolik openerů leží rozepsaných. První číslo
-     je jediné, kvůli kterému sem člověk chodí, proto stojí vlevo.
-
-     Boky rozepisují obě čtená pole zvlášť: opener_status po stavech
-     a stage po tom, co z odpovědi nakonec bylo. Odkaz vede do
-     LAutomation appky, protože odpovídat se bude tam, ne tady:
-     Papayai do jejich databáze nezapisuje, jen SELECT.
-
-     KLÍČE, KTERÉ MUSÍ MODUL OBSLOUŽIT (agent B5, 96-lautomation.js):
-
-       lauChip, lauChipText, nacti, chybaBox, chyba, prazdno,
-       prazdnoNadpis, prazdnoVeta, prazdnoTlacitko   sdílené s Leads
-                                                     a Sends, píše je
-                                                     kresliChip,
-                                                     oznamChybu
-                                                     a kresliPrazdno
-       repNCeka, repNOdpoved, repNKoncept            tři čísla hrdiny
-       repSeznam                                     řádky odpovědí
-       repOtOpener, repOtCesta                       boky
-
-     Vlastní klíče nesou předponu rep, protože sloty se skládají do
-     jedné globální sady přes všechny moduly (build.py, psane_sloty).
-     Klíč, který už někdo má, by tuhle obrazovku v appce tiše vyprázdnil.
-     Sdílené klíče se naopak nepřejmenovávají: kresliPrazdno a spol.
-     hledají právě je a jméno navíc by znamenalo druhou obsluhu téhož.
-
-     kresliPrazdno umí druh 'leads' a 'sends'; pro tuhle obrazovku
-     přibude 'replies' s větou o jejich frontě odpovědí, ne s pokynem. -->
+<!-- The only daily human step in outreach: review the exact message. -->
 <style>
   .s-replies [hidden] { display: none !important; }
-
-  /* Kostra načítání drží výšku řádků seznamu. */
-  .s-replies .q-kostra.radek { height: 44px; margin-bottom: 4px; }
-
-  /* SEZNAM ODPOVĚDÍ NENÍ .q-seznam, A JE TO PRAVIDLO, NE VKUS.
-     .q-seznam je nádoba se svým povrchem a rýhami mezi řádky; karta
-     q-zprava má povrch vlastní, takže by uvnitř vznikla karta v kartě
-     (vkus V3, ECC frontend-design-direction). Obal je proto holý
-     sloupec s mezerou --s1 8 bodů, tedy tolik, aby se karty četly jako
-     jedna řada a ne jako čtyři samostatné bloky.
-     Prázdná věta ("Nothing waits for an eye") uvnitř dostane odsazení
-     sama od sebe přes .pod, tak tu nic dalšího není. */
-  .s-replies .zpravy { display: flex; flex-direction: column; gap: var(--s1); }
-
-  /* Rozhovor uvnitř karty odpovědi. Odstup od hlavy je týž jako měl
-     .q-zprava-telo, které tu do vlny 16 stálo (kokonut.css:1865,
-     margin-top --s1), takže se karta o bod nezvedla ani neklesla.
-     Bublina si smí vzít celou dráhu karty, jen ne víc: rodina má strop
-     80 procent a v dráze o 270 bodech je to 216, tedy dost na dvě
-     řádky T5. Nic dalšího se rodině nepřebíjí. */
-  .s-replies .q-zprava .q-chat { margin-top: var(--s1); }
-
-  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
-     "Opener drafts" se v T6 s verzálkami a prostrkáním nevejde do
-     dráhy kachle na telefonu a vejde na stole. Naměřeno v Chromiu nad
-     sestavenou appkou, skin Den, popisek třetí kachle:
-
-       402    dráha kachle 116,7 bodu, popisek 34,8 bodu, tedy dvě řádky
-       1440   dráha 237,8, popisek 17,4, tedy jedna
-
-     Celý blok .stats tím měřil 90,8 bodu na telefonu a 73,4 na stole,
-     tedy táž součástka o 17,4 bodu jinak podle šířky okna, a na 402
-     navíc jedna kachle ze tří o řádku vyšší než dvě sousední. Rozdíl
-     nedělal návrh, dělal ho zlom textu.
-
-     S rezervou měří blok 90,8 na obou šířkách. Je to týž zápis a totéž
-     zdůvodnění jako u trojice čísel na Home (36-prehled.html). Cena je
-     jedna prázdná řádka na stole a u dvou popisků ze tří na telefonu.
-
-     2 * 1.45em, ne 2 krát var(--t6-lh): .lbl řádkuje od D1 Brány na
-     1,45, tedy 17,4 bodu, kdežto token t6-lh drží 16, a s ním by druhá
-     řádka chyběla o 1,4 bodu. */
-  .s-replies .stats .stat .lbl { min-height: calc(2 * 1.45em); }
-
-  /* BOK, KTERÝ MODUL VYPRÁZDNIL, SE SCHOVÁ CELÝ. Táž vada a týž zápis
-     jako na Leads (38-automation-leads.html): bez spojení jde do
-     repOtOpener i repOtCesta prázdný řetězec a obal se štítkem zůstane,
-     takže na displeji stojí nadpis nad ničím. Naměřeno na 402 v Chromiu,
-     skin Den, stav Nepřipojeno: "OPENER STATUS" na 518 bodech, další
-     inkoust až "WHERE THEY STAND" na 604, tedy 86 bodů holé desky,
-     a pod ním týchž 86 do "PIPELINE". Třetí bok nese statický seznam
-     bez data-p, takže na pravidlo nesedí a nikdy se neschová. */
-  .s-replies .deska-bok:has(> [data-p]:empty) { display: none; }
-
-  /* HLAVIČKA A TROJICE ČÍSEL STOJÍ NAD VŠEMI DRAHAMI, ne v ČELE.
-
-     Hlavička je starší půlka pravidla a týž zásah i důvod jako na
-     přehledu Automation (42-automation.html), kde je popsaný celý:
-     app.css:1131 to říká pro holý .lbl:first-child, ale popisek téhle
-     obrazovky sedí uvnitř .head-line se štítkem stavu, takže na to
-     pravidlo nesedí a hlavička si bere celou první řadu ČELA sama pro
-     sebe. Naměřeno bránou preview/mezery.js, skin Den, před zásahem
-     a po něm:
-
-       1440   svislá díra 53,4 bodu -> 24,0; využití 96,5 % -> 99,3 %
-       1920   svislá díra 149,6 bodu -> 118,2; využití 96,0 % -> 99,5 %
-
-     TROJICE ČÍSEL PŘIBYLA VE VLNĚ 13 a je to zbytek téže díry. Deska
-     páruje bloky ČELA s boky po řadách, takže vedle .stats stál první
-     bok; když je bok vyšší, čeká na něj celý zbytek ČELA. Naměřeno
-     bránou mezery.js, skin Den, jen se schováváním prázdných boků
-     a bez tohohle řádku:
-
-       1440   díra 24,0 -> 81,4 bodu    (vedle 90,8 vysoké trojice
-                                         zbyl 140,2 vysoký bok Pipeline)
-       1920   díra 116,2 -> 98,8
-
-     S celou šířkou desky se trojice s bokem nepáruje vůbec, boky
-     začínají až pod ní a díra padá na 24,0 na 1440 i na 1920, tedy na
-     samotné odsazení. Je to týž zásah, jaký má trojice čísel na Home
-     (36-prehled.html, .cisla grid-column 1 / -1) a týž důvod: trojice
-     je hlava obrazovky, ne bok, tak nese všechny dráhy a čísla se po
-     nich rozestoupí. */
-  @container deska (min-width: 858px) {
-    body.app .view > .screen.s-replies > .stage > .head-line:first-child,
-    body.app .view > .screen.s-replies > .stage > .stats {
-      grid-column: 1 / -1;
-    }
+  .s-replies .review-intro { max-width: 760px; }
+  .s-replies .review-count { max-width: 240px; }
+  .s-replies .review-list { display: grid; gap: var(--s2); }
+  .s-replies .li-review-card { width: 100%; }
+  .s-replies .li-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+  .s-replies .li-review-head > span:first-child { display: grid; gap: 4px; }
+  .s-replies .li-review-message {
+    margin-top: var(--s2); padding: var(--s2); white-space: pre-wrap;
+    background: var(--plocha-2); box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); border-radius: var(--r-s);
+    line-height: 1.55;
   }
-  /* PRÁZDNÝ STAV DOSTÁVÁ V KŮŽI SURFACE PLÁT, A PLÁT POTŘEBUJE ODSAZENÍ.
-
-     NAMĚŘENO sondou drahy obrazovky (402 na 874, body.plochy skin-den):
-     blok prázdna měl 370 na 252 bodů (Accounts 332), pozadí
-     rgba(0, 0, 0, 0) a stín none, tedy kresba zásuvky i věta ležely
-     holé na zemi a jediné, co na obrazovce mělo hmotu, bylo tlačítko
-     do Settings. Prázdný stav má vypadat jako součást rozvržení, ne
-     jako díra v něm (vkus H4, ECC make-interfaces-feel-better).
-
-     Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
-     ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
-     hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
-     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
-  body.plochy .s-replies .sk-plat { padding: var(--s2); }
+  .s-replies .li-review-actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+  .s-replies .li-review-actions .q-chip:first-child { background: var(--ink); color: var(--paper); }
+  .s-replies .li-review-empty { min-height: 220px; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-replies > .stage > * { grid-column: 1 / -1; }
+  }
 </style>
 
 <div class="phone">
   <div class="screen s-replies">
     <i class="notch"></i>
-    <div class="statusbar">
-      <span>9:41</span>
-      <span class="sig"><i></i><i></i><i></i><i></i></span>
-    </div>
-
+    <div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="stage">
-
       <div class="head-line mt3">
-        <span class="lbl">Replies</span>
+        <span class="lbl">Message review</span>
         <span class="q-chip mala uspech" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText">Connected</span></span>
       </div>
 
-      <!-- Tři čísla hrdiny. Čeká na oko je počet leadů s vlaječkou
-           reply_needs_review, odepsalo je stav cesty REPLIED a koncepty
-           jsou openery ve stavu draft. -->
-      <div class="stats divided mt2">
+      <div class="review-intro mt2">
+        <h1>Only decide what gets sent.</h1>
+        <p class="pod mt1">Finding people, profile research, invitations and connection checks run automatically. Approve queues the exact text immediately.</p>
+      </div>
+
+      <div class="stats divided review-count mt2">
         <div class="stat">
-          <div class="n tab" data-p="repNCeka">4</div>
-          <span class="lbl">Needs review</span>
-        </div>
-        <div class="stat">
-          <div class="n tab" data-p="repNOdpoved">11</div>
-          <span class="lbl">Replied</span>
-        </div>
-        <div class="stat">
-          <div class="n tab" data-p="repNKoncept">3</div>
-          <span class="lbl">Opener drafts</span>
+          <div class="n tab" data-p="mujKontrolaPocet">0</div>
+          <span class="lbl">Waiting for you</span>
         </div>
       </div>
 
-      <!-- Načítání: kostra místo řádků. -->
-      <div data-p="nacti" hidden>
-        <div class="mt3"></div>
-        <!-- Popisek čekání nad kostrou, rodina q-trpyt (Kokonut UI
-             text-shimmer.tsx 1.0.0). Kostra říká kde, trpyt proč:
-             odpovědi se čtou ze dvou kol dotazů na cizí projekt. -->
-        <b class="q-trpyt">Loading replies</b>
-        <div class="q-kostra radek mt1"></div>
-        <div class="q-kostra radek"></div>
-        <div class="q-kostra radek"></div>
-      </div>
-
-      <!-- Chyba čtení s důvodem. -->
+      <div data-p="nacti" hidden></div>
       <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
-        <span class="znak" aria-hidden="true">&times;</span>
-        <span class="telo" data-p="chyba" role="alert"></span>
+        <span class="znak" aria-hidden="true">&times;</span><span class="telo" data-p="chyba" role="alert"></span>
       </div>
-
-      <!-- Bez spojení. Táž kresba jako u Leads a Sends, jiná věta pod ní:
-           tady prázdno znamená "nikdo nečeká", ne "není zapojeno". -->
       <div class="prazdno sk-plat" data-p="prazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
-             sinusových cest). Zásuvka mluví o NEPŘIPOJENO; když spojení
-             stojí a nikdo nečeká na oko, zásuvka lže. Přepíná je
-             96-lautomation.js, vždy jen jedna (vkus H4). -->
-        <span data-p="prazdnoKresba" hidden>
-          <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
-               viewBox="-120 -48 240 96"></svg>
-        </span>
-        <b data-p="prazdnoNadpis">Connect automation in Settings</b>
-        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
-        <div class="center mt3">
-          <button class="q-btn plny akcent" type="button"
-                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
-        </div>
+        <b data-p="prazdnoNadpis">Sign in to Papayai</b>
+        <span data-p="prazdnoVeta">Your Papayai account connects the automation database.</span>
+        <div class="center mt3"><button class="q-btn plny akcent" type="button" data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button></div>
       </div>
 
-      <!-- Odpovědi, které čekají na oko. Karta je q-zprava (Kokonut UI
-           message-card), hlava nese KDO (jméno, handle, odkaz ven),
-           uvnitř leží ROZHOVOR jako q-chat (knihovna.css:3996,
-           vzorník 75).
+      <div class="review-list mt2" data-p="mujOdpovedi"></div>
 
-           PROČ SE Z PATIČKY STAL ROZHOVOR. Do vlny 16 stály obě strany
-           pod sebou jako dva odstavce: nahoře jeho řádek, pod vlasovou
-           rýhou naše "Our opener" a věta o stavu. Kdo mluví, se dalo
-           poznat jedině přečtením popisku, a popisek byl pokaždé týž,
-           takže dvě strany rozhovoru vypadaly jako jeden text o dvou
-           odstavcích. Bublina to říká TVAREM a POLOHOU: náš opener
-           vpravo v akcentu, jeho odpověď vlevo na papíře, a pořadí je
-           pravdivé, protože opener šel ven první.
-
-           FAJFKY JSOU SLOUPEC opener_status, ne ozdoba: draft nemá
-           žádnou (věta "not sent yet"), approved jednu, sent dvě,
-           a plné dvě (.precteno) až tehdy, když od nich něco přišlo,
-           protože teprve odpověď dokazuje, že si to někdo přečetl.
-
-           JEDNA VRSTVA KARTY (vkus V3, žádná karta v kartě): bublina
-           má vlastní podklad, ale leží uvnitř těla karty, ne v druhé
-           kartě. Otevřít je 32 bodů s dotykem 44 přes ::after (vkus H2).
-           Text z cizí databáze jde vždy přes esc(), nikdy jako HTML
-           (96-lautomation.js, radekOdpovedi). -->
-      <!-- data-motion="rada" na obalu: karty přijedou po sobě a krok
-           si motion.js dopočítá z jejich počtu, aby sled nepřerostl
-           strop 0,45 s (preview/motion.js). Fronta odpovědí je jediný
-           seznam téhle obrazovky a přijíždí jako celek, tak ať je poznat,
-           že přibyla, a ne že se překreslila. -->
-      <div class="zpravy mt2" data-p="repSeznam" data-motion="rada">
-        <article class="q-zprava q-karta"><div class="q-karta-telo">
-          <header class="q-zprava-hlava">
-            <span class="q-avatar">C</span>
-            <b class="q-zprava-jmeno">Company A</b>
-            <span class="q-zprava-handle">@company-a</span>
-          </header>
-          <div class="q-chat" role="list" aria-label="Thread with Company A">
-            <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Draft, waiting for approval.<span class="cas">not sent yet</span></span></div>
-            <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">Asked about capacity.<span class="cas">Aug 25</span></span></div>
-          </div>
-        </div></article>
-        <article class="q-zprava q-karta"><div class="q-karta-telo">
-          <header class="q-zprava-hlava">
-            <span class="q-avatar">C</span>
-            <b class="q-zprava-jmeno">Company B</b>
-            <span class="q-zprava-handle">@company-b</span>
-          </header>
-          <div class="q-chat" role="list" aria-label="Thread with Company B">
-            <div class="q-chat-radek moje" role="listitem"><span class="q-chat-bublina">Sent, waiting for the next move.<span class="cas">sent <i class="fajfky precteno" aria-label="They answered, so it was read">&check;&check;</i></span></span></div>
-            <div class="q-chat-radek cizi" role="listitem"><span class="q-chat-bublina">Replied to message 2.<span class="cas">Aug 24</span></span></div>
-          </div>
-        </div></article>
+      <div hidden aria-hidden="true">
+        <span data-p="repNCeka"></span><span data-p="repNOdpoved"></span><span data-p="repNKoncept"></span>
+        <div data-p="repSeznam"></div><div data-p="repOtOpener"></div><div data-p="repOtCesta"></div>
+        <span data-p="prazdnoAscii"></span><span data-p="prazdnoKresba"></span>
       </div>
-
-      <!-- BOK 1: rozpad sloupce opener_status. Pevné pořadí jejich
-           cesty, ať se sloupec nerozhazuje podle toho, co zrovna
-           vyrostlo. Když sloupec chybí, jsou tu nuly. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Opener status</span>
-        <div class="list tight mt1" data-p="repOtOpener">
-          <div class="row"><span class="k">Draft</span><span class="v tab">3</span></div>
-          <div class="row"><span class="k">Approved</span><span class="v tab">2</span></div>
-          <div class="row"><span class="k">Sent</span><span class="v tab">6</span></div>
-        </div>
-      </div>
-
-      <!-- BOK 2: co z odpovědí bylo. Stav cesty je jejich sloupec stage;
-           dvě čísla stačí, protože dál už zakázka žije u nás. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Where they stand</span>
-        <div class="list tight mt1" data-p="repOtCesta">
-          <div class="row"><span class="k">Replied</span><span class="v tab">11</span></div>
-          <div class="row"><span class="k">Closed</span><span class="v tab">2</span></div>
-        </div>
-      </div>
-
-      <!-- BOK 3: moje odpovědi (F3, větev automatizace-linkedin). Místní
-           koncepty ke schválení a odpovědi k okouknutí z db.li_leads.
-           Píše je 96-lautomation.js vždycky, i prázdné: prázdný bok
-           schová pravidlo :has() ve stylech výš. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">My replies</span>
-        <div class="q-seznam mt1" data-p="mujOdpovedi"></div>
-      </div>
-
-      <!-- BOK 4: prvni koncept. Staticke tlacitko otevre prvni
-           opener ve stavu draft k napsani, nic ven neposila. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Opener</span>
-        <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-akce="mujPripravitAgenta">
-            <span class="telo">
-              <span>Prepare opener</span>
-              <span class="druhy">first draft waiting for text</span>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- BOK 5: triage. Odpovedi se potvrzuji tady, odesila je
-           pomocnik na domacim pocitaci. Tlacitka v boku vys patri
-           nasim konceptum a nasi triage. -->
-      <div class="deska-bok mt3">
-        <span class="lbl">Pipeline</span>
-        <div class="q-seznam mt1">
-          <button class="q-polozka klik" type="button" data-akce="app">
-            <span class="telo">
-              <span>How it goes out</span>
-              <span class="druhy">the helper on the home computer</span>
-            </span>
-          </button>
-        </div>
-        <div class="pod mt1">Read only here. Sending runs on the home computer.</div>
-      </div>
-
     </div>
-
     <div class="dock"></div>
-
   </div>
 </div>

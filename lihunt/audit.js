@@ -27,6 +27,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const {publicHttp,sameWebsite,wellFormedText,htmlResponse} = require('./public-http');
 
 const UA = 'Mozilla/5.0 (compatible; Papayai-lihunt/1; +https://dsakapp.vercel.app)';
 const SOUBEZNE = 3;
@@ -35,7 +36,7 @@ const LIMIT_WEBU = 40;
 const SERPER_NA_AUDIT = 60;
 
 function text(s) {
-  return String(s || '').replace(/\s+/g, ' ').trim()
+  return wellFormedText(s).replace(/\s+/g, ' ').trim()
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 }
@@ -44,32 +45,22 @@ function cekej(ms) {
   return new Promise(function (res) { setTimeout(res, ms); });
 }
 
-async function stahni(url, volba) {
-  const rizeni = new AbortController();
-  const casovac = setTimeout(function () { rizeni.abort(); }, 25000);
+async function stahni(url, volba, http=publicHttp) {
   const zacatek = Date.now();
   try {
-    const r = await fetch(url, Object.assign({
-      headers: { 'User-Agent': UA, Accept: 'text/html' },
-      signal: rizeni.signal,
-      redirect: 'follow'
-    }, volba || {}));
-    const telo = await r.text().catch(function () { return ''; });
-    return { status: r.status, telo: telo.slice(0, 2 * 1024 * 1024), ms: Date.now() - zacatek };
+    return await http(url, {method:(volba && volba.method)||'GET',
+      headers:{'User-Agent':UA,Accept:'text/html'},timeoutMs:25000,maxBytes:2*1024*1024});
   } catch (e) {
     return { status: 0, telo: '', ms: Date.now() - zacatek };
-  } finally {
-    clearTimeout(casovac);
   }
 }
 
-async function hlava(url) {
+async function hlava(url, http=publicHttp) {
   try {
-    const r = await fetch(url, {
+    const r = await http(url, {
       method: 'HEAD',
       headers: { 'User-Agent': UA },
-      signal: AbortSignal.timeout(10000),
-      redirect: 'follow'
+      timeoutMs:10000
     });
     return r.status;
   } catch (e) {
@@ -174,16 +165,16 @@ function zkontroluj(html, vysledkySite) {
   }
 
   if (!/<meta[^>]*name\s*=\s*["']viewport["']/i.test(html)) {
-    pridej('viewport', 'web se na mobilu nezobrazi spravne', 3);
+    pridej('viewport', 've stazenem HTML chybi nastaveni viewport pro mobil; zobrazeni je nutne overit v prohlizeci', 3);
   }
   const tit = titulek(html);
   if (!tit) {
     pridej('title', 'stranka nema titulek', 2);
   } else if (tit.length > 60) {
-    pridej('title-dlouhy', 'titulek se ve vyhledavani orizne', 1);
+    pridej('title-dlouhy', 'titulek ve stazenem HTML ma pres 60 znaku', 1);
   }
   if (metaTag(html, 'description') === null) {
-    pridej('popisek', 'pod odkazem ve vyhledavani neni zadny text', 2);
+    pridej('popisek', 've stazenem HTML chybi meta description; vysledek vyhledavace nebyl overen', 2);
   }
   const h1 = nadpisy(html, 1).filter(Boolean);
   if (!h1.length) {
@@ -203,10 +194,10 @@ function zkontroluj(html, vysledkySite) {
   const maMail = /[\w.-]+@[\w.-]+\.\w+/.test(telo) &&
     !/example\.(com|cz|sk)|priklad\.(cz|sk)|test\.test/i.test(telo);
   if (!maTelefon && !maMail) {
-    pridej('kontakt', 'na strance neni telefon ani mail', 3);
+    pridej('kontakt', 've stazenem HTML uvodni stranky se nenasel telefon ani mail', 3);
   }
   if (!/<form\b/i.test(html)) {
-    pridej('formular', 'chybi rychla cesta k poptavce', 2);
+    pridej('formular', 've stazenem HTML uvodni stranky se nenasel formular', 2);
   }
   const rok = new Date().getFullYear();
   const roky = [];
@@ -221,7 +212,7 @@ function zkontroluj(html, vysledkySite) {
   }
   if (vysledkySite) {
     if (vysledkySite.ttfb > 1500) {
-      pridej('rychlost', 'server odpovida pomalu', 2);
+      pridej('rychlost', 'jedno stazeni HTML trvalo pres 1500 ms; nejde o mereni rychlosti v prohlizeci', 2);
     }
     if (vysledkySite.htmlKb > 500) {
       pridej('velikost', 'stranka je tezka', 1);
@@ -237,14 +228,30 @@ function zkontroluj(html, vysledkySite) {
   return nalezy;
 }
 
-async function auditujWeb(adresa) {
-  const odp = await stahni(adresa);
-  if (odp.status !== 200 || !odp.telo || odp.telo.length < 500) return null;
-  const spatneOdkazySeznam = odkazy(odp.telo, adresa);
+function webEvidence(html,url) {
+  const visible=text(wellFormedText(html).replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ')).slice(0,18000);
+  return {url,pageFetched:true,retrieved_at:new Date().toISOString(),text:wellFormedText(visible)};
+}
+
+async function auditujWeb(adresa, http=publicHttp, evidenceSink) {
+  const odp = await stahni(adresa, null, http);
+  if (odp.status !== 200 || !odp.telo || odp.telo.length < 500 || !htmlResponse(odp)) return null;
+  const finalUrl=odp.finalUrl || adresa;
+  // Redirects can land on an unrelated or parked domain. Its content is not
+  // evidence about this company. Only canonical aliases/upgrades are accepted.
+  if(!sameWebsite(adresa,finalUrl))return null;
+  if(evidenceSink)evidenceSink(webEvidence(odp.telo,finalUrl));
+  const spatneOdkazySeznam = odkazy(odp.telo, finalUrl);
   let spatne = 0;
   for (const odkaz of spatneOdkazySeznam) {
-    const stav = await hlava(odkaz);
-    if (stav === 404 || stav === 410) spatne++;
+    const stav = await hlava(odkaz,http);
+    if (stav === 404 || stav === 410) {
+      // Some servers reject HEAD on otherwise functioning pages. A draft may
+      // assert a broken link only after the same result on a bounded safe GET.
+      await cekej(PAUZA_DOMENA);
+      const confirmed=await stahni(odkaz,null,http);
+      if((confirmed.status===404||confirmed.status===410)&&sameWebsite(odkaz,confirmed.finalUrl||odkaz))spatne++;
+    }
     await cekej(PAUZA_DOMENA);
   }
   let smiseny = false;
@@ -285,21 +292,22 @@ async function serperNajdiWeb(klic, firma) {
 
 /* ---------- beh ---------- */
 
-async function main() {
+async function main(options) {
+  options = options || {};
   const koren = __dirname;
   const cesta = path.join(koren, 'data', 'davka.json');
   let davka;
   try {
-    davka = JSON.parse(fs.readFileSync(cesta, 'utf8'));
+    davka = options.davka || JSON.parse(fs.readFileSync(cesta, 'utf8'));
   } catch (e) {
     console.log('AUDIT davka neni: ' + cesta);
-    process.exit(2);
+    throw new Error('Audit batch unavailable');
   }
   if (!Array.isArray(davka) || !davka.length) {
     console.log('AUDIT prazdna davka, neni co merit.');
-    process.exit(1);
+    throw new Error('Audit batch empty');
   }
-  const serperKey = String(process.env.SERPER_KEY || '').trim();
+  const serperKey = options.noPaidSearch ? '' : String(process.env.SERPER_KEY || '').trim();
   let serperZbyva = SERPER_NA_AUDIT;
   /* Serazene podle skore: rozpocet na dohledani patri nejlepsim. */
   const poradi = davka.slice().sort(function (a, b) {
@@ -311,6 +319,8 @@ async function main() {
     while (fronta.length) {
       const firma = fronta.shift();
       if (!firma) continue;
+      delete firma.websiteEvidence;
+      firma.audit=[];
       let web = firma.website || '';
       if (!web && serperKey && serperZbyva > 0) {
         web = await serperNajdiWeb(serperKey, firma.name) || '';
@@ -321,7 +331,7 @@ async function main() {
         bezWebu++;
         continue;
       }
-      const nalezy = await auditujWeb(web);
+      const nalezy = await auditujWeb(web,options.http,evidence=>{firma.websiteEvidence=evidence;});
       if (!nalezy) {
         bezWebu++;
         continue;
@@ -335,13 +345,16 @@ async function main() {
   const bezci = [];
   for (let i = 0; i < SOUBEZNE; i++) bezci.push(pracovnik());
   await Promise.all(bezci);
-  fs.writeFileSync(cesta, JSON.stringify(davka, null, 2) + '\n');
+  if (!options.memory) fs.writeFileSync(cesta, JSON.stringify(davka, null, 2) + '\n');
   console.log('AUDIT hotovo: webu ' + hotovo + ', bez webu ' + bezWebu + ', cistych ' + bezNalezu + '.');
+  return davka;
 }
 
-if (require.main === module) main();
+if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });
 
 module.exports = {
+  webEvidence,
+  audit: main,
   zkontroluj: zkontroluj, prvniStrana: prvniStrana,
   titulek: titulek, nadpisy: nadpisy, obrazkyBezAlt: obrazkyBezAlt
 };

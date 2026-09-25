@@ -707,6 +707,60 @@ window.Etalon = window.Etalon || {};
     });
   })();
 
+  // li_* is a shared queue protocol. Its JSON and array columns must remain
+  // SQL columns; flattening them into data made the helper lose message text.
+  var liServer = Object.create(null);
+  var LI_NAVIC = {
+    li_accounts: ['segments'],
+    li_targets: ['keywords', 'regions', 'nace_prefixes', 'countries'],
+    li_companies: [], li_leads: [], li_jobs: ['payload']
+  };
+  var LI_CTENI = ['created_at', 'zmeneno', 'owner_user_id', 'worker_seen_at',
+    'worker_status', 'claim_token', 'lease_expires_at', 'started_at', 'finished_at',
+    'attempts', 'last_error', 'invited_at', 'accepted_at', 'last_msg_at', 'replied_at',
+    'reserved_at', 'delivery_started_at', 'checkpoint_until', 'dispatch_started_at', 'dispatch_outcome'];
+  Object.keys(LI_NAVIC).forEach(function (kolekce) {
+    var popis = D().SLOUPCE_NAHORU[kolekce];
+    var sloupce = popis.map(function (x) { return x.s; }).concat(LI_NAVIC[kolekce]);
+    PREVOD[kolekce] = {
+      nahoru: function (z) {
+        var r = { id: z.id, data: Object.assign({}, objekt(z.data)), smazano: false };
+        popis.forEach(function (x) {
+          var v = z[x.s];
+          // Preserve SQL defaults on new rows.
+          if (v === undefined) return;
+          r[x.s] = x.t === 'ano' ? !!v : x.t === 'cislo' ? cislo(v) :
+            (x.t === 'den' || x.t === 'odkaz') ? odkaz(v) : retez(v);
+        });
+        LI_NAVIC[kolekce].forEach(function (k) {
+          if (z[k] !== undefined) r[k] = k === 'payload' ? objekt(z[k]) :
+            (Array.isArray(z[k]) ? z[k].map(String) : []);
+        });
+        Object.keys(z).forEach(function (k) {
+          if (['id', 'data', 'smazano'].concat(sloupce, LI_CTENI).indexOf(k) < 0) r.data[k] = z[k];
+        });
+        return r;
+      },
+      dolu: function (r) {
+        var z = { id: r.id, data: Object.assign({}, objekt(r.data)) };
+        // Recover the nested data shape written by the old generic converter.
+        if (z.data.data && typeof z.data.data === 'object') {
+          z.data = Object.assign({}, z.data, z.data.data); delete z.data.data;
+        }
+        sloupce.concat(LI_CTENI).forEach(function (k) {
+          if (r[k] !== undefined) z[k] = r[k];
+        });
+        LI_NAVIC[kolekce].forEach(function (k) {
+          if (z.data[k] !== undefined && (z[k] === undefined ||
+              (k === 'payload' && !Object.keys(objekt(z[k])).length))) z[k] = z.data[k];
+          delete z.data[k];
+        });
+        liServer[kolekce + '/' + r.id] = JSON.parse(JSON.stringify(r));
+        return z;
+      }
+    };
+  });
+
 
   /** Firemní řádek. Jeden jediný, id = 1, viz migrace 0001. */
   function firmaNahoru(d) {
@@ -1089,6 +1143,50 @@ window.Etalon = window.Etalon || {};
     var poslane = [];
 
     function zapis() {
+      if (LI_NAVIC[kolekce]) {
+        return poRade(pripravene.radky, function (radek) {
+          var key = kolekce + '/' + radek.id;
+          var puvodni = liServer[key];
+          var zmeny = {};
+          Object.keys(radek).forEach(function (k) {
+            if (k !== 'id' && (!puvodni || JSON.stringify(radek[k]) !== JSON.stringify(puvodni[k]))) zmeny[k] = radek[k];
+          });
+          if (puvodni && !Object.keys(zmeny).length) return Promise.resolve(true);
+          var cesta = '/rest/v1/' + kolekce;
+          if (puvodni) {
+            cesta += '?id=eq.' + encodeURIComponent(radek.id);
+            if (puvodni.zmeneno) cesta += '&zmeneno=eq.' + encodeURIComponent(puvodni.zmeneno);
+          }
+          return sPodpisem(puvodni ? 'PATCH' : 'POST', cesta,
+            puvodni ? zmeny : radek, { Prefer: 'return=representation' }).then(function (o) {
+            // A helper heartbeat changes the row version every minute. Rebase once
+            // only if those two presence fields were the sole concurrent change.
+            if (o.ok && Array.isArray(o.telo) && !o.telo.length && puvodni && kolekce === 'li_accounts') {
+              var zaznam = '/rest/v1/li_accounts?id=eq.' + encodeURIComponent(radek.id);
+              return sPodpisem('GET', zaznam + '&select=*', null).then(function (cteni) {
+                if (!cteni.ok) throw pojmenuj(cteni, kolekce);
+                var aktualni = Array.isArray(cteni.telo) && cteni.telo.length === 1 && cteni.telo[0];
+                var ignoruj = ['zmeneno', 'worker_seen_at', 'worker_status'];
+                var klice = Object.keys(Object.assign({}, puvodni, aktualni || {}));
+                var jenPritomnost = aktualni && aktualni.zmeneno && klice.every(function (k) {
+                  return ignoruj.indexOf(k) >= 0 || JSON.stringify(aktualni[k]) === JSON.stringify(puvodni[k]);
+                });
+                if (!jenPritomnost) return o;
+                return sPodpisem('PATCH', zaznam + '&zmeneno=eq.' + encodeURIComponent(aktualni.zmeneno),
+                  zmeny, { Prefer: 'return=representation' });
+              });
+            }
+            return o;
+          }).then(function (o) {
+            if (!o.ok) throw pojmenuj(o, kolekce);
+            if (!Array.isArray(o.telo) || o.telo.length !== 1) {
+              throw new Error('Automation changed on another device. Reload the current record before saving.');
+            }
+            liServer[key] = JSON.parse(JSON.stringify(o.telo[0]));
+            return true;
+          });
+        });
+      }
       var davky = naDavky(pripravene.radky);
       if (!davky.length) return Promise.resolve(true);
       return poRade(davky, function (davka) {

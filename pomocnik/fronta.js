@@ -17,7 +17,7 @@ const MIN_CISTYCH = 20;
 function cistychSchvaleni(lide, ucet) {
   let n = 0;
   (Array.isArray(lide) ? lide : []).forEach(function (x) {
-    if (x && x.account === ucet && x.opener_status === 'approved') n++;
+    if (x && x.account === ucet && (x.opener_status === 'approved' || x.opener_status === 'sent')) n++;
   });
   return n;
 }
@@ -27,9 +27,9 @@ function cistychSchvaleni(lide, ucet) {
  * vyplnene) jdou vzdycky: clovek prave ted rekl, at to odejde. */
 function smiUloha(uloha, prep, cistych) {
   if (!uloha) return false;
-  if (uloha.requested_by) return true;
   if (prep.stop) return false;
-  if (uloha.kind === 'invite') return !!prep.autopilotUctu;
+  if (uloha.requested_by) return true;
+  if (uloha.kind === 'invite') return !!prep.autopilotUctu && prep.autopilotPozvanky !== false;
   if (uloha.kind === 'message') {
     return !!prep.autopilotUctu && !!prep.autopilotZprav && cistych >= MIN_CISTYCH;
   }
@@ -48,17 +48,13 @@ function seradFrontu(ulohy) {
   });
 }
 
-/* Rozhodnuti metare: behici uloha starsi 15 minut zpet do fronty,
-   po tretim pokusu padla. Vraci 'pending', 'failed', nebo null
-   (nechat bezet). Ciste, zkousi nasucho. */
+/* A stale running job may already have reached LinkedIn. Never retry implicitly.
+ * The database claim RPC owns recovery; this pure rule is retained for callers/tests. */
 const METAR_PO_MINUTACH = 15;
 const METAR_POKUSU = 3;
-
 function uklidRozhodni(pokusy, zacatekMs, tedMs) {
-  if (!isFinite(zacatekMs) || zacatekMs <= 0) return 'pending';
-  if (tedMs - zacatekMs < METAR_PO_MINUTACH * 60000) return null;
-  if ((pokusy || 0) >= METAR_POKUSU) return 'failed';
-  return 'pending';
+  if (!isFinite(zacatekMs) || zacatekMs <= 0) return 'failed';
+  return tedMs - zacatekMs < METAR_PO_MINUTACH * 60000 ? null : 'failed';
 }
 
 module.exports = {

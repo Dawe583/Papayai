@@ -67,7 +67,13 @@ function prostredi() {
       }
       let rows = tables.get(table) || [];
       if (options.method === 'POST') {
-        const body = JSON.parse(options.body);
+        // Telo neni vzdy davka. Běžné kolekce se posílají po dávkách
+        // (pole), ale Lov posílá jeden objekt, když je záznam nový, a
+        // jeho compare-and-swap je na jednom id. Dvojka, ktera by čekala
+        // vzdy pole, spadla by na forEach a chyba by vyšla jako síť,
+        // tedy ticho a fronta by nikdy nevyprázdnila.
+        const parsed = JSON.parse(options.body);
+        const body = Array.isArray(parsed) ? parsed : [parsed];
         if (beforePost) { const hook = beforePost; beforePost = null; await hook(); }
         body.forEach(row => {
           rows = rows.filter(old => old.id !== row.id);
@@ -78,8 +84,16 @@ function prostredi() {
         return new Response(JSON.stringify(body), { status: 201 });
       }
       if (options.method === 'PATCH') {
-        const ids = quotedIn(url.searchParams.get('id'));
-        const affected = rows.filter(row => ids.includes(row.id));
+        // Porovnani a zapis v jednom: Lov posila eq.<id> a vedle nej
+        // zmeneno=eq.<cas>, aby se soucasny zapis nepridal, kdyz ho
+        // mezitim prepsal jin. in.(...) je casove deleni na vypnimute
+        // zakazky a zustava.
+        const filtr = url.searchParams.get('id') || '';
+        const cas = url.searchParams.get('zmeneno') || '';
+        const dotcene = filtr.startsWith('eq.')
+          ? rows.filter(row => String(row.id) === filtr.slice(3) && (!cas || row.zmeneno === cas.slice(3)))
+          : rows.filter(row => quotedIn(filtr).includes(String(row.id)));
+        const affected = dotcene;
         affected.forEach(row => Object.assign(row, JSON.parse(options.body)));
         if (writeReply) return writeReply(affected, options);
         return new Response(JSON.stringify(affected));
@@ -89,20 +103,29 @@ function prostredi() {
         assert(['select', 'order', 'offset', 'limit', 'zmeneno', 'id', 'uid'].includes(key), 'Unsupported REST parameter: ' + key);
         if (key === 'select') assert.equal(value, '*');
         if (key === 'zmeneno') {
-          assert(value.startsWith('gte.'));
-          rows = rows.filter(row => row.zmeneno >= value.slice(4));
+          assert(value.startsWith('gte.') || value.startsWith('eq.'));
+          rows = value.startsWith('eq.')
+            ? rows.filter(row => row.zmeneno === value.slice(3))
+            : rows.filter(row => row.zmeneno >= value.slice(4));
         }
         if (key === 'id' || key === 'uid') {
-          assert(value.startsWith('gt.'));
           // PostgREST pSingleVal keeps raw URL-decoded scalar text. Unlike
           // in.(...) list elements, gt./eq. do not strip quotation marks.
+          assert(value.startsWith('gt.') || value.startsWith('eq.'));
+          if (value.startsWith('eq.')) { rows = rows.filter(row => row[key] === value.slice(3)); continue; }
           const boundary = value.slice(3);
           if (!repeatPage) rows = rows.filter(row => row[key] > boundary);
         }
       }
+      // Porovnani a zapis v jednom si po ridku sahaji i na order: GET
+      // /rest/v1/li_accounts?id=eq.<id>&select=* ho neposila, protoze
+      // jeden radek neni co tridit. Bez toho by dvojka spadla na prazdnem
+      // order a chyba by vyrazila jako sit, tedy ticho.
       const order = url.searchParams.get('order');
-      assert(['zmeneno.asc,id.asc', 'zmeneno.asc,uid.asc', 'id.asc', 'uid.asc'].includes(order), 'Unsupported REST order');
-      const keys = order.split(',').map(x => x.split('.')[0]);
+      if (order !== null) {
+        assert(['zmeneno.asc,id.asc', 'zmeneno.asc,uid.asc', 'id.asc', 'uid.asc'].includes(order), 'Unsupported REST order');
+      }
+      const keys = (order || 'id.asc').split(',').map(x => x.split('.')[0]);
       rows = rows.slice().sort((a, b) => {
         for (const key of keys) { if (a[key] < b[key]) return -1; if (a[key] > b[key]) return 1; }
         return 0;
@@ -393,5 +416,58 @@ function prostredi() {
   assert((await stuck.S.stahni(true)).veta, 'Non-progress page must fail, not spin or partially apply');
   assert.equal(stuck.D.db.klienti.length, 0);
 
-  console.log('Sklad: CRM/SEO roundtrip, queue races, affected-row ack, unknown commit, full-read interleavings, cap137, tombstones and failed-page atomicity passed.');
+  // Lov (automatizace, vetev automatizace-final). Tyhle kontroly nebyly
+  // v mainu, hlavni cast tohoto souboru je. Ctyri veci: podpis uctu
+  // se nesmí ztratit jen proto, ze prisel heartbeat, skutecny spor dvou
+  // editaci musi zustat ve fronte, a rozhrani, ktere ma v databazi
+  // hotovou práci, nesmí poslat znovu.
+  const li = prostredi();
+  li.D.zmen(db => {
+    db.li_accounts.push({ id: 'test-account', label: 'Test', segments: ['admin'], active: true,
+      autopilot: false, data: { podpis: 'Test signature' } });
+    db.li_jobs.push({ id: 'test-job', account: 'test-account', kind: 'message',
+      lead_id: 'test-lead', status: 'navrh', payload: { text: 'Approved text' } });
+  });
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  assert.deepEqual(li.tables.get('li_accounts')[0].segments, ['admin']);
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Test signature');
+  assert.equal(li.tables.get('li_jobs')[0].payload.text, 'Approved text');
+  li.tables.get('li_accounts')[0].worker_status = 'online';
+  li.tables.get('li_accounts')[0].owner_user_id = 'owner-id';
+  li.tables.get('li_jobs')[0].last_error = 'Needs review';
+  li.D.zmen(db => { db.li_accounts = []; db.li_jobs = []; }, true);
+  assert.equal((await li.S.stahni(true)).veta, '');
+  assert.equal(li.D.db.li_accounts[0].data.podpis, 'Test signature');
+  assert.equal(li.D.db.li_accounts[0].worker_status, 'online');
+  assert.equal(li.D.db.li_accounts[0].owner_user_id, 'owner-id');
+  assert.equal(li.D.db.li_jobs[0].payload.text, 'Approved text');
+  assert.equal(li.D.db.li_jobs[0].last_error, 'Needs review');
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Updated signature'; });
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  assert.equal(li.tables.get('li_accounts')[0].worker_status, 'online');
+  assert.equal(li.tables.get('li_accounts')[0].owner_user_id, 'owner-id');
+  li.tables.get('li_accounts')[0].worker_status = 'nahled';
+  li.tables.get('li_accounts')[0].worker_seen_at = new Date(2000).toISOString();
+  li.tables.get('li_accounts')[0].zmeneno = new Date(2000).toISOString();
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Signature after heartbeat'; });
+  assert.equal((await li.S.odesli()).zbylo, 0, 'heartbeat alone must not block editing a signature');
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Signature after heartbeat');
+  assert.equal(li.tables.get('li_accounts')[0].worker_status, 'nahled');
+  li.tables.get('li_accounts')[0].data.podpis = 'Concurrent signature';
+  li.tables.get('li_accounts')[0].zmeneno = new Date(3000).toISOString();
+  li.D.zmen(db => { db.li_accounts[0].data.podpis = 'Conflicting signature'; });
+  assert.equal((await li.S.odesli()).zbylo, 1, 'real account edits must still conflict');
+  assert.equal(li.tables.get('li_accounts')[0].data.podpis, 'Concurrent signature');
+  // Resolve the deliberately queued conflict before testing the independent job race.
+  li.tables.get('li_accounts')[0].data.podpis = 'Signature after heartbeat';
+  li.tables.get('li_accounts')[0].zmeneno = new Date(2000).toISOString();
+  assert.equal((await li.S.odesli()).zbylo, 0);
+  li.tables.get('li_jobs')[0].status = 'done';
+  li.tables.get('li_jobs')[0].zmeneno = new Date(1000).toISOString();
+  li.D.zmen(db => { db.li_jobs[0].status = 'pending'; });
+  assert.equal((await li.S.odesli()).zbylo, 1);
+  assert.equal(li.tables.get('li_jobs')[0].status, 'done', 'stale UI must never requeue a delivered job');
+
+
+  console.log('Sklad: CRM/SEO roundtrip, queue races, affected-row ack, unknown commit, full-read interleavings, cap137, tombstones, failed-page atomicity and Lov account/job races passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

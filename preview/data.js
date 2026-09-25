@@ -2148,10 +2148,8 @@ window.Etalon = window.Etalon || {};
   // Vnitřní jméno pohledu (kam) zůstává české, protože na něm visí adresy,
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
-  // Patnáct hlavních pracovišť podle zadání 8. 9. 2026 plus čtyři
-  // obrazovky LinkedIn automatizace (Leads, Sends, Accounts, Replies)
-  // před přehledem Automations. Podrobnosti a nástroje zůstávají
-  // dostupné uvnitř těchto pracovišť.
+  // LinkedIn outreach has one human workplace: message review. Discovery,
+  // research, invitations and connection checks are background work.
   var MODULY = [
     { jm: 'Overview', kam: 'prehled',
       ico: '<path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/>' },
@@ -2178,6 +2176,11 @@ window.Etalon = window.Etalon || {};
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Reports', kam: 'report',
+    // Vetev automatizace-final zde navrhovala jedinou polozku
+    // "Message review" misto peti. Je to starší stav: vetej je tech pet
+    // obrazovek porad (Leads, Sends, Accounts, Replies a Automations) a
+    // jeji sprava se prida na ne, ne misto nich. 96b-automation-
+    // management.js upravuje tytez obrazovky, nove jmeno v liste neni.
       ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
     // LinkedIn automatizace, větev automatizace-linkedin: čtyři
     // pracovní obrazovky před přehledem. Leads je fronta k oslovení,
@@ -2194,6 +2197,7 @@ window.Etalon = window.Etalon || {};
       ico: '<path d="M9 12 4.5 16 9 20"/><path d="M4.5 16H14a5.5 5.5 0 0 0 5.5-5.5V5"/>' },
     { jm: 'Automations', kam: 'automation',
       ico: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6.4 6.4l1.6 1.6M16 16l1.6 1.6M6.4 17.6 8 16M16 8l1.6-1.6"/>' },
+
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>' }
   ];

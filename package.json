@@ -1,0 +1,27 @@
+{
+  "name": "papayai",
+  "version": "1.0.0",
+  "description": "Papayai je statická PWA. Provozní data má výhradně v Supabase a bez sítě zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase Auth; žádná demo identita ani obcházení autentizace neexistuje.",
+  "main": "sw.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dawe583/dsakapp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Dawe583/dsakapp/issues"
+  },
+  "homepage": "https://github.com/Dawe583/dsakapp#readme",
+  "dependencies": {
+    "playwright": "^1.63.0"
+  }
+}

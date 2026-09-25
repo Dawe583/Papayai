@@ -1457,6 +1457,12 @@ def sestav_appku(css: str) -> str:
                 "povel.js",
             )
         ]
+        + ["window.Etalon.liBalicky = " + json.dumps({
+            name: json.loads((ROOT / "zpravy" / (name + ".json")).read_text(encoding="utf-8"))
+            for name in ("automatizace", "leadgen", "agenti", "weby")
+        }, ensure_ascii=True).replace("</", "<\\/") + ";",
+           (ROOT / "zpravy" / "render.js").read_text(encoding="utf-8"),
+           (ROOT / "lihunt" / "plan.js").read_text(encoding="utf-8")]
         + [m.read_text(encoding="utf-8") for m in moduly]
         + [cti("seo-public-view.js"), cti("app.js")]
     )

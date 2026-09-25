@@ -64,3 +64,10 @@ preview/_*.py
 # ji v repu nechá.
 node_modules/
 
+# Nastroje, ktere si vedou vlastni stav vedle repozitare a do zdroju
+# nepatri: .omp je zapisovany konfigurac behu, .freebuff ukazatel na
+# behovy vyznam, .playwright-mcp je logy a snimky ovladace. Ziadny z
+# nich neni soucasti appky ani mereni.
+.freebuff/
+.omp/
+.playwright-mcp/

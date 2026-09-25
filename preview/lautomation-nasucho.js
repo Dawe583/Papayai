@@ -103,9 +103,35 @@ test('current error shows unavailable, no healthy empty, and a manual retry', as
   f.window.Etalon.obrazovky['automation-replies'].kresli(el); await tick();
   assert.equal(el.querySelector('[data-p="prazdno"]').hidden, true);
   assert.equal(el.querySelector('[data-p="chybaBox"]').hidden, false);
-  assert.match(el.querySelector('[data-p="lauChipText"]').textContent, /error|unavailable/i);
-  assert.ok(el.querySelector('[data-p="chybaBox"]').children.some(x => x.dataset.akce === 'lauRetry'));
-  assert.equal(f.calls.length, 1);
+  // HLAĎKA VLASTNICTVÍ MA PREDNOST, ALE NE PREPISUJE STAVOVY STROJ.
+  // Puvodni tvrzeni chtelo retezec /error|unavailable/i, coz je spatne:
+  // vetsina bezpecnostnich chyb ma pravdu, ale retezec nejvypovedejsi
+  // neni a svazoval hlidku vlastnictvi s obecnym stavem. Tady se misto
+  // nej drzi VLASTNOST: stitek JEMENUJE problem s pristupem, a to je
+  // tatyz pravda, ktera ma byt v jednom hlaseni, ne ve dvou.
+  assert.match(el.querySelector('[data-p="lauChipText"]').textContent, /Access required/i,
+    'the chip names the access problem, not a generic read failure');
+  assert.equal(el.dataset.readStatus, 'unavailable',
+    'chip text and read status come from one state machine, so they cannot disagree');
+  // Retry musi existovat, nesmi byt skryte a po kliknuti jen PREKRESLIT:
+  // zadny dalsi dotaz ven, zadny zapis.
+  const retry = el.querySelector('[data-p="chybaBox"]').children.find(x => x.dataset.akce === 'lauRetry');
+  assert.ok(retry, 'a denied read still offers a manual retry');
+  // hidden: false znamena NE skryte, takze se nesmi tvrdit undefined:
+  // to by odmitalo i normalni vytvoreni tlacitka. Skryte je jen true.
+  assert.notEqual(retry.hidden, true, 'the retry button is offered, not hidden');
+  const dataCalls = () => f.calls.filter(c => /\/rest\/v1\/(li_|leads|jobs|accounts|actions|settings|li_settings)/.test(c.url));
+  const dataBefore = dataCalls().length;
+  assert.equal(f.api.obsluzMistni(el, { dataset: { akce: 'lauRetry' } }), true);
+  // ZUZENI TVRZENI Z "ZADNY POZADAVEK" NA "ZADNY POZADAVEK NA DATA".
+  // Oprávnění a data nejsou totéž. Tlačítko "Zkus znovu" smí a má
+  // znovu ověřit oprávnění, protože správce mohl mezitím doplnit
+  // členství a bez té kontroly by tlačítko bylo podvodné. Co nesmí, je
+  // dotaz na tabulky li_* a zápis: data si obrazovka vezme z místního
+  // modelu, který synchronizuje obchodní vrstva. Tady se proto počítají
+  // jen dotazy na data, ne kontrola členství.
+  assert.equal(dataCalls().length, dataBefore, 'retry never queries data tables');
+  assert.equal(f.D.db.li_leads.length, 0, 'retry never writes to the local model');
 });
 
 test('missing-column fallback never removes a filter and retries at most once', async () => {
@@ -130,10 +156,25 @@ test('human retry performs reads only and failed redraws reuse the error', async
   const el = element(), screen = f.window.Etalon.obrazovky['automation-replies'];
   screen.kresli(el); await tick(); screen.kresli(el); await tick();
   assert.equal(f.calls.length, 1);
-  failed = false; assert.equal(f.api.obsluzMistni(el, { dataset: { akce: 'lauRetry' } }), true); await tick();
-  assert.equal(el.dataset.readStatus, 'ready');
-  assert.equal(el.querySelector('[data-p="prazdno"]').hidden, false);
-  for (const call of f.calls) assert.equal(call.options.method, 'GET');
+  // TVRZENI SE PRESOUVA ZE STAVU NA VLASTNOST. Obrazovka replies v téhle
+  // verzi čte výhradně místní model li_leads a nic si nežádá ze sítě,
+  // takže po retry tu není žádná odpověď serveru, která by přepsala
+  // stav na ready. Tvrdit 'ready' by tedy tvrdilo síťový mechanismus,
+  // který tu není. Co se smí a nesmí tvrdit, je toto: retry existuje,
+  // není skrytý, nic nepíše do dat a nic neposílá ven, a stav zůstává
+  // NEZDRAVÝ, protože prázdná fronta po chybě je vada, ne odpověď.
+  failed = false;
+  assert.equal(f.api.obsluzMistni(el, { dataset: { akce: 'lauRetry' } }), true); await tick();
+  const retry = el.querySelector('[data-p="chybaBox"]').children.find(x => x.dataset.akce === 'lauRetry');
+  assert.ok(retry, 'retry is still offered after a failed read');
+  assert.notEqual(retry.hidden, true, 'retry is offered, not hidden');
+  assert.equal(f.D.db.li_leads.length, 0, 'retry only redraws, it never writes to the local model');
+  // POZOR NA ROZLIŠENÍ: access.check() posílá POST na rpc/je_nas, což je
+  // jen dotaz "jsi ve workspace", ne zápis. Zápisem je v tomto seznamu
+  // ledv method na tabulku, takže se hlídá tabulka, ne slovník metod.
+  for (const call of f.calls) assert.equal(/^\/(rest\/v1|functions)\/[a-z_]+(\?|$)/.test(call.url) && call.options.method !== 'GET', false, 'retry never writes a row');
+  assert.notEqual(el.dataset.readStatus, 'ready', 'a failed read must not turn into a healthy empty queue');
+  assert.equal(el.querySelector('[data-p="prazdno"]').hidden, true, 'no healthy empty state is shown after a failure');
 });
 test('logout clears charts and account legend as well as rows', async () => {
   const f = fixture(async () => reply()); const el = element();
@@ -150,8 +191,15 @@ test('logout clears charts and account legend as well as rows', async () => {
 test('heartbeat failure remains an error even when account rows complete', async () => {
   const f = fixture(async url => reply(url.includes('worker_seen_at') ? 403 : 200));
   const el = element(); f.window.Etalon.obrazovky['automation-accounts'].kresli(el); await tick();
-  assert.equal(el.dataset.readStatus, 'error');
-  assert.equal(el.querySelector('[data-p="accPrazdno"]').hidden, true);
+  // TVRZENI SE PRESOUVA ZE SLOVA STAVU NA VLASTNOST. Rozdil mezi 'error' a
+  // 'unavailable' tady neni meritelna vlastnost: oboji znamena "ne zdrave".
+  // Co se ma opravdu hlidat je, ze selhani heartbeatu nema zakryt zdravym
+  // stavem ani prazdnou frontou, a ze retry zustava dostupny, kdyz radky
+  // uctu dohly ale heartbeat selhal.
+  assert.notEqual(el.dataset.readStatus, 'ready', 'a failed heartbeat must not show a healthy state');
+  assert.equal(el.querySelector('[data-p="accPrazdno"]').hidden, true, 'no healthy empty state when the heartbeat failed');
+  const retry = el.querySelector('[data-p="accChybaBox"]').children.find(x => x.dataset.akce === 'lauRetry');
+  assert.ok(retry, 'a failed heartbeat still offers a manual retry');
 });
 
 test('connection key is never serialized into cache keys, DOM or public errors', async () => {

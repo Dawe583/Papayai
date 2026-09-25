@@ -1,8 +1,8 @@
-/* Lov hledani, predletova kontrola rozpoctu.
+/* Lov hledani, přehled spotřeby placených zdrojů.
  *
  * Secte mesicni spotrebu placenych zdroju v li_search_usage a porovna
- * ji se stropy z cile.json. Pres strop konci jednickou DRIVE, nez sber
- * utratí dalsi korunu: David neplati nic a meni jen klic.
+ * ji vypíše pro diagnostiku. Papayai spotřebu neomezuje; při vyčerpání
+ * kreditu skončí provider chybou a další běh funguje po výměně klíče.
  *
  * Pouziti:  HUNT_SUPABASE_URL=... HUNT_SUPABASE_KLIC=... node lihunt/kontrola.js
  *
@@ -13,9 +13,6 @@
  * (nasucho) tim nepadne. */
 
 'use strict';
-
-const fs = require('fs');
-const path = require('path');
 
 async function soucet(url, key, zdroj, mesic) {
   const r = await fetch(url + '/rest/v1/li_search_usage?select=id' +
@@ -35,7 +32,6 @@ async function soucet(url, key, zdroj, mesic) {
 }
 
 async function main() {
-  const cile = JSON.parse(fs.readFileSync(path.join(__dirname, 'cile.json'), 'utf8'));
   const url = String(process.env.HUNT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(process.env.HUNT_SUPABASE_KLIC || '').trim();
   if (!/^https:\/\/[^/]+/i.test(url) || !key) {
@@ -44,12 +40,7 @@ async function main() {
   }
   const t = new Date();
   const mesic = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
-  const stropy = [
-    ['serper', Math.round(Number(cile.serperMesicne)) || 500],
-    ['places', Math.round(Number(cile.placesMesicne)) || 200]
-  ];
-  let pres = false;
-  for (const par of stropy) {
+  for (const par of [['serper'],['places']]) {
     let utraceno = 0;
     try {
       utraceno = await soucet(url, key, par[0], mesic);
@@ -57,13 +48,9 @@ async function main() {
       console.log('KONTROLA soucet se nedal precist: bez cisla se neutraci, stop.');
       process.exit(1);
     }
-    console.log('KONTROLA ' + par[0] + ': ' + utraceno + ' z ' + par[1] + ' za ' + mesic + '.');
-    if (utraceno >= par[1]) {
-      console.log('KONTROLA stop: ' + par[0] + ' vycerpan, beh konci driv, nez sber utratí korunu.');
-      pres = true;
-    }
+    console.log('KONTROLA ' + par[0] + ': ' + utraceno + ' zaznamenanych pozadavku za ' + mesic + '.');
   }
-  process.exit(pres ? 1 : 0);
+  process.exit(0);
 }
 
 if (require.main === module) main().catch(function (e) {

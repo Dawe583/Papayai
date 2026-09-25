@@ -12,7 +12,7 @@ body.app.plochy .view > .screen > .stage::after { display:none !important; }
 body.app.plochy .view > .screen > .stage > * { max-width:none; min-width:0; }
 .console-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; align-items:start; }
 .console-main { --console-pad:24px; min-width:0; padding:var(--console-pad); border-radius:calc(var(--console-pad) + var(--neu-radius-m)); background:var(--neu-face); box-shadow:var(--neu-out) !important; }
-.console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat) { border-radius:var(--neu-radius-m) !important; }
+.console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat,.q-alert) { border-radius:var(--neu-radius-m) !important; }
 /* Standalone headings are ink on their parent instrument. app.css keeps the
    face only when a heading is the top half of an attached data instrument. */
 body.app.plochy .view > .screen .head-line:not(:has(+ :is(.list,.q-seznam,.q-harmonika,.mods,.stats,.q-callout,.q-tabulka,.prazdno,.q-polozka))) { --sk-1:none; background:transparent !important; box-shadow:none !important; }
