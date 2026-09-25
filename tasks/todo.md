@@ -42,6 +42,30 @@ Evidence níže rozlišuje source/mock, built, server, platformu a aktivaci. Lok
 
 Po full55 byl rozšířen manifest na56 bran a integrovaná normalizace M.scroll pouze v měřicí bráně, včetně nové negativní kontroly. App hash zůstává `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`. [Cílený subset runner/kompozice-test/kompozice-motion/kompozice](/tmp/papayai-v101-composition-close.log) zatím nemá v tomto předání finální výsledek. Není to nový full56 PASS a úkolové stavy se tím neuzavírají.
 
+## Stav integrace po full57, 25. září 2026
+
+Plný manifest 57 bran, jeden běh z hlavního checkoutu, jeden artefakt,
+actual exit 0, hash `etalon-26a0370e7fca`, commit `829510c`. Oproti
+předchozímu záznamu přibyly dvě věci:
+
+- **Brána `ui02-ack`** (`preview/ui02-acceptance-test.cjs`): create, edit a
+  smazání zakázky přes skutečné rozhraní, proti paměťové PostgREST
+  dvojici, včetně ack a reloadu.
+- **`retired-edge` přestala viset na cizím souboru.** Deno hledal config
+  vzhůru a našel v kořeni `package.json` s `type: commonjs`, takže test s
+  `await` na nejvyšší úrovni skončil TS1309. V kandidátní klonu ten soubor
+  není, takže brana prošla a rozdíl se neukázal. Teď bere config u
+  testu (`--config supabase/functions/lovec-hunt/deno.json`).
+
+`node_modules` byl do 25. září v repu commitnutý jako symlink na sebe.
+Vybalený repozitář měl mrtvý odkaz, úklid untracked cest ho smazal a
+s ním i jedinou instalaci Playwrightu. Symlink je vyhozen, `node_modules/`
+je v `.gitignore`, `package.json` a `package-lock.json` jsou v repu, aby
+`npm install` byl popsany krok a ne znalost.
+
+**Hlavní checkout** `~/Developer/Claude-Projects/Papayai` je na
+`origin/main` a čistý; práce se dělá z něj, ne z vedlejšího klonu.
+
 ## Stav integrace po full56, 25. září 2026
 
 Zapsáno podle důkazů z 25. září 2026. **Plný manifest 56 bran, jeden běh,
