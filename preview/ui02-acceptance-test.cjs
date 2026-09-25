@@ -1,0 +1,271 @@
+/* UI-02 acceptance: create, edit and delete a job through the real UI and
+   the real sync path, against an in-memory PostgREST double.
+
+   WHY A DOUBLE AND NOT A FILE. preview/sklad-nasucho.js proves the queue,
+   the ack, the unknown commit and the paging in a source VM. What it does
+   not prove is that the Job screens go through that path and survive a
+   reload. This test runs the built file in a browser, signs it in, and
+   lets it talk PostgREST.
+
+   THE DOUBLE HAS TO HONOUR THE QUERY CONTRACT, not just the path. The
+   store pages with `select=*&order=id.asc&limit=200` and then
+   `id=gt.<cursor>`; a double that ignores the cursor makes the store
+   believe the second page is full and it starts over forever, and no
+   write is ever sent. Measured: with the cursor ignored the store asked
+   for firma six times in a row and never once for a job. */
+'use strict';
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+
+const SUPABASE = 'bsjsrzrdryrltjoobqdv.supabase.co';
+const UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const root = path.join(__dirname, '..');
+
+function serve() {
+  const TYPY = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  return http.createServer((req, res) => {
+    const cesta = decodeURIComponent((req.url || '/').split('?')[0]);
+    const f = path.join(root, cesta === '/' ? 'index.html' : '.' + cesta);
+    fs.readFile(f, (e, data) => {
+      if (e) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': TYPY[path.extname(f)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+}
+
+/* PostgREST double. Only what the store actually asks for: id=gt.N,
+   id=in.(...), limit, order=id.asc, and merge-duplicates on write. */
+function makeServer() {
+  const tables = {
+    profily: [{ uid: UID, clovek: 'k1', jmeno: 'Klient', gh: '' }],
+    firma: [{ id: 1, nazev: 'Firma', sazba: 21, ico: '', adresa: '' }],
+    klienti: [{ id: 'k1', jmeno: 'Klient', ico: '', kontakt: '', odkud: 'ručně',
+      mesto: '', poznamka: '', prvni: '2026-09-25' }],
+    zakazky: [], platby: [], sliby: [], zapisy: [], nabidky: [], naklady: [],
+    rozhodnuti: [], checklisty: [], kontakty: [], aktivity: [], smlouvy: [],
+    majetek: [], ukoly: [], cesty: [], predplatne: [], objednavky: [], schuzky: []
+  };
+  const log = [];
+  return {
+    tables, log,
+    radky(tab) { return tables[tab] || (tables[tab] = []); },
+    handle(route, request) {
+      const url = new URL(request.url());
+      const tab = (url.pathname.split('/rest/v1/')[1] || '').split('?')[0];
+      const metoda = request.method();
+      log.push(metoda + ' ' + tab);
+      if (process.env.UI02_LOG && tab === 'profily') console.log('PROF ' + metoda + ' ' + url.search);
+      // Čtení neznámé tabulky je prázdno, zápis ji založí. Dvojice, která
+      // by na zápis odpověděla prázdným polem, by tím sklad dostal
+      // "HTTP 2xx bez dotčeného řádku", tedy přesně neznámý výsledek,
+      // a ten v následné bráně zablokuje každý další zápis.
+      if (!tables[tab] && metoda === 'GET') {
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          headers: { 'content-range': '*/0' }, body: '[]' });
+      }
+      const t = tables[tab] || (tables[tab] = []);
+      const limit = Number(url.searchParams.get('limit')) || 200;
+      if (metoda === 'GET') {
+        // Klíčové stránkování. Sloupec kurzoru si řekne `order=`:
+        // zakázky jedou po `id`, profily po `uid`. Dvojice, která kurzor
+        // ignoruje, vrátí plnou druhou stránku a sklad spadne do smyčky;
+        // dvojice, která stránku zkrátí, dostane "Database page did not
+        // advance" a odmítne posunout značku. Obojí je zkoušeno.
+        const order = (url.searchParams.get('order') || 'id.asc').split('.')[0];
+        let vysledek = t.slice();
+        for (const [k, v] of url.searchParams) {
+          if (typeof v !== 'string') continue;
+          if (v.startsWith('gt.')) vysledek = vysledek.filter(r => String(r[order]) > v.slice(3));
+          else if (v.startsWith('eq.')) vysledek = vysledek.filter(r => String(r[order]) === v.slice(3));
+          else if (k === order) continue;
+        }
+        vysledek.sort((a, b) => String(a[order]).localeCompare(String(b[order])));
+        const strana = vysledek.slice(0, limit);
+        const rozsah = strana.length
+          ? `0-${strana.length - 1}/${vysledek.length}`
+          : `*/${vysledek.length}`;
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          headers: { 'content-range': rozsah }, body: JSON.stringify(strana) });
+      }
+      let body = null;
+      try { body = JSON.parse(request.postData() || 'null'); } catch (e) { body = null; }
+      if (metoda === 'POST' || metoda === 'PATCH' || metoda === 'PUT') {
+        const radky = (Array.isArray(body) ? body : [body]).filter(z => z && typeof z === 'object');
+        // Měkké mazání míří na `?id=in.("a","b")` a tělo je `{smazano:true}`
+        // bez id. Dvojice, která filtr v URL nečte, by takový řádek
+        // přidala jako nový, a server by pak měl dvě zakázky místo jedné.
+        const filtr = url.searchParams.get('id') || '';
+        let cilene = null;
+        if (filtr.startsWith('in.(')) {
+          const uvnitr = filtr.slice(4, -1);
+          const chtene = uvnitr.split(',').map(x => x.trim().replace(/^"|"$/g, ''));
+          cilene = t.filter(x => chtene.includes(String(x.id)));
+        } else if (filtr.startsWith('eq.')) {
+          cilene = t.filter(x => String(x.id) === filtr.slice(3));
+        }
+        for (const z of radky) {
+          if (cilene) { cilene.forEach(x => Object.assign(x, z)); continue; }
+          if (z.id === undefined) continue;
+          const i = t.findIndex(x => String(x.id) === String(z.id));
+          if (i >= 0) t[i] = Object.assign({}, t[i], z); else t.push(Object.assign({}, z));
+        }
+        if (cilene) {
+          return route.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify(cilene) });
+        }
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(radky) });
+      }
+      if (metoda === 'DELETE') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      }
+      return route.fulfill({ status: 405, body: '[]' });
+    }
+  };
+}
+
+async function seed(page) {
+  await page.addInitScript((uid) => {
+    localStorage.setItem('etalon-ucet', JSON.stringify({ verze: 1, relace: {
+      token: 'test-token', obnova: 'test-refresh', platnost: Date.now() + 3600000,
+      mail: 'ucin@dsak.tech', uid, kdy: '2026-09-25' } }));
+  }, UID);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const chyby = [];
+  const dvojice = makeServer();
+  const staticky = serve();
+  await new Promise(r => staticky.listen(0, '127.0.0.1', r));
+  const adresa = 'http://127.0.0.1:' + staticky.address().port + '/index.html';
+  const report = [];
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    page.on('pageerror', e => chyby.push(String(e)));
+    page.on('console', m => { if (m.type() === 'error') chyby.push(m.text()); });
+    await page.route(/^https?:\/\//i, r => {
+      if (/^https?:\/\/127\.0\.0\.1(?::\d+)?\//i.test(r.request().url())) return r.continue();
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+    await page.route(`**${SUPABASE}/**`, r => dvojice.handle(r, r.request()));
+    await seed(page);
+    await page.goto(adresa);
+    await page.waitForFunction(() => window.Etalon && window.Etalon.app, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.Etalon.ucet.mam() === true, null, { timeout: 20000 });
+    await page.evaluate(() => { window.Etalon.data.nastav('uvidel', true); window.Etalon.app.prekresli(); });
+    await page.waitForTimeout(400);
+
+    // První stažení musí doběhnout, jinak fronta záměrně čeká.
+    await page.waitForFunction(() => window.Etalon.data.db.klienti.length > 0, null, { timeout: 20000 });
+    report.push('klient z serveru: ' + JSON.stringify(await page.evaluate(() =>
+      window.Etalon.data.db.klienti.map(k => k.jmeno))));
+
+    const zaloz = await page.evaluate(async () => {
+      const D = window.Etalon.data;
+      window.Etalon.app.jdi('nova');
+      await new Promise(r => setTimeout(r, 400));
+      const v = document.querySelector('.view[data-view="nova"]');
+      v.querySelector('[data-pole="klient"]').value = 'Klient';
+      v.querySelector('[data-pole="nazev"]').value = 'Zakázka pro akceptaci';
+      v.querySelector('[data-pole="cena"]').value = '1000';
+      const pred = D.zive().length;
+      v.querySelector('[data-akce="zaloz"]').click();
+      await new Promise(r => setTimeout(r, 200));
+      const r = await window.Etalon.sklad.odesliVse();
+      return { pred, po: D.zive().length, cislo: (D.zive()[0] || {}).cislo || null,
+        odeslano: r && r.poslano, veta: r && r.veta };
+    });
+    report.push('create v appce: ' + JSON.stringify(zaloz));
+    report.push('zakazky na serveru: ' + JSON.stringify(
+      dvojice.radky('zakazky').map(z => ({ nazev: z.nazev, cena: z.cena, kdo: z.kdo }))));
+    if (zaloz.po !== zaloz.pred + 1) chyby.push('create: v appce ' + zaloz.po + ', má být ' + (zaloz.pred + 1));
+    if (dvojice.radky('zakazky').length !== 1) chyby.push('create: server ' + dvojice.radky('zakazky').length + ' řádků');
+
+    const uprav = await page.evaluate(async () => {
+      const D = window.Etalon.data;
+      const z = D.zive()[0];
+      window.Etalon.app.jdi('zakazka', z.id);
+      await new Promise(r => setTimeout(r, 400));
+      const v = document.querySelector('.view[data-view="zakazka"]');
+      const pole = v.querySelector('[data-pole="nazev"]');
+      pole.value = 'Přejmenovaná zakázka';
+      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 200));
+      await window.Etalon.sklad.odesliVse();
+      return { nazev: D.zakazka(z.id).nazev };
+    });
+    report.push('edit v appce: ' + JSON.stringify(uprav));
+    report.push('nazev na serveru: ' + JSON.stringify(dvojice.radky('zakazky').map(z => z.nazev)));
+    if (uprav.nazev !== 'Přejmenovaná zakázka') chyby.push('edit v appce: ' + uprav.nazev);
+    if (!dvojice.radky('zakazky').some(z => z.nazev === 'Přejmenovaná zakázka')) chyby.push('edit: server si nevzal název');
+
+    // Reload: co je na serveru, to musí být v appce.
+    await page.reload();
+    await page.waitForFunction(() => window.Etalon && window.Etalon.app, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.Etalon.ucet.mam() === true, null, { timeout: 20000 });
+    await page.waitForTimeout(4000);
+    const poReloadu = await page.evaluate(() => {
+      const D = window.Etalon.data;
+      return { pocet: D.zive().length, nazev: (D.zive()[0] || {}).nazev || null };
+    });
+    report.push('po reloadu: ' + JSON.stringify(poReloadu));
+    if (poReloadu.pocet !== 1) chyby.push('reload: v appce ' + poReloadu.pocet + ' zakázek, server má 1');
+    if (poReloadu.nazev !== 'Přejmenovaná zakázka') chyby.push('reload: název ' + poReloadu.nazev);
+
+    // Smazání jde přes dialog a druhé tlačítko se DRŽÍ 420 ms
+    // (pohyb.js, drzeni), takže prostý klik by nepotvrdil nic.
+    await page.evaluate(async () => {
+      const D = window.Etalon.data;
+      const z = D.zive()[0];
+      window.Etalon.app.jdi('zakazka', z.id);
+      await new Promise(r => setTimeout(r, 400));
+      document.querySelector('.view[data-view="zakazka"] [data-akce="smaz"]').click();
+      await new Promise(r => setTimeout(r, 200));
+    });
+    await page.evaluate(() => {
+      const t = document.querySelector('.view[data-view="zakazka"] [data-akce="smazOpravdu"]');
+      if (!t) return 'neni';
+      const r = t.getBoundingClientRect();
+      t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerType: 'mouse', clientX: r.left + 2, clientY: r.top + 2 }));
+    });
+    await page.waitForTimeout(1100);
+    await page.waitForTimeout(900);
+    const smaz = await page.evaluate(async () => {
+      const D = window.Etalon.data;
+      const t = document.querySelector('.view[data-view="zakazka"] [data-akce="smazOpravdu"]');
+      if (t) t.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
+      await new Promise(r => setTimeout(r, 300));
+      await window.Etalon.sklad.odesliVse();
+      const dial = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      return { vAppce: D.zive().length, dialog: dial ? dial.hidden : 'chybi',
+        vsech: D.db.zakazky.map(z => (z.smazano ? 'smazano:' : 'ziva:') + z.nazev) };
+    });
+    report.push('delete v appce: ' + JSON.stringify(smaz));
+    // Měkké mazání: řádek na serveru zůstává a má smazano. Kdyby zmizel,
+    // druhé zařízení by ho poslalo zpátky nahoru, takže podmínka je
+    // "označený a neviditelný", ne "řádek pryč".
+    const hrob = dvojice.radky('zakazky').map(z => ({ nazev: z.nazev, smazano: !!z.smazano }));
+    report.push('po smazani na serveru: ' + JSON.stringify(hrob));
+    if (smaz.vAppce !== 0) chyby.push('delete: v appce ' + smaz.vAppce + ' živých zakázek');
+    if (hrob.length !== 1) chyby.push('delete: server ' + hrob.length + ' řádků, má být 1 s náhrobkem');
+    else if (!hrob[0].smazano) chyby.push('delete: server má řádek bez náhrobku');
+
+    report.push('dotazu na server: ' + dvojice.log.length +
+      ' (stažení všech kolekcí, zápis firmy, seodata, klienta, zakázky a checklistu, pak náhrobek)');
+    report.push('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
+    console.log(JSON.stringify({ mode: 'built', chyby, report }, null, 2));
+    process.exitCode = chyby.length ? 1 : 0;
+  } catch (e) {
+    console.log(JSON.stringify({ mode: 'built', chyby: chyby.concat([String((e && e.stack) || e)]), report }, null, 2));
+    process.exitCode = 1;
+  } finally {
+    await browser.close();
+    staticky.close();
+  }
+})();

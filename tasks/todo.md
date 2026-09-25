@@ -762,7 +762,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### UI-02 | Jobs, detail a založení zakázky
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 04/05/06.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 04/05/06.
 - **Závisí na:** PIP-07, VIS-10.
 - **Zdroje:** `preview/screens/04-zakazky.html`, `preview/screens/05-zakazka.html`, `preview/screens/06-nova-zakazka.html`, `preview/moduly/40-obchod.js`.
 - **Změna:** Plochy 04/05/06: jeden pracovní seznam, detail s kontextem a rychlé validované založení. Sjednotit hodnoty s Pipeline.
@@ -771,7 +771,8 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
 - **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Create/edit/archive prochází ack a reload, dlouhý název nekolabuje, vazby na klienta a finance jsou dohledatelné.
+- **Důkaz (25. září 2026):** `preview/ui02-acceptance-test.cjs`, brána `ui02-ack`, běží nad sestaveným souborem v prohlížeči proti paměťové PostgREST dvojici. Create přes rozhraní vyrobí řádek, `odesliVse()` ho pošle, server odpovídá dotčeným řádkem (`odeslano: 5`, `veta: ""`), edit projde stejnou cestou, po `reload` appka ukáže to, co je na serveru, a smazání přes dialog s držením 420 ms nechá na serveru náhrobek `smazano: true`, ne smazaný řádek. Konzole čistá.
+- **Zbývá / omezení:** Server-ack a reload jsou doložené. Zbývá dlouhý název, odkaz na klienta a dohledatelnost financí; `baseline screenshot` zůstává jen doplňující důkaz rozvržení.
 
 
 ### UI-03 | Clients a obě varianty detailu
