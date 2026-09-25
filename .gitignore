@@ -54,3 +54,13 @@ preview/_*.js
 preview/_*.html
 preview/_*.py
 
+# Nainstalované závislosti. Do 25. září 2026 byl v repozitáři commitnutý
+# symlink node_modules -> node_modules, tedy ukazatel sám na sebe: kdo
+# repozitář vybalil, měl v cestě mrtvý odkaz a žádné balíčky. Až
+# `git checkout` nebo úklid untracked cest přišel na tentýž řádek,
+# odkaz zmizel a nesl s sebou i skutečnou instalaci, která byla jediným
+# zdrojem Playwrightu pro browser brány. Instalace je vlastnost
+# stroje, ne vlastnost projektu: `npm install` ji udělá, `.gitignore`
+# ji v repu nechá.
+node_modules/
+
