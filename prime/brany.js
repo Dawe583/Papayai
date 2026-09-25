@@ -74,6 +74,7 @@ const BRANY = [
   { klic: "pipeline-responsive", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation", "--responsive"], co: "built: 20 responsive Pipeline stavů" },
   { klic: "shoda-pipeline", prikaz: "node", argumenty: ["preview/shoda-pipeline-test.cjs"], co: "built: All/List a přesná negativní kontrola" },
   { klic: "ui02-ack", prikaz: "node", argumenty: ["preview/ui02-acceptance-test.cjs"], co: "built: Jobs create/edit/smazani projde ack a reload" },
+  { klic: "ui02-vazby", prikaz: "node", argumenty: ["preview/ui02-vazby-test.cjs"], co: "built: dlouhy nazev, odkaz na klienta a dohledatelne financí" },
   { klic: "gsc-scope", prikaz: "node", argumenty: ["preview/gsc-scope-nasucho.js"], co: "source VM: GSC property a batch scope" },
   { klic: "gsc-ui", prikaz: "node", argumenty: ["preview/gsc-ui-nasucho.js"], co: "source browser: GSC import race" },
   { klic: "lautomation", prikaz: "node", argumenty: ["preview/lautomation-nasucho.js"], co: "source VM: fail-closed Automation čtení" },

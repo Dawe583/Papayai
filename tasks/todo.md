@@ -786,7 +786,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### UI-02 | Jobs, detail a založení zakázky
 
-- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 04/05/06.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 04/05/06.
 - **Závisí na:** PIP-07, VIS-10.
 - **Zdroje:** `preview/screens/04-zakazky.html`, `preview/screens/05-zakazka.html`, `preview/screens/06-nova-zakazka.html`, `preview/moduly/40-obchod.js`.
 - **Změna:** Plochy 04/05/06: jeden pracovní seznam, detail s kontextem a rychlé validované založení. Sjednotit hodnoty s Pipeline.
@@ -795,8 +795,11 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
 - **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Důkaz (25. září 2026):** `preview/ui02-acceptance-test.cjs`, brána `ui02-ack`, běží nad sestaveným souborem v prohlížeči proti paměťové PostgREST dvojici. Create přes rozhraní vyrobí řádek, `odesliVse()` ho pošle, server odpovídá dotčeným řádkem (`odeslano: 5`, `veta: ""`), edit projde stejnou cestou, po `reload` appka ukáže to, co je na serveru, a smazání přes dialog s držením 420 ms nechá na serveru náhrobek `smazano: true`, ne smazaný řádek. Konzole čistá.
-- **Zbývá / omezení:** Server-ack a reload jsou doložené. Zbývá dlouhý název, odkaz na klienta a dohledatelnost financí; `baseline screenshot` zůstává jen doplňující důkaz rozvržení.
+- **Důkaz (25. září 2026):** dvě brány, obě běží nad sestaveným souborem v prohlížeči proti paměťové PostgREST dvojici.
+  - `ui02-ack` (`preview/ui02-acceptance-test.cjs`): create přes rozhraní vyrobí řádek, `odesliVse()` ho pošle, server odpovídá dotčeným řádkem (`odeslano: 5`, `veta: ""`), edit projde stejnou cestou, po `reload` appka ukáže to, co je na serveru, a smazání přes dialog s držením 420 ms nechá na serveru náhrobek `smazano: true`, ne smazaný řádek.
+  - `ui02-vazby` (`preview/ui02-vazby-test.cjs`): název dlouhý 71 znaků nerozbije rozvržení na 320, 390 ani 1440 (plocha nepřetéká o ani bod, žádný viditelný řádek není oříznutý, pole si drží celý text), řádek na detailu vede na správného klienta, zaplacená částka je na detailu vidět a na kartě klienta, a Invoice otevře plachtu nad Cash místo mrtvého konce.
+  - Konzole čistá v obou.
+- **Zbývá / omezení:** Server-ack, reload, dlouhý název i vazby jsou doložené v prohlížeči nad sestaveným souborem. Nezbývá nic z původní věty kromě `baseline screenshot`, který je doplňující důkaz rozvržení, ne akceptace.
 
 
 ### UI-03 | Clients a obě varianty detailu
