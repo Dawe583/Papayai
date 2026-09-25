@@ -42,6 +42,47 @@ Evidence níže rozlišuje source/mock, built, server, platformu a aktivaci. Lok
 
 Po full55 byl rozšířen manifest na56 bran a integrovaná normalizace M.scroll pouze v měřicí bráně, včetně nové negativní kontroly. App hash zůstává `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`. [Cílený subset runner/kompozice-test/kompozice-motion/kompozice](/tmp/papayai-v101-composition-close.log) zatím nemá v tomto předání finální výsledek. Není to nový full56 PASS a úkolové stavy se tím neuzavírají.
 
+## Stav integrace po full56, 25. září 2026
+
+Zapsáno podle důkazů z 25. září 2026. **Plný manifest 56 bran, jeden běh,
+jeden artefakt, actual exit 0.** Build hash `etalon-26a0370e7fca`, commit
+`a40e502`. Bez snížení jakékoli tolerance, žádná brána nedostala
+proměnnou prostředí; sestavení běželo jednou na začátku a během
+měření se nepřestavovalo.
+
+- Regresie z full55 (kompozice Runway 1920, žebr 4 na 6) je vyřešená:
+  `kompozice` v tomto běhu prošla (259 s) a rohatka z 25. září stojí na
+  jednom odůvodněném posunu, ne na tichém zvýšení stropu.
+- `check` 42 obrazovek, 0 problémových, 0 textu pod latkou, 0 v konzoli,
+  1 recept stínu mimo žebřík. Tento čítač je informační, ne brána, a za
+  souběhu dvou běhů vychází 5 až 7: měří se během pohybu a rozpadlých
+  animací, ne podle kódu. O samotný běh jde, proto je v tomto běhu 1.
+- `projdi` 66/66, `stul` 41 obrazovek × 5 šířek × 2 skiny, 410 měření,
+  0 problémových, `pretek` 0, `mezery` 0, `skeu` 0, `shoda` a
+  `shoda-skeu` 0, `ios` a `store` 0 (27 ověření App Store).
+- Nové v tomto běhu: `store` (27 ověření), `seo-public-*` (sedm bran),
+  `lautomation-browser`, `gsc-ui`, `install-node`.
+
+**Tím se QAL-07 neuzavírá.** Jeho závislosti QAL-03, QAL-04, QAL-05,
+QAL-06 a OPS-09 zůstávají otevřené; QAL-06 navíc potřebuje pět skutečných
+lidí, což automatizace nenahradí. Zelená sada je podmínka, ne důkaz
+uzavření.
+
+Demo identita Max, David, Oliver je odstraněná z běžící appky i ze
+znamení, takže i z buildu: `preview/data.js` (identita z účtu),
+`kokonut.naplnKdo()` (voliče ze seznamu lidí), `21-uvod.html` (jméno
+účtu místo trojice podobizen) a `preview/screens/` s `knihovna.html`
+(zástupné texty First/Second/Third). Zbývající výskyt jmen v repu jsou
+komentáře v kódu a Davidův podpis v outreachi, ani jedno není demo
+identita.
+
+Zároveň vyřešen nález, který plnou sadu blokoval: `poSiti()` v
+`preview/ucet.js` a `preview/sklad.js` zameitalo mimo `http` a `https`,
+takže obal na iOS (schéma `papayai://`) nikdy neposlal dotaz na Supabase,
+a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
+2026 na simulátoru iPad Pro 11, iOS 27.0: auth server odpověděl na
+`GET /auth/v1/settings` a vedlejší report se načetl z `dsak.tech`.
+
 ## Evidence registry
 
 ### Evidence BASE
