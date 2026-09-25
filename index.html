@@ -51312,13 +51312,17 @@ var vice = p(el, 'clVice');
       pis(el, 'clViceStav', zbyva
         ? 'Showing ' + zobrazene.length + ' of ' + vybrane.length + ' clients'
         : '');
-slozeni(p(el, 'clPoLhute'), bokPoLhute());
-      slozeni(p(el, 'clPozor'), bokPozor(karty));
-      slozeni(p(el, 'clObrat'), bokObrat(karty));
-      slozeni(p(el, 'crmFronta'), frontaChipsKod());
-      kolotocPece(el);
-      rozptylSouctu(el, karty);
-      kresliSegmentDonut(el, karty);
+var vizualizace = function () {
+        slozeni(p(el, 'clPoLhute'), bokPoLhute());
+        slozeni(p(el, 'clPozor'), bokPozor(karty));
+        slozeni(p(el, 'clObrat'), bokObrat(karty));
+        slozeni(p(el, 'crmFronta'), frontaChipsKod());
+        kolotocPece(el);
+        rozptylSouctu(el, karty);
+        kresliSegmentDonut(el, karty);
+      };
+if (karty.length > 300 && typeof requestAnimationFrame === 'function') requestAnimationFrame(vizualizace);
+      else vizualizace();
 priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };

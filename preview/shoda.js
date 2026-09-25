@@ -635,6 +635,7 @@ if (require.main === module) (async () => {
   // Úvod a zámek stojí přes celou obrazovku a v cestě všemu ostatnímu.
   await p.evaluate(() => {
     window.Etalon.data.nastav('uvidel', true);
+    window.Etalon.ucet.mam = () => true;
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
   });

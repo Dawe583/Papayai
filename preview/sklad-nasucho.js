@@ -31,6 +31,19 @@ function quotedIn(value) {
 function prostredi() {
   const tables = new Map();
   const calls = [];
+  let fetchReply = null;
+  let identity = 'A', accessToken = 'token-old', lastIdentity = identity;
+  let accountEpoch = 0, refreshReply = null;
+  let D = null, S = null;
+  function sessionEpoch() {
+    if (identity !== lastIdentity) {
+      lastIdentity = identity;
+      accountEpoch++;
+      if (S) S.resetRelace();
+      if (D) D.resetRelace();
+    }
+    return accountEpoch;
+  }
   let beforePost = null;
   let failPage = false;
   let afterGet = null;
@@ -45,7 +58,13 @@ function prostredi() {
     async fetch(raw, options) {
       const url = new URL(raw);
       const table = url.pathname.split('/').pop();
-      calls.push({ table, method: options.method, url });
+      calls.push({ table, method: options.method, url,
+        authorization: options.headers && options.headers.Authorization });
+      if (fetchReply) {
+        const response = await fetchReply({ table, method: options.method, url, options,
+          authorization: options.headers && options.headers.Authorization });
+        if (response !== null && response !== undefined) return response;
+      }
       let rows = tables.get(table) || [];
       if (options.method === 'POST') {
         const body = JSON.parse(options.body);
@@ -101,15 +120,24 @@ function prostredi() {
     }
   };
   ctx.window.Etalon.ucet = {
-    mam: () => true, token: () => 'token', klic: () => 'key',
-    adresa: () => 'https://database.invalid', kdo: () => ({ uid: '' })
+    mam: () => !!accessToken, token: () => accessToken, klic: () => 'key',
+    adresa: () => 'https://database.invalid', kdo: () => ({ uid: identity }),
+    epoch: sessionEpoch, obnov: () => Promise.resolve(refreshReply ? refreshReply() : 'ticho')
   };
   vm.createContext(ctx);
   for (const file of ['data.js', 'sklad.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), ctx);
-  const D = ctx.window.Etalon.data;
+  D = ctx.window.Etalon.data;
+  S = ctx.window.Etalon.sklad;
   D.skladZapis(new Date(0).toISOString(), '');
-  return { D, S: ctx.window.Etalon.sklad, tables, calls,
-    intercept: fn => { beforePost = fn; }, afterGet: fn => { afterGet = fn; }, reply: fn => { writeReply = fn; }, repeat: value => { repeatPage = value; }, fail: value => { failPage = value; } };
+  return { ctx, D, S, tables, calls, respond: fn => { fetchReply = fn; },
+    intercept: fn => { beforePost = fn; }, afterGet: fn => { afterGet = fn; }, reply: fn => { writeReply = fn; },
+    repeat: value => { repeatPage = value; }, fail: value => { failPage = value; },
+    session: {
+      epoch: sessionEpoch, setToken: value => { accessToken = String(value); },
+      setIdentity: value => { identity = String(value); accessToken = 'token-' + identity; },
+      refresh: fn => { refreshReply = fn; }
+    }
+  };
 }
 
 (async () => {
@@ -225,6 +253,86 @@ function prostredi() {
   denied.reply(() => new Response('{}', { status: 403 }));
   assert.equal((await denied.S.odesli()).delivery, 'failed');
   assert.equal(denied.D.fronta().length, 1);
+  // Po 401 se refresh pustí jen jednou a retry musí nést nový token.
+  const refreshed = prostredi();
+  let firstWrite = true;
+  refreshed.respond(async () => {
+    if (!firstWrite) return null;
+    firstWrite = false;
+    return new Response('{}', { status: 401 });
+  });
+  refreshed.session.refresh(() => {
+    refreshed.session.setToken('token-new');
+    return 'ok';
+  });
+  refreshed.D.zmen(db => db.aktivity.push({ id: 'refresh', text: 'Text' }));
+  const refreshedResult = await refreshed.S.odesli();
+  const refreshedPosts = refreshed.calls.filter(call => call.method === 'POST');
+  assert.equal(refreshedPosts.length, 2, '401 allows exactly one signed retry');
+  assert.deepEqual(refreshedPosts.map(call => call.authorization), ['Bearer token-old', 'Bearer token-new']);
+  assert.equal(refreshedResult.poslano, 1);
+  assert.equal(refreshedResult.delivery, 'acknowledged');
+  assert.equal(refreshed.D.fronta().length, 0);
+  assert.equal(refreshed.tables.get('aktivity')[0].id, 'refresh');
+
+  for (const refreshResult of ['konec', 'ticho']) {
+    const stale = prostredi();
+    stale.respond(() => new Response('{}', { status: 401 }));
+    stale.session.refresh(() => refreshResult);
+    stale.D.zmen(db => db.aktivity.push({ id: 'stale', text: 'Text' }));
+    const result = await stale.S.odesli();
+    assert.equal(result.poslano, 0);
+    assert.equal(result.delivery, 'failed');
+    assert.equal(stale.D.fronta().length, 1);
+    assert.equal(stale.calls.filter(call => call.method === 'POST').length, 1);
+    assert(!stale.tables.has('aktivity'), '401 must not be applied as a server write');
+  }
+
+  const fenced = prostredi();
+  let releaseA, enteredA, delayedAuthorization;
+  const heldA = new Promise(resolve => { releaseA = resolve; });
+  const requestA = new Promise(resolve => { enteredA = resolve; });
+  fenced.respond(async ({ authorization }) => {
+    delayedAuthorization = authorization;
+    enteredA();
+    await heldA;
+    return new Response('[{"id":"epoch"}]', { status: 201 });
+  });
+  fenced.D.zmen(db => db.aktivity.push({ id: 'epoch', text: 'Text' }));
+  const sendA = fenced.S.odesli();
+  await requestA;
+  assert.equal(delayedAuthorization, 'Bearer token-old');
+  fenced.session.setIdentity('B');
+  releaseA();
+  const fencedResult = await sendA;
+  assert.equal(fencedResult.delivery, 'cancelled');
+  assert.equal(fencedResult.poslano, 0);
+  assert.equal(fenced.session.epoch(), 1);
+  assert.equal(fenced.D.db.aktivity.length, 0);
+  assert.equal(fenced.calls.filter(call => call.method === 'POST').length, 1);
+  assert(!fenced.calls.some(call => call.authorization === 'Bearer token-B'));
+  assert(!fenced.tables.has('aktivity'));
+
+  const sameIdentity = prostredi();
+  let releaseSame, enteredSame;
+  const heldSame = new Promise(resolve => { releaseSame = resolve; });
+  const requestSame = new Promise(resolve => { enteredSame = resolve; });
+  sameIdentity.respond(async () => { enteredSame(); await heldSame; return null; });
+  sameIdentity.D.zmen(db => db.aktivity.push({ id: 'same', text: 'Text' }));
+  const sameEpoch = sameIdentity.session.epoch();
+  const sendSame = sameIdentity.S.odesli();
+  await requestSame;
+  sameIdentity.session.setToken('token-new');
+  assert.equal(sameIdentity.session.epoch(), sameEpoch);
+  releaseSame();
+  const sameResult = await sendSame;
+  const samePosts = sameIdentity.calls.filter(call => call.method === 'POST');
+  assert.equal(sameResult.poslano, 1);
+  assert.equal(sameResult.delivery, 'acknowledged');
+  assert.equal(sameIdentity.D.fronta().length, 0);
+  assert.equal(samePosts.length, 1);
+  assert.equal(samePosts[0].authorization, 'Bearer token-old');
+  assert.equal(sameIdentity.tables.get('aktivity')[0].id, 'same');
 
   // A's update commits after A was read but before B advances the old watermark.
   const race = prostredi();

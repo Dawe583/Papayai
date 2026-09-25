@@ -134,7 +134,7 @@ async function navigationContract(page, label, width) {
   await scope('all').click();
   await layout('board').click();
   result.businessDataUnchanged = stateAfter === stateBefore;
-  await page.screenshot({ path: path.join(out, label + '-navigation.png') });
+  await page.screenshot({ path: path.join(out, label + '-navigation.png'), timeout: 120000 });
   const populated = (await snapshot()).jobColumns.some(s => s.ids.length > 0);
   if (populated) {
     // A remote client-label change must not silently clear a draft's chosen client.

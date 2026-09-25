@@ -1573,13 +1573,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? 'Showing ' + zobrazene.length + ' of ' + vybrane.length + ' clients'
         : '');
 
-      slozeni(p(el, 'clPoLhute'), bokPoLhute());
-      slozeni(p(el, 'clPozor'), bokPozor(karty));
-      slozeni(p(el, 'clObrat'), bokObrat(karty));
-      slozeni(p(el, 'crmFronta'), frontaChipsKod());
-      kolotocPece(el);
-      rozptylSouctu(el, karty);
-      kresliSegmentDonut(el, karty);
+      var vizualizace = function () {
+        slozeni(p(el, 'clPoLhute'), bokPoLhute());
+        slozeni(p(el, 'clPozor'), bokPozor(karty));
+        slozeni(p(el, 'clObrat'), bokObrat(karty));
+        slozeni(p(el, 'crmFronta'), frontaChipsKod());
+        kolotocPece(el);
+        rozptylSouctu(el, karty);
+        kresliSegmentDonut(el, karty);
+      };
+      // Velká dávka nejprve vykreslí karty; drahé grafy nesmí blokovat
+      // první použitelný seznam. U běžné velikosti zůstává vykreslení sync.
+      if (karty.length > 300 && typeof requestAnimationFrame === 'function') requestAnimationFrame(vizualizace);
+      else vizualizace();
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
