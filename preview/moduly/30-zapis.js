@@ -1512,6 +1512,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'hromadkaLide'), kodLidi(ceka));
       slozeni(p(el, 'inboxMost'), kodMostu(ceka));
 
+      // Volič v patě psacího pole. Znamení v něm psalo natvrdo Max,
+      // David a Oliver (11-hromadka.html) a nikdo je nepřekresloval, takže
+      // volba na nich nenapsala vlastníka, kterého by filtr Já ukázal.
+      // kokonut.naplnKdo() je překreslí ze seznamu lidí, tady ve tvaru
+      // .q-nabidka-polozka, a poslední položka (Nobody) zůstává, protože
+      // zápis v Inboxu majitele mít nemusí.
+      var K2 = window.Etalon.kokonut;
+      if (K2 && typeof K2.naplnKdo === 'function') {
+        K2.naplnKdo(el.querySelector('#hrom-kdo'), 'jmeno');
+      }
+
       kresliOtevreny(el);
     }
   };

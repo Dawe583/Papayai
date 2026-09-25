@@ -275,39 +275,38 @@
            zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
            odsud, kdo ho nemá, dočte se aspoň proč. -->
       <!-- KDO JSI, druhá vlna (Kokonut UI avatar-picker.tsx 2.0.0,
-           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba).
+           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba,
+           stejná komponenta jako People na Nastavení).
 
            Do téhle vlny se první spuštění na člověka neptalo vůbec:
            u přístroje seděl David, protože tak to stálo ve výchozích
-           datech, a kdo to chtěl srovnat, musel do Nastavení, otevřít
-           harmoniku People a přepnout rádio. Přitom je to druhá otázka
+           datech, a kdo to chtěl srovnat, musel do Nastavení otevřít
+           harmoniku People a přepnout rádio. Přitom to je druhá otázka
            průvodce hned po číslech.
 
-           Tři náhledy, ne čtyři: tým má tři lidi (data.js,
-           vychoziLide). Jeviště je 96 bodů, ne 160 z předlohy, protože
-           na stole leží obrazovka v ČELE vedle boků a 160 by z dráhy
-           270 udělalo skoro polovinu (plán vlny, oddíl API). Prstenec
-           vybraného náhledu je outline 2 body, ne stín: elevace.js
-           počítá recepty stínů a nový by v Surface spadl přes strop.
+           TROJICE M, D, O JE PRYČ, protože to nebyla volba. Jméno se
+           ukládalo tomu člověkovi, jehož iniciála se shodovala s písmenem
+           na podobizně, a nového člověka se tím přidat nedalo. Ve
+           skutečné appce by stejně nesouhlasilo: v seznamu je jen
+           přihlášený účet, a ten má jedno písmeno, ne tři. Zbyla
+           podobizna a pole na jméno, obojé si je předvyplní účet
+           (50-system.js, kresliKdo na úvodu). Bez řádku náhledů je
+           jeviště o 40 bodů níž, plocha průvodce se tím zmenší, ne
+           zvětší.
 
            Jméno do 20 znaků s počítadlem: delší se do řádku boku
-           nevejde a v seznamu lidí by přeteklo. Volbu i jméno zapisuje
+           nevejde a v seznamu lidí by přeteklo. Jméno zapisuje
            50-system.js na událost q-podobizna, tedy až při odeslání,
            ne při každém ťuknutí; formulář odesílá tlačítko Start the
            device o kus níž, takže na desce nepřibývá druhý předmět
            (03-design.md: vystouplý předmět smí být na desce jeden). -->
-      <span class="lbl mt3">Who are you</span>
-      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="D">
+      <span class="lbl mt3">Your name</span>
+      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="">
         <div class="q-podobizna-volba-jeviste">
-          <span class="q-avatar velka" data-podobizna="D">D</span>
-        </div>
-        <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="M" aria-label="Max">M</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="D" aria-label="David">D</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="O" aria-label="Oliver">O</button>
+          <span class="q-avatar velka" data-podobizna=""></span>
         </div>
         <label class="q-pole">
-          <input class="q-pole-vstup" maxlength="20" name="jmeno" value="David" aria-label="Your name">
+          <input class="q-pole-vstup" maxlength="20" name="jmeno" aria-label="Your name">
           <span class="q-podobizna-volba-pocet">0/20</span>
         </label>
       </form>

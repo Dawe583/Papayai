@@ -669,6 +669,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
+
+  // Oko v poli hesla. Tlačítko jen přehodí typ vstupu, text v poli zůstane
+  // ležet, aby se nepřepsalo a nepřekrylo s plovoucím popiskem. Popisek
+  // tlačítka se přehazuje spolu se stavem, protože "Show" na odkrytém
+  // hesle by mluvil opak toho, co udělá. Zmuchlík kreslí CSS z
+  // aria-pressed, netřeba dvě ikony.
+  function prehodHeslo(tlacitko) {
+    var vstup = document.getElementById('prih-heslo');
+    if (!vstup) return;
+    var vidět = vstup.type === 'text';
+    vstup.type = vidět ? 'password' : 'text';
+    tlacitko.setAttribute('aria-pressed', vidět ? 'false' : 'true');
+    tlacitko.setAttribute('aria-label', vidět ? 'Show the password' : 'Hide the password');
+  }
+
   O.prihlaseni = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -680,6 +695,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'potvrzeni') posliMail(el, 'potvrzeni');
         if (akce === 'obnova') posliMail(el, 'obnova');
         if (akce === 'noveHeslo') nastavHeslo(el);
+        if (akce === 'ukazHeslo') prehodHeslo(b);
         if (akce === 'zahodOdkaz') zahodOdkaz(el);
         if (akce === 'srovNahoru') vyrid(el, 'nahoru');
         if (akce === 'srovDolu') vyrid(el, 'dolu');

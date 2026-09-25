@@ -32,7 +32,7 @@
      přes for a id; aria-label na polích NENÍ, přebíjel by viditelný
      popisek a musel by se s ním držet v souladu ručně.
 
-     ČTYŘI SOUČÁSTKY, KTERÉ TU OD 20. SRPNA NESOU STAV:
+     PĚT SOUČÁSTEK, KTERÉ TU OD 20. SRPNA NESOU STAV:
 
        q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
                   říká, co se do pole smí napsat, tedy věc, kterou dřív
@@ -51,13 +51,16 @@
                   Server, protože dosažitelnost je dobrá zpráva nebo
                   špatná; registrace a potvrzování jsou fakt, ne stav,
                   a barvu nemají.
+       oko         přepínač viditelnosti hesla. Stojí uvnitř pole, ne
+                  vedle něj: vedle by přidal řádek, kterého se na téhle
+                  obrazovce nechce, plocha dráhy je na stropu.
 
      Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
      nadpis, věta o tom, co se tady dělá, pole na e-mail nebo přezdívku
-     a pole na heslo s jediným vystouplým tlačítkem Přihlásit, pod ním
-     místo na průběh a na hlášení o posledním pokusu, dva skryté řádky
-     na vyžádání mailu, věta o tom, co v přístroji zůstane, a rytý oddíl
-     Stav serveru.
+     a pole na heslo s okem vpravo, pak jediné vystoupé tlačítko
+     Přihlásit, pod ním místo na průběh a na hlášení o posledním pokusu,
+     dva skryté řádky na vyžádání mailu, věta o tom, co v přístroji
+     zůstane, a rytý oddíl Stav serveru.
      Nové heslo z odkazu: nadpis, věta, jedno pole a tlačítko, pod ním
      řádek Nechat staré heslo.
      Přihlášen: hlava se šipkou zpátky, e-mail jako nadpis, den
@@ -193,6 +196,37 @@
      prihlaseni. */
   .s-prihlaseni .logo-radek { display: flex; align-items: center; min-height: 26px; }
   .s-prihlaseni .logo-wordmark { width: 112px; height: 26px; color: var(--ink); }
+
+  /* UKAZATEL HESLA. Oko v poli hesla, protože chybné heslo se bez
+     přečtení nepozná a jediná odpověď serveru je "špatné údaje".
+     Stojí na 44 bodech laťky (Apple HIG) a je absolutní, tedy nese ho
+     vnější prostor pole: obrazovka je nejužší v appce a její plocha
+     je 17,9 % proti stropu 18, takže jediný nový bod ve výšce by
+     bránu překročil. Stín žádný, jen rytina, aby zůstala na žebříku
+     receptů. Zmuchlík se vyměňuje třídou na tlačítku (aria-pressed),
+     ne vykreslením dvou ikon. */
+  .s-prihlaseni .q-pole.heslo .q-pole-vstup { padding-right: 48px; }
+  .s-prihlaseni .q-pole-ukaz {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .s-prihlaseni .q-pole-ukaz:hover { color: var(--ink); }
+  .s-prihlaseni .q-pole-ukaz svg { width: 20px; height: 20px; }
+  .s-prihlaseni .q-pole-ukaz .zalomena { display: none; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .zalomena { display: block; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .pric { display: none; }
 </style>
 
 <style>
@@ -292,11 +326,21 @@
           <div class="q-pole-napoveda" id="prih-mail-pod">Use the complete e-mail address for this account.</div>
         </div>
 
-        <div class="q-pole mt2">
+        <div class="q-pole mt2 heslo">
           <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
           <label class="q-pole-popisek" for="prih-heslo">Password</label>
+          <button class="q-pole-ukaz" type="button" data-akce="ukazHeslo"
+                  aria-pressed="false" aria-controls="prih-heslo"
+                  aria-label="Show the password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/>
+              <circle class="pric" cx="12" cy="12" r="2.9"/>
+              <line class="zalomena" x1="4.4" y1="19.6" x2="19.6" y2="4.4"/>
+            </svg>
+          </button>
           <div class="q-pole-napoveda" id="prih-heslo-pod">It is never stored, only the sign in is.</div>
         </div>
 

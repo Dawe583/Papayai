@@ -862,11 +862,14 @@ window.Etalon = window.Etalon || {};
   // SÍŤ
   // ============================================================
 
-  /** Běží appka po síti? Ze souboru (file:) a z rozbaleného balíčku se
-      na Supabase nedovoláme a nemá smysl to zkoušet. Totéž pravidlo jako
-      v ucet.js. */
+  /** Běží appka po síti? Jen file: je mimo síť, jak v ucet.js.
+
+      Vlastní schéma obalu (papayai://local) síť má: změřeno
+      25. září 2026 na simulátoru iPad Pro 11, stránka podaná pod
+      vlastním schématem bez potíží načetla report z Supabase. Tato
+      závora do téhož dne synci dat v obalu na iOS vypínala. */
   function poSiti() {
-    return location.protocol === 'http:' || location.protocol === 'https:';
+    return location.protocol !== 'file:';
   }
 
   /** Je přístroj svázaný s databází? Ptá se trezoru, ne sítě.

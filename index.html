@@ -14052,6 +14052,28 @@ body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
   }
 .s-prihlaseni .logo-radek { display: flex; align-items: center; min-height: 26px; }
   .s-prihlaseni .logo-wordmark { width: 112px; height: 26px; color: var(--ink); }
+.s-prihlaseni .q-pole.heslo .q-pole-vstup { padding-right: 48px; }
+  .s-prihlaseni .q-pole-ukaz {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .s-prihlaseni .q-pole-ukaz:hover { color: var(--ink); }
+  .s-prihlaseni .q-pole-ukaz svg { width: 20px; height: 20px; }
+  .s-prihlaseni .q-pole-ukaz .zalomena { display: none; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .zalomena { display: block; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .pric { display: none; }
 .s-prihlaseni .tecky-host { position: relative; isolation: isolate; }
   .s-prihlaseni .tecky-host > :not(.q-tecky) { position: relative; z-index: 1; }
 .s-data [hidden] { display: none !important; }
@@ -16261,39 +16283,38 @@ font-size: 8pt;
            zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
            odsud, kdo ho nemá, dočte se aspoň proč. -->
       <!-- KDO JSI, druhá vlna (Kokonut UI avatar-picker.tsx 2.0.0,
-           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba).
+           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba,
+           stejná komponenta jako People na Nastavení).
 
            Do téhle vlny se první spuštění na člověka neptalo vůbec:
            u přístroje seděl David, protože tak to stálo ve výchozích
-           datech, a kdo to chtěl srovnat, musel do Nastavení, otevřít
-           harmoniku People a přepnout rádio. Přitom je to druhá otázka
+           datech, a kdo to chtěl srovnat, musel do Nastavení otevřít
+           harmoniku People a přepnout rádio. Přitom to je druhá otázka
            průvodce hned po číslech.
 
-           Tři náhledy, ne čtyři: tým má tři lidi (data.js,
-           vychoziLide). Jeviště je 96 bodů, ne 160 z předlohy, protože
-           na stole leží obrazovka v ČELE vedle boků a 160 by z dráhy
-           270 udělalo skoro polovinu (plán vlny, oddíl API). Prstenec
-           vybraného náhledu je outline 2 body, ne stín: elevace.js
-           počítá recepty stínů a nový by v Surface spadl přes strop.
+           TROJICE M, D, O JE PRYČ, protože to nebyla volba. Jméno se
+           ukládalo tomu člověkovi, jehož iniciála se shodovala s písmenem
+           na podobizně, a nového člověka se tím přidat nedalo. Ve
+           skutečné appce by stejně nesouhlasilo: v seznamu je jen
+           přihlášený účet, a ten má jedno písmeno, ne tři. Zbyla
+           podobizna a pole na jméno, obojé si je předvyplní účet
+           (50-system.js, kresliKdo na úvodu). Bez řádku náhledů je
+           jeviště o 40 bodů níž, plocha průvodce se tím zmenší, ne
+           zvětší.
 
            Jméno do 20 znaků s počítadlem: delší se do řádku boku
-           nevejde a v seznamu lidí by přeteklo. Volbu i jméno zapisuje
+           nevejde a v seznamu lidí by přeteklo. Jméno zapisuje
            50-system.js na událost q-podobizna, tedy až při odeslání,
            ne při každém ťuknutí; formulář odesílá tlačítko Start the
            device o kus níž, takže na desce nepřibývá druhý předmět
            (03-design.md: vystouplý předmět smí být na desce jeden). -->
-      <span class="lbl mt3">Who are you</span>
-      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="D">
+      <span class="lbl mt3">Your name</span>
+      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="">
         <div class="q-podobizna-volba-jeviste">
-          <span class="q-avatar velka" data-podobizna="D">D</span>
-        </div>
-        <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="M" aria-label="Max">M</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="D" aria-label="David">D</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="O" aria-label="Oliver">O</button>
+          <span class="q-avatar velka" data-podobizna=""></span>
         </div>
         <label class="q-pole">
-          <input class="q-pole-vstup" maxlength="20" name="jmeno" value="David" aria-label="Your name">
+          <input class="q-pole-vstup" maxlength="20" name="jmeno" aria-label="Your name">
           <span class="q-podobizna-volba-pocet">0/20</span>
         </label>
       </form>
@@ -23416,11 +23437,21 @@ __|</pre>
           <div class="q-pole-napoveda" id="prih-mail-pod">Use the complete e-mail address for this account.</div>
         </div>
 
-        <div class="q-pole mt2">
+        <div class="q-pole mt2 heslo">
           <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
           <label class="q-pole-popisek" for="prih-heslo">Password</label>
+          <button class="q-pole-ukaz" type="button" data-akce="ukazHeslo"
+                  aria-pressed="false" aria-controls="prih-heslo"
+                  aria-label="Show the password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/>
+              <circle class="pric" cx="12" cy="12" r="2.9"/>
+              <line class="zalomena" x1="4.4" y1="19.6" x2="19.6" y2="4.4"/>
+            </svg>
+          </button>
           <div class="q-pole-napoveda" id="prih-heslo-pod">It is never stored, only the sign in is.</div>
         </div>
 
@@ -28530,27 +28561,33 @@ li_accounts: [],
       li_jobs: []
     };
   }
-var JA = 'david';
 function vychoziLide() {
-    return [
-      { id: 'max', jm: 'Max', gh: '' },
-      { id: 'david', jm: 'David', gh: '' },
-      { id: 'oliver', jm: 'Oliver', gh: '' }
-    ];
+    var u = window.Etalon && window.Etalon.ucet;
+    var kdo = u && u.kdo ? u.kdo() : null;
+    var id = kdo && (kdo.uid || kdo.mail);
+    return id ? [{ id: String(id), jm: String(kdo.mail || id), gh: '' }] : [];
   }
 var S_MAJITELEM = ['zakazky', 'sliby', 'zapisy', 'nabidky'];
 function lide() {
     var l = db && db.nastaveni ? db.nastaveni.lide : null;
-    if (!Array.isArray(l)) return vychoziLide();
-    var cisti = l.filter(function (c) { return !!c && typeof c === 'object' && !!c.id; });
-    return cisti.length ? cisti : vychoziLide();
+    var cisti = Array.isArray(l) ? l.filter(function (c) { return !!c && typeof c === 'object' && !!c.id; }) : [];
+    return doplnMe(cisti);
+  }
+function doplnMe(seznam) {
+    vychoziLide().forEach(function (muj) {
+      var uz = false;
+      seznam.forEach(function (c) { if (c && c.id === muj.id) uz = true; });
+      if (!uz) seznam.push(muj);
+    });
+    return seznam;
   }
 function lideProZapis(d) {
     d.nastaveni = d.nastaveni || {};
+    if (!Array.isArray(d.nastaveni.lide)) d.nastaveni.lide = [];
     var l = d.nastaveni.lide;
-    var nekdo = Array.isArray(l) && l.some(function (c) { return !!c && !!c.id; });
-if (!nekdo) d.nastaveni.lide = vychoziLide();
-    return d.nastaveni.lide;
+    var nekdo = l.some(function (c) { return !!c && !!c.id; });
+if (!nekdo) { d.nastaveni.lide = vychoziLide(); l = d.nastaveni.lide; }
+    return doplnMe(l);
   }
 function clovek(id) {
     var out = null;
@@ -28586,8 +28623,9 @@ function nastavGh(id, gh) {
   }
 function ja() {
     var u = window.Etalon && window.Etalon.ucet;
-    if (!u || !u.mam || !u.mam()) return '';
-    return JA;
+    if (!u || !u.kdo || !u.mam || !u.mam()) return '';
+    var kdo = u.kdo() || {};
+    return String(kdo.uid || kdo.mail || '');
   }
 function moje(z) {
     return !z || !z.kdo || z.kdo === ja();
@@ -28665,7 +28703,10 @@ lideProZapis(x);
 S_MAJITELEM.forEach(function (druh) {
         if (!Array.isArray(x[druh])) return;
         x[druh].forEach(function (z) {
-          if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
+          if (z && typeof z === 'object' && !z.kdo) {
+            var kdo = ja();
+            if (kdo) z.kdo = kdo;
+          }
         });
       });
       return x;
@@ -32420,7 +32461,7 @@ function hlavicky(navic) {
     return h;
   }
 function poSiti() {
-    return location.protocol === 'http:' || location.protocol === 'https:';
+    return location.protocol !== 'file:';
   }
 function dotaz(metoda, cesta, obsah, navicHlavicky) {
     var rizeni = new AbortController();
@@ -33241,7 +33282,7 @@ var u = U();
     });
   }
 function poSiti() {
-    return location.protocol === 'http:' || location.protocol === 'https:';
+    return location.protocol !== 'file:';
   }
 function vazany() {
     var u = U();
@@ -39246,6 +39287,30 @@ nahledy.forEach(function (n) {
     });
     spocti();
   }
+function naplnKdo(host, klic) {
+    if (!host) return;
+    var D = window.Etalon && window.Etalon.data;
+    if (!D || typeof D.lide !== 'function' || typeof D.jmenoCloveka !== 'function') return;
+    var vse = [].slice.call(host.querySelectorAll('[data-kdo]'));
+    if (!vse.length) return;
+    var posledni = vse[vse.length - 1];
+    var lide = D.lide();
+    var hodnota = function (c) { return klic === 'jmeno' ? D.jmenoCloveka(c.id) : c.id; };
+    var chtene = vse.slice(0, -1);
+    if (chtene.length === lide.length && chtene.every(function (b, i) {
+      return b.dataset.kdo === hodnota(lide[i]) && b.textContent === D.jmenoCloveka(lide[i].id);
+    })) return;
+    vse.forEach(function (b) { if (b !== posledni) host.removeChild(b); });
+    lide.forEach(function (c) {
+      var b = posledni.cloneNode(true);
+      b.setAttribute('data-kdo', hodnota(c));
+      b.textContent = D.jmenoCloveka(c.id);
+      b.classList.remove('akcent');
+      b.setAttribute('aria-pressed', 'false');
+      b.removeAttribute('aria-checked');
+      host.insertBefore(b, posledni);
+    });
+  }
 function sdileni(el) {
     var kusy = [].slice.call(el.querySelectorAll('.q-sdileni-kus'));
     kusy.forEach(function (k, i) { k.style.setProperty('--i', String(i)); });
@@ -39683,7 +39748,8 @@ Etalon.kokonut = {
     pise: pise,
     prevod: prevod,
     hlas: hlas,
-    paprsky: paprsky
+    paprsky: paprsky,
+    naplnKdo: naplnKdo
   };
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { navesit(document); });
@@ -46492,8 +46558,11 @@ function oznacKdo(host, ted) {
       c.setAttribute('aria-pressed', je ? 'true' : 'false');
     }
   }
+function K() { return window.Etalon.kokonut || { naplnKdo: function () {} }; }
 function kresliKdo(el, z) {
-    oznacKdo(p(el, 'jbKdo'), z.kdo || '');
+    var host = p(el, 'jbKdo');
+    K().naplnKdo(host);
+    oznacKdo(host, z.kdo || '');
   }
 function sledFaze(el, odkud, kam) {
     if (!el || kam <= odkud) return;
@@ -47001,6 +47070,7 @@ function kresliVolicKdo(el, kdo) {
     if (slot && slot.textContent !== jmeno) slot.textContent = jmeno;
     var nabidka = p(el, 'nzKdo');
     if (!nabidka) return;
+    K().naplnKdo(nabidka);
     [].forEach.call(nabidka.querySelectorAll('[data-kdo]'), function (b) {
       var je = (b.dataset.kdo || '') === kdo;
       b.setAttribute('aria-checked', je ? 'true' : 'false');
@@ -50197,6 +50267,10 @@ slozeni(p(el, 'hromadkaZdroje'), kodZdroju(ceka));
       slozeni(p(el, 'hromadkaCile'), kodCilu(ceka));
       slozeni(p(el, 'hromadkaLide'), kodLidi(ceka));
       slozeni(p(el, 'inboxMost'), kodMostu(ceka));
+var K2 = window.Etalon.kokonut;
+      if (K2 && typeof K2.naplnKdo === 'function') {
+        K2.naplnKdo(el.querySelector('#hrom-kdo'), 'jmeno');
+      }
 kresliOtevreny(el);
     }
   };
@@ -55257,20 +55331,31 @@ function kresliKroky(el) {
     }
   }
 function zapisKdo(detail) {
-    var znak = String((detail && detail.podobizna) || '').toUpperCase();
     var jmeno = String((detail && detail.jmeno) || '').trim();
-    var kdo = null;
-    D.lide().forEach(function (c) {
-      if (kdo || !c || !c.jm) return;
-      if (c.jm.charAt(0).toUpperCase() === znak) kdo = c;
-    });
-    if (!kdo) return;
-if (!jmeno || jmeno === kdo.jm) return;
+    var id = D.ja();
+    if (!jmeno || !id) return;
+    var c = D.clovek(id);
+    if (c && c.jm === jmeno) return;
     D.zmen(function (d) {
       var l = d.nastaveni && d.nastaveni.lide;
       if (!Array.isArray(l)) return;
-      l.forEach(function (c) { if (c && c.id === kdo.id) c.jm = jmeno; });
+      l.forEach(function (x) { if (x && x.id === id) x.jm = jmeno; });
     });
+  }
+function kresliKdo(el) {
+    var form = el.querySelector('#uvod-kdo');
+    if (!form || form.getAttribute('data-kdo-predlno') === 'ano') return;
+    form.setAttribute('data-kdo-predlno', 'ano');
+    var jmeno = D.jmenoCloveka(D.ja());
+    var znak = jmeno ? jmeno.charAt(0).toUpperCase() : '';
+    form.setAttribute('data-podobizna', znak);
+    var av = form.querySelector('.q-avatar');
+    if (av) { av.textContent = znak; av.setAttribute('data-podobizna', znak); }
+    var pole = form.querySelector('.q-pole-vstup');
+    if (!pole || !jmeno) return;
+    pole.value = jmeno.slice(0, Number(pole.getAttribute('maxlength')) || 20);
+    var pocet = form.querySelector('.q-podobizna-volba-pocet');
+    if (pocet) pocet.textContent = pole.value.length + '/20';
   }
 O.uvod = {
     sestav: function (el) {
@@ -55299,6 +55384,7 @@ dorovnejTecky(el);
 doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
       doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
 ukaz(el, 'znovu', n.uvidel === true);
+kresliKdo(el);
       kresliKroky(el);
     }
   };
@@ -59959,6 +60045,14 @@ pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
       pis(el, 'prihVeta', 'Sign in with an e-mail.');
     }
   }
+function prehodHeslo(tlacitko) {
+    var vstup = document.getElementById('prih-heslo');
+    if (!vstup) return;
+    var vidět = vstup.type === 'text';
+    vstup.type = vidět ? 'password' : 'text';
+    tlacitko.setAttribute('aria-pressed', vidět ? 'false' : 'true');
+    tlacitko.setAttribute('aria-label', vidět ? 'Show the password' : 'Hide the password');
+  }
 O.prihlaseni = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -59970,6 +60064,7 @@ O.prihlaseni = {
         if (akce === 'potvrzeni') posliMail(el, 'potvrzeni');
         if (akce === 'obnova') posliMail(el, 'obnova');
         if (akce === 'noveHeslo') nastavHeslo(el);
+        if (akce === 'ukazHeslo') prehodHeslo(b);
         if (akce === 'zahodOdkaz') zahodOdkaz(el);
         if (akce === 'srovNahoru') vyrid(el, 'nahoru');
         if (akce === 'srovDolu') vyrid(el, 'dolu');

@@ -354,10 +354,24 @@ window.Etalon = window.Etalon || {};
     return h;
   }
 
-  /** Běží appka po síti? Ze souboru (file:) a z rozbaleného balíčku se
-      na Supabase nedovoláme a nemá smysl to zkoušet. */
+  /** Běží appka po síti?
+
+      Jen file: je opravdu mimo síť: z rozbaleného balíčku se na Supabase
+      nedovolíme a zkoušet to tam nemá smysl.
+
+      VLASTNÍ SCHÉMA OBALU NAOPAK. ios/Papayai/PapayaiApp.swift podává
+      stránku přes papayai://local, aby v ní fungovalo úložiště, a tenhle
+      dotaz do 25. září padal: stránka má jiný původ, než http, takže
+      kontrola vrátila false a v obalu na iPadu nešlo ani přihlásit, ani
+      obnovit relaci, ani poslat mail s novým heslem. Přitom síť tam je,
+      jen se na ni ptáme jinak: změřeno 25. září 2026 na simulátoru
+      iPad Pro 11, stránka papayai://local bez potíží načetla veřejný
+      report z Supabase přes fetch, tedy cross-origin dotaz umí.
+
+      Server, který odmítne, dá chybu, kterou chybaSite() přeloží na
+      "Zkontroluj připojení". Ticho před dotazem tu bylo jen ztrátou. */
   function poSiti() {
-    return location.protocol === 'http:' || location.protocol === 'https:';
+    return location.protocol !== 'file:';
   }
 
   /** Dotaz s lhůtou. AbortController je jediná cesta, jak se ubránit

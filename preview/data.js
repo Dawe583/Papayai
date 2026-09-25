@@ -387,7 +387,8 @@ window.Etalon = window.Etalon || {};
   // nedotkne. Až se ukázka srovná, patří obě hodnoty do osiva.
   // ============================================================
 
-  var JA = 'david';
+  // Identita se nebere z výchozího seznamu. Pochází jen z přihlášeného
+  // Supabase účtu přes Etalon.ucet.kdo().
 
   /** Nová kopie při každém volání, aby přejmenování člověka v jednom
       přístroji nepřepsalo výchozí seznam pro všechny ostatní. Stejný
@@ -399,11 +400,10 @@ window.Etalon = window.Etalon || {};
       někdo napsal. Prázdno je platný stav a znamená, že tenhle člověk
       v části z GitHubu prostě nefiguruje. */
   function vychoziLide() {
-    return [
-      { id: 'max', jm: 'Max', gh: '' },
-      { id: 'david', jm: 'David', gh: '' },
-      { id: 'oliver', jm: 'Oliver', gh: '' }
-    ];
+    var u = window.Etalon && window.Etalon.ucet;
+    var kdo = u && u.kdo ? u.kdo() : null;
+    var id = kdo && (kdo.uid || kdo.mail);
+    return id ? [{ id: String(id), jm: String(kdo.mail || id), gh: '' }] : [];
   }
 
   // Druhy záznamů, které nesou majitele. Klienti, platby, rozhodnutí,
@@ -423,15 +423,25 @@ window.Etalon = window.Etalon || {};
       seznamem se proti tomu brání každá zvlášť přes c &&, tady se ta
       obrana udělá jednou pro všechny.
 
-      Prázdný výsledek padá na výchozí seznam ze stejného důvodu, proč
-      ja() nesmí číst z prázdna: přístroj bez lidí není stav, do kterého
-      by se dalo dojít, a nabídnout místo něj prázdnou tabulku by
-      znamenalo, že práci nemá kdo dělat. */
+      Prázdný výsledek padá na přihlášený účet, tedy totéž, proč ja()
+      nesmí číst z prázdna: přihlášený přístroj bez sebe v seznamu by
+      nabízel prázdnou tabulku, ze které se práce nedá přiřadit nikomu. */
   function lide() {
     var l = db && db.nastaveni ? db.nastaveni.lide : null;
-    if (!Array.isArray(l)) return vychoziLide();
-    var cisti = l.filter(function (c) { return !!c && typeof c === 'object' && !!c.id; });
-    return cisti.length ? cisti : vychoziLide();
+    var cisti = Array.isArray(l) ? l.filter(function (c) { return !!c && typeof c === 'object' && !!c.id; }) : [];
+    return doplnMe(cisti);
+  }
+
+  /** Přihlášený účet patří do seznamu vždy, i když v datech zůstanou
+      lidé z doby, než identitu nesla relace. Bez toho by se vlastní
+      jméno vracelo jako uid a volič majitele ukázal holé uuid. */
+  function doplnMe(seznam) {
+    vychoziLide().forEach(function (muj) {
+      var uz = false;
+      seznam.forEach(function (c) { if (c && c.id === muj.id) uz = true; });
+      if (!uz) seznam.push(muj);
+    });
+    return seznam;
   }
 
   /** Týž seznam, ale připravený na zápis. Čtení smí couvnout na výchozí
@@ -439,13 +449,14 @@ window.Etalon = window.Etalon || {};
       by hodnota při prvním přečtení zase pryč. */
   function lideProZapis(d) {
     d.nastaveni = d.nastaveni || {};
+    if (!Array.isArray(d.nastaveni.lide)) d.nastaveni.lide = [];
     var l = d.nastaveni.lide;
-    var nekdo = Array.isArray(l) && l.some(function (c) { return !!c && !!c.id; });
+    var nekdo = l.some(function (c) { return !!c && !!c.id; });
     // Seznam se doplní i tady, ne jenom v migraci. Přepnout profil nebo
     // napsat jméno na GitHubu jde i v přístroji, který zatím žádnou
     // migrací neprošel, tedy v čerstvě vybaleném.
-    if (!nekdo) d.nastaveni.lide = vychoziLide();
-    return d.nastaveni.lide;
+    if (!nekdo) { d.nastaveni.lide = vychoziLide(); l = d.nastaveni.lide; }
+    return doplnMe(l);
   }
 
   function clovek(id) {
@@ -513,12 +524,15 @@ window.Etalon = window.Etalon || {};
       Bez přihlášené relace není u přístroje nikdo a vrátí se prázdno;
       brána v app.js nepustí odhlášeného do appky, takže se prázdno
       v běžném provozu nepotká. S přihlášením se data atribuují
-      jedinému operátorovi JA: RLS na Supabase pustí do téhle databáze
-      jen jejího vlastníka, takže jiný účet se sem nepřihlásí. */
+      jedinému operátorovi, a to je uid přihlášeného účtu: RLS na
+      Supabase pustí do téhle databáze jen jejího vlastníka, takže
+      jiný účet se sem nepřihlásí. Jméno účtu je jen záloha pro
+      stav, kdyby uid v relaci chybělo. */
   function ja() {
     var u = window.Etalon && window.Etalon.ucet;
-    if (!u || !u.mam || !u.mam()) return '';
-    return JA;
+    if (!u || !u.kdo || !u.mam || !u.mam()) return '';
+    var kdo = u.kdo() || {};
+    return String(kdo.uid || kdo.mail || '');
   }
 
   /** Je ten záznam můj? Nepřiřazené se počítá mezi moje. Prázdný majitel
@@ -751,7 +765,10 @@ window.Etalon = window.Etalon || {};
       S_MAJITELEM.forEach(function (druh) {
         if (!Array.isArray(x[druh])) return;
         x[druh].forEach(function (z) {
-          if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
+          if (z && typeof z === 'object' && !z.kdo) {
+            var kdo = ja();
+            if (kdo) z.kdo = kdo;
+          }
         });
       });
       return x;

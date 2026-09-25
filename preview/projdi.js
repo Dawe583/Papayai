@@ -1028,11 +1028,19 @@ async function githubNadDaty(b, chyby, ukony) {
 
     // Spárování lidí s účty ze zkušebního souboru, stejná cesta, jakou
     // jde Settings. Bez gh by filtr Já neměl koho vybrat.
+    //
+    // Seznam lidí se píše do dat, protože od 25. září ve výchozím
+    // stavu není: vychoziLide() vrací jen přihlášený účet, jak v
+    // běžném provozu. Zkušební /tym.json má dva účty, a Report i Board
+    // mají smysl jen nad dvěma lidmi, jinak je poloha Já totéž jako
+    // Všichni. Tohle je zkušební stav, ne demo v appce.
     await p.evaluate(() => {
-      // Isolated account scenarios require an authenticated owner, not the removed demo identity.
+      // Izolované úkony potřebují přihlášeného vlastníka.
       window.Etalon.ucet.mam = () => true;
-      window.Etalon.ucet.kdo = () => ({ uid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+      window.Etalon.ucet.kdo = () => ({ uid: 'david' });
       const D = window.Etalon.data;
+      D.zmen(d => { d.nastaveni.lide = [{ id: 'david', jm: 'Own', gh: '' },
+        { id: 'max', jm: 'Other', gh: '' }]; });
       D.nastavGh('david', 'zkouska-david');
       D.nastavGh('max', 'zkouska-max');
     });

@@ -814,6 +814,35 @@ a ven ho pustí jedině to, že server obnovovací token výslovně odmítne.
 takže do té doby vrací server `email_not_confirmed` a přihlásit se
 nepůjde. Obrazovka to řekne česky, ale dovnitř nepustí.
 
+**VLNA 25. ZÁŘÍ 2026: DEMO IDENTITA PRYČ, OBAL NA iOS ŽIVÝ.**
+Dvě věci, které spolu visely dohromady.
+
+**Identita je účet, ne přepínač.** `nastaveni.ja` je pryč, stejně jako
+seznam `vychoziLide()` s Davidem, Maxem a Oliverem. `ja()` i
+`vychoziLide()` v `preview/data.js` čtou `Etalon.ucet.kdo()`, tedy
+`uid` přihlášeného účtu, a `lide()` ho vždy doplní do seznamu
+(`doplnMe()`), aby starší data s vlastníkem z dob přepínače neukázala
+vedle sebe holé uuid. Důvod je větší, než je hezká: RLS pustí do téhle
+databáze jen vlastníka, takže přepínač identity neměl koho počítat a
+jen dovoloval předstírat cizí práci.
+
+**Obal na iOS se nikdy neptal.** `poSiti()` v `preview/ucet.js` a
+`preview/sklad.js` vracelo false mimo `http` a `https`, a obal podává
+stránku přes `papayai://`. V obalu se tedy nehralo přihlášení, obnova
+relace, poslání mailu ani sync dat, a `BRANA = true` appku na iOS
+zamkla. Záměta je teď jen `file:`. Změřeno 25. září 2026 na simulátoru
+iPad Pro 11, iOS 27.0: stránka z `papayai://local` načetla veřejný
+report z `https://dsak.tech` a auth server odpověděl na
+`GET /auth/v1/settings`. Tvrzení v `docs/rebuild/ios-readiness.md` a
+`docs/rebuild/1.0.1-*.md` o http(s)-only je opravené; zůstává jen CORS
+cizích Supabase projektů pro LAutomation, to je zásah do jejich
+nastavení.
+
+Na přihlašovací obrazovku přibylo oko v poli hesla (`74-ucet.js`,
+`prehodHeslo()`): chybné heslo se bez přečtení nepozná a jediná odpověď
+serveru je "špatné údaje". Stojí uvnitř pole, protože plocha dráhy na
+téhle obrazovce je 17,9 % proti stropu 18.
+
 **8. Okruh 2 databáze, sdílená provozní data.** Až po bodech 2 az 4,
 schéma se staví nad tvarem, který zůstane. Pět podmínek: migrace doplní
 každému řádku čas změny a příznak smazání; čísla faktur přejdou na

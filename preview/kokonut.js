@@ -634,6 +634,49 @@
     spocti();
   }
 
+  /* VOLIČ ČLOVĚKA Z SEZNAMU LIDI. Doplňuje nabídku [data-kdo] podle
+     D.lide(), tedy podle lidí, kteří v přístroji opravdu jsou.
+
+     PROČ TO NENÍ VE ZNAmení. Znamení psalo natvrdo Max, David a Oliver a
+     nikdo je nepřekresloval, takže appka nabízela tři člověky, kterých
+     v přístroji není, a volba na nich psala do záznamu kdo: 'max',
+     kterého filtr Já neukáže, protože identita je uid účtu.
+
+     TVAR SE BERE Z POSLEDNÍ POLOŽKY, která je volba bez člověka
+     (Anyone, resp. Nobody) a zůstává, jak byla. Na Detailu zakázky je
+     to .q-chip a v psacím poli .q-nabidka-polozka; dva kusy znamení
+     nejsou tentýž prvek a nesmí se rozjet. Obsluha kliknutí je navěšená
+     na celou obrazovku přes closest('[data-kdo]'), takže klon posluchače
+     nepotřebuje.
+
+     KLÍČ. V Základní klíči je id, protože data drží id (tak to má
+     Detail zakázky i Nová zakázka). Hromádka si bere jméno, protože její
+     psací pole si zvolenou hodnotu cpát do popisku a zapisZPole() pak
+     hledá jméno v seznamu; 'jmeno' je tedy výslovně ta druhá doba. */
+  function naplnKdo(host, klic) {
+    if (!host) return;
+    var D = window.Etalon && window.Etalon.data;
+    if (!D || typeof D.lide !== 'function' || typeof D.jmenoCloveka !== 'function') return;
+    var vse = [].slice.call(host.querySelectorAll('[data-kdo]'));
+    if (!vse.length) return;
+    var posledni = vse[vse.length - 1];
+    var lide = D.lide();
+    var hodnota = function (c) { return klic === 'jmeno' ? D.jmenoCloveka(c.id) : c.id; };
+    var chtene = vse.slice(0, -1);
+    if (chtene.length === lide.length && chtene.every(function (b, i) {
+      return b.dataset.kdo === hodnota(lide[i]) && b.textContent === D.jmenoCloveka(lide[i].id);
+    })) return;
+    vse.forEach(function (b) { if (b !== posledni) host.removeChild(b); });
+    lide.forEach(function (c) {
+      var b = posledni.cloneNode(true);
+      b.setAttribute('data-kdo', hodnota(c));
+      b.textContent = D.jmenoCloveka(c.id);
+      b.classList.remove('akcent');
+      b.setAttribute('aria-pressed', 'false');
+      b.removeAttribute('aria-checked');
+      host.insertBefore(b, posledni);
+    });
+  }
 
   /* ============================================================
      ŘADA SDÍLENÍ. Kokonut UI social-button.tsx 1.0.0
@@ -1252,7 +1295,8 @@
     pise: pise,
     prevod: prevod,
     hlas: hlas,
-    paprsky: paprsky
+    paprsky: paprsky,
+    naplnKdo: naplnKdo
   };
 
   /* Pult (preview/knihovna.html) appku nemá, tak si navěšení pustí sám

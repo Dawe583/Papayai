@@ -254,8 +254,17 @@ Apple Silicon Mac", ne druhým odesláním. Cena té volby: iPad screenshoty
 jsou povinné, protože rodina zařízení je `"1,2"`.
 
 Zbytek, co Xcode neudělá, drží `docs/29-appstore.md`, oddíl 4: demo účet
-pro recenzenta (B3) a CORS pro původ `papayai://` (B7). Obojí je zásah
-v Supabase, tedy taky Davidův.
+pro recenzenta (B3). To je zásah v Supabase, tedy Davidův.
+
+**CORS pro původ `papayai://` už je změřený, a prošel.** 25. září 2026 na
+simulátoru iPad Pro 11 (iOS 27.0) stránka podaná pod vlastním schématem
+bez potíží načetla veřejný report z `https://dsak.tech` přes `fetch` a
+auth server odpověděl na `GET /auth/v1/settings` (na obrazovce Přihlášení
+svítí reachable, registrace off, potvrzování vyžadované). Do té doby měla
+`poSiti()` v `preview/ucet.js` a `preview/sklad.js` podmínku
+`http`/`https`, takže se v obalu **vůbec neptala** a brána `BRANA = true`
+appku na iOS zamkla. Zbývá jen CORS cizích Supabase projektů pro
+LAutomation, ten je pořád zásah do nastavení těch cizích serverů.
 
 **S bezplatným Apple ID vydrží aplikace v telefonu sedm dní**, pak přestane
 jít spustit a musí se z Xcode nasadit znovu. Placený účet to protáhne na
@@ -313,10 +322,10 @@ a to měří `nasucho.py`.
 
 **Čtení z LAutomation z vlastního schématu se neověřilo.** Moduly
 Automation čtou cizí Supabase RESTem, tedy dotaz z původu `papayai://`
-na `https://`. Serveru na to musí stačit jeho CORS; z Linuxu se to
-vyzkoušet nedá, protože WKWebView tady není. Kdyby se moduly v obalu
-tvářily jako bez sítě a v prohlížeči jely, hledej to tady. Zápis to
-nezmění: modul čte, jen SELECT.
+na `https://`. CORS vlastního serveru prošel (viz výše), CORS cizích
+projektů je věc jejich nastavení a z tohohle místa se nezkouší. Kdyby
+se moduly v obalu tvářily jako bez sítě a v prohlížeči jely, hledej to
+tady. Zápis to nezmění: modul čte, jen SELECT.
 
 **Nikdy to nebylo zkompilované.** Vzniklo to na Linuxu, kde Xcode ani macOS
 SDK není. Struktura projektu je strojově zkontrolovaná, tedy že každý
@@ -324,6 +333,12 @@ objekt je definovaný, nic neodkazuje do prázdna a závorky sedí, ale jestli
 build projde napoprvé, se z Linuxu zjistit nedá. Když se něco zadrhne,
 napiš, co Xcode vypsal; většina prvních chyb v takhle malém projektu je
 jeden řádek v nastavení.
+
+**Od 25. září 2026 to je vyzkoušené na zařízení.** Xcode 26, `** BUILD
+SUCCEEDED **` za 16,7 s, instalace a start na simulátoru iPad Pro 11
+(iOS 27.0) pod bundle `tech.dsak.papayai`; snímek obrazovky Přihlášení
+ukazuje živou odpověď serveru. Zbývá podepsaný build a odeslání, to je
+bod 3 výše a patří Davidovi.
 
 Kdyby Xcode projekt odmítl otevřít úplně, jde to obejít za pět minut:
 `File, New, Project, App`, jméno Papayai, rozhraní SwiftUI, platforma

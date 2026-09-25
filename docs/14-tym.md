@@ -81,6 +81,17 @@ Druhý bod je podstatný a nesmí se ošidit na prázdný řetězec. Data, kter�
 v appce dnes leží, jsou Davidova, takže je Davidova mají i zůstat. Kdyby
 se doplnilo prázdno, po zapnutí filtru by mu zmizela celá historie.
 
+**OPRAVENO 25. ZÁŘÍ 2026, rozhodnutí je opačné.** Profil se už nepřepíná
+a `nastaveni.ja` neexistuje. Identita je přihlášený Supabase účet
+(`Etalon.ucet.kdo()`), takže bod 1 platí jen půlka: `nastaveni.lide` se
+doplní, ale ne seznamem demo lidí, nýbrž jedním záznamem účtu, který při
+čtení vždy přibývá do seznamu (`doplnMe()` v `preview/data.js`). Bod 2 se
+teď nedoplňuje literálem `'david'`, ale hodnotou `ja()`, tedy `uid`
+přihlášeného účtu. Důvod je v `docs/16-backlog.md`, položka 7: RLS
+pustí do databáze jen vlastníka, takže přepínač identity neměl koho
+počítat a jen dovoloval předstírat cizí práci. Text výše zůstává jako
+záznam rozhodnutí té vlny.
+
 ## Co se mění na obrazovkách
 
 ### Přepnutí profilu

@@ -32172,6 +32172,37 @@ body.app.skin-noc .view .screen {
   .s-prihlaseni .logo-radek { display: flex; align-items: center; min-height: 26px; }
   .s-prihlaseni .logo-wordmark { width: 112px; height: 26px; color: var(--ink); }
 
+  /* UKAZATEL HESLA. Oko v poli hesla, protože chybné heslo se bez
+     přečtení nepozná a jediná odpověď serveru je "špatné údaje".
+     Stojí na 44 bodech laťky (Apple HIG) a je absolutní, tedy nese ho
+     vnější prostor pole: obrazovka je nejužší v appce a její plocha
+     je 17,9 % proti stropu 18, takže jediný nový bod ve výšce by
+     bránu překročil. Stín žádný, jen rytina, aby zůstala na žebříku
+     receptů. Zmuchlík se vyměňuje třídou na tlačítku (aria-pressed),
+     ne vykreslením dvou ikon. */
+  .s-prihlaseni .q-pole.heslo .q-pole-vstup { padding-right: 48px; }
+  .s-prihlaseni .q-pole-ukaz {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .s-prihlaseni .q-pole-ukaz:hover { color: var(--ink); }
+  .s-prihlaseni .q-pole-ukaz svg { width: 20px; height: 20px; }
+  .s-prihlaseni .q-pole-ukaz .zalomena { display: none; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .zalomena { display: block; }
+  .s-prihlaseni .q-pole-ukaz[aria-pressed="true"] .pric { display: none; }
+
   /* Hostitel pole teček. Tečky jsou position: absolute, inset 0, takže
      blok musí být jejich hostitelem a mít vlastní vrstvení; obsah nad
      nimi. Vlastní kresbu blok nedostává, je to pořád jen obal větví
@@ -45862,7 +45893,7 @@ INVOICES ISSUED
      přes for a id; aria-label na polích NENÍ, přebíjel by viditelný
      popisek a musel by se s ním držet v souladu ručně.
 
-     ČTYŘI SOUČÁSTKY, KTERÉ TU OD 20. SRPNA NESOU STAV:
+     PĚT SOUČÁSTEK, KTERÉ TU OD 20. SRPNA NESOU STAV:
 
        q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
                   říká, co se do pole smí napsat, tedy věc, kterou dřív
@@ -45881,13 +45912,16 @@ INVOICES ISSUED
                   Server, protože dosažitelnost je dobrá zpráva nebo
                   špatná; registrace a potvrzování jsou fakt, ne stav,
                   a barvu nemají.
+       oko         přepínač viditelnosti hesla. Stojí uvnitř pole, ne
+                  vedle něj: vedle by přidal řádek, kterého se na téhle
+                  obrazovce nechce, plocha dráhy je na stropu.
 
      Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
      nadpis, věta o tom, co se tady dělá, pole na e-mail nebo přezdívku
-     a pole na heslo s jediným vystouplým tlačítkem Přihlásit, pod ním
-     místo na průběh a na hlášení o posledním pokusu, dva skryté řádky
-     na vyžádání mailu, věta o tom, co v přístroji zůstane, a rytý oddíl
-     Stav serveru.
+     a pole na heslo s okem vpravo, pak jediné vystoupé tlačítko
+     Přihlásit, pod ním místo na průběh a na hlášení o posledním pokusu,
+     dva skryté řádky na vyžádání mailu, věta o tom, co v přístroji
+     zůstane, a rytý oddíl Stav serveru.
      Nové heslo z odkazu: nadpis, věta, jedno pole a tlačítko, pod ním
      řádek Nechat staré heslo.
      Přihlášen: hlava se šipkou zpátky, e-mail jako nadpis, den
@@ -45994,11 +46028,21 @@ INVOICES ISSUED
           <div class="q-pole-napoveda" id="prih-mail-pod">Use the complete e-mail address for this account.</div>
         </div>
 
-        <div class="q-pole mt2">
+        <div class="q-pole mt2 heslo">
           <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
           <label class="q-pole-popisek" for="prih-heslo">Password</label>
+          <button class="q-pole-ukaz" type="button" data-akce="ukazHeslo"
+                  aria-pressed="false" aria-controls="prih-heslo"
+                  aria-label="Show the password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/>
+              <circle class="pric" cx="12" cy="12" r="2.9"/>
+              <line class="zalomena" x1="4.4" y1="19.6" x2="19.6" y2="4.4"/>
+            </svg>
+          </button>
           <div class="q-pole-napoveda" id="prih-heslo-pod">It is never stored, only the sign in is.</div>
         </div>
 
@@ -46496,39 +46540,38 @@ INVOICES ISSUED
            zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
            odsud, kdo ho nemá, dočte se aspoň proč. -->
       <!-- KDO JSI, druhá vlna (Kokonut UI avatar-picker.tsx 2.0.0,
-           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba).
+           přeneseno do kokonut.css a kokonut.js jako q-podobizna-volba,
+           stejná komponenta jako People na Nastavení).
 
            Do téhle vlny se první spuštění na člověka neptalo vůbec:
            u přístroje seděl David, protože tak to stálo ve výchozích
-           datech, a kdo to chtěl srovnat, musel do Nastavení, otevřít
-           harmoniku People a přepnout rádio. Přitom je to druhá otázka
+           datech, a kdo to chtěl srovnat, musel do Nastavení otevřít
+           harmoniku People a přepnout rádio. Přitom to je druhá otázka
            průvodce hned po číslech.
 
-           Tři náhledy, ne čtyři: tým má tři lidi (data.js,
-           vychoziLide). Jeviště je 96 bodů, ne 160 z předlohy, protože
-           na stole leží obrazovka v ČELE vedle boků a 160 by z dráhy
-           270 udělalo skoro polovinu (plán vlny, oddíl API). Prstenec
-           vybraného náhledu je outline 2 body, ne stín: elevace.js
-           počítá recepty stínů a nový by v Surface spadl přes strop.
+           TROJICE M, D, O JE PRYČ, protože to nebyla volba. Jméno se
+           ukládalo tomu člověkovi, jehož iniciála se shodovala s písmenem
+           na podobizně, a nového člověka se tím přidat nedalo. Ve
+           skutečné appce by stejně nesouhlasilo: v seznamu je jen
+           přihlášený účet, a ten má jedno písmeno, ne tři. Zbyla
+           podobizna a pole na jméno, obojé si je předvyplní účet
+           (50-system.js, kresliKdo na úvodu). Bez řádku náhledů je
+           jeviště o 40 bodů níž, plocha průvodce se tím zmenší, ne
+           zvětší.
 
            Jméno do 20 znaků s počítadlem: delší se do řádku boku
-           nevejde a v seznamu lidí by přeteklo. Volbu i jméno zapisuje
+           nevejde a v seznamu lidí by přeteklo. Jméno zapisuje
            50-system.js na událost q-podobizna, tedy až při odeslání,
            ne při každém ťuknutí; formulář odesílá tlačítko Start the
            device o kus níž, takže na desce nepřibývá druhý předmět
            (03-design.md: vystouplý předmět smí být na desce jeden). -->
-      <span class="lbl mt3">Who are you</span>
-      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="D">
+      <span class="lbl mt3">Your name</span>
+      <form class="q-podobizna-volba mt1" id="uvod-kdo" data-podobizna-volba data-podobizna="">
         <div class="q-podobizna-volba-jeviste">
-          <span class="q-avatar velka" data-podobizna="D">D</span>
-        </div>
-        <div class="q-podobizna-volba-rada" data-putovni="vodorovne">
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="M" aria-label="Max">M</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="true" data-podobizna="D" aria-label="David">D</button>
-          <button type="button" class="q-podobizna-volba-nahled" aria-pressed="false" data-podobizna="O" aria-label="Oliver">O</button>
+          <span class="q-avatar velka" data-podobizna=""></span>
         </div>
         <label class="q-pole">
-          <input class="q-pole-vstup" maxlength="20" name="jmeno" value="David" aria-label="Your name">
+          <input class="q-pole-vstup" maxlength="20" name="jmeno" aria-label="Your name">
           <span class="q-podobizna-volba-pocet">0/20</span>
         </label>
       </form>

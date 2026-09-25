@@ -923,10 +923,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
-  /** WHO volič na Detailu. Označí chip člena, na kterého je zakázka
-      přiřazená; prázdno = Anyone. */
+  /** Knihovna, pokud v sestavení je. Sestavení bez kokonut.js je
+      legitimní stav (viz sklad.js, vazany()), proto je tu závora a ne
+      přímý dotaz. */
+  function K() { return window.Etalon.kokonut || { naplnKdo: function () {} }; }
+
+  /** WHO volič na Detailu. Chipy nakreslí kokonut.naplnKdo() z lidí
+      v datech, protože znamení psalo natvrdo Max, David a Oliver, a
+      označí toho, komu je zakázka přiřazená; prázdno = Anyone. */
   function kresliKdo(el, z) {
-    oznacKdo(p(el, 'jbKdo'), z.kdo || '');
+    var host = p(el, 'jbKdo');
+    K().naplnKdo(host);
+    oznacKdo(host, z.kdo || '');
   }
 
   /** Fáze a její historie. Na panel patří stav, ne log, takže se historie
@@ -1817,8 +1825,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
      Jméno se ukazuje, klíč se ukládá: kokonut.js zapisuje do data-kdo
      na kořen to, co stojí v data-kdo položky nabídky, tedy id člověka
-     (max, david, oliver, prázdno = nikdo). Do popisku se překládá přes
-     D.jmenoCloveka, aby se nezobrazovalo id.
+     z D.lide(), prázdno = nikdo. Do popisku se překládá přes
+     D.jmenoCloveka, aby se nezobrazovalo id. Nabídku kreslí
+     kokonut.naplnKdo() ze stejného seznamu, tady kvůli .q-nabidka-polozka.
 
      Prázdný klíč je Anyone, ne chybějící volba: null by znamenalo, že
      se volič nekreslí. */
@@ -1832,6 +1841,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (slot && slot.textContent !== jmeno) slot.textContent = jmeno;
     var nabidka = p(el, 'nzKdo');
     if (!nabidka) return;
+    K().naplnKdo(nabidka);
     [].forEach.call(nabidka.querySelectorAll('[data-kdo]'), function (b) {
       var je = (b.dataset.kdo || '') === kdo;
       b.setAttribute('aria-checked', je ? 'true' : 'false');

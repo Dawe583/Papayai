@@ -108,10 +108,10 @@ Jen vyctene z kodu, bez navrhu novych API.
 - Nejsou prilohy. Zadna tabulka ani storage cesta pro soubory v migracich a skladu neni. Vyvoz je jen blob download na 3 mistech a `window.open` na 7 mistech, coz v obalu resi delegati (`ios/Papayai/README.md:121-154`). Tisk pres `window.print` v obalu nejspis nic neudela a overen neni.
 - Offline od vlny 13 neni plny. Zmena v nezavrene karte zije, po zavreni bez signalu je pryc (`preview/data.js:654-690`). Fronta a `_sklad` ziji v datech v pameti, trvala kopie po restartu neni, proto kazdy start zacina stazenim (`preview/sklad.js:1670-1688`).
 - Jedna relace na pristroj, ne na cloveka (`preview/ucet.js:90-94`). `nastaveni.ja` je kdo u pristroje sedi, ne kdo je prihlaseny (`preview/sklad.js:143-154`). Prepnuti medailonu bez odhlaseni nese riziko spatneho profilu.
-- LAutomation je jen cteni cizich tabulek pres SELECT (`preview/data.js:2330-2349`). Pripojeni stoji v Settings a do dat appky nepatri. CORS pro puvod `papayai://` je otevreny bod (`ios/Papayai/README.md:313-318`).
-- V obalu zustane Team prazdny, protoze ctecka mimo `http` a `https` nic nepozada (`ios/Papayai/README.md:178-188`). Potvrzeni uctu a obnova hesla odkazem se do obalu nedostanou (`ios/Papayai/README.md:266-276`).
+- LAutomation je jen cteni cizich tabulek pres SELECT (`preview/data.js:2330-2349`). Pripojeni stoji v Settings a do dat appky nepatri. CORS pro puvod `papayai://` **prosel, změřeno 25. září 2026 na simulátoru** (`ios/Papayai/README.md:259-267`); CORS cizích projektů je jejich nastavení a zůstává otevřený bod.
+- V obalu zustane Team prazdny, protoze ctecka mimo `http` a `https` nic nepozada (`ios/Papayai/README.md:178-189`); to je jediné čtení mimo http/https, které zůstalo záměrně zavřené, protože soubor v balíčku není. Potvrzeni uctu a obnova hesla odkazem se do obalu nedostanou (`ios/Papayai/README.md:281-291`).
 - Nativni design balicek `EtalonUI` je jen vzhled bez datove vrstvy, cile iOS 18, bez buildu na Linuxu (`ios/README.md:1-31`). Chybi pisma, logo, shadery, panel, zbytek katalogu, haptika a testy (`ios/README.md:33-49`).
-- Chybi jedno mereni prihlasenym zapisem na ostrem serveru, proto je `BRANA` stale `false` (`preview/sklad.js:215-221`, `preview/app.js:3590-3604`).
+- ~~Chybi jedno mereni prihlasenym zapisem na ostrem serveru, proto je `BRANA` stale `false`.~~ **`BRANA = true` a závora sítě opravena a změřena 25. září 2026**: auth server odpověděl z `papayai://local` na simulátoru. Zápis přihlášeným účtem na ostrový server zůstává neověřený, to je bod pro Davida.
 
 ## 4. Konkretni odkazy soubor:radek
 

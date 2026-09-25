@@ -1616,14 +1616,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   }
 
-  /* KDO JSI. Událost q-podobizna nese vybranou iniciálu a jméno; obojí
-     jde do dat naráz, protože je to jedno rozhodnutí.
+  /* JMÉNO NA ÚVODU. Událost q-podobizna nese jméno z pole, to jde do
+     dat naráz, protože je to jedno rozhodnutí.
 
-     ČLOVĚK SE HLEDÁ PODLE INICIÁLY. Formulář nezná id, zná písmeno
-     (kokonut.js vystřelí {podobizna, jmeno}), a tři výchozí lidé mají
-     iniciály M, D a O, tedy různé (data.js, vychoziLide). Když by dva
-     lidé začínali stejně, vezme se ten první a jméno se přepíše jemu;
-     lepší než nezapsat nic.
+     KDO TO JE, NENÍ OTÁZKA. Přihlášený účet určuje identitu (D.ja), a
+     "Kdo jsi" na něm nic nemění. Formulář se ptá jen na jméno, kterým
+     se člověk chce v seznamu ukázat, a zapisuje je tomu člověku, který
+     je v seznamu přihlášený.
+
+     DŘÍV se tu hledal člověk podle iniciály ze tří výchozích lidí
+     (M, D, O) a jméno se přepsalo jemu, komu seděla. Od 25. září je
+     výchozí seznam jediný, totiž účet, a s ním by písmeno nesouhlasilo
+     skoro nikdy: zápis by tiše skončil a jméno by se ztratilo.
 
      JMÉNO SE ZAPISUJE PŘES D.zmen, protože data.js nemá funkci na
      přejmenování člověka a přidávat ji sem nejde, data.js patří v téhle
@@ -1631,23 +1635,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      kdyby v datech ještě žádný nebyl, čtení by couvlo na výchozí kopii
      a zápis by se ztratil (data.js, lideProZapis říká proč). */
   function zapisKdo(detail) {
-    var znak = String((detail && detail.podobizna) || '').toUpperCase();
     var jmeno = String((detail && detail.jmeno) || '').trim();
-    var kdo = null;
-    D.lide().forEach(function (c) {
-      if (kdo || !c || !c.jm) return;
-      if (c.jm.charAt(0).toUpperCase() === znak) kdo = c;
-    });
-    if (!kdo) return;
-    // Identita se tu už nepřepíná: kdo je přihlášený, určuje účet
-    // (data.ja) a žádný "Kdo jsi" formulář ho nemění. Jméno se upraví
-    // přímo v seznamu lidí.
-    if (!jmeno || jmeno === kdo.jm) return;
+    var id = D.ja();
+    if (!jmeno || !id) return;
+    var c = D.clovek(id);
+    if (c && c.jm === jmeno) return;
     D.zmen(function (d) {
       var l = d.nastaveni && d.nastaveni.lide;
       if (!Array.isArray(l)) return;
-      l.forEach(function (c) { if (c && c.id === kdo.id) c.jm = jmeno; });
+      l.forEach(function (x) { if (x && x.id === id) x.jm = jmeno; });
     });
+  }
+
+  /* Předvyplnění jména na úvodu. Podobizna a pole si vezmou jméno,
+     které člověk v seznamu už má, tedy typicky e-mail účtu. Jednou:
+     kdyby se to dělo při každém překreslení, smazané pole by se
+     prázdné vyplnilo samo. Bez relace zůstane prázdné a průvodce je
+     stejný jako dřív, jen bez psaného jména. */
+  function kresliKdo(el) {
+    var form = el.querySelector('#uvod-kdo');
+    if (!form || form.getAttribute('data-kdo-predlno') === 'ano') return;
+    form.setAttribute('data-kdo-predlno', 'ano');
+    var jmeno = D.jmenoCloveka(D.ja());
+    var znak = jmeno ? jmeno.charAt(0).toUpperCase() : '';
+    form.setAttribute('data-podobizna', znak);
+    var av = form.querySelector('.q-avatar');
+    if (av) { av.textContent = znak; av.setAttribute('data-podobizna', znak); }
+    var pole = form.querySelector('.q-pole-vstup');
+    if (!pole || !jmeno) return;
+    pole.value = jmeno.slice(0, Number(pole.getAttribute('maxlength')) || 20);
+    var pocet = form.querySelector('.q-podobizna-volba-pocet');
+    if (pocet) pocet.textContent = pole.value.length + '/20';
   }
 
   O.uvod = {
@@ -1695,6 +1713,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Varování o přepsání svítí jen tomu, kdo sem přišel podruhé.
       // Napoprvé není co přepsat a hláška by strašila do prázdna.
       ukaz(el, 'znovu', n.uvidel === true);
+      // Jméno na úvodu jde až poslední, aby pole nebylo prázdné.
+      kresliKdo(el);
       kresliKroky(el);
     }
   };
