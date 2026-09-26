@@ -222,8 +222,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1790462684.8473084,
-    "seen": 1790462750.570206,
+    "mtime": 1790466024.6611876,
+    "seen": 1790466058.229611,
     "ast_hash": "55dc842dd5d564392b5fca07a14013bb",
     "semantic_hash": ""
   },
@@ -2718,9 +2718,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1790462663.9028368,
-    "seen": 1790462750.570362,
-    "ast_hash": "ebd8f4779b810793596efa121a910f27",
+    "mtime": 1790466001.6728768,
+    "seen": 1790466058.229942,
+    "ast_hash": "3ac570bfcbf86e631a5e4f683a10e271",
     "semantic_hash": ""
   },
   "docs/rebuild/1.0.1-release.md": {
@@ -3555,6 +3555,12 @@
     "mtime": 1790462233.643939,
     "seen": 1790462750.570198,
     "ast_hash": "36af653536aba1aa9ca1dd4f54ab8f97",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20260927010000_li_targets_vlastnik.sql": {
+    "mtime": 1790465761.3995147,
+    "seen": 1790466058.229581,
+    "ast_hash": "3212ad347614c9206084a376a3ed4cc3",
     "semantic_hash": ""
   }
 }
