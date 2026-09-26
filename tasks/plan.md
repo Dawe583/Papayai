@@ -563,3 +563,69 @@ Práce zůstává ve variantě Prime. Před integrací zkontrolovat drift proti 
 - [ ] Předané runbooky, zdroje, důkazy, provozní vlastník, náklady/kvóty a rollback. Žádné tajemství ani testovací business záznamy v distribuci.
 
 **Aktuální oprávnění:** uživatel následně zadal po plánu rovnou začít, dokončit práci a pushnout na main. Realizace pokračuje podle doporučených variant a výslovně uvedených rozhodnutí bez dalšího obecného čekání. P0 bezpečnost, chybějící keys/signing, kompatibilita produkční DB a skutečná elapsed monitorovací okna nelze nahradit tímto souhlasem. Stav se vykazuje zvlášť web/repository, produkční data, runtime a native; celkové hotovo až po splnění všech požadovaných větví.
+
+---
+
+## 10. Pracovní pořadí a vlastnictví souborů, zapsáno 26. září 2026
+
+Tato část existuje proto, aby se nestalo to, co se stalo 26. září: **dva agenti v jednom pracovním stromě si rozbili bránu navzájem a ten, který to zjistil, to svedl na starou regresi**, protože revertoval jen své dva soubory. Oba pak psali do výsledku jinou věc, než byla pravda. `kompozice-motion` padla dvakrát po sobě a jednou se prokázalo, že je čistá.
+
+### 10.1 Pravidlo, které to znemožňuje
+
+1. **Jeden pracovní strom, jeden zapisující agent.** Souběžně smí běžet jen agenti, jejichž množiny souborů se **nepřekrývají**. Pokud se překrývají, čekají.
+2. **Každý agent dostane výslovný seznam cest, do kterých smí zapisovat, a zbytek je mu jen ke čtení.** Ne „můžeš upravit, kde to dává smysl“.
+3. **Před každým během bran se spustí `git status --porcelain` a výsledek se zapíše.** Bez toho nelze potvrdit, co bylo v repě před změnou.
+4. **Když agent najde červenou bránu, revertoval VŠECHNY soubory běžících agentů, ne jen své.** Jinak dojde k tomu, co se stalo.
+5. **Žádný agent nesnižuje latku, nepřidává výjimku a nebáselineuje**, aby jeho změna prošla. Když je potřeba změna smlouvy, jde to na věc člověka.
+
+### 10.2 Vrstvy a jejich pořadí, protože v tomhle repu záleží
+
+Změřeno bajtovými offsety v sestaveném `<style>`, ne odhadem podle jména souboru:
+
+`etalon` → `knihovna` → `tabulka` → `povel` → `grafy` → `neu` → `console` → `chart-design` → `crm-console`
+
+**Pravidlo vrstev: oprava musí být ve vrstvě, která je nad všemi, co ji umí přepsat.** `grafy` je nad `tabulkou`, takže oprava v `tabulka.css` se při nejbližší změně v `chart-design.css` tiše ztratí. `tabulka` je navíc vrstva, která v nasazené appce bez dat nic nekreslí: má jediného živého hosta na `preview/screens/30-report.html:739`, který plní `preview/moduly/75-report.js:328-331` jen když má report lidi, a brány běží offline přes `bezSite`. Soubor se nemaže; je mrtvý pro měřenou plochu, a to je jiná věc než mrtvý soubor.
+
+### 10.3 Uzavřené práce, 26. září
+
+| práce | soubory | stav |
+| --- | --- | --- |
+| Oddělení dat podle přihlášeného | `supabase/migrations/20260926180000_vlastnictvi_dat.sql`, `supabase/tests/vlastnictvi-dat.cjs`, `prime/brany.js`, `tasks/todo.md` | `289cc2c` na main, 104 kontrol zelených, **neaplikovaná** |
+| Tichý prázdný fragment obrazovky | `preview/build.py` | `1e53472` na main, build na chybějící soubor padá, ověřeno mutací |
+
+### 10.4 Zbývající práce, v pořadí, s vlastnictvím
+
+| # | práce | výhradně tyto soubory | ověření |
+| --- | --- | --- | --- |
+| 1 | Oddělení řádků v `graf-tabulka` a `contribution-days` | `preview/chart-design.css`, případně `preview/moduly/05-graf.js` | `kompozice-motion`, `control-states`, `console-design`, `grafy`, `mezery`, `kompozice`, `stul` |
+| 2 | Hover: asimetrie Surface proti sklu, hover na hover, dvě doby přechodu | `preview/knihovna.css`, `preview/neu.css` | `control-states`, `kompozice-motion`, `console-design` |
+| 3 | Lov pro všechny tři účty (B2) | nová migrace, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | `li-discovery-auth`, `lihunt`, nová zkouška v `supabase/tests/` |
+| 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `40-obchod.js`, nová migrace s RPC | `automation-ui`, `ui02-ack`, nová SQL zkouška |
+| 5 | Nové obrazovky | `preview/screens/*.html`, `preview/build.py`, `preview/data.js` | viz ceník níže |
+| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | počítání `**Stav:**` grepem |
+
+**Jediný soubor, který smí být ve dvou řádcích, je `index.html` a jeho odvozené výstupy, a proto je v každém kroku přebudovány až po tom, co je hotovo, ne během.**
+
+### 10.5 Kandidáti na features, s oporou v backlogu
+
+Vybráno z `docs/16-backlog.md` a `tasks/todo.md`, ne vymyšleno. Kandidát bez opory v backlogu je v repu odmítnut a je zde uveden, aby ho nikdo nepřehlédl a nešelimplementovat:
+
+- **B2, Lov pro všechny tři účty** — `LI-08` (`tasks/todo.md:1449`). Rezervace běhu a rozpočet Lovu jsou dnes jednou pro celou firmu, takže druhý a třetí účet se fakticky nikdy nespustí, aniž to UI přizná. **Nejlepší kandidát, který s oddělením dat nerovná, naopak ho odstraňuje.** Vyžaduje změnu schématu, ne konfiguraci.
+- **B1, lead na zakázku atomicky** — `DAT-04` (`tasks/todo.md:269`). Vzor už existuje pro Radar leady (`preview/data.js:5119`, `preview/moduly/40-obchod.js:4427`), takže mechanismus je hotový a jde ho znovu použít. Deduplikace musí být v RPC, ne v UI, jinak je to optimistický zápis, co `DAT-04` výslovně zakazuje.
+- **B3, Capture jedním tlakem včetně hlasu** — `UI-06` (`tasks/todo.md:849`). Zhruba 30 % hotovo, textová cesta funguje.
+
+**Zamítnuto jako vymyšlené:** ranní briefing s AI shrnutím dne (nikde v backlogu, `tasks/plan.md:27` říká, že výsledkem není největší počet funkcí) a klientský self-service report (`tasks/plan.md:87` odmítá veřejné CRM, `docs/20-upgrade.md:437` zakazuje přidávat, co není zadáno).
+
+### 10.6 Cena jedné nové obrazovky, ověřeno 26. září
+
+- `preview/build.py:171` `OBRAZOVKY` a `:256` `SEKCE` jsou **dva různé seznamy**. Obrazovka může být v aplikaci a v galerii chybět bez jakékoli hlášky; přesně tak to bylo s `50-seo`.
+- Navigace je v `MODULY` v `preview/data.js:2154`, ne v `build.py`.
+- `build.py` **neporovnává** počet souborů na disku proti `OBRAZOVKY`.
+- `mezery` i `kompozice` obrazovku bez geometrického záznamu **přeskočí**, místo aby spadly (`preview/mezery.js:1121`, `preview/kompozice.js:1799`). Dnes je stav v pořádku, 41 z 43 pohledů má záznam v obou a chybějí jen vysouvací plochy. Přepnout to na pád by bylo bezpečné, ale mohlo by dát falešný červený výsledek, když se plocha otevře jako `.view[data-view]`. Zatím tichá mezera.
+
+### 10.7 Co se nesmí dělat, a je to zapsané kvůli tomu, aby se to nevymyslelo podruhé
+
+- **`preview/pohyb.css:1455`, což maže každý `box-shadow` uvnitř `.plochy`, není chyba.** `preview/neu.css:84-108` výslovně říká, že vnější panel je jediný vlastník obvodu a vnitřní desky mají být ploché. Kdo na to narazí, nechá to být.
+- **`--rule` není nedefinovaný token.** Je v `preview/chart-design.css:31` jako `--rule: var(--chart-grid)`, ale ten překryt je vymezený selektorem na grafové hosty, takže mimo ně je nedefinovaný. Příčina „chybí proměnná“ a příčina „mimo rozsah“ nejsou totéž a vedou jinam.
+- `preview/tabulka.css` se nemaže, jen je bez plochy.
+- Žádná výjimka v `VYJIMKY` kvůli kosmetice, žádná tolerance zvýšená, žádný ratchet zvýšený.
