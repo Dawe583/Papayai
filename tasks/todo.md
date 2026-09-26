@@ -30,7 +30,7 @@ Pilot PIP-02 může mít geometrickou RED/GREEN před dokončením všech závis
 
 ## Stav integrace po full55
 
-Zapsáno podle důkazů z 23. září 2026. Nejde o dokončení ani o vydání. Před sloučením větve `automatizace-final` měl ledger 83 úkolů; dnes jich má **104** (přibylo jedenáct položek `LI-01` až `LI-11` a potom deset `LI-12` až `LI-21`, viz oddíl na konci souboru). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**` v jednotlivých `### ID |` blocích: **21 planned, 37 in-progress, 20 implemented, 5 verified, 21 blocked, 0 activated** (součet 104). Úzké verified položky jsou PLN-01, PLN-03, SEO-01, SEO-02 a QAL-01; nepotvrzují všechny závislé větve. **Předchozí součet v tomto odstavci byl 21 planned, 37 in-progress, 10 implemented, 5 verified, 21 blocked (součet 94)**; rozdíl je `LI-09` z `blocked` na `implemented` plus deset nových položek, z nichž devět je `implemented` a `LI-14` je `blocked`.
+Zapsáno podle důkazů z 23. září 2026. Nejde o dokončení ani o vydání. Před sloučením větve `automatizace-final` měl ledger 83 úkolů; dnes jich má **105** (přibylo jedenáct položek `LI-01` až `LI-11`, potom deset `LI-12` až `LI-21` a nakonec `LI-22` o oddělení dat podle přihlášeného člověka, viz oddíl na konci souboru). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**` v jednotlivých `### ID |` blocích: **21 planned, 37 in-progress, 21 implemented, 5 verified, 21 blocked, 0 activated** (součet 105). Úzké verified položky jsou PLN-01, PLN-03, SEO-01, SEO-02 a QAL-01; nepotvrzují všechny závislé větve. **Předchozí součet v tomto odstavci byl 21 planned, 37 in-progress, 10 implemented, 5 verified, 21 blocked (součet 94)**; rozdíl je `LI-09` z `blocked` na `implemented` plus deset nových položek, z nichž devět je `implemented` a `LI-14` je `blocked`.
 
 - Full53: exit 0, starší hash `90b0a486ee045ba43341fcc169abac237d7ddfa8760a80837afd4c8b3d9a9971`.
 - Full55: **exit 1**, nový hash `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`, 54 bran PASS a pouze kompozice FAIL (Runway 1920, zebr 4 na 6). QAL-07 je blokovaný do vyřešení a nového ověření. Starší zelený běh nepřekrývá novou chybu.
@@ -1625,6 +1625,29 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Důkaz:** `git status` ukazuje smazané cesty a `git ls-tree -r HEAD scratchpad/` už je neobsahuje; velikosti spočítané z objektů v `HEAD`.
 - **Evidence:** [RUNNER](#evidence-runner).
 - **Zbývá / omezení:** Žádná. Úklid nemá funkční dopad na aplikaci ani na brány.
+
+### LI-22 | Oddělení dat podle přihlášeného člověka, protože si tři lidé navzájem přepisovali data
+
+- **Stav:** implemented. **Nasazení je lidský krok.** **Priorita:** P0. **Oblast:** dat. **Plán/nález:** `docs/16-backlog.md:878` bod 9, „Okruh 3 databáze, rozdělit nastavení“, který v repu stál otevřený a týkal se přímo tří lidí.
+- **Zdroje:** `supabase/migrations/0001_zaklad.sql:308-320` (politika `for all using (public.je_nas())`, nad ní komentář „přihlášený člen týmu smí všechno“), `supabase/migrations/0002_prihlaseni.sql` (`je_nas()` je allowlist e-mailů, ne vlastnictví), `supabase/migrations/20260919120000_li_worker_contract.sql:6` (jediný sloupec vlastníka z 35 tabulek), nové `supabase/migrations/20260926180000_vlastnictvi_dat.sql`, nové `supabase/tests/vlastnictvi-dat.cjs`, `prime/brany.js:104` (brána `vlastnictvi-dat`).
+- **Změna:** Migrace přidává `owner_user_id` devatenácti osobním tabulkám, spouštěč `before insert` ho doplňuje z `auth.uid()`, takže klient nemusí nic posílat a pole posílané klientem by nebylo neobejitelné, a politiky `cte_*` i `pis_*` se přepisují na `owner_user_id = auth.uid()`. U `li_accounts` se doplní chybějící filtr na sloupec, který už existuje. `li_leads`, `li_jobs` a `li_actions` vlastníka nedostávají, protože je plní Lov služebním klíčem, který `auth.uid()` nemá; filtr se u nich odvozuje z `exists (select 1 from public.li_accounts ...)`. `li_targets` vlastníka má přes spouštěč, `li_companies` se oddědí přes cíl. Stará data se nepřiřazují automaticky, protože komu patří, je lidské rozhodnutí, ne dotaz.
+- **Hotovo, když:** Migrace je aplikovaná v produkci a `select public.prirad_vlastnika('<mail>')` vrátí nenulové číslo pro vlastníka stávajících dat.
+- **Ověření:** `node prime/brany.js vlastnictvi-dat`; negativní mutace na textu migrace v `/tmp`, kdy se z funkce pro přiřazení vyhodí `li_accounts`, test padá.
+- **Návrat/omezení dopadu:** Migrace nesmí snížit počet přiřazených řádků, nesmí přepsat vlastníka, který už někoho má, a nesmí filtrovat infrastrukturu, kterou čte `service_role`.
+- **Důkaz:** Sloupec vlastníka existoval jen na `li_accounts`, takže dnes si tři lidé v startupu navzájem viděli a přepisovali zakázky, platby, klienty, sliby, zápisy a návrhy. Protože vlastnictví nebylo, poslední zápis přepsal předchozí, a to pak vypadá jako „data se nenačetla“. `supabase/migrations/0015_li_schema.sql` má sloupec `account` na `li_leads`, `li_jobs` a `li_actions`, takže filtr přes účet je možný a Lov při tom nesmí přestat psát.
+- **Evidence:** LI-12, LI-13.
+- **Zbývá / omezení:** Migrace je v repu a otestovaná, ale **neaplikovaná**. Na tomto stroji není `supabase` CLI, žádné `supabase/.temp` a žádný `service_role` klíč; jediné přihlašovací údaje v repu jsou veřejný klíč v `preview/ucet.js:78-79`, a ten na všech 35 tabulkách vidí prázdno, protože RLS je odfiltruje. Nasazení a `prirad_vlastnika('<mail>')` musí udělat člověk. Klíč `service_role` nesmí přijít do chatu, do souboru v repu ani do CI logu; `docs/30-soukromi.md:90-104` zaznamenává, že repo je veřejné a uniklý klíč je aktivně skenovaná díra.
+
+## Tři lidé v jednom projektu: co se nesmí rozdělit a proč
+
+**Rozdělení vlastnictví není totéž jako rozdělení všech tabulek.** Rozdělit se nesmí, a je to architektura, ne volba:
+
+- `public.povoleni` — seznam povolených přihlášení. Kdo v něm není, nevstoupí. Rozdělit ho znamená, že nikdo nevstoupí.
+- Tajemství Lov plánovače (`SERPER_KEY`, `PLACES_KEY`, `PAPAYAI_NVIDIA_KEY`, `LI_DISCOVERY_SCHEDULER_SECRET`) — leží ve Vaultu a čte je jen `service_role`, který RLS obchází. RLS na nich je zbytečná vrstva, která by je mohla jen rozbít.
+- `li_hunt_state` a `li_search_usage` — serverová rezervace jednoho lovu a kreditní účetnictví za placené zdroje. Filtr by místo ochrany udělal z rozpočtu krizi.
+- `li_settings` — společné limity, které čte server (`li_remaining_budget`, `li_claim_hunt`, `li_discovery_tick`). Kdyby dostaly vlastníka, dva lidé by si mohli nastavit různé stropy na stejnou šránku. **Dnes ji čte trojice celá; je to vyslovené řešení pro další krok, ne ticho propadlá chyba.**
+
+Co naopak oddělení vyžaduje, a je to sousedí `li_settings`: data jednoho člověka nesmějí být sdílená jen proto, že to bylo šikovné, když byl v repu jeden člověk.
 
 ## Zelený běh před sloučením není zelený běh po sloučení
 
