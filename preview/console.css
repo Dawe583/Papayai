@@ -73,7 +73,56 @@ body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
 body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; transition:scale 180ms var(--ease-out); }
+/* ZKRACENY ZAPIS TU BRAL PRUZINU A VRACEL STIN, KTERY SMLOUVA ZAKAZUJE.
+
+   DVE PRAVIDLA O NECO NIZS, KTERA MAJI RAJ A ZAMYSLENE:
+   console.css dava medailonu `transform:none !important` a
+   `translate:0 0 !important`, protoze ho v kuzi Surface centruje
+   `left:calc(50% - 26px)` misto etalonova translateX(-50%); kdyby
+   zustaly, medailon by se posunul o pul sirky. Neni to vada, je to
+   cena za jine centrovani. Druhe da stisku `transition-duration:80ms`,
+   tedy --t-stisk, tak jak ma byt, a v prechodu pod ukazatelem nema
+   medailon v teto kuzi zadnou odpoved: etalon.css:3126 meni
+   box-shadow pri :hover, ale ten prepise console.css:74 svym
+   !important, a posun pri :hover z preview/pohyb.css:3207 prepise
+   `translate:0 0 !important`. To je jina vada, nez ta, ktera se opravila
+   tady, a je zapsana v tasks/todo.md jako VIS-13.
+
+   CESTA, KTERA SKUTECNE SEDI, pro pristeho mereni:
+   div.view.on.zpet > div.screen.s-prehled > div.dock.neu-card >
+   button.medallion.menu-spoustec.neu-btn. Selektor `.view.on .dock
+   .medallion` vraci 0 kusu na 1440 i 1920, protoze na stole medailon
+   v doku vykresleny neni (je to zapsane v preview/pohyb.css:3176-3178),
+   a kdo zmeri na 1440, najde jen dva .medallion.static u spoustece
+   hlasu a usoudi, ze chybi. */
+body.plochy .dock .medallion {
+  width:52px; height:52px;
+  /* SEZNAM PRO SURFACE, NE PRO OBE KUZE. ZKRACENY ZAPIS, KTERY TU
+     Drive stal, byl transition:scale 180ms var(--ease-out), tedy seznam
+     vlastnosti, ktery zkrati vsechny ostatni. Toto pravidlo lezi 13 755
+     radku za .medallion v tom samem nevrstvenem <style> a je pozdejsi
+     nez pravidlo v preview/pohyb.css:3195, takze v kuzi Surface vyhralo
+     i bez rovnosti specificity (0,2,1 proti 0,2,1).
+     Zmereno nad sestavenym index.html v Chromiu, 402, oba vzhledy,
+     pohyb povoleny: pred opravou v kuzi plochy Scale 0,18 s a NIC
+     JINEHO, v kuzi sklo box-shadow, transform, scale 0,2 s, 0,2 s,
+     0,23 s.
+     Po prostem smazani zkratky se propis ukazal jiny, tedyhle: medailon
+     je zaroven .neu-btn, takze vyhral seznam z preview/neu.css
+     (background-color, color, border-color, filter, box-shadow,
+     transform) a VRATIL box-shadow, ktery smlouva materiálu v této
+     kůzi zakazuje. Smlouva je napsana v preview/pohyb.css:3179-3188:
+     "V kůži Surface se stín nepřechází vůbec", level se prepne skokem
+     v tomze snimku, kdy zacne posun. Proto se seznam prepisuje tady,
+     ve vrstve, ktera je nad vsim, co by ho mohlo zkratit.
+     Toto neni duplikat vysejsi smlouvy, je to jeji vykonani v kuzi, kde
+     dalsi vrstva jinak vyhrala. */
+  transition-property: transform, translate, scale, background-color;
+  transition-duration:
+    var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+  transition-timing-function:
+    var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+}
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
 body.plochy .dock .medallion .pecka { display:none; }
 body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }

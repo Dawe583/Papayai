@@ -2698,15 +2698,27 @@ async function prazdnaAppka(b, ukony) {
     return D.db.zakazky.length === pred ? pred + ' zakázek' : false;
   });
 
-  await zkus('hlavni nabidka ma presne 15 trvalych modulu', () => {
+  // NABÍDKA PROTI MODULY, NE PROTI OPAKOVANÉMU SEZNAMU. Tenhle úkon
+  // dlouho nesl vlastní výčet patnácti cest a tvrdil, že jich je
+  // přesně patnáct. Seznam se ale od `Etalon.data.MODULY` lišil a nikdo
+  // si toho nevšiml: v `MENU_SKUPINY` v 50-system.js chyběly Board a
+  // čtyři pracovní obrazovky LinkedInu, takže je appka skrývala, a
+  // brána i `preview/build.py:579` je považovaly za správně, protože
+  // výčet tu opsal tu chybu. Dnes je jediným zdrojem `MODULY` a brána
+  // chytí obě strany rozdílu: co v menu chybí i co tam přebývá.
+  await zkus('hlavni nabidka ukazuje presne to, co je v Etalon.data.MODULY', () => {
     const D = window.Etalon.data;
-    const wanted = ['prehled','zakazky','vyhled','kasa','hromadka','klienti','pipeline','nabidky','sliby','kalendar','seo','github','report','automation','nastaveni'];
+    const permanent = D.MODULY.map(m => m.kam);
     window.Etalon.app.jdi('nabidka');
     const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]:not([data-menu-utility])')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
     const voice = document.querySelector('.view.on .mods [data-menu-utility][data-go="zapis"]');
-    if (actual.length !== 15 || wanted.some(k => !actual.includes(k))) throw new Error('15 permanent routes mismatch: ' + actual.join(','));
+    const chybi = permanent.filter(k => !actual.includes(k));
+    if (chybi.length) throw new Error('menu is missing MODULY routes: ' + chybi.join(','));
+    const navic = actual.filter(k => !permanent.includes(k));
+    if (navic.length) throw new Error('menu shows routes MODULY does not have: ' + navic.join(','));
+    if (actual.length !== permanent.length) throw new Error('menu shows ' + actual.length + ' routes, MODULY has ' + permanent.length);
     if (!voice || voice.getBoundingClientRect().width <= 0) throw new Error('voice capture utility is missing');
-    return '15 visible unique modules plus the separate Voice capture utility';
+    return permanent.length + ' permanent modules match Etalon.data.MODULY, plus the separate Voice capture utility';
   });
 
   // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
