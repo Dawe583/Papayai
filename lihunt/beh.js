@@ -169,7 +169,11 @@ async function importuj(client, batch, accounts, targets, beforeWrite=async()=>{
 }
 async function proved(client, account, deps={}) {
   const env=deps.env||process.env;
-  const previous=await client.cti('li_hunt_state','?select=status,last_finished_at,requested_at&limit=1');
+  // UCET, NE CELA FIRMA. Kazdy uchet ma vlastni radek stavu
+  // s vlastni rezervaci a vlastnim utlumem od 20260926190000,
+  // takze cti jen radek loveneho uctu, jinak by se bral
+  // stav ciziho behu.
+  const previous=await client.cti('li_hunt_state','?select=status,last_finished_at,requested_at&account=eq.'+encodeURIComponent(account)+'&limit=1');
   const retryAt=Date.parse(previous[0]?.last_finished_at)+15*60000;
   if(previous[0]?.status==='failed'&&retryAt>Date.now()&&!(Date.parse(previous[0]?.requested_at)>Date.parse(previous[0]?.last_finished_at)))return {skipped:true,retryAt:new Date(retryAt).toISOString()};
   const token=await client.rpc('li_claim_hunt',{account_key:account});
@@ -177,7 +181,7 @@ async function proved(client, account, deps={}) {
   try {
     const rows=await client.cti('li_settings','?select=key,value&key=eq.hunt_config');
     const targets=await all(client,'li_targets','?select=*&order=id.asc');
-    const runState=await client.cti('li_hunt_state','?select=run_number&limit=1');
+    const runState=await client.cti('li_hunt_state','?select=run_number&account=eq.'+encodeURIComponent(account)+'&limit=1');
     const c=config(rows[0]?.value||{},targets,Math.max(0,Number(runState[0]?.run_number||1)-1));
     if(!c.cile.length) throw new Error('Add an active search target in Papayai');
     const existingCompanies=await all(client,'li_companies','?select=*&order=id.asc');
@@ -191,11 +195,28 @@ async function proved(client, account, deps={}) {
     const month=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
     const assertAllowed=async()=>{
       if(deps.signal?.aborted)throw new Error('Backend research deadline reached');
-      const state=await client.cti('li_hunt_state','?select=status,run_token,lease_expires_at&limit=1');
-      if(state[0]?.status!=='running'||state[0]?.run_token!==token||!(Date.parse(state[0]?.lease_expires_at)>Date.now())) throw new Error('Hunt lease expired; stopped before another request');
-      const switches=await client.cti('li_settings','?select=key,value&key=in.(autopilot_stop,autopilot_hunt,hunt_account)');
+      // LEASE JE NA UCETU. Kontroluje se token a konec
+      // rezervace stejneho uctu, ne ciziho behu.
+      // hunt_enabled se od 20260926190000 porovnava na
+      // true, ne na false: sloupec je boolean not null
+      // default false, takze radek stavu je sám povoleni a
+      // rezervace bez zapnuteho radku vubec nevznikne
+      // (li_claim_hunt vraci null). Toto cteni je druhy
+      // kovovy zamek proti behu, ktery nekontroluje
+      // udaj, na kterem rezervace vznikla, takze chybi sloupce
+      // nebo jineho uctu ma byt stejne zastaveni jako
+      // vypnuty vypinac. Dve rozpoctove fixture
+      // (lihunt/recurring-test.cjs a lihunt/pipeline-test.cjs)
+      // sloupec od 26. zari nesou, takze stricte porovnani
+      // neni obchod za jejich svet.
+      const state=await client.cti('li_hunt_state','?select=status,run_token,lease_expires_at,hunt_enabled&account=eq.'+encodeURIComponent(account)+'&limit=1');
+      if(state[0]?.status!=='running'||state[0]?.run_token!==token||state[0]?.hunt_enabled!==true||!(Date.parse(state[0]?.lease_expires_at)>Date.now())) throw new Error('Hunt lease expired; stopped before another request');
+      // Vypinac lovu je na uctu, ne v jednom nastaveni pro
+      // cely pocet, takze se tu porovnava jen autopilot_stop a
+      // autopilot_hunt.
+      const switches=await client.cti('li_settings','?select=key,value&key=in.(autopilot_stop,autopilot_hunt)');
       const s=Object.fromEntries(switches.map(x=>[x.key,x.value]));
-      if(s.autopilot_stop===true||s.autopilot_hunt!==true||s.hunt_account!==account) throw new Error('Hunting stopped from Papayai');
+      if(s.autopilot_stop===true||s.autopilot_hunt!==true) throw new Error('Hunting stopped from Papayai');
       const sender=await client.cti('li_accounts','?select=active,smazano,owner_user_id&id=eq.'+encodeURIComponent(account)+'&limit=1');
       if(!sender[0]?.active||sender[0]?.smazano||!sender[0]?.owner_user_id)throw new Error('Hunting account is no longer active or bound');
     };

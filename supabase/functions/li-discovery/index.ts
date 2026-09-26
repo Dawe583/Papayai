@@ -93,31 +93,49 @@ Deno.serve(async (request: Request) => {
       if (!uid || await client(bearer).rpc('je_nas', {}) !== true) return json({ error: 'Workspace access required' }, 403);
     }
     const db = client(serviceKey);
-    const settings = await db.cti('li_settings', '?select=value&key=eq.hunt_account&limit=1');
-    const account = settings[0]?.value;
-    if (typeof account !== 'string' || !account) return json({ error: 'Choose a discovery account in Papayai' }, 409);
-    const accounts = await db.cti('li_accounts', '?select=id,owner_user_id,active,smazano&id=eq.' + encodeURIComponent(account) + '&limit=1');
-    if (!accounts[0]?.active || accounts[0]?.smazano || !accounts[0]?.owner_user_id) return json({ error: 'Discovery account is unavailable' }, 409);
-    if (!scheduler && accounts[0].owner_user_id !== uid) return json({ error: 'Discovery account owner required' }, 403);
+    // WHICH ACCOUNTS EXIST. Bound, active and not deleted, plus ownership
+    // for a personal call. service_role bypasses RLS, so ownership is
+    // checked here, not by a table policy. The hunt permission is a
+    // separate step below, because it is not a property of the account.
+    const bound = await db.cti('li_accounts', '?select=id,owner_user_id,active,smazano&active=eq.true&smazano=eq.false&order=id.asc');
+    if (!bound || !bound.length) return json({ error: 'Choose a discovery account in Papayai' }, 409);
+    const accounts = bound.filter(a => a && a.active && !a.smazano && a.owner_user_id && (scheduler || a.owner_user_id === uid));
+    if (!accounts.length) return json({ error: 'Discovery account owner required' }, 403);
     const missing = required.filter(key => !runtimeEnv[key]?.trim());
     if (missing.length) return json({ error: 'Backend configuration incomplete', missing }, 503);
     if (body.action === 'health') return json({ ready: true, execution: 'papayai_backend' });
     if (body.action && body.action !== 'run') return json({ error: 'Unknown action' }, 400);
     if (!scheduler && await client(bearer!).rpc('li_request_hunt', {}) !== true) return json({ error: 'Discovery was not requested. Check Hunting, Stop all and sender ownership. A request may already be pending; wait at least 60 seconds before retrying.' }, 409);
+    // Same rule and same order by id as li_request_hunt, so a manual run
+    // executes the account the database marked, not the first one owned.
+    // The scheduler asks for every account that may hunt.
+    const povolene = new Set<string>(((await db.cti('li_hunt_state', '?select=account&hunt_enabled=eq.true')) || []).map((s) => s && s.account).filter(Boolean));
+    const lovici = accounts.filter((a) => povolene.has(a.id));
+    if (!lovici.length) return json({ error: 'No sender account has discovery switched on. Switch hunting on for a sender account in Papayai.' }, 409);
+    const targets = scheduler ? lovici : lovici.slice(0, 1);
     const controller = new AbortController();
     // Hosted Edge Functions must answer within 150 s. Leave a small margin for
     // persisting the validated result after NVIDIA finishes its response.
     const timer = setTimeout(() => controller.abort(), 145000);
-    const work = proved(client(serviceKey), account, {
-      maxCompanies: 1, signal: controller.signal, env: runtimeEnv,
-      modelExchange: (requestBody: unknown, requestId: number | null) => db.rpc('li_nvidia_exchange', { request_body: requestBody, request_id: requestId }),
-      research: (company: unknown, person: unknown, options: Record<string, unknown>) => researchPerson(company, person, { ...options, env: runtimeEnv, signal: controller.signal }),
-    }).catch(() => {
-      // proved records sanitized failure in li_hunt_state. Never log provider bodies or keys.
-      console.error('Papayai discovery failed; inspect the discovery status in Papayai.');
-    }).finally(() => clearTimeout(timer));
+    // Each account has its own lease, cooldown and run number. A deadline
+    // or a crash stops the loop before the next account is claimed, so an
+    // unclaimed account stays idle instead of leaving a lease dangling.
+    const work = (async () => {
+      for (const target of targets) {
+        if (controller.signal.aborted) break;
+        await proved(db, target.id, {
+          maxCompanies: 1, signal: controller.signal, env: runtimeEnv,
+          modelExchange: (requestBody: unknown, requestId: number | null) => db.rpc('li_nvidia_exchange', { request_body: requestBody, request_id: requestId }),
+          research: (company: unknown, person: unknown, options: Record<string, unknown>) => researchPerson(company, person, { ...options, env: runtimeEnv, signal: controller.signal }),
+        }).catch(() => {
+          // proved records a sanitized failure in the hunted account's own
+          // li_hunt_state row. Never log provider bodies or keys.
+          console.error('Papayai discovery failed; inspect the discovery status in Papayai.');
+        });
+      }
+    })().finally(() => clearTimeout(timer));
     EdgeRuntime.waitUntil(work);
-    return json({ accepted: true, execution: 'papayai_backend' }, 202);
+    return json({ accepted: true, accounts: targets.length, execution: 'papayai_backend' }, 202);
   } catch {
     return json({ error: 'Discovery request failed; inspect backend configuration and discovery status' }, 500);
   }

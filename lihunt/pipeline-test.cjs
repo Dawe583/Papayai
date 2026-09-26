@@ -11,13 +11,21 @@ async function main(){
   li_accounts:[{id:'sender',active:true,owner_user_id:'owner',segments:[],data:{podpis:'Podpis'}}],
   li_targets:[{id:'target',active:true,segment:'admin',countries:['CZ'],keywords:['evidence'],data:{places:{dotazy:['fixture services']}}}],
   li_settings:[{key:'hunt_config',value:{tydenniLimit:1,serperNaBeh:2,placesNaBeh:1}},{key:'hunt_account',value:'sender'},{key:'autopilot_hunt',value:true},{key:'autopilot_stop',value:false},{key:'autopilot_invite',value:false},{key:'autopilot_message',value:false}],
-  li_hunt_state:[{status:'running',run_token:'lease',lease_expires_at:new Date(Date.now()+3600000).toISOString()}]};
+ // Stav lovu je od 20260926190000 radek na ucet, takze fixture
+ // nese ucet i povoleni a cteni filtruje podle uctu. Bez toho
+ // by se v beh.js dalo porovnavat hunt_enabled jen na false.
+ li_hunt_state:[{account:'sender',status:'running',run_token:'lease',hunt_enabled:true,lease_expires_at:new Date(Date.now()+3600000).toISOString()}]};
  const calls=[];
  const client={cti:async(t,q)=>{
    if(t==='li_settings'&&q.includes('key=eq.hunt_config'))return tables[t].filter(x=>x.key==='hunt_config');
+   if(t==='li_hunt_state'){
+     const wanted=new URLSearchParams(q.slice(q.indexOf('?')+1)).get('account');
+     assert.ok(wanted,'hunt state is read per account, not as one shared row');
+     return structuredClone(tables[t].filter(s=>'eq.'+s.account===wanted));
+   }
    return structuredClone(tables[t]||[]);
   },oprav:async(t,q,changes)=>{assert.equal(t,'li_companies');Object.assign(tables[t][0],changes);},vloz:async(t,rows)=>{assert.notEqual(t,'li_jobs','discovery must never queue sending');tables[t].push(...structuredClone(rows));},
-  rpc:async(name,args)=>{calls.push(name);if(name==='li_claim_hunt')return 'lease';if(name==='li_finish_hunt'){assert.equal(args.success,true,args.result_detail);return true;}throw Error('Unexpected RPC '+name);}};
+  rpc:async(name,args)=>{calls.push(name);if(name==='li_claim_hunt'){const row=tables.li_hunt_state.find(s=>s.account===args.account_key);return row&&row.hunt_enabled?row.run_token:null;}if(name==='li_finish_hunt'){assert.equal(args.success,true,args.result_detail);return true;}throw Error('Unexpected RPC '+name);}};
  const result=await proved(client,'sender',{collect:collectFixture,research:researchFixture,audit:opts=>audit({...opts,http:async()=>({status:200,telo:'<html lang="cs"><head><title>Firma</title></head><body><h1>Firma</h1><p>'+('Obsah '.repeat(90))+'</p></body></html>',ms:50})})});
  assert.equal(result.leads,1);assert.equal(result.drafts,1);assert.equal(result.profiles,1);
  const lead=tables.li_leads[0];

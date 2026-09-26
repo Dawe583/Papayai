@@ -142,7 +142,13 @@
       if (document.hidden || pollBusy || !auth || !auth.token()) { pollTimer = setTimeout(tick,10000); return; }
       pollBusy = true;
       var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); },15000);
-      window.fetch(auth.adresa() + '/rest/v1/li_hunt_state?select=status,detail,last_started_at,last_finished_at,last_success_at,requested_at&limit=1',{signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Hunt status is unavailable. Apply the LinkedIn migrations.'); return r.json(); }).then(function (states) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = huntStatus(states[0],f.liConfig || {}); }).catch(function (e) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = e.message; }).finally(function () { clearTimeout(timeout); pollBusy = false; pollTimer = setTimeout(tick,10000); });
+      // Stav Lovu je od 20260926190000 radek na ucet, ne jediny sdileny
+      // radek. Cte se radek toho uctu, kterym je obrazovka zabavena,
+      // tedy vybraneho odesilatele; bez filtru by se ukazal stav prvniho
+      // uctu, ktery odpove doplni.
+      var field = f.elements.namedItem('huntAccount'), account = field ? String(field.value || '').trim() : '';
+      if (!account) { clearTimeout(timeout); pollBusy = false; f.querySelector('[data-li-hunt-state]').textContent = 'Choose a sender account to see its discovery status.'; pollTimer = setTimeout(tick,10000); return; }
+      window.fetch(auth.adresa() + '/rest/v1/li_hunt_state?select=status,detail,last_started_at,last_finished_at,last_success_at,requested_at&account=eq.' + encodeURIComponent(account) + '&limit=1',{signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Hunt status is unavailable. Apply the LinkedIn migrations.'); return r.json(); }).then(function (states) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = huntStatus(states[0],f.liConfig || {}); }).catch(function (e) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = e.message; }).finally(function () { clearTimeout(timeout); pollBusy = false; pollTimer = setTimeout(tick,10000); });
     }
     pollTimer = setTimeout(tick,0);
   }

@@ -61,8 +61,9 @@ configuration without requesting discovery or spending provider credits.
 The backend-secrets migration generates a strong scheduler secret in Supabase
 Vault. Install recurring execution with the service-only
 `li_schedule_discovery(project_url)` RPC. It schedules `li_discovery_tick()` every
-five minutes; that function skips work while configuration is incomplete or
-discovery is stopped, otherwise it posts with the `x-discovery-secret` header.
+five minutes; that function skips work while configuration is incomplete,
+discovery is stopped, or no account has `li_hunt_state.hunt_enabled`, otherwise
+it posts with the `x-discovery-secret` header.
 The scheduler path does not create a manual request: database intervals, stop
 switches and budgets still apply. Scheduling is an additional deployment step,
 not created by the build script. It is installed on the current project.
@@ -70,8 +71,12 @@ not created by the build script. It is installed on the current project.
 Each invocation requests at most one company and aborts its own provider work after
 145 seconds, leaving a margin inside the 150-second hosted limit.
 Runtime limits still apply; `waitUntil` does not remove Edge Function limits. A 202
-response only acknowledges dispatch. Completion and failures are
-visible through `li_hunt_state`; it is not proof that a profile or draft was found.
+response only acknowledges dispatch, and its `accounts` field only counts how many
+accounts were dispatched. Completion and failures are visible through
+`li_hunt_state`; it is not proof that a profile or draft was found. Since
+`20260926190000_li_hunt_po_uctatech.sql` that table holds one row per account, so
+read the row of the account you care about (`?account=eq.<id>`); a bare read
+returns whichever account answers first.
 
 Before deployment verify the generated worker imports under the target Deno
 runtime, run collector/research tests, and check health, ownership rejection,
@@ -101,15 +106,20 @@ run these steps in the Supabase SQL editor.
           exists(select 1 from cron.job where jobname='papayai-li-discovery' and active) as cron_active;
    ```
 
-3. Turn the hunt on and the stop switch off. The tick reads both on every run:
+3. Turn the hunt on and the stop switch off. The tick reads both on every run, and
+   it also needs at least one account whose own state row enables hunting:
 
    ```sql
    select key, value from public.li_settings where key in ('autopilot_hunt','autopilot_stop');
+   select account, hunt_enabled from public.li_hunt_state order by account;
    ```
 
-   `autopilot_hunt` must be `true` and `autopilot_stop` must not be `true`. The
-   `hunt_account` setting is not read by the tick, but a claim is refused without it,
-   so add `'hunt_account'` to the list above and confirm it names the active account.
+   `autopilot_hunt` must be `true` and `autopilot_stop` must not be `true`. At
+   least one row in `li_hunt_state` must have `hunt_enabled` true for an active,
+   undeleted account; the row is the per-account permission, since
+   `20260926190000_li_hunt_po_uctatech.sql`. `hunt_account` is no longer the gate
+   for anything: it is the account the UI has selected, and
+   `li_set_outreach_mode` writes it next to the per-account permission.
 
 4. Confirm all four Vault keys the tick requires, without printing any of them:
 
@@ -133,17 +143,20 @@ run these steps in the Supabase SQL editor.
 
 This is the part that costs time, because it is completely silent. `li_discovery_tick()`
 returns `NULL` without raising anything, without logging, and without a failed cron
-entry, for five independent reasons: `autopilot_hunt` is not `true`, `autopilot_stop`
-is `true`, one of the four Vault keys is missing, `papayai_li_endpoint` does not exist
-because `li_schedule_discovery` was never called, or the cron job itself is not
-installed. A `NULL` return from the manual tick and an empty `net._http_response` are
-indistinguishable from "the function has nothing to do right now".
+entry, for six independent reasons: `autopilot_hunt` is not `true`, `autopilot_stop`
+is `true`, no account has an enabled `li_hunt_state` row, one of the four Vault keys
+is missing, `papayai_li_endpoint` does not exist because `li_schedule_discovery` was
+never called, or the cron job itself is not installed. A `NULL` return from the manual
+tick and an empty `net._http_response` are indistinguishable from "the function has
+nothing to do right now".
 
 One query separates them, and prints no secret material:
 
 ```sql
 select exists(select 1 from public.li_settings where key='autopilot_hunt' and value='true'::jsonb) as autopilot_on,
        not exists(select 1 from public.li_settings where key='autopilot_stop' and value='true'::jsonb) as not_stopped,
+       exists(select 1 from public.li_hunt_state s join public.li_accounts a on a.id=s.account
+                where s.hunt_enabled and a.active and not a.smazano and a.owner_user_id is not null) as account_enabled,
        (public.li_discovery_server_config()
           ?& array['SERPER_KEY','PLACES_KEY','PAPAYAI_NVIDIA_KEY','LI_DISCOVERY_SCHEDULER_SECRET']) as keys_present,
        exists(select 1 from vault.secrets where name='papayai_li_endpoint') as endpoint_present,
@@ -151,8 +164,11 @@ select exists(select 1 from public.li_settings where key='autopilot_hunt' and va
 ```
 
 If `endpoint_present` or `cron_active` is false, step 1 was never run. If both are
-true and `autopilot_on` and `not_stopped` are true, the only remaining silent stop is
-`keys_present`, and Papayai's discovery backend form fixes that one.
+true and `autopilot_on` and `not_stopped` are true, the silent stops left are
+`account_enabled` and `keys_present`. The first one means nobody switched hunting
+on for an account: `li_set_outreach_mode` is the only function that writes
+`hunt_enabled`, and Papayai's Automation screen is its only caller. The second one
+Papayai's discovery backend form fixes.
 
 ## Rotating the scheduler secret
 
@@ -170,19 +186,22 @@ length. Every step below is ordered and verifiable.
 
 1. **Check whether a hunt is in flight before touching anything.** A running hunt
    holds the old secret in the header of the request it already sent, and the
-   scheduler does not overlap it:
+   scheduler does not overlap it. Since `20260926190000` there is one row per
+   account, so read them all rather than one shared row:
 
    ```sql
-   select status, run_token, lease_expires_at, last_started_at, last_success_at,
+   select account, status, run_token, lease_expires_at, last_started_at, last_success_at,
           lease_expires_at > now() as lease_live,
           last_success_at > now() - interval '7 days' as weekly_cooldown
-     from public.li_hunt_state where id;
+     from public.li_hunt_state where account is not null order by account;
    ```
 
-   Wait until `lease_live` is false before continuing. The lease lasts one hour, so a
-   crashed run self-releases after that. If `weekly_cooldown` is true the next claim
-   is refused for up to seven days, and the rotation cannot be observed through a
-   successful hunt until then — use step 3 for verification instead.
+   Wait until `lease_live` is false on every row before continuing. The lease lasts
+   one hour, so a crashed run self-releases after that. If `weekly_cooldown` is true
+   the next claim is refused for up to seven days, and the rotation cannot be
+   observed through a successful hunt until then — use step 3 for verification
+   instead. A row without `lease_live` at all means hunting was never enabled for
+   that account, and the tick would skip it.
 
 2. **Stop the scheduler, then rotate the value in place.** Unsubscribe the job
    first so no tick races the change:

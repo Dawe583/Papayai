@@ -4,6 +4,11 @@ Ověření 19. září 2026. Předchozí test odesílací fronty neprokazoval te
 Původní import ukládal kontakty bez návrhu zprávy a náhledový režim hledání
 vůbec nespouštěl. Tato dvě místa jsou nyní doplněná.
 
+Doplnění 26. září 2026: stav Lovu už není jeden sdílený řádek, ale řádek na
+účet, a obrazovka Automations zobrazuje stav účtu, který má vybraný. Místo,
+kde to dokument psal opak, je opravené níže; ostatní popisy se tou
+migrací nemění a zůstávají záznamem 19. září.
+
 ## Tok a ovládání
 
 **Pomocník hledání neobsluhuje.** Přepínač `--discover` i instalátorový
@@ -55,18 +60,30 @@ obsah s podporou dotazů, leadgen doložené partnerství a zákaznický kontext
 web přímo ověřený nefunkční odkaz. Pouhá metadata neprokazují rozbitý mobilní web.
 Bez podkladů nebo podpisu vznikne viditelný důvod, proč koncept chybí.
 
-Úspěšné hledání se opakuje po 24, 72 nebo 168 hodinách. Sdílená rezervace
-a čítač běhů v `li_hunt_state` chrání před souběhem více PC, restart neobchází
-interval. **Tato rezervace je jediná, ne jedna na účet:** tabulka
-`public.li_hunt_state` má sloupec `id boolean primary key check(id)` a
-jediný řádek (`insert ... values(true) on conflict do nothing`,
-`supabase/migrations/20260919120000_li_worker_contract.sql:336` a `:352`),
-a běh si účet nebere od volajícího, ale z jediného nastavení
-`li_settings.key='hunt_account'` (tamtéž `:353`; čtou ho
-`supabase/functions/li-discovery/index.ts:96` a `lihunt/beh.js:196`).
-Lov tedy běží pro **jeden účet** a druhý se nespustí, i když má vlastní
-schránku a vlastní rozpočet. Ostatní text tohoto odstavce (24/72/168 hodin,
-nejvýše tři firmy na běh, týdenní a měsíční stropy) platí dál.
+Úspěšné hledání se opakuje po 24, 72 nebo 168 hodinách. Rezervace, čítač
+běhů a pauza po chybě v `li_hunt_state` chrání před souběhem více PC,
+restart neobchází interval. Od 26. září 2026 je stav **na účet, ne
+sdílený**: `supabase/migrations/20260926190000_li_hunt_po_uctatech.sql`
+přidala `li_hunt_state.hunt_enabled boolean not null default false`, snímla
+omezení jediného řádku a zavedla částečný unikátní index na `account`.
+**Řádek stavu je sám povolení:** `li_claim_hunt(account_key)` vrací `null`,
+pokud účet nemá vlastní zapnutý řádek, takže Lov běží pro každý účet
+zvlášť a druhý účet už nespadne kvůli jednomu sdílenému lease
+(`20260926190000`, funkce `li_claim_hunt` a `li_finish_hunt` mají
+`where account=account_key`). Bezargumentové `li_request_hunt()` si vybere
+účet, který vlastní přihlášený člověk a který má zapnutý vlastní řádek.
+Stav se ze starého jediného řádku přesune na účet z `hunt_account` jen
+jednou, a to idempotentně, takže druhý běh migrace nemůže přesunout stav
+jinam. `hunt_account` zůstává, ale je to výběr účtu pro UI, ne podmínka
+běhu; `li_set_outreach_mode` zapisuje `hunt_enabled` pro účet, kterým
+přepínač právě přepínáš, a `li_discovery_tick` se bez zapnutého účtu
+neptá Edge funkce vůbec. Klient to odpovídá: `lihunt/beh.js` čte stav
+přes `?account=eq.<ucet>`, plánovač v
+`supabase/functions/li-discovery/index.ts:111` pustí všechny účty a
+ruční požadavek jeden, a `preview/moduly/96b-automation-management.js`
+zobrazuje stav účtu, který má obrazovka vybraný, ne stav prvního účtu,
+který odpoví. Ostatní text tohoto odstavce (24/72/168 hodin, nejvýše tři
+firmy na běh, týdenní a měsíční stropy) platí dál.
 Automatický běh zpracuje nejvýše tři nové firmy; týdenní limit je počítaný
 přes posledních sedm dní a placené dotazy mají samostatné měsíční stropy.
 Značka `discovery_completed_at` se zapíše až po uložení všech kontaktů, takže
@@ -100,8 +117,9 @@ hypotézu, chybějící údaje a celý koncept. Import nikdy sám neschvaluje zp
 - 33 testů pomocníka, včetně oddělení režimů, místních klíčů a čekání
   instalátoru na uvolnění profilu při restartu.
 - Další tři testy trvalé patnáctiminutové pauzy po chybě hledání.
-  Sdílený stav neúspěchu kontroluje i importer před získáním další rezervace.
-  Regrese chrání také doplňování leadu před záměnou firmy nebo podpisu jiného účtu.
+  Stav neúspěchu loveného účtu kontroluje i importer před získáním další
+  rezervace. Regrese chrání také doplňování leadu před záměnou firmy nebo
+  podpisu jiného účtu.
 - 48 kontrol sběrače, 69 kontrol bezpečného HTTP, testy párování profilů,
   konců funkcí v rejstříku, důkazů, analýzy, importu, UI a synchronizace.
 - Sestavení localhostu. Režim `discovery` na pomocníkovi byl v té době
@@ -109,12 +127,26 @@ hypotézu, chybějící údaje a celý koncept. Import nikdy sám neschvaluje zp
   skutečný běh zajišťoval backend `li-discovery`. Záznam z 19. září
   popisuje pomocník jako vyhledávajícího, a to už neplatí.
 - 89 kontrol databázového kontraktu v izolovaném PostgreSQL/PGlite, včetně
-  denního intervalu, sdílené pauzy po chybě a trvalého pořadí dotazů.
+  denního intervalu, pauzy po chybě a trvalého pořadí dotazů. Tato sada
+  pustí jen migrace do `0021`, takže pravidla stavu z `20260926190000` necítí;
+  ta drží dva textové testy níže.
 - `plan-test.cjs`, `collector-recurring-test.cjs`, `audit-redirect-test.cjs`:
   střídání služeb, vynechání známých firem před limitem, globální limit,
   chyby API, ochrana před cizím webem po přesměrování a potvrzení HEAD chyby GETem.
 - Testy převodu provozovny na právní název/IČO, komprimovaných odpovědí,
   limitu po rozbalení, znakových sad a neplatného Unicode před uložením JSONB.
+- `node supabase/tests/li-hunt-po-uctatech.cjs` (brána `li-hunt-uctaty`):
+  text nové migrace proti textu té, kterou nahrazuje, a `lihunt/beh.js`
+  nad paměťovou databází se třemi účty. Kromě textu běží i zmutované kopie,
+  které kontrola nesměla pustit.
+- `lihunt/recurring-test.cjs` a `lihunt/pipeline-test.cjs` nesou ve fixture
+  `hunt_enabled` i `account` a filtrují čtení podle účtu. Účet s vypnutým
+  stavem ani účet bez řádku se nerezervuje a nic nezapíše, a běh, který se
+  uprostřed vypne, skončí jako neúspěch. Bez toho by `lihunt/beh.js` směl
+  porovnávat `hunt_enabled` jen na `false`.
+- `node supabase/tests/lead-na-zakazku.cjs` (brána `lead-na-zakazku`): lead na
+  zakázku jako jedna transakce s klíčem idempotence a UI, které nehlásí
+  úspěch před odpovědí serveru.
 
 Schéma ARES bylo ověřeno proti oficiálnímu
 [OpenAPI](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/v3/api-docs).

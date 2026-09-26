@@ -5,20 +5,42 @@ const {proved,retryBatch,untouchedDraft}=require('./beh');
 const plan=require('./plan');
 const {researchFixture}=require('./research-fixture.cjs');
 const {renderBalicek}=require('../zpravy/render');
-function memory(config={},companies=[]) {
+// Stav lovu je od 20260926190000 radek na ucet a radek je sam
+// povoleni. Fixture to rika uprime: loveny ucet ma
+// hunt_enabled:true, cteni filtruje podle uctu a rezervace
+// odmita ucet, ktery zapnuty radek nema, stejne jako
+// li_claim_hunt v migraci. Bez toho by se v beh.js dalo
+// porovnavat jen na false a chyba by prošla.
+function stavLovu(ucet,extra={}){return Object.assign({account:ucet.id,status:'running',run_number:2,run_token:ucet.id+'-lease',hunt_enabled:true,lease_expires_at:new Date(Date.now()+600000).toISOString()},extra);}
+function odesilatel(id){return {id,active:true,owner_user_id:'fixture-owner',segments:[],data:{podpis:'Fixture sender'}};}
+function memory(config={},companies=[],accounts,stavy) {
   const db={li_companies:structuredClone(companies),li_leads:[],li_search_usage:[]};
   const writes=[],finishes=[];
-  const state={status:'running',run_number:2,run_token:'fixture-lease',lease_expires_at:new Date(Date.now()+600000).toISOString()};
-  const sender={id:'fixture-sender',active:true,owner_user_id:'fixture-owner',segments:[],data:{podpis:'Fixture sender'}};
+  const ucety=accounts||[odesilatel('fixture-sender')];
+  const states=stavy||ucety.map(u=>stavLovu(u));
+  const sender=ucety[0];
+  const state=states.find(s=>s.account===sender.id);
+  const filtr=(query,sloupec)=>{const q=new URLSearchParams(query.slice(query.indexOf('?')+1));return q.get(sloupec);};
   const client={
     async cti(table,query='') {
-      if(table==='li_hunt_state')return [structuredClone(state)];
+      if(table==='li_hunt_state'){
+        const wanted=filtr(query,'account');
+        assert.ok(wanted,'hunt state is read per account, not as one shared row');
+        return structuredClone(states.filter(s=>'eq.'+s.account===wanted));
+      }
       if(table==='li_settings')return query.includes('key=eq.hunt_config')?[{key:'hunt_config',value:{...plan.DEFAULTS,regions:['Fixture region'],serviceIds:['leadgen','automatizace'],...config}}]:[{key:'autopilot_stop',value:false},{key:'autopilot_hunt',value:true},{key:'hunt_account',value:sender.id}];
       if(table==='li_targets')return [];
-      if(table==='li_accounts')return [sender];
+      if(table==='li_accounts'){const id=filtr(query,'id');return structuredClone(id?ucety.filter(a=>'eq.'+a.id===id):ucety);}
       return structuredClone(db[table]||[]);
     },
-    async rpc(name,args){if(name==='li_claim_hunt')return 'fixture-lease';assert.equal(name,'li_finish_hunt');finishes.push(args);return true;},
+    async rpc(name,args){
+      if(name==='li_claim_hunt'){
+        const row=states.find(s=>s.account===args.account_key);
+        if(!row||!row.hunt_enabled)return null;
+        return row.run_token;
+      }
+      assert.equal(name,'li_finish_hunt');finishes.push(args);return true;
+    },
     async vloz(table,rows){assert.notEqual(table,'li_jobs','discovery must never create outgoing jobs');writes.push({table,rows:structuredClone(rows)});db[table].push(...structuredClone(rows));},
     async oprav(table,query,patch){writes.push({table,patch:structuredClone(patch)});const row=db[table].find(r=>query==='?id=eq.'+encodeURIComponent(r.id));assert.ok(row);Object.assign(row,patch);},
     async pozadavek(url,options){
@@ -31,7 +53,7 @@ function memory(config={},companies=[]) {
       const patch=JSON.parse(options.body);writes.push({table:'li_leads',patch});Object.assign(row,patch,{zmeneno:new Date().toISOString()});return [structuredClone(row)];
     }
   };
-  return {client,db,writes,finishes,sender,state};
+  return {client,db,writes,finishes,sender,state,states,accounts:ucety};
 }
 (async()=>{
   const originalFetch=global.fetch;global.fetch=()=>{throw new Error('External requests forbidden in recurring regression');};
@@ -108,6 +130,38 @@ function memory(config={},companies=[]) {
       const result=await researchFixture(c,p,options);race.db.li_leads[0].opener='Concurrent human edit';race.db.li_leads[0].zmeneno=new Date().toISOString();return result;
     }});
     assert.equal(raced.updated,0);assert.equal(raced.drafts,0);assert.equal(race.db.li_leads[0].opener,'Concurrent human edit','CAS preserves concurrent human editing');
-    console.log('Recurring integration passed: rotated discovery without provider quotas, no outgoing jobs; blocked research retries without rediscovery, cooldown/manual retry, exact generated text tracking, owner/edit/stage guards, concurrent-edit CAS.');
+    // UCET BEZ POVOLENI NIKDY NEBEZI. Dva ucty, druhy ma
+    // stav bez zapnuti, prvni bezi. Rezervace pro druhy vraci
+    // null, takze se nespusti sbirani, nezapise se nic a neukonci
+    // se vubec nic, presne jak to ma delat li_claim_hunt.
+    const dva=[odesilatel('fixture-sender'),odesilatel('fixture-other')];
+    const vypnuto=memory({},[],dva,[stavLovu(dva[0]),stavLovu(dva[1],{hunt_enabled:false})]);
+    let vypnutoSbirani=0;
+    const preskoceno=await proved(vypnuto.client,dva[1].id,{collect:async()=>{vypnutoSbirani++;return {davka:[]};},audit:async()=>{}});
+    assert.equal(preskoceno.skipped,true,'account with hunt_enabled false is never reserved');
+    assert.equal(vypnutoSbirani,0,'disabled account spends no provider request');
+    assert.equal(vypnuto.writes.length,0,'disabled account writes nothing');
+    assert.equal(vypnuto.finishes.length,0,'disabled account has no lease to finish');
+    // BEZ RADKU VUBEC. Ucet, kteremu nikdo nikdy nezapnul lov,
+    // nema v li_hunt_state zadny radek; cteni jeho radek nenajde.
+    const bezRadku=memory({},[],dva,[stavLovu(dva[0])]);
+    const bezR=await proved(bezRadku.client,dva[1].id,{collect:async()=>assert.fail('missing state row must not start discovery'),audit:async()=>{}});
+    assert.equal(bezR.skipped,true);
+    assert.equal(bezRadku.writes.length,0);
+    // VYPNUTI PRI BEHU. Kdyz se vypinac zmeni po rezervaci, beh
+    // se zastavi, nestihne nic zapsat a skonci neuspesne.
+    const behem=memory();
+    await assert.rejects(()=>proved(behem.client,behem.sender.id,{collect:async()=>{behem.state.hunt_enabled=false;return {davka:[]};},audit:async()=>assert.fail('empty batch needs no audit')}),/Hunt lease expired/);
+    assert.equal(behem.finishes[0].success,false,'revoked hunt ends as failed, not as a success');
+    assert.equal(behem.writes.length,0);
+    // PRVNI UCET BEZI. Stejna pamet, dva ucty, zapnuty je
+    // jen prvni; druhy bez sveho radku se nikdy nespusti.
+    const prvni=memory({},[],dva);
+    let druhyPokus=0;
+    const bezi=await proved(prvni.client,dva[0].id,{collect:async()=>{druhyPokus++;return {davka:[]};},audit:async()=>assert.fail('empty batch needs no audit')});
+    assert.equal(bezi.skipped,undefined,'enabled account is reserved and runs');
+    assert.equal(druhyPokus,1,'enabled account does run');
+    assert.equal(prvni.finishes[0].success,true);
+    console.log('Recurring integration passed: rotated discovery without provider quotas, no outgoing jobs; blocked research retries without rediscovery, cooldown/manual retry, exact generated text tracking, owner/edit/stage guards, concurrent-edit CAS; per-account hunt permission, so an account without an enabled state row is never reserved and a hunt revoked mid-run ends as failed.');
   } finally {global.fetch=originalFetch;}
 })().catch(error=>{console.error(error);process.exitCode=1;});
