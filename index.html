@@ -15127,7 +15127,14 @@ body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
 body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; transition:scale 180ms var(--ease-out); }
+body.plochy .dock .medallion {
+  width:52px; height:52px;
+transition-property: transform, translate, scale, background-color;
+  transition-duration:
+    var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+  transition-timing-function:
+    var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+}
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
 body.plochy .dock .medallion .pecka { display:none; }
 body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
@@ -29329,6 +29336,8 @@ var MODULY = [
       ico: '<circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/>' },
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
+{ jm: 'Board', kam: 'board',
+      ico: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>' },
     { jm: 'Reports', kam: 'report',
       ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
 { jm: 'Leads', kam: 'automation-leads',
@@ -54903,7 +54912,7 @@ function kodFront() {
 var MENU_SKUPINY = [
     { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
     { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
-    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'report', 'automation', 'nastaveni'] }
+{ id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'board', 'report', 'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'automation', 'nastaveni'] }
   ];
 function seskupMenu(videt, edit) {
     var podle = {};

@@ -34210,7 +34210,56 @@ body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
 body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
 body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
 body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
-body.plochy .dock .medallion { width:52px; height:52px; transition:scale 180ms var(--ease-out); }
+/* ZKRACENY ZAPIS TU BRAL PRUZINU A VRACEL STIN, KTERY SMLOUVA ZAKAZUJE.
+
+   DVE PRAVIDLA O NECO NIZS, KTERA MAJI RAJ A ZAMYSLENE:
+   console.css dava medailonu `transform:none !important` a
+   `translate:0 0 !important`, protoze ho v kuzi Surface centruje
+   `left:calc(50% - 26px)` misto etalonova translateX(-50%); kdyby
+   zustaly, medailon by se posunul o pul sirky. Neni to vada, je to
+   cena za jine centrovani. Druhe da stisku `transition-duration:80ms`,
+   tedy --t-stisk, tak jak ma byt, a v prechodu pod ukazatelem nema
+   medailon v teto kuzi zadnou odpoved: etalon.css:3126 meni
+   box-shadow pri :hover, ale ten prepise console.css:74 svym
+   !important, a posun pri :hover z preview/pohyb.css:3207 prepise
+   `translate:0 0 !important`. To je jina vada, nez ta, ktera se opravila
+   tady, a je zapsana v tasks/todo.md jako VIS-13.
+
+   CESTA, KTERA SKUTECNE SEDI, pro pristeho mereni:
+   div.view.on.zpet > div.screen.s-prehled > div.dock.neu-card >
+   button.medallion.menu-spoustec.neu-btn. Selektor `.view.on .dock
+   .medallion` vraci 0 kusu na 1440 i 1920, protoze na stole medailon
+   v doku vykresleny neni (je to zapsane v preview/pohyb.css:3176-3178),
+   a kdo zmeri na 1440, najde jen dva .medallion.static u spoustece
+   hlasu a usoudi, ze chybi. */
+body.plochy .dock .medallion {
+  width:52px; height:52px;
+  /* SEZNAM PRO SURFACE, NE PRO OBE KUZE. ZKRACENY ZAPIS, KTERY TU
+     Drive stal, byl transition:scale 180ms var(--ease-out), tedy seznam
+     vlastnosti, ktery zkrati vsechny ostatni. Toto pravidlo lezi 13 755
+     radku za .medallion v tom samem nevrstvenem <style> a je pozdejsi
+     nez pravidlo v preview/pohyb.css:3195, takze v kuzi Surface vyhralo
+     i bez rovnosti specificity (0,2,1 proti 0,2,1).
+     Zmereno nad sestavenym index.html v Chromiu, 402, oba vzhledy,
+     pohyb povoleny: pred opravou v kuzi plochy Scale 0,18 s a NIC
+     JINEHO, v kuzi sklo box-shadow, transform, scale 0,2 s, 0,2 s,
+     0,23 s.
+     Po prostem smazani zkratky se propis ukazal jiny, tedyhle: medailon
+     je zaroven .neu-btn, takze vyhral seznam z preview/neu.css
+     (background-color, color, border-color, filter, box-shadow,
+     transform) a VRATIL box-shadow, ktery smlouva materiálu v této
+     kůzi zakazuje. Smlouva je napsana v preview/pohyb.css:3179-3188:
+     "V kůži Surface se stín nepřechází vůbec", level se prepne skokem
+     v tomze snimku, kdy zacne posun. Proto se seznam prepisuje tady,
+     ve vrstve, ktera je nad vsim, co by ho mohlo zkratit.
+     Toto neni duplikat vysejsi smlouvy, je to jeji vykonani v kuzi, kde
+     dalsi vrstva jinak vyhrala. */
+  transition-property: transform, translate, scale, background-color;
+  transition-duration:
+    var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
+  transition-timing-function:
+    var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
+}
 body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
 body.plochy .dock .medallion .pecka { display:none; }
 body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
@@ -35755,7 +35804,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
 <p class="slot-cap">Cash</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Nineteen permanent destinations: fourteen plus five LinkedIn automation screens. Secondary tools live inside their owning module. -->
+<div class="ram"><!-- Twenty permanent destinations: fourteen plus five LinkedIn automation screens plus Board. Secondary tools live inside their owning module. -->
 <div class="phone">
   <div class="screen s-nabidka">
     <i class="notch"></i>
@@ -35792,6 +35841,17 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
             <div class="menu-radky">
               <button class="mod" data-go="seo"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="telo"><span class="lbl">SEO</span></span></span></button>
               <button class="mod" data-go="github"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/></svg></span><span class="telo"><span class="lbl">GitHub</span></span></span></button>
+              <!-- Board. Tento sloupec se do 26. září 2026 zaostával za
+                   MODULY: build.py:2154 to při sestavení vypísel jako
+                   "opis nabídky v 02-nabidka.html zaostává o: Board".
+                   Slibovaly ho dvě místa, preview/build.py:209-211 a
+                   docs/15-rozdelovnik-reporty-github.md:52 ("V nabídce
+                   stojí jako Board"), ale ani MODULY, ani MENU_SKUPINY
+                   v preview/moduly/50-system.js o něm neřekly. Pořadí
+                   drží registrace v build.py: board před report. Značka
+                   je z Lucide 1.48.0, icons/layout-dashboard.svg, ISC,
+                   stejně jako v MODULY. -->
+              <button class="mod" data-go="board"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="telo"><span class="lbl">Board</span></span></span></button>
               <button class="mod" data-go="report"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Reports</span></span></span></button>
               <button class="mod" data-go="automation-leads"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5M17.5 17v4M15.5 19h4"/></svg></span><span class="telo"><span class="lbl">Leads</span></span></span></button>
               <button class="mod" data-go="automation-sends"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m20 4-16 7 5 2 2 5z"/><path d="M9 13 20 4"/></svg></span><span class="telo"><span class="lbl">Sends</span></span></span></button>
