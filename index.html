@@ -803,8 +803,8 @@ z-index: -1;
 .lever.skinPrepinac:hover .kotouc { box-shadow: 0 0 0 var(--w-s) var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek); }
 .volic .seg:hover:not(.on) { color: var(--ink); }
 .slot:hover .nm,
-  .mod:hover .lbl,
   .back:hover { color: var(--ink); }
+.mod:hover:not(:has(> .q-polozka.klik:hover)) .lbl { color: var(--ink); }
   .back:hover svg { stroke: var(--ink); }
 .mod .lbl { transition: color var(--t-navrat, 0.25s) var(--ease); }
 .psaci:hover { border-bottom-color: var(--ink-3); }
@@ -5911,6 +5911,12 @@ body.plochy .q-plotna:is(.stisk, :active, .je-stisk) {
 body.plochy .q-plotna.je-najeti {
   background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-plotna:hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
+    background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
+    background-clip: padding-box, padding-box, border-box;
+  }
 }
 body.plochy .q-kotouc::after { background-image: var(--sk-lic); }
 body.plochy .q-napoveda .text,
@@ -14932,7 +14938,7 @@ body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
   min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
   font:inherit; font-size:14px; line-height:20px; font-weight:600; border:0; border-radius:var(--neu-radius-s);
   background:var(--neu-face) !important; color:var(--neu-ink); box-shadow:var(--neu-key) !important; cursor:pointer;
-  transition:transform 140ms ease;
+transition:background-color var(--t-ovladac) var(--ease-inout),color var(--t-ovladac) var(--ease-inout),border-color var(--t-ovladac) var(--ease-inout),filter var(--t-stav) var(--ease-out),box-shadow var(--t-stisk, 0.08s) var(--ease-inout),transform var(--t-stisk, 0.08s) var(--ease-inout);
 }
 body.plochy.plochy :is(.q-btn,.neu-btn,.neu-btn-primary,.slot) {
   border-radius:var(--neu-radius-s);
@@ -14994,6 +15000,11 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:di
   body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
     background:var(--neu-selected);
     border-color:var(--neu-selected-border);
+  }
+}
+@media (hover:hover) {
+  body.plochy.plochy :is(.neu-btn,.neu-btn-primary,.q-btn:not(.plny,.tichy,.text,.holy,.povel,.posuv,.skin,.drzeni)):not(:disabled):not([aria-disabled="true"]):hover {
+    filter:brightness(1.06);
   }
 }
 body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
@@ -15496,7 +15507,7 @@ body .s-github .contribution-data summary { min-height: 44px; display: flex; ali
 body .s-github .contribution-data .contribution-days { max-height: 320px; overflow-y: auto; }
 body .s-github .contribution-data table { width: 100%; border-collapse: collapse; }
 body .s-github .contribution-data caption { padding: 8px; text-align: left; color: var(--ink-3); }
-body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule-d); text-align: left; }
 body .s-github .contribution-data td { text-align: right; font-variant-numeric: tabular-nums; }
 body .chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 body .chart-heading h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
@@ -15513,6 +15524,14 @@ body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 
   body :is(.kresba,.graf-legenda,.graf .bars) *,
   body :is(.kresba,.graf-legenda,.graf .bars) { animation:none !important; transition:none !important; }
   body .kresba .data { mask:none !important; }
+}
+body .graf-tabulka table { border-spacing: 0; font-size: inherit; line-height: inherit; }
+body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td) {
+  font-size: inherit;
+  line-height: inherit;
+}
+body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
+  border-top: var(--w-s) solid var(--rule-d);
 }
 body.app .s-klienti .q-btn, body.app .s-klienti .q-polozka { min-height: 48px; }
 body.plochy .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: 28px; width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
@@ -15611,6 +15630,10 @@ body.plochy .s-pipeline .pipeline-switch button,
 body.plochy .s-pipeline .pipeline-stages button { min-height: 44px; min-width: 44px; border: 1px solid transparent; padding: 8px 6px; border-radius: var(--neu-radius-s); color: inherit; background: transparent; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 body.plochy .s-pipeline .pipeline-switch button[aria-pressed="true"],
 body.plochy .s-pipeline .pipeline-stages button[aria-pressed="true"] { border-color: var(--neu-table-border); }
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .s-pipeline .pipeline-switch button:hover,
+  body.plochy .s-pipeline .pipeline-stages button:hover { background: var(--dotek); }
+}
 body.plochy .s-pipeline .pipeline-stages { display: flex; gap: 16px; overflow-x: auto; padding: 4px; }
 body.plochy .s-pipeline .pipeline-stages button { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; }
 body.plochy .s-pipeline .pipeline-stages span { font-variant-numeric: tabular-nums; }
@@ -15859,7 +15882,7 @@ body.app.plochy.plochy :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-tab
   background-image:none !important;
   box-shadow:none !important;
 }
-body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) :is(thead,th),
+body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) thead th,
 body.app.plochy.plochy :is(.lbl,.head-line):has(+ table.q-tabulka) {
   border-color:transparent !important;
   background:transparent !important;
@@ -16479,7 +16502,23 @@ font-size: 8pt;
         <div data-p="hlavicka" hidden></div><div data-p="napoveda" hidden></div><div data-p="prazdno" hidden></div>
         <div class="mods" data-p="mods"></div>
       </div>
-      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
+      <!-- Zásady soukromí, docs/29-appstore.md:87 a :237. Tlačítko je
+           stejné jako sousední v .pr-quicklinks a stejně jako ony má
+           data-go, který globální delegace v app.js:2003-2007 obsluhuje.
+           Cíl je jméno pohledu z OBRAZOVKY; stejný cíl vystavuje Index
+           v build.py:1373-1381.
+
+           V KŮŽI SURFACE TU NENÍ VIDĚT, A TO JE V POŘÁDKU. Sidebar
+           .console-aside v téhle kůži schovává console.css:159 a ve
+           dvou sloupcích znovu :290, a body.plochy si appka nasazuje
+           vždy (app.js:2293). Změřeno v Chromium na sestaveném
+           index.html 26. září 2026, 1440 i 402: box [0,0,0,0], vedle
+           dvou panelů fronty a listu, které v téhle kůži schovává
+           stejné pravidlo. Cesta, kterou v Surface fakticky funguje,
+           je Nastavení → Index → Privacy policy (dvě kliky na obou
+           šířkách, obě kůže). Žádný kůže-Surface hack to neřeší:
+           odhalovat schovaný aside by vrátilo i frontu a listu. -->
+      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button><button class="q-btn" data-go="soukromi">Privacy policy</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
       <aside class="deska-bok" data-p="nabidkaFronty"></aside>
       <aside class="deska-bok" data-p="nabidkaLista"></aside>
     </div>
@@ -45833,7 +45872,8 @@ function tabulka(host, radky, o) {
     var sou = document.createElement('summary');
     sou.textContent = v.nadpis || 'Data';
     det.appendChild(sou);
-    var tab = document.createElement('table');
+var tab = document.createElement('table');
+    tab.className = 'q-tabulka';
     if (v.nadpis) {
       var cap = document.createElement('caption');
       cap.textContent = String(v.nadpis);
@@ -67139,7 +67179,9 @@ function radekMistniho(x, dnu) {
       '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
       '</span><span class="akce"><span class="q-chip mala">' +
-      esc(stavJmeno(x.stage)) + '</span></span></div>' + detailLeadu(x, dnu);
+      esc(stavJmeno(x.stage)) + '</span>' +
+cipAkce('mujZakazka', x.id, 'Make it a job', false) +
+      '</span></div>' + detailLeadu(x, dnu);
   }
 function jmenoMistniho(id) {
     var nalezeno = '';
@@ -67389,6 +67431,46 @@ var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
       rekni(result.refresh_failed ? 'Message approved and queued. Refresh Papayai to show the updated queue.' : 'Message approved and queued. Your helper will send this exact text when sending is available.');
     }).catch(function (error) { rekni(error.message || 'Could not approve and queue the message.'); });
   }
+var jobKeys = {}, creatingJobs = {};
+  function klicZakazky(lead) {
+    if (!jobKeys[lead.id]) jobKeys[lead.id] = liId('lk');
+    return jobKeys[lead.id];
+  }
+  function leadToJob(lead) {
+    if (creatingJobs[lead.id]) return creatingJobs[lead.id];
+    var auth = window.Etalon.ucet, sklad = window.Etalon.sklad;
+    var identity = accessIdentity(), key = klicZakazky(lead);
+    if (!auth || !auth.token()) return Promise.reject(new Error('Sign in first.'));
+    if (!sklad || !sklad.srovnej || !sklad.stahni) return Promise.reject(new Error('Synchronization is unavailable. Reload Papayai before creating the job.'));
+    if (sklad.stav && sklad.stav().bezi) return Promise.reject(new Error('Synchronization is running. Wait for it to finish, then create the job.'));
+var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
+      if (sync && sync.veta || D.fronta && D.fronta().length) throw new Error('Save synchronization has not completed. Resolve it before creating the job.');
+      if (identity !== accessIdentity()) throw new Error('Your session changed. Open the lead again.');
+      return window.fetch(auth.adresa() + '/rest/v1/rpc/li_lead_to_job', {
+        method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},
+        body:JSON.stringify({lead_key:lead.id,request_key:key})
+      });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+if (!response.ok) throw new Error(typeof body.message === 'string' ? body.message.slice(0,300) : 'The job could not be created from this lead.');
+        if (!body.zakazka_id) throw new Error('The server did not confirm the job. Refresh before trying again.');
+        delete jobKeys[lead.id];
+        if (identity !== accessIdentity()) { body.refresh_failed=true; return body; }
+        return Promise.resolve(sklad.stahni(false)).then(function (refresh) { if (refresh && refresh.veta) body.refresh_failed=true; return body; }, function () { body.refresh_failed=true; return body; });
+      });
+    });
+    creatingJobs[lead.id] = request;
+    request.then(function () { delete creatingJobs[lead.id]; }, function () { delete creatingJobs[lead.id]; });
+    return request;
+  }
+  function udelejZakazku(lead) {
+    leadToJob(lead).then(function (r) {
+      var cislo = r.cislo || r.zakazka_id;
+      rekni(r.refresh_failed ? 'Job ' + cislo + ' created. Refresh Papayai to show it.'
+        : (r.already ? 'This lead already had job ' + cislo + '. Nothing was duplicated.'
+                     : 'Job ' + cislo + ' created from this lead.'));
+    }).catch(function (error) { rekni(error.message || 'Could not create a job from this lead.'); });
+  }
 function obsluzMistni(el, t) {
     var akce = t.dataset.akce || '';
 if (akce === 'lauRetry') {
@@ -67450,6 +67532,12 @@ var fronta = liArr('li_leads');
     }
     if (akce === 'mujVyloucit') {
       otevriEditor(el, 'li_leads', id, 'duvod', 'Why exclude', '');
+      return true;
+    }
+    if (akce === 'mujZakazka') {
+      var lZakazka = liNajdi('li_leads', id);
+      if (!lZakazka) { rekni('That lead is not here anymore.'); return true; }
+      udelejZakazku(lZakazka);
       return true;
     }
     if (akce === 'mujSchvalit') {
@@ -67737,7 +67825,9 @@ function input(name, label, type, required) {
       if (document.hidden || pollBusy || !auth || !auth.token()) { pollTimer = setTimeout(tick,10000); return; }
       pollBusy = true;
       var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); },15000);
-      window.fetch(auth.adresa() + '/rest/v1/li_hunt_state?select=status,detail,last_started_at,last_finished_at,last_success_at,requested_at&limit=1',{signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Hunt status is unavailable. Apply the LinkedIn migrations.'); return r.json(); }).then(function (states) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = huntStatus(states[0],f.liConfig || {}); }).catch(function (e) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = e.message; }).finally(function () { clearTimeout(timeout); pollBusy = false; pollTimer = setTimeout(tick,10000); });
+var field = f.elements.namedItem('huntAccount'), account = field ? String(field.value || '').trim() : '';
+      if (!account) { clearTimeout(timeout); pollBusy = false; f.querySelector('[data-li-hunt-state]').textContent = 'Choose a sender account to see its discovery status.'; pollTimer = setTimeout(tick,10000); return; }
+      window.fetch(auth.adresa() + '/rest/v1/li_hunt_state?select=status,detail,last_started_at,last_finished_at,last_success_at,requested_at&account=eq.' + encodeURIComponent(account) + '&limit=1',{signal:controller.signal,headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token()}}).then(function (r) { if (!r.ok) throw new Error('Hunt status is unavailable. Apply the LinkedIn migrations.'); return r.json(); }).then(function (states) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = huntStatus(states[0],f.liConfig || {}); }).catch(function (e) { if (h.isConnected) f.querySelector('[data-li-hunt-state]').textContent = e.message; }).finally(function () { clearTimeout(timeout); pollBusy = false; pollTimer = setTimeout(tick,10000); });
     }
     pollTimer = setTimeout(tick,0);
   }

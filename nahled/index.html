@@ -3144,16 +3144,32 @@ body.plochy .skupina { background: var(--panel-a); }
      drážky tmavší než tuš 2, viz --ink-volic u skinů. */
   .volic .seg:hover:not(.on) { color: var(--ink); }
 
-  /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
-     zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
-     když dosedne.
-     Značka v nabídce to podle výčtu výjimek výš měla dostat od začátku,
-     jenže pravidlo chybělo, takže mřížka šestnácti modulů byla jediné
-     místo v appce, kde myš nedostala žádnou odpověď. Na telefonu se tím
-     nemění nic, celý oddíl platí jen pro skutečné ukazovátko. */
+  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
+     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne.
+     Na telefonu se tím nemění nic, celý oddíl platí jen pro skutečné
+     ukazovátko. */
   .slot:hover .nm,
-  .mod:hover .lbl,
   .back:hover { color: var(--ink); }
+  /* ZNAČKA V NABÍDCE ODPOVÍDÁ VÝPLNÍ, NE BARVOU. Tohle pravidlo dřív
+     svítilo na popisek i tehdy, když ukazatel stál na dlaždici, takže
+     jeden gest dával dvě odpovědi: barvu tady a výplň na dlaždici
+     (preview/knihovna.css:3326, v kůži Surface
+     preview/console.css:173). Barva je přitom v kůži Surface inertní,
+     protože preview/console.css:176 dává .lbl color: inherit !important
+     a barvu už má z preview/console.css:171, tedy výplň je jediný živý
+     kanál všude a barva je druhá odpověď jen ve skle. Vylučuje se tedy
+     přesně tehdy, když je ukazatel na dlaždici, stejně jako Přehled
+     vylučuje svou dlaždici v preview/console.css:144 a 146 přes
+     .pr-dlazdice:not(:hover) uvnitř :has(.pr-dlazdice:hover). Vzorec je
+     z repu, nový není.
+     Změřeno na nedostupované položce .mods .mod:not(.je-aktualni),
+     Nabídka, 1440, čtyři kombinace, 600 ms po najetí a matches(:hover)
+     ověřené při každém čtení: výplň se mění ve všech čtyřech, barva se
+     nemění nikde, klidové hodnoty se nemění a síla výplně zůstává ta,
+     jaká je, tedy --dotek 0,04 a 0,08 ve skle a color-mix(--neu-selected
+     55%) 0,060 a 0,067 v kůži Surface. Kanál je jeden, síla podle
+     materiálu, jak je záměr tokenu --dotek. */
+  .mod:hover:not(:has(> .q-polozka.klik:hover)) .lbl { color: var(--ink); }
   .back:hover svg { stroke: var(--ink); }
   /* Rozsvícení a pohasnutí trvá stejně dlouho jako u slotu. Stojí to
      tady, a ne u komponenty, protože bez ukazovátka se to nikdy
@@ -12252,6 +12268,33 @@ body.plochy .q-vypinac::before {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
+/* TADY JE JEDNO MISTO, KDE MAJI DVA RECEPTY SVOJ DOBU A OBE MAJI RAJ.
+   Tento zapis dava posunu a stinu --t-stisk, tedy 0,08 s. Opet o pet
+   variantu staci jiny, coz je pruzina: preview/pohyb.css:2877 az 2890 da
+   .q-btn.plny, .q-btn.tichy, .q-fab a .q-klavesa transform a translate
+   pres --t-pruzina-karta, tedy 270 ms, s --pruzina-karta
+   cubic-bezier(0.24, 1.26, 0.4, 1). Tokeny jsou v preview/pohyb.css:186
+   a 195. Zmereno na sestavene appce v kuzi Surface, 1440, nejete vynuceno
+   mysi: .q-btn.tichy ma transform 0.27s a .q-btn.obrys, ktery v te
+   skupine neni, ma 0.08s. Pomer je 3,4 na jeden a je to tentyz typ
+   tlacitka.
+
+   NEMENIT, prosim. Nejde o rozpor, ale o dve ruzne fyziky. Pruzina je
+   navrat odskoku klavesy, ktera se musi vzit a dosahnout, a 270 ms je
+   doba, za kterou to zvukove a opticky splyne. Stisk je okamzity, at
+   vrzne, a 80 ms je doba, za kterou prst vypocita, ze to zabehl. Sjednotit
+   by znamenalo bud stisk 270 ms, coz je pomale, nez trva zpetej vazba
+   stisku, nebo zvednuti 80 ms, coz zrusi odskok, ktery je jedina vec,
+   ktera dava klavese pocit, ze je fyzicka.
+
+   POZOR NA VRSTVY, PROTOZE TADY PORADI NEFUNGUJE. Pravidlo pruziny lezi
+   v preview/pohyb.css, tedy v druhem bloku skladaneho indexu, zatimco
+   tento zapis lezi v prvnim, v preview/knihovna.css, ktery build.py:2028
+   az 2034 sklada jeste pred nim. Pruhina presto vyhrava, protoze ma vyssi
+   vahu, (0,4,1) proti (0,3,1) na body.plochy.plochy :is(...). Je to
+   jedine misto v cely kuzi ovladacu, kde poradi vrstev vedle a rozhoduje
+   vaha, takze kazda dalsi oprava v teto oblasti musi pocitat s vahou, ne s
+   umistenim v souboru. */
 body.plochy .q-btn.plny,
 body.plochy .q-klavesa,
 body.plochy .q-fab {
@@ -14821,6 +14864,19 @@ body.plochy .q-plotna:is(.stisk, :active, .je-stisk) {
 body.plochy .q-plotna.je-najeti {
   background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
+}
+/* Hajek bez dvojce. Recept, ktery popisuje komentar vyse, mel ve dvou
+   kusech: .je-najeti pro pult a :hover pro mys. Druhy kus chybel, takze
+   plotna (Save, 120x52 na Knihovne) byla klikaci bez nejete; mereno nad
+   sestavenou appkou, Knihovna 1440, :hover vynuceno mysi, obe kuze i obe
+   vzhledy: ZMENA ZADNA. Zapis je taz ctvrti z K8, stejny jako u
+   .q-btn.plny a .q-fab (3547 a 3552) a drzi shape, ktery zadava pravidlo
+   6060, takze vyska plotny ani jeji prumer se nepohybuji. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-plotna:hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
+    background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
+    background-clip: padding-box, padding-box, border-box;
+  }
 }
 /* Kotouč knoflíku a střed načítacího kotouče jsou líc, ne materiál
    desky: mají obrácený spád, aby se od prstence odlišily i bez stínu. */
@@ -33889,7 +33945,20 @@ body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
   min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
   font:inherit; font-size:14px; line-height:20px; font-weight:600; border:0; border-radius:var(--neu-radius-s);
   background:var(--neu-face) !important; color:var(--neu-ink); box-shadow:var(--neu-key) !important; cursor:pointer;
-  transition:transform 140ms ease;
+  /* JEDEN RYTMUS STAVU, JAKY MA KNIHOVNA. Drive stalo zapsane
+     transition:transform 140ms ease, tedy jedina vlastnost a jedina doba
+     cislem. V kuzi Surface se tim podklad, stin ani barva prechodit nemohly,
+     protoze v seznamu nebyly, a nejete pod ukazatelem v kuzi skocily. Mereno
+     na Commandu (q-btn.obrys, ukony 1440, kuzi Surface i sklo): sklo nese
+     prechod background-color 0.25 s a nejete da vypocitatou vrstvu --dotek
+     na 0,04, Surface nese prechod transform 0.14 s a pri :hover se nemeni
+     nic. Prebira se zapis knihovna.css:3507 az 3513: --t-ovladac 0.25 s na
+     barvu a stin, --t-stisk 0.08 s na posun. Filter ma --t-stav 0.15 s,
+     protoze tak ho uz nesou ostatni ovladace v kuzi (mereno na q-btn.tichy,
+     obrazovka Provoz) a etalon.css:8367 da nejete plne klavesy prave filtrem.
+     Sto osmdesat ms na posun tim odchazi, protoze knihovna ma posun na 0.08 s
+     uz od vlny 18. */
+  transition:background-color var(--t-ovladac) var(--ease-inout),color var(--t-ovladac) var(--ease-inout),border-color var(--t-ovladac) var(--ease-inout),filter var(--t-stav) var(--ease-out),box-shadow var(--t-stisk, 0.08s) var(--ease-inout),transform var(--t-stisk, 0.08s) var(--ease-inout);
 }
 /* A hover fill is paint inside a physical face, never a rectangular layer
    laid over rounded plastic. Keep each family rounded and clip every state to
@@ -33960,6 +34029,29 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:di
   body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
     background:var(--neu-selected);
     border-color:var(--neu-selected-border);
+  }
+}
+/* KLIEC BEZ VARIANTY NEBO OBRYSK DAVY KLADU, NE ODRAZKOVY PLATEK.
+   Vyse se prece psalo, ze klic nema vlastni podklad: :is(.q-btn) v tomhle
+   souboru dostava --neu-face a stin --neu-key. Podklad s !important ale
+   zablokuje kazde najete, ktere chce barvu, takze vypis knihovna.css:3314
+   (background: var(--dotek) na .q-btn.obrys) v kuzi nehraje. Mereno nad
+   sestavenou appkou, ukony 1440, obe kuze, :hover vynuceno mysi: q-btn.obrys
+   (Command, 239x40) ZMENA ZADNA, zatimco ve skle stejne tlacitko da
+   background-color na 0,04. Tady se tedy nepouziva podklad, ale filtr, presne
+   jak etalon.css:8367 dela u plneho tlacitka, a se stejnou hodnotou 1,06.
+   Filtr hraje i stisk, coz je zmerene na plne klavese (etalon.css:8367).
+   Toto pravidlo pokryva vsechny varianty, ktere dnes v kuzi nemaji zadne nejete:
+   obrys, stin, duch a klic bez varianty (prepinac kuzi, 239x44, na 33 obrazovkach).
+   Vylouceny jsou jen ty, ktere uz nejete maji: plny (filtr), tichy, text,
+   holy a pill.ghost (::before), povel, posuv a skin (posun nebo otoceni),
+   drzeni (vypnuty, nesmi nic slibovat). Stejne se tim spravi .neu-btn a
+   .neu-btn-primary, 17 kusu na obrazovkach Nabidky, SEO, Pipeline a Klient
+   plus: nesou v tomhle souboru stejny klidovy material z pravidla 117, ale
+   nejete nemely zadnectl. */
+@media (hover:hover) {
+  body.plochy.plochy :is(.neu-btn,.neu-btn-primary,.q-btn:not(.plny,.tichy,.text,.holy,.povel,.posuv,.skin,.drzeni)):not(:disabled):not([aria-disabled="true"]):hover {
+    filter:brightness(1.06);
   }
 }
 body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
@@ -34535,7 +34627,7 @@ body .s-github .contribution-data summary { min-height: 44px; display: flex; ali
 body .s-github .contribution-data .contribution-days { max-height: 320px; overflow-y: auto; }
 body .s-github .contribution-data table { width: 100%; border-collapse: collapse; }
 body .s-github .contribution-data caption { padding: 8px; text-align: left; color: var(--ink-3); }
-body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule-d); text-align: left; }
 body .s-github .contribution-data td { text-align: right; font-variant-numeric: tabular-nums; }
 body .chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 body .chart-heading h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
@@ -34549,11 +34641,105 @@ body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 
   body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] .graf-legenda { width: 100%; }
 }
 
+/* DŮVOD JENHODNÍHO SLOVA NA TOMHLE ŘÁDKU. Zde stalo var(--rule), a ten
+   token v repu existuje, ale jen uvnitr tohoto prepisu:
+
+     body:is(.plochy,.skin-den,.skin-noc)
+       :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,
+           .graf-legenda,.graf-bublina,.graf-pilulka) { --rule: var(--chart-grid); ... }
+
+   .contribution-days v tom vyctu neni, takhle se k neemu nedostane a
+   zdedi od korene, kde --rule nikdo nedefinuje. Zkratka je pak neplatna
+   pri vypoctu, border-bottom-style spadne na none a radek se vykresli
+   bez linky, prestoze ji autor chtel a napsal ji. Zmereno nad sestavenym
+   index.html, Chromium, 1440, oba skiny, na druhem radku: border-bottom-width
+   0px a border-bottom-style none. Po vlozeni toho sameho prepisu primo na
+   .contribution-days vyskočí border-bottom-width na 1px a style na solid,
+   takže pricina je potvrzena a nejde o zadani.
+
+   Proto --rule-d a ne --rule. --rule-d je token pro delitko radku, ktery
+   existuje globálne (v Dni rgba(0,0,0,0.12), v Noci rgba(255,255,255,0.12))
+   a uvnitr grafovych hostu se sam prepise na --chart-rule. Tady se tedy
+   v obou kuzich vykresli, a kdyby se .contribution-days jednou dostal do
+   vyctu vyse, vezme si automaticky chartovy token misto dvoji pravidla.
+   Oprava je jedno slovo; pravidlo pro owner zustava v tez vrstve, kde je
+   dnes, a token se nedeklaruje globalne.
+
 /* Motion reveals hierarchy only. Reduced motion keeps the complete final plot. */
 @media (prefers-reduced-motion:reduce) {
   body :is(.kresba,.graf-legenda,.graf .bars) *,
   body :is(.kresba,.graf-legenda,.graf .bars) { animation:none !important; transition:none !important; }
   body .kresba .data { mask:none !important; }
+}
+
+/* ============================================================
+   DATOVA TABULKA POD GRAFEM, .graf-tabulka
+
+   PROČ TADY A NE V grafy.css. Vrstva grafy stoji ve VRSTVY pred
+   neu.css, takze pravidlo v ni by se dalo prepsat; tahle vrstva
+   skladane za neu.css i console.css, takze je nad vsim, co dnes
+   zna o .graf-tabulka cokoli. Stejna vrstva vlastni i druhou
+   grafovou tabulku, .s-github .contribution-data vyse, takze obe
+   maji jednoho ownera misto dvoch ruznych pravidel ve dvou vrstvach
+   (docs/48, sedmibodova smlouva: jeden explicitni kontrakt, ne
+   dalsi globalni karta).
+
+   TABULKA MELA MEZERU, NE ZNAKU. Meralo nad sestavenym index.html,
+   Chromium, 402 i 1440, oba skiny, view vyhled (Runway): border-spacing
+   2px, tedy prohlizecova vychozi hodnota pro border-collapse: separate,
+   ktery nikdo nenastavil. Ramecky sousednich radku lezely 2,0 bodu od
+   sebe, vizarila se vyska 21,0 bodu na radek, a mezi nimi nebylo ani
+   linky, stinu, ani zebry. Prohlizecova mezera neni znameni, je to
+   vedlejsi učinek.
+
+   DVA KROKY, SPOLU, A OBĚ JSOU ZAMĚŘENÉ. border-spacing: 0 zavírá tu
+   vedlejší mezeru a border-top ji nahrazuje naměřitou linkou. Kdyby šel
+   samotný border-spacing, mezera by zmizela a řádek by se jen sesypal
+   na 19 bodů bez znamení. Kdyby šel samotný border-top, řádek by
+   narostl o bod a prohlížečová mezera by zustala, tedy řádky by byly
+   o bod vyšší a pořád ve dvoubodové díře. Naměřeno na Runway, 402, 1440
+   i 1920, oba skiny, s oběma kroky: výška řádku 21,0 na 22,0 bodu,
+   výška tabulky 299 na 284 bodů, mezera mezi rámečky dvou sousedních
+   řádků 2,0 na 0,0 bodu a borderTopWidth druhého řádku 0px na 1px.
+
+/* Prohlizecova vychozi border-spacing: 2px tady byla nehoda, ne znameni:
+   dvanast par sourozencu po dva body od sebe, coz pravidlo 2 v
+   preview/kompozice.js (zebrik) zapisuje jako kbelik 2.0, tedy jako
+   mezeru MIMO zebrik 8/16/24/40/48/72. Vsechny ostatni datove tabulky v
+   appce maji border-spacing: 0 z preview/neu.css; tahle byla jedina, ktera
+   ne. Zmereno na Runway, 1920, oba skiny, po oprave: zebrik 4 na 3 a
+   zebrikKde z ["6.0 (21x)","2.0 (12x)","20.0 (1x)","111.5 (1x)"] na
+   ["6.0 (21x)","20.0 (1x)","111.5 (1x)"]. Pin cisla v
+   preview/kompozice-motion-test.cjs byl posunut na tri spolu s
+   vysvetlenim, protoze se opravila mezera, ne protoze by kontrola slabla. */
+/* TRIDA q-tabulka PRINASI I TYPOGRAFI, A TU NEPATRI. Mereno na sestavenem
+   index.html, Chromium, 402, 1440 i 1920, oba skiny: pred tridou nesla
+   tabulka zděděné font-size 14px a line-height 21px, tedy sazbu grafu.
+   Trida ji pres q-tabulka (preview/knihovna.css:1245 a :1248) prevedla na
+   var(--t5) a var(--t5-lh), coz je 20,3px na td a 17,4px na th, a tim
+   prinesla do obrazovky DVE nove hodnoty prokladu, z nichz jedna nelezi na
+   nasobku 4. Proto pravidlo 5 kompozice (proklady a rastr 4) hlásilo na
+   Runway i Cash prkl 11 na 13 a r4 8 na 9, ve vsech trech sirkach.
+   Grafova tabulka ma mit grafovou sazbu, ne sazbu datove tabulky, a
+   vlastnictvi bez typografie, takze se vraci pouze ta.
+
+   VRSTVA. Toto je v chart-design.css, ne v grafy.css a ne v premium.css:
+   pravidlo zpetne prebirajici typografii musi byt ve stejne vrstve, ktera
+   ji poskytla, jinak by pri nejblizsi zmene v knihovna.css zmizelo. */
+body .graf-tabulka table { border-spacing: 0; font-size: inherit; line-height: inherit; }
+/* Vaznost. Toto musi vyhrat preview/surface.css:284, ktery dava bunkam
+   datove tabulky v kuzi plochy line-height: 1.45, tedy 20,3 bodu pri
+   pismu 14, a ma vaznost (0,4,1). Tady je proto selektor
+   body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td),
+   tedy (0,4,3): dve plochy, graf-tabulka, q-tabulka, a telo, th nebo td.
+   Bez q-tabulka v selektoru by vaznost vysela a pravidlo by neplatilo, coz
+   se da poznat jedině merenim, ne ctenim. */
+body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td) {
+  font-size: inherit;
+  line-height: inherit;
+}
+body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
+  border-top: var(--w-s) solid var(--rule-d);
 }
 
 /* Wide working consoles: a raised chassis with inset records and mechanical keys.
@@ -34665,6 +34851,38 @@ body.plochy .s-pipeline .pipeline-switch button,
 body.plochy .s-pipeline .pipeline-stages button { min-height: 44px; min-width: 44px; border: 1px solid transparent; padding: 8px 6px; border-radius: var(--neu-radius-s); color: inherit; background: transparent; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 body.plochy .s-pipeline .pipeline-switch button[aria-pressed="true"],
 body.plochy .s-pipeline .pipeline-stages button[aria-pressed="true"] { border-color: var(--neu-table-border); }
+
+/* PREPINAC A RAD ETAP SI DOSUD NEODPOVIDALI NA UKAZATEL.
+   Pravidlo vyse (106 a 107) dava obema sadam v kuzi Surface cil 44x44,
+   pruhledny ramecek a cursor: pointer, takze ukazatel slibuje kliknuti, a
+   plocha nereagovala nikdy. Zmereno nad sestavenou appkou na obrazovce
+   Pipeline, sirky 402, 1024 a 1440, obe kuzim nejete vynuceno mysi:
+   kuzi Surface ZMENA ZADNA ve vsech sesti mereni. V kuzi sklo stejne tlacitka
+   meri 19x19 a cursor: default, coz je vedoma volba maleho ovladace ve skle,
+   proto je recept omezeny na body.plochy a sklo zustava beze zmeny.
+   Vypln je --dotek, stejny token a stejny zapis jako u .q-polozka.klik:hover
+   v preview/knihovna.css:3326, tedy bez nove barvy, nove doby i noveho stinu.
+   SKUTECNY :hover JEN S UKAZATELEM, A NE KVULI VKUSU, KVULI DOTYKU.
+   Bez toho obalky by na dotyku zustala zvyraznena po tuknuti, coz hlida
+   zkouska "po t'uknuti nezustava prilepene zvyrazneni" v preview/projdi.js.
+   Stejnou podminku ma v knihovna.css kazde nejete na ukazatel, takze dalsi
+   agent, ktery bude doplnovat recepty, ji najde v jednom miste a nemusi ji
+   hledat znovu.
+
+   PRED TOUTO OPRAVU NEBLO ZADNE :hover PRAVIDLO PRO TYTO DVE SADY V REPU.
+   Overeno grepem pres cely repozitar, ne prohledanim dvou souboru: grep
+   -rn 'pipeline-switch|pipeline-views' hleda :hover ve vsech souborech
+   preview/ a nenasel ani jednu shodu. Kdo tohle bude cist za rok, at si
+   nedomysli, ze pravidlo stale lezi nekde jinde.
+
+   Obe sady jsou spolu na jednom pravidle, protoze jedno pravidlo je delilo
+   i to, co je klidove, na 106 a 107. Oprava, ktera by pokryla jen prepinac a
+   ne rad etap, by nechala dve vedle sebe stojici rady tlacek, z nichz jedna
+   odpovida a druha ne. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .s-pipeline .pipeline-switch button:hover,
+  body.plochy .s-pipeline .pipeline-stages button:hover { background: var(--dotek); }
+}
 body.plochy .s-pipeline .pipeline-stages { display: flex; gap: 16px; overflow-x: auto; padding: 4px; }
 body.plochy .s-pipeline .pipeline-stages button { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; }
 body.plochy .s-pipeline .pipeline-stages span { font-variant-numeric: tabular-nums; }
@@ -35585,7 +35803,23 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
           </section>
         </div>
       </div>
-      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
+      <!-- Zásady soukromí, docs/29-appstore.md:87 a :237. Tlačítko je
+           stejné jako sousední v .pr-quicklinks a stejně jako ony má
+           data-go, který globální delegace v app.js:2003-2007 obsluhuje.
+           Cíl je jméno pohledu z OBRAZOVKY; stejný cíl vystavuje Index
+           v build.py:1373-1381.
+
+           V KŮŽI SURFACE TU NENÍ VIDĚT, A TO JE V POŘÁDKU. Sidebar
+           .console-aside v téhle kůži schovává console.css:159 a ve
+           dvou sloupcích znovu :290, a body.plochy si appka nasazuje
+           vždy (app.js:2293). Změřeno v Chromium na sestaveném
+           index.html 26. září 2026, 1440 i 402: box [0,0,0,0], vedle
+           dvou panelů fronty a listu, které v téhle kůži schovává
+           stejné pravidlo. Cesta, kterou v Surface fakticky funguje,
+           je Nastavení → Index → Privacy policy (dvě kliky na obou
+           šířkách, obě kůže). Žádný kůže-Surface hack to neřeší:
+           odhalovat schovaný aside by vrátilo i frontu a listu. -->
+      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button><button class="q-btn" data-go="soukromi">Privacy policy</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
       <aside class="deska-bok" data-p="nabidkaFronty"></aside>
       <aside class="deska-bok" data-p="nabidkaLista"></aside>
     </div>
