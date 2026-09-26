@@ -47,11 +47,54 @@ opsat právě chybu (viz níže). To je záznam, ne výsledek: **zelený běh je
 výsledek běhu, ne vlastnost kódu**, a tento běžel nad kódem, který už je
 opravený.
 
-**Co tento běh nedokazuje:** migrace jsou v repu, ale **v produkční databázi
-nejsou**, takže tlačítko „Make it a job“ na Leads vrátí hlášku serveru, dokud
-je neaplikuješ. To je zamýšlené fail-closed chování, ne pád. `VIS-13`
+**Co tento běh nedokazuje:** migrace byly v době tohoto běhu v repu, ale ještě
+**neaplikované**; odpoledne se obě nasadily do produkce a vznikla kvůli nim třetí
+migrace `20260927010000`, viz oddíl o nasazení. `VIS-13`
 (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky
 `ridic` zůstávají otevřené, obojí zapsané v `tasks/plan.md` §10.11.
+
+### NASAZENÍ DO PRODUKCE, 27. září 2026
+
+**Obě migrace jsou v produkční databázi.** Nasazeno přes Supabase Management API
+(`api.supabase.com/v1/projects/bsjsrzrdryrltjoobqdv/database/query`) s přístupovým
+tokenem, který je uložený v `.env` (`.gitignore:58`, mimo git), každá ve dvou
+krocích: **nejdřív `begin; … rollback;` a teprve po zeleném suchém běhu naplno.**
+
+| co | stav po nasazení |
+| --- | --- |
+| `li_hunt_state` | jeden řádek, `account = "max"`, `hunt_enabled = true`, `hunt_decided = false` |
+| stav běhu | `status = done`, `run_number = 124`, `last_success_at` vyplněný — **nic se neztratilo** |
+| klíč | `li_hunt_state_ucet_key` na `(account) where account is not null` existuje |
+| `zakazky_leady` + `li_lead_to_job` | existují, `anon` execute **ne**, `authenticated` ano |
+| `li_claim_hunt` | execute **pro nikoho**, `li_backend_hunt` jen pro `service_role` |
+| data | 502 leadů, 2 zakázky, 1 účet — stejné číslo jako před migrací |
+
+**Nález, který by jinak čekal až v aplikaci:** `li_lead_to_job` kontroluje
+vlastnictví také přes `li_targets.owner_user_id`, a ten sloupec v produkci
+**nebyl**, protože `20260926180000` (oddělení dat podle přihlášeného člověka)
+nikdy nenesla. Funkce by padala na `42703 column "owner_user_id" does not exist`
+při každém kliknutí, i když je v repu a brána `migrace-pg` je zelená.
+
+Proto vznikla `20260927010000_li_targets_vlastnik.sql`: **jen** sloupec, index,
+spouštěč a jeho funkce na `public.li_targets`, všechno aditivní, žádné DROP,
+žádná cizí tabulka. `20260926180000` zůstává lidský krok, protože přepisuje RLS
+devatenácti osobních tabulek na vlastníka a staré řádky jsou nepřiřazené —
+**komu řádek patří, je lidské rozhodnutí, ne dotaz**, a bez `prirad_vlastnika`
+by David neviděl vlastní data. Nová migrace najde později sloupec i spouštěč
+(`if not exists`, `drop trigger if exists`) a vlastníka nepřepíše.
+
+**Ověřeno v produkci, každý pokus v transakci s rollbackem:** bez session
+`42501 Sign in with an allowed Papayai account.`, se sessioní vlastníka `42501
+Only the owner of the hunting target of this lead can turn it into a job.` Po
+rollbacku zůstalo 2 zakázky a 0 vazeb, tedy rollback nic nesahal.
+
+**A ta druhá hláška je pravda o produkci, ne chyba:** `li_targets` je
+**prázdná (0 řádků)** a firma u leadu má `target = null`. Tlačítko „Make it a
+job“ proto odmítne, dokud Max nevytvoří a neváže lovecí cíl v aplikaci. To je
+zapsaný průběh (viz `supabase/tests/README.md:66-69`), ne chyba. Označení
+hlášky je ale slovník databáze, ne člověka, a to je kandidát na opravu copy.
+
+**Co zůstává lidský krok:** `20260926180000` a `public.prirad_vlastnika`.
 
 ### Závěrečný manifest s novou bránou, 27. září 2026
 
