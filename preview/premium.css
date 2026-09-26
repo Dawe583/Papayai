@@ -159,7 +159,28 @@ body.app.plochy.plochy :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-tab
   background-image:none !important;
   box-shadow:none !important;
 }
-body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) :is(thead,th),
+/* :is(thead,th) tu bylo MISTO HLAVCICKY, KDE JE HLAVICKA, a vymyslena
+   chyba spala dlouho nezvysla. Dve ruzne veci nesou jmeno th: sloupec
+   hlavicky thead th, a radek v tele tbody th[scope="row"], ktery nese
+   popisek radku. Jen ten prvni je hlavicka. Druhy nese delitko pod
+   radkem, takze kdyz mu toto pravidlo sebralo barvu, linka zmizela pod
+   polovinou radku a vysledek byl vykresleny napul.
+   Proc to spalo az do 26. zari 2026: v repu nebyla tabulka, ktera by
+   mela q-tabulku a soucasne th v tele. Touhle se stala tabulka pod
+   grafem v preview/moduly/05-graf.js, ktera nesla th[scope="row"]
+   (preview/moduly/72-github.js:637 ma dalsi, ale ta q-tabulku nema), takze
+   zadna brana to nemohla chytit, dokud se to nevyskytlo.
+   th[scope="row"] ZUSTAVA th, protoze scope nese vyznam pro odecitac a
+   zmenit ho na td by byla chyba pristupnosti. Oprava je proto v tomhle
+   selektoru, ne jinde.
+   PROC PRAVE thead th, A NE thead. border-color se nededi, takze
+   zadany na elementu thead by neudelal nic; barvu ma kreslit jen bicka,
+   která ho nesou. Puvodni :is(thead,th) kreslilo barvu na každé th
+   v tabulce vcetne tech v tele. Zmereno po oprave, 402, 1440 i 1920,
+   oba skiny, druhy radek tabulky pod grafem: th i td mají 1px solid
+   a STEJNOU barvu, Den color(srgb 0.113725 0.156863 0.203922 / 0.2),
+   Noc color(srgb 0.952941 0.964706 0.976471 / 0.24). */
+body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) thead th,
 body.app.plochy.plochy :is(.lbl,.head-line):has(+ table.q-tabulka) {
   border-color:transparent !important;
   background:transparent !important;

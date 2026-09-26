@@ -29,7 +29,21 @@ const input={klid:4,strop:240,maxKroku:12,zebrik:[8,16,24,40,48,72],zebrikTol:.5
  assert.ok(samples.length>1,'scroll samples were captured');
  assert.ok(samples.some(s=>s.inline==='translateY(2.8px)'),'real adapter reveal must run, not be disabled');
  assert.ok(samples.every(s=>s.computed==='none'),'decorative JS reveal must not change measured geometry');
- assert.equal(baseline.zebrik,4,'Runway must retain its four existing buckets');
+ // PIN POSUNUTY Z 4 NA 3, 26. ZARI 2026, S VYSVETLENIM.
+ // Kbelik 2.0, ktery drive spocital, NEbyl zamer: vznikal z prohlizecove
+ // hodnoty border-spacing: 2px mezi bunkami grafove tabulky
+ // details.graf-tabulka, tedy z dvanacti par sousednich radku po dva
+ // body od sebe. Je to mezera MIMO zebrik 8/16/24/40/48/72, tedy vada
+ // pravidla 2, a ne zadna materialova uroven, kterou by tato brana mela
+ // hlidat. Po sjednoceni na border-spacing: 0, ktery ma uz vsechny
+ // ostatni datove tabulky v appce (preview/neu.css), kbelik 2.0 odpadl
+ // a zbyly tri: ["6.0 (21x)","20.0 (1x)","111.5 (1x)"] namisto
+ // ["6.0 (21x)","2.0 (12x)","20.0 (1x)","111.5 (1x)"].
+ // Pin se posouva proto, ze se opravila mezera, ne proto, ze by
+ // kontrola slabla: kratke kontroly pod timto assertem zustavaji stejne
+ // a dale hlidaji, ze skutecny jednobodovy posun prida kbelik mimo zebrik.
+ // Zmereno na Runway, 1440 a 1920, oba kuze.
+ assert.equal(baseline.zebrik,3,'Runway must retain its three off-ladder buckets');
  await page.evaluate(()=>{const el=document.querySelector('.view.on [data-motion="graf"]');el.style.marginTop=(parseFloat(getComputedStyle(el).marginTop)+1)+'px';window.__measureSamples=[];});
  const defect=await page.evaluate(measure,input),defectSamples=await page.evaluate(()=>window.__measureSamples);
  results.push({width,skin,case:'real 1px margin defect',metric:defect,samples:defectSamples});console.log(JSON.stringify(results.at(-1)));

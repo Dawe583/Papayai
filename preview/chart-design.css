@@ -179,7 +179,7 @@ body .s-github .contribution-data summary { min-height: 44px; display: flex; ali
 body .s-github .contribution-data .contribution-days { max-height: 320px; overflow-y: auto; }
 body .s-github .contribution-data table { width: 100%; border-collapse: collapse; }
 body .s-github .contribution-data caption { padding: 8px; text-align: left; color: var(--ink-3); }
-body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+body .s-github .contribution-data :is(th,td) { padding: 10px 8px; border-bottom: 1px solid var(--rule-d); text-align: left; }
 body .s-github .contribution-data td { text-align: right; font-variant-numeric: tabular-nums; }
 body .chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 body .chart-heading h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
@@ -193,9 +193,103 @@ body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 
   body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] .graf-legenda { width: 100%; }
 }
 
+/* DŮVOD JENHODNÍHO SLOVA NA TOMHLE ŘÁDKU. Zde stalo var(--rule), a ten
+   token v repu existuje, ale jen uvnitr tohoto prepisu:
+
+     body:is(.plochy,.skin-den,.skin-noc)
+       :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,
+           .graf-legenda,.graf-bublina,.graf-pilulka) { --rule: var(--chart-grid); ... }
+
+   .contribution-days v tom vyctu neni, takhle se k neemu nedostane a
+   zdedi od korene, kde --rule nikdo nedefinuje. Zkratka je pak neplatna
+   pri vypoctu, border-bottom-style spadne na none a radek se vykresli
+   bez linky, prestoze ji autor chtel a napsal ji. Zmereno nad sestavenym
+   index.html, Chromium, 1440, oba skiny, na druhem radku: border-bottom-width
+   0px a border-bottom-style none. Po vlozeni toho sameho prepisu primo na
+   .contribution-days vyskočí border-bottom-width na 1px a style na solid,
+   takže pricina je potvrzena a nejde o zadani.
+
+   Proto --rule-d a ne --rule. --rule-d je token pro delitko radku, ktery
+   existuje globálne (v Dni rgba(0,0,0,0.12), v Noci rgba(255,255,255,0.12))
+   a uvnitr grafovych hostu se sam prepise na --chart-rule. Tady se tedy
+   v obou kuzich vykresli, a kdyby se .contribution-days jednou dostal do
+   vyctu vyse, vezme si automaticky chartovy token misto dvoji pravidla.
+   Oprava je jedno slovo; pravidlo pro owner zustava v tez vrstve, kde je
+   dnes, a token se nedeklaruje globalne.
+
 /* Motion reveals hierarchy only. Reduced motion keeps the complete final plot. */
 @media (prefers-reduced-motion:reduce) {
   body :is(.kresba,.graf-legenda,.graf .bars) *,
   body :is(.kresba,.graf-legenda,.graf .bars) { animation:none !important; transition:none !important; }
   body .kresba .data { mask:none !important; }
+}
+
+/* ============================================================
+   DATOVA TABULKA POD GRAFEM, .graf-tabulka
+
+   PROČ TADY A NE V grafy.css. Vrstva grafy stoji ve VRSTVY pred
+   neu.css, takze pravidlo v ni by se dalo prepsat; tahle vrstva
+   skladane za neu.css i console.css, takze je nad vsim, co dnes
+   zna o .graf-tabulka cokoli. Stejna vrstva vlastni i druhou
+   grafovou tabulku, .s-github .contribution-data vyse, takze obe
+   maji jednoho ownera misto dvoch ruznych pravidel ve dvou vrstvach
+   (docs/48, sedmibodova smlouva: jeden explicitni kontrakt, ne
+   dalsi globalni karta).
+
+   TABULKA MELA MEZERU, NE ZNAKU. Meralo nad sestavenym index.html,
+   Chromium, 402 i 1440, oba skiny, view vyhled (Runway): border-spacing
+   2px, tedy prohlizecova vychozi hodnota pro border-collapse: separate,
+   ktery nikdo nenastavil. Ramecky sousednich radku lezely 2,0 bodu od
+   sebe, vizarila se vyska 21,0 bodu na radek, a mezi nimi nebylo ani
+   linky, stinu, ani zebry. Prohlizecova mezera neni znameni, je to
+   vedlejsi učinek.
+
+   DVA KROKY, SPOLU, A OBĚ JSOU ZAMĚŘENÉ. border-spacing: 0 zavírá tu
+   vedlejší mezeru a border-top ji nahrazuje naměřitou linkou. Kdyby šel
+   samotný border-spacing, mezera by zmizela a řádek by se jen sesypal
+   na 19 bodů bez znamení. Kdyby šel samotný border-top, řádek by
+   narostl o bod a prohlížečová mezera by zustala, tedy řádky by byly
+   o bod vyšší a pořád ve dvoubodové díře. Naměřeno na Runway, 402, 1440
+   i 1920, oba skiny, s oběma kroky: výška řádku 21,0 na 22,0 bodu,
+   výška tabulky 299 na 284 bodů, mezera mezi rámečky dvou sousedních
+   řádků 2,0 na 0,0 bodu a borderTopWidth druhého řádku 0px na 1px.
+
+/* Prohlizecova vychozi border-spacing: 2px tady byla nehoda, ne znameni:
+   dvanast par sourozencu po dva body od sebe, coz pravidlo 2 v
+   preview/kompozice.js (zebrik) zapisuje jako kbelik 2.0, tedy jako
+   mezeru MIMO zebrik 8/16/24/40/48/72. Vsechny ostatni datove tabulky v
+   appce maji border-spacing: 0 z preview/neu.css; tahle byla jedina, ktera
+   ne. Zmereno na Runway, 1920, oba skiny, po oprave: zebrik 4 na 3 a
+   zebrikKde z ["6.0 (21x)","2.0 (12x)","20.0 (1x)","111.5 (1x)"] na
+   ["6.0 (21x)","20.0 (1x)","111.5 (1x)"]. Pin cisla v
+   preview/kompozice-motion-test.cjs byl posunut na tri spolu s
+   vysvetlenim, protoze se opravila mezera, ne protoze by kontrola slabla. */
+/* TRIDA q-tabulka PRINASI I TYPOGRAFI, A TU NEPATRI. Mereno na sestavenem
+   index.html, Chromium, 402, 1440 i 1920, oba skiny: pred tridou nesla
+   tabulka zděděné font-size 14px a line-height 21px, tedy sazbu grafu.
+   Trida ji pres q-tabulka (preview/knihovna.css:1245 a :1248) prevedla na
+   var(--t5) a var(--t5-lh), coz je 20,3px na td a 17,4px na th, a tim
+   prinesla do obrazovky DVE nove hodnoty prokladu, z nichz jedna nelezi na
+   nasobku 4. Proto pravidlo 5 kompozice (proklady a rastr 4) hlásilo na
+   Runway i Cash prkl 11 na 13 a r4 8 na 9, ve vsech trech sirkach.
+   Grafova tabulka ma mit grafovou sazbu, ne sazbu datove tabulky, a
+   vlastnictvi bez typografie, takze se vraci pouze ta.
+
+   VRSTVA. Toto je v chart-design.css, ne v grafy.css a ne v premium.css:
+   pravidlo zpetne prebirajici typografii musi byt ve stejne vrstve, ktera
+   ji poskytla, jinak by pri nejblizsi zmene v knihovna.css zmizelo. */
+body .graf-tabulka table { border-spacing: 0; font-size: inherit; line-height: inherit; }
+/* Vaznost. Toto musi vyhrat preview/surface.css:284, ktery dava bunkam
+   datove tabulky v kuzi plochy line-height: 1.45, tedy 20,3 bodu pri
+   pismu 14, a ma vaznost (0,4,1). Tady je proto selektor
+   body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td),
+   tedy (0,4,3): dve plochy, graf-tabulka, q-tabulka, a telo, th nebo td.
+   Bez q-tabulka v selektoru by vaznost vysela a pravidlo by neplatilo, coz
+   se da poznat jedině merenim, ne ctenim. */
+body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td) {
+  font-size: inherit;
+  line-height: inherit;
+}
+body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
+  border-top: var(--w-s) solid var(--rule-d);
 }

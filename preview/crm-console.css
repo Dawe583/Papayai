@@ -107,6 +107,38 @@ body.plochy .s-pipeline .pipeline-switch button,
 body.plochy .s-pipeline .pipeline-stages button { min-height: 44px; min-width: 44px; border: 1px solid transparent; padding: 8px 6px; border-radius: var(--neu-radius-s); color: inherit; background: transparent; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 body.plochy .s-pipeline .pipeline-switch button[aria-pressed="true"],
 body.plochy .s-pipeline .pipeline-stages button[aria-pressed="true"] { border-color: var(--neu-table-border); }
+
+/* PREPINAC A RAD ETAP SI DOSUD NEODPOVIDALI NA UKAZATEL.
+   Pravidlo vyse (106 a 107) dava obema sadam v kuzi Surface cil 44x44,
+   pruhledny ramecek a cursor: pointer, takze ukazatel slibuje kliknuti, a
+   plocha nereagovala nikdy. Zmereno nad sestavenou appkou na obrazovce
+   Pipeline, sirky 402, 1024 a 1440, obe kuzim nejete vynuceno mysi:
+   kuzi Surface ZMENA ZADNA ve vsech sesti mereni. V kuzi sklo stejne tlacitka
+   meri 19x19 a cursor: default, coz je vedoma volba maleho ovladace ve skle,
+   proto je recept omezeny na body.plochy a sklo zustava beze zmeny.
+   Vypln je --dotek, stejny token a stejny zapis jako u .q-polozka.klik:hover
+   v preview/knihovna.css:3326, tedy bez nove barvy, nove doby i noveho stinu.
+   SKUTECNY :hover JEN S UKAZATELEM, A NE KVULI VKUSU, KVULI DOTYKU.
+   Bez toho obalky by na dotyku zustala zvyraznena po tuknuti, coz hlida
+   zkouska "po t'uknuti nezustava prilepene zvyrazneni" v preview/projdi.js.
+   Stejnou podminku ma v knihovna.css kazde nejete na ukazatel, takze dalsi
+   agent, ktery bude doplnovat recepty, ji najde v jednom miste a nemusi ji
+   hledat znovu.
+
+   PRED TOUTO OPRAVU NEBLO ZADNE :hover PRAVIDLO PRO TYTO DVE SADY V REPU.
+   Overeno grepem pres cely repozitar, ne prohledanim dvou souboru: grep
+   -rn 'pipeline-switch|pipeline-views' hleda :hover ve vsech souborech
+   preview/ a nenasel ani jednu shodu. Kdo tohle bude cist za rok, at si
+   nedomysli, ze pravidlo stale lezi nekde jinde.
+
+   Obe sady jsou spolu na jednom pravidle, protoze jedno pravidlo je delilo
+   i to, co je klidove, na 106 a 107. Oprava, ktera by pokryla jen prepinac a
+   ne rad etap, by nechala dve vedle sebe stojici rady tlacek, z nichz jedna
+   odpovida a druha ne. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .s-pipeline .pipeline-switch button:hover,
+  body.plochy .s-pipeline .pipeline-stages button:hover { background: var(--dotek); }
+}
 body.plochy .s-pipeline .pipeline-stages { display: flex; gap: 16px; overflow-x: auto; padding: 4px; }
 body.plochy .s-pipeline .pipeline-stages button { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; }
 body.plochy .s-pipeline .pipeline-stages span { font-variant-numeric: tabular-nums; }

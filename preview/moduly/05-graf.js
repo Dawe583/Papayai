@@ -692,7 +692,27 @@ window.Etalon = window.Etalon || {};
     var sou = document.createElement('summary');
     sou.textContent = v.nadpis || 'Data';
     det.appendChild(sou);
+    // TRIDA q-tabulka, NE HOLY TABLE. Tato tabulka nesla tridu zcela
+    // prazdnou, takze ji nepoznal zadny vlastnik v repu: mereno nad
+    // sestavenym index.html, Chromium, 402, 1440 i 1920, oba skiny, mela
+    // border-spacing 2px (prohlizecova vychozi hodnota, ktera delala dvanast
+    // par sousednich radku po dva body od sebe), td padding 0px, border-radius
+    // 0px, overflow-x visible a pruhledne pozadi, tedy nesdelena hrana ani
+    // plocha, zadny vniterni dech a zadna viditelna kresba. Po pridani
+    // q-tabulka vychazi owner box BYT STEJNY jako u vsech ostatnich
+    // datovych tabulek v appce (Data, Settings, Knihovna), coz je v kozi
+    // plochy prave zamer: vyska radku 21,0 na 44,3 bodu, padding 12px 16px,
+    // border-top var(--w-s) solid var(--rule-d) na kazdem viditelnem radku
+    // po prvnim a overflow hidden. Zmereno ve vsech sesti kombinacich
+    // sirky a kuz e a PRETEKOVANI JE NULA, tedy tabulka nepretece ani na
+    // nejuizem poli, kde ma host 318 bodu.
+    //
+    // PROC SI NEZAKRESLUJU VLASTNI PRAVIDLA. Vlastnikem datove tabulky je
+    // preview/neu.css, ktery ji ma popsanou jednou, a druha kopie by se od
+    // ni drevila. Tahle vrstva stavi tabulku a necha ji vykreslit tomu,
+    // kdo ji vlastni.
     var tab = document.createElement('table');
+    tab.className = 'q-tabulka';
     if (v.nadpis) {
       var cap = document.createElement('caption');
       cap.textContent = String(v.nadpis);

@@ -3134,16 +3134,32 @@ body.plochy .skupina { background: var(--panel-a); }
      drážky tmavší než tuš 2, viz --ink-volic u skinů. */
   .volic .seg:hover:not(.on) { color: var(--ink); }
 
-  /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
-     zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
-     když dosedne.
-     Značka v nabídce to podle výčtu výjimek výš měla dostat od začátku,
-     jenže pravidlo chybělo, takže mřížka šestnácti modulů byla jediné
-     místo v appce, kde myš nedostala žádnou odpověď. Na telefonu se tím
-     nemění nic, celý oddíl platí jen pro skutečné ukazovátko. */
+  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
+     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne.
+     Na telefonu se tím nemění nic, celý oddíl platí jen pro skutečné
+     ukazovátko. */
   .slot:hover .nm,
-  .mod:hover .lbl,
   .back:hover { color: var(--ink); }
+  /* ZNAČKA V NABÍDCE ODPOVÍDÁ VÝPLNÍ, NE BARVOU. Tohle pravidlo dřív
+     svítilo na popisek i tehdy, když ukazatel stál na dlaždici, takže
+     jeden gest dával dvě odpovědi: barvu tady a výplň na dlaždici
+     (preview/knihovna.css:3326, v kůži Surface
+     preview/console.css:173). Barva je přitom v kůži Surface inertní,
+     protože preview/console.css:176 dává .lbl color: inherit !important
+     a barvu už má z preview/console.css:171, tedy výplň je jediný živý
+     kanál všude a barva je druhá odpověď jen ve skle. Vylučuje se tedy
+     přesně tehdy, když je ukazatel na dlaždici, stejně jako Přehled
+     vylučuje svou dlaždici v preview/console.css:144 a 146 přes
+     .pr-dlazdice:not(:hover) uvnitř :has(.pr-dlazdice:hover). Vzorec je
+     z repu, nový není.
+     Změřeno na nedostupované položce .mods .mod:not(.je-aktualni),
+     Nabídka, 1440, čtyři kombinace, 600 ms po najetí a matches(:hover)
+     ověřené při každém čtení: výplň se mění ve všech čtyřech, barva se
+     nemění nikde, klidové hodnoty se nemění a síla výplně zůstává ta,
+     jaká je, tedy --dotek 0,04 a 0,08 ve skle a color-mix(--neu-selected
+     55%) 0,060 a 0,067 v kůži Surface. Kanál je jeden, síla podle
+     materiálu, jak je záměr tokenu --dotek. */
+  .mod:hover:not(:has(> .q-polozka.klik:hover)) .lbl { color: var(--ink); }
   .back:hover svg { stroke: var(--ink); }
   /* Rozsvícení a pohasnutí trvá stejně dlouho jako u slotu. Stojí to
      tady, a ne u komponenty, protože bez ukazovátka se to nikdy

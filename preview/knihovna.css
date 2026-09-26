@@ -3504,6 +3504,33 @@ body.plochy .q-vypinac::before {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
+/* TADY JE JEDNO MISTO, KDE MAJI DVA RECEPTY SVOJ DOBU A OBE MAJI RAJ.
+   Tento zapis dava posunu a stinu --t-stisk, tedy 0,08 s. Opet o pet
+   variantu staci jiny, coz je pruzina: preview/pohyb.css:2877 az 2890 da
+   .q-btn.plny, .q-btn.tichy, .q-fab a .q-klavesa transform a translate
+   pres --t-pruzina-karta, tedy 270 ms, s --pruzina-karta
+   cubic-bezier(0.24, 1.26, 0.4, 1). Tokeny jsou v preview/pohyb.css:186
+   a 195. Zmereno na sestavene appce v kuzi Surface, 1440, nejete vynuceno
+   mysi: .q-btn.tichy ma transform 0.27s a .q-btn.obrys, ktery v te
+   skupine neni, ma 0.08s. Pomer je 3,4 na jeden a je to tentyz typ
+   tlacitka.
+
+   NEMENIT, prosim. Nejde o rozpor, ale o dve ruzne fyziky. Pruzina je
+   navrat odskoku klavesy, ktera se musi vzit a dosahnout, a 270 ms je
+   doba, za kterou to zvukove a opticky splyne. Stisk je okamzity, at
+   vrzne, a 80 ms je doba, za kterou prst vypocita, ze to zabehl. Sjednotit
+   by znamenalo bud stisk 270 ms, coz je pomale, nez trva zpetej vazba
+   stisku, nebo zvednuti 80 ms, coz zrusi odskok, ktery je jedina vec,
+   ktera dava klavese pocit, ze je fyzicka.
+
+   POZOR NA VRSTVY, PROTOZE TADY PORADI NEFUNGUJE. Pravidlo pruziny lezi
+   v preview/pohyb.css, tedy v druhem bloku skladaneho indexu, zatimco
+   tento zapis lezi v prvnim, v preview/knihovna.css, ktery build.py:2028
+   az 2034 sklada jeste pred nim. Pruhina presto vyhrava, protoze ma vyssi
+   vahu, (0,4,1) proti (0,3,1) na body.plochy.plochy :is(...). Je to
+   jedine misto v cely kuzi ovladacu, kde poradi vrstev vedle a rozhoduje
+   vaha, takze kazda dalsi oprava v teto oblasti musi pocitat s vahou, ne s
+   umistenim v souboru. */
 body.plochy .q-btn.plny,
 body.plochy .q-klavesa,
 body.plochy .q-fab {
@@ -6073,6 +6100,19 @@ body.plochy .q-plotna:is(.stisk, :active, .je-stisk) {
 body.plochy .q-plotna.je-najeti {
   background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
+}
+/* Hajek bez dvojce. Recept, ktery popisuje komentar vyse, mel ve dvou
+   kusech: .je-najeti pro pult a :hover pro mys. Druhy kus chybel, takze
+   plotna (Save, 120x52 na Knihovne) byla klikaci bez nejete; mereno nad
+   sestavenou appkou, Knihovna 1440, :hover vynuceno mysi, obe kuze i obe
+   vzhledy: ZMENA ZADNA. Zapis je taz ctvrti z K8, stejny jako u
+   .q-btn.plny a .q-fab (3547 a 3552) a drzi shape, ktery zadava pravidlo
+   6060, takze vyska plotny ani jeji prumer se nepohybuji. */
+@media (hover: hover) and (pointer: fine) {
+  body.plochy .q-plotna:hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
+    background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
+    background-clip: padding-box, padding-box, border-box;
+  }
 }
 /* Kotouč knoflíku a střed načítacího kotouče jsou líc, ne materiál
    desky: mají obrácený spád, aby se od prstence odlišily i bez stínu. */

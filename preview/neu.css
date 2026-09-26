@@ -118,7 +118,20 @@ body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
   min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
   font:inherit; font-size:14px; line-height:20px; font-weight:600; border:0; border-radius:var(--neu-radius-s);
   background:var(--neu-face) !important; color:var(--neu-ink); box-shadow:var(--neu-key) !important; cursor:pointer;
-  transition:transform 140ms ease;
+  /* JEDEN RYTMUS STAVU, JAKY MA KNIHOVNA. Drive stalo zapsane
+     transition:transform 140ms ease, tedy jedina vlastnost a jedina doba
+     cislem. V kuzi Surface se tim podklad, stin ani barva prechodit nemohly,
+     protoze v seznamu nebyly, a nejete pod ukazatelem v kuzi skocily. Mereno
+     na Commandu (q-btn.obrys, ukony 1440, kuzi Surface i sklo): sklo nese
+     prechod background-color 0.25 s a nejete da vypocitatou vrstvu --dotek
+     na 0,04, Surface nese prechod transform 0.14 s a pri :hover se nemeni
+     nic. Prebira se zapis knihovna.css:3507 az 3513: --t-ovladac 0.25 s na
+     barvu a stin, --t-stisk 0.08 s na posun. Filter ma --t-stav 0.15 s,
+     protoze tak ho uz nesou ostatni ovladace v kuzi (mereno na q-btn.tichy,
+     obrazovka Provoz) a etalon.css:8367 da nejete plne klavesy prave filtrem.
+     Sto osmdesat ms na posun tim odchazi, protoze knihovna ma posun na 0.08 s
+     uz od vlny 18. */
+  transition:background-color var(--t-ovladac) var(--ease-inout),color var(--t-ovladac) var(--ease-inout),border-color var(--t-ovladac) var(--ease-inout),filter var(--t-stav) var(--ease-out),box-shadow var(--t-stisk, 0.08s) var(--ease-inout),transform var(--t-stisk, 0.08s) var(--ease-inout);
 }
 /* A hover fill is paint inside a physical face, never a rectangular layer
    laid over rounded plastic. Keep each family rounded and clip every state to
@@ -189,6 +202,29 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:di
   body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
     background:var(--neu-selected);
     border-color:var(--neu-selected-border);
+  }
+}
+/* KLIEC BEZ VARIANTY NEBO OBRYSK DAVY KLADU, NE ODRAZKOVY PLATEK.
+   Vyse se prece psalo, ze klic nema vlastni podklad: :is(.q-btn) v tomhle
+   souboru dostava --neu-face a stin --neu-key. Podklad s !important ale
+   zablokuje kazde najete, ktere chce barvu, takze vypis knihovna.css:3314
+   (background: var(--dotek) na .q-btn.obrys) v kuzi nehraje. Mereno nad
+   sestavenou appkou, ukony 1440, obe kuze, :hover vynuceno mysi: q-btn.obrys
+   (Command, 239x40) ZMENA ZADNA, zatimco ve skle stejne tlacitko da
+   background-color na 0,04. Tady se tedy nepouziva podklad, ale filtr, presne
+   jak etalon.css:8367 dela u plneho tlacitka, a se stejnou hodnotou 1,06.
+   Filtr hraje i stisk, coz je zmerene na plne klavese (etalon.css:8367).
+   Toto pravidlo pokryva vsechny varianty, ktere dnes v kuzi nemaji zadne nejete:
+   obrys, stin, duch a klic bez varianty (prepinac kuzi, 239x44, na 33 obrazovkach).
+   Vylouceny jsou jen ty, ktere uz nejete maji: plny (filtr), tichy, text,
+   holy a pill.ghost (::before), povel, posuv a skin (posun nebo otoceni),
+   drzeni (vypnuty, nesmi nic slibovat). Stejne se tim spravi .neu-btn a
+   .neu-btn-primary, 17 kusu na obrazovkach Nabidky, SEO, Pipeline a Klient
+   plus: nesou v tomhle souboru stejny klidovy material z pravidla 117, ale
+   nejete nemely zadnectl. */
+@media (hover:hover) {
+  body.plochy.plochy :is(.neu-btn,.neu-btn-primary,.q-btn:not(.plny,.tichy,.text,.holy,.povel,.posuv,.skin,.drzeni)):not(:disabled):not([aria-disabled="true"]):hover {
+    filter:brightness(1.06);
   }
 }
 body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
