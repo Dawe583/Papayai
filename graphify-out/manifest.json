@@ -222,8 +222,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1790457946.4394689,
-    "seen": 1790460225.794434,
+    "mtime": 1790462684.8473084,
+    "seen": 1790462750.570206,
     "ast_hash": "55dc842dd5d564392b5fca07a14013bb",
     "semantic_hash": ""
   },
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "prime/brany.js": {
-    "mtime": 1790454930.2735941,
-    "seen": 1790460225.794354,
-    "ast_hash": "d5106b20e247dc359421f15e870e745d",
+    "mtime": 1790462476.2197585,
+    "seen": 1790462750.57014,
+    "ast_hash": "794134541cfd12445dfce1d9dc355799",
     "semantic_hash": ""
   },
   "seo/extrakt.js": {
@@ -2712,15 +2712,15 @@
     "semantic_hash": ""
   },
   "tasks/plan.md": {
-    "mtime": 1790457054.808721,
-    "seen": 1790460225.7946692,
-    "ast_hash": "0a88770e29129db0dcc44951b4108f55",
+    "mtime": 1790462663.967897,
+    "seen": 1790462750.5703611,
+    "ast_hash": "abf31201361c530c7c47288fbf0f885b",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1790460204.4819195,
-    "seen": 1790460225.79467,
-    "ast_hash": "3157e67b620d4756ef8684bb867d81a8",
+    "mtime": 1790462663.9028368,
+    "seen": 1790462750.570362,
+    "ast_hash": "ebd8f4779b810793596efa121a910f27",
     "semantic_hash": ""
   },
   "docs/rebuild/1.0.1-release.md": {
@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "supabase/tests/README.md": {
-    "mtime": 1790454930.2811341,
-    "seen": 1790460225.794667,
-    "ast_hash": "e55059d5b60a15b1386a7d81b9b83517",
+    "mtime": 1790462608.9328308,
+    "seen": 1790462750.57036,
+    "ast_hash": "5d7f2a17f34a8a6578d638748e78ae28",
     "semantic_hash": ""
   },
   "prime/testy.js": {
@@ -3462,14 +3462,14 @@
     "semantic_hash": ""
   },
   "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql": {
-    "mtime": 1790454930.28063,
-    "seen": 1790460225.794417,
+    "mtime": 1790462571.7426798,
+    "seen": 1790462750.5701902,
     "ast_hash": "8fcd69de453f7d772349020ddd491d4c",
     "semantic_hash": ""
   },
   "supabase/migrations/20260926200000_lead_na_zakazku.sql": {
-    "mtime": 1790454930.2808926,
-    "seen": 1790460225.794417,
+    "mtime": 1790462501.58035,
+    "seen": 1790462750.5701911,
     "ast_hash": "129e440625e968ec62020fe279502750",
     "semantic_hash": ""
   },
@@ -3531,6 +3531,30 @@
     "mtime": 1790454930.2760448,
     "seen": 1790460225.794654,
     "ast_hash": "a23b1c230597ee29f4a43a183cb25c2e",
+    "semantic_hash": ""
+  },
+  "supabase/tests/migrace-pg.cjs": {
+    "mtime": 1790462591.8628604,
+    "seen": 1790462750.570196,
+    "ast_hash": "9c12576501664e955f27cb57a7396e98",
+    "semantic_hash": ""
+  },
+  "supabase/tests/pg-data.sql": {
+    "mtime": 1790462266.9293191,
+    "seen": 1790462750.570197,
+    "ast_hash": "b370b12cf40db039d442cc80d9b73886",
+    "semantic_hash": ""
+  },
+  "supabase/tests/pg-dukaz.sql": {
+    "mtime": 1790462568.0430622,
+    "seen": 1790462750.570198,
+    "ast_hash": "9fb0cb9480bc1c37d58ae93d30e4544d",
+    "semantic_hash": ""
+  },
+  "supabase/tests/pg-shim.sql": {
+    "mtime": 1790462233.643939,
+    "seen": 1790462750.570198,
+    "ast_hash": "36af653536aba1aa9ca1dd4f54ab8f97",
     "semantic_hash": ""
   }
 }
