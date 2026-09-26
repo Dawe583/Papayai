@@ -997,3 +997,34 @@ Záměr nevymýšlím, protože je to tvé slovo, ne odhad.
 `mezery` 199 s, `pretek` 285 s. Vyšší nabídka tedy nerozbila geometrii, snímek
 ani přetečení. Závěrečný celý manifest běží na finálním artefaktu; jeho výsledek
 je v `tasks/todo.md` §Stav integrace.
+
+### 10.12 Migrace ověřené na skutečném PostgreSQL, 27. září 2026
+
+Nejstarší omezení tohoto plánu bylo „v tomto prostředí není žádná databáze, takže
+`setval` a `on conflict` jsou ověřené jen čtením textu". **To už neplatí.**
+Na stroji je PostgreSQL 17.11, takže se to dalo udělat opravdu, a je to udělané
+jako brána `migrace-pg` (`supabase/tests/migrace-pg.cjs`): vlastní cluster v
+dočasném adresáři, všech 44 migrací v pořadí, data odpovídající běžícímu
+datovci, **a teprve potom** dvě nové migrace. Měřeno 44/44 a 25/25 za 1,8 s.
+
+Tím je ověřeno to, co text nikdy neověří: plpgsql se zkompiluje, `setval` a
+`on conflict (account) where account is not null` platí, `revoke` a `grant`
+drží (`li_claim_hunt` nemá `execute` pro nikoho, `li_backend_hunt` jen pro
+`service_role`), přesun stavu Lovu na správný účet nenechá ztratit `run_number`
+ani `status`, **opakování migrace nezapne Lov, který vlastník vypnul**, dvě
+rezervace jsou nezávislé, klíč poctatosti drží jednu zakázku a číslo `001` jde
+přečíst stejně jako v `preview/data.js:5784`. Oba nálezy recenze z 26. září
+jsou potvrzené na serveru a oba byly ověřené mutací, která bránu otočila do
+červena.
+
+Vlastní chyba, která se v téhle bráně objevila a je zapsaná, protože by jinak
+zůstala tichá: brána nejdřív při opakování pustila *kopii* migrace uloženou
+vedle sebe. Ta se od repa odpojila, takže smazání stráže v repu neudělalo nic
+a brána zůstala zelená. Důkaz, že je ta past nebezpečná, je ten, že první
+negativní kontrola prošla. Dnes `pg-dukaz.sql` pustí přímo soubor z
+`supabase/migrations/`, takže se shoduje nadpis s tím, co je v repu.
+
+**Zůstává lidský krok:** nasazení do Supabase. `service_role` klíč nesmí do
+chatu ani do repa a v tomhle prostředí není, takže ho musíš použít ty. Do té
+doby tlačítko „Make it a job" na Leads vrací hlášku serveru, což je
+zamýšlené fail-closed chování.

@@ -53,6 +53,60 @@ je neaplikuješ. To je zamýšlené fail-closed chování, ne pád. `VIS-13`
 (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky
 `ridic` zůstávají otevřené, obojí zapsané v `tasks/plan.md` §10.11.
 
+### MIGRACE OVĚŘENÉ NA SKUTEČNÉM POSTGRES, 27. září 2026
+
+**Tohle vyřešilo nejstarší omezení ledgeru.** Do dneška bylo u obou nových
+migrací psáno „v tomto prostředí není žádná databáze, takže `setval`,
+`on conflict` a nové sloupce jsou ověřené čtením textu". **Není to pravda
+posledních šest hodin:** na tomhle stroji je PostgreSQL 17.11, takže se to
+da dělat opravdu, a je to udělané.
+
+Nová brána `migrace-pg` (`supabase/tests/migrace-pg.cjs`) si zvedne vlastní
+cluster v dočasném adresáři, projde **všech 44 migrací v pořadí**, nasadí data
+odpovídající běžícímu datovci (tři účty se třemi vlastníky, tři cíle, dvě
+firmy, dva leadi, jeden Lov, který už sedmkrát běžel), **a teprve potom** dvě
+nové migrace, přesně v tom pořadí, jak jdou do Supabase. Cluster pak zhasne a
+smaže se. Měřeno: **44/44 migrací, 25/25 tvrzení, 0 pádů, 1,8 s**.
+
+Co tím bylo ověřeno, co textová kontrola nemohla:
+
+- plpgsql se zkompiluje a `setval` i `on conflict (account) where account is
+  not null` se chovají tak, jak text tvrdí;
+- `revoke` a `grant` opravdu platí: `li_claim_hunt` nemá `execute` **pro
+  nikoho** (anon ne, `authenticated` ne, `service_role` ne) a jde jen skrzi
+  `li_backend_hunt`, který má jen `service_role`;
+- přesun stavu Lovu na `ucet-a` nenechá ztratit `run_number = 7`,
+  `status = done` ani `last_success_at`;
+- **opakované spuštění migrace nezapne Lov, který vlastník vypnul** — a
+  vypnutý účet zůstává nepustitelný i pro backend;
+- rezervace je na účet: běh účtu B nechá účet A nedotčený (`run_number` A
+  zůstává 7, B dostane 1);
+- klíč poctatosti drží jednu zakázku (stejný klíč i jiný klíč na stejném
+  leadu), číslo zakázky je `001` a jde přečíst stejně, jako to dělá
+  `preview/data.js:5784`, cizí lead je odmítnut `42501`, prázdný klíč `22023`,
+  `anon` je zablokovaný a smazání leadu ukončí vazbu, ne zakázku.
+
+**Obě nálezy recenze z 26. září jsou tedy potvrzené na skutečném serveru, ne
+jen textem, a obě byly ověřené mutací:** návrat tvaru `ZAK 2026-001` rozbil
+bránu na `cislo zakazky jde precist stejne, jako to dela preview/data.js:5784`
+a vyhození stráže `hunt_decided` ji rozbilo na `po opakovani migrace zustava
+vypnuty, kdo ho vypnul`. Po každé mutaci byl soubor obnoven bajtově.
+
+**Vlastní chyba v téhle bráně, zapsaná protože by jinak zůstala tichá:** brána
+nejprve při opakování pustila *kopii* migrace uloženou vedle sebe. Ta se
+od repa odpojila, takže vyhození stráže v repu neudělalo vůbec nic a brána
+zůstala zelená. Důkaz, že je past opravdu nebezpečná, je ten, že první
+negativní kontrola prošla. Dnes pustí `pg-dukaz.sql` přímo
+`../migrations/20260926190000_li_hunt_po_uctatech.sql`, takže se shoduje
+nadpis s tím, co je v repu, a kopie neexistuje.
+
+**Co stále není prokázáno:** tohle je holý PostgreSQL s náhradou platformy,
+ne Supabase. `vault`, `net`, `pg_cron` a `pg_net` jsou zde shim, takže
+`20260919220000` a `20260919250000` nešly v této podobě spustit a dvě věty
+`create extension` se v bráně vyhazují. A hlavně: **nasazení do produkce je
+pořád lidský krok**, protože `service_role` klíč nesmí do chatu ani do repa.
+`ridic` zůstávají otevřené, obojí zapsané v `tasks/plan.md` §10.11.
+
 ## Stav integrace po full70, 26. září 2026
 
 Plný manifest bran poprvé za celou tuto práci, **jeden běh, jeden artefakt, 70 bran, 70 exit 0**, žádná červená. `kompozice` běžela poprvé od té doby, co se změřilo, že má 261 s proti stropu 250 s nástroje, a prošla; běh byl spuštěn dvojatým forkem s `os.setsid` a log je mimo repo, aby se běh nepřerušil se selháním nástroje. Build hash `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`, `kompozice` log končí `chyby v konzoli: žádné`. `git status --porcelain` byl před během i po něm stejný, takže běh měřil jeden neměnný strom.
@@ -175,7 +229,7 @@ a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
 
 ### Evidence PG
 
-[pg-workspace-handoff.md](../scratchpad/plan-1.0.1/functions/pg-workspace-handoff.md), [pg-isolation-still-red.log](../scratchpad/plan-1.0.1/functions/pg-isolation-still-red.log) (psql exit 3), [pg-final-expand.log](../scratchpad/plan-1.0.1/functions/pg-final-expand.log). Izolovaný rollback audit není Supabase/RLS production proof; veřejný signup zůstává fail-closed.
+[pg-workspace-handoff.md](../scratchpad/plan-1.0.1/functions/pg-workspace-handoff.md), [pg-isolation-still-red.log](../scratchpad/plan-1.0.1/functions/pg-isolation-still-red.log) (psql exit 3), [pg-final-expand.log](../scratchpad/plan-1.0.1/functions/pg-final-expand.log). Izolovaný rollback audit není Supabase/RLS production proof; veřejný signup zůstává fail-closed. **Od 27. září 2026 je tu navíc brána `migrace-pg`**: všech 44 migrací na skutečném PostgreSQL 17.11, data odpovídající běžícímu datovci, pak dvě nové migrace, 25 tvrzení o chování, dvě negativní kontroly na obou nálezech recenze. Podrobnosti v oddílu „MIGRACE OVĚŘENÉ NA SKUTEČNÉM POSTGRES“.
 
 ### Evidence PUBLIC
 
