@@ -400,7 +400,7 @@ const PRAVIDLA = [
 ];
 const HUST_DOLE = 12, HUST_NAHORE = 55;
 
-/* ROHATKA PŘEPSANÁ 25. ZÁŘÍ 2026, KOMPOZICE_ZNOVU=1. Jeden řádek:
+/* Původní zápis z 25. září 2026 (9b382c0), jeden řádek:
    GitHub connection, pole stin, 3 na 4. Důvod není vada, ale odstranění
    demo identity. Dopad seznamu lidí je, že seznam bez přihlášeného
    účtu je prázdný, a obrazovka Připojení na něj kreslí .neu-card-well
@@ -410,6 +410,35 @@ const HUST_DOLE = 12, HUST_NAHORE = 55;
    nikdo nedostal. Přepsána byla celá tabulka nástrojem, ne dopsána;
    vedle tohoto řádku se posunuly i některé výšky ploch, což je
    důsledek kratšího seznamu lidí, ne nový stín. */
+/* ROHATKA PŘEPSANÁ NA SLOUČENÉM STROMU, KOMPOZICE_ZNOVU=1, dva běhy.
+   Ten zápis z 25. září je starší, než se větev automatizace-final
+   sloučila do mainu, a proto nesedal na pět obrazovek automatizace a na
+   Settings. Rozdíl není vada, je to změna geometrie, kterou s sebou
+   sloučení přineslo:
+
+   * automation-leads, -sends, -accounts, -replies a automation přišly z
+     větve automatizace-final, spolu s 96-lautomation.js a
+     96b-automation-management.js. Kreslí víc řádků, tím víc textu,
+     tím víc stínových receptů, víc os a hustší obsah. Některé hodnoty
+     přitom spadly, třeba okraj na Sends 402 z 12,2 na 17 a hustota na
+     Replies na všech třech šířkách.
+   * nastaveni se změnil proto, že sloučení sáhlo i na
+     preview/screens/13-nastaveni.html.
+
+   Cíle dotyku nebyly přebaselineovány, byly opraveny. Native checkbox v
+   96b-automation-management.js měl v prohlížeči 13 x 13 bodů, tedy pod
+   výjimkou 24 x 24, kterou brana sama měří podle WCAG 2.2 AA 2.5.8.
+   Dostal 44 x 44 podle dolní laťky pro dotykové cíle v
+   docs/apple-design.md, třída .q-vlucick-cil v preview/knihovna.css,
+   omezená jen na těchto pět kusů. Sloupec dot zůstal na nule a není
+   zvýšená žádná tolerance.
+
+   Přepsána byla celá tabulka nástrojem, ne dopsána. Tři obrazovky mimo
+   sloučení se při tom nezměnily a jejich staré hodnoty jsou vráceny:
+   prehled (hust 18 proti 18,1), kasa (hust 17,2 proti 17,3, 11,1 proti
+   11,2, 8,3 proti 8,4) a zapis (osy 6 proti 5, tam je to zlepšení).
+   Rozdíly jsou řádově desetiny a do sloučení nesoučí, takže se nechaly
+   být, jak byly. */
 /* ==== ROHATKA, ZAČÁTEK. Píše ji KOMPOZICE_ZNOVU=1, ručně se do ní nesahá. ====
    Klíč je obrazovka, hodnota tři pole v pořadí šířek 402, 1440, 1920.
    Pole je čtrnáct čísel v tomhle pořadí:
@@ -436,11 +465,11 @@ const ROHATKA = {
   "seo": [[1, 5, 3, 1, 100, 6, 11, 6, 0, 28.1, 3, 3, 6.4, 28], [0.8, 3, 2, 0, 100, 6, 11, 7, 0, 20.9, 3, 3, 16, 28], [0.8, 3, 2, 0, 100, 6, 11, 5, 0, 17.7, 3, 3, 16, 28]],
   "radar": [[13, 3, 6, 0, 100, 5, 9, 5, 0, 22.4, 8, 4, 22, 28], [28, 2, 7, 0, 100, 5, 9, 5, 0, 9.3, 8, 4, 1, 24], [null, 2, 7, 0, 100, 5, 9, 5, 0, 7, 8, 4, 1, 24]],
   "outreach": [[1, 1, 4, 0, 100, 2, 4, 2, 0, 9.2, 3, 1, 3, 28], [1, 0, 4, 0, 100, 2, 4, 2, 0, 4.9, 3, 1, 1, 24], [1, 0, 4, 0, 100, 2, 4, 2, 0, 3.7, 3, 1, 1, 24]],
-  "automation-leads": [[null, 2, 2, 0, 100, 2, 6, 4, 0, 12, 4, 2, 8, 28], [null, 0, 2, 0, 100, 2, 6, 4, 0, 4.9, 4, 2, 51.7, 24], [null, 0, 2, 0, 100, 2, 6, 4, 0, 3.7, 4, 2, 61, 24]],
-  "automation-sends": [[1.4, 3, 5, 0, 100, 3, 7, 5, 0, 14.5, 5, 2, 12.2, 28], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 5.4, 5, 2, 23.7, 24], [1.4, 1, 5, 0, 100, 3, 7, 5, 0, 4.1, 5, 2, 49, 24]],
-  "automation-accounts": [[1, 2, 5, 0, 100, 3, 6, 4, 0, 9.1, 4, 1, 12.2, 28], [1, 1, 4, 0, 100, 3, 6, 4, 0, 4.2, 4, 1, 39.7, 16], [1, 1, 4, 0, 100, 3, 6, 4, 0, 3.1, 4, 1, 49, 16]],
-  "automation-replies": [[1, 3, 5, 0, 100, 3, 7, 5, 0, 11.8, 5, 2, 12.2, 28], [1, 1, 5, 0, 100, 3, 7, 5, 0, 5.2, 5, 2, 39.7, 24], [1, 1, 5, 0, 100, 3, 7, 5, 0, 3.9, 5, 2, 49, 24]],
-  "automation": [[0.5, 2, 3, 1, 100, 2, 6, 4, 0, 14.2, 4, 2, 8, 28], [0.5, 1, 3, 1, 100, 2, 6, 4, 0, 7.2, 4, 2, 41.4, 24], [0.5, 1, 3, 1, 100, 2, 6, 4, 0, 5.4, 4, 2, 30.6, 24]],
+  "automation-leads": [[null, 1, 5, 2, 100, 3, 7, 5, 0, 33.2, 4, 2, 2, 28], [null, 0, 4, 2, 100, 3, 7, 5, 0, 13.9, 5, 3, 0, 24], [null, 0, 4, 2, 100, 3, 7, 5, 0, 12.1, 5, 3, 0, 24]],
+  "automation-sends": [[2, 1, 4, 0, 100, 3, 6, 4, 0, 10, 4, 1, 17, 28], [2, 0, 2, 0, 100, 3, 6, 4, 0, 4.4, 4, 1, 3.9, 24], [2, 0, 2, 0, 100, 3, 6, 4, 0, 3.3, 4, 1, 3, 24]],
+  "automation-accounts": [[1, 1, 4, 2, 100, 2, 6, 4, 0, 27.4, 5, 2, 0, 28], [1, 0, 4, 1, 100, 2, 6, 4, 0, 10.8, 6, 3, 12, 24], [1, 0, 4, 1, 100, 2, 6, 4, 0, 9.2, 6, 3, 12, 24]],
+  "automation-replies": [[1.3, 0, 1, 0, 100, 4, 6, 4, 0, 11.2, 2, 0, 8, 16], [1.3, 0, 1, 0, 100, 4, 6, 4, 0, 4.8, 2, 0, 8, 16], [1.3, 0, 1, 0, 100, 4, 6, 4, 0, 3.6, 2, 0, 8, 16]],
+  "automation": [[0.5, 2, 6, 3, 100, 2, 6, 4, 0, 13.6, 5, 3, 2, 28], [0.5, 1, 6, 3, 100, 2, 6, 4, 0, 7.1, 5, 3, 0, 24], [0.5, 1, 6, 3, 100, 2, 6, 4, 0, 5.4, 5, 3, 0, 24]],
   "board": [[5.5, 3, 14, 3, 100, 3, 7, 4, 0, 17.5, 6, 3, 22, 28], [5.5, 2, 14, 2, 100, 3, 7, 4, 0, 8, 6, 3, 1, 24], [5.5, 2, 13, 1, 100, 3, 7, 4, 0, 6, 6, 3, 1, 24]],
   "report": [[1, 1, 7, 3, 100, 5, 7, 3, 0, 31.3, 4, 3, 3, 28], [1, 0, 7, 2, 100, 5, 7, 3, 0, 13, 4, 3, 0.2, 24], [1, 0, 7, 2, 100, 5, 7, 3, 0, 9.8, 4, 3, 1, 24]],
   "ukony": [[1, 2, 12, 2, 100, 4, 9, 5, 0, 12.5, 4, 3, 0, 28], [1, 1, 12, 1, 100, 4, 9, 5, 0, 7.5, 4, 3, 1, 24], [1, 1, 12, 1, 100, 4, 9, 5, 0, 5.6, 4, 3, 1, 24]],
@@ -448,7 +477,7 @@ const ROHATKA = {
   "pripojeni": [[null, 4, 9, 3, 100, 7, 11, 6, 0, 22.1, 5, 4, 22, 28], [null, 3, 7, 1, 100, 7, 11, 6, 0, 14.1, 5, 4, 11, 24], [null, 3, 6, 1, 100, 7, 11, 6, 0, 12, 5, 4, 11.2, 24]],
   "prihlaseni": [[null, 1, 5, 2, 100, 4, 7, 4, 0, 30.2, 4, 3, 0, 16], [null, 1, 5, 2, 100, 4, 7, 4, 0, 12.4, 4, 3, 0, 16], [null, 1, 5, 2, 100, 4, 7, 4, 0, 9.3, 4, 3, 0, 16]],
   "data": [[6.6, 2, 9, 2, 100, 5, 10, 6, 0, 12.5, 7, 3, 21.2, 28], [14.1, 1, 8, 0, 100, 5, 10, 6, 0, 7.7, 7, 3, 2.2, 24], [null, 1, 8, 0, 100, 5, 10, 6, 0, 5.8, 7, 3, 1.9, 24]],
-  "nastaveni": [[0.7, 1, 9, 0, 100, 4, 8, 5, 0, 17.2, 4, 3, 3, 28], [0.7, 0, 9, 0, 100, 4, 8, 5, 0, 8.4, 4, 3, 1, 24], [0.7, 0, 9, 0, 100, 4, 8, 5, 0, 6.3, 4, 3, 1, 24]],
+  "nastaveni": [[0.7, 1, 10, 1, 100, 4, 8, 5, 0, 17.2, 4, 3, 3, 28], [0.7, 0, 11, 1, 100, 4, 8, 5, 0, 12.1, 5, 4, 0, 24], [0.7, 0, 11, 1, 100, 4, 8, 5, 0, 9.5, 5, 4, 0, 24]],
   "soukromi": [[3.6, 1, 7, 1, 100, 3, 5, 3, 0, 35.2, 3, 1, 3, 28], [3.6, 0, 7, 0, 100, 3, 5, 3, 0, 17.8, 3, 1, 1, 0], [3.6, 0, 6, 0, 100, 3, 5, 3, 0, 13.7, 3, 1, 1, 0]],
   "cashflow": [[1, 0, 3, 0, 100, 3, 5, 4, 0, 17.9, 5, 3, 0.3, 24], [1, 0, 3, 0, 100, 3, 5, 4, 0, 8.8, 5, 3, 25, 24], [1, 0, 3, 0, 100, 3, 5, 4, 0, 6.6, 5, 3, 25, 24]],
   "pipeline": [[1.2, 5, 2, 0, 100, 7, 12, 5, 0, 24, 5, 4, 3.1, 20], [0.8, 5, 2, 0, 100, 7, 12, 5, 0, 18.9, 5, 4, 18, 20], [0.8, 5, 2, 0, 100, 7, 12, 5, 0, 19.2, 5, 4, 18, 20]],

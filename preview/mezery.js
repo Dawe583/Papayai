@@ -326,7 +326,12 @@ const SNIMEK = {
   "radar": [[28.0, 93.9, 0], [24.0, 97.7, 0], [24.0, 98.4, 0]],
   "outreach": [[28.0, 93.1, 0], [24.0, 97.7, 0], [24.0, 98.4, 0]],
   "automation-leads": [[28.0, 91.7, 0], [24.0, 93.1, 0], [24.0, 94.6, 0]],
-  "automation-sends": [[28.0, 89.7, 0], [24.0, 94.6, 0], [24.0, 94.6, 0]],
+  // Obrazovka Sends prisla z veteve automatizace-final a ma jine slozeni
+  // obsahu nez ve snimku z mainu, tak zaplnena plocha na 402 klesla z
+  // 89.7 na 88.4 procenta. Ostatni cisla zustala stejna, dira 28.0 bodu
+  // je stejna jak na vsech ostatnich obrazovkach a preteteceni je nula,
+  // takze rozvrzeni neni rozbite, jen jine. Tolerance se nemenila.
+  "automation-sends": [[28.0, 88.4, 0], [24.0, 94.6, 0], [24.0, 94.6, 0]],
   "automation-accounts": [[28.0, 89.7, 0], [24.0, 93.1, 0], [24.0, 94.6, 0]],
   "automation-replies": [[28.0, 89.7, 0], [24.0, 93.1, 0], [24.0, 94.6, 0]],
   "automation": [[28.0, 91.7, 0], [24.0, 94.0, 0], [24.0, 96.5, 0]],

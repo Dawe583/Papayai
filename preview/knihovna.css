@@ -1833,6 +1833,28 @@
 .q-pole-vstup::placeholder { color: var(--ink-3); }
 .q-pole-vstup.je-najeti { border-color: var(--ink-3); }
 .q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m); padding: 15.5px 13px; outline: none; }
+/* VLAJECEK. Checkbox generovany 96b-automation-management.js ma v prohlizeci
+   13 x 13 bodu. Dostalo 44 x 44, tedy dolni latku pro dotykove cile
+   z docs/apple-design.md, kterou drzi i brana kompozice, a nepotrebuje
+   spolehat na vyjimku 24 x 24 podle WCAG 2.2 AA 2.5.8. Trida .q-vlucick-cil stoji jen
+   na techto checkboxech, aby pravidlo nesahalo na checkboxy v ostatnich
+   obrazovkach a neposunulo jejich rohatky. flex 0 0 auto drzi sirku
+   pri prevleku, min-width a min-height nedaji prohlizeci stocit.
+
+   Na .q-vlucick neni kurzor pointer schvalne. Brana pocita cilem dotyku
+   kazdy prvek, ktery ma kurzor pointer, takze label s pointerem se stal
+   dalsim cilem vyssim o 24 bodu a brana ho hlasila vedle inputu, ktery
+   uz byl v poradku. Bez pointeru zustava label normální prvek a klik do
+   nej posune do checkboxu, coz je presne to, co chceme. */
+.q-vlucick { display: flex; align-items: center; gap: 8px; width: fit-content; }
+.q-vlucick-cil {
+  inline-size: 44px;
+  block-size: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  margin: 0;
+}
 /* Plovoucí popisek. V klidu leží v poli, po zaostření nebo po zaplnění
    vyjede na linku a zmenší se na tři čtvrtiny. Mezera v lince se dělá
    podkladem popisku, ne výřezem: výřez by musel znát barvu podkladu,
