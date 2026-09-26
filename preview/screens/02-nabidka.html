@@ -1,4 +1,4 @@
-<!-- Nineteen permanent destinations: fourteen plus five LinkedIn automation screens. Secondary tools live inside their owning module. -->
+<!-- Twenty permanent destinations: fourteen plus five LinkedIn automation screens plus Board. Secondary tools live inside their owning module. -->
 <div class="phone">
   <div class="screen s-nabidka">
     <i class="notch"></i>
@@ -35,6 +35,17 @@
             <div class="menu-radky">
               <button class="mod" data-go="seo"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="telo"><span class="lbl">SEO</span></span></span></button>
               <button class="mod" data-go="github"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/></svg></span><span class="telo"><span class="lbl">GitHub</span></span></span></button>
+              <!-- Board. Tento sloupec se do 26. září 2026 zaostával za
+                   MODULY: build.py:2154 to při sestavení vypísel jako
+                   "opis nabídky v 02-nabidka.html zaostává o: Board".
+                   Slibovaly ho dvě místa, preview/build.py:209-211 a
+                   docs/15-rozdelovnik-reporty-github.md:52 ("V nabídce
+                   stojí jako Board"), ale ani MODULY, ani MENU_SKUPINY
+                   v preview/moduly/50-system.js o něm neřekly. Pořadí
+                   drží registrace v build.py: board před report. Značka
+                   je z Lucide 1.48.0, icons/layout-dashboard.svg, ISC,
+                   stejně jako v MODULY. -->
+              <button class="mod" data-go="board"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="telo"><span class="lbl">Board</span></span></span></button>
               <button class="mod" data-go="report"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Reports</span></span></span></button>
               <button class="mod" data-go="automation-leads"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5M17.5 17v4M15.5 19h4"/></svg></span><span class="telo"><span class="lbl">Leads</span></span></span></button>
               <button class="mod" data-go="automation-sends"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m20 4-16 7 5 2 2 5z"/><path d="M9 13 20 4"/></svg></span><span class="telo"><span class="lbl">Sends</span></span></span></button>

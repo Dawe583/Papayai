@@ -2176,6 +2176,19 @@ window.Etalon = window.Etalon || {};
       ico: '<circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/>' },
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
+    // Tým, viz docs/15-rozdelovnik-reporty-github.md:49-52 ("V nabídce
+    // stojí jako Board"). Do 26. září 2026 chyběl: Board byl v
+    // OBRAZOVKY, v geometrii i v rohatce, ale ani v MODULY, ani v
+    // MENU_SKUPINY v 50-system.js, takže se v nabídce neobjevil vůbec
+    // a slib v preview/build.py:209-211 o Boardu a Reportu byl napůl
+    // pravdivý (Report tam byl). Dostupný byl jen přes Index a přes
+    // data-go="board" v 33-pripojeni.html:495.
+    // ZNAČKA JE Z LUCIDE 1.48.0, soubor icons/layout-dashboard.svg, ISC,
+    // staženo z unpkg, stejně jako ostatní značky tohoto seznamu:
+    // mřížka 24, tah 2, kulaté konce. Neobdělaná geometrie by byla
+    // vymyšlená, a to je v repu zakázané.
+    { jm: 'Board', kam: 'board',
+      ico: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>' },
     { jm: 'Reports', kam: 'report',
       ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
     // Vetev automatizace-final zde navrhovala jedinou polozku

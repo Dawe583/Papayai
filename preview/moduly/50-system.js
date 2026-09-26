@@ -394,7 +394,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var MENU_SKUPINY = [
     { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
     { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
-    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'report', 'automation', 'nastaveni'] }
+    // Čtyři pracovní obrazovky LinkedInu (Leads, Sends, Accounts,
+    // Replies) tu do 26. září 2026 chyběly, ačkoliv jsou v
+    // Etalon.data.MODULY (preview/data.js:2204-2211) i ve statickém
+    // opisu v preview/screens/02-nabidka.html, a jejich správa podle
+    // téhož MODULY patří sem, ne do Automations. seskupMenu() vrátil
+    // pro ně prázdný řádek, takže v appce nebyly vidět, zatímco
+    // galerie je ukazovala: referenční snímek nabídky, kterou appka
+    // nemá. Preview/build.py:579 porovnává MODULY proti fragmentu, tenhle
+    // třetí seznam nikdo neporovnával.
+    // Board stojí mezi nimi proto, že to slibují
+    // preview/build.py:209-211 a docs/15-rozdelovnik-reporty-github.md:52
+    // ("V nabídce stojí jako Board"); do té doby chyběl v obou
+    // seznamech, takže se v nabídce nikdy neukázal.
+    // Pořadí drží preview/data.js: board před report, pak Leads, Sends,
+    // Accounts, Replies, Automations.
+    { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'board', 'report', 'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'automation', 'nastaveni'] }
   ];
 
   function seskupMenu(videt, edit) {

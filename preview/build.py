@@ -209,6 +209,17 @@ OBRAZOVKY = [
     # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
     # moduly a stojí v nabídce, Actions ne: ty se otevírají tažením
     # medailonu nahoru, protože rozcestník vede na místa, ne na úkony.
+    #
+    # ZMĚŘENO A OPRAVENO 26. září 2026. Tato věta byla dlouho napůl
+    # pravdivá: Report v `Etalon.data.MODULY` byl a v `MENU_SKUPINY`
+    # v `preview/moduly/50-system.js` také, ale Board tam chyběl v obou,
+    # takže `seskupMenu()` pro něj vrátil prázdný řádek a v nabídce se
+    # nikdy neukázal. Dostupný byl jen přes Index a přes
+    # `data-go="board"` v `33-pripojeni.html:495`. Dnes je Board v
+    # `MODULY` (`preview/data.js:2190`) a ve skupině Tools
+    # (`preview/moduly/50-system.js:403`), tedy v pořadí této registrace.
+    # Změnu hlídá `node prime/brany.js build`, který vypisuje počet
+    # modulů v nabídce: před opravou 19, po opravě 20.
     ("29-board", "board", "Board"),
     ("30-report", "report", "Report"),
     ("31-ukony", "ukony", "Actions"),
