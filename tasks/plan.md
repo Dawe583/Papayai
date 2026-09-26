@@ -930,4 +930,70 @@ stačí, je rozhodnutí vlastníka, ne chyba.
   `on conflict (account) where account is not null` a nové sloupce jsou
   ověřené čtením textu, ne cistem PostgreSQL, protože v tomto prostředí není
   žádná databáze ani `@electric-sql/pglite`.
-- Žádný push, deploy ani promote neproběhl.
+- **Stav pushnutí, opravené 26. září 2026 večer:** §10.10 psalo „žádný push,
+  deploy ani promote neproběhl" a to už neplatí. První část dne byla
+  commitnuta a pushnuta na `main` (`289cc2c..8d77fef`, osm commitů, autor
+  Dawe583, včetně obou nových migrací a jejich bran). Deploy z toho pushnutí
+  spustil Vercel sám, `promote` ani jiný ruční zásah neproběhl. **Obě
+  migrace přesto v produkční databázi nejsou**, takže tlačítko „Make it a
+  job" na Leads vrátí hlášku serveru, dokud je neaplikuješ.
+
+### 10.11 Druhá polovina dne: medailon, Board a to, co se při tom ukázalo, 26. září 2026
+
+**`VIS-11` opraveno podle smlouvy materiálu, ne podle intuice.** Zkrácený zápis
+`transition:scale 180ms` v `preview/console.css:76` mazal seznam vlastností,
+ale prosté smazání by bylo chybné: medailon je zároveň `.neu-btn`, takže by
+vyhrál seznam z `preview/neu.css` a **vrátil `box-shadow`, který smlouva v této
+kůži zakazuje**. Smlouva je napsaná v `preview/pohyb.css:3179-3188` (vlna
+HLOUBKA, 2. září): v kůži Surface se stín nepřechází vůbec, úroveň se přepne
+skokem v témže snímku, kdy začne posun. Seznam tedy přepisuje `console.css`,
+tedy vrstva nad vším, co by ho mohl zkratit, a to doslova tou smlouvou.
+
+Změřeno v Chromiu nad sestaveným `index.html`, 402, oba vzhledy, pohyb
+povolený, před a po:
+
+| kůže | před | po |
+| --- | --- | --- |
+| Surface (dodávaná) | `scale` 0,18 s, nic jiného | `transform, translate, scale, background-color` při `0,27 s, 0,27 s, 0,23 s, 0,15 s`, `box-shadow` v seznamu není |
+| sklo (laboratoř) | `box-shadow, transform, scale` `0,2 s, 0,2 s, 0,23 s` | beze změny |
+
+Stisk zůstává 0,08 s a pružina běží (odečet `scale` 0,964 je snímek uprostřed
+animace). Záměrně zůstalo: `transform:none !important` a `translate:0 0
+!important` v `console.css:210`, protože medailon je v této kůži centrovaný
+`left:calc(50% - 26px)` a bez toho by se posunul o půl šířky.
+
+**`VIS-12` nebylo jen o Board, ale o čtyřech obrazovkách, které appka skrývala.**
+Board slíbily dvě místa (`preview/build.py:209-211` a
+`docs/15-rozdelovnik-reporty-github.md:52`), ale nebyl ani v `MODULY`, ani v
+`MENU_SKUPINY`, takže se v nabídce nikdy neukázal. Když se to opravilo,
+vyšlo najevo, že v `MENU_SKUPINY` chybí i `automation-leads`,
+`automation-sends`, `automation-accounts` a `automation-replies`, které v
+`MODULY` i ve statickém opisu v `02-nabidka.html` **jsou**. Appka je tedy
+skrývala a galerie je ukazovala, tedy referenční snímek nabídky, kterou appka
+nemá. `preview/build.py:579` je na to zelený, protože porovnává `MODULY`
+proti fragmentu; **třetí seznam nikdo neporovnával** a to je díra v kontrole,
+ne jen ve kódu.
+
+Značka Boardu je z Lucide 1.48.0, `icons/layout-dashboard.svg` (ISC, staženo z
+unpkg), stejně jako ostatní značky `MODULY`, protože vymyšlená geometrie je v
+repu zakázaná. `python3 preview/build.py` vypíše `moduly v nabídce: 20` proti
+19 před opravou. Změřeno: dlaždice 338x52 na 402, 456x52 na 874, 333x52 na
+1440, přetečení 0 ve všech osmi kombinacích kůže a vzhledu, Tools vzrostla z 6
+na 10 dlaždic, klik na Board otevře `data-view="board"` všude.
+
+**Třetí nález, který se neopravil, protože je to psaný záměr vlastníka:**
+`VIS-13`. Medailon v kůži Surface nemá pod ukazatelem žádnou odpověď:
+`preview/console.css:74` přepisuje `box-shadow` svým `!important` a
+`preview/console.css:210` totéž na `translate`. Změna *úrovně* stínu smlouvu
+materiálu neporuší (ta zakazuje stín přecházet, ne se měnit), ale jestli má
+medailon na telefonu s myší reagovat vůbec, je to volba, která se musí
+napsat. U obrazovky `ridic` je to stejné: není v `MODULY` a **nikde není
+napsáno proč**, na rozdíl od `soukromi` a `knihovna`, kde záměr výslovný.
+Záměr nevymýšlím, protože je to tvé slovo, ne odhad.
+
+**Všechno zelené na cílených branách:** `build`, `fikce`, `check`, `elevace`,
+`grafy`, `soucastky`, `kompozice-test`, `kompozice-motion`, `control-states`,
+`console-design` (11/11), `kompozice` 276 s, `stul` 410 měření bez problému,
+`mezery` 199 s, `pretek` 285 s. Vyšší nabídka tedy nerozbila geometrii, snímek
+ani přetečení. Závěrečný celý manifest běží na finálním artefaktu; jeho výsledek
+je v `tasks/todo.md` §Stav integrace.

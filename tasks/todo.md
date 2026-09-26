@@ -28,15 +28,51 @@ Tabulka popisuje původní předání, nikoli dnešní zámky. Aktuálně root v
 
 Pilot PIP-02 může mít geometrickou RED/GREEN před dokončením všech závislostí, ale nebude označen jako dokončený celý PIP-02 nebo finanční redesign. Stejně může být DAT implementované, ale ne production-enabled. Referenční soupis stavů a důkazů se aktualizuje níže.
 
+## Finální manifest dne, 27. září 2026
+
+**Plný manifest bran, jeden běh, jeden artefakt, 70 bran, 70 exit 0, žádná
+červená**, na sestaveném `index.html` s hashem
+`6c7787f1326422ded3d46d00ffe042b0bcc754065cdbf706e832943892fd599b`. To je
+běh **po všech dnešních opravách**: přechod medailonu (`VIS-11`), Board v
+nabídce a návrat čtyř obrazovek LinkedInu do appky (`VIS-12`), oprava brány
+`projdi`, která tu díru schovávala, a obě nové migrace s opravami recenze.
+Nejpomalejší: `stul` 345 s (410 měření, 0 problémových), `pretek` 283 s,
+`kompozice` 264 s, `skeu` 219 s, `mezery` 197 s. Běh šel dvojatým forkem
+s `os.setsid` a log je mimo repo, aby se běh nepřerušil se selháním nástroje;
+`kompozice` proti stropu 250 s běží jen takto.
+
+**Předchozí běh stejného dne měl 41 bran a skončil na `projdi`**, protože úkon
+„hlavní nabídka má přesně 15 trvalých modulů“ nesl vlastní výčet cest, který
+opsat právě chybu (viz níže). To je záznam, ne výsledek: **zelený běh je
+výsledek běhu, ne vlastnost kódu**, a tento běžel nad kódem, který už je
+opravený.
+
+**Co tento běh nedokazuje:** migrace jsou v repu, ale **v produkční databázi
+nejsou**, takže tlačítko „Make it a job“ na Leads vrátí hlášku serveru, dokud
+je neaplikuješ. To je zamýšlené fail-closed chování, ne pád. `VIS-13`
+(medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky
+`ridic` zůstávají otevřené, obojí zapsané v `tasks/plan.md` §10.11.
+
 ## Stav integrace po full70, 26. září 2026
 
 Plný manifest bran poprvé za celou tuto práci, **jeden běh, jeden artefakt, 70 bran, 70 exit 0**, žádná červená. `kompozice` běžela poprvé od té doby, co se změřilo, že má 261 s proti stropu 250 s nástroje, a prošla; běh byl spuštěn dvojatým forkem s `os.setsid` a log je mimo repo, aby se běh nepřerušil se selháním nástroje. Build hash `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`, `kompozice` log končí `chyby v konzoli: žádné`. `git status --porcelain` byl před během i po něm stejný, takže běh měřil jeden neměnný strom.
 
-**Tento záznam není závěr release.** Tři věci se během dne změnily a po tomto běhu ještě neprošly celým manifestem: opravy tří nálezů recenze na obou nových migracích (`[MIGR](#evidence-migrace)`), oprava komentáře o cestě k zásadám soukromí a `VIS-11`, který zůstává nepravěný. Zelený běh je výsledek běhu, ne vlastnost kódu, a po dnešních zmenách je zelený běh z 21:00 starý.
+**Tento záznam není závěr release, a později téhož dne se to ukázalo dvakrát.** Nejdřív se po běhu změnily obě nové migrace a jejich testy (opravy tří nálezů recenze, `[MIGR](#evidence-migrace)`), pak se opravila cesta k zásadám soukromí, pak `VIS-11` (přechod medailonu) a `VIS-12` (Board v nabídce, a při tom se ukázalo, že appka skrývala čtyři obrazovky LinkedInu). **Zelený běh je výsledek běhu, ne vlastnost kódu**, a proto je na konci dne spuštěn znovu, na finálním artefaktu, s výsledkem zapsaným níže.
 
-Ledger má dnes **107 úkolů** (přibyly `VIS-11` a `VIS-12`). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**`: **22 planned, 38 in-progress, 22 implemented, 20 blocked, 5 verified**, součet 107. Proti ránu se pohnuly tři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet, migrace není aplikovaná), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené) a přibyly `VIS-11` a `VIS-12` jako `planned`. **Žádné `activated`: dvě nové migrace leží v repu otestované a neaplikované.**
+Ledger má dnes **108 úkolů** (přibyly `VIS-11`, `VIS-12` a `VIS-13`). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**`: **21 planned, 38 in-progress, 24 implemented, 20 blocked, 5 verified**, součet 108. Proti ránu se pohnuly čtyři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet, migrace není aplikovaná), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené), `VIS-11` a `VIS-12` vznikly jako `planned` a obě jsou dnes `implemented`; přibyl `VIS-13` jako `planned`. **Žádné `activated`: dvě nové migrace leží v repu otestované a neaplikované.**
 
-Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html` a dva změřené vizuální nálezy, které zůstávají otevřené (`VIS-11`, `VIS-12`).
+Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html`, opravu přechodu medailonu podle smlouvy materiálu a Board v nabídce. Tři věci zůstávají otevřené a jsou zapsané, ne schované: obě migrace neaplikované, `VIS-13` (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky `ridic`, který je psaný slovo vlastníka, takže ho nevymýšlím.
+
+**Oprava brány, která tu díru schovávala, 26. září 2026.** `preview/projdi.js`
+měl úkon „hlavní nabídka má přesně 15 trvalých modulů“ s **vlastním výčtem**
+patnácti cest. Výčet opsal právě tu chybu: Board ani čtyři pracovní obrazovky
+LinkedInu v `MENU_SKUPINY` chyběly, takže je brána považovala za správné. Úkon
+dnes čte jediný zdroj, `Etalon.data.MODULY`, a chytí obě strany rozdílu: co
+v menu chybí, co tam přebývá a nesedí se počet. **Negativní kontrola
+provedena:** po odebrání `board` ze skupiny Tools v sestaveném `index.html`
+spadla brána na `menu is missing MODULY routes: board` (exit 1); artefakt byl
+obnoven bajtově a `projdi` pak prošel (140,6 s). Třetí seznam (`MENU_SKUPINY`)
+tedy už není bez kontroly.
 
 Co dnešní práce zjistila a stojí za to říct nahlas: **žádná obrazovka nechybí.** V `preview/screens/` je 43 souborů, `OBRAZOVKY` má 41 záznamů a `PLACHTY` 2, obojí mají záznam v geometrii i v rohatce, a všech 41 je dosažitelných přes generovaný Index. Položka 5 v `tasks/plan.md` §10.4 tedy nemá co přidávat; viz `scratchpad/plan-1.0.1/root/seznam-obrazovek.md`.
 
@@ -187,7 +223,7 @@ a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
 
 ### Evidence RUNNER
 
-[brany.js](../prime/brany.js) má dnes **70 bran** (změřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto záznamu 67, poté 58 a ještě dřív 56). Dvě přibyly dnes: `li-hunt-uctaty` a `lead-na-zakazku`, obě textové, obě vedle `vlastnictvi-dat`, a `node prime/brany-test.js` má po nich 20/20. **Manifest byl při sloučení větve `automatizace-final` bajtově nezměněný**, takže zelený běh před sloučením nespustil kód z větve; devět přidaných bran viz `LI-13` a oddíl „Zelený běh před sloučením není zelený běh po sloučení“. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil 18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel 20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. **Plný manifest 70/70 exit 0 je z 26. září 2026 ve 21:00** na artefaktu `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`; od té doby se změnily obě nové migrace a jejich testy, takže ten běh je výsledek běhu, ne dnešní stav kódu. Logy jsou mimo repo, aby se běh nepřerušil se selháním nástroje.
+[brany.js](../prime/brany.js) má dnes **70 bran** (změřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto záznamu 67, poté 58 a ještě dřív 56). Dvě přibyly dnes: `li-hunt-uctaty` a `lead-na-zakazku`, obě textové, obě vedle `vlastnictvi-dat`, a `node prime/brany-test.js` má po nich 20/20. **Manifest byl při sloučení větve `automatizace-final` bajtově nezměněný**, takže zelený běh před sloučením nespustil kód z větve; devět přidaných bran viz `LI-13` a oddíl „Zelený běh před sloučením není zelený běh po sloučení“. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil 18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel 20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. **Plný manifest 70/70 exit 0 byl dvakrát.** První 26. září ve 21:00 na artefaktu `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`, ale potom se ještě změnily migrace, jejich testy, cesta k zásadám soukromí, přechod medailonu a nabídka, takže ten běh je výsledek staršího kódu. **Závěrečný běh je z 27. září** na artefaktu `6c7787f1326422ded3d46d00ffe042b0bcc754065cdbf706e832943892fd599b`, 70/70, žádná červená; viz §Finální manifest dne. Logy jsou mimo repo, aby se běh nepřerušil se selháním nástroje, a `kompozice` (264 s) proti stropu 250 s běží jen odpojeně.
 
 ### Evidence RELEASE
 
@@ -1673,7 +1709,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 ### VIS-11 | Zkrácený zápis přechodu přepí pružinu medailonu doku v kůži Surface
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.9 a §10.10.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.9 a §10.10.
 - **Zdroje:** `preview/console.css:76`, `preview/pohyb.css:3175-3210`, `preview/etalon.css:4361`.
 - **Změna:** `preview/console.css:76` píše `transition:scale 180ms var(--ease-out)`, což je zkrácený zápis a nahradí celý seznam vlastností. `console.css` leží o 13 755 řádků za `.medallion` ve stejném nevrstveném `<style>`, takže v kůži Surface vyhrává i bez rovnosti specificity (0,3,1 proti 0,0,1).
 - **Změřeno, 26. září 2026** nad sestaveným `index.html` v Chromium, 402, obě kůže, `:hover` vynuceno myší a potvrzeno: Surface `transition-property: scale`, `transition-duration: 0.18s`, klid i hover `transform: none`; sklo `box-shadow, transform, scale` při `0.2s, 0.2s, 0.23s`. Stisk v obou 0,08 s z pravidla `.medallion:is(.stisk, :active)`. **Proč to neviděla žádná brána:** medailon je v doku jen při 402, kdežto brány měří hlavně 1440, a na 1440 vrací `.medallion` dva kusy `.medallion.static` u spouštěče hlasu, ne medailon doku.
@@ -1685,18 +1721,44 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Evidence:** [VISUAL](#evidence-visual), [DESIGN10](#evidence-design10).
 - **Zbývá / omezení:** **Nepraveno.** Práce byla přerušena žádostí o úlevu CPU, takže oprava má změřené zadání a ne změřenou opravu.
 
+**Opraveno a změřeno 26. září 2026.** Prosté smazání zkráceného zápisu nestačilo a bylo by chybné: medailon je zároveň `.neu-btn`, takže seznam z `preview/neu.css` (background-color, color, border-color, filter, box-shadow, transform) vyhrál a **vrátil `box-shadow`, který smlouva materiálu v této kůži zakazuje**. Smlouva je napsaná v `preview/pohyb.css:3179-3188`: v kůži Surface se stín nepřechází vůbec, úroveň se přepne skokem v témže snímku, kdy začne posun. Seznam proto přepisuje `preview/console.css` ve vrstvě, která je nad vším, co by ho mohl zkratit, a to doslova tou smlouvou: `transform, translate, scale, background-color` při `0,27 s, 0,27 s, 0,23 s, 0,15 s`.
+
+**Změřeno po opravě** nad sestaveným `index.html` v Chromiu, 402, oba vzhledy, pohyb povolený: v kůži Surface medailon nese přesně tenhle seznam a `box-shadow` v něm není, stisk `scale` 0,96 probíhá (odečet 0,964 je snímek uprostřed animace, tedy důkaz, že pružina běží). Kůže sklo si drží vlastní seznam `box-shadow, transform, scale` při `0,2 s, 0,2 s, 0,23 s` a oprava se ho nedotkla. Před opravou bylo v kůži Surface `scale` 0,18 s a nic jiného.
+
+**Co zůstalo nedotknuté a je to záměr, ne vada:** `preview/console.css` dává medailonu `transform:none !important` a `translate:0 0 !important`, protože ho v této kůži centruje `left:calc(50% - 26px)` místo etalonova `translateX(-50%)`; bez toho by se posunul o půl šířky. Tisk má dál 0,08 s.
+
+**Ověření:** `node prime/brany.js build fikce kompozice-test kompozice-motion control-states console-design skeu elevace` 8/8 exit 0, `check` 0, `kompozice` 0 za 276 s, `stul` 0 (410 měření, 0 problémových), `mezery` 0 za 199 s. Zbytek manifestu viz [RUNNER](#evidence-runner).
+
 ### VIS-12 | Board slibuje `preview/build.py:210` v nabídce, ale v ní není
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.10.
-- **Zdroje:** `preview/build.py:209-211`, `preview/data.js:2154` (`MODULY`), `preview/moduly/50-system.js:394-398` (`MENU_SKUPINY`), `preview/screens/33-pripojeni.html:495`.
-- **Změna:** Komentář v `preview/build.py:210` tvrdí, že Board a Report jsou moduly a stojí v nabídce. `grep -c "kam: 'board'" preview/data.js` vrací 0, `kam: 'report'` vrací 1. Board je v `OBRAZOVKY:212` a `SEKCE:331`, ale ne v `MODULY` ani v `MENU_SKUPINY`; jediné `data-go="board"` v repu je `preview/screens/33-pripojeni.html:495`. Board tedy funguje a je dosažitelný, jen ne přes nabídku, jak slibuje komentář.
-- **Past, kterou musí znát každý, kdo to bude opravovat:** přidat Board jen do `MODULY` nestačí, protože `MENU_SKUPINY` v `preview/moduly/50-system.js:394-398` je druhý, napevno psaný seznam a nabídku skládá z něj. Stejnou past už mají `automation-leads`, `automation-sends`, `automation-accounts` a `automation-replies`, které v `MODULY` jsou a v `MENU_SKUPINY` ne.
-- **Hotovo, když:** buď je Board v `MENU_SKUPINY` a je v nabídce, nebo je komentář v `preview/build.py` opravený na to, co kód dělá. Třetí možnost, že má být Board jen v Indexu, je také rozhodnutí, ale musí být napsané.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.10.
+- **Zdroje:** `preview/build.py:209-211`, `docs/15-rozdelovnik-reporty-github.md:52` („V nabídce stojí jako Board“), `preview/data.js:2154` (`MODULY`), `preview/moduly/50-system.js:394` (`MENU_SKUPINY`), `preview/screens/33-pripojeni.html:495`.
+- **Změna:** Komentář v `preview/build.py:210` tvrdil, že Board a Report jsou moduly a stojí v nabídce. `grep -c "kam: 'board'" preview/data.js` vracelo 0, `kam: 'report'` 1. Board byl v `OBRAZOVKY:212` a `SEKCE:353` s geometrií i rohatkou, ale ani v `MODULY`, ani v `MENU_SKUPINY`, takže se v nabídce nikdy neukázal. Dostupný byl jen přes Index a přes `data-go="board"` v `33-pripojeni.html:495`. To je stejný nález jako `docs/15-rozdelovnik-reporty-github.md:392` („Board a Report chybí v opisu nabídky“), který v repu stál otevřený.
+- **Past, kterou musí znát každý, kdo to bude opravovat:** přidat Board jen do `MODULY` nestačí, protože `MENU_SKUPINY` je druhý, napevno psaný seznam a appka skládá mřížku z něj. Totéž platí pro `automation-leads`, `automation-sends`, `automation-accounts` a `automation-replies`.
+- **Hotovo, když:** Board je v `MENU_SKUPINY` a je v nabídce.
 - **Ověření:** `node prime/brany.js build` a klik na dlaždici v prohlížeči v obou kůžích.
-- **Návrat/omezení dopadu:** Změna mříří do `preview/moduly/50-system.js`, tedy do sdíleného modulu, který kreslí Settings i Data; po změně se měří obě obrazovky, ne jen ta nová.
-- **Důkaz:** Chybějící dlaždice je změřená grepy, ne odhadnutá.
+- **Návrat/omezení dopadu:** Změna míří do `preview/moduly/50-system.js`, tedy do sdíleného modulu, který kreslí Settings i Data; po změně se měří obě obrazovky, ne jen ta nová.
+- **Důkaz:** Chybějící dlaždice byla změřená grepy, ne odhadnutá.
 - **Evidence:** [DESIGN10](#evidence-design10).
-- **Zbývá / omezení:** **Nepraveno, protože je to rozhodnutí vlastníka:** patří Board do hlavní nabídky, nebo zůstane v Indexu. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY:238` a `SEKCE:353`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:222-225`) a `knihovna` (`preview/build.py:363-366`), kde je záměr výslovný.
+- **Zbývá / omezení:** Opraveno, viz níže. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY:238` a `SEKCE:353`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:222-225`) a `knihovna` (`preview/build.py:363-366`), kde je záměr výslovný. Záměr nevymýšlím, protože to je slovo vlastníka.
+
+**Opraveno a změřeno 26. září 2026, a oprava odhalila větší díru.** Board je dnes v `Etalon.data.MODULY` (`preview/data.js:2190`) i ve skupině Tools (`preview/moduly/50-system.js:412`), značka je z Lucide 1.48.0 `icons/layout-dashboard.svg` (ISC, staženo z unpkg), stejně jako ostatní značky toho seznamu, protože vymyšlená geometrie je v repu zakázaná. `python3 preview/build.py` vypíše `moduly v nabídce: 20`, kdežto před opravou 19.
+
+**Díra, kterou to odhalilo: čtyři pracovní obrazovky LinkedInu v appce nebyly vůbec.** `Leads`, `Sends`, `Accounts` a `Replies` byly v `MODULY` i ve statickém opisu v `preview/screens/02-nabidka.html`, ale ne v `MENU_SKUPINY`, takže `seskupMenu()` vrátil pro ně prázdný řádek: **appka je skrývala, galerie je ukazovala**, tedy referenční snímek nabídky, kterou appka nemá. `preview/build.py:579` porovnává `MODULY` proti fragmentu a je zelený, protože oba tyto seznamy souhlasí; třetí seznam, `MENU_SKUPINY`, nikdo neporovnával. Opraveno: Tools má dnes deset dlaždic v pořadí `data.js`, tedy `SEO, GitHub, Board, Reports, Leads, Sends, Accounts, Replies, Automations, Settings`.
+
+**Změřeno v Chromiu nad sestaveným `index.html`, obě kůže, oba vzhledy, 402, 874 a 1440:** dlaždice 338x52 na 402, 456x52 na 874, 333x52 na 1440, přetečení 0 ve všech kombinacích, skupina Tools vzrostla z 6 na 10 dlaždic (342x559 na 402). Klik na dlaždici Board otevře `data-view="board"` a `data-nazev="Board"` ve všech osmi kombinacích kůže, vzhledu a šířky, na 1440 se v liště zobrazí i slot Board. `check`, `kompozice` (276 s), `stul` (410 měření, 0 problémových) a `mezery` (199 s) jsou zelené, tedy vyšší nabídka nerozbila geometrii ani snímek.
+
+### VIS-13 | Medailon doku v kůži Surface nemá odpověď pod ukazatelem
+
+- **Stav:** planned. **Priorita:** P2. **Oblast:** design. **Plán/nález:** §10.10.
+- **Zdroje:** `preview/etalon.css:3126` (`.medallion:hover { box-shadow: var(--e-8) }`), `preview/pohyb.css:3206-3208` (`@media (hover: hover)`: `translate: 0 -1px`), `preview/console.css:74` a `preview/console.css:210`.
+- **Změřeno, 26. září 2026** v Chromiu, 402, oba vzhledy, `:hover` vynucený myší a potvrzený: v kůži Surface je klidový i hoverový `box-shadow` shodný a `translate` je v obou `0px`. Dva pravidla to přepisují: `preview/console.css:74` dává `box-shadow:var(--neu-key) !important` a `preview/console.css:210` dává `translate:0 0 !important` (to druhé je nutné, medailon je v této kůži centrovaný `left:calc(50% - 26px)` a bez nuly by se posunul o půl šířky).
+- **Proč to není opraveno hned:** změna úrovně stínu při najetí smlouvu materiálu **neporuší** — ta zakazuje stín *přecházet*, ne se měnit — ale je to volba vlastníka, jestli medailon na telefonu s myší má vůbec reagovat, a jestli má jít o stín, o posun, nebo o obojí. Kdo to rozhodne, musí to napsat.
+- **Hotovo, když:** je napsané, jestli má medailon v kůži Surface odpověď pod ukazatelem, a pokud ano, tak která.
+- **Ověření:** měření v prohlížeči na 402, obě vzhledy, `:hover` potvrzený, plus `node prime/brany.js control-states console-design`.
+- **Důkaz:** shodné klidové a hoverové hodnoty z `getComputedStyle`, ne dojem.
+- **Evidence:** [DESIGN10](#evidence-design10).
+- **Zbývá / omezení:** Změřeno, nerozhodnuto, **nepraveno**.
 
 ## Tři lidé v jednom projektu: co se nesmí rozdělit a proč
 
