@@ -2742,7 +2742,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="telo"><span class="jmeno">' + esc(jmeno) + '</span>' +
       (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
       '</span><span class="akce"><span class="q-chip mala">' +
-      esc(stavJmeno(x.stage)) + '</span></span></div>' + detailLeadu(x, dnu);
+      esc(stavJmeno(x.stage)) + '</span>' +
+      // LEAD NA ZAKAZKU. Radek, ktery jeste neni zakazkou. Pridava se
+      // jen mistnimu leadu, protoze RPC bezi v nasem projektu a pracuje
+      // s nasimi li_leads, ne s cizi frontou nad obrazovkou.
+      cipAkce('mujZakazka', x.id, 'Make it a job', false) +
+      '</span></div>' + detailLeadu(x, dnu);
   }
 
   function jmenoMistniho(id) {
@@ -3022,6 +3027,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).catch(function (error) { rekni(error.message || 'Could not approve and queue the message.'); });
   }
 
+  /* ============================================================
+     LEAD NA ZAKAZKU (DAT-04)
+
+     Dnes to neumi nikdo: fronta leadu nevede nikam, kde by z
+     nej byla prace. Prepisovat to v prohlizeci nejde, protoze
+     dvojklick nebo retry po ztracenem siti by udelaly dve
+     zakazky, jednu bez vazby, nebo vazbu na lead, ktery
+     clovek nevidel. Zapis je proto jedna serverova transakce,
+     public.li_lead_to_job, a klid obchodni vrstvy se o ni
+     nepta, dokud server neodpovedi.
+
+     Stejny tvar ma approveAndQueue() vyse: nejdrive odeslat
+     mistni zmeny, pak serverova transakce, pak stahnout stav
+     serveru. Druha cesta ke stejne veci se nevytvari.
+
+     KLIC PRI KLIKU. request_key vznikne pri prvnim kliknuti a
+     zustane v tabulce, dokud server nepotvrdi zakazku. Kdyby
+     odpoved nedala, klikne se znovu a jde se se STEJNYM klicem,
+     takze databaze vrati stejnou zakazku. Novy klic pri kazdem
+     kliknuti by deduplikaci zrusil prave v okamziku, kdy je
+     potrebna. Klic se rusi az po potvrzeni, protoze do te doby
+     nikdo nevi, zda zakazka vznikla.
+     ============================================================ */
+  var jobKeys = {}, creatingJobs = {};
+  function klicZakazky(lead) {
+    if (!jobKeys[lead.id]) jobKeys[lead.id] = liId('lk');
+    return jobKeys[lead.id];
+  }
+  function leadToJob(lead) {
+    if (creatingJobs[lead.id]) return creatingJobs[lead.id];
+    var auth = window.Etalon.ucet, sklad = window.Etalon.sklad;
+    var identity = accessIdentity(), key = klicZakazky(lead);
+    if (!auth || !auth.token()) return Promise.reject(new Error('Sign in first.'));
+    if (!sklad || !sklad.srovnej || !sklad.stahni) return Promise.reject(new Error('Synchronization is unavailable. Reload Papayai before creating the job.'));
+    if (sklad.stav && sklad.stav().bezi) return Promise.reject(new Error('Synchronization is running. Wait for it to finish, then create the job.'));
+    // BEZ ZAPISU DO DAT PRED ODPOVEDI. D.zmen by tady pridal radek,
+    // ktereho server treba nikdy nevytvori, a to je presne ta
+    // optimisticka polozka, kvuli niz DAT-04 tuto cestu zada
+    // prepsat. Sklad se jen doprosi, aby odeslal, co uz v datech je.
+    var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
+      if (sync && sync.veta || D.fronta && D.fronta().length) throw new Error('Save synchronization has not completed. Resolve it before creating the job.');
+      if (identity !== accessIdentity()) throw new Error('Your session changed. Open the lead again.');
+      return window.fetch(auth.adresa() + '/rest/v1/rpc/li_lead_to_job', {
+        method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},
+        body:JSON.stringify({lead_key:lead.id,request_key:key})
+      });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        // VRACENO Z MAINU. Server ma posledni slovo: jeho hlaska jde
+        // na obrazovku, a to i kdyz je nepravdiva, protoze
+        // vymyslena by byla pravdivejsi jen do okamziku prvniho
+        // kliknuti na zakazku, ktera neexistuje.
+        if (!response.ok) throw new Error(typeof body.message === 'string' ? body.message.slice(0,300) : 'The job could not be created from this lead.');
+        if (!body.zakazka_id) throw new Error('The server did not confirm the job. Refresh before trying again.');
+        delete jobKeys[lead.id];
+        if (identity !== accessIdentity()) { body.refresh_failed=true; return body; }
+        return Promise.resolve(sklad.stahni(false)).then(function (refresh) { if (refresh && refresh.veta) body.refresh_failed=true; return body; }, function () { body.refresh_failed=true; return body; });
+      });
+    });
+    creatingJobs[lead.id] = request;
+    request.then(function () { delete creatingJobs[lead.id]; }, function () { delete creatingJobs[lead.id]; });
+    return request;
+  }
+  function udelejZakazku(lead) {
+    leadToJob(lead).then(function (r) {
+      var cislo = r.cislo || r.zakazka_id;
+      rekni(r.refresh_failed ? 'Job ' + cislo + ' created. Refresh Papayai to show it.'
+        : (r.already ? 'This lead already had job ' + cislo + '. Nothing was duplicated.'
+                     : 'Job ' + cislo + ' created from this lead.'));
+    }).catch(function (error) { rekni(error.message || 'Could not create a job from this lead.'); });
+  }
+
   /* Jedna obsluha místních akcí pro všechny čtyři obrazovky. Vrací
      true, když akci vzala, jinak false a volající jede dál. */
   function obsluzMistni(el, t) {
@@ -3118,6 +3195,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (akce === 'mujVyloucit') {
       otevriEditor(el, 'li_leads', id, 'duvod', 'Why exclude', '');
+      return true;
+    }
+    if (akce === 'mujZakazka') {
+      var lZakazka = liNajdi('li_leads', id);
+      if (!lZakazka) { rekni('That lead is not here anymore.'); return true; }
+      udelejZakazku(lZakazka);
       return true;
     }
     if (akce === 'mujSchvalit') {
