@@ -28,6 +28,18 @@ Tabulka popisuje původní předání, nikoli dnešní zámky. Aktuálně root v
 
 Pilot PIP-02 může mít geometrickou RED/GREEN před dokončením všech závislostí, ale nebude označen jako dokončený celý PIP-02 nebo finanční redesign. Stejně může být DAT implementované, ale ne production-enabled. Referenční soupis stavů a důkazů se aktualizuje níže.
 
+## Stav integrace po full70, 26. září 2026
+
+Plný manifest bran poprvé za celou tuto práci, **jeden běh, jeden artefakt, 70 bran, 70 exit 0**, žádná červená. `kompozice` běžela poprvé od té doby, co se změřilo, že má 261 s proti stropu 250 s nástroje, a prošla; běh byl spuštěn dvojatým forkem s `os.setsid` a log je mimo repo, aby se běh nepřerušil se selháním nástroje. Build hash `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`, `kompozice` log končí `chyby v konzoli: žádné`. `git status --porcelain` byl před během i po něm stejný, takže běh měřil jeden neměnný strom.
+
+**Tento záznam není závěr release.** Tři věci se během dne změnily a po tomto běhu ještě neprošly celým manifestem: opravy tří nálezů recenze na obou nových migracích (`[MIGR](#evidence-migrace)`), oprava komentáře o cestě k zásadám soukromí a `VIS-11`, který zůstává nepravěný. Zelený běh je výsledek běhu, ne vlastnost kódu, a po dnešních zmenách je zelený běh z 21:00 starý.
+
+Ledger má dnes **107 úkolů** (přibyly `VIS-11` a `VIS-12`). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**`: **22 planned, 38 in-progress, 22 implemented, 20 blocked, 5 verified**, součet 107. Proti ránu se pohnuly tři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet, migrace není aplikovaná), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené) a přibyly `VIS-11` a `VIS-12` jako `planned`. **Žádné `activated`: dvě nové migrace leží v repu otestované a neaplikované.**
+
+Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html` a dva změřené vizuální nálezy, které zůstávají otevřené (`VIS-11`, `VIS-12`).
+
+Co dnešní práce zjistila a stojí za to říct nahlas: **žádná obrazovka nechybí.** V `preview/screens/` je 43 souborů, `OBRAZOVKY` má 41 záznamů a `PLACHTY` 2, obojí mají záznam v geometrii i v rohatce, a všech 41 je dosažitelných přes generovaný Index. Položka 5 v `tasks/plan.md` §10.4 tedy nemá co přidávat; viz `scratchpad/plan-1.0.1/root/seznam-obrazovek.md`.
+
 ## Stav integrace po full55
 
 Zapsáno podle důkazů z 23. září 2026. Nejde o dokončení ani o vydání. Před sloučením větve `automatizace-final` měl ledger 83 úkolů; dnes jich má **105** (přibylo jedenáct položek `LI-01` až `LI-11`, potom deset `LI-12` až `LI-21` a nakonec `LI-22` o oddělení dat podle přihlášeného člověka, viz oddíl na konci souboru). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**` v jednotlivých `### ID |` blocích: **21 planned, 37 in-progress, 21 implemented, 5 verified, 21 blocked, 0 activated** (součet 105). Úzké verified položky jsou PLN-01, PLN-03, SEO-01, SEO-02 a QAL-01; nepotvrzují všechny závislé větve. **Předchozí součet v tomto odstavci byl 21 planned, 37 in-progress, 10 implemented, 5 verified, 21 blocked (součet 94)**; rozdíl je `LI-09` z `blocked` na `implemented` plus deset nových položek, z nichž devět je `implemented` a `LI-14` je `blocked`.
@@ -165,9 +177,17 @@ a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
 
 [native-origin-blockers.md](../scratchpad/plan-1.0.1/operations/native-origin-blockers.md) a [1.0.1-operations-audit.md](../docs/rebuild/1.0.1-operations-audit.md); full55 [ios](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/ios.txt), [store](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/store.txt) 27/27 jsou statické kontroly. Bez Xcode/archive/signing/device/ASC důkazu.
 
+### Evidence MIGR
+
+[recenzia-migraci.md](../scratchpad/plan-1.0.1/root/recenzia-migraci.md) a [oprava-migraci.md](../scratchpad/plan-1.0.1/root/oprava-migraci.md). Nezávislá recenze obou nových migrací našla tři chyby, které by člověk objevil až při aplikaci: číslo zakázky ve tvaru, který `preview/data.js:5784` neparseuje; manuální spuštění Lovu, které se týkalo jiného účtu, než jaký označila databáze, a tak tiše nedělalo nic, zatímco UI hlásilo úspěch; a opakované spuštění migrace, které znovu zapnulo Lov, který člověk vypnul. Všechny tři jsou opravené, každá má vlastní mutaci, která test rozsvítí červeně. Testy: `node supabase/tests/li-hunt-po-uctatech.cjs` 662 kontrol a 19 zmutovaných kopií, `node supabase/tests/lead-na-zakazku.cjs` 121 kontrol a 25 zmutovaných kopií, `node supabase/functions/li-discovery/auth-test.cjs` se třemi mutacemi. **Žádná databáze v tomto prostředí není, takže `setval`, `on conflict (account) where account is not null` a nové sloupce jsou ověřené čtením textu, ne cistem PostgreSQL.** První suchý běh v Supabase SQL editoru s rollbackem je nutný a je to lidský krok.
+
+### Evidence DESIGN10
+
+[seznam-obrazovek.md](../scratchpad/plan-1.0.1/root/seznam-obrazovek.md) a [soukromi-v-skinu.md](../scratchpad/plan-1.0.1/root/soukromi-v-skinu.md). Žádná obrazovka nechybí, viz `VIS-12` pro dvě neshody komentáře a kódu. Odkaz na zásady soukromí je v kůži Surface nedostupný přes `.pr-quicklinks`, protože `preview/console.css:159` celý ten aside v této kůži skrývá, a to je záměr, ne chyba (`git log -S` to přiřadil ke stejnému přepisu nabídky). Zásady jsou v té kůži dostupné za dva kliky: Settings -> Index -> Privacy policy, změřeno v Chromium nad sestaveným artefaktem v obou kůžích na 402 i 1440. `store.py` projde 27/27 i bez řádku v kůži Surface, ale `docs/29-appstore.md:87` požaduje odkaz uvnitř appky, takže je Index cestou a rozhodnutí, zda stačí, je lidské. Měření `file://` selhává, protože dva podzdroje 404 a `window.Etalon` se nikdy nenastaví; artefakt je nutné měřit přes `http`.
+
 ### Evidence RUNNER
 
-[brany.js](../prime/brany.js) má dnes **67 bran** (změřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto záznamu 58 a ještě dřív 56). **Manifest byl při sloučení větve `automatizace-final` bajtově nezměněný**, takže zelený běh před sloučením nespustil kód z větve; devět přidaných bran viz `LI-13` a oddíl „Zelený běh před sloučením není zelený běh po sloučení“. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. [README.md](../scratchpad/plan-1.0.1/operations/runner-pin-proposal/README.md) dokládá samostatné negativní mutace odebrání každé brány. Pozdější20-test kontrakt není zpětnou součástí staršího full55 běhu. Tři SQL testy zůstávají mimo manifest, viz `LI-14`.
+[brany.js](../prime/brany.js) má dnes **70 bran** (změřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto záznamu 67, poté 58 a ještě dřív 56). Dvě přibyly dnes: `li-hunt-uctaty` a `lead-na-zakazku`, obě textové, obě vedle `vlastnictvi-dat`, a `node prime/brany-test.js` má po nich 20/20. **Manifest byl při sloučení větve `automatizace-final` bajtově nezměněný**, takže zelený běh před sloučením nespustil kód z větve; devět přidaných bran viz `LI-13` a oddíl „Zelený běh před sloučením není zelený běh po sloučení“. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil 18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel 20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. **Plný manifest 70/70 exit 0 je z 26. září 2026 ve 21:00** na artefaktu `12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`; od té doby se změnily obě nové migrace a jejich testy, takže ten běh je výsledek běhu, ne dnešní stav kódu. Logy jsou mimo repo, aby se běh nepřerušil se selháním nástroje.
 
 ### Evidence RELEASE
 
@@ -268,7 +288,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### DAT-04 | Atomické konverze a vícekrokové příkazy
 
-- **Stav:** planned. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
+- **Stav:** in-progress. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
 - **Závisí na:** DAT-03.
 - **Zdroje:** `preview/data.js`, `preview/moduly/40-obchod.js`, `preview/moduly/30-zapis.js`, `supabase/migrations/`.
 - **Změna:** Inventarizovat nabídka->zakázka, Inbox->objekt, lead->CRM a související faktury. Použít transakční/idempotentní příkaz místo několika optimistických zápisů.
@@ -277,7 +297,13 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Ponechat nové sloupce/RPC kompatibilní; zakázat vadnou akci, ne opravovat data plošným smazáním.
 - **Důkaz:** Žádný nový transakční business-command důkaz; optimistic D.zmen není transakce.
 - **Evidence:** [DAT](#evidence-dat), [PG](#evidence-pg).
-- **Zbývá / omezení:** Inventář konverzí a atomické/idempotentní RPC s ack/retry/conflict testy.
+- **Zbývá / omezení:** Jedna konverze je hotová a změřená, ostatní jsou otevřené.
+
+**Hotová část, 26. září 2026: lead na zakázku.** `supabase/migrations/20260926200000_lead_na_zakazku.sql` přidává `public.zakazky_leady` (jeden lead má jednu zakázku, jeden klíč poctatosti má jednu zakázku, obojí v databázi) a funkci `public.li_lead_to_job(lead_key, request_key)`, která v jedné transakci ověří `auth.uid()` + `public.je_nas()` + vlastnictví schránky, firmy a cíle, zkontroluje klíč poctatosti i existující vazbu, a teprve pak vloží zakázku a vazbu. UI ho volá z `preview/moduly/96-lautomation.js` (`klicZakazky`, `leadToJob`, `udelejZakazku`) přes `sklad.srovnej` -> RPC -> `sklad.stahni`, tedy bez optimistického zápisu do dat a s hláškou ze serveru. Dvojklik i retry po ztracené odpovědi vrátí stejnou zakázku, protože klíč vzniká při prvním kliknutí a ruší se až po potvrzení serveru.
+
+**Nález recenze, který se opravil před aplikací:** server vydával číslo ve tvaru `ZAK 2026/001`, které `preview/data.js:5784` neumí přečíst (`parseInt` vrátí `NaN`), takže by klient začal znovu od `001`. Číslo je teď stejný tvar, jaký vydává klient, a sekvence se posazuje nad nejvyšší číslo, které zakázky už mají. Viz [MIGR](#evidence-migrace).
+
+**Co zůstalo:** `nabídka->zakázka`, `Inbox->objekt` a související faktury stále nejsou atomické. `preview/moduly/40-obchod.js` záměrně nezměněn: nemá vzor potvrzení od serveru, ten má `approveAndQueue()` v `preview/moduly/96-lautomation.js`, a zakládání zakázky tam otevírá jen formulář. Migrace není aplikovaná, takže `setval` a `on conflict` jsou ověřené textem a testem, ne cistem PostgreSQL.
 
 
 ### DAT-05 | Srovnat finanční populace a kalendář
@@ -1446,7 +1472,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 ### LI-08 | Lov běží pro jediný účet
 
-- **Stav:** blocked. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** LI-04.
+- **Stav:** implemented. **Nasazení je lidský krok.** **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** LI-04.
 - **Závisí na:** LI-04.
 - **Zdroje:** `supabase/migrations/20260919120000_li_worker_contract.sql:336`-`:337` (tabulka), `:352` a `:353` (jediný řádek a jediné `hunt_account`), `:362` (kontrola `hunt_account` v `li_claim_hunt`); `supabase/functions/li-discovery/index.ts:95`-`:96`; `lihunt/beh.js:196`.
 - **Změna:** Rezervace Lovu je jediná, ne jedna na účet. `public.li_hunt_state` má `id boolean primary key default true check(id)` a jediný řádek, a účet se nebere od volajícího, ale z jediného `li_settings.key='hunt_account'`. **Tento závěr byl ověřen a potvrzen z kódu a pořád platí:** hledání se spouští jen pro účet, který je v `hunt_account`, a `li_claim_hunt` jiný účet odmítne. Není to chyba, kterou tady někdo opraví; je to změna databázové smlouvy, a proto zůstává otevřená věc.
@@ -1455,7 +1481,13 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Návrat/omezení dopadu:** Změna na řádek na účet je změna schématu, ne konfigurace.
 - **Důkaz:** `insert into public.li_hunt_state(id) values(true) on conflict do nothing`; `insert into public.li_settings(key,value,note) values('hunt_account',...)`.
 - **Evidence:** [F08](#evidence-f08).
-- **Zbývá / omezení:** **Lov běží pro jeden účet ze tří. Je to tichý limit:** rozdělení leadů mezi účty funguje jen tehdy, když mají zbylé účty správně nastavené segmenty, jinak nedostanou nic, a UI na to neupozorní, protože stav vypadá jako „běží". Druhý účet má vlastní schránku i rozpočet, ale běh se nespustí. Zapsáno i v `docs/linkedin-discovery-verification.md:65`.
+- **Zbývá / omezení (stav před opravou, 26. září 2026):** **Lov běžel pro jeden účet ze tří. Je to tichý limit:** rozdělení leadů mezi účty fungovalo jen tehdy, když měly zbylé účty správně nastavené segmenty, jinak nedostaly nic, a UI na to neupozornilo, protože stav vypadal jako „běží". Druhý účet měl vlastní schránku i rozpočet, ale běh se nespustil. Zapsáno i v `docs/linkedin-discovery-verification.md:65`; tento odstavec platil do dnešní migrace a je zde jako záznam, ne jako dnešní stav.
+
+**Opraveno a změřeno 26. září 2026.** Nová migrace `supabase/migrations/20260926190000_li_hunt_po_uctatech.sql` mění klíč stavu Lovu z `id boolean` na `account`, přidává `hunt_enabled` (povolení na účet) a `hunt_decided` (záznam, že člověk o účtu rozhodl), přenese stav dosavadního jednoho řádku na účet z `li_settings.hunt_account` a přepíše `li_claim_hunt`, `li_finish_hunt`, `li_request_hunt`, `li_set_outreach_mode`, `li_discovery_config_status` a `li_discovery_tick`. `lihunt/beh.js` čte stav podle účtu, `supabase/functions/li-discovery/index.ts` loví jen účty s `hunt_enabled` a plánovac může požádat o víc účtů, každý rezervuje, běží a končí samostatně. UI čte stav vybraného odesílatele (`preview/moduly/96b-automation-management.js:143-151`).
+
+**Nález recenze, který se opravil před aplikací:** původní migrace zapínala `hunt_enabled` bez záznamu o rozhodnutí, takže opakované spuštění znovu zapnulo Lov, který člověk vypnul. Nový sloupec `hunt_decided` tyto dva stavy odlišuje. Viz [MIGR](#evidence-migrace).
+
+**Co zůstalo otevřené, a je to skutečně lidský krok:** migrace není aplikovaná, protože v tomto prostředí není žádná databáze (`@electric-sql/pglite` je stále mimo repo, `LI-14`). `setval`, `on conflict (account) where account is not null` a `hunt_decided` jsou ověřené čtením textu a testem, ne cistem PostgreSQL. První suchý běh v Supabase SQL editoru s rollbackem je nutný. Druhý a třetí účet dostanou Lov teprve po tom, co se jim zapne vlastní automatizace; samotná migrace jim Lov nezapíná.
 
 ### LI-09 | Instalátor na Windows dával všem účtům stejný profil
 
@@ -1637,6 +1669,34 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Důkaz:** Sloupec vlastníka existoval jen na `li_accounts`, takže dnes si tři lidé v startupu navzájem viděli a přepisovali zakázky, platby, klienty, sliby, zápisy a návrhy. Protože vlastnictví nebylo, poslední zápis přepsal předchozí, a to pak vypadá jako „data se nenačetla“. `supabase/migrations/0015_li_schema.sql` má sloupec `account` na `li_leads`, `li_jobs` a `li_actions`, takže filtr přes účet je možný a Lov při tom nesmí přestat psát.
 - **Evidence:** LI-12, LI-13.
 - **Zbývá / omezení:** Migrace je v repu a otestovaná, ale **neaplikovaná**. Na tomto stroji není `supabase` CLI, žádné `supabase/.temp` a žádný `service_role` klíč; jediné přihlašovací údaje v repu jsou veřejný klíč v `preview/ucet.js:78-79`, a ten na všech 35 tabulkách vidí prázdno, protože RLS je odfiltruje. Nasazení a `prirad_vlastnika('<mail>')` musí udělat člověk. Klíč `service_role` nesmí přijít do chatu, do souboru v repu ani do CI logu; `docs/30-soukromi.md:90-104` zaznamenává, že repo je veřejné a uniklý klíč je aktivně skenovaná díra.
+
+
+### VIS-11 | Zkrácený zápis přechodu přepí pružinu medailonu doku v kůži Surface
+
+- **Stav:** planned. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.9 a §10.10.
+- **Zdroje:** `preview/console.css:76`, `preview/pohyb.css:3175-3210`, `preview/etalon.css:4361`.
+- **Změna:** `preview/console.css:76` píše `transition:scale 180ms var(--ease-out)`, což je zkrácený zápis a nahradí celý seznam vlastností. `console.css` leží o 13 755 řádků za `.medallion` ve stejném nevrstveném `<style>`, takže v kůži Surface vyhrává i bez rovnosti specificity (0,3,1 proti 0,0,1).
+- **Změřeno, 26. září 2026** nad sestaveným `index.html` v Chromium, 402, obě kůže, `:hover` vynuceno myší a potvrzeno: Surface `transition-property: scale`, `transition-duration: 0.18s`, klid i hover `transform: none`; sklo `box-shadow, transform, scale` při `0.2s, 0.2s, 0.23s`. Stisk v obou 0,08 s z pravidla `.medallion:is(.stisk, :active)`. **Proč to neviděla žádná brána:** medailon je v doku jen při 402, kdežto brány měří hlavně 1440, a na 1440 vrací `.medallion` dva kusy `.medallion.static` u spouštěče hlasu, ne medailon doku.
+- **Past, na kterou narazil měřicí skript:** `.view.on .dock .medallion` vrací 0 kusů na 1440 i 1920 a 1 kus na 402. Skutečná cesta je `div.view.on.zpet > div.screen.s-prehled > div.dock.neu-card > button.medallion.menu-spoustec.neu-btn`.
+- **Hotovo, když:** medailon má v obou kůžích stejný seznam přecházených vlastností a dobu a stisk zůstává 0,08 s, a brána to umí zachytit, ne jen lidské oko.
+- **Ověření:** měření v prohlízeči na 402 a 1440, obě kůže, plus `node prime/brany.js build fikce kompozice-motion control-states console-design skeu`.
+- **Návrat/omezení dopadu:** Změna nesmí zrušit pružinový návrat 270 ms ani stisk 0,08 s, protože obojí je fyzikální událost jiná než najetí.
+- **Důkaz:** Před zkráceným zápisem medailon v kůži Surface nejel; není to subjektivní dojem, je to výsledek `getComputedStyle` nad artefaktem.
+- **Evidence:** [VISUAL](#evidence-visual), [DESIGN10](#evidence-design10).
+- **Zbývá / omezení:** **Nepraveno.** Práce byla přerušena žádostí o úlevu CPU, takže oprava má změřené zadání a ne změřenou opravu.
+
+### VIS-12 | Board slibuje `preview/build.py:210` v nabídce, ale v ní není
+
+- **Stav:** planned. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.10.
+- **Zdroje:** `preview/build.py:209-211`, `preview/data.js:2154` (`MODULY`), `preview/moduly/50-system.js:394-398` (`MENU_SKUPINY`), `preview/screens/33-pripojeni.html:495`.
+- **Změna:** Komentář v `preview/build.py:210` tvrdí, že Board a Report jsou moduly a stojí v nabídce. `grep -c "kam: 'board'" preview/data.js` vrací 0, `kam: 'report'` vrací 1. Board je v `OBRAZOVKY:212` a `SEKCE:331`, ale ne v `MODULY` ani v `MENU_SKUPINY`; jediné `data-go="board"` v repu je `preview/screens/33-pripojeni.html:495`. Board tedy funguje a je dosažitelný, jen ne přes nabídku, jak slibuje komentář.
+- **Past, kterou musí znát každý, kdo to bude opravovat:** přidat Board jen do `MODULY` nestačí, protože `MENU_SKUPINY` v `preview/moduly/50-system.js:394-398` je druhý, napevno psaný seznam a nabídku skládá z něj. Stejnou past už mají `automation-leads`, `automation-sends`, `automation-accounts` a `automation-replies`, které v `MODULY` jsou a v `MENU_SKUPINY` ne.
+- **Hotovo, když:** buď je Board v `MENU_SKUPINY` a je v nabídce, nebo je komentář v `preview/build.py` opravený na to, co kód dělá. Třetí možnost, že má být Board jen v Indexu, je také rozhodnutí, ale musí být napsané.
+- **Ověření:** `node prime/brany.js build` a klik na dlaždici v prohlížeči v obou kůžích.
+- **Návrat/omezení dopadu:** Změna mříří do `preview/moduly/50-system.js`, tedy do sdíleného modulu, který kreslí Settings i Data; po změně se měří obě obrazovky, ne jen ta nová.
+- **Důkaz:** Chybějící dlaždice je změřená grepy, ne odhadnutá.
+- **Evidence:** [DESIGN10](#evidence-design10).
+- **Zbývá / omezení:** **Nepraveno, protože je to rozhodnutí vlastníka:** patří Board do hlavní nabídky, nebo zůstane v Indexu. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY:238` a `SEKCE:353`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:222-225`) a `knihovna` (`preview/build.py:363-366`), kde je záměr výslovný.
 
 ## Tři lidé v jednom projektu: co se nesmí rozdělit a proč
 

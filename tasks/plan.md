@@ -595,14 +595,14 @@ Změřeno bajtovými offsety v sestaveném `<style>`, ne odhadem podle jména so
 
 ### 10.4 Zbývající práce, v pořadí, s vlastnictvím
 
-| # | práce | výhradně tyto soubory | ověření |
-| --- | --- | --- | --- |
-| 1 | Oddělení řádků v `graf-tabulka` a `contribution-days` | `preview/chart-design.css`, případně `preview/moduly/05-graf.js` | `kompozice-motion`, `control-states`, `console-design`, `grafy`, `mezery`, `kompozice`, `stul` |
-| 2 | Hover: asimetrie Surface proti sklu, hover na hover, dvě doby přechodu | `preview/knihovna.css`, `preview/neu.css` | `control-states`, `kompozice-motion`, `console-design` |
-| 3 | Lov pro všechny tři účty (B2) | nová migrace, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | `li-discovery-auth`, `lihunt`, nová zkouška v `supabase/tests/` |
-| 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `40-obchod.js`, nová migrace s RPC | `automation-ui`, `ui02-ack`, nová SQL zkouška |
-| 5 | Nové obrazovky | `preview/screens/*.html`, `preview/build.py`, `preview/data.js` | viz ceník níže |
-| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | počítání `**Stav:**` grepem |
+| # | práce | výhradně tyto soubory | stav 26. září večer | ověření |
+| --- | --- | --- | --- | --- |
+| 1 | Oddělení řádků v `graf-tabulka` a `contribution-days` | `preview/chart-design.css`, `preview/moduly/05-graf.js` | **hotovo**, §10.8 | `kompozice-motion`, `control-states`, `console-design`, `grafy`, `mezery`, `kompozice`, `stul` |
+| 2 | Hover: asimetrie Surface proti sklu, hover na hover, dvě doby přechodu | `preview/knihovna.css`, `preview/neu.css` | **změřeno, oprava nebyla potřeba**, §10.9 | `control-states`, `kompozice-motion`, `console-design` |
+| 3 | Lov pro všechny tři účty (B2) | `20260926190000_li_hunt_po_uctatech.sql`, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | **hotovo, migrace neaplikovaná**, `LI-08` | `li-discovery-auth`, `lihunt`, `lihunt-testy`, `li-hunt-uctaty` |
+| 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `20260926200000_lead_na_zakazku.sql` | **hotovo, migrace neaplikovaná**, `DAT-04` | `automation-ui`, `automation-profile-ui`, `lautomation`, `lead-na-zakazku` |
+| 5 | Nové obrazovky | — | **nepřidává se**, §10.10 | 43 souborů = 41 `OBRAZOVKY` + 2 `PLACHTY`, 41/41 v geometrii i rohatce, 41/41 dosažitelných přes Index |
+| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | **hotovo**, §10.10 | 107 úkolů: 22 planned, 38 in-progress, 22 implemented, 20 blocked, 5 verified |
 
 **Jediný soubor, který smí být ve dvou řádcích, je `index.html` a jeho odvozené výstupy, a proto je v každém kroku přebudovány až po tom, co je hotovo, ne během.**
 
@@ -628,4 +628,306 @@ Vybráno z `docs/16-backlog.md` a `tasks/todo.md`, ne vymyšleno. Kandidát bez 
 - **`preview/pohyb.css:1455`, což maže každý `box-shadow` uvnitř `.plochy`, není chyba.** `preview/neu.css:84-108` výslovně říká, že vnější panel je jediný vlastník obvodu a vnitřní desky mají být ploché. Kdo na to narazí, nechá to být.
 - **`--rule` není nedefinovaný token.** Je v `preview/chart-design.css:31` jako `--rule: var(--chart-grid)`, ale ten překryt je vymezený selektorem na grafové hosty, takže mimo ně je nedefinovaný. Příčina „chybí proměnná“ a příčina „mimo rozsah“ nejsou totéž a vedou jinam.
 - `preview/tabulka.css` se nemaže, jen je bez plochy.
+- **Klidový stav sedící na hodnotě, která patří hoveru, není chybějící recept, ale chyba klidu.** Nejete nemá kam jít a přidáním `:hover` se to neopraví. Ověřeno na popisku značky v Menu: `preview/console.css:176` dává `body.app.plochy .s-nabidka .mod .lbl` `color: inherit !important` a `preview/console.css:171` dává `.mod` `color: var(--neu-ink)`, takže v kůži Surface popisek trvale sedí na `rgb(29, 40, 52)` ve dni a `rgb(243, 246, 249)` v Noci, což jsou přesně ty hodnoty, kam `preview/etalon.css:3145` posílá `:hover`; v kůži sklo tentýž popisek sedí na `--ink-3`, tedy `rgb(76, 93, 112)` a `rgb(173, 189, 204)`, a hover se v obou případech projeví. Kdo hledá „chybí hover“, musí nejdřív změřit, zda se klidová hodnota od cílové hoverové liší; pokud ne, chybí oprava klidu, ne receptu. A recept v `preview/etalon.css:3145` proto v kůži Surface není mrtvý, je **inertní**: počítá do stejné hodnoty, kterou prvek už má, takže i když vyhrá, není to vidět. Rozdíl je zásadní, mrtvý recept se opraví přidáním, inertní se opraví změnou klidu.
 - Žádná výjimka v `VYJIMKY` kvůli kosmetice, žádná tolerance zvýšená, žádný ratchet zvýšený.
+- **Nástroj má časový limit 250 vteřin a `kompozice` běží 257.** Dnes potřebovala tři pokusy: dvakrát ji zabil právě ten limit, dřív než brána zapsala výstup, a potřetí spadla na `page.waitForTimeout: Target page, context or browser has been closed` v `preview/kompozice.js:1402`, protože nástroj ukončí celou skupinu procesů. Výstup, který by se k tomu vymyslel, by byl přesně ta chyba, která je nahoře. Řešení je buď delší limit, nebo kratší běh brány, nebo spuštění mimo limit, a je to rozhodnutí větší než dnešní opravy. `setsid` na macOS není; co zabere, je dvojitý fork v Pythonu s `os.setsid`.
+- **Varianta B sjednotila hover na dlaždici nabídky na jeden kanál, výplň, silou podle materiálu.** Současně ubrala druhý signál v kůži sklo, kde se dřív rozsvítila deska i text, a v kůži Surface ho nikdy neměla, protože klidový popisek zdědí hotovou barvu rodiče z `preview/console.css:176`. Výsledek je jedno místo, které odpovídá, ve všech čtyřech kombinacích. **Ta ztráta nebyla změřena, jen usouzena:** oba kanály se hýbaly stejným směrem, takže její velikost je pravděpodobně menší, než vypadá. **Nepovažovat ji za prokázanou výhodu.** Kdyby se to někdy ukázalo jako chyba, vratné jsou obě změny dohromady, protože jsou jedna volba: oživit popisek v kůži Surface je jeden řádek v `preview/console.css:176`, ale pak se musí vzít zpět vyloučení v `preview/etalon.css:3162`, jinak se vrátí dvojí odpověď.
+- **Nástroj, který vrací 68 chybných nálezů, je horší než žádný nástroj, protože jeho výstup vypadá stejně jako správný.** Dnes se to stalo dvakrát: výpočet z `document.styleSheets` zkrátil `X:hover::before` na `X::before`, a prohlížečová `border-spacing` se v `mimoZebrik` započítala jako materiálová úroveň. Kdo takový výpočet píše, musí ho napopřed ověřit na jednom známém případu, kde recept nebo úroveň **je**, a teprve pak mu věřit tam, kde hlásí, že chybí. To je opak toho, co člověk čeká, protože chybějící recept vypadá jako nález, ne jako chyba nástroje.
+
+### 10.8 Oddělení řádků grafové tabulky, co se opravilo a co zůstalo otevřené, 26. září 2026
+
+**Opraveno a změřeno.** `details.graf-tabulka > table` stavěl `preview/moduly/05-graf.js:695` jako úplně holý `<table>` bez třídy, takže ho nepoznal žádný vlastník v repu. Dnes má `class="q-tabulka"` a oddělení řádků nese `preview/chart-design.css`, na konci souboru:
+```
+body .graf-tabulka table { border-spacing: 0; }
+body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
+  border-top: var(--w-s) solid var(--rule-d);
+}
+```
+`:is(th,td)`, protože modul píše popisek do `th[scope=row]` a hodnotu do `td`. Změřeno nad sestaveným `index.html`, Chromium, 402, 1440 i 1920, oba skiny: `borderTopWidth` druhého řádku 0px → 1px, výška řádku 21,0 → 44,3 bodu (po přidání třídy), **přetečení nula ve všech šesti kombinacích**. Dřívější mezera 2 px mezi řádky byla prohlížečová hodnota `border-spacing`, tedy mezera mimo žebřík, a proto byla zapsána do `mimoZebrik` v `preview/kompozice.js` jako kbelík `2.0`; po sjednocení na nulu odpadl a pin v `preview/kompozice-motion-test.cjs` byl posunut z 4 na 3 spolu s komentářem, proč.
+
+Druhá oprava, stejný princip: `preview/chart-design.css:182` psalo `border-bottom: 1px solid var(--rule)`. `--rule` existuje jen uvnitř překrytu na grafové hosty, `.contribution-days` v tom výčtu není, takže zkratka byla neplatná při výpočtu a `border-bottom-style` spadl na `none`. Nahrazeno `var(--rule-d)`. Změřeno ve všech šesti kombinacích: šířka 0px → 1px, styl `none` → `solid`, výška řádku 39,5 → 40,5 bodu, **šířka tabulky a posuvník `max-height: 320px` beze změny**, takže viditelný box nemůže narůst.
+
+**OPRAVENO 26. zari 2026 V `preview/premium.css`.** Pravidlo, ktere barvu oddeleni
+  zhasišelo, melo `:is(thead,th)`. `border-color` se nedi, takze ted nese `thead th`,
+  tedy jen bunky hlavicky, a `tbody th` i `tbody td` si barvu delitka ponechaji.
+  `th[scope="row"]` zustava `th`, protoze `scope` nese vyznam pro odecitac, a v komentaru
+  v tom pravidle je to napsane. Zmereno na druhem radku tabulky pod grafem, 402, 1440 i
+  1920, oba skiny: `th` i `td` maji `1px solid` a **STEJNOU** barvu, Den
+  `color(srgb 0.113725 0.156863 0.203922 / 0.2)`, Noc
+  `color(srgb 0.952941 0.964706 0.976471 / 0.24)`.
+
+**TATO VADA SPALA AZ DO DNESKA A PROBUZILA JI TEPRVE TATO TABULKA**, protoze do te doby
+  v repu nebyla tabulka, ktera by mela soucasne `q-tabulka` a `th` v tele. Zadna brana
+  to nemohla chytit, protoze se to nevyskytlo. Nize zapsany nalez zustava jako zaznam,
+  jak to vypadalo pred opravou.
+
+**NÁLEZ, KTERÝ SE NESMÍ ZAMALOVAT: `preview/premium.css:162` ubíjí barvu oddělení na buňce popisku.** Měřeno, 1440, Den, druhý řádek tabulky pod grafem:
+```
+th:  1px solid rgba(0, 0, 0, 0)                                <- barva průsvitná, linka se nekreslí
+td:  1px solid color(srgb 0.113725 0.156863 0.203922 / 0.2)   <- linka se kreslí
+```
+Příčina je `preview/premium.css:162-163`:
+`body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) :is(thead,th) { border-color: transparent !important; ... }`.
+Výřez `/tmp/po-trida.png` to ukazuje: linka je nakreslená jen pod sloupcem hodnoty a pod popisky (`Sep`, `Oct`, …) chybí. Pravidlo je staré, ale **do dneška bylo spící**, protože v appce nebyla žádná tabulka, která by měla `th` v těle a zároveň `q-tabulka`; třídě `q-tabulka` dostala právě tato grafová tabulka. Dvě místa v appce staví `th[scope=row]` v těle: `preview/moduly/05-graf.js:724` a `preview/moduly/72-github.js:637`. `th` zůstává `th`, protože `scope="row"` nese význam pro odečítač, takže oprava patří do `preview/premium.css`: v tomto výčtu má být `tbody td` a hlavička, ne každé `th`. **Nepravováno, čeká na rozhodnutí vlastníka `premium.css`.** Neopravil jsem to `!important` zespodu, protože `premium.css` je podle `preview/build.py` poslední vrstva schválně a bit s ním zápasit je to samé.
+
+**NÁLEZ, KTERÝ JE VĚTŠÍ NEŽ PŘEDEŠLÉ A NEPROVENÝ: v kůži `plochy` nemá v appce žádná `.q-tabulka` viditelný obvod, rádius, plochu ani stín.** Změřeno nad sestaveným `index.html`, Chromium, 1440, Den, porovnáním tabulky pod grafem po přidání třídy s `table.q-tabulka` na Data. Výsledek je **bit stejný u obou**:
+```
+hrany 0px/0px/0px/0px none   radius 0px 0px 0px 0px
+pozadi zadne   stin none   overflow hidden   vyskaRadku 44.3
+```
+Pravidlo, které to má napsané, je `preview/neu.css:226-233` (`border: 1px solid var(--neu-table-border)`, `border-radius: var(--neu-radius-m)`, `background: var(--sk-list)`, `box-shadow: var(--neu-out) !important`), ale žádná z těch čtyř hodnot v kůži `plochy` na výstupu neplatí. Týká se **každé tabulky v aplikaci**, tedy i těch, které tam jsou dnes (Data, Settings, Knihovna, Report). Oprava znamená posun geometrie na desítkách obrazovek a přebaseline rohatky, takže je to vlastní práce s vlastním měřením, ne vedlejší produkt jednoho dne. **Nepravováno.**
+
+Vedlejší poznámka ke smlouvě kontrastu tabulky (`docs/48-visual-coherence-menu-motion.md:36-47`): bod 7, „nejméně 16 px vnitřního prostoru", plní `.q-tabulka` v `preview/knihovna.css:1246-1247` jen napůl, protože dává `padding: 12px 16px`, tedy 16 px vodorovně a 12 px svisle. **Neměřeno jako oprava, jen zapsáno.**
+
+**Třetí výtěžek k `preview/tabulka.css`, která se nemaže.** Každý výskyt `.tb`, `.tb-okno`, `.tb-mrizka` a `.tb-seznam` v aplikaci mimo `<style>` je **řetězcový literál uvnitř `preview/tabulka.js`** (ve `postav()`, `kresliTabulku()` a ve staviteli režimu seznamu). V `index.html` není jediná značka modelu. Jediné místo, kde se model kreslí, je `preview/screens/30-report.html:739` uvnitř `<div class="tabulka lide-tabulka" data-p="lide">` na řádku 738, a plní ho `preview/moduly/75-report.js:328-331` přes `T.sestav`.
+
+**Tato kostra SE KRESLÍ a není opuštěná.** Model se skládá, jakmile okno reportu má aspoň jednoho člověka: `preview/moduly/75-report.js:322-325` je `if (!dv.length) return;` a `dvojice()` na `:388` vrací `[]`, když `t.lide` je prázdné. Brány to nevidí ze dvou důvodů a **oba jsou záměr, ne chyba**:
+- `preview/build.py:792` `bez_ukazky()` záměrně vyprázdní slot `data-p="lide"` v aplikaci, protože appka je ostrá a otevírá se prázdná, než se moduly vykreslí. Ověřeno: `index.html` má `<div class="tabulka lide-tabulka" data-p="lide"></div>`, zatímco `nahled/index.html` si celou kostru `.tb → .tb-okno → .tb-seznam` ponechává, protože galerie je referenční snímek.
+- Běh bez sítě nemá commity (`preview/sit.js` je zavírá), takže `dvojice()` vrátí `[]` a `T.sestav` se ani nezkusí.
+
+Navíc `preview/print.css:327,331` má pravidla pro `.s-report .tb-mrizka`, tedy i tisková cesta čeká, že tam model bude. Závěr: `preview/tabulka.css` má jediného živého hosta a v nasazené appce bez dat se nekreslí. **Nesaženo na to.**
+
+**TRIDA q-tabulka PRINASI I TYPOGRAFI, A TA PATRI DO VRSTVY GRAFU.** Trida prinesla z
+  `preview/knihovna.css:1245` a `:1248` sazbu datove tabulky (`var(--t5)`, `var(--t5-lh)`,
+  tedy 20,3 bodu na td a 17,4 na th) a tim pribyly na obrazovku dve nove hodnoty prokladu.
+  Sazba se vraci v `preview/chart-design.css`, ne v `grafy.css` a ne shora `!important`.
+  **VZADNOST, KTEROU JE NUTNO ZNAT: `preview/surface.css:284` dava bunkam datove tabulky
+  v kuzi plochy `line-height: 1.45` se vzadnosti (0,4,1), a bezne
+  `body .graf-tabulka table :is(th,td)` ma jen (0,1,3), takze PROHRAJE a pravidlo se
+  neprojevi, aniz by to bylo na prvni pohled videt.** Proto je zapis
+  `body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td)`, tedy (0,4,3).
+  Po navratu sazby je `prkl` zpet 11 na Runway a 9 na Cash a `r4` zpet 8 a 3, ve vsech
+  trech sirkach a obou kuzich, tedy presne hodnoty pred tridou.
+
+**CO SE NEPODARILO A JE TO K ROZHODNUTI, NE K DOPOCITANI: vyska radku neni 44,3, ale
+  46 bodu.** Sazba datove tabulky davala `line-height` 20,3 bodu a pri vnitrnim odstupu
+  12 bodu radek 44,3. Grafova sazba, tedy zděděnych 21 bodu, se stejnym odstupem dava
+  **46,0 bodu**, o 1,7 bodu vic. Drzet presne 44,3 by slo jedine se svislym odstupem
+  11,65 bodu, coz je hodnota mimo kazdy zebrik a nevymyslim ji. Volba mezi „vyska radku
+  44,3“ a „grafova sazba 21“ je zadani, ne dopočet; **zapsano, nerozhodnuto.**
+
+**Posun rohatky po přidání třídy, zapsán, nepřebaselineován.** `preview/kompozice.js` hlásí proti rohatce posun na **dvou obrazovkách, přesně těch dvou, kde `details.graf-tabulka` je**, ve všech třech šířkách:
+```
+Runway  402/1440/1920  prkl 11.0 → 13.0   r4 8.0 → 9.0
+Cash    402/1440/1920  prkl  9.0 → 11.0   r4 3.0 → 4.0
+(stav po přidání třídy; po navrácení sazby výše jsou obě hodnoty zpět, viz blok o typografii)
+```
+`prkl` je počet různých prokladů na obrazovce a `r4` počet těch, co neleží na násobku 4. Příčina: třída `q-tabulka` přinesla z `preview/knihovna.css:1245` `font-size: var(--t5)` a `line-height: var(--t5-lh)` do tabulky pod grafem, a tím došla na obrazovku jedna nová hodnota prokladu, která není násobek 4. **Žádná jiná obrazovka se nepohnula**, `mezery` proti snímku je zelená a `stul` má 410 měření bez jediného problému. Rohatka ani snímek nebyly přepsány a nesmí být přepsány bez rozhodnutí vlastníka; `prime/brany.js:195` v běhu navíc vyhazuje `MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU` a `PRETEK_ZNOVU` z prostředí, takže se přebaselineovat ani nedalo.
+
+### 10.9 Měření práce 2 (hover, klid, doby) a co z toho zůstalo otevřené, 26. září 2026
+
+**CO TATO SEKCE JE A CO NE.** Toto je záznam měření, ne další oprava. **V této
+session nebyl změněn jediný řádek kódu.** Změny z obou prací, které tu už byly
+zapsané v §10.8, byly ověřeny a zelené; nic se nepřidávalo, protože měření
+žádnou novou vadu nepotvrdilo. Níže je přesně to, co bylo změřeno, a přesně to,
+co zůstalo nezavřené.
+
+**BRÁNY, JEDEN BĚH, JEDEN STROM.** Dvě dávky, obě přes `prime/brany.js`, obě
+zapsané s `git status --porcelain` před a po:
+
+| dávka | brány | kód | výstup |
+| --- | --- | --- | --- |
+| 1 | build, fikce, kompozice-test, kompozice-motion, control-states, console-design, grafy, soucastky, skeu, shoda-skeu | všech 10 × **0** | `/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-sVaZrR` |
+| 2 | stul, mezery, pretek, check, projdi, shoda, ux-states, pipeline, pipeline-navigation, pipeline-responsive | všech 10 × **0** | `/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-CLmER4` |
+
+Krátká rozhodující řádka, ne celý log: `stul 0 obrazovek: 41, šířek: 5, skinů: 2,
+měření: 410, problémových: 0`; `pretek 0 nálezů celkem 12 … potíží 0`; `check 0
+obrazovek: 42, problémových: 0 … textu pod laťkou: 0`; `kompozice-motion 0 PASS: 4
+JS-reveal cases and 4 real 1px negative controls`. **Dvacet bran, dvacet nul.**
+`kompozice` v této sessioně nebyla spuštěna, viz dole.
+
+**STROM SE ZA BĚHU HYBAL A JE TO ZAPSÁNO.** Mezi první a druhou dávkou přibyly
+cizí soubory: `lihunt/beh.js`, `preview/moduly/96-lautomation.js`,
+`preview/screens/02-nabidka.html`, `supabase/functions/li-discovery/index.ts`.
+Sestavený `index.html` byl přitom zapsán v 19:33:36 a už se nepřepsal, takže
+**všechny dvě dávky měřily stejný neměnný artefakt**; to je ta vlastnost, na
+které záleží, a proto je výsledek platný pro práci 1 i práci 2. Změna
+`02-nabidka.html` sice přibyla do Menu, ale jen jako tlačítko Privacy policy do
+`.deska-bok`, který `preview/console.css:161` v kůži Surface skrývá, a řádky
+`.mods .mod` ani `.lbl` se jí nedotýká. **Srovnání `git status --porcelain` mezi
+dávkami:** `/tmp/status-before-batch1.txt` proti `/tmp/status-after-batch2.txt`.
+
+**MĚŘENO, KLID PROTI UKAZATELI, NAD SESTAVENÝM `index.html`, BEZ SÍTĚ.**
+Nástroj: `/tmp/mereni-rychle.cjs`, výstup `/tmp/mereni-rychle.log`, Chromium
+přes `bezSite`, 1440 a 1920, všechny čtyři kombinace kůže a vzhledu, ukazatel
+přes `page.mouse.move` do středu boxu a `matches(':hover')` ověřeno při každém
+čtení. Nejete se čekalo 500 ms po a 360 ms před, tedy víc než nejdelší doba
+přechodu na těchto prvcích.
+
+| prvek | kůže | klid | za ukazatelem | viditelné? |
+| --- | --- | --- | --- | --- |
+| `q-btn.obrys` (Provoz) | Surface/Den | `filter: none` | `brightness(1.06)` | **ano** |
+| `q-btn.obrys` (Provoz) | Surface/Noc | `filter: none` | `brightness(1.06)` | **ano** |
+| `q-btn` bez varianty | Surface/Den i Noc | `filter: none` | `brightness(1.06)` | **ano** |
+| `q-btn.obrys` (Provoz) | sklo/Den | `rgba(0,0,0,0)` | `rgba(0,0,0,0.04)` | ano |
+| `q-btn.obrys` (Provoz) | sklo/Noc | `rgba(0,0,0,0)` | `rgba(255,255,255,0.08)` | ano |
+| `pipeline-switch button` | Surface/Den | `rgba(0,0,0,0)` | `rgba(0,0,0,0.04)` | **ano** |
+| `pipeline-switch button` | Surface/Noc | `rgba(0,0,0,0)` | `rgba(0,0,0,0.18)` | **ano** |
+| `pipeline-switch button` | sklo/Den i Noc | kurzor `default`, 19 bodů | beze změny | záměr, viz níže |
+| `pipeline-stages button` | sklo/Den i Noc | kurzor `default`, 19 bodů | beze změny | záměr, viz níže |
+| `s-nabidka .mod .lbl` | všechny čtyři | beze změny | beze změny | barva mrtvá, viz níže |
+
+**Tři věci z tabulky, které je třeba číst správně.**
+
+1. **Hover na tlačítkách v kůži Surface existuje a je viditelný, a to je
+   výsledek práce 2, ne zázrak.** Před zápisem do `preview/neu.css:224-228`
+   byl v kůži Surface `q-btn.obrys` a `q-btn` bez varianty bez odpovědi; dnes
+   oba mění `filter` z `none` na `brightness(1.06)`, tedy přesně tou hodnotou,
+   jakou už používaly plné tlačítko (`preview/etalon.css:8383`) a jakou má
+   i `preview/etalon.css:8367` pro filtr. Hodnota 1,06 je tedy převzatá, ne
+   vymyšlená. **Klid tedy nesedí na hodnotě svého hoveru**: klid je `none`,
+   hover je `1.06`, rozdíl je viditelný ve všech čtyřech kombinacích.
+2. **`pipeline-switch` a `pipeline-stages` mají ve skle kurzor `default` a rozměr
+   19 bodů, a to je vědomá volba, ne chyba.** Pravidlo v
+   `preview/crm-console.css:110-140` je záměrně omezené na `body.plochy`, tedy
+   na kůži Surface, kde je cíl 44×44. Ve skle jde o malý ovladač v liště, a
+   `preview/console.css:176` už ve skle dává jiný kanál. Změna kurzu ve skle by
+   slíbovala kliknutí na ploše, která ho v té velikosti nechce.
+3. **Popisek značky v Menu už není druhý kanál, protože se jeden odebral.**
+   `.mod .lbl` dává ve všech čtyřech kombinacích `ZADNA ZMENA`, tedy barva se
+   při najetí na dlaždici nemění nikde. Kanál je jeden a je to výplň
+   `preview/console.css:176` na `.q-polozka`. To je přesně ten závěr, který
+   §10.7 zapsal a který je potvrzen proti sestavené appce, ne odhadem.
+
+**CO SE NEPOHNULO, A TO JE VÝSLEDEK, NE VÝJIMKA.** U všech devíti měřených
+prvků ve všech osmi kombinacích (`2 šířky × 4 kůže a vzhled`) platí:
+**posun boxu žádný, přetečení dokumentu žádné, výška prvku stejná před i po
+najetí.** Konkrétně: `pipeline-switch button` 44 body před i po,
+`q-btn.obrys` 40 bodů před i po, `s-nabidka .mod` 52 body v kůži Surface před i
+po. `stul` (410 měření, 0 problémových), `mezery` (197 s, 0) a `pretek`
+(282 s, 0 potíží) potvrzují totéž na celé ploše. **Žádná výjimka v `VYJIMKY`
+nebyla přidána, žádná tolerance nebyla zvednuta, rohatka ani snímek nebyly
+přepsány, `MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU` ani `PRETEK_ZNOVU` nebyly nikdy
+nastaveny.**
+
+**POŘADÍ VRSTV, ZMĚŘENO ZNOVU NA TOMTO STROMU, ABY BYLO JASNÉ, ŽE OPRAVY
+PRÁCE 1 A 2 SOUDRŽÍ V JEJÍCH SOUSTAVEJÍCÍCH SOUBORECH.** Bajtové offsety prvního
+výskytu v sestaveném `<style>`: `etalon` 55 812, `knihovna` 111 183,
+`tabulka` 264 295, `kokonut` 335 187, `pohyb` 373 680, `design-system` 449 514,
+`surface` 574 921, `neu` 590 055, `console` 592 027, `chart-design` 626 305,
+`crm-console` 651 246, `seo-public` 656 569, `premium` 661 618. Tedy
+`chart-design` i `crm-console` leží nad `neu` i `console`, a oprava, která by
+šla do `tabulka.css` nebo `knihovna.css`, by se při nejbližší změně vyšší vrstvy
+ztratila. Nově zjištěno a zapsáno: `kokonut.css` (offset 335 187) leží **pod**
+`pohyb.css` a hluboko pod `neu.css`, takže jeho vlastní `:hover` recepty
+(`.q-ucet-spoust`, `.q-nastroje-kus`, `.q-reflektor-dlazdice`) jsou v kůži
+Surface přepisovatelné a je třeba je posuzovat vzhledem k `neu`.
+
+**CO ZŮSTÁVÁ ČERVENÉ NEBO NEZAVŘENÉ, A PROČ.**
+
+- **`kompozice` nebyla v této sessioně spuštěna.** Její běh trvá 257 s a
+  nástroj má strop 250 s (§10.7). Běžela by se spuštěním mimo limit, dvojatým
+  forkem s `os.setsid`; na to už v této sessioně nezbylo místo. **Je to
+  jediná brána z plánované sady, která chybí, a její výsledek v §10.9 není.**
+- **`console.css:76` nese třetí dobu přechodu a je to vada, která se neopravila,
+  protože se nezměřila.** Stojí tam `transition:scale 180ms var(--ease-out)`.
+  Zkratka přepisuje celý `transition`, tedy i `transition-property` i
+  `transition-duration`, a `console.css` leží v sestaveném stylu **nad
+  `pohyb.css`**, takže v kůži Surface zabíjí to, co `preview/pohyb.css:3197-3204`
+  na medailon píše: pružinový návrat `--t-pruzina-karta` 270 ms a stisk
+  `--t-stisk` 0,08 s (`preview/pohyb.css:3202`, `preview/etalon.css:4361`, obě
+  mají nižší váhu než to pravidlo, 0,2,1 proti 0,3,1). **Proč to nebylo opraveno:
+  medailon se v této sessioně nepodařilo změřit.** Selektor
+  `.view.on .dock .medallion` na obrazovce Přehled vrátil ve všech osmi
+  kombinacích `PRVEK NENALEZEN`, takže nemám číslo klidu a číslo za nejete a
+  nesmím zapsat změnu, kterou by nebylo čím ověřit. Opatrný kandidát na opravu,
+  kdyby ho někdo změřil správně, je zrušit v `console.css:76` ten přechod
+  úplně a nechat vlastníka přechodu být `pohyb.css`, což je vrstva pod
+  `console.css` a má pro to psaný důvod.
+- **`console.css:130`, `transition:transform 150ms` na šipce `.pr-values`.** Je
+  to rozbalovací prvek, tedy pohyb obsahu, ne stav ovladače, a patří do rodiny
+  `--t-plocha-in/out`, ne mezi dvě doby stavu. **Nezměřeno a neopraveno**,
+  protože jeho hodnota je číslo z cizí rodiny a změnit ji bez měření
+  `kompozice` by byl zásah do pohybu, který nikdo v této sessioně nezměřil.
+- **Tři doby stavu, ne dvě, a to je vědomá odchylka od zadání, která se
+  nezavřela.** Na `q-btn` v kůži Surface se dnes měří `background-color`, `color`
+  a `border-color` za 0,25 s, `filter` za 0,15 s, `box-shadow` a `transform`
+  za 0,08 s. Zadání práce 2 chtělo přesně dvě: stisk 0,08 s a dosednutí
+  0,25 s. **Proč ta třetí zůstala:** filtr 0,15 s má už napsaný a změřený
+  důvod v `preview/pohyb.css:2911-2916` („doba stavu, který se rozsvítí, ne
+  dojíždí"), a je to chování, které dnes nesou i plná tlačítka
+  `preview/etalon.css:8383`. Přepsat to na 0,25 s by znamenalo změnit cizí
+  změřené rozhodnutí v `pohyb.css` a `etalon.css`, což je větší zásah než
+  tato práce. **Zapsáno, nerozhodnuto, je to volba vlastníka.**
+- **`.q-plotna` a řad etap Pipeline se v této sessioně nezměřily.** Obě
+  opravy jsou v repu zapsané (`preview/knihovna.css:6104-6117`,
+  `preview/crm-console.css:110-140`) a obě brány, které je mohou chytit,
+  jsou zelené, ale **moje vlastní měření je nepotvrdilo** a nesmí se tvářit,
+  že potvrdilo.
+- **`preview/tabulka.css` má v kůži Surface jednoho živého hosta, který se při
+  běhu bez sítě nekreslí.** Z §10.8 to je zapsané a nic se nezměnilo: soubor se
+  nemaže.
+
+**SOUHRN PRO VLASTNÍKA DVOU ŘÁDKŮ.** Práce 1 je zelená na deseti branách
+včetně `stul`, `mezery`, `pretek` a `shoda-skeu`; práce 2 je zelená na
+`control-states`, `console-design` a `kompozice-motion` a hover je změřen
+viditelný ve všech čtyřech kombinacích kůže a vzhledu, bez posunu a bez
+přetečení. Chybí jedna brána, `kompozice`, a leží tu dvě nepopsané doby
+přechodu na medailonu a na šipce rozbalovacího prvku, obě zapsané výše s
+důvodem, proč nebyly opraveny.
+
+### 10.10 Závěr dne: dvě datové smlouvy, dvě vizuální neshody a jeden otevřený nález, 26. září 2026 večer
+
+**Plný manifest bran 70/70 exit 0**, poprvé za celou tuto práci, na artefaktu
+`12d15e40d3908c7b12e2d32c403819c5ff7c279db1d2a128d03ceaa277cfd1e6`. `kompozice`
+běžela poprvé od doby, co se změřilo, že má 261 s proti stropu 250 s nástroje, a
+prošla; běh šel dvojatým forkem s `os.setsid` a logy jsou mimo repo, aby se
+běh nepřerušil se selháním nástroje. `git status --porcelain` byl před během i
+po něm stejný. **Od té doby se změnily obě nové migrace a jejich testy, takže
+zelený běh je výsledek běhu, ne dnešní stav kódu.** Znovu ho je nutné pustit
+před jakýmkoli vydáním, a je to 34 minut CPU, takže se pouští na výslovný
+požadavek.
+
+**Co dnes přibylo do kódu, všechno změřené:**
+
+- `supabase/migrations/20260926190000_li_hunt_po_uctatech.sql`: stav Lovu je
+  na účet, ne jeden řádek pro celou firmu. Klíčem je `account`, povolením
+  `hunt_enabled` a záznamem rozhodnutí `hunt_decided`. Přepisuje šest funkcí,
+  `lihunt/beh.js` čte stav podle účtu, `li-discovery/index.ts` loví jen povolené
+  účty a plánovac může požádat o více, každý s vlastní rezervací.
+- `supabase/migrations/20260926200000_lead_na_zakazku.sql`:
+  `public.li_lead_to_job(lead_key, request_key)` založí zakázku a její vazbu na
+  lead v jedné transakci, po kontrole `auth.uid()`, `je_nas()` a vlastnictví
+  schránky, firmy i cíle. UI už nepíše optimisticky: `preview/moduly/96-lautomation.js`
+  posílá `sklad.srovnej`, RPC, `sklad.stahni`, a hlásí to, co řekl server.
+- Dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravený stavový dotaz
+  Lovu v UI, upřímněné fixture obou Lovových testů a tři dokumenty srovnané s
+  kódem.
+- Jeden řádek na zásady soukromí v `preview/screens/02-nabidka.html`, který
+  `preview/build.py:226` slíbil a který v repu chyběl.
+
+**Recenze našla tři chyby, které by člověk objevil až při aplikaci migrace, a
+všechny tři jsou opravené s vlastní mutací, která test rozsvítí červeně:**
+
+1. Server vydával číslo zakázky ve tvaru `ZAK 2026/001`, které
+   `preview/data.js:5784` neparseuje, takže klient by začal znovu od `001`.
+2. Manuální spuštění Lovu se týkalo prvního vlastněného účtu, zatímco databáze
+   označila první účet **s povolením Lovu**. U dvou účtů se tedy pustil jiný,
+   `li_claim_hunt` vrátil `null` a UI hlásilo úspěch.
+3. Opakované spuštění migrace znovu zapnulo Lov, který člověk vypnul, protože
+   `hunt_enabled = false` znamená „nikdy nebyl rozhodnut" i „vypnul to".
+
+**Žádná obrazovka nechybí.** V `preview/screens/` je 43 souborů, `OBRAZOVKY` má
+41 záznamů, `PLACHTY` 2, obojí mají záznam v geometrii i v rohatce, a všech 41 je
+dosažitelných přes generovaný Index. Položka 5 v §10.4 tedy nemá co přidávat;
+úplný výčet s příkazy je v `scratchpad/plan-1.0.1/root/seznam-obrazovek.md`.
+
+**Odkaz na zásady soukromí v kůži Surface nevidí `.pr-quicklinks`, protože
+`preview/console.css:159` celý ten aside v této kůži skrývá, a to je záměr.**
+Zásady jsou v té kůži dostupné za dva kliky přes Settings -> Index, změřeno v
+Chromium nad sestaveným artefaktem na 402 i 1440 v obou kůžích. Zda Index
+stačí, je rozhodnutí vlastníka, ne chyba.
+
+**Co zůstalo otevřené a je to tři věci, ne „vše hotovo":**
+
+- `VIS-11` v `tasks/todo.md`: `preview/console.css:76` píše
+  `transition:scale 180ms`, což je zkrácený zápis, a tím v kůži Surface zabíjí
+  pružinový návrat i přechod stínu medailonu doku. Změřeno: Surface
+  `scale` 0,18 s, sklo `box-shadow, transform, scale` 0,2 s, 0,2 s, 0,23 s.
+  **Nepraveno:** práce byla přerušena žádostí o úlevu CPU. `VIS-12` má stejnou
+  formu, ale je to rozhodnutí vlastníka, jestli Board patří do hlavní nabídky.
+- Obě nové migrace jsou v repu otestované a **neaplikované**. `setval`,
+  `on conflict (account) where account is not null` a nové sloupce jsou
+  ověřené čtením textu, ne cistem PostgreSQL, protože v tomto prostředí není
+  žádná databáze ani `@electric-sql/pglite`.
+- Žádný push, deploy ani promote neproběhl.
