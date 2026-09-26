@@ -53,6 +53,13 @@ je neaplikuješ. To je zamýšlené fail-closed chování, ne pád. `VIS-13`
 (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky
 `ridic` zůstávají otevřené, obojí zapsané v `tasks/plan.md` §10.11.
 
+### Závěrečný manifest s novou bránou, 27. září 2026
+
+Po přidání brány `migrace-pg` běžel plný manifest znovu: **71 bran, 71 exit 0,
+žádná červená.** `migrace-pg` v něm prošla za 2,0 s, `stul` 343,9 s,
+`kompozice` 264,9 s, `mezery` 197,4 s, `pretek` a `skeu` v normě. Toto je
+poslední běh dne a je na stejném kódu, který je v repu.
+
 ### MIGRACE OVĚŘENÉ NA SKUTEČNÉM POSTGRES, 27. září 2026
 
 **Tohle vyřešilo nejstarší omezení ledgeru.** Do dneška bylo u obou nových
