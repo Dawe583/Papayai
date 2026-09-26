@@ -56,13 +56,13 @@ Tento oddíl je historický snapshot před implementací. Následné opravy a je
 - UI může potvrdit změnu před serverovým ack; globální sync watermark může přeskočit změnu jiné tabulky; některé chyby automatizace vypadají jako prázdná fronta.
 - Přístup chrání allowlist, ale povolení uživatelé sdílejí data jednoho workspace. Není to izolace veřejných zákaznických účtů.
 - Hunter a Outreach jsou nainstalované, ale vypnuté. NVIDIA sondy timeoutovaly, DB klíč vracel 401, Hlídač token chybí. Úspěšný běh 24/7 není doložen.
-- iOS je WKWebView obal. `papayai://` se střetává s http(s)-only auth/data guardem. Xcode MCP našlo projekt, ale `xcodebuild` na tomto stroji chybí.
+- iOS je WKWebView obal. `papayai://` se střetává s http(s)-only auth/data guardem. Xcode MCP našlo projekt a `xcodebuild` na tomto stroji **je dostupný** (přeměřeno 26. září 2026: `xcodebuild -version` vrací `Xcode 27.0`, `Build version 27A266a`, exit 0). Tvrzení, že nástroj chybí, už neplatí; `NAT-01` je blokovaný kvůli **podepsání a vlastnictvu distribuční identity** (Apple team, bundle ID, provisioning profil, podepsaný archiv a TestFlight), ne kvůli chybějícímu nástroji.
 - Aktuální lokální Lighthouse anonymního shellu: Accessibility 93, Best Practices 100, SEO 60. SEO skóre aplikace není skóre webu dsak.tech. Metriky z localhost nejsou produkční Core Web Vitals.
 - Vercel read-only API uvádí pro auditovaný commit deployment READY v produkci. Přímá anonymní kontrola deployment URL vrátila 302; redirect/protection se neobcházela. Není to důkaz funkční produkční session. V tomto auditu nebyl deploy spuštěn.
 
 ### 2.1 Následná implementace a aktuální release důkaz
 
-Aktualizace 23. září 2026: [ledger 83 úkolů](todo.md#stav-integrace-po-full55) nyní rozlišuje 22 planned, 37 in-progress, 4 implemented, 5 verified, 15 blocked a 0 activated. Žádné blanket dokončení ani produkční aktivace se nepřebírají z lokálních testů.
+Aktualizace 26. září 2026: [ledger](todo.md#stav-integrace-po-full55) měl před sloučením větve `automatizace-final` 83 úkolů a dnes má **104** (přibylo jedenáct položek `LI-01` až `LI-11` a potom deset `LI-12` až `LI-21`). Rozlišuje 21 planned, 37 in-progress, 20 implemented, 5 verified, 21 blocked a 0 activated (součet 104; předchozí součet byl 10 implemented a 94 celkem, rozdíl je `LI-09` přesunutý z `blocked` na `implemented` plus deset nových položek, z nichž devět je `implemented` a `LI-14` je `blocked`). Žádné blanket dokončení ani produkční aktivace se nepřebírají z lokálních testů. **Zelený běh manifestu před sloučením větve není zelený běh po sloučení:** registrace bran v `prime/brany.js` zůstala při sloučení bajtově shodná, takže zelený běh nikdy nespustil kód z větve. Dnes má manifest **67 bran**, o devět víc, a tři SQL testy pořád čekají na `@electric-sql/pglite` mimo manifest. Viz [oddíl na konci ledgeru](todo.md#zelený-beh-pred-sloucenim-neni-zeleny-beh-po-slouceni) a položky `LI-12` až `LI-14`.
 
 - [Full53](/tmp/papayai-v101-release-full.log) skončil exit 0 na starším buildu `90b0a486ee045ba43341fcc169abac237d7ddfa8760a80837afd4c8b3d9a9971`.
 - Novější [full55](/tmp/papayai-v101-release55-full.log) skončil exit 1 na `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`: 54 PASS, pouze kompozice Runway 1920 FAIL (`zebr` 4 na 6). Kandidát není celý GREEN. Design diagnostikuje příčinu, root vlastní opravu/integraci; tolerance se nesnižují.
@@ -509,7 +509,7 @@ Spouštět do samostatného logu a číst skutečný exit code, nepipovat do `ta
 
 ### 12.4 Výkonové rozpočty
 
-Nejdříve zafixovat měření stejného zařízení/sítě a zátěže. Lokální HTML má 3 151 982 bytů a lokální FCP přibližně 680ms; není to mobilní produkční p75. První závazek: žádná nevysvětlená regrese velikosti, požadavků nebo hlavního threadu proti podepsanému baseline.
+Nejdříve zafixovat měření stejného zařízení/sítě a zátěže. Lokální HTML má dnes **3 284 923 bytů** (přeměřeno 26. září 2026 přes `stat -f%z index.html`; hodnota 3 151 982 B je před sloučením větve `automatizace-final` a už neplatí) a lokální FCP přibližně 680ms; ani jedno ani druhé není mobilní produkční p75. První závazek: žádná nevysvětlená regrese velikosti, požadavků nebo hlavního threadu proti podepsanému baseline.
 
 Cíle po měření: LCP do 2.5s a CLS nejvýše 0.1 v reprezentativním profilu, lab interaction latency do 200ms. Field INP do 200ms a ostatní field p75 se vyhodnotí až při dostatku skutečných dat; jediný syntetický trace není field INP. Klíčový input a kliknutí nesmí čekat na model, crawl nebo animaci. Žádný nový externí font/icon CDN, polling pro pouhou dekoraci nebo library jen na jeden shadow efekt.
 

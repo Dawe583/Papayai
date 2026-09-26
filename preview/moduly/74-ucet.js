@@ -314,22 +314,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // pod _sklad a ptá se jí sklad sám.
   var nabidka = null;
 
+  // ZDA SE DATA NAČETLA. Je to stav VEDLE nabídky, ne v ní: nabídka
+  // říká "je o čem rozhodovat", tato věta říká "data tu jsou". Prázdno
+  // znamená, že stažení doběhlo nebo že načíst nebylo co; neprázdno
+  // znamená, že stažení doběhlo špatně a do appky se nešlo. Dokud to
+  // nebylo, prvniNabidka() chybu spolykla, vrátila null, null znamenal
+  // "není o čem rozhodovat" a člověk v appce viděl prázdné seznamy,
+  // které vypadají jako "žádné účty", aniž by věděl, že se nic
+  // nestáhlo. Modulový stav, NEUKLÁDÁ se, stejně jako nabidka.
+  var chybaDat = '';
+
   function zaznamu(n) {
     return D.kusy(Number(n) || 0, 'record');
   }
 
-  /** Dotaz na počty. Splní se vždycky, i když se na server nedosáhne:
-      bez signálu se nabídka neukáže a zkusí se to při dalším spuštění. */
+  /** Dotaz na počty. Bez signálu se nabídka neukáže a zkusí se to
+      při dalším spuštění; to je pořád splnění, protože není co
+      rozhodovat.
+
+      ODMÍTNUTÍ JE JINÝ STAV NEŽ NULL, A NESMÍ SE SMÍCHAT S NÍM.
+      Splní-li se prvniNabidka() prázdnou hodnotou, data se načetla
+      (nebo nebylo co načítat) a potom() smí pustit dál. Odmítnutí
+      znamená, že se data NENAČETLA: potom() se nevolá, do appky se
+      nejde a chybaDat nese větu na obrazovku, aby prázdný stav
+      nevypadal jako pravda o datech. */
   function zeptejSe(el, potom) {
     var s = S();
-    if (!s) { nabidka = null; if (potom) potom(); return; }
+    if (!s) { nabidka = null; chybaDat = ''; if (potom) potom(); return; }
     s.prvniNabidka().then(function (n) {
+      chybaDat = '';
       nabidka = n;
       kresli(el);
       if (potom && !n) potom();
-    }, function () {
+    }, function (e) {
       nabidka = null;
-      if (potom) potom();
+      chybaDat = (e && e.message) || 'The data could not be loaded from the database.';
+      kresli(el);
+      Z.cvak('chyba');
     });
   }
 
@@ -356,12 +377,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (veta) {
         // Nabídka zůstává na obrazovce: co se nepovedlo, se musí dát
         // zkusit znovu, a zmizelá nabídka by vypadala jako hotovo.
+        // Proměnná chybaDat tu je jedno: co nepovedlo, chybí i po
+        // překreslení, jinak by poslední věta z kresli() přepsala
+        // hlášku právě o tom, co se nepovedlo.
+        chybaDat = veta;
         chybaSrovnani(el, veta);
         Z.cvak('chyba');
         kresli(el);
         return;
       }
       nabidka = null;
+      chybaDat = '';
+      chybaSrovnani(el, '');
       rekni(uspech);
       kresli(el);
       var a = A();
@@ -387,14 +414,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function kresliSrovnani(el) {
-    ukaz(el, 'prvniSrovnani', !!nabidka);
-    if (!nabidka) { ukaz(el, 'srovPrubeh', false); chybaSrovnani(el, ''); return; }
-    pis(el, 'srovNahore', zaznamu(nabidka.nahore));
-    pis(el, 'srovDoma', zaznamu(nabidka.vPristroji));
+    // Panel se ukazuje ve dvou případech: nabídka je, nebo se data
+    // nenačetla. Ve druhém případě je řádek "v databázi" nepočitatelný,
+    // protože se na ni nešlo zeptat, a nula by byla lež. Panel zároveň
+    // dává cestu ven: všechny tři řádky vedou k tomu, aby se pokus
+    // zopakoval nebo aby se o jeho nepodání vědělo.
+    ukaz(el, 'prvniSrovnani', !!nabidka || !!chybaDat);
+    if (!nabidka && !chybaDat) { ukaz(el, 'srovPrubeh', false); chybaSrovnani(el, ''); return; }
+    pis(el, 'srovNahore', nabidka ? zaznamu(nabidka.nahore) : 'unknown');
+    pis(el, 'srovDoma', zaznamu(nabidka ? nabidka.vPristroji : 0));
     // Nabídka se ukazuje jedině přístroji, který se ještě nesrovnal,
     // takže je odpověď na "naposledy synchronizováno" vždycky tatáž
     // a nemá se počítat: nikdy.
     pis(el, 'srovKdy', 'never');
+    chybaSrovnani(el, chybaDat);
   }
 
   // ============================================================
@@ -534,10 +567,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       bezi = false;
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
-      // Nabídka patří k přihlášení, takže s ním odchází. Nechat ji viset
-      // by znamenalo tlačítko Odeslat přístroj nahoru bez přihlášení,
-      // tedy úkon, který nemá kam vést.
+      // Nabídka i věta o nenačtených datech patří k přihlášení, takže
+      // s ním odchází. Nechat je viset by znamenalo tlačítko Odeslat
+      // přístroj nahoru bez přihlášení, tedy úkon, který nemá kam vést.
       nabidka = null;
+      chybaDat = '';
       rekni('Signed out, the sign in is deleted');
       kresli(el);
       var a = A();

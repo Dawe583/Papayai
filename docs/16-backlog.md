@@ -35,8 +35,9 @@ Tento oddíl má přednost před historickými stavy níže.
 - `lihunt/kontrola.js` posílá `Range: 0-0`, přijímá korektní odpověď 206
   a při chybějícím `Content-Range` zastaví běh. Rozpočet tak nespadne na
   velikost těla omezeného na jeden řádek.
-- Živý SEO běh nad webem z `SEO_WEBY` prošel. Načetl 50 stránek,
-  vyhodnotil skóre 70 a uložil 30 z 124 nálezů do `seo.json`.
+- Živý SEO běh nad webem z `SEO_WEBY` prošel. Načetl 29 stránek
+  (`seo.json`, `weby[0].stranek` a `stopy`; tehdy v běhu psáno 50), vyhodnotil
+  skóre 70 a uložil 30 z 124 nálezů do `seo.json` (`weby[0].nalezy`, 30 položek).
 
 ### Externí stav a blokátory
 
@@ -83,7 +84,10 @@ Přestavba grafů, CRM/SEO a výchozího skeuomorfního vzhledu je popsaná
 v `docs/40-vlna17.md`; novější vizuální přestavbu a její ověření drží
 `docs/41-design-quiet.md`. Pro stav této práce
 platí tento novější dokument před historickými čísly níže. Aktuální
-sestavení má 40 obrazovek, 3 vysunuté plochy a 24 modulů v nabídce.
+sestavení má **41 obrazovek, 2 vysunuté plochy a 19 modulů v nabídce**
+(přeměřeno 26. září 2026: `OBRAZOVKY` v `preview/build.py` 41 položek,
+`PLACHTY` 2, `MODULY` v `preview/data.js:2153` 19 položek). Čísla 40/3/24,
+která tu stála do 26. září, už neplatí.
 Provozní data jsou výhradně v Supabase; místně se uchovává také volba
 materiálu `plochy` spolu se skinem a příznakem úvodu.
 
@@ -108,12 +112,12 @@ Co se tím kolem dokumentu srovnalo, změřeno 26. srpna:
 
 | údaj | naměřeno 16. az 20. srpna | naměřeno 26. srpna |
 | --- | --- | --- |
-| obrazovek v sestavení | 30 | **obrazovek: 34** (`python3 preview/build.py`, přeměřeno 27. srpna ve vlně 9), k tomu 3 vysunuté plochy |
-| modulů v nabídce | 18 | 18, sedí |
+| obrazovek v sestavení | 30 | **43** (`OBRAZOVKY` 41 + `PLACHTY` 2 v `preview/build.py`, `preview/screens/*.html` 43, přeměřeno 26. září 2026; 34 a 3 plochy psáno 27. srpna ve vlně 9) |
+| modulů v nabídce | 18 | 19, sedí (přeměřeno 26. září 2026) |
 | `index.html` | 1 468 116 B, po gzipu 471 580 B | **2 996 503 B, po gzipu 949 531 B** (přeměřeno na sestavení z vlny 4; dřív tady stálo 3 051 731 B / 969 642 B ze sestavení o pár hodin staršího, appka se během vlny mění) |
 | `VERZE` datové vrstvy | 8, pak 10 | **`VERZE` je dnes 11** (`preview/data.js:47`) |
-| povinných bran | 8 | **11** (27. srpna), přibyly `preview/kompozice.js` a `ios/Papayai/store.py` |
-| migrací v `supabase/migrations/` | 4 | **6** (27. srpna), přibyly `0005_tym_snimek.sql` a `0006_smazani_uctu.sql` |
+| povinných bran | 8 | **67** (přeměřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; dřív 58, 27. srpna 11. Devět bran přibylo proto, že manifest při sloučení větve `automatizace-final` zůstal bajtově shodný, takže zelený běh nikdy nespustil kód z větve — viz `tasks/todo.md` `LI-13`) |
+| migrací v `supabase/migrations/` | 4 | **39** (přeměřeno 26. září 2026 přes `ls supabase/migrations/*.sql` sečtené po řádcích; 27. srpna 6) |
 
 Sestavení se ztrojnásobilo a není to regrese ze škrtu hodin: mezi
 16. a 26. srpnem přibyly liquid glass plošně, Report s exporty, Kalendar,
@@ -277,7 +281,7 @@ Co z toho vyšlo v číslech, všechno změřené, ne odhadnuté:
 | Co | Před | Po |
 | --- | --- | --- |
 | obrazovek (`build.py`) | 32 | 30 |
-| modulů v nabídce | 19 | 18 |
+| modulů v nabídce | 19 | 18 (historické měření vlny ze srpna, tehdy sedělo; dnes 19, viz výše) |
 | pravidel Auditu | 14 | 8 |
 | strop nálezů na obrazovce | 5 | 3 |
 | úkonů v šuplíku Actions | 6 | 5 |
@@ -835,8 +839,9 @@ iPad Pro 11, iOS 27.0: stránka z `papayai://local` načetla veřejný
 report z `https://dsak.tech` a auth server odpověděl na
 `GET /auth/v1/settings`. Tvrzení v `docs/rebuild/ios-readiness.md` a
 `docs/rebuild/1.0.1-*.md` o http(s)-only je opravené; zůstává jen CORS
-cizích Supabase projektů pro LAutomation, to je zásah do jejich
-nastavení.
+pro vlastní Supabase projekt v CORS konfiguraci, ne už cizích Supabase
+projektů pro LAutomation: `96-lautomation.js` bere hostitele z přihlášené
+relace a na cizí adresu neodchází.
 
 Na přihlašovací obrazovku přibylo oko v poli hesla (`74-ucet.js`,
 `prehodHeslo()`): chybné heslo se bez přečtení nepozná a jediná odpověď
@@ -1015,19 +1020,18 @@ není vada obalu:
   během na konci vlny, `MEZERY_ZNOVU=1 node preview/mezery.js`
   a `KOMPOZICE_ZNOVU=1 node preview/kompozice.js`, a nesmí to udělat
   agent, který zrovna mění obrazovky: zapsal by si vlastní mezistav.
-* **odchozí síť.** `stul.js`, `shoda.js` a `mezery.js` počítají chyby
-  v konzoli a od 27. srpna 22:30 jich napočítají desítky, ačkoliv
-  rozvržení je v pořádku (`stul.js` hlásí ve stejném běhu problémových
-  0 a rozdílů povrchu telefon proti stolu 0). Příčina je změřená:
-  `preview/moduly/96-lautomation.js` dostal vestavěnou adresu projektu
-  a publikovatelný klíč (`:89` a `:90`) a `spojeni()` (`:168`) na ně
-  padá při prázdném nastavení, takže obrazovky Automation sáhnou na
-  cizí projekt samy od sebe. Na stroji, kde brány běží, ven nic
-  neprojde a každý takový dotaz skončí jako `ERR_CONNECTION_RESET`
-  v konzoli. Naměřeno: čerstvý profil prohlížeče bez jediného
-  vyplněného pole vypustí při průchodu obrazovkami 10 dotazů GET,
-  `stul.js` na pěti šířkách a dvou skinech jich nasbírá kolem stovky
-  a `mezery.js` padesát. Dva běhy `stul.js` za sebou to potvrdily oba.
+* **odchozí síť — HISTORICKÉ, už opravené.** Tento záznam popisuje stav
+  ze 27. srpna, kdy `preview/moduly/96-lautomation.js` dostal vestavěnou
+  adresu cizího projektu a publikovatelný klíč a `spojeni()` na ně padal
+  při prázdném nastavení. Tehdy `stul.js`, `shoda.js` a `mezery.js`
+  počítaly desítky chyb v konzoli, protože obrazovky Automation sahaly
+  na cizí projekt samy od sebe (čerstvý profil bez jediného přihlášení,
+  10 dotazů GET).
+  **Tohle už neplatí.** V `preview/moduly/96-lautomation.js` dnes není
+  jediný výskyt `supabase.co` a `spojeni()` (`:255`) čte přihlášenou
+  relaci; bez ní vrátí `null` a neodejde nic. Tvrzení o `ERR_CONNECTION_RESET`
+  z konzole je tedy už nepozorovatelný stav, ne současný nález. Podrobně
+  to má rozepsané `docs/30-soukromi.md`, oddíl "Kam appka vůbec může sáhnout".
 
 `ios/Papayai/nasucho.py` netvrdí, že build v Xcode projde. Xcode na Linuxu není
 a tvrdit se dá jen to, co se dá změřit: že projekt je celý, že soubory,

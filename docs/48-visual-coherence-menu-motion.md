@@ -16,6 +16,35 @@ Papayai je primárně **Operate** povrch. Menu je **Command** povrch. Tabulky js
 pracovní instrumenty, ne kolekce karet. Hierarchii proto nese souvislý obvod,
 napojená hlava, řádky a mezery. Ne dekorativní box kolem každé položky.
 
+### Materiálová hierarchie
+
+Materiál plochy je řetězec čtyř kroků a každá plocha patří do jednoho z nich:
+
+1. **Ground:** `body`, `.screen`, `.stage`; bez samostatného stínu.
+2. **Instrument:** skutečné tabulky, ledgery, souhrnné a datové panely;
+   neprůhledná vlastní face mírně odlišená od groundu, úplný obvod,
+   sdílený střední radius a krátký kontaktní stín.
+3. **Control:** tlačítka, vstupy, segmenty a přepínače; menší radius, horní
+   highlight, spodní hrana a jasný press well.
+4. **Floating:** dock, dialog, sheet a Command palette; nejsilnější, ale
+   krátká elevace. Floating materiál se nesmí rozlézt na běžná data.
+
+Vnořená karta bez informační nebo interakční role je chyba. Kruh nebo donut
+leží přímo na rodičovské ploše: samotný graf ani jeho bezprostřední host
+nesmí mít box, rám, pozadí, radius ani stín.
+
+### Sedmibodová smlouva kontrastu tabulky
+
+Kontrast tabulky nesmí stát jen na stínu. Každý vlastník tabulky musí mít:
+
+- rozlišitelnou face proti okolí v obou skinech,
+- kompletní vnější hranici,
+- header oddělený tonalitou nebo jemným vnitřním well efektem,
+- čitelné row separators,
+- poslední řádek uzavřený vlastním obvodem,
+- radius a overflow na témž elementu,
+- minimálně 16 px vnitřního dechu bez změny kompoziční šířky.
+
 ## Zjištěný stav
 
 - `preview/neu.css` rámuje tabulku nebo seznam, ale nadpis před ownerem často
@@ -31,6 +60,37 @@ napojená hlava, řádky a mezery. Ne dekorativní box kolem každé položky.
   SHA-256 `b57a8a251a58b4e3035e4a5b275e580affbd3a12ceb2801f34bd54cf287a38b8`.
 - Motion.dev už je lokálně přibalený jako `preview/motion/motion.min.js`, verze
   13.1.1 s MIT licencí. Nová závislost není potřeba.
+
+## Vlastnictví souborů podle kolejí
+
+Soubory se mezi paralelní práce nesmí sdílet. Každá kolej má výhradní
+vlastnictví; sdílený soubor se pouze nahlásí jeho vlastníkovi.
+
+- **Kolej A, datové plochy, tabulky a panely:** `preview/neu.css`,
+  `preview/tabulka.css`, `preview/crm-console.css`, `preview/neu-nasucho.js`.
+- **Kolej B, interakce, motion, ikony a Command:** `preview/motion.js`,
+  `preview/motion-nasucho.js`, `preview/ikony.js`, `preview/ikony-nasucho.js`,
+  `preview/povel.css`, `preview/premium.css`.
+- **Kolej C, celoplošný audit obrazovek a produktová soudržnost:**
+  `preview/screens/`, `preview/moduly/` a případné cílené screen CSS mimo
+  soubory kolejí A a B.
+
+## Pevné hranice převzaté z plánu 47
+
+Tato vlna přebírá ze staršího, zrušeného plánu 47 body, které jsou platné
+dál; ostatní překryl tento plán nebo odpadly spolu s ním.
+
+1. Mobilní centrální launcher otevírá pouze Menu a nikdy Voice capture.
+2. Anti-slop brána má číselný cíl: nula ze deseti signálů pro kompoziční
+   nápovídky a nejvýš jedna ze deseti celkově. Šest automatických blokátorů
+   je uvedeno u Anti-slop kontraktu.
+3. Plánovaná vizuální matice je 42 ploch krát čtyři viewporty krát dvě
+   kůže, tedy 360 snímků. Tento plán se zastavil na 336 unikátních
+   zachyceních; plánovaných 360 zůstává měřítkem, ne tvrzením o vykonaném
+   počtu.
+
+Starší dokument 47 navrhoval v `.console-emblem` desktopové ovocné logo;
+tento plán jej nahrazuje skutečnou značkou `dsak.tech`.
 
 ## Fáze 1: tabulky a seznamy
 
@@ -82,7 +142,18 @@ napojená hlava, řádky a mezery. Ne dekorativní box kolem každé položky.
 
 ## Anti-slop kontrakt
 
-Blokuje release:
+Číselný cíl brány proti sloupu, převzatý z plánu 47: nula ze deseti signálů
+pro kompoziční nápovídky a nejvýš jedna ze deseti celkově. Automaticky
+blokují tyto signály:
+
+- feature-tile grid stejně silných karet,
+- nezasloužený blur,
+- dekorativní box kolem grafu,
+- monumentální číslo bez rozhodovací hodnoty,
+- rounded rectangle použitý jako náhrada hierarchie,
+- Monitor/Operate obrazovka přestavěná na marketingový hero.
+
+Zároveň blokují tyto regrese:
 
 - box kolem každé položky Menu,
 - nadpis plovoucí mimo tabulku bez vizuálního napojení,
@@ -93,6 +164,35 @@ Blokuje release:
 - animace delší než 420 ms pro běžný úkon,
 - ztráta obsahu bez Motion.dev nebo při reduced motion,
 - touch target pod 44 na 44 bodů.
+
+## Převzatý integrační postup
+
+Integrační krok 3 z plánu 47, který zůstává platný: plán a soupis acceptance
+criteria se píší před spuštěním kolejí, ne až podle jejich výsledku. Subagenti
+necommitují a nepushují; integrátor čte všechny diffy, řeší žádosti mezi
+dráhami a odstraňuje konfliktní lokální výjimky.
+
+Dvanáctistupňový postup push do `origin/main`:
+
+1. Zmrazit rozsah a zaznamenat výchozí git stav.
+2. Spustit Graphify `reflect --if-stale`; pro architekturu použít query nebo
+   explain a poté číst konkrétní zdroje.
+3. Vytvořit plán a soupis acceptance criteria.
+4. Spustit koleje s výhradním vlastnictvím souborů. Subagenti necommitují
+   a nepushují.
+5. Každá změna chování projde RED -> GREEN regresí.
+6. Integrátor přečte všechny diffy, vyřeší žádosti mezi drahami a odstraní
+   konfliktní lokální výjimky.
+7. Sestavit aplikaci pouze `python3 preview/build.py`.
+8. Spustit úzké regrese a poté celý release matrix.
+9. Udělat screenshot audit plánované matice a cílené hover, press a Command
+   interakce.
+10. Nechat výsledný diff zkontrolovat nezávislým reviewerem; blocking findings
+    opravit a znovu ověřit.
+11. Spustit `git diff --check`, Graphify update a uložit hodnotná rozhodnutí.
+12. Ověřit `main == origin/main`, nastavit autora, commitnout nový commit,
+    pushnout na `origin/main`, po pushi načíst vzdálený SHA a ověřit čistý
+    pracovní strom.
 
 ## Upřesnění po uživatelově screenshotu
 

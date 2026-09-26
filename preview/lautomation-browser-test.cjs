@@ -39,7 +39,7 @@ const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies
       // odeprenem pristupu je pravdiv spis 'unavailable' nebo 'Access
       // required'. Rozhodujici je, ze obrazovka NIKDY nesmi ukazat zdravy
       // stav ani zdravou prazdnou frontu, kdyz cteni selhalo.
-      if(error.status==='ready'||!error.emptyHidden||!error.errorVisible||error.retryButtons!==1)throw Error(JSON.stringify(error));
+      if(!['error','unavailable'].includes(error.status)||!error.emptyHidden||!error.errorVisible||error.retryButtons!==1)throw Error(JSON.stringify(error));
       // Stitek ma JEMENOVAT problem, ne byt prazdny: prazdny stitek by
       // rikal, ze se nic nedeje, coz by nebylo pravda.
       if(!/access|unavailable|error/i.test(error.chip))throw Error('CHIP=' + JSON.stringify(error.chip) + ' STATUS=' + error.status + ' RETRY=' + error.retryButtons + ' ERRVIS=' + error.errorVisible);
@@ -48,24 +48,45 @@ const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies
       // (dotaz na rpc/je_nas) a az potom prekresli, takže setTimeout(0)
       // spadá doprostřed řetězce a překreslení jeste nenastalo.
       for (let i = 0; i < 3; i++) await new Promise(resolve=>setTimeout(resolve,0));
-      const retry={status:el.dataset.readStatus,emptyVisible:!el.querySelector('[data-p="prazdno"]').hidden,calls:calls.length};
-      // Po uspesnem prepisu musi rikat, ze se uz da cist, a nesmi zustat
-      // stara chyba. Radku se nehlida: model je prazdny, takže by radek
-      // byl vzdy nula a kontrola by nic neříkala. Hlída se stav a to, že
-      // hlaska chyby zmizela.
-      // Po uspesnem prepisu nesmi zustat stara chyba a prazdno zustava
-      // schovane, protoze v téhle verzi fronta kresli do mujOdpovedi a
-      // prazdno neni znamenko zdraví.
-      if(retry.status!=='ready'||retry.emptyVisible||el.querySelector('[data-p="chybaBox"]').hidden===false)throw Error(JSON.stringify(retry));
-      // ZAPIS SE NESMI OBJEVIT. Kontrola opravneni je POST na rpc/je_nas,
-      // coz je dotaz "jsi ve workspace", ne zapis. Zapisem je jen method
-      // jina nez GET na tabulku, takze se hlida tabulka, ne slovnik metod.
-      if(calls.some(c=>c.method!=='GET'&&/\/rest\/v1\/(li_|leads|jobs|accounts|actions|settings)/.test(c.url)))throw Error(JSON.stringify(retry));
+      // ZDRAVA PRAZDNA FRONTA SE PO USPESNEM PREKRESLENI UKAZAT MUSI.
+      // V puvodni verzi se kreslila do [data-p="prazdno"] a tvrzeni
+      // zahazovalo retry, kdyz tam nic nebylo. Tady se vlivem slouceni
+      // kresli do mujOdpovedi a prazdno zustava schovane zamerne
+      // (96-lautomation.js, kresliOdpovedi: ukaz(el,'prazdno',false)),
+      // takze prazdno neni nositel zdraveho stavu. Puvodni smysl se
+      // tim nemeni, jen nositel: po uspesnem prepisu se nesmi propadnout
+      // ani do stavu, kde se neukaze zadna zdrava prazdna fronta, ani
+      // do stara chyby. Proto se hlida obsah mujOdpovedi, ne prazdno,
+      // a polarita zustava opacna nez byla: prazdna fronta MUSI videt.
+      // Radku se nehlida: model je prazdny, takze by radek byl vzdy
+      // nula a kontrola by nic nerekla.
+      const emptyShown = el.querySelector('[data-p="mujOdpovedi"]').textContent.trim().length > 0;
+      const retry={status:el.dataset.readStatus,emptyVisible:emptyShown,calls:calls.length};
+      if(retry.status!=='ready'||!retry.emptyVisible||el.querySelector('[data-p="chybaBox"]').hidden===false)throw Error(JSON.stringify(retry));
+      // OPRAVNENI A DATA NEJSOU TOTEZ. Kontrola opravneni je POST na
+      // rpc/je_nas, coz je dotaz "jsi ve workspace", ne zapis, a tlacitko
+      // "Zkus znovu" ji ma zamerne opakovat (96-lautomation.js,
+      // obsluzMistni: access.check(true) je jedine, co smi poslat ven).
+      // Zapisem je az method jina nez GET na datovou tabulku. Proto jsou
+      // tu DVE kontroly: (1) zadny non-GET nesmi jit na zadnou datovou
+      // tabulku li_* / leads / jobs / accounts / actions / settings,
+      // (2) jediny dovoleny non-GET je rpc/je_nas. Samotna kontrola (1)
+      // by pustila POST na tabulku, samotna (2) by pustila jakykoli jiny
+      // netabulkovy zapis. Moznych non-GET je vic: rpc/li_approve_message
+      // a rpc/li_bind_account jsou take POST, takze se tu nepovoluje
+      // "vsechno GET", ale whitelist jednoho endpointu.
+      for (const c of calls) {
+        if (/\/rest\/v1\/(li_[a-z_]+|leads|jobs|accounts|actions|settings)(\?|$)/.test(c.url)) {
+          if (c.method!=='GET')throw Error('WRITE_TO_TABLE ' + JSON.stringify(c));
+        } else if (c.method!=='GET' && !/\/rest\/v1\/rpc\/je_nas(\?|$)/.test(c.url)) {
+          throw Error('NON_GET_OTHER ' + JSON.stringify(c));
+        }
+      }
       session.uid='b';session.epoch=2;listeners.forEach(fn=>fn());
       const switched={status:el.dataset.readStatus,rows:el.querySelector('[data-p="repSeznam"]').textContent};
       // Po zmene identity nesmi zustat ZADNA cizi data a stav nesmi tvrdit
       // 'ready', protoze to by rikalo, ze se da cist, aniz se zadalo.
-      if(switched.status==='ready'||switched.rows)throw Error(JSON.stringify(switched));
+      if(!['error','unavailable'].includes(switched.status)||switched.rows)throw Error(JSON.stringify(switched));
       return {error,retry,switched,network:'All fetches mocked; every external route blocked'};
     }, source);
     console.log(JSON.stringify({ sourceOnly: true, ...result }));

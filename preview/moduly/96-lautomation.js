@@ -7,11 +7,18 @@
      automation-replies   co přišlo zpátky a čeká na oko
 
    Zdroj je Supabase projekt LAutomation
-   (github.com/MaxHruby/LAuotomation, docs/27-vlna8.md, oddíl 5).
-   Appka se tam nepřihlašuje: člověk jednou vyplní URL projektu a
-   anon klíč v Settings (50-system.js) a moduly si pak čtou
-   RESTem přes PostgREST. JEN PRO ČTENÍ: nic se nezapisuje, nic
-   se nespouští, odesílání zůstává uvnitř LAutomation.
+   (github.com/MaxHruby/LAuotomation, docs/27-vlna8.md, oddil 5).
+   Spojeni se nikde nevyplnuje. spojeni() na radku 255 si ho bere z
+   prihlasene relace, tedy z window.Etalon.ucet, kde po prihlaseni do
+   Papayai zustavaji adresa projektu a token; stejne miste ma test
+   spojeni v 50-system.js. Ani URL cizi databaze, ani anon klic se
+   nikde nepise a D.nastaveni.lautomation je po slouceni mrtvy zapis,
+   ktery nic neuklada a nic z nej necte. Bez relace vraci spojeni()
+   null a ctyri obrazovky jsou po siti uplne tiche.
+   Modely, o kterych tyhle obrazovky mluvi, nejsou cizi tabulky, ale
+   nas vlastni li_* v databaze Papayai: ctou se z nich, zapisuje se do
+   nich a schvaleni zpravy je rpc/li_approve_message. Poradi odesilani
+   zustava u pomocnika LAutomation, tady se nespousti.
 
    Tabulky a sloupce, které modul očekává (z migrací LAutomation,
    supabase/VSE_NAJEDNOU.sql a KROK*.sql):
@@ -322,20 +329,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return res.json;
   }
 
-  /** Totéž, ale pro dotazy, kde chybějící sloupec znamená "tohle se
-      spočítat nedá", tedy nulu, ne chybu. Jen chybějící sloupec 400
-      proletí: 404 říká, že tabulka není vůbec, a to se muset říct.
+  /** Totez, ale pro dotazy, ktere filtruji, a to je vsechno, co sem
+      chodi: day, dry_run, status, key, opener_status. Chybejici sloupec
+      tu neni nula, je to chyba, a je to presne ta chyba, kterou haze
+      ctiTabulku().
 
-      VRÁCENO Z MAINU. Větev tady házela ven každé 400 bez ohledu na
-      to, co znamenalo, takže i "dotaz je špatně složený" nebo "sloupec
-      neznáme" skončilo nulou. Nula smí znamenat jen to, že ten sloupec
-      v jejich schématu není, a to se musí poznat z kódu 42703, ne
-      hádat. */
+      VRACENO Z MAINU. Vetev automatizace-final tady vratila [] na
+      400/42703, cili "jejich schema je starsi" se prelozilo na "dnes
+      nic neodeslo" a "ve fronte nic neni". Jenze 42703 v techto
+      dotazech znamena skoro vzdy sloupec ve filtru, a to je pojistka 1
+      v ctiTabulku(): takovy sloupec se zahodit nesmi, protoze by se
+      dotaz tise zmenil a clovek by dostal jina data, nez si myslel,
+      ze si vybira. zkus() neumi dotaz prepsat a poslat ho znovu,
+      takze tady nula neni dostupna vubec: 42703 leti pres pole() jako
+      chyba az do oznamChybu(). 400 jinou pricinou pada v pole() stejne
+      jako predtim, takze se na te hranici nic nemeni. */
   function zkus(s, path) {
-    return dotaz(s, path).then(function (res) {
-      if (res.status === 400 && res.json && res.json.code === '42703') return [];
-      return pole(res);
-    });
+    return dotaz(s, path).then(pole);
   }
 
   /** Generace současného kontextu čtení. Všechno, co může odpověď ze
@@ -978,8 +988,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         akce: v[0],
         pozvanky: pozvanky,
         zpravy: zpravy,
-        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
-        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+        // VRACENO Z MAINU. Vymysleny strop je stejna chyba jako prazdna
+        // fronta. Kdyz nastaveni v li_settings neni, strop se neuhne
+        // vymyslenymi 15 a 30, ale je nula, coz obrazovka umi kreslit.
+        stropPozvanky: limityDnes.daily_invite_limit || 0,
+        stropZpravy: limityDnes.daily_message_limit || 0,
         cekaNa: cekaNa,
         fronta: fronta,
         dny: poDnech(v[2])
@@ -1009,6 +1022,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Akce jsou jádro: bez nich modum není co ukázat, takže 404
       // (a síť) prochází jako chyba, ostatní dotazy se smí vzdát.
       zkus(s, akce),
+
+      // VRACENO Z MAINU. Po slouceni dotaz na nastaveni v tomhle
+      // Promise.all vubec nebylo, ale spotrebuvitel cetl ctyri
+      // vysledky jako pet: limityDnes se plnilo radek fronty (sloupec
+      // id, ne key), fronta ukazovala pocet ctrnactidennich akci,
+      // kosticky se kreslily z radek cekajicich na schvaleni a cekaNa
+      // bylo undefined. Vlozena rada vrati vsechna ctyri cisla na
+      // spravna mista. Nastaveni je brana stejne jako fronta: 401,
+      // 403 i 500 musi dobehnout do oznamChybu(), jinak si modul
+      // vymysli strop.
+      zkus(s, limity),
+
       // VRÁCENO Z MAINU. Větev tady měla .catch(function () { return []; }) i
       // na frontě, takže 403 na jobs skončilo jako "fronta prázdná" a člověk
       // si myslel, že pomocník nemá co posílat. Odmítnutí není nula: je to
@@ -1052,8 +1077,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         akce: vysledky[0],
         pozvanky: pozvanky,
         zpravy: zpravy,
-        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
-        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+        // VRACENO Z MAINU. Server, ktery nastaveni neposlal, neni
+        // duvod vymyslet si 15 a 30. Nula je stav, ktery umi nakreslit
+        // kresliBudikDneska() i radekUctu(), takze se misto vymyslene
+        // ctyricetipetky kresli proste zadny strop.
+        stropPozvanky: limityDnes.daily_invite_limit || 0,
+        stropZpravy: limityDnes.daily_message_limit || 0,
         cekaNa: vysledky[4],
         fronta: vysledky[2].length,
         dny: poDnech(vysledky[3])
@@ -1491,12 +1520,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
         return mapa[k];
       }
+      // NEAKTIVNI UCT SE NEVYRAZUJE. Drev tady stalo "u.active ===
+      // false" a schranka s vypnutym priznakem zmizela ze seznamu bez
+      // jedine vety: clovek mel tri automatizacni ucty, videl dva a
+      // netusil, ze treti existuje, natoz proc mlci.
+      //
+      // Vypnuty uct je fakt o jeho konfiguraci, ne chyba, takze stoji
+      // v seznamu stejne jako ostatni a nese v podradce INACTIVE. Ten
+      // text tam dava radekUctu: podradka se ukaze prave tehdy, kdyz
+      // stav neni v seznamu dobrych slov (active, enabled, ok,
+      // running).
+      //
+      // Soucty se nemeni tichym pridanim radku: strop, dnesek i chyby
+      // se pocitaji ze vsech radku stejne jako dosud, at uz uct
+      // posila, nebo ne. Uct, ktery dnes neposila, ma dnesek nula,
+      // takze soucty se o nej nezvetsi; jedine, co pribude, je jeho
+      // vlastni strop, a ten je pravda o nem.
       liArr('li_accounts').forEach(function (u) {
-        if (!u || !u.id || u.active === false) return;
+        if (!u || !u.id) return;
         var jm = u.label || u.id;
         var r = radek(jm, jm);
         if (!r) return;
-        r.stav = 'active';
+        r.stav = u.active === false ? 'inactive' : 'active';
       });
       (akce || []).forEach(function (a) {
         if (!a) return;
@@ -1558,7 +1603,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ['id', 'name', 'email', 'status', 'daily_limit', 'last_error', 'last_error_at'],
         [], '&order=id.asc&limit=50'),
 
-      zkus(s, limity).catch(function () { return []; })
+      // VRACENO Z MAINU. Vetev sem dala .catch(function () { return
+      // []; }) a to je presne to, co tady byt nesmi: 401, 403 i 500 na
+      // nastaveni skoncily jako "zadne limity", cili jako vymyslenych
+      // 45 a 15, aniz by clovek vedel, ze server odmitl. Chyba musi
+      // dobehnout do oznamChybu(), stejne jako dotaz na schranky nad.
+      zkus(s, limity)
     ]).then(function (v) {
       var akce = v[0], ucty = v[1];
       var limityDnes = {};
@@ -1572,8 +1622,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // pipeline (pozvánky plus zprávy), takže je stejné pro všechny
       // schránky; sloupec daily_limit v accounts by ho přebil, ale
       // jejich schéma ho dnes nemá, tak se počítá se součtem.
-      var strop = (limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite) +
-        (limityDnes.daily_message_limit || LIMITY_VYCHOZI.message);
+      //
+      // VRACENO Z MAINU. Vymysleny strop je stejna chyba jako prazdna
+      // fronta: server nastaveni neposlal a modul si vymyslel 45. Nula
+      // je pravda, kterou obrazovka umi kreslit (kresliBudikDneska()
+      // schova hostitel, radekUctu() da podil nula a zadnou vystrahu),
+      // a to je jedine, co smi zustat, kdyz cislo nezname.
+      var strop = (limityDnes.daily_invite_limit || 0) +
+        (limityDnes.daily_message_limit || 0);
 
       var mapa = {}, poradi = [];
       function radek(jm, hezky) {

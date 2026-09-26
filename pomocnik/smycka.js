@@ -73,10 +73,12 @@ async function hlavni() {
   zaloguj('prihlasen, rezim ' + popisRezimu(rezim));
   if (rezim.name === 'discovery') zaloguj('vyhledavani ridi Papayai; ulohy k odeslani se neprebiraji');
 
-  const lov = null; // Discovery belongs exclusively to the Papayai backend.
+  /* Lov nepatri sem. Hledani, stahovani profilu a koncepty ma Papayai
+     na backendu (supabase/functions/li-discovery, RPC li_backend_hunt
+     jen pro service_role). Pomocnik nevyhledava, takze neni co spoustet
+     ani hlidat pauzu po chybe; jen to rika popisRezimu. */
   function stavVyhledavani() {
-    if (rezim.name === 'discovery' && lov && !lov.running && lov.retryAt>Date.now()) return 'vyhledavani po chybe ceka do '+new Date(lov.retryAt).toISOString()+', bez odesilani';
-    return popisRezimu(rezim,!!(lov && lov.running));
+    return popisRezimu(rezim);
   }
   const prohlizec = new Prohlizec(path.join(adresarProfilu(), 'prohlizec', mujUcet), zivi);
   const stavCesta = path.join(adresarProfilu(),'pauzy.json');
@@ -389,7 +391,9 @@ async function hlavni() {
         await vykonejKolo(rezim, {
           presence:()=>ozviSe(ucet.id,stavVyhledavani()),
           preview:()=>nahledFronty(ucet.id),
-          hunt:()=>{if(lov) lov.start();},
+          // Klic hunt schvalne chybi: vyberRezim vraci hunt:false a
+          // pomocnik nema vlastni lov. Kdyby ho nekdo zapnul, kolo to
+          // hlasite napise, misto aby lov ticho spustil a nic nesdelal.
           send:()=>koloUctu(ucet),
           maintenance:async()=>{
             const ted=Date.now();

@@ -241,6 +241,18 @@ OBRAZOVKY = [
 
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
+#
+# JEDNA OBRAZOVKA V GALERII CHYBI ZAMYSLENE: 50-seo. Je v OBRAZOVKY
+# (radek 192) a v aplikaci bezi, jen neni soucasti prezentacni galerie.
+# PROC: SEO studio se do ramu nevejde. V rozvrzeni galerie vychazi plocha
+# 1863 proti ramecku, tedy preteceni -1810 bodu, coz brana check
+# nameri. Bez priznane vyjimky ji brana vyridi jako POZOR a to je jeji
+# spravne chovani: ma odmitnout obrazovku, ktera se do ramu nevejde.
+# VYJIMKU NEPRIDAVAME. Oslabila by branu kvuli jednomu kosmetickemu
+# bodu, coz je presne to, kvuli cemu tu nejsou. Spravna odpoved je
+# "obrazovka do galerie nepatri", ne "vpustime ji a pridame vyjimku".
+# VYJIMKY ziraji preview/check.js, radek 146, a to neni soubor, ktery
+# se kvuli galerii upravuje.
 SEKCE = [
     (
         "Every day",

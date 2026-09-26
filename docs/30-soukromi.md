@@ -77,31 +77,48 @@ na pc", ne přehlédnutí, a obrazovka Privacy to říká vlastní větou.
 Nahoru NEJDE přístrojová část nastavení a je to napsané v hlavičce
 skladu jmenovitě: skin, zvuk, plochy, zámek, světlo, mikrofon, sloty,
 vypnuté moduly, probuzeno, uvidel, naselUpravy a ja. Připojení
-k LAutomation (adresa projektu a jeho klíč) taky ne, a dá se to ověřit
-na jednom místě: `firmaNahoru()` v `preview/sklad.js:547` posílá sedm
+k LAutomation (adresa projektu a jeho klíč) taky ne: mrtvá funkce
+`ulozLau` s `lauUrl`/`lauKey`/`lauPodpis` je z `preview/moduly/50-system.js`
+vyhozena a tyhle hodnoty se už nikam neukládají. Ověřit se to dá na
+jednom místě: `firmaNahoru()` v `preview/sklad.js:766` posílá sedm
 pojmenovaných klíčů plus `data` se čtyřmi dalšími a `lautomation` mezi
 nimi není.
 
 ### Kam appka vůbec může sáhnout
 
-Tři hostitelé, žádný čtvrtý. Ověřeno vypsáním všech `https://` adres
-ze zdrojů, které jdou do sestavení:
+Dva hostitelé, žádný třetí. Ověřeno 26. září 2026 vypsáním všech
+`https://` adres ze zdrojů, které jdou do sestavení:
 
 1. `bsjsrzrdryrltjoobqdv.supabase.co`, účet a data (`preview/ucet.js:78`).
 2. `api.github.com`, a jedině s tokenem, který někdo ručně vložil
    (`preview/gh.js`). Appka tam čte, nezapisuje.
-3. Projekt LAutomation. JEN PRO ČTENÍ, což je zapsané v hlavičce
-   `preview/moduly/96-lautomation.js` a platí i pro tuhle vlnu:
-   posílá se jedině GET (`dotaz()`, `:177`).
-   **Věta "adresu si člověk vyplní sám v Settings" tady stála do 27.
-   srpna a od té chvíle není pravdivá.** `spojeni()` (`:168`) padá při
-   PRÁZDNÉM nastavení zpátky na vestavěnou adresu a publikovatelný klíč
-   (`:89` a `:90`). Naměřeno nad sestavením v čerstvém profilu
-   prohlížeče, bez jediného vyplněného pole: průchod obrazovkami
-   Automation vypustí 10 dotazů GET na
-   `vlwfmlrpsdpzkkuqxtex.supabase.co` (tabulky leads, actions, settings,
-   accounts a jobs). Appka tedy sáhne na cizí projekt sama od sebe,
-   jakmile na tu obrazovku někdo vejde.
+
+Jiné `https://` řetězce ve zdrojích nejsou hostitelé požadavku:
+`www.dsak.tech` je kanonická adresa webu v `preview/seo-public.js` a
+`preview/projdi.js` (brána, ne sestavení) a `www.linkedin.com` je vzor,
+podle kterého `preview/moduly/96b-automation-management.js:25` a `:188`
+normalizují a validují profilovou adresu, než ji uloží.
+
+**Žádný třetí hostitel neexistuje.** V `preview/moduly/96-lautomation.js`
+není jediný výskyt `supabase.co`, takže nad tímto modulem neodchází žádný
+požadavek na cizí projekt. `spojeni()` (`:255`) si hostitele i token bere
+z přihlášené relace, kterou vrací `window.Etalon.ucet`; bez přihlášené
+relace vrátí `null` a každý ze čtyř kreslicích rendererů se vrátí dřív,
+než by cokoli odeslal. Posílá se jedině GET (`dotaz()`, `:270`), což je
+zapsané v hlavičce modulu a platí i pro tuhle vlnu.
+
+
+**Věta "adresu si člověk vyplní sám v Settings" tady stála do 27. srpna
+a od té chvíce není pravdivá.** Tehdejší vestavěná adresa
+`vlwfmlrpsdpzkkuqxtex.supabase.co` a publikovatelný klíč jsou pryč. To,
+co tam tehdy naměřili — průchod obrazovkami Automation v čerstvém
+profilu prohlížeče bez jediného přihlášení vypustil 10 dotazů GET na
+tabulky leads, actions, settings, accounts a jobs — se dnes nestane,
+protože se bez přihlášené relace neposílá nic.
+
+Do zálohy se z tohohle modulu ukládá jen to, co si Papayai zapsal sám:
+provozní nastavení, fronta, záznam o běhu a stav přihlášení. Adresa
+hostitele ani klíč se neukládají, protože se už nikde nevyplňují.
 
 Analytika, reklamní SDK, hlásič pádů ani CDN v appce nejsou. Celý obsah
 je v jednom souboru, který se s appkou nasazuje, takže žádná obrazovka

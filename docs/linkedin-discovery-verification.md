@@ -6,10 +6,22 @@ vůbec nespouštěl. Tato dvě místa jsou nyní doplněná.
 
 ## Tok a ovládání
 
-Pomocník s `--discover` (instalátor Windows `-Vyhledavat`) obsluhuje vyhledávání
-podle nastavení v Papayai. Nemůže přebírat odesílací úlohy, posílat pozvánky
-ani otevírat LinkedIn. Náhled bez přepínače zůstává čistě čtecí; `--live` je
-samostatný režim pro skutečné odesílání.
+**Pomocník hledání neobsluhuje.** Přepínač `--discover` i instalátorový
+`--Vyhledavat` zůstávají v repu, ale jsou záměrně omezené: instalátor
+`-Vyhledavat` odmítá s výslovnou hláškou, že vyhledávání se nastavuje v
+Papayai > Automations, a `smycka.js` v režimu `discovery` jen vypíše
+hlášku, že hledání řídí Papayai a odesílací úlohy se nepřebírají.
+Skutečné hledání, stahování profilu a sestavování konceptů běží
+**v Papayai na backendu**, v `supabase/functions/li-discovery` a přes RPC
+`li_backend_hunt`, které je `service_role`. Pomocník nevyhledává, takže
+není co spouštět ani hlídat pauzu po chybě. Umřená cesta
+`supabase/functions/lovec-hunt` vrací trvale HTTP 410 a volající musí
+410 chápat jako vypnutou cestu, ne jako chybu.
+
+Pomocník obsluhuje jen doručování schválených zpráv: v náhledu zůstává
+čistě čtecí, `--live` je samostatný režim pro skutečné odesílání. Odesílací
+úlohy přebírat nemůže, pozvánky posílat nemůže a LinkedIn v tomto režimu
+neotevírá.
 
 Papayai určuje služby, oblast, schránku, interval, rozpočet a Hunting. Režim
 `services` generuje dotazy z nabídky čtyř schválených balíčků ve `zpravy/`.
@@ -43,11 +55,20 @@ obsah s podporou dotazů, leadgen doložené partnerství a zákaznický kontext
 web přímo ověřený nefunkční odkaz. Pouhá metadata neprokazují rozbitý mobilní web.
 Bez podkladů nebo podpisu vznikne viditelný důvod, proč koncept chybí.
 
-Úspěšné hledání se opakuje po 24, 72 nebo 168 hodinách. Sdílená rezervace a
-čítač běhů v `li_hunt_state` chrání před souběhem více PC, restart neobchází
-interval. Automatický běh zpracuje nejvýše tři nové firmy; týdenní limit je
-počítaný přes posledních sedm dní a placené dotazy mají samostatné měsíční
-stropy. Známé dokončené firmy se vynechají před placeným dohledáním osob.
+Úspěšné hledání se opakuje po 24, 72 nebo 168 hodinách. Sdílená rezervace
+a čítač běhů v `li_hunt_state` chrání před souběhem více PC, restart neobchází
+interval. **Tato rezervace je jediná, ne jedna na účet:** tabulka
+`public.li_hunt_state` má sloupec `id boolean primary key check(id)` a
+jediný řádek (`insert ... values(true) on conflict do nothing`,
+`supabase/migrations/20260919120000_li_worker_contract.sql:336` a `:352`),
+a běh si účet nebere od volajícího, ale z jediného nastavení
+`li_settings.key='hunt_account'` (tamtéž `:353`; čtou ho
+`supabase/functions/li-discovery/index.ts:96` a `lihunt/beh.js:196`).
+Lov tedy běží pro **jeden účet** a druhý se nespustí, i když má vlastní
+schránku a vlastní rozpočet. Ostatní text tohoto odstavce (24/72/168 hodin,
+nejvýše tři firmy na běh, týdenní a měsíční stropy) platí dál.
+Automatický běh zpracuje nejvýše tři nové firmy; týdenní limit je počítaný
+přes posledních sedm dní a placené dotazy mají samostatné měsíční stropy.
 Značka `discovery_completed_at` se zapíše až po uložení všech kontaktů, takže
 přerušený import může další běh dokončit. Běh bez nových firem nebo bez
 dostatečných podkladů skončí s konkrétním důvodem; nejde o výpadek API.
@@ -55,6 +76,16 @@ Volitelné Run discovery now zapisuje požadavek odděleně od historie. Umožn�
 ověření opravy bez přepisování data posledního úspěchu; automatický restart
 jinak dodržuje patnáctiminutovou pauzu po chybě. Aktivní běh ani minimální
 minutový odstup ruční požadavek neobchází.
+
+**Dvě věci, které kód potvrzuje a je nutné vědět před nasazením.** Za prvé,
+plánovaný běh není automatický jen nasazením: `li_schedule_discovery`
+(`supabase/migrations/20260919220000_li_backend_secrets.sql:78`) musí
+po nasazení zavolat ručně, jinak cron ticho vrací `null`. Za druhé, `worker.js`
+je gitignorovaný (`supabase/functions/li-discovery/.gitignore:1`) a generuje
+ho `build.mjs`, takže Edge Function se z čistého klonu nenasadí, dokud se
+nesestaví. Tajemství `LI_DISCOVERY_SCHEDULER_SECRET` se generuje do Vaultu
+jednorázově a v repu na něj není nástroj; otočení je ruční operace nad
+databází. Podrobnosti jsou v `supabase/functions/li-discovery/README.md`.
 
 Leads a Replies zobrazují `Research and message draft`: pozorování, zdroje,
 hypotézu, chybějící údaje a celý koncept. Import nikdy sám neschvaluje zprávu.
@@ -73,8 +104,10 @@ hypotézu, chybějící údaje a celý koncept. Import nikdy sám neschvaluje zp
   Regrese chrání také doplňování leadu před záměnou firmy nebo podpisu jiného účtu.
 - 48 kontrol sběrače, 69 kontrol bezpečného HTTP, testy párování profilů,
   konců funkcí v rejstříku, důkazů, analýzy, importu, UI a synchronizace.
-- Sestavení localhostu. Na tomto PC je instalována naplánovaná úloha Max
-  v režimu vyhledávání bez odesílání.
+- Sestavení localhostu. Režim `discovery` na pomocníkovi byl v té době
+  přítomen jako naplánovaná úloha Max, ale hledání v něm **neběželo**;
+  skutečný běh zajišťoval backend `li-discovery`. Záznam z 19. září
+  popisuje pomocník jako vyhledávajícího, a to už neplatí.
 - 89 kontrol databázového kontraktu v izolovaném PostgreSQL/PGlite, včetně
   denního intervalu, sdílené pauzy po chybě a trvalého pořadí dotazů.
 - `plan-test.cjs`, `collector-recurring-test.cjs`, `audit-redirect-test.cjs`:
@@ -110,9 +143,11 @@ přepsané na úspěch; nové testy se vyžádaly přes Run discovery now.
 Trvale uloženo: všechny čtyři služby, oblasti původního cílení na Moravě,
 interval 24 hodin, nejvýše tři firmy na automatický běh a patnáct za sedm dní,
 měsíčně nejvýše 100 dotazů Serper a 30 Places. Veškeré ověřování dohromady
-spotřebovalo pět požadavků Places a tři Serper. Hledání je zapnuté a pomocník
-běží v režimu discovery; další pravidelný běh naváže po 24 hodinách, pokud
-je počítač online. Nastavení služeb a oblastí se nemusí opakovat.
+spotřebovalo pět požadavků Places a tři Serper. Hledání je zapnuté a běží
+na backendu Papayai v `supabase/functions/li-discovery`, ne v pomocníkovi;
+pomocník v režimu `discovery` jen hlásí stav. Další pravidelný běh naváže
+po 24 hodinách, pokud běží plánovaný cron.
+Nastavení služeb a oblastí se nemusí opakovat.
 
 Klíče se zadávají pouze na PC:
 

@@ -38,8 +38,15 @@ Veřejný Supabase klíč sám o sobě neuděluje přístup: přihlášený úč
 ## Ověřeno
 
 - Sestavení aplikace a galerie, syntaktická kontrola a `git diff --check`.
-- `preview/automation-ui-test.cjs`, `preview/sklad-nasucho.js`,
+- `preview/automation-ui-test.cjs`, `preview/stklad-nasucho.js`,
   `zpravy/render-test.cjs`, `lihunt/beh-test.cjs`.
+- Celorepozitářové brány, které tuhle věc kryjí, jsou dvě a obě jsou
+  v `prime/brany.js`: `lautomation` na řádku 80
+  (`preview/lautomation-nasucho.js`, fail-closed čtení Automation ve
+  source VM) a `lautomation-browser` na řádku 81
+  (`preview/lautomation-browser-test.cjs`, retry a identity v reálném
+  prohlížeči). Počet bran v manifestu se tím nemění; tyhle dvě
+  nejsou jediné, co celorepozitář běží.
 - Databázový kontrakt: 76 kontrol v izolovaném PostgreSQL/PGlite,
   včetně opakované migrace, souběhu, vlastnictví, limitů a nejistých pokusů.
 - Pomocník: 45 kontrol nasucho, 10 regresí s místními stránkami v Edge

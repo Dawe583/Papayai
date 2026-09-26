@@ -5973,9 +5973,22 @@ body.plochy .q-pruh > .dil {
 }
 .q-hledani:focus-within { border-color: var(--akcent); }
 .q-hledani .lupa { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
+/* Výška pole z obalu, ne z řádku textu. Naměřeno na sestavené appce
+   (input.vstup v .q-hledani, obrazovka knihovna, 402 / 375 / 320 bodů,
+   pokaždé stejně): 20 bodů, tedy pod sestkou 24, i když má prst
+   trefit. Příčina není inline zápis, ten tam žádný není (ověřeno přes
+   CDP CSS.getMatchedStylesForNode: inlineStyle prázdný); chybí výška
+   v tomhle pravidle. align-self: stretch nechá pole vyplnit obsahovou
+   výšku pilulky, tedy 44 bodů obalu minus vlasová hrana, a nemusí si
+   nic odhadovat z tloušťky rámu. Obal zůstává na svých 44 bodech
+   (min-height: var(--dotyk) na řádku 5967), a pole se do něj vejde.
+   Rodina .q-hledani stojí jen v knihovně (preview/knihovna.html:539 a
+   3784, preview/screens/35-knihovna.html:578 a 1692), takže se toho
+   žádná obrazovka v aplikaci nedotkne. */
 .q-hledani .vstup {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
   border: 0;
   background: none;
   color: var(--ink);

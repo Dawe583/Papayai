@@ -19,6 +19,9 @@ const html='<html><title>Page</title><body>'+('Website content. '.repeat(50))+'<
   assert.equal(sameWebsite('https://example.com','http://example.com/'),false);
   assert.equal(sameWebsite('https://example.com','https://example.com:8443/'),false);
   assert.equal(sameWebsite('https://example.com','https://other.example/'),false);
+  assert.equal(sameWebsite('https://example.com','https://notexample.com/'),false,'a host that merely ends with the same string is another site');
+  assert.equal(sameWebsite('https://sub.example.com','https://example.com/'),false,'a subdomain cannot donate its text to the registrable domain');
+  assert.equal(sameWebsite('https://example.com','https://user@example.com/'),false,'credentials in the final URL are never the same site');
   const canonical={name:'Company',website:'http://example.com'};
   await audit({memory:true,noPaidSearch:true,davka:[canonical],http:async()=>({status:200,telo:html,finalUrl:'https://www.example.com/home',ms:1})});
   assert.equal(canonical.websiteEvidence.url,'https://www.example.com/home');

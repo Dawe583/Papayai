@@ -138,10 +138,13 @@ vlně 8 nasadil, ale nikdo ho neměřil; měřit ho začne až mezery.js.
 
 ## 5. LAutomation: sekce Automation, dva moduly
 
-Repo je Next.js + Supabase (tabulky accounts, leads, fronta zpráv).
-Papayai se nepřihlašuje do cizí databáze natvrdo: připojení si David
-vyplní v Nastavení (URL + anon key LAutomation Supabase), moduly čtou
-RESTem (PostgREST) jen pro čtení.
+Papayai se nepřihlašuje do cizí databáze natvrdo a už si žádnou adresu
+ani klíč nevyplňuje. Modul 96-lautomation.js čte RESTem (PostgREST) jen
+pro čtení a hostitele si bere z přihlášené relace (`spojeni()`, dnes
+`preview/moduly/96-lautomation.js:255`). Mrtvá funkce `ulozLau` s klíči
+`lauUrl`, `lauKey` a `lauPodpis` byla z `preview/moduly/50-system.js`
+vyhozena, takže adresa cizího projektu ani jeho klíč už se nikde
+neukládá a v Nastavení se do tohohle vyplňovat nedá.
 
 - **Sekce Automation** v nabídce a galerii.
 - **Modul Leads**: fronta firem k oslovení (tabulka leads): název,
@@ -149,7 +152,9 @@ RESTem (PostgREST) jen pro čtení.
   připojení + odkaz na README LAAutomation.
 - **Modul Sends**: co se odeslalo (zprávy/pozvánky dle tabulek): dnešní
   strop, odesláno dnes, čeká na schválení; odkaz do LAutomation appky.
-- **Nastavení**: oddíl Automation (URL, anon key, test spojení).
+- **Nastavení**: oddíl Automation už není. Textová pole adresy a klíče
+  i test spojení zmizely spolu s `ulozLau`; co tam zůstalo, je jen
+  stav relace a jméno účtu, které si stejně načítá `spojeni()`.
 
 ## 6. Loading page v2: "pohled do budoucnosti"
 

@@ -4,7 +4,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 // OS-owned loopback listener: unlike PID files it disappears on a forced process stop.
-// The profile is the lock scope because all accounts there share the Supabase token.
+// The profile directory is the lock scope: it holds that account's token, so two
+// workers in one profile would fight over one session. install-helper.ps1 gives
+// every account its own profil\<ucet>, so three accounts run as three profiles.
 async function zamkniProfil(directory,{waitMs=0}={}) {
   if(!Number.isInteger(waitMs)||waitMs<0||waitMs>30000) throw new Error('Neplatna doba cekani na zamek profilu.');
   fs.mkdirSync(directory,{recursive:true});

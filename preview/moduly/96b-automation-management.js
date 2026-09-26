@@ -7,11 +7,16 @@
   function tell(s) { if (E.app) E.app.rekni(s); }
   function id(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10); }
   function list(v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+  // JMENO A TYP JSOU TAKY TEXT ZE ZDROJOVEHO KODU, NE LITERALY.
+  // input() escapoval jen label, select() a textarea() ani jedno;
+  // vsechny dnes volane misty predavaji pouhe literaly, takze to neni
+  // pridana, ale rovnost s tim, jak se s textem v poli naklada jinde.
+  // Parametr type se jmenuje stejne jako globalni type a to zustava.
   function input(name, label, type, required) {
-    return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><input class="q-pole-vstup" name="' + name + '" type="' + (type || 'text') + '"' + (required ? ' required' : '') + ' maxlength="500"></label>';
+    return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><input class="q-pole-vstup" name="' + esc(name) + '" type="' + esc(type || 'text') + '"' + (required ? ' required' : '') + ' maxlength="500"></label>';
   }
-  function select(name, label, options) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><select class="q-pole-vstup" name="' + name + '" required>' + options + '</select></label>'; }
-  function textarea(name, label) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><textarea class="q-pole-vstup" name="' + name + '" rows="4" maxlength="2000"></textarea></label>'; }
+  function select(name, label, options) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><select class="q-pole-vstup" name="' + esc(name) + '" required>' + options + '</select></label>'; }
+  function textarea(name, label) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><textarea class="q-pole-vstup" name="' + esc(name) + '" rows="4" maxlength="2000"></textarea></label>'; }
   function form(kind, label, fields) { return '<details class="drawer mt2"><summary class="uchop">' + label + '</summary><form class="vnitrek" data-li-form="' + kind + '">' + fields + '<button class="q-btn plny akcent mt2" type="submit">' + label + '</button><p class="pod" data-li-result role="status"></p></form></details>'; }
   function value(f, name) { var field = f.elements.namedItem(name); return field ? String(field.value).trim() : ''; }
   function save(f, fn) {

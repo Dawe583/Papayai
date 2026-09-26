@@ -14721,9 +14721,22 @@ body.plochy .q-pruh > .dil {
 }
 .q-hledani:focus-within { border-color: var(--akcent); }
 .q-hledani .lupa { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
+/* Výška pole z obalu, ne z řádku textu. Naměřeno na sestavené appce
+   (input.vstup v .q-hledani, obrazovka knihovna, 402 / 375 / 320 bodů,
+   pokaždé stejně): 20 bodů, tedy pod sestkou 24, i když má prst
+   trefit. Příčina není inline zápis, ten tam žádný není (ověřeno přes
+   CDP CSS.getMatchedStylesForNode: inlineStyle prázdný); chybí výška
+   v tomhle pravidle. align-self: stretch nechá pole vyplnit obsahovou
+   výšku pilulky, tedy 44 bodů obalu minus vlasová hrana, a nemusí si
+   nic odhadovat z tloušťky rámu. Obal zůstává na svých 44 bodech
+   (min-height: var(--dotyk) na řádku 5967), a pole se do něj vejde.
+   Rodina .q-hledani stojí jen v knihovně (preview/knihovna.html:539 a
+   3784, preview/screens/35-knihovna.html:578 a 1692), takže se toho
+   žádná obrazovka v aplikaci nedotkne. */
 .q-hledani .vstup {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
   border: 0;
   background: none;
   color: var(--ink);
@@ -32659,6 +32672,35 @@ body.app.skin-noc .view .screen {
       grid-column: 1 / -1;
     }
   }
+  /* KLIKACNI PLOCHA STAHOVACIHO ODKAZU, namereno 17 bodu na vysku.
+     Sken dotykovych cilu na sirkach 320, 375 i 402: "Download DMG"
+     meril 100,3 krat 17 bodu, pokazde stejne, takze to neni rozptyl
+     mereni. Do sedmnactibodoveho pasu se musi trefit prst; vedle
+     dopadne na span.v nebo na okraj radku a nic se neotevre. Pro
+     prst je to male a pro mys neprijemne.
+
+     PROC TAKTO A JINAK. Odkaz ma vlastni tridu, ne selektor na .v:
+     vedle nej ve stejnem seznamu lezi "Download IPA" se stejnou
+     stavbou a stejnym nalezem, ten se opravuje zvlast, aby sem
+     nepromizel do opravy, kterou nikdo nezal. display:inline-block
+     drzi sirku i baselini, jak byly; radek je flex s
+     align-items:baseline, takze svisly padding by posunul text o
+     ctyri body dolu. Plochu zveda pruhledny pseudo-prvek za
+     odkazem, ne padding: sirka odkazu ani vyska radku se tim
+     nemeni, takze nic pod radkem nepohne. Pet bodu nahoru a dolu
+     dela ze 17 sedmadvacet, coz je nad 24body ciloveho pravidla a
+     porad uvnitr osmitibodoveho vycpavani .list.tight > .row, takze
+     plocha nepresahne radek. */
+  .odkaz-stahovaci { display: inline-block; position: relative; }
+  .odkaz-stahovaci::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -5px;
+    bottom: -5px;
+  }
+
 
   /* Odstavec za odstavcem. Souvislý text potřebuje vzduch mezi řádky,
      jinak se čte jako blok: .txt drží pevné řádkování řádku seznamu
@@ -35495,7 +35537,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
 <p class="slot-cap">Cash</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Nineteen permanent destinations: fifteen plus four LinkedIn automation screens. Secondary tools live inside their owning module. -->
+<div class="ram"><!-- Nineteen permanent destinations: fourteen plus five LinkedIn automation screens. Secondary tools live inside their owning module. -->
 <div class="phone">
   <div class="screen s-nabidka">
     <i class="notch"></i>
@@ -41364,30 +41406,35 @@ dsak.tech</textarea>
 
      CO SE ODKUD BERE
 
-       fronta      jejich leads mimo stav CLOSED
-       dnes        jejich actions dneška, dry_run false
-       schránky    jejich accounts
-       k oku       jejich leads s reply_needs_review
+       fronta      li_jobs se stavem navrh, pending nebo running
+       dnes        li_actions dneška, dry_run false
+       schránky    li_accounts, které nejsou inactive
+       k oku       li_leads s reply_needs_review a stage != CLOSED
 
-     Čtyři čísla, čtyři moduly, čtyři dotazy. Nečtou se ŘÁDKY, ale
-     POČTY: dotaz jde s limit=1 a hlavičkou Prefer: count=exact, takže
-     PostgREST vrátí prázdné tělo a číslo v Content-Range. Přehled tím
-     stojí čtyři odpovědi po pár stech bajtech místo čtyř seznamů; řádky
-     patří modulům Leads, Sends, Accounts a Replies, ne přehledu nad
-     nimi. Když hlavička chybí (proxy ji umí odříznout), spadne se na
-     délku vráceného pole a číslo je pak nejvýš limit; je to horší
-     odpověď, ne žádná.
+     Všechna čtyři čísla patří vlastnímu přihlášenému projektu
+     Papayai: adresa, klíč a token jdou z relace (spojeni(),
+     primyDotaz), ne z vyplněného pole a ne z cizí databáze. Cizí
+     čtení skončilo s tabulkou automation_snimek, viz cislaMistne().
 
-     JEN PRO ČTENÍ. Nic se nezapisuje, nic se nespouští, odesílání
-     zůstává uvnitř LAutomation (docs/28-main-dodelani.md, oddíl 2).
+     JEDEN DOTAZ, TŘI POČTY Z MÍSTNÍHO MODELU. Počty se nečtou přes
+     hlavičku Content-Range: dnes je jediný síťový dotaz, na li_actions
+     s limitem 2000, a jeho délka je ten počet. Zbylá tři čísla se
+     počítají ze synchronizovaných tabulek li_jobs, li_accounts a
+     li_leads, které má appka u sebe v modelu. Řádky patří modulům
+     Leads, Sends, Accounts a Replies, ne přehledu nad nimi.
 
-     CHYBĚJÍCÍ VĚC JE NULA, NE PÁD. Starší schéma nemá sloupec stage
-     ani dry_run: 400 znamená "takhle se to spočítat nedá", tak se
-     otázka položí znovu bez toho sloupce a teprve pak je z ní nula.
-     Nahlas se říká jediná porucha, 404 nad tabulkou leads: ta říká,
-     že připojení míří jinam, než kam mělo. 404 nad actions, accounts
-     nebo nad review vlaječkou je jen nula, protože ty tři věci jejich
-     schéma dostalo později (jejich KROK7) a starší projekt je nemá.
+     ZAPSAT SE DÁ, ČTENÍ JE JEN TO OSTATNÍ. Přepínače autopilota
+     zapisují: li_set_outreach_mode, pak případně li_settings přes
+     on_conflict a li_accounts přes PATCH, všechno v ulozPilot().
+     Za liAccess.guard(), jinak se nepíše. Odesílání ale zůstává na
+     domácím počítači pomocníka, ne tady a ne v této tabulce.
+
+     CHYBĚJÍCÍ TABULKA JE PÁD, NE NULA. Nahlas se říká jediná
+     porucha a je to 404: hlášení "LinkedIn tables are missing. Apply
+     the LinkedIn migrations to the Papayai project." Neříká, že
+     připojení míří jinam, ale že ve vlastním projektu chybí tabulky
+     li_*. Cesta "404 je jen nula" zanikla spolu s cizím čtením: tři
+     počty se neptají serveru vůbec, a 400 už nevrací nulu, ale pád.
 
      MODULY ACCOUNTS A REPLIES PÍŠOU SOUBĚŽNĚ AGENTI B2 A B3
      (obrazovky 40 a 41, obsluha v moduly/96-lautomation.js). Přehled
@@ -47278,7 +47325,7 @@ INVOICES ISSUED
           <div class="list tight mt2">
             <div class="row">
               <span class="k">Mac app</span>
-              <span class="v"><a href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
+              <span class="v"><a class="odkaz-stahovaci" href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
             </div>
             <div class="row">
               <span class="k">iPhone app</span>
@@ -47596,14 +47643,15 @@ INVOICES ISSUED
       </div>
 
       <!-- ============================================================
-           AUTOMATION CONNECTION, sedmý blok
-           Připojení k vlastnímu Supabase projektu s tabulkami li_*,
-           viz migrace 0015 az 0021. Ukládá se do nastaveni.lautomation
-           {url, key, podpis} a čtou ho moduly automatizace přes
-           PostgREST. Klíč je anon public, tedy klíč určený do
-           prohlížeče, ne service_role; i tak leží jen tady, stejně
-           jako token GitHubu ve své zásuvce výš. Test je jeden REST
-           dotaz na li_leads, výsledek hlásí blok pod polem.
+           AUTOMATION CONNECTION, sedmy blok
+           Test spojeni neuklada zadnou adresu ani klic. Cte vlastni
+           prihlasenou relaci Papayai, stejne jako 96-lautomation.js
+           a 42-automation.html ve spojeni(): adresa, klic a token
+           pochazeji z prihlaseneho uctu, ne z nastaveni. Blok ma
+           jedno tlacitko a hlasku pod nim; uklada se jen stav
+           posledniho testu, ktery po dalsim pokusu zanikne.
+           Test je jeden REST dotaz na li_leads, vysledek hlasi
+           blok pod tlacitkem.
            ============================================================ -->
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">

@@ -474,8 +474,33 @@
         k.style.zIndex = String(n - i);
       });
       // Obal musí povyrůst, jinak rozložený stoh přeteče přes sousedy.
+      //
+      // KLIDOVOU VÝŠKU SE NEMĚŘÍ, ta patří deklaraci v
+      // preview/kokonut.css:764 (min-height: 210px). Karty jsou
+      // position: absolute, takže jediný zdroj čísla je
+      // karty[0].offsetHeight, a ten je nula, dokud stoh není
+      // vykreslený; měřením v klidu by se jen přepsala deklarace
+      // naměřenou hodnotou, která je navíc pod ní.
+      //
+      // NAMĚŘENO, ne odhadnuto. app.js volá Etalon.kokonut.navesit()
+      // po každém vykreslení a obrazovka složená mimo dohled má
+      // všechny rozměry nula, takže tenhle řádek na skrytém prvku
+      // zapisoval style="min-height: 12px" (0 + 12) a inline zápis
+      // je nad vším z tabulky stylů, takže min-height 210 z rodiny
+      // už ho nepřebil. Naměřeno na sestavené appce, obrazovka
+      // knihovna, 320 / 375 / 402 bodů, pokaždé stejně: 248x12,
+      // 303x12 a 330x12 bodů, tedy pod sestkou, která by prošla i
+      // výjimkou 24 bodů.
+      //
+      // MĚŘÍ SE JEN ROZLOŽENÝ STOH, a ten lze rozbalit jedině
+      // ťuknutím, tedy když je stoh na obrazovce a má rozměr.
+      if (!rozlozeno) {
+        el.style.minHeight = '';
+        return;
+      }
       var h = karty[0].offsetHeight;
-      el.style.minHeight = (rozlozeno && !siroko ? h + (n - 1) * (h - 40) : h + 12) + 'px';
+      if (!h) { el.style.minHeight = ''; return; }
+      el.style.minHeight = (siroko ? h + 12 : h + (n - 1) * (h - 40)) + 'px';
     }
 
     el.addEventListener('click', function () {

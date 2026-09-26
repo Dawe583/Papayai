@@ -18,6 +18,11 @@ graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 # podruhé.
 ios/Papayai/Papayai/Web/
 
+# Instalacni obraz, ktery si vyrabi lokalni sestaveni obalu v ios/Papayai.
+# Verze, ktera se opravdu vydava, vznika jen v CI a uklada ji do balicky/,
+# takze tady jde o mistni stavebni artefakt a do repozitare nepatri.
+ios/Papayai/dist/
+
 # Co po sobě nechá Xcode. Rozvržení oken, seznam breakpointů a poslední
 # vybraný cíl jsou nastavení JEDNOHO ČLOVĚKA na jednom stroji, ne
 # vlastnost projektu: verzované by se přepisovaly každému, kdo repozitář
@@ -71,3 +76,12 @@ node_modules/
 .freebuff/
 .omp/
 .playwright-mcp/
+
+# Snimky a mereni, ktere brany prepisuji pri kazdem behu, takze je v
+# repu neukladame: preview/pipeline-design-test.cjs je vraci do
+# scratchpad/plan-1.0.1/design/pilot a preview/console-design-test.js do
+# scratchpad/prime-design-nav. Cely scratchpad se ignorovat nesmi, protoze
+# v plan-1.0.1 jsou taky markdowny a JSON, na ktere se odvolava
+# docs/rebuild/1.0.1-review.md.
+scratchpad/plan-1.0.1/design/pilot/
+scratchpad/prime-design-nav/

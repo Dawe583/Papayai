@@ -122,6 +122,16 @@ test('current error shows unavailable, no healthy empty, and a manual retry', as
   assert.notEqual(retry.hidden, true, 'the retry button is offered, not hidden');
   const dataCalls = () => f.calls.filter(c => /\/rest\/v1\/(li_|leads|jobs|accounts|actions|settings|li_settings)/.test(c.url));
   const dataBefore = dataCalls().length;
+  // POCET NENI ODHAD, JE ODVOZENY Z KODU A Z CHOVANI. Prvni vykresleni
+  // dela JEDEN dotaz a ten neni dotaz na data: je to kontrola
+  // opravneni POST /rest/v1/rpc/je_nas, ktery main obali kolem
+  // kazdeho kresli (96-lautomation.js, access.check a access.draw).
+  // Obrazovka automation-replies pak zadny datovy dotaz vubec nedela,
+  // protoze v teto verzi cte jen mistni model li_leads a stav ready
+  // pise rovnou, synchronne (kresliOdpovedi). Proto je dataBefore
+  // nula, ne jedna, a celkove f.calls je jedna.
+  assert.equal(dataBefore, 0, 'first render makes no data query at all');
+  assert.equal(f.calls.length, 1, 'first render makes exactly one request and it is the access check');
   assert.equal(f.api.obsluzMistni(el, { dataset: { akce: 'lauRetry' } }), true);
   // ZUZENI TVRZENI Z "ZADNY POZADAVEK" NA "ZADNY POZADAVEK NA DATA".
   // Oprávnění a data nejsou totéž. Tlačítko "Zkus znovu" smí a má
@@ -151,7 +161,7 @@ test('body deadline rejects even when abort is ignored, and late data stays reje
   for (const fn of [...f.timers.values()]) fn(); await rejected;
   assert.equal(f.timers.size, 0); body([{ id: 'late' }]); await tick();
 });
-test('human retry performs reads only and failed redraws reuse the error', async () => {
+test('human retry writes no data table, its only non-GET is the access check, and failed redraws reuse the error', async () => {
   let failed = true; const f = fixture(async () => reply(failed ? 403 : 200));
   const el = element(), screen = f.window.Etalon.obrazovky['automation-replies'];
   screen.kresli(el); await tick(); screen.kresli(el); await tick();
@@ -169,11 +179,34 @@ test('human retry performs reads only and failed redraws reuse the error', async
   assert.ok(retry, 'retry is still offered after a failed read');
   assert.notEqual(retry.hidden, true, 'retry is offered, not hidden');
   assert.equal(f.D.db.li_leads.length, 0, 'retry only redraws, it never writes to the local model');
-  // POZOR NA ROZLIŠENÍ: access.check() posílá POST na rpc/je_nas, což je
-  // jen dotaz "jsi ve workspace", ne zápis. Zápisem je v tomto seznamu
-  // ledv method na tabulku, takže se hlídá tabulka, ne slovník metod.
-  for (const call of f.calls) assert.equal(/^\/(rest\/v1|functions)\/[a-z_]+(\?|$)/.test(call.url) && call.options.method !== 'GET', false, 'retry never writes a row');
-  assert.notEqual(el.dataset.readStatus, 'ready', 'a failed read must not turn into a healthy empty queue');
+  // OPRAVNENI A DATA NEJSOU TOTÉŽ. Proto se tady NEDÁ tvrdit "všechno
+  // je GET": to by popíralo záměr tlačítka. Retry smí a má znovu
+  // ověřit oprávnění, protože správce mohl mezitím doplnit členství a
+  // bez té kontroly by tlačítko "Zkus znovu" bylo podvod (96-lautomation.js,
+  // obsluzMistni: access.check(true) je jediné, co smí poslat ven).
+  // Co je ale ZÁPIS, je method jiná než GET na datovou tabulku
+  // li_* / leads / jobs / accounts / actions / settings. Proto jsou tu
+  // DVE kontroly, ne jedna: (1) žádný non-GET nesmí jít na žádnou
+  // datovou tabulku, (2) jediný dovolený non-GET je rpc/je_nas. Kontrola
+  // (1) bez (2) by pustila POST na tabulku, kontrola (2) bez (1) by
+  // pustila jakýkoli jiný netabulkový zápis.
+  const JE_NAS = /\/rest\/v1\/rpc\/je_nas(\?|$)/;
+  const TABULKA = /\/rest\/v1\/(li_[a-z_]+|leads|jobs|accounts|actions|settings)(\?|$)/;
+  for (const call of f.calls) {
+    assert.equal(TABULKA.test(call.url) && call.options.method !== 'GET', false,
+      'retry never writes a data table: ' + call.options.method + ' ' + call.url);
+    if (call.options.method !== 'GET') assert.equal(JE_NAS.test(call.url), true,
+      'the only non-GET a retry may send is the access check on rpc/je_nas: ' + call.url);
+  }
+  // STAV CTENI SE NESMI ZKROTIT NA "JEN NENI READY". notEqual(...,'ready')
+  // by pustil i '', undefined i 'loading'. Modul zna čtyři stavy
+  // (96-lautomation.js, stavCteni): 'loading', 'unavailable', 'error',
+  // 'ready'. Po selhani se nesmi propadnout ani do 'loading' (nic se
+  // nenačte), takže povolena množina nzdravých stavu jsou jen dva:
+  // 'error' (selhalo cteni, oznamChybu) a 'unavailable' (odepreny
+  // pristup nebo odpojeni, access.draw a zrusSoukromeCteni).
+  assert.ok(['error', 'unavailable'].includes(el.dataset.readStatus),
+    'a failed read must settle in a known unhealthy state, not a healthy or an unfinished one: ' + el.dataset.readStatus);
   assert.equal(el.querySelector('[data-p="prazdno"]').hidden, true, 'no healthy empty state is shown after a failure');
 });
 test('logout clears charts and account legend as well as rows', async () => {
@@ -196,7 +229,13 @@ test('heartbeat failure remains an error even when account rows complete', async
   // Co se ma opravdu hlidat je, ze selhani heartbeatu nema zakryt zdravym
   // stavem ani prazdnou frontou, a ze retry zustava dostupny, kdyz radky
   // uctu dohly ale heartbeat selhal.
-  assert.notEqual(el.dataset.readStatus, 'ready', 'a failed heartbeat must not show a healthy state');
+  // notEqual(...,'ready') by pustil i '', undefined i 'loading'. Modul
+  // zna jen 'loading', 'unavailable', 'error' a 'ready'
+  // (96-lautomation.js, stavCteni) a po selhani heartbeatu se nesmi
+  // zastavit v 'loading', takže povolena množina nzdravých stavu jsou
+  // 'error' a 'unavailable'.
+  assert.ok(['error', 'unavailable'].includes(el.dataset.readStatus),
+    'a failed heartbeat settles in a known unhealthy state, not a healthy or an unfinished one: ' + el.dataset.readStatus);
   assert.equal(el.querySelector('[data-p="accPrazdno"]').hidden, true, 'no healthy empty state when the heartbeat failed');
   const retry = el.querySelector('[data-p="accChybaBox"]').children.find(x => x.dataset.akce === 'lauRetry');
   assert.ok(retry, 'a failed heartbeat still offers a manual retry');

@@ -5,30 +5,35 @@
 
      CO SE ODKUD BERE
 
-       fronta      jejich leads mimo stav CLOSED
-       dnes        jejich actions dneška, dry_run false
-       schránky    jejich accounts
-       k oku       jejich leads s reply_needs_review
+       fronta      li_jobs se stavem navrh, pending nebo running
+       dnes        li_actions dneška, dry_run false
+       schránky    li_accounts, které nejsou inactive
+       k oku       li_leads s reply_needs_review a stage != CLOSED
 
-     Čtyři čísla, čtyři moduly, čtyři dotazy. Nečtou se ŘÁDKY, ale
-     POČTY: dotaz jde s limit=1 a hlavičkou Prefer: count=exact, takže
-     PostgREST vrátí prázdné tělo a číslo v Content-Range. Přehled tím
-     stojí čtyři odpovědi po pár stech bajtech místo čtyř seznamů; řádky
-     patří modulům Leads, Sends, Accounts a Replies, ne přehledu nad
-     nimi. Když hlavička chybí (proxy ji umí odříznout), spadne se na
-     délku vráceného pole a číslo je pak nejvýš limit; je to horší
-     odpověď, ne žádná.
+     Všechna čtyři čísla patří vlastnímu přihlášenému projektu
+     Papayai: adresa, klíč a token jdou z relace (spojeni(),
+     primyDotaz), ne z vyplněného pole a ne z cizí databáze. Cizí
+     čtení skončilo s tabulkou automation_snimek, viz cislaMistne().
 
-     JEN PRO ČTENÍ. Nic se nezapisuje, nic se nespouští, odesílání
-     zůstává uvnitř LAutomation (docs/28-main-dodelani.md, oddíl 2).
+     JEDEN DOTAZ, TŘI POČTY Z MÍSTNÍHO MODELU. Počty se nečtou přes
+     hlavičku Content-Range: dnes je jediný síťový dotaz, na li_actions
+     s limitem 2000, a jeho délka je ten počet. Zbylá tři čísla se
+     počítají ze synchronizovaných tabulek li_jobs, li_accounts a
+     li_leads, které má appka u sebe v modelu. Řádky patří modulům
+     Leads, Sends, Accounts a Replies, ne přehledu nad nimi.
 
-     CHYBĚJÍCÍ VĚC JE NULA, NE PÁD. Starší schéma nemá sloupec stage
-     ani dry_run: 400 znamená "takhle se to spočítat nedá", tak se
-     otázka položí znovu bez toho sloupce a teprve pak je z ní nula.
-     Nahlas se říká jediná porucha, 404 nad tabulkou leads: ta říká,
-     že připojení míří jinam, než kam mělo. 404 nad actions, accounts
-     nebo nad review vlaječkou je jen nula, protože ty tři věci jejich
-     schéma dostalo později (jejich KROK7) a starší projekt je nemá.
+     ZAPSAT SE DÁ, ČTENÍ JE JEN TO OSTATNÍ. Přepínače autopilota
+     zapisují: li_set_outreach_mode, pak případně li_settings přes
+     on_conflict a li_accounts přes PATCH, všechno v ulozPilot().
+     Za liAccess.guard(), jinak se nepíše. Odesílání ale zůstává na
+     domácím počítači pomocníka, ne tady a ne v této tabulce.
+
+     CHYBĚJÍCÍ TABULKA JE PÁD, NE NULA. Nahlas se říká jediná
+     porucha a je to 404: hlášení "LinkedIn tables are missing. Apply
+     the LinkedIn migrations to the Papayai project." Neříká, že
+     připojení míří jinam, ale že ve vlastním projektu chybí tabulky
+     li_*. Cesta "404 je jen nula" zanikla spolu s cizím čtením: tři
+     počty se neptají serveru vůbec, a 400 už nevrací nulu, ale pád.
 
      MODULY ACCOUNTS A REPLIES PÍŠOU SOUBĚŽNĚ AGENTI B2 A B3
      (obrazovky 40 a 41, obsluha v moduly/96-lautomation.js). Přehled

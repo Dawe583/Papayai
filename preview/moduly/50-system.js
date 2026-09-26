@@ -3,7 +3,7 @@
 
    Čtyři obrazovky, které nejsou modul, ale to, v čem moduly sedí:
 
-     nabidka     patnact trvalych cest do pracovnich modulu
+     nabidka     devatenact trvalych cest, z toho pet automatizace
      nastaveni   Settings, páčky a hodnoty, které se uloží a projeví
      uvod        první spuštění, gesto medailonu a stav účtu
      data        záloha, export, import a vyčištění
@@ -16,8 +16,10 @@
    1. Nastavení se ukládá v okamžiku přehození, ne tlačítkem Uložit.
       Páčka drží polohu sama. Kdyby se ukládala zvlášť, měl by přístroj
       dvě pravdy: jednu na obrazovce a druhou uvnitř.
-   2. Nabidka drzi vsech patnact pracovnich modulu. Stare preference
-      vypnutych modulu uz zadnou z techto cest neschovavaji.
+  2. Nabidka drzi vsech devatenact trvalych cest, z toho pet
+      automatizace (Leads, Sends, Accounts, Replies, Automations).
+      Stare preference vypnutych modulu uz zadnou z techto cest
+      neschovavaji.
    3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
       zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
       žádná, protože se pozná až za týden.
@@ -769,9 +771,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
-    // Připojení k LAutomation. Textové hodnoty, ne čísla, takže míří
-    // svou cestou dřív, než se pole ptá na meze čísel.
-    if (klic === 'lauUrl' || klic === 'lauKey' || klic === 'lauPodpis') { ulozLau(el, pole, klic); return; }
     var mez = POLE[klic];
     if (!mez) return;
     // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
@@ -1066,67 +1065,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // AUTOMATION CONNECTION
   //
-  // Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
-  // oddíl 5. Dvě pole a test; ukládá se do nastaveni.lautomation jako
-  // jeden objekt {url, key}, protože půlka připojení je k ničemu.
+  // Test spojení. Čte vlastní přihlášenou relaci Papayai, stejně
+  // jako 96-lautomation.js a 42-automation.html ve spojeni(): adresa,
+  // klíč a token jdou z přihlášeného účtu. Žádná adresa ani klíč se
+  // tu neukládá a v této zásuvce není pole, které by je ukládalo.
   //
-  // OD 27. SRPNA SE TU NEMUSÍ VYPLNIT NIC. Projekt je jeden, patří
-  // témuž člověku jako appka a nikdy se nemění, takže je vestavěný
-  // v 96-lautomation.js a appka čte hned po instalaci. Tahle dvě pole
-  // zůstala jako PŘEPIS, kdyby se někdy mělo číst odjinud; prázdná
-  // znamenají vestavěný projekt, ne nepřipojeno.
-  //
-  // Klíč je anon public, tedy klíč URČENÝ do prohlížeče, takže pole
-  // typu password je tu jen proto, aby se klíč nečetl přes rameno.
-  // Service role key sem nepatří a appka ho nikdy nechce: ten obchází
-  // všechna oprávnění cizí databáze. Moduly Leads a Sends si spojení
-  // čtou z téhož místa (96-lautomation.js), tady se jen zapíše.
+  // PŘED SLOUČENÍM TU BYL JINÝ MODEL. Ručně vyplněná adresa cizí
+  // databáze, anon klíč vedle ní a zápis do nastaveni.lautomation
+  // {url, key, podpis} ve funkci ulozLau(). Přihlášená relace ten
+  // model nahradila, všechna tři jména zmizela z obrazovky i z kódu,
+  // takže ulozLau() i lauSpojeni() byly mrtvé a jsou pryč. Pole
+  // D.nastaveni.lautomation zůstalo prázdné jen ve výchozích datech,
+  // aby se nerozbila záloha ze starší verze; nic do něj nezapisuje a
+  // nic z něj nečte.
   // ============================================================
-
-  /** Připojení z dat. Chybějící nebo rozbité připojení je prázdno,
-      ne chyba: moduly z toho poznají stav Nepřipojeno. */
-  function lauSpojeni() {
-    var l = D.db.nastaveni.lautomation;
-    return (l && typeof l === 'object') ? l : {};
-  }
-
-  /** Zápis jednoho pole. Ukládá se vždy celý objekt, aby se zápis URL
-      neztratil tím, kdo pak píše klíč. URL se uloží bez koncových
-      lomítek a bez schématu se doplní https, protože PostgREST bez
-      něj nefunguje a člověk píše rád jen "xxx.supabase.co". */
-  function ulozLau(el, pole, klic) {
-    var l = lauSpojeni();
-    var url = String(l.url || '');
-    var key = String(l.key || '');
-    var podpis = String(l.podpis || '');
-    var zadane = String(pole.value).trim().replace(/\/+$/, '');
-    if (klic === 'lauUrl') {
-      url = zadane;
-      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
-    } else if (klic === 'lauPodpis') {
-      podpis = String(pole.value).trim();
-    } else {
-      key = zadane;
-    }
-    if (!url && !key && !podpis) D.nastav('lautomation', null);
-    else D.nastav('lautomation', { url: url, key: key, podpis: podpis });
-    // Normalizovaná URL se hned vrátí do pole, ať člověk vidí, jak ji
-    // přístroj přečetl. Pole s heslem se naopak nikam nepíše zpátky,
-    // stejně jako token GitHubu.
-    if (klic === 'lauUrl') doPole(el, 'lauUrl', url);
-    Z.cvak('tik');
-  }
 
   /** Stav připojení na displeji. Popisek zavřené zásuvky nese to hlavní,
       co je uvnitř: jestli je co číst. Hlášku po testu tu kresba maže,
       protože patří k jednomu pokusu, ne ke stavu.
 
-      TŘI STAVY, ne dva, a jsou to přesně ty tři, které rozlišuje
-      96-lautomation.js ve funkci spojeni(). Prázdno tady neznamená
-      nepřipojeno: od 27. srpna je projekt vestavěný v appce a pole
-      jsou přepis pro případ, že by se mělo číst odjinud. Vyplněná
-      půlka je jediná cesta ke stavu Nepřipojeno a popisek to musí
-      říct, jinak by člověk hledal vadu v síti. */
+      DVA STAVY, a rozhoduje jen přihlášená relace: je-li token,
+      Papayai projekt je čitelný, a popisek to musí říct, jinak by
+      člověk hledal vadu v síti. Bez tokenu se nepíše nic jiného
+      než "sign in first" a neexistuje žádná půlka připojení, která
+      by stav jinak rozhodovala. */
   function kresliLau(el) {
     var u = window.Etalon.ucet;
     var connected = u && u.token && u.token();

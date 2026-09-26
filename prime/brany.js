@@ -41,6 +41,10 @@
      node prime/brany.js build fikce     jen jmenované brány (klíč vlevo
                                          v tabulce), na měření a na ladění
 
+   Tři SQL testy (`li-worker-contract`, `li-backend-discovery`,
+   `li-backend-secrets`) zůstávají neregistrované, dokud v repu není
+   `@electric-sql/pglite`; jejich adresa je v `supabase/tests/README.md`.
+
    Návratový kód: 0, když všechny spuštěné brány vrátily nulu, jinak kód
    té první, která nevrátila. */
 
@@ -79,6 +83,8 @@ const BRANY = [
   { klic: "gsc-ui", prikaz: "node", argumenty: ["preview/gsc-ui-nasucho.js"], co: "source browser: GSC import race" },
   { klic: "lautomation", prikaz: "node", argumenty: ["preview/lautomation-nasucho.js"], co: "source VM: fail-closed Automation čtení" },
   { klic: "lautomation-browser", prikaz: "node", argumenty: ["preview/lautomation-browser-test.cjs"], co: "source browser: Automation retry a identity" },
+  { klic: "automation-ui", prikaz: "node", argumenty: ["preview/automation-ui-test.cjs"], co: "source VM: pet automatizacnich obrazovek, presmerovani na Replies, filtry, vyber radku a ulozeni formulare; padne, kdyz kresli() skoci na obrazovku, ktera se neotevre, nebo kdyz se obrazovka neprekresli po zmene stavu" },
+  { klic: "automation-profile-ui", prikaz: "node", argumenty: ["preview/automation-profile-ui-test.cjs"], co: "source VM: blokovana a overena personalizace profilu, zdroje a escapovani; padne, kdyz lead dovoli odeslat draft, ktery neni odvozeny z nacteneho profilu" },
   { klic: "seo-public-bootstrap", prikaz: "node", argumenty: ["--test", "seo/public-bootstrap-nasucho.js"], co: "source tmp: Python build public input a strict JSON boundary, bez artifact writes" },
   { klic: "seo-public", prikaz: "node", argumenty: ["seo/public-nasucho.js"], co: "source: veřejná projekce a allowlist" },
   { klic: "seo-public-feed", prikaz: "node", argumenty: ["seo/public-feed-nasucho.js"], co: "source: veřejný feed a last-good" },
@@ -90,7 +96,12 @@ const BRANY = [
   { klic: "vercel-config", prikaz: "node", argumenty: ["preview/vercel-config-test.cjs"], co: "source: Vercel artifact policy" },
   { klic: "install-node", prikaz: "node", argumenty: ["hunter/systemd/install-node-nasucho.js"], co: "source tmp: pinned Node installer" },
   { klic: "helper", prikaz: "node", argumenty: ["pomocnik/nasucho.js"], co: "source mock: helper fail-closed" },
+  { klic: "helper-testy", prikaz: "node", argumenty: ["prime/testy.js", "pomocnik"], co: "node:test: uzamceni profilu, rezim, stav, regrese a vyhledavaci klice z vety automatizace-final, kazdy soubor zvlast; padne, kdyz druhy worker sahne na tokeny ciziho profilu, nebo kdyz rezim preview pusti lov, odesilani ci prohlizec" },
   { klic: "retired-opener", prikaz: "node", argumenty: ["zpravy/opener-nasucho.js"], co: "source mock: retired legacy opener" },
+  { klic: "li-discovery-auth", prikaz: "node", argumenty: ["supabase/functions/li-discovery/auth-test.cjs"], co: "source VM: vlastnicka a cizi klic u supabase/functions/li-discovery, jedna davka na request; padne, kdyz klic, ktery nepatri spravdajicimu, dojde k serverovemu spusteni lovu" },
+  { klic: "li-job-requeue", prikaz: "node", argumenty: ["supabase/tests/li-job-requeue.cjs"], co: "source: text migrace li_claim_job, requeue uvnitr claimu pred ukoncenim vyprseleho lease; padne, kdyz ukonceni vyprseleho lease zmizne, nebo kdyz se zmeni prava na tabulce" },
+  { klic: "li-delete-guard", prikaz: "node", argumenty: ["supabase/tests/li-delete-guard-policy-scope.cjs"], co: "source: text hlidky na li_*; padne, kdyz li_accounts a li_leads tvrdy DELETE neodmitnou a nereknou, aby se radek oznacil pres smazano, kdyz se vetev DELETE u li_leads da spustit na BEFORE DELETE, nebo kdyz nektera ze setnacti politik nejmenuje authenticated" },
+  { klic: "workspace-guard-safety", prikaz: "python3", argumenty: ["supabase/tests/workspaces/test_safety.py"], co: "source: ruceni bez PostgreSQL a bez site, bezpecnostni routovani guardu; padne, kdyz guard pusti zapis, ktery ma zustat jen cteni" },
   { klic: "retired-edge", prikaz: "deno", skript: "supabase/functions/lovec-hunt/nasucho_test.ts",
     argumenty: ["test", "--config", "supabase/functions/lovec-hunt/deno.json", "supabase/functions/lovec-hunt/nasucho_test.ts"],
     co: "native Deno: retired Edge bez allow flags; config u testu, ne v kořeni" },
@@ -121,6 +132,10 @@ const BRANY = [
   { klic: 'mozek', prikaz: 'node', argumenty: ['hunter/mozek-nasucho.js'], co: 'pevný model a API kontrakt' },
   { klic: 'outreach', prikaz: 'node', argumenty: ['hunter/outreach-nasucho.js'], co: 'draft-only Outreach' },
   { klic: 'install', prikaz: 'node', argumenty: ['hunter/systemd/install-nasucho.js'], co: 'instalační guard bez host writes' },
+  { klic: 'lihunt', prikaz: 'node', argumenty: ['lihunt/nasucho.js'],
+    co: 'Lov hledani nasucho, 48 kontrol nad ulozenymi strankami: tri portaly, prevody, skore, vyrazeni, skladani davky a odmitnuti spatne davky; padne, kdyz zvednuty inzerat projde jako pouzitelny kandidat' },
+  { klic: 'lihunt-testy', prikaz: 'node', argumenty: ['prime/testy.js', 'lihunt'],
+    co: 'trinact souboru lihunt/*-test.cjs z vety automatizace-final, spusteny po jednom, aby padlo jmenovalo soubor; padne, kdyz public http pusti presmerovani, ktery nepatri, plan schvali jinych balicek, nebo kdyz website operator nebo research prijme neznamy pocet' },
   { klic: 'tym', prikaz: 'node', argumenty: ['tym/nasucho.js'],
     co: 'Tým nasucho' },
   { klic: 'seo', prikaz: 'node', argumenty: ['seo/nasucho.js'],

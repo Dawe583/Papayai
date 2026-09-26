@@ -35,6 +35,13 @@ Stolní brána dokončila 400 měření na pěti šířkách bez selhání.
 Samostatná grafová sada prošla včetně čekání na překreslení SVG
 po změně viewportu.
 
+Starší záznam `docs/45-surface-upgrade.md` ze 5. září 2026 uvádí dva sousední
+fakty, které se nesmějí stlačit dohromady: opravené zalamování legendy
+kalendáře odstraňuje přetečení na 1194 px, ale oprava byla ověřena jen
+cíleně na 1194 a sousedních šířkách, takže celý běh 400 měření po opravě
+znovu opakován nebyl. Tvrzení výše o 400 měřeních bez selhání se tím neruší
+ani se starší záznam neoznačuje za nepravdivý: jde o dva různé běhy.
+
 Snímky testovacího běhu používají data z testovacího generátoru.
 Do otevřené aplikace ani do Supabase se testovací data nezapisují.
 Galerie je statický přehled komponent; nové dynamické uspořádání

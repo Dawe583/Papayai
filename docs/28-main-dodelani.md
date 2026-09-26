@@ -43,12 +43,13 @@ by znamenalo přepsat rozhodnutí zadavatele nálezem brány. To se nedělá.
 Odejde to jinak, a je to napsané v tomtéž komentáři: az se sběr přepíše
 na zápis do Supabase, hluk zmizí i s důvodem k vypnutí. To je oddíl 4.
 
-**Papayai nebude do LAutomation zapisovat ani spouštět kampaně.**
-Modul dnes čte cizí produkční databázi RESTem, jen SELECT. Zápis do ní
-je jiná bezpečnostní situace než čtení a zadavatel ho nevyžádal.
-Automatizace proto přibývají UVNITŘ Papayai nad vlastními daty a čtení
-z LAutomation se prohlubuje. Kdyby David spouštění chtěl, je to
-samostatná vlna s vlastním zadáním, ne dovětek téhle.
+**Papayai nebude do automatizace zapisovat ani spouštět kampaně.**
+Modul dnes čte svou vlastní databázi přihlášené relace RESTem, jen SELECT.
+Zápis do cizího produkčního systému je jiná bezpečnostní situace než
+čtení a zadavatel ho nevyžádal.
+Automatizace proto přibývají UVNITŘ Papayai nad vlastními daty. Kdyby
+David spouštění kampaní chtěl, je to samostatná vlna s vlastním zadáním,
+ne dovětek téhle.
 
 **Nic se nemerguje z `design-v2`.** Ta větev má jinou vrstvu skla,
 jiná jména souborů (`tisk.css` proti `print.css`) a devátou bránu,
@@ -138,8 +139,12 @@ tabulkami:
 * **Replies**: co přišlo zpátky a čeká na oko. Tabulka `leads`,
   sloupce `reply_needs_review` a `opener_status`.
 
-K tomu **přehled Automation**: jedna obrazovka, která shrne všechny
-čtyři moduly do čtyř čísel a řekne, jestli pipeline dnes jede.
+K tomu **přehled Automation**: obrazovka `42-automation.html`, která shrne
+čtyři pracovní moduly do čtyř čísel a řekne, jestli pipeline dnes jede.
+Dnes je v hlavní nabídce **pět automatizačních pracovišť**, ne jedno:
+Leads, Sends, Accounts, Replies a Automations (`MODULY` v
+`preview/data.js:2153`, `preview/screens/38` až `42`). Přehled je páté
+z nich, ne náhrada za čtyři.
 
 Chybějící sloupec se pořád projeví jako nula, ne jako pád, přesně jak
 to má modul dnes.

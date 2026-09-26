@@ -56,6 +56,17 @@ Safe-area jsou simulovane hodnoty CSS, nikoli test fyzickeho iPhonu.
 Pri portrait top59/bottom34 ma Jobs padding83/154px; landscape inset59
 ma bocni padding79px. Posledni cil Menu zustava nad dockem.
 
+Namere hodnoty prevzate z rucne psaneho zaznamu integrace
+`scratchpad/prime-design-nav/RESULT.md` z 23. zari 2026 (commit `453ae29`),
+po jehoz uklidu ten adresar zmizel; jde o posledni zapis, ne o nove mereni:
+
+- vybrany obrys navigace 0 px -> 2 px,
+- kompaktni desktopovy radek 40 px -> 46 px, popisek 12/18 px -> 13/20 px,
+- `rail240/stage264` -> `rail240/stage240` na 900 az 1279 px,
+- bezpecna plocha na uctu Jobs pri portrait `top59/bottom34` 24/120 px ->
+  83/154 px, na sirku s insetem 59 px 20 px -> 79 px,
+- finalni test 24 mereni, 0 selhani a 0 chyb konzole.
+
 Ovladece prosly ve ctyrech kombinacich Den/Noc a pointer/touch. UX test
 nad skutecnym buildem ma 3/3 uspesne pripady. Automaticky test live
 regionu overuje DOM semantiku, nikoli skutecny hlas odečitace.

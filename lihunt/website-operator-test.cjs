@@ -5,6 +5,8 @@ const {aresObohaceni}=require('./sber');
 (async()=>{
   assert.ok(validIco('00000019'));assert.ok(validIco('00000027'));
   assert.equal(validIco('12345678'),false);
+  assert.equal(validIco('000000190'),false,'nine digits are not an IČO even when the first eight carry a valid check digit');
+  assert.equal(identifiers('IČO: 000000190').length,0,'a longer digit run is never truncated into a valid IČO');
   assert.equal(identifiers('Order 00000019').length,0);
   assert.equal(identifiers('<script>IČO: 00000019</script>').length,0);
   assert.equal(identifiers('IČO: 00000019').length,1);

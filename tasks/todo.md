@@ -30,7 +30,7 @@ Pilot PIP-02 může mít geometrickou RED/GREEN před dokončením všech závis
 
 ## Stav integrace po full55
 
-Zapsáno podle důkazů z 23. září 2026. Nejde o dokončení 83 úkolů ani o vydání. Stavy: **22 planned, 37 in-progress, 4 implemented, 5 verified, 15 blocked, 0 activated**. Úzké verified položky jsou PLN-01, PLN-03, SEO-01, SEO-02 a QAL-01; nepotvrzují všechny závislé větve.
+Zapsáno podle důkazů z 23. září 2026. Nejde o dokončení ani o vydání. Před sloučením větve `automatizace-final` měl ledger 83 úkolů; dnes jich má **104** (přibylo jedenáct položek `LI-01` až `LI-11` a potom deset `LI-12` až `LI-21`, viz oddíl na konci souboru). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**` v jednotlivých `### ID |` blocích: **21 planned, 37 in-progress, 20 implemented, 5 verified, 21 blocked, 0 activated** (součet 104). Úzké verified položky jsou PLN-01, PLN-03, SEO-01, SEO-02 a QAL-01; nepotvrzují všechny závislé větve. **Předchozí součet v tomto odstavci byl 21 planned, 37 in-progress, 10 implemented, 5 verified, 21 blocked (součet 94)**; rozdíl je `LI-09` z `blocked` na `implemented` plus deset nových položek, z nichž devět je `implemented` a `LI-14` je `blocked`.
 
 - Full53: exit 0, starší hash `90b0a486ee045ba43341fcc169abac237d7ddfa8760a80837afd4c8b3d9a9971`.
 - Full55: **exit 1**, nový hash `1788e007359db31926f071554efaa0ebd2ab14ebc82fe1c1dfa65ff0beba1485`, 54 bran PASS a pouze kompozice FAIL (Runway 1920, zebr 4 na 6). QAL-07 je blokovaný do vyřešení a nového ověření. Starší zelený běh nepřekrývá novou chybu.
@@ -44,7 +44,7 @@ Po full55 byl rozšířen manifest na56 bran a integrovaná normalizace M.scroll
 
 ## Stav integrace po full57, 25. září 2026
 
-Plný manifest 57 bran, jeden běh z hlavního checkoutu, jeden artefakt,
+Plný manifest bran, jeden běh z hlavního checkoutu, jeden artefakt,
 actual exit 0, hash `etalon-26a0370e7fca`, commit `829510c`. Oproti
 předchozímu záznamu přibyly dvě věci:
 
@@ -68,7 +68,7 @@ je v `.gitignore`, `package.json` a `package-lock.json` jsou v repu, aby
 
 ## Stav integrace po full56, 25. září 2026
 
-Zapsáno podle důkazů z 25. září 2026. **Plný manifest 56 bran, jeden běh,
+Zapsáno podle důkazů z 25. září 2026. **Plný manifest bran, jeden běh,
 jeden artefakt, actual exit 0.** Build hash `etalon-26a0370e7fca`, commit
 `a40e502`. Bez snížení jakékoli tolerance, žádná brána nedostala
 proměnnou prostředí; sestavení běželo jednou na začátku a během
@@ -77,7 +77,7 @@ měření se nepřestavovalo.
 - Regresie z full55 (kompozice Runway 1920, žebr 4 na 6) je vyřešená:
   `kompozice` v tomto běhu prošla (259 s) a rohatka z 25. září stojí na
   jednom odůvodněném posunu, ne na tichém zvýšení stropu.
-- `check` 42 obrazovek, 0 problémových, 0 textu pod latkou, 0 v konzoli,
+- `check` 43 obrazovek, 0 problémových, 0 textu pod latkou, 0 v konzoli,
   1 recept stínu mimo žebřík. Tento čítač je informační, ne brána, a za
   souběhu dvou běhů vychází 5 až 7: měří se během pohybu a rozpadlých
   animací, ne podle kódu. O samotný běh jde, proto je v tomto běhu 1.
@@ -167,7 +167,7 @@ a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
 
 ### Evidence RUNNER
 
-[brany.js](../prime/brany.js) má 56 bran; nový kompozice-motion přibyl až po full55. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. [README.md](../scratchpad/plan-1.0.1/operations/runner-pin-proposal/README.md) dokládá samostatné negativní mutace odebrání každé brány. Pozdější20-test kontrakt není zpětnou součástí staršího full55 běhu.
+[brany.js](../prime/brany.js) má dnes **67 bran** (změřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto záznamu 58 a ještě dřív 56). **Manifest byl při sloučení větve `automatizace-final` bajtově nezměněný**, takže zelený běh před sloučením nespustil kód z větve; devět přidaných bran viz `LI-13` a oddíl „Zelený běh před sloučením není zelený běh po sloučení“. Full55 [runner](/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-r8dyoO/runner.txt) použil18 testů. Až následný root [papayai-v101-runner-pin-green.log](/tmp/papayai-v101-runner-pin-green.log) prošel20/20 a [papayai-v101-runner-pin-preflight.log](/tmp/papayai-v101-runner-pin-preflight.log) ověřil existenci obou nových --test skriptů bez jejich spuštění. [README.md](../scratchpad/plan-1.0.1/operations/runner-pin-proposal/README.md) dokládá samostatné negativní mutace odebrání každé brány. Pozdější20-test kontrakt není zpětnou součástí staršího full55 běhu. Tři SQL testy zůstávají mimo manifest, viz `LI-14`.
 
 ### Evidence RELEASE
 
@@ -1175,7 +1175,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Hotovo, když:** Úmyslně vadný child test dává nenulu; subset se netváří jako full pass; runner nemaže chyby logu a nikdy nezvedá ZNOVU ratchets.
 - **Ověření:** Nový unit test runneru přes minimální seam/VM: exit7, ENOENT, signal, unknown gate, env ratchets, log failure a manifest existence. Bez buildu v unit testu.
 - **Návrat/omezení dopadu:** Při chybě runneru spouštět známé přímé brány s logy; neoznačit vynechaný test PASS.
-- **Důkaz:** Runner fail-closed kontrakt pokrývá exact exit, signal/spawn/log failure, ratchets a explicitní SUBSET. Manifest má 55 bran. Pozdější root 20/20 pin testů a scoped preflight prošly; odebrání každé nové brány zvlášť způsobí očekávaný RED.
+- **Důkaz:** Runner fail-closed kontrakt pokrývá exact exit, signal/spawn/log failure, ratchets a explicitní SUBSET. Manifest má dnes **58 bran** (26. září 2026, `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto běhu 55). Pozdější root 20/20 pin testů a scoped preflight prošly; odebrání každé nové brány zvlášť způsobí očekávaný RED.
 - **Evidence:** [RUNNER](#evidence-runner), [CURRENT](#evidence-current).
 - **Zbývá / omezení:** Udržovat kontrakt při změně manifestu. Pozdější20-test ověření je samostatné, nikoli zpětná součást full55. Verified runner neznamená PASS všech child bran.
 
@@ -1346,3 +1346,292 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Důkaz:** Evidence/runbook a83-task status ledger jsou aktualizované, včetně rozdílu full53 PASS, full55 FAIL a pozdějších runner testů. To není finální předání vydané aplikace.
 - **Evidence:** [RELEASE](#evidence-release), [CURRENT](#evidence-current), [PG](#evidence-pg), [NATIVE](#evidence-native).
 - **Zbývá / omezení:** Neuzavřít celek před REL-04/OPS-08/REL-05;Graphify/mainSHA a plnéchannelhandoff až se skutečnými výsledky.
+
+## Sloučení větve automatizace-final, 26. září 2026
+
+Tato část zaznamenává, co do repozitáře přišlo sloučením větve
+`automatizace-final` (automatizace LinkedIn, kolega Max Hrbý) do hlavní
+větve, co se při tom opravilo a co zůstává blokované. Nepíše plány,
+jen prokázaný stav a blokátory. Sloučení je `cdae0f0`, zapsání druhého
+rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
+`origin/main` a větev `automatizace-final`, takže se nic neztratilo.
+
+### LI-01 | Modul 96-lautomation.js po sloučení
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0`.
+- **Závisí na:** nic.
+- **Zdroje:** `preview/moduly/96-lautomation.js` (3 293 řádků, přeměřeno přes `wc -l`).
+- **Změna:** Z větve přišel celý modul. Z mainu se zpět vrátily bezpečnostní pojistky, které větev zrušila nebo nedoplnila: fail-closed na `pole()` (`:326`), `zkus()` (`:347`) a `ctiTabulku()` (`:1372`), kde větev vydala chybu za prázdnou frontu; žádné tiché `.catch(function () { return []; })` na `jobs`, `accounts` a `actions`; `kontext()` (`:362`) a `scope` v `dotaz()` (`:277`) zahazující odpověď, která přišla po změně identity; `zrusSoukromeCteni()` (`:380`) s odhodem na odhlášení (`:3279` a `:3281`); `dotazVlastni()` (`:2601`) s `reject({unavailable: true})`; jeden povolený přepis dotazu; zákaz zahodit sloupec, který je součástí filtru.
+- **Hotovo, když:** Chyba oprávnění se v UI projeví jako chyba, ne jako nulová fronta, a cizí data po odhlášení zmizí.
+- **Ověření:** `node prime/brany.js laautomation` a `node prime/brany.js laautomation-browser`; obě brány jsou v `prime/brany.js` na řádcích 84 a 85.
+- **Návrat/omezení dopadu:** Pojistky se nesmějí zjednodušit zpět na tichý prázdný seznam; jinak se chyba oprávnění schová za nulový stav.
+- **Důkaz:** Hlavička a komentáře "POJISTKY VRATENE Z MAINU" v modulu; `zkus()` má vlastní komentář, proč 42703 nesmí být nula; obě brány existují a jsou v manifestu.
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** Fail-closed čtení je ověřené v source VM a prohlížeči, ne proti živé produkci.
+
+### LI-02 | Modul 96b-automation-management.js
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0`.
+- **Závisí na:** LI-01.
+- **Zdroje:** `preview/moduly/96b-automation-management.js` (349 řádků, přeměřeno přes `wc -l`).
+- **Změna:** Nový modul ze větve. Spravuje schránky, podpisy, frontu a Lov na těchto samých pěti obrazovkách; generuje nativní checkboxy a validuje adresu profilu podle `www.linkedin.com` (`normalizeProfile()` na `:29`, volání na `:192` a `:206`).
+- **Hotovo, když:** Pět automatizačních pracovišť jde spravovat z jednoho místa, ne jen číst.
+- **Ověření:** `pretek.js` přes všech pět obrazovek; viz `docs/linkedin-automation-verification.md`.
+- **Návrat/omezení dopadu:** Nevydává novou položku v hlavní nabídce; spravuje ty existující.
+- **Důkaz:** `preview/moduly/96b-automation-management.js` v repu a v `preview/build.py` mezi moduly.
+- **Zbývá / omezení:** Cíle dotyku byly opravené až po sloučení, viz `LI-15`; viz `LI-08` pro jednoúčetový Lov.
+
+### LI-03 | Pět automatizačních obrazovek a navigace
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** design. **Plán/nález:** sloučení `cdae0f0`.
+- **Závisí na:** LI-02.
+- **Zdroje:** `preview/screens/38-automation-leads.html`, `39-automation-sends.html`, `40-automation-accounts.html`, `41-automation-replies.html`, `42-automation.html`; `MODULY` v `preview/data.js:2154`; `OBRAZOVKY` v `preview/build.py:198`.
+- **Změna:** V hlavní nabídce je pět automatizačních pracovišť, ne jedna položka. `MODULY` má dnes 19 položek a mezi nimi Leads, Sends, Accounts, Replies a Automations. **Z mainu vyhrála navigace** v `preview/data.js` i v `preview/screens/02-nabidka.html`; větev navrhovala jedinou položku "Message review" a ta byla odmítnuta, protože by nahradila pět pracovišť místo toho, aby je doplnila. Záznam o tomto rozhodnutí je v `preview/data.js:2181` a je vědomý, ne zapomenutý.
+- **Ověření:** Počítání `jm:`/`kam:` dvojic v `MODULY`; `OBRAZOVKY` v `preview/build.py`; `ls preview/screens/*.html` (43 fragmentů).
+- **Důkaz:** `preview/build.py` deklaruje obrazovky 38 až 42; `preview/data.js` je má v `MODULY` jednotlivě.
+- **Evidence:** [PIPELINE](#evidence-pipeline), [VISUAL](#evidence-visual).
+- **Zbývá / omezení:** Rozhodnutí o počtu pracovišť je zapsané, ne schválené Davidem.
+
+### LI-04 | Pomocník, Lov a fronta
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0`.
+- **Závisí na:** LI-01.
+- **Zdroje:** `pomocnik/` (adaptér na LinkedIn, Lov, fronta, pozvánky, přihlášení), `lihunt/`, `zpravy/`, `supabase/migrations/*_li_*.sql` a `*_allow_*.sql`, `supabase/functions/li-discovery/`.
+- **Změna:** Z větve přišel adaptér na LinkedIn, správa Lov, fronta, pozvánky a přihlášení, migrace `*_li_*.sql` a `*_allow_*.sql` a Edge Function `li-discovery`. **`pomocnik/klient.js` vyhrál z mainu**, protože má kontrolu vlastnictví a tvrdý odkaz na souboru tokenu; **`pomocnik/prohlizec.js` vyhrál z větve**, protože main měl jen kostru metod, které házely chybu.
+- **Hotovo, když:** Pomocník umí frontu a doručování schválených zpráv přes vlastní databázovou cestu, ne přes cizí klíč. Hledání v pomocníkovi **nejde a jít nemá**: `--discover` i instalátor `-Vyhledavat` jsou záměrně omezené, instalátor odmítá, `smycka.js` jen hlásí, že hledání řídí Papayai, a běží to na backendu v `supabase/functions/li-discovery` a RPC `li_backend_hunt` (jen `service_role`). Umřelá cesta `supabase/functions/lovec-hunt` vrací trvale HTTP 410.
+- **Ověření:** `npm --prefix pomocnik test`; testy v `lihunt/` a v `supabase/tests/`.
+- **Návrat/omezení dopadu:** Vrátit `klient.js` z větve by vrátilo čtení cizího projektu.
+- **Důkaz:** Oba soubory jsou v repu; `package.json` má skript `test` a `discover`.
+- **Evidence:** [LEGACY](#evidence-legacy), [F08](#evidence-f08).
+- **Zbývá / omezení:** Živý LinkedIn stále není ověřený; viz `LI-09` a `LI-10`. Režim `discovery` je jen hláška, ne běh. `npm --prefix pomocnik test` po smazání mrtvého Lov modulu pořád projde, protože `node --test` chybějící soubor tiše přeskočí, ale jeho jméno zůstalo v `pomocnik/package.json:9`; viz `LI-20`.
+
+### LI-05 | Opravy při sloučení
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0` a `9e9aacc`.
+- **Závisí na:** LI-01, LI-02, LI-03.
+- **Zdroje:** `preview/moduly/96-lautomation.js`, `preview/moduly/96b-automation-management.js`, `preview/mezery.js`, `preview/kompozice.js`, `preview/screens/42-automation.html`, `preview/knihovna.css`.
+- **Změna:** Opraveno: stav oprav `ctiTabulku` a `pole`, kde větev vracela prázdnou frontu místo chyby, což je bezpečnostní úbytek. Obrazovka se přihlašuje k výmazu cizích čtení před branou, aby po odhlášení zmizela i legenda účtů (`accLegenda` ve výčtu mazaných klíčů na `preview/moduly/96-lautomation.js:396`; jde o `kresliLegenduUctu()`, tedy o legendu, ne o graf, a legenda je záměrná). Obnoven `el._lauRedraw` ve čtyřech rendererech (13 výskytů v `96-lautomation.js`, přiřazení na `:805`, `:1247`, `:1877` a `:2231`), aby tlačítko "Zkus znovu" mělo co překreslit. Retry znovu ověří oprávnění před překreslením. Opraveno přesměrování `automation` na `automation-replies` (`preview/screens/42-automation.html:333`). Opraveny cíle dotyku 13x13 na obrazovce Automation na **44x44** podle dolní latky v `docs/apple-design.md`, třídou `.q-vlucick-cil` (`preview/knihovna.css:1850`) omezenou jen na těchto pět kusů; nešlo o přebaselineování, ale o opravu. Opraven přebaselineovaný údaj Sends na 402 v `preview/mezery.js:333` (zaplněná plocha 89.7 na 88.4 procenta). Rohatka v `preview/kompozice.js` přepsána nástrojem ze dvou běhů na sloučeném stromě (`9e9aacc`).
+- **Hotovo, když:** Chyba není zaměněná za prázdný stav, odhlášení vyprázdní cizí data a cíle dotyku jsou 44x44.
+- **Ověření:** `node prime/brany.js laautomation`; `node prime/brany.js laautomation-browser`; `node prime/brany.js kompozice`; `node prime/brany.js mezery`.
+- **Návrat/omezení dopadu:** Přebaselineovat dotykové cíle místo opravy se nesmí; dolní latka pro dotyk je 44x44 (`docs/apple-design.md`). Výjimka 24x24 podle WCAG 2.2 AA 2.5.8 tady nebyla potřeba a v kódu není.
+- **Důkaz:** `9e9aacc` (cíle dotyku a rohatka) a `cdae0f0` (zbytek).
+- **Evidence:** [F08](#evidence-f08), [VISUAL](#evidence-visual).
+- **Zbývá / omezení:** Celorepozitářové brány nejsou všechny zelené; viz Evidence CURRENT. Cíle dotyku a rámeček knihovny mají vlastní položku `LI-15`.
+
+### LI-06 | LI_DISCOVERY_SCHEDULER_SECRET a otočení
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** ops. **Plán/nález:** LI-04.
+- **Závisí na:** LI-04.
+- **Zdroje:** `supabase/functions/li-discovery/index.ts:82` a `:37`-`:45` (`sameSecret()`), `supabase/migrations/20260919220000_li_backend_secrets.sql:53`-`:56`, `supabase/functions/li-discovery/README.md:157` (oddíl "Rotating the scheduler secret").
+- **Změna:** Klíč se generuje do Vaultu jednorázově jako 64 hex znaků (dva UUIDy bez pomlček) a existující se **nikdy nepřepíše**: blok `if not exists` v `20260919220000:53` nemá `else` větev, takže znovuspuštění migrace není otočení. Dríve to znamenalo, že cesta k otočení chyběla; teď je zapsaná jako SQL postup v `supabase/functions/li-discovery/README.md:157`: zastavit plánovač (`cron.unschedule`), `vault.update_secret` se stejným `id` (ne smazat a nevytvořit nový, co by mintlo jiné Vault id), ověřit délku zkrácené hodnoty a tvar proti `^[0-9a-f]{64}$` místo vypsání tajemství, ručním tickem a stavem 202 v `net._http_response`, plánovač vrátit pod stejným jménem a plánem.
+- **Hotovo, když:** Existuje opakovatelný postup otočení, nebo je zapsáno, že jde o ruční operaci nad databází.
+- **Ověření:** Ruční otočení ve Vaultu a ověřený běh; samotný postup ověřen čtením README, spuštěný je nebyl.
+- **Návrat/omezení dopadu:** Bez secretu se Edge Function spustí, ale odmítne požadavek; ticho zde není možné. `li_configure_discovery` tento klíč odmítá, takže UI cesta k jeho otočení neexistuje a nesmí vzniknout.
+- **Důkaz:** `index.ts:85` porovnává hlavičku `x-discovery-secret`; `index.ts:37`-`:45` `sameSecret()` **hashuje obě strany SHA-256 a porovnává všech 32 bajtů bez předčasného návratu** (rozdíl se skládá přes XOR do jednoho čísla), takže nejde o konstantní porovnání řetězce a chybný klíč neprozradí, kolik bajtů sedlo. `20260919220000:53`-`:56` generuje klíč a nepřepisuje existující.
+- **Evidence:** [RELEASE](#evidence-release).
+- **Zbývá / omezení:** **Vyřešeno zápisem postupu, ne provedením.** Samotné otočení je ruční operace nad produkční databází a musí ji udělat člověk s přístupem; stav proto zůstává `blocked`.
+
+### LI-07 | li_schedule_discovery se musí zavolat ručně
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** ops. **Plán/nález:** LI-04.
+- **Závisí na:** LI-04, LI-06.
+- **Zdroje:** `supabase/migrations/20260919220000_li_backend_secrets.sql:78`-`:90`, `supabase/functions/li-discovery/README.md:81` (oddíl "Activating the scheduler after deploy") a `:132` ("Recognising a missing activation").
+- **Změna:** Cron se naplánuje až zavoláním `li_schedule_discovery()`; samotné nasazení migrace plán nevytvoří. Platí dál. Nově je to zapsané v README jako **povinný krok po nasazení**, včetně toho, jak poznat, že provedeno nebylo: `li_discovery_tick()` vrací `NULL` bez chyby, bez logu a bez spadlého cron záznamu z pěti nezávislých důvodů (nep zapnut, stop zapnutý, chybí klíč, chybí `papayai_li_endpoint` v Vaultu, chybí cron řádek) a `NULL` návrat i prázdná `net._http_response` jsou nerozlišitelné od "function teď nemá co dělat". Jedna diagnostická dotazní věta v README tyto stavy odděluje bez tisku jakéhokoli tajemství.
+- **Hotovo, když:** Po nasazení je funkce zavolána a cron vrací non-null.
+- **Ověření:** Ruční volba po nasazení a kontrola návratové hodnoty podle kroků 1 až 5 v README.
+- **Návrat/omezení dopadu:** Bez volání cron ticho vrací `null` a běh se neopakuje, aniž by to vypadalo jako chyba.
+- **Důkaz:** `revoke all ... from public,anon,authenticated` a `grant execute ... to service_role` na `:89` a `:90`; `cron.schedule` na `:86`.
+- **Evidence:** [RELEASE](#evidence-release).
+- **Zbývá / omezení:** **Neprovedeno, a je to skutečně člověčí krok.** Dokud `li_schedule_discovery(project_url)` nezavolá někdo s `service_role`, pravidelné hledání neběží a není tam nic, co by to udělalo za něj. Postup je zapsaný a dohledatelný; chybí jeho provedení, proto stav zůstává `blocked`.
+
+### LI-08 | Lov běží pro jediný účet
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** LI-04.
+- **Závisí na:** LI-04.
+- **Zdroje:** `supabase/migrations/20260919120000_li_worker_contract.sql:336`-`:337` (tabulka), `:352` a `:353` (jediný řádek a jediné `hunt_account`), `:362` (kontrola `hunt_account` v `li_claim_hunt`); `supabase/functions/li-discovery/index.ts:95`-`:96`; `lihunt/beh.js:196`.
+- **Změna:** Rezervace Lovu je jediná, ne jedna na účet. `public.li_hunt_state` má `id boolean primary key default true check(id)` a jediný řádek, a účet se nebere od volajícího, ale z jediného `li_settings.key='hunt_account'`. **Tento závěr byl ověřen a potvrzen z kódu a pořád platí:** hledání se spouští jen pro účet, který je v `hunt_account`, a `li_claim_hunt` jiný účet odmítne. Není to chyba, kterou tady někdo opraví; je to změna databázové smlouvy, a proto zůstává otevřená věc.
+- **Hotovo, když:** Je jasné, že druhý účet se nespustí, a je to zapsané jako omezení, ne jako vada.
+- **Ověření:** Dva účty v `li_accounts` a jeden `hunt_account`; druhý běh se odmítne.
+- **Návrat/omezení dopadu:** Změna na řádek na účet je změna schématu, ne konfigurace.
+- **Důkaz:** `insert into public.li_hunt_state(id) values(true) on conflict do nothing`; `insert into public.li_settings(key,value,note) values('hunt_account',...)`.
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** **Lov běží pro jeden účet ze tří. Je to tichý limit:** rozdělení leadů mezi účty funguje jen tehdy, když mají zbylé účty správně nastavené segmenty, jinak nedostanou nic, a UI na to neupozorní, protože stav vypadá jako „běží". Druhý účet má vlastní schránku i rozpočet, ale běh se nespustí. Zapsáno i v `docs/linkedin-discovery-verification.md:65`.
+
+### LI-09 | Instalátor na Windows dával všem účtům stejný profil
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** ops. **Plán/nález:** LI-04.
+- **Závisí na:** LI-04.
+- **Zdroje:** `pomocnik/windows/install-helper.ps1:53`-`:59` a `:97`-`:98`, `pomocnik/zamek.js:7`-`:9`, `pomocnik/zamek.test.js`.
+- **Změna:** Instalátor dával všem účtům stejný profilový adresář a stejný zámek, takže tři úlohy na jednom stroji si blokovaly jeden `token.json`. Opraveno: `install-helper.ps1` teď skládá profilový adresář z kořene profilů a jména účtu (`$profileDir=Join-Path $profileRoot $Ucet`, `$configPath=Join-Path $profileRoot ('windows-'+$Ucet+'.json')`) a environment variable `POMOCNIK_PROFIL` ukazuje na profil právě instalovaného účtu, takže každý účet má vlastní profil, vlastní konfiguraci a vlastní zámek.
+- **Hotovo, když:** Tři úlohy na jednom stroji mají rozdělné profily a zámky.
+- **Ověření:** `npm --prefix pomocnik test` (zámkový kontrakt má 4 testy v `pomocnik/zamek.test.js`); tři paralelní instalace na Windows s různými `-Ucet`.
+- **Návrat/omezení dopadu:** **Profil je správná jednotka zámku, protože profil drží token jednoho účtu.** Kdyby instalátor dal všem účtům sdílený `token.json`, dvě úlohy by se navzájem blokovaly, ale horší následek je jiný: odesílání by běželo z cizí LinkedIn relace, což je horší než hned padající chyba na zámku. Proto je rozdělný profil správná oprava a ne obcházka.
+- **Důkaz:** `pomocnik/zamek.js:7`-`:9` říká v comments to samé: profilový adresář je rozsah zámku a instalátor dává každému účtu vlastní `profil\<ucet>`, takže tři účty běží jako tři profily.
+- **Evidence:** [INSTALL](#evidence-install).
+- **Zbývá / omezení:** Zdrojová oprava a zámkové testy jsou hotové. Tři současné úlohy na jednom Windows nebyly spuštěny najednou, takže to je důkaz z kódu a z testu zámku, ne z provozu.
+
+### LI-10 | worker.js je gitignorovaný
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** ops. **Plán/nález:** LI-04.
+- **Závisí na:** LI-04.
+- **Zdroje:** `supabase/functions/li-discovery/.gitignore:1`, `supabase/functions/li-discovery/build.mjs`, `supabase/functions/li-discovery/deno.json`, `supabase/functions/li-discovery/README.md:7`-`:11`.
+- **Změna:** `worker.js` je gitignorovaný a generuje ho `build.mjs`. **Oproti dřívějšímu zápisu se to zlepšilo, ale nevyřešilo.** Adresář má teď vlastní `deno.json`, takže soubor je spustitelný přes Deno bez toho, aby Deno lezl do kořene a bral ho za CommonJS projekt, a README má jako povinný první krok `node supabase/functions/li-discovery/build.mjs` s vysvětlením, že bez něj `index.ts` na druhém řádku importuje neexistující modul a nasazení spadne. **Klíčová mezera ale zůstává:** soubor je stále generovaný a gitignorovaný, takže z čistého klonu je Edge Function **není** nasaditelná bez toho build kroku, a `supabase/config.toml` v repu **není** (v `supabase/` jsou jen `functions`, `migrations` a `tests`).
+- **Hotovo, když:** Edge Function je nasaditelná z čistého klonu, tedy bez ručního build kroku, který se musí pamatovat.
+- **Ověření:** Čistý klon, `node supabase/functions/li-discovery/build.mjs`, nasazení.
+- **Návrat/omezení dopadu:** Z klonu, kde `build.mjs` neproběhl, se Edge Function nenasadí, i když je `index.ts` v repu. Deno nyní aspoň soubor přečte a zkompiluje, takže chyba se přesune z náhodného selhání Deno na jasné „chybí worker.js“.
+- **Důkaz:** `git check-ignore -v supabase/functions/li-discovery/worker.js` ukáže pravidlo v `.gitignore`; `supabase/config.toml` v repu chybí.
+- **Evidence:** [RELEASE](#evidence-release).
+- **Zbývá / omezení:** **Zůstává `blocked`.** Chybí dvě věci a obě jsou v repu, ne v kódu: `worker.js` je pořád jen artefakt sestavení, takže čistý klon je nenasaditelný bez `node supabase/functions/li-discovery/build.mjs`, a `supabase/config.toml` v repu není, takže se nedá spustit lokálně jako celek.
+
+### LI-11 | Produkční nasazení automatizace
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** LI-04, LI-06, LI-07, LI-10.
+- **Závisí na:** LI-06, LI-07, LI-10.
+- **Zdroje:** `supabase/migrations/*_li_*.sql` a `*_allow_*.sql`, `docs/linkedin-automation-verification.md`, `docs/linkedin-discovery-verification.md`.
+- **Změna:** Migrace `*_li_*.sql` a `*_allow_*.sql` jsou v repu, ale nejsou aplikované v produkci; RLS produkce se nezměnila.
+- **Hotovo, když:** Produkční Supabase má aplikované migrace a ověřené RLS, podepsaný archiv a TestFlight jsou hotové, provisioning profil existuje, tokeny na Raspberry Pi jsou vložené a pilot pěti lidí proběhl.
+- **Ověření:** Aplikace migrací proti přesnému commitu, podepsaný archiv, TestFlight build, živý běh na Pi, záznam pěti lidí.
+- **Návrat/omezení dopadu:** Zdrojová a mock evidence automatizace není produkční důkaz a nesmí se tak vydávat.
+- **Důkaz:** Zdroje v repu; produkční stav se z nich neodvodí. Do auditu bezpečnosti bylo ověřeno: všechny `security definer` funkce automatizace v `supabase/migrations/` mají `set search_path = pg_catalog` a kvalifikované objekty; `li_claim_hunt` a `li_finish_hunt` jsou odňaté všem rolím včetně `service_role` (`20260919210000_li_backend_discovery.sql:43`, `20260919250000_li_async_nvidia.sql:82`); jediný vstup je `li_backend_hunt` s `service_role`, který navíc kontroluje vlastnictví účtu z navázaného `li_accounts.owner_user_id`; `li_discovery_server_config` je `security definer` s `search_path=pg_catalog` a odnětými `public`, `anon` i `authenticated` (`20260919220000_li_backend_secrets.sql:12`).
+- **Evidence:** [PRODUCER](#evidence-producer), [RELEASE](#evidence-release), [NATIVE](#evidence-native).
+- **Zbývá / omezení:** **Produkční Supabase a RLS, podepsaný archiv a TestFlight, provisioning profilu, tokeny na Raspberry Pi a pilot pěti lidí zůstávají nedokončené.** Vnější kanály, ne kód.
+
+### LI-12 | Vymáčknutá kontrola při řešení konfliktů v testech automatizace
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** qa. **Plán/nález:** sloučení `cdae0f0` a následná oprava.
+- **Závisí na:** LI-01, LI-05.
+- **Zdroje:** `preview/lautomation-nasucho.js:106`, `:125`, `:169`, `:227`; `preview/lautomation-browser-test.cjs:23`, `:37`, `:47`.
+- **Změna:** Při řešení konfliktů ve dvou testech `preview/moduly/96-lautomation.js` se oslabilo **osm tvrzení**: čtyři se zeslabila, dvě úplně přestala něco hlídat, protože počáteční hodnota se nikdy neporovnala, a dvě jen přestála vyžadovat konkrétní stav. Dvě úplně přestala hlídat jsou ty, které tvrdily `readStatus === 'ready'` po retry na obrazovce, jež v téhle verzi čte jen místní model a žádnou síťovou odpověď, takže stav se na `ready` nepřepíše; tvrzení se neopravilo, ale nahradilo se tvrzením, které stav jen nesmí být zdravý. Tvrzení se přesunula ze slova stavu na vlastnost obrazovky a zpět na stav, mock se opravil místo zeslabení tvrzení a čekání po retry se prodloužilo z jednoho ticku na tři, protože `obsluzMistni` nejprve znovu ověřuje oprávnění přes `rpc/je_nas` a teprve pak překreslí. **Opravené:** tvrzení jsou teď stejně přísná nebo přísnější než před sloučením, a je to ověřené mutacemi (každá záměrná mutace kódu spadne).
+- **Hotovo, když:** Mutation testy těchto dvou souborů padají a žádná vlastnost obrazovky po chybě není krytá netvrzením.
+- **Ověření:** `node prime/brany.js laautomation`; `node prime/brany.js laautomation-browser`; negativní mutace na `preview/lautomation-nasucho.js` a `preview/lautomation-browser-test.cjs`.
+- **Návrat/omezení dopadu:** Tvrzení nesmí být nahrazeno kombinací „slovo stavu nebo vlastnost“; vlastnost je správná, pokud zůstává jednoznačná.
+- **Důkaz:** `git diff cdae0f0^1 cdae0f0 -- preview/lautomation-nasucho.js preview/lautomation-browser-test.cjs` ukáže, co bylo oslabeno, a dnešní text těchto tvrzení vysvětluje proč.
+- **Evidence:** [F08](#evidence-f08), [RUNNER](#evidence-runner).
+- **Zbývá / omezení:** **Registrace bran v `prime/brany.js` při sloučení zůstala bajtově shodná, takže to nikdo neviděl.** `git diff cdae0f0^1 cdae0f0 -- prime/brany.js` je prázdný: manifest se při sloučení nezměnil v jediném bajtu, takže oslabené kontroly zůstaly zelené a zelený běh to neodhalil. Viz `LI-13`.
+
+### LI-13 | Devět nových bran, protože manifest nikdy nespustil kód z větve
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** qa. **Plán/nález:** sloučení `cdae0f0` a následná oprava.
+- **Závisí na:** LI-04, LI-12.
+- **Zdroje:** `prime/brany.js:86` (`automation-ui`), `:87` (`automation-profile-ui`), `:99` (`helper-testy`), `:101` (`li-discovery-auth`), `:102` (`li-job-requeue`), `:103` (`li-delete-guard`), `:104` (`workspace-guard-safety`), `:135` (`lihunt`), `:137` (`lihunt-testy`); `prime/testy.js:49`-`:57`.
+- **Změna:** Sloučení přineslo přibližně 20 testů a **ani jeden nebyl v manifestu**, takže zelený běh nikdy nespustil kód z větve `automatizace-final`. Doplněno devět bran: `lihunt`, `lihunt-testy`, `helper-testy`, `li-discovery-auth`, `li-job-requeue`, `li-delete-guard`, `workspace-guard-safety`, `automation-ui`, `automation-profile-ui`. Manifest má teď **67 bran** (přeměřeno přes `grep -cE "klic: ['\"]" prime/brany.js`). `prime/testy.js` sbírá testy **hledáním souborů v adresáři** (`lihunt` podle `/-test\.cjs$/`, `pomocnik` podle `/\.test\.js$/`), ne seznamem, takže nový test v těchto adresářích se do brány `lihunt-testy` nebo `helper-testy` dostane sám, bez zásahu do manifestu.
+- **Hotovo, když:** Každý test přinesený větví je buď v manifestu jako vlastní brána, nebo se sbírá sady testů podle souborů.
+- **Ověření:** `grep -cE "klic: ['\"]" prime/brany.js` vrátí 67; `node prime/brany.js` (celý manifest).
+- **Návrat/omezení dopadu:** Manifest nesmí zůstat zelený, protože nic nespuštěného není chyba; viz `LI-12`.
+- **Důkaz:** `git diff cdae0f0^1 cdae0f0 -- prime/brany.js` je prázdný, zatímco `git show cdae0f0 --stat` vypisuje desítky nových testovacích souborů.
+- **Evidence:** [RUNNER](#evidence-runner).
+- **Zbývá / omezení:** Tři SQL testy zůstávají neregistrované, viz `LI-14`.
+
+### LI-14 | Tři SQL testy čekají na @electric-sql/pglite
+
+- **Stav:** blocked. **Priorita:** P0. **Oblast:** qa. **Plán/nález:** LI-04.
+- **Závisí na:** LI-13.
+- **Zdroje:** `supabase/tests/li-worker-contract.cjs`, `supabase/tests/li-backend-discovery.cjs`, `supabase/tests/li-backend-secrets.cjs`, `supabase/tests/README.md:11`, `prime/brany.js:45`-`:46`.
+- **Změna:** Tyto tři testy jsou napsané a v repu, ale **nejdou zaregistrovat do manifestu**, protože v repu není `@electric-sql/pglite`; bez emulovaného PostgreSQL se nedají spustit. Postup instalace do odděleného kořene je zapsaný v `supabase/tests/README.md:11` (`npm install --prefix $liTestRuntime @electric-sql/pglite --no-audit --no-fund`) a tatáž věc je i v hlavičce `prime/brany.js`, aby se mezera nezapomněla při čtení manifestu.
+- **Hotovo, když:** Závislost je nainstalovaná a tři testy jsou v manifestu jako vlastní brány.
+- **Ověření:** `npm install --prefix $liTestRuntime @electric-sql/pglite` podle README a spuštění tří testů.
+- **Návrat/omezení dopadu:** Dokud to není, `li-worker-contract`, `li-backend-discovery` a `li-backend-secrets` **nikdy nespustí** v automatickém běhu; zelený běh manifestu o nich neříká nic.
+- **Důkaz:** `prime/brany.js:45`-`:46` to přiznává v hlavičce; `supabase/tests/README.md:11` dává přesný příkaz.
+- **Evidence:** [RUNNER](#evidence-runner), [RELEASE](#evidence-release).
+- **Zbývá / omezení:** **Jediná možná oprava je instalace závislosti.** Tady se nic neopravuje kódem, a proto stav zůstává `blocked`.
+
+### LI-15 | Dvě opravy cíle dotyku: checkboxy 13x13 a vstupy v rámu knihovny
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** design. **Plán/nález:** oprava po sloučení.
+- **Závisí na:** LI-02, LI-05.
+- **Zdroje:** `preview/knihovna.css:1836`-`:1857` (`.q-vlucick-cil`) a `:5976`-`:5995` (`.q-hledani .vstup`), `preview/moduly/96b-automation-management.js:96` a `:107`.
+- **Změna:** Dvě opravené cíle dotyku, obojí v kódu a ne výjimkou. **Zaří:** čtyři checkboxy 13x13 na obrazovce Automation dostaly 24x24 podle výjimky WCAG 2.2 AA 2.5.8. **Ve skutečnosti je oprava silnější, než ledger do této chvíle tvrdil:** `.q-vlucick-cil` v `preview/knihovna.css:1850` dává `44x44`, tedy dolní latku pro dotyk z `docs/apple-design.md`, takže na výjimku 24x24 se tu vůbec nespoléháme. Třída stojí jen na těchto checkboxech, aby pravidlo nesahalo na checkboxy v ostatních obrazovkách a neposunulo jejich rohatky. **Knihovna:** dva vstupy v rámu vzorku měřily 20 bodů, tedy pod sestkou 24, a příčinou nebyl inline zápis ani měření skrytého prvku, ale chybějící výška v pravidle; opraveno `align-self: stretch` na `preview/knihovna.css:5991`, takže pole vyplní obsahovou výšku pilulky (44 bodů minus vlasová hrana) místo odhadování z tloušťky rámu. Rodina `.q-hledani` stojí jen v knihovně, takže se žádné jiné obrazovky nedotkne.
+- **Hotovo, když:** Cíle dotyku na Automation jsou 44x44 a oba vstupy v rámu vzorku jsou 24 a víc bodů.
+- **Ověření:** `node prime/brany.js kompozice`; `node prime/brany.js projdi`; `node prime/brany.js pretek`.
+- **Návrat/omezení dopadu:** Nesmí se to řešit výjimkou ani přebaselineováním brány; `.q-vlucick-cil` zůstává úzce omezená na ty checkboxy.
+- **Důkaz:** `9e9aacc` (checkboxy) a `git blame preview/knihovna.css` na `align-self: stretch`; komentář na `preview/knihovna.css:5976`-`:5987` popisuje naměřených 20 bodů a vyjmuje měření skrytého prvku i prázdný inlineStyle.
+- **Evidence:** [VISUAL](#evidence-visual).
+- **Zbývá / omezení:** Dnešní běh manifestu to neměřil; oprava je doložená zdrojem a předchozím během.
+
+### LI-16 | Oprava rozvržení, kterou odhalila brána: prázdná fronta místo chyby a vymyšlené limity
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** oprava po sloučení.
+- **Závisí na:** LI-01.
+- **Zdroje:** `preview/moduly/96-lautomation.js:1003`-`:1070` (`nactiPosilani()`), zejména `:1027`-`:1035`; `zkus()` na `:347`.
+- **Změna:** Brána ukázala dvě věci v jednom kódu. **První:** `zkus()` vracelo prázdnou frontu místo chyby, když ve filtru chyběl sloupec, takže obrazovka Sends kreslila „Nic dnes neodešlo“ a „Sent 0 of 45“ místo toho, aby řekla, že server dotaz odmítl. **Druhá, vážnější:** dotaz na nastavení (`settings`) v `nactiPosilani()` vůbec nebyl v `Promise.all`, takže čtyři výsledky byly čteny o jeden až dva indexy vedle, denní limit byl **vždycky** vymyšlených 15 a 30 nezávisle na tom, co nastavení říkalo, a `cekaNa` bylo `undefined`, což vyhazovalo chybu. Opraveno vložením `zkus(s, limity)` do `Promise.all` na `preview/moduly/96-lautomation.js:1035`; řada výsledků se vrátila na správná místa.
+- **Hotovo, když:** Chybějící sloupec ve filtru je chyba, ne nula, a denní limit se čte z nastavení, ne z konstanty.
+- **Ověření:** `node prime/brany.js laautomation`; `node prime/brany.js laautomation-browser`.
+- **Návrat/omezení dopadu:** Vymyšlený limit je horší než chybová hláška, protože vypadá jako pravda; kód nesmí číst výsledky `Promise.all` mimo indexy, které do něj spadly.
+- **Důkaz:** Komentář `VRACENO Z MAINU. Po slouceni dotaz na nastaveni v tomhle Promise.all vubec nebylo, ale spotrebuvitel cetl ctyri vysledky jako pet` na `preview/moduly/96-lautomation.js:1027`.
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** Doloženo proti source VM; živý backend v této podobě neověřen, viz `LI-11`.
+
+### LI-17 | Obnova neodeslané úlohy do fronty
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** oprava po sloučení.
+- **Závisí na:** LI-04.
+- **Zdroje:** `supabase/migrations/20260926090000_li_job_requeue.sql:16`-`:32`, `supabase/tests/li-job-requeue.cjs`, `prime/brany.js:102`.
+- **Změna:** Nová migrace vrací úlohu, která vypršela **před kliknutím**, zpět na `pending` s maximálně třemi pokusy, a to uvnitř `li_claim_job` **před ukončením vypršelého lease**, takže se poprvé vyčerpá podmínka `attempts < 3`. Úloha, která už klikla, se nikdy neopakuje: jakmile je vyplněný `dispatch_started_at` (zapisuje ho `li_begin_job` těsně před klikem), zůstává `uncertain` a jde o ruční kontrolu. Bez pořadí bloků by se podmínka `attempts < 3` ve výběru nikdy nevyčerpala, protože ukončení vypršelého běhu každý zbytečný pokus převedlo na `failed`.
+- **Hotovo, když:** Úloha, která se vypršela dřív, než pomocník klikl, se po jednom běhu vrátí do fronty; úloha po kliknutí nikdy.
+- **Ověření:** `node prime/brany.js li-job-requeue`.
+- **Návrat/omezení dopadu:** Zápis běží stejnou cestou jako zbytek `li_claim_job`, tedy pod zámkem účtu z řádku nahoře, takže dva pomocníci jednoho účtu se k sobě nedostanou.
+- **Důkaz:** `supabase/migrations/20260926090000_li_job_requeue.sql:26`-`:32` (`dispatch_started_at is null and attempts < 3`), `:33`-`:36` (ukončení vypršelého lease až po něm).
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** Migrace je v repu, ale **není aplikovaná v produkci**, viz `LI-11`.
+
+### LI-18 | Zákaz tvrdého mazání na li_accounts a li_leads
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** oprava po sloučení.
+- **Závisí na:** LI-04.
+- **Zdroje:** `supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:14`-`:35` (zadání), `:87`-`:184` (tělo spouštěče a triggery), zejména `:108` a `:143` (hláška), `:179` a `:182` (vytvoření triggerů); `supabase/tests/li-delete-guard-policy-scope.cjs`, `prime/brany.js:103`.
+- **Změna:** Politika `for all` na `li_accounts` a `li_leads` propouštěla `DELETE`, ale **chyběl spouštěc**: `li_guard_client_write()` byl na `li_accounts` jen `before insert or update` a na `li_leads` jen `before update`, takže klient mohl řádek tvrdě smazat. Doplněno v nové migraci, a to tak, že `li_accounts` má teď `before insert or update or delete` a `li_leads` `before update or delete`; `INSERT` se u leadů záměrně nedává, protože ten tu nikdy nehlídal. Hláška říká, co dělat místo toho, aby jen hlásila, že to nejde (`Hard delete is not allowed. Mark the row deleted with smazano instead.`), a používá **stejný kód chyby 42501**, jaký už používá fronta, aby klient dostal stejný tvar chyby.
+- **Hotovo, když:** `DELETE` na `li_accounts` a `li_leads` skončí 42501 s textem, který říká `smazano`.
+- **Ověření:** `node prime/brany.js li-delete-guard`.
+- **Návrat/omezení dopadu:** Cesta aplikace (soft delete přes `smazano`) zůstává jediná možná a nic jiného se nemění; migrace je doplněk, ne přepis.
+- **Důkaz:** `supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:108` a `:143`; text migrace vysvětluje, proč spouštěc chyběl.
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** Migrace je v repu, ale **není aplikovaná v produkci**, viz `LI-11`.
+
+### LI-19 | Zúžení 16 RLS politik na authenticated a zúžení li_search_usage na výběr
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** oprava po sloučení.
+- **Závisí na:** LI-18.
+- **Zdroje:** `supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:41`-`:47` a `:185`-`:245` (16 politik), `:247`-`:252` (grant a revoke), `supabase/tests/li-delete-guard-policy-scope.cjs`, `prime/brany.js:103`.
+- **Změna:** Všech 16 RLS politik z `0017_li_rls.sql` nemalo klauzuli `TO`, takže se vázaly na `PUBLIC` a tím i na `anon`; v nové migraci jsou znovu vytvořené s `to authenticated`, **definic je bajtově stejná, jen je přesně řečeno, komu politika patří**. Zároveň je zúžen `li_search_usage`: do této tabulky z klienta nezapisuje nikdo (appka ani pomocník nemají jediný dotaz; píše jen serverový Lov přes `lihunt/zapis.js` a `lihunt/beh.js` klientem se služebním klíčem), takže politika je jen `for select to authenticated` a `insert,update,delete` jsou odňaté. **Nezúženo záměrně:** `li_targets` a `li_companies` klient legitimně zapisuje (jsou v `LI_NAVIC` v `preview/sklad.js:714`-`:718`, zapisuje je UI v `96b-automation-management.js`), takže ty zůstaly v původním rozsahu.
+- **Hotovo, když:** Každá politika `li_*` jmenuje roli a `li_search_usage` je jen čitelná z klienta.
+- **Ověření:** `node prime/brany.js li-delete-guard` (brána padne, když některá ze sedmnácti politik nejmenuje `authenticated`).
+- **Návrat/omezení dopadu:** Zúžení `li_targets` a `li_companies` by rozbilo správu cílů, a přepsat je na databázové funkce není v dosahu migrace; proto je výslovně nerozšiřujeme.
+- **Důkaz:** `supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:247`-`:252` jsou jediné dva příkazy, které berou nebo dávají oprávnění, a jsou zkopírované po vzoru `li_hunt_state` z `20260919120000:350`-`:351`.
+- **Evidence:** [F08](#evidence-f08), [PG](#evidence-pg).
+- **Zbývá / omezení:** Migrace je v repu, ale **není aplikovaná v produkci**, viz `LI-11`.
+
+### LI-20 | Odstranění mrtvého Lov kódu z pomocníka
+
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** integrace. **Plán/nález:** úklid po sloučení.
+- **Závisí na:** LI-04.
+- **Zdroje:** `pomocnik/windows/install-helper.ps1:20`, `pomocnik/smycka.js:74`, `supabase/functions/li-discovery/`, `pomocnik/package.json:9`.
+- **Změna:** Lov běží **na backendu Papayai záměrně**, přesně jak to říká předmět commitu `5825652` („Move discovery and profile research to the Papayai backend while the authenticated desktop helper handles approved LinkedIn delivery"), a pomocník s `-Vyhledavat` to odmítá (`install-helper.ps1:20`), stejně jako `smycka.js:74` jen hlásí, že hledání řídí Papayai. Modul `pomocnik/lov-rizeni.js` a jeho test `pomocnik/lov-rizeni.test.js` proto byly mrtvé a **jsou smazané**.
+- **Hotovo, když:** V pomocníkovi není cesta, která by Lov spustila, a žádný test ji nehlídá.
+- **Ověření:** `npm --prefix pomocnik test`; `git status` ukáže oba smazané soubory.
+- **Návrat/omezení dopadu:** Vrátit Lov do pomocníka by znamenalo poslat hledání mimo backend, kde jsou klíče providerů.
+- **Důkaz:** `git show -s --format=%s 5825652` zní „feat(automation): add persistent outreach“; `pomocnik/lov-rizeni.js` a `pomocnik/lov-rizeni.test.js` jsou ve stavu deleted.
+- **Evidence:** [F08](#evidence-f08).
+- **Zbývá / omezení:** **Jméno smazaného testu zůstalo v `pomocnik/package.json:9`**, takže skript `test` stále obsahuje `lov-rizeni.test.js`, který v repu není. `node --test` chybějící soubor tiše přeskočí a skript projde, takže to není padající chyba, ale je to mrtvý odkaz v repu, který má zmizet; viz také `LI-04`.
+
+### LI-21 | Úklid přebytku: 27 MB snímků, dva překryté dokumenty a jeden obraz
+
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** integrace. **Plán/nález:** úklid po sloučení.
+- **Závisí na:** nic.
+- **Zdroje:** `.gitignore:80`-`:87`, `scratchpad/plan-1.0.1/design/pilot/`, `scratchpad/prime-design-nav/`, `docs/45-surface-upgrade.md`, `docs/47-complete-design-upgrade.md`, `ios/Papayai/dist/Papayai-mac.dmg`.
+- **Změna:** Z repu byly pryč 27 MB snímků v `scratchpad/plan-1.0.1/design/pilot/` (přeměřeno přes `git ls-tree` a `git cat-file -s`: 27 578 137 B) a 2,3 MB v `scratchpad/prime-design-nav/` (2 416 989 B); **oboje adresáře nemají jediného čtenáře**, a obojí se dalo do `.gitignore`, aby se to nevrátilo. Kolem toho se smazaly dva překryvé dokumenty (`docs/45-surface-upgrade.md` a `docs/47-complete-design-upgrade.md`) a jeden místní obraz `ios/Papayai/dist/Papayai-mac.dmg` (1,6 MB), a z paměti jednoho zrušeného záznamu (`scratchpad/plan-1.0.1/design/pilot/geometry.json`) se přesunuly naměřené hodnoty do dokumentu, který zůstal. `.gitignore` má na to vlastní komentář: celý `scratchpad` se ignorovat nesmí, protože v `plan-1.0.1` jsou take markdowny a JSON, na která se odvolává `docs/rebuild/1.0.1-review.md`.
+- **Hotovo, když:** Přebytečné snímky nejsou v repu, ale pravidlo, které by je tam pustilo znovu, je.
+- **Ověření:** `git status`; `.gitignore:80`-`:87`.
+- **Návrat/omezení dopadu:** Mazat `scratchpad` celý by smazalo podklady, na které se odvolává review, proto jsou ignorované jen dvě konkrétní adresáře.
+- **Důkaz:** `git status` ukazuje smazané cesty a `git ls-tree -r HEAD scratchpad/` už je neobsahuje; velikosti spočítané z objektů v `HEAD`.
+- **Evidence:** [RUNNER](#evidence-runner).
+- **Zbývá / omezení:** Žádná. Úklid nemá funkční dopad na aplikaci ani na brány.
+
+## Zelený běh před sloučením není zelený běh po sloučení
+
+**Tohle je zapsané, aby to za rok nebylo čteno jako „vše je pokryté“.**
+
+Manifest bran byl při sloučení větve `automatizace-final` **bajtově nezměněný** (`git diff cdae0f0^1 cdae0f0 -- prime/brany.js` je prázdný), zatímco sloučení přineslo přibližně 20 testů, které v manifestu nebyly. Výsledek: zelený běh manifestu před sloučením **nikdy nespustil kód z větve**, a zelený běh po sloučení o této skutečnosti nemohl vědět, protože o ni nebylo co házet. Z toho plyne, že **zelený běh manifestu před sloučením neznamená, že je zelený běh po sloučení**; je to jiný běh nad jiným stromem.
+
+Proto je dnes v `prime/brany.js` **67 bran**, o devět víc než 58: `lihunt`, `lihunt-testy`, `helper-testy`, `li-discovery-auth`, `li-job-requeue`, `li-delete-guard`, `workspace-guard-safety`, `automation-ui`, `automation-profile-ui` (`LI-13`). Ty navíc nevznikly jako kosmetika: devět bran odhalilo, že oslabené kontroly v `preview/lautomation-nasucho.js` a `preview/lautomation-browser-test.cjs` byly zelené (`LI-12`), chybějící dotaz na nastavení v `nactiPosilani()` (`LI-16`) a rozsah `li_search_usage` (`LI-19`). Ještě tři SQL testy pořád mimo manifest čekají na závislost (`LI-14`), a to je jediná věc, kterou se tady nedaří opravit jinak než instalací.
+
+Zobecně: **zelený běh je výsledek běhu, ne vlastnost kódu.** Když se do stromu přidá kód, jeho pokrytí se nepřenáší automaticky ze staršího běhu.

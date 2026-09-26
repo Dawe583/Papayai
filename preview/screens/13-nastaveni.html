@@ -359,6 +359,35 @@
       grid-column: 1 / -1;
     }
   }
+  /* KLIKACNI PLOCHA STAHOVACIHO ODKAZU, namereno 17 bodu na vysku.
+     Sken dotykovych cilu na sirkach 320, 375 i 402: "Download DMG"
+     meril 100,3 krat 17 bodu, pokazde stejne, takze to neni rozptyl
+     mereni. Do sedmnactibodoveho pasu se musi trefit prst; vedle
+     dopadne na span.v nebo na okraj radku a nic se neotevre. Pro
+     prst je to male a pro mys neprijemne.
+
+     PROC TAKTO A JINAK. Odkaz ma vlastni tridu, ne selektor na .v:
+     vedle nej ve stejnem seznamu lezi "Download IPA" se stejnou
+     stavbou a stejnym nalezem, ten se opravuje zvlast, aby sem
+     nepromizel do opravy, kterou nikdo nezal. display:inline-block
+     drzi sirku i baselini, jak byly; radek je flex s
+     align-items:baseline, takze svisly padding by posunul text o
+     ctyri body dolu. Plochu zveda pruhledny pseudo-prvek za
+     odkazem, ne padding: sirka odkazu ani vyska radku se tim
+     nemeni, takze nic pod radkem nepohne. Pet bodu nahoru a dolu
+     dela ze 17 sedmadvacet, coz je nad 24body ciloveho pravidla a
+     porad uvnitr osmitibodoveho vycpavani .list.tight > .row, takze
+     plocha nepresahne radek. */
+  .odkaz-stahovaci { display: inline-block; position: relative; }
+  .odkaz-stahovaci::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -5px;
+    bottom: -5px;
+  }
+
 </style>
 
 <div class="phone">
@@ -707,7 +736,7 @@
           <div class="list tight mt2">
             <div class="row">
               <span class="k">Mac app</span>
-              <span class="v"><a href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
+              <span class="v"><a class="odkaz-stahovaci" href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
             </div>
             <div class="row">
               <span class="k">iPhone app</span>
@@ -1025,14 +1054,15 @@
       </div>
 
       <!-- ============================================================
-           AUTOMATION CONNECTION, sedmý blok
-           Připojení k vlastnímu Supabase projektu s tabulkami li_*,
-           viz migrace 0015 az 0021. Ukládá se do nastaveni.lautomation
-           {url, key, podpis} a čtou ho moduly automatizace přes
-           PostgREST. Klíč je anon public, tedy klíč určený do
-           prohlížeče, ne service_role; i tak leží jen tady, stejně
-           jako token GitHubu ve své zásuvce výš. Test je jeden REST
-           dotaz na li_leads, výsledek hlásí blok pod polem.
+           AUTOMATION CONNECTION, sedmy blok
+           Test spojeni neuklada zadnou adresu ani klic. Cte vlastni
+           prihlasenou relaci Papayai, stejne jako 96-lautomation.js
+           a 42-automation.html ve spojeni(): adresa, klic a token
+           pochazeji z prihlaseneho uctu, ne z nastaveni. Blok ma
+           jedno tlacitko a hlasku pod nim; uklada se jen stav
+           posledniho testu, ktery po dalsim pokusu zanikne.
+           Test je jeden REST dotaz na li_leads, vysledek hlasi
+           blok pod tlacitkem.
            ============================================================ -->
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">

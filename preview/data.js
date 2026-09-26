@@ -2148,8 +2148,9 @@ window.Etalon = window.Etalon || {};
   // Vnitřní jméno pohledu (kam) zůstává české, protože na něm visí adresy,
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
-  // LinkedIn outreach has one human workplace: message review. Discovery,
-  // research, invitations and connection checks are background work.
+  // Automatizace ma v hlavni nabidce pet pracovist a je mezi nimi
+  // i Automations, souhrn. Zaznam o jedine polozce, kterou navrhovala
+  // vetev automatizace-final misto peti, stoji u Reports.
   var MODULY = [
     { jm: 'Overview', kam: 'prehled',
       ico: '<path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/>' },
@@ -2176,12 +2177,12 @@ window.Etalon = window.Etalon || {};
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Reports', kam: 'report',
+      ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
     // Vetev automatizace-final zde navrhovala jedinou polozku
     // "Message review" misto peti. Je to starší stav: vetej je tech pet
     // obrazovek porad (Leads, Sends, Accounts, Replies a Automations) a
     // jeji sprava se prida na ne, ne misto nich. 96b-automation-
     // management.js upravuje tytez obrazovky, nove jmeno v liste neni.
-      ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
     // LinkedIn automatizace, větev automatizace-linkedin: čtyři
     // pracovní obrazovky před přehledem. Leads je fronta k oslovení,
     // Sends dnešek proti stropům, Accounts schránky a jejich tep,

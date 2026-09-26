@@ -1578,6 +1578,24 @@ window.Etalon = window.Etalon || {};
     var sklizen = {};
     var veta = '';
 
+    // BUD SE STAHNE VSECHNO, OR NIC. Zamer, ne nehoda: poRade nese
+    // celou frontu tabulek jednim odmitnutim a zapisStazene (ktery ho
+    // vola) je az na konci, takze stazeni, ktere se zastavi napolo,
+    // NEZAPISE NIC.
+    //
+    // Casti padesat dve polovice by vypadaly jinak nez celek, ale
+    // stejne: tri ucty a nula leadu je na obrazovce presne to same, co
+    // prazdna fronta, a clovek by usoudil, ze neni co delat. Ticha
+    // polovice je horsi nez zadna data a chyba, kterou uvidi, a proto
+    // tahle aplikace nikdy nesmi udelat to prvni. Stejne to plati pro
+    // stahniVse() niz, ktery ma tuhle trasu taky.
+    //
+    // OBE VERTE JSOU FAIL-CLOSED, NE DVAKRAT ZKOUSENE. ctiTabulku()
+    // niz hodi pri odmitnuti i pri nectitelnem tele, a stejne tak
+    // pole() v 96-lautomation.js na cizi strane: "nevim" nikdy
+    // nespadne na "nic nebylo". To je cela opora tohoto rozhodnuti,
+    // takze kdyby se to nekdy zmenilo na "prazdny seznam", tohle
+    // prestane platit a rozhodnutie se musi prehodnotit.
     return poRade(tabulky, function (t) {
       return ctiTabulku(t, znacka).then(function (radky) {
         sklizen[t] = radky;
@@ -1687,7 +1705,23 @@ window.Etalon = window.Etalon || {};
     // Prázdný přístroj se proto rovnou stáhne. Je to bezpečné z definice:
     // stahuje se do prázdna, tedy není co přepsat.
     if (!doma) {
-      return stahni(true).then(function () { return null; }, function () { return null; });
+      return stahni(true).then(function (v) {
+        // PRVNI STAŽENÍ MUSÍ BÝT POZNATELNÉ. Tady se ještě nikdy
+        // nestahovalo, takže stažení je jediný zdroj dat a prázdné
+        // zadání je jediné, co za ním stojí. Dřív tady chyba prošla
+        // do null a null znamená "není o čem rozhodovat", takže
+        // volající pustil člověka do appky, kde je prázdný seznam
+        // k nerozlišení od "žádné účty".
+        //
+        // ROZHODUJE ZNAČKA, NE VĚTA. stahni() nikdy neodmítne a u
+        // síťové poruchy vrátí prázdnou větu schválně (viz jeho
+        // vlastní odstavec), takže "veta je prázdná" nedokazuje nic.
+        // Dokazuje to d.skladStav().kdy, kterou stahni() píše AŽ na
+        // konci, tedy až po tom, co se zapsalo: prázdná značka po
+        // stažení znamená, že se nestahovalo vůbec.
+        if (d.skladStav().kdy) return null;
+        throw new Error(v.veta || 'Data se nestahovala. Na server se nedá dosáhnout.');
+      });
     }
 
     return poRade(d.KOLEKCE_NAHORU, function (t) { return spocitej(t); })

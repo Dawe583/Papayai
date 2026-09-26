@@ -189,7 +189,7 @@ Aby bylo poznat, co je nového a co už stojí:
 | čtyři moduly Automation | `preview/moduly/96-lautomation.js`, 1 391 řádků | hotovo |
 | obrazovky Leads, Sends, Accounts, Replies | `preview/screens/38-automation-leads.html` az `41-automation-replies.html` | hotovo |
 | rozcestník Automation se čtyřmi čísly | `preview/screens/42-automation.html` | hotovo |
-| připojení v Nastavení, dvě pole a test | `preview/moduly/50-system.js:1096` az `:1210` | hotovo |
+| připojení v Nastavení, dvě pole a test | mrtvá funkce `ulozLau` s `lauUrl`/`lauKey`/`lauPodpis` je z `preview/moduly/50-system.js` vyhozena; hostitel se bere z přihlášené relace v `spojeni()` (`preview/moduly/96-lautomation.js:255`) | zrušeno |
 | pravidla nad vlastními daty | `preview/moduly/97-pravidla.js` | hotovo, čtyři pravidla, žádné o automatizaci |
 
 A tři pravidla, která u toho platí a nejsou návrh, ale zapsaný stav:

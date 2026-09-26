@@ -5857,6 +5857,7 @@ transition: background-color var(--t-ovladac) var(--ease-inout);
 .q-hledani .vstup {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
   border: 0;
   background: none;
   color: var(--ink);
@@ -14196,6 +14197,15 @@ padding: 8px 2px;
       margin-right: 0;
 grid-column: 1 / -1;
     }
+  }
+.odkaz-stahovaci { display: inline-block; position: relative; }
+  .odkaz-stahovaci::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -5px;
+    bottom: -5px;
   }
 .s-soukromi .odstavec { line-height: 24px; }
 .s-soukromi .back { padding: 14px 0; margin: -14px 0; }
@@ -24317,7 +24327,7 @@ __|</pre>
           <div class="list tight mt2">
             <div class="row">
               <span class="k">Mac app</span>
-              <span class="v"><a href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
+              <span class="v"><a class="odkaz-stahovaci" href="https://github.com/Dawe583/dsakapp/releases/latest/download/Papayai-mac.dmg" target="_blank" rel="noopener">Download DMG</a></span>
             </div>
             <div class="row">
               <span class="k">iPhone app</span>
@@ -24612,14 +24622,15 @@ __|</pre>
       </div>
 
       <!-- ============================================================
-           AUTOMATION CONNECTION, sedmý blok
-           Připojení k vlastnímu Supabase projektu s tabulkami li_*,
-           viz migrace 0015 az 0021. Ukládá se do nastaveni.lautomation
-           {url, key, podpis} a čtou ho moduly automatizace přes
-           PostgREST. Klíč je anon public, tedy klíč určený do
-           prohlížeče, ne service_role; i tak leží jen tady, stejně
-           jako token GitHubu ve své zásuvce výš. Test je jeden REST
-           dotaz na li_leads, výsledek hlásí blok pod polem.
+           AUTOMATION CONNECTION, sedmy blok
+           Test spojeni neuklada zadnou adresu ani klic. Cte vlastni
+           prihlasenou relaci Papayai, stejne jako 96-lautomation.js
+           a 42-automation.html ve spojeni(): adresa, klic a token
+           pochazeji z prihlaseneho uctu, ne z nastaveni. Blok ma
+           jedno tlacitko a hlasku pod nim; uklada se jen stav
+           posledniho testu, ktery po dalsim pokusu zanikne.
+           Test je jeden REST dotaz na li_leads, vysledek hlasi
+           blok pod tlacitkem.
            ============================================================ -->
       <div class="drawer q-harmonika" id="nast-lautomation">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">
@@ -29280,7 +29291,7 @@ var MODULY = [
     { jm: 'GitHub', kam: 'github',
       ico: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/>' },
     { jm: 'Reports', kam: 'report',
-ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
+      ico: '<path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/>' },
 { jm: 'Leads', kam: 'automation-leads',
       ico: '<circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5M17.5 17v4M15.5 19h4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
@@ -33785,7 +33796,10 @@ function prvniNabidka() {
     if (!poSiti() || navigator.onLine === false) return Promise.resolve(null);
 var doma = vPristroji();
 if (!doma) {
-      return stahni(true).then(function () { return null; }, function () { return null; });
+      return stahni(true).then(function (v) {
+if (d.skladStav().kdy) return null;
+        throw new Error(v.veta || 'Data se nestahovala. Na server se nedá dosáhnout.');
+      });
     }
 return poRade(d.KOLEKCE_NAHORU, function (t) { return spocitej(t); })
       .then(function (pocty) {
@@ -39173,8 +39187,13 @@ y = i * (karty[0].offsetHeight - 40);
         k.style.setProperty('--i', String(i));
         k.style.zIndex = String(n - i);
       });
-var h = karty[0].offsetHeight;
-      el.style.minHeight = (rozlozeno && !siroko ? h + (n - 1) * (h - 40) : h + 12) + 'px';
+if (!rozlozeno) {
+        el.style.minHeight = '';
+        return;
+      }
+      var h = karty[0].offsetHeight;
+      if (!h) { el.style.minHeight = ''; return; }
+      el.style.minHeight = (siroko ? h + 12 : h + (n - 1) * (h - 40)) + 'px';
     }
 el.addEventListener('click', function () {
       el.setAttribute('aria-expanded', el.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
@@ -55032,7 +55051,6 @@ function ulozHodnotu(el, pole) {
     if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
-if (klic === 'lauUrl' || klic === 'lauKey' || klic === 'lauPodpis') { ulozLau(el, pole, klic); return; }
     var mez = POLE[klic];
     if (!mez) return;
 if (klic === 'zustatek' && !String(pole.value).trim()) {
@@ -55194,29 +55212,6 @@ function kresliPravidla(el) {
     if (zapnuto > 4) zapnuto = 4;
     pis(el, 'pravidlaPopis', zapnuto === 4 ? 'Rules, all on'
       : (zapnuto === 0 ? 'Rules, all off' : 'Rules, ' + zapnuto + ' on'));
-  }
-function lauSpojeni() {
-    var l = D.db.nastaveni.lautomation;
-    return (l && typeof l === 'object') ? l : {};
-  }
-function ulozLau(el, pole, klic) {
-    var l = lauSpojeni();
-    var url = String(l.url || '');
-    var key = String(l.key || '');
-    var podpis = String(l.podpis || '');
-    var zadane = String(pole.value).trim().replace(/\/+$/, '');
-    if (klic === 'lauUrl') {
-      url = zadane;
-      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
-    } else if (klic === 'lauPodpis') {
-      podpis = String(pole.value).trim();
-    } else {
-      key = zadane;
-    }
-    if (!url && !key && !podpis) D.nastav('lautomation', null);
-    else D.nastav('lautomation', { url: url, key: key, podpis: podpis });
-if (klic === 'lauUrl') doPole(el, 'lauUrl', url);
-    Z.cvak('tik');
   }
 function kresliLau(el) {
     var u = window.Etalon.ucet;
@@ -59970,19 +59965,23 @@ hlas(el, 'prihChyba', 'If we have that address, the mail went out. ' +
     });
   }
 var nabidka = null;
+var chybaDat = '';
 function zaznamu(n) {
     return D.kusy(Number(n) || 0, 'record');
   }
 function zeptejSe(el, potom) {
     var s = S();
-    if (!s) { nabidka = null; if (potom) potom(); return; }
+    if (!s) { nabidka = null; chybaDat = ''; if (potom) potom(); return; }
     s.prvniNabidka().then(function (n) {
+      chybaDat = '';
       nabidka = n;
       kresli(el);
       if (potom && !n) potom();
-    }, function () {
+    }, function (e) {
       nabidka = null;
-      if (potom) potom();
+      chybaDat = (e && e.message) || 'The data could not be loaded from the database.';
+      kresli(el);
+      Z.cvak('chyba');
     });
   }
 function chybaSrovnani(el, veta) {
@@ -59999,12 +59998,15 @@ function hotovo(veta, uspech) {
       bezi = false;
       ukaz(el, 'srovPrubeh', false);
       if (veta) {
-chybaSrovnani(el, veta);
+chybaDat = veta;
+        chybaSrovnani(el, veta);
         Z.cvak('chyba');
         kresli(el);
         return;
       }
       nabidka = null;
+      chybaDat = '';
+      chybaSrovnani(el, '');
       rekni(uspech);
       kresli(el);
       var a = A();
@@ -60026,11 +60028,12 @@ s.nechejByt();
     hotovo('', 'Not synced, the app will ask again');
   }
 function kresliSrovnani(el) {
-    ukaz(el, 'prvniSrovnani', !!nabidka);
-    if (!nabidka) { ukaz(el, 'srovPrubeh', false); chybaSrovnani(el, ''); return; }
-    pis(el, 'srovNahore', zaznamu(nabidka.nahore));
-    pis(el, 'srovDoma', zaznamu(nabidka.vPristroji));
+ukaz(el, 'prvniSrovnani', !!nabidka || !!chybaDat);
+    if (!nabidka && !chybaDat) { ukaz(el, 'srovPrubeh', false); chybaSrovnani(el, ''); return; }
+    pis(el, 'srovNahore', nabidka ? zaznamu(nabidka.nahore) : 'unknown');
+    pis(el, 'srovDoma', zaznamu(nabidka ? nabidka.vPristroji : 0));
 pis(el, 'srovKdy', 'never');
+    chybaSrovnani(el, chybaDat);
   }
 function prihlasSe(el) {
     if (bezi) return;
@@ -60135,6 +60138,7 @@ function odhlasSe(el) {
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
 nabidka = null;
+      chybaDat = '';
       rekni('Signed out, the sign in is deleted');
       kresli(el);
       var a = A();
@@ -65572,10 +65576,7 @@ function pole(res) {
     return res.json;
   }
 function zkus(s, path) {
-    return dotaz(s, path).then(function (res) {
-      if (res.status === 400 && res.json && res.json.code === '42703') return [];
-      return pole(res);
-    });
+    return dotaz(s, path).then(pole);
   }
 var identitaCteni = null, generaceCteni = 0;
   function kontext() {
@@ -66005,8 +66006,8 @@ function nactiPosilaniLokalne() {
         akce: v[0],
         pozvanky: pozvanky,
         zpravy: zpravy,
-        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
-        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+stropPozvanky: limityDnes.daily_invite_limit || 0,
+        stropZpravy: limityDnes.daily_message_limit || 0,
         cekaNa: cekaNa,
         fronta: fronta,
         dny: poDnech(v[2])
@@ -66027,6 +66028,7 @@ var odKdy = D.den(new Date(D.dnes().getTime() - (DNU_KOSTKY - 1) * 24 * 3600 * 1
       '&dry_run=eq.false&order=day.asc&limit=2000';
 return Promise.all([
 zkus(s, akce),
+zkus(s, limity),
 zkus(s, fronta),
 zkus(s, ctrnact).catch(function () { return []; }),
 zkus(s, '/rest/v1/leads?select=id&opener_status=eq.draft')
@@ -66060,8 +66062,8 @@ zkus(s, '/rest/v1/leads?select=id&opener_status=eq.draft')
         akce: vysledky[0],
         pozvanky: pozvanky,
         zpravy: zpravy,
-        stropPozvanky: limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite,
-        stropZpravy: limityDnes.daily_message_limit || LIMITY_VYCHOZI.message,
+stropPozvanky: limityDnes.daily_invite_limit || 0,
+        stropZpravy: limityDnes.daily_message_limit || 0,
         cekaNa: vysledky[4],
         fronta: vysledky[2].length,
         dny: poDnech(vysledky[3])
@@ -66278,12 +66280,12 @@ function nactiUctyLokalne() {
         }
         return mapa[k];
       }
-      liArr('li_accounts').forEach(function (u) {
-        if (!u || !u.id || u.active === false) return;
+liArr('li_accounts').forEach(function (u) {
+        if (!u || !u.id) return;
         var jm = u.label || u.id;
         var r = radek(jm, jm);
         if (!r) return;
-        r.stav = 'active';
+        r.stav = u.active === false ? 'inactive' : 'active';
       });
       (akce || []).forEach(function (a) {
         if (!a) return;
@@ -66324,7 +66326,7 @@ ctiTabulku(s, 'actions', ['id', 'kind', 'day', 'dry_run', 'account', 'detail'],
 ctiTabulku(s, 'accounts',
         ['id', 'name', 'email', 'status', 'daily_limit', 'last_error', 'last_error_at'],
         [], '&order=id.asc&limit=50'),
-zkus(s, limity).catch(function () { return []; })
+zkus(s, limity)
     ]).then(function (v) {
       var akce = v[0], ucty = v[1];
       var limityDnes = {};
@@ -66334,8 +66336,8 @@ zkus(s, limity).catch(function () { return []; })
           if (isFinite(n) && n > 0) limityDnes[r.key] = Math.round(n);
         }
       });
-var strop = (limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite) +
-        (limityDnes.daily_message_limit || LIMITY_VYCHOZI.message);
+var strop = (limityDnes.daily_invite_limit || 0) +
+        (limityDnes.daily_message_limit || 0);
 var mapa = {}, poradi = [];
       function radek(jm, hezky) {
         var k = klicUctu(jm);
@@ -67605,11 +67607,11 @@ var ucet = window.Etalon.ucet;
   function tell(s) { if (E.app) E.app.rekni(s); }
   function id(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10); }
   function list(v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
-  function input(name, label, type, required) {
-    return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><input class="q-pole-vstup" name="' + name + '" type="' + (type || 'text') + '"' + (required ? ' required' : '') + ' maxlength="500"></label>';
+function input(name, label, type, required) {
+    return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><input class="q-pole-vstup" name="' + esc(name) + '" type="' + esc(type || 'text') + '"' + (required ? ' required' : '') + ' maxlength="500"></label>';
   }
-  function select(name, label, options) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><select class="q-pole-vstup" name="' + name + '" required>' + options + '</select></label>'; }
-  function textarea(name, label) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + label + '</span><textarea class="q-pole-vstup" name="' + name + '" rows="4" maxlength="2000"></textarea></label>'; }
+  function select(name, label, options) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><select class="q-pole-vstup" name="' + esc(name) + '" required>' + options + '</select></label>'; }
+  function textarea(name, label) { return '<label class="q-pole mt2"><span class="q-pole-napoveda">' + esc(label) + '</span><textarea class="q-pole-vstup" name="' + esc(name) + '" rows="4" maxlength="2000"></textarea></label>'; }
   function form(kind, label, fields) { return '<details class="drawer mt2"><summary class="uchop">' + label + '</summary><form class="vnitrek" data-li-form="' + kind + '">' + fields + '<button class="q-btn plny akcent mt2" type="submit">' + label + '</button><p class="pod" data-li-result role="status"></p></form></details>'; }
   function value(f, name) { var field = f.elements.namedItem(name); return field ? String(field.value).trim() : ''; }
   function save(f, fn) {

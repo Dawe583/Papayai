@@ -50,8 +50,13 @@ if ($Zive -and $Browser -eq 'chromium') {
   & $NodePath (Join-Path $PomocnikDir 'node_modules\playwright\cli.js') install chromium
   if ($LASTEXITCODE -ne 0) { throw 'Stazeni Chromium selhalo. Pouzijte -Browser msedge nebo chrome, je-li nainstalovany.' }
 }
-$profileDir=if($env:POMOCNIK_PROFIL){[IO.Path]::GetFullPath($env:POMOCNIK_PROFIL)}else{Join-Path $PomocnikDir 'profil'}
-$configPath=Join-Path $profileDir ('windows-'+$Ucet+'.json')
+# Profil patri jednomu uctu: vlastni token, vlastni data prohlizece a
+# vlastni zamek. Spilena slozka by treti pomocnik zastavila na znamku
+# a vsechny ucty by si prepisovaly jeden token.json. Promenna
+# POMOCNIK_PROFIL proto urcuje jen koren, kmen pta schranku.
+$profileRoot=if($env:POMOCNIK_PROFIL){[IO.Path]::GetFullPath($env:POMOCNIK_PROFIL)}else{Join-Path $PomocnikDir 'profil'}
+$profileDir=Join-Path $profileRoot $Ucet
+$configPath=Join-Path $profileRoot ('windows-'+$Ucet+'.json')
 $ownTaskName='PapayaiHelper-'+$Ucet+'-'+[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $ownTask=Get-ScheduledTask -TaskName $ownTaskName -ErrorAction SilentlyContinue
 if ($ownTask -and $ownTask.Description -ne ('Papayai helper; config: '+$configPath)) { throw 'Existujici stejnojmenna uloha patri jine instalaci a nebude zmenena.' }
@@ -60,11 +65,12 @@ $installed=$false
 $configWritten=$false
 $oldConfig=if(Test-Path -LiteralPath $configPath){[IO.File]::ReadAllBytes($configPath)}else{$null}
 if ($taskWasRunning) { Stop-ScheduledTask -TaskName $ownTaskName }
-$envNames = @('POMOCNIK_URL','POMOCNIK_KLIC','POMOCNIK_UCET','POMOCNIK_BROWSER','POMOCNIK_EMAIL','POMOCNIK_HESLO')
+$envNames = @('POMOCNIK_URL','POMOCNIK_KLIC','POMOCNIK_UCET','POMOCNIK_BROWSER','POMOCNIK_EMAIL','POMOCNIK_HESLO','POMOCNIK_PROFIL')
 $previous = @{}
 foreach ($name in $envNames) { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 try {
   $env:POMOCNIK_URL=$Url; $env:POMOCNIK_KLIC=$Klic; $env:POMOCNIK_UCET=$Ucet
+  $env:POMOCNIK_PROFIL=$profileDir
   $env:POMOCNIK_BROWSER = if ($Zive -and $Browser -eq 'chromium') { '' } else { $Browser }
   & $NodePath (Join-Path $PomocnikDir 'over-prihlaseni.js') --wait-profile-ms 20000
   if ($LASTEXITCODE -notin @(0,3)) { throw 'Overeni vlastnictvi selhalo; zkontrolujte schema, pripojeni a ID schranky.' }

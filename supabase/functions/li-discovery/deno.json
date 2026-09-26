@@ -1,0 +1,9 @@
+{
+  "//": "Kazda Edge funkce potrebuje vlastni Deno config. Bez nej Deno hleda konfiguraci vzhuru a narazi na korenovy package.json s \"type\": \"commonjs\"; repo pak bere jako Node projekt, dopise si neviditelnou @types/node a type check spadne na 'Could not find a matching package for npm:@types/node', protoze takovy balicek tu nikdy neni. Bez tohoto souboru je function nasaditelna jen na stroji, kde to chodi omylem.",
+  "//lib": "deno.ns sam o sobe nestaci. index.ts pouziva console, AbortController a Response.json, coz jsou web API z dom, ne z deno.ns; s jen deno.ns to dava 21 chyb. Stejna sada jako u lovec-hunt.",
+  "//imports": "Zamerne prazdna. index.ts importuje jen relativni './worker.js', coz import mapa nerozsiruje, a worker.js reseni vsechny sve zavislosti (node:module, node:crypto, node:http, node:https, node:dns/promises, node:net, node:zlib, fs, path) preses createRequire, ktery build.mjs pripise na zacatek bundlu. Deno ma node builtiny nativne, takze neni co mapovat. Kdyby sem pribyl bare specifier, musi byt pridany sem.",
+  "imports": {},
+  "compilerOptions": {
+    "lib": ["deno.ns", "dom", "dom.iterable"]
+  }
+}
