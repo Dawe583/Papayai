@@ -46,7 +46,23 @@
           </section>
         </div>
       </div>
-      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
+      <!-- Zásady soukromí, docs/29-appstore.md:87 a :237. Tlačítko je
+           stejné jako sousední v .pr-quicklinks a stejně jako ony má
+           data-go, který globální delegace v app.js:2003-2007 obsluhuje.
+           Cíl je jméno pohledu z OBRAZOVKY; stejný cíl vystavuje Index
+           v build.py:1373-1381.
+
+           V KŮŽI SURFACE TU NENÍ VIDĚT, A TO JE V POŘÁDKU. Sidebar
+           .console-aside v téhle kůži schovává console.css:159 a ve
+           dvou sloupcích znovu :290, a body.plochy si appka nasazuje
+           vždy (app.js:2293). Změřeno v Chromium na sestaveném
+           index.html 26. září 2026, 1440 i 402: box [0,0,0,0], vedle
+           dvou panelů fronty a listu, které v téhle kůži schovává
+           stejné pravidlo. Cesta, kterou v Surface fakticky funguje,
+           je Nastavení → Index → Privacy policy (dvě kliky na obou
+           šířkách, obě kůže). Žádný kůže-Surface hack to neřeší:
+           odhalovat schovaný aside by vrátilo i frontu a listu. -->
+      <aside class="deska-bok"><span class="lbl">Quick actions</span><div class="pr-quicklinks"><button class="q-btn" data-go="hledani">Search</button><button class="q-btn" data-go="ukony">Actions</button><button class="q-btn" data-go="soukromi">Privacy policy</button></div><p class="pod mt2">Voice capture lives in the Focus group. Set your four mobile shortcuts in Settings.</p></aside>
       <aside class="deska-bok" data-p="nabidkaFronty"></aside>
       <aside class="deska-bok" data-p="nabidkaLista"></aside>
     </div>

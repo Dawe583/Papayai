@@ -223,8 +223,15 @@ OBRAZOVKY = [
     # rozcestník vede na místa, kam se chodí pracovat, a modul se dá
     # v úpravě nabídky vypnout (50-system.js, zapnuteModuly). Odkaz na
     # zásady, který jde vypnout, je odkaz, který u recenze nemusí být.
-    # Cesta do ní je proto řádek pod mřížkou v 02-nabidka.html, tedy
-    # táž cesta, jakou mají Data a Připojení ze Settings.
+    # Cesta do ní je řádek Indexu, na který je tlačítko v Settings
+    # (13-nastaveni.html:1188), tedy táž cesta, jakou mají Data a
+    # Připojení. Řádek pod mřížkou v 02-nabidka.html je dnes jen ve skle:
+    # kůže Surface schová celý .console-aside (console.css:159 a :290),
+    # a body.plochy si appka nasazuje vždy (app.js:2293), takže ve
+    # skutečně dodávané kůži tenhle řádek nemá box. Změřeno v Chromium
+    # na sestaveném index.html 26. září 2026, 1440 i 402, obě kůže:
+    # Nastavení → Index → Privacy policy, dvě kliky, cíl data-view=
+    # "soukromi". Tlačítko v menu zůstává jako funkce ve skle.
     ("43-soukromi", "soukromi", "Privacy policy"),
     # BUSINESS vlna, docs/38-vlna15.md. Sest novych obrazovek nad
     # vlastnimi daty: cashflow, pipeline, klient-plus, provoz,
