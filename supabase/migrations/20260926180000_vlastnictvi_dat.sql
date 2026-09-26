@@ -53,6 +53,34 @@
 -- ho kdysi napsal. Zadny sloupec se neprepocital, zadna
 -- tabulka se nezkopirovala, takze da se to vzit zpet.
 --
+
+-- CO MUSI BYT HOTOVE, NEZ SE TO POUSTI
+--
+-- 1. ZALOHA. Tahle migrace nic neprepocitava a nic nekopiruje, takze
+--    se da vzit zpet, ale jen kdyz je zaloha. Bez ni se stara data
+--    daji vyhledat jen v logu Supabase, ne zpet v repu.
+--
+-- 2. VSICHNI V POVOLENI. Tabulka public.povoleni se osazuje jen pri
+--    PRVNIM behu, a to z auth.users (0002_prihlaseni.sql:58-64):
+--    bezi jen tehdy, kdyz je seznam prazdny, takze druhy beh uz nikoho
+--    neprida. Kdo v seznamu neni, nevstoupi vubec, ani kdyz ma
+--    spravne heslo. Prvni beh se odehral ve chvili, kdy byl v repu
+--    jeden clovcek, takze dalsi dva ze startupu v nem pravdepodobne
+--    nejsou. Zkontroluj to DRIV, nez pustis migraci:
+--
+--      select count(*) from public.povoleni;
+--
+--    Kdyz tam chybi dva z trojice, pridej je rucne v SQL editoru tak,
+--    aby se neopakovalo pri opakovani behu migrace. Tento prikaz
+--    ZAMERNE NENI vypisany spustitelne ani sem v komentari: tato
+--    migrace nesmi public.povoleni sahat vubec a test to overuje na
+--    textu celeho souboru, takze i priklad v prikazu by ho shodil.
+--    Tato migrace public.povoleni nemeni.
+--
+-- 3. PRIRADIT STARA DATA. Po behu migrace je tabulka plna, ale
+--    vsechny radky jsou bez vlastnika a nevidi je nikdo, takze appka
+--    po prihlaseni ukaze prazdno, coz vypada jako "data se nenaCetla".
+--    To je posledni krok, ne nasledujici.
 -- KO JE CTENA JAK INFRASTRUKTURA A PROC ZDE NENI
 --
 -- Vecta cty casti, protoze puvodni odstavec tvrdil, ze vsechny li_*
