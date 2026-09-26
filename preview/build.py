@@ -392,8 +392,22 @@ POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY + PLACHTY}
 
 
 def nacti(stem: str) -> str:
+    # Chybejici soubor ted neni tichy prazdny retezec, ale chyba.
+    # Predtym to vracelo "" a build selhal potom, az nekde jinde, nebo
+    # vubec: prazdny fragment se v sestaveni projevi jako prazdna
+    # obrazovka, kterou projde kazda brana, protoze v ni neni co merit.
+    # Nalezeno 26. zari 2026 pri pridavani nove obrazovky: zaznam v
+    # OBRAZOVKY bez souboru ve screens/ je nejlevnejsi chyba, jakou
+    # pri pridani udelat, a nejmene zjistitelna. Tady to pada rovnou.
     p = SCREENS / (stem + ".html")
-    text = p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    if not p.exists():
+        raise SystemExit(
+            "Build zastaven: v OBRAZOVKY nebo PLACHTY je %s, ale soubor %s chybi.\n"
+            "Bud zaznam smaz, nebo soubor vytvor. Tichy prazdny fragment by se\n"
+            "projevil jako prazdna obrazovka, kterou zadna brana neodhalila."
+            % (stem, p)
+        )
+    text = p.read_text(encoding="utf-8").strip()
     return text.replace("<!-- PUBLIC_SEO -->", panel_seo_public()) if "<!-- PUBLIC_SEO -->" in text else text
 
 

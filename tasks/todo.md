@@ -1649,6 +1649,21 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 Co naopak oddělení vyžaduje, a je to sousedí `li_settings`: data jednoho člověka nesmějí být sdílená jen proto, že to bylo šikovné, když byl v repu jeden člověk.
 
+## Co stojí jedna nová obrazovka, zjištěno 26. září 2026
+
+**Přidat obrazovku do `preview/build.py:171` `OBRAZOVKY` nestačí a dnes to navíc nešlo poznat.** Změřeno a ověřeno, ne odhadnuto:
+
+- `nacti()` na `preview/build.py:394` vracela pro chybějící soubor tichý prázdný řetězec. Zápis v `OBRAZOVKY` bez souboru ve `preview/screens/` tedy nechal build projet a v sestavení vznikla prázdná obrazovka, kterou **žádná brána neodhalí**, protože v ní není co měřit. Opraveno: build na to teď padne rovnou, s textem, co má člověk udělat. Ověřeno mutací — přidaný falešný záznam shodí build s kódem 1 a jmenuje chybějící cestu.
+- `SEKCE` na `preview/build.py:256` je **samostatný seznam** od `OBRAZOVKY`. Obrazovka může být v aplikaci a v galerii chybět, aniž by sestavení řeklo slovo. Přesně takto se to stalo s `50-seo`: když se přidala do `SEKCE`, brána `check` ji vyřadila jako POZOR, protože se do rámu nevejde, a `VYJIMKY['SEO']` v `preview/check.js` neexistuje. Výjimku nepřidáváme, protože by oslabila bránu kvůli kosmetice; správná odpověď je, že ta obrazovka do galerie nepatří. V `build.py` je to teď napsané u `SEKCE` komentářem.
+- Navigace je v `MODULY` v `preview/data.js:2154`, ne v `build.py`. Kdo přidává pracoviště do hlavní nabídky, musí upravit obojí.
+- `preview/build.py` má kontrolu `OBRAZOVKY.length` proti souborům na disku? **Nemá.** Počet se nikde neporovnává, takže soubor na disku bez záznamu v `OBRAZOVKY` je tišší chyba než opačná. Kandidát na doplnění, ne provedeno.
+
+### Záznam geometrie se nevynucuje
+
+`mezery` i `kompozice` berou seznam obrazovek z `.view[data-view]` v sestaveném DOM, takže **novou obrazovku obě skutečně obejdou**. Obrazovka bez záznamu se v `preview/mezery.js:1121` a `preview/kompozice.js:1799` spočítá jako `novych` a přeskočí se, místo aby brána spadla. Dnes je stav v pořádku: 41 z 43 pohledů má záznam v obou, chybějí jen `kasa-rok` a `scenarios`, což jsou vysouvací plochy z `PLACHTY`, ne obrazovky, a při zavřených plochách do seznamu nevstupují.
+
+**Přepnout to na pád by dnes bylo bezpečné, ale nebylo to provedeno**, protože když se někde otevře plocha jako `.view[data-view]`, vznikl by falešný červený výsledek. Volba patří člověku: buď se doplní výjimka na `PLACHTY` a pak se to přepne na pád, nebo to zůstane varováním v souhrnu. Zatím je to tichá mezera a je zapsaná tady, aby nevypadala jako hotová věc.
+
 ## Zelený běh před sloučením není zelený běh po sloučení
 
 **Tohle je zapsané, aby to za rok nebylo čteno jako „vše je pokryté“.**
