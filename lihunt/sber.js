@@ -44,10 +44,11 @@ const PRODLEVA_ARES = 500;
 const LIMIT_STRANEK = 3;
 const CERSTVOST_DNU = 14;
 const SHODA_MIN = 0.82;
-const SERPER_MESICNE = 500;
-/* Stropy na beh z cile.json, ne z hlavy: mesicni stopu hlida soucet
-   v li_search_usage (pise ho zapis), behly strop chrani jeden beh
-   pred utekem. 4 behy po 120 je 480, tedy pod mesicnich 500. */
+/* Stropy na beh z cile.json, ne z hlavy. MESICNI STROP NENI
+   TADY: ten hlida public.li_record_search_usage, ktery si bere
+   cislo z li_settings.linkedin_search_monthly a odmítne zapis,
+   az když je prekroceny (20260927020000). Co zbyva tady, jsou
+   behle stropy, aby jeden beh neutekl pred utekem. */
 function strop(cile, klic, vychozi) {
   const n = Math.round(Number(cile[klic]));
   return isFinite(n) && n >= 0 ? n : vychozi;
@@ -934,8 +935,8 @@ async function main(options) {
   const cil = path.join(koren, 'data', 'davka.json');
   fs.mkdirSync(path.dirname(cil), { recursive: true });
   fs.writeFileSync(cil, JSON.stringify(davka, null, 2) + '\n');
-  /* Spotreba placenych zdroju pro zapis: mesicni stopu hlida soucet
-     v li_search_usage, tenhle soubor je vstup pro nej. */
+  /* Spotreba placenych zdroju pro zapis: mesicni strop hlida
+     databaze, tenhle soubor je jen jeji vstup. */
   const mesic = denISO(new Date()).slice(0, 7);
   fs.writeFileSync(path.join(koren, 'data', 'spotreba.json'),
     JSON.stringify({ mesic: mesic, serper: serperCelkem, places: placesCelkem }, null, 2) + '\n');

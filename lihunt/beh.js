@@ -222,7 +222,15 @@ async function proved(client, account, deps={}) {
     };
     const onUsage=async (source,credits=1)=>{
       await assertAllowed();
-      await client.vloz('li_search_usage',[{account,source,month,credits}]);
+      // SPOTREBA JDE SKRZ FUNKCI, NE DO TABULKY. Klient bezi na
+      // service_role, ktery RLS obchazi, takze kontrola v tomhle
+      // souboru by byla obejitelná a nestala by nic.
+      // public.li_record_search_usage si strop precte z
+      // li_settings.linkedin_search_monthly, spocte mesic a
+      // odmítne, až když je prekrocen. Sber ji volá pred tim,
+      // než pošle placený dotaz, takže odmítnutí zastaví běh
+      // dřív, než peníze vyjdou.
+      return client.rpc('li_record_search_usage',{usage_account:account,usage_source:source,usage_month:month,usage_credits:credits});
     };
     const boundedHttp=(url,options={})=>publicHttp(url,{...options,signal:deps.signal});
     const {davka}=retry.length?{davka:retry}:await beforeDeadline((deps.collect||sber)({cile:c,memory:true,onUsage,env,http:boundedHttp,excludeCompanies:existingCompanies.filter(f=>f.discovery_completed_at||f.smazano||f.excluded)}),deps.signal);

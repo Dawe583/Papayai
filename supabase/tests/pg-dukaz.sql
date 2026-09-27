@@ -35,6 +35,14 @@ insert into public.li_leads(id,company_id,full_name,account,stage) values
   ('lead-a','firma-a','Jan A','ucet-a','NEW'),('lead-b','firma-b','Jan B','ucet-b','NEW') on conflict do nothing;
 insert into public.li_settings(key,value,note) values
   ('autopilot_hunt','true'::jsonb,'test'),('hunt_account','"ucet-a"'::jsonb,'test') on conflict do nothing;
+-- Kdo MUZE PSAT do li_search_usage, zmereno PRED blanket grantem
+-- na radku niz. Po nem by uz nikdo nevidel, kdo psal pred nim.
+create temp table opravneni_pred_blanketem(role_name text, insert_ok boolean, update_ok boolean, delete_ok boolean);
+insert into opravneni_pred_blanketem
+select r, has_table_privilege(r,'public.li_search_usage','insert'),
+       has_table_privilege(r,'public.li_search_usage','update'),
+       has_table_privilege(r,'public.li_search_usage','delete')
+  from unnest(array['anon','authenticated','service_role']) as r;
 grant select,insert,update,delete on all tables in schema public to authenticated;
 grant usage,select on all sequences in schema public to authenticated;
 
@@ -170,4 +178,152 @@ select t('smazani leadu ukonci vazbu a nechava zakazku',
   (select count(*) from public.zakazky_leady where lead_id='lead-a') = 0
   and (select count(*) from public.zakazky) = 1,
   'vazeb=' || (select count(*) from public.zakazky_leady)::text || ' zakazek=' || (select count(*) from public.zakazky)::text);
+
+-- 6. MESICNI STROP KREDITU ZA VYHLEDAVANI (20260927020000)
+--
+-- Tohle neni text migrace, je to spustena databaze. Limit si bere
+-- z li_settings.linkedin_search_monthly, pocita spotrebu za mesic
+-- pro dany ucet i sdilene radky bez uctu, a kdyz je prekrocen,
+-- odmitne PRED insertem.
+reset role;
+insert into public.li_settings(key,value,note) values ('linkedin_search_monthly','250'::jsonb,'dukaz')
+  on conflict (key) do update set value=excluded.value;
+delete from public.li_search_usage;
+
+-- Prohlizec nesmi do tabulky, ktera resi penize. `service_role` si vklad
+-- nechava zamerne, protoze nasazena edge funkce je stale o tyden a vola
+-- vloz primo; revok by ji zlomil uprostred behu. Viz komentar v migraci
+-- 20260927020000.
+select t('po migraci nema prohlizec prime vklady do li_search_usage',
+  not exists (select 1 from opravneni_pred_blanketem
+               where role_name in ('anon','authenticated') and (insert_ok or update_ok or delete_ok)),
+  'mereno pred blanket grantem: ' || (select string_agg(role_name||'='||insert_ok::text,', ' order by role_name) from opravneni_pred_blanketem));
+select t('zapis spotreby ma execute jen pro service_role',
+  has_function_privilege('service_role','public.li_record_search_usage(text,text,text,integer)','execute')
+  and not has_function_privilege('anon','public.li_record_search_usage(text,text,text,integer)','execute')
+  and not has_function_privilege('authenticated','public.li_record_search_usage(text,text,text,integer)','execute'),
+  'service_role ano, anon ne, authenticated ne');
+select t('zbytek pro UI ma authenticated, anon ne',
+  has_function_privilege('authenticated','public.li_remaining_search_budget(text,text)','execute')
+  and not has_function_privilege('anon','public.li_remaining_search_budget(text,text)','execute'),
+  'authenticated ano, anon ne');
+select t('limit se cte z li_settings, ne z kodu',
+  public.li_search_credit_limit() = 250, 'limit=' || public.li_search_credit_limit()::text);
+
+set role service_role;
+select (select public.li_record_search_usage('ucet-a','serper','2026-09',100))::text as zbyva1 \gset
+select t('spotreba pod limitem projde a vrati zbytek',
+  :'zbyva1' = '150' and (select count(*) from public.li_search_usage) = 1,
+  'slo 100 z 250, zbyva ' || :'zbyva1');
+select (select public.li_record_search_usage('ucet-a','places','2026-09',100))::text as zbyva2 \gset
+select t('oba placene zdroje se scitaji dohromady, ne zvlast',
+  :'zbyva2' = '50' and public.li_remaining_search_budget('ucet-a','2026-09') = 50,
+  'serper 100 + places 100, zbyva ' || :'zbyva2');
+do $$ begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',51);
+    raise exception 'FAIL  strop neodmitl';
+  exception when check_violation then raise notice 'PASS  strop odmitl (23514)';
+ end;
+end $$;
+select t('odmitnuty pocet se do tabulky nedostal',
+  (select coalesce(sum(credits),0) from public.li_search_usage) = 200
+  and (select count(*) from public.li_search_usage) = 2,
+  'v tabulce 200 kreditu, ne 251');
+-- Kazdy zapis je vlastni prikaz: v jednom `select t(...)` by
+-- planner mohl spocitat detail pred tim, nez podminku, a vysledek
+-- by byl nevim jaky.
+select (select public.li_record_search_usage('ucet-b','serper','2026-09',100))::text as zb1 \gset
+select (select public.li_record_search_usage('ucet-b','places','2026-09',100))::text as zb2 \gset
+select (select public.li_record_search_usage('ucet-b','places','2026-09',50))::text as zb3 \gset
+select t('cizi ucet ma vlastni rozpoct a uctu A se netyka',
+  :'zb1' = '150' and :'zb2' = '50' and :'zb3' = '0'
+  and public.li_remaining_search_budget('ucet-a','2026-09') = 50
+  and public.li_remaining_search_budget('ucet-b','2026-09') = 0,
+  'B zapsal 100+100+50, A porad ma 50');
+select t('prazdny ucet bez sdilenych radku ma cely strop',
+  public.li_remaining_search_budget('ucet-c','2026-09') = 250, 'C ma 250');
+do $$ begin
+  begin
+    perform public.li_record_search_usage(null,'serper','2026-09',1);
+    raise exception 'FAIL  zapis bezu uctu si vytvoril vlastni strop';
+  exception when check_violation then raise notice 'PASS  zapis bezu uctu bere cely mesicni soucet (450 z 450 s B)';
+ end;
+end $$;
+select t('ani radek bezu uctu se do tabulky nedostal',
+  (select count(*) from public.li_search_usage) = 5
+  and (select count(*) from public.li_search_usage where account is null) = 0,
+  'radku celkem 5 (2 u A, 3 u B), z toho bez uctu 0');
+reset role;
+do $$ declare chybovy_kod text; begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-13',1);
+  exception when others then chybovy_kod := sqlstate; end;
+  perform t('spatny mesic ma kod 22023, ne 23514 z CHECKu', chybovy_kod = '22023', 'kod=' || coalesce(chybovy_kod,'zadny'));
+  chybovy_kod := null;
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',101);
+  exception when others then chybovy_kod := sqlstate; end;
+  perform t('vice nez 100 kreditu na radek ma kod 22023 a neproselo', chybovy_kod = '22023', 'kod=' || coalesce(chybovy_kod,'zadny'));
+  chybovy_kod := null;
+  begin
+    perform public.li_record_search_usage('ucet-a','neexistujici','2026-09',1);
+  exception when others then chybovy_kod := sqlstate; end;
+  perform t('neznamy zdroj ma kod 22023 a neproselo', chybovy_kod = '22023', 'kod=' || coalesce(chybovy_kod,'zadny'));
+end $$;
+
+-- Cislo stropu neni v kodu: po zmene nastaveni se chova jinak.
+update public.li_settings set value='205'::jsonb where key='linkedin_search_monthly';
+select t('po zmene li_settings se limit i zbytek zmeni',
+  public.li_search_credit_limit() = 205
+  and public.li_remaining_search_budget('ucet-a','2026-09') = 5,
+  'limit 205, uctu A zbyva 5');
+set role service_role;
+do $$ begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',6);
+    raise exception 'FAIL  novy limit se neporovnal';
+  exception when check_violation then raise notice 'PASS  po zmene limitu 6 kreditu neproslo';
+ end;
+end $$;
+select (select public.li_record_search_usage('ucet-a','serper','2026-09',5))::text as zbyva3 \gset
+select t('presne pod novym limitem projde a zbytek neni zaporny',
+  :'zbyva3' = '0', 'zbyva ' || :'zbyva3');
+reset role;
+update public.li_settings set value='"neni cislo"'::jsonb where key='linkedin_search_monthly';
+select t('klic, ktery neni cislo, pada na vychozich 250 a zbytek se prepocital',
+  public.li_search_credit_limit() = 250
+  and public.li_remaining_search_budget('ucet-a','2026-09') = 45,
+  'limit 250, uctu A zbyva 45');
+set role service_role;
+do $$ begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',46);
+    raise exception 'FAIL  vychozich 250 se neporovnalo';
+  exception when check_violation then raise notice 'PASS  pod vychozimi 250 dalsich 46 kreditu neproslo';
+ end;
+end $$;
+select (select public.li_record_search_usage('ucet-a','serper','2026-09',45))::text as zbyva4 \gset
+select t('pod vychozimi 250 projde az po nulu, ne pres nulu',
+  :'zbyva4' = '0', 'zbyva ' || :'zbyva4');
+reset role;
+set role anon;
+do $$ begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',1);
+    raise exception 'FAIL  anon zapisal spotrebu';
+  exception when insufficient_privilege then raise notice 'PASS  anon zapis spotreby nezvola';
+ end;
+end $$;
+set role authenticated; select u('11111111-1111-4111-8111-111111111111','a@example.test');
+do $$ begin
+  begin
+    perform public.li_record_search_usage('ucet-a','serper','2026-09',1);
+    raise exception 'FAIL  prihlaseny zapisal spotrebu';
+  exception when insufficient_privilege then raise notice 'PASS  prihlaseny zapis spotreby nezvola';
+ end;
+end $$;
+select t('prihlaseny si zbytek precist muze, to je jedine co ziskal',
+  public.li_remaining_search_budget('ucet-a','2026-09') = 0, 'zbyva 0');
+reset role;
 \echo '--- KONEC: skutecny PostgreSQL, ne text ---'

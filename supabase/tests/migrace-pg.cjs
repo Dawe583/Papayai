@@ -83,7 +83,7 @@ const BEZ_ROZSIRENI = /^\s*create extension[^;]*(pg_cron|pg_net)[^;]*;/;
 // byt: staré migrace -> data odpovídající běžícímu datovci -> až pak dvě
 // nové, protože přesně tak to vypadá u Supabase. Kdyby se pustily ve smyce,
 // nestihly by data a poslední krok by neověřoval přesun, který má ověřovat.
-const NOVE = ['20260926190000_li_hunt_po_uctatech.sql', '20260926200000_lead_na_zakazku.sql'];
+const NOVE = ['20260926190000_li_hunt_po_uctatech.sql', '20260926200000_lead_na_zakazku.sql', '20260927020000_li_rozpocet.sql'];
 let soubory = 0;
 let nasazeno = 0;
 try {

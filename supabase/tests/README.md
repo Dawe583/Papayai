@@ -37,14 +37,15 @@ enough. Registered under `prime/brany.js`:
 | `li-delete-guard` | `li-delete-guard-policy-scope.cjs` | the delete guards on `li_accounts` and `li_leads` |
 | `li-hunt-uctaty` | `li-hunt-po-uctatech.cjs` | `20260926190000`: hunt state keyed by account, `hunt_enabled` as the permission, and `lihunt/beh.js` reading and writing only the hunted account's row |
 | `lead-na-zakazku` | `lead-na-zakazku.cjs` | `20260926200000`: `li_lead_to_job` as one transaction, and the UI in `preview/moduly/96-lautomation.js` reporting only what the server confirmed |
-| `migrace-pg` | `migrace-pg.cjs` | **all 44 migrations on a real PostgreSQL**, not on text: it starts its own cluster in a temporary directory, runs every migration in order, seeds data that matches a running database, applies the two new migrations on top of it, and asserts 25 things about behaviour. It then stops and deletes the cluster. Measured on PostgreSQL 17.11: 44/44 migrations, 25/25 assertions. Without `initdb` on the machine it prints `SKIP` with the reason and exits 0, because a silent green would be a lie; everything else is red. |
+| `li-rozpocet` | `li-rozpocet.cjs` | `20260927020000`: the monthly paid-search credit limit enforced in the database. Falls when the function does not read `li_settings.linkedin_search_monthly`, does not compare against it, refuses only after the insert, is reachable by `public`, `anon` or `authenticated`, leaves direct inserts open for `service_role`, or when `lihunt/` writes to `li_search_usage` itself instead of calling `li_record_search_usage`. Runs the real `lihunt/beh.js` against an in-memory database with the same rule: under the limit it records and returns the remainder, over the limit it refuses and nothing lands in the table, and an exhausted month sends zero paid requests. 20 mutated copies in a temporary directory must all fail it. |
+| `migrace-pg` | `migrace-pg.cjs` | **all 46 migrations on a real PostgreSQL**, not on text: it starts its own cluster in a temporary directory, runs every migration in order, seeds data that matches a running database, applies the three new migrations on top of it, and asserts 49 things about behaviour, the newest 24 of them about the credit limit. It then stops and deletes the cluster. Measured on PostgreSQL 17.11: 46/46 migrations, 49/49 assertions. Without `initdb` on the machine it prints `SKIP` with the reason and exits 0, because a silent green would be a lie; everything else is red. |
 
 `migrace-pg` needs three files beside it: `pg-shim.sql` (the parts of the
 Supabase platform a bare PostgreSQL does not have: the `anon` and
 `authenticated` roles, the `auth` schema with `auth.uid()`, `auth.role()` and
 `auth.jwt()`, the allowlist table, `vault`, `net` and `cron.schedule`),
 `pg-data.sql` (three accounts with three owners, three targets, two companies,
-two leads and a hunt that has already run) and `pg-dukaz.sql` (the 25
+two leads and a hunt that has already run) and `pg-dukaz.sql` (the 49
 assertions). The only edit made to the migrations themselves is that the two
 `create extension` lines for `pg_cron` and `pg_net` are dropped, because a bare
 PostgreSQL has no such extensions; the line that does it is in the gate.
@@ -57,9 +58,16 @@ migration does not re-enable a hunt the owner switched off**, two accounts hold
 independent leases, the idempotency key yields exactly one job, the job number
 parses with the same rule as `preview/data.js:5784`, a foreign owner is refused
 with `42501`, an empty key with `22023`, and `anon` cannot call the function at
-all. Both of the review findings from 26 September are covered here, and both
-were confirmed by mutation: reintroducing `ZAK 2026-001` and deleting the
-`hunt_decided` guard each turn this gate red.
+all. The monthly credit limit is proved the same way: under the limit a write
+goes through and returns the remainder, over the limit it raises `23514` and
+**nothing lands in the table**, the limit follows `li_settings` and changes
+behaviour when the key is changed to another number or to something that is not
+a number, a write without an account draws on the whole month so the cap cannot
+be sidestepped by omitting the column, and neither `anon` nor `authenticated`
+can call the writing function. Both of the review findings from 26 September are
+covered here, and both were confirmed by mutation: reintroducing `ZAK 2026-001`
+and deleting the `hunt_decided` guard each turn this gate red. Removing the
+comparison in `20260927020000` turns it red too, with `FAIL  strop neodmítl`.
 
 ## Deployment contract
 

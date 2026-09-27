@@ -298,6 +298,16 @@ function pamet(stavy, { leaky = false } = {}) {
         radek.run_number = (radek.run_number || 0) + 1;
         return radek.run_token;
       }
+      if (name === 'li_record_search_usage') {
+        /* Od 20260927020000 beh nepsie do li_search_usage primo,
+         * ale skrz serverovou funkci, ktera sama hlida strop.
+         * Fixture zapisuje radek, aby se dalo rict, co doslo do
+         * tabulky, a kontroluje rozsah, ktery ma radek nest. */
+        assert.ok(args.usage_credits >= 1 && args.usage_credits <= 100, 'one usage row carries 1 to 100 credits');
+        assert.ok(/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(args.usage_month), 'usage month is YYYY-MM');
+        db.li_search_usage.push({ account: args.usage_account, source: args.usage_source, month: args.usage_month, credits: args.usage_credits });
+        return 0;
+      }
       assert.equal(name, 'li_finish_hunt');
       const radek = stavy.find(s => s.account === args.account_key);
       if (!radek || radek.run_token !== args.run_token) return false;

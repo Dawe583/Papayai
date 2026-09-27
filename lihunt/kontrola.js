@@ -1,34 +1,38 @@
-/* Lov hledani, přehled spotřeby placených zdrojů.
+/* Lov hledani, prehled mesicnih rozpoctu placenych zdroju.
  *
- * Secte mesicni spotrebu placenych zdroju v li_search_usage a porovna
- * ji vypíše pro diagnostiku. Papayai spotřebu neomezuje; při vyčerpání
- * kreditu skončí provider chybou a další běh funguje po výměně klíče.
+ * Strop se dnes hlida v databazi, ne tady: zapis spotreby jde
+ * skrz public.li_record_search_usage, ktery si cislo bere z
+ * li_settings.linkedin_search_monthly a odmitne, az kdyz je
+ * prekroceny (20260927020000). Kontrola ho tady jen cte, aby
+ * beh vedel predem, kolik jeste zbiva, a aby se dalo rict, ktery
+ * limit vlastne plati. Cislo stropu se v kodu nenachazi a
+ * nesmi ho sem nikdo pridat: vlastnik ho meni v li_settings.
  *
  * Pouziti:  HUNT_SUPABASE_URL=... HUNT_SUPABASE_KLIC=... node lihunt/kontrola.js
  *
- * Klic tu smi byt, protoze tenhle krok jen CTE soucty (dva SELECTy).
- * Zadny zapis, zamerne: kdo kontroluje rozpocet, nesmi mit duvod
- * sahnout jinam. V workflow bezi prvni a sber s auditem na nem visi.
- * Bez tajemstvi konci nulou: kontrolovat neni co a beh jine vetve
- * (nasucho) tim nepadne. */
+ * Klic tu smi byt, protoze tenhle krok jen CTE soucty a dva
+ * readonly RPC. Zadny zapis, zamerne: kdo kontroluje rozpocet,
+ * nesmi mit duvod sahnout jinam. V workflow bezi prvni a sber s
+ * auditem na nem visi. Bez tajemstvi konci nulou: kontrolovat
+ * neni co a beh jine vetve (nasucho) tim nepadne. */
 
 'use strict';
 
-async function soucet(url, key, zdroj, mesic) {
-  const r = await fetch(url + '/rest/v1/li_search_usage?select=id' +
-    '&source=eq.' + zdroj + '&month=eq.' + mesic + '&limit=1', {
+/* Dve read-only funkce misto dvou selectu na tabulku: obe ctou
+   stejny limit a stejne radky, takze cislo, ktere tady vypise,
+   je cislo, ktere brana na konci dne pusti. */
+async function cti(url, key, jmeno, args) {
+  const r = await fetch(url + '/rest/v1/rpc/' + jmeno, {
+    method: 'POST',
     headers: {
       apikey: key,
       Authorization: 'Bearer ' + key,
-      Prefer: 'count=exact',
-      Range: '0-0'
-    }
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(args || {})
   });
-  if (!r.ok) throw new Error('soucet ' + zdroj + ' (' + r.status + ')');
-  const rozsah = r.headers.get('content-range') || '';
-  const n = parseInt(String(rozsah).split('/')[1], 10);
-  if (isFinite(n)) return Math.max(0, n);
-  throw new Error('soucet ' + zdroj + ' bez Content-Range');
+  if (!r.ok) throw new Error(jmeno + ' (' + r.status + ')');
+  return r.json();
 }
 
 async function main() {
@@ -38,17 +42,32 @@ async function main() {
     console.log('KONTROLA bez klice neni co secist, poustim dal.');
     process.exit(0);
   }
-  const t = new Date();
-  const mesic = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
-  for (const par of [['serper'],['places']]) {
-    let utraceno = 0;
-    try {
-      utraceno = await soucet(url, key, par[0], mesic);
-    } catch (e) {
-      console.log('KONTROLA soucet se nedal precist: bez cisla se neutraci, stop.');
-      process.exit(1);
-    }
-    console.log('KONTROLA ' + par[0] + ': ' + utraceno + ' zaznamenanych pozadavku za ' + mesic + '.');
+  // Stejny mesic, ktery si posila Lov (lihunt/beh.js:195) a ktery
+  // ma i databaze ve vychozi hodnote: mistni cas by na patek vecer
+  // ukazal jiny mesic nez brana, ktera zapis odmítne.
+  const mesic = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+  // Bez uctu se ptá na cely mesic, ktery je vzdy horší odhad
+  // nez uctovy, takze kontrola nikdy nepodcení.
+  const ucet = String(process.env.HUNT_UCET || '').trim() || null;
+  let strop, zbyva;
+  try {
+    strop = await cti(url, key, 'li_search_credit_limit', {});
+    zbyva = await cti(url, key, 'li_remaining_search_budget', { account_key: ucet, usage_month: mesic });
+  } catch (e) {
+    console.log('KONTROLA rozpocte se nedal precist: bez cisla se neutraci, stop: ' + String((e && e.message) || e));
+    process.exit(1);
+  }
+  strop = Number(strop); zbyva = Number(zbyva);
+  if (!isFinite(strop) || !isFinite(zbyva)) {
+    console.log('KONTROLA rozpocte se nedal precist: bez cisla se neutraci, stop.');
+    process.exit(1);
+  }
+  console.log('KONTROLA ' + mesic + ': strop ' + strop + ' kreditu, zbyva ' + zbyva +
+    ' (' + (strop - zbyva) + ' spotrebovano). Limit je li_settings.linkedin_search_monthly, ' +
+    'neni v tomto kodu.');
+  if (zbyva <= 0) {
+    console.log('KONTROLA mesicni rozpoct je vycerpan, dalsi placeny dotaz by databaza odmitla, stop.');
+    process.exit(1);
   }
   process.exit(0);
 }

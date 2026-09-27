@@ -39,6 +39,14 @@ function memory(config={},companies=[],accounts,stavy) {
         if(!row||!row.hunt_enabled)return null;
         return row.run_token;
       }
+      if(name==='li_record_search_usage'){
+        // Od 20260927020000 spotreba nechazi do tabulky primo, ale
+        // skrz serverovou funkci, ktera hlida strop. Fixture zapisuje
+        // radek, aby se dalo rict, co do tabulky doslo.
+        assert.ok(args.usage_credits>=1&&args.usage_credits<=100,'one usage row carries 1 to 100 credits');
+        db.li_search_usage.push({account:args.usage_account,source:args.usage_source,month:args.usage_month,credits:args.usage_credits});
+        return 0;
+      }
       assert.equal(name,'li_finish_hunt');finishes.push(args);return true;
     },
     async vloz(table,rows){assert.notEqual(table,'li_jobs','discovery must never create outgoing jobs');writes.push({table,rows:structuredClone(rows)});db[table].push(...structuredClone(rows));},

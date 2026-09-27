@@ -96,6 +96,15 @@ async function vloz(url, key, tabulka, radky) {
   }
 }
 
+/* Serverova funkce misto vlozu do tabulky. Je to jedina cesta,
+   kterou vi, ze prochazi strop. */
+async function rpc(url, key, jmeno, args) {
+  return dotaz(url, key, '/rest/v1/rpc/' + jmeno, {
+    method: 'POST',
+    body: JSON.stringify(args)
+  });
+}
+
 async function main() {
   const zdroj = process.argv[2] ||
     path.join(__dirname, 'data', 'davka.json');
@@ -171,24 +180,55 @@ async function main() {
     console.log('ZAPIS vlozeni selhalo, koncim kodem 1.');
     process.exit(1);
   }
-  /* Spotreba placenych zdroju do li_search_usage: mesicni strop se
-     hlida souctem, ne odhadem. Jeden radek za dotaz, ucet prazdny
-     (spolecny lov). Serper i Places, kazdy svuj zdroj. */
+  /* Spotreba placenych zdroju. Jde skrz
+     public.li_record_search_usage, ne vlozem do tabulky: mesicni
+     strop se dnes hlida v databazi, ne v tomhle souboru, a
+     klient bezi na service_role, ktery RLS obchazi, takze
+     kontrola tady by byla obejitelná. Ucet je prazdny (spolecny
+     beh z prikazové radky), serper i places mají kazdý svůj
+     zdroj a radek nese az 100 kreditu, takže soucet jde po
+     kouscich. Kdyz strop odmitne, je to chyba behu, ne ticho:
+     penize u placeneho zdroje uz jsou a ucetní zaznam o nich
+     nesmi chybet. */
+  let spotreba = null;
   try {
-    const spotreba = JSON.parse(fs.readFileSync(
+    spotreba = JSON.parse(fs.readFileSync(
       path.join(path.dirname(zdroj), 'spotreba.json'), 'utf8'));
-    const radky = [];
-    [['serper', spotreba.serper], ['places', spotreba.places]].forEach(function (par) {
-      const pocet = Math.max(0, Math.min(2000, Math.round(Number(par[1]) || 0)));
-      for (let i = 0; i < pocet; i++) {
-        radky.push({ source: par[0], month: String(spotreba.mesic) });
+  } catch (e) { /* davka bez sberu nema spotrebu, to neni chyba */ }
+  if (spotreba && spotreba.mesic) {
+    const zdroje = [['serper', spotreba.serper], ['places', spotreba.places]];
+    const pocet = function (par) {
+      return Math.max(0, Math.min(2000, Math.round(Number(par[1]) || 0)));
+    };
+    let zapsano = 0;
+    try {
+      for (let d = 0; d < zdroje.length; d++) {
+        let zbyva = pocet(zdroje[d]);
+        while (zbyva > 0) {
+          const kus = Math.min(100, zbyva);
+          const vLimitu = await rpc(url, key, 'li_record_search_usage', {
+            usage_account: null,
+            usage_source: zdroje[d][0],
+            usage_month: String(spotreba.mesic),
+            usage_credits: kus
+          });
+          zapsano += kus;
+          zbyva -= kus;
+          console.log('ZAPIS spotreba ' + zdroje[d][0] + ': ' + kus +
+            ' kreditu, v mesicním limitu zbývá ' + vLimitu + '.');
+        }
       }
-    });
-    if (radky.length && spotreba.mesic) {
-      await vloz(url, key, 'li_search_usage', radky);
-      console.log('ZAPIS spotreba: radku ' + radky.length + ' za ' + spotreba.mesic + '.');
+    } catch (e) {
+      let pozadovano = 0;
+      for (let d = 0; d < zdroje.length; d++) pozadovano += pocet(zdroje[d]);
+      console.log('ZAPIS spotreba za ' + spotreba.mesic + ' odmitnuta na ' +
+        (pozadovano - zapsano) + ' kreditu: ' +
+        String((e && e.telo && e.telo.message) || (e && e.message) || e));
+      console.log('ZAPIS penize u placeneho zdroje uz jsou, ucetní zaznam ne. ' +
+        'Zvedni li_settings.linkedin_search_monthly a beh zopakuj.');
+      process.exit(1);
     }
-  } catch (e) { /* bez spotreby se davka stejne zapsala */ }
+  }
   console.log('ZAPIS hotovo: firem ' + noveFirmy.length + ', lidi ' + noviLide.length + '.');
 }
 
