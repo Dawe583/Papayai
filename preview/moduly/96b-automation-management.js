@@ -65,6 +65,30 @@
     var auth=E.ucet;
     return window.fetch(auth.adresa() + '/rest/v1/rpc/li_set_outreach_mode',{method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json'},body:JSON.stringify({account_key:account,enabled:enabled})}).then(function (r) {
       if (r.status===404) {
+        // SDILENA TABULKA, NE NASTAVENI JENOHRACE. Tenhle blok zapisuje
+        // do li_settings a je to psani, ktere nesmi byt tiche.
+        // CO: li_settings je jedna radka na klic, ne na cloveka.
+        // 0015_li_schema.sql:281-285 ji ma jako (key text primary key,
+        // value jsonb, note), takze on_conflict=key v tomhle requestu
+        // prepise TENHLEZ globalni radek pro vsechny, kdo ho maji.
+        // KDO SMI PSAT: kazdy prihlaseny, ktery je v seznamu povoleni.
+        // Politika pis_li_settings je "for all to authenticated" s
+        // public.je_nas() (20260926161000:233-234) a je_nas() je
+        // "jsi na seznamu" (0002_prihlaseni.sql:70-82), NE "jsi to ty".
+        // PROC TO NI JE OPRAVA V TOMHLE SOUBORU: pricina je politika.
+        // Tady je jen vliv. Zmenit to bez rozhodnuti by znamenalo vypnout
+        // prepis, coz je vetsi zloda: Lov by si nastaveni neprecetl.
+        // sloupec owner_user_id na li_settings neexistuje a migrace
+        // 20260926180000:180-195 ho zamerne nepridala, protoze stejne
+        // limity cte server na 4 mistech (li_setting_int 0016:20-23,
+        // li_remaining_budget 20260919120000:162-166, li_claim_hunt
+        // 20260919120000:362-364, li_discovery_tick 20260919220000:63-64)
+        // a per-ucet kopie by rozdelila strop na jedne schrance.
+        // MERENO: migrace 20260926180000:194 rika, ze dnes tyhle radky
+        // cte trojice cely, a plan-1.0.2.md bod 2.6 uvadi, ze David
+        // muze prepsat lov Maxovi. Rozhodnuti, kdo ma psat, je
+        // vlastnikovo: tasks/plan-1.0.2.md Vlna 2 bod 2.6 (a) vlastnik per
+        // ucet, nebo (b) zustane sdilene a zapsane.
         var rows=[{key:'hunt_account',value:account},{key:'autopilot_hunt',value:enabled},{key:'autopilot_invite',value:enabled},{key:'autopilot_message',value:false}];
         if (enabled) rows.push({key:'autopilot_stop',value:false});
         return window.fetch(auth.adresa() + '/rest/v1/li_settings?on_conflict=key',{method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer ' + auth.token(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).then(function (saved) {
@@ -240,6 +264,29 @@
       if (config.mode === 'services' && (!config.regions.length || config.regions.length > 10 || config.regions.some(function (r) { return r.length > 100; }))) throw new Error('Enter 1 to 10 regions, up to 100 characters each.');
       ['tydenniLimit','serperNaBeh','serperMesicne','placesNaBeh','placesMesicne'].forEach(function (key) { delete config[key]; });
       var account=value(f,'huntAccount');
+      // DRUHY ZAPIS DO TEHOZ SDILENEHO STROJE, stejny jako ve
+      // setOutreachMode vyse, a tento prepise vetsi kus: nejen
+      // hunt_account, ale CELE hunt_config najednou, vcetne
+      // serviceIds, regions, mode a intervalHours.
+      // KDO SMI PSAT: kazdy prihlaseny ze seznamu povoleni, protoze
+      // pis_li_settings je "for all to authenticated using
+      // (public.je_nas())" (20260926161000:233-234) a je_nas() znamena
+      // "jsi na seznamu", NE "jsi to ty" (0002_prihlaseni.sql:70-82).
+      // Dnes tyto radky prepise kazdy, kdo je na seznamu povoleni;
+      // migrace 20260926180000:194 meri trojici cely a plan-1.0.2.md
+      // bod 2.6 uvadi, ze David takhle prepsal lov Maxovi.
+      // PROC SE TO NECHAVA BYT JAKO JE: oprava je v politice, ne
+      // tady. sloupec owner_user_id na li_settings v repu neni
+      // (0015_li_schema.sql:281-285 ma jen key, value, note) a
+      // 20260926180000:180-195 ho zamerne nepridala. Kdyby ho
+      // pridala, stejne limity by prestaly byt jednoho stropu, protoze
+      // je cte server na 4 mistech (li_setting_int 0016:20-23,
+      // li_remaining_budget 20260919120000:143-168, li_claim_hunt
+      // 20260919120000:362-364, li_discovery_tick 20260919220000:63-64).
+      // Tlak na tohle misto bez migrace by znamenal jen schovat
+      // prepis, coz je vetsi zloda nez viditelny.
+      // ROZHODNI VLASTNIK: tasks/plan-1.0.2.md Vlna 2 bod 2.6,
+      // (a) vlastnik per ucet, nebo (b) zustane sdilene a zapsane.
       return window.fetch(u.adresa() + '/rest/v1/li_settings?on_conflict=key', {method:'POST',headers:{apikey:u.klic(),Authorization:'Bearer ' + u.token(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{key:'hunt_account',value:account},{key:'hunt_config',value:config}])}).then(function (r) {
         if (!r.ok) throw new Error('Could not save hunting settings (HTTP ' + r.status + ').');
         return setOutreachMode(account,true);

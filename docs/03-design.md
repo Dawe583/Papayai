@@ -337,6 +337,10 @@ appka je hlavní stav a měří ji `preview/projdi.js` vlastním průchodem.
 **Patnáct hodnot. Dvanáct neutrálních a jedna akcentní ve dvou tónech.**
 Nic víc. Kdyby měla přibýt druhá barva, zapíše se to sem, ne do CSS.
 
+**Výjimka je jedna a je zapsaná:** tři stavové odstíny v oddílu Stavové
+barvy níž, devět hodnot na skin. Bez ní je věta „nic víc" nepravdivá,
+protože `preview/etalon.css` je od 20. srpna obsahuje.
+
 ### Neutrální stupnice: MUI grey
 
 Přebírá se `_mui_material/package/colors/grey.js`, deset kroků, plus
@@ -405,16 +409,78 @@ tedy jednu setinu nad laťkou. MUI v tmavém režimu akcent zesvětlí na
 #90caf9 a dá 12.00:1. Appka má skin Noc na plné černé, takže rezerva
 jedné setiny je nepoužitelná.
 
+### Stavové barvy
+
+Výjimka z pravidla "jen jedna akcentní barva", psaná ručně a ne
+odvozená. Tři stavy mají vlastní odstín, plnou i tichou podobu, tedy
+devět hodnot na skin. Deklaruje je `preview/etalon.css` v bloku AKCENT
+A STAVOVÉ BARVY, Dni na řádcích 566 až 574, Noc na 582 až 590, a tuš na
+plné stavové ploše doplní `preview/knihovna.css` na 141 až 143.
+
+| Stav | Plná (Den / Noc) | Tichý podklad (Den / Noc) | Text na něm (Den / Noc) |
+| --- | --- | --- | --- |
+| úspěch | `#17c964` / `#45d483` | `#e8faf0` / `#095028` | `#0e793c` / `#a2e9c1` |
+| varování | `#f5a524` / `#f7b750` | `#fefce8` / `#62420e` | `#936316` / `#fbdba7` |
+| pozor | `#f31260` / `#f54180` | `#fee7ef` / `#610726` | `#a2003c` / `#faa0bf` |
+
+Tuš na plné stavové ploše je ve všech třech případech `#000000`. Je to
+odchylka od HeroUI, který u pozoru bere natvrdo bílou: bílá na `#f31260`
+dává 4.14:1 a padá pod laťku 4.5:1 z oddílu Přístupnost, černá na téže
+ploše dává 5.07:1. Stejnou odchylku a stejné dvojici čísel má
+`preview/knihovna.css` ve svém úvodu k těmto třem tokenům.
+
+Kontrasty tichých párů, spočtené podle WCAG: Den 5.07:1, 5.03:1 a
+6.88:1, Noc 6.83:1, 6.85:1 a 6.92:1. Všech šest nad laťkou, dvě z nich
+bez rezervy.
+
+**Tato výjimka platí, protože plní čtyři podmínky, které neutrální
+stupnice i akcent nesplňují:**
+
+1. **Nese stav, ne výzdobu.** Hodnota se objeví jen tam, kde element
+   nese význam (hotovo, chyba, vypršelo), a ne jako pozadí. Není jí
+   dovoleno zdobit.
+2. **Nikdy nesoutěží s akcentem.** Nasazuje se výhradně pojmenovaným
+   modifikátorem `.uspech`, `.varovani`, `.pozor` na součástce, kdežto
+   akcent drží vybraný stav, zaostření a hlavní tlačítko. Obojí zároveň
+   v jednom prvku nevystoupí, takže plocha má v každém okamžiku nejvýše
+   jednu platnou hue.
+3. **Stejný původ jako zbytek kůže.** Pocházejí z HeroUI, stejně jako
+   rádius, dělicí linka a krytí stavů, tedy nepřibývají cizí systém.
+4. **Jsou měřitelné stejnou latkou.** Každá dvojice podklad a text má
+   spočtený kontrast, jak je tomu u všech ostatních hodnot.
+
+**Co tím paleta ztrácí, a je to zapsané, ne odložené.** Nadpisek
+tohle oddílu říká patnáct hodnot. To počítá neutrální stupnici a akcent
+jednou; stavové hodnoty jsou jiné, protože oba skiny mají vlastní
+odstín. Devět na každý, tedy osmnáct nových, a v paletě je jich
+třicet tři. Hue se z jednoho zvedne na čtyři: modrá 210, oranžová 37,
+zelená 146 a růžová 338, spočteno převodem rgb na hsl. To je vědomá
+daň a daň se počítá zde, ne někde v CSS.
+
+**Kůže Surface tuto výjimku ruší.** `body.plochy` v
+`preview/surface.css` přepíše všech devět hodnot na čisté šedé
+(řádky 117 až 119 ve Dni, 129 až 131 v Noci) a stav v této kůži čte
+jen podklad a text, ne hue. Výjimka tedy platí pro sklo, pro Surface
+neplatí, a je to jiná volba, ne chyba.
+
+**Tato výjimka vyrovnává dluh, ne přidává jeden.** Oddíl níž volal
+zápis stavové barvy jako podmínku, a to splnilo se v kódu a nikdy se
+nesplnilo na papíře.
+
 ### Co se nepřebírá
 
 MUI má šest sémantických barev (primary, secondary, error, warning,
-info, success) a HeroUI také šest. **Nepřebírá se ani jedna kromě
-primary.** Minimalismus znamená málo barev a šest hue je pravý opak.
+info, success) a HeroUI také šesť. **Nepřebírá se ani jedna kromě
+primary a tří stavových z odstínu výše.** Z šesti zbývá sekundární a
+info. Minimalismus znamená málo barev a šest hue je pravý opak; tři
+z šesti proti němu stojí, ale jen jako stav, viz výše.
 
-Závažnost se proto nekreslí barvou. Chyba, varování a úspěch se
-poznají slovem, ikonou a umístěním, přesně jako dneska. Alert má podklad
-grey 100, obrys grey 300 a ikonu v barvě textu. Kdo bude chtít červenou
-u nevratné akce, ať to zdůvodní a zapíše sem, ne ať to udělá.
+Závažnost se kreslí barvou, ale jen jako stav, ne jako výzdoba: jen tam,
+kde element nese význam, a to pojmenovaným modifikátorem na součástce.
+**Nepřebírá se sekundární, info a žádná dekorativní použití.** Kdo
+bude chtít červenou u nevratné akce, ať použije `pozor`, ne novou
+barvu; kdo bude chtít stavovou barvu jako pozadí stránky, ať si to
+zapíše sem, ne ať to udělá.
 
 ### Rozpor s tím, co je 20. srpna v CSS, a jak se řeší
 

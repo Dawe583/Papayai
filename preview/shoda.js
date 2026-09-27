@@ -649,12 +649,27 @@ if (require.main === module) (async () => {
       .filter(v => v.dataset.view !== 'rejstrik')
       .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view })));
 
-  // Detail zakázky a detail klienta se bez id kreslí jako prázdno.
+  /* Detail zakázky a detail klienta se bez id kreslí jako prázdno.
+     KLIENT-PLUS TADY BYL DO 27. ZÁŘÍ VYPUŠTĚNÝ A BRÁNA HO MIMOCHODILA.
+     Seznam obrazovek se čte z DOM (výše), takže klient-plus v něm byl a
+     šel do porovnání, jen ARG pro něj bylo null: jdi('klient-plus')
+     vykreslil prázdno a prázdno na 402 sedí na prázdnu na 1440, takže
+     brána hlásila 0 rozdílů ze 41 obrazovek a nula byla klamná.
+     NAMĚŘENO 27. ZÁŘÍ: před 3136 porovnaných vzorků, po 3138, z toho
+     na Client plus 45 v Den a 45 v Noc (před tím 0), a rozdílů pořád 0,
+     brána tedy zelená exit 0. O samotné klient-plus izolovaně (jen
+     klient-plus) brána hlásila 6 tvarových rozdílů, všech na barvě
+     popředí tlačítek kontaktu; po 4 s v klidu zmizely všechny, tedy
+     šlo o barvu uprostřed přechodu a ne o rozdíl mezi telefonem a
+     stolem. Důvod id je stejný jako u zakazky a klienta a totéž mají
+     kompozice.js:1566, mezery.js:902 a stul.js:753, tedy čtyři brány
+     sdílejí jedno a stejné pravidlo. */
   const ARG = await p.evaluate(() => {
     const D = window.Etalon.data;
     return {
       zakazka: (D.zive()[0] || D.db.zakazky[0] || {}).id || null,
-      klient: (D.db.klienti[0] || {}).id || null
+      klient: (D.db.klienti[0] || {}).id || null,
+      'klient-plus': (D.db.klienti[0] || {}).id || null
     };
   });
 

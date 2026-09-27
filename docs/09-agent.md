@@ -428,6 +428,167 @@ se seznamem domén, ze kterých agent čte, s účelem a s kontaktem pro námitk
 Přesně tohle čeká EDPB v návrhu pokynů 03/2026 jako náhradu za individuální
 informování podle článku 14.
 
+### Kód proti tomuhle oddílu: pomocník na vlastním PC
+
+Níže je zapsán fakt, ne rozhodnutí. Nikdo v repu nerozhodl, jak se má s tím
+naložit, a tento zápis to nerozhodne za něj.
+
+**Co kód dělá.** `pomocnik/smycka.js` v živém režimu (`--live`, jinak se na
+LinkedIn nesáhne) volá dvě metody, které klikají. `smycka.js:169`
+`prohlizec.pozvi(lead.linkedin_url, beforeSend)` a `smycka.js:173`
+`prohlizec.zprava(...)`. Uvnitř `pomocnik/prohlizec.js` je to přesně tohle:
+
+| Řádek | Co se děje |
+| --- | --- |
+| `pomocnik/prohlizec.js:40` | `launchPersistentContext` na profilový adresář, tedy přihlášená relace |
+| `:52` | `goto('https://www.linkedin.com/feed/')` |
+| `:58` | `goto(profilUrl(url))`, navigace na profil cizí osoby |
+| `:74` | `click()` na Connect |
+| `:75` | čeká na dialog pozvánky |
+| `:78` | hledá tlačítko „Send without a note" / „Odeslat bez poznámky" |
+| `:80` | `send.click()`, pozvánka je odeslaná |
+| `:97` | `click()` na Message, otevře konverzaci |
+| `:113` | `editor.fill(text)`, doplní text do editoru |
+| `:115` | `click()` na tlačítko Send / Odeslat |
+| `:116` | `waitForFunction` ověřuje, že zpráva opravdu odešla |
+| `:129`-`:151` | `prectiSchranku` obchází profily a hledá odpovědi |
+
+Není to skript bez pojistek. `smycka.js:161`-`:167` (`beforeSend`) zapíše
+lokální doklad pokusu, zavolá `li_begin_job` a když databáze nedovolí, klik se
+nestihne. `:175` vyžaduje `poslano === true`. `prohlizec.js:104` odmítne prázdnou
+text nebo nedoplněnou šablonu, `:106`-`:110` zastaví, když na poslední zprávu
+už někdo odpověděl. `profilUrl` (`:28`-`:32`) přijímá jen `https`,
+`linkedin.com` a `/in/<slug>`, aby se do relace nedostala cizí adresa.
+Pojistky chrání proti chybnému cílovi a proti dvojitému odeslání. **Žádná
+z nich neřeší, jestli to smí.**
+
+**Co to je zakázané.** Tři věci, každá zapsaná jinak v repu:
+
+* **Tento oddíl, `:391`-`:392`.** Červené pásmo, „Cokoli za přihlášením,
+  cokoli s anti-bot ochranou, LinkedIn, Facebook." Kód dělá přesně první dvě
+  věci z toho seznamu a je to třetí.
+* **`docs/36-leadautomatizace.md:238`-`:242`.** „Postavit LinkedIn robota do
+  téhož repozitáře, který tohle pravidlo nese, není kompromis, je to jeho
+  zrušení." Tato věta mluví o Cestě 1, GitHub Actions z datového centra,
+  ne o pomocníkovi na vlastním PC. Není tedy výslovně o něm.
+* **LinkedIn User Agreement 8.2.13**, účinné od 3. 11. 2025
+  (https://www.linkedin.com/legal/user-agreement): zakazuje „Use bots or other
+  unauthorized automated methods to access the Services, add or download
+  contacts, send or redirect messages, create, comment on, like, share, or
+  re-share posts, or otherwise drive inauthentic engagement". Klik na Connect
+  i na Send přes přihlášenou relaci je doslovně tohle. LinkedIn autorizuje
+  automatický přístup jen přes vlastní partnerské a API programy, pomocník mezi
+  ně nepatří. `headless: false` právní charakter nemění, jde pořád o
+  neautorizovanou automatickou metodu. Důsledek je podle LinkedInu omezení
+  nebo zákaz účtu, a ten nese vlastník, ne repozitář.
+
+**Že je to vědomá výjimka, není nikde zapsáno.** Prošel jsem `docs/`,
+`lihunt/README.md`, `pomocnik/README.md`, `pomocnik/README-HELPER-SETUP.md`,
+`docs/16-backlog.md` a `tasks/`. Hledal jsem `výjimka`, `povolení`, `vědomě`,
+`odchylka`, `souhlas`, `risk`, `LinkedIn`. Nenašel jsem ani jednu větu, která
+by říkala, že pomocník je vědomá výjimka z červeného pásma, a ani jednu, která
+by říkala, že LinkedIn je v pořádku. Co v repu je, jsou jen dvě věty, které
+pomocníka neřeší: `pomocnik/README.md:1`-`:5` a
+`docs/linkedin-automation-verification.md:1`-`:5` popisují, že pomocník
+využívá „svou LinkedIn relaci" a „vlastní oddělený profil", což je popis
+fungování, ne souhlas s pravidlem. `docs/linkedin-automation-verification.md:63`-`:66`
+přiznává, že skutečné odeslání ani odpověď dosud nebyly ověřeny, takže
+zaznamenaný stav je nulové riziko, ne nulové riziko v kódu. Závěr
+`scratchpad/plan-1.0.2/vnejsi-rizika.md:19` to pojmenovává stejně: „chybějící
+rozhodnutí vlastníka, ne chyba kódu".
+
+**Vedlejší nález k větu „zadrátovaná do kódu, ne do promptu" (`:381`).** Tuto
+větu jsem nemohl potvrdit. Žádný seznam v kódu neodmítá Facebook ani LinkedIn
+(0 výskytů v `hunter/`, `lihunt/`, `prime/`). Co existuje, je kladný seznam
+zdrojů v `hunter/zdroje/`, kde je adresa každého zdroje napsaná napevno,
+takže nový zdroj se musí doplnit do souboru. To je opatrnost, ne zákaz, a
+pomocníka vůbec nechytá. `lihunt/` na LinkedIn nesahá (0 výskytů `li_at`,
+`JSESSIONID`, `csrfToken`; jde přes Serper), takže kladný seznam plní svůj účel
+jen náhodou. Znění „zadrátované do kódu" tedy popisuje záměr, ne mechanismus.
+
+**Co z toho plyne a koho je to.** Rozhodnutí je lidské a nebylo učiněno.
+Varianty stejné, jak jsou zapsané v `tasks/plan-1.0.2.md`, Vlna 2, bod 2.1:
+(a) zastavit posílání a nechat pomocníka číst, (b) pokračovat vědomě a zapsat
+výjimku s důvodem, (c) nechat celou automatizaci stát. Dokud není vybrána
+žádná, je každá práce na Lovu stavěná na chybějícím rozhodnutí.
+
+### Druhý konflikt, jiné pravidlo: cizí profil do NVIDIA
+
+Tohle je jiné než červené pásmo, a proto stojí odděleně. **Červené pásmo
+`:391` tady porušeno není**: `lihunt/` na LinkedIn nesahá přímo, text profilu
+bere třetí stranou přes Serper (`lihunt/sber.js:5`, `lihunt/README.md:24`-`:26`).
+Problém je jiného druhu a v repu zatím není zapsaný vůbec.
+
+**Co přesně letí.** `lihunt/profile-research.js:68` načte text profilu ze
+`scrape.serper.dev`, `:69` ho zkrátí na 30 000 znaků a uloží do `research.text`.
+Ten se v `:116`-`:117` vloží do těla požadavku a `:118` z něj udělá
+`JSON.stringify(payload)` v promptu:
+
+| Řádek | Pole, které odchází do NVIDIA |
+| --- | --- |
+| `lihunt/profile-research.js:116` | `expected_person`, jméno cizí osoby |
+| `:116` | `expected_company`, firma |
+| `:116` | `profile`, tedy `text`: až 30 000 znaků surového textu LinkedIn profilu |
+| `:117` | `website.text`, až 14 000 znaků textu webu firmy |
+| `:117` | `audit`, nálezy auditu webu |
+| `:38` | `POST https://integrate.api.nvidia.com/v1/chat/completions`, klíč `PAPAYAI_NVIDIA_KEY` (`:110`) |
+
+Tytěž data jdou druhou cestou přes databázi, aby se vešla do limitu Edge
+Function: `supabase/functions/li-discovery/index.ts:128` předá tělo do RPC
+`li_nvidia_exchange`, a `supabase/migrations/20260919260000_li_nvidia_long_queue.sql:21`-`:26`
+je pošle na stejnou adresu přes `pg_net`. Tato migrace tělo v `:11`-`:17`
+kontroluje jen na model, `reasoning_effort`, počet zpráv a velikost do 64 kB.
+**Obsah ne kontroluje vůbec.** Klíč zůstává ve Vaultu (`:18`-`:20`), což je
+správně a na věci nic nemění.
+
+**Jestli to jsou osobní údaje, ano.** Jméno cizí osoby plus třicet tisíc
+znaků jejího veřejně dostupného profilu je osobní údaj identifikovatelné
+osoby podle GDPR. Veřejná dostupnost profilu není souhlas ani zpracovávání, a
+souhlas vlastníka obsahu tu není ani u LinkedInu, kde je to seznam zákazů
+vedle. Text webu firmy osobní údaj není.
+
+**Co to zakazuje.** NVIDIA API Trial Terms of Service, revize 19. 9. 2025
+(https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf),
+bod 4.3: „Unless expressly permitted by an API Service, you will not upload any
+personal information relating to an identifiable individual, financial, health
+or governmental information, or any other information which may be subject to
+data privacy or data security laws, rules, or regulations." Tento text patří
+k bezplatnému trialovému pásmu na `integrate.api.nvidia.com`, ke kterému patří
+i `z-ai/glm-5.3-flash` z `lihunt/profile-research.js:5`, takže se týká této
+cesty. Vedle toho bod 1.2 omezuje trial na „limited trial purposes only and
+without use of the API Service or Generated Content in production" a bod 4.2
+zakazuje dávat výstup dál. Klíčová věta v 4.3 je „unless expressly permitted",
+tedy zákaz má výjimku, kterou by musel povolit přímo NVIDIA pro konkrétní
+službu. **Zda ji `z-ai/glm-5.3-flash` má, neověřil jsem; katalog to neuvádí a
+v repu o tom není zmínka.** Bez ní je 4.3 zakázáním bez výjimky.
+
+Druhý bod, který do toho spadá a je jiný: User Agreement 8.2.4 zakazuje
+„Copy, use, display or distribute any information obtained from the Services,
+whether directly or through third parties (such as search tools or data
+aggregators or brokers), without the consent of the content owner". Text
+profilu se tu bere přes třetí stranu a ukládá do `li_leads`, což je právě
+tento případ. `:275` má ve zdrojích, které neprošly, zapsáno, že podmínky
+LinkedInu to výslovně zakazují, tedy závěr, ne číslo článku.
+
+**Že je to vědomý kompromis, není nikde zapsáno.** Prošel jsem `docs/`,
+`lihunt/README.md`, `tasks/` a `README.md`. Hledal jsem `ToS`, `4.3`,
+`osobní údaje`, `výjimka`, `souhlas`. Nenašel jsem nic, co by NVIDIA ToS 4.3
+zmiňovalo, ani větu, která by říkala, že posílání cizích profilů do NVIDIA
+je vědomé a přijaté. Co v repu je, jsou jen provozní záznamy o modelu a klíči
+(`docs/13-prime-agent.md:21`-`:29`, `README.md:32`-`:35`,
+`supabase/functions/li-discovery/README.md:37`-`:38`), a ty mluví o ceně,
+konci modelu a rychlosti, ne o tom, co do něj smí lézt. Rovněž nebylo nalezeno,
+že by někdo posoudil právní základ zpracování, účel, retenci a subprocesor,
+což `docs/rebuild/1.0.1-operations-audit.md:259`-`:261` v seznamu prací má,
+ale hotový není.
+
+**Co z toho plyne a koho je to.** Rozhodnutí je lidské a nebylo učiněno.
+Varianty stejné jako v `tasks/plan-1.0.2.md`, Vlna 2, bod 2.2: (a) vypnout
+výzkum profilu, (b) nechat a zapsat, že to bylo přijato, (c) posílat jen
+agregáty. U varianty (b) je ale nutné zjistit, jestli NVIDIA výjimku z 4.3
+pro `z-ai/glm-5.3-flash` udělila, jinak se zapíše souhlas s něčím, co nikdo
+neposkytl.
+
 ---
 
 ## Slepá skvrna, kterou žádný zdroj nezaplní

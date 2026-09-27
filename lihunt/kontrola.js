@@ -29,7 +29,15 @@ async function cti(url, key, jmeno, args) {
       Authorization: 'Bearer ' + key,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(args || {})
+    body: JSON.stringify(args || {}),
+    /* Timeout 25 s, stejna hodnota jako sber.js:343 a public-http.js:145.
+       Proc tady: kontrola bezi v workflow prvni a ma odblokovat beh, ne
+       ho nechat viset. Bez rizeni spadla by odpoved jen podle TCP, coz
+       na Wi-Fi venku casto znamena az minutu; 25 s je stale mene nez
+       minuta a vetsina behu bez site spadne v desetiletich. Vyprselo
+       spadne do catch, ktery pise duvod a konci kodem 1, stejne jako
+       u spatne odpovedi. */
+    signal: AbortSignal.timeout(25000)
   });
   if (!r.ok) throw new Error(jmeno + ' (' + r.status + ')');
   return r.json();

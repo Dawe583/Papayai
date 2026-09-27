@@ -48,7 +48,15 @@ async function dotaz(url, key, cesta, volba) {
         apikey: key,
         Authorization: 'Bearer ' + key,
         'Content-Type': 'application/json'
-      }
+      },
+      /* Timeout 25 s. Stejna hodnota jako sber.js:343 a
+         public-http.js:145, kde je to taky nejvyssi pripustny strop
+         celeho Lovce, takze sem nejde lepsi. Proc tady: dotaz() je
+         jedine uzel, kterym zapis chodi k Supabase, a bezi na kadleci
+         i bez site. Bez rizeni by neodpovidajici databaze drzela proces
+         az do konce behu a nic by o tom nesvedcilo; vyprselo = spadne
+         do catch, ktery pise duvod a konci kodem 1. */
+      signal: AbortSignal.timeout(25000)
     }, volba || {}));
   } catch (e) {
     throw { sit: true };

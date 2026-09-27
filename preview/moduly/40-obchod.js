@@ -4212,7 +4212,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
       // CRM prostor: profil, vazane zakazky, denik, fronta a audit.
       // Slot chybi jen ve starsim fragmentu; slozeni prazdno snese.
-      slozeni(p(el, 'kpProfil'), k ? profilCrmKod(k) : '');
+      // profilCrmKod dostava plati() jako druhy arg: klient-plus nema
+      // stitek data-p="plati" jako stary detail, takze platebni moralka
+      // prisla do jeho profilu jako radek Payments. Bez toho by 46 po
+      // zavreni 18 o udaj, ktery tam dnes nese, prisel.
+      slozeni(p(el, 'kpProfil'), k ? profilCrmKod(k, plati(k.id)) : '');
       kresliPrevod(el, 'kpPrevod', k);
       slozeni(p(el, 'kpZakazky'), k ? zakazkyProfilKod(k) : '');
       slozeni(p(el, 'kpFronta'), id ? frontaKlientaKod(id) : '');
@@ -4319,8 +4323,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Rucne psana karta zdroj nema a prazdno znamena "ne z Radaru",
       ne chybu (migrace 3 v data.js). Karta patri firme, ne cloveku
       (S_MAJITELEM v data.js), takze radek Owner rika Shared card
-      a Last touch jmenuje autora posledniho zapisu. */
-  function profilCrmKod(k) {
+      a Last touch jmenuje autora posledniho zapisu.
+
+      PLATBNI MORALKA JEN TAM, KDE JE SLOT. Stary detail (18) nese
+      plati() jako samostatny stitek nad Next step, klient-plus (46)
+      takove stitky nema a ma jediny list v ramci profilu. Radek
+      Payments se proto pise jen kdyz ho tenhle detail opravdu ma:
+      zmena rozmeru profilu se nesmi sirit tam, kde slot neni, a
+      plati() bez zakazek nese "not invoiced yet", co by u karty bez
+      faktury chvalilo prazdnou pokladnu. */
+  function profilCrmKod(k, sPlati) {
     var tagy = (Array.isArray(k.stitky) ? k.stitky : []).filter(function (t) { return !!t; });
     var acts = D.aktivityKlienta(k.id);
     var last = acts.length ? acts[0] : null;
@@ -4349,6 +4361,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? esc(D.jmenoCloveka(last.kdo) + ', ' + (last.kdy || ''))
         : '<span class="muted">No entries yet</span>') +
       radek('Warmth', '<span class="tab">' + esc(teplotaText(k.id)) + '</span>') +
+      (sPlati
+        ? radek('Payments', '<span class="tab">' + esc(sPlati.text) + '</span>')
+        : '') +
       radek('Next step', esc(dalsiKrok(k))) +
       radek('Follow-up', nf
         ? '<span class="tab">' + esc(nf.kdy) + '</span> ' + esc(nf.proc)

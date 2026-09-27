@@ -29077,48 +29077,22 @@ body.app.skin-noc .view .screen {
     color: var(--neu-ink-2);
   }
 
-  /* Vizuální komponenty. Badge, progress bar, karty. Černobílý
-     skeuomorfní styl, stín výhradně tokenem. */
-  .s-klient .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: var(--r-s);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
-    background: var(--neu-face);
-    color: var(--neu-ink-2);
-    box-shadow: var(--neu-key);
-  }
-  .s-klient .badge svg.ui-ikona { width: 14px; height: 14px; }
-  .s-klient .badge.uspech {
-    background: var(--neu-face);
-    color: var(--neu-ink);
-  }
-  .s-klient .badge.pozor {
-    background: var(--neu-face);
-    color: var(--neu-ink);
-  }
+  /* .badge A .PROGRESS MAZANY 27. zari 2026, oprava neni potreba.
+     Obou je ve skutecnem DOM obrazovky PRESNE NULA: mereno sondou na
+     sestavene appce s fixture vyrobData() z preview/projdi.js, klient
+     k6, 402 bodu, body.plochy, Den, dava
+     querySelectorAll('.s-klient .badge').length 0 a
+     querySelectorAll('.s-klient .progress').length 0, a stejne 0 je to
+     i na k1 a k3. Grep na class="..." badge nebo progress v preview/
+     konci exit 1, tedy tridu, kterou by nesl, v repu neni. HTML
+     element <progress> take neni (v DOM 0 vysledku), takze .progress
+     neni ani prekryv s tim.
 
-  /* Progress bar pro teplotu vztahu. Výška 8, rádius plný, pozadí
-     studna, výplň ploch. Stín tokenem. */
-  .s-klient .progress {
-    width: 100%;
-    height: 8px;
-    border-radius: var(--neu-radius-plny);
-    background: var(--sk-studna);
-    box-shadow: var(--neu-in);
-    overflow: hidden;
-  }
-  .s-klient .progress > span {
-    display: block;
-    height: 100%;
-    border-radius: var(--neu-radius-plny);
-    background: var(--neu-ink);
-    transition: width 0.3s ease;
-  }
+     Teplotu vztahu nenese pruh, ale K2.budik v hostiteli data-p="teplomer"
+     (24 zoubku, viz hlava karty), stitky nesou .q-chip a .lbl.
+     Modifikator .pozor, ktery mel .badge.pozor, zije na .q-chip kontakt
+     (40-obchod.js:2052), ne na .badge, takze nevidela ho ani jedna
+     varianta. .badge a .progress byly definice bez nosice. */
 
   /* Karty. Rádius 18, stín --neu-out, pozadí plocha. */
   .s-klient .neu-card {
@@ -40451,7 +40425,39 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
         <!-- LG PROFIL. Sjednoceni se 46-klient: stav, zdroj a provenance,
              stitky, teplota, dalsi krok a follow-up. Obsah pise O.klient
              v moduly/40-obchod.js (profilCrmKod); prevodovy box je videt
-             jen u leadu a pta se na duvod, nic se neprevadi potichu. -->
+             jen u leadu a pta se na duvod, nic se neprevadi potichu.
+
+             KARTA SE NEMAZE, PREDPOKLAD O MRTVEM SLOTU BYL SPATNY,
+             27. zari 2026. Audit tvrdil, ze data-p="crmProfilKarta"
+             nekresli nikdo, coz je doslova pravda (grep po crmProfilKarta
+             v preview/*.js konci exit 1) a presto je to nezvyklejsi
+             obal ze vsech: pismeno p na obalu se nikdy neplni, ale plni
+             se jeho DETI. Mereno sondou na sestavene appce s fixture
+             vyrobData() z preview/projdi.js, klient k6, 402 bodu,
+             body.plochy, Den:
+               karta.offsetHeight          576
+               crmProfil.querySelectorAll('.row').length  10
+               crmPrevod.hidden            true (k6 neni lead)
+             Deset radku profilu, tedy Status, Source, Origin, Since,
+             Tags, Owner, Last touch, Warmth, Next step a Follow-up,
+             z profilCrmKod (40-obchod.js:4323-4355). Smazani obalu by
+             vzalo z obrazovky 576 bodu vysky a tri fungujici ovladace,
+             protoze karta neni nosic pro vlastni obsah, ale plny
+             kontejner pro cely blok profilu.
+
+             Pro k1 a k3 karta neni videt ani jeden radek: fixture
+             vyrobData() generuje 6 klientu, ale v tomhle behu se do
+             dat dostal jen k6, takze u ostatnich sviti prazdna hlaska
+             data-p="chybi" a karta ma vysku 0. To je vlastnost fixture,
+             ne vlastnost karty.
+
+             MRTVE BYLO CISLO 499, ne data-p. Radek 499 v dobe auditu byl
+             <span class="k">001 Job 001</span> v seznamu zakazek, ktery
+             z live zpisuje radkyZakazek (40-obchod.js:2067); po presunu
+             souboru je to 494. Otevrena poznamka v tasks/todo.md:998
+             navic sama priznava, ze odebrani CSS .neu-card, .badge,
+             .progress i .q-btn.ikona nic nemenilo, tedy tyhle tri
+             definice nebyly pricinou nicoho. -->
         <div class="neu-card" data-p="crmProfilKarta">
           <span class="lbl">Profile</span>
           <div class="list tight" data-p="crmProfil"></div>
