@@ -32495,7 +32495,9 @@ if (stav === 422) {
     if (stav === 500 || stav === 502 || stav === 503 || stav === 504) {
       return chyba('Server má potíže. Zkus to za chvíli.', true);
     }
-    if (stav === 400) return chyba('Přihlášení se nepovedlo. Zkus to znovu.', false);
+if (stav === 400) {
+      return chyba('E-mail nesedí, nebo nesedí heslo.', false);
+    }
     return chyba('Server odpověděl ' + stav + '.', false);
   }
 function hlavicky(navic) {

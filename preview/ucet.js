@@ -340,7 +340,20 @@ window.Etalon = window.Etalon || {};
     if (stav === 500 || stav === 502 || stav === 503 || stav === 504) {
       return chyba('Server má potíže. Zkus to za chvíli.', true);
     }
-    if (stav === 400) return chyba('Přihlášení se nepovedlo. Zkus to znovu.', false);
+    // Stav 400 posílá Supabase Auth při špatném e-mailu nebo heslu, a
+    // nic jiného. Měřeno 27. září na živém dsakapp.vercel.app: POST
+    // /auth/v1/token?grant_type=password s neexistujícím účtem vrátil
+    // 400 a věta "Přihlášení se nepovedlo. Zkus to znovu." nenapověděla
+    // nic užitečného, protože uživatel netuší, jestli má špatný e-mail
+    // nebo heslo, a zkouší to znovu se stejnými údaji. Supabase v té
+    // odpovědi záměrně nerozlišuje obojí, aby neprozrazoval, které
+    // e-maily v databázi jsou, a tak to musí zůstat i tady: nesmíme
+    // ani přidat "e-mail neexistuje", protože to by dalo komukoli
+    // sondu na seznam účtů. Tato věta proto říká obojí naráz, jinak než
+    // předtím, a to je jediné, co se bez vyzrazení dá říct.
+    if (stav === 400) {
+      return chyba('E-mail nesedí, nebo nesedí heslo.', false);
+    }
     return chyba('Server odpověděl ' + stav + '.', false);
   }
 
