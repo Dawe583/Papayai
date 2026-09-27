@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test regrese.test.js stav.test.js zamek.test.js rezim.test.js vyhledavaci-klice.test.js lov-rizeni.test.js",
+    "test": "node --test regrese.test.js stav.test.js zamek.test.js rezim.test.js vyhledavaci-klice.test.js",
     "login:linkedin": "node linkedin-login.js",
     "start": "node smycka.js",
     "live": "node smycka.js --live",

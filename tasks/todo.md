@@ -165,7 +165,7 @@ Plný manifest bran poprvé za celou tuto práci, **jeden běh, jeden artefakt, 
 
 Ledger má dnes **108 úkolů** (přibyly `VIS-11`, `VIS-12` a `VIS-13`). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**`: **21 planned, 38 in-progress, 24 implemented, 20 blocked, 5 verified**, součet 108. Proti ránu se pohnuly čtyři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet, migrace není aplikovaná), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené), `VIS-11` a `VIS-12` vznikly jako `planned` a obě jsou dnes `implemented`; přibyl `VIS-13` jako `planned`. **Žádné `activated`: dvě nové migrace leží v repu otestované a neaplikované.**
 
-Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html`, opravu přechodu medailonu podle smlouvy materiálu a Board v nabídce. Tři věci zůstávají otevřené a jsou zapsané, ne schované: obě migrace neaplikované, `VIS-13` (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky `ridic`, který je psaný slovo vlastníka, takže ho nevymýšlím.
+Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html`, opravu přechodu medailonu podle smlouvy materiálu a Board v nabídce. Ze tří věcí, které tenhle odstavec tehdy označoval za otevřené, dvě dnes nejsou: obě migrace jsou odpoledne 27. září 2026 v produkci (`20260926190000`, `20260926200000`) a vznikla kvůli nim třetí, `20260927010000`, viz oddíl o nasazení. Otevřené zůstávají `VIS-13` (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky `ridic`, který je psaný slovo vlastníka, takže ho nevymýšlím.
 
 **Oprava brány, která tu díru schovávala, 26. září 2026.** `preview/projdi.js`
 měl úkon „hlavní nabídka má přesně 15 trvalých modulů“ s **vlastním výčtem**
@@ -1369,9 +1369,9 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Hotovo, když:** Nula nechtěných kolizí, dostupné poslední ovladače, všechny stage scopes dosažitelné a měřený kontrast/targets.
 - **Ověření:** Plné přísné brány, browser i fyzická touch/a11y matice; zaznamenat povolené historické výjimky, ne je rozšířit.
 - **Návrat/omezení dopadu:** Opravit zdroj problému; žádné zmenšování textu, tolerance nebo nahrazení testu slabší assertion.
-- **Důkaz:** Aktuální check/shoda/skeu/stul/mezery prošly, stejně jako cílená reduced-motion/mobile-lock matice9/9. Full55 však končí na kompozici Runway 1920, zebr 4 na 6.
+- **Důkaz:** Aktuální check/shoda/skeu/stul/mezery prošly, stejně jako cílená reduced-motion/mobile-lock matice 9/9. Poslední celý běh dne je 71 bran, 71 exit 0, žádná červená, takže stará věta „Full55 končí na kompozici Runway 1920, zebr 4 na 6" už neplatí; zůstává v `### Evidence CURRENT` jako historie, ne jako dnešní výsledek.
 - **Evidence:** [VISUAL](#evidence-visual), [ZOOM](#evidence-zoom), [CURRENT](#evidence-current).
-- **Zbývá / omezení:** Vyřešit kompozici bez oslabení rohatky. Desktop zoom, WebKit/fyzický touch, VoiceOver, OS keyboard a celý stress scope chybí. Mobilní zákaz zoomu zachovat jako výslovný požadavek.
+- **Zbývá / omezení:** Kompozice už není červená, takže zbytkem je jen to, co manifest neumí: desktop zoom, WebKit a fyzický touch, VoiceOver, OS keyboard a celý stress scope. Mobilní zákaz zoomu zůstává výslovným požadavkem.
 
 
 ### QAL-04 | Výkon podle stejného profilu
@@ -1425,9 +1425,9 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Hotovo, když:** Všechny výsledky ze stejného konečného artefaktu; actual exit0, nula nových P0, soupis výjimek a neprovedených platformních kontrol.
 - **Ověření:** Plná sada §12.2 plus nové testy; oddělit source-injected/built, mock/staging/prod. Bez rebuild během měření.
 - **Návrat/omezení dopadu:** Při jediné P0 chybě kandidát není release-ready; starší green nepoužít jako zástupný výsledek.
-- **Důkaz:** Historický full53 exit 0 patří hashi90b0a486... Novější full55 na1788e007... má 54 PASS a 1 FAIL, celkový exit 1. Jediná selhaná brána je kompozice Runway 1920 (zebr 4 na 6); přesné hashe a logy jsou v CURRENT.
+- **Důkaz:** Poslední běh dne, 27. září 2026, je **71 bran, 71 exit 0, žádná červená**, a běží na kódu, který je v repu. Starší běhy nejsou mazané, jen předsunuté: full53 exit 0 na hashi `90b0a486...` a full55 na `1788e007...` s 54 PASS a 1 FAIL na kompozici Runway 1920 zůstávají v `### Evidence CURRENT` jako historie.
 - **Evidence:** [CURRENT](#evidence-current), [RUNNER](#evidence-runner), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Root/design musí vyřešit regresi a ověřit konečný neměnný kandidát bez snížení tolerance. Následné runner20/20 není nová celá sada. Neuzavřené funkční/platformní akceptace zůstávají viditelné.
+- **Zbývá / omezení:** Regresi kompozice Runway 1920 dnešní běh nehlásí. Co zůstává, je samotný závěr release: ověřit konečný neměnný kandidát bez snížení tolerance a neuzavřené funkční a platformní akceptace, které zelený manifest nenahrazuje. Následné runner20/20 není nová celá sada.
 
 
 ### REL-01 | Verze, copy a provozní dokumentace
@@ -1627,7 +1627,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 **Nález recenze, který se opravil před aplikací:** původní migrace zapínala `hunt_enabled` bez záznamu o rozhodnutí, takže opakované spuštění znovu zapnulo Lov, který člověk vypnul. Nový sloupec `hunt_decided` tyto dva stavy odlišuje. Viz [MIGR](#evidence-migrace).
 
-**Co zůstalo otevřené, a je to skutečně lidský krok:** migrace není aplikovaná, protože v tomto prostředí není žádná databáze (`@electric-sql/pglite` je stále mimo repo, `LI-14`). `setval`, `on conflict (account) where account is not null` a `hunt_decided` jsou ověřené čtením textu a testem, ne cistem PostgreSQL. První suchý běh v Supabase SQL editoru s rollbackem je nutný. Druhý a třetí účet dostanou Lov teprve po tom, co se jim zapne vlastní automatizace; samotná migrace jim Lov nezapíná.
+**Co zůstalo otevřené, a je to skutečně lidský krok:** věta „v tomto prostředí není žádná databáze" platila do 26. září 2026 a dnes neplatí. `setval`, `on conflict (account) where account is not null` a `hunt_decided` jsou ověřené na skutečném PostgreSQL 17.11 v braně `migrace-pg` (`supabase/tests/migrace-pg.cjs`, 44/44 migrací, 25/25 tvrzení, 0 pádů) a potom znovu v produkci: `li_hunt_state` má jeden řádek, `account = "max"`, `status = done`, `run_number = 124`, `hunt_enabled = true`, a `li_claim_hunt` má `execute` jen přes `li_backend_hunt` pro `service_role`. **Prokázáno je všechno, co se zvenku dokázat dá.** Zůstává člověk: migraci do produkce nasadit mohl jen on, protože `service_role` klíč nesmí do chatu ani do repa, a druhý a třetí účet dostanou Lov teprve po tom, co se jim zapne vlastní automatizace; samotná migrace jim Lov nezapíná.
 
 ### LI-09 | Instalátor na Windows dával všem účtům stejný profil
 
@@ -1783,7 +1783,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Návrat/omezení dopadu:** Vrátit Lov do pomocníka by znamenalo poslat hledání mimo backend, kde jsou klíče providerů.
 - **Důkaz:** `git show -s --format=%s 5825652` zní „feat(automation): add persistent outreach“; `pomocnik/lov-rizeni.js` a `pomocnik/lov-rizeni.test.js` jsou ve stavu deleted.
 - **Evidence:** [F08](#evidence-f08).
-- **Zbývá / omezení:** **Jméno smazaného testu zůstalo v `pomocnik/package.json:9`**, takže skript `test` stále obsahuje `lov-rizeni.test.js`, který v repu není. `node --test` chybějící soubor tiše přeskočí a skript projde, takže to není padající chyba, ale je to mrtvý odkaz v repu, který má zmizet; viz také `LI-04`.
+- **Zbývá / omezení:** Mrtvý odkaz vyřešen 27. září 2026: `lov-rizeni.test.js` je smazán ze skriptu `test` v `pomocnik/package.json:9`, takže skript už nepojmenovává soubor, který v repu není. `npm --prefix pomocnik test` po tom běží naplno a končí 36 testy, 36 pass, 0 fail, exit 0. Předtím `node --test` chybějící soubor tiše přeskočil a skript prošel, takže to nebyla padající chyba, ale mrtvý odkaz v repu; viz také `LI-04`.
 
 ### LI-21 | Úklid přebytku: 27 MB snímků, dva překryté dokumenty a jeden obraz
 
@@ -1823,7 +1823,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Návrat/omezení dopadu:** Změna nesmí zrušit pružinový návrat 270 ms ani stisk 0,08 s, protože obojí je fyzikální událost jiná než najetí.
 - **Důkaz:** Před zkráceným zápisem medailon v kůži Surface nejel; není to subjektivní dojem, je to výsledek `getComputedStyle` nad artefaktem.
 - **Evidence:** [VISUAL](#evidence-visual), [DESIGN10](#evidence-design10).
-- **Zbývá / omezení:** **Nepraveno.** Práce byla přerušena žádostí o úlevu CPU, takže oprava má změřené zadání a ne změřenou opravu.
+- **Zbývá / omezení:** Opraveno a změřeno 26. září 2026, viz níže. Nic funkčního nezůstalo; záměrem a ne vadou je `transform:none !important` a `translate:0 0 !important` v `preview/console.css:210`, protože medailon je v kůži Surface centrovaný `left:calc(50% - 26px)`. Otevřený zůstává jen `VIS-13`, tedy jestli má medailon v kůži Surface pod ukazatelem vůbec reagovat, a to je volba vlastníka.
 
 **Opraveno a změřeno 26. září 2026.** Prosté smazání zkráceného zápisu nestačilo a bylo by chybné: medailon je zároveň `.neu-btn`, takže seznam z `preview/neu.css` (background-color, color, border-color, filter, box-shadow, transform) vyhrál a **vrátil `box-shadow`, který smlouva materiálu v této kůži zakazuje**. Smlouva je napsaná v `preview/pohyb.css:3179-3188`: v kůži Surface se stín nepřechází vůbec, úroveň se přepne skokem v témže snímku, kdy začne posun. Seznam proto přepisuje `preview/console.css` ve vrstvě, která je nad vším, co by ho mohl zkratit, a to doslova tou smlouvou: `transform, translate, scale, background-color` při `0,27 s, 0,27 s, 0,23 s, 0,15 s`.
 
@@ -1844,7 +1844,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Návrat/omezení dopadu:** Změna míří do `preview/moduly/50-system.js`, tedy do sdíleného modulu, který kreslí Settings i Data; po změně se měří obě obrazovky, ne jen ta nová.
 - **Důkaz:** Chybějící dlaždice byla změřená grepy, ne odhadnutá.
 - **Evidence:** [DESIGN10](#evidence-design10).
-- **Zbývá / omezení:** Opraveno, viz níže. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY:238` a `SEKCE:353`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:222-225`) a `knihovna` (`preview/build.py:363-366`), kde je záměr výslovný. Záměr nevymýšlím, protože to je slovo vlastníka.
+- **Zbývá / omezení:** Opraveno, viz níže. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY` na `preview/build.py:256` a v `SEKCE` na `preview/build.py:371`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:240-245`) a `knihovna` (`preview/build.py:379-386`), kde je záměr výslovný. Záměr nevymýšlím, protože to je slovo vlastníka.
 
 **Opraveno a změřeno 26. září 2026, a oprava odhalila větší díru.** Board je dnes v `Etalon.data.MODULY` (`preview/data.js:2190`) i ve skupině Tools (`preview/moduly/50-system.js:412`), značka je z Lucide 1.48.0 `icons/layout-dashboard.svg` (ISC, staženo z unpkg), stejně jako ostatní značky toho seznamu, protože vymyšlená geometrie je v repu zakázaná. `python3 preview/build.py` vypíše `moduly v nabídce: 20`, kdežto před opravou 19.
 
@@ -1879,8 +1879,8 @@ Co naopak oddělení vyžaduje, a je to sousedí `li_settings`: data jednoho čl
 
 **Přidat obrazovku do `preview/build.py:171` `OBRAZOVKY` nestačí a dnes to navíc nešlo poznat.** Změřeno a ověřeno, ne odhadnuto:
 
-- `nacti()` na `preview/build.py:394` vracela pro chybějící soubor tichý prázdný řetězec. Zápis v `OBRAZOVKY` bez souboru ve `preview/screens/` tedy nechal build projet a v sestavení vznikla prázdná obrazovka, kterou **žádná brána neodhalí**, protože v ní není co měřit. Opraveno: build na to teď padne rovnou, s textem, co má člověk udělat. Ověřeno mutací — přidaný falešný záznam shodí build s kódem 1 a jmenuje chybějící cestu.
-- `SEKCE` na `preview/build.py:256` je **samostatný seznam** od `OBRAZOVKY`. Obrazovka může být v aplikaci a v galerii chybět, aniž by sestavení řeklo slovo. Přesně takto se to stalo s `50-seo`: když se přidala do `SEKCE`, brána `check` ji vyřadila jako POZOR, protože se do rámu nevejde, a `VYJIMKY['SEO']` v `preview/check.js` neexistuje. Výjimku nepřidáváme, protože by oslabila bránu kvůli kosmetice; správná odpověď je, že ta obrazovka do galerie nepatří. V `build.py` je to teď napsané u `SEKCE` komentářem.
+- `nacti()` na `preview/build.py:412` vracela pro chybějící soubor tichý prázdný řetězec. Zápis v `OBRAZOVKY` bez souboru ve `preview/screens/` tedy nechal build projet a v sestavení vznikla prázdná obrazovka, kterou **žádná brána neodhalí**, protože v ní není co měřit. Opraveno: build na to teď padne rovnou, s textem, co má člověk udělat. Ověřeno mutací — přidaný falešný záznam shodí build s kódem 1 a jmenuje chybějící cestu.
+- `SEKCE` na `preview/build.py:274` je **samostatný seznam** od `OBRAZOVKY`. Obrazovka může být v aplikaci a v galerii chybět, aniž by sestavení řeklo slovo. Přesně takto se to stalo s `50-seo`: když se přidala do `SEKCE`, brána `check` ji vyřadila jako POZOR, protože se do rámu nevejde, a `VYJIMKY['SEO']` v `preview/check.js` (blok `VYJIMKY` na `preview/check.js:146-640`) neexistuje. Výjimku nepřidáváme, protože by oslabila bránu kvůli kosmetice; správná odpověď je, že ta obrazovka do galerie nepatří. V `build.py` je to teď napsané u `SEKCE` komentářem.
 - Navigace je v `MODULY` v `preview/data.js:2154`, ne v `build.py`. Kdo přidává pracoviště do hlavní nabídky, musí upravit obojí.
 - `preview/build.py` má kontrolu `OBRAZOVKY.length` proti souborům na disku? **Nemá.** Počet se nikde neporovnává, takže soubor na disku bez záznamu v `OBRAZOVKY` je tišší chyba než opačná. Kandidát na doplnění, ne provedeno.
 

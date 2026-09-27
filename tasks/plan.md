@@ -494,7 +494,7 @@ Spouštět do samostatného logu a číst skutečný exit code, nepipovat do `ta
 - `node hunter/mozek-nasucho.js`, `node hunter/nasucho.js`, `node hunter/outreach-nasucho.js`, `node hunter/systemd/install-nasucho.js`, `node tym/nasucho.js`, `node seo/nasucho.js`.
 - `python3 ios/Papayai/nasucho.py`, `python3 ios/Papayai/store.py`, navíc skutečný iOS build/TestFlight podle platformní větve.
 
-`prime/brany.js` dnes není úplná release autorita: má zastaralou cestu a neúplné přepínače/seznam testů. Nejdříve jej srovnat se skutečným seznamem a prokázat, že úmyslně selhávající child test dává nenulový výsledný exit. CI nesmí vykázat úspěch jen proto, že po testu prošlo `echo $?`.
+`prime/brany.js` je dnes jediná autorita pro webový kandidát: manifest má **71 bran** a poslední běh 27. září 2026 je 71 bran, 71 exit 0, žádná červená, proto `QAL-01` je `verified`. Co `brany.js` ověřuje, je sestavený artefakt, geometrie, materiál, text zdrojů, datové migrace nad skutečným PostgreSQL (`migrace-pg`) a smlouvy UI. **Co neověřuje a nikdy nemůže:** stav produkční databáze, protože `service_role` klíč nesmí do repa ani do logu, takže nasazení migrace zůstává lidský krok; fyzická zařízení, hlas, VoiceOver a OS keyboard; a lidskou akceptanci plochy. CI navíc nesmí vykázat úspěch jen proto, že po testu prošlo `echo $?`.
 
 ### 12.3 Nové scénářové brány
 
@@ -599,10 +599,10 @@ Změřeno bajtovými offsety v sestaveném `<style>`, ne odhadem podle jména so
 | --- | --- | --- | --- | --- |
 | 1 | Oddělení řádků v `graf-tabulka` a `contribution-days` | `preview/chart-design.css`, `preview/moduly/05-graf.js` | **hotovo**, §10.8 | `kompozice-motion`, `control-states`, `console-design`, `grafy`, `mezery`, `kompozice`, `stul` |
 | 2 | Hover: asimetrie Surface proti sklu, hover na hover, dvě doby přechodu | `preview/knihovna.css`, `preview/neu.css` | **změřeno, oprava nebyla potřeba**, §10.9 | `control-states`, `kompozice-motion`, `console-design` |
-| 3 | Lov pro všechny tři účty (B2) | `20260926190000_li_hunt_po_uctatech.sql`, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | **hotovo, migrace neaplikovaná**, `LI-08` | `li-discovery-auth`, `lihunt`, `lihunt-testy`, `li-hunt-uctaty` |
-| 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `20260926200000_lead_na_zakazku.sql` | **hotovo, migrace neaplikovaná**, `DAT-04` | `automation-ui`, `automation-profile-ui`, `lautomation`, `lead-na-zakazku` |
+| 3 | Lov pro všechny tři účty (B2) | `20260926190000_li_hunt_po_uctetech.sql`, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | **hotovo, migrace nasazena 27. září 2026, viz §10.12 a oddíl o nasazení**, `LI-08` | `li-discovery-auth`, `lihunt`, `lihunt-testy`, `li-hunt-uctaty` |
+| 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `20260926200000_lead_na_zakazku.sql` | **hotovo, migrace nasazena 27. září 2026, viz §10.12 a oddíl o nasazení**, `DAT-04` | `automation-ui`, `automation-profile-ui`, `lautomation`, `lead-na-zakazku` |
 | 5 | Nové obrazovky | — | **nepřidává se**, §10.10 | 43 souborů = 41 `OBRAZOVKY` + 2 `PLACHTY`, 41/41 v geometrii i rohatce, 41/41 dosažitelných přes Index |
-| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | **hotovo**, §10.10 | 107 úkolů: 22 planned, 38 in-progress, 22 implemented, 20 blocked, 5 verified |
+| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | **hotovo**, §10.10 | 108 úkolů: 21 planned, 38 in-progress, 24 implemented, 20 blocked, 5 verified |
 
 **Jediný soubor, který smí být ve dvou řádcích, je `index.html` a jeho odvozené výstupy, a proto je v každém kroku přebudovány až po tom, co je hotovo, ne během.**
 
@@ -610,15 +610,15 @@ Změřeno bajtovými offsety v sestaveném `<style>`, ne odhadem podle jména so
 
 Vybráno z `docs/16-backlog.md` a `tasks/todo.md`, ne vymyšleno. Kandidát bez opory v backlogu je v repu odmítnut a je zde uveden, aby ho nikdo nepřehlédl a nešelimplementovat:
 
-- **B2, Lov pro všechny tři účty** — `LI-08` (`tasks/todo.md:1449`). Rezervace běhu a rozpočet Lovu jsou dnes jednou pro celou firmu, takže druhý a třetí účet se fakticky nikdy nespustí, aniž to UI přizná. **Nejlepší kandidát, který s oddělením dat nerovná, naopak ho odstraňuje.** Vyžaduje změnu schématu, ne konfiguraci.
-- **B1, lead na zakázku atomicky** — `DAT-04` (`tasks/todo.md:269`). Vzor už existuje pro Radar leady (`preview/data.js:5119`, `preview/moduly/40-obchod.js:4427`), takže mechanismus je hotový a jde ho znovu použít. Deduplikace musí být v RPC, ne v UI, jinak je to optimistický zápis, co `DAT-04` výslovně zakazuje.
-- **B3, Capture jedním tlakem včetně hlasu** — `UI-06` (`tasks/todo.md:849`). Zhruba 30 % hotovo, textová cesta funguje.
+- **B2, Lov pro všechny tři účty** — `LI-08` (`tasks/todo.md:1613`). Rezervace běhu a rozpočet Lovu jsou dnes jednou pro celou firmu, takže druhý a třetí účet se fakticky nikdy nespustí, aniž to UI přizná. **Nejlepší kandidát, který s oddělením dat nerovná, naopak ho odstraňuje.** Vyžaduje změnu schématu, ne konfiguraci.
+- **B1, lead na zakázku atomicky** — `DAT-04` (`tasks/todo.md:429`). Vzor už existuje pro Radar leady (`preview/data.js:5119`, `preview/moduly/40-obchod.js:4427`), takže mechanismus je hotový a jde ho znovu použít. Deduplikace musí být v RPC, ne v UI, jinak je to optimistický zápis, co `DAT-04` výslovně zakazuje.
+- **B3, Capture jedním tlakem včetně hlasu** — `UI-06` (`tasks/todo.md:1013`). Zhruba 30 % hotovo, textová cesta funguje.
 
 **Zamítnuto jako vymyšlené:** ranní briefing s AI shrnutím dne (nikde v backlogu, `tasks/plan.md:27` říká, že výsledkem není největší počet funkcí) a klientský self-service report (`tasks/plan.md:87` odmítá veřejné CRM, `docs/20-upgrade.md:437` zakazuje přidávat, co není zadáno).
 
 ### 10.6 Cena jedné nové obrazovky, ověřeno 26. září
 
-- `preview/build.py:171` `OBRAZOVKY` a `:256` `SEKCE` jsou **dva různé seznamy**. Obrazovka může být v aplikaci a v galerii chybět bez jakékoli hlášky; přesně tak to bylo s `50-seo`.
+- `preview/build.py:171` `OBRAZOVKY` a `:274` `SEKCE` jsou **dva různé seznamy**. Obrazovka může být v aplikaci a v galerii chybět bez jakékoli hlášky; přesně tak to bylo s `50-seo`.
 - Navigace je v `MODULY` v `preview/data.js:2154`, ne v `build.py`.
 - `build.py` **neporovnává** počet souborů na disku proti `OBRAZOVKY`.
 - `mezery` i `kompozice` obrazovku bez geometrického záznamu **přeskočí**, místo aby spadly (`preview/mezery.js:1121`, `preview/kompozice.js:1799`). Dnes je stav v pořádku, 41 z 43 pohledů má záznam v obou a chybějí jen vysouvací plochy. Přepnout to na pád by bylo bezpečné, ale mohlo by dát falešný červený výsledek, když se plocha otevře jako `.view[data-view]`. Zatím tichá mezera.
@@ -682,7 +682,7 @@ Vedlejší poznámka ke smlouvě kontrastu tabulky (`docs/48-visual-coherence-me
 **Třetí výtěžek k `preview/tabulka.css`, která se nemaže.** Každý výskyt `.tb`, `.tb-okno`, `.tb-mrizka` a `.tb-seznam` v aplikaci mimo `<style>` je **řetězcový literál uvnitř `preview/tabulka.js`** (ve `postav()`, `kresliTabulku()` a ve staviteli režimu seznamu). V `index.html` není jediná značka modelu. Jediné místo, kde se model kreslí, je `preview/screens/30-report.html:739` uvnitř `<div class="tabulka lide-tabulka" data-p="lide">` na řádku 738, a plní ho `preview/moduly/75-report.js:328-331` přes `T.sestav`.
 
 **Tato kostra SE KRESLÍ a není opuštěná.** Model se skládá, jakmile okno reportu má aspoň jednoho člověka: `preview/moduly/75-report.js:322-325` je `if (!dv.length) return;` a `dvojice()` na `:388` vrací `[]`, když `t.lide` je prázdné. Brány to nevidí ze dvou důvodů a **oba jsou záměr, ne chyba**:
-- `preview/build.py:792` `bez_ukazky()` záměrně vyprázdní slot `data-p="lide"` v aplikaci, protože appka je ostrá a otevírá se prázdná, než se moduly vykreslí. Ověřeno: `index.html` má `<div class="tabulka lide-tabulka" data-p="lide"></div>`, zatímco `nahled/index.html` si celou kostru `.tb → .tb-okno → .tb-seznam` ponechává, protože galerie je referenční snímek.
+- `preview/build.py:810` `bez_ukazky()` záměrně vyprázdní slot `data-p="lide"` v aplikaci, protože appka je ostrá a otevírá se prázdná, než se moduly vykreslí. Ověřeno: `index.html` má `<div class="tabulka lide-tabulka" data-p="lide"></div>`, zatímco `nahled/index.html` si celou kostru `.tb → .tb-okno → .tb-seznam` ponechává, protože galerie je referenční snímek.
 - Běh bez sítě nemá commity (`preview/sit.js` je zavírá), takže `dvojice()` vrátí `[]` a `T.sestav` se ani nezkusí.
 
 Navíc `preview/print.css:327,331` má pravidla pro `.s-report .tb-mrizka`, tedy i tisková cesta čeká, že tam model bude. Závěr: `preview/tabulka.css` má jediného živého hosta a v nasazené appce bez dat se nekreslí. **Nesaženo na to.**
@@ -918,7 +918,7 @@ Zásady jsou v té kůži dostupné za dva kliky přes Settings -> Index, změř
 Chromium nad sestaveným artefaktem na 402 i 1440 v obou kůžích. Zda Index
 stačí, je rozhodnutí vlastníka, ne chyba.
 
-**Co zůstalo otevřené a je to tři věci, ne „vše hotovo":**
+**Co zůstalo otevřené 26. září večer, a je to tři věci, ne „vše hotovo“:** všechny tři dnes zavřené. `VIS-11` a `VIS-12` 26. září (§10.11), obě migrace 27. září (§10.12 a oddíl „NASAZENÍ DO PRODUKCE“ v `tasks/todo.md`). Předsunuto je to proto, aby záznam o tom večeru nezmizel.
 
 - `VIS-11` v `tasks/todo.md`: `preview/console.css:76` píše
   `transition:scale 180ms`, což je zkrácený zápis, a tím v kůži Surface zabíjí
@@ -926,10 +926,14 @@ stačí, je rozhodnutí vlastníka, ne chyba.
   `scale` 0,18 s, sklo `box-shadow, transform, scale` 0,2 s, 0,2 s, 0,23 s.
   **Nepraveno:** práce byla přerušena žádostí o úlevu CPU. `VIS-12` má stejnou
   formu, ale je to rozhodnutí vlastníka, jestli Board patří do hlavní nabídky.
+  **Opraveno 26. září 2026, viz §10.11:** obě položky této věty jsou hotové,
+  `VIS-12` opravenou a změřenou.
 - Obě nové migrace jsou v repu otestované a **neaplikované**. `setval`,
   `on conflict (account) where account is not null` a nové sloupce jsou
   ověřené čtením textu, ne cistem PostgreSQL, protože v tomto prostředí není
-  žádná databáze ani `@electric-sql/pglite`.
+  žádná databáze ani `@electric-sql/pglite`. **Tato věta neplatí od 27. září
+  2026, viz §10.12:** `migrace-pg` běží na skutečném PostgreSQL 17.11 a obě
+  migrace jsou odpoledne v produkční databázi.
 - **Stav pushnutí, opravené 26. září 2026 večer:** §10.10 psalo „žádný push,
   deploy ani promote neproběhl" a to už neplatí. První část dne byla
   commitnuta a pushnuta na `main` (`289cc2c..8d77fef`, osm commitů, autor
@@ -937,6 +941,9 @@ stačí, je rozhodnutí vlastníka, ne chyba.
   spustil Vercel sám, `promote` ani jiný ruční zásah neproběhl. **Obě
   migrace přesto v produkční databázi nejsou**, takže tlačítko „Make it a
   job" na Leads vrátí hlášku serveru, dokud je neaplikuješ.
+  **Opraveno 27. září 2026:** obě migrace jsou v produkční databázi a tlačítko
+  už pracuje. Popis zůstává, protože popisuje večer 26. září; dnešní stav je
+  §10.12 a oddíl „NASAZENÍ DO PRODUKCE, 27. září 2026“ v `tasks/todo.md`.
 
 ### 10.11 Druhá polovina dne: medailon, Board a to, co se při tom ukázalo, 26. září 2026
 
@@ -1024,7 +1031,10 @@ a brána zůstala zelená. Důkaz, že je ta past nebezpečná, je ten, že prvn
 negativní kontrola prošla. Dnes `pg-dukaz.sql` pustí přímo soubor z
 `supabase/migrations/`, takže se shoduje nadpis s tím, co je v repu.
 
-**Zůstává lidský krok:** nasazení do Supabase. `service_role` klíč nesmí do
-chatu ani do repa a v tomhle prostředí není, takže ho musíš použít ty. Do té
-doby tlačítko „Make it a job" na Leads vrací hlášku serveru, což je
-zamýšlené fail-closed chování.
+**Lidský krok, který už proběhl:** nasazení do Supabase. `service_role` klíč
+nesmí do chatu ani do repa, takže ho musel použít vlastník, a to je přesně to,
+co brána `migrace-pg` ověřit nemůže. **Obě migrace jsou odpoledne 27. září 2026
+v produkční databázi** a tlačítko „Make it a job“ na Leads už pracuje; záznam je
+v `tasks/todo.md`, oddíl „NASAZENÍ DO PRODUKCE, 27. září 2026“. Otevřené
+zůstává jen `20260926180000` a `prirad_vlastnika('<mail>')`, protože komu patří
+řádek, je lidské rozhodnutí, ne dotaz.
