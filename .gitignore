@@ -85,3 +85,6 @@ node_modules/
 # docs/rebuild/1.0.1-review.md.
 scratchpad/plan-1.0.1/design/pilot/
 scratchpad/prime-design-nav/
+
+# supabase link
+supabase/.temp/
