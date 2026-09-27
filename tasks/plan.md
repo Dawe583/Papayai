@@ -602,7 +602,7 @@ Změřeno bajtovými offsety v sestaveném `<style>`, ne odhadem podle jména so
 | 3 | Lov pro všechny tři účty (B2) | `20260926190000_li_hunt_po_uctetech.sql`, `lihunt/beh.js`, `supabase/functions/li-discovery/index.ts` | **hotovo, migrace nasazena 27. září 2026, viz §10.12 a oddíl o nasazení**, `LI-08` | `li-discovery-auth`, `lihunt`, `lihunt-testy`, `li-hunt-uctaty` |
 | 4 | Lead na zakázku, atomicky a deduplikovaně (B1) | `preview/moduly/96-lautomation.js`, `20260926200000_lead_na_zakazku.sql` | **hotovo, migrace nasazena 27. září 2026, viz §10.12 a oddíl o nasazení**, `DAT-04` | `automation-ui`, `automation-profile-ui`, `lautomation`, `lead-na-zakazku` |
 | 5 | Nové obrazovky | — | **nepřidává se**, §10.10 | 43 souborů = 41 `OBRAZOVKY` + 2 `PLACHTY`, 41/41 v geometrii i rohatce, 41/41 dosažitelných přes Index |
-| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | **hotovo**, §10.10 | 108 úkolů: 21 planned, 38 in-progress, 24 implemented, 20 blocked, 5 verified |
+| 6 | Zápis do ledgeru a souhrn stavů | `tasks/todo.md`, `tasks/plan.md` | **hotovo**, §10.10 | 109 úkolů: 21 planned, 38 in-progress, 25 implemented, 20 blocked, 5 verified |
 
 **Jediný soubor, který smí být ve dvou řádcích, je `index.html` a jeho odvozené výstupy, a proto je v každém kroku přebudovány až po tom, co je hotovo, ne během.**
 

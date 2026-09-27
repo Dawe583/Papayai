@@ -55,7 +55,9 @@ migrace `20260927010000`, viz oddíl o nasazení. `VIS-13`
 
 ### NASAZENÍ DO PRODUKCE, 27. září 2026
 
-**Obě migrace jsou v produkční databázi.** Nasazeno přes Supabase Management API
+**A třetí, `20260927020000` (strop kreditů), viz `LI-24`.**
+
+**Obě migrace lovu a leadu jsou v produkční databázi.** Nasazeno přes Supabase Management API
 (`api.supabase.com/v1/projects/bsjsrzrdryrltjoobqdv/database/query`) s přístupovým
 tokenem, který je uložený v `.env` (`.gitignore:58`, mimo git), každá ve dvou
 krocích: **nejdřív `begin; … rollback;` a teprve po zeleném suchém běhu naplno.**
@@ -102,6 +104,19 @@ Po přidání brány `migrace-pg` běžel plný manifest znovu: **71 bran, 71 ex
 žádná červená.** `migrace-pg` v něm prošla za 2,0 s, `stul` 343,9 s,
 `kompozice` 264,9 s, `mezery` 197,4 s, `pretek` a `skeu` v normě. Toto je
 poslední běh dne a je na stejném kódu, který je v repu.
+
+### LI-24 | Strop kreditů za vyhledávání, který v produkci neexistoval, 27. září 2026
+
+- **Stav:** implemented. **Nasazeno do produkce 27. září 2026**, viz oddíl níže. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** `tasks/plan-1.0.2.md` vlna 1.1.
+- **Zdroje:** `supabase/migrations/20260927020000_li_rozpocet.sql` (nová), `lihunt/beh.js`, `lihunt/zapis.js`, `lihunt/kontrola.js`, `lihunt/sber.js`, `supabase/tests/li-rozpocet.cjs` (nová), `prime/brany.js:107`.
+- **Co bylo špatně (změřeno):** `li_settings.linkedin_search_monthly` = 250 byl v repu jen seed (`0015_li_schema.sql:296`) a **nikde se nečetl**; `lihunt/sber.js:47` měl konstantu `SERPER_MESICNE = 500` a `lihunt/kontrola.js:4` psal „Papayai spotřebu neomezuje". Za 2026-09 bylo v `li_search_usage` **181 kreditů** (serper 172, places 9), tedy 72 % stropu, který neplatil.
+- **Druhá věc, kterou audit našel a migrace opravila:** na `public.li_search_usage` měl v produkci `INSERT`, `UPDATE` i `DELETE` **anon, authenticated i service_role**. Prohlížeč tedy mohl zapisovat do tabulky, která rozhoduje o penězích.
+- **Změna:** strop se přečte **v databázi** (`li_search_credit_limit()`), protože Lov běží přes `service_role`, který RLS obchází, a kontrola v klientovi by se obejila. Zápis jde jednou cestou, `li_record_search_usage()`, která limit přečte, spočte, při překročení **vyhodí chybu před insertem** a vrátí, kolik zbývá; čtení pro UI má `li_remaining_search_budget()`, aby UI nepočítalo samo a nemohlo ukázat číslo, které brá nepustí. Spotřeba se rezervuje **před placeným dotazem**, takže odmítnutí zastaví běh dřív, než peníze vyjdou.
+- **Číslo stropu nebylo zvoleno znovu:** bere se z `li_settings`, výchozí 250 jako hodnota ze seedu, kdyby klíč chyběl nebo nebyl číslo. Vlastník ho mění v nastavení, ne v kódu.
+- **Ověření:** `li-rozpocet` 48 statických + 13 behaviorálních + 20 zmutovaných kopií; `migrace-pg` 46/46 migrací a 49 tvrzení na skutečném PostgreSQL; `lihunt` 48/48; `lihunt-testy` 13/13; `li-hunt-uctaty` 93 + 15; `runner` 20/20; `fikce` 0.
+- **Záměrně odloženo:** `revoke` práví `INSERT` u `service_role`. Nasazená edge funkce `li-discovery` je **verze 16** a volá `vloz` přímo, takže by revok zlomil živý běh Lovu o `permission denied` uprostřed. Revok přijde v samostatné migraci s nasazením nového bundlu; mezitím drží pořád `li-rozpocet` brána, která padne, jakmile se v repu objeví jiný přímý zápis.
+- **Důkaz v produkci (jen tam, kde to šlo bez zápisu):** `anon_insert` a `authenticated_insert` po migraci `false`, `service_role` `true`; `li_search_credit_limit()` = 250, `li_remaining_search_budget('max','2026-09')` = **69**; v transakci s rollbackem pokus o 100 kreditů nad limit **odmítnut s `23514`** a hláškou „Monthly paid search budget spent: 181 of 250 credits used, 100 requested", pokus pod limitem prošel a vrátil zbytek; po rollbacku 0 nových řádků a 181 kreditů nezměněno.
+- **Evidence:** [MIGR](#evidence-migrace), [LI](#evidence-li).
 
 ### MIGRACE OVĚŘENÉ NA SKUTEČNÉM POSTGRES, 27. září 2026
 
@@ -163,7 +178,7 @@ Plný manifest bran poprvé za celou tuto práci, **jeden běh, jeden artefakt, 
 
 **Tento záznam není závěr release, a později téhož dne se to ukázalo dvakrát.** Nejdřív se po běhu změnily obě nové migrace a jejich testy (opravy tří nálezů recenze, `[MIGR](#evidence-migrace)`), pak se opravila cesta k zásadám soukromí, pak `VIS-11` (přechod medailonu) a `VIS-12` (Board v nabídce, a při tom se ukázalo, že appka skrývala čtyři obrazovky LinkedInu). **Zelený běh je výsledek běhu, ne vlastnost kódu**, a proto je na konci dne spuštěn znovu, na finálním artefaktu, s výsledkem zapsaným níže.
 
-Ledger má dnes **108 úkolů** (přibyly `VIS-11`, `VIS-12` a `VIS-13`). Stavy přepočtené 26. září 2026 přes počítání `**Stav:**`: **21 planned, 38 in-progress, 24 implemented, 20 blocked, 5 verified**, součet 108. Proti ránu se pohnuly čtyři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet, migrace není aplikovaná), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené), `VIS-11` a `VIS-12` vznikly jako `planned` a obě jsou dnes `implemented`; přibyl `VIS-13` jako `planned`. **Žádné `activated`: dvě nové migrace leží v repu otestované a neaplikované.**
+Ledger má dnes **109 úkolů** (přibyly `VIS-11`, `VIS-12`, `VIS-13` a `LI-24`). Stavy přepočtené 27. září 2026 přes počítání `**Stav:**`: **21 planned, 38 in-progress, 25 implemented, 20 blocked, 5 verified**, součet 109. Proti ránu se pohnuly čtyři: `LI-08` z `blocked` na `implemented` (Lov má stav, rezervaci a povolení na účet a migrace je od 27. září v produkci), `DAT-04` z `planned` na `in-progress` (jedna konverze hotová, ostatní otevřené), `VIS-11` a `VIS-12` vznikly jako `planned` a obě jsou dnes `implemented`; přibyl `VIS-13` jako `planned`. **Žádné `activated`: čtyři migrace jsou v produkci (`20260926190000`, `20260926200000`, `20260927010000`, `20260927020000`) a `20260926180000` zůstává nasazená lidským krokem.**
 
 Co dnešní práce přidala mimo design, s měřením: `datovou` smlouvu Lovu na účet (`20260926190000`), atomický lead na zakázku (`20260926200000`), dvě nové brány `li-hunt-uctaty` a `lead-na-zakazku`, opravu stavového dotazu Lovu v UI, upřímněné fixture dvou Lovových testů, tři dokumenty srovnané s kódem, jeden řádek na zásady soukromí v `02-nabidka.html`, opravu přechodu medailonu podle smlouvy materiálu a Board v nabídce. Ze tří věcí, které tenhle odstavec tehdy označoval za otevřené, dvě dnes nejsou: obě migrace jsou odpoledne 27. září 2026 v produkci (`20260926190000`, `20260926200000`) a vznikla kvůli nim třetí, `20260927010000`, viz oddíl o nasazení. Otevřené zůstávají `VIS-13` (medailon nemá v kůži Surface odpověď pod ukazatelem) a záměr u obrazovky `ridic`, který je psaný slovo vlastníka, takže ho nevymýšlím.
 
