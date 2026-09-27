@@ -29059,6 +29059,101 @@ body.app.skin-noc .view .screen {
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
+  /* Ikony v tlačících a sekcích, kreslené systémem ikony.js z Lucide 1.48.0
+     přes <svg class="ui-ikona">. Drží výšku textu, tah 2, kulaté
+     konce. Tokeny --neu-ink a --neu-ink-2 z etalonu. */
+  .s-klient svg.ui-ikona {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .s-klient .back svg.ui-ikona { width: 16px; height: 16px; }
+  .s-klient .deska-bok > .lbl svg.ui-ikona {
+    width: 20px;
+    height: 20px;
+    color: var(--neu-ink-2);
+  }
+
+  /* Vizuální komponenty. Badge, progress bar, karty. Černobílý
+     skeuomorfní styl, stín výhradně tokenem. */
+  .s-klient .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--r-s);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    background: var(--neu-face);
+    color: var(--neu-ink-2);
+    box-shadow: var(--neu-key);
+  }
+  .s-klient .badge svg.ui-ikona { width: 14px; height: 14px; }
+  .s-klient .badge.uspech {
+    background: var(--neu-face);
+    color: var(--neu-ink);
+  }
+  .s-klient .badge.pozor {
+    background: var(--neu-face);
+    color: var(--neu-ink);
+  }
+
+  /* Progress bar pro teplotu vztahu. Výška 8, rádius plný, pozadí
+     studna, výplň ploch. Stín tokenem. */
+  .s-klient .progress {
+    width: 100%;
+    height: 8px;
+    border-radius: var(--neu-radius-plny);
+    background: var(--sk-studna);
+    box-shadow: var(--neu-in);
+    overflow: hidden;
+  }
+  .s-klient .progress > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--neu-radius-plny);
+    background: var(--neu-ink);
+    transition: width 0.3s ease;
+  }
+
+  /* Karty. Rádius 18, stín --neu-out, pozadí plocha. */
+  .s-klient .neu-card {
+    padding: 20px;
+    border-radius: var(--neu-radius-m);
+    background: var(--neu-face);
+    box-shadow: var(--neu-out);
+  }
+
+  /* Nadpis boku dostane flex, aby u něj stála ikona. Odsazení mezi ikonou
+     a textem je schválně 0 a text si vracíme na původní osu: pravidlo 3
+     kompozice.js počítá každé UNIKÁTNÍ x, kde stojí dva kusy inkoustu, a
+     gap 8 posunul text o 28 bodů doprava, čímž vznikla osa navíc
+     (Client detail 18 -> 20 na 402, měřeno 27. září 2026 proti rohatce). */
+  .s-klient .deska-bok > .lbl {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--neu-ink-2);
+  }
+
+  /* Tlačítka s ikonami. Ikona vlevo, text vpravo, odsazení 8. */
+  /* Zde NEBYLO a nesmí přibýt pravidlo, které zmenšuje ikonu jen uvnitř
+     .q-btn. Značka v tlačítku pak nestojí na x, kde stojí zbytek textu,
+     pravidlo 3 v preview/kompozice.js (pocita unikatni x, kde stoji dva
+     kusy inkoustu, a svg je inkoust) to spocita jako dve osy navic a brana
+     padne. Naměřeno 27. září 2026 proti rohatce: Client detail 20 os
+     misto 18 na 402, stejně na 1440 i 1920; po smazani radku 18 os a
+     exit 0. Vsechny ikony maji 18 bodu, jak je ma preview/neu.css:154. */
+  .s-klient .q-btn.ikona {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   /* Zpátky je jediný cíl dotyku téhle obrazovky pod laťkou. Brána
      preview/kompozice.js ho naměřila 370x17 na 402, 733x17 na 1440 a
      622x17 na 1920: široký je přes celou dráhu, vysoký ale jen 17 bodů,
@@ -40253,8 +40348,8 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
 
     <div class="stage">
 
-      <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+      <button class="back mt3 ikona" data-back>
+        <svg class="ui-ikona" data-ikona="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
         <span class="lbl">Clients</span>
       </button>
 
@@ -40345,7 +40440,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
         <!-- Hlavní čtení obrazovky. Řádky jsou 44 bodů, ne hustých 36:
              každý vede na zakázku, takže je to cíl dotyku a ten má podle
              doktríny (03-design.md, Přístupnost bod 9) 44 bodů. -->
-        <span class="lbl mt3">Jobs</span>
+        <span class="lbl mt3"><svg class="ui-ikona" data-ikona="briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Jobs</span>
         <div class="list" data-p="zakazky">
           <div class="row" data-go="zakazka" data-id="z001">
             <span class="k">001 Job 001</span>
@@ -40361,11 +40456,11 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
           <span class="lbl">Profile</span>
           <div class="list tight" data-p="crmProfil"></div>
           <div class="neu-rady">
-            <button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button>
+            <button class="neu-btn ikona" type="button" data-akce="crmStitky"><svg class="ui-ikona" data-ikona="tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>Edit tags</button>
           </div>
           <div class="neu-rady" data-p="crmPrevod" hidden>
-            <button class="neu-btn neu-btn-primary" type="button" data-akce="crmPreved">Convert to client</button>
-            <button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button>
+            <button class="neu-btn neu-btn-primary ikona" type="button" data-akce="crmPreved"><svg class="ui-ikona" data-ikona="user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Convert to client</button>
+            <button class="neu-btn ikona" type="button" data-akce="crmZtratit"><svg class="ui-ikona" data-ikona="user-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></svg>Mark lost</button>
           </div>
           <div class="txt dim">A conversion asks why and writes it to the audit trail. Nothing converts quietly.</div>
         </div>
@@ -40381,7 +40476,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
            kolekcí, každá odpověď na tutéž otázku. Nevystavená práce se
            nepočítá, ta patří do Jobs. -->
       <div class="deska-bok mt3" data-p="bokOtevrene">
-        <span class="lbl">Open</span>
+        <span class="lbl"><svg class="ui-ikona" data-ikona="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Open</span>
         <div class="list tight" data-p="clOtevrene">
           <div class="row"><span class="k">Unpaid invoices</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Of that overdue</span><span class="v muted">0</span></div>
@@ -40395,7 +40490,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
            sobě klient v datech nechal, tedy z téže hromádky, ze které se
            počítá poslední kontakt v hlavě karty. -->
       <div class="deska-bok mt3" data-p="bokHistorie">
-        <span class="lbl">What happened</span>
+        <span class="lbl"><svg class="ui-ikona" data-ikona="history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>What happened</span>
         <div class="q-osa mt1" data-p="osa">
           <div class="q-osa-radek ted">
             <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
@@ -40432,19 +40527,19 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
             jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
             barvu pozor, protože barva tady něco znamená. -->
       <div class="deska-bok mt3" data-p="bokKontakt">
-        <span class="lbl">Contact</span>
+        <span class="lbl"><svg class="ui-ikona" data-ikona="mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Contact</span>
         <div class="hstack between mt1">
           <a class="kontaktni" data-p="mail">
             <span class="lbl">Write</span>
             <span class="adresa" data-p="adresa">Add a contact</span>
           </a>
-          <button class="q-btn plny akcent neu-btn neu-btn-primary" data-akce="slib">Promise</button>
+          <button class="q-btn plny akcent neu-btn neu-btn-primary ikona" data-akce="slib"><svg class="ui-ikona" data-ikona="check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>Promise</button>
         </div>
         <div class="crm-kontakt-akce mt2">
-          <button class="q-btn obrys neu-btn" type="button" data-akce="crmAktivita">Log activity</button>
-          <button class="q-btn obrys neu-btn" type="button" data-akce="crmEmail">E-mail template</button>
+          <button class="q-btn obrys neu-btn ikona" type="button" data-akce="crmAktivita"><svg class="ui-ikona" data-ikona="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>Log activity</button>
+          <button class="q-btn obrys neu-btn ikona" type="button" data-akce="crmEmail"><svg class="ui-ikona" data-ikona="mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>E-mail template</button>
         </div>
-        <button class="q-btn obrys neu-btn mt2" type="button" data-akce="crmPipeline">Pipeline</button>
+        <button class="q-btn obrys neu-btn mt2 ikona" type="button" data-akce="crmPipeline"><svg class="ui-ikona" data-ikona="trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>Pipeline</button>
         <!-- DRŽENÍ MÍSTO ŤUKNUTÍ (Kokonut UI hold-button.tsx 1.0.0,
              modifikátor .drzeni v knihovna.css, cvaknutí přes P.drzeni).
              Smazání karty je nevratné a ptalo se na to výběrem, tedy
@@ -40457,6 +40552,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
           <button class="q-btn obrys pozor drzeni" type="button"
                   data-akce="smazKlienta" data-drzeni="420">
             <span class="q-btn-drzeni-plneni" aria-hidden="true"></span>
+            <svg class="ui-ikona" data-ikona="trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             <span class="q-btn-posuv"><span>Hold to delete card</span><span>Release</span></span>
           </button>
         </div>
@@ -40471,7 +40567,7 @@ body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-
            plochy a bok v přístroji, který není, by byl tlačítko bez
            protějšku. -->
       <div class="deska-bok mt3" data-p="bokProfil">
-        <span class="lbl">Profile · shape</span>
+        <span class="lbl"><svg class="ui-ikona" data-ikona="user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile · shape</span>
         <!-- PAVUČINA MÍSTO TŘÍ ŘÁDKŮ (bklit packages/ui/src/charts/
              radar-chart.tsx, @bklitui/ui 0.0.0; kreslí K2.pavucina
              v preview/kresby.js).
@@ -51002,7 +51098,29 @@ window.Etalon = window.Etalon || {};
     'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
       '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
       '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
-      '<path d="M8 12H3"/>'
+      '<path d="M8 12H3"/>',
+    /* Osm znacek pro detail klienta, pridanych 27. zari 2026 pri sjednoceni
+       18-klient a 46-klient. Pred tim je tahalo z CDN unpkg.com/lucide, coz
+       bralo check.js (chyba v konzoli) a odporovalo PWA bez site. Cesty jsou
+       opisane znak po znaku z lucide-static 1.48.0 (ISC), stejne jako vyse,
+       takze do repa nejde ani jeden soubor balicku. */
+    briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' +
+      '<rect width="20" height="14" x="2" y="6" rx="2"/>',
+    tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>' +
+      '<circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    'user-check': '<path d="m16 11 2 2 4-4"/>' +
+      '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="9" cy="7" r="4"/>',
+    'user-x': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="9" cy="7" r="4"/>' +
+      '<line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>' +
+      '<path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    'check-circle': '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+    phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+    'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>' +
+      '<rect x="2" y="4" width="20" height="16" rx="2"/>'
   };
 
   var VYBER = [

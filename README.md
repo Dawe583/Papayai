@@ -98,6 +98,9 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Data** bydlí od vlny 13 jedině ve sdílené databázi Supabase a na disk
   přístroje nejdou vůbec. Přihlášený člen týmu vidí a mění všechno, protože
   RLS z `supabase/migrations/0001_zaklad.sql` nezná osobní vlastnictví řádku.
+  Připravená migrace `20260926180000_vlastnictvi_dat.sql` (LI-22) vlastnictví
+  podle přihlášeného člověka přidává, ale není aplikovaná, čeká na lidské
+  rozhodnutí komu patří 462 klientů, 2 zakázky a 12 plateb.
   V `localStorage` zbyly čtyři klíče a ani jeden z nich není obsah: vzhled
   s příznakem úvodu, relace, token GitHubu a četnost povelů. Cena za to je
   napsaná v `docs/35-vlna13.md`: bez sítě appka nejede a rozepsaná změna se

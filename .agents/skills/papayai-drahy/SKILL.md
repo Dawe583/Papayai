@@ -64,4 +64,8 @@ Bere se z `CLAUDE.md`, řádek 10. Nikdy se nevymýšlí noreply adresa
 GitHubu s jiným jménem: takové adresy patří skutečným uživatelům
 a commit by se připsal cizímu člověku.
 
-**Push jen na version2.** Nikdy na main.
+**Push na main.** Změna 27. září 2026 na výslovné přání vlastníka. Dřívější
+zákaz tady odkazoval na větev `version2`, která v repu není a remote
+`Dawe583/dsakapp` na ni necílí; pravidlo se nechalo zestarat jako to
+`lovec/`. Před každým pushem ale zkontroluj `git status`, jestli v repu nejsou
+cizí necommitnuté změny, a ty necommituj.

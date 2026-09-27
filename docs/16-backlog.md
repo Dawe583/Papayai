@@ -29,9 +29,11 @@ Tento oddíl má přednost před historickými stavy níže.
 - `20260922000000_povoleni_rls.sql` je připravená dopředná oprava RLS.
   `public.povoleni` ukazuje každému přihlášenému pouze vlastní řádek
   podle e-mailu v JWT. Produkce ji zatím neaplikovala.
-- `20260922010000_li_search_usage_places.sql` je připravená dopředná
-  oprava rozpočtu Lovu. Povolený zdroj `places` odpovídá kódu sběru a zápisu;
-  produkce ji zatím neaplikovala.
+- `20260922010000_li_search_usage_places.sql` je dopředná oprava rozpočtu
+  Lovu. Povolený zdroj `places` odpovídá kódu sběru a zápisu. Produkce ji
+  už aplikovala: `pg_constraint` ukazuje `CHECK (source = ANY
+  (ARRAY['linkedin','serper','places']))` a v `li_search_usage` existuje
+  9 řádků se `source = 'places'`.
 - `lihunt/kontrola.js` posílá `Range: 0-0`, přijímá korektní odpověď 206
   a při chybějícím `Content-Range` zastaví běh. Rozpočet tak nespadne na
   velikost těla omezeného na jeden řádek.
