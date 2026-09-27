@@ -140,3 +140,33 @@ Kazde sklenene pravidlo ma `prefers-reduced-transparency: reduce` a
 
 D10 ZUSTAVA V PLATNOSTI TAM, KDE D12 NEROZHODNE: zadna cizi UI knihovna,
 zadna fikce, zadna ruseni tras, stin je vzdy token, kontrast textu 4.5:1.
+
+STAV LG PRIMITIV, ZMERENO 27. ZARI 2026 (po D12):
+`preview/design-system.css` ma 12,8 kB a 8 LG trid. ZMERENA pouzitelnost
+v markupu (screens/ + moduly/):
+
+| Trida | V CSS | V markupu |
+| --- | --- | --- |
+| `.lg-chip` | 3 | 12 |
+| `.lg-card` | 3 | 0 |
+| `.lg-btn` | 8 | 0 |
+| `.lg-input` | 4 | 0 |
+| `.lg-empty` | 3 | 0 |
+| `.lg-error` | 4 | 0 |
+| `.lg-loading` | 3 | 0 |
+| `.lg-safe` | 3 | 0 |
+
+Takze z osmi LG trid je ZIVA JEDNA. Zbytek je ve slovniku od 7. zari a
+nikdy nebyl pouzity. POZOR NA POJMENOVANI: `lg-akce`, `lg-jmeno`,
+`lg-radek`, `lg-vedle`, `lg-popis`, `lg-projekt`, `lg-sub` NEJSOU LG
+primitiva, jsou to ceske tridy pro text, v design-system.css maji nulu
+shod. Prefix lg- nestaci k identifikaci, takze odhad "LG se pouziva 27x"
+byl chybny.
+
+`neu.css:48` drive obsahoval `.lg-card` v seznamu neskeu ploch, coz by pri
+jednom pridani tridy hodilo skleneny material do content layeru v rozporu
+s HIG. Dnes tam neni, s komentarem proc.
+
+ZIVA LG VRSTVA JE `preview/liquid-vrstva.css` (269 radek, 16
+backdrop-filter pravidel) na prepinaci liquid. Zmereno v prohlizeci: 40
+sklenenych ploch po zapnuti, 0 pred zapnutim.

@@ -2505,7 +2505,7 @@ body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
-  border-radius: 12px;
+border-radius: var(--r-m);
 }
 body.plochy :is(input.psaci, input.rucne, select):not(.datum *):not(:is(.q-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
   border: var(--sk-ram-w) solid transparent;
@@ -14909,7 +14909,7 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   background:var(--neu-bg) !important; color:var(--neu-ink);
 }
 body.plochy .screen { background:var(--neu-bg) !important; color:var(--neu-ink); }
-body.plochy :is(.neu-card,.lg-card,.q-karta,.sk-plat) {
+body.plochy :is(.neu-card,.q-karta,.sk-plat) {
   background:var(--neu-face) !important; color:var(--neu-ink); border:0;
   border-radius:var(--neu-radius-m); box-shadow:var(--neu-out) !important;
 }

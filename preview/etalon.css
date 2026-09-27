@@ -7667,7 +7667,15 @@ body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
-  border-radius: 12px;
+  /* RAĎIUS JDE Z TOKENU, NE Z ČÍSLA (nález 26, ostrá hrana mimo žebřík).
+     Tady stálo 12px. V Surface je --r-m 18, ve skle 12, takže to číslo
+     nebylo v kůži ani jednou: ve skle omylem sedělo, v Surface ne a holý
+     input měl vryp se zaoblením o 6 bodu menším, než dostává knihovní
+     pole .q-pole-vstup na téže obrazovce (knihovna.css:1825, --r-m).
+     Dva vstupy vedle sebe jeden 18 a druhý 12 nejsou rozlišení, jsou to
+     dvě čísla vybraná okem. Zaoblení vstupu je v koži podle material.md 4
+     --r-m, tedy se píše token a ne číslo. */
+  border-radius: var(--r-m);
 }
 /* VSTUP NA OBRAZOVCE JE STUDNA S RÁMEM, JAKO KNIHOVNÍ POLE (vlna 18,
    K3). Do vlny 18 stálo ve výjimce výš :not(.psaci) a řádkové pole
