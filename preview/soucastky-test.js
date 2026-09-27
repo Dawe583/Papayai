@@ -1,9 +1,9 @@
 /* Regrese společných komponent nad skutečným pultem, bez sestavení.
-   PLAYWRIGHT_PATH=/cesta/playwright node preview/soucastky-test.js */
+   node preview/soucastky-test.js (playwright z node_modules) */
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {

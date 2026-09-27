@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const source = fs.readFileSync(path.join(__dirname, 'moduly/96-lautomation.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies.html'), 'utf8');

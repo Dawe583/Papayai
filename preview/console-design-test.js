@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(__dirname, '..');
 const out = path.resolve(process.env.ETALON_OUT || path.join(root, 'scratchpad/prime-design-nav'));

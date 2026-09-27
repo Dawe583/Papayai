@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');

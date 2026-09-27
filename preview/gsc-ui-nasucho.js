@@ -3,7 +3,7 @@
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('playwright');
 let browser;
 before(async()=>{browser=await chromium.launch({headless:true});});
 after(async()=>{if(browser)await browser.close();});

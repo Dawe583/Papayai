@@ -1,8 +1,8 @@
 /* Regrese mereni shody: zadna provozni data, pouze docasny DOM.
-   Spusteni: PLAYWRIGHT_PATH=... node preview/shoda-test.js */
+   Spusteni: node preview/shoda-test.js (playwright z node_modules) */
 'use strict';
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU } = require('./shoda');
 
 (async () => {

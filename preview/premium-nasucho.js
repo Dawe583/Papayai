@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const playwright = process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright';
+const playwright = require('playwright');
 const { chromium } = require(playwright);
 const { bezSite } = require('./sit');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));

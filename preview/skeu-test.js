@@ -1,7 +1,7 @@
 /* Skeuomorfni vzhled se meri samostatne: stul a projdi si nastavuji
    body bez plochy. Tady zadny takovy prechod neni. Vsechny rozmery
    zahrnuji i obsah pod ohybem, ne jen zrovna viditelny screenshot.
-   Spusteni: PLAYWRIGHT_PATH=/cesta/playwright node preview/skeu-test.js
+   Spusteni: node preview/skeu-test.js (playwright z node_modules)
    PAPAYAI_OUT meni koren buildu, SKEU_OUT adresar reportu a snimku. */
 'use strict';
 const fs = require('fs');
@@ -10,7 +10,7 @@ const assert = require('assert');
 const http = require('http');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 const out = path.resolve(process.env.SKEU_OUT || '/tmp/papayai-skeu-audit');
