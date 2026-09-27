@@ -23133,7 +23133,7 @@ __|</pre>
                jinými slovy, a stály dohromady sedm řádků. -->
           <div class="q-callout mt2" role="note">
             <span class="znak" aria-hidden="true">i</span>
-            <span class="telo"><span class="q-alert-titulek">The token never leaves for us</span>It stays in this device and goes only to GitHub. The app asks it for your numbers and writes nothing.</span>
+            <span class="telo"><span class="q-alert-titulek">The token never enters a backup</span>It goes from this device to GitHub and to your own account in the database, and nowhere else. Backups stay without it, so a file you download and forward carries no token.</span>
           </div>
 
           <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
@@ -31905,6 +31905,133 @@ function vlastnik() {
     var kdo = u.kdo();
     return kdo && typeof kdo.uid === 'string' ? kdo.uid : '';
   }
+var lastSyncStav = 'nevim';
+var zkousenoPro = '';
+function syncStav() { return lastSyncStav; }
+function varovani(veta) {
+try {
+      if (typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn(veta);
+    } catch (e) {   }
+  }
+function poSiti() { return location.protocol !== 'file:'; }
+function podpis() {
+    if (!poSiti()) return null;
+    var u = window.Etalon.ucet;
+    if (!u || !u.mam || !u.mam() || typeof u.token !== 'function') return null;
+    if (typeof u.adresa !== 'function' || typeof u.klic !== 'function') return null;
+    var adresa = u.adresa(), klic = u.klic(), token = u.token();
+    if (!adresa || !klic || !token) return null;
+    return { adresa: adresa, klic: klic, token: token };
+  }
+function rpc(jmeno, telo) {
+    var p = podpis();
+    if (!p) return Promise.resolve({ stav: 0, nepodepsano: true, telo: null });
+    var rizeni = (typeof AbortController === 'function') ? new AbortController() : null;
+    var casovac = setTimeout(function () { if (rizeni) rizeni.abort(); }, LHUTA);
+    var hlavicky = {
+      apikey: p.klic,
+      Authorization: 'Bearer ' + p.token,
+      'Content-Type': 'application/json'
+    };
+    var nastaveni = {
+      method: 'POST',
+      headers: hlavicky,
+      cache: 'no-store',
+      redirect: 'error'
+    };
+    if (telo !== undefined && telo !== null) nastaveni.body = JSON.stringify(telo);
+    if (rizeni) nastaveni.signal = rizeni.signal;
+    return fetch(p.adresa + '/rest/v1/rpc/' + jmeno, nastaveni).then(function (o) {
+      clearTimeout(casovac);
+      return o.text().then(function (syrove) {
+        var d = null;
+        try { d = syrove ? JSON.parse(syrove) : null; } catch (e) { d = null; }
+        return { stav: o.status, ok: o.ok, telo: d };
+      });
+    }, function (e) {
+      clearTimeout(casovac);
+      return { stav: 0, ok: false, telo: null, site: e };
+    });
+  }
+function chybaSchematu(o) {
+    if (!o) return false;
+    if (o.stav === 404) return true;
+return !!(o.telo && o.telo.code === 'PGRST202');
+  }
+function oznamChybu(o) {
+    if (chybaSchematu(o)) {
+      lastSyncStav = 'neni';
+      varovani('gh.js: ' + lastSyncStav + ' - server zatim nema funkci ' +
+        'pro GitHub token, trezor jede dal na localStorage.');
+      return;
+    }
+    lastSyncStav = 'nepovedlo';
+    varovani('gh.js: ' + lastSyncStav + ' - server GitHub token neulozil, ' +
+      'trezor na pristroji je spraveny a jede dal.');
+  }
+function umytyServerTvr(o) {
+    if (!o) return null;
+    var d = o.telo;
+    if (typeof d === 'string') d = d ? { token: d } : null;
+    if (Array.isArray(d)) d = d[0];
+    if (!d || typeof d !== 'object') return null;
+    if (typeof d.token !== 'string' || !d.token) return null;
+    return {
+      token: d.token,
+      gh: text(d.gh, 40),
+      kdy: den(d.kdy) || dnesText()
+    };
+  }
+function serverPrecti() {
+    return rpc('gh_token_precti', {}).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return null; }
+      lastSyncStav = 'precteno';
+      return umytyServerTvr(o);
+    });
+  }
+function serverUloz(tok) {
+    return rpc('gh_token_uloz', { token: String(tok) }).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return false; }
+      lastSyncStav = 'ulozeno';
+      return true;
+    });
+  }
+function serverSmaz() {
+    return rpc('gh_token_smaz', {}).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return false; }
+      return true;
+    });
+  }
+function ulozNaPristroj(id, tok, gh, relace) {
+    if (!id || !tok || !platiRelace(relace)) return false;
+var star = polozka(id);
+    var jmeno = String(gh || '') || (star && typeof star.gh === 'string' ? star.gh : '');
+    var x = precti();
+    Object.defineProperty(x.kdo, id, { value: {
+      token: String(tok), gh: jmeno, kdy: dnesText()
+    }, enumerable: true, configurable: true, writable: true });
+    return zapis(x);
+  }
+function jmenoZGitHubu(tok, relace) {
+    return overUzivatele({ token: tok, relace: relace }).then(function (kdo) {
+      return platiRelace(relace) ? kdo.gh : '';
+    }, function () { return ''; });
+  }
+function doplnZServeru() {
+    var relace = zachytRelaci();
+    if (!relace) return Promise.resolve(false);
+    return serverPrecti().then(function (z) {
+      if (!z || !platiRelace(relace)) return false;
+      if (token(relace.uid) === z.token) return false;
+      var bez = polozka(relace.uid);
+      if (z.gh || (bez && bez.gh)) return ulozNaPristroj(relace.uid, z.token, z.gh, relace);
+return jmenoZGitHubu(z.token, relace).then(function (jmeno) {
+        return ulozNaPristroj(relace.uid, z.token, jmeno, relace);
+      });
+    }).then(function (ok) {
+return !!ok;
+    }, function () { return false; });
+  }
 function ctiTrezor() {
     try { return JSON.parse(localStorage.getItem(KLIC_GH) || 'null'); }
     catch (e) { return null; }
@@ -31921,7 +32048,21 @@ function pripojRelaci() {
 if (stary && stary !== predchozi && x && x.owner === stary) {
         try { localStorage.removeItem(KLIC_GH); } catch (e) {   }
       }
+napovedaZeServeru();
     });
+napovedaZeServeru();
+  }
+function napovedaZeServeru() {
+    var relace = zachytRelaci();
+    if (!relace || relace.uid === zkousenoPro) return;
+    zkousenoPro = relace.uid;
+    doplnZServeru().then(function (zmeneno) {
+      if (!zmeneno) return;
+try {
+        var a = window.Etalon.app;
+        if (a && typeof a.prekresli === 'function' && a.jdi !== undefined) a.prekresli();
+      } catch (e) {   }
+    }, function () {   });
   }
 function zachytRelaci() {
     pripojRelaci();
@@ -31969,15 +32110,25 @@ function ucet(id) {
 function pripojen(id) { return !!token(id); }
 function uloz(id, tok, gh, relace) {
     if (!id || !tok || !platiRelace(arguments.length > 3 ? relace : zachytRelaci())) return false;
+    var platna = arguments.length > 3 ? relace : zachytRelaci();
     var x = precti();
     Object.defineProperty(x.kdo, id, { value: {
       token: String(tok), gh: String(gh || ''), kdy: dnesText()
     }, enumerable: true, configurable: true, writable: true });
-    return zapis(x);
+    if (!zapis(x)) return false;
+serverUloz(String(tok)).then(function (ok) {
+      if (!ok || !platiRelace(platna)) return;
+      var z = polozka(id);
+      if (!z || z.token !== String(tok)) {
+        varovani('gh.js: token se na server neulozil, na pristroji plati.');
+      }
+    });
+    return true;
   }
 function smaz(id) {
     var relace = zachytRelaci(), x = ctiTrezor();
     if (!relace) return false;
+if (id === relace.uid) serverSmaz();
     if (!x || x.verze !== VERZE_GH || x.owner !== relace.uid) return true;
     if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) return false;
     delete x.kdo[id];
@@ -32330,6 +32481,7 @@ window.Etalon.gh = {
 pripojRelaci: pripojRelaci, zachytRelaci: zachytRelaci, platiRelace: platiRelace,
 token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
 kdoJsem: kdoJsem, importuj: importuj,
+doplnZServeru: doplnZServeru, syncStav: syncStav,
 text: text, repoText: repoText, cislo: cislo, den: den, okno: okno
   };
 })();
@@ -59856,17 +60008,17 @@ function lgClenoveHtml(g) {
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno + (c.id === ja ? ', you' : '')) + '</span>' +
         '<span class="lg-vedle">' + esc(stav) + '</span></div>';
     }).join('') +
-      '<span class="lg-sub">Sign in is per person. The token never leaves this device.</span></div>';
+      '<span class="lg-sub">Sign in is per person. The token goes to your account in the database, and only yours.</span></div>';
   }
 function lgStavHtml(g, pripojen, s) {
     if (!g) return '<div class="lg-chipy"><span class="neu-chip">Connecting is not in this build</span></div>';
     if (!pripojen) {
       return '<div class="lg-chipy"><span class="neu-chip">Not connected</span></div>' +
-        '<span class="lg-sub">GitHub numbers will not load. The token never leaves this device.</span>';
+        '<span class="lg-sub">GitHub numbers will not load. Paste a token to connect it to your account.</span>';
     }
     if (!s) {
       return '<div class="lg-chipy"><span class="neu-chip">Connected, nothing downloaded</span></div>' +
-        '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+        '<span class="lg-sub">The token is kept in your account, so it works on every device you sign in on.</span>';
     }
     var st = lgStari(s.kdy);
     var slovo = st < 0 ? 'Snapshot missing'
@@ -59875,7 +60027,7 @@ function lgStavHtml(g, pripojen, s) {
     try { kdy = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
     return '<div class="lg-chipy"><span class="neu-chip">Connected</span>' +
       '<span class="neu-chip">' + esc(slovo + kdy) + '</span></div>' +
-      '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+      '<span class="lg-sub">The token is kept in your account, so it works on every device you sign in on.</span>';
   }
 function aktivnichDnu(s) {
     if (!s || !Array.isArray(s.pocty)) return 0;

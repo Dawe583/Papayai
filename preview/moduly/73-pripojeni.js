@@ -330,18 +330,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return '<div class="lg-radek"><span class="lg-jmeno">' + esc(jmeno + (c.id === ja ? ', you' : '')) + '</span>' +
         '<span class="lg-vedle">' + esc(stav) + '</span></div>';
     }).join('') +
-      '<span class="lg-sub">Sign in is per person. The token never leaves this device.</span></div>';
+      '<span class="lg-sub">Sign in is per person. The token goes to your account in the database, and only yours.</span></div>';
   }
 
   function lgStavHtml(g, pripojen, s) {
     if (!g) return '<div class="lg-chipy"><span class="neu-chip">Connecting is not in this build</span></div>';
     if (!pripojen) {
       return '<div class="lg-chipy"><span class="neu-chip">Not connected</span></div>' +
-        '<span class="lg-sub">GitHub numbers will not load. The token never leaves this device.</span>';
+        '<span class="lg-sub">GitHub numbers will not load. Paste a token to connect it to your account.</span>';
     }
     if (!s) {
       return '<div class="lg-chipy"><span class="neu-chip">Connected, nothing downloaded</span></div>' +
-        '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+        '<span class="lg-sub">The token is kept in your account, so it works on every device you sign in on.</span>';
     }
     var st = lgStari(s.kdy);
     var slovo = st < 0 ? 'Snapshot missing'
@@ -350,7 +350,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     try { kdy = s.kdy ? ', snapshot ' + D.datum(s.kdy) : ''; } catch (e) {}
     return '<div class="lg-chipy"><span class="neu-chip">Connected</span>' +
       '<span class="neu-chip">' + esc(slovo + kdy) + '</span></div>' +
-      '<span class="lg-sub">The token stays on this device and never enters the database.</span>';
+      '<span class="lg-sub">The token is kept in your account, so it works on every device you sign in on.</span>';
   }
 
   /** Kolik dnů v roce se aspoň jednou něco stalo. Počítá se z pole

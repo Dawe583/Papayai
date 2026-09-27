@@ -68,6 +68,24 @@
    Když kalendář selže, přibude nejvýš REPA_STATY * COMMITY_STRAN.
    I nejhorší případ je hluboko pod stropem a člověk import pouští
    ručně, ne na časovač.
+
+   TOKEN A DATABÁZE, OD 27. ZÁŘÍ (oddíl "SYNCHRONIZACE" dole)
+
+   Token se pořád NEZAPISUJE DO DAT, tedy do etalon-data a do zálohy:
+   to je věta výše a platí dál, export ho nemá jak vidět. Nové je jen
+   to, že vedle přístroje dostal i kopii na serveru, aby se token
+   objevil i po přihlášení na jiném zařízení. Kopie se čte při
+   každém startu stránky a zapisuje se při kačdém ručním vložení,
+   v obou případech přes tři pojmenované funkce databáze, ne přes
+   datovou tabulku.
+
+   Serverová část se nasazuje až s migrací. NEŽ JE NASAZENÁ, musí se
+   celá appka chovat úplně jako dřív, tedy jen na localStorage:
+   PostgREST na dotaz po neexistující funkci vrací 404 s kódem
+   PGRST202 a to není chyba přihlášení ani chyba sítě, nýbrž věta
+   "tuhle cestu tu zatím nemáme". Rozlišovat ji musí klient, protože
+   jinak by se člověk na chybě přihlášení nepodíval a appka by
+   navíc tvrdila, že se nedá připojit.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -95,6 +113,271 @@ window.Etalon = window.Etalon || {};
     return kdo && typeof kdo.uid === 'string' ? kdo.uid : '';
   }
 
+  // ============================================================
+  // SYNCHRONIZACE S DATABÁZÍ (od 27. září)
+  //
+  // Tři pojmenované funkce, ne datová tabulka: gh_token_uloz(token),
+  // gh_token_precti(), gh_token_smaz(). Názvy jsou SMLOUVA s migrací
+  // a nesmí se měnit z přejmenování funkce v jedné větě na jiný tvar.
+  //
+  // PO ČEM SE TO POZNÁ, ŽE FUNKCE JEŠTĚ NENÍ. PostgREST hledá funkci
+  // ve své cache schématu a nenajde-li ji, vrátí 404 s tělem
+  // { code: "PGRST202" }. Změřeno 27. září na živém projektu
+  // bsjsrzrdryrltjoobqdv, veřejným klíčem, bez přihlášení:
+  //   POST /rest/v1/rpc/gh_token_precti  -> 404 PGRST202
+  //   POST /rest/v1/rpc/gh_token_uloz   -> 404 PGRST202
+  // Pro srovnání funkce, která existuje, POST /rest/v1/rpc/smaz_ucet
+  // vrátí 401 "Expected 3 parts in JWT", tedy server vůbec nešel
+  // hledat funkci, protože odmítl přihlášení. Rozdíl 404/401 je tu
+  // jediná věc, která odliší "migrace ještě není" od "nepřihlášeno",
+  // a nesmí se splést: 401 je prohlášeno 401, 404 s PGRST202 znamená
+  // jen, že se ptáme na cestu, která tam zatím není.
+  //
+  // PROČ TO NENÍ CHYBA PŘIHLÁŠENÍ A NESMÍ TO VYPADAT. Serverová část
+  // se nasazuje s migrací, tedy až po commitu, a do té doby musí
+  // fungovat všechno na localStorage. Kdyby se 404 s PGRST202 vydávalo
+  // za nepřihlášení, člověk by byl odháněn na obrazovku loginu kvůli
+  // věci, která s přihlášením nemá nic společného, a kdyby se to
+  // ukázalo na displeji, vypadalo by to jako rozbitá appka. Proto:
+  // stav se zapíše do lastSyncStav, do konzole jde jako varování a
+  // nic jiného se nestane.
+  //
+  // ODHLÁŠENÍ SERVEROVOU KOPII NEMAŽE, a to je záměr. Odhlášení na
+  // jednom přístroji není pokyn "vypnout GitHub všude": na druhém
+  // přístroji se člověk doopravdy chce přihlásit a GitHub mu má
+  // fungovat dál. Kdyby to mazalo, musel by na každém přístroji
+  // token vkládat znovu, a to je přesně ten stav, který se tu
+  // opravuje. Navíc by se tím smazal token i tam, kde nikdo nic
+  // neodhlasoval. Serverová kopie se maže jen gh_token_smaz(), tedy
+  // výslovným odhlasením od GitHubu na obrazovce Připojení, kde je
+  // psané, že token mizí. Bez přihlášení se k funkci ani nedojde:
+  // gh_token_precti() i gh_token_uloz(token) se vůbec nevolají.
+  //
+  // KOLIZE, KDYŽ SERVER MÁ JINÝ TOKEN. Vyhraje ručně vložený,
+  // tedy lokální, a server se do něj pak přepíše. Důvod: token
+  // neprochází odnikud nevidět, člověk ho vložil do pole, GitHub
+  // ho na /user potvrdil a teprve potom se uloží. Serverová kopie
+  // může být zastaralá (odepsaný token), může patřit jinému
+  // prohlížeči na tomhle přístroji, a v obou případech by přepsala
+  // právě ověřený token něčím, co nikdo neověřil. Při startu stránky
+  // je to opačně a záměrně: serverová kopie je autorita, protože
+  // přichází z jiného zařízení, kam se ručně nevkládalo, a chybí-li
+  // na serveru lokální položka, doplní se (viz doplnZServeru).
+  // ============================================================
+
+  // Stav poslední synchronizace. Modulová proměnná, NEUKLÁDÁ se: říká,
+  // co se stalo v tomhle běhu appky, a zbytečně by strašil do dalšího.
+  // Hodnoty: 'nevim' (ještě se nezkoušelo), 'neni' (funkce v databázi
+  // ještě není), 'ulozeno', 'precteno', 'nepovedlo'.
+  var lastSyncStav = 'nevim';
+
+  // Pro kterého vlastníka se už server ptát zkoušel. Bez toho by se
+  // dotaz opakoval na každé vykreslení, protože platiRelace() si
+  // volá zachytRelaci() a ta znovu navazuje posluchače relace.
+  var zkousenoPro = '';
+
+  function syncStav() { return lastSyncStav; }
+
+  function varovani(veta) {
+    // Do konzole jde jen řízený text, nikdy token ani tělo odpovědi.
+    // Stejné pravidlo jako v ucet.js a sklad.js: serverová hláška se
+    // člověku neopisuje. Kontrola je na typeof console, ne na
+    // window.console, protože v kontextu, kde se gh.js zkouší bez
+    // prohlížeče, konzole na window není.
+    try {
+      if (typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn(veta);
+    } catch (e) { /* konzole není místo, na kterém by to stálo */ }
+  }
+
+  // file: je opravdu mimo síť, stejně jako v sklad.js:925 a ucet.js.
+  // Jen tam je to jiné, že dotaz na Supabase z file: nedá 404 s
+  // PGRST202, ale výjimku, a ta by v galerii a v průchodu vypadala
+  // jako rozbitá appka. Nepřihlášený vlastník se stejně neptá.
+  function poSiti() { return location.protocol !== 'file:'; }
+
+  // Přihlášený přístupový token leží v trezoru ucet.js a je to právě
+  // ten, který smí jít do hlavičky Authorization: tak ho podepisuje
+  // sklad.js:990 na /rest/v1. Tady se použije stejný, ne nový
+  // vymyšlený zdroj. adresa() a klic() jsou publishable klíč, který
+  // je v sestaveném index.html vidět a je k tomu určený (hlavička
+  // ucet.js); hlavička apikey bez Bearer tokenu by nebyla přihlášení.
+  function podpis() {
+    if (!poSiti()) return null;
+    var u = window.Etalon.ucet;
+    if (!u || !u.mam || !u.mam() || typeof u.token !== 'function') return null;
+    if (typeof u.adresa !== 'function' || typeof u.klic !== 'function') return null;
+    var adresa = u.adresa(), klic = u.klic(), token = u.token();
+    if (!adresa || !klic || !token) return null;
+    return { adresa: adresa, klic: klic, token: token };
+  }
+
+  // Jen loginový token se nesmí přilepit na přesměrování, tak je to
+  // i tady: lhůta, aby mrtvá síť nechala viset spojení navěcky, a
+  // žádný redirect.
+  function rpc(jmeno, telo) {
+    var p = podpis();
+    if (!p) return Promise.resolve({ stav: 0, nepodepsano: true, telo: null });
+    var rizeni = (typeof AbortController === 'function') ? new AbortController() : null;
+    var casovac = setTimeout(function () { if (rizeni) rizeni.abort(); }, LHUTA);
+    var hlavicky = {
+      apikey: p.klic,
+      Authorization: 'Bearer ' + p.token,
+      'Content-Type': 'application/json'
+    };
+    var nastaveni = {
+      method: 'POST',
+      headers: hlavicky,
+      cache: 'no-store',
+      redirect: 'error'
+    };
+    if (telo !== undefined && telo !== null) nastaveni.body = JSON.stringify(telo);
+    if (rizeni) nastaveni.signal = rizeni.signal;
+    return fetch(p.adresa + '/rest/v1/rpc/' + jmeno, nastaveni).then(function (o) {
+      clearTimeout(casovac);
+      return o.text().then(function (syrove) {
+        var d = null;
+        try { d = syrove ? JSON.parse(syrove) : null; } catch (e) { d = null; }
+        return { stav: o.status, ok: o.ok, telo: d };
+      });
+    }, function (e) {
+      clearTimeout(casovac);
+      return { stav: 0, ok: false, telo: null, site: e };
+    });
+  }
+
+  /** Server tu cestu nemá. Vrátí true, ať volající může ustoupit na
+      localStorage a nemusí nic vypisovat ani nic měnit. */
+  function chybaSchematu(o) {
+    if (!o) return false;
+    if (o.stav === 404) return true;
+    // PGRST202 se vrací i na 400, když se argumenty funkce neshodují
+    // s její hlavičkou; směřuje k témuž, totiž k neexistující cestě.
+    return !!(o.telo && o.telo.code === 'PGRST202');
+  }
+
+  function oznamChybu(o) {
+    if (chybaSchematu(o)) {
+      lastSyncStav = 'neni';
+      varovani('gh.js: ' + lastSyncStav + ' - server zatim nema funkci ' +
+        'pro GitHub token, trezor jede dal na localStorage.');
+      return;
+    }
+    lastSyncStav = 'nepovedlo';
+    varovani('gh.js: ' + lastSyncStav + ' - server GitHub token neulozil, ' +
+      'trezor na pristroji je spraveny a jede dal.');
+  }
+
+  /** Co server vrátil o uloženém tokenu.
+
+      Tvar odpovědi je z migrace 20260927030000_gh_token_sync.sql:250 a
+      je to HOLÝ ŘETĚZEC, ne objekt. Funkce vrací decrypted_secret, tedy
+      token, a když ho vlastník nemá, vrátí null a tělo odpovědi je
+      právě to null. Objekt { token, gh, kdy } se zpracuje taky, aby
+      se rozpad nestal, kdyby se to volání jednoho dne vrátilo v řádku
+      z tabulky, ale je to jen pojistka, ne očekávaný tvar.
+
+      Čistý cizí text, proto je tu umytý přes text() a den() jako vše
+      ostatní, co do appky přichází zvenčí, a z konzole ani na displek
+      se nepropouští nic jiného než to, co se do trezoru vejde. */
+  function umytyServerTvr(o) {
+    if (!o) return null;
+    var d = o.telo;
+    if (typeof d === 'string') d = d ? { token: d } : null;
+    if (Array.isArray(d)) d = d[0];
+    if (!d || typeof d !== 'object') return null;
+    if (typeof d.token !== 'string' || !d.token) return null;
+    return {
+      token: d.token,
+      gh: text(d.gh, 40),
+      kdy: den(d.kdy) || dnesText()
+    };
+  }
+
+  function serverPrecti() {
+    return rpc('gh_token_precti', {}).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return null; }
+      lastSyncStav = 'precteno';
+      return umytyServerTvr(o);
+    });
+  }
+
+  function serverUloz(tok) {
+    return rpc('gh_token_uloz', { token: String(tok) }).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return false; }
+      lastSyncStav = 'ulozeno';
+      return true;
+    });
+  }
+
+  function serverSmaz() {
+    return rpc('gh_token_smaz', {}).then(function (o) {
+      if (!o || !o.ok) { oznamChybu(o); return false; }
+      return true;
+    });
+  }
+
+  function ulozNaPristroj(id, tok, gh, relace) {
+    if (!id || !tok || !platiRelace(relace)) return false;
+    // Jméno účtu, které už v trezoru je, se nepřepisuje prázdnem.
+    // Server token vrací holý (migrace, gh_token_precti), jméno
+    // neposílá, a bez tohohle by se po doplnění na novém zařízení
+    // ukázalo "unknown account", i když účet v trezoru už znal.
+    var star = polozka(id);
+    var jmeno = String(gh || '') || (star && typeof star.gh === 'string' ? star.gh : '');
+    var x = precti();
+    Object.defineProperty(x.kdo, id, { value: {
+      token: String(tok), gh: jmeno, kdy: dnesText()
+    }, enumerable: true, configurable: true, writable: true });
+    return zapis(x);
+  }
+
+  /** Jméno účtu k tokenu, který přišel z databáze. Server ho neposílá,
+      a bez něj by obrazovka psala "unknown account" na zařízení, kde
+      se token nikdy nevkládal rukou. Zjistí se tým samým dotazem na
+      /user jako ruční připojení, tedy jedním z pěti set dotazů za
+      hodinu, a JENOM když v trezoru jméno ještě není.
+
+      Neplatný token tím nespadne: když GitHub odmítne, jméno zůstane
+      prázdné a trezor má pořád fungovat, jen bez jména. */
+  function jmenoZGitHubu(tok, relace) {
+    return overUzivatele({ token: tok, relace: relace }).then(function (kdo) {
+      return platiRelace(relace) ? kdo.gh : '';
+    }, function () { return ''; });
+  }
+
+  /** Doplnění trezoru z databáze při startu stránky. Vrátí true, jen
+      když se trezor opravdu změnil, aby volající věděl, že má
+      překreslit; a slíbí, že NIKDY neodmítne, protože chyba serveru
+      nesmí ležet v cestě startu appky.
+
+      Když server nic nemá, NESMAŽE se nic: prázdno na serveru je
+      normální stav člověka, který GitHub ještě nepřipojil. Když
+      server má token a lokální má stejný, nechá se všeho být. Když
+      se liší nebo lokální položka chybí, vyhraje server, protože
+      přichází z jiného zařízení, kam se token nikdy nevkládal ručně
+      (viz KOLIZE v hlavičce oddílu). Zápis jde stejnou cestou jako
+      ruční uložení, tedy přes vlastníka z relace, a při změně
+      účtu v mezeře se na ničem nepodílá (platiRelace). */
+  function doplnZServeru() {
+    var relace = zachytRelaci();
+    if (!relace) return Promise.resolve(false);
+    return serverPrecti().then(function (z) {
+      if (!z || !platiRelace(relace)) return false;
+      if (token(relace.uid) === z.token) return false;
+      var bez = polozka(relace.uid);
+      if (z.gh || (bez && bez.gh)) return ulozNaPristroj(relace.uid, z.token, z.gh, relace);
+      // Nové zařízení: jméno účtu se musí zeptat GitHub, protože
+      // server ho neposílá a v trezoru ho zatím není.
+      return jmenoZGitHubu(z.token, relace).then(function (jmeno) {
+        return ulozNaPristroj(relace.uid, z.token, jmeno, relace);
+      });
+    }).then(function (ok) {
+      // Je to jediné místo, které sahá na trezor zvenčí, a nesmí na to
+      // mít veřejné jméno, kterým by si kdo token podstrčil.
+      return !!ok;
+    }, function () { return false; });
+  }
+
   function ctiTrezor() {
     try { return JSON.parse(localStorage.getItem(KLIC_GH) || 'null'); }
     catch (e) { return null; }
@@ -116,7 +399,39 @@ window.Etalon = window.Etalon || {};
       if (stary && stary !== predchozi && x && x.owner === stary) {
         try { localStorage.removeItem(KLIC_GH); } catch (e) { /* owner check remains */ }
       }
+      // Teprve po tomhle. Maže-li předchozí vlastník svůj trezor, nesmí
+      // se mezitím ptát serveru jménem B, a B nesmí dostat A. Kdyby
+      // synchronizace stála před tím, padla by ochrana vlastníka kvůli
+      // dotazu, který nemá s trezorem nic společného.
+      napovedaZeServeru();
     });
+    // Start stránky s už přihlášenou relací: netreba čekat na změnu.
+    napovedaZeServeru();
+  }
+
+  /** Nápověda z databáze. Přítomnost serverové funkce se zjišťuje
+      jednou na jednu relaci, aby se na každém vykreslení a každém
+      platiRelace() nestřílelo po síti; po 404 se to znovu nezkouší,
+      protože do nasazení migrace stejně nikam nepovedou a při startu
+      stránky je to jeden dotaz, ne smyčka.
+
+      NESMÍ ODmítnout A NESMÍ UDĚLAT NIC V TREZORU. Chrána vlastníka
+      v u.priRelaci výš musí platit i na mrtvé síti, a trezor se mění
+      jen uvnitř doplnZServeru(), která na ni nesahá. */
+  function napovedaZeServeru() {
+    var relace = zachytRelaci();
+    if (!relace || relace.uid === zkousenoPro) return;
+    zkousenoPro = relace.uid;
+    doplnZServeru().then(function (zmeneno) {
+      if (!zmeneno) return;
+      // Trezor se právě doplnil, obrazovka o připojení musí vědět.
+      // Prohazuje se jen přes veřejné prekresli, a jen když je
+      // nakreslená; appka jinak sama překreslí při startu.
+      try {
+        var a = window.Etalon.app;
+        if (a && typeof a.prekresli === 'function' && a.jdi !== undefined) a.prekresli();
+      } catch (e) { /* obrazovka je věc modulu, ne podmínka fungování */ }
+    }, function () { /* serverová nápověda nikdy není podmínkou fungování */ });
   }
 
   function zachytRelaci() {
@@ -173,18 +488,42 @@ window.Etalon = window.Etalon || {};
   function pripojen(id) { return !!token(id); }
 
   // Async UI callers pass the scope captured before token verification.
+  //
+  // VRÁCÍ true, KDYŽ JE TOKEN V TREZORU NA PŘÍSTROJI, a nic jiného.
+  // Synchronizace je vedlejší a nesmí tu větu zkazit: serverová kopie
+  // je doplňující, ne podmínka, a člověk, který vložil token a má
+  // mrtvou síť, nesmí dostat chybu. Proto se nečeká ani neodmítná
+  // a serverUloz se spustí až po tom, co je token opravdu v trezoru.
   function uloz(id, tok, gh, relace) {
     if (!id || !tok || !platiRelace(arguments.length > 3 ? relace : zachytRelaci())) return false;
+    var platna = arguments.length > 3 ? relace : zachytRelaci();
     var x = precti();
     Object.defineProperty(x.kdo, id, { value: {
       token: String(tok), gh: String(gh || ''), kdy: dnesText()
     }, enumerable: true, configurable: true, writable: true });
-    return zapis(x);
+    if (!zapis(x)) return false;
+    // Stejnou vlastní platnost má i zápis na server: když se účet
+    // v mezeře změní, token se nikam nepošle. Jde o loginový token
+    // z prihlasovaci relace, ne o token GitHubu, takže odchází jen
+    // to, co uz v databazi je.
+    serverUloz(String(tok)).then(function (ok) {
+      if (!ok || !platiRelace(platna)) return;
+      var z = polozka(id);
+      if (!z || z.token !== String(tok)) {
+        varovani('gh.js: token se na server neulozil, na pristroji plati.');
+      }
+    });
+    return true;
   }
 
   function smaz(id) {
     var relace = zachytRelaci(), x = ctiTrezor();
     if (!relace) return false;
+    // Výslovné odhlasení od GitHubu na obrazovce Připojení maže i
+    // serverovou kopii, protože slibuje, že token mizí. Směna účtu
+    // tady NEMAŽE NIC: to je jiný člověk v tomhle prohlížeči a jeho
+    // GitHub s ním neodešel, viz hlavička oddílu synchronizace.
+    if (id === relace.uid) serverSmaz();
     if (!x || x.verze !== VERZE_GH || x.owner !== relace.uid) return true;
     if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) return false;
     delete x.kdo[id];
@@ -671,6 +1010,11 @@ window.Etalon = window.Etalon || {};
     token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
     // síť
     kdoJsem: kdoJsem, importuj: importuj,
+    // serverová kopie tokenu. doplnZServeru() je veřejná, protože
+    // jinak by se nedala zavolat po přihlášení (start stránky ji sám
+    // zavolá přes pripojRelaci) a nikdy neodmítne. syncStav() je stav
+    // posledního pokusu, tedy 'neni', dokud migrace není nasazená.
+    doplnZServeru: doplnZServeru, syncStav: syncStav,
     // pro čtečku importovaných dat v app.js
     text: text, repoText: repoText, cislo: cislo, den: den, okno: okno
   };

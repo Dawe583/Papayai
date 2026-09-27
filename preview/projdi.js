@@ -1395,9 +1395,13 @@ async function githubNadDaty(b, chyby, ukony) {
       G.uloz(id, 'ghp_zkouska_nikdy_do_zalohy', 'ucet-a');
       if (!G.pripojen(id) || G.ucet(id) !== 'ucet-a') return false;
 
-      // Tohle je celý důvod, proč trezor bydlí mimo db. Záloha je
+      // Tohle je celý důvod, proč trezor bydlí mimo zálohu. Záloha je
       // soubor, který si člověk stáhne a pošle dál; token v ní by
-      // odešel s ní a platil by dál.
+      // odešel s ní a platil by dál. Od 27. září 2026 (migrace
+      // 20260927030000) token navíc leží v databázi, ve Vaultu pod
+      // vlastníkem z auth.uid(), aby byl po přihlášení na každém
+      // zařízení. To je JINÉ místo než záloha, a tenhle test pořád
+      // platí: do exportu se token nesmí dostat.
       const zaloha = window.Etalon.data.export();
       if (zaloha.indexOf('ghp_zkouska_nikdy_do_zalohy') >= 0) return false;
       if (zaloha.indexOf('etalon-gh') >= 0) return false;
