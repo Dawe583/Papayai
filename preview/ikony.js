@@ -65,7 +65,29 @@ window.Etalon = window.Etalon || {};
     'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
       '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
       '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
-      '<path d="M8 12H3"/>'
+      '<path d="M8 12H3"/>',
+    /* Osm znacek pro detail klienta, pridanych 27. zari 2026 pri sjednoceni
+       18-klient a 46-klient. Pred tim je tahalo z CDN unpkg.com/lucide, coz
+       bralo check.js (chyba v konzoli) a odporovalo PWA bez site. Cesty jsou
+       opisane znak po znaku z lucide-static 1.48.0 (ISC), stejne jako vyse,
+       takze do repa nejde ani jeden soubor balicku. */
+    briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' +
+      '<rect width="20" height="14" x="2" y="6" rx="2"/>',
+    tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>' +
+      '<circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    'user-check': '<path d="m16 11 2 2 4-4"/>' +
+      '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="9" cy="7" r="4"/>',
+    'user-x': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<circle cx="9" cy="7" r="4"/>' +
+      '<line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>' +
+      '<path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    'check-circle': '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+    phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+    'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>' +
+      '<rect x="2" y="4" width="20" height="16" rx="2"/>'
   };
 
   var VYBER = [
