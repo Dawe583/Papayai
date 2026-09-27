@@ -71356,7 +71356,7 @@ setInterval(function () {
       if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
     }
   }, 1000);
-var BRANA = true;
+var BRANA = false;
 function U() { return window.Etalon.ucet || null; }
 function prvniPohled(prvni, zHashe) {
     if (BRANA && U() && !U().mam()) return 'prihlaseni';

@@ -32,7 +32,7 @@ Pilot PIP-02 může mít geometrickou RED/GREEN před dokončením všech závis
 
 **Plný manifest bran, jeden běh, jeden artefakt, 70 bran, 70 exit 0, žádná
 červená**, na sestaveném `index.html` s hashem
-`6c7787f1326422ded3d46d00ffe042b0bcc754065cdbf706e832943892fd599b`. To je
+`6c7787f1326422ded3d46d00ffe042b0bcc754065cdbf706e832943892fd599b`. **OPRAVA LEDGERU, přeměřeno 27. září 2026: hash souhlasí, počet ne.** Hash je skutečný: `git show 1a2c451:index.html | shasum -a 256` dává přesně `6c7787f1…fd599b`. Ale ten commit měl v `prime/brany.js` **72** bran, ne 70 (`git show 1a2c451:prime/brany.js | grep -cE "klic: ['\"]"` = 72) a dnes jich je taky 72. Závěr „70 bran, 70 exit 0" tedy k uvedenému hashi nepatří; patří k běhu s 70branami nad jiným artefaktem, který zde není pojmenovaný. Navíc sestavený `index.html` na disku **teď tenhle hash nemá**: `shasum -a 256 index.html` = `c6fa249a8af1b4785a8d50c8548bac4f2ed7d5fb8dd7af8b23964e8471458683` a v `HEAD` je `2898e0c3abbdd6e900602ba1d6265baa3ba4d8d151a0fa4ce5e3cb3d75d3f2ed`, protože od `1a2c451` bylo v `index.html` šest dalších commitů. **Zelený běh v tomto odstavci nelze z dnešního stavu zopakovat, protože už neukazuje na žádný existující artefakt.** To je
 běh **po všech dnešních opravách**: přechod medailonu (`VIS-11`), Board v
 nabídce a návrat čtyř obrazovek LinkedInu do appky (`VIS-12`), oprava brány
 `projdi`, která tu díru schovávala, a obě nové migrace s opravami recenze.
@@ -114,6 +114,7 @@ poslední běh dne a je na stejném kódu, který je v repu.
 - **Změna:** strop se přečte **v databázi** (`li_search_credit_limit()`), protože Lov běží přes `service_role`, který RLS obchází, a kontrola v klientovi by se obejila. Zápis jde jednou cestou, `li_record_search_usage()`, která limit přečte, spočte, při překročení **vyhodí chybu před insertem** a vrátí, kolik zbývá; čtení pro UI má `li_remaining_search_budget()`, aby UI nepočítalo samo a nemohlo ukázat číslo, které brá nepustí. Spotřeba se rezervuje **před placeným dotazem**, takže odmítnutí zastaví běh dřív, než peníze vyjdou.
 - **Číslo stropu nebylo zvoleno znovu:** bere se z `li_settings`, výchozí 250 jako hodnota ze seedu, kdyby klíč chyběl nebo nebyl číslo. Vlastník ho mění v nastavení, ne v kódu.
 - **Ověření:** `li-rozpocet` 48 statických + 13 behaviorálních + 20 zmutovaných kopií; `migrace-pg` 46/46 migrací a 49 tvrzení na skutečném PostgreSQL; `lihunt` 48/48; `lihunt-testy` 13/13; `li-hunt-uctaty` 93 + 15; `runner` 20/20; `fikce` 0.
+- **OPRAVA LEDGERU, přeměřeno 27. září 2026: v repu zůstala jedna věta, která lže, a je to text v UI, ne v kódu.** `preview/moduly/96b-automation-management.js:120` v popisu formuláře stále píše anglicky **„Search-provider credits are not capped in Papayai."** To je přesně ta věta, kterou vlna 1.2 z `tasks/plan-1.0.2.md` nařizovala odstranit z kódu, a je v protisloví s nasazenou migrací `20260927020000`, která strop v databázi vynucuje. `grep -rn 'not capped' preview/` ji najde právě jednou, v tomto souboru. Změnu patří vlastníkovi do textu UI, tady ji jen zaznamenávám. Ostatní tři části `LI-24` jsou **potvrzené staticky**: `SERPER_MESICNE` v repu není (`grep -rn SERPER_MESICNE lihunt/` = 0), věta „neomezuje“ v `lihunt/` není (0), `lihunt/kontrola.js:4`-`:10` i `lihunt/sber.js:47`-`:50` místo ní píšou, že strop hlídá `public.li_record_search_usage`, a ten je skutečně volaný z `lihunt/beh.js:233` a `lihunt/zapis.js:217`; `li_remaining_search_budget` čte `lihunt/kontrola.js:63`. Migrace i test existují (`supabase/migrations/20260927020000_li_rozpocet.sql` 13 245 B, `supabase/tests/li-rozpocet.cjs` 24 801 B) a `li-rozpocet` je v manifestu (`prime/brany.js:107`). **Běh brány `li-rozpocet` jsem sám nespustil**, čísla „48 statických + 13 behaviorálních + 20 zmutovaných" jsou přepsaný zápis, ne mé měření.
 - **Záměrně odloženo:** `revoke` práví `INSERT` u `service_role`. Nasazená edge funkce `li-discovery` je **verze 16** a volá `vloz` přímo, takže by revok zlomil živý běh Lovu o `permission denied` uprostřed. Revok přijde v samostatné migraci s nasazením nového bundlu; mezitím drží pořád `li-rozpocet` brána, která padne, jakmile se v repu objeví jiný přímý zápis.
 - **Důkaz v produkci (jen tam, kde to šlo bez zápisu):** `anon_insert` a `authenticated_insert` po migraci `false`, `service_role` `true`; `li_search_credit_limit()` = 250, `li_remaining_search_budget('max','2026-09')` = **69**; v transakci s rollbackem pokus o 100 kreditů nad limit **odmítnut s `23514`** a hláškou „Monthly paid search budget spent: 181 of 250 credits used, 100 requested", pokus pod limitem prošel a vrátil zbytek; po rollbacku 0 nových řádků a 181 kreditů nezměněno.
 - **Evidence:** [MIGR](#evidence-migrace), [LI](#evidence-li).
@@ -275,6 +276,63 @@ takže obal na iOS (schéma `papayai://`) nikdy neposlal dotaz na Supabase,
 a `BRANA = true` ho zamkla. Záměta je teď jen `file:`. Změřeno 25. září
 2026 na simulátoru iPad Pro 11, iOS 27.0: auth server odpověděl na
 `GET /auth/v1/settings` a vedlejší report se načetl z `dsak.tech`.
+
+## Audit stavu proti repu, 27. září 2026
+
+Prošel jsem všech **109** položek tohoto ledgeru a každé tvrzení, že je hotovo,
+jsem si pokusil ověřit v kódu místo důvěry zápisu. Zápis naproti tomu běžel ve dvou
+režimech: 25 položek `implemented` a 5 `verified` tvrdí hotovo, 39 `in-progress`,
+20 `planned` a 20 `blocked` ne. **Žádný zápis se nepřevedl z `hotovo` na `zbyvá` a
+žádný `zbyvá` se nepřevedl na `hotovo`**, protože jsem nenašel jediný úkol, který by
+byl v repu hotový a ledger by o něm mlčel. Rozdíly jsou čtyř druhů a jsou opravené
+na místě, u každé položky.
+
+**Co se nezměnilo, protože to sedí.** `LI-15` (checkboxy 13x13) je potvrzené na
+řádek: `.q-vlucick-cil` v `preview/knihovna.css:1850` má `inline-size: 44px` a
+`block-size: 44px`, třída je skutečně použitá dvakrát v
+`preview/moduly/96b-automation-management.js:120` a `:131`, a commit `9e9aacc` o ní
+mluví v popisu. `LI-20` je poctivý: `pomocnik/lov-rizeni.js` i jeho test opravdu
+neexistují, takže tvrzení o jejich smazání drží. `LI-01` pojistky existují
+(`POJISTKY VRATENE Z MAINU` osmkrát), `LI-03` pět automatizačních pracovišť je
+v `MODULY`, `VIS-12` Board je v `MODULY` i v `MENU_SKUPINY`, `LI-17`/`LI-18`/`LI-19`
+mají migrace a brány v repu, `VIS-13` má správně stav `planned`, protože v kůži
+Surface hover skutečně nic nemění.
+
+**Osm lží, které byly opravené.** (1) `LI-01` a `LI-16` volají bránu `laautomation`,
+takový klíč neexistuje, jmenuje se `lautomation`. (2) `LI-13` a `QAL-01` píšou 67 a
+58 bran, dnes jich je 72. (3) hlavní manifest píše „70 bran, 70 exit 0" s hashem,
+který skutečně patří commitu `1a2c451`, ale ten měl **72** bran, a dnešní
+`index.html` ten hash už nemá. (4) `VIS-11` tvrdí, že oprava leží 13 755 řádků za
+`.medallion`; v sestaveném `index.html` leží těsně před ním. (5) `VIS-11` cituje
+`console.css:76` jako `transition:scale`, je to tam už komentář. (6) `VIS-13` cituje
+`console.css:210`, pravidlo je na `:259`. (7) `LI-21` tvrdí, že `git ls-tree -r HEAD
+scratchpad/` neobsahuje `scratchpad`, a obsahuje — 27 souborů. (8) `LI-24` má v UI
+větu „Search-provider credits are not capped in Papayai", tedy přesně to, co
+`plan-1.0.2.md` vlna 1.2 nařizovala z kódu vyříznout.
+
+**Jedna věc, kterou nikdo nesleduje, a je stejná jako tehdejší `LI-13`.** V
+`preview/` leží deset testů `*-nasucho.js`, které **nikdo nespustí**: v
+`prime/brany.js` je grep na jejich jméno 0. Dva z nich, `preview/graf-nasucho.js` a
+`preview/leady-nasucho.js`, nemá v repu **mimo tento ledger** jediného čtenáje
+(grep přes `*.js`, `*.py`, `*.json`, `*.yml`, `*.md`, `*.html`, po vyloučení
+`scratchpad`, `graphify-out`, `.worktrees` a `node_modules`, vrací pro oba jen
+tento soubor, protože právě teď jsou poprvé vypsané tady). Zelený běh manifestu
+o nich neříká nic. Zápis do manifestu je mimo `tasks/todo.md`, tedy mimo mé
+vlastnictví, a zaznamenávám to jako nález pod `LI-13`.
+
+**Co zůstalo nepřeměřené a je to tak psané.** `li-rozpocet`, `lihunt`,
+`lihunt-testy`, `migrace-pg`, `li-hunt-uctaty`, `runner`, `fikce`, `build`,
+`li-delete-guard`, `li-job-requeue`, `vlastnictvi-dat` ani `kompozice` **jsem
+nespustil**; běh bran v tomto prostředí nebyl schválen, takže každé číslo v
+položkách, která uvádí počet testů nebo čas, zůstává nepřepsaným zápisem, ne
+mým měřením. Stejně tak čísla 27 578 137 B a 2 416 989 B v `LI-21`: objekty starých
+snímků už v repu nejsou, takže je spočítat lze jedině přes starý commit, a to jsem
+neudělal. Tyto tři položky (`LI-21` čísla, `LI-24` počty, `QAL-01` počet bran za
+běh) čtěte jako **neověřeno, chce přeměřit**.
+
+**Rozbité, co vidím v pracovním stromu.** `preview/app.js:3346` má `var BRANA =
+false`, necommitnutě, s komentářem, že je to na dobu oprav. To není stav žádné
+položky ledgeru, ale je to jediná věc, která dnes mění, co uživatel vidí.
 
 ## Evidence registry
 
@@ -1371,7 +1429,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Hotovo, když:** Úmyslně vadný child test dává nenulu; subset se netváří jako full pass; runner nemaže chyby logu a nikdy nezvedá ZNOVU ratchets.
 - **Ověření:** Nový unit test runneru přes minimální seam/VM: exit7, ENOENT, signal, unknown gate, env ratchets, log failure a manifest existence. Bez buildu v unit testu.
 - **Návrat/omezení dopadu:** Při chybě runneru spouštět známé přímé brány s logy; neoznačit vynechaný test PASS.
-- **Důkaz:** Runner fail-closed kontrakt pokrývá exact exit, signal/spawn/log failure, ratchets a explicitní SUBSET. Manifest má dnes **58 bran** (26. září 2026, `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto běhu 55). Pozdější root 20/20 pin testů a scoped preflight prošly; odebrání každé nové brány zvlášť způsobí očekávaný RED.
+- **Důkaz:** Runner fail-closed kontrakt pokrývá exact exit, signal/spawn/log failure, ratchets a explicitní SUBSET. Manifest má dnes **58 bran** (26. září 2026, `grep -cE "klic: ['\"]" prime/brany.js`; v době tohoto běhu 55). **OPRAVA LEDGERU, přeměřeno 27. září 2026: 58 je historická hodnota, dnes jich je 72.** `grep -cE "klic: ['\"]" prime/brany.js` vrací 72, všech 72 je unikátních; v `HEAD` i v `045f808` je 72 a `1a2c451` měl 72, zatímco jeho otec 71 — klíč `li-rozpocet` tedy přidal `1a2c451`. Početbran je tedy 72 a nikdo je nepřegeneroval. Pozdější root 20/20 pin testů a scoped preflight prošly; odebrání každé nové brány zvlášť způsobí očekávaný RED.
 - **Evidence:** [RUNNER](#evidence-runner), [CURRENT](#evidence-current).
 - **Zbývá / omezení:** Udržovat kontrakt při změně manifestu. Pozdější20-test ověření je samostatné, nikoli zpětná součást full55. Verified runner neznamená PASS všech child bran.
 
@@ -1556,10 +1614,10 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 - **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0`.
 - **Závisí na:** nic.
-- **Zdroje:** `preview/moduly/96-lautomation.js` (3 293 řádků, přeměřeno přes `wc -l`).
+- **Zdroje:** `preview/moduly/96-lautomation.js` (3 293 řádků, přeměřeno přes `wc -l`). **OPRAVA LEDGERU, přeměřeno 27. září 2026:** soubor má dnes **3 376 řádků** (`wc -l preview/moduly/96-lautomation.js`), ne 3 293; od sloučení mezitím narostl. Počet není funkční překážkou, ale číslo v Zdrojích je zastaralé. Pojistky z mainu v repu jsou (`POJISTKY VRATENE Z MAINU` na `preview/moduly/96-lautomation.js:278`, celkem 8 výskytů).
 - **Změna:** Z větve přišel celý modul. Z mainu se zpět vrátily bezpečnostní pojistky, které větev zrušila nebo nedoplnila: fail-closed na `pole()` (`:326`), `zkus()` (`:347`) a `ctiTabulku()` (`:1372`), kde větev vydala chybu za prázdnou frontu; žádné tiché `.catch(function () { return []; })` na `jobs`, `accounts` a `actions`; `kontext()` (`:362`) a `scope` v `dotaz()` (`:277`) zahazující odpověď, která přišla po změně identity; `zrusSoukromeCteni()` (`:380`) s odhodem na odhlášení (`:3279` a `:3281`); `dotazVlastni()` (`:2601`) s `reject({unavailable: true})`; jeden povolený přepis dotazu; zákaz zahodit sloupec, který je součástí filtru.
 - **Hotovo, když:** Chyba oprávnění se v UI projeví jako chyba, ne jako nulová fronta, a cizí data po odhlášení zmizí.
-- **Ověření:** `node prime/brany.js laautomation` a `node prime/brany.js laautomation-browser`; obě brány jsou v `prime/brany.js` na řádcích 84 a 85.
+- **Ověření:** `node prime/brany.js lautomation` a `node prime/brany.js lautomation-browser`; obě brány jsou v `prime/brany.js` na řádcích 84 a 85. **OPRAVA LEDGERU, přeměřeno 27. září 2026:** tenhle zápis dřív psal `laautomation`, takový klíč v manifestu není a `node prime/brany.js laautomation` by skončil jako neznámá brána, ne jako PASS. Přeměřeno `grep -n "klic: 'lautomation" prime/brany.js` → `prime/brany.js:84` a `:85`. **Tyto dvě brány jsem sám nespustil, běh patří vlastníkovi; jejich existenci a název mám ověřené jen staticky.**
 - **Návrat/omezení dopadu:** Pojistky se nesmějí zjednodušit zpět na tichý prázdný seznam; jinak se chyba oprávnění schová za nulový stav.
 - **Důkaz:** Hlavička a komentáře "POJISTKY VRATENE Z MAINU" v modulu; `zkus()` má vlastní komentář, proč 42703 nesmí být nula; obě brány existují a jsou v manifestu.
 - **Evidence:** [F08](#evidence-f08).
@@ -1569,8 +1627,8 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 - **Stav:** implemented. **Priorita:** P0. **Oblast:** integrace. **Plán/nález:** sloučení `cdae0f0`.
 - **Závisí na:** LI-01.
-- **Zdroje:** `preview/moduly/96b-automation-management.js` (349 řádků, přeměřeno přes `wc -l`).
-- **Změna:** Nový modul ze větve. Spravuje schránky, podpisy, frontu a Lov na těchto samých pěti obrazovkách; generuje nativní checkboxy a validuje adresu profilu podle `www.linkedin.com` (`normalizeProfile()` na `:29`, volání na `:192` a `:206`).
+- **Zdroje:** `preview/moduly/96b-automation-management.js` (349 řádků, přeměřeno přes `wc -l`). **OPRAVA LEDGERU, přeměřeno 27. září 2026:** soubor má dnes **402 řádků**, ne 349. `normalizeProfile()` je skutečně na `:29` a je volaná na `:222`, `:224`, `:236` a `:239`, ne na `:192` a `:206` jako je v Změně napsané; tvrzení o validaci adresy podle `www.linkedin.com` drží.
+- **Změna:** Nový modul ze větve. Spravuje schránky, podpisy, frontu a Lov na těchto samých pěti obrazovkách; generuje nativní checkboxy a validuje adresu profilu podle `www.linkedin.com` (`normalizeProfile()` na `:29`; volání na `:222`, `:224`, `:236` a `:239` — **OPRAVA LEDGERU 27. září 2026, řádky `:192` a `:206` jsou zastaralé, soubor má dnes 402 řádků, ne 349**).
 - **Hotovo, když:** Pět automatizačních pracovišť jde spravovat z jednoho místa, ne jen číst.
 - **Ověření:** `pretek.js` přes všech pět obrazovek; viz `docs/linkedin-automation-verification.md`.
 - **Návrat/omezení dopadu:** Nevydává novou položku v hlavní nabídce; spravuje ty existující.
@@ -1582,7 +1640,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Stav:** implemented. **Priorita:** P0. **Oblast:** design. **Plán/nález:** sloučení `cdae0f0`.
 - **Závisí na:** LI-02.
 - **Zdroje:** `preview/screens/38-automation-leads.html`, `39-automation-sends.html`, `40-automation-accounts.html`, `41-automation-replies.html`, `42-automation.html`; `MODULY` v `preview/data.js:2154`; `OBRAZOVKY` v `preview/build.py:198`.
-- **Změna:** V hlavní nabídce je pět automatizačních pracovišť, ne jedna položka. `MODULY` má dnes 19 položek a mezi nimi Leads, Sends, Accounts, Replies a Automations. **Z mainu vyhrála navigace** v `preview/data.js` i v `preview/screens/02-nabidka.html`; větev navrhovala jedinou položku "Message review" a ta byla odmítnuta, protože by nahradila pět pracovišť místo toho, aby je doplnila. Záznam o tomto rozhodnutí je v `preview/data.js:2181` a je vědomý, ne zapomenutý.
+- **Změna:** V hlavní nabídce je pět automatizačních pracovišť, ne jedna položka. `MODULY` má dnes 19 položek a mezi nimi Leads, Sends, Accounts, Replies a Automations. **OPRAVA LEDGERU, přeměřeno 27. září 2026: položek je 20, ne 19** (`preview/data.js`, `jm: '` v bloku `MODULY` se jich přepočte 20). Pět automatizačních pracovišť v `MODULY` potvrzeno: `grep -c "kam: 'automation-` vrací 5 (`automation-leads`, `-sends`, `-accounts`, `-replies`, `automation`). **Z mainu vyhrála navigace** v `preview/data.js` i v `preview/screens/02-nabidka.html`; větev navrhovala jedinou položku "Message review" a ta byla odmítnuta, protože by nahradila pět pracovišť místo toho, aby je doplnila. Záznam o tomto rozhodnutí je v `preview/data.js:2181` a je vědomý, ne zapomenutý.
 - **Ověření:** Počítání `jm:`/`kam:` dvojic v `MODULY`; `OBRAZOVKY` v `preview/build.py`; `ls preview/screens/*.html` (43 fragmentů).
 - **Důkaz:** `preview/build.py` deklaruje obrazovky 38 až 42; `preview/data.js` je má v `MODULY` jednotlivě.
 - **Evidence:** [PIPELINE](#evidence-pipeline), [VISUAL](#evidence-visual).
@@ -1650,6 +1708,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Ověření:** Dva účty v `li_accounts` a jeden `hunt_account`; druhý běh se odmítne.
 - **Návrat/omezení dopadu:** Změna na řádek na účet je změna schématu, ne konfigurace.
 - **Důkaz:** `insert into public.li_hunt_state(id) values(true) on conflict do nothing`; `insert into public.li_settings(key,value,note) values('hunt_account',...)`.
+- **OPRAVA LEDGERU, přeměřeno 27. září 2026: Důkaz mluví o stavu před opravou, dnešní stav je opačný.** Oba `insert` výše jsou z migrované cesty, kterou `20260926190000_li_hunt_po_uctatech.sql` přepsala: dnes je klíč stavu `account`, ne `id boolean`, což je i v Odstavech vysvětlené níže pod tímto blokem. Že je to opravená varianta, potvrzuje `prime/brany.js:105` (`li-hunt-uctaty`) a `supabase/tests/li-hunt-po-uctatech.cjs` (42 847 B), brána má v popisu výslovně „padne, když stav není klíčem podle účtu". Stav **implemented** je správný; jen Důkaz může zmást čtenáře, protože popisuje věc, kterou právě tahle oprava zrušila.
 - **Evidence:** [F08](#evidence-f08).
 - **Zbývá / omezení (stav před opravou, 26. září 2026):** **Lov běžel pro jeden účet ze tří. Je to tichý limit:** rozdělení leadů mezi účty fungovalo jen tehdy, když měly zbylé účty správně nastavené segmenty, jinak nedostaly nic, a UI na to neupozornilo, protože stav vypadal jako „běží". Druhý účet měl vlastní schránku i rozpočet, ale běh se nespustil. Zapsáno i v `docs/linkedin-discovery-verification.md:65`; tento odstavec platil do dnešní migrace a je zde jako záznam, ne jako dnešní stav.
 
@@ -1718,9 +1777,10 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Zdroje:** `prime/brany.js:86` (`automation-ui`), `:87` (`automation-profile-ui`), `:99` (`helper-testy`), `:101` (`li-discovery-auth`), `:102` (`li-job-requeue`), `:103` (`li-delete-guard`), `:104` (`workspace-guard-safety`), `:135` (`lihunt`), `:137` (`lihunt-testy`); `prime/testy.js:49`-`:57`.
 - **Změna:** Sloučení přineslo přibližně 20 testů a **ani jeden nebyl v manifestu**, takže zelený běh nikdy nespustil kód z větve `automatizace-final`. Doplněno devět bran: `lihunt`, `lihunt-testy`, `helper-testy`, `li-discovery-auth`, `li-job-requeue`, `li-delete-guard`, `workspace-guard-safety`, `automation-ui`, `automation-profile-ui`. Manifest má teď **67 bran** (přeměřeno přes `grep -cE "klic: ['\"]" prime/brany.js`). `prime/testy.js` sbírá testy **hledáním souborů v adresáři** (`lihunt` podle `/-test\.cjs$/`, `pomocnik` podle `/\.test\.js$/`), ne seznamem, takže nový test v těchto adresářích se do brány `lihunt-testy` nebo `helper-testy` dostane sám, bez zásahu do manifestu.
 - **Hotovo, když:** Každý test přinesený větví je buď v manifestu jako vlastní brána, nebo se sbírá sady testů podle souborů.
-- **Ověření:** `grep -cE "klic: ['\"]" prime/brany.js` vrátí 67; `node prime/brany.js` (celý manifest).
+- **Ověření:** `grep -cE "klic: ['\"]" prime/brany.js` vrátí 67; `node prime/brany.js` (celý manifest). **OPRAVA LEDGERU, přeměřeno 27. září 2026:** těch 67 je historický zápis, dnes `grep -cE "klic: ['\"]" prime/brany.js` vrací **72** a všech 72 klíčů je unikátních, žádný duplicitní. Změnu přinesl commit `1a2c451` (přidal jediný klíč `li-rozpocet`, 71 → 72); od té doby se manifest nezměnil, v `045f808` je pořád 72. Devět sloučených bran v repu je, ale jmenovat se dají jen čtyřmi z dnešního seznamu (`vlastnictvi-dat`, `li-hunt-uctaty`, `lead-na-zakazku`, `li-rozpocet`), zbytek dnešního názvosloví přišel z jiných commitů; tvrzení „devět bran registrováno" tedy drží jen pro okamžik sloučení, ne pro dnešní manifest.
 - **Návrat/omezení dopadu:** Manifest nesmí zůstat zelený, protože nic nespuštěného není chyba; viz `LI-12`.
 - **Důkaz:** `git diff cdae0f0^1 cdae0f0 -- prime/brany.js` je prázdný, zatímco `git show cdae0f0 --stat` vypisuje desítky nových testovacích souborů.
+- **NOVÝ NÁLEZ 27. září 2026, tentýž mechanismus jako tehdejší, jen větší: v `preview/` leží deset testů, které nikdo nespustí.** `preview/` má 17 souborů `*-nasucho.*` a v `prime/brany.js` je z nich uvedeno **7** (`sklad-nasucho.js`, `surface-nasucho.js`, `graf-nasucho.js`, `leady-nasucho.js`, `premium-nasucho.js`, `menu-coherence-nasucho.js`, `menu-motion-nasucho.js`, `motion-nasucho.js`, `ikony-nasucho.js`, `neu-nasucho.js` — grep na jméno v `prime/brany.js` vrací **0** u všech deseti). Manifest z `lihunt`, `hunter`, `tym`, `seo` a `ios` jmenuje jen `*/nasucho.js`, žádný `preview/*-nasucho.js`. To je přesně ta chyba, kterou tahle položka popisuje, a je větší než tehdejší: zelený běh manifestu o těch deseti testech neříká nic. Zvlášť těžké jsou dva, které nemá **nikdo**: `preview/graf-nasucho.js` a `preview/leady-nasucho.js` — grep přes `*.js`, `*.py`, `*.json`, `*.yml`, `*.md`, `*.html` v celém repu (mimo `scratchpad`, `graphify-out`, `.worktrees`, `node_modules`) vrací **0 výskytů** pro oba. Ostatní osm najde jen starý dokument `docs/48-verification.json` nebo `docs/48-visual-coherence-menu-motion.md`, tedy záznam minulého běhu, ne registraci. **Zadání vlastníka znělo „dodelej všechno z Tasks", tohle je konkrétně dohlížitelná mezera, ale opravit ji znamená zapsat těch deset do `prime/brany.js`, což je soubor mimo `tasks/todo.md` a mimo mé vlastnictví. Zapisuji to jako nález, ne jako opravu.**
 - **Evidence:** [RUNNER](#evidence-runner).
 - **Zbývá / omezení:** Tři SQL testy zůstávají neregistrované, viz `LI-14`.
 
@@ -1757,7 +1817,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Zdroje:** `preview/moduly/96-lautomation.js:1003`-`:1070` (`nactiPosilani()`), zejména `:1027`-`:1035`; `zkus()` na `:347`.
 - **Změna:** Brána ukázala dvě věci v jednom kódu. **První:** `zkus()` vracelo prázdnou frontu místo chyby, když ve filtru chyběl sloupec, takže obrazovka Sends kreslila „Nic dnes neodešlo“ a „Sent 0 of 45“ místo toho, aby řekla, že server dotaz odmítl. **Druhá, vážnější:** dotaz na nastavení (`settings`) v `nactiPosilani()` vůbec nebyl v `Promise.all`, takže čtyři výsledky byly čteny o jeden až dva indexy vedle, denní limit byl **vždycky** vymyšlených 15 a 30 nezávisle na tom, co nastavení říkalo, a `cekaNa` bylo `undefined`, což vyhazovalo chybu. Opraveno vložením `zkus(s, limity)` do `Promise.all` na `preview/moduly/96-lautomation.js:1035`; řada výsledků se vrátila na správná místa.
 - **Hotovo, když:** Chybějící sloupec ve filtru je chyba, ne nula, a denní limit se čte z nastavení, ne z konstanty.
-- **Ověření:** `node prime/brany.js laautomation`; `node prime/brany.js laautomation-browser`.
+- **Ověření:** `node prime/brany.js lautomation`; `node prime/brany.js lautomation-browser`. **OPRAVA LEDGERU, přeměřeno 27. září 2026:** zápis psal `laautomation`, což v manifestu neexistuje; správné kliče jsou `lautomation` a `lautomation-browser` (`prime/brany.js:84`-`:85`, přeměřeno grepm). Oba testy jsem sám nespustil, stav je ověřen staticky, ne během.
 - **Návrat/omezení dopadu:** Vymyšlený limit je horší než chybová hláška, protože vypadá jako pravda; kód nesmí číst výsledky `Promise.all` mimo indexy, které do něj spadly.
 - **Důkaz:** Komentář `VRACENO Z MAINU. Po slouceni dotaz na nastaveni v tomhle Promise.all vubec nebylo, ale spotrebuvitel cetl ctyri vysledky jako pet` na `preview/moduly/96-lautomation.js:1027`.
 - **Evidence:** [F08](#evidence-f08).
@@ -1825,6 +1885,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Ověření:** `git status`; `.gitignore:80`-`:87`.
 - **Návrat/omezení dopadu:** Mazat `scratchpad` celý by smazalo podklady, na které se odvolává review, proto jsou ignorované jen dvě konkrétní adresáře.
 - **Důkaz:** `git status` ukazuje smazané cesty a `git ls-tree -r HEAD scratchpad/` už je neobsahuje; velikosti spočítané z objektů v `HEAD`.
+- **OPRAVA LEDGERU, přeměřeno 27. září 2026: stav je správně „hotovo", ale dvě čísla a jedno tvrzení neobstojí.** (a) Tvrzení „`git ls-tree -r HEAD scratchpad/` už je neobsahuje" je doslova nepravdivé: v `HEAD` je **27 souborů** pod `scratchpad/`, mimo jiné všechny tři `scratchpad/plan-1.0.2/*.md`, na které odkazuje `tasks/plan-1.0.2.md`. Správná formulace je, že v `HEAD` **chybějí jen dva adresáře** z tohoto zápisu: `git ls-tree -r HEAD --name-only | grep -E 'plan-1.0.1/design/pilot|prime-design-nav'` vrací **prázdno**. (b) Smazané cesty (`docs/45-surface-upgrade.md`, `docs/47-complete-design-upgrade.md`, `ios/Papayai/dist/Papayai-mac.dmg`) v `HEAD` opravdu nejsou, totéž grep potvrzuje. (c) Čísla `27 578 137 B` a `2 416 989 B` **jsem nepřeměřil** (objekty starých snímků už v repu nejsou, spočítat je lze jen přes starý commit), zapisuji je tedy jako **neověřeno, chce přeměřit**. (d) Pravidlo v `.gitignore:86`-`:87` **funguje a je ověřené**: `git check-ignore -v` na `scratchpad/plan-1.0.1/design/pilot/x.png` i `scratchpad/prime-design-nav/y.png` ukáže `.gitignore:86` a `.gitignore:87`. (e) Vedlejší nález: v `HEAD` pořád leží `scratchpad/vercel-live.png` (118 561 B), což je 118 KB, ne 27 MB, a je to jediný obrázek ve `scratchpad/` v `HEAD`.
 - **Evidence:** [RUNNER](#evidence-runner).
 - **Zbývá / omezení:** Žádná. Úklid nemá funkční dopad na aplikaci ani na brány.
 
@@ -1845,6 +1906,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 - **Stav:** implemented. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §10.9 a §10.10.
 - **Zdroje:** `preview/console.css:76`, `preview/pohyb.css:3175-3210`, `preview/etalon.css:4361`.
+- **OPRAVA LEDGERU 27. září 2026, dvě měření, která opravují vlastní tvrzení.** (a) `preview/console.css:76` už **není** `transition:scale 180ms var(--ease-out)`; na tomto řádku teď leží komentář `ZKRACENY ZAPIS TU BRAL PRUZINU A VRACEL STIN, KTERY SMLOUVA ZAKAZUJE.` a zkrácený zápis zůstává jen jako zmínka v komentáři na `preview/console.css:101`. Zápis v **Stav/Důkaz** je popis stavu před opravou, ne dnešní řádek. (b) Tvrzení, že `console.css` „leží o 13 755 řádků za `.medallion` ve stejném nevrstveném `<style>`", **neplatí pro sestavený artefakt**: v `index.html` je první `body.plochy .dock .medallion {` na řádku **15 226** a opravený `transition-property: transform, translate, scale, background-color` leží na řádcích **10 639 a 15 228**. Oprava tedy neleží 13 755 řádků za pravidlem, ale **před ním** a hned vedle něj. V aritmetice `13 755` jde o součet `etalon.css` (8 759) + `pohyb.css` (3 496), ne o rozdíl pozic v jednom `index.html`. Rozhodnutí, proč se to vyhrává, drží `preview/pohyb.css:3194`-`:3199`, kde je úplný seznam pro Surface, a `preview/console.css:120`-`:124`, kde je znovu; obojí **přeměřeno na sestaveném `index.html`** a obě v `index.html` jsou (`grep -c 'transition-property: transform, translate, scale, background-color' index.html` = 2). Viz také `VIS-13`, které z téhož místa vychází.
 - **Změna:** `preview/console.css:76` píše `transition:scale 180ms var(--ease-out)`, což je zkrácený zápis a nahradí celý seznam vlastností. `console.css` leží o 13 755 řádků za `.medallion` ve stejném nevrstveném `<style>`, takže v kůži Surface vyhrává i bez rovnosti specificity (0,3,1 proti 0,0,1).
 - **Změřeno, 26. září 2026** nad sestaveným `index.html` v Chromium, 402, obě kůže, `:hover` vynuceno myší a potvrzeno: Surface `transition-property: scale`, `transition-duration: 0.18s`, klid i hover `transform: none`; sklo `box-shadow, transform, scale` při `0.2s, 0.2s, 0.23s`. Stisk v obou 0,08 s z pravidla `.medallion:is(.stisk, :active)`. **Proč to neviděla žádná brána:** medailon je v doku jen při 402, kdežto brány měří hlavně 1440, a na 1440 vrací `.medallion` dva kusy `.medallion.static` u spouštěče hlasu, ne medailon doku.
 - **Past, na kterou narazil měřicí skript:** `.view.on .dock .medallion` vrací 0 kusů na 1440 i 1920 a 1 kus na 402. Skutečná cesta je `div.view.on.zpet > div.screen.s-prehled > div.dock.neu-card > button.medallion.menu-spoustec.neu-btn`.
@@ -1874,7 +1936,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Návrat/omezení dopadu:** Změna míří do `preview/moduly/50-system.js`, tedy do sdíleného modulu, který kreslí Settings i Data; po změně se měří obě obrazovky, ne jen ta nová.
 - **Důkaz:** Chybějící dlaždice byla změřená grepy, ne odhadnutá.
 - **Evidence:** [DESIGN10](#evidence-design10).
-- **Zbývá / omezení:** Opraveno, viz níže. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY` na `preview/build.py:256` a v `SEKCE` na `preview/build.py:371`, není v `MODULY` a **nikde není napsáno proč**, na rozdíl od `soukromi` (`preview/build.py:240-245`) a `knihovna` (`preview/build.py:379-386`), kde je záměr výslovný. Záměr nevymýšlím, protože to je slovo vlastníka.
+- **Zbývá / omezení:** Opraveno, viz níže. `ridic` má stejnou formu neshody, ale opačnou: je v `OBRAZOVKY` na `preview/build.py:256` a v `SEKCE` na `preview/build.py:371`, není v `MODULY` a **nikde není napsáno proč** (OPRAVA LEDGERU, přeměřeno 27. září 2026: všechny tři citace sedí, `preview/build.py:256` je `("49-ridic", "ridic", "Driver overview")`, `:371` je v `SEKCE`, a `grep -c "kam: 'ridic'" preview/data.js` = 0, takže neshoda je skutečná). Opačně v `preview/build.py:215` je to vyložené pro `soukromi` (`:246`, s komentářem na `:240`-`:245`), na rozdíl od `soukromi` (`preview/build.py:240-245`) a `knihovna` (`preview/build.py:379-386`), kde je záměr výslovný. Záměr nevymýšlím, protože to je slovo vlastníka.
 
 **Opraveno a změřeno 26. září 2026, a oprava odhalila větší díru.** Board je dnes v `Etalon.data.MODULY` (`preview/data.js:2190`) i ve skupině Tools (`preview/moduly/50-system.js:412`), značka je z Lucide 1.48.0 `icons/layout-dashboard.svg` (ISC, staženo z unpkg), stejně jako ostatní značky toho seznamu, protože vymyšlená geometrie je v repu zakázaná. `python3 preview/build.py` vypíše `moduly v nabídce: 20`, kdežto před opravou 19.
 
@@ -1885,7 +1947,7 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 ### VIS-13 | Medailon doku v kůži Surface nemá odpověď pod ukazatelem
 
 - **Stav:** planned. **Priorita:** P2. **Oblast:** design. **Plán/nález:** §10.10.
-- **Zdroje:** `preview/etalon.css:3126` (`.medallion:hover { box-shadow: var(--e-8) }`), `preview/pohyb.css:3206-3208` (`@media (hover: hover)`: `translate: 0 -1px`), `preview/console.css:74` a `preview/console.css:210`.
+- **Zdroje:** `preview/etalon.css:3126` (`.medallion:hover { box-shadow: var(--e-8) }`), `preview/pohyb.css:3206-3208` (`@media (hover: hover)`: `translate: 0 -1px`), `preview/console.css:74` a `preview/console.css:210`. **OPRAVA LEDGERU, přeměřeno 27. září 2026:** první tři citace sedí přesně (`etalon.css:3126` je `.medallion:hover { box-shadow: var(--e-8) }`, `pohyb.css:3206`-`:3209` je `@media (hover: hover) and (pointer: fine)` s `translate: 0 -1px` na `:3207`), ale **`preview/console.css:210` neobsahuje `translate: 0 0 !important`**. Na `:210` je `body.plochy .s-nabidka .nabHlava > div { min-width:0; }`. Pravidlo, které nález popisuje, je na **`preview/console.css:259`**: `body.app.plochy .dock .medallion { ... transform:none !important; translate:0 0 !important; }` a v sestaveném `index.html` je jedinké, `grep -c 'translate:0 0 !important' index.html` = 1. Výrok Změny zůstává pravdivý, jen ukazuje na špatný řádek. Oba pravidla, která nález popisuje, jsou tedy v repu a stav **planned** je správný: v kůži Surface je `box-shadow` i `translate` při `:hover` potlačené, a nikde v `preview/*.css` není druhé kolo pod ukazatelem pro tuto kůži.
 - **Změřeno, 26. září 2026** v Chromiu, 402, oba vzhledy, `:hover` vynucený myší a potvrzený: v kůži Surface je klidový i hoverový `box-shadow` shodný a `translate` je v obou `0px`. Dva pravidla to přepisují: `preview/console.css:74` dává `box-shadow:var(--neu-key) !important` a `preview/console.css:210` dává `translate:0 0 !important` (to druhé je nutné, medailon je v této kůži centrovaný `left:calc(50% - 26px)` a bez nuly by se posunul o půl šířky).
 - **Proč to není opraveno hned:** změna úrovně stínu při najetí smlouvu materiálu **neporuší** — ta zakazuje stín *přecházet*, ne se měnit — ale je to volba vlastníka, jestli medailon na telefonu s myší má vůbec reagovat, a jestli má jít o stín, o posun, nebo o obojí. Kdo to rozhodne, musí to napsat.
 - **Hotovo, když:** je napsané, jestli má medailon v kůži Surface odpověď pod ukazatelem, a pokud ano, tak která.

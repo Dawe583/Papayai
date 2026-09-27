@@ -3343,7 +3343,11 @@ window.Etalon = window.Etalon || {};
   // výslovně odmítne (ucet.js, funkce obnov, rozdíl mezi ticho a konec).
   // ============================================================
 
-  var BRANA = true;
+  // DOČASNĚ VYPNUTO, 27. září 2026. David to nařídil na dobu opravy a
+  // testů, protože brála schovávala všechny obrazovky za přihlášením a
+  // nešlo vizuálně nic zkontrolovat. Po zelených branách se vrátí na true.
+  // NEMAZAT JENOM, VRÁTIT NA true A ZAPSAT DO D12.
+  var BRANA = false;
 
   function U() { return window.Etalon.ucet || null; }
 
