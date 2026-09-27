@@ -1531,6 +1531,8 @@ def sestav_appku(css: str) -> str:
         + "\n"
         + cti("neu.css")
         + "\n"
+        + cti("liquid-vrstva.css")
+        + "\n"
         + cti("console.css")
         + "\n"
         + cti("chart-design.css")
@@ -1922,6 +1924,7 @@ def sestav_galerii(css: str) -> str:
         + (PREVIEW / "surface.css").read_text(encoding="utf-8")
         + "\n"
         + (PREVIEW / "neu.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "liquid-vrstva.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")

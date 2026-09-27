@@ -2279,7 +2279,10 @@ window.Etalon = window.Etalon || {};
 
   function nastavRezimy() {
     var n = D.db.nastaveni;
-    document.body.classList.remove('skin-den', 'skin-noc');
+    // Kuze se ridi TRIDOU, takze se tridy musi nejdrive SUNOUT, jinak
+    // vypnuty prepinac nic neudela a trida zustane viset. Do 27. zari 2026
+    // to tady nebylo a plochy slo bezpodminecne, takze nebylo co vypnout.
+    document.body.classList.remove('skin-den', 'skin-noc', 'plochy', 'liquid');
     if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
       document.body.classList.add(n.skin);
     } else {
@@ -2289,8 +2292,15 @@ window.Etalon = window.Etalon || {};
     // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
     // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
     // i pro návrat pod systém.
-    // D10: jeden material i pro drive ulozenou volbu skla.
-    document.body.classList.add('plochy');
+    // D12: vychozi kuzi je NEUMORPHISMUS. Trida plochy NENI Surface, i kdyz
+    // tak zni - viz neu.css:47 (body.plochy .screen = --neu-bg) a
+    // etalon.css:1165 (body.plochy .material sklo rusi a stavi Surface bez
+    // nej). Do 27. zari 2026 slo plochy bezpodminecne, takze pod skeu se nikdy
+    // nepodhledel a jedina z dostupnych kuzi byla Surface.
+    // Dnes je vychozi skeuo (plochy) a vedle nej Liquid Glass: druha vrstva
+    // pro ovladani a navigaci, viz liquid-vrstva.css a .agents/skills/apple-hig.
+    if (n.plochy !== false) document.body.classList.add('plochy');
+    if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {
       meta.setAttribute('content',

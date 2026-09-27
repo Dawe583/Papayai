@@ -15094,6 +15094,71 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
   body.plochy .neu-input { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
   body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 }
+body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                .volic, .q-fab) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
+  background: var(--lg-glass-fill-elevated) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
+                               .dock, .q-nabidka, .povel-deska)
+  :is(.console-toolbar, .crm-toolbar) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.plochy.liquid.liquid .q-fab {
+  color: var(--lg-text-primary) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
 body.app.plochy { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
 body.app.plochy .view > .screen { padding:0 !important; background:var(--neu-bg) !important; }
 body.app.plochy .view > .screen > .stage {
@@ -24415,10 +24480,17 @@ __|</pre>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D10: jeden material, den a noc zustavaji volitelne. -->
-            <div class="row">
-              <span class="k">Surface</span>
-              <span class="v" data-p="povrchPopis"></span>
+            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
+                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
+                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
+                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
+                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
+                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
+                 ovladani a navigace, ne pro obsah karty. -->
+            <div class="row packa">
+              <span class="k" data-p="povrchKuz"></span>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>
@@ -28537,6 +28609,7 @@ dphSazba: 21,
         skin: 'auto',
         zvuk: false,
         plochy: true,
+liquid: false,
         zamek: true,
         probuzeno: '',
         uvidel: false,
@@ -28701,7 +28774,7 @@ var db = null;
   var zapisCeka = null;
   var pripojeno = false;
 var KLIC_ZARIZENI = KLIC + '-zarizeni';
-var ZARIZENI_KLICE = ['skin', 'plochy', 'uvidel'];
+var ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel'];
 function doZarizeni(data) {
     try {
       var x = {};
@@ -55283,6 +55356,10 @@ if (byl) P.svetlo(false); else P.povolNaklon();
     } else if (klic === 'zvuk') {
       D.nastav('zvuk', !byl);
 Z.nastavZvuk(!byl);
+    } else if (klic === 'liquid') {
+      D.nastav('liquid', !byl);
+if (a) a.nastavRezimy();
+      projev();
     } else {
       D.nastav(klic, !byl);
       if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
@@ -55656,7 +55733,9 @@ kresliPenize(el, n);
     kresliCenik(el, n);
 pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
-pis(el, 'povrchPopis', 'Neumorphism');
+pis(el, 'povrchKuz', 'Liquid Glass');
+    var vypinacKuze = el.querySelector('[data-akce="packa"][data-klic="liquid"]');
+    if (vypinacKuze) vypinacKuze.setAttribute('aria-label', 'Liquid Glass');
     kresliLidi(el);
 var prvni = modulPodle(slotyPole()[0]);
     pis(el, 'listaPopis', 'Dock, ' + (prvni ? prvni.jm + ' first' : 'empty'));
@@ -70679,14 +70758,15 @@ prekresli();
   }
 function nastavRezimy() {
     var n = D.db.nastaveni;
-    document.body.classList.remove('skin-den', 'skin-noc');
+document.body.classList.remove('skin-den', 'skin-noc', 'plochy', 'liquid');
     if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
       document.body.classList.add(n.skin);
     } else {
       var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
     }
-document.body.classList.add('plochy');
+if (n.plochy !== false) document.body.classList.add('plochy');
+    if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {
       meta.setAttribute('content',

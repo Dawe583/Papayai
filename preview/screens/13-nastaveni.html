@@ -714,10 +714,17 @@
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D10: jeden material, den a noc zustavaji volitelne. -->
-            <div class="row">
-              <span class="k">Surface</span>
-              <span class="v" data-p="povrchPopis">Neumorphism</span>
+            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
+                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
+                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
+                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
+                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
+                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
+                 ovladani a navigace, ne pro obsah karty. -->
+            <div class="row packa">
+              <span class="k" data-p="povrchKuz">Surface</span>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

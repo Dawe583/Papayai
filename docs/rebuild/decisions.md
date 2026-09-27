@@ -90,3 +90,53 @@ Grafy prebiraji skutecna data vlastniku Cash a Runway. Prazdne stavy
 nevyrabeji aktivitu. Animace odpovidaji ukonu nebo vykresleni grafu,
 nemaji nekonecnou smycku a respektuji reduced motion. Podrobnosti
 zmen a overeni: [neumorphism-review.md](neumorphism-review.md).
+
+## D12. Neumorphismus je vychozi, Liquid Glass je druha kuzi (27. zari 2026)
+
+Vlastník znovu otevrel design po D1 i D10 a rozhodl takto:
+
+1. VYCHOZI KUZE JE NEUMORPHISMUS. A JE TO PRAVE TRIDA `plochy` - pozor na
+   pojmenovani, ktere lze obrat v opak. `preview/neu.css:47` ma
+   `body.plochy .screen { background: var(--neu-bg) }`, takze `plochy` JE
+   skeuo. `plochy` znamena "plocha bez skla", tedy vycvakla plocha.
+   Surface je opak: `preview/etalon.css:1165` rika u `body.plochy
+   .material`, ze tam sklo rusi a stavi plnou plochu. Do 27. zari 2026 se
+   trida pridavala v `app.js:2293` bezpodminecne, takze prepinac v UI
+   neexistoval a jedina z dostupnych kuzi byla Surface.
+2. DRUHA KUZE JE LIQUID GLASS, udelana presne podle Apple HIG ze
+   https://developer.apple.com/design/ . HIG je jediny zdroj, nikdo jiny.
+
+DVOUJAZYCNOST JE ZAMYSLENA. D1 rikal "jeden jazyk" a D10 "glass konci";
+D12 rika, ze oboji plati narove.
+
+| Kuzi | Soubor | Trida na body | Stav |
+| --- | --- | --- | --- |
+| Neumorphismus | `preview/neu.css` | `plochy` | VYCHOZI |
+| Liquid Glass | `preview/liquid-vrstva.css` + `preview/design-system.css` | `plochy liquid` | PREPINATELNA |
+| Surface | `preview/etalon.css` | bez `plochy` | treti stav, pro plochu bez skla |
+
+CO SE TIM ZMENI TECHNICKY:
+- `app.js:2293` je chraneny: `if (n.plochy !== false)`. Vychozi je skeuo
+  i bez zmeny ulozene hodnoty, a da se zpet prepnout. Dalsi radek prida
+  `liquid`, coz bez nej LG vrstva nenabehne.
+- Prepinač v UI nesmi byt mrtevý radek. Dnes `13-nastaveni.html:718-721`
+  byl text bez ovladace a `data-klic="plochy"` v UI nebylo nikde (0 vysledku).
+  Dnes uz je to skutecny `<button class="q-vypinac" data-klic="liquid">`
+  vedle pesti existujicich pack.
+- Klic `liquid` je v `data.js` ZARIZENI_KLICE. Bez jmena v tomhle seznamu
+  se hodnota NEulozi - `doZarizeni()` prepisuje jen tyhle klice, takze by
+  volba po restartu zmizela.
+
+SKLO PLATI POUZE PRO VRSTVU OVLADANI A NAVIGACE (dock, lista, toolbar, tab
+bar, prepinac, plovuci tlacitko, prekryvne menu). Obsah karty, radky,
+tabulky a texty zustavaji bez skla. HIG, doslovne:
+"Don't use Liquid Glass in the content layer." Sklo je bezbarve, protoze
+HIG rika "By default, Liquid Glass has no inherent color". Jev 1.13 dne
+27. zari to potvrdil: 0.38 pro variantu "HIG dovoluje sklo na obsahovych
+kartach" - tedy ne.
+
+Kazde sklenene pravidlo ma `prefers-reduced-transparency: reduce` a
+`prefers-contrast: more` vetev. To neni volitelne.
+
+D10 ZUSTAVA V PLATNOSTI TAM, KDE D12 NEROZHODNE: zadna cizi UI knihovna,
+zadna fikce, zadna ruseni tras, stin je vzdy token, kontrast textu 4.5:1.

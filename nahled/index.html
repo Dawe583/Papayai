@@ -34204,6 +34204,276 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
   body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 }
 
+/* ============================================================
+   LIQUID GLASS NAD KUZI, DRUHA VRSTVA (D12, 27. zari 2026)
+   Jazyk v tomhle souboru NENI muje. Ctu tokeny z
+   preview/design-system.css a nestaci si sve. Dve sady --lg- v
+   repu je chyba, takze tady neni ani jedna nova: jen var().
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   ZAPINA SE JEDNOU TRIDOU, NE PREPINACEM V TOMTO SOUBORU.
+   body.plochy je vzdy (app.js, nastavRezimy, radek 2293), takze
+   tato vrstva ma jedinou podminku: navic .liquid. Prepinac v UI
+   je ve hleve jine prace; tady je jen misto, kam se jeho trida
+   nasadi. Bez .liquid je soubor ztotozneny se zemi, tedy
+   neviditelny a neucinny.
+
+   DVA JAZYKY ZUSTAVAJI. Zde se nema kuze: na vyjmenovanych
+   nosnicich se vymeni material za pruhledny, geometrie zustava.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   !IMPORTANT NA STINU JE NUTNOST, NE OPATRNOST.
+   preview/pohyb.css, radek 1455:
+
+     .plochy *,
+     .plochy *::before,
+     .plochy *::after {
+       box-shadow: none !important;
+       text-shadow: none !important;
+     }
+
+   Tento skrt plati i pro prvky s tridou .plochy na tele a ma
+   deklaraci s !important. Bez !important na nasem stinu by vyhrál
+   on a LG stin by se na obrazovce neobjevil vubec, neboli tiše.
+   Vyhrava se proti nemu jen !important na nasi strane, proto ho
+   nesou vsechny stiny nize.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   PROCH ZEBRIK, NE NAD NIM. Dusvod, proč je kazda vlastnost
+   !important: kuze si na tech samech nosnicich pise !important
+   do materialu, tady v prev/ neu.css radku 167 (.q-fab), 241
+   (.povel-deska, .q-nabidka) a 240 (.q-segmenty, .volic) a
+   app.css:2820 (.dock). Dva !important se nerozhoduji poradim
+   souboru, ale vahou, proto je tu trida liquid napsana dvakrat:
+   vaha vysuje z 0,3,1 na 0,4,1 a tato vrstva tak vyhraje, i kdyby
+   byla sestavena pred timito soubory. Zdvojene plochy v CSS
+   nepomoci; je to dalsi vaha selektoru.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   STROP: JEDEN REPT, NE DVA. Zde je skoro cela rezerva.
+   preview/elevace.js hlida oba vzhledy zvlast, protoze materialy
+   jsou dva. Pro body.plochy plati ELEVACE_SKEU se STROP_MIMO_SKEU
+   rovny 2 a podle komentare u toho cisla je tam mereny JEDEN
+   recept mimo zebrik. Rezerva je tedy jedina.
+
+   Z toho plyne tvrde pravidlo: v celem souboru je JEDINY hodnotny
+   stin, jeden retezec. Kdybychom pouzili dva ruzne (napr.
+   --lg-shadow-md na liste a --lg-shadow-lg na plovoucim tlacitku),
+   pribyly by dva recepty, mereny jeden by vylezl na tri a brala
+   by padla. Jedna hodnota znamena plus jeden, tedy presne na strop,
+   ne nad nim.
+
+   Proto tu NENI stin na :hover ani na :active. I kdyby to byl
+   dobry nápad, znamenalo by to druhy recept. Reakce na stisk tedy
+   zustava posunem, ktery uz ma kuze (neu.css radek 234,
+   translateY 2px) a filtrem brightness 1,06. Neni to vypadek
+   odezvy, je to jina forma: viz zaznam v odpovedi.
+
+   HIG zadny stin neuvadi. Ciselny zebrik si drzi elevace.js.
+   Zaobleni taky neuvadi, proto hodnoty berou z --lg-radius-*.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   SKLO JE BEZBARVE A VARIANTA JE REGULAR, NE CLEAR.
+   "By default, Liquid Glass has no inherent color" (HIG, color,
+   Liquid Glass color). Vypeln je tedy jen token, zadna barva v
+   tomhle souboru nevznika; jediny akcent appky zustava
+   #1976d2 den a #90caf9 noc a tady se nepouzije vubec.
+
+   "The regular variant blurs and adjusts the luminosity of
+   background content to maintain legibility of text and other
+   foreground elements" a "Use the regular variant when background
+   content might create legibility issues, or when components have
+   a significant amount of text, such as alerts, sidebars, or
+   popovers." Papayai je dashboard, ne fotka pod menu, takze clear
+   ("highly translucent... ideal for prioritizing the visibility
+   of the underlying content", "components that float above media
+   backgrounds") nema kam patrit.
+
+   ZE DVOU VYPLNI DVE UROVNE. --lg-glass-fill na chrome, kde se
+   cte jen popisek; --lg-glass-fill-elevated na prekryvne menu a
+   paletu prikazu, kde je textu vic. Je to doslova ta veta z HIG
+   vyse, prelozena na dve tloustky materialu: HIG popisuje
+   "Thicker materials, which are more opaque, can provide better
+   contrast for text and other elements with fine features."
+   Obje vypelne jsou bezbarve, takze rozdil neni v barve, jen v
+   kryti.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   ROZOSTRENI A SYTOST JSOU TOKENY, NE CISLA.
+   --lg-blur-lg (24) a --lg-saturate-standard (160 %). Sytost je
+   tam schvalne, protoze rozostreni barvu podkladu sprumeruje do
+   sedi a sytost ji vrati. -webkit- verze patri k tomu, Safari bez
+   ni filtr neresi.
+
+   RADIUS SE ZDE ZADNE NEPISA. Tato vrstva vymena material, ne
+   geometrii. Dock, prepinac i plovouci tlacitko maji v knihovne
+   vlastni tvar a ten je soucasti jejich citelneho obrysu; cislo
+   z --lg-radius-* by ho prepsalo a zmenilo tim tvar, ne jen
+   povrch. Kde vyska plocha skryva vlastni roh, vyzaduje si to
+   vlastni pravidlo, ne genericky polomer.
+   ------------------------------------------------------------ */
+body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                .volic, .q-fab) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  /* Lesk shora jako barva horni hrany, ne jako druhy stin. Dve
+     vrstvy box-shadow by byly dva recepty proti stropu vyse,
+     zatimco barva ramu zadny recept nepridava. Tento zapis je
+     doslovne z design-system.css u .lg-card. */
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+/* Prekryvne vrstvy, kde je textu vic: menu a paleta prikazu. HIG pro
+   ne doslova rika, ze patri do regular varianty. */
+body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
+  background: var(--lg-glass-fill-elevated) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+/* Toolbar v hlavicce obrazovky je ovladaci vrstva, toolbar nohou
+   uvnitr panelu je obsah. Oba se jmenuji stejne, takze to musi
+   rici vyjimka, ne seznam selektoru.
+   Stejne tak toolbar, ktery uz lezi na skle: dock ma vlastni
+   toolbar (console.css radek 312) a kazdy panel, ktery je pod
+   sklem, by si na nem vypalil druhou kuzi se svym vlastnim
+   stinem. Sklo, ktere lezi na skle, neni vrstva, je to chyba. */
+body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+/* VYJIMKA VYNUTENA PREPRAVIDLEM VYSE, VYZADUJE SI VLASTNI BLOK.
+   :not(.crm-panel *) by byl slozity selektor Selectors 4 a Safari
+   pred 16.4 by cele pravidlo zahodilo, vcetne kudlic, ktere jsou
+   spravne. Proto je to kladne vylouceni s potomkem, ne negace.
+   Namreno na 13 vyskytu .crm-toolbar v markupech: hlavickove
+   (s-clienti, pipeline, klient, nabidky, sliby, SEO) skleni,
+   panelove (soucty 7/14/30 dni v pipeline, filtry v nabidkách a
+   slibych, prevod na klientovi, metriky v SEO) zustavaji plast,
+   protoze jsou v content layer. */
+body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
+                               .dock, .q-nabidka, .povel-deska)
+  :is(.console-toolbar, .crm-toolbar) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Plovouci tlacitko drzi barvu textu ze sve podkladove plochy
+   (bila na akcentu). Na bezbarvem skle by bila na svetle skle
+   prečitala, takze barva prebira z tokenu materialu. Je to
+   "Help ensure legibility by using vibrant colors on top of
+   materials" (HIG, color), nikoli nova barva. */
+body.plochy.liquid.liquid .q-fab {
+  color: var(--lg-text-primary) !important;
+}
+
+/* Ukazatel vybrane zalozky, segmentu a jezdec nejsou sklo. Lezi NA
+   skle a kdyby byly pruhledne stejne jako podlozka, vyber by
+   zmizel. Barva sama navic nikdy nese vyznam: "Avoid relying
+   solely on color to differentiate between objects" (HIG,
+   Accessibility). Drzi si vlastni nepruhlednou podlozku z
+   knihovny, nic jim tu nedotykame. Stejne tak medailon a
+   .q-ucet-spoust.q-karta uvnitr liste: karta je obsah, i kdyz
+   plave v liste. */
+
+/* ------------------------------------------------------------
+   CO SKLO NENI A PROC TO NENI MOJE VOLBA.
+   "Don't use Liquid Glass in the content layer. Liquid Glass
+   works best when it provides a clear distinction between
+   interactive elements and content, and including it in the
+   content layer can result in unnecessary complexity and a
+   confusing visual hierarchy." (HIG, materials)
+
+   Proto tady NENI a byt nesmi: .q-karta, .deska-bok, .list,
+   .q-seznam, table.q-tabulka, .stats .stat, .sk-plat, grafy a
+   text. Tyhle vsechny nesou kuze z neu.css dal, beze zmeny.
+   Seznam je tu schvalne vypsany, protoze selektor, ktery neco
+   prehlidne, nepozna se: prostě tam nenapise nic.
+
+   VYJIMKA, KTEROU HIG POVOLUJE: vypis elementu, kde smi byt sklo
+   i v content layer, zahrnuje prepinace, prepinaci prvky a jezdce.
+   Proto .q-segmenty a .volic sklenime i kdyz sedi uvnitr karty.
+   .q-tabs je s .volic jediny volic v elevace.js, KOMPONENTY,
+   radek "['.q-tabs, .volic', 'volič']".
+
+   A SETRENI: "Use Liquid Glass effects sparingly. [...] Limit
+   these effects to the most important functional elements in
+   your app." Oto osm nosniku z jedneho seznamu je ono maximum.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   SNIZENI PRUHLEDNOSTI NENI VOLITELNE.
+   HIG: vzhled materialu zavisi na systemovem nastaveni, ktere
+   umi "reduce transparency" nebo zvysit kontrast. Skleneni se
+   v obou vetvich meni na plnou plochu a filtr se vypina.
+   Plocha je --material-plna, stejny token, jaky uz na tohle
+   dotaz pouziva etalon.css a povel.css, protoze to je jediny
+   zapis v repu, co "plna plocha misto skla" znamena. Novy vzhled
+   nevymyslime.
+
+   WebKit tento dotaz vubec numi precist (webkit.org/b/175497,
+   zmineno v etalon.css), tedy na iPhonu vetev nespusti a sklo
+   zustane, dokud uzivatel neprepne. To je tu jedina uleva: sklo
+   je VOLITELNE, takze vypnuti prepinace je na iPhonu jedina
+   cesta k plne ploche. Proto prepinac musi umet sklo vypnout,
+   ne jen prepnout.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-transparency: reduce) {
+  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Ram tu zustava, a je to zamer: bez rozostreni musi hrance
+     drzet sama sebe, jinak plna plocha splyne se zemi pod sebou. */
+}
+
+/* Plny kontrast jde zvlast, stejne jako v etalon.css. HIG popisuje
+   zvyseni kontrastu jako samostatnou volbu a ta znamena totez co
+   snizena pruhlednost PLUS silnejsi hranci, protoze 8 % kryti
+   ramu neni na zvysenem kontrastu videt. */
+@media (prefers-contrast: more) {
+  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 /* Workspace console: a full-width instrument deck replaces the side rail.
    Content flows independently in the working area and the context rail. */
 body.app.plochy { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
@@ -47699,10 +47969,17 @@ INVOICES ISSUED
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D10: jeden material, den a noc zustavaji volitelne. -->
-            <div class="row">
-              <span class="k">Surface</span>
-              <span class="v" data-p="povrchPopis">Neumorphism</span>
+            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
+                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
+                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
+                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
+                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
+                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
+                 ovladani a navigace, ne pro obsah karty. -->
+            <div class="row packa">
+              <span class="k" data-p="povrchKuz">Surface</span>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

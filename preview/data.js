@@ -250,6 +250,12 @@ window.Etalon = window.Etalon || {};
         skin: 'auto',
         zvuk: false,
         plochy: true,
+        // D12: dva jazyky vedle sebe. Sklo se zapina prepinacem a je
+        // vychozi VYPNUTE. Pozor, plochy NENI Surface, i kdyz to slovo zni:
+        // neu.css:47 stavi pod body.plochy podklad --neu-bg, takze plochy
+        // JE neumorfismus. Surface vznika, kdyz se plochy vypne a sklo
+        // prestane rvat etalon.css:1165. Vychozi je tedy skeuo.
+        liquid: false,
         zamek: true,
         probuzeno: '',
         uvidel: false,
@@ -615,8 +621,16 @@ window.Etalon = window.Etalon || {};
 
   /* Klíče nastavení, které smí přežít na disku. Cokoli mimo tenhle
      seznam je obsah a na disk nesmí. Kdo sem přidá další jméno, ať
-     nejdřív odpoví, jestli je to volba přístroje, nebo zadaná data. */
-  var ZARIZENI_KLICE = ['skin', 'plochy', 'uvidel'];
+     nejdřív odpoví, jestli je to volba přístroje, nebo zadaná data.
+
+     D12 přidal 'liquid'. Je to volba přístroje, ne obsah: je to vzhled
+     jedné vrstvy, ne zadaná data, a stejně jako skin s plochy nesmí
+     do firmového sloupce, protože Max by si přepnul vzhled a Davidovi
+     by se přeskládala lišta (viz oddíl FIREMNI níž). Bez jména v tomhle
+     seznamu se hodnota NEuloží: doZarizeni() přepisuje jen tyhle klíče
+     a studený start je zase jen tyhle čte, takže by se volba po
+     restartu vrátila, i kdyby v datech správně byla. */
+  var ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel'];
 
   function doZarizeni(data) {
     try {

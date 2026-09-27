@@ -657,6 +657,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Nejdřív se zvuk pustí, teprve pak cvakne. Kdyby to bylo obráceně,
       // páčka, která zvuk zapíná, by jako jediná zůstala němá.
       Z.nastavZvuk(!byl);
+    } else if (klic === 'liquid') {
+      D.nastav('liquid', !byl);
+      // Zápis výš překreslil obrazovku ještě nad starou třídou na body,
+      // takže by přepínač a jméno kůže stály o krok pozadu. Až teď se
+      // třída nasadí a kreslí se pravda. Stejný krok jako u skinu v
+      // skinPodleSystemu() výš, jen tady bez mluvení do reproduktoru.
+      if (a) a.nastavRezimy();
+      projev();
     } else {
       D.nastav(klic, !byl);
       if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
@@ -1353,8 +1361,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
-    // D10: material je jednotny, uz se neprepinaji dva systemy.
-    pis(el, 'povrchPopis', 'Neumorphism');
+    // D12: vedle Surface stoji i Liquid Glass, takze material uz neni
+    // jediny a nesmí se psat napevno. Radek se jmenuje po prave zapnute
+    // kuzi, proto radek v HTML nenese hotove jmeno a je tohle jedno
+    // misto pravdy: kresba bezi pri kazde zmene, takze stav prepinace a
+    // jmeno v radku nemuzou rozejit. Popisek prepinace nese tentyž
+    // text, aby z predeciace znel to, co je na obrazovce.
+    // Radek nese NAZEV PREPINACE, ne nazev prave zapnute kuzi. Kdyby tady
+    // bylo "Surface", radek by lhal pri kazdem stavu: pri vypnutem LG je
+    // zapnuty skeuo, ne Surface. Zmereno 27. zari ve dvou stavech.
+    pis(el, 'povrchKuz', 'Liquid Glass');
+    var vypinacKuze = el.querySelector('[data-akce="packa"][data-klic="liquid"]');
+    if (vypinacKuze) vypinacKuze.setAttribute('aria-label', 'Liquid Glass');
     kresliLidi(el);
 
     // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,
