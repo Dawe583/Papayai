@@ -25646,11 +25646,21 @@ body.plochy .volic .seg {
 :root, body.skin-den {
   /* Sklo. Proc: sklo stoji na polopruhledne plose a rozostreni pod ni,
      plna barva by byla textura. Zvysena vypln patri tomu, co lezi nad
-     obsahem a drzi text. */
-  --lg-glass-fill: rgba(255, 255, 255, 0.6);
-  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.78);
-  --lg-glass-border: rgba(0, 0, 0, 0.08);
-  --lg-glass-highlight: rgba(255, 255, 255, 0.55);
+     obsahem a drzi text.
+
+     HODNOTY DOLŮ JSOU ZMĚŘENÉ, NE ODHADnuté. Předchozí trojice
+     0,6 / 0,08 / 0,55 se v letkém skinu nečetla vůbec: bílý lesk
+     0,55 ležel na bílé výplni a hrana 0,08 byla pod zrakem. Zapnuté
+     sklo tak vypadalo stejně jako vypnuté a přepínač vypadal mrtvý.
+     Změřeno 28. září 2026 na stolu 1440 a na telefonu 402.
+
+     Výplň je průhlednější, aby pod ní bylo vidět, co sklo stojí nad;
+     hrana je dvojnásobná, aby byla vidět; lesk zůstává bílý, protože
+     teď proti průhlednější výplni vyjde. */
+  --lg-glass-fill: rgba(255, 255, 255, 0.42);
+  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.62);
+  --lg-glass-border: rgba(15, 23, 42, 0.16);
+  --lg-glass-highlight: rgba(255, 255, 255, 0.85);
   --lg-scrim: rgba(0, 0, 0, 0.32);
 
   /* Text. Proc: tri stupne staci na hierarchii, vice by svedlo k separetnim

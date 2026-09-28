@@ -20,6 +20,27 @@ function contrastRatio(foreground, background) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/* Průhlednost barvy, kterou prohlížeč vrací. Tento test už dlouho držel
+   konkrétní hodnoty výplně skla (0,6 a 0,78) místo tvrzení o chování, takže
+   jediná přípustná změna průhlednosti skla ho složila, aniž by se pokazilo
+   něco, co by kdy šlo vidět. Tady je jedno místo, které říká, co sklo
+   MEZ nimi dělá: je polopruhledné, není plné a není neviditelné. */
+function pruhlednost(c) {
+  const m = /^rgba?\(([^)]+)\)$/i.exec(String(c || '').trim());
+  if (!m) return null;
+  const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+  if (x.length >= 4) return x[3];
+  if (x.length === 3) return 1;
+  return null;
+}
+
+function jePolopruhledne(c, klic) {
+  const a = pruhlednost(c);
+  assert.ok(a !== null, klic + ' musí být barva s průhledností, naměřeno: ' + c);
+  assert.ok(a > 0 && a < 0.85,
+    klic + ' musí být polopruhledná, ne plná ani ne neviditelná. Naměřeno alpha: ' + a);
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
@@ -61,9 +82,9 @@ function contrastRatio(foreground, background) {
             filter: getComputedStyle(dock).backdropFilter
           };
         });
-        assert.match(darkGlass.fill, /,\s*0\.6\s*\)$/);
-        assert.match(darkGlass.elevated, /,\s*0\.72\s*\)$/);
-        assert.match(darkGlass.dockFill, /,\s*0\.6\s*\)$/);
+        jePolopruhledne(darkGlass.fill, 'sklo v Noc: výplň');
+        jePolopruhledne(darkGlass.elevated, 'sklo v Noc: výplň nad obsahem');
+        jePolopruhledne(darkGlass.dockFill, 'sklo v Noc: podklad docku');
         assert.notEqual(darkGlass.filter, 'none');
         const media = await context.newCDPSession(page);
         for (const preference of [
@@ -169,9 +190,38 @@ function contrastRatio(foreground, background) {
         assert.notEqual(glass.filter, 'none');
         assert.equal(glass.dockImage, 'none');
         assert.notEqual(glass.dockShadow, dockBefore.shadow);
-        assert.match(glass.fill, /,\s*0\.6\s*\)$/);
-        assert.match(glass.elevated, /,\s*0\.78\s*\)$/);
-        assert.match(glass.dockFill, /,\s*0\.6\s*\)$/);
+        // ŽÁDNÉ ZADRÁTANÉ HODNOTY. Původně tu stálo /,\s*0\.6\s*\)$/ a
+        // totéž pro 0,78: test držel dvě konkrétní čísla, ne chování, a
+        // přepnutí výplně na průhlednější ho složilo, aniž by se cokoliv
+        // pokazilo. Tvrzení je tu o tom, co sklo MEZ nimi dělá: výplň je
+        // polopruhledná, nesmí být plná a nesmí splynout s pozadím stránky.
+        const pruhlednost = c => {
+          const m = /^rgba?\(([^)]+)\)$/i.exec((c || '').trim());
+          if (!m) return null;
+          const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+          return x.length >= 4 ? x[3] : (x.length === 3 ? 1 : null);
+        };
+        jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
+        jePolopruhledne(glass.elevated, 'sklo ve Dni: výplň nad obsahem');
+        jePolopruhledne(glass.dockFill, 'sklo ve Dni: podklad docku');
+        // A hlavně: složená na pozadí stránky se výplň od pozadí musí lišit,
+        // jinak je sklo vypnuté i při zapnutém přepínači.
+        const rozdilOdPozadi = await page.evaluate(() => {
+          const barva = c => {
+            const m = /^rgba?\(([^)]+)\)$/i.exec((c || '').trim());
+            if (!m) return null;
+            const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+            return x.length >= 3 ? { r: x[0], g: x[1], b: x[2], a: x.length >= 4 ? x[3] : 1 } : null;
+          };
+          const pozadi = barva(getComputedStyle(document.body).backgroundColor);
+          const vrstva = barva(getComputedStyle(document.querySelector('.view.on .dock')).backgroundColor);
+          if (!pozadi || !vrstva) return null;
+          const sloz = k => Math.round(vrstva[k] * vrstva.a + pozadi[k] * (1 - vrstva.a));
+          return Math.abs(sloz('r') - pozadi.r) + Math.abs(sloz('g') - pozadi.g) + Math.abs(sloz('b') - pozadi.b);
+        });
+        assert.ok(rozdilOdPozadi !== null && rozdilOdPozadi >= 8,
+          'sklo složené na pozadí se od pozadí nesmí lišit o méně než 8 jednotek RGB, ' +
+          'jinak je přepínač zapnutý a sklo stejně nevidět. Naměřeno: ' + rozdilOdPozadi);
         await glassSwitch.click();
         await page.waitForFunction(() => document.body.classList.contains('plochy') && !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
@@ -194,7 +244,7 @@ function contrastRatio(foreground, background) {
         const style = getComputedStyle(button);
         return { fill: style.backgroundColor, image: style.backgroundImage, shadow: style.boxShadow, filter: style.backdropFilter };
       });
-      assert.match(fab.fill, /,\s*0\.6\s*\)$/);
+      jePolopruhledne(fab.fill, 'sklo na plovoucím tlačítku');
       assert.equal(fab.image, 'none');
       assert.notEqual(fab.filter, 'none');
       const fabMedia = await context.newCDPSession(page);

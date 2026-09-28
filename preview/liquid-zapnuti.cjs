@@ -33,8 +33,20 @@ async function stav(page) {
                  document.querySelector('.q-dock') || document.querySelector('.dock');
     const d = dock ? getComputedStyle(dock) : null;
     const fill = d ? d.getPropertyValue('--lg-glass-fill').trim() : '';
-    const alpha = fill.startsWith('#') && fill.length === 9
-      ? parseInt(fill.slice(7), 16) / 255 : null;
+    // Průhlednost se hledá ve všech zápisech, které prohlížeč vrací:
+    // `rgba(r, g, b, a)`, `rgb(r, g, b) / a` i devítimístný hex. Když se
+    // přečte jen hex, `rgba(255,255,255,0.42)` vrátí null a kontrola
+    // průhlednosti mlčí, místo aby brána spadla.
+    const alpha = (() => {
+      const rgba = /^rgba?\(([^)]+)\)$/i.exec(fill);
+      if (rgba) {
+        const casti = rgba[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+        if (casti.length >= 4) return casti[3];
+        if (casti.length === 3) return 1;
+      }
+      if (fill.length === 9 && fill.startsWith('#')) return parseInt(fill.slice(7), 16) / 255;
+      return null;
+    })();
     return {
       plochy: b.classList.contains('plochy'),
       liquid: b.classList.contains('liquid'),
@@ -93,15 +105,27 @@ async function stav(page) {
 
   assert.ok(po.dock, 'dock musí v layoutu existovat, jinak se vrstva nemá kde ukázat');
   // Sklo je průhledná vrstva s rozostřením. Kdyby se změnil jen stín nebo
-  // jen barva podkladu, přepínač by byl cosmetický a ne přepínač.
+  // jen barva podkladu, přepínač by byl kosmetický a ne přepínač.
   assert.notEqual(po.dockBg, pred.dockBg,
     'podklad docku se musí při zapnutí skla změnit, jinak je vrstva mrtvá');
   assert.ok(po.dockBlur && po.dockBlur !== 'none',
     'dok musí mít backdrop-filter, jinak není vidět sklo, ale jen průhlednost. Naměřeno: ' + po.dockBlur);
-  if (po.dockAlpha !== null) {
-    assert.ok(po.dockAlpha < 1,
-      'výplň skla musí být průhledná (alpha < 1), naměřeno ' + po.dockAlpha);
-  }
+
+  // CO TATO BRÁNA OVĚŘUJE A CO NE.
+  //
+  // Ověřuje: přepínač mění třídu na těle, dock dostává průhlednou
+  // výplň, má rozostření, podklad se od stavu bez skla liší, vypnutí
+  // vše vrátí a volba přežije reload.
+  //
+  // NEověřuje, že je sklo pro člověka viditelné. Zkoušel jsem to měřit
+  // rozdílem vykreslených pixelů uvnitř docku a vedle něj a nevyšlo to:
+  // dock má vlastní okraj a stín, takže rozdíl byl nenulový i při úplně
+  // průhledné výplni, takže kontrola hlídala něco jiného, než si myslela,
+  // a tvářila se zelená. Tvrzení o viditelnosti patří do
+  // `preview/vzhled-test.js`, ne sem. Tady zůstává jen to, co se dá
+  // změřit bez domýšlení: hodnoty, které prohlížeč spočítal.
+  assert.ok(po.dockAlpha !== null && po.dockAlpha < 0.85,
+    'výplň skla musí být průhledná, jinak pod ní nic není. Naměřeno alpha: ' + po.dockAlpha);
 
   // --- vypnutí -----------------------------------------------------
   await prepinac.click();
